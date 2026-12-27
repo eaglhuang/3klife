@@ -1265,7 +1265,7 @@ export class LifeStoryHost {
         const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(font * 9 + PAD_X * 2) - iconW);
         const w = lay.w + iconW;
         const boxH = lay.h;
-        const box = paintBubble(root, BUBBLE_NODE, w, boxH, this.o.bodyH(lifeId) + 4, BUBBLE_FILL, BUBBLE_EDGE);
+        const box = paintBubble(root, BUBBLE_NODE, w, boxH, this.o.bodyH(lifeId) + 4, BUBBLE_FILL, BUBBLE_EDGE, this.canPeek());
         const lb: Label = makeLabel(box, 'Text', font, BUBBLE_TEXT);
         lb.lineHeight = lay.lineH;
         lb.string = lay.lines.join('\n');

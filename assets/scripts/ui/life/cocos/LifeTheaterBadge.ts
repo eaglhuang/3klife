@@ -9,9 +9,9 @@ import { plateText, roundPlate } from './LifeLayerUi';
 export const THEATER_BADGE_NODE = 'LifeTheaterBadge';
 
 /** u＝畫布短邊／390；y＝泡泡中心高度（父節點座標） */
-export function theaterBadge(parent: Node, text: string, y: number, u: number, onTap: () => void): Node {
-    const w = 88 * u;
-    const h = 46 * u;
+export function theaterBadge(parent: Node, text: string, y: number, u: number, onTap: () => void, scale = 1): Node {
+    const w = 88 * u * scale;
+    const h = 46 * u * scale;
     const n = roundPlate(parent, THEATER_BADGE_NODE, w, h, 'lifeCoral', 'lifeWhite');
     n.setPosition(0, y, 0);
     plateText(n, text, Math.round(h * 0.46), 'lifeWhite', 0, 0, w * 0.86, h);

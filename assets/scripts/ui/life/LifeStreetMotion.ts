@@ -67,12 +67,12 @@ function inKeepOut(field: MotionField, x: number): boolean {
 }
 
 /** 玩家大街（直式走整條寬街；橫式避開頭像欄與按鈕列）的走動場地 */
-export function streetMotionField(layout: StreetLayout, viewW: number, viewH: number, panX: number): MotionField {
+export function streetMotionField(layout: StreetLayout, viewW: number, viewH: number, panX: number, camK = 1): MotionField {
     const portrait = viewH > viewW;
     const g = layout.ground;
     const bodyW = (y: number): number => streetBodyWidth(viewH, portrait, y);
     const half = bodyW(g.y) / 2;
-    const land = portrait ? null : landscapeSpreadBounds(viewW, viewH);
+    const land = portrait ? null : landscapeSpreadBounds(camK > 1 ? g.w : viewW, viewH);
     return {
         x0: land ? land.xMin : g.x + half,
         x1: land ? land.xMax : g.x + g.w - half,
@@ -80,8 +80,8 @@ export function streetMotionField(layout: StreetLayout, viewW: number, viewH: nu
         y1: g.y + g.h,
         bodyW,
         doors: layout.cells.map((c) => c.cell.x + c.cell.w / 2),
-        viewL: -viewW / 2 - panX,
-        viewR: viewW / 2 - panX,
+        viewL: (-viewW / 2 - panX) / camK,
+        viewR: (viewW / 2 - panX) / camK,
     };
 }
 

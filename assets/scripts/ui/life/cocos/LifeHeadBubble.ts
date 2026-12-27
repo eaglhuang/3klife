@@ -9,11 +9,14 @@ import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { layoutBubble } from '../LifeTextLayout';
-import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
+import { BUBBLE_MARGIN, placeBubble, placeBubbleClear } from '../LifeBubblePlace';
 import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
 import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
 export const LIFE_HEAD_BUBBLE_SEC = 2.5;
+
+/** 可選排版限制：maxLines 行數上限（超出加…）；maxWidthFrac 最寬占畫面寬的比例 */
+export interface BubbleOpts { maxLines?: number; maxWidthFrac?: number }
 
 const BUBBLE_NODE_NAME = 'LifeHeadBubble';
 const FILL = hexToColor('FFF8E7');
@@ -41,7 +44,8 @@ export function bubbleCap(): number {
 }
 
 /** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
-export type ScaledView = BubbleView & { zoom?: number; font?: number };
+/** crowd＝街坊與狗佔的框（街的座標），泡泡不蓋住它們 */
+export type ScaledView = BubbleView & { zoom?: number; font?: number; crowd?: readonly (BubbleRect & { owner?: Node })[] };
 
 const NO_LIMIT: ScaledView = { l: -1e6, r: 1e6, b: -1e6, t: 1e6 };
 let viewProvider: (() => ScaledView) | null = null;
@@ -75,7 +79,7 @@ export function bubbleMaxWidth(maxW: number): number {
 }
 
 /** 在 anchor 上建一個圓角泡泡：夾在畫面內、和別人的泡泡一高一低、尾巴指向說話者 */
-export function paintBubble(anchor: Node, name: string, w: number, h: number, topY: number, fill: Color, edge: Color): Node {
+export function paintBubble(anchor: Node, name: string, w: number, h: number, topY: number, fill: Color, edge: Color, keep = false): Node {
     for (let i = painted.length - 1; i >= 0; i--) {
         const p = painted[i];
         if (p.anchor === anchor || !p.box.isValid || !p.anchor.isValid) painted.splice(i, 1);
@@ -91,10 +95,15 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
     // 武將節點與世界層的縮放反向抵消：泡泡畫面尺寸固定，夾限也用縮回後的同一尺寸
     const self = anchor.scale?.x || 1;
     const k = (view.zoom ?? 1) * self;
-    const at = placeBubble(ax, ay + topY, w / k, h / k, view, painted.map((p) => p.rect));
+    const others = painted.map((p) => p.rect);
+    const clear = placeBubbleClear(ax, ay + topY, w / k, h / k, view, others,
+        (view.crowd ?? []).filter((c) => c.owner !== anchor), ay - topY * 0.35);
+    // 擺不下：可點的泡泡照原位置出，其餘這一則不顯示
+    const at = clear ?? { ...placeBubble(ax, ay + topY, w / k, h / k, view, others), scale: 1 };
+    const s = at.scale;
     const box = newUiNode(name, anchor);
     box.setPosition((at.x - ax) / self, (at.y - ay) / self, 0);
-    if (k !== 1) box.setScale(1 / k, 1 / k, 1);
+    if (k !== 1 || s !== 1) box.setScale(s / k, s / k, 1);
     box.getComponent(UITransform)?.setContentSize(w, h);
 
     const g = box.addComponent(Graphics);
@@ -105,8 +114,8 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
     g.fill();
     g.stroke();
     // 尾巴：泡泡在頭上就往下指，被擠到頭下面就往上指
-    const tx = (at.tipX - at.x) * k;
-    const ty = (at.tipY - at.y) * k;
+    const tx = (at.tipX - at.x) * k / s;
+    const ty = (at.tipY - at.y) * k / s;
     if (ty < 0 || ty > h) {
         const edgeY = ty < 0 ? 1 : h - 1;
         const base = Math.max(RADIUS + 7, Math.min(w - RADIUS - 7, tx));
@@ -115,7 +124,8 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
         g.lineTo(base + 7, edgeY);
         g.fill();
     }
-    painted.push({ anchor, box, rect: { x: at.x, y: at.y, w: w / k, h: h / k } });
+    if (!clear && !keep) box.active = false;
+    else painted.push({ anchor, box, rect: { x: at.x, y: at.y, w: w * s / k, h: h * s / k } });
     return box;
 }
 
@@ -156,16 +166,21 @@ export function removeLifeHeadBubble(key: string): void {
  */
 export function showLifeHeadBubble(
     anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
-    seconds = LIFE_HEAD_BUBBLE_SEC,
+    seconds = LIFE_HEAD_BUBBLE_SEC, opts?: BubbleOpts,
 ): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
 
     const font = Math.max(FONT_SIZE, viewProvider?.().font ?? FONT_SIZE);
     const iconW = emote ? Math.round(font * 1.6) : 0;
-    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)) - iconW);
+    let maxW = bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2));
+    if (opts?.maxWidthFrac) {
+        const v: ScaledView = viewProvider?.() ?? NO_LIMIT;
+        maxW = Math.min(maxW, (v.r - v.l) * opts.maxWidthFrac * (v.zoom ?? 1));
+    }
+    const lay = layoutBubble(text, font, PAD_X, MIN_W, maxW - iconW, opts?.maxLines);
     const w = lay.w + iconW;
-    const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
+    const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE, !!onTap);
 
     const lb: Label = makeLabel(box, 'Text', font, TEXT);
     lb.lineHeight = lay.lineH;

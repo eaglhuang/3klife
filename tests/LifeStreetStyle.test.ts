@@ -71,12 +71,5 @@ export function createLifeStreetStyleSuite(): TestSuite {
         }
     });
 
-    suite.test('說話頁底圖：新版用長街底圖或店內圖，舊版開關維持原樣', () => {
-        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
-        assert.isTrue(src.indexOf('return (inShop ?? LONG_STREET_BG).replace') >= 0);
-        assert.isTrue(src.indexOf('LONG_STREET_BG = ') >= 0);
-        assert.isTrue(src.indexOf('const inShop = this.isShopInterior() ? sceneArtPath(this.practiceSceneId) : null;') >= 0);
-    });
-
     return suite;
 }

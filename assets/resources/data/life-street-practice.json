@@ -11,6 +11,7 @@
     "hobbyBonus": 1,
     "seasonCapPerGeneral": 15,
     "seasonCapTotal": 60,
+    "_note": "總PM 12/27 暫定，非使用者裁決",
     "cooldownSlots": 2,
     "expBase": 2,
     "expSameSkillBonus": 1,

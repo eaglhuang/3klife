@@ -2,7 +2,7 @@
  * CivilianNpcView.ts — 市井 Q 頭彈跳＋底盤元件（P23-N04，包23 M2）
  *
  * 純邏輯與 cc 元件放同一檔，純函式（彈跳縮放、底盤樣式）可在 ts-node 直接測：
- *  - 彈跳：只用縮放補間（落地壓扁、起跳拉長），重用 shared/presentation/anim/curves.ts 的
+ *  - 彈跳：只用等比縮放補間（落地略小、起跳略大，永遠是正圓），重用 shared/presentation/anim/curves.ts 的
  *    `anticipate` scale 曲線；不做逐幀、不另寫第二套彈跳。
  *  - 底盤依身分分色：史實武將＝五階稀有度色（沿用 DS3_RARITY_PILL_BG）；
  *    設施主理人＝木紋／青銅底＋職業小圖示（單色字形）；路人＝素色半透明。
@@ -62,6 +62,16 @@ export const OWNER_BRONZE_RGB: UIRgb = [176, 132, 78];
 /** 路人素色（provisional） */
 export const PASSERBY_RGB: UIRgb = [158, 158, 158];
 export const PASSERBY_ALPHA = 128;
+/** 街坊與路人大頭的底：白底圓（同武將大頭的白底），框色淡灰藍，和武將的框色區分（provisional） */
+export const PASSERBY_DISC_RGB: UIRgb = [255, 255, 255];
+export const PASSERBY_FRAME_RGB: UIRgb = [150, 168, 186];
+/** 框線粗細占直徑的比例（與武將圓框 6／100 同比例） */
+export const PASSERBY_FRAME_REL = 0.06;
+
+/** 街坊、路人共用的框色（Color，給 CivilianStreetLayer／StreetResidentCrowd 用） */
+export function passerbyFrameColor(): Color {
+    return new Color(PASSERBY_FRAME_RGB[0], PASSERBY_FRAME_RGB[1], PASSERBY_FRAME_RGB[2], 255);
+}
 
 /**
  * 依身分回傳底盤樣式（純函式）。
@@ -115,7 +125,9 @@ export function civilianScaleAt(elapsed: number): readonly [number, number] {
         ctx,
         out,
     );
-    return [out.a, out.b];
+    // 大頭是正圓：只取高度那一路、幅度減半，寬高一起縮放（不壓扁、不拉長）
+    const s = 1 + (out.b - 1) * 0.5;
+    return [s, s];
 }
 
 function toColor(rgb: UIRgb, alpha: number): Color {
@@ -175,8 +187,8 @@ export class CivilianNpcView {
         const g = this.plate;
         const r = this.diameter / 2;
         g.clear();
-        // 路人只用現成 Q 圖：不畫灰圓、不加字
-        if (identity.kind === 'passerby') this.drawRing(g, r);
+        // 路人只用現成 Q 圖：白底圓＋淡灰藍框，不加字
+        if (identity.kind === 'passerby') this.drawPasserbyDisc(g, r);
         if (identity.kind === 'passerby') { this.glyph.string = ''; return; }
         g.fillColor = toColor(style.fill, style.alpha);
         g.circle(0, 0, r);
@@ -198,10 +210,13 @@ export class CivilianNpcView {
         this.glyph.string = style.glyph;
     }
 
-    /** 路人頭像的細圓框（只描邊、不填色） */
-    private drawRing(g: Graphics, r: number): void {
+    /** 路人大頭：白底圓墊在頭像後面，外圈畫淡灰藍框（和武將大頭同一種白底圓框做法） */
+    private drawPasserbyDisc(g: Graphics, r: number): void {
+        g.fillColor = toColor(PASSERBY_DISC_RGB, 255);
+        g.circle(0, 0, r);
+        g.fill();
         if (!this.ring) return;
-        const line = Math.max(1, this.diameter * 0.04);
+        const line = Math.max(2, this.diameter * PASSERBY_FRAME_REL);
         g.strokeColor = this.ring;
         g.lineWidth = line;
         g.circle(0, 0, r - line / 2);
