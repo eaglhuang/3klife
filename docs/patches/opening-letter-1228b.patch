@@ -1,0 +1,134 @@
+diff --git a/assets/scripts/core/systems/OpeningLetter.ts b/assets/scripts/core/systems/OpeningLetter.ts
+index a963e9bd9..7bc4b32ad 100644
+--- a/assets/scripts/core/systems/OpeningLetter.ts
++++ b/assets/scripts/core/systems/OpeningLetter.ts
+@@ -54,6 +54,15 @@ export function splitLetterParagraphs(body: string): string[] {
+ /** 開場信整頁的尺寸（css px）：內文 ≥18、按鈕高 ≥48，直橫同一套 */
+ export const OPENING_LETTER_PAGE = { title: 22, body: 18, line: 27, button: 56, gap: 12, maxWidth: 640 } as const;
+ 
++/**
++ * 信文可視高度：放得下就用整塊；要捲的時候對齊整行，最後一行不會停在半截。
++ * lineHeight 與 available、textHeight 同一種單位。
++ */
++export function openingLetterViewHeight(available: number, textHeight: number, lineHeight: number): number {
++    if (textHeight <= available || lineHeight <= 0) return Math.max(0, available);
++    return Math.max(0, Math.floor(available / lineHeight) * lineHeight);
++}
++
+ /** 本文需要的高度（css px）。寬度打九折估行數、再多一行，寧可多留也不讓引擎把字縮小 */
+ export function openingLetterTextHeight(paragraphs: readonly string[], widthCss: number, textWidth: (text: string, font: number) => number): number {
+     const usable = Math.max(OPENING_LETTER_PAGE.body, widthCss * 0.9);
+diff --git a/assets/scripts/ui/components/OpeningLetterPage.ts b/assets/scripts/ui/components/OpeningLetterPage.ts
+index 9b6335191..7ffa10cfc 100644
+--- a/assets/scripts/ui/components/OpeningLetterPage.ts
++++ b/assets/scripts/ui/components/OpeningLetterPage.ts
+@@ -1,8 +1,9 @@
+ // @spec-source → 大廳系統 開場信件（PROG-2-1302）；1227-b 直拿字級
+ /** OpeningLetterPage — 開場信整頁：字級固定、長信用捲的不縮字，確認鈕固定在底。 */
+-import { Node } from 'cc';
+-import { OPENING_LETTER_PAGE, openingLetterTextHeight, splitLetterParagraphs } from '../../core/systems/OpeningLetter';
++import { Label, Node } from 'cc';
++import { OPENING_LETTER_PAGE, openingLetterTextHeight, openingLetterViewHeight, splitLetterParagraphs } from '../../core/systems/OpeningLetter';
+ import { estimateTextWidth } from '../core/PremiumKitLogic';
++import { UI_KIT } from '../kit/UiKitLogic';
+ import { mountUiButton } from '../kit/UiButton';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
+ import { mountUiPopup } from '../kit/UiPopup';
+@@ -28,22 +29,28 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
+         const buttonH = uiPx(OPENING_LETTER_PAGE.button);
+         // 橫拿很寬時收窄，一行不要太長
+         const w = Math.min(width, uiPx(OPENING_LETTER_PAGE.maxWidth));
+-        const titleH = uiPx(32);
+-        const title = uiLabel(body, 'LetterTitle');
+-        uiWrite(title, text.title, { x: 0, y: height / 2 - titleH / 2, w, h: titleH }, OPENING_LETTER_PAGE.title);
+-        uiInk(title, uiMaterial(body), true);
+-
+-        const viewH = Math.max(0, height - titleH - buttonH - gap * 2);
++        // 信的標題用彈窗自己的標題列（那一列本來就會保留），內容區全部給本文
++        const available = Math.max(0, height - buttonH - gap);
+         const list = uiScroll(body, 'LetterScroll');
+         const paragraphs = splitLetterParagraphs(text.body);
+         const textH = uiPx(openingLetterTextHeight(paragraphs, w / uiPx(1), estimateTextWidth));
+         const label = uiLabel(list.content, 'LetterBody');
+         uiWrite(label, paragraphs.join('\n\n'), { x: 0, y: -textH / 2, w, h: textH }, OPENING_LETTER_PAGE.body, true);
+-        label.lineHeight = Math.ceil(uiPx(OPENING_LETTER_PAGE.line));
++        const line = Math.ceil(uiPx(OPENING_LETTER_PAGE.line));
++        label.lineHeight = line;
+         label.horizontalAlign = 0;
+         label.verticalAlign = 0;
+         uiInk(label, uiMaterial(body), false);
+-        uiScrollSize(list, { x: 0, y: height / 2 - titleH - gap - viewH / 2, w, h: viewH }, textH);
++        const viewH = openingLetterViewHeight(available, textH, line);
++        uiScrollSize(list, { x: 0, y: height / 2 - viewH / 2, w, h: viewH }, textH);
++        // 估高多留一行；扣掉它仍超出才提示下面還有
++        if (textH - line > viewH) {
++            const more = uiLabel(body, 'LetterMore');
++            uiWrite(more, '▼', { x: 0, y: -height / 2 + buttonH + gap / 2, w, h: gap }, UI_KIT.tagFont);
++            // 只有一個符號、框比行高矮：不讓引擎把它縮小
++            more.overflow = Label.Overflow.NONE;
++            uiInk(more, uiMaterial(body), false);
++        }
+ 
+         const button = mountUiButton(body, { id: 'openingLetter.close', role: 'primary', text: { literal: text.button } }, (event) => {
+             if (event.type === 'press') onClose();
+@@ -52,7 +59,7 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
+         button.node.name = 'BtnCloseOpeningLetter';
+         button.place(0, -height / 2 + buttonH / 2, w, buttonH);
+     };
+-    const popup = mountUiPopup(parent, { key: 'openingLetter', size: 'full', title: { literal: '' }, close: { corner: false, mask: false }, back: false }, (event) => {
++    const popup = mountUiPopup(parent, { key: 'openingLetter', size: 'full', title: { literal: text.title }, titleCss: OPENING_LETTER_PAGE.title, close: { corner: false, mask: false }, back: false }, (event) => {
+         if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
+     });
+     body = uiNode(popup.content, 'OpeningLetterBody');
+diff --git a/tests/OpeningLetterFit.test.ts b/tests/OpeningLetterFit.test.ts
+new file mode 100644
+index 000000000..12975a224
+--- /dev/null
++++ b/tests/OpeningLetterFit.test.ts
+@@ -0,0 +1,46 @@
++// @spec-source → 總PM 12/27 15:00：開場信 390×844 末句被按鈕切掉
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { OPENING_LETTER_PAGE as PAGE, openingLetterTextHeight, openingLetterViewHeight, splitLetterParagraphs } from '../assets/scripts/core/systems/OpeningLetter';
++import { openingLetterBodyWithFunLine } from '../assets/scripts/core/systems/FunLineLibrary';
++import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
++import { uiPopupLayout, uiSafeInsets } from '../assets/scripts/ui/kit/UiKitLogic';
++
++/** 以 css px 量（cssScale＝1）：彈窗內容區扣掉按鈕後放信文 */
++const measure = (w: number, h: number, safe: number, uid: string) => {
++    const host = { width: w, height: h };
++    const portrait = h > w;
++    const reported = portrait ? { left: 0, right: 0, top: safe, bottom: 0 } : { left: safe, right: safe, top: 0, bottom: 0 };
++    const view = { key: 'openingLetter', size: 'full' as const, title: { literal: '信' }, close: { corner: false, mask: false }, back: false };
++    const content = uiPopupLayout(host, uiSafeInsets(host, reported, 1), 1, view).content;
++    const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/i18n/zh-TW.json'), 'utf8'));
++    const body = openingLetterBodyWithFunLine((strings.strings ?? strings)['copy.letter.opening.body'], uid);
++    const textH = openingLetterTextHeight(splitLetterParagraphs(body), Math.min(content.w, PAGE.maxWidth), estimateTextWidth);
++    const available = content.h - PAGE.button - PAGE.gap;
++    return { textH, available, viewH: openingLetterViewHeight(available, textH, PAGE.line) };
++};
++/** uid 字元碼決定接哪一句：五句都量 */
++const UIDS = ['', 'a', 'b', 'c', 'd', 'e'];
++
++export function createOpeningLetterFitSuite(): TestSuite {
++    const suite = new TestSuite('OpeningLetterFit（開場信末句不被切）');
++
++    suite.test('直拿 390×844（安全區 0／47）整封放得下，不用捲', () => {
++        for (const safe of [0, 47]) for (const uid of UIDS) {
++            const m = measure(390, 844, safe, uid);
++            assert.isTrue(m.textH <= m.available, `safe=${safe} uid=${uid} 信高 ${m.textH} > 可視 ${m.available}`);
++        }
++    });
++
++    suite.test('橫拿 844×390（安全區 0／47）要捲，可視區對齊整行、不停在半行', () => {
++        for (const safe of [0, 47]) {
++            const m = measure(844, 390, safe, 'a');
++            assert.isTrue(m.textH > m.viewH);
++            assert.equals(0, m.viewH % PAGE.line);
++            assert.isTrue(m.viewH >= PAGE.line * 5 && m.viewH <= m.available, String(m.viewH));
++        }
++    });
++
++    return suite;
++}
