@@ -32,6 +32,9 @@ const BUBBLE_SECONDS = 4;
 /** 段與段接縫的月門圖集（與 life/hub-link 同一張 1024 圖）；月門在圖內的矩形 */
 const GATE_ATLAS = 'life/hub-link/hub_link_atlas_1024';
 const GATE_RECT = { x: 16, y: 16, w: 992, h: 331 };
+/** 橫拿交界用的直立廊柱（同一張圖集），寬度窄、照原比例 */
+const PILLAR_RECT = { x: 768, y: 380, w: 240, h: 612 };
+const PILLAR_CSS = 56;
 /** 段落銜接的雲霧（柔邊半透明，整張使用） */
 const MIST_PATH = 'life/hub-link/hub_prop_mist';
 /** 圖沒載到時的淡底 */
@@ -297,16 +300,17 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     const gate = uiNode(root, 'Gate').addComponent(Sprite);
     gate.sizeMode = Sprite.SizeMode.CUSTOM;
     gate.node.active = false;
-    void gateFrameOf(owner).then((frame) => {
+    const gateRect = side === 'landscape' ? PILLAR_RECT : GATE_RECT;
+    void gateFrameOf(owner, gateRect).then((frame) => {
         if (!gate.node.isValid || !frame) return;
         gate.spriteFrame = frame;
-        const ratio = GATE_RECT.h / GATE_RECT.w;
         if (side === 'landscape') {
-            const thick = height * ratio;
-            uiPlace(gate.node, { x: width / 2 - thick / 2, y: 0, w: height, h: thick });
-            gate.node.angle = 90;
+            // 直立廊柱：窄帶貼在段的右緣，照原比例
+            const w = px(PILLAR_CSS);
+            const h = w * gateRect.h / gateRect.w;
+            uiPlace(gate.node, { x: width / 2 - w / 2, y: -height / 2 + h / 2, w, h });
         } else {
-            const band = width * ratio;
+            const band = width * GATE_RECT.h / GATE_RECT.w;
             uiPlace(gate.node, { x: 0, y: -height / 2 + band / 2, w: width, h: band });
         }
         gate.node.active = true;
@@ -575,13 +579,13 @@ function mistFrameOf(owner: string): Promise<SpriteFrame | null> {
     return services().resource.loadSpriteFrame(MIST_PATH, { tags: [`${owner}|mist`], preferTextureFallback: true }).catch(() => null);
 }
 
-function gateFrameOf(owner: string): Promise<SpriteFrame | null> {
+function gateFrameOf(owner: string, rect: { x: number; y: number; w: number; h: number }): Promise<SpriteFrame | null> {
     return services().resource.loadSpriteFrame(GATE_ATLAS, { tags: [`${owner}|gate`], preferTextureFallback: true })
         .then((base) => {
             const frame = new SpriteFrame();
             frame.texture = base.texture;
-            frame.rect = new Rect(GATE_RECT.x, GATE_RECT.y, GATE_RECT.w, GATE_RECT.h);
-            frame.originalSize = new Size(GATE_RECT.w, GATE_RECT.h);
+            frame.rect = new Rect(rect.x, rect.y, rect.w, rect.h);
+            frame.originalSize = new Size(rect.w, rect.h);
             return frame;
         })
         .catch(() => null);
