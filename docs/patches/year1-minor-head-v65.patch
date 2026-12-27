@@ -1,0 +1,80 @@
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 3f9d837fce..fe3f6077cc 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -28,6 +28,8 @@ export interface Year1GoalsSessionPort {
+     readonly currentYear: number;
+     /** 有沒有培育畫面列得出來的子嗣；省略視為有 */
+     readonly hasNurtureChild?: boolean;
++    /** 當家成年（GameSession.isAdultHousehold）；false 時不提示結親、生子 */
++    readonly isAdultHousehold?: boolean;
+     markYear1GoalClaimed(goalId: string): Promise<void>;
+     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
+     excludeFromYearSilverIncome(amount: number): void;
+@@ -77,7 +79,14 @@ export class Year1GoalsController {
+         const season = this._ports.focusSeason?.() ?? null;
+         const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season, session.currentYear > this._table.year);
+         // 本季沒事可做：照原本順序預告下一件
+-        const view = focus ? { ...built, next: focus } : built;
++        const picked = focus ? { ...built, next: focus } : built;
++        // 當家未成年（或年齡不明）：結親、生子類的下一步跳過，改提示下一件
++        const marriage = (g: NonNullable<typeof picked.next>): boolean => session.isAdultHousehold === false
++            && (g.trigger.type === 'spouse' || (g.nextAction === 'nurture' && session.hasNurtureChild === false));
++        const view = picked.next && marriage(picked.next)
++            ? { ...picked, next: this._table.goals.find((g) => !session.year1Goals.completed.includes(g.id) && !marriage(g)
++                && !(g.trigger.type === 'year-end-rank' && session.year1Goals.sprintRank !== null)) ?? null }
++            : picked;
+         const allDone = view.completedCount >= view.total;
+         // 第一年本季的正事做完（也沒欠的）：不預告下季那件，現在做了不算
+         const seasonDone = season !== null && !focus && !allDone && session.currentYear === this._table.year;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 5cc2c42b41..2944c193eb 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -227,6 +227,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
+         get currentYear() { return services().session.gameTime.currentYear; },
+         // 與 NurtureFlowController.candidates() 同條件：在世且已開獎（有 fate）、尚未畢業
+         get hasNurtureChild() { return services().session.roster.some((g) => !!g.fate && g.status !== 'dead' && !(g as { graduationRating?: string }).graduationRating); },
++        get isAdultHousehold() { return services().session.isAdultHousehold(); },
+         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
+         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
+     };
+diff --git a/tests/Year1MinorHead.test.ts b/tests/Year1MinorHead.test.ts
+new file mode 100644
+index 0000000000..2976838c6b
+--- /dev/null
++++ b/tests/Year1MinorHead.test.ts
+@@ -0,0 +1,33 @@
++import { assert, TestSuite } from './TestRunner';
++import { createEmptyYear1GoalsState, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsController';
++
++export function createYear1MinorHeadSuite(): TestSuite {
++    const suite = new TestSuite('Year1MinorHead');
++    const view = (done: string[], adult: boolean) => {
++        const table = getYear1GoalTable();
++        const state = { ...createEmptyYear1GoalsState(), completed: done };
++        return new Year1GoalsController({
++            session: {
++                year1Goals: state, currentYear: table.year, hasNurtureChild: false, isAdultHousehold: adult,
++                markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined,
++            },
++            claim: async () => ({ ok: false, replayed: false, silver: 0 }),
++            t: (key: string) => key,
++            toast: () => undefined,
++        }).getView();
++    };
++    const THREE = ['y1_first_battle', 'y1_first_recruit', 'y1_first_affairs'];
++    suite.test('未成年當家不提示娶親，改指下一件', () => {
++        assert.equals('bonding', view(THREE, true).nextAction);
++        assert.isTrue(view(THREE, false).nextAction !== 'bonding');
++        assert.isTrue(!view(THREE, false).hintText.includes('spouse'));
++    });
++    suite.test('未成年當家沒有子嗣時不提示結親生子', () => {
++        const done = [...THREE, 'y1_first_spouse'];
++        assert.isTrue(view(done, true).nextActionText!.includes('先結親生個孩子'));
++        const minor = view(done, false);
++        assert.isTrue(minor.nextAction !== 'bonding' && !(minor.nextActionText ?? '').includes('結親'));
++    });
++    return suite;
++}
