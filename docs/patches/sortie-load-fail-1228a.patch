@@ -1,0 +1,187 @@
+diff --git a/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts b/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
+index bf1939414..267091a5c 100644
+--- a/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
++++ b/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
+@@ -19,7 +19,9 @@ export function loadTacticDefinitionMap(): Promise<Map<string, CanonicalTacticDe
+     if (!tacticDefinitionMapPromise) {
+         tacticDefinitionMapPromise = services().resource
+             .loadJson<JsonListEnvelope<CanonicalTacticDefinition>>('data/master/tactic-library', { tags: ['ui', 'general-detail'] })
+-            .then((json) => buildIdMap(json.data));
++            .then((json) => buildIdMap(json.data))
++            // 失敗不留在快取，下次呼叫重新載
++            .catch((error: unknown) => { tacticDefinitionMapPromise = null; throw error; });
+     }
+     return tacticDefinitionMapPromise;
+ }
+@@ -28,7 +30,9 @@ export function loadUltimateDefinitionMap(): Promise<Map<string, CanonicalUltima
+     if (!ultimateDefinitionMapPromise) {
+         ultimateDefinitionMapPromise = services().resource
+             .loadJson<JsonListEnvelope<CanonicalUltimateDefinition>>('data/master/ultimate-definitions', { tags: ['ui', 'general-detail'] })
+-            .then((json) => buildIdMap(json.data));
++            .then((json) => buildIdMap(json.data))
++            // 失敗不留在快取，下次呼叫重新載
++            .catch((error: unknown) => { ultimateDefinitionMapPromise = null; throw error; });
+     }
+     return ultimateDefinitionMapPromise;
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b9398162b..b625b0bc0 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4881,6 +4881,7 @@ export class LobbyScene extends Component {
+             bringNodeToFront: (node) => scene._bringNodeToFront(node),
+             enterBattle: () => scene._enterBattle(),
+             onClickEnterBattle: () => scene.onClickEnterBattle(),
++            demandSortieMount: () => scene._mountScheduler?.demand('SortieSetup') ?? Promise.resolve(),
+             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
+             onSortieCancelled: () => { scene._yearEndPrep = null; },
+             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index c35cb758c..044e4daa4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -55,6 +55,8 @@ export interface LobbySortieSetupContext {
+     encounterWeather(encounter: EncounterConfig): Weather;
+     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
+     bringNodeToFront(node: Node): void;
++    /** 背景排程還沒建好編成視窗時，叫它現在建 */
++    demandSortieMount?(): Promise<void>;
+     enterBattle(): Promise<void>;
+     onClickEnterBattle(): void;
+     sortieFromBattleEntry: boolean;
+@@ -69,7 +71,22 @@ export interface LobbySortieSetupContext {
+  * 出征編制畫面（PROG-2-0083）：從選主將卡片開啟，挑參謀官 / 後勤官。
+  * 候選與加成都在 SortieSetupController（純邏輯），這裡只綁按鈕、套 view。
+  */
+-export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
++export function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
++    const running = mounting.get(ctx);
++    if (running) return running;
++    if (ctx.sortie && ctx.sortieHost) return Promise.resolve();
++    const run = buildSortieSetup(ctx).catch((error: unknown) => {
++        // 半成品不留著，不然下次會被當成已就緒
++        if (ctx.sortieHost) ctx.sortieHost.node.active = false;
++        ctx.sortieHost = null;
++        ctx.sortie = null;
++        throw error;
++    }).finally(() => { mounting.delete(ctx); });
++    mounting.set(ctx, run);
++    return run;
++}
++
++async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
+     const weights = await loadPreBattleWeights();
+     const tallyCards: SortieDeckCardInfo[] = Array.from(buildTallyCardCatalog().entries()).map(([cardId, card]) => ({
+         cardId,
+@@ -208,7 +225,38 @@ async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
+ export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
+     ctx.onSortieCancelled();
+     ctx.sortieFromBattleEntry = false;
+-    openSortieSetup(ctx);
++    if (sortieReady(ctx)) { openSortieSetup(ctx); return; }
++    // 連點：上一次還在載就不再排一次（免得跳兩次提示）
++    if (opening.has(ctx)) return;
++    opening.add(ctx);
++    void ensureSortieSetup(ctx).then((ready) => {
++        opening.delete(ctx);
++        if (ready) openSortieSetup(ctx);
++        else services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.sortie.load_failed', '載入失敗，再試一次'), duration: 3 });
++    });
++}
++
++const opening = new WeakSet<LobbySortieSetupContext>();
++/** 進行中的掛載：背景排程與點擊補建共用同一次 */
++const mounting = new WeakMap<LobbySortieSetupContext, Promise<void>>();
++
++const sortieReady = (ctx: LobbySortieSetupContext): boolean => !!(ctx.sortie && ctx.sortieHost) && !mounting.has(ctx);
++
++/** 編成視窗還沒掛好（背景建構中，或上次載入失敗）就等它或重建；回傳能不能開。失敗下次再按會重載 */
++export async function ensureSortieSetup(ctx: LobbySortieSetupContext): Promise<boolean> {
++    if (sortieReady(ctx)) return true;
++    try {
++        await ctx.demandSortieMount?.();
++    } catch {
++        // 背景那次失敗（排程器記過了）：下面自己重建
++    }
++    try {
++        await mountSortieSetup(ctx);
++    } catch (error) {
++        UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制載入失敗', error);
++        return false;
++    }
++    return sortieReady(ctx);
+ }
+ 
+ export function openSortieSetup(ctx: LobbySortieSetupContext): void {
+@@ -228,7 +276,9 @@ export function openSortieSetup(ctx: LobbySortieSetupContext): void {
+  */
+ export async function openFirstBattleLoadout(ctx: LobbySortieSetupContext): Promise<void> {
+     try {
+-        await openSortieSetup(ctx);
++        // 載不到就照舊不擋玩家，往下直接進戰場
++        if (!sortieReady(ctx)) await ensureSortieSetup(ctx);
++        openSortieSetup(ctx);
+     } catch (error) {
+         UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 首戰編成視窗開啟失敗，改直接進戰場', error);
+         void ctx.enterBattle();
+diff --git a/i18n-requests/sortie-load-fail-1228a.json b/i18n-requests/sortie-load-fail-1228a.json
+new file mode 100644
+index 000000000..a8ec77596
+--- /dev/null
++++ b/i18n-requests/sortie-load-fail-1228a.json
+@@ -0,0 +1,12 @@
++{
++  "task": "1228-a 出征編制載入失敗提示",
++  "requests": [
++    {
++      "key": "ui.sortie.load_failed",
++      "zhTW": "載入失敗，再試一次",
++      "screen": "大廳提示",
++      "maxWidth": 12,
++      "note": "按出征時招式定義等載不到；再按一次會重載"
++    }
++  ]
++}
+diff --git a/tests/SortieLoadFail.test.ts b/tests/SortieLoadFail.test.ts
+new file mode 100644
+index 000000000..106455312
+--- /dev/null
++++ b/tests/SortieLoadFail.test.ts
+@@ -0,0 +1,37 @@
++// @spec-source → 招式定義檔載入失敗時按出征要有回應、可重試
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { loadTacticDefinitionMap } from '../assets/scripts/ui/components/general-detail/SkillDefinitionCache';
++import { openSortieSetupFromLobby, type LobbySortieSetupContext } from '../assets/scripts/ui/scenes/lobby/LobbySortieSetup';
++
++const flush = async (): Promise<void> => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
++
++export function createSortieLoadFailSuite(): TestSuite {
++    const suite = new TestSuite('SortieLoadFail（出征載入失敗）');
++
++    suite.test('定義檔載不到：按出征跳提示，再按會重新載', async () => {
++        const resource = services().resource as unknown as { loadJson: (path: string) => Promise<unknown> };
++        const event = services().event as unknown as { emit: (name: string, payload?: unknown) => void };
++        const loadJson = resource.loadJson; const emit = event.emit;
++        let loads = 0;
++        const toasts: string[] = [];
++        resource.loadJson = (path) => { if (path.endsWith('tactic-library')) loads++; return Promise.reject(new Error('offline')); };
++        event.emit = (name, payload) => { if (name === 'SHOW_TOAST') toasts.push((payload as { message: string }).message); };
++        try {
++            const ctx = { sortie: null, sortieHost: null, sortieFromBattleEntry: false, onSortieCancelled: () => undefined, demandSortieMount: () => Promise.reject(new Error('offline')) } as unknown as LobbySortieSetupContext;
++            openSortieSetupFromLobby(ctx);
++            await flush();
++            openSortieSetupFromLobby(ctx);
++            await flush();
++            assert.equals(2, toasts.length);
++            assert.equals(2, loads, '第二次按要重新載，不能拿到上次失敗的快取');
++            resource.loadJson = () => Promise.resolve({ data: [] });
++            assert.equals(0, (await loadTacticDefinitionMap()).size);
++        } finally {
++            resource.loadJson = loadJson;
++            event.emit = emit;
++        }
++    });
++
++    return suite;
++}
