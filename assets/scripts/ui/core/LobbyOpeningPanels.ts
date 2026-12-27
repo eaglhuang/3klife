@@ -1,10 +1,11 @@
 // @spec-source → 新手開場規格書 OPEN-05 / PROG-2-9010
+import { heldOpeningNotices } from './HeldOpeningNotices';
 import type { Node } from 'cc';
 import type { GameSession } from '../../core/managers/GameSession';
 import type { GachaConfig } from '../../core/models/GachaConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
-import { DestinyOpeningController, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
+import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
 import { OnboardingFlowController } from './OnboardingFlowController';
 import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
@@ -50,6 +51,8 @@ export interface LobbyOpeningPanelPorts {
     pickStarterYouth?: (options: readonly StarterYouthOption[]) => Promise<string>;
     /** 宿命池抽一輪走共通 API（reward.roll，draw.slots）：回傳十位武將 id；未提供或回 null 時用本機抽法 */
     rollDestinyRound?: () => Promise<readonly string[] | null>;
+    /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
+    askDestinyRollRetry?: (retried: boolean) => Promise<void>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
     /**
@@ -61,8 +64,8 @@ export interface LobbyOpeningPanelPorts {
     showToast?: (message: string) => void;
     /** 開場信件的標題與本文（已查好 i18n 的字串） */
     openingLetterText?: () => { title: string; body: string; button?: string };
-    /** 開場信整頁（字級固定、可捲）；沒給就用版型面板 */
-    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => { front(): void; destroy(): void };
+    /** 開場信整頁（字級固定、可捲）；沒給就不出信 */
+    openingLetterPage?: (text: { title: string; body: string; button?: string }, onClose: () => void) => LetterPage;
     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
     onOverlayChanged?: () => void;
     warn: (message: string, error?: unknown) => void;
@@ -71,28 +74,37 @@ export interface LobbyOpeningPanelPorts {
     onOnboardingRefreshed?: () => void;
 }
 
+/** 背景重試用完仍沒存到時的提示（鍵見 i18n-requests/save-retry-1227c.json） */
+export function saveRetryFailedText(): string {
+    try { return services().i18n.tr('ui.save.retry_failed', SAVE_RETRY_FAILED_ZH); } catch { return SAVE_RETRY_FAILED_ZH; }
+}
+const SAVE_RETRY_FAILED_ZH = '存檔沒有成功，之後自動存檔時會再試一次';
+
+type LetterPage = { readonly node?: Node; front(): void; destroy(): void };
+
 /** 大廳開場面板接線；Scene 保留 Cocos 掛載與公開入口。 */
 export class LobbyOpeningPanels {
     private _onboarding: OnboardingFlowController | null = null;
     private _onboardingHost: LobbyOpeningPanelHost | null = null;
-    private _openingLetterHost: LobbyOpeningPanelHost | null = null;
-    private _letterPage: { front(): void; destroy(): void } | null = null;
+    /** 語系載好、可以出信了（mountOpeningLetter 之後） */
+    private _letterMounted = false;
+    private _letterPage: LetterPage | null = null;
     private _destiny: DestinyOpeningController | null = null;
     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
     private _destinyNode: Node | null = null;
-    private _pendingBeauty: string | null = null;
-    private _pendingStarterYouth: string | null = null;
     /** 宿命池開局後已推進開場；只推進一次 */
     private _destinyAdvanced = false;
 
     constructor(private readonly _ports: LobbyOpeningPanelPorts) {}
 
-    /** 目前顯示中的開場面板節點（信件、宿命轉蛋、新手引導），供宿主維持最上層（PROG-2-2223）。 */
+    /** 目前顯示中的開場面板節點（宿命轉蛋、新手引導、開場信整頁），由下到上，供宿主維持最上層（PROG-2-2223）。 */
     public activeHostNodes(): Node[] {
-        const nodes = [this._openingLetterHost, this._onboardingHost]
-            .filter((host): host is LobbyOpeningPanelHost => host !== null && host.node.active)
-            .map(host => host.node);
-        if (this._destinyNode?.active && !this._destinyAdvanced) nodes.splice(1, 0, this._destinyNode);
+        const nodes: Node[] = [];
+        if (this._destinyNode?.active && !this._destinyAdvanced) nodes.push(this._destinyNode);
+        if (this._onboardingHost?.node.active) nodes.push(this._onboardingHost.node);
+        // 信是整頁彈窗，排最後：其他開場面板（含擋點擊的底板）不可蓋住它（1227-c）
+        const page = this._letterPage?.node;
+        if (page?.active) nodes.push(page);
         return nodes;
     }
 
@@ -104,7 +116,7 @@ export class LobbyOpeningPanels {
     public async mountOnboarding(): Promise<void> {
         this._onboarding = new OnboardingFlowController({
             // 結算畫面還開著時不出引導，避免疊在結算上（PROG-2-2236）
-            ready: () => (this._ports.lobbyReady?.() ?? true)
+            ready: () => (this._ports.lobbyReady?.() ?? true) && this._letterPage === null
                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
             state: () => this._ports.session().onboarding,
             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
@@ -122,14 +134,14 @@ export class LobbyOpeningPanels {
     /** 與季報共用宿主的開場守衛；出場介紹或教學未結束時保留通知。 */
     public flushPendingBeauty(): void {
         if (this._ports.canNotifyBeauty?.() === false) return;
-        if (this._pendingBeauty) {
-            const name = this._pendingBeauty;
-            this._pendingBeauty = null;
+        if (heldOpeningNotices.beauty) {
+            const name = heldOpeningNotices.beauty;
+            heldOpeningNotices.beauty = null;
             this._ports.notifyBeauty(name);
         }
-        if (this._pendingStarterYouth) {
-            const childName = this._pendingStarterYouth;
-            this._pendingStarterYouth = null;
+        if (heldOpeningNotices.starterYouth) {
+            const childName = heldOpeningNotices.starterYouth;
+            heldOpeningNotices.starterYouth = null;
             this._ports.notifyStarterYouth?.(childName);
         }
     }
@@ -150,6 +162,8 @@ export class LobbyOpeningPanels {
 
     public async nextTutorial(): Promise<void> {
         if (!this._onboarding) return;
+        // 先收卡片再存檔：本機儲存卡住時按了也要有反應；沒存成功時 refresh 會再端出來
+        if (this._onboardingHost) this._onboardingHost.node.active = false;
         try {
             await this._onboarding.next();
         } catch (error) {
@@ -160,49 +174,51 @@ export class LobbyOpeningPanels {
     }
 
     /**
-     * 開場信件面板（PROG-2-1305）。新局在第一幕後由 openLetterThen 開信，關信後才接下一步
+     * 開場信件（PROG-2-1305）。新局在第一幕後由 openLetterThen 開信，關信後才接下一步
      * （PROG-2-2222：信 → 六名將登場 → 宿命轉蛋）；舊玩家未讀照常顯示。已讀後不再自動開；關閉時記為已讀並存檔。
+     * 信只有整頁彈窗一個節點，沒有底下的版型宿主（1227-c）。
      */
     public async mountOpeningLetter(): Promise<void> {
-        this._openingLetterHost = await this._ports.mountHost('OpeningLetterHost', 'opening-letter-screen', [
-            { buttonId: 'btnCloseOpeningLetter', handler: () => { void this.closeOpeningLetter(); } },
-        ]);
+        this._letterMounted = true;
         this.refreshOpeningLetter();
     }
 
     public refreshOpeningLetter(): void {
-        const host = this._openingLetterHost;
-        if (!host) return;
+        if (!this._letterMounted) return;
         const ready = this._afterLetter !== null || (!this._ports.isNewPlayer() && (this._ports.lobbyReady?.() ?? true));
-        const show = ready && shouldShowOpeningLetter(this._ports.session().openingLetter);
-        host.node.active = show;
-        this._ports.onOverlayChanged?.();
-        if (!show) { this._closeLetterPage(); return; }
-        this._ports.bringToFront(host.node);
-        if (host.binder) {
-            const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
-            // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
-            host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
+        if (!ready || !shouldShowOpeningLetter(this._ports.session().openingLetter)) {
+            this._closeLetterPage();
+            this._ports.onOverlayChanged?.();
+            return;
         }
         if (this._letterPage) this._letterPage.front();
-        else if (this._ports.openingLetterPage) {
+        else {
+            // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定）
             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
-            this._letterPage = this._ports.openingLetterPage(host.node, text, () => { void this.closeOpeningLetter(); });
+            try {
+                this._letterPage = this._ports.openingLetterPage?.(text, () => { void this.closeOpeningLetter(); }) ?? null;
+            } catch (error) {
+                this._ports.warn('[LobbyScene] 開場信件顯示失敗', error);
+            }
+            // 引導卡等信讀完才出（它的底板會擋住整個畫面）
+            if (this._letterPage && this._onboardingHost?.node.active) this.refreshOnboarding();
         }
+        this._ports.onOverlayChanged?.();
     }
 
     public async closeOpeningLetter(): Promise<void> {
-        const host = this._openingLetterHost;
-        if (host) host.node.active = false;
         this._closeLetterPage();
+        // 已讀旗標在呼叫當下就改好；不等存檔寫完，本機儲存卡住時按了也要往下走
+        const failed = (error: unknown): void => this._ports.warn('[LobbyScene] 開場信件已讀存檔失敗', error);
         try {
-            await this._ports.session().markOpeningLetterSeen();
+            void this._ports.session().markOpeningLetterSeen().catch(failed);
         } catch (error) {
-            this._ports.warn('[LobbyScene] 開場信件已讀存檔失敗', error);
+            failed(error);
         }
         const next = this._afterLetter;
         this._afterLetter = null;
         this._ports.onOverlayChanged?.();
+        if (this._onboarding) this.refreshOnboarding();
         next?.();
     }
 
@@ -232,16 +248,31 @@ export class LobbyOpeningPanels {
             onError: message => this._ports.showToast?.(message),
             // 出身禮物：選出身那步只記 id，新局開好（被 startNewGame 洗過）之後才發，且每次開新局只發一次
             onNewGame: () => grantPlayerOriginGift(session.playerOriginId),
+            // 禮物慢回：只再存檔、不重發
+            onGiftLate: () => {
+                if (!session.hasSaveService) return;
+                void saveOrMoveOn(() => session.save(), error => {
+                    this._ports.warn('[LobbyScene] 開局禮物入帳後存檔重試仍失敗', error);
+                    this._ports.showToast?.(saveRetryFailedText());
+                }, true);
+            },
+            askRollRetry: this._ports.askDestinyRollRetry ? retried => this._ports.askDestinyRollRetry!(retried) : undefined,
             onStarted: async () => {
-                if (session.hasSaveService) await session.save();
+                // 期限內失敗照舊（提示、按確定重試）；卡住就往下，背景重試每次存當下進度
+                if (session.hasSaveService) {
+                    await saveOrMoveOn(() => session.save(), error => {
+                        this._ports.warn('[LobbyScene] 開局存檔重試仍失敗', error);
+                        this._ports.showToast?.(saveRetryFailedText());
+                    });
+                }
                 const beautyId = this._destiny?.beautyId;
                 const beautyName = beautyId ? this._ports.generals().find(g => g.id === beautyId)?.name : null;
                 if (beautyName) {
-                    this._pendingBeauty = beautyName;
+                    heldOpeningNotices.beauty = beautyName;
                 }
                 const starterChild = session.roster.find(g => isYouthGeneral(g));
                 if (starterChild) {
-                    this._pendingStarterYouth = starterChild.name;
+                    heldOpeningNotices.starterYouth = starterChild.name;
                 }
                 this.flushPendingBeauty();
                 this._ports.refreshSeasonHud();
@@ -251,13 +282,14 @@ export class LobbyOpeningPanels {
 
     /**
      * 新局開信，讀完關掉才執行 next（PROG-2-2222：信之後接六名將登場）。
-     * 信已讀或面板沒掛上時直接執行 next，不讓開場卡住。
+     * 信已讀、還沒掛或畫不出來時直接執行 next，不讓開場卡住。
      */
     public openLetterThen(next: () => void): void {
-        if (this._openingLetterHost && shouldShowOpeningLetter(this._ports.session().openingLetter)) {
+        if (this._letterMounted && shouldShowOpeningLetter(this._ports.session().openingLetter)) {
             this._afterLetter = next;
             this.refreshOpeningLetter();
-            return;
+            if (this._letterPage) return;
+            this._afterLetter = null;
         }
         next();
     }
@@ -291,15 +323,26 @@ export class LobbyOpeningPanels {
         try {
             this._destinyNode = await present(destiny.getView(), {
                 reroll: () => {
+                    if (destiny.waitingRoll) { this._showRollWaiting(); return; }
                     if (!this._ports.rollDestinyRound) { if (destiny.reroll()) void this._presentDestiny(); return; }
                     void destiny.rerollAsync().then((ok) => { if (ok) void this._presentDestiny(); });
                 },
-                confirm: () => { void destiny.confirm().then(() => this.afterDestinyAction()); },
+                confirm: () => {
+                    if (destiny.waitingRoll) { this._showRollWaiting(); return; }
+                    void destiny.confirm().then(() => this.afterDestinyAction());
+                },
             });
             if (this._destinyNode) this._ports.bringToFront(this._destinyNode);
         } catch (error) {
             this._ports.warn('[LobbyScene] 宿命池畫面顯示失敗', error);
         }
+    }
+
+    /** 重轉的結果還沒回來，舊畫面上的鈕按了要有回應 */
+    private _showRollWaiting(): void {
+        let text = '載入中...';
+        try { text = services().i18n.tr('ui.loading', text); } catch { /* 用後備字 */ }
+        this._ports.showToast?.(text);
     }
 
     private afterDestinyAction(): void {

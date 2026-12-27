@@ -20,7 +20,7 @@ import {
 import {
     MIN_READABLE_FONT_PX, sellEmptyGuideLayout, sellPanelLayout, SELL_PANEL_RATIO, touchAreaRect,
 } from '../LifeLayoutMetrics';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_CARD = new Color(28, 32, 44, 250);
@@ -33,7 +33,7 @@ const C_SUB = new Color(190, 200, 220, 255);
 const C_GOLD = new Color(255, 214, 120, 255);
 
 /** 資訊字級：比原本小，但允許換行；不低於可讀字級 */
-const INFO_FONT = Math.max(MIN_READABLE_FONT_PX, 13);
+const INFO_FONT = PHONE_MIN_FONT;
 
 interface RowSlot {
     root: Node;
@@ -110,20 +110,20 @@ export class LifeMarketSellPanel extends Component {
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         const titleY = ch - L.titleH;
-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
+        this.titleLb = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.45, L.titleH);
-        this.silverLb = makeLabel(card, 'Silver', 18, C_GOLD, 'right');
+        this.silverLb = makeLabel(card, 'Silver', PHONE_MIN_FONT, C_GOLD, 'right');
         placeBox(this.silverLb.node, cw * 0.5, titleY, cw * 0.47, L.titleH);
 
         // 空狀態引導（庫房無成品）：白話文字＋可選的「去看生活技能」按鈕，比例版位、可換行
         const guide = sellEmptyGuideLayout(cw, ch);
-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
+        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
         this.emptyLb.enableWrapText = true;
         this.emptyLb.overflow = Label.Overflow.CLAMP;
         placeBox(this.emptyLb.node, guide.text.x, guide.text.y, guide.text.w, guide.text.h);
         this.guideBtn = makeBox(card, 'GuideBtn', C_BTN);
         placeBox(this.guideBtn, guide.btn.x, guide.btn.y, guide.btn.w, guide.btn.h);
-        this.guideLb = makeLabel(this.guideBtn, 'Label', 16, C_TEXT);
+        this.guideLb = makeLabel(this.guideBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         const guideHit = newUiNode('GuideHit', card);
         const guideR = touchAreaRect(guide.btn);
         placeBox(guideHit, guideR.x, guideR.y, guideR.w, guideR.h);
@@ -135,7 +135,7 @@ export class LifeMarketSellPanel extends Component {
             const root = makeBox(card, `Row${i}`, C_ROW);
             placeBox(root, cw * 0.02, rowY, cw * 0.96, L.rowH);
             const rh = L.rowH;
-            const name = makeLabel(root, 'Name', 17, C_TEXT, 'left');
+            const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
             placeBox(name.node, cw * 0.01, 0, cw * 0.22, rh);
             // 資訊列允許換行（不再靠縮字），字級不低於可讀下限
             const info = makeLabel(root, 'Info', INFO_FONT, C_SUB, 'left');
@@ -149,11 +149,11 @@ export class LifeMarketSellPanel extends Component {
             const one = makeBox(root, 'SellOne', C_BTN);
             const oneVis = { x: cw * 0.70, y: btnY, w: cw * 0.11, h: btnH };
             placeBox(one, oneVis.x, oneVis.y, oneVis.w, oneVis.h);
-            const oneLb = makeLabel(one, 'Label', 16, C_TEXT);
+            const oneLb = makeLabel(one, 'Label', PHONE_MIN_FONT, C_TEXT);
             const all = makeBox(root, 'SellAll', C_BTN);
             const allVis = { x: cw * 0.83, y: btnY, w: cw * 0.12, h: btnH };
             placeBox(all, allVis.x, allVis.y, allVis.w, allVis.h);
-            const allLb = makeLabel(all, 'Label', 16, C_TEXT);
+            const allLb = makeLabel(all, 'Label', PHONE_MIN_FONT, C_TEXT);
             const oneHit = newUiNode('SellOneHit', root);
             const oneR = touchAreaRect(oneVis);
             placeBox(oneHit, oneR.x, oneR.y, oneR.w, oneR.h);
@@ -166,13 +166,13 @@ export class LifeMarketSellPanel extends Component {
             this.slots.push({ root, name, info, one, oneLb, all, allLb, oneHit, allHit });
         }
 
-        this.msgLb = makeLabel(card, 'Message', 16, C_GOLD, 'left');
+        this.msgLb = makeLabel(card, 'Message', PHONE_MIN_FONT, C_GOLD, 'left');
         placeBox(this.msgLb.node, cw * 0.03, L.footH * 0.1, cw * 0.70, L.footH * 0.8);
 
         const closeVis = { x: cw * 0.80, y: L.footH * (1 - SELL_PANEL_RATIO.closeFill) / 2, w: cw * 0.17, h: L.footH * SELL_PANEL_RATIO.closeFill };
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, closeVis.x, closeVis.y, closeVis.w, closeVis.h);
-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         closeLb.string = this.t('life.market_sell.close');
         const closeHit = newUiNode('CloseHit', card);
         const closeR = touchAreaRect(closeVis);

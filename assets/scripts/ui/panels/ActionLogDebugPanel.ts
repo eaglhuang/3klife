@@ -1,4 +1,5 @@
 // @spec-source → Data Schema文件（本機端與Server端）.md (doc_tech_0013)；PROG-2-1429 依建檔紀錄補標出處
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, BlockInputEvents, Button, Color, Component, Label, Layout, Mask, Node, ScrollView, UITransform, Widget } from 'cc';
 import { DEV } from 'cc/env';
 import { services } from '../../core/managers/ServiceLoader';
@@ -202,7 +203,7 @@ export class ActionLogDebugPanel extends Component {
         }
 
         const layout = this._contentNode.getComponent(Layout);
-        layout?.updateLayout();
+        relayoutIgnoringPlates(layout);
         const contentTransform = this._contentNode.getComponent(UITransform);
         if (contentTransform) {
             contentTransform.setContentSize(contentTransform.width, Math.max(120, records.length * 136 + 24));

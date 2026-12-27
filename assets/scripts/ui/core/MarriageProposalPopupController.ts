@@ -7,6 +7,7 @@
  *
  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Respond，畫面層拿 GetView() 一次刷新。
  */
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
 import { clanPerkVisible, factorDetailVisible, kinshipScanVisible, type MilestoneStage } from '../../core/systems/FamilyMilestone';
 import { ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
 import { RUMOR_STAT_KEYS, rumorRouteName, nextRumorStat, type RumorStatKey } from '../../core/systems/MatchRumor';
@@ -31,6 +32,7 @@ export interface MarriageProposalPopupDeps {
         probeStat(generalId: string, stat: RumorStatKey): Promise<boolean>;
         /** 配偶名額已滿 */
         readonly spouseSlotsFull?: boolean;
+        isAdultHousehold?(): boolean;
         /** 對象過世或已成家就作廢 */
         voidStaleMarriageProposal?(): string | null;
     };
@@ -96,7 +98,10 @@ export class MarriageProposalPopupController {
         const stat = this._probeStat;
         const full = proposal !== null && session.spouseSlotsFull === true;
         const fullText = 'ui.marriage.spouse_full';
-        const fullNotice = full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
+        const minor = proposal !== null && session.isAdultHousehold?.() === false;
+        const fullNotice = minor
+            ? this._deps.translate?.(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT) ?? HOUSEHOLD_MINOR_TEXT
+            : full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
         return {

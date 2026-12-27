@@ -9,6 +9,7 @@
  *
  * Unity 對照：Screen Space Overlay Canvas 右側抽屜式 Detail Panel
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
@@ -131,7 +132,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
         for (const [index, row] of rows.entries()) {
             this._appendDetailRow(this._traitCards, `Trait_${index}`, row.title, row.body, DETAIL_TRAIT_COLOR);
         }
-        this._traitCards.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(this._traitCards.getComponent(Layout));
     }
 
     private _fillAbilityCards(data: TallyCardData): void {
@@ -144,7 +145,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
         for (const [index, row] of rows.entries()) {
             this._appendDetailRow(this._abilityCards, `Ability_${index}`, row.title, row.body, DETAIL_ABILITY_COLOR);
         }
-        this._abilityCards.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(this._abilityCards.getComponent(Layout));
     }
 
     private _appendDetailRow(
@@ -172,7 +173,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
         if (body) {
             this._appendRowLabel(row, `${nodeName}_Body`, body, DETAIL_BODY_COLOR, 12, 17, false);
         }
-        rowLayout.updateLayout();
+        relayoutIgnoringPlates(rowLayout);
     }
 
     private _appendRowLabel(

@@ -1,3 +1,4 @@
+import { isPlateDecor } from './PlateSafeLayout';
 import { Node, Layout, Size, UITransform, Widget, Button } from 'cc';
 import type { UILayoutNodeSpec } from './UISpecTypes';
 import { resolveSize, percentFraction } from './UISpecTypes';
@@ -249,7 +250,7 @@ export class UIPreviewLayoutBuilder {
     }
 
     private _isFlowLayoutChild(child: Node): boolean {
-        if (!child.active || child.name.startsWith('skinLayer_')) return false;
+        if (!child.active || child.name.startsWith('skinLayer_') || isPlateDecor(child.name)) return false;
         if (!child.getComponent(UITransform)) return false;
         return !this._isOutOfFlowLayoutChild(child);
     }

@@ -57,7 +57,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
     'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen', // 任務榜、詳情、進行中（掛在大廳節點下，全螢幕時首年目標條收起）
     'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
-    'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
+    'RankUnlockPopupHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonStoryHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
@@ -67,7 +67,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
 
 /** 大廳本體與常駐元件：不算面板，開著時目標卡照常顯示 */
 export const LOBBY_BASE_NODE_NAMES: ReadonlySet<string> = new Set([
-    'LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'LeadSelectHost', 'DeckSelectHost',
+    'LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'LeadSelectHost', 'DeckSelectHost',
     'NetworkStatusHost', 'Year1GoalsHost', 'TodayThreeHost',
     // 諸侯來訪宿主常駐啟用（排程掛在上面），開關的是它底下的面板，不能拿宿主判斷是否開著
     'LordInteractionHost',

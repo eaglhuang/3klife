@@ -12,9 +12,9 @@ export function createLifeShopConsumeTableSuite(): TestSuite {
     const suite = new TestSuite('LifeShopConsumeTable（店面消費表）');
 
     suite.test('每列花費與心情為正、季上限為正整數', () => {
-        const shops = (JSON.parse(fs.readFileSync(DATA, 'utf8')) as { shops: Record<string, { goldCost: number; moodDelta: number; perSeasonLimit: number }> }).shops;
+        const shops = (JSON.parse(fs.readFileSync(DATA, 'utf8')) as { shops: Record<string, { silverCost: number; moodDelta: number; perSeasonLimit: number }> }).shops;
         for (const [id, s] of Object.entries(shops)) {
-            assert.isTrue(s.goldCost > 0, `${id} goldCost 必須為正`);
+            assert.isTrue(s.silverCost > 0, `${id} silverCost 必須為正`);
             assert.isTrue(s.moodDelta > 0, `${id} moodDelta 必須為正`);
             assert.isTrue(Number.isInteger(s.perSeasonLimit) && s.perSeasonLimit > 0, `${id} perSeasonLimit 必須為正整數`);
         }

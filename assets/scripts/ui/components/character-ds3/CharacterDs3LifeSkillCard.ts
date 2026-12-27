@@ -6,6 +6,7 @@
  * 版位全走 LifeSkillPresenter.layoutSkillCard 的比例，節點只建一次、換將時重用（最多 6 格），不新增圖集。
  * 不負責：資料查詢（呼叫端給列）、文字翻譯（呼叫端傳 t）。
  */
+import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
 import { Color, Label, Layout, Node, UITransform } from 'cc';
 import { SolidBackground } from '../SolidBackground';
 import { placeDs3BarFill } from './Ds3BarFill';
@@ -87,7 +88,7 @@ export class Ds3LifeSkillCard {
             cell.fillColor.color = row.hobby ? FILL_HOBBY : FILL;
         });
         // 垂直排版容器要重算，後面的卡才會讓位
-        parent.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(parent.getComponent(Layout));
     }
 
     private _build(parent: Node, beforeName?: string): Node {

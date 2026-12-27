@@ -28,7 +28,7 @@ function city(cities: readonly CityProfile[], id: string): CityProfile {
 
 function hubInput(cityProfile: CityProfile | null): LobbyCityHubInput {
     return {
-        leadName: '魏延', officerRank: '郡守', gold: 1000, gems: 10, food: 600,
+        seat: 'jing', leadName: '魏延', officerRank: '郡守', gold: 1000, gems: 10, food: 600,
         cityTroops: 100, cityTroopsCap: 200, totalSeasonsElapsed: 0, fame: 0,
         territoryCount: 2, rivals: createRivalWorld(), openCategory: null, city: cityProfile,
     };
@@ -126,9 +126,9 @@ export function createCityHubSwitchSuite(): TestSuite {
         assert.equals('特產　打鐵・琢玉', translated.citySpecialty);
     });
 
-    suite.test('沒給城市時維持主城（新野）文字，不改變既有行為', () => {
+    suite.test('沒給城市時顯示玩家所在州的主城', () => {
         const view = buildLobbyCityHubView(hubInput(null));
-        assert.equals('新野', view.texts.cityName);
+        assert.equals('襄陽', view.texts.cityName);
         assert.equals(undefined, view.texts.citySpecialty);
     });
 

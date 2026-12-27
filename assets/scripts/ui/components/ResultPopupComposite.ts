@@ -3,6 +3,7 @@
  * ResultPopupComposite — 戰鬥結果彈窗（Composite 版）
  * Wave 2 migration from ResultPopup - shows victory/defeat/stalemate results
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './PremiumResultPopupSkin';
 import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
@@ -280,7 +281,7 @@ export class ResultPopupComposite extends CompositePanel {
         this._applyReplayVisibility();
         const subLayouts = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Layout) => Layout[] })
             .getComponentsInChildren?.(Layout) ?? [];
-        for (const layout of subLayouts) layout.updateLayout?.();
+        for (const layout of subLayouts) relayoutIgnoringPlates(layout);
         // 勝利版面的立繪框隨版面變，依當下框尺寸重算比例
         this._victoryPanel?.refitHeroAvatar();
         this._victoryPanel?.fitSafeArea();
@@ -695,7 +696,7 @@ export class ResultPopupComposite extends CompositePanel {
         }
         // 阿米卡尺寸定了才分明細區高度
         this._applyDetailArea();
-        this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(this._binder?.getNode('Card')?.getComponent(Layout));
     }
 
     /**
@@ -766,7 +767,7 @@ export class ResultPopupComposite extends CompositePanel {
             : 0;
         scrollTf.setContentSize(scrollTf.contentSize.width, target + extra);
         cardTf.setContentSize(cardTf.contentSize.width, cardHeight + extra);
-        cardNode?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(cardNode?.getComponent(Layout));
     }
 
     /** 量出前 count 列（含區段標題）加上 Layout 的上下留白與列距（排版後高度） */
@@ -807,7 +808,7 @@ export class ResultPopupComposite extends CompositePanel {
         replay.active = replayVisible;
         const rowWidth = rowNode?.getComponent(UITransform)?.contentSize.width ?? this._backBaseWidth * 2;
         back.setContentSize(replayVisible ? this._backBaseWidth : rowWidth, back.contentSize.height);
-        rowNode?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(rowNode?.getComponent(Layout));
     }
 
     /** 結算窗開著時在描述下方追加行（戰後覺醒等非同步結果，PROG-2-1133） */
@@ -854,7 +855,7 @@ export class ResultPopupComposite extends CompositePanel {
         this._compactDetailHeight = hl && !this._detailExpanded ? this._measureDetailContent(content, used) : null;
         this._activeRowCount = used;
         for (let i = used; i < this._detailRows.length; i++) this._detailRows[i].active = false;
-        content.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(content.getComponent(Layout));
         this._applyDetailArea();
         scroll.scrollToTop(0);
     }

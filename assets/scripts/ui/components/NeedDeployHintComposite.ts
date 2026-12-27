@@ -15,8 +15,9 @@ import { services } from '../../core/managers/ServiceLoader';
 
 const { ccclass } = _decorator;
 
-/** 提示文字的 i18n 鍵（四語系；與結束回合被擋下的 toast 同一句） */
-export const NEED_DEPLOY_HINT_KEY = 'ui.battle.end_turn.need_deploy';
+/** 提示文字的 i18n 鍵（新鍵，四語申請見 i18n-requests/deploy-drag-green-hint-1226.json）；未譯到時用中文後備字 */
+export const NEED_DEPLOY_HINT_KEY = 'battle.deploy.hint.drag_to_green';
+const NEED_DEPLOY_HINT_ZH_FALLBACK = '把兵卡拖到綠色格子';
 
 /** 掛著的提示實例（供戰場快覽暫時收起，不靠節點名稱或父子關係找） */
 const liveHints = new Set<NeedDeployHintComposite>();
@@ -127,7 +128,7 @@ export class NeedDeployHintComposite extends CompositePanel {
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         const label = binder.getLabel('NeedDeployText');
         if (!label) return;
-        label.string = services().i18n.t(NEED_DEPLOY_HINT_KEY);
+        label.string = services().i18n.tr(NEED_DEPLOY_HINT_KEY, NEED_DEPLOY_HINT_ZH_FALLBACK);
         this._label = label;
         this._unwatchPhone?.();
         this._unwatchPhone = watchBattlePhoneFrame(() => { this._applyPhone(label); this.applyActive(); });

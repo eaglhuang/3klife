@@ -8,6 +8,7 @@
  *
  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Size, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
@@ -308,7 +309,7 @@ export class VictoryResultComposite extends CompositePanel {
         resize(center, plan.centerW, plan.centerH);
         resize(exp, plan.centerW, base(exp).h);
         resize(loot, plan.centerW, plan.lootH);
-        for (const node of [nodes.pose, nodes.center, nodes.row]) node.getComponent(Layout)?.updateLayout();
+        for (const node of [nodes.pose, nodes.center, nodes.row]) relayoutIgnoringPlates(node.getComponent(Layout));
     }
 
     /** 直式：區塊高度照內容算，剩下的給立繪；太矮時按鈕列讓出高度 */
@@ -366,7 +367,7 @@ export class VictoryResultComposite extends CompositePanel {
             resize(info, infoW, plan.poseH);
             this._groupHeroText(infoW);
         }
-        for (const node of [exp, loot, prestige, pose, center, row, buttons]) node?.getComponent(Layout)?.updateLayout();
+        for (const node of [exp, loot, prestige, pose, center, row, buttons]) relayoutIgnoringPlates(node?.getComponent(Layout));
         this.refitHeroAvatar();
     }
 
@@ -392,8 +393,8 @@ export class VictoryResultComposite extends CompositePanel {
             resize(`expAvatar${i}`, mask, mask);
             resize(`expTextCol${i}`, textW, cellH);
             for (const id of ['expName', 'expGain', 'expBarTrack', 'expNote']) resize(`${id}${i}`, textW);
-            binder.getNode(`expCell${i}`)?.getComponent(Layout)?.updateLayout();
-            binder.getNode(`expTextCol${i}`)?.getComponent(Layout)?.updateLayout();
+            relayoutIgnoringPlates(binder.getNode(`expCell${i}`)?.getComponent(Layout));
+            relayoutIgnoringPlates(binder.getNode(`expTextCol${i}`)?.getComponent(Layout));
             const holder = binder.getNode(`expAvatarRing${i}`);
             holder?.setPosition(holder.position.x, EXP_PLATE_DROP / 2, 0);
             const plate = binder.getNode(`expLvBadge${i}`)?.getComponent(Widget);
@@ -404,7 +405,7 @@ export class VictoryResultComposite extends CompositePanel {
             binder.getNode(`expAvatarMask${i}`)?.getComponent(Widget)?.updateAlignment?.();
             binder.getNode(`expMvp${i}`)?.getComponent(Widget)?.updateAlignment?.();
         }
-        grid?.updateLayout();
+        relayoutIgnoringPlates(grid);
     }
 
     /** 直式「主將」與名字靠左疊成一組、放在欄中間（子標籤的百分比寬只在建立時換算，要自己改） */
@@ -481,7 +482,7 @@ export class VictoryResultComposite extends CompositePanel {
         // 列間隙：直式版面四列（多一條戰報折疊列）三個間隙，橫式三列兩個
         const gaps = this._binder?.getNode('foldRow') ? 3 : 2;
         layout.spacingY = taken > 0 ? base : base + reserved / gaps;
-        layout.updateLayout();
+        relayoutIgnoringPlates(layout);
     }
 
     /** 不可重打（例如年終守城）時藏起「再來一場」 */

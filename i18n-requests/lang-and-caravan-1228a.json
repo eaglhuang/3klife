@@ -1,0 +1,96 @@
+{
+  "task": "lang-and-caravan-1228a",
+  "requests": [
+    {
+      "key": "ui.rival.notice.trade_title",
+      "zhTW": "商隊抵達",
+      "screen": "rival_notice",
+      "maxWidth": 8,
+      "note": "商隊提議小卡標題"
+    },
+    {
+      "key": "ui.rival.notice.envoy_title",
+      "zhTW": "使者求盟",
+      "screen": "rival_notice",
+      "maxWidth": 8,
+      "note": "求盟小卡標題"
+    },
+    {
+      "key": "ui.rival.notice.go",
+      "zhTW": "前往",
+      "screen": "rival_notice",
+      "maxWidth": 5,
+      "note": "開外交畫面"
+    },
+    {
+      "key": "ui.rival.notice.later",
+      "zhTW": "稍後再說",
+      "screen": "rival_notice",
+      "maxWidth": 6,
+      "note": "收起小卡"
+    },
+    {
+      "key": "life.mishap.wrong_shop",
+      "zhTW": "走錯了店門，尷尬地退了出來。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "life.shop_game.result.casual",
+      "zhTW": "純玩玩：沒有銀兩與物品",
+      "screen": "shop_game",
+      "maxWidth": 13,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "life.shop_game.result.casualNote",
+      "zhTW": "本季次數已用完，這局只是玩玩；下一季再來。",
+      "screen": "shop_game",
+      "maxWidth": 23,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "shopChoose.tab.appearance",
+      "zhTW": "外觀",
+      "screen": "shop_choose",
+      "maxWidth": 4,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "shopChoose.tab.empty",
+      "zhTW": "這一頁還沒有商品",
+      "screen": "shop_choose",
+      "maxWidth": 10,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "shopChoose.tab.general",
+      "zhTW": "武將",
+      "screen": "shop_choose",
+      "maxWidth": 4,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "shopChoose.tab.item",
+      "zhTW": "道具",
+      "screen": "shop_choose",
+      "maxWidth": 4,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "shopChoose.tab.voucher",
+      "zhTW": "傳承券",
+      "screen": "shop_choose",
+      "maxWidth": 5,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    },
+    {
+      "key": "ui.academy.flow.enroll.err.duplicate_person",
+      "zhTW": "同一位武將不能重複上陣，請換掉一張",
+      "screen": "academy",
+      "maxWidth": 19,
+      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
+    }
+  ]
+}

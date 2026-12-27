@@ -5,6 +5,7 @@
  * Until the art is loaded, or when it is missing, the node keeps its old look.
  * Usage: setMaterialScope(screenRoot, 'porcelain'); MaterialPlate.attach(node, { kind: 'main' });
  */
+import { guardPlateLayout } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Component, Graphics, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import {
     isBoardKind, layoutMaterialSprite, MaterialBoardKind, materialBoardSkin, MaterialKind, MaterialState, materialInk, materialRim, resolveMaterialScope,
@@ -83,8 +84,10 @@ export class MaterialPlate extends Component {
         if (!id) return;
         const seq = ++this._seq;
         const kit = await PremiumKit.load();
-        const spec = tonedMaterial(kit?.material(id), this._opts);
-        if (!kit || !spec || !this.node?.isValid) return;
+        // The engine nulls the fields of a destroyed component: check before reading any of them.
+        if (!kit || !this.node?.isValid) return;
+        const spec = tonedMaterial(kit.material(id), this._opts);
+        if (!spec) return;
         const state = this.state;
         const kind = this._opts.kind;
         if (isBoardKind(kind)) {
@@ -136,11 +139,12 @@ export class MaterialPlate extends Component {
         if (!id || width <= 0 || height <= 0) return;
         if (isBoardKind(kind)) { this._drawBoard(kind, id, transform, width, height); return; }
         if (!plate) return;
+        const cssScale = this._opts.cssScale;
         void PremiumKit.load().then((kit) => {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
@@ -170,6 +174,8 @@ export class MaterialPlate extends Component {
     /** Hides the old skin: own sprite/graphics, skin layers without text, the detached CSS shadow. */
     private _strip(node: Node): void {
         const layout = node.getComponent(Layout);
+        // 停用的版面之後可能被重新啟用或直接呼叫 updateLayout：先讓它自己略過底板
+        guardPlateLayout(layout);
         if (layout?.enabled) {
             // The plate must not take part in a layout; the content is already placed.
             layout.updateLayout();

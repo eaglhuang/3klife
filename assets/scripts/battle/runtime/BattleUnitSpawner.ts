@@ -34,7 +34,6 @@ export interface SpawnUnitOptions {
 
 export interface BattleUnitSpawnerContext {
   readonly state: BattleState;
-  getDuelRejectedFaction(): Faction | null;
   getPlayerGeneralUnitId(): string | null;
   consumeTileBuff(unit: TroopUnit): void;
   /** 本場開了統率士氣才回傳該方主將；不給或回 null＝不套 */
@@ -66,15 +65,6 @@ export class BattleUnitSpawner {
     }
     const unit  = new TroopUnit(`${faction}-${type}-${++this.serial}`, type, faction, stats, unitName);
     unit.moveTo(lane, depth);
-
-    // 拒絕單挑懲罰：新部署的小兵也要減半
-    if (this.context.getDuelRejectedFaction() === faction) {
-      const atkLoss = -Math.floor(unit.getEffectiveAttack() / 2);
-      unit.attackBonus += atkLoss;
-      const hpLoss = -Math.floor(unit.getEffectiveMaxHp() / 2);
-      unit.maxHpBonus += hpLoss;
-      unit.currentHp = Math.max(1, Math.floor(unit.currentHp / 2));
-    }
 
     // 武將出陣期間，新部署的我方小兵也享受攻擊加倍
     if (faction === Faction.Player && this.context.getPlayerGeneralUnitId()) {

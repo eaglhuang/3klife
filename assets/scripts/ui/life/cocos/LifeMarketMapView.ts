@@ -6,14 +6,16 @@
  *  - 可點的只有排列資料的 spots；其餘積木是背景。圖還沒到的積木畫素色幾何塊。
  *  - 點在小人旁邊算戳他，不進店；店名牌本身仍可點。
  *  - 路上的小人是 LifeCityQHeadLayer，會自己收走點在小人身上的觸控。
- *  - 圖片直接載貼圖，離開地圖時在 onDestroy 歸還。
+ *  - 圖片向全遊戲資源管理器借（一個範圍），離開地圖時在 onDestroy 一次還清。
  */
-import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '../LifeMarketMapModel';
 import type { MapCam, MapSize, MarketShop } from '../LifeMarketMapModel';
 import { composeDistrict, DISTRICT_PEOPLE_MAX, districtShops } from '../DistrictAssembly';
 import type { DistrictDraw, DistrictScene, DistrictSeason } from '../DistrictAssembly';
 import { drawDistrictShape } from './LifeDistrictShapes';
+import { services } from '../../../core/managers/ServiceLoader';
+import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
 import type { CityQHeadOptions } from './LifeCityQHeadLayer';
 import { mountMapWeather } from './LifeMapWeather';
@@ -74,7 +76,8 @@ export class LifeMarketMapView extends Component {
     private aimed: string | null = null;
     private readonly sprites: Sprite[] = [];
     private readonly frames: SpriteFrame[] = [];
-    private readonly textures: Texture2D[] = [];
+    /** 這張地圖借的貼圖 */
+    private res: ResourceScope | null = null;
 
     public static mount(parent: Node, at: { w: number; h: number; cam: MapCam | null; padBottom?: number }, host: MarketMapHost): LifeMarketMapView {
         const n = newUiNode('MarketMap', parent);
@@ -150,10 +153,10 @@ export class LifeMarketMapView extends Component {
     protected onDestroy(): void {
         for (const sp of this.sprites) if (sp.isValid) sp.spriteFrame = null; // 先拆掉再還貼圖，避免畫到已釋放的圖
         for (const f of this.frames) f.destroy();
-        for (const t of this.textures) t.decRef();
+        this.res?.dispose();
+        this.res = null;
         this.sprites.length = 0;
         this.frames.length = 0;
-        this.textures.length = 0;
     }
 
     private moveCam(cam: MapCam): void {
@@ -240,18 +243,16 @@ export class LifeMarketMapView extends Component {
         if (tint) sp.color = new Color().fromHEX(tint);
         n.getComponent(UITransform)!.setContentSize(w, h);
         this.sprites.push(sp);
-        const path = `${name}/texture`;
-        resources.load(path, Texture2D, (err, tex) => {
-            if (err || !tex) { console.warn(`[LifeMarketMapView] 圖片載入失敗：${path}`); return; }
-            tex.addRef();
-            if (!this.isValid || !sp.isValid) { tex.decRef(); return; }
-            this.textures.push(tex);
+        const scope = this.res ??= services().resource.scope('LifeDistrictMap');
+        scope.load<Texture2D>(name, 'texture').then((lease) => {
+            // 回 null＝範圍已關，貼圖已代為歸還
+            if (!lease || !this.isValid || !sp.isValid) return;
             const f = new SpriteFrame();
             f.packable = false; // 不進共用圖集，離開時才能整張釋放
-            f.texture = tex;
+            f.texture = lease.asset;
             this.frames.push(f);
             sp.spriteFrame = f;
-        });
+        }).catch(() => console.warn(`[LifeMarketMapView] 圖片載入失敗：${name}`));
     }
 
     /** 店名牌的字；背景建築是空字串 */

@@ -88,20 +88,11 @@ export function createThemeSystemSuite(): TestSuite {
     });
 
     suite.test('金框 gradient 面板換成深色玻璃，漸層層被拿掉', () => {
-        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_section_1'];
+        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_73'];
         assert.equals('color-rect', slot.kind);
         assert.equals(tokens.roles.glassPanel.color, slot.color);
         assert.equals(tokens.roles.glassPanel.borderColor, slot.borderColor);
         assert.isTrue(slot.backgroundLayers === undefined);
-    });
-
-    suite.test('次要按鈕（fill=secondary）換成淡金框；主按鈕（stdButtonPrimary）換成深紅', () => {
-        const secondary = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_18'];
-        assert.equals(tokens.roles.buttonSecondary.color, secondary.color);
-        assert.equals(tokens.roles.buttonSecondary.borderColor, secondary.borderColor);
-        const accent = restyled['auto.lobby-hall-screen.lobbyhallscreen_span_13'];
-        assert.equals(tokens.roles.buttonAccent.color, accent.color);
-        assert.equals(tokens.roles.buttonAccent.alpha, accent.alpha);
     });
 
     suite.test('沒有描邊的純色／漸層背景不動', () => {
@@ -115,19 +106,19 @@ export function createThemeSystemSuite(): TestSuite {
         assert.equals(copy, JSON.stringify(hall));
     });
 
-    // ── 第二階段：任務牆／太守府／招賢館 ──
-    const SUB_SKINS = ['hall-board', 'governor-hall', 'recruit-hall'];
+    // ── 第二階段：任務牆／太守府 ──
+    const SUB_SKINS = ['hall-board', 'governor-hall'];
     const subSlots = (name: string): Record<string, any> =>
         readJson<{ slots: Record<string, any> }>(`assets/resources/ui-spec/skins/${name}-screen.skin.json`).slots;
 
-    suite.test('appliesToSkins 由資料決定：三個子畫面都在清單內', () => {
+    suite.test('appliesToSkins 由資料決定：兩個子畫面都在清單內', () => {
         for (const name of SUB_SKINS) {
             assert.isTrue(registry.styleBinding.appliesToSkins.includes(`${name}-screen.skin`), name);
         }
     });
 
     suite.test('子畫面：主面板不透明深色玻璃、列底內嵌淡色、次要鈕淡金框、僅主按鈕深紅', () => {
-        for (const name of ['hall-board', 'governor-hall']) {
+        for (const name of SUB_SKINS) {
             const slots = subSlots(name);
             const out = restyleSkinSlots(slots, tokens);
             const prefix = name === 'hall-board' ? 'hall' : 'mp';
@@ -157,12 +148,13 @@ export function createThemeSystemSuite(): TestSuite {
         }
     });
 
-    suite.test('招賢館：pg.* 肖像牆 slot 不套主題（選取框保持透明描邊）', () => {
-        const slots = subSlots('recruit-hall');
+    suite.test('pg.* 肖像牆 slot 不套主題（選取框保持透明描邊）', () => {
+        const rect = { kind: 'color-rect', color: '#000000', alpha: 0, cornerRadius: 10, borderWidth: 5, borderColor: '#E8BE60' };
+        const slots = { 'pg.sel': { ...rect }, 'pg.card.bg': { ...rect }, 'x.card.bg': { ...rect } };
         const out = restyleSkinSlots(slots, tokens);
         assert.equals(JSON.stringify(slots['pg.sel']), JSON.stringify(out['pg.sel']));
-        assert.equals(JSON.stringify(slots['pg.frame.bg']), JSON.stringify(out['pg.frame.bg']));
-        assert.equals(tokens.roles.glassPanel.color, out['recruit.card.bg'].color);
+        assert.equals(JSON.stringify(slots['pg.card.bg']), JSON.stringify(out['pg.card.bg']));
+        assert.equals(tokens.roles.glassPanel.color, out['x.card.bg'].color);
     });
 
     suite.test('季節主題換色：分節標題色跟著主題走', () => {

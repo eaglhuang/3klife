@@ -6,12 +6,12 @@
  */
 import { CHRONICLE_BG } from './ChronicleLayout';
 import type { CityCardView } from './CityCardModel';
-import { UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxLineCount, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxHeader, uxLineCount, uxPhoneFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export const CITY_CARD_BG = CHRONICLE_BG;
 
 export function cityCardScreen(width: number, height: number, view: CityCardView, back: string, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
-    const f = uxFrame(width, height, insets);
+    const f = uxPhoneFrame(width, height, insets);
     const out = uxBackdrop(f, CITY_CARD_BG, 0.5);
     const { x, y, w, h } = f.safe;
     const pad = 12;

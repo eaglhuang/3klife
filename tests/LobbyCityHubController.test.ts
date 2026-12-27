@@ -6,7 +6,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import {
-    LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, PLAYER_HOME_CITY, actionAt, buildLobbyCityHubView, categoryButtonId,
+    LOBBY_CATEGORIES, NURTURE_HUB_ACTIONS, LOBBY_SUB_SLOTS, actionAt, buildLobbyCityHubView, categoryButtonId,
     cityMorale, cityPopulation, populationText, toggleCategory, type LobbyCityHubInput,
 } from '../assets/scripts/ui/core/LobbyCityHubController';
 
@@ -14,7 +14,7 @@ const ROOT = join(__dirname, '..');
 
 function input(overrides: Partial<LobbyCityHubInput> = {}): LobbyCityHubInput {
     return {
-        leadName: '魏延', officerRank: '郡守', gold: 248400, gems: 1820, food: 600,
+        seat: 'jing', leadName: '魏延', officerRank: '郡守', gold: 248400, gems: 1820, food: 600,
         cityTroops: 6400, cityTroopsCap: 8000, totalSeasonsElapsed: 4, fame: 100,
         territoryCount: 1, rivals: createRivalWorld(), openCategory: null, ...overrides,
     };
@@ -30,7 +30,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
     const suite = new TestSuite('LobbyCityHubController (主大廳城池主視覺)');
 
     suite.test('五類收納涵蓋大廳所有功能入口，不重複', () => {
-        const actions = LOBBY_CATEGORIES.flatMap(c => c.items.map(i => i.id));
+        const actions = [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].map(i => i.id);
         assert.equals(27, actions.length, '出巡（PROG-2-12584）；幕府大廳已移出選單（PROG-2-9116）；含祠堂（PROG-2-1958）、榮譽牆（PROG-2-12295）、監獄（PROG-2-12385）、關係圖鑑（PROG-2-2123）、通行證（PROG-2-2197）、學府（PROG-2-9189）');
         assert.equals(actions.length, new Set(actions).size);
         assert.equals(7, LOBBY_SUB_SLOTS);
@@ -72,7 +72,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
 
     suite.test('頂列顯示勢力、官職、主將與四項資源', () => {
         const view = buildLobbyCityHubView(input());
-        assert.equals(PLAYER_HOME_CITY.faction, view.texts.lordFaction);
+        assert.equals('我軍', view.texts.lordFaction);
         assert.equals('郡守　主將 魏延', view.texts.lordSub);
         assert.equals('金 248,400', view.texts.resGold);
         assert.equals('兵 6,400', view.texts.resTroops);
@@ -100,10 +100,6 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
         const view = buildLobbyCityHubView(input({ openCategory: 'generals' }));
         for (const key of [...Object.keys(view.texts), ...Object.keys(view.actives)]) assert.isTrue(ids.has(key), key);
         for (const c of LOBBY_CATEGORIES) assert.isTrue(ids.has(categoryButtonId(c.id)));
-        const hud = JSON.parse(readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts/lobby-season-hud-main.json'), 'utf8'));
-        const hudIds = layoutIds(hud.root, new Set());
-        assert.isTrue(hudIds.has('btnAdvanceSeason'));
-        assert.isFalse(hudIds.has('btnOpenNurture'));
     });
 
     return suite;

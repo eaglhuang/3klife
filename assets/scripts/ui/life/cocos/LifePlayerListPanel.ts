@@ -7,11 +7,12 @@
  *  - 扣貨與掛單寫入都在 GameSession.listPlayerGoods；這裡只畫與送命令。
  *  - 文字走 i18n 鍵，未補的鍵用白話 fallback（新鍵交翻譯管理員）。
  */
+import { consignSilverOf } from '../../../core/economy/PlayerMarketListing';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { marketSeasonUnitCap, parseNpcMarketBuyParams } from '../../../core/economy/NpcMarketBuyer';
 import rawNpcBuy from '../../../../resources/data/npc-market-buyer.provisional.json';
-import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { makePager, tapButton, type Pager } from './LifeListingBoardPanel';
 import { pageRange } from '../LifeListingBoardModel';
 import { touchAreaRect } from '../LifeLayoutMetrics';
@@ -92,7 +93,7 @@ export class LifePlayerListPanel extends Component {
             const g = this.goods[i];
             this.rowRoots[i].active = g !== undefined;
             if (!g) continue;
-            this.rowLbs[i].string = `${g.name}　單價 ${g.basePrice}　庫房 ${g.count}`;
+            this.rowLbs[i].string = `${g.name}　單價 ${consignSilverOf(g.basePrice)} 銀兩　庫房 ${g.count}`;
             this.qtyLbs[i].string = String(this.qty.get(g.goodId) ?? 1);
         }
     }
@@ -130,13 +131,13 @@ export class LifePlayerListPanel extends Component {
         placeBox(card, (W - cw) / 2, (H - ch) / 2, cw, ch);
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
-        const title = makeLabel(card, 'Title', 20, C_TEXT, 'left');
+        const title = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
         title.string = '上架成品';
         placeBox(title.node, cw * 0.03, ch * 0.86, cw * 0.44, ch * 0.13);
-        this.leftLb = makeLabel(card, 'SeasonLeft', 16, C_SUB, 'right');
+        this.leftLb = makeLabel(card, 'SeasonLeft', PHONE_MIN_FONT, C_SUB, 'right');
         placeBox(this.leftLb.node, cw * 0.49, ch * 0.86, cw * 0.48, ch * 0.13);
 
-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
+        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.45, cw * 0.9, ch * 0.12);
 
         const rowH = ch * 0.142;
@@ -144,22 +145,22 @@ export class LifePlayerListPanel extends Component {
             const y = ch * 0.86 - (i + 1) * rowH;
             const root = makeBox(card, `Row${i}`, C_ROW);
             placeBox(root, cw * 0.02, y + rowH * 0.08, cw * 0.96, rowH * 0.84);
-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
+            const lb = makeLabel(root, 'Text', PHONE_MIN_FONT, C_TEXT, 'left');
             placeBox(lb.node, cw * 0.01, 0, cw * 0.52, rowH * 0.84);
 
             const minus = makeBox(root, 'Minus', C_BTN);
             placeBox(minus, cw * 0.55, rowH * 0.12, cw * 0.07, rowH * 0.6);
-            const minusLb = makeLabel(minus, 'L', 18, C_TEXT);
+            const minusLb = makeLabel(minus, 'L', PHONE_MIN_FONT, C_TEXT);
             minusLb.string = '−';
-            const qtyLb = makeLabel(root, 'Qty', 16, C_TEXT, 'center');
+            const qtyLb = makeLabel(root, 'Qty', PHONE_MIN_FONT, C_TEXT, 'center');
             placeBox(qtyLb.node, cw * 0.63, rowH * 0.12, cw * 0.06, rowH * 0.6);
             const plus = makeBox(root, 'Plus', C_BTN);
             placeBox(plus, cw * 0.70, rowH * 0.12, cw * 0.07, rowH * 0.6);
-            const plusLb = makeLabel(plus, 'L', 18, C_TEXT);
+            const plusLb = makeLabel(plus, 'L', PHONE_MIN_FONT, C_TEXT);
             plusLb.string = '+';
             const listBtn = makeBox(root, 'List', C_BUY);
             placeBox(listBtn, cw * 0.79, rowH * 0.12, cw * 0.15, rowH * 0.6);
-            const listLb = makeLabel(listBtn, 'L', 16, C_TEXT);
+            const listLb = makeLabel(listBtn, 'L', PHONE_MIN_FONT, C_TEXT);
             listLb.string = '上架';
 
             const idx = i;
@@ -177,7 +178,7 @@ export class LifePlayerListPanel extends Component {
             this.qtyLbs.push(qtyLb);
         }
 
-        this.statusLb = makeLabel(card, 'Status', 16, C_SUB, 'left');
+        this.statusLb = makeLabel(card, 'Status', PHONE_MIN_FONT, C_SUB, 'left');
         placeBox(this.statusLb.node, cw * 0.03, ch * 0.01, cw * 0.40, ch * 0.13);
         this.pager = makePager(card, cw * 0.45, ch * 0.01, cw * 0.32, ch * 0.13, (delta) => {
             this.page += delta;
@@ -187,7 +188,7 @@ export class LifePlayerListPanel extends Component {
 
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * 0.01, cw * 0.17, ch * 0.135);
-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         closeLb.string = '關閉';
         tapButton(closeBtn, () => this.close());
     }

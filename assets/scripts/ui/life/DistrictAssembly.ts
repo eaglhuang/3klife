@@ -11,8 +11,11 @@ import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
 
 export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
 export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
-/** 圖還沒到時的素色幾何塊形狀 */
-export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot';
+/**
+ * 圖還沒到時的素色幾何塊：一塊積木＝幾個簡單圖形，座標是框內比例、原點在左下。
+ * ['r', 色, x, y, 寬, 高]　['p', 色, x1, y1, x2, y2, …]　['e', 色, 中心x, 中心y, 半徑x, 半徑y]；色給空字串＝用積木本色（會吃染色）。
+ */
+export type DistrictPart = readonly ['r' | 'p' | 'e', string, ...number[]];
 
 export interface DistrictPiece {
     readonly layer: DistrictLayer;
@@ -22,7 +25,7 @@ export interface DistrictPiece {
     readonly atlas: 'common' | string;
     /** resources 下的圖（不含副檔名，{season} 換成季節）；沒給就畫幾何塊 */
     readonly art?: string;
-    readonly shape?: DistrictShape;
+    readonly parts?: readonly DistrictPart[];
     readonly color?: string;
     /** 樹葉、草地這類隨季節染色 */
     readonly seasonal?: boolean;
@@ -71,7 +74,7 @@ export interface DistrictDraw {
     readonly flip: boolean;
     readonly tint: string | null;
     readonly art: string | null;
-    readonly shape: DistrictShape;
+    readonly parts: readonly DistrictPart[];
     readonly color: string;
 }
 
@@ -80,6 +83,8 @@ export type DistrictCatalog = Readonly<Record<string, DistrictPiece>>;
 /** 同時在場上限（規格：最多 12 人，其餘進建築） */
 export const DISTRICT_PEOPLE_MAX = 12;
 export const DISTRICT_SHADOW_COLOR = '#3a5a6a';
+/** 沒給圖形＝整框一塊 */
+const WHOLE: readonly DistrictPart[] = [['r', '', 0, 0, 1, 1]];
 const SEASON_TINT: Readonly<Record<DistrictSeason, string | null>> = { spring: '#f4ffe8', summer: null, autumn: '#ffd9a0', winter: '#e4eefc' };
 const LAYER_ORDER: Readonly<Record<DistrictLayer, number>> = { ground: 0, nature: 1, shell: 2, deco: 3, landmark: 4 };
 
@@ -91,6 +96,12 @@ export function multiplyTint(a: string | null, b: string | null): string | null 
     return '#' + [0, 1, 2].map((i) => ((part(a, i) * part(b, i) / 255 + 0.5) | 0).toString(16).padStart(2, '0')).join('');
 }
 
+/** 遊戲季節（1 春～4 冬，同 GameClock.currentSeason）→ 分區地圖的季節名 */
+export function districtSeasonOfIndex(seasonIndex: number): DistrictSeason {
+    const seasons: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
+    return seasons[(((Math.floor(seasonIndex) - 1) % 4) + 4) % 4];
+}
+
 /** 照畫的先後排好：地面 → 影子 → 積木（遠的先畫；同一條底線依層次） */
 export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog, season: DistrictSeason): DistrictDraw[] {
     const pieceOf = (id: string): DistrictPiece => {
@@ -100,7 +111,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
     };
     const draw = (kind: DistrictDraw['kind'], id: string, p: DistrictPiece, x: number, y: number, w: number, h: number, flip: boolean, tint: string | null): DistrictDraw => ({
         kind, piece: id, x, y, w, h, flip, tint: multiplyTint(tint, p.seasonal ? SEASON_TINT[season] : null),
-        art: p.art ? p.art.replace('{season}', season) : null, shape: p.shape ?? 'block', color: p.color ?? '#b8c9cc',
+        art: p.art ? p.art.replace('{season}', season) : null, parts: p.parts ?? WHOLE, color: p.color ?? '#b8c9cc',
     });
     const ground = layout.ground.map((g) => draw('ground', g.piece, pieceOf(g.piece), g.x, g.y, g.w, g.h, false, null));
     const sorted = layout.items
@@ -113,7 +124,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         const [bx, by] = layout.roads.nodes[b];
         return {
             kind: 'road', piece: `${a}-${b}`, x: ax * layout.width, y: ay * layout.height, w: (bx - ax) * layout.width, h: (by - ay) * layout.height,
-            thick: road.width, flip: false, tint: null, art: null, shape: 'block', color: road.color,
+            thick: road.width, flip: false, tint: null, art: null, parts: WHOLE, color: road.color,
         };
     });
     const pieces: DistrictDraw[] = [];
@@ -124,7 +135,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         const lift = item.lift ?? 0;
         // 掛牆的招牌不落地，不畫影子
         const shade = Math.min(w * 0.2, 32);
-        if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, shape: 'block', color: DISTRICT_SHADOW_COLOR });
+        if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, parts: WHOLE, color: DISTRICT_SHADOW_COLOR });
         pieces.push(draw('piece', item.piece, p, item.x - w / 2, item.base + lift, w, h, item.flip === true, item.tint ?? null));
     }
     return [...ground, ...roads, ...shadows, ...pieces];
@@ -162,17 +173,57 @@ export function districtSceneOfStreet(id: string, map: MarketMapFile & { readonl
     return { layout: { id, culture: 'han', width: map.width, height: map.height, ground, items: [], spots, roads: map.roads }, catalog };
 }
 
-/** 兩塊積木重疊超過較小那塊的一半（排列資料寫錯）；掛牆的招牌不算 */
-export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
-    const boxes = layout.items.filter((i) => !i.lift).map((i) => {
+interface Box { readonly name: string; readonly layer: DistrictLayer; readonly l: number; readonly r: number; readonly b: number; readonly t: number }
+
+/** 落地的積木外框；掛牆的招牌不算 */
+function standingBoxes(layout: DistrictLayout, catalog: DistrictCatalog): Box[] {
+    return layout.items.filter((i) => !i.lift).map((i) => {
         const k = i.scale ?? 1;
-        const w = catalog[i.piece].w * k;
-        return { name: `${i.piece}@${i.x},${i.base}`, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + catalog[i.piece].h * k };
+        const p = catalog[i.piece];
+        const w = p.w * k;
+        return { name: `${i.piece}@${i.x},${i.base}`, layer: p.layer, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + p.h * k };
     });
+}
+
+const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
+const area = (a: Box): number => (a.r - a.l) * (a.t - a.b);
+
+/** 排列資料寫錯：擺設碰到別的東西，或其他積木重疊超過較小那塊的一半 */
+export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+    const boxes = standingBoxes(layout, catalog);
     const bad: string[] = [];
     boxes.forEach((a, n) => boxes.slice(n + 1).forEach((b) => {
-        const shared = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
-        if (shared > Math.min((a.r - a.l) * (a.t - a.b), (b.r - b.l) * (b.t - b.b)) / 2) bad.push(`${a.name} + ${b.name}`);
+        const limit = a.layer === 'deco' || b.layer === 'deco' ? 0 : Math.min(area(a), area(b)) / 2;
+        if (shared(a, b) > limit) bad.push(`${a.name} + ${b.name}`);
     }));
     return bad;
 }
+
+/** 線段有沒有碰到矩形（矩形已往外推半個路寬） */
+function crosses(x1: number, y1: number, x2: number, y2: number, l: number, r: number, b: number, t: number): boolean {
+    let from = 0;
+    let to = 1;
+    const clip = (p: number, q: number): boolean => {
+        if (p === 0) return q >= 0;
+        const u = q / p;
+        if (p < 0) from = Math.max(from, u);
+        else to = Math.min(to, u);
+        return from <= to;
+    };
+    return clip(x1 - x2, x1 - l) && clip(x2 - x1, r - x1) && clip(y1 - y2, y1 - b) && clip(y2 - y1, t - y1);
+}
+
+/** 擋路的東西：積木的腳（底邊往上一小段），以及可點建築連同上方的店名 */
+export function districtOnRoad(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+    const road = layout.road;
+    if (!road) return [];
+    const half = road.width / 2;
+    const boxes = standingBoxes(layout, catalog).map((x) => ({ ...x, t: Math.min(x.t, x.b + DISTRICT_FOOT) }));
+    for (const s of layout.spots) boxes.push({ name: `spot:${s.spot}`, layer: 'shell', l: s.x - s.w / 2, r: s.x + s.w / 2, b: s.base, t: Math.max(s.base + s.h, s.label[1] + DISTRICT_LABEL_HALF) });
+    const segments = layout.roads.edges.map(([a, b]) => [layout.roads.nodes[a], layout.roads.nodes[b]]);
+    return boxes.filter((x) => segments.some(([[ax, ay], [bx, by]]) => crosses(ax * layout.width, ay * layout.height, bx * layout.width, by * layout.height,
+        x.l - half, x.r + half, x.b - half, x.t + half))).map((x) => x.name);
+}
+
+export const DISTRICT_FOOT = 12;
+export const DISTRICT_LABEL_HALF = 14;

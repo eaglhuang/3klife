@@ -7,11 +7,15 @@ import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
 import { NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
+import { loadWorldStageData } from '../assets/scripts/core/systems/WorldStageDirector';
+import { LORD_AXES } from '../assets/scripts/core/systems/WorldStageTypes';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage', 'lord-personality.json');
 const I18N_DIR = path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'parts');
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
 const AXES = ['aggression', 'ambition', 'greed', 'honor', 'cunning', 'charm', 'caution'];
+/** 諸侯決策層用的四軸；天下大勢的事件權重仍只看上面七軸 */
+const DECISION_AXES = ['benevolence', 'domestic', 'talent', 'grudge'];
 const WORLD_ACTION_KINDS = [
     'trade', 'gift', 'diplomacy', 'summit', 'war', 'scheme', 'intel', 'assassination',
     'marriage', 'beauty_show', 'disaster', 'unrest', 'barbarian', 'domestic',
@@ -57,11 +61,25 @@ function allLords(f: LordPersonalityFile): Array<[string, LordEntry]> {
 export function createLordPersonalityDataSuite(): TestSuite {
     const suite = new TestSuite('LordPersonalityData (world-stage / lord-personality.json)');
 
-    suite.test('檔案可讀、版本與七軸定義正確', () => {
+    suite.test('檔案可讀、版本與十一軸定義正確，每家都有值', () => {
         const f = loadFile();
         assert.equals(1, f.version, 'version');
-        assert.equals(AXES.length, f.axes.length, '軸數');
-        for (const a of AXES) assert.isTrue(f.axes.indexOf(a) >= 0, `缺軸 ${a}`);
+        assert.equals(AXES.concat(DECISION_AXES).join(), f.axes.join(), '軸');
+        for (const [id, lord] of allLords(f)) {
+            for (const a of DECISION_AXES) {
+                const v = lord.personality[a];
+                assert.isTrue(Number.isInteger(v) && v >= 0 && v <= 100, `${id}.${a}=${v}`);
+            }
+        }
+    });
+
+    suite.test('舊七軸加權行為不變：天下大勢只讀七軸，事件表沒有用到新四軸', () => {
+        assert.equals(AXES.join(), LORD_AXES.join(), '天下大勢讀的軸');
+        const catalog = loadWorldStageData().catalog;
+        assert.isTrue(catalog.length > 0, '事件表是空的');
+        for (const entry of catalog) {
+            for (const a of Object.keys(entry.personalityCoef)) assert.isTrue(AXES.indexOf(a) >= 0, `${entry.id} 用到 ${a}`);
+        }
     });
 
     suite.test('nations 鍵涵蓋 NATION_DEFS 全部勢力，且不多不少', () => {

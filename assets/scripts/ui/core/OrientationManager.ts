@@ -138,6 +138,9 @@ export function getOrientationManager(): OrientationController {
             const session = services().session;
             try { await session.save(); return true; } catch { return false; }
         },
+        onSaveGiveUp: () => {
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.save.retry_failed', '存檔沒有成功，之後自動存檔時會再試一次'), duration: 3 });
+        },
         setTimer: (fn, ms) => setTimeout(fn, ms),
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
     });

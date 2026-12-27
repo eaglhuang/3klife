@@ -16,6 +16,7 @@ const { buildLobbyCityHubView, computeSubMenuWidth } = require('../assets/script
 
 function createBaseCityHubInput(openCategory: string | null) {
     return {
+        seat: 'jing',
         leadName: '劉備',
         officerRank: '白身',
         gold: 1000,
@@ -117,7 +118,7 @@ export function createPlaytestRound4FixesSuite(): TestSuite {
         const subMenuNode = new Node('SubMenu');
         const uit = subMenuNode.addComponent(UITransform);
         uit.setContentSize(900, 116);
-        const view = buildLobbyCityHubView(createBaseCityHubInput('nurture'));
+        const view = buildLobbyCityHubView(createBaseCityHubInput('shop'));
         uit.setContentSize(computeSubMenuWidth(view.visibleSubCount), uit.height);
         assert.equals(880, uit.width, '5 個子按鈕時 SubMenu 寬度應從 900 收合至 880');
         assert.equals(116, uit.height, '高度應維持 116');

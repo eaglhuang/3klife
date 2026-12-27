@@ -140,7 +140,7 @@ export function createSuite(): TestSuite {
             (painter as unknown as { _drawDisc: () => void })._drawDisc = () => undefined;
             (painter as unknown as { _drawRing: () => void })._drawRing = () => undefined;
             const g = Graphics.prototype as unknown as Record<string, unknown>;
-            for (const k of ['clear', 'circle', 'fill', 'stroke', 'arc', 'rect', 'roundRect', 'moveTo', 'lineTo', 'close']) g[k] ??= () => undefined;
+            for (const k of ['clear', 'circle', 'fill', 'stroke', 'arc', 'rect', 'roundRect', 'moveTo', 'lineTo', 'close', 'quadraticCurveTo', 'bezierCurveTo', 'ellipse']) g[k] ??= () => undefined;
             const s = screen(812, 375);
             painter.render(s.frame, s.items.filter((i) => i.k === 'head'));
             assert.equals(5, calls.filter((c) => c === 'show:hua-tuo:avatar').length, calls.join(' '));

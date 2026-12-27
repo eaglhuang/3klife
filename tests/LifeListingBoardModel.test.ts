@@ -47,7 +47,7 @@ export function createLifeListingBoardModelSuite(): TestSuite {
             listing({ id: 'b', settledAt: 6, count: 3, unitPriceGold: 5 }),
             listing({ id: 'c', settledAt: 5, count: 9, unitPriceGold: 9 }),
         ];
-        assert.equals('life.listing_board.summary|2|5|35', buildSeasonSummaryText(settled, 6, t));
+        assert.equals('life.listing_board.summary_silver|2|5|70', buildSeasonSummaryText(settled, 6, t));
     });
 
     suite.test('成交摘要：本季無成交時回空狀態摘要', () => {
@@ -90,7 +90,7 @@ export function createLifeListingBoardModelSuite(): TestSuite {
 
     suite.test('列文字：賣家、品名、數量、單價依序組裝', () => {
         const screen = buildListingBoardScreen({ listings: [listing({ id: 'a' })], settled: [], season: 6 }, LABELS, params, t);
-        assert.equals('life.listing_board.row|甲|工藝品|3|20', formatListingRowText(screen.view.rows[0], t));
+        assert.equals('life.listing_board.row_silver|甲|工藝品|3|40', formatListingRowText(screen.view.rows[0], t));
     });
 
     suite.test('名稱查詢：武將名由名冊查出，列文字顯示名字而非 id', () => {

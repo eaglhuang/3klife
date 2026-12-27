@@ -17,6 +17,12 @@
       "path": "textures/bg_water",
       "timeOfDay": "day",
       "label": "水淹戰場"
+    },
+    {
+      "id": "bg_first_field",
+      "path": "textures/bg_first_field_temp",
+      "timeOfDay": "day",
+      "label": "首戰野外（暫代）"
     }
   ]
 }

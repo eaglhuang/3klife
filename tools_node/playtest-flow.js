@@ -266,6 +266,8 @@ async function main() {
     const clickConfirm = async () => (await rm.tryClick({ text: CONFIRM_RE, button: true }).catch(() => null)) || (await rm.tryClick({ text: CONFIRM_RE }).catch(() => null));
     // 季報（季度戰報）與季末「三國小報」會蓋住大廳（int-1207 實跑診斷）。推進一季後與每個大廳操作前呼叫，最多 3 輪，沒有就略過。
     const SEASON_CLOSE_SPECS = [
+      // 一次性季事件小卡
+      { name: '^btnStoryOptionA$', under: '^SeasonStoryHost$' },
       { name: '^btnClose$', button: true },
       { text: '^進入第\s*\d+\s*年\s*\d+\s*季$', button: true },
       { text: '^X$', button: true },

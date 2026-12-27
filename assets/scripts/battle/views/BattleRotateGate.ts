@@ -62,13 +62,17 @@ export class BattleRotateGate extends Component {
   private _width = 0;
   /** 每場一個新實例＝新場狀態；進場時的「仍要繼續」次數，之後變大代表本場按過 */
   private _continueCountAtAttach = getContinueAnywayCount();
-  /** 本場按過「先不打」 */
   private _dismissed = false;
   private _probe: RotateGateBattleProbe | null = null;
 
   /** 接上戰場狀態查詢（結算頁開著、戰鬥已結束時整頁收起） */
   public setBattleProbe(probe: RotateGateBattleProbe | null): void {
     this._probe = probe;
+  }
+
+  /** 本場按過「先不打」 */
+  public get dismissed(): boolean {
+    return this._dismissed;
   }
 
   public get blocking(): boolean {

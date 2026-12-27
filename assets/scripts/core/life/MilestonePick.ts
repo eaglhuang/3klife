@@ -4,6 +4,7 @@
  * 固定值 10 種與判斷方式照總PM 寄來的〈大事紀「想見誰」關係固定值〉（1226）。不讀存檔、不碰場景：
  * 關係資料由呼叫端用 MilestonePickSources 注入（各欄位對應 GameSession 與血緣圖的既有查詢口）。
  */
+import { isAtLeast } from '../../shared/rules/AgeGate';
 import { friendshipTierOf } from '../services/FriendshipService';
 import { isGeneralDead } from '../systems/GeneralAging';
 import { isCaptive } from '../systems/GeneralCaptivity';
@@ -64,7 +65,7 @@ function dynamicHas(me: string, x: string, src: MilestonePickSources, type: Dyna
 
 /** 知己結親算配偶的年齡門檻（總PM 12/26）；沒有年齡視為不合格 */
 export const LIFE_SPOUSE_ADULT_AGE = 18;
-const isAdult = (p: MilestonePerson): boolean => (p.age ?? 0) >= LIFE_SPOUSE_ADULT_AGE;
+const isAdult = (p: MilestonePerson): boolean => isAtLeast(p.age, LIFE_SPOUSE_ADULT_AGE);
 
 const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
     || (src.lifeSpouseOf(me.id) === x.id && isAdult(me) && isAdult(x))

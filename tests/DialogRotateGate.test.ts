@@ -48,7 +48,7 @@ export function createDialogRotateGateSuite(): TestSuite {
     });
     suite.test('大街（生活圈）根節點登記為可就地重排：直進大街後轉橫，不被延後', () => {
         const life = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
-        assert.contains(life, 'markSelfRedrawing(root);');
+        assert.contains(life, 'markSelfRedrawing(root, () => !streetHoldsRotation(this.node.children));');
         assert.contains(life, 'this.h = cs.height;');
     });
     suite.test('新手引導框：在大廳開著時可就地重建；未開著或未設定就不重建', () => {

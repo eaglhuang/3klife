@@ -440,7 +440,7 @@ export function autoResolveBattle(
     const lines = [
         `我方 ${generals.map((g) => g.name).join('、') || '無人出戰'}：等效兵力 ${playerStrength}`,
         `${name}：兵力 ${enemyStrength}`,
-        win ? `大勝！${name} 折損 ${enemyLosses} 兵，獲得黃金 ${goldReward}${territoryGained ? '，奪下一塊領地' : ''}`
+        win ? `大勝！擊退 ${name}，敵軍折損 ${enemyLosses} 兵，獲得黃金 ${goldReward}`
             : `敗北……${name} 僅折損 ${enemyLosses} 兵`,
     ];
     return { win, world: next, playerStrength, enemyStrength, enemyLosses, goldReward, territoryGained, lines };

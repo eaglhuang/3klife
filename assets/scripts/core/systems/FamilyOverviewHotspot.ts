@@ -26,11 +26,6 @@ export interface FamilyOverviewGroup {
     fame: number;
 }
 
-/** 世家系統未解鎖時整個熱點隱藏；解鎖後顯示，即使沒有家族也顯示空狀態。 */
-export function familyOverviewHotspotVisible(familySystemUnlocked: boolean): boolean {
-    return familySystemUnlocked;
-}
-
 /** 武將的世家入口捷徑：只在該武將已形成世家分支時顯示。 */
 export function branchShortcutVisible(branchFormed: boolean): boolean {
     return branchFormed;

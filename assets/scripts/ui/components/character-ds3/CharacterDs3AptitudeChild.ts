@@ -9,6 +9,7 @@
 // 虎符槽（UI-2-0170）：顯示目前武將的虎符，更換／卸下／查看詳情都在卡片內；
 // 裝上後由 TallySpiritInserted 事件播放英靈插卡演出（TRP-18），文字顯示在卡片的提示列。
 
+import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
 import { Button, Color, instantiate, Label, Layout, Node, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { RoundedRectBackground } from '../RoundedRectBackground';
@@ -241,7 +242,7 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         this._applyTallyButton('AptitudeTally_btn_primary', buttons.primary);
         this._applyTallyButton('AptitudeTally_btn_secondary', buttons.secondary);
         this._applyTallyButton('AptitudeTally_btn_detail', buttons.detail);
-        ds3Node(this.binder, this.hostNode, 'AptitudeTally_actions')?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(ds3Node(this.binder, this.hostNode, 'AptitudeTally_actions')?.getComponent(Layout));
         this._applyTallyLayout(cardNode, shown !== null);
     }
 
@@ -291,8 +292,8 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         const hintSpace = hintHeight > 0 ? hintHeight + TALLY_CARD_SPACING : 0;
         const transform = cardNode.getComponent(UITransform);
         transform?.setContentSize(transform.width, TALLY_CARD_CHROME_HEIGHT + infoHeight + hintSpace);
-        cardNode.getComponent(Layout)?.updateLayout();
-        cardNode.parent?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(cardNode.getComponent(Layout));
+        relayoutIgnoringPlates(cardNode.parent?.getComponent(Layout));
     }
 
     /** 水平排版不調整子節點的 y：高度變動後要自己把圖示與文字區對齊（節點錨點在中心） */
@@ -308,8 +309,8 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         if (icon) icon.setPosition(icon.position.x, top - iconHeight / 2);
         // 空狀態只有一行字，對齊圖示中線；有虎符時從頂端排
         body.setPosition(body.position.x, hasTally ? top - bodyHeight / 2 : top - iconHeight / 2);
-        body.getComponent(Layout)?.updateLayout();
-        info.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(body.getComponent(Layout));
+        relayoutIgnoringPlates(info.getComponent(Layout));
     }
 
     /** 提示列沿用虎符分的字型與顏色，執行期加在卡片最下面 */

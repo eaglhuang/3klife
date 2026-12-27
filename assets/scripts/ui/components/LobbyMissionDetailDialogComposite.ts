@@ -1,4 +1,5 @@
 // @spec-source docs/cross-reference-index.md
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import {
     _decorator,
     Button,
@@ -852,8 +853,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             panelTransform.setContentSize(panelWidth, panelHeight);
         }
 
-        dropdown.getComponent(Layout)?.updateLayout(true);
-        dropdown.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(dropdown.getComponent(Layout), true);
+        relayoutIgnoringPlates(dropdown.getComponent(Layout));
 
         this._setDropdownSiblingIndex();
         this._placeDropdown(panelHeight);
@@ -967,8 +968,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             this._selectGeneral(option);
         }, this);
 
-        layout.updateLayout(true);
-        layout.updateLayout();
+        relayoutIgnoringPlates(layout, true);
+        relayoutIgnoringPlates(layout);
 
         const opacity = rowNode.getComponent(UIOpacity) ?? rowNode.addComponent(UIOpacity);
         opacity.opacity = option.blockedText ? 150 : isSelected ? 255 : 230;

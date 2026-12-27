@@ -12,7 +12,7 @@ import { Faction, GAME_CONFIG, TerrainType, TroopType } from '../../core/config/
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
 import { buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
-import { castMorale, MORALE_DURATION_TURNS } from './Morale';
+import { castMorale, MORALE_DURATION_TURNS, hasMoraleBuffTimer } from './Morale';
 
 /** 弓兵射程（BattleUnitSpawner 弓兵 attackRange = 2） */
 const ARCHER_ATTACK_RANGE = 2;
@@ -402,7 +402,7 @@ export function applyTallyTeamMoraleAura(units: Iterable<TroopUnit>, actingFacti
   if (bonus <= 0) return 0;
   let count = 0;
   for (const u of own) {
-    if (u.moraleTurns > 0) continue;
+    if (hasMoraleBuffTimer(u)) continue;
     castMorale(u, bonus);
     count += 1;
   }

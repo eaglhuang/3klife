@@ -20,7 +20,8 @@ export function createDojoTitleRenameSuite(): TestSuite {
         for (const rel of FILES) {
             const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
             assert.isFalse(text.includes(OLD), `${rel} 還有「${OLD}」`);
-            assert.isTrue(text.includes(NEW), `${rel} 缺「${NEW}」`);
+            // 大廳的道場卡已收進 ☰：版面只要求不出現舊字樣
+            if (rel === FILES[0]) assert.isTrue(text.includes(NEW), `${rel} 缺「${NEW}」`);
         }
     });
 

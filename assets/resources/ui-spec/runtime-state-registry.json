@@ -60,14 +60,6 @@
       }
     },
     {
-      "screenId": "general-detail-bloodline-v3-screen",
-      "screenVersion": 4,
-      "provider": "component-owned",
-      "ownerComponent": "GeneralDetailComposite",
-      "contentSource": "general-detail-overview-states-v1",
-      "defaultState": "smoke-zhang-fei"
-    },
-    {
       "screenId": "general-detail-unified-screen",
       "screenVersion": 1,
       "provider": "component-owned",

@@ -51,6 +51,7 @@ export class LobbyRecordsPanels {
         if (this.galleryHost) {
             this.galleryHost.node.active = false;
         }
+        rebuildOnRotate(this.galleryHost, () => this.refreshGeneralVersionGallery());
     }
 
     /** 開啟圖鑑。版本表與已擁有集合由呼叫端傳入（正式版本資料由企劃提供後接來源）。 */

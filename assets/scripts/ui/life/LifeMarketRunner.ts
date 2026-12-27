@@ -6,6 +6,7 @@
  *   - runLifeSkillUpPraise：練習後技能升階時，路人可能稱讚一句；回傳台詞或 null。
  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
  */
+import { CONSIGN_SOLD_ZH } from './cocos/LifeSilverZh';
 import { services } from '../../core/managers/ServiceLoader';
 import { cityProfileOrFirst, parseCityProfileFile } from '../../core/city/CityProfile';
 import type { CityProfile } from '../../core/city/CityProfile';
@@ -13,7 +14,7 @@ import { createSeededRng, parseTradeDecisionParams } from '../../core/economy/Ge
 import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
 import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
 import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
-import { PLAYER_SELLER_ID, playerSaleSplit } from '../../core/economy/PlayerMarketListing';
+import { PLAYER_SELLER_ID, playerSaleSilver } from '../../core/economy/PlayerMarketListing';
 import { parseNpcMarketBuyParams, playerUnitsLeft } from '../../core/economy/NpcMarketBuyer';
 import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
 import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
@@ -143,10 +144,11 @@ export function runLifeMarketSlot(input: {
         session.settleBoardListings(out.newRecords);
     }
 
-    // 玩家寄售在這個時段賣掉：講清楚入府庫與自己得多少（優先於街頭稱讚）
-    const sale = playerSaleSplit(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.saleTreasuryShare, WALLET.marketTaxRate ?? 0);
-    if (sale.count > 0) {
-        return services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller));
+    // 玩家寄售在這個時段賣掉：稅後全額換成家族銀兩入帳，並講清楚得多少（優先於街頭稱讚）
+    const sale = playerSaleSilver(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.marketTaxRate ?? 0);
+    if (sale.silver > 0) {
+        services().wallet.credit('silver', sale.silver);
+        return services().i18n.tr('life.market.consign_sold_silver', CONSIGN_SOLD_ZH, String(sale.silver));
     }
 
     let text: string | null = null;

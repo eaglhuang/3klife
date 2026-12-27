@@ -18,6 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：CharacterInfoPanel，帶 SlideIn 動畫的 UGUI Panel
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
@@ -327,7 +328,7 @@ export class UnitInfoComposite extends CompositePanel {
             const size = touchLocalSize(k, UNITINFO_CLOSE_BASE);
             closeTf.setContentSize(size, size);
             // 關閉鈕尺寸改了，標題列要重排，否則鈕會留在舊位置被推到畫面外
-            this._closeNode?.parent?.getComponent(Layout)?.updateLayout();
+            relayoutIgnoringPlates(this._closeNode?.parent?.getComponent(Layout));
         }
     }
 
@@ -374,8 +375,8 @@ export class UnitInfoComposite extends CompositePanel {
         for (const node of [root, header, this._scrollView?.node, this._scrollView?.node.getChildByName('view')]) {
             node?.getComponent(Widget)?.updateAlignment();
         }
-        titleGroup?.getComponent(Layout)?.updateLayout();
-        header?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(titleGroup?.getComponent(Layout));
+        relayoutIgnoringPlates(header?.getComponent(Layout));
     }
 
     private _applyTypeIcon(data: TallyCardData): void {

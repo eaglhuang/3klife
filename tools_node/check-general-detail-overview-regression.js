@@ -4,8 +4,6 @@ const fs = require('fs');
 const path = require('path');
 
 const projectRoot = path.resolve(__dirname, '..');
-const layoutPath = path.join(projectRoot, 'assets/resources/ui-spec/layouts/general-detail-bloodline-v3-main.json');
-const skinPath = path.join(projectRoot, 'assets/resources/ui-spec/skins/general-detail-bloodline-v3-default.json');
 const overviewContractPath = path.join(projectRoot, 'assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json');
 const overviewFragmentPath = path.join(projectRoot, 'assets/resources/ui-spec/fragments/layouts/gd-tab-overview.json');
 // unified-only 階段：OverviewShell 相容層已刪除，Overview 內容改由 OverviewChild + content contract 綁定。
@@ -75,8 +73,6 @@ function collectPaths(node, prefix = '') {
 }
 
 const failures = [];
-const layout = readJson(layoutPath);
-const skin = readJson(skinPath);
 const overviewContract = readJson(overviewContractPath);
 const overviewFragment = readJson(overviewFragmentPath);
 const unifiedLayout = readJson(unifiedLayoutPath);
@@ -119,17 +115,9 @@ const htmlParitySummarySources = {
 const htmlParitySummaryFields = Object.keys(htmlParitySummarySources);
 
 // $ref 展開（解析後與靜態 JSON 行為一致）
-resolveRefs(layout.root);
 resolveRefs(overviewFragment);
 
-const allPaths = new Set(collectPaths(layout.root));
 const overviewFragmentPaths = new Set(collectPaths(overviewFragment));
-
-function requirePath(nodePath) {
-    if (!allPaths.has(`GeneralDetailBloodlineRoot/${nodePath}`)) {
-        failures.push(`layout 缺少必要節點：GeneralDetailBloodlineRoot/${nodePath}`);
-    }
-}
 
 function requireContractPath(nodePath) {
     const contractFields = overviewContract?.fields && typeof overviewContract.fields === 'object'
@@ -146,41 +134,6 @@ function requireUnifiedAlias(fieldKey, nodePath) {
     }
 }
 
-// ─── 1. 血脈欄位 stretch widget 檢查 ─────────────────────────────────
-const bloodlineFields = findNodeByName(layout.root, 'BloodlineSummaryFields');
-if (!bloodlineFields?.widget || bloodlineFields.widget.left === undefined || bloodlineFields.widget.right === undefined) {
-    failures.push('BloodlineSummaryFields 必須使用 left/right stretch widget，避免整組血脈欄位再次向左漂移');
-}
-
-const awakeningGroup = findNodeByName(layout.root, 'AwakeningProgressGroup');
-if (!awakeningGroup?.widget || awakeningGroup.widget.left !== 0 || awakeningGroup.widget.right !== 0) {
-    failures.push('AwakeningProgressGroup 必須使用 left/right stretch widget，避免進度列與標籤寬度不一致');
-}
-
-for (const name of ['BloodlineTitle', 'BloodlineName', 'AwakeningLabel', 'PersonalityLabel', 'PersonalityValue']) {
-    const node = findNodeByName(layout.root, name);
-    if (!node?.widget || node.widget.left !== 0 || node.widget.right !== 0) {
-        failures.push(`${name} 必須保留 left/right stretch widget`);
-    }
-}
-
-// ─── 2. 摘要卡寬度守門 ──────────────────────────────────────────────
-function parsePercent(value) {
-    return typeof value === 'string' && value.endsWith('%') ? Number.parseFloat(value) : NaN;
-}
-const roleCard = findNodeByName(layout.root, 'RoleCard');
-const roleCardPercent = parsePercent(roleCard?.width);
-if (!(roleCardPercent >= 26)) {
-    failures.push(`RoleCard 寬度應至少 26%（現為 ${roleCard?.width}），避免中間摘要卡再次擠壓到正文`);
-}
-const summaryCardPercents = ['CoreStatsCard', 'RoleCard', 'TraitCard']
-    .map((name) => parsePercent(findNodeByName(layout.root, name)?.width));
-if (summaryCardPercents.some((value) => Number.isNaN(value))) {
-    failures.push('CoreStatsCard / RoleCard / TraitCard 寬度都應使用百分比');
-} else if (summaryCardPercents.reduce((sum, value) => sum + value, 0) > 100) {
-    failures.push(`三張摘要卡寬度總和 ${summaryCardPercents.join('% + ')}% 超過 100%`);
-}
-
 // ─── 3. 摘要卡正文：HTML parity 格狀 / 條列節點 ─────────────────────
 // OverviewChild 直接寫入的 OverviewSummaryModules 路徑，必須都存在於 unified fragment
 for (const match of overviewChildCode.matchAll(/'(OverviewSummaryModules\/[^']+)'/g)) {
@@ -195,93 +148,6 @@ for (const [fieldKey, sourceKey] of Object.entries(htmlParitySummarySources)) {
     }
 }
 
-if (!skin.slots?.['gdv3.label.cardBodySummary']) {
-    failures.push('skin 缺少 gdv3.label.cardBodySummary style');
-}
-
-// ─── 4. Widget stretch 彈性尺寸檢查 ─────────────────────────────────
-// 摘要卡 value labels 必須使用 Widget top+bottom 彈性拉伸，不可使用固定 height
-for (const name of ['CoreStatsValue', 'RoleValue', 'TraitValue']) {
-    const node = findNodeByName(layout.root, name);
-    if (!node) continue;
-    if (!node.widget || node.widget.top === undefined || node.widget.bottom === undefined) {
-        failures.push(`${name} 必須使用 widget top+bottom 彈性拉伸，不可使用固定 height（防止文字超框回歸）`);
-    }
-    if (node.height !== undefined) {
-        failures.push(`${name} 不應有固定 height（現為 ${node.height}），應由 widget top+bottom 自動計算`);
-    }
-}
-
-// BloodlineBody 也必須使用 Widget stretch
-const bloodlineBody = findNodeByName(layout.root, 'BloodlineBody');
-if (bloodlineBody) {
-    if (!bloodlineBody.widget || bloodlineBody.widget.top === undefined || bloodlineBody.widget.bottom === undefined) {
-        failures.push('BloodlineBody 必須使用 widget top+bottom 彈性拉伸');
-    }
-    if (bloodlineBody.height !== undefined) {
-        failures.push(`BloodlineBody 不應有固定 height（現為 ${bloodlineBody.height}），應由 widget stretch 自動計算`);
-    }
-}
-
-// BloodlineCrestCarrier 也必須使用 Widget stretch
-const crestCarrier = findNodeByName(layout.root, 'BloodlineCrestCarrier');
-if (crestCarrier) {
-    if (!crestCarrier.widget || crestCarrier.widget.top === undefined || crestCarrier.widget.bottom === undefined) {
-        failures.push('BloodlineCrestCarrier 必須使用 widget top+bottom 彈性拉伸');
-    }
-}
-
-// ─── 5. 卡片不應使用 vertical layout（改用 Widget 定位） ─────────────
-for (const cardName of ['CoreStatsCard', 'RoleCard', 'TraitCard', 'BloodlineSummaryCard', 'BloodlineCrestCard']) {
-    const card = findNodeByName(layout.root, cardName);
-    if (card?.layout) {
-        failures.push(`${cardName} 不應使用 layout（改用 Widget 定位子節點），目前仍有 layout.type="${card.layout.type}"`);
-    }
-}
-
-// ─── 6. Layout 容器子節點溢出靜態檢查 ───────────────────────────────
-function checkLayoutOverflow(node, path) {
-    if (!node || !node.layout || !node.children) return;
-    const isV = node.layout.type === 'vertical';
-    const isH = node.layout.type === 'horizontal';
-    if (!isV && !isH) return;
-
-    const containerSize = isV ? (node.height || 0) : (node.width || 0);
-    if (typeof containerSize !== 'number' || containerSize <= 0) return;
-
-    const padStart = isV ? (node.layout.paddingTop || 0) : (node.layout.paddingLeft || 0);
-    const padEnd = isV ? (node.layout.paddingBottom || 0) : (node.layout.paddingRight || 0);
-    const spacing = node.layout.spacing || 0;
-
-    let totalChild = 0;
-    let count = 0;
-    for (const child of node.children) {
-        const size = isV ? child.height : child.width;
-        if (typeof size === 'number') {
-            totalChild += size;
-            count++;
-        }
-    }
-    const totalSpacing = Math.max(0, count - 1) * spacing;
-    const available = containerSize - padStart - padEnd;
-    const required = totalChild + totalSpacing;
-    if (required > available) {
-        failures.push(
-            `[靜態溢出] ${path} 子節點總尺寸 ${required}px 超出容器可用 ${available}px（溢出 ${required - available}px）`
-        );
-    }
-}
-
-function walkAndCheck(node, path) {
-    if (!node) return;
-    const currentPath = path ? `${path}/${node.name}` : node.name;
-    checkLayoutOverflow(node, currentPath);
-    for (const child of node.children || []) {
-        walkAndCheck(child, currentPath);
-    }
-}
-walkAndCheck(layout.root, '');
-
 // ─── 7. 關鍵節點路徑與 content contract 綁定 ──────────────────────────────────
 
 for (const nodePath of [
@@ -291,7 +157,6 @@ for (const nodePath of [
     'InfoContent/BloodlineOverviewModules/BloodlineRow/BloodlineUnifiedCard/BloodlineSummaryCard/BloodlineSummaryFields/BloodlineTitle',
     'InfoContent/BloodlineOverviewModules/BloodlineRow/BloodlineUnifiedCard/BloodlineSummaryCard/BloodlineSummaryFields/PersonalityLabel'
 ]) {
-    requirePath(nodePath);
     requireContractPath(nodePath);
 }
 

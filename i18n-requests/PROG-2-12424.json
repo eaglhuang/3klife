@@ -742,6 +742,41 @@
       "screen": "rival",
       "maxWidth": 21,
       "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won_repel",
+      "zhTW": "擊退敵軍",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "征伐勝利標題；取代「拿下 1 塊領地」（玩家未取得領地）；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_win_repel",
+      "zhTW": "打贏：擊退敵軍，還有黃金。",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "征伐出發前預覽；取代「拿 1 塊領地」；白話"
+    },
+    {
+      "key": "world.map.exile.tag",
+      "zhTW": "流亡",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "大地圖流亡君主小頭像旁的標記字（白瓷淡底、深色字）。"
+    },
+    {
+      "key": "world.map.exile.origin",
+      "zhTW": "原城：{0}",
+      "screen": "world-map",
+      "maxWidth": 14,
+      "note": "城資訊說明：流亡君主的原城（所在州的州城）；{0} 是城名。"
+    },
+    {
+      "key": "world.map.exile.pledge",
+      "zhTW": "投靠：{0}",
+      "screen": "world-map",
+      "maxWidth": 14,
+      "note": "城資訊說明：流亡君主現在投靠的勢力；{0} 是勢力名。只有真實投靠紀錄才顯示。"
     }
   ]
 }

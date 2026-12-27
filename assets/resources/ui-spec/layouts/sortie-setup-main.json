@@ -317,6 +317,20 @@
               },
               {
                 "type": "label",
+                "name": "StrategistSkillHint",
+                "id": "strategistSkillHint",
+                "widget": {
+                  "left": 34,
+                  "top": 612
+                },
+                "width": 214,
+                "height": 80,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 28
+              },
+              {
+                "type": "label",
                 "name": "DeputyTitle",
                 "id": "deputyTitle",
                 "widget": {
@@ -383,6 +397,20 @@
                 "text": "",
                 "styleSlot": "sortie.label.meta",
                 "fontSize": 36
+              },
+              {
+                "type": "label",
+                "name": "DeputySkillHint",
+                "id": "deputySkillHint",
+                "widget": {
+                  "left": 680,
+                  "top": 612
+                },
+                "width": 214,
+                "height": 80,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 28
               },
               {
                 "type": "label",

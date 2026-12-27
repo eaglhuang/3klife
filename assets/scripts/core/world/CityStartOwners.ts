@@ -4,7 +4,10 @@
  * 開關 worldTableOn 預設關：關著時 worldTableView 回 null，各畫面走原本的程式。
  * Unity 對照：一份 ScriptableObject 開局表＋查詢函式。
  */
+import provinces from '../../../resources/data/hall-map/han13-provinces.json';
+import { cityZhFallback } from './CityZhNames';
 import table from '../../../resources/data/world-city-start-owner.v1.json';
+import cityProfiles from '../../../resources/data/city-profiles.provisional.json';
 import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
 
 export interface WorldTableView {
@@ -30,6 +33,39 @@ export function worldTableOn(): boolean {
     if (TABLE.worldTableOn === true) return true;
     const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
     return /[?&]worldTableOn=1(&|$)/.test(search);
+}
+
+/** 玩家的城：所在州的主城（playerCities 第一座）；州認不得時退回襄陽（同根據地的荊州退路） */
+export function homeCityId(seat: string): string {
+    return TABLE.playerCities[seat]?.[0] ?? 'xiangyang';
+}
+
+/**
+ * 各州主城裡還沒有自己城市資料（city-profiles）的城：這些城的市場物價暫用第一座城（洛陽）的資料。
+ * 企劃把資料補進 city-profiles 後會自動從清單消失；清單空了就能拿掉暫代。
+ */
+export function placeholderCityIds(
+    profiles: readonly { readonly cityId: string }[] = cityProfiles.cities,
+): string[] {
+    const known = new Set(profiles.map((c) => c.cityId));
+    return Object.keys(TABLE.playerCities).map(homeCityId).filter((id) => !known.has(id));
+}
+
+/** t 找不到鍵時回傳鍵本身或空字串，這裡一律退回中文 */
+function named(t: (key: string) => string, key: string, zh: string): string {
+    const s = t(key);
+    return s && s !== key ? s : zh;
+}
+
+export function homeCityName(seat: string, t: (key: string) => string): string {
+    const id = homeCityId(seat);
+    return named(t, `world.city.${id}`, cityZhFallback(id));
+}
+
+/** 州顯示名；認不得的州回空字串（畫面就不寫州） */
+export function provinceName(seat: string, t: (key: string) => string): string {
+    const zh = (provinces.provinces as readonly { id: string; name: string }[]).find((p) => p.id === seat)?.name;
+    return zh ? named(t, `world.province.${seat}`, zh) : '';
 }
 
 /** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主） */

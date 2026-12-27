@@ -212,7 +212,7 @@ export function createWorldTableS0Suite(): TestSuite {
     suite.test('城池卡整張：主城與選城兩條路都寫城數', () => {
         const city = { cityId: 'x', name: '城', region: 'central_plains', specialties: [], priceOffset: { arms: 1, food: 1 } } as never;
         const base = {
-            leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0,
+            seat: 'jing', leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0,
             fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: null,
         };
         const region = (extra: object) => buildLobbyCityHubView({ ...base, ...extra }).texts.cityRegion;

@@ -4,14 +4,12 @@
  *  - 第一層的小人頭不走動：位置只由「在哪一區」決定，換地點才會變。
  */
 
-/** 後山、河邊的灰階暫代底開關。正式底圖到位前保持關閉，玩家進不去 */
 import type { GreetMood } from '../../core/life/LifeGreetLine';
 import type { CityEmote } from './LifeCityQHeadModel';
-export const LIFE_GRAY_DISTRICTS = false;
 
 export interface LifeDistrict {
     readonly id: string;
-    readonly kind: 'market_map' | 'assembled' | 'gray';
+    readonly kind: 'market_map' | 'assembled';
     readonly ready: boolean;
     readonly zoneId?: string;
     readonly titleKey: string;
@@ -66,11 +64,6 @@ export function activityTone(activity: string): LifeTone {
 /** 五維欄位名 → 色票 D 套五維的鍵（對照表在 ui-palette.json 的 D.toneKeys，資料檔，不寫在程式裡） */
 export function paletteToneKey(tone: LifeTone, toneKeys: Readonly<Record<string, string>>): string {
     return toneKeys[tone] ?? '';
-}
-
-/** 玩家進得去的區：有正式底圖的，或開關打開時全部 */
-export function enterableDistricts(all: readonly LifeDistrict[], gray: boolean = LIFE_GRAY_DISTRICTS): LifeDistrict[] {
-    return all.filter((d) => d.ready || gray);
 }
 
 /** 場景屬於城市圖的哪一區（與 LifeCityZones.zoneOfSpot 同規則） */

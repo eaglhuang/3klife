@@ -37,7 +37,6 @@ export const SHOP_ENTRY_ICON: Readonly<Record<string, string>> = {
     work_play: 'life/skill-art/carpentry',
     trade_shop: 'life/skill-art/trading',
     trade_talk: 'life/skill-art/music_tea',
-    bank_exchange: 'life/skill-art/appraisal',
     bank_talk: 'life/skill-art/music_tea',
     horse_market: 'life/skill-art/horse_care',
     stable: 'life/skill-art/horse_care',
@@ -114,7 +113,6 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
             out.push({ id: 'trade_talk', kind: 'extra' });
         }
         if (f.bank) {
-            out.push({ id: 'bank_exchange', kind: 'extra' });
             out.push({ id: 'bank_talk', kind: 'extra' });
         }
     }

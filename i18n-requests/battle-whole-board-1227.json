@@ -1,0 +1,19 @@
+{
+  "task": "battle-whole-board-1227",
+  "requests": [
+    {
+      "key": "battle.settings.wholeboard.off",
+      "zhTW": "看整盤：關",
+      "screen": "battle-settings",
+      "maxWidth": 12,
+      "note": "戰鬥設定面板：手機直拿戰場的看整盤開關，關閉時顯示。開＝把棋盤縮到整盤進畫面。"
+    },
+    {
+      "key": "battle.settings.wholeboard.on",
+      "zhTW": "看整盤：開",
+      "screen": "battle-settings",
+      "maxWidth": 12,
+      "note": "戰鬥設定面板：看整盤開著時顯示。"
+    }
+  ]
+}

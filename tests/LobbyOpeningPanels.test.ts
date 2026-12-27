@@ -1,4 +1,5 @@
 import { readFileSync } from 'fs';
+import { fakeLetterPage } from './helpers/fakeLetterPage';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { LobbyOpeningPanels, type LobbyOpeningPanelPorts, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
@@ -55,6 +56,7 @@ export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: Game
         },
         closeDestinyPool: () => { const h = hosts.get('DestinyOpeningHost'); if (h) h.node.active = false; },
     };
+    ports.openingLetterPage = fakeLetterPage(hosts);
     const panels = new LobbyOpeningPanels(ports);
     const click = (host: string, id: string) => {
         const binding = hosts.get(host)?.bindings.find(b => b.buttonId === id);
@@ -90,7 +92,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         f.panels.refreshOnboarding();
         await f.panels.nextTutorial();
         await f.panels.mountDestiny();
-        assert.equals(0, f.hosts.size);
+        assert.equals('OpeningLetterPage', [...f.hosts.keys()].join(), '只有信頁替身的紀錄');
         assert.isTrue(f.events[0].includes('找不到 destiny-pool'));
         // 開不起來時回 false，大廳據此照舊顯示（PROG-2-1620）
         assert.isFalse(f.panels.openDestiny());
@@ -143,7 +145,8 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         let saveCount = 0;
         const save = f.session.save.bind(f.session);
         f.session.save = async () => {
-            if (++saveCount === 1) await new Promise<void>(resolve => { release = resolve; });
+            // 第 1 次是開局中的自動存檔（不等，1227-c），第 2 次是確定後的存檔
+            if (++saveCount === 2) await new Promise<void>(resolve => { release = resolve; });
             return save();
         };
         await f.panels.mountOnboarding();
@@ -236,7 +239,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         await flush();
         assert.isTrue(f.hosts.get('DestinyOpeningHost')!.node.active);
         assert.isFalse(f.hosts.get('OnboardingTutorialHost')!.node.active);
-        assert.isTrue(f.hosts.get('DestinyOpeningHost')!.texts.destinyMessage.includes('開局失敗'));
+        assert.isTrue(f.hosts.get('DestinyOpeningHost')!.texts.destinyMessage.includes('存檔失敗'));
         assert.equals(0, f.events.filter(e => e.startsWith('beauty:')).length);
         fail = false;
         f.click('DestinyOpeningHost', 'btnDestinyConfirm');
@@ -413,14 +416,14 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         const f = fixture();
         await f.panels.mountOpeningLetter();
         await f.panels.mountDestiny();
-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
         let nextCalls = 0;
         f.panels.openLetterThen(() => { nextCalls++; });
-        assert.isTrue(f.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isTrue(f.hosts.get('OpeningLetterPage')!.node.active);
         assert.equals(0, nextCalls, '信沒關前不接下一步');
         assert.isFalse(f.hosts.has('DestinyOpeningHost'), '信之後不是直接進轉蛋');
         await f.panels.closeOpeningLetter();
-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
         assert.equals(1, nextCalls);
         await f.panels.closeOpeningLetter();
         assert.equals(1, nextCalls, '重複關信不重複接續');
@@ -433,7 +436,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         let nextCalls = 0;
         f.panels.openLetterThen(() => { nextCalls++; });
         assert.equals(1, nextCalls);
-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
     });
 
     suite.test('新手引導等大廳掛完才出現：宿命鎖定後 lobbyReady 為 false 時不顯示（PROG-2-2223）', async () => {
@@ -459,8 +462,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         assert.equals(0, f.panels.activeHostNodes().length);
         f.panels.openLetterThen(() => undefined);
         const nodes = f.panels.activeHostNodes();
-        assert.equals(1, nodes.length);
-        assert.isTrue(nodes[0] === f.hosts.get('OpeningLetterHost')!.node);
+        assert.isTrue(nodes.length === 1 && nodes[0] === f.hosts.get('OpeningLetterPage')!.node);
         await f.panels.closeOpeningLetter();
         assert.isTrue(f.panels.openDestiny());
         await flush();
@@ -473,7 +475,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         await f.panels.mountDestiny();
         assert.isTrue(f.panels.openDestiny());
         assert.isTrue(f.hosts.get('DestinyOpeningHost')!.node.active);
-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
     });
 
     suite.test('按確定十位全收：收掉宿命池畫面、送 locked 並放行教學（PROG-2-2243）', async () => {
@@ -496,7 +498,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         let lobbyReady = false;
         f.ports.lobbyReady = () => lobbyReady;
         await f.panels.mountOpeningLetter();
-        const host = f.hosts.get('OpeningLetterHost')!;
+        const host = f.hosts.get('OpeningLetterPage')!;
         assert.isFalse(host.node.active, '載入未完成前不可提前彈出開場信件');
         lobbyReady = true;
         f.panels.refreshOpeningLetter();

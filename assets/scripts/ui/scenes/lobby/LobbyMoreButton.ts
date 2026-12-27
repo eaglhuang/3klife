@@ -3,6 +3,9 @@
  * LobbyMoreButton — 大廳 ☰ 鈕與亮點，橫屏與直屏共用；按下去開「更多」整頁（由 onOpen 決定）。
  * 直屏放在頂列第二排右緣；橫屏放在右下角、換季鈕上方。方向改變時大廳會重載，所以只在建立時看方向。
  */
+import { hallMoreButtonSize, type HallLandscapeChromeConfig } from '../../../core/systems/HallLandscapeChrome';
+import { currentScreenCssScale } from '../../core/ReadableText';
+import hallTheme from '../../../../resources/data/hall-map/hall-theme.json';
 import { Color, Node, UITransform, Widget } from 'cc';
 import { moreButtonAnchor } from './LobbyCoreUxModel';
 import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
@@ -14,8 +17,8 @@ const GOLD = hexToColor('E8C879');
 const GOLD_DIM = hexToColor('8A7B58');
 const BODY = new Color(44, 30, 22, 245);
 const DOT = hexToColor('FFD54A');
-const W = 110;
-const H = 90;
+/** 橫拿尺寸規則與大廳留白同一份資料 */
+const HALL_CHROME = (hallTheme as unknown as { landscape: { chrome: HallLandscapeChromeConfig } }).landscape.chrome;
 
 export class LobbyMoreButton {
     private _root: Node | null = null;
@@ -30,8 +33,12 @@ export class LobbyMoreButton {
 
     public mount(): void {
         if (this._root?.isValid) return;
+        // 大廳畫面跨場景保留：舊場景留下的同名鈕先摘掉，不疊兩顆
+        for (const stale of this._parent.children.filter((c) => c.name === MORE_BUTTON_NAME)) { stale.removeFromParent(); stale.destroy(); }
         const root = newUiNode(MORE_BUTTON_NAME, this._parent);
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
+        const size = this._portrait ? { width: 110, height: 90 } : hallMoreButtonSize(HALL_CHROME, currentScreenCssScale());
+        const { width: W, height: H } = size;
         root.getComponent(UITransform)!.setContentSize(W, H);
         const anchor = moreButtonAnchor(this._portrait);
         const w = root.addComponent(Widget);

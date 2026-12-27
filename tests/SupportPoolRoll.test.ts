@@ -263,7 +263,7 @@ export function createSupportPoolRollSuite(): TestSuite {
         const view = await port.disclosure(LEGACY);
         assert.isTrue(!!view && view.public);
         const nameOf = (nameKey: string | null, id: string): string => cards.cards.find((c) => c.nameKey === nameKey)?.name ?? id;
-        const rows = buildRateTableRows(view!, nameOf);
+        const rows = buildRateTableRows(view!, nameOf, undefined, tallyViewsOf(support, {})[0].creditEvery);
         const detailOf = (prefix: string): string => rows.filter((r) => r.title.startsWith(prefix)).map((r) => r.detail).join('　');
         assert.isTrue(rows.some((r) => r.title === 'SSR 共 5%　UP（1 張）'));
         assert.isTrue(detailOf('SSR 共').includes('華佗 2.5%') && detailOf('SSR 共').includes('司馬徽 0.417%'));
@@ -280,6 +280,12 @@ export function createSupportPoolRollSuite(): TestSuite {
         assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
         assert.equals('每累計 200 抽可換一張自選 SSR，可重複', rowOf('累計兌換'));
         assert.contains(rowOf('舊抽數'), '本次改版前的不計');
+        const every = tallyViewsOf(support, {})[0].creditEvery;
+        assert.equals(200, every);
+        const of = (n?: number) => buildRateTableRows(view!, nameOf, undefined, n).find((r) => r.title === '累計兌換');
+        assert.equals('每累計 200 抽可換一張自選 SSR，可重複', of(every)!.detail);
+        assert.equals('每累計 120 抽可換一張自選 SSR，可重複', of(120)!.detail, '抽數讀傳入的設定');
+        assert.isTrue(of() === undefined, '沒有兌換就不寫');
         const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
         assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');

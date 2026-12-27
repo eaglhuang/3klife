@@ -168,14 +168,16 @@ export interface BattleControlPrefs {
     speed: 1 | 2;
     /** 自動代打是否開著（下一場開戰時自動套用） */
     autoPlay: boolean;
+    /** 看整盤：手機直拿戰場一開始就縮到能看見整個棋盤；舊存檔沒有此欄即為 false */
+    wholeBoard: boolean;
 }
 
-export const DEFAULT_BATTLE_CONTROL_PREFS: Readonly<BattleControlPrefs> = { speed: 1, autoPlay: false };
+export const DEFAULT_BATTLE_CONTROL_PREFS: Readonly<BattleControlPrefs> = { speed: 1, autoPlay: false, wholeBoard: false };
 
 /** 讀取存檔字串；沒有或格式錯誤時回到預設（x1、自動關）。 */
 export function parseBattleControlPrefs(raw: string | null | undefined): BattleControlPrefs {
     const d = parseRawObject(raw);
-    return { speed: d.speed === 2 ? 2 : 1, autoPlay: d.autoPlay === true };
+    return { speed: d.speed === 2 ? 2 : 1, autoPlay: d.autoPlay === true, wholeBoard: d.wholeBoard === true };
 }
 
 /** 把部分欄位疊到既有存檔字串上（保留其他欄位）；純函式，供測試與存檔共用。 */
@@ -245,6 +247,28 @@ export function toggleAutoPausePref(): boolean {
         (globalThis as any)?.localStorage?.setItem(AUTO_PAUSE_KEY, loadAutoPausePref() ? '0' : '1');
     } catch { /* 私密模式等：維持原值 */ }
     return loadAutoPausePref();
+}
+
+export function wholeBoardToggleKey(enabled: boolean): string {
+    return enabled ? 'battle.settings.wholeboard.on' : 'battle.settings.wholeboard.off';
+}
+
+const wholeBoardListeners = new Set<(on: boolean) => void>();
+
+/** 看整盤偏好變了就通知戰場鏡頭（即時縮放）；回傳取消訂閱 */
+export function onWholeBoardChanged(cb: (on: boolean) => void): () => void {
+    wholeBoardListeners.add(cb);
+    return () => { wholeBoardListeners.delete(cb); };
+}
+
+/** 切換看整盤：存偏好並通知監聽者；回傳新值 */
+export function toggleWholeBoardPref(): boolean {
+    const next = !loadBattleControlPrefs().wholeBoard;
+    saveBattleControlPrefs({ wholeBoard: next });
+    for (const cb of Array.from(wholeBoardListeners)) {
+        try { cb(next); } catch { /* 單一監聽者出錯不影響其他人 */ }
+    }
+    return next;
 }
 
 export function autoPauseToggleKey(enabled: boolean): string {

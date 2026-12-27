@@ -125,6 +125,7 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { groundShadowAlphaByte, groundShadowPose } from "./UnitGroundShadowModel";
+import { unitDisplayMagnifyFor } from "../shared/UnitDisplayMagnify";
 
 /** 單位接地陰影登記（表現層）：依 root 離地高度縮放／淡化 shadows；general 另有自有材質以便淡化 */
 interface GroundShadowRig {
@@ -808,6 +809,7 @@ export class UnitRenderer extends Component {
   }
 
   private playMoveSegment(unit: TroopUnit, fromLane: number, fromDepth: number, toLane: number, toDepth: number, forcedMoveReason?: string): void {
+    this.boardRenderer?.flashActionCell(toLane, toDepth, 'move');
     this.heldPushes?.delete(unit.id); // 又有新的移動：以新的為準，舊的逼退不再補播
     let view = this.unitViews.get(unit.id);
     if (!view) {
@@ -1106,6 +1108,7 @@ export class UnitRenderer extends Component {
    */
   public playAttackAnimation(attackerId: string, defenderLane: number, defenderDepth: number, plan?: AttackPlan): void {
     focusBoardCell(defenderLane, defenderDepth);
+    this.boardRenderer?.flashActionCell(defenderLane, defenderDepth, 'attack');
     const attackerUnit = this.findUnitById(attackerId);
     const attackPlan = plan ?? planUnitAttack(attackerId, attackerUnit?.type, attackerUnit?.tallyTemplateId);
     // PROG-2-9400：依兵種播突刺／盾擊／劈砍／射箭分動作，缺動作時退回通用攻擊；PROG-2-11072：兵種攻擊檔案可換分動作與倍率
@@ -1809,6 +1812,8 @@ export class UnitRenderer extends Component {
     this.updatePlateVisibility();
     this.avoidGeneralPlates(dt);
     perfEnd('avoidPlates', t); t = perfBegin();
+    // 直拿手機戰場小兵與主將顯示放大（只動骨架節點，步行速度不變）；橫拿／非戰場為 1
+    this.spineUnits.setDisplayMagnify(unitDisplayMagnifyFor(activeBattlePhoneFrame()?.layout.orientation));
     this.spineUnits.update(dt);
     perfEnd('spineUnits', t); t = perfBegin();
     this.stepHpChips(dt);

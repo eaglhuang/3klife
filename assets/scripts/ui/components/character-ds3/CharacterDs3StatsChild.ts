@@ -1,4 +1,5 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；PROG-2-1429 依建檔紀錄補標出處
+import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
 import { Color, Label, Layout, Node, Sprite, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { GradientBackground } from '../../components/GradientBackground';
@@ -220,10 +221,10 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             this._copySize(this._node(`Stats_${STAT_DEFS[0].key}_max`), maxNode);
             this._copyHeight(template.barTrack.parent, binding.barTrack.parent);
             this._copyHeight(template.barTrack.parent?.parent ?? null, binding.barTrack.parent?.parent ?? null);
-            binding.barTrack.parent?.getComponent(Layout)?.updateLayout();
-            binding.barTrack.parent?.parent?.getComponent(Layout)?.updateLayout();
+            relayoutIgnoringPlates(binding.barTrack.parent?.getComponent(Layout));
+            relayoutIgnoringPlates(binding.barTrack.parent?.parent?.getComponent(Layout));
         });
-        template.barTrack.parent?.parent?.parent?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(template.barTrack.parent?.parent?.parent?.getComponent(Layout));
     }
 
     private _copySize(from: Node, to: Node): void {

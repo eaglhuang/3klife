@@ -1,8 +1,8 @@
-import { _decorator, Color, Component, Label, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { year1BarFillWidth, year1PortraitLines, type Year1GoalsPanelView } from '../core/Year1GoalsController';
 import { dressYear1Card } from '../core/LobbyMaterialSkin';
 import { currentScreenCssScale } from '../core/ReadableText';
-import { year1CardFit } from '../core/Year1CardFit';
+import { LANDSCAPE_CARD_LEFT, year1CardFit } from '../core/Year1CardFit';
 import { peekOrientation } from '../core/OrientationManager';
 import type { ThemeService } from '../core/ThemeService';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
@@ -35,8 +35,6 @@ export class Year1GoalsPanel extends Component {
     @property(Node)
     public nextButton: Node | null = null;
 
-    /** 橫版大廳的左右任務牆；目標牌夾在中間，不壓到牆上的標題 */
-    public walls: (() => readonly [Node | null, Node | null]) | null = null;
 
     private _t: PanelTranslate = (key) => key;
     private _theme: ThemeService | null = null;
@@ -87,8 +85,11 @@ export class Year1GoalsPanel extends Component {
         const card = this.progressLabel?.node.parent ?? null;
         const size = card?.getComponent(UITransform);
         if (!card || !size) return false;
-        const fit = year1CardFit(this._wallSpace(card), currentScreenCssScale());
+        const fit = year1CardFit(null, currentScreenCssScale());
         size.width = fit.width;
+        // 橫拿靠左上名牌下方，不壓畫面中間
+        const place = card.getComponent(Widget);
+        if (place) { place.isAlignHorizontalCenter = false; place.isAlignLeft = true; place.left = LANDSCAPE_CARD_LEFT; }
         if (fit.compact) {
             size.height = fit.height;
             const lineY = fit.lineHeight / 2 + 2;
@@ -121,17 +122,6 @@ export class Year1GoalsPanel extends Component {
         label.node.setPosition(-fit.width / 2 + fit.padX + fit.textWidth * size.anchorX, y, 0);
     }
 
-    /** 兩面牆之間的寬度（牌的父節點座標）；以畫面中線算對稱寬度，任一面還沒出現就回 null */
-    private _wallSpace(card: Node): number | null {
-        const parent = card.parent?.getComponent(UITransform);
-        const [left, right] = this.walls?.() ?? [null, null];
-        const a = left?.activeInHierarchy ? left.getComponent(UITransform) : null;
-        const b = right?.activeInHierarchy ? right.getComponent(UITransform) : null;
-        if (!parent || !a || !b) return null;
-        const leftEdge = parent.convertToNodeSpaceAR(a.convertToWorldSpaceAR(new Vec3(a.width * (1 - a.anchorX), 0, 0))).x;
-        const rightEdge = parent.convertToNodeSpaceAR(b.convertToWorldSpaceAR(new Vec3(-b.width * b.anchorX, 0, 0))).x;
-        return Math.min(-leftEdge, rightEdge) * 2;
-    }
 
     /** 軌道寬度取實際排版後的 UITransform；填色貼左，寬度＝軌道×完成比例 */
     public applyBar(ratio: number): void {

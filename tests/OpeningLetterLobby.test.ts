@@ -6,6 +6,7 @@
  *
  * Unity 對照：EditMode Test 驗證 Presenter 的顯示條件，不實例化 Scene。
  */
+import { fakeLetterPage } from './helpers/fakeLetterPage';
 import { assert, TestSuite } from './TestRunner';
 import { LobbyOpeningPanels, LobbyOpeningPanelPorts, LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -44,6 +45,7 @@ async function fixture(session: GameSession, isNewPlayer: boolean) {
         refreshSeasonHud: () => undefined,
         notifyBeauty: () => undefined,
         advanceOpening: () => undefined,
+        openingLetterPage: fakeLetterPage(hosts),
         openingLetterText: () => ({ title: '標題', body: '第一段\n\n第二段', button: '啟動宿命轉蛋' }),
         warn: () => undefined,
     } as unknown as LobbyOpeningPanelPorts;
@@ -58,25 +60,25 @@ export function createOpeningLetterLobbySuite(): TestSuite {
     suite.test('返回玩家未讀時開啟，並帶入標題與本文', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         const { hosts } = await fixture(session, false);
-        const host = hosts.get('OpeningLetterHost')!;
+        const host = hosts.get('OpeningLetterPage')!;
         assert.isTrue(host.node.active);
-        assert.equals('標題', host.texts.openingLetterTitle);
-        assert.equals('第一段\n\n第二段', host.texts.openingLetterBody);
+        assert.equals('標題', host.texts.title);
+        assert.equals('第一段\n\n第二段', host.texts.body);
         // 信裡寫「就按下：啟動宿命轉蛋」，按鈕字要對得上
-        assert.equals('啟動宿命轉蛋', host.texts.btnCloseOpeningLetterLabel);
+        assert.equals('啟動宿命轉蛋', host.texts.button);
     });
 
     suite.test('新局在宿命開局開始前不開啟', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         const { hosts } = await fixture(session, true);
-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
     });
 
     suite.test('關閉後隱藏並記為已讀；已讀的存檔讀回不再自動開', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = await makeSession(adapter);
         const { panels, hosts } = await fixture(session, false);
-        const host = hosts.get('OpeningLetterHost')!;
+        const host = hosts.get('OpeningLetterPage')!;
         await panels.closeOpeningLetter();
         assert.isFalse(host.node.active);
         assert.isTrue(session.openingLetter.seen);
@@ -84,14 +86,14 @@ export function createOpeningLetterLobbySuite(): TestSuite {
         const restored = await makeSession(adapter);
         assert.isTrue(await restored.load());
         const again = await fixture(restored, false);
-        assert.isFalse(again.hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(again.hosts.get('OpeningLetterPage')!.node.active);
     });
 
     suite.test('已讀的 session 掛載時不自動開', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         await session.markOpeningLetterSeen();
         const { hosts } = await fixture(session, false);
-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
     });
 
     return suite;

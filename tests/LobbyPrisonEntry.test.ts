@@ -70,7 +70,7 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
         assert.equals(domestic.items.length - 1, visibleCategoryItems(domestic, hidden).length);
         assert.equals('prison', actionAt('domestic', domestic.items.length - 1) ?? '');
         assert.equals(null, actionAt('domestic', domestic.items.length - 1, hidden));
-        const input = { leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
+        const input = { seat: 'jing', leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
         const shown = buildLobbyCityHubView(input);
         const hiddenView = buildLobbyCityHubView({ ...input, hiddenActions: hidden });
         assert.equals(shown.visibleSubCount - 1, hiddenView.visibleSubCount);
@@ -79,7 +79,9 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
     });
 
     suite.test('選單不溢出：每個類別（含隱藏與顯示監獄）橫式面板容得下、直式（1080）按鈕不出界', () => {
-        for (const c of LOBBY_CATEGORIES) {
+        // 培育沒有子選單（點了直接開培育院整頁），只剩有子選單的類別需要量面板
+        assert.equals('nurture', LOBBY_CATEGORIES.filter((c) => c.items.length === 0).map((c) => c.id).join(','));
+        for (const c of LOBBY_CATEGORIES.filter((c) => c.items.length > 0)) {
             for (const hidden of [undefined, new Set<LobbyActionId>(['prison'])]) {
                 const n = visibleCategoryItems(c, hidden).length;
                 const layout = computeSubMenuLayout(n);

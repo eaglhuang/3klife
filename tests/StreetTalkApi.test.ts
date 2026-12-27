@@ -275,7 +275,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         ['語言', {}, { locale: 'ja' }, 'locale'],
     ];
     for (const [name, from, to, field] of CASES) {
-        suite.test(`R02 只改「${name}」：快取鍵與實際送出內容都變`, async () => {
+        suite.test(`R03 只改「${name}」：快取鍵與實際送出內容都變`, async () => {
             const a = await sendOnce(from);
             const b = await sendOnce(to);
             assert.isTrue(a.key !== b.key);
@@ -285,7 +285,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         });
     }
 
-    suite.test('R02 九類欄位全部在送出內容裡；沒給地點時段也有值', async () => {
+    suite.test('R03 九類欄位全部在送出內容裡；沒給地點時段也有值', async () => {
         const sent = flat((await sendOnce({ action: 'gift', options: BASE_OPTIONS })).body);
         for (const f of ['generalId', 'interaction.relation', 'mood', 'interaction.action', 'interaction.giftTaste', 'interaction.memoryTags',
             'interaction.season', 'interaction.period', 'interaction.place', 'age', 'interaction.ageBand', 'locale']) assert.isTrue(sent[f] !== undefined);
@@ -297,7 +297,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         same(`${i.season},${i.period},${i.place}`, 'autumn,evening,street');
     });
 
-    suite.test('R03 手機快取→中台快取→現場產生：第二次送出 0 次；關掉中台仍讀手機快取', async () => {
+    suite.test('R04 手機快取→中台快取→現場產生：第二次送出 0 次；關掉中台仍讀手機快取', async () => {
         let on = true;
         const t = setup({ remoteEnabled: () => on });
         const a = t.service.talk('zhang-fei', 'talk');
@@ -314,7 +314,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         same(t.sent.length, 1);
     });
 
-    suite.test('R03 中台斷線：仍有隨包台詞、不給徽章', async () => {
+    suite.test('R04 中台斷線：仍有隨包台詞、不給徽章', async () => {
         await withFakeXhr('down', async (wire) => {
             const t = setup({ port: realPort() });
             for (let n = 0; n < 2; n++) {
@@ -327,14 +327,14 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         });
     });
 
-    suite.test('R03 逾時毫秒鎖 1200', async () => {
+    suite.test('R04 逾時毫秒鎖 1200', async () => {
         const waits: number[] = [];
         const t = setup({ startTimer: (fire, ms) => { waits.push(ms); void Promise.resolve().then(fire); return () => undefined; } });
         same((await t.service.talk('zhang-fei', 'talk')).source, 'bundled');
         same(waits.join(), '1200');
     });
 
-    suite.test('R03 超過 30 字的回句：同參數第二次送出 0 次（時限內與晚到都算）', async () => {
+    suite.test('R04 超過 30 字的回句：同參數第二次送出 0 次（時限內與晚到都算）', async () => {
         const t = setup();
         const a = t.service.talk('zhang-fei', 'talk');
         t.replies[0]({ text: '長'.repeat(31) });
@@ -363,7 +363,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         same(t.lateFirst.join(), 'false');
     });
 
-    suite.test('R02 夫妻／子女／結拜兩兩得不同鍵與不同送出內容', async () => {
+    suite.test('R03 夫妻／子女／結拜兩兩得不同鍵與不同送出內容', async () => {
         const kinds = ['spouse', 'child', 'sworn'] as const;
         const sent = [];
         for (const kinship of kinds) sent.push(await sendOnce({ facts: { kinship } }));
@@ -389,7 +389,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         same(t.sent.length, 1);
     });
 
-    suite.test('R05 未滿 18 送禮沒說送什麼就拒絕', async () => {
+    suite.test('R02 未滿 18 送禮沒說送什麼就拒絕', async () => {
         const t = setup({ relationOf: () => facts({ adult: false }) });
         for (const options of [{}, { gift: {} }]) {
             let rejected = false;
@@ -400,7 +400,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         assert.isTrue(setup().service.canGift('zhang-fei', {}));
     });
 
-    suite.test('R03 中台沒回：真計時器 1.2 秒後出隨包台詞', async () => {
+    suite.test('R04 中台沒回：真計時器 1.2 秒後出隨包台詞', async () => {
         const t = setup({ startTimer: undefined });
         const started = Date.now();
         const r = await t.service.talk('zhang-fei', 'talk');
@@ -410,7 +410,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         assert.isTrue(took >= 1150 && took < 2500);
     });
 
-    suite.test('R04 送出的完整內容沒有玩家名字或帳號', async () => {
+    suite.test('R05 送出的完整內容沒有玩家名字或帳號', async () => {
         const secrets = ['ZzPlayerName', '假玩家阿明', 'acct-998877', 'zz@example.test', 'save-slot-4321'];
         const session = {
             playerName: secrets[0], lordName: secrets[1], accountId: secrets[2], email: secrets[3], saveId: secrets[4],
@@ -452,7 +452,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
         ['交惡', { friendship: -20 }, 'apologize,coldGlare,gift', 'apologize,coldGlare,gift'],
     ];
     for (const [name, over, adult, minor] of LOCKED) {
-        suite.test(`R05 ${name}：動作清單（成年／未滿 18）與送禮過濾`, async () => {
+        suite.test(`R02 ${name}：動作清單（成年／未滿 18）與送禮過濾`, async () => {
             same(streetActionsOf(facts(over)).join(), adult);
             same(streetActionsOf(facts({ ...over, adult: false })).join(), minor);
             const t = setup({ relationOf: () => facts({ ...over, adult: false }) });

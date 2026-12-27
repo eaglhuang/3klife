@@ -129,6 +129,26 @@ export function createDuelStagingSuite(): TestSuite {
     assert.equals('-0.5,0.1,2,0.6', [camera.rect.x, camera.rect.y, camera.rect.width, camera.rect.height].join(','));
   });
 
+  suite.test('雙指縮放／看整盤開著打單挑：底圖推鏡疊在原縮放上，收鏡後原縮放還在', () => {
+    const base = { s: 0.8, tx: 0.1, ty: 0.1 };
+    const background = { currentZoom: base as typeof base | null, setZoom(z: typeof base | null) { this.currentZoom = z; } };
+    const camera = { isValid: true, rect: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 } } as any;
+    const root = { isValid: true, position: { x: 0, y: 0 }, scale: { x: 1 }, setPosition() {}, setScale() {} } as any;
+    const rig = new DuelZoomRig(camera, root, background, 1000, 500);
+    const plan = duelZoomPlan(0.5, 0.3, true);
+    rig.apply(plan);
+    rig.apply(plan);
+    assert.equals((plan.s * base.s).toFixed(6), background.currentZoom!.s.toFixed(6));
+    assert.equals((plan.s * base.tx + plan.tx).toFixed(6), background.currentZoom!.tx.toFixed(6));
+    rig.apply(NO_ZOOM);
+    assert.equals(base, background.currentZoom);
+    // 演出中轉向：直拿鏡頭清掉縮放，收鏡不可把舊縮放放回去
+    rig.apply(plan);
+    background.setZoom(null);
+    rig.apply(NO_ZOOM);
+    assert.equals(null, background.currentZoom);
+  });
+
   suite.test('手感：一般輕震 0.05、暴擊中震 0.08、閃避不震、最後一擊重震加閃白', () => {
     assert.equals('light,0.05', [duelImpact({ dodged: false }, false).shake, duelImpact({ dodged: false }, false).hitStopSec].join(','));
     assert.equals('medium,0.08,crit', (({ shake, hitStopSec, word }) => [shake, hitStopSec, word].join(','))(duelImpact({ dodged: false, crit: true }, false)));

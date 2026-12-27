@@ -205,7 +205,7 @@ export class UxPainter {
         if (item.slant || item.tail) { this._shape(slot.g, item); return slot; }
         if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]); return slot; }
         // 標題列只有下緣一條金線
-        const { fill, edge, line } = UX_BOX.header;
+        const { fill, edge, line } = item.paint ?? UX_BOX.header;
         const lw = line * (this._frame!.portrait ? 0.5 : 1);
         slot.g.clear();
         slot.g.fillColor = hex(fill);

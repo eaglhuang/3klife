@@ -58,9 +58,9 @@ export function createPrisonerNotRecruitableSuite(): TestSuite {
             assert.equals(1, s.roster.length);
         }
     });
-    suite.test('新舊招賢館頁都接上關押名單', () => {
+    suite.test('招賢館頁接上關押名單', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
-        assert.equals(2, src.split('services().session.heldPrisonerIds()').length - 1);
+        assert.equals(1, src.split('services().session.heldPrisonerIds()').length - 1);
     });
     return suite;
 }
