@@ -15,6 +15,7 @@
  * Unity 對照：像每位玩家一個常駐的 ServerAuthority MonoBehaviour，自帶一顆 SQLite 存檔。
  */
 import { DurableObject } from 'cloudflare:workers';
+import { spouseAgeRejectCode } from '../../../assets/scripts/shared/AdultAge';
 import type { Env } from '../env';
 import { systemClock, cryptoRandom, type Clock, type RandomSource } from '../clock';
 import { DEFAULT_RATE_LIMITS, PERSISTED_COOLDOWN_CLASSES, type RateClass, type RateLimitedDetail } from '../ratelimit/policies';
@@ -392,7 +393,19 @@ export class PlayerAuthority extends DurableObject<Env> {
             if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
         }
         const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf });
+        // 共用規則的命令檢查（PROG-2-12717）：結緣提親的對象，伺服器名冊分片裡年齡已知且未滿 18 就拒收
+        const rosterAgeOf = (generalId: string): number | undefined => {
+            const row = sql.exec<{ body: string }>('SELECT body FROM b_state WHERE slice = ?', `roster:${generalId}`).toArray()[0];
+            if (!row) return undefined;
+            try {
+                const age = (JSON.parse(row.body) as { age?: unknown })?.age;
+                return typeof age === 'number' && Number.isFinite(age) ? age : undefined;
+            } catch {
+                return undefined;
+            }
+        };
+        const ruleCheckOf = (r: CommandRecord) => spouseAgeRejectCode(r, rosterAgeOf);
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, ruleCheckOf });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;
