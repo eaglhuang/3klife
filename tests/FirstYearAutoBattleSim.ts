@@ -2,6 +2,7 @@
  * FirstYearAutoBattleSim — 黃巾關委任代打的無頭整場模擬（工項 7；真的 GameSession＋BattleController）
  * 照 BattleScene 的開戰順序接線、照 TurnFlowManager 的回合順序推進；演出與單挑面板略過（單挑照 autoReply 代答）。
  */
+import { firstYearStageProtection } from '../assets/scripts/core/systems/FirstYearFlow';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Faction } from '../assets/scripts/core/config/Constants';
@@ -30,6 +31,8 @@ export interface SimSetup {
     tutorial: boolean;
     /** 覆寫關卡欄位（試數值用） */
     patch?: Partial<EncounterConfig>;
+    /** 覆寫府庫軍糧（量測缺糧用） */
+    food?: number;
 }
 
 export interface SimResult {
@@ -64,6 +67,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
         session.configureFamily(readData('data/family-config'));
         session.setRandomSource(seeded(setup.seed));
         await session.startNewGameWithStarters(setup.seed, generals);
+        if (setup.food !== undefined) await session.applySnapshot({ ...session.createSnapshot(), military: { ...session.military, food: setup.food } });
 
         const loaded = (await loadEncounter(YELLOW_TURBAN))!;
         const encounter: EncounterConfig = { ...loaded, ...setup.patch };
@@ -90,6 +94,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
         ctrl.initBattle(pg, eg, encounter.terrain, encounter.weather as any, encounter.battleTactic, difficulty, enemyScale?.difficulty.difficultyBonus ?? 0);
         ctrl.applyBasicTroopRules();
         ctrl.tutorialBattle = setup.tutorial;
+        ctrl.configureStageProtection(firstYearStageProtection(encounter, session.isReworkSave()));
         if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
         ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
         const sortie = resolveBattleSortieInput(pg, 'lobby', encounter)!;

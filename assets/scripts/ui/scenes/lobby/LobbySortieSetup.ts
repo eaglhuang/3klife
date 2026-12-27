@@ -3,6 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
+import { firstYearSortieFood } from '../../../core/systems/FirstYearFlow';
 import { Canvas, type Node, UITransform, Widget, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
@@ -102,6 +103,7 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
         session: services().session,
         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
         holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
+        stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter(), services().session.isReworkSave()),
         bondHint: {
             battleKind: () => ctx.currentEncounter()?.battleKind,
             pairAffinity: (a, b) => services().session.pairAffinity(a, b),
