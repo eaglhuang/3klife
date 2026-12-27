@@ -1,0 +1,68 @@
+diff --git a/tests/Year1ProgressHint.test.ts b/tests/Year1ProgressHint.test.ts
+index 68741a4b8d..3a0cedae83 100644
+--- a/tests/Year1ProgressHint.test.ts
++++ b/tests/Year1ProgressHint.test.ts
+@@ -12,6 +12,7 @@ import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+ import { buildYear1GoalsView, createEmptyYear1GoalsState, getYear1GoalTable, type Year1GoalsState } from '../assets/scripts/core/systems/Year1Goals';
+ import { buildYear1ProgressHint, buildLockReason, lockReasonText } from '../assets/scripts/core/systems/Year1ProgressHint';
++import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
+ 
+ const ROOT = path.join(__dirname, '..');
+ const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
+@@ -105,5 +106,55 @@ export function createYear1ProgressHintSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('第一年新流程（9 項）亂序完成：步數每完成一項只加一、連號，且不超過總數', () => {
++        const first = firstYearGoalTable(table, 4);
++        const total = first.goals.length;
++        assert.equals(total, 9);
++        // 亂序：先做第 5、再做第 1、跳著做，最後才是第 9
++        const order = [4, 0, 8, 2, 6, 1, 3, 7, 5].map((i) => first.goals[i].id);
++        let state: Year1GoalsState = createEmptyYear1GoalsState();
++        let prev = 1; // 開局 0 項完成時顯示第 1 步
++        for (let k = 0; k < order.length; k++) {
++            state = { ...state, completed: [...state.completed, order[k]] };
++            const hint = buildYear1ProgressHint(first, buildYear1GoalsView(first, state, first.year));
++            const doneCount = k + 1;
++            if (doneCount < total) {
++                assert.equals(hint.key, 'year1.hint.step');
++                assert.equals(hint.step, doneCount + 1, `完成 ${doneCount} 項後應顯示第 ${doneCount + 1} 步`);
++                assert.equals(hint.step, prev + 1, '亂序完成時步數不跳號');
++            } else {
++                assert.equals(hint.key, 'year1.hint.done');
++                assert.equals(hint.step, total);
++            }
++            assert.isTrue(hint.step <= total, '步數不超過總數');
++            prev = hint.step;
++        }
++    });
++
++    suite.test('第一年新流程全部完成不超過總數；差一項時顯示第 9 步而不是 10', () => {
++        const first = firstYearGoalTable(table, 4);
++        const total = first.goals.length;
++        const almost: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: first.goals.slice(1).map((g) => g.id) };
++        const almostHint = buildYear1ProgressHint(first, buildYear1GoalsView(first, almost, first.year));
++        assert.equals(almostHint.key, 'year1.hint.step');
++        assert.equals(almostHint.step, total);
++        const all: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: first.goals.map((g) => g.id) };
++        const allHint = buildYear1ProgressHint(first, buildYear1GoalsView(first, all, first.year));
++        assert.equals(allHint.key, 'year1.hint.done');
++        assert.equals(allHint.step, total);
++    });
++
++    suite.test('舊流程（原 6 項表）不受影響：依序完成時步數為已完成數加一，全完成為總數', () => {
++        const total = table.goals.length;
++        assert.equals(total, 6);
++        for (let k = 0; k < total; k++) {
++            const state: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: table.goals.slice(0, k).map((g) => g.id) };
++            const hint = buildYear1ProgressHint(table, buildYear1GoalsView(table, state, table.year));
++            if (k < total) assert.equals(hint.step, k + 1);
++        }
++        const all: Year1GoalsState = { ...createEmptyYear1GoalsState(), completed: table.goals.map((g) => g.id) };
++        assert.equals(buildYear1ProgressHint(table, buildYear1GoalsView(table, all, table.year)).step, total);
++    });
++
+     return suite;
+ }
