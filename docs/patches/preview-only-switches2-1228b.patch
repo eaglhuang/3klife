@@ -1,0 +1,144 @@
+diff --git a/assets/scripts/core/systems/PreviewUrl.ts b/assets/scripts/core/systems/PreviewUrl.ts
+new file mode 100644
+index 000000000..6dca280e1
+--- /dev/null
++++ b/assets/scripts/core/systems/PreviewUrl.ts
+@@ -0,0 +1,14 @@
++/**
++ * PreviewUrl — 驗收用網址參數只給預覽模式；公開版讀到的一律是空字串。
++ * 開關由 ui/scenes/FirstYearEntry 依 cc 的 PREVIEW 設定。
++ */
++let previewOn = false;
++
++export function setPreviewUrlSwitches(on: boolean): void {
++    previewOn = on;
++}
++
++export function previewSearch(): string {
++    if (!previewOn) return '';
++    return (globalThis as { location?: { search?: string } }).location?.search ?? '';
++}
+diff --git a/assets/scripts/core/systems/PreviewUrl.ts.meta b/assets/scripts/core/systems/PreviewUrl.ts.meta
+new file mode 100644
+index 000000000..b656244d5
+--- /dev/null
++++ b/assets/scripts/core/systems/PreviewUrl.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "db66d909-b51c-4535-afb0-585e9066554f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index e42223e13..ab14726a3 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -6,2 +6,3 @@
+  */
++import { previewSearch } from '../systems/PreviewUrl';
+ import provinces from '../../../resources/data/hall-map/han13-provinces.json';
+@@ -29,7 +30,6 @@ const TABLE = table as unknown as Table;
+ 
+-/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（預覽驗收用） */
++/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（只有預覽模式有效） */
+ export function worldTableOn(): boolean {
+     if (TABLE.worldTableOn === true) return true;
+-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+-    return /[?&]worldTableOn=1(&|$)/.test(search);
++    return /[?&]worldTableOn=1(&|$)/.test(previewSearch());
+ }
+diff --git a/assets/scripts/core/world/OwnerChangeFx.ts b/assets/scripts/core/world/OwnerChangeFx.ts
+index d8ecf34b9..50a27862c 100644
+--- a/assets/scripts/core/world/OwnerChangeFx.ts
++++ b/assets/scripts/core/world/OwnerChangeFx.ts
+@@ -3,5 +3,6 @@
+  *
+- * 旗標 season-show-tuning 的 ownerChangeFx（預設 false）；驗收可用網址 ?ownerChangeFx=1。
++ * 旗標 season-show-tuning 的 ownerChangeFx（預設 false）；驗收可用網址 ?ownerChangeFx=1（只有預覽模式有效）。
+  * 只管說明文字、通知與換色節奏，不改歸屬規則、勢力模擬與存檔。
+  */
++import { previewSearch } from '../systems/PreviewUrl';
+ 
+@@ -13,3 +14,3 @@ export function ownerChangeFxOn(tuning: unknown, search?: string): boolean {
+     if ((tuning as { ownerChangeFx?: boolean } | null | undefined)?.ownerChangeFx === true) return true;
+-    const s = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    const s = search ?? previewSearch();
+     return /[?&]ownerChangeFx=1(&|$)/.test(s);
+diff --git a/assets/scripts/ui/scenes/FirstYearEntry.ts b/assets/scripts/ui/scenes/FirstYearEntry.ts
+index 43252dbec..e2bf01eb8 100644
+--- a/assets/scripts/ui/scenes/FirstYearEntry.ts
++++ b/assets/scripts/ui/scenes/FirstYearEntry.ts
+@@ -5,2 +5,3 @@ import { PREVIEW } from 'cc/env';
+ import { resolveBattleWeatherPreview, setBattleWeatherPreview } from '../../core/systems/BattleSharedWeather';
++import { setPreviewUrlSwitches } from '../../core/systems/PreviewUrl';
+ import { resolveFirstYearPreview, setFirstYearPreview } from '../../core/systems/FirstYearFlow';
+@@ -10,2 +11,3 @@ export function applyFirstYearEntry(search: string = typeof location !== 'undefi
+     setFirstYearPreview(resolveFirstYearPreview(PREVIEW, search));
++    setPreviewUrlSwitches(PREVIEW);
+     setBattleWeatherPreview(resolveBattleWeatherPreview(PREVIEW, search));
+diff --git a/assets/scripts/ui/world/SeasonShowEntry.ts b/assets/scripts/ui/world/SeasonShowEntry.ts
+index 9c8d01ad4..3773e21e6 100644
+--- a/assets/scripts/ui/world/SeasonShowEntry.ts
++++ b/assets/scripts/ui/world/SeasonShowEntry.ts
+@@ -4,5 +4,6 @@
+  * - openSeasonShowOn(panel, input, extra)：給 WorldMapEntry／大廳結算後呼叫；等同 panel.openSeasonShow。
+- * - 開發旗標：網址參數 seasonShowDemo=1 → 模組載入 2.5 秒後自動開面板、載入城市資料，用範例資料演一輪（7456 驗收）。
++ * - 開發旗標（只有預覽模式有效）：網址參數 seasonShowDemo=1 → 模組載入 2.5 秒後自動開面板、載入城市資料，用範例資料演一輪（7456 驗收）。
+  *   （獨立於 worldMapDemo；不經大廳入口，也不碰 LobbyScene。）
+  */
++import { PREVIEW } from 'cc/env';
+ import { JsonAsset, director, resources } from 'cc';
+@@ -26,2 +27,3 @@ export function openSeasonShowOn(
+ export function seasonShowDemoFlagged(): boolean {
++    if (!PREVIEW) return false;
+     try {
+diff --git a/tests/PreviewUrl.test.ts b/tests/PreviewUrl.test.ts
+new file mode 100644
+index 000000000..39b9358d4
+--- /dev/null
++++ b/tests/PreviewUrl.test.ts
+@@ -0,0 +1,26 @@
++import { previewSearch, setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { worldTableOn } from '../assets/scripts/core/world/CityStartOwners';
++import { ownerChangeFxOn } from '../assets/scripts/core/world/OwnerChangeFx';
++import { TestSuite, assert } from './TestRunner';
++
++export function createPreviewUrlSuite(): TestSuite {
++    const suite = new TestSuite('PreviewUrl');
++    suite.test('驗收網址參數只有預覽模式有效', () => {
++        const g = globalThis as { location?: { search?: string } };
++        const before = g.location;
++        g.location = { search: '?worldTableOn=1&ownerChangeFx=1' };
++        try {
++            setPreviewUrlSwitches(false);
++            assert.equals('', previewSearch());
++            assert.isFalse(worldTableOn());
++            assert.isFalse(ownerChangeFxOn({}));
++            setPreviewUrlSwitches(true);
++            assert.isTrue(worldTableOn());
++            assert.isTrue(ownerChangeFxOn({}));
++        } finally {
++            setPreviewUrlSwitches(false);
++            g.location = before;
++        }
++    });
++    return suite;
++}
+diff --git a/tests/WorldTableS0.test.ts b/tests/WorldTableS0.test.ts
+index 7ba6e63ff..f09b25d2f 100644
+--- a/tests/WorldTableS0.test.ts
++++ b/tests/WorldTableS0.test.ts
+@@ -1,2 +1,3 @@
+ /** 天下征戰 S0：開局城主表接顯示。開關關著時各畫面和沒有這個功能一樣；開著時大地圖、大廳小圖、諸侯榜對得起來 */
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { campaignBoard, campaignResultScreen } from '../assets/scripts/ui/coreux/CampaignLayout';
+@@ -29,3 +30,4 @@ function withFlag(run: () => void): void {
+     g.location = { search: '?worldTableOn=1' };
+-    try { run(); } finally { g.location = before; }
++    setPreviewUrlSwitches(true);
++    try { run(); } finally { setPreviewUrlSwitches(false); g.location = before; }
+ }
