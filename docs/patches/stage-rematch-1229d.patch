@@ -1,0 +1,40 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 160431c73..d0da7b393 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -12,2 +12,3 @@
+ 
++import { parseRematchId } from '../../core/systems/StageRematch';
+ import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
+@@ -3137,5 +3138,7 @@ export class BattleUIBridge {
+   private _settleBlockedCapture(candidateIds: readonly string[]): void {
++    // 舊地新戰沿用原關重打的獎勵：敵將換人也不另發天生虎符
++    const grantTally = !parseRematchId(this.ctx.encounterId ?? '');
+     void captureFirstAvailable(candidateIds, async (id) => {
+       const config = await loadGeneralConfig(id);
+-      return config ? services().session.onBlockedCapture(config) : null;
++      return config ? services().session.onBlockedCapture(config, grantTally) : null;
+     })
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6b78185ae..8b3a355f0 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5754,3 +5754,3 @@ export class GameSession implements AcademyRecordPort {
+      */
+-    public async onBlockedCapture(target: GeneralConfig): Promise<{ targetId: string; tallyName: string | null } | null> {
++    public async onBlockedCapture(target: GeneralConfig, grantTally = true): Promise<{ targetId: string; tallyName: string | null } | null> {
+         if (this._roster.getAll().some((g) => g.id === target.id) || this.heldPrisonerIds().has(target.id)) return null;
+@@ -5764,3 +5764,3 @@ export class GameSession implements AcademyRecordPort {
+         if (this._victoryEpiphanyAskedKey !== this._victoryEpiphanyKey()) this._victoryEpiphanyClan = this.clanUuid;
+-        const tallyName = this._grantDefeatTally(target.id);
++        const tallyName = grantTally ? this._grantDefeatTally(target.id) : null;
+         if (tallyName !== null && this._autoSave && this._save) await this.save();
+diff --git a/tests/BlockedCapture.test.ts b/tests/BlockedCapture.test.ts
+index 28fbed4bf..d8579f33d 100644
+--- a/tests/BlockedCapture.test.ts
++++ b/tests/BlockedCapture.test.ts
+@@ -24,2 +24,4 @@ export function createBlockedCaptureSuite(): TestSuite {
+         const zhao = { ...foe, id: 'zhao-yun', name: '趙雲' } as GeneralConfig;
++        // 舊地新戰不另發虎符
++        assert.equals(null, (await session.onBlockedCapture(zhao, false))?.tallyName);
+         assert.isTrue(!!(await session.onBlockedCapture(zhao))?.tallyName);
