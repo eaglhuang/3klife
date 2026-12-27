@@ -4,6 +4,14 @@
 行號對應 cloud/stack-1228-b 加上 hall-hide-on-subpage-1228b.patch。共 122 行（先前說的約 136 行含資源管理器自己的檔與註解，這次扣掉）。
 小計＝各檔案代表值加總（取該項上限，同一批圖只算一次）；「／張」類的小頭像與估不到者不計，所以是量級參考，不是實測峰值。
 
+## 更正（12/27 晚）：下列檔案沒有被場景或執行中的程式引用，表中估的 MB 實際不會發生
+- `ui/components/DeployPanel.ts`（兵種圖約 20MB；戰鬥實際用 DeployComposite）
+- `ui/components/GeneralPortraitPanel.ts`（立繪約 6MB）
+- `ui/life/cocos/LifeChildBornPage.ts`、`ui/life/cocos/LifeStreetCivilianLayer.ts`
+- `ui/panels/GeneralDataDebugPanel.ts`、`shared/presentation/` 下的三個預覽元件（開發用）
+
+判斷方式：從場景掛著的腳本沿 import 走，沒走到的列在這裡（靜態判斷，沒實跑）。
+
 ## 大廳（13 行）
 
 | 檔案:行 | 載什麼 | 估 MB | 釋放 |
