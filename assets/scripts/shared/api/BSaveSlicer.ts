@@ -24,7 +24,7 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     market: ['marketListings'],
     occupancy: ['occupancy'],
     rivals: ['rivals'],
-    world_cities: ['worldCities'],
+    world_cities: ['worldCities', 'worldCityOwners'],
     world_wars: ['worldWars'],
     world_pacts: ['worldPacts'],
     world_lord_plans: ['worldLordPlans'],

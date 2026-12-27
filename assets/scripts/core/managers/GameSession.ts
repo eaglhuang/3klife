@@ -567,6 +567,7 @@ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { homeCityId, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
@@ -5339,6 +5340,7 @@ export class GameSession implements AcademyRecordPort {
         this._preLifespanRoster = null;
         this._unknownSaveFields = {};
         this._worldSave = {};
+        this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
         this._clock = new GameClock();
@@ -6432,7 +6434,13 @@ export class GameSession implements AcademyRecordPort {
 
     /** 得勝拿下領地時同步改城主（大地圖開關打開才做）；要在 _rivals 換成戰後勢力之前呼叫 */
     private _captureCity(nationId: string, battle: AutoBattleResult): string | undefined {
-        if (!worldTableOn() || !battle.territoryGained) return undefined;
+        if (!battle.territoryGained) return undefined;
+        if (!worldTableOn()) {
+            // 開關關著：只記城主（字串），不啟動其他天下功能
+            const owned = captureOwnerOnly(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat), nationId);
+            this._cityOwnerCode = owned.owners;
+            return owned.cityId;
+        }
         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
@@ -6442,6 +6450,7 @@ export class GameSession implements AcademyRecordPort {
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
     private _resetWorldTruth(): void {
         this._worldSave = clearedWorldSave(this._worldSave);
+        this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
     }
@@ -12187,6 +12196,9 @@ export class GameSession implements AcademyRecordPort {
     /** 天下唯一資料（選填存檔欄）：開關關著時只保留、不更新 */
     private _worldSave: WorldSaveFields = {};
 
+    /** 開關關著時城主的唯一記憶（由 worldCityOwners 解出）；null＝照開局表 */
+    private _cityOwnerCode: CityOwnerMap | null = null;
+
     /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
     private _unknownSaveFields: Record<string, unknown> = {};
 
@@ -12201,6 +12213,7 @@ export class GameSession implements AcademyRecordPort {
             ...this._unknownSaveFields,
             ...this._createBaseSnapshot(now),
             ...(worldTableOn() ? { ...emptyWorldSave(), ...this._worldSave } : this._worldSave),
+            worldCityOwners: worldCityOwnersField(this._worldSave.worldCities, this.playerHallMapSeat, this._cityOwnerCode),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
             ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
@@ -12768,6 +12781,11 @@ export class GameSession implements AcademyRecordPort {
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._worldSave = normalizeWorldSaveFields(snapshot);
         this._lordWorldEvents = [];
+        // 城主讀取順序：worldCities → 字串（worldCityOwners）→ 開局表
+        const decodedOwners = decodeCityOwners(snapshot.worldCityOwners, startCityOwners(this.playerHallMapSeat));
+        const loadedOwners = resolveCityOwnersOnLoad(this._worldSave, decodedOwners, (owners: CityOwnerMap) => materializeCityOwners(this.playerHallMapSeat, this._rivals.nations, owners), worldTableOn());
+        if (loadedOwners.worldCities) this._worldSave = { ...this._worldSave, worldCities: loadedOwners.worldCities };
+        this._cityOwnerCode = loadedOwners.ownerCode;
         setSavedWorldCities(this._worldSave.worldCities ?? null);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
