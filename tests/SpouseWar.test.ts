@@ -13,6 +13,10 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
+import startOwners from '../assets/resources/data/world-city-start-owner.v1.json';
+import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
+import { setSavedWorldCities } from '../assets/scripts/core/world/CityStartOwners';
+import lordRules from '../assets/resources/data/lord-brain.v1.json';
 
 const ROOT = join(__dirname, '..');
 const generals = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
@@ -39,6 +43,65 @@ async function newBundle() {
         holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === nationId ? { ...n, relation } : n)) };
     };
     return { session, cmd, holder, setRelation };
+}
+
+/**
+ * 大地圖打開、諸侯真的對玩家宣戰的一局。條件走真流程：交情 −30（得罪）、各家只剩一座城、一季一季推進。
+ * 沒有來攻節奏的基底，決策層看不到玩家交情（playerRelation 固定 0），規則全開時永遠不宣戰；
+ * 只有那種情況才退而關掉 needJustCause，讓宣戰仍出自決策層。
+ */
+async function withLordWar(run: (ctx: {
+    session: GameSession; storage: MemoryStorageAdapter; spouse: string; nationId: string; warId: string;
+    loyalty: () => number | undefined; blocked: () => boolean; tick: () => void;
+}) => Promise<void>): Promise<void> {
+    const flag = startOwners as unknown as { worldTableOn: boolean };
+    const war = lordRules.war as { needJustCause: boolean };
+    const before = [flag.worldTableOn, war.needJustCause] as const;
+    flag.worldTableOn = true;
+    try {
+        const { session, holder } = await newBundle();
+        const storage = new MemoryStorageAdapter();
+        session.setSaveService(new PlayerSaveService(storage));
+        const inner = session as unknown as {
+            _rivals: unknown; _tickWorldLords(w: unknown): unknown; _clock: { advanceSeason(): unknown };
+            _roster: { replaceAll(r: unknown): void };
+        };
+        const tick = (): void => { inner._clock.advanceSeason(); inner._rivals = inner._tickWorldLords(session.rivals); };
+        const attack = () => session.peekLordWorldWars().find((w) => w.defenderId === 'player' && w.outcome === undefined);
+        const cap = 99;
+        session.configureFamily({ ...readJson('family-config'), spouseCapByHallLevel: { '1': cap, '2': cap, '3': cap, '4': cap, '5': cap } });
+        // 每家各配一位聯姻配偶：不管決策層是誰先打過來都驗得到
+        for (const n of holder._rivals.nations) { holder._rivals = { nations: holder._rivals.nations.map((x) => (x.id === n.id ? { ...x, relation: 50 } : x)) }; session.enrollDiplomaticSpouse(n.id); }
+        inner._roster.replaceAll(session.roster.map((g) => (session.isSpouse(g.id) ? { ...g, loyaltyState: { value: 80, isLocked: false, sourceType: 'Mercenary' as const } } : g)));
+        // 各家只留一座城、其餘歸玩家：諸侯能打的多半就是玩家
+        const cities = backfillWorldCities(session.playerHallMapSeat, (session.rivals as { nations: never[] }).nations);
+        const kept = new Set<string>();
+        for (const [id, c] of Object.entries(cities)) {
+            if (kept.has(c.ownerId)) cities[id] = { ownerId: 'player', garrison: 0 };
+            kept.add(c.ownerId);
+        }
+        (session as unknown as { _worldSave: unknown })._worldSave = { worldCities: cities };
+        holder._rivals = { nations: holder._rivals.nations.map((n) => ({ ...n, relation: -30 })) };
+        const tryDeclare = (): void => { for (let i = 0; i < 40 && !attack(); i++) tick(); };
+        tryDeclare();
+        if (!attack()) {
+            war.needJustCause = false;
+            tryDeclare();
+        }
+        const found = attack();
+        assert.isTrue(!!found, '前提：諸侯對玩家宣戰');
+        const nationId = found!.attackerId;
+        const spouse = session.roster.find((g) => session.isSpouse(g.id) && session.spouseHomeNation(g.id) === nationId)!.id;
+        await run({
+            session, storage, spouse, nationId, warId: found!.warId, tick,
+            loyalty: () => session.roster.find((g) => g.id === spouse)?.loyaltyState?.value,
+            blocked: () => !session.getSortieGenerals().some((g) => g.id === spouse),
+        });
+    } finally {
+        flag.worldTableOn = before[0];
+        war.needJustCause = before[1];
+        setSavedWorldCities(null); // 全域城主表還原，免得污染後面的套件
+    }
 }
 
 export function createSpouseWarSuite(): TestSuite {
@@ -129,6 +192,43 @@ export function createSpouseWarSuite(): TestSuite {
         assert.isFalse(deployable(), '重新開戰可再占（冪等鍵已釋放）');
         await setWar(false, true);
         assert.isTrue(deployable(), '該國覆滅也解除');
+    });
+
+    suite.test('天下戰事：宣戰當下配偶不出戰、扣一次；別條路徑收尾不解除；守城戰結算後解除、重複結算不再扣', async () => {
+        await withLordWar(async ({ session, spouse, nationId, warId, loyalty, blocked }) => {
+            assert.isTrue(blocked(), '宣戰當下不出戰');
+            assert.equals(60, loyalty());
+            assert.equals('LOW', session.mind.moodOf(spouse, { season: session.gameTime.totalSeasonsElapsed }));
+            assert.equals(0, session.beginHomeWar(nationId).length, '玩家再對該國宣戰不重扣');
+            session.endHomeWar(nationId);
+            await session.setRivals(session.rivals);
+            assert.isTrue(blocked(), '戰事還在，舊路徑收尾與外交改寫都不解除');
+            session.recordLordWorldDefense(warId, true, 0, 0, true);
+            assert.isFalse(blocked(), '戰事解決後解除');
+            assert.equals(0, session.recordLordWorldDefense(warId, false, 0, 0, true).length);
+            assert.equals(60, loyalty(), '忠誠不回復也不重扣');
+        });
+    });
+
+    suite.test('天下戰事：中斷重開仍擋出征、不重扣；逾時收兵後解除', async () => {
+        await withLordWar(async ({ session, storage, spouse, warId, loyalty, blocked, tick }) => {
+            await session.save();
+            await session.setRivals(session.rivals);
+            const { session: again } = await newBundle();
+            again.setSaveService(new PlayerSaveService(storage));
+            await again.load();
+            assert.isFalse(again.getSortieGenerals().some((g) => g.id === spouse), '重開後仍不出戰');
+            assert.equals(60, again.roster.find((g) => g.id === spouse)?.loyaltyState?.value);
+            for (let i = 0; i < 8 && session.peekLordWorldWar(warId)?.outcome === undefined; i++) {
+                assert.isTrue(blocked());
+                tick();
+            }
+            assert.equals('withdrawn', session.peekLordWorldWar(warId)?.outcome);
+            assert.equals(60, loyalty(), '同一戰事跨季不重扣');
+            (session as unknown as { _releaseStaleHomeWars(): void })._releaseStaleHomeWars();
+            const another = session.peekLordWorldWars().some((w) => w.outcome === undefined && w.defenderId === 'player' && w.attackerId === session.spouseHomeNation(spouse));
+            assert.equals(another, blocked(), '沒有下一場就解除');
+        });
     });
 
     return suite;

@@ -409,6 +409,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
 import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
 import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
+import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { lordDefenseFoodLoss, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
 import { isYearEndDefenseDue } from '../systems/YearEndDefense';
 import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
@@ -2597,6 +2598,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 母國戰事結束：解除該國配偶的出征占用（心情與忠誠的下降不回復） */
     public endHomeWar(nationId: string): void {
+        // 該國打玩家的天下戰事還沒結束：別條路徑的收尾不能提早解除，否則配偶提早出征、下次又重扣
+        if (this._lordWarAttackers().has(nationId)) return;
         for (const record of this._occupancy.snapshot()) {
             if (record.kind === 'homeWar' && record.refId === `war:${nationId}`) {
                 this._occupancy.release({ personId: record.personId, kind: 'homeWar', refId: record.refId });
@@ -2609,7 +2612,8 @@ export class GameSession implements AcademyRecordPort {
      * 勢力已不在交戰狀態，卻沒有人呼叫 endHomeWar，配偶會一直被擋出征。外交狀態改寫後掃一次，戰事不在了就解除。
      */
     private _releaseStaleHomeWars(): void {
-        const warring = new Set(this._rivals.nations.filter((n) => n.atWar && !n.fallen).map((n) => n.id));
+        const warring = new Set<string>(this._rivals.nations.filter((n) => n.atWar && !n.fallen).map((n) => n.id));
+        this._lordWarAttackers().forEach((id) => warring.add(id));
         const stale = new Set<string>();
         for (const record of this._occupancy.snapshot()) {
             if (record.kind !== 'homeWar' || !record.refId.startsWith('war:')) continue;
@@ -2617,6 +2621,14 @@ export class GameSession implements AcademyRecordPort {
             if (!warring.has(nationId)) stale.add(nationId);
         }
         for (const nationId of stale) this.endHomeWar(nationId);
+    }
+
+    /** 天下戰事裡正在打玩家、且尚未滅亡的勢力；大地圖總開關關著時是空的 */
+    private _lordWarAttackers(): Set<string> {
+        const fallen = new Set<string>(this._rivals.nations.filter((n) => n.fallen).map((n) => n.id));
+        return new Set(this.peekLordWorldWars()
+            .filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && !fallen.has(w.attackerId))
+            .map((w) => w.attackerId));
     }
 
     /** 聯姻納配偶：邦交友好以上、每國不超過 marriagePerNation 位；成婚後邦交 +20（規格 3.2） */
@@ -6526,6 +6538,7 @@ export class GameSession implements AcademyRecordPort {
         setSavedWorldCities(out.saved.worldCities ?? null);
         this._announceLordFalls(before, out.world);
         this._lordWorldEvents = [...this._lordWorldEvents, ...out.events];
+        this._releaseStaleHomeWars();
         return out.events;
     }
 
@@ -6535,7 +6548,9 @@ export class GameSession implements AcademyRecordPort {
         // 真機驗收入口（只有預覽模式有效）：?worldTableOn=1&qaLordWar=1
         if (/[?&]qaLordWar=1(&|$)/.test(previewSearch())) {
             const cities = this._worldSave.worldCities ?? backfillWorldCities(this.playerHallMapSeat, this._rivals.nations);
-            this._worldSave = withQaLordWar(this._worldSave, cities, homeCityId(this.playerHallMapSeat), this._clock.state.totalSeasonsElapsed);
+            const seeded = withQaLordWar(this._worldSave, cities, homeCityId(this.playerHallMapSeat), this._clock.state.totalSeasonsElapsed);
+            if (seeded !== this._worldSave) this.beginHomeWar('wei'); // 新塞的戰事等同宣戰
+            this._worldSave = seeded;
         }
         const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {});
         if (!war) return null;
@@ -6565,6 +6580,8 @@ export class GameSession implements AcademyRecordPort {
         setSavedWorldCities(out.saved.worldCities ?? null);
         this._announceLordFalls(world, out.world);
         this._lordWorldEvents = out.events;
+        // 母國牽掛（Q-SP2）：諸侯向玩家宣戰當下處置配偶；戰事結束由 _releaseStaleHomeWars 解除
+        for (const e of out.events) if (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID) this.beginHomeWar(e.lordId);
         return out.world;
     }
 

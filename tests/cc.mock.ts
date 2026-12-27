@@ -441,6 +441,8 @@ export declare const director: { getScene(): Node | null; [key: string]: any };
 export declare const Director: any;
 export declare const Game: any;
 export declare const resources: {
+    load(paths: string[], type: any, onComplete: (err: any, assets: any[]) => void): void;
+    getDirWithPath(path: string, type?: any): { path: string }[];
     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;
     load(path: string, onComplete: (err: any, asset: any) => void): void;
     loadDir(path: string, type: any, onComplete: (err: any, assets: any[]) => void): void;

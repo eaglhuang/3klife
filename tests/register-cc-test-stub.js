@@ -227,9 +227,20 @@ const baseCcStub = {
   resources: {
     // 若 assets/resources/<path>.json 存在，就以 JsonAsset 回傳真實資料（例如戰法表），
     // 讓依賴 resources.load 的邏輯在測試中拿到與 runtime 相同的資料；其餘資產仍回傳 null。
+    getDirWithPath(dirPath) {
+      const fs = require('fs');
+      const dir = require('path').join(RESOURCES_ROOT, String(dirPath));
+      if (!dir.startsWith(RESOURCES_ROOT) || !fs.existsSync(dir)) return [];
+      return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({ path: `${dirPath}/${f.slice(0, -5)}` }));
+    },
     load(_path, _typeOrCb, cb) {
       // 支援 load(path, cb) 與 load(path, Type, cb) 兩種簽章；Type 本身也是 function，不能當成 callback
       const callback = typeof cb === 'function' ? cb : (typeof _typeOrCb === 'function' ? _typeOrCb : undefined);
+      // 陣列路徑（同引擎）：依序回傳陣列，名稱為檔名
+      if (Array.isArray(_path)) {
+        callback?.(null, _path.map((p) => Object.assign(loadTestResourceJson(p), { name: p.slice(p.lastIndexOf('/') + 1) })));
+        return;
+      }
       callback?.(null, loadTestResourceJson(_path));
     },
     // 目錄載入：讀 assets/resources/<dir> 下所有 .json，名稱為去副檔名的檔名（同 runtime JsonAsset.name，例如 T13.en）
