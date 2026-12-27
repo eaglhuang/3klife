@@ -23,3 +23,17 @@
 - 第一章假設為 encounter-001、002；舊地新戰只跑 T=17、roster y2；guided 是腳本，非真人。
 
 **產出**：量測程式 `scratchpad/stuck/tools_node/cloud-sim/end-turn-stuck.ts`（worktree，未 commit）；原始輸出 `scratchpad/stuck-out/`。
+
+## 守城與天下守城的卡死量測（1230 補跑）
+
+**結論：** 守城 tier-1/2/3 與天下守城，auto 與 guided 各 300 場（種子 20261227 起，名冊 y2），共 2400 場；玩家回合開始時「無存活我方單位且五口全堵」0/2400，故無首次回合。
+天下守城：worldTableOn 開，`pendingLordDefense()` 取宣戰的 wei 戰事，守城檔依第 2 年為 defense-tier-1，敵將 cao-cao 不在名冊內，改用檔內 xiahou-dun。world-siege-rules.v1.json 只有圍城數學（homeGroupMax），不進戰鬥。
+
+| 關卡 | auto 勝率 | guided 勝率 | 卡死 auto / guided |
+|---|---|---|---|
+| defense-tier-1 | 91.7% | 65.3% | 0/300 · 0/300 |
+| defense-tier-2 | 93.0% | 47.0% | 0/300 · 0/300 |
+| defense-tier-3 | 92.7% | 15.7% | 0/300 · 0/300 |
+| world-siege（tier-1） | 91.7% | 65.3% | 0/300 · 0/300 |
+
+限制：8 組與 idle 對照（不出兵 30 場）都沒有五口全堵的回合，偵測器未被觸發過，0 不能證明靈敏；驅動不照閘門擋結束回合，只量物理狀態。驅動 `wd65/tools_node/cloud-sim/world-siege-stuck.ts`（未 commit），逐場 `scratchpad/ws65-out/*.jsonl`。
