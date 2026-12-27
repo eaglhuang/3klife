@@ -22,6 +22,10 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
 export const HOUSEHOLD_MINOR_KEY = 'ui.marriage.household_minor';
 export const HOUSEHOLD_MINOR_TEXT = '當家未滿 18 歲，還不能談婚事。';
 
+/** 沒有帶隊主將（或百姓年裡成年人帶隊）時的中性說明：不能講成「未滿 18」 */
+export const HOUSEHOLD_UNSET_KEY = 'ui.marriage.household_unset';
+export const HOUSEHOLD_UNSET_TEXT = '現在還不能談婚事。';
+
 /** 當家／對方未成年時擋下喝酒、送酒、結緣生子的說明（畫面走 i18n.tr，這裡是內建中文） */
 export const HOUSEHOLD_WINE_KEY = 'ui.adult.household_wine';
 export const HOUSEHOLD_WINE_TEXT = '當家未滿 18 歲，不能碰酒。';
@@ -116,9 +120,43 @@ export const MINOR_BLOCKED_LINES: ReadonlySet<string> = new Set([
     '酒の香りが流れれば、客は自然と来るさ。',
 ]);
 
+/** 對著當家開口邀酒／請酒的句子（MINOR_BLOCKED_LINES 的子集）：當家未成年時，成年人也不講 */
+export const HOUSEHOLD_INVITE_LINES: ReadonlySet<string> = new Set([
+    '哈，禮輕情義重，謝啦，改日我請你喝酒。',
+    '哈，礼轻情义重，谢啦，改日我请你喝酒。',
+    'Ha, small gift, big heart. Thanks, I\'ll buy you a drink sometime.',
+    'はは、贈り物は軽くとも心は重い。ありがとう、いつか酒をおごらせてくれ。',
+    '難得高興，要不要陪我喝一杯？',
+    '难得高兴，要不要陪我喝一杯？',
+    'Feeling good! Care to share a drink?',
+    '気分がいいな！一杯付き合わないか？',
+    '來得正好，陪我喝一杯如何？',
+    '来得正好，陪我喝一杯如何？',
+    'Good timing. Want to grab a drink?',
+    'ちょうど良いところに。一杯どうだ？',
+    '哈，你來啦！今天有空喝一杯？',
+    '哈，你来啦！今天有空喝一杯？',
+    'Ha, you\'re here! Free for a drink today?',
+    'おい、来たか！今日は一杯付き合わないか？',
+    '哈哈，夠義氣！這杯我請你。',
+    '哈哈，够义气！这杯我请你。',
+    'Ha! That\'s what I like about you. Drinks are on me!',
+    'はは、さすがだ！今日の酒は俺のおごりだ。',
+]);
+
+let householdAdultSource: (() => boolean) | null = null;
+
+/** GameSession 啟動時掛上；沒掛＝只看說話的人 */
+export function setHouseholdAdultSource(source: (() => boolean) | null): void {
+    householdAdultSource = source;
+}
+
 /** 這句台詞能不能讓這位角色講；年齡不明一律當未成年 */
 export function isLineBlockedFor(generalId: string, text: string | null | undefined): boolean {
-    return !!text && MINOR_BLOCKED_LINES.has(text.trim()) && !isAdultId(generalId);
+    if (!text) return false;
+    const line = text.trim();
+    if (HOUSEHOLD_INVITE_LINES.has(line) && householdAdultSource?.() === false) return true;
+    return MINOR_BLOCKED_LINES.has(line) && !isAdultId(generalId);
 }
 
 /** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
