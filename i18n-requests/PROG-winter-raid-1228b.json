@@ -1,0 +1,82 @@
+{
+  "task": "PROG-winter-raid-1228b",
+  "requests": [
+    {
+      "key": "battle.encounter.name.first_year_winter_raid",
+      "zhTW": "黃巾夜襲",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "關卡名"
+    },
+    {
+      "key": "story.first_year.winter_raid.due.title",
+      "zhTW": "今年最後一夜",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "換季被擋的提示標題"
+    },
+    {
+      "key": "story.first_year.winter_raid.due.body",
+      "zhTW": "黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "換季被擋的說明"
+    },
+    {
+      "key": "story.first_year.winter_raid.due.later",
+      "zhTW": "先回大廳",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "按鈕"
+    },
+    {
+      "key": "story.first_year.winter_raid.plate",
+      "zhTW": "今年最後一夜：黃巾殘部來襲，按出征迎戰；打贏才能進第二年",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "大廳季節牌小卡指引"
+    },
+    {
+      "key": "story.first_year.winter_raid.fast_forward",
+      "zhTW": "黃巾殘部夜襲還沒打，打贏才能跨年",
+      "screen": "toast",
+      "maxWidth": 40,
+      "note": "快轉停下原因"
+    },
+    {
+      "key": "story.first_year.zumao.name",
+      "zhTW": "祖茂",
+      "screen": "story-card",
+      "maxWidth": 40,
+      "note": "劇情人物名；也寫在暫代像上"
+    },
+    {
+      "key": "story.first_year.zumao.narration",
+      "zhTW": "祖茂把一個七歲的孩子託付給你，留下紅頭巾，引開追兵，從此下落不明。",
+      "screen": "story-card",
+      "maxWidth": 40,
+      "note": "打贏夜襲後的旁白（暫定）"
+    },
+    {
+      "key": "story.first_year.zumao.line1",
+      "zhTW": "這孩子才七歲，跟著我活不成。求你，把孩子養大。",
+      "screen": "story-card",
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
+    },
+    {
+      "key": "story.first_year.zumao.line2",
+      "zhTW": "紅頭巾你收著。哪天孩子問起我，再拿出來。",
+      "screen": "story-card",
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
+    },
+    {
+      "key": "story.first_year.zumao.line3",
+      "zhTW": "追兵我引開。別回頭，也別等我……天亮了，就往前走。",
+      "screen": "story-card",
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
+    }
+  ]
+}

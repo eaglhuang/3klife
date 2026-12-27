@@ -5,7 +5,7 @@
       "key": "battle.hud.morale_meter",
       "zhTW": "鼓舞",
       "screen": "battle",
-      "maxWidth": 2,
+      "maxWidth": 3,
       "note": "戰場右下軍師量表的名稱（原「智謀」，改名避免和「計謀點」混淆）；每回合自動累積，滿了自動鼓舞全軍士氣。標籤短詞，不加標點。"
     },
     {

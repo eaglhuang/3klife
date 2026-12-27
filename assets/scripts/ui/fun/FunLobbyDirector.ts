@@ -21,7 +21,7 @@ import {
 } from '../../core/fun/FunStageLines';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from './FunToddlerBarkView';
-import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
 import { rewordFateLore } from '../../core/config/FateLoreVisibility';
 
@@ -33,6 +33,7 @@ let _disposeEvents: (() => void) | null = null;
 let _canvasHost: Node | null = null;
 /** 大廳有面板或彈窗開著：小劇場先不播，關掉後補播（PROG-2-12383） */
 let _isBlocked: () => boolean = () => false;
+let _onShown: () => void = () => {};
 const BLOCKED_RETRY_MS = 1000;
 let _linesLoading: Promise<FunStageLines | null> | null = null;
 
@@ -58,13 +59,13 @@ function stageGeneral(id: string): StageGeneral | null {
 }
 
 /** 說話者大圖：半身像 → 立繪裁上半身 → 大頭照 */
-async function loadSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
-    const bust = await loadGeneralBust(id);
-    if (bust) return { frame: bust, kind: 'bust' };
-    const portrait = await loadGeneralPortrait(id);
-    if (portrait) return { frame: portrait, kind: 'portrait' };
-    const avatar = await loadGeneralAvatar(id, true);
-    return avatar ? { frame: avatar, kind: 'avatar' } : null;
+async function borrowSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
+    const bust = await borrowGeneralBust(id);
+    if (bust) return { ...bust, kind: 'bust' };
+    const portrait = await borrowGeneralPortrait(id);
+    if (portrait) return { ...portrait, kind: 'portrait' };
+    const avatar = await borrowGeneralAvatar(id, true);
+    return avatar ? { ...avatar, kind: 'avatar' } : null;
 }
 
 function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beats: FunStageBeat[], onBeat?: (i: number) => void): FunStagePlan {
@@ -72,8 +73,8 @@ function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beat
     return {
         mode, slots, beats, onBeat,
         osPrefix: t.t('fun.os.prefix'), skipLabel: t.t('fun.stage.skip'), tapLabel: t.t('fun.stage.tap'),
-        loadAvatar: (id) => loadGeneralAvatar(id, true),
-        loadSpeaker: loadSpeakerArt,
+        borrowAvatar: (id) => borrowGeneralAvatar(id, true),
+        borrowSpeaker: borrowSpeakerArt,
     };
 }
 
@@ -219,9 +220,7 @@ export async function runFunLobbyTick(): Promise<void> {
     try {
         const lines = await ensureLines();
         if (!lines || _isBlocked()) return;
-        if (await runMoonParty(lines)) return;
-        if (await runRecruitIntros(lines)) return;
-        await runVictoryChat(lines);
+        if (await runMoonParty(lines) || await runRecruitIntros(lines) || await runVictoryChat(lines)) _onShown();
     } catch (error) {
         UCUFLogger.error(LogCategory.UI, '[FUN] 大廳小劇場排程失敗，已略過', error);
     } finally {
@@ -244,9 +243,10 @@ export function scheduleFunTick(delayMs = 800): void {
 }
 
 /** 大廳準備好後呼叫：掛上名冊事件、排第一輪；isBlocked 回 true 時延後不播；回傳解除函式（離開大廳時呼叫） */
-export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false): () => void {
+export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false, onShown: () => void = () => {}): () => void {
     _canvasHost = host;
     _isBlocked = isBlocked;
+    _onShown = onShown;
     _disposeEvents?.();
     const s = services();
     const onRecruited = (added: readonly { id: string; name?: string; gender?: string; age?: number; personality?: StageGeneral['personality'] }[]): void => {

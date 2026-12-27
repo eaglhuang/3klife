@@ -2,6 +2,11 @@
 /** BagText — 背包的繁中備援文字；翻譯申請檔 i18n-requests/PROG-2-12430.json 與這張表同值（測試會比對）。 */
 import { uxText, type UxLookup, type UxT } from './UxText';
 
+/** 翻譯總檔還沒有的新字（申請中）的繁中後備 */
+const BAG_PENDING_ZH = {
+    'ui.bag.where.admission_next_year': '明年春天入學用。',
+} as const;
+
 export const BAG_TEXT = Object.freeze({
     'life.panel.backToLobby': '回大廳',
     'ui.portrait.hud.wish': '許願',
@@ -28,6 +33,7 @@ export const BAG_TEXT = Object.freeze({
     'ui.bag.about.other': '要到用得到的畫面才會用上。',
     'ui.bag.where.oracle': '找名士占卜的時候會用掉 1 個。',
     'ui.bag.where.admission': '培育子嗣入學的時候用。',
+    ...BAG_PENDING_ZH,
     'ui.bag.where.job': '武將 20 歲轉職的時候用。',
     'ui.bag.where.pill': '到培育畫面，對子嗣使用。',
     'ui.bag.where.trial': '招募傭兵的時候用。',

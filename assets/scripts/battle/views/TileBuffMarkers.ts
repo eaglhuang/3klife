@@ -34,6 +34,7 @@ import { TileBuffInfoCard, type TileBuffInfoLines } from './TileBuffInfoCard';
 import { TileBuffStepFx, getTileBuffStepFxConfig } from './TileBuffStepFx';
 import { cellHalfWidthFromProbe } from '../shared/TileBuffStepFxMath';
 import { battleGlyphLabel } from '../shared/BattleLogLabel';
+import { setCacheModeDeferred } from '../../ui/core/LabelLayoutDeferral';
 import { battleTr } from '../../core/managers/BattleTr';
 
 /** 圖示比頭頂的（36）大一點：棋盤上是要讓玩家「找得到」的目標 */
@@ -445,6 +446,8 @@ export class TileBuffMarkers {
     label.horizontalAlign = align;
     label.verticalAlign = Label.VerticalAlign.CENTER;
     label.overflow = Label.Overflow.NONE;
+    // 格上圖示字一律點陣快取（與狀態圖示字同規格）
+    setCacheModeDeferred(label, Label.CacheMode.BITMAP);
     return label;
   }
 }

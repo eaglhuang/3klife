@@ -61,7 +61,7 @@
       "key": "ui.mailbox.hint",
       "zhTW": "點一封打開來看。太久沒回的信，會當作沒有回音。",
       "screen": "mailbox",
-      "maxWidth": 28,
+      "maxWidth": 38,
       "note": "直屏列表下方的說明，可折兩行"
     },
     {
@@ -124,7 +124,7 @@
       "key": "ui.mailbox.kind.DEFY_LETTER",
       "zhTW": "抗命信",
       "screen": "mailbox",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "來信種類，短詞"
     },
     {
@@ -159,7 +159,7 @@
       "key": "ui.mailbox.why.COMPLAIN_IDLE",
       "zhTW": "好久沒派差事了",
       "screen": "mailbox",
-      "maxWidth": 8,
+      "maxWidth": 15,
       "note": "列表第二行，用白話說武將為什麼寫信"
     },
     {
@@ -306,7 +306,7 @@
       "key": "ui.mailbox.note.chronicleSub",
       "zhTW": "天下和街上的消息",
       "screen": "mailbox",
-      "maxWidth": 10,
+      "maxWidth": 17,
       "note": "季報紀要的名稱或說明"
     },
     {

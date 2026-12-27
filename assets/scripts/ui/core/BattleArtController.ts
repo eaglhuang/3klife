@@ -1,7 +1,8 @@
 import { Button, Node, Sprite, Vec3 } from 'cc';
 import type { SpriteFrame } from 'cc';
 import { battleCandidates, loadFirstAvailableArtCandidate, portraitPathOf } from '../../core/systems/GeneralArtPaths';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowFemaleStandIn, borrowGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
@@ -57,12 +58,20 @@ export class BattleArtController {
         const loadSeq = ++this._loadSeq[side];
         const resource = services().resource;
         let spriteFrame: SpriteFrame | null = null;
+        let borrowed = false;
         if (generalId) {
-            spriteFrame = await loadGeneralAvatar(generalId, false);
+            spriteFrame = await borrowInto(portraitNode, () => borrowGeneralAvatar(generalId, false));
+            borrowed = !!spriteFrame;
             if (!spriteFrame) {
                 spriteFrame = await resource.loadSpriteFrame(portraitPathOf(generalId), { tags: [BATTLE_ART_TAG] }).catch(() => null);
                 if (!spriteFrame) UCUFLogger.warn(LogCategory.UI, `[BattleHUDComposite] ${side} 立繪載入失敗：${generalId}`);
             }
+        }
+        // 已換人就停手：過期的呼叫再借一次，會把新的那次作廢
+        if (loadSeq !== this._loadSeq[side]) return;
+        if (!spriteFrame && generalId) {
+            spriteFrame = await borrowInto(portraitNode, () => borrowFemaleStandIn(generalId)).catch(() => null);
+            borrowed = !!spriteFrame;
         }
         if (!spriteFrame) {
             const placeholder = side === 'player'
@@ -74,5 +83,6 @@ export class BattleArtController {
         const sprite = portraitNode.getComponent(Sprite) ?? portraitNode.addComponent(Sprite);
         sprite.spriteFrame = spriteFrame;
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        if (!borrowed) dropBorrow(portraitNode);
     }
 }

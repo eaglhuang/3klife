@@ -33,6 +33,7 @@ export interface MarriageProposalPopupDeps {
         /** 配偶名額已滿 */
         readonly spouseSlotsFull?: boolean;
         isAdultHousehold?(): boolean;
+        householdMarriageNotice?(): { key: string; text: string };
         /** 對象過世或已成家就作廢 */
         voidStaleMarriageProposal?(): string | null;
     };
@@ -99,8 +100,9 @@ export class MarriageProposalPopupController {
         const full = proposal !== null && session.spouseSlotsFull === true;
         const fullText = 'ui.marriage.spouse_full';
         const minor = proposal !== null && session.isAdultHousehold?.() === false;
+        const household = session.householdMarriageNotice?.() ?? { key: HOUSEHOLD_MINOR_KEY, text: HOUSEHOLD_MINOR_TEXT };
         const fullNotice = minor
-            ? this._deps.translate?.(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT) ?? HOUSEHOLD_MINOR_TEXT
+            ? this._deps.translate?.(household.key, household.text) ?? household.text
             : full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);

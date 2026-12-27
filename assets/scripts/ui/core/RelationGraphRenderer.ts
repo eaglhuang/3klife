@@ -10,7 +10,8 @@
 import { Color, Graphics, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
 import { RECENTER_TWEEN_SEC } from '../../core/systems/RelationGraphStyle';
 import { offsetRelationEdge, relationEdgeOffset, relationEdgeSegments, type RelationPoint } from '../../core/systems/RelationGraphView';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 import { peekOrientation } from './OrientationManager';
 import type { UITemplateBinder } from './UITemplateBinder';
@@ -110,8 +111,9 @@ export class RelationGraphRenderer {
             const sprite = this._binder.getSprite(spriteId);
             if (!sprite) return;
             sprite.spriteFrame = null;
+            dropBorrow(sprite.node);
             bindAvatarTalk(sprite.node, generalId);
-            void loadGeneralAvatar(generalId).then((frame) => {
+            void borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
                 if (!frame || seq !== this._avatarSeq || !sprite.isValid) return;
                 sprite.trim = false;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;

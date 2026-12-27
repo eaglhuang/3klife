@@ -7,6 +7,13 @@
       "skillId": "storytelling",
       "exp": 2,
       "perSeasonLimit": 3
+    },
+    "mkt_teahouse": {
+      "skillId": "storytelling",
+      "exp": 2,
+      "perSeasonLimit": 3,
+      "lecture": false,
+      "firstYearSeason": 2
     }
   }
 }

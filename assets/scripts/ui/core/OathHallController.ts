@@ -98,6 +98,8 @@ export interface OathHallDeps {
     formPact: (memberIds: string[]) => Promise<FormPactResult>;
     /** 成員有未成年就不播有酒的儀式（盟約照立） */
     isAdult: (generalId: string) => boolean;
+    /** 當家能不能喝酒（GameSession.isAdultHousehold）；未提供時看主將年齡 */
+    householdAdult?: () => boolean;
     sever: (offenderId: string, victimId: string) => Promise<SeverResult>;
     banquet: (wineId: WineId, hostId: string, guestId: string) => Promise<BanquetResult>;
     /** 儀式演出（選填）：結義、斷義成功後由大廳播放；回傳後才繼續 */
@@ -215,6 +217,10 @@ export class OathHallController {
         }
     }
 
+    private householdMinor(lead: string): boolean {
+        return !(this.deps.householdAdult?.() ?? this.deps.isAdult(lead));
+    }
+
     async banquet(): Promise<boolean> {
         const lead = this.deps.lead();
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
@@ -223,7 +229,7 @@ export class OathHallController {
         const wine = this.currentWine();
         if (this._busy) return false;
         // 喝酒：主將（當家）與同伴都要成年；確認與扣酒之前就擋
-        const household = !this.deps.isAdult(lead);
+        const household = this.householdMinor(lead);
         if (household || !this.deps.isAdult(guest)) {
             this._gate.cancel();
             this.say(this.adultText(household ? HOUSEHOLD_WINE_KEY : GUEST_WINE_KEY, household ? HOUSEHOLD_WINE_TEXT : GUEST_WINE_TEXT));
@@ -321,6 +327,11 @@ export class OathHallController {
         const wine = this.currentWine();
         texts.oathWineChoice = this.t('wineChoice', this.wineName(wine), this.wineCount(wine));
         const hasPartner = lead !== null && this._selected.length > 0;
+        // 當家未成年：邀酒（名酒宴飲）連酒的選項、說明一起不出現
+        const dry = lead !== null && this.householdMinor(lead);
+        actives.btnOathBanquet = !dry;
+        actives.btnOathWine = !dry;
+        if (dry) { texts.oathWineStock = ''; texts.oathWineChoice = ''; }
         return {
             texts,
             actives,

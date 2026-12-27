@@ -12,7 +12,6 @@ import type { HallTheme, HallTint } from '../../core/systems/HallTheme';
 export const LOBBY_HALL_THEME_NODE_IDS = {
     background: 'lobby-hall-screen.hall-bg',
     nightTint: 'lobby-hall-screen.night-tint',
-    seasonTint: 'lobby-hall-screen.season-tint',
     sunrays: 'lobby-hall-screen.sunrays',
     festivalDecor: 'lobby-hall-screen.festival-slot',
 } as const;
@@ -42,7 +41,6 @@ export class LobbyHallThemeApplier {
         view.setActive(ids.nightTint, theme.nightTint !== null);
         if (theme.nightTint) view.setTint(ids.nightTint, theme.nightTint);
 
-        view.setTint(ids.seasonTint, theme.seasonTint);
         view.setActive(ids.sunrays, theme.sunrays);
 
         // 節慶裝飾槽平時隱藏；有節慶裝飾才開（E-6：節慶槽位平時為空，由配置開啟）

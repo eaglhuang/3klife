@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { isLineBlockedFor, MINOR_BLOCKED_LINES, setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
+import { isLineBlockedFor, isMarkedLine, setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
 import { formatGachaLine, parseGachaLines } from '../assets/scripts/ui/core/GachaLines';
 import { GeneralLineService } from '../assets/scripts/core/dialogue/GeneralLineService';
 import { LobbyLineService } from '../assets/scripts/core/dialogue/LobbyLineService';
@@ -35,23 +35,6 @@ async function asAge(age: number | undefined, fn: () => void | Promise<void>): P
 export function createMinorLinesSuite(): TestSuite {
     const suite = new TestSuite('MinorLines');
 
-    suite.test('名單上的每一句都還在資料檔裡（改字要跟著改名單）', () => {
-        const all: string[] = [];
-        for (const l of LOCALES) {
-            strings(read(`i18n/${l}`), all);
-            strings(read(`data/lobby-lines/${l}/happy`), all);
-            strings(read(`data/lobby-lines/${l}/gift_thanks`), all);
-            strings(read(`data/dialogue/season/${l}/autumn`), all);
-            strings(read(`data/affinity-lines/${l}/greet`), all);
-            strings(read(`data/affinity-lines/${l}/thanks`), all);
-        }
-        strings(read('data/general-gacha-lines'), all);
-        strings(read('data/life-city-qheads'), all);
-        for (const id of YOUTH) strings(read(`data/grabdrop/${id}`), all);
-        const known = new Set(all);
-        assert.equals('', Array.from(MINOR_BLOCKED_LINES).filter((line) => !known.has(line)).join('／'));
-    });
-
     suite.test('少年三人的大廳、抽卡、抓放句子裡，有酒字又不是勸戒的都擋住', () => {
         const missed: string[] = [];
         const gacha = parseGachaLines(read('data/general-gacha-lines'));
@@ -66,7 +49,7 @@ export function createMinorLinesSuite(): TestSuite {
             }
             own.push(gacha[id]);
             // 送酒作品（item_wine 以外的含酒贈禮）已在 GameSession 擋；這裡只看講出口的句子
-            for (const line of own) if (/酒|喝.{0,3}[杯盅碗壺罈]|這杯我請/.test(line) && !/喝杯茶/.test(line) && !CAUTION.test(line) && !MINOR_BLOCKED_LINES.has(line)) missed.push(line);
+            for (const line of own) if (/酒|喝.{0,3}[杯盅碗壺罈]|這杯我請/.test(line) && !/喝杯茶/.test(line) && !CAUTION.test(line) && !isMarkedLine(line)) missed.push(line);
         }
         assert.equals('', missed.join('／'));
     });

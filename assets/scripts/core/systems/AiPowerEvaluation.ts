@@ -14,6 +14,7 @@
  *
  * Unity 對照：像 AI 的 PowerEvaluator，給匹配系統與回合結算排序用的單一分數。
  */
+import { ratingTallyMods } from './TallyRarityBonus';
 import { BATTLE_POWER_CONSTANTS, type AgePhase, type AptitudeGrade, type TallyQuality } from './BattlePowerRating';
 import type { AiTroopCode } from './AiProfiles';
 
@@ -78,7 +79,7 @@ export function aiSpecialTroopPower(input: AiSpecialTroopInput): AiTroopPower {
     const statBonus = aiGeneralStatBonus(input.stats, input.baseType);
     const aptitude = C.APTITUDE_EFFICIENCY[input.aptitude ?? AI_POWER_DEFAULT_APTITUDE];
     const resonanceMod = input.resonance ? C.TALLY_RESONANCE_MOD : 1;
-    const common = qualityMod * starMod * aptitude * resonanceMod;
+    const common = ratingTallyMods(input.quality, input.star, qualityMod, starMod) * aptitude * resonanceMod;
     return {
         attack: Math.floor(input.troopAttack * common * (1 + statBonus)),
         defense: Math.floor(input.troopDefense * common * (1 + statBonus * AI_DEFENSE_STAT_BONUS_RATE)),

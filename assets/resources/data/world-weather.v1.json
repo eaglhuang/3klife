@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "doc": "全遊戲同一份天氣（core/systems/WorldWeather.ts）。氣候區×季（1 春～4 冬）的相對權重；史地常識估值，可調。夜晚是時辰不是天氣，不列。spellDays＝同一種天氣持續幾天。",
+  "spellDays": 3,
+  "battleUsesSharedWeather": true,
+  "defaultZone": "central",
+  "zones": {
+    "north": {
+      "provinces": ["you", "ji", "bing"],
+      "seasons": {
+        "1": { "SUNNY": 50, "RAINY": 12, "FOG": 5, "WINDY": 23, "SANDSTORM": 10 },
+        "2": { "SUNNY": 52, "RAINY": 22, "FOG": 3, "WINDY": 8, "THUNDER": 15 },
+        "3": { "SUNNY": 60, "RAINY": 8, "FOG": 8, "WINDY": 24 },
+        "4": { "SUNNY": 45, "FOG": 8, "WINDY": 17, "SNOW": 30 }
+      }
+    },
+    "northwest": {
+      "provinces": ["liang"],
+      "seasons": {
+        "1": { "SUNNY": 45, "RAINY": 5, "WINDY": 20, "SANDSTORM": 30 },
+        "2": { "SUNNY": 62, "RAINY": 8, "WINDY": 15, "THUNDER": 5, "SANDSTORM": 10 },
+        "3": { "SUNNY": 58, "RAINY": 7, "WINDY": 20, "SANDSTORM": 15 },
+        "4": { "SUNNY": 48, "FOG": 5, "WINDY": 15, "SNOW": 17, "SANDSTORM": 15 }
+      }
+    },
+    "central": {
+      "provinces": ["sili", "yu", "yan"],
+      "seasons": {
+        "1": { "SUNNY": 52, "RAINY": 20, "FOG": 8, "WINDY": 14, "SANDSTORM": 6 },
+        "2": { "SUNNY": 50, "RAINY": 28, "FOG": 2, "WINDY": 5, "THUNDER": 15 },
+        "3": { "SUNNY": 58, "RAINY": 12, "FOG": 10, "WINDY": 20 },
+        "4": { "SUNNY": 52, "RAINY": 3, "FOG": 15, "WINDY": 18, "SNOW": 12 }
+      }
+    },
+    "east": {
+      "provinces": ["qing", "xu"],
+      "seasons": {
+        "1": { "SUNNY": 48, "RAINY": 25, "FOG": 12, "WINDY": 15 },
+        "2": { "SUNNY": 45, "RAINY": 30, "FOG": 5, "WINDY": 8, "THUNDER": 12 },
+        "3": { "SUNNY": 55, "RAINY": 15, "FOG": 10, "WINDY": 20 },
+        "4": { "SUNNY": 52, "RAINY": 8, "FOG": 14, "WINDY": 18, "SNOW": 8 }
+      }
+    },
+    "jiangnan": {
+      "provinces": ["yang", "jing"],
+      "seasons": {
+        "1": { "SUNNY": 42, "RAINY": 35, "FOG": 18, "WINDY": 5 },
+        "2": { "SUNNY": 30, "RAINY": 48, "FOG": 4, "WINDY": 3, "THUNDER": 15 },
+        "3": { "SUNNY": 55, "RAINY": 18, "FOG": 12, "WINDY": 15 },
+        "4": { "SUNNY": 50, "RAINY": 18, "FOG": 22, "WINDY": 7, "SNOW": 3 }
+      }
+    },
+    "shu": {
+      "provinces": ["yi"],
+      "seasons": {
+        "1": { "SUNNY": 42, "RAINY": 30, "FOG": 25, "WINDY": 3 },
+        "2": { "SUNNY": 35, "RAINY": 40, "FOG": 10, "THUNDER": 15 },
+        "3": { "SUNNY": 38, "RAINY": 35, "FOG": 22, "WINDY": 5 },
+        "4": { "SUNNY": 45, "RAINY": 10, "FOG": 40, "WINDY": 5 }
+      }
+    },
+    "south": {
+      "provinces": ["jiao"],
+      "seasons": {
+        "1": { "SUNNY": 45, "RAINY": 35, "FOG": 15, "WINDY": 5 },
+        "2": { "SUNNY": 35, "RAINY": 38, "WINDY": 7, "THUNDER": 20 },
+        "3": { "SUNNY": 55, "RAINY": 25, "FOG": 5, "WINDY": 10, "THUNDER": 5 },
+        "4": { "SUNNY": 65, "RAINY": 15, "FOG": 15, "WINDY": 5 }
+      }
+    }
+  }
+}

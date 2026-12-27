@@ -110,7 +110,7 @@
       "key": "world.city.pengcheng",
       "zhTW": "彭城",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（mid級）。"
     },
     {
@@ -124,7 +124,7 @@
       "key": "world.city.guangling",
       "zhTW": "廣陵",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（port級）。"
     },
     {
@@ -166,7 +166,7 @@
       "key": "world.city.zhongshan",
       "zhTW": "中山",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（small級）。"
     },
     {
@@ -201,7 +201,7 @@
       "key": "world.city.xiangping",
       "zhTW": "襄平",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（small級）。"
     },
     {
@@ -250,7 +250,7 @@
       "key": "world.city.xianbeizhai",
       "zhTW": "鮮卑寨",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 6,
       "note": "天下大地圖城名（small級）。"
     },
     {
@@ -285,7 +285,7 @@
       "key": "world.city.qiangying",
       "zhTW": "羌營",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 5,
       "note": "天下大地圖城名（small級）。"
     },
     {
@@ -306,7 +306,7 @@
       "key": "world.city.jiangzhou",
       "zhTW": "江州",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（mid級）。"
     },
     {
@@ -327,21 +327,21 @@
       "key": "world.city.nanzhai",
       "zhTW": "南蠻寨",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 5.5,
       "note": "天下大地圖城名（small級）。"
     },
     {
       "key": "world.city.xiangyang",
       "zhTW": "襄陽",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（famous級）。"
     },
     {
       "key": "world.city.jiangling",
       "zhTW": "江陵",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 4.5,
       "note": "天下大地圖城名（mid級）。"
     },
     {
@@ -397,7 +397,7 @@
       "key": "world.city.shanyuezhai",
       "zhTW": "山越寨",
       "screen": "world_map",
-      "maxWidth": 4,
+      "maxWidth": 6,
       "note": "天下大地圖城名（small級）。"
     },
     {

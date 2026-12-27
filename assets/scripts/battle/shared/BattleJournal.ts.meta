@@ -1,0 +1,13 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+<<<<<<<< HEAD:assets/scripts/battle/shared/BattleJournal.ts.meta
+  "uuid": "1fc0baa2-55d7-4d01-984e-0f4756f2bbfe",
+========
+  "uuid": "f4d59a12-9b2d-4a34-8cf3-3cc2931dcc52",
+>>>>>>>> 81d44f17a8:assets/scripts/battle/shared/BattlePinchZoom.ts.meta
+  "files": [],
+  "subMetas": {},
+  "userData": {}
+}

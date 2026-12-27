@@ -48,6 +48,7 @@
     },
     "mkt_tavern": {
       "key": "life.street.act.mkt_tavern.label",
+      "adultOnly": true,
       "zh": "請他喝一杯",
       "replies": [
         {

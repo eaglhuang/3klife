@@ -7,7 +7,8 @@ import type { Duo100Item } from '../../../core/life/LifeDuo100';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { setMaterialScope } from '../../core/MaterialPlateLogic';
 import { mountUiButton } from '../../kit/UiButton';
-import { loadGeneralBust, loadGeneralPortrait, loadSharedAncestorIcon } from '../../core/GeneralAvatarLoader';
+import { borrowGeneralBust, borrowGeneralPortrait, borrowSharedAncestorIcon } from '../../core/GeneralAvatarLoader';
+import { borrowInto } from '../../core/AvatarBorrows';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { duo100FigureRect, duo100PoseAt, layoutDuo100Choice } from '../LifeDuo100Stage';
 import { REST_POSE } from '../LifeMiniModel';
@@ -171,7 +172,8 @@ export class LifeDuo100Player {
     /** 半身像 → 立繪 → 共用剪影；不接點擊，點它等同點旁邊略過 */
     private async showFigure(root: Node, r: { x: number; y: number; w: number; h: number }): Promise<void> {
         const id = this.o.figureId;
-        const frame = (await loadGeneralBust(id)) ?? (await loadGeneralPortrait(id)) ?? (await loadSharedAncestorIcon(id));
+        // 借在面板根節點上：收面板（銷毀）就還
+        const frame = await borrowInto(root, async () => (await borrowGeneralBust(id)) ?? (await borrowGeneralPortrait(id)) ?? (await borrowSharedAncestorIcon(id)));
         if (!frame || !root.isValid) return;
         const node = newUiNode('LifeDuoFigure', root);
         const sprite = node.addComponent(Sprite);

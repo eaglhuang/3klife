@@ -1,0 +1,12 @@
+{
+  "task": "PROG-household-followup-1228b",
+  "requests": [
+    {
+      "key": "ui.marriage.household_unset",
+      "zhTW": "現在還不能談婚事。",
+      "screen": "提親面板、名門求親彈窗、大街角色牌、媒人說親、提示條、結緣面板",
+      "maxWidth": 18,
+      "note": "沒有帶隊主將（或第一年新流程由成年人帶隊）時出現，不提年齡"
+    }
+  ]
+}

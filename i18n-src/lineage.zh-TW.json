@@ -19,5 +19,6 @@
   "lineage.trait.unrefined.name": "待琢磨",
   "lineage.trait.unrefined.desc": "天資尚未成形，經學府或道場磨練可補回。",
   "lineage.dojo.candidates.title": "候補名單",
-  "lineage.dojo.candidates.row": "{a}與{b}之子　{n}季"
+  "lineage.dojo.candidates.row": "{a}與{b}之子　{n}季",
+  "ui.lineage.academy_note": "送入學府後可挑先祖教官指導。"
 }

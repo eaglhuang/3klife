@@ -1,0 +1,12 @@
+{
+  "task": "1228-b 第一年劇情關難度：工兵拆寨開場提示",
+  "requests": [
+    {
+      "key": "battle.stage.engineer_hint",
+      "zhTW": "工兵在拆寨，先攔住他們！",
+      "screen": "黃巾關與冬夜襲開戰提示、戰報",
+      "maxWidth": 320,
+      "note": "定稿文字（信 20261227-1830）"
+    }
+  ]
+}

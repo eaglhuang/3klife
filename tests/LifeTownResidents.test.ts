@@ -1,8 +1,9 @@
-// @spec-source → 隊長 1228-b：街坊只出「誰、幾點、在哪」（五位人物裁定相依 LifeCityPresence，本分支沒有，未併）
+// @spec-source → 隊長 1228-b：街坊只出「誰、幾點、在哪」；五位人物裁定
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { TOWN_RESIDENTS, townResidentsAt } from '../assets/scripts/core/life/LifeTownResidents';
+import { cityOutsiderIds, type CityKinTable } from '../assets/scripts/core/life/LifeCityPresence';
 
 const DATA = path.join(__dirname, '..', 'assets/resources/data');
 const read = (f: string): any => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
@@ -27,6 +28,11 @@ export function createLifeTownResidentsSuite(): TestSuite {
         assert.isFalse(ids(9).indexOf('npc_27') >= 0);
     });
 
+    suite.test('五位裁定：不在玩家麾下就不上街', () => {
+        const kin = read('life-city-kin.json').members as CityKinTable;
+        const out = cityOutsiderIds({ nations: [] } as never, {}, [], kin);
+        for (const id of ['zou-shi', 'xiahou-shi', 'tang-ji', 'zhang-ning', 'cai-yan']) assert.isTrue(out.has(id), id);
+    });
 
     return suite;
 }

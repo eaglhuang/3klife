@@ -53,6 +53,8 @@ const STAT_DEFS: StatRowDefinition[] = [
     { key: 'luk', rowName: 'LukRow', chineseLabel: '運氣', englishLabel: 'LUK', colorToken: 'gdv3StatLuk' },
 ];
 
+const statName = (def: StatRowDefinition): string => services().i18n.tr(`ui.nurture.stat.${def.key}`, def.chineseLabel);
+
 export class GeneralDetailStatsChild extends ChildPanelBase {
     override dataSource = 'config';
     private static readonly ROOT_PATH = 'TabStatsContent';
@@ -177,7 +179,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
             return;
         }
 
-        const axes = STAT_DEFS.map((def) => def.chineseLabel);
+        const axes = STAT_DEFS.map(statName);
         const values = STAT_DEFS.map((def) => {
             const stat = cfg.dualLayerStats?.[def.key];
             const talentCurrent = stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0;
@@ -296,7 +298,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
                 : innateStatOf(cfg, layeredKey);
             const prowess = isLuk ? talentCurrent ?? 0 : powerStatOf(cfg, layeredKey) ?? 0;
 
-            this._setLabel(row.label, def.chineseLabel, this._tokenColor(def.colorToken));
+            this._setLabel(row.label, statName(def), this._tokenColor(def.colorToken));
             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
             // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });

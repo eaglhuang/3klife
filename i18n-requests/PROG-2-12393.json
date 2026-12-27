@@ -82,7 +82,7 @@
       "key": "ui.mission.ux.intel_0",
       "zhTW": "還不清楚，30% 就知道把握大不大",
       "screen": "mission",
-      "maxWidth": 17,
+      "maxWidth": 27,
       "note": "底細說明"
     },
     {
@@ -103,7 +103,7 @@
       "key": "ui.mission.ux.intel_90",
       "zhTW": "摸得很清楚，連風險都算得出來",
       "screen": "mission",
-      "maxWidth": 17,
+      "maxWidth": 25,
       "note": "底細說明"
     },
     {
@@ -341,7 +341,7 @@
       "key": "mission.def.DIP_ALLIANCE_NEIGHBOR.short",
       "zhTW": "鄰郡還在觀望，去拉他們一起結盟。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 40,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -376,14 +376,14 @@
       "key": "mission.def.DIP_HOSTAGE_RANSOM.short",
       "zhTW": "自己人被扣在鄰國，去把他贖回來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 32,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
       "key": "mission.def.DIP_RIVAL_SUMMIT.short",
       "zhTW": "幾路諸侯要開會，去幫我們占個好位子。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 26,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -404,7 +404,7 @@
       "key": "mission.def.EXP_NORMAL_01.short",
       "zhTW": "山寨裡有幾百人，去勸他們來投靠。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 37,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -432,7 +432,7 @@
       "key": "mission.def.DOM_COMMERCE_02.short",
       "zhTW": "把城裡的特產運出去，換銀兩回來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 27,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -474,7 +474,7 @@
       "key": "mission.def.DOM_ELITE_02.short",
       "zhTW": "城外來了好多流民，幫他們安頓下來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 32,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -537,7 +537,7 @@
       "key": "mission.def.DOM_WELL_REPAIR.short",
       "zhTW": "村裡的井塞了，大家搶水快打起來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 35,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -551,14 +551,14 @@
       "key": "mission.def.ESP_FORGED_LETTER.short",
       "zhTW": "仿一封敵軍的信，讓他們自己吵起來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 35,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
       "key": "mission.def.ESP_MARKET_SPY.short",
       "zhTW": "有人在茶館打聽糧價，去看看是誰。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 33,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -572,7 +572,7 @@
       "key": "mission.def.ESP_SPY_RING.short",
       "zhTW": "城裡藏了一窩探子，把他們揪出來。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 25,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -670,14 +670,14 @@
       "key": "mission.def.MIL_ARMORY_DRILL.short",
       "zhTW": "新兵老是練錯，去帶他們好好操練。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 32,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
       "key": "mission.def.MIL_BEACON_PATROL.short",
       "zhTW": "烽火台怪怪的，去看看出了什麼事。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 24,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -712,7 +712,7 @@
       "key": "mission.def.MIL_ELITE_01.short",
       "zhTW": "敵軍補給要過山谷，躲起來搶一票。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 29,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -768,14 +768,14 @@
       "key": "mission.def.MIL_RECRUIT_SCOUT.short",
       "zhTW": "有位老哨兵耳朵很靈，去見他一面。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 21,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
       "key": "mission.def.MIL_RIVER_WATCH.short",
       "zhTW": "對岸燈火亮得特別早，去看看怎麼了。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 30,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
@@ -789,14 +789,14 @@
       "key": "mission.def.ROM_LANTERN_FESTIVAL.short",
       "zhTW": "燈會上有位戴面具的姑娘，去看看。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 29,
       "note": "任務卡上的一句話，白話好懂"
     },
     {
       "key": "mission.def.ROM_MOON_POEM.short",
       "zhTW": "詩會上的難題沒人解得開，去試試。",
       "screen": "mission",
-      "maxWidth": 20,
+      "maxWidth": 35,
       "note": "任務卡上的一句話，白話好懂"
     },
     {

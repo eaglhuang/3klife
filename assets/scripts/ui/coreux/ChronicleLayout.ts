@@ -3,7 +3,7 @@
  * ChronicleLayout — 三國季報排版（純 TS）：天下大事的主角站旁邊，右邊（直屏在下面）是消息與按鈕。
  * Unity 對照：等同一份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, type UxButton, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_MIN, uxBackdrop, uxFitText, uxNeedsLatinWrap, uxFrame, uxHeader, uxHero, type UxButton, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 import type { ChronicleView } from './ChronicleModel';
 import type { ChronicleT } from './ChronicleText';
 
@@ -63,10 +63,12 @@ export function chronicleScreen(width: number, height: number, view: ChronicleVi
         if (item.name) {
             const nameH = p ? 24 : 46;
             const lineH = p ? 22 : 44;
-            const ty = cy + (rowH - nameH - lineH) / 2;
+            // 英文長句：貼著列頂排，內文換兩行（字級下限同 min，再放不下由繪圖器縮字）
+            const two = uxNeedsLatinWrap(item.text, min, tw);
+            const ty = cy + (two ? 3 : (rowH - nameH - lineH) / 2);
             out.push({ k: 'head', id: item.id, x: col.x + pad, y: cy + (rowH - head) / 2, w: head, h: head });
             out.push({ k: 'text', text: item.name, size: p ? 16 : 34, bold: true, color: 'cream', x: tx, y: ty, w: tw, h: nameH });
-            out.push({ k: 'text', text: item.text, size: min, color: 'dim', x: tx, y: ty + nameH, w: tw, h: lineH });
+            out.push({ k: 'text', text: item.text, size: min, color: 'dim', x: tx, y: ty + nameH, w: tw, h: two ? rowH - nameH - 6 : lineH, ...(two ? { wrap: true } : {}) });
         } else {
             const line = uxFitText(item.text, tw, rowH - (p ? 8 : 8), p ? 15 : 32, min);
             out.push({ k: 'text', text: item.text, size: line.size, color: 'dim', wrap: true, x: tx, y: cy + (rowH - line.height) / 2, w: tw, h: line.height });

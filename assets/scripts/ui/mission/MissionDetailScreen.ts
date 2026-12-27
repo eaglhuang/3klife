@@ -10,6 +10,7 @@
 import { BlockInputEvents, Graphics, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { GeneralPickerSheet } from '../components/GeneralPickerSheet';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+import { uxNeedsLatinWrap } from '../coreux/UxDraw';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { buildMissionDetailScreen, type MissionCell, type MissionDetailContext, type MissionDetailScreenView, type MissionSideButton } from './MissionDetailModel';
 import { missionCellRects, missionConfirmLayout, missionDetailLayout, MISSION_ROW_LABEL_W, type MissionDetailLayout } from './MissionDetailLayout';
@@ -206,10 +207,10 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout> 
         this._ink = this._confirmInk;
         this._ink.clear();
         this._ink.fillColor = hex('#000000', 166);
-        this._ink.rect(-L.w / 2, -L.h / 2, L.w, L.h);
+        this._ink.rect(-L.w / 2 - this._bleed, -L.h / 2, L.w + this._bleed * 2, L.h);
         this._ink.fill();
         // 下緣多畫一截藏在畫面外，只留上面兩個圓角
-        this._panel({ x: -4, y: R.sheet.y, w: L.w + 8, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
+        this._panel({ x: -4 - this._bleed, y: R.sheet.y, w: L.w + 8 + this._bleed * 2, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
         this._place(this._confirmAvatar.node, R.avatar);
         this._confirmAvatar.resize(R.avatar.w);
         this._confirmAvatar.render({ generalId: v.who?.id ?? null, tier: v.who?.tier ?? 0, gain: 0, gainText: '', raising: v.who?.raising });
@@ -257,8 +258,10 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout> 
         const x = r.x + 30;
         const w = r.w - 60;
         const bottom = r.y + r.h;
-        this._text('name', v.name, { x, y: bottom - 178, w, h: 66 }, 54, C.title, 'left', true);
-        this._text('short', v.short, { x, y: bottom - 110, w, h: 44 }, 31, C.title, 'left');
+        // 英文簡述單行會縮到看不清：換兩行，任務名往上讓
+        const long = uxNeedsLatinWrap(v.short, 31, w);
+        this._text('name', v.name, { x, y: bottom - (long ? 218 : 178), w, h: 66 }, 54, C.title, 'left', true);
+        this._text('short', v.short, { x, y: bottom - (long ? 152 : 110), w, h: long ? 86 : 44 }, 31, C.title, 'left').enableWrapText = long;
         const label = this._text('todoLabel', v.todo ? v.todoLabel : '', { x, y: bottom - 62, w: 96, h: 44 }, 31, C.accent, 'left', true, Label.Overflow.NONE);
         const used = label.node.getComponent(UITransform)!.width;
         this._text('todo', v.todo, { x: x + used, y: bottom - 62, w: w - used, h: 44 }, 31, C.title, 'left');
@@ -273,7 +276,8 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout> 
         const ax = x + a.node.getComponent(UITransform)!.width + 16;
         const b = this._text('intel', `${v.intel}%`, { x: ax, y: head, w: 100, h: 48 }, 42, C.accent, 'left', true, Label.Overflow.NONE);
         const bx = ax + b.node.getComponent(UITransform)!.width + 16;
-        this._text('intelHint', v.intelHint, { x: bx, y: head, w: x + w - bx, h: 48 }, 28, C.sub, 'left');
+        const two = uxNeedsLatinWrap(v.intelHint, 28, x + w - bx);
+        this._text('intelHint', v.intelHint, { x: bx, y: two ? head - 6 : head, w: x + w - bx, h: two ? 62 : 48 }, 28, C.sub, 'left').enableWrapText = two;
         const bar = { x, y: head + 60, w, h: 26 };
         this._panel(bar, 13, '#0e0906', C.dim);
         const fill = Math.max(0, Math.min(100, v.intel)) / 100 * (w - 6);

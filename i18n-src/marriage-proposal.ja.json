@@ -1,4 +1,5 @@
 {
   "ui.marriage.voided": "{0}は縁談の対象外に。この話は流れました。",
-  "ui.marriage.spouse_full": "配偶者枠が満杯。お断りのみです。"
+  "ui.marriage.spouse_full": "配偶者枠が満杯。お断りのみです。",
+  "ui.marriage.household_minor": "当主が18歳未満で縁談はまだ無理"
 }

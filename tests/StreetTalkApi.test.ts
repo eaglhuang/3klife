@@ -447,8 +447,8 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
     const LOCKED: Array<[string, Partial<StreetRelationFacts>, string, string]> = [
         ['陌生', { friendship: 0 }, 'talk,gift,greet,smile', 'talk,gift,greet,smile'],
         ['相識', { friendship: 20 }, 'talk,gift,greet,ask,handshake,smile', 'talk,gift,greet,ask,handshake,smile'],
-        ['好友', { friendship: 40 }, 'talk,gift,greet,hug,highfive,ask,handshake,smile', 'talk,gift,greet,hug,highfive,ask,handshake,smile'],
-        ['家人', { friendship: 40, kinship: 'spouse' }, 'talk,gift,greet,special,hug,highfive,ask,handshake,smile', 'talk,gift,greet,hug,highfive,ask,handshake,smile'],
+        ['好友', { friendship: 40 }, 'talk,gift,greet,hug,highfive,ask,handshake,smile', 'talk,gift,greet,highfive,ask,handshake,smile'],
+        ['家人', { friendship: 40, kinship: 'spouse' }, 'talk,gift,greet,special,hug,highfive,ask,handshake,smile', 'talk,gift,greet,highfive,ask,handshake,smile'],
         ['交惡', { friendship: -20 }, 'apologize,coldGlare,gift', 'apologize,coldGlare,gift'],
     ];
     for (const [name, over, adult, minor] of LOCKED) {

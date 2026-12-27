@@ -11,6 +11,7 @@
  *
  * Unity 對照：像 Button.interactable 由一個純函式算出來，Inspector 不手填，避免按鈕規則散在多處。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import type { HallTaskAction } from '../../core/systems/LobbyHubSchema';
 import { HALL_INTEL_FULL_PERCENT, canRevealFullHallTask } from '../../core/systems/HallTaskIntel';
 
@@ -84,7 +85,7 @@ export const DETAIL_ACTION_BLOCKED_KEY: Readonly<Record<DetailActionDisabledReas
 });
 
 export function detailActionBlockedText(reason: DetailActionDisabledReason, tr?: MissionTr): string {
-    return missionText(tr, DETAIL_ACTION_BLOCKED_KEY[reason], DETAIL_ACTION_BLOCKED_TEXT[reason]);
+    return hideUnmetAmi(missionText(tr, DETAIL_ACTION_BLOCKED_KEY[reason], DETAIL_ACTION_BLOCKED_TEXT[reason]));
 }
 
 export function isFullIntel(intelRevealPercent: number): boolean {

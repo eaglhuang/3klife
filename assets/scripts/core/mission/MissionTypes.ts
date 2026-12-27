@@ -170,7 +170,7 @@ export interface MissionDefinition {
 
 export const MISSION_BLOCKS = [
     'dead', 'retired', 'not-graduated', 'nurturing', 'captive', 'injured',
-    'on-sortie', 'traveling', 'on-mission', 'offline-dispatch', 'low-energy', 'occupied', 'nursing', 'mentor', 'working',
+    'on-sortie', 'traveling', 'on-mission', 'offline-dispatch', 'low-energy', 'occupied', 'nursing', 'mentor', 'working', 'underage',
 ] as const;
 export type MissionBlock = (typeof MISSION_BLOCKS)[number];
 
@@ -182,6 +182,7 @@ export const MISSION_BLOCK_TEXT: Record<MissionBlock, string> = {
     injured: '受傷休養中', 'on-sortie': '出征中', traveling: '遠行中', 'on-mission': '出任務中',
     'offline-dispatch': '離線派遣中', 'low-energy': '精力不足',
     occupied: '修業或指派中', nursing: '哺乳期中', mentor: '擔任教官中', working: '正在打工',
+    underage: '還不到能接的年紀',
 };
 
 /** 引擎看到的武將事實（宿主依真實名冊組出，引擎不讀名冊） */
@@ -193,6 +194,8 @@ export interface MissionGeneralFacts {
     vitality: number;
     tags: string[];
     block: MissionBlock[];
+    /** 當家與本人都成年才是 true；缺值＝年齡不明＝不能接結緣任務 */
+    adult?: boolean;
     /** 不可派原因的補充（例：何時有空），已是可直接顯示的字 */
     blockNote?: string;
     volunteer?: boolean;

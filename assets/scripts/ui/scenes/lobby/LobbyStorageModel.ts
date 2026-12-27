@@ -9,6 +9,7 @@ import { WAREHOUSE_EXPANSION_ITEM, type GameSession } from '../../../core/manage
 import { ITEM_LONGEVITY_PILL } from '../../../core/systems/ItemDef';
 import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
 import { isWishReady } from '../../../core/systems/WishPool';
+import { isAcademyClosedThisYear } from '../../core/FirstYearAcademyGate';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
 import type { BagFlowHost } from '../../coreux/BagFlow';
 import type { WarehouseFlowHost } from '../../coreux/WarehouseFlow';
@@ -63,6 +64,7 @@ export function bagHostOf(ctx: LobbyStorageContext): LobbyBagHost {
         wishReady: () => wishReadyCount(ctx.session(), ctx.now()),
         openWish: () => ctx.openWish(),
         openShop: () => ctx.openShop(),
+        academyNextYear: () => isAcademyClosedThisYear(ctx.session()),
         lookup: ctx.lookup,
         bringToFront: (node) => ctx.bringToFront(node),
         onUsed: () => { void ctx.session().save().catch(() => undefined); ctx.refresh(); },

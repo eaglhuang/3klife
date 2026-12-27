@@ -1,0 +1,10 @@
+{
+  "ui.officer.tier_1.title": "鄉里義士",
+  "ui.officer.tier_2.title": "縣府佐官",
+  "ui.officer.tier_3.title": "郡守",
+  "ui.officer.tier_4.title": "州牧",
+  "ui.officer.tier_5.title": "霸府重臣",
+  "ui.lobby.officer.lead_line": "官職 {0} · 主將 {1}",
+  "ui.season.day": "晝",
+  "ui.season.night": "夜"
+}

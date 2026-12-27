@@ -1,0 +1,12 @@
+{
+  "task": "PROG-yellow-turban-food-1228b",
+  "requests": [
+    {
+      "key": "battle.log.neighbor_food",
+      "zhTW": "街坊把存糧搬來了",
+      "screen": "battle-log",
+      "maxWidth": 40,
+      "note": "第一年黃巾關開打時軍糧不足、街坊送糧後的戰報與提示；只在本場真的補了糧才出現。"
+    }
+  ]
+}

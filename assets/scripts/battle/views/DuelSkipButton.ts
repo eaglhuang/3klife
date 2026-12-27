@@ -4,6 +4,7 @@
  * 單挑演出最長 15 秒，之前沒有任何跳過路徑。按下後由呼叫端強制收掉交鋒動畫，
  * 傷害一次寫入（不逐招停頓），單挑規則與結算結果完全不變。
  */
+import { fullBleedSide } from '../../ui/core/FullBleedInsets';
 import { Button, Color, Label, Node, UITransform, Widget } from 'cc';
 import { battleTr } from '../../core/managers/BattleTr';
 import { duelCardLayout, screenPerDesign } from './DuelChallengeFallback';
@@ -36,7 +37,7 @@ export class DuelSkipButton {
     this.node.addComponent(UITransform).setContentSize(BTN_W, height);
     const widget = this.node.addComponent(Widget);
     widget.isAlignRight = true; widget.isAlignBottom = true;
-    widget.right = BTN_MARGIN; widget.bottom = BTN_MARGIN + 80;
+    widget.right = BTN_MARGIN + fullBleedSide(); widget.bottom = BTN_MARGIN + 80;
     this.node.addComponent(Button);
     this.node.on(Button.EventType.CLICK, () => {
       if (this._clicked) return;

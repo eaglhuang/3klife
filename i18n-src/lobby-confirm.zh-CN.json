@@ -1,0 +1,13 @@
+{
+  "story.first_year.autumn_gate.title": "黄巾还在城外",
+  "story.first_year.autumn_gate.body": "打赢城郊这一仗，才能进入冬天。输了不扣任何东西，可以马上再打。",
+  "story.first_year.season_gate.go": "前往",
+  "story.first_year.winter_raid.due.title": "今年最后一夜",
+  "story.first_year.winter_raid.due.body": "黄巾残部摸到城外。打赢才能进第二年。输了不扣任何东西，可马上再打。",
+  "story.first_year.winter_raid.due.later": "先回大厅",
+  "battle.yearend.undefended.title": "城里没人留守",
+  "battle.yearend.undefended.body": "今年的年终守城没有任何武将能出战。现在换季就直接算守城失败，民心会下降。",
+  "battle.yearend.undefended.confirm": "照样换季",
+  "battle.yearend.undefended.lost": "没人守城，年终守城失败，民心 {0}",
+  "battle.yearend.undefended.cancel": "先回大厅"
+}

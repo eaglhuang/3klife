@@ -1,0 +1,82 @@
+{
+  "task": "天下戰事大地圖演出",
+  "requests": [
+    {
+      "key": "world.war.stamp.win",
+      "zhTW": "勝利",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 120,
+      "note": "攻下城池蓋章"
+    },
+    {
+      "key": "world.war.stamp.lose",
+      "zhTW": "失敗",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 120,
+      "note": "沒攻下蓋章"
+    },
+    {
+      "key": "world.war.mark.siege",
+      "zhTW": "圍城",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 80,
+      "note": "城上標記"
+    },
+    {
+      "key": "world.war.line.captured",
+      "zhTW": "{0}攻下{1}",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 300,
+      "note": "{0}勢力 {1}城"
+    },
+    {
+      "key": "world.war.line.failed",
+      "zhTW": "{0}攻{1}失敗",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 300,
+      "note": "{0}勢力 {1}城"
+    },
+    {
+      "key": "world.war.line.siege",
+      "zhTW": "{0}圍城：{1}",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 300,
+      "note": "{0}勢力 {1}城"
+    },
+    {
+      "key": "world.war.line.march",
+      "zhTW": "{0}出兵{1}",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 300,
+      "note": "{0}勢力 {1}城"
+    },
+    {
+      "key": "world.war.more",
+      "zhTW": "另有 {0} 場",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 150,
+      "note": "展開按鈕 {0}場數"
+    },
+    {
+      "key": "world.war.ok",
+      "zhTW": "知道了",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 100,
+      "note": "關閉演出按鈕"
+    },
+    {
+      "key": "world.war.summary",
+      "zhTW": "這幾季攻下 {0} 城",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 280,
+      "note": "快轉跨季總結 {0}城數"
+    },
+    {
+      "key": "world.war.summary.none",
+      "zhTW": "這幾季沒有城池易主",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 280,
+      "note": "快轉跨季總結（沒有城易主）"
+    }
+  ]
+}

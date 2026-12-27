@@ -9,6 +9,7 @@
  *
  * 規則（邦交門檻、勝負公式）全在 RivalNations，這裡不重算。
  */
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import {
     GIFT_GOLD_COST, NATION_DEFS, RELATION_TIER_LABEL,
     autoResolveBattle, declareWar, fromTreatyWorld, nationDef, relationTier, sendGift, toTreatyWorld,
@@ -81,6 +82,8 @@ export class RivalDiplomacyController {
     private _lines: string[] = ['選一個勢力，送禮拉近邦交、結盟，或直接出征。'];
 
     public constructor(private readonly _deps: RivalDiplomacyDeps) {}
+
+    private readonly _tr: ZhTr = (key, zhTW, ...args) => this._deps.text ? this._deps.text(key, zhTW, ...args) : zhOnly(key, zhTW, ...args);
 
     public get selectedId(): string {
         return UI_NATION_DEFS[this._index].id;
@@ -198,8 +201,10 @@ export class RivalDiplomacyController {
         enabled.btnCampaign = squad.length > 0 && left !== 0;
         if (left === 0) texts.campaignLimitLabel = campaignLimitText(campaignSortiesPerSeason(), this._deps.text);
         const pending = pendingRivalProposal(world);
-        texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal) : '';
-        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE' ? '同意' : '接受';
+        texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal, this._tr) : '';
+        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE'
+            ? this._tr('ui.rival.proposal.accept_trade', '同意')
+            : this._tr('ui.rival.proposal.accept_envoy', '接受');
         const actives = { proposalGroup: !!pending };
         return { texts, actives, enabled };
     }

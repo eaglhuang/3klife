@@ -503,6 +503,47 @@ export class TurnFlowManager {
   }
 
   /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
+  /** 重播留下的演出丟掉（放棄、已決出勝負時不再補回合） */
+  public discardReplayedVisuals(): void {
+    this.ctx.combatVisualQueue.length = 0;
+    this.bridge.refreshBattleViews();
+  }
+
+  /** 戰鬥暫存重播完：停在半個回合時照原本順序補完（判單挑→敵方回合→判單挑→收尾），等單挑窗關了才往下 */
+  public resumeAfterReplay(step: 'none' | 'enemy-turn' | 'enemy-finalize', duelChecked = false): void {
+    const c = this.ctx;
+    c.combatVisualQueue.length = 0;
+    const whenDuelClosed = (next: () => void): void => {
+      if (!this.scene.isValid) return;
+      if (c.isDuelPanelActive) { this.scene.scheduleOnce(() => whenDuelClosed(next), 0.5); return; }
+      next();
+    };
+    const pending = c.ctrl?.pendingDuelChoice();
+    if (pending) this._showDuelChallengePanel(pending);
+    if (step === 'none') { this.bridge.refreshBattleViews(); return; }
+    // 補完之前不可再按結束回合
+    c.isAdvancingTurn = true;
+    this._syncEndTurnLock();
+    const finalize = (): void => {
+      this._guardTurnStep('補做敵方回合收尾', () => c.ctrl?.finalizeEnemyTurn());
+      c.isAdvancingTurn = false;
+      this._syncEndTurnLock();
+      this.bridge.refreshBattleViews();
+      // 代打在補回合期間排的結束回合已經放掉，這裡重排
+      this.scheduleAutoPlayEndTurn();
+    };
+    const afterEnemy = (checked: boolean): void => {
+      if (!checked) this.checkDuelChallenge();
+      whenDuelClosed(finalize);
+    };
+    if (step === 'enemy-finalize') { afterEnemy(duelChecked || !!pending); return; }
+    if (!duelChecked && !pending) this.checkDuelChallenge();
+    whenDuelClosed(() => {
+      this._guardTurnStep('補做敵方回合結算', () => c.ctrl?.resolveEnemyTurn());
+      afterEnemy(false);
+    });
+  }
+
   public onPlanningStart(): void {
     this._syncNeedDeployHint();
   }
@@ -623,6 +664,8 @@ export class TurnFlowManager {
 
     if (c.ctrl?.isWaitingDuelPlacement) {
       if (cell.depth < 0 || cell.depth >= GAME_CONFIG.GRID_DEPTH) return;
+      // 主將這條路自己出提示：先收掉拖曳，免得放手後又跳「只能放在底線」
+      c.deployRuntime?.cancelDrag?.();
       // Q4=A（使用者 11/22 裁決）：主將只能從出兵口（depth 0）衝出，不可直接空降到前排
       if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'), 1.2); return; }
       const stateCell = c.ctrl.state.getCell(cell.lane, cell.depth);
@@ -814,11 +857,11 @@ export class TurnFlowManager {
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Player) {
         // 教學戰單挑不打死：贏了重創敵主將、戰鬥繼續（PROG-2-9335）
         // 一般戰鬥：敵主將落荒而逃、敵軍兵力減半；教學戰只給我方獎勵（PROG-2-9369）
-        const fled = !c.ctrl?.tutorialBattle;
+        const fled = !c.ctrl?.protectedRules;
         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.win_fled', '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！') : battleTr('battle.duel.toast.win_hurt', '單挑獲勝！敵主將身負重傷，我軍士氣大振！'), 3, { color: new Color(90, 190, 255, 255) });
         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.win_fled', '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.win_hurt', '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Enemy) {
-        const fled = !c.ctrl?.tutorialBattle;
+        const fled = !c.ctrl?.protectedRules;
         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.lose_fled', '單挑落敗！我方主將負傷逃回，我軍兵力折半！') : battleTr('battle.duel.toast.lose_hurt', '單挑落敗！我方主將負傷退回，戰鬥繼續！'), 3, { color: new Color(255, 110, 110, 255) });
         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.lose_fled', '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.lose_hurt', '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else {

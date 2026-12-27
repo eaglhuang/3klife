@@ -3476,7 +3476,7 @@
     },
     "auto.battle-hud-screen.battlehudscreen_img_10": {
       "kind": "sprite-frame",
-      "path": "sprites/generals/guan_yu_portrait",
+      "path": "sprites/generals/avatars/guan_yu_avatar",
       "expectedWidth": 154,
       "expectedHeight": 154
     },

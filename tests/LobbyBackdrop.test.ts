@@ -16,12 +16,6 @@ function config(withShade = true): HallThemeConfig {
         night: { startHour: 18, endHour: 6 },
         nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
         sunraySeasons: ['summer'],
-        seasonTint: {
-            spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
-            summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
-            autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
-            winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
-        },
         festivals: { LANTERN: { backgroundPath: 'sprites/ui_bg/lantern_bg' } },
         ...(withShade ? { mainLobbyShade: { color: '#000000', alpha: 0.4 } } : {}),
     };
@@ -127,6 +121,19 @@ export function createLobbyBackdropSuite(): TestSuite {
             if (previous) visibleView.getVisibleSize = previous;
             else delete visibleView.getVisibleSize;
         }
+    });
+
+    suite.test('直拿主背景跟殿內同一張直式圖，橫拿照舊（資料檔實查）', () => {
+        const real = JSON.parse(require('fs').readFileSync('assets/resources/data/hall-map/hall-theme.json', 'utf8')) as HallThemeConfig;
+        for (const seasonIndex of [1, 2, 3, 4]) {
+            const tall = resolveHallTheme({ seasonIndex, hour: 10, portrait: true }, real);
+            const wide = resolveHallTheme({ seasonIndex, hour: 10 }, real);
+            assert.equals(tall.backgroundPath, mainLobbyBackdropOf(tall, real).backgroundPath);
+            assert.isTrue(tall.backgroundPath !== wide.backgroundPath && tall.backgroundPath.includes('portrait'), tall.backgroundPath);
+        }
+        const src = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
+        const at = src.indexOf('private _refreshLobbyBackdrop(): void {');
+        assert.isTrue(src.slice(at, at + 900).includes("portrait: peekOrientation() === 'portrait',"), '主背景沒帶直拿旗標');
     });
 
     return suite;

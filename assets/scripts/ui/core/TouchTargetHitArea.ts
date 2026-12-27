@@ -7,6 +7,7 @@ import { peekOrientation } from './OrientationManager';
 import {
     computeTouchPadding, computeTouchRoom, expandedAnchor, type TouchRect,
 } from './TouchTargetMath';
+import { currentScreenCssScale } from './ReadableText';
 
 /** 引擎 3.8.8 UITransform 用到的欄位（測試用型別宣告沒有這幾個） */
 interface HitTransform {
@@ -30,14 +31,23 @@ function worldRect(node: Node, transform: HitTransform): TouchRect {
     return { x: pos.x - transform.anchorPoint.x * width, y: pos.y - transform.anchorPoint.y * height, width, height };
 }
 
+const cssInstalled = new WeakSet<Node>();
+
+/** 指定 css px 下限、直橫都擴張（個別小鈕用；重複呼叫只掛一次） */
+export function installCssTouchTarget(node: Node, css: number): void {
+    if (cssInstalled.has(node)) return;
+    cssInstalled.add(node);
+    installMinTouchTarget(node, css);
+}
+
 /** 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。 */
-export function installMinTouchTarget(node: Node): void {
+export function installMinTouchTarget(node: Node, css?: number): void {
     const transform = hitTransformOf(node);
     if (!transform || typeof transform.hitTest !== 'function') return;
     const base = transform.hitTest.bind(transform);
     transform.hitTest = (point: Vec2, windowId?: number): boolean => {
         if (base(point, windowId)) return true;
-        if (peekOrientation() !== 'portrait') return false;
+        if (!css && peekOrientation() !== 'portrait') return false;
         const own = worldRect(node, transform);
         const sx = Math.abs(asPlaced(node).worldScale.x);
         const sy = Math.abs(asPlaced(node).worldScale.y);
@@ -48,7 +58,7 @@ export function installMinTouchTarget(node: Node): void {
             const t = hitTransformOf(sib);
             if (t) neighbors.push(worldRect(sib, t));
         }
-        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors));
+        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : undefined);
         const padX = pad.left + pad.right;
         const padY = pad.top + pad.bottom;
         if (padX <= 0 && padY <= 0) return false;

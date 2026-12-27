@@ -58,8 +58,17 @@ function cases(label, getApi, options = {}) {
   const result=api.computeEpMvp(pedigree,profiles,false);
   assert.equal(result.topTag,'alpha');
   assert.equal(result.topTagCount,3);
-  assert.equal(result.resonance,15);
-  assert.equal(result.ep,65);
+  // 共鳴改階梯給分（PROG-2-9045，af4a2bed2）：3~4 位 +5、5~6 位 +10、7 位以上 +15
+  assert.equal(result.resonance,5);
+  assert.equal(result.ep,55);
+  const slots=['F','M','FF','FM','MF','MM','FFF'];
+  const full=Object.fromEntries(slots.map(slot=>[slot,`uid-${slot}`]));
+  const fullProfiles=new Map(slots.map(slot=>[`uid-${slot}`,{uid:`uid-${slot}`,tags:['zeta','alpha'],factorIds:[],genes:[]}]));
+  const top=api.computeEpMvp(full,fullProfiles,false);
+  assert.equal(top.topTag,'alpha');
+  assert.equal(top.topTagCount,7);
+  assert.equal(top.resonance,15);
+  assert.equal(top.ep,65);
  });
 }
 cases('TypeScript source',()=>source);

@@ -90,6 +90,7 @@ export class ResultPopup extends UIPreviewBuilder {
     public async showResult(result: BattleResult, details?: string): Promise<void> {
         if (!this._initialized) {
             await this._initialize();
+            if (!this.isValid) return;
         }
 
         const config = RESULT_CONFIG[result];
@@ -102,6 +103,7 @@ export class ResultPopup extends UIPreviewBuilder {
         }
 
         await this._switchCardSkin(config.cardSkinSlot);
+        if (!this.isValid) return;
 
         if (this.node.parent) {
             this.node.setSiblingIndex(this.node.parent.children.length - 1);

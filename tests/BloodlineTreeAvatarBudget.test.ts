@@ -35,9 +35,9 @@ export function createBloodlineTreeAvatarBudgetSuite(): TestSuite {
     suite.test('面板接線：依排決定頭像來源，共用圖示走載入器', () => {
         const panel = readFileSync(join(__dirname, '../assets/scripts/ui/panels/BloodlineTreePanel.ts'), 'utf8');
         assert.isTrue(panel.includes('treeAvatarSource(row, person)'));
-        assert.isTrue(panel.includes('loadSharedAncestorIcon('));
+        assert.isTrue(panel.includes('borrowSharedAncestorIcon('));
         const loader = readFileSync(join(__dirname, '../assets/scripts/ui/core/GeneralAvatarLoader.ts'), 'utf8');
-        assert.isTrue(loader.includes('export async function loadSharedAncestorIcon('));
+        assert.isTrue(loader.includes('export async function borrowSharedAncestorIcon('));
     });
 
     return suite;

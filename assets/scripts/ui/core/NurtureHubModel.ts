@@ -20,6 +20,8 @@ export interface NurtureHubInput {
     shrineReady: boolean;
     /** 鎖著時需要的官職名稱；沒鎖回空字串 */
     lockTitle: (action: NurtureHubAction) => string;
+    /** 第一年新流程：學府明年春天才開 */
+    academyNextYear?: boolean;
 }
 
 const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
@@ -42,7 +44,7 @@ interface SectionSpec {
 
 /** 段落順序＝直拿由上到下、橫拿由左到右，也是「速往」清單的順序 */
 const SECTIONS: readonly SectionSpec[] = [
-    { action: 'nurture', title: text('unveil', '開獎・培育'), portrait: 'mkt_match', landscape: 'mkt_match', people: ['da-qiao'], line: text('unveil_line', '籤筒備好了，抽一支？'), props: ['life/lot/lot_tube'] },
+    { action: 'nurture', title: text('unveil', '開獎・培育'), portrait: 'mkt_match', landscape: 'mkt_match', people: ['da-qiao'], line: text('unveil_line', '籤筒備好了，抽一支？'), props: ['life/hub-link/hub_prop_lottery'] },
     { action: 'academy', title: text('academy', '學府'), portrait: 'edu_academy', landscape: 'edu_academy', people: ['zhuge-liang', 'zhao-yun'], line: text('academy_line', '今天講兵法！') },
     { action: 'shrine', title: text('shrine', '祠堂'), portrait: 'gov_dais', landscape: 'gov_dais', people: ['liu-bei'], line: text('shrine_line', '先祖在上……') },
     { action: 'relationGraph', title: text('relation', '關係圖鑑'), portrait: 'gov_library', landscape: 'gov_library', people: ['cai-yan', 'zhou-yu'], line: text('relation_line', '來看看誰和誰有緣') },
@@ -79,13 +81,14 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number)
     // 橫拿整條高＝螢幕高，腳位要放在底欄上緣之上（底欄高＋留白，css px，自下往上算）
     const feet = { portrait: L.feetY / tall, landscape: (L.landscapeCross - bottomBar - L.landscapeFeetGap) / L.landscapeCross };
     const rank = spec.action === 'coming' ? '' : input.lockTitle(spec.action);
-    const locked = !!rank;
+    const later = spec.action === 'academy' && !!input.academyNextYear;
+    const locked = later || !!rank;
     const spots = spec.people.length > 1 ? L.duo : L.solo;
     return {
         id: spec.action,
         title: spec.title,
         art: { portrait: { id: spec.portrait, aspect: wide.portrait }, landscape: { id: spec.landscape, aspect: wide.landscape } },
-        gate: locked ? { kind: 'locked', condition: text('locked', '官至「{0}」開放', rank) } : undefined,
+        gate: locked ? { kind: 'locked', condition: later ? text('academy_next_year', '明年春天開放') : text('locked', '官至「{0}」開放', rank) } : undefined,
         entrances: [{
             id: `hub.nurture.${spec.action}`,
             title: spec.title,
@@ -106,7 +109,7 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number)
             height: L.personHeight / tall,
             at: { portrait: { x: spots[i], y: feet.portrait }, landscape: { x: spots[i], y: feet.landscape } },
             facing: i > 0 ? 'left' : 'right',
-            bubble: i > 0 ? undefined : locked ? text('locked_line', '升了官再來找我') : spec.line,
+            bubble: i > 0 ? undefined : later ? text('academy_next_year_line', '明年春天見！') : locked ? text('locked_line', '升了官再來找我') : spec.line,
         })),
     };
 }
@@ -115,6 +118,7 @@ export function buildNurtureHubView(input: NurtureHubInput, bottomBar: number): 
     return {
         key: 'hub.nurture', title: text('title', '培育院'), bottomBar,
         edge: { lead: L.pad, tail: L.pad },
+        topClear: L.topClear,
         sections: SECTIONS.map((spec) => sectionOf(spec, input, bottomBar)),
     };
 }

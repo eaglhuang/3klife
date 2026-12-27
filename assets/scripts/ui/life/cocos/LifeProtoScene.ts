@@ -12,7 +12,8 @@
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
 import { isRingBlocked } from '../LifeRingGate';
-import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, Tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -59,6 +60,7 @@ import { LifeVenueCardHost } from './LifeVenueCardHost';
 import { LIFE_SHOP_SCENE_ZH } from './LifeShopSceneZh';
 import type { DuoLine } from '../LifeDuoLines';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
+import { moveAbove } from '../../core/SiblingOrder';
 import { listenCountsAfter, listenToast, practiceExpHint } from './LifePracticeHint';
 import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
@@ -109,6 +111,8 @@ import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
+import { GUILD_VENUE_ID, guildErrandSilver } from '../../../core/life/work/GuildErrand';
+import { FirstYearPancakeEntry } from '../FirstYearPancakeEntry';
 import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
 import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
@@ -125,7 +129,7 @@ import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDr
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
 import { placeCornerBadge } from '../LifeBubblePlace';
-import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, clearLifeHeadBubbles, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -134,6 +138,7 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { absoluteLifeSeason, dayOfSeq, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
+import { isFemaleGender } from '../../../core/systems/GeneralArtPaths';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 import miniJson from '../../../../resources/data/life-mini-interactions.json';
@@ -228,6 +233,7 @@ import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+import { worldWeatherDay } from '../../../core/systems/WorldWeather';
 import { festivalToday, grocerySeasonOf } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
@@ -241,7 +247,7 @@ import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, wor
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
-import { LifeBubbleNodePool } from '../LifeBubbleNodePool';
+import { PageNodePool } from '../../core/PageNodePool';
 import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
 import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
@@ -284,6 +290,7 @@ import { LifeTimeTint } from './LifeTimeTint';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
+import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
 import { SwipeHintShapeCache, swipeHintRadius } from '../LifeSwipeHintShape';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
@@ -307,8 +314,8 @@ import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } fr
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
-import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
-import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
+import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, setStorytellerSeasonSource, storytellerRuleOf, type StorytellerRule, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
+import { weddingGuestActions, weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
@@ -317,7 +324,6 @@ import {
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
-import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
@@ -325,18 +331,6 @@ import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
 /** 表情符號節點池上限（同時冒出的表情數；超過就收掉最早的一個再借） */
 const GESTURE_POOL_MAX = 16;
-
-/** 表情節點還池前重設：動畫停、位置縮放回預設、透明度、畫的圖清空，節點分離父層 */
-function resetGestureNode(node: Node): void {
-    Tween.stopAllByTarget(node);
-    node.setScale(1, 1, 1);
-    node.setPosition(0, 0, 0);
-    const op = node.getComponent(UIOpacity);
-    if (op) op.opacity = 255;
-    node.getComponent(Graphics)?.clear();
-    node.setParent(null);
-    node.active = false;
-}
 
 function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
     const file = lifeBankExchangeJson as { enabled: boolean; venues: Record<string, Record<string, never>> };
@@ -359,17 +353,17 @@ function workshopRuleOf(venueId: string): WorkshopRule | null {
     return file.venues[venueId] ?? null;
 }
 
-/** 學堂說書規則（life-storyteller-listen.json）：聽書加指定技能經驗，每季次數上限 */
-type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number };
-function storytellerRuleOf(venueId: string): StorytellerRule | null {
-    return (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues[venueId] ?? null;
-}
+setStorytellerSeasonSource(() => {
+    const session = services().session;
+    return session.isReworkSave?.() === true && session.gameTime.currentYear === 1 ? session.gameTime.currentSeason : null;
+});
 
 /** 店面消費規則（life-shop-consume.json）；kind 決定選單動詞（food 吃東西、tea 品茶） */
 type ConsumeShopRule = ShopConsumeRule & { kind?: string };
 function consumeRuleOf(venueId: string): ConsumeShopRule | null {
     return (lifeShopConsumeJson as { shops: Record<string, ConsumeShopRule> }).shops[venueId] ?? null;
 }
+import { firstYearFlowConfig } from '../../../core/systems/FirstYearFlow';
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
 import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
@@ -640,7 +634,7 @@ export class LifeProtoScene extends Component {
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
     /** 表情節點有上限的重用池（還池不 destroy；離開大街才銷毀閒置） */
-    private readonly gesturePool = new LifeBubbleNodePool<Node>(() => newUiNode('LifeGesture', null), GESTURE_POOL_MAX, resetGestureNode);
+    private readonly gesturePool = new PageNodePool(() => newUiNode('LifeGesture', null), GESTURE_POOL_MAX);
     private readonly habits = createHabitState();
     /** 日常動作（吃、買、下棋、練武、結伴、招手） */
     private readonly dailyActs = new LifeDailyActsRunner();
@@ -812,6 +806,7 @@ export class LifeProtoScene extends Component {
     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
     private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
+    private pancake: FirstYearPancakeEntry | null = null;
     private residents: StreetResidentCrowd | null = null;
     /** 長街武將站位（街坊排位要避開） */
     private generalSpots: ReturnType<typeof spreadStreetPeople>[string][] = [];
@@ -1055,6 +1050,8 @@ export class LifeProtoScene extends Component {
             lifecycle: this.overlays,
         });
         this.timeTint = new LifeTimeTint(this.worldNode, table);
+        // 店招要在夜色與燈圈之上，夜裡才讀得清楚
+        moveAbove(this.worldNode.getChildByName('BuildingSigns'), this.worldNode.getChildByName('TimeTint'));
 
         // 動畫管理器、Q 頭
         const budget = budgetJson as unknown as QAnimBudget;
@@ -1429,7 +1426,11 @@ export class LifeProtoScene extends Component {
             this.sceneLineBg.active = true;
             this.sceneLineLeft = 4;
         };
-        const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
+        // 帶上聽話的人：未成年武將在場，店主不邀酒
+        const speak = (listener = this.actors.find((a) => a.sceneId === venueId)): void => {
+            const listenerId = listener ? this.realIdOfActor(listener.id) : undefined;
+            void lines.line({ ...who, listenerId }, 'greet', 'normal').then(show);
+        };
         // 武將在店裡先說，店主隔 2.5 秒後對他說（12/17 店主檔有這家店的句就用，沒有退回路人池）
         const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
         const greetWith = (present: Actor): void => {
@@ -1437,7 +1438,7 @@ export class LifeProtoScene extends Component {
             const sayToGeneral = (): void => {
                 if (epoch !== this.shopGreetEpoch) return;
                 void generalLines.line(this.realIdOfActor(present.id), venueId)
-                    .then((text) => (text ? show(text) : speak()));
+                    .then((text) => (text ? show(text) : speak(present)));
             };
             this.scheduleOnce(sayToGeneral, 2.5);
         };
@@ -2857,7 +2858,7 @@ export class LifeProtoScene extends Component {
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
-        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${this.w}|${this.h}` : '';
         // 粒子與街上行為用同一份結果；只在 key 變了（含重新顯示）時重算
         if (!show) this.streetWeatherFx = [];
         else if (key !== this.streetWeatherKey) this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
@@ -3286,7 +3287,7 @@ export class LifeProtoScene extends Component {
         // 先用和大街其他場景台詞同一套一般台詞挑句；缺句才退回原本的心情×好感×往事挑句
         const shared = usableGreetText(this.venueCardHost().lineFor(a.id));
         const text = shared ?? usableGreetText(this.greetFallbackLine(a));
-        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
+        if (!text || isLineBlockedFor(this.realIdOfActor(a.id), text)) return; // 沒有譯文就不顯示空泡泡或 key
         const payload = buildLineBubblePayload(a.id, text);
         emitLineBubble(payload);
         if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
@@ -3338,7 +3339,10 @@ export class LifeProtoScene extends Component {
         const c = this.courtship(realId);
         const session = services().session;
         if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
-            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
+            && session.roster.some((g) => g.id === realId && g.gender === '女')) {
+            const notice = session.householdMarriageNotice();
+            return this.tr(notice.key, notice.text);
+        }
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
@@ -3458,11 +3462,11 @@ export class LifeProtoScene extends Component {
         const page: UxPage = new UxPage(this.node, 'WeddingGuest', ({ width, height, insets }) => weddingGuestWindow(width, height, {
             title: this.tr('life.wedding_guest.title', '賓客・{0}', name),
             line: text,
-            actions: [
+            actions: weddingGuestActions([
                 { action: 'bless', label: this.tr('life.wedding_guest.bless', '祝賀') },
                 { action: 'toast', label: this.tr('life.wedding_guest.toast', '敬酒') },
                 { action: 'chat', label: this.tr('life.wedding_guest.chat', '聊天') },
-            ],
+            ], services().session.isAdultHousehold()),
             closeLabel: this.tr('life.wedding_guest.leave', '離開'),
         }, insets), (action) => {
             if (action === 'close') { close(); return; }
@@ -3904,6 +3908,7 @@ export class LifeProtoScene extends Component {
     private onAvatarTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
         if (!a || this.streetGift || this.marriagePage || this.streetEncounter?.busy) return;
+        if (this.ringAct) { this.ringAct.skip(); return; } // 和點街景一樣：演出中點頭像先收尾
         if (this.isShopInterior()) this.onVenueFigureTap(id); else this.onPersonTapped(a);
     }
 
@@ -4213,6 +4218,7 @@ export class LifeProtoScene extends Component {
         const cfg = this.grabCfg();
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
+            if (isLineBlockedFor(this.realIdOfActor(who.id), line)) return;
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
             const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
             const hasReceiver = hasLineBubbleListener();
@@ -4271,6 +4277,8 @@ export class LifeProtoScene extends Component {
                 venueCommands.assign(a.id, o.venueId);
                 this.applySnapshot(false);
                 this.firstGuide?.notify('dropped_venue');
+                // 第一年夏天拖少年進茶館：裡面有人也要能開選單聽書
+                if (storytellerRuleOf(o.venueId)?.firstYearSeason !== undefined && this.isFirstYearYouth(a.id)) this.openVenueChoice(a, o.venueId);
                 return;
             }
             case 'item_look':
@@ -5106,12 +5114,15 @@ export class LifeProtoScene extends Component {
     /** 臨時提示：借用底部場景台詞條顯示一句話（約 4 秒後由既有計時收掉） */
     private showHintLine(text: string): void {
         this.sceneLineLabel.string = text;
+        const lineW = this.sceneLineLabel.node.getComponent(UITransform)?.width ?? 0;
+        this.sceneLineLabel.enableWrapText = lineW > 0 && uxNeedsLatinWrap(text, this.sceneLineLabel.fontSize, lineW);
         this.sceneLineLabel.node.active = true;
         this.sceneLineBg.active = true;
         this.sceneLineLeft = 4;
     }
 
     private hideSceneLine(): void {
+        this.sceneLineLabel.enableWrapText = false;
         this.sceneLineLabel.node.active = false;
         this.sceneLineBg.active = false;
     }
@@ -5479,10 +5490,17 @@ export class LifeProtoScene extends Component {
         else this.chatter.queue(generalId, this.practiceSceneId);
     }
 
+    private isFirstYearYouth(lifeId: string): boolean {
+        return firstYearFlowConfig().youthIds.includes(this.realIdOfActor(lifeId));
+    }
+
     /** 店家入口清單（舊對話框與店門頁共用，順序與內容同舊版）。kind：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉；不屬於這個分支回傳 null */
     private shopEntryButtons(venueId: string): ShopEntry[] | null {
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
-        const person = this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null;
+        const here = this.actors.filter((x) => x.arrived && x.sceneId === venueId);
+        // 茶館聽書開著時，店裡有少年就算在少年身上
+        const youth = storytellerRuleOf(venueId)?.firstYearSeason !== undefined ? here.find((x) => this.isFirstYearYouth(x.id)) : undefined;
+        const person = youth ?? here[0] ?? null;
         const spots = this.practiceSpots.filter(({ spot }) => spot.sceneId === venueId && spot.skillId !== 'tofu');
         // 入口種類與順序由純函式決定（同一份設定；店門頁路線也用它）；這裡只負責把每顆接上動作
         const items = shopEntryItems({ venueId, hasPerson: !!person, hasArt, practiceSpotIds: spots.map(({ spot }) => spot.skillId) });
@@ -5601,7 +5619,7 @@ export class LifeProtoScene extends Component {
                 const label = this.tOrZh('life.storyteller.listen', '聽書（說書說唱經驗 +{0}）').replace('{0}', String(story.exp));
                 out.push({ id: 'story_listen', label, onTap: () => this.listenStory(a, venueId, story) });
             }
-            out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
+            if (story.lecture !== false) out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
         }
         const work = workshopRuleOf(venueId);
         if (work) {
@@ -5644,7 +5662,7 @@ export class LifeProtoScene extends Component {
 
     /** 這一刻工作鈕的位置要不要先留（玩家大街、停在工作店）；有沒有家臣都先留，免得進店就跳動 */
     private workSlotOn(): boolean {
-        return !!this.opts.visit && isWorkVenue(this.practiceSceneId);
+        return !!this.opts.visit && this.workOpenAt(this.practiceSceneId);
     }
 
     /** 打工結算台（場景建一次）：工錢走武將私房錢（LifePurse 沒經濟資料時不收不付），次數與經驗走 session */
@@ -5660,6 +5678,7 @@ export class LifeProtoScene extends Component {
             isBusy: (realId) => this.workAwayOf(realId),
             quota: () => services().session.lifeWorkQuota,
             commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
+            errand: { silver: () => this.errandSilver(), pay: (silver) => { services().wallet.credit('silver', silver); this.refreshWalletHud(); return true; } },
         });
         return this.workDeskCache;
     }
@@ -5697,14 +5716,25 @@ export class LifeProtoScene extends Component {
 
     /** 店門頁打工鈕文字；不是打工店（或不是可打工的大街）回 null。次數看店裡第一位自家家臣 */
     private workEnterLabel(venueId: string): string | null {
-        if (!this.opts.visit || !isWorkVenue(venueId)) return null;
+        if (!this.opts.visit || !this.workOpenAt(venueId)) return null;
         const owned = ownedLivingGenerals(services().session.roster);
         const realId = this.actors.filter((x) => x.arrived && x.sceneId === venueId)
             .map((x) => this.realIdOfActor(x.id))
             .find((id) => owned.some((g) => g.id === id));
         const t = services().session.gameTime;
         const left = realId ? this.workDesk().left(realId, seasonKeyOf(t.currentYear, t.currentSeason), venueId) : null;
-        return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k));
+        const fixed = venueId === GUILD_VENUE_ID ? this.errandSilver() ?? undefined : undefined;
+        return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k), fixed);
+    }
+
+    private errandSilver(): number | null {
+        const session = services().session;
+        return guildErrandSilver(session.isCivilianYear(), session.gameTime.currentSeason);
+    }
+
+    /** 行會只有第一年春夏有雜差可接 */
+    private workOpenAt(venueId: string): boolean {
+        return isWorkVenue(venueId) && (venueId !== GUILD_VENUE_ID || this.errandSilver() !== null);
     }
 
     private workText(key: string): string {
@@ -5720,6 +5750,10 @@ export class LifeProtoScene extends Component {
 
     /** 每次狀態可能變時重算：有家臣在店裡顯示打工（被擋就顯示原因，否則本季剩幾次）；沒人就顯示「派人來打工」 */
     private refreshWorkButton(): void {
+        if (this.opts.visit && this.built) {
+            this.pancake ??= new FirstYearPancakeEntry(this.node, (panel) => this.openInfoPanel(SHOP_PANEL, panel));
+            this.pancake.sync(this.practiceSceneId === STREET_SCENE_ID, this.w, this.h);
+        }
         const btn = this.workBtn;
         const label = this.workLabel;
         if (!btn || !label || !btn.isValid || !this.built) return;
@@ -5735,7 +5769,7 @@ export class LifeProtoScene extends Component {
             const req = this.workRequest(a);
             const desk = this.workDesk();
             const blocked = desk.blockOf(req);
-            const text = workButtonText(blocked, desk.left(req.worker.generalId, req.seasonKey), (k) => this.workText(k));
+            const text = workButtonText(blocked, desk.left(req.worker.generalId, req.seasonKey, req.venueId), (k) => this.workText(k));
             key = `${a.id}|${blocked ?? 'ok'}|${text.sub}`;
             if (key !== this.workBtnKey) label.string = `${text.title}\n${text.sub}`;
         }
@@ -6248,7 +6282,9 @@ export class LifeProtoScene extends Component {
         void session.markGeneralFirstMet(generalId);
         void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
             .then((pick) => {
-                if (pick?.text && this.isValid) services().event.emit('SHOW_TOAST', { message: pick.text, duration: 3 });
+                // 第一年略過後本人沒有別句：改用通用招呼
+                const text = pick?.text ?? (isFirstYearLineSkipActive() ? services().i18n.t('story.first_year_meet.fallback') : '');
+                if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
             });
     }
 
@@ -6277,7 +6313,9 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(lifeId);
         let parents: { father: string | null; mother: string | null } | null = null;
         try { parents = BloodlineGraph.getInstance().getParents(realId); } catch { parents = null; }
-        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        let female = this.candidateOf(lifeId)?.gender === 'f';
+        try { female = female || isFemaleGender(BloodlineGraph.getInstance().getPerson(realId)?.gender); } catch { /* 血脈圖未就緒 */ }
+        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null, female);
     }
 
     /** 劇情大頭照的 headId：自己有圖用自己；缺圖又借到父母的臉，就用同一位父母的 id */
@@ -6360,6 +6398,7 @@ export class LifeProtoScene extends Component {
             this.h = cs.height;
             this.streetActs.stopAll();
             this.closeSpotList?.();
+            if (this.streetGift) this.closeStreetGift(); // 送禮列按舊尺寸排的，轉向直接收起（沒開就別動停步狀態）
             this.relayout();
             this.reseatActors();
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
@@ -6719,18 +6758,17 @@ export class LifeProtoScene extends Component {
 
     private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
         this.endGesture(a.id);
-        let node = this.gesturePool.take();
-        if (!node) {
-            // 池借滿：收掉最早的一個表情，把它的節點讓出來
+        // 借滿：收掉最早的一個表情再借
+        if (this.gesturePool.liveCount >= GESTURE_POOL_MAX) {
             const oldest = Object.keys(this.gestures)[0];
             if (oldest) this.endGesture(oldest);
-            node = this.gesturePool.take();
         }
-        if (!node) return;
+        const node = this.gesturePool.acquire(a.view.root);
+        // 重用的節點：透明度與畫的圖回到預設
+        const fade = node.getComponent(UIOpacity);
+        if (fade) fade.opacity = 255;
+        node.getComponent(Graphics)?.clear();
         const r = Math.max(10, this.layout.headH * 0.35);
-        node.name = 'LifeGesture';
-        a.view.root.addChild(node);
-        node.active = true;
         node.setPosition(0, this.bodyH(a) + r * 1.2, 0);
         paintCityEmote(node.getComponent(Graphics) ?? node.addComponent(Graphics), emote, r);
         this.gestures[a.id] = { clip, left: sec, node, habit };
@@ -6740,13 +6778,14 @@ export class LifeProtoScene extends Component {
         const g = this.gestures[id];
         if (!g) return;
         delete this.gestures[id];
-        if (!this.gesturePool.give(g.node) && g.node.isValid) g.node.destroy();
+        if (this.gesturePool.owns(g.node)) this.gesturePool.release(g.node);
+        else if (g.node.isValid) g.node.destroy();
     }
 
-    /** 離開大街：表情全收掉，閒置節點銷毀 */
+    /** 離開大街：表情全收掉，節點銷毀 */
     private clearGestures(): void {
         Object.keys(this.gestures).forEach((id) => this.endGesture(id));
-        this.gesturePool.drainFree((n) => { if (n.isValid) n.destroy(); });
+        this.gesturePool.clear();
     }
 
     private stepGestures(dt: number): void {
@@ -6788,7 +6827,7 @@ export class LifeProtoScene extends Component {
             const other = find(e.listenerId);
             if (other) removeLifeHeadBubble(other.id);
             this.chatHop[a.id] = 0.6;
-            if (text && text !== key) {
+            if (text && text !== key && !isLineBlockedFor(this.realIdOfActor(a.id), text)) {
                 const emote = (['music', 'question', 'exclaim'] as const)[e.turn % 3];
                 showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4, emote, () => this.peekStreetChat(e.speakerId, e.listenerId), LIFE_HEAD_BUBBLE_SEC, { maxLines: 2, maxWidthFrac: 0.45 });
             }
@@ -7601,7 +7640,6 @@ export class LifeProtoScene extends Component {
         };
         step('streetBleed', () => this.releaseStreetBleed());
         step('bubbleView.clear', () => setBubbleView(null));
-        step('headBubble.clear', () => clearLifeHeadBubbles());
         step('gesture.clear', () => this.clearGestures());
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('lifeWeek.close', () => this.lifeWeek.close());

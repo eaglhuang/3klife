@@ -14,6 +14,8 @@
  */
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Rect, UITransform, Vec3, Canvas, director, tween, Tween, input, Input } from 'cc';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
 import { fitBottom, funStageLayout, portraitUpperRect, type FunStageLayout } from './FunStageLayout';
 
 const STAGE_NAME = 'FunStage';
@@ -54,6 +56,8 @@ export interface FunStageBeat {
 
 export interface FunStageSpeakerArt {
     frame: SpriteFrame;
+    /** 歸還這一份（舞台綁在顯示節點上） */
+    release: () => void;
     kind: 'bust' | 'portrait' | 'avatar';
 }
 
@@ -66,9 +70,9 @@ export interface FunStagePlan {
     skipLabel: string;
     tapLabel: string;
     /** 小頭像（兩人以上時，其他賓客用） */
-    loadAvatar: (generalId: string) => Promise<SpriteFrame | null>;
+    borrowAvatar: (generalId: string) => Promise<BorrowedPortrait | null>;
     /** 說話者的大圖：半身像 → 立繪（舞台自行裁上半身）→ 大頭照 */
-    loadSpeaker: (generalId: string) => Promise<FunStageSpeakerArt | null>;
+    borrowSpeaker: (generalId: string) => Promise<FunStageSpeakerArt | null>;
     /** 每句開始時通知（記次數、播音效） */
     onBeat?: (index: number) => void;
 }
@@ -356,7 +360,7 @@ function showBeat(n: StageNodes, L: FunStageLayout, plan: FunStagePlan, index: n
 async function loadSlots(n: StageNodes, plan: FunStagePlan): Promise<void> {
     await Promise.all(plan.slots.map(async (slot, i) => {
         if (!n.slots[i]?.node.active) return;
-        const frame = await plan.loadAvatar(slot.generalId).catch(() => null);
+        const frame = await borrowInto(n.slots[i].node, () => plan.borrowAvatar(slot.generalId)).catch(() => null);
         if (frame && n.slots[i].node.isValid) n.slots[i].sprite.spriteFrame = frame;
     }));
 }
@@ -409,7 +413,8 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
                 n.root.active = false;
                 Tween.stopAllByTarget(n.bust);
                 setBust(n, L, null);
-                n.slots.forEach((s) => { s.node.active = false; });
+                dropBorrow(n.bust);
+                n.slots.forEach((s) => { s.node.active = false; s.sprite.spriteFrame = null; dropBorrow(s.node); });
             }
             if (_run === state) _run = null;
             resolve({ completed, beatsShown: shown });
@@ -426,7 +431,8 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
             if (bustSlot === slot) return; // 同一人接著說，圖不重載
             setBust(n, L, null); // 先收掉上一位，避免新台詞配舊人
             bustSlot = slot;
-            const art = await plan.loadSpeaker(plan.slots[slot].generalId).catch(() => null);
+            let art: FunStageSpeakerArt | null = null;
+            await borrowInto(n.bust, async () => (art = await plan.borrowSpeaker(plan.slots[slot].generalId))).catch(() => null);
             if (done || bustSlot !== slot || !n.bust.isValid) return;
             setBust(n, L, art);
             if (art && plan.mode === 'modal') {

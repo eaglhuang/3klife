@@ -1,4 +1,19 @@
-[
-  { "key": "life.find.city.count", "zhTW": "在城 {0} 人", "screen": "大街找人名單標題", "maxWidth": 200, "note": "{0} 為人數" },
-  { "key": "life.find.city.map", "zhTW": "地圖找人", "screen": "大街找人名單底部鈕", "maxWidth": 280, "note": "開原本的地圖找人頁" }
-]
+{
+  "task": "street-city-people-1227",
+  "requests": [
+    {
+      "key": "life.find.city.count",
+      "zhTW": "在城 {0} 人",
+      "screen": "大街找人名單標題",
+      "maxWidth": 200,
+      "note": "{0} 為人數"
+    },
+    {
+      "key": "life.find.city.map",
+      "zhTW": "地圖找人",
+      "screen": "大街找人名單底部鈕",
+      "maxWidth": 280,
+      "note": "開原本的地圖找人頁"
+    }
+  ]
+}

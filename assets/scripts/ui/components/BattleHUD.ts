@@ -18,7 +18,8 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform, Vec3 } from 'cc';
 import { BATTLE_ART_TAG, portraitPathOf } from '../../core/systems/GeneralArtPaths';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowFemaleStandIn, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
 import { services } from '../../core/managers/ServiceLoader';
@@ -73,6 +74,7 @@ export class BattleHUD extends UIPreviewBuilder {
 
     async onLoad(): Promise<void> {
         await this._initialize();
+        if (!this.isValid) return;
 
         // 確保 ServiceLoader 已初始化
         services().initialize(this.node);
@@ -98,6 +100,7 @@ export class BattleHUD extends UIPreviewBuilder {
             }
             UCUFLogger.info(LogCategory.UI, '[BattleHUD] _initialize: 開始 buildScreen');
             await this.buildScreen(fullScreen.layout, fullScreen.skin, i18n);
+            if (!this.isValid) return;
             UCUFLogger.info(LogCategory.UI, '[BattleHUD] _initialize: buildScreen 完成');
             this._initialized = true;
             this._replayPendingRefresh();
@@ -105,6 +108,7 @@ export class BattleHUD extends UIPreviewBuilder {
         } catch (e) {
             UCUFLogger.error(LogCategory.UI, '[BattleHUD] _initialize: 規格載入或建構失敗，退回白模', e);
             UCUFLogger.error(LogCategory.UI, '[BattleHUD] _initialize: 錯誤堆疊 →', (e as Error)?.stack ?? e);
+            if (!this.isValid) return;
             this._initialized = true;
             this._flushReadyWaiters(false);
         }
@@ -403,12 +407,17 @@ export class BattleHUD extends UIPreviewBuilder {
 
         const portraitPath = generalId ? this._buildPortraitPath(generalId) : fallbackPath;
         // 小頭像先用 256 頭像（約 0.25 MB），不再為了一個小圓框載 1024x1536 整張立繪（6.3 MB）
-        const avatarFrame = generalId ? await loadGeneralAvatar(generalId, false).catch(() => null) : null;
+        const avatarFrame = generalId ? await borrowInto(portraitNode, () => borrowGeneralAvatar(generalId, false)).catch(() => null) : null;
+        let borrowed = !!avatarFrame;
         const spriteFrame = avatarFrame ?? await services().resource.loadSpriteFrame(portraitPath, { tags: [BATTLE_ART_TAG] }).catch(async (error) => {
             if (portraitPath !== fallbackPath) {
                 UCUFLogger.warn(LogCategory.UI, `[BattleHUD] ${side} portrait 載入失敗，退回 placeholder: ${portraitPath}`, error);
             }
-            return services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+            // 已換人就不再借：過期的呼叫會把新的那次作廢
+            if (loadSeq !== (side === 'player' ? this._playerPortraitLoadSeq : this._enemyPortraitLoadSeq)) return null;
+            const female = generalId ? await borrowInto(portraitNode, () => borrowFemaleStandIn(generalId)).catch(() => null) : null;
+            borrowed = !!female;
+            return female ?? services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
         });
 
         const latestSeq = side === 'player' ? this._playerPortraitLoadSeq : this._enemyPortraitLoadSeq;
@@ -419,6 +428,7 @@ export class BattleHUD extends UIPreviewBuilder {
         const sprite = portraitNode.getComponent(Sprite) ?? portraitNode.addComponent(Sprite);
         sprite.spriteFrame = spriteFrame;
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        if (!borrowed) dropBorrow(portraitNode);
     }
 
     private _buildPortraitPath(generalId: string): string {

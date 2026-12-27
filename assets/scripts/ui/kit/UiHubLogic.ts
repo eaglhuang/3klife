@@ -19,13 +19,16 @@ export const NURTURE_HUB_LAYOUT = {
     sectionHeight: 312,
     /** 直拿：第一段上面留白、最後一段下面留地面 */
     pad: 96,
+    /** 直拿跳段時段上緣離安全區的距離（css px）：頂列 44 ＋暗幕到 104 的範圍，掛牌（段內 y 80、半高 26）落在暗幕之下 */
+    topClear: 56,
     /** 橫拿：段寬 340、整條高＝螢幕高（設計值 375），段寬 ÷ 375 */
     landscapeWidth: 340,
     landscapeCross: 375,
     landscapeAspect: 340 / 375,
     /** 段內位置（312 高裡的 px） */
     signY: 80,
-    feetY: 276,
+    /** 腳位離段底 84（312 高裡），高於直拿月門收矮後的牆（約 75）＋留白，人物站在牆前不被吃掉 */
+    feetY: 228,
     /** 橫拿腳位離底欄上緣的距離（css px，腳落在底欄之上） */
     landscapeFeetGap: 12,
     personHeight: 104,

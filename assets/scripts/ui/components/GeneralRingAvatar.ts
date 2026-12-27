@@ -10,7 +10,8 @@
  */
 import { Color, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import {
     GeneralRingTier, RING_CELL_SCALE, RING_COLORS, RING_FACE_SCALE, RING_FRAME, RING_GAIN_OFFSET, RING_SHEET_PATH, ringFrameRect, ringGainText,
 } from '../core/GeneralRingAvatarModel';
@@ -132,9 +133,14 @@ export class GeneralRingAvatar {
             this._hand.spriteFrame = frames[RING_FRAME.hand];
             this._pill.spriteFrame = frames[RING_FRAME.pill];
         }).catch(() => undefined);
+        if (!id) {
+            this._shownId = null;
+            this._face.spriteFrame = null;
+            dropBorrow(this._face.node);
+        }
         if (!id || id === this._shownId) return;
         this._shownId = null;
-        void loadGeneralAvatar(id).then((frame) => {
+        void borrowInto(this._face.node, () => borrowGeneralAvatar(id)).then((frame) => {
             // 列表格子會重複使用：已經換成別人就丟掉舊結果
             if (!frame || !this.node.isValid || seq !== this._seq) return;
             this._face.spriteFrame = frame;
@@ -162,6 +168,7 @@ export class GeneralRingAvatar {
         this._spin(false);
         this._shownId = null;
         this._face.spriteFrame = null;
+        dropBorrow(this._face.node);
         this._mask.active = false;
     }
 

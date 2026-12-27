@@ -1,6 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Button, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
-import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
+import { TOAST_FADE_SEC, TOAST_RISE_PX, toastHoldSec } from '../../core/systems/ToastMotion';
 import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastClauseBreak, fitToastLines, TOAST_MAX_LINES, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
@@ -31,6 +31,8 @@ export interface ToastOptions {
   transient?: boolean;
   /** 不因高層橫幅過期丟棄：被橫幅壓下後，超過排隊過期秒數仍會保留到能播（首戰撤退／2 倍速提示用，PROG-2-11308） */
   surviveOverlay?: boolean;
+  /** 大廳要聞（換季、年紀、生死…）：玩家在學府／培育／大街時先收著，回大廳依序出，不丟 */
+  lobby?: boolean;
 }
 
 const TOAST_FONT_CSS = 16;
@@ -38,6 +40,10 @@ const TOAST_FONT_MIN_CSS = 14;
 /** 窄版提示條離兩側任務列各留多少（含底板外框） */
 const TOAST_WIDTH_CSS = 340;
 const TOAST_PAD = 40;
+/** 學府手機版快訊：字級下限 22（CSS px，等同 720 寬設計下的 22）、最多兩行、內距 16 CSS px */
+const ACADEMY_TOAST_FONT_CSS = 22;
+const ACADEMY_TOAST_MAX_LINES = 2;
+const ACADEMY_TOAST_PAD_CSS = 16;
 const TOAST_BOARD_GAP = 20;
 
 function findShown(node: Node, name: string): Node | null {
@@ -62,7 +68,11 @@ interface QueuedToast {
   message: string;
   duration?: number;
   options?: ToastOptions;
+  keep?: boolean;
 }
+
+/** 收著的大廳要聞；放在模組層，大廳場景換掉也不會丟 */
+let lobbyBacklog: QueuedToast[] = [];
 
 @ccclass("ToastMessage")
 export class ToastMessage extends UIPreviewBuilder {
@@ -95,6 +105,34 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 全螢幕典禮（年末頒獎）期間暫停顯示：提示先存著，典禮收掉後依序播，免得蓋住典禮（PROG-2-10153） */
   private _suppressed = false;
   private _suppressedHeld: QueuedToast[] = [];
+
+  private _lobbyHeld = false;
+
+  /** 玩家在子頁時收起大廳要聞；子頁自己的提示照常出 */
+  public setLobbyHeld(on: boolean): void {
+    this._lobbyHeld = on;
+    if (!on) {
+      this._flushLobbyBacklog();
+      return;
+    }
+    const { taken, current } = this._queue.take((toast) => !!toast.keep);
+    const fromSuppressed = this._suppressedHeld.filter((toast) => toast.keep);
+    this._suppressedHeld = this._suppressedHeld.filter((toast) => !toast.keep);
+    lobbyBacklog.push(...taken, ...fromSuppressed);
+    if (!current) return;
+    if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
+    this._stopRise();
+    this._hideDim();
+    const next = this._queue.next(Date.now() / 1000);
+    if (next) void this._present(next);
+    else this.node.active = false;
+  }
+
+  private _flushLobbyBacklog(): void {
+    const held = lobbyBacklog;
+    lobbyBacklog = [];
+    for (const toast of held) void this.show(toast.message, toast.duration, toast.options);
+  }
 
   /** 開始／結束暫停；開始時正在顯示的與排隊的先收起並存下，結束時依序補播 */
   public setSuppressed(on: boolean): void {
@@ -157,11 +195,13 @@ export class ToastMessage extends UIPreviewBuilder {
     if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
     this._stopRise();
     this._hideDim();
-    this._queue.clear();
-    // 不指定鍵＝全部收掉：暫停中扣著的也丟掉，才不會在別的畫面補播
-    if (!key) this._suppressedHeld = [];
+    // 指名收某一句時，排隊中的大廳要聞不跟著丟
+    const kept = this._queue.drain().slice(1).filter((toast) => toast.keep);
+    // 不指定鍵＝全部收掉：暫停中扣著的也丟掉（大廳要聞除外）
+    if (!key) this._suppressedHeld = this._suppressedHeld.filter((toast) => toast.keep);
     this._activeToastKey = null;
     this.node.active = false;
+    for (const toast of kept) void this.show(toast.message, toast.duration, toast.options);
   }
 
   onDestroy(): void {
@@ -171,14 +211,19 @@ export class ToastMessage extends UIPreviewBuilder {
   start(): void {
     this.node.active = false;
     // 監聽全域事件以便讓 SyncManager 等非 UI 腳本可以發送提示
-    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel }) => {
-      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level) });
+    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel, lobby?: boolean }) => {
+      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level), lobby: payload.lobby });
     }, this);
+    services().event.onBind('TOAST_HOLD_LOBBY', (payload: { on: boolean }) => this.setLobbyHeld(!!payload?.on), this);
     services().event.onBind('TOAST_SUPPRESS', (payload: { on: boolean }) => this.setSuppressed(!!payload?.on), this);
     services().event.onBind('HIDE_TOAST', (payload?: { key?: string }) => this.hide(payload?.key), this);
+    // 上一個大廳場景收著沒播完的
+    this._flushLobbyBacklog();
   }
 
   public async show(message: string, duration?: number, options?: ToastOptions): Promise<void> {
+    // 學府手機版：沒有內容就整條不畫
+    if (!options?.blocking && isAcademyMobileToastOn() && !message.trim()) return;
     // blocking 模式：顯示全螢幕擋板 + 置中文字，跳過一般 toast 流程
     if (options?.blocking) {
       this._activeToastKey = options.key ?? null;
@@ -188,7 +233,11 @@ export class ToastMessage extends UIPreviewBuilder {
     }
 
     // 連發時排隊，避免後一句蓋掉玩家還沒讀的前一句
-    const toast: QueuedToast = { message, duration, options };
+    const toast: QueuedToast = { message, duration, options, keep: options?.lobby === true };
+    if (toast.keep && this._lobbyHeld) {
+      lobbyBacklog.push(toast);
+      return;
+    }
     if (this._suppressed) {
       this._suppressedHeld = mergeHeldToasts(this._suppressedHeld, [toast]);
       return;
@@ -208,6 +257,7 @@ export class ToastMessage extends UIPreviewBuilder {
         
         // 2. 透過 UI 建構引擎產生節點樹
         await this.buildScreen(layout, skin, i18n, tokens);
+        if (!this.isValid) return;
         this._isBuilt = true;
     }
 
@@ -232,7 +282,6 @@ export class ToastMessage extends UIPreviewBuilder {
     if (lblNode) {
         const lbl = lblNode.getComponent(Label);
         if (lbl) {
-            if (isAcademyMobileToastOn()) lbl.string = keepBracketsTogether(message, this._unitsPerLine(lblNode, lbl));
             if (options?.color) lbl.color = options.color;
         }
     }
@@ -371,11 +420,19 @@ export class ToastMessage extends UIPreviewBuilder {
     if (!label || !text || !bar || !host) return;
     this._specSize ??= { width: bar.width, height: bar.height, textWidth: text.width, textHeight: text.height, font: label.fontSize, lineHeight: label.lineHeight };
     if (isAcademyMobileToastOn()) {
+      // 學府手機版：字級至少 22 CSS px、最多兩行（超過截斷加…），條高跟著行數變
       const spec = this._specSize;
-      bar.setContentSize(spec.width, spec.height);
-      text.setContentSize(spec.textWidth, spec.textHeight);
-      label.fontSize = spec.font;
-      label.lineHeight = spec.lineHeight;
+      const css = Math.max(0.01, currentScreenCssScale());
+      const font = Math.max(1, Math.ceil(ACADEMY_TOAST_FONT_CSS / css));
+      const inner = spec.textWidth;
+      const { lines } = fitToastLines([font], ACADEMY_TOAST_MAX_LINES, (size) => toastClauseBreak(message, Math.floor(inner / size) - 1) ?? balancedLines(message, inner, size));
+      const lineHeight = Math.ceil(font * 1.4);
+      const count = lines.split('\n').length;
+      bar.setContentSize(spec.width, count * lineHeight + Math.ceil(ACADEMY_TOAST_PAD_CSS / css));
+      text.setContentSize(inner, count * lineHeight);
+      label.fontSize = font;
+      label.lineHeight = lineHeight;
+      label.string = lines;
       return;
     }
     const css = Math.max(0.01, currentScreenCssScale());
@@ -485,12 +542,6 @@ export class ToastMessage extends UIPreviewBuilder {
       .to(TOAST_FADE_SEC / 2, { opacity: 0 })
       .call(() => this._advance())
       .start();
-  }
-
-  /** 一行大約放得下幾個全形字：Label 寬度 ÷（字級＋字距） */
-  private _unitsPerLine(node: Node, lbl: Label): number {
-    const width = node.getComponent(UITransform)?.width ?? 0;
-    return toastUnitsPerLine(width, lbl.fontSize, lbl.spacingX);
   }
 
   private _stopRise(): void {

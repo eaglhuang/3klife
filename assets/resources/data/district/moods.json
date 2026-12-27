@@ -1,0 +1,5 @@
+{
+  "winter": { "season": "winter", "tint": "#e6efff", "flakes": { "count": 150, "color": "#ffffff", "min": 5, "max": 11, "alpha": 0.95 }, "caps": { "color": "#ffffff", "alpha": 0.92 } },
+  "night": { "tint": "#6f7ab4", "glows": { "color": "#ffd27a", "pieces": ["lantern", "lamp", "burner", "lm_hunt", "lm_ferry"], "radius": 54, "windows": 0.16, "windowPieces": ["house_s", "house_m", "house_l", "lm_gate", "lm_hall", "lm_granary", "lm_stable", "lm_prison", "lm_clan", "lm_shrine", "lm_fort"], "alpha": 0.5 } },
+  "rain": { "tint": "#a7bac9", "streaks": { "count": 280, "color": "#eef8ff", "length": 34, "slant": 10, "width": 3, "alpha": 0.6 }, "puddles": { "color": "#dff1ff", "alpha": 0.45, "count": 14 } }
+}

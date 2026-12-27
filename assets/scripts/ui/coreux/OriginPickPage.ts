@@ -26,8 +26,9 @@ export class OriginPickPage {
         lookup?: UxLookup,
         private readonly _defs: readonly PlayerOriginDef[] = PLAYER_ORIGIN_DEFS,
         name = 'OriginPickPage',
+        birthReady?: (key: string) => boolean,
     ) {
-        this._t = originPickText(lookup);
+        this._t = originPickText(lookup, birthReady);
         this._page = new UxPage(parent, name, (size) => this._draw(size), (action) => this._act(action));
         this.node = this._page.node;
     }

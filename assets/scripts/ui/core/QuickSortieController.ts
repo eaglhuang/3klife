@@ -40,6 +40,9 @@ export function quickSortieSide(general: QuickSortieGeneral | null | undefined, 
     return { general: g, troops: [], fortressHp: 0, ...(reserveTroops > 0 ? { reserveTroops } : {}) };
 }
 
+/** 與一般勝場同一句收尾 */
+const QUICK_SORTIE_PROTECTED_LINE = '終局定勢：敵軍潰散，我軍大獲全勝！';
+
 export interface QuickSortieResolution extends QuickResolveOutcome {
     /** 新手首戰保證勝改判時為 true */
     readonly rescued: boolean;
@@ -52,9 +55,13 @@ export function resolveQuickSortie(
     firstBattleCleared: boolean,
     random: () => number,
     reserve: { playerTroops?: number; enemyTroops?: number } = {},
+    /** 第一年黃巾關保護：親自指揮穩贏，極速決戰也一律判勝 */
+    protectedStage = false,
 ): QuickSortieResolution {
     const quick = quickResolveOutcome(quickSortieSide(player, reserve.playerTroops), quickSortieSide(enemy, reserve.enemyTroops), random);
-    return finalizeQuickResolve(quick, firstBattleCleared);
+    const resolved = finalizeQuickResolve(quick, firstBattleCleared);
+    if (!protectedStage || resolved.result === 'player-win') return resolved;
+    return { ...resolved, result: 'player-win', reportLines: [...resolved.reportLines.slice(0, -1), QUICK_SORTIE_PROTECTED_LINE] };
 }
 
 export const QUICK_SORTIE_RESULT_TITLE: Readonly<Record<QuickSortieResolution['result'], string>> = Object.freeze({

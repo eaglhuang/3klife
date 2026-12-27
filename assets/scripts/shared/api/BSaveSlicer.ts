@@ -23,6 +23,14 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     economy: ['economy', 'military'],
     market: ['marketListings'],
     occupancy: ['occupancy'],
+    rivals: ['rivals'],
+    world_cities: ['worldCities'],
+    world_wars: ['worldWars'],
+    world_pacts: ['worldPacts'],
+    world_lord_plans: ['worldLordPlans'],
+    world_officers: ['worldOfficers'],
+    world_rulers: ['worldRulers'],
+    academy_year: ['pendingAcademyYearSeasons'],
 });
 
 export const ROSTER_SLICE_PREFIX = 'roster:';
@@ -45,6 +53,14 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
     economy: 'mirror',
     market: 'mirror',
     occupancy: 'mirror',
+    rivals: 'mirror',
+    world_cities: 'mirror',
+    world_wars: 'mirror',
+    world_pacts: 'mirror',
+    world_lord_plans: 'mirror',
+    world_officers: 'mirror',
+    world_rulers: 'mirror',
+    academy_year: 'mirror',
 });
 
 export interface BSlice {

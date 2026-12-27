@@ -29,7 +29,7 @@
   "ui.mission.ux.pick_hint": "{0}が重要。輪が明るいほど得意",
   "ui.mission.ux.confirm_title": "{0}を「{1}」に派遣する？",
   "ui.mission.ux.confirm_left": "{0}残り {1}",
-  "ui.mission.ux.confirm_time": "{0}季かけて行き、{1}日で戻る。",
+  "ui.mission.ux.confirm_time": "{0}季かけて行き、{1}に戻る。",
   "ui.mission.ux.confirm_note": "出発後は呼び戻せない。{0}の気力 −{1}。",
   "ui.mission.ux.risk": "リスク{0}：{1}。",
   "ui.mission.ux.low_intel": "情報はまだ{0}%。先に探るほうが安全。",

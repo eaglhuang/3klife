@@ -1,0 +1,10 @@
+{
+  "task": "six-youths-meet-1228b",
+  "requests": [
+    { "key": "story.first_year_meet.title", "zhTW": "大街相遇", "screen": "street", "maxWidth": 8, "note": "六少年相遇對話標題" },
+    { "key": "story.first_year_meet.spring_title", "zhTW": "春末相遇", "screen": "lobby", "maxWidth": 8, "note": "春天推進前補認識的標題" },
+    { "key": "story.first_year_meet.ok", "zhTW": "很高興認識你", "screen": "street", "maxWidth": 10, "note": "相遇對話回話鈕" },
+    { "key": "story.first_year_meet.note", "zhTW": "交情 +{0}", "screen": "street", "maxWidth": 8, "note": "名牌旁小字" },
+    { "key": "story.first_year_meet.fallback", "zhTW": "初次見面，請多指教。", "screen": "street", "maxWidth": 16, "note": "取不到初見台詞時" }
+  ]
+}

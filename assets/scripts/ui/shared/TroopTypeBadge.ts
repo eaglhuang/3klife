@@ -2,29 +2,25 @@
  * TroopTypeBadge.ts — 兵種徽章共用繪製（PROG-2-9724）
  *
  * 全遊戲的兵種符號只有這一處畫法：戰場頭頂徽章、虎符卡、武將資訊、精兵圖鑑都走這裡。
- * 底圓：battle_badge_atlas 右格的金圈深底圓章；剪影：battle_unit_type_<key> 對應的 battle_unit_type_icon_<key>（單色象牙白）。
+ * 底圓：battle_badge_disc（戰場圖集，單張 80x80）的金圈深底圓章；剪影：battle_unit_type_<key> 對應的 battle_unit_type_icon_<key>（單色象牙白）。
  * 剪影沒交件或載入失敗時退回 shared/TallyCardContract 的 troopTypeGlyph 單字（象牙白字，疊在同一顆圓章上）。
  * 節點在 attach 時一次建好，之後只換圖與字，不重複建立（手機記憶體優先）。
  * Unity 對照：同一個 Icon Prefab，圖缺失時切到 TMP 文字子物件。
  */
-import { Color, Label, Node, Rect, Sprite, SpriteFrame, UITransform } from 'cc';
+import { Color, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { troopTypeGlyph } from '../../shared/TallyCardContract';
 
 /** 兵種剪影資源前綴；交件路徑固定為 sprites/battle/battle_unit_type_icon_<key> */
 export const TROOP_TYPE_ICON_PREFIX = 'sprites/battle/battle_unit_type_icon_';
-/** 部隊徽章底圖（2 倍解析度，5x3 格每格 80x80；第一列底框、圓章、騎、步、盾，第二列弓、槍、工、醫、水，第三列刀），由 tools_node/gen-battle-badge-atlas.py 產生 */
-export const BADGE_ATLAS_PATH = 'sprites/battle/battle_badge_atlas';
-const BADGE_ATLAS_CELL = 80;
-/** 兵種剪影在底圖中的格位（欄, 列）；與 gen-battle-badge-atlas.py 同步。剪影放同一張底圖，戰場頭頂與 UI 才能和圓章合批。 */
-export const BADGE_ATLAS_ICON_CELLS: Readonly<Record<string, readonly [number, number]>> = {
-    cavalry: [2, 0], infantry: [3, 0], shield: [4, 0],
-    archer: [0, 1], pikeman: [1, 1], engineer: [2, 1], medic: [3, 1], navy: [4, 1],
-    blade: [0, 2],
-};
-/** 實心色塊在底圖的位置 [x, y, w, h]：醫兵十字中央，周圍 2 像素都是同色，雙線性取樣不會滲到別色 */
-export const BADGE_ATLAS_SOLID_RECT: readonly [number, number, number, number] = [277, 95, 8, 8];
-const BADGE_ATLAS_INSET = 30;
+/** 徽章單張圖（2 倍解析度，每張 80x80）與白色小方塊都在戰場圖集 ui/battle-atlas，由 tools_node/gen-battle-badge-atlas.py 產生；同圖集才會合批 */
+export const BADGE_IMAGE_PREFIX = 'ui/battle-atlas/battle_badge_';
+/** 實心色塊：戰場圖集白色 8x8，乘 color 上色（血條等純色條用） */
+export const BADGE_SOLID_PATH = 'ui/battle-atlas/battle_px_white';
+/** 兵種剪影的 key（對應 battle_badge_<key>.png）；剪影放同圖集，戰場頭頂與 UI 才能和圓章合批 */
+export const BADGE_ATLAS_ICON_KEYS: readonly string[] = [
+    'cavalry', 'infantry', 'shield', 'archer', 'pikeman', 'engineer', 'medic', 'navy', 'blade',
+];
 /** 底圖 2 倍解析度，節點縮 0.5 還原 */
 export const BADGE_ATLAS_SCALE = 0.5;
 
@@ -38,7 +34,7 @@ export type SpriteFrameLoader = (path: string) => Promise<SpriteFrame | null>;
 /** 預設載入器：兵種剪影從底圖切格（同貼圖可合批）；底圖沒有的兵種才退回單獨圖檔路徑 */
 const defaultLoader: SpriteFrameLoader = (path) => {
     const key = path.startsWith(TROOP_TYPE_ICON_PREFIX) ? path.slice(TROOP_TYPE_ICON_PREFIX.length) : '';
-    if (BADGE_ATLAS_ICON_CELLS[key]) {
+    if (BADGE_ATLAS_ICON_KEYS.includes(key)) {
         return loadBadgeAtlasFrames().then((frames) => frames?.icons[key] ?? null);
     }
     return services().resource.loadSpriteFrame(path).catch(() => null);
@@ -74,44 +70,38 @@ export function loadTroopTypeIconFrame(raw: string | null | undefined, loader: S
 }
 
 export interface BadgeAtlasFrames {
-    /** 左格：九宮格底框 */
+    /** 底框九宮格（80x80，inset 30 寫在 .meta） */
     bg: SpriteFrame;
-    /** 第二格：金圈深底圓章 */
+    /** 金圈深底圓章 */
     disc: SpriteFrame;
-    /** 兵種剪影（單色象牙白），key 見 BADGE_ATLAS_ICON_CELLS */
+    /** 兵種剪影（單色象牙白），key 見 BADGE_ATLAS_ICON_KEYS；缺的兵種不在表內 */
     icons: Record<string, SpriteFrame>;
-    /** 實心象牙色小塊（醫兵十字內 8x8）：血條等純色條用，與其他徽章元素同圖合批；乘 color 上色 */
+    /** 實心象牙色小塊（白色 8x8，乘 color 上色）：血條等純色條用 */
     solid: SpriteFrame;
 }
 
 let atlasLoad: Promise<BadgeAtlasFrames | null> | null = null;
 
-/** 徽章底圖切成底框與圓章兩個 SpriteFrame；共用同一張貼圖，才能跟其他徽章合批 */
+/** 單張圖走既有資源讀取（失敗回 null，不影響其他張） */
+function loadOne(path: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(path, { tags: ['battle'] }).catch(() => null);
+}
+
+/** 徽章各張圖（底框、圓章、剪影、白色方塊）；底框／圓章／方塊缺一就整組回 null，剪影缺一只少那一種 */
 export function loadBadgeAtlasFrames(): Promise<BadgeAtlasFrames | null> {
     if (!atlasLoad) {
-        atlasLoad = services().resource.loadSpriteFrame(BADGE_ATLAS_PATH, { tags: ['battle'] })
-            .then((base) => {
-                const cut = (col: number, row = 0): SpriteFrame => {
-                    const frame = new SpriteFrame();
-                    frame.packable = false;
-                    frame.texture = base.texture;
-                    frame.rect = new Rect(col * BADGE_ATLAS_CELL, row * BADGE_ATLAS_CELL, BADGE_ATLAS_CELL, BADGE_ATLAS_CELL);
-                    return frame;
-                };
-                const icons: Record<string, SpriteFrame> = {};
-                for (const [key, [col, row]] of Object.entries(BADGE_ATLAS_ICON_CELLS)) icons[key] = cut(col, row);
-                const bg = cut(0);
-                bg.insetLeft = BADGE_ATLAS_INSET;
-                bg.insetRight = BADGE_ATLAS_INSET;
-                bg.insetTop = BADGE_ATLAS_INSET;
-                bg.insetBottom = BADGE_ATLAS_INSET;
-                const solid = new SpriteFrame();
-                solid.packable = false;
-                solid.texture = base.texture;
-                solid.rect = new Rect(...BADGE_ATLAS_SOLID_RECT);
-                return { bg, disc: cut(1), icons, solid };
-            })
-            .catch(() => null);
+        const keys = [...BADGE_ATLAS_ICON_KEYS];
+        atlasLoad = Promise.all([
+            loadOne(`${BADGE_IMAGE_PREFIX}base`),
+            loadOne(`${BADGE_IMAGE_PREFIX}disc`),
+            loadOne(BADGE_SOLID_PATH),
+            ...keys.map((key) => loadOne(`${BADGE_IMAGE_PREFIX}${key}`)),
+        ]).then(([bg, disc, solid, ...iconFrames]) => {
+            if (!bg || !disc || !solid) return null;
+            const icons: Record<string, SpriteFrame> = {};
+            keys.forEach((key, idx) => { const f = iconFrames[idx]; if (f) icons[key] = f; });
+            return { bg, disc, icons, solid };
+        }).catch(() => null);
     }
     return atlasLoad;
 }
@@ -187,7 +177,7 @@ export class TroopTypeBadge {
         return new TroopTypeBadge({ icon, disc, glyph }, opts.loader ?? defaultLoader);
     }
 
-    /** UI 面板用：把徽章掛在既有節點上（圓章、剪影與單字都是它的子節點，與戰場同一張 battle_badge_atlas）；同一節點只掛一次，之後回傳同一個實例 */
+    /** UI 面板用：把徽章掛在既有節點上（圓章、剪影與單字都是它的子節點，與戰場同一組 battle_badge_* 圖集圖）；同一節點只掛一次，之後回傳同一個實例 */
     static mount(host: Node, opts: { size?: number; loader?: SpriteFrameLoader } = {}): TroopTypeBadge {
         const cached = mountedBadges.get(host);
         if (cached) return cached;

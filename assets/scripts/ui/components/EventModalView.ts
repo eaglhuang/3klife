@@ -7,7 +7,8 @@
  */
 import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import { fitTextToBox } from '../../core/systems/EventModalQueue';
-import { loadGeneralAvatar, loadGeneralBust } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralBust } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
 import type { EventModalModel, EventModalOption } from '../core/SeasonEventModalModel';
 import type { UISkinResolver } from '../core/UISkinResolver';
@@ -147,8 +148,15 @@ export class EventModalView {
         this._plate(card, layout.card.w, layout.card.h, 20, PAPER, PAPER_EDGE);
 
         if (model.generalId) {
-            this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
-                loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
+            const portrait = this._node(card, 'Portrait', layout.portrait);
+            const generalId = model.generalId;
+            this._picture(portrait, layout.portrait,
+                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)));
+        } else if (model.standInName) {
+            const stand = this._node(card, 'PortraitStandIn', layout.portrait);
+            this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
+            const name = this._label(stand, 'Name', { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, INK, true);
+            this._write(name, model.standInName, { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, HEADING_PX);
         }
         const heading = this._label(card, 'Heading', layout.heading, RED_INK, true);
         const textOnly = model.textOnly;

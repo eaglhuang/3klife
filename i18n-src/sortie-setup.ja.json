@@ -22,5 +22,8 @@
   "sortie.pick.clear": "外す",
   "sortie.pick.done": "完了",
   "sortie.pick.sort.recommend": "順：おすすめ",
-  "sortie.pick.sort.rank": "順：官位"
+  "sortie.pick.sort.rank": "順：官位",
+  "sortie.castHint.ultimate": "奥義：{0}",
+  "sortie.castHint.tactic": "戦法：{0}",
+  "sortie.castHint.none": "使える技がありません"
 }

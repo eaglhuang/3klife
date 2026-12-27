@@ -76,7 +76,7 @@ export const LOBBY_BASE_NODE_NAMES: ReadonlySet<string> = new Set([
 
 /** 節點是否為會蓋住大廳的面板（含全畫面頁） */
 export function isLobbyPanelNode(name: string): boolean {
-    return FULLSCREEN_PAGE_NODE_NAMES.has(name) || LOBBY_PANEL_NODE_NAMES.has(name) || isUxPageNodeName(name);
+    return name === STREET_PAGE_NODE || FULLSCREEN_PAGE_NODE_NAMES.has(name) || LOBBY_PANEL_NODE_NAMES.has(name) || isUxPageNodeName(name);
 }
 
 /**
@@ -100,8 +100,11 @@ export function isLobbyPanelOpen(children: ReadonlyArray<NamedActiveNode>): bool
 /** 名字以 Page 結尾、其實是蓋在大廳上的窗：日報（當子頁會自己把自己關掉）、頓悟小卡 */
 const PAGE_NAMED_POPUPS: ReadonlySet<string> = new Set(['DailyDispatchPage', 'EpiphanyCardPage']);
 
+/** 大街整層（LifeStreetEntry 掛的節點名），關閉時整個銷毀 */
+const STREET_PAGE_NODE = 'StreetLayer';
+
 export function isLobbySubpageNode(name: string): boolean {
-    return !PAGE_NAMED_POPUPS.has(name) && (FULLSCREEN_PAGE_NODE_NAMES.has(name) || /(Page|Pages)$/.test(name));
+    return !PAGE_NAMED_POPUPS.has(name) && (name === STREET_PAGE_NODE || FULLSCREEN_PAGE_NODE_NAMES.has(name) || /(Page|Pages)$/.test(name));
 }
 
 export function isLobbySubpageOpen(children: ReadonlyArray<NamedActiveNode>): boolean {

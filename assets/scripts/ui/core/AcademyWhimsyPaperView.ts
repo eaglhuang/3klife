@@ -5,6 +5,7 @@
  * 排布全用錨點與相對比例（0～1，相對父容器），不寫死像素，日後橫式、直式都能用同一份資料。
  * 文字來自 academy-whimsy-config.json；之後上 i18n 時把 texts 換成語系鍵即可。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import type { AcademyWhimsyConfig, WhimsyChoice, WhimsyEntry } from '../../core/systems/nurture/AcademyWhimsy';
 
 /** 相對父容器的矩形：中心錨點 (cx, cy) 與寬高 (w, h)，皆 0～1 */
@@ -43,7 +44,7 @@ export function buildWhimsyPaperViewState(entry: WhimsyEntry, cfg: AcademyWhimsy
         panel: WHIMSY_PAPER_PANEL,
         title: cfg.texts.popupTitle,
         categoryLabel: cfg.categories[entry.category],
-        guideLine: cfg.texts.amiIntro,
+        guideLine: hideUnmetAmi(cfg.texts.amiIntro),
         paperText: entry.paper,
         adultLine: entry.adult,
         buttons: [

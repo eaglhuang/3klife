@@ -96,6 +96,7 @@
     "lvbu": {
       "rulerName": "呂布",
       "archetype": "MILITARIST",
+      "warAnyway": true,
       "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10, "benevolence": 20, "domestic": 15, "talent": 25, "grudge": 55 },
       "favoriteActions": ["war", "beauty_show", "trade"],
       "dislikedActions": ["diplomacy", "domestic"],
@@ -116,6 +117,7 @@
     "dongzhuo": {
       "rulerName": "董卓",
       "archetype": "MILITARIST",
+      "warAnyway": true,
       "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15, "benevolence": 5, "domestic": 20, "talent": 40, "grudge": 80 },
       "favoriteActions": ["beauty_show", "war", "gift"],
       "dislikedActions": ["summit", "diplomacy"],

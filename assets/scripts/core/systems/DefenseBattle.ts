@@ -11,7 +11,7 @@
  * 數值放 data/defense-battle.json，調數值不用動程式。
  *
  * 守城張力（使用者 11/21 裁決，PROG-2-9429）：
- *   - 敵方工兵活著就遠程投石，每隊每回合扣我方城寨 engineerBombardDamage（預設 12）。
+ *   - 敵方工兵活著就遠程投石，每隊每回合扣我方城寨 engineerBombardDamage（預設 7）。
  *   - 來攻主將留在後方本陣不前進（玩家仍可打過去擊殺提早獲勝）。
  *   - 敵方每回合補派最多 engineerReinforcePerTurn 隊工兵（預設 1），派到我方部隊最少的路。
  *
@@ -39,17 +39,22 @@ export interface DefenseBattleConfig {
     defeatMoraleDelta: number;
     /** 大敗人口損失比例（0～1；PROG-2-9431） */
     routPopulationLossRatio: number;
+    /** 天下戰事守城戰輸了扣現有軍糧的比例（0～1）與上限 */
+    lordWarFoodLossRatio: number;
+    lordWarFoodLossMax: number;
 }
 
 export const DEFAULT_DEFENSE_BATTLE: Readonly<DefenseBattleConfig> = Object.freeze({
     turnLimit: 12,
     moraleOnVictory: 2,
-    engineerBombardDamage: 12,
+    engineerBombardDamage: 7,
     engineerReinforcePerTurn: 1,
     engineerReinforceMax: 5,
     fortressMaxHp: FORTRESS_MAX_HP,
     defeatMoraleDelta: MORALE_DELTA.defenseDefeat,
     routPopulationLossRatio: DEFENSE_ROUT_POPULATION_LOSS,
+    lordWarFoodLossRatio: 0.15,
+    lordWarFoodLossMax: 200,
 });
 
 function positiveInt(value: unknown): number | null {
@@ -86,6 +91,8 @@ export function parseDefenseBattleConfig(raw: unknown): DefenseBattleConfig {
         fortressMaxHp: positiveInt(src.fortressMaxHp) ?? DEFAULT_DEFENSE_BATTLE.fortressMaxHp,
         defeatMoraleDelta: nonPositiveInt(src.defeatMoraleDelta) ?? DEFAULT_DEFENSE_BATTLE.defeatMoraleDelta,
         routPopulationLossRatio: unitRatio(src.routPopulationLossRatio) ?? DEFAULT_DEFENSE_BATTLE.routPopulationLossRatio,
+        lordWarFoodLossRatio: unitRatio(src.lordWarFoodLossRatio) ?? DEFAULT_DEFENSE_BATTLE.lordWarFoodLossRatio,
+        lordWarFoodLossMax: nonNegativeInt(src.lordWarFoodLossMax) ?? DEFAULT_DEFENSE_BATTLE.lordWarFoodLossMax,
     };
 }
 

@@ -153,6 +153,14 @@ export function uxTextWidth(text: string, size: number): number {
 
 export const UX_LINE = 1.45;
 
+/**
+ * 英文等拉丁字長句：單行縮字會低於原字級 floor 倍時改成可換行。
+ * 含中日韓字（含全形標點）一律回 false，那些語系的版面維持原樣。
+ */
+export function uxNeedsLatinWrap(text: string, size: number, width: number, floor = 0.8): boolean {
+    return !/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(text) && uxTextWidth(text, size) * floor > width;
+}
+
 /** 按鈕內側留白（設計單位）：直式 12、橫式 28；畫按鈕字與版面算寬度共用這一份 */
 export const UX_BUTTON_PAD = { portrait: 12, landscape: 28 } as const;
 /** 按鈕標籤可用寬度（扣掉內距）；UxPainter 與版面計算都用這個 */

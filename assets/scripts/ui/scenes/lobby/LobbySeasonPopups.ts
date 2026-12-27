@@ -3,6 +3,7 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields stay on LobbyScene and are reached through
  * LobbySeasonPopupsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
+import { lobbyPopupBudget } from '../../../core/systems/LobbyAutoPopupBudget';
 import { rebuildOnRotate } from '../../core/OrientationSceneReload';
 import { Node, UITransform, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -20,7 +21,7 @@ import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../../co
 import { chronicleCardHeightFor } from '../../core/SeasonChronicleLayout';
 import { peekOrientation } from '../../core/OrientationManager';
 import { SeasonPassController } from '../../core/SeasonPassController';
-import { digestText, SEASON_DIGEST_TEXTS } from '../../components/mind/SeasonDigestView';
+import { digestText, SEASON_DIGEST_TOASTS } from '../../components/mind/SeasonDigestView';
 import type { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
@@ -84,6 +85,9 @@ export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Prom
 export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
     ctx.mindPanel?.refresh();
     // The modal queue opens it and puts it on top when its turn comes
+    const event = services().session.pendingSeasonEvent;
+    // 過季就沒了、又要玩家決定：一定出，照算名額
+    if (event) lobbyPopupBudget.force('seasonEvent');
     ctx.seasonEventPopup?.tryOpen();
 }
 
@@ -146,6 +150,7 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         fileSeasonDigest(ctx, null);
         return;
     }
+    if (!lobbyPopupBudget.take('chronicle')) { fileSeasonDigest(ctx, null); return; }
     chronicleCarry.pending = true;
     chronicleManual.pending = false;
     popup.open();
@@ -183,7 +188,7 @@ export function fileSeasonDigest(ctx: LobbySeasonPopupsContext, missionReport: {
     if (session.fileSeasonDigest(notes) === 0) return;
     void session.save().catch(() => undefined);
     ctx.mindPanel?.refresh();
-    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), SEASON_DIGEST_TEXTS.toast), duration: 4 });
+    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), (missionReport?.settled ? SEASON_DIGEST_TOASTS.withMission : SEASON_DIGEST_TOASTS.report)), duration: 4, lobby: true });
 }
 
 /** 季度通行證面板（ECO-13 Mock，PROG-2-2197） */

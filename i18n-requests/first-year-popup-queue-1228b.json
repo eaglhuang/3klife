@@ -1,0 +1,10 @@
+{
+  "task": "first-year-popup-queue-1228b",
+  "requests": [
+    {"key": "story.first_year_meet.group_note", "zhTW": "每人交情 +10", "screen": "lobby", "maxWidth": 10, "note": "春末合併相遇頁小字"},
+    {"key": "story.first_year_meet.group_ok", "zhTW": "很高興認識各位", "screen": "lobby", "maxWidth": 10, "note": "春末合併相遇頁收下鈕"},
+    {"key": "ui.opening.showcase.heading_first_year", "zhTW": "六位少年，今年跟著你", "screen": "opening", "maxWidth": 14, "note": "新流程開場登場頁標題"},
+    {"key": "ui.opening.showcase.btn_first_year", "zhTW": "開始第一年", "screen": "opening", "maxWidth": 8, "note": "新流程開場登場頁按鈕"},
+    {"key": "ui.first_year.reward_quiet", "zhTW": "本次獎勵已入帳", "screen": "lobby", "maxWidth": 10, "note": "連跳超過上限時改出的提示"}
+  ]
+}

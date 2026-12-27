@@ -23,5 +23,6 @@
   "ui.reward.title.exchange": "兌換完成",
   "ui.reward.source.exchange": "教官兌換到手",
   "gacha.support.rates.exchange.open": "每累計 200 抽可換一張自選 SSR，可重複",
-  "ui.support_exchange.unavailable": "現在無法兌換，請稍後再試"
+  "ui.support_exchange.unavailable": "現在無法兌換，請稍後再試",
+  "gacha.support.rates.exchange.every": "每累計 {0} 抽可換一張自選 SSR，可重複"
 }

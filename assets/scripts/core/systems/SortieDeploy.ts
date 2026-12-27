@@ -15,6 +15,7 @@
  * Unity 對照：像 RTS 的 SupplyManager（ScriptableObject 存表、純 C# class 管帳），
  * 戰場 MonoBehaviour 只呼叫 TryDeploy()/OnUnitDied()，不自己算資源。
  */
+import { TALLY_RARITY_BONUS } from './TallyRarityBonus';
 import { BASIC_DEPLOY_FOOD_COST, BASIC_MILITIA_FOOD_COST, BASIC_MILITIA_TROOP_COST, BASIC_UNIT_TROOP_COST, shownDeployCost } from './BasicTroopRules';
 import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
 import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
@@ -92,6 +93,12 @@ export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
  * 不帶虎符的部署（含委任代打、普通兵改派）走兵種表 UNIT_TROOP_COST。
  */
 export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
+
+/** 虎符出場軍勢；稀有度倍率開啟時 SSR／UR 與 SR 同價 */
+export function tallyTroopCostOf(quality: string): number {
+    if (TALLY_RARITY_BONUS.enabled && (quality === 'SSR' || quality === 'UR')) return TALLY_TROOP_COST.SR;
+    return TALLY_TROOP_COST[quality] ?? TALLY_TROOP_COST.R;
+}
 
 /** 參謀官 / 後勤官上限（戰場部署 §F） */
 export const STRATEGIST_TACTIC_CAP_MAX = 30;
@@ -351,7 +358,7 @@ export function getDeployCost(request: DeployRequest, basicCost = false): Deploy
     }
     if (request.tally) {
         return {
-            troopCost: TALLY_TROOP_COST[request.tally.quality] ?? TALLY_TROOP_COST.R,
+            troopCost: tallyTroopCostOf(request.tally.quality),
             foodCost: getTallyGrainCost(request.tally.quality, request.tally.star),
             isElite: true,
         };
@@ -359,7 +366,7 @@ export function getDeployCost(request: DeployRequest, basicCost = false): Deploy
     const code = troopCodeOf(request.troopType) ?? 'INFANTRY';
     return {
         troopCost: request.tallyTier
-            ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
+            ? tallyTroopCostOf(request.tallyTier)
             : troopTable[code] ?? troopTable.INFANTRY,
         foodCost: foodTable[code] ?? foodTable.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),

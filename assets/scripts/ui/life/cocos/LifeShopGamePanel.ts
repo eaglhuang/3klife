@@ -16,6 +16,7 @@ import {
 } from '../LifeShopGameLogic';
 import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
 import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
 import { centeredPanel } from '../LifePortraitLayout';
 import { ShopGameExit } from '../LifeShopGameExit';
 import type { Translate } from './LifePanelView';
@@ -682,6 +683,8 @@ export class LifeShopGamePanel extends Component {
                 // 次數用完＝純玩玩：與練習面板同一套說明（沒有熟練度、沒有獎勵），缺譯時顯示中文
                 this.resultGainLb.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');
                 this.resultNoteLb.string = this.tf('life.practice.casual.note', '本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。');
+                const noteW = this.resultNoteLb.node.getComponent(UITransform)?.width ?? 0;
+                this.resultNoteLb.enableWrapText = noteW > 0 && uxNeedsLatinWrap(this.resultNoteLb.string, this.resultNoteLb.fontSize, noteW);
                 return;
             }
             this.resultGainLb.string = this.t('life.shop_game.result.refused');

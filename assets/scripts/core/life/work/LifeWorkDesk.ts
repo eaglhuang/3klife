@@ -2,6 +2,7 @@
  * LifeWorkDesk — 打工的唯一結算入口：檢查能不能打工 → 判定結果 → 發工錢 → 記次數、加技能經驗並存檔。
  * 純邏輯，不依賴 cc。每個場景建一個；畫面只要呼叫 work()，再照結果播動作、台詞與發事件。
  */
+import { GUILD_VENUE_ID, guildErrandDone } from './GuildErrand';
 import { isAdultId } from '../../systems/AdultGate';
 import type { EnergyLevel } from '../LifeEnergy';
 import { consumePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
@@ -23,6 +24,8 @@ export interface LifeWorkDeskPort {
     readonly quota: () => PracticeQuotaState;
     /** 寫回次數與經驗並存檔（session.commitLifeWork） */
     readonly commit: (generalId: string, skillId: string, exp: number, quota: PracticeQuotaState) => void;
+    /** 行會雜差（第一年）：silver 回 null＝不開放；pay 付家族銀兩 */
+    readonly errand?: { readonly silver: () => number | null; readonly pay: (silver: number) => boolean };
 }
 
 export interface LifeWorkRequest {
@@ -57,8 +60,13 @@ export class LifeWorkDesk {
         return { perGeneralPerSeason: n, protagonistPerSeason: n };
     }
 
+    private errandSilver(): number | null {
+        return this.port.errand?.silver() ?? null;
+    }
+
     /** 這位武將本季還能打工幾次（不指定店＝用全域上限） */
     public left(generalId: string, seasonKey: string, venueId?: string): number {
+        if (venueId === GUILD_VENUE_ID && guildErrandDone(this.port.quota(), seasonKey)) return 0;
         const limits = this.limitsOf(venueId ?? '');
         return practiceRemaining(this.port.quota(), seasonKey, generalId, limits);
     }
@@ -67,9 +75,11 @@ export class LifeWorkDesk {
     public blockOf(req: LifeWorkRequest): LifeWorkBlock | null {
         const id = req.worker.generalId;
         if (!workJobOf(req.venueId, this.file) || !id) return 'no_job';
+        const errand = req.venueId === GUILD_VENUE_ID;
+        if (errand && this.errandSilver() === null) return 'no_job';
         // 未成年不能進酒館打工
         if (req.venueId === 'mkt_tavern' && !isAdultId(id)) return 'no_job';
-        if (!this.port.purse.ready) return 'closed';
+        if (!errand && !this.port.purse.ready) return 'closed';
         if (this.port.isBusy(id)) return 'busy';
         if (req.energy === 'exhausted') return 'tired';
         return this.left(id, req.seasonKey, req.venueId) > 0 ? null : 'quota';
@@ -97,9 +107,14 @@ export class LifeWorkDesk {
         const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file, forced);
         const id = req.worker.generalId;
         if (!result) return { ok: false, reason: 'no_job' };
-        if (!this.port.purse.earn(id, result.gold)) return { ok: false, reason: 'closed' };
-        this.port.commit(id, result.skillId, result.exp, consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state);
-        return { ok: true, result, left: this.left(id, req.seasonKey, req.venueId) };
+        const silver = req.venueId === GUILD_VENUE_ID ? this.errandSilver() : null;
+        const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
+        if (!paid) return { ok: false, reason: 'closed' };
+        let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
+        // 雜差整隊每季一次：另記一筆店的次數
+        if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
+        this.port.commit(id, result.skillId, result.exp, quota);
+        return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
     }
 }
 

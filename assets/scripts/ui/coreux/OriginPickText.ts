@@ -7,7 +7,7 @@ import copyRaw from '../../../resources/data/origin/origin-region-copy.json';
 import { uxText, type UxLookup } from './UxText';
 
 export interface OriginRegionCopy {
-    readonly regions: Readonly<Record<string, { intro: string; famous: string; scene: string }>>;
+    readonly regions: Readonly<Record<string, { intro: string; famous: string; scene: string; special: string; trouble: string; play: string }>>;
     readonly origins: Readonly<Record<string, { scene: string; picker: string; line: string; line2?: string; intro?: string; slip?: string }>>;
 }
 
@@ -38,11 +38,17 @@ const FLOW_TEXT: Record<string, string> = {
 
 export type OriginPickT = (key: string, ...args: string[]) => string;
 
-/** 查表順序：四語系檔 → 本檔備援 → 各州／出身文案檔 → 原鍵（缺譯顯示中文，不顯示鍵） */
-export function originPickText(lookup?: UxLookup): OriginPickT {
+const BIRTH_KEY = /^ui\.origin\.region\.[a-z]+\.(special|trouble|play)$/;
+
+/**
+ * 查表順序：四語系檔 → 本檔備援 → 各州／出身文案檔 → 原鍵（缺譯顯示中文，不顯示鍵）。
+ * 例外：出生城三行介紹。birthReady 回 false（目前語系還沒翻）就回空字串，畫面維持原本的介紹，不露繁中。
+ */
+export function originPickText(lookup?: UxLookup, birthReady?: (key: string) => boolean): OriginPickT {
     const flow = uxText(FLOW_TEXT, lookup);
     return (key, ...args) => {
         if (key in FLOW_TEXT) return flow(key, ...args);
+        if (birthReady && BIRTH_KEY.test(key) && !birthReady(key)) return '';
         const found = lookup ? lookup(key, ...args) : key;
         if (found && found !== key) return found;
         const fallback = copyFallback(key);
@@ -51,8 +57,8 @@ export function originPickText(lookup?: UxLookup): OriginPickT {
 }
 
 function copyFallback(key: string): string | null {
-    let m = /^ui\.origin\.region\.([a-z]+)\.(intro|famous)$/.exec(key);
-    if (m) return ORIGIN_REGION_COPY.regions[m[1]]?.[m[2] as 'intro' | 'famous'] ?? null;
+    let m = /^ui\.origin\.region\.([a-z]+)\.(intro|famous|special|trouble|play)$/.exec(key);
+    if (m) return ORIGIN_REGION_COPY.regions[m[1]]?.[m[2] as 'intro' | 'famous' | 'special' | 'trouble' | 'play'] ?? null;
     m = /^ui\.origin\.([a-z-]+)\.(picker|line)$/.exec(key);
     if (m) return ORIGIN_REGION_COPY.origins[m[1]]?.[m[2] as 'picker' | 'line'] ?? null;
     return null;

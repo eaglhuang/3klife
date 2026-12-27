@@ -69,3 +69,9 @@ export function openingLetterTextHeight(paragraphs: readonly string[], widthCss:
     const lines = paragraphs.reduce((sum, p) => sum + Math.max(1, Math.ceil(textWidth(p, OPENING_LETTER_PAGE.body) / usable)), 0);
     return (lines + Math.max(0, paragraphs.length - 1) + 1) * OPENING_LETTER_PAGE.line;
 }
+
+/** 第一年：信的最後一段換成定稿結尾（不接趣味台詞，結尾就停在「推開大門」） */
+export function firstYearOpeningLetterBody(body: string, ending: string): string {
+    const paragraphs = splitLetterParagraphs(body);
+    return [...paragraphs.slice(0, -1), ending].join('\n\n');
+}

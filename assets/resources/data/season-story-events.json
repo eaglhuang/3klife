@@ -4,6 +4,6 @@
   "enabled": false,
   "events": [
     { "id": "story_cl03", "clueId": "CL-03", "year": 6, "season": 4, "generalIds": ["zhang-fei"], "titleKey": "ui.season_story.cl03.title", "bodyKey": "ui.season_story.cl03.body" },
-    { "id": "story_cl63", "clueId": "CL-63", "year": 8, "season": 4, "generalIds": [], "titleKey": "ui.season_story.cl63.title", "bodyKey": "ui.season_story.cl63.body" }
+    { "id": "story_cl63", "clueId": "CL-63", "year": 8, "season": 4, "generalIds": [], "titleKey": "ui.season_story.cl63.title", "bodyKey": "ui.season_story.cl63.body", "femaleBodyKey": "ui.season_story.cl63.body_f", "pick": "closest-friend" }
   ]
 }

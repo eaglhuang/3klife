@@ -23,5 +23,6 @@
   "ui.reward.title.exchange": "交換完了",
   "ui.reward.source.exchange": "教官交換で獲得",
   "gacha.support.rates.exchange.open": "200回ごとに選んだSSR1枚と交換可（何度でも）",
-  "ui.support_exchange.unavailable": "今は交換できません。後でもう一度"
+  "ui.support_exchange.unavailable": "今は交換できません。後でもう一度",
+  "gacha.support.rates.exchange.every": "{0}回ごとに選んだSSR1枚と交換可（何度でも）"
 }

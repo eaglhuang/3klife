@@ -14,7 +14,8 @@
  */
 import { SpriteFrame, Texture2D, type Node } from 'cc';
 import type { CutinConfig } from '../../shared/cutin/cutinCore';
-import { bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
+import { avatarPlaceholderPath, bustCandidates, generalArtCandidates, isFemaleGender, portraitCandidates } from '../../core/systems/GeneralArtPaths';
+import { generalGenderOf } from '../../ui/core/GeneralAvatarLoader';
 import {
   CUTIN_HARD_TIMEOUT_MS, CUTIN_INDEX_PATH, CUTIN_LOAD_TIMEOUT_MS, CutinReplayTracker, PLACEHOLDER_CUTIN_ENABLED,
   PLACEHOLDER_CUTIN_IMAGE_KEY, PLACEHOLDER_CUTIN_TEXT, buildPlaceholderCutinConfig, cutinConfigPath, cutinFileKey, cutinImagePath, cutinIndexHas,
@@ -51,6 +52,8 @@ export interface UltCutinDirectorDeps {
   abort?: () => void;
   /** 產生暫代圖的底圖（預設：執行期產生的純色貼圖，不佔任何 resources 檔案） */
   makePlaceholderFrame?: () => SpriteFrame | null;
+  /** 武將是不是女性（缺圖退路用）；預設查名冊性別 */
+  isFemale?: (generalId: string) => Promise<boolean>;
   loadTimeoutMs?: number;
   hardTimeoutMs?: number;
   warn?: (message: string) => void;
@@ -99,7 +102,7 @@ function makeSilhouetteFrame(): SpriteFrame | null {
 }
 
 /** 暫代圖的人物圖來源：半身像優先，沒有再用全身立繪 */
-type BustPick = { frame: SpriteFrame; source: 'bust' | 'portrait' };
+type BustPick = { frame: SpriteFrame; source: 'bust' | 'portrait' | 'chibi' };
 
 export class UltCutinDirector {
   private index: CutinIndex | null | undefined;
@@ -207,10 +210,10 @@ export class UltCutinDirector {
     const bust = await awaitWithTimeout<BustPick | null>(this.ensureBust(generalId), this.deps.loadTimeoutMs ?? CUTIN_LOAD_TIMEOUT_MS, null,
       { label: `ult-cutin:bust:${generalId}`, warn: (m) => this.warn(m) });
     if (token.cancelled || !parent.isValid) return 'unplayable';
-    const silhouette = bust ? null : await this.ensureSilhouette();
+    const silhouette = bust ? null : await this.ensureSilhouette(await this.isFemale(generalId));
     if (token.cancelled || !parent.isValid) return 'unplayable';
     const frame = bust?.frame ?? silhouette ?? this.getPlaceholderFrame();
-    const artLabel = bust ? (bust.source === 'bust' ? '半身像' : '立繪') : '剪影';
+    const artLabel = bust ? (bust.source === 'bust' ? '半身像' : bust.source === 'chibi' ? 'Q 版' : '立繪') : '剪影';
     if (!frame) return 'unplayable';
     const name = opts.generalName?.trim() || generalId;
     if (placeholderCutinRegistry.note(generalId, name)) {
@@ -246,6 +249,7 @@ export class UltCutinDirector {
         { source: 'bust', paths: bustCandidates(generalId) },
         { source: 'portrait', paths: portraitCandidates(generalId) },
       ];
+      if (await this.isFemale(generalId)) sources.push({ source: 'chibi', paths: generalArtCandidates(generalId, 'chibi') });
       for (const { source, paths } of sources) {
         for (const path of paths) {
           try {
@@ -263,7 +267,11 @@ export class UltCutinDirector {
   }
 
   /** 沒有半身像時的剪影：先用既有 fallback 資源；載不到回 null（呼叫端改用程式繪製的剪影） */
-  private ensureSilhouette(): Promise<SpriteFrame | null> {
+  private ensureSilhouette(female: boolean): Promise<SpriteFrame | null> {
+    if (female) {
+      const load = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
+      return load(avatarPlaceholderPath('女')).then((frame) => frame ?? null, () => null);
+    }
     if (!this.silhouette) {
       const loadFrame = this.deps.loadSpriteFrame ?? ((path: string) => services().resource.loadSpriteFrame(path));
       this.silhouette = loadFrame(SILHOUETTE_FALLBACK_PATH).then(
@@ -272,6 +280,14 @@ export class UltCutinDirector {
       );
     }
     return this.silhouette;
+  }
+
+  private async isFemale(generalId: string): Promise<boolean> {
+    try {
+      return this.deps.isFemale ? await this.deps.isFemale(generalId) : isFemaleGender(await generalGenderOf(generalId));
+    } catch {
+      return false;
+    }
   }
 
   private getPlaceholderFrame(): SpriteFrame | null {

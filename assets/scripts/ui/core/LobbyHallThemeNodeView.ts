@@ -15,6 +15,7 @@ import { LOBBY_HALL_THEME_NODE_IDS, type LobbyHallThemeView } from './LobbyHallT
 import { BigImageCache } from '../../core/bigimage/BigImageCache';
 import { SpriteFrameBigImageLoader } from '../../core/bigimage/BigImageLoaderCc';
 import { HallBackgroundHolder } from './HallBackgroundHolder';
+import { registerExternalPool } from '../../core/systems/ResourceHubFinal';
 import { findUcufNode } from './UcufNodeLookup';
 
 export type SpriteFrameLoader = (path: string, done: (frame: SpriteFrame | null) => void) => void;
@@ -25,6 +26,11 @@ export const loadSpriteFrameFromResources: SpriteFrameLoader = (path, done) => {
 
 /** 大廳底圖（全螢幕大圖）：殿內與主背景共用同一個引用計數快取，離開大廳全放。 */
 const backgroundCache = new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 });
+registerExternalPool({
+    name: 'lobby-background', category: 'texture',
+    bytes: () => backgroundCache.stats().bytes,
+    trim: () => backgroundCache.purgeUnreferenced(),
+});
 const holders = new Set<HallBackgroundHolder<SpriteFrame>>();
 /** 正掛著底圖的節點 → 版面原本的圖：放圖前換回去（大廳去戰場時節點會停放，不能留著已釋放的圖） */
 const backgroundNodes = new Map<Node, SpriteFrame | null>();

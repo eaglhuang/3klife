@@ -3,5 +3,6 @@
   "battle.result.firstBattleTickets": "教官券 ×{0}，可以去教官池十连",
   "ui.battle.shield_granted.float": "护盾 +{0}",
   "ui.result.victory.exp.career": "功业 {n}",
-  "ui.result.victory.exp.career_gain": "功业 +{n}"
+  "ui.result.victory.exp.career_gain": "功业 +{n}",
+  "battle.log.season_gate_free_retry": "这一仗输了不扣任何东西，可以马上再打"
 }

@@ -1,0 +1,12 @@
+{
+  "task": "v65-resume-stuck",
+  "requests": [
+    {
+      "key": "ui.battle_resume.stuck",
+      "zhTW": "戰果還沒記好，請重新開啟遊戲，這一場可以接著打。",
+      "screen": "battle",
+      "maxWidth": 40,
+      "note": "Blocking notice with no buttons when saving the battle result hangs; calm, plain."
+    }
+  ]
+}

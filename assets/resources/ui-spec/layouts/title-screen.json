@@ -59,14 +59,6 @@
                     "textKey": "auto.title-screen.title-screen-span-1"
                   },
                   {
-                    "type": "label",
-                    "name": "TitleScreen_span_2",
-                    "text": "三國志・生存",
-                    "styleSlot": "auto.title-screen.titlescreen_span_2",
-                    "textKey": "auto.title-screen.title-screen-span-2",
-                    "active": false
-                  },
-                  {
                     "type": "panel",
                     "name": "TitleScreen_span_3",
                     "widget": {
@@ -91,13 +83,6 @@
                         "height": 57,
                         "text": "傳",
                         "styleSlot": "auto.title-screen.titlescreen_span_4"
-                      },
-                      {
-                        "type": "label",
-                        "name": "TitleScreen_span_5",
-                        "text": "生",
-                        "styleSlot": "auto.title-screen.titlescreen_span_5",
-                        "active": false
                       }
                     ]
                   }
@@ -135,14 +120,6 @@
                     "text": "THREE KINGDOMS · LEGACY",
                     "styleSlot": "auto.title-screen.titlescreen_span_6",
                     "textKey": "auto.title-screen.title-screen-span-6"
-                  },
-                  {
-                    "type": "label",
-                    "name": "TitleScreen_span_7",
-                    "text": "THREE KINGDOMS · SURVIVAL",
-                    "styleSlot": "auto.title-screen.titlescreen_span_7",
-                    "textKey": "auto.title-screen.title-screen-span-7",
-                    "active": false
                   }
                 ]
               },

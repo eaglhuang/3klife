@@ -117,7 +117,7 @@ export function previewSeasonBuyFromSnapshot(
     const candidates = input.candidates.map((c) => candidateWithDiscount(c, seasonDiscountPct));
     // 奧義（靜態表聯集呼叫端名單）與已學會（快照 learnedTactics）一律標不可買，預覽與實扣一致。
     const secretIds = [...ACADEMY_TACTIC_TIER_TABLE.secretTacticIds, ...input.secretIds];
-    const learnedIds = [...learnedIdsOfSnapshot(snapshot), ...(input.learnedIds ?? [])];
+    const learnedIds = [...Array.from(learnedIdsOfSnapshot(snapshot)), ...Array.from(input.learnedIds ?? [])];
     const vm = buildSeasonEndViewModel({
         ...input,
         candidates,

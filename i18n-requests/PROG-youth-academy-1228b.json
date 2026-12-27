@@ -1,0 +1,26 @@
+{
+  "task": "PROG-youth-academy-1228b",
+  "requests": [
+    {
+      "key": "ui.academy.first_year.youth_visit",
+      "zhTW": "{0}主動來找你，想進學府。",
+      "screen": "大廳導引卡（第二年春天）",
+      "maxWidth": 30,
+      "note": "劇情留位，台詞待劇情組填；{0}＝交情最深的少年名"
+    },
+    {
+      "key": "ui.academy.first_year.youth_visit_go",
+      "zhTW": "去學府",
+      "screen": "大廳導引卡按鈕",
+      "maxWidth": 6,
+      "note": "第二年春天"
+    },
+    {
+      "key": "ui.academy.first_year.youth_visit_later",
+      "zhTW": "晚點再說",
+      "screen": "大廳導引卡按鈕",
+      "maxWidth": 6,
+      "note": "第二年春天"
+    }
+  ]
+}

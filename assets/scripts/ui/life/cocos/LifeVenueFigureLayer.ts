@@ -10,7 +10,7 @@
  *  - 圖載入後水平夾在可見畫面內（左右各留 3%），影子與泡泡跟著新位置。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
-import { isAdultId } from '../../../core/systems/AdultGate';
+import { isAdultId, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { REST_POSE } from '../LifeMiniModel';
 import type { MiniStageActor } from './LifeMiniPlayer';
 import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
@@ -139,6 +139,7 @@ export class LifeVenueFigureLayer {
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
         const realIdOf = new Map(entries.map((e) => [e.id, e.sortKey]));
+        this.realIdOf = realIdOf;
         const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {}, (id) => isAdultId(realIdOf.get(id) ?? id));
         this.doings = doings;
         // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
@@ -679,10 +680,13 @@ export class LifeVenueFigureLayer {
     }
 
     /** 讓店內某人頭上冒一句話，seconds 秒後消失；新的一句會取代舊的。沒畫出來的人回 false */
+    private realIdOf = new Map<string, string | undefined>();
+
     public say(id: string, text: string, seconds = BUBBLE_SEC): boolean {
         const f = this.figures.get(id);
         const root = this.bubbleRoot;
-        if (!f || !root?.isValid || !text || this.quiet) return false;
+        // 店內小人泡泡的年齡閘
+        if (!f || !root?.isValid || !text || this.quiet || isLineBlockedFor(this.realIdOf.get(id) ?? id, text)) return false;
         this.clearBubble();
         const base = f.unit * 0.03;
         // 直拿縮成六成，但不小於 12 css px

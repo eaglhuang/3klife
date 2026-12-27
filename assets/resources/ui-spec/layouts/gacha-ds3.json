@@ -361,44 +361,6 @@
           },
           {
             "type": "panel",
-            "name": "GachaDs3_div_24",
-            "widget": {
-              "top": 0,
-              "left": 0,
-              "right": 600
-            },
-            "active": false,
-            "height": 56,
-            "layout": {
-              "type": "vertical",
-              "alignItems": "start",
-              "paddingTop": 0,
-              "paddingRight": 120,
-              "paddingBottom": 0,
-              "paddingLeft": 120
-            },
-            "skinSlot": "auto.gacha-ds3.gachads3_div_24",
-            "children": [
-              {
-                "type": "label",
-                "name": "GachaDs3_div_25",
-                "opacity": 0.6,
-                "text": "當前卡池",
-                "styleSlot": "auto.gacha-ds3.gachads3_div_25",
-                "textKey": "auto.gacha-ds3.gacha-ds3-div-25"
-              },
-              {
-                "type": "label",
-                "name": "PoolNameStripValue",
-                "id": "strip-name",
-                "text": "名將召喚",
-                "styleSlot": "auto.gacha-ds3.poolnamestripvalue",
-                "textKey": "auto.gacha-ds3.pool-name-strip-value"
-              }
-            ]
-          },
-          {
-            "type": "panel",
             "name": "BtnPoolPrev",
             "widget": {
               "left": 20,

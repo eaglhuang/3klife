@@ -93,7 +93,8 @@ export function createBadgeBatchLayersSuite(): TestSuite {
         assert.isTrue(src.includes('this.buildBadge(labelNode, GENERAL_PLATE_WIDTH, GENERAL_PLATE_HEIGHT, faction)'));
         // PROG-2-9718：改走 setCacheModeDeferred（固定外框的強制重排延後），仍是 BITMAP
         // PROG-2-10839：敵方地形小標也走同樣的延後 BITMAP 快取，所以是 4 處
-        assert.equals(4, src.split(', Label.CacheMode.BITMAP)').length - 1);
+        // 戰鬥標籤快取補齊：createBadgeSegment 統一設定、生命環字、SP 飄字各一處，共 7 處（見 BattleLabelCacheModes）
+        assert.equals(7, src.split(', Label.CacheMode.BITMAP)').length - 1);
         // 快取模式要在 SHRINK 之後才切，否則節點會先被縮成空字串的寬度
         const shrinkHp = src.indexOf('this.shrinkToFit(hpLabel);');
         assert.isTrue(shrinkHp > 0 && src.indexOf('for (const l of [typeLabel, hpLabel]) setCacheModeDeferred(l, Label.CacheMode.BITMAP);') > shrinkHp);
@@ -105,13 +106,14 @@ export function createBadgeBatchLayersSuite(): TestSuite {
         assert.isTrue(create > 0 && create < src.indexOf('const labelNode = new Node(`UnitLabel_${unit.id}`);'));
     });
 
-    suite.test('徽章底圖 400x240、不打包進動態圖集、不裁切', () => {
-        const meta = JSON.parse(read('assets/resources/sprites/battle/battle_badge_atlas.png.meta'));
+    suite.test('徽章單張 80x80、進戰場圖集（packable）、不裁切；底框九宮格 inset 30', () => {
+        const meta = JSON.parse(read('assets/resources/ui/battle-atlas/battle_badge_base.png.meta'));
         const sf = Object.values(meta.subMetas as Record<string, { importer: string; userData: Record<string, unknown> }>)
             .find(m => m.importer === 'sprite-frame')!;
-        assert.equals(400, sf.userData.width);
-        assert.equals(240, sf.userData.height);
-        assert.equals(false, sf.userData.packable);
+        assert.equals(80, sf.userData.width);
+        assert.equals(80, sf.userData.height);
+        assert.equals(true, sf.userData.packable);
+        assert.equals(30, sf.userData.borderTop);
         assert.equals('none', sf.userData.trimType);
     });
 

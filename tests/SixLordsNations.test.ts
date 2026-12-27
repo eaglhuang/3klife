@@ -20,7 +20,7 @@ function loadJson<T>(rel: string): T {
 
 export function createSixLordsNationsSuite(): TestSuite {
     const suite = new TestSuite('SixLordsNations');
-    const events = loadJson<{ nationSeats: Record<string, string>; nationColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json');
+    const events = loadJson<{ nationSeats: Record<string, string>; worldMapColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json');
     const provinces = loadJson<{ provinces: { id: string }[] }>('assets/resources/data/hall-map/han13-provinces.json').provinces;
     const personality = loadJson<{ nations: Record<string, unknown>; extraLords: Record<string, unknown>; nationProfileToArchetype: { nationProfile: string; nationIds: string[] }[] }>('assets/resources/data/world-stage/lord-personality.json');
 
@@ -48,7 +48,7 @@ export function createSixLordsNationsSuite(): TestSuite {
         const provinceIds = new Set(provinces.map((p) => p.id));
         for (const id of SIX) {
             assert.isTrue(provinceIds.has(events.nationSeats[id]), `${id} 根據地不是有效州`);
-            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(events.nationColors[id] ?? ''), `${id} 缺州色`);
+            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(events.worldMapColors[id] ?? ''), `${id} 缺州色`);
         }
         const oldSeats = new Set(OLD_EIGHT.map((id) => events.nationSeats[id]));
         const overlap = SIX.filter((id) => oldSeats.has(events.nationSeats[id]));

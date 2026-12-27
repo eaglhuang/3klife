@@ -341,7 +341,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -420,7 +420,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -499,7 +499,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -578,7 +578,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -657,7 +657,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -736,7 +736,7 @@
               "left": 6,
               "right": 6
             },
-            "height": 40,
+            "height": 48,
             "text": "",
             "styleSlot": "pow2.label.optSub"
           }
@@ -805,7 +805,8 @@
             },
             "height": 48,
             "text": "",
-            "styleSlot": "pow2.label.meta"
+            "styleSlot": "pow2.label.meta",
+            "fontSize": 35
           },
           {
             "type": "label",
@@ -831,7 +832,8 @@
             },
             "height": 70,
             "text": "",
-            "styleSlot": "pow2.label.meta"
+            "styleSlot": "pow2.label.meta",
+            "fontSize": 35
           },
           {
             "type": "label",
@@ -844,7 +846,8 @@
             },
             "height": 48,
             "text": "",
-            "styleSlot": "pow2.label.meta"
+            "styleSlot": "pow2.label.meta",
+            "fontSize": 35
           },
           {
             "type": "button",
@@ -863,7 +866,7 @@
                 "name": "ShopBuyLabel",
                 "id": "shopBuyLabel",
                 "widget": {
-                  "top": 14,
+                  "top": 8,
                   "left": 0,
                   "right": 0
                 },
@@ -876,11 +879,11 @@
                 "name": "ShopBuyPrice",
                 "id": "shopBuyPrice",
                 "widget": {
-                  "bottom": 12,
+                  "bottom": 10,
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 48,
                 "text": "",
                 "styleSlot": "pow2.label.primarySub"
               }

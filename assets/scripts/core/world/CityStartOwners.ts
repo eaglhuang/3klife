@@ -4,10 +4,10 @@
  * 開關 worldTableOn 預設關：關著時 worldTableView 回 null，各畫面走原本的程式。
  * Unity 對照：一份 ScriptableObject 開局表＋查詢函式。
  */
+import { previewSearch } from '../systems/PreviewUrl';
 import provinces from '../../../resources/data/hall-map/han13-provinces.json';
 import { cityZhFallback } from './CityZhNames';
 import table from '../../../resources/data/world-city-start-owner.v1.json';
-import cityProfiles from '../../../resources/data/city-profiles.provisional.json';
 import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
 
 export interface WorldTableView {
@@ -28,27 +28,15 @@ interface Table {
 
 const TABLE = table as unknown as Table;
 
-/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（預覽驗收用） */
+/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（只有預覽模式有效） */
 export function worldTableOn(): boolean {
     if (TABLE.worldTableOn === true) return true;
-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    return /[?&]worldTableOn=1(&|$)/.test(search);
+    return /[?&]worldTableOn=1(&|$)/.test(previewSearch());
 }
 
 /** 玩家的城：所在州的主城（playerCities 第一座）；州認不得時退回襄陽（同根據地的荊州退路） */
 export function homeCityId(seat: string): string {
     return TABLE.playerCities[seat]?.[0] ?? 'xiangyang';
-}
-
-/**
- * 各州主城裡還沒有自己城市資料（city-profiles）的城：這些城的市場物價暫用第一座城（洛陽）的資料。
- * 企劃把資料補進 city-profiles 後會自動從清單消失；清單空了就能拿掉暫代。
- */
-export function placeholderCityIds(
-    profiles: readonly { readonly cityId: string }[] = cityProfiles.cities,
-): string[] {
-    const known = new Set(profiles.map((c) => c.cityId));
-    return Object.keys(TABLE.playerCities).map(homeCityId).filter((id) => !known.has(id));
 }
 
 /** t 找不到鍵時回傳鍵本身或空字串，這裡一律退回中文 */
@@ -68,8 +56,26 @@ export function provinceName(seat: string, t: (key: string) => string): string {
     return zh ? named(t, `world.province.${seat}`, zh) : '';
 }
 
-/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主） */
-export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set()): WorldTableView {
+/** 開局表上的全部城 id */
+export function allCityIds(): string[] {
+    return Object.values(TABLE.cities).flatMap((cities) => Object.keys(cities));
+}
+
+let savedCities: Readonly<Record<string, { readonly ownerId: string }>> | null = null;
+
+/** 存檔有 worldCities 時交進來，畫面的城主以它為準；null＝照開局表 */
+export function setSavedWorldCities(cities: Readonly<Record<string, { readonly ownerId: string }>> | null): void {
+    savedCities = cities;
+}
+
+/**
+ * 全圖城主的唯一算法。每座城依序：存檔裡玩家擁有 → 已發生的戰事結果（captured）→ 存檔城主 → 開局表。
+ * fallen 是已滅亡的勢力（牠的城畫成無主）。州只照多數，玩家和別家同數時算別家（不因根據地把整州算玩家）。
+ */
+export function buildWorldTableView(
+    seat: string, fallen: ReadonlySet<string> = new Set(), saved: Readonly<Record<string, { readonly ownerId: string }>> | null = null,
+    captured: Readonly<Record<string, string>> = {},
+): WorldTableView {
     const mine = new Set(TABLE.playerCities[seat] ?? []);
     const changes = TABLE.seatChanges[seat] ?? {};
     const cityOwner: Record<string, string> = {};
@@ -78,22 +84,23 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = 
     for (const [province, cities] of Object.entries(TABLE.cities)) {
         const here: Record<string, number> = {};
         for (const [city, start] of Object.entries(cities)) {
-            const owner = mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start;
-            if (fallen.has(owner)) continue;
+            const held = saved?.[city]?.ownerId;
+            const owner = held === PLAYER_OWNER_ID ? held : captured[city] ?? held ?? (mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start);
+            if (owner === '' || fallen.has(owner)) continue;
             cityOwner[city] = owner;
             cityCount[owner] = (cityCount[owner] ?? 0) + 1;
             here[owner] = (here[owner] ?? 0) + 1;
         }
-        const top = Object.keys(here).sort((a, b) => here[b] - here[a] || (a < b ? -1 : 1))[0];
-        const win = province === seat && here[PLAYER_OWNER_ID] ? PLAYER_OWNER_ID : top;
-        if (win) provinceOwner[province] = win;
+        const last = (id: string): number => (id === PLAYER_OWNER_ID ? 1 : 0);
+        const top = Object.keys(here).sort((a, b) => here[b] - here[a] || last(a) - last(b) || (a < b ? -1 : 1))[0];
+        if (top) provinceOwner[province] = top;
     }
     return { cityOwner, provinceOwner, cityCount };
 }
 
 /** 開關關著回 null */
 export function worldTableView(seat: string, fallen?: ReadonlySet<string>): WorldTableView | null {
-    return worldTableOn() ? buildWorldTableView(seat, fallen) : null;
+    return worldTableOn() ? buildWorldTableView(seat, fallen, savedCities) : null;
 }
 
 /** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */
@@ -111,6 +118,18 @@ export function publishWorldTable(view: WorldTableView | null): WorldTableView |
 
 export function publishedWorldTable(): WorldTableView | null {
     return published;
+}
+
+/** 現在的城主表：地盤、城旗、資訊卡、戰事演出、季末推演都讀這一份 */
+export function currentWorldTable(seat: string, captured: Readonly<Record<string, string>> = {}): WorldTableView {
+    return published ?? buildWorldTableView(seat, new Set(), savedCities, captured);
+}
+
+/** 玩家現在真的擁有的城（主城還在手上就排第一） */
+export function playerCityIds(seat: string): string[] {
+    const owners = currentWorldTable(seat).cityOwner;
+    const home = homeCityId(seat);
+    return Object.keys(owners).filter((c) => owners[c] === PLAYER_OWNER_ID).sort((a, b) => Number(b === home) - Number(a === home));
 }
 
 /** 開關開著時，推演出來的「攻下／倒戈」和開局表對不上，不顯示；關著時原樣交回同一個陣列 */

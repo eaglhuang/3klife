@@ -17,7 +17,8 @@ import { currentScreenCssScale } from '../core/ReadableText';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { faceCropOf } from '../life/LifeActorHead';
-import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { GeneralArtView } from '../components/GeneralArtView';
@@ -338,6 +339,7 @@ export class UxPainter {
         this._clearArt(slot);
         const r = item.w / 2;
         slot.face.spriteFrame = null;
+        dropBorrow(slot.face.node);
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
         if (hide) { slot.g.clear(); slot.ring.clear(); }
         else { this._drawDisc(slot.g, r, true); this._drawRing(slot.ring, r, undefined); }
@@ -363,7 +365,7 @@ export class UxPainter {
         const same = (): boolean => slot.node.isValid && slot.gen === gen;
         const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
         const showAvatar = (): void => {
-            void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
+            void borrowInto(slot.face.node, () => (slot.square ? borrowGeneralAvatar(id, false) : borrowAvatarTalkHead(id))).then((frame) => {
                 if (!same()) return;
                 if (!frame) { if (!slot.hide) this._loadChibiFace(slot, id, same); return; }
                 if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
@@ -379,11 +381,15 @@ export class UxPainter {
 
     /** 沒有頭像圖的人：裁自己全身圖的臉（不借別人的圖）；另做一張 SpriteFrame，不動共用快取那張 */
     private _loadChibiFace(slot: HeadSlot, id: string, same: () => boolean): void {
-        void loadGeneralChibi(id).then((chibi) => {
-            if (!chibi || !same()) return;
-            const full = chibi.frame;
+        let path = '';
+        void borrowInto(slot.face.node, async () => {
+            const chibi = await borrowGeneralChibi(id);
+            path = chibi?.path ?? '';
+            return chibi;
+        }).then((full) => {
+            if (!full || !same()) return;
             const whole = full.rect;
-            const c = faceCropOf(chibi.path, whole.width, whole.height);
+            const c = faceCropOf(path, whole.width, whole.height);
             if (!c) return;
             const face = new SpriteFrame();
             face.packable = false;
@@ -473,6 +479,7 @@ export class UxPainter {
         this._clearArt(slot);
         slot.id = null;
         slot.face.spriteFrame = null;
+        dropBorrow(slot.face.node);
     }
 
     /** 學府圖示：圖載入成功才顯示圖；缺圖或還沒載入時顯示 miss 文字（沒給 miss 就留空） */
@@ -670,7 +677,7 @@ export class UxPainter {
         this._releaseHero(slot);
         slot.heroId = id;
         if (!id) return;
-        void loadGeneralPortrait(id).then((frame) => {
+        void borrowInto(slot.hero.node, () => borrowGeneralPortrait(id)).then((frame) => {
             if (!slot.node.isValid || slot.heroId !== id || !frame) return;
             slot.hero.spriteFrame = frame;
             if (slot.rect) this._placeHero(slot, slot.rect);
@@ -696,15 +703,11 @@ export class UxPainter {
         slot.hero.node.setPosition(x + w / 2 - item.x - item.w / 2, item.y + item.h / 2 - y - h / 2, 0);
     }
 
-    /**
-     * 只把自己的 Sprite 指向空，不對立繪快取呼叫 releaseAsset：
-     * loadGeneralPortrait 與大廳主將、立繪展示等共用同一個快取 key，沒有逐使用者的引用計數，
-     * 這裡若釋放，會把別處仍掛著的 SpriteFrame 銷毀（PROG-2-12481，大廳主將貼圖變 null、主迴圈凍結）。
-     * 快取交給 ResourceManager 既有的 LRU 管理。
-     */
+    /** 只還自己借的那一份；別處借著同一張（大廳主將等）不受影響（PROG-2-12481 逐持有者計數） */
     private _releaseHero(slot: ImageSlot): void {
         slot.heroId = '';
         slot.hero.spriteFrame = null;
+        dropBorrow(slot.hero.node);
     }
 
     private _releaseImage(slot: ImageSlot): void {

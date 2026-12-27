@@ -1,0 +1,61 @@
+{
+  "_note": "總PM：寫成「每天同一時辰」的句子先略過、不刪，之後重寫再放回。所有年份、所有存檔都略過；原句留在原檔。",
+  "sources": {
+    "dialogue/npc-pool/innkeeper": {
+      "zh-TW": [
+        "街口賣豆腐的又在吆喝了，每天這個時辰準時，比更鼓還準。"
+      ],
+      "zh-CN": [
+        "街口卖豆腐的又在吆喝了，每天这个时辰准时，比更鼓还准。"
+      ],
+      "en": [
+        "The tofu seller at the corner is hollering again. Same hour every day, more reliable than the night drum."
+      ],
+      "ja": [
+        "通りの角の豆腐屋がまた呼び込みを始めたな。毎日この時刻ぴったりで、時の太鼓よりよっぽど正確だぜ。"
+      ]
+    },
+    "dialogue/npc-pool/storyteller": {
+      "zh-TW": [
+        "那邊挑擔的大哥走過，每天都是這個時辰，準得很。"
+      ],
+      "zh-CN": [
+        "那边挑担的大哥走过，每天都是这个时辰，准得很。"
+      ],
+      "en": [
+        "There goes the porter from over there. Same hour every day, right on time."
+      ],
+      "ja": [
+        "あっちの天秤棒のお兄さんが通っていくね。毎日この時刻で、ぴったりなんだ。"
+      ]
+    },
+    "dialogue/npc-pool/gate_guard": {
+      "zh-TW": [
+        "你好，城門每天這個時辰都是這樣，沒什麼特別的事。"
+      ],
+      "zh-CN": [
+        "你好，城门每天这个时辰都是这样，没什么特别的事。"
+      ],
+      "en": [
+        "Hello there. The gate's always like this around this hour, nothing special going on."
+      ],
+      "ja": [
+        "どうも。城門は毎日この時間はこんな感じで、特に変わったことはないですよ。"
+      ]
+    },
+    "lobby-lines/idle": {
+      "zh-TW": [
+        "窗外那隻鳥每天同一個時辰來，比好多人都準時。"
+      ],
+      "zh-CN": [
+        "窗外那只鸟每天同一个时辰来，比好多人都准时。"
+      ],
+      "en": [
+        "That bird outside the window shows up at the same hour every day. More punctual than half the people I know."
+      ],
+      "ja": [
+        "窓の外の鳥、毎日同じ時刻に来るんですよ。下手な人間よりよっぽど時間に正確です。"
+      ]
+    }
+  }
+}

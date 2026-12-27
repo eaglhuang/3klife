@@ -73,5 +73,10 @@
   "life.week.opening_roommates_02.end.warm_roommates.title": "家族みたいになる仲間",
   "life.week.common.drink_invite.she": "酒に誘う",
   "life.week.common.go_along.she": "付き合う",
-  "life.week.common.drink_pull.she": "飲ませる"
+  "life.week.common.drink_pull.she": "飲ませる",
+  "story.first_year_meet.title": "大通りの出会い",
+  "story.first_year_meet.ok": "よろしくね",
+  "story.first_year_meet.note": "親しさ +{0}",
+  "story.first_year_meet.fallback": "はじめまして。よろしくね。",
+  "ui.life_week.says": "{0}「{1}」"
 }

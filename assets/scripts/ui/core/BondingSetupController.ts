@@ -66,7 +66,7 @@ import {
     EP_BASE,
     epGradeLetter,
 } from '../../core/systems/BreedingSystem';
-import { HOUSEHOLD_BREED_KEY, HOUSEHOLD_BREED_TEXT } from '../../core/systems/AdultGate';
+import { HOUSEHOLD_BREED_KEY, HOUSEHOLD_BREED_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT } from '../../core/systems/AdultGate';
 import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
 
 export const BLOCK_REASON_TEXT: Record<BreedingBlockReason, string> = {
@@ -125,6 +125,8 @@ export interface BondingView {
 
 export interface BondingSetupDeps {
     roster: { getAll(): GeneralConfig[] };
+    /** 有沒有帶隊主將；沒有時不講「當家未滿 18」。未提供＝有 */
+    hasHead?: () => boolean;
     /** 名士批語（BRD-09）：已解鎖名士的方向性批語；未提供時不顯示批語 */
     sageRemarks?: (fatherId: string, motherId: string) => SageRemark[];
     /** 求籤令數量（ORAC-05）；未提供時顯示 ×0 */
@@ -190,8 +192,9 @@ export class BondingSetupController {
 
     private _blockText(reason: BreedingBlockReason): string {
         if (reason !== 'household-underage') return BLOCK_REASON_TEXT[reason];
-        const found = this._deps.text?.(HOUSEHOLD_BREED_KEY);
-        return found && found !== HOUSEHOLD_BREED_KEY ? found : HOUSEHOLD_BREED_TEXT;
+        const [key, text] = this._deps.hasHead?.() === false ? [HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT] : [HOUSEHOLD_BREED_KEY, HOUSEHOLD_BREED_TEXT];
+        const found = this._deps.text?.(key);
+        return found && found !== key ? found : text;
     }
 
     private _t(key: string, ...args: string[]): string {

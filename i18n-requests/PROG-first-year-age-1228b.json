@@ -1,0 +1,47 @@
+{
+  "task": "PROG-first-year-age-1228b",
+  "requests": [
+    {
+      "key": "life.work.errand.pay",
+      "zhTW": "{0}領到工錢 {1} 銀兩，收進家裡",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
+    },
+    {
+      "key": "life.work.errand.enter.left",
+      "zhTW": "打工賺錢\n工錢{0}銀兩 剩{1}次",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
+    },
+    {
+      "key": "life.work.errand.enter.nobody",
+      "zhTW": "打工賺錢 工錢{0}銀兩\n要有家臣在店裡",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
+    },
+    {
+      "key": "ui.mission.block.underage",
+      "zhTW": "還不到能接的年紀",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
+    },
+    {
+      "key": "year1.first.learn.errand_guild",
+      "zhTW": "到公會打工，或到店裡學一次手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔；取代同名不帶 _guild 的舊鍵"
+    },
+    {
+      "key": "year1.first.work.summer_guild",
+      "zhTW": "夏天練成一次手藝，或到公會打工",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔；取代同名不帶 _guild 的舊鍵"
+    }
+  ]
+}

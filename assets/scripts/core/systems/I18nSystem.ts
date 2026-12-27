@@ -1,7 +1,9 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
-import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
+import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString, isPendingText } from './LocaleFallback';
 import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 import { loadLocalePref } from './LocalePref';
+import { hideUnmetAmi } from './AmiPresence';
+import { firstYearAlias } from './FirstYearText';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
 
@@ -117,36 +119,57 @@ export class I18nSystem {
     }
     private _ensuring: Promise<void> | null = null;
 
+    /** 目前語系自己的字串表有沒有這個鍵（不算 zh-TW／zh-CN 回退） */
+    hasOwn(key: string): boolean {
+        const own = this.cache.get(this._locale)?.strings[key];
+        return !!own && !isPendingText(own);
+    }
+
     /**
      * 翻譯字串，支援 {0}{1} 佔位符。
      * 若 key 不存在，回傳 key 本身（便於除錯，不會白畫面）。
+     * 文字含「待寫」（還沒寫好）回空字串，呼叫端整句略過。
      *
      * 範例：
      *   t("ui.result.victory")           → "勝利"
      *   t("ui.damage.receive", "100")    → "受到 100 點傷害"
      */
     t(key: string, ...args: string[]): string {
+        const alias = firstYearAlias(key);
+        if (alias) return this.tr(alias[0], alias[1], ...args);
         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
-        // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
-        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
-        return fillI18nArgs(resolved, args);
+        return this.compose(str, args);
     }
 
     /**
      * 保底版 t：查不到任何語系時顯示呼叫端附上的 zhTW 原文，絕不顯示 key（PROG-2-12159）。
+     * 原文給空字串代表「沒有就不顯示」；含「待寫」的翻譯與原文都不顯示（回空字串）。
      * 新 key 的 zhTW 來自翻譯申請檔（i18n-requests）；缺字只記一次警告，方便翻譯管理員補譯。
      * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
      */
     tr(key: string, zhTWSource: string, ...args: string[]): string {
+        const alias = firstYearAlias(key);
+        if (alias) return this.tr(alias[0], alias[1], ...args);
         const tableOf = (locale: string) => this.cache.get(locale as LocaleCode)?.strings;
         if (lookupLocalizedString(key, this._locale, tableOf) === undefined && !this.missingWarned.has(key)) {
             this.missingWarned.add(key);
             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 缺少翻譯，改顯示 zhTW 原文：${key}`);
         }
-        const str = resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource);
-        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
-        return fillI18nArgs(resolved, args);
+        if (zhTWSource === '' && lookupLocalizedString(key, this._locale, tableOf) === undefined) return '';
+        return this.compose(resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource), args);
+    }
+
+    /** t／tr 的共同出口：展開 {@key} 引用（例：新手引導官代號，改名只改一處）、填參數 */
+    private compose(str: string, args: readonly string[]): string {
+        let blocked = false;
+        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => {
+            const text = this.t(ref);
+            blocked = blocked || text === '';
+            return text;
+        });
+        // 引用到還沒寫好的字串：整句不顯示，不留缺字的半句
+        return blocked ? '' : fillI18nArgs(hideUnmetAmi(resolved), args);
     }
 
     private readonly missingWarned = new Set<string>();

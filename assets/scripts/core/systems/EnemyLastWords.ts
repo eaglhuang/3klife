@@ -9,6 +9,7 @@
  *   - 文字依語系取值，缺語系回退 zh-TW。資料與程式分離，改台詞不動程式。
  */
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
+import { isLineBlockedFor } from './AdultGate';
 
 export type EnemyLastWordsLocale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
 export type EnemyLastWordsOutcome = 'defeat' | 'victory';
@@ -91,7 +92,7 @@ export function pickEnemyLastWords(input: EnemyLastWordsInput): string[] {
     for (const line of [...shuffled(named, random), ...shuffled(generic, random)]) {
         if (picked.length >= count) break;
         const text = enemyLastWordsText(line, locale);
-        if (!text || seen.has(text)) continue;
+        if (!text || seen.has(text) || isLineBlockedFor(generalId, text)) continue;
         seen.add(text);
         picked.push(text);
     }

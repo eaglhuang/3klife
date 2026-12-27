@@ -25,6 +25,7 @@ import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameC
 import { ECONOMY_SAVE_DEFAULT } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import { guardEconomySlice } from '../assets/scripts/core/economy/EconomySaveGuard';
 import { SYNC_PATCH_ROOT_KEYS } from '../server/schema/sync06-patch-whitelist';
+import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/FirstYearSaveHeldBack';
 
 type RawSave = Record<string, any>;
 
@@ -267,7 +268,8 @@ export function createSaveCompatTotalSuite(): TestSuite {
     });
 
     suite.test('交叉檢查：sync06 白名單 = PlayerSaveSnapshot 頂層欄位；讀回端有處理的欄位都在白名單內', () => {
-        const iface = [...new Set(snapshotInterfaceKeys())].sort();
+        // 暫緩上傳的欄位還沒進伺服器白名單
+        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)).sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         const onlyIface = iface.filter((k) => !whitelist.includes(k));
         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));

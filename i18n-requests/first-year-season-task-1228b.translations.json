@@ -1,0 +1,15 @@
+{
+  "task": "first-year-season-task-1228b",
+  "note": "Translator-ready zh-CN/en/ja texts for first-year-season-task-1228b.json. zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "year1.first.season_step": "这一季的正事　第 {0}／{1} 步"
+    },
+    "en": {
+      "year1.first.season_step": "This season · {0}/{1}"
+    },
+    "ja": {
+      "year1.first.season_step": "今季の本題　{0}／{1}"
+    }
+  }
+}

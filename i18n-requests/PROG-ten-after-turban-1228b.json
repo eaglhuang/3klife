@@ -1,0 +1,26 @@
+{
+  "task": "ten-after-turban-1228b",
+  "requests": [
+    {
+      "key": "story.first_year.ami_ten.arrive",
+      "zhTW": "哎喲！我的信！別踩別踩，那幾封全是給你的！",
+      "screen": "第一年打贏黃巾後，阿米登場送名帖",
+      "note": "劇情台詞定稿，照原文語氣翻譯；阿米跌倒、名帖灑地",
+      "maxWidth": 60
+    },
+    {
+      "key": "story.first_year.ami_ten.open",
+      "zhTW": "你打贏黃巾，名聲傳開啦！十封名帖都找你，快拆！",
+      "screen": "逐封打開十封名帖之前",
+      "note": "劇情台詞定稿，照原文語氣翻譯",
+      "maxWidth": 60
+    },
+    {
+      "key": "story.first_year.ami_ten.done",
+      "zhTW": "信送到啦！往後有人想找你，還是我跑腿。記得留碗麵給我！",
+      "screen": "十封名帖看完或略過之後",
+      "note": "劇情台詞定稿，照原文語氣翻譯",
+      "maxWidth": 60
+    }
+  ]
+}

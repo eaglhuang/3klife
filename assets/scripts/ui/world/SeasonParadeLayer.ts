@@ -8,6 +8,7 @@
  * 只做顯示：不改勢力模擬與勝負，季節結算不等演出。畫面尺寸用「螢幕點」設計，再乘每點的設計單位。
  */
 import { BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
 import { buildParade, PARADE_TEXTS, type Parade, type ParadeInput, type ParadeItem } from '../../core/world/SeasonParade';
 import { createCaptureTracker, type CaptureTracker } from '../../core/world/SeasonShowCityCapture';
 import { getParadeAboutYou } from '../../core/world/ParadeAboutYou';
@@ -33,6 +34,7 @@ import { cityZhFallback } from '../../core/world/CityZhNames';
 import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { tr } from './anim/WorldMapI18n';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 
 export interface SeasonParadeHost {
     /** 面板根（全螢幕；標題、清單掛在這） */
@@ -58,7 +60,7 @@ export interface SeasonParadeHost {
     /** 事件特寫推鏡：相對全圖的倍率（1＝原樣）；沒接就只平移 */
     zoomTo?(factor: number): void;
     /** 事件特寫的武將立繪；沒接或缺圖就只顯示名字 */
-    portrait?(generalId: string): Promise<SpriteFrame | null>;
+    portrait?(generalId: string): Promise<BorrowedPortrait | null>;
     /** 特寫說明面板用的既有貼圖；沒接就只顯示字 */
     texture?(path: string, inset: number): Promise<SpriteFrame | null>;
     /** 玩家在清單按「完成」 */
@@ -445,7 +447,7 @@ export class SeasonParadeLayer {
         const cast = (id: string, tribe: boolean, line: string): EventShowCast => {
             const nation = tribe ? null : nationIdOfRuler(id);
             const generalId = nation ? (rulerMap.nations as Record<string, string>)[nation] ?? null : null;
-            return { name: this._lordName(id, tribe), generalId, line };
+            return { name: this._lordName(id, tribe), generalId, line: isLineBlockedFor(generalId ?? id, line) ? '' : line };
         };
         let actor: EventShowCast | null = null;
         if (named(first, item.tribe)) {

@@ -24,8 +24,8 @@ export interface HallMapEventCatalog {
     /** 玩家根據地州 id（依開局出身，HallMapPlayerSeat.playerSeatForOrigin 算出，由呼叫端自 session 帶入）；沒給時玩家事件略過 */
     playerSeat?: string;
     eventKinds: Record<string, HallMapEventKindStyle>;
-    /** 勢力／玩家 id → 州色（PROG-2-10479，暫定）；沒列的勢力不上色 */
-    nationColors?: Record<string, string>;
+    /** 勢力／玩家 id → 勢力色（全遊戲唯一色表）；沒列的勢力不上色 */
+    worldMapColors?: Record<string, string>;
 }
 
 /** 呼叫端給的最小事件形狀（RivalNations.SeasonEvent 相容）。 */
@@ -95,7 +95,7 @@ export function mapSeasonEventsToHallMap(
             nation: names.nationName(e.nationId) ?? e.nationId,
             province: names.provinceName(provinceId) ?? provinceId,
         });
-        const fxColor = catalog.nationColors?.[e.nationId];
+        const fxColor = catalog.worldMapColors?.[e.nationId];
         out.push({
             provinceId,
             label,

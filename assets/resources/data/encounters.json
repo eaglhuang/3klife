@@ -198,7 +198,7 @@
       "id": "extreme-lu-bu",
       "recommendedSlotCount": 3,
       "name": "天下征鋒・呂布",
-      "aiDifficulty": "hell",
+      "difficulty": "hell",
       "extreme": true,
       "battleKind": "field",
       "allowQuickResolve": "after-clear",
@@ -224,7 +224,7 @@
       "id": "extreme-cao-cao",
       "recommendedSlotCount": 3,
       "name": "天下征鋒・曹操",
-      "aiDifficulty": "hell",
+      "difficulty": "hell",
       "extreme": true,
       "battleKind": "field",
       "allowQuickResolve": "after-clear",
@@ -250,7 +250,7 @@
       "id": "extreme-guan-yu",
       "recommendedSlotCount": 3,
       "name": "天下征鋒・關羽",
-      "aiDifficulty": "hell",
+      "difficulty": "hell",
       "extreme": true,
       "battleKind": "field",
       "allowQuickResolve": "after-clear",
@@ -357,6 +357,84 @@
         { "type": "engineer", "lane": 2 },
         { "type": "engineer", "lane": 3 },
         { "type": "engineer", "lane": 4 }
+      ]
+    },
+    {
+      "id": "first-year-winter-raid",
+      "_note": "第一年冬天最後一夜的黃巾殘部小夜襲（劇情關）：只在第一年冬、打贏前出現，打贏才能跨年。敵將與布陣暫定。",
+      "firstYearStory": true,
+      "sortieFoodFloor": 40,
+      "storyLeadId": "zhao-yun",
+      "storyMustFight": true,
+      "protection": {
+        "enemyGeneralHpRatio": 0.2,
+        "turnLimit": 5,
+        "enemyDeployByTurn": [3, 3, 3],
+        "playerFortressHp": 90,
+        "playerFortressHpPerLoss": 60,
+        "playerFortressHpCap": 150,
+        "initialDeployment": [{ "type": "engineer", "lane": 0 }, { "type": "engineer", "lane": 1 }, { "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 3 }, { "type": "engineer", "lane": 4 }],
+        "initialDeployDepth": 4
+      },
+      "recommendedSlotCount": 1,
+      "name": "黃巾夜襲",
+      "nameKey": "battle.encounter.name.first_year_winter_raid",
+      "battleKind": "field",
+      "allowQuickResolve": "never",
+      "difficulty": "easy",
+      "playerGeneralId": "zhao-yun",
+      "enemyGeneralId": "zhang-ning",
+      "backgroundId": "bg_normal_night",
+      "weather": "SUNNY",
+      "playerEquipment": [],
+      "enemyEquipment": [],
+      "terrain": [
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"]
+      ],
+      "enemyInitialDeployment": [
+        { "type": "pikeman", "lane": 2 }
+      ]
+    },
+    {
+      "id": "yellow-turban-outskirts",
+      "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
+      "firstYearStory": true,
+      "sortieFoodFloor": 40,
+      "storyMustFight": true,
+      "protection": {
+        "enemyGeneralHpRatio": 0.3,
+        "turnLimit": 10,
+        "enemyDeployByTurn": [3, 3, 3],
+        "playerFortressHp": 90,
+        "playerFortressHpPerLoss": 60,
+        "playerFortressHpCap": 150,
+        "initialDeployment": [{ "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 0 }]
+      },
+      "recommendedSlotCount": 1,
+      "name": "黃巾城郊",
+      "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+      "battleKind": "field",
+      "allowQuickResolve": "after-clear",
+      "difficulty": "easy",
+      "playerGeneralId": "zhao-yun",
+      "enemyGeneralId": "zhang-ning",
+      "backgroundId": "bg_normal_day",
+      "weather": "SUNNY",
+      "playerEquipment": [],
+      "enemyEquipment": [],
+      "terrain": [
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "plain", "plain", "plain", "plain", "plain"],
+        ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"]
+      ],
+      "enemyInitialDeployment": [
+        { "type": "pikeman", "lane": 2 }
       ]
     }
   ]

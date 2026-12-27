@@ -13,7 +13,9 @@
  */
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { BlockInputEvents, Color, Graphics, Label, Layers, Mask, Node, Sprite, UITransform, view, type SpriteFrame } from 'cc';
-import { loadGeneralBust, loadGeneralPortrait } from '../../ui/core/GeneralAvatarLoader';
+import { generalGenderOf, borrowGeneralBust, borrowGeneralPortrait, borrowGeneralChibi } from '../../ui/core/GeneralAvatarLoader';
+import { borrowInto } from '../../ui/core/AvatarBorrows';
+import { isFemaleGender } from '../../core/systems/GeneralArtPaths';
 
 export interface EnemyLastWordsStagePresent {
     /** 說話的敵將 id（用來讀立繪） */
@@ -270,13 +272,19 @@ export class EnemyLastWordsStage {
 
     /** 先載半身像；沒有就退回全身立繪（只露上半身）；兩者都沒有就不畫立繪，照樣說話 */
     private async loadPortrait(generalId: string): Promise<void> {
-        const bust: SpriteFrame | null = await loadGeneralBust(generalId).catch(() => null);
+        const node = this.portraitNode;
+        if (!node) return;
+        const bust: SpriteFrame | null = await borrowInto(node, () => borrowGeneralBust(generalId)).catch(() => null);
         if (bust) {
             this.applyPortrait(bust, false);
             return;
         }
-        const full: SpriteFrame | null = await loadGeneralPortrait(generalId).catch(() => null);
-        if (full) this.applyPortrait(full, true);
+        const full: SpriteFrame | null = await borrowInto(node, () => borrowGeneralPortrait(generalId)).catch(() => null);
+        if (full) { this.applyPortrait(full, true); return; }
+        // 女將沒有半身也沒有立繪：用本人 Q 版
+        const female = isFemaleGender(await generalGenderOf(generalId).catch((): undefined => undefined));
+        const chibi = female ? await borrowInto(node, () => borrowGeneralChibi(generalId)).catch(() => null) : null;
+        if (chibi) this.applyPortrait(chibi, false);
     }
 
     private applyPortrait(frame: SpriteFrame, upperOnly: boolean): void {

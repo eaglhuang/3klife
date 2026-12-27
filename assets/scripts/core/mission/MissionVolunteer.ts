@@ -6,6 +6,7 @@
  * 本季已派出且派的人合格的任務算掉一個名額，不另外記欄位。
  */
 import type { MissionBalance } from './MissionBalance';
+import { isAgeBarred } from './MissionFitness';
 import { deriveUnit } from './MissionRng';
 import type { MissionDefinition, MissionGeneralFacts, MissionStatKey } from './MissionTypes';
 
@@ -59,7 +60,7 @@ export function planVolunteers(input: VolunteerInput): Map<string, string> {
     for (const m of open) {
         if (used + out.size >= tuning.perSeason) break;
         const pick = input.generals
-            .filter((g) => input.eagerIds.has(g.id) && g.block.length === 0 && (count.get(g.id) ?? 0) < tuning.perGeneralPerSeason
+            .filter((g) => input.eagerIds.has(g.id) && g.block.length === 0 && !isAgeBarred(g, m.def.theme) && (count.get(g.id) ?? 0) < tuning.perGeneralPerSeason
                 && meetsVolunteerThreshold(m.def, g, tuning))
             .sort((a, b) => order(m.id, a.id) - order(m.id, b.id) || (a.id < b.id ? -1 : 1))[0];
         if (!pick) continue;

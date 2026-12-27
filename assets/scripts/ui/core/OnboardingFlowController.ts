@@ -15,6 +15,8 @@ import type { FlowViewState } from './NurtureFlowViewApplier';
 
 export interface OnboardingDeps {
     /** 開場先完成宿命選將；未提供時維持既有存檔的顯示行為。 */
+    /** 是否第一年模式的存檔（未注入視為一般模式） */
+    firstYear?: () => boolean;
     ready?: () => boolean;
     /** 目前引導進度（存檔內容） */
     state: () => OnboardingState;
@@ -22,6 +24,14 @@ export interface OnboardingDeps {
     acknowledge: (segmentId: 'fate' | 'growth' | 'legacy') => Promise<OnboardingResult>;
     /** 文字翻譯（正式環境接 services().i18n.t）；未提供或缺鍵時回退繁中原文。 */
     t?: (key: string) => string;
+}
+
+/**
+ * 唯一那張引導卡用哪一段（分支點）。一般模式：出征，開場後第一件要做的事。
+ * 第一年模式春夏沒有關卡可打，不可叫玩家按出征：先維持原本的最後一段，專屬引導在 first-year-spring-1228b 做。
+ */
+export function onboardingCardStep(firstYear: boolean): number {
+    return firstYear ? ONBOARDING_SEGMENTS.length - 1 : ONBOARDING_SEGMENTS.findIndex((segment) => segment.id === 'growth');
 }
 
 /** label／text 為繁中後備；畫面實際文字走 labelKey／textKey（ui.onboarding.*，四語系）。 */
@@ -79,7 +89,7 @@ export class OnboardingFlowController {
     /** 扁平 view：key 與 onboarding-tutorial-main.json 的節點 id 一一對應 */
     public getFlowView(): FlowViewState {
         const open = currentOnboardingSegment(this._deps.state()) !== null;
-        const segment = open ? ONBOARDING_SEGMENTS[ONBOARDING_SEGMENTS.length - 1] : null;
+        const segment = open ? ONBOARDING_SEGMENTS[onboardingCardStep(this._deps.firstYear?.() === true)] : null;
         const action = segment ? ONBOARDING_ACTIONS[segment.id] : null;
         return {
             texts: {

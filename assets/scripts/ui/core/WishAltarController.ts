@@ -83,15 +83,15 @@ export class WishAltarController {
         const wish = this._deps.pool().activeWishes[index];
         if (!wish) return false;
         if (isWishReady(wish, nowMs)) return this.claim();
-        // 沒有加速卡時用玉買一張（精元 5 購買 1 張，經濟系統 ECO-04；PROG-2-9149）
+        // 沒有加速卡時用玉買一張（靈玉 5 購買 1 張，經濟系統 ECO-04；PROG-2-9149）
         let bought = false;
         if (this._deps.speedCards() <= 0) {
             if (!this._deps.buyCard) { this._message = '沒有加速卡。'; return false; }
-            if (!this._deps.buyCard()) { this._message = `沒有加速卡，玉不足（每張 ${SPEED_CARD_PRICE} 玉）。`; return false; }
+            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不足（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
             bought = true;
         }
         const used = this._deps.speedUp(wish.wishId, 1, nowMs);
-        const paid = bought ? `花 ${SPEED_CARD_PRICE} 玉買加速卡，` : '使用加速卡，';
+        const paid = bought ? `花 ${SPEED_CARD_PRICE} 靈玉買加速卡，` : '使用加速卡，';
         this._message = used > 0 ? `${paid}${wishItemName(wish.itemId)} 縮短 ${SPEED_CARD_HOURS} 小時。` : '沒有加速卡。';
         return used > 0 || bought;
     }
@@ -121,7 +121,7 @@ export class WishAltarController {
         const texts: Record<string, string> = {
             waTitle: '許願祭壇',
             waRoundLabel: `許願池——第 ${round} 巡（${String(startHour).padStart(2, '0')}:00）｜本巡剩 ${left} 項`,
-            waStatusLabel: `進行中 ${active}/${WISH_ALTAR_SLOTS}｜加速卡 ×${cards}（每張 -${SPEED_CARD_HOURS} 小時）${this._deps.buyCard ? `｜玉 ${this._deps.gems?.() ?? 0}（無卡時 ${SPEED_CARD_PRICE} 玉 1 張）` : ''}`,
+            waStatusLabel: `進行中 ${active}/${WISH_ALTAR_SLOTS}｜加速卡 ×${cards}（每張 -${SPEED_CARD_HOURS} 小時）${this._deps.buyCard ? `｜靈玉 ${this._deps.gems?.() ?? 0}（無卡時 ${SPEED_CARD_PRICE} 靈玉 1 張）` : ''}`,
             waPickLabel: `${wishItemName(def.itemId)} ×${wishAmountOf(def)}｜${def.redemptionHours} 小時`,
             waResultLabel: this._message,
             btnPrevItemLabel: '◀',

@@ -6,6 +6,7 @@
  * 與 GameClock.formatSeasonLabel 的 zh-TW 輸出一致；語系表沒有該 key 時退回同一句中文。
  */
 import { BreedTextLookup, fillBreedText } from './BreedingTexts';
+import { zhTrOf } from '../../shared/ZhTr';
 import type { GameTimeState, SeasonIndex } from '../../core/systems/GameClock';
 import { seasonModifiersOf } from '../../core/systems/SeasonModifiers';
 
@@ -23,7 +24,8 @@ export function seasonDisplayText(lookup: BreedTextLookup, state: Pick<GameTimeS
 
 /** 大廳頂欄時間：「第 N 年 M 季 · 晝／夜」，季別沿用規格 UI_SEASON_DISPLAY，晝夜接在後面（PROG-2-9126） */
 export function hallTimeLabelText(lookup: BreedTextLookup, state: Pick<GameTimeState, 'currentYear' | 'currentSeason'>, isNight: boolean): string {
-    return `${seasonDisplayText(lookup, state)} · ${isNight ? '夜' : '晝'}`;
+    const part = isNight ? zhTrOf(lookup)('ui.season.night', '夜') : zhTrOf(lookup)('ui.season.day', '晝');
+    return `${seasonDisplayText(lookup, state)} · ${part}`;
 }
 
 /** 季節主題（§H UI_SEASON_SPRING～WINTER）的 i18n key 與 zh-TW 預設，依季序 1 春～4 冬（PROG-2-1718） */

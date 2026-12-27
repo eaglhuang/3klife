@@ -361,7 +361,8 @@ export class BattlePhoneHud extends Component {
         const env = this._text(status, 'Env', frame, { x: 6, y: 26, w: sr.w - 24, h: 17 }, sr, limit ? 13 : 12, onGold ? WINE : limit ? IVORY : GREEN);
         turn.enableOutline = env.enableOutline = !onGold;
         turn.string = !limit ? s.turn : limit.last ? battleTr('battle.timelimit.last', '最後一回合') : battleTr('battle.timelimit.left', '剩 {0} 回合', limit.left);
-        env.string = limit ? battleTr('battle.timelimit.lose', '時間到就算輸') : s.env;
+        // 撐得住就算贏的關卡：第二行換成這句（天候仍在戰況面板看得到）
+        env.string = limit ? battleTr('battle.timelimit.lose', '時間到就算輸') : s.hold || s.env;
         const arrow = status.getChildByName('Arrow');
         if (arrow) this._arrow(arrow, frame, onGold ? INK : GOLD);
     }

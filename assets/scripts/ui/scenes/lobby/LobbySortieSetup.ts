@@ -3,6 +3,7 @@
  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
+import { firstYearSortieFood } from '../../../core/systems/FirstYearFlow';
 import { Canvas, type Node, UITransform, Widget, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
@@ -53,6 +54,7 @@ export interface LobbySortieSetupContext {
     currentEncounter(): EncounterConfig | undefined;
     /** 這場的天氣（與戰場同一個種子） */
     encounterWeather(encounter: EncounterConfig): Weather;
+    ensureWeatherTable(): Promise<void>;
     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
     bringNodeToFront(node: Node): void;
     /** 背景排程還沒建好編成視窗時，叫它現在建 */
@@ -98,10 +100,14 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
     // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
     const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
     // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
+    // 天氣機率表要先到位，這裡顯示的天氣才會和開戰那場一樣
+    await ctx.ensureWeatherTable();
     const sortie = new SortieSetupController({
         session: services().session,
+        weather: () => { const encounter = ctx.currentEncounter(); return encounter ? ctx.encounterWeather(encounter) : null; },
         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
         holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
+        stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter(), services().session.isReworkSave()),
         bondHint: {
             battleKind: () => ctx.currentEncounter()?.battleKind,
             pairAffinity: (a, b) => services().session.pairAffinity(a, b),
@@ -134,6 +140,12 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
         // 一鍵推薦（PROG-2-9911）：權重載入失敗時推薦鈕停用，其餘編制照常
         // 首戰指定主將不在名冊時仍可當主將推薦（PROG-2-9913，總PM 裁決 A）
         fixedCommander: () => {
+            // 新流程沒指定主將時用名冊裡的人，不用關卡寫死的主將
+            const session = services().session;
+            if (session.isReworkSave()) {
+                const lead = session.resolveLeadGeneralId('');
+                return session.roster.find((g) => g.id === lead) ?? null;
+            }
             // 只限新手首戰（非首戰的指定主將不在名冊時行為不變）
             if (!firstBattleOpensLoadout(services().session.clearedStageIds, true)) return null;
             const id = ctx.currentEncounter()?.playerGeneralId;
@@ -708,7 +720,7 @@ async function mountComboRoster(ctx: LobbySortieSetupContext, sortie: SortieSetu
                 pairs: services().historicalPairTable(),
                 dynamic: session.dynamicRelations.snapshot(),
                 ultimates: COMBO_ULTIMATE_PAIRS,
-                deployableIds: new Set(session.getDeployableGenerals().map((g) => g.id)),
+                deployableIds: new Set(session.getSortieGenerals().map((g) => g.id)),
                 held,
             });
         },

@@ -50,7 +50,7 @@ export function createLanguageAndCaravanSuite(): TestSuite {
     suite.test('商隊提議小卡：前往／稍後兩顆鈕，內文不再叫玩家自己找外交畫面', () => {
         const proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
         const notice = `${formatRivalProposal('shu', proposal)}${PROPOSAL_REPLY_HINT}`;
-        const card = rivalProposalCard(notice, { nationId: 'shu', proposal }, (_k, zh) => zh);
+        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh));
         assert.equals('蜀 商隊抵達：願以 300 黃金 換取 600 糧草。', card.line);
         assert.equals('liu-bei', card.generalId);
         assert.equals('前往,稍後再說', card.options.map((o) => o.title).join());

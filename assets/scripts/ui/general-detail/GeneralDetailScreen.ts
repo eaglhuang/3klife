@@ -36,6 +36,7 @@ import {
 } from './GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
 import { SKIN, type SkinImage } from './GeneralDetailSkin';
+import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
 import { TallySlotPanel } from './TallySlotPanel';
 import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
@@ -183,7 +184,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _figureAt = { x: 0, y: 0, h: 0 };
     private _clipAt: PickerRect = { x: 0, y: 0, w: 0, h: 0 };
     /** 皮的貼圖，載到一張補畫一次；沒載到時用向量底頂著 */
-    private readonly _skin = new Map<string, SpriteFrame>();
+    private readonly _skin: DetailSkinArt;
     private readonly _figure: Sprite;
     private _figureHandle: BigImageHandle<SpriteFrame> | null = null;
     private _figureFor = '';
@@ -241,7 +242,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._frame = this._sprite('Frame', this._root);
         this._front = this._child('Front', this._root).addComponent(Graphics);
         this._decor = this._child('Decor', this._root);
-        this._loadSkin();
+        this._skin = new DetailSkinArt((name) => services().resource.scope(name), this._skinImages(), () => this.node.isValid,
+            () => { if (this.node.active) this.refresh(); }, (frames) => this._detachSkin(frames));
+        this._skin.ensure();
+        // 換場景時節點直接被銷毀，不會經過 close
+        this.node.once(Node.EventType.NODE_DESTROYED, () => this._skin.release());
         for (let i = 0; i < RAIL_FACES + FLAGS_PER_PAGE; i++) this._faces.push(new GeneralRingAvatar(this._root, 80, `Face${i}`));
         for (let i = 0; i < CARDS_PER_PAGE; i++) this._icons.push(new SkillIcon(this._sprite(`Icon${i}`, this._root)));
         this._over = this._child('Over', this._root).addComponent(Graphics);
@@ -299,6 +304,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._context = context;
         this._handlers = handlers;
         this._busy = false;
+        this._skin.ensure(); // 上次關掉後還掉的，這裡補回來
         this._bringUp();
         this._go(page);
         if (!this.node.active) return false;
@@ -339,6 +345,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._handlers = null;
         this._embedScroll.active = false;
         this._hide();
+        this._skin?.releaseLater();
     }
 
     /**
@@ -434,7 +441,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         for (const icon of this._icons) icon.sprite.node.active = false;
         this._embedScroll.active = this._page === 'gear';
         if (this._tallyHost) this._tallyHost.active = false;
-        this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
+        this._art(this._sky, 'bg', { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
         this._images.forEach((sprite) => { sprite.node.active = false; });
         const main = this._layer.getChildByName('Btn_main');
@@ -927,29 +934,22 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         PremiumButton.attach(node, { kind: 'primary', text: { key: `ui.general.ux.${id}`, zhTW: GENERAL_DETAIL_TEXT[id], args }, width: r.w, height: r.h, onClick: press });
     }
 
-    private _loadSkin(): void {
-        const load = (path: string, inset?: SkinImage): void => {
-            resources.load(path, Texture2D, (error, texture) => {
-                if (error || !texture || !this.node.isValid) return;
-                texture.addRef();
-                const frame = new SpriteFrame();
-                frame.texture = texture;
-                if (inset) {
-                    frame.insetLeft = inset.left;
-                    frame.insetRight = inset.right;
-                    frame.insetTop = inset.top;
-                    frame.insetBottom = inset.bottom;
-                }
-                this._skin.set(path, frame);
-                if (this.node.active) this.refresh();
-            });
-        };
+    private _skinImages(): DetailSkinImage[] {
         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
             SKIN.barTrack, SKIN.barFill, SKIN.mainGlow];
-        for (const image of sliced) load(image.path, image);
-        for (const stat of [...SKIN.stats, SKIN.luck]) load(stat.icon);
-        for (const art of SKIN.art) load(art.path);
-        for (const path of new Set(Object.values(SKIN.badges))) load(path);
+        const whole = [
+            ...[...SKIN.stats, SKIN.luck].map((stat) => stat.icon),
+            ...SKIN.art.map((art) => art.path),
+            ...Array.from(new Set(Object.values(SKIN.badges))),
+        ];
+        return [...sliced, ...whole.map((path) => ({ path }))];
+    }
+
+    private _detachSkin(frames: ReadonlySet<SpriteFrame>): void {
+        if (!this.node.isValid) return;
+        for (const sprite of this.node.getComponentsInChildren(Sprite)) {
+            if (sprite.spriteFrame && frames.has(sprite.spriteFrame)) sprite.spriteFrame = null;
+        }
     }
 
     private _pathOf(art: string): string {

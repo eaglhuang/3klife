@@ -11,6 +11,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { EventModalCoordinator, type EventModalJob } from '../../../core/systems/EventModalCoordinator';
 import type { EventModalKind } from '../../../core/systems/EventModalQueue';
 import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
+import { settleEntrustedChild } from './FirstYearEntrust';
 import { seasonStoryId, type SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { seasonStoryCardModel } from '../../core/SeasonStoryCardModel';
@@ -41,6 +42,7 @@ export interface LobbyEventModalsContext {
     holdBanners?(on: boolean): void;
     /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
     isBlocked?(): boolean;
+    toast?(message: string): void;
 }
 
 export class LobbyEventModals {
@@ -87,19 +89,26 @@ export class LobbyEventModals {
     /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起並記「看過」 */
     public story(cards: readonly SeasonStoryCard[] | undefined): void {
         if (this._disposed) return;
+        const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
         for (const card of cards ?? []) {
+            // 沒有可顯示的文字就整張略過（也不記看過，文字補上後同一季還會出）
+            if (!seasonStoryCardModel(card, tr)) continue;
             const surface = new EventModalView(() => this._ctx.node(), {
                 rootName: 'SeasonStoryHost',
                 optionNames: ['btnStoryOptionA', 'btnStoryOptionB'],
                 skins: new UISkinResolver(),
                 raise: (root) => this._ctx.bringNodeToFront(root),
             });
-            const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
             const job: EventModalJob = {
-                present: () => surface.show(seasonStoryCardModel(card, tr)).then((picked) => {
-                    // null＝換場、清佇列時被收掉，不算看過
-                    if (picked !== null) void this._recordStorySeen(card);
-                }),
+                present: () => {
+                    // 排隊期間可能換語系，輪到時重取
+                    const model = seasonStoryCardModel(card, tr);
+                    if (!model) return Promise.resolve();
+                    return surface.show(model).then((picked) => {
+                        // null＝換場、清佇列時被收掉，不算看過
+                        if (picked !== null) void this._recordStorySeen(card);
+                    });
+                },
                 isShowing: () => surface.active,
                 cancel: () => { surface.dismiss(); },
             };
@@ -114,6 +123,7 @@ export class LobbyEventModals {
             const { api, session } = services();
             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });
             if (isApiFail(done)) { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', done.reason); return; }
+            settleEntrustedChild((message) => this._ctx.toast?.(message));
             // story.trigger 只改記憶體，接著存檔
             if (session.hasSaveService) await session.save();
         } catch (error) {
@@ -138,6 +148,36 @@ export class LobbyEventModals {
             cancel: () => { surface.dismiss(); },
         };
         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+    }
+
+    private _seasonCardOpen = false;
+
+    /** 點大廳季節牌：本季效果與趕路倒數；排進同一條佇列，已經開著就不再疊一張 */
+    public seasonCard(model: EventModalModel): void {
+        if (this._disposed || this._seasonCardOpen) return;
+        this._seasonCardOpen = true;
+        const surface = new EventModalView(() => this._ctx.node(), {
+            rootName: 'SeasonPlateHost',
+            optionNames: ['btnSeasonCardClose', 'btnSeasonCardOther'],
+            skins: new UISkinResolver(),
+            raise: (root) => this._ctx.bringNodeToFront(root),
+        });
+        const job: EventModalJob = {
+            present: () => surface.show(model).then(() => { this._seasonCardOpen = false; }),
+            isShowing: () => surface.active,
+            cancel: () => { this._seasonCardOpen = false; surface.dismiss(); },
+        };
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+    }
+
+    /** 阿米十封名帖：排在同一條佇列；一次只排一件 */
+    private _amiQueued = false;
+
+    public amiTenLetters(job: EventModalJob): void {
+        if (this._disposed || this._amiQueued) return;
+        this._amiQueued = true;
+        const present = job.present.bind(job);
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job: { ...job, present: () => present().finally(() => { this._amiQueued = false; }) } });
     }
 
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */

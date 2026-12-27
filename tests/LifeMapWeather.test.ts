@@ -2,6 +2,10 @@
  * LifeMapWeather — 城市圖與市井街的天氣層：跟大廳同一套選用；沒天氣不建節點
  */
 import { TestSuite, assert } from './TestRunner';
+import tableJson from '../assets/resources/data/world-weather.v1.json';
+import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+
+const table = tableJson as unknown as WorldWeatherTable;
 
 // 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
 const { mapWeatherEffects, mountMapWeather, StreetWeather, pinToScreen } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
@@ -24,6 +28,25 @@ export function createLifeMapWeatherSuite(): TestSuite {
 
     suite.test('沒有指定時同一天同季同地的結果固定', () => {
         assert.equals(mapWeatherEffects(state, day, null).join(','), mapWeatherEffects(state, day, null).join(','));
+    });
+
+    suite.test('沒有指定時讀全遊戲同一份天氣（雨、雷、雪、霧、晴各對到粒子）', () => {
+        const seen: Record<string, string> = {};
+        for (const seatId of ['yang', 'yi', 'liang', 'you']) {
+            for (let season = 1; season <= 4; season++) {
+                for (let d = 1; d <= 60; d += 3) {
+                    const now = new Date(Date.UTC(2027, 0, d, 4));
+                    const { weather } = currentWorldWeather(table, { regionId: seatId, year: 1, season }, now.getTime());
+                    const fx = mapWeatherEffects({ seasonIndex: season, seatId }, now, null).join('+');
+                    seen[weather] = weather === 'SUNNY' || weather === 'WINDY' || weather === 'SANDSTORM' ? (season === 1 ? 'sakura' : season === 3 ? 'maple' : '') : fx;
+                    assert.equals(seen[weather], fx);
+                }
+            }
+        }
+        assert.equals('rain', seen.RAINY);
+        assert.equals('rain+lightning', seen.THUNDER);
+        assert.equals('snow', seen.SNOW);
+        assert.equals('fog', seen.FOG);
     });
 
     suite.test('沒有天氣時不建節點', () => {

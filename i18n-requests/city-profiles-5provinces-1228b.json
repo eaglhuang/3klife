@@ -1,0 +1,75 @@
+{
+  "task": "city-profiles-5provinces-1228b",
+  "requests": [
+    {
+      "key": "ui.cityHub.region.hebei_ji",
+      "zhTW": "河北",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "冀州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.region.east_xu",
+      "zhTW": "徐方",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "徐州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.region.jing_south",
+      "zhTW": "荊楚",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "荊州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_weaving",
+      "zhTW": "紡織",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_woodcutting",
+      "zhTW": "伐木",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_herbal",
+      "zhTW": "藥材",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_cooking_brew",
+      "zhTW": "釀造",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_fishing",
+      "zhTW": "捕魚",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_tea_roast",
+      "zhTW": "製茶",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    },
+    {
+      "key": "ui.cityHub.specialty.good_pottery",
+      "zhTW": "製陶",
+      "screen": "lobby_city_hub",
+      "maxWidth": 6,
+      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
+    }
+  ]
+}

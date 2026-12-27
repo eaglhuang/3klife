@@ -1,3 +1,4 @@
+import { isLineBlockedFor } from '../systems/AdultGate';
 // @spec-source → 天下大勢諸侯來訪（PROG-2-11255）；諸侯台詞檔延遲載入（照 LobbyLineService 寫法）
 /**
  * LordLineService — 諸侯來訪面板的台詞（開場／選好選項的反應／選壞選項的反應）。
@@ -85,8 +86,10 @@ export class LordLineService {
         const file = this._file;
         if (!file) return null;
         const specific = file.lords?.[lordId]?.[kind];
-        const pool = usableLines(specific?.[phase]);
-        const lines = pool.length > 0 ? pool : usableLines(file.generic?.[phase]);
+        // 諸侯開口同一道年齡閘（句庫鍵 cao_cao＝名冊 cao-cao）
+        const allowed = (raw: unknown): string[] => usableLines(raw).filter((line) => !isLineBlockedFor(lordId.replace(/_/g, '-'), line));
+        const pool = allowed(specific?.[phase]);
+        const lines = pool.length > 0 ? pool : allowed(file.generic?.[phase]);
         if (lines.length === 0) return null;
         const index = Math.min(lines.length - 1, Math.floor(this._random() * lines.length));
         return lines[index];

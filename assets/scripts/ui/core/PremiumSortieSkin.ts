@@ -61,7 +61,7 @@ const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
 
 /** 會換行的長文字：放不下時自動縮字 */
 const SHRINK_LABELS = [
-    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
+    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub', 'sortieWeather',
     'recommendReasonLabel', 'deckTitleLabel', 'deckSlotLabel0', 'deckSlotLabel1', 'deckSlotLabel2', 'deckSlotLabel3',
 ];
 
@@ -130,10 +130,11 @@ function dressPortraitSlot(slot: Node): void {
 /** 戰場底圖鋪滿整頁，卡片本身改成透明；底圖載不到就保留淺色卡片 */
 async function dressBackdrop(card: Node): Promise<void> {
     // 出征卡銷毀（離開編制頁）時還掉底圖借用
+    unitFrameUsers.set(BACKDROP_ART, (unitFrameUsers.get(BACKDROP_ART) ?? 0) + 1);
     card.once(Node.EventType.NODE_DESTROYED, () => releaseUnitFrame(BACKDROP_ART));
     const host = card.parent?.getChildByName('SortieSetupBackdrop');
     const frame = await unitFrame(BACKDROP_ART);
-    if (!card.isValid) { releaseUnitFrame(BACKDROP_ART); return; }
+    if (!card.isValid) return;
     if (!host || !frame || !host.isValid) return;
     host.getComponent(Widget)?.updateAlignment();
     const size = host.getComponent(UITransform)!;
@@ -205,6 +206,8 @@ const unitFrames = new Map<string, Promise<SpriteFrame | null>>();
 /** 卡圖 ImageAsset 的租約（走資源管理器 scope，歸還時 release） */
 const heldUnitImages = new Map<string, Lease<ImageAsset>>();
 let unitScope: ResourceScope | null = null;
+/** 有人數才需要歸還的底圖：最後一個用的節點銷毀才放 */
+const unitFrameUsers = new Map<string, number>();
 
 interface CodexContent { states?: Record<string, { entries?: Array<{ troopName?: string; cardArtResource?: string; artReady?: boolean }> }> }
 
@@ -245,6 +248,15 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
 
 /** 還掉某張卡圖的借用，並忘掉快取（下次再開會重新載入） */
 function releaseUnitFrame(path: string): void {
+    const users = (unitFrameUsers.get(path) ?? 1) - 1;
+    if (users > 0) { unitFrameUsers.set(path, users); return; }
+    unitFrameUsers.delete(path);
+    // 自己包的貼圖不會跟著租約走；等這幀收完再銷毀
+    void unitFrames.get(path)?.then((made) => {
+        if (!made) return;
+        const texture = made.texture;
+        setTimeout(() => { made.destroy(); texture?.destroy(); }, 0);
+    });
     unitFrames.delete(path);
     const lease = heldUnitImages.get(path);
     if (!lease) return;

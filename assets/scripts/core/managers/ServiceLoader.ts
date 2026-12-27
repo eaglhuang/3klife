@@ -1,5 +1,7 @@
 import "./ImageMemoryPolicy";
 // @spec-source → 見 docs/cross-reference-index.md
+import { connectAmiPresence } from '../systems/AmiPresence';
+import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
@@ -25,6 +27,8 @@ import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManage
 import type { SaveSyncOutcome } from "../systems/SyncManager";
 import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
@@ -36,6 +40,7 @@ import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSes
 import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
 import type { IMissionService } from "../mission/service/IMissionService";
+import { startPerfHud } from '../dev/PerfHud';
 import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
@@ -133,7 +138,7 @@ export class ServiceLoader {
     public readonly effect = new EffectSystem();
     public readonly buff = new BuffSystem();
     public readonly battle = new BattleSystem();
-    public readonly scene = new SceneManager();
+    public readonly scene: SceneManager = Object.assign(new SceneManager(), { canLeave: (): boolean => !this.session.battleSettling });
     public readonly game = new GameManager();
     /** 長局主迴圈：季度推進、武將增齡、玩家存檔（PROG-2-0021） */
     public readonly session = new GameSession();
@@ -289,6 +294,7 @@ export class ServiceLoader {
             return;
         }
 
+        startPerfHud(); // 效能觀察 HUD（左下角，?perf=0 關）；只在首次初始化接一次
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
@@ -318,6 +324,9 @@ export class ServiceLoader {
         });
 
         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
+        connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
+        // 學府的阿米提示只接給第一年新流程開出來的存檔；舊存檔維持原狀
+        setAmiArrivalQuery(() => this.session.isReworkSave() && this.session.hasMetAmi());
         this.session.setEventEmitter(this.event);
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);
@@ -448,7 +457,7 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });

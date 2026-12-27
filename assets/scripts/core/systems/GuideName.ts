@@ -1,3 +1,4 @@
+import { hideUnmetAmi } from './AmiPresence';
 import { services } from '../managers/ServiceLoader';
 
 /** 新手引導官代號的 i18n 鍵；改名只改四語系 json 的這一個鍵 */
@@ -16,5 +17,5 @@ export function guideText(text: string): string {
     } catch {
         resolved = text;
     }
-    return resolved.split(`{@${GUIDE_NAME_KEY}}`).join(GUIDE_NAME_FALLBACK).replace(new RegExp(GUIDE_NAME_KEY.replace('.', '\.'), 'g'), GUIDE_NAME_FALLBACK);
+    return hideUnmetAmi(resolved.split(`{@${GUIDE_NAME_KEY}}`).join(GUIDE_NAME_FALLBACK).replace(new RegExp(GUIDE_NAME_KEY.replace('.', '\.'), 'g'), GUIDE_NAME_FALLBACK));
 }

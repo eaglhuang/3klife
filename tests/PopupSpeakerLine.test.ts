@@ -110,8 +110,8 @@ export function createPopupSpeakerLineSuite(): TestSuite {
         }
         assert.isTrue((lobby.match(/showPopupSpeaker\(/g) ?? []).length >= 3, '三個彈窗都應呼叫 showPopupSpeaker');
         const view = fs.readFileSync(path.join(root, 'assets/scripts/ui/core/PopupGeneralSpeaker.ts'), 'utf8');
-        assert.isTrue(view.indexOf('loadGeneralAvatar(generalId, false)') < view.indexOf('loadGeneralPortrait(generalId)'), '頭像先於立繪');
-        assert.isTrue(view.includes('loadGeneralAvatar(generalId, true)'), '最後退預設剪影');
+        assert.isTrue(view.indexOf('borrowGeneralAvatar(generalId, false)') < view.indexOf('borrowGeneralPortrait(generalId)'), '頭像先於立繪');
+        assert.isTrue(view.includes('borrowGeneralAvatar(generalId, true)'), '最後退預設剪影');
         assert.isTrue(view.includes('SIZE_CHANGED'), '父節點尺寸變動要重排（比例座標）');
     });
 

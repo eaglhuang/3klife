@@ -1,0 +1,10 @@
+{
+  "task": "first-year-focus-done-1228b",
+  "requests": [
+    {"key": "year1.first.season_done", "zhTW": "這一季的正事做完了。還可以打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 26, "note": "首年目標卡：本季目標都完成時"},
+    {"key": "year1.first.season_done_short", "zhTW": "可打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 13, "note": "窄版（直式、手機橫拿）用的短句"},
+    {"key": "year1.first.season_done_title", "zhTW": "這一季的正事　已完成", "screen": "lobby", "maxWidth": 12, "note": "同上，卡片第一行"},
+    {"key": "year1.first.year_end.advance", "zhTW": "推進季節", "screen": "lobby", "maxWidth": 5, "note": "歲末結算那步的按鈕"},
+    {"key": "ui.bag.where.admission_next_year", "zhTW": "明年春天入學用。", "screen": "lobby", "maxWidth": 10, "note": "背包入學令說明，只在第一年接在原句後"}
+  ]
+}

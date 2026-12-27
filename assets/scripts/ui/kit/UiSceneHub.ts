@@ -3,7 +3,7 @@
  * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
  * 右上返回（共用返回鈕，UiBackButton）、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
-import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
+import { BlockInputEvents, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from './UiButton';
@@ -29,10 +29,18 @@ const T = {
 } as const;
 const JUMP_SECONDS = 0.35;
 const BUBBLE_SECONDS = 4;
-/** 段與段之間的淡出高度與層數 */
-const FADE_CSS = 40;
-/** 一格約 1 css px：透明度逐級很細，接縫不再有一條條亮紋 */
-const FADE_STEPS = 40;
+/** 段與段接縫的月門圖集（與 life/hub-link 同一張 1024 圖）；月門在圖內的矩形 */
+const GATE_ATLAS = 'life/hub-link/hub_link_atlas_1024';
+const GATE_RECT = { x: 16, y: 16, w: 992, h: 331 };
+/** 橫拿交界用的直立廊柱（同一張圖集），寬度窄、照原比例 */
+const PILLAR_RECT = { x: 768, y: 380, w: 240, h: 612 };
+const PILLAR_CSS = 56;
+/** 段落銜接的雲霧（柔邊半透明，整張使用） */
+const MIST_PATH = 'life/hub-link/hub_prop_mist';
+/** 直拿月門收成段寬的一半比例（置中），高度照比例跟著縮；腳位在 UiHubLogic 的 feetY 讓出 */
+const GATE_PORTRAIT_SCALE = 0.6;
+/** 雲霧半透明：255 的一半 */
+const MIST_ALPHA = 128;
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
@@ -66,6 +74,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let slots: HubSlot[] = [];
     let ids: string[] = [];
     let sections: SectionNodes[] = [];
+    let seams: Node[] = [];
     let side: HubOrientation = 'portrait';
     let current = -1;
     let announced: string | null = null;
@@ -89,6 +98,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     };
     const offsetVec = (offset: number): Vec2 => (side === 'landscape' ? new Vec2(offset, 0) : new Vec2(0, offset));
     const lead = (): number => (side === 'landscape' ? uiHostInsets(parent).left : uiHostInsets(parent).top);
+    // 跳段時的上緣要避開頂列與暗幕（掛牌不壓到頂列）；直拿才加，橫拿沿用安全區
+    const jumpLead = (): number => lead() + (side === 'landscape' ? 0 : uiPx(view.topClear ?? 0));
     const sizeOf = (index: number): { width: number; height: number } => (side === 'landscape'
         ? { width: slots[index].height, height: uiHostSize(parent).height }
         : { width: uiHostSize(parent).width, height: slots[index].height });
@@ -187,7 +198,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         quick?.set(T.fold);
         sheet = mountQuickSheet(root, view, current, (index) => {
             sheet?.close();
-            void jumpTo(hubJump(slots, index, viewLength(), lead(), undefined, edgeTail));
+            void jumpTo(hubJump(slots, index, viewLength(), jumpLead(), undefined, edgeTail));
         }, () => { sheet = null; quick?.set(T.quick); });
     };
 
@@ -213,8 +224,12 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         ids = slots.map((slot) => slot.id);
 
         sections.forEach((nodes) => { nodes.loading?.(); nodes.root.destroy(); });
+        seams.forEach((node) => node.destroy());
+        seams = [];
         uiScrollSize(list, { x: 0, y: 0, w: host.width, h: host.height }, hubLength(slots, edgeTail));
         sections = view.sections.map((section, i) => buildSection(list, section, slots[i], sizeOf(i), side, ports, emit, owner));
+        // 雲霧接在段與段之間：放在段的後面（蓋住硬切處），不跟著段的底層畫
+        seams = buildSeamMists(list, slots, sizeOf, side, owner);
 
         const insets = uiHostInsets(parent);
 
@@ -248,6 +263,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
         frames.clear();
         services().resource.releaseByTag(`${owner}|prop`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|gate`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|mist`, { autoReleaseTexture: true });
     });
     draw();
 
@@ -264,7 +281,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
             if (!alive || index < 0) return Promise.resolve(false);
             const hit = 'entrance' in target ? view.sections[index].entrances.find((entrance) => entrance.id === target.entrance)?.hit[side] : undefined;
             const focus = hit ? (side === 'landscape' ? hit.x + hit.width / 2 : hit.y + hit.height / 2) : undefined;
-            return jumpTo(hubJump(slots, index, viewLength(), lead(), focus, edgeTail));
+            return jumpTo(hubJump(slots, index, viewLength(), jumpLead(), focus, edgeTail));
         },
         setPaused: (next) => { paused = next; turnBubbles(); },
         destroy,
@@ -290,19 +307,28 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     art.sizeMode = Sprite.SizeMode.CUSTOM;
     art.node.active = false;
 
-    const over = uiNode(root, 'Over').addComponent(Graphics);
-    const step = px(FADE_CSS) / FADE_STEPS;
-    for (let i = 0; i < FADE_STEPS; i++) {
-        over.fillColor = new Color(BASE.r, BASE.g, BASE.b, Math.round(255 * (1 - (i + 0.5) / FADE_STEPS)));
+    // 段與段之間的月門：貼在這段的底（直拿）或右（橫拿）邊，框在段內，不蓋到下一段
+    const gate = uiNode(root, 'Gate').addComponent(Sprite);
+    gate.sizeMode = Sprite.SizeMode.CUSTOM;
+    gate.node.active = false;
+    const gateRect = side === 'landscape' ? PILLAR_RECT : GATE_RECT;
+    void gateFrameOf(owner, gateRect).then((frame) => {
+        if (!gate.node.isValid || !frame) return;
+        gate.spriteFrame = frame;
         if (side === 'landscape') {
-            over.rect(width / 2 - step * (i + 1), -height / 2, step, height);
-            over.rect(-width / 2 + step * i, -height / 2, step, height);
+            // 直立廊柱：窄帶貼在段的右緣，照原比例
+            const w = px(PILLAR_CSS);
+            const h = w * gateRect.h / gateRect.w;
+            uiPlace(gate.node, { x: width / 2 - w / 2, y: -height / 2 + h / 2, w, h });
         } else {
-            over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
-            over.rect(-width / 2, -height / 2 + step * i, width, step);
+            // 直拿月門：收窄置中、照比例縮矮，站在牆前的人物腳位在上面讓出（見 NurtureHubModel）
+            const w = width * GATE_PORTRAIT_SCALE;
+            const band = w * GATE_RECT.h / GATE_RECT.w;
+            uiPlace(gate.node, { x: 0, y: -height / 2 + band / 2, w, h: band });
         }
-        over.fill();
-    }
+        gate.node.active = true;
+    }).catch(() => undefined);
+    const over = uiNode(root, 'Over').addComponent(Graphics);
     if (section.gate?.kind === 'locked') {
         over.fillColor = DIM;
         over.rect(-width / 2, -height / 2, width, height);
@@ -543,6 +569,54 @@ function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (in
 function clearArt(art: Sprite): void {
     art.type = Sprite.Type.SIMPLE;
     art.spriteFrame = null;
+}
+
+/** 月門：共用一張圖集，用子矩形切出；歸還走本段標籤（畫面銷毀時一起還） */
+/** 每條段交界一張雲霧，置中蓋在硬切線上（半透明）；最後一段後面沒有交界 */
+function buildSeamMists(list: UiScroll, slots: readonly HubSlot[], sizeOf: (index: number) => { width: number; height: number }, side: HubOrientation, owner: string): Node[] {
+    const nodes: Node[] = [];
+    slots.forEach((slot, i) => {
+        if (i === slots.length - 1) return;
+        const { width, height } = sizeOf(i);
+        const node = uiNode(list.content, `SeamMist:${slot.id}`);
+        const mist = node.addComponent(Sprite);
+        mist.sizeMode = Sprite.SizeMode.CUSTOM;
+        node.active = false;
+        nodes.push(node);
+        void mistFrameOf(owner).then((frame) => {
+            if (!node.isValid || !frame) return;
+            mist.spriteFrame = frame;
+            mist.color = new Color(255, 255, 255, MIST_ALPHA);
+            const ratio = frame.originalSize.height / frame.originalSize.width;
+            if (side === 'landscape') {
+                // 交界在段的右緣（段的捲動方向）；雲霧轉成直的，置中蓋在線上
+                const thick = height * ratio;
+                uiPlace(node, { x: slot.top + width, y: 0, w: height, h: thick });
+                node.angle = 90;
+            } else {
+                // 交界在段的底緣（slot 底）；雲霧置中蓋在線上
+                uiPlace(node, { x: 0, y: -(slot.top + height), w: width, h: width * ratio });
+            }
+            node.active = true;
+        }).catch(() => undefined);
+    });
+    return nodes;
+}
+
+function mistFrameOf(owner: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(MIST_PATH, { tags: [`${owner}|mist`], preferTextureFallback: true }).catch(() => null);
+}
+
+function gateFrameOf(owner: string, rect: { x: number; y: number; w: number; h: number }): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(GATE_ATLAS, { tags: [`${owner}|gate`], preferTextureFallback: true })
+        .then((base) => {
+            const frame = new SpriteFrame();
+            frame.texture = base.texture;
+            frame.rect = new Rect(rect.x, rect.y, rect.w, rect.h);
+            frame.originalSize = new Size(rect.w, rect.h);
+            return frame;
+        })
+        .catch(() => null);
 }
 
 /** 資源管理器定案前的轉接：代號轉路徑由畫面給，用標籤歸還 */

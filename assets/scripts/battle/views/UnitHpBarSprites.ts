@@ -6,8 +6,9 @@
  * 與底框、圓章同一張貼圖，全部單位的血條併進同一個 draw call。顏色靠 Sprite.color 相乘（先除以象牙色補償）。
  * Unity 對照：把血條改成 Image 放進同一個 Atlas 的 Canvas 層。
  */
-import { Color, Node, Sprite, UITransform } from "cc";
+import { Color, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { loadBadgeAtlasFrames, TROOP_BADGE_IVORY } from "../../ui/shared/TroopTypeBadge";
+import { BATTLE_PX_FRAME, loadBattleBoxFrame } from "../../ui/components/BattleBoxSprite";
 import { UNIT_HP_BAR_RGB, type UnitHpBarState } from "../shared/UnitHpBar";
 import { UNIT_HP_BAR_H, UNIT_HP_BAR_W, UNIT_HP_BAR_Y } from "../shared/UnitHudLayout";
 
@@ -46,9 +47,13 @@ export class UnitHpBarSprites {
     this.back = this.makeSprite(bgParent, "HpBack", BACK_COLOR, false);
     this.chip = this.makeSprite(bgParent, "HpChip", CHIP_COLOR, true);
     this.fill = this.makeSprite(bgParent, "HpFill", TONE_COLOR.player, true);
-    void loadBadgeAtlasFrames().then((frames) => {
-      if (!frames) return;
-      for (const p of [this.back, this.chip, this.fill]) if (p.node.isValid) p.sprite.spriteFrame = frames.solid;
+    // 實心色塊優先用戰場圖集的白色小圖（與其他戰場 UI 同圖集）；沒載到才退回徽章圖集的實心格
+    const apply = (frame: SpriteFrame): void => {
+      for (const p of [this.back, this.chip, this.fill]) if (p.node.isValid) p.sprite.spriteFrame = frame;
+    };
+    void loadBattleBoxFrame(BATTLE_PX_FRAME).then((frame) => {
+      if (frame) { apply(frame); return; }
+      return loadBadgeAtlasFrames().then((frames) => { if (frames) apply(frames.solid); });
     });
   }
 

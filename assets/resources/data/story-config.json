@@ -215,6 +215,17 @@
       }
     },
     {
+      "id": "SEASON_STORY_first_year_zumao",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
       "id": "SEASON_STORY_story_cl03",
       "kind": "system",
       "trigger": { "event": "season.story.seen", "when": null },

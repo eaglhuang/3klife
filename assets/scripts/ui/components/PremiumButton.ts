@@ -93,6 +93,7 @@ export class PremiumButton extends Component {
         // The glass style only changes the secondary kind; every other kind keeps its premium skin.
         const glass = normalizePremiumStyle(this._opts.style) === 'glass' && this._opts.kind === 'secondary';
         const skin = glass ? null : await kit.buttonSkin(spec.skin, spec.texture);
+        if (!this.isValid) return;
         const icon = this._opts.icon ? await PremiumKit.loadIcon(this._opts.icon) : null;
         // A newer refresh owns the node.
         if (!this.isValid || seq !== this._renderSeq) return;

@@ -95,7 +95,8 @@ export function createAdultPathsSuite(): TestSuite {
             }, () => 80)('woman');
             assert.equals(ok, streetActionsOf(facts).includes('special'));
             assert.equals(ok, streetGiftAllowed(facts, { tag: 'tag_wine' }));
-            assert.isTrue(streetActionsOf(facts).includes('talk') && streetActionsOf(facts).includes('hug'), '友誼動作照舊');
+            assert.isTrue(streetActionsOf(facts).includes('talk'), '友誼動作照舊');
+            assert.equals(ok, streetActionsOf(facts).includes('hug'), '當家未成年不給擁抱');
         });
     }
 

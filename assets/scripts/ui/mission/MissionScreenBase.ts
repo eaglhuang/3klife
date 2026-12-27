@@ -6,6 +6,7 @@
  *
  * Unity 對照：共用的 UI 基底 MonoBehaviour，子畫面繼承後只寫自己的排版。
  */
+import { fullBleedSide } from '../core/FullBleedInsets';
 import { BlockInputEvents, Color, Graphics, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UIOpacity, UITransform } from 'cc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
@@ -145,6 +146,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     protected _layer: Node;
     protected _ink: Graphics;
     protected _layout!: L;
+    /** 背景鋪滿時版面左右各讓出的寬（版面座標）；整頁底圖、壓暗層要多畫這一段。開關沒開是 0 */
+    protected _bleed = 0;
     private readonly _texts = new Map<string, Label>();
     private readonly _buttons = new Map<string, Button>();
     private readonly _hots = new Map<string, { node: Node; press: () => void }>();
@@ -210,7 +213,9 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     /** 依螢幕大小取排版、鋪底色、清掉底圖層 */
     protected _beginPage(layoutOf: (w: number, h: number) => L): L {
         const size = this._parent.getComponent(UITransform)!.contentSize;
-        const page = this._layout = layoutOf(size.width, size.height);
+        const side = fullBleedSide();
+        const page = this._layout = layoutOf(size.width - side * 2, size.height);
+        this._bleed = side / page.scale;
         this._alignToParent();
         this.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
         this._shade.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
@@ -339,6 +344,11 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
         button.sub.color = hex(off ? C.offText : C.sub);
         button.sub.node.getComponent(UITransform)!.setContentSize(w, 36);
         button.sub.node.setPosition(left + w / 2, -22, 0);
+    }
+
+    protected _hideText(name: string): void {
+        const label = this._texts.get(name);
+        if (label) label.node.active = false;
     }
 
     /** 同名文字重用同一個節點；rect 為 null 就藏起來 */

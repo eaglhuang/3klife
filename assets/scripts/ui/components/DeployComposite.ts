@@ -8,6 +8,7 @@
  *
  * Unity 對照：等同 MonoBehaviour 完整搬進 CompositePanel 容器，spec 已覆蓋全部 UI 節點。
  */
+import { battleTr } from '../../core/managers/BattleTr';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
   deployHowToFix,
@@ -19,25 +20,10 @@ import {
   foodShortMessage,
   resourceSnapshot,
 } from '../../core/systems/SortieDeployScripts';
-import {
-  _decorator,
-  Color,
-  EventMouse,
-  EventTouch,
-  Graphics,
-  input,
-  Input,
-  Label,
-  Node,
-  UIOpacity,
-  UITransform,
-  Vec3,
-  Widget,
-} from 'cc';
+import { _decorator, Color, EventMouse, EventTouch, Graphics, input, Input, Label, Node, UIOpacity, UITransform, Vec3, Widget, Tween, tween } from 'cc';
 import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
 import {
   checkDeploy,
-  getFieldDeployFoodCost,
   DEPLOY_SUGGESTION_CANDIDATES,
   deploySuggestionCopy,
   nextRedirectStep,
@@ -86,6 +72,9 @@ export enum DeployDragState {
   Cancelled,
 }
 
+/** 放錯格時殘影彈回的秒數 */
+const DEPLOY_BOUNCE_SEC = 0.22;
+
 @ccclass('DeployComposite')
 export class DeployComposite extends CompositePanel implements IDeployRuntimeLike {
   private ctrl: IDeployController | null = null;
@@ -100,9 +89,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private redirectPrompt: RedirectPrompt | null = null;
   private currentFood = GAME_CONFIG.INITIAL_FOOD;
 
-  private infoRow: Node | null = null;
-  private costLabel: Label | null = null;
-  private hintLabel: Label | null = null;
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private bannerSlot: BattleBannerSlot<Color> | null = null;
@@ -117,6 +103,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   private _dragState: DeployDragState = DeployDragState.Idle;
   private ghostNode: Node | null = null;
+  private _dragOrigin: Vec3 | null = null;
   /** 本次拖曳的來源卡片；移動事件只會送到它身上 */
   private dragSource: Node | null = null;
   private dragDropCallback: ((screenX: number, screenY: number) => void) | null = null;
@@ -157,7 +144,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   public updateFood(food: number): void {
     this.currentFood = food;
-    this.updateSelectionLabels();
     this.refreshResources();
   }
 
@@ -445,7 +431,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     this.unsubHandoverClaim?.();
     this.unsubHandoverClaim = null;
     this.deferredBanner = null;
-    if (this.ghostNode?.isValid) this.ghostNode.destroy();
+    if (this.ghostNode?.isValid) { Tween.stopAllByTarget(this.ghostNode); this.ghostNode.destroy(); }
     this.ghostNode = null;
     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
     input.off(Input.EventType.TOUCH_END, this.onGlobalTouchEnd, this);
@@ -464,13 +450,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   protected override _onAfterBuildReady(binder: UITemplateBinder): void {
     tapGuard.markRapid(this.node); // battle unit placement stays unthrottled
     emitDeployDragDebug('DeployComposite', 'on-after-build-ready');
-    this.infoRow = binder.getNode('InfoRow') ?? binder.getNodeByPath('InfoRow');
-    if (this.infoRow) {
-      this.infoRow.active = false;
-    }
-    this.costLabel = binder.getLabel('costLabel');
-    this.hintLabel = binder.getLabel('hintLabel');
-
     const toastNode = binder.getNode('toastContainer') ?? this.node.getChildByName('Toast');
     if (toastNode) {
       this.toast = ((
@@ -493,7 +472,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
         this.selectedMilitia = payload.data.militia === true;
-        this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
         // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
@@ -522,7 +500,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
         this.selectedMilitia = payload.data.militia === true;
-        this.updateSelectionLabels();
         this.setSelectionPreview(this.selectedType);
         // 本回合已達部署上限就不開始拖曳，直接提示（與 tryDeployTroop 的 limit 同一判斷）
         if (this.ctrl?.getPlayerDeployProgress?.().reached) {
@@ -533,7 +510,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       },
     );
 
-    this.updateSelectionLabels();
     this.refreshResources();
   }
 
@@ -576,8 +552,10 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       : this.selectedUnitName || this.toTroopDisplayName(type);
     this.ghostNode.setSiblingIndex(canvas.children.length - 1);
     this.ghostNode.active = true;
+    Tween.stopAllByTarget(this.ghostNode);
 
     this.moveGhostToTouch(ev);
+    this._dragOrigin = this.ghostNode.position.clone();
     this._watchDragSourceRelease(ev);
   }
 
@@ -622,6 +600,15 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const maxY = canvasTf.height * 0.5 - ghostH * 0.5;
     const y = Math.min(loc.y - canvasTf.height * 0.5 + liftY, maxY);
     this.ghostNode.setPosition(new Vec3(loc.x - canvasTf.width * 0.5, y, 0));
+  }
+
+  /** 放到不能放的格：殘影彈回起手處再收起（只是回饋，不改能放的規則） */
+  private _bounceGhostBack(): void {
+    const ghost = this.ghostNode;
+    const origin = this._dragOrigin;
+    if (!ghost?.isValid || !origin) return;
+    ghost.active = true;
+    tween(ghost).to(DEPLOY_BOUNCE_SEC, { position: origin }, { easing: 'backOut' }).call(() => { ghost.active = false; }).start();
   }
 
   /** 畫面轉向時取消手上的兵卡，不部署 */
@@ -687,21 +674,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         x: screenX,
         y: screenY,
       });
-      this.showToast('請拖曳到最前排（第一列）部署');
+      this.showToast(battleTr('battle.toast.deploy_back_row_only', '只能放在底線'));
       this.endDrag();
-    }
-  }
-
-  private updateSelectionLabels(): void {
-    if (this.infoRow && !this.infoRow.active) {
-      return;
-    }
-    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally || this._deploysPlain());
-    if (this.costLabel) {
-      this.costLabel.string = `費用：${cost} 糧草`;
-    }
-    if (this.hintLabel) {
-      this.hintLabel.string = `兵種：${this.toTroopDisplayName(this.selectedType)} / 路線：${this.selectedLane + 1}`;
+      this._bounceGhostBack();
     }
   }
 

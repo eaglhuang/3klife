@@ -87,6 +87,8 @@ export interface HubView {
     bottomBar: number;
     /** 直拿才用：第一段前面的留白、最後一段後面的地面，css px */
     edge?: { lead: number; tail: number };
+    /** 跳到某段時段的上緣離安全區再留的距離（頂列與暗幕蓋住的範圍），css px；直拿才用，沒有給 0 */
+    topClear?: number;
 }
 
 export type HubEvent =

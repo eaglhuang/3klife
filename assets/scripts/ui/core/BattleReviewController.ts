@@ -10,6 +10,7 @@
  * 暫定：每頁筆數、結果中文名稱、空狀態字串待企劃定版。
  * Unity 對照：Presenter。
  */
+import { zhTrOf } from '../../shared/ZhTr';
 import type { JournalEntry } from '../../core/systems/JournalLog';
 import {
     verifyRetainedOfflineBattleChain, type OfflineBattleResultDigest, type OfflineBattleSnapshot,
@@ -70,7 +71,7 @@ export class BattleReviewController {
             .slice(page * BATTLE_REVIEW_PAGE_SIZE, (page + 1) * BATTLE_REVIEW_PAGE_SIZE)
             .map((s) => {
                 const entry = entries.get(s.snapshotId);
-                const head = entry ? `${formatJournalSeason(entry.timestamp)}　${journalSummaryText(this._deps.lookup, entry)}` : s.snapshotId;
+                const head = entry ? `${formatJournalSeason(entry.timestamp, zhTrOf(this._deps.lookup))}　${journalSummaryText(this._deps.lookup, entry)}` : s.snapshotId;
                 return `${head}｜${BATTLE_RESULT_LABEL[s.resultDigest]}`;
             });
     }

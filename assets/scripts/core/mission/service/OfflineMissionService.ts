@@ -17,6 +17,7 @@ import { findBranch } from '../MissionBranch';
 import {
     expireMissions, applyChainSpawn, refillBoards, releasePendingSpawns, wallOf, type MissionBoardsConfig,
 } from '../MissionBoardRules';
+import { isServedDrinkLine } from '../../systems/AdultGate';
 import { blocksOf, evaluateAllCandidates, pickDelegate, type CandidateEval } from '../MissionFitness';
 import { chainTotalOf } from '../MissionChain';
 import { applyRecon, applyWait, intelBandOf, scoutIntelBonus, clampIntel } from '../MissionIntel';
@@ -275,7 +276,7 @@ export class OfflineMissionService implements IMissionService {
             if (cmd.scoutGeneralId) {
                 scout = this._generals().find(g => g.id === cmd.scoutGeneralId) ?? null;
                 if (!scout) return fail<ReconResult>('NO_EXECUTOR', '找不到這位斥候');
-                const blocks = blocksOf(scout, bal.recon.scoutEnergy);
+                const blocks = blocksOf(scout, bal.recon.scoutEnergy, def.theme);
                 if (blocks.length > 0) return fail<ReconResult>('BLOCKED', `${scout.name}${blocks.map(b => MISSION_BLOCK_TEXT[b]).join('、')}，不能當斥候`);
             }
             const r = applyRecon(def, inst, scoutIntelBonus(scout, bal), bal);
@@ -443,7 +444,8 @@ export class OfflineMissionService implements IMissionService {
             });
             tier = out.tier;
             entries = out.effects;
-            narratives = out.narratives;
+            // 當家或本人未成年（年齡不明）：有人斟酒、舉杯的那句不出
+            narratives = facts.adult === true ? out.narratives : out.narratives.filter(n => !isServedDrinkLine(n));
             trace = out.trace.map(t => `${t.path}:${t.kind}${t.u !== undefined ? ` u=${t.u.toFixed(3)}` : ''}${t.p !== undefined ? ` p=${t.p.toFixed(2)}` : ''}${t.tier ? ` →${t.tier}` : ''}${t.matched ? ` [${t.matched}]` : ''}${t.note ? ` ${t.note}` : ''}`);
         }
         let injuredSeasons = 0;

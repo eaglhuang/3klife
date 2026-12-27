@@ -381,6 +381,13 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_Y1_GOAL_FIRST_DEFEND",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }, { "kind": "grain", "amount": 200 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_Y1_GOAL_FIRST_RECRUIT",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 100 }],
@@ -416,10 +423,59 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_Y1_GOAL_MEET_YOUTHS",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_FIRST_FRIEND",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_WINTER_RAID",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_GOAL_ENROLL_ACADEMY",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 30 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_Y1_GOAL_SPRINT_CONSOLATION",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
       "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_MOMENT_SPRING",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
+      "sources": ["firstYearMoment"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_MOMENT_TURBAN",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 25 }],
+      "sources": ["firstYearMoment"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
+      "id": "BUNDLE_Y1_MOMENT_YEAR_END",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 70 }],
+      "sources": ["firstYearMoment"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {

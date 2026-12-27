@@ -12,8 +12,9 @@
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite, UITransform, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
-import { DEFAULT_BATTLE_SUPPORT_ROW, clipTextToWidth, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { DEFAULT_BATTLE_SUPPORT_ROW, clipTextToWidth, fitSupportFontSize, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import { designToScreenScale, enemyChipExtraHit } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
@@ -105,16 +106,18 @@ export class BattleEnemyStrategistChip extends Component {
         const textX = -w / 2 + pad * 2 + size;
         const textW = w - (pad * 3 + size);
         const label = this._label!;
-        label.fontSize = font; label.lineHeight = font + 4;
+        // 長名字（英文）先縮字（最多到 65%），仍放不下才截字
+        const fit = fitSupportFontSize([this._info.name], font, textW, Math.round(font * 0.65));
+        label.fontSize = fit; label.lineHeight = font + 4;
         label.color = new Color().fromHEX('#FFD9C9');
-        label.string = clipTextToWidth(this._info.name, font, textW);
+        label.string = clipTextToWidth(this._info.name, fit, textW);
         label.node.getComponent(UITransform)!.setContentSize(textW, h);
         label.node.setPosition(textX, 0, 0);
         const id = this._info.id;
         if (this._avatarId === id && this._avatar!.spriteFrame) return;
         this._avatarId = id;
         const seq = ++this._seq;
-        void loadGeneralAvatar(id).then((frame) => {
+        void borrowInto(this._avatar!.node, () => borrowGeneralAvatar(id)).then((frame) => {
             if (seq !== this._seq || !frame || !this._avatar?.isValid) return;
             this._avatar.spriteFrame = frame;
         }).catch(() => undefined);

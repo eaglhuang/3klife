@@ -248,7 +248,7 @@ export function createLifeFestivalSuite(): TestSuite {
         const state = { ...base, gameYear: 2 };
         assert.equals('sakura', mapWeatherEffects({ ...state, slotSeq: 20 }, plain, null).join(','));
         // 正常春天要照常下雨
-        const rainy = Array.from({ length: 200 }, (_, i) => new Date(2027, 2, 1 + i)).find((d) => mapWeatherRains(base, d, null))!;
+        const rainy = Array.from({ length: 200 }, (_, i) => new Date(2027, 2, 1 + i)).find((d) => mapWeatherRains({ ...state, slotSeq: 21 }, d, null))!; // 天氣種子含遊戲年，找雨天要用同一年
         assert.equals(false, mapWeatherRains({ ...state, slotSeq: 20 }, rainy, null));
         assert.equals(true, mapWeatherRains({ ...state, slotSeq: 21 }, rainy, null));
     });

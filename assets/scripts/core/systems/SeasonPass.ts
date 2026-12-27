@@ -43,7 +43,7 @@ const recordOnly = (label: string): SeasonPassReward => ({ itemId: null, count: 
 
 /** 規格 §4 里程碑（10／20／30 級） */
 const MILESTONES: Readonly<Record<number, { free: SeasonPassReward; premium: SeasonPassReward }>> = {
-    10: { free: recordOnly('精元 ×100'), premium: item(ITEM_ORACLE_TOKEN, 5, '求籤令') },
+    10: { free: recordOnly('靈玉 ×100'), premium: item(ITEM_ORACLE_TOKEN, 5, '求籤令') },
     20: { free: recordOnly('名將好感禮盒 ×1'), premium: recordOnly('限定主城外觀·銅雀春深') },
     30: { free: item(ITEM_PREMIUM_VITALITY_PILL, 5, '高級補元散'), premium: recordOnly('先祖傳承印記 ×1') },
 };

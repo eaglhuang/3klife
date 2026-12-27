@@ -99,9 +99,15 @@ export function computeCost(def: MissionDefinition, branch: MissionBranch | null
 
 // ───────────────────────── 候選與委任 ─────────────────────────
 
+/** 結緣任務只給成年人；判定值由宿主用 AdultGate 那一套填進 adult */
+export function isAgeBarred(general: Pick<MissionGeneralFacts, 'adult'>, theme: string | undefined): boolean {
+    return theme === 'romance' && general.adult !== true;
+}
+
 /** 阻擋原因：武將自帶的 block＋精力不足（全部列出，不是只給一個） */
-export function blocksOf(general: MissionGeneralFacts, energyCost: number): MissionBlock[] {
+export function blocksOf(general: MissionGeneralFacts, energyCost: number, theme?: string): MissionBlock[] {
     const out = general.block.slice();
+    if (isAgeBarred(general, theme) && out.indexOf('underage') < 0) out.push('underage');
     if (general.vitality < energyCost && out.indexOf('low-energy') < 0) out.push('low-energy');
     return out;
 }
@@ -130,7 +136,7 @@ export function evaluateCandidate(
     const energy = computeCost(def, branch, balance).energy;
     return {
         generalId: general.id, name: general.name, branchId: branch ? branch.id : null,
-        rate: fit.rate, parts: fit.parts, block: blocksOf(general, energy),
+        rate: fit.rate, parts: fit.parts, block: blocksOf(general, energy, def.theme),
         volunteer: general.volunteer === true, vitality: general.vitality,
     };
 }

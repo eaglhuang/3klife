@@ -575,6 +575,7 @@ export function normalizeRivalWorld(raw: unknown): RivalWorld {
                 bonds: bondsOf(s.bonds),
                 ...(s.fallen === true ? { fallen: true } : {}),
                 ...proposalFieldsOf(s),
+                ...(typeof s.rejoinBlockedUntil === 'number' && Number.isInteger(s.rejoinBlockedUntil) && s.rejoinBlockedUntil >= 0 ? { rejoinBlockedUntil: s.rejoinBlockedUntil } : {}),
                 ...(officerRoster
                     ? { officerRoster, ...(typeof s.officerPower === 'number' && Number.isFinite(s.officerPower) ? { officerPower: Math.max(0, s.officerPower) } : {}) }
                     : {}),

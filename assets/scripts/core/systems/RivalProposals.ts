@@ -10,6 +10,7 @@
  *
  * Unity 對照：像存在世界狀態裡的待處理對話事件，UI 只負責顯示與回傳選擇。
  */
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import { applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { RULER_LINES } from './RivalRulerLines';
@@ -41,14 +42,22 @@ export function pendingRivalProposal(world: RivalWorld): PendingProposal | null 
     return null;
 }
 
-/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
-export function formatRivalProposal(nationId: string, proposal: RivalProposal): string {
+/** 提議的敘述句（不含「同意 / 拒絕」）。君主台詞原樣帶入，不翻譯 */
+export function formatRivalProposalBody(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
     const name = nationDef(nationId)?.name ?? nationId;
     if (proposal.kind === 'TRADE') {
-        return `${name} 商隊抵達：願以 ${proposal.giveGold} 黃金 換取 ${proposal.askFood} 糧草。同意 / 拒絕？`;
+        return tr('ui.rival.proposal.trade', '{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。', name, String(proposal.giveGold), String(proposal.askFood));
     }
     const line = RULER_LINES[nationId]?.alliance;
-    return line ? `${name} 派遣使者求盟：『${line}』接受 / 拒絕？` : `${name} 派遣使者求盟。接受 / 拒絕？`;
+    return line ? tr('ui.rival.proposal.envoy_line', '{0} 派遣使者求盟：『{1}』', name, line) : tr('ui.rival.proposal.envoy', '{0} 派遣使者求盟。', name);
+}
+
+/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
+export function formatRivalProposal(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
+    const ask = proposal.kind === 'TRADE'
+        ? tr('ui.rival.proposal.trade_ask', '同意 / 拒絕？')
+        : tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
+    return `${formatRivalProposalBody(nationId, proposal, tr)}${ask}`;
 }
 
 function settle(nation: NationState, season: number): NationState {

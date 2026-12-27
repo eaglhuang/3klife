@@ -207,7 +207,7 @@ export function drawBattleStatusPanel(kit: BattleStatusKit, view: BattleStatusVi
         // 窄橫機只剩不到十個字寬：字縮到 13、放兩行，路數才不會被切掉
         const line = text('AdvisorLine', { x: rx + 48, y: cy + 15, w: lineW, h: 32 }, view.line, lineW < 150 ? 13 : 16, IVORY);
         line.enableWrapText = true;
-        line.overflow = Label.Overflow.CLAMP;
+        line.overflow = Label.Overflow.SHRINK;
         line.verticalAlign = Label.VerticalAlign.TOP;
     }
     button('More', { x: rx + colW - 64, y: cy, w: 64, h: MORE_H }, battleTr('battle.status.more', '更多 ›'), () => kit.turnPage(true));

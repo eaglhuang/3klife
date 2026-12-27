@@ -1,3 +1,4 @@
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 // @spec-source → 單挑鏡頭與台詞規格（1227-b）
 /** DuelStaging — 單挑演出的取句、鏡頭換算與每招手感（純 TS，只影響畫面，不碰戰鬥亂數與結算）。 */
 
@@ -65,9 +66,10 @@ export interface DuelLineBook { generals: Record<string, DuelLineSet>; generic: 
 export function pickDuelLine(book: DuelLineBook, generalId: string, personality: string | undefined, gender: string | undefined,
     kind: 'challenge' | 'reply' | 'victory' | 'defeat', turn: number): DuelLine | null {
     const tag = gender === '女' || gender === 'female' ? 'female' : gender === '男' || gender === 'male' ? 'male' : 'any';
-    const named = book.generals[generalId]?.[kind] ?? [];
+    const allowed = (line: DuelLine): boolean => !isLineBlockedFor(generalId, line.text['zh-TW']);
+    const named = (book.generals[generalId]?.[kind] ?? []).filter(allowed);
     const generic = (book.generic[personality ?? 'Brave']?.[kind] ?? book.generic.Brave?.[kind] ?? [])
-        .filter((line) => !line.gender || line.gender === 'any' || line.gender === tag);
+        .filter((line) => (!line.gender || line.gender === 'any' || line.gender === tag) && allowed(line));
     const pool = named.length > 0 ? named : generic;
     return pool.length > 0 ? pool[Math.abs(turn) % pool.length] : null;
 }

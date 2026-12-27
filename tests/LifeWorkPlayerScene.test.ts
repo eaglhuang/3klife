@@ -34,8 +34,8 @@ function segment(start: string, end: string): string {
 export function createLifeWorkPlayerSceneSuite(): TestSuite {
     const suite = new TestSuite('LifeWorkPlayerScene（打工接進玩家大街）');
 
-    suite.test('工作店就是四家店；非工作店不出現來打工鈕', () => {
-        assert.equals(WORK_VENUE_IDS.slice().sort().join(), ['mkt_grocery', 'mkt_pharmacy', 'mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'out_ferry'].join());
+    suite.test('可打工的地方含行會雜差；非工作店不出現來打工鈕', () => {
+        assert.equals(WORK_VENUE_IDS.slice().sort().join(), ['mkt_grocery', 'mkt_guild', 'mkt_pharmacy', 'mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'out_ferry'].join());
         assert.isTrue(isWorkVenue('mkt_tavern'));
         assert.isFalse(isWorkVenue('gov_library'));
     });
@@ -169,7 +169,8 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
 
     suite.test('每家打工店的親派都抽得到小事件', () => {
         const worker: LifeWorker = { generalId: 'zhang-fei', personality: 'Playful', levelOf: () => 0 };
-        for (const venueId of WORK_VENUE_IDS) {
+        // 行會雜差沒有角色小事件（不寫台詞），結算退回一般結果字
+        for (const venueId of WORK_VENUE_IDS.filter((id) => id !== 'mkt_guild')) {
             const r = { ...rollLifeWork(venueId, worker, () => 0.99)!, quirkId: null };
             assert.isTrue(workRewardExtra(r, '張飛', workZhOf).subtitle.indexOf('「') === 0, venueId);
         }

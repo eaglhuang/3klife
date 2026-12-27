@@ -182,7 +182,7 @@ export function createGachaPoolSwitcherSuite(): TestSuite {
         const bound = new Set<string>(readJson('tools_node/data/ui-bind-maps/gacha-ds3.json').bindings.map((b: { name: string }) => b.name));
         // 這些名字原稿本身就有 data-name（PROG-2-9025 起右側面板與抽卡列也直接標在原稿）
         const fromSource = new Set<string>([GACHA_NODES.poolPrev, GACHA_NODES.poolNext, GACHA_NODES.pullTenOriginalCost,
-            GACHA_NODES.poolNameStrip, GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
+            GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
             GACHA_NODES.pityTitle, GACHA_NODES.pityRemain, GACHA_NODES.pityTrack, GACHA_NODES.pityFill, GACHA_NODES.pityFillLabel]);
         for (const name of Object.values(GACHA_NODES)) {
             if (!fromSource.has(name)) assert.isTrue(bound.has(name), `綁定表缺 ${name}`);

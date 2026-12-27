@@ -71,10 +71,29 @@
         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
     }
 
+    // 本機或區網網址（開發、驗收用的伺服器）；公開版網域一律不算。
+    function isDevHost(hostname) {
+        return /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(hostname || '');
+    }
+
+    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；本機或區網網址加 ?fullbleed=1 打開，公開版忽略。
+    function applyFullBleedSwitch(browserWindow) {
+        const root = browserWindow.document && browserWindow.document.documentElement;
+        const search = (browserWindow.location && browserWindow.location.search) || '';
+        if (!isDevHost(browserWindow.location && browserWindow.location.hostname)) return;
+        if (root && root.classList && /[?&]fullbleed=1(&|$)/.test(search)) root.classList.add('full-bleed');
+    }
+
+    function isFullBleed(browserWindow) {
+        const root = browserWindow.document && browserWindow.document.documentElement;
+        return !!(root && root.classList && root.classList.contains('full-bleed'));
+    }
+
     function readWindowSize(browserWindow) {
         const source = readViewport(browserWindow);
         const insets = readFrameInsets(browserWindow);
-        return getFrameSize(source.width - insets.left - insets.right, source.height - insets.top - insets.bottom);
+        const width = isFullBleed(browserWindow) ? source.width : source.width - insets.left - insets.right;
+        return getFrameSize(width, source.height - insets.top - insets.bottom);
     }
 
     // 直拿大廳：畫布（#GameDiv）維持內縮，上下安全區由外殼把同一張背景圖接出去。
@@ -151,6 +170,7 @@
     }
 
     function installResponsiveFrame(engine, browserWindow) {
+        applyFullBleedSwitch(browserWindow);
         let bleed = null;
         browserWindow.__uiFrame = {
             setHallBleed: function (state) { bleed = state; renderHallBleed(browserWindow, bleed); },
@@ -186,8 +206,9 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { hallBleedBoxes, renderHallBleed, getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, readWindowSize, installResponsiveFrame };
+        module.exports = { hallBleedBoxes, renderHallBleed, getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, applyFullBleedSwitch, readWindowSize, installResponsiveFrame };
     } else {
+        applyFullBleedSwitch(window); // 引擎起來前就定好外框，畫面不會先縮後放
         // Import the shared engine module; window.cc is absent in release builds.
         System.import('cc').then(function (engine) {
             engine.game.on(engine.Game.EVENT_GAME_INITED, function () {

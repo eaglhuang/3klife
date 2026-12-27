@@ -19,9 +19,15 @@ import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
 import { districtSeasonOfIndex } from '../DistrictAssembly';
 import { districtSceneOf } from '../DistrictScenes';
+import { liveDistrictMood } from '../DistrictMood';
+import type { DistrictMoodId, DistrictMoodSpec } from '../DistrictMood';
+import { hallDaypartOf } from '../../../core/systems/HallTheme';
+import moodsJson from '../../../../resources/data/district/moods.json';
+import hallThemeJson from '../../../../resources/data/hall-map/hall-theme.json';
 import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
 import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
 import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
+import { fullBleedSide } from '../../core/FullBleedInsets';
 import type { MapWeatherState } from './LifeMapWeather';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { LifeSlot } from '../../../core/life/types';
@@ -38,6 +44,7 @@ import { theaterBadge } from './LifeTheaterBadge';
 import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
 import { pinArea, portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
+import { isLineBlockedFor } from '../../../core/systems/AdultGate';
 
 /** doingText 的中文後備；{0}＝地點 */
 const DOING_ZH: Readonly<Record<string, string>> = {
@@ -465,6 +472,7 @@ export class LifeCityMapPanel extends Component {
             tr: (k, zh) => this.tr(k, zh),
             scene,
             season: this.districtSeason(),
+            mood: this.districtMood(),
             weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
@@ -489,6 +497,15 @@ export class LifeCityMapPanel extends Component {
             this.st = navStart();
             this.render();
         }, this.tr(district.titleKey, district.zh));
+    }
+
+    /** 季節同街景、雨同天氣粒子、夜同大廳的時辰判斷 */
+    private districtMood(): DistrictMoodSpec | null {
+        return liveDistrictMood(moodsJson as unknown as Record<DistrictMoodId, DistrictMoodSpec>, {
+            winter: this.districtSeason() === 'winter',
+            night: hallDaypartOf(new Date().getHours(), hallThemeJson.night) === 'night',
+            rain: this.weatherEffects().indexOf('rain') >= 0,
+        });
     }
 
     private districtSeason(): DistrictSeason {
@@ -535,7 +552,7 @@ export class LifeCityMapPanel extends Component {
             perform: (id) => { this.market?.pokePerson(id); },
             say: (id, text) => {
                 const head = this.market?.personRoot(id);
-                if (head) showLifeHeadBubble(head.root, id, text, head.tall + 4);
+                if (head && !isLineBlockedFor(layer.realIdOf(id), text)) showLifeHeadBubble(head.root, id, text, head.tall + 4);
             },
         });
     }
@@ -554,24 +571,25 @@ export class LifeCityMapPanel extends Component {
             n.on(Node.EventType.TOUCH_START, () => undefined);
         };
         const gap = w * 0.02;
+        const side = Math.max(gap, fullBleedSide()); // 背景鋪滿時兩端讓出瀏海；開關沒開就是 gap
         const cw = Math.min(w * 0.34, barH * 2.6);
-        chip('PlaceChip', title, gap, y, cw);
+        chip('PlaceChip', title, side, y, cw);
         const slot = this.host.layer?.slot();
-        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), gap * 2 + cw, y, cw * 0.72);
+        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), side + gap + cw, y, cw * 0.72);
         const money = this.host.money?.() ?? '';
         if (money) {
             // 放得下就和地名、時辰同一排，放不下才換第二排
             const mw = Math.min(w * 0.62, barH * 4);
-            const left = gap * 3 + cw * 1.72;
-            const oneRow = left + mw <= w - d - gap * 2;
-            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : gap, oneRow ? y : y - ch * 1.15, mw);
+            const left = side + gap * 2 + cw * 1.72;
+            const oneRow = left + mw <= w - d - side - gap;
+            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : side, oneRow ? y : y - ch * 1.15, mw);
         }
 
         const back = newUiNode('Close', this.content);
         const ui = back.getComponent(UITransform)!;
         ui.setAnchorPoint(0.5, 0.5);
         ui.setContentSize(d, d);
-        back.setPosition(w - d / 2 - gap, y, 0);
+        back.setPosition(w - d / 2 - side, y, 0);
         const g = back.addComponent(Graphics);
         g.fillColor = lifeColor('lifeBlue');
         g.strokeColor = lifeColor('lifeWhite');

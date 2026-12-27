@@ -102,6 +102,16 @@ export const INITIAL_SHOWCASE_ENTRIES: readonly InitialShowcaseEntry[] = Object.
     },
 ]);
 
+/** 第一年新流程的名單：六少年，台詞用各自既有的自我介紹第一句 */
+export function youthShowcaseEntries(
+    ids: readonly string[], nameOf: (id: string) => string, lineOf: (id: string) => string,
+): InitialShowcaseEntry[] {
+    return ids.map((id) => ({
+        generalId: id, name: nameOf(id), title: '', factorTags: [], originRegion: '', coreFactorTag: '',
+        line: lineOf(id), formalLine: lineOf(id),
+    }));
+}
+
 /** 依規格順序回傳六位名將的展示資料；陣列是複本，改動不會回寫到常數。 */
 export function initialShowcaseEntries(): InitialShowcaseEntry[] {
     return INITIAL_SHOWCASE_ENTRIES.map((entry) => ({ ...entry, factorTags: [...entry.factorTags] }));

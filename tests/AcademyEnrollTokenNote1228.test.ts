@@ -4,7 +4,7 @@ import { academyEnrollMobileScreen } from '../assets/scripts/ui/coreux/AcademyEn
 import { academyEnrollWideScreen } from '../assets/scripts/ui/coreux/AcademyEnrollWideLayout';
 import type { UxButton, UxText } from '../assets/scripts/ui/coreux/UxDraw';
 
-const NOTE = '缺入學令：下一季會再發一張，也可以到商城買';
+const NOTE = '缺入學令：按下一季就會再得到一張，也可以到商城買';
 
 export function createAcademyEnrollTokenNote1228Suite(): TestSuite {
     const suite = new TestSuite('AcademyEnrollTokenNote1228');

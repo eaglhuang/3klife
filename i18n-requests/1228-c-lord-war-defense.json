@@ -1,0 +1,47 @@
+{
+  "task": "天下戰事守城戰",
+  "requests": [
+    {
+      "key": "battle.lordwar.title",
+      "zhTW": "{0}軍圍城",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "圍城詢問窗標題，{0}＝勢力名",
+      "maxWidth": 16
+    },
+    {
+      "key": "battle.lordwar.body",
+      "zhTW": "打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "圍城詢問窗內文",
+      "maxWidth": 60
+    },
+    {
+      "key": "battle.lordwar.fight",
+      "zhTW": "迎戰",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "按鈕",
+      "maxWidth": 6
+    },
+    {
+      "key": "battle.lordwar.later",
+      "zhTW": "先不理",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "按鈕",
+      "maxWidth": 6
+    },
+    {
+      "key": "settle.lordwar.repelled",
+      "zhTW": "敵軍退兵，城守住了",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "結算畫面一行",
+      "maxWidth": 20
+    },
+    {
+      "key": "settle.lordwar.raided",
+      "zhTW": "敵軍掠糧收兵，城沒丟｜軍糧 -{0}",
+      "screen": "大廳出戰／戰鬥結算",
+      "note": "結算畫面一行，{0}＝扣掉的軍糧",
+      "maxWidth": 26
+    }
+  ]
+}

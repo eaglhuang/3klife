@@ -6,7 +6,8 @@
 import { Button, Label, Node, Widget } from 'cc';
 import { PremiumProgressBar } from '../components/PremiumProgressBar';
 import type { DestinyShopController } from './DestinyShopController';
-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralPortrait } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 import { paintPortraitBackdrop, paintPortraitBox, portraitSafeInsets, showContainedArt } from './PortraitPageKit';
 import { dressPremiumPlate } from './PremiumPageSkin';
 import type { PremiumButtonKind } from './PremiumKitLogic';
@@ -38,10 +39,11 @@ async function plate(node: Node | null | undefined, kind: PremiumButtonKind, fon
     }
 }
 
-async function art(node: Node | null | undefined, id: string | null, load: typeof loadGeneralPortrait): Promise<void> {
+async function art(node: Node | null | undefined, id: string | null, borrow: typeof borrowGeneralPortrait): Promise<void> {
     if (!node) return;
     artRequests.set(node, id ?? '');
-    const frame = id ? await load(id) : null;
+    if (!id) dropBorrow(node);
+    const frame = id ? await borrowInto(node, () => borrow(id)) : null;
     if (node.isValid && artRequests.get(node) === (id ?? '')) showContainedArt(node, frame);
 }
 
@@ -75,8 +77,8 @@ export async function dressDestinyShopPortrait(binder: UITemplateBinder, shop: D
 
     const id = shop.targetId;
     await Promise.all([
-        art(portrait, id, loadGeneralPortrait),
-        art(get('DshopAvatar'), id, loadGeneralAvatar),
+        art(portrait, id, borrowGeneralPortrait),
+        art(get('DshopAvatar'), id, borrowGeneralAvatar),
         plate(get('BtnCloseDestiny'), 'secondary', 64),
         plate(get('BtnPrevDestiny'), 'secondary', 90),
         plate(get('BtnNextDestiny'), 'secondary', 90),

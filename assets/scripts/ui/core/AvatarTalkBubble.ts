@@ -32,7 +32,7 @@ import type { PairDialoguePick } from '../../core/dialogue/PairDialogueService';
 import { LocalLobbyDialogueProvider, type LobbyDialogueProvider } from '../../core/systems/LobbyDialogueProvider';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
-import { loadAvatarTalkHead, generalGenderOf } from './GeneralAvatarLoader';
+import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
 import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
 
 const BUBBLE_NODE_NAME = 'AvatarTalkBubble';
@@ -67,9 +67,25 @@ let _holdUntil = 0;
 /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
 let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
 /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
-interface HeadEntry { frame: SpriteFrame | null; color: Color }
+interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void }
 const _headCache = new Map<string, HeadEntry>();
 const _headPending = new Set<string>();
+let _headEpoch = 0;
+
+/** 只留 keep 那一位的小 Q 頭，其餘歸還 */
+function dropHeads(keep?: string): void {
+    if (!keep || _headPending.size > (_headPending.has(keep) ? 1 : 0)) {
+        _headEpoch++;
+        _headPending.clear();
+    }
+    const sprite = _bubble?.isValid ? _bubble.getChildByName(HEAD_NODE)?.getChildByName(HEAD_SPRITE_NODE)?.getComponent(Sprite) : null;
+    if (sprite) sprite.spriteFrame = null;
+    for (const [id, entry] of _headCache) {
+        if (id === keep) continue;
+        entry.release?.();
+        _headCache.delete(id);
+    }
+}
 let _watchTimer: ReturnType<typeof setTimeout> | null = null;
 
 const _picker = new AvatarTalkPicker({
@@ -206,6 +222,7 @@ function closeBubble(reason: AvatarBubbleCloseReason): void {
         _hideTimer = null;
     }
     if (_bubble?.isValid) _bubble.active = false;
+    dropHeads();
 }
 
 /**
@@ -375,12 +392,16 @@ function frameColorOf(gender?: string | null): Color {
 function loadHeadFor(generalId: string): void {
     if (_headCache.has(generalId) || _headPending.has(generalId)) return;
     _headPending.add(generalId);
-    Promise.all([loadAvatarTalkHead(generalId), generalGenderOf(generalId)])
-        .then(([frame, gender]) => {
-            _headCache.set(generalId, { frame: frame ?? null, color: frameColorOf(gender) });
+    const epoch = _headEpoch;
+    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
+        .then(([art, gender]) => {
+            // 泡泡已收掉：晚到的圖當場還
+            if (epoch !== _headEpoch) { art?.release(); return; }
+            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
         })
-        .catch(() => { _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
+        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
         .finally(() => {
+            if (epoch !== _headEpoch) return;
             _headPending.delete(generalId);
             if (_current?.generalId === generalId) refreshBubble(true);
         });
@@ -438,6 +459,7 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
     const info = canvasInfo(root);
     const anchorRect = centeredRect(root, anchor, info)!;
     _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
+    dropHeads(generalId);
     if (generalId) loadHeadFor(generalId);
     layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
 

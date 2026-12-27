@@ -1,0 +1,12 @@
+{
+  "task": "turban-hold-label-1228b",
+  "requests": [
+    {
+      "key": "battle.hud.hold_win",
+      "zhTW": "撐過 {0} 回合也算守住",
+      "screen": "戰場頂列小牌／手機回合牌",
+      "maxWidth": 12,
+      "note": "{0}＝回合數（10）；第一年黃巾關"
+    }
+  ]
+}

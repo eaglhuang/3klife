@@ -8,6 +8,7 @@
  *
  * Unity 對照：像一張 ScriptableObject 規則表加上一個「事件清單 → 頭條清單」的純函式。
  */
+import { isLineBlockedFor } from './AdultGate';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import { fillSlots } from '../mind/MindLineTemplates';
 import { voiceSlots, type VoiceProfile } from '../mind/SpeakerVoice';
@@ -507,4 +508,20 @@ export function seasonNewsRoastLine(
         || textOf(seasonNewsRoastKey(tone, type, 1), translate);
     if (!template) return '';
     return fillSlots(template, voiceSlots(profile, translate));
+}
+
+/** 吐槽者實際講的那句：過 AdultGate；池句不能講就退回同一人的固定句，再不行就不講 */
+export function seasonNewsSpokenLine(
+    roasterId: string,
+    tone: SeasonNewsTone,
+    profile: Readonly<VoiceProfile>,
+    translate: (key: string) => string,
+    seasonIndex = 0,
+    gazetteQuip?: SeasonGazetteEntry,
+): string {
+    for (const quip of gazetteQuip ? [gazetteQuip, undefined] : [undefined]) {
+        const line = seasonNewsRoastLine(tone, profile, translate, seasonIndex, quip);
+        if (!isLineBlockedFor(roasterId, line)) return line;
+    }
+    return '';
 }

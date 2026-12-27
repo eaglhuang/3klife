@@ -7,7 +7,8 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
 import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
 import { OnboardingFlowController } from './OnboardingFlowController';
-import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
+import { firstYearOnboardingView } from './FirstYearOnboardingCard';
+import { DESTINY_LOCKED_EVENT_TYPE, destinyLockedEvent } from '../../core/systems/DestinyOpening';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
 import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/OpeningBeauty';
@@ -53,6 +54,8 @@ export interface LobbyOpeningPanelPorts {
     rollDestinyRound?: () => Promise<readonly string[] | null>;
     /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
     askDestinyRollRetry?: (retried: boolean) => Promise<void>;
+    /** 第一年新流程開局失敗（畫面上沒有別的可按）：出重試鈕，玩家按下才 resolve */
+    askOpeningRetry?: () => Promise<void>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
     /**
@@ -119,6 +122,7 @@ export class LobbyOpeningPanels {
             ready: () => (this._ports.lobbyReady?.() ?? true) && this._letterPage === null
                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
             state: () => this._ports.session().onboarding,
+            firstYear: () => this._ports.session().isReworkSave?.() === true,
             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
             // 缺鍵回傳原鍵，OnboardingFlowController 會改用繁中後備
             t: key => {
@@ -156,7 +160,9 @@ export class LobbyOpeningPanels {
         this._ports.onOnboardingRefreshed?.();
         if (!host.node.active) return;
         this._ports.bringToFront(host.node);
-        if (host.binder) applyFlowView(host.binder, onboarding.getFlowView());
+        const view = onboarding.getFlowView();
+        const firstYear = this._ports.session().isReworkSave?.() === true;
+        if (host.binder) applyFlowView(host.binder, firstYear ? firstYearOnboardingView(view, (k, f) => services().i18n.tr(k, f)) : view);
         this._ports.focusTutorial?.(host, this._ports.session().onboarding.nextIndex);
     }
 
@@ -270,7 +276,8 @@ export class LobbyOpeningPanels {
                 if (beautyName) {
                     heldOpeningNotices.beauty = beautyName;
                 }
-                const starterChild = session.roster.find(g => isYouthGeneral(g));
+                // 六少年開局不是「投靠」，不發那則提示
+                const starterChild = session.isReworkSave?.() === true ? undefined : session.roster.find(g => isYouthGeneral(g));
                 if (starterChild) {
                     heldOpeningNotices.starterYouth = starterChild.name;
                 }
@@ -298,6 +305,11 @@ export class LobbyOpeningPanels {
     public openDestiny(): boolean {
         if (!this._destiny || !this._ports.presentDestinyPool) return false;
         const destiny = this._destiny;
+        if (this._ports.session().isReworkSave?.() === true) {
+            // 第一年新流程：不抽、不出宿命池畫面，開好局就離開這一幕
+            void this._startFirstYear(destiny);
+            return true;
+        }
         if (destiny.state.phase === 'idle' && this._ports.rollDestinyRound) {
             void destiny.rollAsync().then(() => this._presentDestiny());
             return true;
@@ -305,6 +317,23 @@ export class LobbyOpeningPanels {
         if (destiny.state.phase === 'idle') destiny.roll();
         void this._presentDestiny();
         return true;
+    }
+
+    /** 開局中或等玩家按重試：這段期間再叫開場不重複開局 */
+    private _startingFirstYear = false;
+
+    private async _startFirstYear(destiny: DestinyOpeningController): Promise<void> {
+        if (this._startingFirstYear) return;
+        this._startingFirstYear = true;
+        try {
+            while (!this._destinyAdvanced) {
+                if (await destiny.startWithoutDraw()) { this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); return; }
+                if (!this._ports.askOpeningRetry) return;
+                await this._ports.askOpeningRetry();
+            }
+        } finally {
+            this._startingFirstYear = false;
+        }
     }
 
     /** Redraw the current destiny round after the result screen was rebuilt; no-op before the first roll or once closed. */
@@ -354,12 +383,17 @@ export class LobbyOpeningPanels {
             return;
         }
         if (this._destinyAdvanced) return;
+        this._leaveDestiny(destinyLockedEvent(destiny.state));
+        void this._announceRecruitIntro(destiny.state.rolled);
+    }
+
+    /** 離開宿命轉蛋幕（只一次） */
+    private _leaveDestiny(event: OpeningFlowEvent | null): void {
+        if (this._destinyAdvanced) return;
         this._destinyAdvanced = true;
         this._ports.closeDestinyPool?.();
-        const event = destinyLockedEvent(destiny.state);
         if (event) this._ports.advanceOpening(event);
         this.refreshOnboarding();
-        void this._announceRecruitIntro(destiny.state.rolled);
     }
 
     /** 十連（本輪）中稀有度最高的那位說一句 recruit_intro；取不到台詞就不出 toast，原有登場台詞照常顯示。 */

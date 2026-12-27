@@ -129,21 +129,22 @@
       "fx": "domestic"
     }
   },
-  "nationColors": {
-    "wei": "#3A6EA5",
-    "shu": "#2E8B57",
-    "wu": "#C0392B",
-    "lvbu": "#6A1B9A",
-    "yuan": "#D4A017",
-    "liuzhang": "#8D6E63",
-    "mateng": "#546E7A",
-    "nanman": "#E67E22",
-    "dongzhuo": "#4E342E",
-    "sunjian": "#AD1457",
-    "liubiao": "#00838F",
-    "gongsunzan": "#B0BEC5",
-    "taoqian": "#7CB342",
-    "kongrong": "#5C6BC0",
-    "player": "#F2E8C9"
+  "$worldMapColors": "全遊戲唯一的勢力色（大廳勢力圖、天下大地圖、戰事演出）；任兩勢力色相差 40 度以上或明暗差明顯。",
+  "worldMapColors": {
+    "wei": "#232A86",
+    "shu": "#1E8A4C",
+    "wu": "#AC1F1F",
+    "lvbu": "#7B1FA2",
+    "yuan": "#E2B600",
+    "liuzhang": "#5A5E08",
+    "mateng": "#10503C",
+    "nanman": "#D86A10",
+    "dongzhuo": "#3A1C05",
+    "sunjian": "#E86BB8",
+    "liubiao": "#00809E",
+    "gongsunzan": "#8FD6F2",
+    "taoqian": "#80BE3C",
+    "kongrong": "#B39DDB",
+    "player": "#FAF0CC"
   }
 }

@@ -142,7 +142,7 @@ function helpButton(out: UxItem[], r: UxRect): void {
     glossButton(out, { k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', paint: BUTTON.white, label: '？', size: 26, ...r });
 }
 
-/** 快訊預留高（CSS px，三行以內） */
+/** 快訊預留高（CSS px，兩行以內；字級 22 CSS px） */
 const TOAST_H = 80;
 
 /** 由下往上的分層：功能列 → 決定 → 圓鈕扇形 → 五維格 → 本次預覽；版面與快訊位置共用 */
@@ -153,6 +153,11 @@ function dockRows(f: UxFrame): { barY: number; decideY: number; circleBottom: nu
     const statsY = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP) - 26 - STAT_H;
     return { barY, decideY, circleBottom, statsY, previewY: statsY - PREVIEW_H };
 }
+
+/** 阿米的共用武將圖 id（讀取器缺圖時寫名字暫代；名字走 life.find.name.ami） */
+export const AMI_GENERAL_ID = 'ami';
+/** 阿米泡泡上方頭像＋名字那一列高 */
+const AMI_HEADER_H = 34;
 
 /** 快訊佔的範圍（版面單位）：停在能力列上方，下面的能力列、圓鈕、按鈕一顆都不蓋到 */
 export function academyMobileToastRect(f: UxFrame): UxRect {
@@ -323,12 +328,20 @@ export function academyMobileScreen(
     const sheet = panelKind === 'confirm';
     const shownMentors = courseRoster(mobile, selStat);
     if (view.dialogue && !sheet) {
+        // 阿米的引導句：泡泡上方畫阿米的頭像與名字；其他學生台詞照舊
+        const amiSays = view.dialogueSpeaker === 'ami';
         const bw = 148;
         const fit = uxFitText(view.dialogue, bw - 20, 84, 14, 14);
-        const bh = Math.min(fit.height, 84) + 16;
+        const textH = Math.min(fit.height, 84) + 4;
+        const headerH = amiSays ? AMI_HEADER_H : 0;
+        const bh = textH + 12 + headerH;
         const by = Math.max(ribbon.y + ribbon.h + 8, Math.min(sy + sh * 0.36, previewY - 8 - bh));
         out.push({ k: 'box', style: 'paper', paint: { ...CARD, radius: 28 }, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
-        out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6, w: bw - 20, h: bh - 12 });
+        if (amiSays) {
+            out.push({ k: 'head', id: AMI_GENERAL_ID, shared: true, x: sx + PAD + 8, y: by + 6, w: 30, h: 30 });
+            txt(out, T('ami_name', '阿米'), 16, SKIN.tealDeep, rectOf(sx + PAD + 44, by + 6, bw - 52, 28), { align: 'left' });
+        }
+        out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6 + headerH, w: bw - 20, h: textH });
         reg('bubble', rectOf(sx + PAD, by, bw, bh));
     }
     // 右側一直排教官大頭（分鏡格 1）；結算時不擺在主角旁

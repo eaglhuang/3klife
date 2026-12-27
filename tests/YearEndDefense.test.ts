@@ -205,7 +205,7 @@ export function createYearEndDefenseSuite(): TestSuite {
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes('if (this._isYearEndDefenseDue()) {'));
         assert.isTrue(lobby.includes('void this._resumeYearEndRollover();'));
-        assert.isTrue(lobby.includes('() => this._isYearEndDefenseDue());'));
+        assert.isTrue(lobby.includes('() => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());'));
         const bridge = readFileSync(join(__dirname, '..', 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(bridge.includes('setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player)'));
     });

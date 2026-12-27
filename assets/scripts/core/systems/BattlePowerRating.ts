@@ -12,6 +12,8 @@
  * Unity 對照：像 RPG 的 Combat Power 計算器，吃一組角色資料與加成，吐一個整數，不碰場景物件。
  */
 
+import { ratingTallyMods } from './TallyRarityBonus';
+
 export type AgePhase = 'Child' | 'Youth' | 'Prime' | 'Peak' | 'Elder' | 'Over';
 export type AptitudeGrade = 'S' | 'A' | 'B' | 'C' | 'D';
 export type TallyQuality = 'UR' | 'SSR' | 'SR' | 'R';
@@ -91,7 +93,7 @@ export function calculateTallyPowerMod(tally: RatingTally | null, isSpecialTroop
     const qualityMod = BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality];
     const starMod = 1 + tally.star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR;
     const resonanceMod = tally.resonance ? BATTLE_POWER_CONSTANTS.TALLY_RESONANCE_MOD : 1;
-    return qualityMod * starMod * resonanceMod * tally.affinityMod;
+    return ratingTallyMods(tally.quality, tally.star, qualityMod, starMod) * resonanceMod * tally.affinityMod;
 }
 
 /**

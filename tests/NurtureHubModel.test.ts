@@ -84,7 +84,7 @@ export function createNurtureHubModelSuite(): TestSuite {
     suite.test('開獎段道具是籤筒，背景是 mkt_match', () => {
         const view = buildNurtureHubView(input(), 0);
         assert.equals('mkt_match', view.sections[0].art.portrait.id);
-        assert.equals('life/lot/lot_tube', view.sections[0].props?.[0]?.path);
+        assert.equals('life/hub-link/hub_prop_lottery', view.sections[0].props?.[0]?.path);
     });
 
     suite.test('功能頁關掉才回培育院；中間空一下不算；什麼都沒開就放棄', () => {
