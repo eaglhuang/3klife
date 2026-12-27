@@ -67,7 +67,9 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
         },
         {
             // 名次不論、典禮結算到就算；稱號原本要進前三，這裡不給
-            ...yearEnd, order: 8, season: 4, trigger: { type: 'year-end-rank', maxRank: Number.MAX_SAFE_INTEGER }, nextAction: undefined,
+            ...yearEnd, order: 8, season: 4, trigger: { type: 'year-end-rank', maxRank: Number.MAX_SAFE_INTEGER },
+            // 'season'＝按下去走大廳的推進季節（歲末盤點、夜襲攔截照舊）
+            nextAction: season >= 4 ? 'season' : undefined,
             reward: { silver: yearEnd.reward.silver, bundleId: yearEnd.reward.bundleId },
             ...keys('year_end'),
         },
@@ -106,6 +108,9 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.year_end.name': '歲末結算',
     'year1.first.year_end.action': '過完冬天，看這一年的結算',
     'year1.first.year_end.toast': '第一年過完了',
+    'year1.first.year_end.advance': '推進季節',
+    'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
+    'year1.first.season_done_title': '這一季的正事　已完成',
     'year1.first.enroll.name': '六選一入學',
     'year1.first.enroll.action': '選一位少年送進學府',
     'year1.first.enroll.toast': '入學了',

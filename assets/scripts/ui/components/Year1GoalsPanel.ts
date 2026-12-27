@@ -62,6 +62,8 @@ export class Year1GoalsPanel extends Component {
         this._last = view;
         this.node.active = view.visible;
         if (!view.visible) return;
+        const go = this.nextButton?.getComponentInChildren?.(Label);
+        if (go) go.string = this._t(view.nextAction === 'season' ? 'year1.first.year_end.advance' : 'year1.panel.go');
         if (peekOrientation() === 'portrait') {
             // 直式：兩行（第一行小字「首年目標　第 1 步／共 6 步」、第二行只放目標），不放進度條與括號玩笑話
             const lines = year1PortraitLines(view);
