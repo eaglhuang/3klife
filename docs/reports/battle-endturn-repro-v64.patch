@@ -1,0 +1,48 @@
+diff --git a/tests/BattleEndTurnSoftlock.test.ts b/tests/BattleEndTurnSoftlock.test.ts
+new file mode 100644
+index 0000000000..4ab9aeaf27
+--- /dev/null
++++ b/tests/BattleEndTurnSoftlock.test.ts
+@@ -0,0 +1,42 @@
++/**
++ * 候選重現（未證實就是試玩卡住的原因）：我方場上沒有部隊、名冊出征糧草用光（整場不回補）時，
++ * 手動「結束回合」被「還沒派兵上場」擋下，回合數不動。主將還能按「出陣」脫困，
++ * 所以只會卡住「只按結束回合」的操作（例如自動試玩腳本）。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { TroopType } from '../assets/scripts/shared/CommonEnums';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
++const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
++
++const TROOPS = [TroopType.Infantry, TroopType.Cavalry, TroopType.Shield, TroopType.Archer];
++
++export function createBattleEndTurnSoftlockSuite(): TestSuite {
++    const suite = new TestSuite('BattleEndTurnSoftlock (派不出兵時不能卡住回合)');
++
++    suite.test('沒有我方部隊、任何兵種都派不出、主將未出陣：只按結束回合，回合數是否前進', () => {
++        services().initialize();
++        const ctrl = new BattleController();
++        const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++        ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++        // 名冊出征的一般戰：糧草整場不回補（perTurn 0）。糧草 0＝任何兵種都派不出
++        ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food: 0 });
++        for (const troop of TROOPS) assert.equals(null, ctrl.deployTroop(troop, 1), `${troop} 應該派不出`);
++        assert.equals(null, ctrl.deployTroop(TroopType.Infantry, 1, undefined, { militia: true }), '鄉勇也派不出');
++        assert.equals(null, ctrl.generalDuelBlockReason(), '主將仍可按「出陣」（唯一出路，另有撤退、代打）');
++
++        const clock = new FakeClock();
++        const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false };
++        const bridge = { isAutoPlayActive: false, refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
++        const flow = new TurnFlowManager(ctx, clock.scene as any, bridge as any);
++        const before = services().battle.getSnapshot().turn;
++        flow.onManualEndTurn();
++        clock.advance(60);
++        assert.equals(before + 1, services().battle.getSnapshot().turn, '按幾次都停在同一回合');
++    });
++
++    return suite;
++}
