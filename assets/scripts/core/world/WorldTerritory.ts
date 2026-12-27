@@ -49,14 +49,6 @@ function stroke(cost: Uint8Array, pts: readonly Pt[], add: number): void {
     }
 }
 
-/** 地盤底色的歸屬：有公開的天下歸屬就照它；沒有（開關關著）照開局城主表，再疊上遊戲裡真的發生的易主 */
-export function territoryOwners(
-    published: Readonly<Record<string, string>> | null | undefined,
-    startTable: Readonly<Record<string, string>>, captured: Readonly<Record<string, string>> = {},
-): Record<string, string> {
-    return published ? { ...published } : { ...startTable, ...captured };
-}
-
 /** world-geo 的河與山區外框（經緯度）→ 0..1 折線，地盤邊界順著它走 */
 export function terrainRidges(json: unknown, project: (lon: number, lat: number) => Pt): Pt[][] {
     const raw = json as { rivers?: { points: number[][] }[]; terrainZones?: { kind: string; polygon: number[][] }[] };

@@ -56,10 +56,10 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         assert.equals(undefined, events[0].fx);
     });
 
-    suite.test('行動方勢力的顏色帶成事件 fxColor（取自 nationColors）', () => {
+    suite.test('行動方勢力的顏色帶成事件 fxColor（取自 worldMapColors）', () => {
         const catalog = loadCatalog();
         const events = mapSeasonEventsToHallMap([{ nationId: 'wu', kind: 'war' }], catalog, NAMES);
-        assert.equals(catalog.nationColors!.wu, events[0].fxColor!);
+        assert.equals(catalog.worldMapColors!.wu, events[0].fxColor!);
     });
 
     suite.test('兩地端點：他國主動時從他國根據地指向玩家根據地；玩家主動時反過來', () => {
@@ -93,10 +93,10 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string }[] };
         for (const id of ['dongzhuo', 'sunjian', 'liubiao', 'gongsunzan', 'taoqian', 'kongrong']) {
             assert.isTrue(file.provinces.some((p) => p.id === catalog.nationSeats[id]), `${id} 根據地不是有效州`);
-            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(catalog.nationColors?.[id] ?? ''), `${id} 缺州色`);
+            assert.isTrue(/^#[0-9A-Fa-f]{6}$/.test(catalog.worldMapColors?.[id] ?? ''), `${id} 缺州色`);
             const ev = mapSeasonEventsToHallMap([{ nationId: id, kind: 'attack', source: 'ai' }], catalog, NAMES);
             assert.lengthEquals(1, ev);
-            assert.equals(catalog.nationColors![id], ev[0].fxColor!);
+            assert.equals(catalog.worldMapColors![id], ev[0].fxColor!);
         }
     });
 

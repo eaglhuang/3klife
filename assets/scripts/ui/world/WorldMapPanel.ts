@@ -58,7 +58,7 @@ import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exileNotesOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, type LabelsData } from './anim/WorldMapProvinceRaster';
-import { computeTerritory, goldCities, paintTerritory, type CityCaptureRecord, terrainRidges, territoryOwners, TERR_H, TERR_W, type Pt } from '../../core/world/WorldTerritory';
+import { computeTerritory, goldCities, paintTerritory, type CityCaptureRecord, terrainRidges, TERR_H, TERR_W, type Pt } from '../../core/world/WorldTerritory';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import hallEventsJson from '../../../resources/data/hall-map/hall-map-events.json';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
@@ -67,7 +67,7 @@ import type { WarSource } from '../../core/world/WorldWarShow';
 import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
-import { buildWorldTableView, publishedWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
+import { currentWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
 import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
@@ -218,7 +218,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _owners = new Map<string, CityOwnerMark>();
     /** 地盤：開局城主、真的易主、城位置與山河；格網開圖算一次、關圖清掉 */
     private _terrBase: Readonly<Record<string, string>> | null = null;
-    private _terrCaptured: Readonly<Record<string, string>> = {};
     private _terrFresh: readonly CityCaptureRecord[] = [];
     private _terrGeo: { ids: string[]; cities: Pt[]; ridges: Pt[][] } | null = null;
     private _terrCells: Uint8Array | null = null;
@@ -568,19 +567,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      */
     public setOwnership(opts: {
         provinceColors?: Record<string, string>; cityOwners?: Record<string, CityOwnerMark>;
-        /** 開關關著時真的易主的城（地盤色要疊在開局城主表上） */
-        captured?: Readonly<Record<string, string>>;
     }): void {
         if (opts.cityOwners) {
             this._owners = new Map(Object.entries(opts.cityOwners));
-            this._terrCaptured = opts.captured ?? {};
             this._pushOwners();
             this._rebuildOverlay();
             this._tryCenter();
         }
     }
 
-    /** 沒有天下歸屬時地盤照這份開局城主表（含玩家根據地） */
+    /** 地盤照這份城主表（與城旗同一份） */
     public setTerritoryBase(owners: Readonly<Record<string, string>>): void {
         this._terrBase = owners;
         this._rebuildOverlay();
@@ -593,7 +589,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _territoryOwnerIds(): Record<string, string> {
-        return territoryOwners(publishedWorldTable()?.cityOwner, this._terrBase ?? buildWorldTableView('').cityOwner, this._terrCaptured);
+        return { ...(this._terrBase ?? currentWorldTable('').cityOwner) };
     }
 
     private _pushOwners(): void {

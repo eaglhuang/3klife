@@ -9,7 +9,7 @@ import {
     WarTimeline, asWarSource, buildWarPlan, listRows, mergeWarEvents, ownersBefore, planSteps, sceneSteps, type WarSource,
 } from '../../assets/scripts/core/world/WorldWarShow';
 import {
-    FILL_ALPHA, GOLD, NO_CITY, TERR_H, TERR_W, computeTerritory, freshCaptures, goldCities, inkPixels, paintTerritory, spreadInk, territoryOwners,
+    FILL_ALPHA, GOLD, NO_CITY, TERR_H, TERR_W, computeTerritory, freshCaptures, goldCities, inkPixels, paintTerritory, spreadInk,
 } from '../../assets/scripts/core/world/WorldTerritory';
 import hallEvents from '../../assets/resources/data/hall-map/hall-map-events.json';
 
@@ -94,10 +94,7 @@ export function createWorldWarShowSuite(): TestSuite {
         assert.equals(0, mergeWarEvents(s4, [], 1).length);
     });
 
-    suite.test('地盤常駐：有天下歸屬照它，沒有照開局城主表再疊真的易主；底色約三到四成', () => {
-        assert.equals('a', territoryOwners({ c1: 'a' }, { c1: 'b' }, { c1: 'b' }).c1);
-        const off = territoryOwners(null, { c1: 'b', c2: 'b' }, { c2: 'a' });
-        assert.equals('b,a', `${off.c1},${off.c2}`);
+    suite.test('地盤底色約三到四成', () => {
         assert.isTrue(FILL_ALPHA >= 0.3 * 255 && FILL_ALPHA <= 0.4 * 255);
     });
 
@@ -182,7 +179,7 @@ export function createWorldWarShowSuite(): TestSuite {
     // 任兩勢力都要分得開，所以不管開局或易主後誰跟誰相鄰都成立
     suite.test('天下圖勢力色：任兩家色相差 40 度以上或明暗差明顯', () => {
         const ids = Object.keys(MAP_COLORS);
-        const nations = Object.keys((hallEvents as unknown as { nationColors: Record<string, string> }).nationColors);
+        const nations = [...Object.keys((hallEvents as unknown as { nationSeats: Record<string, string> }).nationSeats), 'player'];
         assert.equals(nations.sort().join(), [...ids].sort().join());
         const close: string[] = [];
         ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => {

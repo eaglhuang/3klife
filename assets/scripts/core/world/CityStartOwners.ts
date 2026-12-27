@@ -68,8 +68,14 @@ export function setSavedWorldCities(cities: Readonly<Record<string, { readonly o
     savedCities = cities;
 }
 
-/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主）；saved 是存檔裡的城主 */
-export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set(), saved: Readonly<Record<string, { readonly ownerId: string }>> | null = null): WorldTableView {
+/**
+ * 全圖城主的唯一算法。每座城依序：存檔裡玩家擁有 → 已發生的戰事結果（captured）→ 存檔城主 → 開局表。
+ * fallen 是已滅亡的勢力（牠的城畫成無主）。州只照多數，玩家和別家同數時算別家（不因根據地把整州算玩家）。
+ */
+export function buildWorldTableView(
+    seat: string, fallen: ReadonlySet<string> = new Set(), saved: Readonly<Record<string, { readonly ownerId: string }>> | null = null,
+    captured: Readonly<Record<string, string>> = {},
+): WorldTableView {
     const mine = new Set(TABLE.playerCities[seat] ?? []);
     const changes = TABLE.seatChanges[seat] ?? {};
     const cityOwner: Record<string, string> = {};
@@ -78,15 +84,16 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = 
     for (const [province, cities] of Object.entries(TABLE.cities)) {
         const here: Record<string, number> = {};
         for (const [city, start] of Object.entries(cities)) {
-            const owner = saved?.[city]?.ownerId ?? (mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start);
+            const held = saved?.[city]?.ownerId;
+            const owner = held === PLAYER_OWNER_ID ? held : captured[city] ?? held ?? (mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start);
             if (owner === '' || fallen.has(owner)) continue;
             cityOwner[city] = owner;
             cityCount[owner] = (cityCount[owner] ?? 0) + 1;
             here[owner] = (here[owner] ?? 0) + 1;
         }
-        const top = Object.keys(here).sort((a, b) => here[b] - here[a] || (a < b ? -1 : 1))[0];
-        const win = province === seat && here[PLAYER_OWNER_ID] ? PLAYER_OWNER_ID : top;
-        if (win) provinceOwner[province] = win;
+        const last = (id: string): number => (id === PLAYER_OWNER_ID ? 1 : 0);
+        const top = Object.keys(here).sort((a, b) => here[b] - here[a] || last(a) - last(b) || (a < b ? -1 : 1))[0];
+        if (top) provinceOwner[province] = top;
     }
     return { cityOwner, provinceOwner, cityCount };
 }
@@ -111,6 +118,18 @@ export function publishWorldTable(view: WorldTableView | null): WorldTableView |
 
 export function publishedWorldTable(): WorldTableView | null {
     return published;
+}
+
+/** 現在的城主表：地盤、城旗、資訊卡、戰事演出、季末推演都讀這一份 */
+export function currentWorldTable(seat: string, captured: Readonly<Record<string, string>> = {}): WorldTableView {
+    return published ?? buildWorldTableView(seat, new Set(), savedCities, captured);
+}
+
+/** 玩家現在真的擁有的城（主城還在手上就排第一） */
+export function playerCityIds(seat: string): string[] {
+    const owners = currentWorldTable(seat).cityOwner;
+    const home = homeCityId(seat);
+    return Object.keys(owners).filter((c) => owners[c] === PLAYER_OWNER_ID).sort((a, b) => Number(b === home) - Number(a === home));
 }
 
 /** 開關開著時，推演出來的「攻下／倒戈」和開局表對不上，不顯示；關著時原樣交回同一個陣列 */

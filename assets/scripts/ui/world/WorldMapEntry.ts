@@ -24,7 +24,7 @@ import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
 import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
-import { buildWorldTableView, type WorldTableView } from '../../core/world/CityStartOwners';
+import { currentWorldTable, type WorldTableView } from '../../core/world/CityStartOwners';
 import { freshCaptures } from '../../core/world/WorldTerritory';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
 import cityTable from '../../../resources/data/world-city-start-owner.v1.json';
@@ -134,7 +134,7 @@ export class WorldMapEntry {
         } catch {
             this._seat = ''; // 還沒有對局：照不含玩家根據地的開局表
         }
-        panel.setTerritoryBase(buildWorldTableView(this._seat).cityOwner);
+        panel.setTerritoryBase(this._table().cityOwner);
         panel.show();
         // 季節只來自 GameClock；每次開啟都重讀（換季後下次開圖即更新），讀不到就不演
         pushClockSeason(panel, () => services().session.gameTime);
@@ -224,14 +224,9 @@ export class WorldMapEntry {
         }
     }
 
-    /**
-     * 城主表（天下只有一份真相：旗、資訊卡、地盤同一份）。
-     * 有公開的天下歸屬就照它；沒有（開關關著）照開局城主表，再疊上遊戲裡發生的易主。
-     */
+    /** 城主表（天下只有一份真相：旗、資訊卡、地盤同一份），含遊戲裡發生的易主。 */
     private _table(): WorldTableView {
-        const changed: Record<string, { ownerId: string }> = {};
-        for (const [city, ownerId] of Object.entries(this._cityForced)) changed[city] = { ownerId };
-        return publishedWorldTable() ?? buildWorldTableView(this._seat, new Set(), changed);
+        return currentWorldTable(this._seat, this._cityForced);
     }
 
     /** 換季事件（大廳勢力圖的地圖事件）→ 大地圖城旁標記；沒有地理資料前先記下，載入後再算。 */
@@ -298,6 +293,8 @@ export class WorldMapEntry {
         }, cityId, nationId);
         if (!change) return false;
         const forced = { ...this._cityForced, [cityId]: nationId };
+        // 存檔裡玩家擁有的城不因演出事件換主
+        if (currentWorldTable(this._seat, forced).cityOwner[cityId] !== nationId) return false;
         const pid = change.provinceId;
         const colorOf = (t: WorldTableView): string => nationColors[t.provinceOwner[pid]];
         const oldColor = colorOf(before);
@@ -354,8 +351,8 @@ export class WorldMapEntry {
         for (const [cityId, id] of Object.entries(table.cityOwner)) {
             if (nationColors[id]) cityOwners[cityId] = { colorHex: nationColors[id], name: nationName(id), nationId: id };
         }
-        const captured = !publishedWorldTable() && Object.keys(this._cityForced).length > 0 ? { captured: this._cityForced } : {};
-        this._panel.setOwnership({ provinceColors, cityOwners, ...captured });
+        this._panel.setTerritoryBase(table.cityOwner);
+        this._panel.setOwnership({ provinceColors, cityOwners });
         this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, table.cityOwner) : []);
         this._applyCityEvents();
     }
