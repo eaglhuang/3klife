@@ -11,6 +11,8 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
 import { buildYear1GoalsView, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
+import { seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
+import { GUILD_VENUE_ID } from '../assets/scripts/core/life/work/GuildErrand';
 
 const STORY = 'yellow-turban-outskirts';
 const RAID = 'first-year-winter-raid';
@@ -110,6 +112,42 @@ export function createFirstYearWalkSuite(): TestSuite {
         await session.applySnapshot({ ...snap, gameTime: { ...snap.gameTime, currentYear: 2 } });
         practice(session);
         assert.equals('', done(session));
+    }));
+
+    suite.test('夏天練成一次才算（不看等級、失手不算）；熟人沒交到照樣進秋天，黃巾步指向出征', () => withFlag(true, () => withFriendship(async () => {
+        const session = await newGame();
+        practice(session);
+        assert.isFalse(done(session).includes('y1_first_affairs'), '春天練的不算夏天那步');
+        await nextSeason(session);
+        session.applyLifeSkillPractice('zhao-yun', 'smithing', { game: 'smithing', outcome: 'fail', bonusRatio: 0, exp: 1 });
+        assert.isFalse(done(session).includes('y1_first_affairs'), '失手不算練成');
+        practice(session);
+        assert.isTrue(done(session).includes('y1_first_affairs'));
+        await nextSeason(session);
+        assert.equals(3, session.gameTime.currentSeason);
+        assert.isFalse(done(session).includes('y1_first_friend'));
+        const battle = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle');
+        assert.equals('year1.first.defend.sortie', battle.actionKey);
+        assert.equals('battle', battle.nextAction);
+    })));
+
+    suite.test('行會雜差：春天算找到活路、夏天算練成，只認當季，獎勵不重領', () => withFlag(true, async () => {
+        const session = await newGame();
+        const errand = () => {
+            const t = session.gameTime;
+            session.commitLifeWork('zhao-yun', 'smithing', 1, { season: seasonKeyOf(t.currentYear, t.currentSeason), counts: { [GUILD_VENUE_ID]: 1 } });
+        };
+        errand();
+        assert.equals('y1_first_talk', done(session), '春天雜差不提早勾掉夏天那步');
+        await nextSeason(session);
+        session.syncYear1Goals();
+        assert.equals('y1_first_talk', done(session), '上一季的雜差不算');
+        errand();
+        assert.equals('y1_first_talk,y1_first_affairs', done(session));
+        assert.equals(150, await claimer(session).settle());
+        errand();
+        session.syncYear1Goals();
+        assert.equals(0, await claimer(session).settle());
     }));
 
     suite.test('歲末守城：新流程第一年不打，第二年與開關關照舊', async () => {
