@@ -1,6 +1,7 @@
 // @spec-source → D 的第一年 16 步表：春-4、秋-2、冬-1
 import type { Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import { lobbyPopupBudget } from '../../../core/systems/LobbyAutoPopupBudget';
 import { uiConfirm } from '../../kit/UiPopup';
 import {
     claimFirstYearMoment, dueFirstYearMoments, FIRST_YEAR_MOMENTS, isFirstYearYearEndCardDue,
@@ -21,6 +22,8 @@ function facts(): FirstYearFacts | null {
 
 async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
     const { session, api } = services();
+    // 春、黃巾卡沒名額就先不領，下次進大廳再來；歲末卡錯過就沒了
+    if (id !== 'yearEnd' && !lobbyPopupBudget.hasRoom(id)) return;
     const first = await claimFirstYearMoment({
         api,
         creditFame: (amount) => session.creditFame(amount),
@@ -28,6 +31,7 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
         save: async () => { if (session.hasSaveService) await session.save(); },
     }, id);
     if (!first || !parent.isValid) return;
+    lobbyPopupBudget.force(id);
     const moment = FIRST_YEAR_MOMENTS[id];
     await uiConfirm(parent, {
         key: `firstYearMoment:${id}`,
