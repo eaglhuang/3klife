@@ -681,6 +681,7 @@
   "UI_DUEL_TITLE": "⚔ Duel Invitation",
   "UI_ULTIMATE_TITLE": "Choose Ultimate",
   "toast.sync_complete": "Sync complete",
+  "toast.command_queue_large": "Lots of progress is waiting to sync. It will upload once you are online or update the game.",
   "toast.save_synced_latest": "Synced to your latest progress",
   "toast.offline_reminder": "Offline. Reconnect to sync.",
   "toast.save_recovered_from_backup": "Save file was corrupted and restored from the previous backup",
