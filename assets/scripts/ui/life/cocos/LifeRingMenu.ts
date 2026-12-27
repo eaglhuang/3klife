@@ -44,7 +44,9 @@ export function openLifeRingMenu(o: LifeRingMenuOptions): LifeRingMenu {
         const p = f.node.position;
         const world = f.node.parent!.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(p.x, p.y + f.headY, 0));
         const local = space.convertToNodeSpaceAR(world);
-        return { x: local.x, y: local.y, r: f.headR };
+        const rim = space.convertToNodeSpaceAR(f.node.parent!.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(p.x + f.headR, p.y + f.headY, 0)));
+        // 世界層放大時頭半徑跟著放大
+        return { x: local.x, y: local.y, r: Math.abs(rim.x - local.x) };
     };
     const head = headOf(o.person);
     // 名牌在頭下方

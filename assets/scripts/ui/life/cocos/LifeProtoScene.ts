@@ -82,6 +82,7 @@ import { LifeWalkSheetFigure } from './LifeWalkSheetFigure';
 import { bigHeadSize, bigHeadTagPx, STREET_TAP_CSS, lifeStreetStyle, longStreetFeetBand, longStreetWorldWidth } from '../LifeStreetStyle';
 import { bigHeadPathOf, LifeStreetBigHead } from './LifeStreetBigHead';
 import { LifeStreetLongArt } from './LifeStreetLongArt';
+import { camMaxY, clampCamY, screenToWorldPoint, screenToWorldRect, streetCamZoom } from '../LifeStreetCamera';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
 import { parseSymbolData } from '../../../shared/presentation/symbol/QSymbolData';
 import { QSymbolView } from '../../../shared/presentation/symbol/QSymbolView';
@@ -618,7 +619,7 @@ export class LifeProtoScene extends Component {
     private readonly dailyActs = new LifeDailyActsRunner();
     private readonly dailyActIcons = new LifeDailyActIcons();
     /** 點人的圓形選單（第一次點人時才建） */
-    private ring: { menu: LifeRingMenu; id: string; size: string; pan: number; moved: Record<string, { x: number; y: number }> } | null = null;
+    private ring: { menu: LifeRingMenu; id: string; size: string; pan: number; camY: number; moved: Record<string, { x: number; y: number }> } | null = null;
     /** 選單開著時暫時收起的泡泡，收起選單時恢復 */
     private ringHidden: Node[] = [];
     private ringTalk: RingDialogue | null = null;
@@ -751,6 +752,9 @@ export class LifeProtoScene extends Component {
     /** 世界層寬度：直式大街比螢幕寬，其他情況等於畫面寬 */
     private worldW = 0;
     private panX = 0;
+    /** 橫拿大街鏡頭的上下位移（其他情況恆為 0） */
+    private camY = 0;
+    private panLastY = 0;
     /** 目前版面有沒有套大街的走動帶 */
     private streetBandOn = false;
     private panMoved = 0;
@@ -967,7 +971,7 @@ export class LifeProtoScene extends Component {
         this.worldNode = newUiNode('LifeWorld', root);
         this.worldNode.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         // 子節點的觸控會往上冒泡，從招牌或地面起手都能滑
-        this.worldNode.on(Node.EventType.TOUCH_START, (e: EventTouch) => { this.panMoved = 0; this.panLastX = e.getUILocation().x; this.onGrabPress(e); });
+        this.worldNode.on(Node.EventType.TOUCH_START, (e: EventTouch) => { this.panMoved = 0; this.panLastX = e.getUILocation().x; this.panLastY = e.getUILocation().y; this.onGrabPress(e); });
         this.worldNode.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => { this.onGrabMove(e); this.onStreetPan(e); });
         // 抓著時點到建築或武將身上也要能丟下：子節點先處理，這裡最後接手（已處理過的會是閒置狀態）
         this.worldNode.on(Node.EventType.TOUCH_END, (e: EventTouch) => { this.consumeGrabTouchEnd(e); });
@@ -1906,11 +1910,14 @@ export class LifeProtoScene extends Component {
         if (!a || !b || !layer) return null;
         this.endStoryStage();
         const panel = layoutLordChoice(this.w, this.h, layer.avoid).panel;
-        const y = Math.min(this.h * 0.04, Math.max((a.walker.y + b.walker.y) / 2, panel.y + panel.h + 4));
+        const camK = this.camK();
+        const screenY = Math.min(this.h * 0.04, Math.max(((a.walker.y + b.walker.y) / 2) * camK + this.camY, panel.y + panel.h + 4));
+        const y = (screenY - this.camY) / camK;
         const bodyH = this.streetBandOn ? streetFigureHeight(this.h, this.isStreetPortrait(), y) : this.layout.headH * 2;
         const gap = bodyH * STAGE_GAP_BODY;
-        const half = this.w / 2 - gap;
-        const cx = Math.max(-half - this.panX, Math.min(half - this.panX, (a.walker.x + b.walker.x) / 2));
+        const lo = (-this.w / 2 - this.panX) / camK + gap;
+        const hi = (this.w / 2 - this.panX) / camK - gap;
+        const cx = Math.max(lo, Math.min(hi, (a.walker.x + b.walker.x) / 2));
         const pair = a.walker.x <= b.walker.x ? [a, b] : [b, a];
         // 招呼、手邊小動作會蓋過站位：兩人與站在場子裡的路人都先收掉，才走得開
         for (const x of this.actors) {
@@ -1929,16 +1936,16 @@ export class LifeProtoScene extends Component {
             this.storyZoom = { x: cx, y, t: 0 };
             this.layoutSlotSkip();
         }
-        const k = zoom ? STORY_ZOOM : 1;
-        const screenX = zoom ? cx * k + this.storyCamX(cx) : cx + this.panX;
-        return { x: screenX - gap * 1.2 * k, y: y - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
+        const k = zoom ? this.storyK() : camK;
+        const screenX = zoom ? cx * k + this.storyCamX(cx) : cx * camK + this.panX;
+        return { x: screenX - gap * 1.2 * k, y: y * camK + this.camY - bodyH * 0.15 * k, w: gap * 2.4 * k, h: bodyH * 2.1 * k };
     }
 
     private endStoryStage(partWays = false): void {
         const held = this.actors.filter((a) => !!this.storyHold[a.id]).sort((a, b) => a.walker.x - b.walker.x);
         // 吵完架：左邊的往左、右邊的往右，走的方向就是背對對方
         const apart = partWays && this.streetBandOn && held.length === 2
-            ? streetMotionField(this.layout, this.w, this.h, this.panX) : null;
+            ? this.motionField() : null;
         held.forEach((a, i) => {
             const hold = this.storyHold[a.id];
             if (a === this.grabbedActor) return;
@@ -1952,24 +1959,24 @@ export class LifeProtoScene extends Component {
         this.storyHold = Object.create(null);
         if (this.storyZoom) {
             this.storyZoom = null;
-            this.worldNode.setScale(1, 1, 1);
-            this.worldNode.setPosition(this.panX, 0, 0);
+            this.placeWorld();
             this.layoutSlotSkip();
         }
     }
 
     /** 小劇場拉近後世界層的水平位置：兩人置中 */
     private storyCamX(x: number): number {
-        return storyCameraX(x, STORY_ZOOM, Math.max(this.w, this.worldW), this.w);
+        return storyCameraX(x, this.storyK(), Math.max(this.w, this.worldW), this.w);
     }
 
     private stepStoryZoom(dt: number): void {
         const z = this.storyZoom;
         if (!z) return;
         z.t = Math.min(1, z.t + dt / 0.6);
-        const k = 1 + (STORY_ZOOM - 1) * z.t;
+        const camK = this.camK();
+        const k = camK + (this.storyK() - camK) * z.t;
         this.worldNode.setScale(k, k, 1);
-        this.worldNode.setPosition(this.panX + (this.storyCamX(z.x) - this.panX) * z.t, z.y * (1 - k), 0);
+        this.worldNode.setPosition(this.panX + (this.storyCamX(z.x) - this.panX) * z.t, this.camY - z.y * (k - camK), 0);
     }
 
     private stepStoryHold(a: Actor, hold: StoryHold, dt: number): void {
@@ -2729,7 +2736,7 @@ export class LifeProtoScene extends Component {
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
         return {
             parent: this.node, w: this.w, h: this.h, bottom: find.y + find.h + 12, mail: this.mailRect, reduceMotion: loadReduceMotionPref(),
-            cast: () => this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
+            cast: () => this.freeStreetActors(this.motionField())
                 .filter((a) => !this.inAmbientMini(a.id))
                 .map((a) => {
                     const stage = this.streetStageActor(a);
@@ -2924,7 +2931,7 @@ export class LifeProtoScene extends Component {
             if (a === target || !a.view.root.active) continue;
             const f = this.ringFigure(a);
             const p = this.toRingSpace(a.view.root.parent!, a.view.root.position.x, a.view.root.position.y + f.headY);
-            heads.push({ x: p.x, y: p.y, r: f.headR });
+            heads.push({ x: p.x, y: p.y, r: f.headR * (this.worldNode.scale?.x || 1) });
         }
         const civ = this.civilians;
         const rects: TalkRect[] = civ ? civ.shownIndexes().map((i) => civ.rectOf(i)) : [];
@@ -2933,7 +2940,7 @@ export class LifeProtoScene extends Component {
         if (dog) rects.push(dog);
         for (const c of rectHeadCircles(rects)) {
             const p = this.toRingSpace(this.worldNode, c.x, c.y);
-            heads.push({ x: p.x, y: p.y, r: c.r });
+            heads.push({ x: p.x, y: p.y, r: c.r * (this.worldNode.scale?.x || 1) });
         }
         return heads;
     }
@@ -2990,6 +2997,7 @@ export class LifeProtoScene extends Component {
         const unit = cssUnit(this.w, this.h);
         const moved: Record<string, { x: number; y: number }> = Object.create(null);
         const others = this.actors.filter((x) => x !== a && x.view.root.active);
+        const camK = this.camK(); // 選單位移是畫面單位，走位是街的單位
         this.hideRingBubbles(a, unit);
         const menu = openLifeRingMenu({
             parent: this.node,
@@ -3008,15 +3016,15 @@ export class LifeProtoScene extends Component {
                 const x = others.find((o) => o.id === id);
                 if (!x) return;
                 const last = moved[id] ?? { x: 0, y: 0 };
-                x.walker.x += dx - last.x;
-                x.walker.y += dy - last.y;
+                x.walker.x += dx / camK - last.x;
+                x.walker.y += dy / camK - last.y;
                 x.view.root.setPosition(x.walker.x, x.walker.y, 0);
-                moved[id] = { x: dx, y: dy };
+                moved[id] = { x: dx / camK, y: dy / camK };
             },
         });
         this.ringZoom.x = a.walker.x;
         this.ringZoom.y = a.walker.y + this.ringFigure(a).headY;
-        this.ring = { menu, id: a.id, size: `${this.w}x${this.h}`, pan: this.panX, moved };
+        this.ring = { menu, id: a.id, size: `${this.w}x${this.h}`, pan: this.panX, camY: this.camY, moved };
         for (const x of others) this.dimActor(x, 150);
         return true;
     }
@@ -3114,7 +3122,7 @@ export class LifeProtoScene extends Component {
         const ring = this.ring;
         if (!ring) return;
         const a = this.actors.find((x) => x.id === ring.id);
-        if (!a || this.ringBlocked(a) || ring.size !== `${this.w}x${this.h}` || ring.pan !== this.panX) { this.closeRing(); return; }
+        if (!a || this.ringBlocked(a) || ring.size !== `${this.w}x${this.h}` || ring.pan !== this.panX || ring.camY !== this.camY) { this.closeRing(); return; }
         for (const id of [ring.id, ...Object.keys(ring.moved)]) {
             const g = this.greeting[id] ?? (this.greeting[id] = { dir: 0, t: this.greetHopSec });
             g.t = Math.min(g.t, this.greetHopSec);
@@ -3154,7 +3162,7 @@ export class LifeProtoScene extends Component {
             const w = o.walker;
             others.push(w.phase === 'walk' && !stopped ? { x: w.tx, y: w.ty } : { x: w.x, y: w.y });
         }
-        settleStopped(streetMotionField(this.layout, this.w, this.h, this.panX), a.walker, others);
+        settleStopped(this.motionField(), a.walker, others);
     }
 
     /** 打招呼的一句：心情×好感×往事挑已翻譯的句；都沒有就退回 nextChatLine（不露 key、不空泡泡） */
@@ -3563,21 +3571,23 @@ export class LifeProtoScene extends Component {
     /** 長街：街坊、路人、狗一次排好，彼此不疊、不壓武將與店名，進街看得到的範圍優先 */
     private placeCrowdSpots(worldW: number, d: number): void {
         const portrait = this.isStreetPortrait();
-        const pan = clampPan(portrait ? worldW : 0, worldW, this.w);
+        const k = this.camK();
+        const pan = clampPan(portrait ? worldW : 0, worldW * k, this.w);
+        const camY = camMaxY(this.h, k); // 進街鏡位
         const residents = this.residents?.count ?? 0;
         const tap = STREET_TAP_CSS * cssUnit(this.w, this.h);
         const size = bigHeadSize(this.h);
         const tag = bigHeadTagPx(this.w, this.h);
         // 畫面上的浮層在進街鏡位換算成街的座標
         const avoid: TalkRect[] = this.passerbyAvoidRects().concat(
-            this.streetOverlayRects().map((r) => ({ x: r.x - pan, y: r.y, w: r.w, h: r.h })),
+            this.streetOverlayRects().map((r) => screenToWorldRect(r, pan, camY, k)),
             this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)),
             // 名字牌不可壓店名招牌
             this.longArt?.plateRects() ?? []);
         const fontSize = Math.max(18, Math.round(d * 0.3));
         const spots = placeStreetCrowd({
             count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid,
-            view: { x: -this.w / 2 - pan, w: this.w }, points: roadSpots(portrait, worldW, this.h),
+            view: { x: (-this.w / 2 - pan) / k, w: this.w / k }, points: roadSpots(portrait, worldW, this.h),
         });
         const roam = d * CROWD_ROAM_REL;
         // 順序：街坊、狗、路人；路人保留名額先扣下，街坊與狗不可占走
@@ -3600,6 +3610,30 @@ export class LifeProtoScene extends Component {
         const minor = hasMinorResident(list);
         this.civilians.blocked = (i) => minor && passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i));
         return true;
+    }
+
+    /** 鏡頭倍率：只有橫拿的玩家大街會拉近 */
+    private camK(): number {
+        return this.isPlayerStreet() && this.isBigHeadStreet() ? streetCamZoom(this.w, this.h) : 1;
+    }
+
+    private clampStreetPan(x: number): number {
+        return clampPan(x, this.worldW * this.camK(), this.w);
+    }
+
+    private placeWorld(): void {
+        const k = this.camK();
+        this.worldNode.setScale(k, k, 1);
+        this.worldNode.setPosition(this.panX, this.camY, 0);
+    }
+
+    private motionField(): ReturnType<typeof streetMotionField> {
+        return streetMotionField(this.layout, this.w, this.h, this.panX, this.camK());
+    }
+
+    /** 小劇場的倍率：不比大街鏡頭遠 */
+    private storyK(): number {
+        return Math.max(STORY_ZOOM, this.camK());
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
@@ -3636,7 +3670,7 @@ export class LifeProtoScene extends Component {
         const wide = this.feetBand(this.streetWorldW());
         if (wide) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
-            const spots = spreadLandscapeHeads(onStreet, this.w, this.h, wide);
+            const spots = spreadLandscapeHeads(onStreet, this.streetWorldW(), this.h, wide);
             this.keepGeneralSpots(spots);
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
@@ -3805,8 +3839,9 @@ export class LifeProtoScene extends Component {
     /** 本節點座標 → 街的座標（扣平移與推近） */
     private toStreetPoint(local: { x: number; y: number }): { x: number; y: number } {
         const z = this.ringZoom;
-        const k = 1 + RING_ZOOM * z.t;
-        return { x: (local.x - this.panX - (1 - k) * z.x) / k, y: (local.y - (1 - k) * z.y) / k };
+        const camK = this.camK();
+        const k = camK * (1 + RING_ZOOM * z.t);
+        return { x: (local.x - this.panX - (camK - k) * z.x) / k, y: (local.y - this.camY - (camK - k) * z.y) / k };
     }
 
     private tickRingZoom(dt: number): void {
@@ -3820,9 +3855,10 @@ export class LifeProtoScene extends Component {
 
     private applyRingZoom(): void {
         const z = this.ringZoom;
-        const k = 1 + RING_ZOOM * z.t;
+        const camK = this.camK();
+        const k = camK * (1 + RING_ZOOM * z.t);
         this.worldNode.setScale(k, k, 1);
-        this.worldNode.setPosition(this.panX + (1 - k) * z.x, (1 - k) * z.y, 0);
+        this.worldNode.setPosition(this.panX + (camK - k) * z.x, this.camY + (camK - k) * z.y, 0);
     }
 
     private resetRingZoom(): void {
@@ -4091,7 +4127,7 @@ export class LifeProtoScene extends Component {
     public debugActorUiPoint(id: string): { x: number; y: number } | null {
         const a = this.actors.find((x) => x.id === id);
         if (!a) return null;
-        return { x: a.walker.x + this.panX + this.w / 2, y: a.walker.y + this.bodyH(a) * 0.6 + this.h / 2 };
+        return { x: a.walker.x * this.camK() + this.panX + this.w / 2, y: (a.walker.y + this.bodyH(a) * 0.6) * this.camK() + this.camY + this.h / 2 };
     }
 
     /** 驗收用：首訪任務目前狀態與提示字 */
@@ -4144,7 +4180,7 @@ export class LifeProtoScene extends Component {
                 { maxLoaded: PASSERBY_TALK.maxLoadedFiles, recentLimit: PASSERBY_TALK.recentLimit }),
             cfg: PASSERBY_TALK,
             host: {
-                view: () => ({ x: -this.w / 2 - this.panX + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }),
+                view: () => screenToWorldRect({ x: -this.w / 2 + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }, this.panX, this.camY, this.camK()),
                 avoid: () => this.passerbyAvoidRects(),
                 portrait: () => this.isStreetPortrait(),
                 paused: () => true,
@@ -4162,7 +4198,7 @@ export class LifeProtoScene extends Component {
         const lines = services().dialogue.passerbyLineSource(() => services().i18n.currentLocale,
             { maxLoaded: PASSERBY_TALK.maxLoadedFiles, recentLimit: PASSERBY_TALK.recentLimit });
         this.passerbyTalk = new PasserbyTalkLayer(bubbles, this.civilians, lines, PASSERBY_TALK, {
-            view: () => ({ x: -this.w / 2 - this.panX + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }),
+            view: () => screenToWorldRect({ x: -this.w / 2 + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }, this.panX, this.camY, this.camK()),
             avoid: () => this.passerbyAvoidRects(),
             portrait: () => this.isStreetPortrait(),
             paused: () => !!(this.streetGift || this.marriagePage || this.streetEncounter?.busy) || this.festivalGame.busy,
@@ -4184,7 +4220,7 @@ export class LifeProtoScene extends Component {
         for (const n of [this.btnCityMap, this.findBtn?.node ?? null, this.btnWorks, this.sceneLineBg, this.swipeHintBg]) {
             if (!n?.active) continue;
             const s = n.getComponent(UITransform)!.contentSize;
-            out.push({ x: n.position.x - this.panX, y: n.position.y, w: s.width, h: s.height });
+            out.push(screenToWorldRect({ x: n.position.x, y: n.position.y, w: s.width, h: s.height }, this.panX, this.camY, this.camK()));
         }
         return out;
     }
@@ -4925,7 +4961,9 @@ export class LifeProtoScene extends Component {
         const widened = ww !== this.worldW;
         this.worldW = ww;
         // 剛進直式大街先看最左邊（雜貨鋪），往右滑看其他店
-        this.panX = widened ? clampPan(portrait ? ww : 0, ww, w) : clampPan(this.panX, ww, w);
+        const camK = this.camK();
+        this.panX = widened ? clampPan(portrait ? ww : 0, ww * camK, w) : clampPan(this.panX, ww * camK, w);
+        this.camY = widened ? camMaxY(h, camK) : clampCamY(this.camY, h, camK);
         const base = layoutStreet(ww, h, this.cfg);
         this.streetBandOn = this.isPlayerStreet();
         const feet = this.feetBand(ww);
@@ -4934,7 +4972,7 @@ export class LifeProtoScene extends Component {
         this.layout = portrait ? (from !== undefined && to !== undefined ? squeezeToWalkBand(base, h, from, to) : squeezeToWalkBand(base, h))
             : this.streetBandOn ? squeezeToWalkBand(base, h, from ?? LANDSCAPE_WALK_BOTTOM, to ?? LANDSCAPE_WALK_TOP) : base;
         const L = this.layout;
-        this.worldNode.setPosition(this.panX, 0, 0);
+        this.placeWorld();
         this.placeSceneArt();
         placeBox(this.skyBox, -ww / 2, -h / 2, ww, h);
         this.timeTint?.setSize(ww, h);
@@ -5050,17 +5088,22 @@ export class LifeProtoScene extends Component {
     }
 
     private onStreetPan(e: EventTouch): void {
-        if (this.worldW <= this.w) return;
+        const camK = this.camK();
+        if (this.worldW * camK <= this.w) return;
         if (this.grab.phase === 'grabbed' || this.grab.phase === 'dragging') return; // 抓著武將時不平移街道
         const x = e.getUILocation().x;
         const dx = x - this.panLastX;
         this.panLastX = x;
-        this.panMoved += Math.abs(dx);
+        const y = e.getUILocation().y;
+        const dy = camK > 1 ? y - this.panLastY : 0;
+        this.panLastY = y;
+        this.panMoved += Math.abs(dx) + Math.abs(dy);
         if (this.panMoved > PAN_TAP_SLOP) this.panQuiet = 1;
         if (this.panMoved <= PAN_TAP_SLOP) return;
         if (this.storyZoom) return; // 小劇場鏡頭固定
-        this.panX = clampPan(this.panX + dx, this.worldW, this.w);
-        this.worldNode.setPosition(this.panX, 0, 0);
+        this.panX = this.clampStreetPan(this.panX + dx);
+        this.camY = clampCamY(this.camY + dy, this.h, camK);
+        this.worldNode.setPosition(this.panX, this.camY, 0);
         this.refreshSwipeHint();
     }
 
@@ -5690,9 +5733,11 @@ export class LifeProtoScene extends Component {
         const here = this.practiceSceneId;
         if (!a || job.left <= 0 || job.slotSeq !== this.slotSeq || (here !== STREET_SCENE_ID && here !== job.venueId)) { this.workSend = null; return; }
         if (job.phase === 'walk') {
-            if (here === STREET_SCENE_ID && this.worldW > this.w && !this.storyZoom && this.panMoved <= PAN_TAP_SLOP) {
-                this.panX = clampPan(-a.walker.x, this.worldW, this.w);
-                this.worldNode.setPosition(this.panX, 0, 0);
+            if (here === STREET_SCENE_ID && this.worldW * this.camK() > this.w && !this.storyZoom && this.panMoved <= PAN_TAP_SLOP) {
+                const k = this.camK();
+                this.panX = this.clampStreetPan(-a.walker.x * k);
+                this.camY = clampCamY(-a.walker.y * k, this.h, k);
+                this.worldNode.setPosition(this.panX, this.camY, 0);
             }
             if (!a.arrived || a.sceneId !== job.venueId) return;
             job.phase = 'work';
@@ -6308,9 +6353,10 @@ export class LifeProtoScene extends Component {
     /** 畫面上看得到的範圍（街的座標，扣掉頂欄）；小劇場拉近時用拉近後的範圍 */
     private bubbleView(): { l: number; r: number; b: number; t: number; zoom: number; font: number; crowd: TalkRect[] } {
         const z = this.storyZoom;
-        const k = z ? STORY_ZOOM : 1;
+        const camK = this.camK();
+        const k = z ? this.storyK() : camK;
         const px = z ? this.storyCamX(z.x) : this.panX;
-        const py = z ? z.y * (1 - k) : 0;
+        const py = z ? this.camY - z.y * (k - camK) : this.camY;
         // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
         const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
         return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.residentBlocks() };
@@ -6342,7 +6388,7 @@ export class LifeProtoScene extends Component {
             const stopped = this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
             people.push({ id: a.id, walker: a.walker, held, stopped });
         }
-        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const field = this.motionField();
         const z = this.storyZoom;
         if (z) {
             const reach = field.bodyW(z.y) * 2;
@@ -6350,8 +6396,9 @@ export class LifeProtoScene extends Component {
         } else if (this.mailRect && (!this.isStreetPortrait() || this.mailRect.y + this.mailRect.h > field.y0)) {
             // 信件鈕下面不站人；聊天與生活感也只挑它左邊
             const half = field.bodyW(field.y0) / 2;
-            field.keepOut = { x0: this.mailRect.x - this.panX - half, x1: this.mailRect.x + this.mailRect.w - this.panX + half };
-            field.viewR = Math.min(field.viewR, this.mailRect.x - this.panX);
+            const mail = screenToWorldRect(this.mailRect, this.panX, this.camY, this.camK());
+            field.keepOut = { x0: mail.x - half, x1: mail.x + mail.w + half };
+            field.viewR = Math.min(field.viewR, mail.x);
         }
         // 沒拉近的演出也讓路人讓開
         const held = this.actors.filter((x) => !!this.storyHold[x.id]);
@@ -6716,7 +6763,7 @@ export class LifeProtoScene extends Component {
         const inShop = this.isShopInterior();
         const layer = this.venueFigures;
         const ids = inShop ? layer?.shownIds() ?? []
-            : this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
+            : this.freeStreetActors(this.motionField())
                 .filter((a) => !this.streetActBusy(a.id)).map((a) => a.id);
         if (ids.length < 2) return false;
         const session = services().session;
@@ -6866,7 +6913,7 @@ export class LifeProtoScene extends Component {
         this.habitWait = 1;
         const inShop = this.isShopInterior();
         const scene = this.practiceSceneId;
-        const field = inShop ? null : streetMotionField(this.layout, this.w, this.h, this.panX);
+        const field = inShop ? null : this.motionField();
         const free = field ? this.freeStreetActors(field) : [];
         const ids = inShop ? this.venueFigures?.shownIds() ?? [] : free.map((a) => a.id);
         const file = miniJson as unknown as MiniFile;
@@ -6963,7 +7010,7 @@ export class LifeProtoScene extends Component {
         this.weatherWait -= dt;
         if (this.weatherWait > 0) return;
         this.weatherWait = 1; // 這次挑不到人，一秒後再看
-        const field = inShop ? null : streetMotionField(this.layout, this.w, this.h, this.panX);
+        const field = inShop ? null : this.motionField();
         const free = field ? this.freeStreetActors(field) : [];
         const of = (id: string): Actor => free.find((a) => a.id === id)!;
         const ids = inShop ? this.venueFigures?.shownIds() ?? [] : free.map((a) => a.id);
@@ -7010,14 +7057,15 @@ export class LifeProtoScene extends Component {
         const items = passerbyItemsAt(file.passerby, this.streetWeatherFx, periodOfSlot(file, slotOfSeq(this.slotSeq)));
         // 只挑整個人（含頭上圖示與走位）都沒碰到武將、招牌、浮層按鈕的路人
         const avoid = this.passerbyAvoidRects();
-        const left = -this.w / 2 - this.panX;
+        const left = (-this.w / 2 - this.panX) / this.camK();
+        const viewW = this.w / this.camK();
         const minorXs = this.minorStreetXs();
         const free = people.shownIndexes().filter((i) => {
             const r = people.rectOf(i);
             const box = { x: r.x - r.w * 0.6, y: r.y, w: r.w * 2.2, h: r.h * 1.9 };
             // 醉漢、歌女不與未滿 18 歲的武將相鄰
             const adultOk = passerbyFreeFromMinor(passerbyOccupation(PASSERBY_TALK, i), r.x + r.w / 2, minorXs, r.w);
-            return adultOk && !people.isBusy(i) && box.x >= left && box.x + box.w <= left + this.w && !avoid.some((a) => rectsOverlap(a, box));
+            return adultOk && !people.isBusy(i) && box.x >= left && box.x + box.w <= left + viewW && !avoid.some((a) => rectsOverlap(a, box));
         });
         const near = (a: number, b: number): boolean => {
             const p = people.rectOf(a);
@@ -7052,7 +7100,7 @@ export class LifeProtoScene extends Component {
         const people = this.civilians;
         if (!hero || !people || !this.ambientStageClear()) return;
         const file = miniJson as unknown as MiniFile;
-        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const field = this.motionField();
         const r = people.rectOf(walker);
         const x = r.x + r.w / 2;
         const who = this.freeStreetActors(field).find((o) => Math.abs(o.walker.x - x) <= field.bodyW(o.walker.y) * 3
@@ -7077,7 +7125,7 @@ export class LifeProtoScene extends Component {
             person: (id) => {
                 const a = find(id);
                 if (!a) return null;
-                const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+                const field = this.motionField();
                 return { id, x: a.walker.x, y: a.walker.y, bodyW: field.bodyW(a.walker.y), bodyH: this.bodyH(a), facing: a.dir };
             },
             setFacing: (id, facing) => {
@@ -7098,14 +7146,14 @@ export class LifeProtoScene extends Component {
                 a.clip = '';
             },
             world: () => {
-                const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+                const field = this.motionField();
                 const mail = this.mailRect;
                 const screen = [...this.cornerRects(), ...this.findAvoid, ...this.streetOverlayRects()];
                 return {
                     viewL: field.viewL,
-                    viewR: mail && !this.isStreetPortrait() ? Math.min(field.viewR, mail.x - this.panX) : field.viewR,
+                    viewR: mail && !this.isStreetPortrait() ? Math.min(field.viewR, screenToWorldPoint(mail, this.panX, this.camY, this.camK()).x) : field.viewR,
                     viewTop: this.bubbleView().t,
-                    avoid: [...screen.map((r) => ({ x: r.x - this.panX, y: r.y, w: r.w, h: r.h })), ...(this.longArt?.plateRects() ?? [])],
+                    avoid: [...screen.map((r) => screenToWorldRect(r, this.panX, this.camY, this.camK())), ...(this.longArt?.plateRects() ?? [])],
                     isBusy: (id) => this.streetActBusy(id),
                 };
             },
@@ -7134,7 +7182,7 @@ export class LifeProtoScene extends Component {
         if (this.streetActWait > 0 || !this.ambientStageClear()) return;
         const qa = actQaOf(typeof location === 'undefined' ? null : location.search);
         this.streetActWait = qa ? ACT_QA_GAP_SEC : ACT_GAP_MIN_SEC + Math.random() * (ACT_GAP_MAX_SEC - ACT_GAP_MIN_SEC);
-        const field = streetMotionField(this.layout, this.w, this.h, this.panX);
+        const field = this.motionField();
         const free = this.freeStreetActors(field).filter((a) => !this.streetActBusy(a.id))
             .map((a) => ({ id: a.id, x: a.walker.x, y: a.walker.y, bodyW: field.bodyW(a.walker.y) }));
         const pair = pickActPair(free, Math.random, !!qa);
