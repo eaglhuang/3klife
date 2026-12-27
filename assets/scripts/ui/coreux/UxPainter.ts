@@ -47,6 +47,7 @@ export class UxPainter {
     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
     private readonly _images: ImageSlot[] = [];
     private readonly _framed: ImageSlot[] = [];
+    private readonly _round: ImageSlot[] = [];
     private readonly _buttons: ButtonSlot[] = [];
     /** 套材質的按鈕另放一池：材質會關掉節點原本的畫法，不能和一般按鈕混用節點 */
     private readonly _plates: ButtonSlot[] = [];
@@ -64,7 +65,7 @@ export class UxPainter {
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
         this._sinks.clear();
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, round: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
@@ -74,7 +75,7 @@ export class UxPainter {
                 case 'text': slot = this._text(used.text++, item); break;
                 case 'head': slot = this._head(used.head++, item); break;
                 case 'icon': slot = this._icon(used.icon++, item); break;
-                case 'image': slot = this._image(item.framed ? used.framed++ : used.image++, item); break;
+                case 'image': slot = this._image(item.framed ? used.framed++ : item.round ? used.round++ : used.image++, item); break;
                 case 'button': slot = item.material ? this._button(used.plate++, item, this._plates) : this._button(used.button++, item, this._buttons); break;
             }
             slot.node.active = true;
@@ -97,7 +98,7 @@ export class UxPainter {
         this._hide(this._icons, used.icon);
         this._hide(this._buttons, used.button);
         this._hide(this._plates, used.plate);
-        for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed]] as const) {
+        for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed], [this._round, used.round]] as const) {
             this._hide(pool, n);
             pool.slice(n).forEach((slot) => this._releaseImage(slot));
         }
@@ -105,7 +106,7 @@ export class UxPainter {
 
     /** 關掉畫面時呼叫：大圖與立繪都還回去，節點留著下次用 */
     public clear(): void {
-        for (const slot of [...this._images, ...this._framed]) this._releaseImage(slot);
+        for (const slot of [...this._images, ...this._framed, ...this._round]) this._releaseImage(slot);
         for (const slot of this._heads) this._dropHead(slot);
         for (const slot of this._icons) { slot.key = ''; slot.loaded = false; slot.sprite.spriteFrame = null; }
     }
@@ -531,13 +532,13 @@ export class UxPainter {
     }
 
     private _image(i: number, item: UxImage): ImageSlot {
-        const pool = item.framed ? this._framed : this._images;
+        const pool = item.framed ? this._framed : item.round ? this._round : this._images;
         let slot = pool[i];
         if (!slot) {
             const node = this._child(item.framed ? 'Picture' : 'Backdrop', this.node);
             const view = this._child('View', node);
-            const mask = item.framed ? view.addComponent(Mask) : null;
-            if (mask) mask.type = Mask.Type.GRAPHICS_RECT;
+            const mask = item.framed || item.round ? view.addComponent(Mask) : null;
+            if (mask) mask.type = item.round ? Mask.Type.GRAPHICS_ELLIPSE : Mask.Type.GRAPHICS_RECT;
             const bg = this._child('Bg', view).addComponent(Sprite);
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;

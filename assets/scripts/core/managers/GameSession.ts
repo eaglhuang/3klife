@@ -1837,7 +1837,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private async _runWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
-        if (!this.isAdultGeneral(hostId) || !this.isAdultGeneral(guestId)) return { ok: false, reason: 'underage' };
+        if (!this.isAdultHousehold() || !this.isAdultGeneral(hostId) || !this.isAdultGeneral(guestId)) return { ok: false, reason: 'underage' };
         const service = FriendshipService.getInstance();
         const severed = this._swornState.severedPairs.includes(hostId < guestId ? hostId + '|' + guestId : guestId + '|' + hostId);
         const result = holdBanquet(this._inventory, wineId, hostId, guestId, service.getPair(hostId, guestId), severed, this._oathConfig);
@@ -1962,6 +1962,8 @@ export class GameSession implements AcademyRecordPort {
         // 付款方案（點數或名酒，Q42 路線由 oath-config.json 決定）；稀有度不明時交給名冊計算回報 unknown-rarity
         const plan = this.bondPaymentPlan(template);
         if (!allowWine && plan?.ok && plan.path === 'wine') return { ok: false, reason: 'insufficient-points', pointsSpent: 0 };
+        // 名酒結義要喝酒：當家、對方都要成年（點數結義不受限）
+        if (plan && plan.ok && plan.path === 'wine' && this.wineRefusal(mercenary.generalId ?? '')) return { ok: false, reason: 'underage', pointsSpent: 0 };
         const payment = plan && plan.ok && plan.path === 'wine' ? { path: 'wine' as const, available: true }
             : plan && !plan.ok && plan.reason === 'insufficient-wine' ? { path: 'wine' as const, available: false }
                 : undefined;
@@ -2951,10 +2953,10 @@ export class GameSession implements AcademyRecordPort {
         return out;
     }
 
-    /** 在名冊、未陣亡、未退役（教官卡）才算在世可生子 */
+    /** 在名冊、未陣亡、未退役（教官卡）且成年才算可生子（雙親其中一位是當家也一樣） */
     private _lifeBondActive(generalId: string): boolean {
         const g = this._rosterRead().find((it) => it.id === generalId);
-        return !!g && g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard;
+        return !!g && g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard && this.isAdultGeneral(generalId);
     }
 
     private _lastLifeBondBirths: LifeBirth[] = [];
@@ -3366,6 +3368,19 @@ export class GameSession implements AcademyRecordPort {
         return this._femaleSystem.giftAffection[uid] ?? 0;
     }
 
+    /** 這位能不能讓當家請他喝酒／送他酒：'household'＝當家未成年、'guest'＝對方未成年、null＝可以 */
+    public wineRefusal(generalId: string): 'household' | 'guest' | null {
+        if (!this.isAdultHousehold()) return 'household';
+        return this.isAdultGeneral(generalId) ? null : 'guest';
+    }
+
+    /** 這件作品是酒而送不得的原因；不是酒或可以送回 null */
+    public wineGiftRefusal(generalId: string, workUid: string): 'household' | 'guest' | null {
+        const work = this._lifeWorks.work(workUid);
+        if (!work || !giftTagsOfSkills(work.makers.map((m) => m.skillId)).includes(WINE_GIFT_TAG)) return null;
+        return this.wineRefusal(generalId);
+    }
+
     /**
      * 把生活作品送給武將（送人）：好感增量依品質、對口、愛好算（見 GiftWorkAffection）；作品從帳本移出。
      * 傳家寶或找不到作品回 null。reactionTag 是作品第一個送禮 tag，給反應台詞用（沒有 tag 就不說）。
@@ -3375,8 +3390,8 @@ export class GameSession implements AcademyRecordPort {
         if (!work || work.heirloom) return null;
         const makerSkills = work.makers.map((m) => m.skillId);
         const tags = giftTagsOfSkills(makerSkills);
-        // 含酒的作品不能送未成年（作品留在帳本）
-        if (tags.includes(WINE_GIFT_TAG) && !this.isAdultGeneral(generalId)) return null;
+        // 含酒的作品：當家或對方未成年都不能送（作品留在帳本）
+        if (tags.includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
         // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。

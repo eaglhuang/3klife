@@ -54,7 +54,7 @@ export interface StreetRelationFacts {
     /** 玩家與此人的交情（−100～100） */
     friendship: number;
     kinship: StreetKinship;
-    /** AdultGate：未滿 18 或年齡不明＝false */
+    /** AdultGate：對方與當家（玩家）都滿 18 才是 true；年齡不明＝false */
     adult: boolean;
 }
 

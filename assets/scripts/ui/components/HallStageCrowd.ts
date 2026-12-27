@@ -38,7 +38,7 @@ import {
     wanderToStage,
 } from '../../shared/lobby/wanderSupport';
 
-import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
+import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallLandscapePlacement, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
 
 const { ccclass } = _decorator;
 
@@ -331,7 +331,7 @@ export class HallStageCrowd extends Component {
 
     private async _spawn(raw: HallStagePlacement, index: number, arrive: boolean): Promise<CrowdActor | null> {
         const portrait = peekOrientation() === 'portrait';
-        const placement = portrait ? hallPortraitPlacement(raw) : raw;
+        const placement = portrait ? hallPortraitPlacement(raw) : hallLandscapePlacement(raw);
         const decor = this._decor;
         if (!decor) return null;
         const token = this._showToken;

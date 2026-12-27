@@ -5,9 +5,10 @@
  *
  * Unity 對照：一個 Burst 型 ParticleSystem Prefab，Stop Action = Callback。
  */
-import { BlockInputEvents, Color, Component, Node, UITransform, Vec3, _decorator } from 'cc';
+import { BlockInputEvents, Color, Component, Node, Tween, UIOpacity, UITransform, Vec3, _decorator } from 'cc';
 import { LANDING_SECONDS, landingPieces, sampleLanding, type LandingPiece } from '../../ui/core/UltOutroTimeline';
 import { makeFxSprite, ultFxFrame, type FxSprite } from '../../ui/core/UltFxFrames';
+import { NodeRecycler } from '../../core/systems/NodeRecycler';
 
 const { ccclass } = _decorator;
 
@@ -23,8 +24,42 @@ const RADIUS_RATIO = 0.26;
 class UltLandingDriver extends Component {
   public tick: (() => void) | null = null;
   public closed: (() => void) | null = null;
+  public tap: (() => void) | null = null;
   protected update(): void { this.tick?.(); }
   protected onDestroy(): void { this.closed?.(); }
+}
+
+/** 落地特效的節點池：播完不銷毀，連播時重用；離開戰場 destroy() 時 clear */
+const landingNodes = new NodeRecycler<Node>(2);
+
+interface LandingParts {
+  driver: UltLandingDriver;
+  scorch: FxSprite;
+  ring: FxSprite;
+  core: FxSprite;
+  dust: FxSprite[];
+  rocks: FxSprite[];
+}
+const landingParts = new WeakMap<Node, LandingParts>();
+
+/** 重用前把整棵子樹歸位：停掉殘留 tween，位置、縮放、旋轉、透明度回到預設 */
+function resetLandingNodes(root: Node): void {
+  const walk = (n: Node): void => {
+    Tween.stopAllByTarget(n);
+    n.setPosition(0, 0, 0);
+    n.setScale(1, 1, 1);
+    n.angle = 0;
+    const opacity = n.getComponent(UIOpacity);
+    if (opacity) opacity.opacity = 255;
+    for (const child of n.children) walk(child);
+  };
+  walk(root);
+  const parts = landingParts.get(root);
+  if (parts) {
+    parts.driver.tick = null;
+    parts.driver.closed = null;
+    parts.driver.tap = null;
+  }
 }
 
 export class UltLandingFx {
@@ -75,35 +110,30 @@ export class UltLandingFx {
     });
   }
 
+  /** 離開戰場：播放中的結束，節點歸池後清空池（不留到下一場） */
   public destroy(): void {
     this.finish?.();
-    if (this.root?.isValid) this.root.destroy();
+    if (this.root?.isValid) landingNodes.release(NODE, this.root);
     this.root = null;
+    this.driver = null;
     this.dust = [];
     this.rocks = [];
+    landingNodes.clear();
   }
 
   private build(layer: number): void {
-    const root = new Node(NODE);
-    root.layer = layer;
-    root.addComponent(UITransform);
-    root.addComponent(BlockInputEvents);
-    root.on(Node.EventType.TOUCH_END, () => this.finish?.());
-    root.on(Node.EventType.MOUSE_UP, () => this.finish?.());
-    this.driver = root.addComponent(UltLandingDriver);
-    this.driver.closed = () => this.finish?.();
-    const add = (name: string, kind: 'dust' | 'ring' | 'rock', color: Color): FxSprite => {
-      const fx = makeFxSprite(`${NODE}${name}`, layer, 100, 100, ultFxFrame(kind), color);
-      root.addChild(fx.node);
-      return fx;
-    };
-    this.scorch = add('Scorch', 'dust', new Color(34, 25, 18, 255));
-    this.core = add('Core', 'dust', new Color(255, 214, 140, 255));
-    this.dust = this.dustSpec.map((p, i) => add(`Dust${i}`, 'dust', shade(p, [150, 122, 92], [232, 208, 170])));
-    // 震波壓在塵土上面，不然會被塵團蓋掉
-    this.ring = add('Ring', 'ring', new Color(255, 236, 200, 255));
-    this.rocks = this.rockSpec.map((p, i) => add(`Rock${i}`, 'rock', shade(p, [104, 84, 62], [176, 146, 108])));
+    const root = landingNodes.acquire(NODE, () => buildLandingNodes(layer), resetLandingNodes);
+    const parts = landingParts.get(root)!;
     this.root = root;
+    this.driver = parts.driver;
+    this.scorch = parts.scorch;
+    this.core = parts.core;
+    this.dust = parts.dust;
+    this.ring = parts.ring;
+    this.rocks = parts.rocks;
+    // 點擊與銷毀回呼綁到目前這次播放的實例
+    parts.driver.tap = () => this.finish?.();
+    parts.driver.closed = () => this.finish?.();
   }
 
   private apply(t: number, reduceMotion: boolean): void {
@@ -128,6 +158,32 @@ export class UltLandingFx {
       this.rocks[i].node.angle = (p.shade - 0.5) * 720 * s.rock;
     });
   }
+}
+
+/** 建立落地特效的整組節點（只在池子沒有可用節點時呼叫） */
+function buildLandingNodes(layer: number): Node {
+  const root = new Node(NODE);
+  root.layer = layer;
+  root.addComponent(UITransform);
+  root.addComponent(BlockInputEvents);
+  const driver = root.addComponent(UltLandingDriver);
+  root.on(Node.EventType.TOUCH_END, () => driver.tap?.());
+  root.on(Node.EventType.MOUSE_UP, () => driver.tap?.());
+  const add = (name: string, kind: 'dust' | 'ring' | 'rock', color: Color): FxSprite => {
+    const fx = makeFxSprite(`${NODE}${name}`, layer, 100, 100, ultFxFrame(kind), color);
+    root.addChild(fx.node);
+    return fx;
+  };
+  const dustSpec = landingPieces(DUST_COUNT, 0.13);
+  const rockSpec = landingPieces(ROCK_COUNT, 0.41);
+  const scorch = add('Scorch', 'dust', new Color(34, 25, 18, 255));
+  const core = add('Core', 'dust', new Color(255, 214, 140, 255));
+  const dust = dustSpec.map((p, i) => add(`Dust${i}`, 'dust', shade(p, [150, 122, 92], [232, 208, 170])));
+  // 震波壓在塵土上面，不然會被塵團蓋掉
+  const ring = add('Ring', 'ring', new Color(255, 236, 200, 255));
+  const rocks = rockSpec.map((p, i) => add(`Rock${i}`, 'rock', shade(p, [104, 84, 62], [176, 146, 108])));
+  landingParts.set(root, { driver, scorch, ring, core, dust, rocks });
+  return root;
 }
 
 function shade(p: LandingPiece, dark: readonly number[], lit: readonly number[]): Color {

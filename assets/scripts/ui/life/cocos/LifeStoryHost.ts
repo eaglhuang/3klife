@@ -716,10 +716,10 @@ export class LifeStoryHost {
 
     /** 圖載到才蓋上（並收掉暫代圖示）；載不到什麼都不做 */
     private loadPicture(parent: Node, path: string, cx: number, cy: number, size: number, placeholder?: Node): void {
-        const scope = this.artScope ??= services().resource.scope('LifeStory');
+        const artHold = this.artScope ??= services().resource.scope('LifeStory');
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
             if (err || !tex) return;
-            scope.hold(tex);
+            artHold.hold(tex);
             if (!parent.isValid) return;
             const holder = newUiNode('Picture', parent);
             const frame = new SpriteFrame();

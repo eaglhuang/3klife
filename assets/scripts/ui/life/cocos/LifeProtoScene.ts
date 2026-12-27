@@ -34,6 +34,7 @@ import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { openLifeRingGiftBar } from './LifeRingGiftBar';
+import { wineGiftRefusalText } from './LifeGiftWindow';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -2686,6 +2687,7 @@ export class LifeProtoScene extends Component {
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
             gift: (id, uid) => services().session.giftLifeWork(id, uid),
+            refusal: wineGiftRefusalText,
             onSell: () => this.openMarketSell(),
             onClose: () => undefined,
         });

@@ -19,6 +19,10 @@ async function rig(wine: number) {
         upkeep: [{ uid: 'merc-1', status: 'Active', unpaidDays: 0, frozenDaysLeft: 0 }],
         cooldowns: [],
     });
+    // 名酒結義要有成年當家、對方年齡明確
+    // 當家不放進名冊（這裡在數名冊人數），年齡由模板取
+    r.session.setGeneralTemplates([{ ...template, age: 30 }, { ...template, id: 'head', age: 30 }]);
+    (r.session as unknown as { _leadGeneralId: string })._leadGeneralId = 'head';
     return r;
 }
 

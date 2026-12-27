@@ -302,9 +302,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
             assert.isTrue(from >= 0 && buttons(screen.items).length === 0);
             const inCard = texts(screen.items.slice(from));
             for (const t of inCard) assert.isTrue(t.size * k >= 12, `${dw}x${dh} 「${t.text}」字 ${(t.size * k).toFixed(1)}`);
-            const body = inCard.find((t) => t.text.includes('學識點 20'))!;
-            assert.isFalse(body.text.includes('武力 +35'));
-            assert.isTrue(uxFitText(body.text, body.w, body.h, body.size, body.size).fits, `${dw}x${dh} 內文放不下`);
+            // 稿上是細條：紀事與扣減明細不寫在條上
+            assert.isFalse(inCard.some((t) => t.text.includes('紀事') || t.text.includes('學識點 20')), `${dw}x${dh} 結算條要細`);
             const pops = screen.fx.filter((a) => a.kind === 'pop');
             assert.equals(1, pops.length);
             assert.equals('+35', pops[0].text);
