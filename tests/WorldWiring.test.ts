@@ -8,7 +8,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 
 import { createRivalWorld, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
-import { setSavedWorldCities } from '../assets/scripts/core/world/CityStartOwners';
+import { setSavedWorldCities, setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { backfillWorldCities, runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, WORLD_SAVE_KEYS } from '../assets/scripts/core/world/WorldTruthSave';
 import { WORLD_LIMITS } from '../assets/scripts/shared/lords/WorldTruth';
@@ -124,10 +124,13 @@ export function createWorldWiringSuite(): TestSuite {
     });
 
     suite.test('舊版保留與讀檔整理：不認得的照抄、認得的整理過', () => {
-        assert.equals(0, Object.keys(unknownSaveFields(seasons(3).saved)).length);
-        const base = JSON.parse(JSON.stringify(session().createSnapshot())) as PlayerSaveSnapshot;
-        const out = validatePlayerSaveSnapshot({ ...base, worldCities: { a: { ownerId: 'wei', garrison: 3 } }, worldWars: 'bad' } as never);
-        same({ worldCities: { a: { ownerId: 'wei', garrison: 3 } } }, worldPart(out));
+        setWorldTableOnForTest(false); // 關著才成立：開著時世界欄位會被整理保留
+        try {
+            assert.equals(0, Object.keys(unknownSaveFields(seasons(3).saved)).length);
+            const base = JSON.parse(JSON.stringify(session().createSnapshot())) as PlayerSaveSnapshot;
+            const out = validatePlayerSaveSnapshot({ ...base, worldCities: { a: { ownerId: 'wei', garrison: 3 } }, worldWars: 'bad' } as never);
+            same({ worldCities: { a: { ownerId: 'wei', garrison: 3 } } }, worldPart(out));
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('毀約冷卻存檔再讀仍在', () => {
@@ -191,8 +194,8 @@ export function createWorldWiringSuite(): TestSuite {
             }
         }
         assert.isTrue(battles > 0, '諸侯互打要有戰鬥事件');
-        (globalThis as { location?: unknown }).location = { search: '' };
-        assert.equals(0, s.peekLordWorldEvents().length);
+        setWorldTableOnForTest(false); // 開關關著：不產生戰報
+        try { assert.equals(0, s.peekLordWorldEvents().length); } finally { setWorldTableOnForTest(null); }
     }));
 
     suite.test('諸侯打滅的勢力有滅國通知與天下消息', async () => {
@@ -209,8 +212,11 @@ export function createWorldWiringSuite(): TestSuite {
 
     suite.test('換季：開關關著不產生欄位；開著會寫、讀回相同；再關掉原樣保留', async () => {
         const off = session();
-        await off.advanceSeason();
-        same({}, worldPart(off.createSnapshot()));
+        setWorldTableOnForTest(false);
+        try {
+            await off.advanceSeason();
+            same({}, worldPart(off.createSnapshot()));
+        } finally { setWorldTableOnForTest(null); }
         const on = session();
         const written = await withTable(async () => {
             for (let i = 0; i < 3; i++) await on.advanceSeason();
@@ -220,10 +226,14 @@ export function createWorldWiringSuite(): TestSuite {
         await withTable(() => on.save());
         assert.isTrue(await on.load());
         same(written, worldPart(on.createSnapshot()), '讀回');
-        await on.advanceSeason();
+        setWorldTableOnForTest(false);
+        try { await on.advanceSeason(); } finally { setWorldTableOnForTest(null); }
         same(written, worldPart(on.createSnapshot()), '開關關著不更新');
-        on.startNewGame(1);
-        same({}, worldPart(on.createSnapshot()), '開新局清掉');
+        setWorldTableOnForTest(false); // 關著才會是空的；開著新局會放入開局城主
+        try {
+            on.startNewGame(1);
+            same({}, worldPart(on.createSnapshot()), '開新局清掉');
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('戰事指向城主表上沒有的城（壞資料）：換季不丟例外，那場仗作罷', () => {
