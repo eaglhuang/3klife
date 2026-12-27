@@ -29,6 +29,7 @@ import { scenePresetIdOf } from '../../assets/scripts/core/systems/SortieDeploy'
 import { buildTallyCardCatalog, tallyDeployRefOf } from '../../assets/scripts/core/config/TallyCardCatalog';
 import { parsePreBattleWeights, recommendForEncounter } from '../../assets/scripts/core/systems/PreBattleRecommend';
 import { DELEGATE_GENERAL_SORTIE_MIN_HP_RATE } from '../../assets/scripts/core/systems/DelegateTactics';
+import { BattleSkillTargetMode } from '../../assets/scripts/shared/SkillRuntimeContract';
 
 const read = (p: string): any => JSON.parse(readFileSync(`assets/resources/${p}.json`, 'utf8'));
 const env = process.env;
@@ -38,6 +39,10 @@ const DET = Number(env.DET ?? 5);
 const STUFF = env.STUFF === '1';
 const RC = env.RC === '1';
 const TAG = env.TAG ?? '';
+/** EQUIP=id1,id2：強制把第一個戰法換上主將戰法槽 slot-1（走 GameSession.setGeneralTacticSlots 正式介面），其餘槽位保留 */
+const EQUIP = (env.EQUIP ?? '').split(',').filter(Boolean);
+/** 本組合內施放成功的戰法（陣營:tacticId 或 battleSkillId）→ 次數 */
+let CASTS: Map<string, number> = new Map();
 const SNAP = JSON.parse(readFileSync(env.ROSTER as string, 'utf8'));
 const ROSTER_TAG = (env.ROSTER as string).split('/').pop();
 const list = (v: string | undefined, d: string): string[] => (v ?? d).split(',').filter(Boolean);
@@ -113,6 +118,37 @@ const origWarn = console.warn.bind(console);
 console.error = (...a: any[]) => { const m = a.map((x) => (x && x.message) ? x.message : String(x)).join(' ').slice(0, 200); addV('console-error', m); };
 console.warn = (...a: any[]) => { const m = a.map((x) => String(x)).join(' ').slice(0, 200); if (/battle|戰|階段|phase/i.test(m)) addV('console-warn', m); };
 
+const origCast = (BattleController.prototype as any).castBattleSkill;
+(BattleController.prototype as any).castBattleSkill = function (faction: any, opts: any = {}, sourceType: any) {
+    const r = origCast.call(this, faction, opts, sourceType);
+    const k = `${faction === Faction.Player ? 'P' : 'E'}:${opts?.tacticId ?? '-'}|${r?.battleSkillId ?? opts?.battleSkillId ?? '-'}`;
+    if (r && r.applied) CASTS.set(k, (CASTS.get(k) ?? 0) + 1);
+    else if (r && faction === Faction.Player) { const b = `BLOCK ${k} ${r.blockedReason ?? '?'}`; CASTS.set(b, (CASTS.get(b) ?? 0) + 1); }
+    return r;
+};
+
+const origTrig = (BattleController.prototype as any).triggerPlayerSeedTactic;
+(BattleController.prototype as any).triggerPlayerSeedTactic = function (o: any = {}) {
+    const before = this.sortie ? this.sortie.tacticCurrent : -1;
+    const r = origTrig.call(this, o);
+    if (!r && process.env.PROBE === '1') { const k = `PROBE tp=${before} cost=${(this.resolveSeedTacticId?.(o)) ?? '?'} sp=${this.state.playerGeneral?.currentSp} canUse=${this.canUsePlayerSkills()} need=${this.seedTacticNeedsSp()} `; CASTS.set(k, (CASTS.get(k) ?? 0) + 1); }
+    return r;
+};
+const origDel = (BattleController.prototype as any).runDelegateSkillPhase;
+(BattleController.prototype as any).runDelegateSkillPhase = function () {
+    const tp0 = this.sortie ? this.sortie.tacticCurrent : -1;
+    const ps = this.getPlayerTacticPointState();
+    const r = origDel.call(this);
+    if (process.env.PROBE === '1') { const k = `DELEG tp=${tp0} enabledPrimary=${ps.enabled} done.tactic=${r.tactic} `; CASTS.set(k, (CASTS.get(k) ?? 0) + 1); }
+    return r;
+};
+const origTT = (BattleController.prototype as any).triggerTigerTallySkill;
+(BattleController.prototype as any).triggerTigerTallySkill = function (card: any, owner: any, o: any = {}) {
+    const r = origTT.call(this, card, owner, o);
+    const k = `TT ${o?.battleSkillId ?? '-'} ${r?.applied ? 'applied' : 'blocked:' + (r?.blockedReason ?? '?')}`;
+    CASTS.set(k, (CASTS.get(k) ?? 0) + 1);
+    return r;
+};
 const origExec = (BattleRuntimeOrchestrator.prototype as any).executeTurnCycle;
 (BattleRuntimeOrchestrator.prototype as any).executeTurnCycle = function (context: any, execs: any[]) {
     for (const ex of execs) {
@@ -159,7 +195,9 @@ async function compose(session: any, encounter: any): Promise<void> {
     if (session.leadGeneralId !== rec.commander.id) await session.setLeadGeneral(rec.commander.id);
     const cid = rec.commander.id;
     session.setSortieSupport(rec.strategist && rec.strategist.id !== cid ? rec.strategist.id : null, rec.deputy && rec.deputy.id !== cid ? rec.deputy.id : null, cid);
-    if (STUFF && STUFF_CARDS && STUFF_CARDS.length) {
+    if (process.env.DECK) {
+        await session.setDeck(process.env.DECK.split(',').filter(Boolean).slice(0, 8), cards.map((c: any) => c.cardId));
+    } else if (STUFF && STUFF_CARDS && STUFF_CARDS.length) {
         await session.setDeck(STUFF_CARDS.slice(0, 8), cards.map((c: any) => c.cardId));
     } else if (rec.tallyCards.length) await session.setDeck(rec.tallyCards.map((p: any) => p.cardId), cards.map((c: any) => c.cardId));
 }
@@ -198,7 +236,12 @@ function act(mode: string, ctrl: any, turn: number, st: Stat, hand: any[], pg: a
     }
     for (let l = 0; l < 5 && !ctrl.getPlayerDeployProgress().reached; l += 1) if (ctrl.tryDeployTroop('infantry' as any, l).ok) st.deploys += 1;
     if (ctrl.state.playerGeneral && ctrl.state.playerGeneral.canUseSkill?.() && ctrl.triggerGeneralSkill()) st.skill += 1;
-    if (ctrl.triggerPlayerSeedTactic()) st.tactic += 1;
+    const d = ctrl.getPlayerSeedTacticDescriptor();
+    // 目標：友方單體取己方非主將單位；敵方類取最近（depth 最小）敵軍；自身類不給目標（與玩家點選一致的最小模擬）
+    const ally = d && d.targetMode === BattleSkillTargetMode.AllySingle ? [...units].filter((u) => u.faction === Faction.Player && u.id !== playerGeneralUid)[0]?.id : undefined;
+    const enemyTarget = d && d.targetMode !== BattleSkillTargetMode.Self && d.targetMode !== BattleSkillTargetMode.AllySingle && d.targetMode !== BattleSkillTargetMode.AroundSelf ? foes[0]?.id : undefined;
+    const tgt = ally ?? enemyTarget;
+    if (ctrl.triggerPlayerSeedTactic(tgt ? { targetMode: d!.targetMode, targetUnitUid: tgt } : {})) st.tactic += 1;
     for (const role of ['staff', 'logistics']) if (ctrl.activateSupportSkill(role) === 'ok') st.support += 1;
 }
 
@@ -217,6 +260,14 @@ async function battle(encounterId: string, mode: string, tactic: string, weather
         const other = session.getSortieGenerals().find((x: any) => session.checkSortieDeployable(x.id).eligible);
         if (!other) return null;
         await session.setLeadGeneral(other.id);
+    }
+    if (process.env.PROBE2 === '1') { const lid2 = session.resolveLeadGeneralId(encounter.playerGeneralId); const g2: any = session.roster.find((x: any) => x.id === lid2); process.stdout.write(`PG ${lid2} slots=${JSON.stringify((g2?.tacticSlots ?? []).map((x: any) => x.tacticId))}\n`); }
+    if (EQUIP.length) {
+        const lid = session.resolveLeadGeneralId(encounter.playerGeneralId);
+        const g: any = session.roster.find((x: any) => x.id === lid);
+        const old: any[] = g?.tacticSlots ?? [];
+        const slots = [...EQUIP.map((id, i) => ({ slotId: `slot-${i + 1}`, tacticId: id, source: 'forced' })), ...old.slice(EQUIP.length).map((x, i) => ({ ...x, slotId: `slot-${EQUIP.length + i + 1}` }))];
+        if (!session.setGeneralTacticSlots(lid, slots)) throw new Error('equip failed ' + lid);
     }
     session.setStoryStage(encounter);
     const ctrl = new BattleController();
@@ -254,6 +305,7 @@ async function battle(encounterId: string, mode: string, tactic: string, weather
     ctrl.configureSupportActiveSkills({ strategist: (pg as any).tacticSlots, staff: (support.strategist as any)?.tacticSlots, logistics: (support.deputy as any)?.tacticSlots }, read('data/battle-support-row').defaultActiveCooldownTurns, { strategist: who(pg), staff: who(support.strategist), logistics: who(support.deputy) });
     ctrl.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
     ctrl.runDeputyAutoCast();
+    if (process.env.PROBE2 === '1') process.stdout.write(`DESC ${mode} ${JSON.stringify(ctrl.getPlayerSeedTacticDescriptor())} slots=${JSON.stringify((ctrl.state.playerGeneral?.tacticSlots ?? []).map((x: any) => x.tacticId))}\n`);
     if (mode === 'auto') ctrl.setDelegateEnabled(true);
     if (RC) instrumentCells(ctrl);
     checkInvariants(ctrl);
@@ -295,6 +347,7 @@ async function main(): Promise<void> {
     for (const stage of stages) for (const tactic of tactics) for (const weather of weathers) for (const mode of modes) {
         const key = `${stage}|${tactic}|${weather}|${mode}`;
         let n = 0, won = 0, nSort = 0, detFail = 0, capHits = 0;
+        CASTS = new Map();
         const kindCount: Record<string, number> = {};
         const tallyViol = new Map<string, { kind: string; phase: string; seeds: Set<number>; count: number; ex: string }>();
         for (let k = 0; k < N; k += 1) {
@@ -324,6 +377,7 @@ async function main(): Promise<void> {
         }
         const pct = (x: number) => (n ? (100 * x / n).toFixed(1) : '0');
         process.stdout.write(`RES ${TAG} ${key} n=${n} nosort=${nSort} win=${pct(won)}% cap=${capHits} det-fail=${detFail} kinds=${JSON.stringify(kindCount)}\n`);
+        process.stdout.write(`CAST ${TAG} ${key} ${JSON.stringify(Object.fromEntries(CASTS))}\n`);
         for (const t of tallyViol.values()) process.stdout.write(`GRP ${TAG} ${key} ${t.kind} @${t.phase} 場=${t.seeds.size}/${n} 次=${t.count} ex=${t.ex}\n`);
     }
 }
