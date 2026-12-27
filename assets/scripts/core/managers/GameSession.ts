@@ -559,7 +559,7 @@ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
-import { captureForPlayer, runWorldLordSeason } from '../world/WorldLordSeason';
+import { captureForPlayer, markFallenByCities, runWorldLordSeason } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
@@ -5971,7 +5971,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 外交指令或出征結算後寫回勢力狀態並存檔 */
     public async setRivals(world: RivalWorld): Promise<void> {
-        this._rivals = normalizeRivalWorld(world);
+        this._rivals = this._applyCityFalls(normalizeRivalWorld(world));
         this._releaseStaleHomeWars();
         if (this._save) {
             await this.save();
@@ -6158,6 +6158,7 @@ export class GameSession implements AcademyRecordPort {
             this._recordOfflineBattle(squad, event.nationId, battle, battles.length);
         }
         this._pushWorldEvents(worldInputs);
+        world = this._applyCityFalls(world);
         if (worldTableOn()) world = this._tickWorldLords(world);
         if (tick.events.length > 0) {
             const payload: RivalSeasonEventsPayload = {
@@ -6186,6 +6187,14 @@ export class GameSession implements AcademyRecordPort {
         const messages = gone.map((n) => ({ nationId: n.id, message: formatNationFallen(n.id, nationDef(n.id)?.name ?? n.id) }));
         this._rivalNotices.push(...messages.map((m) => m.message));
         this._pushWorldEvents(messages.map((m): WorldEventInput => ({ season, kind: 'occupy', source: 'ai', ...m })));
+    }
+
+    /** 城全被打下的勢力判滅亡並發通知（大地圖開關打開才做） */
+    private _applyCityFalls(world: RivalWorld): RivalWorld {
+        if (!worldTableOn()) return world;
+        const next = markFallenByCities(world, this._worldSave);
+        if (next !== world) this._announceLordFalls(world, next);
+        return next;
     }
 
     /** 得勝拿下領地時同步改城主（大地圖開關打開才做）；要在 _rivals 換成戰後勢力之前呼叫 */

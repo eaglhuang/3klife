@@ -22,7 +22,7 @@ import { clampResource } from '../systems/ResourceCap';
 
 const RULES = rulesJson as unknown as LordRules;
 const MAP = { roads: geo.roads };
-const PROFILES = personalityJson.nations as unknown as Record<string, { personality?: Record<string, number> }>;
+const PROFILES = personalityJson.nations as unknown as Record<string, { personality?: Record<string, number>; warAnyway?: boolean }>;
 const ROSTERS = rostersJson.nations as unknown as Record<string, { generals: readonly string[] }>;
 /** 舊存檔第一次補守軍：總兵的十分之六平均分到各城（平衡數值，待企劃或使用者定） */
 const BACKFILL_GARRISON_TENTHS = 6;
@@ -82,7 +82,7 @@ function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: 
         lords[n.id] = {
             id: n.id, troops: Math.max(0, Math.floor(n.troops)), gold: Math.max(0, Math.floor(n.resources?.gold ?? 0)), food: Math.max(0, Math.floor(n.resources?.food ?? 0)),
             officerIds, fallen: n.fallen === true, playerRelation: 0,
-            personality: PROFILES[n.id]?.personality ?? {},
+            personality: PROFILES[n.id]?.personality ?? {}, warAnyway: PROFILES[n.id]?.warAnyway === true,
         };
         const first = officerIds.find((o) => saved.worldOfficers?.[o]?.status !== 'dead');
         if (!rulers[n.id] && first) rulers[n.id] = { rulerId: first, successions: 0 };
@@ -121,8 +121,18 @@ export function captureForPlayer(
     };
     return {
         cityId,
-        saved: normalizeWorldSaveFields({ ...saved, worldCities: state.worldCities, worldOfficers: state.worldOfficers, worldWars: [...state.worldWars, war] }),
+        saved: normalizeWorldSaveFields({ ...saved, worldCities: state.worldCities, worldOfficers: state.worldOfficers, worldPacts: state.worldPacts, worldWars: [...state.worldWars, war] }),
     };
+}
+
+/** 被玩家打到一座城都不剩的勢力，勢力表也判滅亡（和天下資料一致）；沒有要改的就原樣回傳 */
+export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): RivalWorld {
+    const beaten = new Set((saved.worldWars ?? []).filter((w) => w.attackerId === PLAYER_LORD_ID && w.outcome === 'captured').map((w) => w.defenderId));
+    const cities = Object.values(saved.worldCities ?? {});
+    if (cities.length === 0) return world; // 城主表缺了或壞了：查不出誰沒有城，不判
+    for (const c of cities) beaten.delete(c.ownerId);
+    if (!world.nations.some((n) => !n.fallen && beaten.has(n.id))) return world;
+    return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
 }
 
 /** 命令單亂數的存檔種子：由家族代號算，不另存 */
