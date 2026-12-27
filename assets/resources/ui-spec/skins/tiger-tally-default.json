@@ -13,7 +13,7 @@
     },
     "tally.card.bg.hard": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/006/spriteFrame",
+      "path": "ui/battle-atlas/006/spriteFrame",
       "spriteType": "sliced",
       "border": [
         60,
@@ -28,14 +28,14 @@
     },
     "tally.card.frame.full": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_full_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_full_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "SSR 母框完整參考版。主要用於對位與美術檢查，不建議直接作為 runtime 拉伸件。"
     },
     "tally.card.frame.core": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/006/spriteFrame",
+      "path": "ui/battle-atlas/006/spriteFrame",
       "spriteType": "sliced",
       "border": [
         60,
@@ -48,42 +48,42 @@
     },
     "tally.card.frame.titlePlaque": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_title_plaque_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_title_plaque_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "上方標題牌匾 overlay，獨立回貼，避免跟外框一起拉伸。"
     },
     "tally.card.frame.leftChip": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_left_chip_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_left_chip_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "左側小 chip / cost 承載件，獨立 overlay。"
     },
     "tally.card.frame.rarityBadgePlaque": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_rarity_badge_plaque_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_rarity_badge_plaque_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "稀有度 badge / crest 承載牌。可供 rarity / star 視覺模組掛載。"
     },
     "tally.card.frame.sideRail.dark": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_side_rail_dark_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_side_rail_dark_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "右側窄 dark carrier。對齊參考圖後改回較長的內嵌結構，承接徽記與功能 icon 區。"
     },
     "tally.card.frame.sideRail.amber": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_side_rail_amber_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_side_rail_amber_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "右側上端短 amber cap / seat overlay。僅保留短上帽，與下方 dark carrier 形成更接近參考圖的連續輪廓。"
     },
     "tally.card.frame.bottomBand": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_bottom_band_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_bottom_band_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true,
       "_doc": "底部中央 band overlay，承接 grain cost / set / status 小圖。"
@@ -301,7 +301,7 @@
     },
     "tally.card.frame.v2": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/theme/tally_frame_placeholder/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_placeholder/spriteFrame",
       "spriteType": "sliced",
       "border": [
         40,
