@@ -332,6 +332,9 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
+import { battleResumeCore, registerBattleResumeCore, runBattleResumeFlow } from '../core/BattleResumePort';
+import { lobbyBattleResumeCore } from '../../battle/views/BattleResumeSession';
+import { battleResumeView } from '../core/BattleResumePrompt';
 import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
@@ -794,6 +797,8 @@ export class LobbyScene extends Component {
     private _dailyReportDeferred = false;
     /** 自動開的窗排隊：有別的窗開著就等 _tickOverlayRules 補開 */
     private readonly _windows = new LobbyWindowQueue(() => this._openWindowIds());
+    /** 戰鬥暫存詢問排在所有進場彈窗之前；核心沒註冊＝永遠 false */
+    private _battleResumePending = false;
     /** 換季合一頁（開關關著時全部不動作） */
     private readonly _seasonWrap = new LobbySeasonWrap({
         session: () => services().session,
@@ -1453,6 +1458,8 @@ export class LobbyScene extends Component {
         this._startLobbyWire();
         this._bindYearEndReward();
         void this._fillVacantLead();
+        registerBattleResumeCore(lobbyBattleResumeCore((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams)));
+        this._battleResumePending = !!battleResumeCore();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
@@ -1477,10 +1484,11 @@ export class LobbyScene extends Component {
         SceneLoadProgress.complete();
         lobbyCoverDeadline.done();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
-        this._openingPanels?.refreshOpeningLetter();
+        this._refreshLetterAfterLoad();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
         if (entryAction === 'openNow') this._openDailyReportIfPending();
         else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+        if (this._battleResumePending) void this._askBattleResume();
         // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
         this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
             t: (key) => services().i18n.t(key),
@@ -5805,7 +5813,7 @@ export class LobbyScene extends Component {
 
     /** 進大廳自動開的季報與紅顏展示要先讓路：大廳未就緒、換季換年流程中、俘虜頁還在排隊 */
     private _entryPopupsBusy(): boolean {
-        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null || this._rolloverWaitsForEpiphany
+        return !this._ready || this._battleResumePending || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null || this._rolloverWaitsForEpiphany
             || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner')
             || this._seasonWrap.showing;
     }
@@ -7195,6 +7203,7 @@ export class LobbyScene extends Component {
             ['rankUnlock', this._rankUnlockHost], ['redFace', this._redFaceHost], ['offer', this._wishOffer?.openingOfferPopup?.host],
         ];
         const ids = hosts.filter(([, host]) => host?.node?.isValid === true && host.node.active).map(([id]) => id);
+        if (this._battleResumePending) ids.push('battleResume');
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         for (const [id, name] of [['yearReport', 'YearReportHost'], ['factor', 'FactorFeedbackHost'], ['chronicle', 'SeasonChronicleHost']]) {
             if (canvas?.getChildByName(name)?.active === true) ids.push(id);
@@ -7407,6 +7416,18 @@ export class LobbyScene extends Component {
 
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
+    private _refreshLetterAfterLoad(): void {
+        if (!this._battleResumePending) this._openingPanels?.refreshOpeningLetter();
+    }
+
+    private async _askBattleResume(): Promise<void> {
+        const core = battleResumeCore();
+        if (core && await runBattleResumeFlow(core, battleResumeView(this.node)) === 'left') return; // 進戰場中：別的窗不要跳
+        if (!this.node?.isValid) return;
+        this._battleResumePending = false;
+        this._openingPanels?.refreshOpeningLetter();
+    }
+
     private _installReloadGate(): void {
         const decide = (to?: 'portrait' | 'landscape'): boolean => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
@@ -7511,7 +7532,7 @@ export class LobbyScene extends Component {
     }
 
     private _isHallSafeToReload(): boolean {
-        return this._ready && !this._isOpeningInProgress() && !this._isHallFlowBusy() && isHallIdle(this._hallHostNames())
+        return this._ready && !this._battleResumePending && !this._isOpeningInProgress() && !this._isHallFlowBusy() && isHallIdle(this._hallHostNames())
             // 與主公互動面板不是整頁，名單看不到
             && !this._lordInteractionHost?.panelVisible
             && !this._overlayChildren().some((child) => child.activeInHierarchy && redrawsOnResize(child));

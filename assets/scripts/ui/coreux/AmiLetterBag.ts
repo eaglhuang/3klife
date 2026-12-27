@@ -8,7 +8,8 @@ import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from '../kit/UiButton';
 import { mountUiPopup } from '../kit/UiPopup';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
-import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
+import { estimateTextWidth } from '../core/PremiumKitLogic';
+import { AmiLetterBagModel, AMI_TEN_LINES, amiBagLines, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
 import type { AmiTenLetter } from '../core/AmiLetterBagGate';
 import { mountTenPull, type TenPullView } from '../kit/UiTenPull';
 import { services } from '../../core/managers/ServiceLoader';
@@ -17,6 +18,7 @@ const FONT = 18;
 const NAME_MAX = 5;
 const SHAPE = new Color(120, 150, 170, 255);
 const t = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(`ui.ami_bag.${key}`, zh, ...args);
+const say = (key: string, zh: string): string => services().i18n.tr(key, zh);
 
 /** 阿米圖未到：頭與肩的輪廓 */
 function silhouette(parent: Node, x: number, y: number, size: number): void {
@@ -73,10 +75,11 @@ function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (
             const wide = w > h;
             // 橫拿高度少：阿米與說明放左欄，名帖用滿整個高度
             const side = wide ? uiPx(150) : 0;
-            const head = wide ? 0 : uiPx(64);
             const shape = uiPx(56);
-            // 阿米的台詞留鍵位（ui.ami_bag.ami_line）：有譯文才顯示，沒有就用旁白
-            const hint = model.done ? t('done', '都看完了') : t('ami_line', '') || t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。');
+            const head = wide ? 0 : headHeight(w - shape - uiPx(8), h);
+            // 阿米的台詞；一句都翻不出來才退回旁白
+            const hint = amiBagLines(model.openCount, letters.length, say).join('\n')
+                || (model.done ? t('done', '都看完了') : t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。'));
             if (wide) {
                 silhouette(body, -w / 2 + side / 2, h / 2 - shape / 2, shape);
                 text(body, hint, -w / 2 + side / 2, -shape / 2, side - uiPx(8), h - shape, true);
@@ -119,6 +122,12 @@ function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (
                 text(card, letter.rarity, 0, -cellH / 2 + line * 0.5, cellW, line);
             });
         }
+        // 直拿的台詞區高度取三種狀態裡最高的，開第一封時名帖才不會跳位；最多占三成高，再長由字級自動縮
+        function headHeight(textW: number, h: number): number {
+            const rows = Math.max(...[0, 1, letters.length].map((n) => amiBagLines(n, letters.length, say)
+                .reduce((sum, line) => sum + Math.ceil(estimateTextWidth(line, uiPx(FONT)) / Math.max(1, textW)), 0)));
+            return Math.max(uiPx(64), Math.min(h * 0.3, rows * uiPx(FONT * 1.3)));
+        }
         const first = popup.contentSize();
         if (first.width > 0) draw(first.width, first.height);
     });
@@ -135,7 +144,8 @@ function showOverview(host: Node, letters: readonly AmiTenLetter[], replay: bool
             badgeLabel: services().i18n.tr(letter.isNew ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup', letter.isNew ? '新' : '重複'),
             line: '', os: '',
         })),
-        back: null, again: null, notice: '', noticeButton: '',
+        // 阿米「拆完」那句：逐封看完、全開、略過都會走到這頁；沒字就不佔版面
+        back: null, again: null, notice: say(AMI_TEN_LINES.done.key, AMI_TEN_LINES.done.zhTW), noticeButton: '',
         keep: services().i18n.tr('ui.ami_bag.keep', '收下'),
     };
     return new Promise<boolean>((resolve) => {
