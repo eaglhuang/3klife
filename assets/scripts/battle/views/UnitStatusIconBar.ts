@@ -9,9 +9,10 @@
  *
  * Unity 對照：Buff 圖示列的 HorizontalLayoutGroup＋對象池。
  */
-import { Color, Graphics, Label, Layers, Node, Sprite, tween, Tween, UIOpacity, UITransform, Vec3, isValid } from 'cc';
+import { Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, Vec3, isValid } from 'cc';
 import { setCacheModeDeferred } from '../../ui/core/LabelLayoutDeferral';
 import { BADGE_ATLAS_SCALE, loadBadgeAtlasFrames } from '../../ui/shared/TroopTypeBadge';
+import { BATTLE_DISC_FRAME, BATTLE_PX_FRAME, BATTLE_RING_FRAME, loadBattleBoxFrame, peekBattleBoxFrame } from '../../ui/components/BattleBoxSprite';
 import {
   STATUS_ICON_DEFS,
   STATUS_ICON_MAX_VISIBLE,
@@ -95,6 +96,81 @@ export function drawCrosshair(g: Graphics, radius: number): void {
   }
 }
 
+/**
+ * 圖集白色圖染色成一個子節點（同名重用）。frame 為 null 時把同名節點藏起來，回 false，呼叫端退回 Graphics。
+ * index 只在新建時生效，用來控制層序（圓盤要在字與準星的下面）。
+ */
+function paintWhiteShape(parent: Node, name: string, frame: SpriteFrame, color: Color, w: number, h: number, x: number, y: number, index = -1): void {
+  let node = parent.getChildByName(name);
+  if (!node) {
+    node = new Node(name);
+    node.layer = parent.layer;
+    parent.addChild(node);
+    node.addComponent(UITransform);
+    if (index >= 0) node.setSiblingIndex(Math.min(index, parent.children.length - 1));
+  }
+  const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+  sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  sprite.type = Sprite.Type.SIMPLE;
+  sprite.spriteFrame = frame;
+  sprite.color = color;
+  node.getComponent(UITransform)!.setContentSize(w, h);
+  node.setPosition(x, y, 0);
+  node.active = true;
+}
+
+function hideNamed(parent: Node, names: readonly string[]): void {
+  for (const name of names) {
+    const node = parent.getChildByName(name);
+    if (node) node.active = false;
+  }
+}
+
+const DISC_SHAPES = ['DiscFill', 'DiscEdge'] as const;
+
+/** 圓盤（填色＋邊框）用圖集白色圓盤與白色圓環染色；圖沒載到回 false（呼叫端退回 Graphics） */
+function paintDiscAtlas(parent: Node, radius: number, isDebuff: boolean, tint: Color | null): boolean {
+  const disc = peekBattleBoxFrame(BATTLE_DISC_FRAME);
+  const ring = peekBattleBoxFrame(BATTLE_RING_FRAME);
+  if (!disc || !ring) {
+    hideNamed(parent, DISC_SHAPES);
+    return false;
+  }
+  const d = 2 * (radius - 1);
+  const fill = tint ? new Color(tint.r, tint.g, tint.b, 235) : isDebuff ? DEBUFF_FILL : BUFF_FILL;
+  const edge = tint ?? (isDebuff ? DEBUFF_EDGE : BUFF_EDGE);
+  paintWhiteShape(parent, 'DiscFill', disc, fill, d, d, 0, 0, 0);
+  paintWhiteShape(parent, 'DiscEdge', ring, edge, d, d, 0, 0, 1);
+  return true;
+}
+
+const CROSS_SHAPES = ['Ring', 'SpokeH0', 'SpokeH1', 'SpokeV0', 'SpokeV1', 'Dot'] as const;
+
+/** 準星用圖集白色圖（圓環＋四向短線＋中心點），兩道：深色描邊、白色；圖沒載到回 false（呼叫端退回 Graphics） */
+function paintCrosshairAtlas(parent: Node, radius: number): boolean {
+  const ringF = peekBattleBoxFrame(BATTLE_RING_FRAME);
+  const px = peekBattleBoxFrame(BATTLE_PX_FRAME);
+  const dotF = peekBattleBoxFrame(BATTLE_DISC_FRAME);
+  if (!ringF || !px || !dotF) {
+    for (const pass of ['O', 'W']) hideNamed(parent, CROSS_SHAPES.map((n) => n + pass));
+    return false;
+  }
+  const ring = radius * 0.5;
+  for (const [pass, color, width, dot] of [['O', GLYPH_OUTLINE, radius * 0.3, radius * 0.2], ['W', Color.WHITE, radius * 0.15, radius * 0.12]] as const) {
+    const dia = 2 * (ring + width / 2);
+    paintWhiteShape(parent, `Ring${pass}`, ringF, color, dia, dia, 0, 0);
+    // 四向短線：中心在 0.56 radius，長 0.52 radius（與 Graphics 版的 0.3～0.82 段相同）
+    const mid = radius * 0.56;
+    const len = radius * 0.52;
+    paintWhiteShape(parent, `SpokeH0${pass}`, px, color, len, width, mid, 0);
+    paintWhiteShape(parent, `SpokeH1${pass}`, px, color, len, width, -mid, 0);
+    paintWhiteShape(parent, `SpokeV0${pass}`, px, color, width, len, 0, mid);
+    paintWhiteShape(parent, `SpokeV1${pass}`, px, color, width, len, 0, -mid);
+    paintWhiteShape(parent, `Dot${pass}`, dotF, color, dot * 2, dot * 2, 0, 0);
+  }
+  return true;
+}
+
 /** 圖示中央字的顏色 */
 export function statusIconTextColor(isDebuff: boolean): Color {
   return isDebuff ? DEBUFF_TEXT : BUFF_TEXT;
@@ -144,6 +220,11 @@ export class UnitStatusIconBar {
   private readonly slots: IconSlot[] = [];
   private overflowLabel: Label | null = null;
   private lastSignature = '';
+  /** 最近一次 apply 的參數；圖集圖晚到時用來重畫一次 */
+  private lastApply: { list: UnitStatusIconList; worldScale: number; screenScale: number } | null = null;
+  /** 圖集重畫的額度：圖缺檔時只重試一次，避免無限載入 */
+  private atlasRetryBudget = 1;
+  private atlasRetryQueued = false;
   /** 目前實際顯示中的 slot 對應種類，供彈出動畫找節點 */
   private shownKinds: string[] = [];
   /** 近排（有文字）與補償倍率；由 apply 依世界縮放算出 */
@@ -166,6 +247,7 @@ export class UnitStatusIconBar {
     const near = isNearStatusRow(worldScale);
     const comp = statusCompensation(screenScale, near);
     const key = `${list.signature}@${near ? 'n' : 'f'}${comp.toFixed(2)}`;
+    this.lastApply = { list, worldScale, screenScale };
     if (key === this.lastSignature) return { changed: false };
     this.lastSignature = key;
     this.near = near;
@@ -378,9 +460,14 @@ export class UnitStatusIconBar {
     if (slot.drawnKey === key) return;
     slot.drawnKey = key;
     const tint = STATUS_SYMBOL_TINT[entry.kind] ?? null;
+    let atlasOk = true;
     if (slot.graphics) {
+      // 沒合批：圓盤改用圖集白圖染色；圖沒載到就退回 Graphics 原畫法
       slot.graphics.clear();
-      drawStatusIconDisc(slot.graphics, ICON_SIZE / 2, entry.isDebuff, tint);
+      if (!paintDiscAtlas(slot.node, ICON_SIZE / 2, entry.isDebuff, tint)) {
+        atlasOk = false;
+        drawStatusIconDisc(slot.graphics, ICON_SIZE / 2, entry.isDebuff, tint);
+      }
     }
     if (slot.disc) slot.disc.color = tint ?? (entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE);
     slot.label.string = battleGlyphLabel(entry.glyph, battleTr);
@@ -390,12 +477,41 @@ export class UnitStatusIconBar {
       const node = new Node('Symbol');
       node.layer = this.parent.layer;
       slot.textNode.addChild(node);
-      node.setSiblingIndex(0); // 壓在回合數之下
+      // 壓在回合數之下；圓盤子節點在最下層，準星要疊在圓盤之上
+      node.setSiblingIndex(slot.textNode.children.filter((c) => c.name.startsWith('Disc')).length);
       node.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
       slot.symbol = node.addComponent(Graphics);
-      drawCrosshair(slot.symbol, ICON_SIZE / 2);
     }
-    if (slot.symbol) slot.symbol.node.active = !!symbol;
+    if (slot.symbol) {
+      slot.symbol.node.active = !!symbol;
+      if (symbol) {
+        slot.symbol.clear();
+        if (!paintCrosshairAtlas(slot.symbol.node, ICON_SIZE / 2)) {
+          atlasOk = false;
+          drawCrosshair(slot.symbol, ICON_SIZE / 2);
+        }
+      }
+    }
+    if (atlasOk) this.atlasRetryBudget = 1;
+    else this.scheduleAtlasRetry();
+  }
+
+  /** 圖集圖還在載入時先畫 Graphics；圖載好後重畫一次（只重試一輪，圖缺檔不會一直重載） */
+  private scheduleAtlasRetry(): void {
+    if (this.atlasRetryBudget <= 0 || this.atlasRetryQueued) return;
+    this.atlasRetryBudget -= 1;
+    this.atlasRetryQueued = true;
+    void Promise.all([BATTLE_DISC_FRAME, BATTLE_RING_FRAME, BATTLE_PX_FRAME].map((path) => loadBattleBoxFrame(path))).then(() => {
+      // 等 peek 的快取寫入之後再重畫（同一張圖的兩條載入鏈，順序不保證）
+      setTimeout(() => {
+        this.atlasRetryQueued = false;
+        const last = this.lastApply;
+        if (!last || !this.root || !isValid(this.root)) return;
+        for (const slot of this.slots) if (slot) slot.drawnKey = '';
+        this.lastSignature = '';
+        this.apply(last.list, last.worldScale, last.screenScale);
+      }, 0);
+    });
   }
 }
 
