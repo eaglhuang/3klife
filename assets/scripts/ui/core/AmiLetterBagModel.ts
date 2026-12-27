@@ -8,8 +8,8 @@ export interface AmiLetter {
     readonly rarity: string;
 }
 
-/** 'later'＝先放著；其餘（看完、略過、畫面被收掉）都接著看原本的結果頁 */
-export type AmiBagEnd = 'results' | 'later';
+/** 'all'＝全部打開（接著翻牌演出）；'results'＝看完或略過；'gone'＝畫面被收掉，下次再演 */
+export type AmiBagEnd = 'results' | 'all' | 'gone';
 
 export class AmiLetterBagModel {
     private readonly _opened = new Set<number>();
@@ -28,23 +28,22 @@ export class AmiLetterBagModel {
 }
 
 /**
- * 在原本的結果頁前面插一段演出。
- * 先放行入帳（settle）再演：演到一半關掉遊戲，重複卡也已經記上。演出出錯照樣看結果。
+ * 信袋 → 十張總覽 → 收下。只有玩家在總覽按了確認才記「看完」；
+ * 中途關遊戲或畫面被收掉都不記，下次進大廳用同一份名單再演。信袋畫面出錯就直接看總覽。
  */
-export async function runAmiBag(steps: {
-    settle: () => void;
-    show: () => Promise<AmiBagEnd>;
-    present: () => Promise<void>;
-    later: () => void;
+export async function runAmiTenLetters(steps: {
+    bag: () => Promise<AmiBagEnd>;
+    /** replay＝要不要演翻牌；回傳玩家是否按了確認 */
+    overview: (replay: boolean) => Promise<boolean>;
+    finish: () => Promise<void>;
     failed?: (error: unknown) => void;
 }): Promise<void> {
-    steps.settle();
     let end: AmiBagEnd = 'results';
     try {
-        end = await steps.show();
+        end = await steps.bag();
     } catch (error) {
         steps.failed?.(error);
     }
-    if (end === 'later') { steps.later(); return; }
-    await steps.present();
+    if (end === 'gone') return;
+    if (await steps.overview(end === 'all')) await steps.finish();
 }

@@ -1,5 +1,5 @@
 /**
- * AmiLetterBag — 阿米名帖的畫面：封著的名帖逐封點開，看完或略過就回原本的招募結果。
+ * AmiLetterBag — 阿米十封名帖的畫面：封著的名帖逐封點開或一次全開，最後用十連翻牌的總覽收下。
  * 外框、按鈕、卡片底都用共用元件；阿米的圖還沒到，先用人形輪廓。直拿兩欄；橫拿阿米放左欄、名帖五欄。
  */
 import { Color, Graphics, Node } from 'cc';
@@ -8,8 +8,9 @@ import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from '../kit/UiButton';
 import { mountUiPopup } from '../kit/UiPopup';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
-import { AmiLetterBagModel, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
-import type { AmiBagMode } from '../core/AmiLetterBagGate';
+import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
+import type { AmiTenLetter } from '../core/AmiLetterBagGate';
+import { mountTenPull, type TenPullView } from '../kit/UiTenPull';
 import { services } from '../../core/managers/ServiceLoader';
 
 const FONT = 18;
@@ -35,7 +36,7 @@ function text(parent: Node, value: string, x: number, y: number, w: number, h: n
     uiInk(label, uiMaterial(parent), bold);
 }
 
-export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly AmiLetter[], canLater: boolean): Promise<AmiBagEnd> {
+function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (node: Node) => void): Promise<AmiBagEnd> {
     const model = new AmiLetterBagModel(letters);
     return new Promise<AmiBagEnd>((resolve) => {
         let body: Node | null = null;
@@ -47,20 +48,21 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
             resolve(result);
         };
         const buttons = () => [
-            ...(canLater && !model.done ? [{ id: 'ami.later' as const, role: 'secondary' as const, text: { key: 'ui.ami_bag.later', zhTW: '先放著' } }] : []),
+            ...(!model.done ? [{ id: 'ami.all' as const, role: 'secondary' as const, text: { key: 'ui.ami_bag.all', zhTW: '全部打開' } }] : []),
             { id: 'ami.next' as const, role: 'primary' as const, text: model.done ? { key: 'ui.ami_bag.see', zhTW: '看結果' } : { key: 'ui.ami_bag.skip', zhTW: '略過' } },
         ];
         const view = () => ({
             key: 'ami_bag', size: 'full' as const,
-            title: mode === 'first' ? { key: 'ui.ami_bag.title_first', zhTW: '名帖灑了一地' } : { key: 'ui.ami_bag.title', zhTW: '阿米的信袋' },
+            title: { key: 'ui.ami_bag.title_first', zhTW: '名帖灑了一地' },
             buttons: buttons(), close: { corner: true, mask: false },
         });
         const popup = mountUiPopup(host, view(), (event) => {
             if (event.type === 'relayout') draw(event.width, event.height);
             else if (event.type === 'close') end('results');
-            else if (event.type === 'press') end(event.id === 'ami.later' ? 'later' : 'results');
+            else if (event.type === 'press') end(event.id === 'ami.all' ? 'all' : 'results');
         });
-        popup.node.once(Node.EventType.NODE_DESTROYED, () => { if (!ended) { ended = true; resolve('results'); } });
+        onScreen(popup.node);
+        popup.node.once(Node.EventType.NODE_DESTROYED, () => { if (!ended) { ended = true; resolve('gone'); } });
         let width = 0;
         let height = 0;
         function draw(w: number, h: number): void {
@@ -73,7 +75,8 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
             const side = wide ? uiPx(150) : 0;
             const head = wide ? 0 : uiPx(64);
             const shape = uiPx(56);
-            const hint = model.done ? t('done', '都看完了') : mode === 'first' ? t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。') : t('hint', '點一下名帖打開。');
+            // 阿米的台詞留鍵位（ui.ami_bag.ami_line）：有譯文才顯示，沒有就用旁白
+            const hint = model.done ? t('done', '都看完了') : t('ami_line', '') || t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。');
             if (wide) {
                 silhouette(body, -w / 2 + side / 2, h / 2 - shape / 2, shape);
                 text(body, hint, -w / 2 + side / 2, -shape / 2, side - uiPx(8), h - shape, true);
@@ -119,4 +122,52 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
         const first = popup.contentSize();
         if (first.width > 0) draw(first.width, first.height);
     });
+}
+
+/** 十張總覽（沿用十連翻牌）：按下確認回 true；畫面被收掉回 false */
+function showOverview(host: Node, letters: readonly AmiTenLetter[], replay: boolean, onScreen: (node: Node) => void): Promise<boolean> {
+    const view: TenPullView = {
+        title: services().i18n.tr('ui.ami_bag.title_first', '名帖灑了一地'),
+        sub: services().i18n.tr('ui.ami_bag.joined', '十位都進了名冊'),
+        cards: letters.map((letter) => ({
+            id: letter.id, name: letter.name, title: '', rarity: letter.rarity, stars: letter.stars,
+            badge: letter.isNew ? 'new' as const : 'dup' as const,
+            badgeLabel: services().i18n.tr(letter.isNew ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup', letter.isNew ? '新' : '重複'),
+            line: '', os: '',
+        })),
+        back: null, again: null, notice: '', noticeButton: '',
+        keep: services().i18n.tr('ui.ami_bag.keep', '收下'),
+    };
+    return new Promise<boolean>((resolve) => {
+        let done = false;
+        const settle = (kept: boolean): void => {
+            if (done) return;
+            done = true;
+            resolve(kept);
+        };
+        const page = mountTenPull(host, view, {
+            onKeep: () => { settle(true); page.destroy(); },
+            onLobby: () => undefined, onAgain: () => undefined, onStarUp: () => undefined,
+            onHero: () => undefined, onSettled: () => undefined,
+        }, replay);
+        onScreen(page.node);
+        page.node.once(Node.EventType.NODE_DESTROYED, () => settle(false));
+    });
+}
+
+/** 整段演出，做成大廳彈窗佇列的一件工作 */
+export function amiTenLettersJob(
+    host: () => Node, letters: readonly AmiTenLetter[], finish: () => Promise<void>, failed: (error: unknown) => void,
+): { present(): Promise<void>; isShowing(): boolean; cancel(): void } {
+    let screen: Node | null = null;
+    const onScreen = (node: Node): void => { screen = node; };
+    return {
+        present: () => runAmiTenLetters({
+            bag: () => showAmiLetterBag(host(), letters, onScreen),
+            overview: (replay) => showOverview(host(), letters, replay, onScreen),
+            finish, failed,
+        }),
+        isShowing: () => screen?.isValid === true && screen.activeInHierarchy,
+        cancel: () => { if (screen?.isValid) screen.destroy(); },
+    };
 }

@@ -47,6 +47,8 @@ import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
 import { seasonPlateCard } from '../core/SeasonPlateCardModel';
 import { mountSeasonPlateHit } from '../core/SeasonPlateHit';
+import { amiTenLettersPending, type AmiLetterSource } from '../core/AmiLetterBagGate';
+import { amiTenLettersJob } from '../coreux/AmiLetterBag';
 import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
 import { nationDef } from '../../core/systems/RivalNations';
 import type { SkinSlot } from '../core/UISpecTypes';
@@ -120,8 +122,8 @@ import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { attackNoticeLines, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
-import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
-import { battleSharedWeather } from '../../core/systems/BattleSharedWeather';
+import { validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
+import { resolveEncounterWeather } from '../../core/systems/BattleSharedWeather';
 import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
 import worldWeatherJson from '../../../resources/data/world-weather.v1.json';
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
@@ -1239,6 +1241,7 @@ export class LobbyScene extends Component {
             () => this._mountDaughterRoutePopup(),
             () => this._mountMarriageProposalPopup(),
             () => this._mountPrisonerPopup(),
+            async () => { this._offerAmiTenLetters(); },
         ];
         // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
         // 大廳預先掛載數從 10 月的 6 個長到 60 多個，全部擋在載入遮罩前會讓進大廳越來越慢。
@@ -7163,6 +7166,18 @@ export class LobbyScene extends Component {
         await this._missionScreens.showReport(lines);
     }
 
+    /** 打贏黃巾後阿米灑十封名帖（抽取與入冊在 GameSession；接口沒接上時什麼都不做） */
+    private _offerAmiTenLetters(): void {
+        const source = services().session as unknown as AmiLetterSource;
+        const letters = amiTenLettersPending(source);
+        if (!letters) return;
+        this._eventModals.amiTenLetters(amiTenLettersJob(
+            () => this.node, letters,
+            async () => { await source.finishAmiLetters?.(); this._refreshLobbyHallTopbar(); },
+            (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] ami ten letters failed', error); },
+        ));
+    }
+
     /** 季節牌（大廳左上「幕府大廳」牌）點開本季效果與趕路倒數 */
     private _bindSeasonPlate(hall: Node): void {
         const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
@@ -8514,16 +8529,10 @@ export class LobbyScene extends Component {
      */
     private _resolveEncounterWeather(encounter: EncounterConfig): Weather {
         const time = services().session.gameTime;
-        const shared = battleSharedWeather(worldWeatherJson as unknown as WorldWeatherTable, {
+        return resolveEncounterWeather(worldWeatherJson as unknown as WorldWeatherTable, {
             encounter, regionId: services().session.playerHallMapSeat, year: time.currentYear, season: time.currentSeason,
+            seasonTable: this._weatherSeasonTable,
         });
-        if (shared !== null) return shared;
-        return rollBattleWeather({
-            season: time.currentSeason,
-            encounter,
-            table: this._weatherSeasonTable,
-            rng: createSeededRng(seasonWeatherSeed(time.currentYear, time.currentSeason, encounter.id)),
-        }).weather;
     }
 
     /** 「幫我換上」的挑選規則（data/tactic-autofill-rules）；載入失敗用預設排序、不看兵種加權 */

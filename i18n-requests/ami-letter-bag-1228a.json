@@ -9,24 +9,10 @@
       "note": "阿米名帖演出。"
     },
     {
-      "key": "ui.ami_bag.title",
-      "zhTW": "阿米的信袋",
-      "screen": "ami-letter-bag",
-      "maxWidth": 20,
-      "note": "阿米名帖演出。"
-    },
-    {
       "key": "ui.ami_bag.hint_first",
       "zhTW": "阿米跌了一跤，名帖灑滿地。一封一封點開看看。",
       "screen": "ami-letter-bag",
       "maxWidth": 60,
-      "note": "阿米名帖演出。"
-    },
-    {
-      "key": "ui.ami_bag.hint",
-      "zhTW": "點一下名帖打開。",
-      "screen": "ami-letter-bag",
-      "maxWidth": 40,
       "note": "阿米名帖演出。"
     },
     {
@@ -41,13 +27,6 @@
       "zhTW": "名帖（封）",
       "screen": "ami-letter-bag",
       "maxWidth": 12,
-      "note": "阿米名帖演出。"
-    },
-    {
-      "key": "ui.ami_bag.later",
-      "zhTW": "先放著",
-      "screen": "ami-letter-bag",
-      "maxWidth": 8,
       "note": "阿米名帖演出。"
     },
     {

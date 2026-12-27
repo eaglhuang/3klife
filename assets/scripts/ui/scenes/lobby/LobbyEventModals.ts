@@ -160,6 +160,16 @@ export class LobbyEventModals {
         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
     }
 
+    /** 阿米十封名帖：排在同一條佇列；一次只排一件 */
+    private _amiQueued = false;
+
+    public amiTenLetters(job: EventModalJob): void {
+        if (this._disposed || this._amiQueued) return;
+        this._amiQueued = true;
+        const present = job.present.bind(job);
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job: { ...job, present: () => present().finally(() => { this._amiQueued = false; }) } });
+    }
+
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
         const surface = new EventModalView(() => this._ctx.node(), {
