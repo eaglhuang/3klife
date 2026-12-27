@@ -1,0 +1,545 @@
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index c65c57ae0..f4cf2df89 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -1,6 +1,7 @@
+ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+ import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
+ import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
++import { loadLocalePref } from './LocalePref';
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { Font, JsonAsset, resources } from "cc";
+ 
+@@ -55,7 +56,7 @@ export function fillI18nArgs(template: string, args: readonly string[]): string
+ }
+ 
+ export class I18nSystem {
+-    private _locale: LocaleCode = 'zh-TW';
++    private _locale: LocaleCode = loadLocalePref();
+     private cache = new Map<LocaleCode, LocaleAssets>();
+     private changeHandlers: Array<(locale: LocaleCode) => void> = [];
+ 
+@@ -95,7 +96,10 @@ export class I18nSystem {
+             this.unloadFonts(prev);
+         }
+ 
+-        this.changeHandlers.forEach(h => h(locale));
++        // 一個訂閱者壞掉不能讓其他畫面停在舊語言；記下堆疊好追
++        this.changeHandlers.slice().forEach(h => {
++            try { h(locale); } catch (error) { UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 語系重畫失敗：${(error as Error)?.stack ?? error}`); }
++        });
+     }
+ 
+     /** 目前語系的字串是否已載入（未載入時 t(key) 只會回傳 key） */
+diff --git a/assets/scripts/core/systems/LocalePref.ts b/assets/scripts/core/systems/LocalePref.ts
+new file mode 100644
+index 000000000..d77219c00
+--- /dev/null
++++ b/assets/scripts/core/systems/LocalePref.ts
+@@ -0,0 +1,34 @@
++/**
++ * LocalePref — 玩家選的語言，存在 localStorage，開遊戲時讀回。純 TS，不依賴 cc。
++ * 網址 ?lang=zh-TW|zh-CN|en|ja 優先並記住（某個語言打不開時，可以用它換回來）。
++ * Unity 對照：PlayerPrefs.GetString("locale")。
++ */
++import type { LocaleCode } from './I18nSystem';
++
++export const LOCALE_KEY = '3klife.locale';
++
++/** 名稱用各語言自己的寫法，不翻譯 */
++export const LOCALE_CHOICES: ReadonlyArray<readonly [LocaleCode, string]> = [
++    ['zh-TW', '繁體中文'], ['zh-CN', '简体中文'], ['en', 'English'], ['ja', '日本語'],
++];
++
++type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void };
++
++function asLocale(raw: string | null | undefined): LocaleCode | null {
++    return LOCALE_CHOICES.find(([code]) => code === raw)?.[0] ?? null;
++}
++
++function storage(): Store | null {
++    try { return (globalThis as { localStorage?: Store }).localStorage ?? null; } catch { return null; }
++}
++
++export function saveLocalePref(locale: LocaleCode): void {
++    try { storage()?.setItem(LOCALE_KEY, locale); } catch { /* 存不了就只有這次有效 */ }
++}
++
++export function loadLocalePref(): LocaleCode {
++    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    const forced = asLocale(/[?&]lang=([\w-]+)/.exec(search)?.[1]);
++    if (forced) { saveLocalePref(forced); return forced; }
++    try { return asLocale(storage()?.getItem(LOCALE_KEY)) ?? 'zh-TW'; } catch { return 'zh-TW'; }
++}
+diff --git a/assets/scripts/core/systems/LocalePref.ts.meta b/assets/scripts/core/systems/LocalePref.ts.meta
+new file mode 100644
+index 000000000..b534028e3
+--- /dev/null
++++ b/assets/scripts/core/systems/LocalePref.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "a3a7113f-a0e1-4a3f-9441-afcb28ba65f2",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/RivalPlayerEvents.ts b/assets/scripts/core/systems/RivalPlayerEvents.ts
+index e63b1c295..246b06b7d 100644
+--- a/assets/scripts/core/systems/RivalPlayerEvents.ts
++++ b/assets/scripts/core/systems/RivalPlayerEvents.ts
+@@ -15,6 +15,9 @@ import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
+ import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
+ import type { LordAxis, LordPersonality } from './WorldStageTypes';
+ 
++/** 提議通知的結尾；大廳認這個結尾改開有按鈕的小卡 */
++export const PROPOSAL_REPLY_HINT = '（請到外交畫面回覆）';
++
+ export const RAID_TUNING = Object.freeze({
+     intervalSeasons: 6,
+     foodRate: 0.1,
+@@ -104,7 +107,7 @@ export function resolveRivalPlayerEvents(
+         const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
+         if (!proposal) return current;
+         proposed = true;
+-        notices.push(`${formatRivalProposal(current.id, proposal)}（請到外交畫面回覆）`);
++        notices.push(`${formatRivalProposal(current.id, proposal)}${PROPOSAL_REPLY_HINT}`);
+         return { ...current, proposal };
+     });
+ 
+diff --git a/assets/scripts/ui/core/RivalProposalCardModel.ts b/assets/scripts/ui/core/RivalProposalCardModel.ts
+new file mode 100644
+index 000000000..f3abb8ccb
+--- /dev/null
++++ b/assets/scripts/ui/core/RivalProposalCardModel.ts
+@@ -0,0 +1,20 @@
++/**
++ * RivalProposalCardModel — 他國提議（商隊、求盟）→ 共用事件彈窗內容：「前往」去外交畫面回覆、「稍後再說」收起。
++ * 純資料，不依賴 cc。
++ */
++import { nationDef } from '../../core/systems/RivalNations';
++import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
++import type { PendingProposal } from '../../core/systems/RivalProposals';
++import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
++
++export function rivalProposalCard(notice: string, pending: PendingProposal, tr: EventModalTr): EventModalModel {
++    const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
++    const trade = pending.proposal.kind === 'TRADE';
++    return {
++        generalId: nationDef(pending.nationId)?.leaderId ?? '',
++        heading: trade ? tr('ui.rival.notice.trade_title', '商隊抵達') : tr('ui.rival.notice.envoy_title', '使者求盟'),
++        line: notice.replace(PROPOSAL_REPLY_HINT, '').replace(/\s*(同意|接受) \/ 拒絕？$/, ''),
++        options: [option(tr('ui.rival.notice.go', '前往')), option(tr('ui.rival.notice.later', '稍後再說'))],
++        textOnly: 2,
++    };
++}
+diff --git a/assets/scripts/ui/core/RivalProposalCardModel.ts.meta b/assets/scripts/ui/core/RivalProposalCardModel.ts.meta
+new file mode 100644
+index 000000000..a1330755f
+--- /dev/null
++++ b/assets/scripts/ui/core/RivalProposalCardModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "f10ea9b5-8b44-4f07-bb89-5a670f31754e",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/SettingsLayout.ts b/assets/scripts/ui/coreux/SettingsLayout.ts
+index 85a7c7044..07d59fce1 100644
+--- a/assets/scripts/ui/coreux/SettingsLayout.ts
++++ b/assets/scripts/ui/coreux/SettingsLayout.ts
+@@ -6,6 +6,7 @@
+ import type { SaveBrief } from '../../core/services/PlayerSaveService';
+ import { savedAtLabel } from '../../core/services/SaveRestartText';
+ import type { SettingsT, SettingsTextKey } from './SettingsText';
++import { LOCALE_CHOICES } from '../../core/systems/LocalePref';
+ import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+ export const SETTINGS_BG = 'life/scenes/gov_hall';
+@@ -21,6 +22,8 @@ export interface SettingsMainView {
+     backup: SaveBrief | null;
+     /** 版本那一行；連點時後面接提示 */
+     version: string;
++    /** 目前語言；給了才畫語言切換 */
++    locale?: string;
+ }
+ export interface SettingsBackupView { back: string; canImport: boolean; status: string }
+ export interface SettingsConfirmView {
+@@ -92,16 +95,20 @@ export function settingsMainScreen(width: number, height: number, v: SettingsMai
+             ],
+         },
+     ];
++    // 直屏矮機多一排語言鈕時收緊框線與間距，列高才夠按
++    const tight = p && !!v.locale && h < 740;
+     const pad = p ? 12 : 28;
+-    const gap = p ? 8 : 22;
++    const gap = p ? (tight ? 3 : 8) : 22;
+     const inX = p ? 10 : 24;
+-    const padTop = p ? 6 : 14;
+-    const padBottom = p ? 9 : 22;
+-    const titleH = p ? 25 : 54;
+-    const rowGap = p ? 6 : 14;
++    const padTop = p ? (tight ? 2 : 6) : 14;
++    const padBottom = p ? (tight ? 3 : 9) : 22;
++    const titleH = p ? (tight ? 20 : 25) : 54;
++    const rowGap = p ? (tight ? 3 : 6) : 14;
+     const verH = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
+     const verY = y + h - (p ? 8 : 16) - verH;
+-    const room = verY - (p ? 8 : 20) - top;
++    // 語言切換：橫屏和版本同一排（左），直屏在版本上面另起一排
++    const langY = v.locale && p ? verY - verH - 6 : verY;
++    const room = langY - (p ? 8 : 20) - top;
+     const frameH = padTop + titleH + padBottom;
+     const count = groups.reduce((n, g) => n + g.rows.length, 0);
+     const rowH = p
+@@ -117,8 +124,22 @@ export function settingsMainScreen(width: number, height: number, v: SettingsMai
+         g.rows.forEach((row, i) => drawRow(f, out, { x: gx + inX, y: gy + padTop + titleH + i * (rowH + rowGap), w: gw - inX * 2, h: rowH }, row, t));
+         if (p) gy += gh + gap; else gx += gw + gap;
+     }
+-    const verW = p ? 320 : 760;
+-    out.push({ k: 'button', name: 'Version', action: 'version', style: 'rowDone', label: v.version, size: p ? UX_MIN.portrait.font : UX_MIN.landscape.font, x: x + (w - verW) / 2, y: verY, w: verW, h: verH });
++    const size = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
++    let verW = p ? 320 : 760;
++    let verX = x + (w - verW) / 2;
++    if (v.locale) {
++        const lg = p ? 4 : 8;
++        const lw = p ? (w - pad * 2 - lg * 3) / 4 : 170;
++        LOCALE_CHOICES.forEach(([code, label], i) => {
++            out.push({ k: 'button', name: `Lang_${code}`, action: `lang:${code}`, style: code === v.locale ? 'gold' : 'dark', label, size, x: x + pad + i * (lw + lg), y: langY, w: lw, h: verH });
++        });
++        if (!p) {
++            const left = x + pad + 4 * lw + 3 * lg + 16;
++            verW = Math.min(760, x + w - pad - left);
++            verX = x + w - pad - verW;
++        }
++    }
++    out.push({ k: 'button', name: 'Version', action: 'version', style: 'rowDone', label: v.version, size, x: verX, y: verY, w: verW, h: verH });
+     return { frame: f, items: out };
+ }
+ 
+diff --git a/assets/scripts/ui/coreux/SettingsPage.ts b/assets/scripts/ui/coreux/SettingsPage.ts
+index 4664e4f24..35fa25329 100644
+--- a/assets/scripts/ui/coreux/SettingsPage.ts
++++ b/assets/scripts/ui/coreux/SettingsPage.ts
+@@ -22,6 +22,8 @@ export interface SettingsHost {
+     /** 現在真正生效的開關值 */
+     toggles: () => SettingsToggles;
+     toggle: (key: SettingsToggle) => void;
++    /** 目前語言與換語言（宿主記住後重新載入）；不給就不畫語言切換 */
++    language?: { current: () => string; choose: (code: string) => void };
+     restartInfo: () => Promise<SaveRestartInfoResult>;
+     /** 執行重新開始或還原，過程訊息用 onStatus 回報；回傳 false 表示失敗、可以再試 */
+     runRestart: (kind: SettingsRestartKind, onStatus: (text: string) => void) => Promise<boolean>;
+@@ -89,6 +91,14 @@ export class SettingsPage {
+             this._refresh();
+             return;
+         }
++        if (action.startsWith('lang:')) {
++            const code = action.slice(5);
++            const language = this._host.language;
++            if (!language || code === language.current()) return;
++            this._busy = true; // 等重新載入，不再收點擊
++            language.choose(code);
++            return;
++        }
+         switch (action) {
+             case 'back': this._back(); break;
+             case 'version': this._tapVersion(); break;
+@@ -172,7 +182,7 @@ export class SettingsPage {
+         const step = this._step;
+         if (step === 'main') {
+             const version = `${t('dev.tool.settings.version')} ${this._host.version}`;
+-            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version }, t, insets);
++            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version, locale: this._host.language?.current() }, t, insets);
+         }
+         if (step === 'backup') {
+             return settingsBackupScreen(width, height, { back: this._first === 'backup' ? home : t('ui.settings.back'), canImport: !!this._host.importSave, status: this._status }, t, insets);
+diff --git a/assets/scripts/ui/dev/SettingsAboutModal.ts b/assets/scripts/ui/dev/SettingsAboutModal.ts
+index e84feb6e7..3c1334e6e 100644
+--- a/assets/scripts/ui/dev/SettingsAboutModal.ts
++++ b/assets/scripts/ui/dev/SettingsAboutModal.ts
+@@ -3,7 +3,10 @@
+  * SettingsAboutModal — 開「設定」頁，把真實的設定值、存檔動作與測試工具接給 coreux/SettingsPage。
+  * 正式版建置被旗標排除時，連點版本號不會有任何反應。
+  */
+-import type { Node } from 'cc';
++import { game, type Node } from 'cc';
++import type { LocaleCode } from '../../core/systems/I18nSystem';
++import { saveLocalePref } from '../../core/systems/LocalePref';
++import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { GAME_VERSION_LABEL } from '../../core/config/BuildInfo';
+ import { devToolGate } from '../../core/dev/DevToolGate';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -48,6 +51,14 @@ export function showSettingsAbout(parent: Node, options: SettingsAboutOptions =
+             autoPause: loadAutoPausePref(),
+         }),
+         toggle: (key) => { TOGGLE[key](); },
++        // 換語言：記住後整個重新載入，每個畫面都用新語言；600ms 讓排隊中的存檔寫完
++        language: {
++            current: () => services().i18n.locale,
++            choose: (code) => {
++                saveLocalePref(code as LocaleCode);
++                setTimeout(() => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { game.restart(); }); }, 600);
++            },
++        },
+         restartInfo,
+         runRestart: runRestartAndReload,
+         exportSave: () => exportSaveToFile(port),
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b9398162b..a06021a00 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -98,6 +98,9 @@ import type { GameTimeState } from '../../core/systems/GameClock';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
++import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
++import { pendingRivalProposal } from '../../core/systems/RivalProposals';
++import { rivalProposalCard } from '../core/RivalProposalCardModel';
+ import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
+ import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
+ import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
+@@ -2013,7 +2016,9 @@ export class LobbyScene extends Component {
+                 const session = services().session;
+                 const translate = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+                 // 雙卡結算（SPI-12，PROG-2-2084）：大廳換季時陣亡名將的英靈卡與虎符細項接在虎符提示後
+-                for (const message of [...session.consumeRivalNotices(), ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
++                // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
++                const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
++                for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
+                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                 }
+             }),
+@@ -7804,6 +7809,18 @@ export class LobbyScene extends Component {
+         this._openRivalDiplomacy();
+     }
+ 
++    private _offerRivalProposal(notice: string): boolean {
++        if (!notice.endsWith(PROPOSAL_REPLY_HINT)) return false;
++        const pending = pendingRivalProposal(services().session.rivals);
++        if (!pending) return false;
++        this._eventModals.proposal(
++            rivalProposalCard(notice, pending, (key, zhTW) => services().i18n.tr(key, zhTW)),
++            () => pendingRivalProposal(services().session.rivals)?.nationId === pending.nationId,
++            () => { this._openRivalDiplomacy(); },
++        );
++        return true;
++    }
++
+     private _openRivalDiplomacy(): void {
+         this._rivalUx().openDiplomacy();
+     }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 719ad3696..835332f6a 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -21,6 +21,7 @@ import type { RewardScreen } from '../../core/RewardScreen';
+ import { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
+ import { DomesticOutcomeView } from '../../components/DomesticOutcomeView';
+ import { EventModalView } from '../../components/EventModalView';
++import type { EventModalModel } from '../../core/SeasonEventModalModel';
+ 
+ /** A tab switched away reports a huge delta; do not count it as time the modal was missing */
+ const MAX_TICK_MS = 500;
+@@ -120,6 +121,25 @@ export class LobbyEventModals {
+         }
+     }
+ 
++    /** 他國提議小卡：第一顆鈕「前往」才呼叫 go；輪到它時提議已回覆就不出 */
++    public proposal(model: EventModalModel, stillPending: () => boolean, go: () => void): void {
++        if (this._disposed) return;
++        const surface = new EventModalView(() => this._ctx.node(), {
++            rootName: 'RivalProposalHost',
++            optionNames: ['btnProposalGo', 'btnProposalLater'],
++            skins: new UISkinResolver(),
++            raise: (root) => this._ctx.bringNodeToFront(root),
++        });
++        const job: EventModalJob = {
++            present: () => (stillPending()
++                ? surface.show(model).then((picked) => { if (picked === 0) go(); })
++                : Promise.resolve()),
++            isShowing: () => surface.active,
++            cancel: () => { surface.dismiss(); },
++        };
++        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
++    }
++
+     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
+     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
+         const surface = new EventModalView(() => this._ctx.node(), {
+diff --git a/i18n-requests/lang-and-caravan-1228a.json b/i18n-requests/lang-and-caravan-1228a.json
+new file mode 100644
+index 000000000..c865fb9f6
+--- /dev/null
++++ b/i18n-requests/lang-and-caravan-1228a.json
+@@ -0,0 +1,96 @@
++{
++  "task": "lang-and-caravan-1228a",
++  "requests": [
++    {
++      "key": "ui.rival.notice.trade_title",
++      "zhTW": "商隊抵達",
++      "screen": "rival_notice",
++      "maxWidth": 8,
++      "note": "商隊提議小卡標題"
++    },
++    {
++      "key": "ui.rival.notice.envoy_title",
++      "zhTW": "使者求盟",
++      "screen": "rival_notice",
++      "maxWidth": 8,
++      "note": "求盟小卡標題"
++    },
++    {
++      "key": "ui.rival.notice.go",
++      "zhTW": "前往",
++      "screen": "rival_notice",
++      "maxWidth": 5,
++      "note": "開外交畫面"
++    },
++    {
++      "key": "ui.rival.notice.later",
++      "zhTW": "稍後再說",
++      "screen": "rival_notice",
++      "maxWidth": 6,
++      "note": "收起小卡"
++    },
++    {
++      "key": "life.mishap.wrong_shop",
++      "zhTW": "走錯了店門，尷尬地退了出來。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "life.shop_game.result.casual",
++      "zhTW": "純玩玩：沒有銀兩與物品",
++      "screen": "shop_game",
++      "maxWidth": 13,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "life.shop_game.result.casualNote",
++      "zhTW": "本季次數已用完，這局只是玩玩；下一季再來。",
++      "screen": "shop_game",
++      "maxWidth": 23,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "shopChoose.tab.appearance",
++      "zhTW": "外觀",
++      "screen": "shop_choose",
++      "maxWidth": 4,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "shopChoose.tab.empty",
++      "zhTW": "這一頁還沒有商品",
++      "screen": "shop_choose",
++      "maxWidth": 10,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "shopChoose.tab.general",
++      "zhTW": "武將",
++      "screen": "shop_choose",
++      "maxWidth": 4,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "shopChoose.tab.item",
++      "zhTW": "道具",
++      "screen": "shop_choose",
++      "maxWidth": 4,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "shopChoose.tab.voucher",
++      "zhTW": "傳承券",
++      "screen": "shop_choose",
++      "maxWidth": 5,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    },
++    {
++      "key": "ui.academy.flow.enroll.err.duplicate_person",
++      "zhTW": "同一位武將不能重複上陣，請換掉一張",
++      "screen": "academy",
++      "maxWidth": 19,
++      "note": "英文畫面仍顯示中文：主檔沒有這個鍵"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/LanguageAndCaravan.test.ts b/tests/LanguageAndCaravan.test.ts
+new file mode 100644
+index 000000000..0f46a1937
+--- /dev/null
++++ b/tests/LanguageAndCaravan.test.ts
+@@ -0,0 +1,61 @@
++// 語言切換入口（記住、重開生效）與他國提議小卡
++import { TestSuite, assert } from './TestRunner';
++import { LOCALE_CHOICES, LOCALE_KEY, loadLocalePref, saveLocalePref } from '../assets/scripts/core/systems/LocalePref';
++import { PROPOSAL_REPLY_HINT } from '../assets/scripts/core/systems/RivalPlayerEvents';
++import { formatRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
++import { rivalProposalCard } from '../assets/scripts/ui/core/RivalProposalCardModel';
++import { settingsMainScreen, type SettingsToggles } from '../assets/scripts/ui/coreux/SettingsLayout';
++import { settingsText } from '../assets/scripts/ui/coreux/SettingsText';
++import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
++
++const ON: SettingsToggles = { bgm: true, sfx: true, reduceMotion: true, hitStop: true, autoPause: true };
++
++export function createLanguageAndCaravanSuite(): TestSuite {
++    const suite = new TestSuite('LanguageAndCaravan（語言入口、商隊提議前往鈕）');
++
++    suite.test('設定第一屏有四種語言，目前的那顆亮；各尺寸不出界不重疊', () => {
++        for (const size of UX_TEST_SIZES) {
++            const s = settingsMainScreen(size.w, size.h, { back: '回大廳', toggles: ON, backup: { year: 2, season: 1, generals: 9, savedAt: null }, version: '版本 0.9.0-play　再點 4 次開啟測試工具', locale: 'en' }, settingsText(), size.insets);
++            assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
++            const lang = s.items.flatMap((d) => (d.k === 'button' && d.action.startsWith('lang:') ? [`${d.action.slice(5)}:${d.style}`] : []));
++            assert.equals('zh-TW:dark,zh-CN:dark,en:gold,ja:dark', lang.join());
++        }
++        assert.equals('繁體中文,简体中文,English,日本語', LOCALE_CHOICES.map((c) => c[1]).join());
++    });
++
++    suite.test('選的語言記得住；網址 lang 參數優先；沒存或亂寫回繁中', () => {
++        const g = globalThis as { localStorage?: unknown; location?: unknown };
++        const old = { store: Object.getOwnPropertyDescriptor(g, 'localStorage'), loc: Object.getOwnPropertyDescriptor(g, 'location') };
++        const data: Record<string, string> = {};
++        const set = (name: string, value: unknown): void => { Object.defineProperty(g, name, { value, configurable: true, writable: true }); };
++        try {
++            set('localStorage', { getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => { data[k] = v; } });
++            set('location', { search: '' });
++            assert.equals('zh-TW', loadLocalePref());
++            saveLocalePref('ja');
++            assert.equals('ja', loadLocalePref());
++            set('location', { search: '?lang=zh-CN' });
++            assert.equals('zh-CN', loadLocalePref());
++            assert.equals('zh-CN', data[LOCALE_KEY]);
++            set('location', { search: '' });
++            data[LOCALE_KEY] = 'xx';
++            assert.equals('zh-TW', loadLocalePref());
++        } finally {
++            for (const [name, d] of [['localStorage', old.store], ['location', old.loc]] as const) {
++                if (d) Object.defineProperty(g, name, d); else delete (g as Record<string, unknown>)[name];
++            }
++        }
++    });
++
++    suite.test('商隊提議小卡：前往／稍後兩顆鈕，內文不再叫玩家自己找外交畫面', () => {
++        const proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
++        const notice = `${formatRivalProposal('shu', proposal)}${PROPOSAL_REPLY_HINT}`;
++        const card = rivalProposalCard(notice, { nationId: 'shu', proposal }, (_k, zh) => zh);
++        assert.equals('蜀 商隊抵達：願以 300 黃金 換取 600 糧草。', card.line);
++        assert.equals('liu-bei', card.generalId);
++        assert.equals('前往,稍後再說', card.options.map((o) => o.title).join());
++        assert.equals(2, card.textOnly);
++    });
++
++    return suite;
++}
