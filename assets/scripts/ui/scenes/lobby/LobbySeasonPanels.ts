@@ -58,6 +58,8 @@ export interface LobbySeasonPanelsContext {
     showToast(message: string): void;
     runCityHubAction(action: LobbyActionId): void;
     openNurtureHub(): void;
+    /** 和大廳的推進季節鈕同一條路 */
+    advanceSeason(): void;
     bringNodeToFront(node: Node): void;
     isOpeningInProgress(): boolean;
     showLockReason(action: string, lock: LobbyActionLock): void;
@@ -260,6 +262,10 @@ export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     // 第一年新流程的「前往」：進大街（不是大廳功能列表裡的項目）
     if ((action as string) === 'street') {
         openStreetEntry(ctx.node);
+        return;
+    }
+    if ((action as string) === 'season') {
+        ctx.advanceSeason();
         return;
     }
     const session = services().session;
