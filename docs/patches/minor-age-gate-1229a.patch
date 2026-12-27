@@ -1,0 +1,538 @@
+From 0d7058fad9ff0fb691483cf2de0591b4bc0eb10a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 12:08:27 +0000
+Subject: [PATCH] =?UTF-8?q?=E5=B9=B4=E9=BD=A1=E9=96=98=EF=BC=9A=E5=AD=A3?=
+ =?UTF-8?q?=E7=B4=80=E4=BA=8B=E3=80=81=E8=88=8A=E5=8D=B7=E8=BB=B8=E9=A1=AF?=
+ =?UTF-8?q?=E7=A4=BA=E3=80=81=E8=88=89=E6=89=8B=E6=8F=90=E6=A1=88=E3=80=81?=
+ =?UTF-8?q?=E8=B6=A3=E5=91=B3=E5=8A=87=E5=A0=B4=E7=AD=89=E6=9C=AA=E6=BB=BF?=
+ =?UTF-8?q?=2018=20=E4=B8=8D=E5=87=BA=E9=85=92=E3=80=81=E8=A1=8C=E4=BB=A4?=
+ =?UTF-8?q?=E3=80=81=E5=A9=9A=E6=88=80=E5=8F=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- AdultGate 標記加行令／划拳／猜枚／酒令、情書
+- 季紀事軼事逐句過閘（不拉高 minAge）；舊存檔只濾顯示，存檔原文不動
+- resolveCityEncounter 寫回改用存檔原文，避免把顯示版寫進存檔
+- 舉手提案(16)、FUN 劇場(16)、任務／內政對話、求封請求、離線互動細節接同一個閘
+- 改到 core/systems：SeasonChronicle、OfflineInteractionEvents；不改主翻譯檔、存檔版本、RuleVersion
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/minor-line-marks.json   |  9 ++
+ assets/scripts/core/fun/FunStageLines.ts      | 41 ++++++---
+ assets/scripts/core/life/IdleProposals.ts     |  9 +-
+ assets/scripts/core/managers/GameSession.ts   |  7 +-
+ assets/scripts/core/mind/MindRequests.ts      | 15 ++--
+ .../core/systems/OfflineInteractionEvents.ts  |  5 +-
+ .../scripts/core/systems/SeasonChronicle.ts   | 47 ++++++++--
+ assets/scripts/ui/core/DomesticMainModel.ts   |  7 +-
+ .../scripts/ui/mission/MissionDetailModel.ts  | 10 ++-
+ tests/CoreUxChronicle.test.ts                 |  2 +-
+ tests/FunStageLines.test.ts                   |  3 +-
+ tests/MinorAgeGateText.test.ts                | 89 +++++++++++++++++++
+ tests/SeasonChronicle.test.ts                 |  2 +-
+ 13 files changed, 210 insertions(+), 36 deletions(-)
+ create mode 100644 tests/MinorAgeGateText.test.ts
+
+diff --git a/assets/resources/data/minor-line-marks.json b/assets/resources/data/minor-line-marks.json
+index 4514f5294f..32623f2d68 100644
+--- a/assets/resources/data/minor-line-marks.json
++++ b/assets/resources/data/minor-line-marks.json
+@@ -38,6 +38,15 @@
+    "match": "(?<![大怒悶闷吆呼斷断])喝(?![采彩止令住問问退斥陣阵倒])",
+    "unless": "茶|水|湯|汤|奶|藥|药|粥|咖啡|羹|漿|浆|露|西北風|西北风"
+   },
++  {
++   "id": "drinking-game",
++   "match": "行令|划拳|劃拳|猜枚|酒令"
++  },
++  {
++   "id": "love-letter",
++   "flags": "i",
++   "match": "情書|情书|\\blove letters?\\b|ラブレター|恋文"
++  },
+   {
+    "id": "cups",
+    "match": "([一兩两幾几三五][小大]?|這|这|那|多|舉|举|碰|勸|劝|貪|贪)[杯盅](?![子具墊垫])|痛飲|痛饮|暢飲|畅饮|共飲|共饮|舉觴|举觞",
+diff --git a/assets/scripts/core/fun/FunStageLines.ts b/assets/scripts/core/fun/FunStageLines.ts
+index a554c5e505..a8ffa11034 100644
+--- a/assets/scripts/core/fun/FunStageLines.ts
++++ b/assets/scripts/core/fun/FunStageLines.ts
+@@ -16,7 +16,7 @@ import {
+ } from './FunCommon';
+ import { voiceGenderOf } from '../mind/SpeakerVoice';
+ import { popupTypeOfId } from '../systems/PopupSpeakerLine';
+-import { ADULT_ONLY_AGE } from '../systems/AdultGate';
++import { ADULT_ONLY_AGE, isLineBlockedFor } from '../systems/AdultGate';
+ 
+ export const FUN_STAGE_LINES_JSON = 'data/fun-stage-lines';
+ /** 成年門檻：未滿此歲數的不當賓客、不搭話、不自我介紹 */
+@@ -188,13 +188,29 @@ function renderLine(key: string, g: StageGeneral, env: StageRenderEnv, extra: Re
+         extra: { he: env.translate(`fun.pron.he.${voiceGenderOf(g.gender)}`), ...extra },
+     };
+     const filled = funFill(raw, ctx);
+-    return usableLine(filled, key) ? filled : null;
++    // 年齡閘：16～17 歲可以出場，但酒、婚戀句不講
++    return usableLine(filled, key) && !isLineBlockedFor(g.id, filled) ? filled : null;
+ }
+ 
+ function usableLineCandidate(raw: string | null | undefined, key: string): raw is string {
+     return typeof raw === 'string' && raw.length > 0 && raw !== key;
+ }
+ 
++/** 具名組在前，其後是同性格的通用組（從雜湊位置輪起）；具名句被年齡閘擋掉時才會用到後面的 */
++function setsOf<T>(named: T | undefined, fallbacks: readonly T[], id: string): T[] {
++    const at = fallbacks.length > 0 ? funHash(id) % fallbacks.length : 0;
++    const rotated = fallbacks.slice(at).concat(fallbacks.slice(0, at));
++    return named ? [named, ...rotated] : rotated;
++}
++
++function firstSpeakable<T>(sets: readonly T[], render: (set: T) => string | null): { set: T; text: string } | null {
++    for (const set of sets) {
++        const text = render(set);
++        if (text !== null) return { set, text };
++    }
++    return null;
++}
++
+ /** 這位武將可說話：成年、有 id */
+ export function canStageSpeak(g: StageGeneral): boolean {
+     return g.id !== '' && (g.age === undefined || g.age >= FUN_ADULT_AGE);
+@@ -229,13 +245,13 @@ export function recruitIntroFor(
+     const trait = stageTraitOf(g);
+     const named = lines.recruit.entries[g.id];
+     const fallbacks = lines.recruit.fallbackByTrait[trait] ?? [];
+-    const set = named ?? (fallbacks.length > 0 ? fallbacks[funHash(g.id) % fallbacks.length] : null);
+-    if (!set) return null;
+-    const introText = renderLine(set.intro, g, env);
+-    if (introText === null) return null;
++    const picked = firstSpeakable(setsOf(named, fallbacks, g.id), (s) => renderLine(s.intro, g, env));
++    if (!picked) return null;
++    const { set, text: introText } = picked;
+     const announceKey = lines.recruit.announceByTrait[trait];
+-    const announced = !state.dualToneAnnounced && !!announceKey;
+-    const osText = renderLine(announced ? announceKey : set.os, g, env) ?? '';
++    const announceText = !state.dualToneAnnounced && !!announceKey ? renderLine(announceKey, g, env) : null;
++    const announced = announceText !== null;
++    const osText = announceText ?? renderLine(set.os, g, env) ?? '';
+     return { generalId: g.id, introText, osText, announced };
+ }
+ 
+@@ -325,12 +341,11 @@ export function moonGuestBeat(
+     const trait = stageTraitOf(guest);
+     const named = lines.moon.entries[guest.id];
+     const fallbacks = lines.moon.fallbackByTrait[trait] ?? [];
+-    const set = named ?? (fallbacks.length > 0 ? fallbacks[funHash(guest.id) % fallbacks.length] : null);
+-    if (!set) return null;
+     const son = env.translate(voiceGenderOf(child.gender) === 'F' ? 'fun.child.daughter' : 'fun.child.son');
+     const extra = { son, child: child.name ?? child.id };
+-    const toastText = renderLine(set.toast, guest, env, extra);
+-    if (toastText === null) return null;
++    const picked = firstSpeakable(setsOf(named, fallbacks, guest.id), (s) => renderLine(s.toast, guest, env, extra));
++    if (!picked) return null;
++    const { set, text: toastText } = picked;
+     const osText = renderLine(set.os, guest, env, extra) ?? '';
+     const giftKey = ('gift' in set && set.gift) ? set.gift : lines.moon.giftByTrait[trait];
+     const giftRaw = giftKey ? env.translate(giftKey) : '';
+@@ -338,7 +353,7 @@ export function moonGuestBeat(
+         guestId: guest.id,
+         toastText,
+         osText,
+-        giftName: usableLineCandidate(giftRaw, giftKey ?? '') ? giftRaw : '',
++        giftName: usableLineCandidate(giftRaw, giftKey ?? '') && !isLineBlockedFor(guest.id, giftRaw) ? giftRaw : '',
+         bundleId: lines.moon.giftBundles[trait],
+         grantKey: moonGrantKey(child.id, guest.id),
+     };
+diff --git a/assets/scripts/core/life/IdleProposals.ts b/assets/scripts/core/life/IdleProposals.ts
+index 41e5de453f..ebf39f5318 100644
+--- a/assets/scripts/core/life/IdleProposals.ts
++++ b/assets/scripts/core/life/IdleProposals.ts
+@@ -7,6 +7,7 @@
+  * 不負責：占用登記（GameSession 走人員占用框架）、友誼寫入（回呼給友誼框架）、泡泡節點（大廳）。
+  * Unity 對照：一個帶 ScriptableObject 設定的 ProposalGenerator，加上可序列化的回覆帳本。
+  */
++import { isLineBlockedFor } from '../systems/AdultGate';
+ import configData from '../../../resources/data/idle-proposals.json';
+ import { createLifeRngFor, type LifeRng } from './LifeClock';
+ import type { EnergyLevel, LifeEnergyBook } from './LifeEnergy';
+@@ -257,7 +258,13 @@ function fill(tpl: string, n: IdleNames): string {
+ /** 提案泡泡上的白話台詞（依個性、提案類型）。 */
+ export function proposalLine(cfg: IdleProposalsConfig, p: IdleProposal, personality: IdlePersonality, n: IdleNames): string {
+     const ls = cfg.lines[p.type][personality] ?? cfg.lines[p.type].Loyal;
+-    return fill(ls[p.lineIdx % ls.length], n);
++    // 邀酒這類句子：開口的人與被邀的對象都要滿 18；擋下就往後挑同一池的下一句
++    const people = p.type === 'pair' || p.type === 'visit' ? [p.generalId, p.partnerId ?? ''] : [p.generalId];
++    for (let i = 0; i < ls.length; i++) {
++        const line = fill(ls[(p.lineIdx + i) % ls.length], n);
++        if (!people.some((id) => isLineBlockedFor(id, line))) return line;
++    }
++    return '';
+ }
+ 
+ /** 回覆後武將的一句反應；idx 由呼叫端給（例如 lineIdx），避免每次同一句。 */
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 056903fb33..7db2ee6d91 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6753,12 +6753,12 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 本季三國季報（PROG-2-2203）；season 為 -1 表示還沒有；奇遇開關關閉時不含奇遇（存檔仍保留） */
+     public get seasonChronicle(): SeasonChronicleState {
+-        return visibleSeasonChronicle(this._seasonChronicle, this._streetEncounterOn());
++        return visibleSeasonChronicle(this._seasonChronicle, this._streetEncounterOn(), this._roster.getAll());
+     }
+ 
+     /** 季報歷史卷軸（複本，新的在前；PROG-2-2206）；奇遇開關關閉時不含奇遇 */
+     public get chronicleArchive(): SeasonChronicleState[] {
+-        return this._chronicleArchive.map((entry) => visibleSeasonChronicle(entry, this._streetEncounterOn()));
++        return this._chronicleArchive.map((entry) => visibleSeasonChronicle(entry, this._streetEncounterOn(), this._roster.getAll()));
+     }
+ 
+     /** 最近一次登入是不是換日後第一次 */
+@@ -6812,7 +6812,8 @@ export class GameSession implements AcademyRecordPort {
+         if (effect.leadCavalryGrades || effect.leadStr || effect.maxVitality || effect.elderLifespan) {
+             this._roster.replaceAll(applyEncounterToRoster(roster, leadId, effect, (g) => g.maxVitality ?? g.vitality ?? baseVitalityMaxOf(g.gender)));
+         }
+-        this._seasonChronicle = { ...copySeasonChronicle(state), encounterChoice: optionIndex, read: true };
++        // state 是濾過的顯示版，寫回要用存檔原文
++        this._seasonChronicle = { ...copySeasonChronicle(this._seasonChronicle), encounterChoice: optionIndex, read: true };
+         if (this._autoSave && this._save) await this.save();
+         const leadName = leadId ? roster.find((g) => g.id === leadId)?.name ?? leadId : '';
+         const target = cityEncounterNeedsLead(effect) && leadName ? `（${leadName}）` : '';
+diff --git a/assets/scripts/core/mind/MindRequests.ts b/assets/scripts/core/mind/MindRequests.ts
+index ae38aa5e82..62017f595b 100644
+--- a/assets/scripts/core/mind/MindRequests.ts
++++ b/assets/scripts/core/mind/MindRequests.ts
+@@ -5,6 +5,7 @@
+  * 用 NpcUtilityAI 五因子打分，再用同一季 seed 決定是否提出，最後套全隊上限與每將上限。
+  * 所有隨機來自 mindHash(seed, 武將|種類)，與走訪順序無關，同存檔同季必得同結果。
+  */
++import { isLineBlockedFor } from '../systems/AdultGate';
+ import { personalityTypeOf, personalityVector, type PersonalityVector } from './MindRules';
+ import { scoreInitiative, type NpcInitiativeKind } from '../systems/NpcUtilityAI';
+ import { mindHash } from './MindBarks';
+@@ -146,13 +147,15 @@ export function planRequests(input: Readonly<RequestPlanInput>): MindRequest[] {
+             const duelLoss = grudge ? lastWithLabel(events, e => e.kind === 'DUEL' && e.outcome === 'FAIL' && e.partnerId === grudge) : undefined;
+             const refEvent = duelLoss ?? won;
+             const urgency = 1 + Math.max(0, fame.fame / fame.nextFame - MIND_CONFIG.request.fameAskRatio) * 3;
++            const ask = (voice: typeof type): string => requestText(kind, voice, slotsFor(name, {
++                cite: citeOf(refEvent?.label ?? '歷來功績', refEvent?.season, seasonLabel),
++                fame: String(fame.fame), next: String(fame.nextFame),
++                title: generalRankTitle(fame.rank + 1),
++                opponent: grudge ? (ctx.nameOf?.(grudge) ?? grudge) : '',
++            }), input.seed, { grudge: Boolean(grudge && duelLoss) });
+             add(kind, urgency, () => ({
+-                text: requestText(kind, type, slotsFor(name, {
+-                    cite: citeOf(refEvent?.label ?? '歷來功績', refEvent?.season, seasonLabel),
+-                    fame: String(fame.fame), next: String(fame.nextFame),
+-                    title: generalRankTitle(fame.rank + 1),
+-                    opponent: grudge ? (ctx.nameOf?.(grudge) ?? grudge) : '',
+-                }), input.seed, { grudge: Boolean(grudge && duelLoss) }),
++                // 年齡閘：請喝酒這類句子未滿 18 不講，改用忠厚型的同類請求
++                text: isLineBlockedFor(generalId, ask(type)) ? ask('Loyal') : ask(type),
+                 reasonCodes: [kind === 'ASK_BATTLE' ? 'FAME_NEAR_NEED_BATTLE' : 'FAME_NEAR_NEED_BESTOW', ...(grudge && duelLoss ? ['GRUDGE'] : [])],
+                 ref: { ...(refEvent?.label ? { label: refEvent.label, season: refEvent.season, eventId: refEvent.id } : {}), ...(grudge && duelLoss ? { partnerId: grudge } : {}) },
+             }));
+diff --git a/assets/scripts/core/systems/OfflineInteractionEvents.ts b/assets/scripts/core/systems/OfflineInteractionEvents.ts
+index 0d61a74168..bcb1898085 100644
+--- a/assets/scripts/core/systems/OfflineInteractionEvents.ts
++++ b/assets/scripts/core/systems/OfflineInteractionEvents.ts
+@@ -9,6 +9,7 @@
+  * 暫定：細節句庫、重要度、紀錄上限待企劃定版；互動不改親密度或數值（不取代正式結算）。
+  * Unity 對照：像從關係表挑一組角色、套 Localization 模板產生 Timeline Log 項目。
+  */
++import { isLineBlockedFor } from './AdultGate';
+ import type { DynamicRelation, DynamicRelationType } from './KinRelation';
+ import type { JournalEntryInput } from './JournalLog';
+ import { canStartOfflineInteraction, offlineInteractionKey, recordOfflineInteraction } from './OfflineInteractionTrigger';
+@@ -90,7 +91,9 @@ export function pickOfflineInteraction(
+     const best = Math.max(...scores);
+     const top = open.filter((_, i) => scores[i] === best);
+     const chosen = top[Math.min(top.length - 1, Math.floor(random() * top.length))];
+-    const details = OFFLINE_INTERACTION_DETAILS[chosen.type];
++    // 年齡閘：任一方未滿 18 就不挑喝酒的細節句
++    const details = OFFLINE_INTERACTION_DETAILS[chosen.type]
++        .filter((text) => !isLineBlockedFor(chosen.a.id, text) && !isLineBlockedFor(chosen.b.id, text));
+     const detail = details[Math.min(details.length - 1, Math.floor(random() * details.length))];
+     const key = offlineInteractionKey(windowId, chosen.a.id, chosen.b.id);
+     limiter?.claim(windowId, chosen.a.id, scoreOf(chosen));
+diff --git a/assets/scripts/core/systems/SeasonChronicle.ts b/assets/scripts/core/systems/SeasonChronicle.ts
+index 3ac3689c81..a0dcb5a69c 100644
+--- a/assets/scripts/core/systems/SeasonChronicle.ts
++++ b/assets/scripts/core/systems/SeasonChronicle.ts
+@@ -23,6 +23,7 @@ import { resolveMaxLifespan } from './GeneralAging';
+ import type { GeneralPersonalityType } from '../models/GeneralUnit';
+ import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
+ import { addPercentBonus } from './StatLayers';
++import { isAdultAge, isMarkedLine } from './AdultGate';
+ 
+ export interface SeasonChronicleConfig {
+     /** 季報是否出市井奇遇二選一；false 時不產生，舊紀錄原樣留在存檔、只是不顯示也不能作答 */
+@@ -197,13 +198,45 @@ export function worldTrendOf(nations: readonly ChronicleNation[], random: () =>
+     return WORLD_TRENDS[alive[pickIndex(alive.length, random)].id];
+ }
+ 
++/**
++ * 未滿 18 或年齡不明：AdultGate 標記的軼事（飲酒、行令、婚戀）不抽，專屬軼事被標記就改抽性格模板。
++ * 標記看原文模板，不看代入名字後的句子。
++ */
+ export function gossipLineOf(general: ChronicleGeneral, random: () => number): string {
++    const adult = isAdultAge(general.age);
+     const named = Object.prototype.hasOwnProperty.call(NAMED_GOSSIP, general.id) ? NAMED_GOSSIP[general.id] : undefined;
+-    if (named) return named;
+-    const templates = PERSONALITY_GOSSIP[offlinePersonalityOf(general)];
++    if (named && (adult || !isMarkedLine(named))) return named;
++    const all = PERSONALITY_GOSSIP[offlinePersonalityOf(general)];
++    const templates = adult ? all : all.filter((line) => !isMarkedLine(line));
+     return templates[pickIndex(templates.length, random)].split('{Name}').join(general.name ?? general.id);
+ }
+ 
++export interface ChronicleGossipSubject {
++    readonly id: string;
++    readonly name?: string;
++    readonly age?: number;
++}
++
++/**
++ * 舊存檔裡已寫下的軼事：被標記的句子只在主角目前滿 18 時顯示；認不出主角＝年齡不明＝不顯示。
++ * 只濾顯示，存檔原文不動。
++ */
++export function showableGossip(lines: readonly string[], roster: readonly ChronicleGossipSubject[]): string[] {
++    const templates = ([] as string[]).concat(...Object.values(PERSONALITY_GOSSIP));
++    return lines.filter((line) => {
++        const namedId = Object.keys(NAMED_GOSSIP).find((id) => NAMED_GOSSIP[id] === line);
++        let source: string = line;
++        let subjects = roster.filter((g) => g.id === namedId);
++        if (!namedId) {
++            for (const template of templates) {
++                const hits = roster.filter((g) => template.split('{Name}').join(g.name ?? g.id) === line);
++                if (hits.length > 0) { source = template; subjects = hits; break; }
++            }
++        }
++        return !isMarkedLine(source) || (subjects.length > 0 && subjects.every((g) => isAdultAge(g.age)));
++    });
++}
++
+ /** 合成季報；同一季不重複的兩位武將，不足時一位，名冊空時沒有世家風雲 */
+ export function synthesizeSeasonChronicle(
+     input: { season: number; nations: readonly ChronicleNation[]; generals: readonly ChronicleGeneral[] }, random: () => number,
+@@ -308,11 +341,13 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
+ }
+ 
+ /**
+- * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」。
+- * 只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
++ * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」；
++ * 軼事另過年齡閘（showableGossip）。只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
+  */
+-export function visibleSeasonChronicle(state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean): SeasonChronicleState {
+-    const copy = copySeasonChronicle(state);
++export function visibleSeasonChronicle(
++    state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean, roster: readonly ChronicleGossipSubject[],
++): SeasonChronicleState {
++    const copy = { ...copySeasonChronicle(state), gossip: showableGossip(state.gossip, roster) };
+     return streetEncounterEnabled ? copy : { ...copy, encounterId: null, encounterChoice: null };
+ }
+ 
+diff --git a/assets/scripts/ui/core/DomesticMainModel.ts b/assets/scripts/ui/core/DomesticMainModel.ts
+index 6e84405460..f83f1e44ec 100644
+--- a/assets/scripts/ui/core/DomesticMainModel.ts
++++ b/assets/scripts/ui/core/DomesticMainModel.ts
+@@ -8,6 +8,7 @@
+  *
+  * Unity 對照：MVP 的 Presenter。畫面層呼叫方法後重拿 main() 與 picker() 重畫。
+  */
++import { isLineBlockedFor } from '../../core/systems/AdultGate';
+ import { DOMESTIC_TASK_IDS, DOMESTIC_TASK_OUTPUT, domesticOutputFor, DomesticCaps, DomesticResource, DomesticStock, DomesticTaskId, DomesticTaskResult } from '../../core/systems/DomesticTasks';
+ import { DomesticAdvicePick, isDomesticTaskFull } from '../../core/systems/DomesticAdvice';
+ import {
+@@ -333,7 +334,11 @@ export class DomesticMainModel {
+         const rank = this._t(`ring.t${row.tier}`);
+         const type = this._deps.profile(row.id).personality;
+         const level = domesticLineLevel(row);
+-        if (level !== 'weak') return { rank, line: this._line(`${task}.${level}.${type}.1`) };
++        if (level !== 'weak') {
++            // 年齡閘：敬酒這類句子未滿 18 不講，改用同任務同級的其他性格句
++            const line = [type, 'Loyal', 'Wise'].map((p) => this._line(`${task}.${level}.${p}.1`)).find((text) => !isLineBlockedFor(row.id, text)) ?? '';
++            return { rank, line };
++        }
+         const better = recommendDomesticGovernor(rows, row.id);
+         if (!better) return { rank, line: this._line(`alone.${type}.1`) };
+         const reason = better.skillId ? this._t('reason.skill', this._deps.skillName(better.skillId)) : this._t(`reason.${task}`);
+diff --git a/assets/scripts/ui/mission/MissionDetailModel.ts b/assets/scripts/ui/mission/MissionDetailModel.ts
+index 5278788a54..507635fbad 100644
+--- a/assets/scripts/ui/mission/MissionDetailModel.ts
++++ b/assets/scripts/ui/mission/MissionDetailModel.ts
+@@ -6,6 +6,7 @@
+  *
+  * Unity 對照：ViewModel，畫面（View）只負責畫和回報點擊。
+  */
++import { isLineBlockedFor } from '../../core/systems/AdultGate';
+ import type { MissionBlock, MissionStatKey } from '../../core/mission/MissionTypes';
+ import type { IMissionService, MissionCardView } from '../../core/mission/service/IMissionService';
+ import type { MissionTr } from '../core/HallDetailActionStates';
+@@ -161,12 +162,17 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
+         const who = PERSONALITIES.includes(type) ? type : PERSONALITIES[0];
+         const level = missionLineLevel(r);
+         const theme = LINE_THEMES.includes(d.theme) ? d.theme : 'domestic';
+-        if (level !== 'weak') return { line: T(`mission.line.${theme}.${level}.${who}.1`), recommendId: null };
++        // 年齡閘：主題句講到酒、情書而說話者未滿 18，改用內政的同級同性格句
++        const themed = (...args: string[]): string => {
++            const line = T(`mission.line.${theme}.${level}.${who}.1`, ...args);
++            return isLineBlockedFor(r.id, line) ? T(`mission.line.domestic.${level}.${who}.1`, ...args) : line;
++        };
++        if (level !== 'weak') return { line: themed(), recommendId: null };
+         const other = recommendForMission(rows, r.id);
+         if (!other) return { line: T(`domestic.line.alone.${who}.1`), recommendId: null };
+         const stats = ctx.statsOf(other.id) ?? {};
+         const top = statKeys(weights).sort((a, b) => (stats[b] ?? 0) - (stats[a] ?? 0))[0];
+-        return { line: T(`mission.line.${theme}.weak.${who}.1`, other.name, T(REASON[top] ?? REASON.pol)), recommendId: other.id };
++        return { line: themed(other.name, T(REASON[top] ?? REASON.pol)), recommendId: other.id };
+     };
+     const speech: MissionSpeech | null = row ? {
+         rank: row.volunteer && !active ? T('ui.mission.ux.volunteer') : rank(row),
+diff --git a/tests/CoreUxChronicle.test.ts b/tests/CoreUxChronicle.test.ts
+index 9c75e8f56e..cf156aa8d1 100644
+--- a/tests/CoreUxChronicle.test.ts
++++ b/tests/CoreUxChronicle.test.ts
+@@ -30,7 +30,7 @@ export function createCoreUxChronicleSuite(): TestSuite {
+         }
+         for (const id of Object.keys(NAMED_GOSSIP)) if (chronicleNews(NAMED_GOSSIP[id], who, t).text === NAMED_GOSSIP[id]) raw.push(id);
+         assert.equals('', raw.join('\n'));
+-        assert.equals('張飛', chronicleNews(gossipLineOf({ id: 'zhang-fei', name: '張飛' } as never, () => 0), who, t).name);
++        assert.equals('張飛', chronicleNews(gossipLineOf({ id: 'zhang-fei', name: '張飛', age: 30 } as never, () => 0), who, t).name);
+         assert.equals('sun-ce', chronicleTrend(WORLD_TRENDS.wu, who, t).heroId);
+         assert.equals(t('ui.chronicle.trend.none'), chronicleTrend(WORLD_TREND_FALLBACK, who, t).text);
+     });
+diff --git a/tests/FunStageLines.test.ts b/tests/FunStageLines.test.ts
+index cb81e899e9..3cf7ef10b1 100644
+--- a/tests/FunStageLines.test.ts
++++ b/tests/FunStageLines.test.ts
+@@ -8,6 +8,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
++import { asAdults } from './AdultFixture';
+ import { emptyFunState } from '../assets/scripts/core/fun/FunState';
+ import { funLineViolations } from '../assets/scripts/core/fun/FunCommon';
+ import {
+@@ -132,5 +133,5 @@ export function createFunStageLinesSuite(): TestSuite {
+         }
+     });
+ 
+-    return suite;
++    return asAdults(suite);
+ }
+diff --git a/tests/MinorAgeGateText.test.ts b/tests/MinorAgeGateText.test.ts
+new file mode 100644
+index 0000000000..377f70fd56
+--- /dev/null
++++ b/tests/MinorAgeGateText.test.ts
+@@ -0,0 +1,89 @@
++/** 未滿 18（含年齡不明）：季紀事軼事、舊卷軸顯示、舉手提案、趣味劇場句都不出酒、行令、婚戀 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { isMarkedLine, setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++import {
++    gossipLineOf, NAMED_GOSSIP, PERSONALITY_GOSSIP, synthesizeSeasonChronicle, visibleSeasonChronicle, type SeasonChronicleState,
++} from '../assets/scripts/core/systems/SeasonChronicle';
++import { DEFAULT_IDLE_PROPOSALS, proposalLine, type IdleProposal } from '../assets/scripts/core/life/IdleProposals';
++import { moonGuestBeat, normalizeStageLines, recruitIntroFor, type StageRenderEnv } from '../assets/scripts/core/fun/FunStageLines';
++import { emptyFunState } from '../assets/scripts/core/fun/FunState';
++
++const DRINK = NAMED_GOSSIP['zhang-fei'];
++const GAME = PERSONALITY_GOSSIP.Playful[1];
++const AGES: Array<[string, number | undefined]> = [['17', 17], ['缺', undefined]];
++const named = (id: string, age: number | undefined) => ({ id, name: id, age, personality: { type: 'Playful' as const } });
++const draws = (fn: (r: () => number) => string): Set<string> => new Set([0, 0.49, 0.5, 0.99].map((v) => fn(() => v)));
++
++export function createMinorAgeGateTextSuite(): TestSuite {
++    const suite = new TestSuite('MinorAgeGateText（18 歲以下不出酒、行令、婚戀句）');
++
++    suite.test('軼事：17 歲與年齡缺抽得到別句、不抽行令與專屬酒婚句；18 歲照舊', () => {
++        for (const [label, age] of AGES) {
++            const playful = draws((r) => gossipLineOf(named('p', age), r));
++            assert.equals(PERSONALITY_GOSSIP.Playful[0].replace('{Name}', 'p'), [...playful].join(), label);
++            for (const id of ['zhang-fei', 'mi-furen']) {
++                for (const line of draws((r) => gossipLineOf(named(id, age), r))) assert.isFalse(isMarkedLine(line), `${label} ${line}`);
++            }
++        }
++        assert.equals(2, draws((r) => gossipLineOf(named('p', 18), r)).size);
++        assert.equals(DRINK, gossipLineOf(named('zhang-fei', 18), () => 0));
++        assert.equals(NAMED_GOSSIP['mi-furen'], gossipLineOf(named('mi-furen', 18), () => 0));
++        assert.equals(NAMED_GOSSIP['zhuge-liang'], gossipLineOf(named('zhuge-liang', 17), () => 0), '沒被標記的專屬軼事照出');
++    });
++
++    suite.test('合成：15～17 歲仍上季報，只是沒有被標記的句子', () => {
++        const state = synthesizeSeasonChronicle({ season: 1, nations: [], generals: [named('zhang-fei', 15), named('p', 17)] }, () => 0.99, false);
++        assert.equals(2, state.gossip.length);
++        assert.isFalse(state.gossip.some(isMarkedLine), state.gossip.join());
++    });
++
++    suite.test('舊存檔的句子：只在顯示端濾，主角滿 18 才看得到，原物件不動', () => {
++        const old: SeasonChronicleState = { season: 1, trend: 't', gossip: [DRINK, GAME.replace('{Name}', '阿樂'), '舊軼事'], encounterId: null, encounterChoice: null, read: true };
++        const view = (age: number | undefined) => visibleSeasonChronicle(old, false, [{ id: 'zhang-fei', name: '張飛', age }, { id: 'x', name: '阿樂', age }]).gossip;
++        for (const [label, age] of AGES) assert.equals('舊軼事', view(age).join(), label);
++        assert.equals(3, view(18).length);
++        assert.equals('舊軼事', visibleSeasonChronicle(old, false, []).gossip.join(), '認不出主角不顯示');
++        assert.equals(3, old.gossip.length);
++    });
++
++    suite.test('舉手提案：任一方未滿 18 就不邀酒', () => {
++        const visit: IdleProposal = { generalId: 'a', type: 'visit', partnerId: 'b', lineIdx: 0 } as IdleProposal;
++        const line = (a?: number, b?: number): string => {
++            setActualAgeSource((id) => (id === 'a' ? a : b));
++            try { return proposalLine(DEFAULT_IDLE_PROPOSALS, visit, 'Brave', { general: 'a', partner: 'b' } as never); }
++            finally { setActualAgeSource(null); }
++        };
++        assert.isTrue(isMarkedLine(line(18, 18)));
++        for (const [a, b] of [[17, 18], [18, 17], [undefined, 18], [18, undefined]]) {
++            const text = line(a, b);
++            assert.isTrue(text.length > 0 && !isMarkedLine(text), `${a}/${b} ${text}`);
++        }
++    });
++
++    suite.test('招募自介與滿月酒賀詞（16 歲起出場）：未滿 18 不講酒話', () => {
++        const root = process.cwd();
++        const read = (rel: string) => JSON.parse(readFileSync(join(root, 'assets/resources', rel), 'utf8'));
++        const zh = read('i18n/zh-TW.json') as Record<string, string>;
++        const lines = normalizeStageLines(read('data/fun-stage-lines.json'))!;
++        const env: StageRenderEnv = { translate: (key) => zh[key] ?? key, honor: '主公' };
++        const beat = (age: number | undefined) => {
++            setActualAgeSource(() => age);
++            try {
++                const g = { id: 'zhang-fei', name: '張飛', gender: '男', age };
++                const moon = moonGuestBeat(lines, g, { id: 'c', name: '阿寶' }, env);
++                const intro = recruitIntroFor(lines, g, emptyFunState(), env);
++                return [moon?.toastText, moon?.osText, moon?.giftName, intro?.introText, intro?.osText].map((x) => x ?? '');
++            } finally { setActualAgeSource(null); }
++        };
++        assert.isTrue(beat(18).some(isMarkedLine));
++        for (const [label, age] of AGES) {
++            const out = beat(age);
++            assert.equals('', out.filter(isMarkedLine).join(), label);
++            assert.isTrue(out[3].length > 0, `${label} 仍有自介`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonChronicle.test.ts b/tests/SeasonChronicle.test.ts
+index e949549e17..1cb524edfe 100644
+--- a/tests/SeasonChronicle.test.ts
++++ b/tests/SeasonChronicle.test.ts
+@@ -359,7 +359,7 @@ export function createSeasonChronicleSuite(): TestSuite {
+         assert.isFalse(reloaded.chronicleShouldOpen('daily-first-login'), '不會因為舊的未選奇遇一直彈');
+         const archive = normalizeChronicleArchive([{ season: 1, trend: 't', gossip: [], encounterId: 'TAOIST', encounterChoice: null, read: true }]);
+         assert.equals('TAOIST', archive[0].encounterId, '讀檔正規化不看開關，原樣保留');
+-        assert.equals(null, visibleSeasonChronicle(archive[0], false).encounterId, '往期卷軸顯示時略過奇遇');
++        assert.equals(null, visibleSeasonChronicle(archive[0], false, []).encounterId, '往期卷軸顯示時略過奇遇');
+         // 存檔層不毀資料：重新打開開關後，原本的奇遇還在
+         const reopened = setup([general('pang-tong')], 0.99, adapter);
+         await reopened.load();
+-- 
+2.43.0
+
