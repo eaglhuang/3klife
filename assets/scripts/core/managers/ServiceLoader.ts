@@ -1,3 +1,4 @@
+import "./ImageMemoryPolicy";
 // @spec-source → 見 docs/cross-reference-index.md
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV } from 'cc/env';
