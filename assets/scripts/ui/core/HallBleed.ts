@@ -34,7 +34,7 @@ export function hallBleedState(
 }
 
 /** 不在大廳節點下、或不算整頁，但會蓋住大廳的畫面：開著時背景層要收掉 */
-const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen']);
+const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen', 'SeasonNewsPopup', 'DomesticOutcomeView', 'PayrollGiftPanel']);
 
 export function coversHallBleed(name: string): boolean {
     return COVERING_NODES.has(name) || name.startsWith('UiPopup:') || name.startsWith('UiConfirm');
