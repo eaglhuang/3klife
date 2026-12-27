@@ -167,7 +167,7 @@ index 000000000..4e0671e73
 +  "userData": {}
 +}
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 2453ef69e..84110573f 100644
+index eb5cd3a1b..15f0aff37 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -293,6 +293,7 @@ import type { HallTaskIntelInput } from '../systems/HallTaskIntel';
@@ -215,7 +215,7 @@ index 2453ef69e..84110573f 100644
          this._governance = [];
          this._autoGovernance = false;
          this._magistrateUid = null;
-@@ -6820,6 +6835,10 @@ export class GameSession implements AcademyRecordPort {
+@@ -6837,6 +6852,10 @@ export class GameSession implements AcademyRecordPort {
       * 只在戰場真正開局時呼叫一次；預覽出征編制不呼叫，避免吃掉折扣。
       * 暫定：標記只存在記憶體，讀檔後不保留（規格未定，之後若要保留再進存檔）。
       */
@@ -226,7 +226,7 @@ index 2453ef69e..84110573f 100644
      public consumeTallyFoodDiscount(): boolean {
          const armed = this._tallyFoodDiscountArmed;
          this._tallyFoodDiscountArmed = false;
-@@ -11297,14 +11316,12 @@ export class GameSession implements AcademyRecordPort {
+@@ -11314,14 +11333,12 @@ export class GameSession implements AcademyRecordPort {
              // 主將不在名冊（或是試用傭兵）時，副將扣掉的精力仍要寫回
              const supportSpent = Object.keys(options.vitalityAfterBattle ?? {}).some((id) => !deployedIds.includes(id));
              if (supportSpent) this._roster.replaceAll(settlement.roster);
@@ -243,7 +243,7 @@ index 2453ef69e..84110573f 100644
              return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
          }
          // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
-@@ -12056,8 +12073,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -12073,8 +12090,8 @@ export class GameSession implements AcademyRecordPort {
      }
  
      /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
@@ -254,7 +254,7 @@ index 2453ef69e..84110573f 100644
          if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
          if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
          fields.cityEconomy = { ...this._cityEconomy };
-@@ -12088,6 +12105,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -12105,6 +12122,7 @@ export class GameSession implements AcademyRecordPort {
          if (this._offlineInteractionLog.length > 0) fields.offlineInteractionLog = this._offlineInteractionLog.slice();
          if (this._sandtableUnlockHistory.length > 0) fields.sandtableUnlockHistory = [...this._sandtableUnlockHistory];
          if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
@@ -262,7 +262,7 @@ index 2453ef69e..84110573f 100644
          if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
          if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;
          if (!isAmiTutorSaveEmpty(this._amiTutor)) fields.amiTutor = { ...this._amiTutor };
-@@ -12338,6 +12356,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -12355,6 +12373,7 @@ export class GameSession implements AcademyRecordPort {
          this._setAcademyRecord(academyRecord);
          if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
          this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
@@ -484,10 +484,10 @@ index 5a2ad0449..2c9e256d6 100644
      amiTutor: 'object',
 diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
 new file mode 100644
-index 000000000..95496fc7b
+index 000000000..40ec30f40
 --- /dev/null
 +++ b/tests/BattleResume.test.ts
-@@ -0,0 +1,329 @@
+@@ -0,0 +1,358 @@
 +/**
 + * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
 + */
@@ -500,6 +500,8 @@ index 000000000..95496fc7b
 +} from '../assets/scripts/core/systems/BattleResume';
 +import { SeededRandom } from '../assets/scripts/core/systems/SeededRandom';
 +import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 +import { services } from '../assets/scripts/core/managers/ServiceLoader';
 +import { TestSuite, assert } from './TestRunner';
 +
@@ -799,6 +801,33 @@ index 000000000..95496fc7b
 +        const settled = readBattleResume(storage, NOW, RULE, 'k', session.lastBattleClaimId);
 +        assert.equals('discard:settled', settled.status === 'discard' ? `discard:${settled.reason}` : settled.status);
 +        assert.equals('ok', readBattleResume(storage, NOW, RULE, 'k', null).status);
++    });
++
++    suite.test('lastBattleClaimId：舊存檔缺欄照常讀、不升版號、只記最後一場', async () => {
++        services().initialize();
++        const session = services().session;
++        const adapter = new MemoryStorageAdapter();
++        session.setSaveService(new PlayerSaveService(adapter));
++        session.startNewGame(21);
++        await session.save();
++        const before = session.createSnapshot();
++        assert.equals(undefined, before.lastBattleClaimId);
++        await session.recordBattle([], 'enemy-win', { battleClaimId: 'battle-1' });
++        await session.recordBattle([], 'player-win', { battleClaimId: 'battle-2' });
++        const after = session.createSnapshot();
++        assert.equals(before.schemaVersion, after.schemaVersion);
++        assert.equals(before.saveVersion, after.saveVersion);
++        assert.equals('battle-2', after.lastBattleClaimId);
++        await session.save();
++        assert.isTrue(await session.load());
++        assert.equals('battle-2', session.lastBattleClaimId);
++        // 舊存檔：沒有這欄
++        const old = new MemoryStorageAdapter();
++        const service = new PlayerSaveService(old);
++        await service.save(before);
++        session.setSaveService(service);
++        assert.isTrue(await session.load());
++        assert.equals(null, session.lastBattleClaimId);
 +    });
 +
 +    suite.test('存檔指紋：進度不同就不同，名冊順序無關', () => {
