@@ -8,6 +8,7 @@
  *
  * Unity 對照：ScriptableObject 上的被動欄位，部署時 Instantiate 後依資料套用到角色上。
  */
+import { TALLY_RARITY_BONUS, tallyRarityMultiplier } from '../../core/systems/TallyRarityBonus';
 import { Faction, GAME_CONFIG, TerrainType, TroopType } from '../../core/config/Constants';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
@@ -171,7 +172,26 @@ function passiveByTemplate(templateId: string | null): TallyPassiveSpec | undefi
 }
 
 function passiveOf(unit: TroopUnit): TallyPassiveSpec | undefined {
-  return passiveByTemplate(unit.tallyTemplateId);
+  const spec = passiveByTemplate(unit.tallyTemplateId);
+  const extra = unit.tallySpecialty;
+  if (!extra) return spec;
+  return {
+    ...spec,
+    ...(extra.chargeDamage ? { chargeDamage: extra.chargeDamage } : {}),
+    physicalDamageTaken: (spec?.physicalDamageTaken ?? 1) * (extra.physicalDamageTaken ?? 1),
+  };
+}
+
+/** 稀有度倍率與特長一（TallyRarityBonus）：部署玩家虎符時套一次；開關關著什麼都不做 */
+export function applyTallyRarityBonus(unit: TroopUnit, quality: string | undefined): void {
+  if (!TALLY_RARITY_BONUS.enabled) return;
+  const k = tallyRarityMultiplier(quality, passiveByTemplate(unit.tallyTemplateId) !== undefined);
+  unit.tallyStarMultiplier *= k;
+  (unit as { maxHp: number }).maxHp = Math.floor(unit.maxHp * k + 0.5); // 戰鬥邏輯不用 Math.round
+  unit.currentHp = unit.maxHp;
+  if (unit.type === TroopType.Archer) unit.attackRange += TALLY_RARITY_BONUS.archerRangeBonus;
+  else if (unit.type === TroopType.Cavalry) unit.tallySpecialty = { chargeDamage: TALLY_RARITY_BONUS.cavalryCharge };
+  else unit.tallySpecialty = { physicalDamageTaken: TALLY_RARITY_BONUS.meleePhysicalDamageTaken };
 }
 
 /** 虎符被動的攻擊乘數；不在指定地形或沒有此被動時為 1 */

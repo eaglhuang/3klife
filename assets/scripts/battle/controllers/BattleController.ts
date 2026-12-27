@@ -37,7 +37,7 @@ import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourc
 import { tickOugiEffects } from '../runtime/OugiTextEffects';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
 import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
-import { stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAutoCast';
+import { holdDeputyUltimate, stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAutoCast';
 import { nextCastBatchId } from '../shared/CastBatchOrder';
 import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehavior';
 import { buildUltimateSkills, findAncestorSignatureSkillId, findUltBasePowerTable, findUltimateBattleSkillId, findUltimateDamageDef, findUltimateSpecialRule, findUltimateTeamHealMissingRatio, findUltimateFamily, findUltimateVitalityCostPct } from '../views/BattleSceneLoader';
@@ -86,7 +86,7 @@ import { buildAiTallyPool, allocateAiTallies } from '../../core/systems/AiTallyP
 import { nativeTallyTacticOf } from '../../core/systems/EnemyNativeTally';
 import { starStatMultiplier, tallyBattleOutcome } from '../../core/systems/TigerTallyStar';
 import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBonus';
-import { applyTallyPassive } from '../shared/TallyPassive';
+import { applyTallyPassive, applyTallyRarityBonus } from '../shared/TallyPassive';
 import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
 import type { TacticCondition } from '../../core/systems/TacticCondition';
 import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
@@ -605,6 +605,7 @@ export class BattleController {
     unit.tallyStarMultiplier = starStatMultiplier(info?.star ?? 1) * tallyInfusionStatMultiplier(info?.infusionLevel);
     unit.tallyTemplateId = info?.templateId ?? null;
     applyTallyPassive(unit, unit.tallyTemplateId);
+    applyTallyRarityBonus(unit, ref.quality);
     if (unit.tallyTemplateId) services().event.emit(EVENT_NAMES.TallyDeployed, unit.tallyTemplateId);
     this._deployedTallyIds.add(ref.cardUid);
     unit.commanderUid = commander?.uid ?? null;
@@ -1006,6 +1007,7 @@ export class BattleController {
           const { skillId, ultimateId } = entry.ultimate;
           if (!isBattleSkillImplemented(skillId)) return 'unavailable';
           if (!target) return 'no-target'; // 沒目標不算嘗試（開場登記時敵人可能還沒出現）
+          if (holdDeputyUltimate(skillId, this.livingUnitsOf(Faction.Enemy).map((u) => u.depth))) return 'no-target';
           const result = this.castBattleSkill(Faction.Player, {
             battleSkillId: skillId,
             ultimateId,

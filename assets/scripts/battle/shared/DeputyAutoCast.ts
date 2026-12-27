@@ -38,6 +38,23 @@ export interface DeputyAutoCastContext {
     commanderHpRatio: number;
 }
 
+/**
+ * 副將的張飛怒吼改成「敵兵進到我方本陣前兩排才放」（docs/reports/zhang-fei-deputy-proposal.md）。
+ * 預設關：等使用者點頭（它改到「副將依個性自動放一次」）。
+ */
+export const DEPUTY_ROAR_HOLD = {
+    enabled: false,
+    skillId: 'zhang-fei-roar',
+    /** 我方本陣是第 0 排；敵兵走到這一排（含）以內才放 */
+    enemyMaxDepth: 1,
+};
+
+/** 這次要不要先扣住不放（不算放過，之後再看） */
+export function holdDeputyUltimate(skillId: string, enemyDepths: readonly number[]): boolean {
+    if (!DEPUTY_ROAR_HOLD.enabled || skillId !== DEPUTY_ROAR_HOLD.skillId) return false;
+    return !enemyDepths.some((depth) => depth <= DEPUTY_ROAR_HOLD.enemyMaxDepth);
+}
+
 export function deputyShouldFire(personality: DeputyPersonality, ctx: DeputyAutoCastContext, seedKey: string): boolean {
     switch (personality) {
         case 'Brave':

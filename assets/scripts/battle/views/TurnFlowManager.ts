@@ -623,6 +623,8 @@ export class TurnFlowManager {
 
     if (c.ctrl?.isWaitingDuelPlacement) {
       if (cell.depth < 0 || cell.depth >= GAME_CONFIG.GRID_DEPTH) return;
+      // 主將這條路自己出提示：先收掉拖曳，免得放手後又跳「只能放在底線」
+      c.deployRuntime?.cancelDrag?.();
       // Q4=A（使用者 11/22 裁決）：主將只能從出兵口（depth 0）衝出，不可直接空降到前排
       if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'), 1.2); return; }
       const stateCell = c.ctrl.state.getCell(cell.lane, cell.depth);
