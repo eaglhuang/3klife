@@ -1,0 +1,243 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 07ff097d2..024213fee 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -198,7 +198,7 @@
+       "id": "extreme-lu-bu",
+       "recommendedSlotCount": 3,
+       "name": "天下征鋒・呂布",
+-      "aiDifficulty": "hell",
++      "difficulty": "hell",
+       "extreme": true,
+       "battleKind": "field",
+       "allowQuickResolve": "after-clear",
+@@ -224,7 +224,7 @@
+       "id": "extreme-cao-cao",
+       "recommendedSlotCount": 3,
+       "name": "天下征鋒・曹操",
+-      "aiDifficulty": "hell",
++      "difficulty": "hell",
+       "extreme": true,
+       "battleKind": "field",
+       "allowQuickResolve": "after-clear",
+@@ -250,7 +250,7 @@
+       "id": "extreme-guan-yu",
+       "recommendedSlotCount": 3,
+       "name": "天下征鋒・關羽",
+-      "aiDifficulty": "hell",
++      "difficulty": "hell",
+       "extreme": true,
+       "battleKind": "field",
+       "allowQuickResolve": "after-clear",
+diff --git a/assets/resources/data/world-weather.v1.json b/assets/resources/data/world-weather.v1.json
+index 0c2df8021..a18989bd3 100644
+--- a/assets/resources/data/world-weather.v1.json
++++ b/assets/resources/data/world-weather.v1.json
+@@ -2,7 +2,7 @@
+   "version": 1,
+   "doc": "全遊戲同一份天氣（core/systems/WorldWeather.ts）。氣候區×季（1 春～4 冬）的相對權重；史地常識估值，可調。夜晚是時辰不是天氣，不列。spellDays＝同一種天氣持續幾天。",
+   "spellDays": 3,
+-  "battleUsesSharedWeather": false,
++  "battleUsesSharedWeather": true,
+   "defaultZone": "central",
+   "zones": {
+     "north": {
+diff --git a/assets/scripts/core/systems/BattleSharedWeather.ts b/assets/scripts/core/systems/BattleSharedWeather.ts
+index 250a47e7d..675d263e3 100644
+--- a/assets/scripts/core/systems/BattleSharedWeather.ts
++++ b/assets/scripts/core/systems/BattleSharedWeather.ts
+@@ -1,14 +1,14 @@
+ /**
+  * BattleSharedWeather — 戰場改讀全遊戲同一份天氣（純邏輯，不依賴 cc）
+  *
+- * 開關預設關（data/world-weather.v1.json 的 battleUsesSharedWeather，或網址 ?battleWeatherShared=1（僅預覽模式））：
++ * 開關預設開（data/world-weather.v1.json 的 battleUsesSharedWeather；關掉時網址 ?battleWeatherShared=1（僅預覽模式）仍可打開）：
+  * 關著時回 null，呼叫端照原本的季節抽取，一個位元都不差。
+  *   - 劇本指定天氣的關卡（weather 或 weatherSchedule）永遠照劇本。
+  *   - 地區＝戰場所在城的州；呼叫端沒有城就傳玩家所在州。
+  *   - 戰場不下雪（總PM 2026-11-22）：雪轉霧。
+  */
+ import { Weather } from '../../shared/CommonEnums';
+-import { isScriptedWeather, type WeatherRollEncounter } from './BattleWeatherRoll';
++import { createSeededRng, isScriptedWeather, rollBattleWeather, seasonWeatherSeed, type BattleWeatherSeasonTable, type WeatherRollEncounter } from './BattleWeatherRoll';
+ import { currentWorldWeather, type WorldWeatherTable } from './WorldWeather';
+ 
+ /** 網址參數 ?battleWeatherShared=1 只給預覽模式；公開版一律忽略。PREVIEW 由 ui/scenes/FirstYearEntry 傳入 */
+@@ -41,3 +41,20 @@ export function battleSharedWeather(table: WorldWeatherTable, input: BattleShare
+     const { weather } = currentWorldWeather(table, { regionId: input.regionId, year: input.year, season: input.season }, input.nowMs);
+     return weather === Weather.Snow ? Weather.Fog : weather;
+ }
++
++export interface EncounterWeatherInput extends BattleSharedWeatherInput {
++    readonly encounter: (WeatherRollEncounter & { readonly id: string }) | null | undefined;
++    /** data/battle-weather-season；讀不到傳 null */
++    readonly seasonTable: BattleWeatherSeasonTable | null;
++}
++
++/**
++ * 這一關「現在開打」會是什麼天氣：戰前畫面與開戰都用這一支，兩邊一致。
++ * 共用天氣開著且關卡沒寫死天氣時跟大街同一份（每 3 天換），否則依年-季-關卡固定抽。
++ */
++export function resolveEncounterWeather(table: WorldWeatherTable, input: EncounterWeatherInput): Weather {
++    const shared = battleSharedWeather(table, input);
++    if (shared !== null) return shared;
++    const { encounter, year, season, seasonTable } = input;
++    return rollBattleWeather({ season, encounter, table: seasonTable, rng: createSeededRng(seasonWeatherSeed(year, season, encounter?.id ?? '')) }).weather;
++}
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index d76f89b49..6d299b869 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -68,8 +68,6 @@ export interface EncounterConfig {
+   weatherSchedule?: WeatherScheduleEntry[];
+   /** 場景戰法（可選，預設 Normal） */
+   battleTactic?: BattleTactic;
+-  /** AI 難度（可選，PROG-2-0921）；有值時優先於遭遇資料 */
+-  aiDifficulty?: string;
+   /** 我軍裝備 ID 列表（預留） */
+   playerEquipment?: string[];
+   /** 敵軍裝備 ID 列表（預留） */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 82ff3825d..bae7bbdd3 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -118,8 +118,8 @@ import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
+ import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
+ import { Weather } from '../../shared/CommonEnums';
+ import { attackNoticeLines, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
+-import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
+-import { battleSharedWeather } from '../../core/systems/BattleSharedWeather';
++import { validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
++import { resolveEncounterWeather } from '../../core/systems/BattleSharedWeather';
+ import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
+ import worldWeatherJson from '../../../resources/data/world-weather.v1.json';
+ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
+@@ -8494,16 +8494,10 @@ export class LobbyScene extends Component {
+      */
+     private _resolveEncounterWeather(encounter: EncounterConfig): Weather {
+         const time = services().session.gameTime;
+-        const shared = battleSharedWeather(worldWeatherJson as unknown as WorldWeatherTable, {
++        return resolveEncounterWeather(worldWeatherJson as unknown as WorldWeatherTable, {
+             encounter, regionId: services().session.playerHallMapSeat, year: time.currentYear, season: time.currentSeason,
++            seasonTable: this._weatherSeasonTable,
+         });
+-        if (shared !== null) return shared;
+-        return rollBattleWeather({
+-            season: time.currentSeason,
+-            encounter,
+-            table: this._weatherSeasonTable,
+-            rng: createSeededRng(seasonWeatherSeed(time.currentYear, time.currentSeason, encounter.id)),
+-        }).weather;
+     }
+ 
+     /** 「幫我換上」的挑選規則（data/tactic-autofill-rules）；載入失敗用預設排序、不看兵種加權 */
+diff --git a/tests/BattleSharedWeather.test.ts b/tests/BattleSharedWeather.test.ts
+index ec509155d..c2f0b6783 100644
+--- a/tests/BattleSharedWeather.test.ts
++++ b/tests/BattleSharedWeather.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * BattleSharedWeather.test.ts — 戰場改讀共用天氣：開關關著一個位元都不差；開著時劇本照舊、雪轉霧、與大街同一份
++ * BattleSharedWeather.test.ts — 戰場改讀共用天氣：預設開；關掉時一個位元都不差；開著時劇本照舊、雪轉霧、與大街同一份
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import * as fs from 'fs';
+@@ -9,28 +9,28 @@ import seasonJson from '../assets/resources/data/battle-weather-season.json';
+ import encountersJson from '../assets/resources/data/encounters.json';
+ import { Weather } from '../assets/scripts/shared/CommonEnums';
+ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, type BattleWeatherSeasonTable, type WeatherRollEncounter } from '../assets/scripts/core/systems/BattleWeatherRoll';
+-import { battleSharedWeather, resolveBattleWeatherPreview, setBattleWeatherPreview, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
++import { battleSharedWeather, resolveBattleWeatherPreview, resolveEncounterWeather, setBattleWeatherPreview, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
+ import { applyFirstYearEntry } from '../assets/scripts/ui/scenes/FirstYearEntry';
+ import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+ 
+ const T = weatherJson as unknown as WorldWeatherTable;
+ const ON: WorldWeatherTable = { ...T, battleUsesSharedWeather: true };
++const OFF: WorldWeatherTable = { ...T, battleUsesSharedWeather: false };
+ const DAY = 86400000;
+ const raw = encountersJson as unknown as { encounters?: unknown };
+ const encounters = Object.values((raw.encounters ?? raw) as Record<string, WeatherRollEncounter & { id: string }>);
+ const regions = Object.values(T.zones).reduce<string[]>((all, z) => all.concat(z.provinces), []);
+ 
+-/** 大廳 _resolveEncounterWeather 的同一套算式 */
++/** 大廳 _resolveEncounterWeather 用的同一支 */
+ function resolve(table: WorldWeatherTable, e: WeatherRollEncounter & { id: string }, regionId: string, year: number, season: number, nowMs: number): Weather {
+-    return battleSharedWeather(table, { encounter: e, regionId, year, season, nowMs })
+-        ?? rollBattleWeather({ season, encounter: e, table: seasonJson as unknown as BattleWeatherSeasonTable, rng: createSeededRng(seasonWeatherSeed(year, season, e.id)) }).weather;
++    return resolveEncounterWeather(table, { encounter: e, regionId, year, season, nowMs, seasonTable: seasonJson as unknown as BattleWeatherSeasonTable });
+ }
+ 
+ export function createBattleSharedWeatherSuite(): TestSuite {
+-    const suite = new TestSuite('BattleSharedWeather（戰場改讀共用天氣，預設關）');
++    const suite = new TestSuite('BattleSharedWeather（戰場改讀共用天氣，預設開）');
+ 
+-    suite.test('資料檔預設關；網址參數只給預覽版', () => {
+-        assert.isFalse(T.battleUsesSharedWeather === true);
++    suite.test('資料檔預設開；網址參數只給預覽版', () => {
++        assert.isTrue(T.battleUsesSharedWeather === true);
+         assert.isTrue(resolveBattleWeatherPreview(true, '?battleWeatherShared=1'));
+         assert.isFalse(resolveBattleWeatherPreview(false, '?battleWeatherShared=1'), '公開版帶參數＝無效');
+         assert.isFalse(resolveBattleWeatherPreview(true, ''));
+@@ -38,10 +38,10 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+         const before = g.location;
+         g.location = { search: '?battleWeatherShared=1' };
+         // 測試環境的 PREVIEW 是 false，等同公開版
+-        try { applyFirstYearEntry(); assert.isFalse(sharedBattleWeatherOn(T)); } finally { g.location = before; }
++        try { applyFirstYearEntry(); assert.isFalse(sharedBattleWeatherOn(OFF)); } finally { g.location = before; }
+         setBattleWeatherPreview(true);
+-        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { setBattleWeatherPreview(false); }
+-        assert.isTrue(sharedBattleWeatherOn(ON), '資料檔開關照舊');
++        try { assert.isTrue(sharedBattleWeatherOn(OFF)); } finally { setBattleWeatherPreview(false); }
++        assert.isTrue(sharedBattleWeatherOn(T), '資料檔開著');
+     });
+ 
+     suite.test('開關關著：每一關、每個州、每季每天都和原本抽的完全一樣', () => {
+@@ -49,7 +49,7 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+         let checked = 0;
+         for (const e of encounters) for (let year = 1; year <= 5; year++) for (let season = 1; season <= 4; season++) {
+             const old = rollBattleWeather({ season, encounter: e, table, rng: createSeededRng(seasonWeatherSeed(year, season, e.id)) }).weather;
+-            for (const regionId of regions) assert.equals(old, resolve(T, e, regionId, year, season, DAY * 40000));
++            for (const regionId of regions) assert.equals(old, resolve(OFF, e, regionId, year, season, DAY * 40000));
+             checked++;
+         }
+         assert.equals(encounters.length * 20, checked);
+@@ -60,7 +60,7 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+         for (const e of encounters) for (const regionId of regions) for (let d = 0; d < 90; d += 3) {
+             const nowMs = DAY * (40000 + d);
+             const got = resolve(ON, e, regionId, 2, 4, nowMs);
+-            if (e.weather) { assert.equals(resolve(T, e, regionId, 2, 4, nowMs), got); continue; }
++            if (e.weather) { assert.equals(resolve(OFF, e, regionId, 2, 4, nowMs), got); continue; }
+             const street = currentWorldWeather(ON, { regionId, year: 2, season: 4 }, nowMs).weather;
+             if (street === Weather.Snow) snow++;
+             assert.equals(street === Weather.Snow ? Weather.Fog : street, got);
+@@ -69,9 +69,15 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+         assert.isTrue(snow > 0, '樣本裡要真的遇到雪');
+     });
+ 
+-    suite.test('大廳取天氣先問共用天氣，回 null 才走原本抽取', () => {
++    suite.test('大廳取天氣走同一支 resolveEncounterWeather', () => {
+         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+-        assert.isTrue(src.includes('if (shared !== null) return shared;\n        return rollBattleWeather({'));
++        assert.isTrue(src.includes('return resolveEncounterWeather(worldWeatherJson'));
++    });
++
++    suite.test('極限關用 difficulty 欄位給地獄難度，沒有殘留的舊欄位', () => {
++        const rows = encounters as unknown as { id: string; difficulty?: string; aiDifficulty?: string }[];
++        assert.equals(3, rows.filter((e) => e.id.startsWith('extreme-') && e.difficulty === 'hell').length);
++        assert.equals(0, rows.filter((e) => e.aiDifficulty !== undefined).length);
+     });
+ 
+     return suite;
+diff --git a/tests/ExtremeTaskBoard.test.ts b/tests/ExtremeTaskBoard.test.ts
+index 6f60057fb..f6265f48b 100644
+--- a/tests/ExtremeTaskBoard.test.ts
++++ b/tests/ExtremeTaskBoard.test.ts
+@@ -76,7 +76,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
+             const encounter = encounters.find((e) => e.id === id);
+             assert.isTrue(encounter !== undefined, `${id} 缺關卡`);
+             assert.equals(true, encounter!.extreme);
+-            assert.equals('hell', encounter!.aiDifficulty);
++            assert.equals('hell', encounter!.difficulty);
+             assert.equals(undefined, encounter!.chainId);
+             assert.isTrue(generals.some((g) => g.id === encounter!.enemyGeneralId), `${id} 敵將不存在`);
+         }
