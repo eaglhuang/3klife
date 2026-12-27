@@ -842,7 +842,8 @@
       "region": "central_plains",
       "terrainSkin": "loess_north",
       "adjacency": ["luoyang", "changan", "tongguan"],
-      "specialties": ["good_farming"],
+      "specialties": ["good_farming", "good_woodcutting"],
+      "rareSpecialty": "good_herbal",
       "priceOffset": { "arms": 0.95, "food": 0.96 },
       "facilityOwnerSeeds": ["hongnong:mkt_street", "hongnong:mkt_clinic"],
       "roamingNpcs": [
@@ -887,7 +888,7 @@
       "region": "central_plains",
       "terrainSkin": "loess_north",
       "adjacency": ["luoyang", "ye", "pingyang", "changzi", "hulao", "tongguan"],
-      "specialties": ["good_farming"],
+      "specialties": ["good_farming", "good_herbal"],
       "priceOffset": { "arms": 0.94, "food": 0.89 },
       "facilityOwnerSeeds": ["henei:mkt_guild", "henei:mkt_clinic"],
       "roamingNpcs": [
