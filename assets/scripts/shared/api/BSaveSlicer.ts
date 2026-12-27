@@ -23,6 +23,16 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     economy: ['economy', 'military'],
     market: ['marketListings'],
     occupancy: ['occupancy'],
+    // 天下存檔（PROG-2-12713；總PM 12/27 13:30 接受格式）：一欄一片，新版開關打開後清空也寫空值
+    world_cities: ['worldCities'],
+    world_wars: ['worldWars'],
+    world_pacts: ['worldPacts'],
+    world_lord_plans: ['worldLordPlans'],
+    world_officers: ['worldOfficers'],
+    world_rulers: ['worldRulers'],
+    academy_year: ['pendingAcademyYearSeasons'],
+    // 他國兵糧與名冊：既有欄位，伺服器之後核對戰事兩邊兵力用
+    rivals: ['rivals'],
 });
 
 export const ROSTER_SLICE_PREFIX = 'roster:';
@@ -45,6 +55,14 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
     economy: 'mirror',
     market: 'mirror',
     occupancy: 'mirror',
+    world_cities: 'mirror',
+    world_wars: 'mirror',
+    world_pacts: 'mirror',
+    world_lord_plans: 'mirror',
+    world_officers: 'mirror',
+    world_rulers: 'mirror',
+    academy_year: 'mirror',
+    rivals: 'mirror',
 });
 
 export interface BSlice {
