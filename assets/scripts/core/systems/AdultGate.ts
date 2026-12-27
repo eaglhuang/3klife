@@ -18,6 +18,10 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
     actualAgeSource = source;
 }
 
+/** 當家未成年（或年齡不明）時的說明；判定在 GameSession.isAdultHousehold */
+export const HOUSEHOLD_MINOR_KEY = 'ui.marriage.household_minor';
+export const HOUSEHOLD_MINOR_TEXT = '當家未滿 18 歲，還不能談婚事。';
+
 export function isAdultId(generalId: string): boolean {
     return isAdultAge(actualAgeSource?.(generalId));
 }
