@@ -39,25 +39,37 @@
 5. 集氣條 `ult_gauge_{state}`：92×92，Sprite FILLED／RADIAL，中心 (0.5,0.5)，起點正上方 (fillStart 0.25)，順時針 (fillRange＝−比例)。
 6. 角標：同上，直徑 19，中心 (26, 24)。
 7. 名牌 `nameplate_{state}`：節點 98×40，中心 (0, −50)。
-8. 招名 Label：15 css，中心 (0, −42)；第二行 12 css，中心 (0, −56)。招名超過寬 82 時縮字，最小 12。
+8. 狀態 Label：**一行**，15 css，中心 (0, −48)；超過寬 82 縮字，最小 12。名牌上**不放招名**（使用者 12/27 選 B，決策庫 20261227-1131；招名見第三之二節）。
 
-| 狀態 | 名牌 | 集氣條 | 頭像亮度 | 第二行 | 點了 |
+| 狀態 | 名牌 | 集氣條 | 頭像亮度 | 名牌字 | 點了 |
 |---|---|---|---|---|---|
 | ready 可放 | 紅 | 金、滿圈、外光 | 100% | 可發動 | 發動 |
 | charge 集氣中 | 寶藍 | 青、依 SP | 90% | SP 62% | 提示還差多少 |
 | used 已用 | 鐵灰 | 不顯示 | 45% | 已使用 | 不反應 |
 
-文字走翻譯鍵；招名沿用現有鍵。第二行的字由呼叫端給（精力不足等現行字樣照舊，外觀用 charge）。
+文字走翻譯鍵；招名沿用現有鍵。名牌的字由呼叫端給（精力不足等現行字樣照舊，外觀用 charge）。
 `used` 目前戰鬥資料沒有獨立欄位：元件要支援，什麼時候傳由戰場組決定，沒有就不傳。
+
+## 三之二、招名橫幅
+| 何時出現 | 停多久 |
+|---|---|
+| 轉成可放的那一刻 | 1.6 秒後淡出 |
+| 長按 0.35 秒以上 | 按著就顯示，放開收起，**不發動** |
+| 發動時 | 現有演出已有招名就不再疊一個；沒有才顯示 1.0 秒 |
+
+- 位置：橫幅下緣在圓鈕上緣上方 8；水平對齊鈕中心，超出安全區就往內推（左右各留 16）。
+- 寬＝字寬＋32，最小 120、最大 240；字 18 css，最多兩行，仍超出才縮字（最小 14）。
+- 底：`nameplate_ready` 九宮格（圖內邊距：左右 42、上 39、下 51 px），深紅金邊；字金色描邊。
+- 不擋觸控；同時只有一條。由 `UiUltButton` 自己持有並蓋在鄰近元件上。
 
 ## 四、做法
 - 版面數字放不 import cc 的純函式（給 d 或 state，回各層位置與大小）；只有元件 import cc。單元測試不開 Cocos。
 - 節點可重複 update，不重建；換武將只換貼圖。
-- 驗收：375×812、812×375 實拍，四階尺寸×五等階、奧義鈕三狀態，和預覽圖並排交 UIUX。
+- 驗收：375×812、812×375 實拍，四階尺寸×五等階、奧義鈕三狀態與招名橫幅（中、英各一，英文挑最長的招名），和預覽圖並排交 UIUX。
 
 ## 五、接口
 - 頭像框：**沿用現有 `ui/components/AvatarFrame.ts` 的接口**（建構、`render`、`setTap`、`resize`、`clear`、`AvatarFrameView` 都不改），只把內部 Graphics 畫法換成素材；`dim`、`nameOverlay` 照舊。呼叫端不用改。
-- 奧義鈕：新增共用元件 `ui/kit/UiUltButton.ts`。吃 `{generalId, rarityTier, level, gender, state, gauge(0~1), name, line2}`，只回點擊事件。`BattlePhoneHud` 由戰場組換上去。
+- 奧義鈕：新增共用元件 `ui/kit/UiUltButton.ts`。吃 `{generalId, rarityTier, level, gender, state, gauge(0~1), name（橫幅用招名）, label（名牌字）}`，只回點擊事件（長按在元件內處理）。`BattlePhoneHud` 由戰場組換上去。
 
 ## 六、要換掉的頭像框（依 origin/cloud/stack-1228-a 盤點）
 **換內部就跟著換（已用 AvatarFrame）**：BattlePhoneHud、GeneralPickerSheet、LordInteractionPanel、YearReportPage、AcademyEnrollPage、AcademyFormationPage、LifeFindPage、OutingPanel。
