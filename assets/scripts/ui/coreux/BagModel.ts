@@ -64,7 +64,7 @@ export function bagTile(row: ItemBagRow, on: boolean): BagTile {
 }
 
 /** 右邊說明：用途一句、能不能用一句；用完的結果（notice）蓋掉第二句 */
-export function bagDetail(row: ItemBagRow, notice: string, t: BagT): BagDetail {
+export function bagDetail(row: ItemBagRow, notice: string, t: BagT, academyNextYear = false): BagDetail {
     const usable = BAG_USABLE_ITEMS.includes(row.itemId);
     const where = WHERE[row.itemId];
     let about: string;
@@ -73,6 +73,8 @@ export function bagDetail(row: ItemBagRow, notice: string, t: BagT): BagDetail {
     else if (row.itemId === ITEM_REFRESH) about = t('ui.bag.about.refresh');
     else if (where) about = t(where);
     else about = t(row.category === '材料' ? 'ui.bag.about.keep' : 'ui.bag.about.other');
+    // 第一年學府還不收人：先講什麼時候用得到
+    if (row.itemId === ITEM_ADMISSION_TOKEN && academyNextYear) about += t('ui.bag.where.admission_next_year');
     const note = usable ? t(row.itemId === ITEM_LONGEVITY_PILL ? 'ui.bag.note.pick' : 'ui.bag.note.use') : t('ui.bag.note.cannot');
     const use = usable
         ? { label: t(row.itemId === ITEM_LONGEVITY_PILL ? 'ui.bag.pickWho' : 'ui.bag.use'), disabled: false }

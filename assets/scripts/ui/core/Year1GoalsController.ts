@@ -75,6 +75,8 @@ export class Year1GoalsController {
         // 本季沒事可做：照原本順序預告下一件
         const view = focus ? { ...built, next: focus } : built;
         const allDone = view.completedCount >= view.total;
+        // 第一年本季的正事做完（也沒欠的）：不預告下季那件，現在做了不算
+        const seasonDone = season !== null && !focus && !allDone && session.currentYear === this._table.year;
         // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
         const hint = buildYear1ProgressHint(this._table, view);
         // 沒有子嗣時培育畫面是空頁：改帶去結親，卡片上的字跟著改，不叫玩家和還沒出生的孩子互動
@@ -91,12 +93,15 @@ export class Year1GoalsController {
         if (actionText !== null && view.next?.trigger.type === 'year-end-rank') {
             actionText = pending('year1.goal.top3_sprint.line', '{0}，推進到年底就會結算', stripTrailingJoke(actionText));
         }
+        if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
         const hintText = actionText !== null
-            ? t('year1.panel.next', actionText)
+            ? (seasonDone ? actionText : t('year1.panel.next', actionText))
             : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
         return {
             visible: view.visible,
-            progressText: hint.key === 'year1.hint.step'
+            progressText: seasonDone
+                ? pending('year1.first.season_done_title', '這一季的正事　已完成')
+                : hint.key === 'year1.hint.step'
                 ? !focus
                     ? t('year1.panel.step', String(hint.step), String(hint.total))
                     : pending('year1.first.season_step', '這一季的正事　第 {0}／{1} 步').replace('{0}', String(hint.step)).replace('{1}', String(hint.total))
@@ -104,7 +109,7 @@ export class Year1GoalsController {
             ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
             nextActionText: actionText,
-            nextAction: needChild ? 'bonding' : view.next?.nextAction ?? null,
+            nextAction: seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
     }
