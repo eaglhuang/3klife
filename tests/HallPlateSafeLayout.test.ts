@@ -2,7 +2,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
+import { guardPlateLayout, isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
+import { readingViewHeight } from '../assets/scripts/ui/reading/ReadingPageModel';
 
 interface Item { name: string; active: boolean; width: number; x: number }
 
@@ -49,6 +50,52 @@ export function createHallPlateSafeLayoutSuite(): TestSuite {
         for (const name of ['MaterialPlate', 'MaterialBoard', 'LobbyHallScreen_div_11_PlateRow', 'x_baseSkin']) assert.isTrue(isPlateDecor(name), name);
         assert.isFalse(isPlateDecor('LobbyHallScreen_span_5'));
         assert.contains(read('assets/scripts/ui/core/UIPreviewLayoutBuilder.ts'), "child.name.startsWith('skinLayer_') || isPlateDecor(child.name)) return false;");
+    });
+
+    suite.test('元件自己守住：直接 updateLayout、重新啟用、底板重建都不占格', () => {
+        // 照公開版引擎：_childrenDirty 時才用 _checkUsefulObj 重收啟用中的子節點
+        const children = [item('MaterialPlate', 174.8), item('span_5', 80)];
+        const layout = {
+            enabled: true, _childrenDirty: false, _layoutDirty: false, _usefulLayoutObj: [] as { node: Item }[],
+            node: { children },
+            _checkUsefulObj(): void { this._usefulLayoutObj.length = 0; for (const node of this.node.children) if (node.active) this._usefulLayoutObj.push({ node }); },
+            updateLayout(): void {
+                if (this._childrenDirty) { this._checkUsefulObj(); this._childrenDirty = false; }
+                let x = 0;
+                for (const t of this._usefulLayoutObj) { t.node.x = x; x += t.node.width; }
+            },
+        };
+        const guard = () => guardPlateLayout(layout as unknown as Parameters<typeof guardPlateLayout>[0]);
+        assert.isTrue(guard());
+        const wrapped = layout._checkUsefulObj;
+        assert.isTrue(guard());
+        assert.isTrue(wrapped === layout._checkUsefulObj, '同一版面只包一次');
+        layout.updateLayout();
+        assert.equals(0, children[1].x);
+        children[0] = item('MaterialPlate', 174.8);
+        layout.enabled = false; layout.enabled = true; layout._childrenDirty = true;
+        children[1].x = -1;
+        layout.updateLayout();
+        assert.equals(0, children[1].x);
+        run(layout as unknown as ReturnType<typeof horizontal>);
+        assert.isTrue(layout.enabled, '守得住就不停用版面');
+    });
+
+    suite.test('凍結的頂列連續重排 5 次，資源列右緣不變', () => {
+        const children = [item('MaterialPlate', 1031), item('div_4', 640), item('div_11', 1020)];
+        children[2].x = 844;
+        const layout = { ...horizontal(0, children), enabled: false, node: { children, __ucufLayoutFrozen: true } };
+        const right = (): number => children[2].x + children[2].width;
+        const before = right();
+        for (let i = 0; i < 5; i++) run(layout as unknown as ReturnType<typeof horizontal>);
+        assert.equals(before, right());
+    });
+
+    suite.test('日報欄位只露出整列，名稱不切半', () => {
+        assert.equals(200, readingViewHeight([100, 100, 100], 250));
+        assert.equals(250, readingViewHeight([100, 100], 250));
+        assert.equals(80, readingViewHeight([100], 80));
+        assert.contains(read('assets/scripts/ui/reading/ReadingPage.ts'), 'readingViewHeight(column.rows');
     });
 
     suite.test('沒有底板的版面照舊，不停用', () => {
