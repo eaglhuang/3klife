@@ -1,35 +1,124 @@
+diff --git a/assets/scripts/core/outing/OutingCandidates.ts b/assets/scripts/core/outing/OutingCandidates.ts
+new file mode 100644
+index 000000000..67b9a78dd
+--- /dev/null
++++ b/assets/scripts/core/outing/OutingCandidates.ts
+@@ -0,0 +1,9 @@
++/** 出巡可派的人：照出戰共用規則，但出巡不扣精力，精力不足不擋。 */
++import type { DeployCheck } from '../systems/BattleRoster';
++
++export function outingCandidates<T extends { id: string }>(roster: readonly T[], check: (id: string) => DeployCheck): T[] {
++    return roster.filter((g) => {
++        const result = check(g.id);
++        return result.eligible || (result.reasons.length > 0 && result.reasons.every((r) => r === 'low-vitality'));
++    });
++}
+diff --git a/assets/scripts/ui/outing/OutingFlow.ts b/assets/scripts/ui/outing/OutingFlow.ts
+index 95ceaeb8c..9cbfaa12b 100644
+--- a/assets/scripts/ui/outing/OutingFlow.ts
++++ b/assets/scripts/ui/outing/OutingFlow.ts
+@@ -141,6 +141,10 @@ export class OutingFlow {
+ 
+     private _boxClaimed: (seed: string) => boolean = () => false;
+ 
++    private _hasOwnGenerals = false;
++    /** 名冊有人但這趟一個都派不出去時，換一句說法 */
++    public setHasOwnGenerals(value: boolean): void { this._hasOwnGenerals = value; }
++
+     /** 這趟任務的盲盒本季是否已領（大廳查主存檔的發放紀錄）；沒給就不標示 */
+     public setBoxClaimed(check: (seed: string) => boolean): void { this._boxClaimed = check; }
+ 
+@@ -226,7 +230,9 @@ export class OutingFlow {
+         this._last = () => this._showBoard();
+         this._syncAmbient();
+         if (this._roster.length === 0) {
+-            this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
++            this._panel.show(t('ui.outing.title', '出巡'), this._hasOwnGenerals
++                    ? t('ui.outing.board.none_free', '現在沒有能派的武將')
++                    : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
+             return;
+         }
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index af093ac7f..50771bc68 100644
+index 0198a8cd1..05d0464c1 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -2898,7 +2898,8 @@ export class LobbyScene extends Component {
+@@ -1,4 +1,5 @@
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
++import { outingCandidates } from '../../core/outing/OutingCandidates';
+ import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+@@ -2901,7 +2902,10 @@ export class LobbyScene extends Component {
          this._outingFlow?.dispose();
          const season = services().session.gameTime.totalSeasonsElapsed;
          // 五維經 StatLayers 換算（百分制值），不直接讀欄位
 -        const roster = this._generals.map((g) => ({ id: g.id, name: g.name, personality: g.personality,
-+        // 只列自家名冊裡現在可派的人（data/generals 是全武將圖鑑，不可拿來派）
-+        const roster = services().session.getDeployableGenerals().map((g) => ({ id: g.id, name: g.name, personality: g.personality,
++        // 只列自家名冊裡派得出去的人（data/generals 是全武將圖鑑，不可拿來派）
++        const session = services().session;
++        const owned = ownedLivingGenerals(session.roster);
++        const roster = outingCandidates(owned, (id) => session.checkDeployable(id)).map((g) => ({ id: g.id, name: g.name, personality: g.personality,
              str: percentStatOf(g, 'str'), lea: percentStatOf(g, 'lea'), int: percentStatOf(g, 'int'), cha: percentStatOf(g, 'cha'), pol: percentStatOf(g, 'pol') }));
          // 本次實得盲盒（只計入帳成功的，重送同一份不重複計）
          const boxKeys = new Set<string>();
+@@ -2915,6 +2919,7 @@ export class LobbyScene extends Component {
+             }),
+             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
+             { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
++        this._outingFlow.setHasOwnGenerals(owned.length > 0);
+         this._outingFlow.setBoxClaimed((seed) => services().session.hasOutingBoxGrant(seed));
+         this._outingFlow.setBoxStore(outingInflightStore());
+         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
+diff --git a/i18n-requests/outing-roster-1228b.json b/i18n-requests/outing-roster-1228b.json
+new file mode 100644
+index 000000000..bb392da13
+--- /dev/null
++++ b/i18n-requests/outing-roster-1228b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "outing-roster-1228b",
++  "requests": [
++    {
++      "key": "ui.outing.board.none_free",
++      "zhTW": "現在沒有能派的武將",
++      "screen": "outing",
++      "maxWidth": 18,
++      "note": "出巡任務板：名冊有人但全部派不出去"
++    }
++  ]
++}
 diff --git a/tests/OutingRosterSource.test.ts b/tests/OutingRosterSource.test.ts
 new file mode 100644
-index 000000000..074056764
+index 000000000..6b303bc4b
 --- /dev/null
 +++ b/tests/OutingRosterSource.test.ts
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,31 @@
 +// @spec-source → PROG-2-12594（任務板依麾下武將）
 +import { readFileSync } from 'fs';
 +import { TestSuite, assert } from './TestRunner';
++import { outingCandidates } from '../assets/scripts/core/outing/OutingCandidates';
++import type { DeployCheck } from '../assets/scripts/core/systems/BattleRoster';
 +
 +export function createOutingRosterSourceSuite(): TestSuite {
 +    const suite = new TestSuite('OutingRosterSource');
 +
-+    suite.test('出巡選將只列自家可派的人，不拿全武將表', () => {
++    suite.test('精力不足照樣可派，其他擋出戰的原因照擋', () => {
++        const checks: Record<string, DeployCheck> = {
++            ok: { eligible: true, reasons: [] },
++            tired: { eligible: false, reasons: ['low-vitality'] },
++            child: { eligible: false, reasons: ['underage'] },
++            both: { eligible: false, reasons: ['low-vitality', 'on-hall-mission'] },
++            unknown: { eligible: false, reasons: [] },
++        };
++        const got = outingCandidates(Object.keys(checks).map((id) => ({ id })), (id) => checks[id]);
++        assert.equals('ok,tired', got.map((g) => g.id).join());
++    });
++
++    suite.test('出巡選將只列自家名冊，不拿全武將表', () => {
 +        const src = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
 +        const body = src.slice(src.indexOf('private _openOuting(): void {'));
 +        const roster = body.slice(0, body.indexOf('new OutingFlow('));
-+        assert.isTrue(roster.includes('services().session.getDeployableGenerals().map('));
++        assert.isTrue(roster.includes('ownedLivingGenerals(session.roster)'));
 +        assert.isTrue(!roster.includes('this._generals'));
 +    });
 +
