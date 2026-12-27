@@ -32,6 +32,12 @@ export interface SeasonStoryTable {
 /** 挑出的小卡；generalId 是實際出場的武將（不需要武將時為空字串） */
 export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly generalId: string;
+    /** 沒有武將資料的劇情人物：立繪位置畫寫著這個名字的暫代像 */
+    readonly standInName?: string;
+    /** 旁白的中文後備（只有帶 standInName 的卡用） */
+    readonly bodyZh?: string;
+    /** 台詞鍵：翻譯表沒收到就整句不顯示 */
+    readonly lineKeys?: readonly string[];
 }
 
 /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */

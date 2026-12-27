@@ -5,6 +5,7 @@
  * 文字順序：語系鍵有值就用；查不到才退回事件表的 zh-TW（校內事件）或既有季事件的語系鍵（季事件）。
  * 校內事件接兩或三個選項、季事件只接兩個；其他回 null，呼叫端照舊走原打斷彈窗。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
 import { ACADEMY_SCHOOL_EVENTS, clampAcademyStats } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { settleSchoolEvent, type SchoolEventOption, type SchoolRandomEvent } from '../../core/systems/nurture/AcademySchoolEventEngine';
@@ -40,9 +41,9 @@ export interface AcademyEventPageSnapshot {
 
 /** 語系鍵有值用語系；查不到用 fallback（zh-TW） */
 function textOf(lookup: AcademyFlowTextLookup, key: string | undefined, fallback: string): string {
-    if (!key) return fallback;
+    if (!key) return hideUnmetAmi(fallback);
     const localized = lookup(key);
-    return localized === key || localized === '' ? fallback : localized;
+    return localized === key || localized === '' ? hideUnmetAmi(fallback) : localized;
 }
 
 function zhTwOf(map: Readonly<Record<string, string>> | undefined): string {

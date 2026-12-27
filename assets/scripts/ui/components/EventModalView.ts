@@ -149,6 +149,11 @@ export class EventModalView {
         if (model.generalId) {
             this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
                 loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
+        } else if (model.standInName) {
+            const stand = this._node(card, 'PortraitStandIn', layout.portrait);
+            this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
+            const name = this._label(stand, 'Name', { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, INK, true);
+            this._write(name, model.standInName, { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, HEADING_PX);
         }
         const heading = this._label(card, 'Heading', layout.heading, RED_INK, true);
         const textOnly = model.textOnly;

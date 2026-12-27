@@ -30,6 +30,10 @@ export interface EncounterConfig {
   firstYearStory?: boolean;
   /** 劇情關開打時出征帳本的軍糧下限（街坊送糧；只進本場帳本、不入庫） */
   sortieFoodFloor?: number;
+  /** 劇情關指定帶隊（能出戰就用他） */
+  storyLeadId?: string;
+  /** 劇情關：六少年不看精力、任務、占用都能上 */
+  storyMustFight?: boolean;
   /** 劇情關保護：新流程存檔打這關（含重打）套用 */
   protection?: StageProtection;
   /** 關卡名翻譯鍵（可選）；沒填用 battle.encounter.name.<id>（id 含連字號的鍵過不了 i18n-requests 檢查） */

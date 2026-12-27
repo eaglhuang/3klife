@@ -1,4 +1,5 @@
 // @spec-source docs/cross-reference-index.md
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import {
     _decorator,
@@ -442,6 +443,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
 
         return {
             ...mergedState,
+            aiDelegateHintLabel: hideUnmetAmi(mergedState.aiDelegateHintLabel ?? ''),
             stateKey,
             selectedGeneralId: selectedGeneral.id,
             selectedGeneralLabel: selectedGeneral.label,

@@ -14,6 +14,14 @@ import type {
 
 /** 帳本保留的發放紀錄上限；超過丟最舊的（冪等只保證這個視窗內） */
 export const REWARD_GRANT_LIMIT = 200;
+/** 第一年阿米十封名帖的一次性紀錄鍵（FirstYearAmiLetters） */
+export const AMI_TEN_GRANT_KEY = 'opening:ami-ten';
+
+/** 超過上限丟最舊的；只能領一次、丟了就會重發的鍵（阿米十封）釘住不丟 */
+export function trimGrants<G extends { key: string }>(grants: readonly G[]): G[] {
+    let drop = grants.length - REWARD_GRANT_LIMIT;
+    return grants.filter((g) => g.key === AMI_TEN_GRANT_KEY || drop-- <= 0);
+}
 
 /** 已套用的一行（效果＋實際入帳量＋稽核說明） */
 export interface RewardPlanItem {
@@ -84,7 +92,7 @@ export function normalizeRewardMeta(raw: unknown): RewardMeta {
     }
     const seq = typeof raw.seq === 'number' && Number.isInteger(raw.seq) && raw.seq >= 0 ? raw.seq : grants.length;
     const insight = normalizeInsightMeta(raw.insight);
-    return { v: 1, seq, rng, pity, grants: grants.slice(-REWARD_GRANT_LIMIT), ...(insight ? { insight } : {}) };
+    return { v: 1, seq, rng, pity, grants: trimGrants(grants), ...(insight ? { insight } : {}) };
 }
 
 /** 讀台詞成就狀態；不合形狀的條目丟掉，全空回 undefined（不寫存檔） */

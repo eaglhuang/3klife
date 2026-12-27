@@ -15,8 +15,11 @@ import goalsData from '../../../resources/data/master/year1-goals.json';
 export const YEAR1_GOALS_SCHEMA_VERSION = 1;
 
 /** 目標觸發型別；每種型別對應一類事件 */
-export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank', 'learn-skill', 'help-neighbor', 'story-win'] as const;
+export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank', 'learn-skill', 'help-neighbor', 'story-win', 'meet-youths', 'friend', 'ami-letters', 'winter-raid', 'academy-enroll'] as const;
 export type Year1TriggerType = typeof YEAR1_TRIGGER_TYPES[number];
+
+/** 只在第一年新流程表出現的目標 id；讀存檔時一併認得，免得已完成／已領的紀錄被丟掉而重領 */
+export const FIRST_YEAR_ONLY_GOAL_IDS = ['y1_meet_youths', 'y1_first_friend', 'y1_winter_raid', 'y1_enroll_academy'] as const;
 
 /** 替代判定可接受的事件（親子談話按鈕尚未到位時，府內送禮或培育互動算一次） */
 export const YEAR1_FALLBACK_EVENTS = ['home-gift', 'nurture'] as const;
@@ -60,6 +63,8 @@ export interface Year1GoalDef {
     consolationToastKey?: string;
     /** 「下一步」按鈕導向的大廳功能（LobbyActionId）；省略代表只顯示提示 */
     nextAction?: string;
+    /** 第 2 年才做的收尾步驟（第一年新流程的入學）：第 1、2 年都算，第 2 年只顯示這一步 */
+    followingYear?: boolean;
 }
 
 export interface Year1TitleDef {
@@ -244,7 +249,7 @@ function idList(raw: unknown, known: ReadonlySet<string> | null): string[] {
 export function normalizeYear1GoalsState(raw: unknown, table: Year1GoalTable = getYear1GoalTable()): Year1GoalsState {
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return createEmptyYear1GoalsState();
     const value = raw as Record<string, unknown>;
-    const goalIds = new Set(table.goals.map((g) => g.id));
+    const goalIds = new Set([...table.goals.map((g) => g.id), ...FIRST_YEAR_ONLY_GOAL_IDS]);
     const completed = idList(value.completed, goalIds);
     const claimedAll = idList(value.claimed, goalIds);
     const counters = (typeof value.counters === 'object' && value.counters !== null ? value.counters : {}) as Record<string, unknown>;
@@ -283,6 +288,13 @@ export type Year1GoalEvent =
     | { type: 'help-neighbor' }
     /** 第一年新流程：打贏秋季黃巾劇情關（一般戰鬥勝利不算） */
     | { type: 'story-win' }
+    /** 第一年新流程：已認識的少年人數、和少年裡最好的友誼值、阿米名帖招募完、少年入學府 */
+    | { type: 'meet-youths'; count: number }
+    | { type: 'friend'; value: number }
+    | { type: 'ami-letters' }
+    /** 打贏冬季黃巾殘部夜襲劇情關 */
+    | { type: 'winter-raid' }
+    | { type: 'academy-enroll' }
     /** 目前在本家的配偶數；每次配偶變動或對帳時帶入 */
     | { type: 'spouse-count'; count: number }
     /** 年末榜單：典禮結算出的名次與年份 */
@@ -312,6 +324,11 @@ function triggerReached(goal: Year1GoalDef, state: Year1GoalsState, event: Year1
         case 'learn-skill': return event.type === 'learn-skill';
         case 'help-neighbor': return event.type === 'help-neighbor';
         case 'story-win': return event.type === 'story-win';
+        case 'meet-youths': return event.type === 'meet-youths' && event.count >= (t.min ?? 1);
+        case 'friend': return event.type === 'friend' && event.value >= (t.min ?? 1);
+        case 'ami-letters': return event.type === 'ami-letters';
+        case 'winter-raid': return event.type === 'winter-raid';
+        case 'academy-enroll': return event.type === 'academy-enroll';
         case 'child-talk': return talkReached(goal, state.counters);
         case 'spouse': return event.type === 'spouse-count' && event.count >= (t.min ?? 1);
         case 'year-end-rank': return event.type === 'year-end-rank' && event.rank <= (t.maxRank ?? 3);
@@ -332,7 +349,9 @@ export function applyYear1GoalEvent(
 ): Year1ApplyResult {
     const state = copyYear1GoalsState(source);
     const eventYear = event.type === 'year-end-rank' ? event.year : currentYear;
-    if (eventYear !== table.year) return { state, newlyCompleted: [] };
+    const goals = eventYear === table.year ? table.goals
+        : eventYear === table.year + 1 ? table.goals.filter((g) => g.followingYear) : [];
+    if (goals.length === 0) return { state, newlyCompleted: [] };
 
     if (event.type === 'child-talk') state.counters.childInteractionCountThisYear += 1;
     else if (event.type === 'home-gift' || event.type === 'nurture') state.counters.homeGiftOrNurtureCount += 1;
@@ -350,7 +369,7 @@ export function applyYear1GoalEvent(
     }
 
     const newlyCompleted: Year1GoalDef[] = [];
-    for (const goal of table.goals) {
+    for (const goal of goals) {
         if (state.completed.includes(goal.id)) continue;
         if (!triggerReached(goal, state, event)) continue;
         state.completed.push(goal.id);
@@ -384,7 +403,7 @@ export function markYear1GoalClaimed(source: Year1GoalsState, goalId: string): Y
 // ─── 大廳進度條 view ───
 
 export interface Year1GoalsView {
-    /** 第 1 年才顯示 */
+    /** 第 1 年才顯示；有第 2 年收尾步驟的表，第 2 年做完前也顯示 */
     visible: boolean;
     completedCount: number;
     total: number;
@@ -402,9 +421,11 @@ export function buildYear1GoalsView(table: Year1GoalTable, state: Year1GoalsStat
     const total = table.goals.length;
     const done = table.goals.filter((g) => state.completed.includes(g.id)).length;
     // 衝刺已結算但沒進前三：這項不會再變成完成，不能再當「下一步」
-    const next = table.goals.find((g) => !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null)) ?? null;
+    const late = currentYear === table.year + 1;
+    const open = late && table.goals.some((g) => g.followingYear) ? table.goals.filter((g) => g.followingYear) : table.goals;
+    const next = open.find((g) => !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null)) ?? null;
     return {
-        visible: currentYear === table.year,
+        visible: currentYear === table.year || (late && !!next?.followingYear),
         completedCount: done,
         total,
         ratio: total > 0 ? done / total : 0,

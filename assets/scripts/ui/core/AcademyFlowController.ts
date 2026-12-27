@@ -277,6 +277,10 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** seconds 沒給＝照接線端預設 */
     toast(message: string, seconds?: number): void;
     // 資料來源
+    /** 第一年改造：還沒開放入學的人（不列入可選名單） */
+    enrollNotYet?(childId: string): boolean;
+    /** 入學名單排序：數字大的排前面，同分維持名冊順序 */
+    enrollPriority?(childId: string): number;
     roster(): readonly AcademyChildLike[];
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
     nurtureBlockReasons(childId: string): readonly string[];
@@ -770,7 +774,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public enrollChildren(): AcademyChildLike[] {
         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
             && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
-            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
+            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity
+            && !this._deps.enrollNotYet?.(g.id))
+            .sort((a, b) => (this._deps.enrollPriority?.(b.id) ?? 0) - (this._deps.enrollPriority?.(a.id) ?? 0));
     }
 
     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */

@@ -2,6 +2,7 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
 import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 import { loadLocalePref } from './LocalePref';
+import { hideUnmetAmi } from './AmiPresence';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
 
@@ -133,7 +134,7 @@ export class I18nSystem {
         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
         // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
-        return fillI18nArgs(resolved, args);
+        return fillI18nArgs(hideUnmetAmi(resolved), args);
     }
 
     /**
@@ -149,7 +150,7 @@ export class I18nSystem {
         }
         const str = resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource);
         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
-        return fillI18nArgs(resolved, args);
+        return fillI18nArgs(hideUnmetAmi(resolved), args);
     }
 
     private readonly missingWarned = new Set<string>();
