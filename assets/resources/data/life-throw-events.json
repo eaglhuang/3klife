@@ -1656,7 +1656,13 @@
           "mode": "serious",
           "needConfirm": true
         }
-      ]
+      ],
+      "subject": {
+        "a0": 18
+      },
+      "target": {
+        "a0": 18
+      }
     },
     {
       "id": "hos.truce",
@@ -2835,16 +2841,12 @@
         {
           "t": "energy",
           "who": "A",
-          "d": -2
+          "d": 1
         },
         {
           "t": "mood",
           "who": "A",
           "d": 2
-        },
-        {
-          "t": "gag",
-          "fx": "tipsy"
         }
       ]
     },

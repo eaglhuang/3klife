@@ -1,7 +1,7 @@
 /**
  * LifeThrowAge.test.ts — 生活層年齡規則（PROG-2-12564 段二 C）
  * 覆蓋：切磋邀約雙方滿 18（isAdultAge）；單挑事件雙方滿 18；浪漫類（相親、盲婚等）維持 romanceMinAge=20 且無配偶；
- * 不符者丟到浪漫區或單挑事件時改抽搞笑或聊天事件，不沒反應。
+ * 不符者丟到浪漫區或單挑事件時改抽搞笑或聊天事件，不沒反應；另含內容改寫（D）的條件檢查。
  */
 import { assert, TestSuite } from './TestRunner';
 import { DEFAULT_THROW_CONFIG, LifeThrowLedger, isEligible, resolveThrow, type ThrowContext, type ThrowDrop, type ThrowSubject } from '../assets/scripts/core/life/throw/LifeThrow';
@@ -57,6 +57,13 @@ export function createLifeThrowAgeSuite(): TestSuite {
         assert.isTrue(r.ok);
         assert.equals('hos', r.zoneId!);
         assert.isFalse(r.event!.effects.some(x => x.t === 'duel'));
+    });
+
+    suite.test('內容改寫（D）：死鬥只給成年宿敵；請喝茶不帶醉態', () => {
+        const duel = ev('hos.duelSerious');
+        assert.equals(18, duel.subject!.a0!);
+        assert.equals(18, duel.target!.a0!);
+        assert.isFalse(ev('tav.drink').effects.some(x => x.t === 'gag' && x.fx === 'tipsy'));
     });
 
     return suite;
