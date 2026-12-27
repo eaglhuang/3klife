@@ -9,6 +9,7 @@ import {
     offlineBattleResultDigest, snapshotDigest, verifyOfflineBattleChain, FIELD_AUTO_BATTLE_JOURNAL, type OfflineBattleInput,
 } from '../assets/scripts/core/systems/OfflineBattleSnapshot';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 
 const INPUT: OfflineBattleInput = {
     battleType: 'AUTO_RESOLVE', seed: '184-1-1', lineup: [{ name: '趙雲', str: 90 }], tileState: { nationId: 'yuan' }, tactics: [],
@@ -62,6 +63,8 @@ export function createOfflineBattleSnapshotSuite(): TestSuite {
     });
 
     suite.test('GameSession：季度敵襲自動迎戰留快照、寫日誌指向快照、跨存讀檔保留', async () => {
+        setWorldTableOnForTest(false); // 關著才成立：大地圖開著時舊來攻不開打
+        try {
         const session = new GameSession(7);
         session.enrollGenerals([hero('zhao'), hero('zhang'), hero('guan')]);
         // RAI-05：進攻要過 E-4 門檻（糧草 ≥ 3000），測試只驗證敵襲迎戰的接線，所以先給足糧草
@@ -80,6 +83,7 @@ export function createOfflineBattleSnapshotSuite(): TestSuite {
         restored.restoreLifespanState(saved);
         assert.equals(JSON.stringify(snapshots), JSON.stringify(restored.offlineBattleSnapshots));
         assert.isTrue(new GameSession(9).createSnapshot().offlineBattleSnapshots === undefined);
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('GameSession：戰場自動鈕結算寫快照、日誌關聯主將、平手記為未取勝，與既有快照同一條鏈', () => {

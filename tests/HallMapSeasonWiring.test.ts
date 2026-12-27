@@ -7,6 +7,7 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession, GAME_SESSION_EVENTS, RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld, nationDef } from '../assets/scripts/core/systems/RivalNations';
 import { HallMapEventCatalog, mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 
 function loadJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -39,13 +40,16 @@ export function createHallMapSeasonWiringSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonWiring');
 
     suite.test('他國來犯時，季度推進發出 RivalSeasonEvents（含迎戰結果）', async () => {
-        const { session, payloads } = await sessionWithHostileWei();
-        await session.advanceSeason();
-        assert.equals(1, payloads.length);
-        const wei = payloads[0].events.find((e) => e.nationId === 'wei');
-        assert.isTrue(!!wei, '缺魏國事件');
-        assert.equals('attack', wei!.kind);
-        assert.equals('boolean', typeof wei!.playerWon);
+        setWorldTableOnForTest(false); // 關著才成立：大地圖開著時舊來攻不開打
+        try {
+            const { session, payloads } = await sessionWithHostileWei();
+            await session.advanceSeason();
+            assert.equals(1, payloads.length);
+            const wei = payloads[0].events.find((e) => e.nationId === 'wei');
+            assert.isTrue(!!wei, '缺魏國事件');
+            assert.equals('attack', wei!.kind);
+            assert.equals('boolean', typeof wei!.playerWon);
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('沒有他國來犯的季度不發事件', async () => {
