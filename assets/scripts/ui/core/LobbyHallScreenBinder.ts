@@ -16,7 +16,8 @@ import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
@@ -36,7 +37,7 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
 import { skyShownKey, skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
 import type { MapWeatherState } from '../life/LifeSkyWeather';
-import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+import { hallLandscapeWander, hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 import { uiPx } from '../kit/UiKitNodes';
 import { landscapeTalkPlace, type LandscapeTalkPlace } from '../../shared/LandscapeTalkPlace';
@@ -69,7 +70,8 @@ const DOCK_BOTTOM = 24;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
-export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
+/** 底欄由左到右：出征放最右（右手拇指）；版面檔的子節點順序要跟這裡一致 */
+export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['shop', 'training', 'domestic', 'generals', 'sortie'];
 
 /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
 export const STAGE_TICK_SEC = 5;
@@ -295,6 +297,7 @@ export class LobbyHallScreenBinder {
             const layout = node.getComponent(Layout);
             if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
             if (layout && spec.padTop !== undefined) layout.paddingTop = spec.padTop;
+            if (layout && spec.spacingX !== undefined) layout.spacingX = spec.spacingX;
             const label = node.getComponent(Label);
             if (label && spec.font !== undefined) {
                 label.fontSize = spec.font;
@@ -375,8 +378,9 @@ export class LobbyHallScreenBinder {
             nameLabel.overflow = Label.Overflow.CLAMP;
         }
         if (officeLabel) {
-            officeLabel.fontSize = 24;
-            officeLabel.lineHeight = 30;
+            // 手機直拿縮放約 0.35，35 才到 12 css px
+            officeLabel.fontSize = 35;
+            officeLabel.lineHeight = 42;
             officeLabel.overflow = Label.Overflow.CLAMP;
         }
         // 兩行都錨在左上，由上往下排；行高取實際節點高度，避免官職字壓到名字
@@ -388,7 +392,8 @@ export class LobbyHallScreenBinder {
             const transform = row.getComponent(UITransform);
             if (!transform) continue;
             transform.setAnchorPoint(0, 1);
-            transform.setContentSize(width, transform.height);
+            // 名字 44＋官職 42＝名牌框高 86
+            transform.setContentSize(width, row === name ? 44 : 42);
             row.setPosition(left, top, 0);
             top -= transform.height;
         }
@@ -502,7 +507,7 @@ export class LobbyHallScreenBinder {
         if (!sprite) return;
         this._leadAvatarId = leadId;
         bindAvatarTalk(sprite.node, leadId);
-        void loadGeneralAvatar(leadId).then((frame) => {
+        void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
             if (frame && leadId === this._leadAvatarId && sprite.isValid) {
                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
             }
@@ -517,6 +522,7 @@ export class LobbyHallScreenBinder {
         const sprite = ensurePortraitAvatarSprite(this._screenRoot)
             ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
         if (sprite) sprite.spriteFrame = null;
+        dropBorrow(sprite?.node);
         unbindAvatarTalk(sprite?.node);
     }
 
@@ -574,6 +580,11 @@ export class LobbyHallScreenBinder {
     /** 天下大地圖的州色換一批（換季、事件、勢力變動後呼叫） */
     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
         this._worldMap.setMarks(marks);
+    }
+
+    /** 換季完成後：諸侯戰事與玩家打下的城在大地圖上演一遍（沒有就不跳） */
+    playWorldWar(collectOnly = false): void {
+        this._worldMap.playWarShow(collectOnly);
     }
 
     /** 換季事件的城旁標記（大地圖）；與州色同一時機換 */
@@ -810,7 +821,7 @@ export class LobbyHallScreenBinder {
         this._syncBubbleShadow(bubble, false);
         const place = this._landscapeTalk(bubble, generalId, content.text, !!content.volunteer);
         dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, place?.maxWidth ?? bubble.parent?.getComponent(UITransform)?.width ?? 0,
-            content.text, generalId, () => loadGeneralAvatar(generalId));
+            content.text, generalId, () => borrowGeneralAvatar(generalId));
         this._porcelainChoices(bubble, choiceRow ?? null, place, content.text);
         if (place) this._pinBubble(bubble, place.hCenter, place.top);
         else this._placeBubbleAbove(bubble, generalId);
@@ -949,8 +960,8 @@ export class LobbyHallScreenBinder {
 
     private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
         const opt = this._landscapeStageOptions(designHeight);
-        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
-        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
+        const sized = data && (peekOrientation() === 'portrait' ? hallPortraitWander(data) : hallLandscapeWander(data));
+        return sized && opt ? clampWalkFloor(sized, landscapeMaxFootY(view.getVisibleSize().height, opt)) : sized;
     }
 
     /** 放在對話泡泡後面（場景元素之上、頂欄之外的面板與底欄之下）；找不到時掛在根節點 */

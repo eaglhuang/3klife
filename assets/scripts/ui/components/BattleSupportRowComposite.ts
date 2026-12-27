@@ -14,7 +14,8 @@
  */
 import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import {
     BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, fitSupportFontSize, parseBattleSupportRowConfig,
     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
@@ -153,7 +154,12 @@ export class BattleSupportRowComposite extends Component {
 
     public closeCard(): void {
         this._openRole = null;
-        if (this._card?.root.isValid) this._card.root.active = false;
+        if (this._card?.root.isValid) {
+            this._card.root.active = false;
+            this._card.seq++;
+            this._card.portrait.spriteFrame = null;
+            dropBorrow(this._card.portrait.node);
+        }
         this._stopOutsideListen();
     }
 
@@ -463,7 +469,7 @@ export class BattleSupportRowComposite extends Component {
         if (slot.avatarId === generalId && slot.avatar.spriteFrame) return;
         slot.avatarId = generalId;
         const seq = ++slot.avatarSeq;
-        void loadGeneralAvatar(generalId).then((frame) => {
+        void borrowInto(slot.avatar.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
             if (seq !== slot.avatarSeq || !frame || !slot.avatar.isValid) return;
             slot.avatar.spriteFrame = frame;
         }).catch(() => undefined);
@@ -588,7 +594,8 @@ export class BattleSupportRowComposite extends Component {
         card.portrait.node.getComponent(UITransform)!.setContentSize(pSize, pSize);
         card.portrait.grayscale = v.state === 'disabled';
         const seq = ++card.seq;
-        void loadGeneralAvatar(v.general.id).then((frame) => {
+        const generalId = v.general.id;
+        void borrowInto(card.portrait.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
             if (seq !== card.seq || !frame || !card.portrait.isValid) return;
             card.portrait.spriteFrame = frame;
         }).catch(() => undefined);

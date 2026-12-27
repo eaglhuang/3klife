@@ -9,7 +9,6 @@
 /** 會蓋住大廳、需要整頁顯示的宿主（學府入學、修業、內政、出征編制、轉蛋）；名稱與 LobbyScene 掛載時的節點名一致 */
 export const FULLSCREEN_PAGE_NODE_NAMES: ReadonlySet<string> = new Set([
     'AcademyEnrollHost',
-    'AcademySessionHost',
     'DomesticHost',
     'SortieSetupHost',
     'GachaHost',

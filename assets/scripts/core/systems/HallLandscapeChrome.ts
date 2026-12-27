@@ -202,9 +202,17 @@ export interface HallTextNodeSpec {
     /** Top padding of the node's own layout */
     padTop?: number;
     font?: number;
+    /** Gap between the node's own layout children */
+    spacingX?: number;
     /** Clip instead of shrinking, so long text never drops below the font floor */
     clip?: boolean;
 }
+
+/**
+ * 頂列三塊的寬度（設計單位）：瀏海橫拿最窄約 1767，三塊加兩個 8 的空隙不可超過。
+ * 資源格 184：扣掉圖示與內距後數字欄 126，六位數縮到約 11 css px 仍放得下。
+ */
+export const HALL_TOPBAR = { title: 500, date: 300, chip: 184, chipGap: 4, gap: 8 } as const;
 
 /**
  * Enlarged resource bar, officer title and advance button for short landscape screens.
@@ -221,21 +229,23 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     const specs: HallTextNodeSpec[] = [];
 
     // Resource bar
-    specs.push(box('div_11', 1020, 60, { alignRight: 0 }));
+    const { title, date, chip: chipW, chipGap, gap } = HALL_TOPBAR;
+    specs.push(box('div_11', 5 * chipW + 4 * chipGap, 60, { alignRight: 0, spacingX: chipGap }));
     for (const [chip, name, value, nameW] of [['div_12', 'b_1', 'span_1', 36], ['silver_chip', 'silver_name', 'silver_value', 68], ['div_13', 'b_2', 'span_2', 36], ['div_14', 'b_3', 'span_3', 36], ['div_15', 'b_4', 'span_4', 36]] as const) {
-        specs.push(box(chip, 196, 60, { padLeft: 12 }), text(name, nameW), text(value, 172 - nameW));
+        specs.push(box(chip, chipW, 60, { padLeft: 12 }), text(name, nameW), text(value, chipW - 24 - nameW));
     }
 
     // Top-bar date line (「第 N 年 季 · 晝」) and the caption under the map; widen the title column so the date fits in one line
     // The plate grows to hold both lines; at the design height (74) the date spilled out below it
     const titleLine = font + 4;
-    specs.push(box('div_8', 360, 2 * titleLine + 8, { padTop: 4 }), box('div_10', 360, titleLine, { font }));
+    specs.push(box('div_8', date, 2 * titleLine + 8, { padTop: 4, alignLeft: title + gap }), box('div_10', date, titleLine, { font }));
     specs.push(box('span_53', 240, line, { font }));
 
     // Officer title and advance-season button
-    specs.push(box('div_4', 640, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
+    const nameW = title - 92 - 20;
+    specs.push(box('div_4', title, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', nameW, 2 * line, { alignLeft: 92 }), text('div_6', nameW), text('div_7', nameW));
     // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
-    specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: 640 - 72 });
+    specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: title - 72 });
     // 推進一季鈕單獨要求 advanceButtonCss（預設同 minButtonCss）；底距與 resolveHallStreetBottom 的 HALL_ADVANCE_BOTTOM 同值
     const advance = Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale);
     specs.push(box('div_16', 200, advance, { bottom: HALL_ADVANCE_BOTTOM }), box('span_5', 200, advance, { font }));

@@ -29,7 +29,8 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
 };
 
 export function extremeDropText(drop: ExtremeTaskDrop): string {
-    return drop.kind === 'gold' ? `黃金 ${drop.amount}` : (ITEM_NAMES[drop.itemId] ?? drop.itemId);
+    if (drop.kind === 'item') return ITEM_NAMES[drop.itemId] ?? drop.itemId;
+    return `${drop.kind === 'gold' ? '黃金' : '糧草'} ${drop.amount}`;
 }
 
 export function extremeRewardToast(drops: readonly ExtremeTaskDrop[]): string {

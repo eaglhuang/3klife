@@ -24,6 +24,7 @@ import {
     type AvatarTalkResult,
     type AvatarTalkSituation,
 } from '../../core/systems/AvatarTalk';
+import { hallBubbleStyle } from '../../core/systems/HallPortraitLayout';
 import { HallChatStore, parseChatBook } from '../../core/systems/HallChatLines';
 import { parseCurrentEventBook, pickCurrentEventTalk, type CurrentEventBook } from '../../core/systems/HallCurrentEvents';
 import { nationDef } from '../../core/systems/RivalNations';
@@ -31,7 +32,7 @@ import type { PairDialoguePick } from '../../core/dialogue/PairDialogueService';
 import { LocalLobbyDialogueProvider, type LobbyDialogueProvider } from '../../core/systems/LobbyDialogueProvider';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
-import { loadAvatarTalkHead, generalGenderOf } from './GeneralAvatarLoader';
+import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
 import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
 
 const BUBBLE_NODE_NAME = 'AvatarTalkBubble';
@@ -48,9 +49,7 @@ const HALL_CURRENT_EVENTS_PATH = 'data/hall-map/hall-current-events';
 /** 閒聊時事句庫（PROG-2-11369）；第一次點頭像時非同步載入，之前不影響既有閒聊 */
 let _currentEventBook: CurrentEventBook | null = null;
 let _currentEventLoading = false;
-const FONT_SIZE = 24;
 const PADDING = 16;
-const MAX_WIDTH = 420;
 const SCREEN_MARGIN = 12;
 const FILL = new Color(28, 22, 16, 235);
 const BORDER = new Color(214, 178, 96, 255);
@@ -68,9 +67,25 @@ let _holdUntil = 0;
 /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
 let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
 /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
-interface HeadEntry { frame: SpriteFrame | null; color: Color }
+interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void }
 const _headCache = new Map<string, HeadEntry>();
 const _headPending = new Set<string>();
+let _headEpoch = 0;
+
+/** 只留 keep 那一位的小 Q 頭，其餘歸還 */
+function dropHeads(keep?: string): void {
+    if (!keep || _headPending.size > (_headPending.has(keep) ? 1 : 0)) {
+        _headEpoch++;
+        _headPending.clear();
+    }
+    const sprite = _bubble?.isValid ? _bubble.getChildByName(HEAD_NODE)?.getChildByName(HEAD_SPRITE_NODE)?.getComponent(Sprite) : null;
+    if (sprite) sprite.spriteFrame = null;
+    for (const [id, entry] of _headCache) {
+        if (id === keep) continue;
+        entry.release?.();
+        _headCache.delete(id);
+    }
+}
 let _watchTimer: ReturnType<typeof setTimeout> | null = null;
 
 const _picker = new AvatarTalkPicker({
@@ -207,6 +222,7 @@ function closeBubble(reason: AvatarBubbleCloseReason): void {
         _hideTimer = null;
     }
     if (_bubble?.isValid) _bubble.active = false;
+    dropHeads();
 }
 
 /**
@@ -241,8 +257,6 @@ function ensureBubble(root: Node): Node {
     labelNode.layer = root.layer;
     labelNode.addComponent(UITransform);
     const label = labelNode.addComponent(Label);
-    label.fontSize = FONT_SIZE;
-    label.lineHeight = Math.round(FONT_SIZE * 1.3);
     label.color = TEXT;
     label.overflow = Label.Overflow.RESIZE_HEIGHT;
     label.horizontalAlign = Label.HorizontalAlign.LEFT;
@@ -340,6 +354,11 @@ function currentHead(): HeadEntry | null {
 }
 
 /** 依泡泡矩形擺頭像與金框（沒有頭像就整組隱藏） */
+/** 目前泡泡的字級與寬度：跟大廳小人講話時放大 */
+function currentStyle(): { fontSize: number; maxWidth: number } {
+    return hallBubbleStyle(_current?.anchor.name);
+}
+
 function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null): void {
     const headNode = bubble.getChildByName(HEAD_NODE);
     const ringNode = bubble.getChildByName(HEAD_RING_NODE);
@@ -347,7 +366,7 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
     headNode.active = !!head;
     ringNode.active = !!head;
     if (!head?.frame) return;
-    const size = avatarTalkHeadSize(FONT_SIZE);
+    const size = avatarTalkHeadSize(currentStyle().fontSize);
     const x = -rect.width / 2 + PADDING + size / 2;
     headNode.setPosition(x, 0, 0);
     headNode.getComponent(UITransform)!.setContentSize(size, size);
@@ -373,12 +392,16 @@ function frameColorOf(gender?: string | null): Color {
 function loadHeadFor(generalId: string): void {
     if (_headCache.has(generalId) || _headPending.has(generalId)) return;
     _headPending.add(generalId);
-    Promise.all([loadAvatarTalkHead(generalId), generalGenderOf(generalId)])
-        .then(([frame, gender]) => {
-            _headCache.set(generalId, { frame: frame ?? null, color: frameColorOf(gender) });
+    const epoch = _headEpoch;
+    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
+        .then(([art, gender]) => {
+            // 泡泡已收掉：晚到的圖當場還
+            if (epoch !== _headEpoch) { art?.release(); return; }
+            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
         })
-        .catch(() => { _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
+        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
         .finally(() => {
+            if (epoch !== _headEpoch) return;
             _headPending.delete(generalId);
             if (_current?.generalId === generalId) refreshBubble(true);
         });
@@ -386,14 +409,15 @@ function loadHeadFor(generalId: string): void {
 
 function layoutBubble(root: Node, bubble: Node, anchorRect: CenterRect, text: string, avoid: readonly CenterRect[], info: CanvasInfo): void {
     const head = currentHead();
-    const leading = avatarTalkLeadingPx(FONT_SIZE, head !== null);
+    const { fontSize, maxWidth } = currentStyle();
+    const leading = avatarTalkLeadingPx(fontSize, head !== null);
     const rect = layoutAvatarBubble({
         anchor: anchorRect,
         canvasWidth: info.w,
         canvasHeight: info.h,
         textLength: text.length,
-        fontSize: FONT_SIZE,
-        maxWidth: MAX_WIDTH,
+        fontSize,
+        maxWidth,
         padding: PADDING,
         margin: SCREEN_MARGIN,
         avoid,
@@ -403,6 +427,8 @@ function layoutBubble(root: Node, bubble: Node, anchorRect: CenterRect, text: st
     const label = labelNode.getComponent(Label)!;
     const font = services().i18n.getFont('body');
     if (font) label.font = font;
+    label.fontSize = fontSize;
+    label.lineHeight = Math.round(fontSize * 1.3);
     label.string = text;
     // 文字區扣掉左側頭像位，中心右移半個頭像位
     labelNode.setPosition(leading / 2, 0, 0);
@@ -433,6 +459,7 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
     const info = canvasInfo(root);
     const anchorRect = centeredRect(root, anchor, info)!;
     _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
+    dropHeads(generalId);
     if (generalId) loadHeadFor(generalId);
     layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
 

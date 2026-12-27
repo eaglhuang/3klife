@@ -144,7 +144,7 @@ export interface HallMapOwnerMark {
 }
 
 /**
- * 州歸屬 → 畫面標記。顏色表由 hall-map-events.json 的 nationColors 提供（暫定）；
+ * 州歸屬 → 畫面標記。顏色表由 hall-map-events.json 的 worldMapColors 提供；
  * 無州中心、無顏色或無主的州不產生標記。
  */
 export function buildHallMapOwnerMarks(

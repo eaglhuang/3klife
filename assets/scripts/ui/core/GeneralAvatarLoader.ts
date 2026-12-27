@@ -95,12 +95,25 @@ async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | nu
     return null;
 }
 
+async function firstBorrowable(paths: readonly string[]): Promise<BorrowedPortrait | null> {
+    const res = services().resource;
+    for (const path of paths) {
+        const frame = await res.loadSpriteFrame(path).catch(() => null);
+        if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
+    }
+    return null;
+}
+
 const _chibiFaces = new WeakMap<SpriteFrame, SpriteFrame>();
 
 /** 本人 Q 版裁臉（另做一張 SpriteFrame，不動共用快取那張）；沒有 Q 版回 null。 */
 async function ownChibiFace(id: string): Promise<SpriteFrame | null> {
     const chibi = await loadGeneralChibi(id);
-    if (!chibi) return null;
+    return chibi ? chibiFaceOf(chibi) : null;
+}
+
+/** 裁臉與原圖共用貼圖：借用者要借著原圖那一份，臉才不會被銷毀 */
+function chibiFaceOf(chibi: { path: string; frame: SpriteFrame }): SpriteFrame {
     const cached = _chibiFaces.get(chibi.frame);
     if (cached) return cached;
     const whole = chibi.frame.rect;
@@ -128,6 +141,45 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
     const face = isFemaleGender(gender) ? await ownChibiFace(id) : null;
     if (face || !withPlaceholder) return face;
     return firstLoadable([avatarPlaceholderPath(gender)]);
+}
+
+/** 同 loadGeneralAvatar，但附上歸還；畫面上顯示的圖用這支（配 AvatarBorrows.borrowInto） */
+export async function borrowGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true, genderHint?: string | null): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    const art = await firstBorrowable(avatarCandidates(idOrPortraitKey));
+    if (art) return art;
+    const id = generalIdFromKey(idOrPortraitKey);
+    const gender = genderHint || await genderOf(id);
+    const chibi = isFemaleGender(gender) ? await borrowGeneralChibi(id) : null;
+    if (chibi) return { frame: chibiFaceOf(chibi), release: chibi.release };
+    return withPlaceholder ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
+}
+
+export async function borrowFemaleStandIn(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
+    return isFemaleGender(gender) ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
+}
+
+export async function borrowGeneralChibi(id: string): Promise<(BorrowedPortrait & { path: string }) | null> {
+    const path = actorHeadPaths(id)[2];
+    const art = await firstBorrowable([path.replace(/\/texture$/, '')]);
+    return art ? { ...art, path } : null;
+}
+
+export async function borrowAvatarTalkHead(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return (await firstBorrowable(qheadCandidates(id))) ?? (await borrowGeneralAvatar(id, false));
+}
+
+export async function borrowSharedAncestorIcon(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return firstBorrowable([avatarPlaceholderPath(await genderOf(generalIdFromKey(id)))]);
+}
+
+export async function borrowGeneralBust(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return firstBorrowable(bustCandidates(id));
 }
 
 /** 給自備最後一層佔位圖的呼叫端：女性回女版未知頭像，其餘回 null（照舊用自己的佔位圖）。 */

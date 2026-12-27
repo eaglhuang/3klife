@@ -8,7 +8,8 @@ import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './Premiu
 import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, type BorrowedPortrait } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { AwakeningFreezeTiming } from '../../shared/interfaces/IBattleUIComponents';
@@ -200,7 +201,7 @@ export class ResultPopupComposite extends CompositePanel {
     /** 本次逐列淡入的列透明度節點；點擊結算卡可跳過到全部顯示 */
     private _revealRows: UIOpacity[] = [];
     /** 預載中的主將頭像（PROG-2-9427） */
-    private _avatarPreload: { id: string; frame: Promise<SpriteFrame | null> } | null = null;
+    private _avatarPreload: { id: string; art: Promise<BorrowedPortrait | null> } | null = null;
     /** 這次結算窗等著換上的主將頭像；null 表示沒有要等的 */
     private _avatarPendingId: string | null = null;
     /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前設定；只有勝利分支會用，hide 後清掉 */
@@ -361,6 +362,7 @@ export class ResultPopupComposite extends CompositePanel {
 
     protected onDestroy(): void {
         view.off('canvas-resize', this._onCanvasResize, this);
+        this._releasePreload();
         this.unmount();
         this._isMounted = false;
         this._mounting = null;
@@ -580,9 +582,12 @@ export class ResultPopupComposite extends CompositePanel {
         if (opacity) {
             tween(opacity).to(0.2, { opacity: 0 }).call(() => {
                 this.node.active = false;
+                // 淡出途中又開了新的結算窗就不還
+                if (!this._visible) this._releaseAvatar();
             }).start();
         } else {
             this.node.active = false;
+            this._releaseAvatar();
         }
     }
 
@@ -1023,7 +1028,20 @@ export class ResultPopupComposite extends CompositePanel {
      */
     public preloadAvatar(generalId?: string): void {
         if (!generalId || this._avatarPreload?.id === generalId) return;
-        this._avatarPreload = { id: generalId, frame: loadGeneralAvatar(generalId).catch(() => null) };
+        this._releasePreload();
+        this._avatarPreload = { id: generalId, art: borrowGeneralAvatar(generalId).catch(() => null) };
+    }
+
+    private _releasePreload(): void {
+        const preload = this._avatarPreload;
+        this._avatarPreload = null;
+        void preload?.art.then((art) => art?.release());
+    }
+
+    private _releaseAvatar(): void {
+        this._releasePreload();
+        const sprite = this._binder?.getNode('Avatar')?.getComponent(Sprite);
+        if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
     }
 
     /** 結算窗開出來時頭像還沒載好就先藏著，載好再現身，不先閃一下問號剪影 */
@@ -1039,7 +1057,7 @@ export class ResultPopupComposite extends CompositePanel {
         if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
         this.preloadAvatar(generalId);
         bindAvatarTalk(sprite.node, generalId);
-        const frame = generalId && this._avatarPreload?.id === generalId ? await this._avatarPreload.frame : null;
+        const frame = generalId ? await borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).catch(() => null) : null;
         // 等頭像期間又開了下一場的結算窗：交給新的那次處理
         if (this._avatarPendingId !== (generalId ?? null) || !sprite.isValid) return;
         this._avatarPendingId = null;

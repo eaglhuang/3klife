@@ -4,6 +4,8 @@
  * Texts and rules come from core/systems/GachaTenPortraitModel.
  */
 import { BlockInputEvents, Button, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { borrowInto } from './AvatarBorrows';
+import type { BorrowedPortrait } from './GeneralAvatarLoader';
 import type { GachaTenConfirm, GachaTenConfirmSide } from '../../core/systems/GachaTenPortraitModel';
 import { PremiumButton } from '../components/PremiumButton';
 
@@ -187,7 +189,7 @@ function mark(parent: Node, yes: boolean, x: number, y: number): void {
 export interface GachaTenDialogOptions {
     readonly model: GachaTenConfirm;
     /** Face shown on the left side; the right side shows a question mark */
-    readonly face: Promise<SpriteFrame | null>;
+    readonly face: Promise<BorrowedPortrait | null>;
     readonly onYes: () => void;
 }
 
@@ -240,7 +242,7 @@ export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): No
     const other = side(model.yes, true, 240);
     text(other, '?', 150, soft, 0, 200);
     const face = child(keep, 'Face', 250, 250);
-    void options.face.then((frame) => {
+    void borrowInto(face, () => options.face).then((frame) => {
         if (!frame || !face.isValid) return;
         const sprite = face.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;

@@ -69,9 +69,9 @@ export interface JobChangeDeps {
     ordersOwned: () => number;
     /** 正式環境接 GameSession.changeJob；回傳 null 代表找不到武將或沒有主職資料 */
     changeJob: (generalId: string, targetSubClass: JobClass) => Promise<JobChangeResult | null>;
-    /** 目前持有的精元（轉職令購買用）；沒有購買入口時可不提供 */
+    /** 目前持有的靈玉（轉職令購買用）；沒有購買入口時可不提供 */
     gems?: () => number;
-    /** 購買一張轉職令：扣精元並發道具，成功回傳 true（FATE-07）；沒有購買入口時可不提供 */
+    /** 購買一張轉職令：扣靈玉並發道具，成功回傳 true（FATE-07）；沒有購買入口時可不提供 */
     buyOrder?: () => Promise<boolean>;
 }
 
@@ -180,16 +180,16 @@ export class JobChangeController {
      * 畫面用的扁平 view：key 與 job-change-main.json 的節點 id 一一對應，
      * 形狀與 BondingSetup 相同，可直接交給 applyFlowView。
      */
-    /** 能不能買轉職令：有購買入口、且精元足夠。 */
+    /** 能不能買轉職令：有購買入口、且靈玉足夠。 */
     public canBuyOrder(): boolean {
         if (!this._deps.buyOrder || !this._deps.gems) return false;
         return canAffordOffer(JOB_CHANGE_ORDER_OFFER, this._deps.gems());
     }
 
-    /** 購買一張轉職令；精元不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
+    /** 購買一張轉職令；靈玉不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
     public async buyOrder(): Promise<boolean> {
         if (!this.canBuyOrder()) {
-            this._notice = '精元不足，無法購買轉職令';
+            this._notice = '靈玉不足，無法購買轉職令';
             return false;
         }
         const ok = await this._deps.buyOrder!();
@@ -229,7 +229,7 @@ export class JobChangeController {
                 btnSubWarriorLabel: pick('Warrior', '追加武官'),
                 btnSubScholarLabel: pick('Scholar', '追加文官'),
                 emptyHint: view.blockedText ?? '',
-                btnBuyOrderLabel: `購買轉職令（精元 ${JOB_CHANGE_ORDER_OFFER.price}）`,
+                btnBuyOrderLabel: `購買轉職令（靈玉 ${JOB_CHANGE_ORDER_OFFER.price}）`,
             },
             actives: {
                 emptyHint: general === null,

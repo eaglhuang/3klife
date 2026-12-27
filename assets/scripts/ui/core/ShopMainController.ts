@@ -1,8 +1,8 @@
 // @spec-source → 經濟系統 §道具定價（ECO-04）；PROG-2-2120
 /**
- * ShopMainController — 百寶閣的精元購買流程（純邏輯，不依賴 cc）。
+ * ShopMainController — 百寶閣的靈玉購買流程（純邏輯，不依賴 cc）。
  *
- * 價格只讀 ITEM_SHOP_OFFERS，不在畫面寫死。精元會直接扣，所以同一列要按兩次才成交。
+ * 價格只讀 ITEM_SHOP_OFFERS，不在畫面寫死。靈玉會直接扣，所以同一列要按兩次才成交。
  * 暫定：黃金、印記、積分三個分頁規格沒有商品，只剩一頁時分頁列沒有意義，整列先隱藏。
  * Unity 對照：像 ShopPresenter，只組 ViewModel 與處理點擊，扣款與發貨交給注入的服務。
  */
@@ -70,13 +70,13 @@ export class ShopMainController {
         const gems = this._deps.gems();
         if (!canAffordOffer(offer, gems)) {
             this._gate.cancel();
-            this._notice = `精元不足：${name}要 ${offer.price}，目前有 ${gems}`;
+            this._notice = `靈玉不足：${name}要 ${offer.price}，目前有 ${gems}`;
             return false;
         }
         const press = this._gate.press(String(index));
         if (press === 'ignored') return false;
         if (press === 'armed') {
-            this._notice = `再按一次，以精元 ${offer.price} 購買${name}`;
+            this._notice = `再按一次，以靈玉 ${offer.price} 購買${name}`;
             return false;
         }
         this._busy = true;
@@ -87,10 +87,10 @@ export class ShopMainController {
             });
             this._notice = bought
                 ? `購得${name}，現有 ${this._deps.owned(offer.itemId)}`
-                : `精元不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
+                : `靈玉不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
             return bought;
         } catch {
-            this._notice = `購買${name}時發生錯誤，請檢查背包與精元`;
+            this._notice = `購買${name}時發生錯誤，請檢查背包與靈玉`;
             return false;
         } finally {
             this._busy = false;
@@ -99,7 +99,7 @@ export class ShopMainController {
 
     public getView(): ShopMainView {
         const texts: Record<string, string> = {
-            shopGemCount: `精元 ${this._deps.gems()}`,
+            shopGemCount: `靈玉 ${this._deps.gems()}`,
             shopNotice: this._notice,
         };
         const enabled: Record<string, boolean> = {};
@@ -107,7 +107,7 @@ export class ShopMainController {
             const effect = OFFER_EFFECT_TEXT[offer.itemId];
             const head = effect ? `${this._nameOf(offer)}（${effect}）` : this._nameOf(offer);
             texts[`shopRow${i}Name`] = `${head}　持有 ${this._deps.owned(offer.itemId)}`;
-            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `精元 ${offer.price}`;
+            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `靈玉 ${offer.price}`;
             enabled[`shopRow${i}`] = !this._busy;
         });
         return { texts, actives: { shopTabRow: false }, enabled };

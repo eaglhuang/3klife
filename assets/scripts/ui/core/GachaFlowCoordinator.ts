@@ -31,7 +31,8 @@ import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayo
 import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
 import { centeredTop } from './GachaFitRules';
 import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
-import { loadGeneralAvatar, loadGeneralPortrait, resolveGachaArtId } from './GeneralAvatarLoader';
+import { resolveGachaArtId, borrowGeneralAvatar, borrowGeneralPortrait } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 import { bindAvatarTalk } from './AvatarTalkBubble';
 import { MissionSceneArt } from '../mission/MissionScreenBase';
 import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
@@ -965,7 +966,7 @@ export class GachaFlowCoordinator {
         const id = this._portraitBatch.topId;
         this._confirmDialog = openTenConfirm(stage.parent, {
             model, onYes,
-            face: resolveGachaArtId(id).then((artId) => loadGeneralAvatar(artId)),
+            face: resolveGachaArtId(id).then((artId) => borrowGeneralAvatar(artId)),
         });
     }
 
@@ -1058,13 +1059,13 @@ export class GachaFlowCoordinator {
             const sprite = portraitNode.getComponent(Sprite)!;
             sprite.enabled = false;
             const entry = results[index];
-            if (!entry) return;
+            if (!entry) { sprite.spriteFrame = null; dropBorrow(portraitNode); return; }
             // 頭像填滿名牌以上的卡面（名牌高度直式橫式不同，讀節點）：寬度扣掉外框，高度到名牌上緣；圖是方的，載入後置中裁成同比例，不拉伸
             const width = cardBox.width - 12;
             const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
-            void resolveGachaArtId(entry.general.id).then((artId) => (artId === entry.general.id ? loadGeneralAvatar(entry.general.id) : loadGeneralAvatar(artId))).then((frame) => {
+            void borrowInto(portraitNode, async () => borrowGeneralAvatar(await resolveGachaArtId(entry.general.id))).then((frame) => {
                 if (seq !== this._cardPortraitSeq || !sprite.isValid || !frame) return;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.trim = false;
@@ -1089,7 +1090,10 @@ export class GachaFlowCoordinator {
         // 新立繪載完前先藏起來：不讓版面預設圖或上一位冒充這次的主角
         const seq = ++this._heroPortraitSeq;
         sprite.enabled = false;
-        void resolveGachaArtId(generalId).then((artId) => loadGeneralPortrait(artId).then((frame) => frame ?? loadGeneralAvatar(artId))).then((frame) => {
+        void borrowInto(sprite.node, async () => {
+            const artId = await resolveGachaArtId(generalId);
+            return (await borrowGeneralPortrait(artId)) ?? borrowGeneralAvatar(artId);
+        }).then((frame) => {
             if (seq !== this._heroPortraitSeq || !sprite.isValid || !frame) return;
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.trim = false;

@@ -22,6 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
@@ -6401,6 +6402,11 @@ export class GameSession implements AcademyRecordPort {
         return worldTableOn() ? this._lordWorldEvents : [];
     }
 
+    /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
+    public peekLordWorldWars(): readonly WorldWar[] {
+        return worldTableOn() ? this._worldSave.worldWars ?? [] : [];
+    }
+
     /** 戰事紀錄（戰報查各回合折損用）；只讀 */
     public peekLordWorldWar(warId: string): WorldWar | undefined {
         return worldTableOn() ? this._worldSave.worldWars?.find((w) => w.warId === warId) : undefined;
@@ -10039,12 +10045,27 @@ export class GameSession implements AcademyRecordPort {
         const drops = this._extremeTask.rewards;
         if (drops.length === 0) return [];
         this._extremeTask = { ...this._extremeTask, rewards: [] };
+        // 黃金入帳會觸發存檔，所以放最後：存檔裡待領清單已清空時，糧草與道具一定也進帳了
+        const claimed: ExtremeTaskDrop[] = [];
         for (const drop of drops) {
-            if (drop.kind === 'gold') grantGold(drop.amount);
-            else await this.addItem(drop.itemId, drop.count, 'DROP');
+            if (drop.kind === 'gold') continue;
+            if (drop.kind === 'item') {
+                await this.addItem(drop.itemId, drop.count, 'DROP');
+                claimed.push({ ...drop });
+                continue;
+            }
+            // 糧草照勝利獎勵的規矩：超過糧倉上限的部分不入帳；回傳實收量給畫面提示
+            const added = Math.max(0, Math.min(this._military.foodCap, this._military.food + drop.amount) - this._military.food);
+            this._military = { ...this._military, food: this._military.food + added };
+            claimed.push({ kind: 'grain', amount: added });
+        }
+        for (const drop of drops) {
+            if (drop.kind !== 'gold') continue;
+            grantGold(drop.amount);
+            claimed.unshift({ ...drop });
         }
         if (this._autoSave && this._save) await this.save();
-        return drops.map((drop) => ({ ...drop }));
+        return claimed;
     }
 
     /** 戰鬥結算時收尾進行中的極限戰：通關抽一次掉落，其他結果只清狀態；別的關卡不影響。 */
@@ -10054,7 +10075,7 @@ export class GameSession implements AcademyRecordPort {
         const rewards = [...this._extremeTask.rewards];
         if (result === 'player-win') {
             // 另開序列，不消耗主亂數，既有結算的結果不受影響
-            rewards.push(rollExtremeTaskDrop(remarkRandomOf(`extreme|${this._extremeTask.weekIndex}|${this._extremeTask.attempts}|${active}`)));
+            rewards.push(...rollExtremeTaskDrop(remarkRandomOf(`extreme|${this._extremeTask.weekIndex}|${this._extremeTask.attempts}|${active}`)));
         }
         this._extremeTask = { ...this._extremeTask, activeStageId: null, rewards };
     }
@@ -12126,7 +12147,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._offlineInteractionLog.length > 0) fields.offlineInteractionLog = this._offlineInteractionLog.slice();
         if (this._sandtableUnlockHistory.length > 0) fields.sandtableUnlockHistory = [...this._sandtableUnlockHistory];
         if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
-        if (this._lastBattleClaimId !== null) fields.lastBattleClaimId = this._lastBattleClaimId;
+        if (this._lastBattleClaimId !== null && battleResumeEnabled()) fields.lastBattleClaimId = this._lastBattleClaimId;
         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
         if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;
         if (!isAmiTutorSaveEmpty(this._amiTutor)) fields.amiTutor = { ...this._amiTutor };

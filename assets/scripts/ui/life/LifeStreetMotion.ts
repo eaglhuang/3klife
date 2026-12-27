@@ -50,6 +50,8 @@ export interface MotionField {
     y1: number;
     /** 某個腳位的身寬 */
     bodyW: (footY: number) => number;
+    /** 腳位前後差到這麼多就不算擠（上下完全錯開）；沒給只看左右 */
+    depth?: number;
     /** 店門口的 x */
     doors: readonly number[];
     /** 目前畫面看得到的左右界 */
@@ -67,12 +69,12 @@ function inKeepOut(field: MotionField, x: number): boolean {
 }
 
 /** 玩家大街（直式走整條寬街；橫式避開頭像欄與按鈕列）的走動場地 */
-export function streetMotionField(layout: StreetLayout, viewW: number, viewH: number, panX: number): MotionField {
+export function streetMotionField(layout: StreetLayout, viewW: number, viewH: number, panX: number, camK = 1): MotionField {
     const portrait = viewH > viewW;
     const g = layout.ground;
     const bodyW = (y: number): number => streetBodyWidth(viewH, portrait, y);
     const half = bodyW(g.y) / 2;
-    const land = portrait ? null : landscapeSpreadBounds(viewW, viewH);
+    const land = portrait ? null : landscapeSpreadBounds(camK > 1 ? g.w : viewW, viewH);
     return {
         x0: land ? land.xMin : g.x + half,
         x1: land ? land.xMax : g.x + g.w - half,
@@ -80,8 +82,8 @@ export function streetMotionField(layout: StreetLayout, viewW: number, viewH: nu
         y1: g.y + g.h,
         bodyW,
         doors: layout.cells.map((c) => c.cell.x + c.cell.w / 2),
-        viewL: -viewW / 2 - panX,
-        viewR: viewW / 2 - panX,
+        viewL: (-viewW / 2 - panX) / camK,
+        viewR: (viewW / 2 - panX) / camK,
     };
 }
 
@@ -121,6 +123,7 @@ function claimOf(p: MotionPerson): { x: number; y: number } {
 
 /** 兩點之間扣掉一個身寬後的餘裕；負數＝太擠 */
 export function clearance(field: MotionField, ax: number, ay: number, bx: number, by: number): number {
+    if (field.depth !== undefined && Math.abs(ay - by) >= field.depth) return Math.abs(ax - bx);
     return Math.abs(ax - bx) - (field.bodyW(ay) + field.bodyW(by)) / 2;
 }
 

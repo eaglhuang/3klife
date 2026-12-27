@@ -18,7 +18,8 @@
  * 金與金發光在小尺寸的分辨度尚未目視確認。
  */
 import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import {
     AVATAR_FRAME_TABLE,
@@ -153,9 +154,14 @@ export class AvatarFrame {
         this._face.color = shade('#ffffff', dim);
         const id = view.generalId;
         this._mask.active = !!id && id === this._shownId;
+        if (!id) {
+            this._shownId = null;
+            this._face.spriteFrame = null;
+            dropBorrow(this._face.node);
+        }
         if (!id || id === this._shownId) return;
         this._shownId = null;
-        void loadGeneralAvatar(id, true, view.gender).then((frame) => {
+        void borrowInto(this._face.node, () => borrowGeneralAvatar(id, true, view.gender)).then((frame) => {
             if (!frame || !this.node.isValid || seq !== this._seq) return;
             this._face.spriteFrame = frame;
             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);
@@ -185,6 +191,7 @@ export class AvatarFrame {
         this._seq += 1;
         this._shownId = null;
         this._face.spriteFrame = null;
+        dropBorrow(this._face.node);
         this._mask.active = false;
         this.setTap(null);
     }

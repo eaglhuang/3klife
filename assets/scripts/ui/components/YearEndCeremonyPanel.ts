@@ -28,7 +28,8 @@ import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntr
 import { CEREMONY_RIBBON_COUNT, planRelay, planRibbons, relayTriggerRank, type RelayKind, type RelayStep } from '../../core/systems/CeremonyHype';
 import { CeremonyRibbonPool } from './CeremonyRibbonPool';
 import type { ThemeService } from '../core/ThemeService';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import type { NameTagStyle } from '../core/GeneralNameTagModel';
 import { applyGeneralNameTag, hideGeneralNameTag } from './GeneralNameTag';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
@@ -337,7 +338,7 @@ export class YearEndCeremonyPanel extends Component {
             this._view = new CeremonyPodiumView(this.stageNode, {
                 font: this.dialogueLabel?.font instanceof Font ? this.dialogueLabel.font : null,
                 t: (key, ...args) => this._t(key, ...args),
-                loadAvatar: (id, gender) => loadGeneralAvatar(id || 'ceremony-guest', true, gender),
+                borrowAvatar: (id, gender) => borrowGeneralAvatar(id || 'ceremony-guest', true, gender),
                 onTapWinner: (rank) => this.winnerSpeech(rank),
                 onTapStage: () => this.tapStage(),
             });
@@ -499,7 +500,7 @@ export class YearEndCeremonyPanel extends Component {
             slot.node.setPosition(slot.baseX, 0, 0);
             const sprite = slot.node.getComponent(Sprite);
             if (sprite) sprite.spriteFrame = null;
-            void loadGeneralAvatar(members[i].generalId, true, members[i].gender).then((frame) => {
+            void borrowInto(slot.node, () => borrowGeneralAvatar(members[i].generalId, true, members[i].gender)).then((frame) => {
                 if (!frame || !slot.node.isValid || seq !== this._crowdLoadSeq || !sprite) return;
                 // 先鎖 CUSTOM 再換圖，免得節點被撐成原圖大小
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;

@@ -11,7 +11,10 @@ import { streetGiftScreen, type StreetGiftView } from '../../coreux/StreetTalkLa
 import { UxPage } from '../../coreux/UxPage';
 import { onceGiftSender, type LifeGiftResult } from '../LifeGiftSettle';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
-import { dressTalkButtons } from './LifeStreetStory';
+import { talkPlateOf } from '../../coreux/StreetTalkLayout';
+import type { UxFrame } from '../../coreux/UxDraw';
+import type { UxItem } from '../../coreux/UxDraw';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../../core/systems/AdultGate';
@@ -128,4 +131,14 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
     page.render();
     unsubLocale = services().i18n.onLocaleChanged(() => { if (page.node.isValid) page.render(); });
     return { node: page.node, close };
+}
+
+/** UxPainter 畫完後把按鈕換成既有白瓷／藍釉（節點順序＝清單順序） */
+function dressTalkButtons(painter: Node, _frame: UxFrame, items: readonly UxItem[]): void {
+    items.forEach((item, i) => {
+        const node = painter.children[i];
+        if (item.k !== 'button' || !node) return;
+        const plate = talkPlateOf(item.name);
+        MaterialPlate.attach(node, { material: 'porcelain', ...plate });
+    });
 }

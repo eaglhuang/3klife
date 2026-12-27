@@ -3,7 +3,7 @@
  * ExtremeTaskBoard — 天下征鋒：每週挑戰次數、挑戰令、待領獎勵（純邏輯，不依賴 cc）。
  *
  * - 每週免費 3 次；用完後每張「極限挑戰令」換 1 次。
- * - 開戰就扣次數，輸了不退。通關才抽一次 rollExtremeTaskDrop，獎勵進待領清單。
+ * - 開戰就扣次數，輸了不退。通關才抽一次 rollExtremeTaskDrop（可能多筆），獎勵進待領清單。
  *
  * 暫定：每週一 00:00（UTC+8）刷新；BOSS 依週次輪替；挑戰令取得管道未定。
  * Unity 對照：像一個存在存檔裡的 Weekly Quota Model，戰鬥與發獎由 GameSession 串接。
@@ -78,8 +78,8 @@ export function startExtremeTask(state: Readonly<ExtremeTaskState>, nowMs: numbe
 function normalizeDrop(value: unknown): ExtremeTaskDrop | null {
     if (typeof value !== 'object' || value === null) return null;
     const raw = value as { kind?: unknown; amount?: unknown; itemId?: unknown };
-    if (raw.kind === 'gold' && typeof raw.amount === 'number' && Number.isFinite(raw.amount) && raw.amount > 0) {
-        return { kind: 'gold', amount: Math.floor(raw.amount) };
+    if ((raw.kind === 'gold' || raw.kind === 'grain') && typeof raw.amount === 'number' && Number.isFinite(raw.amount) && raw.amount > 0) {
+        return { kind: raw.kind, amount: Math.floor(raw.amount) };
     }
     if (raw.kind === 'item' && typeof raw.itemId === 'string' && raw.itemId.length > 0) {
         return { kind: 'item', itemId: raw.itemId, count: 1 };

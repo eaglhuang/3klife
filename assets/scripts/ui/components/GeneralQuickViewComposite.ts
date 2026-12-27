@@ -16,7 +16,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import type { GeneralQuickViewData } from './GeneralQuickViewTexts';
 import { generalQuickViewTexts } from './GeneralQuickViewTexts';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 
 const { ccclass } = _decorator;
@@ -50,6 +51,9 @@ export class GeneralQuickViewComposite extends CompositePanel {
     public hide(): void {
         this._data = null;
         this._apply();
+        this._portraitSeq++;
+        const sprite = this._templateBinder?.getSprite(PORTRAIT_ID);
+        if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
     }
 
     public get isVisible(): boolean { return this._data !== null && this._templateBinder !== null; }
@@ -88,7 +92,7 @@ export class GeneralQuickViewComposite extends CompositePanel {
         if (!sprite || !generalId) return;
         const seq = ++this._portraitSeq;
         bindAvatarTalk(sprite.node, generalId);
-        const frame = await loadGeneralAvatar(generalId).catch(() => null);
+        const frame = await borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).catch(() => null);
         if (seq !== this._portraitSeq || !frame || !sprite.isValid) return;
         sprite.spriteFrame = frame;
     }

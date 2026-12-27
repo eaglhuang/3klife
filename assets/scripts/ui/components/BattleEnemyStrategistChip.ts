@@ -13,7 +13,8 @@ import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { DEFAULT_BATTLE_SUPPORT_ROW, clipTextToWidth, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import { designToScreenScale, enemyChipExtraHit } from '../core/TouchTargetMin';
 
 const { ccclass } = _decorator;
@@ -114,7 +115,7 @@ export class BattleEnemyStrategistChip extends Component {
         if (this._avatarId === id && this._avatar!.spriteFrame) return;
         this._avatarId = id;
         const seq = ++this._seq;
-        void loadGeneralAvatar(id).then((frame) => {
+        void borrowInto(this._avatar!.node, () => borrowGeneralAvatar(id)).then((frame) => {
             if (seq !== this._seq || !frame || !this._avatar?.isValid) return;
             this._avatar.spriteFrame = frame;
         }).catch(() => undefined);

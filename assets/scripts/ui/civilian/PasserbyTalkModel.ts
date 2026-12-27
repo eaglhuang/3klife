@@ -98,5 +98,14 @@ export function placeBubble(speaker: TalkRect, size: { w: number; h: number }, v
             if (!avoid.some((a) => rectsOverlap(a, r))) return r;
         }
     }
+    // 上方沒位置就換到腳下
+    const under = speaker.y - gap - size.h;
+    if (under >= view.y && under + size.h <= view.y + view.h) {
+        for (const shift of [0, -0.2, 0.2, -0.4, 0.4]) {
+            const x = Math.min(view.x + view.w - size.w, Math.max(view.x, cx - size.w / 2 + shift * size.w));
+            const r = { x, y: under, w: size.w, h: size.h };
+            if (!avoid.some((a) => rectsOverlap(a, r))) return r;
+        }
+    }
     return null;
 }

@@ -266,6 +266,14 @@ export class ResourceManager {
             return;
           }
 
+          // Another caller finished first: share that frame so its release still matches
+          const shared = this.singleSpriteFrameCache.get(cacheKey);
+          if (shared) {
+            this.retainSingleSpriteFrame(cacheKey);
+            resolve(shared);
+            return;
+          }
+
           const frame = new SpriteFrame();
           frame.packable = false;
           const width = Math.max(1, (textureAsset as any).width ?? 0);
@@ -299,7 +307,8 @@ export class ResourceManager {
             return;
           }
 
-          asset.addRef();
+          // The cache holds one engine ref no matter how many loads were in flight
+          if (this.singleSpriteFrameCache.get(cacheKey) !== asset) asset.addRef();
           this.singleSpriteFrameCache.set(cacheKey, asset);
           this.retainSingleSpriteFrame(cacheKey);
           this.memoryManager?.notifyLoaded(cacheKey, 'resources', 'SpriteFrame');

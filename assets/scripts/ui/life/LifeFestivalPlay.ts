@@ -4,6 +4,7 @@
  * 元宵猜燈謎、上巳追花瓣、春耕逛三攤。不給獎勵與好感、不存檔。
  * 燈謎用題庫（festival-riddles-30.json）；圖示湊得齊的題滿 10 題才換新，不足時用表情舊題。
  */
+import { unitOf } from './LifeFindButtonLayout';
 import type { CityEmote } from './LifeCityQHeadModel';
 import type { LifeFestivalId } from './LifeFestival';
 import { MINI_BEAT_SEC } from './LifeMiniModel';
@@ -151,16 +152,15 @@ export const FESTIVAL_RESULT_SEC = 1.5;
 
 export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
 
-/** 節慶入口鈕（右下、拇指好按）：直拿在信封左邊同一排（中段是人群，上面放不下）；橫拿在信封正上方（左邊是人群） */
+/** 節慶入口鈕（右下、拇指好按）：直拿橫拿都在信封正上方，右側直排（跳過鈕再疊在上面） */
 export function festivalEntryRect(w: number, h: number, bottom: number, mail: FestivalPlayRect | null): FestivalPlayRect {
     const short = Math.min(w, h);
     const portrait = h > w;
-    const size = short * (portrait ? 0.17 : 0.18);
-    const gap = short * 0.02;
+    // 直拿縮到 60 CSS px、間距 6：入口鈕頂端要低於人物名牌
+    const size = short * (portrait ? 0.155 : 0.18);
+    const gap = (portrait ? 6 : 8) * unitOf(w, h);
     if (!mail) return { x: w / 2 - size * 1.1, y: bottom + size * 1.3, w: size, h: size };
-    return portrait
-        ? { x: mail.x - gap - size, y: mail.y, w: size, h: size }
-        : { x: mail.x + mail.w - size, y: mail.y + mail.h + gap, w: size, h: size };
+    return { x: mail.x + mail.w - size, y: mail.y + mail.h + gap, w: size, h: size };
 }
 
 /** 謎面、花瓣與結果圖示放在畫面中央偏上（讓開中段的人與下方按鈕） */

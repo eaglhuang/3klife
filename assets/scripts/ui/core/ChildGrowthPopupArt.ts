@@ -9,7 +9,8 @@ import { Color, Graphics, Mask, Node, Sprite, SpriteFrame, UITransform } from 'c
 import { services } from '../../core/managers/ServiceLoader';
 import type { ChildGrowthPopupView } from './ChildGrowthPopupController';
 import type { GrowthIcon } from './ChildGrowthPopupIcons';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowGeneralAvatar } from './GeneralAvatarLoader';
+import { borrowInto } from './AvatarBorrows';
 import type { UITemplateBinder } from './UITemplateBinder';
 
 const STAT_ICON: Partial<Record<GrowthIcon, string>> = {
@@ -152,7 +153,7 @@ function paintAvatar(holder: Node | null | undefined, generalId: string): void {
     disc(child(holder, 'Ring', size), size / 2);
     const clip = child(holder, 'Clip', size - 12);
     if (!clip.getComponent(Mask)) clip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
-    setSprite(clip, generalId, size - 12, () => loadGeneralAvatar(generalId), true);
+    setSprite(clip, generalId, size - 12, () => borrowInto(clip, () => borrowGeneralAvatar(generalId)), true);
 }
 
 export function paintChildGrowthArt(binder: UITemplateBinder, art: ChildGrowthPopupView['art']): void {

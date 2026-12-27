@@ -83,10 +83,11 @@ export class LeadSelectController<H extends MentorHoldingsHostLike> {
             const id = row?.id ?? null;
             void import('./GeneralAvatarLoader').then(async (m) => {
                 const { Sprite } = await import('cc');
+                const { borrowInto, dropBorrow } = await import('./AvatarBorrows');
                 const sprite = node.getComponent(Sprite) as { spriteFrame: unknown } | null;
                 if (!sprite) return;
-                if (!id) { sprite.spriteFrame = null; return; }
-                const frame = await m.loadGeneralAvatar(id);
+                if (!id) { sprite.spriteFrame = null; dropBorrow(node as never); return; }
+                const frame = await borrowInto(node as never, () => m.borrowGeneralAvatar(id));
                 // 換頁後格子已換人就不貼，避免貼錯頭像
                 if (frame && this._view().rows[slot]?.id === id) sprite.spriteFrame = frame;
             }).catch(() => undefined);

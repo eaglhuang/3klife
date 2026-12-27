@@ -246,7 +246,8 @@ export class AmbientWeatherLayer extends Component {
         }
         // Stroke first: the fill covers the inner half of the edge.
         if (this._bright) {
-            this._useEdge(g, AMBIENT_CONFIG.outline.width * 2);
+            // 雪花小而柔：描邊只留細細一圈
+            this._useEdge(g, AMBIENT_CONFIG.outline.width * (kind === 'snow' ? 1 : 2));
             g.stroke();
         }
         g.fill();

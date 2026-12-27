@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { connectAmiPresence } from '../systems/AmiPresence';
-import { DEV } from 'cc/env';
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
+import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
 import { Node, sys } from "cc";

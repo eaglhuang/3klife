@@ -21,7 +21,7 @@ import {
 } from '../../core/fun/FunStageLines';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from './FunToddlerBarkView';
-import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
 import { rewordFateLore } from '../../core/config/FateLoreVisibility';
 
@@ -59,13 +59,13 @@ function stageGeneral(id: string): StageGeneral | null {
 }
 
 /** 說話者大圖：半身像 → 立繪裁上半身 → 大頭照 */
-async function loadSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
-    const bust = await loadGeneralBust(id);
-    if (bust) return { frame: bust, kind: 'bust' };
-    const portrait = await loadGeneralPortrait(id);
-    if (portrait) return { frame: portrait, kind: 'portrait' };
-    const avatar = await loadGeneralAvatar(id, true);
-    return avatar ? { frame: avatar, kind: 'avatar' } : null;
+async function borrowSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
+    const bust = await borrowGeneralBust(id);
+    if (bust) return { ...bust, kind: 'bust' };
+    const portrait = await borrowGeneralPortrait(id);
+    if (portrait) return { ...portrait, kind: 'portrait' };
+    const avatar = await borrowGeneralAvatar(id, true);
+    return avatar ? { ...avatar, kind: 'avatar' } : null;
 }
 
 function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beats: FunStageBeat[], onBeat?: (i: number) => void): FunStagePlan {
@@ -73,8 +73,8 @@ function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beat
     return {
         mode, slots, beats, onBeat,
         osPrefix: t.t('fun.os.prefix'), skipLabel: t.t('fun.stage.skip'), tapLabel: t.t('fun.stage.tap'),
-        loadAvatar: (id) => loadGeneralAvatar(id, true),
-        loadSpeaker: loadSpeakerArt,
+        borrowAvatar: (id) => borrowGeneralAvatar(id, true),
+        borrowSpeaker: borrowSpeakerArt,
     };
 }
 

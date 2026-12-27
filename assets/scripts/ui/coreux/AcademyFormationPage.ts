@@ -8,7 +8,8 @@
 import { Node, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { AvatarFrame } from '../components/AvatarFrame';
-import { loadGeneralAvatar, resolveGachaArtId } from '../core/GeneralAvatarLoader';
+import { resolveGachaArtId, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import { academyFormationMobileScreen, type FormationAvatar, type FormationPageData } from './AcademyFormationMobileLayout';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UxPage } from './UxPage';
@@ -101,7 +102,8 @@ export class AcademyFormationPage {
             frame.node.setScale(k, k, 1);
             frame.node.setPosition((a.x + a.size / 2 - this._frameW / 2) * k, (this._frameH / 2 - a.y - a.size / 2) * k, 0);
             void artIdOf(a.info.generalId).then(async (artId) => {
-                if (!await loadGeneralAvatar(artId, false) || seq !== this._seq || !frame.node.isValid) return;
+                // 借著探一下有沒有圖；綁在框節點上，換人或銷毀時還
+                if (!await borrowInto(frame.node, () => borrowGeneralAvatar(artId, false), 'probe') || seq !== this._seq || !frame.node.isValid) return;
                 frame.node.active = true;
                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false, dim: a.dim });
             }).catch(() => undefined);

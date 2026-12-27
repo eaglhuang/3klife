@@ -1,7 +1,9 @@
 /** UiTalkDialog — 把設計稿的對話節點穿成「頭像＋名字＋台詞」的不透明淺底對白框；節點與選項鈕沿用原本的。 */
-import { Color, Graphics, Label, LabelOutline, LabelShadow, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { Color, Graphics, Label, LabelOutline, LabelShadow, Layout, Mask, Node, Sprite, UITransform, Widget } from 'cc';
 import { talkDialogLayout, type TalkBox } from '../../shared/TalkDialogLayout';
 import { uiNode, uiPlace, uiPx } from './UiKitNodes';
+import { borrowInto } from '../core/AvatarBorrows';
+import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
 
 export const UI_TALK_BACK = 'UiTalkBack';
 const PAPER = new Color(253, 247, 232, 255);
@@ -12,7 +14,7 @@ const BODY_INK = new Color(36, 22, 8, 255);
 /** 穿好版面並回傳框的大小（設計單位） */
 export function dressTalkDialog(
     bubble: Node, nameNode: Node, textNode: Node, choiceRow: Node | null, maxWidth: number,
-    text: string, faceKey: string, face: () => Promise<SpriteFrame | null>,
+    text: string, faceKey: string, face: () => Promise<BorrowedPortrait | null>,
 ): { width: number; height: number } {
     const withChoices = !!choiceRow?.active;
     const box = talkDialogLayout(maxWidth, uiPx(1), text, withChoices);
@@ -48,7 +50,7 @@ export function dressTalkDialog(
     sprite.spriteFrame = null;
     // 晚到的圖不可蓋掉下一位
     (clip as Node & { faceKey?: string }).faceKey = faceKey;
-    void face().then((frame) => {
+    void borrowInto(clip, face).then((frame) => {
         if (!frame || !clip!.isValid || (clip as Node & { faceKey?: string }).faceKey !== faceKey) return;
         sprite.spriteFrame = frame;
         const size = frame.originalSize;

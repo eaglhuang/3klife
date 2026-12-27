@@ -4,8 +4,8 @@
  *
  * 一頁看完全部商品（最多 6 格）；點一格只是選中，右邊看說明，按「買 1 個」跳一次確認，
  * 確認「買下來」才扣錢發貨（取代舊畫面「同一列按兩次」）。
- * 錢不夠：金鈕灰掉寫「精元不夠」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
- * 貨幣名稱先沿用舊畫面「精元」（使用者之後統一）。
+ * 錢不夠：金鈕灰掉寫「靈玉不夠」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
+ * 貨幣（gems）一律叫「靈玉」；舊鍵的譯文是舊名稱，所以含貨幣名的句子改用 shopChoose.jade.* 鍵。
  *
  * texts / actives / enabled 的 key 等於 shop-choose-main(.portrait).json 節點 id（測試逐一比對）。
  */
@@ -47,6 +47,17 @@ export function itemGlyph(itemId: string): string {
     if (itemId === ITEM_JOB_CHANGE_ORDER) return '職';
     if (itemId === ITEM_LONGEVITY_PILL) return '壽';
     return '補';
+}
+
+/** shopChoose.jade.* 譯好前：非繁中先用舊鍵的譯文，繁中用內建的「靈玉」 */
+export function shopChooseTranslator(i18n: { t(key: string): string; readonly currentLocale: string }): (key: string, fallback: string) => string {
+    return (key, fallback) => {
+        const text = i18n.t(key);
+        if (text && text !== key) return text;
+        const old = key.replace('.jade.', '.');
+        const prior = old !== key && i18n.currentLocale !== 'zh-TW' ? i18n.t(old) : old;
+        return prior && prior !== old ? prior : fallback;
+    };
 }
 
 export class ShopChooseController {
@@ -118,10 +129,10 @@ export class ShopChooseController {
             const bought = await purchaseShopOffer(offer, 1, wallet, async (id, q) => { await this._deps.grant(id, q); });
             this._notice = bought
                 ? this._t('shopChoose.bought', '買了{0}，手上有 {1} 個', name, this._deps.owned(offer.itemId))
-                : this._t('shopChoose.short', '精元不夠，沒有買成');
+                : this._t('shopChoose.jade.short', '靈玉不夠，沒有買成');
             return bought;
         } catch {
-            this._notice = this._t('shopChoose.error', '買{0}時出了問題，請看背包和精元', name);
+            this._notice = this._t('shopChoose.jade.error', '買{0}時出了問題，請看背包和靈玉', name);
             return false;
         } finally {
             this._busy = false;
@@ -135,7 +146,7 @@ export class ShopChooseController {
         const texts: Record<string, string> = {
             shopTitle: this._t('ui.lobby.shop', '商城'),
             btnShopBackLabel: this._t('life.panel.backToLobby', '回大廳'),
-            shopGem: this._t('shopChoose.price', '精元 {0}', gems),
+            shopGem: this._t('shopChoose.jade.price', '靈玉 {0}', gems),
             shopNotice: this._notice,
             shopDetailName: '',
             shopDetailOwned: '',
@@ -164,7 +175,7 @@ export class ShopChooseController {
             enabled[`btnShopTile${i}`] = !!o && !this._confirming && !this._busy;
             texts[`shopTileIcon${i}Glyph`] = o ? itemGlyph(o.itemId) : '';
             texts[`shopTileName${i}`] = o ? this._nameOf(o) : '';
-            texts[`shopTilePrice${i}`] = o ? this._t('shopChoose.price', '精元 {0}', o.price) : '';
+            texts[`shopTilePrice${i}`] = o ? this._t('shopChoose.jade.price', '靈玉 {0}', o.price) : '';
         }
         if (!offer) texts.shopNotice = this._t('shopChoose.tab.empty', '這一頁還沒有商品');
         if (offer) {
@@ -175,16 +186,16 @@ export class ShopChooseController {
             texts.shopConfirmIconGlyph = itemGlyph(offer.itemId);
             texts.shopDetailOwned = this._t('shopChoose.owned', '手上有 {0} 個', this._deps.owned(offer.itemId));
             texts.shopDetailEffect = OFFER_EFFECT_TEXT[offer.itemId] ?? '';
-            texts.shopBuyPrice = this._t('shopChoose.price', '精元 {0}', offer.price);
+            texts.shopBuyPrice = this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
             enabled.btnShopBuy = affordable && !this._confirming && !this._busy;
             if (!affordable) {
-                texts.shopBuyLabel = this._t('shopChoose.cant', '精元不夠');
-                texts.shopShortage = this._t('shopChoose.lack', '還差精元 {0}', offer.price - gems);
+                texts.shopBuyLabel = this._t('shopChoose.jade.cant', '靈玉不夠');
+                texts.shopShortage = this._t('shopChoose.jade.lack', '還差靈玉 {0}', offer.price - gems);
                 actives.shopShortage = true;
             }
             if (this._confirming) {
                 texts.shopConfirmTitle = this._t('shopChoose.ask', '買 1 個{0}？', name);
-                texts.shopConfirmText = this._t('shopChoose.after', '花掉精元 {0}，買完剩 {1}。', offer.price, gems - offer.price);
+                texts.shopConfirmText = this._t('shopChoose.jade.after', '花掉靈玉 {0}，買完剩 {1}。', offer.price, gems - offer.price);
             }
         }
         return { selected: this._selected, confirming: this._confirming, texts, actives, enabled };

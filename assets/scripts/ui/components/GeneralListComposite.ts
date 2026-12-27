@@ -26,7 +26,8 @@ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResul
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { sortGenerals } from '../core/GeneralListSort';
 import {
     battleCapNoteLayout, generalListTops, rosterAnchorIndex, rosterCardSpot, rosterChipWidth, rosterColumns, rosterGridHeight, rosterStatCell,
@@ -406,6 +407,7 @@ export class GeneralListComposite extends CompositePanel {
         this._retirementFlow.cancel();
         this.playExitTransition(this.node, undefined, () => {
             this.node.active = false;
+            this._avatarRows.forEach((entry) => this._dropRowAvatar(entry));
         });
     }
 
@@ -595,19 +597,30 @@ export class GeneralListComposite extends CompositePanel {
         const columns = rosterColumns(this._portrait);
         const first = Math.max(0, Math.floor(offset / pitch) - AVATAR_PRELOAD_ROWS) * columns;
         const last = (Math.ceil((offset + height) / pitch) + AVATAR_PRELOAD_ROWS) * columns;
+        // 捲出視窗的列還掉頭像，捲回來再載
+        this._avatarRows.forEach((entry, i) => { if (i < first || i >= last) this._dropRowAvatar(entry); });
         for (const entry of this._avatarRows.slice(first, last)) {
             if (entry.requested) continue;
             entry.requested = true;
             const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
             if (!sprite) continue;
             bindAvatarTalk(sprite.node, entry.generalId);
-            void loadGeneralAvatar(entry.generalId).then((frame) => {
+            void borrowInto(sprite.node, () => borrowGeneralAvatar(entry.generalId)).then((frame) => {
                 if (!frame || !sprite.isValid) return;
                 sprite.trim = false;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.spriteFrame = frame;
             });
         }
+    }
+
+    private _dropRowAvatar(entry: { row: Node; requested: boolean }): void {
+        if (!entry.requested) return;
+        entry.requested = false;
+        const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
+        if (!sprite) return;
+        sprite.spriteFrame = null;
+        dropBorrow(sprite.node);
     }
 
     /** 一列佔的高度（含列距），用實際尺寸算 */
