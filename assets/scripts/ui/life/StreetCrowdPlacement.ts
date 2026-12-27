@@ -41,6 +41,15 @@ export function roadSpots(portrait: boolean, worldW: number, viewH: number): Cro
     return (portrait ? ROAD_POINTS_PORTRAIT : ROAD_POINTS_LANDSCAPE).map((p) => ({ x: fit.x + p[0] * fit.k, y: fit.y + p[1] * fit.k }));
 }
 
+/** 直版狗站得到的最高路面（地圖單位）：再上去是客棧門前與水池 */
+export const DOG_ROAD_TOP_PORTRAIT = 520;
+
+/** 狗能不能站這個落點（世界座標）；橫版路面點都可以 */
+export function dogRoadFilter(portrait: boolean, worldW: number, viewH: number): (p: CrowdSpot) => boolean {
+    const fit = longStreetFit(worldW, viewH);
+    return (p) => !portrait || p.y <= fit.y + DOG_ROAD_TOP_PORTRAIT * fit.k;
+}
+
 /** 左右走動量（占直徑） */
 export const CROWD_ROAM_REL = 0.15;
 /** 彈跳時頭頂多出的高度（占直徑） */
@@ -81,16 +90,16 @@ export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
  * 路面點分配（純函式）：先留下無名路人的保留名額，街坊最多占到「點數－保留」，狗排在街坊之後，剩下的才給路人。
  * 路面點不夠時也先留路人名額；點數連保留都不夠，狗就不上場、路人拿剩下的。
  */
-export function splitCrowdSpots(spots: readonly CrowdSpot[], residents: number, reserve: number): { residents: CrowdSpot[]; dog: CrowdSpot | null; passerby: CrowdSpot[] } {
+export function splitCrowdSpots(spots: readonly CrowdSpot[], residents: number, reserve: number, dogOk: (p: CrowdSpot) => boolean = () => true): { residents: CrowdSpot[]; dog: CrowdSpot | null; passerby: CrowdSpot[] } {
     const free = Math.max(0, spots.length - reserve);
     const rCount = Math.max(0, Math.min(residents, free - 1));
-    const hasDog = free - rCount >= 1;
-    const dogAt = rCount;
-    const from = hasDog ? rCount + 1 : rCount;
+    // 狗只挑 dogOk 的石板路點；沒有就不上場
+    const rest = spots.slice(rCount);
+    const dogAt = free - rCount >= 1 ? rest.findIndex(dogOk) : -1;
     return {
         residents: spots.slice(0, rCount),
-        dog: hasDog ? spots[dogAt] : null,
-        passerby: spots.slice(from),
+        dog: dogAt >= 0 ? rest[dogAt] : null,
+        passerby: rest.filter((_, i) => i !== dogAt),
     };
 }
 

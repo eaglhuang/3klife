@@ -294,7 +294,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, splitCrowdSpots } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, dogRoadFilter, splitCrowdSpots } from '../StreetCrowdPlacement';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -3594,7 +3594,7 @@ export class LifeProtoScene extends Component {
         });
         const roam = d * CROWD_ROAM_REL;
         // 順序：街坊、狗、路人；路人保留名額先扣下，街坊與狗不可占走
-        const part = splitCrowdSpots(spots, residents, passerbyReserve(this.w, this.h));
+        const part = splitCrowdSpots(spots, residents, passerbyReserve(this.w, this.h), dogRoadFilter(portrait, worldW, this.h));
         this.residents?.placeAt(part.residents, d, roam, part.dog);
         this.civilians?.placeAt(part.passerby, d, roam);
     }
