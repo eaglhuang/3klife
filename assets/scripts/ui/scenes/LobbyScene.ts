@@ -10010,7 +10010,7 @@ export class LobbyScene extends Component {
             if (services().session.pendingSeasonEvent) lobbyPopupBudget.force('seasonEvent');
             // 第一年跨年那一串已有歲末卡與年度總結，收入只出提示
             if (!wrapOn) {
-                const quiet = (!!incomeNotice || !!missionNotice) && ((lobbyPopupBudget.active && advance.current.season === 1) || !lobbyPopupBudget.take('seasonIncome'));
+                const quiet = (!!incomeNotice || !!missionNotice) && ((lobbyPopupBudget.active && advance.current.currentSeason === 1) || !lobbyPopupBudget.take('seasonIncome'));
                 if (quiet) this._showToast(services().i18n.tr('ui.first_year.reward_quiet', '本次獎勵已入帳'));
                 else void this._eventModals.reward(incomeNotice, missionNotice);
             }
