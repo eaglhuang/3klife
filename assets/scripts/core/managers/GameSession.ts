@@ -22,6 +22,8 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { withSavesHeld } from '../systems/SavesHeld';
+import { coalesceSave } from '../systems/CoalesceSave';
 import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
@@ -2353,8 +2355,13 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+    private readonly _queueSilverSave = coalesceSave(() => {
+        if (this._save) this._saveQuietly();
+    });
+
     private _savedSilver(changed: boolean): boolean {
-        if (changed && this._autoSave && this._save) this._saveQuietly();
+        // 扣款常先於效果：延到這個動作做完再寫（微任務，切背景／關頁事件之前就會執行）
+        if (changed && this._autoSave && this._save) this._queueSilverSave();
         return changed;
     }
 
@@ -10207,6 +10214,11 @@ export class GameSession implements AcademyRecordPort {
     public async claimExtremeTaskRewards(grantGold: (amount: number) => void): Promise<ExtremeTaskDrop[]> {
         const drops = this._extremeTask.rewards;
         if (drops.length === 0) return [];
+        // 道具逐件入庫會各自存檔：整段壓住，領到一半關掉就整筆沒領
+        return withSavesHeld(this, () => this._grantExtremeTaskRewards(drops, grantGold));
+    }
+
+    private async _grantExtremeTaskRewards(drops: ExtremeTaskDrop[], grantGold: (amount: number) => void): Promise<ExtremeTaskDrop[]> {
         this._extremeTask = { ...this._extremeTask, rewards: [] };
         // 黃金入帳會觸發存檔，所以放最後：存檔裡待領清單已清空時，糧草與道具一定也進帳了
         const claimed: ExtremeTaskDrop[] = [];
@@ -10747,6 +10759,11 @@ export class GameSession implements AcademyRecordPort {
     public holdSeasonSaves(): () => Promise<void> {
         const hold = this._holdSaves(this.seasonSaveHoldMs);
         return () => this._releaseSaves(false, hold).catch((error) => console.warn('[GameSession] 季末存檔失敗', error));
+    }
+
+    /** 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的 */
+    public holdActionSaves(): () => Promise<void> {
+        return this._savesHeld ? async () => undefined : this.holdSeasonSaves();
     }
 
     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */

@@ -1,4 +1,5 @@
 import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
+import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { coalesceSave } from '../../core/systems/CoalesceSave';
 import { watchBattleSettlement } from '../components/BattleStuckNotice';
 import { LifeWeekEntry } from '../life/cocos/LifeWeekEntry';
@@ -4017,6 +4018,7 @@ export class LobbyScene extends Component {
             ...kaimengPopupSources(() => this._kaimengSource()),
             saveSlice: session.lineageSlicePort,
             silver: () => session.silverLedger.silverBalance(),
+            holdActionSaves: () => services().session.holdActionSaves(),
             payFee: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
             refundFee: async (amount) => (await services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'KAIMENG_FEE_REFUND' })).ok,
             persist: async () => { if (session.hasSaveService) await session.save(); },
@@ -4131,12 +4133,12 @@ export class LobbyScene extends Component {
             changeJob: (generalId, subClass) => services().session.changeJob(generalId, subClass),
             gems: () => this._localGachaService.getCurrencyAmount('gems'),
             // 示範遷移（PROG-2-9201）：扣靈玉改走共通 API 的 wallet.spend；餘額不足由權威端回 E301 且不扣
-            buyOrder: async () => {
+            buyOrder: async () => withSavesHeld(services().session, async () => {
                 const paid = await services().api.cmd('wallet.spend', { currency: 'gems', amount: JOB_CHANGE_ORDER_OFFER.price, reason: 'JOB_CHANGE_ORDER' });
                 if (!paid.ok) return false;
                 await services().session.addItem(ITEM_JOB_CHANGE_ORDER, 1, 'SHOP');
                 return true;
-            },
+            }),
         });
         this._jobChange = jobChange;
         this._jobChangeHost = await this._mountPreviewScreenHost('JobChangeHost', 'job-change-screen', [

@@ -13,6 +13,7 @@
  *
  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
  */
+import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
@@ -91,9 +92,13 @@ export class PrisonerPopupController {
     async decide(decision: PowDecision): Promise<PowResolution | null> {
         const current = this._resolve();
         if (!current) return null;
-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+        // 效果和扣款寫在同一筆
+        const resolution = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!resolution) return null;
-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         this._notice = powResultLine(resolution);
         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
@@ -104,10 +109,13 @@ export class PrisonerPopupController {
     async gift(): Promise<PrisonerGiftResult | null> {
         const current = this._resolve();
         if (!current) return null;
-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+        const result = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!result) return null;
         if (result.ok) {
-            this._deps.wallet.spendGold(result.goldSpent);
             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
             this._notice = result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);

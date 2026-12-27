@@ -260,6 +260,7 @@ export interface KaimengPopupDeps<H extends MentorHoldingsHostLike> {
     refundFee(amount: number): Promise<boolean>;
     /** 開蒙成功後存檔；失敗只回報，不中斷流程 */
     persist(): Promise<unknown>;
+    holdActionSaves?(): () => Promise<void>;
     toast(message: string): void;
     /** 開蒙成功後通知宿主（例如刷新培育畫面） */
     onPerformed?(childId: string): void;
@@ -369,22 +370,28 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
                 policy,
                 compatSymbol: child.compatSymbol,
             };
-            // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
-            const fee = vm.preview?.feeSilverDue ?? 0;
-            if (fee > 0 && !(await this._deps.payFee(fee))) {
-                this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
-                this._refresh();
-                return;
-            }
-            const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
-            if (!result.ok) {
-                if (fee > 0) await this._deps.refundFee(fee);
-                const message = result.reason === 'ROSTER_GENDER_MISSING'
-                    ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
-                    : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
-                this._deps.toast(message);
-                this._refresh();
-                return;
+            // 扣款到寫紀錄中間有等待：整段壓住存檔，放行後才照舊確認存檔、報成功
+            const release = this._deps.holdActionSaves?.();
+            try {
+                // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
+                const fee = vm.preview?.feeSilverDue ?? 0;
+                if (fee > 0 && !(await this._deps.payFee(fee))) {
+                    this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
+                    this._refresh();
+                    return;
+                }
+                const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
+                if (!result.ok) {
+                    if (fee > 0) await this._deps.refundFee(fee);
+                    const message = result.reason === 'ROSTER_GENDER_MISSING'
+                        ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
+                        : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
+                    this._deps.toast(message);
+                    this._refresh();
+                    return;
+                }
+            } finally {
+                await release?.();
             }
             await this._deps.persist();
             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));

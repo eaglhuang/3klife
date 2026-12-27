@@ -5345,6 +5345,7 @@ export class LifeProtoScene extends Component {
         this.pageClosers['GroceryShopPanel'] = close;
         this.pageReopeners['GroceryShopPanel'] = () => this.openGroceryShop(tofuSpot, buyFilter);
         const controller = new GroceryShopController({
+            holdActionSaves: () => svc.session.holdActionSaves(),
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
             wallet: port,
