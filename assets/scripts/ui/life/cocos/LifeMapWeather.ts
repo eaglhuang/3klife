@@ -51,22 +51,26 @@ export function mountMapWeather(parent: Node, effects: readonly AmbientKind[], w
 /** 大街上帶字的層：天氣要疊在它們下面 */
 const STREET_TEXT_LAYERS: readonly string[] = ['Names', 'BuildingSigns', 'LongStreetPlates', 'PasserbyTalk', 'Actors'];
 
-/** 戶外大街的天氣層：同一時間最多一個；不顯示時整個拆掉 */
+/** 戶外大街的天氣層（天氣與節慶布置共用）：同一時間最多一個；不顯示只關 active，不拆節點 */
 export class StreetWeather {
     private node: Node | null = null;
-    private key = '';
+    private key: string | null = null;
 
-    /** key 沒變就沿用；show 為 false 時拆掉 */
+    /** 不顯示＝節點 active=false 保留；key（季節、天氣、節日、尺寸）變了才重建；顯示時回傳節點 */
     public sync(show: boolean, key: string, build: () => Node | null): Node | null {
-        const want = show ? key : '';
-        if (want !== this.key) {
+        if (!show) {
+            if (this.node?.isValid) this.node.active = false;
+            return null;
+        }
+        if (key !== this.key) {
             if (this.node?.isValid) {
                 this.node.removeFromParent();
                 this.node.destroy();
             }
-            this.key = want;
-            this.node = want ? build() : null;
+            this.key = key;
+            this.node = build();
         }
+        if (this.node?.isValid) this.node.active = true;
         return this.node;
     }
 }

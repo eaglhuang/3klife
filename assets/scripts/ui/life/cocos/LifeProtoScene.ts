@@ -14,7 +14,7 @@
 import { isRingBlocked } from '../LifeRingGate';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
-import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, Tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -238,6 +238,7 @@ import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, wor
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
+import { LifeBubbleNodePool } from '../LifeBubbleNodePool';
 import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
 import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
@@ -319,6 +320,21 @@ import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.js
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
+/** 表情符號節點池上限（同時冒出的表情數；超過就收掉最早的一個再借） */
+const GESTURE_POOL_MAX = 16;
+
+/** 表情節點還池前重設：動畫停、位置縮放回預設、透明度、畫的圖清空，節點分離父層 */
+function resetGestureNode(node: Node): void {
+    Tween.stopAllByTarget(node);
+    node.setScale(1, 1, 1);
+    node.setPosition(0, 0, 0);
+    const op = node.getComponent(UIOpacity);
+    if (op) op.opacity = 255;
+    node.getComponent(Graphics)?.clear();
+    node.setParent(null);
+    node.active = false;
+}
+
 function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
     const file = lifeBankExchangeJson as { enabled: boolean; venues: Record<string, Record<string, never>> };
     if (!file.enabled) return null;
@@ -620,6 +636,8 @@ export class LifeProtoScene extends Component {
     private viewSnapSec = 0;
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
+    /** 表情節點有上限的重用池（還池不 destroy；離開大街才銷毀閒置） */
+    private readonly gesturePool = new LifeBubbleNodePool<Node>(() => newUiNode('LifeGesture', null), GESTURE_POOL_MAX, resetGestureNode);
     private readonly habits = createHabitState();
     /** 日常動作（吃、買、下棋、練武、結伴、招手） */
     private readonly dailyActs = new LifeDailyActsRunner();
@@ -657,6 +675,8 @@ export class LifeProtoScene extends Component {
     } | null = null;
     /** 街上目前畫出的天氣粒子；沒畫天氣層時是空的 */
     private streetWeatherFx: readonly AmbientKind[] = [];
+    /** 上一幀天氣層的 key（變了才重算粒子與街上行為用的天氣） */
+    private streetWeatherKey = '';
     private weatherClock = 0;
     private weatherWait = MINI_WEATHER_GAP_SEC;
     private readonly weatherLastAt: Record<string, number> = Object.create(null);
@@ -2830,13 +2850,12 @@ export class LifeProtoScene extends Component {
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
-        if (!show) this.streetWeatherFx = [];
         const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
-        const node = this.streetWeather.sync(show, key, () => {
-            // 粒子與街上行為用同一份結果
-            this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
-            return mountStreetWeather(this.worldNode, this.streetWeatherFx, this.w, this.h);
-        });
+        // 粒子與街上行為用同一份結果；只在 key 變了（含重新顯示）時重算
+        if (!show) this.streetWeatherFx = [];
+        else if (key !== this.streetWeatherKey) this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
+        this.streetWeatherKey = key;
+        const node = this.streetWeather.sync(show, key, () => mountStreetWeather(this.worldNode, this.streetWeatherFx, this.w, this.h));
         if (node) pinToScreen(node, this.worldNode);
     }
 
@@ -6667,10 +6686,20 @@ export class LifeProtoScene extends Component {
 
     private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
         this.endGesture(a.id);
+        let node = this.gesturePool.take();
+        if (!node) {
+            // 池借滿：收掉最早的一個表情，把它的節點讓出來
+            const oldest = Object.keys(this.gestures)[0];
+            if (oldest) this.endGesture(oldest);
+            node = this.gesturePool.take();
+        }
+        if (!node) return;
         const r = Math.max(10, this.layout.headH * 0.35);
-        const node = newUiNode('LifeGesture', a.view.root);
+        node.name = 'LifeGesture';
+        a.view.root.addChild(node);
+        node.active = true;
         node.setPosition(0, this.bodyH(a) + r * 1.2, 0);
-        paintCityEmote(node.addComponent(Graphics), emote, r);
+        paintCityEmote(node.getComponent(Graphics) ?? node.addComponent(Graphics), emote, r);
         this.gestures[a.id] = { clip, left: sec, node, habit };
     }
 
@@ -6678,7 +6707,13 @@ export class LifeProtoScene extends Component {
         const g = this.gestures[id];
         if (!g) return;
         delete this.gestures[id];
-        if (g.node.isValid) g.node.destroy();
+        if (!this.gesturePool.give(g.node) && g.node.isValid) g.node.destroy();
+    }
+
+    /** 離開大街：表情全收掉，閒置節點銷毀 */
+    private clearGestures(): void {
+        Object.keys(this.gestures).forEach((id) => this.endGesture(id));
+        this.gesturePool.drainFree((n) => { if (n.isValid) n.destroy(); });
     }
 
     private stepGestures(dt: number): void {
@@ -7513,6 +7548,7 @@ export class LifeProtoScene extends Component {
         };
         step('bubbleView.clear', () => setBubbleView(null));
         step('headBubble.clear', () => clearLifeHeadBubbles());
+        step('gesture.clear', () => this.clearGestures());
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('lifeWeek.close', () => this.lifeWeek.close());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailUi = null; });
