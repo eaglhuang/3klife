@@ -1,0 +1,473 @@
+diff --git a/assets/scripts/core/bigimage/BigImageLoaderCc.ts b/assets/scripts/core/bigimage/BigImageLoaderCc.ts
+index 2132159a2..22da4da92 100644
+--- a/assets/scripts/core/bigimage/BigImageLoaderCc.ts
++++ b/assets/scripts/core/bigimage/BigImageLoaderCc.ts
+@@ -11,6 +11,7 @@
+  */
+ import { Rect, SpriteFrame, Texture2D, resources } from 'cc';
+ import { BigImageCache, BigImageLoader } from './BigImageCache';
++import { textureBytes } from '../systems/ResourceIdleCache';
+ 
+ export class SpriteFrameBigImageLoader implements BigImageLoader<SpriteFrame> {
+     load(path: string, done: (err: unknown | null, asset?: SpriteFrame) => void): void {
+@@ -32,9 +33,8 @@ export class SpriteFrameBigImageLoader implements BigImageLoader<SpriteFrame> {
+     }
+     sizeOf(asset: SpriteFrame): number {
+         const tex = asset.texture as { width?: number; height?: number } | null;
+-        const w = tex?.width ?? asset.originalSize?.width ?? 0;
+-        const h = tex?.height ?? asset.originalSize?.height ?? 0;
+-        return w * h * 4;
++        const formats = (Texture2D as unknown as { PixelFormat?: Record<string, unknown> }).PixelFormat;
++        return textureBytes(tex?.width ? tex : asset.originalSize, formats);
+     }
+     retain(asset: SpriteFrame): void { asset.addRef(); }
+     dispose(asset: SpriteFrame): void {
+diff --git a/assets/scripts/core/systems/ResourceFinalBackend.ts b/assets/scripts/core/systems/ResourceFinalBackend.ts
+index bfe5d4d01..9cae65f56 100644
+--- a/assets/scripts/core/systems/ResourceFinalBackend.ts
++++ b/assets/scripts/core/systems/ResourceFinalBackend.ts
+@@ -9,8 +9,9 @@
+  */
+ import { assetManager, director, Director, game, Game, isValid, SpriteFrame, Rect, sys, Texture2D } from 'cc';
+ import { registerResourceHub, useResourceHub } from './ResourceHubCore';
+-import { createFinalHub, FinalResourceHub, formatLeakReport, LeakBaseline } from './ResourceHubFinal';
+-import { measureAsset, MeasureAsset, MEMORY_BUDGETS, MemoryTier } from './ResourceIdleCache';
++import { createFinalHub, FinalResourceHub, formatLeakReport, formatUsage, LeakBaseline } from './ResourceHubFinal';
++import { measureAsset, MeasureAsset, MEMORY_BUDGETS, MemoryTier, setPixelFormats } from './ResourceIdleCache';
++import { getBigImageCache } from '../bigimage/BigImageLoaderCc';
+ import type { AssetRequest, DirItem, LoadedAsset, ResourceBackend, ResourceHubStats } from './ResourceScope';
+ 
+ const isResidentPrefab = (req: AssetRequest): boolean => req.kind === 'prefab' && !req.dir;
+@@ -99,8 +100,15 @@ export function installFinalResourceHub(tier: MemoryTier = sys.isMobile ? 'mobil
+             budget: MEMORY_BUDGETS[tier], measure: measureWithDeps, skipIdle: isResidentPrefab,
+             isAlive: (x) => isValid(x, true),
+         });
++        // BigImage 有自己的帳，算進貼圖總量；切畫面時把沒人用的放掉
++        current.external({
++            name: 'bigimage', category: 'texture',
++            bytes: () => getBigImageCache().stats().bytes,
++            trim: () => getBigImageCache().purgeUnreferenced(),
++        });
+         return current;
+     });
++    setPixelFormats((Texture2D as unknown as { PixelFormat?: Record<string, unknown> }).PixelFormat ?? null);
+     return useResourceHub('final');
+ }
+ 
+@@ -148,6 +156,7 @@ export function createResourceQa(source: ResourceQaSource, log: (line: string) =
+         if (!hub) { log(`[資源QA] 過渡版 stats=${JSON.stringify(stats)}`); return; }
+         log(`[資源QA] 正式版 cacheStats=${JSON.stringify(cache)}`);
+         log(formatLeakReport(hub.leakReport({ baseline: base })));
++        log(formatUsage(hub.usage(), hub.totals()));
+     };
+     return {
+         print,
+@@ -184,8 +193,8 @@ export function wireResourceHub(source: ResourceQaSource, env: ResourceHubEnv =
+     wired = true;
+     if (wantsFinalResourceHub(env.search)) installFinalResourceHub();
+     const qa = urlFlag(env.search, 'resourceStats') ? createResourceQa(source) : null;
+-    env.onSceneLaunch(() => { finalResourceHub()?.sweep(); qa?.print(); });
+-    env.onLowMemory(() => { finalResourceHub()?.trimIdle(); qa?.print(); });
++    env.onSceneLaunch(() => { finalResourceHub()?.screenChanged(); qa?.print(); });
++    env.onLowMemory(() => { finalResourceHub()?.screenChanged(); finalResourceHub()?.trimIdle(); qa?.print(); });
+     if (qa) {
+         (globalThis as any).__resourceQA = qa;
+         env.every(2000, () => qa.print(true));
+diff --git a/assets/scripts/core/systems/ResourceHubFinal.ts b/assets/scripts/core/systems/ResourceHubFinal.ts
+index e3283c06e..57099ba56 100644
+--- a/assets/scripts/core/systems/ResourceHubFinal.ts
++++ b/assets/scripts/core/systems/ResourceHubFinal.ts
+@@ -5,7 +5,9 @@
+  * 多出：閒置快取、記憶體預算、外洩報告。接 Cocos 的部分在 ResourceFinalBackend.ts。
+  */
+ import { createTransitionalHub } from './ResourceHubCore';
+-import { IdleCacheOptions, IdleCacheStats, MemoryBudget, ResourceIdleCache } from './ResourceIdleCache';
++import {
++    categoryOf, IdleCacheOptions, IdleCacheStats, MEM_CATEGORIES, MemCategory, MemoryBudget, ResourceIdleCache,
++} from './ResourceIdleCache';
+ import type {
+     BorrowFilter, BorrowInfo, ResKind, ResLoadOpts, ResourceBackend, ResourceHub, ResourceHubStats, ResourceScope,
+ } from './ResourceScope';
+@@ -52,6 +54,34 @@ export interface LeakBaseline {
+     readonly scopes: ReadonlySet<string>;
+ }
+ 
++/** 一個範圍借了多少。同一張圖被兩個範圍借，兩邊都算全額 */
++export interface ScopeUsage {
++    scope: string;
++    borrows: number;
++    /** 估算位元組；hold() 接管的資產量不到，算 0 */
++    bytes: number;
++    byCategory: Record<MemCategory, number>;
++}
++
++/** 不經資源管理器載入、但要算進總量的快取（BigImage 等） */
++export interface ExternalPool {
++    name: string;
++    category: MemCategory;
++    bytes(): number;
++    /** 放掉沒人用的；切畫面與記憶體警告時呼叫 */
++    trim?(): void;
++}
++
++/** 模組層級的快取在載入時登記一次，之後裝的管理器都看得到 */
++const sharedPools = new Set<ExternalPool>();
++
++export function registerExternalPool(pool: ExternalPool): () => void {
++    sharedPools.add(pool);
++    return () => { sharedPools.delete(pool); };
++}
++
++const noBytes = (): Record<MemCategory, number> => ({ texture: 0, image: 0, audio: 0, other: 0 });
++
+ const DEFAULT_LEAK = { oldMs: 10 * 60_000, stuckMs: 30_000, sameScope: 4 };
+ 
+ const rowKey = (b: BorrowInfo): string => `${b.scope}|${b.bundle}|${b.kind}|${b.path}`;
+@@ -60,9 +90,15 @@ export class FinalResourceHub implements ResourceHub {
+     private readonly inner: ResourceHub;
+     private readonly cache: ResourceIdleCache;
+     private readonly roots = new Map<ResourceScope, number>();
++    private readonly externals = new Set<ExternalPool>();
+ 
+     constructor(backend: ResourceBackend, options: IdleCacheOptions) {
+         this.cache = new ResourceIdleCache(backend, options);
++        this.cache.setExternalBytes((category) => {
++            let sum = 0;
++            this.pools().forEach((pool) => { if (pool.category === category) sum += pool.bytes(); });
++            return sum;
++        });
+         this.inner = createTransitionalHub(this.cache);
+     }
+ 
+@@ -85,6 +121,42 @@ export class FinalResourceHub implements ResourceHub {
+     public sweep(): void { this.cache.sweep(); }
+     public trimIdle(maxBytes?: number): void { this.cache.trimIdle(maxBytes); }
+ 
++    /** 回傳取消登記的函式 */
++    public external(pool: ExternalPool): () => void {
++        this.externals.add(pool);
++        return () => { this.externals.delete(pool); };
++    }
++
++    private pools(): ExternalPool[] { return Array.from(sharedPools).concat(Array.from(this.externals)); }
++
++    /** 換場景、關大型畫面後呼叫：放掉外部快取裡沒人用的，再依上限與時限淘汰（閒置資產照最近使用留著） */
++    public screenChanged(): void {
++        this.pools().forEach((pool) => pool.trim?.());
++        this.cache.sweep();
++    }
++
++    /** 各類目前總量（使用中＋閒置＋外部） */
++    public totals(): Record<MemCategory, number> {
++        const out = noBytes();
++        MEM_CATEGORIES.forEach((c) => { out[c] = this.cache.bytesIn(c); });
++        return out;
++    }
++
++    /** 誰借了多少，大的在前 */
++    public usage(): ScopeUsage[] {
++        const rows = new Map<string, ScopeUsage>();
++        for (const b of this.borrows()) {
++            const row = rows.get(b.scope) ?? { scope: b.scope, borrows: 0, bytes: 0, byCategory: noBytes() };
++            rows.set(b.scope, row);
++            row.borrows += b.count;
++            if (b.kind === 'held') continue;
++            const bytes = this.cache.bytesOf(b.bundle, b.kind, b.path);
++            row.bytes += bytes;
++            row.byCategory[categoryOf(b.kind)] += bytes;
++        }
++        return Array.from(rows.values()).sort((a, b) => b.bytes - a.bytes);
++    }
++
+     public leakBaseline(): LeakBaseline {
+         return {
+             borrows: new Map(this.borrows().map((b) => [rowKey(b), b.count] as [string, number])),
+@@ -143,6 +215,11 @@ export function formatLeakReport(report: LeakReport): string {
+         `  ${s.reason}  ${s.scope}  ${s.path || '-'} (${s.kind}) ×${s.count}  ${Math.round(s.ageMs / 1000)}s`)].join('\n');
+ }
+ 
++export function formatUsage(rows: readonly ScopeUsage[], totals: Record<MemCategory, number>): string {
++    const head = `[資源] 貼圖 ${mb(totals.texture)}、原圖 ${mb(totals.image)}、音訊 ${mb(totals.audio)}、其他 ${mb(totals.other)}`;
++    return [head, ...rows.map((r) => `  ${r.scope}  ${mb(r.bytes)}（${r.borrows} 筆）`)].join('\n');
++}
++
+ export function createFinalHub(backend: ResourceBackend, options: IdleCacheOptions): FinalResourceHub {
+     return new FinalResourceHub(backend, options);
+ }
+diff --git a/assets/scripts/core/systems/ResourceIdleCache.ts b/assets/scripts/core/systems/ResourceIdleCache.ts
+index 8f51fa865..ac481cb0e 100644
+--- a/assets/scripts/core/systems/ResourceIdleCache.ts
++++ b/assets/scripts/core/systems/ResourceIdleCache.ts
+@@ -18,6 +18,17 @@ export interface MemoryBudget {
+     idleEntries: number;
+     /** 閒置多久就放；在載入、歸還與 sweep() 時檢查，沒有計時器 */
+     idleMs: number;
++    /** 分類上限（使用中＋閒置＋外部快取）；超過時只擠掉該類閒置的。不給就不分類限制 */
++    categoryBytes?: Partial<Record<MemCategory, number>>;
++}
++
++/** texture＝顯示用貼圖；image＝解碼後留著的原圖；audio；other＝資料、字型等 */
++export type MemCategory = 'texture' | 'image' | 'audio' | 'other';
++export const MEM_CATEGORIES: readonly MemCategory[] = ['texture', 'image', 'audio', 'other'];
++
++export function categoryOf(kind: ResKind): MemCategory {
++    if (kind === 'image' || kind === 'audio') return kind;
++    return kind === 'json' || kind === 'font' || kind === 'effect' || kind === 'material' ? 'other' : 'texture';
+ }
+ 
+ export type MemoryTier = 'mobile' | 'desktop';
+@@ -26,7 +37,11 @@ const MB = 1024 * 1024;
+ 
+ /** 起始值，尚未用實機量測校正 */
+ export const MEMORY_BUDGETS: Readonly<Record<MemoryTier, Readonly<MemoryBudget>>> = {
+-    mobile: { totalBytes: 128 * MB, idleBytes: 32 * MB, idleEntries: 48, idleMs: 60_000 },
++    // 規格「記憶體與貼圖」2026-12-27 暫定：顯示貼圖 120、其中可留快取 40、解碼原圖 15、音訊 20
++    mobile: {
++        totalBytes: 155 * MB, idleBytes: 40 * MB, idleEntries: 48, idleMs: 60_000,
++        categoryBytes: { texture: 120 * MB, image: 15 * MB, audio: 20 * MB },
++    },
+     desktop: { totalBytes: 512 * MB, idleBytes: 128 * MB, idleEntries: 200, idleMs: 300_000 },
+ };
+ 
+@@ -43,9 +58,26 @@ const NOMINAL_BYTES: Readonly<Record<ResKind, number>> = {
+ /** 解碼後的聲音：44.1 kHz、雙聲道、每點 4 bytes */
+ const AUDIO_BYTES_PER_SECOND = 44100 * 2 * 4;
+ 
++/** 一張圖佔多少：ASTC 依區塊算（每塊 16 bytes），其他一律當 RGBA。formats＝引擎的 Texture2D.PixelFormat（名稱對數值） */
++export function textureBytes(image: any, formats?: Record<string, unknown> | null): number {
++    const w = Number(image?.width ?? 0), h = Number(image?.height ?? 0);
++    if (!(w > 0 && h > 0)) return 0;
++    const format = image.getPixelFormat?.() ?? image.format;
++    if (formats && format !== undefined) {
++        const name = Object.keys(formats).find((k) => formats[k] === format && /ASTC_\d+x\d+/.test(k));
++        const block = name?.match(/ASTC_(\d+)x(\d+)/);
++        if (block) return Math.ceil(w / Number(block[1])) * Math.ceil(h / Number(block[2])) * 16;
++    }
++    return w * h * 4;
++}
++
++let pixelFormats: Record<string, unknown> | null = null;
++/** 接引擎時給一次（本檔不依賴 cc）；沒給就都當未壓縮，只會早一點淘汰 */
++export function setPixelFormats(formats: Record<string, unknown> | null): void { pixelFormats = formats; }
++
+ function addPixels(units: MeasuredUnits, image: any): void {
+-    // 一律當未壓縮的 RGBA；壓縮貼圖會高估，結果只是早一點淘汰
+-    if (image?.width > 0 && image?.height > 0) units.set(image, image.width * image.height * 4);
++    const bytes = textureBytes(image, pixelFormats);
++    if (bytes > 0) units.set(image, bytes);
+ }
+ 
+ function addFrame(units: MeasuredUnits, frame: any): void {
+@@ -141,6 +173,11 @@ export class ResourceIdleCache implements ResourceBackend {
+     private readonly idle = new Map<string, Held>();
+     private readonly all = new Meter();
+     private readonly used = new Meter();
++    private readonly byCategory = new Map<MemCategory, Meter>(MEM_CATEGORIES.map((c) => [c, new Meter()]));
++    /** 使用中與閒置的每一份（查某筆借用佔多少） */
++    private readonly live = new Map<string, Held>();
++    /** 不經本快取的佔用（BigImage 等），算進分類上限 */
++    private externalBytes: (category: MemCategory) => number = () => 0;
+     private usedEntries = 0;
+     private hits = 0;
+     private misses = 0;
+@@ -183,6 +220,8 @@ export class ResourceIdleCache implements ResourceBackend {
+         units.forEach((bytes, unit) => { units.set(unit, this.all.sizeOf(unit) ?? bytes); });
+         const held: Held = { key, req, loaded, units, idleSince: 0 };
+         this.all.add(units);
++        this.byCategory.get(categoryOf(req.kind))!.add(units);
++        this.live.set(key, held);
+         const lent = this.lend(held);
+         this.sweep();
+         return lent;
+@@ -234,6 +273,8 @@ export class ResourceIdleCache implements ResourceBackend {
+     /** 還給引擎；呼叫前必須已不在閒置區，也沒有人在用 */
+     private giveUp(held: Held): void {
+         this.all.remove(held.units);
++        this.byCategory.get(categoryOf(held.req.kind))!.remove(held.units);
++        if (this.live.get(held.key) === held) this.live.delete(held.key);
+         try { held.loaded.dispose(); } catch (e) { console.warn('[ResourceIdleCache] dispose failed', held.req.path, e); }
+     }
+ 
+@@ -246,9 +287,37 @@ export class ResourceIdleCache implements ResourceBackend {
+ 
+     private idleBytes(): number { return this.all.bytes - this.used.bytes; }
+ 
++    public setExternalBytes(read: (category: MemCategory) => number): void { this.externalBytes = read; }
++
++    /** 這個分類目前佔多少（含外部快取） */
++    public bytesIn(category: MemCategory): number { return this.byCategory.get(category)!.bytes + this.externalBytes(category); }
++
++    /** 某一筆借用估算佔多少；查不到回 0 */
++    public bytesOf(bundle: string, kind: ResKind, path: string): number {
++        const held = this.live.get(keyOf({ bundle, kind, path, dir: false })) ?? this.live.get(keyOf({ bundle, kind, path, dir: true }));
++        let size = 0;
++        held?.units.forEach((bytes) => { size += bytes; });
++        return size;
++    }
++
++    /** 某一類的閒置全放（切畫面時放掉解碼原圖） */
++    public trimCategory(category: MemCategory, maxBytes = 0): void {
++        for (const [key, held] of Array.from(this.idle)) {
++            if (maxBytes > 0 && this.bytesIn(category) <= maxBytes) return;
++            if (categoryOf(held.req.kind) !== category) continue;
++            this.idle.delete(key);
++            this.evictions++;
++            this.giveUp(held);
++        }
++    }
++
+     /** 依預算與時限淘汰；可由定時器或切場景時呼叫 */
+     public sweep(): void {
+         const b = this.budget;
++        MEM_CATEGORIES.forEach((category) => {
++            const cap = b.categoryBytes?.[category];
++            if (cap !== undefined && this.bytesIn(category) > cap) this.trimCategory(category, cap);
++        });
+         const now = this.now();
+         while (this.idle.size > 0) {
+             const oldest = this.idle.values().next().value as Held;
+@@ -264,9 +333,9 @@ export class ResourceIdleCache implements ResourceBackend {
+     }
+ 
+     public setBudget(budget: Partial<MemoryBudget>): void {
+-        const next = { ...this.budget };
+-        (Object.keys(budget) as Array<keyof MemoryBudget>).forEach((k) => { next[k] = budget[k] ?? next[k]; });
+-        this.budget = next;
++        const next: Record<string, unknown> = { ...this.budget };
++        Object.entries(budget).forEach(([k, v]) => { if (v !== undefined) next[k] = v; });
++        this.budget = next as unknown as MemoryBudget;
+         this.sweep();
+     }
+ 
+diff --git a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+index cd01fc84b..186e87c9b 100644
+--- a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
++++ b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+@@ -15,6 +15,7 @@ import { LOBBY_HALL_THEME_NODE_IDS, type LobbyHallThemeView } from './LobbyHallT
+ import { BigImageCache } from '../../core/bigimage/BigImageCache';
+ import { SpriteFrameBigImageLoader } from '../../core/bigimage/BigImageLoaderCc';
+ import { HallBackgroundHolder } from './HallBackgroundHolder';
++import { registerExternalPool } from '../../core/systems/ResourceHubFinal';
+ import { findUcufNode } from './UcufNodeLookup';
+ 
+ export type SpriteFrameLoader = (path: string, done: (frame: SpriteFrame | null) => void) => void;
+@@ -25,6 +26,11 @@ export const loadSpriteFrameFromResources: SpriteFrameLoader = (path, done) => {
+ 
+ /** 大廳底圖（全螢幕大圖）：殿內與主背景共用同一個引用計數快取，離開大廳全放。 */
+ const backgroundCache = new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 });
++registerExternalPool({
++    name: 'lobby-background', category: 'texture',
++    bytes: () => backgroundCache.stats().bytes,
++    trim: () => backgroundCache.purgeUnreferenced(),
++});
+ const holders = new Set<HallBackgroundHolder<SpriteFrame>>();
+ /** 正掛著底圖的節點 → 版面原本的圖：放圖前換回去（大廳去戰場時節點會停放，不能留著已釋放的圖） */
+ const backgroundNodes = new Map<Node, SpriteFrame | null>();
+diff --git a/tests/ResourceBudget1228.test.ts b/tests/ResourceBudget1228.test.ts
+new file mode 100644
+index 000000000..e959865c2
+--- /dev/null
++++ b/tests/ResourceBudget1228.test.ts
+@@ -0,0 +1,102 @@
++// @spec-source → mailbox/specs/規格-記憶體與貼圖-1227.md 規則 5、6
++/** 分類上限、最近使用保留、換畫面釋放、誰借多少。引擎是假的，不等於真 Cocos。 */
++import { assert, TestSuite } from './TestRunner';
++import { createFinalHub, formatUsage, registerExternalPool } from '../assets/scripts/core/systems/ResourceHubFinal';
++import { MEMORY_BUDGETS, textureBytes } from '../assets/scripts/core/systems/ResourceIdleCache';
++import type { ResKind, ResourceBackend } from '../assets/scripts/core/systems/ResourceScope';
++import type { FinalResourceHub } from '../assets/scripts/core/systems/ResourceHubFinal';
++
++/** 每張 100×100＝40,000 bytes */
++function setup(categoryBytes: Partial<Record<'texture' | 'image' | 'audio', number>>) {
++    const disposed: string[] = [];
++    const backend: ResourceBackend = {
++        load: async (req) => ({ asset: { width: 100, height: 100, isValid: true }, dispose: () => { disposed.push(req.path); } }),
++        has: () => true,
++        instantiate: () => null as never,
++    };
++    const hub = createFinalHub(backend, { budget: { totalBytes: 1e9, idleBytes: 1e9, idleEntries: 100, idleMs: 1e9, categoryBytes } });
++    return { hub, disposed };
++}
++
++async function useOnce(hub: FinalResourceHub, kind: ResKind, ...paths: string[]): Promise<void> {
++    for (const path of paths) {
++        const s = hub.scope('Page');
++        await s.load(path, kind);
++        s.dispose();
++    }
++}
++
++export function createResourceBudget1228Suite(): TestSuite {
++    const suite = new TestSuite('資源預算（分類上限、誰借多少）');
++
++    suite.test('貼圖超過上限：只擠掉最久沒用的閒置貼圖，原圖類不受影響', async () => {
++        const { hub, disposed } = setup({ texture: 100_000 });
++        await useOnce(hub, 'image', 'raw');
++        await useOnce(hub, 'texture', 'a', 'b', 'c');
++        assert.equals('a', disposed.join());
++        assert.equals(80_000, hub.totals().texture);
++        assert.equals(40_000, hub.totals().image);
++    });
++
++    suite.test('使用中的不清；放手後超額才清', async () => {
++        const { hub, disposed } = setup({ texture: 50_000 });
++        const page = hub.scope('Big');
++        await page.load('a', 'texture');
++        await page.load('b', 'texture');
++        assert.equals('', disposed.join());
++        page.dispose();
++        assert.equals(40_000, hub.totals().texture);
++    });
++
++    suite.test('誰借多少：依範圍加總，大的在前', async () => {
++        const { hub } = setup({});
++        const small = hub.scope('Small');
++        const big = hub.scope('Big');
++        await small.load('a', 'texture');
++        await big.load('a', 'texture');
++        await big.load('b', 'image');
++        const rows = hub.usage();
++        assert.equals('Big:80000:2,Small:40000:1', rows.map((r) => `${r.scope.split('#')[0]}:${r.bytes}:${r.borrows}`).join());
++        assert.equals(40_000, rows[0].byCategory.image);
++        assert.isTrue(formatUsage(rows, hub.totals()).includes('Big'));
++    });
++
++    suite.test('換畫面：外部快取放掉，閒置資產照最近使用留著；外部用量算進上限', async () => {
++        const { hub, disposed } = setup({ texture: 100_000 });
++        let outside = 0;
++        let trims = 0;
++        const off = hub.external({ name: 'big', category: 'texture', bytes: () => outside, trim: () => { trims++; } });
++        await useOnce(hub, 'texture', 'a', 'b');
++        await useOnce(hub, 'image', 'raw');
++        hub.screenChanged();
++        assert.equals('', disposed.join());
++        assert.equals(1, trims);
++        outside = 30_000;
++        hub.sweep();
++        assert.equals('a', disposed.join());
++        off();
++        assert.equals(40_000, hub.totals().texture);
++    });
++
++    suite.test('模組層級登記的快取，新裝的管理器也算得到', async () => {
++        const off = registerExternalPool({ name: 'shared', category: 'audio', bytes: () => 123 });
++        const { hub } = setup({});
++        assert.equals(123, hub.totals().audio);
++        off();
++        assert.equals(0, hub.totals().audio);
++    });
++
++    suite.test('ASTC 依區塊估大小；認不得的格式當 RGBA', async () => {
++        const formats = { RGBA_ASTC_6x6: 7, RGBA8888: 35 };
++        assert.equals(Math.ceil(1024 / 6) ** 2 * 16, textureBytes({ width: 1024, height: 1024, format: 7 }, formats));
++        assert.equals(1024 * 1024 * 4, textureBytes({ width: 1024, height: 1024, format: 35 }, formats));
++    });
++
++    suite.test('手機預算照規格：貼圖 120、快取 40、原圖 15、音訊 20（MB）', async () => {
++        const m = MEMORY_BUDGETS.mobile;
++        const MB = 1024 * 1024;
++        assert.equals('120,40,15,20', [m.categoryBytes!.texture!, m.idleBytes, m.categoryBytes!.image!, m.categoryBytes!.audio!].map((v) => v / MB).join());
++    });
++
++    return suite;
++}
