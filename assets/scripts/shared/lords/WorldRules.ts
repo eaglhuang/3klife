@@ -8,7 +8,7 @@ import type { LordOrder, LordOrderSheet } from './LordOrders';
 import type { LordOption, LordPastOrder } from './LordSituation';
 import { buildLordSituation, lordOptions } from './LordOptions';
 import { lordHash, lordSheetSeed } from './LordStamp';
-import { playerWarOpen } from './PlayerWarPace';
+import { playerWarOpen, trimWarRecords } from './PlayerWarPace';
 import { RULE_VER } from '../api/RuleVersion';
 import {
     PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, isActiveWar, neighborCities, pactOf, seededRandom,
@@ -397,8 +397,7 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
         if (!d.worldWars.some((w) => isActiveWar(w) && w.attackerId === a.id)) plan.fatigue = clamp(plan.fatigue - rules.exec.fatigueRecover, 0, 100);
     }
 
-    const ended = d.worldWars.filter((w) => !isActiveWar(w)).sort((p, q) => (q.endSeason ?? 0) - (p.endSeason ?? 0));
-    d.worldWars = [...d.worldWars.filter(isActiveWar), ...ended].slice(0, WORLD_LIMITS.wars);
+    d.worldWars = trimWarRecords(d.worldWars, WORLD_LIMITS.wars, d.season);
     collectCities(d, rules);
     payUpkeep(d, events, rules);
     recallGarrisons(d, rules);

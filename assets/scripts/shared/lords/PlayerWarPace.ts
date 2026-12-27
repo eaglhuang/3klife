@@ -6,7 +6,7 @@
  * 「一年」= 每 4 季（season 0～3 是第一年，與 buildLordSituation 的 year 同算法）。
  */
 import { PLAYER_LORD_ID } from './WorldState';
-import type { WorldWar } from './WorldTruth';
+import { WORLD_LIMITS, type WorldWar } from './WorldTruth';
 
 const SEASONS_PER_YEAR = 4;
 
@@ -53,4 +53,21 @@ export function playerWarOpen(input: PlayerWarInput): boolean {
     // 不連兩季：上次宣戰在上一季（或同一季已宣過）都不行
     if (lastStart !== undefined && lastStart >= input.season - 1) return false;
     return thisYear < playerWarCap(input.relation, input.allied);
+}
+
+/**
+ * 戰事紀錄滿額時的裁法（存檔與季末共用）：進行中的一律留；今年與去年有牽涉玩家的已結束紀錄必留；
+ * 其餘已結束的由新到舊取，取到上限為止。沒指定季時，以紀錄裡最晚的季當「現在」（只會多留，不會少留）。
+ */
+export function trimWarRecords(wars: readonly WorldWar[], limit: number = WORLD_LIMITS.wars, season?: number): WorldWar[] {
+    if (wars.length <= limit) return [...wars];
+    const now = season ?? wars.reduce((n, w) => Math.max(n, w.startSeason, w.endSeason ?? 0), 0);
+    const nowYear = seasonYearOf(now);
+    const active = wars.filter((w) => w.outcome === undefined).slice(0, limit);
+    const ended = wars.filter((w) => w.outcome !== undefined).sort((a, b) => (b.endSeason ?? 0) - (a.endSeason ?? 0));
+    const involvesPlayer = (w: WorldWar): boolean => w.attackerId === PLAYER_LORD_ID || w.defenderId === PLAYER_LORD_ID;
+    const mustKeep = (w: WorldWar): boolean => involvesPlayer(w) && seasonYearOf(w.startSeason) >= nowYear - 1;
+    const room = limit - active.length;
+    const kept = [...ended.filter(mustKeep), ...ended.filter((w) => !mustKeep(w))].slice(0, Math.max(0, room));
+    return [...active, ...kept.sort((a, b) => (b.endSeason ?? 0) - (a.endSeason ?? 0))];
 }

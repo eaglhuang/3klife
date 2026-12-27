@@ -6,7 +6,7 @@ import rulesJson from '../assets/resources/data/lord-brain.v1.json';
 import geo from '../assets/resources/data/world-geo.v1.json';
 import { lordOptions } from '../assets/scripts/shared/lords/LordOptions';
 import type { LordOrder, LordOrderSheet } from '../assets/scripts/shared/lords/LordOrders';
-import { playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf } from '../assets/scripts/shared/lords/PlayerWarPace';
+import { playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf, trimWarRecords } from '../assets/scripts/shared/lords/PlayerWarPace';
 import { planLordSeason, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
 import { PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
 import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
@@ -123,6 +123,28 @@ export function createPlayerWarPaceSuite(): TestSuite {
         for (const [year, n] of perYear) assert.isTrue(n <= 2, `第 ${year + 1} 年來 ${n} 次，超過 2`);
         for (let i = 1; i < declaredSeasons.length; i++) assert.isTrue(declaredSeasons[i] - declaredSeasons[i - 1] >= 2, '不該連兩季');
         assert.isTrue(s.worldWars.length <= WORLD_LIMITS.wars, '戰事紀錄不超上限');
+    });
+
+    suite.test('戰事紀錄滿 60 筆裁切：與玩家無關的舊紀錄先刪，今年與去年打玩家的必留，次數不變、不超上限', () => {
+        const others: WorldWar[] = Array.from({ length: 70 }, (_, i) => ({ ...warAt(9, 'x', 'y', `o${i}`), cityId: 'c', outcome: 'repelled' as const, endSeason: 9 }));
+        const player = [warAt(8), warAt(10)];
+        const old = warAt(2, 'c', PLAYER_LORD_ID, 'old-player');
+        const all = [...others, ...player, old];
+        const trimmed = trimWarRecords(all, WORLD_LIMITS.wars, 11);
+        assert.isTrue(trimmed.length <= WORLD_LIMITS.wars, '不超過上限');
+        assert.isTrue(trimmed.some((w) => w.warId === 'w8-a') && trimmed.some((w) => w.warId === 'w10-a'), '今年與去年打玩家的留下');
+        assert.isFalse(trimmed.some((w) => w.warId === 'old-player'), '前年的玩家紀錄可以刪');
+        assert.equals(JSON.stringify(playerWarHistory(all, 'a', 11)), JSON.stringify(playerWarHistory(trimmed, 'a', 11)), '次數與上次季不變');
+        assert.equals(JSON.stringify(playerWarHistory(trimmed, 'a', 11)), JSON.stringify({ lastStart: 10, thisYear: 2 }), '今年兩次（8、10 季）、上次第 10 季');
+        assert.isFalse(open(11, -20, trimmed), '不連兩季，第 11 季不來');
+        assert.isTrue(open(12, -20, trimmed), '隔一季、第 12 季（新的一年、今年 0 次）可來');
+    });
+
+    suite.test('戰事紀錄滿 60 筆裁切：進行中的仗不被裁掉；未滿時原樣保留', () => {
+        const active: WorldWar[] = [{ ...warAt(9, 'x', 'y', 'live'), outcome: undefined, endSeason: undefined }];
+        const others: WorldWar[] = Array.from({ length: 60 }, (_, i) => ({ ...warAt(9, 'x', 'y', `o${i}`), outcome: 'repelled' as const, endSeason: 9 }));
+        assert.isTrue(trimWarRecords([...active, ...others], WORLD_LIMITS.wars, 10).some((w) => w.warId === 'live'), '進行中留下');
+        assert.equals(3, trimWarRecords([warAt(1), warAt(2), warAt(3)], WORLD_LIMITS.wars, 10).length, '未滿不裁');
     });
 
     suite.test('決定點：一季最多一筆打玩家的宣戰選項，且第一年與交情 1 時一筆都沒有', () => {
