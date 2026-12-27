@@ -229,8 +229,9 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         assert.equals('train', named(s, 'SessionCourse0').action, '再點選中課＝修習');
         assert.equals('canteen', named(s, 'WideDish').action);
         assert.isTrue(s.items.some((i) => i.k === 'text' && i.text === '精力 +2'), '菜色效果字');
-        for (const a of ['course:lea', 'rest', 'shop', 'canteen', 'train']) page.press(a);
-        assert.equals('course:lea,rest,shop,canteen,train', page.acts.join(','));
+        // 換課排最後：選課後 0.25 秒內的第二下不算開始
+        for (const a of ['rest', 'shop', 'canteen', 'train', 'course:lea']) page.press(a);
+        assert.equals('rest,shop,canteen,train,course:lea', page.acts.join(','));
         page.press('menu');
         each((tag, w, h, insets, css) => {
             const m = page.screen(w, h, insets);
