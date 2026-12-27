@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/battle/views/ArrowShotView.ts b/assets/scripts/battle/views/ArrowShotView.ts
-index 2aa51b658..36a0452c5 100644
+index 2aa51b658..1c1c598d6 100644
 --- a/assets/scripts/battle/views/ArrowShotView.ts
 +++ b/assets/scripts/battle/views/ArrowShotView.ts
 @@ -12,6 +12,7 @@ export class ArrowShotView {
@@ -10,7 +10,7 @@ index 2aa51b658..36a0452c5 100644
    /** 載入失敗會重試到上限；超過上限才記一次警告並放棄（不再靜默） */
    private loadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
    private loadAttempts = 0;
-@@ -75,13 +76,25 @@ export class ArrowShotView {
+@@ -75,18 +76,31 @@ export class ArrowShotView {
      slot.node.active = true;
    }
  
@@ -37,8 +37,14 @@ index 2aa51b658..36a0452c5 100644
        try {
          if (err || !image) throw err ?? new Error('arrow texture missing');
          const texture = new Texture2D();
+         texture.image = image;
+         const frame = new SpriteFrame();
++        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
+         // 先設 texture 再設 rect，否則 rect 會被重設
+         frame.texture = texture;
+         frame.rect = new Rect(0, 0, image.width, image.height);
 diff --git a/assets/scripts/battle/views/BoardRenderer.ts b/assets/scripts/battle/views/BoardRenderer.ts
-index 61b67dc57..4863f1b6c 100644
+index 61b67dc57..c21aa3027 100644
 --- a/assets/scripts/battle/views/BoardRenderer.ts
 +++ b/assets/scripts/battle/views/BoardRenderer.ts
 @@ -158,6 +158,8 @@ export class BoardRenderer extends Component {
@@ -54,80 +60,96 @@ index 61b67dc57..4863f1b6c 100644
          // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
          this.node.layer = Layers.Enum.DEFAULT;
          this.flashQuadMesh = utils.MeshUtils.createMesh(primitives.quad()); // 建立一次後重用
-+        this.sceneAssets.push(this.flashQuadMesh);
++        this.ownSceneAsset(this.flashQuadMesh);
          this.loadBoardEffect();
          this.initMaterials();
          this.createBoard('initial-load');
-@@ -195,6 +198,8 @@ export class BoardRenderer extends Component {
+@@ -175,6 +178,14 @@ export class BoardRenderer extends Component {
+         this.unsubReduceMotion = onReduceMotionChanged((enabled) => this.refreshTerrainPulse(enabled));
+     }
+ 
++    private sceneDisposed = false;
++
++    /** 離場後才載完的素材建出來就放掉 */
++    private ownSceneAsset(asset: { readonly isValid: boolean; destroy(): unknown }): void {
++        if (!this.sceneDisposed) { this.sceneAssets.push(asset); return; }
++        setTimeout(() => { if (asset.isValid) asset.destroy(); }, 0);
++    }
++
+     onDestroy(): void {
+         this.unsubReduceMotion?.();
+         this.unsubReduceMotion = null;
+@@ -195,6 +206,9 @@ export class BoardRenderer extends Component {
          this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
          this.ownedCellMaterials.clear();
          this.releaseStaleCellMaterials();
++        this.sceneDisposed = true;
 +        const sceneAssets = this.sceneAssets.splice(0);
 +        setTimeout(() => { for (const asset of sceneAssets) if (asset.isValid) asset.destroy(); }, 0);
          this.vfxRefs.close();
      }
  
-@@ -411,6 +416,7 @@ export class BoardRenderer extends Component {
+@@ -411,6 +425,7 @@ export class BoardRenderer extends Component {
          accentParams: Vec4,
      ): Material {
          const material = new Material();
-+        this.sceneAssets.push(material);
++        this.ownSceneAsset(material);
          material.initialize({ effectAsset, technique });
          if (mainTexture) {
              material.setProperty('mainTexture', mainTexture);
-@@ -497,6 +503,7 @@ export class BoardRenderer extends Component {
+@@ -497,6 +512,7 @@ export class BoardRenderer extends Component {
  
          const resolvedNoise = noiseTex || lineTex;
          const material = new Material();
-+        this.sceneAssets.push(material);
++        this.ownSceneAsset(material);
          material.initialize({ effectAsset, technique: 0 });
          material.setProperty('mainTexture', lineTex);
          material.setProperty('noiseTexture', resolvedNoise);
-@@ -559,6 +566,7 @@ export class BoardRenderer extends Component {
+@@ -559,6 +575,7 @@ export class BoardRenderer extends Component {
  
          const resolvedNoise = noiseTex || smokeCloudTex || resolvedMain;
          const material = new Material();
-+        this.sceneAssets.push(material);
++        this.ownSceneAsset(material);
          material.initialize({ effectAsset, technique: 0 });
          material.setProperty('mainTexture', resolvedMain);
          material.setProperty('noiseTexture', resolvedNoise);
-@@ -622,6 +630,7 @@ export class BoardRenderer extends Component {
+@@ -622,6 +639,7 @@ export class BoardRenderer extends Component {
  
          const resolvedNoise = noiseTex || splitTex || resolvedMain;
          const material = new Material();
-+        this.sceneAssets.push(material);
++        this.ownSceneAsset(material);
          material.initialize({ effectAsset, technique: 0 });
          material.setProperty('mainTexture', resolvedMain);
          material.setProperty('noiseTexture', resolvedNoise);
-@@ -685,6 +694,7 @@ export class BoardRenderer extends Component {
+@@ -685,6 +703,7 @@ export class BoardRenderer extends Component {
  
          const resolvedNoise = noiseTex || circleTex || resolvedMain;
          const material = new Material();
-+        this.sceneAssets.push(material);
++        this.ownSceneAsset(material);
          material.initialize({ effectAsset, technique: 0 });
          material.setProperty('mainTexture', resolvedMain);
          material.setProperty('noiseTexture', resolvedNoise);
-@@ -740,6 +750,7 @@ export class BoardRenderer extends Component {
+@@ -740,6 +759,7 @@ export class BoardRenderer extends Component {
                      }
                      const fallbackTexture = new Texture2D();
                      fallbackTexture.image = imageAsset;
-+                    this.sceneAssets.push(fallbackTexture);
++                    this.ownSceneAsset(fallbackTexture);
                      resolve(fallbackTexture);
                  });
              });
-@@ -760,6 +771,7 @@ export class BoardRenderer extends Component {
+@@ -760,6 +780,7 @@ export class BoardRenderer extends Component {
                      }
                      const fallbackTexture = new Texture2D();
                      fallbackTexture.image = imageAsset;
-+                    this.sceneAssets.push(fallbackTexture);
++                    this.ownSceneAsset(fallbackTexture);
                      resolve(fallbackTexture);
                  });
              });
-@@ -1096,6 +1108,7 @@ export class BoardRenderer extends Component {
+@@ -1096,6 +1117,7 @@ export class BoardRenderer extends Component {
          const offsetZ = (this.rows - 1) * (this.cellSize + this.cellGap) / 2;
  
          const quadMesh = utils.MeshUtils.createMesh(primitives.quad());
-+        this.sceneAssets.push(quadMesh);
++        this.ownSceneAsset(quadMesh);
          const fillScale = Math.max(0.01, this.cellSize * 0.98);
  
          for (let x = 0; x < this.cols; x++) {
@@ -180,7 +202,7 @@ index cc4e8bed2..b81654e55 100644
          node.active = false;
          this.shadeNode = node;
 diff --git a/assets/scripts/battle/views/SlashShotView.ts b/assets/scripts/battle/views/SlashShotView.ts
-index afc9f1366..5fe7d16c6 100644
+index afc9f1366..95a22832e 100644
 --- a/assets/scripts/battle/views/SlashShotView.ts
 +++ b/assets/scripts/battle/views/SlashShotView.ts
 @@ -11,6 +11,7 @@ export class SlashShotView {
@@ -210,7 +232,7 @@ index afc9f1366..5fe7d16c6 100644
    /** 取貼圖；沒載入就開始載（每張只試一次，失敗永遠安靜略過）。就緒才回傳。 */
    private frameFor(spec: AttackShotSpec): SpriteFrame | null {
      const entry = this.frames.get(spec.key);
-@@ -93,6 +106,7 @@ export class SlashShotView {
+@@ -93,11 +106,13 @@ export class SlashShotView {
      const record: { state: LoadState; frame: SpriteFrame | null } = { state: 'loading', frame: null };
      this.frames.set(spec.key, record);
      bundle.load(spec.texturePath, ImageAsset, (err, image) => {
@@ -218,6 +240,12 @@ index afc9f1366..5fe7d16c6 100644
        if (err || !image) { record.state = 'failed'; return; }
        try {
          const texture = new Texture2D();
+         texture.image = image;
+         const frame = new SpriteFrame();
++        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
+         // 先設 texture 再設 rect，否則 rect 會被重設
+         frame.texture = texture;
+         const r = spec.rect;
 diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
 index 1aa1476c7..ce5204def 100644
 --- a/assets/scripts/battle/views/UnitRenderer.ts
@@ -377,10 +405,10 @@ index a27a71f49..f885947a7 100644
      if (!lease) return;
 diff --git a/tests/BattleAssetRelease.test.ts b/tests/BattleAssetRelease.test.ts
 new file mode 100644
-index 000000000..f918d3eb6
+index 000000000..150028692
 --- /dev/null
 +++ b/tests/BattleAssetRelease.test.ts
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,38 @@
 +/**
 + * 戰場自己 new 的貼圖／材質／網格離場要銷毀（每打一場多約 3MB，12/27）。引擎資源無法在測試裡實跑，只釘住接線。
 + */
@@ -400,12 +428,13 @@ index 000000000..f918d3eb6
 +        for (const file of ['battle/views/SlashShotView.ts', 'battle/views/ArrowShotView.ts']) {
 +            assert.isTrue(read(file).includes('if (this.disposed) return;'), file);
 +            assert.isTrue(read(file).includes('texture?.destroy();'), file);
++            assert.isTrue(read(file).includes('frame.packable = false;'), file);
 +        }
 +    });
 +
 +    suite.test('特效池、棋盤、背景、陰影底在 onDestroy 放掉自建資源', () => {
 +        assert.isTrue(read('battle/views/effects/BuffGainEffectPool.ts').includes('this.releaseOwned();'));
-+        assert.equals(5, read('battle/views/BoardRenderer.ts').split('this.sceneAssets.push(material);').length - 1);
++        assert.equals(5, read('battle/views/BoardRenderer.ts').split('this.ownSceneAsset(material);').length - 1);
 +        assert.isTrue(read('battle/views/SceneBackground.ts').includes('const meshes = this.ownedMeshes.splice(0);'));
 +        assert.isTrue(read('ui/components/ShadowBackground.ts').includes('this._releaseShadow();'));
 +    });
