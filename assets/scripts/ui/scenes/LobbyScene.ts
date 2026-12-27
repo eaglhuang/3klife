@@ -62,6 +62,7 @@ import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from
 import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
 import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
 import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
+import { releaseLobbyBackgrounds, whenLobbyBackgroundsReady } from '../core/LobbyHallThemeNodeView';
 import { LobbyBackdrop } from '../core/LobbyBackdrop';
 import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
 import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
@@ -1444,6 +1445,8 @@ export class LobbyScene extends Component {
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
         this._setLobbyHidden(false);
+        await whenLobbyBackgroundsReady(); // 底圖離開大廳時放掉了，載入畫面等它載好才收，不閃黑
+        if (!this.node?.isValid) return;
         SceneLoadProgress.complete();
         lobbyCoverDeadline.done();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
@@ -1618,6 +1621,8 @@ export class LobbyScene extends Component {
         this._cancelMountScheduler();
         sendHallBleed(null);
         setLobbyFrame(false);
+        this._lobbyBackdrop?.dispose();
+        releaseLobbyBackgrounds();
         lobbyCoverDeadline.done();
         cancelLobbyGuideSpeech();
         clearTimeout(this._hiddenWatchdog);
@@ -6166,7 +6171,7 @@ export class LobbyScene extends Component {
     private async _mountLobbyBackdrop(): Promise<void> {
         const bgNode = this.node.getChildByName('Background');
         const config = await this._loadDataJson<HallThemeConfig>('data/hall-map/hall-theme');
-        if (!bgNode || !config) return;
+        if (!this.node?.isValid || !bgNode || !config) return; // 讀設定檔時已離場：不要再借圖
         this._lobbyBackdropConfig = config;
         this._lobbyBackdrop = new LobbyBackdrop(bgNode, { width: 1920, height: 1080 });
         this._refreshLobbyBackdrop();
@@ -7376,7 +7381,7 @@ export class LobbyScene extends Component {
         this._retryLordVisit();
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
-        syncHallBleed(this._lobbyHallHost?.node, panelOpen || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
+        syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
         const panel = this._year1Panel;
         if (panel?.node?.isValid) {
