@@ -5,7 +5,8 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { settleThrowDuel, throwDuelFighter, checkThrowDuel } from '../assets/scripts/core/life/duel/DuelThrowInvite';
-import { emptyLifeThrowSave, isLightInjured, lifeThrowSaveOf, type LifeThrowSave } from '../assets/scripts/core/life/throw/LifeThrowSave';
+import { emptyLifeThrowSave, guardLifeThrowSave, isLightInjured, lifeThrowSaveOf, type LifeThrowSave } from '../assets/scripts/core/life/throw/LifeThrowSave';
+import { throwDuelRemaining } from '../assets/scripts/core/life/duel/DuelThrowInvite';
 import { duelRemainingOf, duelsThisQuarterOf } from '../assets/scripts/core/life/duel/DuelInvite';
 import type { DuelFighter } from '../assets/scripts/shared/presentation/duel/DuelTypes';
 
@@ -85,6 +86,37 @@ export function createLifeThrowDuelSettleSuite(): TestSuite {
         const saved = lifeThrowSaveOf(out.save, SEASON, 1);
         assert.equals(1, duelsThisQuarterOf(saved, weak.id, SEASON));
         assert.isTrue(isLightInjured(saved, weak.id, SEASON));
+    });
+
+    suite.test('存檔重載（JSON 來回＋讀檔守衛）後，次數與輕傷仍是結算後的值，不會重算', () => {
+        const seed = seedWhere((r) => r.winner === 'a', 'serious', inviter, weak);
+        const out = settleThrowDuel({ save: emptyLifeThrowSave(), season: SEASON, mode: 'serious', atArena: false, inviter, target: weak, seed });
+        const saved = lifeThrowSaveOf(out.save, SEASON, 1);
+        const reloaded = guardLifeThrowSave(JSON.parse(JSON.stringify(saved)));
+        assert.equals(1, duelsThisQuarterOf(reloaded, weak.id, SEASON));
+        assert.equals(2, duelRemainingOf(reloaded, weak.id, SEASON));
+        assert.isTrue(isLightInjured(reloaded, weak.id, SEASON));
+        assert.isFalse(isLightInjured(reloaded, inviter.id, SEASON));
+        // 重載後再看一次資格：次數仍是 1，不會因重開又多扣或少扣
+        assert.equals(2, throwDuelRemaining(reloaded, weak.id, SEASON));
+    });
+
+    suite.test('確認前關閉或取消：只做資格檢查與次數查詢，存檔不變（不扣次數、不記輕傷）', () => {
+        const before = guardLifeThrowSave(JSON.parse(JSON.stringify(emptyLifeThrowSave())));
+        const snap = JSON.stringify(before);
+        checkThrowDuel({ save: before, season: SEASON, mode: 'serious', atArena: false, inviterAge: 30, targetId: weak.id, targetAge: 30 });
+        throwDuelRemaining(before, weak.id, SEASON);
+        assert.equals(snap, JSON.stringify(before), '資格與次數查詢不得改存檔');
+        assert.equals(0, duelsThisQuarterOf(before, weak.id, SEASON));
+        assert.isFalse(isLightInjured(before, weak.id, SEASON));
+        assert.equals(3, duelRemainingOf(before, weak.id, SEASON));
+    });
+
+    suite.test('結算不改傳入的存檔物件（先寫新存檔，舊存檔可回退）', () => {
+        const base = emptyLifeThrowSave();
+        const snap = JSON.stringify(base);
+        settleThrowDuel({ save: base, season: SEASON, mode: 'friendly', atArena: false, inviter, target: weak, seed: 3 });
+        assert.equals(snap, JSON.stringify(base));
     });
 
     suite.test('throwDuelFighter：輕傷中帶 light、缺屬性給 50', () => {
