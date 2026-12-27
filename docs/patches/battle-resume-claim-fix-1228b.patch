@@ -1,36 +1,76 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 73c0ec72e..573db132e 100644
+index 73c0ec72e..64fcac487 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -11268,6 +11268,37 @@ export class GameSession implements AcademyRecordPort {
+@@ -11268,6 +11268,77 @@ export class GameSession implements AcademyRecordPort {
          deployedIds: readonly string[],
          result: BattleResult,
          options: RecordBattleOptions = {},
 +    ): Promise<BattleRecordResult> {
++        // 總開關關著：不壓存檔、不等別的呼叫
++        if (!battleResumeEnabled()) return this._recordBattle(deployedIds, result, options);
 +        // 同一場正在結算中：等它存完再走「已結算」的早退，免得呼叫端提早清掉暫存
 +        const id = options.battleClaimId;
-+        if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
++        if (id && this._settling?.id === id) await this._waitAtMost(this._settling.done);
++        const before = this._saveHoldSeq;
 +        const running = this._recordBattle(deployedIds, result, options);
-+        if (id && this._lastBattleClaimId === id && this._settling?.id !== id) this._settling = { id, done: running };
++        // _recordBattle 在第一個 await 前就決定要不要壓存檔；序號有變＝這次呼叫真的開始結算
++        const hold = this._saveHoldSeq;
++        if (id && hold !== before) this._settling = { id, done: running };
 +        try {
 +            return await running;
 +        } catch (error) {
-+            // 結算中途丟例外也要放行之後的存檔。正常路徑由 _releaseSaves 放行；
-+            // 重複呼叫同一場會提早返回，不能在這裡解除別人正壓著的存檔
-+            this._savesHeld = false;
++            // 結算中途丟例外也要放行，期間別人要存的照存
++            await this._releaseSaves(false, hold).catch((saveError) => console.warn('[GameSession] 放行後存檔失敗', saveError));
 +            throw error;
 +        }
 +    }
 +
 +    /** 結算期間壓住的存檔：已結算編號和全部獎懲只能同一次落盤（中途關頁不能只留一半） */
 +    private _savesHeld = false;
-+    private _settling: { id: string; done: Promise<unknown> } | null = null;
 +    private _saveWanted = false;
++    private _saveHoldTimer: ReturnType<typeof setTimeout> | null = null;
++    /** 第幾次壓存檔；放行只認自己那一次，逾時後才回來的舊結算不能解掉下一場的 */
++    private _saveHoldSeq = 0;
++    private _settling: { id: string; done: Promise<unknown> } | null = null;
++    /** 最多壓這麼久（毫秒）：結算卡住時寧可存半套，也不能讓之後的進度全部寫不進去 */
++    public battleSaveHoldMs = 5000;
 +
-+    /** 放行存檔；needed 或期間有人要存過就存一次 */
-+    private async _releaseSaves(needed: boolean): Promise<void> {
++    private _holdSaves(): number {
++        if (!battleResumeEnabled()) return this._saveHoldSeq;
++        this._dropSaveHold();
++        this._savesHeld = true;
++        const hold = ++this._saveHoldSeq;
++        this._saveHoldTimer = setTimeout(() => {
++            console.warn('[GameSession] 戰鬥結算超過時限，放行存檔');
++            void this._releaseSaves(!!(this._autoSave && this._save), hold)
++                .catch((error) => console.warn('[GameSession] 放行後存檔失敗', error));
++        }, this.battleSaveHoldMs);
++        return hold;
++    }
++
++    private _dropSaveHold(): void {
++        if (this._saveHoldTimer !== null) clearTimeout(this._saveHoldTimer);
++        this._saveHoldTimer = null;
 +        this._savesHeld = false;
-+        if (needed || this._saveWanted) await this.save();
++    }
++
++    /** 放行自己那次壓住的存檔；needed 或期間有人要存過就存一次（別場正壓著時 save() 會自己記下） */
++    private async _releaseSaves(needed: boolean, hold: number): Promise<void> {
++        if (hold === this._saveHoldSeq) this._dropSaveHold();
++        const wanted = !this._savesHeld && this._saveWanted;
++        if (wanted) this._saveWanted = false;
++        if (needed || wanted) await this.save();
++    }
++
++    /** 等到 done 結束（成敗不論），最多 battleSaveHoldMs */
++    private async _waitAtMost(done: Promise<unknown>): Promise<void> {
++        let timer: ReturnType<typeof setTimeout> | undefined;
++        await Promise.race([
++            done.then(() => undefined, () => undefined),
++            new Promise<void>((resolve) => { timer = setTimeout(resolve, this.battleSaveHoldMs); }),
++        ]);
++        clearTimeout(timer);
 +    }
 +
 +    private async _recordBattle(
@@ -40,36 +80,35 @@ index 73c0ec72e..573db132e 100644
      ): Promise<BattleRecordResult> {
          // 同一場只結算一次：連點、撤退、離場重複進來時不再動任何狀態
          if (options.battleClaimId && aftermathOutcomeOf(result)) {
-@@ -11276,6 +11307,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -11276,6 +11347,7 @@ export class GameSession implements AcademyRecordPort {
              }
              this._lastBattleClaimId = options.battleClaimId;
          }
-+        this._savesHeld = true;
-+        this._saveWanted = false;
++        const hold = this._holdSaves();
          // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
          if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
              this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
-@@ -11363,7 +11396,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11363,7 +11435,7 @@ export class GameSession implements AcademyRecordPort {
              const early = this._applySortieCost(result, options, freeRetry);
              const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
              // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
 -            if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
-+            await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save));
++            await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
              return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
          }
          // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
-@@ -11463,9 +11496,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11463,9 +11535,7 @@ export class GameSession implements AcademyRecordPort {
          this._clearLeadIfGone();
          this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
          this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
 -        if (this._autoSave && this._save) {
 -            await this.save();
 -        }
-+        await this._releaseSaves(!!(this._autoSave && this._save));
++        await this._releaseSaves(!!(this._autoSave && this._save), hold);
          this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
          if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
          if (discovery) this._emitDiscoveryGain(discovery);
-@@ -12336,6 +12367,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -12336,6 +12406,7 @@ export class GameSession implements AcademyRecordPort {
      public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
          const service = via ?? this._requireSave();
          const snapshot = stampSnapshot(this.createSnapshot());
@@ -77,6 +116,18 @@ index 73c0ec72e..573db132e 100644
          await service.save(snapshot);
          this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
          return snapshot;
+@@ -12373,6 +12444,11 @@ export class GameSession implements AcademyRecordPort {
+      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+      */
+     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
++        // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
++        this._dropSaveHold();
++        this._saveHoldSeq += 1;
++        this._saveWanted = false;
++        this._settling = null;
+         this._unknownSaveFields = unknownSaveFields(snapshot);
+         const savedAtMs = Date.parse(snapshot.savedAt);
+         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
 diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
 index 5acc5cefe..6e0b3addc 100644
 --- a/assets/scripts/core/managers/ServiceLoader.ts
@@ -113,21 +164,6 @@ index 000000000..c3e9f887b
 + * 或刪掉本檔與 ServiceLoader.wireCloudSave 裡的引用。
 + */
 +export const BATTLE_RESUME_HELD_BACK_ROOTS: readonly string[] = Object.freeze(['lastBattleClaimId']);
-diff --git a/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta b/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta
-new file mode 100644
-index 000000000..ded5554b0
---- /dev/null
-+++ b/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta
-@@ -0,0 +1,9 @@
-+{
-+  "ver": "4.0.24",
-+  "importer": "typescript",
-+  "imported": true,
-+  "uuid": "6f0d3a52-8c1e-4b7a-9d55-2e41c7a9b813",
-+  "files": [],
-+  "subMetas": {},
-+  "userData": {}
-+}
 diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
 index 1710af9a2..3071aeaaf 100644
 --- a/tests/BattleResume.test.ts
@@ -155,7 +191,7 @@ index 1710af9a2..3071aeaaf 100644
      return suite;
  }
 diff --git a/tests/FirstBattleTickets.test.ts b/tests/FirstBattleTickets.test.ts
-index 8456ff02a..bd0f45526 100644
+index 8456ff02a..d29ecdc1b 100644
 --- a/tests/FirstBattleTickets.test.ts
 +++ b/tests/FirstBattleTickets.test.ts
 @@ -7,6 +7,7 @@
@@ -166,7 +202,25 @@ index 8456ff02a..bd0f45526 100644
  import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
  import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
  import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
-@@ -55,6 +56,38 @@ export function createFirstBattleTicketsSuite(): TestSuite {
+@@ -42,6 +43,17 @@ async function rig(adapter = new MemoryStorageAdapter(), wallet = new FakeWallet
+     return { session, wallet, adapter };
+ }
+ 
++/** 只記存檔內容的工作階段；cmd＝領獎命令的行為 */
++function stubbed(cmd: (s: GameSession) => Promise<unknown>): { session: GameSession; saves: Record<string, unknown>[] } {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    const saves: Record<string, unknown>[] = [];
++    session.setSaveService({ load: async () => null, save: async (snap: unknown) => { saves.push(JSON.parse(JSON.stringify(snap))); } } as never);
++    session.setRandomSource(() => 0.4);
++    session.setRewardApi({ cmd: () => cmd(session) } as never);
++    return { session, saves };
++}
++
+ export function createFirstBattleTicketsSuite(): TestSuite {
+     const suite = new TestSuite('FirstBattleTickets (第一場仗連線券 PROG-2-12389)');
+ 
+@@ -55,6 +67,107 @@ export function createFirstBattleTicketsSuite(): TestSuite {
          assert.isTrue(STARTER_GACHA_WALLET.mentorTickets + e.amount >= MENTOR_TEN_PULL_TICKETS, '開局加第一仗至少 10 張');
      });
  
@@ -199,6 +253,75 @@ index 8456ff02a..bd0f45526 100644
 +                assert.equals(saves.length, saves.filter((x) => x.lastBattleClaimId === 'c1').length, `${label}：結算途中不落盤`);
 +            }
 +        }
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('戰鬥暫存：總開關關著時不壓存檔，領獎命令途中照存', async () => {
++        setBattleResumeOverride(false);
++        try {
++            const { session, saves } = stubbed(async (s) => { await s.save(); return { ok: true, result: {} }; });
++            await session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
++            assert.equals(3, saves.length, '和沒有這支補丁時一樣：途中照存');
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('戰鬥暫存：結算卡住時，超過時限放行，之後的存檔仍寫得進去', async () => {
++        setBattleResumeOverride(true);
++        try {
++            const { session, saves } = stubbed(() => new Promise(() => undefined));
++            session.battleSaveHoldMs = 20;
++            const settle = () => session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
++            void settle();
++            await session.save();
++            assert.equals(0, saves.length, '時限內壓住');
++            await settle();
++            assert.isTrue(saves.length >= 1, '時限到放行並存一次；重複呼叫不會跟著卡住');
++            const before = saves.length;
++            await session.save();
++            assert.equals(before + 1, saves.length);
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('戰鬥暫存：結算丟例外，期間被壓住的存檔照樣補寫', async () => {
++        setBattleResumeOverride(true);
++        try {
++            const { session, saves } = stubbed(async () => ({ ok: true, result: {} }));
++            (session as unknown as { _claimFirstBattleTickets: () => Promise<number> })._claimFirstBattleTickets = async () => {
++                await session.save();
++                throw new Error('boom');
++            };
++            let thrown = '';
++            await session.recordBattle([], 'player-win', { battleClaimId: 'c1' }).catch((e: Error) => { thrown = e.message; });
++            assert.equals('boom', thrown);
++            assert.equals(1, saves.length);
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('戰鬥暫存：逾時後才回來的舊結算，不解掉下一場的壓制', async () => {
++        setBattleResumeOverride(true);
++        try {
++            // stuck 開著時領獎命令不回來；醒來後的同一場其他命令照常回
++            let stuck = true;
++            let wake: () => void = () => undefined;
++            const failed = { ok: false, errorCode: 'x', message: 'x' };
++            const { session, saves } = stubbed(() => (stuck ? new Promise((resolve) => { wake = () => resolve(failed); }) : Promise.resolve(failed)));
++            session.battleSaveHoldMs = 20;
++            const first = session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
++            await new Promise((resolve) => setTimeout(resolve, 40));
++            session.battleSaveHoldMs = 60000;
++            const resumeFirst = wake;
++            void session.recordBattle([], 'player-win', { battleClaimId: 'c2' });
++            await new Promise((resolve) => setTimeout(resolve, 10)); // 讓下一場也走到領獎命令卡住
++            const before = saves.length;
++            stuck = false;
++            resumeFirst();
++            await first;
++            await session.save();
++            assert.equals(before, saves.length, '下一場仍壓著');
++            await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
++            const afterLoad = saves.length;
++            await session.save();
++            assert.equals(afterLoad + 1, saves.length, '讀檔後解除');
 +        } finally { setBattleResumeOverride(null); }
 +    });
 +
