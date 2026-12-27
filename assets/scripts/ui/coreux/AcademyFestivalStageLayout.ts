@@ -1,6 +1,6 @@
 // @spec-source → 學府手機版「風華祭勝利舞台」（樣稿 風華祭勝利舞台-樣稿-1224；月下舞台 A：超大滿月、藍絲幔、燈籠、花瓣與螢火）
 /**
- * AcademyFestivalStageLayout — 風華祭前三名的直式頒獎舞台（純 TS，不依賴 cc）。
+ * AcademyFestivalStageLayout — 風華祭前三名的頒獎舞台（直式與橫拿）（純 TS，不依賴 cc）。
  *
  * 背景、各圖層位置（設計稿座標換算成比例）、圖檔路徑、動態與配色全部讀
  * resources/data/academy-festival-stage.json；圖層沒給 path 就用向量佔位。換圖改座標只改 JSON。
@@ -179,6 +179,100 @@ export function academyFestivalStageItems(
     const picture = (paths: string[], shadow: string, rect: UxRect): void => {
         out.push({ k: 'image', path: paths[0], ...(paths.length > 1 ? { alts: paths.slice(1) } : {}), shadowPath: shadow, bright: 1, fit: 'contain', ...rect });
     };
+
+    /** 橫拿（寬大於高）：左主角與月、右稱號、同伴、獎勵、右下繼續鈕；圖檔與配色同直式 */
+    const wideStage = (): UxItem[] => {
+        out.push({ k: 'box', style: 'cover', ...full });
+        out.push({ k: 'image', path: theme.background.path, bright: theme.background.bright, tint: theme.background.tint, ...full });
+        if (theme.background.overlay) out.push({ k: 'box', style: 'cover', paint: flat(theme.background.overlay, 0), ...full });
+        out.push({ k: 'image', path: '', bright: 1, action: 'next', ...full });
+        const top = y + 4;
+        const bottom = y + h - 4;
+        const lx = x + 8;
+        const lw = Math.round(w * 0.34);
+        const rx = lx + lw + 12;
+        const rw = x + w - 8 - rx;
+        const feet = bottom - 56;
+        const moonD = Math.min(lw * 1.1, feet - top);
+        const moonBox = { x: lx + (lw - moonD) / 2, y: top, w: moonD, h: moonD };
+        if (!art('moon', moonBox)) box(moonBox, flat(theme.moon.color));
+        const silkH = f.h * 0.75;
+        art('curtainLeft', { x: 0, y: 0, w: silkH * 200 / 960, h: silkH });
+        art('curtainRight', { x: f.w - silkH * 200 / 960, y: 0, w: silkH * 200 / 960, h: silkH });
+        art('platform', { x: lx, y: feet - 40, w: lw, h: lw * 340 / 720 });
+        const landedAt = 0.3;
+        const drop = span(p, 0, landedAt);
+        const bob = p >= 1 ? Math.abs(Math.sin(idle * 8 * Math.PI)) * 3 : 0;
+        picture(kit.studentPaths, kit.studentShadow, { x: lx, y: Math.max(0, top + 8 - (1 - drop * drop) * 30 - bob), w: lw, h: feet - top - 8 });
+        const medalD = 64;
+        const medalRect = { x: lx, y: top, w: medalD, h: medalD };
+        const medalArt = art('badge', medalRect);
+        if (!medalArt) box(medalRect, { fill: medal.pale, edge: medal.main, line: 6, radius: 999 });
+        if (!medalArt || !layer('badge').numbered) label(String(rank), 26, medalRect, medal.deep);
+        // 名牌：名字一行、名次與總分一行
+        const nameBox = { x: lx + 4, y: bottom - 54, w: lw - 8, h: 54 };
+        plate('nameplate', nameBox, medal.main);
+        label(input.studentName, 18, { x: nameBox.x + 8, y: nameBox.y + 4, w: nameBox.w - 16, h: 24 }, theme.plate.text);
+        const half = (nameBox.w - 16) / 2;
+        label(kit.t('place', rank), FONT_MIN, { x: nameBox.x + 8, y: nameBox.y + 28, w: half, h: 22 }, theme.plate.dim);
+        label(input.result.playerTotal.toFixed(1), 20, { x: nameBox.x + 8 + half, y: nameBox.y + 28, w: half, h: 22 }, medal.main);
+
+        const titleText = kit.t(`title.stage${suffix}`);
+        out.push({ k: 'text', text: titleText, size: fitLine(titleText, 32, rw - 8), color: 'cream', tint: theme.title.color, outline: theme.title.outline, font: theme.title.font, bold: true, align: 'center', x: rx, y: top, w: rw, h: 44 });
+        const say = kit.t(`stage.line${suffix}`, input.studentName);
+        const fit = uxFitText(say, rw - 8, 46, FONT_MIN, FONT_MIN);
+        out.push({ k: 'text', text: say, size: fit.size, color: 'cream', tint: theme.say.color, outline: theme.say.outline, bold: true, wrap: true, align: 'center', valign: 'middle', x: rx + 4, y: top + 46, w: rw - 8, h: 46 });
+
+        const btnH = 50;
+        const cardH = 52;
+        const btn = { x: rx + rw - 220, y: bottom - btnH, w: 220, h: btnH };
+        const cardY = btn.y - 6 - cardH;
+        const matesY = top + 96;
+        const matesH = (input.rewardGranted ? cardY : btn.y) - 6 - matesY;
+        const together = Math.sin(span(p, landedAt, 0.52) * Math.PI) * 10;
+        const colW = rw / 3;
+        const nameTop = matesY + matesH - 24;
+        input.teammates.slice(0, 3).forEach((id, i) => {
+            const hop = together + (p >= 1 ? Math.abs(Math.sin((idle * 6 + i / 3) * Math.PI)) * 5 : 0);
+            const colX = rx + i * colW;
+            picture(kit.npcPaths(id), kit.npcShadow, { x: colX + 10, y: matesY + 28 - hop, w: colW - 20, h: nameTop - matesY - 28 });
+            const name = kit.nameOf(id);
+            const nw = Math.min(colW - 4, Math.max(64, uxTextWidth(name, FONT_MIN) + 20));
+            plate('mateName', { x: colX + (colW - nw) / 2, y: nameTop, w: nw, h: 24 });
+            label(name, FONT_MIN, { x: colX + (colW - nw) / 2 + 4, y: nameTop + 1, w: nw - 8, h: 22 }, theme.plate.text);
+            if (p < landedAt) return;
+            const cheer = kit.t(`cheer.${i + 1}`);
+            const textW = Math.min(colW - 30, uxTextWidth(cheer, FONT_MIN) + 2);
+            const pw = textW + 28;
+            const px = colX + (colW - pw) / 2;
+            const bubbleY = matesY + 4 - hop / 2;
+            box({ x: px, y: bubbleY, w: pw, h: 24 }, flat(theme.plate.fill));
+            out.push(...glyph('faceHappy', { x: px + 4, y: bubbleY + 2, w: 20, h: 20 }, medal.main));
+            label(cheer, FONT_MIN, { x: px + 24, y: bubbleY + 1, w: textW, h: 22 }, theme.plate.text, undefined, 'left');
+        });
+
+        if (input.rewardGranted) {
+            const look = theme.card;
+            const cw = (rw - 8) / 2;
+            [[kit.t('reward.knowledge'), String(input.result.reward.knowledgePoints), look.knowledgeValue], [kit.t('reward.affinity'), input.affinityText, look.affinityValue]].forEach(([name, value, color], i) => {
+                const r = { x: rx + i * (cw + 8), y: cardY, w: cw, h: cardH };
+                box(r, { fill: look.fill, edge: look.edge, line: look.line, radius: look.radius });
+                label(name, FONT_MIN, { x: r.x + 10, y: r.y + 3, w: cw - 20, h: 20 }, look.nameColor);
+                const pop = academyFestivalPopScale((p * ACADEMY_FESTIVAL_STAGE_MS) / 1000 - ACADEMY_FESTIVAL_GAIN_AT - i * ACADEMY_FESTIVAL_GAIN_STEP);
+                if (pop > 0) label(`+${value}`, Math.round(24 * pop), { x: r.x + 10, y: r.y + 22, w: cw - 20, h: 28 }, color);
+            });
+        }
+
+        const flashAt = p < landedAt ? 0 : 1 - span(p, landedAt, 0.62);
+        if (flashAt > 0) out.push({ k: 'box', style: 'cover', paint: flat(`${theme.spotlight.flash}${Math.round(flashAt * flashAt * 90).toString(16).padStart(2, '0')}`, 0), ...full });
+        const skin = theme.button;
+        const paint = art('button', btn)
+            ? { fill: '#00000000', line: 0, radius: skin.radius, text: skin.text }
+            : { fill: skin.fill, edge: skin.edge, line: skin.line, radius: skin.radius, text: skin.text };
+        out.push({ k: 'button', name: 'FestivalNext', action: 'next', style: 'gold', paint, label: kit.t('continue'), size: 22, ...btn });
+        return out;
+    };
+    if (f.w > f.h) return wideStage();
 
     // 夜景：背景壓暗偏藍 → 夜色罩
     out.push({ k: 'box', style: 'cover', ...full });

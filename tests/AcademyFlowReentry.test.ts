@@ -47,7 +47,8 @@ async function harness(opts: { replace?: boolean } = {}) {
     let tokens = 3;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async () => enroll,
-        mountSessionHost: async () => session,
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         ...(opts.replace ? { mountTacticReplaceHost: async () => replace } : {}),
         tacticName: (id) => `名:${id}`,
         studentPersonality: () => 'Loyal',

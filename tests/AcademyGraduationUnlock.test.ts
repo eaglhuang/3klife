@@ -42,7 +42,7 @@ async function rig(session: GameSession, autoGraduate = true): Promise<Rig> {
     const academy = sessionAcademyRig(session, createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 }));
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async () => ({ node: { active: true } }),
-        mountSessionHost: async () => ({ node: { active: true } }),
+        renderSession: () => undefined,
         apply: () => undefined,
         bringToFront: () => undefined,
         lookup: () => (key: string) => key,

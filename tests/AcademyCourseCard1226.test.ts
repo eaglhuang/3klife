@@ -1,5 +1,5 @@
 /**
- * 學府課程卡（UIUX 三點，2026-12-26）：直拿是五張直式卡；橫拿照分鏡是右下五顆訓練圓鈕（版面另測 AcademyWideSession1226）。
+ * 學府課程卡（UIUX 三點，2026-12-26）：直拿是下方扇形五顆訓練圓鈕；橫拿照分鏡是右下五顆訓練圓鈕（版面另測 AcademyWideSession1226）。
  * 失敗率>0 標紅籤；引擎擋住（清談／事件未完成）寫原因且按了彈一句；「開始」與「修習」連點只送一次；
  * 橫拿教官頭像走人物 id、目標列與教官名不截斷。畫布照實機的方向設計尺寸與縮放策略換算。
  */
@@ -75,7 +75,7 @@ const cards = (s: Screen): UxButton[] => buttons(s).filter((b) => /^(MobileCours
 export function createSuite(): TestSuite {
     const suite = new TestSuite('AcademyCourseCard1226', 1);
 
-    suite.test('直拿五張直式卡：≥44、字≥12 css px、不重疊、暫離在左下', () => {
+    suite.test('直拿五顆訓練圓鈕：≥44、字≥12 css px、不重疊、決定在左下、返回在右上', () => {
         const page = open(extra(0));
         for (const [w, h] of SCREENS.filter(([a, b]) => b > a)) {
             const tag = `${w}x${h}`;
@@ -85,25 +85,21 @@ export function createSuite(): TestSuite {
             assert.equals(5, five.length, tag);
             for (let i = 0; i < 5; i++) {
                 const c = five[i];
-                assert.isTrue(c.h > c.w && c.w * k >= 44 && c.h * k >= 120, `${tag} 卡 ${(c.w * k).toFixed(0)}×${(c.h * k).toFixed(0)}`);
-                if (i) assert.isTrue(c.x >= five[i - 1].x + five[i - 1].w, `${tag} 卡重疊`);
+                assert.isTrue(c.h === c.w && c.w * k >= 44, `${tag} 圓鈕 ${(c.w * k).toFixed(0)}`);
+                if (i) assert.isTrue(c.x >= five[i - 1].x + five[i - 1].w, `${tag} 圓鈕重疊`);
             }
-            assert.isTrue(five[0].y < five[1].y, `${tag} 選中卡上浮`);
-            // 按下下沉：整張卡同一個按壓群組，影子按住時藏起
-            for (let i = 0; i < 5; i++) {
-                const group = `course:${i}`;
-                assert.equals(group, five[i].sink, `${tag} 卡 ${i} 群組`);
-                assert.isTrue(s.items.some((x) => x.sink === group && x.sinkHide) && s.items.filter((x) => x.sink === group).length > 8, `${tag} 卡 ${i} 影與內容`);
-            }
+            assert.isTrue(five[0].w > five[1].w, `${tag} 選中的放大`);
             assert.equals('train', five[0].action);
             for (const t of texts(s)) {
                 const size = t.wrap ? t.size : Math.min(t.size, t.h / 1.25);
                 assert.isTrue(size * k >= 12 - 0.01, `${tag} 「${t.text}」${(size * k).toFixed(1)}`);
             }
-            for (const word of ['開始', '121→140', '+19']) assert.isTrue(texts(s).some((t) => t.text === word), `${tag} 缺 ${word}`);
+            const decide = buttons(s).find((b) => b.name === 'MobileDecide')!;
+            assert.equals('決定', decide.label);
+            assert.isTrue(decide.x < s.frame.w / 4 && decide.y >= Math.max(...five.map((c) => c.y + c.h)) - 0.5, `${tag} 決定在圓鈕下方左側`);
             const leave = buttons(s).find((b) => b.action === 'leave')!;
-            assert.isTrue(leave.x + leave.w < s.frame.w / 2 && leave.y > s.frame.h / 2, `${tag} 暫離在左下`);
-            assert.equals(1, texts(s).filter((t) => t.text === '失敗率12%').length, `${tag} 只有有風險的課有紅籤`);
+            assert.isTrue(leave.x > s.frame.w / 2 && leave.y < s.frame.h / 4, `${tag} 返回在右上`);
+            assert.equals(1, texts(s).filter((t) => t.text === '失敗率 12%').length, `${tag} 選中課的失敗率`);
         }
     });
 

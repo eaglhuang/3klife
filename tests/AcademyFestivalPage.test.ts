@@ -310,11 +310,13 @@ export function createAcademyFestivalPageSuite(): TestSuite {
         }
         state.press('skip');
         state.press('next'); state.press('next');
-        const stage = JSON.stringify(texts(state.items));
+        // 橫拿左右分欄、順序不同：比內容
+        const content = (): string => JSON.stringify([...texts(state.items)].sort());
+        const stage = content();
         for (const next of [{ width: 1920, height: 1080 }, PHONE]) {
             size = next;
             state.redraw();
-            assert.equals(stage, JSON.stringify(texts(state.items)));
+            assert.equals(stage, content());
         }
         state.press('next'); state.press('next');
         assert.isTrue(await shown!);

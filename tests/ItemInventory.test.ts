@@ -98,7 +98,7 @@ async function sessionRig(persistFails = false) {
     academy.fail.on = persistFails;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async () => ({ node: { active: true } }),
-        mountSessionHost: async () => ({ node: { active: true } }),
+        renderSession: () => undefined,
         apply: () => undefined,
         bringToFront: () => undefined,
         lookup: () => (key: string) => key,

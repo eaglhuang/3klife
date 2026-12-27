@@ -2,7 +2,7 @@
  * AcademyPortraitGap1226.test.ts — 學府直屏分鏡缺口：陪練大頭排法、本次預覽、課名帶與 Lv、結算細條、事件選項效果與實際結算一致。
  */
 import { assert, TestSuite } from './TestRunner';
-import { academyMobileScreen, academyMobileToastTopRatio, coursePreview, lessonPlaque, mentorColumns, type MobileArt } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
+import { academyMobileScreen, academyMobileToastTopRatio, coursePreview, lessonPlaque, type MobileArt } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import { academySessionPageView, type AcademySessionExtra, type AcademySessionInput } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { academyEventPageViewOf, schoolOptionEffect, type AcademyEventPageSnapshot } from '../assets/scripts/ui/core/AcademyEventPageModel';
 import { academyEventPageLayout } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
@@ -38,10 +38,10 @@ const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text
 export function createAcademyPortraitGap1226Suite(): TestSuite {
     const suite = new TestSuite('AcademyPortraitGap1226 (學府直屏分鏡缺口)');
 
-    suite.test('課名帶寫 Lv 與場地；五張課程卡都標 Lv', () => {
+    suite.test('課名帶寫 Lv 與場地；五顆訓練鈕都標 Lv', () => {
         const all = texts(screenOf().items);
         assert.isTrue(all.includes('武力 Lv3'));
-        assert.isTrue(all.includes('練武場'));
+        assert.isTrue(all.some((t) => t.startsWith('練武場')));
         assert.equals(5, all.filter((t) => t === 'Lv3').length);
     });
 
@@ -57,30 +57,36 @@ export function createAcademyPortraitGap1226Suite(): TestSuite {
         assert.equals(0, coursePreview({ ...MOBILE.courses[0], mentors: [] }).bonus);
     });
 
-    suite.test('陪練大頭：人多排兩欄換大頭，彩圈只套蓄勢的人', () => {
-        assert.equals(1, mentorColumns(2, 246).cols);
-        assert.equals(2, mentorColumns(5, 246).cols);
-        assert.isTrue(mentorColumns(5, 246).head >= 52);
+    suite.test('教官大頭：五顆一直排、不互疊，彩圈只套蓄勢的人', () => {
         const screen = screenOf();
+        const heads = screen.items.filter((i) => i.k === 'head' && i.w >= 40);
+        const column = [...heads, ...screen.fx.filter((a) => a.kind === 'column')] as { x: number; y: number; h: number }[];
+        assert.equals(5, column.length);
+        assert.equals(1, new Set(column.map((h) => Math.round(h.x))).size, '一直排');
+        column.sort((a, b) => a.y - b.y).forEach((h, i) => { if (i) assert.isTrue(h.y >= column[i - 1].y + column[i - 1].h, '不互疊'); });
         assert.equals(6, screen.items.filter((i) => i.k === 'shape' && i.stroke === 5).length);
         assert.isTrue(texts(screen.items).includes('滿'));
     });
 
-    suite.test('快訊落在課程卡那一段，不蓋卡片上方看得到的人物', () => {
-        const card = screenOf().regions.find((r) => r.name === 'course0')!.rect;
+    suite.test('快訊落在訓練圓鈕那一排，不蓋上方看得到的人物', () => {
+        const circle = screenOf().regions.find((r) => r.name === 'course0')!.rect;
         const y = academyMobileToastTopRatio(390, 844) * 844;
-        assert.isTrue(y - 24 > card.y && y + 24 < card.y + card.h, `快訊 ${y} 卡 ${card.y}～${card.y + card.h}`);
+        const scale = screenOf().frame.scale;
+        assert.isTrue(y > circle.y * scale && y < (circle.y + circle.h) * scale, `快訊 ${y} 鈕 ${circle.y}`);
     });
 
-    suite.test('結算是細條：寫增加量與友情加成，下一步鈕仍在', () => {
+    suite.test('結算是細條：寫增加量與友情加成，沒有按鈕、點任何地方繼續', () => {
         const from = MOBILE.stats.map((s) => ({ ...s, value: s.stat === 'str' ? 68 : s.value }));
         const panel = { title: '', body: '第 8 回合結算\n精力 100 → 77', buttons: [{ action: 'confirm', label: '下一回合', enabled: true }] };
         const screen = screenOf({ panel }, { settleFrom: from, settleBonus: 4 });
         assert.isTrue(texts(screen.items).includes('（友情加成 +4）'));
         assert.isTrue(screen.fx.some((a) => a.text === '+12'));
         const sheet = screen.regions.find((r) => r.name === 'panel')!.rect;
-        assert.isTrue(sheet.h <= 210, `結算卡高 ${sheet.h}`);
-        assert.isTrue(screen.items.some((i) => i.k === 'button' && i.action === 'confirm'));
+        assert.isTrue(sheet.h <= 130, `結算條高 ${sheet.h}`);
+        assert.isFalse(screen.items.some((i) => i.k === 'button'), '沒有按鈕');
+        const tap = screen.items.find((i) => i.k === 'image' && i.action === 'confirm');
+        assert.isTrue(!!tap && tap.x === 0 && tap.y === 0 && tap.w >= screen.frame.w - 0.5 && tap.h >= screen.frame.h - 0.5, '整個畫面都能點');
+        assert.isFalse(screen.items.some((i) => i.k === 'head') || screen.fx.some((a) => a.kind === 'column'), '結算時主角旁沒有大頭');
     });
 
     suite.test('校內事件：每個選項標示的效果與引擎結算一致，直拿用大立繪與全寬選項', () => {

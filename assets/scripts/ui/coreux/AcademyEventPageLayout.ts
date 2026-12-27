@@ -119,6 +119,22 @@ function wideEventScreen(
         });
     };
 
+    // 有實際效果的直接選事件：右欄整排大鈕，標題下寫效果（跟直拿同一份資料）
+    if (view.effects && view.mode === 'direct') {
+        const sceneH = scene(left, left.h - 70);
+        const cy = left.y + (sceneH ? sceneH + 6 : 0);
+        student({ x: left.x, y: cy, w: left.w, h: Math.max(0, bottom - cy) });
+        const buttons = view.labels.map((l, i) => ({ action: OPT_ACTIONS[i], label: l, enabled: true, effect: view.effects![i] ?? '' }));
+        const blocks = eventChoiceBlocks(buttons, right.w, true);
+        const top = Math.max(right.y, bottom - eventChoicesHeight(blocks));
+        if (view.hint && top - GAP - hintBlockH(view.hint, right.w) >= right.y) {
+            const h = hintBlockH(view.hint, right.w);
+            hintBlock(out, view.hint, { x: right.x, y: top - GAP - h, w: right.w, h });
+        }
+        drawEventChoices(out, buttons, blocks, right.x, top, right.w, OPT_NAMES);
+        return { frame: f, items: out };
+    }
+
     if (view.labels.length === 3) {
         const sceneH = scene(left, left.h - 70);
         const cy = left.y + (sceneH ? sceneH + 6 : 0);
