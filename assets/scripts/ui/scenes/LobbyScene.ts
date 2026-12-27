@@ -1,3 +1,4 @@
+import { watchBattleSettlement } from '../components/BattleStuckNotice';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { outingCandidates } from '../../core/outing/OutingCandidates';
 import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
@@ -2410,7 +2411,9 @@ export class LobbyScene extends Component {
         }, FIELD_AUTO_BATTLE_JOURNAL[kind], pgId ? [pgId] : []);
         const details: string[] = [];
         if (pgId) {
-            const settlement = await session.recordBattle([pgId], resolution.result, { stageId: encounter.id, offBoard: true });
+            const recording = session.recordBattle([pgId], resolution.result, { stageId: encounter.id, offBoard: true });
+            watchBattleSettlement(recording, () => this.node?.isValid ? this.node : null);
+            const settlement = await recording;
             const entry = settlement.entries[0];
             if (entry) details.push(`${player?.name ?? pgId} 精力 ${entry.vitalityBefore}→${entry.vitalityAfter}，功勳 +${entry.meritGained}${entry.epGained > 0 ? `，EP +${entry.epGained}` : ''}`);
             details.push(...settlement.awakenings.flatMap(factorAwakeningLines));

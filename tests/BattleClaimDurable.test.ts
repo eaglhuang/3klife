@@ -20,6 +20,38 @@ function make() {
     return { session, disk, state };
 }
 
+const resumeSnapshot = (battleId: string, saveKey: string): unknown => ({ v: BATTLE_RESUME_VERSION, battleId, ruleVer: RULE_VER, savedAt: Date.now(), saveKey, entry: {}, setup: { rng: 1, rewardSeed: 9, digest: 'x' }, ops: [], digest: 'x', turn: 1 });
+
+/** 用全域 session（大廳判斷看的那一份），結束時還原 */
+async function withDisk(run: (session: any, data: Map<string, string>, disk: unknown[], state: { fail: boolean }) => Promise<void>): Promise<void> {
+    setBattleResumeOverride(true);
+    const g = globalThis as { localStorage?: unknown };
+    const had = Object.getOwnPropertyDescriptor(g, 'localStorage');
+    const data = new Map<string, string>();
+    Object.defineProperty(g, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
+    services().initialize();
+    const session = services().session as any;
+    const previous = { save: session._save, api: session._rewardApi, auto: session._autoSave };
+    const original = JSON.parse(JSON.stringify(session.createSnapshot()));
+    const disk: unknown[] = [];
+    const state = { fail: false };
+    try {
+        session.setSaveService({ load: async () => null, save: async (snap: unknown) => { if (state.fail) throw new Error('寫檔失敗'); disk.push(snap); } });
+        session.setRewardApi({ cmd: async () => ({ ok: true, result: {} }) });
+        session.setAutoSave(true);
+        await run(session, data, disk, state);
+    } finally {
+        state.fail = false;
+        session.setAutoSave(false);
+        await session.applySnapshot(original);
+        session._save = previous.save;
+        session._rewardApi = previous.api;
+        session.setAutoSave(previous.auto);
+        setBattleResumeOverride(null);
+        if (had) Object.defineProperty(g, 'localStorage', had); else delete g.localStorage;
+    }
+}
+
 export function createBattleClaimDurableSuite(): TestSuite {
     const suite = new TestSuite('BattleClaimDurable 入帳落盤才算結');
 
@@ -161,6 +193,120 @@ export function createBattleClaimDurableSuite(): TestSuite {
             assert.equals(null, session.sortieSupport.deputyUid, '讀檔確實歸零，所以要靠暫存');
         } finally { setBattleResumeOverride(null); }
     });
+
+    suite.test('逾時後才回來的舊結算，不解掉下一場的壓制', async () => {
+        setBattleResumeOverride(true);
+        try {
+            const { session, disk } = make();
+            const gates: (() => void)[] = [];
+            let open = false;
+            session.setRewardApi({ cmd: () => new Promise((resolve) => {
+                const answer = (): void => resolve({ ok: true, result: {} });
+                if (open) answer(); else gates.push(answer);
+            }) } as never);
+            const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+            const old = session.recordBattle([], 'player-win', { battleClaimId: 'old' }).catch(() => undefined);
+            await tick();
+            const oldGates = gates.splice(0);
+            assert.isTrue(oldGates.length > 0, '舊的那一場卡在領獎');
+            await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
+            void session.recordBattle([], 'player-win', { battleClaimId: 'new' }).catch(() => undefined);
+            await tick();
+            const before = disk.length;
+            open = true; // 舊場之後的命令直接回；新場那一筆仍卡著
+            oldGates.forEach((answer) => answer());
+            await old;
+            await session.save();
+            assert.equals(before, disk.length, '新的那一場還沒結完，仍不落盤');
+            assert.isTrue(session.battleSettling);
+        } finally { setBattleResumeOverride(null); }
+    });
+
+    suite.test('開新局：上一局沒結完的結算不再壓存檔', async () => {
+        setBattleResumeOverride(true);
+        try {
+            const { session, disk } = make();
+            session.setRewardApi({ cmd: () => new Promise(() => undefined) } as never);
+            void session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
+            assert.isTrue(session.battleSettling);
+            session.startNewGame(3);
+            assert.isFalse(session.battleSettling);
+            const before = disk.length;
+            await session.save();
+            assert.equals(before + 1, disk.length);
+        } finally { setBattleResumeOverride(null); }
+    });
+
+    suite.test('結算沒回來：返回不放行、不能切場景，超過時限開擋畫面提示；回來就收掉', async () => {
+        setBattleResumeOverride(true);
+        try {
+            const { ResultPopupComposite } = require('../assets/scripts/ui/components/ResultPopupComposite');
+            const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
+            const { watchBattleSettlement } = require('../assets/scripts/ui/components/BattleStuckNotice');
+            services().initialize();
+            const session = services().session as any;
+            session._battlesInFlight = 1;
+            try {
+                const bridge: any = Object.create(BattleUIBridge.prototype);
+                bridge._landing = new Promise(() => undefined);
+                bridge.replayWaitMs = 10;
+                bridge._openReplayNotice = () => () => undefined;
+                const log: string[] = [];
+                const popup: any = Object.create(ResultPopupComposite.prototype);
+                popup.node = { isValid: true, emit: (e: string) => log.push(e) };
+                popup.hide = () => undefined;
+                popup.replayGate = () => bridge.replayGate();
+                popup._onClickBack();
+                await new Promise((r) => setTimeout(r, 40));
+                popup._onClickBack();
+                popup._onClickReplay();
+                assert.equals('', log.join(), '再按也不放行');
+                assert.isFalse(services().scene.canLeave!(), '直接切場景也擋');
+                services().scene.switchScene('LobbyScene');
+                assert.equals('', services().scene.getTargetScene().name === 'LobbyScene' ? '切了' : '');
+            } finally { session._battlesInFlight = 0; }
+
+            let finish: () => void = () => undefined;
+            const events: string[] = [];
+            const host = { isValid: true, getChildByName: () => ({ destroy: () => events.push('close') }) };
+            watchBattleSettlement(new Promise<void>((r) => { finish = r; }), () => host, 10, (_p: unknown, o: { buttons: unknown[] }) => { events.push(`open:${o.buttons.length}`); return null; });
+            await new Promise((r) => setTimeout(r, 40));
+            assert.equals('open:0', events.join(), '沒有按鈕可關');
+            finish();
+            await new Promise((r) => setTimeout(r, 0));
+            assert.equals('open:0,close', events.join());
+        } finally { setBattleResumeOverride(null); }
+    });
+
+    const changes: [string, (s: any) => void][] = [
+        ['打贏新關', () => undefined],
+        ['拿到新虎符', (s) => { s._tallyCards = { ...s._tallyCards, 'new-card': { templateId: 'x' } }; }],
+        ['虎符被收走', (s) => { s._tallyCards = {}; }],
+        ['裝備掉落或換裝', (s) => { s._inventoryRecords = [{ Inventory_ID: 'n', equippedBy: '', slotId: 'weapon', Gear_ID: 'loot' }]; }],
+        ['主將陣亡、主將位置換人', (s) => { s._leadGeneralId = 'other'; }],
+    ];
+    for (const [label, change] of changes) {
+        suite.test(`${label}＋寫檔失敗：回大廳不丟暫存；關頁重開接得回，不重複入帳`, () => withDisk(async (session, data, disk, state) => {
+            const before = JSON.parse(JSON.stringify(session.createSnapshot()));
+            const snapshot = resumeSnapshot('battle-9', currentBattleSaveKey(''));
+            data.set(BATTLE_RESUME_KEY, JSON.stringify(snapshot));
+            state.fail = true;
+            await session.recordBattle([], 'player-win', { battleClaimId: 'battle-9', stageId: 'stage-new' }).catch(() => undefined);
+            assert.isTrue(session.clearedStageIds.includes('stage-new'), '記憶體已是打完後');
+            change(session);
+            assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
+            assert.isTrue(!!data.get(BATTLE_RESUME_KEY), '暫存還在');
+            assert.equals(0, disk.length, '磁碟沒有半套');
+
+            await session.applySnapshot(before); // 關頁重開：記憶體回到打之前
+            state.fail = false;
+            assert.equals('ready', (await lobbyBattleResumeCore(() => undefined).check()).kind);
+            await session.recordBattle([], 'player-win', { battleClaimId: 'battle-9', stageId: 'stage-new' });
+            assert.equals(1, session.clearedStageIds.filter((id: string) => id === 'stage-new').length);
+            assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
+            assert.equals('', data.get(BATTLE_RESUME_KEY) ?? '', '寫成功才清');
+        }));
+    }
 
     return suite;
 }

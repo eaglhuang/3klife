@@ -43,6 +43,7 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
 import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
 import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
 import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
+import { BATTLE_STUCK_MS, watchBattleSettlement } from '../../ui/components/BattleStuckNotice';
 import { formatAllyAidSettleLine } from '../shared/AllyAidSettleLines';
 import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
@@ -2907,7 +2908,8 @@ export class BattleUIBridge {
         if (!landed) this._openReplayNotice('timeout');
         resolve(landed);
       };
-      const timer = setTimeout(() => finish(false), this.replayWaitMs);
+      // 結算還沒回來就一直等（超過時限由擋畫面提示接手）；只有寫不進去才回失敗
+      const timer = setTimeout(() => { if (!session.battleSettling) finish(false); }, this.replayWaitMs);
       // 等結算跑完還不算：要確定寫進存檔，寫不進去就不可清暫存重開
       void (landing ?? Promise.resolve()).then(() => session.flushBattleClaim?.()).then(() => finish(true), () => finish(false));
     });
@@ -2930,6 +2932,7 @@ export class BattleUIBridge {
     return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
   }
   private _replayNotices = 0;
+  public stuckNoticeMs = BATTLE_STUCK_MS;
 
   /**
    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
@@ -3026,6 +3029,7 @@ export class BattleUIBridge {
     onRecording();
     const landing = recording.then(() => undefined, () => undefined);
     this._landing = landing;
+    watchBattleSettlement(recording, () => this.ctx.resultPopup?.node?.parent ?? this.ctx.resultPopup?.node ?? null, this.stuckNoticeMs);
     void landing.then(() => { if (this._landing === landing) this._landing = null; });
     if (holdAlly) settleAlly();
     void recording.then((settlement) => {

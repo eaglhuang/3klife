@@ -53,15 +53,26 @@ function storedSaveKey(): string {
     return currentBattleSaveKey(leadIdOf(held?.entry), held?.setup?.extra?.support);
 }
 
+/**
+ * 暫存那一場已在記憶體結好、但還沒寫進檔：記憶體已是打完後的進度，指紋一定不合。
+ * 這時不可比指紋、不可丟；寫成功會變「已結算」清掉，關頁重開則回到打之前、照常接回。
+ */
+function heldUnsaved(): boolean {
+    const session = services().session;
+    if (!battleResumeEnabled() || !session.battleClaimUnsaved) return false;
+    try { return JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.battleId === session.lastBattleClaimId; } catch { return false; }
+}
+
 /** 本機有沒有一場還沒打完、可以接的暫存（和大廳詢問同一套判斷） */
 function hasUnfinishedBattle(): boolean {
+    if (heldUnsaved()) return true; // 開新戰會蓋掉唯一的備份
     return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId).status === 'ok';
 }
 
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
-        if (!battleResumeEnabled()) return null;
+        if (!battleResumeEnabled() || heldUnsaved()) return null;
         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;

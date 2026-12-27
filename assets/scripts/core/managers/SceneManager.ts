@@ -7,6 +7,8 @@ import { tapGuard } from '../systems/TapGuardCore';
 import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
 
 export class SceneManager {
+    /** 由 ServiceLoader 掛上 */
+    public canLeave: (() => boolean) | null = null;
     private targetScene: string = "";
     private sceneData: any = null;
     private beforeSwitchListeners: Array<(targetSceneName: string) => void> = [];
@@ -28,6 +30,8 @@ export class SceneManager {
      * 呼叫此函式將進入共用的輕量中繼場景（LoadingScene），藉此安全釋放前場景記憶體
      */
     public switchScene(targetSceneName: string, data?: any): void {
+        // 戰果還沒記好：任何離場路徑都不放行（擋住畫面的提示由結算端開）
+        if (this.canLeave && !this.canLeave()) { console.warn('[SceneManager] 戰果還沒記好，不切換場景'); return; }
         this.targetScene = targetSceneName;
         this.sceneData = data;
         this.boardRenderer = null; // 場景切換時清除舊場景的 boardRenderer 參照

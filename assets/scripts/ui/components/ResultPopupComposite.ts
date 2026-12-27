@@ -1119,6 +1119,7 @@ export class ResultPopupComposite extends CompositePanel {
         this._applyDetailToggle();
         this._applyAmiCard();
         this._applyReplayVisibility();
+        this._backRefused = false; // 每一場結算窗重新算
         // 點暗幕不關閉結算窗：戰鬥已結束、棋盤不能再操作，關掉後玩家沒有任何出口會卡在戰場（PROG-2-9307）。
         // 只能從「返回大廳」或「再戰一次」離開；暗幕只負責擋住底下的點擊。
         const overlay = binder.getNode('Overlay');
@@ -1153,6 +1154,7 @@ export class ResultPopupComposite extends CompositePanel {
 
     private _onClickReplay(): void {
         this._afterReplayGate(() => {
+            this._backRefused = false;
             this.hide();
             this.node.emit('replay');
         });

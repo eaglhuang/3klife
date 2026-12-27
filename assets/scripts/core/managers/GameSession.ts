@@ -3269,7 +3269,8 @@ export class GameSession implements AcademyRecordPort {
         const pending = this._pendingAlly;
         if (!pending) return null;
         this._pendingAlly = null;
-        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}`;
+        // 歷史有上限，長度會停住：尾碼讓每場編號不同（去重才不會誤殺下一場）
+        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}-${Date.now().toString(36)}`;
         const committed = this.commitAllyAid(battleId, pending.nationId, pending.generalId, pending.generalName, pending.nationTroops);
         if (!committed.ok) return null;
         return { generalName: pending.generalName, nationName: nationDef(pending.nationId)?.name ?? pending.nationId, troop: pending.troop, ref: { battleId, nationId: pending.nationId, generalId: pending.generalId, ...(enemyNationId ? { enemyNationId } : {}) } };
@@ -5454,6 +5455,12 @@ export class GameSession implements AcademyRecordPort {
         this._startingTalisman = null;
         this._lastBattleClaimId = null;
         this._savedClaimId = null;
+        // 開新局：上一局沒結完的戰鬥不再壓存檔
+        this._dropSaveHold();
+        this._dropBattles();
+        this._saveHoldSeq += 1;
+        this._saveWanted = false;
+        this._settling = null;
         this._firstYearRework = false;
         this._governance = [];
         this._autoGovernance = false;
@@ -11426,7 +11433,11 @@ export class GameSession implements AcademyRecordPort {
         const id = options.battleClaimId;
         if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
         const before = this._saveHoldSeq;
+        const epoch = this._battleEpoch;
+        this._battlesInFlight += 1;
         const running = this._recordBattle(deployedIds, result, options);
+        const landed = (): void => { if (epoch === this._battleEpoch) this._battlesInFlight -= 1; };
+        void running.then(landed, landed);
         // _recordBattle 在第一個 await 前就決定要不要壓存檔；序號有變＝這次呼叫真的開始結算
         const hold = this._saveHoldSeq;
         if (id && hold !== before) this._settling = { id, done: running };
@@ -11446,6 +11457,10 @@ export class GameSession implements AcademyRecordPort {
     /** 第幾次壓存檔；放行只認自己那一次，逾時後才回來的舊結算不能解掉下一場的 */
     private _saveHoldSeq = 0;
     private _settling: { id: string; done: Promise<unknown> } | null = null;
+    private _battlesInFlight = 0;
+    private _battleEpoch = 0;
+    /** 有一場結算還沒回來（含寫檔中）：這時不可離開、不可讓玩家帶著「存不了檔」繼續玩 */
+    public get battleSettling(): boolean { return this._battlesInFlight > 0; }
     /**
      * 結算超過這麼久（毫秒）就提示「存檔中」。不放行：半套一旦落盤，重開後不是漏獎就是重複入帳；
      * 一直不存，關掉後回到打完前，暫存還在、整場重結一次。
@@ -11489,6 +11504,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _dropBattles(): void {
+        this._battleEpoch += 1;
+        this._battlesInFlight = 0;
         this._openBattles.forEach((timer) => clearTimeout(timer));
         this._openBattles.clear();
     }
