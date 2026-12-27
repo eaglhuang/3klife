@@ -99,6 +99,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         }
 
         await this._loadContent(false);
+        if (!this.isValid) return;
         const targetIndex = this._clampIndex(payload?.selectedIndex ?? this._defaultSelectedIndex);
         await this._renderCodex(targetIndex);
         this.playEnterTransition(this.node, { enter: 'fadeIn', duration: 0.18 });
@@ -157,6 +158,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         this._codexArtFrames.clear();
         this._contentLoaded = false;
         await this._loadContent(true);
+        if (!this.isValid) return;
         await this._renderCodex(this._selectedIndex);
     }
 
@@ -204,6 +206,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
             contentNode.removeAllChildren();
             this._rowNodes = [];
             await this._preloadEntrySprites(this._entries);
+            if (!this.isValid) return;
 
             const pendingRowTasks: Promise<void>[] = [];
             let rowIndex = 0;
@@ -214,6 +217,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
             });
 
             await Promise.all(pendingRowTasks);
+            if (!this.isValid) return;
             if (renderSerial !== this._renderSerial) {
                 return;
             }
@@ -221,6 +225,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
             this._selectedIndex = this._clampIndex(initialSelectedIndex);
             this._syncSelectionVisuals();
             await this._applySelectedEntry(this._entries[this._selectedIndex] ?? null);
+            if (!this.isValid) return;
             this._updateSummaryLabels();
             this._scrollView?.scrollToTop(0);
         } finally {
@@ -252,6 +257,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         this._setRowSelection(row, index === this._selectedIndex);
 
         await this._assignRowSprite(row, 'CardArtShell/CardArt', entry.cardArtResource, CARD_ART_FALLBACK_PATH, true);
+        if (!this.isValid) return;
         this._assignRowTypeBadge(row, 'CardArtShell/CardTypeIcon', entry.typeKey);
     }
 
@@ -288,6 +294,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         }
 
         const frame = await this._loadCodexArtSpriteFrame(spritePath, preferTextureFallback);
+        if (!this.isValid) return;
         const finalFrame = frame ?? await this._loadSpriteFrame(fallbackPath, false);
         if (!finalFrame) {
             UCUFLogger.warn(LogCategory.UI, `[EliteTroopCodexComposite] row art missing: ${path} -> ${spritePath} (fallback=${fallbackPath})`);
@@ -306,6 +313,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         const targetNode = this._requireNodeByPath(path);
         const sprite = targetNode.getComponent(Sprite) || targetNode.addComponent(Sprite);
         const frame = await this._loadCodexArtSpriteFrame(spritePath, preferTextureFallback);
+        if (!this.isValid) return;
         const finalFrame = frame ?? await this._loadSpriteFrame(fallbackPath, false);
         if (!finalFrame) {
             UCUFLogger.warn(LogCategory.UI, `[EliteTroopCodexComposite] selected art missing: ${path} -> ${spritePath} (fallback=${fallbackPath})`);
@@ -369,6 +377,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
             CARD_ART_FALLBACK_PATH,
             true,
         );
+        if (!this.isValid) return;
         this._applySelectedTypeBadge('RightDetailPanel/DetailContent/SelectedTroopCrestShell/SelectedTroopCrestArt', entry.typeKey);
     }
 
@@ -382,6 +391,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
             tags: [CONTENT_TAG],
             preferTextureFallback,
         }).catch(() => null);
+        if (!this.isValid) return null;
         this._spriteFrameCache.set(normalized, frame);
         return frame;
     }
@@ -397,8 +407,9 @@ export class EliteTroopCodexComposite extends CompositePanel {
         }
 
         const frame = await this._loadCodexArtSpriteFrameFromImage(path).catch(async () => {
-            return this._loadSpriteFrame(path, preferTextureFallback);
+            return this.isValid ? this._loadSpriteFrame(path, preferTextureFallback) : null;
         });
+        if (!this.isValid) return null;
         this._spriteFrameCache.set(normalized, frame);
         return frame;
     }

@@ -89,6 +89,8 @@ const COL_SORT_MAP: Record<string, SortKey> = {
     ColFaction: 'faction',
 };
 
+const STAT_HEADER_KEYS: ReadonlySet<string> = new Set(['str', 'int', 'lea', 'pol', 'cha', 'luk']);
+
 // 欄頭顯示文字
 const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
     name:    '武將姓名',
@@ -288,6 +290,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
+        if (!this.isValid) return;
         this.playEnterTransition(this.node);
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] show complete', {
             rowCount: this._allGenerals.length,
@@ -390,6 +393,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
+        if (!this.isValid) return;
         this.scrollToRow(rosterAnchorIndex(top, rosterColumns(this._portrait)));
         this._loadVisibleAvatars();
     }
@@ -457,6 +461,7 @@ export class GeneralListComposite extends CompositePanel {
         }
 
         await this._selectNpcDialogueGeneral(targetGeneral);
+        if (!this.isValid) return;
         if (this._npcDialogueKeywords.length === 0 || !this._npcDialogueSelectedKeyword) {
             throw new Error(`[GeneralListComposite] NPC dialogue smoke target has no keywords: ${normalizedId}`);
         }
@@ -552,6 +557,7 @@ export class GeneralListComposite extends CompositePanel {
                 this.onSelectGeneral?.(g);
             }, this);
         });
+        if (!this.isValid) return;
         this._syncContentWidth();
         if (!this._portrait) this._arrangeCards();
         this._syncBattleCapNote();
@@ -767,7 +773,9 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
-            const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
+            const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
+            // 五維欄頭走鍵（版面檔寫的是繁中）
+            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
             } else {
@@ -1094,6 +1102,7 @@ export class GeneralListComposite extends CompositePanel {
         const pending = this._retirementFlow.retire();
         this._refreshRetirementToolbar();
         const outcome = await pending;
+        if (!this.isValid) return;
         if (outcome === 'retired') {
             const owned = new Map(services().session.roster.map(g => [g.id, g]));
             this._allGenerals = this._allGenerals.map(g => owned.get(g.id) ?? g);
@@ -1104,6 +1113,7 @@ export class GeneralListComposite extends CompositePanel {
                 services().event.emit(RETIRE_REVIEW_OPEN_EVENT, payload);
             }
         }
+        if (!this.isValid) return;
         this._refreshRetirementToolbar();
     }
 

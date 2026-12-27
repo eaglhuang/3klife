@@ -53,6 +53,7 @@ export class GeneralPortraitPanel extends UIPreviewBuilder {
             const tokens = await this._specLoader.loadDesignTokens();
             
             await this.buildScreen(layout, skin, i18n, tokens);
+            if (!this.isValid) return;
             this._isBuilt = true;
         }
 

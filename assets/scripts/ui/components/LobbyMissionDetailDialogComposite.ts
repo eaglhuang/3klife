@@ -273,7 +273,9 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
         }
 
         this._theme = await services().specLoader.getThemeService().catch(() => null);
+        if (!this.isValid) return;
         await this._ensureContentAssets();
+        if (!this.isValid) return;
 
         this._onActionSelected = payload?.onActionSelected ?? null;
         this._onIntelConfirmRequested = payload?.onIntelConfirmRequested ?? null;
@@ -396,6 +398,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
                 CONTENT_PATH,
                 { tags: [CONTENT_TAG] },
             );
+            if (!this.isValid) return;
         }
 
         if (!this._contentSource) {
@@ -1065,6 +1068,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             const choice = this._onIntelConfirmRequested
                 ? await this._onIntelConfirmRequested(snapshot)
                 : 'execute-now';
+            if (!this.isValid) return false;
             const outcome = applyIntelConfirmChoice(snapshot.intelRevealPercent, choice);
             if (!outcome.shouldExecute) {
                 return false;
@@ -1073,6 +1077,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
             if (outcome.shouldRescout && !(await this._emitAction('re-scout'))) {
                 return false;
             }
+            if (!this.isValid) return false;
             return this._emitActionNow('execute', { ...snapshot, intelRevealPercent: outcome.intelRevealPercent });
         }
 

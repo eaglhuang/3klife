@@ -39,6 +39,7 @@ export class PremiumFrame extends Component {
         sprite.node.getComponent(UITransform)!.setContentSize(host.width / scale, host.height / scale);
         sprite.node.setScale(scale, scale, 1);
         const sheen = await kit.sheen();
+        if (!this.isValid) return;
         if (sheen && sprite.isValid) PremiumSheen.apply(sprite, sheen.material, 'frame');
         // The gold frame art only paints the corners; draw thin titanium lines along the straight sides.
         // Corner border is in texture px; the sprite is scaled by 'scale', so the inset is scaled the same way.
