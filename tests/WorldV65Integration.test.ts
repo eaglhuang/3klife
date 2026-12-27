@@ -2,7 +2,8 @@
  * WorldV65Integration — 大地圖 v65 整合：守城戰戰果與城主字串（開關關著只記城主）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
+import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { decodeCityOwners, startCityOwners } from '../assets/scripts/core/world/WorldCityOwnerCode';
 
@@ -73,6 +74,56 @@ export function createWorldV65IntegrationSuite(): TestSuite {
             assert.equals(0, (s._worldSave.worldWars ?? []).length);
             assert.equals(0, s.peekLordWorldEvents().length);
             assert.equals(null, s.pendingLordDefense());
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    /** 全部勢力對玩家交戰、交情最差、兵糧充足：舊路會擲骰來攻，新路只看節奏規則 */
+    async function hostileSession(payloads: RivalSeasonEventsPayload[]): Promise<GameSession> {
+        const s = newSession();
+        s.setAutoSave(false);
+        s.setRandomSource(() => 0);
+        const world = createRivalWorld();
+        await s.setRivals({
+            nations: world.nations.map((n) => ({ ...n, atWar: true, relation: -100, allied: false, troops: 50000, resources: { food: 99999, gold: 99999, fame: 50, intel: 100 } })),
+        });
+        s.setEventEmitter({
+            emit: (name: string, payload: unknown) => {
+                if (name === GAME_SESSION_EVENTS.RivalSeasonEvents) payloads.push(payload as RivalSeasonEventsPayload);
+            },
+        });
+        return s;
+    }
+
+    suite.test('大地圖開著跑 10 年：舊來攻 0 次；諸侯打玩家只走新路，第一年不來、不連兩季、每年每家不超過 2 次', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const payloads: RivalSeasonEventsPayload[] = [];
+            const s = await hostileSession(payloads);
+            for (let i = 0; i < 40; i++) await s.advanceSeason();
+            const oldAttacks = payloads.reduce((n, p) => n + p.events.filter((e) => e.kind === 'attack').length, 0);
+            assert.equals(0, oldAttacks);
+            const wars = s.peekLordWorldWars().filter((w) => w.attackerId !== 'player' && w.defenderId === 'player');
+            assert.isTrue(wars.length > 0, '新路應有諸侯打玩家（否則測試沒有意義）');
+            const byLord: Record<string, number[]> = {};
+            for (const w of wars) (byLord[w.attackerId] ??= []).push(w.startSeason);
+            for (const lord of Object.keys(byLord)) {
+                const seasons = byLord[lord].slice().sort((a, b) => a - b);
+                assert.isTrue(seasons.every((x) => x >= 4), `${lord} 第一年不來`);
+                for (let i = 1; i < seasons.length; i++) assert.isTrue(seasons[i] - seasons[i - 1] >= 2, `${lord} 不連兩季`);
+                for (let y = 0; y < 10; y++) assert.isTrue(seasons.filter((x) => Math.floor(x / 4) === y).length <= 2, `${lord} 一年不超過 2 次`);
+            }
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('大地圖關著：舊來攻照常出現，諸侯打玩家的新路不啟動', async () => {
+        setWorldTableOnForTest(false);
+        try {
+            const payloads: RivalSeasonEventsPayload[] = [];
+            const s = await hostileSession(payloads);
+            await s.advanceSeason();
+            const attacks = payloads.reduce((n, p) => n + p.events.filter((e) => e.kind === 'attack').length, 0);
+            assert.isTrue(attacks > 0, '關著時舊來攻應照常');
+            assert.equals(0, s.peekLordWorldWars().length);
         } finally { setWorldTableOnForTest(null); }
     });
 
