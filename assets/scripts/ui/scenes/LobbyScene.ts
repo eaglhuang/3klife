@@ -4898,6 +4898,7 @@ export class LobbyScene extends Component {
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             enterBattle: () => scene._enterBattle(),
             onClickEnterBattle: () => scene.onClickEnterBattle(),
+            demandSortieMount: () => scene._mountScheduler?.demand('SortieSetup') ?? Promise.resolve(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
             onSortieCancelled: () => { scene._yearEndPrep = null; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },

@@ -55,6 +55,8 @@ export interface LobbySortieSetupContext {
     encounterWeather(encounter: EncounterConfig): Weather;
     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
     bringNodeToFront(node: Node): void;
+    /** 背景排程還沒建好編成視窗時，叫它現在建 */
+    demandSortieMount?(): Promise<void>;
     enterBattle(): Promise<void>;
     onClickEnterBattle(): void;
     sortieFromBattleEntry: boolean;
@@ -69,7 +71,22 @@ export interface LobbySortieSetupContext {
  * 出征編制畫面（PROG-2-0083）：從選主將卡片開啟，挑參謀官 / 後勤官。
  * 候選與加成都在 SortieSetupController（純邏輯），這裡只綁按鈕、套 view。
  */
-export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
+export function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
+    const running = mounting.get(ctx);
+    if (running) return running;
+    if (ctx.sortie && ctx.sortieHost) return Promise.resolve();
+    const run = buildSortieSetup(ctx).catch((error: unknown) => {
+        // 半成品不留著，不然下次會被當成已就緒
+        if (ctx.sortieHost) ctx.sortieHost.node.active = false;
+        ctx.sortieHost = null;
+        ctx.sortie = null;
+        throw error;
+    }).finally(() => { mounting.delete(ctx); });
+    mounting.set(ctx, run);
+    return run;
+}
+
+async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
     const weights = await loadPreBattleWeights();
     const tallyCards: SortieDeckCardInfo[] = Array.from(buildTallyCardCatalog().entries()).map(([cardId, card]) => ({
         cardId,
@@ -214,7 +231,38 @@ async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
 export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
     ctx.onSortieCancelled();
     ctx.sortieFromBattleEntry = false;
-    openSortieSetup(ctx);
+    if (sortieReady(ctx)) { openSortieSetup(ctx); return; }
+    // 連點：上一次還在載就不再排一次（免得跳兩次提示）
+    if (opening.has(ctx)) return;
+    opening.add(ctx);
+    void ensureSortieSetup(ctx).then((ready) => {
+        opening.delete(ctx);
+        if (ready) openSortieSetup(ctx);
+        else services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.sortie.load_failed', '載入失敗，再試一次'), duration: 3 });
+    });
+}
+
+const opening = new WeakSet<LobbySortieSetupContext>();
+/** 進行中的掛載：背景排程與點擊補建共用同一次 */
+const mounting = new WeakMap<LobbySortieSetupContext, Promise<void>>();
+
+const sortieReady = (ctx: LobbySortieSetupContext): boolean => !!(ctx.sortie && ctx.sortieHost) && !mounting.has(ctx);
+
+/** 編成視窗還沒掛好（背景建構中，或上次載入失敗）就等它或重建；回傳能不能開。失敗下次再按會重載 */
+export async function ensureSortieSetup(ctx: LobbySortieSetupContext): Promise<boolean> {
+    if (sortieReady(ctx)) return true;
+    try {
+        await ctx.demandSortieMount?.();
+    } catch {
+        // 背景那次失敗（排程器記過了）：下面自己重建
+    }
+    try {
+        await mountSortieSetup(ctx);
+    } catch (error) {
+        UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 出征編制載入失敗', error);
+        return false;
+    }
+    return sortieReady(ctx);
 }
 
 export function openSortieSetup(ctx: LobbySortieSetupContext): void {
@@ -234,7 +282,9 @@ export function openSortieSetup(ctx: LobbySortieSetupContext): void {
  */
 export async function openFirstBattleLoadout(ctx: LobbySortieSetupContext): Promise<void> {
     try {
-        await openSortieSetup(ctx);
+        // 載不到就照舊不擋玩家，往下直接進戰場
+        if (!sortieReady(ctx)) await ensureSortieSetup(ctx);
+        openSortieSetup(ctx);
     } catch (error) {
         UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 首戰編成視窗開啟失敗，改直接進戰場', error);
         void ctx.enterBattle();
