@@ -53,3 +53,6 @@
 ## 覆核
 - 第 4 項：`task.settle` 只有註冊沒有呼叫端，程式裡有 TODO(PROG-2-9191) 標記結業串接未做（GameSession.ts:2132、AcademyApi.ts:12、LobbyScene.ts:2857），屬已列工單的未完成項。
 - 逐季與來源明細 CSV 太大未入庫，逐年表見 econ-yearly.csv。
+
+## 更正（入學失敗追查後）
+第 10 項是量測腳本的問題：`TenYearPlayDriver` 把 `isGovernor` 寫死 false（依重現推定），真實畫面對主事者會灰掉入學鈕。**「結業 3 次 vs 11 次」的比較不可採信。** 詳見 academy-enroll-generic.md。
