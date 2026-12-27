@@ -1,0 +1,1152 @@
+diff --git a/assets/resources/data/child-audit-story.json b/assets/resources/data/child-audit-story.json
+index 3bf9bb937c..174fbb6c21 100644
+--- a/assets/resources/data/child-audit-story.json
++++ b/assets/resources/data/child-audit-story.json
+@@ -1,15 +1,13 @@
+ {
+-  "_note": "託付孩子旁聽回來（季劇情卡，六張，第 7 年夏～第 8 年秋）。enabled 是獨立總開關，預設 false；關著時不出、不寫任何紀錄。出場條件：名冊有託付孩子（child_first_year_entrusted），且名冊上的實際年齡在 minAge 以上、maxAgeExclusive 以下。每張只給翻譯鍵 title／body（body 內兩段：旁白、孩子說；{0}＝孩子名字）；文字不寫在本檔。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季已有沒看過的別張劇情卡就讓位。season：1 春、2 夏、3 秋、4 冬。",
++  "_note": "託付孩子旁聽回來（季劇情卡，六張，第 7～9 年的春與秋）。enabled 是獨立總開關，預設 false；關著時不出、不寫任何紀錄。時間看遊戲真正的第幾年（不看入學年、不看年齡）。出場條件：名冊有託付孩子（child_first_year_entrusted），且還沒入學府（沒在念、也沒結業）；大廳觸發，不需任何人在學府。每張只給翻譯鍵 title／body（body 內兩段：旁白、孩子說；{0}＝孩子名字）；文字不寫在本檔。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季已有沒看過的別張劇情卡就讓位。season：1 春、2 夏、3 秋、4 冬。",
+   "schemaVersion": 1,
+   "enabled": false,
+-  "minAge": 13,
+-  "maxAgeExclusive": 15,
+   "events": [
+-    { "id": "audit_child_1", "year": 7, "season": 2, "titleKey": "ui.season_story.audit.1.title", "bodyKey": "ui.season_story.audit.1.body" },
++    { "id": "audit_child_1", "year": 7, "season": 1, "titleKey": "ui.season_story.audit.1.title", "bodyKey": "ui.season_story.audit.1.body" },
+     { "id": "audit_child_2", "year": 7, "season": 3, "titleKey": "ui.season_story.audit.2.title", "bodyKey": "ui.season_story.audit.2.body" },
+-    { "id": "audit_child_3", "year": 7, "season": 4, "titleKey": "ui.season_story.audit.3.title", "bodyKey": "ui.season_story.audit.3.body" },
+-    { "id": "audit_child_4", "year": 8, "season": 1, "titleKey": "ui.season_story.audit.4.title", "bodyKey": "ui.season_story.audit.4.body" },
+-    { "id": "audit_child_5", "year": 8, "season": 2, "titleKey": "ui.season_story.audit.5.title", "bodyKey": "ui.season_story.audit.5.body" },
+-    { "id": "audit_child_6", "year": 8, "season": 3, "titleKey": "ui.season_story.audit.6.title", "bodyKey": "ui.season_story.audit.6.body" }
++    { "id": "audit_child_3", "year": 8, "season": 1, "titleKey": "ui.season_story.audit.3.title", "bodyKey": "ui.season_story.audit.3.body" },
++    { "id": "audit_child_4", "year": 8, "season": 3, "titleKey": "ui.season_story.audit.4.title", "bodyKey": "ui.season_story.audit.4.body" },
++    { "id": "audit_child_5", "year": 9, "season": 1, "titleKey": "ui.season_story.audit.5.title", "bodyKey": "ui.season_story.audit.5.body" },
++    { "id": "audit_child_6", "year": 9, "season": 3, "titleKey": "ui.season_story.audit.6.title", "bodyKey": "ui.season_story.audit.6.body" }
+   ]
+ }
+diff --git a/assets/scripts/core/dialogue/FirstMeetLobby.ts b/assets/scripts/core/dialogue/FirstMeetLobby.ts
+index 2f97e8c0df..97479d5224 100644
+--- a/assets/scripts/core/dialogue/FirstMeetLobby.ts
++++ b/assets/scripts/core/dialogue/FirstMeetLobby.ts
+@@ -47,7 +47,7 @@ export function seeGeneralFirstMet(deps: FirstMeetLobbyDeps, generalId: string):
+     void loadRecruitLine(deps.source, generalId, 'first_meet_protagonist').then((pick) => {
+         const skipActive = isFirstYearLineSkipActive();
+         const firstYear = deps.lookup ? firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, deps.lookup) : null;
+-        const text = pick?.text ?? firstYear ?? (skipActive ? deps.fallback?.() : undefined);
++        const text = firstYear ?? pick?.text ?? (skipActive ? deps.fallback?.() : undefined);
+         if (text && deps.isAlive()) deps.show(text);
+     });
+     return true;
+diff --git a/assets/scripts/core/dialogue/FirstYearMeetLines.ts b/assets/scripts/core/dialogue/FirstYearMeetLines.ts
+index f9c9d07b4b..a5b4bbe384 100644
+--- a/assets/scripts/core/dialogue/FirstYearMeetLines.ts
++++ b/assets/scripts/core/dialogue/FirstYearMeetLines.ts
+@@ -4,7 +4,8 @@
+  * - 開關：data/first-year-flow.json 的 firstYearMeetLines，預設 false。關著＝每個出口都照舊路徑走，行為與改造前相同。
+  * - 六少年大街相遇（FirstYearMeetPage）：開著時取 story.first_year_meet.line.<武將id>.1／.2，隨機擇一（另一句當備援）。
+  * - 14 位武將（大廳／生活層的一般初見）：只在第一年新流程、原句全被略過（取不到句）時，
+- *   開著就取 story.first_year_meet.first_year.<武將id>。
++ *   開著就取 story.first_year_meet.first_year.<武將id>。例外：FIRST_YEAR_OVERRIDE_MEET_IDS 的武將原句還有一句沒被略過，
++ *   旗標開時照樣改用新句（原句仍留在原檔，只在這裡換掉）。
+  * - 沒有譯文＝回 null，呼叫端退回既有通用句；絕不回傳鍵名或空字串。
+  * - 取到的句子仍經 isLineBlockedFor（未成年 gate）。
+  */
+@@ -16,12 +17,20 @@ export type MeetTextLookup = (key: string) => string | null;
+ 
+ /** 只有這 14 位在第一年新流程用專用句（六少年走 line.<id>.1／.2，不在此表） */
+ export const FIRST_YEAR_ONLY_MEET_IDS: readonly string[] = [
+-    'ahui-nan', 'fei-shi', 'fu-shou', 'guan-xing', 'liu-yan', 'lu-ling-qi', 'luo-xian',
++    'ahui-nan', 'fei-shi', 'fu-tong', 'guan-xing', 'liu-yan', 'lu-ling-qi', 'luo-xian',
+     'ma-liang', 'peng-yang', 'xu-shu', 'xun-yu', 'yu-fan', 'zhang-bao-enemy', 'zhang-xian',
+ ];
+ 
+ const FIRST_YEAR_ONLY_SET = new Set<string>(FIRST_YEAR_ONLY_MEET_IDS);
+ 
++/**
++ * 原句還有沒被略過的句子、卻要換成專用句的武將（傅彤：原句「看你的樣子是個可以信任的人，我傅彤先報上名號。」沒列在略過表）。
++ * 這幾位不看「原句取得到就不換」，旗標開、第一年新流程、有譯文就用專用句。
++ */
++export const FIRST_YEAR_OVERRIDE_MEET_IDS: readonly string[] = ['fu-tong'];
++
++const FIRST_YEAR_OVERRIDE_SET = new Set<string>(FIRST_YEAR_OVERRIDE_MEET_IDS);
++
+ export function isFirstYearMeetLinesOn(): boolean {
+     return firstYearFlowConfig().firstYearMeetLines === true;
+ }
+@@ -63,7 +72,9 @@ export function youthMeetLineText(generalId: string, lookup: MeetTextLookup, ran
+ 
+ /**
+  * 14 位武將的第一年專用句。條件全部成立才回字串：
+- * 旗標開、第一年新流程（skipActive）、原句取不到（picked 為 false）、且在 FIRST_YEAR_ONLY_MEET_IDS 內、有譯文。
++ * 旗標開、第一年新流程（skipActive）、在 FIRST_YEAR_ONLY_MEET_IDS 內、有譯文，
++ * 且原句取不到（picked 為 false）；FIRST_YEAR_OVERRIDE_MEET_IDS 的武將不看 picked（原句取得到也換）。
++ * 呼叫端要先用這個結果、再退回原句（pick），否則覆寫的武將拿不到新句。
+  */
+ export function firstYearOnlyMeetLineText(
+     generalId: string,
+@@ -71,6 +82,7 @@ export function firstYearOnlyMeetLineText(
+     skipActive: boolean,
+     lookup: MeetTextLookup,
+ ): string | null {
+-    if (!isFirstYearMeetLinesOn() || !skipActive || picked || !FIRST_YEAR_ONLY_SET.has(generalId)) return null;
++    if (!isFirstYearMeetLinesOn() || !skipActive || !FIRST_YEAR_ONLY_SET.has(generalId)) return null;
++    if (picked && !FIRST_YEAR_OVERRIDE_SET.has(generalId)) return null;
+     return usable(generalId, lookup(firstYearOnlyMeetKey(generalId)));
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index cbac671a70..e442d3afef 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1378,7 +1378,7 @@ export class GameSession implements AcademyRecordPort {
+         const pending = cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
+         // 旁聽卡：同季已有沒看過的別張劇情卡就讓位，不搶；看過的不算
+         if (pending.length === 0) {
+-            const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll());
++            const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll(), this._academyRecord?.committed.childId ?? null);
+             if (audit && !this._storyMeta.seen[seasonStoryId(audit.id)]) pending.push(audit);
+         }
+         return pending;
+diff --git a/assets/scripts/core/systems/ChildAuditStory.ts b/assets/scripts/core/systems/ChildAuditStory.ts
+index a4c9e1d0e0..8ce2409261 100644
+--- a/assets/scripts/core/systems/ChildAuditStory.ts
++++ b/assets/scripts/core/systems/ChildAuditStory.ts
+@@ -1,8 +1,9 @@
+ /**
+- * ChildAuditStory — 「託付孩子旁聽回來」季劇情卡（六張，第 7 年夏～第 8 年秋；純邏輯，不依賴 cc）
++ * ChildAuditStory — 「託付孩子旁聽回來」季劇情卡（六張，第 7～9 年的春與秋；純邏輯，不依賴 cc）
+  *
+  * 總開關是 data/child-audit-story.json 的 enabled（獨立於 season-story-events），預設關；關著時不出、不寫任何紀錄。
+- * 出場條件：名冊有託付孩子，且名冊上的實際年齡在 minAge 以上、maxAgeExclusive 以下（不用年份推算）。
++ * 時間看遊戲真正的第幾年（不看入學年、不看年齡）。出場條件：名冊有託付孩子，且還沒入學府（沒在念、也沒結業）；
++ * 大廳觸發，不需要任何人在學府。
+  * 看過沿用 story.trigger → storyMeta.seen（story-config.json 每列一筆 SEASON_STORY_<id>），不加存檔欄位，不給獎勵。
+  * 只給翻譯鍵：文字不寫在資料與這裡；{0}＝孩子名字（generalName）。
+  */
+@@ -24,16 +25,14 @@ export interface ChildAuditStoryTable {
+     readonly schemaVersion: number;
+     /** 總開關 */
+     readonly enabled: boolean;
+-    readonly minAge: number;
+-    readonly maxAgeExclusive: number;
+     readonly events: readonly ChildAuditStoryEvent[];
+ }
+ 
+-/** 名冊上只需要這三欄 */
++/** 名冊上只需要這三欄；academyGradSettled 是學府結業寫下的旗標 */
+ export interface ChildAuditRosterEntry {
+     readonly id: string;
+     readonly name?: string;
+-    readonly age?: number;
++    readonly academyGradSettled?: unknown;
+ }
+ 
+ /** 回傳錯誤清單，空陣列代表合格 */
+@@ -43,7 +42,6 @@ export function validateChildAuditStory(raw: unknown): string[] {
+     const errors: string[] = [];
+     if (root.schemaVersion !== CHILD_AUDIT_STORY_SCHEMA_VERSION) errors.push(`schemaVersion 必須是 ${CHILD_AUDIT_STORY_SCHEMA_VERSION}`);
+     if (typeof root.enabled !== 'boolean') errors.push('enabled 必須是布林');
+-    if (typeof root.minAge !== 'number' || typeof root.maxAgeExclusive !== 'number' || !(root.minAge < root.maxAgeExclusive)) errors.push('年齡區間不合法');
+     const seen = new Set<string>();
+     root.events.forEach((event, index) => {
+         if (!event || typeof event !== 'object') { errors.push(`events[${index}] 必須是物件`); return; }
+@@ -60,19 +58,21 @@ export function validateChildAuditStory(raw: unknown): string[] {
+ 
+ /**
+  * 進到 (year, season) 時要出的那一張（沒有就回 null）。
+- * 總開關關著、資料不合格、名冊沒有孩子、年齡不在區間內，都不出。
++ * 總開關關著、資料不合格、名冊沒有孩子、孩子已入學府（學府目前收的是他，或已結業），都不出。
++ * academyChildId 是學府目前收的孩子 id（沒有就 null）。
+  */
+ export function pickChildAuditStory(
+     table: ChildAuditStoryTable,
+     year: number,
+     season: number,
+     roster: readonly ChildAuditRosterEntry[],
++    academyChildId: string | null = null,
+ ): SeasonStoryCard | null {
+     if (table?.enabled !== true || validateChildAuditStory(table).length > 0) return null;
+     const event = table.events.find((row) => row.year === year && row.season === season);
+     if (!event) return null;
+     const child = roster.find((g) => g.id === FIRST_YEAR_ENTRUSTED_CHILD.id);
+-    if (!child || typeof child.age !== 'number' || !(child.age >= table.minAge && child.age < table.maxAgeExclusive)) return null;
++    if (!child || child.academyGradSettled === true || academyChildId === child.id) return null;
+     return {
+         ...event,
+         clueId: `AUDIT-${event.id}`,
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index e5b0698962..7fd527adff 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -6247,7 +6247,7 @@ export class LifeProtoScene extends Component {
+                 // 第一年略過後本人沒有別句：改用通用招呼
+                 const skipActive = isFirstYearLineSkipActive();
+                 const lookup = meetLookupFrom((k) => services().i18n.t(k));
+-                const text = pick?.text ?? firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? (skipActive ? services().i18n.t('story.first_year_meet.fallback') : '');
++                const text = firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? pick?.text ?? (skipActive ? services().i18n.t('story.first_year_meet.fallback') : '');
+                 if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
+             });
+     }
+diff --git a/i18n-requests/PROG-story-lines-1229b.json b/i18n-requests/PROG-story-lines-1229b.json
+new file mode 100644
+index 0000000000..811e6e0953
+--- /dev/null
++++ b/i18n-requests/PROG-story-lines-1229b.json
+@@ -0,0 +1,447 @@
++{
++  "task": "PROG-story-lines-1229b",
++  "note": "總PM 核准的劇情句：第二年劇情信 25 句、六少年大街初見 12 句、14 位第一年初見 14 句、旁聽卡 6 組（12 鍵）。中文來源：docs/reports/story-drafts-1229a.md（旁聽卡用舊版第四節）。主翻譯檔不動；三個開關維持 false。",
++  "requests": [
++    {
++      "key": "ui.year2_letter.spring.title",
++      "zhTW": "陳伯烤焦了第一鍋春餅",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 10,
++      "note": "第二年劇情信（spring）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.spring.body",
++      "zhTW": "開春第一鍋餅，我顧著跟人閒聊，烤焦了。\n黑的我自己吃，白的那幾張給你包上了。\n學府的飯合不合胃口？吃不慣就寫信回來。\n阿米說她要親自送，攔都攔不住。\n別只顧著用功，天涼記得加件衣裳。",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 89,
++      "note": "第二年劇情信（spring）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.spring.reply_a",
++      "zhTW": "焦的也想吃，留兩張給我。",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 12,
++      "note": "第二年劇情信（spring）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.spring.reply_b",
++      "zhTW": "學府都好，您顧火別顧聊天。",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 13,
++      "note": "第二年劇情信（spring）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.spring.ami_a",
++      "zhTW": "我就知道！焦的我幫你收著。",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 13,
++      "note": "第二年劇情信（spring）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.spring.ami_b",
++      "zhTW": "這話我一定原樣唸給他聽。",
++      "screen": "學府第二年・春信（陳伯，回合 2）",
++      "maxWidth": 12,
++      "note": "第二年劇情信（spring）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.title",
++      "zhTW": "叮嚀包裹",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 4,
++      "note": "第二年劇情信（summer）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.body",
++      "zhTW": "天熱了，包裹裡是消暑的藥草，煮水喝。\n林嫂說汗濕的衣裳要換，別穿著睡。\n羅藥師交代，藥草一次抓一小把就夠。\n許婆縫了個香袋，掛在床頭趕蚊子。\n練得再勤，日頭最毒時也要躲一躲。",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 85,
++      "note": "第二年劇情信（summer）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.reply_a",
++      "zhTW": "藥草收到了，今晚就煮一壺分大家。",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 16,
++      "note": "第二年劇情信（summer）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.reply_b",
++      "zhTW": "請許婆放心，香袋已經掛好了。",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 14,
++      "note": "第二年劇情信（summer）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.ami_a",
++      "zhTW": "分給同窗呀？那我下回多帶一包。",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 15,
++      "note": "第二年劇情信（summer）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.summer.ami_b",
++      "zhTW": "許婆聽了，準要笑得合不攏嘴。",
++      "screen": "學府第二年・夏信（林嫂等，回合 11）",
++      "maxWidth": 14,
++      "note": "第二年劇情信（summer）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.title",
++      "zhTW": "老城修好門閂",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 6,
++      "note": "第二年劇情信（autumn）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.body",
++      "zhTW": "老城門那根舊門閂，總算換新的了。\n周鐵匠打了鐵箍，敲得半條街都聽見。\n宋木匠挑的料，說能再撐二十年。\n鄭倉管把帳算了三遍，一文錢也沒多花。\n城裡都好，你只管安心讀書。",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 81,
++      "note": "第二年劇情信（autumn）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.reply_a",
++      "zhTW": "放假回去，我要親手推一推那扇門。",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 16,
++      "note": "第二年劇情信（autumn）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.reply_b",
++      "zhTW": "辛苦三位了，等我回去請喝熱湯。",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 15,
++      "note": "第二年劇情信（autumn）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.ami_a",
++      "zhTW": "推不動可別說是門的問題喔。",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 13,
++      "note": "第二年劇情信（autumn）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.autumn.ami_b",
++      "zhTW": "熱湯是吧？我幫你記在牆上了。",
++      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
++      "maxWidth": 14,
++      "note": "第二年劇情信（autumn）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
++    },
++    {
++      "key": "ui.year2_letter.winter.title",
++      "zhTW": "全城的冬日包裹",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 7,
++      "note": "第二年劇情信（冬）標題"
++    },
++    {
++      "key": "ui.year2_letter.winter.body_child",
++      "zhTW": "天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n{0}硬要塞一張畫，打開時叫上{0}一起看吧。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 83,
++      "note": "第二年劇情信（冬）孩子版本文；{0}＝孩子名字，程式換入"
++    },
++    {
++      "key": "ui.year2_letter.winter.body",
++      "zhTW": "天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n吃完了就捎個信，我們再給你寄。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 79,
++      "note": "第二年劇情信（冬）沒有孩子時的本文"
++    },
++    {
++      "key": "ui.year2_letter.winter.reply_a",
++      "zhTW": "襪子穿上了，腳暖，心也暖。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 13,
++      "note": "第二年劇情信（冬）reply_a"
++    },
++    {
++      "key": "ui.year2_letter.winter.reply_b",
++      "zhTW": "請大家保重，過年我一定回去。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 14,
++      "note": "第二年劇情信（冬）reply_b"
++    },
++    {
++      "key": "ui.year2_letter.winter.ami_a",
++      "zhTW": "腳暖了就好，可別穿到破才換。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 14,
++      "note": "第二年劇情信（冬）ami_a"
++    },
++    {
++      "key": "ui.year2_letter.winter.ami_b",
++      "zhTW": "說好了喔，我每天去路口等。",
++      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
++      "maxWidth": 13,
++      "note": "第二年劇情信（冬）ami_b"
++    },
++    {
++      "key": "story.first_year_meet.line.zhao-yun.1",
++      "zhTW": "今天我走外側，你只管看熱鬧。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 14,
++      "note": "六少年初見句 趙雲 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.zhao-yun.2",
++      "zhTW": "有重的東西就給我，順手的事。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 14,
++      "note": "六少年初見句 趙雲 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.huang-yue-ying.1",
++      "zhTW": "那邊的水車會自己轉，陪我看一眼。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 16,
++      "note": "六少年初見句 黃月英 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.huang-yue-ying.2",
++      "zhTW": "你走慢點，我還在數齒輪。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 12,
++      "note": "六少年初見句 黃月英 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.guo-jia.1",
++      "zhTW": "我猜你會走這條街，果然沒猜錯。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 15,
++      "note": "六少年初見句 郭嘉 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.guo-jia.2",
++      "zhTW": "別急著趕路，熱鬧要慢慢看。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 13,
++      "note": "六少年初見句 郭嘉 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.cai-yan.1",
++      "zhTW": "街上的叫賣聲很好聽，像在唱曲。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 15,
++      "note": "六少年初見句 蔡琰 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.cai-yan.2",
++      "zhTW": "走累了就說，我們找個地方喝茶。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 15,
++      "note": "六少年初見句 蔡琰 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.lu-su.1",
++      "zhTW": "先說好，錢袋我管，免得亂花。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 14,
++      "note": "六少年初見句 魯肅 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.lu-su.2",
++      "zhTW": "缺什麼跟我說，我知道哪家實在。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 15,
++      "note": "六少年初見句 魯肅 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.sun-shang-xiang.1",
++      "zhTW": "走快點！前面有人在比射箭。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 13,
++      "note": "六少年初見句 孫尚香 第1句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.line.sun-shang-xiang.2",
++      "zhTW": "你幫我看著，這回我一定中紅心。",
++      "screen": "大街・六少年初見（第一年，已認識一起上街）",
++      "maxWidth": 15,
++      "note": "六少年初見句 孫尚香 第2句；程式 youthMeetLineText 隨機擇一"
++    },
++    {
++      "key": "story.first_year_meet.first_year.ahui-nan",
++      "zhTW": "客套話我不會，有硬仗叫我就是。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 阿會喃（ahui-nan）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.fei-shi",
++      "zhTW": "我說話直，聽不慣的地方請包涵。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 費詩（fei-shi）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.fu-tong",
++      "zhTW": "在下傅彤，要人斷後，算我一個。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 傅肜（fu-tong）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.guan-xing",
++      "zhTW": "在下關興，手上功夫願請您指點。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 關興（guan-xing）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.liu-yan",
++      "zhTW": "在下劉焉，請坐，談談地方上的事。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 劉焉（liu-yan）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.lu-ling-qi",
++      "zhTW": "我叫呂玲綺，想看本事就來比一場。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 呂玲綺（lu-ling-qi）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.luo-xian",
++      "zhTW": "在下羅憲，守城的活可以交給我。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 羅憲（luo-xian）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.ma-liang",
++      "zhTW": "在下馬良，有話好商量，先喝口茶。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 馬良（ma-liang）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.peng-yang",
++      "zhTW": "我彭羕的主意，可不是隨便給人的。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 彭羕（peng-yang）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.xu-shu",
++      "zhTW": "在下徐庶，能幫上忙的地方請直說。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 徐庶（xu-shu）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.xun-yu",
++      "zhTW": "在下荀彧，幸會。願聞您的打算。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 荀彧（xun-yu）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.yu-fan",
++      "zhTW": "虞翻。有話直說，繞彎子我沒耐心。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 16,
++      "note": "第一年專用初見句 虞翻（yu-fan）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.zhang-bao-enemy",
++      "zhTW": "我是張寶，跟我走的人，別半途退縮。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 17,
++      "note": "第一年專用初見句 張寶（zhang-bao-enemy）"
++    },
++    {
++      "key": "story.first_year_meet.first_year.zhang-xian",
++      "zhTW": "在下張羨，遠來是客，先歇歇腳。",
++      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
++      "maxWidth": 15,
++      "note": "第一年專用初見句 張羨（zhang-xian）"
++    },
++    {
++      "key": "ui.season_story.audit.1.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 7 年春，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.1.body",
++      "zhTW": "{0}搬了張小凳，坐在講堂最後面。\n當家的，我只聽，不吵人。",
++      "screen": "大廳季劇情卡・旁聽回來（第 7 年春，{0}＝孩子名字）",
++      "maxWidth": 28,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    },
++    {
++      "key": "ui.season_story.audit.2.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 7 年秋，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.2.body",
++      "zhTW": "下了課，{0}還在沙盤邊擺小旗子。\n這面旗插這裡，是不是會被圍住？",
++      "screen": "大廳季劇情卡・旁聽回來（第 7 年秋，{0}＝孩子名字）",
++      "maxWidth": 31,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    },
++    {
++      "key": "ui.season_story.audit.3.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 8 年春，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.3.body",
++      "zhTW": "{0}抄的筆記歪歪扭扭，倒是一頁沒漏。\n有三個字不會寫，我先畫圈了。",
++      "screen": "大廳季劇情卡・旁聽回來（第 8 年春，{0}＝孩子名字）",
++      "maxWidth": 32,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    },
++    {
++      "key": "ui.season_story.audit.4.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 8 年秋，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.4.body",
++      "zhTW": "教官點人回答，{0}在窗邊先舉了手。\n旁聽的也能答嗎？我想試試。",
++      "screen": "大廳季劇情卡・旁聽回來（第 8 年秋，{0}＝孩子名字）",
++      "maxWidth": 30,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    },
++    {
++      "key": "ui.season_story.audit.5.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 9 年春，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.5.body",
++      "zhTW": "{0}跟著晨練，跑完扶著牆直喘。\n入學那天，我要跑在最前面，您看著。",
++      "screen": "大廳季劇情卡・旁聽回來（第 9 年春，{0}＝孩子名字）",
++      "maxWidth": 32,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    },
++    {
++      "key": "ui.season_story.audit.6.title",
++      "zhTW": "旁聽回來",
++      "screen": "大廳季劇情卡・旁聽回來（第 9 年秋，{0}＝孩子名字）",
++      "maxWidth": 4,
++      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
++    },
++    {
++      "key": "ui.season_story.audit.6.body",
++      "zhTW": "入學名冊貼出來前，{0}來回看了好幾趟。\n當家的，這次的名冊會有我吧？",
++      "screen": "大廳季劇情卡・旁聽回來（第 9 年秋，{0}＝孩子名字）",
++      "maxWidth": 33,
++      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-story-lines-1229b.translations.json b/i18n-requests/PROG-story-lines-1229b.translations.json
+new file mode 100644
+index 0000000000..33a16809c0
+--- /dev/null
++++ b/i18n-requests/PROG-story-lines-1229b.translations.json
+@@ -0,0 +1,201 @@
++{
++  "task": "PROG-story-lines-1229b",
++  "note": "Translator-ready en/ja/zh-CN texts for the requests in PROG-story-lines-1229b.json. Keep {0} (child name) and line breaks.",
++  "translations": {
++    "en": {
++      "ui.year2_letter.spring.title": "Uncle Chen Burned the First Batch of Pancakes",
++      "ui.year2_letter.spring.body": "The first pancakes of spring: I was busy chatting and let them burn.\nThe black ones are mine; I wrapped the white ones up for you.\nIs the academy food to your taste? If not, write back.\nAmi says she'll deliver it herself, and nobody can stop her.\nDon't study so hard you forget: it's getting cool, put on an extra layer.",
++      "ui.year2_letter.spring.reply_a": "The burnt ones are fine by me. Save me a couple.",
++      "ui.year2_letter.spring.reply_b": "The academy's fine. Watch the fire, not the chatter.",
++      "ui.year2_letter.spring.ami_a": "I knew it! I'll keep the burnt ones for you.",
++      "ui.year2_letter.spring.ami_b": "I'll repeat every word of that to him exactly.",
++      "ui.year2_letter.summer.title": "Care Parcel",
++      "ui.year2_letter.summer.body": "It's hot now. The parcel has summer herbs to brew into tea.\nAunt Lin says change out of sweaty clothes, don't sleep in them.\nDoctor Luo says one small pinch of herbs at a time is enough.\nGranny Xu sewed a sachet to hang by your bed to keep off mosquitoes.\nTrain as hard as you like, but hide from the worst of the midday sun.",
++      "ui.year2_letter.summer.reply_a": "Got the herbs. I'll brew a pot tonight and share it.",
++      "ui.year2_letter.summer.reply_b": "Tell Granny Xu not to worry. The sachet is already hanging.",
++      "ui.year2_letter.summer.ami_a": "Sharing with classmates? Then I'll bring an extra pack next time.",
++      "ui.year2_letter.summer.ami_b": "When Granny Xu hears that, she'll be grinning from ear to ear.",
++      "ui.year2_letter.autumn.title": "The Old Town Gate Bar Is Fixed",
++      "ui.year2_letter.autumn.body": "The old bar on the town gate has finally been replaced.\nSmith Zhou hammered out the iron band, loud enough to be heard half the street over.\nCarpenter Song picked the timber and says it will hold for another twenty years.\nStorekeeper Zheng checked the books three times and didn't spend a single coin extra.\nEverything in town is fine. Just focus on your studies.",
++      "ui.year2_letter.autumn.reply_a": "When I'm home for the holidays, I'll push that gate open with my own hands.",
++      "ui.year2_letter.autumn.reply_b": "Thank you, all three of you. When I'm back, I'll buy you all a hot bowl of soup.",
++      "ui.year2_letter.autumn.ami_a": "If you can't push it open, don't blame the gate.",
++      "ui.year2_letter.autumn.ami_b": "Hot soup, is it? I've written it on the wall for you.",
++      "ui.year2_letter.winter.title": "A Winter Parcel from the Whole Town",
++      "ui.year2_letter.winter.body_child": "It's cold now. The neighbors have pooled together a parcel for you.\nThere are Uncle Chen's dried cakes and Granny Xu's thick socks.\nManager He slipped in a receipt for the charcoal money and says don't skimp on heat indoors.\nOld Uncle Liang only said one thing: the roads are slippery, take it slow.\n{0} insisted on squeezing in a drawing. Open it and call {0} over to look together.",
++      "ui.year2_letter.winter.body": "It's cold now. The neighbors have pooled together a parcel for you.\nThere are Uncle Chen's dried cakes and Granny Xu's thick socks.\nManager He slipped in a receipt for the charcoal money and says don't skimp on heat indoors.\nOld Uncle Liang only said one thing: the roads are slippery, take it slow.\nOnce you've eaten it all, drop us a line and we'll send another.",
++      "ui.year2_letter.winter.reply_a": "I've put the socks on. My feet are warm, and so is my heart.",
++      "ui.year2_letter.winter.reply_b": "Please take care of yourselves. I'll definitely come home for New Year.",
++      "ui.year2_letter.winter.ami_a": "Glad your feet are warm. Don't wear them until they're full of holes before changing.",
++      "ui.year2_letter.winter.ami_b": "It's a promise. I'll wait at the crossroads every day.",
++      "story.first_year_meet.line.zhao-yun.1": "I'll walk on the outside today. You just enjoy the sights.",
++      "story.first_year_meet.line.zhao-yun.2": "If there's anything heavy, hand it to me. It's no trouble.",
++      "story.first_year_meet.line.huang-yue-ying.1": "That waterwheel over there turns on its own. Come take a look with me.",
++      "story.first_year_meet.line.huang-yue-ying.2": "Slow down a little. I'm still counting the gears.",
++      "story.first_year_meet.line.guo-jia.1": "I guessed you'd come down this street, and sure enough, I was right.",
++      "story.first_year_meet.line.guo-jia.2": "Don't rush off. Take your time with the bustle.",
++      "story.first_year_meet.line.cai-yan.1": "The street vendors' calls are lovely, like singing.",
++      "story.first_year_meet.line.cai-yan.2": "If you get tired, just say so, and we'll find somewhere to have tea.",
++      "story.first_year_meet.line.lu-su.1": "Let's agree now: I'm keeping the purse, so nothing gets wasted.",
++      "story.first_year_meet.line.lu-su.2": "If you need anything, tell me. I know which shops are honest.",
++      "story.first_year_meet.line.sun-shang-xiang.1": "Hurry up! Someone's having an archery contest up ahead.",
++      "story.first_year_meet.line.sun-shang-xiang.2": "Keep an eye on me. This time I'm hitting the bullseye for sure.",
++      "story.first_year_meet.first_year.ahui-nan": "I'm no good at pleasantries. Call me when there's a tough fight.",
++      "story.first_year_meet.first_year.fei-shi": "I speak bluntly, so please forgive me wherever it grates.",
++      "story.first_year_meet.first_year.fu-tong": "I am Fu Tong. If someone needs to hold the rear, count me in.",
++      "story.first_year_meet.first_year.guan-xing": "I am Guan Xing. I'd be grateful for your guidance on my swordsmanship.",
++      "story.first_year_meet.first_year.liu-yan": "I am Liu Yan. Please, have a seat, and let's talk about local affairs.",
++      "story.first_year_meet.first_year.lu-ling-qi": "I'm Lü Lingqi. If you want to see what I can do, come and duel me.",
++      "story.first_year_meet.first_year.luo-xian": "I am Luo Xian. Leave the city's defense work to me.",
++      "story.first_year_meet.first_year.ma-liang": "I am Ma Liang. We can talk things over. Have some tea first.",
++      "story.first_year_meet.first_year.peng-yang": "My ideas aren't handed out to just anyone.",
++      "story.first_year_meet.first_year.xu-shu": "I am Xu Shu. If there's any way I can help, just say so.",
++      "story.first_year_meet.first_year.xun-yu": "I am Xun Yu. A pleasure. I'd like to hear your plans.",
++      "story.first_year_meet.first_year.yu-fan": "Yu Fan. Speak plainly. I have no patience for beating around the bush.",
++      "story.first_year_meet.first_year.zhang-bao-enemy": "I'm Zhang Bao. Whoever follows me must not turn back halfway.",
++      "story.first_year_meet.first_year.zhang-xian": "I am Zhang Xian. You've come a long way, so rest your feet first.",
++      "ui.season_story.audit.1.title": "Sitting In on Class",
++      "ui.season_story.audit.1.body": "{0} carried over a little stool and sat at the very back of the lecture hall.\nBoss, I'll only listen. I won't make a fuss.",
++      "ui.season_story.audit.2.title": "Sitting In on Class",
++      "ui.season_story.audit.2.body": "After class, {0} was still moving little flags around the sand table.\nIf I stick this flag here, will we get surrounded?",
++      "ui.season_story.audit.3.title": "Sitting In on Class",
++      "ui.season_story.audit.3.body": "{0}'s notes are wobbly, but not a single page is missing.\nThere are three characters I can't write yet, so I've circled them for now.",
++      "ui.season_story.audit.4.title": "Sitting In on Class",
++      "ui.season_story.audit.4.body": "When the instructor called on someone, {0} raised a hand from the window first.\nCan people who are only sitting in answer? I'd like to try.",
++      "ui.season_story.audit.5.title": "Sitting In on Class",
++      "ui.season_story.audit.5.body": "{0} joined the morning drills and, after the run, leaned against the wall, gasping.\nOn the day I enter, I'll be out in front. Watch me.",
++      "ui.season_story.audit.6.title": "Sitting In on Class",
++      "ui.season_story.audit.6.body": "Before the enrollment list went up, {0} came back to look at it again and again.\nBoss, will my name be on the list this time?"
++    },
++    "ja": {
++      "ui.year2_letter.spring.title": "陳じいさん、春餅を焦がす",
++      "ui.year2_letter.spring.body": "春いちばんの餅、おしゃべりに夢中で焦がしちゃった。\n黒いのは僕が食べるから、白いのは包んでおいたよ。\n学府の食事は口に合う？合わなければ手紙で教えて。\nアミが自分で届けるって聞かなくてね、止められなかった。\n勉強ばかりで体を冷やさないで、涼しくなってきたから上着を一枚足してね。",
++      "ui.year2_letter.spring.reply_a": "焦げたのも食べたいな。二枚だけ取っておいて。",
++      "ui.year2_letter.spring.reply_b": "学府は元気だよ。火加減に気をつけて、おしゃべりは程々にね。",
++      "ui.year2_letter.spring.ami_a": "やっぱり！焦げたのはわたしが預かっておくね。",
++      "ui.year2_letter.spring.ami_b": "その言葉、一字一句そのままあの人に伝えるね。",
++      "ui.year2_letter.summer.title": "心づくしの小包",
++      "ui.year2_letter.summer.body": "暑くなってきたね。包みには暑気払いの薬草が入ってる、煎じて飲んでね。\n林さんが言うには、汗で濡れた服はすぐ着替えて、そのまま寝ないこと。\n羅先生の指示は、薬草は一度にひとつまみで十分だって。\n許おばあさんが香袋を縫ったよ、枕元に掛けて蚊よけにどうぞ。\nどんなに稽古に励んでも、日盛りのいちばん暑い時間は避けてね。",
++      "ui.year2_letter.summer.reply_a": "薬草、受け取ったよ。今夜さっそく煎じて、みんなに分けるね。",
++      "ui.year2_letter.summer.reply_b": "許おばあさんに安心してって伝えて。香袋はもう掛けてあるよ。",
++      "ui.year2_letter.summer.ami_a": "同級生に分けるの？じゃあ次は一包多めに持っていくね。",
++      "ui.year2_letter.summer.ami_b": "許おばあさんがそれを聞いたら、きっと笑いが止まらないね。",
++      "ui.year2_letter.autumn.title": "古い城門のかんぬき、直ったよ",
++      "ui.year2_letter.autumn.body": "城門の古いかんぬき、ようやく新しいものに替わったよ。\n周鉄工が鉄の輪をはめたんだけど、通りの半分に響くくらい叩いてね。\n宋大工の選んだ材木は、あと二十年はもつって。\n鄭倉番は帳簿を三度数えたけど、一文も余計に使わなかったよ。\n町はみんな元気。君は安心して勉強に励んで。",
++      "ui.year2_letter.autumn.reply_a": "休みに帰ったら、あの門を自分の手でぐっと押してみるよ。",
++      "ui.year2_letter.autumn.reply_b": "三人ともご苦労さま。帰ったら温かいスープをごちそうするね。",
++      "ui.year2_letter.autumn.ami_a": "押しても開かなくても、門のせいにしちゃだめだよ。",
++      "ui.year2_letter.autumn.ami_b": "温かいスープね？壁に書き留めておいたからね。",
++      "ui.year2_letter.winter.title": "町みんなからの冬の包み",
++      "ui.year2_letter.winter.body_child": "寒くなってきたね。町のみんなで包みをひとつ用意したよ。\n陳おじさんの乾餅と、許おばあさんの厚手の靴下が入ってる。\n何支配人が炭代の領収書を忍ばせて、部屋では火をケチるなって。\n梁じいさんはひと言だけ、道が滑るからゆっくり歩けって。\n{0}がどうしても一枚の絵をねじ込んだの。開けるときは{0}も呼んで一緒に見てね。",
++      "ui.year2_letter.winter.body": "寒くなってきたね。町のみんなで包みをひとつ用意したよ。\n陳おじさんの乾餅と、許おばあさんの厚手の靴下が入ってる。\n何支配人が炭代の領収書を忍ばせて、部屋では火をケチるなって。\n梁じいさんはひと言だけ、道が滑るからゆっくり歩けって。\n食べ終わったら便りをちょうだい、また送るからね。",
++      "ui.year2_letter.winter.reply_a": "靴下、はいたよ。足も心もぽかぽか。",
++      "ui.year2_letter.winter.reply_b": "みんなも体を大事にね。お正月には必ず帰るから。",
++      "ui.year2_letter.winter.ami_a": "足があったかくなったならよかった。穴があくまで履きっぱなしはだめだよ。",
++      "ui.year2_letter.winter.ami_b": "約束だよ。毎日、角のところで待ってるからね。",
++      "story.first_year_meet.line.zhao-yun.1": "今日は外側を歩くから、君は賑やかさを楽しんでて。",
++      "story.first_year_meet.line.zhao-yun.2": "重いものがあったら僕に任せて。ついでのことだから。",
++      "story.first_year_meet.line.huang-yue-ying.1": "あっちの水車は勝手に回るのよ。ちょっと一緒に見て。",
++      "story.first_year_meet.line.huang-yue-ying.2": "もう少しゆっくり歩いて。まだ歯車を数えてるの。",
++      "story.first_year_meet.line.guo-jia.1": "君ならこの通りを通ると思った。やっぱり当たったね。",
++      "story.first_year_meet.line.guo-jia.2": "急いで行くことないよ。にぎやかさはゆっくり味わわなきゃ。",
++      "story.first_year_meet.line.cai-yan.1": "通りの売り声がすてきね、まるで歌みたい。",
++      "story.first_year_meet.line.cai-yan.2": "疲れたら言ってね。どこかでお茶にしましょう。",
++      "story.first_year_meet.line.lu-su.1": "先に言っとくけど、財布は僕が預かる。無駄遣いしないようにね。",
++      "story.first_year_meet.line.lu-su.2": "足りないものがあったら言って。どの店が誠実か知ってるから。",
++      "story.first_year_meet.line.sun-shang-xiang.1": "早く！向こうで弓の勝負をやってるよ。",
++      "story.first_year_meet.line.sun-shang-xiang.2": "見ててよ、今度こそ真ん中に当ててみせるから。",
++      "story.first_year_meet.first_year.ahui-nan": "社交辞令は苦手でね。きつい戦いがあったら俺を呼べ。",
++      "story.first_year_meet.first_year.fei-shi": "物言いが率直でね。耳に痛いところは勘弁してくれ。",
++      "story.first_year_meet.first_year.fu-tong": "拙者は傅彤。殿（しんがり）が要るなら、拙者にお任せを。",
++      "story.first_year_meet.first_year.guan-xing": "拙者は関興。腕前について、ご指導いただければ幸いです。",
++      "story.first_year_meet.first_year.liu-yan": "拙者は劉焉。どうぞお掛けを。土地の話でもいたしましょう。",
++      "story.first_year_meet.first_year.lu-ling-qi": "わたしは呂玲綺。腕前が見たければ、一手お相手しよう。",
++      "story.first_year_meet.first_year.luo-xian": "拙者は羅憲。城の守りは拙者にお任せいただきたい。",
++      "story.first_year_meet.first_year.ma-liang": "拙者は馬良。話は落ち着いてしましょう。まずはお茶を。",
++      "story.first_year_meet.first_year.peng-yang": "わたしの策は、誰にでも授けるものではないのよ。",
++      "story.first_year_meet.first_year.xu-shu": "拙者は徐庶。お役に立てることがあれば、遠慮なくおっしゃってください。",
++      "story.first_year_meet.first_year.xun-yu": "拙者は荀彧。お会いできて光栄です。お考えをお聞かせください。",
++      "story.first_year_meet.first_year.yu-fan": "虞翻だ。単刀直入に頼む。遠回しな話は性に合わん。",
++      "story.first_year_meet.first_year.zhang-bao-enemy": "俺は張宝。ついてくるなら、途中で尻込みするなよ。",
++      "story.first_year_meet.first_year.zhang-xian": "拙者は張羨。遠くからおいでの客人、まずはお足をお休めを。",
++      "ui.season_story.audit.1.title": "聴講から戻って",
++      "ui.season_story.audit.1.body": "{0}は小さな腰掛けを運んで、講堂のいちばん後ろに座った。\n旦那さま、聞くだけにします。邪魔はしないから。",
++      "ui.season_story.audit.2.title": "聴講から戻って",
++      "ui.season_story.audit.2.body": "授業が終わっても、{0}は砂盤のそばで小旗を並べていた。\nこの旗をここに立てたら、囲まれちゃうかな？",
++      "ui.season_story.audit.3.title": "聴講から戻って",
++      "ui.season_story.audit.3.body": "{0}のノートは字がふらふらだけど、ページは一枚も抜けていない。\n書けない字が三つあったから、今は丸をつけておいたよ。",
++      "ui.season_story.audit.4.title": "聴講から戻って",
++      "ui.season_story.audit.4.body": "教官が指名して答えさせると、{0}は窓際で真っ先に手を挙げた。\n聴講の身でも答えていいの？やってみたいんだけど。",
++      "ui.season_story.audit.5.title": "聴講から戻って",
++      "ui.season_story.audit.5.body": "{0}は朝の訓練についていき、走り終えると壁にもたれて息を切らしていた。\n入学の日は、いちばん前を走るからね。見ててよ。",
++      "ui.season_story.audit.6.title": "聴講から戻って",
++      "ui.season_story.audit.6.body": "入学者名簿が貼り出される前から、{0}は何度も行ったり来たりして見ていた。\n旦那さま、今度の名簿には僕の名前もありますか？"
++    },
++    "zh-CN": {
++      "ui.year2_letter.spring.title": "陈伯烤焦了第一锅春饼",
++      "ui.year2_letter.spring.body": "开春第一锅饼，我顾着跟人闲聊，烤焦了。\n黑的我自己吃，白的那几张给你包上了。\n学府的饭合不合胃口？吃不惯就写信回来。\n阿米说她要亲自送，拦都拦不住。\n别只顾着用功，天凉记得加件衣裳。",
++      "ui.year2_letter.spring.reply_a": "焦的也想吃，留两张给我。",
++      "ui.year2_letter.spring.reply_b": "学府都好，您顾火别顾聊天。",
++      "ui.year2_letter.spring.ami_a": "我就知道！焦的我帮你收着。",
++      "ui.year2_letter.spring.ami_b": "这话我一定原样念给他听。",
++      "ui.year2_letter.summer.title": "叮嘱包裹",
++      "ui.year2_letter.summer.body": "天热了，包裹里是消暑的药草，煮水喝。\n林嫂说汗湿的衣裳要换，别穿着睡。\n罗药师交代，药草一次抓一小把就够。\n许婆缝了个香袋，挂在床头赶蚊子。\n练得再勤，日头最毒时也要躲一躲。",
++      "ui.year2_letter.summer.reply_a": "药草收到了，今晚就煮一壶分大家。",
++      "ui.year2_letter.summer.reply_b": "请许婆放心，香袋已经挂好了。",
++      "ui.year2_letter.summer.ami_a": "分给同窗呀？那我下回多带一包。",
++      "ui.year2_letter.summer.ami_b": "许婆听了，准要笑得合不拢嘴。",
++      "ui.year2_letter.autumn.title": "老城修好门闩",
++      "ui.year2_letter.autumn.body": "老城门那根旧门闩，总算换新的了。\n周铁匠打了铁箍，敲得半条街都听见。\n宋木匠挑的料，说能再撑二十年。\n郑仓管把账算了三遍，一文钱也没多花。\n城里都好，你只管安心读书。",
++      "ui.year2_letter.autumn.reply_a": "放假回去，我要亲手推一推那扇门。",
++      "ui.year2_letter.autumn.reply_b": "辛苦三位了，等我回去请喝热汤。",
++      "ui.year2_letter.autumn.ami_a": "推不动可别说是门的问题喔。",
++      "ui.year2_letter.autumn.ami_b": "热汤是吧？我帮你记在墙上了。",
++      "ui.year2_letter.winter.title": "全城的冬日包裹",
++      "ui.year2_letter.winter.body_child": "天冷了，街坊凑了一包东西给你。\n有陈伯的干饼、许婆的厚袜子。\n何管事塞了炭钱的收条，说房里别省火。\n梁老伯只说一句：路滑，走慢些。\n{0}硬要塞一张画，打开时叫上{0}一起看吧。",
++      "ui.year2_letter.winter.body": "天冷了，街坊凑了一包东西给你。\n有陈伯的干饼、许婆的厚袜子。\n何管事塞了炭钱的收条，说房里别省火。\n梁老伯只说一句：路滑，走慢些。\n吃完了就捎个信，我们再给你寄。",
++      "ui.year2_letter.winter.reply_a": "袜子穿上了，脚暖，心也暖。",
++      "ui.year2_letter.winter.reply_b": "请大家保重，过年我一定回去。",
++      "ui.year2_letter.winter.ami_a": "脚暖了就好，可别穿到破才换。",
++      "ui.year2_letter.winter.ami_b": "说好了喔，我每天去路口等。",
++      "story.first_year_meet.line.zhao-yun.1": "今天我走外侧，你只管看热闹。",
++      "story.first_year_meet.line.zhao-yun.2": "有重的东西就给我，顺手的事。",
++      "story.first_year_meet.line.huang-yue-ying.1": "那边的水车会自己转，陪我看一眼。",
++      "story.first_year_meet.line.huang-yue-ying.2": "你走慢点，我还在数齿轮。",
++      "story.first_year_meet.line.guo-jia.1": "我猜你会走这条街，果然没猜错。",
++      "story.first_year_meet.line.guo-jia.2": "别急着赶路，热闹要慢慢看。",
++      "story.first_year_meet.line.cai-yan.1": "街上的叫卖声很好听，像在唱曲。",
++      "story.first_year_meet.line.cai-yan.2": "走累了就说，我们找个地方喝茶。",
++      "story.first_year_meet.line.lu-su.1": "先说好，钱袋我管，免得乱花。",
++      "story.first_year_meet.line.lu-su.2": "缺什么跟我说，我知道哪家实在。",
++      "story.first_year_meet.line.sun-shang-xiang.1": "走快点！前面有人在比射箭。",
++      "story.first_year_meet.line.sun-shang-xiang.2": "你帮我看着，这回我一定中红心。",
++      "story.first_year_meet.first_year.ahui-nan": "客套话我不会，有硬仗叫我就是。",
++      "story.first_year_meet.first_year.fei-shi": "我说话直，听不惯的地方请包涵。",
++      "story.first_year_meet.first_year.fu-tong": "在下傅彤，要人断后，算我一个。",
++      "story.first_year_meet.first_year.guan-xing": "在下关兴，手上功夫愿请您指点。",
++      "story.first_year_meet.first_year.liu-yan": "在下刘焉，请坐，谈谈地方上的事。",
++      "story.first_year_meet.first_year.lu-ling-qi": "我叫吕玲绮，想看本事就来比一场。",
++      "story.first_year_meet.first_year.luo-xian": "在下罗宪，守城的活可以交给我。",
++      "story.first_year_meet.first_year.ma-liang": "在下马良，有话好商量，先喝口茶。",
++      "story.first_year_meet.first_year.peng-yang": "我彭羕的主意，可不是随便给人的。",
++      "story.first_year_meet.first_year.xu-shu": "在下徐庶，能帮上忙的地方请直说。",
++      "story.first_year_meet.first_year.xun-yu": "在下荀彧，幸会。愿闻您的打算。",
++      "story.first_year_meet.first_year.yu-fan": "虞翻。有话直说，绕弯子我没耐心。",
++      "story.first_year_meet.first_year.zhang-bao-enemy": "我是张宝，跟我走的人，别半途退缩。",
++      "story.first_year_meet.first_year.zhang-xian": "在下张羡，远来是客，先歇歇脚。",
++      "ui.season_story.audit.1.title": "旁听回来",
++      "ui.season_story.audit.1.body": "{0}搬了张小凳，坐在讲堂最后面。\n当家的，我只听，不吵人。",
++      "ui.season_story.audit.2.title": "旁听回来",
++      "ui.season_story.audit.2.body": "下了课，{0}还在沙盘边摆小旗子。\n这面旗插这里，是不是会被围住？",
++      "ui.season_story.audit.3.title": "旁听回来",
++      "ui.season_story.audit.3.body": "{0}抄的笔记歪歪扭扭，倒是一页没漏。\n有三个字不会写，我先画圈了。",
++      "ui.season_story.audit.4.title": "旁听回来",
++      "ui.season_story.audit.4.body": "教官点人回答，{0}在窗边先举了手。\n旁听的也能答吗？我想试试。",
++      "ui.season_story.audit.5.title": "旁听回来",
++      "ui.season_story.audit.5.body": "{0}跟着晨练，跑完扶着墙直喘。\n入学那天，我要跑在最前面，您看着。",
++      "ui.season_story.audit.6.title": "旁听回来",
++      "ui.season_story.audit.6.body": "入学名册贴出来前，{0}来回看了好几趟。\n当家的，这次的名册会有我吧？"
++    }
++  }
++}
+diff --git a/tests/FirstYearMeetLines.test.ts b/tests/FirstYearMeetLines.test.ts
+index bfc3bd15ec..499ce9a2ed 100644
+--- a/tests/FirstYearMeetLines.test.ts
++++ b/tests/FirstYearMeetLines.test.ts
+@@ -4,7 +4,7 @@
+  */
+ import { TestSuite, assert } from './TestRunner';
+ import {
+-    FIRST_YEAR_ONLY_MEET_IDS, firstYearOnlyMeetLineText, firstYearOnlyMeetKey, meetLookupFrom,
++    FIRST_YEAR_ONLY_MEET_IDS, FIRST_YEAR_OVERRIDE_MEET_IDS, firstYearOnlyMeetLineText, firstYearOnlyMeetKey, meetLookupFrom,
+     youthMeetLineKey, youthMeetLineText, type MeetTextLookup,
+ } from '../assets/scripts/core/dialogue/FirstYearMeetLines';
+ import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+@@ -26,6 +26,7 @@ function table(entries: Record<string, string>): MeetTextLookup {
+ const YOUTH = 'zhao-yun';
+ const SECOND_YEAR_ID = 'guo-jia';
+ const ONE_OF_14 = 'xun-yu';
++const FU_TONG = 'fu-tong';
+ 
+ export function createFirstYearMeetLinesSuite(): TestSuite {
+     const suite = new TestSuite('FirstYearMeetLines (第一年初見新句接線)');
+@@ -93,6 +94,33 @@ export function createFirstYearMeetLinesSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('傅彤（fu-tong）：原句還有一句沒被略過，旗標開時仍用專用句；其他人原句取得到就不換', () => {
++        const lookup = table({ [firstYearOnlyMeetKey(FU_TONG)]: '在下傅彤，要人斷後，算我一個。', [firstYearOnlyMeetKey(ONE_OF_14)]: '專用句。' });
++        withFlag(true, () => {
++            assert.equals('在下傅彤，要人斷後，算我一個。', firstYearOnlyMeetLineText(FU_TONG, true, true, lookup), '覆寫名單：原句取得到也換');
++            assert.equals('在下傅彤，要人斷後，算我一個。', firstYearOnlyMeetLineText(FU_TONG, false, true, lookup));
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, true, true, lookup), '不在覆寫名單的人照舊');
++            assert.equals(null, firstYearOnlyMeetLineText(FU_TONG, true, false, lookup), '不是第一年新流程');
++        });
++        withFlag(false, () => {
++            assert.equals(null, firstYearOnlyMeetLineText(FU_TONG, true, true, lookup), '旗標關著不換');
++        });
++        withFlag(true, () => {
++            assert.equals(null, firstYearOnlyMeetLineText(FU_TONG, true, true, table({})), '沒有譯文回 null，退回原句');
++        });
++    });
++
++    suite.test('名單換人：傅肜（fu-shou）不再有專用句；傅彤（fu-tong）在名單內且只有覆寫一人', () => {
++        assert.isFalse(FIRST_YEAR_ONLY_MEET_IDS.indexOf('fu-shou') >= 0);
++        assert.isTrue(FIRST_YEAR_ONLY_MEET_IDS.indexOf(FU_TONG) >= 0);
++        assert.equals(FU_TONG, FIRST_YEAR_OVERRIDE_MEET_IDS.join(','));
++        const lookup = table({ [firstYearOnlyMeetKey('fu-shou')]: '不該出現。' });
++        withFlag(true, () => {
++            assert.equals(null, firstYearOnlyMeetLineText('fu-shou', false, true, lookup));
++            assert.equals(null, firstYearOnlyMeetLineText('fu-shou', true, true, lookup));
++        });
++    });
++
+     suite.test('旗標開但沒譯文：14 位回 null（呼叫端退回通用句，不出現鍵名）', () => {
+         withFlag(true, () => {
+             assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, false, true, table({})));
+@@ -121,13 +149,13 @@ export function createFirstYearMeetLinesSuite(): TestSuite {
+ 
+         const lobby = read('scripts/core/dialogue/FirstMeetLobby.ts');
+         assert.isTrue(lobby.includes('firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, deps.lookup)'));
+-        assert.isTrue(lobby.includes("const text = pick?.text ?? firstYear ?? (skipActive ? deps.fallback?.() : undefined);"));
++        assert.isTrue(lobby.includes("const text = firstYear ?? pick?.text ?? (skipActive ? deps.fallback?.() : undefined);"));
+ 
+         const scene = read('scripts/ui/scenes/LobbyScene.ts');
+         assert.equals(2, scene.split('lookup: meetLookupFrom(').length - 1);
+ 
+         const life = read('scripts/ui/life/cocos/LifeProtoScene.ts');
+-        assert.isTrue(life.includes('firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup)'));
++        assert.isTrue(life.includes('firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? pick?.text'));
+     });
+ 
+     suite.test('取到的新句仍過未成年 gate（isLineBlockedFor）', () => {
+diff --git a/tests/SeasonStoryChildAudit.test.ts b/tests/SeasonStoryChildAudit.test.ts
+index f242f538d5..a4053dc89b 100644
+--- a/tests/SeasonStoryChildAudit.test.ts
++++ b/tests/SeasonStoryChildAudit.test.ts
+@@ -1,8 +1,8 @@
+ /**
+- * SeasonStoryChildAudit.test.ts — 「託付孩子旁聽回來」季劇情卡（六張，第 7 年夏～第 8 年秋）
++ * SeasonStoryChildAudit.test.ts — 「託付孩子旁聽回來」季劇情卡（六張，第 7～9 年的春與秋）
+  * 鎖住：資料檔總開關預設關、六列時間正確、只用翻譯鍵（檔內無中文）；旗標關著整段不出也不寫紀錄；
+- * 旗標開著時六張照時間出、每季最多一張；13 歲以下與滿 15 不出、沒有孩子不出（用名冊實際年齡）；
+- * 同季已有沒看過的別張卡就讓位；看過寫進既有 storyMeta、讀檔後不重播、過了那一季不補。
++ * 旗標開著時六張照時間出、每季最多一張；沒有任何人入學時也出；名冊沒有孩子、孩子已入學府或已結業就不出；
++ * 不看年齡；同季已有沒看過的別張卡就讓位；看過寫進既有 storyMeta、讀檔後不重播、過了那一季不補。
+  */
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+@@ -24,9 +24,11 @@ const readJson = (name: string): unknown => JSON.parse(read(`assets/resources/da
+ const generals = readJson('generals') as GeneralConfig[];
+ const shipped = readJson('child-audit-story') as ChildAuditStoryTable;
+ const enabled: ChildAuditStoryTable = { ...shipped, enabled: true };
+-/** 第 1 年春起算：第 7 年夏＝第 25 季（0 起算），第 8 年秋＝第 30 季 */
+-const TO_Y7_SUMMER = 25;
+-const SIX_SEASONS = 'audit_child_1@7-2,audit_child_2@7-3,audit_child_3@7-4,audit_child_4@8-1,audit_child_5@8-2,audit_child_6@8-3';
++/** 第 1 年春起算（0 起算）：第 7 年春＝第 24 季，第 9 年秋＝第 34 季；走 35 季就會看過第 9 年秋 */
++const TO_Y7_SPRING = 24;
++const TO_Y9_AUTUMN_INCLUSIVE = 35;
++const SIX_CARDS = 'audit_child_1@7-1,audit_child_2@7-3,audit_child_3@8-1,audit_child_4@8-3,audit_child_5@9-1,audit_child_6@9-3';
++const ROSTER_CHILD = { id: CHILD.id, name: '祖念' };
+ 
+ type Inner = { _roster: InMemoryRosterStore; _storyMeta: { seen: Record<string, unknown> } };
+ const inner = (session: GameSession): Inner => session as unknown as Inner;
+@@ -45,23 +47,20 @@ async function newGame(table?: ChildAuditStoryTable, storage = new MemoryStorage
+     return { session, storage };
+ }
+ 
+-/** 名冊放一位託付孩子（沿用一般武將樣板，只換 id、名字、性別、年齡） */
+-function addChild(session: GameSession, age: number): void {
++/** 名冊放一位託付孩子（沿用一般武將樣板，只換 id、名字、性別） */
++function addChild(session: GameSession): void {
++    if (session.roster.some((g) => g.id === CHILD.id)) return;
+     const template = generals.find((g) => g.id === 'zhang-fei') as GeneralConfig;
+-    const child = { ...template, id: CHILD.id, name: '祖念', gender: '男', age } as GeneralConfig;
++    const child = { ...template, id: CHILD.id, name: '祖念', gender: '男' } as GeneralConfig;
+     inner(session)._roster.replaceAll([...session.roster, child]);
+ }
+ 
+-function setChildAge(session: GameSession, age: number): void {
+-    inner(session)._roster.replaceAll(session.roster.map((g) => (g.id === CHILD.id ? { ...g, age } : g)));
+-}
+-
+ function removeChild(session: GameSession): void {
+     inner(session)._roster.replaceAll(session.roster.filter((g) => g.id !== CHILD.id));
+ }
+ 
+-/** 一季一季過：每季先把孩子設成指定年齡，再看大廳會補出哪些卡，然後過季 */
+-async function walk(session: GameSession, seasons: number, beforeRead: (s: GameSession) => void): Promise<string> {
++/** 一季一季過：每季先確認孩子在名冊上，再看大廳會補出哪些卡，然後過季 */
++async function walk(session: GameSession, seasons: number, beforeRead: (s: GameSession) => void = addChild): Promise<string> {
+     const shown: string[] = [];
+     for (let i = 0; i < seasons; i++) {
+         const { currentYear: year, currentSeason: season } = session.gameTime;
+@@ -83,14 +82,14 @@ async function markSeen(session: GameSession, storage: MemoryStorageAdapter, sto
+ export function createSeasonStoryChildAuditSuite(): TestSuite {
+     const suite = new TestSuite('SeasonStoryChildAudit (託付孩子旁聽回來季卡)');
+ 
+-    suite.test('資料檔合格：總開關預設關、六列時間對、每列都有看過紀錄劇本、檔內只有鍵名沒有中文', () => {
++    suite.test('資料檔合格：總開關預設關、六列時間對（春＝1、秋＝3）、每列都有看過紀錄劇本、沒有年齡欄、檔內只有鍵名沒有中文', () => {
+         assert.equals(0, validateChildAuditStory(shipped).length);
+         assert.equals(false, shipped.enabled);
+         assert.equals(false, (readJson('season-story-events') as SeasonStoryTable).enabled, '不動既有季事件總開關');
+         const times = shipped.events.map((e) => `${e.year}-${e.season}`).join(',');
+-        assert.equals('7-2,7-3,7-4,8-1,8-2,8-3', times);
+-        assert.equals(13, shipped.minAge);
+-        assert.equals(15, shipped.maxAgeExclusive);
++        assert.equals('7-1,7-3,8-1,8-3,9-1,9-3', times);
++        assert.isFalse('minAge' in shipped, '不看年齡');
++        assert.isFalse('maxAgeExclusive' in shipped, '不看年齡');
+         const stories = (readJson('story-config') as { stories: { id: string }[] }).stories.map((s) => s.id);
+         for (const event of shipped.events) {
+             assert.isTrue(stories.includes(seasonStoryId(event.id)), `缺看過紀錄劇本 ${seasonStoryId(event.id)}`);
+@@ -102,49 +101,55 @@ export function createSeasonStoryChildAuditSuite(): TestSuite {
+         assert.isFalse(/[\u3400-\u9fff]/.test(read('assets/resources/data/child-audit-story.json').replace(/"_note"[^\n]*\n/, '')), '文字不寫在資料檔');
+     });
+ 
+-    suite.test('旗標關著：整段六季都不出，看過紀錄一筆都不寫', async () => {
++    suite.test('旗標關著：整段都不出，看過紀錄一筆都不寫', async () => {
+         const { session } = await newGame();
+-        addChild(session, 14);
+         const before = Object.keys(inner(session)._storyMeta.seen).length;
+-        assert.equals('', await walk(session, TO_Y7_SUMMER + 6, (s) => setChildAge(s, 14)));
++        assert.equals('', await walk(session, TO_Y9_AUTUMN_INCLUSIVE));
+         assert.equals(before, Object.keys(inner(session)._storyMeta.seen).length, '旗標關著不寫任何紀錄');
+     });
+ 
+-    suite.test('旗標開著：六張照時間出，每季最多一張，且只在名冊孩子 13 到未滿 15 歲時', async () => {
++    suite.test('旗標開著：六張照遊戲真正的年季出（七～九年的春與秋），每季最多一張', async () => {
++        const { session } = await newGame(enabled);
++        assert.equals(SIX_CARDS, await walk(session, TO_Y9_AUTUMN_INCLUSIVE));
++    });
++
++    suite.test('沒有任何人入學時也會出現（學府空著，孩子只是在名冊上）', async () => {
+         const { session } = await newGame(enabled);
+-        addChild(session, 14);
+-        assert.equals(SIX_SEASONS, await walk(session, TO_Y7_SUMMER + 6, (s) => setChildAge(s, 14)));
++        assert.equals('audit_child_1@7-1', await walk(session, TO_Y7_SPRING + 1, addChild));
+     });
+ 
+-    suite.test('年齡看名冊實際值：12.99 不出、15 不出、13 與 14.99 出；沒有孩子不出', async () => {
++    suite.test('不看年齡：名冊孩子年齡多大都照時間出；沒有孩子就不出', async () => {
+         const { session } = await newGame(enabled);
+-        addChild(session, 14);
+-        await walk(session, TO_Y7_SUMMER, () => undefined); // 走到第 7 年夏
+-        const at = (age: number | null): number => {
+-            if (age === null) removeChild(session); else setChildAge(session, age);
++        await walk(session, TO_Y7_SPRING, addChild);
++        addChild(session);
++        const withAge = (age: number): number => {
++            inner(session)._roster.replaceAll(session.roster.map((g) => (g.id === CHILD.id ? { ...g, age } : g)));
+             return session.pendingSeasonStories().length;
+         };
+-        assert.equals(0, at(12.99));
+-        assert.equals(0, at(15));
+-        assert.equals(0, at(null), '名冊沒有孩子');
+-        addChild(session, 13);
+-        assert.equals(1, session.pendingSeasonStories().length, '剛滿 13');
+-        setChildAge(session, 14.99);
+-        assert.equals(1, session.pendingSeasonStories().length, '未滿 15');
+-        // 名冊年齡與年份脫鉤：第 7 年夏就算年齡不對也照名冊判
+-        assert.equals(null, pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 15 }]));
+-        assert.equals('audit_child_1', pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 13 }])!.id);
++        assert.equals(1, withAge(5), '五歲也出（不看年齡）');
++        assert.equals(1, withAge(40), '四十歲也出（不看年齡）');
++        removeChild(session);
++        assert.equals(0, session.pendingSeasonStories().length, '名冊沒有孩子不出');
++        assert.equals(null, pickChildAuditStory(enabled, 7, 1, [], null));
++    });
++
++    suite.test('還沒入學府才出：學府正收著他、或已結業，都不出；收的是別人不影響', () => {
++        const roster = [ROSTER_CHILD];
++        assert.equals('audit_child_1', pickChildAuditStory(enabled, 7, 1, roster, null)!.id, '沒有人入學');
++        assert.equals('audit_child_1', pickChildAuditStory(enabled, 7, 1, roster, 'someone-else')!.id, '收的是別人');
++        assert.equals(null, pickChildAuditStory(enabled, 7, 1, roster, CHILD.id), '學府正收著他');
++        assert.equals(null, pickChildAuditStory(enabled, 7, 1, [{ ...ROSTER_CHILD, academyGradSettled: true }], null), '已結業');
+     });
+ 
+     suite.test('同季已有沒看過的別張季劇情卡就讓位；那張看過後本卡才出', async () => {
+         const { session } = await newGame(enabled);
+-        addChild(session, 14);
+         const other = { ...readJson('season-story-events') as SeasonStoryTable, enabled: true, events: [
+-            { id: 'other_card', clueId: 'OTHER', year: 7, season: 2, generalIds: [] as string[], titleKey: 'ui.season_story.cl03.title', bodyKey: 'ui.season_story.cl03.body' },
++            { id: 'other_card', clueId: 'OTHER', year: 7, season: 1, generalIds: [] as string[], titleKey: 'ui.season_story.cl03.title', bodyKey: 'ui.season_story.cl03.body' },
+         ] };
+         session.setSeasonStoryEvents(other);
+-        await walk(session, TO_Y7_SUMMER, () => undefined);
+-        setChildAge(session, 14);
++        session.setChildAuditStory(enabled);
++        await walk(session, TO_Y7_SPRING, addChild);
++        addChild(session);
+         assert.equals('other_card', session.pendingSeasonStories().map((c) => c.id).join(','), '別張先出，本卡讓位');
+         inner(session)._storyMeta = { ...inner(session)._storyMeta, seen: { ...inner(session)._storyMeta.seen, [seasonStoryId('other_card')]: { at: 1, count: 1 } } };
+         assert.equals('audit_child_1', session.pendingSeasonStories().map((c) => c.id).join(','));
+@@ -152,9 +157,8 @@ export function createSeasonStoryChildAuditSuite(): TestSuite {
+ 
+     suite.test('看過不重播：按掉寫進既有 storyMeta，讀檔後同季不再出，過了那一季也不補', async () => {
+         const { session, storage } = await newGame(enabled);
+-        addChild(session, 14);
+-        await walk(session, TO_Y7_SUMMER, (s) => setChildAge(s, 14));
+-        setChildAge(session, 14);
++        await walk(session, TO_Y7_SPRING, addChild);
++        addChild(session);
+         assert.equals('audit_child_1', session.pendingSeasonStories().map((c) => c.id).join(','));
+         await markSeen(session, storage, seasonStoryId('audit_child_1'));
+         assert.equals('', session.pendingSeasonStories().map((c) => c.id).join(','), '按掉後同季不再出');
+@@ -170,30 +174,32 @@ export function createSeasonStoryChildAuditSuite(): TestSuite {
+         reopened.configureFamily(readJson('family-config'));
+         reopened.setChildAuditStory(enabled);
+         assert.isTrue(await reopened.load());
+-        setChildAge(reopened, 14);
++        addChild(reopened);
+         assert.equals('', reopened.pendingSeasonStories().map((c) => c.id).join(','), '讀檔後同季不重播');
+         await reopened.advanceSeason();
+-        setChildAge(reopened, 14);
+-        assert.equals('audit_child_2', reopened.pendingSeasonStories().map((c) => c.id).join(','), '讀檔後照時間往下出');
++        await reopened.advanceSeason();
++        addChild(reopened);
++        assert.equals('audit_child_2', reopened.pendingSeasonStories().map((c) => c.id).join(','), '讀檔後照時間往下出（七年秋）');
+     });
+ 
+     suite.test('卡面：只用翻譯鍵；沒有譯文整張不出；有譯文時 {0} 換成孩子名字', () => {
+-        const card = pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 14 }])!;
++        const card = pickChildAuditStory(enabled, 7, 1, [ROSTER_CHILD])!;
+         assert.equals(CHILD.id, card.generalId);
+         assert.equals('祖念', card.generalName);
+         assert.equals(null, seasonStoryCardModel(card, (_key, zh) => zh), '沒有譯文不出（不露鍵名、不放中文）');
+-        const model = seasonStoryCardModel(card, (key, zh) => zh || (key.endsWith('.title') ? '標題' : '{0}說：……'))!;
++        const model = seasonStoryCardModel(card, (key, zh) => zh || (key.endsWith('.title') ? '標題' : '{0}搬了張小凳。\n當家的，我只聽。'))!;
+         assert.equals('標題', model.heading);
+-        assert.isTrue(model.line.startsWith('祖念說'));
+-        assert.equals('audit_child_6', pickChildAuditStory(enabled, 8, 3, [{ id: CHILD.id, name: '祖念', age: 14 }])!.id);
++        assert.isTrue(model.line.startsWith('祖念搬了張小凳'));
++        assert.equals('audit_child_6', pickChildAuditStory(enabled, 9, 3, [ROSTER_CHILD])!.id);
+     });
+ 
+-    suite.test('旗標與條件的小關：關著、年季不對、名冊沒有孩子都回 null', () => {
+-        const roster = [{ id: CHILD.id, name: '祖念', age: 14 }];
+-        assert.equals(null, pickChildAuditStory(shipped, 7, 2, roster));
+-        assert.equals(null, pickChildAuditStory(enabled, 7, 1, roster));
+-        assert.equals(null, pickChildAuditStory(enabled, 7, 2, []));
+-        assert.equals(null, pickChildAuditStory({ ...enabled, events: [{ ...enabled.events[0], titleKey: '' }] }, 7, 2, roster), '資料不合格整段不出');
++    suite.test('旗標與條件的小關：關著、年季不對、資料不合格都回 null', () => {
++        const roster = [ROSTER_CHILD];
++        assert.equals(null, pickChildAuditStory(shipped, 7, 1, roster));
++        assert.equals(null, pickChildAuditStory(enabled, 7, 2, roster), '夏不出');
++        assert.equals(null, pickChildAuditStory(enabled, 7, 4, roster), '冬不出');
++        assert.equals(null, pickChildAuditStory(enabled, 10, 1, roster), '第 10 年不出');
++        assert.equals(null, pickChildAuditStory({ ...enabled, events: [{ ...enabled.events[0], titleKey: '' }] }, 7, 1, roster), '資料不合格整段不出');
+     });
+ 
+     return suite;
+diff --git a/tools_node/i18n-requests-check.js b/tools_node/i18n-requests-check.js
+index 9c68555d5f..4ff8ffd620 100644
+--- a/tools_node/i18n-requests-check.js
++++ b/tools_node/i18n-requests-check.js
+@@ -12,7 +12,8 @@ const fs = require('fs');
+ const path = require('path');
+ 
+ const ROOT = path.resolve(__dirname, '..');
+-const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
++// Hyphens are allowed inside segments: the main zh-TW file already has ids such as ui.opening.youth_pick.card.zhao-yun.
++const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_-]+)+$/;
+ const FIELDS = ['key', 'zhTW', 'screen', 'maxWidth', 'note'];
+ 
+ /** Width in full-width cells: ASCII (and half-width) = 0.5, everything else = 1. Placeholders like {0} count as 1 cell. */
