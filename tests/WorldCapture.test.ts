@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
-import { backfillWorldCities, captureForPlayer, captureTargetCity, markFallenByCities, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
+import { backfillWorldCities, captureForPlayer, captureTargetCity, markFallenByCities, syncWorldTerritories, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
 import { lordBucketKey, lordSheetSeed } from '../assets/scripts/shared/lords/LordStamp';
 
 export function createWorldCaptureSuite(): TestSuite {
@@ -36,6 +36,21 @@ export function createWorldCaptureSuite(): TestSuite {
         assert.isTrue(markFallenByCities(world, { worldWars: saved.worldWars }) === world);
         const wei = markFallenByCities(world, saved).nations.find((n) => n.id === 'wei')!;
         assert.isTrue(wei.fallen === true && wei.territories === 0 && wei.troops === 0);
+    });
+
+    suite.test('領地數以城表為準：呂布六城打得完，打完判滅亡', () => {
+        let world = createRivalWorld();
+        let saved = {} as ReturnType<typeof captureForPlayer>['saved'];
+        const lvbu = () => world.nations.find((n) => n.id === 'lvbu')!;
+        world = syncWorldTerritories(world, saved, 'sili');
+        assert.equals(6, lvbu().territories);
+        assert.isTrue(syncWorldTerritories(world, saved, 'sili') === world);
+        for (let i = 1; i <= 6; i++) {
+            assert.isTrue(lvbu().territories > 0);
+            saved = captureForPlayer(world, saved, 'sili', i, 'lvbu').saved;
+            world = syncWorldTerritories(markFallenByCities(world, saved), saved, 'sili');
+        }
+        assert.isTrue(lvbu().fallen === true && lvbu().territories === 0);
     });
 
     suite.test('挑城：相鄰玩家的優先', () => {

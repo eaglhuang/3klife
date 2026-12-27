@@ -134,12 +134,12 @@ export function createWorldWiringSuite(): TestSuite {
         assert.equals(9, normalizeRivalWorld(JSON.parse(JSON.stringify({ nations }))).nations.find((n) => n.id === 'wu')!.rejoinBlockedUntil!);
     });
 
-    suite.test('領地數只加減諸侯間的得失；玩家滅掉的勢力仗作罷；糧金不超過上限', () => {
+    suite.test('領地數照城表；玩家滅掉的勢力仗作罷；糧金不超過上限', () => {
         const world = createRivalWorld();
         const first = runWorldLordSeason(world, {}, 'sili', 1);
         for (const n of first.world.nations) {
-            const before = world.nations.find((x) => x.id === n.id)!.territories;
-            assert.isTrue(Math.abs(n.territories - before) <= 2, `${n.id} ${before}→${n.territories}`);
+            const held = Object.values(first.saved.worldCities!).filter((c) => c.ownerId === n.id).length;
+            assert.equals(held, n.territories);
         }
         const war = { warId: 'w', attackerId: 'wei', defenderId: 'wu', cityId: 'x', startSeason: 1, attackerTroops: 900, officerIds: ['cao-ren'], allies: [], rounds: [] };
         const rich = world.nations.map((n) => (n.id === 'wei' ? { ...n, fallen: true, territories: 0 } : { ...n, resources: { ...n.resources!, food: 10000, gold: 999999 } }));
