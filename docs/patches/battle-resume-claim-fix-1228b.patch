@@ -1,0 +1,186 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f8e3821a0..5979d6454 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -11247,6 +11247,31 @@ export class GameSession implements AcademyRecordPort {
+         deployedIds: readonly string[],
+         result: BattleResult,
+         options: RecordBattleOptions = {},
++    ): Promise<BattleRecordResult> {
++        try {
++            return await this._recordBattle(deployedIds, result, options);
++        } catch (error) {
++            // 結算中途丟例外也要放行之後的存檔。正常路徑由 _releaseSaves 放行；
++            // 重複呼叫同一場會提早返回，不能在這裡解除別人正壓著的存檔
++            this._savesHeld = false;
++            throw error;
++        }
++    }
++
++    /** 結算期間壓住的存檔：已結算編號和全部獎懲只能同一次落盤（中途關頁不能只留一半） */
++    private _savesHeld = false;
++    private _saveWanted = false;
++
++    /** 放行存檔；needed 或期間有人要存過就存一次 */
++    private async _releaseSaves(needed: boolean): Promise<void> {
++        this._savesHeld = false;
++        if (needed || this._saveWanted) await this.save();
++    }
++
++    private async _recordBattle(
++        deployedIds: readonly string[],
++        result: BattleResult,
++        options: RecordBattleOptions,
+     ): Promise<BattleRecordResult> {
+         // 同一場只結算一次：連點、撤退、離場重複進來時不再動任何狀態
+         if (options.battleClaimId && aftermathOutcomeOf(result)) {
+@@ -11255,6 +11280,8 @@ export class GameSession implements AcademyRecordPort {
+             }
+             this._lastBattleClaimId = options.battleClaimId;
+         }
++        this._savesHeld = true;
++        this._saveWanted = false;
+         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
+         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
+             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
+@@ -11342,7 +11369,7 @@ export class GameSession implements AcademyRecordPort {
+             const early = this._applySortieCost(result, options, freeRetry);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+-            if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
++            await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save));
+             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+         }
+         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
+@@ -11442,9 +11469,7 @@ export class GameSession implements AcademyRecordPort {
+         this._clearLeadIfGone();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+-        if (this._autoSave && this._save) {
+-            await this.save();
+-        }
++        await this._releaseSaves(!!(this._autoSave && this._save));
+         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
+         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+         if (discovery) this._emitDiscoveryGain(discovery);
+@@ -12315,6 +12340,7 @@ export class GameSession implements AcademyRecordPort {
+     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
+         const service = via ?? this._requireSave();
+         const snapshot = stampSnapshot(this.createSnapshot());
++        if (this._savesHeld) { this._saveWanted = true; return snapshot; }
+         await service.save(snapshot);
+         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
+         return snapshot;
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index b49c57895..704406cfb 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -25,6 +25,7 @@ import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManage
+ import type { SaveSyncOutcome } from "../systems/SyncManager";
+ import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
+ import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
++import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+ import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
+ import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
+ import { DialogueSystem } from "../dialogue/DialogueSystem";
+@@ -449,7 +450,7 @@ export class ServiceLoader {
+      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
+      */
+     private wireCloudSave(): void {
+-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
++        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots()));
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {
+             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
+diff --git a/assets/scripts/core/systems/BattleResumeHeldBack.ts b/assets/scripts/core/systems/BattleResumeHeldBack.ts
+new file mode 100644
+index 000000000..c3e9f887b
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleResumeHeldBack.ts
+@@ -0,0 +1,9 @@
++/**
++ * 戰鬥暫存的「已結算編號」在同步伺服器認得它之前只留本機、不上傳。
++ * 舊版白名單遇到 409 衝突不會拆欄，整批本機變更會被伺服器版本蓋掉。
++ *
++ * 拿掉的條件：正式同步伺服器已部署含 `lastBattleClaimId` 的白名單
++ * （server/schema/sync06-patch-whitelist.ts）。拿掉的方法：把陣列清空，
++ * 或刪掉本檔與 ServiceLoader.wireCloudSave 裡的引用。
++ */
++export const BATTLE_RESUME_HELD_BACK_ROOTS: readonly string[] = Object.freeze(['lastBattleClaimId']);
+diff --git a/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta b/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta
+new file mode 100644
+index 000000000..ded5554b0
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleResumeHeldBack.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "6f0d3a52-8c1e-4b7a-9d55-2e41c7a9b813",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
+index 40ec30f40..68fd92e56 100644
+--- a/tests/BattleResume.test.ts
++++ b/tests/BattleResume.test.ts
+@@ -1,6 +1,9 @@
+ /**
+  * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
+  */
++import { BATTLE_RESUME_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/BattleResumeHeldBack';
++import * as fs from 'fs';
++import * as path from 'path';
+ import { EVENT_NAMES, Faction, TroopType } from '../assets/scripts/core/config/Constants';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../assets/scripts/battle/shared/BattleJournal';
+@@ -354,5 +357,11 @@ export function createBattleResumeSuite(): TestSuite {
+         assert.notEquals(first, battleResumeSaveKeyOfSession(session, 'a'));
+     });
+ 
++    suite.test('同步伺服器認得前，已結算編號不上傳', () => {
++        assert.isTrue(BATTLE_RESUME_HELD_BACK_ROOTS.includes('lastBattleClaimId'));
++        const loader = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'core', 'managers', 'ServiceLoader.ts'), 'utf8');
++        assert.isTrue(loader.includes('unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())'));
++    });
++
+     return suite;
+ }
+diff --git a/tests/FirstBattleTickets.test.ts b/tests/FirstBattleTickets.test.ts
+index 8456ff02a..2c8a594db 100644
+--- a/tests/FirstBattleTickets.test.ts
++++ b/tests/FirstBattleTickets.test.ts
+@@ -55,6 +55,31 @@ export function createFirstBattleTicketsSuite(): TestSuite {
+         assert.isTrue(STARTER_GACHA_WALLET.mentorTickets + e.amount >= MENTOR_TEN_PULL_TICKETS, '開局加第一仗至少 10 張');
+     });
+ 
++    suite.test('戰鬥暫存：已結算編號與獎懲同一次落盤，任一存檔點切斷都不會只有一半', async () => {
++        const fields = (x: Record<string, unknown>): string => JSON.stringify([x.military, x.clearedStageIds, x.firstBattleCleared, x.generals, x.inventory]);
++        const general = { id: 'zhao-yun', name: '趙雲', faction: 'player' } as unknown as GeneralConfig;
++        for (const roster of [[], [general]]) {
++            for (const result of ['player-win', 'enemy-win'] as const) {
++                const session = new GameSession();
++                session.setRosterStore(new InMemoryRosterStore(roster.map((g) => ({ ...g }))));
++                const saves: Record<string, unknown>[] = [];
++                session.setSaveService({ load: async () => null, save: async (snap: unknown) => { saves.push(JSON.parse(JSON.stringify(snap))); } } as never);
++                session.setRandomSource(() => 0.4);
++                // 領獎命令途中會存檔（正式版命令處理器的 persist 出口就是 session.save）
++                session.setRewardApi({ cmd: async () => { await session.save(); return { ok: true, result: {} }; } } as never);
++                saves.length = 0;
++                // 連點：第二次呼叫提早返回，不能讓第一次的中途存檔落盤
++                const settle = () => session.recordBattle(roster.map((g) => g.id), result, { battleClaimId: 'c1' });
++                await Promise.all([settle(), settle()]);
++                const last = saves[saves.length - 1];
++                const label = `${result}／名冊 ${roster.length}`;
++                assert.equals('c1', last.lastBattleClaimId, label);
++                for (const snap of saves.filter((x) => x.lastBattleClaimId === 'c1')) assert.equals(fields(last), fields(snap), `${label}：有編號的存檔必須含全部獎懲`);
++                assert.equals(saves.length, saves.filter((x) => x.lastBattleClaimId === 'c1').length, `${label}：結算途中不落盤`);
++            }
++        }
++    });
++
+     suite.test('第一場打贏：發 5 張並回報張數；第二場不再發', async () => {
+         const { session, wallet } = await rig();
+         const r1 = await session.recordBattle([], 'player-win', {});
