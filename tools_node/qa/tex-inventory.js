@@ -77,13 +77,14 @@ function serve(dir, port) {
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function openPage(puppeteer, dir, port) {
+/** gpuArgs 預設走真 GPU（D3D11）；要驗 ASTC 路徑改傳 ['--use-angle=swiftshader','--enable-unsafe-swiftshader']（SwiftShader 才有 ASTC） */
+async function openPage(puppeteer, dir, port, gpuArgs = ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'], viewport = { width: 390, height: 844 }) {
   const server = await serve(dir, port);
   const browser = await puppeteer.launch({
     executablePath: process.env.TEX_QA_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     headless: 'new',
-    args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--no-sandbox'],
-    defaultViewport: { width: 390, height: 844 },
+    args: [...gpuArgs, '--no-sandbox'],
+    defaultViewport: viewport,
   });
   const page = await browser.newPage();
   await page.goto(`http://localhost:${port}/index.html`, { waitUntil: 'load' });
@@ -178,4 +179,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(`[tex-inventory] 失敗：${e.message}`); process.exit(1); });
-module.exports = { diffSnapshots, summarize, toMarkdown, parseArgs };
+module.exports = { diffSnapshots, summarize, toMarkdown, parseArgs, openPage, snapshot, COLLECT };
