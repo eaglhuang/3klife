@@ -1,0 +1,372 @@
+diff --git a/assets/scripts/core/life/LifeStreetDay.ts b/assets/scripts/core/life/LifeStreetDay.ts
+new file mode 100644
+index 000000000..c9e07414f
+--- /dev/null
++++ b/assets/scripts/core/life/LifeStreetDay.ts
+@@ -0,0 +1,49 @@
++/**
++ * LifeStreetDay — 食肆／茶館當季的來店次數與加到的心情（存檔選填欄位 lifeStreetDay）
++ *
++ * 只記當季：換季就當作沒有。舊存檔沒有欄位＝本季還沒去過。心情只記「店裡加的量」，讀檔後疊在預設值上。
++ */
++export interface LifeStreetDaySave {
++    season: number;
++    /** 街景人物 id → 店（聽書鍵前面帶 listen:）→ 本季次數 */
++    visits: Record<string, Record<string, number>>;
++    /** 街景人物 id → 本季店裡加的心情 */
++    mood: Record<string, number>;
++}
++
++export function emptyLifeStreetDay(season = 0): LifeStreetDaySave {
++    return { season, visits: {}, mood: {} };
++}
++
++const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
++const int = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : 0);
++
++export function normalizeLifeStreetDay(value: unknown): LifeStreetDaySave {
++    if (!isRecord(value)) return emptyLifeStreetDay();
++    const out = emptyLifeStreetDay(Math.max(0, int(value.season)));
++    for (const [id, venues] of Object.entries(isRecord(value.visits) ? value.visits : {})) {
++        if (!isRecord(venues)) continue;
++        const kept = Object.entries(venues).map(([venue, n]) => [venue, int(n)] as const).filter(([, n]) => n > 0);
++        if (kept.length > 0) out.visits[id] = Object.fromEntries(kept);
++    }
++    for (const [id, n] of Object.entries(isRecord(value.mood) ? value.mood : {})) {
++        if (int(n) !== 0) out.mood[id] = int(n);
++    }
++    return out;
++}
++
++export function isEmptyLifeStreetDay(save: LifeStreetDaySave): boolean {
++    return Object.keys(save.visits).length === 0 && Object.keys(save.mood).length === 0;
++}
++
++/** 這一季的紀錄；存的是別季就回空的 */
++export function lifeStreetDayOf(save: LifeStreetDaySave, season: number): LifeStreetDaySave {
++    return save.season === season ? save : emptyLifeStreetDay(season);
++}
++
++export function withStreetVisit(save: LifeStreetDaySave, season: number, id: string, venue: string, count: number, moodDelta = 0): LifeStreetDaySave {
++    const now = lifeStreetDayOf(save, season);
++    const mood = { ...now.mood };
++    if (moodDelta !== 0) mood[id] = (mood[id] ?? 0) + moodDelta;
++    return { season, visits: { ...now.visits, [id]: { ...now.visits[id], [venue]: count } }, mood };
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c74b076a5..70a801807 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { emptyLifeStreetDay, isEmptyLifeStreetDay, lifeStreetDayOf, normalizeLifeStreetDay, withStreetVisit, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { withSavesHeld } from '../systems/SavesHeld';
+ import { coalesceSave } from '../systems/CoalesceSave';
+ import { battleResumeEnabled } from '../config/BattleResumeSwitch';
+@@ -1529,6 +1530,19 @@ export class GameSession implements AcademyRecordPort {
+     private _pendingSceneGambit: PendingSceneGambit | null = null;
+     /** 祠堂每日供奉最後領取日（UTC+8，YYYY-MM-DD）；從未領為 null（PROG-2-1915） */
+     private _shrineOfferingDay: string | null = null;
++
++    /** 食肆／茶館當季次數與心情（存檔欄位 lifeStreetDay） */
++    private _lifeStreetDay: LifeStreetDaySave = emptyLifeStreetDay();
++
++    public lifeStreetDay(season: number): LifeStreetDaySave {
++        return lifeStreetDayOf(this._lifeStreetDay, season);
++    }
++
++    /** 記一次來店（扣款的呼叫端負責壓住存檔，讓錢和次數寫在同一筆） */
++    public recordLifeStreetVisit(season: number, id: string, venue: string, count: number, moodDelta = 0): void {
++        this._lifeStreetDay = withStreetVisit(this._lifeStreetDay, season, id, venue, count, moodDelta);
++        if (this._autoSave && this._save) this._saveQuietly();
++    }
+     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709） */
+     private _quickResolve: QuickResolveState = emptyQuickResolveState();
+     private _seasonPass: SeasonPassState = createSeasonPassState();
+@@ -5540,6 +5554,7 @@ export class GameSession implements AcademyRecordPort {
+         this._extremeTask = createExtremeTaskState();
+         this._pendingSceneGambit = null;
+         this._shrineOfferingDay = null;
++        this._lifeStreetDay = emptyLifeStreetDay();
+         this._quickResolve = emptyQuickResolveState();
+         this._seasonPass = createSeasonPassState();
+         this._restoreIdleProposals(undefined);
+@@ -12564,8 +12579,8 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
+-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
++    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
++        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
+         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
+         fields.cityEconomy = { ...this._cityEconomy };
+@@ -12618,6 +12633,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._salaryLedger.lastSettledSeason !== null) fields.salaryLedger = { arrears: { ...this._salaryLedger.arrears }, lastSettledSeason: this._salaryLedger.lastSettledSeason, ...((this._salaryLedger.warned ?? []).length > 0 ? { warned: [...(this._salaryLedger.warned ?? [])] } : {}) };
+         if (this._grainDelist.lastFood !== null || !this._grainDelist.armed) fields.grainDelist = { ...this._grainDelist };
+         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
++        if (!isEmptyLifeStreetDay(this._lifeStreetDay)) fields.lifeStreetDay = this._lifeStreetDay;
+         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
+         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
+         const idleSave = this._idleProposalSave();
+@@ -12683,6 +12699,7 @@ export class GameSession implements AcademyRecordPort {
+         this._extremeTask = normalizeExtremeTaskState(snapshot.extremeTask);
+         this._pendingSceneGambit = normalizePendingSceneGambit(snapshot.pendingSceneGambit);
+         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
++        this._lifeStreetDay = normalizeLifeStreetDay(snapshot.lifeStreetDay);
+         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
+         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
+         this._restoreIdleProposals(snapshot.idleProposals);
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index ba6e3c804..ad304d129 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -1,4 +1,5 @@
+ import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
++import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+ import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
+ import type { WorldStageSave } from '../systems/WorldStageTypes';
+@@ -377,6 +378,8 @@ export interface PlayerSaveSnapshot {
+     extremeTask?: ExtremeTaskState;
+     /** 軍事任務帶來、等下一場戰鬥判定的場景戰法（SCN-04，PROG-2-2103）；後加的選填欄位，舊檔缺值視為沒有；版號不升 */
+     pendingSceneGambit?: PendingSceneGambit;
++    /** 食肆／茶館當季來店次數與加到的心情；選填，舊檔缺值視為本季沒去過，版號不升 */
++    lifeStreetDay?: LifeStreetDaySave;
+     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
+     shrineOfferingDay?: string;
+     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
+@@ -831,6 +834,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
+     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
+     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
++    lifeStreetDay: true,
+     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
+     lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
+     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
+@@ -1064,6 +1068,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
+         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
+         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
++        ...(!isEmptyLifeStreetDay(normalizeLifeStreetDay(snapshot.lifeStreetDay)) ? { lifeStreetDay: normalizeLifeStreetDay(snapshot.lifeStreetDay) } : {}),
+         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
+         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
+         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index e01838529..e1b724b56 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -35,7 +35,7 @@ inventoryRecords infusionRecords soulFragments familyState breedingBirthRecords
+ lineageQueue factorFeedbackShownIds pendingLifespanDeaths yearAgingEvents academy lastAcademyGraduate friendBorrowLedger occupancy questState
+ hallAssignLog hallMissions missionSave generalDispatch allyAid tournament offlineInteractionLog sortiePresets nurture gachaMentorJournal
+ rewardMeta itemMeta collectionState storyMeta journalEntries farewellLetters mercenaries femaleSystem femaleSources annualRanking honorWall
+-worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter`.split(/\s+/));
++worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter lifeStreetDay`.split(/\s+/));
+ /** 兩邊都有時相加；其餘數字取較高 */
+ const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger']);
+ 
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1321a4b33..68739fcdb 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -719,8 +719,6 @@ export class LifeProtoScene extends Component {
+     /** 長按抓起那一下的手指放開不算丟下 */
+     private grabIgnoreEnd = false;
+     private grabCooldowns = new Map<string, number>();
+-    /** 店面消費次數（PM 12/18）：key＝武將|店|季；目前只存在記憶體，讀檔後歸零（待存檔欄位） */
+-    private consumeCounts = new Map<string, number>();
+     /** 中台的抓放台詞檔（每人一檔）：null＝讀不到，用備援 */
+     /** 武將台詞共用讀取器（抓放、店舖進入…）；只讀繁中，讀不到用備援 */
+     private readonly generalLines = new GeneralLineService({ locale: () => services().i18n.currentLocale });
+@@ -987,6 +985,7 @@ export class LifeProtoScene extends Component {
+             prefs: LIFE_GENERAL_PREFS,
+         }, cfg.venues);
+         this.states = defaultStatesFromRoster(this.lifeData);
++        this.restoreShopMood();
+         this.quarter = cfg.clock.startQuarter;
+         this.startQuarter = cfg.clock.startQuarter;
+         this.slotSeq = cfg.clock.startSlotSeq + this.startDayOffset() * SLOTS_PER_DAY;
+@@ -3900,13 +3899,18 @@ export class LifeProtoScene extends Component {
+         if (!rule) return;
+         const port = this.groceryWalletPort();
+         const st = this.states.find((s) => s.generalId === a.id);
+-        const key = `${a.id}|${venueId}|${this.absSeason()}`;
++        const session = services().session;
++        const season = this.absSeason();
++        // 扣款、次數、心情寫在同一筆
++        const release = session.holdActionSaves();
+         const r = consumeAtShop({
+             rule,
+             wallet: { balance: (c) => port.balance(c), spend: (c, amt) => port.spend(c, amt) },
+-            countSoFar: this.consumeCounts.get(key) ?? 0,
++            countSoFar: session.lifeStreetDay(season).visits[a.id]?.[venueId] ?? 0,
+             mood: st?.mood ?? 0,
+         });
++        if (r.ok) session.recordLifeStreetVisit(season, a.id, venueId, r.count, r.newMood - (st?.mood ?? 0));
++        void release();
+         UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { silverSpent: r.silverSpent, newMood: r.newMood, count: r.count } : { reason: (r as { reason?: string }).reason }) })}`);
+         if (!r.ok) {
+             const reason = (r as { reason?: string }).reason;
+@@ -3916,7 +3920,6 @@ export class LifeProtoScene extends Component {
+             if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
+             return;
+         }
+-        this.consumeCounts.set(key, r.count);
+         if (st) st.mood = r.newMood;
+         services().event.emit('SHOW_TOAST', { message: this.tr('life.shop.consume.done_silver', '花了 {0} 銀，心情 +{1}', String(r.silverSpent), String(r.moodDelta)), duration: 2.5 });
+         this.refreshWalletHud();
+@@ -5974,10 +5977,19 @@ export class LifeProtoScene extends Component {
+         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.play_soon', '技能玩法尚未開放'), duration: 2 });
+     }
+ 
+-    /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
++    /** 讀回本季在店裡加的心情 */
++    private restoreShopMood(): void {
++        const bonus = services().session.lifeStreetDay(this.absSeason()).mood;
++        for (const st of this.states) {
++            const add = bonus[st.generalId];
++            if (add) st.mood = clampMood((st.mood ?? 0) + add);
++        }
++    }
++
++    /** 聽書：加說書說唱經驗（免費），每季次數有上限；次數和消費同存 lifeStreetDay（店名帶 listen 前綴） */
+     private listenStory(a: Actor, venueId: string, rule: StorytellerRule): void {
+-        const key = `${a.id}|listen|${venueId}|${this.absSeason()}`;
+-        const soFar = this.consumeCounts.get(key) ?? 0;
++        const season = this.absSeason();
++        const soFar = services().session.lifeStreetDay(season).visits[a.id]?.[`listen:${venueId}`] ?? 0;
+         if (soFar >= rule.perSeasonLimit) {
+             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
+             return;
+@@ -5986,7 +5998,8 @@ export class LifeProtoScene extends Component {
+         const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
+         const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+         const hint = practiceExpHint(out, tr);
+-        this.consumeCounts.set(key, listenCountsAfter(soFar, hint));
++        const after = listenCountsAfter(soFar, hint);
++        if (after !== soFar) services().session.recordLifeStreetVisit(season, a.id, `listen:${venueId}`, after);
+         services().event.emit('SHOW_TOAST', { message: listenToast(out.gained, hint, tr), duration: 2.5 });
+     }
+ 
+diff --git a/server/schema/sync06-patch-whitelist.ts b/server/schema/sync06-patch-whitelist.ts
+index 2c9e256d6..2b9771943 100644
+--- a/server/schema/sync06-patch-whitelist.ts
++++ b/server/schema/sync06-patch-whitelist.ts
+@@ -111,6 +111,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
+     'extremeTask',
+     'pendingSceneGambit',
+     'shrineOfferingDay',
++    'lifeStreetDay',
+     'quickResolve',
+     'seasonPass',
+     'gachaMentorJournal',
+@@ -351,6 +352,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> =
+     extremeTask: 'object',
+     pendingSceneGambit: 'object',
+     shrineOfferingDay: 'string',
++    lifeStreetDay: 'object',
+     idleProposals: 'object',
+     stable: 'object',
+     quickResolve: 'object',
+diff --git a/tests/LifeStreetDaySave.test.ts b/tests/LifeStreetDaySave.test.ts
+new file mode 100644
+index 000000000..bd816308f
+--- /dev/null
++++ b/tests/LifeStreetDaySave.test.ts
+@@ -0,0 +1,80 @@
++/** 食肆／茶館當季次數與心情進存檔（lifeStreetDay）：舊檔沒欄位、存讀來回、換季歸零。 */
++import * as fs from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { openGame, tick, withFreshSingletons, CostCtx } from './CostCrashRig';
++import { emptyLifeStreetDay, lifeStreetDayOf, normalizeLifeStreetDay, withStreetVisit } from '../assets/scripts/core/life/LifeStreetDay';
++
++const req = (p: string): any => require(`../assets/scripts/${p}`);
++const settle = async () => { for (let i = 0; i < 20; i++) await tick(); };
++
++function scene(c: CostCtx, season: number): any {
++    const services = req('core/managers/ServiceLoader').services();
++    services.initialize();
++    Object.defineProperty(services, 'session', { value: c.session, configurable: true, writable: true });
++    const proto = req('ui/life/cocos/LifeProtoScene').LifeProtoScene.prototype;
++    const view = Object.create(proto);
++    Object.assign(view, {
++        states: [{ generalId: 'a', mood: 2 }],
++        absSeason: () => season,
++        groceryWalletPort: () => ({ balance: () => c.session.silverLedger.silverBalance(), spend: (_c: string, n: number) => c.session.silverLedger.spendSilver(n) }),
++        tr: (_k: string, f: string) => f,
++        nameOf: (id: string) => id,
++        refreshWalletHud: () => {},
++    });
++    return view;
++}
++
++export function createLifeStreetDaySaveSuite(): TestSuite {
++    const suite = new TestSuite('LifeStreetDaySave 食肆茶館存檔');
++
++    suite.test('舊值缺欄位、壞值都讀成空的', () => {
++        for (const bad of [undefined, null, 3, 'x', [], { visits: { a: 1 }, mood: null }]) {
++            const n = normalizeLifeStreetDay(bad);
++            assert.equals(0, Object.keys(n.visits).length + Object.keys(n.mood).length);
++        }
++    });
++
++    suite.test('換季：舊紀錄讀回空的，新的一季從 1 開始', () => {
++        const old = withStreetVisit(emptyLifeStreetDay(), 4, 'a', 'shop', 3, 1);
++        assert.equals(0, Object.keys(lifeStreetDayOf(old, 5).visits).length);
++        const next = withStreetVisit(old, 5, 'a', 'shop', 1, 1);
++        assert.equals(1, next.visits.a.shop);
++        assert.equals(1, next.mood.a);
++    });
++
++    suite.test('大街消費：扣款、次數、心情同一筆，重開後接著算；換季歸零；舊檔照常讀', () => withFreshSingletons(async () => {
++        const c = await openGame(null);
++        await c.session.save();
++        await tick();
++        const plain: any = c.session.createSnapshot();
++        assert.isTrue(plain.lifeStreetDay === undefined, '沒去過不寫欄位（舊檔形狀）');
++        c.session.silverLedger.creditSilver(1000);
++        const shops = JSON.parse(fs.readFileSync('assets/resources/data/life-shop-consume.json', 'utf8')).shops;
++        const venue = Object.keys(shops)[0];
++        const view = scene(c, 4);
++        const before = c.session.silverLedger.silverBalance();
++        for (let i = 0; i < 5; i++) view.consumeAtVenue({ id: 'a' }, venue);
++        await settle();
++        const again = await openGame(await c.adapter.image());
++        const limit = again.session.lifeStreetDay(4).visits.a[venue];
++        assert.isTrue(limit >= 1 && limit < 5, '有季上限');
++        assert.equals(before - shops[venue].silverCost * limit, again.session.silverLedger.silverBalance());
++
++        const reopened = scene(again, 4);
++        reopened.restoreShopMood();
++        assert.equals(view.states[0].mood, reopened.states[0].mood);
++        reopened.consumeAtVenue({ id: 'a' }, venue);
++        await settle();
++        assert.equals(before - shops[venue].silverCost * limit, again.session.silverLedger.silverBalance(), '重開後上限還在');
++
++        const nextSeason = scene(again, 5);
++        nextSeason.restoreShopMood();
++        assert.equals(2, nextSeason.states[0].mood);
++        nextSeason.consumeAtVenue({ id: 'a' }, venue);
++        await settle();
++        assert.equals(1, again.session.lifeStreetDay(5).visits.a[venue]);
++        assert.equals(0, Object.keys(again.session.lifeStreetDay(4).visits).length);
++    }));
++
++    return suite;
++}
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index b529149c1..05774a482 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -21,7 +21,7 @@ function snapshotRoots(): string[] {
+ /** 客戶端有、但 v64 伺服器不認得的欄位（送出前要拿掉）。新增欄位時請在這裡登記或補進伺服器名單。 */
+ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+-    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons',
++    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
