@@ -53,8 +53,8 @@ export function workWageText(venueId: string): string {
 }
 
 /** 店門頁「進店打工賺錢」鈕：整句翻譯鍵帶工錢與本季剩餘次數；left＝null 表示店裡沒有家臣 */
-export function workEnterText(venueId: string, left: number | null, text: WorkTextOf): string {
-    const wage = workWageText(venueId);
+export function workEnterText(venueId: string, left: number | null, text: WorkTextOf, fixedWage?: number): string {
+    const wage = fixedWage === undefined ? workWageText(venueId) : String(fixedWage);
     return left === null
         ? text('life.work.enter.nobody').replace('{0}', wage)
         : text('life.work.enter.left').replace('{0}', wage).replace('{1}', String(left));

@@ -106,6 +106,7 @@ import type { LifeHappeningWeight } from '../../../core/life/LifeHappening';
 import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
+import { GUILD_VENUE_ID, guildErrandSilver } from '../../../core/life/work/GuildErrand';
 import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
 import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
@@ -5144,7 +5145,7 @@ export class LifeProtoScene extends Component {
 
     /** 這一刻工作鈕的位置要不要先留（玩家大街、停在工作店）；有沒有家臣都先留，免得進店就跳動 */
     private workSlotOn(): boolean {
-        return !!this.opts.visit && isWorkVenue(this.practiceSceneId);
+        return !!this.opts.visit && this.workOpenAt(this.practiceSceneId);
     }
 
     /** 打工結算台（場景建一次）：工錢走武將私房錢（LifePurse 沒經濟資料時不收不付），次數與經驗走 session */
@@ -5160,6 +5161,7 @@ export class LifeProtoScene extends Component {
             isBusy: (realId) => this.workAwayOf(realId),
             quota: () => services().session.lifeWorkQuota,
             commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
+            errand: { silver: () => this.errandSilver(), pay: (silver) => { services().wallet.credit('silver', silver); this.refreshWalletHud(); return true; } },
         });
         return this.workDeskCache;
     }
@@ -5197,14 +5199,25 @@ export class LifeProtoScene extends Component {
 
     /** 店門頁打工鈕文字；不是打工店（或不是可打工的大街）回 null。次數看店裡第一位自家家臣 */
     private workEnterLabel(venueId: string): string | null {
-        if (!this.opts.visit || !isWorkVenue(venueId)) return null;
+        if (!this.opts.visit || !this.workOpenAt(venueId)) return null;
         const owned = ownedLivingGenerals(services().session.roster);
         const realId = this.actors.filter((x) => x.arrived && x.sceneId === venueId)
             .map((x) => this.realIdOfActor(x.id))
             .find((id) => owned.some((g) => g.id === id));
         const t = services().session.gameTime;
         const left = realId ? this.workDesk().left(realId, seasonKeyOf(t.currentYear, t.currentSeason), venueId) : null;
-        return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k));
+        const fixed = venueId === GUILD_VENUE_ID ? this.errandSilver() ?? undefined : undefined;
+        return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k), fixed);
+    }
+
+    private errandSilver(): number | null {
+        const session = services().session;
+        return guildErrandSilver(session.isCivilianYear(), session.gameTime.currentSeason);
+    }
+
+    /** 行會只有第一年春夏有雜差可接 */
+    private workOpenAt(venueId: string): boolean {
+        return isWorkVenue(venueId) && (venueId !== GUILD_VENUE_ID || this.errandSilver() !== null);
     }
 
     private workText(key: string): string {
@@ -5235,7 +5248,7 @@ export class LifeProtoScene extends Component {
             const req = this.workRequest(a);
             const desk = this.workDesk();
             const blocked = desk.blockOf(req);
-            const text = workButtonText(blocked, desk.left(req.worker.generalId, req.seasonKey), (k) => this.workText(k));
+            const text = workButtonText(blocked, desk.left(req.worker.generalId, req.seasonKey, req.venueId), (k) => this.workText(k));
             key = `${a.id}|${blocked ?? 'ok'}|${text.sub}`;
             if (key !== this.workBtnKey) label.string = `${text.title}\n${text.sub}`;
         }

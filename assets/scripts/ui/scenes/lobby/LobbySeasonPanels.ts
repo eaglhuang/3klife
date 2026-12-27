@@ -231,6 +231,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         claim: (goal, kind) => claimYear1GoalReward(services().api, goal, kind),
         t: year1T,
         get table() { return services().session.year1GoalTable; },
+        focusSeason: () => (services().session.isReworkSave() ? services().session.gameTime.currentSeason : null),
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;

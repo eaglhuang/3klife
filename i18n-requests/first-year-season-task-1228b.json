@@ -1,0 +1,12 @@
+{
+  "task": "first-year-season-task-1228b",
+  "requests": [
+    {
+      "key": "year1.first.season_step",
+      "zhTW": "這一季的正事　第 {0}／{1} 步",
+      "screen": "大廳首年目標卡",
+      "maxWidth": 18,
+      "note": "第一年新流程"
+    }
+  ]
+}
