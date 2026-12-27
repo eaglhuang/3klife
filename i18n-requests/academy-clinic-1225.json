@@ -1,0 +1,21 @@
+{
+  "task": "academy-clinic-1225",
+  "requests": [
+    { "key": "ui.academy.clinic.title", "zhTW": "看診", "screen": "學府看診", "maxWidth": 6, "note": "頁首標題" },
+    { "key": "ui.academy.clinic.back", "zhTW": "返回", "screen": "學府看診", "maxWidth": 4, "note": "右上返回鈕，不改任何狀態" },
+    { "key": "ui.academy.clinic.sprain_title", "zhTW": "腳踝扭傷了", "screen": "學府看診", "maxWidth": 10, "note": "傷情標題" },
+    { "key": "ui.academy.clinic.sprain_body", "zhTW": "先養傷就立刻好；硬撐的話，接下來幾回合練功更容易失敗。", "screen": "學府看診", "maxWidth": 30, "note": "白話傷情說明" },
+    { "key": "ui.academy.clinic.card_rest", "zhTW": "療養", "screen": "學府看診", "maxWidth": 4, "note": "左卡標題；對應保健室歇息" },
+    { "key": "ui.academy.clinic.card_skip", "zhTW": "不處理", "screen": "學府看診", "maxWidth": 5, "note": "右卡標題；硬撐、傷勢照常倒數" },
+    { "key": "ui.academy.clinic.cost_free", "zhTW": "花費：免費", "screen": "學府看診", "maxWidth": 10, "note": "引擎目前沒有花錢看診，兩張卡都是免費" },
+    { "key": "ui.academy.clinic.rest_time", "zhTW": "立即痊癒", "screen": "學府看診", "maxWidth": 8, "note": "療養卡：幾回合好" },
+    { "key": "ui.academy.clinic.rest_risk", "zhTW": "本回合不訓練，不會失敗", "screen": "學府看診", "maxWidth": 14, "note": "療養卡：會不會失敗" },
+    { "key": "ui.academy.clinic.skip_time", "zhTW": "還要 {0} 回合才會好", "screen": "學府看診", "maxWidth": 12, "note": "不處理卡；{0}＝剩餘回合（引擎真值）" },
+    { "key": "ui.academy.clinic.skip_risk", "zhTW": "練功失敗率 +{0}%，指定屬性成長只剩 {1}%", "screen": "學府看診", "maxWidth": 22, "note": "不處理卡；{0}＝失敗率加成、{1}＝成長倍率（引擎真值）" },
+    { "key": "ui.academy.clinic.rest_unavailable", "zhTW": "現在不能療養", "screen": "學府看診", "maxWidth": 8, "note": "療養卡不能選時的原因（休息鈕不可用）" },
+    { "key": "ui.academy.clinic.confirm", "zhTW": "確定看診：{0}", "screen": "學府看診", "maxWidth": 12, "note": "右下大鈕，選了卡才亮；{0}＝所選卡名" },
+    { "key": "ui.academy.clinic.pick_hint", "zhTW": "請先選一張卡", "screen": "學府看診", "maxWidth": 8, "note": "右下大鈕未選卡時的文字（鈕不亮）" },
+    { "key": "ui.academy.clinic.pick_rest", "zhTW": "療養", "screen": "學府看診", "maxWidth": 4, "note": "確定鈕文字用的卡名" },
+    { "key": "ui.academy.clinic.pick_skip", "zhTW": "不處理", "screen": "學府看診", "maxWidth": 5, "note": "確定鈕文字用的卡名" }
+  ]
+}

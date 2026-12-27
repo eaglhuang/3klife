@@ -119,6 +119,8 @@ import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestival
 import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
 import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
+import { academyClinicModel, pickAcademyClinicCard, type AcademyClinicCardId, type AcademyClinicExtra } from '../coreux/AcademyClinicModel';
+import { isInjured, readAcademyInjury } from '../../core/systems/nurture/AcademyInjury';
 import type { AcademyResonanceInput } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
@@ -543,6 +545,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _ledgerOpen = false;
     /** 外出／療養選單是否打開（outingwire）；選完一項即收起 */
     private _outingOpen = false;
+    /** 扭傷看診頁是否打開、以及目前選的卡（只存記憶體，讀檔重進不會開） */
+    private _clinicOpen = false;
+    private _clinicPick: AcademyClinicCardId | null = null;
     /** 沒有換法宿主時自動放棄進行中（避免落盤失敗時重入） */
     private _replaceAutoGiveUp = false;
     private _replaceView: AcademyTacticReplaceViewState | null = null;
@@ -1227,6 +1232,51 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         void this._makeUpFestival();
     }
 
+    /** 扭傷看診：目前學員是否受傷（讀快照，缺值＝無傷） */
+    private _injuredNow(): boolean {
+        const snap = this._snapshot();
+        return !!snap && isInjured(readAcademyInjury(snap.injury));
+    }
+
+    /** 看診頁的資料：只在打開且仍受傷、可操作回合才給；否則 undefined（頁面照常） */
+    private _clinicExtra(snap: Readonly<{ injury?: unknown }>): AcademyClinicExtra | undefined {
+        if (!this._clinicOpen) return undefined;
+        if (this._mode !== 'idle' || !isInjured(readAcademyInjury(snap.injury))) { this._clinicOpen = false; this._clinicPick = null; return undefined; }
+        const model = academyClinicModel(snap.injury as Parameters<typeof academyClinicModel>[0], true, null);
+        return model ? { model, pick: this._clinicPick } : undefined;
+    }
+
+    private _openClinic(): void {
+        this._declineArmed = null;
+        if (this._mode !== 'idle' || this._busy || !this._injuredNow()) return;
+        this._clinicOpen = true;
+        this._clinicPick = null;
+        this._refreshSession();
+    }
+
+    /** 看診頁的按鈕：返回（不改狀態）、選卡（只可選的卡）、確定（療養才會呼叫休息；不處理只收起） */
+    private async _clinicAction(action: string): Promise<void> {
+        const [, kind, arg] = action.split(':');
+        const snap = this._snapshot();
+        if (kind === 'back') { this._clinicOpen = false; this._clinicPick = null; this._refreshSession(); return; }
+        if (!this._clinicOpen || !snap) return;
+        const model = academyClinicModel(snap.injury as Parameters<typeof academyClinicModel>[0], true, null);
+        if (!model) return;
+        if (kind === 'pick' && (arg === 'rest' || arg === 'skip')) {
+            this._clinicPick = pickAcademyClinicCard(model, arg, this._clinicPick);
+            this._refreshSession();
+            return;
+        }
+        if (kind === 'confirm') {
+            const pick = this._clinicPick;
+            if (pick === null) return;
+            this._clinicOpen = false;
+            this._clinicPick = null;
+            if (pick === 'rest') { await this.act({ actionType: 'REST' }); return; }
+            this._refreshSession();
+        }
+    }
+
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
     public openOuting(): void {
         this._declineArmed = null;
@@ -1701,6 +1751,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
+            clinic: this._clinicExtra(snap),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         }) };
         this._deps.renderSession(view);
@@ -3021,6 +3072,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
+            clinic: this._clinicExtra(snap),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
         }) };
     }
@@ -3031,8 +3083,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      * 全部轉呼叫舊畫面同一批公開方法，條件檢查（可不可操作）仍在各方法裡。
      */
     public async sessionAction(action: string): Promise<void> {
+        if (action.startsWith('clinic:')) { await this._clinicAction(action); return; }
         switch (action) {
-            case 'rest': await this.act({ actionType: 'REST' }); return;
+            case 'rest':
+                // 扭傷時休息鈕先進看診頁（療養＝保健室歇息，或不處理）；沒傷照常休息
+                if (this._injuredNow()) { this._openClinic(); return; }
+                await this.act({ actionType: 'REST' }); return;
             case 'train': {
                 const stat = this._selected;
                 if (stat) await this.act({ actionType: 'TRAIN', targetStat: stat });

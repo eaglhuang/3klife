@@ -7,6 +7,7 @@
  */
 
 import type { AcademyMobileData } from './AcademyMobileTypes';
+import type { AcademyClinicExtra } from './AcademyClinicModel';
 
 export const SESSION_WEEK_COUNT = 4;
 
@@ -156,6 +157,8 @@ export interface AcademySessionExtra {
     trainDeltas?: SessionDelta[];
     /** 外出結果小視窗（旗標開且剛外出完才有）；開著時其他按鈕不動作 */
     outingResult?: SessionOutingResult | null;
+    /** 扭傷看診頁（打開且仍受傷才有）；有就畫看診頁，沒有照常 */
+    clinic?: AcademyClinicExtra;
     /** 手機版選課畫面要的資料（陪練、預估、五圍、學識點）；沒給就走舊版面 */
     mobile?: AcademyMobileData;
 }

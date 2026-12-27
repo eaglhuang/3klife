@@ -15,6 +15,7 @@ import { startTapTooSoon } from './AcademyTrainDock';
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, academyLessonPrefs, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
 import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
+import { academyClinicScreen } from './AcademyClinicLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
@@ -358,6 +359,13 @@ export function openAcademySessionPage(
         }
         if (mobileNow && input.extra?.mobile) {
             const ex = input.extra;
+            if (ex.clinic && portraitNow) {
+                // 扭傷看診頁：整頁換成看診版面（學生圖沿用選課的讀取器；離開時 disposeMobileFx 收掉動態）
+                if (flow.lessonActive) disposeLesson();
+                disposeMobileFx();
+                menuOpen = false;
+                return academyClinicScreen(width, height, ex.clinic, ex.mobile!, insets, MOBILE_ART, host.lookup);
+            }
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
             const view = academySessionPageView(input, host.lookup);
             const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom, settleBonus };
