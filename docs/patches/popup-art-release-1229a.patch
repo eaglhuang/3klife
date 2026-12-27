@@ -1,0 +1,249 @@
+diff --git a/assets/scripts/ui/components/TallyOverviewPortraitView.ts b/assets/scripts/ui/components/TallyOverviewPortraitView.ts
+index 5f03be5bd..1237b7eb2 100644
+--- a/assets/scripts/ui/components/TallyOverviewPortraitView.ts
++++ b/assets/scripts/ui/components/TallyOverviewPortraitView.ts
+@@ -4,6 +4,7 @@
+  * Tap a card for its detail page, hold it for the quick view, ✕ (top right) goes back one level.
+  */
+ import { BlockInputEvents, Color, Label, Node, UITransform } from 'cc';
++import { borrowFrameInto } from '../core/AvatarBorrows';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { CARD_LONG_PRESS_SEC, TallyCardPressController, type CardPressAction } from '../../core/systems/TallyCardPress';
+ import type { TallyPeekContent } from '../../core/systems/TallyCardPeek';
+@@ -59,8 +60,9 @@ function text(parent: Node, value: string, y: number, width: number, height: num
+ function art(host: Node, data: TallyCardData): void {
+     const load = async (): Promise<void> => {
+         const res = services().resource;
+-        const own = data.artResource ? await res.loadSpriteFrame(data.artResource, { preferTextureFallback: true }).catch(() => null) : null;
+-        const frame = own ?? await res.loadSpriteFrame(ART_FALLBACK).catch(() => null);
++        // 總覽關掉（節點銷毀）就歸還
++        const own = data.artResource ? await borrowFrameInto(host, res, data.artResource, { preferTextureFallback: true }).catch(() => null) : null;
++        const frame = own ?? await borrowFrameInto(host, res, ART_FALLBACK).catch(() => null);
+         if (host.isValid) showContainedArt(host, frame);
+     };
+     void load();
+diff --git a/assets/scripts/ui/core/AvatarBorrows.ts b/assets/scripts/ui/core/AvatarBorrows.ts
+index 88c6f2db5..ce8ccd644 100644
+--- a/assets/scripts/ui/core/AvatarBorrows.ts
++++ b/assets/scripts/ui/core/AvatarBorrows.ts
+@@ -3,7 +3,8 @@
+  * 換圖時還舊的、節點銷毀時全還、晚到的回應當場還。停放中的畫面節點沒銷毀，所以不會被還。
+  * Unity 對照：掛在 GameObject 上的元件，OnDestroy 時 Release 自己的 Addressables handle。
+  */
+-import { Node, SpriteFrame } from 'cc';
++import { Node, Sprite, SpriteFrame } from 'cc';
++import type { LoadOptions } from '../../core/systems/ResourceManager';
+ import type { BorrowedPortrait } from './GeneralAvatarLoader';
+ 
+ interface Slot { seq: number; release: (() => void) | null }
+@@ -61,3 +62,21 @@ export function dropBorrow(node: Node | null | undefined, key = 'art'): void {
+     const slot = node ? _slots.get(node)?.get(key) : undefined;
+     if (slot) dropSlot(slot);
+ }
++
++/** 窗關起來只是隱藏、節點不銷毀時用：拿掉畫面上的圖並歸還（停用中的節點也可以） */
++export function dropSpriteBorrow(sprite: Sprite | null | undefined): void {
++    if (!sprite?.isValid) return;
++    dropBorrow(sprite.node);
++    sprite.spriteFrame = null;
++}
++
++/** 借一張指定路徑的圖綁在節點上：節點銷毀時歸還。載不到照樣丟例外 */
++export function borrowFrameInto(
++    node: Node,
++    res: { loadSpriteFrame(path: string, opts?: LoadOptions): Promise<SpriteFrame | null>; releaseSpriteFrame(path: string, frame: SpriteFrame): void },
++    path: string,
++    opts?: LoadOptions,
++    key = 'art',
++): Promise<SpriteFrame | null> {
++    return borrowInto(node, () => res.loadSpriteFrame(path, opts).then((frame) => (frame ? { frame, release: () => res.releaseSpriteFrame(path, frame) } : null)), key);
++}
+diff --git a/assets/scripts/ui/core/DestinyShopPortrait.ts b/assets/scripts/ui/core/DestinyShopPortrait.ts
+index e34c51135..452f4489c 100644
+--- a/assets/scripts/ui/core/DestinyShopPortrait.ts
++++ b/assets/scripts/ui/core/DestinyShopPortrait.ts
+@@ -47,6 +47,13 @@ async function art(node: Node | null | undefined, id: string | null, borrow: typ
+     if (node.isValid && artRequests.get(node) === (id ?? '')) showContainedArt(node, frame);
+ }
+ 
++/** 關店：還掉大立繪（節點只是隱藏、不會銷毀）；下次開店照常重借 */
++export function releaseDestinyShopArt(binder: UITemplateBinder): void {
++    const node = binder.getNode('DshopArt') ?? null;
++    if (!node) return;
++    void art(node, null, borrowGeneralPortrait);
++}
++
+ export async function dressDestinyShopPortrait(binder: UITemplateBinder, shop: DestinyShopController): Promise<void> {
+     const get = (name: string): Node | null => binder.getNode(name) ?? null;
+     const portrait = get('DshopArt');
+diff --git a/assets/scripts/ui/outing/OutingPanel.ts b/assets/scripts/ui/outing/OutingPanel.ts
+index 2e2d188b4..a8a5cd48b 100644
+--- a/assets/scripts/ui/outing/OutingPanel.ts
++++ b/assets/scripts/ui/outing/OutingPanel.ts
+@@ -13,6 +13,7 @@ import { BlockInputEvents, Button, Color, Graphics, Label, Node, Rect, screen, S
+ import { AvatarFrame } from '../components/AvatarFrame';
+ import { applyAvatarKeepRatio } from '../components/AvatarContain';
+ import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
++import { borrowFrameInto } from '../core/AvatarBorrows';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
+ import {
+@@ -340,8 +341,9 @@ export class OutingPanel {
+         const u = this._u;
+         const sprite = this._spriteOn(node, w * u, h * u);
+         // 走統一資源層（與統一領獎同款）：會補 texture 路徑，單純 /spriteFrame 讀不到時不留空框
+-        services().resource.loadSpriteFrame(path).then((frame) => {
+-            if (!node.isValid) return;
++        // 面板收掉（節點銷毀）就歸還
++        borrowFrameInto(node, services().resource, path).then((frame) => {
++            if (!node.isValid || !frame) return;
+             applyAvatarKeepRatio(sprite, frame, { w: w * u, h: h * u });
+         }).catch(() => {
+             if (node.isValid) node.active = false;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 95ef84436..701ba1fbb 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -222,7 +222,7 @@ import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons
+ import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
+ import { borrowGeneralPortrait, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+ import { PortraitBorrows } from '../core/PortraitBorrows';
+-import { borrowInto } from '../core/AvatarBorrows';
++import { borrowInto, dropSpriteBorrow } from '../core/AvatarBorrows';
+ import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
+ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+ import { tryHallPairTalk } from '../core/HallPairTalkRunner';
+@@ -454,7 +454,7 @@ import { DestinyShopController } from '../core/DestinyShopController';
+ import { SupportExchangePage } from '../coreux/SupportExchangePage';
+ import { exchangeSupportCard, loadSupportExchange } from '../../core/gacha/SupportExchange';
+ import { INSTRUCTOR_CARD_ART_MAP_JSON, type InstructorCardArtEntry } from '../../core/systems/InstructorCardArt';
+-import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
++import { dressDestinyShopPortrait, releaseDestinyShopArt } from '../core/DestinyShopPortrait';
+ import { ComboRosterPanel } from '../components/ComboRosterPanel';
+ import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
+ import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
+@@ -5932,6 +5932,7 @@ export class LobbyScene extends Component {
+         if (this._redFaceHost) {
+             this._redFaceHost.node.active = false;
+         }
++        this._dropFramePortraits('redFace', this._redFaceHost, [0, 1, 2, 3, 4].map((i) => `frame${i}Portrait`));
+         this._openDaughterRoutePopupIfPending();
+         // 俘虜頁先開，提議窗由 _marriageHeld 擋到俘虜頁收起後（PROG-2-12475）
+         this._openPrisonerPopupIfPending();
+@@ -7942,6 +7943,12 @@ export class LobbyScene extends Component {
+     }
+ 
+     /** 六框全身立繪（PROG-2-1126）：臉高統一、眼睛同高、臉置中；框外裁掉。沒立繪的用剪影頭像。 */
++    /** 關窗時還掉卡框立繪；序號往前推，還在載的那批回來也不會再套上去 */
++    private _dropFramePortraits(prefix: string, host: UIScreenPreviewHost | null | undefined, ids: readonly string[]): void {
++        this._avatarSeq.set(prefix, (this._avatarSeq.get(prefix) ?? 0) + 1);
++        for (const id of ids) dropSpriteBorrow(host?.binder?.getSprite(id));
++    }
++
+     private _applyFramePortraits(
+         binder: NonNullable<UIScreenPreviewHost['binder']>,
+         prefix: string,
+@@ -8873,6 +8880,7 @@ export class LobbyScene extends Component {
+         if (sprite?.isValid) sprite.spriteFrame = null;
+         this._prisonerArt?.release();
+         this._prisonerArt = null;
++        this._dropFramePortraits('prisoner', this._prisonerHost, ['dispPortrait']);
+         // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
+         this._afterPrisonerClosed();
+     }
+@@ -8915,7 +8923,11 @@ export class LobbyScene extends Component {
+         });
+         this._destinyShop = shop;
+         this._destinyShopHost = await this._mountPreviewScreenHost('DestinyShopHost', 'destiny-shop-screen', [
+-            { buttonId: 'btnCloseDestiny', handler: () => { if (this._destinyShopHost) this._destinyShopHost.node.active = false; } },
++            { buttonId: 'btnCloseDestiny', handler: () => {
++                if (!this._destinyShopHost) return;
++                this._destinyShopHost.node.active = false;
++                if (this._destinyShopHost.binder) releaseDestinyShopArt(this._destinyShopHost.binder);
++            } },
+             { buttonId: 'btnPrevDestiny', handler: () => { shop.cycle(-1); this._refreshDestinyShop(); } },
+             { buttonId: 'btnNextDestiny', handler: () => { shop.cycle(1); this._refreshDestinyShop(); } },
+             { buttonId: 'btnExchangeDestiny', handler: () => {
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
+index b301b0d54..b16dd76cb 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
+@@ -4,6 +4,7 @@
+  * LobbyScene keeps delegating methods with the original names; the general picker stays in the scene.
+  */
+ import type { Node } from 'cc';
++import { dropSpriteBorrow } from '../../core/AvatarBorrows';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { buildDupPopupAliases } from '../../core/GachaResultCardTheme';
+@@ -94,5 +95,6 @@ export class LobbyBagPanels {
+         if (this.duplicatePullHost) {
+             this.duplicatePullHost.node.active = false;
+         }
++        dropSpriteBorrow(this.duplicatePullHost?.binder?.getSprite('dupHeroPortrait'));
+     }
+ }
+diff --git a/tests/LobbyPopupArtRelease.test.ts b/tests/LobbyPopupArtRelease.test.ts
+new file mode 100644
+index 000000000..c64cd0a0d
+--- /dev/null
++++ b/tests/LobbyPopupArtRelease.test.ts
+@@ -0,0 +1,58 @@
++// @spec-source → 大廳彈窗關掉只是隱藏：大立繪要歸還
++import { assert, TestSuite } from './TestRunner';
++
++export function createLobbyPopupArtReleaseSuite(): TestSuite {
++    const suite = new TestSuite('大廳彈窗立繪歸還');
++    const load = () => require('../assets/scripts/ui/core/AvatarBorrows');
++    const fakeSprite = () => ({ isValid: true, spriteFrame: null as unknown, node: { isValid: true, on: () => undefined } as any });
++
++    suite.test('關窗：歸還一次、畫面清掉；重開可再借', async () => {
++        const { borrowInto, dropSpriteBorrow } = load();
++        const sprite = fakeSprite();
++        let released = 0;
++        const borrow = async () => ({ frame: {} as any, release: () => { released++; } });
++        sprite.spriteFrame = await borrowInto(sprite.node, borrow);
++        dropSpriteBorrow(sprite as any);
++        dropSpriteBorrow(sprite as any);
++        assert.equals(1, released);
++        assert.equals(null, sprite.spriteFrame);
++        sprite.spriteFrame = await borrowInto(sprite.node, borrow);
++        assert.isTrue(sprite.spriteFrame !== null);
++    });
++
++    suite.test('還在載就關窗：晚到的圖當場歸還、不套上去', async () => {
++        const { borrowInto, dropSpriteBorrow } = load();
++        const sprite = fakeSprite();
++        let released = 0, resolve!: (v: unknown) => void, applied = false;
++        void borrowInto(sprite.node, () => new Promise((r) => { resolve = r; })).then(() => { applied = true; });
++        dropSpriteBorrow(sprite as any);
++        resolve({ frame: {}, release: () => { released++; } });
++        await new Promise((r) => setImmediate(r));
++        assert.equals(1, released);
++        assert.isFalse(applied);
++    });
++
++    suite.test('指定路徑的圖：節點銷毀時歸還同一份', async () => {
++        const { borrowFrameInto } = load();
++        const handlers: Array<() => void> = [];
++        const node = { isValid: true, on: (_e: string, fn: () => void) => handlers.push(fn) } as any;
++        const released: string[] = [];
++        const res = { loadSpriteFrame: async (p: string) => ({ p }), releaseSpriteFrame: (p: string) => { released.push(p); } };
++        assert.isTrue(!!(await borrowFrameInto(node, res, 'a/b')));
++        handlers.forEach((fn) => fn());
++        assert.equals('a/b', released.join());
++    });
++
++    suite.test('各彈窗的關閉路徑都有歸還', () => {
++        const fs = require('fs');
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
++        const bag = fs.readFileSync('assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts', 'utf8') as string;
++        const after = (src: string, head: string) => src.slice(src.indexOf(head), src.indexOf(head) + 700);
++        assert.isTrue(after(lobby, 'private _closeRedFaceShowcase').includes("_dropFramePortraits('redFace'"));
++        assert.isTrue(after(lobby, 'private _closePrisonerPopup').includes("_dropFramePortraits('prisoner'"));
++        assert.isTrue(after(lobby, "buttonId: 'btnCloseDestiny'").includes('releaseDestinyShopArt'));
++        assert.isTrue(after(bag, 'private closeDuplicatePullPopup').includes("getSprite('dupHeroPortrait')"));
++    });
++
++    return suite;
++}
