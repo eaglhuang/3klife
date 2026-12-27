@@ -180,10 +180,14 @@ export class GachaFlowCoordinator {
     private _ensurePools(): Promise<void> {
         if (!this._poolsLoaded) {
             const load = this._options.loadPools;
-            this._poolsLoaded = load
-                ? awaitWithTimeout(load().then((pools) => { this._pools = Array.isArray(pools) ? pools : []; }).catch(() => undefined),
-                    GACHA_LOAD_MAX_MS, undefined, { label: 'gacha:load-pools' })
-                : Promise.resolve();
+            if (!load) {
+                this._poolsLoaded = Promise.resolve();
+            } else {
+                // 讀失敗或逾時不記成已載入：清掉記錄，下次開頁會重讀
+                const attempt = awaitWithTimeout(load().then((pools) => { this._pools = Array.isArray(pools) ? pools : []; return true; }, () => false),
+                    GACHA_LOAD_MAX_MS, false, { label: 'gacha:load-pools' });
+                this._poolsLoaded = attempt.then((ok) => { if (!ok) this._poolsLoaded = null; });
+            }
         }
         return this._poolsLoaded;
     }

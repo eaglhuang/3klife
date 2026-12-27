@@ -152,7 +152,7 @@ export async function loadDamageFonts(): Promise<void> {
 
 export async function loadBattleSkillMetadata(): Promise<void> {
   if (!battleSkillMetadataPromise) {
-    battleSkillMetadataPromise = Promise.all([
+    const pending: Promise<void> = Promise.all([
       services().resource.loadJson<JsonListEnvelope<CanonicalTacticDefinition>>('data/master/tactic-library', { tags: ['battle'] }),
       services().resource.loadJson<JsonListEnvelope<CanonicalUltimateDefinition>>('data/master/ultimate-definitions', { tags: ['battle'] }),
       services().resource.loadJson<{ NumericalConfig?: { Ult_Base_Power?: Record<string, number> } }>('data/numerical-config', { tags: ['battle'] }),
@@ -161,6 +161,9 @@ export async function loadBattleSkillMetadata(): Promise<void> {
       ultimateDefinitionMap = buildIdMap(ultimateJson.data);
       ultBasePowerTable = numericalJson.NumericalConfig?.Ult_Base_Power;
     });
+    battleSkillMetadataPromise = pending;
+    // 失敗時清掉記住的 Promise，下次進戰鬥會重讀（手機網路不穩時不會永遠壞）；成功路徑不變
+    pending.catch(() => { if (battleSkillMetadataPromise === pending) battleSkillMetadataPromise = null; });
   }
   await battleSkillMetadataPromise;
 }

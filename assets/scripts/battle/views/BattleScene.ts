@@ -314,7 +314,7 @@ export class BattleScene extends Component {
           services().loadSkills(),
           services().loadVfxEffects(),
           services().loadSeasonModifiers(),
-          loadBattleSkillMetadata(),
+          loadBattleSkillMetadata().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 戰技定義載入失敗，下次重讀", e)),
           prewarmBattleAudioClips(),
       ]);
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ActionSystem + VFX 效果表載入完成");
