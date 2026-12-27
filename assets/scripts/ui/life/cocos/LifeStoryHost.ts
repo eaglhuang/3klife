@@ -21,6 +21,7 @@ import rulesJson from '../../../../resources/data/life-story-rules.json';
 import theaterJson from '../../../../resources/data/life-theater-30.json';
 import theaterLinesJson from '../../../../resources/data/life-theater-lines.json';
 import { services } from '../../../core/managers/ServiceLoader';
+import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { dayOfSeq } from '../../../core/life/LifeClock';
 import { lifePairKey } from '../../../core/life/LifeStorySave';
 import {
@@ -715,8 +716,11 @@ export class LifeStoryHost {
 
     /** 圖載到才蓋上（並收掉暫代圖示）；載不到什麼都不做 */
     private loadPicture(parent: Node, path: string, cx: number, cy: number, size: number, placeholder?: Node): void {
+        const art = this.artScope ??= services().resource.scope('LifeStory');
         resources.load(`${path}/texture`, Texture2D, (err, tex) => {
-            if (err || !tex || !parent.isValid) return;
+            if (err || !tex) return;
+            art.hold(tex);
+            if (!parent.isValid) return;
             const holder = newUiNode('Picture', parent);
             const frame = new SpriteFrame();
             frame.texture = tex;
@@ -1419,10 +1423,14 @@ export class LifeStoryHost {
 
     // ───────────────────────────── 收尾 ─────────────────────────────
 
+    /** 劇場頭像與圖示借的圖；dispose() 時歸還 */
+    private artScope: ResourceScope | null = null;
+
     public dispose(): void {
         if (this.disposed) return;
         try { this.cancelLord(); this.cancelStory(); } catch (e) { console.error('[LifeStoryHost.dispose] cancel 失敗', e); }
         this.disposed = true;
+        this.artScope?.dispose();
         this.unsub?.();
         this.unsub = null;
         this.log.clear();
