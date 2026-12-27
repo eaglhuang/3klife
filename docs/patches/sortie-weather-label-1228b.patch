@@ -142,7 +142,7 @@ index 641cad202..aa4bdaa95 100644
          const enemy = this._deps.getEnemyGeneral?.() ?? null;
          return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 87c529a75..baa224ca2 100644
+index 88a8b04fa..ee2b68bc3 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -4894,6 +4894,7 @@ export class LobbyScene extends Component {
@@ -154,7 +154,7 @@ index 87c529a75..baa224ca2 100644
              bringNodeToFront: (node) => scene._bringNodeToFront(node),
              enterBattle: () => scene._enterBattle(),
 diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
-index 69bea828b..fcb31790b 100644
+index 34b3b8b21..ffba8f4ef 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
 +++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
 @@ -53,6 +53,7 @@ export interface LobbySortieSetupContext {
@@ -164,8 +164,8 @@ index 69bea828b..fcb31790b 100644
 +    ensureWeatherTable(): Promise<void>;
      mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
      bringNodeToFront(node: Node): void;
-     enterBattle(): Promise<void>;
-@@ -81,8 +82,11 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
+     /** 背景排程還沒建好編成視窗時，叫它現在建 */
+@@ -98,8 +99,11 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
      // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
      const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
      // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
