@@ -1,0 +1,1374 @@
+diff --git a/assets/resources/data/academy-course-placement.json b/assets/resources/data/academy-course-placement.json
+index b5f4a54d2..cfcc26f55 100644
+--- a/assets/resources/data/academy-course-placement.json
++++ b/assets/resources/data/academy-course-placement.json
+@@ -1,9 +1,9 @@
+ {
+   "schemaVersion": 1,
+-  "_note": "學府課程教官站位與彩圈（PROG-2-11258）。百分比一律整數。trainBoostPctByRarity／offSpecialtyPct／trainBoostCapPct／rainbowCapPct 取自支援卡規格 doc_spec_1264 §6.3、§7.2；synergy 取自 doc_spec_1133／1127；其餘為暫定值，待 PM 裁定。PROG-2-12573：synergyPctPerExtraMentor 15、synergyCapPct 60（每多一位 +15%，一堂上限 5 位時恰達封頂）與 guestMultPct 120（雲遊名師客串站課訓練加成 ×1.2，無條件捨去；名師條目選填 guest: true 才生效）皆為 provisional。rainbowMaxPerRun（整局上限 10，建議值待 PM 校準）、rainbowGuaranteeBeforeTurn（第 6 回合前保底至少 1 次，建議值待 PM 校準，PROG-2-11600）。firstRainbowResonance（暫定）：每位教官第一次彩圈訓練成功時觸發一次「重大共鳴」打斷點。站專長課機率、好感增量、彩圈門檻與倍率沿用 academy-mentor-training-config.json。",
++  "_note": "學府課程教官站位與彩圈（PROG-2-11258）。百分比一律整數。trainBoostPctByRarity／offSpecialtyPct／trainBoostCapPct／rainbowCapPct 取自支援卡規格 doc_spec_1264 §6.3、§7.2；synergy 取自 doc_spec_1133／1127；其餘為暫定值，待 PM 裁定。offSpecialtyPct 0：使用者 2026-12-27 定案，不擅長本課的教官只有人數協同與羈絆（好感成長／羈絆圈），不給專長加成（原 50）。PROG-2-12573：synergyPctPerExtraMentor 15、synergyCapPct 60（每多一位 +15%，一堂上限 5 位時恰達封頂）與 guestMultPct 120（雲遊名師客串站課訓練加成 ×1.2，無條件捨去；名師條目選填 guest: true 才生效）皆為 provisional。rainbowMaxPerRun（整局上限 10，建議值待 PM 校準）、rainbowGuaranteeBeforeTurn（第 6 回合前保底至少 1 次，建議值待 PM 校準，PROG-2-11600）。firstRainbowResonance（暫定）：每位教官第一次彩圈訓練成功時觸發一次「重大共鳴」打斷點。站專長課機率、好感增量、彩圈門檻與倍率沿用 academy-mentor-training-config.json。",
+   "absentPct": 10,
+   "trainBoostPctByRarity": { "R": 15, "SR": 20, "SSR": 25 },
+-  "offSpecialtyPct": 50,
++  "offSpecialtyPct": 0,
+   "bondScalePct": 50,
+   "trainBoostCapPct": 80,
+   "synergyPctPerExtraMentor": 15,
+diff --git a/assets/scripts/core/systems/nurture/AcademyCourseStation.ts b/assets/scripts/core/systems/nurture/AcademyCourseStation.ts
+index a97b2744b..527a1ec80 100644
+--- a/assets/scripts/core/systems/nurture/AcademyCourseStation.ts
++++ b/assets/scripts/core/systems/nurture/AcademyCourseStation.ts
+@@ -3,7 +3,7 @@
+  * AcademyCourseStation — 教官站到哪一課、給多少加成、訓練後好感（純邏輯，不依賴 cc、不依賴引擎）。
+  *
+  * - 站位只由「入學種子 + 回合 + 教官 id」決定，不消耗引擎亂數、不落盤：SL 重讀與存讀檔結果相同，舊存檔直接適用。
+- * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 50%）×（1 + 好感比例 × bondScalePct）。
++ * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 offSpecialtyPct，現定 0：只剩人數協同與羈絆）×（1 + 好感比例 × bondScalePct）。
+  * - 同格協同：每多一位 +synergyPctPerExtraMentor。
+  * - 彩圈（友情訓練）：好感達同門特訓門檻且在自己專長課，另乘一個倍率區。
+  * - 玩家帶入的教官不足 residentFillTo 位時，由書院駐院名師補位（只參與站位，好感另存 courseResidentBonds）。
+diff --git a/assets/scripts/core/utils/BuildOrDiscard.ts b/assets/scripts/core/utils/BuildOrDiscard.ts
+new file mode 100644
+index 000000000..2704d1d71
+--- /dev/null
++++ b/assets/scripts/core/utils/BuildOrDiscard.ts
+@@ -0,0 +1,22 @@
++/**
++ * BuildOrDiscard — 建頁中途丟例外時，把這次新掛上的節點清掉再把例外丟出去。
++ * 否則呼叫端拿不到參照、關不掉那一頁，大廳會一直被當成「子頁開著」而透明。
++ */
++export interface DiscardableNode {
++    active: boolean;
++    destroy(): unknown;
++}
++
++export function buildOrDiscard<T>(parent: { readonly children: readonly DiscardableNode[] }, build: () => T): T {
++    const before = new Set(parent.children);
++    try {
++        return build();
++    } catch (error) {
++        for (const child of parent.children.slice()) {
++            if (before.has(child)) continue;
++            child.active = false;
++            child.destroy();
++        }
++        throw error;
++    }
++}
+diff --git a/assets/scripts/core/utils/GraphicsSmallBuffer.ts b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+index 0f46aaae0..c1a529552 100644
+--- a/assets/scripts/core/utils/GraphicsSmallBuffer.ts
++++ b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+@@ -55,7 +55,9 @@ export function installSmallGraphicsBuffers(
+     proto.activeSubModel = function (this: any, idx: number): void {
+         const device = gfx.deviceManager?.gfxDevice ?? engine.director?.root?.device;
+         // 環境和預期不同（沒 model、拿不到裝置）就交回引擎
+-        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)) {
++        // getRenderDataList 被改名（引擎屬性混淆）時放不大緩衝，大圖會整段消失：也走引擎原版
++        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)
++            || typeof this.impl?.getRenderDataList !== 'function') {
+             originalActivate.call(this, idx);
+             return;
+         }
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index 3fda54674..2b4ede859 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -19,6 +19,7 @@ import { academyHomeView } from './AcademyHomeView';
+ import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
+ import { chronicleLineText } from './AcademyChronicleText';
+ import { listGambleEvents } from '../../core/systems/nurture/AcademyGambleOption';
++import type { GambleEffects } from '../../core/systems/nurture/AcademyGambleOption';
+ import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
+ import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
+ import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
+@@ -670,6 +671,19 @@ export function restEnergyOnly(mood: number | undefined): boolean {
+     return ACADEMY_MOOD_STAGES.enabled && r.p1.restNormalRisePct === 0 && moodStageOf(mood) === r.normalStage;
+ }
+ 
++/** 賭一把選項的效果字（跟引擎實際套用的同一份資料） */
++export function gambleEffectText(lookup: (key: string) => string | undefined, fx: GambleEffects): string {
++    const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
++    const word = (key: string, zh: string): string => { const v = lookup(key); return v && v !== key ? v : zh; };
++    const parts = [
++        fx.growth > 0 ? `${word('ui.academy.mobile.fx.top_stat', '最強能力')}${signed(fx.growth)}` : '',
++        fx.mood !== 0 ? `${word('ui.academy.mobile.fx.mood', '心情')}${signed(fx.mood)}` : '',
++        fx.energy !== 0 ? `${word('ui.academy.mobile.fx.energy', '體力')}${signed(fx.energy)}` : '',
++        fx.injured ? word('ui.academy.mobile.fx.sprain', '可能扭傷') : '',
++    ].filter(Boolean);
++    return parts.join('、') || word('ui.academy.mobile.fx.none', '沒有變化');
++}
++
+ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowTextLookup = IDENTITY_LOOKUP): AcademyFlowViewState {
+     const t = (key: string, ...args: (string | number)[]): string => academyTextOf(lookup, K + key, ...args);
+     const s = vm.snapshot;
+@@ -807,8 +821,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
+         : undefined;
+     if (gambleDef) {
+         texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
+-        texts.acEventALabel = academyTextOf(lookup, gambleDef.safe.labelKey);
+-        texts.acEventBLabel = `${academyTextOf(lookup, gambleDef.gamble.labelKey)}（${gambleDef.gamble.bigSuccessPercent}%）`;
++        const fxOf = (e: GambleEffects): string => gambleEffectText(lookup, e);
++        const g = gambleDef.gamble;
++        texts.acEventALabel = `${academyTextOf(lookup, gambleDef.safe.labelKey)}（${fxOf(gambleDef.safe.effects)}）`;
++        texts.acEventBLabel = `${academyTextOf(lookup, g.labelKey)}（${g.bigSuccessPercent}% ${fxOf(g.bigSuccess.effects)}／否則 ${fxOf(g.failure.effects)}）`;
+         texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
+     } else if (schoolDef) {
+         texts.acGimmickTitle = zhTwText(schoolDef.title);
+diff --git a/assets/scripts/ui/core/AcademySupportDeckView.ts b/assets/scripts/ui/core/AcademySupportDeckView.ts
+index d5e567a50..c67fa9745 100644
+--- a/assets/scripts/ui/core/AcademySupportDeckView.ts
++++ b/assets/scripts/ui/core/AcademySupportDeckView.ts
+@@ -73,7 +73,7 @@ export const ACADEMY_SUPPORT_DECK_FALLBACK_ZH_TW: Readonly<Record<string, string
+     'ui.academy.deck.detail_bond': '目前好感　{0}',
+     'ui.academy.deck.detail_boost': '專長課加成　+{0}%',
+     'ui.academy.deck.effect_title': '效果描述',
+-    'ui.academy.deck.effect': '專長是{0}課，到場時能讓該課收穫更多；在其他課出現時加成較少。',
++    'ui.academy.deck.effect': '專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。',
+     'ui.academy.deck.bond_title': '羈絆加成說明',
+     'ui.academy.deck.bond_value': '好感 {0}／門檻 {1}',
+     'ui.academy.deck.bond_note': '好感達 {0} 且站在專長課，就會亮起彩圈。',
+diff --git a/assets/scripts/ui/coreux/AcademyBurstScene.ts b/assets/scripts/ui/coreux/AcademyBurstScene.ts
+index cec499711..fd91a3f56 100644
+--- a/assets/scripts/ui/coreux/AcademyBurstScene.ts
++++ b/assets/scripts/ui/coreux/AcademyBurstScene.ts
+@@ -6,6 +6,7 @@
+  * 特效用幾個 Graphics 圖層每幀重畫；大頭走全遊戲共用讀取器 GeneralArtView（缺圖寫名字）。
+  * 結束、跳過、離頁都走 cleanup：停 tween、鏡頭復位、銷毀節點、歸還圖。
+  */
++import { mentorRingLit } from './AcademyMobileTypes';
+ import {
+     Color, Graphics, Label, LabelOutline, Layers, Mask, Node, Sprite, SpriteFrame, sys,
+     tween, Tween, UIOpacity, UITransform,
+@@ -20,7 +21,7 @@ import { sceneOf, studentChibiOf } from './AcademyMobileArt';
+ import { BUTTON, SKIN } from './AcademyMobileSkin';
+ import { LessonClock, lessonFriendBonus } from './AcademyLessonTimeline';
+ import {
+-    burstCameraAt, burstConfig, burstDimAlpha, burstFlashAlpha, burstHeadAt, burstImpacts, burstNumberAt, burstNumbers,
++    burstCameraAt, burstConfig, burstDimAlpha, burstFlashAlpha, burstHeadAt, burstImpacts, burstNumberAt, burstNumbers, burstMentorTagAt, burstStarTrail,
+     burstRandom, burstStage, burstTotalAt, burstVignetteAlpha, clamp01,
+ } from './AcademyBurstTimeline';
+ import type { BurstHead, BurstPoint } from './AcademyBurstTimeline';
+@@ -47,7 +48,7 @@ export interface BurstPlan {
+ /** 這次上課要不要播爆發：有教官彩圈、練成、而且真的有增益；大頭數量＝本課參與的教官數 */
+ export function burstPlanOf(input: LessonSceneInput): BurstPlan | null {
+     const gain = Math.max(0, Math.floor(input.after - input.before));
+-    if (input.failed || gain <= 0 || !input.split.mentors.some((m) => m.burst)) return null;
++    if (input.failed || gain <= 0 || !input.split.mentors.some((m) => mentorRingLit(m))) return null;
+     return { mentors: input.split.mentors.map((m) => ({ id: m.id, name: m.name })), gain };
+ }
+ 
+@@ -393,9 +394,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+     const totalText = textPair(root, 'Total', totalSize * s, [255, 190, 20], [95, 15, 45]);
+     const captionSize = cfg.tier === 1 ? 20 : cfg.tier === 2 ? 23 : 27;
+     const caption = textPair(root, 'TotalCaption', captionSize * s, [255, 235, 180], [150, 25, 40], [150, 25, 40]);
+-    // 大字下的小字：教官帶來幾點
+-    const mentorGain = input.mentorGain ?? 0;
+-    const mentorLine = mentorGain > 0 ? textPair(root, 'MentorGain', 17 * s, [255, 255, 255], [20, 60, 130], [20, 60, 130]) : null;
+     const banner = mk(root, 'Banner');
+     banner.active = false;
+     const ribbon = new Pen(banner.addComponent(Graphics), s);
+@@ -408,7 +406,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+     const friendSum = lessonFriendBonus(input.failed, plan.gain, input.split.mentors.reduce((a, m) => a + m.amount, 0));
+     const named: { view: TextPair; x: number; y: number; text: () => string }[] = [];
+     if (stage.wide) {
+-        const spots: readonly (readonly [number, number])[] = [[150, 40], [-150, 40], [150, -80], [-150, -80]];
++        const spots: readonly (readonly [number, number])[] = [[175, 30], [175, -85], [60, -150], [-60, -150]];
+         const lines: (() => string)[] = [];
+         if (friendSum > 0) lines.push(() => input.tr('ui.academy.mobile.lesson.friendFloat', '+{0} 友情', friendSum));
+         for (const g of input.extraGains) if (g.amount > 0) lines.push(() => `+${g.amount} ${input.tr('ui.stat.' + g.stat, STAT_ZH[g.stat] ?? g.stat)}`);
+@@ -433,23 +431,44 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+     function relabel(): void {
+         if (!alive) return;
+         setText(caption, input.tr('ui.academy.mobile.burstTotal', '{0}總增益', input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? '')));
+-        if (mentorLine) setText(mentorLine, input.tr('ui.academy.mobile.burstMentor', '教官 +{0}', mentorGain));
++        if (mentorText) setText(mentorText, input.tr('ui.academy.mobile.burstMentor', '教官 +{0}', mentorGain));
+         setText(bannerText, input.tr('ui.academy.mobile.burstBanner', '大爆發'));
+         for (const n of named) setText(n.view, n.text());
+-        // 橫拿：大字寫出能力名稱（分鏡「+42 武力」），直拿照示範只寫數字
+-        if (stage.wide) setText(caption, input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? ''));
+         speedLabel.string = speedText();
+         skipLabel.string = input.tr('ui.academy.mobile.skip', '跳過');
+     }
+     relabel();
+     try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
+ 
++    // ── 教官帶來幾點：有自己的底，蓋在所有東西上面，從教官飛向學生 ──
++    const mentorGain = input.mentorGain ?? 0;
++    let mentorTag: Node | null = null;
++    let mentorText: TextPair | null = null;
++    if (mentorGain > 0) {
++        mentorTag = mk(root, 'MentorGain');
++        const plate = new Pen(mentorTag.addComponent(Graphics), s);
++        const half = (w: number, h: number): [number, number][] => [[-w + h, -h], [w - h, -h], [w, 0], [w - h, h], [-w + h, h], [-w, 0]];
++        plate.poly(half(88, 25), col([255, 214, 60], 1));
++        plate.poly(half(83, 21), col([28, 52, 112], 1));
++        mentorText = textPair(mentorTag, 'MentorGainText', 31 * s, [255, 255, 255], [10, 24, 70], [10, 24, 70]);
++        mentorText.root.active = true;
++        mentorTag.active = false;
++    }
++
+     // ── 一幀 ──
+     /** 橫拿：大頭飛到之後，學生移到中間接數字 */
+     const studentX = (t: number): number => stage.target.x * (1 - clamp01((t - impacts[impacts.length - 1]) / 0.25));
+     function drawBackground(t: number): void {
+         // 背景變暗：學生身上留亮（粗圓環，中間空著）
+         dimPen.g.clear();
++        // 直拿：底下選課介面（能力列以下）與頂排壓暗，演出的字才讀得清楚
++        if (!stage.wide) {
++            const k = clamp01(t / 0.25);
++            const { hw, hh } = stage;
++            const band = (y0: number, y1: number, a: number): void => dimPen.poly([[-hw, y0], [hw, y0], [hw, y1], [-hw, y1]], col([12, 4, 34], a * k));
++            band(hh * 0.2, hh, 0.93);
++            band(-hh, -hh * 0.62, 0.4);
++        }
+         const dim = burstDimAlpha(cfg, t);
+         const lit = stage.wide ? { x: studentX(t), y: stage.target.y } : { x: stage.face.x, y: stage.face.y + 60 };
+         const far = stage.hw + stage.hh;
+@@ -469,13 +488,19 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+                     col(RAINBOW[i % RAINBOW.length], a));
+             }
+         }
+-        // 彩虹光暈
++        // 彩虹光暈：橫拿照分鏡格 4，三段都是套住整個學生的大彩虹圈
++        if (stage.wide && t > impacts[0]) {
++            const v = t - impacts[0];
++            const grown = 1 - (1 - clamp01(v / 0.5)) ** 3;
++            const x = studentX(t);
++            halo(p, x, stage.target.y, 128 + 24 * grown + 2.5 * Math.sin(t * 7), 34 + 6 * (cfg.tier - 1), clamp01(v / 0.2), t * 0.35);
++            if (cfg.tier === 3) halo(p, x, stage.target.y, ((v * 330) % 260) + 60, 12, 0.6, t * 0.5);
++            return;
++        }
++        if (stage.wide) return;
+         if (cfg.tier === 1 && t > impacts[0]) {
+             const v = t - impacts[0];
+-            // 橫拿：大彩虹圈套住整個學生（分鏡格 4）；直拿套在大立繪的頭部
+-            const at = stage.wide ? { x: studentX(t), y: stage.target.y } : stage.face;
+-            const [r0, grow, width] = stage.wide ? [128, 24, 34] : [66, 16, 17];
+-            halo(p, at.x, at.y, r0 + grow * (1 - (1 - clamp01(v / 0.5)) ** 3) + 2.5 * Math.sin(t * 7), width, clamp01(v / 0.2), t * 0.35);
++            halo(p, stage.face.x, stage.face.y, 66 + 16 * (1 - (1 - clamp01(v / 0.5)) ** 3) + 2.5 * Math.sin(t * 7), 17, clamp01(v / 0.2), t * 0.35);
+         }
+         if (cfg.tier === 2 && t > impacts[0]) {
+             const v = t - impacts[0];
+@@ -626,8 +651,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+                     const pts = h.trail.map((q, idx) => ({ x: q.x, y: q.y + (j - 3) * width * ((idx + 1) / h.trail.length) }));
+                     backPen.line(pts, width, col(c, 0.9));
+                 });
+-                // 橫拿：軌跡上撒金星，越靠近大頭越大
+-                if (stage.wide) h.trail.forEach((q, idx) => star(frontPen, q.x, q.y, 5 + idx * 0.7, col([255, 214, 60], 0.95)));
+             }
+             // 橫拿：震動中的大頭外圈放射金線（分鏡格 3）
+             if (stage.wide && h.shaking) {
+@@ -660,6 +683,12 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+                 }
+             }
+         });
++        heads.forEach((_, i) => {
++            for (const q of burstStarTrail(cfg, stage, i, t)) {
++                star(frontPen, q.x, q.y, q.r * 1.25, col([150, 90, 0], 0.7 * q.alpha));
++                star(frontPen, q.x, q.y, q.r, col([255, 220, 70], q.alpha));
++            }
++        });
+         drawEffects(t);
+         drawMood(t);
+ 
+@@ -685,7 +714,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+         totalText.root.active = total.visible;
+         caption.root.active = total.visible;
+         banner.active = total.banner > 0;
+-        if (mentorLine) mentorLine.root.active = total.visible;
+         if (total.visible) {
+             const { x, y } = stage.total;
+             if (cfg.tier === 3) {
+@@ -696,11 +724,17 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+                 }
+             }
+             for (let q = 3; q >= 1; q--) totalPen.circle(x, y, (totalSize * 1.35 * q) / 3, col(cfg.tier === 3 ? [120, 30, 120] : [255, 255, 225], 0.2));
+-            setText(totalText, '+' + total.value);
++            setText(totalText, stage.wide ? `+${total.value} ${input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? '')}` : '+' + total.value);
+             totalText.root.setPosition(x * s, -y * s, 0);
+             totalText.root.setScale(total.scale, total.scale, 1);
+             caption.root.setPosition(x * s, -(y + totalSize * 0.63) * s, 0);
+-            mentorLine?.root.setPosition(x * s, -Math.min(y + totalSize * 0.63 + (captionSize + 17) / 2 + 2, stage.hh - 12) * s, 0);
++            if (stage.wide) caption.root.active = false;
++        }
++        if (mentorTag) {
++            const tag = burstMentorTagAt(cfg, stage, t);
++            mentorTag.active = tag.visible && total.visible;
++            mentorTag.setPosition(tag.x * s, -tag.y * s, 0);
++            mentorTag.setScale(tag.scale, tag.scale, 1);
+         }
+         if (total.banner > 0) {
+             banner.setPosition(0, -stage.bannerY * s, 0);
+diff --git a/assets/scripts/ui/coreux/AcademyBurstTimeline.ts b/assets/scripts/ui/coreux/AcademyBurstTimeline.ts
+index ec88daaf3..42b01b9bb 100644
+--- a/assets/scripts/ui/coreux/AcademyBurstTimeline.ts
++++ b/assets/scripts/ui/coreux/AcademyBurstTimeline.ts
+@@ -127,7 +127,7 @@ export function burstStage(W: number, H: number, count: number): BurstStage {
+             homes,
+             // 出發點＝選課畫面右上那一排教官大頭
+             cards: homes.map((_, i) => pt(hw - 86 - (homes.length - 1 - i) % 5 * 56, -hh + 34)),
+-            total: pt(0, 100), bannerY: -118,
++            total: pt(-165, -80), bannerY: -118,
+             area: { x0: -200, y0: -140, x1: 200, y1: 130 },
+         };
+     }
+@@ -410,3 +410,36 @@ export function burstCameraAt(cfg: BurstConfig, t: number): BurstCamera {
+         zoom: Math.max(zoom, 1 + (2.4 * amp) / 330),
+     };
+ }
++
++/** 「教官 +N」字牌：大字出現時從教官那邊飛到大字下方（橫拿停在左側），之後停住 */
++export function burstMentorTagAt(cfg: BurstConfig, stage: BurstStage, t: number): { visible: boolean; x: number; y: number; scale: number } {
++    const from = pt(
++        stage.homes.reduce((a, p) => a + p.x, 0) / stage.homes.length,
++        stage.homes.reduce((a, p) => a + p.y, 0) / stage.homes.length,
++    );
++    const to = stage.wide ? pt(-175, 45) : pt(stage.total.x, Math.min(stage.total.y + 125, stage.hh - 60));
++    const v = t - cfg.show;
++    const k = easeOut(clamp01(v / 0.45));
++    return { visible: v >= 0, x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k), scale: 1 + 0.35 * (1 - clamp01((v - 0.45) / 0.25)) };
++}
++
++export interface BurstStar { x: number; y: number; r: number; alpha: number }
++
++/** 橫拿分鏡格 3 的星星拖尾：大頭就位起就畫出它到學生的弧線，靠學生端大、靠大頭端小；飛完再留半秒 */
++export function burstStarTrail(cfg: BurstConfig, stage: BurstStage, i: number, t: number): BurstStar[] {
++    const born = 0.3 + i * 0.05;
++    const gone = cfg.booms[i] + cfg.fly + 0.5;
++    if (!stage.wide || t < born || t >= gone) return [];
++    const home = stage.homes[i];
++    const n = 12;
++    const alpha = clamp01((t - born) / 0.2) * clamp01((gone - t) / 0.35);
++    return Array.from({ length: n }, (_, j) => {
++        const u = (j + 0.5) / (n + 1.5);
++        return {
++            x: lerp(stage.target.x, home.x, u),
++            y: lerp(stage.target.y, home.y, u) - Math.sin(Math.PI * u) * 110,
++            r: lerp(19, 9, u),
++            alpha,
++        };
++    });
++}
+diff --git a/assets/scripts/ui/coreux/AcademyLessonTimeline.ts b/assets/scripts/ui/coreux/AcademyLessonTimeline.ts
+index a108aa906..306d8c66d 100644
+--- a/assets/scripts/ui/coreux/AcademyLessonTimeline.ts
++++ b/assets/scripts/ui/coreux/AcademyLessonTimeline.ts
+@@ -215,7 +215,7 @@ export const LESSON_WIDE_MAX_MENTORS = 3;
+ /** 直拿每排幾個人 */
+ export const LESSON_GRID_COLUMNS = 3;
+ /** 格內身高對格寬的倍率上限 */
+-const LESSON_CELL_ASPECT = 1.35;
++const LESSON_CELL_ASPECT = 1.9;
+ 
+ /** 一個人物的站位：腳底中心 (x, y)、身高 h、圖最寬 maxW */
+ export interface LessonActorSpot { x: number; y: number; h: number; maxW: number }
+@@ -290,6 +290,8 @@ export function lessonStageLayout(
+         return {
+             u, barX: centerX, btnY, barY, speedX, skipX,
+             groundY: Math.min(...actors.map((a) => a.y)), actors, badgeX: centerX,
++            // 友情彈字固定在結算條上緣，不跟能力飄字疊在一起
++            friend: { x: centerX, y: barY + (o.barH / 2 + 34) * u },
+         };
+     }
+     const barW = o.barW((W - inset.left - inset.right) / u);
+diff --git a/assets/scripts/ui/coreux/AcademyMobileLayout.ts b/assets/scripts/ui/coreux/AcademyMobileLayout.ts
+index 7bd437a6a..29987f1ec 100644
+--- a/assets/scripts/ui/coreux/AcademyMobileLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyMobileLayout.ts
+@@ -11,6 +11,7 @@
+ import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
+ import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
+ import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
++import { courseRoster, mentorRingLit } from './AcademyMobileTypes';
+ import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
+ 
+ /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
+@@ -130,7 +131,7 @@ export function mentorHead(out: UxItem[], art: MobileArt, head: UxHead): void {
+     if (paths.length === 0) { out.push(head); return; }
+     const r = rectOf(head.x, head.y, head.w, head.h);
+     out.push({ k: 'dot', color: SKIN.white, ...r });
+-    out.push({ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', ...rectOf(r.x + 2, r.y + 2, r.w - 4, r.h - 4) });
++    out.push({ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', round: true, ...rectOf(r.x + 2, r.y + 2, r.w - 4, r.h - 4) });
+ }
+ 
+ /** 右上返回與說明（選課、事件共用） */
+@@ -141,15 +142,30 @@ function helpButton(out: UxItem[], r: UxRect): void {
+     glossButton(out, { k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', paint: BUTTON.white, label: '？', size: 26, ...r });
+ }
+ 
+-/**
+- * 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）。
+- * 立繪占滿整頁，快訊停在訓練圓鈕那一排：立繪下半身在那裡已被鈕蓋住，不蓋看得到的人；上課與爆發演出時整個暫停。
+- */
++/** 快訊預留高（CSS px，三行以內） */
++const TOAST_H = 80;
++
++/** 由下往上的分層：功能列 → 決定 → 圓鈕扇形 → 五維格 → 本次預覽；版面與快訊位置共用 */
++function dockRows(f: UxFrame): { barY: number; decideY: number; circleBottom: number; statsY: number; previewY: number } {
++    const barY = f.safe.y + f.safe.h - 4 - BAR_H;
++    const decideY = barY - 6 - DECIDE_H;
++    const circleBottom = decideY - 2;
++    const statsY = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP) - 26 - STAT_H;
++    return { barY, decideY, circleBottom, statsY, previewY: statsY - PREVIEW_H };
++}
++
++/** 快訊佔的範圍（版面單位）：停在能力列上方，下面的能力列、圓鈕、按鈕一顆都不蓋到 */
++export function academyMobileToastRect(f: UxFrame): UxRect {
++    const h = TOAST_H / f.scale;
++    return rectOf(f.safe.x, dockRows(f).previewY - 6 - h, f.safe.w, h);
++}
++
++/** 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）；上課與爆發演出時整個暫停 */
+ export function academyMobileToastTopRatio(width: number, height: number, insets: UxInsets = { top: 0, bottom: 0, left: 0, right: 0 }): number {
+     if (!(width > 0) || !(height > 0)) return ACADEMY_MOBILE_TOAST_FALLBACK_RATIO;
+     const f = uxFrame(width, height, insets);
+-    const circleBottom = f.safe.y + f.safe.h - 4 - BAR_H - 6 - DECIDE_H - 2;
+-    return Math.min(0.9, Math.max(0.05, ((circleBottom - CIRCLE_ON / 2) * f.scale) / height));
++    const r = academyMobileToastRect(f);
++    return Math.min(0.9, Math.max(0.05, ((r.y + r.h / 2) * f.scale) / height));
+ }
+ /** 無效尺寸時退回的比例 */
+ const ACADEMY_MOBILE_TOAST_FALLBACK_RATIO = 0.25;
+@@ -173,8 +189,8 @@ const FAN_DROP = [0, 10, 14, 10, 0];
+ const DECIDE_H = 48;
+ const BAR_H = 48;
+ /** 陪練直排大頭上下限 */
+-const COLUMN_HEAD_MAX = 58;
+-const COLUMN_HEAD_MIN = 40;
++const COLUMN_HEAD_MAX = 60;
++const COLUMN_HEAD_MIN = 52;
+ /** 失敗率的紅 */
+ const RISK = '#c0362c';
+ 
+@@ -225,12 +241,7 @@ export function academyMobileScreen(
+     }
+ 
+     // ── 由下往上排：功能列 → 決定 → 圓鈕扇形 → 五維格 ──
+-    const barY = sy + sh - 4 - BAR_H;
+-    const decideY = barY - 6 - DECIDE_H;
+-    const circleBottom = decideY - 2;
+-    const circleTop = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP);
+-    const statsY = circleTop - 26 - STAT_H;
+-    const previewY = statsY - PREVIEW_H;
++    const { barY, decideY, circleBottom, statsY, previewY } = dockRows(f);
+ 
+     // ── 大立繪占滿整頁（最先畫，四周的資訊壓在它上面） ──
+     const top = sy + 4;
+@@ -310,7 +321,7 @@ export function academyMobileScreen(
+     }
+ 
+     const sheet = panelKind === 'confirm';
+-    const shownMentors = mobile.mentors.filter((m) => !m.noHead);
++    const shownMentors = courseRoster(mobile, selStat);
+     if (view.dialogue && !sheet) {
+         const bw = 148;
+         const fit = uxFitText(view.dialogue, bw - 20, 84, 14, 14);
+@@ -321,7 +332,7 @@ export function academyMobileScreen(
+         reg('bubble', rectOf(sx + PAD, by, bw, bh));
+     }
+     // 右側一直排教官大頭（分鏡格 1）；結算時不擺在主角旁
+-    if (!sheet) columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 10, top + TOP_BTN + 34, previewY - 4, T('full', '滿'));
++    if (!sheet) columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 10, top + TOP_BTN + 34, statsY - 4, T('full', '滿'));
+ 
+     // ── 五維＋學識點（選中課那格上方寫本次預覽）──
+     const statR = rectOf(sx + 6, statsY, sw - 12, STAT_H);
+@@ -369,12 +380,17 @@ export function academyMobileScreen(
+             }
+         }
+ 
+-        // 決定（左下）
+-        const dr = rectOf(sx + 8, decideY, 132, DECIDE_H);
+-        glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('decide', '決定'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
+-        reg('decide', dr);
++        // 已選圓鈕下方的小提示：再點一次就開始
++        if (on && selCourse && !selCourse.blocked) {
++            const hint = T('tap_again', '再點開始');
++            const w = Math.ceil(uxTextWidth(hint, 14)) + 14;
++            const hr = rectOf(Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2)), circleBottom + 8, w, 22);
++            out.push({ k: 'box', style: 'tag', paint: flat(SKIN.gold, 11), ...hr });
++            txt(out, hint, 14, SKIN.ink, rectOf(hr.x + 4, hr.y + 2, hr.w - 8, 18));
++            reg('tapAgain', hr);
++        }
+ 
+-        // 最下面功能列：選單、商店、休息
++        // 最下面功能列：選單、商店、休息，右下角固定大「開始上課」
+         let bx = sx + 6;
+         const add = (name: string, id: string, action: string, label: string, w: number, paint: UxButton['paint'], disabled: boolean, why = ''): void => {
+             const r = rectOf(bx, barY, w, BAR_H);
+@@ -382,10 +398,15 @@ export function academyMobileScreen(
+             reg(id, r);
+             bx += w + 6;
+         };
+-        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 80, BUTTON.white, false);
+-        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 80, BUTTON.white, !ex.shopEntry.enabled);
++        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 56, BUTTON.white, false);
++        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 56, BUTTON.white, !ex.shopEntry.enabled);
+         const [restLabel, restWhy] = view.rest.label.split('\n');
+-        add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy);
++        // 休息原因放不下就不畫第二行（不壓到開始鈕）
++        const startW = Math.round(sw * 0.4);
++        add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - startW - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy ? sessionClip(restWhy, 14, sx + sw - 12 - startW - bx - 8) : '');
++        const dr = rectOf(sx + sw - 6 - startW, barY, startW, BAR_H);
++        glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('start_class', '開始上課'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
++        reg('decide', dr);
+     }
+ 
+     // 疊層（確認結算矮卡、選單）開著：底下的按鈕、點圖、區域全部拿掉，只留疊層自己的可點項
+@@ -452,10 +473,10 @@ export function mentorBadge(
+     out: UxItem[], fx: MobileFxAnchor[], art: MobileArt, m: MobileMentor, r: UxRect, fxKey: string, fullText: string, compact: boolean,
+ ): void {
+     const { x, y, w: head } = r;
+-    if (m.burst && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
++    if (mentorRingLit(m) && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
+     // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
+     const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
+-    if (m.burst && !compact) fx.push({ key: fxKey, kind: 'column', x, y, w: head, h: head, head: item });
++    if (mentorRingLit(m) && !compact) fx.push({ key: fxKey, kind: 'column', x, y, w: head, h: head, head: item });
+     else mentorHead(out, art, item);
+     if (compact) return;
+     const gy = y + head + 3;
+@@ -559,6 +580,18 @@ const STRIP_FONT = 18;
+ const STRIP_NOTE = 14;
+ const BONUS_TINT = '#1f6fc4';
+ 
++/** 中文避頭：自己先斷行，收尾標點不落在行首，「（1）」這種括號整組不拆 */
++export function kinsokuWrap(text: string, size: number, width: number): string {
++    const units = text.match(/（[^（）]{0,6}）[，。；：、！？]*|[0-9A-Za-z+\-%]+[，。；：、！？）」』]*|[\s\S][，。；：、！？）」』]*/g) ?? [];
++    let out = '';
++    let line = '';
++    for (const u of units) {
++        if (line && uxTextWidth(line + u, size) > width) { out += `${line.trimEnd()}\n`; line = ''; }
++        line += u;
++    }
++    return out + line;
++}
++
+ /**
+  * 分鏡格 3：下方一條細條「武力 +12（友情加成 +4）」＋能力條＋其餘紀錄；不用大卡、不用按鈕，點任何地方就繼續。
+  * bottom 是細條下緣；full 是整個畫面（擋點擊兼「繼續」）。
+@@ -570,9 +603,11 @@ export function settleStrip(out: UxItem[], fx: MobileFxAnchor[], regions: Mobile
+     const shown = mobile.stats.map((s) => `${s.name} +${s.value - (opts.settleFrom?.find((b) => b.stat === s.stat)?.value ?? s.value)}`);
+     const lines = panel.body.split('\n').map((line) => line.trim()).filter((line) => line && shown.indexOf(line) < 0);
+     const title = lines.length > 1 ? lines[0] : '';
+-    const note = [...rest.map((s) => `${s.name} +${s.gain}`), ...lines.slice(title ? 1 : 0)].join('　');
++    // 稿上是細條：只帶其他能力的增加；沒有任何能力增加時才顯示結果文字
++    const note = (main ? rest.map((s) => `${s.name} +${s.gain}`) : lines.slice(title ? 1 : 0)).join('　');
+     const inner = w - pad * 2;
+-    const noteH = note ? Math.min(Math.ceil(uxFitText(note, inner, 400, STRIP_NOTE, STRIP_NOTE).height) + 4, 84) : 0;
++    const wrapped = kinsokuWrap(note, STRIP_NOTE, inner);
++    const noteH = note ? Math.min(Math.ceil(uxFitText(wrapped, inner, 400, STRIP_NOTE, STRIP_NOTE).height) + 4, 84) : 0;
+     const h = 8 + 26 + (main ? 14 : 0) + noteH + 20 + 6;
+     const r = rectOf(x, bottom - h, w, h);
+     out.push({ k: 'image', path: '', bright: 1, ...full, action: panel.buttons[0]?.enabled ? panel.buttons[0].action : 'noop' });
+@@ -606,8 +641,8 @@ export function settleStrip(out: UxItem[], fx: MobileFxAnchor[], regions: Mobile
+         y += 14;
+     }
+     if (note) {
+-        const fit = uxFitText(note, inner, noteH, STRIP_NOTE, STRIP_NOTE);
+-        out.push({ k: 'text', text: note, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: inner, h: noteH });
++        const fit = uxFitText(wrapped, inner, noteH, STRIP_NOTE, STRIP_NOTE);
++        out.push({ k: 'text', text: wrapped, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: inner, h: noteH });
+         y += noteH;
+     }
+     txt(out, sessionText(opts.lookup, 'ui.academy.mobile.tap_continue', '點任意處繼續'), STRIP_NOTE, SKIN.tealDeep, rectOf(x + pad, y, inner, 20));
+diff --git a/assets/scripts/ui/coreux/AcademyMobileLessonScene.ts b/assets/scripts/ui/coreux/AcademyMobileLessonScene.ts
+index 2862ae5bc..5a2f12324 100644
+--- a/assets/scripts/ui/coreux/AcademyMobileLessonScene.ts
++++ b/assets/scripts/ui/coreux/AcademyMobileLessonScene.ts
+@@ -12,6 +12,7 @@
+  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
+  * 圖以專屬標籤向 ResourceManager 借用，離開時只還自己借的（不動別人共用的頭像）。
+  */
++import { mentorRingLit } from './AcademyMobileTypes';
+ import {
+     BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, sys,
+     LabelOutline, tween, Tween, UIOpacity, UITransform,
+@@ -59,6 +60,9 @@ const TITLE_H = 72;
+ const SETTLE_H = 64;
+ /** 直拿人物上方要讓出的高（課名卡＋頭上泡泡與彈字） */
+ const ACTOR_HEADROOM = 8 + TITLE_H + 120;
++/** 上課頂牌的紅帶（分鏡） */
++const PLAQUE_RED = '#b23a2e';
++
+ /** 「+N 友情」彈字色（與選課頁陪練加成同色） */
+ const FRIEND_TINT = '#1f6fc4';
+ 
+@@ -245,7 +249,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
+     let holdMs = 0;
+     const clock = new LessonClock(() => { reached = true; });
+     clock.setSpeed(speed);
+-    const hasBurst = !input.failed && input.split.mentors.some((m) => m.burst && m.amount > 0);
++    const hasBurst = !input.failed && input.split.mentors.some((m) => mentorRingLit(m) && m.amount > 0);
+ 
+     const loadFrame = (paths: readonly string[]): Promise<SpriteFrame | null> => {
+         if (paths.length === 0) return Promise.resolve(null);
+@@ -346,7 +350,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
+             void loadFrame(chibiOf(id)).then((f) => {
+                 if (f) {
+                     const ratio = Math.min(1.2, ratioOf(f, 0.8));
+-                    const wd = Math.min(h * ratio, maxW);
++                    // 直拿 Q 版放大：圖四周留白多，寬度可吃到鄰格一些
++                    const wd = Math.min(h * ratio, maxW * (W > H ? 1 : 1.4));
+                     addSprite(f, wd, wd / ratio, 0);
+                     return null;
+                 }
+@@ -406,8 +411,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
+     const plaque = input.plaque ?? input.title;
+     const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(plaque, 26)) + 112));
+     // 橫拿的頂牌靠左上（分鏡格 2），直拿置中
+-    const titleX = W > H ? -W / 2 + inset.left + (8 + titleW / 2) * u : centerX;
+-    const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
++    const titleX = -W / 2 + inset.left + (8 + titleW / 2) * u;
++    const titleNode = panel(root, 'Title', titleW, TITLE_H, { ...CARD, fill: PLAQUE_RED }, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
+     titleNode.setScale(u, u, 1);
+     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
+     disc(titleNode, 'IconDisc', 25, -titleW / 2 + 40, -2, statHex);
+@@ -422,7 +427,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
+         });
+     };
+     flatIcon(titleNode, 52, -titleW / 2 + 40, -2);
+-    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
++    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.white), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
+ 
+     // ── 頭上的心情泡泡與想的課（心情沒資料就不畫心情；失敗不畫想課泡泡）──
+     // 文字一律由 input.tr 取（鍵＋zh 預設值）；字串在 relabel() 統一設定，語系切換時重套
+diff --git a/assets/scripts/ui/coreux/AcademyMobileTypes.ts b/assets/scripts/ui/coreux/AcademyMobileTypes.ts
+index 10501de84..180b22904 100644
+--- a/assets/scripts/ui/coreux/AcademyMobileTypes.ts
++++ b/assets/scripts/ui/coreux/AcademyMobileTypes.ts
+@@ -137,3 +137,21 @@ export interface AcademyMobileData {
+     courses: MobileCourse[];
+     mentors: MobileMentor[];
+ }
++
++/** 教官彩圈只有這一個判斷（右側名單、課程圓鈕小頭、爆發演出共用）：引擎的蓄勢爆發，成立條件含「擅長本課」；不擅長一律普通框 */
++export function mentorRingLit(m: { readonly burst: boolean }): boolean {
++    return m.burst;
++}
++
++/** 選中那堂課本回合參與的教官（與圓鈕小頭同一份課程資料、同一排序）；沒選課或沒人＝空 */
++export function courseRoster(mobile: AcademyMobileData, stat: AcademyStatKey | null | undefined): MobileMentor[] {
++    const course = mobile.courses.find((c) => c.stat === stat);
++    if (!course) return [];
++    return [...course.mentors]
++        .sort((a, b) => Number(mentorRingLit(b)) - Number(mentorRingLit(a)))
++        .filter((m) => !m.noHead)
++        .map((m) => {
++            const known = mobile.mentors.find((x) => x.id === m.id);
++            return { id: m.id, name: m.name, bond: known?.bond ?? 0, specialty: known?.specialty ?? null, burst: m.burst, stat: course.stat };
++        });
++}
+diff --git a/assets/scripts/ui/coreux/AcademySessionPage.ts b/assets/scripts/ui/coreux/AcademySessionPage.ts
+index 90fd6995b..99c268e00 100644
+--- a/assets/scripts/ui/coreux/AcademySessionPage.ts
++++ b/assets/scripts/ui/coreux/AcademySessionPage.ts
+@@ -11,6 +11,7 @@
+  * 舊的 tween 回呼看到代數不符就直接返回，飄字節點一併銷毀，不會殘留或重複觸發。
+  * 右上「？」開說明面板，開著時其他按鈕不動作。
+  */
++import { startTapTooSoon } from './AcademyTrainDock';
+ import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
+ import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
+ import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
+@@ -130,6 +131,8 @@ export function openAcademySessionPage(
+     let menuOpen = false;
+     /** 上一次送出 train 的時間（連點只送一次） */
+     let trainSentAt = 0;
++    /** 最近一次換課的時間（開始上課防連點） */
++    let pickedAt = 0;
+     /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
+     let buyFrom: number | null = null;
+     let spend: AcademyShopSpend | undefined;
+@@ -447,6 +450,8 @@ export function openAcademySessionPage(
+         // 第一次入學的第一堂課點一下就練（tapCourse 直接送訓練）：這一下也要記快照，才有上課演出與爆發
+         const direct = action.startsWith('course:') && host.load().extra?.tapTrains ? action.slice(7) : undefined;
+         const trains = !!direct || trainPressOf(action) === 'train';
++        if (action.startsWith('course:') && !direct) pickedAt = Date.now();
++        else if (trains && !direct && startTapTooSoon(Date.now(), pickedAt)) return;
+         // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
+         if (trains) {
+             const now = Date.now();
+diff --git a/assets/scripts/ui/coreux/AcademyTrainDock.ts b/assets/scripts/ui/coreux/AcademyTrainDock.ts
+index 3e6afa76b..24a673fec 100644
+--- a/assets/scripts/ui/coreux/AcademyTrainDock.ts
++++ b/assets/scripts/ui/coreux/AcademyTrainDock.ts
+@@ -10,6 +10,7 @@ import { academyFestivalNameOf } from './AcademyFestivalLayout';
+ import { academyFitLine } from './AcademyWidePageLayout';
+ import { PILL, SKIN, flat, glyph } from './AcademyMobileSkin';
+ import { coursePreview, rectOf, statIcon, txt, type MobileFxAnchor, type MobileRegion } from './AcademyMobileLayout';
++import { mentorRingLit } from './AcademyMobileTypes';
+ import type { AcademyMobileData, AcademyStatKey, MobileCourse } from './AcademyMobileTypes';
+ 
+ type Translate = (key: string, fallback: string, ...args: (string | number)[]) => string;
+@@ -32,7 +33,7 @@ export function wideLine(out: UxItem[], text: string, size: number, r: UxRect, t
+ 
+ /** 圓鈕上的小頭（陪練是誰）：蓄勢中的交給動畫層；沒有人物圖的寫名字 */
+ function circleHeads(out: UxItem[], fx: MobileFxAnchor[], course: MobileCourse, r: UxRect): void {
+-    const list = [...course.mentors].sort((a, b) => Number(b.burst) - Number(a.burst)).slice(0, 2);
++    const list = [...course.mentors].sort((a, b) => Number(mentorRingLit(b)) - Number(mentorRingLit(a))).slice(0, 2);
+     list.forEach((m, i) => {
+         const at = rectOf(i === 0 ? r.x + r.w - 24 : r.x, r.y - 6, 24, 24);
+         if (m.noHead) {
+@@ -44,7 +45,7 @@ function circleHeads(out: UxItem[], fx: MobileFxAnchor[], course: MobileCourse,
+             return;
+         }
+         const head: UxHead = { k: 'head', id: m.id, shared: true, ...at };
+-        if (m.burst) fx.push({ key: `mini:${course.stat}:${i}:${m.id}`, kind: 'mini', ...at, head });
++        if (mentorRingLit(m)) fx.push({ key: `mini:${course.stat}:${i}:${m.id}`, kind: 'mini', ...at, head });
+         else out.push(head);
+     });
+ }
+@@ -137,3 +138,10 @@ export function statRow(out: UxItem[], regions: MobileRegion[], mobile: AcademyM
+     wideLine(out, String(mobile.knowledge), 20, rectOf(know.x + 1, know.y + 24, know.w - 2, 26), SKIN.goldDeep);
+     regions.push({ name: 'knowledge', rect: know });
+ }
++
++/** 選課後這段時間內的第二下不算開始（避免手滑連點） */
++export const PICK_GUARD_MS = 250;
++
++export function startTapTooSoon(now: number, pickedAt: number): boolean {
++    return pickedAt > 0 && now - pickedAt >= 0 && now - pickedAt < PICK_GUARD_MS;
++}
+diff --git a/assets/scripts/ui/coreux/AcademyWideSessionLayout.ts b/assets/scripts/ui/coreux/AcademyWideSessionLayout.ts
+index 07fb8a735..3da9d2cbd 100644
+--- a/assets/scripts/ui/coreux/AcademyWideSessionLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyWideSessionLayout.ts
+@@ -20,7 +20,8 @@ import {
+     PLACE_NAME, card, goalTwoLines, menuSheet, mentorBadge, rectOf, settleStrip, statIcon, stripUnderlying, studentImage, txt,
+     type AcademyMobileOptions, type AcademyMobileScreen, type MobileFxAnchor, type MobileRegion,
+ } from './AcademyMobileLayout';
+-import type { AcademyMobileData } from './AcademyMobileTypes';
++import { courseRoster } from './AcademyMobileTypes';
++import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
+ 
+ export interface AcademyWideSessionOptions extends AcademyMobileOptions {
+     helpOpen: boolean;
+@@ -226,7 +227,8 @@ export function academyWideSessionScreen(
+     const backR = rectOf(right - TAP, sy + TOP, TAP, TAP);
+     button('WideLeave', 'leave', T('back', '返回'), backR, { paint: { ...BUTTON.blue, radius: 24 } });
+     reg('leave', backR);
+-    const mentors = mobile.mentors.filter((m) => !m.noHead).sort((a, b) => Number(b.burst) - Number(a.burst));
++    // 右上只列選中課本回合參與的教官（與圓鈕小頭同一份資料）
++    const mentors = courseRoster(mobile, ex.courses.find((x) => x.selected)?.stat as AcademyStatKey | undefined);
+     const heads = wideHeadRects(mentors.length, backR.x - 6, sy + TOP);
+     if (!sheet) heads.forEach((r, i) => mentorBadge(out, fx, opts.art, mentors[i], r, `col:${i}:${mentors[i].id}`, T('full', '滿'), false));
+     if (!sheet && heads.length > 0) {
+@@ -303,7 +305,7 @@ export function academyWideSessionScreen(
+         // 決定：貼在選中圓鈕正下方（沒選課停在最右邊、停用）
+         const decideW = 116;
+         const trainR = rectOf(on ? Math.max(rx, Math.min(right - decideW, on.x + (on.w - decideW) / 2)) : right - decideW, actionY, decideW, TAP);
+-        button('WideTrain', 'train', T('decide', '決定'), trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled || !!course?.blocked });
++        button('WideTrain', 'train', T('start_class', '開始上課'), trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled || !!course?.blocked });
+         reg('train', trainR);
+     }
+ 
+diff --git a/assets/scripts/ui/coreux/UxDraw.ts b/assets/scripts/ui/coreux/UxDraw.ts
+index f495761da..40e39a1e4 100644
+--- a/assets/scripts/ui/coreux/UxDraw.ts
++++ b/assets/scripts/ui/coreux/UxDraw.ts
+@@ -38,7 +38,7 @@ export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean;
+ /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
+  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
+ /** 人物剪影（沒有圖時畫）：依性別分髮型、兒童頭身較大；bust＝只畫頭肩（小頭像位置） */
+-export interface UxImage extends UxRect { k: 'image'; /** 實際載到這條路徑時壓成深褐剪影＋淡金邊（學生沒有本人圖時用）；沒給＝行為不變 */ shadowPath?: string; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** 備援路徑：path 載入失敗時依序改試（學府手機版用）；沒給＝行為不變 */ alts?: string[]; /** contain＝整張完整放進框（圖示用）；hero＝人物大立繪：高度貼框、寬最多 1.4 倍框寬、頂端對齊；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain' | 'hero'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string; /** 色調（乘在圖上，如 '#f4d0c8'）；沒給＝行為不變 */ tint?: string; /** 繞中心轉幾度（逆時針） */ angle?: number; /** 透明度 0～1；沒給＝1 */ alpha?: number }
++export interface UxImage extends UxRect { k: 'image'; /** 裁成圓（頭像用） */ round?: boolean; /** 實際載到這條路徑時壓成深褐剪影＋淡金邊（學生沒有本人圖時用）；沒給＝行為不變 */ shadowPath?: string; path: string; bright: number; framed?: boolean; portrait?: UxRect & { id: string; contain?: boolean }; miss?: UxText; /** 備援路徑：path 載入失敗時依序改試（學府手機版用）；沒給＝行為不變 */ alts?: string[]; /** contain＝整張完整放進框（圖示用）；hero＝人物大立繪：高度貼框、寬最多 1.4 倍框寬、頂端對齊；預設 cover（內景裁中央） */ fit?: 'cover' | 'contain' | 'hero'; /** 點圖時觸發的動作（與同列按鈕同一個 action） */ action?: string; /** 色調（乘在圖上，如 '#f4d0c8'）；沒給＝行為不變 */ tint?: string; /** 繞中心轉幾度（逆時針） */ angle?: number; /** 透明度 0～1；沒給＝1 */ alpha?: number }
+ /**
+  * 學府圖示（心情臉、五維圖示）；group／key 對照 academy-icon-map.json。
+  * 圖還沒載入或缺圖時改畫 miss 文字（座標與圖示相同），不報錯、不留空格。
+diff --git a/assets/scripts/ui/coreux/UxPainter.ts b/assets/scripts/ui/coreux/UxPainter.ts
+index d0974845e..fde4d084d 100644
+--- a/assets/scripts/ui/coreux/UxPainter.ts
++++ b/assets/scripts/ui/coreux/UxPainter.ts
+@@ -47,6 +47,7 @@ export class UxPainter {
+     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
+     private readonly _images: ImageSlot[] = [];
+     private readonly _framed: ImageSlot[] = [];
++    private readonly _round: ImageSlot[] = [];
+     private readonly _buttons: ButtonSlot[] = [];
+     /** 套材質的按鈕另放一池：材質會關掉節點原本的畫法，不能和一般按鈕混用節點 */
+     private readonly _plates: ButtonSlot[] = [];
+@@ -64,7 +65,7 @@ export class UxPainter {
+         this.node.setScale(frame.scale, frame.scale, 1);
+         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
+         this._sinks.clear();
+-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
++        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, round: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
+         items.forEach((item, order) => {
+             let slot: Slot;
+             switch (item.k) {
+@@ -74,7 +75,7 @@ export class UxPainter {
+                 case 'text': slot = this._text(used.text++, item); break;
+                 case 'head': slot = this._head(used.head++, item); break;
+                 case 'icon': slot = this._icon(used.icon++, item); break;
+-                case 'image': slot = this._image(item.framed ? used.framed++ : used.image++, item); break;
++                case 'image': slot = this._image(item.framed ? used.framed++ : item.round ? used.round++ : used.image++, item); break;
+                 case 'button': slot = item.material ? this._button(used.plate++, item, this._plates) : this._button(used.button++, item, this._buttons); break;
+             }
+             slot.node.active = true;
+@@ -97,7 +98,7 @@ export class UxPainter {
+         this._hide(this._icons, used.icon);
+         this._hide(this._buttons, used.button);
+         this._hide(this._plates, used.plate);
+-        for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed]] as const) {
++        for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed], [this._round, used.round]] as const) {
+             this._hide(pool, n);
+             pool.slice(n).forEach((slot) => this._releaseImage(slot));
+         }
+@@ -105,7 +106,7 @@ export class UxPainter {
+ 
+     /** 關掉畫面時呼叫：大圖與立繪都還回去，節點留著下次用 */
+     public clear(): void {
+-        for (const slot of [...this._images, ...this._framed]) this._releaseImage(slot);
++        for (const slot of [...this._images, ...this._framed, ...this._round]) this._releaseImage(slot);
+         for (const slot of this._heads) this._dropHead(slot);
+         for (const slot of this._icons) { slot.key = ''; slot.loaded = false; slot.sprite.spriteFrame = null; }
+     }
+@@ -531,13 +532,13 @@ export class UxPainter {
+     }
+ 
+     private _image(i: number, item: UxImage): ImageSlot {
+-        const pool = item.framed ? this._framed : this._images;
++        const pool = item.framed ? this._framed : item.round ? this._round : this._images;
+         let slot = pool[i];
+         if (!slot) {
+             const node = this._child(item.framed ? 'Picture' : 'Backdrop', this.node);
+             const view = this._child('View', node);
+-            const mask = item.framed ? view.addComponent(Mask) : null;
+-            if (mask) mask.type = Mask.Type.GRAPHICS_RECT;
++            const mask = item.framed || item.round ? view.addComponent(Mask) : null;
++            if (mask) mask.type = item.round ? Mask.Type.GRAPHICS_ELLIPSE : Mask.Type.GRAPHICS_RECT;
+             const bg = this._child('Bg', view).addComponent(Sprite);
+             const hero = this._child('Hero', view).addComponent(Sprite);
+             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 11affa089..fbca0e55e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -261,6 +261,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
+ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+ import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+ import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
++import { buildOrDiscard } from '../../core/utils/BuildOrDiscard';
+ import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+ import { watchHubReturn } from '../core/NurtureHubReturn';
+ import { nurtureGraduationRows } from '../core/NurtureGraduationView';
+@@ -2961,7 +2962,7 @@ export class LobbyScene extends Component {
+         this._stopNurtureReturn();
+         this._closeNurtureHub();
+         this._closeSecondaryOverlayHosts();
+-        this._nurtureHub = mountNurtureHub(parent, {
++        this._nurtureHub = buildOrDiscard(parent, () => mountNurtureHub(parent, {
+             read: () => {
+                 const { session } = services();
+                 const wallet = this._localGachaService.getWalletSnapshot();
+@@ -2983,7 +2984,7 @@ export class LobbyScene extends Component {
+             dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
+             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
+             back: () => this._closeNurtureHub(),
+-        }, openAt);
++        }, openAt));
+         this._bringNodeToFront(this._nurtureHub.node);
+     }
+ 
+@@ -9819,7 +9820,7 @@ export class LobbyScene extends Component {
+             return;
+         }
+         if (this._academySessionPage) { this._academySessionPage.render(); return; }
+-        this._academySessionPage = openAcademySessionPage(this.node, {
++        this._academySessionPage = buildOrDiscard(this.node, () => openAcademySessionPage(this.node, {
+             load: () => academySessionInputOf(flow.sessionReadout),
+             lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
+             audio: services().audio,
+@@ -9829,7 +9830,7 @@ export class LobbyScene extends Component {
+             onClosed: () => { this._academySessionPage = null; },
+             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+             bringToFront: (node) => this._bringNodeToFront(node),
+-        }, true);
++        }, true));
+     }
+ 
+     private async _mountPreviewScreenHost(
+diff --git a/docs/ui-ux/academy-storyboard-1226/SPEC-教官只列本課.md b/docs/ui-ux/academy-storyboard-1226/SPEC-教官只列本課.md
+new file mode 100644
+index 000000000..ce465ab84
+--- /dev/null
++++ b/docs/ui-ux/academy-storyboard-1226/SPEC-教官只列本課.md
+@@ -0,0 +1,18 @@
++# 學府定案規格補充：右側教官只列本課（使用者 2026-12-27，總PM 轉述）
++
++取代定案分鏡格 1「右側一排列出全部教官」的部分；其餘照 SPEC.md。學府組併進 SPEC.md 時可刪本檔。
++
++## 規則
++1. 右側大頭只放**目前點選的課**（紅帶上那門）有參與的教官，不放全體。
++2. 彩圈只給**擅長這門課**的教官；參與但不擅長的只有一般頭像框。
++3. 畫面跟真實結算一致：既有的好感等條件不改，不可比結算多給彩圈。爆發大頭數＝本課參與教官數。
++4. 換課時右側立刻換；沒有參與教官就整排不顯示，不放空框。
++
++## 驗收
++| # | 要做 | 驗收怎麼看 |
++|---|---|---|
++| 1-6 | 右側只列本課參與教官 | 390×844 直拿，五門課各點一次共 5 張；每張人數與人選＝該課圓鈕上掛的教官與結算資料 |
++| 1-7 | 彩圈只給擅長者 | 同 5 張逐顆核對；另附一張「有參與但不擅長」的課（沒有彩圈） |
++| 1-8 | 爆發與右側一致 | 任一堂修習的錄影，大頭數＝右側人數 |
++
++若資料分不出「參與」與「擅長」，先回報缺哪個欄位，不用假資料。
+diff --git a/docs/ui-ux/academy-storyboard-1226/SPEC.md b/docs/ui-ux/academy-storyboard-1226/SPEC.md
+index 0a97ed620..bb8b1c861 100644
+--- a/docs/ui-ux/academy-storyboard-1226/SPEC.md
++++ b/docs/ui-ux/academy-storyboard-1226/SPEC.md
+@@ -74,3 +74,5 @@
+ `爆發_1人.gif`、`爆發_3人.gif`、`爆發_5人.gif`、`並排對比.gif`、`並排抽格.png`。
+ 版本庫副本：本資料夾 `burst-tiers-approved.gif`、`burst-tiers-frames.png`、`burst-tiers-render.py`。
+ 舊示範：`…/side-session-notes/local_03120af9-ac62-46b8-9065-0c9ffbccd90e/學府手機版-1223/爆竹煙火-{1,3}人.gif`、`蓄勢爆發v2-{1,3}人.gif`。
++
++> 右側教官只列本課、彩圈只給擅長者（2026-12-27 使用者定案）：見同資料夾 `SPEC-教官只列本課.md`。
+diff --git a/i18n-requests/academy-start-class-1228.json b/i18n-requests/academy-start-class-1228.json
+new file mode 100644
+index 000000000..0045c7770
+--- /dev/null
++++ b/i18n-requests/academy-start-class-1228.json
+@@ -0,0 +1,54 @@
++{
++  "task": "PROG-academy-start-class-1228",
++  "requests": [
++    {
++      "key": "ui.academy.mobile.start_class",
++      "zhTW": "開始上課",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；上課鈕"
++    },
++    {
++      "key": "ui.academy.mobile.tap_again",
++      "zhTW": "再點開始",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；上課鈕"
++    },
++    {
++      "key": "ui.academy.mobile.fx.top_stat",
++      "zhTW": "最強能力",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
++    },
++    {
++      "key": "ui.academy.mobile.fx.mood",
++      "zhTW": "心情",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
++    },
++    {
++      "key": "ui.academy.mobile.fx.energy",
++      "zhTW": "體力",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
++    },
++    {
++      "key": "ui.academy.mobile.fx.sprain",
++      "zhTW": "可能扭傷",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
++    },
++    {
++      "key": "ui.academy.mobile.fx.none",
++      "zhTW": "沒有變化",
++      "screen": "academy",
++      "maxWidth": 8,
++      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
++    }
++  ]
++}
+diff --git a/tests/AcademyCourseCard1226.test.ts b/tests/AcademyCourseCard1226.test.ts
+index f423c18a9..6ee0707e6 100644
+--- a/tests/AcademyCourseCard1226.test.ts
++++ b/tests/AcademyCourseCard1226.test.ts
+@@ -75,7 +75,7 @@ const cards = (s: Screen): UxButton[] => buttons(s).filter((b) => /^(MobileCours
+ export function createSuite(): TestSuite {
+     const suite = new TestSuite('AcademyCourseCard1226', 1);
+ 
+-    suite.test('直拿五顆訓練圓鈕：≥44、字≥12 css px、不重疊、決定在左下、返回在右上', () => {
++    suite.test('直拿五顆訓練圓鈕：≥44、字≥12 css px、不重疊、開始上課在右下、返回在右上', () => {
+         const page = open(extra(0));
+         for (const [w, h] of SCREENS.filter(([a, b]) => b > a)) {
+             const tag = `${w}x${h}`;
+@@ -95,8 +95,8 @@ export function createSuite(): TestSuite {
+                 assert.isTrue(size * k >= 12 - 0.01, `${tag} 「${t.text}」${(size * k).toFixed(1)}`);
+             }
+             const decide = buttons(s).find((b) => b.name === 'MobileDecide')!;
+-            assert.equals('決定', decide.label);
+-            assert.isTrue(decide.x < s.frame.w / 4 && decide.y >= Math.max(...five.map((c) => c.y + c.h)) - 0.5, `${tag} 決定在圓鈕下方左側`);
++            assert.equals('開始上課', decide.label);
++            assert.isTrue(decide.x + decide.w > s.frame.w * 0.75 && decide.y >= Math.max(...five.map((c) => c.y + c.h)) - 0.5, `${tag} 開始上課在圓鈕下方右側`);
+             const leave = buttons(s).find((b) => b.action === 'leave')!;
+             assert.isTrue(leave.x > s.frame.w / 2 && leave.y < s.frame.h / 4, `${tag} 返回在右上`);
+             assert.equals(1, texts(s).filter((t) => t.text === '失敗率 12%').length, `${tag} 選中課的失敗率`);
+@@ -158,7 +158,7 @@ export function createSuite(): TestSuite {
+         for (const [w, h] of [[812, 375], [718, 354]]) {
+             const s = page.screen(w, h);
+             const art = s.items.filter((i) => (i.k === 'image' && i.path.includes('hua_tuo')) || (i.k === 'head' && i.id === 'hua-tuo'));
+-            assert.equals(5, art.length, `${w} 五張卡都有頭像`);
++            assert.equals(6, art.length, `${w} 五張卡都有頭像，右上再列選中課的那一位`);
+             assert.isFalse(s.items.some((i) => (i.k === 'head' && i.id.startsWith('SUP_')) || (i.k === 'image' && i.path.includes('SUP_'))), `${w} 不可拿支援卡 id 找圖`);
+             const goal = texts(s).find((t) => t.text.includes('期中考評'))!;
+             assert.isTrue(!goal.text.includes('…') && goal.text.includes('還剩 17 回合'), goal.text);
+diff --git a/tests/AcademyCoursePlacement.test.ts b/tests/AcademyCoursePlacement.test.ts
+index c671a5170..3d7a31dce 100644
+--- a/tests/AcademyCoursePlacement.test.ts
++++ b/tests/AcademyCoursePlacement.test.ts
+@@ -66,6 +66,31 @@ const train = (s: AcademyStateSnapshot, stat: AcademyStatKey) => resolveAcademyA
+ export function createAcademyCoursePlacementSuite(): TestSuite {
+     const suite = new TestSuite('AcademyCoursePlacement (學府教官站位與彩圈 PROG-2-11258)');
+ 
++    suite.test('不擅長本課只剩人數協同：改前改後算例（R 好感40、SR 好感0、SSR 好感80，基礎 12）', () => {
++        // [稀有度, 好感, 改前加成%, 改前增加, 改後加成%, 改後增加]
++        const cases = [['R', 40, 9, 13, 0, 12], ['SR', 0, 10, 13, 0, 12], ['SSR', 80, 17, 14, 0, 12]] as const;
++        for (const [rarity, bond, oldPct, oldGain, newPct, newGain] of cases) {
++            const rarityPct = ACADEMY_COURSE_CONFIG.trainBoostPctByRarity[rarity];
++            const factor = 100 + Math.floor((bond * ACADEMY_COURSE_CONFIG.bondScalePct) / 100);
++            const pctAt = (off: number): number => Math.floor((rarityPct * off * factor) / 10000);
++            assert.equals(oldPct, pctAt(50));
++            assert.equals(newPct, pctAt(ACADEMY_COURSE_CONFIG.offSpecialtyPct));
++            assert.equals(oldGain, Math.floor((12 * (100 + oldPct)) / 100));
++            assert.equals(newGain, Math.floor((12 * (100 + newPct)) / 100));
++        }
++        // 引擎實站：不擅長且羈絆圈未開時，教官本身不給加成、不亮彩圈，好感仍會成長
++        let seen = 0;
++        for (let i = 0; i < 200 && seen < 3; i++) {
++            const card = courseOf(getAcademyCourseCards(enrolled(`off-${i}`, [GUO], 40)), GUO);
++            const m = card?.mentors.find((x) => x.id === GUO);
++            if (!m || m.isSpecialty) continue;
++            seen += 1;
++            assert.equals(0, m.bonusPct);
++            assert.isTrue(!m.rainbow && m.bondGain > 0);
++        }
++        assert.isTrue(seen > 0, '找不到不擅長的站位');
++    });
++
+     suite.test('可重現：同一快照與 JSON 往返得到同一站位；不改動快照', () => {
+         const s = enrolled('repro', ['xun-yu', GUO, 'chen-qun']);
+         const before = JSON.stringify(s);
+diff --git a/tests/AcademyMentorHeadIds.test.ts b/tests/AcademyMentorHeadIds.test.ts
+index 6e4cdd808..f3de67d1d 100644
+--- a/tests/AcademyMentorHeadIds.test.ts
++++ b/tests/AcademyMentorHeadIds.test.ts
+@@ -16,7 +16,8 @@ function stemsOnDisk(): Set<string> {
+     for (const f of fs.readdirSync(path.join(GENERALS, 'qhead'))) {
+         out.add(f.replace(/\.[^.]+$/, '').replace(/_qhead$/, ''));
+     }
+-    return out;
++    // 街坊頭像（npc_ 開頭）不是武將，不列入陪練清單，檢查時略過
++    return new Set([...out].filter((s) => !s.startsWith('npc_')));
+ }
+ 
+ export function createAcademyMentorHeadIdsSuite(): TestSuite {
+diff --git a/tests/AcademyMobileLayout.test.ts b/tests/AcademyMobileLayout.test.ts
+index c37976019..f2b68c05b 100644
+--- a/tests/AcademyMobileLayout.test.ts
++++ b/tests/AcademyMobileLayout.test.ts
+@@ -302,9 +302,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
+             assert.isTrue(from >= 0 && buttons(screen.items).length === 0);
+             const inCard = texts(screen.items.slice(from));
+             for (const t of inCard) assert.isTrue(t.size * k >= 12, `${dw}x${dh} 「${t.text}」字 ${(t.size * k).toFixed(1)}`);
+-            const body = inCard.find((t) => t.text.includes('學識點 20'))!;
+-            assert.isFalse(body.text.includes('武力 +35'));
+-            assert.isTrue(uxFitText(body.text, body.w, body.h, body.size, body.size).fits, `${dw}x${dh} 內文放不下`);
++            // 稿上是細條：紀事與扣減明細不寫在條上
++            assert.isFalse(inCard.some((t) => t.text.includes('紀事') || t.text.includes('學識點 20')), `${dw}x${dh} 結算條要細`);
+             const pops = screen.fx.filter((a) => a.kind === 'pop');
+             assert.equals(1, pops.length);
+             assert.equals('+35', pops[0].text);
+diff --git a/tests/AcademyPortraitGap1226.test.ts b/tests/AcademyPortraitGap1226.test.ts
+index 1adadf1f9..4075a6191 100644
+--- a/tests/AcademyPortraitGap1226.test.ts
++++ b/tests/AcademyPortraitGap1226.test.ts
+@@ -19,7 +19,7 @@ const ZERO = { left: 0, right: 0, top: 0, bottom: 0 };
+ const MOBILE: AcademyMobileData = {
+     studentId: 'da-qiao', studentName: '大喬', turnNo: 8, turnsLeft: 28, energy: 80, energyMax: 100, knowledge: 284, statCap: 500, facilityLevel: 3,
+     stats: STATS.map((stat) => ({ stat, name: stat, value: 80, grade: 'D' })),
+-    courses: STATS.map((stat) => ({ stat, name: '武力', gain: 18, failPct: 0, bonusPct: 30, burst: false, mentors: [{ id: 'm0', name: '甲', bonusPct: 30, burst: false }] })),
++    courses: STATS.map((stat) => ({ stat, name: '武力', gain: 18, failPct: 0, bonusPct: 30, burst: false, mentors: Array.from({ length: stat === 'str' ? 5 : 0 }, (_, i) => ({ id: `m${i}`, name: `甲${i}`, bonusPct: 6, burst: i === 0 })) })),
+     mentors: Array.from({ length: 5 }, (_, i) => ({ id: `m${i}`, name: `甲${i}`, bond: i === 0 ? 100 : 20, specialty: 'str' as const, burst: i === 0, stat: 'str' as const })),
+ };
+ 
+@@ -68,11 +68,10 @@ export function createAcademyPortraitGap1226Suite(): TestSuite {
+         assert.isTrue(texts(screen.items).includes('滿'));
+     });
+ 
+-    suite.test('快訊落在訓練圓鈕那一排，不蓋上方看得到的人物', () => {
+-        const circle = screenOf().regions.find((r) => r.name === 'course0')!.rect;
+-        const y = academyMobileToastTopRatio(390, 844) * 844;
+-        const scale = screenOf().frame.scale;
+-        assert.isTrue(y > circle.y * scale && y < (circle.y + circle.h) * scale, `快訊 ${y} 鈕 ${circle.y}`);
++    suite.test('快訊停在能力列上方', () => {
++        const screen = screenOf();
++        const stats = screen.regions.find((r) => r.name === 'course0')!.rect;
++        assert.isTrue(academyMobileToastTopRatio(390, 844) * 844 < stats.y * screen.frame.scale);
+     });
+ 
+     suite.test('結算是細條：寫增加量與友情加成，沒有按鈕、點任何地方繼續', () => {
+diff --git a/tests/AcademyRound1228.test.ts b/tests/AcademyRound1228.test.ts
+new file mode 100644
+index 000000000..5292d9a46
+--- /dev/null
++++ b/tests/AcademyRound1228.test.ts
+@@ -0,0 +1,164 @@
++/**
++ * AcademyMobileToastLane1225.test.ts — 學府手機直式：一般快訊位置不蓋心情泡泡、說明卡、陪練頭像、底部按鈕。
++ * 測試用的假資料與 AcademyMobileLayout.test.ts 相同。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { academySessionPageView, type AcademySessionExtra, type AcademySessionInput, type SessionCourseInput } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
++import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
++import { academyMobileEligible, academyMobileScreen, statIconPath, type MobileArt, type MobileRegion } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
++import type { AcademyMobileData, AcademyStatKey, MobileMentor } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
++import { uxFitText, uxImageStem, type UxHead, type UxButton, type UxImage, type UxItem, type UxText } from '../assets/scripts/ui/coreux/UxDraw';
++import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from '../assets/scripts/ui/coreux/AcademyMobileArt';
++import { mentorArtIdOf } from '../assets/scripts/ui/core/AcademyMobileData';
++import { ACADEMY_COURSE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
++import { PHONES, phoneCanvas } from './helpers/PortraitPhoneScale';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const STATS: AcademyStatKey[] = ['str', 'lea', 'int', 'pol', 'cha'];
++const NAMES: Record<AcademyStatKey, string> = { str: '武力', lea: '統率', int: '智力', pol: '政治', cha: '魅力' };
++const ART: MobileArt = {
++    sceneOf: (s) => [`life/scenes/${s}`, 'life/scenes/edu_academy'],
++    courseIconOf: (s) => [`icons/${s}`],
++    studentHeroOf: (id) => [`hero/${id}`],
++    studentShadowOf: () => 'hero/shadow',
++    studentHeadOf: () => [],
++};
++const NO_I18N = () => undefined;
++
++function mobile(mentorCount = 5): AcademyMobileData {
++    const mentors: MobileMentor[] = Array.from({ length: mentorCount }, (_, i) => ({
++        id: `m${i}`, name: `教官${i}`, bond: i === 1 ? 100 : 20 * i, specialty: i % 2 === 0 ? STATS[i % 5] : null, burst: i === 1, stat: STATS[i % 5],
++    }));
++    return {
++        studentId: 'da-qiao', studentName: '大喬', turnNo: 8, turnsLeft: 28, energy: 80, energyMax: 100,
++        stats: STATS.map((stat, i) => ({ stat, name: NAMES[stat], value: 60 + i * 7, grade: 'D' })),
++        knowledge: 284, statCap: 500,
++        courses: STATS.map((stat, i) => ({
++            stat, name: NAMES[stat], gain: 10 + i, failPct: i * 5, bonusPct: 30, burst: i === 1,
++            mentors: mentors.filter((m) => m.stat === stat).map((m) => ({ id: m.id, name: m.name, bonusPct: 15, burst: m.burst })),
++        })),
++        mentors,
++    };
++}
++
++function extra(selected: AcademyStatKey | null, mentorCount = 5, patch: Partial<AcademySessionExtra> = {}): AcademySessionExtra {
++    const courses: SessionCourseInput[] = STATS.map((stat) => ({
++        action: `course:${stat}`, label: `${NAMES[stat]} 60`, detail: '', sub: '', rainbow: false, selected: stat === selected, enabled: true, stat,
++    }));
++    return {
++        energyLine: '', hintLine: '', notice: '', guide: '', courses, panel: null, shop: null,
++        shopEntry: { label: '商店', enabled: true, visible: true },
++        entries: [
++            { action: 'outing', label: '外出', sub: '', enabled: true, visible: true },
++            { action: 'canteen', label: '食堂', sub: '', enabled: true, visible: true },
++            { action: 'summer', label: '夏訓', sub: '', enabled: true, visible: true },
++            { action: 'ledger', label: '學識帳本', sub: '', enabled: true, visible: true },
++        ],
++        mood: { id: 'GOOD', label: '心情佳' },
++        goalLines: [{ kind: 'goal', text: '期中前　智力達 B　還剩 8 回合' }, { kind: 'summer', text: '夏訓還剩 3 回合' }],
++        mobile: mobile(mentorCount),
++        ...patch,
++    };
++}
++
++function inputOf(ex: AcademySessionExtra): AcademySessionInput {
++    return { seasonNo: 2, currentWeek: 1, mentorName: '郭嘉', dialogue: '今日想練武，師兄可願陪我？', canTrain: ex.courses.some((c) => c.selected), canRest: true, extra: ex };
++}
++
++function build(w: number, h: number, ex: AcademySessionExtra, menuOpen = false, hidePanel = false) {
++    const input = inputOf(ex);
++    const view = academySessionPageView(input, NO_I18N);
++    return academyMobileScreen(w, h, view, ex, ex.mobile!, { left: 0, right: 0, top: 0, bottom: 0 }, { art: ART, lookup: NO_I18N, menuOpen, hidePanel });
++}
++
++function overlap(a: MobileRegion, b: MobileRegion): boolean {
++    const x = Math.min(a.rect.x + a.rect.w, b.rect.x + b.rect.w) - Math.max(a.rect.x, b.rect.x);
++    const y = Math.min(a.rect.y + a.rect.h, b.rect.y + b.rect.h) - Math.max(a.rect.y, b.rect.y);
++    return x > 0.5 && y > 0.5;
++}
++
++
++import { academyMobileToastRect, kinsokuWrap } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
++import { courseRoster, mentorRingLit } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
++import { startTapTooSoon } from '../assets/scripts/ui/coreux/AcademyTrainDock';
++import { burstConfig, burstNumbers, burstStage, burstStarTrail, burstMentorTagAt } from '../assets/scripts/ui/coreux/AcademyBurstTimeline';
++
++const INSETS = { left: 0, right: 0, top: 47, bottom: 34 };
++
++function screenWith(selected: AcademyStatKey | null, data: AcademyMobileData) {
++    const ex = extra(selected, 5, { mobile: data });
++    const input = inputOf(ex);
++    return academyMobileScreen(390, 844, academySessionPageView(input, NO_I18N), ex, data, INSETS, { art: ART, lookup: NO_I18N, menuOpen: false, hidePanel: false });
++}
++
++export function createAcademyRound1228Suite(): TestSuite {
++    const suite = new TestSuite('AcademyRound1228 (本課教官、開始上課、快訊、爆發)');
++
++    suite.test('五門課各選一次：右側只列本課參與者；沒人參與整排不畫', () => {
++        const data = mobile(4);
++        for (const stat of STATS) {
++            const expected = data.courses.find((c) => c.stat === stat)!.mentors.map((m) => m.id).sort().join();
++            assert.equals(courseRoster(data, stat).map((m) => m.id).sort().join(), expected);
++            const screen = screenWith(stat, data);
++            assert.equals(screen.regions.some((r) => r.name === 'heads'), expected !== '');
++        }
++        assert.equals(courseRoster(data, null).length, 0);
++    });
++
++    suite.test('不擅長（引擎不給爆發）就算友情滿也不亮彩圈', () => {
++        assert.isTrue(!mentorRingLit({ burst: false }));
++        const data = mobile(1);
++        data.mentors[0].bond = 100;
++        data.mentors[0].specialty = null;
++        const stat = data.mentors[0].stat;
++        assert.isTrue(!mentorRingLit(courseRoster(data, stat)[0]));
++        assert.equals(screenWith(stat, data).fx.filter((f) => f.key.indexOf('col:') === 0).length, 0);
++    });
++
++    suite.test('選課後 0.25 秒內的第二下不算開始', () => {
++        assert.isTrue(startTapTooSoon(1100, 1000));
++        assert.isTrue(startTapTooSoon(1249, 1000));
++        assert.isTrue(!startTapTooSoon(1250, 1000));
++        assert.isTrue(!startTapTooSoon(1000, 0));
++    });
++
++    suite.test('390x844 含安全區：快訊、右側教官、圓鈕、提示、功能列互不重疊', () => {
++        const screen = screenWith('str', mobile(5));
++        const toast = { name: 'toast', rect: academyMobileToastRect(screen.frame) } as MobileRegion;
++        const bottom = screen.regions.filter((r) => /^(course\d|menu|shop|rest|decide|tapAgain|fail|burst)$/.test(r.name));
++        for (const r of bottom) assert.isTrue(!overlap(toast, r), 'toast x ' + r.name);
++        const dock = screen.regions.filter((r) => /^(course\d|menu|shop|rest|decide|tapAgain)$/.test(r.name));
++        for (let i = 0; i < dock.length; i++) for (let j = i + 1; j < dock.length; j++) assert.isTrue(!overlap(dock[i], dock[j]), dock[i].name + ' x ' + dock[j].name);
++        const heads = screen.regions.find((r) => r.name === 'heads');
++        if (heads) for (const r of dock) assert.isTrue(!overlap(heads, r), 'heads x ' + r.name);
++        const start = screen.regions.find((r) => r.name === 'decide')!.rect;
++        assert.isTrue(start.x + start.w >= screen.frame.safe.x + screen.frame.safe.w - 8);
++    });
++
++    suite.test('結算斷行不讓收尾括號落在行首', () => {
++        const text = kinsokuWrap('紀事：重大共鳴：名師與專屬機制達成大共鳴（1）', 14, 14 * 21);
++        assert.isTrue(text.split('\n').every((line) => !/^[）」』，。；：、！？]/.test(line)));
++    });
++
++    suite.test('爆發 1～8 位都在固定時長內走完（5 位也一樣）', () => {
++        assert.equals(burstConfig(5).dur, 4.45);
++        for (let n = 1; n <= 8; n++) {
++            for (const [w, h] of [[390, 844], [844, 390]]) {
++                const cfg = burstConfig(n);
++                const stage = burstStage(w, h, n);
++                assert.isTrue(cfg.dur <= 4.5 && cfg.booms.every((b) => b + cfg.fly < cfg.dur) && cfg.show < cfg.dur);
++                assert.isTrue(burstNumbers(cfg, stage, 19).length > 0);
++                assert.isTrue(burstMentorTagAt(cfg, stage, cfg.dur).visible);
++            }
++        }
++    });
++
++    suite.test('橫拿星星拖尾在大頭飛出前就看得到；直拿沒有', () => {
++        const cfg = burstConfig(3);
++        assert.isTrue(burstStarTrail(cfg, burstStage(844, 390, 3), 0, cfg.booms[0] - 0.1).length > 0);
++        assert.equals(burstStarTrail(cfg, burstStage(390, 844, 3), 0, cfg.booms[0]).length, 0);
++    });
++
++    return suite;
++}
+diff --git a/tests/AcademyWideSession1226.test.ts b/tests/AcademyWideSession1226.test.ts
+index 0dd951efb..34cf46bdc 100644
+--- a/tests/AcademyWideSession1226.test.ts
++++ b/tests/AcademyWideSession1226.test.ts
+@@ -229,8 +229,9 @@ export function createAcademyWideSession1226Suite(): TestSuite {
+         assert.equals('train', named(s, 'SessionCourse0').action, '再點選中課＝修習');
+         assert.equals('canteen', named(s, 'WideDish').action);
+         assert.isTrue(s.items.some((i) => i.k === 'text' && i.text === '精力 +2'), '菜色效果字');
+-        for (const a of ['course:lea', 'rest', 'shop', 'canteen', 'train']) page.press(a);
+-        assert.equals('course:lea,rest,shop,canteen,train', page.acts.join(','));
++        // 換課排最後：選課後 0.25 秒內的第二下不算開始
++        for (const a of ['rest', 'shop', 'canteen', 'train', 'course:lea']) page.press(a);
++        assert.equals('rest,shop,canteen,train,course:lea', page.acts.join(','));
+         page.press('menu');
+         each((tag, w, h, insets, css) => {
+             const m = page.screen(w, h, insets);
+diff --git a/tests/BuildOrDiscard.test.ts b/tests/BuildOrDiscard.test.ts
+new file mode 100644
+index 000000000..d7718e58f
+--- /dev/null
++++ b/tests/BuildOrDiscard.test.ts
+@@ -0,0 +1,31 @@
++import { assert, TestSuite } from './TestRunner';
++import { buildOrDiscard } from '../assets/scripts/core/utils/BuildOrDiscard';
++
++export function createBuildOrDiscardSuite(): TestSuite {
++    const suite = new TestSuite('BuildOrDiscard 建頁失敗清掉半成品');
++    const node = () => ({ active: true, destroyed: false, destroy() { this.destroyed = true; } });
++
++    suite.test('丟例外時只清掉這次新掛的節點，例外照丟', () => {
++        const old = node();
++        const half = node();
++        const children = [old];
++        let message = '';
++        try {
++            buildOrDiscard({ children }, () => { children.push(half); throw new Error('boom'); });
++        } catch (error) {
++            message = (error as Error).message;
++        }
++        assert.equals(message, 'boom');
++        assert.isTrue(half.destroyed && !half.active);
++        assert.isTrue(!old.destroyed && old.active);
++    });
++
++    suite.test('成功時不動任何節點，回傳建好的值', () => {
++        const page = node();
++        const children: ReturnType<typeof node>[] = [];
++        assert.equals(buildOrDiscard({ children }, () => { children.push(page); return 7; }), 7);
++        assert.isTrue(!page.destroyed && page.active);
++    });
++
++    return suite;
++}
+diff --git a/tests/GraphicsSmallBuffer.test.ts b/tests/GraphicsSmallBuffer.test.ts
+index 9c95f9319..503ddade4 100644
+--- a/tests/GraphicsSmallBuffer.test.ts
++++ b/tests/GraphicsSmallBuffer.test.ts
+@@ -97,6 +97,14 @@ export function createGraphicsSmallBufferSuite(): TestSuite {
+         return engine;
+     };
+ 
++    suite.test('拿不到 getRenderDataList（引擎屬性被改名）就走引擎原版，不開小緩衝', () => {
++        const g = new (installed().Graphics)();
++        (g as any).impl = {};
++        g.activeSubModel(0);
++        assert.equals(1, g.originalActivations);
++        assert.equals(0, g.model.subModels.length);
++    });
++
+     suite.test('小圖形只開 1024 點／1536 索引；剛好滿不放大', () => {
+         const g = new (installed().Graphics)();
+         g.list = [renderData(4, 6)];
+diff --git a/tests/SupportCourseStation.test.ts b/tests/SupportCourseStation.test.ts
+index 212ec8195..7eb318f46 100644
+--- a/tests/SupportCourseStation.test.ts
++++ b/tests/SupportCourseStation.test.ts
+@@ -112,12 +112,12 @@ export function createSupportCourseStationSuite(): TestSuite {
+         assert.equals(expected, stationAcademyCourses(s)[hit.stat].bonusPct, '單人站課總加成＝基值');
+     });
+ 
+-    suite.test('支援卡站在非得意課：基值只算一半（offSpecialtyPct 50）', () => {
++    suite.test('支援卡站在非得意課：不給專長加成（offSpecialtyPct 0）', () => {
+         const base = supportTrainPct({ rarity: 'R', mult: 1 }, 1, DEFAULT_SUPPORT_RULES);
+         const s = seedPlacing('int', 'SUP_WU', (seed) => withSupports(seed, [{ cardId: 'SUP_WU', focus: '武' }]));
+         const hit = supportOn(s, 'SUP_WU')!;
+         assert.equals(false, hit.mentor.isSpecialty);
+-        assert.equals(Math.floor(base * 50 / 100), hit.mentor.bonusPct);
++        assert.equals(0, hit.mentor.bonusPct);
+     });
+ 
+     suite.test('同堂羈絆：支援卡 ＝ floor(7 ×（1 ＋ 卡 bondGain%）)，不乘教官的 specialtyBondMultiplier', () => {
