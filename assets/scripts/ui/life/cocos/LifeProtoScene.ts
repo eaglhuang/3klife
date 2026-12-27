@@ -3599,7 +3599,7 @@ export class LifeProtoScene extends Component {
             this.longArt?.plateRects() ?? []);
         const fontSize = Math.max(18, Math.round(d * 0.3));
         const spots = placeStreetCrowd({
-            count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid,
+            count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid, named: portrait ? residents : 0, // 橫拿路面點較密，名字落在兩排之間的空隙
             view: { x: (-this.w / 2 - pan) / k, w: this.w / k }, points: roadSpots(portrait, worldW, this.h),
         });
         const roam = d * CROWD_ROAM_REL;
@@ -3648,7 +3648,11 @@ export class LifeProtoScene extends Component {
     private motionField(): ReturnType<typeof streetMotionField> {
         const field = streetMotionField(this.layout, this.w, this.h, this.panX, this.camK());
         // 直拿大頭比全身寬：走動、聊天的間距改用大頭算
-        if (this.isStreetPortrait() && this.isBigHeadStreet()) field.bodyW = () => bigHeadSize(this.h) * PORTRAIT_HEAD_GAP_REL;
+        if (this.isStreetPortrait() && this.isBigHeadStreet()) {
+            field.bodyW = () => bigHeadSize(this.h) * PORTRAIT_HEAD_GAP_REL;
+            const band = this.feetBand(this.streetWorldW());
+            if (band) field.depth = band.top - band.bottom - 1; // 前後兩排錯開的兩人不算擠，進街不必走開
+        }
         return field;
     }
 

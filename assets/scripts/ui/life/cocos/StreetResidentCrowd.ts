@@ -72,10 +72,11 @@ export class StreetResidentCrowd {
         node.layer = Layers.Enum.UI_2D;
         node.addComponent(UITransform);
         root.addChild(node);
-        node.setPosition(0, -d * 0.5, 0);
         const label = node.addComponent(Label);
         label.fontSize = Math.max(18, Math.round(d * 0.3));
         label.lineHeight = label.fontSize + 4;
+        // 整行掛在圓框下緣外，不壓下巴
+        node.setPosition(0, -d * 0.5 - label.lineHeight / 2, 0);
         label.color = new Color(255, 248, 230, 255);
         label.enableOutline = true;
         label.outlineColor = new Color(40, 26, 14, 255);

@@ -50,6 +50,8 @@ export interface MotionField {
     y1: number;
     /** 某個腳位的身寬 */
     bodyW: (footY: number) => number;
+    /** 腳位前後差到這麼多就不算擠（上下完全錯開）；沒給只看左右 */
+    depth?: number;
     /** 店門口的 x */
     doors: readonly number[];
     /** 目前畫面看得到的左右界 */
@@ -121,6 +123,7 @@ function claimOf(p: MotionPerson): { x: number; y: number } {
 
 /** 兩點之間扣掉一個身寬後的餘裕；負數＝太擠 */
 export function clearance(field: MotionField, ax: number, ay: number, bx: number, by: number): number {
+    if (field.depth !== undefined && Math.abs(ay - by) >= field.depth) return Math.abs(ax - bx);
     return Math.abs(ax - bx) - (field.bodyW(ay) + field.bodyW(by)) / 2;
 }
 

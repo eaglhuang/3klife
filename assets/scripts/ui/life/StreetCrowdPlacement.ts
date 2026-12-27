@@ -21,6 +21,8 @@ export interface CrowdInput {
     /** 路面點（世界座標的腳底，見 roadSpots），排前面的優先 */
     points: readonly CrowdSpot[];
     avoid: readonly TalkRect[];
+    /** 前幾位掛名字牌（街坊）：名字整行在圓框下方，佔位往下多留 */
+    named?: number;
 }
 
 /** 長街底圖（2048×768，左下為原點）上的石板路面點。直版：開場那一屏的空地在前，中央大道在後（要滑過去）。 */
@@ -77,9 +79,9 @@ const GAP = 4;
 const NAME_CHARS = 4;
 
 /** 一個人在 (x, footY) 佔的框（含名字牌與走動量） */
-export function crowdBox(x: number, footY: number, d: number, fontSize: number): TalkRect {
+export function crowdBox(x: number, footY: number, d: number, fontSize: number, named = false): TalkRect {
     const w = Math.max(d, fontSize * NAME_CHARS) + d * CROWD_ROAM_REL * 2;
-    const under = (fontSize + 4) / 2;
+    const under = named ? fontSize + 4 : (fontSize + 4) / 2;
     return { x: x - w / 2, y: footY - under, w, h: under + d * (1 + HOP_REL) };
 }
 
@@ -96,7 +98,7 @@ export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
     const taken: TalkRect[] = [];
     for (const c of cands) {
         if (out.length >= i.count) break;
-        const box = crowdBox(c.x, c.y, i.d, i.fontSize);
+        const box = crowdBox(c.x, c.y, i.d, i.fontSize, out.length < (i.named ?? 0));
         if (i.avoid.some((r) => hits(box, r, 0)) || taken.some((r) => hits(box, r, GAP))) continue;
         taken.push(box);
         out.push({ x: c.x, y: c.y });
