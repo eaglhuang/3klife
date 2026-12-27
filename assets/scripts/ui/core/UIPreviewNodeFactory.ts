@@ -388,6 +388,9 @@ export class UIPreviewNodeFactory {
             return;
         }
 
+        if ((slot as any)?.loadOnShow
+            && this.styleBuilder.deferArt?.(node, spec.skinSlot, () => this.buildImage(node, spec))) return;
+
         const frame = await this.skinResolver.getSpriteFrame(spec.skinSlot);
 
         if (!frame) {

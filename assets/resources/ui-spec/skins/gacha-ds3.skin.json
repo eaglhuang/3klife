@@ -12,7 +12,7 @@
     },
     "auto.gacha-ds3.gachads3_body_background": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_bg/recruit_bg",
+      "path": "sprites/ui_bg/recruit_bg", "loadOnShow": true,
       "expectedWidth": 1920,
       "expectedHeight": 1080
     },

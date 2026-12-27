@@ -587,6 +587,7 @@ import { delegateSchedule } from '../../core/systems/AutoNurture';
 import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRankingManager';
 import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
 
+import { mountUiLoading } from '../kit/UiStatus';
 import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
 import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyShopPanels } from './lobby/LobbyShopPanels';
@@ -1335,6 +1336,8 @@ export class LobbyScene extends Component {
             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
             { id: 'JobChange', run: () => this._mountJobChange() },
             { id: 'Domestic', run: () => this._mountDomestic() },
+            { id: 'SpiritFamilyOverview', uiId: UIID.SpiritFamilyOverview, demandOnly: true, run: () => this._mountMirrorOnDemand(() => this._mountSpiritFamilyOverviewOnDemand()) },
+            { id: 'BloodlineMirrorLoading', uiId: UIID.BloodlineMirrorLoading, demandOnly: true, run: () => this._mountMirrorOnDemand(() => this._mountBloodlineMirrorLoadingOnDemand()) },
             { id: 'RecruitHall', run: () => this._loadHeroPoolIds() },
             { id: 'RivalDiplomacy', run: () => this._mountRivalDiplomacy() },
             { id: 'JournalHub', run: () => this._mountJournalHub() },
@@ -10184,14 +10187,6 @@ export class LobbyScene extends Component {
         });
         this._refreshWalletPreviewState();
 
-        this._spiritFamilyOverviewHost = await this._mountPreviewScreenHost('SpiritFamilyOverviewHost', 'bloodline-mirror-loading-screen', [
-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
-        ]);
-
-        this._bloodlineMirrorLoadingHost = await this._mountPreviewScreenHost('BloodlineMirrorLoadingHost', 'bloodline-mirror-loading-screen', [
-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
-        ]);
-
         this._bloodlineMirrorAwakeningHost = await this._mountPreviewScreenHost('BloodlineMirrorAwakeningHost', 'bloodline-mirror-awakening-screen', [
             { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
         ]);
@@ -10205,16 +10200,51 @@ export class LobbyScene extends Component {
         ]);
 
         // Rotation while a mirror page is open (or before it is shown): rebuild in place and restore its runtime texts
-        for (const host of [this._spiritFamilyOverviewHost, this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
+        for (const host of [this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
             if (!host) continue;
-            host.rebuildWhileHidden = true;
-            rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
+            this._watchMirrorRotation(host);
+            // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
+            startMirrorAmbientMotion(host);
         }
+    }
 
-        // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
-        for (const host of [this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
-            if (host) startMirrorAmbientMotion(host);
+    private _watchMirrorRotation(host: UIScreenPreviewHost): void {
+        host.rebuildWhileHidden = true;
+        rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
+    }
+
+    /** 兩個命鏡版面帶整張秋景底圖，點開才掛；掛的期間擋住點擊並顯示載入 */
+    private async _mountMirrorOnDemand(mount: () => Promise<void>): Promise<void> {
+        const cover = mountUiLoading(this.node, {
+            scope: 'screen', delayMs: 0,
+            state: { kind: 'loading', text: { key: 'ui.loading', zhTW: '載入中...' } },
+        }, () => undefined);
+        try {
+            await mount();
+        } finally {
+            cover.destroy();
         }
+    }
+
+    private async _mountSpiritFamilyOverviewOnDemand(): Promise<void> {
+        const host = await this._mountPreviewScreenHost('SpiritFamilyOverviewHost', 'bloodline-mirror-loading-screen', [
+            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+        ]);
+        if (!this.node?.isValid) return;
+        this._spiritFamilyOverviewHost = host;
+        this._watchMirrorRotation(host);
+        this._registerOwnedUi(UIID.SpiritFamilyOverview, this._createSpiritFamilyOverviewController());
+    }
+
+    private async _mountBloodlineMirrorLoadingOnDemand(): Promise<void> {
+        const host = await this._mountPreviewScreenHost('BloodlineMirrorLoadingHost', 'bloodline-mirror-loading-screen', [
+            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+        ]);
+        if (!this.node?.isValid) return;
+        this._bloodlineMirrorLoadingHost = host;
+        this._watchMirrorRotation(host);
+        startMirrorAmbientMotion(host);
+        this._registerOwnedUi(UIID.BloodlineMirrorLoading, this._createPreviewScreenController(host, 'bloodline-mirror-loading-screen'));
     }
 
     private async _mountEliteTroopCodexPanel(): Promise<void> {
@@ -10884,8 +10914,6 @@ export class LobbyScene extends Component {
             this._applyGachaFlowPresentation(this._gachaHost, true);
             this._refreshWalletPreviewState();
         });
-        const spiritFamilyOverviewController = this._createSpiritFamilyOverviewController();
-        const bloodlineMirrorLoadingController = this._createPreviewScreenController(this._bloodlineMirrorLoadingHost, 'bloodline-mirror-loading-screen');
         const bloodlineMirrorAwakeningController = this._createPreviewScreenController(this._bloodlineMirrorAwakeningHost, 'bloodline-mirror-awakening-screen');
         const bloodlineMirrorAscensionController = this._createPreviewScreenController(this._bloodlineMirrorAscensionHost, 'bloodline-mirror-ascension-screen');
         const bloodlineMirrorUnownedController = this._createPreviewScreenController(this._bloodlineMirrorUnownedHost, 'bloodline-mirror-unowned-screen');
@@ -10896,8 +10924,6 @@ export class LobbyScene extends Component {
         this._registerOwnedUi(UIID.ShopMain, shopMainController);
         this._registerOwnedUi(UIID.GachaMain, gachaController);
         this._registerOwnedUi(UIID.Gacha, gachaController);
-        this._registerOwnedUi(UIID.SpiritFamilyOverview, spiritFamilyOverviewController);
-        this._registerOwnedUi(UIID.BloodlineMirrorLoading, bloodlineMirrorLoadingController);
         this._registerOwnedUi(UIID.BloodlineMirrorAwakening, bloodlineMirrorAwakeningController);
         this._registerOwnedUi(UIID.BloodlineMirrorAscension, bloodlineMirrorAscensionController);
         this._registerOwnedUi(UIID.BloodlineMirrorUnowned, bloodlineMirrorUnownedController);

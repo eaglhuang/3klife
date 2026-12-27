@@ -143,7 +143,12 @@ export class UIPreviewBuilder extends Component {
             await this._preloadFonts(skin);
             // G3: 並行預載所有 sprite slot，避免 buildScreen 內逐一等待（160ms → 30ms）
             // Unity 對照：Resources.LoadAll<Sprite>() 批載
-            await this.skinResolver.preloadSlots(Object.keys(skin.slots));
+            const hidden = host.activeInHierarchy === false;
+            this._artHost = host;
+            this._deferredArt = [];
+            this.styleBuilder.deferArt = (node, _slot, apply) => this._deferArtUntilShown(node, apply);
+            await this.skinResolver.preloadSlots(Object.keys(skin.slots)
+                .filter((id) => !(hidden && (skin.slots[id] as { loadOnShow?: boolean }).loadOnShow)));
             if (!isBuildHostAlive(host)) return this._abortedBuild(layout);
         }
         if (i18n)   { this.i18nStrings = i18n; }
@@ -951,6 +956,28 @@ export class UIPreviewBuilder extends Component {
         // 全螢幕背景圖的畫面啟用時，底下的畫面不必再渲染（PROG-2-9802）
         if (backdrop.occludeUnderlay) enableUnderlayOcclusion(host);
         await load();
+    }
+
+    private _artHost: Node | null = null;
+    private _deferredArt: Array<() => void> = [];
+    private _artShownListener: (() => void) | null = null;
+
+    /** 畫面沒顯示時記下「怎麼套圖」，第一次看得到才套 */
+    private _deferArtUntilShown(node: Node, apply: () => Promise<unknown>): boolean {
+        const host = this._artHost;
+        if (!host || host.activeInHierarchy !== false) return false;
+        this._deferredArt.push(() => { if (node.isValid !== false) void apply(); });
+        if (!this._artShownListener) {
+            const onShown = (): void => {
+                if (!host.activeInHierarchy) return;
+                host.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
+                this._artShownListener = null;
+                this._deferredArt.splice(0).forEach((run) => run());
+            };
+            this._artShownListener = onShown;
+            host.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
+        }
+        return true;
     }
 
     private readonly _pendingBackdrops = new Map<Node, () => void>();

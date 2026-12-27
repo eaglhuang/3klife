@@ -16,6 +16,8 @@ export interface LobbyMountEntry {
     id: string;
     /** 此項建好後會註冊的 UIID；玩家 open 該 UIID 時若尚未建好，由 UIManager 呼叫 demand 補建 */
     uiId?: string;
+    /** 只在玩家點到時才建：背景排程跳過，也不算進度與「全部建完」 */
+    demandOnly?: boolean;
     run: () => Promise<void>;
 }
 
@@ -95,8 +97,8 @@ export class LobbyMountScheduler {
         this._settled = new Promise<void>((resolve) => { this._settledResolve = resolve; });
     }
 
-    get total(): number { return this._entries.length; }
-    get completed(): number { return this._done.size; }
+    get total(): number { return this._entries.filter((e) => !e.demandOnly).length; }
+    get completed(): number { return this._entries.filter((e) => !e.demandOnly && this._done.has(e.id)).length; }
     get cancelled(): boolean { return this._cancelled; }
     /** 依 UIID 找排程項目 id；沒有對應回傳 null */
     idForUi(uiId: string): string | null { return this._entries.find((e) => e.uiId === uiId)?.id ?? null; }
@@ -126,8 +128,10 @@ export class LobbyMountScheduler {
                 await entry.run();
             } finally {
                 this._done.add(entry.id);
-                this._onProgress?.(this._done.size, this._entries.length);
-                if (this._done.size >= this._entries.length) this._settledResolve?.();
+                if (!entry.demandOnly) {
+                    this._onProgress?.(this.completed, this.total);
+                    if (this.completed >= this.total) this._settledResolve?.();
+                }
             }
         })();
         this._runs.set(entry.id, p);
@@ -143,7 +147,7 @@ export class LobbyMountScheduler {
         let first = true;
         for (const entry of this._entries) {
             if (this._cancelled) return;
-            if (this._runs.has(entry.id)) continue; // 玩家已點開、補建中或已完成
+            if (entry.demandOnly || this._runs.has(entry.id)) continue; // 玩家已點開、補建中或已完成
             if (!first) {
                 if (!hot.has(entry.id)) {
                     await this._waitForQuiet();
