@@ -4330,12 +4330,24 @@ export class LifeProtoScene extends Component {
             ...this.encounterSilverPort(),
         });
         if (applied.silver !== 0) this.refreshWalletHud();
-        // 只顯示真的套用的數值；好感、心情目前沒有現成的顯示鍵，不顯示
+        // 只顯示真的套用的數值（實際變化量，非零才顯示）
         const parts: string[] = [];
         if (applied.silver > 0) parts.push(this.tr('ui.mission.reward.silver', '銀兩 +{0}', String(applied.silver)));
         else if (applied.silver < 0) parts.push(this.tr('ui.mission.cost.silver', '銀兩 -{0}', String(-applied.silver)));
         if (applied.energy !== 0 && applied.energyFrom !== null && applied.energyTo !== null) {
             parts.push(this.tr('ui.academy.flow.settle.energy', '精力 {0} → {1}', String(applied.energyFrom), String(applied.energyTo)));
+        }
+        if (applied.friend !== 0) {
+            const d = applied.friend > 0 ? `+${applied.friend}` : `${applied.friend}`;
+            parts.push(this.tr('life.throw.feedback.friend', '好感 {0}', d));
+        }
+        if (applied.moodA !== 0) {
+            const d = applied.moodA > 0 ? `+${applied.moodA}` : `${applied.moodA}`;
+            parts.push(this.tr('life.throw.feedback.mood', '{0}心情 {1}', this.nameOf(a.id), d));
+        }
+        if (applied.moodT !== 0 && target) {
+            const d = applied.moodT > 0 ? `+${applied.moodT}` : `${applied.moodT}`;
+            parts.push(this.tr('life.throw.feedback.mood', '{0}心情 {1}', this.nameOf(target.id), d));
         }
         if (parts.length > 0) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${parts.join('　')}`, duration: 2.0 });
         if (applied.unapplied.length > 0) UCUFLogger.info(LogCategory.UI, `[life-throw] unapplied ${JSON.stringify(applied.unapplied)}`);

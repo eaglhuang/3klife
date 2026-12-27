@@ -1,0 +1,7 @@
+{
+  "task": "1228-life-throw-feedback",
+  "requests": [
+    { "key": "life.throw.feedback.friend", "zhTW": "好感 {0}", "screen": "丟擲結果提示", "maxWidth": 200, "note": "丟擲扣銀事件的好感回饋；只在好感實際套用成功（變化量非零）時顯示；{0} 為帶正負號的變化量" },
+    { "key": "life.throw.feedback.mood", "zhTW": "{0}心情 {1}", "screen": "丟擲結果提示", "maxWidth": 200, "note": "丟擲扣銀事件的心情回饋；只在心情實際套用成功時顯示；{0} 為角色名，{1} 為帶正負號的變化量" }
+  ]
+}

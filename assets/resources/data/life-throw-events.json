@@ -1757,7 +1757,7 @@
       "cooldownSlots": 7,
       "lines": [
         {
-          "who": "T",
+          "who": "A",
           "key": "life.throw.hos.stomp.l1"
         }
       ],
@@ -2752,10 +2752,6 @@
       ],
       "effects": [
         {
-          "t": "silver",
-          "d": -15
-        },
-        {
           "t": "mood",
           "who": "A",
           "d": -1
@@ -2920,12 +2916,7 @@
           "key": "life.throw.tav.bill.l1"
         }
       ],
-      "effects": [
-        {
-          "t": "silver",
-          "d": -10
-        }
-      ]
+      "effects": []
     },
     {
       "id": "thr.fb",
@@ -3215,10 +3206,6 @@
         }
       ],
       "effects": [
-        {
-          "t": "silver",
-          "d": -20
-        },
         {
           "t": "match",
           "stage": "blind",
@@ -4955,10 +4942,6 @@
       ],
       "effects": [
         {
-          "t": "silver",
-          "d": -10
-        },
-        {
           "t": "mood",
           "who": "A",
           "d": -1
@@ -5072,7 +5055,7 @@
       "cooldownSlots": 7,
       "lines": [
         {
-          "who": "N",
+          "who": "A",
           "key": "life.throw.mns.dog.l1"
         }
       ],
