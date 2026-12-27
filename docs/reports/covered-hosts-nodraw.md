@@ -25,3 +25,6 @@ CityHubHost／LeadSelectHost／DeckSelectHost 在「整頁子頁開著」或「�
 
 ## 附：life/skill-art 52 張
 新版已處理：`78f2d3076` 起這些圖記在 `LifeStreet` 借用範圍（`art.hold`），大街 `onDestroy` 時 `dispose()`。52MB 是在 v64 量到的；新版是否真的降下來要等建置包。沒有另出補丁。
+
+## 追查：有沒有別人改這三個宿主的 UIOpacity
+查過沒有（cloud/stack-1230-a 71293c9a9）：淡入淡出只套在別的元件；這三個畫面的版面檔沒有 opacity／transition。限讀碼與名稱搜尋。之後補丁不帶 .meta。
