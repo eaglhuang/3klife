@@ -75,6 +75,23 @@ export function createLifeRingMenuSuite(): TestSuite {
         }
     });
 
+    suite.test('人在中間：按鈕左右對稱圍著他（含名牌與左右旁人）；靠邊才偏向內側', () => {
+        const area = { x: -422, y: -133, w: 844, h: 273 };
+        const head = { x: 0, y: 0, r: 25 };
+        const name = { x: -33, y: -55, w: 65, h: 30 };
+        for (const count of [3, 4, 6]) for (const heads of [[], [{ x: -130, y: 0, r: 25 }]]) {
+            const { d, buttons } = ringLayout({ head, area, keepOut: [name], keepOutCircles: heads, count, unit: 1, maxR: 100 });
+            assert.equals(count, buttons.length);
+            for (const b of buttons) {
+                assert.isTrue(buttons.some((o) => Math.abs(o.x + b.x) < 1e-6 && Math.abs(o.y - b.y) < 1e-6), `${count} 顆不對稱`);
+                assert.isTrue(!heads.some((h) => circlesHit({ x: b.x, y: b.y, r: d / 2 }, h)), '壓到頭');
+            }
+        }
+        const edge = ringLayout({ head: { x: -395, y: 0, r: 25 }, area, keepOut: [], count: 6, unit: 1 });
+        assert.equals(6, edge.buttons.length);
+        assert.isTrue(edge.buttons.reduce((sum, b) => sum + b.x, 0) / 6 > -395, '靠左邊應偏右');
+    });
+
     suite.test('避開台詞泡泡與跳過鈕', () => {
         for (const [w, h] of [[390, 844], [844, 390]]) {
             const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };

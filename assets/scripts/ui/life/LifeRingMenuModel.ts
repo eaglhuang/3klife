@@ -59,7 +59,27 @@ export function circleInside(c: RingCircle, a: RingRect): boolean {
     return c.x - c.r >= a.x && c.x + c.r <= a.x + a.w && c.y - c.r >= a.y && c.y + c.r <= a.y + a.h;
 }
 
-/** 頭的周圍排一圈：先朝上，靠邊就轉向畫面內側；擺不下就加大半徑 */
+/** 左右兩側鏡像排開時，整列往上（下）抬的角度（度） */
+const MIRROR_LIFT_DEG = [0, 10, -10, 20, -20, 30, -30, 40, 50, 60];
+
+/** 同一半徑的左右對稱排法（角度，弧度，由左到右）：先朝上的弧，再左右兩側各半（奇數多的一顆放頭頂） */
+function mirrored(count: number, step: number): number[][] {
+    const out: number[][] = [];
+    const top: number[] = [];
+    for (let n = 0; n < count; n++) top.push(Math.PI / 2 + ((count - 1) / 2 - n) * step);
+    out.push(top);
+    const k = Math.floor(count / 2);
+    for (const deg of MIRROR_LIFT_DEG) {
+        const right: number[] = [];
+        for (let j = 0; j < k; j++) right.push((j - (k - 1) / 2) * step + (deg * Math.PI) / 180);
+        const all = right.map((a) => Math.PI - a).reverse();
+        if (count % 2 === 1) all.push(Math.PI / 2);
+        out.push(all.concat(right));
+    }
+    return out;
+}
+
+/** 頭的周圍排一圈：人在中間時左右對稱圍著他，靠邊才轉向畫面內側；擺不下就加大半徑 */
 export function ringLayout(i: RingInput): RingLayout {
     const d = RING_D_CSS * i.unit;
     const gap = RING_GAP_CSS * i.unit;
@@ -72,7 +92,24 @@ export function ringLayout(i: RingInput): RingLayout {
     const min = i.head.r + d / 2 + gap;
     // 先在 maxR 內找；畫面邊緣擺不下時放寬到原本的半徑範圍（寧可遠一點，也不蓋到別的東西）
     const reach = min + d * 2.5;
+    const place = (radius: number, angles: number[]): RingPoint[] | null => {
+        const buttons: RingPoint[] = [];
+        for (const a of angles) {
+            const p = { x: i.head.x + radius * Math.cos(a), y: i.head.y + radius * Math.sin(a) };
+            if (!free(p, buttons)) return null;
+            buttons.push(p);
+        }
+        return buttons;
+    };
     for (const far of [Math.min(reach, i.maxR ?? Infinity), reach]) {
+        // 先找左右對稱的排法，全部半徑都不行才轉向
+        for (let radius = min; radius <= far; radius += 6 * i.unit) {
+            const step = 2 * Math.asin(Math.min(1, (d + gap) / (2 * radius)));
+            for (const angles of mirrored(i.count, step)) {
+                const buttons = place(radius, angles);
+                if (buttons) return { d, buttons };
+            }
+        }
         for (let radius = min; radius <= far; radius += 6 * i.unit) {
             const step = 2 * Math.asin(Math.min(1, (d + gap) / (2 * radius)));
             if (i.count * step > Math.PI * 2) continue;
