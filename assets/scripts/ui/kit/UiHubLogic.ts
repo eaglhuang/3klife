@@ -25,7 +25,8 @@ export const NURTURE_HUB_LAYOUT = {
     landscapeAspect: 340 / 375,
     /** 段內位置（312 高裡的 px） */
     signY: 80,
-    feetY: 276,
+    /** 腳位離段底 84（312 高裡），高於直拿月門收矮後的牆（約 75）＋留白，人物站在牆前不被吃掉 */
+    feetY: 228,
     /** 橫拿腳位離底欄上緣的距離（css px，腳落在底欄之上） */
     landscapeFeetGap: 12,
     personHeight: 104,
