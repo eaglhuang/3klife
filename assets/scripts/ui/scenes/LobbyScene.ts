@@ -6381,6 +6381,8 @@ export class LobbyScene extends Component {
             seasonIndex: services().session.gameTime.currentSeason,
             hour: new Date().getHours(),
             festivalId: hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
+            // 直拿用直式圖（和殿內同一張）：橫圖被蓋住看不到，卻多佔約 11MB
+            portrait: peekOrientation() === 'portrait',
         }, config);
         this._lobbyBackdrop.apply(mainLobbyBackdropOf(theme, config));
     }
@@ -9518,6 +9520,8 @@ export class LobbyScene extends Component {
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
         this._lobbyHall?.playWorldWar(this._fastForwarding);
+        // 季末四步一次落盤：中途被關掉就停在換季剛完成的狀態，下次換季前整套補跑，不會重複發
+        const releaseSaves = session.holdSeasonSaves?.();
         // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
@@ -9550,6 +9554,7 @@ export class LobbyScene extends Component {
         }
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
+        await releaseSaves?.();
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
         this._seasonArrearsAgain = () => (report && config
             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))

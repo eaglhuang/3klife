@@ -2,6 +2,11 @@
 /** RivalText — 外交、征伐新畫面的繁中備援表；正式文字以四語系檔為準，申請檔 i18n-requests/PROG-2-12424.json 與此同值。 */
 import { uxText, type UxLookup, type UxT } from './UxText';
 
+/** 主翻譯檔還沒併入的鍵（名稱帶 PENDING，缺鍵掃描才認得是後備字） */
+const RIVAL_PENDING_TEXT = {
+    'ui.rival.ux.ally_hint': '可以求盟、交情最好的是{0}。',
+};
+
 export const RIVAL_TEXT = {
     'life.panel.backToLobby': '回大廳',
     'ui.domestic.res.gold': '黃金',
@@ -9,6 +14,7 @@ export const RIVAL_TEXT = {
     'ui.rival.ux.diplomacy': '外交',
     'ui.rival.ux.campaign': '征伐',
     'ui.rival.ux.diplomacy_sub': '上下滑，選要找誰',
+    ...RIVAL_PENDING_TEXT,
     'ui.rival.ux.info': '兵 {0}　領地 {1} 塊',
     'ui.rival.ux.info_cities': '兵 {0}　城 {1} 座',
     'ui.rival.ux.relation': '交情',

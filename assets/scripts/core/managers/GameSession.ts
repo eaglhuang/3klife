@@ -79,7 +79,7 @@ import { isAcademyRecordActive, normalizeAcademyRecord, type AcademyRecordPort, 
 import { formatSeasonLabel, GameClock, GameTimeState, SeasonAdvanceResult, SEASONS_PER_YEAR } from '../systems/GameClock';
 import { academyScoreOfGrades, type YearEndScoreInput } from '../systems/YearEndRankingService';
 import { normalizeLastCeremonyScore, normalizeYearSilverIncome, type CeremonyContext, type LastCeremonyScore } from '../systems/YearEndCeremonyRuntime';
-import { buildYearReport, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
+import { buildYearReport, yearHighlights, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
 import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally';
 import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, OPENING_TRAVEL_TARGET_ID, type CountdownState } from '../systems/CountdownManager';
 import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
@@ -9850,6 +9850,15 @@ export class GameSession implements AcademyRecordPort {
 
     /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
+        let hold = 0;
+        try {
+            return await this._advanceSeason(epochMs, () => { hold = this._holdSaves(this.seasonSaveHoldMs); });
+        } finally {
+            if (hold === this._saveHoldSeq) this._dropSaveHold();
+        }
+    }
+
+    private async _advanceSeason(epochMs: number, holdSaves: () => void): Promise<SeasonAdvancedPayload> {
         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
         if (this.isAcademyActive) throw new AcademyFrozenError();
         // 第一年新流程：秋天沒打贏黃巾、冬天沒打贏夜襲都不能往下走
@@ -9859,6 +9868,8 @@ export class GameSession implements AcademyRecordPort {
         if (this.isReworkSave()) this.syncYear1Goals();
         // 自動治理：這季還沒做內政就照建議做一次（時間推進前，算在剛結束的這一季）
         const autoDomestic = this._autoGovernance ? await this._runSuggestedDomestic() : undefined;
+        // 自動內政照舊當場存檔（中斷後不重做）；之後的強制退役、道具命令也會要求存檔，整季算完才落盤
+        holdSaves();
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
         const advance = this._clock.advanceSeason();
         this._syncMarketSellContext();
@@ -9914,10 +9925,7 @@ export class GameSession implements AcademyRecordPort {
         this._settleOpenHallAssigns(formatSeasonLabel(advance.previous));
         this._settleDeaths(deathBaseline, rosterBeforeLifecycle, advance.current.totalSeasonsElapsed);
         // 退役雙軌（SPI-01）：60 歲可主動榮譽退役；滿 65 歲仍在位的由系統強制轉教官卡
-        // 退役本身會存檔：換季做到一半不可落盤（中途關掉會只剩半季），結尾那次一起寫
-        this._midSeason = true;
-        let forcedRetirements: string[];
-        try { forcedRetirements = await this._forceRetireOverAge(); } finally { this._midSeason = false; }
+        const forcedRetirements = await this._forceRetireOverAge();
         this._settleLifeBondBirths(advance.current.totalSeasonsElapsed); // 生活圈結親生子（不靠進街）；存檔併入本次換季結尾那一次
         // 陣亡或退休的武將不再佔著內政任務格
         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
@@ -9985,6 +9993,7 @@ export class GameSession implements AcademyRecordPort {
         if (advance.yearEnded) {
             const unwed = listUnwedEligible(this._roster.getAll());
             yearReport = buildYearReport(advance.previous.currentYear, this._yearAgingEvents, unwed.map((general) => general.name || general.id), this._yearEndDefenseResult, unwed.map((general) => general.id));
+            yearReport = { ...yearReport, ...yearHighlights(advance.previous.currentYear, advance.previous.totalSeasonsElapsed, this._journal.entries, this._roster.getAll() as readonly { id: string; graduationRating?: string; graduatedSeason?: number }[]) };
             this._yearAgingEvents = [];
         }
         const comingOfAge = advance.yearEnded ? this._liveDaughters(this._tickDaughtersOneYear()) : [];
@@ -10060,6 +10069,8 @@ export class GameSession implements AcademyRecordPort {
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
         this._idleProposalHost().ensureSeason();
         const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(storyEvents.length > 0 ? { storyEvents } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+        this._dropSaveHold();
+        this._saveWanted = false;
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -10658,8 +10669,14 @@ export class GameSession implements AcademyRecordPort {
      * 欠薪扣少量忠誠；忠誠 ≤ 門檻且仍欠薪時，第一季只警告，之後每季依機率下野（轉蛋名將與主將不離開）。
      * 同一季只結算一次，重複呼叫回傳 null。傭兵由傭兵維持費負責，退役與陣亡者不領薪。
      */
-    /** 換季中途（見 advanceSeason）：save() 不落盤 */
-    private _midSeason = false;
+    /** 換季／季末步驟最多壓存檔這麼久（毫秒）：卡住時寧可存半套，也不能讓之後的進度寫不進去 */
+    public seasonSaveHoldMs = 15000;
+
+    /** 壓住存檔直到呼叫回傳的放行函式（期間有人要存過就補存一次）：中途關掉只會停在上一個完整狀態 */
+    public holdSeasonSaves(): () => Promise<void> {
+        const hold = this._holdSaves(this.seasonSaveHoldMs);
+        return () => this._releaseSaves(false, hold);
+    }
 
     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
     public seasonEndUnsettled(): boolean {
@@ -10671,10 +10688,13 @@ export class GameSession implements AcademyRecordPort {
     /** 補跑漏掉的季末步驟，順序同大廳換季；發薪以 lastSettledSeason 防重複。設定讀不到時不補，下次再試 */
     public async settleMissedSeasonEnd(api: IApiClient | null, config: SeasonPayrollConfig | null): Promise<void> {
         if (!config || !this.seasonEndUnsettled()) return;
-        await this.planSeasonEndListings();
-        await this.planSeasonEndNpcBuys(api);
-        await this.settleSeasonPayroll(config);
-        this.applySeasonEndGrainDelist(config);
+        const release = this.holdSeasonSaves();
+        try {
+            await this.planSeasonEndListings();
+            await this.planSeasonEndNpcBuys(api);
+            await this.settleSeasonPayroll(config);
+            this.applySeasonEndGrainDelist(config);
+        } finally { await release(); }
     }
 
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
@@ -11410,16 +11430,15 @@ export class GameSession implements AcademyRecordPort {
     /** 最多壓這麼久（毫秒）：結算卡住時寧可存半套，也不能讓之後的進度全部寫不進去 */
     public battleSaveHoldMs = 5000;
 
-    private _holdSaves(): number {
-        if (!battleResumeEnabled()) return this._saveHoldSeq;
+    private _holdSaves(ms: number): number {
         this._dropSaveHold();
         this._savesHeld = true;
         const hold = ++this._saveHoldSeq;
         this._saveHoldTimer = setTimeout(() => {
-            console.warn('[GameSession] 戰鬥結算超過時限，放行存檔');
+            console.warn('[GameSession] 壓住存檔超過時限，放行');
             void this._releaseSaves(!!(this._autoSave && this._save), hold)
                 .catch((error) => console.warn('[GameSession] 放行後存檔失敗', error));
-        }, this.battleSaveHoldMs);
+        }, ms);
         return hold;
     }
 
@@ -11459,7 +11478,7 @@ export class GameSession implements AcademyRecordPort {
             }
             this._lastBattleClaimId = options.battleClaimId;
         }
-        const hold = this._holdSaves();
+        const hold = battleResumeEnabled() ? this._holdSaves(this.battleSaveHoldMs) : this._saveHoldSeq;
         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
@@ -12525,7 +12544,6 @@ export class GameSession implements AcademyRecordPort {
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         const service = via ?? this._requireSave();
         const snapshot = stampSnapshot(this.createSnapshot());
-        if (this._midSeason) return snapshot;
         if (this._savesHeld) { this._saveWanted = true; return snapshot; }
         await service.save(snapshot);
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);

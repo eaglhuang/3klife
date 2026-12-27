@@ -123,5 +123,18 @@ export function createLobbyBackdropSuite(): TestSuite {
         }
     });
 
+    suite.test('直拿主背景跟殿內同一張直式圖，橫拿照舊（資料檔實查）', () => {
+        const real = JSON.parse(require('fs').readFileSync('assets/resources/data/hall-map/hall-theme.json', 'utf8')) as HallThemeConfig;
+        for (const seasonIndex of [1, 2, 3, 4]) {
+            const tall = resolveHallTheme({ seasonIndex, hour: 10, portrait: true }, real);
+            const wide = resolveHallTheme({ seasonIndex, hour: 10 }, real);
+            assert.equals(tall.backgroundPath, mainLobbyBackdropOf(tall, real).backgroundPath);
+            assert.isTrue(tall.backgroundPath !== wide.backgroundPath && tall.backgroundPath.includes('portrait'), tall.backgroundPath);
+        }
+        const src = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
+        const at = src.indexOf('private _refreshLobbyBackdrop(): void {');
+        assert.isTrue(src.slice(at, at + 900).includes("portrait: peekOrientation() === 'portrait',"), '主背景沒帶直拿旗標');
+    });
+
     return suite;
 }

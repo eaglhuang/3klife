@@ -1,0 +1,9 @@
+{
+  "task": "ally-hint-1228b",
+  "note": "外交頁求盟提示",
+  "translations": {
+    "zh-CN": { "ui.rival.ux.ally_hint": "可以求盟、交情最好的是{0}。" },
+    "en": { "ui.rival.ux.ally_hint": "Friendliest ruler open to an alliance: {0}." },
+    "ja": { "ui.rival.ux.ally_hint": "同盟を持ちかけられる中で一番親しいのは{0}。" }
+  }
+}

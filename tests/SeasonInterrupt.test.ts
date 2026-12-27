@@ -86,11 +86,87 @@ export function createSeasonInterruptSuite(): TestSuite {
         } finally { t.restore(); }
     });
 
+    suite.test('季末步驟跑到一半被關掉：一筆都沒落盤，重開補跑只發一次', async () => {
+        const t = await setup();
+        try {
+            await t.session.advanceSeason();
+            const onDisk = JSON.parse(JSON.stringify(t.writes[t.writes.length - 1]));
+            t.writes.length = 0;
+            const release = t.session.holdSeasonSaves();
+            await t.session.planSeasonEndListings();
+            await t.session.planSeasonEndNpcBuys(services().api);
+            await t.session.settleSeasonPayroll(config());
+            t.session.applySeasonEndGrainDelist(config());
+            assert.equals(0, t.writes.length, '放行前不寫檔');
+            const full = totals(t.session.createSnapshot());
+            await release();
+            assert.equals(1, t.writes.length, '放行後只寫一次');
+            await t.session.applySnapshot(onDisk);
+            await t.session.settleMissedSeasonEnd(services().api, config());
+            assert.equals(full, totals(t.session.createSnapshot()));
+        } finally { t.restore(); }
+    });
+
+    suite.test('雲端覆蓋：蓋成已發過的不再發，蓋成沒發過的只發一次', async () => {
+        const t = await setup();
+        try {
+            await t.session.advanceSeason();
+            const unsettled = JSON.parse(JSON.stringify(t.session.createSnapshot()));
+            await t.session.settleMissedSeasonEnd(services().api, config());
+            const settled = JSON.parse(JSON.stringify(t.session.createSnapshot()));
+            const paid = totals(settled);
+            for (const cloud of [settled, unsettled, settled]) {
+                await t.session.applySnapshot(JSON.parse(JSON.stringify(cloud)));
+                await t.session.settleMissedSeasonEnd(services().api, config());
+                await t.session.settleMissedSeasonEnd(services().api, config());
+                assert.equals(paid, totals(t.session.createSnapshot()));
+            }
+        } finally { t.restore(); }
+    });
+
+    suite.test('舊檔沒有發薪紀錄：第一季之後不追補；只過一季的補一次', async () => {
+        const t = await setup();
+        try {
+            await t.session.advanceSeason();
+            const first = JSON.parse(JSON.stringify(t.session.createSnapshot()));
+            await t.session.settleSeasonPayroll(config());
+            await t.session.advanceSeason();
+            const later = JSON.parse(JSON.stringify(t.session.createSnapshot()));
+            delete later.salaryLedger;
+            await t.session.applySnapshot(later);
+            assert.isFalse(t.session.seasonEndUnsettled());
+            await t.session.applySnapshot(first);
+            await t.session.settleMissedSeasonEnd(services().api, config());
+            const paid = totals(t.session.createSnapshot());
+            await t.session.settleMissedSeasonEnd(services().api, config());
+            assert.equals(paid, totals(t.session.createSnapshot()));
+        } finally { t.restore(); }
+    });
+
+    suite.test('壓存檔有上限：卡住超過時限就放行，之後的進度寫得進去', async () => {
+        const t = await setup();
+        const ms = t.session.seasonSaveHoldMs;
+        try {
+            t.session.seasonSaveHoldMs = 10;
+            t.writes.length = 0;
+            t.session.holdSeasonSaves();
+            await t.session.save();
+            assert.equals(0, t.writes.length);
+            await new Promise((r) => setTimeout(r, 60));
+            assert.equals(1, t.writes.length, '逾時補存');
+            await t.session.save();
+            assert.equals(2, t.writes.length);
+        } finally { t.session.seasonSaveHoldMs = ms; t.restore(); }
+    });
+
     suite.test('大廳換季前先補上一季漏掉的季末步驟', () => {
         const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
         const body = lobby.slice(lobby.indexOf('private async _advanceSeasonWithSalaries()'));
         const fill = body.indexOf('settleMissedSeasonEnd(');
         assert.isTrue(fill > 0 && fill < body.indexOf('await session.advanceSeason()'));
+        const hold = body.indexOf('holdSeasonSaves');
+        const done = body.indexOf('await releaseSaves');
+        assert.isTrue(hold > 0 && hold < body.indexOf('planSeasonEndListings') && done > body.indexOf('applySeasonEndGrainDelist'));
     });
 
     return suite;

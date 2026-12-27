@@ -4,7 +4,7 @@ import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld, NATION_DEFS, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
 import { allianceLine, alliedScene, diplomacyBoard, envoyScene, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
-import { allianceBlock, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
+import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
 import { scrollTo } from '../assets/scripts/ui/coreux/RivalBoard';
 import { RIVAL_TEXT, rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import type { UxItem } from '../assets/scripts/ui/coreux/UxDraw';
@@ -146,12 +146,24 @@ export function createCoreUxDiplomacySuite(): TestSuite {
         assert.equals('', [...new Set(errors)].join('\n'));
     });
 
+    suite.test('第二年起提示可求盟、交情最高的國；第一年與沒人達標不提', () => {
+        const w: RivalWorld = { nations: createRivalWorld().nations.map((n) => ({ ...n, relation: n.id === 'wu' ? 80 : n.id === 'shu' ? 60 : 0 })) };
+        assert.equals(null, allyHintNation(w, 3));
+        const got = allyHintNation(w, 4);
+        assert.isTrue(!!got);
+        assert.equals('wu', got);
+        assert.equals(null, allianceBlock(w, 'shu', 4));
+        assert.equals(null, allyHintNation({ nations: w.nations.map((n) => ({ ...n, relation: 0 })) }, 4));
+    });
+
     suite.test('翻譯申請檔與備援表同值', () => {
         const root = path.join(__dirname, '..');
         const asked = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/PROG-2-12424.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
         // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
         const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
+        const later = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/ally-hint-1228b.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+        for (const r of later) want.set(r.key, r.zhTW);
         for (const [key, text] of Object.entries(RIVAL_TEXT)) assert.equals(text, want.get(key) ?? known[key], key);
     });
 

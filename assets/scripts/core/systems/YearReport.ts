@@ -8,6 +8,8 @@
  *
  * Unity 對照：像一個 Presenter 的資料層，把一年的事件計數好，畫面只把 lines 寫進 Label。
  */
+import { awaitsAcademy } from './BattleRoster';
+import type { GeneralConfig } from '../models/GeneralUnit';
 import type { AgingEvent, AgingEventType } from './GeneralAging';
 import { SEASONS_PER_YEAR } from './GameClock';
 
@@ -22,6 +24,10 @@ export interface YearReport {
     readonly defense?: YearEndDefenseResult;
     /** 年報大事清單用的逐人項目（只在本次換年的畫面用，不寫進存檔） */
     readonly people?: readonly YearReportPerson[];
+    /** 第二年起：今年打贏幾場（由戰事日誌現算，不寫進存檔） */
+    readonly battlesWon?: number;
+    /** 第二年起：今年學府結業的人與評級（同樣不寫進存檔） */
+    readonly graduates?: readonly { readonly generalId: string; readonly grade: string }[];
 }
 
 export interface YearReportPerson {
@@ -162,9 +168,38 @@ export interface YearReportRow {
     readonly value?: number;
 }
 
+/**
+ * 第二年起年報多列「今年勝仗」「學府結業評級」。兩者都從已存檔的資料現算：
+ * 戰事日誌的 BATTLE_WIN 條目（時間戳開頭是年份；出征與敵襲的自動結算不算）、武將身上的 graduatedSeason。
+ * yearLastSeason＝今年最後一季的累計季號（結算前的 totalSeasonsElapsed）。
+ */
+export function yearHighlights(
+    year: number,
+    yearLastSeason: number,
+    journal: readonly { readonly entryId: string; readonly timestamp: string }[],
+    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean }[],
+): Pick<YearReport, 'battlesWon' | 'graduates'> {
+    if (year < 2) return {};
+    const prefix = `${String(year).padStart(4, '0')}-`;
+    const battlesWon = journal.filter((entry) => entry.entryId.startsWith('BATTLE_WIN-') && entry.timestamp.startsWith(prefix)).length;
+    const graduates = people.flatMap((person) => {
+        const season = person.graduatedSeason;
+        if (!person.graduationRating || typeof season !== 'number') return [];
+        // 只做完培育、還在等學府結業的人身上也有評級與季號，不算學府結業
+        if (awaitsAcademy(person as unknown as GeneralConfig)) return [];
+        if (season <= yearLastSeason - SEASONS_PER_YEAR || season > yearLastSeason) return [];
+        return [{ generalId: person.id, grade: person.graduationRating }];
+    });
+    return { battlesWon, graduates };
+}
+
 /** 值為 0 的項目整列不出現；回空陣列代表這一年風平浪靜 */
 export function buildYearReportRows(report: YearReport, nameOf: (generalId: string) => string): YearReportRow[] {
     const rows: YearReportRow[] = [];
+    if (report.battlesWon) rows.push({ icon: 'shield', key: 'ui.year_report.row_wins', zhTW: '今年親自出戰打贏 {0} 場', args: [String(report.battlesWon)] });
+    for (const grad of report.graduates ?? []) {
+        rows.push({ personId: grad.generalId, key: 'ui.year_report.row_graduate', zhTW: '{0} 學府結業，評級 {1}', args: [nameOf(grad.generalId), grad.grade] });
+    }
     const people = report.people ?? [];
     for (const person of people) {
         const name = nameOf(person.generalId);
