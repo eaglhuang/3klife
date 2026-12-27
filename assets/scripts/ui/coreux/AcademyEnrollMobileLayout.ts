@@ -68,6 +68,9 @@ const STATS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 const LOCK: number[][] = [[0.2, 0.46, 0.8, 0.46, 0.8, 0.9, 0.2, 0.9]];
 const SHACKLE: number[][] = [[0.32, 0.46, 0.32, 0.26, 0.42, 0.12, 0.58, 0.12, 0.68, 0.26, 0.68, 0.46]];
 const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+/** 切換圖示（⇄）的兩道箭頭，座標在 0～1 的方框內 */
+const SWAP_TOP: number[][] = [[0, 0.3, 1, 0.3, 0.75, 0.05]];
+const SWAP_BOTTOM: number[][] = [[1, 0.7, 0, 0.7, 0.25, 0.95]];
 const ALL_ACADEMY = [0, 1, 2, 3, 4] as const;
 
 function rect(x: number, y: number, w: number, h: number): UxRect { return { x, y, w, h }; }
@@ -140,10 +143,10 @@ export function academyEnrollMobileScreen(
     // ── 頂列：標題、入學令、返回（座標：x20 y60 w130、x158 w120、x286 w84，高 44）──
     const hy = Yt(60);
     card(out, rect(left, hy, 130, 44), { ...CARD, radius: PILL });
-    txt(out, t.acEnrollTitle ?? '', 21, SKIN.ink, rect(left + 10, hy + 4, 110, 36), { wrap: true });
+    txt(out, t.acEnrollTitle ?? '', 21, SKIN.ink, rect(left + 8, hy + 1, 114, 42), { wrap: true });
     if (tokens) {
         card(out, rect(left + 138, hy, 120, 44), { fill: SKIN.goldPale, edge: SKIN.white, line: 5, radius: PILL });
-        txt(out, tokens, FONT, SKIN.goldDeep, rect(left + 146, hy + 4, 104, 36), { wrap: true });
+        txt(out, tokens, FONT, SKIN.goldDeep, rect(left + 146, hy + 1, 104, 42), { wrap: true });
     }
     // 說明面板開著時不放返回鈕，避免點到被蓋住的按鈕
     if (!helpOpen || !data.vm.child) button(out, { name: 'EnrollBack', action: 'btnAcEnrollBack', paint: BUTTON.blue, label: t.acEnrollBackLabel ?? '', size: FONT, icon: 'left', x: left + cw - 84, y: hy, w: 84, h: 44 });
@@ -202,10 +205,13 @@ export function academyEnrollMobileScreen(
             tapCard(out, `EnrollAcademy${i}`, `btnAcAcademy${i}`, row,
                 { fill: open ? SKIN.mint : SKIN.panel, edge: i === cur ? SKIN.teal : SKIN.white, line: i === cur ? 6 : 3, radius: 24 }, open);
             out.push({ k: 'image', path: ACADEMY_ENROLL_CARD_ART[i], framed: true, bright: open ? 1 : 0.55, x: row.x + 6, y: row.y + 7, w: 46, h: 36 });
-            txt(out, name, FONT, open ? SKIN.tealDeep : SKIN.dim, rect(row.x + 60, row.y + 6, row.w - 170, 38), { align: 'left', wrap: true });
-            if (!open) {
-                out.push({ k: 'shape', color: SKIN.slate, paths: LOCK, ...rect(row.x + row.w - 112, row.y + 16, 16, 16) });
-                txt(out, status, FONT, SKIN.dim, rect(row.x + row.w - 92, row.y + 6, 88, 38), { wrap: true });
+            // 開放：名稱單行置中；未開放：名稱在上、「即將開放」在下（整列寬，免得字縮小）
+            if (open) {
+                txt(out, name, FONT, SKIN.tealDeep, rect(row.x + 60, row.y + 4, row.w - 70, 42), { align: 'left', wrap: true });
+            } else {
+                out.push({ k: 'shape', color: SKIN.slate, paths: LOCK, ...rect(row.x + row.w - 26, row.y + 14, 16, 16) });
+                txt(out, name, FONT, SKIN.dim, rect(row.x + 60, row.y + 1, row.w - 96, 24), { align: 'left', wrap: true });
+                txt(out, status, FONT, SKIN.dim, rect(row.x + 60, row.y + 25, row.w - 96, 24), { align: 'left', wrap: true });
             }
         });
         button(out, { name: 'EnrollListClose', action: 'academyListClose', paint: BUTTON.white, label: T('list_close'), size: FONT, x: left, y: Yb(664), w: cw, h: TAP });
@@ -280,7 +286,11 @@ export function academyEnrollMobileScreen(
     const controlY = Yb(664);
     const bias = !!actives.btnAcEnrollBias;
     const modeW = bias ? (cw - GAP) * 0.6 : cw;
-    button(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: `${t.acEnrollModeLabel ?? ''} ⇄`, size: FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: left, y: controlY, w: modeW, h: TAP });
+    button(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: t.acEnrollModeLabel ?? '', size: FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: left, y: controlY, w: modeW, h: TAP });
+    // 切換圖示（⇄）：程式畫兩道反向箭頭，靠右
+    const swapR = rect(left + modeW - 34, controlY + (TAP - 18) / 2, 22, 18);
+    out.push({ k: 'shape', color: SKIN.teal, paths: SWAP_TOP, stroke: 2.5, ...swapR });
+    out.push({ k: 'shape', color: SKIN.teal, paths: SWAP_BOTTOM, stroke: 2.5, ...swapR });
     if (bias) {
         const stat = data.vm.courseBias?.stat;
         const label = stat ? T('bias_short', lookupStat(lookup, stat)) : T('bias_none_short');

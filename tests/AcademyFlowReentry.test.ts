@@ -35,7 +35,7 @@ function mentorCard(): MentorCard {
     return supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
 }
 
-async function harness(opts: { replace?: boolean } = {}) {
+async function harness(opts: { replace?: boolean; enrollPageHide?: () => void } = {}) {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
@@ -50,6 +50,7 @@ async function harness(opts: { replace?: boolean } = {}) {
         renderSession: (view) => { session.last = view; session.node.active = true; },
         onSessionClosed: () => { session.node.active = false; },
         ...(opts.replace ? { mountTacticReplaceHost: async () => replace } : {}),
+        ...(opts.enrollPageHide ? { enrollPageHide: opts.enrollPageHide } : {}),
         tacticName: (id) => `名:${id}`,
         studentPersonality: () => 'Loyal',
         apply: (host, view) => { host.last = view; },
@@ -180,6 +181,17 @@ export function createAcademyFlowReentrySuite(): TestSuite {
         try { await h.ctrl.openFromMenu(); } finally { console.warn = warn; h.rig.api.issueSeed = orig; }
         assert.isTrue(h.toasts.length - before >= 2, '讀取中＋失敗提示');
         assert.isFalse(h.toasts.some((x) => x.indexOf('boom') >= 0), '不露出例外字串');
+    });
+
+    suite.test('離開學府：關閉時呼叫入學頁 hide（歸還頭像與小標的圖），再進入仍可開', async () => {
+        let hides = 0;
+        const h = await harness({ enrollPageHide: () => { hides += 1; } });
+        // 開學府流程內部也會關一次（closeAll），所以比較的是關閉前後的差
+        const before = hides;
+        h.ctrl.closeAll();
+        assert.equals(before + 1, hides, '關閉學府時收起入學頁');
+        await h.ctrl.openEnroll();
+        assert.isTrue(hides >= before + 1, '再進入仍可開');
     });
 
     return suite;
