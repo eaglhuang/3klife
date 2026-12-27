@@ -6,6 +6,22 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { lordAttackNoticeSeen, markLordAttackNoticeSeen, newLordAttackLogInputs } from '../assets/scripts/core/world/LordAttackNotice';
 import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+
+/** 曹魏打玩家襄陽的戰事 w1（同 WorldV65Integration 的搭建） */
+function warSession(): any {
+    const s: any = new GameSession();
+    s.setRosterStore(new InMemoryRosterStore([{ id: 'zhao-yun', name: '趙雲', faction: 'player' } as never]));
+    s._worldSave = {
+        worldCities: { xiangyang: { ownerId: 'player', garrison: 100 } },
+        worldWars: [{ warId: 'w1', attackerId: 'wei', defenderId: 'player', cityId: 'xiangyang', startSeason: 1, attackerTroops: 500, officerIds: [], allies: [], rounds: [] }],
+    };
+    s._military = { ...s._military, food: 5000 };
+    return s;
+}
+const defenseLog = (s: any): Array<{ kind: string; message: string; playerWon?: boolean }> =>
+    s.peekWorldEvents().filter((e: { kind: string }) => e.kind === 'victory' || e.kind === 'defeat');
 
 const memory = (): { getItem(k: string): string | null; setItem(k: string, v: string): void } => {
     const m = new Map<string, string>();
@@ -50,6 +66,39 @@ export function createLordAttackNoticeSuite(): TestSuite {
 
     suite.test('打的不是玩家的戰事不算來攻', () => {
         assert.equals(0, newLordAttackLogInputs(5, [], [war('w2', 'wu', 'shu')], name).length);
+    });
+
+    suite.test('守城輸：日誌一行敗，軍糧數字＝實際扣的（200），城不丟', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const s = warSession();
+            const war = s.pendingLordDefense()!;
+            const rec = await s.recordBattle(['zhao-yun'], 'enemy-win', { lordWar: { warId: war.warId, enemyLossRatio: 0.5, foodLossRatio: 0.15, foodLossMax: 200 } });
+            assert.equals(200, rec.lordDefense!.foodLost);
+            assert.equals(4800, s.military.food);
+            const logs = defenseLog(s);
+            assert.equals(1, logs.length);
+            assert.equals('defeat', logs[0].kind);
+            assert.equals(false, logs[0].playerWon);
+            assert.equals(true, logs[0].message.includes('軍糧 -200'));
+            assert.equals('player', s._worldSave.worldCities.xiangyang.ownerId);
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('守城贏：日誌一行勝，不扣軍糧，日誌不寫扣糧數字', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const s = warSession();
+            const foodBefore = s.military.food;
+            const rec = await s.recordBattle(['zhao-yun'], 'player-win', { lordWar: { warId: 'w1', enemyLossRatio: 0.5, foodLossRatio: 0.15, foodLossMax: 200 } });
+            assert.equals(0, rec.lordDefense!.foodLost);
+            assert.equals(true, s.military.food >= foodBefore);
+            const logs = defenseLog(s);
+            assert.equals(1, logs.length);
+            assert.equals('victory', logs[0].kind);
+            assert.equals(true, logs[0].playerWon);
+            assert.equals(false, logs[0].message.includes('軍糧 -'));
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('接線：LobbyScene 把來攻提示排在自動跳窗最前面，先不理接回佇列', () => {
