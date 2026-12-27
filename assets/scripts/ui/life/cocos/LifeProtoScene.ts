@@ -122,7 +122,7 @@ import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDr
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
 import { placeCornerBadge } from '../LifeBubblePlace';
-import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, clearLifeHeadBubbles, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -7512,6 +7512,7 @@ export class LifeProtoScene extends Component {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
         step('bubbleView.clear', () => setBubbleView(null));
+        step('headBubble.clear', () => clearLifeHeadBubbles());
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('lifeWeek.close', () => this.lifeWeek.close());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailUi = null; });
