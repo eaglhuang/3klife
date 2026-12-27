@@ -9,8 +9,23 @@ import {
     WarTimeline, asWarSource, buildWarPlan, listRows, mergeWarEvents, ownersBefore, planSteps, sceneSteps, type WarSource,
 } from '../../assets/scripts/core/world/WorldWarShow';
 import {
-    FILL_ALPHA, NO_CITY, TERR_H, TERR_W, computeTerritory, inkPixels, paintTerritory, spreadInk, territoryOwners,
+    FILL_ALPHA, GOLD, NO_CITY, TERR_H, TERR_W, computeTerritory, freshCaptures, goldCities, inkPixels, paintTerritory, spreadInk, territoryOwners,
 } from '../../assets/scripts/core/world/WorldTerritory';
+import hallEvents from '../../assets/resources/data/hall-map/hall-map-events.json';
+
+const MAP_COLORS = (hallEvents as unknown as { worldMapColors: Record<string, string> }).worldMapColors;
+
+/** 色相（度）、CIELAB 明度與彩度 */
+function tone(hex: string): { h: number; L: number; C: number } {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    const sector = !d ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    const [lr, lg, lb] = [r, g, b].map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const f = (t: number): number => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const x = f((0.4124 * lr + 0.3576 * lg + 0.1805 * lb) / 0.95047), y = f(0.2126 * lr + 0.7152 * lg + 0.0722 * lb);
+    const z = f((0.0193 * lr + 0.1192 * lg + 0.9505 * lb) / 1.08883);
+    return { h: (sector * 60 + 360) % 360, L: 116 * y - 16, C: Math.hypot(500 * (x - y), 200 * (y - z)) };
+}
 
 const names = {
     lordName: (id: string): string | undefined => (({ a: '甲家', b: '乙家', player: '我軍' }) as Record<string, string>)[id],
@@ -162,6 +177,45 @@ export function createWorldWarShowSuite(): TestSuite {
         spreadInk(out, ink, blue, 1);
         assert.equals(200, out[at(512, 240) * 4 + 2]);
         assert.equals(200, out[at(352, 240) * 4]);
+    });
+
+    // 任兩勢力都要分得開，所以不管開局或易主後誰跟誰相鄰都成立
+    suite.test('天下圖勢力色：任兩家色相差 40 度以上或明暗差明顯', () => {
+        const ids = Object.keys(MAP_COLORS);
+        const nations = Object.keys((hallEvents as unknown as { nationColors: Record<string, string> }).nationColors);
+        assert.equals(nations.sort().join(), [...ids].sort().join());
+        const close: string[] = [];
+        ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => {
+            const x = tone(MAP_COLORS[a]), y = tone(MAP_COLORS[b]);
+            const diff = Math.abs(x.h - y.h);
+            const hueOk = x.C >= 15 && y.C >= 15 && Math.min(diff, 360 - diff) >= 40;
+            if (!hueOk && Math.abs(x.L - y.L) < 18) close.push(`${a}/${b}`);
+        }));
+        assert.equals('', close.join());
+    });
+
+    suite.test('勢力外圍有深色邊線（含海岸）；本季換手的城加金邊、下一季消失', () => {
+        const land = new Uint8Array(TERR_W * TERR_H).fill(1);
+        for (let y = 0; y < TERR_H; y++) for (let x = 600; x < TERR_W; x++) land[y * TERR_W + x] = 0;
+        const cells = computeTerritory({ cities: [{ x: 0.55, y: 0.5 }, { x: 0.8, y: 0.5 }], land });
+        const red = { r: 200, g: 100, b: 100 };
+        const out = new Uint8Array(TERR_W * TERR_H * 4);
+        const goldAt = (): number => {
+            let n = 0;
+            for (let o = 0; o < out.length; o += 4) if (out[o] === GOLD.r && out[o + 1] === GOLD.g && out[o + 3] === 255) n++;
+            return n;
+        };
+        const wars = [{ cityId: 'c2', attackerId: 'a', endSeason: 4, outcome: 'captured' }];
+        const events = [{ kind: 'cityCaptured', cityId: 'c1', lordId: 'a', season: 3 }];
+        const owners = { c1: 'a', c2: 'a' };
+        paintTerritory(cells, [red, red], out, NO_CITY, goldCities(['c1', 'c2'], owners, freshCaptures(wars, events, 4)));
+        assert.isTrue(goldAt() > 0);
+        let coast = 0;
+        for (let x = 560; x < 620; x++) if (out[(240 * TERR_W + x) * 4 + 3] > FILL_ALPHA && out[(240 * TERR_W + x) * 4] === 110) coast++;
+        assert.isTrue(coast > 0);
+        assert.equals(0, goldCities(['c1', 'c2'], { c1: 'a', c2: 'b' }, freshCaptures(wars, events, 4)).size);
+        paintTerritory(cells, [red, red], out, NO_CITY, goldCities(['c1', 'c2'], owners, freshCaptures(wars, events, 5)));
+        assert.equals(0, goldAt());
     });
 
     return suite;

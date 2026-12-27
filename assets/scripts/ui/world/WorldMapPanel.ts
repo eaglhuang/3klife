@@ -58,7 +58,7 @@ import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exileNotesOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, type LabelsData } from './anim/WorldMapProvinceRaster';
-import { computeTerritory, paintTerritory, terrainRidges, territoryOwners, TERR_H, TERR_W, type Pt } from '../../core/world/WorldTerritory';
+import { computeTerritory, goldCities, paintTerritory, type CityCaptureRecord, terrainRidges, territoryOwners, TERR_H, TERR_W, type Pt } from '../../core/world/WorldTerritory';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import hallEventsJson from '../../../resources/data/hall-map/hall-map-events.json';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
@@ -103,7 +103,7 @@ const OVERLAY_W = 640;
 const OVERLAY_H = 480;
 /** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
 const OVERLAY_GROW_PX = 12;
-const NATION_COLORS = (hallEventsJson as unknown as { nationColors: Record<string, string> }).nationColors;
+const NATION_COLORS = (hallEventsJson as unknown as { worldMapColors: Record<string, string> }).worldMapColors;
 const ZOOM_MAX = 4;
 /** 最小倍率：橫式鋪滿寬、直式鋪滿高 */
 const ZOOM_MIN = 1;
@@ -219,6 +219,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 地盤：開局城主、真的易主、城位置與山河；格網開圖算一次、關圖清掉 */
     private _terrBase: Readonly<Record<string, string>> | null = null;
     private _terrCaptured: Readonly<Record<string, string>> = {};
+    private _terrFresh: readonly CityCaptureRecord[] = [];
     private _terrGeo: { ids: string[]; cities: Pt[]; ridges: Pt[][] } | null = null;
     private _terrCells: Uint8Array | null = null;
     private _terrSig = '';
@@ -585,6 +586,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._rebuildOverlay();
     }
 
+    /** 本季剛換手的城（金邊），下一季重開或重整時就換掉 */
+    public setFreshCaptures(fresh: readonly CityCaptureRecord[]): void {
+        this._terrFresh = fresh;
+        this._rebuildOverlay();
+    }
+
     private _territoryOwnerIds(): Record<string, string> {
         return territoryOwners(publishedWorldTable()?.cityOwner, this._terrBase ?? buildWorldTableView('').cityOwner, this._terrCaptured);
     }
@@ -628,6 +635,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
                 return this._terrCells && this._overlayTex ? { cells: this._terrCells, ids: this._terrGeo!.ids } : null;
             },
             owners: () => this._territoryOwnerIds(),
+            fresh: () => this._terrFresh,
             showTerritory: (pixels) => {
                 this._terrSig = '';
                 this._overlayTex?.uploadData(pixels);
@@ -748,7 +756,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         // 演出中像素由演出控制
         if (!geo || !this.node.active || (this._war && this._overlayTex)) return;
         const owners = this._territoryOwnerIds();
-        const sig = geo.ids.map((id) => owners[id] ?? '').join();
+        const gold = goldCities(geo.ids, owners, this._terrFresh);
+        const sig = `${geo.ids.map((id) => owners[id] ?? '').join()}|${Array.from(gold).join()}`;
         if (sig === this._terrSig && this._overlayTex) return;
         this._terrSig = sig;
         this._terrCells ??= computeTerritory({ cities: geo.cities, land: this._rawLabels, ridges: geo.ridges });
@@ -756,7 +765,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         paintTerritory(this._terrCells, geo.ids.map((id) => {
             const hex = NATION_COLORS[owners[id]];
             return hex ? hexRgb(hex) : null;
-        }), out);
+        }), out, undefined, gold);
         const tex = new Texture2D();
         tex.reset({ width: TERR_W, height: TERR_H, format: Texture2D.PixelFormat.RGBA8888 });
         tex.uploadData(out);

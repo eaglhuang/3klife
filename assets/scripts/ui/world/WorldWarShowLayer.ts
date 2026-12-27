@@ -13,7 +13,7 @@ import {
     type WarPlan, type WarScene, type WarSource, type WarStep,
 } from '../../core/world/WorldWarShow';
 import {
-    NO_CITY, TERR_H, TERR_W, inkPixels, paintTerritory, spreadInk, type InkPixels, type Pt, type Rgb,
+    NO_CITY, TERR_H, TERR_W, goldCities, inkPixels, paintTerritory, spreadInk, type CityCaptureRecord, type InkPixels, type Pt, type Rgb,
 } from '../../core/world/WorldTerritory';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
@@ -36,6 +36,8 @@ export interface WorldWarHost {
     territory(): { cells: Uint8Array; ids: readonly string[] } | null;
     /** 目前地盤底色用的每城勢力 id */
     owners(): Record<string, string>;
+    /** 本季剛換手的城（金邊） */
+    fresh(): readonly CityCaptureRecord[];
     /** 把演出中的像素畫到地盤底色上 */
     showTerritory(pixels: Uint8Array): void;
     setOwnerOverride(marks: Record<string, CityOwnerMark> | null): void;
@@ -45,7 +47,7 @@ export interface WorldWarHost {
     view(): { W: number; H: number; upp: number; bottom: number; top: number };
 }
 
-const COLORS = (hallEvents as unknown as { nationColors: Record<string, string> }).nationColors;
+const COLORS = (hallEvents as unknown as { worldMapColors: Record<string, string> }).worldMapColors;
 const SMOKE_PATH = 'textures/smoke/mep_smoke_puff/texture';
 const SLASH_PATH = 'textures/trails/tex_trail_slash_curved/texture';
 const PUFFS = 14;
@@ -275,7 +277,7 @@ export class WorldWarShowLayer {
 
     private _repaint(highlight = NO_CITY): void {
         if (!this._cells || !this._pixels) return;
-        paintTerritory(this._cells, this._cityColors(), this._pixels, highlight);
+        paintTerritory(this._cells, this._cityColors(), this._pixels, highlight, goldCities(this._cellIds, this._owners, this._host.fresh()));
         this._host.showTerritory(this._pixels);
     }
 

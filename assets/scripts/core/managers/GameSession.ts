@@ -6368,6 +6368,11 @@ export class GameSession implements AcademyRecordPort {
         return worldTableOn() ? this._lordWorldEvents : [];
     }
 
+    /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
+    public peekLordWorldWars(): readonly WorldWar[] {
+        return worldTableOn() ? this._worldSave.worldWars ?? [] : [];
+    }
+
     /** 戰事紀錄（戰報查各回合折損用）；只讀 */
     public peekLordWorldWar(warId: string): WorldWar | undefined {
         return worldTableOn() ? this._worldSave.worldWars?.find((w) => w.warId === warId) : undefined;

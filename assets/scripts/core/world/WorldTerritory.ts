@@ -5,7 +5,7 @@
  *   所以邊界是不規則的手繪線、盡量順著山河，沒有圓弧。
  * - 輸出放大成 640×480（雜訊扭曲取樣）。陸地遮罩＝州序資料（han13-labels，沿海岸線裁過），海面與圖外剪掉；
  *   西側內陸沒有海，遮罩外緣原是圓弧，那一段先往外長再扭曲。
- * - 同一勢力相鄰不畫內框。
+ * - 同一勢力相鄰不畫內框；勢力外圍（含海岸）一圈同色較深的邊線；本季剛換手的城再加一圈金邊。
  */
 export interface Pt { readonly x: number; readonly y: number }
 export interface Rgb { readonly r: number; readonly g: number; readonly b: number }
@@ -16,7 +16,10 @@ const GW = TERR_W / 2;
 const GH = TERR_H / 2;
 export const NO_CITY = 255;
 export const FILL_ALPHA = 90; // 35%
-const EDGE_ALPHA = 170;
+const EDGE_ALPHA = 220;
+const EDGE_PX = 2;
+const GOLD_PX = 4;
+export const GOLD: Rgb = { r: 255, g: 208, b: 48 };
 
 /** 固定種子的值雜訊（-1..1），同一張圖每次一樣 */
 function noise(x: number, y: number, cell: number, seed: number): number {
@@ -131,8 +134,35 @@ export function computeTerritory(input: TerritoryInput): Uint8Array {
     return out;
 }
 
-/** 整張上色（RGBA）。colors[城序]＝勢力色，null＝無主（透明）；highlight 那座城加粗邊、提亮 */
-export function paintTerritory(cells: Uint8Array, colors: readonly (Rgb | null)[], out: Uint8Array, highlight = NO_CITY): void {
+/** 一筆真的發生的攻城紀錄：戰事紀錄（會存檔）或本季事件（連鎖攻下的城只有事件有） */
+export interface CityCaptureRecord { readonly cityId: string; readonly attackerId: string }
+
+/** 本季剛換手的城（金邊）：本季的攻城紀錄，且現在的城主就是攻下的人；下一季季序一變就沒有了。 */
+export function freshCaptures(
+    wars: readonly { cityId: string; attackerId: string; endSeason?: number; outcome?: string }[],
+    events: readonly { kind: string; cityId?: string; lordId: string; season: number }[],
+    season: number,
+): CityCaptureRecord[] {
+    return [
+        ...wars.filter((w) => w.outcome === 'captured' && w.endSeason === season).map((w) => ({ cityId: w.cityId, attackerId: w.attackerId })),
+        ...events.filter((e) => e.kind === 'cityCaptured' && e.season === season && !!e.cityId).map((e) => ({ cityId: e.cityId!, attackerId: e.lordId })),
+    ];
+}
+
+/** 要畫金邊的城序：城主已經是攻下它的人（演出中還沒換色的不畫） */
+export function goldCities(ids: readonly string[], owners: Readonly<Record<string, string>>, fresh: readonly CityCaptureRecord[]): Set<number> {
+    const out = new Set<number>();
+    for (const f of fresh) {
+        const i = ids.indexOf(f.cityId);
+        if (i >= 0 && owners[f.cityId] === f.attackerId) out.add(i);
+    }
+    return out;
+}
+
+/** 整張上色（RGBA）。colors[城序]＝勢力色，null＝無主（透明）；highlight 那座城加粗邊、提亮；gold 內的城加金邊 */
+export function paintTerritory(
+    cells: Uint8Array, colors: readonly (Rgb | null)[], out: Uint8Array, highlight = NO_CITY, gold: ReadonlySet<number> = new Set(),
+): void {
     const keys = colors.map((c) => (c ? (c.r << 16) | (c.g << 8) | c.b : -1));
     for (let y = 0; y < TERR_H; y++) {
         for (let x = 0; x < TERR_W; x++) {
@@ -141,15 +171,18 @@ export function paintTerritory(cells: Uint8Array, colors: readonly (Rgb | null)[
             const c = city === NO_CITY ? null : colors[city];
             const o = i * 4;
             if (!c) { out[o + 3] = 0; continue; }
-            const r = city === highlight ? 3 : 1;
-            let edge = false;
-            for (const j of [x + r < TERR_W ? i + r : -1, y + r < TERR_H ? i + r * TERR_W : -1, x >= r ? i - r : -1, y >= r ? i - r * TERR_W : -1]) {
-                if (j < 0) continue;
-                const n = cells[j];
-                if (n === city) continue;
-                if (city === highlight || (n !== NO_CITY && keys[n] >= 0 && keys[n] !== keys[city])) { edge = true; break; }
-            }
+            /** r 像素外的四鄰有沒有符合條件的（圖外算海） */
+            const near = (r: number, hit: (n: number) => boolean): boolean =>
+                hit(x + r < TERR_W ? cells[i + r] : NO_CITY) || hit(y + r < TERR_H ? cells[i + r * TERR_W] : NO_CITY)
+                || hit(x >= r ? cells[i - r] : NO_CITY) || hit(y >= r ? cells[i - r * TERR_W] : NO_CITY);
             const lit = city === highlight ? 60 : 0;
+            const edge = city === highlight
+                ? near(3, (n) => n !== city)
+                : near(EDGE_PX, (n) => n !== city && (n === NO_CITY || keys[n] !== keys[city]));
+            if (!edge && gold.has(city) && near(GOLD_PX, (n) => n !== city)) {
+                out[o] = GOLD.r; out[o + 1] = GOLD.g; out[o + 2] = GOLD.b; out[o + 3] = 255;
+                continue;
+            }
             const dark = edge && city !== highlight ? 0.55 : 1;
             out[o] = Math.min(255, c.r * dark + lit);
             out[o + 1] = Math.min(255, c.g * dark + lit);

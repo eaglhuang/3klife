@@ -129,6 +129,24 @@
       "fx": "domestic"
     }
   },
+  "$worldMapColors": "天下大地圖（地盤、城旗、資訊卡、戰事演出）專用；任兩勢力色相差 40 度以上或明暗差明顯。大廳勢力圖事件仍用 nationColors。",
+  "worldMapColors": {
+    "wei": "#232A86",
+    "shu": "#1E8A4C",
+    "wu": "#AC1F1F",
+    "lvbu": "#7B1FA2",
+    "yuan": "#E2B600",
+    "liuzhang": "#5A5E08",
+    "mateng": "#10503C",
+    "nanman": "#D86A10",
+    "dongzhuo": "#3A1C05",
+    "sunjian": "#E86BB8",
+    "liubiao": "#00809E",
+    "gongsunzan": "#8FD6F2",
+    "taoqian": "#80BE3C",
+    "kongrong": "#B39DDB",
+    "player": "#FAF0CC"
+  },
   "nationColors": {
     "wei": "#3A6EA5",
     "shu": "#2E8B57",
