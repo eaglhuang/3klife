@@ -1,0 +1,12 @@
+{
+  "task": "PROG-adult-household-1228b",
+  "requests": [
+    {
+      "key": "ui.marriage.household_minor",
+      "zhTW": "當家未滿 18 歲，還不能談婚事。",
+      "screen": "提親面板、名門求親彈窗、大街角色牌、提示條",
+      "maxWidth": 18,
+      "note": "當家（帶隊主將）未成年、年齡不明或第一年新流程時出現"
+    }
+  ]
+}

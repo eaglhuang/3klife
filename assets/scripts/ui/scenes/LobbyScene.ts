@@ -337,6 +337,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -3049,6 +3050,7 @@ export class LobbyScene extends Component {
                     this._openClanShrine();
                 } else if (route === 'matchmaker') {
                     const offer = services().session.matchmakerOffer();
+                    if (!services().session.isAdultHousehold()) this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
                     if (offer.open) {
                         this._enqueueMatchmakerGuide({
                             promptType: 'first-visit',
@@ -5066,6 +5068,7 @@ export class LobbyScene extends Component {
         const clock = session.gameTime;
         const roll = Math.floor(Math.random() * 100);
         if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
+        if (!session.isAdultHousehold()) { setMessage(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT)); return; }
         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
         let text: string;
@@ -5293,7 +5296,7 @@ export class LobbyScene extends Component {
         if (this._jealousyHost?.node.active) return;
         if (this._windows.hold('jealousy', () => this._maybeTriggerJealousy())) return;
         const spouseId = this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear);
-        if (spouseId) this._openJealousyPopup(spouseId);
+        if (spouseId && services().session.isAdultHousehold()) this._openJealousyPopup(spouseId);
     }
 
     private _jealousyRealState(spouseId: string) {
@@ -7793,6 +7796,8 @@ export class LobbyScene extends Component {
                         duration: 3,
                     });
                     this._refreshWalletPreviewState();
+                } else if (!session.isAdultHousehold()) {
+                    this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
                 } else if (res.reason === 'silver-low') {
                     services().event.emit('SHOW_TOAST', {
                         message: '家族銀兩不足，媒婆說她不賒帳',
