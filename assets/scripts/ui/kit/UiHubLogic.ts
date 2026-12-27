@@ -33,7 +33,7 @@ export const NURTURE_HUB_LAYOUT = {
     /** 一人站中間；兩人左右對稱 */
     solo: [0.5],
     duo: [0.34, 0.66],
-    top: { height: 36, gap: 4, edge: 12, title: 76, resource: 72, menu: 44 },
+    top: { height: 36, gap: 4, edge: 12, title: 56, resource: 62, menu: 44 },
     dock: { height: 48, gap: 6, edge: 8, maxWidth: 440 },
 } as const;
 

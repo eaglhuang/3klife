@@ -16,6 +16,7 @@ import {
 } from '../kit/UiKitNodes';
 import type { UiIconId, UiText } from '../kit/UiKitTypes';
 import { mountSceneHub, resourceHubArt } from '../kit/UiSceneHub';
+import { BACK_BUTTON_CSS, BACK_BUTTON_EDGE_CSS, backButtonCenter } from '../kit/UiBackButton';
 import { showUiToast } from '../kit/UiStatus';
 import { AmbientWeatherLayer } from './AmbientWeatherLayer';
 import { GeneralArtView } from './GeneralArtView';
@@ -67,6 +68,9 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
     markSelfRedrawing(root);
     const body = uiNode(root, 'Scenes');
     const petals = uiNode(root, 'Petals').addComponent(AmbientWeatherLayer);
+    // 層序：場景、暗幕、返回鈕、頂欄。返回鈕要蓋在暗幕上，所以兩者各自成層、不放進頂欄
+    const shade = uiNode(root, 'TopShade').addComponent(Graphics);
+    const backLayer = uiNode(root, 'TopBack');
     let chrome: Node | null = null;
     let buttons: UiButtonHandle[] = [];
     let current = -1;
@@ -77,6 +81,8 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
         const size = uiHostSize(parent);
         uiPlace(root, { x: 0, y: 0, w: size.width, h: size.height });
         uiPlace(body, { x: 0, y: 0, w: size.width, h: size.height });
+        uiPlace(shade.node, { x: 0, y: 0, w: size.width, h: size.height });
+        uiPlace(backLayer, { x: 0, y: 0, w: size.width, h: size.height });
         return size;
     };
     fit();
@@ -94,7 +100,7 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
             const action = nurtureHubActionOf(event.section);
             if (action) ports.enter(action);
         }
-    });
+    }, backLayer);
 
     const drawHint = (): void => {
         const news = nurtureHubNews(view, current);
@@ -130,14 +136,17 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
 
         const y = host.height / 2 - insets.top - px(8 + top.height / 2);
         // 由深到透明，蓋到 y 104（css）；段落文字滑到頂欄下看不見
-        drawTopShade(uiNode(layer, 'TopShade').addComponent(Graphics), host, insets.top + px(48), Math.max(px(20), px(104) - insets.top - px(48)));
+        shade.clear();
+        drawTopShade(shade, host, insets.top + px(48), Math.max(px(20), px(104) - insets.top - px(48)));
         let x = -host.width / 2 + insets.left + px(top.edge);
         const chip = (name: string, value: UiText, width: number, icon?: UiIconId): void => {
             const node = uiNode(layer, name);
             uiPlace(node, { x: x + px(width) / 2, y, w: px(width), h: px(top.height) });
             const label = uiLabel(node, 'Text');
             const lead = icon ? 20 : 0;
-            uiWrite(label, uiString(value), { x: px(lead / 2), y: 0, w: px(width - 8 - lead), h: px(24) }, 15);
+            // 六位數以上的數字降到 12 字級，才塞得進窄格
+            const digits = uiString(value).replace(/\D/g, '').length;
+            uiWrite(label, uiString(value), { x: px(lead / 2), y: 0, w: px(width - 8 - lead), h: px(24) }, icon && digits >= 6 ? 12 : 15);
             if (icon) {
                 const art = uiNode(node, 'Icon');
                 uiPlace(art, { x: px(-width / 2 + 14), y: 0, w: px(20), h: px(20) });
@@ -155,7 +164,9 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
         chip('Food', amount(state.food), top.resource, 'grain');
 
         const menu = mountUiButton(layer, { id: 'hub.nurture.menu', role: 'secondary', text: { literal: '☰' }, badge: state.menuDot ? { kind: 'dot' } : undefined }, () => ports.menu());
-        menu.place(host.width / 2 - insets.right - px(top.edge + top.menu / 2), y, px(top.menu), px(top.menu));
+        // 返回鈕在右上（共用），選單排在它左邊，間距 8
+        const backX = backButtonCenter(host, insets).x;
+        menu.place(backX - px(BACK_BUTTON_CSS / 2 + BACK_BUTTON_EDGE_CSS + top.menu / 2), y, px(top.menu), px(top.menu));
         buttons.push(menu);
 
         const row = Math.min(host.width - px(dock.edge * 2), px(dock.maxWidth));
