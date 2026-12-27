@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
-index b98348b50..b7b72c44a 100644
+index b98348b50..91ffa6cdf 100644
 --- a/assets/scripts/core/systems/FirstYearGoals.ts
 +++ b/assets/scripts/core/systems/FirstYearGoals.ts
 @@ -69,3 +69,5 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
@@ -9,10 +9,11 @@ index b98348b50..b7b72c44a 100644
 +            // 'season'＝按下去走大廳的推進季節（歲末盤點、夜襲攔截照舊）
 +            nextAction: season >= 4 ? 'season' : undefined,
              reward: { silver: yearEnd.reward.silver, bundleId: yearEnd.reward.bundleId },
-@@ -108,2 +110,5 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+@@ -108,2 +110,6 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
      'year1.first.year_end.toast': '第一年過完了',
 +    'year1.first.year_end.advance': '推進季節',
 +    'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
++    'year1.first.season_done_short': '可打工、練手藝，或推進季節',
 +    'year1.first.season_done_title': '這一季的正事　已完成',
      'year1.first.enroll.name': '六選一入學',
 diff --git a/assets/scripts/ui/components/Year1GoalsPanel.ts b/assets/scripts/ui/components/Year1GoalsPanel.ts
@@ -25,33 +26,46 @@ index b1dcf11d0..4f343e6af 100644
 +        if (go) go.string = this._t(view.nextAction === 'season' ? 'year1.first.year_end.advance' : 'year1.panel.go');
          if (peekOrientation() === 'portrait') {
 diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
-index 0916ea543..4323c614d 100644
+index 68af84393..ee983c53d 100644
 --- a/assets/scripts/ui/core/Year1GoalsController.ts
 +++ b/assets/scripts/ui/core/Year1GoalsController.ts
-@@ -77,2 +77,4 @@ export class Year1GoalsController {
+@@ -54,2 +54,4 @@ export interface Year1GoalsPanelView {
+     nextActionText?: string | null;
++    /** 窄版（直式、手機橫拿）第二行改放的短句；沒有就用 nextActionText */
++    compactText?: string;
+     /** 「下一步」按鈕導向的 LobbyActionId；null＝沒有可導向的功能（按鈕隱藏） */
+@@ -77,2 +79,4 @@ export class Year1GoalsController {
          const allDone = view.completedCount >= view.total;
 +        // 第一年本季的正事做完（也沒欠的）：不預告下季那件，現在做了不算
 +        const seasonDone = season !== null && !focus && !allDone && session.currentYear === this._table.year;
          // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
-@@ -90,4 +92,5 @@ export class Year1GoalsController {
+@@ -93,4 +97,5 @@ export class Year1GoalsController {
          }
 +        if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
          const hintText = actionText !== null
 -            ? t('year1.panel.next', actionText)
 +            ? (seasonDone ? actionText : t('year1.panel.next', actionText))
              : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
-@@ -95,3 +98,5 @@ export class Year1GoalsController {
+@@ -98,3 +103,5 @@ export class Year1GoalsController {
              visible: view.visible,
 -            progressText: hint.key === 'year1.hint.step'
 +            progressText: seasonDone
 +                ? pending('year1.first.season_done_title', '這一季的正事　已完成')
 +                : hint.key === 'year1.hint.step'
                  ? !focus
-@@ -103,3 +108,3 @@ export class Year1GoalsController {
+@@ -106,3 +113,4 @@ export class Year1GoalsController {
              nextActionText: actionText,
 -            nextAction: needChild ? 'bonding' : view.next?.nextAction ?? null,
++            compactText: seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined,
 +            nextAction: seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
              grandSlam: view.grandSlam,
+@@ -189,4 +197,4 @@ export interface Year1PortraitLines { first: string; second: string }
+  */
+-export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText'>): Year1PortraitLines {
+-    return { first: view.progressText, second: stripTrailingJoke(view.nextActionText ?? view.hintText) };
++export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText' | 'compactText'>): Year1PortraitLines {
++    return { first: view.progressText, second: stripTrailingJoke(view.compactText ?? view.nextActionText ?? view.hintText) };
+ }
 diff --git a/assets/scripts/ui/coreux/BagFlow.ts b/assets/scripts/ui/coreux/BagFlow.ts
 index 670d8926b..39d631b5f 100644
 --- a/assets/scripts/ui/coreux/BagFlow.ts
@@ -97,15 +111,15 @@ index 35841e47d..c4ec97bfc 100644
 +    ...BAG_PENDING_ZH,
      'ui.bag.where.job': '武將 20 歲轉職的時候用。',
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 48c857668..1b58d6d13 100644
+index af093ac7f..562502c4c 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -5063,2 +5063,3 @@ export class LobbyScene extends Component {
+@@ -5071,2 +5071,3 @@ export class LobbyScene extends Component {
              openNurtureHub: () => scene._openNurtureHub(),
 +            advanceSeason: () => { void scene._onClickAdvanceSeason(); },
              bringNodeToFront: (node) => scene._bringNodeToFront(node),
 diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
-index cefb6b353..4c7627c22 100644
+index b6bd24b92..7a335eedf 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
 +++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
 @@ -60,2 +60,4 @@ export interface LobbySeasonPanelsContext {
@@ -134,14 +148,15 @@ index d2bed8faf..72a63a140 100644
          lookup: ctx.lookup,
 diff --git a/i18n-requests/first-year-focus-done-1228b.json b/i18n-requests/first-year-focus-done-1228b.json
 new file mode 100644
-index 000000000..06428dad7
+index 000000000..7f516f362
 --- /dev/null
 +++ b/i18n-requests/first-year-focus-done-1228b.json
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +{
 +  "task": "first-year-focus-done-1228b",
 +  "requests": [
 +    {"key": "year1.first.season_done", "zhTW": "這一季的正事做完了。還可以打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 26, "note": "首年目標卡：本季目標都完成時"},
++    {"key": "year1.first.season_done_short", "zhTW": "可打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 13, "note": "窄版（直式、手機橫拿）用的短句"},
 +    {"key": "year1.first.season_done_title", "zhTW": "這一季的正事　已完成", "screen": "lobby", "maxWidth": 12, "note": "同上，卡片第一行"},
 +    {"key": "year1.first.year_end.advance", "zhTW": "推進季節", "screen": "lobby", "maxWidth": 5, "note": "歲末結算那步的按鈕"},
 +    {"key": "ui.bag.where.admission_next_year", "zhTW": "明年春天入學用。", "screen": "lobby", "maxWidth": 10, "note": "背包入學令說明，只在第一年接在原句後"}
@@ -158,10 +173,10 @@ index 33af61e8e..2051342b8 100644
          const parts = fs.readdirSync(path.join(__dirname, '../assets/resources/i18n/parts')).filter((f) => f.endsWith('.zh-TW.json'));
 diff --git a/tests/FirstYearFocusDone.test.ts b/tests/FirstYearFocusDone.test.ts
 new file mode 100644
-index 000000000..2628b9885
+index 000000000..af4a242ec
 --- /dev/null
 +++ b/tests/FirstYearFocusDone.test.ts
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,53 @@
 +/**
 + * FirstYearFocusDone.test.ts — 本季正事做完的提示、歲末「推進季節」、入學令明年用
 + */
@@ -171,6 +186,8 @@ index 000000000..2628b9885
 +import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
 +import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
 +import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
++import { year1PortraitLines } from '../assets/scripts/ui/core/Year1GoalsController';
 +import { bagDetail } from '../assets/scripts/ui/coreux/BagModel';
 +import { bagText } from '../assets/scripts/ui/coreux/BagText';
 +
@@ -185,6 +202,10 @@ index 000000000..2628b9885
 +        await claimer(session).settle();
 +        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', panel.view().hintText);
 +        assert.equals(null, panel.view().nextAction);
++        assert.equals('可打工、練手藝，或推進季節', year1PortraitLines(panel.view()).second);
++        // 手機橫拿（縮放 0.36）：短句用原字級放得下，不再往下縮
++        const fit = year1CardFit(null, 0.36);
++        assert.isTrue(fit.font * 0.36 >= 12 && year1PortraitLines(panel.view()).second.length * fit.font <= fit.textWidth);
 +        await nextSeason(session);
 +        assert.equals('street', panel.view().nextAction);
 +    }));
