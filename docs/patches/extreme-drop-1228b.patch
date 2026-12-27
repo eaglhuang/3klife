@@ -1,0 +1,270 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index eb5cd3a1b..94cc9947b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10018,6 +10018,8 @@ export class GameSession implements AcademyRecordPort {
+         this._extremeTask = { ...this._extremeTask, rewards: [] };
+         for (const drop of drops) {
+             if (drop.kind === 'gold') grantGold(drop.amount);
++            // 糧草照勝利獎勵的規矩：超過糧倉上限的部分不入帳
++            else if (drop.kind === 'grain') this._military = { ...this._military, food: this._military.food + Math.max(0, Math.min(this._military.foodCap, this._military.food + drop.amount) - this._military.food) };
+             else await this.addItem(drop.itemId, drop.count, 'DROP');
+         }
+         if (this._autoSave && this._save) await this.save();
+@@ -10031,7 +10033,7 @@ export class GameSession implements AcademyRecordPort {
+         const rewards = [...this._extremeTask.rewards];
+         if (result === 'player-win') {
+             // 另開序列，不消耗主亂數，既有結算的結果不受影響
+-            rewards.push(rollExtremeTaskDrop(remarkRandomOf(`extreme|${this._extremeTask.weekIndex}|${this._extremeTask.attempts}|${active}`)));
++            rewards.push(...rollExtremeTaskDrop(remarkRandomOf(`extreme|${this._extremeTask.weekIndex}|${this._extremeTask.attempts}|${active}`)));
+         }
+         this._extremeTask = { ...this._extremeTask, activeStageId: null, rewards };
+     }
+diff --git a/assets/scripts/core/systems/ExtremeTaskBoard.ts b/assets/scripts/core/systems/ExtremeTaskBoard.ts
+index 30284adaa..934ff98aa 100644
+--- a/assets/scripts/core/systems/ExtremeTaskBoard.ts
++++ b/assets/scripts/core/systems/ExtremeTaskBoard.ts
+@@ -3,7 +3,7 @@
+  * ExtremeTaskBoard — 天下征鋒：每週挑戰次數、挑戰令、待領獎勵（純邏輯，不依賴 cc）。
+  *
+  * - 每週免費 3 次；用完後每張「極限挑戰令」換 1 次。
+- * - 開戰就扣次數，輸了不退。通關才抽一次 rollExtremeTaskDrop，獎勵進待領清單。
++ * - 開戰就扣次數，輸了不退。通關才抽一次 rollExtremeTaskDrop（可能多筆），獎勵進待領清單。
+  *
+  * 暫定：每週一 00:00（UTC+8）刷新；BOSS 依週次輪替；挑戰令取得管道未定。
+  * Unity 對照：像一個存在存檔裡的 Weekly Quota Model，戰鬥與發獎由 GameSession 串接。
+@@ -78,8 +78,8 @@ export function startExtremeTask(state: Readonly<ExtremeTaskState>, nowMs: numbe
+ function normalizeDrop(value: unknown): ExtremeTaskDrop | null {
+     if (typeof value !== 'object' || value === null) return null;
+     const raw = value as { kind?: unknown; amount?: unknown; itemId?: unknown };
+-    if (raw.kind === 'gold' && typeof raw.amount === 'number' && Number.isFinite(raw.amount) && raw.amount > 0) {
+-        return { kind: 'gold', amount: Math.floor(raw.amount) };
++    if ((raw.kind === 'gold' || raw.kind === 'grain') && typeof raw.amount === 'number' && Number.isFinite(raw.amount) && raw.amount > 0) {
++        return { kind: raw.kind, amount: Math.floor(raw.amount) };
+     }
+     if (raw.kind === 'item' && typeof raw.itemId === 'string' && raw.itemId.length > 0) {
+         return { kind: 'item', itemId: raw.itemId, count: 1 };
+diff --git a/assets/scripts/core/systems/ExtremeTaskDrop.ts b/assets/scripts/core/systems/ExtremeTaskDrop.ts
+index 9f3839a73..a5399d2c0 100644
+--- a/assets/scripts/core/systems/ExtremeTaskDrop.ts
++++ b/assets/scripts/core/systems/ExtremeTaskDrop.ts
+@@ -1,58 +1,31 @@
+ // @spec-source → 道具系統（付費免費道具）.md §掉落機率（極限任務）；WBS ITM-07（PROG-2-1366）
+ /**
+- * ExtremeTaskDrop — 極限任務掉落表與抽樣（純邏輯，不依賴 cc）。
++ * ExtremeTaskDrop — 極限任務的額外掉落（純邏輯，不依賴 cc）。
+  *
+- * 機率：黃金 70%、劣質高粱 15%、戰法筆記 10%、補元散 5%。
+- * 黃金數量在 100~500 之間均勻抽取（暫定，規格只寫範圍，未寫分布）。
+- * 隨機來源由呼叫端注入，測試可固定種子；不直接用 Math.random 以外的全域狀態。
++ * 一般勝利獎勵照發，這裡只算「額外」的部分（總PM 裁決：1.5 倍只算額外掉落、不給付費貨幣）：
++ * 黃金必掉 225、糧草必掉 180（各為一般勝利 150／120 的 1.5 倍），另有 5% 掉補元散。
++ * 隨機來源由呼叫端注入，測試可固定種子。
+  *
+- * 暫定：劣質高粱與戰法筆記的道具 id 尚未進 PlayerInventory 的 ItemDef，這裡先以規格代號定義常數。
+- *
+- * Unity 對照：像一張 Weighted Loot Table 的 ScriptableObject，抽一次 Random.value 落在哪一段就掉哪一項。
++ * Unity 對照：像一張 Loot Table 的 ScriptableObject：兩項保底，一項稀有。
+  */
+ import type { RandomSource } from './GeneralAging';
+ import { ITEM_VITALITY_PILL } from './PlayerInventory';
+ 
++/** 舊版掉過、現在不再掉的兩樣；只為了舊存檔待領清單顯示名稱而保留 */
+ export const EXTREME_TASK_ITEM_SORGHUM = 'ITEM_SORGHUM';
+ export const EXTREME_TASK_ITEM_TACTIC_NOTE = 'ITEM_TACTIC_NOTE';
+-export const EXTREME_TASK_GOLD_MIN = 100;
+-export const EXTREME_TASK_GOLD_MAX = 500;
++export const EXTREME_TASK_GOLD = 225;
++export const EXTREME_TASK_GRAIN = 180;
++export const EXTREME_TASK_PILL_PERCENT = 5;
+ 
+ export type ExtremeTaskDrop =
+     | { kind: 'gold'; amount: number }
++    | { kind: 'grain'; amount: number }
+     | { kind: 'item'; itemId: string; count: 1 };
+ 
+-/** 掉落機率（百分比，總和 100）；順序即抽樣區段順序。 */
+-export const EXTREME_TASK_DROP_WEIGHTS: ReadonlyArray<{ readonly kind: 'gold' | 'sorghum' | 'note' | 'pill'; readonly percent: number }> = Object.freeze([
+-    { kind: 'gold', percent: 70 },
+-    { kind: 'sorghum', percent: 15 },
+-    { kind: 'note', percent: 10 },
+-    { kind: 'pill', percent: 5 },
+-]);
+-
+-/** 抽一次極限任務掉落；random 回傳 [0, 1)。 */
+-export function rollExtremeTaskDrop(random: RandomSource = Math.random): ExtremeTaskDrop {
+-    const roll = random() * 100;
+-    let threshold = 0;
+-    for (const entry of EXTREME_TASK_DROP_WEIGHTS) {
+-        threshold += entry.percent;
+-        if (roll < threshold) return dropOf(entry.kind, random);
+-    }
+-    return dropOf('pill', random);
+-}
+-
+-function dropOf(kind: 'gold' | 'sorghum' | 'note' | 'pill', random: RandomSource): ExtremeTaskDrop {
+-    switch (kind) {
+-        case 'gold': {
+-            const span = EXTREME_TASK_GOLD_MAX - EXTREME_TASK_GOLD_MIN + 1;
+-            const amount = EXTREME_TASK_GOLD_MIN + Math.min(span - 1, Math.floor(random() * span));
+-            return { kind: 'gold', amount };
+-        }
+-        case 'sorghum':
+-            return { kind: 'item', itemId: EXTREME_TASK_ITEM_SORGHUM, count: 1 };
+-        case 'note':
+-            return { kind: 'item', itemId: EXTREME_TASK_ITEM_TACTIC_NOTE, count: 1 };
+-        case 'pill':
+-            return { kind: 'item', itemId: ITEM_VITALITY_PILL, count: 1 };
+-    }
++/** 一次通關的額外掉落；random 回傳 [0, 1)。 */
++export function rollExtremeTaskDrop(random: RandomSource = Math.random): ExtremeTaskDrop[] {
++    const drops: ExtremeTaskDrop[] = [{ kind: 'gold', amount: EXTREME_TASK_GOLD }, { kind: 'grain', amount: EXTREME_TASK_GRAIN }];
++    if (random() * 100 < EXTREME_TASK_PILL_PERCENT) drops.push({ kind: 'item', itemId: ITEM_VITALITY_PILL, count: 1 });
++    return drops;
+ }
+diff --git a/assets/scripts/ui/core/ExtremeTaskPanelController.ts b/assets/scripts/ui/core/ExtremeTaskPanelController.ts
+index 198dc4765..889f39adf 100644
+--- a/assets/scripts/ui/core/ExtremeTaskPanelController.ts
++++ b/assets/scripts/ui/core/ExtremeTaskPanelController.ts
+@@ -29,7 +29,8 @@ const ITEM_NAMES: Readonly<Record<string, string>> = {
+ };
+ 
+ export function extremeDropText(drop: ExtremeTaskDrop): string {
+-    return drop.kind === 'gold' ? `黃金 ${drop.amount}` : (ITEM_NAMES[drop.itemId] ?? drop.itemId);
++    if (drop.kind === 'item') return ITEM_NAMES[drop.itemId] ?? drop.itemId;
++    return `${drop.kind === 'gold' ? '黃金' : '糧草'} ${drop.amount}`;
+ }
+ 
+ export function extremeRewardToast(drops: readonly ExtremeTaskDrop[]): string {
+diff --git a/tests/ExtremeTaskBoard.test.ts b/tests/ExtremeTaskBoard.test.ts
+index f6265f48b..421c2ad2b 100644
+--- a/tests/ExtremeTaskBoard.test.ts
++++ b/tests/ExtremeTaskBoard.test.ts
+@@ -89,13 +89,13 @@ export function createExtremeTaskBoardSuite(): TestSuite {
+         const stageId = started.ok ? started.stageId : '';
+         await session.recordBattle(['a'], 'player-win', { stageId });
+         assert.equals(false, session.clearedStageIds.includes(stageId));
+-        assert.equals(1, session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length);
++        assert.isTrue(session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length >= 2);
+         let gold = 0;
++        session.adjustFood(-session.military.food);
+         const drops = await session.claimExtremeTaskRewards((amount) => { gold += amount; });
+-        assert.equals(1, drops.length);
+-        const drop = drops[0];
+-        if (drop.kind === 'gold') assert.equals(drop.amount, gold);
+-        else assert.equals(1, session.itemCount(drop.itemId));
++        assert.equals('gold,grain', drops.slice(0, 2).map((drop) => drop.kind).join(','));
++        assert.equals(225, gold);
++        assert.equals(Math.min(180, session.military.foodCap), session.military.food);
+         assert.equals(0, session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length);
+         assert.equals(0, (await session.claimExtremeTaskRewards(() => undefined)).length);
+     });
+@@ -137,7 +137,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
+         await restored.load();
+         const status = restored.extremeTaskStatus(MONDAY_NOON);
+         assert.equals(2, status.freeLeft);
+-        assert.equals(1, status.pendingRewards.length);
++        assert.equals('gold,grain', status.pendingRewards.slice(0, 2).map((drop) => drop.kind).join(','));
+     });
+ 
+     suite.test('彈窗 FlowView：沒次數時停用挑戰鍵；掉落文字正確', () => {
+@@ -147,6 +147,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
+         assert.equals(false, extremeTaskFlowView({ freeLeft: 0, orders: 0, bossName: '呂布' }, '').enabled.btnChallenge);
+         assert.equals(true, extremeTaskFlowView({ freeLeft: 0, orders: 1, bossName: '呂布' }, '').enabled.btnChallenge);
+         assert.equals('黃金 300', extremeDropText({ kind: 'gold', amount: 300 }));
++        assert.equals('糧草 180', extremeDropText({ kind: 'grain', amount: 180 }));
+         assert.isTrue(isExtremeStage('extreme-lu-bu'));
+         assert.equals(false, isExtremeStage('encounter-001'));
+     });
+diff --git a/tests/ExtremeTaskDrop.test.ts b/tests/ExtremeTaskDrop.test.ts
+index 2d11c4b05..cf467bbc7 100644
+--- a/tests/ExtremeTaskDrop.test.ts
++++ b/tests/ExtremeTaskDrop.test.ts
+@@ -1,18 +1,14 @@
+ /**
+  * ExtremeTaskDrop.test.ts — 極限任務掉落表（ITM-07，PROG-2-1366）headless 測試
+  *
+- * 鎖住：機率權重總和 100 且順序與規格一致；區段邊界落點正確；黃金數量在 100~500；
+- * 大量抽樣的分布落在規格機率 ±1.5 個百分點內。
++ * 鎖住：黃金與糧草必掉固定量（各 1.5 倍一般勝利）、補元散 5%、不再掉舊的兩樣。
+  *
+  * Unity 對照：EditMode Test 用固定種子抽樣一萬次，統計各項比例是否符合權重表。
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import {
+-    EXTREME_TASK_DROP_WEIGHTS,
+-    EXTREME_TASK_GOLD_MAX,
+-    EXTREME_TASK_GOLD_MIN,
+-    EXTREME_TASK_ITEM_SORGHUM,
+-    EXTREME_TASK_ITEM_TACTIC_NOTE,
++    EXTREME_TASK_GOLD,
++    EXTREME_TASK_GRAIN,
+     rollExtremeTaskDrop,
+ } from '../assets/scripts/core/systems/ExtremeTaskDrop';
+ import { ITEM_VITALITY_PILL } from '../assets/scripts/core/systems/PlayerInventory';
+@@ -28,48 +24,30 @@ function seeded(seed: number): () => number {
+ export function createExtremeTaskDropSuite(): TestSuite {
+     const suite = new TestSuite('ExtremeTaskDrop (極限任務掉落 ITM-07 PROG-2-1366)');
+ 
+-    suite.test('權重總和為 100，順序為黃金、高粱、筆記、補元散', () => {
+-        const total = EXTREME_TASK_DROP_WEIGHTS.reduce((sum, entry) => sum + entry.percent, 0);
+-        assert.equals(100, total);
+-        assert.equals('gold,sorghum,note,pill', EXTREME_TASK_DROP_WEIGHTS.map((entry) => entry.kind).join(','));
+-    });
++    const fixed = [{ kind: 'gold', amount: EXTREME_TASK_GOLD }, { kind: 'grain', amount: EXTREME_TASK_GRAIN }];
+ 
+-    suite.test('區段邊界：0 落黃金、69.99 落黃金、70 落高粱、84.99 落高粱、85 落筆記、95 落補元散', () => {
+-        const at = (roll: number) => rollExtremeTaskDrop(() => roll / 100);
+-        assert.equals('gold', at(0).kind);
+-        assert.equals('gold', at(69.99).kind);
+-        assert.equals(EXTREME_TASK_ITEM_SORGHUM, (at(70) as { itemId: string }).itemId);
+-        assert.equals(EXTREME_TASK_ITEM_SORGHUM, (at(84.99) as { itemId: string }).itemId);
+-        assert.equals(EXTREME_TASK_ITEM_TACTIC_NOTE, (at(85) as { itemId: string }).itemId);
+-        assert.equals(ITEM_VITALITY_PILL, (at(95) as { itemId: string }).itemId);
++    suite.test('黃金 225、糧草 180 必掉（一般勝利 150／120 的 1.5 倍）', () => {
++        assert.equals(225, EXTREME_TASK_GOLD);
++        assert.equals(180, EXTREME_TASK_GRAIN);
++        assert.equals(JSON.stringify(fixed), JSON.stringify(rollExtremeTaskDrop(() => 0.99)));
+     });
+ 
+-    suite.test('黃金數量在 100~500 之間（含端點）', () => {
+-        // 第一次抽的是掉落區段（0 落黃金），第二次抽的是黃金數量
+-        const sequence = (values: number[]) => {
+-            let index = 0;
+-            return () => values[index++];
+-        };
+-        const low = rollExtremeTaskDrop(sequence([0, 0]));
+-        const high = rollExtremeTaskDrop(sequence([0, 0.999999]));
+-        assert.equals(EXTREME_TASK_GOLD_MIN, (low as { amount: number }).amount);
+-        assert.equals(EXTREME_TASK_GOLD_MAX, (high as { amount: number }).amount);
++    suite.test('補元散：抽到 5% 以內才多一筆', () => {
++        assert.equals(3, rollExtremeTaskDrop(() => 0.0499).length);
++        assert.equals(2, rollExtremeTaskDrop(() => 0.05).length);
+     });
+ 
+-    suite.test('一萬次抽樣的分布落在規格機率 ±1.5 個百分點內', () => {
++    suite.test('一萬次抽樣：補元散約 5%，不掉其他道具', () => {
+         const random = seeded(20261027);
+-        const counts: Record<string, number> = { gold: 0, ITEM_SORGHUM: 0, ITEM_TACTIC_NOTE: 0, ITEM_VITALITY_PILL: 0 };
+-        const samples = 10000;
+-        for (let i = 0; i < samples; i++) {
+-            const drop = rollExtremeTaskDrop(random);
+-            const key = drop.kind === 'gold' ? 'gold' : drop.itemId;
+-            counts[key] += 1;
+-        }
+-        const expected: Record<string, number> = { gold: 70, ITEM_SORGHUM: 15, ITEM_TACTIC_NOTE: 10, ITEM_VITALITY_PILL: 5 };
+-        for (const key of Object.keys(expected)) {
+-            const percent = (counts[key] / samples) * 100;
+-            assert.isTrue(Math.abs(percent - expected[key]) <= 1.5, `${key} 實際 ${percent.toFixed(2)}%`);
++        let pills = 0;
++        for (let i = 0; i < 10000; i++) {
++            for (const drop of rollExtremeTaskDrop(random)) {
++                if (drop.kind !== 'item') continue;
++                assert.equals(ITEM_VITALITY_PILL, drop.itemId);
++                pills++;
++            }
+         }
++        assert.isTrue(Math.abs(pills / 100 - 5) <= 1.5, `${pills / 100}%`);
+     });
+ 
+     return suite;
