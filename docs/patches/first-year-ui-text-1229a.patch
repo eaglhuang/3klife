@@ -1,0 +1,91 @@
+From a4a1e9a8debb7e4264fccdf43fdd735f8009956f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 12:01:10 +0000
+Subject: [PATCH] =?UTF-8?q?=E7=AC=AC=E4=B8=80=E5=B9=B4=E5=BC=95=E5=B0=8E?=
+ =?UTF-8?q?=E5=8D=A1=E6=8B=BF=E6=8E=89=E9=8C=AF=E7=9A=84=E6=96=B9=E4=BD=8D?=
+ =?UTF-8?q?=E8=A9=9E=EF=BC=9A=E7=9B=B4=E7=89=88=E3=80=8C=E5=87=BA=E5=8E=BB?=
+ =?UTF-8?q?=E9=80=9B=E9=80=9B=E3=80=8D=E5=9C=A8=E5=B7=A6=E4=B8=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+改用新鍵 ui.onboarding.first_year.action_street（程式中文後備＋四語申請）。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/scripts/ui/core/FirstYearOnboardingCard.ts |  2 +-
+ i18n-requests/PROG-first-year-ui-text-1229a.json  | 12 ++++++++++++
+ ...ROG-first-year-ui-text-1229a.translations.json | 15 +++++++++++++++
+ tests/FirstYearSpringStreet.test.ts               |  1 +
+ 4 files changed, 29 insertions(+), 1 deletion(-)
+ create mode 100644 i18n-requests/PROG-first-year-ui-text-1229a.json
+ create mode 100644 i18n-requests/PROG-first-year-ui-text-1229a.translations.json
+
+diff --git a/assets/scripts/ui/core/FirstYearOnboardingCard.ts b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+index 7acf215b93..1eb456e7d5 100644
+--- a/assets/scripts/ui/core/FirstYearOnboardingCard.ts
++++ b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+@@ -14,7 +14,7 @@ export function firstYearOnboardingView(view: FlowViewState, t: (key: string, fa
+         texts: {
+             ...view.texts,
+             tutorialText: t('ui.onboarding.first_year.text', '春夏先在街坊住下來。'),
+-            tutorialAction: t('ui.onboarding.first_year.action', '右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
++            tutorialAction: t('ui.onboarding.first_year.action_street', '點「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
+             tutorialPointer: `▲ ${t('ui.onboarding.first_year.label', '出去逛逛')}`,
+         },
+     };
+diff --git a/i18n-requests/PROG-first-year-ui-text-1229a.json b/i18n-requests/PROG-first-year-ui-text-1229a.json
+new file mode 100644
+index 0000000000..736b70d18a
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-ui-text-1229a.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-first-year-ui-text-1229a",
++  "requests": [
++    {
++      "key": "ui.onboarding.first_year.action_street",
++      "zhTW": "點「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。",
++      "screen": "開場引導卡（第一年新流程）",
++      "maxWidth": 60,
++      "note": "取代 ui.onboarding.first_year.action；直版鈕在左下、橫版在右下，請勿寫方位詞"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-first-year-ui-text-1229a.translations.json b/i18n-requests/PROG-first-year-ui-text-1229a.translations.json
+new file mode 100644
+index 0000000000..9f27c5cdab
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-ui-text-1229a.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "PROG-first-year-ui-text-1229a",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-first-year-ui-text-1229a.json.",
++  "translations": {
++    "en": {
++      "ui.onboarding.first_year.action_street": "Tap Go Out: find work and meet six youths; next season, train on the job. Turbans come in autumn."
++    },
++    "zh-CN": {
++      "ui.onboarding.first_year.action_street": "点“出去逛逛”进大街：先找门活路、认识六位少年；换季后打工练手艺。秋天黄巾才会来。"
++    },
++    "ja": {
++      "ui.onboarding.first_year.action_street": "「街へ出る」で大通りへ。仕事を探して6人の少年と出会い、次の季節は働いて技を磨こう。黄巾は秋に来る。"
++    }
++  }
++}
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index af533f34e9..f98c69b537 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -199,6 +199,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         const session = await newGame();
+         const view = firstYearOnboardingView({ texts: { tutorialAction: '出征' }, actives: { tutorialCard: true }, enabled: {} }, (_k, f) => f);
+         assert.isTrue(view.texts!.tutorialAction.includes('出去逛逛'));
++        assert.isFalse(/[左右上下]/.test(view.texts!.tutorialAction), '直橫版按鈕位置不同，引導卡不寫方位');
+         assert.isFalse(/出征/.test(Object.values(view.texts!).join('')));
+ 
+         const entered: string[] = [];
+-- 
+2.43.0
+
