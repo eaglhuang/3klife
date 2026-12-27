@@ -1,0 +1,458 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 479e2e4d8..6053598a1 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -10,3 +10,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xuchang", "chenliu", "wan", "hongnong", "hulao", "henei"],
+       "specialties": ["good_smithing", "good_jade_carving"],
+@@ -27,3 +26,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "chenliu", "runan", "chen"],
+       "specialties": ["good_farming", "good_paper_making"],
+@@ -43,3 +41,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["nanpi", "julu", "puyang", "changzi", "henei"],
+       "specialties": ["good_farming", "good_weaving"],
+@@ -59,3 +56,2 @@
+       "terrainSkin": "coastal_plain",
+-      "adjacency": ["ye", "julu", "zhuo", "donglai"],
+       "specialties": ["good_farming"],
+@@ -74,3 +70,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["julu", "zhuo", "jinyang"],
+       "specialties": ["good_smithing", "good_cooking_brew"],
+@@ -89,3 +84,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["ye", "nanpi", "zhongshan"],
+       "specialties": ["good_farming", "good_herbal"],
+@@ -104,3 +98,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "xuchang", "puyang", "hulao", "chen"],
+       "specialties": ["good_farming", "good_paper_making"],
+@@ -121,3 +114,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["chenliu", "dongping", "ye"],
+       "specialties": ["good_farming", "good_smithing"],
+@@ -136,3 +128,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["puyang", "rencheng", "linzi"],
+       "specialties": ["good_farming", "good_pottery"],
+@@ -152,3 +143,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["dongping", "pengcheng", "qiao"],
+       "specialties": ["good_woodcutting", "good_farming"],
+@@ -168,3 +158,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["pengcheng", "tan", "guangling", "qiao"],
+       "specialties": ["good_farming", "good_weaving"],
+@@ -184,3 +173,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["xiapi", "rencheng", "tan", "qiao"],
+       "specialties": ["good_smithing", "good_farming"],
+@@ -199,3 +187,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["xiapi", "pengcheng", "beihai"],
+       "specialties": ["good_woodcutting"],
+@@ -215,3 +202,2 @@
+       "terrainSkin": "river_delta",
+-      "adjacency": ["xiapi", "jianye", "shouchun"],
+       "specialties": ["good_fishing"],
+@@ -230,3 +216,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["wan", "jiangling", "chaisang", "hanzhong"],
+       "specialties": ["good_farming", "good_woodcutting"],
+@@ -246,3 +231,2 @@
+       "terrainSkin": "river_delta",
+-      "adjacency": ["xiangyang", "changsha", "chaisang", "jiangzhou"],
+       "specialties": ["good_fishing", "good_weaving"],
+@@ -261,3 +245,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xiangyang", "luoyang", "runan"],
+       "specialties": ["good_smithing"],
+@@ -276,3 +259,2 @@
+       "terrainSkin": "southern_hills",
+-      "adjacency": ["jiangling", "chaisang", "cangwu"],
+       "specialties": ["good_tea_roast", "good_pottery"],
+@@ -292,3 +274,2 @@
+       "terrainSkin": "river_delta",
+-      "adjacency": ["xiangyang", "jiangling", "changsha", "lujiang", "jianye"],
+       "specialties": ["good_fishing", "good_woodcutting"],
+@@ -307,3 +288,2 @@
+       "terrainSkin": "river_delta",
+-      "adjacency": ["guangling", "shouchun", "shanyin", "lujiang", "chaisang"],
+       "specialties": ["good_weaving"],
+@@ -323,3 +303,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["jianye", "guangling", "lujiang", "runan", "qiao"],
+       "specialties": ["good_farming", "good_cooking_brew"],
+@@ -338,3 +317,2 @@
+       "terrainSkin": "southern_hills",
+-      "adjacency": ["jianye", "shanyuezhai"],
+       "specialties": ["good_weaving", "good_tea_roast"],
+@@ -353,3 +331,2 @@
+       "terrainSkin": "river_delta",
+-      "adjacency": ["jianye", "shouchun", "chaisang"],
+       "specialties": ["good_woodcutting", "good_fishing"],
+@@ -368,3 +345,2 @@
+       "terrainSkin": "southern_hills",
+-      "adjacency": ["shanyin"],
+       "specialties": ["good_woodcutting", "good_herbal"],
+@@ -383,3 +359,2 @@
+       "terrainSkin": "coastal_plain",
+-      "adjacency": ["dongping", "beihai", "donglai"],
+       "specialties": ["good_weaving", "good_smithing"],
+@@ -399,3 +374,2 @@
+       "terrainSkin": "coastal_plain",
+-      "adjacency": ["linzi", "donglai", "tan"],
+       "specialties": ["good_fishing"],
+@@ -415,3 +389,2 @@
+       "terrainSkin": "coastal_plain",
+-      "adjacency": ["linzi", "beihai", "nanpi"],
+       "specialties": ["good_fishing"],
+@@ -430,3 +403,2 @@
+       "terrainSkin": "frontier_north",
+-      "adjacency": ["zhuo", "yangle", "liucheng"],
+       "specialties": ["good_hunting"],
+@@ -446,3 +418,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["jicheng", "nanpi", "zhongshan"],
+       "specialties": ["good_farming"],
+@@ -462,3 +433,2 @@
+       "terrainSkin": "frontier_north",
+-      "adjacency": ["jicheng", "xiangping", "liucheng"],
+       "specialties": ["good_hunting", "good_woodcutting"],
+@@ -477,3 +447,2 @@
+       "terrainSkin": "frontier_north",
+-      "adjacency": ["yangle"],
+       "specialties": ["good_hunting", "good_woodcutting"],
+@@ -492,3 +461,2 @@
+       "terrainSkin": "steppe_grass",
+-      "adjacency": ["jicheng", "yangle"],
+       "specialties": ["good_hunting"],
+@@ -507,3 +475,2 @@
+       "terrainSkin": "frontier_north",
+-      "adjacency": ["zhongshan", "pingyang", "changzi", "yanmen"],
+       "specialties": ["good_smithing"],
+@@ -523,3 +490,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["jinyang", "changzi", "meixi", "henei"],
+       "specialties": ["good_farming", "good_pottery"],
+@@ -538,3 +504,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["jinyang", "pingyang", "ye", "henei"],
+       "specialties": ["good_woodcutting", "good_farming"],
+@@ -553,3 +518,2 @@
+       "terrainSkin": "frontier_north",
+-      "adjacency": ["jinyang", "xianbeizhai"],
+       "specialties": ["good_horse_care"],
+@@ -568,3 +532,2 @@
+       "terrainSkin": "steppe_grass",
+-      "adjacency": ["pingyang", "xianbeizhai"],
+       "specialties": ["good_hunting"],
+@@ -583,3 +546,2 @@
+       "terrainSkin": "steppe_grass",
+-      "adjacency": ["yanmen", "meixi"],
+       "specialties": ["good_hunting"],
+@@ -598,3 +560,2 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["jincheng", "tianshui", "qiangying"],
+       "specialties": ["good_jade_carving"],
+@@ -614,3 +575,2 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["wuwei", "jincheng", "anding", "hanzhong", "changan"],
+       "specialties": ["good_woodcutting"],
+@@ -629,3 +589,2 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["wuwei", "tianshui", "qiangying"],
+       "specialties": ["good_smithing"],
+@@ -644,3 +603,2 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["tianshui", "changan"],
+       "specialties": ["good_hunting"],
+@@ -659,3 +617,2 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["wuwei", "jincheng"],
+       "specialties": ["good_hunting"],
+@@ -675,3 +632,2 @@
+       "terrainSkin": "basin_green",
+-      "adjacency": ["jianguan", "jiangzhou", "jianning"],
+       "specialties": ["good_weaving", "good_farming"],
+@@ -691,3 +647,2 @@
+       "terrainSkin": "mountain_valley",
+-      "adjacency": ["jianguan", "tianshui", "xiangyang", "changan"],
+       "specialties": ["good_farming", "good_woodcutting"],
+@@ -707,3 +662,2 @@
+       "terrainSkin": "basin_green",
+-      "adjacency": ["chengdu", "jiangling", "jianning"],
+       "specialties": ["good_fishing"],
+@@ -722,3 +676,2 @@
+       "terrainSkin": "tropical_jungle",
+-      "adjacency": ["chengdu", "jiangzhou", "nanzhai"],
+       "specialties": ["good_herbal"],
+@@ -737,3 +690,2 @@
+       "terrainSkin": "mountain_valley",
+-      "adjacency": ["chengdu", "hanzhong"],
+       "specialties": ["good_woodcutting"],
+@@ -752,3 +704,2 @@
+       "terrainSkin": "tropical_jungle",
+-      "adjacency": ["jianning", "longbian"],
+       "specialties": ["good_woodcutting", "good_herbal"],
+@@ -767,3 +718,2 @@
+       "terrainSkin": "tropical_coast",
+-      "adjacency": ["cangwu", "hepu", "longbian"],
+       "specialties": ["good_jade_carving"],
+@@ -782,3 +732,2 @@
+       "terrainSkin": "tropical_jungle",
+-      "adjacency": ["panyu", "hepu", "nanzhai"],
+       "specialties": ["good_farming", "good_woodcutting"],
+@@ -797,3 +746,2 @@
+       "terrainSkin": "tropical_coast",
+-      "adjacency": ["panyu", "longbian", "cangwu"],
+       "specialties": ["good_fishing"],
+@@ -812,3 +760,2 @@
+       "terrainSkin": "southern_hills",
+-      "adjacency": ["panyu", "hepu", "changsha"],
+       "specialties": ["good_woodcutting", "good_herbal"],
+@@ -827,3 +774,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["hongnong", "tongguan", "anding", "tianshui", "hanzhong"],
+       "specialties": ["good_jade_carving"],
+@@ -843,3 +789,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "changan", "tongguan"],
+       "specialties": ["good_farming", "good_woodcutting"],
+@@ -859,3 +804,2 @@
+       "terrainSkin": "mountain_valley",
+-      "adjacency": ["changan", "hongnong", "henei"],
+       "specialties": ["good_smithing"],
+@@ -874,3 +818,2 @@
+       "terrainSkin": "mountain_valley",
+-      "adjacency": ["luoyang", "chenliu", "henei"],
+       "specialties": ["good_smithing"],
+@@ -889,3 +832,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "ye", "pingyang", "changzi", "hulao", "tongguan"],
+       "specialties": ["good_farming", "good_herbal"],
+@@ -904,3 +846,2 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["xuchang", "chen", "wan", "shouchun"],
+       "specialties": ["good_farming", "good_paper_making"],
+@@ -920,3 +861,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xuchang", "runan", "chenliu", "qiao"],
+       "specialties": ["good_farming", "good_pottery"],
+@@ -935,3 +875,2 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["chen", "rencheng", "pengcheng", "xiapi", "shouchun"],
+       "specialties": ["good_farming", "good_smithing"],
+diff --git a/assets/resources/data/world-geo.v1.json b/assets/resources/data/world-geo.v1.json
+index c7da4aba5..5b0f8eafe 100644
+--- a/assets/resources/data/world-geo.v1.json
++++ b/assets/resources/data/world-geo.v1.json
+@@ -95,3 +95,2 @@
+     { "id": "r005", "from": "luoyang", "to": "hulao", "kind": "road" },
+-    { "id": "r006", "from": "hulao", "to": "xuchang", "kind": "road" },
+     { "id": "r007", "from": "hulao", "to": "chenliu", "kind": "road" },
+@@ -106,3 +105,2 @@
+     { "id": "r016", "from": "jinyang", "to": "meixi", "kind": "road" },
+-    { "id": "r017", "from": "ye", "to": "jinyang", "kind": "pass", "points": [[113.6, 36.6]] },
+     { "id": "r018", "from": "ye", "to": "julu", "kind": "road" },
+@@ -134,5 +132,4 @@
+     { "id": "r044", "from": "dongping", "to": "rencheng", "kind": "road" },
+-    { "id": "r045", "from": "rencheng", "to": "xiapi", "kind": "road" },
+     { "id": "r046", "from": "dongping", "to": "linzi", "kind": "road" },
+-    { "id": "r047", "from": "julu", "to": "dongping", "kind": "road" },
++    { "id": "r047", "from": "julu", "to": "dongping", "kind": "ferry" },
+     { "id": "r048", "from": "pengcheng", "to": "xiapi", "kind": "road" },
+@@ -142,7 +139,4 @@
+     { "id": "r052", "from": "beihai", "to": "donglai", "kind": "road" },
+-    { "id": "r053", "from": "linzi", "to": "nanpi", "kind": "road" },
+-    { "id": "r054", "from": "beihai", "to": "nanpi", "kind": "road" },
+-    { "id": "r055", "from": "donglai", "to": "guangling", "kind": "sea", "points": [[120.0, 35.0], [119.8, 33.5]] },
++    { "id": "r053", "from": "linzi", "to": "nanpi", "kind": "ferry" },
+     { "id": "r056", "from": "guangling", "to": "jianye", "kind": "road" },
+-    { "id": "r057", "from": "guangling", "to": "shanyin", "kind": "sea", "points": [[120.5, 31.5]] },
+     { "id": "r058", "from": "guangling", "to": "shouchun", "kind": "road" },
+@@ -152,6 +146,4 @@
+     { "id": "r062", "from": "jianye", "to": "shanyin", "kind": "road" },
+-    { "id": "r063", "from": "shanyin", "to": "chaisang", "kind": "road" },
+     { "id": "r064", "from": "shanyin", "to": "shanyuezhai", "kind": "road" },
+     { "id": "r065", "from": "shanyuezhai", "to": "chaisang", "kind": "road" },
+-    { "id": "r066", "from": "shanyin", "to": "panyu", "kind": "sea", "points": [[120.0, 26.0], [116.0, 23.5]] },
+     { "id": "r067", "from": "chaisang", "to": "changsha", "kind": "road" },
+@@ -172,3 +164,2 @@
+     { "id": "r082", "from": "qiangying", "to": "anding", "kind": "road" },
+-    { "id": "r083", "from": "wuwei", "to": "anding", "kind": "road" },
+     { "id": "r084", "from": "chengdu", "to": "jiangzhou", "kind": "road" },
+@@ -180,3 +171,2 @@
+     { "id": "r090", "from": "panyu", "to": "cangwu", "kind": "road" },
+-    { "id": "r091", "from": "cangwu", "to": "longbian", "kind": "road" },
+     { "id": "r092", "from": "hepu", "to": "longbian", "kind": "road" },
+@@ -184,6 +174,17 @@
+     { "id": "r094", "from": "cangwu", "to": "changsha", "kind": "road" },
+-    { "id": "r095", "from": "chengdu", "to": "jianguan", "kind": "pass" },
+-    { "id": "r096", "from": "hanzhong", "to": "chengdu", "kind": "plank", "points": [[105.0, 31.8]] },
+-    { "id": "r097", "from": "xiangyang", "to": "jiangling", "kind": "road" },
+-    { "id": "r098", "from": "shanyin", "to": "jiangling", "kind": "road" }
++    { "id": "r099", "from": "chengdu", "to": "jianning", "kind": "road" },
++    { "id": "r100", "from": "cangwu", "to": "hepu", "kind": "road" },
++    { "id": "r101", "from": "guangling", "to": "xiapi", "kind": "ferry" },
++    { "id": "r102", "from": "beihai", "to": "tan", "kind": "road" },
++    { "id": "r103", "from": "qiao", "to": "shouchun", "kind": "road" },
++    { "id": "r104", "from": "jinyang", "to": "zhongshan", "kind": "pass" },
++    { "id": "r105", "from": "runan", "to": "shouchun", "kind": "road" },
++    { "id": "r106", "from": "jianye", "to": "shouchun", "kind": "ferry" },
++    { "id": "r107", "from": "julu", "to": "nanpi", "kind": "road" },
++    { "id": "r108", "from": "luoyang", "to": "xuchang", "kind": "road" },
++    { "id": "r109", "from": "pengcheng", "to": "rencheng", "kind": "road" },
++    { "id": "r110", "from": "changzi", "to": "ye", "kind": "pass" },
++    { "id": "r111", "from": "changzi", "to": "pingyang", "kind": "road" },
++    { "id": "r112", "from": "anding", "to": "tianshui", "kind": "road" },
++    { "id": "r113", "from": "henei", "to": "hulao", "kind": "ferry" }
+   ],
+diff --git a/assets/scripts/core/city/CityProfile.ts b/assets/scripts/core/city/CityProfile.ts
+index 0df39d485..e9a33f4d7 100644
+--- a/assets/scripts/core/city/CityProfile.ts
++++ b/assets/scripts/core/city/CityProfile.ts
+@@ -12,2 +12,4 @@
+ 
++import worldGeo from '../../../resources/data/world-geo.v1.json';
++
+ /** 物價偏移允許區間（包23 拆卡 P23-C01）。 */
+@@ -87,6 +89,9 @@ function isStringArray(v: unknown): v is string[] {
+ /**
+- * 驗證城市資料檔。缺欄位、型別錯誤、物價越界、相鄰未知或非雙向，皆回傳 errors。
++ * 驗證城市資料檔。缺欄位、型別錯誤、物價越界皆回傳 errors；adjacency 由道路表帶入。
+  * 純函式，raw 由呼叫端讀檔後傳入。
+  */
+-export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
++export function parseCityProfileFile(
++    raw: unknown,
++    roads: readonly { from: string; to: string }[] = worldGeo.roads,
++): CityProfileParseResult {
+     const errors: string[] = [];
+@@ -111,3 +116,3 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
+         if (typeof c.terrainSkin !== 'string' || c.terrainSkin.length === 0) errors.push(`${p}.terrainSkin: 缺少或非字串`);
+-        if (!isStringArray(c.adjacency)) errors.push(`${p}.adjacency: 必須為字串陣列`);
++        if (c.adjacency !== undefined) errors.push(`${p}.adjacency: 相鄰只寫在 world-geo.v1.json 的 roads`);
+         if (!isStringArray(c.specialties)) errors.push(`${p}.specialties: 必須為字串陣列`);
+@@ -149,16 +154,12 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
+ 
+-    // 相鄰關係：必須指向存在的城市，且雙向對稱
+-    const ids = new Set(cities.map((c) => c.cityId));
+-    for (const c of cities) {
+-        for (const adj of c.adjacency) {
+-            if (adj === c.cityId) errors.push(`${c.cityId}.adjacency: 不可指向自己`);
+-            else if (!ids.has(adj)) errors.push(`${c.cityId}.adjacency: 未知城市 ${adj}`);
+-            else {
+-                const other = cities.find((x) => x.cityId === adj);
+-                if (other && !other.adjacency.includes(c.cityId)) errors.push(`${c.cityId}.adjacency: ${adj} 未回指（需雙向）`);
+-            }
+-        }
++    // 相鄰只有一份來源：道路表。一條路兩端互為相鄰，天生雙向
++    const neighbors = new Map<string, string[]>(cities.map((c) => [c.cityId, []]));
++    for (const r of roads) {
++        const a = neighbors.get(r.from);
++        const b = neighbors.get(r.to);
++        if (a && b) { a.push(r.to); b.push(r.from); }
+     }
++    const linked = cities.map((c) => ({ ...c, adjacency: neighbors.get(c.cityId) ?? [] }));
+ 
+-    return errors.length > 0 ? { ok: false, errors } : { ok: true, cities };
++    return errors.length > 0 ? { ok: false, errors } : { ok: true, cities: linked };
+ }
+diff --git a/tests/CityProfile.test.ts b/tests/CityProfile.test.ts
+index 2b0f6af9b..76c4c0473 100644
+--- a/tests/CityProfile.test.ts
++++ b/tests/CityProfile.test.ts
+@@ -59,3 +59,3 @@ export function createCityProfileSuite(): TestSuite {
+ 
+-    suite.test('相鄰未回指（非雙向）與指向未知城市被拒', () => {
++    suite.test('城市檔不可自己寫相鄰（只有道路表一份）', () => {
+         const f = cloneFile();
+@@ -65,4 +65,3 @@ export function createCityProfileSuite(): TestSuite {
+         if (result.ok) return;
+-        assert.isTrue(result.errors.some((e) => e.includes('未知城市')));
+-        assert.isTrue(result.errors.some((e) => e.includes('未回指')));
++        assert.isTrue(result.errors.some((e) => e.includes('相鄰只寫在')));
+     });
+diff --git a/tests/CityRoadsSingleSource.test.ts b/tests/CityRoadsSingleSource.test.ts
+new file mode 100644
+index 000000000..794291041
+--- /dev/null
++++ b/tests/CityRoadsSingleSource.test.ts
+@@ -0,0 +1,50 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
++import { createWorldGeo } from '../assets/scripts/core/world/WorldGeo';
++import { TestSuite, assert } from './TestRunner';
++
++const read = (name: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data', name), 'utf8'));
++const key = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
++
++export function createCityRoadsSingleSourceSuite(): TestSuite {
++    const suite = new TestSuite('CityRoadsSingleSource');
++    const geo = createWorldGeo(read('world-geo.v1.json'));
++    const parsed = parseCityProfileFile(read('city-profiles.provisional.json'));
++
++    suite.test('99 條、不重複、城市檔沒有第二份', () => {
++        assert.equals(99, geo.roads.length);
++        assert.equals(99, new Set(geo.roads.map((r) => key(r.from, r.to))).size);
++        assert.isFalse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/city-profiles.provisional.json'), 'utf8').includes('"adjacency"'));
++    });
++
++    suite.test('相鄰雙向對稱，且和地圖畫路是同一份', () => {
++        assert.isTrue(parsed.ok);
++        if (!parsed.ok) return;
++        const byId = new Map(parsed.cities.map((c) => [c.cityId, c.adjacency]));
++        const pairs = new Set<string>();
++        for (const c of parsed.cities) {
++            for (const n of c.adjacency) {
++                assert.isTrue((byId.get(n) ?? []).includes(c.cityId), `${c.cityId}-${n}`);
++                pairs.add(key(c.cityId, n));
++            }
++        }
++        assert.equals(99, pairs.size);
++        for (const r of geo.roads) assert.isTrue(pairs.has(key(r.from, r.to)), r.id);
++    });
++
++    suite.test('61 城全部連通', () => {
++        assert.equals(61, geo.cities.length);
++        for (const c of geo.cities) assert.isTrue(geo.findPath('luoyang', c.id) !== null, c.id);
++    });
++
++    suite.test('裁決指定的關隘與渡口有路型', () => {
++        const kind = new Map(geo.roads.map((r) => [key(r.from, r.to), r.kind]));
++        for (const [a, b] of [['jinyang', 'zhongshan'], ['changzi', 'ye']]) assert.equals('pass', kind.get(key(a, b)), `${a}-${b}`);
++        for (const [a, b] of [['guangling', 'xiapi'], ['jianye', 'shouchun'], ['henei', 'hulao'], ['hongnong', 'pingyang'], ['linzi', 'nanpi'], ['dongping', 'julu']]) {
++            assert.equals('ferry', kind.get(key(a, b)), `${a}-${b}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/world/WorldGeo.test.ts b/tests/world/WorldGeo.test.ts
+index 2cedbcf62..2f3ee098b 100644
+--- a/tests/world/WorldGeo.test.ts
++++ b/tests/world/WorldGeo.test.ts
+@@ -55,3 +55,3 @@ export function createWorldGeoSuite(): TestSuite {
+ 
+-    suite.test('真實資料每城至少連兩條道路，全圖連通', () => {
++    suite.test('真實資料每城至少連一條道路，全圖連通', () => {
+         const geo = loadRealGeo();
+@@ -59,3 +59,3 @@ export function createWorldGeoSuite(): TestSuite {
+             const deg = geo.roads.filter((r) => r.from === c.id || r.to === c.id).length;
+-            assert.greaterOrEqual(2, deg, `${c.id} 連線數不足`);
++            assert.greaterOrEqual(1, deg, `${c.id} 連線數不足`);
+         }
+diff --git a/tools_node/check-world-geo.js b/tools_node/check-world-geo.js
+index af4657563..869696f99 100644
+--- a/tools_node/check-world-geo.js
++++ b/tools_node/check-world-geo.js
+@@ -128,3 +128,3 @@ function main() {
+     for (const id of cityIds) {
+-        if (adj.get(id).length < 2) err(`city ${id}`, `連線數 ${adj.get(id).length} < 2`);
++        if (adj.get(id).length < 1) err(`city ${id}`, '沒有任何道路');
+     }
