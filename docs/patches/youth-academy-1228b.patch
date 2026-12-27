@@ -1,0 +1,526 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2653eda0dd..04dce96e01 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -335,7 +335,7 @@ import {
+ } from '../systems/DiscoveryProgress';
+ import type { NurtureAwakeningHooks } from '../services/NurtureService';
+ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+-import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
++import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+ import { firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+ import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
+ import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
+@@ -2072,7 +2072,9 @@ export class GameSession implements AcademyRecordPort {
+         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`, io);
+         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
+         // 血量等照結業後能力重算（童年值不帶上戰場）
+-        const stamped = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
++        const settled = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
++        // 第一年改造：六少年念完學府轉成年版
++        const stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
+         const result = academyGraduationWireResultOf(plan, stamped);
+         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
+         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
+@@ -2086,6 +2088,22 @@ export class GameSession implements AcademyRecordPort {
+         return result;
+     }
+ 
++    /** 少年版結業轉正（規則同 StarterYouthService）；學府練到、比成年版高的適性與血量保留 */
++    private _promoteGraduatedYouth(before: GeneralConfig, graduated: GeneralConfig): GeneralConfig {
++        const adult = this.adultTemplateOf(before.id);
++        if (!isYouthGeneral(before) || !adult) return graduated;
++        const promoted = promoteYouthToAdult(graduated, before, adult);
++        const hp = Math.max(promoted.hp ?? 0, graduated.hp ?? 0) || promoted.hp;
++        const { troopAptitude, terrainAptitude, weatherAptitude } = graduated;
++        return {
++            ...promoted,
++            ...(hp ? { hp, currentHp: hp } : {}),
++            ...(troopAptitude ? { troopAptitude } : {}),
++            ...(terrainAptitude ? { terrainAptitude } : {}),
++            ...(weatherAptitude ? { weatherAptitude } : {}),
++        };
++    }
++
+     /** 上一屆學府結業摘要；沒有或舊存檔回 null */
+     public get lastAcademyGraduate(): AcademyLastGraduate | null {
+         return this._lastAcademyGraduate ? { ...this._lastAcademyGraduate } : null;
+diff --git a/assets/scripts/ui/core/AcademyEmptyGuardView.ts b/assets/scripts/ui/core/AcademyEmptyGuardView.ts
+index 435fb0b220..9029104f35 100644
+--- a/assets/scripts/ui/core/AcademyEmptyGuardView.ts
++++ b/assets/scripts/ui/core/AcademyEmptyGuardView.ts
+@@ -11,6 +11,8 @@
+  */
+ 
+ import { AGE_PER_SEASON } from '../../core/systems/GeneralAging';
++import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
++import { isAcademyClosedThisYear } from './FirstYearAcademyGate';
+ 
+ export interface AcademyEmptyGuardQuery {
+     /** 家族中所有子嗣/候選人之年齡清單（可為小數，單位為歲） */
+@@ -98,14 +100,17 @@ export interface AcademyEnrollCandidateInput {
+     familyMembers: readonly { personId: string; kind: string }[];
+     /** 結緣出生紀錄的子嗣 id（BreedingBirthRecord.child.UID），親生子嗣尚未登記家族表時以此補上 */
+     birthChildIds: readonly string[];
++    /** 第一年改造存檔的六少年 id：他們不登記家族表，另以名單放行；一般流程不傳 */
++    youthIds?: readonly string[];
+ }
+ 
+ /**
+  * 學府入學候選年齡（裁決 11/21：只收子嗣，含親生、義子、家臣子；成年家臣武將與配偶不算）。
++ * 例外：第一年改造存檔另收 youthIds 裡的六少年。
+  * 子嗣＝家族登記表中 kind 非 spouse 的成員，或結緣出生紀錄中的子嗣；再排除已歿與被俘者。
+  */
+ export function academyEnrollCandidateAges(input: AcademyEnrollCandidateInput): number[] {
+-    const offspringIds = new Set<string>(input.birthChildIds);
++    const offspringIds = new Set<string>([...input.birthChildIds, ...(input.youthIds ?? [])]);
+     for (const member of input.familyMembers) {
+         if (member.kind !== 'spouse') offspringIds.add(member.personId);
+     }
+@@ -113,3 +118,23 @@ export function academyEnrollCandidateAges(input: AcademyEnrollCandidateInput):
+         .filter((g) => offspringIds.has(g.id) && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity)
+         .map((g) => g.age ?? 0);
+ }
++
++/** 取候選名單需要的 session 能力 */
++export interface AcademyDoorSessionPort {
++    readonly roster: readonly AcademyRosterEntry[];
++    readonly familyHost: { service: { members(): readonly { personId: string; kind: string }[] } };
++    breedingBirthRecords(): readonly { child: { UID: string } }[];
++    readonly currentYear: number;
++    isReworkSave(): boolean;
++}
++
++/** 大廳學府入口的候選年齡；其他要判斷「入口開不開」的地方請共用這個，避免兩邊不一致 */
++export function sessionAcademyCandidateAges(session: AcademyDoorSessionPort): number[] {
++    return academyEnrollCandidateAges({
++        roster: session.roster,
++        familyMembers: session.familyHost.service.members(),
++        birthChildIds: session.breedingBirthRecords().map((r) => r.child.UID),
++        // 六少年第二年起才開放入學
++        youthIds: session.isReworkSave() && !isAcademyClosedThisYear(session) ? firstYearFlowConfig().youthIds : [],
++    });
++}
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 2f426b2d50..cb5b5fb182 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -277,6 +277,10 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     /** seconds 沒給＝照接線端預設 */
+     toast(message: string, seconds?: number): void;
+     // 資料來源
++    /** 第一年改造：還沒開放入學的人（不列入可選名單） */
++    enrollNotYet?(childId: string): boolean;
++    /** 入學名單排序：數字大的排前面，同分維持名冊順序 */
++    enrollPriority?(childId: string): number;
+     roster(): readonly AcademyChildLike[];
+     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
+     nurtureBlockReasons(childId: string): readonly string[];
+@@ -770,7 +774,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     public enrollChildren(): AcademyChildLike[] {
+         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
+             && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
+-            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
++            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity
++            && !this._deps.enrollNotYet?.(g.id))
++            .sort((a, b) => (this._deps.enrollPriority?.(b.id) ?? 0) - (this._deps.enrollPriority?.(a.id) ?? 0));
+     }
+ 
+     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */
+diff --git a/assets/scripts/ui/core/FirstYearAcademy.ts b/assets/scripts/ui/core/FirstYearAcademy.ts
+new file mode 100644
+index 0000000000..28f1323d84
+--- /dev/null
++++ b/assets/scripts/ui/core/FirstYearAcademy.ts
+@@ -0,0 +1,32 @@
++/**
++ * FirstYearAcademy — 第一年改造：六少年第二年春天才開放入學（純邏輯，不依賴 cc、不加存檔欄位）
++ *
++ * 交情＝主公與該武將的友好度（FriendshipService，本來就存檔）；交情最深的主動來找、入學名單排最前。
++ */
++import type { GeneralConfig } from '../../core/models/GeneralUnit';
++import { awaitsAcademy } from '../../core/systems/BattleRoster';
++import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
++import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
++
++/** 開放入學的那一年春天（第一年不開放） */
++const OPEN_YEAR = 2;
++const SPRING = 1;
++
++export interface FirstYearVisitSessionPort {
++    isReworkSave(): boolean;
++    readonly gameTime: { currentYear: number; currentSeason: number };
++    readonly isAcademyActive: boolean;
++    readonly roster: readonly GeneralConfig[];
++}
++
++/** 開放那年春天主動來找的少年：還沒念學府的六少年裡交情最深者（同分照名單順序）；其他時候回 null */
++export function firstYearYouthVisitor(session: FirstYearVisitSessionPort, friendshipOf: (id: string) => number): GeneralConfig | null {
++    const { currentYear, currentSeason } = session.gameTime;
++    if (!session.isReworkSave() || currentYear !== OPEN_YEAR || currentSeason !== SPRING || session.isAcademyActive) return null;
++    const minAge = academyEnrollRules().minEnrollAge;
++    const waiting = firstYearFlowConfig().youthIds.flatMap((id) => {
++        const g = session.roster.find((m) => m.id === id) as (GeneralConfig & { captivity?: unknown }) | undefined;
++        return g && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
++    });
++    return waiting.sort((a, b) => friendshipOf(b.id) - friendshipOf(a.id))[0] ?? null;
++}
+diff --git a/assets/scripts/ui/core/FirstYearAcademy.ts.meta b/assets/scripts/ui/core/FirstYearAcademy.ts.meta
+new file mode 100644
+index 0000000000..9d5dbd42cc
+--- /dev/null
++++ b/assets/scripts/ui/core/FirstYearAcademy.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "95a63f75-4c27-443f-808e-bc35f0c15c79",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index daebab037a..329f227a1b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -165,7 +165,7 @@ import { uiString } from '../kit/UiKitNodes';
+ import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+-import { firstYearCurrentStages, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
++import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+ import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
+ import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
+ import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
+@@ -307,7 +307,8 @@ import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
+ import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
+ import { AcademyApiClient } from '../core/AcademyApi';
+ import { ancestralInheritToastText, newAncestralInheritViews } from '../core/AcademyInheritView';
+-import { buildAcademyEmptyGuardViewState, academyEnrollCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
++import { firstYearYouthVisitor } from '../core/FirstYearAcademy';
++import { buildAcademyEmptyGuardViewState, sessionAcademyCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
+ import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
+ import { ClanShrineController } from '../core/ClanShrineController';
+ import { ChildGrowthPopupController, growthParentId, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+@@ -2697,8 +2698,12 @@ export class LobbyScene extends Component {
+                 }),
+             },
+             onGraduated: (snapshot) => { void this._settleAcademyGraduation(snapshot); },
++            enrollNotYet: (childId) => isAcademyClosedThisYear(session) && firstYearFlowConfig().youthIds.includes(childId),
++            enrollPriority: (childId) => (session.isReworkSave() ? FriendshipService.getInstance().get(childId) : 0),
+         });
+         await this._academyFlow.mount();
++        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._offerFirstYearYouthVisit(); }));
++        this._offerFirstYearYouthVisit();
+         // 舊存檔補結業（PROG-2-9211）：紀錄已 graduated 卻沒結算，進大廳自動補
+         this._academyFlow.settlePendingGraduation();
+         if (session.isAcademyActive) {
+@@ -3035,11 +3040,7 @@ export class LobbyScene extends Component {
+         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
+ 
+         const session = services().session;
+-        const candidateAges = academyEnrollCandidateAges({
+-            roster: session.roster,
+-            familyMembers: session.familyHost.service.members(),
+-            birthChildIds: session.breedingBirthRecords().map((r) => r.child.UID),
+-        });
++        const candidateAges = sessionAcademyCandidateAges(session);
+         const minEnrollAge = academyEnrollRules().minEnrollAge;
+         const guard = buildAcademyEmptyGuardViewState({ candidateAges, minEnrollAge });
+ 
+@@ -3051,6 +3052,29 @@ export class LobbyScene extends Component {
+         void flow.openFromMenu();
+     }
+ 
++    /** 改造第二年春天：交情最深的少年主動來找（不記存檔；入學前回大廳重建或換季時會再提） */
++    private _offerFirstYearYouthVisit(): void {
++        const youth = firstYearYouthVisitor(services().session, (id) => FriendshipService.getInstance().get(id));
++        if (!youth) return;
++        const i18n = services().i18n;
++        const close = (): void => {
++            this._guideQueue.dequeue('first-year-youth-visit');
++            this._lobbyHall?.refreshStage(Date.now() / 1000);
++        };
++        this._guideQueue.enqueue({
++            id: 'first-year-youth-visit',
++            priority: 'academy-empty',
++            markStyle: PROMOTION_MARK_STYLE,
++            guideSpeech: i18n.tr('ui.academy.first_year.youth_visit', '{0}主動來找你，想進學府。', youth.name),
++            acceptLabel: i18n.tr('ui.academy.first_year.youth_visit_go', '去學府'),
++            declineLabel: i18n.tr('ui.academy.first_year.youth_visit_later', '晚點再說'),
++            actionId: 'first-year-youth-visit',
++            onAccept: () => { close(); this._openAcademyFlow(); },
++            onDecline: close,
++        });
++        this._lobbyHall?.refreshStage(Date.now() / 1000);
++    }
++
+     /** 學府空狀態：不開空列表、不只跳 toast；排入大廳導流卡（說明還差幾季＋導引鈕，PROG-2-11284） */
+     private _enqueueAcademyEmptyGuide(guard: AcademyEmptyGuardViewState): void {
+         const i18n = services().i18n;
+diff --git a/i18n-requests/PROG-youth-academy-1228b.json b/i18n-requests/PROG-youth-academy-1228b.json
+new file mode 100644
+index 0000000000..d8a020aa0b
+--- /dev/null
++++ b/i18n-requests/PROG-youth-academy-1228b.json
+@@ -0,0 +1,26 @@
++{
++  "task": "PROG-youth-academy-1228b",
++  "requests": [
++    {
++      "key": "ui.academy.first_year.youth_visit",
++      "zhTW": "{0}主動來找你，想進學府。",
++      "screen": "大廳導引卡（第二年春天）",
++      "maxWidth": 30,
++      "note": "劇情留位，台詞待劇情組填；{0}＝交情最深的少年名"
++    },
++    {
++      "key": "ui.academy.first_year.youth_visit_go",
++      "zhTW": "去學府",
++      "screen": "大廳導引卡按鈕",
++      "maxWidth": 6,
++      "note": "第二年春天"
++    },
++    {
++      "key": "ui.academy.first_year.youth_visit_later",
++      "zhTW": "晚點再說",
++      "screen": "大廳導引卡按鈕",
++      "maxWidth": 6,
++      "note": "第二年春天"
++    }
++  ]
++}
+diff --git a/tests/FirstYearYouthAcademy.test.ts b/tests/FirstYearYouthAcademy.test.ts
+new file mode 100644
+index 0000000000..dfcd7b5761
+--- /dev/null
++++ b/tests/FirstYearYouthAcademy.test.ts
+@@ -0,0 +1,227 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++/**
++ * FirstYearYouthAcademy.test.ts — 第一年改造的六少年要能從大廳走進學府
++ * 走真的大廳方法（掛學府 → 培育入口 → 守衛）＋真的學府控制器、GameSession、LocalApi；
++ * 第一年不開放、第二年春天開放（走真換季）。只替換畫面宿主（測試環境沒有節點樹）與 JSON 讀檔。開關關、或舊流程存檔時照舊只收子嗣。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { buildNurtureHubView } from '../assets/scripts/ui/core/NurtureHubModel';
++import { isAcademyClosedThisYear } from '../assets/scripts/ui/core/FirstYearAcademyGate';
++import { ADMISSION_TOKEN_ID } from '../assets/scripts/shared/item/ItemConfig';
++
++// 用 require：靜態匯入會把整個大廳畫面拉進 tsconfig.test 的型別檢查
++const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++const { GeneralDetailBasicsChild } = require('../assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild');
++
++const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources', `${name}.json`), 'utf8'));
++
++interface Run {
++    session: any;
++    scene: any;
++    toasts: string[];
++    /** 按大廳底欄「培育」，等學府讀檔與開頁做完 */
++    open(): Promise<void>;
++    enrollOpen(): boolean;
++}
++
++const settle = async (): Promise<void> => {
++    for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve, 0));
++};
++
++async function run(flag: boolean, body: (r: Run) => Promise<void>): Promise<void> {
++    const real = services() as any;
++    real.initialize();
++    const session = real.session;
++    const toasts: string[] = [];
++    const emit = real.event.emit;
++    real.resource.loadJson = async (path: string) => readJson(path);
++    real.event.emit = (name: string, data: any) => { if (name === 'SHOW_TOAST') toasts.push(data.message); return emit.call(real.event, name, data); };
++    configureFirstYearFlow({ firstYearRework: flag });
++    let scene: any;
++    try {
++        // 名冊用正式的那一份：培育資格（nurture）讀的是它
++        session.setRosterStore(real.rosterStore);
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(readJson('data/generals'));
++        session.configureFamily(readJson('data/family-config'));
++        await session.startNewGameWithStarters(5, readJson('data/generals'));
++
++        const hosts: Record<string, any> = {};
++        scene = new LobbyScene();
++        Object.assign(scene, {
++            _mountPreviewScreenHost: async (name: string) => (hosts[name] = { node: { name, active: false, children: [], getChildByName: () => null, getComponent: () => null }, binder: null }),
++            _bringNodeToFront: () => undefined,
++            _refreshCityHub: () => undefined,
++            _collapseCityHubSubMenu: () => undefined,
++            _openNurtureHub: () => undefined,
++            _subscribeLocaleForLobby: () => undefined,
++            _syncAcademySessionPage: () => undefined,
++        });
++        await scene._mountAcademyFlow();
++        await scene._mountAcademyGraduation();
++        // 結業頁的節點不畫；結業本身走真的控制器與 academy.graduate
++        Object.assign(scene._academyGraduation._deps, { mobilePage: undefined, onSequence: undefined });
++        // 直式入學頁只負責畫節點；資料與按鈕仍由真的控制器給
++        Object.assign(scene._academyFlow._deps, { enrollPage: undefined, eventPage: undefined, reviewPage: undefined, resonancePage: undefined, showRivalResult: undefined, festival: undefined, stage: undefined, replacePage: { render: () => undefined, hide: () => undefined } });
++        await body({
++            session, scene, toasts,
++            open: async () => {
++                scene._openNurtureEntry();
++                await settle();
++            },
++            enrollOpen: () => hosts.AcademyEnrollHost?.node.active === true,
++        });
++    } finally {
++        scene?._sessionEventUnsubscribers.forEach((off: () => void) => off());
++        configureFirstYearFlow(null);
++        delete real.resource.loadJson;
++        // 單例的局面清掉（學府紀錄、庫存、名冊），同一行程的其他測試才不會接到
++        session.startNewGame(1);
++        real.rosterStore.replaceAll([]);
++        delete real.event.emit;
++    }
++}
++
++/** 武將詳情「年齡」那一行：真的元件，只換掉節點寫入 */
++function ageLine(general: any): string {
++    const panel = Object.create(GeneralDetailBasicsChild.prototype);
++    const lines = new Map<unknown, string>();
++    Object.assign(panel, {
++        _lAge: 'age', t: (key: string) => key,
++        _set: (label: unknown, text: string) => lines.set(label, text),
++        _setOptional: () => undefined, _applyMeter: () => undefined, _applyMentorLines: () => undefined,
++    });
++    panel.onDataUpdate(general);
++    return lines.get('age') ?? '';
++}
++
++/** 走真的換季（入學令由季結發放）到第二年春天；冬末沒人守城就照遊戲規則認輸 */
++async function toSecondSpring(session: any): Promise<void> {
++    for (let i = 0; i < 4; i++) {
++        if (i === 3) session.forfeitUndefendedYearEnd();
++        await session.advanceSeason();
++        await settle();
++    }
++    assert.equals('2-1', `${session.gameTime.currentYear}-${session.gameTime.currentSeason}`);
++}
++
++export function createFirstYearYouthAcademySuite(): TestSuite {
++    const suite = new TestSuite('FirstYearYouthAcademy');
++
++    suite.test('第一年：入口在、寫明年春天開放，開不了入學頁', () => run(true, async (r) => {
++        assert.isTrue(r.session.itemCount(ADMISSION_TOKEN_ID) >= 0);
++        await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' });
++        let hub = 0;
++        r.scene._openNurtureHub = () => { hub++; };
++        await r.open();
++        assert.equals(1, hub, '有入學令也先進培育院，不直接跳學府');
++        const view = buildNurtureHubView({ unveilCount: 0, academyTurn: null, shrineReady: false, lockTitle: () => '', academyNextYear: isAcademyClosedThisYear(r.session) }, 0);
++        const gate = view.sections.find((x) => x.id === 'academy')!.gate;
++        assert.equals('明年春天開放', gate?.kind === 'locked' ? (gate.condition as { zhTW?: string }).zhTW : '');
++        r.scene._openAcademyFlow();
++        await settle();
++        assert.isFalse(r.enrollOpen());
++        assert.isTrue(r.toasts.some((t) => t.includes('明年春天開放') || t.includes('academy_next_year')), r.toasts.join('|'));
++        assert.equals(0, r.scene._guideQueue.getAll().filter((x: any) => x.id === 'academy-empty-guide').length, '只出一次提示，不另外排卡');
++        assert.equals(0, r.scene._academyFlow.enrollChildren().length, '第一年六少年不列入名單');
++    }));
++
++    suite.test('第二年春天：手上有入學令，交情最深的少年主動來找、排在名單第一', () => run(true, async (r) => {
++        FriendshipService.getInstance().add('lu-su', 30, 'test');
++        try {
++            await toSecondSpring(r.session);
++            assert.equals(3, r.session.itemCount(ADMISSION_TOKEN_ID), '走真換季的入學令（每季 1、上限 3）');
++            const card = r.scene._guideQueue.getAll().find((x: any) => x.id === 'first-year-youth-visit');
++            assert.isTrue(!!card, '應有少年來訪卡');
++            card.onAccept();
++            await settle();
++            assert.isTrue(r.enrollOpen(), r.toasts.join('|'));
++            assert.equals('lu-su', r.scene._academyFlow._enrollModel().child.id);
++        } finally {
++            FriendshipService.getInstance().loadSnapshot();
++        }
++    }));
++
++    suite.test('改造存檔：大廳培育 → 入學頁，六位少年都選得到，入學扣一張入學令', () => run(true, async (r) => {
++        await toSecondSpring(r.session);
++        const before = r.session.itemCount(ADMISSION_TOKEN_ID);
++        await r.open();
++        assert.isTrue(r.enrollOpen(), `入學頁沒開：${r.toasts.join('|')}`);
++        const flow = r.scene._academyFlow;
++        const seen = new Set<string>();
++        for (let i = 0; i < 6; i++) {
++            const model = flow._enrollModel();
++            assert.equals(6, model.childCount);
++            assert.isTrue(model.canEnroll, `${model.child.id}：${model.notice}`);
++            seen.add(model.child.id);
++            await flow.selectChild(1);
++        }
++        assert.equals([...firstYearFlowConfig().youthIds].sort().join(), [...seen].sort().join());
++        const picked = flow._enrollModel().child.id;
++        assert.isTrue(await flow.enroll(), r.toasts.join('|'));
++        assert.equals(before - 1, r.session.itemCount(ADMISSION_TOKEN_ID));
++        assert.isTrue(r.session.isAcademyActive);
++        assert.equals(picked, r.session.getAcademyRecord().committed.childId);
++    }));
++
++    suite.test('改造存檔：學府真的結業後轉成年版，不再顯示少年名將', () => run(true, async (r) => {
++        await toSecondSpring(r.session);
++        await r.open();
++        const flow = r.scene._academyFlow;
++        const id = flow._enrollModel().child.id;
++        const youth = { ...r.session.roster.find((g: any) => g.id === id) };
++        const adult = r.session.adultTemplateOf(id);
++        assert.isTrue(ageLine(youth).includes('youth_tag_ready'));
++        assert.isTrue(await flow.enroll(), r.toasts.join('|'));
++        await flow.qaFastForward(36);
++        await settle();
++        const grad = r.session.roster.find((g: any) => g.id === id);
++        assert.isTrue(!!grad.graduationRating, `沒結業：${r.toasts.join('|')}`);
++        assert.isFalse(!!grad.youth, '少年標記要拿掉');
++        assert.equals(adult.age ?? youth.youth.enrollAge, grad.age);
++        assert.isTrue(grad.str >= adult.str && grad.int >= adult.int, '數值回到成年版以上');
++        assert.isTrue(grad.ep >= adult.ep);
++        assert.isFalse(ageLine(grad).includes('youth_tag'), ageLine(grad));
++        assert.isTrue(r.session.isReworkSave(), '轉正後仍認得出是改造存檔');
++    }));
++
++    suite.test('改造存檔沒有入學令：照樣進得了入學頁，但按入學會擋下', () => run(true, async (r) => {
++        await toSecondSpring(r.session);
++        const left = r.session.itemCount(ADMISSION_TOKEN_ID);
++        if (left > 0) await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: left, sink: 'ENROLL' });
++        r.scene._openAcademyFlow();
++        await settle();
++        assert.isTrue(r.enrollOpen());
++        assert.isFalse(await r.scene._academyFlow.enroll());
++        assert.isFalse(r.session.isAcademyActive);
++    }));
++
++    suite.test('開關關：同一份六少年存檔仍只收子嗣，被守衛擋下', () => run(true, async (r) => {
++        configureFirstYearFlow({ firstYearRework: false });
++        r.scene._openAcademyFlow();
++        await settle();
++        assert.isFalse(r.enrollOpen());
++        assert.equals('academy-empty-guide', r.scene._guideQueue.peek()?.id);
++    }));
++
++    suite.test('只放行名單上的六少年：同齡的其他武將不因開關放行', () => run(true, async (r) => {
++        await toSecondSpring(r.session);
++        const snapshot = r.session.createSnapshot();
++        const outsider = { ...snapshot.roster[0], id: 'outsider-15', age: 15 };
++        await r.session.applySnapshot({ ...snapshot, roster: [...snapshot.roster.map((g: any) => ({ ...g, age: 14 })), outsider] });
++        assert.isTrue(r.session.isReworkSave());
++        r.scene._openAcademyFlow();
++        await settle();
++        assert.isFalse(r.enrollOpen(), '名單外的 15 歲武將不算入學候選');
++    }));
++
++    return suite;
++}

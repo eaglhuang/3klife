@@ -1,0 +1,577 @@
+diff --git a/assets/scripts/core/api/localserver/RewardCommands.ts b/assets/scripts/core/api/localserver/RewardCommands.ts
+index 25d274969b..d519f5761c 100644
+--- a/assets/scripts/core/api/localserver/RewardCommands.ts
++++ b/assets/scripts/core/api/localserver/RewardCommands.ts
+@@ -23,7 +23,7 @@ import {
+     findBundle, findPool, type RewardBundleDef, type RewardConfigV1, type RewardEffectDef, type RewardPoolDef, type RewardPresentationDef,
+ } from '../../../shared/reward/RewardConfig';
+ import {
+-    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, REWARD_SEED_PURPOSE, rewardRollOutput, rewardRollSeedHex, rollPool, scaleEffect,
++    capLoss, emptyRewardMeta, planBundle, REWARD_SEED_PURPOSE, rewardRollOutput, rewardRollSeedHex, rollPool, scaleEffect, trimGrants,
+     type RewardMeta, type RewardPlanItem,
+ } from '../../../shared/reward/RewardRules';
+ import type { HandlerContext, HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
+@@ -298,7 +298,8 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
+         meta: RewardMeta, key: string, kind: 'pool' | 'bundle', refId: string, result: RewardGrantResult,
+         extra: Partial<RewardMeta>,
+     ): void => {
+-        const grants = [...meta.grants, { key, kind, refId, result: result as unknown as Record<string, unknown> }].slice(-REWARD_GRANT_LIMIT);
++        // 紀錄接在「現在」的帳本後面：指令執行中遊戲端同步寫的紀錄（阿米名帖）不可被舊快照蓋掉
++        const grants = trimGrants([...authorityOf().meta().grants, { key, kind, refId, result: result as unknown as Record<string, unknown> }]);
+         authorityOf().setMeta({ ...meta, ...extra, v: 1, seq: meta.seq + 1, grants });
+     };
+ 
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 04dce96e01..adb56c93af 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -260,7 +260,7 @@ import type { CollectionAuthority } from '../api/localserver/CollectionCommands'
+ import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../shared/quest/QuestService';
+ import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+ import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
+-import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT } from '../../shared/reward/RewardRules';
++import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT, AMI_TEN_GRANT_KEY } from '../../shared/reward/RewardRules';
+ import type { StoryAuthority } from '../api/localserver/StoryCommands';
+ import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
+ import type { IApiClient } from '../../shared/api/IApiClient';
+@@ -337,6 +337,8 @@ import type { NurtureAwakeningHooks } from '../services/NurtureService';
+ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+ import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+ import { firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
++import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
++export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
+ import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
+ import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
+ import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
+@@ -5415,6 +5417,39 @@ export class GameSession implements AcademyRecordPort {
+         return this.isReworkSave() && this._clock.state.currentYear === 1;
+     }
+ 
++    /**
++     * 打贏黃巾後、阿米名帖還沒看完時回那十封，否則 null。第一次呼叫當下就決定人選、入冊並存檔，之後內容固定。
++     */
++    public pendingAmiLetters(): readonly AmiTenLetter[] | null {
++        if (!this.isReworkSave()) return null;
++        const record = readAmiTenRecord(this._rewardMeta.grants);
++        if (record) return record.seen ? null : record.letters;
++        if (!isAmiLettersEarned(this.clearedStageIds)) return null;
++        const generals = rollAmiLetterGenerals(this._generalTemplates, this._random);
++        if (generals.length === 0) return null;
++        const letters = generals.map((general): AmiTenLetter => {
++            const owned = this.starUpProgress(general.id);
++            return {
++                id: general.id, name: general.name, rarity: amiLetterRarity(general), isNew: !owned,
++                stars: owned?.stars ?? templateCardStarUpProgress(general.bloodlineUltimate?.stageCap ?? 1, general.starUpCards ?? 0)?.stars ?? 1,
++            };
++        });
++        // 紀錄要先寫：入冊事件的聽眾可能再呼叫本方法
++        this._rewardMeta = { ...this._rewardMeta, seq: this._rewardMeta.seq + 1, grants: [...this._rewardMeta.grants, amiTenGrant({ letters, seen: false })] };
++        this.enrollGenerals(generals, { fromGacha: true, rebirthOnDuplicate: true });
++        if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] 阿米名帖存檔失敗', error));
++        return letters;
++    }
++
++    /** 名帖看完（或略過）：記進存檔，之後 pendingAmiLetters 回 null；重複呼叫無害 */
++    public async finishAmiLetters(): Promise<void> {
++        const record = readAmiTenRecord(this._rewardMeta.grants);
++        if (!record || record.seen) return;
++        const grants = this._rewardMeta.grants.map((g) => (g.key === AMI_TEN_GRANT_KEY ? amiTenGrant({ ...record, seen: true }) : g));
++        this._rewardMeta = { ...this._rewardMeta, seq: this._rewardMeta.seq + 1, grants };
++        if (this._autoSave && this._save) await this.save();
++    }
++
+     /** 新流程開局：只有六位少年（youth 版、不登記義子），沒有十將、紅顏、少主。切換日取代下面的舊開局。 */
+     private async _startNewGameWithSixYouths(seed: number, generals: readonly GeneralConfig[]): Promise<void> {
+         const { youthIds, leadId } = firstYearFlowConfig();
+diff --git a/assets/scripts/core/systems/FirstYearAmiLetters.ts b/assets/scripts/core/systems/FirstYearAmiLetters.ts
+new file mode 100644
+index 0000000000..5cf3a3c5c6
+--- /dev/null
++++ b/assets/scripts/core/systems/FirstYearAmiLetters.ts
+@@ -0,0 +1,63 @@
++/**
++ * FirstYearAmiLetters — 第一年打贏黃巾後阿米送的十封名帖（取代開場的宿命十連；純邏輯，不依賴 cc）
++ *
++ * 抽法沿用宿命池設定與 rollDestinyPool。結果與「看完沒」記在既有的 rewardMeta.grants 一筆固定鍵紀錄
++ * （不加存檔欄位、不改 SAVE_VERSION）；這筆鍵在 RewardRules.trimGrants 裡釘住，不會被 200 筆上限擠掉。
++ */
++import encounterData from '../../../resources/data/encounters.json';
++import gachaConfig from '../../../resources/data/gacha-config.json';
++import { AMI_TEN_GRANT_KEY, type StoredGrant } from '../../shared/reward/RewardRules';
++import { COMMERCIAL_BAND_TO_DISPLAY_TIER, pullResultRarityLabel } from '../../ui/core/GachaResultRanking';
++import type { GachaConfig } from '../models/GachaConfig';
++import type { GeneralConfig } from '../models/GeneralUnit';
++import { resolveCommercialBand } from '../utils/CommercialRarityBand';
++import { createDestinyGachaState } from './DestinyGacha';
++import { DESTINY_POOL_ID, destinyOptionsFromConfig, rollDestinyPool } from './DestinyPool';
++import { isFirstYearStoryStage } from './FirstYearFlow';
++import { percentView } from './StatLayers';
++
++export interface AmiTenLetter { id: string; name: string; rarity: string /* N/R/SR/SSR/UR */; stars: number; isNew: boolean }
++
++/** 劇情關（黃巾）打贏了沒 */
++export function isAmiLettersEarned(cleared: readonly string[]): boolean {
++    return (encounterData.encounters as Array<{ id: string; firstYearStory?: boolean }>)
++        .some((stage) => isFirstYearStoryStage(stage) && cleared.includes(stage.id));
++}
++
++/** 抽一輪十位；武將資料還沒載入時回空陣列（下次再抽） */
++export function rollAmiLetterGenerals(generals: readonly GeneralConfig[], random: () => number): GeneralConfig[] {
++    const config = (gachaConfig as unknown as GachaConfig[]).find((pool) => pool.poolId === DESTINY_POOL_ID);
++    if (!config) return [];
++    const result = rollDestinyPool(createDestinyGachaState(), destinyOptionsFromConfig(config), generals, random);
++    if (!result.ok) return [];
++    return result.state.rolled.flatMap((id) => {
++        const general = generals.find((g) => g.id === id);
++        return general ? [JSON.parse(JSON.stringify(general)) as GeneralConfig] : [];
++    });
++}
++
++/** 名帖上的稀有度：與招募結果卡同一套顯示對映 */
++export function amiLetterRarity(general: GeneralConfig): string {
++    const g = percentView(general);
++    const tier = general.rarityTier ?? 'rare';
++    const { band } = resolveCommercialBand({
++        id: g.id, gender: g.gender, characterCategory: g.characterCategory,
++        str: g.str, int: g.int, lea: g.lea, pol: g.pol, cha: g.cha,
++        troopAptitude: g.troopAptitude, terrainAptitude: g.terrainAptitude, weatherAptitude: g.weatherAptitude,
++        tier,
++    });
++    return pullResultRarityLabel(COMMERCIAL_BAND_TO_DISPLAY_TIER[band]);
++}
++
++export interface AmiTenRecord { letters: readonly AmiTenLetter[]; seen: boolean }
++
++export function readAmiTenRecord(grants: readonly StoredGrant[]): AmiTenRecord | null {
++    const hit = grants.find((g) => g.key === AMI_TEN_GRANT_KEY);
++    if (!hit) return null;
++    const letters = Array.isArray(hit.result.letters) ? hit.result.letters as AmiTenLetter[] : [];
++    return { letters, seen: hit.result.seen === true };
++}
++
++export function amiTenGrant(record: AmiTenRecord): StoredGrant {
++    return { key: AMI_TEN_GRANT_KEY, kind: 'pool', refId: DESTINY_POOL_ID, result: { letters: record.letters.map((l) => ({ ...l })), seen: record.seen } };
++}
+diff --git a/assets/scripts/shared/reward/RewardRules.ts b/assets/scripts/shared/reward/RewardRules.ts
+index 6559c515ad..b9a280e573 100644
+--- a/assets/scripts/shared/reward/RewardRules.ts
++++ b/assets/scripts/shared/reward/RewardRules.ts
+@@ -14,6 +14,14 @@ import type {
+ 
+ /** 帳本保留的發放紀錄上限；超過丟最舊的（冪等只保證這個視窗內） */
+ export const REWARD_GRANT_LIMIT = 200;
++/** 第一年阿米十封名帖的一次性紀錄鍵（FirstYearAmiLetters） */
++export const AMI_TEN_GRANT_KEY = 'opening:ami-ten';
++
++/** 超過上限丟最舊的；只能領一次、丟了就會重發的鍵（阿米十封）釘住不丟 */
++export function trimGrants<G extends { key: string }>(grants: readonly G[]): G[] {
++    let drop = grants.length - REWARD_GRANT_LIMIT;
++    return grants.filter((g) => g.key === AMI_TEN_GRANT_KEY || drop-- <= 0);
++}
+ 
+ /** 已套用的一行（效果＋實際入帳量＋稽核說明） */
+ export interface RewardPlanItem {
+@@ -84,7 +92,7 @@ export function normalizeRewardMeta(raw: unknown): RewardMeta {
+     }
+     const seq = typeof raw.seq === 'number' && Number.isInteger(raw.seq) && raw.seq >= 0 ? raw.seq : grants.length;
+     const insight = normalizeInsightMeta(raw.insight);
+-    return { v: 1, seq, rng, pity, grants: grants.slice(-REWARD_GRANT_LIMIT), ...(insight ? { insight } : {}) };
++    return { v: 1, seq, rng, pity, grants: trimGrants(grants), ...(insight ? { insight } : {}) };
+ }
+ 
+ /** 讀台詞成就狀態；不合形狀的條目丟掉，全空回 undefined（不寫存檔） */
+diff --git a/assets/scripts/ui/core/DestinyOpeningController.ts b/assets/scripts/ui/core/DestinyOpeningController.ts
+index f893be402c..7fd8ac1cbd 100644
+--- a/assets/scripts/ui/core/DestinyOpeningController.ts
++++ b/assets/scripts/ui/core/DestinyOpeningController.ts
+@@ -8,7 +8,7 @@
+  *
+  * Unity 對照：Presenter。結果畫面的按鈕只呼叫這裡的方法，畫面層拿 view 重畫。
+  */
+-import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
++import { firstYearFlowConfig, isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
+ import type { GachaConfig } from '../../core/models/GachaConfig';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import {
+@@ -153,6 +153,8 @@ export class DestinyOpeningController {
+     private _saveFailed = false;
+     /** 進行中的 API 抽取：同時多次呼叫共用，不重送命令 */
+     private _round: Promise<readonly string[] | null> | null = null;
++    /** 第一年新流程：沒抽十連就開好局了 */
++    private _skipped = false;
+ 
+     constructor(private readonly _deps: DestinyOpeningDeps) {}
+ 
+@@ -160,7 +162,7 @@ export class DestinyOpeningController {
+     /** API 抽取還沒回來：畫面上的重轉／確定要回應「載入中」 */
+     public get waitingRoll(): boolean { return this._round !== null; }
+     /** 已鎖定並開完新局。 */
+-    public get started(): boolean { return this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
++    public get started(): boolean { return this._skipped || this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
+     /** 開局抽到的紅顏武將 id（未開局或沒有時為 null）。 */
+     public get beautyId(): string | null { return this._beautyId; }
+ 
+@@ -248,6 +250,35 @@ export class DestinyOpeningController {
+         return this._startGame();
+     }
+ 
++    /**
++     * 第一年新流程：開場不抽十連（打贏黃巾後由阿米送名帖），直接開局、發出身禮物、存檔。
++     * 沒有宿命池畫面可按重試，所以存檔卡住或失敗只提示、不擋開場。開局本身失敗回 false。
++     */
++    public async startWithoutDraw(): Promise<boolean> {
++        if (this._busy || this._skipped) return false;
++        this._busy = true;
++        try {
++            const opened = this._deps.session.startNewGameWithStarters(this._deps.seed(), this._deps.generals());
++            await within(opened, SAVE_TIMING.waitMs, undefined, error => this._reportError('開局失敗', error));
++            const coreId = firstYearFlowConfig().leadId as StarterGeneralId;
++            try {
++                const gift = Promise.resolve(this._deps.onNewGame?.(coreId));
++                if (!await within(gift.then(() => true), SAVE_TIMING.waitMs, false, error => this._reportError('開局禮物發放失敗', error))) {
++                    const settled = (): void => this._deps.onGiftLate?.();
++                    void gift.then(settled, settled);
++                }
++            } catch (error) { this._reportError('開局禮物發放失敗', error); }
++            this._skipped = true;
++            try { await this._deps.onStarted(coreId); } catch (error) { this._reportError('存檔失敗', error); }
++            return true;
++        } catch (error) {
++            this._reportError('開局失敗', error);
++            return false;
++        } finally {
++            this._busy = false;
++        }
++    }
++
+     private async _startGame(): Promise<boolean> {
+         this._busy = true;
+         try {
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index c727011fa2..8ae7473e05 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -8,7 +8,7 @@ import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
+ import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
+ import { OnboardingFlowController } from './OnboardingFlowController';
+ import { firstYearOnboardingView } from './FirstYearOnboardingCard';
+-import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
++import { DESTINY_LOCKED_EVENT_TYPE, destinyLockedEvent } from '../../core/systems/DestinyOpening';
+ import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
+ import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
+ import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/OpeningBeauty';
+@@ -274,7 +274,8 @@ export class LobbyOpeningPanels {
+                 if (beautyName) {
+                     heldOpeningNotices.beauty = beautyName;
+                 }
+-                const starterChild = session.roster.find(g => isYouthGeneral(g));
++                // 六少年開局不是「投靠」，不發那則提示
++                const starterChild = session.isReworkSave?.() === true ? undefined : session.roster.find(g => isYouthGeneral(g));
+                 if (starterChild) {
+                     heldOpeningNotices.starterYouth = starterChild.name;
+                 }
+@@ -302,6 +303,11 @@ export class LobbyOpeningPanels {
+     public openDestiny(): boolean {
+         if (!this._destiny || !this._ports.presentDestinyPool) return false;
+         const destiny = this._destiny;
++        if (this._ports.session().isReworkSave?.() === true) {
++            // 第一年新流程：不抽、不出宿命池畫面，開好局就離開這一幕
++            if (!this._destinyAdvanced) void destiny.startWithoutDraw().then(ok => { if (ok) this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); });
++            return true;
++        }
+         if (destiny.state.phase === 'idle' && this._ports.rollDestinyRound) {
+             void destiny.rollAsync().then(() => this._presentDestiny());
+             return true;
+@@ -357,13 +363,18 @@ export class LobbyOpeningPanels {
+             void this._presentDestiny();
+             return;
+         }
++        if (this._destinyAdvanced) return;
++        this._leaveDestiny(destinyLockedEvent(destiny.state));
++        void this._announceRecruitIntro(destiny.state.rolled);
++    }
++
++    /** 離開宿命轉蛋幕（只一次） */
++    private _leaveDestiny(event: OpeningFlowEvent | null): void {
+         if (this._destinyAdvanced) return;
+         this._destinyAdvanced = true;
+         this._ports.closeDestinyPool?.();
+-        const event = destinyLockedEvent(destiny.state);
+         if (event) this._ports.advanceOpening(event);
+         this.refreshOnboarding();
+-        void this._announceRecruitIntro(destiny.state.rolled);
+     }
+ 
+     /** 十連（本輪）中稀有度最高的那位說一句 recruit_intro；取不到台詞就不出 toast，原有登場台詞照常顯示。 */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 329f227a1b..2486750895 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -5882,7 +5882,7 @@ export class LobbyScene extends Component {
+ 
+     public openDestinyOpening(): void {
+         // 抽籤、結果畫面準備期間先放「宿命降臨」光字，不讓玩家對著黑畫面空等（PROG-2-10064，稽核 B2）
+-        this._showDestinyPrelude();
++        if (!services().session.isReworkSave()) this._showDestinyPrelude(); // 第一年新流程不抽，沒有「名將靠近」
+         if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
+         // 面板沒掛上（例如網路慢、轉蛋設定第一次沒載到）先重掛一次，不要直接跳過新手十連抽（issue #2099）
+         void this._mountDestinyOpening()
+diff --git a/i18n-requests/PROG-ten-after-turban-1228b.json b/i18n-requests/PROG-ten-after-turban-1228b.json
+new file mode 100644
+index 0000000000..e13974274f
+--- /dev/null
++++ b/i18n-requests/PROG-ten-after-turban-1228b.json
+@@ -0,0 +1,26 @@
++{
++  "task": "ten-after-turban-1228b",
++  "requests": [
++    {
++      "key": "story.first_year.ami_ten.arrive",
++      "zhTW": "劇情文字待寫",
++      "screen": "第一年打贏黃巾後，阿米登場送名帖",
++      "note": "劇情台詞留位，請劇本撰寫；阿米跌倒、名帖灑地",
++      "maxWidth": 30
++    },
++    {
++      "key": "story.first_year.ami_ten.open",
++      "zhTW": "劇情文字待寫",
++      "screen": "逐封打開十封名帖之前",
++      "note": "劇情台詞留位，請劇本撰寫",
++      "maxWidth": 30
++    },
++    {
++      "key": "story.first_year.ami_ten.done",
++      "zhTW": "劇情文字待寫",
++      "screen": "十封名帖看完或略過之後",
++      "note": "劇情台詞留位，請劇本撰寫",
++      "maxWidth": 30
++    }
++  ]
++}
+diff --git a/tests/FirstYearAmiTen.test.ts b/tests/FirstYearAmiTen.test.ts
+new file mode 100644
+index 0000000000..77efd1d155
+--- /dev/null
++++ b/tests/FirstYearAmiTen.test.ts
+@@ -0,0 +1,207 @@
++/**
++ * FirstYearAmiTen.test.ts — 第一年新流程：開場不抽十連；打贏黃巾後阿米送十封名帖（只領一次，不加存檔欄位）
++ * 真類別：GameSession、LobbyOpeningPanels、DestinyOpeningController、PlayerSaveService、獎勵指令。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++import { isDestinyStar } from '../assets/scripts/core/systems/DestinyPool';
++import { LobbyOpeningPanels } from '../assets/scripts/ui/core/LobbyOpeningPanels';
++import { AMI_TEN_GRANT_KEY, emptyRewardMeta, normalizeRewardMeta, REWARD_GRANT_LIMIT } from '../assets/scripts/shared/reward/RewardRules';
++import { YELLOW_TURBAN } from './FirstYearAutoBattleSim';
++
++const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
++const tick = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
++
++async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
++    configureFirstYearFlow({ firstYearRework: on });
++    try { return await run(); } finally {
++        configureFirstYearFlow(null);
++        services().session.setRandomSource(Math.random);
++    }
++}
++
++function open(storage = new MemoryStorageAdapter()) {
++    services().initialize();
++    const session = services().session;
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(storage));
++    session.setAutoSave(true);
++    session.setGeneralTemplates(readJson('generals'));
++    session.configureFamily(readJson('family-config'));
++    return { session, storage };
++}
++
++async function newGame() {
++    const env = open();
++    await env.session.startNewGameWithStarters(5, readJson('generals'));
++    return env;
++}
++
++/** 重開遊戲：同一份儲存，換掉記憶體狀態後讀檔 */
++async function reload(storage: MemoryStorageAdapter) {
++    const env = open(storage);
++    env.session.setAutoSave(false);
++    env.session.startNewGame(99);
++    env.session.setAutoSave(true);
++    await env.session.load();
++    return env.session;
++}
++
++async function winTurban(cleared = [YELLOW_TURBAN]): Promise<void> {
++    const session = services().session;
++    await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: cleared });
++    await session.save();
++}
++
++/** 照大廳接線開宿命轉蛋幕 */
++async function opening(): Promise<{ presented: number; events: string[]; started: boolean }> {
++    const seen = { presented: 0, events: [] as string[], started: false };
++    const panels = new LobbyOpeningPanels({
++        session: () => services().session,
++        generals: () => readJson('generals'),
++        isNewPlayer: () => true,
++        loadGachaConfig: async () => readJson('gacha-config'),
++        presentDestinyPool: async () => { seen.presented++; return null; },
++        advanceOpening: (event: { type: string }) => { seen.events.push(event.type); },
++        refreshSeasonHud: () => undefined,
++        notifyBeauty: () => undefined,
++        warn: () => undefined,
++        showToast: () => undefined,
++    } as any);
++    await panels.mountDestiny();
++    assert.isTrue(panels.openDestiny());
++    assert.isTrue(panels.openDestiny());
++    for (let i = 0; i < 20; i++) await tick();
++    seen.started = (panels as any)._destiny.started;
++    return seen;
++}
++
++export function createFirstYearAmiTenSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearAmiTen');
++
++    suite.test('新流程開場：不抽十連，直接六少年開局、存檔、離開轉蛋幕', () => withFlag(true, async () => {
++        const { storage } = open();
++        const seen = await opening();
++        assert.equals(0, seen.presented);
++        assert.equals('destiny-locked', seen.events.join(','));
++        assert.isTrue(seen.started);
++        const ids = firstYearFlowConfig().youthIds.join(',');
++        assert.equals(ids, services().session.roster.map((g) => g.id).join(','));
++        assert.isTrue(services().session.pendingAmiLetters() === null);
++        const session = await reload(storage);
++        assert.equals(ids, session.roster.map((g) => g.id).join(','));
++    }));
++
++    suite.test('打贏黃巾前沒有；打贏後十封、內容固定、當下入冊；看完後不再有，重開不重給', () => withFlag(true, async () => {
++        const { session, storage } = await newGame();
++        await winTurban(['encounter-001']);
++        assert.isTrue(session.pendingAmiLetters() === null);
++        assert.equals(6, session.roster.length);
++
++        await winTurban();
++        const letters = session.pendingAmiLetters()!;
++        assert.equals(10, letters.length);
++        assert.equals(1, letters.filter((l) => isDestinyStar(l.id)).length);
++        assert.isTrue(letters.every((l) => l.isNew && l.stars >= 1 && ['N', 'R', 'SR', 'SSR', 'UR'].includes(l.rarity) && !!l.name));
++        assert.equals(16, session.roster.length);
++        const snapshot = JSON.stringify(letters);
++        assert.equals(snapshot, JSON.stringify(session.pendingAmiLetters()));
++        await tick();
++
++        // 看到一半關掉：重開還是同十封，不重抽、不多給
++        const again = await reload(storage);
++        assert.equals(snapshot, JSON.stringify(again.pendingAmiLetters()));
++        assert.equals(16, again.roster.length);
++
++        await again.finishAmiLetters();
++        await again.finishAmiLetters();
++        assert.isTrue(again.pendingAmiLetters() === null);
++        const third = await reload(storage);
++        assert.isTrue(third.pendingAmiLetters() === null);
++        assert.equals(16, third.roster.length);
++
++        // 開新局可再領
++        await third.startNewGameWithStarters(7, readJson('generals'));
++        await winTurban();
++        assert.equals(10, third.pendingAmiLetters()!.length);
++    }));
++
++    suite.test('領取紀錄不會被 200 筆發放紀錄上限擠掉', () => withFlag(true, async () => {
++        const { session } = await newGame();
++        await winTurban();
++        session.pendingAmiLetters();
++        await session.finishAmiLetters();
++        const meta = session.rewardAuthority().meta();
++        const filler = Array.from({ length: REWARD_GRANT_LIMIT + 50 }, (_, i) => ({ key: `k${i}`, kind: 'bundle' as const, refId: 'x', result: {} }));
++        const trimmed = normalizeRewardMeta({ ...meta, grants: [...meta.grants, ...filler] });
++        assert.equals(REWARD_GRANT_LIMIT, trimmed.grants.length);
++        assert.equals(AMI_TEN_GRANT_KEY, trimmed.grants[0].key);
++        assert.equals(`k${REWARD_GRANT_LIMIT + 49}`, trimmed.grants[trimmed.grants.length - 1].key);
++    }));
++
++    suite.test('獎勵指令執行中領名帖：指令寫回時不蓋掉領取紀錄', () => withFlag(true, async () => {
++        const { session } = await newGame();
++        await winTurban();
++        await services().loadRewardConfig();
++        services().bindWalletAuthority({ balance: () => 100, spend: () => true, credit: () => undefined } as any);
++        session.rewardAuthority().setMeta(emptyRewardMeta());
++        const authority = session.rewardAuthority();
++        let wrote = false;
++        // 指令讀到舊帳本之後、寫回之前，遊戲端寫入名帖紀錄
++        (services() as any).localApi.setRewardAuthority({
++            meta: () => {
++                const read = authority.meta();
++                if (!wrote) { wrote = true; queueMicrotask(() => { session.pendingAmiLetters(); }); }
++                return read;
++            },
++            setMeta: authority.setMeta,
++        });
++        try {
++            await services().api.cmd('reward.claim', { bundleId: 'BUNDLE_SUPPORT_TICKET_FIRST_BATTLE', grantKey: 'test:ami', source: { kind: 'battle' } });
++        } finally {
++            (services() as any).localApi.setRewardAuthority(authority);
++            services().bindWalletAuthority(null);
++        }
++        assert.isTrue(wrote);
++        assert.equals(16, session.roster.length);
++        const keys = session.rewardAuthority().meta().grants.map((g) => g.key);
++        assert.equals(`${AMI_TEN_GRANT_KEY},test:ami`, keys.join(','));
++    }));
++
++    suite.test('開關關：開場照舊出宿命十連，打贏也沒有名帖', () => withFlag(false, async () => {
++        open();
++        const seen = await opening();
++        assert.isTrue(seen.presented >= 1);
++        assert.equals('', seen.events.join(','));
++        assert.isFalse(seen.started);
++        const { session } = await newGame();
++        await winTurban();
++        const before = JSON.stringify(session.createSnapshot().rewardMeta);
++        assert.isTrue(session.pendingAmiLetters() === null);
++        assert.equals(before, JSON.stringify(session.createSnapshot().rewardMeta));
++    }));
++
++    suite.test('舊存檔（十將開局）開關開著也沒有名帖、名冊不動', async () => {
++        const storage = new MemoryStorageAdapter();
++        await withFlag(false, async () => {
++            const { session } = open(storage);
++            await session.startNewGameWithStarters(5, readJson('generals'));
++            await winTurban();
++        });
++        await withFlag(true, async () => {
++            const session = await reload(storage);
++            const roster = session.roster.map((g) => g.id).join(',');
++            assert.isTrue(roster.length > 0);
++            assert.isTrue(session.pendingAmiLetters() === null);
++            assert.equals(roster, session.roster.map((g) => g.id).join(','));
++        });
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index 4700cdf552..9b9abccabd 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -117,7 +117,8 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+                 await f.panels.mountDestiny();
+                 f.panels.openDestiny();
+                 await new Promise<void>((resolve) => setImmediate(resolve));
+-                f.click('DestinyOpeningHost', 'btnDestinyConfirm');
++                // 開關開：開場不出宿命池畫面，沒有確定鈕可按
++                if (!on) f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+                 await new Promise<void>((resolve) => setImmediate(resolve));
+                 f.panels.flushPendingBeauty();
+                 assert.equals(f.events.filter((e) => e.startsWith('beauty:')).length, on ? 0 : 1);

@@ -20,10 +20,10 @@ index 6fe9141dcb..bc3fbd0816 100644
          .sort(byOrder);
      return wanderers.concat(residents).slice(0, room);
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index a8fa1e8c61..00e80c42e9 100644
+index 1f52d507f2..2653eda0dd 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -5369,6 +5369,11 @@ export class GameSession implements AcademyRecordPort {
+@@ -5387,6 +5387,11 @@ export class GameSession implements AcademyRecordPort {
          return roster.length === 0 || isSixYouthRoster(roster);
      }
  
@@ -36,7 +36,7 @@ index a8fa1e8c61..00e80c42e9 100644
      public isCivilianYear(): boolean {
          return this.isReworkSave() && this._clock.state.currentYear === 1;
 diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
-index 8c23773215..cb011f5239 100644
+index 9bcb8cde28..21fb4497b8 100644
 --- a/assets/scripts/core/managers/ServiceLoader.ts
 +++ b/assets/scripts/core/managers/ServiceLoader.ts
 @@ -1,4 +1,5 @@
@@ -45,7 +45,7 @@ index 8c23773215..cb011f5239 100644
  import { DEV } from 'cc/env';
  import { setTacticFallbackHost } from '../systems/TacticFallbackName';
  import { synergyTutorBonusOf } from '../systems/FamilySynergy';
-@@ -313,6 +314,7 @@ export class ServiceLoader {
+@@ -314,6 +315,7 @@ export class ServiceLoader {
          });
  
          // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇

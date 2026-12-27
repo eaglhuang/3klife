@@ -1,0 +1,948 @@
+diff --git a/assets/resources/data/reward-config.json b/assets/resources/data/reward-config.json
+index 9bae794693..f63b74946b 100644
+--- a/assets/resources/data/reward-config.json
++++ b/assets/resources/data/reward-config.json
+@@ -415,6 +415,34 @@
+       "sources": ["year1Goal"],
+       "presentation": { "type": "instant", "args": {}, "skippable": true }
+     },
++    {
++      "id": "BUNDLE_Y1_GOAL_MEET_YOUTHS",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
++      "sources": ["year1Goal"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
++    {
++      "id": "BUNDLE_Y1_GOAL_FIRST_FRIEND",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
++      "sources": ["year1Goal"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
++    {
++      "id": "BUNDLE_Y1_GOAL_WINTER_RAID",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 40 }],
++      "sources": ["year1Goal"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
++    {
++      "id": "BUNDLE_Y1_GOAL_ENROLL_ACADEMY",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 30 }],
++      "sources": ["year1Goal"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
+     {
+       "id": "BUNDLE_Y1_GOAL_SPRINT_CONSOLATION",
+       "kind": "reward",
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6a5ecf93cb..3d307597dd 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -186,7 +186,7 @@ import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
+ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+ import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
+ import { applyYear1GoalEvent, type Year1GoalTable, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
+-import { FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
++import { FIRST_YEAR_RAID_STAGE_ID, FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
+ import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
+ import { remarkRandomOf } from '../systems/SageRemarks';
+ import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
+@@ -1683,9 +1683,27 @@ export class GameSession implements AcademyRecordPort {
+         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
+         if (this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'story-win' }));
+         done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() }));
++        if (!this.isReworkSave()) return done;
++        const { youthIds } = firstYearFlowConfig();
++        done.push(...this._reportYouthsMet());
++        if (this._clearedStageIds.includes(FIRST_YEAR_RAID_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'winter-raid' }));
++        if (readAmiTenRecord(this._rewardMeta.grants)?.seen) done.push(...this.reportYear1Goal({ type: 'ami-letters' }));
++        const best = Math.max(0, ...youthIds.map((id) => FriendshipService.getInstance().get(id)));
++        done.push(...this.reportYear1Goal({ type: 'friend', value: best }));
++        const student = this._academyRecord?.committed.childId;
++        const enrolled = (!!student && youthIds.includes(student))
++            || this._roster.getAll().some((g) => youthIds.includes(g.id) && (g as { academyGradSettled?: unknown }).academyGradSettled === true);
++        if (enrolled) done.push(...this.reportYear1Goal({ type: 'academy-enroll' }));
+         return done;
+     }
+ 
++    /** 第一年新流程：六少年裡已經初見過幾位 */
++    private _reportYouthsMet(): Year1GoalDef[] {
++        if (!this.isReworkSave()) return [];
++        const count = firstYearFlowConfig().youthIds.filter((id) => this._firstMeetGeneralIds.includes(id)).length;
++        return this.reportYear1Goal({ type: 'meet-youths', count });
++    }
++
+     /** 真正的親子談話一次（親子談話按鈕上線後由它呼叫；目前由替代判定頂著） */
+     public recordChildInteraction(): Year1GoalDef[] {
+         return this.reportYear1Goal({ type: 'child-talk' });
+@@ -5447,6 +5465,7 @@ export class GameSession implements AcademyRecordPort {
+         if (!record || record.seen) return;
+         const grants = this._rewardMeta.grants.map((g) => (g.key === AMI_TEN_GRANT_KEY ? amiTenGrant({ ...record, seen: true }) : g));
+         this._rewardMeta = { ...this._rewardMeta, seq: this._rewardMeta.seq + 1, grants };
++        this.reportYear1Goal({ type: 'ami-letters' });
+         if (this._autoSave && this._save) await this.save();
+     }
+ 
+@@ -7002,6 +7021,7 @@ export class GameSession implements AcademyRecordPort {
+     public async markGeneralFirstMet(generalId: string): Promise<boolean> {
+         if (!generalId || this._firstMeetGeneralIds.includes(generalId)) return false;
+         this._firstMeetGeneralIds = [...this._firstMeetGeneralIds, generalId];
++        this._reportYouthsMet();
+         if (this._autoSave && this._save) await this.save();
+         return true;
+     }
+@@ -7145,6 +7165,8 @@ export class GameSession implements AcademyRecordPort {
+ 
+     public setAcademyRecord(record: PersistedAcademyRecord | null): void {
+         this._setAcademyRecord(record ? this._applyOutingBondWrites(record) : null);
++        const student = record?.committed.childId;
++        if (student && this.isReworkSave() && firstYearFlowConfig().youthIds.includes(student)) this.reportYear1Goal({ type: 'academy-enroll' });
+     }
+ 
+     /** 存檔紀錄裡已套用過的外出好感冪等鍵（鍵扣掉尚未套用的待寫項目）（PROG-2-11578） */
+@@ -9654,6 +9676,8 @@ export class GameSession implements AcademyRecordPort {
+     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
+         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
+         if (this.isAcademyActive) throw new AcademyFrozenError();
++        // 第一年新流程：跨季前對一次帳，冬天最後才交到的熟人不會因為跨年而算不到
++        if (this.isReworkSave()) this.syncYear1Goals();
+         // 自動治理：這季還沒做內政就照建議做一次（時間推進前，算在剛結束的這一季）
+         const autoDomestic = this._autoGovernance ? await this._runSuggestedDomestic() : undefined;
+         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
+@@ -11125,6 +11149,7 @@ export class GameSession implements AcademyRecordPort {
+         if (firstClear) this._firstBattleCleared = true;
+         if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
+         if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
++        if (result === 'player-win' && options.stageId === FIRST_YEAR_RAID_STAGE_ID) this.reportYear1Goal({ type: 'winter-raid' });
+         if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
+         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
+         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 4e502034ba..06b7d730d7 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -1,63 +1,114 @@
+ /**
+  * FirstYearGoals — 第一年新流程的首年目標表與中文後備（純邏輯，不依賴 cc）
+  *
+- * 沿用原六項的 id、獎勵銀兩與 bundle（存檔只記 id，不加欄位），只換順序、完成條件與文字：
+- * 春夏先學手藝、打工幫街坊，秋季黃巾關出現後才輪到打仗。只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
++ * 春：找活路、認識六少年／夏：打工練手藝、交到一位熟人／秋：打黃巾、阿米名帖／冬：打退黃巾殘部夜襲、歲末結算／第 2 年春：入學。
++ * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
++ * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
+  */
++import { firstYearFlowConfig } from './FirstYearFlow';
+ import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
+ 
+ /** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關）；「守住城外」只認它 */
+ export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
+ 
++/** 冬季黃巾殘部小夜襲劇情關（關卡本身另一支做）；打完由祖茂託付孩子，這裡只認通關紀錄 */
++export const FIRST_YEAR_RAID_STAGE_ID = 'first-year-winter-raid';
++
++/** 「熟人」＝友誼五階的 acquaintance 下限（FriendshipService.friendshipTierOf） */
++export const FIRST_YEAR_FRIEND_VALUE = 20;
++
+ /** 四季 1～4 的秋：黃巾關從這一季起出現 */
+ const AUTUMN = 3;
+ 
+-/** season＝遊戲目前季節；秋季前「打仗」那一步不給前往鈕，也不叫人出征 */
++function keys(name: string): { nameKey: string; actionKey: string; toastKey: string } {
++    return { nameKey: `year1.first.${name}.name`, actionKey: `year1.first.${name}.action`, toastKey: `year1.first.${name}.toast` };
++}
++
++/** season＝遊戲目前季節；秋季前「打仗」「名帖」兩步不給前往鈕，也不叫人出征 */
+ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1GoalTable {
+     const of = (id: string): Year1GoalDef => {
+         const goal = base.goals.find((g) => g.id === id);
+         if (!goal) throw new Error(`[FirstYearGoals] year1-goals.json 缺少 ${id}`);
+         return goal;
+     };
++    const added = (id: string, bundle: string, silver: number) => ({ id, reward: { silver, bundleId: `BUNDLE_Y1_GOAL_${bundle}` } });
+     const autumn = season >= AUTUMN;
+-    const learn = of('y1_first_talk');
++    const settle = of('y1_first_talk');
+     const work = of('y1_first_affairs');
+     const battle = of('y1_first_battle');
++    const letters = of('y1_first_recruit');
++    const yearEnd = of('y1_top3_sprint');
+     const goals: Year1GoalDef[] = [
+         {
+-            ...learn, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
++            // 住處沒有現成事件：先用春天做得到的「學一次手藝」代表找到活路
++            ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+             // 這時還沒有孩子：原本的親子好感不給
+-            reward: { silver: learn.reward.silver, bundleId: learn.reward.bundleId },
+-            nameKey: 'year1.first.learn.name', actionKey: 'year1.first.learn.action', toastKey: 'year1.first.learn.toast',
++            reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
++            ...keys('learn'),
++        },
++        {
++            ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
++            trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
++        },
++        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work') },
++        {
++            ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
++            trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
++        },
++        {
++            ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
++            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
++        },
++        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
++        {
++            ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },
++            nextAction: season >= 4 ? 'battle' : undefined,
++            ...keys('raid'), actionKey: season >= 4 ? 'year1.first.raid.action' : 'year1.first.raid.wait',
+         },
+         {
+-            ...work, order: 2, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street',
+-            nameKey: 'year1.first.work.name', actionKey: 'year1.first.work.action', toastKey: 'year1.first.work.toast',
++            // 名次不論、典禮結算到就算；稱號原本要進前三，這裡不給
++            ...yearEnd, order: 8, season: 4, trigger: { type: 'year-end-rank', maxRank: Number.MAX_SAFE_INTEGER }, nextAction: undefined,
++            reward: { silver: yearEnd.reward.silver, bundleId: yearEnd.reward.bundleId },
++            ...keys('year_end'),
+         },
+         {
+-            ...battle, order: 3, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+-            nameKey: 'year1.first.defend.name',
+-            actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
+-            toastKey: 'year1.first.defend.toast',
++            ...added('y1_enroll_academy', 'ENROLL_ACADEMY', 30), order: 9, season: 1, followingYear: true,
++            trigger: { type: 'academy-enroll' }, nextAction: 'academy', ...keys('enroll'),
+         },
+-        { ...of('y1_first_recruit'), order: 4, season: AUTUMN },
+-        { ...of('y1_first_spouse'), order: 5, season: 4 },
+-        of('y1_top3_sprint'),
+     ];
+-    return { ...base, goals };
++    return { ...base, grandSlamMin: 6, goals };
+ }
+ 
+ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.learn.name': '學一門手藝',
+     'year1.first.learn.action': '出去逛逛，到店裡學一次手藝',
+     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
+-    'year1.first.work.name': '幫街坊一把',
+-    'year1.first.work.action': '換季後到店裡打一次工幫街坊',
++    'year1.first.meet.name': '認識六少年',
++    'year1.first.meet.action': '上大街走走，認識六位少年',
++    'year1.first.meet.toast': '六位少年都認識了',
++    'year1.first.work.name': '打工練手藝',
++    'year1.first.work.action': '換季後到店裡打工，練一項手藝',
+     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
++    'year1.first.friend.name': '交個熟人',
++    'year1.first.friend.action': '和一位少年混到熟人',
++    'year1.first.friend.toast': '交到熟人了',
+     'year1.first.defend.name': '守住城外',
+     'year1.first.defend.wait': '秋天黃巾會來，先在街坊站穩腳步',
+     'year1.first.defend.action': '黃巾來了，打贏城外這一仗',
+     'year1.first.defend.toast': '守住了！街坊大娘的菜籃保住了。',
++    'year1.first.letters.name': '阿米的名帖',
++    'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
++    'year1.first.letters.toast': '名帖收下了',
++    'year1.first.raid.name': '夜襲',
++    'year1.first.raid.wait': '冬天再說',
++    'year1.first.raid.action': '打退黃巾殘部的夜襲',
++    'year1.first.raid.toast': '打退了',
++    'year1.first.year_end.name': '歲末結算',
++    'year1.first.year_end.action': '過完冬天，看這一年的結算',
++    'year1.first.year_end.toast': '第一年過完了',
++    'year1.first.enroll.name': '六選一入學',
++    'year1.first.enroll.action': '選一位少年送進學府',
++    'year1.first.enroll.toast': '入學了',
+ };
+ 
+ /** 包一層 t：第一年的鍵缺字時回中文後備 */
+diff --git a/assets/scripts/core/systems/Year1Goals.ts b/assets/scripts/core/systems/Year1Goals.ts
+index 9796103e9e..f25b8db93f 100644
+--- a/assets/scripts/core/systems/Year1Goals.ts
++++ b/assets/scripts/core/systems/Year1Goals.ts
+@@ -15,9 +15,12 @@ import goalsData from '../../../resources/data/master/year1-goals.json';
+ export const YEAR1_GOALS_SCHEMA_VERSION = 1;
+ 
+ /** 目標觸發型別；每種型別對應一類事件 */
+-export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank', 'learn-skill', 'help-neighbor', 'story-win'] as const;
++export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank', 'learn-skill', 'help-neighbor', 'story-win', 'meet-youths', 'friend', 'ami-letters', 'winter-raid', 'academy-enroll'] as const;
+ export type Year1TriggerType = typeof YEAR1_TRIGGER_TYPES[number];
+ 
++/** 只在第一年新流程表出現的目標 id；讀存檔時一併認得，免得已完成／已領的紀錄被丟掉而重領 */
++export const FIRST_YEAR_ONLY_GOAL_IDS = ['y1_meet_youths', 'y1_first_friend', 'y1_winter_raid', 'y1_enroll_academy'] as const;
++
+ /** 替代判定可接受的事件（親子談話按鈕尚未到位時，府內送禮或培育互動算一次） */
+ export const YEAR1_FALLBACK_EVENTS = ['home-gift', 'nurture'] as const;
+ export type Year1FallbackEvent = typeof YEAR1_FALLBACK_EVENTS[number];
+@@ -60,6 +63,8 @@ export interface Year1GoalDef {
+     consolationToastKey?: string;
+     /** 「下一步」按鈕導向的大廳功能（LobbyActionId）；省略代表只顯示提示 */
+     nextAction?: string;
++    /** 第 2 年才做的收尾步驟（第一年新流程的入學）：第 1、2 年都算，第 2 年只顯示這一步 */
++    followingYear?: boolean;
+ }
+ 
+ export interface Year1TitleDef {
+@@ -244,7 +249,7 @@ function idList(raw: unknown, known: ReadonlySet<string> | null): string[] {
+ export function normalizeYear1GoalsState(raw: unknown, table: Year1GoalTable = getYear1GoalTable()): Year1GoalsState {
+     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return createEmptyYear1GoalsState();
+     const value = raw as Record<string, unknown>;
+-    const goalIds = new Set(table.goals.map((g) => g.id));
++    const goalIds = new Set([...table.goals.map((g) => g.id), ...FIRST_YEAR_ONLY_GOAL_IDS]);
+     const completed = idList(value.completed, goalIds);
+     const claimedAll = idList(value.claimed, goalIds);
+     const counters = (typeof value.counters === 'object' && value.counters !== null ? value.counters : {}) as Record<string, unknown>;
+@@ -283,6 +288,13 @@ export type Year1GoalEvent =
+     | { type: 'help-neighbor' }
+     /** 第一年新流程：打贏秋季黃巾劇情關（一般戰鬥勝利不算） */
+     | { type: 'story-win' }
++    /** 第一年新流程：已認識的少年人數、和少年裡最好的友誼值、阿米名帖招募完、少年入學府 */
++    | { type: 'meet-youths'; count: number }
++    | { type: 'friend'; value: number }
++    | { type: 'ami-letters' }
++    /** 打贏冬季黃巾殘部夜襲劇情關 */
++    | { type: 'winter-raid' }
++    | { type: 'academy-enroll' }
+     /** 目前在本家的配偶數；每次配偶變動或對帳時帶入 */
+     | { type: 'spouse-count'; count: number }
+     /** 年末榜單：典禮結算出的名次與年份 */
+@@ -312,6 +324,11 @@ function triggerReached(goal: Year1GoalDef, state: Year1GoalsState, event: Year1
+         case 'learn-skill': return event.type === 'learn-skill';
+         case 'help-neighbor': return event.type === 'help-neighbor';
+         case 'story-win': return event.type === 'story-win';
++        case 'meet-youths': return event.type === 'meet-youths' && event.count >= (t.min ?? 1);
++        case 'friend': return event.type === 'friend' && event.value >= (t.min ?? 1);
++        case 'ami-letters': return event.type === 'ami-letters';
++        case 'winter-raid': return event.type === 'winter-raid';
++        case 'academy-enroll': return event.type === 'academy-enroll';
+         case 'child-talk': return talkReached(goal, state.counters);
+         case 'spouse': return event.type === 'spouse-count' && event.count >= (t.min ?? 1);
+         case 'year-end-rank': return event.type === 'year-end-rank' && event.rank <= (t.maxRank ?? 3);
+@@ -332,7 +349,9 @@ export function applyYear1GoalEvent(
+ ): Year1ApplyResult {
+     const state = copyYear1GoalsState(source);
+     const eventYear = event.type === 'year-end-rank' ? event.year : currentYear;
+-    if (eventYear !== table.year) return { state, newlyCompleted: [] };
++    const goals = eventYear === table.year ? table.goals
++        : eventYear === table.year + 1 ? table.goals.filter((g) => g.followingYear) : [];
++    if (goals.length === 0) return { state, newlyCompleted: [] };
+ 
+     if (event.type === 'child-talk') state.counters.childInteractionCountThisYear += 1;
+     else if (event.type === 'home-gift' || event.type === 'nurture') state.counters.homeGiftOrNurtureCount += 1;
+@@ -350,7 +369,7 @@ export function applyYear1GoalEvent(
+     }
+ 
+     const newlyCompleted: Year1GoalDef[] = [];
+-    for (const goal of table.goals) {
++    for (const goal of goals) {
+         if (state.completed.includes(goal.id)) continue;
+         if (!triggerReached(goal, state, event)) continue;
+         state.completed.push(goal.id);
+@@ -384,7 +403,7 @@ export function markYear1GoalClaimed(source: Year1GoalsState, goalId: string): Y
+ // ─── 大廳進度條 view ───
+ 
+ export interface Year1GoalsView {
+-    /** 第 1 年才顯示 */
++    /** 第 1 年才顯示；有第 2 年收尾步驟的表，第 2 年做完前也顯示 */
+     visible: boolean;
+     completedCount: number;
+     total: number;
+@@ -402,9 +421,11 @@ export function buildYear1GoalsView(table: Year1GoalTable, state: Year1GoalsStat
+     const total = table.goals.length;
+     const done = table.goals.filter((g) => state.completed.includes(g.id)).length;
+     // 衝刺已結算但沒進前三：這項不會再變成完成，不能再當「下一步」
+-    const next = table.goals.find((g) => !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null)) ?? null;
++    const late = currentYear === table.year + 1;
++    const open = late && table.goals.some((g) => g.followingYear) ? table.goals.filter((g) => g.followingYear) : table.goals;
++    const next = open.find((g) => !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null)) ?? null;
+     return {
+-        visible: currentYear === table.year,
++        visible: currentYear === table.year || (late && !!next?.followingYear),
+         completedCount: done,
+         total,
+         ratio: total > 0 ? done / total : 0,
+diff --git a/assets/scripts/ui/core/FirstYearOnboardingCard.ts b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+index 8b83aed6d1..7acf215b93 100644
+--- a/assets/scripts/ui/core/FirstYearOnboardingCard.ts
++++ b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+@@ -14,7 +14,7 @@ export function firstYearOnboardingView(view: FlowViewState, t: (key: string, fa
+         texts: {
+             ...view.texts,
+             tutorialText: t('ui.onboarding.first_year.text', '春夏先在街坊住下來。'),
+-            tutorialAction: t('ui.onboarding.first_year.action', '右下「出去逛逛」進大街：先學一門手藝，換季後打工幫街坊。秋天黃巾才會來。'),
++            tutorialAction: t('ui.onboarding.first_year.action', '右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
+             tutorialPointer: `▲ ${t('ui.onboarding.first_year.label', '出去逛逛')}`,
+         },
+     };
+diff --git a/assets/scripts/ui/core/FirstYearSeasonFocus.ts b/assets/scripts/ui/core/FirstYearSeasonFocus.ts
+index ff8976c0b4..a44930db2f 100644
+--- a/assets/scripts/ui/core/FirstYearSeasonFocus.ts
++++ b/assets/scripts/ui/core/FirstYearSeasonFocus.ts
+@@ -4,12 +4,14 @@ import type { Year1GoalDef, Year1GoalTable } from '../../core/systems/Year1Goals
+ /**
+  * 這一季的正事：本季還沒做的目標優先；本季沒有了就補之前欠的；都沒有回 null（照原本順序預告下一件）。
+  * 年末榜已判定但沒進前三的衝刺不算欠。
++ * followingYear 的收尾步驟（入學）只在隔年算；隔年也只看這些，第一年沒做完的不再追。
+  */
+ export function firstYearSeasonFocus(
+     table: Year1GoalTable,
+     state: { completed: readonly string[]; sprintRank: number | null },
+     season: number,
++    nextYear = false,
+ ): Year1GoalDef | null {
+-    const open = table.goals.filter((g) => !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null));
++    const open = table.goals.filter((g) => !!g.followingYear === nextYear && !state.completed.includes(g.id) && !(g.trigger.type === 'year-end-rank' && state.sprintRank !== null));
+     return open.find((g) => g.season === season) ?? open.find((g) => g.season < season) ?? null;
+ }
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 04a889f82d..0916ea5437 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -71,7 +71,7 @@ export class Year1GoalsController {
+         const { session, t } = this._ports;
+         const built = buildYear1GoalsView(this._table, session.year1Goals, session.currentYear);
+         const season = this._ports.focusSeason?.() ?? null;
+-        const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season);
++        const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season, session.currentYear > this._table.year);
+         // 本季沒事可做：照原本順序預告下一件
+         const view = focus ? { ...built, next: focus } : built;
+         const allDone = view.completedCount >= view.total;
+diff --git a/i18n-requests/PROG-first-year-spring-1228b.json b/i18n-requests/PROG-first-year-spring-1228b.json
+index 01885416d8..ad5b97ea2a 100644
+--- a/i18n-requests/PROG-first-year-spring-1228b.json
++++ b/i18n-requests/PROG-first-year-spring-1228b.json
+@@ -24,14 +24,14 @@
+     },
+     {
+       "key": "year1.first.work.name",
+-      "zhTW": "幫街坊一把",
++      "zhTW": "打工練手藝",
+       "screen": "大廳首年目標牌（直橫式）",
+       "maxWidth": 8,
+       "note": "只在第一年新流程存檔出現；不可提「出征」"
+     },
+     {
+       "key": "year1.first.work.action",
+-      "zhTW": "換季後到店裡打一次工幫街坊",
++      "zhTW": "換季後到店裡打工，練一項手藝",
+       "screen": "大廳首年目標牌（直橫式）",
+       "maxWidth": 20,
+       "note": "只在第一年新流程存檔出現；不可提「出征」"
+@@ -80,7 +80,7 @@
+     },
+     {
+       "key": "ui.onboarding.first_year.action",
+-      "zhTW": "右下「出去逛逛」進大街：先學一門手藝，換季後打工幫街坊。秋天黃巾才會來。",
++      "zhTW": "右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。",
+       "screen": "開場引導卡（第一年新流程）",
+       "maxWidth": 60,
+       "note": "指向大廳右下「出去逛逛」鈕"
+diff --git a/i18n-requests/PROG-first-year-walk-1228b.json b/i18n-requests/PROG-first-year-walk-1228b.json
+new file mode 100644
+index 0000000000..6f68a169f5
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-walk-1228b.json
+@@ -0,0 +1,160 @@
++{
++  "task": "PROG-first-year-walk-1228b",
++  "requests": [
++    {
++      "key": "year1.first.meet.name",
++      "zhTW": "認識六少年",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.meet.action",
++      "zhTW": "上大街走走，認識六位少年",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.meet.toast",
++      "zhTW": "六位少年都認識了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.friend.name",
++      "zhTW": "交個熟人",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.friend.action",
++      "zhTW": "和一位少年混到熟人",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.friend.toast",
++      "zhTW": "交到熟人了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.letters.name",
++      "zhTW": "阿米的名帖",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.letters.action",
++      "zhTW": "打完黃巾，看看阿米的名帖",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.letters.toast",
++      "zhTW": "名帖收下了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.raid.name",
++      "zhTW": "夜襲",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.raid.wait",
++      "zhTW": "冬天再說",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.raid.action",
++      "zhTW": "打退黃巾殘部的夜襲",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.raid.toast",
++      "zhTW": "打退了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.year_end.name",
++      "zhTW": "歲末結算",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.year_end.action",
++      "zhTW": "過完冬天，看這一年的結算",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.year_end.toast",
++      "zhTW": "第一年過完了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.enroll.name",
++      "zhTW": "六選一入學",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 8,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.enroll.action",
++      "zhTW": "選一位少年送進學府",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔出現"
++    },
++    {
++      "key": "year1.first.enroll.toast",
++      "zhTW": "入學了",
++      "screen": "目標完成提示條",
++      "maxWidth": 30,
++      "note": "只在第一年新流程存檔出現"
++    }
++  ],
++  "reservedStoryKeys": [
++    {
++      "key": "story.firstYear.lodging",
++      "note": "春：住處的劇情；現在沒有事件，先不寫台詞"
++    },
++    {
++      "key": "story.firstYear.amiLetters",
++      "note": "秋：阿米十封名帖（十連由另一支做）"
++    },
++    {
++      "key": "story.firstYear.winterRaid",
++      "note": "冬：黃巾殘部夜襲關前後的劇情（關卡由另一支做）"
++    },
++    {
++      "key": "story.firstYear.zuMaoEntrust",
++      "note": "冬：打完後祖茂託付 7 歲孩子；現在沒有事件與欄位"
++    },
++    {
++      "key": "story.firstYear.enroll",
++      "note": "第二年春：六選一入學"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/FirstYearSeasonTask.test.ts b/tests/FirstYearSeasonTask.test.ts
+index 6b659fd886..1a13f574a4 100644
+--- a/tests/FirstYearSeasonTask.test.ts
++++ b/tests/FirstYearSeasonTask.test.ts
+@@ -4,12 +4,12 @@ import { createEmptyYear1GoalsState, getYear1GoalTable } from '../assets/scripts
+ import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
+ import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsController';
+ 
+-const viewAt = (season: number | null, completed: string[] = []) => {
++const viewAt = (season: number | null, completed: string[] = [], yearsLater = 0) => {
+     const base = getYear1GoalTable();
+     const state = createEmptyYear1GoalsState();
+     state.completed.push(...completed);
+     return new Year1GoalsController({
+-        session: { year1Goals: state, currentYear: base.year, hasNurtureChild: false, markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined },
++        session: { year1Goals: state, currentYear: base.year + yearsLater, hasNurtureChild: false, markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined },
+         claim: async () => ({ ok: false } as never),
+         t: (key: string) => key,
+         toast: () => undefined,
+@@ -24,18 +24,24 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
+         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
+         assert.equals('year1.first.learn.action,year1.first.work.action,year1.first.defend.action', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+-        assert.equals('street,street,battle,bonding', seen.map((v) => v.nextAction).join(','));
++        assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
+         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
+     });
+ 
+     suite.test('本季做完：照原本樣子預告下一件', () => {
+-        const view = viewAt(1, ['y1_first_talk']);
+-        assert.equals('year1.first.work.action', view.nextActionText);
++        const view = viewAt(1, ['y1_first_talk', 'y1_meet_youths']);
++        assert.equals('year1.first.work.action', view.nextActionText, '第一年春天不把隔年的入學當成本季正事');
+         assert.isTrue(view.progressText.startsWith('year1.panel.step'));
+     });
+ 
+     suite.test('本季做完但之前欠的還在：補欠的', () => {
+-        assert.equals('year1.first.learn.action', viewAt(2, ['y1_first_affairs']).nextActionText);
++        assert.equals('year1.first.learn.action', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
++    });
++
++    suite.test('第二年春天只講入學，不追第一年沒做完的', () => {
++        const view = viewAt(1, [], 1);
++        assert.equals('year1.first.enroll.action', view.nextActionText);
++        assert.equals('academy', view.nextAction);
+     });
+ 
+     suite.test('一般存檔不變', () => {
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index bac53cab8f..8ec0d59465 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -11,9 +11,10 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+-import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
++import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
+ import { parseSeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+ import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
+ import { LifeWorkDesk } from '../assets/scripts/core/life/work/LifeWorkDesk';
+ import { seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
+@@ -24,11 +25,11 @@ import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsContro
+ import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
+ import { firstYearOnboardingView } from '../assets/scripts/ui/core/FirstYearOnboardingCard';
+ 
+-const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
+-const rewardConfig = normalizeRewardConfig(readJson('reward-config'));
++export const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
++export const rewardConfig = normalizeRewardConfig(readJson('reward-config'));
+ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
+ 
+-async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
++export async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
+     configureFirstYearFlow({ firstYearRework: on });
+     try { return await run(); } finally {
+         configureFirstYearFlow(null);
+@@ -37,7 +38,7 @@ async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
+     }
+ }
+ 
+-async function newGame(): Promise<any> {
++export async function newGame(): Promise<any> {
+     services().initialize();
+     const session = services().session;
+     session.setRosterStore(new InMemoryRosterStore());
+@@ -52,7 +53,7 @@ async function newGame(): Promise<any> {
+ const street = () => require('../assets/scripts/ui/life/cocos/LifeStreetEntry').currentStreetEntryState();
+ 
+ /** 用大廳真正的掛載函式建首年目標控制器（畫面節點用空殼） */
+-async function mountPanel(node: any = {}): Promise<any> {
++export async function mountPanel(node: any = {}): Promise<any> {
+     const panels = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
+     const { Node } = require('cc');
+     const ran: string[] = [];
+@@ -68,13 +69,13 @@ async function mountPanel(node: any = {}): Promise<any> {
+     return { view: () => ctx.year1Goals.getView(), goals: ctx.year1Goals, next: () => panels.runYear1GoalsNext(ctx), ran };
+ }
+ 
+-function practice(session: any): void {
++export function practice(session: any): void {
+     const out = session.applyLifeSkillPractice('zhao-yun', 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 3 });
+     assert.isTrue(out.ok, `練習失敗 ${out.reason}`);
+ }
+ 
+ /** 與 LifeProtoScene.workDesk 同一組接線 */
+-function work(session: any): any {
++export function work(session: any): any {
+     const purse = new LifePurse({ read: () => session.economySlice, commit: (n) => session.commitEconomySlice(n) });
+     const desk = new LifeWorkDesk({
+         purse, rng: () => 0.99, isBusy: () => false, quota: () => session.lifeWorkQuota,
+@@ -87,13 +88,13 @@ function work(session: any): any {
+ }
+ 
+ /** 推進一季並發薪（大廳換季同兩步） */
+-async function nextSeason(session: any): Promise<void> {
++export async function nextSeason(session: any): Promise<void> {
+     await session.advanceSeason();
+     await session.settleSeasonPayroll(parseSeasonPayrollConfig(readJson('season-payroll.provisional'))!);
+ }
+ 
+ /** 領獎走真的 reward.claim 與隨包獎勵表（同 Year1Goals 測試的本機 API 接線） */
+-function claimer(session: any): Year1GoalsController {
++export function claimer(session: any): Year1GoalsController {
+     const local = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
+     local.setWallet(new SilverRoutedWallet({ spend: async () => false, grant: async () => undefined, getBalance: () => 0 } as any, session.silverLedger));
+     local.setItemAuthority(session.itemAuthority());
+@@ -112,7 +113,7 @@ function claimer(session: any): Year1GoalsController {
+     });
+ }
+ 
+-const done = (session: any): string => session.year1Goals.completed.join(',');
++export const done = (session: any): string => session.year1Goals.completed.join(',');
+ 
+ export function createFirstYearSpringStreetSuite(): TestSuite {
+     const suite = new TestSuite('FirstYearSpringStreet');
+@@ -135,15 +136,27 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         assert.equals(0, session.year1Goals.childFavorBonus);
+         assert.equals(50, await claimer(session).settle());
+ 
+-        assert.equals('換季後到店裡打一次工幫街坊', panel.view().nextActionText);
++        assert.equals('上大街走走，認識六位少年', panel.view().nextActionText);
++        for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
++        assert.equals(40, await claimer(session).settle());
++
++        assert.equals('換季後到店裡打工，練一項手藝', panel.view().nextActionText);
+         assert.equals('closed', work(session).reason, '第一次發薪前店家還付不出工錢');
+-        assert.equals('y1_first_talk', done(session));
++        assert.equals('y1_first_talk,y1_meet_youths', done(session));
+         await nextSeason(session);
+         assert.equals(2, session.gameTime.currentSeason);
+         assert.isTrue(work(session).ok);
+-        assert.equals('y1_first_talk,y1_first_affairs', done(session));
++        assert.equals('y1_first_talk,y1_meet_youths,y1_first_affairs', done(session));
+         assert.equals(100, await claimer(session).settle());
+ 
++        const friendship = FriendshipService.getInstance();
++        const before = friendship.exportSnapshot();
++        try {
++            friendship.add('zhao-yun', 20, 'test');
++            session.syncYear1Goals();
++            assert.equals(40, await claimer(session).settle());
++        } finally { friendship.loadSnapshot(before); }
++
+         // 夏天輪到守城：不給前往鈕、不提出征
+         assert.equals(null, panel.view().nextAction);
+         assert.isFalse(/出征/.test(panel.view().hintText));
+@@ -159,7 +172,13 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         const base = getYear1GoalTable();
+         const table = session.year1GoalTable;
+         const key = (t: any) => t.goals.map((g: any) => `${g.id}:${g.reward.silver}:${g.reward.bundleId}`).sort().join('|');
+-        assert.equals(key(base), key(table));
++        const silver = (t: any) => t.goals.reduce((sum: number, g: any) => sum + g.reward.silver, 0);
++        assert.equals(silver(base), silver(table));
++        for (const g of table.goals) {
++            const bundle = rewardConfig.bundles.find((b: any) => b.id === g.reward.bundleId) as any;
++            assert.equals(g.reward.silver, bundle.effects[0].amount, g.id);
++        }
++        assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
+         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
+         assert.isFalse(Object.values(FIRST_YEAR_ZH).some((v) => /出征/.test(v as string)));
+     }));
+diff --git a/tests/FirstYearWalk.test.ts b/tests/FirstYearWalk.test.ts
+new file mode 100644
+index 0000000000..68858f6e67
+--- /dev/null
++++ b/tests/FirstYearWalk.test.ts
+@@ -0,0 +1,150 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++/**
++ * FirstYearWalk.test.ts — 第一年新流程的首年目標整年走一遍（定案版）
++ * 每一步走 GameSession 的真實完成路徑；開關關同樣的動作一步都不算。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { claimer, done, newGame, nextSeason, practice, readJson, withFlag, work } from './FirstYearSpringStreet.test';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++import { buildYear1GoalsView, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++
++const STORY = 'yellow-turban-outskirts';
++const RAID = 'first-year-winter-raid';
++const ALL = 'y1_first_talk,y1_meet_youths,y1_first_affairs,y1_first_friend,y1_first_battle,y1_first_recruit,y1_winter_raid,y1_top3_sprint';
++
++async function withFriendship<T>(run: () => Promise<T>): Promise<T> {
++    const friendship = FriendshipService.getInstance();
++    const before = friendship.exportSnapshot();
++    try { return await run(); } finally { friendship.loadSnapshot(before); }
++}
++
++/** 偶遇結算（生活圈真實的好感入口） */
++const befriend = (session: any, amount: number) => session.settleLifeEncounter(
++    { generalId: 'guo-jia', effect: { friendship: amount } },
++    { silverBalance: async () => 0, payOutSilver: async () => false, payInSilver: async () => undefined },
++);
++
++const pull = (session: any, id: string) => session.enrollGenerals(
++    [readJson('generals').find((g: any) => g.id === id)], { rebirthOnDuplicate: true, fromGacha: true });
++
++const enroll = (session: any, childId: string) =>
++    session.setAcademyRecord({ committed: { childId, graduated: false, currentTurn: 0 } });
++
++/** 春到冬，回傳存檔後的 session；不含入學 */
++async function walkYearOne(): Promise<any> {
++    const session = await newGame();
++    practice(session);
++    for (const id of firstYearFlowConfig().youthIds.slice(0, 5)) await session.markGeneralFirstMet(id);
++    assert.equals('y1_first_talk', done(session), '只認識五位還不算');
++    await session.markGeneralFirstMet(firstYearFlowConfig().youthIds[5]);
++    await nextSeason(session);
++    assert.isTrue(work(session).ok);
++    await befriend(session, 19);
++    session.syncYear1Goals();
++    assert.isFalse(done(session).includes('y1_first_friend'), '19 還不是熟人');
++    await befriend(session, 1);
++    // 不經大廳對帳直接換季：換季前要補判到
++    await nextSeason(session);
++    assert.isTrue(done(session).includes('y1_first_friend'));
++    pull(session, 'zhang-fei');
++    assert.isFalse(done(session).includes('y1_first_recruit'), '黃巾前抽卡不算名帖');
++    await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: STORY });
++    await session.recordBattle(['zhao-yun'], 'player-win', { stageId: STORY });
++    pull(session, 'guan-yu');
++    assert.isFalse(done(session).includes('y1_first_recruit'), '一般抽卡不算名帖');
++    assert.equals(10, session.pendingAmiLetters()?.length);
++    assert.isFalse(done(session).includes('y1_first_recruit'), '名帖沒收下不算');
++    await session.finishAmiLetters();
++    assert.isTrue(done(session).includes('y1_first_recruit'));
++    await nextSeason(session);
++    assert.equals(4, session.gameTime.currentSeason);
++    await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: RAID });
++    assert.isFalse(done(session).includes('y1_winter_raid'));
++    await session.recordBattle(['zhao-yun'], 'player-win', { stageId: RAID });
++    session.recordYear1Sprint(1, 9);
++    return session;
++}
++
++export function createFirstYearWalkSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearWalk');
++
++    suite.test('新流程：八步走完第一年、第二年春入學，銀兩合計同原表且不重複領', () => withFlag(true, () => withFriendship(async () => {
++        const session = await walkYearOne();
++        assert.equals(ALL, done(session));
++        assert.equals('', session.year1Goals.titles.join(), '名次第九不給金榜稱號');
++        assert.equals(620, await claimer(session).settle());
++
++        await nextSeason(session);
++        assert.equals(2, session.gameTime.currentYear);
++        const view = () => buildYear1GoalsView(session.year1GoalTable, session.year1Goals, session.gameTime.currentYear);
++        assert.isTrue(view().visible);
++        assert.equals('y1_enroll_academy', view().next?.id);
++        enroll(session, 'zhang-fei');
++        assert.isFalse(done(session).includes('y1_enroll_academy'), '不是六少年入學不算');
++        enroll(session, 'guo-jia');
++        assert.isTrue(done(session).includes('y1_enroll_academy'));
++        assert.isFalse(view().visible);
++        assert.equals(30, await claimer(session).settle());
++        session.setAcademyRecord(null);
++
++        const storage = new MemoryStorageAdapter();
++        session.setSaveService(new PlayerSaveService(storage));
++        await session.save();
++        assert.isTrue(await session.load());
++        assert.equals(`${ALL},y1_enroll_academy`, done(session));
++        assert.equals(9, session.year1Goals.claimed.length);
++        session.syncYear1Goals();
++        assert.equals(0, await claimer(session).settle());
++    })));
++
++    suite.test('新流程：秋冬以前名帖與夜襲不給前往鈕；沒做的步驟到第二年不再能補', () => withFlag(true, async () => {
++        const session = await newGame();
++        const actionOf = (id: string) => session.year1GoalTable.goals.find((g: any) => g.id === id).nextAction;
++        assert.equals(undefined, actionOf('y1_first_recruit'));
++        assert.equals(undefined, actionOf('y1_winter_raid'));
++        const snap = session.createSnapshot();
++        await session.applySnapshot({ ...snap, gameTime: { ...snap.gameTime, currentYear: 2 } });
++        practice(session);
++        assert.equals('', done(session));
++    }));
++
++    suite.test('歲末守城：新流程第一年不打，第二年與開關關照舊', async () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        scene._defenseEncounters = [{}];
++        const due = async (year: number) => {
++            const session = services().session as any;
++            const snap = session.createSnapshot();
++            await session.applySnapshot({ ...snap, gameTime: { ...snap.gameTime, currentYear: year, currentSeason: 4 } });
++            return scene._isYearEndDefenseDue();
++        };
++        await withFlag(true, async () => {
++            await newGame();
++            assert.isFalse(await due(1));
++            assert.isTrue(await due(2));
++        });
++        await withFlag(false, async () => {
++            await newGame();
++            assert.isTrue(await due(1));
++        });
++    });
++
++    suite.test('開關關：同樣的動作一步都不算，目標表就是原表', () => withFlag(false, () => withFriendship(async () => {
++        const session = await newGame();
++        for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
++        await befriend(session, 30);
++        await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: RAID });
++        enroll(session, 'guo-jia');
++        session.setAcademyRecord(null);
++        session.syncYear1Goals();
++        assert.equals('', done(session));
++        assert.isTrue(session.year1GoalTable === getYear1GoalTable());
++        assert.equals(650, getYear1GoalTable().totalSilver);
++    })));
++
++    return suite;
++}
