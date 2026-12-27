@@ -77,7 +77,7 @@ function zhaoPair(): MentorCard[] {
 
 async function harness(opts: Opts = {}) {
     /** 整頁版回顧（大廳實際接法）：記下最後一次畫面與是否開著 */
-    const page: { view: AcademyFlowViewState | null; press: () => void } = { view: null, press: () => undefined };
+    const page: { view: AcademyFlowViewState | null; press: () => void; back: string } = { view: null, press: () => undefined, back: '' };
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
@@ -112,7 +112,7 @@ async function harness(opts: Opts = {}) {
         onSessionClosed: () => { session.node.active = false; },
         ...(opts.summer ? { mountSummerEventHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return summerEvent; } } : {}),
         ...(opts.review ? { mountProgressReviewHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return review; } } : {}),
-        ...(opts.reviewPage ? { reviewPage: { render: (v: AcademyFlowViewState, p: () => void) => { page.view = v; page.press = p; }, hide: () => { page.view = null; } } } : {}),
+        ...(opts.reviewPage ? { reviewPage: { render: (v: AcademyFlowViewState, p: () => void, b: string) => { page.view = v; page.press = p; page.back = b; }, hide: () => { page.view = null; } } } : {}),
         ...(opts.formation ? {
             mountSupportFormationHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return formation; },
             supportFormationInput: (_id: string, own: readonly { generalId: string }[]) => { seen.ownArgs.push(own.map((o) => o.generalId)); return formationInput; },
@@ -279,6 +279,7 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isTrue(h.ctrl.progressReviewOpen, '按紀錄開回顧');
         assert.equals('學府進度回顧', h.page.view?.texts.academyProgressTitle);
         h.page.press();
+        assert.equals('ui.academy.mobile.back', h.page.back, '返回文字走翻譯鍵（測試夾具回傳鍵名）');
         assert.isFalse(h.ctrl.progressReviewOpen, '返回後收起回顧');
         assert.isTrue(h.page.view === null);
         assert.isTrue(h.session.node.active, '返回後仍在選課畫面');

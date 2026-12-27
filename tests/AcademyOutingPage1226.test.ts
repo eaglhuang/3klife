@@ -149,7 +149,7 @@ export function createAcademyOutingPage1226Suite(): TestSuite {
         }), (k) => k);
         for (const [w, h] of [...LANDSCAPE, ...PORTRAIT]) {
             const c = canvas(w, h);
-            const s = academyProgressReviewLayout(c.width, c.height, view);
+            const s = academyProgressReviewLayout(c.width, c.height, view, undefined, '返回');
             const tag = `回顧 ${w}x${h}`;
             check(tag, s, c.css);
             for (const [id, text] of Object.entries(view.texts)) {
@@ -174,7 +174,7 @@ export function createAcademyOutingPage1226Suite(): TestSuite {
             act = onAction;
             return { node, show: () => undefined, render: () => undefined, hide: () => undefined };
         }) as never);
-        page.render(parent as never, { texts: {}, actives: {}, enabled: {} }, () => { pressed++; }, () => undefined);
+        page.render(parent as never, { texts: {}, actives: {}, enabled: {} }, () => { pressed++; }, () => undefined, '返回');
         assert.isTrue(redrawsOnResize(node), '要登記轉向重畫');
         act('confirm');
         assert.equals(1, pressed);

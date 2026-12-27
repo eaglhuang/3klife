@@ -2568,7 +2568,7 @@ export class LobbyScene extends Component {
             mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
             // 進度評量、支援編組、換法三個視窗（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
             reviewPage: {
-                render: (view, press) => { this._academyReviewPage.render(this.node, view, press, (node) => this._bringNodeToFront(node)); },
+                render: (view, press, backLabel) => { this._academyReviewPage.render(this.node, view, press, (node) => this._bringNodeToFront(node), backLabel); },
                 hide: () => { this._academyReviewPage.hide(); },
             },
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）

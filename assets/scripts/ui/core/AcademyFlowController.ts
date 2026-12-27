@@ -354,7 +354,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 進度評量面板宿主（#3922）：第 6、12、24、30 回合結束確認後跳出；沒掛宿主就不顯示 */
     mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 進度評量整頁版（大廳用這個，不掛舊宿主）；press＝按下確定 */
-    reviewPage?: { render(view: AcademyFlowViewState, press: () => void): void; hide(): void };
+    reviewPage?: { render(view: AcademyFlowViewState, press: () => void, backLabel: string): void; hide(): void };
     /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
@@ -2449,7 +2449,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         });
         const view = academyProgressReviewView(model, this._lookup);
         this._reviewOpen = true;
-        if (page) { page.render(view, () => this.closeProgressReview()); return; }
+        if (page) { page.render(view, () => this.closeProgressReview(), academyTextOf(this._lookup, 'ui.academy.mobile.back')); return; }
         if (!host) return;
         this._deps.apply(host, view);
         host.node.active = true;
