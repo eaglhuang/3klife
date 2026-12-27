@@ -1,0 +1,460 @@
+diff --git a/tests/FirstYearPlayDetail.test.ts b/tests/FirstYearPlayDetail.test.ts
+new file mode 100644
+index 0000000000..5fa0137aee
+--- /dev/null
++++ b/tests/FirstYearPlayDetail.test.ts
+@@ -0,0 +1,24 @@
++/* eslint-disable */
++/** FirstYearPlayDetail 冒煙：A 線（黃巾先輸再贏）從開局走到第二年春第一堂課，子行程執行。 */
++import { mkdtempSync } from 'fs';
++import { tmpdir } from 'os';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { runLine } from './FirstYearPlayDetail';
++
++export function createFirstYearPlayDetailSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearPlayDetail');
++    suite.test('A 線：擋季確認框、敗後免費重打、名帖、夜襲、歲末、入學都走得到', () => {
++        const r = runLine('A', mkdtempSync(join(tmpdir(), 'fyd-')));
++        assert.equals(0, r.status, r.log.slice(-800));
++        for (const text of ['確認框:黃巾還在城郊', 'enemy-win', '名帖頁按收下', '劇情卡:祖茂', '卡:歲末盤點', '第一堂課 成功']) {
++            assert.isTrue(r.log.includes(text), `缺 ${text}`);
++        }
++        assert.isFalse(r.log.includes('腳本例外'));
++    });
++    return suite;
++}
++
++if (require.main === module) {
++    createFirstYearPlayDetailSuite().run().then((r: any) => { console.log(JSON.stringify(r).slice(0, 600)); });
++}
+diff --git a/tests/FirstYearPlayDetail.ts b/tests/FirstYearPlayDetail.ts
+new file mode 100644
+index 0000000000..5bbc812128
+--- /dev/null
++++ b/tests/FirstYearPlayDetail.ts
+@@ -0,0 +1,424 @@
++/* eslint-disable */
++/**
++ * FirstYearPlayDetail — 第一年（firstYearRework 開）逐步細測：每一步記「看到什麼提示、按鈕是什麼、按了發生什麼」。
++ * 跑法：FYD_LINE=A|B|C ts-node ... tests/FirstYearPlayDetail.ts（不開畫面）。
++ *   A＝黃巾先打輸再重打；B＝夜襲先打輸、可跳過的都跳過；C＝多個時點離開（不另外存檔）→換行程→讀檔→重進大廳。
++ * 走真的開局面板、大廳目標條掛載／結算／下一步、換季、出征＋BattleController、存讀檔、學府。
++ * 腳本限制見 LIMITS。戰鬥接線沿用 TenYearPlayDriver。
++ */
++import { readFileSync, writeFileSync, appendFileSync, existsSync, unlinkSync } from 'fs';
++import { join } from 'path';
++import { spawnSync } from 'child_process';
++import { tmpdir } from 'os';
++
++export const LIMITS = [
++    '無畫面：確認框、獎勵卡、劇情卡、名帖頁換成替身（只記文字，按鈕由腳本代按）。',
++    '大街內的行為（相遇、打工、免費練習、交朋友）呼叫畫面背後的服務；沒有驗大街裡有沒有按鈕可按。',
++    '戰鬥由 BattleController 代打；「打輸」＝開戰就撤退。出戰前編制窗略過。',
++    '重進大廳＝新建 LobbyScene 後依大廳掛載順序呼叫名帖、劇情卡、託付補給、首年目標結算；不是整個 onLoad。',
++];
++
++const R = join(__dirname, '..', 'assets/resources');
++const data = (n: string): any => JSON.parse(readFileSync(join(R, `${n}.json`), 'utf8'));
++const flush = (n = 1) => new Promise<void>((r) => setTimeout(r, n));
++const LINE = process.env.FYD_LINE || 'A';
++const DIR = process.env.FYD_DIR || tmpdir();
++const DUMP = join(DIR, `fyd-${LINE}.state.json`);
++const OUT = join(DIR, `fyd-${LINE}.log`);
++
++function seeded(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = Math.imul(a ^ (a >>> 15), 1 | a);
++        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++export async function playLine(): Promise<number> {
++    const state: any = existsSync(DUMP) ? JSON.parse(readFileSync(DUMP, 'utf8')) : null;
++    // 所有記憶體存檔後端共用一份，離開時倒出、下個行程倒回（等同 IndexedDB／localStorage 還在）
++    const { MemoryStorageAdapter } = require('../assets/scripts/core/storage/MemoryStorageAdapter');
++    const store = new Map<string, unknown>(state?.store ?? []);
++    const P = MemoryStorageAdapter.prototype as any;
++    P.get = async function (k: string) { return store.has(k) ? JSON.parse(JSON.stringify(store.get(k))) : null; };
++    P.set = async function (k: string, v: unknown) { store.set(k, JSON.parse(JSON.stringify(v))); };
++    P.delete = async function (k: string) { store.delete(k); };
++    P.getAllKeys = P.getAllKeys && async function () { return [...store.keys()]; };
++    const ls = require('cc').sys.localStorage;
++    const lsMirror = new Map<string, string>(state?.ls ?? []);
++    for (const [k, v] of lsMirror) ls.setItem(k, v);
++    const set0 = ls.setItem.bind(ls); const rm0 = ls.removeItem.bind(ls);
++    ls.setItem = (k: string, v: any) => { lsMirror.set(k, String(v)); set0(k, v); };
++    ls.removeItem = (k: string) => { lsMirror.delete(k); rm0(k); };
++
++    const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++    const { configureFirstYearFlow } = require('../assets/scripts/core/systems/FirstYearFlow');
++    const { fixture } = require('./LobbyOpeningPanels.test');
++    const { LifePurse } = require('../assets/scripts/core/life/work/LifePurse');
++    const { LifeWorkDesk } = require('../assets/scripts/core/life/work/LifeWorkDesk');
++    const { seasonKeyOf } = require('../assets/scripts/core/life/LifeSkillPracticeQuota');
++    const { AcademyFlowController } = require('../assets/scripts/ui/core/AcademyFlowController');
++    const { AcademyApiClient } = require('../assets/scripts/ui/core/AcademyApi');
++    const { ADMISSION_TOKEN_ID } = require('../assets/scripts/shared/item/ItemConfig');
++    const { isApiFail } = require('../assets/scripts/shared/api/ApiProtocol');
++    const { FriendshipService } = require('../assets/scripts/core/services/FriendshipService');
++    configureFirstYearFlow({ firstYearRework: true });
++    const zh = data('i18n/zh-TW');
++    const T = (k: string, ...a: string[]) => String(zh[k] ?? k).replace(/\{(\d)\}/g, (_m, i) => a[+i] ?? _m);
++    const say = (s: string) => appendFileSync(OUT, s + '\n');
++    const log = (..._a: any[]) => {};
++    const errors: string[] = [];
++    let seen: string[] = []; const modals: any[] = []; const launched: any[] = []; const storyQueue: any[] = [];
++    let quitOn: string | null = null; let segment = state?.segment ?? 0;
++    const quit = (why: string) => {
++        writeFileSync(DUMP, JSON.stringify({ store: [...store], ls: [...lsMirror], segment }));
++        say(`  >>> 離開遊戲（${why}），下個行程讀檔重進`);
++        process.exit(3);
++    };
++    const note = (s: string) => { seen.push(s); if (quitOn && s.startsWith(quitOn)) { say('  看到 ' + s); quit('停在「' + quitOn + '」畫面'); } };
++    console.log = () => {}; console.info = () => {}; console.debug = () => {};
++    console.warn = (...a: any[]) => { const s = `${a[0]} ${a[1]?.message ?? ''}`; if (/推進|換季|學府|名帖|advance|save|存檔/i.test(s)) errors.push('warn ' + s.slice(0, 160)); };
++    console.error = (...a: any[]) => { errors.push('error ' + `${a[0]} ${a[1]?.message ?? a[1] ?? ''}`.slice(0, 160)); };
++
++    services().initialize();
++    const s = services() as any;
++    s.resource.loadJson = async (p: string) => data(p);
++    s.localApi.setQuestConfig(require('../assets/scripts/shared/quest/QuestConfig').normalizeQuestConfig(data('data/quest-config')));
++    const realEmit = s.event.emit.bind(s.event);
++    s.event.emit = (n: string, d: any) => { if (n === 'SHOW_TOAST') note('toast:' + d.message); else realEmit(n, d); };
++    Object.defineProperty(s, 'scene', { configurable: true, value: { switchScene: (_n: string, p: any) => launched.push(p) } });
++    s.i18n.cache?.set?.('zh-TW', zh);
++    s.i18n.t = T;
++    s.i18n.tr = (k: string, z: string, ...a: string[]) => String(zh[k] ?? z).replace(/\{(\d)\}/g, (_m, i) => a[+i] ?? _m);
++
++    const pop = require('../assets/scripts/ui/kit/UiPopup');
++    const L2 = (x: any) => x?.zhTW ?? x?.key ?? '';
++    pop.uiConfirm = async (_n: any, o: any) => { note(`卡:${L2(o.title)}｜${L2(o.body)}｜鈕[${L2(o.confirm)}]`); return true; };
++    for (const m of ['../assets/scripts/ui/components/ConfirmModal', '../assets/scripts/ui/core/ConfirmModal', '../assets/scripts/ui/kit/UiPopup']) {
++        try { const x = require(m); if (x.showConfirmModal) x.showConfirmModal = (_n: any, o: any) => { modals.push(o); note(`確認框:${o.title}｜${o.body}｜鈕[${o.buttons.map((b: any) => b.label).join('／')}]`); }; } catch {}
++    }
++    const Ux = require('../assets/scripts/ui/coreux/UxPage');
++    Ux.UxPage = class { node = { once: () => {}, destroy: () => {} }; constructor(public parent: any, public name: string, public build: any, public onAction: any) {} show() {} hide() {} render() { note('頁:' + this.name); setTimeout(() => this.onAction('act:0'), 1); } };
++    const Street = require('../assets/scripts/ui/life/cocos/LifeStreetEntry');
++    let streetOpened = false;
++    Street.openStreetEntry = () => { const st = Street.currentStreetEntryState(); streetOpened = st.open; note(st.open ? '開大街' : 'toast:' + T(st.lockedHintKey ?? '')); };
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const { LobbyEventModals } = require('../assets/scripts/ui/scenes/lobby/LobbyEventModals');
++    const { settleEntrustedChild } = require('../assets/scripts/ui/scenes/lobby/FirstYearEntrust');
++    const Budget = require('../assets/scripts/core/systems/LobbyAutoPopupBudget');
++
++    const session = services().session;
++    const generals = data('data/generals');
++    session.setRosterStore(s.rosterStore);
++    session.setAutoSave(true);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(data('data/family-config'));
++
++    const enc = data('data/encounters').encounters;
++    let scene: any; let goalView: any = null; let goLabel = '';
++    const newScene = async () => {
++        scene = new LobbyScene();
++        scene._lobbyEncounters = enc.filter((e: any) => !e.extreme && e.battleKind !== 'defense');
++        scene._defenseEncounters = enc.filter((e: any) => e.battleKind === 'defense');
++        scene._yearEndDefense = require('../assets/scripts/core/systems/YearEndDefense').parseYearEndDefenseConfig(data('data/year-end-defense'));
++        scene._stageSeasonSchedule = require('../assets/scripts/core/systems/StageSeasonSchedule').parseStageSeasonSchedule(data('data/stage-season-schedule'));
++        scene._generals = generals;
++        Object.defineProperty(scene, 'node', { value: { isValid: true, children: [], getChildByName: () => null, scene: null }, configurable: true });
++        Object.defineProperty(scene, 'isValid', { value: true, configurable: true });
++        const panel = { node: { active: true }, nextButton: null, setServices: () => {}, refresh: (v: any) => { goalView = v; } };
++        const fakeNode = { getComponent: () => panel, addComponent: () => panel, active: true };
++        Object.assign(scene, {
++            _ensureWeatherSeasonTable: async () => undefined, _askScoutBeforeSortie: async () => true, _resolveEncounterWeather: () => 'SUNNY',
++            _resolveSceneGambit: async () => undefined, _loadoutGate: { needsLoadout: () => false, reset: () => {} }, _sortieHint: null,
++            _openFirstBattleLoadout: async () => undefined, _closeSecondaryOverlayHosts: () => {}, _raiseYear1Host: () => {}, _isOpeningInProgress: () => false,
++            _mountPreviewScreenHost: async () => ({ node: fakeNode, binder: { getNode: () => null, setTexts: (x: any) => { goLabel = x.btnY1NextLabel ?? goLabel; } } }),
++            _queueYear1Toast: (m: string) => note('toast:' + m), _showToast: (m: string) => note('toast:' + m),
++            _academyFlow: { enrollHost: {}, openFromMenu: async () => note('開學府入學畫面') },
++            _enqueueAcademyEmptyGuide: (g: any) => note('學府空狀態:' + g.messageKey), onClickGachaMain: () => note('開轉蛋'),
++            _eventModals: {
++                amiTenLetters: () => note('阿米十封名帖（開頁）'), reward: async (...n: any[]) => { const x = n.filter(Boolean); if (x.length) note('獎勵卡:' + x.map((v: any) => v.sourceId ?? v.source ?? 'reward').join(',')); },
++                story: (c: any) => { for (const x of c ?? []) { storyQueue.push(x); note('劇情卡:' + T(x.titleKey ?? '') + ' ' + x.id); } }, isIdle: () => true, whenIdle: async () => {}, seasonCard: () => {},
++            },
++        });
++        await scene._mountYear1Goals();
++    };
++    const seer: any = Object.create(LobbyEventModals.prototype);
++    seer._ctx = { toast: (m: string) => note('toast:' + m) };
++    const seeStories = async () => {
++        while (storyQueue.length) await seer._recordStorySeen(storyQueue.shift());
++        await flush(5);
++    };
++    /** 回大廳：名帖、劇情卡、託付補給、目標條結算（含春／黃巾卡） */
++    const enterLobby = async () => {
++        await services().loadRewardConfig(); // 正式大廳由登入獎勵觸發載入
++        await newScene();
++        Budget.lobbyPopupBudget.begin(() => Budget.isFirstYearPopupCapOn(session));
++        scene._offerAmiTenLetters();
++        scene._eventModals.story(session.pendingSeasonStories());
++        await seeStories();
++        if (settleEntrustedChild((m: string) => note('toast:' + m))) await session.save();
++        await scene._settleYear1Goals(); await flush(10);
++        await scene._settleYear1Goals(); await flush(10);
++    };
++    const drain = () => { const out = seen; seen = []; return out; };
++    const look = async (step: string) => {
++        await scene._settleYear1Goals(); await flush(10);
++        const t = session.gameTime; const v = goalView;
++        say(`[Y${t.currentYear}S${t.currentSeason}] ${step}`);
++        for (const x of drain()) say('  看到 ' + x);
++        say(v?.visible ? `  目標條 ${v.progressText}｜${v.hintText}${v.compactText ? '（直式：' + v.compactText + '）' : ''}｜鈕=${v.nextAction === null ? '無' : (v.nextAction === 'season' ? '推進季節' : T('year1.panel.go')) + '(' + v.nextAction + ')'}` : '  目標條 不顯示');
++    };
++    const after = () => { for (const x of drain()) say('  → ' + x); };
++    const press = async (why = '') => {
++        const a = goalView?.nextAction;
++        say(`  按目標鈕 ${a ?? '(無鈕)'}${why ? '：' + why : ''}`);
++        if (!a) return;
++        launched.length = 0; const n = seen.length;
++        scene._runYear1GoalsNext(); await flush(20);
++        if (seen.length === n && !launched.length) say('  → （沒有任何反應）');
++        after();
++    };
++    const state4 = () => { const w = scene._localGachaService.getWalletSnapshot(); return `兵${session.military.cityTroops} 糧${session.military.food} 金${w.gold} 名冊${session.roster.length} 目標[${session.year1Goals.completed.join(',').replace(/y1_/g, '')}] 名帖=${session.pendingAmiLetters()?.length ?? 0} 通關[${session.clearedStageIds.join(',')}]`; };
++
++    let battleSeed = 1000;
++    const rand = Math.random;
++    const fight = async (p: any, lose = false): Promise<any> => {
++        const L = require('../assets/scripts/battle/views/BattleSceneLoader');
++        const { BattleController } = require('../assets/scripts/battle/controllers/BattleController');
++        const { Faction } = require('../assets/scripts/core/config/Constants');
++        const { resolveAiDifficulty } = require('../assets/scripts/core/systems/AiSpCharge');
++        const { firstYearStageProtection } = require('../assets/scripts/core/systems/FirstYearFlow');
++        const V = require('../assets/scripts/core/systems/VictoryRewardGrant');
++        const seed = battleSeed++;
++        session.setRandomSource(seeded(seed));
++        const encounter = await L.loadEncounter(p.encounterId);
++        session.setStoryStage(encounter);
++        const tutorial = session.clearedStageIds.length === 0;
++        const ctrl = new BattleController();
++        await services().loadHistoricalPairs();
++        ctrl.historicalPairs = services().historicalPairTable();
++        ctrl.dynamicRelations = session.dynamicRelations.snapshot();
++        await ctrl.loadData();
++        await Promise.all([services().loadSkills(), services().loadSeasonModifiers(), L.loadBattleSkillMetadata()]);
++        const difficulty = resolveAiDifficulty(undefined, encounter.difficulty);
++        const pg = await L.createGeneral(session.resolveLeadGeneralId(p.playerGeneralId ?? encounter.playerGeneralId), Faction.Player);
++        const enemyId = p.enemyGeneralId ?? encounter.enemyGeneralId;
++        const enemyScale = await L.loadEnemyScale(encounter.id, difficulty, session.aiAdaptiveStreak, L.playerPowerOfGeneral(pg), enemyId);
++        const eg = await L.createGeneral(enemyId, Faction.Enemy, enemyScale);
++        const { siegeDefenderOf, resolveDefenseTurnLimit } = require('../assets/scripts/core/systems/DefenseBattle');
++        ctrl.configureSiegeDefender(siegeDefenderOf(encounter.battleKind));
++        ctrl.configureSiegeMorale(p.defenderSiegeTurns);
++        ctrl.initBattle(pg, eg, encounter.terrain, encounter.weather, encounter.battleTactic, difficulty, enemyScale?.difficulty.difficultyBonus ?? 0);
++        ctrl.applyBasicTroopRules();
++        ctrl.tutorialBattle = tutorial;
++        ctrl.configureStageProtection(session.stageProtectionFor(encounter));
++        if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
++        ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
++        const limit = resolveDefenseTurnLimit(encounter, ctrl.defenseBattle);
++        ctrl.configureEncounterTurnLimit(limit.turnLimit, limit.timeUpRule);
++        ctrl.applyDefenseFortress();
++        if (encounter.weatherSchedule) ctrl.setWeatherSchedule(encounter.weatherSchedule);
++        const sortieIn = L.resolveBattleSortieInput(pg, 'lobby', encounter);
++        ctrl.configureSortie(sortieIn.input, { preview: sortieIn.preview });
++        ctrl.configureOrderLoyalty(L.buildOrderLoyalty(pg));
++        ctrl.sortieLineupIds = [pg.id];
++        L.configureBondMorale(ctrl, encounter.battleKind, pg.id);
++        const support = session.getSortieSupportSummary(pg.id);
++        const slots = (g: any) => g?.tacticSlots;
++        const who = (g: any) => (g ? { id: g.id, name: g.name } : null);
++        const cooldown = data('data/battle-support-row').defaultActiveCooldownTurns;
++        ctrl.configureSupportActiveSkills({ strategist: slots(pg), staff: slots(support.strategist), logistics: slots(support.deputy) }, cooldown,
++            { strategist: who(pg), staff: who(support.strategist), logistics: who(support.deputy) });
++        ctrl.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
++        ctrl.runDeputyAutoCast();
++        ctrl.setDelegateEnabled(true);
++        const duel = () => { const q = ctrl.offerDuelChoice(); if (q) ctrl.answerDuelChoice(q.id, q.autoReply); };
++        let result = 'ongoing'; let turns = 0;
++        while (!lose && result === 'ongoing' && turns < 60) {
++            turns++;
++            result = ctrl.resolvePlayerTurn();
++            if (result === 'ongoing') { duel(); result = ctrl.resolveEnemyTurn(); }
++            if (!ctrl.state.battleEndAnnounced) { duel(); result = ctrl.finalizeEnemyTurn(); }
++        }
++        if (result === 'ongoing') result = ctrl.retreatBattle();
++        const sortie = ctrl.finishSortie(session.military.cityTroops, session.military.recruitRegen) ?? null;
++        const pgUnit = ctrl.state.playerGeneral;
++        let victoryGrant: any = null;
++        if (result === 'player-win') {
++            try {
++                const build = require('../assets/scripts/core/systems/BattleVictoryFacts').buildVictoryBattleResult;
++                const compute = require('../assets/scripts/core/systems/BattleVictoryRewards').computeVictoryRewards;
++                {
++                    const rw = compute(build({ outcome: 'win', commanderId: pg.id, commanderAlive: !pgUnit?.isDead(), turn: turns, turnLimit: 60, enemyCommandersSlain: 0, lostTroopsRate: V.lostTroopsRateOf(sortie), bossOrInvasionWin: false, cityCaptured: false }), data('data/battle-victory-result'), { seed });
++                    victoryGrant = V.victoryGrantOf(V.payableRewards(rw, { teaching: false, commanderInRoster: true }));
++                }
++            } catch (e: any) { errors.push('victoryReward ' + String(e.message).slice(0, 120)); }
++        }
++        const defense = ctrl.state.siegeDefender === Faction.Player
++            ? { moraleOnVictory: ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: ctrl.defenseBattle.routPopulationLossRatio }
++            : null;
++        const dv = ctrl.getDeputyVitalityAfterBattle?.() ?? {};
++        await session.recordBattle([pg.id], result, {
++            stageId: encounter.id, battleClaimId: 'ten-' + seed, sortie, victoryGrant, defense,
++            vitalityAfterBattle: { ...dv, ...(pgUnit?.vitality !== undefined ? { [pg.id]: pgUnit.vitality } : {}) },
++            hpRatioAfterBattle: pgUnit?.maxHp > 0 ? { [pg.id]: pgUnit.currentHp / pgUnit.maxHp } : undefined,
++            stageSalvage: ctrl.state.stageSalvage, encounterEnemyGeneralId: eg.id,
++        } as any);
++        session.setRandomSource(rand);
++        log('  戰', encounter.id, pg.id, result, turns);
++        return { id: encounter.id, lead: pg.id, result, turns };
++    };
++
++    /** 出征入口開出戰鬥就打完、回大廳 */
++    const finishBattle = async (lose: boolean) => {
++        for (let i = 0; i < 100 && !launched.length; i++) await flush();
++        const p = launched.shift();
++        if (!p) { say('  → 沒有開打'); after(); return; }
++        const r = await fight(p, lose);
++        say(`  → 戰鬥 ${r.id} 帶隊 ${r.lead}：${r.result}（${r.turns} 回合）`);
++        after();
++        await enterLobby();
++    };
++    const advance = async (modalButton: number | null = null) => {
++        const before = session.gameTime.totalSeasonsElapsed;
++        say('  按「推進季節」');
++        modals.length = 0; launched.length = 0; scene._seasonFlowPending = false; scene._autoPopups = null;
++        await scene._onClickAdvanceSeason(); await flush(20);
++        await seeStories();
++        after();
++        if (modals.length && modalButton !== null) {
++            const b = modals[0].buttons[modalButton]; modals.length = 0;
++            say(`  按確認框「${b.label}」`); b.onClick?.(); await flush(20); after();
++        }
++        const moved = session.gameTime.totalSeasonsElapsed !== before;
++        say(`  → 季節${moved ? '前進到 Y' + session.gameTime.currentYear + 'S' + session.gameTime.currentSeason : '沒有前進'}　${state4()}`);
++        if (moved) await enterLobby();
++        return moved;
++    };
++    const desk = () => new LifeWorkDesk({ purse: new LifePurse({ read: () => session.economySlice, commit: (n: any) => session.commitEconomySlice(n) }), rng: rand, isBusy: () => false, quota: () => session.lifeWorkQuota, commit: (g: any, k: any, e: any, q: any) => session.commitLifeWork(g, k, e, q), errand: { silver: () => require('../assets/scripts/core/life/work/GuildErrand').guildErrandSilver(session.isCivilianYear(), session.gameTime.currentSeason), pay: (n: number) => { s.wallet.credit('silver', n); return true; } } } as any);
++    const errand = () => { const t = session.gameTime; const r: any = desk().work({ venueId: 'mkt_guild', worker: { generalId: 'zhao-yun', personality: 'Loyal', levelOf: () => 0 }, seasonKey: seasonKeyOf(t.currentYear, t.currentSeason) }); say(`  大街：公會打工 ${r.ok ? '成功' : '失敗 ' + r.reason}`); };
++    const practice = () => { const r: any = session.applyLifeSkillPractice('zhao-yun', 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 3 }); say(`  大街：免費練習 ${r.ok ? '成功' : '失敗 ' + r.reason}`); };
++    const meet = async (n: number) => { const M = require('../assets/scripts/ui/coreux/FirstYearMeetPage'); for (let i = 0; i < n; i++) await M.playStreetYouthMeet({ isValid: true, getChildByName: () => null }); await flush(10); say(`  大街：相遇 ${n} 次`); after(); };
++    const letters = async () => { if (session.pendingAmiLetters()?.length) { say('  名帖頁按收下'); await session.finishAmiLetters(); after(); } };
++    const makeAcademy = async (notes: string[]) => {
++        let graduated: any = null;
++        const deps: any = {
++            mountEnrollHost: async () => ({ node: { active: true } }), mountSessionHost: async () => ({ node: { active: true } }),
++            apply: () => undefined, bringToFront: () => undefined, lookup: () => (k: string) => T(k), toast: (m: string) => notes.push(m),
++            roster: () => session.roster, nurtureBlockReasons: (id: string) => services().nurture.checkStart(id).reasons,
++            loadMentorCards: async () => [], lockedMentorIds: () => [], tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
++            consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' } as any)),
++            refundToken: async () => undefined, clanUuid: () => session.clanUuid, clanPrestigeTier: () => session.clanPrestigeTier,
++            admissionTurn: () => session.gameTime.totalSeasonsElapsed, api: new AcademyApiClient(services().api), isActive: () => session.isAcademyActive,
++            firstAdmission: () => true, isGovernor: () => false,
++            renderSession: () => undefined, mountEventHost: async () => ({ node: { active: true } }), mountInterruptHost: async () => ({ node: { active: true } }),
++            onGraduated: (snap: any) => { graduated = snap; },
++        };
++        const ctrl: any = new AcademyFlowController(deps);
++        await ctrl.mount();
++        return { ctrl, snap: () => graduated };
++    };
++
++    const academy = async () => {
++        const { ctrl, snap } = await makeAcademy([]);
++        await ctrl.openEnroll();
++        const names = ctrl.enrollChildren().map((c: any) => c.name ?? c.id);
++        const m = ctrl._enrollModel();
++        say(`  學府：名單 ${ctrl.enrollChildren().length} 人（${names.join('、')}）入學令 ${session.itemCount(ADMISSION_TOKEN_ID)} 可入學=${m.canEnroll} ${m.notice ?? ''}`);
++        const youth = require('../assets/scripts/core/systems/FirstYearFlow').firstYearFlowConfig().youthIds;
++        for (let i = 0; i < ctrl.enrollChildren().length && !youth.includes(ctrl._currentChild()?.id); i++) await ctrl.selectChild(1);
++        const id = ctrl._currentChild()?.id;
++        const ok = await ctrl.enroll();
++        say(`  學府：送 ${id} 入學 ${ok ? '成功' : '失敗 ' + ctrl._notice}`);
++        if (ok) { const t = await ctrl.act({ actionType: 'TRAIN', targetStat: 'int' }); say(`  學府：第一堂課 ${t ? '成功' : '失敗 ' + ctrl._notice} 回合=${session.academyRecord?.committed?.currentTurn}`); }
++        after();
++    };
++
++    // ── 開局 ──
++    const open = async () => {
++        const f = fixture(true, true, session);
++        const rs = Math.random;
++        await f.panels.mountOnboarding(); await f.panels.mountDestiny();
++        f.panels.openDestiny(); await flush(5); await flush(5);
++        try { f.click('DestinyOpeningHost', 'btnDestinyConfirm'); } catch (e: any) { say('  宿命池確定鈕 ' + e.message); }
++        await flush(5); f.panels.flushPendingBeauty(); f.panels.refreshOnboarding();
++        const tut = f.hosts.get('OnboardingTutorialHost');
++        say(`[開局] 面板事件 ${f.events.filter((e: string) => !e.startsWith('mount') && e !== 'front' && e !== 'hud').join(',')}`);
++        for (const [k, h] of f.hosts) if (h.node.active && k !== 'DestinyOpeningHost') say(`  開場面板 ${k}：${JSON.stringify(h.texts).slice(0, 200)}`);
++        try { if (tut?.node.active) f.click('OnboardingTutorialHost', 'btnNextTutorial'); } catch {}
++        await flush(5);
++        say(`  openingPhase=${session.openingPhase} 新流程存檔=${session.isReworkSave()} 大街開放=${Street.currentStreetEntryState().open}`);
++    };
++
++    const segments: Array<() => Promise<void>> = LINE === 'A' ? [
++        async () => { await open(); await enterLobby(); await look('開局後第一次進大廳'); },
++        async () => { // 春
++            await press(); errand(); await look('打工後'); await press(); await meet(6); await look('認識六位後'); await press(); await advance(); await look('夏天進場'); },
++        async () => { // 夏
++            await press(); practice(); await look('練習後'); await press();
++            await session.settleLifeEncounter({ generalId: 'guo-jia', effect: { friendship: 25 } }, { silverBalance: async () => 0, payOutSilver: async () => false, payInSilver: async () => undefined });
++            say('  大街：偶遇郭嘉好感+25（代走）'); await look('交到熟人後'); await advance(); await look('秋天進場'); },
++        async () => { // 秋：先輸
++            await advance(1); await look('按先回大廳後'); await press('開打（會撤退）'); await finishBattle(true); await look('黃巾打輸回大廳'); say('  ' + state4());
++            await advance(0); await finishBattle(false); await look('黃巾重打勝利回大廳'); await press('名帖'); await letters(); await look('收下名帖後'); await advance(); await look('冬天進場'); },
++        async () => { // 冬
++            await press('夜襲'); await finishBattle(false); await look('夜襲勝利回大廳'); await press(); if (session.gameTime.currentSeason === 1) await enterLobby(); await look('歲末按鈕後'); },
++        async () => { await press('入學'); await academy(); await look('入學後'); },
++    ] : LINE === 'B' ? [
++        async () => { await open(); await enterLobby(); await look('開局後第一次進大廳'); },
++        async () => { await say('  （什麼都不做直接推進）'); await advance(); await look('夏天進場'); },
++        async () => { await advance(); await look('秋天進場'); },
++        async () => { await advance(0); await finishBattle(false); await look('黃巾勝利回大廳（名帖不收）'); say('  ' + state4()); await advance(); await look('冬天進場（名帖沒收）'); },
++        async () => { // 冬：先輸
++            await advance(1); await look('按先回大廳後'); await press('夜襲（撤退）'); await finishBattle(true); await look('夜襲打輸回大廳'); say('  ' + state4());
++            await advance(0); await finishBattle(false); await look('夜襲重打勝利回大廳'); await advance(); await look('第二年春'); },
++        async () => { await press('入學目標'); say('  （不入學直接推進）'); await advance(); await look('第二年夏（沒入學）'); await press(); await academy(); await look('夏天補入學後'); },
++    ] : [
++        async () => { await open(); quit('開場剛完、還沒進大廳'); },
++        async () => { await look('開局後'); await meet(2); await look('認識兩位'); quit('春天認識兩位後'); },
++        async () => { await errand(); await look('打工後'); quit('打工後'); },
++        async () => { quitOn = '卡:'; await advance(); await look('夏'); },
++        async () => { quitOn = null; if (session.gameTime.currentSeason === 1) await advance(); await look('夏天'); practice(); await advance(); await look('秋天'); quit('秋天進場'); },
++        async () => { await advance(1); quit('看過擋季確認框'); },
++        async () => { quitOn = '阿米'; await press('黃巾'); await finishBattle(false); say('  （沒停在名帖頁）'); },
++        async () => { quitOn = null; await look('黃巾後重進（名帖沒收）'); quit('再離開一次'); },
++        async () => { await press('名帖'); await letters(); await advance(); await look('冬天'); quit('冬天進場'); },
++        async () => { quitOn = '劇情卡:'; await press('夜襲'); await finishBattle(false); say('  （沒停在劇情卡）'); },
++        async () => { quitOn = null; await look('夜襲後重進'); say('  ' + state4()); quit('再離開一次'); },
++        async () => { quitOn = '卡:'; await advance(); say('  （沒停在歲末卡）'); },
++        async () => { quitOn = null; if (session.gameTime.currentSeason === 4) await advance(); await look('第二年春'); quit('第二年春'); },
++        async () => { await press('入學'); await academy(); quit('入學上完第一堂課'); },
++        async () => { await look('學府中重進'); say(`  學府中=${session.isAcademyActive} 回合=${session.academyRecord?.committed?.currentTurn}`); await advance(0); },
++    ];
++
++    if (state) {
++        say(`[重進] 讀檔=${await session.load()}　${state4InNewProcess()}`);
++        await enterLobby();
++        await look('重進大廳第一眼');
++    }
++    function state4InNewProcess() { const t = session.gameTime; return `Y${t.currentYear}S${t.currentSeason} openingPhase=${session.openingPhase} 名冊${session.roster.length} 目標[${session.year1Goals.completed.join(',')}] 名帖=${session.pendingAmiLetters()?.length ?? 0} 通關[${session.clearedStageIds}]`; }
++    try {
++        for (; segment < segments.length;) { const run = segments[segment]; segment++; await run(); }
++        say('[完] ' + state4());
++        say('errors=' + JSON.stringify(errors.slice(0, 20)));
++    } catch (e: any) { say('腳本例外 ' + String(e.stack).slice(0, 900)); say('errors=' + JSON.stringify(errors.slice(0, 10))); return 1; }
++    return 0;
++}
++
++export function runLine(line: string, dir: string): { status: number; log: string } {
++    for (const f of [`fyd-${line}.state.json`, `fyd-${line}.log`]) if (existsSync(join(dir, f))) unlinkSync(join(dir, f));
++    let status = 3;
++    for (let i = 0; i < 20 && status === 3; i++) {
++        const r = spawnSync(process.execPath, [...process.execArgv, __filename], { env: { ...process.env, FYD_LINE: line, FYD_DIR: dir, FYD_CHILD: '1' }, cwd: join(__dirname, '..'), encoding: 'utf8', timeout: 180000 });
++        status = r.status ?? -1;
++        if (status !== 0 && status !== 3) appendFileSync(join(dir, `fyd-${line}.log`), 'child status ' + status + ' ' + String(r.stderr).slice(0, 1500) + '\n');
++    }
++    return { status, log: existsSync(join(dir, `fyd-${line}.log`)) ? readFileSync(join(dir, `fyd-${line}.log`), 'utf8') : '' };
++}
++
++if (require.main === module) {
++    if (process.env.FYD_CHILD) playLine().then((c) => process.exit(c)).catch((e) => { appendFileSync(OUT, String(e.stack) + '\n'); process.exit(1); });
++    else { const r = runLine(LINE, DIR); process.stdout.write(r.log + `status=${r.status}\n`); process.exit(r.status); }
++}
