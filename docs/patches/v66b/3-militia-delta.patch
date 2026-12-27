@@ -1,0 +1,59 @@
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 5774b5e2b5..5f41e6fe8d 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -2997,7 +2997,7 @@ export class BattleController {
+   }
+ 
+   /**
+-   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種付得起（或保底券可用）。
++   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種或鄉勇卡付得起（或保底券可用）。
+    * 結束回合的部署閘門用：沒兵又派不出兵時不應把玩家卡死。
+    */
+   public canAnyPlayerDeployNow(): boolean {
+@@ -3012,6 +3012,8 @@ export class BattleController {
+     if (!this.sortie) return true;
+     this.syncSortieWithField();
+     if (this.defenseGuardCharge > 0) return true;
++    // 鄉勇卡：和手牌同一條件（hasMilitiaCard），費用比一般兵種低
++    if (this.hasMilitiaCard && checkDeploy(this.sortie, { troopType: TroopType.Infantry, militia: true }).ok) return true;
+     return DEPLOY_SUGGESTION_CANDIDATES.some((troopType) => checkDeploy(this.sortie!, { troopType }).ok);
+   }
+ 
+diff --git a/tests/EndTurnAlwaysPossible.test.ts b/tests/EndTurnAlwaysPossible.test.ts
+index b69f11e731..a4dd10e0bf 100644
+--- a/tests/EndTurnAlwaysPossible.test.ts
++++ b/tests/EndTurnAlwaysPossible.test.ts
+@@ -8,6 +8,7 @@ import { TroopType } from '../assets/scripts/shared/CommonEnums';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
++import { setMatchDeployCost } from '../assets/scripts/core/systems/BasicTroopRules';
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+ interface Setup { food?: number; troops?: number; sortieRow?: 'enemy' | 'rock'; defense?: boolean; auto?: boolean; }
+@@ -76,6 +77,24 @@ export function createEndTurnAlwaysPossibleSuite(): TestSuite {
+         t.autoEndTurn();
+     });
+ 
++    for (const [name, deployCost] of [['有鄉勇卡', true], ['沒有鄉勇卡', false]] as const) {
++        suite.test(`糧只夠鄉勇、${name}：派兵判斷與卡面一致`, () => {
++            services().initialize();
++            const ctrl = new BattleController();
++            const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++            ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++            ctrl.applyBasicTroopRules({ deployCost, leadStats: false });
++            // 鄉勇糧耗：新成本 1、舊成本 5；一般兵種最少 4、舊成本 10
++            ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food: deployCost ? 2 : 6 });
++            try {
++                assert.equals(deployCost, ctrl.hasMilitiaCard);
++                assert.equals(deployCost, ctrl.canAnyPlayerDeployNow());
++                assert.equals(null, ctrl.deployTroop(TroopType.Infantry, 0), '一般兵種付不起');
++                if (deployCost) assert.isTrue(ctrl.tryDeployTroop(TroopType.Infantry, 1, undefined, { militia: true }).ok);
++            } finally { setMatchDeployCost(null); }
++        });
++    }
++
+     suite.test('主將陣亡：戰鬥直接分出勝負，不會停在回合', () => {
+         const t = setup();
+         t.ctrl.state.playerGeneral!.currentHp = 0;

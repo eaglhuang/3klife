@@ -1,0 +1,114 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1de1a71980..76f40098b1 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6547,8 +6547,8 @@ export class GameSession implements AcademyRecordPort {
+         return out.events;
+     }
+ 
+-    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主 */
+-    public pendingLordDefense(): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
++    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主。skipped＝玩家先不理的戰事代號 */
++    public pendingLordDefense(skipped?: ReadonlySet<string>): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
+         if (!worldTableOn()) return null;
+         // 真機驗收入口（只有預覽模式有效）：?worldTableOn=1&qaLordWar=1
+         if (/[?&]qaLordWar=1(&|$)/.test(previewSearch())) {
+@@ -6557,7 +6557,7 @@ export class GameSession implements AcademyRecordPort {
+             if (seeded !== this._worldSave) this.beginHomeWar('wei'); // 新塞的戰事等同宣戰
+             this._worldSave = seeded;
+         }
+-        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {});
++        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, skipped);
+         if (!war) return null;
+         const def = nationDef(war.attackerId);
+         const generalId = this._rivalRulerIds[war.attackerId] ?? def?.leaderId;
+diff --git a/assets/scripts/core/systems/LordWarDefense.ts b/assets/scripts/core/systems/LordWarDefense.ts
+index aeb21eb5b2..bdb4b2cdf8 100644
+--- a/assets/scripts/core/systems/LordWarDefense.ts
++++ b/assets/scripts/core/systems/LordWarDefense.ts
+@@ -22,9 +22,9 @@ export interface LordDefenseResult {
+     foodLost: number;
+ }
+ 
+-/** 正在打玩家城、而且城還在玩家手上的第一筆戰事（依宣戰季、戰事代號） */
+-export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>): WorldWar | null {
+-    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID);
++/** 正在打玩家城、而且城還在玩家手上、沒被略過的第一筆戰事（依宣戰季、戰事代號） */
++export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>, skipped?: ReadonlySet<string>): WorldWar | null {
++    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID && !skipped?.has(w.warId));
+     return mine.sort((a, b) => a.startSeason - b.startSeason || (a.warId < b.warId ? -1 : 1))[0] ?? null;
+ }
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index afa64bc531..2a278c5015 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2356,8 +2356,8 @@ export class LobbyScene extends Component {
+     private _yearEndPrep: EncounterConfig | null = null;
+     /** _yearEndPrep 是天下戰事守城戰時的戰事代號（同一套守城關卡與編制流程） */
+     private _lordWarPrep: string | null = null;
+-    /** 玩家這次選了「先不理」的戰事：本次大廳不再問 */
+-    private _lordWarSkipped: string | null = null;
++    /** 玩家這次選了「先不理」的戰事：本次大廳不再問（其他家的照問） */
++    private readonly _lordWarSkipped = new Set<string>();
+ 
+     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
+     private _quickOffer: QuickSortieRequest | null = null;
+@@ -9735,8 +9735,8 @@ export class LobbyScene extends Component {
+ 
+     /** 有諸侯打到城下：出戰前問要不要迎戰。不理就照原本出征，戰事到期對方自己收兵。回 true 表示已開窗 */
+     private _askLordDefense(): boolean {
+-        const war = services().session.pendingLordDefense();
+-        if (!war || war.warId === this._lordWarSkipped || this._defenseEncounters.length === 0) return false;
++        const war = services().session.pendingLordDefense(this._lordWarSkipped);
++        if (!war || this._defenseEncounters.length === 0) return false;
+         const i18n = services().i18n;
+         showConfirmModal(this.node, {
+             key: 'lordwar.defense',
+@@ -9744,7 +9744,7 @@ export class LobbyScene extends Component {
+             body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
+             buttons: [
+                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
+-                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; this._chooseSortieMode(); } },
++                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped.add(war.warId); this._chooseSortieMode(); } },
+             ],
+         });
+         return true;
+diff --git a/tests/LordWarDefense.test.ts b/tests/LordWarDefense.test.ts
+index 6bde6dd6f3..61c0e96840 100644
+--- a/tests/LordWarDefense.test.ts
++++ b/tests/LordWarDefense.test.ts
+@@ -40,6 +40,33 @@ export function createLordWarDefenseSuite(): TestSuite {
+         assert.equals('w4', pendingPlayerDefense([war('w5', { startSeason: 3 }), war('w4', { startSeason: 2 })], cities)!.warId);
+     });
+ 
++    suite.test('兩家同時圍城：第一家先不理，換問第二家；都不理就不問', () => {
++        const war = (warId: string, startSeason: number): never => ({ warId, attackerId: 'wei', defenderId: 'player', cityId: 'c1', startSeason, attackerTroops: 1, officerIds: [], allies: [], rounds: [] }) as never;
++        const wars = [war('w2', 2), war('w1', 1)];
++        const cities = { c1: { ownerId: 'player' } } as never;
++        assert.equals('w1', pendingPlayerDefense(wars, cities)!.warId);
++        assert.equals('w2', pendingPlayerDefense(wars, cities, new Set(['w1']))!.warId);
++        assert.equals(null, pendingPlayerDefense(wars, cities, new Set(['w1', 'w2'])));
++    });
++
++    suite.test('兩家同時圍城：session 依略過清單給下一場，大廳接線是一組代號', () => {
++        const world = table as unknown as { worldTableOn: boolean };
++        const before = world.worldTableOn;
++        world.worldTableOn = true;
++        try {
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([]));
++            const save = warSave() as { worldWars: object[] };
++            save.worldWars.push({ ...save.worldWars[0], warId: 'w2', attackerId: 'shu', startSeason: 2 });
++            (session as any)._worldSave = save;
++            assert.equals('w1', session.pendingLordDefense()!.warId);
++            assert.equals('w2', session.pendingLordDefense(new Set(['w1']))!.warId);
++        } finally { world.worldTableOn = before; }
++        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
++        assert.isTrue(lobby.includes('pendingLordDefense(this._lordWarSkipped)'));
++        assert.isTrue(lobby.includes('this._lordWarSkipped.add(war.warId)'));
++    });
++
+     suite.test('守方保城：輸了敵軍收兵、城主不變；不帶參數照舊丟城', () => {
+         const state = {
+             season: 2,

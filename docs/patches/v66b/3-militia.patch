@@ -1,0 +1,414 @@
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index c27d1256b8..5f41e6fe8d 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -2991,6 +2991,37 @@ export class BattleController {
+     return this.duelFlow.canPlayerGeneralDuel();
+   }
+ 
++  /** 出兵列是否還有會亮綠的格（放置模式中有人佔走最後一格時要收掉放置） */
++  public hasDeployableSortieCell(): boolean {
++    return this.duelFlow.hasDeployableSortieCell();
++  }
++
++  /**
++   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種或鄉勇卡付得起（或保底券可用）。
++   * 結束回合的部署閘門用：沒兵又派不出兵時不應把玩家卡死。
++   */
++  public canAnyPlayerDeployNow(): boolean {
++    if (!this.flowStateMachine.canDeployTroop()) return false;
++    if (!this.turnManager.canDeployPlayer()) return false;
++    if (this.orderRefusedThisTurn) return false;
++    let freeLane = false;
++    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
++      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) { freeLane = true; break; }
++    }
++    if (!freeLane) return false;
++    if (!this.sortie) return true;
++    this.syncSortieWithField();
++    if (this.defenseGuardCharge > 0) return true;
++    // 鄉勇卡：和手牌同一條件（hasMilitiaCard），費用比一般兵種低
++    if (this.hasMilitiaCard && checkDeploy(this.sortie, { troopType: TroopType.Infantry, militia: true }).ok) return true;
++    return DEPLOY_SUGGESTION_CANDIDATES.some((troopType) => checkDeploy(this.sortie!, { troopType }).ok);
++  }
++
++  /** 結束回合閘門：現在還能派兵、或主將出得了陣，任一成立就不算「卡死」，閘門照舊擋住要求先出兵 */
++  public canStillPlayerAct(): boolean {
++    return this.canAnyPlayerDeployNow() || this.generalDuelBlockReason() === null;
++  }
++
+   /**
+    * 開始武將出陣流程：進入等待玩家選擇棋盤空格的狀態。
+    * @returns "ok" | "already-deployed" | "front-blocked" | "general-dead"
+diff --git a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+index 81dae348de..d6539c5bf8 100644
+--- a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
++++ b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+@@ -11,6 +11,7 @@ import {
+   type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
+ } from "../../core/systems/DuelChoice";
+ import { penalizeMorale } from "../shared/Morale";
++import { deployCellHint } from "../shared/DeployCellHint";
+ import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
+ import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
+ import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
+@@ -171,9 +172,22 @@ export class BattleGeneralDuelFlow {
+     if (this.playerGeneralUnitId) return "already-deployed";
+     if (this.isWaitingDuelPlacement) return null;
+     if (!this.canPlayerGeneralDuel()) return "front-blocked";
++    if (!this.hasDeployableSortieCell()) return "front-blocked";
+     return null;
+   }
+ 
++  /**
++   * 出兵列是否還有「會亮綠」的格（與 BoardRenderer 綠格同一判定：無人且沒有阻擋進入的地形）。
++   * 只看有沒有空格不夠：空格若是阻擋地形會亮紅，進放置模式就沒有綠格可點。
++   */
++  public hasDeployableSortieCell(): boolean {
++    const state = this.context.state;
++    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
++      if (deployCellHint(state, lane, 0) === "open") return true;
++    }
++    return false;
++  }
++
+   /**
+    * 玩家武將放置到指定格子（點擊棋盤後調用）。
+    * @returns 成功回傳武將化身的 TroopUnit，失敗回傳 null
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 438b89ecc8..d6bb41c08e 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -722,6 +722,8 @@ export class BattleUIBridge {
+     const svc = services();
+     const c = this.ctx;
+     const actionCommandNode = (c.battleScenePanel?.actionCommandComposite ?? c.battleScenePanel?.actionCommandPanel)?.node ?? null;
++    // 控制列面板跨場共用，外觀會留著上一場的「代打開」；訂閱時先依本場實際狀態（剛建的橋接＝關）重設
++    this._syncAutoButton();
+     // 指令區用 { faction } 發出玩家出陣請求；已結算的單挑事件使用 challengerFaction，不能再觸發出陣。
+     this.unsubs.push(svc.event.on(EVENT_NAMES.GeneralDuelChallenge, (request: { faction?: Faction }) => {
+       if (request?.faction === Faction.Player) externalHandlers.onGeneralDuelRequest();
+@@ -981,6 +983,10 @@ export class BattleUIBridge {
+   public refreshBattleViews(): void {
+     const c = this.ctx;
+     if (!c.ctrl) return;
++    // 放置中已沒有綠格（例如拖兵卡佔走最後一格）：自動取消放置，免得卡在「請先完成武將出陣」
++    if (c.ctrl.isWaitingDuelPlacement && !c.isAdvancingTurn && !c.isDuelPanelActive && !c.ctrl.hasDeployableSortieCell()) {
++      c.ctrl.cancelGeneralDuelPlacement();
++    }
+     const state = c.ctrl.state;
+     this.refreshTacticSummary();
+     // 棋盤格狀態與兵種渲染（對應原 BattleScene.refreshBattleViews）
+@@ -2128,10 +2134,11 @@ export class BattleUIBridge {
+     if (!state || this._defenseGateOpen) return false;
+     let troops = 0;
+     state.units.forEach(u => { if (u.faction === Faction.Player && u.currentHp > 0) troops += 1; });
+-    const blocked = isDefenseDeployBlocked(state.siegeDefender === Faction.Player, troops, this.autoPlay.active);
++    const rawBlocked = isDefenseDeployBlocked(state.siegeDefender === Faction.Player, troops, this.autoPlay.active);
+     // 部署過一次就放行到本場結束：中途部隊全滅不能卡死自動代打與回合推進
+-    if (!blocked) this._defenseGateOpen = true;
+-    return blocked;
++    if (!rawBlocked) this._defenseGateOpen = true;
++    // 現在派不出兵、主將也出不了陣時不擋（只是暫時出不了，不開放閘門）
++    return rawBlocked && (this.ctx.ctrl?.canStillPlayerAct() ?? true);
+   }
+ 
+   /** 被閘門擋下時跳四語警告；回傳 true 表示已擋下 */
+@@ -3389,6 +3396,11 @@ export class BattleUIBridge {
+    * Esc 離開出陣放置模式（PROG-2-10927）：只在等玩家點綠格時生效；回合推進、單挑演出、cut-in 播放中不處理。
+    * 走既有的 cancelGeneralDuelPlacement（與自動代打找不到空格時相同），出陣鈕可再次使用。
+    */
++  /** 出陣鈕在放置中再按一次＝取消放置（與 Esc 相同條件；回合推進、單挑演出、cut-in 中不取消） */
++  public cancelDeployPlacement(): void {
++    this._cancelDeployModeByEsc();
++  }
++
+   private _cancelDeployModeByEsc(): void {
+     const c = this.ctx;
+     if (isUltCutinPlaying()) return;
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index ee221f74e8..dea4c76c76 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -137,8 +137,9 @@ export class TurnFlowManager {
+       this._needDeployHintShown = true;
+       c.deployRuntime?.setNeedDeployHintVisible?.(true);
+     };
+-    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) notDeployedRed();
+-    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
++    // 沒兵且現在派不出任何兵、主將也出不了陣：不擋，放行推進（否則卡死）
++    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player) && c.ctrl.canStillPlayerAct()) notDeployedRed();
++    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player) && c.ctrl.canStillPlayerAct()) {
+       notDeployedRed();
+       // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
+       c.battleScenePanel?.flashTroopCards?.();
+@@ -607,6 +608,12 @@ export class TurnFlowManager {
+   public onGeneralDuelRequest(): void {
+     const c = this.ctx;
+     if (!c.ctrl) return;
++    // 放置中再按一次「出陣」＝取消放置（手機沒有 Esc）；回合推進、單挑、cut-in 中取消不了就照舊擋
++    if (c.ctrl.isWaitingDuelPlacement) {
++      this.bridge.cancelDeployPlacement();
++      if (c.ctrl.isWaitingDuelPlacement) c.deployRuntime?.showToast(battleTr('battle.toast.flow_blocked', '目前流程尚未允許出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
++      return;
++    }
+     const result = c.ctrl.startGeneralDuel();
+     switch (result) {
+       case 'ok':
+diff --git a/tests/EndTurnAlwaysPossible.test.ts b/tests/EndTurnAlwaysPossible.test.ts
+new file mode 100644
+index 0000000000..a4dd10e0bf
+--- /dev/null
++++ b/tests/EndTurnAlwaysPossible.test.ts
+@@ -0,0 +1,125 @@
++/**
++ * 「沒兵又派不出兵」時玩家一定要能結束回合（總PM 0520）。無介面：真的 BattleController＋TurnFlowManager。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { TroopType } from '../assets/scripts/shared/CommonEnums';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
++import { setMatchDeployCost } from '../assets/scripts/core/systems/BasicTroopRules';
++const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
++
++interface Setup { food?: number; troops?: number; sortieRow?: 'enemy' | 'rock'; defense?: boolean; auto?: boolean; }
++
++function setup(o: Setup = {}) {
++    services().initialize();
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 100000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    const state = ctrl.state as any;
++    if (o.defense) state.siegeDefender = Faction.Player;
++    ctrl.configureSortie({ commandCapacity: 9000, cityTroops: o.troops ?? 9000, stageSortieCap: 9000, food: o.food ?? 0 });
++    if (o.troops === 0) (ctrl as any).sortie.poolCurrent = 0;   // 開場有保底一隊，軍勢不足是打到後面用光
++    if (o.defense) ctrl.grantDefenseGuardInfantry();
++    if (o.sortieRow === 'enemy') for (let lane = 0; lane < 5; lane++) state.getCell(lane, 0).occupantId = `enemy-${lane}`;
++    if (o.sortieRow === 'rock') {
++        const original = state.getTileEffect.bind(state);
++        state.getTileEffect = (lane: number, depth: number) => depth === 0 ? { id: `r${lane}`, lane, depth, state: 'hazard-rock', blocksMovement: true } : original(lane, depth);
++    }
++    const clock = new FakeClock();
++    const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false };
++    const bridge = { isAutoPlayActive: !!o.auto, refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
++    const flow = new TurnFlowManager(ctx, clock.scene as any, bridge as any);
++    const endTurnAdvances = (): boolean => {
++        const before = services().battle.getSnapshot().turn;
++        flow.onManualEndTurn();
++        clock.advance(60);
++        return services().battle.getSnapshot().turn === before + 1;
++    };
++    const canDeployAny = (): boolean => [TroopType.Infantry, TroopType.Cavalry, TroopType.Shield, TroopType.Archer]
++        .some((t) => ctrl.deployTroop(t, 1) !== null);
++    const sendGeneral = (): boolean => ctrl.startGeneralDuel() === 'ok' && !!ctrl.placeGeneralOnBoard(2, 0);
++    const autoEndTurn = (): void => {
++        const before = services().battle.getSnapshot().turn;
++        flow.onEndTurn();   // 代打走自動流程，不經手動鈕
++        clock.advance(60);
++        assert.isTrue(services().battle.getSnapshot().turn > before, '代打沒有推進');
++    };
++    return { ctrl, autoEndTurn, endTurnAdvances, canDeployAny, sendGeneral };
++}
++
++export function createEndTurnAlwaysPossibleSuite(): TestSuite {
++    const suite = new TestSuite('EndTurnAlwaysPossible (派不出兵也要能結束回合)');
++    const WAY = '沒有任何方法能讓回合前進';
++
++    for (const [name, o] of [['糧不足', { food: 0 }], ['軍勢不足', { food: 9000, troops: 0 }]] as const) {
++        suite.test(`${name}、主將未出陣：直接按被擋；按「出陣」後能結束回合`, () => {
++            const t = setup(o);
++            assert.isFalse(t.canDeployAny(), '任何兵種都派不出');
++            assert.isFalse(t.endTurnAdvances(), '直接按結束回合被擋（現行設計）');
++            assert.isTrue(t.sendGeneral(), '主將可出陣');
++            assert.isTrue(t.endTurnAdvances(), WAY);
++        });
++    }
++
++    suite.test('出陣取消後再出陣：仍能結束回合', () => {
++        const t = setup();
++        assert.equals('ok', t.ctrl.startGeneralDuel());
++        t.ctrl.cancelGeneralDuelPlacement();
++        assert.isTrue(t.sendGeneral());
++        assert.isTrue(t.endTurnAdvances(), WAY);
++    });
++
++    suite.test('代打中：沒兵也照樣推進', () => {
++        const t = setup({ auto: true });
++        t.autoEndTurn();
++    });
++
++    for (const [name, deployCost] of [['有鄉勇卡', true], ['沒有鄉勇卡', false]] as const) {
++        suite.test(`糧只夠鄉勇、${name}：派兵判斷與卡面一致`, () => {
++            services().initialize();
++            const ctrl = new BattleController();
++            const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++            ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++            ctrl.applyBasicTroopRules({ deployCost, leadStats: false });
++            // 鄉勇糧耗：新成本 1、舊成本 5；一般兵種最少 4、舊成本 10
++            ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food: deployCost ? 2 : 6 });
++            try {
++                assert.equals(deployCost, ctrl.hasMilitiaCard);
++                assert.equals(deployCost, ctrl.canAnyPlayerDeployNow());
++                assert.equals(null, ctrl.deployTroop(TroopType.Infantry, 0), '一般兵種付不起');
++                if (deployCost) assert.isTrue(ctrl.tryDeployTroop(TroopType.Infantry, 1, undefined, { militia: true }).ok);
++            } finally { setMatchDeployCost(null); }
++        });
++    }
++
++    suite.test('主將陣亡：戰鬥直接分出勝負，不會停在回合', () => {
++        const t = setup();
++        t.ctrl.state.playerGeneral!.currentHp = 0;
++        t.endTurnAdvances();
++        const { resolveBattleVictory } = require('../assets/scripts/battle/runtime/BattleVictoryResolver');
++        assert.equals('enemy-win', resolveBattleVictory(t.ctrl.state));
++    });
++
++    suite.test('守城戰、糧不足、前排有空格：按「出陣」後能結束回合', () => {
++        const t = setup({ defense: true });
++        assert.isTrue(t.sendGeneral(), '主將可出陣');
++        assert.isTrue(t.endTurnAdvances(), WAY);
++    });
++
++    for (const [name, o] of [
++        ['出兵格全被敵軍占住', { sortieRow: 'enemy' }],
++        ['出兵格全是阻擋地形', { sortieRow: 'rock' }],
++        ['守城戰、出兵格全被敵軍占住', { sortieRow: 'enemy', defense: true }],
++    ] as const) {
++        suite.test(`${name}、場上沒兵：手動要能結束回合`, () => {
++            const t = setup(o);
++            assert.isFalse(t.canDeployAny(), '派不出兵');
++            assert.isFalse(t.sendGeneral(), '主將也出不了');
++            assert.isTrue(t.endTurnAdvances(), WAY);
++        });
++    }
++    return suite;
++}
+diff --git a/tests/EndTurnStuckV65.test.ts b/tests/EndTurnStuckV65.test.ts
+new file mode 100644
+index 0000000000..e6497d22b4
+--- /dev/null
++++ b/tests/EndTurnStuckV65.test.ts
+@@ -0,0 +1,120 @@
++/**
++ * EndTurnStuckV65.test.ts — 出陣放置卡住結束回合（fix/end-turn-stuck-v65）
++ *
++ * A. 放置中再按一次「出陣」＝取消放置，回到可下指令（能結束回合）；回合推進中不取消。
++ * B. 出兵列沒有會亮綠的格（全滿或阻擋地形）不進放置模式；放置中格子沒了自動取消。
++ * D. 連續三場：每場開場放置／確認狀態乾淨；代打鈕外觀跟著本場實際狀態。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
++import { TurnFlowManager } from '../assets/scripts/battle/views/TurnFlowManager';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++function setupController(): BattleController {
++    services().initialize();
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 100000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    return ctrl;
++}
++
++/** 讓出兵列（depth 0）每格都是阻擋地形：空格但不亮綠 */
++function blockSortieRow(ctrl: BattleController): void {
++    const state = ctrl.state as any;
++    const original = state.getTileEffect.bind(state);
++    state.getTileEffect = (lane: number, depth: number) => depth === 0
++        ? { id: `block-${lane}`, lane, depth, state: 'hazard-rock', blocksMovement: true }
++        : original(lane, depth);
++}
++
++/** 模擬「出陣」鈕按下：走真的 TurnFlowManager.onGeneralDuelRequest */
++function pressDuelButton(ctx: any, bridge: BattleUIBridge): void {
++    const tfm: any = Object.create(TurnFlowManager.prototype);
++    tfm.ctx = ctx;
++    tfm.bridge = bridge;
++    tfm.onGeneralDuelRequest();
++}
++
++function makeBridge(ctrl: BattleController, extra: Record<string, unknown> = {}) {
++    const ctx = createBattleSceneContext();
++    ctx.ctrl = ctrl as any;
++    Object.assign(ctx, extra);
++    const bridge = new BattleUIBridge(ctx, {} as any);
++    return { ctx, bridge };
++}
++
++export function createEndTurnStuckV65Suite(): TestSuite {
++    const suite = new TestSuite('EndTurnStuckV65 (出陣放置可取消、無綠格不進放置、跨場狀態乾淨)');
++
++    suite.test('A：按出陣進放置，再按一次取消，回到可下指令（結束回合不再被擋）', () => {
++        const ctrl = setupController();
++        const { ctx, bridge } = makeBridge(ctrl);
++        pressDuelButton(ctx, bridge);
++        assert.isTrue(ctrl.isWaitingDuelPlacement, '第一次按出陣進入放置');
++        pressDuelButton(ctx, bridge);
++        assert.isFalse(ctrl.isWaitingDuelPlacement, '第二次按出陣取消放置');
++        assert.equals(null, ctrl.generalDuelBlockReason(), '出陣鈕恢復可用');
++        assert.isTrue(ctrl.canAdvanceBattleTurn(), '取消後流程回到可下指令');
++    });
++
++    suite.test('A：回合推進中再按出陣不取消放置', () => {
++        const ctrl = setupController();
++        const { ctx, bridge } = makeBridge(ctrl);
++        pressDuelButton(ctx, bridge);
++        ctx.isAdvancingTurn = true;
++        pressDuelButton(ctx, bridge);
++        assert.isTrue(ctrl.isWaitingDuelPlacement, '回合推進中不取消');
++    });
++
++    suite.test('B：出兵列全是阻擋地形（空但不亮綠）時不進放置模式，原因沿用既有「前排沒有空格」', () => {
++        const ctrl = setupController();
++        blockSortieRow(ctrl);
++        assert.equals('front-blocked', ctrl.generalDuelBlockReason());
++        assert.equals('front-blocked', ctrl.startGeneralDuel());
++        assert.isFalse(ctrl.isWaitingDuelPlacement, '沒有綠格就不進放置');
++    });
++
++    suite.test('B：出兵列全滿時不進放置模式', () => {
++        const ctrl = setupController();
++        const state = ctrl.state as any;
++        for (let lane = 0; lane < 5; lane++) {
++            const cell = state.getCell(lane, 0);
++            if (cell) cell.occupantId = `blocker-${lane}`;
++        }
++        assert.equals('front-blocked', ctrl.startGeneralDuel());
++        assert.isFalse(ctrl.isWaitingDuelPlacement);
++    });
++
++    suite.test('B：放置中格子沒了（最後一格被佔）自動取消放置', () => {
++        const ctrl = setupController();
++        const { ctx, bridge } = makeBridge(ctrl);
++        pressDuelButton(ctx, bridge);
++        assert.isTrue(ctrl.isWaitingDuelPlacement);
++        blockSortieRow(ctrl);
++        bridge.refreshBattleViews();
++        assert.isFalse(ctrl.isWaitingDuelPlacement, '沒有綠格時放置自動收掉');
++    });
++
++    suite.test('D：連續三場，第 2、3 場開場的放置、確認與代打鈕狀態都是乾淨的', () => {
++        for (let battle = 1; battle <= 3; battle++) {
++            const ctrl = setupController();
++            const log: boolean[] = [];
++            const panel = { append: () => {}, setAutoActive: (active: boolean) => log.push(active) };
++            const { ctx, bridge } = makeBridge(ctrl, { battleLogPanel: panel });
++            assert.isFalse(ctrl.isWaitingDuelPlacement, `第 ${battle} 場開場沒有殘留放置`);
++            // 代打鈕：本場沒開代打，同步後顯示為關（上一場的「開」不能留著）
++            (bridge as any)._syncAutoButton();
++            assert.equals(false, log[log.length - 1], `第 ${battle} 場代打鈕顯示與實際（關）一致`);
++            pressDuelButton(ctx, bridge);
++            assert.isTrue(ctrl.isWaitingDuelPlacement, `第 ${battle} 場可進放置`);
++            pressDuelButton(ctx, bridge);
++            assert.isFalse(ctrl.isWaitingDuelPlacement, `第 ${battle} 場取消後乾淨`);
++            assert.isTrue(ctrl.canAdvanceBattleTurn(), `第 ${battle} 場可結束回合`);
++        }
++    });
++
++    return suite;
++}
