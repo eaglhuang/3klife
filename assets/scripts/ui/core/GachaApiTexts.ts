@@ -81,7 +81,7 @@ export function tenNoteOf(dto: Pick<GachaPoolDto, 'pities'> & { pity: Pick<Gacha
     const nearest = (dto.pities ?? []).slice().sort((a, b) => a.hardAt - b.hardAt)[0];
     if (!nearest) {
         // 沒有獎池資料的舊池：保底進度條本身就是 SSR 小保底（pity.max 抽必出），照實寫，不再誤稱 SR 以上
-        const tier = /^SR/.test(dto.pity.label ?? '') ? tr('ui.gacha.tier.above', '{0} 以上', 'SR') : 'SSR';
+        const tier = /^SR\b/.test(dto.pity.label ?? '') ? tr('ui.gacha.tier.above', '{0} 以上', 'SR') : 'SSR';
         return tr('ui.gacha.ten.pity', '第 {0} 抽必出 {1}', String(dto.pity.max), tier);
     }
     const tier = nearest.tier === 'SSR' ? 'SSR' : tr('ui.gacha.tier.above', '{0} 以上', nearest.tier);

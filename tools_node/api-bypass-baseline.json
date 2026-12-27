@@ -11,6 +11,13 @@
   },
   "exemptions": [
     {
+      "file": "core/storage/FuMergeMigration.ts",
+      "rules": [
+        "skill-write"
+      ],
+      "reason": "讀檔時搬舊存檔的戰法（傅肜併傅彤，總開關預設關；總 PM 12/28 核准）"
+    },
+    {
       "file": "core/systems/LocalePref.ts",
       "rules": [
         "local-storage"

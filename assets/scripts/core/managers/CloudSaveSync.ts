@@ -5,6 +5,7 @@
  * 單機（本機 adapter，沒有伺服器位址）整段略過，不送任何網路請求。
  * 不碰存檔格式，只負責「送哪一份、衝突時套哪一份」。純邏輯，不依賴 cc。
  */
+import { migrateFuMerge } from '../storage/FuMergeMigration';
 import type { PlayerSaveSnapshot } from '../services/PlayerSaveService';
 import type { SaveSyncOutcome } from '../systems/SyncManager';
 
@@ -81,7 +82,8 @@ export class CloudSaveSync {
             if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
-        await this._apply(snapshot);
+        // 雲端蓋下來的檔不走讀檔驗證，這裡補併（開關關著時原樣）
+        await this._apply(migrateFuMerge(snapshot) as typeof snapshot);
     }
 
     /** 玩家按重試：再套一次失敗的那份；沒有待重試的回 true */
