@@ -4620,7 +4620,7 @@ export class LifeProtoScene extends Component {
         const place = (): void => { content.setPosition(cx, cy + scroll, 0); };
         place();
         const actions = new Map<string, () => void>();
-        const addItem = (i: number, label: string, onTap: () => void): void => {
+        const addSpotRow = (i: number, label: string, onTap: () => void): void => {
             const id: UiButtonId = `life.venue_spot.item${i}`;
             actions.set(id, onTap);
             const r = S.items[i];
@@ -4633,8 +4633,8 @@ export class LifeProtoScene extends Component {
             // kit 的位置以父節點中心為原點；content 中心＝可視窗中心
             btn.place(r.x + r.w / 2 - S.view.x - cx, r.y + r.h / 2 - S.view.y - cy, r.w, r.h);
         };
-        this.spotListRest.forEach((sp, i) => addItem(i, this.t(sp.labelKey), () => this.openSpot(sp)));
-        if (work) addItem(this.spotListRest.length, work, () => this.onWorkTap());
+        this.spotListRest.forEach((sp, i) => addSpotRow(i, this.t(sp.labelKey), () => this.openSpot(sp)));
+        if (work) addSpotRow(this.spotListRest.length, work, () => this.onWorkTap());
         if (S.scrollable) {
             // 拖曳捲動（卡上任何位置都可拖）；位置夾在 0～maxScroll
             card.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
