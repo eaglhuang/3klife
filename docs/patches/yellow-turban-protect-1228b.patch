@@ -1,0 +1,732 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 7b842809ad..07ff097d27 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -364,6 +364,7 @@
+       "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
+       "firstYearStory": true,
+       "sortieFoodFloor": 20,
++      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1, 1, 1, 1, 1] },
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+       "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 8f30ff5edd..f758627c55 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 見 docs/cross-reference-index.md
++import type { StageProtection } from '../../shared/BattleEntryParams';
+ import { leadMoraleFloor, scaleByLead } from '../../core/systems/BasicTroopRules';
+ import { BASIC_COST, BASIC_DEPLOY_PER_TURN, BASIC_TROOP_FLAGS, setMatchDeployCost, type BasicTroopRuleFlags } from '../../core/systems/BasicTroopRules';
+ import { ascensionOf, awardBattleFame, type BattleAscendedEvent } from "../runtime/BattleAscensionRuntime";
+@@ -259,7 +260,7 @@ export class BattleController {
+     kinLevelBetween: (unitIdA, unitIdB) => this.kinLevelBetweenUnits(unitIdA, unitIdB),
+     refreshKinAura: () => this.refreshKinAura(),
+     getUltimateSpecialRule: (ultimateId) => findUltimateSpecialRule(ultimateId),
+-    isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this._tutorialBattle,
++    isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this.protectedRules,
+     onTroopDefeated: (defeated) => this.awardTroopDefeatFame(defeated.unitId, defeated.faction),
+     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
+     getEnemyGeneralUnitId: () => this.enemyGeneralUnitId,
+@@ -273,8 +274,10 @@ export class BattleController {
+   private readonly duelFlow = new BattleGeneralDuelFlow({
+     state: this.state,
+     onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),
+-    isEnemyForcedToAcceptDuel: () => this._tutorialBattle && GAME_CONFIG.tutorialEnemyAlwaysAcceptsDuel,
+-    getDuelHpFloorRatio: () => this._tutorialBattle ? GAME_CONFIG.tutorialDuelHpFloorRatio : 0,
++    isEnemyForcedToAcceptDuel: () => this.protectedRules && GAME_CONFIG.tutorialEnemyAlwaysAcceptsDuel,
++    getDuelHpFloorRatio: () => this.protectedRules ? GAME_CONFIG.tutorialDuelHpFloorRatio : 0,
++    // 只有保護、不是教學戰：單挑照血量下限打，但戰果事件不標成教學（戰後結算照常）
++    isProtectionOnly: () => !this._tutorialBattle && this.stageProtection !== null,
+     isCaptureExempt: (faction) => this.captureExemptFactions.has(faction),
+     onDuelWon: (winner) => { this.awardBattleFame(winner, [BattleFameSource.DUEL_VICTORY]); },
+   });
+@@ -284,7 +287,7 @@ export class BattleController {
+       combatResolver: this.combatResolver,
+       getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
+       getEnemyGeneralUnitId: () => this.enemyGeneralUnitId,
+-      getTacticConditions: (tacticId) => (this._tutorialBattle && GAME_CONFIG.tutorialIgnoreTacticConditions)
++      getTacticConditions: (tacticId) => (this.protectedRules && GAME_CONFIG.tutorialIgnoreTacticConditions)
+         ? undefined
+         : this.tacticDefinitionMap.get(tacticId)?.tcond as TacticCondition[] | undefined,
+       getUltimateVitalityCostPct: (ultimateId) => findUltimateVitalityCostPct(ultimateId),
+@@ -367,7 +370,7 @@ export class BattleController {
+   private basicTroopFlags: BasicTroopRuleFlags = { deployCost: false, leadStats: false };
+   private basicTroopApplied = false;
+   private get basicTroopRules(): BasicTroopRuleFlags {
+-    return this._tutorialBattle ? { deployCost: false, leadStats: false } : this.basicTroopFlags;
++    return this.protectedRules ? { deployCost: false, leadStats: false } : this.basicTroopFlags;
+   }
+ 
+   /** 正式對局開始時呼叫：要在 initBattle 之後、敵軍開場布陣與 configureSortie 之前 */
+@@ -1061,7 +1064,7 @@ export class BattleController {
+       const ultimate = buildUltimateSkills(general)[0];
+       // 委任代打同敵方：SP 滿還要過奧義判斷（IQ 比例門檻＋家族審批），不符合就留著 SP 不放（PROG-2-9723）
+       // 教學戰旁路（PROG-2-10074）：首戰 SP 滿就放，不過 IQ／敵方隊數判斷，讓新手首戰一定看到放招
+-      const shouldCast = !!ultimate && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
++      const shouldCast = !!ultimate && (this.protectedRules || (!!this.delegateQuality && this.shouldFactionCastUltimate(
+         Faction.Player,
+         general,
+         this.delegateUltimateIq(this.delegateQuality),
+@@ -1184,7 +1187,7 @@ export class BattleController {
+    * 回傳實際生成的部隊。
+    */
+   public applyEnemyInitialDeployment(entries: readonly EnemyInitialDeploymentEntry[] | null | undefined): TroopUnit[] {
+-    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this._tutorialBattle });
++    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this.protectedRules });
+     const depth = GAME_CONFIG.GRID_DEPTH - 1;
+     const spawned: TroopUnit[] = [];
+     for (const spawn of spawns) {
+@@ -1200,7 +1203,7 @@ export class BattleController {
+    * 教學戰維持教學規則；上限不是正整數就不動。HUD 會顯示「第 N/上限 回合」。
+    */
+   public configureEncounterTurnLimit(limit: number | undefined, rule: TimeUpRule | undefined): void {
+-    if (this._tutorialBattle) return;
++    if (this.protectedRules) return;
+     if (typeof limit !== 'number' || !Number.isInteger(limit) || limit <= 0) return;
+     const outcome: TimeUpRule = isTimeUpRule(rule) ? rule : 'enemy-win';
+     services().battle.configureTurnLimit(limit, outcome, { judgement: this.timeUpJudgement, showLimit: true });
+@@ -1298,10 +1301,10 @@ export class BattleController {
+   public configureSortie(input: CreateSortieInput, options: { preview?: boolean } = {}): SortieState {
+     this.previewSortie = options.preview === true;
+     // 主將自帶的戰法一定要付得起：上限不夠就墊高到該戰法的成本
+-    const sortieInput = this._tutorialBattle ? { ...input, tutorialPoolMin: GAME_CONFIG.tutorialSortiePoolMin } : input;
++    const sortieInput = this.protectedRules ? { ...input, tutorialPoolMin: GAME_CONFIG.tutorialSortiePoolMin } : input;
+     this.sortie = ensureTacticCapCovers(createSortieState(sortieInput), getTacticTpCost(this.resolveSeedTacticId({})));
+     // 教學戰開場計謀點給滿，第一回合就放得出計謀（PROG-2-9326）；要在墊高上限之後補，才補得到墊高後的上限
+-    if (this._tutorialBattle && GAME_CONFIG.tutorialStartTacticFull) this.sortie = { ...this.sortie, tacticCurrent: this.sortie.tacticMax };
++    if (this.protectedRules && GAME_CONFIG.tutorialStartTacticFull) this.sortie = { ...this.sortie, tacticCurrent: this.sortie.tacticMax };
+     // 池子 = 玩家上限 + 保留線，開場滿點：扣掉保留的 20 後可用量與玩家上限相同
+     const enemyTpMax = BASE_TACTIC_CAP + BattleController.ENEMY_TACTIC_TP_RESERVE;
+     this.enemyTacticPoints = { current: enemyTpMax, max: enemyTpMax };
+@@ -2042,7 +2045,7 @@ export class BattleController {
+    * 敵軍仍在自己的回合當場決定，可能臨時改手。教學戰與戰鬥結束後不推估，回傳 null。
+    */
+   public publishEnemyIntent(): readonly number[] | null {
+-    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
++    if (this.protectedRules || this.flowStateMachine.isFinished()) return null;
+     const turn = services().battle.getSnapshot().turn;
+     let seed = turn;
+     const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
+@@ -2243,6 +2246,7 @@ export class BattleController {
+           turn: services().battle.getSnapshot().turn,
+           difficultyBonus: this.state.aiDifficultyBonus,
+           tutorialBattle: this.tutorialBattle,
++          protection: this.stageProtection,
+           leakHintedLanes: this.leakHintedLanes,
+           defenseEngineerReinforce: this.state.siegeDefender === Faction.Player ? defenseReinforceAllowance(this.defenseBattleConfig, this.state.defenseEngineersReinforced) : 0,
+           random: () => services().session.randomSource(),
+@@ -2675,6 +2679,18 @@ export class BattleController {
+   }
+   private _tutorialBattle = false;
+ 
++  /**
++   * 關卡保護（第一年黃巾關）：只套教學戰的數值規則，不開 tutorialBattle，所以沒有教學文字、引導與結算副作用。
++   * 開戰後、敵方布陣與出征帳本之前設定；沒有保護的場次傳 null。
++   */
++  public configureStageProtection(protection: StageProtection | null): void {
++    this.stageProtection = protection;
++    this.applyTutorialRules();
++  }
++  private stageProtection: StageProtection | null = null;
++  /** 本場是否套用穩贏數值規則（教學戰或關卡保護） */
++  public get protectedRules(): boolean { return this._tutorialBattle || this.stageProtection !== null; }
++
+   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
+   private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
+   private allyAidArrived = false;
+@@ -2772,18 +2788,18 @@ export class BattleController {
+   /** 開戰會把回合上限重設回預設值，所以開戰後與旗標變更時都要重新套用（含「再戰一次」） */
+   private applyTutorialRules(): void {
+     setMatchDeployCost(this.basicTroopApplied ? this.basicTroopRules.deployCost : null);
+-    this.turnManager.playerDeployLimit = this._tutorialBattle ? GAME_CONFIG.tutorialPlayerDeployPerTurn
++    this.turnManager.playerDeployLimit = this.protectedRules ? GAME_CONFIG.tutorialPlayerDeployPerTurn
+       : this.basicTroopFlags.deployCost ? BASIC_DEPLOY_PER_TURN : GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN;
+-    if (!this._tutorialBattle) return;
++    if (!this.protectedRules) return;
+     // 教學戰不強制判負（PROG-2-2215 方案 b）：回合用盡算敵軍退兵、玩家獲勝
+-    services().battle.configureTurnLimit(GAME_CONFIG.TUTORIAL_TURN_LIMIT, 'player-win');
++    services().battle.configureTurnLimit(this.stageProtection?.turnLimit ?? GAME_CONFIG.TUTORIAL_TURN_LIMIT, 'player-win');
+     // 讓新玩家第一場就能放招、能真的打贏（PROG-2-9321）：每場只套一次，以敵主將物件為記號
+     const { playerGeneral, enemyGeneral } = this.state;
+     if (!playerGeneral || !enemyGeneral || this.tutorialHandicapFor === enemyGeneral) return;
+     this.tutorialHandicapFor = enemyGeneral;
+     if (GAME_CONFIG.tutorialStartSpFull) playerGeneral.currentSp = playerGeneral.maxSp;
+     // maxHp 是唯讀欄位，教學戰是唯一需要改它的地方：連上限一起降，血條才會顯示滿格而不是半條
+-    const hp = Math.max(1, Math.round(enemyGeneral.maxHp * GAME_CONFIG.tutorialEnemyGeneralHpRatio));
++    const hp = Math.max(1, Math.round(enemyGeneral.maxHp * (this.stageProtection?.enemyGeneralHpRatio ?? GAME_CONFIG.tutorialEnemyGeneralHpRatio)));
+     (enemyGeneral as { maxHp: number }).maxHp = hp;
+     enemyGeneral.currentHp = Math.min(enemyGeneral.currentHp, hp);
+   }
+@@ -3013,7 +3029,7 @@ export class BattleController {
+    */
+   public isGeneralFacingEnemyGeneral(faction: Faction): boolean {
+     // 教學戰：我方主將棋子走到設定的那一排就算到位，不必走到敵陣最後一排（PROG-2-9331）
+-    if (this._tutorialBattle && faction === Faction.Player) {
++    if (this.protectedRules && faction === Faction.Player) {
+       return this.duelFlow.hasPlayerGeneralReachedRow(GAME_CONFIG.tutorialDuelInviteRow);
+     }
+     return this.duelFlow.isGeneralFacingEnemyGeneral(faction);
+diff --git a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+index c18d9443b1..81dae348de 100644
+--- a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
++++ b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+@@ -65,6 +65,8 @@ export interface BattleGeneralDuelFlowContext {
+    * 回 0 或沒給＝一般戰鬥，照舊打到一方倒下。
+    */
+   getDuelHpFloorRatio?: () => number;
++  /** 本場是關卡保護而非教學戰：有血量下限，但戰果事件不標成教學 */
++  isProtectionOnly?: () => boolean;
+   /** 單挑分出勝負後通知（戰中升階入帳名聲用，PROG-2-9394）；教學戰不呼叫 */
+   onDuelWon?: (winner: Faction) => void;
+   /** 這個陣營的主將不可被擒（試用傭兵，戰敗必定安全撤退）；沒給視為可被擒（PROG-2-9393） */
+@@ -569,7 +571,9 @@ export class BattleGeneralDuelFlow {
+    * 敗方負傷逃走：主將生命歸 1、全軍兵力減半、當回合不可被攻擊；教學戰不套敗方代價（使用者 2026-11-17 裁決）。
+    * 敗方被斬：戰鬥由 checkVictory 直接結束，這裡只發事件。
+    */
+-  private applyDuelOutcome(winner: Faction, actingFaction: Faction, tutorial: boolean, svc: ReturnType<typeof services>): void {
++  private applyDuelOutcome(winner: Faction, actingFaction: Faction, noFlee: boolean, svc: ReturnType<typeof services>): void {
++    // noFlee＝有血量下限（不敗逃、不被擒）；tutorial 只給真的教學戰，戰後結算與名聲靠它分辨
++    const tutorial = noFlee && !(this.context.isProtectionOnly?.() ?? false);
+     const loser = winner === Faction.Player ? Faction.Enemy : Faction.Player;
+     const loserGeneral = this.context.state.getGeneral(loser);
+     if (!loserGeneral) return;
+@@ -584,7 +588,7 @@ export class BattleGeneralDuelFlow {
+       remainingTurns: duelVictoryBuffTurns(DUEL_WINNER_BUFF_TURNS, winner === actingFaction),
+     });
+ 
+-    const fled = !killed && !tutorial;
++    const fled = !killed && !noFlee;
+     const winnerGeneral = this.context.state.getGeneral(winner);
+     // 敗逃要過脫逃判定（使用者 2026-11-17 裁決 Q1 甲，PROG-2-9393）：沒逃掉就被擒，主將離場、該方戰敗
+     const captureExempt = this.context.isCaptureExempt?.(loser) === true;
+diff --git a/assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase.ts b/assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase.ts
+index 9eb48a923a..3bdc3bb20e 100644
+--- a/assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase.ts
++++ b/assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase.ts
+@@ -26,6 +26,8 @@ export interface BattleEnemyDeployPhaseContext {
+   readonly difficultyBonus: number;
+   /** 明確教學戰鬥才套有限波次；一般戰鬥維持原公式與 Boss 親衛隊。 */
+   readonly tutorialBattle?: boolean;
++  /** 關卡保護：出兵照它的波次表、迎面出兵；不出教學提示 */
++  readonly protection?: { readonly enemyDeployByTurn: readonly number[] } | null;
+   spawnEnemyUnit(type: TroopType, lane: number, depth: number, unitName?: string): void;
+   isCellMovementBlocked(lane: number, depth: number): boolean;
+   /** 戰報提示（親衛隊現身）；測試替身可不實作 */
+@@ -45,18 +47,20 @@ export interface BattleEnemyDeployPhaseContext {
+ export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseContext): void {
+   // 教學限定：出兵數照 GAME_CONFIG.tutorialEnemyDeployByTurn 的波次表，表外的回合不再補兵。
+   // 不改兵種數值、主將、基地血量或一般戰鬥難度公式。
+-  const deployCount = context.tutorialBattle
+-    ? (GAME_CONFIG.tutorialEnemyDeployByTurn[context.turn - 1] ?? 0)
++  const scripted = !!context.tutorialBattle || !!context.protection;
++  const waves = context.protection?.enemyDeployByTurn ?? GAME_CONFIG.tutorialEnemyDeployByTurn;
++  const deployCount = scripted
++    ? (waves[context.turn - 1] ?? 0)
+     : getAIDeployCount({ difficultyBonus: context.difficultyBonus }, context.turn);
+-  const meetPlayerLane = !!context.tutorialBattle && GAME_CONFIG.tutorialEnemyMeetsPlayerLane;
++  const meetPlayerLane = scripted && GAME_CONFIG.tutorialEnemyMeetsPlayerLane;
+   // 教學戰的波次表就是劇本：出兵數不再被敵軍糧草卡住，否則表上寫 8 隊實際只出得了 6 隊（PROG-2-9346）
+-  const deployBudget = context.tutorialBattle ? Number.POSITIVE_INFINITY : context.turnManager.enemyFood;
++  const deployBudget = scripted ? Number.POSITIVE_INFINITY : context.turnManager.enemyFood;
+   const decisions = context.enemyAi.decideDeploy(context.state, deployBudget, deployCount, { meetPlayerLane });
+   const spawnedLanes: number[] = [];
+   const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
+   // 奧義限增援（江東帝業）：本回合最多一隊，親衛隊與守城補兵也先停
+-  const limited = !context.tutorialBattle && !!context.state.ougi?.reinforceLimit.has(Faction.Enemy);
+-  if (!context.tutorialBattle && !limited) summonBossGuard(context, deployDepth);
++  const limited = !scripted && !!context.state.ougi?.reinforceLimit.has(Faction.Enemy);
++  if (!scripted && !limited) summonBossGuard(context, deployDepth);
+ 
+   for (const decision of decisions) {
+     if (limited && spawnedLanes.length >= 1) break;
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index d8605390c9..9ecfae9510 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1,4 +1,5 @@
+ import { appendLogTr } from './BattleLogAppend';
++import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+ import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+ import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+ import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
+@@ -384,6 +385,8 @@ export class BattleScene extends Component {
+       // 夜襲視野（PROG-2-2132）：只看關卡主題；軍事任務觸發的夜襲戰法是我方優勢，不限視野
+       this.ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
+       this.ctrl.tutorialBattle = battleParams.tutorial === true;
++      // 第一年黃巾關（含重打）的穩贏數值；不動 tutorial，教學提示不會跟著出現
++      this.ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
+       // 試用傭兵當主將：戰敗必定安全撤退，不可被擒（PROG-2-9393）
+       this.ctrl.captureExemptFactions.clear();
+       const pgConfig = await loadGeneralConfig(pgId);
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index 63c13ed605..3343d33a1c 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -6,6 +6,7 @@ import { playTurnBannerOn } from './TurnBannerPresenter';
+ import { Faction, TroopType } from '../../core/config/Constants';
+ import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
+ import { services } from '../../core/managers/ServiceLoader';
++import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
+ import type { BattleController } from '../controllers/BattleController';
+@@ -104,6 +105,8 @@ export class BattleSceneFlow {
+     );
+     // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
+     ctrl.applyBasicTroopRules();
++    // 第一年黃巾關保護：敵方布陣與出征帳本之前套用
++    ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
+     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
+     if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
+     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
+diff --git a/assets/scripts/battle/views/DeployLaneHintView.ts b/assets/scripts/battle/views/DeployLaneHintView.ts
+index 4a1e920bea..9c4e94b15f 100644
+--- a/assets/scripts/battle/views/DeployLaneHintView.ts
++++ b/assets/scripts/battle/views/DeployLaneHintView.ts
+@@ -223,7 +223,7 @@ export class DeployLaneHintView extends Component {
+             lanes: this.chips.length,
+             enemies,
+             terrainAt: (lane, depth) => state.getCell(lane, depth)?.terrain ?? TerrainType.Plain,
+-            tacticsEnabled: GAME_CONFIG.troopCounterTacticsEnabled && !ctrl.tutorialBattle,
++            tacticsEnabled: GAME_CONFIG.troopCounterTacticsEnabled && !ctrl.protectedRules,
+             deployDepth: DEPLOY_DEPTH,
+         });
+         const cellWidth = this.cellUiWidth();
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index a657847143..4eaa6e91e1 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -816,11 +816,11 @@ export class TurnFlowManager {
+       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Player) {
+         // 教學戰單挑不打死：贏了重創敵主將、戰鬥繼續（PROG-2-9335）
+         // 一般戰鬥：敵主將落荒而逃、敵軍兵力減半；教學戰只給我方獎勵（PROG-2-9369）
+-        const fled = !c.ctrl?.tutorialBattle;
++        const fled = !c.ctrl?.protectedRules;
+         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.win_fled', '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！') : battleTr('battle.duel.toast.win_hurt', '單挑獲勝！敵主將身負重傷，我軍士氣大振！'), 3, { color: new Color(90, 190, 255, 255) });
+         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.win_fled', '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.win_hurt', '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
+       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Enemy) {
+-        const fled = !c.ctrl?.tutorialBattle;
++        const fled = !c.ctrl?.protectedRules;
+         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.lose_fled', '單挑落敗！我方主將負傷逃回，我軍兵力折半！') : battleTr('battle.duel.toast.lose_hurt', '單挑落敗！我方主將負傷退回，戰鬥繼續！'), 3, { color: new Color(255, 110, 110, 255) });
+         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.lose_fled', '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.lose_hurt', '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
+       } else {
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index b3b9b39b16..59fe4983bb 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -70,6 +70,13 @@ export function firstYearSortieFood(
+     return reworkSave && isFirstYearStoryStage(stage) ? Math.max(food, stage?.sortieFoodFloor ?? 0) : food;
+ }
+ 
++/** 本場要套的關卡保護：只給新流程存檔的劇情關；其餘回 null。出戰盟軍、戰場規則、極速決戰共用這個判定 */
++export function firstYearStageProtection<P>(
++    stage: { firstYearStory?: boolean; protection?: P } | null | undefined, reworkSave: boolean,
++): P | null {
++    return reworkSave && isFirstYearStoryStage(stage) ? stage?.protection ?? null : null;
++}
++
+ /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
+ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
+     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index 2d960f91d6..d76f89b498 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -12,12 +12,26 @@ export interface WeatherScheduleEntry {
+ }
+ 
+ /** encounters.json 中單一遭遇戰的設定結構 */
++/**
++ * 關卡保護（只調數值，不帶任何教學文字、箭頭、鎖操作或結算副作用）。
++ * 敵方數值寫在關卡資料；我方開場 SP／計謀、出兵數等其餘數值沿用 GAME_CONFIG.tutorial*。
++ */
++export interface StageProtection {
++  enemyGeneralHpRatio: number;
++  /** 回合用盡算我方獲勝 */
++  turnLimit: number;
++  /** 敵方各回合出兵隊數，表外回合不出兵 */
++  enemyDeployByTurn: readonly number[];
++}
++
+ export interface EncounterConfig {
+   id: string;
+   /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
+   firstYearStory?: boolean;
+   /** 劇情關開打時出征帳本的軍糧下限（街坊送糧；只進本場帳本、不入庫） */
+   sortieFoodFloor?: number;
++  /** 劇情關保護：新流程存檔打這關（含重打）套用 */
++  protection?: StageProtection;
+   /** 關卡名翻譯鍵（可選）；沒填用 battle.encounter.name.<id>（id 含連字號的鍵過不了 i18n-requests 檢查） */
+   nameKey?: string;
+   /** AI 難度（可選，PROG-2-0921）：easy / normal / hard / nightmare / hell；缺省為 normal */
+diff --git a/assets/scripts/ui/core/QuickSortieController.ts b/assets/scripts/ui/core/QuickSortieController.ts
+index e9eb99dc54..50d166b4b6 100644
+--- a/assets/scripts/ui/core/QuickSortieController.ts
++++ b/assets/scripts/ui/core/QuickSortieController.ts
+@@ -40,6 +40,9 @@ export function quickSortieSide(general: QuickSortieGeneral | null | undefined,
+     return { general: g, troops: [], fortressHp: 0, ...(reserveTroops > 0 ? { reserveTroops } : {}) };
+ }
+ 
++/** 與一般勝場同一句收尾 */
++const QUICK_SORTIE_PROTECTED_LINE = '終局定勢：敵軍潰散，我軍大獲全勝！';
++
+ export interface QuickSortieResolution extends QuickResolveOutcome {
+     /** 新手首戰保證勝改判時為 true */
+     readonly rescued: boolean;
+@@ -52,9 +55,13 @@ export function resolveQuickSortie(
+     firstBattleCleared: boolean,
+     random: () => number,
+     reserve: { playerTroops?: number; enemyTroops?: number } = {},
++    /** 第一年黃巾關保護：親自指揮穩贏，極速決戰也一律判勝 */
++    protectedStage = false,
+ ): QuickSortieResolution {
+     const quick = quickResolveOutcome(quickSortieSide(player, reserve.playerTroops), quickSortieSide(enemy, reserve.enemyTroops), random);
+-    return finalizeQuickResolve(quick, firstBattleCleared);
++    const resolved = finalizeQuickResolve(quick, firstBattleCleared);
++    if (!protectedStage || resolved.result === 'player-win') return resolved;
++    return { ...resolved, result: 'player-win', reportLines: [...resolved.reportLines.slice(0, -1), QUICK_SORTIE_PROTECTED_LINE] };
+ }
+ 
+ export const QUICK_SORTIE_RESULT_TITLE: Readonly<Record<QuickSortieResolution['result'], string>> = Object.freeze({
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 641cad2026..504758579c 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -147,6 +147,8 @@ export interface SortieSetupDeps {
+      * 粗估勝率只比雙方主將數值，會顯示偏低的 45%，所以教學戰改顯示「穩贏」提示。未提供時一律走粗估勝率。
+      */
+     isTutorialBattle?: () => boolean;
++    /** 本關開打時的軍糧（劇情關街坊送糧補到下限）；未提供時照帳本 */
++    stageSortieFood?: (food: number) => number;
+     /** 本場是否不發動任務戰法（博望坡）；是的話勾選列改顯示先留著，不能切換 */
+     holdSceneGambit?: () => boolean;
+     /**
+@@ -525,7 +527,7 @@ export class SortieSetupController {
+             texts.sortieSummary = t(
+                 'sortie.summary',
+                 String(pool + sortieGuaranteeOf(pool)),
+-                String(input.food + bonus),
++                String((this._deps.stageSortieFood?.(input.food) ?? input.food) + bonus),
+                 bonus > 0 ? t('sortie.summary.foodBonus', String(bonus)) : '',
+                 String(input.cityTroops),
+             ) + (shortage ? `\n${shortage}` : '');
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 87c529a75f..f6da75e8dc 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -157,7 +157,7 @@ import { uiString } from '../kit/UiKitNodes';
+ import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+-import { firstYearCurrentStages, visibleStages } from '../../core/systems/FirstYearFlow';
++import { firstYearCurrentStages, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+ import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
+ import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
+ import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
+@@ -2298,7 +2298,8 @@ export class LobbyScene extends Component {
+         const sortieInput = pgId ? session.getSortieInput(pgId) : null;
+         let playerReserve = 0;
+         try { playerReserve = sortieInput ? createSortieState(sortieInput).poolMax : 0; } catch { playerReserve = 0; }
+-        const resolution = resolveQuickSortie(player, enemy, session.firstBattleCleared, Math.random, { playerTroops: playerReserve, enemyTroops: resolveEnemyReserve(encounter, 0) });
++        const resolution = resolveQuickSortie(player, enemy, session.firstBattleCleared, Math.random, { playerTroops: playerReserve, enemyTroops: resolveEnemyReserve(encounter, 0) },
++            firstYearStageProtection(encounter, session.isReworkSave()) !== null);
+         const clock = session.gameTime;
+         const kind = resolution.result === 'player-win' ? 'win' : resolution.result === 'enemy-win' ? 'lose' : 'draw';
+         session.recordAutoResolveBattle({
+@@ -12710,7 +12711,9 @@ export class LobbyScene extends Component {
+ 
+         // 出征編制「邀請」答應的盟軍：開戰時才 commit 冷卻並帶進戰場（教學戰不帶，一場只一位）
+         const tutorialBattle = isTutorialBattle(services().session.clearedStageIds);
+-        const ally = tutorialBattle ? null : services().session.takePendingAlly();
++        // 第一年黃巾關保護不帶盟軍：不取用，邀請留到下一場
++        const ally = tutorialBattle || firstYearStageProtection(encounter, services().session.isReworkSave())
++            ? null : services().session.takePendingAlly();
+         return {
+             ...(ally ? { allyAid: { generalName: ally.generalName, nationName: ally.nationName, troop: ally.troop, ref: ally.ref } } : {}),
+             entrySource: 'lobby',
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index 69bea828bf..5435b3ac44 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -3,6 +3,7 @@
+  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
+  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+  */
++import { firstYearSortieFood } from '../../../core/systems/FirstYearFlow';
+ import { Canvas, type Node, UITransform, Widget, view } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
+@@ -85,6 +86,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
+         session: services().session,
+         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
+         holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
++        stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter(), services().session.isReworkSave()),
+         bondHint: {
+             battleKind: () => ctx.currentEncounter()?.battleKind,
+             pairAffinity: (a, b) => services().session.pairAffinity(a, b),
+diff --git a/tests/FirstYearAutoBattleSim.ts b/tests/FirstYearAutoBattleSim.ts
+index 19cad8328b..1bb756b815 100644
+--- a/tests/FirstYearAutoBattleSim.ts
++++ b/tests/FirstYearAutoBattleSim.ts
+@@ -2,6 +2,7 @@
+  * FirstYearAutoBattleSim — 黃巾關委任代打的無頭整場模擬（工項 7；真的 GameSession＋BattleController）
+  * 照 BattleScene 的開戰順序接線、照 TurnFlowManager 的回合順序推進；演出與單挑面板略過（單挑照 autoReply 代答）。
+  */
++import { firstYearStageProtection } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+@@ -30,6 +31,8 @@ export interface SimSetup {
+     tutorial: boolean;
+     /** 覆寫關卡欄位（試數值用） */
+     patch?: Partial<EncounterConfig>;
++    /** 覆寫府庫軍糧（量測缺糧用） */
++    food?: number;
+ }
+ 
+ export interface SimResult {
+@@ -64,6 +67,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
+         session.configureFamily(readData('data/family-config'));
+         session.setRandomSource(seeded(setup.seed));
+         await session.startNewGameWithStarters(setup.seed, generals);
++        if (setup.food !== undefined) await session.applySnapshot({ ...session.createSnapshot(), military: { ...session.military, food: setup.food } });
+ 
+         const loaded = (await loadEncounter(YELLOW_TURBAN))!;
+         const encounter: EncounterConfig = { ...loaded, ...setup.patch };
+@@ -90,6 +94,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
+         ctrl.initBattle(pg, eg, encounter.terrain, encounter.weather as any, encounter.battleTactic, difficulty, enemyScale?.difficulty.difficultyBonus ?? 0);
+         ctrl.applyBasicTroopRules();
+         ctrl.tutorialBattle = setup.tutorial;
++        ctrl.configureStageProtection(firstYearStageProtection(encounter, session.isReworkSave()));
+         if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
+         ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
+         const sortie = resolveBattleSortieInput(pg, 'lobby', encounter)!;
+diff --git a/tests/FirstYearStageProtection.test.ts b/tests/FirstYearStageProtection.test.ts
+new file mode 100644
+index 0000000000..893bb22ea5
+--- /dev/null
++++ b/tests/FirstYearStageProtection.test.ts
+@@ -0,0 +1,221 @@
++/**
++ * FirstYearStageProtection.test.ts — 第一年黃巾關（含重打）套穩贏數值，但不帶教學文字、引導與結算副作用
++ * 真 GameSession＋BattleController＋BattleSceneFlow＋LobbyScene。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { EVENT_NAMES, Faction, GAME_CONFIG } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow, firstYearStageProtection } from '../assets/scripts/core/systems/FirstYearFlow';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { loadBattleSkillMetadata, loadEncounter } from '../assets/scripts/battle/views/BattleSceneLoader';
++import { executeBattleEnemyDeployPhase } from '../assets/scripts/battle/runtime/phases/BattleEnemyDeployPhase';
++import { resolveQuickSortie } from '../assets/scripts/ui/core/QuickSortieController';
++import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
++import { firstYearSortieFood } from '../assets/scripts/core/systems/FirstYearFlow';
++import { simulateStoryBattle, YELLOW_TURBAN } from './FirstYearAutoBattleSim';
++
++// 用 require：靜態匯入會把整個大廳／戰場畫面拉進測試的型別檢查
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { BattleSceneFlow } = require('../assets/scripts/battle/views/BattleSceneFlow') as { BattleSceneFlow: new (ctx: Record<string, unknown>) => { restartBattle(): Promise<boolean> } };
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene') as { LobbyScene: new () => unknown };
++
++const ROOT = join(__dirname, '..');
++const readData = (path: string): any => JSON.parse(readFileSync(join(ROOT, 'assets/resources', `${path}.json`), 'utf8'));
++const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
++
++/** 開一份「黃巾關已打贏過」的存檔（重打：不是首戰教學） */
++async function withReplay<T>(flag: boolean, run: () => Promise<T>): Promise<T> {
++    configureFirstYearFlow({ firstYearRework: flag });
++    services().initialize();
++    const resource = services().resource as any;
++    const originalLoad = resource.loadJson;
++    resource.loadJson = async (path: string) => readData(path);
++    try {
++        const session = services().session;
++        session.setRosterStore(new InMemoryRosterStore());
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(readData('data/generals'));
++        session.configureFamily(readData('data/family-config'));
++        await session.startNewGameWithStarters(5, readData('data/generals'));
++        await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW_TURBAN], military: { ...session.military, food: 0 } });
++        return await run();
++    } finally {
++        resource.loadJson = originalLoad;
++        configureFirstYearFlow(null);
++    }
++}
++
++/** 真的 BattleSceneFlow 開打（手動、代打與「再戰」共用的 controller） */
++async function start(encounterId: string): Promise<{ ctrl: BattleController; lines: string[]; restart(): Promise<boolean> }> {
++    const ctrl = new BattleController();
++    ctrl.historicalPairs = null;
++    await ctrl.loadData();
++    await Promise.all([services().loadSkills(), services().loadSeasonModifiers(), loadBattleSkillMetadata()]);
++    services().session.setStoryStage(await loadEncounter(encounterId));
++    const lines: string[] = [];
++    const log = { append: (line: string) => lines.push(line), clear: () => { lines.length = 0; } };
++    const noop = (): void => {};
++    const flow = new BattleSceneFlow({
++        getCtrl: () => ctrl,
++        getBattleParams: () => ({ entrySource: 'lobby', encounterId, playerGeneralId: 'zhao-yun', enemyGeneralId: 'zhang-ning', selectedCardIds: [] }) as any,
++        getCurrentEncounterId: () => encounterId,
++        getDeployRuntime: () => null, getHUD: () => null, getBattleScenePanel: () => null, getBoardRenderer: () => null,
++        getBattleLogPanel: () => log as any,
++        setPlayerGeneral: noop, setEnemyGeneral: noop, refreshBattleViews: noop, setIsAdvancingTurn: noop,
++        getIsAdvancingTurn: () => false, setIsDrainingCombatVisual: noop, clearCombatVisualQueue: noop,
++        cancelPendingSkillTargeting: noop, resetBridgeForRematch: noop,
++    });
++    assert.isTrue(await flow.restartBattle());
++    return { ctrl, lines, restart: () => flow.restartBattle() };
++}
++
++function assertProtected(ctrl: BattleController): void {
++    const player = ctrl.state.playerGeneral!;
++    const enemy = ctrl.state.enemyGeneral!;
++    const tactic = ctrl.getPlayerTacticPointState();
++    assert.isTrue(ctrl.protectedRules);
++    assert.isFalse(ctrl.tutorialBattle, '不可開教學旗標');
++    assert.equals(player.maxSp, player.currentSp);
++    assert.equals(tactic.max, tactic.current);
++    assert.equals(10, services().battle.getTurnLimit());
++    assert.equals(0, [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning').length, '敵方不開場布陣');
++}
++
++export function createFirstYearStageProtectionSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearStageProtection');
++
++    suite.test('重打黃巾關：開戰與再戰都套保護、敵將 30%、不帶教學旗標與教學文字', () => withReplay(true, async () => {
++        const plain = (await (await import('../assets/scripts/battle/views/BattleSceneLoader')).createGeneral('zhang-ning', Faction.Enemy)).maxHp;
++        const game = await start(YELLOW_TURBAN);
++        for (let i = 0; i < 2; i++) {
++            assertProtected(game.ctrl);
++            const enemy = game.ctrl.state.enemyGeneral!;
++            assert.isTrue(enemy.maxHp < plain * 0.5, `${enemy.maxHp}/${plain}`);
++            assert.isFalse(/教學|首戰/.test(game.lines.join('\n')), game.lines.join('\n'));
++            assert.isTrue(await game.restart());
++        }
++    }));
++
++    suite.test('敵軍回合照波次表出兵，但不出教學提示、戰鬥中也沒有教學字樣', () => withReplay(true, async () => {
++        const { ctrl } = await start(YELLOW_TURBAN);
++        const texts: string[] = [];
++        const listener = (p: unknown): void => { texts.push(JSON.stringify(p)); };
++        services().event.on(EVENT_NAMES.BattleSkillNotice, listener);
++        ctrl.resolvePlayerTurn();
++        ctrl.resolveEnemyTurn();
++        services().event.off(EVENT_NAMES.BattleSkillNotice, listener);
++        assert.isFalse(/教學|首戰|快派兵|同一路擋住/.test(texts.join('')), texts.join(''));
++        const guided: string[] = [];
++        let asked = -1;
++        executeBattleEnemyDeployPhase({
++            state: ctrl.state, turn: 2, difficultyBonus: 0, turnManager: { enemyFood: 0 }, protection: { enemyDeployByTurn: [0, 1] },
++            enemyAi: { decideDeploy: (_s: unknown, budget: number, count: number) => { asked = count; assert.equals(Number.POSITIVE_INFINITY, budget); return [{ type: 'infantry', lane: 0 }]; } },
++            guide: (line: string) => guided.push(line), leakHintedLanes: new Set<number>(),
++            isCellMovementBlocked: () => false, spawnEnemyUnit: () => {},
++        } as any);
++        assert.equals(1, asked);
++        assert.equals(0, guided.length);
++    }));
++
++    suite.test('單挑：有血量下限、不敗逃，但戰果事件不標成教學', () => withReplay(true, async () => {
++        const { ctrl } = await start(YELLOW_TURBAN);
++        const events: { tutorial: boolean; fled: boolean }[] = [];
++        const listener = (e: { tutorial: boolean; fled: boolean }): void => { events.push(e); };
++        services().event.on(EVENT_NAMES.DuelOutcomeApplied, listener);
++        (ctrl as any).duelFlow.applyDuelOutcome(Faction.Player, Faction.Player, true, services());
++        services().event.off(EVENT_NAMES.DuelOutcomeApplied, listener);
++        assert.equals(1, events.length);
++        assert.isFalse(events[0].tutorial);
++        assert.isFalse(events[0].fled);
++        assert.equals(GAME_CONFIG.tutorialDuelHpFloorRatio, (ctrl as any).duelFlow.context.getDuelHpFloorRatio());
++    }));
++
++    suite.test('撤掉保護後旗標清掉；單挑戰報與敵軍布陣接同一判定', () => withReplay(true, async () => {
++        const { ctrl } = await start(YELLOW_TURBAN);
++        ctrl.configureStageProtection(null);
++        assert.isFalse(ctrl.protectedRules);
++        const view = read('assets/scripts/battle/views/TurnFlowManager.ts');
++        assert.equals(2, view.split('const fled = !c.ctrl?.protectedRules;').length - 1, '有血量下限的場次不可寫落荒而逃、兵力折半');
++        assert.isTrue(read('assets/scripts/battle/controllers/BattleController.ts').includes('protection: this.stageProtection'));
++    }));
++
++    suite.test('代打整場：缺糧最弱編隊也贏', () => withReplay(true, async () => {
++        for (const companions of [['cai-yan'], ['huang-yue-ying', 'cai-yan']]) {
++            for (let seed = 1; seed <= 4; seed++) {
++                const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions, tutorial: false, food: 0 });
++                assert.equals('player-win', r.result, `${companions}#${seed}`);
++                assert.isTrue(r.turns <= 10);
++            }
++        }
++    }));
++
++    suite.test('大廳出戰參數：重打不帶教學與盟軍（邀請保留）；其他關照舊帶盟軍', () => withReplay(true, async () => {
++        const session = services().session as any;
++        const scene = new LobbyScene() as any;
++        const realTake = session.takePendingAlly;
++        let taken = 0;
++        session.takePendingAlly = () => { taken++; return { generalName: '某將', nationName: '某國', troop: 'infantry', ref: {} }; };
++        const params = scene._buildBattleEntryParams(undefined, await loadEncounter(YELLOW_TURBAN));
++        assert.isFalse(params.tutorial);
++        assert.equals(null, params.teachingSpirit);
++        assert.equals(undefined, params.allyAid);
++        assert.equals(0, taken);
++        const other = scene._buildBattleEntryParams(undefined, await loadEncounter('encounter-001'));
++        assert.equals('某將', other.allyAid?.generalName);
++        session.takePendingAlly = realTake;
++    }));
++
++    suite.test('其他關卡與開關關：不套保護', async () => {
++        await withReplay(true, async () => {
++            const { ctrl } = await start('encounter-001');
++            assert.isFalse(ctrl.protectedRules);
++        });
++        await withReplay(false, async () => {
++            const { ctrl } = await start(YELLOW_TURBAN);
++            assert.isFalse(ctrl.protectedRules);
++            assert.isTrue(ctrl.state.enemyGeneral!.maxHp > 0 && services().battle.getTurnLimit() !== 10);
++        });
++    });
++
++    suite.test('極速決戰：保護關一律判勝，其他照推演', () => withReplay(true, async () => {
++        const stage = await loadEncounter(YELLOW_TURBAN);
++        const weak = { name: '弱', str: 1, int: 1, lea: 1, hp: 1 };
++        const strong = { name: '強', str: 100, int: 100, lea: 100, hp: 1000 };
++        const on = firstYearStageProtection(stage, services().session.isReworkSave()) !== null;
++        assert.isTrue(on);
++        assert.equals('player-win', resolveQuickSortie(weak, strong, true, () => 0.9, {}, on).result);
++        assert.equals('enemy-win', resolveQuickSortie(weak, strong, true, () => 0.9).result);
++    }));
++
++    suite.test('出征前面板：黃巾關軍糧顯示補到 20，其他關照帳本', () => withReplay(true, async () => {
++        const session = services().session;
++        const foodShown = async (encounterId: string): Promise<string> => {
++            const stage = (await loadEncounter(encounterId))!;
++            session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
++            const controller = new SortieSetupController({
++                session, lookup: (key: string, ...args: string[]) => `${key}|${args.join('|')}`,
++                stageSortieFood: (food: number) => firstYearSortieFood(food, stage, session.isReworkSave()),
++            } as any);
++            return controller.getView().texts.sortieSummary.split('|')[2];
++        };
++        session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
++        const bonus = session.getSortieInput('zhao-yun')!.foodBonus ?? 0;
++        assert.equals(String(20 + bonus), await foodShown(YELLOW_TURBAN));
++        assert.equals(String(bonus), await foodShown('encounter-001'));
++    }));
++
++    suite.test('接線：戰場首戰、編制畫面、極速決戰都走同一判定', () => {
++        assert.isTrue(read('assets/scripts/battle/views/BattleScene.ts').includes('configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()))'));
++        assert.isTrue(read('assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts').includes('stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter()'));
++        assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('firstYearStageProtection(encounter, session.isReworkSave()) !== null);'));
++    });
++
++    return suite;
++}
