@@ -1,0 +1,110 @@
+diff --git a/assets/resources/data/hall-map/hall-weather.json b/assets/resources/data/hall-map/hall-weather.json
+index b2acb5b22..f4a5a1a37 100644
+--- a/assets/resources/data/hall-map/hall-weather.json
++++ b/assets/resources/data/hall-map/hall-weather.json
+@@ -17,7 +17,7 @@
+     "reduceMotion": { "countScale": 0.5, "speedScale": 0.6, "flashScale": 0.4 },
+     "kinds": {
+       "rain": { "count": { "desktop": 70, "mobile": 32 }, "color": "#86AEDC", "alpha": { "min": 0.5, "max": 0.85 }, "size": { "min": 105, "max": 157 }, "vx": { "min": 190, "max": 250 }, "vy": { "min": 950, "max": 1250 }, "lineWidth": 7, "swayPx": 0, "swayPeriodSec": 1, "spin": 0 },
+-      "snow": { "count": { "desktop": 56, "mobile": 28 }, "color": "#FFFFFF", "alpha": { "min": 0.6, "max": 0.95 }, "size": { "min": 13, "max": 24 }, "vx": { "min": -22, "max": 18 }, "vy": { "min": 35, "max": 80 }, "swayPx": 28, "swayPeriodSec": 5, "spin": 0.6 },
++      "snow": { "count": { "desktop": 56, "mobile": 28 }, "color": "#FFFFFF", "alpha": { "min": 0.4, "max": 0.75 }, "size": { "min": 8, "max": 14 }, "vx": { "min": -22, "max": 18 }, "vy": { "min": 35, "max": 80 }, "swayPx": 28, "swayPeriodSec": 5, "spin": 0.6 },
+       "fog": { "count": { "desktop": 6, "mobile": 3 }, "color": "#E4EAEE", "alpha": { "min": 0.24, "max": 0.34 }, "size": { "min": 700, "max": 1100 }, "vx": { "min": 8, "max": 24 }, "vy": { "min": -2, "max": 2 }, "swayPx": 0, "swayPeriodSec": 9, "spin": 0 },
+       "sakura": { "count": { "desktop": 40, "mobile": 20 }, "color": "#F7B6C8", "alpha": { "min": 0.65, "max": 0.95 }, "size": { "min": 13, "max": 24 }, "vx": { "min": 10, "max": 45 }, "vy": { "min": 35, "max": 70 }, "swayPx": 24, "swayPeriodSec": 4.2, "spin": 1.6 },
+       "maple": { "count": { "desktop": 28, "mobile": 14 }, "color": "#D9542A", "alpha": { "min": 0.65, "max": 0.95 }, "size": { "min": 13, "max": 24 }, "vx": { "min": -50, "max": -10 }, "vy": { "min": 45, "max": 85 }, "swayPx": 30, "swayPeriodSec": 3.6, "spin": 1.2 }
+diff --git a/assets/scripts/ui/components/AmbientWeatherLayer.ts b/assets/scripts/ui/components/AmbientWeatherLayer.ts
+index 0cd27dccf..e985c3db2 100644
+--- a/assets/scripts/ui/components/AmbientWeatherLayer.ts
++++ b/assets/scripts/ui/components/AmbientWeatherLayer.ts
+@@ -246,7 +246,8 @@ export class AmbientWeatherLayer extends Component {
+         }
+         // Stroke first: the fill covers the inner half of the edge.
+         if (this._bright) {
+-            this._useEdge(g, AMBIENT_CONFIG.outline.width * 2);
++            // 雪花小而柔：描邊只留細細一圈
++            this._useEdge(g, AMBIENT_CONFIG.outline.width * (kind === 'snow' ? 1 : 2));
+             g.stroke();
+         }
+         g.fill();
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index f3ebba687..205f6cea5 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -9,7 +9,7 @@
+  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
+  */
+ import { outsiderIds } from './LifeCityAbsent';
+-import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
++import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget, Sprite, SpriteFrame } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { withTapSfx } from '../../core/UiTapSfx';
+ import { FriendshipService } from '../../../core/services/FriendshipService';
+@@ -51,6 +51,7 @@ const PORTRAIT_CAPTION_FONT = 36;
+ const PORTRAIT_CAPTION_H = 46;
+ /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
+ const LABEL_X = 84;
++const ICON = 76;
+ 
+ const GOLD = hexToColor('E8C879');
+ const GOLD_DIM = hexToColor('8A7B58');
+@@ -220,20 +221,19 @@ export class LifeStreetEntryButton extends Component {
+     }
+ 
+     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
++    /** 街上的客棧門面（現成素材）：字的左邊、上下置中 */
+     private buildGateIcon(parent: Node): Node {
+         const icon = newUiNode('GateIcon', parent);
+-        const c = GOLD;
+-        const dark = BODY;
+-        const part = (name: string, x: number, y: number, w: number, h: number, color: Color): void => {
+-            placeBox(makeBox(icon, name, color), x, y, w, h);
+-        };
+-        part('RoofL', 12, 54, 52, 8, c);
+-        part('RoofTop', 22, 62, 32, 7, c);
+-        part('PillarL', 18, 14, 9, 40, c);
+-        part('PillarR', 49, 14, 9, 40, c);
+-        part('Lintel', 18, 44, 40, 7, c);
+-        part('Door', 27, 14, 22, 30, dark);
+-        part('Step', 14, 10, 48, 5, c);
++        const art = newUiNode('Art', icon);
++        const sprite = art.addComponent(Sprite);
++        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        placeBox(art, 6, (btnH() - ICON) / 2, ICON, ICON);
++        resources.load('life/market_map/inn/texture', Texture2D, (err, texture) => {
++            if (err || !texture || !sprite.isValid) return;
++            const frame = new SpriteFrame();
++            frame.texture = texture;
++            sprite.spriteFrame = frame;
++        });
+         return icon;
+     }
+ 
+@@ -242,7 +242,8 @@ export class LifeStreetEntryButton extends Component {
+         const icon = newUiNode('LockIcon', parent);
+         const c = GOLD_DIM;
+         const part = (name: string, x: number, y: number, w: number, h: number, color: Color): void => {
+-            placeBox(makeBox(icon, name, color), x, y, w, h);
++            // 座標以 84 高畫的，較高的鈕整組往上置中
++            placeBox(makeBox(icon, name, color), x, y + (btnH() - 84) / 2, w, h);
+         };
+         part('ShackleL', 25, 38, 7, 24, c);
+         part('ShackleR', 44, 38, 7, 24, c);
+diff --git a/tests/AmbientWeatherFx.test.ts b/tests/AmbientWeatherFx.test.ts
+index c4d7442b1..18f3a9e71 100644
+--- a/tests/AmbientWeatherFx.test.ts
++++ b/tests/AmbientWeatherFx.test.ts
+@@ -86,10 +86,14 @@ export function createAmbientWeatherFxSuite(): TestSuite {
+         assert.inRange(css(rain.size.max), 40, 60.1);
+         assert.inRange(rain.lineWidth ?? 0, 6, 8);
+         assert.isTrue(rain.alpha.min >= 0.5, 'rain alpha');
+-        for (const style of [snow, sakura, maple]) {
++        for (const style of [sakura, maple]) {
+             assert.inRange(css(style.size.min * 2), 9.9, 18);
+             assert.inRange(css(style.size.max * 2), 10, 18.4);
+         }
++        // 雪花另訂：使用者實機嫌大白點太搶眼（12/27），改小改柔
++        assert.inRange(css(snow.size.min * 2), 5.9, 11);
++        assert.inRange(css(snow.size.max * 2), 6, 11);
++        assert.isTrue(snow.alpha.max <= 0.8);
+         const layers = spawnAmbientParticles(snow, 30, 1080, 1920, 5);
+         const third = (snow.size.max - snow.size.min) / 3;
+         for (const p of layers) assert.inRange(p.size, snow.size.min + third * p.tone, snow.size.min + third * (p.tone + 1));
