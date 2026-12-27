@@ -3,7 +3,7 @@
  * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
  * 右上返回（共用返回鈕，UiBackButton）、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
-import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
+import { BlockInputEvents, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from './UiButton';
@@ -29,10 +29,14 @@ const T = {
 } as const;
 const JUMP_SECONDS = 0.35;
 const BUBBLE_SECONDS = 4;
-/** 段與段之間的淡出高度與層數 */
-const FADE_CSS = 40;
-/** 一格約 1 css px：透明度逐級很細，接縫不再有一條條亮紋 */
-const FADE_STEPS = 40;
+/** 段與段接縫的月門圖集（與 life/hub-link 同一張 1024 圖）；月門在圖內的矩形 */
+const GATE_ATLAS = 'life/hub-link/hub_link_atlas_1024';
+const GATE_RECT = { x: 16, y: 16, w: 992, h: 331 };
+/** 橫拿交界用的直立廊柱（同一張圖集），寬度窄、照原比例 */
+const PILLAR_RECT = { x: 768, y: 380, w: 240, h: 612 };
+const PILLAR_CSS = 56;
+/** 段落銜接的雲霧（柔邊半透明，整張使用） */
+const MIST_PATH = 'life/hub-link/hub_prop_mist';
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
@@ -248,6 +252,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
         frames.clear();
         services().resource.releaseByTag(`${owner}|prop`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|gate`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|mist`, { autoReleaseTexture: true });
     });
     draw();
 
@@ -290,19 +296,42 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     art.sizeMode = Sprite.SizeMode.CUSTOM;
     art.node.active = false;
 
-    const over = uiNode(root, 'Over').addComponent(Graphics);
-    const step = px(FADE_CSS) / FADE_STEPS;
-    for (let i = 0; i < FADE_STEPS; i++) {
-        over.fillColor = new Color(BASE.r, BASE.g, BASE.b, Math.round(255 * (1 - (i + 0.5) / FADE_STEPS)));
+    // 段與段之間的月門：貼在這段的底（直拿）或右（橫拿）邊，框在段內，不蓋到下一段
+    const gate = uiNode(root, 'Gate').addComponent(Sprite);
+    gate.sizeMode = Sprite.SizeMode.CUSTOM;
+    gate.node.active = false;
+    const gateRect = side === 'landscape' ? PILLAR_RECT : GATE_RECT;
+    void gateFrameOf(owner, gateRect).then((frame) => {
+        if (!gate.node.isValid || !frame) return;
+        gate.spriteFrame = frame;
         if (side === 'landscape') {
-            over.rect(width / 2 - step * (i + 1), -height / 2, step, height);
-            over.rect(-width / 2 + step * i, -height / 2, step, height);
+            // 直立廊柱：窄帶貼在段的右緣，照原比例
+            const w = px(PILLAR_CSS);
+            const h = w * gateRect.h / gateRect.w;
+            uiPlace(gate.node, { x: width / 2 - w / 2, y: -height / 2 + h / 2, w, h });
         } else {
-            over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
-            over.rect(-width / 2, -height / 2 + step * i, width, step);
+            const band = width * GATE_RECT.h / GATE_RECT.w;
+            uiPlace(gate.node, { x: 0, y: -height / 2 + band / 2, w: width, h: band });
         }
-        over.fill();
-    }
+        gate.node.active = true;
+    }).catch(() => undefined);
+    const mist = uiNode(root, 'Mist').addComponent(Sprite);
+    mist.sizeMode = Sprite.SizeMode.CUSTOM;
+    mist.node.active = false;
+    void mistFrameOf(owner).then((frame) => {
+        if (!mist.node.isValid || !frame) return;
+        mist.spriteFrame = frame;
+        const ratio = frame.originalSize.height / frame.originalSize.width;
+        if (side === 'landscape') {
+            const thick = height * ratio;
+            uiPlace(mist.node, { x: width / 2 - thick / 2, y: 0, w: height, h: thick });
+            mist.node.angle = 90;
+        } else {
+            uiPlace(mist.node, { x: 0, y: -height / 2 + (width * ratio) / 2, w: width, h: width * ratio });
+        }
+        mist.node.active = true;
+    }).catch(() => undefined);
+    const over = uiNode(root, 'Over').addComponent(Graphics);
     if (section.gate?.kind === 'locked') {
         over.fillColor = DIM;
         over.rect(-width / 2, -height / 2, width, height);
@@ -543,6 +572,23 @@ function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (in
 function clearArt(art: Sprite): void {
     art.type = Sprite.Type.SIMPLE;
     art.spriteFrame = null;
+}
+
+/** 月門：共用一張圖集，用子矩形切出；歸還走本段標籤（畫面銷毀時一起還） */
+function mistFrameOf(owner: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(MIST_PATH, { tags: [`${owner}|mist`], preferTextureFallback: true }).catch(() => null);
+}
+
+function gateFrameOf(owner: string, rect: { x: number; y: number; w: number; h: number }): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(GATE_ATLAS, { tags: [`${owner}|gate`], preferTextureFallback: true })
+        .then((base) => {
+            const frame = new SpriteFrame();
+            frame.texture = base.texture;
+            frame.rect = new Rect(rect.x, rect.y, rect.w, rect.h);
+            frame.originalSize = new Size(rect.w, rect.h);
+            return frame;
+        })
+        .catch(() => null);
 }
 
 /** 資源管理器定案前的轉接：代號轉路徑由畫面給，用標籤歸還 */
