@@ -1,0 +1,143 @@
+{
+  "tool": "tools/auto-playtester/run.js",
+  "startedAt": "2026-12-27T15:31:30.499Z",
+  "url": "https://eaglhuang.github.io/3klife-play/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "input": "touch",
+  "browser": "chrome.exe",
+  "platform": "win32",
+  "node": "v24.12.0",
+  "plannedBattles": 3,
+  "version": {
+    "raw": {
+      "id": "ae06a0145"
+    },
+    "label": "{\"id\":\"ae06a0145\"}"
+  },
+  "load": {
+    "bootToLoginSec": 12.5,
+    "loginToLobbySec": 3.5
+  },
+  "checkpoints": [
+    {
+      "run": 0,
+      "label": "標題畫面",
+      "kind": "page",
+      "scene": "LoginScene",
+      "atSec": 18.6,
+      "stepSec": 17.7,
+      "heapUsedMB": 46,
+      "heapTotalMB": 84,
+      "procMB": 828.9,
+      "procCount": 12,
+      "nodes": 13,
+      "newErrors": 0,
+      "reloadsTotal": 0,
+      "screenshot": "shots/01-標題畫面.jpg"
+    },
+    {
+      "run": 0,
+      "label": "進大廳（開場前）",
+      "kind": "page",
+      "scene": "LobbyScene",
+      "atSec": 36,
+      "stepSec": 17.4,
+      "heapUsedMB": 68.6,
+      "heapTotalMB": 141.1,
+      "procMB": 1044.6,
+      "procCount": 15,
+      "nodes": 28,
+      "newErrors": 0,
+      "reloadsTotal": 0,
+      "screenshot": "shots/02-進大廳_開場前_.jpg"
+    },
+    {
+      "run": 0,
+      "label": "開場長卷",
+      "kind": "page",
+      "scene": "LobbyScene",
+      "atSec": 46.8,
+      "stepSec": 10.9,
+      "heapUsedMB": 63.9,
+      "heapTotalMB": 134,
+      "procMB": 1041.9,
+      "procCount": 11,
+      "nodes": 54,
+      "newErrors": 2,
+      "reloadsTotal": 0,
+      "screenshot": "shots/03-開場長卷.jpg"
+    },
+    {
+      "run": 0,
+      "label": "停在：新手開場",
+      "kind": "stuck",
+      "scene": "LobbyScene",
+      "atSec": 109.1,
+      "stepSec": 62.3,
+      "heapUsedMB": 115.7,
+      "heapTotalMB": 182.8,
+      "procMB": 1183.1,
+      "procCount": 11,
+      "nodes": 3801,
+      "newErrors": 0,
+      "reloadsTotal": 0,
+      "screenshot": "shots/04-停在_新手開場.jpg"
+    }
+  ],
+  "battles": [],
+  "errors": [
+    {
+      "type": "http-error",
+      "text": "503 https://eaglhuang.github.io/3klife-play/assets/resources/import/cc/cc742df1-7854-47a8-a404-4e4289825fc7.json",
+      "atSec": 39.6,
+      "run": 0,
+      "step": "新手開場"
+    },
+    {
+      "type": "console-error",
+      "text": "Failed to load resource: the server responded with a status of 503 ()",
+      "atSec": 39.6,
+      "run": 0,
+      "step": "新手開場"
+    }
+  ],
+  "reloads": [],
+  "crashes": [],
+  "outcome": "stuck",
+  "stoppedAt": {
+    "run": 0,
+    "step": "新手開場",
+    "reason": "新手開場：超過 60 秒沒有進展（可按按鈕 無）"
+  },
+  "note": "電腦上的 Chrome 模擬手機畫面；記憶體上限與真的 iPhone Safari 不同，只用來看趨勢與版本比較。",
+  "finishedAt": "2026-12-27T15:33:29.639Z",
+  "totalSec": 119.1,
+  "summary": {
+    "battlesPlanned": 3,
+    "battlesDone": 0,
+    "heapPeakMB": 115.7,
+    "procPeakMB": 1183.1,
+    "heapFirstLobbyMB": null,
+    "heapLastLobbyMB": null,
+    "heapGrowthMB": null,
+    "procFirstLobbyMB": null,
+    "procLastLobbyMB": null,
+    "procGrowthMB": null,
+    "bootToLoginSec": 12.5,
+    "loginToLobbySec": 3.5,
+    "avgBattleSec": null,
+    "consoleErrors": 1,
+    "pageErrors": 0,
+    "requestFailed": 1,
+    "knownEnvErrors": 0,
+    "reloads": 0,
+    "crashes": 0,
+    "outcome": "stuck"
+  }
+}
