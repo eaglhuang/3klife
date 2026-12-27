@@ -236,7 +236,7 @@ export class ResultPopupComposite extends CompositePanel {
         void this._fillVictoryPanel(next, data, false)
             .then(() => {
                 this._victoryRebuilding = false;
-                if (!this.node.isValid) return;
+                if (!this.node?.isValid) return;
                 old.unmount();
                 old.node.destroy();
                 if (!this._visible) { next.node.active = false; return; }
@@ -249,7 +249,7 @@ export class ResultPopupComposite extends CompositePanel {
                 this._victoryRebuilding = false;
                 UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 轉向後重建勝利版面失敗，沿用原版面', error);
                 this._victoryPanel = old;
-                if (next.node.isValid) next.node.destroy();
+                if (next.node?.isValid) next.node.destroy();
             });
     };
 
@@ -398,6 +398,7 @@ export class ResultPopupComposite extends CompositePanel {
         this._description = result.description;
         this._reduceMotion = loadReduceMotionPref();
         this._theme = await services().specLoader.getThemeService().catch(() => null);
+        if (!this.isValid) return;
         if (!this._isMounted) { this._showEmergencyCard(result); return; }
         // 第一行是勝負說明，放頭像旁大字；其餘明細分區排進捲動區（PROG-2-9424）
         const [verdict, ...detailLines] = result.description.split('\n');
@@ -531,6 +532,7 @@ export class ResultPopupComposite extends CompositePanel {
         panel.node.active = true;
         this._fillVictoryPanel(panel, view, true).catch((error) => {
             UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 勝利結算版面掛載失敗，改回舊版', error);
+            if (!this.isValid) return;
             this._setClassicVisible(true);
         });
     }
@@ -967,7 +969,7 @@ export class ResultPopupComposite extends CompositePanel {
     /** 戰場覺醒定格演出（PROG-2-1702）：暗幕＋大字逐一彈出、停留後淡出；結算窗未開時略過 */
     public async playAwakeningFreeze(titles: readonly string[], timing: AwakeningFreezeTiming): Promise<void> {
         for (const title of titles) {
-            if (!this._visible || !this.node.isValid) return;
+            if (!this._visible || !this.node?.isValid) return;
             await playTitleFreeze(this.node, title, timing, 'AwakeningFreeze');
         }
     }

@@ -1208,6 +1208,7 @@ export class TigerTallyComposite extends CompositePanel {
         }
 
         const fallbackFrame = await services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+        if (!this.isValid) return null;
         if (fallbackFrame) {
             if (preferredPaths.length > 0) {
                 this._warnFallback(slotKey, preferredPaths, fallbackPath);
@@ -1258,6 +1259,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _isLoadSeqCurrent(slot: number, loadSeq: number): boolean {
-        return this._cardLoadSeq[slot - 1] === loadSeq;
+        // 每個 await 之後都經過這裡：元件銷毀後欄位已清空
+        return this.isValid && this._cardLoadSeq[slot - 1] === loadSeq;
     }
 }

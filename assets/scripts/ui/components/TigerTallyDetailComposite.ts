@@ -212,6 +212,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
             TALLY_CARD_ART_FALLBACK_PATH,
             { preferTextureFallback: true },
         );
+        if (!this.isValid) return;
         if (!spriteFrame) {
             this._artImage.node.active = false;
             return;

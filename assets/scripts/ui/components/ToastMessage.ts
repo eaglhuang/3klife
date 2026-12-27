@@ -206,6 +206,7 @@ export class ToastMessage extends UIPreviewBuilder {
         
         // 2. 透過 UI 建構引擎產生節點樹
         await this.buildScreen(layout, skin, i18n, tokens);
+        if (!this.isValid) return;
         this._isBuilt = true;
     }
 

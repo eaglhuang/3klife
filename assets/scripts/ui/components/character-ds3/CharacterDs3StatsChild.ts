@@ -80,6 +80,8 @@ const RADAR_AXIS_LABELS: Record<StatKey, string> = {
     luk: '運氣',
 };
 
+const radarAxisName = (key: StatKey): string => services().i18n.tr(`ui.nurture.stat.${key}`, RADAR_AXIS_LABELS[key]);
+
 /** 依揭露階段決定顯示內容（v3 §6.2.1）：未揭露時不露數值，條長歸零 */
 export function buildDs3StatRow(level: GeneralTalentRevealLevel | undefined, talent: number, prowess: number): Ds3StatRowView {
     const clampedRatio = Math.max(0, Math.min(1, prowess / PROWESS_MAX));
@@ -284,7 +286,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
         const sourceSvg = this._readRadarSourceSvg();
 
         const chartConfig: RadarChartConfig = {
-            axes: STAT_DEFS.map((def) => RADAR_AXIS_LABELS[def.key]),
+            axes: STAT_DEFS.map((def) => radarAxisName(def.key)),
             layers: [
                 {
                     values: STAT_DEFS.map((def) => {
@@ -474,7 +476,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
         const topKey = STAT_DEFS[stats.indexOf(Math.max(...stats))].key;
         const title = cfg.title?.replace(/[【】]/g, '').trim();
         if (this._roleComment) {
-            this._roleComment.string = `${RADAR_AXIS_LABELS[topKey]}型${title ? ` · ${title}` : ''}`;
+            this._roleComment.string = `${services().i18n.tr('ui.general.radar.type', '{0}型', radarAxisName(topKey))}${title ? ` · ${title}` : ''}`;
         }
 
         const tags = (cfg as { graduationTags?: string[] }).graduationTags ?? [];

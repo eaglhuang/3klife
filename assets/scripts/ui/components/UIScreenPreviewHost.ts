@@ -438,6 +438,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             const spec = stack.pop()!;
             stack.push(...(spec.children ?? []));
             await this._restyleSkinLayers(spec, overrides, pick, touchedSet);
+            if (!this.isValid) return;
             const touched = (spec.skinSlot && overrides[spec.skinSlot]) || (spec.styleSlot && overrides[spec.styleSlot]);
             // 換過色的節點即使這次沒有覆寫也要重套一次，才能回到原配色
             if (!spec.name || (!touched && !touchedSet.has(spec.name))) continue;
@@ -445,6 +446,7 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
             if (!node) continue;
             const source: UILayoutNodeSpec = { ...spec, children: [], skinSlot: pick(spec.skinSlot), styleSlot: pick(spec.styleSlot) };
             await this._restyleFromSpec(node, { ...spec, children: [] }, source);
+            if (!this.isValid) return;
             if (touched) touchedSet.add(spec.name);
             else touchedSet.delete(spec.name);
         }
