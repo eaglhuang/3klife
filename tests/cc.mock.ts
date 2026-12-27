@@ -321,6 +321,7 @@ export const game = { totalTime: 0, frameTime: 16 };
 export const screen = { devicePixelRatio: 1, windowSize: { width: 412, height: 892 } };
 
 export const macro = { CLEANUP_IMAGE_CACHE: false };
+export const dynamicAtlasManager = { enabled: true };
 export const sys = {
     isBrowser: false,
     isMobile: false,
