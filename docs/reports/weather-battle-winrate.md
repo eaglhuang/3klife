@@ -5,7 +5,22 @@
 2258e01cc9 之後到 8fdfe4c961（戰鬥邏輯沒變）；只量沒改。開關 `battleUsesSharedWeather`／`?battleWeatherShared=1`。
 
 ## 順帶發現（疑似遊戲 bug，讀碼＋模擬，未實機）
-三個 `extreme-*` 在 encounters.json 寫的是 `aiDifficulty: "hell"`，開戰程式（`BattleScene.ts:344`、`BattleSceneFlow.ts:85`）讀的是 `difficulty`，沒這欄就用 normal。所以「極限挑戰」實際是普通難度。本表照實際行為用 **normal** 量（前一版誤用 hell，已作廢）。
+三個 `extreme-*` 在 encounters.json 寫的是 `aiDifficulty: "hell"`，開戰程式（`BattleScene.ts:344`、`BattleSceneFlow.ts:85`）讀的是 `difficulty`，沒這欄就用 normal。所以「極限挑戰」實際是普通難度。本表照實際行為用 **normal** 量（地獄難度另列一欄作對照）。
+
+## 普通 vs 地獄（那個疑似 bug 修好後三關會變多難）
+| 隊伍 | 普通（現況）關→開 | 地獄（照 encounters.json）關→開 |
+|---|---|---|
+| 一般隊 | 88.1→88.1 | 80.6→80.6 |
+| 火攻隊（周瑜） | 70.7→70.0 | 54.4→53.6 |
+| 弓隊（全弓手動） | 88.2→88.5 | 78.2→78.6 |
+| 同兩將混編手動 | 89.4→89.4 | 81.6→81.5 |
+
+| 一般隊分關（開關關著） | 呂布 | 曹操 | 關羽 |
+|---|---|---|---|
+| 普通 | 85.0 | 87.1 | 92.1 |
+| 地獄 | 76.8 | 79.9 | 85.0 |
+
+地獄欄用同一腳本、同一組種子；下面其餘各表都是普通難度。
 
 ## 影響範圍
 - 13 關裡 10 關劇本寫死天氣，開關沒作用。只有 `extreme-lu-bu`、`extreme-cao-cao`、`extreme-guan-yu` 會變，地區取玩家根據地州。
