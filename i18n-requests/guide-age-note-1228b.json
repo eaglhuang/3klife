@@ -1,0 +1,12 @@
+{
+  "task": "guide-age-note-1228b",
+  "requests": [
+    {
+      "key": "ui.nurture.rite.enrollment_age_note",
+      "zhTW": "（培育、學府結業後才能出戰）",
+      "screen": "nurture",
+      "maxWidth": 15,
+      "note": "接在開蒙禮典禮句「今逢少主十二開蒙之期…」後面的補充，四語都要"
+    }
+  ]
+}

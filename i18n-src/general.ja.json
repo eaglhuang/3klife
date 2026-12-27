@@ -262,5 +262,7 @@
   "ui.hub.nurture.academy_next_year_line": "来年の春にね！",
   "ui.sortie.load_failed": "読み込み失敗。再試行を",
   "ui.general.ux.friend_acquaint_first_year": "知人",
-  "ui.onboarding.first_year.action_street": "「街へ出る」で大通りへ。仕事を探して6人の少年と出会い、次の季節は働いて技を磨こう。黄巾は秋に来る。"
+  "ui.onboarding.first_year.action_street": "「街へ出る」で大通りへ。仕事を探して6人の少年と出会い、次の季節は働いて技を磨こう。黄巾は秋に来る。",
+  "ui.year_report.row_wins": "今年の出陣勝利：{0}",
+  "ui.year_report.row_graduate": "{0} 学府卒業、評価 {1}"
 }

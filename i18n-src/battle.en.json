@@ -266,5 +266,13 @@
   "ui.battle_resume.reject_mismatch": "Replay differs; can’t resume.",
   "ui.battle_resume.no_charge": "No troops or grain taken; no refund needed.",
   "ui.battle_resume.siege_lifespan": "Siege: the leader’s sortie lifespan cost stays.",
-  "ui.battle_resume.taken_over": "Another tab took over this battle. No results here."
+  "ui.battle_resume.taken_over": "Another tab took over this battle. No results here.",
+  "battle.lordwar.title": "Siege by {0}",
+  "battle.lordwar.body": "Win and they withdraw. Lose and you keep the city, but lose some grain. Ignore them and they leave in time.",
+  "battle.lordwar.fight": "Fight",
+  "battle.lordwar.later": "Not now",
+  "settle.lordwar.repelled": "Enemy withdrew. City held.",
+  "settle.lordwar.raided": "Raided, but city held | Grain -{0}",
+  "battle.stage.engineer_hint": "Sappers are tearing down the camp. Stop them first!",
+  "ui.battle_resume.saving": "Saving the last battle’s result…"
 }

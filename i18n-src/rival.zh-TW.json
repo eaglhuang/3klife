@@ -114,5 +114,6 @@
   "ui.rival.proposal.envoy_line": "{0} 派遣使者求盟：『{1}』",
   "ui.rival.proposal.envoy_ask": "接受 / 拒絕？",
   "ui.rival.proposal.accept_trade": "同意",
-  "ui.rival.proposal.accept_envoy": "接受"
+  "ui.rival.proposal.accept_envoy": "接受",
+  "ui.rival.ux.ally_hint": "可以求盟、交情最好的是{0}。"
 }

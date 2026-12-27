@@ -266,5 +266,13 @@
   "ui.battle_resume.reject_mismatch": "重播的战况和中断时不同，无法接续。",
   "ui.battle_resume.no_charge": "出征的兵与粮没有扣，不必退还。",
   "ui.battle_resume.siege_lifespan": "若是攻城战，主将出征时扣的寿命不会退回。",
-  "ui.battle_resume.taken_over": "这一场已由另一个分页接手，本页不结算。"
+  "ui.battle_resume.taken_over": "这一场已由另一个分页接手，本页不结算。",
+  "battle.lordwar.title": "{0}军围城",
+  "battle.lordwar.body": "打赢敌军就退。输了城不会丢，只会被掠走一些军粮。不理会，敌军久了也会自己收兵。",
+  "battle.lordwar.fight": "迎战",
+  "battle.lordwar.later": "先不理",
+  "settle.lordwar.repelled": "敌军退兵，城守住了",
+  "settle.lordwar.raided": "敌军掠粮收兵，城没丢｜军粮 -{0}",
+  "battle.stage.engineer_hint": "工兵在拆寨，先拦住他们！",
+  "ui.battle_resume.saving": "正在记下上一场战果，请稍候…"
 }

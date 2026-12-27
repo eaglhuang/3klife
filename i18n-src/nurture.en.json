@@ -1,3 +1,4 @@
 {
-  "ui.nurture.flow_empty_hint": "No heirs to tend. Fate is chosen at 5; training starts at 15."
+  "ui.nurture.flow_empty_hint": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
+  "ui.nurture.rite.enrollment_age_note": " (After academy)"
 }

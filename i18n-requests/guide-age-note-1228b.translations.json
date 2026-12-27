@@ -1,0 +1,14 @@
+{
+  "task": "guide-age-note-1228b",
+  "translations": {
+    "en": {
+      "ui.nurture.rite.enrollment_age_note": " (After academy)"
+    },
+    "ja": {
+      "ui.nurture.rite.enrollment_age_note": "（学府卒業後に出陣）"
+    },
+    "zh-CN": {
+      "ui.nurture.rite.enrollment_age_note": "（培育、学府结业后才能出战）"
+    }
+  }
+}

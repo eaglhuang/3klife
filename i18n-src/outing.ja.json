@@ -475,5 +475,6 @@
   "ui.outing.place.jiangdong": "江東",
   "ui.outing.box.claimed": "今季この任務の福箱は受取済みのため、今回は加算されません。",
   "ui.outing.board.box_claimed": "【受取済】",
-  "ui.outing.pick.box_claimed": "今季この任務の福箱は受取済みで、今回は出ません。"
+  "ui.outing.pick.box_claimed": "今季この任務の福箱は受取済みで、今回は出ません。",
+  "ui.outing.board.none_free": "派遣できる武将がいません"
 }

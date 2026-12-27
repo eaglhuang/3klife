@@ -1,0 +1,8 @@
+{
+  "shopChoose.jade.short": "Not enough Gems. No sale.",
+  "shopChoose.jade.error": "Error buying {0}. Check bag and Gems.",
+  "shopChoose.jade.price": "Gems {0}",
+  "shopChoose.jade.cant": "Not enough Gems",
+  "shopChoose.jade.lack": "Short by {0} Gems",
+  "shopChoose.jade.after": "Costs {0} Gems. {1} left after."
+}

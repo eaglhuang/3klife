@@ -1,0 +1,12 @@
+{
+  "task": "life-residents-1227",
+  "requests": [
+    {
+      "key": "ui.life.street_dog.bark",
+      "zhTW": "汪！",
+      "screen": "life_street",
+      "maxWidth": 4,
+      "note": "大街大黃犬被點到時冒的叫聲；非 zh-TW 沒譯文就只晃、不出字"
+    }
+  ]
+}

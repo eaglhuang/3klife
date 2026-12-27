@@ -59,5 +59,16 @@
   "season_show.talk.peace.0.0": "War hurts the people. Let's make peace.",
   "season_show.talk.peace.0.1": "Lay down arms and talk.",
   "season_show.talk.peace.1.0": "Fine, each steps back.",
-  "season_show.talk.peace.1.1": "Agreed, but supply me grain."
+  "season_show.talk.peace.1.1": "Agreed, but supply me grain.",
+  "world.war.stamp.win": "Victory",
+  "world.war.stamp.lose": "Defeat",
+  "world.war.mark.siege": "Siege",
+  "world.war.line.captured": "{0} took {1}",
+  "world.war.line.failed": "{0} failed to take {1}",
+  "world.war.line.siege": "{0} besieges {1}",
+  "world.war.line.march": "{0} marches on {1}",
+  "world.war.more": "{0} more",
+  "world.war.ok": "OK",
+  "world.war.summary": "Cities taken in these seasons: {0}",
+  "world.war.summary.none": "No city changed hands these seasons"
 }

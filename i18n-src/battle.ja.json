@@ -266,5 +266,13 @@
   "ui.battle_resume.reject_mismatch": "再現した戦況が中断時と違い、続けられません。",
   "ui.battle_resume.no_charge": "兵と兵糧は未消費のため、返還はありません。",
   "ui.battle_resume.siege_lifespan": "攻城戦で出征時に消費した主将の寿命は戻りません。",
-  "ui.battle_resume.taken_over": "別のタブが引き継ぎました。ここでは精算しません。"
+  "ui.battle_resume.taken_over": "別のタブが引き継ぎました。ここでは精算しません。",
+  "battle.lordwar.title": "{0}軍の包囲",
+  "battle.lordwar.body": "勝てば敵は退く。負けても城は失わず、兵糧を少し奪われるだけ。放っておいてもいずれ撤兵する。",
+  "battle.lordwar.fight": "迎撃",
+  "battle.lordwar.later": "後にする",
+  "settle.lordwar.repelled": "敵は撤退、城を守った",
+  "settle.lordwar.raided": "兵糧を奪われ撤兵、城は無事｜兵糧 -{0}",
+  "battle.stage.engineer_hint": "工兵が寨を壊している。まず止めよ！",
+  "ui.battle_resume.saving": "前回の戦果を記録中です…"
 }

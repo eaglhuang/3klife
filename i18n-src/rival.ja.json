@@ -114,5 +114,6 @@
   "ui.rival.proposal.envoy_line": "{0} が同盟を求める使者を送ってきた：『{1}』",
   "ui.rival.proposal.envoy_ask": "受諾 / 拒否？",
   "ui.rival.proposal.accept_trade": "同意",
-  "ui.rival.proposal.accept_envoy": "受諾"
+  "ui.rival.proposal.accept_envoy": "受諾",
+  "ui.rival.ux.ally_hint": "同盟候補で最も親しいのは{0}。"
 }

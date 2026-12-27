@@ -1,0 +1,19 @@
+{
+  "task": "year-report-highlights-1228b",
+  "requests": [
+    {
+      "key": "ui.year_report.row_wins",
+      "zhTW": "今年親自出戰打贏 {0} 場",
+      "screen": "歲末年報",
+      "maxWidth": 16,
+      "note": "第二年起的年報列；{0}＝今年玩家親自出戰的勝仗場數（不含自動結算）"
+    },
+    {
+      "key": "ui.year_report.row_graduate",
+      "zhTW": "{0} 學府結業，評級 {1}",
+      "screen": "歲末年報",
+      "maxWidth": 16,
+      "note": "{0}＝姓名、{1}＝評級代號（S/A/B…）"
+    }
+  ]
+}

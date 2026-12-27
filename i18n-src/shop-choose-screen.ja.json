@@ -1,0 +1,8 @@
+{
+  "shopChoose.jade.short": "霊玉が足りず、買えなかった",
+  "shopChoose.jade.error": "{0}の購入に失敗。持ち物と霊玉を確認",
+  "shopChoose.jade.price": "霊玉 {0}",
+  "shopChoose.jade.cant": "霊玉が足りない",
+  "shopChoose.jade.lack": "霊玉{0}不足",
+  "shopChoose.jade.after": "霊玉{0}を使い、残り{1}になります。"
+}

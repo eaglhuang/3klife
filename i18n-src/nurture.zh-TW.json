@@ -1,3 +1,4 @@
 {
-  "ui.nurture.flow_empty_hint": "目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。"
+  "ui.nurture.flow_empty_hint": "目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。",
+  "ui.nurture.rite.enrollment_age_note": "（培育、學府結業後才能出戰）"
 }

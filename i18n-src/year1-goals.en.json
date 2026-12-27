@@ -39,5 +39,7 @@
   "year1.moment.year_end.title": "Year-End Tally",
   "year1.moment.year_end.body": "A year well done.\nYear-end silver +20\nRed envelope +50",
   "year1.moment.ok": "Accept",
-  "year1.first.season_step": "This season · {0}/{1}"
+  "year1.first.season_step": "This season · {0}/{1}",
+  "year1.first.learn.errand_guild": "Work at the guild, or learn a craft",
+  "year1.first.work.summer_guild": "Practice a craft, or work at the guild"
 }

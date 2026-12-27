@@ -475,5 +475,6 @@
   "ui.outing.place.jiangdong": "江東",
   "ui.outing.box.claimed": "本季這趟任務的盲盒已經領過，這次沒有再入帳。",
   "ui.outing.board.box_claimed": "【盲盒已領】",
-  "ui.outing.pick.box_claimed": "本季這趟任務的盲盒已經領過，這次出發不會再拿到。"
+  "ui.outing.pick.box_claimed": "本季這趟任務的盲盒已經領過，這次出發不會再拿到。",
+  "ui.outing.board.none_free": "現在沒有能派的武將"
 }

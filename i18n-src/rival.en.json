@@ -114,5 +114,6 @@
   "ui.rival.proposal.envoy_line": "{0} seeks alliance: \"{1}\" ",
   "ui.rival.proposal.envoy_ask": "Accept / Decline?",
   "ui.rival.proposal.accept_trade": "Accept",
-  "ui.rival.proposal.accept_envoy": "Accept"
+  "ui.rival.proposal.accept_envoy": "Accept",
+  "ui.rival.ux.ally_hint": "Friendliest ally option: {0}."
 }

@@ -1,0 +1,47 @@
+{
+  "task": "PROG-gems-name-1228b",
+  "requests": [
+    {
+      "key": "shopChoose.jade.short",
+      "zhTW": "靈玉不夠，沒有買成",
+      "screen": "shop-choose-screen",
+      "maxWidth": 13,
+      "note": "取代 shopChoose.short：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    },
+    {
+      "key": "shopChoose.jade.error",
+      "zhTW": "買{0}時出了問題，請看背包和靈玉",
+      "screen": "shop-choose-screen",
+      "maxWidth": 21,
+      "note": "取代 shopChoose.error：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    },
+    {
+      "key": "shopChoose.jade.price",
+      "zhTW": "靈玉 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "取代 shopChoose.price：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    },
+    {
+      "key": "shopChoose.jade.cant",
+      "zhTW": "靈玉不夠",
+      "screen": "shop-choose-screen",
+      "maxWidth": 8,
+      "note": "取代 shopChoose.cant：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    },
+    {
+      "key": "shopChoose.jade.lack",
+      "zhTW": "還差靈玉 {0}",
+      "screen": "shop-choose-screen",
+      "maxWidth": 9,
+      "note": "取代 shopChoose.lack：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    },
+    {
+      "key": "shopChoose.jade.after",
+      "zhTW": "花掉靈玉 {0}，買完剩 {1}。",
+      "screen": "shop-choose-screen",
+      "maxWidth": 17,
+      "note": "取代 shopChoose.after：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
+    }
+  ]
+}

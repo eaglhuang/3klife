@@ -1,0 +1,9 @@
+{
+  "task": "year-report-highlights-1228b",
+  "note": "歲末年報第二年起的兩列",
+  "translations": {
+    "zh-CN": { "ui.year_report.row_wins": "今年亲自出战打赢 {0} 场", "ui.year_report.row_graduate": "{0} 学府结业，评级 {1}" },
+    "en": { "ui.year_report.row_wins": "Battles you led and won: {0}", "ui.year_report.row_graduate": "{0} graduated: grade {1}" },
+    "ja": { "ui.year_report.row_wins": "今年の出陣勝利：{0}", "ui.year_report.row_graduate": "{0} 学府卒業、評価 {1}" }
+  }
+}

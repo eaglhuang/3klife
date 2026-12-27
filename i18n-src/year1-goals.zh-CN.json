@@ -39,5 +39,7 @@
   "year1.moment.year_end.title": "岁末盘点",
   "year1.moment.year_end.body": "这一年辛苦了。\n岁末银 +20\n红包 +50",
   "year1.moment.ok": "收下",
-  "year1.first.season_step": "这一季的正事　第 {0}／{1} 步"
+  "year1.first.season_step": "这一季的正事　第 {0}／{1} 步",
+  "year1.first.learn.errand_guild": "到公会打工，或到店里学一次手艺",
+  "year1.first.work.summer_guild": "夏天练成一次手艺，或到公会打工"
 }

@@ -262,5 +262,7 @@
   "ui.hub.nurture.academy_next_year_line": "明年春天见！",
   "ui.sortie.load_failed": "加载失败，再试一次",
   "ui.general.ux.friend_acquaint_first_year": "熟人",
-  "ui.onboarding.first_year.action_street": "点“出去逛逛”进大街：先找门活路、认识六位少年；换季后打工练手艺。秋天黄巾才会来。"
+  "ui.onboarding.first_year.action_street": "点“出去逛逛”进大街：先找门活路、认识六位少年；换季后打工练手艺。秋天黄巾才会来。",
+  "ui.year_report.row_wins": "今年亲自出战打赢 {0} 场",
+  "ui.year_report.row_graduate": "{0} 学府结业，评级 {1}"
 }

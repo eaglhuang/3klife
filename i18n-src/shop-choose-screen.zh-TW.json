@@ -1,0 +1,8 @@
+{
+  "shopChoose.jade.short": "靈玉不夠，沒有買成",
+  "shopChoose.jade.error": "買{0}時出了問題，請看背包和靈玉",
+  "shopChoose.jade.price": "靈玉 {0}",
+  "shopChoose.jade.cant": "靈玉不夠",
+  "shopChoose.jade.lack": "還差靈玉 {0}",
+  "shopChoose.jade.after": "花掉靈玉 {0}，買完剩 {1}。"
+}
