@@ -564,7 +564,7 @@ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBatt
 import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
-import { captureForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+import { captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
@@ -6389,6 +6389,23 @@ export class GameSession implements AcademyRecordPort {
     /** 戰事紀錄（戰報查各回合折損用）；只讀 */
     public peekLordWorldWar(warId: string): WorldWar | undefined {
         return worldTableOn() ? this._worldSave.worldWars?.find((w) => w.warId === warId) : undefined;
+    }
+
+    /**
+     * 諸侯打玩家城的戰果：改城主與兵力，事件排進和換季同一個佇列；存檔由呼叫端接著做。
+     * 目前諸侯還不會打玩家，這是給守城戰場接的入口。查無此戰事回空陣列。
+     */
+    public recordLordWorldDefense(warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0): readonly LordWorldEvent[] {
+        if (!worldTableOn()) return [];
+        const before = this._rivals;
+        const out = defendForPlayer(before, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, warId, playerWon, attackerLoss, defenderLoss);
+        if (out.events.length === 0) return out.events;
+        this._rivals = out.world;
+        this._worldSave = out.saved;
+        setSavedWorldCities(out.saved.worldCities ?? null);
+        this._announceLordFalls(before, out.world);
+        this._lordWorldEvents = [...this._lordWorldEvents, ...out.events];
+        return out.events;
     }
 
     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
