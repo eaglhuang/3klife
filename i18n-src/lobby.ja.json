@@ -84,5 +84,15 @@
   "year1.first.season_done": "今季の本業は完了。仕事や修業、次の季節へも進めます",
   "year1.first.season_done_title": "今季の本業　完了",
   "year1.first.year_end.advance": "次の季節",
-  "ui.bag.where.admission_next_year": "来春の入学用。"
+  "ui.bag.where.admission_next_year": "来春の入学用。",
+  "story.first_year.winter_raid.due.title_v2": "年の瀬の夜襲",
+  "story.first_year.winter_raid.due.body_v2": "黄巾の残党が城外れに。勝てば2年目へ。負けても失う物はなく再戦可。",
+  "story.first_year.autumn_gate.title_v2": "黄巾はまだいる",
+  "story.first_year.winter_raid.fast_forward_v2": "夜襲に勝つまで年は越せない",
+  "story.first_year.winter_raid.plate_v2": "黄巾残党が襲来。出陣して勝てば2年目へ",
+  "year1.moment.spring.body_v2": "町の人が顔を覚えた。\n「顔なじみ」と呼び始めた\n銀 +20",
+  "year1.moment.turban.body_v2": "町の人が礼を言う。\n「町の守り手」と呼び始めた\n名声 +20　銀 +25",
+  "year1.moment.turban.title_v2": "城外れを守った",
+  "year1.moment.year_end.body_v2": "一年お疲れさま。\n銀 +70（歳末銀20、祝儀50）",
+  "story.first_year_meet.group_ok_v2": "さあ、行こう"
 }

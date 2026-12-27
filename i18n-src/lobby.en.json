@@ -84,5 +84,15 @@
   "year1.first.season_done": "Tasks done. Work, train, or advance the season.",
   "year1.first.season_done_title": "Season’s tasks: done",
   "year1.first.year_end.advance": "Advance",
-  "ui.bag.where.admission_next_year": "For next spring."
+  "ui.bag.where.admission_next_year": "For next spring.",
+  "story.first_year.winter_raid.due.title_v2": "Year-end raid",
+  "story.first_year.winter_raid.due.body_v2": "Turbans near town. Win to enter year two. Losing costs nothing.",
+  "story.first_year.autumn_gate.title_v2": "Turbans remain",
+  "story.first_year.winter_raid.fast_forward_v2": "Win the night raid to end the year",
+  "story.first_year.winter_raid.plate_v2": "Turbans attack. Sortie and win for year two.",
+  "year1.moment.spring.body_v2": "People know your face.\nThey call you \"Familiar Face\".\nSilver +20",
+  "year1.moment.turban.body_v2": "Neighbors come to thank you.\nThey call you \"Town Guard\".\nFame +20 Silver +25",
+  "year1.moment.turban.title_v2": "Outskirts held",
+  "year1.moment.year_end.body_v2": "A hard year, well done.\nSilver +70 (year-end 20, red packet 50)",
+  "story.first_year_meet.group_ok_v2": "Let's stroll"
 }

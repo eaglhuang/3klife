@@ -3,5 +3,11 @@
   "ui.opening.destiny.approaching": "有一位宿命名将正在靠近……",
   "ui.save.retry_failed": "存档没有成功，之后自动存档时会再试一次",
   "ui.opening.showcase.heading_first_year": "六位少年，今年跟着你",
-  "ui.opening.showcase.btn_first_year": "开始第一年"
+  "ui.opening.showcase.btn_first_year": "开始第一年",
+  "copy.letter.opening.ending_first_year": "六位少年已经在门口吵着谁先报到。准备好了，就按下：推开大门。",
+  "copy.letter.opening.button_first_year": "推开大门",
+  "ui.opening.intro.p2_first_year": "你是不是又在回味那段三国旧作？\n遗憾，是可以被改写的。\n我们为你备好了梦境观测位与全息头盔，六位少年正在等你。",
+  "ui.opening.intro.p4_first_year": "白点扩散成漩涡，旧日的灵魂被吸进命盘裂口。",
+  "ui.opening.intro.p4_button": "开始宿命转蛋",
+  "ui.opening.intro.p4_button_first_year": "推开大门"
 }

@@ -3,5 +3,11 @@
   "ui.opening.destiny.approaching": "有一位宿命名將正在靠近……",
   "ui.save.retry_failed": "存檔沒有成功，之後自動存檔時會再試一次",
   "ui.opening.showcase.heading_first_year": "六位少年，今年跟著你",
-  "ui.opening.showcase.btn_first_year": "開始第一年"
+  "ui.opening.showcase.btn_first_year": "開始第一年",
+  "copy.letter.opening.ending_first_year": "六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。",
+  "copy.letter.opening.button_first_year": "推開大門",
+  "ui.opening.intro.p2_first_year": "你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，六位少年正在等你。",
+  "ui.opening.intro.p4_first_year": "白點擴散成漩渦，舊日的靈魂被吸進命盤裂口。",
+  "ui.opening.intro.p4_button": "開始宿命轉蛋",
+  "ui.opening.intro.p4_button_first_year": "推開大門"
 }

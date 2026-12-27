@@ -916,6 +916,8 @@
     "ui.cityHub.region.nanman_south",
     "ui.battle_resume.abandon",
     "ui.academy.mobile.decide",
-    "ui.academy.mobile.burstMentor"
+    "ui.academy.mobile.burstMentor",
+    "firstYear.zumaoChild.name_male",
+    "firstYear.zumaoChild.name_female"
   ]
 }

@@ -78,5 +78,13 @@
   "story.first_year_meet.ok": "Nice to meet you",
   "story.first_year_meet.note": "Rapport +{0}",
   "story.first_year_meet.fallback": "Glad to meet you. Be kind.",
-  "ui.life_week.says": "{0}: \"{1}\""
+  "ui.life_week.says": "{0}: \"{1}\"",
+  "life.scene.mkt_guild_first_year": "Guild",
+  "life.throw.zone.gld_first_year": "Guild",
+  "life.resident.npc_10.role_first_year": "Guild steward",
+  "life.scene_line.mkt_guild.2_first_year": "Keep guild rules; trade goes well.",
+  "life.routine.place.mkt_guild_first_year": "Asking at the guild",
+  "life.street_shop.mkt_guild_first_year": "No odd jobs right now",
+  "story.first_year_meet.title_v2": "Out we go",
+  "story.first_year_meet.ok_v2": "Let's stroll"
 }

@@ -78,5 +78,13 @@
   "story.first_year_meet.ok": "很高兴认识你",
   "story.first_year_meet.note": "交情 +{0}",
   "story.first_year_meet.fallback": "初次见面，请多指教。",
-  "ui.life_week.says": "{0}说：“{1}”"
+  "ui.life_week.says": "{0}说：“{1}”",
+  "life.scene.mkt_guild_first_year": "公会",
+  "life.throw.zone.gld_first_year": "公会",
+  "life.resident.npc_10.role_first_year": "公会管事",
+  "life.scene_line.mkt_guild.2_first_year": "公会的规矩要守，大家才好做生意。",
+  "life.routine.place.mkt_guild_first_year": "在公会打听消息",
+  "life.street_shop.mkt_guild_first_year": "这阵子没有杂差",
+  "story.first_year_meet.title_v2": "一起上街去",
+  "story.first_year_meet.ok_v2": "走，一起逛逛"
 }

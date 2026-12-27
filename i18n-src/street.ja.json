@@ -78,5 +78,13 @@
   "story.first_year_meet.ok": "よろしくね",
   "story.first_year_meet.note": "親しさ +{0}",
   "story.first_year_meet.fallback": "はじめまして。よろしくね。",
-  "ui.life_week.says": "{0}「{1}」"
+  "ui.life_week.says": "{0}「{1}」",
+  "life.scene.mkt_guild_first_year": "ギルド",
+  "life.throw.zone.gld_first_year": "ギルド",
+  "life.resident.npc_10.role_first_year": "ギルド番頭",
+  "life.scene_line.mkt_guild.2_first_year": "ギルドの掟を守ってこそ商いが回る。",
+  "life.routine.place.mkt_guild_first_year": "ギルドで聞き込み",
+  "life.street_shop.mkt_guild_first_year": "今は雑用がない",
+  "story.first_year_meet.title_v2": "一緒に街へ",
+  "story.first_year_meet.ok_v2": "さあ、行こう"
 }

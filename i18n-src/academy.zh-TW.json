@@ -382,5 +382,9 @@
   "ui.academy.mobile.decide": "決定",
   "ui.academy.mobile.tap_continue": "點任意處繼續",
   "ui.academy.event_page.effect.bond_self": "教官好感 {0}",
-  "ui.academy.mobile.burstMentor": "教官 +{0}"
+  "ui.academy.mobile.burstMentor": "教官 +{0}",
+  "ui.academy.flow.enroll.ami_hint_youth": "阿米：選好少年和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。",
+  "ui.academy.deck.effect_next": "專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。",
+  "ui.academy.mobile.ami_name": "阿米",
+  "life.find.name.ami": "阿米"
 }

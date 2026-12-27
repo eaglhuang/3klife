@@ -3,5 +3,11 @@
   "ui.opening.destiny.approaching": "A fated hero draws near...",
   "ui.save.retry_failed": "Save failed. The next autosave retries.",
   "ui.opening.showcase.heading_first_year": "6 youths join you this year",
-  "ui.opening.showcase.btn_first_year": "Start Year 1"
+  "ui.opening.showcase.btn_first_year": "Start Year 1",
+  "copy.letter.opening.ending_first_year": "Six youths squabble at the door. Ready? Open the Gate.",
+  "copy.letter.opening.button_first_year": "Open the Gate",
+  "ui.opening.intro.p2_first_year": "Reliving that old Three Kingdoms game again?\nRegrets can be rewritten.\nWe readied a dream deck and holo helmet; six youths await you.",
+  "ui.opening.intro.p4_first_year": "Light swirls; old souls are drawn into the rift.",
+  "ui.opening.intro.p4_button": "Start the draw",
+  "ui.opening.intro.p4_button_first_year": "Open the Gate"
 }

@@ -260,5 +260,7 @@
   "ui.season_digest.toast_report_mission": "Battle and mission reports: see Season Mailbox. No rush.",
   "ui.hub.nurture.academy_next_year": "Opens in spring",
   "ui.hub.nurture.academy_next_year_line": "Next spring!",
-  "ui.sortie.load_failed": "Load failed. Try again."
+  "ui.sortie.load_failed": "Load failed. Try again.",
+  "ui.general.ux.friend_acquaint_first_year": "Buddy",
+  "ui.onboarding.first_year.action_street": "Tap Go Out: find work and meet six youths; next season, train on the job. Turbans come in autumn."
 }

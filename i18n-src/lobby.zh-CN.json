@@ -84,5 +84,15 @@
   "year1.first.season_done": "这一季的正事做完了。还可以打工、练手艺，或推进季节",
   "year1.first.season_done_title": "这一季的正事　已完成",
   "year1.first.year_end.advance": "推进季节",
-  "ui.bag.where.admission_next_year": "明年春天入学用。"
+  "ui.bag.where.admission_next_year": "明年春天入学用。",
+  "story.first_year.winter_raid.due.title_v2": "年关夜袭",
+  "story.first_year.winter_raid.due.body_v2": "黄巾残部摸到城郊。打赢才能进第二年。输了不扣任何东西，可马上再打。",
+  "story.first_year.autumn_gate.title_v2": "黄巾还在城郊",
+  "story.first_year.winter_raid.fast_forward_v2": "黄巾夜袭还没打，打赢才能跨年",
+  "story.first_year.winter_raid.plate_v2": "黄巾残部来袭，按出征迎战；打赢才能进第二年",
+  "year1.moment.spring.body_v2": "街坊认得你这张脸了。\n街坊开始叫你“熟脸孔”\n银两 +20",
+  "year1.moment.turban.body_v2": "街坊们围上来道谢。\n街坊开始叫你“护城邻里”\n名声 +20　银两 +25",
+  "year1.moment.turban.title_v2": "城郊守住了",
+  "year1.moment.year_end.body_v2": "这一年辛苦了。\n银两 +70（岁末银 20、红封 50）",
+  "story.first_year_meet.group_ok_v2": "走，一起逛逛"
 }

@@ -1,0 +1,15 @@
+{
+  "task": "academy-enroll-token-next-1227",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in academy-enroll-token-next-1227.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "ui.academy.flow.enroll.need_token_next_season": "No enroll token: press next season, or buy in Shop"
+    },
+    "zh-CN": {
+      "ui.academy.flow.enroll.need_token_next_season": "缺入学令：按下一季就会再得到一张，也可以到商城买"
+    },
+    "ja": {
+      "ui.academy.flow.enroll.need_token_next_season": "入学令なし：次の季に進めば1枚、ショップでも購入可"
+    }
+  }
+}

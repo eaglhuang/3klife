@@ -1,0 +1,19 @@
+{
+  "task": "academy-toggles-1225",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.brief_toggle",
+      "zhTW": "精簡版",
+      "screen": "academy_session",
+      "maxWidth": 4,
+      "note": "選課底列上方開關：開啟時上課只播結算飄字"
+    },
+    {
+      "key": "ui.academy.mobile.fast_toggle",
+      "zhTW": "快轉",
+      "screen": "academy_session",
+      "maxWidth": 4,
+      "note": "選課底列上方開關：開啟時上課演出 2 倍速"
+    }
+  ]
+}
