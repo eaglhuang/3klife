@@ -1,0 +1,536 @@
+diff --git a/assets/scripts/core/systems/InitialGeneralShowcase.ts b/assets/scripts/core/systems/InitialGeneralShowcase.ts
+index 49e998c16..e9494fda1 100644
+--- a/assets/scripts/core/systems/InitialGeneralShowcase.ts
++++ b/assets/scripts/core/systems/InitialGeneralShowcase.ts
+@@ -104,2 +104,12 @@ export const INITIAL_SHOWCASE_ENTRIES: readonly InitialShowcaseEntry[] = Object.
+ 
++/** 第一年新流程的名單：六少年，台詞用各自既有的自我介紹第一句 */
++export function youthShowcaseEntries(
++    ids: readonly string[], nameOf: (id: string) => string, lineOf: (id: string) => string,
++): InitialShowcaseEntry[] {
++    return ids.map((id) => ({
++        generalId: id, name: nameOf(id), title: '', factorTags: [], originRegion: '', coreFactorTag: '',
++        line: lineOf(id), formalLine: lineOf(id),
++    }));
++}
++
+ /** 依規格順序回傳六位名將的展示資料；陣列是複本，改動不會回寫到常數。 */
+diff --git a/assets/scripts/core/systems/LobbyAutoPopupBudget.ts b/assets/scripts/core/systems/LobbyAutoPopupBudget.ts
+new file mode 100644
+index 000000000..b45e05d27
+--- /dev/null
++++ b/assets/scripts/core/systems/LobbyAutoPopupBudget.ts
+@@ -0,0 +1,56 @@
++/**
++ * LobbyAutoPopupBudget — 第一年新流程：一串連跳（進大廳、推進一季）自動跳出的窗最多 2 個（純邏輯）。
++ *
++ * - begin：新的一串開始。要不要管由傳入的條件即時判斷（進場時存檔可能還沒讀完）。
++ * - take：可以延後的窗；沒名額回 false，呼叫端這次不開、也不記看過。
++ * - force：要玩家決定、或錯過就沒了的窗；一定開，但照算名額。
++ * - 同一個 key 在同一串裡只算一次（開窗函式常被重複呼叫）。
++ */
++import { getYear1GoalTable } from './Year1Goals';
++
++export const LOBBY_AUTO_POPUP_MAX = 2;
++
++export class LobbyAutoPopupBudget {
++    private readonly _taken = new Set<string>();
++    private _gate: () => boolean = () => false;
++
++    begin(gate: () => boolean): void {
++        this._gate = gate;
++        this._taken.clear();
++    }
++
++    get active(): boolean {
++        return this._gate();
++    }
++
++    hasRoom(key?: string): boolean {
++        return !this.active || (key !== undefined && this._taken.has(key)) || this._taken.size < LOBBY_AUTO_POPUP_MAX;
++    }
++
++    take(key: string): boolean {
++        if (!this.hasRoom(key)) return false;
++        this._taken.add(key);
++        return true;
++    }
++
++    force(key: string): void {
++        this._taken.add(key);
++    }
++
++    remaining(): number {
++        return Math.max(0, LOBBY_AUTO_POPUP_MAX - this._taken.size);
++    }
++}
++
++export const lobbyPopupBudget = new LobbyAutoPopupBudget();
++
++/** 只管新流程的第一年，含跨到第 2 年春那一次 */
++export function isFirstYearPopupCapOn(session: {
++    isReworkSave?(): boolean;
++    readonly gameTime: { currentYear: number; currentSeason: number };
++}): boolean {
++    if (session.isReworkSave?.() !== true) return false;
++    const first = getYear1GoalTable().year;
++    const { currentYear, currentSeason } = session.gameTime;
++    return currentYear === first || (currentYear === first + 1 && currentSeason === 1);
++}
+diff --git a/assets/scripts/ui/coreux/AmiLetterBag.ts b/assets/scripts/ui/coreux/AmiLetterBag.ts
+index 961f82aaf..98ed9447d 100644
+--- a/assets/scripts/ui/coreux/AmiLetterBag.ts
++++ b/assets/scripts/ui/coreux/AmiLetterBag.ts
+@@ -169,3 +169,4 @@ export function amiTenLettersJob(
+         }),
+-        isShowing: () => screen?.isValid === true && screen.activeInHierarchy,
++        // 在彈窗佇列等前一個窗關掉時節點是關著的：仍算在場，逾時不能把它收掉
++        isShowing: () => screen?.isValid === true && (screen.activeInHierarchy || (!screen.active && screen.parent?.activeInHierarchy === true)),
+         cancel: () => { if (screen?.isValid) screen.destroy(); },
+diff --git a/assets/scripts/ui/coreux/FirstYearMeetPage.ts b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+index 478eab975..b5ce5b6e9 100644
+--- a/assets/scripts/ui/coreux/FirstYearMeetPage.ts
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -9,3 +9,5 @@ import { FriendshipService } from '../../core/services/FriendshipService';
+ import { STREET_MEET_FRIENDSHIP, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../../core/systems/FirstYearMeet';
++import { lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+ import { figureStoryScreen } from './FigureStoryLayout';
++import { youthMeetScreen } from './YouthMeetLayout';
+ import { UxPage } from './UxPage';
+@@ -54,7 +56,30 @@ export async function playStreetYouthMeet(street: Node): Promise<void> {
+ 
+-/** 推進春季前：還沒認識的少年一位接一位補完 */
+-export async function playYouthMeetsBeforeSummer(parent: Node): Promise<void> {
+-    for (const id of youthsDueBeforeSummer(services().session)) {
+-        await playMeet(parent, id, tr('story.first_year_meet.spring_title', '春末相遇'));
++/** 推進春季前：還沒認識的少年併成一頁，一次收下；每人仍各記一次、各加交情 */
++/** 回 false＝畫面開到一半被收掉，呼叫端不要接著換季 */
++export async function playYouthMeetsBeforeSummer(parent: Node): Promise<boolean> {
++    const due = youthsDueBeforeSummer(services().session);
++    if (due.length === 0 || parent.getChildByName(PAGE_NAME)) return true;
++    const s = services();
++    const people = due.map((id) => ({ id, name: s.session.roster.find((g) => g.id === id)?.name ?? id }));
++    lobbyPopupBudget.force('youthMeets');
++    const accepted = await new Promise<boolean>((resolve) => {
++        const page = new UxPage(parent, PAGE_NAME, ({ width, height, insets }) => youthMeetScreen(width, height, {
++            title: tr('story.first_year_meet.spring_title', '春末相遇'),
++            people,
++            note: tr('story.first_year_meet.group_note', '每人交情 +10', STREET_MEET_FRIENDSHIP),
++            okLabel: tr('story.first_year_meet.group_ok', '很高興認識各位'),
++        }, insets), () => {
++            page.hide();
++            page.node.destroy();
++            resolve(true);
++        });
++        page.node.once(Node.EventType.NODE_DESTROYED, () => resolve(false));
++        page.show();
++        page.render();
++    });
++    if (!accepted) return false;
++    for (const { id } of people) {
++        await claimYouthMeet(s.session, (who, delta) => { FriendshipService.getInstance().add(who, delta, 'first-year-street'); }, id);
+     }
++    return true;
+ }
+diff --git a/assets/scripts/ui/coreux/YouthMeetLayout.ts b/assets/scripts/ui/coreux/YouthMeetLayout.ts
+new file mode 100644
+index 000000000..0163e221c
+--- /dev/null
++++ b/assets/scripts/ui/coreux/YouthMeetLayout.ts
+@@ -0,0 +1,47 @@
++/** YouthMeetLayout — 春末相遇合併頁（純 TS）：少年並排（橫式一列、直式每列三位），底下一顆收下鈕。 */
++import { UX_MIN, uxFrame, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
++
++export interface YouthMeetView {
++    title: string;
++    people: readonly { readonly id: string; readonly name: string }[];
++    note: string;
++    okLabel: string;
++}
++
++export function youthMeetScreen(width: number, height: number, view: YouthMeetView, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
++    const f = uxFrame(width, height, insets);
++    const p = f.portrait;
++    const { x, y, w, h } = f.safe;
++    const count = view.people.length;
++    const cols = Math.min(count, p ? 3 : 6);
++    const rows = Math.ceil(count / Math.max(1, cols));
++    const gap = p ? 10 : 24;
++    const headerH = p ? 58 : 88;
++    const nameH = p ? 24 : 44;
++    const noteH = p ? 28 : 48;
++    const btnH = p ? UX_MIN.portrait.tap : 110;
++    const areaH = h - headerH - noteH - btnH - gap * 4;
++    const tile = Math.floor(Math.min((w - gap * (cols + 1)) / cols, areaH / rows - nameH - gap, p ? 116 : 220));
++    const gridH = rows * (tile + nameH) + (rows - 1) * gap;
++    const top = y + headerH + gap + Math.max(0, (areaH - gridH) / 2);
++    const items: UxItem[] = [
++        { k: 'box', style: 'cover', x: 0, y: 0, w: f.w, h: f.h },
++        { k: 'image', path: p ? 'life/scenes/mkt_street_p' : 'life/scenes/mkt_street', bright: 0.45, x: 0, y: 0, w: f.w, h: f.h },
++        { k: 'box', style: 'header', x: 0, y: 0, w: f.w, h: y + headerH },
++        { k: 'text', text: view.title, size: p ? 20 : 36, bold: true, color: 'hi', x: x + 14, y: y + 8, w: w - 28, h: headerH - 16 },
++    ];
++    view.people.forEach((person, i) => {
++        const row = Math.floor(i / cols);
++        const inRow = Math.min(cols, count - row * cols);
++        const rowW = inRow * tile + (inRow - 1) * gap;
++        const px = x + (w - rowW) / 2 + (i - row * cols) * (tile + gap);
++        const py = top + row * (tile + nameH + gap);
++        items.push({ k: 'head', id: person.id, square: true, bust: true, x: px, y: py, w: tile, h: tile });
++        items.push({ k: 'text', text: person.name, size: p ? 15 : 30, color: 'cream', align: 'center', valign: 'middle', x: px, y: py + tile, w: tile, h: nameH });
++    });
++    const btnW = Math.min(w - gap * 2, p ? 320 : 640);
++    const btnY = y + h - btnH - gap;
++    items.push({ k: 'text', text: view.note, size: p ? 14 : 30, color: 'cream', align: 'center', valign: 'middle', x: x + gap, y: btnY - noteH, w: w - gap * 2, h: noteH });
++    items.push({ k: 'button', name: 'BtnYouthMeetAll', action: 'ok', style: 'gold', label: view.okLabel, size: p ? 16 : 32, x: x + (w - btnW) / 2, y: btnY, w: btnW, h: btnH });
++    return { frame: f, items };
++}
+diff --git a/assets/scripts/ui/fun/FunLobbyDirector.ts b/assets/scripts/ui/fun/FunLobbyDirector.ts
+index 6404d657e..de87e72f8 100644
+--- a/assets/scripts/ui/fun/FunLobbyDirector.ts
++++ b/assets/scripts/ui/fun/FunLobbyDirector.ts
+@@ -35,2 +35,3 @@ let _canvasHost: Node | null = null;
+ let _isBlocked: () => boolean = () => false;
++let _onShown: () => void = () => {};
+ const BLOCKED_RETRY_MS = 1000;
+@@ -221,5 +222,3 @@ export async function runFunLobbyTick(): Promise<void> {
+         if (!lines || _isBlocked()) return;
+-        if (await runMoonParty(lines)) return;
+-        if (await runRecruitIntros(lines)) return;
+-        await runVictoryChat(lines);
++        if (await runMoonParty(lines) || await runRecruitIntros(lines) || await runVictoryChat(lines)) _onShown();
+     } catch (error) {
+@@ -246,5 +245,6 @@ export function scheduleFunTick(delayMs = 800): void {
+ /** 大廳準備好後呼叫：掛上名冊事件、排第一輪；isBlocked 回 true 時延後不播；回傳解除函式（離開大廳時呼叫） */
+-export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false): () => void {
++export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false, onShown: () => void = () => {}): () => void {
+     _canvasHost = host;
+     _isBlocked = isBlocked;
++    _onShown = onShown;
+     _disposeEvents?.();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0de680378..aef6b15c2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -405,3 +405,6 @@ import { InitialShowcaseController } from '../core/InitialShowcaseController';
+ import { PortraitSwapGuard } from '../core/PortraitSwapGuard';
+-import { INITIAL_SHOWCASE_ENTRIES } from '../../core/systems/InitialGeneralShowcase';
++import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEntry } from '../../core/systems/InitialGeneralShowcase';
++import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
++import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
++import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+ import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst } from '../../core/systems/NewPlayerOpening';
+@@ -1208,2 +1211,3 @@ export class LobbyScene extends Component {
+         });
++        lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
+         this._isNewPlayer = !(await this._loadPlayerSave());
+@@ -1353,2 +1357,3 @@ export class LobbyScene extends Component {
+         // 看小卡前關掉遊戲（或換場、轉向重載）：同一季還沒看過的補出
++        this._noteStories(services().session.pendingSeasonStories());
+         this._eventModals.story(services().session.pendingSeasonStories());
+@@ -1357,3 +1362,5 @@ export class LobbyScene extends Component {
+         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
+-        if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node, () => isLobbyPanelOpen(this.node.children));
++        if (!this._isNewPlayer && !this._isOpeningInProgress()) this._funDirectorStop = startFunLobbyDirector(this.node,
++            () => isLobbyPanelOpen(this.node.children) || (lobbyPopupBudget.active && (!lobbyPopupBudget.hasRoom('fun') || !this._eventModals.isIdle())),
++            () => lobbyPopupBudget.force('fun'));
+ 
+@@ -1379,2 +1386,4 @@ export class LobbyScene extends Component {
+             // 武將資料格式檢查（MVP-01）：只警告，不中斷大廳載入
++            // 重載時掛面板那一步名單可能還抽不出來，模板注入後再查一次（已排著就不重排）
++            queueMicrotask(() => { if (this.node?.isValid) this._offerAmiTenLetters(); });
+             warnGeneralSchemaOnLoad(this._generals, 'LobbyScene data/generals');
+@@ -1864,6 +1873,6 @@ export class LobbyScene extends Component {
+             }
+-            void this._eventModals.reward(notice);
++            this._autoReward(`dailyJade:${payload.origin ?? 'login'}`, notice);
+         }));
+         this._sessionEventUnsubscribers.push(bindLoginMakeupReward(services().event, GAME_SESSION_EVENTS.LoginMakeupGranted,
+-            (notice) => { void this._eventModals.reward(notice); }));
++            (notice) => { this._autoReward('loginMakeup', notice); }));
+         const foodBefore = session.military.food;
+@@ -1871,3 +1880,3 @@ export class LobbyScene extends Component {
+         session.recordLoginAt(Date.now(), (amount) => { this._localGachaService.grantCurrency('gold', amount); loginGold += amount; });
+-        void this._eventModals.reward(rewardNotice('dispatch', { gold: loginGold, grain: session.military.food - foodBefore }));
++        this._autoReward('loginDispatch', rewardNotice('dispatch', { gold: loginGold, grain: session.military.food - foodBefore }));
+         this._showDailyNews();
+@@ -1908,3 +1917,4 @@ export class LobbyScene extends Component {
+         // 入帳同一段就扣住頂欄，不然數字會先跳上去、開窗時掉回來、收下再升
+-        this._reserveSubsidy();
++        // 第一年有連跳上限：可能這次輪不到，等開窗前才扣，免得頂欄一直少顯示
++        if (!lobbyPopupBudget.active) this._reserveSubsidy();
+         this._flushPendingSubsidy();
+@@ -1934,3 +1944,3 @@ export class LobbyScene extends Component {
+         });
+-        if (!open) return;
++        if (!open || !lobbyPopupBudget.take('dailySupply')) return;
+         // 上一個場景領的、這裡還沒扣過的要先扣，收下時的釋放才對得上
+@@ -4353,3 +4363,5 @@ export class LobbyScene extends Component {
+         // 被別的窗擋下（或面板自己讓位給季節事件、季報）時報告還在，之後由 _retryLordVisit 補開
+-        return this._windows.blocked('lord') ? Promise.resolve() : host.showPending();
++        if (this._windows.blocked('lord')) return Promise.resolve();
++        if (host.hasPending()) lobbyPopupBudget.force('lordVisit');
++        return host.showPending();
+     }
+@@ -4381,2 +4393,4 @@ export class LobbyScene extends Component {
+         // 俘虜處置等決定型彈窗開著：日報不蓋上去，收進信箱（共用判斷在 LobbyPopupLayer.isDecisionPopupOpen，PROG-2-12442）
++        // 第一年連跳有上限：輪不到就收進信箱
++        if (report && !lobbyPopupBudget.take('daily')) { this._quietDailyReport(); return; }
+         if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();
+@@ -5220,3 +5234,3 @@ export class LobbyScene extends Component {
+         });
+-        if (!open) return;
++        if (!open || !lobbyPopupBudget.take('dailyJade')) return;
+         releaseDailyJadeNotice();
+@@ -6170,8 +6184,10 @@ export class LobbyScene extends Component {
+     private async _showInitialShowcase(): Promise<void> {
+-        this._showcase = new InitialShowcaseController(INITIAL_SHOWCASE_ENTRIES, {
+-            heading: services().i18n.t('ui.opening.showcase.heading'),
+-            buttonLabel: services().i18n.t('ui.opening.showcase.btn'),
+-        });
+-        // 六位名將的立繪先預載，亮相一頁同時要畫六張（PROG-2-2236）
+-        for (const entry of INITIAL_SHOWCASE_ENTRIES) void loadGeneralPortrait(entry.generalId);
++        const youth = isFirstYearReworkOn();
++        const entries = youth ? await this._youthShowcaseEntries() : INITIAL_SHOWCASE_ENTRIES;
++        this._showcase = new InitialShowcaseController(entries, {
++            heading: youth ? services().i18n.tr('ui.opening.showcase.heading_first_year', '六位少年，今年跟著你') : services().i18n.t('ui.opening.showcase.heading'),
++            buttonLabel: youth ? services().i18n.tr('ui.opening.showcase.btn_first_year', '開始第一年') : services().i18n.t('ui.opening.showcase.btn'),
++        });
++        // 六位的立繪先預載，亮相一頁同時要畫六張（PROG-2-2236）
++        for (const entry of entries) void loadGeneralPortrait(entry.generalId);
+         // 宿命池結果畫面趁亮相時間先建好，揭曉時不再黑畫面空等（PROG-2-10064）
+@@ -6189,2 +6205,14 @@ export class LobbyScene extends Component {
+ 
++    private async _youthShowcaseEntries(): Promise<InitialShowcaseEntry[]> {
++        const load = <T>(path: string, fallback: T): Promise<T> =>
++            services().resource.loadJson<T>(path, { tags: ['LobbyScene'] }).catch(() => fallback);
++        const [generals, lines] = await Promise.all([
++            this._loadGenerals(),
++            load(recruitLinePath(services().i18n.currentLocale, 'recruit_intro'), null as Record<string, string[]> | null)
++                .then((found) => found ?? load(recruitLinePath('zh-TW', 'recruit_intro'), {} as Record<string, string[]>)),
++        ]);
++        return youthShowcaseEntries(firstYearFlowConfig().youthIds,
++            (id) => generals.find((g) => g.id === id)?.name ?? id, (id) => lines[id]?.[0] ?? '');
++    }
++
+     private _onClickShowcaseNext(): void {
+@@ -7217,2 +7245,14 @@ export class LobbyScene extends Component {
+ 
++    /** 一次性小卡過了這一季就不再出現：一定出，只照算連跳名額 */
++    private _noteStories(cards: ReadonlyArray<{ id: string }> | undefined): void {
++        for (const card of cards ?? []) lobbyPopupBudget.force(`story:${card.id}`);
++    }
++
++    /** 系統自己跳的領獎畫面（已入帳）：沒名額就只出一行提示 */
++    private _autoReward(key: string, ...notices: ReadonlyArray<RewardNotice | null>): void {
++        if (!notices.some((notice) => notice !== null)) return;
++        if (lobbyPopupBudget.take(key)) { void this._eventModals.reward(...notices); return; }
++        this._showToast(services().i18n.tr('ui.first_year.reward_quiet', '本次獎勵已入帳'));
++    }
++
+     /** 打贏黃巾後阿米灑十封名帖（抽取與入冊在 GameSession；接口沒接上時什麼都不做） */
+@@ -7222,2 +7262,6 @@ export class LobbyScene extends Component {
+         if (!letters) return;
++        // 要玩家決定的窗比名帖晚開，先幫它們佔名額
++        if (this._prisoner?.hasPending()) lobbyPopupBudget.force('prisoner');
++        if (services().session.victoryEpiphanyDue) lobbyPopupBudget.force('epiphany');
++        if (!lobbyPopupBudget.take('amiLetters')) return;
+         this._eventModals.amiTenLetters(amiTenLettersJob(
+@@ -8237,2 +8281,3 @@ export class LobbyScene extends Component {
+         if (this._windows.hold('daughter', () => this._openDaughterRoutePopupIfPending())) return;
++        lobbyPopupBudget.force('daughter');
+         this._daughterRoute.open();
+@@ -8306,2 +8351,3 @@ export class LobbyScene extends Component {
+         if (this._windows.hold('marriage', () => this._openMarriageProposalPopupIfPending())) return;
++        lobbyPopupBudget.force('marriage');
+         this._marriageProposal.open();
+@@ -8417,2 +8463,3 @@ export class LobbyScene extends Component {
+         if (!offer) return;
++        lobbyPopupBudget.force('epiphany');
+         void settleEpiphanyOffer({
+@@ -8651,2 +8698,3 @@ export class LobbyScene extends Component {
+         if (this._windows.hold('prisoner', () => this._openPrisonerPopupIfPending())) return;
++        lobbyPopupBudget.force('prisoner');
+         this._prisoner.open();
+@@ -9102,2 +9150,3 @@ export class LobbyScene extends Component {
+         this._fastForwarding = true;
++        lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
+         try {
+@@ -9108,3 +9157,5 @@ export class LobbyScene extends Component {
+             }
+-            await playYouthMeetsBeforeSummer(this.node);
++            const met: unknown = await playYouthMeetsBeforeSummer(this.node);
++            // 併頁開到一半大廳被收掉：不接著換季
++            if (met === false) return;
+             const session = services().session;
+@@ -9160,3 +9211,3 @@ export class LobbyScene extends Component {
+             const wrapOn = this._seasonWrap.enabled;
+-            if (!wrapOn) void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
++            if (!wrapOn) this._autoReward('seasonIncome', rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
+             this._refreshLobbyHallTopbar();
+@@ -9164,2 +9215,3 @@ export class LobbyScene extends Component {
+             // 快轉停在一次性季事件：看完小卡再出合一頁或回報卡，免得疊在一起
++            this._noteStories(result.last?.storyEvents);
+             this._eventModals.story(result.last?.storyEvents);
+@@ -9594,3 +9646,6 @@ export class LobbyScene extends Component {
+         ];
+-        this._autoPopups = new AutoPopupRun(steps, yearChange ? YEAR_CHANGE_POPUP_CAP : AUTO_POPUP_CAP, alreadyShown, (ids) => this._fileWaitingNote(ids));
++        // 第一年：只剩這一串的名額；換年至少留年度總結那一個
++        const capped = lobbyPopupBudget.active;
++        const left = Math.max(yearChange || this._marriageProposal?.hasPending() === true ? 1 : 0, lobbyPopupBudget.remaining());
++        this._autoPopups = new AutoPopupRun(steps, capped ? left : yearChange ? YEAR_CHANGE_POPUP_CAP : AUTO_POPUP_CAP, capped ? 0 : alreadyShown, (ids) => this._fileWaitingNote(ids));
+         this._pumpAutoPopups();
+@@ -9660,2 +9715,3 @@ export class LobbyScene extends Component {
+         if (this._askSeasonGate()) return;
++        lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
+         // 第一年改造流程的冬天：換季前先看歲末盤點
+@@ -9676,3 +9732,5 @@ export class LobbyScene extends Component {
+             // 第一年春天要結束了：還沒在大街認識的少年先補完
+-            await playYouthMeetsBeforeSummer(this.node);
++            const met: unknown = await playYouthMeetsBeforeSummer(this.node);
++            // 併頁開到一半大廳被收掉：不接著換季
++            if (met === false) return;
+             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
+@@ -9691,3 +9749,11 @@ export class LobbyScene extends Component {
+             const wrapOn = this._seasonWrap.enabled;
+-            if (!wrapOn) void this._eventModals.reward(incomeNotice, missionNotice);
++            // 過季就沒的小卡與性格事件先佔名額，收入畫面才看剩不剩
++            this._noteStories(storyEvents);
++            if (services().session.pendingSeasonEvent) lobbyPopupBudget.force('seasonEvent');
++            // 第一年跨年那一串已有歲末卡與年度總結，收入只出提示
++            if (!wrapOn) {
++                const quiet = (!!incomeNotice || !!missionNotice) && ((lobbyPopupBudget.active && advance.current.season === 1) || !lobbyPopupBudget.take('seasonIncome'));
++                if (quiet) this._showToast(services().i18n.tr('ui.first_year.reward_quiet', '本次獎勵已入帳'));
++                else void this._eventModals.reward(incomeNotice, missionNotice);
++            }
+             // 一次性季事件小卡：排在領獎後；下面的換季彈窗等佇列清空才出場
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+index dc2860784..2858d719d 100644
+--- a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -3,2 +3,3 @@ import type { Node } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
++import { lobbyPopupBudget } from '../../../core/systems/LobbyAutoPopupBudget';
+ import { uiConfirm } from '../../kit/UiPopup';
+@@ -23,2 +24,4 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
+     const { session, api } = services();
++    // 春、黃巾卡沒名額就先不領，下次進大廳再來；歲末卡錯過就沒了
++    if (id !== 'yearEnd' && !lobbyPopupBudget.hasRoom(id)) return;
+     const first = await claimFirstYearMoment({
+@@ -30,2 +33,3 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
+     if (!first || !parent.isValid) return;
++    lobbyPopupBudget.force(id);
+     const moment = FIRST_YEAR_MOMENTS[id];
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index f5ed6229a..83ff065c9 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -5,2 +5,3 @@
+  */
++import { lobbyPopupBudget } from '../../../core/systems/LobbyAutoPopupBudget';
+ import { rebuildOnRotate } from '../../core/OrientationSceneReload';
+@@ -86,2 +87,5 @@ export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
+     // The modal queue opens it and puts it on top when its turn comes
++    const event = services().session.pendingSeasonEvent;
++    // 過季就沒了、又要玩家決定：一定出，照算名額
++    if (event) lobbyPopupBudget.force('seasonEvent');
+     ctx.seasonEventPopup?.tryOpen();
+@@ -148,2 +152,3 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
+     }
++    if (!lobbyPopupBudget.take('chronicle')) { fileSeasonDigest(ctx, null); return; }
+     chronicleCarry.pending = true;
+diff --git a/i18n-requests/first-year-popup-queue-1228b.json b/i18n-requests/first-year-popup-queue-1228b.json
+new file mode 100644
+index 000000000..26b4d4cd9
+--- /dev/null
++++ b/i18n-requests/first-year-popup-queue-1228b.json
+@@ -0,0 +1,10 @@
++{
++  "task": "first-year-popup-queue-1228b",
++  "requests": [
++    {"key": "story.first_year_meet.group_note", "zhTW": "每人交情 +10", "screen": "lobby", "maxWidth": 10, "note": "春末合併相遇頁小字"},
++    {"key": "story.first_year_meet.group_ok", "zhTW": "很高興認識各位", "screen": "lobby", "maxWidth": 10, "note": "春末合併相遇頁收下鈕"},
++    {"key": "ui.opening.showcase.heading_first_year", "zhTW": "六位少年，今年跟著你", "screen": "opening", "maxWidth": 14, "note": "新流程開場登場頁標題"},
++    {"key": "ui.opening.showcase.btn_first_year", "zhTW": "開始第一年", "screen": "opening", "maxWidth": 8, "note": "新流程開場登場頁按鈕"},
++    {"key": "ui.first_year.reward_quiet", "zhTW": "本次獎勵已入帳", "screen": "lobby", "maxWidth": 10, "note": "連跳超過上限時改出的提示"}
++  ]
++}
+diff --git a/tests/FirstYearPopupQueue.test.ts b/tests/FirstYearPopupQueue.test.ts
+new file mode 100644
+index 000000000..60b0d891c
+--- /dev/null
++++ b/tests/FirstYearPopupQueue.test.ts
+@@ -0,0 +1,73 @@
++/**
++ * 第一年進大廳連跳上限：六個最糟時點用名額表模擬數視窗（依 LobbyScene 呼叫順序；不含實機畫面）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { LOBBY_AUTO_POPUP_MAX, LobbyAutoPopupBudget } from '../assets/scripts/core/systems/LobbyAutoPopupBudget';
++import { EVENT_MODAL_STALL_MS, EventModalCoordinator } from '../assets/scripts/core/systems/EventModalCoordinator';
++import { youthMeetScreen } from '../assets/scripts/ui/coreux/YouthMeetLayout';
++
++/** [key, 一定要出] */
++type Ask = readonly [string, boolean?];
++
++function run(asks: readonly Ask[], on = true): string[] {
++    const budget = new LobbyAutoPopupBudget();
++    budget.begin(() => on);
++    return asks.filter(([key, must]) => (must ? (budget.force(key), true) : budget.take(key))).map(([key]) => key);
++}
++
++const MOMENTS: Record<string, readonly Ask[]> = {
++    opening: [['dailyJade'], ['dailySupply'], ['fun']],
++    springToSummer: [['youthMeets', true], ['story:a', true], ['seasonIncome'], ['spring'], ['fun']],
++    turbanWin: [['prisoner', true], ['epiphany', true], ['amiLetters'], ['turban'], ['fun'], ['dailyJade']],
++    reload: [['dailyJade'], ['loginMakeup'], ['dailySupply'], ['daily'], ['chronicle'], ['story:a'], ['fun']],
++    yearTurn: [['yearEnd', true], ['lordVisit', true], ['seasonEvent', true], ['yearReport', true]],
++    raidWin: [['prisoner', true], ['epiphany', true], ['story:zumao'], ['fun']],
++};
++
++export function createFirstYearPopupQueueSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearPopupQueue (第一年連跳上限)');
++
++    for (const name of Object.keys(MOMENTS)) {
++        suite.test(`${name}：非必要的窗不超過名額`, () => {
++            const asks = MOMENTS[name];
++            const shown = run(asks);
++            const musts = asks.filter(([, must]) => must).length;
++            assert.equals(shown.length <= Math.max(LOBBY_AUTO_POPUP_MAX, musts), true);
++        });
++    }
++
++    suite.test('沒開上限時照舊全出；同一個 key 只算一次', () => {
++        assert.equals(run(MOMENTS.reload, false).length, MOMENTS.reload.length);
++        assert.equals(run([['daily'], ['daily'], ['story:a'], ['fun']]).join(), 'daily,daily,story:a');
++    });
++
++    suite.test('排在別的窗後面的彈窗，算在場就不會被逾時收掉', () => {
++        let cancelled = 0;
++        const queue = new EventModalCoordinator<number>({
++            jobFor: () => ({ present: () => new Promise<void>(() => undefined), isShowing: () => true, cancel: () => { cancelled++; } }),
++        });
++        void queue.enqueue('story-card', 1, 1);
++        queue.tick(0);
++        queue.tick(EVENT_MODAL_STALL_MS * 3);
++        assert.equals(cancelled, 0);
++        const source = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/coreux/AmiLetterBag.ts'), 'utf8');
++        assert.equals(source.includes('!screen.active && screen.parent?.activeInHierarchy === true'), true);
++    });
++
++    suite.test('春末合併頁：六人都畫出來、不超出畫面、只有一顆鈕', () => {
++        const people = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, name: id }));
++        for (const [w, h] of [[1280, 720], [390, 844], [667, 375], [360, 800]]) {
++            const { frame, items } = youthMeetScreen(w, h, { title: 't', people, note: 'n', okLabel: 'ok' });
++            const boxes = items.filter((d) => d.k === 'head' || d.k === 'button') as Array<{ k: string; x: number; y: number; w: number; h: number }>;
++            assert.equals(boxes.filter((d) => d.k === 'head').length, 6);
++            assert.equals(boxes.filter((d) => d.k === 'button').length, 1);
++            assert.equals(boxes.every((d) => d.w > 0 && d.x >= 0 && d.y >= 0 && d.x + d.w <= frame.w && d.y + d.h <= frame.h), true);
++            const button = boxes.find((d) => d.k === 'button')!;
++            assert.equals(boxes.filter((d) => d.k === 'head').every((d) => d.y + d.h <= button.y), true);
++        }
++    });
++
++    return suite;
++}
