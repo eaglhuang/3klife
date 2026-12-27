@@ -1,0 +1,178 @@
+diff --git a/tests/InvasionFrequency.ts b/tests/InvasionFrequency.ts
+new file mode 100644
+index 0000000000..b2dc0cff54
+--- /dev/null
++++ b/tests/InvasionFrequency.ts
+@@ -0,0 +1,73 @@
++/**
++ * InvasionFrequency — 諸侯來攻頻率量測（總PM 20261228-0010 第 3 項）。只量不改；照 GameSession._tickRivals 的順序呼叫純函式。
++ * 交情是測試注入：每季結算前把所有勢力交情改成指定值。atWar=false 只看交情；atWar=true 模擬已宣戰（打過征伐後的狀態，現行程式沒有解除的路）。
++ * 諸侯決策層對玩家的宣戰另見 report：WorldLordSeason 把 playerRelation 固定 0，永遠不宣戰。
++ */
++import { advanceRivalSeason, applyEraShift, autoResolveBattle, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
++
++export const RELATIONS = [-100, -60, -40, -39, -20, -19, -10, 0, 1, 30, 80];
++const SQUAD = [1, 2, 3].map((i) => ({ name: 'g' + i, str: 70, int: 60, lea: 70 }));
++
++/** 規則上限：-20 以下一年 2 次、-19～0 一年 1 次、大於 0 不來 */
++export const yearCap = (rel: number): number => (rel <= -20 ? 2 : rel <= 0 ? 1 : 0);
++
++function seeded(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = Math.imul(a ^ (a >>> 15), 1 | a);
++        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++export interface FrequencyRow {
++    rel: number; atWar: boolean; troops: number; perYear: number; maxYear: number; overCapYears: number; years: number;
++    year1: number; backToBack: number; raids: number;
++}
++
++export function measureInvasions(rel: number, atWar: boolean, troops: number, seeds = 200, years = 10): FrequencyRow {
++    const row: FrequencyRow = { rel, atWar, troops, perYear: 0, maxYear: 0, overCapYears: 0, years: seeds * years, year1: 0, backToBack: 0, raids: 0 };
++    let total = 0;
++    for (let seed = 1; seed <= seeds; seed++) {
++        const random = seeded(seed * 7919);
++        let world = createRivalWorld();
++        let prev = false;
++        let inYear = 0;
++        for (let season = 0; season < years * 4; season++) {
++            world = { nations: world.nations.map((n) => ({ ...n, relation: rel, atWar })) };
++            const player = { troops, food: 2000, gold: 0, territories: 1 };
++            const tick = advanceRivalSeason(world, random, player);
++            world = tick.world;
++            for (const e of tick.events) world = autoResolveBattle(world, e.nationId, SQUAD, random).world;
++            world = applyEraShift(world, season, 1);
++            const after = resolveRivalPlayerEvents(world, season, { troops, food: 2000 }, random);
++            world = after.world;
++            if (after.foodLost > 0 || after.troopsLost > 0) row.raids++;
++            const n = tick.events.length;
++            total += n;
++            inYear += n;
++            if (season < 4) row.year1 += n;
++            if (n > 0 && prev) row.backToBack++;
++            prev = n > 0;
++            if (season % 4 === 3) {
++                row.maxYear = Math.max(row.maxYear, inYear);
++                if (inYear > yearCap(rel)) row.overCapYears++;
++                inYear = 0;
++            }
++        }
++    }
++    row.perYear = Math.round((total / row.years) * 100) / 100;
++    return row;
++}
++
++export function invasionTable(seeds = 200, years = 10): string {
++    const out = [`來攻量測 ${seeds} 種子 × ${years} 年（交情注入）`, '交情 交戰中 兵力 | 次/年 最多/年 超上限年% 第一年次/局 連兩季次/局 掠奪次/局'];
++    for (const troops of [1500, 5400]) for (const atWar of [false, true]) for (const rel of RELATIONS) {
++        const r = measureInvasions(rel, atWar, troops, seeds, years);
++        const per = (n: number) => (n / seeds).toFixed(2);
++        out.push(`${rel} ${atWar ? 'Y' : 'N'} ${troops} | ${r.perYear} ${r.maxYear} ${Math.round((r.overCapYears / r.years) * 100)}% ${per(r.year1)} ${per(r.backToBack)} ${per(r.raids)}`);
++    }
++    return out.join('\n') + '\n';
++}
+diff --git a/tests/TenYearPlay.test.ts b/tests/TenYearPlay.test.ts
+index d5b1f9fb4b..70c54dacf3 100644
+--- a/tests/TenYearPlay.test.ts
++++ b/tests/TenYearPlay.test.ts
+@@ -1,6 +1,7 @@
+ /**
+  * TenYearPlay — 從新存檔不開畫面一路玩（預設只跑 firstYearRework 開；TEN_FY_OFF=1 加跑關的那份）。流程與捷徑見 TenYearPlayDriver.ts。
+  *
++ * TEN_MAP=1：在子行程內打開大地圖總開關並記來攻（TEN_REL 注入交情、TEN_SEED 換種子）；頻率規則未實作，只印統計、不斷言。
+  * 預設只跑 1 年冒煙；TEN_YEAR=1 跑十年並印逐年表（TEN_YEARS 可改年數，例如 20 才看得到親生子嗣上陣）。
+  * 驅動放在子行程：它會換掉彈窗、亂數、時鐘與 services 單例，不能污染同一行程的其他套件。
+  */
+@@ -10,6 +11,7 @@ import { tmpdir } from 'os';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { yearTable } from './TenYearPlayReport';
++import { invasionTable } from './InvasionFrequency';
+ 
+ const FULL = process.env.TEN_YEAR === '1';
+ const YEARS = FULL ? Number(process.env.TEN_YEARS || 10) : 1;
+@@ -41,6 +43,11 @@ export function createTenYearPlaySuite(): TestSuite {
+         suite.test(`firstYearRework ${fy ? '開' : '關'}：${YEARS} 年走完，每季都能換季`, () => {
+             const r = play(fy);
+             if (FULL) process.stdout.write(yearTable(r));
++            if (process.env.TEN_MAP === '1') {
++                assert.isTrue(r.map?.on === true, '大地圖總開關沒打開');
++                process.stdout.write(`TEN_MAP 來攻 ${JSON.stringify(r.map.invasions.map((i: any) => `Y${i.y}S${i.s}:${i.kind}:${i.id}`))} 諸侯對玩家宣戰=${r.map.warsOnPlayer}\n`);
++                process.stdout.write(invasionTable());
++            }
+             assert.equals(null, r.stuck, String(r.stuck));
+             assert.equals(YEARS * 4, r.seasons.length);
+             assert.equals(YEARS + 1, r.reached.currentYear);
+diff --git a/tests/TenYearPlayDriver.ts b/tests/TenYearPlayDriver.ts
+index a60968001e..67956f13a5 100644
+--- a/tests/TenYearPlayDriver.ts
++++ b/tests/TenYearPlayDriver.ts
+@@ -38,7 +38,8 @@ function seeded(seed: number): () => number {
+ }
+ 
+ // 固定亂數與時鐘（要在任何遊戲模組載入前）
+-const rand = seeded(20261227);
++// TEN_SEED：換亂數種子（預設 20261227，行為同舊版）
++const rand = seeded(Number(process.env.TEN_SEED || 20261227));
+ Math.random = rand;
+ const RealDate = Date;
+ let tick = RealDate.UTC(2026, 11, 27, 0, 0, 0);
+@@ -67,6 +68,9 @@ export async function playTenYears(): Promise<any> {
+     const { isApiFail } = require('../assets/scripts/shared/api/ApiProtocol');
+ 
+     configureFirstYearFlow({ firstYearRework: FY });
++    // TEN_MAP=1：只在本測試行程打開大地圖總開關（正式資料檔仍是 false）
++    const MAP = process.env.TEN_MAP === '1';
++    if (MAP) require('../assets/resources/data/world-city-start-owner.v1.json').worldTableOn = true;
+     const zh = data('i18n/zh-TW');
+     const T = (k: string, ...a: string[]) => String(zh[k] ?? k).replace(/\{(\d)\}/g, (_m, i) => a[+i] ?? '');
+     const toasts: string[] = []; const modals: any[] = []; const launched: any[] = []; const events: string[] = [];
+@@ -99,6 +103,31 @@ export async function playTenYears(): Promise<any> {
+     session.setGeneralTemplates(generals);
+     session.configureFamily(familyConfig);
+ 
++    // TEN_MAP=1：記每次換季的來攻；TEN_REL=n 是測試注入（每季結算前把所有諸侯交情改成 n，不動 atWar）
++    const invasions: any[] = [];
++    let mapWarsOnPlayer = 0;
++    if (MAP) {
++        const REL = process.env.TEN_REL;
++        const tickRivals = session._tickRivals.bind(session);
++        session._tickRivals = () => {
++            if (REL !== undefined && REL !== '') session._rivals = { ...session.rivals, nations: session.rivals.nations.map((n: any) => ({ ...n, relation: Number(REL) })) };
++            const { currentYear: y, currentSeason: q } = session.gameTime;
++            const before = session.rivals.nations.map((n: any) => ({ id: n.id, relation: n.relation, atWar: n.atWar }));
++            const notices = session._rivalNotices.length;
++            const battles = tickRivals();
++            // autoResolveBattle 打完會把該勢力記成交戰，逐一比對來攻名單用事件
++            for (const e of lastAttacks.splice(0)) invasions.push({ y, s: q, kind: 'attack', ...before.find((n: any) => n.id === e.nationId) });
++            for (const t of session._rivalNotices.slice(notices)) if (/入侵邊境/.test(t)) invasions.push({ y, s: q, kind: 'raid', id: 'raider', text: t });
++            mapWarsOnPlayer += session.peekLordWorldEvents().filter((e: any) => e.kind === 'warDeclared' && e.targetLordId === 'player').length;
++            return battles;
++        };
++    }
++    const lastAttacks: any[] = [];
++    if (MAP) {
++        const emit = session._emit.bind(session);
++        session._emit = (n: string, d: any) => { if (d?.events?.[0]?.playerWon !== undefined) lastAttacks.push(...d.events); return emit(n, d); };
++    }
++
+     // ── 開新檔：開場面板流程 ──
+     const f = fixture(true, true, session);
+     session.setRandomSource(seeded(7));
+@@ -554,7 +583,9 @@ export async function playTenYears(): Promise<any> {
+     } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
+ 
+     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
+-    return { heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
++    const map = MAP ? { on: require('../assets/scripts/core/world/CityStartOwners').worldTableOn(), invasions, warsOnPlayer: mapWarsOnPlayer, lordWars: session.peekLordWorldWars().length, rel: process.env.TEN_REL || null } : undefined;
++
++    return { map, heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
+ }
+ 
+ if (require.main === module) {
