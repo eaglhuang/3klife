@@ -51,8 +51,11 @@ import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
-import type { ThrowContext, ThrowDrop, ThrowSubject } from '../../../core/life/throw/LifeThrow';
-import { buildThrowRelation } from '../../../core/life/throw/LifeThrowOutcome';
+import type { ThrowContext, ThrowDrop, ThrowInput, ThrowSubject } from '../../../core/life/throw/LifeThrow';
+import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite } from '../../../core/life/throw/LifeThrowOutcome';
+import { checkThrowDuel, throwDuelRemaining, THROW_DUEL_BLOCK_KEYS } from '../../../core/life/duel/DuelThrowInvite';
+import { showConfirmModal } from '../../components/ConfirmModal';
+import { LIFE_DUEL_FALLBACK } from './LifeDuelInviteText';
 import { isLightInjured, lifeThrowSaveOf } from '../../../core/life/throw/LifeThrowSave';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
@@ -4245,7 +4248,8 @@ export class LifeProtoScene extends Component {
             sceneId: drop.kind === 'place' ? drop.sceneId : undefined,
         };
         const rng = createLifeRngFor(realId, season, absSlot, `throw${save.ledger.throwsToday}`);
-        const result = resolveThrow({ subject: this.throwSubjectOf(a), drop, ctx }, ledger, rng);
+        const input: ThrowInput = { subject: this.throwSubjectOf(a), drop, ctx };
+        const result = resolveThrow(input, ledger, rng);
 
         if (!result.ok) {
             if (result.reason === 'cancel' || !result.reason) return false;
@@ -4281,7 +4285,51 @@ export class LifeProtoScene extends Component {
         if (target) this.flashActor(target);
         const left = throwsRemaining(realId, ledger);
         services().event.emit('SHOW_TOAST', { message: this.tr('life.throw.remain', '今天還能丟 {0} 次', String(left)), duration: 2.0 });
+        const duel = summarizeThrow(result, input).duel;
+        if (duel) this.offerThrowDuel(a, duel, realId, season);
         return true;
+    }
+
+    /** 真實年齡（與丟擲主體同源）；讀不到記 0，會被資格檢查當未成年擋下 */
+    private ageOfReal(realId: string): number {
+        const session = services().session;
+        const g = session.roster.find((r) => r.id === realId);
+        return session.actualAgeOf(realId) ?? g?.age ?? 0;
+    }
+
+    /** 丟擲抽到單挑類事件：資格不過就給反應（toast）；過了跳確認框，可取消（確認後的結算另接） */
+    private offerThrowDuel(a: Actor, duel: ThrowDuelInvite, realId: string, season: number): void {
+        const opp = duel.opponent === 'target'
+            ? this.actors.find((t) => t.id === duel.opponentId)
+            : this.actors.find((t) => t !== a && t.arrived && t.view.root.active && t.sceneId === a.sceneId);
+        const say = (msg: string): void => { services().event.emit('SHOW_TOAST', { message: msg, duration: 2.5 }); };
+        if (!opp || !opp.arrived) { say(this.tr('life.duel.block.none', LIFE_DUEL_FALLBACK['life.duel.block.none'])); return; }
+        const oppReal = this.realIdOfActor(opp.id);
+        const save = services().session.lifeThrow;
+        const check = checkThrowDuel({
+            save, season, mode: duel.mode, atArena: duel.atArena,
+            inviterAge: this.ageOfReal(realId), targetId: oppReal, targetAge: this.ageOfReal(oppReal),
+        });
+        if (!check.ok) {
+            const reason = check.reason ?? 'unavailable';
+            const key = THROW_DUEL_BLOCK_KEYS[reason];
+            say(`${this.nameOf(a.id)}：${this.tr(key, LIFE_DUEL_FALLBACK[key])}`);
+            return;
+        }
+        const left = String(throwDuelRemaining(save, oppReal, season));
+        const serious = duel.mode === 'serious';
+        const body = serious
+            ? this.tr('life.duel.invite.serious', LIFE_DUEL_FALLBACK['life.duel.invite.serious'], left)
+            : this.tr('life.duel.invite.friendly', LIFE_DUEL_FALLBACK['life.duel.invite.friendly'], left);
+        showConfirmModal(this.node, {
+            key: 'life.duel.invite',
+            title: this.tr('life.duel.invite.title', LIFE_DUEL_FALLBACK['life.duel.invite.title']),
+            body,
+            buttons: [
+                { label: this.tr('ui.cancel', '取消') },
+                { label: this.tr('ui.confirm', '確認'), primary: true, onClick: () => { /* 步驟 B：單挑結算與演出 */ } },
+            ],
+        });
     }
 
     /** 丟擲規則用的主體資料（年齡、性別、輕傷）；讀不到的年齡記 0，會被規則當未成年擋下 */

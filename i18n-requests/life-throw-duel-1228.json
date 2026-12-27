@@ -1,0 +1,75 @@
+{
+  "task": "1228 丟擲單挑接到畫面：確認框、資格不過反應、輕傷提示",
+  "requests": [
+    {
+      "key": "life.duel.invite.title",
+      "zhTW": "要單挑嗎？",
+      "screen": "大街丟擲抽到單挑邀約的確認框標題",
+      "maxWidth": 320,
+      "note": "確認框標題；確認與取消用既有 ui.confirm／ui.cancel"
+    },
+    {
+      "key": "life.duel.invite.serious",
+      "zhTW": "認真單挑，輸了可能要休息一季。本季還能跟他單挑 {0} 次。",
+      "screen": "大街丟擲單挑確認框內文（認真單挑）",
+      "maxWidth": 560,
+      "note": "{0}＝本季剩餘次數"
+    },
+    {
+      "key": "life.duel.invite.friendly",
+      "zhTW": "點到為止，不會受傷。本季還能跟他切磋 {0} 次。",
+      "screen": "大街丟擲單挑確認框內文（點到為止）",
+      "maxWidth": 560,
+      "note": "{0}＝本季剩餘次數"
+    },
+    {
+      "key": "life.duel.injury.restHint",
+      "zhTW": "{0}輕傷，休養一季就會好。",
+      "screen": "大街單挑結果提示（輕傷）",
+      "maxWidth": 560,
+      "note": "{0}＝武將名；不寫診所等做不到的提示"
+    },
+    {
+      "key": "life.duel.block.underage",
+      "zhTW": "還不到能單挑的年紀。",
+      "screen": "大街丟擲單挑邀約被擋（未成年）的反應 toast",
+      "maxWidth": 480,
+      "note": "資格不過的反應"
+    },
+    {
+      "key": "life.duel.block.quarterCap",
+      "zhTW": "本季跟他已經單挑夠多次了。",
+      "screen": "大街丟擲單挑邀約被擋（本季次數用完）的反應 toast",
+      "maxWidth": 480,
+      "note": "資格不過的反應"
+    },
+    {
+      "key": "life.duel.block.severeInjured",
+      "zhTW": "傷還沒好，這季上不了場。",
+      "screen": "大街丟擲單挑邀約被擋（重傷）的反應 toast",
+      "maxWidth": 480,
+      "note": "資格不過的反應"
+    },
+    {
+      "key": "life.duel.block.unavailable",
+      "zhTW": "現在抽不出身。",
+      "screen": "大街丟擲單挑邀約被擋（出征或不在場）的反應 toast",
+      "maxWidth": 480,
+      "note": "資格不過的反應"
+    },
+    {
+      "key": "life.duel.block.generic",
+      "zhTW": "現在沒辦法單挑。",
+      "screen": "大街丟擲單挑邀約被擋（其他原因）的反應 toast",
+      "maxWidth": 480,
+      "note": "資格不過的反應"
+    },
+    {
+      "key": "life.duel.block.none",
+      "zhTW": "附近沒有可以單挑的人。",
+      "screen": "大街丟擲單挑找不到對象的反應 toast",
+      "maxWidth": 480,
+      "note": "找不到對手"
+    }
+  ]
+}
