@@ -32,7 +32,7 @@ import {
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
-import { SqlBStateStore } from './BStateStore';
+import { KEEP_WHEN_ABSENT, SqlBStateStore } from './BStateStore';
 import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
@@ -116,6 +116,8 @@ export class PlayerAuthority extends DurableObject<Env> {
     commandPolicy: CommandPolicy = { ...DEFAULT_COMMAND_POLICY };
     /** /commands 的重演政策（SRV-01 第 4.1 節） */
     replayPolicy: ReplayPolicy = { ...DEFAULT_REPLAY_POLICY };
+    /** 存檔缺席時保留伺服器那份的分片（PROG-2-12712；測試可換） */
+    keepWhenAbsent: readonly string[] = KEEP_WHEN_ABSENT;
     /** 台詞每日配額與全域預算（Q-SRV-41 待定，暫定值；SRV-04 第 5 章） */
     dialoguePolicy: DialoguePolicy = { ...DEFAULT_DIALOGUE_POLICY };
     /** 排行審核區政策 */
@@ -635,7 +637,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         const bstate = new SqlBStateStore(this.ctx.storage.sql);
         const raw = row ? JSON.parse(row.body) as unknown : null;
         // owned 分片以伺服器為準組回（SRV-14 第 5.6 節）；換裝置拿到伺服器認可的進度
-        const snapshot = raw && typeof raw === 'object' && !Array.isArray(raw) ? bstate.mergeOwned(raw as Record<string, unknown>) : raw;
+        const snapshot = raw && typeof raw === 'object' && !Array.isArray(raw) ? bstate.mergeKept(bstate.mergeOwned(raw as Record<string, unknown>), this.keepWhenAbsent) : raw;
         return this.okResult(req.reqId, {
             snapshot,
             anchorHash: row ? row.body_hash : null,
@@ -676,7 +678,7 @@ export class PlayerAuthority extends DurableObject<Env> {
         this.ctx.storage.transactionSync(() => {
             archived = new SqlSaveStore(this.ctx.storage.sql).insert(rev, text, hash, now);
             this.setMeta('save_rev', String(rev));
-            applied = bstate.apply(snapshot as Record<string, unknown>, ackSeq, RULE_VER, now);
+            applied = bstate.apply(snapshot as Record<string, unknown>, ackSeq, RULE_VER, now, this.keepWhenAbsent);
             const { anomalies: _anomalies, ...summary } = applied;
             out = this.okResult<SaveFullResponse>(req.reqId, { hash, saveRev: rev, bstate: summary }, now, rev, this.metaInt('a_rev'));
             this.ctx.storage.sql.exec(
