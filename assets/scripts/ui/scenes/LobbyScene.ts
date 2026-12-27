@@ -393,7 +393,8 @@ import { RED_FACE_SHOW_MAX_ROWS, RedFaceGalleryController, RedFaceShowcaseContro
 import { GACHA_NODES, GACHA_POOL_INDEX, GACHA_POOLS, GachaPoolDef, RED_FACE_SECTION_ROW_BUTTON } from '../core/GachaScreenNodes';
 import { LocalGachaApi } from '../../core/gacha/LocalGachaApi';
 import { migrateLegacyPity } from '../../core/gacha/GachaPityMigration';
-import { gachaRewardEnabled } from '../../core/gacha/GachaRewardFlag';
+import { PREVIEW } from 'cc/env';
+import { gachaRewardEnabled, limitedHardPityEnabled } from '../../core/gacha/GachaRewardFlag';
 import { RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import { supportCardItemMembers } from '../../core/gacha/SupportCardGachaView';
 import { buildRateTableRows } from '../../core/gacha/GachaRateTable';
@@ -3588,6 +3589,7 @@ export class LobbyScene extends Component {
         this._localGachaService.setLimitedPoolWindows([...parseLimitedPoolWindows(raw), ...expandLimitedPoolRotations(parseLimitedPoolRotations(raw), Date.now())]);
         // 限定池機率由排程檔 rates 提供（12/11 裁決）；不合法時退回共用名將池機率
         this._localGachaService.setLimitedPoolRates(parseLimitedPoolRates(raw));
+        this._localGachaService.setLimitedHardPity(limitedHardPityEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search));
     }
 
     /** 教官支援卡目錄（mentor-support-cards.json）：只讀一次；讀取失敗視為空目錄，不擋培育 */
@@ -11431,7 +11433,7 @@ export class LobbyScene extends Component {
         if (!dto) { this._showToast(services().i18n.tr('ui.lobby.toast.pool_closed', '這個卡池目前未開放。')); return; }
         const rows = buildPoolDetailRows(dto, wallet);
         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
-        const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
+        const view = await (api as LocalGachaApi).rateView(pool.poolId);
         const tally = view ? await services().api.query<{ tallies?: Array<{ creditEvery: number }> }>('reward.pity', { poolId: pool.poolId }) : null;
         const every = tally && tally.ok === true ? tally.result.tallies?.[0]?.creditEvery : undefined;
         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args), every));

@@ -8,7 +8,7 @@ import { buildGachaSyncRecord } from '../systems/GachaSyncRecord';
 import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolRates, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
 import type { GachaCurrencyType } from '../systems/GachaCurrency';
 import { checkWalletBalance, formatInsufficientMessage, QA_STARTER_GACHA_WALLET, STARTER_GACHA_WALLET } from './GachaWalletRules';
-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
+import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, GACHA_SMALL_PITY_INTERVAL, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
 import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
 import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
 import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
@@ -394,6 +394,18 @@ export class LocalGachaService {
         return this._limitedWindows.find((w) => w.poolId === poolId && isLimitedPoolOpen(w, nowMs)) ?? null;
     }
 
+    private _limitedHardPity = false;
+
+    /** 單機限定池 SSR 天井開關（預設關） */
+    public setLimitedHardPity(on: boolean): void {
+        this._limitedHardPity = on;
+    }
+
+    /** 本池此刻生效的 SSR 天井抽數；沒開或不是限定池回 undefined */
+    public limitedSsrHardAtOf(poolId: string): number | undefined {
+        return this._limitedHardPity && this._limitedWindows.some((window) => window.poolId === poolId) ? GACHA_SMALL_PITY_INTERVAL : undefined;
+    }
+
     /** 舊保底表（遷移到 reward.pity 時讀；GCH-R5） */
     public readPityBook(): GachaPityBook {
         return this._pityBookOf();
@@ -538,7 +550,7 @@ export class LocalGachaService {
         const results: LocalGachaResultEntry[] = [];
         const pickedThisRun = new Set<GeneralConfig>();
         for (let index = 0; index < drawCount; index++) {
-            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
+            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun, this.limitedSsrHardAtOf(request.poolId));
             pity = drawn.nextPity;
             const picked = drawn.item;
             pickedThisRun.add(picked);

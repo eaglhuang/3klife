@@ -9,8 +9,11 @@ import type { GeneralConfig } from '../models/GeneralUnit';
 import type { GachaSystem } from '../systems/GachaSystem';
 import type { LocalGachaResultEntry, LocalGachaService } from '../services/LocalGachaService';
 import { GACHA_MENTOR_RARITY_RATES } from '../systems/GachaDraw';
+import { inferRarityTier } from './GachaRarity';
+import { localLimitedRateView, withFocusInRateView } from './GachaRateTable';
+import type { RewardPoolView } from '../../shared/api/ApiCommands';
 import {
-    gachaPityOf, gachaRatesOf, pickPullCurrency,
+    gachaPityOf, gachaRatesOf, pickPullCurrency, type GachaPityDto,
     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
     type GachaPoolDto, type GachaPullItemDto, type GachaPullRequestDto, type GachaPullResponseDto, type GachaRarityId, type GachaWalletDto,
 } from './GachaApi';
@@ -21,6 +24,11 @@ export const GACHA_SMALL_PITY = 50;
 export const GACHA_DESTINY_MAX = 200;
 /** 限定池 SSR 中焦點武將占比（規格：SSR 70% 從 Up 抽） */
 export const GACHA_UP_SHARE_SSR = 0.7;
+
+/** 開了 SSR 天井時，進度是距上一張 SSR 的抽數（舊存檔超過上限顯示 49/50：下一抽必出） */
+function withHardPityMeter(dto: GachaPityDto, hardAt: number | undefined, sinceSsr: number): GachaPityDto {
+    return hardAt === undefined ? dto : { ...dto, current: Math.min(hardAt - 1, Math.max(0, sinceSsr)) };
+}
 
 export interface LocalGachaApiDeps {
     system: GachaSystem;
@@ -59,7 +67,8 @@ export class LocalGachaApi implements GachaApi {
             const rewardView = await this._rewardPort(pool.poolId)?.view(pool.poolId) ?? null;
             const upShowcase = rewardView?.upEntryIds.map((id) => this._deps.showcaseOfUp?.(id) ?? null).find((id) => !!id) ?? null;
             const pityNow = rewardView ? await this._pityOfNextPull(this._rewardPort(pool.poolId)!, pool, wallet) : null;
-            const legacyPity = gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
+            const legacyPity = withHardPityMeter(gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
+                this._deps.service.limitedSsrHardAtOf?.(pool.poolId), pity.pullCount - pity.lastSsrPull);
             result.push({
                 key: pool.key, poolId: pool.poolId, theme: pool.theme, name: pool.name, sub: pool.sub, badge: pool.badge,
                 series: pool.series, brief: pool.brief,
@@ -74,10 +83,21 @@ export class LocalGachaApi implements GachaApi {
                 rates: rewardView && featured.length === 0 ? rewardView.rates : gachaRatesOf(rates as Record<GachaRarityId, number>, GACHA_UP_SHARE_SSR, featured.length > 0),
                 pities: rewardView?.pities,
                 showcaseIsUp: !featured[0] && !!upShowcase,
-                pity: pityNow ? { ...legacyPity, current: pityNow.current, max: pityNow.max } : legacyPity,
+                pity: await this._destinyFromShop(rewardView ? this._rewardPort(pool.poolId) : null, pool,
+                    pityNow ? { ...legacyPity, current: pityNow.current, max: pityNow.max } : legacyPity),
             });
         }
         return result;
+    }
+
+    /**
+     * 天命值的真值是天命商店用的獎池累計（兌換扣的也是它）；舊保底表不會因獎池抽卡前進。
+     * 只換名將池與限定池（會開天命商店的獎池）；沒走獎池的照舊
+     */
+    private async _destinyFromShop<T extends { destinyCurrent: number; destinyMax: number }>(port: RewardGachaPort | null, pool: GachaMainPoolConfig, pity: T): Promise<T> {
+        if (!port || (pool.key !== 'general' && pool.key !== 'limited')) return pity;
+        const tally = await port.tally(pool.poolId);
+        return tally ? { ...pity, destinyCurrent: Math.max(0, pity.destinyMax - tally.toNext) } : pity;
     }
 
     /** 畫面的 SSR 保底數：取下一抽實際會扣的貨幣那個獎池；什麼都付不起時取離硬保底最近的（只影響顯示） */
@@ -132,7 +152,7 @@ export class LocalGachaApi implements GachaApi {
                 return {
                     ok: true, requestId, poolId, currency: out.currency, spent: out.spent, wallet,
                     items: out.results.map((r) => ({ generalId: r.general.id, name: r.general.name, rarity: RARITY[r.rarityTier] ?? 'R', isFeatured: featuredIds.has(r.general.id) })),
-                    pity: view?.pity ? { ...legacy, current: view.pity.current, max: view.pity.max } : legacy,
+                    pity: await this._destinyFromShop(port, pool, view?.pity ? { ...legacy, current: view.pity.current, max: view.pity.max } : legacy),
                 };
             } catch (error) {
                 const text = error instanceof Error ? error.message : String(error);
@@ -164,7 +184,8 @@ export class LocalGachaApi implements GachaApi {
             currency: spentEntry?.c ?? (results[0]?.currencyKey as GachaCurrencyId) ?? pick.currency,
             spent: spentEntry?.d ?? 0,
             items, wallet,
-            pity: gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
+            pity: withHardPityMeter(gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
+                this._deps.service.limitedSsrHardAtOf?.(pool.poolId), pity.pullCount - pity.lastSsrPull),
         };
     }
 
@@ -177,6 +198,28 @@ export class LocalGachaApi implements GachaApi {
             }
         }
         return { total: data.total, entries };
+    }
+
+    /** 機率表視圖：限定池沒接伺服器時照舊引擎列，接伺服器時把本期焦點標成 UP；其他池照獎池 */
+    public async rateView(poolId: string): Promise<RewardPoolView | null> {
+        if (!this._isLimited(poolId)) return await this._deps.reward?.()?.disclosure(poolId) ?? null;
+        const featured = this._deps.service.getOpenLimitedWindow(poolId, this._now())?.featuredGeneralIds ?? [];
+        const port = this._rewardPort(poolId);
+        if (port) {
+            const view = await port.disclosure(poolId);
+            return view ? withFocusInRateView(view, featured) : null;
+        }
+        const state = this._deps.service.getPoolPityState(poolId);
+        return localLimitedRateView({
+            poolId,
+            entries: this._deps.candidates(poolId).map((g) => ({ id: g.id, tier: RARITY[inferRarityTier(g)] ?? 'R' })),
+            featuredIds: featured,
+            rates: this._deps.service.ratesOf(poolId),
+            pullCount: state.pullCount,
+            sinceSsr: state.pullCount - state.lastSsrPull,
+            srEvery: GACHA_SMALL_PITY,
+            ssrHardAt: this._deps.service.limitedSsrHardAtOf?.(poolId),
+        });
     }
 
     /** 這個池此刻是否走共通 API（旗標開啟且獎池已載入）；否則 null */

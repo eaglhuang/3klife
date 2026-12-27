@@ -21,3 +21,11 @@ export function gachaRewardEnabled(search: string | null | undefined, stored?: s
     if (fromUrl !== null) return fromUrl;
     return parse(stored) ?? true;
 }
+
+/**
+ * 單機限定池第 50 抽必出 SSR（天井）旗標：預設關，使用者點頭才開。
+ * 網址 ?limitedPity=1 只給預覽模式試用；公開版一律忽略。core 不依賴 cc，PREVIEW 由呼叫端傳入
+ */
+export function limitedHardPityEnabled(isPreview: boolean, search: string | null | undefined): boolean {
+    return isPreview === true && /(?:^|[?&])limitedPity=1(?:&|$)/.test(search ?? '');
+}

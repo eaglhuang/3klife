@@ -134,6 +134,8 @@ export function drawGeneralOnce<T>(
     rates: Readonly<Record<GachaRarity, number>> = GACHA_RARITY_RATES,
     /** 同一輪已抽到的項目：該桶還有沒抽過的就不再重複（十連不重複） */
     exclude?: ReadonlySet<T>,
+    /** 給了就啟用 SSR 天井：距上一張 SSR 的第 N 抽必出 SSR（預設不給＝行為不變） */
+    ssrHardAt?: number,
 ): GachaDrawResult<T> {
     const current = normalizeGachaPity(pity);
     const nextPity: GachaPityState = { ...current, pullCount: current.pullCount + 1 };
@@ -141,6 +143,11 @@ export function drawGeneralOnce<T>(
     let pityApplied = false;
     if (rarity === 'R' && nextPity.pullCount % GACHA_SMALL_PITY_INTERVAL === 0) {
         rarity = 'SR';
+        pityApplied = true;
+    }
+    // 稀有度已擲過才覆蓋：亂數用量與沒開天井時相同，直到天井真的觸發
+    if (ssrHardAt !== undefined && rarity !== 'SSR' && nextPity.pullCount - (current.lastSsrPull ?? 0) >= ssrHardAt) {
+        rarity = 'SSR';
         pityApplied = true;
     }
 
