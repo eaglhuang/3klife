@@ -1,0 +1,163 @@
+diff --git a/assets/scripts/battle/views/BoardRenderer.ts b/assets/scripts/battle/views/BoardRenderer.ts
+index 61b67dc57..8cef28ec0 100644
+--- a/assets/scripts/battle/views/BoardRenderer.ts
++++ b/assets/scripts/battle/views/BoardRenderer.ts
+@@ -15,6 +15,8 @@ import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
+ import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
+ import { scheduleDeferredMaterialRelease } from '../shared/DeferredMaterialRelease';
+ import { VfxAssetRefTracker } from '../shared/VfxAssetRefTracker';
++import { services } from '../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
+ const { ccclass, property } = _decorator;
+ 
+ /** 地形循環材質的基礎脈動參數（x, amp, z, w）；amp 會依「減少動態」偏好歸 0。 */
+@@ -163,6 +165,9 @@ export class BoardRenderer extends Component {
+     private unsubReduceMotion: (() => void) | null = null;
+     /** 本實例從 resources／vfx_core 取得的 EffectAsset、Texture2D 引用（onDestroy 時 decRef 配對） */
+     private readonly vfxRefs = new VfxAssetRefTracker<EffectAsset | Texture2D>();
++    /** 水面大圖（約 16MB）走資源範圍借用，離場整個歸還；水攻才會開 */
++    private waterRes: ResourceScope | null = null;
++    private waterResClosed = false;
+ 
+     onLoad() {
+         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
+@@ -194,8 +199,24 @@ export class BoardRenderer extends Component {
+         this.boardRoot = null;
+         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
+         this.ownedCellMaterials.clear();
++        // 水波材質不在 ownedCellMaterials（重建棋盤時要沿用），離場時一起銷毀
++        for (const material of [this.floodRippleFillMaterial, this.floodRippleAccentFillMaterial]) {
++            if (material) this.staleCellMaterials.push(material);
++        }
++        this.floodRippleFillMaterial = null;
++        this.floodRippleAccentFillMaterial = null;
+         this.releaseStaleCellMaterials();
+         this.vfxRefs.close();
++        this.releaseWaterTexture();
++    }
++
++    /** 排在材質之後：材質銷毀了才放它引用的貼圖 */
++    private releaseWaterTexture(): void {
++        this.waterResClosed = true;
++        const scope = this.waterRes;
++        this.waterRes = null;
++        if (!scope) return;
++        scheduleDeferredMaterialRelease([{ destroy: () => { scope.dispose(); return true; } }], director, Director.EVENT_AFTER_DRAW);
+     }
+ 
+     /** 把待釋放材質交給延後一幀的釋放器（換場、元件銷毀皆適用）。 */
+@@ -247,6 +268,9 @@ export class BoardRenderer extends Component {
+         this.loadFloodRippleMaterial()
+             .then((materials) => {
+                 if (!this.node?.isValid || !materials) {
++                    // 載完元件已經走了：沒人會用，直接銷毀
++                    materials?.base.destroy();
++                    materials?.accent.destroy();
+                     this.floodRippleLoadRequested = false;
+                     return;
+                 }
+@@ -747,12 +771,11 @@ export class BoardRenderer extends Component {
+     }
+ 
+     private loadResourceTexture(texturePath: string): Promise<Texture2D | null> {
++        // 等分包時元件已經走了：不再開新範圍
++        if (this.waterResClosed) return Promise.resolve(null);
++        const scope = this.waterRes ??= services().resource.scope('BoardWater');
+         return new Promise((resolve) => {
+-            resources.load(`${texturePath}/texture`, Texture2D, (err, texture) => {
+-                if (!err && texture) {
+-                    resolve(this.vfxRefs.acquire(texture));
+-                    return;
+-                }
++            const fallback = (): void => {
+                 resources.load(texturePath, ImageAsset, (fallbackErr, imageAsset) => {
+                     if (fallbackErr || !imageAsset) {
+                         resolve(null);
+@@ -762,7 +785,8 @@ export class BoardRenderer extends Component {
+                     fallbackTexture.image = imageAsset;
+                     resolve(fallbackTexture);
+                 });
+-            });
++            };
++            scope.load<Texture2D>(texturePath, 'texture').then((lease) => resolve(lease?.asset ?? null), fallback);
+         });
+     }
+ 
+diff --git a/tests/BoardWaterTextureRelease.test.ts b/tests/BoardWaterTextureRelease.test.ts
+new file mode 100644
+index 000000000..9fd577361
+--- /dev/null
++++ b/tests/BoardWaterTextureRelease.test.ts
+@@ -0,0 +1,72 @@
++// @spec-source → 資源盤點：水攻水面圖約 16MB 打完一場不放
++import { assert, TestSuite } from './TestRunner';
++
++export function createBoardWaterTextureReleaseSuite(): TestSuite {
++    const suite = new TestSuite('水攻水面圖借還');
++
++    /** 假範圍＋假 director：AFTER_DRAW 由測試手動推 */
++    const rig = () => {
++        const cc = require('cc');
++        const services = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const BoardRenderer = require('../assets/scripts/battle/views/BoardRenderer').BoardRenderer;
++        const saved = { resource: Object.getOwnPropertyDescriptor(services, 'resource'), director: cc.director, Director: cc.Director };
++        const frames: Array<() => void> = [];
++        const log: string[] = [];
++        cc.director = { on: (_e: string, f: () => void) => frames.push(f), off: (_e: string, f: () => void) => frames.splice(frames.indexOf(f), 1) };
++        cc.Director = { EVENT_AFTER_DRAW: 'after-draw' };
++        const scope = { load: async (path: string, kind: string) => { log.push(`load ${path} ${kind}`); return { asset: 'tex' }; }, dispose: () => log.push('dispose') };
++        Object.defineProperty(services, 'resource', { configurable: true, value: { scope: () => { log.push('scope'); return scope; } } });
++        const board = Object.create(BoardRenderer.prototype) as any;
++        board.waterRes = null;
++        board.waterResClosed = false;
++        return {
++            board, log,
++            draw: () => frames.slice().forEach((f) => f()),
++            done: () => {
++                cc.director = saved.director; cc.Director = saved.Director;
++                if (saved.resource) Object.defineProperty(services, 'resource', saved.resource); else delete (services as any).resource;
++            },
++        };
++    };
++
++    suite.test('借一次、離場後隔一幀才歸還', async () => {
++        const r = rig();
++        try {
++            assert.equals('tex', await r.board.loadResourceTexture('textures/bg_water'));
++            r.board.releaseWaterTexture();
++            r.draw();
++            assert.equals('scope,load textures/bg_water texture', r.log.join(), '下一幀材質還可能在畫');
++            r.draw();
++            r.draw();
++            assert.equals('scope,load textures/bg_water texture,dispose', r.log.join());
++        } finally { r.done(); }
++    });
++
++    suite.test('離場後才輪到載圖：不再開範圍', async () => {
++        const r = rig();
++        try {
++            r.board.releaseWaterTexture();
++            assert.equals(null, await r.board.loadResourceTexture('textures/bg_water'));
++            assert.equals('', r.log.join());
++        } finally { r.done(); }
++    });
++
++    suite.test('離場：兩個水波材質跟著銷毀，且排在貼圖歸還前面', () => {
++        const r = rig();
++        try {
++            const material = (name: string) => ({ isValid: true, destroy: () => r.log.push(name) });
++            Object.assign(r.board, {
++                unsubReduceMotion: null, unschedule: () => undefined, clearActiveImpactFx: () => undefined,
++                tileBuffFxViews: new Map(), cellNodes: new Map(), boardRoot: null, ownedCellMaterials: new Set(), staleCellMaterials: [],
++                floodRippleFillMaterial: material('base'), floodRippleAccentFillMaterial: material('accent'),
++                vfxRefs: { close: () => undefined }, waterRes: { dispose: () => r.log.push('dispose') },
++            });
++            r.board.onDestroy();
++            r.draw();
++            r.draw();
++            assert.equals('base,accent,dispose', r.log.join());
++        } finally { r.done(); }
++    });
++
++    return suite;
++}
