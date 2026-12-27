@@ -1,0 +1,40 @@
+{
+  "task": "PROG-first-year-autumn-gate-1228b",
+  "requests": [
+    {
+      "key": "story.first_year.autumn_gate.title",
+      "zhTW": "黃巾還在城外",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "秋天換季被擋的提示標題"
+    },
+    {
+      "key": "story.first_year.autumn_gate.body",
+      "zhTW": "打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "秋天換季被擋的說明"
+    },
+    {
+      "key": "story.first_year.autumn_gate.fast_forward",
+      "zhTW": "城郊黃巾還沒打贏，打贏才能進入冬天",
+      "screen": "toast",
+      "maxWidth": 40,
+      "note": "快轉停下原因"
+    },
+    {
+      "key": "story.first_year.season_gate.go",
+      "zhTW": "前往",
+      "screen": "lobby-confirm",
+      "maxWidth": 40,
+      "note": "換季被擋時直接開打（秋、冬共用）"
+    },
+    {
+      "key": "battle.log.season_gate_free_retry",
+      "zhTW": "這一仗輸了不扣任何東西，可以馬上再打",
+      "screen": "battle-result",
+      "maxWidth": 40,
+      "note": "劇情關敗北明細"
+    }
+  ]
+}

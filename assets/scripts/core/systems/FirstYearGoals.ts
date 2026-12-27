@@ -5,11 +5,11 @@
  * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
  * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
  */
-import { firstYearFlowConfig } from './FirstYearFlow';
+import { FIRST_YEAR_STORY_STAGE_ID, firstYearFlowConfig } from './FirstYearFlow';
 import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
 
-/** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關）；「守住城外」只認它 */
-export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
+/** 「守住城外」只認秋季黃巾劇情關（定義在 FirstYearFlow） */
+export { FIRST_YEAR_STORY_STAGE_ID };
 
 /** 冬季黃巾殘部小夜襲劇情關（關卡本身另一支做）；打完由祖茂託付孩子，這裡只認通關紀錄 */
 export const FIRST_YEAR_RAID_STAGE_ID = 'first-year-winter-raid';

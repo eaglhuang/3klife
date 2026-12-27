@@ -46,7 +46,7 @@ import { PLAYER_DECK_MAX_SIZE, toggleDeckCard } from '../../core/services/Player
 import { judgeTallies, type TallyMatch, type TallyMatchField } from '../../core/systems/TallyMatchup';
 import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
-import type { DeployCheck } from '../../core/systems/BattleRoster';
+import { SORTIE_MIN_AGE, type DeployCheck } from '../../core/systems/BattleRoster';
 import { sortieSkillHintOf } from './SortieSkillHint';
 import { deputyCastLineOf, deputyCastNamesOf, type DeputyCastSources } from './SortieDeputyCast';
 import { BOND_HINT_INEFFECTIVE_KEY, BOND_HINT_INEFFECTIVE_ZH, BOND_HINT_PAIR_KEY, BOND_MORALE_HINT_ENABLED, sortieBondHintOf, type SortieBondHint } from './SortieBondHint';
@@ -264,14 +264,17 @@ export class SortieSetupController {
 
     /** 「未畢業」改用學府版文案（少年與子嗣共用）；新 key 併入主表前顯示 zhTW 原文 */
     private _reasonText(key: string): string {
-        const academy: Record<string, [string, string]> = {
+        const local: Record<string, [string, string]> = {
+            'sortie.block.underage': ['sortie.block.underage', '未滿 {0} 歲'],
+            'sortie.block.underage.fix': ['sortie.block.underage.fix', '滿 {0} 歲才能出戰'],
             'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
             'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
         };
-        const next = academy[key];
+        const next = local[key];
         if (!next) return this._t(key);
-        const text = this._t(next[0]);
-        return text === next[0] ? next[1] : text;
+        const age = String(SORTIE_MIN_AGE);
+        const text = this._t(next[0], age);
+        return text === next[0] ? next[1].replace('{0}', age) : text;
     }
 
     private _t(key: string, ...args: string[]): string {

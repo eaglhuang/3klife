@@ -165,7 +165,7 @@ import { uiString } from '../kit/UiKitNodes';
 import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
-import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
@@ -430,7 +430,7 @@ import { dressPortraitPopup } from '../core/PortraitPopupSkin';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
 import { buildLobbyScout, ScoutPanelController, type LobbyScout, scoutTroopsOf } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
+import { battleIntelligenceOf, COMMON_TACTIC_ID, SORTIE_MIN_AGE } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
@@ -9091,8 +9091,8 @@ export class LobbyScene extends Component {
         if (this._fastForwarding || this._advancingSeason) return;
         if (this._epiphanyPending()) return;
         if (this._blockedByAcademy()) return;
-        // 第一年冬夜襲沒打贏不能跨年
-        if (this._askWinterRaid()) return;
+        // 第一年秋天沒打贏黃巾、冬天沒打贏夜襲：不能往下走
+        if (this._askSeasonGate()) return;
         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
         if (this._isYearEndDefenseDue()) {
             if (this._askUndefendedYearEnd()) return;
@@ -9133,10 +9133,13 @@ export class LobbyScene extends Component {
                 const grew = Array.from(now).some((id) => !adults.has(id));
                 adults = now;
                 return grew;
-            }, FAST_FORWARD_MAX_SEASONS, () => services().session.isWinterRaidDue() || this._isYearEndDefenseDue());
+            }, FAST_FORWARD_MAX_SEASONS, () => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());
             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
-            const reason = result.reason === 'year-end-defense' && session.isWinterRaidDue()
-                ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
+            const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
+            const reason = gate
+                ? gate === FIRST_YEAR_WINTER_RAID_ID
+                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
+                    : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
                 : result.reason === 'story'
                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
                 : FAST_FORWARD_REASON_TEXT[result.reason];
@@ -9382,16 +9385,22 @@ export class LobbyScene extends Component {
         return this._defenseEncounters.length > 0 && session.isYearEndDefenseDue();
     }
 
-    /** 第一年冬夜襲還沒打贏：換季前提示並可直接迎戰；回 true 表示這次不換季 */
-    private _askWinterRaid(): boolean {
-        if (!services().session.isWinterRaidDue()) return false;
+    /** 第一年秋／冬的劇情關沒打贏：換季前說明原因並可直接前往開打；回 true 表示這次不換季 */
+    private _askSeasonGate(): boolean {
+        const stageId = services().session.seasonGateStageId();
+        if (!stageId) return false;
         const i18n = services().i18n;
+        const raid = stageId === FIRST_YEAR_WINTER_RAID_ID;
         showConfirmModal(this.node, {
-            key: 'story.winter-raid',
-            title: i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜'),
-            body: i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部趁夜摸到城外。打贏這一仗，才能進入第二年。'),
+            key: 'story.season-gate',
+            title: raid
+                ? i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜')
+                : i18n.tr('story.first_year.autumn_gate.title', '黃巾還在城外'),
+            body: raid
+                ? i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
+                : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
             buttons: [
-                { label: i18n.tr('story.first_year.winter_raid.due.fight', '迎戰'), primary: true, onClick: () => { this._chooseSortieMode(); } },
+                { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },
                 { label: i18n.tr('story.first_year.winter_raid.due.later', '先回大廳') },
             ],
         });
@@ -9647,8 +9656,8 @@ export class LobbyScene extends Component {
         // 頓悟小卡排隊中或延遲露出中：先換季的話小卡會蓋在換季畫面上
         if (this._epiphanyPending()) return;
         if (this._blockedByAcademy()) return;
-        // 第一年冬夜襲沒打贏不能跨年
-        if (this._askWinterRaid()) return;
+        // 第一年秋天沒打贏黃巾、冬天沒打贏夜襲：不能往下走
+        if (this._askSeasonGate()) return;
         // 第一年改造流程的冬天：換季前先看歲末盤點
         if (firstYearYearEndCardDue()) {
             this._advancingSeason = true;
@@ -12751,9 +12760,12 @@ export class LobbyScene extends Component {
         const session = services().session;
         const leadId = this._reworkBarredLead(encounter);
         if (leadId === null) return false;
-        const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
-            ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
-            : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
+        const reasons = session.checkSortieDeployable(leadId).reasons;
+        const message = reasons.includes('underage')
+            ? services().i18n.tr('sortie.block.underage', '未滿 {0} 歲', String(SORTIE_MIN_AGE))
+            : reasons.includes('not-graduated')
+                ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
+                : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
         services().event.emit('SHOW_TOAST', { message, duration: 3 });
         return true;
     }
