@@ -14,7 +14,7 @@
 import { isRingBlocked } from '../LifeRingGate';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
-import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -98,6 +98,8 @@ import { defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { DEFAULT_SCHEDULE_PROVIDER } from '../../../core/life/LifeScheduleProvider';
 import type { ScheduleProvider } from '../../../core/life/LifeScheduleProvider';
 import { services } from '../../../core/managers/ServiceLoader';
+import { sendHallBleed, streetBleedState } from '../../core/HallBleed';
+import { peekOrientation } from '../../core/OrientationManager';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
@@ -3229,6 +3231,8 @@ export class LifeProtoScene extends Component {
     /** 第二層版面：彈跳大頭與商店街長街（lifeStreetStyle.bigHead） */
     private readonly bigHeads = new Map<string, LifeStreetBigHead>();
     private longArt: LifeStreetLongArt | null = null;
+    /** 大街是否正送出長街邊底圖（離開時要還原成收掉） */
+    private streetBleedOn = false;
 
     /** 點人：停步、（街上點人時）轉向點擊處、跳一下；greetSec 秒後由 stepGreet 恢復行程 */
     private greetActor(a: Actor, tapX?: number): void {
@@ -4484,6 +4488,7 @@ export class LifeProtoScene extends Component {
     private applyGround(): void {
         const season = seasonOfQuarter(this.viewQuarter());
         this.longArt?.setSeason(season); // 長街底圖跟著換季
+        this.syncStreetBleed();
         this.tint.setBase(this.groundBox, hexToColor(this.cfg.ground[season]));
     }
 
@@ -5122,6 +5127,7 @@ export class LifeProtoScene extends Component {
         });
         this.signs?.relayout(ww, h, portrait);
         this.longArt?.relayout(ww, h);
+        this.syncStreetBleed();
         // 店名牌定位後才知道進街要下移多少
         if (widened) { this.camY = this.entryCamera(camK); this.placeWorld(); }
         this.crowdDirty = true; // 店名牌剛換位置，街坊下一幀照新位置重排
@@ -7454,6 +7460,7 @@ export class LifeProtoScene extends Component {
     private applySceneArt(sceneId: string): void {
         const token = ++this.artToken;
         this.longArt?.setVisible(sceneId === STREET_SCENE_ID);
+        this.syncStreetBleed();
         if (this.longArt && sceneId === STREET_SCENE_ID) { this.clearSceneArt(); this.setArtVisible(true); return; }
         const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
@@ -7472,6 +7479,25 @@ export class LifeProtoScene extends Component {
             this.artSprite.spriteFrame = frame;
             this.setArtVisible(true);
         });
+    }
+
+    /** 直拿且長街看得到時，邊底圖用同一支 sendHallBleed 接到上下安全區；否則還原（收掉） */
+    private syncStreetBleed(): void {
+        const art = this.longArt?.art;
+        const size = art?.getComponent(UITransform)?.contentSize;
+        if (!this.isValid || !art || !size || !art.activeInHierarchy || peekOrientation() !== 'portrait') { this.releaseStreetBleed(); return; }
+        const season = services().session.gameTime.currentSeason;
+        const state = streetBleedState(view.getVisibleSize(), { width: size.width, height: size.height, y: art.position.y }, season);
+        if (!state) { this.releaseStreetBleed(); return; }
+        this.streetBleedOn = true;
+        sendHallBleed(state);
+    }
+
+    /** 離開大街（或不再顯示長街）：只在自己送過時才收掉，不動別人的設定 */
+    private releaseStreetBleed(): void {
+        if (!this.streetBleedOn) return;
+        this.streetBleedOn = false;
+        sendHallBleed(null);
     }
 
     private clearSceneArt(): void {
@@ -7513,6 +7539,7 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('streetBleed', () => this.releaseStreetBleed());
         step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('lifeWeek.close', () => this.lifeWeek.close());

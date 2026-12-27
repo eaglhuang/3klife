@@ -9,6 +9,8 @@ export interface HallBleedState {
     rect: { left: number; top: number; width: number; height: number };
     /** 夜色濃度 0～1 */
     shade: number;
+    /** 邊底圖資料夾（相對網頁根目錄，結尾含 /）；不給＝大廳 hall-bleed/。大街用 street-bleed/ */
+    dir?: string;
 }
 
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -32,6 +34,15 @@ export function hallBleedState(
         shade: night ? NIGHT_SHADE : 0,
     };
 }
+
+/** 大街長街底圖的邊：同一支 hallBleedState，只換圖的資料夾；大街只在直拿時用（同大廳） */
+export function streetBleedState(
+    view: { width: number; height: number }, bg: { width: number; height: number; y: number }, season: number,
+): HallBleedState | null {
+    const state = hallBleedState(view, bg, season, false);
+    return state ? { ...state, dir: STREET_BLEED_DIR, shade: 0 } : null;
+}
+export const STREET_BLEED_DIR = 'street-bleed/';
 
 /** 不在大廳節點下、或不算整頁，但會蓋住大廳的畫面：開著時背景層要收掉 */
 const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen', 'SeasonNewsPopup', 'DomesticOutcomeView', 'PayrollGiftPanel']);
