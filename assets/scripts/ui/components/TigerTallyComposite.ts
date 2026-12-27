@@ -32,6 +32,7 @@ import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { TallyOverviewPortraitView, type TallyOverviewEntry } from './TallyOverviewPortraitView';
 import { redrawIfDrawKeyChanged } from './ShortBandRedraw';
+import { BATTLE_CAPSULE_FRAME, paintBoxSprite, peekBattleBoxFrame } from './BattleBoxSprite';
 import {
     buildTallyCardFaceB,
     resolveTallyStarLevel,
@@ -675,14 +676,20 @@ export class TigerTallyComposite extends CompositePanel {
         badge.getComponent(UITransform)!.setContentSize(badgeW, SHORT_BADGE_SIZE);
         const textNode = badge.getChildByName('Text');
         textNode?.getComponent(UITransform)?.setContentSize(badgeW, SHORT_BADGE_SIZE);
-        redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, `capsule${badgeW}`, (g) => {
-            g.fillColor = SHORT_BADGE_FILL;
-            g.strokeColor = SHORT_BADGE_STROKE;
-            g.lineWidth = 2;
-            g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2);
-            g.fill();
-            g.stroke();
-        });
+        // 圖集膠囊（邊色、描邊已烘進圖內，外擴 1px 描邊）；圖沒載到就退回 Graphics
+        const capsule = peekBattleBoxFrame(BATTLE_CAPSULE_FRAME);
+        if (paintBoxSprite(badge, 'Capsule', capsule, new Color(255, 255, 255, 255), badgeW + 2, SHORT_BADGE_SIZE + 2, 0, 0, true, 0)) {
+            badge.getComponent(Graphics)!.clear();
+        } else {
+            redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, `capsule${badgeW}`, (g) => {
+                g.fillColor = SHORT_BADGE_FILL;
+                g.strokeColor = SHORT_BADGE_STROKE;
+                g.lineWidth = 2;
+                g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2);
+                g.fill();
+                g.stroke();
+            });
+        }
         badge.getComponent(Widget)?.updateAlignment();
         const label = textNode?.getComponent(Label);
         if (label) label.string = info.text;
