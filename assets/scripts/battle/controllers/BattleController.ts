@@ -2991,6 +2991,11 @@ export class BattleController {
     return this.duelFlow.canPlayerGeneralDuel();
   }
 
+  /** 出兵列是否還有會亮綠的格（放置模式中有人佔走最後一格時要收掉放置） */
+  public hasDeployableSortieCell(): boolean {
+    return this.duelFlow.hasDeployableSortieCell();
+  }
+
   /**
    * 開始武將出陣流程：進入等待玩家選擇棋盤空格的狀態。
    * @returns "ok" | "already-deployed" | "front-blocked" | "general-dead"

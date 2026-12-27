@@ -11,6 +11,7 @@ import {
   type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
 } from "../../core/systems/DuelChoice";
 import { penalizeMorale } from "../shared/Morale";
+import { deployCellHint } from "../shared/DeployCellHint";
 import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
 import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
 import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
@@ -171,7 +172,20 @@ export class BattleGeneralDuelFlow {
     if (this.playerGeneralUnitId) return "already-deployed";
     if (this.isWaitingDuelPlacement) return null;
     if (!this.canPlayerGeneralDuel()) return "front-blocked";
+    if (!this.hasDeployableSortieCell()) return "front-blocked";
     return null;
+  }
+
+  /**
+   * 出兵列是否還有「會亮綠」的格（與 BoardRenderer 綠格同一判定：無人且沒有阻擋進入的地形）。
+   * 只看有沒有空格不夠：空格若是阻擋地形會亮紅，進放置模式就沒有綠格可點。
+   */
+  public hasDeployableSortieCell(): boolean {
+    const state = this.context.state;
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+      if (deployCellHint(state, lane, 0) === "open") return true;
+    }
+    return false;
   }
 
   /**
