@@ -1,0 +1,42 @@
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 6b85a4319..ca339b7cb 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1199,9 +1199,10 @@ export class BattleScene extends Component {
+     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
+     this._resume?.settle();
+     const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;
++    // 新紀錄器建立時就拿走分頁鎖：同時換上，載入中或載入失敗才不會被判成另一分頁接手
++    if (resume) this._resume = resume;
+     const started = await restartBattleStarted(this.sceneFlow);
+     if (started && resume && this.ctrl && this.battleUIBridge) {
+-      this._resume = resume;
+       resume.ready(this.ctrl, this.battleUIBridge.battleRewardSeed);
+     }
+     return started;
+diff --git a/tests/BattleResumeOwner.test.ts b/tests/BattleResumeOwner.test.ts
+index 037068f70..f75d1ce07 100644
+--- a/tests/BattleResumeOwner.test.ts
++++ b/tests/BattleResumeOwner.test.ts
+@@ -73,5 +73,21 @@ export function createBattleResumeOwnerSuite(): TestSuite {
+         assert.isTrue(scene.indexOf("resume.resuming.mode !== 'abandon' && !resume.heldQuickResult") > resumed);
+     });
+ 
++    suite.test('再戰載入中、載入失敗、載入丟例外：不可判成另一分頁接手；真的被接手仍判得出', () => withStorage(async (data) => {
++        for (const mode of ['ok', 'fail', 'throw']) {
++            data.clear();
++            const first = new BattleResumeRecorder(ENTRY, false);
++            const self: any = { _resume: first, battleUIBridge: { blockIfTakenOver: () => false, battleRewardSeed: 1 }, _battleParams: ENTRY, _isBattleCaptureMode: () => false, ctrl: controller() };
++            let during: boolean | null = null;
++            self.sceneFlow = { restartBattle: async () => { during = self._resume.takenOver; if (mode === 'throw') throw new Error('載入失敗'); return false; } };
++            if (mode === 'ok') self.sceneFlow = { restartBattle: async () => { during = self._resume.takenOver; return true; } };
++            await BattleScene.prototype.restartBattle.call(self).catch(() => undefined);
++            assert.equals(false, during, `${mode} 載入中`);
++            assert.isFalse(self._resume.takenOver, `${mode} 之後`);
++            data.set(`${BATTLE_RESUME_KEY}.owner`, 'other-tab');
++            assert.isTrue(self._resume.takenOver, `${mode} 真的被接手`);
++        }
++    }));
++
+     return suite;
+ }
