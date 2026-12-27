@@ -1,0 +1,671 @@
+diff --git a/assets/resources/data/story-config.json b/assets/resources/data/story-config.json
+index 198dd524a0..1f96aae019 100644
+--- a/assets/resources/data/story-config.json
++++ b/assets/resources/data/story-config.json
+@@ -246,6 +246,78 @@
+       "nodes": {
+         "end": { "type": "end" }
+       }
++    },
++    {
++      "id": "YEAR2_LETTER_spring_a",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_spring_b",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_summer_a",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_summer_b",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_autumn_a",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_autumn_b",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_winter_a",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
++    },
++    {
++      "id": "YEAR2_LETTER_winter_b",
++      "kind": "bond",
++      "trigger": { "event": "academy.turn", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": { "end": { "type": "end" } }
+     }
+   ]
+ }
+diff --git a/assets/resources/data/year2-letters.json b/assets/resources/data/year2-letters.json
+new file mode 100644
+index 0000000000..f117b7a791
+--- /dev/null
++++ b/assets/resources/data/year2-letters.json
+@@ -0,0 +1,12 @@
++{
++  "_note": "第二年學府四封劇情信。enabled=false 為獨立總開關：關著完全不觸發、不寫紀錄、不發獎；句子核准並進翻譯表前維持 false。turn 是學府回合。friendshipIds 是街坊代號（life-town-residents.json；npc_02 阿米）。兩個回信選項獎勵相同。文字鍵 ui.year2_letter.<id>.*，不寫在本檔。加一封時要在 story-config.json 加 YEAR2_LETTER_<id>_a／_b（測試會擋）。",
++  "schemaVersion": 1,
++  "enabled": false,
++  "messengerId": "npc_02",
++  "letters": [
++    { "id": "spring", "turn": 2, "friendshipIds": ["npc_02", "npc_01"], "friendship": 8, "energy": 0, "childFavor": 0 },
++    { "id": "summer", "turn": 11, "friendshipIds": ["npc_09", "npc_14"], "friendship": 8, "energy": 20, "childFavor": 0 },
++    { "id": "autumn", "turn": 20, "friendshipIds": ["npc_02", "npc_04", "npc_05", "npc_22"], "friendship": 8, "energy": 0, "childFavor": 0 },
++    { "id": "winter", "turn": 29, "friendshipIds": ["npc_01", "npc_09", "npc_10", "npc_16", "npc_02"], "friendship": 6, "energy": 20, "childFavor": 3, "childBody": true }
++  ]
++}
+diff --git a/assets/resources/data/year2-letters.json.meta b/assets/resources/data/year2-letters.json.meta
+new file mode 100644
+index 0000000000..aae3a6ed8e
+--- /dev/null
++++ b/assets/resources/data/year2-letters.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "e2916671-32a5-437c-a21d-b02c8ddcb60f",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/Year2Letters.ts b/assets/scripts/core/systems/Year2Letters.ts
+new file mode 100644
+index 0000000000..b597170b83
+--- /dev/null
++++ b/assets/scripts/core/systems/Year2Letters.ts
+@@ -0,0 +1,47 @@
++/**
++ * Year2Letters — 第二年學府四封劇情信（純邏輯，不依賴 cc）
++ *
++ * 到了指定學府回合就送；回合被跳過（夏訓、快進）就在下一個停下來的回合補送，一次一封、照回合順序。
++ * 「看過哪封、回了哪個」用既有劇情紀錄 storyMeta.seen（story-config.json 每封每個選項一筆劇本），不加存檔欄位。
++ * 資料在 data/year2-letters.json；enabled 不是 true 就完全不出。只給翻譯鍵，不寫文字。
++ */
++import data from '../../../resources/data/year2-letters.json';
++
++export type Year2LetterOption = 'a' | 'b';
++export const YEAR2_LETTER_OPTIONS: readonly Year2LetterOption[] = ['a', 'b'];
++
++export interface Year2Letter {
++    readonly id: string;
++    readonly turn: number;
++    readonly friendshipIds: readonly string[];
++    readonly friendship: number;
++    /** 回復的學府體力 */
++    readonly energy: number;
++    /** 有託付孩子時的親子好感 */
++    readonly childFavor: number;
++    /** 有託付孩子時本文改用孩子版 */
++    readonly childBody?: boolean;
++}
++
++export interface Year2LetterTable {
++    readonly enabled: boolean;
++    /** 送信人（阿米）的街坊代號：信頁頭像 */
++    readonly messengerId: string;
++    readonly letters: readonly Year2Letter[];
++}
++
++export const YEAR2_LETTER_TABLE: Year2LetterTable = data;
++
++export const year2LetterStoryId = (letterId: string, option: Year2LetterOption): string => `YEAR2_LETTER_${letterId}_${option}`;
++
++export const year2LetterKey = (letterId: string, part: string): string => `ui.year2_letter.${letterId}.${part}`;
++
++export function isYear2LetterSeen(letterId: string, seen: Readonly<Record<string, unknown>>): boolean {
++    return YEAR2_LETTER_OPTIONS.some((option) => seen[year2LetterStoryId(letterId, option)] !== undefined);
++}
++
++/** 這個回合停下來時該送的那一封；沒有回 null */
++export function dueYear2Letter(table: Year2LetterTable, turn: number, seen: Readonly<Record<string, unknown>>): Year2Letter | null {
++    if (table.enabled !== true) return null;
++    return [...table.letters].sort((a, b) => a.turn - b.turn).find((l) => l.turn <= turn && !isYear2LetterSeen(l.id, seen)) ?? null;
++}
+diff --git a/assets/scripts/core/systems/Year2Letters.ts.meta b/assets/scripts/core/systems/Year2Letters.ts.meta
+new file mode 100644
+index 0000000000..d4c5e3e02b
+--- /dev/null
++++ b/assets/scripts/core/systems/Year2Letters.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "3fd7338d-c3bf-4577-b5fc-a46dabb9f69d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 9731e3a01a..f503c8a816 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -191,6 +191,20 @@ const ENROLL_BLOCKING_REASONS: readonly string[] = [
+     'child-not-found', 'child-dead', 'child-captive', 'not-unveiled', 'fate-pending', 'already-graduated', 'already-nurturing',
+ ];
+ 
++/** 第二年劇情信（實作在 scenes/lobby/Year2LetterDesk）；旗標關時 due 恆為 false */
++export interface AcademyLetterDesk {
++    due(turn: number): boolean;
++    /** 讀信＋回信；回 null＝沒送成（中途收掉、缺文字、寫紀錄失敗） */
++    deliver(turn: number): Promise<AcademyLetterOutcome | null>;
++    close(): void;
++}
++
++export interface AcademyLetterOutcome {
++    /** 回復的學府體力（由控制器寫進修業紀錄） */
++    energy: number;
++    showReply(): Promise<void>;
++}
++
+ export interface AcademyHostLike {
+     node: { active: boolean };
+ }
+@@ -260,6 +274,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     firstAdmission?(): boolean;
+     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
+     onSessionClosed?(): void;
++    /** 第二年劇情信；沒接就沒有 */
++    letters?: AcademyLetterDesk;
+     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
+     /** 修業畫面重畫（開啟與每次動作後）；大廳開或重畫 coreux 修業頁，操作走 sessionAction */
+     renderSession(view: AcademyFlowViewState): void;
+@@ -495,6 +511,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     private _settle: AcademySettleSummary | null = null;
+     private _picked: number[] = [];
+     private _busy = false;
++    /** 劇情信正在送 */
++    private _letterBusy = false;
++    /** 這一回合沒送成：同一回合不再彈，下一個停點或重新進學府再送 */
++    private _letterHeldTurn: number | null = null;
+     /** 已按過一次「略過導覽」、等第二次確認 */
+     private _guideSkipAsk = false;
+     /** 玩家最近一次按「知道了」的回合（只放記憶體）：同一回合不連彈第二個導覽框 */
+@@ -685,6 +705,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+ 
+     public closeAll(): void {
+         this._sessionOpen = false;
++        this._deps.letters?.close();
+         this._outingResult = null;
+         this._deps.onSessionClosed?.();
+         this._closeResonance();
+@@ -1200,6 +1221,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         }
+         if (this._enrollHost) this._enrollHost.node.active = false;
+         this._sessionOpen = true;
++        this._letterHeldTurn = null;
+         // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
+         const level = record.committed.facilityLevel ?? 0;
+         const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
+@@ -1458,6 +1480,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._summerEventOpen = false;
+             host.node.active = false;
+         });
++        this._queueLetter();
+     }
+ 
+     /** 夏訓事件彈窗目前是否顯示 */
+@@ -1659,6 +1682,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     private _refreshSession(): void {
+         const snap = this._snapshot();
+         if (!this._mounted || !snap) return;
++        this._queueLetter();
+         const child = this._deps.roster().find((g) => g.id === snap.childId);
+         const onboardHint = this._onboardingHint(snap);
+         const view = sessionView({
+@@ -2456,6 +2480,54 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._reviewOpen = false;
+             this._hideReview();
+         });
++        this._queueLetter();
++    }
++
++    /** 停在回合上、沒有其他面板開著：這時才能送劇情信；回傳目前回合，不能送回 null */
++    private _letterStopTurn(): number | null {
++        const snap = this._snapshot();
++        if (!snap || snap.graduated || !this._mounted || !this._sessionOpen || this._busy || this._letterBusy) return null;
++        if (this._mode !== 'idle' && this._mode !== 'interrupt') return null;
++        if (this._summerSelectOpen || this._summerEventOpen || this._outingOpen || this._outingResult || this._shop || this._prayer) return null;
++        if (this._reviewOpen || this._replace || this._rivalShowing || this._eventPageShown || this._resonanceKey !== null) return null;
++        return snap.currentTurn;
++    }
++
++    /** 等這一串同步流程（含結算後的評量面板）跑完再看要不要送 */
++    private _queueLetter(): void {
++        if (!this._deps.letters || this._letterBusy) return;
++        void Promise.resolve().then(() => this._deliverLetter());
++    }
++
++    private async _deliverLetter(): Promise<void> {
++        const desk = this._deps.letters;
++        const turn = this._letterStopTurn();
++        if (!desk || turn === null || turn === this._letterHeldTurn || !desk.due(turn)) return;
++        this._letterBusy = true;
++        let sent = false;
++        try {
++            const out = await desk.deliver(turn);
++            if (!out) { this._letterHeldTurn = turn; return; }
++            sent = true;
++            const record = this._store.read();
++            if (record) {
++                const snap = record.committed;
++                const energy = Math.max(snap.energy, Math.min(snap.energyMax ?? ACADEMY_ENERGY_MAX, snap.energy + out.energy));
++                this._store.replace({ ...record, committed: { ...snap, energy } });
++                // 整份存檔一起落盤：看過紀錄、交情、親子好感也在裡面；失敗由下一次動作補寫
++                await this._persistQuiet();
++                this._refreshSession();
++                this._refreshInterrupt();
++            }
++            await out.showReply();
++        } catch (error) {
++            console.warn('[AcademyFlow] 劇情信失敗', error);
++            this._letterHeldTurn = turn;
++        } finally {
++            this._letterBusy = false;
++        }
++        // 同時到期的下一封
++        if (sent) this._queueLetter();
+     }
+ 
+     private _hideReview(): void {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3a99e5e7d6..b9d4fc666f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -330,6 +330,7 @@ import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
+ import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/MarriageOathMatchmaker';
+ import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
+ import type { SeasonEventModalHost } from '../core/SeasonEventModalHost';
++import { Year2LetterDesk, year2LetterSurface } from './lobby/Year2LetterDesk';
+ import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
+ import { holdDailySubsidyNotice, peekDailySubsidyNotice, releaseDailySubsidyNotice, shouldPresentDailySubsidy } from '../core/DailySubsidyPopupGate';
+ import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
+@@ -2736,6 +2737,8 @@ export class LobbyScene extends Component {
+                     this._academyEventPage.hide();
+                 },
+             },
++            // 第二年劇情信（data/year2-letters.json 旗標，預設關）
++            letters: new Year2LetterDesk(year2LetterSurface(() => this.node, (node) => this._bringNodeToFront(node))),
+             // 重大共鳴：共用領獎畫面（只呈現）
+             resonancePage: {
+                 show: (input) => this._academyResonance.show(this.node, input, {
+diff --git a/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts
+new file mode 100644
+index 0000000000..7976b3d47b
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts
+@@ -0,0 +1,118 @@
++/**
++ * Year2LetterDesk — 第二年劇情信的讀信與回信（沿用共用事件彈窗 EventModalView）。
++ *
++ * 讀信（「回信」鈕）→ 二選一回信 → 寫劇情紀錄、加交情與親子好感 → 阿米回一句。
++ * 體力屬於學府修業紀錄：這裡回傳數值，由 AcademyFlowController 加上並落盤。
++ * 中途收掉（離開學府）不算看過；文字還沒進翻譯表就整封不出、不記錄、不發獎。
++ */
++import { Node } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import { FriendshipService } from '../../../core/services/FriendshipService';
++import { isApiFail } from '../../../shared/api/ApiProtocol';
++import { LogCategory, UCUFLogger } from '../../core/UCUFLogger';
++import { FIRST_YEAR_ENTRUSTED_CHILD } from '../../../core/systems/FirstYearFlow';
++import { isGeneralDead } from '../../../core/systems/GeneralAging';
++import {
++    dueYear2Letter, isYear2LetterSeen, year2LetterKey, year2LetterStoryId, YEAR2_LETTER_OPTIONS, YEAR2_LETTER_TABLE,
++    type Year2Letter, type Year2LetterTable,
++} from '../../../core/systems/Year2Letters';
++import { EventModalView } from '../../components/EventModalView';
++import { UISkinResolver } from '../../core/UISkinResolver';
++import type { AcademyLetterDesk, AcademyLetterOutcome } from '../../core/AcademyFlowController';
++import type { EventModalModel, EventModalOption } from '../../core/SeasonEventModalModel';
++
++export interface LetterSurface {
++    show(model: EventModalModel): Promise<0 | 1 | null>;
++    dismiss(): void;
++}
++
++export function year2LetterSurface(node: () => Node | null, raise: (root: Node) => void): LetterSurface {
++    return new EventModalView(node, {
++        rootName: 'Year2LetterHost',
++        optionNames: ['btnLetterOptionA', 'btnLetterOptionB'],
++        skins: new UISkinResolver(),
++        raise,
++    });
++}
++
++interface LetterTexts {
++    title: string;
++    body: string;
++    replies: readonly [string, string];
++    ami: readonly [string, string];
++}
++
++/** 在世的託付孩子；沒有回 null */
++function entrustedChild(): { id: string; name: string; female: boolean } | null {
++    const kid = services().session.roster.find((g) => g.id === FIRST_YEAR_ENTRUSTED_CHILD.id);
++    if (!kid || isGeneralDead(kid)) return null;
++    return { id: kid.id, name: kid.name ?? kid.id, female: kid.gender === '女' || kid.gender === 'female' };
++}
++
++/** 任一句缺翻譯回 null */
++function textsOf(letter: Year2Letter): LetterTexts | null {
++    const tr = (part: string): string => {
++        const key = year2LetterKey(letter.id, part);
++        const text = services().i18n.tr(key, '');
++        return text === key ? '' : text;
++    };
++    const kid = letter.childBody ? entrustedChild() : null;
++    const body = kid ? ((kid.female && tr('body_child_f')) || tr('body_child')).split('{0}').join(kid.name) : tr('body');
++    const texts: LetterTexts = { title: tr('title'), body, replies: [tr('reply_a'), tr('reply_b')], ami: [tr('ami_a'), tr('ami_b')] };
++    return [texts.title, texts.body, ...texts.replies, ...texts.ami].every((t) => t !== '') ? texts : null;
++}
++
++export class Year2LetterDesk implements AcademyLetterDesk {
++    constructor(private readonly _surface: LetterSurface, private readonly _table: Year2LetterTable = YEAR2_LETTER_TABLE) {}
++
++    public due(turn: number): boolean {
++        return this._next(turn) !== null;
++    }
++
++    public close(): void {
++        this._surface.dismiss();
++    }
++
++    public async deliver(turn: number): Promise<AcademyLetterOutcome | null> {
++        const letter = this._next(turn);
++        const texts = letter && textsOf(letter);
++        if (!letter || !texts) return null;
++        const i18n = services().i18n;
++        const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
++        const card = (line: string, a: string, b = ''): EventModalModel => ({
++            generalId: this._table.messengerId, heading: texts.title, line,
++            options: [option(a), option(b)], textOnly: b ? 2 : 1,
++        });
++        if (await this._surface.show(card(texts.body, i18n.tr('season_show.action.reply', '回信'))) === null) return null;
++        const picked = await this._surface.show(card(texts.body, texts.replies[0], texts.replies[1]));
++        if (picked === null || !(await this._claim(letter, picked))) return null;
++        return {
++            energy: letter.energy,
++            showReply: async () => {
++                await this._surface.show(card(texts.ami[picked], i18n.tr('ui.season_digest.btn_ack', '知道了')));
++            },
++        };
++    }
++
++    private _next(turn: number): Year2Letter | null {
++        return dueYear2Letter(this._table, turn, services().session.storyAuthority().meta().seen);
++    }
++
++    /** 先記看過再發獎：記錄失敗或已經回過就什麼都不發 */
++    private async _claim(letter: Year2Letter, picked: 0 | 1): Promise<boolean> {
++        try {
++            await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
++            const { api, session } = services();
++            if (isYear2LetterSeen(letter.id, session.storyAuthority().meta().seen)) return false;
++            const done = await api.cmd('story.trigger', { storyId: year2LetterStoryId(letter.id, YEAR2_LETTER_OPTIONS[picked]) });
++            if (isApiFail(done)) { UCUFLogger.warn(LogCategory.DATA, '[Year2Letter] record failed', done.reason); return false; }
++            for (const id of letter.friendshipIds) FriendshipService.getInstance().add(id, letter.friendship, 'year2-letter');
++            const kid = letter.childFavor > 0 ? entrustedChild() : null;
++            if (kid) session.grantChildFavor(kid.id, letter.childFavor);
++            return true;
++        } catch (error) {
++            UCUFLogger.warn(LogCategory.DATA, '[Year2Letter] claim failed', error);
++            return false;
++        }
++    }
++}
+diff --git a/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts.meta b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts.meta
+new file mode 100644
+index 0000000000..400192f874
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "49e4637c-06da-4f9d-aacb-ddbc6be35ecd",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/Year2Letters.test.ts b/tests/Year2Letters.test.ts
+new file mode 100644
+index 0000000000..ce3c220de9
+--- /dev/null
++++ b/tests/Year2Letters.test.ts
+@@ -0,0 +1,187 @@
++/**
++ * Year2Letters.test.ts — 第二年四封劇情信：旗標、補送、二選一發獎一次、沒入學不收、有／無孩子
++ */
++import { assert, TestSuite } from './TestRunner';
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { academyFlowBugRig, clearAcademyBlocks } from './AcademyFlowBugRig';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
++import { dueYear2Letter, year2LetterStoryId, YEAR2_LETTER_TABLE } from '../assets/scripts/core/systems/Year2Letters';
++import { Year2LetterDesk, type LetterSurface } from '../assets/scripts/ui/scenes/lobby/Year2LetterDesk';
++import type { EventModalModel } from '../assets/scripts/ui/core/SeasonEventModalModel';
++import type { AcademyLetterDesk } from '../assets/scripts/ui/core/AcademyFlowController';
++
++const ON = { ...YEAR2_LETTER_TABLE, enabled: true };
++const NPCS = ['npc_01', 'npc_02', 'npc_04', 'npc_05', 'npc_09', 'npc_10', 'npc_14', 'npc_16', 'npc_22'];
++const friends = (): number[] => NPCS.map((id) => FriendshipService.getInstance().get(id));
++const flush = async (): Promise<void> => { for (let i = 0; i < 30; i++) await new Promise<void>((r) => setTimeout(r, 0)); };
++
++/** 測試用翻譯表：鍵＋內容佔位（正式句子未核准，不放進遊戲） */
++function fakeTexts(skip: readonly string[] = []): void {
++    const i18n = services().i18n as unknown as { _locale: string; cache: Map<string, { strings: Record<string, string>; fonts: object }> };
++    i18n.cache.clear();
++    const strings: Record<string, string> = {};
++    for (const l of ['spring', 'summer', 'autumn', 'winter']) {
++        for (const part of ['title', 'body', 'body_child', 'body_child_f', 'reply_a', 'reply_b', 'ami_a', 'ami_b']) {
++            const key = `ui.year2_letter.${l}.${part}`;
++            if (!skip.includes(key)) strings[key] = `${l}.${part}${part.startsWith('body_child') ? ':{0}' : ''}`;
++        }
++    }
++    i18n.cache.set(i18n._locale, { strings, fonts: {} });
++}
++
++/** 依序回答 picks；沒給的一律按第一顆 */
++function surface(picks: Array<0 | 1 | null> = []): LetterSurface & { shown: EventModalModel[] } {
++    const shown: EventModalModel[] = [];
++    return { shown, show: async (m) => { shown.push(m); return picks.length > 0 ? picks.shift()! : 0; }, dismiss: () => undefined };
++}
++
++async function game(skip: readonly string[] = []): Promise<any> {
++    const session = await newGame();
++    FriendshipService.getInstance().loadSnapshot({});
++    fakeTexts(skip);
++    return session;
++}
++
++function addChild(session: any, gender: string): void {
++    const kid = { ...session.roster[0], id: CHILD.id, name: '小名', gender, age: 8 };
++    session._roster.replaceAll([...session.roster, kid]);
++}
++
++/** 學府流程接上劇情信：讀 session 的劇情紀錄，修業紀錄用 rig 自己的 */
++async function academy(desk: AcademyLetterDesk) {
++    const h = await academyFlowBugRig();
++    (h.ctrl as any)._deps.letters = desk;
++    assert.isTrue(await h.ctrl.enroll());
++    await flush();
++    return h;
++}
++
++const seenIds = (session: any): string[] => Object.keys(session.storyAuthority().meta().seen).filter((id) => id.startsWith('YEAR2_'));
++
++export function createYear2LettersSuite(): TestSuite {
++    const suite = new TestSuite('Year2Letters');
++
++    suite.test('資料：旗標預設關；四封回合 2/11/20/29、每封兩個選項都有看過紀錄劇本', async () => {
++        assert.equals(false, YEAR2_LETTER_TABLE.enabled);
++        assert.equals('2,11,20,29', YEAR2_LETTER_TABLE.letters.map((l) => l.turn).join());
++        const config = require('../assets/resources/data/story-config.json') as { stories: Array<{ id: string; repeatable: boolean }> };
++        for (const l of YEAR2_LETTER_TABLE.letters) {
++            for (const o of ['a', 'b'] as const) assert.equals(false, config.stories.find((s) => s.id === year2LetterStoryId(l.id, o))?.repeatable);
++        }
++        assert.equals(null, dueYear2Letter(YEAR2_LETTER_TABLE, 36, {}));
++    });
++
++    suite.test('旗標關：不彈、不記、不發', () => withFlag(true, async () => {
++        const session = await game();
++        const s = surface();
++        const h = await academy(new Year2LetterDesk(s));
++        await h.ctrl.qaFastForward(12);
++        await clearAcademyBlocks(h);
++        await flush();
++        assert.equals(0, s.shown.length);
++        assert.equals(0, seenIds(session).length);
++        assert.equals(0, friends().reduce((a, b) => a + b, 0));
++    }));
++
++    suite.test('沒入學：沒有修業畫面就不收', () => withFlag(true, async () => {
++        const session = await game();
++        const s = surface();
++        const h = await academyFlowBugRig();
++        (h.ctrl as any)._deps.letters = new Year2LetterDesk(s, ON);
++        await h.ctrl.openFromMenu();
++        await flush();
++        assert.equals(0, s.shown.length);
++        assert.equals(0, seenIds(session).length);
++    }));
++
++    suite.test('第 2 回合彈春信；讀信再二選一，獎勵與選項無關、只發一次；重開學府不重彈', () => withFlag(true, async () => {
++        const results: string[] = [];
++        for (const pick of [0, 1] as const) {
++            const session = await game();
++            const s = surface([0, pick]);
++            const h = await academy(new Year2LetterDesk(s, ON));
++            assert.equals(0, s.shown.length, '第 1 回合不送');
++            await h.ctrl.act({ actionType: 'REST' });
++            await flush();
++            assert.equals(0, s.shown.length, '結算還沒確認不送');
++            await h.ctrl.confirm();
++            await flush();
++            assert.equals(3, s.shown.length);
++            assert.equals('spring.body', s.shown[0].line);
++            assert.equals(1, s.shown[0].textOnly);
++            assert.equals('spring.reply_a|spring.reply_b', s.shown[1].options.map((o) => o.title).join('|'));
++            assert.equals(pick === 0 ? 'spring.ami_a' : 'spring.ami_b', s.shown[2].line);
++            assert.equals(year2LetterStoryId('spring', pick === 0 ? 'a' : 'b'), seenIds(session).join());
++            results.push(friends().join());
++            await h.ctrl.openFromMenu();
++            await flush();
++            assert.equals(3, s.shown.length);
++        }
++        assert.equals(results[0], results[1]);
++        assert.equals('8,8,0,0,0,0,0,0,0', results[0]);
++    }));
++
++    suite.test('回合被跳過：下一個停點依序補送四封，結業前送完；夏冬回體力 20', () => withFlag(true, async () => {
++        const session = await game();
++        const s = surface();
++        const energies: number[] = [];
++        const desk = new Year2LetterDesk(s, ON);
++        const h = await academy({ due: () => false, deliver: async () => null, close: () => undefined });
++        await h.ctrl.qaFastForward(30);
++        await clearAcademyBlocks(h);
++        h.port.record!.committed.energy = 10;
++        (h.ctrl as any)._deps.letters = {
++            due: (turn: number) => desk.due(turn), close: () => desk.close(),
++            deliver: async (turn: number) => { energies.push(h.port.record!.committed.energy); return desk.deliver(turn); },
++        } as AcademyLetterDesk;
++        await h.ctrl.openFromMenu();
++        await flush();
++        assert.equals(12, s.shown.length);
++        assert.equals('spring.title,summer.title,autumn.title,winter.title', [0, 3, 6, 9].map((i) => s.shown[i].heading).join());
++        assert.equals('10,10,30,30', energies.join());
++        assert.equals(50, h.port.record!.committed.energy);
++        assert.equals(4, seenIds(session).length);
++        // npc_01 春 8＋冬 6；npc_02 春秋各 8＋冬 6
++        assert.equals('14,22,8,8,14,6,8,6,8', friends().join());
++        assert.equals('winter.body', s.shown[9].line, '沒有託付孩子');
++    }));
++
++    suite.test('有託付孩子：冬信用孩子版本文、親子好感 +3；女孩有自己的句子；存讀檔不重發', () => withFlag(true, async () => {
++        for (const [gender, part] of [['男', 'body_child'], ['女', 'body_child_f']] as const) {
++            const session = await game();
++            addChild(session, gender);
++            const before = session.childFavor(CHILD.id);
++            const s = surface();
++            const desk = new Year2LetterDesk(s, ON);
++            for (let i = 0; i < 4; i++) assert.isTrue((await desk.deliver(29)) !== null);
++            assert.equals(`winter.${part}:小名`, s.shown[s.shown.length - 1].line);
++            assert.equals(before + 3, session.childFavor(CHILD.id));
++            const got = friends().join();
++            await session.applySnapshot(session.createSnapshot());
++            fakeTexts();
++            assert.equals(false, desk.due(36));
++            assert.equals(null, await desk.deliver(36));
++            assert.equals(got, friends().join(), '街坊代號的交情有進存檔');
++            assert.equals(before + 3, session.childFavor(CHILD.id));
++        }
++    }));
++
++    suite.test('中途收掉或缺句子：不記、不發，之後還會再送', () => withFlag(true, async () => {
++        const session = await game();
++        for (const picks of [[null], [0, null]] as Array<Array<0 | null>>) {
++            const desk = new Year2LetterDesk(surface(picks), ON);
++            assert.equals(null, await desk.deliver(2));
++            assert.isTrue(desk.due(2));
++        }
++        fakeTexts(['ui.year2_letter.spring.ami_b']);
++        const s = surface();
++        assert.equals(null, await new Year2LetterDesk(s, ON).deliver(2));
++        assert.equals(0, s.shown.length);
++        assert.equals(0, seenIds(session).length);
++        assert.equals(0, friends().reduce((a, b) => a + b, 0));
++    }));
++
++    return suite;
++}
