@@ -5,7 +5,7 @@
  *
  * Unity 對照：一個蓋在大廳上的全螢幕 Prefab，按鈕只回報動作。
  */
-import { Node, Sprite } from 'cc';
+import { Color, Graphics, Node, Sprite } from 'cc';
 import { LOBBY_HALL_DOCK_IDS, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
 import { buildNurtureHubView, nurtureHubActionOf, nurtureHubNews, type NurtureHubAction, type NurtureHubInput } from '../core/NurtureHubModel';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
@@ -38,11 +38,26 @@ export interface NurtureHubPorts {
 
 export interface NurtureHubHandle { node: Node; destroy(): void }
 
+const SHADE = { r: 24, g: 16, b: 14, a: 235 };
 const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
 const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
     sortie: ['dock_sortie', '出征'], generals: ['dock_generals', '武將'], domestic: ['dock_domestic', '內政'],
     training: ['dock_nurture', '培育'], shop: ['dock_shop', '商城'],
 };
+
+/** 頂欄底下的暗幕：捲上來的掛牌和對白不和資源字疊在一起 */
+function drawTopShade(shade: Graphics, host: { width: number; height: number }, solid: number, fade: number): void {
+    const steps = 8;
+    const top = host.height / 2;
+    shade.fillColor = new Color(SHADE.r, SHADE.g, SHADE.b, SHADE.a);
+    shade.rect(-host.width / 2, top - solid, host.width, solid);
+    shade.fill();
+    for (let i = 0; i < steps; i++) {
+        shade.fillColor = new Color(SHADE.r, SHADE.g, SHADE.b, Math.round(SHADE.a * (1 - (i + 0.5) / steps)));
+        shade.rect(-host.width / 2, top - solid - fade / steps * (i + 1), host.width, fade / steps);
+        shade.fill();
+    }
+}
 
 export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: string): NurtureHubHandle {
     const root = uiNode(parent, 'NurtureHubPage');
@@ -110,6 +125,7 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
         const { top, dock } = L;
 
         const y = host.height / 2 - insets.top - px(8 + top.height / 2);
+        drawTopShade(uiNode(layer, 'TopShade').addComponent(Graphics), host, insets.top + px(8 + top.height + 4), px(20));
         let x = -host.width / 2 + insets.left + px(top.edge);
         const chip = (name: string, value: UiText, width: number, icon?: UiIconId): void => {
             const node = uiNode(layer, name);

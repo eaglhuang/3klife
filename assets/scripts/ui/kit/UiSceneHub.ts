@@ -42,6 +42,8 @@ const PIP_OFF = new Color(200, 208, 206, 255);
 const SIGN_FONT = 22;
 /** 返回、速往方鈕的邊長（css px） */
 const SQUARE = 56;
+/** 左右各讓出方鈕寬＋邊距 */
+const SIDE_KEEP = SQUARE + 20;
 
 interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() => void) | null }
 
@@ -304,6 +306,9 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     for (const person of section.people ?? []) {
         const at = hubPoint(person.at[side], width, height);
         const tall = Math.max(px(UI_KIT.touch), person.height * height);
+        // 左右兩欄留給浮在上面的「返回／速往」方鈕
+        const aside = Math.max(0, width / 2 - px(SIDE_KEEP) - tall * 0.3);
+        at.x = Math.max(-aside, Math.min(aside, at.x));
         const spot = uiNode(root, `Person:${person.id}`);
         uiPlace(spot, { x: at.x, y: at.y + tall / 2, w: tall * 0.6, h: tall });
         const body = uiNode(spot, 'Body');
@@ -326,7 +331,7 @@ function buildBubble(root: Node, text: string, x: number, y: number, width: numb
     const w = Math.min(px(200), px(24 + Array.from(text).length * 14));
     const lines = Math.ceil((Array.from(text).length * 14) / 176);
     const h = px(12 + Math.max(1, Math.min(3, lines)) * 19);
-    const limit = (width - w) / 2 - px(8);
+    const limit = Math.max(0, (width - w) / 2 - px(SIDE_KEEP));
     uiPlace(node, { x: Math.max(-limit, Math.min(limit, x)), y: y + h / 2 + px(4), w, h });
     const label = uiLabel(node, 'Text');
     uiWrite(label, text, { x: 0, y: 0, w: w - px(16), h: h - px(6) }, UI_KIT.buttonFont, true);
