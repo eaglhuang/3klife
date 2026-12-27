@@ -1,0 +1,155 @@
+diff --git a/assets/scripts/battle/views/BattleResumeSession.ts b/assets/scripts/battle/views/BattleResumeSession.ts
+index cb72adf63..61d6b1677 100644
+--- a/assets/scripts/battle/views/BattleResumeSession.ts
++++ b/assets/scripts/battle/views/BattleResumeSession.ts
+@@ -2,6 +2,7 @@
+  * 戰鬥中途暫存的接線：大廳端（BattleResumeCore）與戰場端（BattleResumeRecorder）。
+  * 資料格式與重播在 BattleResume／BattleJournal。
+  */
++import type { FinalizedQuickResolve } from '../../core/systems/AutoResolve';
+ import type { BattleController } from '../controllers/BattleController';
+ import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../shared/BattleJournal';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -14,7 +15,7 @@ import { RULE_VER } from '../../shared/api/RuleVersion';
+ import type { BattleResumeCore, BattleResumeRejectReason } from '../../ui/core/BattleResumePort';
+ 
+ /** rematch：這一場是「再戰」開的，接回時要在一般開戰後再走一次再戰流程 */
+-interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean }
++interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean; quick?: HeldQuickResult }
+ export interface PendingBattleResume { snapshot: BattleResumeSnapshot; mode: 'resume' | 'abandon' }
+ 
+ /** 這一場由哪個分頁接手：後開的分頁接走後，舊分頁不寫暫存也不結算 */
+@@ -78,6 +79,9 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
+     };
+ }
+ 
++/** 極速決戰決出的結果（暫存 setup.extra.quick） */
++export type HeldQuickResult = Pick<FinalizedQuickResolve, 'result' | 'reportLines' | 'playerPower' | 'enemyPower'>;
++
+ export class BattleResumeRecorder {
+     private journal: BattleJournal | null = null;
+     private eligible = false;
+@@ -130,6 +134,16 @@ export class BattleResumeRecorder {
+         this.journal?.flush();
+     }
+ 
++    /** 極速決戰的勝負：公布與結算之前先寫進暫存，中途關頁回來沿用同一結果 */
++    public holdQuickResult(quick: HeldQuickResult): void {
++        if (!this.extra) return;
++        this.extra.quick = quick;
++        this.journal?.flush();
++    }
++
++    /** 接著打時：上次已經決出、還沒入帳的極速決戰結果 */
++    public get heldQuickResult(): HeldQuickResult | null { return (this.resuming?.snapshot.setup.extra as Extra | undefined)?.quick ?? null; }
++
+     /**
+      * 畫面與事件監聽都掛好後呼叫。接著打時在這裡重播。
+      * false＝重播對不上，暫存已丟掉，呼叫端要回大廳。
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 9fd1997da..2c8e63522 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -811,6 +811,7 @@ export class BattleScene extends Component {
+         return () => { recorder?.settle(); };
+       };
+       this.battleUIBridge!.onFreeRetryStarted = () => this._resume?.markFreeRetry();
++      this.battleUIBridge!.onQuickResolved = (quick) => this._resume?.holdQuickResult(quick);
+       // 副將開場放招要在掛紀錄器（與重播）之前，重開時照樣先做一次
+       this.battleUIBridge!.openDeputyAutoCast();
+       if (!resume.ready(this.ctrl, this.battleUIBridge!.battleRewardSeed)) {
+@@ -819,7 +820,7 @@ export class BattleScene extends Component {
+         return;
+       }
+       // 跨場記住的自動代打掛好紀錄器後才開，代打的回合才記得到
+-      if (autoPlayPref) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
++      if (autoPlayPref && !resume.heldQuickResult) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
+ 
+       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
+         throw new Error('戰鬥 HUD 初始化逾時');
+@@ -835,8 +836,11 @@ export class BattleScene extends Component {
+       coverDeadline.done();
+       this._releaseStartupGate();
+       if (resume.resuming) {
+-        this.turnFlowManager?.resumeAfterReplay(resume.interruptedStep());
+-        if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
++        // 上次極速決戰已決出勝負：照那一份結算，不補回合、不接受改撤退
++        const held = resume.heldQuickResult;
++        this.turnFlowManager?.resumeAfterReplay(held ? 'none' : resume.interruptedStep());
++        if (held) this.battleUIBridge?.applyQuickResult(held);
++        else if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
+       }
+       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
+       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 989c87010..cb8c4c229 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -123,6 +123,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
+ import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
+ import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
+ import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
++import type { HeldQuickResult } from './BattleResumeSession';
+ import { lostTroopsRateOf, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+ import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
+ import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
+@@ -388,6 +389,8 @@ export class BattleUIBridge {
+   private _battleRewardSeed = services().session.nextBattleSeed();
+   /** 入帳前問戰鬥暫存：false＝本頁不可結算；否則回傳「入帳存檔成功後清暫存」 */
+   public onBattleSettling: (() => (() => void) | false) | null = null;
++  /** 極速決戰決出、尚未公布時通知中途暫存 */
++  public onQuickResolved: ((quick: HeldQuickResult) => void) | null = null;
+   public get battleRewardSeed(): number { return this._battleRewardSeed; }
+   /** 接著打：掉落種子沿用開戰當時的 */
+   public set battleRewardSeed(seed: number) { this._battleRewardSeed = seed; }
+@@ -2274,6 +2277,15 @@ export class BattleUIBridge {
+       Math.random,
+     );
+     const outcome = finalizeQuickResolve(quick, services().session.firstBattleCleared);
++    // 公布勝負之前先記進中途暫存
++    this.onQuickResolved?.({ result: outcome.result, reportLines: outcome.reportLines, playerPower: outcome.playerPower, enemyPower: outcome.enemyPower });
++    this.applyQuickResult(outcome);
++  }
++
++  /** 公布極速決戰結果並進結算；接著打時直接套上次決出的那一份（不再擲骰、不再扣次數） */
++  public applyQuickResult(outcome: HeldQuickResult): void {
++    const state = this.ctx.ctrl?.state;
++    if (!state || state.battleEndAnnounced) return;
+     for (const line of outcome.reportLines) this.appendLog(line);
+     this._recordAutoBattleSnapshot(outcome.result, outcome.playerPower, outcome.enemyPower);
+     state.battleEndAnnounced = true;
+diff --git a/tests/BattleResumeSession.test.ts b/tests/BattleResumeSession.test.ts
+index 67d181ce9..f02039a69 100644
+--- a/tests/BattleResumeSession.test.ts
++++ b/tests/BattleResumeSession.test.ts
+@@ -1,4 +1,5 @@
+ // 戰鬥中途暫存的接線：中斷→重開→接著打／放棄／不可接（大廳端與戰場端一起）
++import { readFileSync } from 'fs';
+ import { TestSuite, assert } from './TestRunner';
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+@@ -151,5 +152,24 @@ export function createBattleResumeSessionSuite(): TestSuite {
+         } finally { session._lastBattleClaimId = before; }
+     }));
+ 
++    suite.test('極速決戰決出後關頁：暫存帶著結果，接回拿到同一份', () => withStorage(async () => {
++        const { recorder, ctrl } = open();
++        playTurn(ctrl);
++        const held = { result: 'enemy-win' as const, reportLines: ['甲', '乙'], playerPower: 10, enemyPower: 20 };
++        recorder.holdQuickResult(held);
++        const core = lobbyBattleResumeCore(() => undefined);
++        assert.equals('ready', (await core.check()).kind);
++        await core.resume();
++        const again = new BattleResumeRecorder(ENTRY, false);
++        assert.equals(JSON.stringify(held), JSON.stringify(again.heldQuickResult));
++    }));
++
++    suite.test('戰場接線：先記暫存再公布，接回直接套用', () => {
++        const bridge = readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
++        assert.isTrue(bridge.indexOf('this.onQuickResolved?.(') < bridge.indexOf('this.applyQuickResult(outcome);'));
++        const scene = readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8');
++        assert.isTrue(scene.includes('if (held) this.battleUIBridge?.applyQuickResult(held);'));
++    });
++
+     return suite;
+ }
