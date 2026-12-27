@@ -123,6 +123,8 @@ export interface DeployOptions {
     academyNotRequired?: boolean;
     /** 劇情場特許不必學府結業的 id（第一年新流程劇情關的六位少年，GameSession.setStoryStage） */
     storyExemptIds?: readonly string[];
+    /** 這幾位不看精力、培育、任務與占用（陣亡、退役、被擒照擋）：第一年冬夜襲 */
+    mustFightIds?: readonly string[];
     /** 正在培育中的子嗣 id（培育期間不能出戰） */
     nurturingIds?: readonly string[];
     /** 正在出大廳任務的武將 id（PROG-2-9130） */
@@ -169,6 +171,10 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
     if (options.occupiedIds?.includes(g.id)) reasons.push('occupied');
+    if (options.mustFightIds?.includes(general.id)) {
+        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive');
+        return { eligible: hard.length === 0, reasons: hard };
+    }
     return { eligible: reasons.length === 0, reasons };
 }
 

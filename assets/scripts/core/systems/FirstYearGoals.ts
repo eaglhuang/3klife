@@ -1,63 +1,114 @@
 /**
  * FirstYearGoals — 第一年新流程的首年目標表與中文後備（純邏輯，不依賴 cc）
  *
- * 沿用原六項的 id、獎勵銀兩與 bundle（存檔只記 id，不加欄位），只換順序、完成條件與文字：
- * 春夏先學手藝、打工幫街坊，秋季黃巾關出現後才輪到打仗。只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
+ * 春：找活路、認識六少年／夏：打工練手藝、交到一位熟人／秋：打黃巾、阿米名帖／冬：打退黃巾殘部夜襲、歲末結算／第 2 年春：入學。
+ * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
+ * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
  */
+import { firstYearFlowConfig } from './FirstYearFlow';
 import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
 
 /** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關）；「守住城外」只認它 */
 export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
 
+/** 冬季黃巾殘部小夜襲劇情關（關卡本身另一支做）；打完由祖茂託付孩子，這裡只認通關紀錄 */
+export const FIRST_YEAR_RAID_STAGE_ID = 'first-year-winter-raid';
+
+/** 「熟人」＝友誼五階的 acquaintance 下限（FriendshipService.friendshipTierOf） */
+export const FIRST_YEAR_FRIEND_VALUE = 20;
+
 /** 四季 1～4 的秋：黃巾關從這一季起出現 */
 const AUTUMN = 3;
 
-/** season＝遊戲目前季節；秋季前「打仗」那一步不給前往鈕，也不叫人出征 */
+function keys(name: string): { nameKey: string; actionKey: string; toastKey: string } {
+    return { nameKey: `year1.first.${name}.name`, actionKey: `year1.first.${name}.action`, toastKey: `year1.first.${name}.toast` };
+}
+
+/** season＝遊戲目前季節；秋季前「打仗」「名帖」兩步不給前往鈕，也不叫人出征 */
 export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1GoalTable {
     const of = (id: string): Year1GoalDef => {
         const goal = base.goals.find((g) => g.id === id);
         if (!goal) throw new Error(`[FirstYearGoals] year1-goals.json 缺少 ${id}`);
         return goal;
     };
+    const added = (id: string, bundle: string, silver: number) => ({ id, reward: { silver, bundleId: `BUNDLE_Y1_GOAL_${bundle}` } });
     const autumn = season >= AUTUMN;
-    const learn = of('y1_first_talk');
+    const settle = of('y1_first_talk');
     const work = of('y1_first_affairs');
     const battle = of('y1_first_battle');
+    const letters = of('y1_first_recruit');
+    const yearEnd = of('y1_top3_sprint');
     const goals: Year1GoalDef[] = [
         {
-            ...learn, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+            // 住處沒有現成事件：先用春天做得到的「學一次手藝」代表找到活路
+            ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
             // 這時還沒有孩子：原本的親子好感不給
-            reward: { silver: learn.reward.silver, bundleId: learn.reward.bundleId },
-            nameKey: 'year1.first.learn.name', actionKey: 'year1.first.learn.action', toastKey: 'year1.first.learn.toast',
+            reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
+            ...keys('learn'),
         },
         {
-            ...work, order: 2, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street',
-            nameKey: 'year1.first.work.name', actionKey: 'year1.first.work.action', toastKey: 'year1.first.work.toast',
+            ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
+            trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
+        },
+        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work') },
+        {
+            ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
+            trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
         },
         {
-            ...battle, order: 3, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
-            nameKey: 'year1.first.defend.name',
-            actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
-            toastKey: 'year1.first.defend.toast',
+            ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
         },
-        { ...of('y1_first_recruit'), order: 4, season: AUTUMN },
-        { ...of('y1_first_spouse'), order: 5, season: 4 },
-        of('y1_top3_sprint'),
+        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
+        {
+            ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },
+            nextAction: season >= 4 ? 'battle' : undefined,
+            ...keys('raid'), actionKey: season >= 4 ? 'year1.first.raid.action' : 'year1.first.raid.wait',
+        },
+        {
+            // 名次不論、典禮結算到就算；稱號原本要進前三，這裡不給
+            ...yearEnd, order: 8, season: 4, trigger: { type: 'year-end-rank', maxRank: Number.MAX_SAFE_INTEGER }, nextAction: undefined,
+            reward: { silver: yearEnd.reward.silver, bundleId: yearEnd.reward.bundleId },
+            ...keys('year_end'),
+        },
+        {
+            ...added('y1_enroll_academy', 'ENROLL_ACADEMY', 30), order: 9, season: 1, followingYear: true,
+            trigger: { type: 'academy-enroll' }, nextAction: 'academy', ...keys('enroll'),
+        },
     ];
-    return { ...base, goals };
+    return { ...base, grandSlamMin: 6, goals };
 }
 
 export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.learn.name': '學一門手藝',
     'year1.first.learn.action': '出去逛逛，到店裡學一次手藝',
     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
-    'year1.first.work.name': '幫街坊一把',
-    'year1.first.work.action': '換季後到店裡打一次工幫街坊',
+    'year1.first.meet.name': '認識六少年',
+    'year1.first.meet.action': '上大街走走，認識六位少年',
+    'year1.first.meet.toast': '六位少年都認識了',
+    'year1.first.work.name': '打工練手藝',
+    'year1.first.work.action': '換季後到店裡打工，練一項手藝',
     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
+    'year1.first.friend.name': '交個熟人',
+    'year1.first.friend.action': '和一位少年混到熟人',
+    'year1.first.friend.toast': '交到熟人了',
     'year1.first.defend.name': '守住城外',
     'year1.first.defend.wait': '秋天黃巾會來，先在街坊站穩腳步',
     'year1.first.defend.action': '黃巾來了，打贏城外這一仗',
     'year1.first.defend.toast': '守住了！街坊大娘的菜籃保住了。',
+    'year1.first.letters.name': '阿米的名帖',
+    'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
+    'year1.first.letters.toast': '名帖收下了',
+    'year1.first.raid.name': '夜襲',
+    'year1.first.raid.wait': '冬天再說',
+    'year1.first.raid.action': '打退黃巾殘部的夜襲',
+    'year1.first.raid.toast': '打退了',
+    'year1.first.year_end.name': '歲末結算',
+    'year1.first.year_end.action': '過完冬天，看這一年的結算',
+    'year1.first.year_end.toast': '第一年過完了',
+    'year1.first.enroll.name': '六選一入學',
+    'year1.first.enroll.action': '選一位少年送進學府',
+    'year1.first.enroll.toast': '入學了',
 };
 
 /** 包一層 t：第一年的鍵缺字時回中文後備 */

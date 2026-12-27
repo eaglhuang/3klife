@@ -1,4 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { connectAmiPresence } from '../systems/AmiPresence';
 import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
@@ -314,6 +315,7 @@ export class ServiceLoader {
         });
 
         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
+        connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
         this.session.setEventEmitter(this.event);
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);

@@ -3,6 +3,7 @@
  * 只回答「誰、幾點、在哪」；畫面、大頭、走動與台詞由畫面端決定。
  * 名冊與作息沿用 life-town-residents.json（LifeTownResidents），遊歷人物沿用 LifeWanderers。
  */
+import { isAmiAppeared } from '../systems/AmiPresence';
 import { townResidentsAt } from './LifeTownResidents';
 import { wanderersInCity } from './LifeWanderers';
 import { makeRng } from './LifeSeedRng';
@@ -53,7 +54,7 @@ export function localResidentsAt(q: LocalResidentsQuery): LocalResident[] {
         .filter((w) => inScope(w.scene))
         .sort(byOrder);
     const residents: LocalResident[] = townResidentsAt(q.slot, q.seasonsElapsed)
-        .filter((r) => inScope(r.scene) && !q.away?.has(r.id))
+        .filter((r) => inScope(r.scene) && !q.away?.has(r.id) && (r.name !== '阿米' || isAmiAppeared()))
         .map((r): LocalResident => ({ id: r.id, scene: r.scene, slot: q.slot, kind: 'resident', nameKey: `life.resident.${r.id}.name`, roleKey: `life.resident.${r.id}.role` }))
         .sort(byOrder);
     return wanderers.concat(residents).slice(0, room);

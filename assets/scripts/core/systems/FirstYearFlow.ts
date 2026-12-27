@@ -18,6 +18,14 @@ export interface FirstYearFlowConfig {
     martialLeadIds: readonly string[];
 }
 
+/**
+ * 第一年歲末託付的劇情鍵位（定案 12/27）：年底最後一夜某位武將臨行前敲門託付 7 歲孩子。
+ * 掛在歲末（第 1 年第 4 季）而不是年終守城，首年不打守城也不會跟著消失。目前只留鍵位：文字、觸發與入冊尚未接。
+ */
+export const FIRST_YEAR_ENTRUST_STORY = Object.freeze({
+    year: 1, season: 4, titleKey: 'firstYear.entrust.title', bodyKey: 'firstYear.entrust.body',
+});
+
 /** 四季 1～4 的秋 */
 const AUTUMN = 3;
 
@@ -55,6 +63,32 @@ export function isSixYouthRoster(roster: readonly { id: string; hiddenFlags?: re
     return roster.filter((g) => ids.includes(g.id) && !!g.hiddenFlags?.includes(NEEDS_ACADEMY_FLAG)).length >= 2;
 }
 
+/** 第一年冬天最後一夜的黃巾夜襲；首年目標、通關紀錄、戰後劇情都認這個 id */
+export const FIRST_YEAR_WINTER_RAID_ID = 'first-year-winter-raid';
+
+/** 四季 1～4 的冬 */
+const WINTER = 4;
+
+/** 夜襲還沒打贏：新流程存檔、第一年冬。打贏前不能跨年 */
+export function firstYearWinterRaidDue(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): boolean {
+    return reworkSave && year === 1 && season === WINTER && !new Set(cleared).has(FIRST_YEAR_WINTER_RAID_ID);
+}
+
+/** 打贏夜襲後的劇情小卡（祖茂是劇情人物，不進名冊與招募池）；看過沿用 storyMeta.seen，台詞只留鍵 */
+export const FIRST_YEAR_ZUMAO_CARD = {
+    id: 'first_year_zumao',
+    clueId: 'FY-ZUMAO',
+    year: 1,
+    season: WINTER,
+    generalIds: [] as readonly string[],
+    generalId: '',
+    titleKey: 'story.first_year.zumao.name',
+    bodyKey: 'story.first_year.zumao.narration',
+    standInName: '祖茂',
+    bodyZh: '祖茂把一個七歲的孩子託付給你，留下紅頭巾，引開追兵，從此下落不明。',
+    lineKeys: ['story.first_year.zumao.line1', 'story.first_year.zumao.line2', 'story.first_year.zumao.line3'] as readonly string[],
+};
+
 /** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */
 export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null | undefined): boolean {
     return stage?.firstYearStory === true;
@@ -68,6 +102,11 @@ export function firstYearSortieFood(
     food: number, stage: { firstYearStory?: boolean; sortieFoodFloor?: number } | null | undefined, reworkSave: boolean,
 ): number {
     return reworkSave && isFirstYearStoryStage(stage) ? Math.max(food, stage?.sortieFoodFloor ?? 0) : food;
+}
+
+/** 本場累了、忙著也得上的 id（關卡資料 storyMustFight）：擋住跨年的關不能因為沒人能出戰而卡死 */
+export function firstYearStoryMustFightIds(stage: { firstYearStory?: boolean; storyMustFight?: boolean } | null | undefined, reworkSave: boolean): readonly string[] {
+    return stage?.storyMustFight === true ? firstYearStoryExemptIds(stage, reworkSave) : [];
 }
 
 /** 本場要套的關卡保護：只給新流程存檔的劇情關；其餘回 null。出戰盟軍、戰場規則、極速決戰共用這個判定 */
@@ -85,10 +124,14 @@ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: re
 /**
  * 大廳挑「當前關卡」用的清單：新流程打贏劇情關之前，第一年春夏挑不到它，秋季起只剩它（敗北可重打；拖過第一年也一樣，才不會卡住）。
  * 打贏後、舊存檔、開關關都原樣回傳。
+ * 冬夜襲（FIRST_YEAR_WINTER_RAID_ID）只在第一年冬、還沒打贏時出現，而且只回它；其他時候一律挑不到。
  */
 export function firstYearCurrentStages<T extends { id: string; firstYearStory?: boolean }>(
-    stages: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
+    all: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
 ): readonly T[] {
+    const raid = all.find((stage) => stage.id === FIRST_YEAR_WINTER_RAID_ID);
+    if (raid && firstYearWinterRaidDue(reworkSave, year, season, cleared)) return [raid];
+    const stages = raid ? all.filter((stage) => stage !== raid) : all;
     const story = reworkSave ? stages.find((stage) => isFirstYearStoryStage(stage) && !cleared.has(stage.id)) : undefined;
     if (!story) return stages;
     return year === 1 && season < AUTUMN ? stages.filter((stage) => stage !== story) : [story];
@@ -103,8 +146,12 @@ export function firstYearStoryExemptIds(stage: { firstYearStory?: boolean } | nu
  * 劇情關的帶隊：指定主將是能出戰的武力型就用他；否則依 leadId、martialLeadIds 找能出戰的武力型，
  * 再退到任何能出戰的人。都不行也只回名冊內的人（或 leadId），不退回關卡寫死的主將。
  */
-export function firstYearStoryLeadId(lead: string | null, rosterIds: readonly string[], canDeploy: (id: string) => boolean): string {
+export function firstYearStoryLeadId(
+    lead: string | null, rosterIds: readonly string[], canDeploy: (id: string) => boolean, stageLead?: string,
+): string {
     const { leadId, martialLeadIds } = active;
+    // 關卡指定帶隊（storyLeadId）能出戰就用他
+    if (stageLead && rosterIds.includes(stageLead) && canDeploy(stageLead)) return stageLead;
     if (lead && martialLeadIds.includes(lead) && canDeploy(lead)) return lead;
     return [leadId, ...martialLeadIds].find(canDeploy)
         ?? (lead && canDeploy(lead) ? lead : undefined)

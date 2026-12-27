@@ -186,7 +186,7 @@ import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
 import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { applyYear1GoalEvent, type Year1GoalTable, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
-import { FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
+import { FIRST_YEAR_RAID_STAGE_ID, FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
 import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
@@ -260,7 +260,7 @@ import type { CollectionAuthority } from '../api/localserver/CollectionCommands'
 import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
-import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT } from '../../shared/reward/RewardRules';
+import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT, AMI_TEN_GRANT_KEY } from '../../shared/reward/RewardRules';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -335,8 +335,10 @@ import {
 } from '../systems/DiscoveryProgress';
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
 import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
-import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
-import { firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearWinterRaidDue, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
+export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
 import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
 import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
 import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
@@ -1203,7 +1205,7 @@ export class GameSession implements AcademyRecordPort {
     private _deck: string[] = [];
     private _leadGeneralId: string | null = null;
     /** 目前要打的關卡（只在記憶體）；新流程劇情關時六少年特許出戰 */
-    private _storyStage: { firstYearStory?: boolean } | null = null;
+    private _storyStage: { firstYearStory?: boolean; storyMustFight?: boolean; storyLeadId?: string } | null = null;
     /** 出征支援（參謀官 / 後勤官）；暫定只存在本次遊玩，不寫存檔 */
     private _sortieSupport: SortieSupport = { strategistUid: null, deputyUid: null };
     /** 編制預設（DEP-14）：主將 id → 參謀官 / 後勤官，會寫入存檔 */
@@ -1328,7 +1330,10 @@ export class GameSession implements AcademyRecordPort {
     /** 本季還沒看過的一次性季事件小卡（進大廳時補出）；離世、退隱、被擒的武將不算在名冊 */
     public pendingSeasonStories(): SeasonStoryCard[] {
         const { currentYear, currentSeason } = this.gameTime;
-        return this._seasonStoriesAt(currentYear, currentSeason).filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
+        const cards: SeasonStoryCard[] = this._seasonStoriesAt(currentYear, currentSeason);
+        // 冬夜襲打贏後的祖茂託孤：不限季節，看過才收
+        if (this.isReworkSave() && this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) cards.push(FIRST_YEAR_ZUMAO_CARD);
+        return cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
     }
 
     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
@@ -1681,7 +1686,25 @@ export class GameSession implements AcademyRecordPort {
         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
         if (this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'story-win' }));
         done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() }));
+        if (!this.isReworkSave()) return done;
+        const { youthIds } = firstYearFlowConfig();
+        done.push(...this._reportYouthsMet());
+        if (this._clearedStageIds.includes(FIRST_YEAR_RAID_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'winter-raid' }));
+        if (readAmiTenRecord(this._rewardMeta.grants)?.seen) done.push(...this.reportYear1Goal({ type: 'ami-letters' }));
+        const best = Math.max(0, ...youthIds.map((id) => FriendshipService.getInstance().get(id)));
+        done.push(...this.reportYear1Goal({ type: 'friend', value: best }));
+        const student = this._academyRecord?.committed.childId;
+        const enrolled = (!!student && youthIds.includes(student))
+            || this._roster.getAll().some((g) => youthIds.includes(g.id) && (g as { academyGradSettled?: unknown }).academyGradSettled === true);
+        if (enrolled) done.push(...this.reportYear1Goal({ type: 'academy-enroll' }));
         return done;
+    }
+
+    /** 第一年新流程：六少年裡已經初見過幾位 */
+    private _reportYouthsMet(): Year1GoalDef[] {
+        if (!this.isReworkSave()) return [];
+        const count = firstYearFlowConfig().youthIds.filter((id) => this._firstMeetGeneralIds.includes(id)).length;
+        return this.reportYear1Goal({ type: 'meet-youths', count });
     }
 
     /** 真正的親子談話一次（親子談話按鈕上線後由它呼叫；目前由替代判定頂著） */
@@ -2072,7 +2095,9 @@ export class GameSession implements AcademyRecordPort {
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`, io);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
         // 血量等照結業後能力重算（童年值不帶上戰場）
-        const stamped = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
+        const settled = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
+        // 第一年改造：六少年念完學府轉成年版
+        const stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
         const result = academyGraduationWireResultOf(plan, stamped);
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
@@ -2084,6 +2109,22 @@ export class GameSession implements AcademyRecordPort {
             await this.save(io?.save);
         }
         return result;
+    }
+
+    /** 少年版結業轉正（規則同 StarterYouthService）；學府練到、比成年版高的適性與血量保留 */
+    private _promoteGraduatedYouth(before: GeneralConfig, graduated: GeneralConfig): GeneralConfig {
+        const adult = this.adultTemplateOf(before.id);
+        if (!isYouthGeneral(before) || !adult) return graduated;
+        const promoted = promoteYouthToAdult(graduated, before, adult);
+        const hp = Math.max(promoted.hp ?? 0, graduated.hp ?? 0) || promoted.hp;
+        const { troopAptitude, terrainAptitude, weatherAptitude } = graduated;
+        return {
+            ...promoted,
+            ...(hp ? { hp, currentHp: hp } : {}),
+            ...(troopAptitude ? { troopAptitude } : {}),
+            ...(terrainAptitude ? { terrainAptitude } : {}),
+            ...(weatherAptitude ? { weatherAptitude } : {}),
+        };
     }
 
     /** 上一屆學府結業摘要；沒有或舊存檔回 null */
@@ -5393,9 +5434,48 @@ export class GameSession implements AcademyRecordPort {
         return roster.length === 0 || isSixYouthRoster(roster);
     }
 
+    /** 阿米登場了沒（唯讀，由通關紀錄推出）：新流程存檔要打贏黃巾劇情關；其餘一律算已登場 */
+    public hasMetAmi(): boolean {
+        return !this.isReworkSave() || this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID);
+    }
+
     /** 新流程第一年：主公還是一般百姓 */
     public isCivilianYear(): boolean {
         return this.isReworkSave() && this._clock.state.currentYear === 1;
+    }
+
+    /**
+     * 打贏黃巾後、阿米名帖還沒看完時回那十封，否則 null。第一次呼叫當下就決定人選、入冊並存檔，之後內容固定。
+     */
+    public pendingAmiLetters(): readonly AmiTenLetter[] | null {
+        if (!this.isReworkSave()) return null;
+        const record = readAmiTenRecord(this._rewardMeta.grants);
+        if (record) return record.seen ? null : record.letters;
+        if (!isAmiLettersEarned(this.clearedStageIds)) return null;
+        const generals = rollAmiLetterGenerals(this._generalTemplates, this._random);
+        if (generals.length === 0) return null;
+        const letters = generals.map((general): AmiTenLetter => {
+            const owned = this.starUpProgress(general.id);
+            return {
+                id: general.id, name: general.name, rarity: amiLetterRarity(general), isNew: !owned,
+                stars: owned?.stars ?? templateCardStarUpProgress(general.bloodlineUltimate?.stageCap ?? 1, general.starUpCards ?? 0)?.stars ?? 1,
+            };
+        });
+        // 紀錄要先寫：入冊事件的聽眾可能再呼叫本方法
+        this._rewardMeta = { ...this._rewardMeta, seq: this._rewardMeta.seq + 1, grants: [...this._rewardMeta.grants, amiTenGrant({ letters, seen: false })] };
+        this.enrollGenerals(generals, { fromGacha: true, rebirthOnDuplicate: true });
+        if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] 阿米名帖存檔失敗', error));
+        return letters;
+    }
+
+    /** 名帖看完（或略過）：記進存檔，之後 pendingAmiLetters 回 null；重複呼叫無害 */
+    public async finishAmiLetters(): Promise<void> {
+        const record = readAmiTenRecord(this._rewardMeta.grants);
+        if (!record || record.seen) return;
+        const grants = this._rewardMeta.grants.map((g) => (g.key === AMI_TEN_GRANT_KEY ? amiTenGrant({ ...record, seen: true }) : g));
+        this._rewardMeta = { ...this._rewardMeta, seq: this._rewardMeta.seq + 1, grants };
+        this.reportYear1Goal({ type: 'ami-letters' });
+        if (this._autoSave && this._save) await this.save();
     }
 
     /** 新流程開局：只有六位少年（youth 版、不登記義子），沒有十將、紅顏、少主。切換日取代下面的舊開局。 */
@@ -6875,12 +6955,17 @@ export class GameSession implements AcademyRecordPort {
         this._cityEconomy = { ...this._cityEconomy, population, morale };
     }
 
+    /** 本季結束前要不要打年終守城：新流程第一年整年不打（不扣民心、不跳無人留守），第二年起照舊。不加存檔欄位。 */
+    public isYearEndDefenseDue(): boolean {
+        return !this.isCivilianYear() && isYearEndDefenseDue(this.gameTime, this._yearEndDefenseYear);
+    }
+
     /**
      * 年終守城沒有任何武將能出戰：不開戰場，直接算失守（總PM 2026-12-26）。扣守城戰敗民心、記下今年已守過與年報結果；
      * 有人能出戰或今年不用守回 null。同步改狀態，連點第二次拿到 null，不會扣兩次。
      */
     public forfeitUndefendedYearEnd(): { moraleDelta: number } | null {
-        if (!isYearEndDefenseDue(this.gameTime, this._yearEndDefenseYear) || this.getDeployableGenerals().length > 0) return null;
+        if (!this.isYearEndDefenseDue() || this.getDeployableGenerals().length > 0) return null;
         const before = this._cityEconomy.morale;
         this._applyDefenseDefeatEconomy('defeat');
         const moraleDelta = this._cityEconomy.morale - before;
@@ -6945,6 +7030,7 @@ export class GameSession implements AcademyRecordPort {
     public async markGeneralFirstMet(generalId: string): Promise<boolean> {
         if (!generalId || this._firstMeetGeneralIds.includes(generalId)) return false;
         this._firstMeetGeneralIds = [...this._firstMeetGeneralIds, generalId];
+        this._reportYouthsMet();
         if (this._autoSave && this._save) await this.save();
         return true;
     }
@@ -7088,6 +7174,8 @@ export class GameSession implements AcademyRecordPort {
 
     public setAcademyRecord(record: PersistedAcademyRecord | null): void {
         this._setAcademyRecord(record ? this._applyOutingBondWrites(record) : null);
+        const student = record?.committed.childId;
+        if (student && this.isReworkSave() && firstYearFlowConfig().youthIds.includes(student)) this.reportYear1Goal({ type: 'academy-enroll' });
     }
 
     /** 存檔紀錄裡已套用過的外出好感冪等鍵（鍵扣掉尚未套用的待寫項目）（PROG-2-11578） */
@@ -8964,7 +9052,7 @@ export class GameSession implements AcademyRecordPort {
         if (this.isReworkSave()) {
             const rosterIds = this._roster.getAll().map((g) => g.id);
             const canDeploy = (id: string): boolean => this.checkSortieDeployable(id).eligible;
-            if (this._storyExemptIds().length > 0) return firstYearStoryLeadId(lead, rosterIds, canDeploy);
+            if (this._storyExemptIds().length > 0) return firstYearStoryLeadId(lead, rosterIds, canDeploy, this._storyStage?.storyLeadId);
             if (lead && canDeploy(lead)) return lead;
             return this.leadSubstitution()?.substitute.id ?? firstYearAbsentLeadId(lead, rosterIds);
         }
@@ -9597,6 +9685,8 @@ export class GameSession implements AcademyRecordPort {
     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
         if (this.isAcademyActive) throw new AcademyFrozenError();
+        // 第一年新流程：跨季前對一次帳，冬天最後才交到的熟人不會因為跨年而算不到
+        if (this.isReworkSave()) this.syncYear1Goals();
         // 自動治理：這季還沒做內政就照建議做一次（時間推進前，算在剛結束的這一季）
         const autoDomestic = this._autoGovernance ? await this._runSuggestedDomestic() : undefined;
         const economyBase = this._seasonEconomyBase ?? { ...this._cityEconomy };
@@ -10979,7 +11069,7 @@ export class GameSession implements AcademyRecordPort {
      * 大廳任務、選主將、年終無人判定等一律用 getDeployableGenerals／checkDeployable。
      */
     public getSortieGenerals(): GeneralConfig[] {
-        return listDeployable(this._roster.getAll(), { ...this._deployOptions(), storyExemptIds: this._storyExemptIds() });
+        return listDeployable(this._roster.getAll(), this._storyDeployOptions());
     }
 
     public checkSortieDeployable(generalId: string): DeployCheck {
@@ -10987,11 +11077,11 @@ export class GameSession implements AcademyRecordPort {
         if (!general) {
             return { eligible: false, reasons: [] };
         }
-        return checkDeployable(general, { ...this._deployOptions(), storyExemptIds: this._storyExemptIds() });
+        return checkDeployable(general, this._storyDeployOptions());
     }
 
     /** 大廳決定要打哪一關時告知；只有帶新流程劇情標記的關卡會改變出戰判定 */
-    public setStoryStage(stage: { firstYearStory?: boolean } | null | undefined): void {
+    public setStoryStage(stage: { firstYearStory?: boolean; storyMustFight?: boolean; storyLeadId?: string } | null | undefined): void {
         this._storyStage = stage ?? null;
     }
 
@@ -11007,6 +11097,22 @@ export class GameSession implements AcademyRecordPort {
 
     private _storyExemptIds(): readonly string[] {
         return firstYearStoryExemptIds(this._storyStage, this.isReworkSave());
+    }
+
+    private _storyDeployOptions(): DeployOptions {
+        return { ...this._deployOptions(), storyExemptIds: this._storyExemptIds(), mustFightIds: firstYearStoryMustFightIds(this._storyStage, this.isReworkSave()) };
+    }
+
+    /**
+     * 第一年冬夜襲還沒打贏，而且有人能上陣：這時不能跨年。
+     * 六少年全陣亡或被擒、又沒有別人能出戰時回 false，換季照常，免得卡死。
+     */
+    public isWinterRaidDue(): boolean {
+        const { currentYear, currentSeason } = this.gameTime;
+        if (!firstYearWinterRaidDue(this.isReworkSave(), currentYear, currentSeason, this._clearedStageIds)) return false;
+        const { youthIds } = firstYearFlowConfig();
+        const options = { ...this._deployOptions(), storyExemptIds: youthIds, mustFightIds: youthIds };
+        return this._roster.getAll().some((g) => checkDeployable(g, options).eligible);
     }
 
     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
@@ -11051,6 +11157,8 @@ export class GameSession implements AcademyRecordPort {
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
         }
+        // 第一年冬夜襲輸了要能重打：不扣民心，自家人不被擒、不陣亡、不受戰傷
+        const winterRaid = options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave();
         // 勝利才記通關；同一關重複通關不會重複記入
         const clearedBefore = this._clearedStageIds.length;
         const beforeRoster = this._roster.getAll();
@@ -11068,6 +11176,7 @@ export class GameSession implements AcademyRecordPort {
         if (firstClear) this._firstBattleCleared = true;
         if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
         if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
+        if (result === 'player-win' && options.stageId === FIRST_YEAR_RAID_STAGE_ID) this.reportYear1Goal({ type: 'winter-raid' });
         if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
@@ -11129,7 +11238,7 @@ export class GameSession implements AcademyRecordPort {
             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
             const early = this._applySortieCost(result, options);
-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant) : undefined;
+            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, winterRaid) : undefined;
             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
@@ -11147,7 +11256,7 @@ export class GameSession implements AcademyRecordPort {
         }
 
         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant) : undefined;
+        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, winterRaid) : undefined;
 
         const source = battleExpSource(result);
         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
@@ -11162,7 +11271,7 @@ export class GameSession implements AcademyRecordPort {
             return entry ? awakenHiddenFactors(g, entry.newMilestones) : g;
         });
         // 首年年終守城沒打贏（使用者 12/26 裁決）：主將不扣押、不斬首、不被招降，壽命上限與城中人口也不扣；民心等其餘懲罰照舊
-        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
+        const spareOwnLead = winterRaid || (!!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1);
         // 戰傷減損（武將壽命系統 §E-1，PROG-2-1570）：重傷的出陣武將壽命上限扣 1 年
         const hpRatios = spareOwnLead ? undefined : options.hpRatioAfterBattle;
         if (hpRatios) {
@@ -11208,7 +11317,8 @@ export class GameSession implements AcademyRecordPort {
         const captureHandledIds = new Set((options.generalCaptures ?? [])
             .filter((c) => c.capturedFaction === Faction.Player && c.cause === 'duel-slain')
             .map((c) => c.capturedGeneralId));
-        const duelPlan = planDuelAftermath(options.duelOutcomes ?? [], new Set(roster.map((g) => g.id)), captureHandledIds);
+        const duelEvents = (options.duelOutcomes ?? []).map((e) => (winterRaid && e.loser === Faction.Player ? { ...e, killed: false } : e));
+        const duelPlan = planDuelAftermath(duelEvents, new Set(roster.map((g) => g.id)), captureHandledIds);
         const duelFame = Object.fromEntries(duelPlan.fame.map(({ generalId, gain }) => [generalId, gain]));
         const duel = applyDuelAftermath(roster, duelPlan);
         roster = duel.roster;
@@ -11279,7 +11389,7 @@ export class GameSession implements AcademyRecordPort {
      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
      */
-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null): BattleAftermathLedger {
+    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false): BattleAftermathLedger {
         const wallet = this._missionWallet;
         const ledger = planBattleAftermath(outcome, {
             food: this._military.food,
@@ -11292,6 +11402,7 @@ export class GameSession implements AcademyRecordPort {
         });
         if (!wallet) { ledger.gold = 0; ledger.goldTruncated = 0; }
         ledger.lostTroops = lostTroops;
+        if (keepMorale && ledger.morale < 0) ledger.morale = 0;
         if (sortieLoss && sortieLoss.reduced > 0) ledger.noviceProtectionReduced = sortieLoss.reduced;
         if (sortieLoss && sortieLoss.woundedSent > 0) {
             ledger.woundedSent = sortieLoss.woundedSent;
