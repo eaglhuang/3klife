@@ -1,0 +1,2419 @@
+From 03710f6e627a2e588fd53c8e382238adcca5af94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 09:28:15 +0000
+Subject: [PATCH] =?UTF-8?q?i18n:=20=E8=8B=B1=E6=96=87=20maxWidth=20?=
+ =?UTF-8?q?=E5=A4=AA=E5=B0=8F=E7=9A=84=E9=8D=B5=E6=94=BE=E5=AF=AC=EF=BC=9B?=
+ =?UTF-8?q?=E6=94=BE=E4=B8=8D=E4=B8=8B=E7=9A=84=E8=8B=B1=E6=96=87=E9=95=B7?=
+ =?UTF-8?q?=E5=8F=A5=E6=94=B9=E6=8F=9B=E8=A1=8C=E7=B8=AE=E5=AD=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+298 鍵：放寬或改換行 239 鍵、沒動 59 鍵（沒有畫面讀它或版面放不下）；ui.epiphany.yes 放寬到 3。
+換行只在字串不含中日韓字時啟用，中日文版面不變。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ .../ui/components/DomesticScreenBinder.ts     |  20 ++
+ assets/scripts/ui/coreux/ChronicleLayout.ts   |   8 +-
+ assets/scripts/ui/coreux/UxDraw.ts            |   8 +
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   |   4 +
+ .../ui/life/cocos/LifeShopGamePanel.ts        |   3 +
+ .../ui/life/cocos/LifeSkillPlayView.ts        |   8 +-
+ .../scripts/ui/life/cocos/StreetQHeadProto.ts |  10 +
+ .../scripts/ui/mission/MissionDetailScreen.ts |  10 +-
+ i18n-requests/PROG-2-11944.json               |  10 +-
+ i18n-requests/PROG-2-12207.json               |  10 +-
+ i18n-requests/PROG-2-12237.json               |   2 +-
+ i18n-requests/PROG-2-12240.json               |  24 +--
+ i18n-requests/PROG-2-12266.json               |  24 +--
+ .../PROG-2-12295-portrait-lobby.json          |   2 +-
+ .../PROG-2-12300-skillplay-clarity.json       |   2 +-
+ i18n-requests/PROG-2-12320.json               |  10 +-
+ i18n-requests/PROG-2-12335.json               |  12 +-
+ i18n-requests/PROG-2-12339.json               |   2 +-
+ i18n-requests/PROG-2-12355.json               |   4 +-
+ i18n-requests/PROG-2-12361.json               |  20 +-
+ i18n-requests/PROG-2-12365.json               |   2 +-
+ i18n-requests/PROG-2-12384-main.json          | 202 +++++++++---------
+ i18n-requests/PROG-2-12392-single-page.json   |   2 +-
+ i18n-requests/PROG-2-12393.json               |  38 ++--
+ i18n-requests/PROG-2-12394-herbal-weigh.json  |   2 +-
+ i18n-requests/PROG-2-12394-joinery.json       |   2 +-
+ i18n-requests/PROG-2-12399-daily.json         |   8 +-
+ i18n-requests/PROG-2-12399.json               |   8 +-
+ i18n-requests/PROG-2-12412.json               |  52 ++---
+ i18n-requests/PROG-2-12418.json               |  12 +-
+ i18n-requests/PROG-2-12449.json               |   2 +-
+ i18n-requests/PROG-2-12450-epiphany.json      |   2 +-
+ i18n-requests/PROG-2-12459.json               |   6 +-
+ i18n-requests/PROG-2-12464.json               |   2 +-
+ i18n-requests/PROG-2-12783.json               |   2 +-
+ i18n-requests/academy-enroll-token-1216.json  |   2 +-
+ i18n-requests/academy-frozen-modal-1216.json  |   2 +-
+ i18n-requests/academy-stat-delta-1216.json    |   2 +-
+ i18n-requests/battle-morale-rename-1216.json  |   2 +-
+ .../post-battle-quiet-gate-1216.json          |   4 +-
+ .../tutorial-goal-nodeploy-1216.json          |   2 +-
+ i18n-requests/two-layer-stat-1224.json        |   2 +-
+ 42 files changed, 304 insertions(+), 247 deletions(-)
+
+diff --git a/assets/scripts/ui/components/DomesticScreenBinder.ts b/assets/scripts/ui/components/DomesticScreenBinder.ts
+index 06e31a863e..82b7cf0d20 100644
+--- a/assets/scripts/ui/components/DomesticScreenBinder.ts
++++ b/assets/scripts/ui/components/DomesticScreenBinder.ts
+@@ -9,6 +9,7 @@
+  */
+ import { Button, Color, Node, UITransform, view, Widget } from 'cc';
+ import type { DomesticTaskResult } from '../../core/systems/DomesticTasks';
++import { uxNeedsLatinWrap } from '../coreux/UxDraw';
+ import { DomesticActOutcome, DomesticMainModel, DomesticSeat } from '../core/DomesticMainModel';
+ import { DOMESTIC_SEAT_NODE, domesticScreenNodes, domesticTileScale } from '../core/DomesticScreenView';
+ import type { UITemplateBinder } from '../core/UITemplateBinder';
+@@ -35,6 +36,8 @@ export class DomesticScreenBinder {
+     private readonly _faces = new Map<string, GeneralRingAvatar>();
+     /** 舉手條出現時格子區要往下讓的距離，取自版面 */
+     private _gridTop = 0;
++    /** 長句換行前的框高與上緣，換回短句時還原 */
++    private readonly _oneLine = new WeakMap<UITransform, { height: number; top: number }>();
+     private _journalLabel = '';
+     private _busy = false;
+ 
+@@ -89,6 +92,8 @@ export class DomesticScreenBinder {
+             const label = binder.getLabel(id);
+             if (label) label.color = new Color().fromHEX(hex);
+         }
++        this._wrapLongLatin('autoDesc', 60);
++        this._wrapLongLatin('titleMagistrate', 112, 12);
+         for (const tile of main.tiles) this._faces.get(tile.seat)?.render(tile.face);
+         // 舉手的一定是某格主事，直接用那一格的圈與數字
+         const raiser = main.raise && main.tiles.find((tile) => tile.face.raising);
+@@ -97,6 +102,21 @@ export class DomesticScreenBinder {
+         this._refreshSheet();
+     }
+ 
++    /** 英文長句單行會縮得太小：框加高成兩行（仍是 SHRINK）；中日文不動 */
++    private _wrapLongLatin(id: string, tallHeight: number, tallTop?: number): void {
++        const label = this._binder?.getLabel(id);
++        const box = label?.node.getComponent(UITransform);
++        if (!label || !box) return;
++        const widget = label.node.getComponent(Widget);
++        const base = this._oneLine.get(box) ?? { height: box.height, top: widget?.top ?? 0 };
++        this._oneLine.set(box, base);
++        const long = uxNeedsLatinWrap(label.string, label.fontSize, box.width);
++        label.enableWrapText = long;
++        box.height = long ? tallHeight : base.height;
++        if (widget && tallTop !== undefined) widget.top = long ? tallTop : base.top;
++        widget?.updateAlignment();
++    }
++
+     private _layout(raising: boolean): void {
+         const binder = this._binder;
+         const grid = binder?.getNode('taskGrid');
+diff --git a/assets/scripts/ui/coreux/ChronicleLayout.ts b/assets/scripts/ui/coreux/ChronicleLayout.ts
+index 4e67286556..c2fd1f3235 100644
+--- a/assets/scripts/ui/coreux/ChronicleLayout.ts
++++ b/assets/scripts/ui/coreux/ChronicleLayout.ts
+@@ -3,7 +3,7 @@
+  * ChronicleLayout — 三國季報排版（純 TS）：天下大事的主角站旁邊，右邊（直屏在下面）是消息與按鈕。
+  * Unity 對照：等同一份 RectTransform 佈局，輸出給 UxPainter 畫。
+  */
+-import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxHero, type UxButton, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
++import { UX_MIN, uxBackdrop, uxFitText, uxNeedsLatinWrap, uxFrame, uxHeader, uxHero, type UxButton, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+ import type { ChronicleView } from './ChronicleModel';
+ import type { ChronicleT } from './ChronicleText';
+ 
+@@ -63,10 +63,12 @@ export function chronicleScreen(width: number, height: number, view: ChronicleVi
+         if (item.name) {
+             const nameH = p ? 24 : 46;
+             const lineH = p ? 22 : 44;
+-            const ty = cy + (rowH - nameH - lineH) / 2;
++            // 英文長句：貼著列頂排，內文換兩行（字級下限同 min，再放不下由繪圖器縮字）
++            const two = uxNeedsLatinWrap(item.text, min, tw);
++            const ty = cy + (two ? 3 : (rowH - nameH - lineH) / 2);
+             out.push({ k: 'head', id: item.id, x: col.x + pad, y: cy + (rowH - head) / 2, w: head, h: head });
+             out.push({ k: 'text', text: item.name, size: p ? 16 : 34, bold: true, color: 'cream', x: tx, y: ty, w: tw, h: nameH });
+-            out.push({ k: 'text', text: item.text, size: min, color: 'dim', x: tx, y: ty + nameH, w: tw, h: lineH });
++            out.push({ k: 'text', text: item.text, size: min, color: 'dim', x: tx, y: ty + nameH, w: tw, h: two ? rowH - nameH - 6 : lineH, ...(two ? { wrap: true } : {}) });
+         } else {
+             const line = uxFitText(item.text, tw, rowH - (p ? 8 : 8), p ? 15 : 32, min);
+             out.push({ k: 'text', text: item.text, size: line.size, color: 'dim', wrap: true, x: tx, y: cy + (rowH - line.height) / 2, w: tw, h: line.height });
+diff --git a/assets/scripts/ui/coreux/UxDraw.ts b/assets/scripts/ui/coreux/UxDraw.ts
+index 40e39a1e4e..7300f6a53f 100644
+--- a/assets/scripts/ui/coreux/UxDraw.ts
++++ b/assets/scripts/ui/coreux/UxDraw.ts
+@@ -153,6 +153,14 @@ export function uxTextWidth(text: string, size: number): number {
+ 
+ export const UX_LINE = 1.45;
+ 
++/**
++ * 英文等拉丁字長句：單行縮字會低於原字級 floor 倍時改成可換行。
++ * 含中日韓字（含全形標點）一律回 false，那些語系的版面維持原樣。
++ */
++export function uxNeedsLatinWrap(text: string, size: number, width: number, floor = 0.8): boolean {
++    return !/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(text) && uxTextWidth(text, size) * floor > width;
++}
++
+ /** 按鈕內側留白（設計單位）：直式 12、橫式 28；畫按鈕字與版面算寬度共用這一份 */
+ export const UX_BUTTON_PAD = { portrait: 12, landscape: 28 } as const;
+ /** 按鈕標籤可用寬度（扣掉內距）；UxPainter 與版面計算都用這個 */
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 21599d7912..be0e699c07 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -275,6 +275,7 @@ import { LifeTimeTint } from './LifeTimeTint';
+ import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
+ import type { Translate } from './LifePanelView';
+ import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
++import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
+ import { SwipeHintShapeCache, swipeHintRadius } from '../LifeSwipeHintShape';
+ import { SpriteTintTargetBox } from './LifeTintTargets';
+ import { StreetFirstVisitHud } from './StreetFirstVisitHud';
+@@ -4630,12 +4631,15 @@ export class LifeProtoScene extends Component {
+     /** 臨時提示：借用底部場景台詞條顯示一句話（約 4 秒後由既有計時收掉） */
+     private showHintLine(text: string): void {
+         this.sceneLineLabel.string = text;
++        const lineW = this.sceneLineLabel.node.getComponent(UITransform)?.width ?? 0;
++        this.sceneLineLabel.enableWrapText = lineW > 0 && uxNeedsLatinWrap(text, this.sceneLineLabel.fontSize, lineW);
+         this.sceneLineLabel.node.active = true;
+         this.sceneLineBg.active = true;
+         this.sceneLineLeft = 4;
+     }
+ 
+     private hideSceneLine(): void {
++        this.sceneLineLabel.enableWrapText = false;
+         this.sceneLineLabel.node.active = false;
+         this.sceneLineBg.active = false;
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts b/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
+index 44dc6f0e90..4d856ac43f 100644
+--- a/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeShopGamePanel.ts
+@@ -16,6 +16,7 @@ import {
+ } from '../LifeShopGameLogic';
+ import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
+ import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
+ import { centeredPanel } from '../LifePortraitLayout';
+ import { ShopGameExit } from '../LifeShopGameExit';
+ import type { Translate } from './LifePanelView';
+@@ -682,6 +683,8 @@ export class LifeShopGamePanel extends Component {
+                 // 次數用完＝純玩玩：與練習面板同一套說明（沒有熟練度、沒有獎勵），缺譯時顯示中文
+                 this.resultGainLb.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');
+                 this.resultNoteLb.string = this.tf('life.practice.casual.note', '本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。');
++                const noteW = this.resultNoteLb.node.getComponent(UITransform)?.width ?? 0;
++                this.resultNoteLb.enableWrapText = noteW > 0 && uxNeedsLatinWrap(this.resultNoteLb.string, this.resultNoteLb.fontSize, noteW);
+                 return;
+             }
+             this.resultGainLb.string = this.t('life.shop_game.result.refused');
+diff --git a/assets/scripts/ui/life/cocos/LifeSkillPlayView.ts b/assets/scripts/ui/life/cocos/LifeSkillPlayView.ts
+index 423c40890e..5d050e63ef 100644
+--- a/assets/scripts/ui/life/cocos/LifeSkillPlayView.ts
++++ b/assets/scripts/ui/life/cocos/LifeSkillPlayView.ts
+@@ -15,6 +15,7 @@ import { PART_ART, partArtColor } from './SkillPlayPartArt';
+ import type { PartArtSpec } from './SkillPlayPartArt';
+ import type { ShapeStyle } from './SkillPlayShapes';
+ import { fitLabel, makeLabel, newUiNode, placeBox, holdTexture, dropUnusedTexture } from './LifeUiKit';
++import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
+ import type { Translate } from './LifePanelView';
+ 
+ const C_TEXT = new Color(255, 255, 255, 255);
+@@ -119,8 +120,13 @@ export class LifeSkillPlayView {
+                 placeBox(ln, a.fx * aw + a.fw * aw / 2 - lw / 2, (a.fy + a.fh) * ah + 2, lw, 30);
+                 const lb = makeLabel(ln, 'Text', 24, new Color(250, 240, 215, 255));
+                 lb.string = t(a.labelKey);
++                // 英文長標籤（如潑墨「放手」提示）窄框單行太小：換行、框往上加高
++                if (uxNeedsLatinWrap(lb.string, 24, lw - 8)) {
++                    lb.enableWrapText = true;
++                    ln.getComponent(UITransform)!.height = 60;
++                }
+                 const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(30, 30, 40, 255); ol.width = 3;
+-                fitLabel(lb, lw, 30, 4);
++                fitLabel(lb, lw, lb.enableWrapText ? 60 : 30, 4);
+             }
+         }
+         for (const c of entry.def.controls) {
+diff --git a/assets/scripts/ui/life/cocos/StreetQHeadProto.ts b/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
+index 877b0d2ba1..ec25bb03d4 100644
+--- a/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
++++ b/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
+@@ -91,6 +91,7 @@ import { StreetPairMenuView } from './StreetPairMenuView';
+ import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
+ import type { Translate } from './LifePanelView';
+ import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
++import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
+ import { SpriteTintTargetBox } from './LifeTintTargets';
+ import { venueCommands } from '../LifeVenueCommand';
+ import { syncCommandMarker } from './LifeCommandMarker';
+@@ -1153,6 +1154,7 @@ export class StreetQHeadProto extends Component {
+         this.popupVenue!.string = this.venueName(a.venue);
+         this.popupLastId = null;
+         this.popupLine!.string = this.nextLine();
++        this.wrapPopupLine();
+         this.refreshDoButton();
+         this.popup.active = true;
+     }
+@@ -1175,6 +1177,7 @@ export class StreetQHeadProto extends Component {
+         if (this.popupHandle !== INVALID_HANDLE) this.anim.play(this.popupHandle, 'nod');
+         this.popupSeed++;
+         this.popupLine!.string = this.nextLine();
++        this.wrapPopupLine();
+     }
+ 
+     private venueAction(): VenueAction | null {
+@@ -1202,6 +1205,13 @@ export class StreetQHeadProto extends Component {
+         this.popupLastId = r.id;
+         const reply = this.tOr(r.key, r.zh);
+         this.popupLine!.string = this.lineBlocked(this.popupActor, reply) ? this.nextLine() : reply;
++        this.wrapPopupLine();
++    }
++
++    /** 英文回話比框寬太多時換行（框高 120 夠三行）；中日文維持單行縮字 */
++    private wrapPopupLine(): void {
++        const line = this.popupLine!;
++        line.enableWrapText = uxNeedsLatinWrap(line.string, line.fontSize, 312);
+     }
+ 
+     /** 看看他在做什麼：顯示所在店面，並把名字泡泡拉出來 */
+diff --git a/assets/scripts/ui/mission/MissionDetailScreen.ts b/assets/scripts/ui/mission/MissionDetailScreen.ts
+index 5ff39fb295..d067257a18 100644
+--- a/assets/scripts/ui/mission/MissionDetailScreen.ts
++++ b/assets/scripts/ui/mission/MissionDetailScreen.ts
+@@ -10,6 +10,7 @@
+ import { BlockInputEvents, Graphics, Label, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+ import { GeneralPickerSheet } from '../components/GeneralPickerSheet';
+ import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
++import { uxNeedsLatinWrap } from '../coreux/UxDraw';
+ import type { PickerRect } from '../core/GeneralPickerLayout';
+ import { buildMissionDetailScreen, type MissionCell, type MissionDetailContext, type MissionDetailScreenView, type MissionSideButton } from './MissionDetailModel';
+ import { missionCellRects, missionConfirmLayout, missionDetailLayout, MISSION_ROW_LABEL_W, type MissionDetailLayout } from './MissionDetailLayout';
+@@ -257,8 +258,10 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout>
+         const x = r.x + 30;
+         const w = r.w - 60;
+         const bottom = r.y + r.h;
+-        this._text('name', v.name, { x, y: bottom - 178, w, h: 66 }, 54, C.title, 'left', true);
+-        this._text('short', v.short, { x, y: bottom - 110, w, h: 44 }, 31, C.title, 'left');
++        // 英文簡述單行會縮到看不清：換兩行，任務名往上讓
++        const long = uxNeedsLatinWrap(v.short, 31, w);
++        this._text('name', v.name, { x, y: bottom - (long ? 218 : 178), w, h: 66 }, 54, C.title, 'left', true);
++        this._text('short', v.short, { x, y: bottom - (long ? 152 : 110), w, h: long ? 86 : 44 }, 31, C.title, 'left').enableWrapText = long;
+         const label = this._text('todoLabel', v.todo ? v.todoLabel : '', { x, y: bottom - 62, w: 96, h: 44 }, 31, C.accent, 'left', true, Label.Overflow.NONE);
+         const used = label.node.getComponent(UITransform)!.width;
+         this._text('todo', v.todo, { x: x + used, y: bottom - 62, w: w - used, h: 44 }, 31, C.title, 'left');
+@@ -273,7 +276,8 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout>
+         const ax = x + a.node.getComponent(UITransform)!.width + 16;
+         const b = this._text('intel', `${v.intel}%`, { x: ax, y: head, w: 100, h: 48 }, 42, C.accent, 'left', true, Label.Overflow.NONE);
+         const bx = ax + b.node.getComponent(UITransform)!.width + 16;
+-        this._text('intelHint', v.intelHint, { x: bx, y: head, w: x + w - bx, h: 48 }, 28, C.sub, 'left');
++        const two = uxNeedsLatinWrap(v.intelHint, 28, x + w - bx);
++        this._text('intelHint', v.intelHint, { x: bx, y: two ? head - 6 : head, w: x + w - bx, h: two ? 62 : 48 }, 28, C.sub, 'left').enableWrapText = two;
+         const bar = { x, y: head + 60, w, h: 26 };
+         this._panel(bar, 13, '#0e0906', C.dim);
+         const fill = Math.max(0, Math.min(100, v.intel)) / 100 * (w - 6);
+diff --git a/i18n-requests/PROG-2-11944.json b/i18n-requests/PROG-2-11944.json
+index 247de31d60..91cacd3762 100644
+--- a/i18n-requests/PROG-2-11944.json
++++ b/i18n-requests/PROG-2-11944.json
+@@ -33,14 +33,14 @@
+       "key": "life.horse.no_clue",
+       "zhTW": "馬販說：名駒不賣，要憑本事。先打聽哪裡有名駒的消息吧。",
+       "screen": "life-horse-stable",
+-      "maxWidth": 27,
++      "maxWidth": 45,
+       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
+     },
+     {
+       "key": "life.horse.tier_low",
+       "zhTW": "你的騎術還不夠，名駒不會讓你靠近。先練騎術吧。",
+       "screen": "life-horse-stable",
+-      "maxWidth": 23,
++      "maxWidth": 47,
+       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
+     },
+     {
+@@ -68,14 +68,14 @@
+       "key": "life.horse.captured",
+       "zhTW": "收服了{0}！牠願意跟你走。",
+       "screen": "life-horse-stable",
+-      "maxWidth": 14,
++      "maxWidth": 21,
+       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
+     },
+     {
+       "key": "life.horse.failed",
+       "zhTW": "{0}掙脫跑遠了，下次再來。",
+       "screen": "life-horse-stable",
+-      "maxWidth": 14,
++      "maxWidth": 24,
+       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
+     },
+     {
+@@ -96,7 +96,7 @@
+       "key": "life.stable.empty",
+       "zhTW": "馬廄還空著。到馬市打聽名駒的消息，收服了牠就會養在這裡。",
+       "screen": "life-horse-stable",
+-      "maxWidth": 28,
++      "maxWidth": 52,
+       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12207.json b/i18n-requests/PROG-2-12207.json
+index 42ebc247d3..baf53dbe63 100644
+--- a/i18n-requests/PROG-2-12207.json
++++ b/i18n-requests/PROG-2-12207.json
+@@ -5,35 +5,35 @@
+       "key": "world.map.anim.stamp.locust",
+       "zhTW": "蝗",
+       "screen": "world_map",
+-      "maxWidth": 1,
++      "maxWidth": 2,
+       "note": "大地圖蝗災動畫的單字紅章；單字，不加標點。"
+     },
+     {
+       "key": "world.map.anim.stamp.flood",
+       "zhTW": "水",
+       "screen": "world_map",
+-      "maxWidth": 1,
++      "maxWidth": 3,
+       "note": "大地圖水災動畫的單字章；單字，不加標點。"
+     },
+     {
+       "key": "world.map.anim.stamp.drought",
+       "zhTW": "旱",
+       "screen": "world_map",
+-      "maxWidth": 1,
++      "maxWidth": 2,
+       "note": "大地圖旱災動畫的單字章；單字，不加標點。"
+     },
+     {
+       "key": "world.map.anim.stamp.plague",
+       "zhTW": "疫",
+       "screen": "world_map",
+-      "maxWidth": 1,
++      "maxWidth": 2,
+       "note": "大地圖瘟疫動畫的單字章；單字，不加標點。"
+     },
+     {
+       "key": "world.map.anim.stamp.harvest",
+       "zhTW": "豐",
+       "screen": "world_map",
+-      "maxWidth": 1,
++      "maxWidth": 3,
+       "note": "大地圖豐收動畫的單字章（金色）；單字，不加標點。"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12237.json b/i18n-requests/PROG-2-12237.json
+index dc0045214c..13c8612b5c 100644
+--- a/i18n-requests/PROG-2-12237.json
++++ b/i18n-requests/PROG-2-12237.json
+@@ -5,7 +5,7 @@
+       "key": "battle.ally.arrived_lanes",
+       "zhTW": "盟軍{0}的援兵從第 {1} 路趕到戰場！",
+       "screen": "battle",
+-      "maxWidth": 20,
++      "maxWidth": 22,
+       "note": "戰場提示條，援兵到場時顯示；{0} 盟軍武將名，{1} 到場的路號（多路用頓號分隔）。取代 battle.ally.arrived 在到場提示的用法。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12240.json b/i18n-requests/PROG-2-12240.json
+index abd73f3551..4899a64333 100644
+--- a/i18n-requests/PROG-2-12240.json
++++ b/i18n-requests/PROG-2-12240.json
+@@ -15,7 +15,7 @@
+     { "key": "season_show.talk.hint", "zhTW": "點一下人頭，聽聽他們說什麼", "screen": "worldshow", "maxWidth": 16, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+     { "key": "season_show.more", "zhTW": "另有 {n} 事", "screen": "worldshow", "maxWidth": 9, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+     { "key": "season_show.headline.title", "zhTW": "本季頭條", "screen": "worldshow", "maxWidth": 5, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+-    { "key": "season_show.reveal.confirmed", "zhTW": "此事後來證實了。", "screen": "worldshow", "maxWidth": 10, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
++    { "key": "season_show.reveal.confirmed", "zhTW": "此事後來證實了。", "screen": "worldshow", "maxWidth": 13, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+     { "key": "season_show.reveal.refuted", "zhTW": "原來是訛傳。", "screen": "worldshow", "maxWidth": 8, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+     { "key": "season_show.closeup.detail", "zhTW": "詳報", "screen": "worldshow", "maxWidth": 4, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+     { "key": "season_show.rumor.truth", "zhTW": "聽說{city}有{kind}之事。", "screen": "worldshow", "maxWidth": 12, "note": "季末天下演出的字卡文字，說書口吻、白話；{city}{kind}{n}{season} 為代入參數。" },
+@@ -31,13 +31,13 @@
+     { "key": "season_show.kind.festival", "zhTW": "節慶", "screen": "worldshow", "maxWidth": 4, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+     { "key": "season_show.kind.disaster", "zhTW": "天災", "screen": "worldshow", "maxWidth": 4, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+     { "key": "season_show.kind.harvest", "zhTW": "豐收", "screen": "worldshow", "maxWidth": 4, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+-    { "key": "season_show.kind.city_attacked", "zhTW": "城池遇襲", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
++    { "key": "season_show.kind.city_attacked", "zhTW": "城池遇襲", "screen": "worldshow", "maxWidth": 7, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+     { "key": "season_show.kind.city_captured", "zhTW": "失城", "screen": "worldshow", "maxWidth": 4, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+-    { "key": "season_show.kind.general_died", "zhTW": "名將殞落", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+-    { "key": "season_show.kind.general_captured", "zhTW": "名將被俘", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+-    { "key": "season_show.kind.price_surge", "zhTW": "物價大漲", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
++    { "key": "season_show.kind.general_died", "zhTW": "名將殞落", "screen": "worldshow", "maxWidth": 6, "note": "季末演出字卡上的事件種類名稱，名詞。" },
++    { "key": "season_show.kind.general_captured", "zhTW": "名將被俘", "screen": "worldshow", "maxWidth": 6, "note": "季末演出字卡上的事件種類名稱，名詞。" },
++    { "key": "season_show.kind.price_surge", "zhTW": "物價大漲", "screen": "worldshow", "maxWidth": 6, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+     { "key": "season_show.kind.raid", "zhTW": "外族劫掠", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+-    { "key": "season_show.kind.other", "zhTW": "天下有事", "screen": "worldshow", "maxWidth": 5, "note": "季末演出字卡上的事件種類名稱，名詞。" },
++    { "key": "season_show.kind.other", "zhTW": "天下有事", "screen": "worldshow", "maxWidth": 6, "note": "季末演出字卡上的事件種類名稱，名詞。" },
+     { "key": "season_show.action.defend", "zhTW": "調兵守城", "screen": "worldshow", "maxWidth": 5, "note": "季末頭條上的建議行動按鈕。" },
+     { "key": "season_show.action.askAid", "zhTW": "求援", "screen": "worldshow", "maxWidth": 4, "note": "季末頭條上的建議行動按鈕。" },
+     { "key": "season_show.action.ransom", "zhTW": "談判贖人", "screen": "worldshow", "maxWidth": 5, "note": "季末頭條上的建議行動按鈕。" },
+@@ -50,17 +50,17 @@
+     { "key": "season_show.action.viewMarket", "zhTW": "看行情", "screen": "worldshow", "maxWidth": 4, "note": "季末頭條上的建議行動按鈕。" },
+     { "key": "season_show.action.reply", "zhTW": "回信", "screen": "worldshow", "maxWidth": 4, "note": "季末頭條上的建議行動按鈕。" },
+     { "key": "season_show.action.verify", "zhTW": "派人查證", "screen": "worldshow", "maxWidth": 5, "note": "季末頭條上的建議行動按鈕。" },
+-    { "key": "season_show.talk.insult.0.0", "zhTW": "你這點兵力也敢來？", "screen": "worldshow", "maxWidth": 11, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+-    { "key": "season_show.talk.insult.0.1", "zhTW": "手下敗將，還不快退！", "screen": "worldshow", "maxWidth": 12, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+-    { "key": "season_show.talk.insult.1.0", "zhTW": "少囂張，看誰先倒下！", "screen": "worldshow", "maxWidth": 12, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.insult.0.0", "zhTW": "你這點兵力也敢來？", "screen": "worldshow", "maxWidth": 13, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.insult.0.1", "zhTW": "手下敗將，還不快退！", "screen": "worldshow", "maxWidth": 14, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.insult.1.0", "zhTW": "少囂張，看誰先倒下！", "screen": "worldshow", "maxWidth": 15, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.insult.1.1", "zhTW": "哼，嘴上功夫而已！", "screen": "worldshow", "maxWidth": 11, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.persuade.0.0", "zhTW": "識時務者為俊傑，歸順吧。", "screen": "worldshow", "maxWidth": 15, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+-    { "key": "season_show.talk.persuade.0.1", "zhTW": "何苦硬撐，開城如何？", "screen": "worldshow", "maxWidth": 12, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.persuade.0.1", "zhTW": "何苦硬撐，開城如何？", "screen": "worldshow", "maxWidth": 14, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.persuade.1.0", "zhTW": "想勸我？先過了我這關！", "screen": "worldshow", "maxWidth": 14, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.persuade.1.1", "zhTW": "話說得好聽，有誠意嗎？", "screen": "worldshow", "maxWidth": 14, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+-    { "key": "season_show.talk.peace.0.0", "zhTW": "兩家交兵百姓受苦，不如言和。", "screen": "worldshow", "maxWidth": 17, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.peace.0.0", "zhTW": "兩家交兵百姓受苦，不如言和。", "screen": "worldshow", "maxWidth": 20, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.peace.0.1", "zhTW": "先放下兵器，坐下談談。", "screen": "worldshow", "maxWidth": 14, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+-    { "key": "season_show.talk.peace.1.0", "zhTW": "也好，各退一步。", "screen": "worldshow", "maxWidth": 10, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
++    { "key": "season_show.talk.peace.1.0", "zhTW": "也好，各退一步。", "screen": "worldshow", "maxWidth": 11, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" },
+     { "key": "season_show.talk.peace.1.1", "zhTW": "依你，但糧草要補我一份。", "screen": "worldshow", "maxWidth": 15, "note": "季末天下演出：點 Q 頭組才彈出的對話泡泡，口語、白話、兩方各一句。" }
+   ]
+ }
+diff --git a/i18n-requests/PROG-2-12266.json b/i18n-requests/PROG-2-12266.json
+index 35a74be5ad..d10929eb54 100644
+--- a/i18n-requests/PROG-2-12266.json
++++ b/i18n-requests/PROG-2-12266.json
+@@ -12,7 +12,7 @@
+       "key": "ui.academy.school_event.school_rnd_13.desc",
+       "zhTW": "春風一吹，你放的風箏纏在操場那棵老槐樹上，線拉不下來，大家都在看。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 54,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -75,7 +75,7 @@
+       "key": "ui.academy.school_event.school_rnd_15.desc",
+       "zhTW": "清明假期大家都回家了，只有你留在學府。祝融教官端來一盤青糰，說多做了一份。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 59,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -145,7 +145,7 @@
+       "key": "ui.academy.school_event.school_rnd_17.desc",
+       "zhTW": "你隨手拿起木槍，姿勢居然像個老兵，趙雲教官看了兩眼，問你哪學的。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 60,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -250,7 +250,7 @@
+       "key": "ui.academy.school_event.school_rnd_20.desc",
+       "zhTW": "太熱了，幾個同學約你翻牆去河邊泡水，結果被趙雲教官在牆頭逮個正著。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 51,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -418,14 +418,14 @@
+       "key": "ui.academy.school_event.school_rnd_25.title",
+       "zhTW": "落葉堆裡的舊兵符",
+       "screen": "academy-event",
+-      "maxWidth": 8,
++      "maxWidth": 12,
+       "note": "學府隨機事件標題，輕鬆口語。"
+     },
+     {
+       "key": "ui.academy.school_event.school_rnd_25.desc",
+       "zhTW": "掃落葉時，你在掃把底下掃出一枚生鏽的小兵符，不知道是哪一屆學長留下的。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 47,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -460,7 +460,7 @@
+       "key": "ui.academy.school_event.school_rnd_26.desc",
+       "zhTW": "三位教官為了誰的課最重要吵了起來，大家全都在看你，等你說句話。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 49,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -495,7 +495,7 @@
+       "key": "ui.academy.school_event.school_rnd_27.desc",
+       "zhTW": "重陽節學府全員爬後山。山頂風大，大家都在聊家裡的事，你一時不知道說什麼。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 56,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -530,7 +530,7 @@
+       "key": "ui.academy.school_event.school_rnd_28.desc",
+       "zhTW": "年關前學府辦包餃子比賽，祝融教官宣布：包得最醜的人負責洗全部的鍋。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 43,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -600,7 +600,7 @@
+       "key": "ui.academy.school_event.school_rnd_30.desc",
+       "zhTW": "寒夜圍著火爐，教官們輪流講年輕時的糗事，輪到你被點名要講一個。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 57,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -635,7 +635,7 @@
+       "key": "ui.academy.school_event.school_rnd_31.desc",
+       "zhTW": "大雪封了後山小路，兩個低年級學弟被困在半山腰的亭子裡，天快黑了。",
+       "screen": "academy-event",
+-      "maxWidth": 40,
++      "maxWidth": 49,
+       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
+     },
+     {
+@@ -663,7 +663,7 @@
+       "key": "ui.academy.school_event.school_rnd_32.title",
+       "zhTW": "畢業前的留言牆",
+       "screen": "academy-event",
+-      "maxWidth": 8,
++      "maxWidth": 11,
+       "note": "學府隨機事件標題，輕鬆口語。"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12295-portrait-lobby.json b/i18n-requests/PROG-2-12295-portrait-lobby.json
+index 5a238e4d43..c76580a896 100644
+--- a/i18n-requests/PROG-2-12295-portrait-lobby.json
++++ b/i18n-requests/PROG-2-12295-portrait-lobby.json
+@@ -187,7 +187,7 @@
+       "key": "ui.portrait.rotate.hint",
+       "zhTW": "轉不動？請先關掉手機的直向鎖定",
+       "screen": "lobby-hall-screen",
+-      "maxWidth": 18,
++      "maxWidth": 21,
+       "note": "遮罩副句：提醒關掉直向鎖定"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12300-skillplay-clarity.json b/i18n-requests/PROG-2-12300-skillplay-clarity.json
+index bc8758979c..952ed9aaff 100644
+--- a/i18n-requests/PROG-2-12300-skillplay-clarity.json
++++ b/i18n-requests/PROG-2-12300-skillplay-clarity.json
+@@ -5,7 +5,7 @@
+       "key": "life.play.painting2.zone",
+       "zhTW": "墨到綠區放手",
+       "screen": "life",
+-      "maxWidth": 7,
++      "maxWidth": 13,
+       "note": "生活技能玩法：圖案短字說明，讓玩家看懂量條與目標區。"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12320.json b/i18n-requests/PROG-2-12320.json
+index f9edfa628d..250d63ac09 100644
+--- a/i18n-requests/PROG-2-12320.json
++++ b/i18n-requests/PROG-2-12320.json
+@@ -12,7 +12,7 @@
+       "key": "life.street.act.default.r1",
+       "zhTW": "好啊，走，前面那家我也想進去瞧瞧。",
+       "screen": "life-street-popup",
+-      "maxWidth": 18,
++      "maxWidth": 31,
+       "note": "武將對玩家做事的回應一句；口語、輕鬆、不文言。"
+     },
+     {
+@@ -75,7 +75,7 @@
+       "key": "life.street.act.mkt_inn.r1",
+       "zhTW": "最近客人不少，樓上還剩兩間。",
+       "screen": "life-street-popup",
+-      "maxWidth": 18,
++      "maxWidth": 29,
+       "note": "武將對玩家做事的回應一句；口語、輕鬆、不文言。"
+     },
+     {
+@@ -117,7 +117,7 @@
+       "key": "life.street.act.mkt_gamble.r1",
+       "zhTW": "手氣來了擋都擋不住，再來一把！",
+       "screen": "life-street-popup",
+-      "maxWidth": 18,
++      "maxWidth": 20,
+       "note": "武將對玩家做事的回應一句；口語、輕鬆、不文言。"
+     },
+     {
+@@ -180,7 +180,7 @@
+       "key": "life.street.act.mkt_bookshop.r1",
+       "zhTW": "這本我找好久了，借你先看第一卷。",
+       "screen": "life-street-popup",
+-      "maxWidth": 18,
++      "maxWidth": 34,
+       "note": "武將對玩家做事的回應一句；口語、輕鬆、不文言。"
+     },
+     {
+@@ -208,7 +208,7 @@
+       "key": "life.street.act.mkt_clinic.r2",
+       "zhTW": "小病別拖，來我這兒抓幾帖藥。",
+       "screen": "life-street-popup",
+-      "maxWidth": 18,
++      "maxWidth": 31,
+       "note": "武將對玩家做事的回應一句；口語、輕鬆、不文言。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12335.json b/i18n-requests/PROG-2-12335.json
+index e7b83766f2..1d46738cc0 100644
+--- a/i18n-requests/PROG-2-12335.json
++++ b/i18n-requests/PROG-2-12335.json
+@@ -54,42 +54,42 @@
+       "key": "world.frontier.recent.repelled",
+       "zhTW": "被擊退",
+       "screen": "world",
+-      "maxWidth": 3,
++      "maxWidth": 7,
+       "note": "近況動作：該族這季來犯被守軍擊退。"
+     },
+     {
+       "key": "world.frontier.recent.raid",
+       "zhTW": "劫掠",
+       "screen": "world",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+     },
+     {
+       "key": "world.frontier.recent.invade",
+       "zhTW": "入侵",
+       "screen": "world",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+     },
+     {
+       "key": "world.frontier.recent.tribute",
+       "zhTW": "朝貢",
+       "screen": "world",
+-      "maxWidth": 2,
++      "maxWidth": 7,
+       "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+     },
+     {
+       "key": "world.frontier.recent.peace",
+       "zhTW": "議和",
+       "screen": "world",
+-      "maxWidth": 2,
++      "maxWidth": 6,
+       "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+     },
+     {
+       "key": "world.frontier.recent.revolt",
+       "zhTW": "起事",
+       "screen": "world",
+-      "maxWidth": 2,
++      "maxWidth": 5,
+       "note": "近況動作：部族這季對該城做的事，兩字動詞，不加標點。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12339.json b/i18n-requests/PROG-2-12339.json
+index b49bce63d6..d61423c320 100644
+--- a/i18n-requests/PROG-2-12339.json
++++ b/i18n-requests/PROG-2-12339.json
+@@ -5,7 +5,7 @@
+       "key": "life.street_shop.pick_skill",
+       "zhTW": "這裡可以做這些事，挑一項吧。",
+       "screen": "life-street-shop",
+-      "maxWidth": 16,
++      "maxWidth": 20,
+       "note": "沒有場景美術但有技能熱區的店（書肆、戲園、醫館等）的內文；下方按鈕列出可練的技能。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12355.json b/i18n-requests/PROG-2-12355.json
+index ea9c0b0899..0e2153c0d8 100644
+--- a/i18n-requests/PROG-2-12355.json
++++ b/i18n-requests/PROG-2-12355.json
+@@ -5,14 +5,14 @@
+       "key": "life.practice.soloHint",
+       "zhTW": "這裡沒有武將，由你親自上場練習。",
+       "screen": "life-proto-scene",
+-      "maxWidth": 20,
++      "maxWidth": 22,
+       "note": "名冊還沒有武將、場景也沒人在場時，點練習熱區後顯示在提示條的一句話；經驗記在主角名下。"
+     },
+     {
+       "key": "life.practice.standIn",
+       "zhTW": "{0}代為上場練習，經驗記在{0}名下。",
+       "screen": "life-proto-scene",
+-      "maxWidth": 20,
++      "maxWidth": 26,
+       "note": "場景無人時由名冊中可用的武將代練，提示條顯示是誰；{0}為武將名。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12361.json b/i18n-requests/PROG-2-12361.json
+index 2347cfffa0..b809d9d1a1 100644
+--- a/i18n-requests/PROG-2-12361.json
++++ b/i18n-requests/PROG-2-12361.json
+@@ -33,35 +33,35 @@
+       "key": "save.restart.working",
+       "zhTW": "備份中，請稍候…",
+       "screen": "title-settings",
+-      "maxWidth": 8,
++      "maxWidth": 13,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restart.done",
+       "zhTW": "已備份並清除舊進度，即將重新開始…",
+       "screen": "title-settings",
+-      "maxWidth": 17,
++      "maxWidth": 27,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restart.fail.NO_SAVE",
+       "zhTW": "目前沒有進度，不需要重新開始。",
+       "screen": "title-settings",
+-      "maxWidth": 15,
++      "maxWidth": 29,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restart.fail.BACKUP_FAILED",
+       "zhTW": "備份沒有成功（可能是儲存空間不足），目前的進度完全沒有動。請先清出空間，或用「匯出存檔」留一份再試。",
+       "screen": "title-settings",
+-      "maxWidth": 50,
++      "maxWidth": 71,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restart.fail.CLEAR_FAILED",
+       "zhTW": "備份已完成，但清除舊進度時出了問題，請關掉遊戲重開再試。",
+       "screen": "title-settings",
+-      "maxWidth": 28,
++      "maxWidth": 53,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+@@ -89,7 +89,7 @@
+       "key": "save.restore.confirm.body_nocur",
+       "zhTW": "目前沒有進度，會直接讀回備份的那局（第{3}年第{4}季、武將{5}位，{6}備份）。",
+       "screen": "title-settings",
+-      "maxWidth": 43,
++      "maxWidth": 62,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+@@ -103,7 +103,7 @@
+       "key": "save.restore.working",
+       "zhTW": "還原中，請稍候…",
+       "screen": "title-settings",
+-      "maxWidth": 8,
++      "maxWidth": 12,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+@@ -117,21 +117,21 @@
+       "key": "save.restore.fail.NO_BACKUP",
+       "zhTW": "沒有可以還原的備份。",
+       "screen": "title-settings",
+-      "maxWidth": 10,
++      "maxWidth": 15,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restore.fail.BACKUP_INVALID",
+       "zhTW": "備份已損壞，無法還原；目前的進度沒有動。",
+       "screen": "title-settings",
+-      "maxWidth": 20,
++      "maxWidth": 43,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     },
+     {
+       "key": "save.restore.fail.RESTORE_FAILED",
+       "zhTW": "還原沒有完成，目前的進度保留著，沒有遺失。",
+       "screen": "title-settings",
+-      "maxWidth": 21,
++      "maxWidth": 38,
+       "note": "標題「設定」視窗的存檔操作（匯出／重新開始／還原上一局）；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12365.json b/i18n-requests/PROG-2-12365.json
+index 79f7899780..cef9deac7f 100644
+--- a/i18n-requests/PROG-2-12365.json
++++ b/i18n-requests/PROG-2-12365.json
+@@ -26,7 +26,7 @@
+       "key": "life.practice.casual.note",
+       "zhTW": "本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。",
+       "screen": "life-skill-practice-panel",
+-      "maxWidth": 30,
++      "maxWidth": 49,
+       "note": "純玩玩結算頁底部說明。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12384-main.json b/i18n-requests/PROG-2-12384-main.json
+index 5415b97298..37c227ba67 100644
+--- a/i18n-requests/PROG-2-12384-main.json
++++ b/i18n-requests/PROG-2-12384-main.json
+@@ -5,21 +5,21 @@
+       "key": "ui.domestic.task.farming",
+       "zhTW": "農耕",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "內政格子標題，短詞"
+     },
+     {
+       "key": "ui.domestic.task.commerce",
+       "zhTW": "商業",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "內政格子標題，短詞"
+     },
+     {
+       "key": "ui.domestic.task.diplomacy",
+       "zhTW": "外交",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 5,
+       "note": "內政格子標題，短詞"
+     },
+     {
+@@ -33,14 +33,14 @@
+       "key": "ui.domestic.task.scouting",
+       "zhTW": "偵查",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "內政格子標題，短詞"
+     },
+     {
+       "key": "ui.domestic.main.hint",
+       "zhTW": "這季選一件事做，下一季再選一件",
+       "screen": "domestic",
+-      "maxWidth": 15,
++      "maxWidth": 23,
+       "note": "標題下的白話說明；做完不會自動換季"
+     },
+     {
+@@ -54,7 +54,7 @@
+       "key": "ui.domestic.main.doneLineNoAmount",
+       "zhTW": "這季做完了：{0}。下一季再選一件",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 23,
+       "note": "{0} 動作；重開遊戲後不知道拿到多少時用"
+     },
+     {
+@@ -82,7 +82,7 @@
+       "key": "ui.domestic.tile.noGovernor",
+       "zhTW": "沒有主事",
+       "screen": "domestic",
+-      "maxWidth": 4,
++      "maxWidth": 8,
+       "note": "格子小字"
+     },
+     {
+@@ -96,7 +96,7 @@
+       "key": "ui.domestic.tile.assign",
+       "zhTW": "派人",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "大頭旁的小標，短詞"
+     },
+     {
+@@ -124,7 +124,7 @@
+       "key": "ui.domestic.tile.suggested",
+       "zhTW": "建議",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "格子角落的小標，短詞"
+     },
+     {
+@@ -138,49 +138,49 @@
+       "key": "ui.domestic.toast.alreadyDone",
+       "zhTW": "這季已經做過了",
+       "screen": "domestic",
+-      "maxWidth": 7,
++      "maxWidth": 12,
+       "note": "點「這季已做」的說明"
+     },
+     {
+       "key": "ui.domestic.toast.full",
+       "zhTW": "{0}已滿，做了也不會增加",
+       "screen": "domestic",
+-      "maxWidth": 13,
++      "maxWidth": 19,
+       "note": "{0} 資源名"
+     },
+     {
+       "key": "ui.domestic.toast.blocked",
+       "zhTW": "現在不能派這個人",
+       "screen": "domestic",
+-      "maxWidth": 8,
++      "maxWidth": 20,
+       "note": "指派被擋下"
+     },
+     {
+       "key": "ui.domestic.toast.lost",
+       "zhTW": "換人沒成功，這格先空著，請再派一次",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 34,
+       "note": "極少見：還原失敗"
+     },
+     {
+       "key": "ui.domestic.auto.title",
+       "zhTW": "自動治理",
+       "screen": "domestic",
+-      "maxWidth": 4,
++      "maxWidth": 8,
+       "note": "開關標題"
+     },
+     {
+       "key": "ui.domestic.auto.desc",
+       "zhTW": "空位自動補人，主事會舉手提建議",
+       "screen": "domestic",
+-      "maxWidth": 15,
++      "maxWidth": 37,
+       "note": "開關下的小字"
+     },
+     {
+       "key": "ui.domestic.magistrate.title",
+       "zhTW": "郡城縣令",
+       "screen": "domestic",
+-      "maxWidth": 4,
++      "maxWidth": 9,
+       "note": "第六格標題"
+     },
+     {
+@@ -194,7 +194,7 @@
+       "key": "ui.domestic.magistrate.none",
+       "zhTW": "還沒有孩子能當",
+       "screen": "domestic",
+-      "maxWidth": 7,
++      "maxWidth": 13,
+       "note": "沒有孩子時"
+     },
+     {
+@@ -250,7 +250,7 @@
+       "key": "ui.domestic.pick.nobody",
+       "zhTW": "現在沒有主事",
+       "screen": "domestic",
+-      "maxWidth": 6,
++      "maxWidth": 10,
+       "note": "選人列小字"
+     },
+     {
+@@ -320,7 +320,7 @@
+       "key": "ui.domestic.pick.whoOut",
+       "zhTW": "主事名額滿了，換誰下來？",
+       "screen": "domestic",
+-      "maxWidth": 12,
++      "maxWidth": 18,
+       "note": "名額滿時的標題"
+     },
+     {
+@@ -348,7 +348,7 @@
+       "key": "ui.domestic.pick.status.current",
+       "zhTW": "現任",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "同上"
+     },
+     {
+@@ -362,28 +362,28 @@
+       "key": "ui.domestic.pick.status.academy",
+       "zhTW": "修業中",
+       "screen": "domestic",
+-      "maxWidth": 3,
++      "maxWidth": 4,
+       "note": "不能派的原因，短詞"
+     },
+     {
+       "key": "ui.domestic.pick.status.mentor",
+       "zhTW": "當教官",
+       "screen": "domestic",
+-      "maxWidth": 3,
++      "maxWidth": 5,
+       "note": "同上"
+     },
+     {
+       "key": "ui.domestic.pick.status.captive",
+       "zhTW": "被俘",
+       "screen": "domestic",
+-      "maxWidth": 2,
++      "maxWidth": 4,
+       "note": "同上"
+     },
+     {
+       "key": "ui.domestic.pick.status.childOnly",
+       "zhTW": "還太小",
+       "screen": "domestic",
+-      "maxWidth": 3,
++      "maxWidth": 5,
+       "note": "同上"
+     },
+     {
+@@ -418,21 +418,21 @@
+       "key": "ui.domestic.raise.why.food1",
+       "zhTW": "糧倉快見底了，只剩 {0}",
+       "screen": "domestic",
+-      "maxWidth": 13,
++      "maxWidth": 21,
+       "note": "{0} 數字；放進舉手句子開頭"
+     },
+     {
+       "key": "ui.domestic.raise.why.food2",
+       "zhTW": "糧草只剩 {0}，出征會不夠吃",
+       "screen": "domestic",
+-      "maxWidth": 15,
++      "maxWidth": 20,
+       "note": "同上"
+     },
+     {
+       "key": "ui.domestic.raise.why.troops1",
+       "zhTW": "城裡快沒兵了，只剩 {0}",
+       "screen": "domestic",
+-      "maxWidth": 13,
++      "maxWidth": 23,
+       "note": "同上"
+     },
+     {
+@@ -446,21 +446,21 @@
+       "key": "ui.domestic.raise.why.gold",
+       "zhTW": "擴建太守府還差 {0} 黃金",
+       "screen": "domestic",
+-      "maxWidth": 14,
++      "maxWidth": 22,
+       "note": "同上"
+     },
+     {
+       "key": "ui.domestic.raise.why.goldAny",
+       "zhTW": "多存點黃金總沒錯",
+       "screen": "domestic",
+-      "maxWidth": 8,
++      "maxWidth": 14,
+       "note": "同上，不缺錢也沒別的事時"
+     },
+     {
+       "key": "ui.domestic.raise.why.fame",
+       "zhTW": "家裡什麼都不缺，正好多交朋友",
+       "screen": "domestic",
+-      "maxWidth": 14,
++      "maxWidth": 26,
+       "note": "同上"
+     },
+     {
+@@ -474,28 +474,28 @@
+       "key": "ui.domestic.reason.farming",
+       "zhTW": "做事有條有理",
+       "screen": "domestic",
+-      "maxWidth": 6,
++      "maxWidth": 11,
+       "note": "推薦某人的理由，接在人名後"
+     },
+     {
+       "key": "ui.domestic.reason.commerce",
+       "zhTW": "人緣好到不行",
+       "screen": "domestic",
+-      "maxWidth": 6,
++      "maxWidth": 10,
+       "note": "推薦某人的理由，接在人名後"
+     },
+     {
+       "key": "ui.domestic.reason.diplomacy",
+       "zhTW": "會說話又懂看臉色",
+       "screen": "domestic",
+-      "maxWidth": 8,
++      "maxWidth": 19,
+       "note": "推薦某人的理由，接在人名後"
+     },
+     {
+       "key": "ui.domestic.reason.arms",
+       "zhTW": "力氣大得嚇人",
+       "screen": "domestic",
+-      "maxWidth": 6,
++      "maxWidth": 10,
+       "note": "推薦某人的理由，接在人名後"
+     },
+     {
+@@ -523,14 +523,14 @@
+       "key": "ui.domestic.raise.self.Wise",
+       "zhTW": "我算過了，{0}。這季由我{1}最划算。",
+       "screen": "domestic",
+-      "maxWidth": 20,
++      "maxWidth": 33,
+       "note": "主事舉手，精明的人；{0} 理由、{1} 動作"
+     },
+     {
+       "key": "ui.domestic.raise.self.Playful",
+       "zhTW": "報告！{0}！這季我來{1}，準備好啦！",
+       "screen": "domestic",
+-      "maxWidth": 20,
++      "maxWidth": 23,
+       "note": "主事舉手，愛鬧的人；{0} 理由、{1} 動作"
+     },
+     {
+@@ -579,7 +579,7 @@
+       "key": "ui.domestic.raise.empty.Wise",
+       "zhTW": "我算過了，{0}。這季先{1}最划算。",
+       "screen": "domestic",
+-      "maxWidth": 19,
++      "maxWidth": 31,
+       "note": "主事舉手，精明的人；{0} 理由、{1} 動作"
+     },
+     {
+@@ -593,448 +593,448 @@
+       "key": "domestic.line.farming.strong.Loyal.1",
+       "zhTW": "田裡的事交給我。主公只要準備倉庫，記得挑大間的。",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 41,
+       "note": "選人時說的話：農耕、擅長、穩重的人"
+     },
+     {
+       "key": "domestic.line.farming.strong.Brave.1",
+       "zhTW": "種田？包在我身上！秋天糧食堆到門都關不上！",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 44,
+       "note": "選人時說的話：農耕、擅長、豪爽的人"
+     },
+     {
+       "key": "domestic.line.farming.strong.Wise.1",
+       "zhTW": "哪塊地種什麼，我三天前就排好了。選我，不會錯。",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 41,
+       "note": "選人時說的話：農耕、擅長、精明的人"
+     },
+     {
+       "key": "domestic.line.farming.strong.Playful.1",
+       "zhTW": "我一下田，連雜草都自己排隊走人！選我選我！",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 42,
+       "note": "選人時說的話：農耕、擅長、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.farming.mid.Loyal.1",
+       "zhTW": "我會認真顧田。不敢說大豐收，但不會讓大家餓著。",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 46,
+       "note": "選人時說的話：農耕、普通、穩重的人"
+     },
+     {
+       "key": "domestic.line.farming.mid.Brave.1",
+       "zhTW": "拿鋤頭跟拿刀差不多吧？行，我去！",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 29,
+       "note": "選人時說的話：農耕、普通、豪爽的人"
+     },
+     {
+       "key": "domestic.line.farming.mid.Wise.1",
+       "zhTW": "收成會有，別期待大豐收。先說清楚比較好。",
+       "screen": "domestic",
+-      "maxWidth": 20,
++      "maxWidth": 40,
+       "note": "選人時說的話：農耕、普通、精明的人"
+     },
+     {
+       "key": "domestic.line.farming.mid.Playful.1",
+       "zhTW": "澆水我會！施肥……臭的那種能不能換人？",
+       "screen": "domestic",
+-      "maxWidth": 19,
++      "maxWidth": 32,
+       "note": "選人時說的話：農耕、普通、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.farming.weak.Loyal.1",
+       "zhTW": "我怕把秧苗當雜草拔了。請{0}去吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 34,
+       "note": "選人時說的話：農耕、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.farming.weak.Brave.1",
+       "zhTW": "叫我砍人可以，叫我插秧？找{0}啦，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 32,
+       "note": "選人時說的話：農耕、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.farming.weak.Wise.1",
+       "zhTW": "我去也行，只是會虧。找{0}比較划算，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 28,
+       "note": "選人時說的話：農耕、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.farming.weak.Playful.1",
+       "zhTW": "我上次種的蘿蔔，到現在還沒找到。找{0}吧，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 26,
++      "maxWidth": 35,
+       "note": "選人時說的話：農耕、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.commerce.strong.Loyal.1",
+       "zhTW": "街坊都認得我，價錢好談。主公等著數錢就好。",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 48,
+       "note": "選人時說的話：商業、擅長、穩重的人"
+     },
+     {
+       "key": "domestic.line.commerce.strong.Brave.1",
+       "zhTW": "做生意靠氣勢！我往門口一站，沒人敢殺價！",
+       "screen": "domestic",
+-      "maxWidth": 20,
++      "maxWidth": 37,
+       "note": "選人時說的話：商業、擅長、豪爽的人"
+     },
+     {
+       "key": "domestic.line.commerce.strong.Wise.1",
+       "zhTW": "進價、賣價、誰愛賒帳，我都記在腦子裡。派我就對了。",
+       "screen": "domestic",
+-      "maxWidth": 25,
++      "maxWidth": 41,
+       "note": "選人時說的話：商業、擅長、精明的人"
+     },
+     {
+       "key": "domestic.line.commerce.strong.Playful.1",
+       "zhTW": "我笑一個，客人多買兩件。再笑一個，錢包就空啦！",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 40,
+       "note": "選人時說的話：商業、擅長、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.commerce.mid.Loyal.1",
+       "zhTW": "我會老實做買賣。賺得不多，但不會賠。",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 26,
+       "note": "選人時說的話：商業、普通、穩重的人"
+     },
+     {
+       "key": "domestic.line.commerce.mid.Brave.1",
+       "zhTW": "討價還價是吧？我嗓門大，試試看！",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 26,
+       "note": "選人時說的話：商業、普通、豪爽的人"
+     },
+     {
+       "key": "domestic.line.commerce.mid.Wise.1",
+       "zhTW": "小賺可以，大賺要看運氣。",
+       "screen": "domestic",
+-      "maxWidth": 12,
++      "maxWidth": 27,
+       "note": "選人時說的話：商業、普通、精明的人"
+     },
+     {
+       "key": "domestic.line.commerce.mid.Playful.1",
+       "zhTW": "顧店可以！可是隔壁賣糖葫蘆的話，我會分心。",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 44,
+       "note": "選人時說的話：商業、普通、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.commerce.weak.Loyal.1",
+       "zhTW": "我一心軟就算人家便宜。還是請{0}來吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 28,
+       "note": "選人時說的話：商業、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.commerce.weak.Brave.1",
+       "zhTW": "客人一嫌貴，我就想打架。快換{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 42,
+       "note": "選人時說的話：商業、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.commerce.weak.Wise.1",
+       "zhTW": "帳我算得清，笑臉我擺不出來。找{0}吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 33,
+       "note": "選人時說的話：商業、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.commerce.weak.Playful.1",
+       "zhTW": "上次看店，貨都被我吃光了。找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 32,
+       "note": "選人時說的話：商業、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.diplomacy.strong.Loyal.1",
+       "zhTW": "我去談，對方會給主公面子。禮物可以省一半。",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 36,
+       "note": "選人時說的話：外交、擅長、穩重的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.strong.Brave.1",
+       "zhTW": "我去喝三杯，回來就多一個朋友！不行就六杯！",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 31,
+       "note": "選人時說的話：外交、擅長、豪爽的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.strong.Wise.1",
+       "zhTW": "他們想要什麼、怕什麼，我都清楚。派我去，穩的。",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 31,
+       "note": "選人時說的話：外交、擅長、精明的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.strong.Playful.1",
+       "zhTW": "哪家的人我逗不笑？派我去，保證滿城都誇主公！",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 40,
+       "note": "選人時說的話：外交、擅長、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.mid.Loyal.1",
+       "zhTW": "我會客客氣氣把話帶到，不讓主公丟臉。",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 31,
+       "note": "選人時說的話：外交、普通、穩重的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.mid.Brave.1",
+       "zhTW": "少說話、多敬酒，對吧？我記住了！",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 19,
+       "note": "選人時說的話：外交、普通、豪爽的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.mid.Wise.1",
+       "zhTW": "見面聊聊沒問題，要對方交心就難了。",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 30,
+       "note": "選人時說的話：外交、普通、精明的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.mid.Playful.1",
+       "zhTW": "我負責送禮跟鼓掌，難的題目先跳過！",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 30,
+       "note": "選人時說的話：外交、普通、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.diplomacy.weak.Loyal.1",
+       "zhTW": "我嘴笨，怕越幫越忙。請{0}去吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 35,
+       "note": "選人時說的話：外交、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.diplomacy.weak.Brave.1",
+       "zhTW": "我一開口，朋友變仇人。還是{0}去，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 33,
+       "note": "選人時說的話：外交、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.diplomacy.weak.Wise.1",
+       "zhTW": "這趟我去是扣分。該派{0}，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 23,
+       "note": "選人時說的話：外交、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.diplomacy.weak.Playful.1",
+       "zhTW": "上次我把人家老爺叫成大嬸。這次找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 33,
+       "note": "選人時說的話：外交、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.arms.strong.Loyal.1",
+       "zhTW": "新兵交給我帶。吃得飽、練得勤，一個都不會跑。",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 35,
+       "note": "選人時說的話：軍備、擅長、穩重的人"
+     },
+     {
+       "key": "domestic.line.arms.strong.Brave.1",
+       "zhTW": "招兵？我站出去喊一聲，隊伍排到城門外！",
+       "screen": "domestic",
+-      "maxWidth": 19,
++      "maxWidth": 38,
+       "note": "選人時說的話：軍備、擅長、豪爽的人"
+     },
+     {
+       "key": "domestic.line.arms.strong.Wise.1",
+       "zhTW": "名冊、兵器、住的地方都想好了，就等主公點頭。",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 40,
+       "note": "選人時說的話：軍備、擅長、精明的人"
+     },
+     {
+       "key": "domestic.line.arms.strong.Playful.1",
+       "zhTW": "跟我練兵，天天有比賽！大家搶著報名呢！",
+       "screen": "domestic",
+-      "maxWidth": 19,
++      "maxWidth": 39,
+       "note": "選人時說的話：軍備、擅長、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.arms.mid.Loyal.1",
+       "zhTW": "我會照規矩練兵。慢一點，但不出亂子。",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 27,
+       "note": "選人時說的話：軍備、普通、穩重的人"
+     },
+     {
+       "key": "domestic.line.arms.mid.Brave.1",
+       "zhTW": "行！先跑城牆十圈，跑完再說！",
+       "screen": "domestic",
+-      "maxWidth": 14,
++      "maxWidth": 30,
+       "note": "選人時說的話：軍備、普通、豪爽的人"
+     },
+     {
+       "key": "domestic.line.arms.mid.Wise.1",
+       "zhTW": "人招得到，要練成好手得多花點時間。",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 37,
+       "note": "選人時說的話：軍備、普通、精明的人"
+     },
+     {
+       "key": "domestic.line.arms.mid.Playful.1",
+       "zhTW": "喊口號我最會！扛石頭……我在旁邊加油！",
+       "screen": "domestic",
+-      "maxWidth": 19,
++      "maxWidth": 39,
+       "note": "選人時說的話：軍備、普通、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.arms.weak.Loyal.1",
+       "zhTW": "盔甲一穿，我就走不動了。請{0}帶兵吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 35,
+       "note": "選人時說的話：軍備、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.arms.weak.Brave.1",
+       "zhTW": "我膽子夠，力氣不夠。這事找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 31,
+       "note": "選人時說的話：軍備、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.arms.weak.Wise.1",
+       "zhTW": "練兵的書我能寫，示範要找{0}，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 20,
++      "maxWidth": 34,
+       "note": "選人時說的話：軍備、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.arms.weak.Playful.1",
+       "zhTW": "我想舉槍，結果槍把我舉起來了。找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 31,
+       "note": "選人時說的話：軍備、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.scouting.strong.Loyal.1",
+       "zhTW": "消息我會一條一條查清楚，假的絕不報給主公。",
+       "screen": "domestic",
+-      "maxWidth": 21,
++      "maxWidth": 41,
+       "note": "選人時說的話：偵查、擅長、穩重的人"
+     },
+     {
+       "key": "domestic.line.scouting.strong.Brave.1",
+       "zhTW": "敵人晚飯吃幾碗，我都給你打聽出來！",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 27,
+       "note": "選人時說的話：偵查、擅長、豪爽的人"
+     },
+     {
+       "key": "domestic.line.scouting.strong.Wise.1",
+       "zhTW": "路線、暗號、退路都想好了，連他們會怎麼騙我都猜到了。",
+       "screen": "domestic",
+-      "maxWidth": 26,
++      "maxWidth": 50,
+       "note": "選人時說的話：偵查、擅長、精明的人"
+     },
+     {
+       "key": "domestic.line.scouting.strong.Playful.1",
+       "zhTW": "捉迷藏我從沒輸過！派我去，他們的狗都認不出我！",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 41,
+       "note": "選人時說的話：偵查、擅長、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.scouting.mid.Loyal.1",
+       "zhTW": "我會小心打聽，看到什麼就說什麼。",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 26,
+       "note": "選人時說的話：偵查、普通、穩重的人"
+     },
+     {
+       "key": "domestic.line.scouting.mid.Brave.1",
+       "zhTW": "躲躲藏藏不太習慣，不過我跑得快！",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 20,
+       "note": "選人時說的話：偵查、普通、豪爽的人"
+     },
+     {
+       "key": "domestic.line.scouting.mid.Wise.1",
+       "zhTW": "大方向看得出來，小地方可能會漏。",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 27,
+       "note": "選人時說的話：偵查、普通、精明的人"
+     },
+     {
+       "key": "domestic.line.scouting.mid.Playful.1",
+       "zhTW": "我扮成賣餅的！剩下的餅可以吃嗎？",
+       "screen": "domestic",
+-      "maxWidth": 16,
++      "maxWidth": 29,
+       "note": "選人時說的話：偵查、普通、愛鬧的人"
+     },
+     {
+       "key": "domestic.line.scouting.weak.Loyal.1",
+       "zhTW": "我一緊張就臉紅，馬上被看穿。請{0}去吧，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 25,
++      "maxWidth": 37,
+       "note": "選人時說的話：偵查、不擅長、穩重的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.scouting.weak.Brave.1",
+       "zhTW": "我嗓門太大，躲草叢也會被聽見。找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 24,
++      "maxWidth": 36,
+       "note": "選人時說的話：偵查、不擅長、豪爽的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.scouting.weak.Wise.1",
+       "zhTW": "別冒這個險。找{0}比較穩，{1}。",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 25,
+       "note": "選人時說的話：偵查、不擅長、精明的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.scouting.weak.Playful.1",
+       "zhTW": "我迷路三次，最後是敵人送我回來的。找{0}，{1}！",
+       "screen": "domestic",
+-      "maxWidth": 26,
++      "maxWidth": 40,
+       "note": "選人時說的話：偵查、不擅長、愛鬧的人；{0} 推薦的武將、{1} 理由"
+     },
+     {
+       "key": "domestic.line.alone.Loyal.1",
+       "zhTW": "這事我不拿手，可是也沒有更合適的人了。我盡力。",
+       "screen": "domestic",
+-      "maxWidth": 23,
++      "maxWidth": 34,
+       "note": "不擅長但沒有更強的人可推薦，穩重的人"
+     },
+     {
+       "key": "domestic.line.alone.Brave.1",
+       "zhTW": "我不太會，可是大家更不會！那就我上！",
+       "screen": "domestic",
+-      "maxWidth": 18,
++      "maxWidth": 32,
+       "note": "不擅長但沒有更強的人可推薦，豪爽的人"
+     },
+     {
+       "key": "domestic.line.alone.Wise.1",
+       "zhTW": "說實話不理想。等招到更合適的人，記得換掉我。",
+       "screen": "domestic",
+-      "maxWidth": 22,
++      "maxWidth": 40,
+       "note": "不擅長但沒有更強的人可推薦，精明的人"
+     },
+     {
+       "key": "domestic.line.alone.Playful.1",
+       "zhTW": "矮子裡面選高的，選到我啦！先別笑！",
+       "screen": "domestic",
+-      "maxWidth": 17,
++      "maxWidth": 33,
+       "note": "不擅長但沒有更強的人可推薦，愛鬧的人"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12392-single-page.json b/i18n-requests/PROG-2-12392-single-page.json
+index 9c4dc37cb2..d43b20fd8a 100644
+--- a/i18n-requests/PROG-2-12392-single-page.json
++++ b/i18n-requests/PROG-2-12392-single-page.json
+@@ -40,7 +40,7 @@
+       "key": "ui.gacha.result.tap_hint",
+       "zhTW": "點「新」武將的頭像，聽他說話",
+       "screen": "gacha-pull-result",
+-      "maxWidth": 18,
++      "maxWidth": 24,
+       "note": "卡片下方提示；「新」與小標同字"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12393.json b/i18n-requests/PROG-2-12393.json
+index cd4de3bf6c..c2089dfaba 100644
+--- a/i18n-requests/PROG-2-12393.json
++++ b/i18n-requests/PROG-2-12393.json
+@@ -82,7 +82,7 @@
+       "key": "ui.mission.ux.intel_0",
+       "zhTW": "還不清楚，30% 就知道把握大不大",
+       "screen": "mission",
+-      "maxWidth": 17,
++      "maxWidth": 27,
+       "note": "底細說明"
+     },
+     {
+@@ -103,7 +103,7 @@
+       "key": "ui.mission.ux.intel_90",
+       "zhTW": "摸得很清楚，連風險都算得出來",
+       "screen": "mission",
+-      "maxWidth": 17,
++      "maxWidth": 25,
+       "note": "底細說明"
+     },
+     {
+@@ -341,7 +341,7 @@
+       "key": "mission.def.DIP_ALLIANCE_NEIGHBOR.short",
+       "zhTW": "鄰郡還在觀望，去拉他們一起結盟。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 40,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -376,14 +376,14 @@
+       "key": "mission.def.DIP_HOSTAGE_RANSOM.short",
+       "zhTW": "自己人被扣在鄰國，去把他贖回來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 32,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+       "key": "mission.def.DIP_RIVAL_SUMMIT.short",
+       "zhTW": "幾路諸侯要開會，去幫我們占個好位子。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 26,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -404,7 +404,7 @@
+       "key": "mission.def.EXP_NORMAL_01.short",
+       "zhTW": "山寨裡有幾百人，去勸他們來投靠。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 37,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -432,7 +432,7 @@
+       "key": "mission.def.DOM_COMMERCE_02.short",
+       "zhTW": "把城裡的特產運出去，換銀兩回來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 27,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -474,7 +474,7 @@
+       "key": "mission.def.DOM_ELITE_02.short",
+       "zhTW": "城外來了好多流民，幫他們安頓下來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 32,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -537,7 +537,7 @@
+       "key": "mission.def.DOM_WELL_REPAIR.short",
+       "zhTW": "村裡的井塞了，大家搶水快打起來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 35,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -551,14 +551,14 @@
+       "key": "mission.def.ESP_FORGED_LETTER.short",
+       "zhTW": "仿一封敵軍的信，讓他們自己吵起來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 35,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+       "key": "mission.def.ESP_MARKET_SPY.short",
+       "zhTW": "有人在茶館打聽糧價，去看看是誰。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 33,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -572,7 +572,7 @@
+       "key": "mission.def.ESP_SPY_RING.short",
+       "zhTW": "城裡藏了一窩探子，把他們揪出來。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 25,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -670,14 +670,14 @@
+       "key": "mission.def.MIL_ARMORY_DRILL.short",
+       "zhTW": "新兵老是練錯，去帶他們好好操練。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 32,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+       "key": "mission.def.MIL_BEACON_PATROL.short",
+       "zhTW": "烽火台怪怪的，去看看出了什麼事。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 24,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -712,7 +712,7 @@
+       "key": "mission.def.MIL_ELITE_01.short",
+       "zhTW": "敵軍補給要過山谷，躲起來搶一票。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 29,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -768,14 +768,14 @@
+       "key": "mission.def.MIL_RECRUIT_SCOUT.short",
+       "zhTW": "有位老哨兵耳朵很靈，去見他一面。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 21,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+       "key": "mission.def.MIL_RIVER_WATCH.short",
+       "zhTW": "對岸燈火亮得特別早，去看看怎麼了。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 30,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+@@ -789,14 +789,14 @@
+       "key": "mission.def.ROM_LANTERN_FESTIVAL.short",
+       "zhTW": "燈會上有位戴面具的姑娘，去看看。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 29,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+       "key": "mission.def.ROM_MOON_POEM.short",
+       "zhTW": "詩會上的難題沒人解得開，去試試。",
+       "screen": "mission",
+-      "maxWidth": 20,
++      "maxWidth": 35,
+       "note": "任務卡上的一句話，白話好懂"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12394-herbal-weigh.json b/i18n-requests/PROG-2-12394-herbal-weigh.json
+index fe27dc36a5..73badeb427 100644
+--- a/i18n-requests/PROG-2-12394-herbal-weigh.json
++++ b/i18n-requests/PROG-2-12394-herbal-weigh.json
+@@ -1,7 +1,7 @@
+ {
+   "task": "PROG-2-12394-herbal-weigh",
+   "requests": [
+-    { "key": "life.play.herbal2.hint", "zhTW": "照藥籤抓藥：把秤砣拖到錢數，再把藥拖上秤盤，秤桿持平就按「包起來」。劃叉的藥碰不得。", "screen": "life_skill_practice", "maxWidth": 44, "note": "藥草秤重玩法說明" },
++    { "key": "life.play.herbal2.hint", "zhTW": "照藥籤抓藥：把秤砣拖到錢數，再把藥拖上秤盤，秤桿持平就按「包起來」。劃叉的藥碰不得。", "screen": "life_skill_practice", "maxWidth": 76, "note": "藥草秤重玩法說明" },
+     { "key": "life.play.herbal2.status", "zhTW": "已包 {0}/{1}　失誤 {2}/{3}", "screen": "life_skill_practice", "maxWidth": 20, "note": "狀態列" },
+     { "key": "life.play.herbal2.wrap", "zhTW": "包起來", "screen": "life_skill_practice", "maxWidth": 4, "note": "按鈕" }
+   ]
+diff --git a/i18n-requests/PROG-2-12394-joinery.json b/i18n-requests/PROG-2-12394-joinery.json
+index 13e048c40f..756033e0bf 100644
+--- a/i18n-requests/PROG-2-12394-joinery.json
++++ b/i18n-requests/PROG-2-12394-joinery.json
+@@ -1,7 +1,7 @@
+ {
+   "task": "PROG-2-12394-joinery",
+   "requests": [
+-    { "key": "life.play.carpentry2.hint", "zhTW": "把凳腳和橫檔拖進榫眼（點一下零件可轉向），游標走到綠區時按「敲槌」敲緊。", "screen": "life_skill_practice", "maxWidth": 44, "note": "榫卯玩法說明" },
++    { "key": "life.play.carpentry2.hint", "zhTW": "把凳腳和橫檔拖進榫眼（點一下零件可轉向），游標走到綠區時按「敲槌」敲緊。", "screen": "life_skill_practice", "maxWidth": 65, "note": "榫卯玩法說明" },
+     { "key": "life.play.carpentry2.status", "zhTW": "敲緊 {0}/3　失誤 {1}/{2}", "screen": "life_skill_practice", "maxWidth": 20, "note": "狀態列" },
+     { "key": "life.play.carpentry2.knock", "zhTW": "敲槌", "screen": "life_skill_practice", "maxWidth": 4, "note": "按鈕" }
+   ]
+diff --git a/i18n-requests/PROG-2-12399-daily.json b/i18n-requests/PROG-2-12399-daily.json
+index d4062b0ec0..5d0de0005a 100644
+--- a/i18n-requests/PROG-2-12399-daily.json
++++ b/i18n-requests/PROG-2-12399-daily.json
+@@ -47,7 +47,7 @@
+       "key": "ui.dispatch.sub",
+       "zhTW": "挑一件事，再挑一個人",
+       "screen": "daily-dispatch",
+-      "maxWidth": 12,
++      "maxWidth": 13,
+       "note": "派遣頁標題下的說明"
+     },
+     {
+@@ -68,7 +68,7 @@
+       "key": "ui.dispatch.reward",
+       "zhTW": "帶回{0} {1} 上下",
+       "screen": "daily-dispatch",
+-      "maxWidth": 9,
++      "maxWidth": 12,
+       "note": "{0}=資源名 {1}=大約數量；實際會依派誰去增減"
+     },
+     {
+@@ -173,14 +173,14 @@
+       "key": "ui.dispatch.noOne",
+       "zhTW": "現在沒有人手，等他們回來或休息好再派。",
+       "screen": "daily-dispatch",
+-      "maxWidth": 24,
++      "maxWidth": 26,
+       "note": "沒有人可派時的說明，可折兩行"
+     },
+     {
+       "key": "ui.dispatch.hint",
+       "zhTW": "派出去的人回來後，日報會告訴你。",
+       "screen": "daily-dispatch",
+-      "maxWidth": 20,
++      "maxWidth": 26,
+       "note": "派遣頁下方一行小字"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12399.json b/i18n-requests/PROG-2-12399.json
+index aa7278229e..d9b48ad913 100644
+--- a/i18n-requests/PROG-2-12399.json
++++ b/i18n-requests/PROG-2-12399.json
+@@ -61,7 +61,7 @@
+       "key": "ui.mailbox.hint",
+       "zhTW": "點一封打開來看。太久沒回的信，會當作沒有回音。",
+       "screen": "mailbox",
+-      "maxWidth": 28,
++      "maxWidth": 38,
+       "note": "直屏列表下方的說明，可折兩行"
+     },
+     {
+@@ -124,7 +124,7 @@
+       "key": "ui.mailbox.kind.DEFY_LETTER",
+       "zhTW": "抗命信",
+       "screen": "mailbox",
+-      "maxWidth": 3,
++      "maxWidth": 4,
+       "note": "來信種類，短詞"
+     },
+     {
+@@ -159,7 +159,7 @@
+       "key": "ui.mailbox.why.COMPLAIN_IDLE",
+       "zhTW": "好久沒派差事了",
+       "screen": "mailbox",
+-      "maxWidth": 8,
++      "maxWidth": 15,
+       "note": "列表第二行，用白話說武將為什麼寫信"
+     },
+     {
+@@ -306,7 +306,7 @@
+       "key": "ui.mailbox.note.chronicleSub",
+       "zhTW": "天下和街上的消息",
+       "screen": "mailbox",
+-      "maxWidth": 10,
++      "maxWidth": 17,
+       "note": "季報紀要的名稱或說明"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12412.json b/i18n-requests/PROG-2-12412.json
+index 6e88296568..56ae61e769 100644
+--- a/i18n-requests/PROG-2-12412.json
++++ b/i18n-requests/PROG-2-12412.json
+@@ -89,182 +89,182 @@
+       "key": "ui.chronicle.trend.wei",
+       "zhTW": "{0}在許昌加緊練兵，還貼出告示找人才。中原很多好手都跑去報到了。",
+       "screen": "season-chronicle",
+-      "maxWidth": 37,
++      "maxWidth": 57,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.shu",
+       "zhTW": "{0}帶著大家暫時住在新野，從不拿百姓的東西，附近的人都很喜歡他。",
+       "screen": "season-chronicle",
+-      "maxWidth": 37,
++      "maxWidth": 45,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.wu",
+       "zhTW": "{0}在江東一路打贏，連拿六個郡，大家都叫他小霸王。",
+       "screen": "season-chronicle",
+-      "maxWidth": 30,
++      "maxWidth": 47,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.lvbu",
+       "zhTW": "{0}守著下邳，騎著赤兔馬到處跑，各地諸侯看了都有點怕。",
+       "screen": "season-chronicle",
+-      "maxWidth": 32,
++      "maxWidth": 41,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.yuan",
+       "zhTW": "{0}占了河北四個州，手下有一大堆謀士，眼睛一直盯著黃河對岸。",
+       "screen": "season-chronicle",
+-      "maxWidth": 35,
++      "maxWidth": 50,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.liuzhang",
+       "zhTW": "{0}把益州的大門關好，山路又難走，裡面的人日子過得很平靜。",
+       "screen": "season-chronicle",
+-      "maxWidth": 34,
++      "maxWidth": 44,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.mateng",
+       "zhTW": "{0}在西涼帶著騎兵跑來跑去，風沙滿天，附近的部族都聽他的。",
+       "screen": "season-chronicle",
+-      "maxWidth": 34,
++      "maxWidth": 44,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.nanman",
+       "zhTW": "{0}在南中集合了一群藤甲兵，躲在樹林裡，邊境的人都很緊張。",
+       "screen": "season-chronicle",
+-      "maxWidth": 34,
++      "maxWidth": 46,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.dongzhuo",
+       "zhTW": "{0}帶著皇帝占住洛陽，騎兵在街上橫衝直撞，大臣都氣在心裡不敢說。",
+       "screen": "season-chronicle",
+-      "maxWidth": 37,
++      "maxWidth": 56,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.sunjian",
+       "zhTW": "{0}帶兵往北走，一路打個不停，大家都叫他江東猛虎。",
+       "screen": "season-chronicle",
+-      "maxWidth": 30,
++      "maxWidth": 40,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.liubiao",
+       "zhTW": "{0}在荊州蓋學校、請老師，那一帶暫時很安穩。",
+       "screen": "season-chronicle",
+-      "maxWidth": 27,
++      "maxWidth": 38,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.gongsunzan",
+       "zhTW": "{0}帶著一隊白馬騎兵守幽州，跑過去就是一陣沙。",
+       "screen": "season-chronicle",
+-      "maxWidth": 28,
++      "maxWidth": 44,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.taoqian",
+       "zhTW": "{0}守著徐州，勸大家好好種田，只希望人人有飯吃。",
+       "screen": "season-chronicle",
+-      "maxWidth": 29,
++      "maxWidth": 43,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.kongrong",
+       "zhTW": "{0}在北海天天請客，家裡坐滿人，酒杯沒空過。",
+       "screen": "season-chronicle",
+-      "maxWidth": 27,
++      "maxWidth": 41,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.trend.none",
+       "zhTW": "天下亂糟糟的，各地諸侯都在等機會，誰也不敢先動。",
+       "screen": "season-chronicle",
+-      "maxWidth": 28,
++      "maxWidth": 41,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.named.zhang_fei",
+       "zhTW": "昨晚在酒樓跟人比力氣，連拍壞三張石桌。",
+       "screen": "season-chronicle",
+-      "maxWidth": 23,
++      "maxWidth": 41,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.named.zhuge_liang",
+       "zhTW": "在溪邊研究陣法，把螢火蟲帶回來當燈。",
+       "screen": "season-chronicle",
+-      "maxWidth": 22,
++      "maxWidth": 35,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.named.mi_furen",
+       "zhTW": "帶著大家織布，分給受傷士兵的家人。",
+       "screen": "season-chronicle",
+-      "maxWidth": 21,
++      "maxWidth": 38,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Loyal.0",
+       "zhTW": "天還沒亮就去巡城牆，大家都很安心。",
+       "screen": "season-chronicle",
+-      "maxWidth": 21,
++      "maxWidth": 27,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Loyal.1",
+       "zhTW": "把自己的薪水分給陣亡弟兄的家人。",
+       "screen": "season-chronicle",
+-      "maxWidth": 20,
++      "maxWidth": 28,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Brave.0",
+       "zhTW": "在校場一個人舉起大石鼎，全場拍手。",
+       "screen": "season-chronicle",
+-      "maxWidth": 21,
++      "maxWidth": 38,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Brave.1",
+       "zhTW": "晚上出城抓到一隻大老虎，扛著走回來。",
+       "screen": "season-chronicle",
+-      "maxWidth": 22,
++      "maxWidth": 29,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Wise.0",
+       "zhTW": "關在房裡讀了三天兵書，出來才喊肚子餓。",
+       "screen": "season-chronicle",
+-      "maxWidth": 23,
++      "maxWidth": 38,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Wise.1",
+       "zhTW": "跟城裡的名人下棋聊天，對方聽得直點頭。",
+       "screen": "season-chronicle",
+-      "maxWidth": 23,
++      "maxWidth": 36,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Playful.0",
+       "zhTW": "偷溜去逛廟會，抱回一隻會學話的鸚鵡。",
+       "screen": "season-chronicle",
+-      "maxWidth": 22,
++      "maxWidth": 34,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+       "key": "ui.chronicle.gossip.Playful.1",
+       "zhTW": "在後院請客划拳，輸了就扮鬼臉給大家看。",
+       "screen": "season-chronicle",
+-      "maxWidth": 23,
++      "maxWidth": 39,
+       "note": "三國季報的標題、按鈕或一則消息，{0} 是人名或季節"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12418.json b/i18n-requests/PROG-2-12418.json
+index 255daa287d..f478d75c04 100644
+--- a/i18n-requests/PROG-2-12418.json
++++ b/i18n-requests/PROG-2-12418.json
+@@ -103,7 +103,7 @@
+       "key": "ui.settings.autoPause",
+       "zhTW": "遇到大事先暫停",
+       "screen": "settings",
+-      "maxWidth": 8,
++      "maxWidth": 10,
+       "note": "設定頁的標題、開關名或一行小字，短詞"
+     },
+     {
+@@ -117,14 +117,14 @@
+       "key": "ui.settings.backup.sub",
+       "zhTW": "匯出一份自己留著",
+       "screen": "settings",
+-      "maxWidth": 10,
++      "maxWidth": 11,
+       "note": "設定頁的標題、開關名或一行小字，短詞"
+     },
+     {
+       "key": "ui.settings.restart.sub",
+       "zhTW": "先備份，再開新的一局",
+       "screen": "settings",
+-      "maxWidth": 10,
++      "maxWidth": 18,
+       "note": "設定頁的標題、開關名或一行小字，短詞"
+     },
+     {
+@@ -166,7 +166,7 @@
+       "key": "ui.settings.import.where",
+       "zhTW": "要讀回匯出的檔案，請到標題畫面。",
+       "screen": "settings",
+-      "maxWidth": 20,
++      "maxWidth": 25,
+       "note": "存檔備份頁下方一行"
+     },
+     {
+@@ -208,14 +208,14 @@
+       "key": "ui.settings.restore.swap",
+       "zhTW": "兩局對調，都不會消失。",
+       "screen": "settings",
+-      "maxWidth": 14,
++      "maxWidth": 18,
+       "note": "還原確認頁的一行說明"
+     },
+     {
+       "key": "ui.settings.restore.load",
+       "zhTW": "會直接讀回備份的那局。",
+       "screen": "settings",
+-      "maxWidth": 14,
++      "maxWidth": 17,
+       "note": "還原確認頁的一行說明"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12449.json b/i18n-requests/PROG-2-12449.json
+index b44c79f045..9a084f5ce3 100644
+--- a/i18n-requests/PROG-2-12449.json
++++ b/i18n-requests/PROG-2-12449.json
+@@ -488,7 +488,7 @@
+       "key": "ui.yearEnd.lot.24.p1",
+       "zhTW": "忘記帶傘",
+       "screen": "yearEnd-lot",
+-      "maxWidth": 4,
++      "maxWidth": 6,
+       "note": "籤面第一句，直書"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12450-epiphany.json b/i18n-requests/PROG-2-12450-epiphany.json
+index d0b08c2a41..5b5ff114bb 100644
+--- a/i18n-requests/PROG-2-12450-epiphany.json
++++ b/i18n-requests/PROG-2-12450-epiphany.json
+@@ -5,7 +5,7 @@
+     { "key": "ui.epiphany.line1", "zhTW": "放走俘虜，你有了新領悟。", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "小卡第一行。" },
+     { "key": "ui.epiphany.line2", "zhTW": "按「學」才會花錢，現在有 {0} 黃金。", "screen": "prisoner_epiphany", "maxWidth": 18, "note": "小卡第二行；{0} 是目前大廳的黃金。" },
+     { "key": "ui.epiphany.no", "zhTW": "先不要", "screen": "prisoner_epiphany", "maxWidth": 4, "note": "不學、不扣錢。" },
+-    { "key": "ui.epiphany.yes", "zhTW": "學", "screen": "prisoner_epiphany", "maxWidth": 2, "note": "確認扣黃金並學會。" },
++    { "key": "ui.epiphany.yes", "zhTW": "學", "screen": "prisoner_epiphany", "maxWidth": 3, "note": "確認扣黃金並學會。" },
+     { "key": "ui.epiphany.none", "zhTW": "這次沒有新領悟，沒有扣錢", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "按了學但抽到的人沒有戰法收穫時的提示。" }
+   ]
+ }
+diff --git a/i18n-requests/PROG-2-12459.json b/i18n-requests/PROG-2-12459.json
+index e105f2878c..a030d5147d 100644
+--- a/i18n-requests/PROG-2-12459.json
++++ b/i18n-requests/PROG-2-12459.json
+@@ -89,7 +89,7 @@
+       "key": "ui.deployForm.unit.SHIELD",
+       "zhTW": "盾兵",
+       "screen": "deploy_formation",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+     },
+     {
+@@ -110,14 +110,14 @@
+       "key": "ui.deployForm.unit.SIEGE",
+       "zhTW": "攻城",
+       "screen": "deploy_formation",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+     },
+     {
+       "key": "ui.deployForm.unit.MEDIC",
+       "zhTW": "醫護",
+       "screen": "deploy_formation",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
+     }
+   ]
+diff --git a/i18n-requests/PROG-2-12464.json b/i18n-requests/PROG-2-12464.json
+index 868796d0ec..5b0cdeea64 100644
+--- a/i18n-requests/PROG-2-12464.json
++++ b/i18n-requests/PROG-2-12464.json
+@@ -19,7 +19,7 @@
+       "key": "ui.shopHome.warehouse",
+       "zhTW": "倉庫",
+       "screen": "shop_home",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "商城首頁（商會總覽）用字，名詞照遊戲現有說法。"
+     },
+     {
+diff --git a/i18n-requests/PROG-2-12783.json b/i18n-requests/PROG-2-12783.json
+index 05c6775e31..057ee421eb 100644
+--- a/i18n-requests/PROG-2-12783.json
++++ b/i18n-requests/PROG-2-12783.json
+@@ -61,7 +61,7 @@
+       "key": "ui.general.ux.locked",
+       "zhTW": "鎖",
+       "screen": "general",
+-      "maxWidth": 1,
++      "maxWidth": 2,
+       "note": "還沒打開的奧義圓章上的字"
+     },
+     {
+diff --git a/i18n-requests/academy-enroll-token-1216.json b/i18n-requests/academy-enroll-token-1216.json
+index 048dd8e892..fab5680078 100644
+--- a/i18n-requests/academy-enroll-token-1216.json
++++ b/i18n-requests/academy-enroll-token-1216.json
+@@ -12,7 +12,7 @@
+       "key": "ui.academy.flow.enroll.need_token_season",
+       "zhTW": "缺入學令：下一季會再發一張，也可以到商城買",
+       "screen": "academy-enroll",
+-      "maxWidth": 26,
++      "maxWidth": 31,
+       "note": "學府入學畫面：0 令時的提示，說明下一季會再發一張、也可以去商城買（取代 need_token 的「每季發放」寫法）"
+     },
+     {
+diff --git a/i18n-requests/academy-frozen-modal-1216.json b/i18n-requests/academy-frozen-modal-1216.json
+index f28c4a093e..045caf8399 100644
+--- a/i18n-requests/academy-frozen-modal-1216.json
++++ b/i18n-requests/academy-frozen-modal-1216.json
+@@ -12,7 +12,7 @@
+       "key": "ui.academy.frozen_modal.body",
+       "zhTW": "學府修業中，外界時間靜止，念完這段時間才會往前走。",
+       "screen": "academy",
+-      "maxWidth": 30,
++      "maxWidth": 49,
+       "note": "視窗說明一句：外界時間因修業而暫停，修業結束後才會繼續推進。"
+     },
+     {
+diff --git a/i18n-requests/academy-stat-delta-1216.json b/i18n-requests/academy-stat-delta-1216.json
+index fb817a0be2..f553ec4ab4 100644
+--- a/i18n-requests/academy-stat-delta-1216.json
++++ b/i18n-requests/academy-stat-delta-1216.json
+@@ -12,7 +12,7 @@
+       "key": "academy.stat_delta.cap_stat",
+       "zhTW": "屬性已滿",
+       "screen": "academy",
+-      "maxWidth": 4,
++      "maxWidth": 5,
+       "note": "學府修業畫面五維面板：訓練後該屬性已達上限、成長被截掉時，在 +N 旁的小字；短句不加標點。"
+     }
+   ]
+diff --git a/i18n-requests/battle-morale-rename-1216.json b/i18n-requests/battle-morale-rename-1216.json
+index f0b5a34e3c..d0738b0d88 100644
+--- a/i18n-requests/battle-morale-rename-1216.json
++++ b/i18n-requests/battle-morale-rename-1216.json
+@@ -5,7 +5,7 @@
+       "key": "battle.hud.morale_meter",
+       "zhTW": "鼓舞",
+       "screen": "battle",
+-      "maxWidth": 2,
++      "maxWidth": 3,
+       "note": "戰場右下軍師量表的名稱（原「智謀」，改名避免和「計謀點」混淆）；每回合自動累積，滿了自動鼓舞全軍士氣。標籤短詞，不加標點。"
+     },
+     {
+diff --git a/i18n-requests/post-battle-quiet-gate-1216.json b/i18n-requests/post-battle-quiet-gate-1216.json
+index 0e312381d2..fb46501b04 100644
+--- a/i18n-requests/post-battle-quiet-gate-1216.json
++++ b/i18n-requests/post-battle-quiet-gate-1216.json
+@@ -5,14 +5,14 @@
+       "key": "ui.season_digest.daily",
+       "zhTW": "三國日報（{0}）已備好，點「去看看」翻開晨報。",
+       "screen": "lobby_mailbox",
+-      "maxWidth": 22,
++      "maxWidth": 38,
+       "note": "戰後回大廳時日報不自動彈，改收進信箱；{0} 是日期。口氣輕鬆，提示玩家自己點才會開。"
+     },
+     {
+       "key": "ui.season_digest.offer",
+       "zhTW": "紅顏來信一封，點「去看看」拆開看看。",
+       "screen": "lobby_mailbox",
+-      "maxWidth": 20,
++      "maxWidth": 33,
+       "note": "戰後回大廳時紅顏來信（開場商品）不自動彈，改收進信箱；點「去看看」才開窗。"
+     }
+   ]
+diff --git a/i18n-requests/tutorial-goal-nodeploy-1216.json b/i18n-requests/tutorial-goal-nodeploy-1216.json
+index 8cce373a2a..27277cfdc7 100644
+--- a/i18n-requests/tutorial-goal-nodeploy-1216.json
++++ b/i18n-requests/tutorial-goal-nodeploy-1216.json
+@@ -12,7 +12,7 @@
+       "key": "ui.battle.end_turn.not_deployed_red",
+       "zhTW": "還沒派兵上場！",
+       "screen": "battle",
+-      "maxWidth": 8,
++      "maxWidth": 12,
+       "note": "戰場畫面中央紅字提示：玩家按結束回合（或自動代打）時場上沒有我方單位。短句、驚嘆號結尾。"
+     }
+   ]
+diff --git a/i18n-requests/two-layer-stat-1224.json b/i18n-requests/two-layer-stat-1224.json
+index 4b9de54518..5da14d5733 100644
+--- a/i18n-requests/two-layer-stat-1224.json
++++ b/i18n-requests/two-layer-stat-1224.json
+@@ -5,7 +5,7 @@
+       "key": "ui.general.stat.capped",
+       "zhTW": "滿",
+       "screen": "general",
+-      "maxWidth": 1,
++      "maxWidth": 2,
+       "note": "能力值超過上限被截住時，數字旁的小字。"
+     }
+   ]
+-- 
+2.43.0
+
