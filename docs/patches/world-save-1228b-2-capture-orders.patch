@@ -1,0 +1,231 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2c0e4ece4..f8447333d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -560,3 +560,3 @@ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBatt
+ import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+-import { runWorldLordSeason } from '../world/WorldLordSeason';
++import { captureForPlayer, runWorldLordSeason } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+@@ -6146,2 +6146,3 @@ export class GameSession implements AcademyRecordPort {
+             battles.push(battle);
++            this._captureCity(event.nationId, battle);
+             this._recordOfflineBattle(squad, event.nationId, battle, battles.length);
+@@ -6179,2 +6180,11 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /** 得勝拿下領地時同步改城主（大地圖開關打開才做）；要在 _rivals 換成戰後勢力之前呼叫 */
++    private _captureCity(nationId: string, battle: AutoBattleResult): string | undefined {
++        if (!worldTableOn() || !battle.territoryGained) return undefined;
++        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId);
++        this._worldSave = out.saved;
++        setSavedWorldCities(out.saved.worldCities ?? null);
++        return out.cityId;
++    }
++
+     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+@@ -6187,3 +6197,3 @@ export class GameSession implements AcademyRecordPort {
+     private _tickWorldLords(world: RivalWorld): RivalWorld {
+-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed);
++        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
+         this._worldSave = out.saved;
+@@ -6334,2 +6344,3 @@ export class GameSession implements AcademyRecordPort {
+         const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
++        const cityId = this._captureCity(nationId, battle);
+         this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
+@@ -6340,3 +6351,3 @@ export class GameSession implements AcademyRecordPort {
+             lineup: squad,
+-            tileState: { nationId },
++            tileState: cityId === undefined ? { nationId } : { nationId, cityId },
+             tactics: [],
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index e7e1a8885..26fcf6461 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -12,5 +12,6 @@ import geo from '../../../resources/data/world-geo.v1.json';
+ import { buildLordSituation } from '../../shared/lords/LordOptions';
++import { lordHash } from '../../shared/lords/LordStamp';
+ import { decideLordOrders } from '../../shared/lords/RuleBrain';
+-import { planLordSeason, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
+-import { citiesOf, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
++import { planLordSeason, resolvePlayerAttack, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
++import { citiesOf, PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
+ import type { WorldCity, WorldRuler, WorldWar } from '../../shared/lords/WorldTruth';
+@@ -101,5 +102,35 @@ export interface WorldLordSeasonResult {
+ 
+-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number): WorldLordSeasonResult {
++/** 玩家打下一塊領地時改哪一座城：和玩家的城相鄰者優先，其次照城 id；那家沒有城回 undefined */
++export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string): string | undefined {
++    const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
++    const theirs = Object.keys(cities).filter((id) => cities[id].ownerId === nationId).sort();
++    return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
++}
++
++/** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */
++export function captureForPlayer(
++    world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, nationId: string, officerIds: readonly string[] = [],
++): { saved: WorldSaveFields; cityId?: string } {
++    const before = stateOf(world.nations, saved, seat, season);
++    const cityId = captureTargetCity(before.worldCities, nationId);
++    if (cityId === undefined) return { saved };
++    const { state } = resolvePlayerAttack(before, cityId, true, 0, RULES);
++    const war: WorldWar = {
++        warId: `p${season}-${cityId}`, attackerId: PLAYER_LORD_ID, defenderId: nationId, cityId, startSeason: season, attackerTroops: 0,
++        officerIds: officerIds.slice(0, 3), allies: [], rounds: [], endSeason: season, outcome: 'captured',
++    };
++    return {
++        cityId,
++        saved: normalizeWorldSaveFields({ ...saved, worldCities: state.worldCities, worldOfficers: state.worldOfficers, worldWars: [...state.worldWars, war] }),
++    };
++}
++
++/** 命令單亂數的存檔種子：由家族代號算，不另存 */
++export function worldSeed(saveKey: string, season: number): number {
++    return (season + 1) * 7919 + (lordHash(saveKey) % 65536);
++}
++
++export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
+     const before = stateOf(world.nations, saved, seat, season);
+-    const seed = (season + 1) * 7919;
++    const seed = worldSeed(saveKey, season);
+     const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
+diff --git a/assets/scripts/shared/lords/LordOptions.ts b/assets/scripts/shared/lords/LordOptions.ts
+index d8dab729f..e4ee662f9 100644
+--- a/assets/scripts/shared/lords/LordOptions.ts
++++ b/assets/scripts/shared/lords/LordOptions.ts
+@@ -9,2 +9,3 @@ import {
+ } from './LordSituation';
++import { lordBucketKey } from './LordStamp';
+ import {
+@@ -140,8 +141,8 @@ export function buildLordSituation(s: WorldState, lordId: string, map: WorldMapD
+ 
+-    const bucketKey = [
+-        ...LORD_PERSONALITY_KEYS.map((k) => personality[k].level ?? 0),
+-        ...LORD_STRENGTH_KEYS.map((k) => strength[k].level ?? 0),
+-        active.some((w) => w.defenderId === lordId) ? 'D' : '-',
+-        active.some((w) => w.attackerId === lordId) ? 'A' : '-',
+-    ].join('');
++    const bucketKey = lordBucketKey(
++        LORD_PERSONALITY_KEYS.map((k) => personality[k].level ?? 0),
++        LORD_STRENGTH_KEYS.map((k) => strength[k].level ?? 0),
++        active.some((w) => w.defenderId === lordId),
++        active.some((w) => w.attackerId === lordId),
++    );
+ 
+diff --git a/assets/scripts/shared/lords/LordOrders.ts b/assets/scripts/shared/lords/LordOrders.ts
+index ae00e7b0e..88b2c50fb 100644
+--- a/assets/scripts/shared/lords/LordOrders.ts
++++ b/assets/scripts/shared/lords/LordOrders.ts
+@@ -53,2 +53,4 @@ export interface LordOrderSheet {
+     readonly source: { readonly brain: LordBrainKind; readonly version: string };
++    /** 出手時蓋上：局勢單雜湊與格式版本、規則版號、亂數種子 */
++    readonly stamp?: { readonly situationHash: number; readonly situationVersion: number; readonly rulesVersion: number; readonly seed: number };
+ }
+diff --git a/assets/scripts/shared/lords/LordStamp.ts b/assets/scripts/shared/lords/LordStamp.ts
+new file mode 100644
+index 000000000..5aebe6a88
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordStamp.ts
+@@ -0,0 +1,21 @@
++// @spec-source → 存檔格式定稿 §五之三（給伺服器重播用）
++/**
++ * LordStamp — 命令單的戳記與局勢分級鍵（純函式）。同樣的局勢在不同玩家端要算出同一個字串。
++ */
++export const LORD_BUCKET_VERSION = 1;
++
++/** FNV-1a 32 位元 */
++export function lordHash(text: string): number {
++    let h = 0x811c9dc5;
++    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
++    return h >>> 0;
++}
++
++export function lordBucketKey(personality: readonly number[], strength: readonly number[], defending: boolean, attacking: boolean): string {
++    return `b${LORD_BUCKET_VERSION}:${personality.join('')}${strength.join('')}${defending ? 'D' : '-'}${attacking ? 'A' : '-'}`;
++}
++
++/** 這張命令單專屬的亂數種子：存檔種子、季、諸侯代號 */
++export function lordSheetSeed(seasonSeed: number, season: number, lordId: string): number {
++    return lordHash(`${seasonSeed}|${season}|${lordId}`);
++}
+diff --git a/assets/scripts/shared/lords/LordStamp.ts.meta b/assets/scripts/shared/lords/LordStamp.ts.meta
+new file mode 100644
+index 000000000..091047fff
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordStamp.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "41f30780-6c4f-4ad1-b148-2bd4058bf3d0",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index 49054efb0..e76ca0fe5 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -8,3 +8,5 @@ import type { LordOrder, LordOrderSheet } from './LordOrders';
+ import type { LordOption, LordPastOrder } from './LordSituation';
+-import { lordOptions } from './LordOptions';
++import { buildLordSituation, lordOptions } from './LordOptions';
++import { lordHash, lordSheetSeed } from './LordStamp';
++import { RULE_VER } from '../api/RuleVersion';
+ import {
+@@ -409,3 +411,7 @@ export function planLordSeason(input: WorldState, decide: (s: WorldState, lordId
+     return turnOrder(ids, seasonRandom(seed, input.season)).map((lordId) => {
+-        const sheet = decide(d as WorldState, lordId);
++        const situation = buildLordSituation(d as WorldState, lordId, map, rules);
++        const sheet: LordOrderSheet = {
++            ...decide(d as WorldState, lordId),
++            stamp: { situationHash: lordHash(JSON.stringify(situation)), situationVersion: situation.version, rulesVersion: RULE_VER, seed: lordSheetSeed(seed, input.season, lordId) },
++        };
+         applySheet(d, sheet, map, rules, new Set<string>(), [], []);
+diff --git a/tests/WorldCapture.test.ts b/tests/WorldCapture.test.ts
+new file mode 100644
+index 000000000..d8427bac9
+--- /dev/null
++++ b/tests/WorldCapture.test.ts
+@@ -0,0 +1,41 @@
++/**
++ * WorldCapture.test.ts — 玩家打下領地：改一座城的主人並記戰事；命令單戳記
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { backfillWorldCities, captureForPlayer, captureTargetCity, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
++import { lordBucketKey, lordSheetSeed } from '../assets/scripts/shared/lords/LordStamp';
++
++export function createWorldCaptureSuite(): TestSuite {
++    const suite = new TestSuite('WorldCapture');
++
++    suite.test('每打下一次剛好多一座城；戰事帶 cityId；打到沒城就不改', () => {
++        const world = createRivalWorld();
++        let saved = {} as ReturnType<typeof captureForPlayer>['saved'];
++        const base = backfillWorldCities('sili', world.nations);
++        const count = (id: string, cities = base) => Object.values(cities).filter((c) => c.ownerId === id).length;
++        const total = count('wei');
++        assert.isTrue(total > 0);
++        for (let i = 1; i <= total; i++) {
++            const out = captureForPlayer(world, saved, 'sili', i, 'wei');
++            saved = out.saved;
++            assert.equals(count('player') + i, count('player', saved.worldCities!));
++            const war = saved.worldWars!.find((w) => w.cityId === out.cityId && w.outcome === 'captured');
++            assert.isTrue(!!war && war.attackerId === 'player' && war.defenderId === 'wei');
++        }
++        assert.isTrue(captureForPlayer(world, saved, 'sili', 99, 'wei').cityId === undefined);
++    });
++
++    suite.test('挑城：相鄰玩家的優先', () => {
++        const cities = { luoyang: { ownerId: 'player', garrison: 0 }, chengdu: { ownerId: 'wei', garrison: 1 }, xuchang: { ownerId: 'wei', garrison: 1 } };
++        assert.equals('xuchang', captureTargetCity(cities, 'wei')!);
++    });
++
++    suite.test('分級鍵帶版本號；種子隨存檔、季、諸侯改變', () => {
++        assert.equals('b1:12-A', lordBucketKey([1], [2], false, true));
++        assert.isTrue(worldSeed('a', 1) !== worldSeed('b', 1));
++        assert.isTrue(lordSheetSeed(1, 1, 'wei') !== lordSheetSeed(1, 1, 'wu'));
++    });
++
++    return suite;
++}

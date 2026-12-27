@@ -1,0 +1,764 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f04199f94..2c0e4ece4 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -39,2 +39,3 @@ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
++import { formatNationFallen } from '../systems/RivalRulerLines';
+ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
+@@ -558,2 +559,5 @@ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBon
+ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
++import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
++import { runWorldLordSeason } from '../world/WorldLordSeason';
++import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+@@ -5143,2 +5147,4 @@ export class GameSession implements AcademyRecordPort {
+         this._unknownSaveFields = {};
++        this._worldSave = {};
++        setSavedWorldCities(null);
+         this._clock = new GameClock();
+@@ -6143,2 +6149,3 @@ export class GameSession implements AcademyRecordPort {
+         this._pushWorldEvents(worldInputs);
++        if (worldTableOn()) world = this._tickWorldLords(world);
+         if (tick.events.length > 0) {
+@@ -6151,2 +6158,3 @@ export class GameSession implements AcademyRecordPort {
+         this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
++        if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
+         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
+@@ -6162,2 +6170,26 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /** 諸侯之間打滅的勢力：沿用既有的滅國通知與天下消息 */
++    private _announceLordFalls(before: RivalWorld, after: RivalWorld): void {
++        const season = this._clock.state.totalSeasonsElapsed;
++        const gone = after.nations.filter((n) => n.fallen && !before.nations.find((b) => b.id === n.id)?.fallen);
++        const messages = gone.map((n) => ({ nationId: n.id, message: formatNationFallen(n.id, nationDef(n.id)?.name ?? n.id) }));
++        this._rivalNotices.push(...messages.map((m) => m.message));
++        this._pushWorldEvents(messages.map((m): WorldEventInput => ({ season, kind: 'occupy', source: 'ai', ...m })));
++    }
++
++    /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
++    private _resetWorldTruth(): void {
++        this._worldSave = clearedWorldSave(this._worldSave);
++        setSavedWorldCities(null);
++    }
++
++    /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
++    private _tickWorldLords(world: RivalWorld): RivalWorld {
++        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed);
++        this._worldSave = out.saved;
++        setSavedWorldCities(out.saved.worldCities ?? null);
++        this._announceLordFalls(world, out.world);
++        return out.world;
++    }
++
+     private _offlineBattleSnapshots: OfflineBattleSnapshot[] = [];
+@@ -11617,2 +11649,5 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /** 天下唯一資料（選填存檔欄）：開關關著時只保留、不更新 */
++    private _worldSave: WorldSaveFields = {};
++
+     /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
+@@ -11630,2 +11665,3 @@ export class GameSession implements AcademyRecordPort {
+             ...this._createBaseSnapshot(now),
++            ...(worldTableOn() ? { ...emptyWorldSave(), ...this._worldSave } : this._worldSave),
+             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
+@@ -12184,2 +12220,4 @@ export class GameSession implements AcademyRecordPort {
+         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
++        this._worldSave = normalizeWorldSaveFields(snapshot);
++        setSavedWorldCities(this._worldSave.worldCities ?? null);
+         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 582b5bbbd..90d1a9710 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -37,2 +37,3 @@ import { normalizeGovernanceEvent, type ActiveGovernanceEvent } from '../systems
+ import { normalizeRivalWorld, type RivalWorld } from '../systems/RivalNations';
++import { normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { normalizeHallMapOwnership } from '../systems/HallMapOwnership';
+@@ -456,2 +457,10 @@ export interface PlayerSaveSnapshot {
+     rivals?: RivalWorld;
++    /** 天下唯一資料六欄與學府剩餘結算季數（選填，docs/reports/world-save-fields-spec.md） */
++    worldCities?: WorldSaveFields['worldCities'];
++    worldWars?: WorldSaveFields['worldWars'];
++    worldPacts?: WorldSaveFields['worldPacts'];
++    worldLordPlans?: WorldSaveFields['worldLordPlans'];
++    worldOfficers?: WorldSaveFields['worldOfficers'];
++    worldRulers?: WorldSaveFields['worldRulers'];
++    pendingAcademyYearSeasons?: number;
+     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+@@ -823,3 +832,3 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
+-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, playerOriginId: true, playerSeatId: true,
++    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
+     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
+@@ -951,2 +960,6 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
++        ...normalizeWorldSaveFields({
++            worldCities: snapshot.worldCities, worldWars: snapshot.worldWars, worldPacts: snapshot.worldPacts, worldLordPlans: snapshot.worldLordPlans,
++            worldOfficers: snapshot.worldOfficers, worldRulers: snapshot.worldRulers, pendingAcademyYearSeasons: snapshot.pendingAcademyYearSeasons,
++        }),
+         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
+diff --git a/assets/scripts/core/systems/RivalNations.ts b/assets/scripts/core/systems/RivalNations.ts
+index d5b4d4624..d54c4daef 100644
+--- a/assets/scripts/core/systems/RivalNations.ts
++++ b/assets/scripts/core/systems/RivalNations.ts
+@@ -577,2 +577,3 @@ export function normalizeRivalWorld(raw: unknown): RivalWorld {
+                 ...proposalFieldsOf(s),
++                ...(typeof s.rejoinBlockedUntil === 'number' && Number.isInteger(s.rejoinBlockedUntil) && s.rejoinBlockedUntil >= 0 ? { rejoinBlockedUntil: s.rejoinBlockedUntil } : {}),
+                 ...(officerRoster
+diff --git a/assets/scripts/core/systems/SyncDeltaDefer.ts b/assets/scripts/core/systems/SyncDeltaDefer.ts
+index 359282d76..cfe8ecfb5 100644
+--- a/assets/scripts/core/systems/SyncDeltaDefer.ts
++++ b/assets/scripts/core/systems/SyncDeltaDefer.ts
+@@ -11,6 +11,11 @@ import type { SyncJsonPatch } from '../../../../shared/protocols';
+ /** 這一版客戶端新增、舊伺服器可能還不認得的頂層欄位；訊息看不出是哪個欄位時，只拆這幾個 */
+-export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeChildren', 'lifeStory', 'lifeGossip', 'lordDict', 'lordDeeds', 'lordSum', 'lifeProfile'];
++export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeChildren', 'lifeStory', 'lifeGossip', 'lordDict', 'lordDeeds', 'lordSum', 'lifeProfile',
++    'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons'];
+ 
+ /** 必須一起延後、一起送的欄位組（字典與其明細、總結缺一不可；舊伺服器只收到明細會對不上編號） */
+-export const SAVE_ROOT_GROUPS: readonly (readonly string[])[] = [['lordDict', 'lordDeeds', 'lordSum']];
++export const SAVE_ROOT_GROUPS: readonly (readonly string[])[] = [
++    ['lordDict', 'lordDeeds', 'lordSum'],
++    // 天下六欄是同一季結算出來的，缺一欄就對不起來
++    ['worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers'],
++];
+ 
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index ab14726a3..78de0eb67 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -58,4 +58,16 @@ export function provinceName(seat: string, t: (key: string) => string): string {
+ 
+-/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主） */
+-export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set()): WorldTableView {
++/** 開局表上的全部城 id */
++export function allCityIds(): string[] {
++    return Object.values(TABLE.cities).flatMap((cities) => Object.keys(cities));
++}
++
++let savedCities: Readonly<Record<string, { readonly ownerId: string }>> | null = null;
++
++/** 存檔有 worldCities 時交進來，畫面的城主以它為準；null＝照開局表 */
++export function setSavedWorldCities(cities: Readonly<Record<string, { readonly ownerId: string }>> | null): void {
++    savedCities = cities;
++}
++
++/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主）；saved 是存檔裡的城主 */
++export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set(), saved: Readonly<Record<string, { readonly ownerId: string }>> | null = null): WorldTableView {
+     const mine = new Set(TABLE.playerCities[seat] ?? []);
+@@ -68,4 +80,4 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> =
+         for (const [city, start] of Object.entries(cities)) {
+-            const owner = mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start;
+-            if (fallen.has(owner)) continue;
++            const owner = saved?.[city]?.ownerId ?? (mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start);
++            if (owner === '' || fallen.has(owner)) continue;
+             cityOwner[city] = owner;
+@@ -83,3 +95,3 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> =
+ export function worldTableView(seat: string, fallen?: ReadonlySet<string>): WorldTableView | null {
+-    return worldTableOn() ? buildWorldTableView(seat, fallen) : null;
++    return worldTableOn() ? buildWorldTableView(seat, fallen, savedCities) : null;
+ }
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+new file mode 100644
+index 000000000..e7e1a8885
+--- /dev/null
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -0,0 +1,129 @@
++// @spec-source → 諸侯決策層規格＋存檔格式定稿 §五（舊存檔怎麼補）
++/**
++ * WorldLordSeason — 把存檔裡的勢力和天下資料接上諸侯決策層，走一季（純函式）。
++ * 只在大地圖總開關打開時由 GameSession 呼叫。基本經營收入照舊由 RivalNations 算，這裡不重算。
++ * 還沒接：諸侯打玩家（沒有玩家守城的戰場流程，所以對玩家邦交一律當中立）、事件演出。
++ * Unity 對照：一個無狀態的 SeasonSystem。
++ */
++import rulesJson from '../../../resources/data/lord-brain.v1.json';
++import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
++import rostersJson from '../../../resources/data/rival-rosters.json';
++import geo from '../../../resources/data/world-geo.v1.json';
++import { buildLordSituation } from '../../shared/lords/LordOptions';
++import { decideLordOrders } from '../../shared/lords/RuleBrain';
++import { planLordSeason, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
++import { citiesOf, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
++import type { WorldCity, WorldRuler, WorldWar } from '../../shared/lords/WorldTruth';
++import type { NationState, RivalWorld } from '../systems/RivalNations';
++import { allCityIds, buildWorldTableView } from './CityStartOwners';
++import { normalizeWorldSaveFields, type WorldSaveFields } from './WorldTruthSave';
++import { clampResource } from '../systems/ResourceCap';
++
++const RULES = rulesJson as unknown as LordRules;
++const MAP = { roads: geo.roads };
++const PROFILES = personalityJson.nations as unknown as Record<string, { personality?: Record<string, number> }>;
++const ROSTERS = rostersJson.nations as unknown as Record<string, { generals: readonly string[] }>;
++/** 舊存檔第一次補守軍：總兵的十分之六平均分到各城（平衡數值，待企劃或使用者定） */
++const BACKFILL_GARRISON_TENTHS = 6;
++
++const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
++
++/** 沒有 worldCities 的存檔：照開局表發城，守軍從各家總兵分出（總兵不變） */
++export function backfillWorldCities(seat: string, nations: readonly NationState[]): Record<string, WorldCity> {
++    const fallen = new Set(nations.filter((n) => n.fallen).map((n) => n.id));
++    const view = buildWorldTableView(seat, fallen);
++    const troops = new Map(nations.map((n) => [n.id as string, n.troops]));
++    const out: Record<string, WorldCity> = {};
++    const given = new Map<string, number>();
++    // 照城 id 排序：除不盡的餘數從第一座起每座補 1，伺服器算得出同一個結果
++    for (const cityId of allCityIds().sort()) {
++        const ownerId = view.cityOwner[cityId] ?? '';
++        const total = troops.get(ownerId);
++        let garrison = 0;
++        if (total !== undefined) {
++            const share = Math.floor((total * BACKFILL_GARRISON_TENTHS) / 10);
++            const count = view.cityCount[ownerId];
++            const index = given.get(ownerId) ?? 0;
++            garrison = Math.floor(share / count) + (index < share % count ? 1 : 0);
++            given.set(ownerId, index + 1);
++        }
++        out[cityId] = { ownerId, garrison };
++    }
++    return out;
++}
++
++/** 空物件也算還沒發過歸屬（開關開著但還沒換季的存檔會寫 {}） */
++export function citiesOrBackfill(saved: WorldSaveFields, seat: string, nations: readonly NationState[]): Readonly<Record<string, WorldCity>> {
++    return saved.worldCities && Object.keys(saved.worldCities).length > 0 ? saved.worldCities : backfillWorldCities(seat, nations);
++}
++
++function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: string, season: number): WorldState {
++    const cities: Record<string, WorldCity> = { ...citiesOrBackfill(saved, seat, nations) };
++    const gone = new Set<string>(nations.filter((n) => n.fallen).map((n) => n.id));
++    for (const [id, c] of Object.entries(cities)) if (gone.has(c.ownerId)) cities[id] = { ownerId: '', garrison: 0 };
++    // 這一季之外被滅的勢力（玩家打掉的）：牠的仗作罷、牠派的援兵撤走；城主表上沒有那座城的仗（壞資料）也作罷
++    const broken = (w: WorldWar): boolean => gone.has(w.attackerId) || gone.has(w.defenderId) || !cities[w.cityId];
++    const worldWars = (saved.worldWars ?? []).map((w): WorldWar => {
++        if (w.outcome !== undefined) return w;
++        if (broken(w)) return { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: gone.has(w.attackerId) || gone.has(w.defenderId) ? 'lordFell' : 'withdrawn' };
++        return { ...w, allies: w.allies.filter((a) => !gone.has(a.lordId)) };
++    });
++    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
++    for (const w of saved.worldWars ?? []) {
++        if (w.outcome === undefined && broken(w)) {
++            for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
++        }
++    }
++    const lords: Record<string, WorldLord> = {};
++    const rulers: Record<string, WorldRuler> = { ...(saved.worldRulers ?? {}) };
++    for (const n of nations) {
++        const officerIds = officerIdsOf(n);
++        lords[n.id] = {
++            id: n.id, troops: Math.max(0, Math.floor(n.troops)), gold: Math.max(0, Math.floor(n.resources?.gold ?? 0)), food: Math.max(0, Math.floor(n.resources?.food ?? 0)),
++            officerIds, fallen: n.fallen === true, playerRelation: 0,
++            personality: PROFILES[n.id]?.personality ?? {},
++        };
++        const first = officerIds.find((o) => saved.worldOfficers?.[o]?.status !== 'dead');
++        if (!rulers[n.id] && first) rulers[n.id] = { rulerId: first, successions: 0 };
++    }
++    return {
++        season, lords, worldCities: cities, worldRulers: rulers,
++        worldWars, worldPacts: saved.worldPacts ?? [],
++        worldLordPlans: saved.worldLordPlans ?? {}, worldOfficers,
++    };
++}
++
++export interface WorldLordSeasonResult {
++    readonly world: RivalWorld;
++    readonly saved: WorldSaveFields;
++    readonly events: readonly LordWorldEvent[];
++}
++
++export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number): WorldLordSeasonResult {
++    const before = stateOf(world.nations, saved, seat, season);
++    const seed = (season + 1) * 7919;
++    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
++    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
++    const nations = world.nations.map((n): NationState => {
++        const l = state.lords[n.id];
++        if (!l || n.fallen) return n;
++        // 領地數只加上這一季諸侯之間的得失：玩家征伐、天下事件改過的數字不蓋掉
++        const gained = citiesOf(state, n.id).length - citiesOf(before, n.id).length;
++        return {
++            ...n, troops: l.troops, territories: l.fallen ? 0 : Math.max(0, n.territories + gained),
++            ...(n.resources ? { resources: { ...n.resources, gold: clampResource('gold', l.gold), food: clampResource('food', l.food) } } : {}),
++            ...(l.fallen ? { fallen: true, atWar: false, allied: false } : {}),
++        };
++    });
++    return {
++        world: { ...world, nations },
++        // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
++        saved: normalizeWorldSaveFields({
++            ...saved,
++            worldCities: state.worldCities, worldWars: state.worldWars, worldPacts: state.worldPacts,
++            worldLordPlans: state.worldLordPlans, worldOfficers: state.worldOfficers, worldRulers: state.worldRulers,
++        }),
++        events,
++    };
++}
++
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts.meta b/assets/scripts/core/world/WorldLordSeason.ts.meta
+new file mode 100644
+index 000000000..7ba524c0c
+--- /dev/null
++++ b/assets/scripts/core/world/WorldLordSeason.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9f97e75a-e3c0-4d30-a9e8-43275ef6ff4c",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/world/WorldTruthSave.ts b/assets/scripts/core/world/WorldTruthSave.ts
+new file mode 100644
+index 000000000..7cb7af1c7
+--- /dev/null
++++ b/assets/scripts/core/world/WorldTruthSave.ts
+@@ -0,0 +1,179 @@
++// @spec-source → 存檔格式定稿（docs/reports/world-save-fields-spec.md §二）
++/**
++ * WorldTruthSave — 天下唯一資料的讀檔整理（純函式）。
++ * 整欄型別不對就當沒有這欄；單筆壞掉丟那一筆；數字超界夾回；型別正確的空值原樣保留。任何輸入都不丟例外。
++ * Unity 對照：反序列化後的資料清洗。
++ */
++import { LORD_ORDER_KINDS, LORD_POLICIES, type LordPolicy } from '../../shared/lords/LordOrders';
++import type { LordPastOrder } from '../../shared/lords/LordSituation';
++import {
++    WORLD_LIMITS, type WorldCity, type WorldLordPlan, type WorldOfficer, type WorldPact,
++    type WorldRuler, type WorldTruth, type WorldWar, type WorldWarOutcome,
++} from '../../shared/lords/WorldTruth';
++
++/** 存檔上的選填欄位；pendingAcademyYearSeasons 是學府跨季結算用的剩餘季數 */
++export type WorldSaveFields = Partial<WorldTruth> & { readonly pendingAcademyYearSeasons?: number };
++
++const ID_MAX = 40;
++const BAD_KEYS: readonly string[] = ['__proto__', 'constructor', 'prototype'];
++const OUTCOMES: readonly WorldWarOutcome[] = ['captured', 'repelled', 'withdrawn', 'peace', 'lordFell'];
++const OFFICER_STATUS: readonly WorldOfficer['status'][] = ['envoy', 'marching', 'captive', 'wounded', 'dead'];
++const RESULTS: readonly LordPastOrder['outcome'][] = ['done', 'failed', 'rejected'];
++
++type Raw = Record<string, unknown>;
++const isObject = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v);
++const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= ID_MAX && !BAD_KEYS.includes(v);
++const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
++
++/** 有限整數才收，夾在 [lo, hi]；不是就回 null */
++function int(v: unknown, lo = 0, hi = Number.MAX_SAFE_INTEGER): number | null {
++    return typeof v === 'number' && Number.isInteger(v) ? Math.max(lo, Math.min(hi, v)) : null;
++}
++
++/** 物件欄：壞鍵壞值丟掉，超過上限照原順序截掉（不重排，免得每次存檔都被當成有改） */
++function table<T>(raw: unknown, limit: number, read: (v: Raw) => T | null): Record<string, T> | undefined {
++    if (!isObject(raw)) return undefined;
++    const out: Record<string, T> = {};
++    let n = 0;
++    for (const key of Object.keys(raw)) {
++        if (n >= limit) break;
++        const v = raw[key];
++        const item = isId(key) && isObject(v) ? read(v) : null;
++        if (item === null) continue;
++        out[key] = item;
++        n += 1;
++    }
++    return out;
++}
++
++const city = (v: Raw): WorldCity | null => {
++    const garrison = int(v.garrison);
++    const ownerId = v.ownerId === '' || isId(v.ownerId) ? v.ownerId as string : null;
++    return ownerId === null || garrison === null ? null : { ownerId, garrison };
++};
++
++function war(raw: unknown): WorldWar | null {
++    if (!isObject(raw)) return null;
++    const startSeason = int(raw.startSeason);
++    const attackerTroops = int(raw.attackerTroops);
++    if (!isId(raw.warId) || !isId(raw.attackerId) || !isId(raw.defenderId) || !isId(raw.cityId) || startSeason === null || attackerTroops === null) return null;
++    const allies = list(raw.allies).flatMap((a) => {
++        if (!isObject(a)) return [];
++        const troops = int(a.troops);
++        return isId(a.lordId) && (a.side === 'attacker' || a.side === 'defender') && troops !== null ? [{ lordId: a.lordId, side: a.side as 'attacker' | 'defender', troops }] : [];
++    }).slice(0, WORLD_LIMITS.warAllies);
++    const rounds = list(raw.rounds).flatMap((r) => {
++        if (!isObject(r)) return [];
++        const season = int(r.season), attackerLoss = int(r.attackerLoss), defenderLoss = int(r.defenderLoss);
++        return season === null || attackerLoss === null || defenderLoss === null ? [] : [{ season, attackerLoss, defenderLoss }];
++    }).slice(-WORLD_LIMITS.maxRounds);
++    const base = {
++        warId: raw.warId, attackerId: raw.attackerId, defenderId: raw.defenderId, cityId: raw.cityId, startSeason, attackerTroops,
++        officerIds: list(raw.officerIds).filter(isId).slice(0, WORLD_LIMITS.warOfficers), allies, rounds,
++    };
++    if (raw.outcome === undefined && raw.endSeason === undefined) return base;
++    const endSeason = int(raw.endSeason);
++    const outcome = OUTCOMES.find((o) => o === raw.outcome);
++    return endSeason === null || outcome === undefined ? null : { ...base, endSeason, outcome };
++}
++
++/** 超過上限：進行中的全留，再放最晚結束的 */
++function wars(raw: unknown): WorldWar[] | undefined {
++    if (!Array.isArray(raw)) return undefined;
++    const seen = new Set<string>();
++    const all: WorldWar[] = [];
++    for (const item of raw) {
++        const w = war(item);
++        if (!w || seen.has(w.warId)) continue;
++        seen.add(w.warId);
++        all.push(w);
++    }
++    if (all.length <= WORLD_LIMITS.wars) return all;
++    const active = all.filter((w) => w.outcome === undefined);
++    const ended = all.filter((w) => w.outcome !== undefined).sort((a, b) => b.endSeason! - a.endSeason!);
++    const out = [...active, ...ended].slice(0, WORLD_LIMITS.wars);
++    return out;
++}
++
++function pacts(raw: unknown): WorldPact[] | undefined {
++    if (!Array.isArray(raw)) return undefined;
++    const byPair = new Map<string, WorldPact>();
++    for (const v of raw) {
++        if (!isObject(v) || !isId(v.a) || !isId(v.b) || v.a >= v.b) continue;
++        const relation = int(v.relation, -100, 100), alliedUntil = int(v.alliedUntil), truceUntil = int(v.truceUntil);
++        const grudgeA = int(v.grudgeA, 0, 100), grudgeB = int(v.grudgeB, 0, 100);
++        if (relation === null || alliedUntil === null || truceUntil === null || grudgeA === null || grudgeB === null) continue;
++        const envoySeason = int(v.envoySeason, -1), envoyCount = int(v.envoyCount, 0, 99);
++        byPair.set(`${v.a}|${v.b}`, {
++            a: v.a, b: v.b, relation, alliedUntil, truceUntil, grudgeA, grudgeB,
++            ...(envoySeason !== null && envoySeason >= 0 ? { envoySeason } : {}),
++            ...(envoyCount !== null && envoyCount > 0 ? { envoyCount } : {}),
++        });
++    }
++    return Array.from(byPair.values()).slice(0, WORLD_LIMITS.pacts);
++}
++
++const plan = (v: Raw): WorldLordPlan | null => {
++    const policy = (LORD_POLICIES as readonly string[]).includes(v.policy as string) ? v.policy as LordPolicy : null;
++    const restUntil = int(v.restUntil), lastWarSeason = int(v.lastWarSeason, -1), fatigue = int(v.fatigue, 0, 100);
++    if (policy === null || restUntil === null || lastWarSeason === null || fatigue === null) return null;
++    const lastOrders = list(v.lastOrders).flatMap((o): LordPastOrder[] => {
++        if (!isObject(o) || !(LORD_ORDER_KINDS as readonly string[]).includes(o.kind as string)) return [];
++        const outcome = RESULTS.find((r) => r === o.outcome);
++        return outcome === undefined ? [] : [{
++            kind: o.kind as LordPastOrder['kind'], outcome,
++            ...(isId(o.targetLordId) ? { targetLordId: o.targetLordId } : {}),
++            ...(isId(o.targetCityId) ? { targetCityId: o.targetCityId } : {}),
++        }];
++    }).slice(0, 3);
++    return { policy, lastOrders, restUntil, lastWarSeason, fatigue };
++};
++
++const officer = (v: Raw): WorldOfficer | null => {
++    const status = OFFICER_STATUS.find((s) => s === v.status);
++    if (status === undefined) return null;
++    const untilSeason = int(v.untilSeason);
++    return { status, ...(isId(v.withLordId) ? { withLordId: v.withLordId } : {}), ...(untilSeason !== null ? { untilSeason } : {}) };
++};
++
++const ruler = (v: Raw): WorldRuler | null => {
++    const successions = int(v.successions);
++    return isId(v.rulerId) && successions !== null ? { rulerId: v.rulerId, successions } : null;
++};
++
++/** 大地圖開關打開後七欄一律寫出：缺欄代表舊版不認得，伺服器會保留舊值，所以清空要明寫 */
++export function emptyWorldSave(): Required<WorldSaveFields> {
++    return { worldCities: {}, worldWars: [], worldPacts: [], worldLordPlans: {}, worldOfficers: {}, worldRulers: {}, pendingAcademyYearSeasons: 0 };
++}
++
++/** 清空天下：原本有寫的欄位留著寫成空值；學府剩餘季數不屬於天下 */
++export function clearedWorldSave(saved: WorldSaveFields): WorldSaveFields {
++    const empty = emptyWorldSave() as unknown as Record<string, unknown>;
++    const out: Record<string, unknown> = {};
++    for (const [key, value] of Object.entries(saved)) out[key] = key === 'pendingAcademyYearSeasons' ? value : empty[key];
++    return out as WorldSaveFields;
++}
++
++/** 從一份快照挑出並整理七欄；沒有或整欄壞掉的就不出現在結果裡 */
++export function normalizeWorldSaveFields(raw: object): WorldSaveFields {
++    const s = raw as Raw;
++    const worldCities = table(s.worldCities, WORLD_LIMITS.cities, city);
++    const worldWars = wars(s.worldWars);
++    const worldPacts = pacts(s.worldPacts);
++    const worldLordPlans = table(s.worldLordPlans, WORLD_LIMITS.lordPlans, plan);
++    const worldOfficers = table(s.worldOfficers, WORLD_LIMITS.officers, officer);
++    const worldRulers = table(s.worldRulers, WORLD_LIMITS.rulers, ruler);
++    const rawYears = int(s.pendingAcademyYearSeasons, -1, 4);
++    const years = rawYears !== null && rawYears >= 0 ? rawYears : null;
++    return {
++        ...(worldCities ? { worldCities } : {}),
++        ...(worldWars ? { worldWars } : {}),
++        ...(worldPacts ? { worldPacts } : {}),
++        ...(worldLordPlans ? { worldLordPlans } : {}),
++        ...(worldOfficers ? { worldOfficers } : {}),
++        ...(worldRulers ? { worldRulers } : {}),
++        ...(years !== null ? { pendingAcademyYearSeasons: years } : {}),
++    };
++}
++
++export const WORLD_SAVE_KEYS = ['worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons'] as const;
+diff --git a/assets/scripts/core/world/WorldTruthSave.ts.meta b/assets/scripts/core/world/WorldTruthSave.ts.meta
+new file mode 100644
+index 000000000..4a29a18d6
+--- /dev/null
++++ b/assets/scripts/core/world/WorldTruthSave.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "402efce6-9c1c-483a-8364-9bb785960aa3",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/api/BSaveSlicer.ts b/assets/scripts/shared/api/BSaveSlicer.ts
+index eda4b3ff0..88cc4658e 100644
+--- a/assets/scripts/shared/api/BSaveSlicer.ts
++++ b/assets/scripts/shared/api/BSaveSlicer.ts
+@@ -25,2 +25,10 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
+     occupancy: ['occupancy'],
++    rivals: ['rivals'],
++    world_cities: ['worldCities'],
++    world_wars: ['worldWars'],
++    world_pacts: ['worldPacts'],
++    world_lord_plans: ['worldLordPlans'],
++    world_officers: ['worldOfficers'],
++    world_rulers: ['worldRulers'],
++    academy_year: ['pendingAcademyYearSeasons'],
+ });
+@@ -47,2 +55,10 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
+     occupancy: 'mirror',
++    rivals: 'mirror',
++    world_cities: 'mirror',
++    world_wars: 'mirror',
++    world_pacts: 'mirror',
++    world_lord_plans: 'mirror',
++    world_officers: 'mirror',
++    world_rulers: 'mirror',
++    academy_year: 'mirror',
+ });
+diff --git a/server/schema/sync06-patch-whitelist.ts b/server/schema/sync06-patch-whitelist.ts
+index e80ad542b..5a2ad0449 100644
+--- a/server/schema/sync06-patch-whitelist.ts
++++ b/server/schema/sync06-patch-whitelist.ts
+@@ -145,2 +145,9 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
+     'rivals',
++    'worldCities',
++    'worldWars',
++    'worldPacts',
++    'worldLordPlans',
++    'worldOfficers',
++    'worldRulers',
++    'pendingAcademyYearSeasons',
+     'worldStage',
+@@ -375,2 +382,9 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> =
+     rivals: 'object',
++    worldCities: 'object',
++    worldWars: 'array',
++    worldPacts: 'array',
++    worldLordPlans: 'object',
++    worldOfficers: 'object',
++    worldRulers: 'object',
++    pendingAcademyYearSeasons: 'number',
+     worldStage: 'object',
+diff --git a/tests/WorldWiring.test.ts b/tests/WorldWiring.test.ts
+new file mode 100644
+index 000000000..fd7057cef
+--- /dev/null
++++ b/tests/WorldWiring.test.ts
+@@ -0,0 +1,197 @@
++/**
++ * WorldWiring.test.ts — 天下資料接上存檔與換季：整理壞資料、舊檔補法、開關關著不產生欄位、分片與白名單一致
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, unknownSaveFields, validatePlayerSaveSnapshot, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++import { createRivalWorld, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setSavedWorldCities } from '../assets/scripts/core/world/CityStartOwners';
++import { backfillWorldCities, runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
++import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, WORLD_SAVE_KEYS } from '../assets/scripts/core/world/WorldTruthSave';
++import { WORLD_LIMITS } from '../assets/scripts/shared/lords/WorldTruth';
++import { B_SLICE_OWNERSHIP, B_FIXED_SLICES, mergeBSave, splitBSave } from '../assets/scripts/shared/api/BSaveSlicer';
++import { expandDeferredRoots, NEW_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncDeltaDefer';
++import { SYNC_PATCH_ROOT_KEYS, SYNC_ROOT_KEY_KINDS } from '../server/schema/sync06-patch-whitelist';
++
++/** 大地圖總開關：只在呼叫期間掛上網址參數 */
++async function withTable<T>(run: () => T | Promise<T>): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const before = g.location;
++    g.location = { search: '?worldTableOn=1' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { setPreviewUrlSwitches(false); g.location = before; setSavedWorldCities(null); }
++}
++
++/** 物件鍵順序不算差異（陣列順序算） */
++const canon = (v: unknown): unknown => (Array.isArray(v) ? v.map(canon)
++    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, canon(x)])) : v);
++const same = (a: unknown, b: unknown, tag = ''): void => assert.equals(JSON.stringify(canon(a)), JSON.stringify(canon(b)), tag);
++const worldPart = (s: object): Record<string, unknown> => Object.fromEntries(WORLD_SAVE_KEYS.filter((k) => k in s).map((k) => [k, (s as Record<string, unknown>)[k]]));
++
++function session(): GameSession {
++    const s = new GameSession(5);
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    return s;
++}
++
++/** 走 n 季的天下（不經 GameSession） */
++function seasons(n: number) {
++    let out = runWorldLordSeason(createRivalWorld(), {}, 'sili', 1);
++    for (let q = 2; q <= n; q++) out = runWorldLordSeason(out.world, out.saved, 'sili', q);
++    return out;
++}
++
++export function createWorldWiringSuite(): TestSuite {
++    const suite = new TestSuite('WorldWiring（天下資料接存檔與換季）');
++
++    suite.test('舊檔補城：61 城都有列，各家守軍不超過總兵，補兩次一樣', () => {
++        const nations = createRivalWorld().nations;
++        const cities = backfillWorldCities('sili', nations);
++        assert.equals(61, Object.keys(cities).length);
++        for (const n of nations) {
++            const used = Object.values(cities).filter((c) => c.ownerId === n.id).reduce((a, c) => a + c.garrison, 0);
++            assert.isTrue(used <= n.troops, `${n.id} ${used}>${n.troops}`);
++        }
++        same(cities, backfillWorldCities('sili', nations));
++    });
++
++    suite.test('走二十季：同樣輸入同樣結果；寫出再整理回來逐欄相同', () => {
++        const a = seasons(20);
++        same(a.saved, seasons(20).saved, '決定性');
++        same(a.saved, normalizeWorldSaveFields(JSON.parse(JSON.stringify(a.saved))), '整理後不走樣');
++        assert.isTrue(!!a.saved.worldCities && !!a.saved.worldPacts && !!a.saved.worldLordPlans);
++        for (const n of a.world.nations) assert.isTrue(n.troops >= 0 && (n.resources?.gold ?? 0) >= 0 && (n.resources?.food ?? 0) >= 0, n.id);
++    });
++
++    suite.test('壞資料不丟例外：型別錯、缺 id、未知列舉、超上限、危險鍵名', () => {
++        same({}, normalizeWorldSaveFields({ worldCities: 1, worldWars: {}, worldPacts: 'x', worldLordPlans: [], worldOfficers: null, worldRulers: false, pendingAcademyYearSeasons: -2 }));
++        const bad = normalizeWorldSaveFields(JSON.parse('{"worldCities":{"__proto__":{"ownerId":"wei","garrison":1},"a":{"ownerId":"wei","garrison":-5},"b":{"ownerId":"wei","garrison":1.5}},'
++            + '"worldWars":[{"warId":"w"},null],"worldOfficers":{"x":{"status":"sleeping"}},"worldPacts":[{"a":"wu","b":"shu","relation":1}],"pendingAcademyYearSeasons":9}'));
++        same({ worldCities: { a: { ownerId: 'wei', garrison: 0 } }, worldWars: [], worldPacts: [], worldOfficers: {}, pendingAcademyYearSeasons: 4 }, bad);
++        const war = (i: number) => ({ warId: `w${i}`, attackerId: 'wei', defenderId: 'wu', cityId: 'c', startSeason: 0, attackerTroops: 1, endSeason: i, outcome: 'peace' });
++        const many = normalizeWorldSaveFields({ worldWars: [...Array.from({ length: 80 }, (_, i) => war(i)), { ...war(99), endSeason: undefined, outcome: undefined }] });
++        assert.equals(WORLD_LIMITS.wars, many.worldWars!.length);
++        assert.equals('w99', many.worldWars![0].warId);
++        assert.equals(79, many.worldWars![1].endSeason!);
++    });
++
++    suite.test('分片與白名單：七欄各一片、切開再合併相同，上傳清單與型別一致', () => {
++        const fields = { ...seasons(12).saved, pendingAcademyYearSeasons: 2 };
++        const snapshot = { schemaVersion: 1, ...fields } as Record<string, unknown>;
++        const { slices } = splitBSave(snapshot);
++        same(worldPart(snapshot), worldPart(mergeBSave({}, slices)));
++        for (const key of WORLD_SAVE_KEYS) {
++            const own = Object.entries(B_FIXED_SLICES).filter(([, f]) => f.includes(key));
++            assert.isTrue(own.length === 1 && own[0][1].length === 1 && B_SLICE_OWNERSHIP[own[0][0]] === 'mirror', key);
++            assert.isTrue(SYNC_PATCH_ROOT_KEYS.includes(key) && !!SYNC_ROOT_KEY_KINDS[key], key);
++        }
++    });
++
++    suite.test('空值原樣保留；缺欄不生出欄位', () => {
++        const empty = emptyWorldSave();
++        same(empty, normalizeWorldSaveFields(empty));
++        same({}, normalizeWorldSaveFields({}));
++        same({ worldPacts: [], pendingAcademyYearSeasons: 0 }, clearedWorldSave({ worldPacts: [{ a: 'a', b: 'b', relation: 0, alliedUntil: 0, truceUntil: 0, grudgeA: 0, grudgeB: 0 }], pendingAcademyYearSeasons: 0 }));
++    });
++
++    suite.test('開關開著但還沒換季：七欄都寫出空值', async () => {
++        const s = session();
++        const written = await withTable(async () => worldPart(s.createSnapshot()));
++        same(worldPart(emptyWorldSave() as unknown as Record<string, unknown>), written);
++    });
++
++    suite.test('守軍：六成平均分，餘數照城 id 從第一座補 1', () => {
++        const world = createRivalWorld();
++        const cities = backfillWorldCities('sili', world.nations);
++        for (const n of world.nations) {
++            const mine = Object.keys(cities).filter((id) => cities[id].ownerId === n.id).sort();
++            if (mine.length === 0) continue;
++            const g = mine.map((id) => cities[id].garrison);
++            assert.equals(Math.floor((n.troops * 6) / 10), g.reduce((a, b) => a + b, 0), n.id);
++            assert.isTrue(g.every((v, i) => i === 0 || g[i - 1] >= v) && g[0] - g[g.length - 1] <= 1, `${n.id} ${g.join()}`);
++        }
++    });
++
++    suite.test('他國勢力自己一片', () => {
++        assert.equals('rivals', B_FIXED_SLICES.rivals.join());
++        assert.equals('mirror', B_SLICE_OWNERSHIP.rivals);
++    });
++
++    suite.test('舊版保留與讀檔整理：不認得的照抄、認得的整理過', () => {
++        assert.equals(0, Object.keys(unknownSaveFields(seasons(3).saved)).length);
++        const base = JSON.parse(JSON.stringify(session().createSnapshot())) as PlayerSaveSnapshot;
++        const out = validatePlayerSaveSnapshot({ ...base, worldCities: { a: { ownerId: 'wei', garrison: 3 } }, worldWars: 'bad' } as never);
++        same({ worldCities: { a: { ownerId: 'wei', garrison: 3 } } }, worldPart(out));
++    });
++
++    suite.test('毀約冷卻存檔再讀仍在', () => {
++        const world = createRivalWorld();
++        const nations = world.nations.map((n) => (n.id === 'wu' ? { ...n, rejoinBlockedUntil: 9 } : n));
++        assert.equals(9, normalizeRivalWorld(JSON.parse(JSON.stringify({ nations }))).nations.find((n) => n.id === 'wu')!.rejoinBlockedUntil!);
++    });
++
++    suite.test('領地數只加減諸侯間的得失；玩家滅掉的勢力仗作罷；糧金不超過上限', () => {
++        const world = createRivalWorld();
++        const first = runWorldLordSeason(world, {}, 'sili', 1);
++        for (const n of first.world.nations) {
++            const before = world.nations.find((x) => x.id === n.id)!.territories;
++            assert.isTrue(Math.abs(n.territories - before) <= 2, `${n.id} ${before}→${n.territories}`);
++        }
++        const war = { warId: 'w', attackerId: 'wei', defenderId: 'wu', cityId: 'x', startSeason: 1, attackerTroops: 900, officerIds: ['cao-ren'], allies: [], rounds: [] };
++        const rich = world.nations.map((n) => (n.id === 'wei' ? { ...n, fallen: true, territories: 0 } : { ...n, resources: { ...n.resources!, food: 10000, gold: 999999 } }));
++        const out = runWorldLordSeason({ nations: rich }, { worldWars: [war], worldOfficers: { 'cao-ren': { status: 'marching' } } }, 'sili', 2);
++        assert.equals('lordFell', out.saved.worldWars!.find((w) => w.warId === 'w')!.outcome!);
++        assert.isTrue(out.saved.worldOfficers?.['cao-ren'] === undefined);
++        assert.isTrue(Object.values(out.saved.worldCities!).every((c) => c.ownerId !== 'wei'));
++        same(normalizeRivalWorld(out.world).nations.map((n) => n.resources), out.world.nations.map((n) => n.resources), '上限');
++    });
++
++    suite.test('舊伺服器拒收：七欄都在新欄位清單，天下六欄整組延後', () => {
++        for (const key of WORLD_SAVE_KEYS) assert.isTrue(NEW_SAVE_ROOTS.includes(key), key);
++        const held = expandDeferredRoots(['worldWars']);
++        assert.isTrue(WORLD_SAVE_KEYS.every((k) => k === 'pendingAcademyYearSeasons' || held.includes(k)), held.join(','));
++    });
++
++    suite.test('諸侯打滅的勢力有滅國通知與天下消息', async () => {
++        const s = session();
++        const before = createRivalWorld();
++        const after = { nations: before.nations.map((n) => (n.id === 'wu' ? { ...n, fallen: true, territories: 0 } : n)) };
++        const inner = s as unknown as { _announceLordFalls(a: typeof before, b: typeof before): void; _rivalNotices: string[] };
++        inner._announceLordFalls(before, after);
++        assert.equals(1, inner._rivalNotices.length);
++        assert.equals('wu', s.peekWorldEvents().filter((e) => e.kind === 'occupy')[0].nationId);
++        inner._announceLordFalls(after, after);
++        assert.equals(1, inner._rivalNotices.length, '已滅的不重報');
++    });
++
++    suite.test('換季：開關關著不產生欄位；開著會寫、讀回相同；再關掉原樣保留', async () => {
++        const off = session();
++        await off.advanceSeason();
++        same({}, worldPart(off.createSnapshot()));
++        const on = session();
++        const written = await withTable(async () => {
++            for (let i = 0; i < 3; i++) await on.advanceSeason();
++            return worldPart(on.createSnapshot());
++        });
++        assert.isTrue('worldCities' in written && 'worldRulers' in written);
++        await withTable(() => on.save());
++        assert.isTrue(await on.load());
++        same(written, worldPart(on.createSnapshot()), '讀回');
++        await on.advanceSeason();
++        same(written, worldPart(on.createSnapshot()), '開關關著不更新');
++        on.startNewGame(1);
++        same({}, worldPart(on.createSnapshot()), '開新局清掉');
++    });
++
++    suite.test('戰事指向城主表上沒有的城（壞資料）：換季不丟例外，那場仗作罷', () => {
++        const saved = normalizeWorldSaveFields({ worldWars: [{ warId: 'x', attackerId: 'wei', defenderId: 'wu', cityId: 'nope', startSeason: 0, attackerTroops: 10, officerIds: [], allies: [], rounds: [] }] });
++        const out = runWorldLordSeason(createRivalWorld(), saved, 'sili', 1);
++        assert.equals('withdrawn', out.saved.worldWars!.find((w) => w.warId === 'x')!.outcome!);
++    });
++
++    return suite;
++}
