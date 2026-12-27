@@ -1,0 +1,42 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 9731e3a01a..599d486496 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -28,6 +28,7 @@ import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurtu
+ import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
+ import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
+ import type { MentorCard } from '../../core/models/MentorCard';
++import { domesticMainText, type DomesticLookup } from './DomesticText';
+ import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
+ import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
+ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyCohortCarryover';
+@@ -1077,6 +1078,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
+         if (err instanceof AcademyActionError) return this._t(key, err.message);
+         console.warn('[AcademyFlow] 操作失敗', err);
++        // 人正被別的事占用（大廳任務、傭兵、待產等）：講原因，不顯示籠統錯誤
++        if (key === 'enroll.err.failed' && err instanceof Error && err.message.startsWith('E330 ')) {
++            return this._t(key, domesticMainText(this._lookup as DomesticLookup, 'ui.domestic.pick.status.occupied'));
++        }
+         return this._t('sess.err.generic');
+     }
+ 
+diff --git a/tests/AcademyEnrollGovernor.test.ts b/tests/AcademyEnrollGovernor.test.ts
+index 0b79054f2c..c225a9d1c7 100644
+--- a/tests/AcademyEnrollGovernor.test.ts
++++ b/tests/AcademyEnrollGovernor.test.ts
+@@ -16,5 +16,14 @@ export function createAcademyEnrollGovernorSuite(): TestSuite {
+         assert.isFalse(await h.ctrl.enroll());
+         assert.equals(tokens, c._deps.tokensLeft());
+     });
++    suite.test('人被別的事占用（E330）：說明原因、不扣入學令', async () => {
++        const h = await academyFlowBugRig();
++        const c = h.ctrl as unknown as { _deps: { api: { acceptTask: () => Promise<string> }; tokensLeft(): number }; _notice: string };
++        c._deps.api.acceptTask = async () => { throw new Error('E330 x 已被 dispatch（j1）占用，不能指派 academy'); };
++        const tokens = c._deps.tokensLeft();
++        assert.isFalse(await h.ctrl.enroll());
++        assert.isTrue(c._notice.indexOf('忙別的事') >= 0 || c._notice.indexOf('occupied') >= 0, c._notice);
++        assert.equals(tokens, c._deps.tokensLeft());
++    });
+     return suite;
+ }
