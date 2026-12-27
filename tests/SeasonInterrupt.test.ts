@@ -159,6 +159,25 @@ export function createSeasonInterruptSuite(): TestSuite {
         } finally { t.session.seasonSaveHoldMs = ms; t.restore(); }
     });
 
+    suite.test('半套存檔後補跑：NPC 買家這季不再買第二輪', async () => {
+        const t = await setup();
+        try {
+            await t.session.advanceSeason();
+            await t.session.planSeasonEndListings();
+            const seller = t.session.roster[1].id;
+            const base = t.session._marketListings[0];
+            t.session._marketListings = [...t.session._marketListings, ...Array.from({ length: 30 }, (_, i) => (
+                { ...base, id: `probe-${i}`, sellerId: seller, count: 1, unitPriceGold: 5, settledAt: null }))];
+            const sold = () => t.session.createSnapshot().marketListings.filter((l: any) => l.sellerId === seller && l.settledAt !== null).length;
+            // 半套：掛單與採購已落盤，發薪還沒
+            await t.session.planSeasonEndNpcBuys(services().api);
+            const once = sold();
+            assert.isTrue(once > 0, '有買到');
+            await t.session.settleMissedSeasonEnd(services().api, config());
+            assert.equals(once, sold());
+        } finally { t.restore(); }
+    });
+
     suite.test('大廳換季前先補上一季漏掉的季末步驟', () => {
         const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
         const body = lobby.slice(lobby.indexOf('private async _advanceSeasonWithSalaries()'));

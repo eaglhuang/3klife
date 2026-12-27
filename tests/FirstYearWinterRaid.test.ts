@@ -171,9 +171,9 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh)!;
         assert.equals('祖茂', plain.standInName);
         assert.equals('', plain.generalId);
-        assert.equals([FIRST_YEAR_ZUMAO_CARD.bodyZh, ...FIRST_YEAR_ZUMAO_CARD.lineZh].join('\n'), plain.line);
+        assert.equals([...FIRST_YEAR_ZUMAO_CARD.lineZh, FIRST_YEAR_ZUMAO_CARD.bodyZh].join('\n'), plain.line);
         const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.includes('.line') ? (key.endsWith('line1') ? '台詞' : '') : zh))!;
-        assert.equals(`${FIRST_YEAR_ZUMAO_CARD.bodyZh}\n台詞`, said.line);
+        assert.equals(`台詞\n${FIRST_YEAR_ZUMAO_CARD.bodyZh}`, said.line);
         // 定稿原文與翻譯申請逐字相同
         const requests = JSON.parse(readFileSync(join(__dirname, '../i18n-requests/PROG-winter-raid-1228b.json'), 'utf8')).requests;
         FIRST_YEAR_ZUMAO_CARD.lineKeys.forEach((key, i) => assert.equals(FIRST_YEAR_ZUMAO_CARD.lineZh[i], requests.find((r: any) => r.key === key).zhTW));

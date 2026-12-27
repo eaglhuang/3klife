@@ -114,6 +114,7 @@ export async function playTenYears(): Promise<any> {
     const enc = data('data/encounters').encounters;
     const campaign = enc.filter((e: any) => !e.extreme && e.battleKind !== 'defense');
     const schedule = parseStageSeasonSchedule(data('data/stage-season-schedule'));
+    const storyQueue: any[] = [];
     const scene: any = new LobbyScene();
     scene._lobbyEncounters = campaign;
     scene._defenseEncounters = enc.filter((e: any) => e.battleKind === 'defense');
@@ -126,7 +127,7 @@ export async function playTenYears(): Promise<any> {
         _ensureWeatherSeasonTable: async () => undefined, _askScoutBeforeSortie: async () => true, _resolveEncounterWeather: () => 'SUNNY',
         _resolveSceneGambit: async () => undefined, _loadoutGate: { needsLoadout: () => false, reset: () => {} }, _sortieHint: null,
         _openFirstBattleLoadout: async () => { if (scene._yearEndPrep) await scene._launchYearEndDefense(scene._yearEndPrep); },
-        _eventModals: { amiTenLetters: () => events.push('阿米十封名帖'), reward: async () => {}, story: (c: any) => { for (const x of c ?? []) events.push('劇情:' + x.id); }, isIdle: () => true, whenIdle: async () => {}, seasonCard: () => {} },
+        _eventModals: { amiTenLetters: () => events.push('阿米十封名帖'), reward: async () => {}, story: (c: any) => { for (const x of c ?? []) { events.push('劇情:' + x.id); storyQueue.push(x); } }, isIdle: () => true, whenIdle: async () => {}, seasonCard: () => {} },
         _showToast: (m: string) => toasts.push(m),
     });
 
@@ -246,7 +247,7 @@ export async function playTenYears(): Promise<any> {
     const playAcademy = async (rec: any): Promise<void> => {
         const notes: string[] = [];
         const { ctrl, snap } = await makeAcademy(notes);
-        const list = academyCandidates(ctrl).sort((a: any, b: any) => Number(isNextGen(b.id)) - Number(isNextGen(a.id)));
+        const list = academyCandidates(ctrl).sort((a: any, b: any) => Number(b.id === 'child_first_year_entrusted') - Number(a.id === 'child_first_year_entrusted') || Number(isNextGen(b.id)) - Number(isNextGen(a.id)));
         if (!list.length) return;
         await ctrl.openEnroll();
         for (let i = 0; i < ctrl.enrollChildren().length && ctrl._currentChild()?.id !== list[0].id; i++) await ctrl.selectChild(1);
@@ -307,13 +308,25 @@ export async function playTenYears(): Promise<any> {
 
     const born: string[] = [];
     let enrolledYear = 0;
-    const isNextGen = (id: string) => born.includes(id) || id === 'child_starter_seedling';
+    const isNextGen = (id: string) => born.includes(id) || id === 'child_starter_seedling' || id === 'child_first_year_entrusted';
     const heirBattles: any[] = [];
     const seasons: any[] = [];
     const saveChecks: any[] = [];
     let stuck: string | null = null;
     const startIds = new Set(session.roster.map((g: any) => g.id));
     await services().prepareBreeding?.();
+
+    // 劇情卡一張張看完：呼叫大廳事件窗自己的 _recordStorySeen（story.trigger → 託付入冊 → 存檔）
+    const { LobbyEventModals } = require('../assets/scripts/ui/scenes/lobby/LobbyEventModals');
+    const seer: any = Object.create(LobbyEventModals.prototype);
+    seer._ctx = { toast: (m: string) => toasts.push(m) };
+    const seeStories = async () => {
+        scene._eventModals.story(session.pendingSeasonStories());
+        while (storyQueue.length) await seer._recordStorySeen(storyQueue.shift());
+        await flush();
+    };
+    const heirLog: string[] = [];
+    const heir = () => session.roster.find((g: any) => g.id === 'child_first_year_entrusted') as any;
 
     const playSeason = async () => {
         const { currentYear: Y, currentSeason: S } = session.gameTime;
@@ -464,13 +477,23 @@ export async function playTenYears(): Promise<any> {
             launched.length = 0;
             scene._chooseSortieMode();
             const p = await waitLaunch();
-            if (p) { const b = await fight(p); rec.battles.push(b); rec.done.push(`出征:${b.id}:${b.result === 'player-win' ? '勝' : '敗'}`); if (isNextGen(b.lead)) heirBattles.push({ y: Y, s: S, ...b }); scene._offerAmiTenLetters?.(); }
+            await seeStories();
+            if (p) { const b = await fight(p); rec.battles.push(b); rec.done.push(`出征:${b.id}:${b.result === 'player-win' ? '勝' : '敗'}`); if (isNextGen(b.lead)) heirBattles.push({ y: Y, s: S, ...b }); scene._offerAmiTenLetters?.(); await seeStories(); }
             else rec.blocked.push('出征未開打：' + toasts.slice(-1)[0]);
         }
         if (session.pendingAmiLetters?.()?.length) { await session.finishAmiLetters(); rec.done.push('拆阿米名帖'); }
         if (session.marriageProposal) { can('回覆提親'); const r = await session.respondMarriageProposal(true, (n: number) => scene._localGachaService.grantCurrency('gold', n)); if (r.ok) rec.done.push('接受提親'); }
         if (session.getDeployableGenerals().length > 0 && S === 4 && session.yearEndDefenseYear < Y) can('年終守城');
 
+        await seeStories();
+        // 託付的孩子：每季記年齡、能不能送學府、能不能編隊出戰
+        const h = heir();
+        if (h) {
+            const { ctrl } = await makeAcademy([]);
+            const check = session.checkDeployable(h.id);
+            rec.heir = { why: check.reasons, vit: h.vitality ?? null, age: h.age, grad: !!(h.graduationRating || h.academyGradSettled), inEnrollList: ctrl.enrollChildren().some((c: any) => c.id === h.id), deployable: session.getDeployableGenerals().some((g: any) => g.id === h.id), lead: session.leadGeneralId === h.id };
+            heirLog.push(`Y${Y}S${S} ${h.name} age=${rec.heir.age} 名單=${rec.heir.inEnrollList} 可出戰=${rec.heir.deployable} 結業=${rec.heir.grad} 領隊=${rec.heir.lead}`);
+        }
         // ── 換季（真入口；守城／季節關卡在裡面處理） ──
         const before = session.gameTime.totalSeasonsElapsed;
         let lastWhy = '';
@@ -493,6 +516,7 @@ export async function playTenYears(): Promise<any> {
                 await flush();
             } else lastWhy = lastWhy || toasts.slice(-2).join('；') || 'epiphany/學府/無反應';
         }
+        await seeStories();
         rec.events.push(...events.filter((e) => !rec.events.includes(e)));
         rec.toasts = toasts.slice(0, 8);
         rec.end = res();
@@ -530,7 +554,7 @@ export async function playTenYears(): Promise<any> {
     } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
 
     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
-    return { fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
+    return { heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
 }
 
 if (require.main === module) {
