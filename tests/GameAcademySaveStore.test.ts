@@ -14,6 +14,7 @@ import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/sys
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import { isOnboardingFinished, pickOnboardingHint, skipOnboarding } from '../assets/scripts/core/systems/nurture/AcademyOnboardingGuide';
 import aptitudeJson from '../assets/resources/data/academy-aptitude.json';
+import { isAcademyAptitudeEnabled } from '../assets/scripts/core/systems/nurture/AcademyAptitude';
 import { previewAcademyTrain } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { attachLegacySupport } from '../assets/scripts/core/systems/GenerationalLegacy';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -198,7 +199,8 @@ export function createGameAcademySaveStoreSuite(): TestSuite {
         old.aptitude = { int: 'S' };
         const loaded = normalizeAcademySnapshotP2(old as unknown as AcademyStateSnapshot);
         assert.equals(false, loaded.aptitudeEnabled);
-        assert.equals(false, freshSnapshot().aptitudeEnabled);
+        // 新入學快照記下「當時」的旗標（目前設定值）
+        assert.equals(isAcademyAptitudeEnabled(), freshSnapshot().aptitudeEnabled);
         const rules = aptitudeJson as unknown as { enabled?: boolean };
         const prev = rules.enabled;
         rules.enabled = true;

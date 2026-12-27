@@ -3,6 +3,7 @@
  *
  * Unity 對照：EditMode Test 直接跑純 C# 狀態機，不開場景。
  */
+import aptitudeJsonForGolden from '../assets/resources/data/academy-aptitude.json';
 import { assert, TestSuite } from './TestRunner';
 import { CHALLENGE_AFFIX_CONFIG, SEASON_CHALLENGE_RULES, challengeTrainGainPct } from '../assets/scripts/core/systems/nurture/AcademyChallengeAffix';
 import { AcademyRng, deriveAcademyRootSeed } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
@@ -783,8 +784,12 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
             'world-gamma': { stats: { str: 91, lea: 104, int: 115, pol: 88, cha: 71 }, turn: 36, energy: 23, chronicles: 35 },
         };
         const prevMood = ACADEMY_MOOD_STAGES.enabled;
+        // 黃金值是「無適性」的舊數值：測試內注入適性旗標關閉，finally 還原；黃金值不改
+        const aptRules = aptitudeJsonForGolden as { enabled?: boolean };
+        const prevApt = aptRules.enabled;
+        aptRules.enabled = false;
         ACADEMY_MOOD_STAGES.enabled = true;
-        try { checkGoldenPins(golden, 2499, '課程卡預覽收益總和（五段整體係數 1.12 後重新釘值，PROG-2-12602 P1）'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; }
+        try { checkGoldenPins(golden, 2499, '課程卡預覽收益總和（五段整體係數 1.12 後重新釘值，PROG-2-12602 P1）'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; aptRules.enabled = prevApt; }
     });
 
     suite.test('五段心情與趣聞皆關閉（等於 v13 0fbc71560b）：全程結果與預覽總和回到 v13 釘值', () => {
@@ -796,11 +801,15 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
             'world-gamma': { stats: { str: 79, lea: 129, int: 124, pol: 102, cha: 66 }, turn: 36, energy: 19, chronicles: 22 },
         };
         const prevMood = ACADEMY_MOOD_STAGES.enabled;
+        // 黃金值是「無適性」的舊數值：測試內注入適性旗標關閉，finally 還原；黃金值不改
+        const aptRules = aptitudeJsonForGolden as { enabled?: boolean };
+        const prevApt = aptRules.enabled;
+        aptRules.enabled = false;
         const anecdote = ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean };
         const prevAnecdote = anecdote.enabled;
         ACADEMY_MOOD_STAGES.enabled = false;
         anecdote.enabled = false;
-        try { checkGoldenPins(golden, 2233, '課程卡預覽收益總和與 v13 相同'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; anecdote.enabled = prevAnecdote; }
+        try { checkGoldenPins(golden, 2233, '課程卡預覽收益總和與 v13 相同'); } finally { ACADEMY_MOOD_STAGES.enabled = prevMood; aptRules.enabled = prevApt; anecdote.enabled = prevAnecdote; }
     });
 
     suite.test('學年挑戰開啟：只改本次訓練的課程收益，預覽與結算一致，屬性仍受上限約束', () => {

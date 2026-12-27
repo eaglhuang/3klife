@@ -164,13 +164,17 @@ export function createAcademyAptitudeSuite(): TestSuite {
         assert.isTrue(after.stats.str - s.stats.str <= pv.gain, '結算不得高於預覽');
     });
 
-    suite.test('旗標預設關閉：不抽適性、成長不乘倍率、與無適性逐位相同', () => {
-        assert.isFalse(isAcademyAptitudeEnabled());
-        assert.equals('{}', JSON.stringify(rollAcademyAptitude('seed-1')));
-        assert.equals(7, applyAptitudeGain(7, { str: 'S' }, 'str'));
-        assert.equals(500, capAptitudeTotalGain(500, 100, { str: 'S' }, 'str'));
-        const s = fresh('off-seed');
-        assert.equals('{}', JSON.stringify(s.aptitude));
+    suite.test('旗標關閉：不抽適性、成長不乘倍率、與無適性逐位相同（測試內注入關閉）', () => {
+        const prevOn = rules.enabled;
+        rules.enabled = false;
+        try {
+            assert.isFalse(isAcademyAptitudeEnabled());
+            assert.equals('{}', JSON.stringify(rollAcademyAptitude('seed-1')));
+            assert.equals(7, applyAptitudeGain(7, { str: 'S' }, 'str'));
+            assert.equals(500, capAptitudeTotalGain(500, 100, { str: 'S' }, 'str'));
+            const s = fresh('off-seed');
+            assert.equals('{}', JSON.stringify(s.aptitude));
+        } finally { rules.enabled = prevOn; }
     });
 
     t('進行中培育：入學時旗標關著（aptitudeEnabled=false）的局，之後旗標開啟也當 100%，成長與無適性逐位相同', () => {
