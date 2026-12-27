@@ -70,7 +70,7 @@
               {
                 "type": "container",
                 "name": "LobbyHallScreen_div_4",
-                "width": 700,
+                "width": 630,
                 "height": 124,
                 "layout": {
                   "type": "horizontal",
@@ -86,7 +86,7 @@
                   {
                     "type": "container",
                     "name": "LobbyHallScreen_div_5",
-                    "width": 560,
+                    "width": 490,
                     "height": 86,
                     "layout": {
                       "type": "vertical",
@@ -96,7 +96,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_div_6",
-                        "width": 560,
+                        "width": 490,
                         "height": 50,
                         "text": "蜀漢舊部",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_6",
@@ -106,7 +106,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_div_7",
-                        "width": 560,
+                        "width": 490,
                         "height": 35,
                         "text": "官職 鄉里義士 · 主將 張飛",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_7",
@@ -147,7 +147,7 @@
                 "type": "container",
                 "name": "LobbyHallScreen_div_8",
                 "_ucufId": "lobby-hall-screen.hall-title",
-                "width": 320,
+                "width": 280,
                 "height": 124,
                 "layout": {
                   "type": "vertical",
@@ -158,7 +158,7 @@
                     "type": "label",
                     "name": "LobbyHallScreen_div_10",
                     "_ucufId": "lobby-hall-screen.hall-time",
-                    "width": 320,
+                    "width": 280,
                     "height": 60,
                     "text": "第 1 年 春 · 晝",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_10",
@@ -168,7 +168,7 @@
                 ],
                 "widget": {
                   "top": 0,
-                  "right": 0
+                  "right": 120
                 },
                 "skinLayers": [
                   {
@@ -216,7 +216,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_1",
-                        "width": 156,
+                        "width": 114,
                         "height": 48,
                         "text": "128,450",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_1",
@@ -228,8 +228,8 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_silver_chip",
-                    "width": 196,
-                    "height": 56,
+                    "width": 200,
+                    "height": 90,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -250,14 +250,13 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_silver_value",
-                        "width": 125,
-                        "height": 35,
+                        "width": 114,
+                        "height": 48,
                         "text": "600",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_1",
-                        "fontSize": 28
+                        "fontSize": 36
                       }
-                    ],
-                    "active": false
+                    ]
                   },
                   {
                     "type": "panel",
@@ -284,7 +283,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_2",
-                        "width": 156,
+                        "width": 114,
                         "height": 48,
                         "text": "1,280",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_2",
@@ -318,7 +317,7 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_3",
-                        "width": 156,
+                        "width": 114,
                         "height": 48,
                         "text": "300",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_3",
@@ -330,8 +329,8 @@
                   {
                     "type": "panel",
                     "name": "LobbyHallScreen_div_15",
-                    "width": 196,
-                    "height": 56,
+                    "width": 200,
+                    "height": 90,
                     "layout": {
                       "type": "horizontal",
                       "alignItems": "center",
@@ -352,15 +351,14 @@
                       {
                         "type": "label",
                         "name": "LobbyHallScreen_span_4",
-                        "width": 110,
-                        "height": 35,
+                        "width": 114,
+                        "height": 48,
                         "text": "3,000",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_4",
                         "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-4",
-                        "fontSize": 28
+                        "fontSize": 36
                       }
-                    ],
-                    "active": false
+                    ]
                   }
                 ],
                 "widget": {
@@ -906,22 +904,21 @@
             "children": [
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_73",
-                "_ucufId": "lobby-hall-screen.dock-sortie",
+                "name": "LobbyHallScreen_div_77",
+                "_ucufId": "lobby-hall-screen.dock-shop",
                 "width": 198,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_62",
+                    "name": "LobbyHallScreen_span_66",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "出征",
-                    "textKey": "ui.hall.btn.expedition",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
+                    "text": "商城",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
                     "width": 204,
                     "height": 116,
                     "fontSize": 38
@@ -930,22 +927,21 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_74",
-                "_ucufId": "lobby-hall-screen.dock-generals",
+                "name": "LobbyHallScreen_div_76",
+                "_ucufId": "lobby-hall-screen.dock-training",
                 "width": 198,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_63",
+                    "name": "LobbyHallScreen_span_65",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "武將",
-                    "textKey": "ui.hall.btn.generals",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
+                    "text": "培育",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
                     "width": 204,
                     "height": 116,
                     "fontSize": 38
@@ -978,21 +974,22 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_76",
-                "_ucufId": "lobby-hall-screen.dock-training",
+                "name": "LobbyHallScreen_div_74",
+                "_ucufId": "lobby-hall-screen.dock-generals",
                 "width": 198,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_65",
+                    "name": "LobbyHallScreen_span_63",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "培育",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                    "text": "武將",
+                    "textKey": "ui.hall.btn.generals",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
                     "width": 204,
                     "height": 116,
                     "fontSize": 38
@@ -1001,21 +998,22 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_77",
-                "_ucufId": "lobby-hall-screen.dock-shop",
+                "name": "LobbyHallScreen_div_73",
+                "_ucufId": "lobby-hall-screen.dock-sortie",
                 "width": 198,
                 "height": 116,
                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_66",
+                    "name": "LobbyHallScreen_span_62",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "商城",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                    "text": "出征",
+                    "textKey": "ui.hall.btn.expedition",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
                     "width": 204,
                     "height": 116,
                     "fontSize": 38
@@ -1048,7 +1046,7 @@
               }
             ],
             "widget": {
-              "left": 20,
+              "right": 20,
               "bottom": 166
             }
           }

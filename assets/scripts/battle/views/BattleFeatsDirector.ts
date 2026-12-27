@@ -42,7 +42,7 @@ type Subscribe = (event: string, handler: (data: any) => void) => () => void;
 
 export class BattleFeatsDirector {
     private config: FeatConfig | null = null;
-    private loading = false;
+    private loading: Promise<void> | null = null;
     private readonly tracker = new FeatTracker();
     private feats: FeatDef[] = [];
     /** 目前這一場的我方主將物件；換了一個代表開了新的一場（含再戰） */
@@ -85,13 +85,20 @@ export class BattleFeatsDirector {
         };
     }
 
+    /** 目標表載完並出好題（接回戰鬥要等它，重播的事件才記得到） */
+    public whenReady(): Promise<void> {
+        if (!this.config) return this.load();
+        this.sync();
+        return Promise.resolve();
+    }
+
     /** 偵測新的一場並出題；可重複呼叫 */
     public sync(): void {
         try {
             const ctrl = this.ctx.ctrl;
             const general = ctrl?.state?.getGeneral?.(Faction.Player);
             if (!ctrl || !general || general === this.battleOwner) return;
-            if (!this.config) { this.load(); return; }
+            if (!this.config) { void this.load(); return; }
             this.battleOwner = general;
             this.settled = false;
             this.tracker.reset();
@@ -230,12 +237,11 @@ export class BattleFeatsDirector {
         this.panel.show(this.config.layout, { chip: battleTr('ui.feat.chip', '戰功 {0}/{1}', done, this.feats.length), rows }, open);
     }
 
-    private load(): void {
-        if (this.loading) return;
-        this.loading = true;
-        void Promise.resolve(services().resource.loadJson<unknown>(FEAT_CONFIG_PATH, { tags: ['battle'] }))
+    private load(): Promise<void> {
+        this.loading ??= Promise.resolve(services().resource.loadJson<unknown>(FEAT_CONFIG_PATH, { tags: ['battle'] }))
             .then((raw) => { this.config = parseFeatConfig(raw); this.sync(); })
             .catch((error) => UCUFLogger.warn(LogCategory.BATTLE, '[BattleFeats] 目標資料讀取失敗', error))
-            .then(() => { this.loading = false; });
+            .then(() => { this.loading = null; });
+        return this.loading;
     }
 }

@@ -1,4 +1,5 @@
 import { appendLogTr } from './BattleLogAppend';
+import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
 import { firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
 import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
@@ -763,6 +764,8 @@ export class BattleScene extends Component {
           this.battleLogPanel?.setSpeed?.(2);
         }
         autoPlayPref = controlPrefs.autoPlay === true;
+        // 開關關著：照舊在這裡就開
+        if (autoPlayPref && !battleResumeEnabled()) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -811,15 +814,18 @@ export class BattleScene extends Component {
         return () => { recorder?.settle(); };
       };
       this.battleUIBridge!.onFreeRetryStarted = () => this._resume?.markFreeRetry();
+      this.battleUIBridge!.onQuickResolved = (quick) => this._resume?.holdQuickResult(quick);
       // 副將開場放招要在掛紀錄器（與重播）之前，重開時照樣先做一次
-      this.battleUIBridge!.openDeputyAutoCast();
+      if (battleResumeEnabled()) this.battleUIBridge!.openDeputyAutoCast();
+      // 接著打：戰功目標表載完才重播，否則重播的事件全漏掉
+      if (resume.resuming) await this.battleUIBridge!.featsReady();
       if (!resume.ready(this.ctrl, this.battleUIBridge!.battleRewardSeed)) {
         coverDeadline.done();
         services().scene.switchScene(SceneName.Lobby); // 大廳會說明接不回來的原因
         return;
       }
       // 跨場記住的自動代打掛好紀錄器後才開，代打的回合才記得到
-      if (autoPlayPref) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
+      if (battleResumeEnabled() && autoPlayPref && !resume.heldQuickResult) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
 
       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
         throw new Error('戰鬥 HUD 初始化逾時');
@@ -834,9 +840,13 @@ export class BattleScene extends Component {
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       coverDeadline.done();
       this._releaseStartupGate();
+      if (!battleResumeEnabled()) this.battleUIBridge?.openDeputyAutoCast();
       if (resume.resuming) {
-        this.turnFlowManager?.resumeAfterReplay(resume.interruptedStep());
-        if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
+        // 上次極速決戰已決出勝負：照那一份結算，不補回合、不接受改撤退
+        const held = resume.heldQuickResult;
+        this.turnFlowManager?.resumeAfterReplay(held ? 'none' : resume.interruptedStep(), resume.interruptedDuelChecked());
+        if (held) this.battleUIBridge?.applyQuickResult(held);
+        else if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
       }
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
@@ -1161,6 +1171,7 @@ export class BattleScene extends Component {
   }
 
   private onReplay(): void {
+    if (!battleResumeEnabled()) { this.sceneFlow?.onReplay(); return; }
     void this.restartBattle();
   }
 

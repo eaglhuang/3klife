@@ -10,6 +10,7 @@
  *             + UIEventHandler (純事件轉接，無業務邏輯)
  */
 
+import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
 import { SKILL_PUSH_REASON } from '../shared/HeldPush';
 import { batchedFrontInsertIndex, type CastBatchMark } from '../shared/CastBatchOrder';
@@ -123,7 +124,8 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
-import { lostTroopsRateOf, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+import type { HeldQuickResult } from './BattleResumeSession';
+import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
 import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -385,9 +387,11 @@ export class BattleUIBridge {
   private _victoryNextStep: string | null = null;
   /** 本場勝利獎勵（畫面與入帳同一份）、開戰時抽的掉落種子、結算前的主將功業 */
   private _victoryRewards: VictoryRewards | null = null;
-  private _battleRewardSeed = services().session.nextBattleSeed();
+  private _battleRewardSeed = BattleUIBridge._takeRewardSeed();
   /** 入帳前問戰鬥暫存：false＝本頁不可結算；否則回傳「入帳存檔成功後清暫存」 */
   public onBattleSettling: (() => (() => void) | false) | null = null;
+  /** 極速決戰決出、尚未公布時通知中途暫存 */
+  public onQuickResolved: ((quick: HeldQuickResult) => void) | null = null;
   public get battleRewardSeed(): number { return this._battleRewardSeed; }
   /** 接著打：掉落種子沿用開戰當時的 */
   public set battleRewardSeed(seed: number) { this._battleRewardSeed = seed; }
@@ -2207,7 +2211,7 @@ export class BattleUIBridge {
     this.highlights.reset();
     this.ultCutin.resetBattle();
     this._freeRetryActive = false;
-    this._battleRewardSeed = services().session.nextBattleSeed();
+    this._battleRewardSeed = BattleUIBridge._takeRewardSeed();
     this._victoryRewards = null;
     this._deployNextTurnHintShown = false;
     this._pendingSettle = null;
@@ -2274,11 +2278,30 @@ export class BattleUIBridge {
       Math.random,
     );
     const outcome = finalizeQuickResolve(quick, services().session.firstBattleCleared);
+    // 公布勝負之前先記進中途暫存
+    this.onQuickResolved?.({ result: outcome.result, reportLines: outcome.reportLines, playerPower: outcome.playerPower, enemyPower: outcome.enemyPower });
+    this.applyQuickResult(outcome);
+  }
+
+  /** 公布極速決戰結果並進結算；接著打時直接套上次決出的那一份（不再擲骰、不再扣次數） */
+  public applyQuickResult(outcome: HeldQuickResult): void {
+    const state = this.ctx.ctrl?.state;
+    if (!state || state.battleEndAnnounced) return;
     for (const line of outcome.reportLines) this.appendLog(line);
     this._recordAutoBattleSnapshot(outcome.result, outcome.playerPower, outcome.enemyPower);
     state.battleEndAnnounced = true;
     // cause 'auto'（PROG-2-9703）：結算說明改講極速決戰，不落到預設的「敵方突破防線」
     services().event.emit(EVENT_NAMES.BattleEnded, { result: outcome.result, cause: 'auto' });
+  }
+
+  /** 暫存開著時種子由進度算出（重開抽不到別的）；關著照舊隨機 */
+  private static _takeRewardSeed(): number {
+    return battleResumeEnabled() ? services().session.nextBattleSeed() : newBattleRewardSeed();
+  }
+
+  /** 戰功目標表載完 */
+  public featsReady(): Promise<void> {
+    return this._feats?.whenReady() ?? Promise.resolve();
   }
 
   private static _emptyDefeatStats(): { deploys: number; enemyDeploys: number; ultimates: number; sortied: boolean; spFullTurns: Set<number>; playerRecs: AmiDeployRecord[]; enemyRecs: AmiDeployRecord[] } {

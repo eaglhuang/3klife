@@ -2,6 +2,8 @@
  * 戰鬥中途暫存的接線：大廳端（BattleResumeCore）與戰場端（BattleResumeRecorder）。
  * 資料格式與重播在 BattleResume／BattleJournal。
  */
+import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+import type { FinalizedQuickResolve } from '../../core/systems/AutoResolve';
 import type { BattleController } from '../controllers/BattleController';
 import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../shared/BattleJournal';
 import { services } from '../../core/managers/ServiceLoader';
@@ -14,7 +16,7 @@ import { RULE_VER } from '../../shared/api/RuleVersion';
 import type { BattleResumeCore, BattleResumeRejectReason } from '../../ui/core/BattleResumePort';
 
 /** rematch：這一場是「再戰」開的，接回時要在一般開戰後再走一次再戰流程 */
-interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean }
+interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean; quick?: HeldQuickResult }
 export interface PendingBattleResume { snapshot: BattleResumeSnapshot; mode: 'resume' | 'abandon' }
 
 /** 這一場由哪個分頁接手：後開的分頁接走後，舊分頁不寫暫存也不結算 */
@@ -51,6 +53,7 @@ function storedLeadId(): string {
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
+        if (!battleResumeEnabled()) return null;
         const read = readBattleResume(storage, now(), RULE_VER, currentBattleSaveKey(storedLeadId()), services().session.lastBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;
@@ -78,9 +81,14 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
     };
 }
 
+/** 極速決戰決出的結果（暫存 setup.extra.quick） */
+export type HeldQuickResult = Pick<FinalizedQuickResolve, 'result' | 'reportLines' | 'playerPower' | 'enemyPower'>;
+
 export class BattleResumeRecorder {
     private journal: BattleJournal | null = null;
     private eligible = false;
+    /** 本紀錄器是否掛過分頁鎖；沒掛過（教學、預覽、開關關著）就不受鎖影響 */
+    private claimed = false;
     private seed = 0;
     private tallyDiscount = false;
     /** 接著打之前的亂數狀態：重播對不上要寫回去 */
@@ -93,9 +101,10 @@ export class BattleResumeRecorder {
     constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
         this.resuming = rematch ? null : pending;
         if (!rematch) pending = null;
-        this.eligible = !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
+        this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
         writeOwner(this.token);
+        this.claimed = true;
         const session = services().session;
         if (this.resuming) {
             this.original = session.omenSeed();
@@ -129,6 +138,16 @@ export class BattleResumeRecorder {
         this.extra.freeRetry = true;
         this.journal?.flush();
     }
+
+    /** 極速決戰的勝負：公布與結算之前先寫進暫存，中途關頁回來沿用同一結果 */
+    public holdQuickResult(quick: HeldQuickResult): void {
+        if (!this.extra) return;
+        this.extra.quick = quick;
+        this.journal?.flush();
+    }
+
+    /** 接著打時：上次已經決出、還沒入帳的極速決戰結果 */
+    public get heldQuickResult(): HeldQuickResult | null { return (this.resuming?.snapshot.setup.extra as Extra | undefined)?.quick ?? null; }
 
     /**
      * 畫面與事件監聽都掛好後呼叫。接著打時在這裡重播。
@@ -169,8 +188,19 @@ export class BattleResumeRecorder {
         return this.resuming ? interruptedBattleStep(this.resuming.snapshot.ops) : 'none';
     }
 
+    /** 中斷前，最後一次回合結算之後是否已經判過單挑 */
+    public interruptedDuelChecked(): boolean {
+        const ops = this.resuming?.snapshot.ops ?? [];
+        for (let i = ops.length - 1; i >= 0; i -= 1) {
+            if (ops[i][0] === 'offerDuelChoice') return true;
+            if (ops[i][0] === 'resolvePlayerTurn' || ops[i][0] === 'resolveEnemyTurn') break;
+        }
+        return false;
+    }
+
     /** 另一個分頁接走了這一場 */
     public get takenOver(): boolean {
+        if (!this.claimed) return false;
         const owner = readOwner();
         return owner !== '' && owner !== this.token;
     }
