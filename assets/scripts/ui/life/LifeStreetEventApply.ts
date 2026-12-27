@@ -10,6 +10,7 @@
  */
 import { realGeneralKeyOf } from '../../core/life/LifeWorks';
 import { resolveStreetEventSkillId } from '../../core/life/LifeStreetEventSkill';
+import { resolveStreetChance } from './LifeStreetEventModel';
 import type { LifeStreetEventModel, StreetEventOutcome } from './LifeStreetEventModel';
 
 export interface StreetEventApplyDeps {
@@ -20,6 +21,16 @@ export interface StreetEventApplyDeps {
     /** 技能經驗入帳；回傳 undefined 或 ok=false 都視為沒給 */
     practice(generalId: string, skillId: string, exp: number): { ok: boolean } | undefined;
     save(): Promise<void>;
+    /** 機率判定用亂數 [0,1)；省略用 Math.random */
+    roll?(): number;
+    /** 軍糧：府庫余額（付款前檢查用） */
+    grainBalance?(): number;
+    /** 軍糧入帳（府庫，夾在 0～糧倉上限）；回實際入帳量。與看守城／首戰獎勵同一入帳函式（GameSession.creditMilitaryFood） */
+    grain?(amount: number): { applied: number };
+    /** 親子好感入帳（對家中一位孩子）；回實際入帳量，沒有孩子回 0 */
+    childBond?(amount: number): number;
+    /** 體力入帳（對抽到的武將）；回實際入帳量 */
+    stamina?(generalId: string, delta: number): number;
 }
 
 export interface StreetEventApplyResult {
@@ -29,15 +40,22 @@ export interface StreetEventApplyResult {
     skillApplied: boolean;
 }
 
-export async function applyStreetEventOutcome(o: StreetEventOutcome, deps: StreetEventApplyDeps): Promise<StreetEventApplyResult> {
+export async function applyStreetEventOutcome(o0: StreetEventOutcome, deps: StreetEventApplyDeps): Promise<StreetEventApplyResult> {
+    const o: StreetEventOutcome = { ...o0, effect: resolveStreetChance(o0.effect, (deps.roll ?? Math.random)()) };
     const generalId = realGeneralKeyOf(o.generalId);
     const known = deps.hasGeneral(generalId);
     const friendship = known ? (o.effect.friendship ?? 0) : 0;
     const silver = o.effect.silver ?? 0;
+    const grain = o.effect.grain ?? 0;
+    if (grain < 0 && (deps.grainBalance?.() ?? 0) < -grain) return { applied: false, friendshipApplied: false, skillApplied: false };
     if (friendship !== 0 || silver !== 0) {
         const r = await deps.settle({ generalId, friendship, silver });
         if (!r.ok) return { applied: false, friendshipApplied: false, skillApplied: false };
     }
+    // 軍糧／親子／體力：只有確定會發生（機率判定在呼叫端，已通過才會到這裡）才入帳；沒接上的宿主視為 0
+    if (grain !== 0) deps.grain?.(grain);
+    if (o.effect.childBond) deps.childBond?.(o.effect.childBond);
+    if (o.effect.stamina && known) deps.stamina?.(generalId, o.effect.stamina);
     let skillApplied = false;
     if (known && o.effect.skill) {
         // 資料裡寫的是分類／標籤，先換成真技能 id；換不到就略過，免得白扣季練習次數

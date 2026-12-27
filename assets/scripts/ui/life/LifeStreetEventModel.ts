@@ -25,6 +25,14 @@ export interface StreetEventEffect {
     readonly friendship?: number;
     /** 技能經驗（對抽到的武將） */
     readonly skill?: StreetEventSkillGain;
+    /** 軍糧變化（正＝入帳、負＝花費）；府庫，夾在 0～糧倉上限（與 grain 獎勵同一入帳函式） */
+    readonly grain?: number;
+    /** 親子好感變化（對家中一位孩子）；沒有孩子就不生效 */
+    readonly childBond?: number;
+    /** 體力變化（對抽到的武將） */
+    readonly stamina?: number;
+    /** 發生機率（1～100，省略＝100）；未滿 100 的效果在畫面寫「可能」 */
+    readonly chance?: number;
 }
 
 export interface StreetEventChoice {
@@ -43,6 +51,8 @@ export interface StreetEvent {
     /** 開場台詞的 i18n 鍵 */
     readonly lineKey: string;
     readonly choices: readonly StreetEventChoice[];
+    /** 選項顯示花費與效果列（省略＝舊外觀，不加任何列） */
+    readonly detail?: boolean;
 }
 
 export interface StreetEventLimits {
@@ -84,6 +94,8 @@ export interface StreetEventOutcome {
 
 export const STREET_EVENT_SCHEMA = 'life-street-events.v1';
 export const STREET_EVENT_KEY_PREFIX = 'life.street_event.';
+/** 新效果欄位的單次上限（驗資料用；provisional） */
+export const STREET_EVENT_MAX = { grain: 1000, childBond: 10, stamina: 100 } as const;
 
 /** 日期字串（本地時間 YYYY-MM-DD）；呼叫端用它當每日 key */
 export function dayKeyOf(date: Date): string {
@@ -141,6 +153,12 @@ export function validateStreetEventData(data: StreetEventData): string[] {
             const f = c.effect.friendship ?? 0;
             if (Math.abs(s) > lim.maxSilver) errors.push(`${ev.id}/${c.id} silver out of range`);
             if (Math.abs(f) > lim.maxFriendship) errors.push(`${ev.id}/${c.id} friendship out of range`);
+            const e = c.effect;
+            for (const [name, v, max] of [['grain', e.grain, STREET_EVENT_MAX.grain], ['childBond', e.childBond, STREET_EVENT_MAX.childBond], ['stamina', e.stamina, STREET_EVENT_MAX.stamina]] as const) {
+                if (v === undefined) continue;
+                if (!Number.isInteger(v) || Math.abs(v) > max) errors.push(`${ev.id}/${c.id} ${name} out of range`);
+            }
+            if (e.chance !== undefined && !(Number.isInteger(e.chance) && e.chance >= 1 && e.chance <= 100)) errors.push(`${ev.id}/${c.id} chance out of range`);
             if (c.effect.skill) {
                 if (!c.effect.skill.id) errors.push(`${ev.id}/${c.id} skill id empty`);
                 if (!(c.effect.skill.exp >= 1 && c.effect.skill.exp <= lim.maxSkillExp)) errors.push(`${ev.id}/${c.id} skill exp out of range`);
@@ -151,9 +169,61 @@ export function validateStreetEventData(data: StreetEventData): string[] {
 }
 
 /** 銀兩夠不夠選這個效果：花費（silver 負值）超過餘額時回 false，選項要灰掉不能點 */
-export function canAffordStreetEffect(effect: StreetEventEffect, silverBalance: number): boolean {
-    const cost = Math.max(0, -(effect.silver ?? 0));
-    return silverBalance >= cost;
+export function canAffordStreetEffect(effect: StreetEventEffect, silverBalance: number, grainBalance: number = Infinity): boolean {
+    const short = streetEffectShortfall(effect, { silver: silverBalance, grain: grainBalance });
+    return short.silver === 0 && short.grain === 0;
+}
+
+/** 差多少才付得起（0＝夠）；畫面寫「差 N」用 */
+export function streetEffectShortfall(effect: StreetEventEffect, bal: { silver: number; grain: number }): { silver: number; grain: number } {
+    const silverCost = Math.max(0, -(effect.silver ?? 0));
+    const grainCost = Math.max(0, -(effect.grain ?? 0));
+    return {
+        silver: Math.max(0, silverCost - bal.silver),
+        grain: Math.max(0, grainCost - bal.grain),
+    };
+}
+
+/** 選項列文字的原料（不含翻譯）：只列確定會發生的花費與效果；有機率的標 maybe=true */
+export interface StreetEffectLine {
+    readonly kind: 'silver' | 'grain' | 'friendship' | 'childBond' | 'stamina' | 'skill';
+    readonly amount: number;
+    readonly maybe: boolean;
+}
+
+/** 機率判定：roll 為 [0,1)；未中（roll*100 >= chance）整個效果不生效（回空效果）；中了或沒有 chance 原樣回傳 */
+export function resolveStreetChance(effect: StreetEventEffect, roll: number): StreetEventEffect {
+    if (effect.chance === undefined || effect.chance >= 100) return effect;
+    return roll * 100 < effect.chance ? effect : {};
+}
+
+/** 把選項效果轉成顯示字串（tr 由呼叫端注入，本檔不放中文）；有機率的前面加「可能」 */
+export function formatStreetEffectLines(effect: StreetEventEffect, tr: (key: string, ...args: string[]) => string): string[] {
+    const keyOf: Record<StreetEffectLine['kind'], string> = {
+        silver: 'life.street_event.silver',
+        grain: 'life.street_event.grain',
+        friendship: 'life.street_event.friendship',
+        childBond: 'life.street_event.child_bond',
+        stamina: 'life.street_event.stamina',
+        skill: 'life.street_event.skill_exp',
+    };
+    return streetEffectLines(effect).map((ln) => {
+        const sign = ln.kind === 'skill' ? `${ln.amount}` : ln.amount > 0 ? `+${ln.amount}` : `${ln.amount}`;
+        const text = tr(keyOf[ln.kind], sign);
+        return ln.maybe ? tr('life.street_event.maybe', text) : text;
+    });
+}
+
+export function streetEffectLines(effect: StreetEventEffect): StreetEffectLine[] {
+    const maybe = effect.chance !== undefined && effect.chance < 100;
+    const out: StreetEffectLine[] = [];
+    if (effect.silver) out.push({ kind: 'silver', amount: effect.silver, maybe });
+    if (effect.grain) out.push({ kind: 'grain', amount: effect.grain, maybe });
+    if (effect.friendship) out.push({ kind: 'friendship', amount: effect.friendship, maybe });
+    if (effect.childBond) out.push({ kind: 'childBond', amount: effect.childBond, maybe });
+    if (effect.stamina) out.push({ kind: 'stamina', amount: effect.stamina, maybe });
+    if (effect.skill) out.push({ kind: 'skill', amount: effect.skill.exp, maybe });
+    return out;
 }
 
 export function emptyStreetEventState(): StreetEventState {
@@ -217,6 +287,12 @@ export class LifeStreetEventModel {
     /** 套用失敗時還原：當天改回尚未處理（只動記憶體；已存檔的狀態本來就沒被標成已處理） */
     public reopen(): void {
         if (this._state.eventId && this._state.generalId) this._state = { ...this._state, resolved: false };
+    }
+
+    /** 目前待選事件是否要顯示花費與效果列（舊事件沒有 detail 欄位＝false，外觀不變） */
+    public get detailed(): boolean {
+        if (this._state.resolved || !this._state.eventId) return false;
+        return this._byId.get(this._state.eventId)?.detail === true;
     }
 
     /** 目前待選事件中某選項的效果；沒有待選事件或選項不存在回 null */

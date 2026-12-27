@@ -13,7 +13,7 @@
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import streetEventJson from '../../../../resources/data/life-street-events.json';
 import {
-    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, validateStreetEventData,
+    LifeStreetEventModel, canAffordStreetEffect, dayKeyOf, emptyStreetEventState, formatStreetEffectLines, streetEffectShortfall, validateStreetEventData,
 } from '../LifeStreetEventModel';
 import { StreetEventPicker } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
@@ -49,6 +49,8 @@ export interface StreetEventOpenOpts {
     store: StreetEventStore | null;
     /** 目前銀兩餘額（用來決定哪些選項能點） */
     silverBalance: () => Promise<number>;
+    /** 目前軍糧餘額（有軍糧花費的選項才用；省略＝不檢查軍糧） */
+    grainBalance?: () => Promise<number>;
     nameOf: (generalId: string) => string;
     /** 結算：applied=false 代表銀兩不夠、整件未生效（當天不算處理，可重選）；skillApplied 決定要不要顯示技能經驗 */
     onOutcome: (outcome: StreetEventOutcome) => Promise<StreetEventApplyResult>;
@@ -68,6 +70,7 @@ export class LifeStreetEventPanel extends Component {
     private dayKey = '';
     private store: StreetEventStore | null = null;
     private silverBalanceOf: () => Promise<number> = async () => 0;
+    private grainBalanceOf: () => Promise<number> = async () => Infinity;
     /** 各選項目前是否可選（銀兩夠）；尚未查到餘額前一律不可選 */
     private affordable: boolean[] = [false, false, false];
     private model: LifeStreetEventModel = new LifeStreetEventModel(STREET_EVENT_DATA);
@@ -160,6 +163,7 @@ export class LifeStreetEventPanel extends Component {
         this.onOutcome = opts.onOutcome;
         this.store = opts.store;
         this.silverBalanceOf = opts.silverBalance;
+        this.grainBalanceOf = opts.grainBalance ?? (async () => Infinity);
         this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
@@ -210,7 +214,7 @@ export class LifeStreetEventPanel extends Component {
         this.view = view;
         this.lineLb.string = this.fillName(this.t(view.lineKey), view.generalId);
         view.choices.forEach((c, i) => {
-            this.choiceLbs[i].string = this.t(c.labelKey);
+            this.choiceLbs[i].string = this.choiceText(c.labelKey, c.id);
             this.choiceBtns[i].active = true;
             this.affordable[i] = false;
             setBoxColor(this.choiceBtns[i], C_BTN_OFF);
@@ -224,16 +228,36 @@ export class LifeStreetEventPanel extends Component {
         const view = this.view;
         if (!view) return;
         const balance = await this.silverBalanceOf();
+        const grain = await this.grainBalanceOf();
         if (this.view !== view) return;
         const effects = view.choices.map((c) => this.model.effectOf(c.id));
         let short = false;
+        let shortText = '';
         effects.forEach((effect, i) => {
-            const ok = !!effect && canAffordStreetEffect(effect, balance);
+            const ok = !!effect && canAffordStreetEffect(effect, balance, grain);
             this.affordable[i] = ok;
             if (!ok) short = true;
+            if (!ok && effect && !shortText) {
+                const d = streetEffectShortfall(effect, { silver: balance, grain });
+                if (d.silver > 0) shortText = `${this.t('ui.resource.silver')} ${d.silver}`;
+                else if (d.grain > 0) shortText = `${this.t('life.street_event.grain_label')} ${d.grain}`;
+            }
             setBoxColor(this.choiceBtns[i], ok ? C_BTN : C_BTN_OFF);
         });
-        this.hintLb.string = short ? this.t('life.street_event.silver_short') : '';
+        // 舊事件（沒有 detail）維持原來的銀兩不足字樣；新事件寫明差多少
+        this.hintLb.string = !short ? ''
+            : this.model.detailed && shortText ? this.t('life.street_event.short_by', shortText)
+                : this.t('life.street_event.silver_short');
+    }
+
+    /** 選項文字；detail 事件多一列花費與效果（只列確定會發生的，有機率的標「可能」） */
+    private choiceText(labelKey: string, choiceId: string): string {
+        const label = this.t(labelKey);
+        if (!this.model.detailed) return label;
+        const effect = this.model.effectOf(choiceId);
+        if (!effect) return label;
+        const lines = formatStreetEffectLines(effect, (k, ...a) => this.t(k, ...a));
+        return lines.length ? `${label}\n${lines.join('　')}` : label;
     }
 
     /** 點了第 i 個選項：先套用，套用成功（applied===true）才把當天存成已處理並顯示回應；失敗就還原讓玩家重選。連點由 picker 擋。 */

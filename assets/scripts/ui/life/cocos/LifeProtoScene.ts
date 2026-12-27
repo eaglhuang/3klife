@@ -1160,6 +1160,7 @@ export class LifeProtoScene extends Component {
                 t: this.t,
                 store: this.streetEventStore(),
                 silverBalance: () => this.encounterSilverPort().silverBalance(),
+                grainBalance: async () => services().session.military.food,
                 nameOf: (id) => services().session.roster.find((g) => g.id === realGeneralKeyOf(id))?.name ?? id,
                 onOutcome: (o) => this.applyStreetEvent(o),
             });
@@ -6501,6 +6502,8 @@ export class LifeProtoScene extends Component {
             settle: ({ generalId, friendship, silver }) => session.settleLifeEncounter({ sceneId: 'street', generalId, reply: '', effect: { friendship, silver } }, this.encounterSilverPort()),
             practice: (generalId, skillId, exp) => session.applyLifeSkillPractice(generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp }),
             save: async () => { await session.save(); },
+            grainBalance: () => session.military.food,
+            grain: (amount) => session.creditMilitaryFood(amount),
         });
     }
 

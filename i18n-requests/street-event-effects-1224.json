@@ -1,0 +1,47 @@
+{
+  "task": "street-event-effects-1224",
+  "requests": [
+    {
+      "key": "life.street_event.grain",
+      "zhTW": "軍糧 {0}",
+      "screen": "街頭小事",
+      "maxWidth": 240,
+      "note": "選項效果列：軍糧增減（數值帶正負號）"
+    },
+    {
+      "key": "life.street_event.grain_label",
+      "zhTW": "軍糧",
+      "screen": "街頭小事",
+      "maxWidth": 120,
+      "note": "選項花費不足時的資源名"
+    },
+    {
+      "key": "life.street_event.child_bond",
+      "zhTW": "親子 {0}",
+      "screen": "街頭小事",
+      "maxWidth": 240,
+      "note": "選項效果列：親子好感增減"
+    },
+    {
+      "key": "life.street_event.stamina",
+      "zhTW": "體力 {0}",
+      "screen": "街頭小事",
+      "maxWidth": 240,
+      "note": "選項效果列：體力增減"
+    },
+    {
+      "key": "life.street_event.maybe",
+      "zhTW": "可能：{0}",
+      "screen": "街頭小事",
+      "maxWidth": 300,
+      "note": "選項效果列前綴：有機率的效果"
+    },
+    {
+      "key": "life.street_event.short_by",
+      "zhTW": "差 {0}，這個選項暫時不能選。",
+      "screen": "街頭小事",
+      "maxWidth": 460,
+      "note": "選項花費不足的說明（{0}＝資源名加差額）"
+    }
+  ]
+}
