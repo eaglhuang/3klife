@@ -1,0 +1,33 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 056903fb3..375286e8a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -342,3 +342,3 @@ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterR
+ import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+-import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
++import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_ENTRUSTED_CHILD, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+ import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
+@@ -1362,2 +1362,23 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /**
++     * 歲末託付：打贏冬夜襲、祖茂卡看過、家族登記沒有這個孩子 → 入冊（舊進度讀檔後也走這裡補給）。
++     * 以家族登記判斷，孩子日後離隊也不重給。回剛入冊的孩子名字，沒有回 null；存檔由呼叫端做。
++     */
++    public enrollEntrustedChild(names: { male: string; female: string }): string | null {
++        const id = FIRST_YEAR_ENTRUSTED_CHILD.id;
++        if (!this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) return null;
++        if (!this._storyMeta.seen[seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)]) return null;
++        if (this._family.get(id) || this._roster.getAll().some((g) => g.id === id)) return null;
++        const config = { ...getStarterSeedlingConfig(), childId: id };
++        const now = this._clock.state.totalSeasonsElapsed;
++        // 不給名冊：幼苗產生器才不會拿少年當父親
++        const seedling = buildStarterSeedling([], { config, random: this._random, birthSeason: now - config.age * 4 });
++        const child = { ...seedling, name: seedling.gender === '女' ? names.female : names.male, parentsSummary: FIRST_YEAR_ENTRUSTED_CHILD.parentsSummary };
++        this._roster.replaceAll(normalizeRosterRoles([...this._roster.getAll(), child]));
++        this._family.seedStarterSeedling(id, [], now);
++        this._childLedger = seedChildFavor(this._childLedger, id, config.initialFavor);
++        this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
++        return child.name;
++    }
++
+     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {

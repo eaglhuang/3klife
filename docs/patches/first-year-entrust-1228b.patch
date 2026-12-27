@@ -1,0 +1,259 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 73c0ec72e..000c5d5f4 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -341,3 +341,3 @@ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterR
+ import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+-import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
++import { FIRST_YEAR_ENTRUSTED_CHILD, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+ import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
+@@ -1360,2 +1360,23 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /**
++     * 歲末託付：打贏冬夜襲、祖茂卡看過、家族登記沒有這個孩子 → 入冊（舊進度讀檔後也走這裡補給）。
++     * 以家族登記判斷，孩子日後離隊也不重給。回剛入冊的孩子名字，沒有回 null；存檔由呼叫端做。
++     */
++    public enrollEntrustedChild(names: { male: string; female: string }): string | null {
++        const id = FIRST_YEAR_ENTRUSTED_CHILD.id;
++        if (!this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) return null;
++        if (!this._storyMeta.seen[seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)]) return null;
++        if (this._family.get(id) || this._roster.getAll().some((g) => g.id === id)) return null;
++        const config = { ...getStarterSeedlingConfig(), childId: id };
++        const now = this._clock.state.totalSeasonsElapsed;
++        // 不給名冊：幼苗產生器才不會拿少年當父親
++        const seedling = buildStarterSeedling([], { config, random: this._random, birthSeason: now - config.age * 4 });
++        const child = { ...seedling, name: seedling.gender === '女' ? names.female : names.male, parentsSummary: FIRST_YEAR_ENTRUSTED_CHILD.parentsSummary };
++        this._roster.replaceAll(normalizeRosterRoles([...this._roster.getAll(), child]));
++        this._family.seedStarterSeedling(id, [], now);
++        this._childLedger = seedChildFavor(this._childLedger, id, config.initialFavor);
++        this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
++        return child.name;
++    }
++
+     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
+diff --git a/assets/scripts/core/services/BreedingService.ts b/assets/scripts/core/services/BreedingService.ts
+index c3d3225f3..5e83163c9 100644
+--- a/assets/scripts/core/services/BreedingService.ts
++++ b/assets/scripts/core/services/BreedingService.ts
+@@ -50,2 +50,3 @@ import { generateVirtualAncestry, toRegistryEntries } from '../systems/VirtualAn
+ import type { RandomSource } from '../systems/GeneralAging';
++import { FIRST_YEAR_ENTRUSTED_CHILD } from '../systems/FirstYearFlow';
+ import { relationEventsForBreeding, RelationEventLedger } from '../systems/RelationEvents';
+@@ -132,2 +133,3 @@ export class BreedingService {
+             if (general.fatherId || general.motherId) continue;
++            if (general.id === FIRST_YEAR_ENTRUSTED_CHILD.id) continue; // 身世只寫祖茂，不補虛擬父祖
+             const parents = this._graph.getParents(general.id);
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 29547b9c5..415d72e78 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -20,10 +20,2 @@ export interface FirstYearFlowConfig {
+ 
+-/**
+- * 第一年歲末託付的劇情鍵位（定案 12/27）：年底最後一夜某位武將臨行前敲門託付 7 歲孩子。
+- * 掛在歲末（第 1 年第 4 季）而不是年終守城，首年不打守城也不會跟著消失。目前只留鍵位：文字、觸發與入冊尚未接。
+- */
+-export const FIRST_YEAR_ENTRUST_STORY = Object.freeze({
+-    year: 1, season: 4, titleKey: 'firstYear.entrust.title', bodyKey: 'firstYear.entrust.body',
+-});
+-
+ /** 四季 1～4 的秋 */
+@@ -109,2 +101,17 @@ export const FIRST_YEAR_ZUMAO_CARD = {
+ 
++/**
++ * 祖茂託付的孩子：看過上面那張卡就入冊。名字建檔時寫進存檔，之後換語言不跟著變。
++ * 身世只寫祖茂（不在名冊），不掛到任何少年身上。
++ */
++export const FIRST_YEAR_ENTRUSTED_CHILD = {
++    id: 'child_first_year_entrusted',
++    parentsSummary: '父：祖茂',
++    maleNameKey: 'firstYear.zumaoChild.name_male',
++    maleNameZh: '祖念',
++    femaleNameKey: 'firstYear.zumaoChild.name_female',
++    femaleNameZh: '祖晴',
++    settledKey: 'firstYear.zumaoChild.settled',
++    settledZh: '{0}住下了',
++} as const;
++
+ /** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0198a8cd1..70bf3d8ef 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -230,2 +230,3 @@ import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../f
+ import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
++import { settleEntrustedChild } from './lobby/FirstYearEntrust';
+ import { LobbyEventModals } from './lobby/LobbyEventModals';
+@@ -1397,2 +1398,6 @@ export class LobbyScene extends Component {
+             ]);
++            // 舊進度補給歲末託付的孩子：等輕提示掛好（下一幀才收得到）與幼苗設定讀完
++            this.scheduleOnce(() => {
++                if (settleEntrustedChild((message) => this._showToast(message)) && services().session.hasSaveService) void services().session.save();
++            }, 0.1);
+             
+@@ -7226,2 +7231,3 @@ export class LobbyScene extends Component {
+         isBlocked: () => this._choiceWindowOpen(),
++        toast: (message) => this._showToast(message),
+     });
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearEntrust.ts b/assets/scripts/ui/scenes/lobby/FirstYearEntrust.ts
+new file mode 100644
+index 000000000..679dfdd72
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/FirstYearEntrust.ts
+@@ -0,0 +1,17 @@
++/**
++ * 歲末託付的孩子入冊與提示。看完祖茂卡時叫一次；進大廳再叫一次補給舊進度。重複叫不會重給。
++ */
++import { services } from '../../../core/managers/ServiceLoader';
++import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD } from '../../../core/systems/FirstYearFlow';
++
++/** 有入冊回 true，呼叫端要存檔 */
++export function settleEntrustedChild(toast: (message: string) => void): boolean {
++    const { session, i18n } = services();
++    const name = session.enrollEntrustedChild?.({
++        male: i18n.tr(CHILD.maleNameKey, CHILD.maleNameZh),
++        female: i18n.tr(CHILD.femaleNameKey, CHILD.femaleNameZh),
++    });
++    if (!name) return false;
++    toast(i18n.tr(CHILD.settledKey, CHILD.settledZh, name));
++    return true;
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index aa9eaaf4e..b16818547 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -13,2 +13,3 @@ import type { EventModalKind } from '../../../core/systems/EventModalQueue';
+ import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
++import { settleEntrustedChild } from './FirstYearEntrust';
+ import { seasonStoryId, type SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
+@@ -43,2 +44,3 @@ export interface LobbyEventModalsContext {
+     isBlocked?(): boolean;
++    toast?(message: string): void;
+ }
+@@ -123,2 +125,3 @@ export class LobbyEventModals {
+             if (isApiFail(done)) { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', done.reason); return; }
++            settleEntrustedChild((message) => this._ctx.toast?.(message));
+             // story.trigger 只改記憶體，接著存檔
+diff --git a/i18n-requests/first-year-entrust-1228b.json b/i18n-requests/first-year-entrust-1228b.json
+new file mode 100644
+index 000000000..82f3433e5
+--- /dev/null
++++ b/i18n-requests/first-year-entrust-1228b.json
+@@ -0,0 +1,8 @@
++{
++  "task": "first-year-entrust-1228b",
++  "requests": [
++    { "key": "firstYear.zumaoChild.name_male", "zhTW": "祖念", "screen": "roster", "maxWidth": 4, "note": "祖茂託付的男孩名字（使用者選定）；建檔時寫進存檔" },
++    { "key": "firstYear.zumaoChild.name_female", "zhTW": "祖晴", "screen": "roster", "maxWidth": 4, "note": "祖茂託付的女孩名字（使用者選定）；建檔時寫進存檔" },
++    { "key": "firstYear.zumaoChild.settled", "zhTW": "{0}住下了", "screen": "lobby-toast", "maxWidth": 16, "note": "孩子入冊提示，{0}＝孩子名字（總PM 給的句子）" }
++  ]
++}
+diff --git a/tests/FirstYearEntrust.test.ts b/tests/FirstYearEntrust.test.ts
+new file mode 100644
+index 000000000..b6de6e2b0
+--- /dev/null
++++ b/tests/FirstYearEntrust.test.ts
+@@ -0,0 +1,88 @@
++/**
++ * FirstYearEntrust.test.ts — 歲末託付：祖茂卡看過才入冊、只給一次、身世不掛到六少年
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD } from '../assets/scripts/core/systems/FirstYearFlow';
++import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
++import { seasonStoryId } from '../assets/scripts/core/systems/SeasonStoryEvents';
++import { settleEntrustedChild } from '../assets/scripts/ui/scenes/lobby/FirstYearEntrust';
++
++const names = { male: '祖念', female: '祖晴' };
++const raid = (s: any) => { s._clearedStageIds = [...s._clearedStageIds, FIRST_YEAR_WINTER_RAID_ID]; };
++const see = (s: any) => { s._storyMeta = { ...s._storyMeta, seen: { ...s._storyMeta.seen, [seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)]: { at: 1, count: 1 } } }; };
++const child = (s: any) => s.roster.find((g: any) => g.id === CHILD.id);
++
++export function createFirstYearEntrustSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearEntrust');
++
++    suite.test('沒打夜襲、或卡還沒按：不給', () => withFlag(true, async () => {
++        const session = await newGame();
++        see(session);
++        assert.equals(null, session.enrollEntrustedChild(names));
++        const other = await newGame();
++        raid(other);
++        assert.equals(null, other.enrollEntrustedChild(names));
++        assert.equals(undefined, child(other));
++    }));
++
++    suite.test('入冊：七歲、名字照性別、父為祖茂、不掛任何少年、只給一次', () => withFlag(true, async () => {
++        const session = await newGame();
++        const youthIds = session.roster.map((g: any) => g.id);
++        raid(session); see(session);
++        const name = session.enrollEntrustedChild(names);
++        const kid = child(session);
++        assert.equals(name, kid.name);
++        assert.equals(kid.gender === '女' ? '祖晴' : '祖念', kid.name);
++        assert.equals(7, kid.age);
++        assert.equals('父：祖茂', kid.parentsSummary);
++        assert.equals(undefined, kid.fatherId);
++        assert.equals(undefined, kid.motherId);
++        assert.equals(0, (kid.ancestor_chain ?? []).filter((id: string) => youthIds.includes(id)).length);
++        assert.equals(undefined, kid.bloodlineId);
++        services().breeding.syncGraphFromRoster();
++        services().breeding.ensureFounderAncestry([CHILD.id]);
++        const parents = BloodlineGraph.getInstance().getParents(CHILD.id);
++        assert.isTrue(!parents.father && !parents.mother);
++        const record = (session as any)._family.get(CHILD.id);
++        assert.equals(0, record.parentIds.length);
++        assert.equals(null, session.enrollEntrustedChild(names));
++        assert.equals(1, session.roster.filter((g: any) => g.id === CHILD.id).length);
++    }));
++
++    suite.test('存讀檔後不重給；離開名冊也不重給', () => withFlag(true, async () => {
++        const session = await newGame();
++        raid(session); see(session);
++        const name = session.enrollEntrustedChild(names);
++        await session.applySnapshot(session.createSnapshot());
++        assert.equals(name, child(session).name);
++        assert.equals(7, child(session).age);
++        assert.equals(null, session.enrollEntrustedChild(names));
++        (session as any)._roster.replaceAll(session.roster.filter((g: any) => g.id !== CHILD.id));
++        assert.equals(null, session.enrollEntrustedChild(names));
++    }));
++
++    suite.test('舊進度補給：讀回「卡看過、沒有孩子」的檔，補一次並出提示', () => withFlag(true, async () => {
++        const session = await newGame();
++        raid(session); see(session);
++        await session.applySnapshot(session.createSnapshot());
++        const said: string[] = [];
++        assert.isTrue(settleEntrustedChild((m) => said.push(m)));
++        assert.equals(`${child(services().session).name}住下了`, said.join());
++        assert.isFalse(settleEntrustedChild((m) => said.push(m)));
++        assert.equals(1, said.length);
++    }));
++
++    suite.test('接線：看完卡與進大廳都會結；entrust 舊鍵已撤', () => {
++        const read = (p: string) => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
++        assert.contains(read('ui/scenes/lobby/LobbyEventModals.ts'), 'settleEntrustedChild(');
++        const lobby = read('ui/scenes/LobbyScene.ts');
++        assert.isTrue(lobby.indexOf('toastNode.addComponent(ToastMessage)') < lobby.indexOf('if (settleEntrustedChild('));
++        assert.isFalse(read('core/systems/FirstYearFlow.ts').includes('firstYear.entrust'));
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearNoDefense.test.ts b/tests/FirstYearNoDefense.test.ts
+index 6b7e70c39..e03831ee2 100644
+--- a/tests/FirstYearNoDefense.test.ts
++++ b/tests/FirstYearNoDefense.test.ts
+@@ -9,3 +9,3 @@ import { ServiceLoader, services } from '../assets/scripts/core/managers/Service
+ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
+-import { configureFirstYearFlow, FIRST_YEAR_ENTRUST_STORY } from '../assets/scripts/core/systems/FirstYearFlow';
++import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -82,4 +82,3 @@ export function createFirstYearNoDefenseSuite(): TestSuite {
+             if (season === 4) {
+-                // 歲末託付的掛點走得到，且這時沒有守城擋著
+-                same(FIRST_YEAR_ENTRUST_STORY, session.gameTime);
++                // 歲末這時沒有守城擋著
+                 assert.equals(0, session.getDeployableGenerals().length, '前提：首年沒人能出戰');
