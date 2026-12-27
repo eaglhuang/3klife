@@ -13,6 +13,11 @@ export interface WeddingGuestView {
     closeLabel: string;
 }
 
+/** 當家未成年：不給敬酒鈕 */
+export function weddingGuestActions<T extends { action: string }>(actions: readonly T[], adultHousehold: boolean): T[] {
+    return actions.filter((a) => adultHousehold || a.action !== 'toast');
+}
+
 export function weddingGuestWindow(width: number, height: number, view: WeddingGuestView, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
     const p = f.portrait;

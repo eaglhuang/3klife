@@ -286,7 +286,8 @@ export class OutingFlow {
         this._finishedReported = false;
         this._task = task;
         this._who = who;
-        const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
+        const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed, 'NORMAL',
+            services().session.isAdultHousehold() && services().session.isAdultGeneral(who.id ?? ''));
         this._outcome = null;
         this._showCard(session, place);
     }

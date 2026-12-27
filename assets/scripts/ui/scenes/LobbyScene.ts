@@ -351,7 +351,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -483,6 +483,7 @@ import type { LobbySeasonPopupsContext } from './lobby/LobbySeasonPopups';
 import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
+import { firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
@@ -3099,7 +3100,7 @@ export class LobbyScene extends Component {
                     this._openClanShrine();
                 } else if (route === 'matchmaker') {
                     const offer = services().session.matchmakerOffer();
-                    if (!services().session.isAdultHousehold()) this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
+                    if (!services().session.isAdultHousehold()) this._showToast(this._householdNoticeText());
                     if (offer.open) {
                         this._enqueueMatchmakerGuide({
                             promptType: 'first-visit',
@@ -3920,6 +3921,7 @@ export class LobbyScene extends Component {
         const bonding = new BondingSetupController({
             roster: { getAll: () => services().session.roster },
             breeding: services().breeding,
+            hasHead: () => !!services().session.leadGeneralId,
             prepare: () => services().prepareBreeding(),
             persist: async () => {
                 if (services().session.hasSaveService) {
@@ -4865,6 +4867,11 @@ export class LobbyScene extends Component {
     }
 
     /** 結義堂：隱藏掛載，資料來自 GameSession（盟約狀態、配對好感、名酒庫存）；規則在 SwornPact／WineBanquet。 */
+    private _householdNoticeText(): string {
+        const notice = services().session.householdMarriageNotice();
+        return services().i18n.tr(notice.key, notice.text);
+    }
+
     private async _mountOathHall(): Promise<void> {
         const session = (): ReturnType<typeof services>['session'] => services().session;
         const nameOf = (id: string): string => this._generals.find((g) => g.id === id)?.name ?? session().roster.find((g) => g.id === id)?.name ?? id;
@@ -4881,6 +4888,7 @@ export class LobbyScene extends Component {
             affinity: (a, b) => session().pairAffinity(a, b),
             sworn: () => session().swornState(),
             isAdult: (id) => session().isAdultGeneral(id),
+            householdAdult: () => session().isAdultHousehold(),
             config: () => session().oathConfig,
             itemCount: (itemId) => session().itemCount(itemId),
             formPact: (ids) => session().formSwornPact(ids),
@@ -5133,7 +5141,7 @@ export class LobbyScene extends Component {
         const clock = session.gameTime;
         const roll = Math.floor(Math.random() * 100);
         if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
-        if (!session.isAdultHousehold()) { setMessage(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT)); return; }
+        if (!session.isAdultHousehold()) { setMessage(this._householdNoticeText()); return; }
         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
         let text: string;
@@ -5317,6 +5325,7 @@ export class LobbyScene extends Component {
         // 領獎途中可能已打開面板：不把卡片叫回來，關掉後同步流程會再刷新
         if (this.node?.isValid && !isLobbyPanelOpen(this.node.children)) {
             panel.refresh(goals.getView());
+            void playDueFirstYearMoments(this.node);
         }
     }
 
@@ -7909,7 +7918,7 @@ export class LobbyScene extends Component {
                     });
                     this._refreshWalletPreviewState();
                 } else if (!session.isAdultHousehold()) {
-                    this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
+                    this._showToast(this._householdNoticeText());
                 } else if (res.reason === 'silver-low') {
                     services().event.emit('SHOW_TOAST', {
                         message: '家族銀兩不足，媒婆說她不賒帳',
@@ -9091,6 +9100,11 @@ export class LobbyScene extends Component {
         }
         this._fastForwarding = true;
         try {
+            // 冬天按快轉也會跨過歲末
+            if (firstYearYearEndCardDue()) {
+                await playFirstYearYearEndCard(this.node);
+                if (!this.node?.isValid) return;
+            }
             const session = services().session;
             const adultIds = (): Set<string> => new Set(session.roster
                 .filter((g) => g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
@@ -9633,6 +9647,13 @@ export class LobbyScene extends Component {
         if (this._blockedByAcademy()) return;
         // 第一年冬夜襲沒打贏不能跨年
         if (this._askWinterRaid()) return;
+        // 第一年改造流程的冬天：換季前先看歲末盤點
+        if (firstYearYearEndCardDue()) {
+            this._advancingSeason = true;
+            try { await playFirstYearYearEndCard(this.node); } finally { this._advancingSeason = false; }
+            // 卡開著時大廳被收掉（切場景）就不接著換季
+            if (!this.node?.isValid) return;
+        }
         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
         if (this._isYearEndDefenseDue()) {
             if (this._askUndefendedYearEnd()) return;

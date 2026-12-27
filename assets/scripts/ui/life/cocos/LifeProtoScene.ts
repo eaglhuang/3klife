@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -294,7 +294,7 @@ import { UxPage } from '../../coreux/UxPage';
 import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
 import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
-import { weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
+import { weddingGuestActions, weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
@@ -3064,7 +3064,10 @@ export class LifeProtoScene extends Component {
         const c = this.courtship(realId);
         const session = services().session;
         if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
-            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
+            && session.roster.some((g) => g.id === realId && g.gender === '女')) {
+            const notice = session.householdMarriageNotice();
+            return this.tr(notice.key, notice.text);
+        }
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
@@ -3186,11 +3189,11 @@ export class LifeProtoScene extends Component {
         const page: UxPage = new UxPage(this.node, 'WeddingGuest', ({ width, height, insets }) => weddingGuestWindow(width, height, {
             title: this.tr('life.wedding_guest.title', '賓客・{0}', name),
             line: text,
-            actions: [
+            actions: weddingGuestActions([
                 { action: 'bless', label: this.tr('life.wedding_guest.bless', '祝賀') },
                 { action: 'toast', label: this.tr('life.wedding_guest.toast', '敬酒') },
                 { action: 'chat', label: this.tr('life.wedding_guest.chat', '聊天') },
-            ],
+            ], services().session.isAdultHousehold()),
             closeLabel: this.tr('life.wedding_guest.leave', '離開'),
         }, insets), (action) => {
             if (action === 'close') { close(); return; }
