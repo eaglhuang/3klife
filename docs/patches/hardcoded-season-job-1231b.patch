@@ -1,0 +1,850 @@
+diff --git a/assets/scripts/ui/core/JobChangeController.ts b/assets/scripts/ui/core/JobChangeController.ts
+index 5bf364e3aa..396090c62b 100644
+--- a/assets/scripts/ui/core/JobChangeController.ts
++++ b/assets/scripts/ui/core/JobChangeController.ts
+@@ -26,6 +26,7 @@ import {
+ } from '../../core/systems/JobChange';
+ import { primaryAbilityOf, JobWiringGeneral, resolvePrimaryClass } from '../../core/systems/JobChangeWiring';
+ import { canAffordOffer, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ /** 轉職畫面標題：成人禮入口與詳情頁入口各一個 */
+ export const JOB_CHANGE_TITLE_CEREMONY = '成人禮・轉職';
+@@ -73,6 +74,8 @@ export interface JobChangeDeps {
+     gems?: () => number;
+     /** 購買一張轉職令：扣靈玉並發道具，成功回傳 true（FATE-07）；沒有購買入口時可不提供 */
+     buyOrder?: () => Promise<boolean>;
++    /** 翻譯函式（services().i18n.tr）；沒給就用繁中原文 */
++    tr?: ZhTr;
+ }
+ 
+ export class JobChangeController {
+@@ -84,6 +87,16 @@ export class JobChangeController {
+ 
+     constructor(private readonly _deps: JobChangeDeps) {}
+ 
++    /** 畫面文字走鍵（ui.jobchange.*）；缺字或沒給翻譯函式時用繁中原文 */
++    private _t(key: string, zhTW: string, ...args: string[]): string {
++        return (this._deps.tr ?? zhOnly)(key, zhTW, ...args);
++    }
++
++    /** 副職／主職的顯示名（沿用既有鍵 ui.nurture.career.*） */
++    private _className(subClass: string): string {
++        return subClass === 'Warrior' ? this._t('ui.nurture.career.warrior', '武官') : this._t('ui.nurture.career.scholar', '文官');
++    }
++
+     /**
+      * 成人禮名單：存活、滿 20 歲、尚無副職，且是本家子嗣（有 fatherId／motherId，與 isDescendant 同源）。
+      * 2026-11-19 使用者裁決：現成武將（無父母欄位）不列入成人禮；目前現成武將沒有其他轉職入口。
+@@ -145,11 +158,11 @@ export class JobChangeController {
+         if (!general || !this._subClass || this._blockedReason(general, this._subClass)) return null;
+         const result = await this._deps.changeJob(general.id, this._subClass);
+         if (!result) {
+-            this._notice = '找不到武將或缺少主職資料，無法轉職';
++            this._notice = this._t('ui.jobchange.notice.no_general', '找不到武將或缺少主職資料，無法轉職');
+             return null;
+         }
+         this._notice = result.ok
+-            ? `${general.name} 已追加副職：${this._subClass === 'Warrior' ? '武官' : '文官'}`
++            ? this._t('ui.jobchange.notice.added', '{0} 已追加副職：{1}', general.name, this._className(this._subClass))
+             : JOB_CHANGE_REJECT_TEXT[result.reason!];
+         if (result.ok) this._subClass = null;
+         return result;
+@@ -189,11 +202,13 @@ export class JobChangeController {
+     /** 購買一張轉職令；靈玉不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
+     public async buyOrder(): Promise<boolean> {
+         if (!this.canBuyOrder()) {
+-            this._notice = '靈玉不足，無法購買轉職令';
++            this._notice = this._t('ui.jobchange.notice.gems_short', '靈玉不足，無法購買轉職令');
+             return false;
+         }
+         const ok = await this._deps.buyOrder!();
+-        this._notice = ok ? '已購入轉職令 ×1' : '購買失敗，請稍後再試';
++        this._notice = ok
++            ? this._t('ui.jobchange.notice.bought', '已購入轉職令 ×1')
++            : this._t('ui.jobchange.notice.buy_failed', '購買失敗，請稍後再試');
+         return ok;
+     }
+ 
+@@ -212,24 +227,26 @@ export class JobChangeController {
+         const warrior = view.choices.find((choice) => choice.subClass === 'Warrior');
+         const scholar = view.choices.find((choice) => choice.subClass === 'Scholar');
+         const pick = (subClass: JobClass, label: string): string =>
+-            `${view.subClass === subClass ? '✓ ' : ''}${label}`;
++            view.subClass === subClass ? this._t('ui.jobchange.picked', '✓ {0}', label) : label;
+         return {
+             texts: {
+                 jobTitle: this._focusId !== null ? JOB_CHANGE_TITLE_FOCUSED : JOB_CHANGE_TITLE_CEREMONY,
+                 generalName: general ? general.name : '－',
+-                generalInfo: general ? `${general.age} 歲　主職：${resolvePrimaryClass(general) === 'Warrior' ? '武官' : '文官'}` : '',
++                generalInfo: general
++                    ? this._t('ui.jobchange.info', '{0} 歲　主職：{1}', String(general.age), this._className(resolvePrimaryClass(general)))
++                    : '',
+                 pager: `${this.eligibleGenerals().findIndex((item) => item.id === general?.id) + 1} / ${this.eligibleGenerals().length}`,
+                 subInfo: [warrior, scholar]
+                     .filter((choice): choice is JobChangeChoice => choice !== undefined)
+-                    .map((choice) => `${choice.subClass === 'Warrior' ? '武官' : '文官'}能力 ${choice.projectedSubAbility}`)
++                    .map((choice) => this._t('ui.jobchange.sub_info', '{0}能力 {1}', this._className(choice.subClass), String(choice.projectedSubAbility)))
+                     .join('　'),
+-                ordersLabel: `轉職令 ×${view.orders}`,
++                ordersLabel: this._t('ui.jobchange.orders', '轉職令 ×{0}', String(view.orders)),
+                 blockedLabel: view.blockedText ?? '',
+                 noticeLabel: view.notice ?? '',
+-                btnSubWarriorLabel: pick('Warrior', '追加武官'),
+-                btnSubScholarLabel: pick('Scholar', '追加文官'),
++                btnSubWarriorLabel: pick('Warrior', this._t('ui.jobchange.btn.warrior', '追加武官')),
++                btnSubScholarLabel: pick('Scholar', this._t('ui.jobchange.btn.scholar', '追加文官')),
+                 emptyHint: view.blockedText ?? '',
+-                btnBuyOrderLabel: `購買轉職令（靈玉 ${JOB_CHANGE_ORDER_OFFER.price}）`,
++                btnBuyOrderLabel: this._t('ui.jobchange.btn.buy_order', '購買轉職令（靈玉 {0}）', String(JOB_CHANGE_ORDER_OFFER.price)),
+             },
+             actives: {
+                 emptyHint: general === null,
+diff --git a/assets/scripts/ui/core/SeasonPassController.ts b/assets/scripts/ui/core/SeasonPassController.ts
+index de2e76c9bc..3e3fd3e72c 100644
+--- a/assets/scripts/ui/core/SeasonPassController.ts
++++ b/assets/scripts/ui/core/SeasonPassController.ts
+@@ -17,6 +17,7 @@ import {
+     type SeasonPassTrack,
+ } from '../../core/systems/SeasonPass';
+ import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export interface SeasonPassView {
+     texts: Record<string, string>;
+@@ -24,18 +25,21 @@ export interface SeasonPassView {
+     enabled: Record<string, boolean>;
+ }
+ 
+-const STATUS_TEXT: Readonly<Record<SeasonPassRewardStatus, string>> = {
+-    locked: '未達等級',
+-    claimable: '可領取',
+-    claimed: '已領取',
+-    needPremium: '需黃金戰令',
++/** 狀態文字：鍵 ui.pass.status.*，缺字時用繁中原文 */
++const STATUS_TEXT: Readonly<Record<SeasonPassRewardStatus, readonly [string, string]>> = {
++    locked: ['ui.pass.status.locked', '未達等級'],
++    claimable: ['ui.pass.status.claimable', '可領取'],
++    claimed: ['ui.pass.status.claimed', '已領取'],
++    needPremium: ['ui.pass.status.need_premium', '需黃金戰令'],
+ };
+ 
+-function rewardLine(state: SeasonPassState, level: number, track: SeasonPassTrack): string {
++function rewardLine(state: SeasonPassState, level: number, track: SeasonPassTrack, tr: ZhTr = zhOnly): string {
+     const tier = seasonPassTier(level);
+     const reward = track === 'free' ? tier.free : tier.premium;
+-    const note = reward.itemId === null ? '（獎勵內容尚未開放發放）' : '';
+-    return `${track === 'free' ? '白銀' : '黃金'}：${reward.label}${note}　${STATUS_TEXT[seasonPassRewardStatus(state, level, track)]}`;
++    const note = reward.itemId === null ? tr('ui.pass.reward.not_open', '（獎勵內容尚未開放發放）') : '';
++    const [statusKey, statusZh] = STATUS_TEXT[seasonPassRewardStatus(state, level, track)];
++    const trackName = track === 'free' ? tr('ui.pass.track.free', '白銀') : tr('ui.pass.track.premium', '黃金');
++    return tr('ui.pass.row', '{0}：{1}{2}　{3}', trackName, reward.label, note, tr(statusKey, statusZh));
+ }
+ 
+ function hasClaimable(state: SeasonPassState): boolean {
+@@ -46,24 +50,29 @@ function hasClaimable(state: SeasonPassState): boolean {
+     return false;
+ }
+ 
+-export function seasonPassView(state: SeasonPassState, page: number): SeasonPassView {
++/** 通行證面板文字；tr 沒給就用繁中原文（與改版前逐字相同）。 */
++export function seasonPassView(state: SeasonPassState, page: number, tr: ZhTr = zhOnly): SeasonPassView {
+     const level = seasonPassLevel(state);
+     const atMax = level >= SEASON_PASS_MOCK_MAX_LEVEL;
+     const remain = atMax ? 0 : SEASON_PASS_EXP_PER_LEVEL - (state.exp % SEASON_PASS_EXP_PER_LEVEL);
++    const premiumText = state.premium ? tr('ui.pass.premium.on', '已解鎖黃金戰令') : tr('ui.pass.premium.off', '未解鎖黃金戰令');
++    const levelText = tr('ui.pass.level', '目前 {0} 級 / {1} 級　軍功 {2}', String(level), String(SEASON_PASS_MOCK_MAX_LEVEL), String(state.exp));
++    const nextText = atMax ? '' : tr('ui.pass.level.next', '（再 {0} 升級）', String(remain));
++    const milestoneText = seasonPassTier(page).isMilestone ? tr('ui.pass.tier.milestone', '・里程碑') : '';
+     return {
+         texts: {
+-            passTitle: '季度通行證',
+-            passLevel: `目前 ${level} 級 / ${SEASON_PASS_MOCK_MAX_LEVEL} 級　軍功 ${state.exp}${atMax ? '' : `（再 ${remain} 升級）`}　${state.premium ? '已解鎖黃金戰令' : '未解鎖黃金戰令'}`,
+-            passTierTitle: `第 ${page} 級${seasonPassTier(page).isMilestone ? '・里程碑' : ''}`,
+-            passFree: rewardLine(state, page, 'free'),
+-            passPremium: rewardLine(state, page, 'premium'),
+-            passMockNote: '軍功任務與戰令購買尚未開放；以下兩個按鈕為試玩體驗用，不會扣款',
+-            prevPassLabel: '上一級',
+-            nextPassLabel: '下一級',
+-            claimPassLabel: '一鍵領取',
+-            mockLevelLabel: '試玩升 1 級',
+-            mockPremiumLabel: state.premium ? '黃金戰令已解鎖' : '試玩解鎖黃金戰令',
+-            closePassLabel: '關閉',
++            passTitle: tr('ui.pass.title', '季度通行證'),
++            passLevel: `${levelText}${nextText}　${premiumText}`,
++            passTierTitle: `${tr('ui.pass.tier.title', '第 {0} 級', String(page))}${milestoneText}`,
++            passFree: rewardLine(state, page, 'free', tr),
++            passPremium: rewardLine(state, page, 'premium', tr),
++            passMockNote: tr('ui.pass.mock_note', '軍功任務與戰令購買尚未開放；以下兩個按鈕為試玩體驗用，不會扣款'),
++            prevPassLabel: tr('ui.pass.btn.prev', '上一級'),
++            nextPassLabel: tr('ui.pass.btn.next', '下一級'),
++            claimPassLabel: tr('ui.pass.btn.claim', '一鍵領取'),
++            mockLevelLabel: tr('ui.pass.btn.mock_level', '試玩升 1 級'),
++            mockPremiumLabel: state.premium ? tr('ui.pass.btn.mock_premium_on', '黃金戰令已解鎖') : tr('ui.pass.btn.mock_premium', '試玩解鎖黃金戰令'),
++            closePassLabel: tr('ui.close', '關閉'),
+         },
+         actives: {},
+         enabled: {
+@@ -85,6 +94,8 @@ export interface SeasonPassDeps<H extends MentorHoldingsHostLike> {
+     unlockPremium(): Promise<void>;
+     claimAll(): Promise<SeasonPassReward[]>;
+     toast(message: string): void;
++    /** 翻譯函式（services().i18n.tr）；沒給就用繁中原文 */
++    tr?: ZhTr;
+ }
+ 
+ export class SeasonPassController<H extends MentorHoldingsHostLike> {
+@@ -123,7 +134,7 @@ export class SeasonPassController<H extends MentorHoldingsHostLike> {
+     }
+ 
+     public refresh(): void {
+-        if (this._host) this._deps.apply(this._host, seasonPassView(this._deps.state(), this._page));
++        if (this._host) this._deps.apply(this._host, seasonPassView(this._deps.state(), this._page, this._deps.tr));
+     }
+ 
+     public turn(delta: number): void {
+@@ -144,7 +155,10 @@ export class SeasonPassController<H extends MentorHoldingsHostLike> {
+ 
+     public async claimAll(): Promise<SeasonPassReward[]> {
+         const rewards = await this._deps.claimAll();
+-        this._deps.toast(rewards.length > 0 ? `通行證：領取 ${rewards.length} 項獎勵` : '沒有可領取的獎勵');
++        const tr = this._deps.tr ?? zhOnly;
++        this._deps.toast(rewards.length > 0
++            ? tr('ui.pass.toast.claimed', '通行證：領取 {0} 項獎勵', String(rewards.length))
++            : tr('ui.pass.toast.none', '沒有可領取的獎勵'));
+         this.refresh();
+         return rewards;
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2df662b466..ee614886b5 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4132,6 +4132,7 @@ export class LobbyScene extends Component {
+             ordersOwned: () => services().session.itemCount(ITEM_JOB_CHANGE_ORDER),
+             changeJob: (generalId, subClass) => services().session.changeJob(generalId, subClass),
+             gems: () => this._localGachaService.getCurrencyAmount('gems'),
++            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+             // 示範遷移（PROG-2-9201）：扣靈玉改走共通 API 的 wallet.spend；餘額不足由權威端回 E301 且不扣
+             buyOrder: async () => withSavesHeld(services().session, async () => {
+                 const paid = await services().api.cmd('wallet.spend', { currency: 'gems', amount: JOB_CHANGE_ORDER_OFFER.price, reason: 'JOB_CHANGE_ORDER' });
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index 8eb20d5223..5cd0a51a2c 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -201,6 +201,7 @@ export async function mountSeasonPass(ctx: LobbySeasonPopupsContext): Promise<vo
+         unlockPremium: () => services().session.mockUnlockSeasonPassPremium(),
+         claimAll: () => services().session.claimAllSeasonPass(),
+         toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
++        tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+     });
+     await panel.mount();
+     ctx.seasonPassPanel = panel;
+diff --git a/i18n-requests/PROG-hardcoded-season-job-1231a.json b/i18n-requests/PROG-hardcoded-season-job-1231a.json
+new file mode 100644
+index 0000000000..5d04b25aff
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-season-job-1231a.json
+@@ -0,0 +1,257 @@
++{
++  "task": "PROG-hardcoded-season-job-1231a",
++  "requests": [
++    {
++      "key": "ui.pass.title",
++      "zhTW": "季度通行證",
++      "screen": "season_pass",
++      "maxWidth": 9,
++      "note": "通行證面板標題。"
++    },
++    {
++      "key": "ui.pass.level",
++      "zhTW": "目前 {0} 級 / {1} 級　軍功 {2}",
++      "screen": "season_pass",
++      "maxWidth": 18,
++      "note": "通行證上方等級列；{0}＝目前級數，{1}＝封頂級數，{2}＝軍功。"
++    },
++    {
++      "key": "ui.pass.level.next",
++      "zhTW": "（再 {0} 升級）",
++      "screen": "season_pass",
++      "maxWidth": 11,
++      "note": "等級列的升級差距；{0}＝還差的軍功。"
++    },
++    {
++      "key": "ui.pass.premium.on",
++      "zhTW": "已解鎖黃金戰令",
++      "screen": "season_pass",
++      "maxWidth": 11,
++      "note": "等級列：黃金戰令已解鎖。"
++    },
++    {
++      "key": "ui.pass.premium.off",
++      "zhTW": "未解鎖黃金戰令",
++      "screen": "season_pass",
++      "maxWidth": 11,
++      "note": "等級列：黃金戰令未解鎖。"
++    },
++    {
++      "key": "ui.pass.tier.title",
++      "zhTW": "第 {0} 級",
++      "screen": "season_pass",
++      "maxWidth": 8,
++      "note": "本頁的級數標題；{0}＝級數。"
++    },
++    {
++      "key": "ui.pass.tier.milestone",
++      "zhTW": "・里程碑",
++      "screen": "season_pass",
++      "maxWidth": 8,
++      "note": "里程碑級數標題後綴。"
++    },
++    {
++      "key": "ui.pass.row",
++      "zhTW": "{0}：{1}{2}　{3}",
++      "screen": "season_pass",
++      "maxWidth": 10,
++      "note": "單條獎勵列；{0}＝軌道名，{1}＝獎勵名，{2}＝未開放註記，{3}＝狀態。"
++    },
++    {
++      "key": "ui.pass.track.free",
++      "zhTW": "白銀",
++      "screen": "season_pass",
++      "maxWidth": 6,
++      "note": "免費軌道名稱。"
++    },
++    {
++      "key": "ui.pass.track.premium",
++      "zhTW": "黃金",
++      "screen": "season_pass",
++      "maxWidth": 6,
++      "note": "戰令軌道名稱。"
++    },
++    {
++      "key": "ui.pass.reward.not_open",
++      "zhTW": "（獎勵內容尚未開放發放）",
++      "screen": "season_pass",
++      "maxWidth": 16,
++      "note": "獎勵尚無內容時的註記。"
++    },
++    {
++      "key": "ui.pass.status.locked",
++      "zhTW": "未達等級",
++      "screen": "season_pass",
++      "maxWidth": 8,
++      "note": "獎勵狀態：等級未到。"
++    },
++    {
++      "key": "ui.pass.status.claimable",
++      "zhTW": "可領取",
++      "screen": "season_pass",
++      "maxWidth": 7,
++      "note": "獎勵狀態：可領取。"
++    },
++    {
++      "key": "ui.pass.status.claimed",
++      "zhTW": "已領取",
++      "screen": "season_pass",
++      "maxWidth": 7,
++      "note": "獎勵狀態：已領取。"
++    },
++    {
++      "key": "ui.pass.status.need_premium",
++      "zhTW": "需黃金戰令",
++      "screen": "season_pass",
++      "maxWidth": 9,
++      "note": "獎勵狀態：需要黃金戰令。"
++    },
++    {
++      "key": "ui.pass.mock_note",
++      "zhTW": "軍功任務與戰令購買尚未開放；以下兩個按鈕為試玩體驗用，不會扣款",
++      "screen": "season_pass",
++      "maxWidth": 35,
++      "note": "試玩版說明列。"
++    },
++    {
++      "key": "ui.pass.btn.prev",
++      "zhTW": "上一級",
++      "screen": "season_pass",
++      "maxWidth": 7,
++      "note": "通行證：上一級按鈕。"
++    },
++    {
++      "key": "ui.pass.btn.next",
++      "zhTW": "下一級",
++      "screen": "season_pass",
++      "maxWidth": 7,
++      "note": "通行證：下一級按鈕。"
++    },
++    {
++      "key": "ui.pass.btn.claim",
++      "zhTW": "一鍵領取",
++      "screen": "season_pass",
++      "maxWidth": 8,
++      "note": "通行證：一鍵領取按鈕。"
++    },
++    {
++      "key": "ui.pass.btn.mock_level",
++      "zhTW": "試玩升 1 級",
++      "screen": "season_pass",
++      "maxWidth": 10,
++      "note": "試玩版：升 1 級按鈕。"
++    },
++    {
++      "key": "ui.pass.btn.mock_premium_on",
++      "zhTW": "黃金戰令已解鎖",
++      "screen": "season_pass",
++      "maxWidth": 11,
++      "note": "試玩版：黃金戰令已解鎖（按鈕停用文字）。"
++    },
++    {
++      "key": "ui.pass.btn.mock_premium",
++      "zhTW": "試玩解鎖黃金戰令",
++      "screen": "season_pass",
++      "maxWidth": 12,
++      "note": "試玩版：解鎖黃金戰令按鈕。"
++    },
++    {
++      "key": "ui.pass.toast.claimed",
++      "zhTW": "通行證：領取 {0} 項獎勵",
++      "screen": "season_pass",
++      "maxWidth": 15,
++      "note": "一鍵領取後的提示；{0}＝項數。"
++    },
++    {
++      "key": "ui.pass.toast.none",
++      "zhTW": "沒有可領取的獎勵",
++      "screen": "season_pass",
++      "maxWidth": 12,
++      "note": "一鍵領取時沒有可領的提示。"
++    },
++    {
++      "key": "ui.jobchange.info",
++      "zhTW": "{0} 歲　主職：{1}",
++      "screen": "job_change",
++      "maxWidth": 12,
++      "note": "轉職面板武將資訊列；{0}＝年齡，{1}＝主職名。"
++    },
++    {
++      "key": "ui.jobchange.sub_info",
++      "zhTW": "{0}能力 {1}",
++      "screen": "job_change",
++      "maxWidth": 9,
++      "note": "副職可選項的能力預覽；{0}＝副職名，{1}＝預估數值。"
++    },
++    {
++      "key": "ui.jobchange.orders",
++      "zhTW": "轉職令 ×{0}",
++      "screen": "job_change",
++      "maxWidth": 9,
++      "note": "持有的轉職令數量；{0}＝數量。"
++    },
++    {
++      "key": "ui.jobchange.picked",
++      "zhTW": "✓ {0}",
++      "screen": "job_change",
++      "maxWidth": 6,
++      "note": "已選中的副職按鈕；{0}＝按鈕文字。"
++    },
++    {
++      "key": "ui.jobchange.btn.warrior",
++      "zhTW": "追加武官",
++      "screen": "job_change",
++      "maxWidth": 8,
++      "note": "轉職：追加武官按鈕。"
++    },
++    {
++      "key": "ui.jobchange.btn.scholar",
++      "zhTW": "追加文官",
++      "screen": "job_change",
++      "maxWidth": 8,
++      "note": "轉職：追加文官按鈕。"
++    },
++    {
++      "key": "ui.jobchange.btn.buy_order",
++      "zhTW": "購買轉職令（靈玉 {0}）",
++      "screen": "job_change",
++      "maxWidth": 15,
++      "note": "轉職：購買轉職令按鈕；{0}＝靈玉價格。"
++    },
++    {
++      "key": "ui.jobchange.notice.no_general",
++      "zhTW": "找不到武將或缺少主職資料，無法轉職",
++      "screen": "job_change",
++      "maxWidth": 21,
++      "note": "轉職結果提示：找不到武將或缺主職資料。"
++    },
++    {
++      "key": "ui.jobchange.notice.added",
++      "zhTW": "{0} 已追加副職：{1}",
++      "screen": "job_change",
++      "maxWidth": 13,
++      "note": "轉職成功提示；{0}＝武將名，{1}＝副職名。"
++    },
++    {
++      "key": "ui.jobchange.notice.gems_short",
++      "zhTW": "靈玉不足，無法購買轉職令",
++      "screen": "job_change",
++      "maxWidth": 16,
++      "note": "購買轉職令：靈玉不足提示。"
++    },
++    {
++      "key": "ui.jobchange.notice.bought",
++      "zhTW": "已購入轉職令 ×1",
++      "screen": "job_change",
++      "maxWidth": 12,
++      "note": "購買轉職令成功提示。"
++    },
++    {
++      "key": "ui.jobchange.notice.buy_failed",
++      "zhTW": "購買失敗，請稍後再試",
++      "screen": "job_change",
++      "maxWidth": 14,
++      "note": "購買轉職令失敗提示。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-season-job-1231a.translations.json b/i18n-requests/PROG-hardcoded-season-job-1231a.translations.json
+new file mode 100644
+index 0000000000..ea51810a05
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-season-job-1231a.translations.json
+@@ -0,0 +1,120 @@
++{
++  "task": "PROG-hardcoded-season-job-1231a",
++  "note": "Translator-ready zh-CN/en/ja texts for PROG-hardcoded-season-job-1231a.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.pass.title": "季度通行证",
++      "ui.pass.level": "目前 {0} 级 / {1} 级　军功 {2}",
++      "ui.pass.level.next": "（再 {0} 升级）",
++      "ui.pass.premium.on": "已解锁黄金战令",
++      "ui.pass.premium.off": "未解锁黄金战令",
++      "ui.pass.tier.title": "第 {0} 级",
++      "ui.pass.tier.milestone": "・里程碑",
++      "ui.pass.row": "{0}：{1}{2}　{3}",
++      "ui.pass.track.free": "白银",
++      "ui.pass.track.premium": "黄金",
++      "ui.pass.reward.not_open": "（奖励内容尚未开放发放）",
++      "ui.pass.status.locked": "未达等级",
++      "ui.pass.status.claimable": "可领取",
++      "ui.pass.status.claimed": "已领取",
++      "ui.pass.status.need_premium": "需黄金战令",
++      "ui.pass.mock_note": "军功任务与战令购买尚未开放；以下两个按钮为试玩体验用，不会扣款",
++      "ui.pass.btn.prev": "上一级",
++      "ui.pass.btn.next": "下一级",
++      "ui.pass.btn.claim": "一键领取",
++      "ui.pass.btn.mock_level": "试玩升 1 级",
++      "ui.pass.btn.mock_premium_on": "黄金战令已解锁",
++      "ui.pass.btn.mock_premium": "试玩解锁黄金战令",
++      "ui.pass.toast.claimed": "通行证：领取 {0} 项奖励",
++      "ui.pass.toast.none": "没有可领取的奖励",
++      "ui.jobchange.info": "{0} 岁　主职：{1}",
++      "ui.jobchange.sub_info": "{0}能力 {1}",
++      "ui.jobchange.orders": "转职令 ×{0}",
++      "ui.jobchange.picked": "✓ {0}",
++      "ui.jobchange.btn.warrior": "追加武官",
++      "ui.jobchange.btn.scholar": "追加文官",
++      "ui.jobchange.btn.buy_order": "购买转职令（灵玉 {0}）",
++      "ui.jobchange.notice.no_general": "找不到武将或缺少主职资料，无法转职",
++      "ui.jobchange.notice.added": "{0} 已追加副职：{1}",
++      "ui.jobchange.notice.gems_short": "灵玉不足，无法购买转职令",
++      "ui.jobchange.notice.bought": "已购入转职令 ×1",
++      "ui.jobchange.notice.buy_failed": "购买失败，请稍后再试"
++    },
++    "en": {
++      "ui.pass.title": "Season Pass",
++      "ui.pass.level": "Level {0} / {1}　Merit {2}",
++      "ui.pass.level.next": "({0} to next)",
++      "ui.pass.premium.on": "Gold Pass unlocked",
++      "ui.pass.premium.off": "Gold Pass locked",
++      "ui.pass.tier.title": "Level {0}",
++      "ui.pass.tier.milestone": "・Milestone",
++      "ui.pass.row": "{0}: {1}{2}  {3}",
++      "ui.pass.track.free": "Silver",
++      "ui.pass.track.premium": "Gold",
++      "ui.pass.reward.not_open": "(reward not yet available)",
++      "ui.pass.status.locked": "Locked",
++      "ui.pass.status.claimable": "Claimable",
++      "ui.pass.status.claimed": "Claimed",
++      "ui.pass.status.need_premium": "Requires Gold Pass",
++      "ui.pass.mock_note": "Not open yet. Trial buttons: free.",
++      "ui.pass.btn.prev": "Previous",
++      "ui.pass.btn.next": "Next",
++      "ui.pass.btn.claim": "Claim All",
++      "ui.pass.btn.mock_level": "Trial: +1 level",
++      "ui.pass.btn.mock_premium_on": "Gold Pass unlocked",
++      "ui.pass.btn.mock_premium": "Trial: unlock Gold Pass",
++      "ui.pass.toast.claimed": "Pass: claimed {0} reward(s)",
++      "ui.pass.toast.none": "No rewards to claim",
++      "ui.jobchange.info": "{0} y/o　Main class: {1}",
++      "ui.jobchange.sub_info": "{0} ability {1}",
++      "ui.jobchange.orders": "Job Order ×{0}",
++      "ui.jobchange.picked": "✓ {0}",
++      "ui.jobchange.btn.warrior": "Add Warrior",
++      "ui.jobchange.btn.scholar": "Add Scholar",
++      "ui.jobchange.btn.buy_order": "Buy Job Order (Spirit Jade {0})",
++      "ui.jobchange.notice.no_general": "Cannot change job: no data.",
++      "ui.jobchange.notice.added": "{0} added sub-class: {1}",
++      "ui.jobchange.notice.gems_short": "Not enough Spirit Jade.",
++      "ui.jobchange.notice.bought": "Bought Job Order ×1",
++      "ui.jobchange.notice.buy_failed": "Purchase failed. Try later."
++    },
++    "ja": {
++      "ui.pass.title": "シーズンパス",
++      "ui.pass.level": "Lv.{0} / {1}　軍功 {2}",
++      "ui.pass.level.next": "（あと {0} で昇級）",
++      "ui.pass.premium.on": "ゴールドパス解放済み",
++      "ui.pass.premium.off": "ゴールドパス未解放",
++      "ui.pass.tier.title": "Lv.{0}",
++      "ui.pass.tier.milestone": "・マイルストーン",
++      "ui.pass.row": "{0}：{1}{2}　{3}",
++      "ui.pass.track.free": "シルバー",
++      "ui.pass.track.premium": "ゴールド",
++      "ui.pass.reward.not_open": "（報酬はまだ配布されていません）",
++      "ui.pass.status.locked": "未到達",
++      "ui.pass.status.claimable": "受け取り可",
++      "ui.pass.status.claimed": "受け取り済み",
++      "ui.pass.status.need_premium": "ゴールドパスが必要",
++      "ui.pass.mock_note": "未開放。試玩ボタンは無料です。",
++      "ui.pass.btn.prev": "前のレベル",
++      "ui.pass.btn.next": "次のレベル",
++      "ui.pass.btn.claim": "すべて受け取る",
++      "ui.pass.btn.mock_level": "体験: レベル+1",
++      "ui.pass.btn.mock_premium_on": "ゴールドパス解放済み",
++      "ui.pass.btn.mock_premium": "体験: ゴールドパスを解放",
++      "ui.pass.toast.claimed": "パス：報酬を{0}件受け取りました",
++      "ui.pass.toast.none": "受け取れる報酬なし",
++      "ui.jobchange.info": "{0}歳　主職：{1}",
++      "ui.jobchange.sub_info": "{0}能力 {1}",
++      "ui.jobchange.orders": "転職令 ×{0}",
++      "ui.jobchange.picked": "✓ {0}",
++      "ui.jobchange.btn.warrior": "武官を追加",
++      "ui.jobchange.btn.scholar": "文官を追加",
++      "ui.jobchange.btn.buy_order": "転職令を購入（霊玉 {0}）",
++      "ui.jobchange.notice.no_general": "武将が見つからず転職できません",
++      "ui.jobchange.notice.added": "{0}に副職を追加：{1}",
++      "ui.jobchange.notice.gems_short": "霊玉が足りず転職令を買えません",
++      "ui.jobchange.notice.bought": "転職令 ×1 を購入しました",
++      "ui.jobchange.notice.buy_failed": "購入に失敗しました"
++    }
++  }
++}
+diff --git a/tests/HardcodedSeasonJob1231.test.ts b/tests/HardcodedSeasonJob1231.test.ts
+new file mode 100644
+index 0000000000..8d6c39b5c8
+--- /dev/null
++++ b/tests/HardcodedSeasonJob1231.test.ts
+@@ -0,0 +1,214 @@
++/**
++ * HardcodedSeasonJob1231.test.ts — 季度通行證與轉職畫面寫死中文改走翻譯鍵（PROG-hardcoded-season-job-1231a）
++ *
++ * 1) 沒給翻譯器（tr 缺）：畫面中文與改版前逐字相同
++ * 2) 給翻譯器：每句文字都走 tr，去掉標記後與原中文相同
++ * 3) 申請檔與譯文檔與程式一致（原文在後備字裡、佔位符一致、三語同鍵）
++ */
++import { assert, TestSuite } from './TestRunner';
++import { SeasonPassController, seasonPassView } from '../assets/scripts/ui/core/SeasonPassController';
++import { JobChangeController } from '../assets/scripts/ui/core/JobChangeController';
++import {
++    createSeasonPassState,
++    mockSeasonPassLevelUp,
++    SEASON_PASS_EXP_PER_LEVEL,
++    SEASON_PASS_MOCK_MAX_LEVEL,
++    type SeasonPassState,
++} from '../assets/scripts/core/systems/SeasonPass';
++import { JOB_CHANGE_ORDER_OFFER } from '../assets/scripts/core/systems/ItemShopPricing';
++import type { JobWiringGeneral } from '../assets/scripts/core/systems/JobChangeWiring';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { zhOnly, type ZhTr } from '../assets/scripts/shared/ZhTr';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.join(__dirname, '..');
++const TASK = 'PROG-hardcoded-season-job-1231a';
++const SOURCES = [
++    'assets/scripts/ui/core/SeasonPassController.ts',
++    'assets/scripts/ui/core/JobChangeController.ts',
++];
++const LOCALES = ['zh-CN', 'en', 'ja'];
++
++/** 標記翻譯器：每個走鍵的字前後加〈key〉，方便確認確實走了鍵 */
++const marking: ZhTr = (key, zhTW, ...args) => zhOnly(key, `〈${key}〉${zhTW}`, ...args);
++const strip = (s: string): string => s.replace(/〈[^〉]*〉/g, '');
++
++function levelled(n: number): SeasonPassState {
++    let state = createSeasonPassState();
++    for (let i = 0; i < n; i += 1) state = mockSeasonPassLevelUp(state);
++    return state;
++}
++
++function youth(id: string, extra: Partial<JobWiringGeneral> = {}): GeneralConfig {
++    return {
++        id, name: id, faction: 'shu', gender: '男', age: 20, hp: 1000,
++        str: 80, lea: 60, int: 50, pol: 70, primaryClass: 'Warrior', fatherId: 'dad', ...extra,
++    } as unknown as GeneralConfig;
++}
++
++function readJson(file: string): { requests?: Array<{ key: string; zhTW: string }>; translations?: Record<string, Record<string, string>> } {
++    return JSON.parse(fs.readFileSync(file, 'utf8'));
++}
++
++function placeholdersOf(text: string): string {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort().join(',');
++}
++
++export function createHardcodedSeasonJob1231Suite(): TestSuite {
++    const suite = new TestSuite('HardcodedSeasonJob1231 (通行證與轉職寫死中文 PROG-hardcoded-season-job-1231a)');
++    const req = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.json`));
++    const side = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.translations.json`));
++    const rows = req.requests ?? [];
++    const src = SOURCES.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8') as string).join('\n');
++
++    suite.test('沒給翻譯器：通行證文字與改版前逐字相同', () => {
++        const fresh = seasonPassView(createSeasonPassState(), 1).texts;
++        assert.equals('季度通行證', fresh.passTitle);
++        assert.equals(`目前 0 級 / ${SEASON_PASS_MOCK_MAX_LEVEL} 級　軍功 0（再 ${SEASON_PASS_EXP_PER_LEVEL} 升級）　未解鎖黃金戰令`, fresh.passLevel);
++        assert.equals('第 1 級', fresh.passTierTitle);
++        assert.equals('軍功任務與戰令購買尚未開放；以下兩個按鈕為試玩體驗用，不會扣款', fresh.passMockNote);
++        assert.equals('上一級', fresh.prevPassLabel);
++        assert.equals('下一級', fresh.nextPassLabel);
++        assert.equals('一鍵領取', fresh.claimPassLabel);
++        assert.equals('試玩升 1 級', fresh.mockLevelLabel);
++        assert.equals('試玩解鎖黃金戰令', fresh.mockPremiumLabel);
++        assert.equals('關閉', fresh.closePassLabel);
++        assert.isTrue(fresh.passFree.startsWith('白銀：') && fresh.passFree.endsWith('　未達等級'), fresh.passFree);
++        assert.isTrue(fresh.passPremium.startsWith('黃金：') && /　(未達等級|需黃金戰令)$/.test(fresh.passPremium), fresh.passPremium);
++
++        const max = seasonPassView(levelled(40), 30).texts;
++        assert.equals(`目前 ${SEASON_PASS_MOCK_MAX_LEVEL} 級 / ${SEASON_PASS_MOCK_MAX_LEVEL} 級　軍功 ${levelled(40).exp}　未解鎖黃金戰令`, max.passLevel);
++        assert.equals('第 30 級・里程碑', max.passTierTitle);
++
++        const unlocked = seasonPassView({ ...createSeasonPassState(), premium: true }, 1).texts;
++        assert.isTrue(unlocked.passLevel.endsWith('　已解鎖黃金戰令'), unlocked.passLevel);
++        assert.equals('黃金戰令已解鎖', unlocked.mockPremiumLabel);
++    });
++
++    suite.test('沒給翻譯器：轉職文字與改版前逐字相同（含按鈕、說明與提示）', async () => {
++        const controller = new JobChangeController({
++            roster: { getAll: () => [youth('kid')] },
++            ordersOwned: () => 0,
++            changeJob: async () => null,
++            gems: () => 0,
++            buyOrder: async () => true,
++        });
++        const flow = controller.getFlowView().texts;
++        const scholar = controller.getView().choices.find((c) => c.subClass === 'Scholar');
++        assert.isTrue(scholar !== undefined, '應有文官可選');
++        assert.equals('20 歲　主職：武官', flow.generalInfo);
++        assert.equals(`文官能力 ${scholar!.projectedSubAbility}`, flow.subInfo);
++        assert.equals('轉職令 ×0', flow.ordersLabel);
++        assert.equals('追加武官', flow.btnSubWarriorLabel);
++        assert.equals('追加文官', flow.btnSubScholarLabel);
++        assert.equals(`購買轉職令（靈玉 ${JOB_CHANGE_ORDER_OFFER.price}）`, flow.btnBuyOrderLabel);
++
++        assert.isFalse(await controller.buyOrder());
++        assert.equals('靈玉不足，無法購買轉職令', controller.getView().notice);
++
++        const ok = new JobChangeController({
++            roster: { getAll: () => [] }, ordersOwned: () => 0, changeJob: async () => null,
++            gems: () => 1e9, buyOrder: async () => true,
++        });
++        assert.isTrue(await ok.buyOrder());
++        assert.equals('已購入轉職令 ×1', ok.getView().notice);
++        const failed = new JobChangeController({
++            roster: { getAll: () => [] }, ordersOwned: () => 0, changeJob: async () => null,
++            gems: () => 1e9, buyOrder: async () => false,
++        });
++        assert.isFalse(await failed.buyOrder());
++        assert.equals('購買失敗，請稍後再試', failed.getView().notice);
++    });
++
++    suite.test('給翻譯器：通行證每句都走鍵，去掉標記後與中文原文相同', () => {
++        const state = { ...levelled(3), premium: true };
++        const plain = seasonPassView(state, 10).texts;
++        const marked = seasonPassView(state, 10, marking).texts;
++        for (const k of Object.keys(plain)) {
++            assert.isTrue(marked[k].includes('〈'), `${k} 沒走翻譯鍵：${marked[k]}`);
++            assert.equals(plain[k], strip(marked[k]), `${k} 去掉標記後與原文不同`);
++        }
++        assert.isTrue(marked.passTitle.startsWith('〈ui.pass.title〉'));
++        assert.isTrue(marked.closePassLabel.startsWith('〈ui.close〉'), 'closePassLabel 應沿用既有鍵 ui.close');
++        assert.isTrue(marked.passFree.includes('〈ui.pass.status.locked〉') || marked.passFree.includes('〈ui.pass.status.claimable〉') || marked.passFree.includes('〈ui.pass.status.claimed〉'));
++    });
++
++    suite.test('給翻譯器：轉職文字與通知走鍵，去掉標記後與中文原文相同', async () => {
++        const make = (tr?: ZhTr) => new JobChangeController({
++            roster: { getAll: () => [youth('kid')] },
++            ordersOwned: () => 0,
++            changeJob: async () => null,
++            gems: () => 0,
++            buyOrder: async () => true,
++            tr,
++        });
++        const plain = make().getFlowView().texts;
++        const marked = make(marking).getFlowView().texts;
++        for (const k of Object.keys(plain)) {
++            if (plain[k] === '') continue;
++            if (k === 'jobTitle' || k === 'generalName' || k === 'pager' || k === 'blockedLabel' || k === 'noticeLabel' || k === 'emptyHint') continue;
++            assert.isTrue(marked[k].includes('〈'), `${k} 沒走翻譯鍵：${marked[k]}`);
++            assert.equals(plain[k], strip(marked[k]), `${k} 去掉標記後與原文不同`);
++        }
++        const withNotice = make(marking);
++        await withNotice.buyOrder();
++        assert.equals('〈ui.jobchange.notice.gems_short〉靈玉不足，無法購買轉職令', withNotice.getView().notice);
++    });
++
++    suite.test('控制器：一鍵領取的提示有翻譯器時走鍵，沒給時為中文原文', async () => {
++        const run = async (tr?: ZhTr): Promise<string[]> => {
++            const toasts: string[] = [];
++            const ctrl = new SeasonPassController({
++                mountHost: async () => ({ node: { active: true }, binder: null }) as never,
++                apply: () => undefined,
++                state: () => createSeasonPassState(),
++                levelUp: async () => undefined,
++                unlockPremium: async () => undefined,
++                claimAll: async () => [],
++                toast: (m) => { toasts.push(m); },
++                tr,
++            });
++            await ctrl.claimAll();
++            return toasts;
++        };
++        assert.equals('沒有可領取的獎勵', (await run())[0]);
++        assert.equals('〈ui.pass.toast.none〉沒有可領取的獎勵', (await run(marking))[0]);
++    });
++
++    suite.test('申請檔中文與程式後備一致：每句原文都原樣寫在對應程式檔的後備字裡', () => {
++        assert.isTrue(rows.length > 0, '申請檔沒有任何列');
++        for (const r of rows) {
++            assert.isTrue(src.includes(`'${r.zhTW}'`), `${r.key} 的中文原文不在程式後備裡：${r.zhTW}`);
++        }
++    });
++
++    suite.test('每個鍵都有用到：鍵名出現在程式裡', () => {
++        for (const r of rows) {
++            assert.isTrue(src.includes(`'${r.key}'`), `程式裡找不到 ${r.key}`);
++        }
++    });
++
++    suite.test('佔位符對得上：中文與三語的 {0}{1}… 集合相同', () => {
++        for (const r of rows) {
++            const want = placeholdersOf(r.zhTW);
++            for (const l of LOCALES) {
++                const text = side.translations?.[l]?.[r.key] ?? '';
++                assert.equals(want, placeholdersOf(text), `${r.key} ${l} 佔位符不同：${text}`);
++            }
++        }
++    });
++
++    suite.test('譯文檔與申請檔同鍵：三語各一份、不多不少', () => {
++        const keys = rows.map((r) => r.key).sort().join('|');
++        for (const l of LOCALES) {
++            const got = Object.keys(side.translations?.[l] ?? {}).sort().join('|');
++            assert.equals(keys, got, `${l} 的鍵與申請檔不同`);
++        }
++    });
++
++    return suite;
++}

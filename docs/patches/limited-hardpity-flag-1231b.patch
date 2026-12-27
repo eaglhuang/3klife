@@ -1,0 +1,211 @@
+diff --git a/assets/scripts/core/gacha/GachaRewardFlag.ts b/assets/scripts/core/gacha/GachaRewardFlag.ts
+index d7e15b4307..2b1a5892fc 100644
+--- a/assets/scripts/core/gacha/GachaRewardFlag.ts
++++ b/assets/scripts/core/gacha/GachaRewardFlag.ts
+@@ -21,3 +21,11 @@ export function gachaRewardEnabled(search: string | null | undefined, stored?: s
+     if (fromUrl !== null) return fromUrl;
+     return parse(stored) ?? true;
+ }
++
++/**
++ * 單機限定池第 50 抽必出 SSR（天井）旗標：預設關，使用者點頭才開。
++ * 網址 ?limitedPity=1 只給預覽模式試用；公開版一律忽略。core 不依賴 cc，PREVIEW 由呼叫端傳入
++ */
++export function limitedHardPityEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && /(?:^|[?&])limitedPity=1(?:&|$)/.test(search ?? '');
++}
+diff --git a/assets/scripts/core/gacha/LocalGachaApi.ts b/assets/scripts/core/gacha/LocalGachaApi.ts
+index 2c79e1a9a3..be6393cb8f 100644
+--- a/assets/scripts/core/gacha/LocalGachaApi.ts
++++ b/assets/scripts/core/gacha/LocalGachaApi.ts
+@@ -10,7 +10,7 @@ import type { GachaSystem } from '../systems/GachaSystem';
+ import type { LocalGachaResultEntry, LocalGachaService } from '../services/LocalGachaService';
+ import { GACHA_MENTOR_RARITY_RATES } from '../systems/GachaDraw';
+ import {
+-    gachaPityOf, gachaRatesOf, pickPullCurrency,
++    gachaPityOf, gachaRatesOf, pickPullCurrency, type GachaPityDto,
+     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
+     type GachaPoolDto, type GachaPullItemDto, type GachaPullRequestDto, type GachaPullResponseDto, type GachaRarityId, type GachaWalletDto,
+ } from './GachaApi';
+@@ -22,6 +22,11 @@ export const GACHA_DESTINY_MAX = 200;
+ /** 限定池 SSR 中焦點武將占比（規格：SSR 70% 從 Up 抽） */
+ export const GACHA_UP_SHARE_SSR = 0.7;
+ 
++/** 開了 SSR 天井時，進度是距上一張 SSR 的抽數（舊存檔超過上限顯示 49/50：下一抽必出） */
++function withHardPityMeter(dto: GachaPityDto, hardAt: number | undefined, sinceSsr: number): GachaPityDto {
++    return hardAt === undefined ? dto : { ...dto, current: Math.min(hardAt - 1, Math.max(0, sinceSsr)) };
++}
++
+ export interface LocalGachaApiDeps {
+     system: GachaSystem;
+     service: LocalGachaService;
+@@ -59,7 +64,8 @@ export class LocalGachaApi implements GachaApi {
+             const rewardView = await this._rewardPort(pool.poolId)?.view(pool.poolId) ?? null;
+             const upShowcase = rewardView?.upEntryIds.map((id) => this._deps.showcaseOfUp?.(id) ?? null).find((id) => !!id) ?? null;
+             const pityNow = rewardView ? await this._pityOfNextPull(this._rewardPort(pool.poolId)!, pool, wallet) : null;
+-            const legacyPity = gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
++            const legacyPity = withHardPityMeter(gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
++                this._deps.service.limitedSsrHardAtOf?.(pool.poolId), pity.pullCount - pity.lastSsrPull);
+             result.push({
+                 key: pool.key, poolId: pool.poolId, theme: pool.theme, name: pool.name, sub: pool.sub, badge: pool.badge,
+                 series: pool.series, brief: pool.brief,
+@@ -164,7 +170,8 @@ export class LocalGachaApi implements GachaApi {
+             currency: spentEntry?.c ?? (results[0]?.currencyKey as GachaCurrencyId) ?? pick.currency,
+             spent: spentEntry?.d ?? 0,
+             items, wallet,
+-            pity: gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
++            pity: withHardPityMeter(gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
++                this._deps.service.limitedSsrHardAtOf?.(pool.poolId), pity.pullCount - pity.lastSsrPull),
+         };
+     }
+ 
+diff --git a/assets/scripts/core/services/LocalGachaService.ts b/assets/scripts/core/services/LocalGachaService.ts
+index ecd5dd6a39..ce3e22a9d1 100644
+--- a/assets/scripts/core/services/LocalGachaService.ts
++++ b/assets/scripts/core/services/LocalGachaService.ts
+@@ -8,7 +8,7 @@ import { buildGachaSyncRecord } from '../systems/GachaSyncRecord';
+ import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolRates, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
+ import type { GachaCurrencyType } from '../systems/GachaCurrency';
+ import { checkWalletBalance, formatInsufficientMessage, QA_STARTER_GACHA_WALLET, STARTER_GACHA_WALLET } from './GachaWalletRules';
+-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
++import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, GACHA_SMALL_PITY_INTERVAL, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
+ import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
+ import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
+ import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
+@@ -394,6 +394,18 @@ export class LocalGachaService {
+         return this._limitedWindows.find((w) => w.poolId === poolId && isLimitedPoolOpen(w, nowMs)) ?? null;
+     }
+ 
++    private _limitedHardPity = false;
++
++    /** 單機限定池 SSR 天井開關（預設關） */
++    public setLimitedHardPity(on: boolean): void {
++        this._limitedHardPity = on;
++    }
++
++    /** 本池此刻生效的 SSR 天井抽數；沒開或不是限定池回 undefined */
++    public limitedSsrHardAtOf(poolId: string): number | undefined {
++        return this._limitedHardPity && this._limitedWindows.some((window) => window.poolId === poolId) ? GACHA_SMALL_PITY_INTERVAL : undefined;
++    }
++
+     /** 舊保底表（遷移到 reward.pity 時讀；GCH-R5） */
+     public readPityBook(): GachaPityBook {
+         return this._pityBookOf();
+@@ -538,7 +550,7 @@ export class LocalGachaService {
+         const results: LocalGachaResultEntry[] = [];
+         const pickedThisRun = new Set<GeneralConfig>();
+         for (let index = 0; index < drawCount; index++) {
+-            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
++            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun, this.limitedSsrHardAtOf(request.poolId));
+             pity = drawn.nextPity;
+             const picked = drawn.item;
+             pickedThisRun.add(picked);
+diff --git a/assets/scripts/core/systems/GachaDraw.ts b/assets/scripts/core/systems/GachaDraw.ts
+index a099ad407f..bafa31c061 100644
+--- a/assets/scripts/core/systems/GachaDraw.ts
++++ b/assets/scripts/core/systems/GachaDraw.ts
+@@ -134,6 +134,8 @@ export function drawGeneralOnce<T>(
+     rates: Readonly<Record<GachaRarity, number>> = GACHA_RARITY_RATES,
+     /** 同一輪已抽到的項目：該桶還有沒抽過的就不再重複（十連不重複） */
+     exclude?: ReadonlySet<T>,
++    /** 給了就啟用 SSR 天井：距上一張 SSR 的第 N 抽必出 SSR（預設不給＝行為不變） */
++    ssrHardAt?: number,
+ ): GachaDrawResult<T> {
+     const current = normalizeGachaPity(pity);
+     const nextPity: GachaPityState = { ...current, pullCount: current.pullCount + 1 };
+@@ -143,6 +145,11 @@ export function drawGeneralOnce<T>(
+         rarity = 'SR';
+         pityApplied = true;
+     }
++    // 稀有度已擲過才覆蓋：亂數用量與沒開天井時相同，直到天井真的觸發
++    if (ssrHardAt !== undefined && rarity !== 'SSR' && nextPity.pullCount - (current.lastSsrPull ?? 0) >= ssrHardAt) {
++        rarity = 'SSR';
++        pityApplied = true;
++    }
+ 
+     const available = firstAvailable(pool, rarity);
+     if (!available) {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2df662b466..0449dbb7ef 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -393,7 +393,8 @@ import { RED_FACE_SHOW_MAX_ROWS, RedFaceGalleryController, RedFaceShowcaseContro
+ import { GACHA_NODES, GACHA_POOL_INDEX, GACHA_POOLS, GachaPoolDef, RED_FACE_SECTION_ROW_BUTTON } from '../core/GachaScreenNodes';
+ import { LocalGachaApi } from '../../core/gacha/LocalGachaApi';
+ import { migrateLegacyPity } from '../../core/gacha/GachaPityMigration';
+-import { gachaRewardEnabled } from '../../core/gacha/GachaRewardFlag';
++import { PREVIEW } from 'cc/env';
++import { gachaRewardEnabled, limitedHardPityEnabled } from '../../core/gacha/GachaRewardFlag';
+ import { RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+ import { supportCardItemMembers } from '../../core/gacha/SupportCardGachaView';
+ import { buildRateTableRows } from '../../core/gacha/GachaRateTable';
+@@ -3588,6 +3589,7 @@ export class LobbyScene extends Component {
+         this._localGachaService.setLimitedPoolWindows([...parseLimitedPoolWindows(raw), ...expandLimitedPoolRotations(parseLimitedPoolRotations(raw), Date.now())]);
+         // 限定池機率由排程檔 rates 提供（12/11 裁決）；不合法時退回共用名將池機率
+         this._localGachaService.setLimitedPoolRates(parseLimitedPoolRates(raw));
++        this._localGachaService.setLimitedHardPity(limitedHardPityEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search));
+     }
+ 
+     /** 教官支援卡目錄（mentor-support-cards.json）：只讀一次；讀取失敗視為空目錄，不擋培育 */
+diff --git a/tests/LimitedHardPity.test.ts b/tests/LimitedHardPity.test.ts
+new file mode 100644
+index 0000000000..5fcad85f52
+--- /dev/null
++++ b/tests/LimitedHardPity.test.ts
+@@ -0,0 +1,56 @@
++/**
++ * 單機限定池 SSR 天井（開關預設關）：關時逐抽相同；開時第 50 抽必出；舊存檔超過 50 的第一抽必出。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { drawGeneralOnce, type GachaPityState } from '../assets/scripts/core/systems/GachaDraw';
++import { limitedHardPityEnabled } from '../assets/scripts/core/gacha/GachaRewardFlag';
++
++const POOL = { ssrUp: ['u'], ssrOther: ['s1', 's2'], srUp: [], srOther: ['a', 'b'], rOther: ['r1', 'r2', 'r3'] };
++
++function lcg(seed: number): () => number {
++    let state = seed >>> 0;
++    return () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
++}
++
++function run(n: number, hardAt: number | undefined, seed = 7, start: GachaPityState = { pullCount: 0, lastSsrPull: 0 }) {
++    const rng = lcg(seed);
++    let pity = start; let gap = 0; let maxGap = 0;
++    const items: string[] = [];
++    for (let i = 0; i < n; i++) {
++        const d = drawGeneralOnce(POOL, pity, rng, undefined, undefined, hardAt);
++        pity = d.nextPity; items.push(d.item as string); gap++;
++        if (d.rarity === 'SSR') { maxGap = Math.max(maxGap, gap); gap = 0; }
++    }
++    return { items, maxGap, pity };
++}
++
++export function createLimitedHardPitySuite(): TestSuite {
++    const suite = new TestSuite('LimitedHardPity（單機限定池天井，預設關）');
++    suite.test('旗標預設關，預覽模式且 limitedPity=1 才開', () => {
++        for (const s of [undefined, '', '?gachaReward=1', '?limitedPity=0', '?limitedPity=11']) assert.isFalse(limitedHardPityEnabled(true, s), String(s));
++        assert.isTrue(limitedHardPityEnabled(true, '?limitedPity=1'));
++    });
++    suite.test('公開版（非預覽）網址帶什麼都開不了', () => {
++        for (const s of ['?limitedPity=1', '?previewMode=1&limitedPity=1', '?a=1&limitedPity=1']) assert.isFalse(limitedHardPityEnabled(false, s), s);
++    });
++    suite.test('關：同亂數種子逐抽與原呼叫完全相同', () => {
++        const rngA = lcg(11); const rngB = lcg(11);
++        let a: GachaPityState = { pullCount: 0, lastSsrPull: 0 }; let b = a;
++        for (let i = 0; i < 2000; i++) {
++            const x = drawGeneralOnce(POOL, a, rngA);
++            const y = drawGeneralOnce(POOL, b, rngB, undefined, undefined, undefined);
++            assert.equals(x.item, y.item, `第 ${i + 1} 抽`);
++            a = x.nextPity; b = y.nextPity;
++        }
++    });
++    suite.test('開：任兩張 SSR 之間最多 50 抽', () => {
++        assert.isTrue(run(100000, 50).maxGap <= 50);
++        assert.isTrue(run(100000, undefined).maxGap > 50);
++    });
++    suite.test('舊存檔已 120 抽沒出：開了之後第一抽必出 SSR，之後重新起算', () => {
++        const r = run(1, 50, 3, { pullCount: 120, lastSsrPull: 0 });
++        assert.isTrue(['u', 's1', 's2'].includes(r.items[0]));
++        assert.equals(121, r.pity.lastSsrPull);
++    });
++    return suite;
++}
