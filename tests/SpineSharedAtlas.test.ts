@@ -57,5 +57,29 @@ export function createSpineSharedAtlasSuite(): TestSuite {
     assert.equals('sheet.png\nsize: 2048,1400\nfilter: Linear,Linear\npma: false\nhead\nbounds: 10,20,60,80\ntorso\nbounds: 30,40,100,50\n', text);
   });
 
+  suite.test('打包前建圖腳本：分頁依基礎兵種、格間距 ≥2、超框回傳 null', () => {
+    const builder = require('../tools_node/build-soldier-spine-sheets.js') as {
+      artOf: (n: string) => string;
+      splitGroups: (s: Array<{ name: string }>) => Array<Array<{ name: string }>>;
+      packSlots: (s: Array<{ w: number; h: number }>, size?: number) => Array<{ x: number; y: number }> | null;
+      GAP: number; PAD: number;
+    };
+    assert.equals('infantry', builder.artOf('soldier_infantry_red'));
+    const [first, second] = builder.splitGroups([{ name: 'soldier_bow_blue' }, { name: 'soldier_navy_red' }]);
+    assert.equals(1, first.length);
+    assert.equals(1, second.length);
+    const slots = [{ w: 50, h: 30 }, { w: 40, h: 40 }, { w: 60, h: 20 }];
+    const pos = builder.packSlots(slots, 120)!;
+    assert.isTrue(!!pos, '應可裝箱');
+    slots.forEach((a, i) => slots.forEach((b, j) => {
+      if (i >= j) return;
+      const gapX = Math.max(pos[j].x - (pos[i].x + a.w), pos[i].x - (pos[j].x + b.w));
+      const gapY = Math.max(pos[j].y - (pos[i].y + a.h), pos[i].y - (pos[j].y + b.h));
+      assert.isTrue(gapX >= 0 || gapY >= 0, `格 ${i}/${j} 不重疊`);
+    }));
+    assert.isTrue(builder.GAP + 2 * builder.PAD >= 2, '內容間距至少 2px');
+    assert.equals(null, builder.packSlots([{ w: 200, h: 10 }], 120));
+  });
+
   return suite;
 }
