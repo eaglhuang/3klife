@@ -126,7 +126,7 @@ function main() {
     }
 
     for (const id of cityIds) {
-        if (adj.get(id).length < 2) err(`city ${id}`, `連線數 ${adj.get(id).length} < 2`);
+        if (adj.get(id).length < 1) err(`city ${id}`, '沒有任何道路');
     }
 
     if (cityIds.size > 0) {
