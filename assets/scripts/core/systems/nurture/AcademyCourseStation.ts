@@ -328,6 +328,13 @@ export function rainbowGuaranteed(state: Readonly<AcademyStateSnapshot>): boolea
         && state.currentTurn > ACADEMY_TOTAL_TURNS - cfg.rainbowFloorLastTurns;
 }
 
+/** 一格的總加成百分點：訓練加成（封頂）加協同，再乘彩圈（封頂） */
+export function academyStationBonusPct(boost: number, rainbowSum: number, synergyPct: number): number {
+    const cfg = ACADEMY_COURSE_CONFIG;
+    const base = 100 + Math.min(cfg.trainBoostCapPct, boost) + synergyPct;
+    return Math.floor((base * (100 + Math.min(cfg.rainbowCapPct, rainbowSum))) / 100) - 100;
+}
+
 /** 五課的站位與加成。惡意中斷鎖定期間不亮彩圈 */
 export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Record<AcademyStatKey, AcademyCourseStation> {
     const cfg = ACADEMY_COURSE_CONFIG;
@@ -388,8 +395,7 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
     for (const key of ACADEMY_STAT_KEYS) {
         const station = out[key];
         station.synergyPct = Math.min(cfg.synergyCapPct, Math.max(0, station.mentors.length - 1) * cfg.synergyPctPerExtraMentor);
-        const base = 100 + Math.min(cfg.trainBoostCapPct, boost[key]) + station.synergyPct;
-        station.bonusPct = Math.floor((base * (100 + Math.min(cfg.rainbowCapPct, rainbowSum[key]))) / 100) - 100;
+        station.bonusPct = academyStationBonusPct(boost[key], rainbowSum[key], station.synergyPct);
     }
     return out;
 }
