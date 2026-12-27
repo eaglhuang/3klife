@@ -54,6 +54,7 @@ export interface LobbySortieSetupContext {
     currentEncounter(): EncounterConfig | undefined;
     /** 這場的天氣（與戰場同一個種子） */
     encounterWeather(encounter: EncounterConfig): Weather;
+    ensureWeatherTable(): Promise<void>;
     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
     bringNodeToFront(node: Node): void;
     /** 背景排程還沒建好編成視窗時，叫它現在建 */
@@ -99,8 +100,11 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
     // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
     const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
     // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
+    // 天氣機率表要先到位，這裡顯示的天氣才會和開戰那場一樣
+    await ctx.ensureWeatherTable();
     const sortie = new SortieSetupController({
         session: services().session,
+        weather: () => { const encounter = ctx.currentEncounter(); return encounter ? ctx.encounterWeather(encounter) : null; },
         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
         holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
         stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter(), services().session.isReworkSave()),
