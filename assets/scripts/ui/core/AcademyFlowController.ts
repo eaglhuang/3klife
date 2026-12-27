@@ -710,7 +710,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 課程鈕：第一下選取看預估、第二下才訓練（第一次入學的第一堂課點一下就練） */
     public async tapCourse(stat: AcademyStatKey): Promise<void> {
-        const firstLesson = this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
+        const firstLesson = this._tapTrains();
         if (!firstLesson && this._selected !== stat) {
             if (this._busy || this._mode !== 'idle') return;
             this._selected = stat;
@@ -718,6 +718,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return;
         }
         await this.act({ actionType: 'TRAIN', targetStat: stat });
+    }
+
+    /** 第一次入學的第一堂：點一下課就訓練（修業頁要靠這個旗標排上課演出） */
+    private _tapTrains(): boolean {
+        return this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
     }
 
     // ── 入學 ────────────────────────────────────────────
@@ -1669,14 +1674,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             view.actives.btnAcDeclineConfirm = true;
         }
         // 新頁（coreux）要的內容跟舊畫面同一份 view 算出，apply 之前先備好，頁面重畫時直接讀
-        this._sessionExtra = academySessionExtraOf({
+        this._sessionExtra = { tapTrains: this._tapTrains(), ...academySessionExtraOf({
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
-        });
+        }) };
         this._deps.renderSession(view);
         // 修業頁重畫後，決定視窗仍要蓋在上面
         this._renderDrawGuard();
@@ -2970,14 +2975,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             lineText: this._line, shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
-        return academySessionExtraOf({
+        return { tapTrains: this._tapTrains(), ...academySessionExtraOf({
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
-        });
+        }) };
     }
 
     /**

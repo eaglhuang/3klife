@@ -128,6 +128,8 @@ export interface SessionOutingResult {
 }
 
 export interface AcademySessionExtra {
+    /** 第一次入學的第一堂課：點一下課就訓練，不用按第二次 */
+    tapTrains?: boolean;
     /** 精力、心情與疲勞提示字（連續訓練、同校加成、夏訓提示都在這一行或下一行） */
     energyLine: string;
     /** 師承提示行（含折扣百分比） */

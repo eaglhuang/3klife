@@ -91,11 +91,11 @@ interface MobileTrainPre {
 const TRAIN_REPEAT_MS = 1500;
 
 /** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
-function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
+function captureTrainPre(input: AcademySessionInput, stat?: string): MobileTrainPre | null {
     const m = input.extra?.mobile;
-    const sel = input.extra?.courses.find((c) => c.selected);
-    if (!m || !sel) return null;
-    const c = m.courses.find((x) => x.stat === sel.stat);
+    const picked = stat ?? input.extra?.courses.find((c) => c.selected)?.stat;
+    if (!m || !picked) return null;
+    const c = m.courses.find((x) => x.stat === picked);
     if (!c) return null;
     return {
         mobile: m, stat: c.stat, name: c.name,
@@ -427,8 +427,11 @@ export function openAcademySessionPage(
             if (block) host.toast?.(block === 'GRADUATED' ? sessionText(host.lookup, 'ui.academy.mobile.lock_graduated', '已結業') : sessionText(host.lookup, 'ui.academy.flow.sess.blocked', '請先完成清談或事件，才能訓練或休息'));
             return;
         }
+        // 第一次入學的第一堂課點一下就練（tapCourse 直接送訓練）：這一下也要記快照，才有上課演出與爆發
+        const direct = action.startsWith('course:') && host.load().extra?.tapTrains ? action.slice(7) : undefined;
+        const trains = !!direct || trainPressOf(action) === 'train';
         // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
-        if (action === 'train') {
+        if (trains) {
             const now = Date.now();
             if (flow.pending && now - trainSentAt < TRAIN_REPEAT_MS) return;
             trainSentAt = now;
@@ -437,8 +440,8 @@ export function openAcademySessionPage(
         cancelFx();
         stopSpend();
         if (action.startsWith('shopbuy:')) buyFrom = host.load().extra?.mobile?.knowledge ?? null;
-        if (trainPressOf(action) === 'train') {
-            flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load()) : null);
+        if (trains) {
+            flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load(), direct) : null);
         }
         host.onAct(action);
         page.render();
