@@ -84,10 +84,23 @@ export function createResourceManagerRefCountSuite(): TestSuite {
         const internal = rm as unknown as { wrappedTextures: Map<string, unknown> };
         internal.wrappedTextures.set(KEY, texture);
         seedLoaded(rm, frame);
-        rm.releaseAsset(PATH);
+        rm.releaseAsset(PATH, { autoReleaseTexture: true });
         assert.equals(1, calls.length, 'wrapped texture decRef once');
         assert.isTrue(calls[0], 'auto release decRef(true)');
         assert.isFalse(internal.wrappedTextures.has(KEY), 'wrapped map cleared');
+    });
+
+    suite.test('not requested: last holder release only counts the wrapped Texture2D (no destroy)', () => {
+        const rm = new ResourceManager();
+        const frame = fakeFrame();
+        const calls: boolean[] = [];
+        const texture = { decRef(auto?: boolean) { calls.push(auto !== false); } };
+        const internal = rm as unknown as { wrappedTextures: Map<string, unknown> };
+        internal.wrappedTextures.set(KEY, texture);
+        seedLoaded(rm, frame);
+        rm.releaseAsset(PATH);
+        assert.equals(1, calls.length, 'wrapped texture decRef once');
+        assert.isFalse(calls[0], 'default must not auto-destroy the texture');
     });
 
     return suite;
