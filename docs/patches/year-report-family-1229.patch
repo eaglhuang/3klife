@@ -1,0 +1,49 @@
+diff --git a/assets/scripts/core/systems/YearReport.ts b/assets/scripts/core/systems/YearReport.ts
+index e9a118117..6f41ee000 100644
+--- a/assets/scripts/core/systems/YearReport.ts
++++ b/assets/scripts/core/systems/YearReport.ts
+@@ -30,2 +30,4 @@ export interface YearReport {
+     readonly graduates?: readonly { readonly generalId: string; readonly grade: string }[];
++    /** 第二年起：今年添丁的父母（由戰事日誌現算） */
++    readonly births?: readonly (readonly string[])[];
+ }
+@@ -178,5 +180,5 @@ export function yearHighlights(
+     yearLastSeason: number,
+-    journal: readonly { readonly entryId: string; readonly timestamp: string }[],
++    journal: readonly { readonly entryId: string; readonly timestamp: string; readonly relatedGeneralUids?: readonly string[] }[],
+     people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean }[],
+-): Pick<YearReport, 'battlesWon' | 'graduates'> {
++): Pick<YearReport, 'battlesWon' | 'graduates' | 'births'> {
+     if (year < 2) return {};
+@@ -192,3 +194,5 @@ export function yearHighlights(
+     });
+-    return { battlesWon, graduates };
++    const births = journal.filter((entry) => entry.entryId.startsWith('GENERAL_BORN-') && entry.timestamp.startsWith(prefix))
++        .map((entry) => entry.relatedGeneralUids ?? []).filter((parents) => parents.length > 0);
++    return { battlesWon, graduates, births };
+ }
+@@ -202,2 +206,6 @@ export function buildYearReportRows(report: YearReport, nameOf: (generalId: stri
+     }
++    for (const parents of report.births ?? []) {
++        // 沿用季報現成的四語句子
++        rows.push({ personId: parents[0], key: 'ui.seasonNews.item.birth', zhTW: '{0}喜得子嗣，家裡多一張嘴吃飯，主公多一個要包紅包的人', args: [parents.map(nameOf).join('、')] });
++    }
+     const people = report.people ?? [];
+diff --git a/tests/YearReport.test.ts b/tests/YearReport.test.ts
+index e667c6a1d..f182c7434 100644
+--- a/tests/YearReport.test.ts
++++ b/tests/YearReport.test.ts
+@@ -77,2 +77,13 @@ export function createYearReportSuite(): TestSuite {
+ 
++    suite.test('第二年起：今年添丁列一列，句子和語系檔一致', () => {
++        const Y = require('../assets/scripts/core/systems/YearReport');
++        const journal = [{ entryId: 'GENERAL_BORN-1', timestamp: '0002-02', relatedGeneralUids: ['a', 'b'] }, { entryId: 'GENERAL_BORN-2', timestamp: '0001-02', relatedGeneralUids: ['c'] }];
++        const births = Y.yearHighlights(2, 7, journal, []).births;
++        assert.equals(1, births.length);
++        const row = Y.buildYearReportRows({ year: 2, seasons: 4, deaths: 0, retirementCandidates: 0, births }, (id: string) => id)[0];
++        assert.equals('a、b', row.args[0]);
++        const zh = JSON.parse(require('fs').readFileSync('assets/resources/i18n/zh-TW.json', 'utf8'));
++        assert.equals(zh[row.key], row.zhTW);
++    });
++
+     return suite;
