@@ -461,6 +461,8 @@ export interface PlayerSaveSnapshot {
     rivals?: RivalWorld;
     /** 天下唯一資料六欄與學府剩餘結算季數（選填，docs/reports/world-save-fields-spec.md） */
     worldCities?: WorldSaveFields['worldCities'];
+    /** 城主勢力範圍字串（W1:＋每城一字元）；由 WorldCityOwnerCode 解讀，格式錯就當沒有 */
+    worldCityOwners?: string;
     worldWars?: WorldSaveFields['worldWars'];
     worldPacts?: WorldSaveFields['worldPacts'];
     worldLordPlans?: WorldSaveFields['worldLordPlans'];
@@ -834,7 +836,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
+    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
@@ -966,6 +968,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
             worldCities: snapshot.worldCities, worldWars: snapshot.worldWars, worldPacts: snapshot.worldPacts, worldLordPlans: snapshot.worldLordPlans,
             worldOfficers: snapshot.worldOfficers, worldRulers: snapshot.worldRulers, pendingAcademyYearSeasons: snapshot.pendingAcademyYearSeasons,
         }),
+        ...(typeof snapshot.worldCityOwners === 'string' ? { worldCityOwners: snapshot.worldCityOwners } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
         ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),

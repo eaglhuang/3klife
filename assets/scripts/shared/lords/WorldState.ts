@@ -17,6 +17,8 @@ export interface WorldLord {
     readonly officerIds: readonly string[];
     readonly fallen: boolean;
     readonly playerRelation: number;
+    /** 和玩家結盟中（勢力表的 allied；諸侯打玩家的節奏規則看這個） */
+    readonly playerAllied?: boolean;
     /** 個性各軸 0～100 */
     readonly personality: Readonly<Record<string, number>>;
     /** 不看交情也會動手（個性資料檔的 warAnyway） */

@@ -1,7 +1,7 @@
 {
   "schema": "world-city-start-owner.v1",
   "note": "天下征戰開局城主表。worldTableOn 開了大地圖、城卡、大廳小圖、諸侯榜城數都讀這張表；關著時完全照舊。預覽可用網址 ?worldTableOn=1。playerCities 第一座是主城。",
-  "worldTableOn": false,
+  "worldTableOn": true,
   "cities": {
     "sili": {"luoyang": "dongzhuo", "changan": "dongzhuo", "hongnong": "dongzhuo", "henei": "dongzhuo", "tongguan": "dongzhuo", "hulao": "dongzhuo"},
     "yu": {"xuchang": "sunjian", "runan": "sunjian", "chen": "sunjian", "qiao": "sunjian"},

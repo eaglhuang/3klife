@@ -7,6 +7,7 @@
  */
 import type { PlayerSaveSnapshot } from '../services/PlayerSaveService';
 import type { SaveSyncOutcome } from '../systems/SyncManager';
+import { unknownServerRoots } from '../systems/SyncServerRoots';
 
 export interface CloudSaveSyncPort {
     isServerConfigured(): boolean;
@@ -78,6 +79,11 @@ export class CloudSaveSync {
         // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
         for (const root of this.heldBackRoots()) {
             // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
+            if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+            if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+        }
+        // 伺服器（v64）不認得的欄位（例如 worldCityOwners）送不上去，伺服器版本必然沒有：本機有就補回，不蓋掉本機城主
+        for (const root of unknownServerRoots(this.lastLocal ?? {})) {
             if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }

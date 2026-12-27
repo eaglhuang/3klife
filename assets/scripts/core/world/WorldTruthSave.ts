@@ -5,6 +5,7 @@
  * Unity 對照：反序列化後的資料清洗。
  */
 import { LORD_ORDER_KINDS, LORD_POLICIES, type LordPolicy } from '../../shared/lords/LordOrders';
+import { trimWarRecords } from '../../shared/lords/PlayerWarPace';
 import type { LordPastOrder } from '../../shared/lords/LordSituation';
 import {
     WORLD_LIMITS, type WorldCity, type WorldLordPlan, type WorldOfficer, type WorldPact,
@@ -88,11 +89,7 @@ function wars(raw: unknown): WorldWar[] | undefined {
         seen.add(w.warId);
         all.push(w);
     }
-    if (all.length <= WORLD_LIMITS.wars) return all;
-    const active = all.filter((w) => w.outcome === undefined);
-    const ended = all.filter((w) => w.outcome !== undefined).sort((a, b) => b.endSeason! - a.endSeason!);
-    const out = [...active, ...ended].slice(0, WORLD_LIMITS.wars);
-    return out;
+    return trimWarRecords(all);
 }
 
 function pacts(raw: unknown): WorldPact[] | undefined {

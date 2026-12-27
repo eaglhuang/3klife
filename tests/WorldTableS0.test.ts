@@ -6,7 +6,7 @@ import { buildCityHubCityTexts, buildLobbyCityHubView } from '../assets/scripts/
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView, currentWorldTable, playerCityIds, setSavedWorldCities } from '../assets/scripts/core/world/CityStartOwners';
+import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView, currentWorldTable, playerCityIds, setSavedWorldCities, setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { lordsBoardView, type LordsBoardSource } from '../assets/scripts/ui/coreux/LordsBoardModel';
 import { lordsSourceOf } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxModel';
 import { provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
@@ -56,16 +56,24 @@ const lords = (): LordsBoardSource => ({
 export function createWorldTableS0Suite(): TestSuite {
     const suite = new TestSuite('WorldTableS0');
 
-    suite.test('開關預設關：沒有歸屬表、演出事件原封不動', () => {
-        assert.equals(false, table.worldTableOn);
-        assert.isFalse(worldTableOn());
-        assert.equals(null, worldTableView('jing'));
-        const events = [{ kind: 'city_captured' }, { kind: 'alliance' }];
-        assert.isTrue(withoutSimulatedCaptures(events) === events);
+    suite.test('開關預設開（資料檔）；強制關時沒有歸屬表、演出事件原封不動', () => {
+        assert.equals(true, table.worldTableOn);
+        assert.isTrue(worldTableOn());
+        setWorldTableOnForTest(false);
+        try {
+            assert.isFalse(worldTableOn());
+            assert.equals(null, worldTableView('jing'));
+            const events = [{ kind: 'city_captured' }, { kind: 'alliance' }];
+            assert.isTrue(withoutSimulatedCaptures(events) === events);
+        } finally {
+            setWorldTableOnForTest(null);
+        }
     });
 
     suite.test('開關關著：旗、資訊卡、地盤同一份開局城主表，含實際易主', () => {
-        publishWorldTable(worldTableView('jing'));
+        setWorldTableOnForTest(false);
+        try {
+        publishWorldTable(null);
         const { shot, entry } = mapShot();
         const base = buildWorldTableView('jing');
         const check = (captured: Record<string, string>): void => {
@@ -84,11 +92,15 @@ export function createWorldTableS0Suite(): TestSuite {
         assert.isFalse(entry.applyCityOwnerChange('xuchang', base.cityOwner.xuchang));
         assert.isTrue(entry.applyCityOwnerChange('xuchang', 'wei'));
         check({ xuchang: 'wei' });
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('開關關著：諸侯榜城池欄仍是領地數', () => {
-        const rows = lordsBoardView(lords(), (k) => k).rows;
-        assert.equals('5,1,1,1', rows.map((r) => r.cities).sort((a, b) => b - a).join());
+        setWorldTableOnForTest(false);
+        try {
+            const rows = lordsBoardView(lords(), (k) => k).rows;
+            assert.equals('5,1,1,1', rows.map((r) => r.cities).sort((a, b) => b - a).join());
+        } finally { setWorldTableOnForTest(null); }
     });
 
     suite.test('開局表：61 城各一個主人、城 id 和州別與地圖資料一致、各勢力城數照定案', () => {
@@ -119,7 +131,10 @@ export function createWorldTableS0Suite(): TestSuite {
     });
 
     suite.test('開關關著：諸侯榜資料不帶城數；州名牌不指定勢力時照多數', () => {
+        setWorldTableOnForTest(false);
+        try {
         assert.equals(undefined, lordsSourceOf(session(), () => undefined).cityCounts);
+        } finally { setWorldTableOnForTest(null); }
         const marks = new Map([['a', { colorHex: '#1', name: '甲', nationId: 'a' }], ['b', { colorHex: '#2', name: '乙', nationId: 'b' }], ['c', { colorHex: '#2', name: '乙', nationId: 'b' }]]);
         assert.equals('b', provinceOwner(['a', 'b', 'c'], marks)?.nationId);
         assert.equals('a', provinceOwner(['a', 'b', 'c'], marks, 'a')?.nationId);
@@ -141,6 +156,7 @@ export function createWorldTableS0Suite(): TestSuite {
     });
 
     suite.test('城主優先序：存檔玩家城 → 戰事結果 → 開局表', () => {
+        publishWorldTable(null);
         const captured = { xiangyang: 'wei', changsha: 'wu' };
         const start = buildWorldTableView('jing', new Set(), null, captured);
         assert.equals('wei,wu,player', [start.cityOwner.xiangyang, start.cityOwner.changsha, start.cityOwner.wan].join());
@@ -153,6 +169,24 @@ export function createWorldTableS0Suite(): TestSuite {
             setSavedWorldCities(null);
         }
         assert.equals('xiangyang,wan', playerCityIds('jing').join());
+    });
+
+    suite.test('舊存檔沒有 worldCities：null／undefined／缺欄位都不丟例外，現在城主＝開局表', () => {
+        publishWorldTable(null);
+        const base = JSON.stringify(buildWorldTableView('jing').cityOwner);
+        const owners = JSON.parse(base) as Record<string, string>;
+        assert.equals('player', owners.xiangyang, '開局表：主城歸玩家');
+        assert.equals('dongzhuo', owners.luoyang, '開局表：非玩家城照開局表');
+        const saves: unknown[] = [null, undefined, {}, { xiangyang: undefined }, { xiangyang: null }];
+        for (const saved of saves) {
+            setSavedWorldCities(saved as never);
+            try {
+                assert.equals(base, JSON.stringify(currentWorldTable('jing').cityOwner), `存檔 ${JSON.stringify(saved)} 城主應同開局表`);
+                assert.equals('xiangyang,wan', playerCityIds('jing').join(), `存檔 ${JSON.stringify(saved)} 玩家城`);
+            } finally {
+                setSavedWorldCities(null);
+            }
+        }
     });
 
     suite.test('滅亡勢力的城畫成無主', () => {
@@ -231,7 +265,8 @@ export function createWorldTableS0Suite(): TestSuite {
     });
 
     suite.test('worldTableCityCounts：關著回 undefined，開著含玩家、滅亡勢力不列', () => {
-        assert.isTrue(worldTableCityCounts('jing', []) === undefined, '關著');
+        setWorldTableOnForTest(false);
+        try { assert.isTrue(worldTableCityCounts('jing', []) === undefined, '關著'); } finally { setWorldTableOnForTest(null); }
         withFlag(() => {
             const all = worldTableCityCounts('jing', [])!;
             assert.equals(buildWorldTableView('jing').cityCount.player, all.player);
