@@ -1,0 +1,102 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index afa64bc53..434604c31 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4763,6 +4763,7 @@ export class LobbyScene extends Component {
+             ? Promise.resolve(this._destinyPoolHost)
+             : this._mountPreviewScreenHost('DestinyPoolHost', GACHA_PULL_RESULT_SCREEN_ID, [], false))
+             .then(host => {
++                if (this._openingFlow && !this._isOpeningInProgress()) { host.node.destroy(); return host; }
+                 this._destinyPoolHost = host;
+                 rebuildOnRotate(host, () => { void this._openingPanels?.redrawDestiny().then(() => this._keepOpeningOnTop()); });
+                 return host;
+@@ -6120,10 +6121,13 @@ export class LobbyScene extends Component {
+         const panels = introPanelsFor(services().session.isReworkSave(), (key, zh) => i18n.tr(key, zh));
+         this._intro = new OpeningIntroController(panels, { texts: panels.map((panel) => panel.text), skipLabel: i18n.t('ui.opening.intro.skip') });
+         this._openingFlow = createNewPlayerOpeningFlow();
+-        this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
+-            { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
+-        ], false);
+-        this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
++        // 開場已看完的存檔不掛長卷（沒有未完成的幕）
++        if (this._isNewPlayer || services().session.openingPhase !== null) {
++            this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
++                { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
++            ], false);
++            this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
++        }
+         if (this._isNewPlayer) {
+             this._openingFlow.start();
+             this._recordOpeningPhase();
+@@ -6143,6 +6147,7 @@ export class LobbyScene extends Component {
+         this._onOpeningPhaseAdvanced();
+         // 開場最後一幕結束才把大廳打開（PROG-2-1620）
+         // 開場優先掛載（PROG-2-2223）時大廳可能還沒掛完：先顯示整備提示，交給 start() 掛完後開大廳
++        if (wasInProgress && !this._isOpeningInProgress()) this._disposeOpeningHosts();
+         if (wasInProgress && !this._isOpeningInProgress() && !this._openingUiReady) {
+             this._showLobbyLoadingHint();
+         } else if (wasInProgress && !this._isOpeningInProgress()) {
+@@ -6157,6 +6162,18 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
++    /** 開場只播一次：結束就拆掉開場專用畫面，節點銷毀時借的立繪跟著歸還 */
++    private _disposeOpeningHosts(): void {
++        this.unschedule(this._tickIntro);
++        this._introTickScheduled = false;
++        if (this._showcaseHost) this._releaseShowcaseArt();
++        for (const host of [this._introHost, this._showcaseHost, this._destinyPoolHost, this._youthPickHost]) {
++            if (host?.node?.isValid) host.node.destroy();
++        }
++        this._introHost = this._showcaseHost = this._destinyPoolHost = this._youthPickHost = null;
++        this._destinyPoolHostLoad = null;
++    }
++
+     /** 新玩家開場是否還在某一幕（intro／destiny／showcase）；大廳主畫面在此期間不顯示 */
+     /** 開場、十連會改轉蛋／許願台的呈現；只有舊玩家且不在開場時才停放這些宿主（Issue #2120）。 */
+     private _canRetainFlowHosts(): boolean {
+@@ -6218,6 +6235,7 @@ export class LobbyScene extends Component {
+                 if (!needsOriginPick(services().session.playerOriginId)) { show(); return; }
+                 if (this._originPick?.isOpen) return;
+                 this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
++                    this._originPick?.node?.destroy();
+                     this._originPick = null;
+                     show();
+                 }, message => this._showToast(message));
+diff --git a/tests/OpeningHostsDispose.test.ts b/tests/OpeningHostsDispose.test.ts
+new file mode 100644
+index 000000000..af6dd448b
+--- /dev/null
++++ b/tests/OpeningHostsDispose.test.ts
+@@ -0,0 +1,31 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 開場結束拆掉開場專用宿主（假引擎：只驗銷毀與欄位清空，不代表真 Cocos 記憶體） */
++export function createOpeningHostsDisposeSuite(): TestSuite {
++    const suite = new TestSuite('OpeningHostsDispose');
++
++    suite.test('四個開場宿主都銷毀、欄位清空、停掉長卷計時', () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype) as any;
++        const dead: string[] = [];
++        const host = (name: string) => ({ node: { isValid: true, destroy: () => dead.push(name) } });
++        let unscheduled = 0, released = 0;
++        scene.unschedule = () => { unscheduled++; };
++        scene._releaseShowcaseArt = () => { released++; };
++        scene._tickIntro = () => undefined;
++        scene._introHost = host('intro');
++        scene._showcaseHost = host('showcase');
++        scene._destinyPoolHost = host('destiny');
++        scene._youthPickHost = host('youth');
++        scene._destinyPoolHostLoad = Promise.resolve();
++        scene._disposeOpeningHosts();
++        assert.equals(dead.join(), 'intro,showcase,destiny,youth');
++        assert.equals(released, 1);
++        assert.equals(unscheduled, 1);
++        assert.isTrue(!scene._introHost && !scene._showcaseHost && !scene._destinyPoolHost && !scene._youthPickHost && !scene._destinyPoolHostLoad);
++        scene._disposeOpeningHosts(); // 再呼叫一次不出錯
++        assert.equals(dead.length, 4);
++    });
++
++    return suite;
++}
