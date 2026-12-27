@@ -337,7 +337,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
-import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -4783,6 +4783,11 @@ export class LobbyScene extends Component {
             hireFemale: () => this._hireMercenaryFrom(services().session.femalePoolStatus(this._generals, Date.now()).ids),
             lookup: (key, ...args) => services().i18n.t(key, ...args),
             swornPartnerName: (state) => this._swornPartnerNameOf(state.generalId),
+            wineRefusal: (generalId) => {
+                const why = services().session.wineRefusal(generalId);
+                if (!why) return null;
+                return why === 'household' ? services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : services().i18n.tr(GUEST_WINE_KEY, GUEST_WINE_TEXT);
+            },
         });
         const rowBindings = Array.from({ length: MERC_PANEL_MAX_ROWS }, (_, i) => ({
             buttonId: `btnMercRow${i}`,
@@ -5534,7 +5539,7 @@ export class LobbyScene extends Component {
             } else if (name) {
                 // 結果已寫入名冊與存檔；儀式只是演出，可點擊略過（PROG-2-10201）
                 this._refreshMercenaryPanel();
-                await this._playOathRitual(name, this._swornPartnerNameOf(generalId));
+                await this._playOathRitual(name, this._swornPartnerNameOf(generalId), !!generalId && !services().session.wineRefusal(generalId));
                 services().event.emit('SHOW_TOAST', { message: this._oathText('bondedLine', name), duration: 3 });
             }
         } catch (error) {
@@ -5616,8 +5621,8 @@ export class LobbyScene extends Component {
         });
     }
 
-    private async _playOathRitual(generalName: string, partnerName: string | null): Promise<void> {
-        const steps: OathRitualStep[] = buildOathRitual(generalName, partnerName, (k, ...a) => services().i18n.t(k, ...a));
+    private async _playOathRitual(generalName: string, partnerName: string | null, withWine: boolean): Promise<void> {
+        const steps: OathRitualStep[] = buildOathRitual(generalName, partnerName, (k, ...a) => services().i18n.t(k, ...a), withWine);
         await this._playRitualSteps(this._oathText('ritualTitle'), steps);
     }
 
