@@ -49,6 +49,9 @@ export function createCaptiveJoinedClearsSuite(): TestSuite {
         });
         suite.test(`${where}：聯姻`, async () => {
             const s = await held(captive('w', '女'), where);
+            // 成親要有成年當家
+            s.enrollGenerals([captive('head')]);
+            (s as unknown as { _leadGeneralId: string })._leadGeneralId = 'head';
             assert.isTrue(s.enrollSpouse(captive('w', '女')).ok, '前提：納為配偶');
             cleared(s, 'w');
         });
