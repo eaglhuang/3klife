@@ -171,7 +171,7 @@ import { playRingAct, type RingActHandle } from './LifeRingAct';
 import { openRingReply } from './LifeRingReply';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
-import { RING_MAX, type RingActionId } from '../LifeRingMenuModel';
+import { RING_MAX, ringZoomedHeads, type RingActionId } from '../LifeRingMenuModel';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { LifeStreetActPlayer, type StreetActHost } from './LifeStreetActPlayer';
 import { ACT_FIRST_WAIT_SEC, ACT_GAP_MAX_SEC, ACT_GAP_MIN_SEC, ACT_QA_GAP_SEC, actQaOf, pickActPair, pickActScript } from '../LifeStreetActTrigger';
@@ -2929,6 +2929,7 @@ export class LifeProtoScene extends Component {
         const heads: { x: number; y: number; r: number }[] = [];
         for (const a of this.actors) {
             if (a === target || !a.view.root.active) continue;
+            a.view.root.setPosition(a.walker.x, a.walker.y, 0); // 避讓照走位現況，不吃上一幀的節點位置
             const f = this.ringFigure(a);
             const p = this.toRingSpace(a.view.root.parent!, a.view.root.position.x, a.view.root.position.y + f.headY);
             heads.push({ x: p.x, y: p.y, r: f.headR * (this.worldNode.scale?.x || 1) });
@@ -2942,7 +2943,9 @@ export class LifeProtoScene extends Component {
             const p = this.toRingSpace(this.worldNode, c.x, c.y);
             heads.push({ x: p.x, y: p.y, r: c.r * (this.worldNode.scale?.x || 1) });
         }
-        return heads;
+        const f = this.ringFigure(target);
+        const center = this.toRingSpace(target.view.root.parent!, target.view.root.position.x, target.view.root.position.y + f.headY);
+        return ringZoomedHeads(heads, center, 1 + RING_ZOOM);
     }
 
     /** 選單範圍內（頭周圍一圈）的泡泡先收起：被點的人一定收，旁人的泡泡只收落在範圍內的；路人的泡泡同樣規則 */
@@ -6392,10 +6395,10 @@ export class LifeProtoScene extends Component {
         for (const a of this.actors) {
             if (!a.view.root.active || a.sceneId !== STREET_SCENE_ID || this.streetOverflow.has(a.id)) continue;
             const chatting = !!chat && (a.id === chat.aId || a.id === chat.bId);
-            const held = !a.arrived || a === this.grabbedActor || a === this.escortActor || a === this.workActing
+            const held = !a.arrived || !!this.ring || a === this.grabbedActor || a === this.escortActor || a === this.workActing
                 || this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id) || (!chatting && hasLifeBubble(a.view.root));
             if (a.arrived) directed[a.id] = true;
-            const stopped = this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
+            const stopped = !!this.ring || this.ringHeld(a.id) || !!this.greeting[a.id] || !!this.storyHold[a.id] || a === this.workActing || this.inAmbientMini(a.id) || this.streetActs.isActing(a.id);
             people.push({ id: a.id, walker: a.walker, held, stopped });
         }
         const field = this.motionField();

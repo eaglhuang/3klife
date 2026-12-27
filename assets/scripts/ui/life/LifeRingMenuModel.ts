@@ -138,6 +138,11 @@ export function ringLayout(i: RingInput): RingLayout {
     return { d, buttons };
 }
 
+/** 選單開啟後鏡頭以本人頭為中心推近：旁人的頭先換成推近後的位置再避讓 */
+export function ringZoomedHeads(heads: readonly RingCircle[], center: RingPoint, zoom: number): RingCircle[] {
+    return heads.map((h) => ({ x: center.x + (h.x - center.x) * zoom, y: center.y + (h.y - center.y) * zoom, r: h.r * zoom }));
+}
+
 export interface RingNeighbor extends RingCircle { id: string }
 export interface RingShift { id: string; dx: number; dy: number }
 
