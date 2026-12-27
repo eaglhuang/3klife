@@ -1,0 +1,13 @@
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 6e0b3addc..b36b9731f 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -28,2 +28,3 @@ import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+ import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
++import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
+ import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
+@@ -452,3 +453,3 @@ export class ServiceLoader {
+     private wireCloudSave(): void {
+-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots()));
++        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {

@@ -1,0 +1,222 @@
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 4dbbdea70..83790b0c3 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -79,2 +79,4 @@ export class CloudSaveSync {
+         for (const root of this.heldBackRoots()) {
++            // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
++            if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 73c0ec72e..c42f07002 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1174,2 +1174,4 @@ export class GameSession implements AcademyRecordPort {
+     private _lastBattleClaimId: string | null = null;
++    /** 存檔標記 firstYearRework：認出一次就記住，六少年畢業、名冊變了也不掉回舊流程 */
++    private _firstYearRework = false;
+     private _lastBattleSnapshots: BattleSnapshot[] = [];
+@@ -2591,3 +2593,3 @@ export class GameSession implements AcademyRecordPort {
+         // 第一年新流程的六少年只是投靠的孩子，不登記義子
+-        if (isSixYouthRoster(this._roster.getAll())) return;
++        if (this._firstYearRework || isSixYouthRoster(this._roster.getAll())) return;
+         for (const general of this._roster.getAll()) {
+@@ -5406,2 +5408,3 @@ export class GameSession implements AcademyRecordPort {
+         this._lastBattleClaimId = null;
++        this._firstYearRework = false;
+         this._governance = [];
+@@ -5490,4 +5493,7 @@ export class GameSession implements AcademyRecordPort {
+         if (!isFirstYearReworkOn()) return false;
++        if (this._firstYearRework) return true;
+         const roster = this._roster.getAll();
+-        return roster.length === 0 || isSixYouthRoster(roster);
++        if (roster.length === 0) return true; // 開場中途還看不出來，先不記
++        this._firstYearRework = isSixYouthRoster(roster);
++        return this._firstYearRework;
+     }
+@@ -12117,4 +12123,4 @@ export class GameSession implements AcademyRecordPort {
+     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
+-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
++    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
++        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
+@@ -12150,2 +12156,4 @@ export class GameSession implements AcademyRecordPort {
+         if (this._lastBattleClaimId !== null && battleResumeEnabled()) fields.lastBattleClaimId = this._lastBattleClaimId;
++        this.isReworkSave(); // 順便認一次，存檔時就帶上標記
++        if (this._firstYearRework) fields.firstYearRework = true;
+         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
+@@ -12401,2 +12409,3 @@ export class GameSession implements AcademyRecordPort {
+         this._lastBattleClaimId = typeof snapshot.lastBattleClaimId === 'string' ? snapshot.lastBattleClaimId : null;
++        this._firstYearRework = snapshot.firstYearRework === true;
+         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 5acc5cefe..c5e270bb2 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -27,2 +27,3 @@ import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
+ import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
++import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
+ import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
+@@ -451,3 +452,3 @@ export class ServiceLoader {
+     private wireCloudSave(): void {
+-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
++        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots()));
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 8d7d93faf..3fc217c53 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -351,2 +351,4 @@ export interface PlayerSaveSnapshot {
+     lastBattleClaimId?: string;
++    /** 這份存檔走新版第一年流程；只寫 true，沒有就照名冊判斷 */
++    firstYearRework?: boolean;
+     /** 世家系統解鎖旗標（PM 暫定）：第一位子嗣誕生後寫入；只寫 true；舊檔沒有時為未解鎖 */
+@@ -826,3 +828,3 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
+-    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, familySystemUnlocked: true,
++    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
+     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
+@@ -1038,2 +1040,3 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(typeof snapshot.lastBattleClaimId === 'string' ? { lastBattleClaimId: snapshot.lastBattleClaimId } : {}),
++        ...(snapshot.firstYearRework === true ? { firstYearRework: true } : {}),
+         ...(snapshot.familySystemUnlocked === true ? { familySystemUnlocked: true } : {}),
+diff --git a/assets/scripts/core/systems/FirstYearSaveHeldBack.ts b/assets/scripts/core/systems/FirstYearSaveHeldBack.ts
+new file mode 100644
+index 000000000..f17e8e2ce
+--- /dev/null
++++ b/assets/scripts/core/systems/FirstYearSaveHeldBack.ts
+@@ -0,0 +1,9 @@
++/**
++ * 「新版第一年存檔」標記在同步伺服器認得它之前只留本機、不上傳。
++ * 舊版白名單遇到 409 衝突不會拆欄，整批本機變更會被伺服器版本蓋掉。
++ *
++ * 拿掉的條件：正式同步伺服器已部署含 `firstYearRework`（boolean）的白名單
++ * （server/schema/sync06-patch-whitelist.ts）。拿掉的方法：把陣列清空，
++ * 或刪掉本檔與 ServiceLoader.wireCloudSave 裡的引用。
++ */
++export const FIRST_YEAR_SAVE_HELD_BACK_ROOTS: readonly string[] = Object.freeze(['firstYearRework']);
+diff --git a/tests/FirstYearSaveFlag.test.ts b/tests/FirstYearSaveFlag.test.ts
+new file mode 100644
+index 000000000..b03d2e6d8
+--- /dev/null
++++ b/tests/FirstYearSaveFlag.test.ts
+@@ -0,0 +1,76 @@
++/**
++ * FirstYearSaveFlag.test.ts — 存檔標記 firstYearRework：認一次就記住、舊檔照原判斷、伺服器認得前不上傳
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { CloudSaveSync } from '../assets/scripts/core/managers/CloudSaveSync';
++import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/FirstYearSaveHeldBack';
++
++/** 六少年畢業後的樣子：名冊裡沒有「待入學」的少年了 */
++const graduated = (snapshot: any) => ({
++    ...snapshot,
++    roster: snapshot.roster.map((g: any) => ({ ...g, hiddenFlags: [] })),
++});
++
++export function createFirstYearSaveFlagSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearSaveFlag');
++
++    suite.test('新版開局的存檔帶標記；少年畢業、讀回後仍算新版', () => withFlag(true, async () => {
++        const session = await newGame();
++        const saved = session.createSnapshot();
++        assert.equals(true, saved.firstYearRework);
++        await session.applySnapshot(graduated(saved));
++        assert.isTrue(session.isReworkSave());
++        assert.equals(true, session.createSnapshot().firstYearRework);
++    }));
++
++    suite.test('沒有標記的舊檔照原判斷：名冊看得出來就補記，看不出來就是舊流程', () => withFlag(true, async () => {
++        const session = await newGame();
++        const { firstYearRework: _drop, ...old } = session.createSnapshot();
++        await session.applySnapshot(old);
++        assert.isTrue(session.isReworkSave());
++        await session.applySnapshot(graduated(old));
++        assert.isFalse(session.isReworkSave());
++        assert.equals(undefined, session.createSnapshot().firstYearRework);
++    }));
++
++    suite.test('只認布林 true；總開關關掉時不作用但標記留著', async () => {
++        let saved: any;
++        await withFlag(true, async () => { saved = (await newGame()).createSnapshot(); });
++        await withFlag(true, async () => {
++            const session = await newGame();
++            await session.applySnapshot(graduated({ ...saved, firstYearRework: 'yes' }));
++            assert.isFalse(session.isReworkSave());
++        });
++        await withFlag(false, async () => {
++            const session = await newGame();
++            await session.applySnapshot(saved);
++            assert.isFalse(session.isReworkSave());
++            assert.equals(true, session.createSnapshot().firstYearRework);
++        });
++    });
++
++    suite.test('同步伺服器認得前，標記不上傳', () => {
++        assert.isTrue(FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes('firstYearRework'));
++        const loader = readFileSync(join(__dirname, '../assets/scripts/core/managers/ServiceLoader.ts'), 'utf8');
++        assert.contains(loader, 'unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, ');
++    });
++
++    suite.test('雲端衝突：同一局才把本機標記補回，別局的舊檔不貼', async () => {
++        const merged = async (serverGame: string) => {
++            let applied: any;
++            const sync = { setHeldBackRoots: () => undefined, syncDelta: async () => ({ status: 'skipped' }), syncFull: async () => ({ status: 'skipped' }) };
++            const session = { applySnapshot: async (s: any) => { applied = s; } };
++            const cloud = new CloudSaveSync(sync as never, session as never, () => undefined, () => FIRST_YEAR_SAVE_HELD_BACK_ROOTS);
++            (cloud as any).lastLocal = { npcPlayerId: 'npc-a', firstYearRework: true };
++            await cloud.onConflictResolved({ status: 'server-wins', snapshot: { npcPlayerId: serverGame } } as never);
++            return applied;
++        };
++        assert.equals(true, (await merged('npc-a')).firstYearRework);
++        assert.equals(undefined, (await merged('npc-b')).firstYearRework);
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index 364154191..2534e3b3f 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -142,3 +142,3 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+ 
+-    suite.test('開關開：存讀檔後仍成立；存檔欄位沒有比舊開局多', () => withFlag(true, async () => {
++    suite.test('開關開：存讀檔後仍成立；存檔欄位只比舊開局多一個新版標記', () => withFlag(true, async () => {
+         const save = new PlayerSaveService(new MemoryStorageAdapter());
+@@ -157,3 +157,3 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+         const oldKeys = new Set(Object.keys(old.createSnapshot()));
+-        same(reworkKeys.filter((k) => !oldKeys.has(k)), []);
++        same(reworkKeys.filter((k) => !oldKeys.has(k)), ['firstYearRework']);
+         // 驗收時拿掉網址參數再讀：六少年不會被當成舊檔補登義子
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index 5d3df9b09..b5dbdc72c 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -27,2 +27,3 @@ import { guardEconomySlice } from '../assets/scripts/core/economy/EconomySaveGua
+ import { SYNC_PATCH_ROOT_KEYS } from '../server/schema/sync06-patch-whitelist';
++import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/FirstYearSaveHeldBack';
+ 
+@@ -269,3 +270,4 @@ export function createSaveCompatTotalSuite(): TestSuite {
+     suite.test('交叉檢查：sync06 白名單 = PlayerSaveSnapshot 頂層欄位；讀回端有處理的欄位都在白名單內', () => {
+-        const iface = [...new Set(snapshotInterfaceKeys())].sort();
++        // 暫緩上傳的欄位還沒進伺服器白名單
++        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)).sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+diff --git a/tests/ServerSchemaSync06.test.ts b/tests/ServerSchemaSync06.test.ts
+index a89321a09..4711082e4 100644
+--- a/tests/ServerSchemaSync06.test.ts
++++ b/tests/ServerSchemaSync06.test.ts
+@@ -11,2 +11,3 @@ import { assert, TestSuite } from './TestRunner';
+ import { SYNC_PATCH_ROOT_KEYS, validateSyncFullSaveKeys, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
++import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/FirstYearSaveHeldBack';
+ import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
+@@ -36,3 +37,4 @@ export function createServerSchemaSync06Suite(): TestSuite {
+     suite.test('白名單與客戶端 PlayerSaveSnapshot 頂層欄位完全相同', () => {
+-        const client = clientSnapshotKeys().sort();
++        // 暫緩上傳的欄位還沒進伺服器白名單；白名單加了它，清單要一起清掉
++        const client = clientSnapshotKeys().filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)).sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
