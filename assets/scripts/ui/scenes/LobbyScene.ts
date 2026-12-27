@@ -46,6 +46,7 @@ import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
 import { seasonPlateCard } from '../core/SeasonPlateCardModel';
+import { mountSeasonPlateHit } from '../core/SeasonPlateHit';
 import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
 import { nationDef } from '../../core/systems/RivalNations';
 import type { SkinSlot } from '../core/UISpecTypes';
@@ -262,6 +263,7 @@ import { HallBoardPanelController } from '../core/HallBoardPanelController';
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
+import type { ZhTr } from '../../shared/ZhTr';
 import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
@@ -3354,7 +3356,7 @@ export class LobbyScene extends Component {
         const view = buildLobbyCityHubView({
             ...cityHubCityInput(this._cityHubCityProfiles(), session.playerHallMapSeat, this._cityHubCityId),
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
-            officerRank: officerDisplayOf(session.officerState).rankName,
+            officerRank: officerDisplayOf(session.officerState, null, this._zhTr).rankName,
             gold: wallet.gold,
             gems: wallet.gems,
             silver: session.silverLedger.silverBalance(),
@@ -7164,7 +7166,8 @@ export class LobbyScene extends Component {
     private _bindSeasonPlate(hall: Node): void {
         const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
         if (!plate) return;
-        plate.on(Node.EventType.TOUCH_END, () => {
+        const hit = mountSeasonPlateHit(plate);
+        hit?.on(Node.EventType.TOUCH_END, () => {
             const session = services().session;
             this._eventModals.seasonCard(seasonPlateCard({
                 time: session.gameTime, countdown: session.countdown, travel: session.travel,
@@ -7173,6 +7176,8 @@ export class LobbyScene extends Component {
         });
     }
 
+    private readonly _zhTr: ZhTr = (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args);
+
     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
     private _refreshLobbyHallTopbar(): void {
         if (!this._lobbyHall) return;
@@ -7180,7 +7185,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將');
-        const rankName = officerDisplayOf(session.officerState).rankName || '鄉里義士';
+        const rankName = officerDisplayOf(session.officerState, null, this._zhTr).rankName || this._zhTr('ui.officer.tier_1.title', '鄉里義士');
         const hour = new Date().getHours();
         const isNight = this._hallThemeConfig
             ? resolveHallSceneTheme({ seasonIndex: session.gameTime.currentSeason, hour }, this._hallThemeConfig).daypart === 'night'
@@ -7194,9 +7199,9 @@ export class LobbyScene extends Component {
             gems: shown('gems', wallet.gems),
             food: shown('grain', session.military.food),
             troops: shown('troops', session.military.cityTroops),
-            officerSubtitle: `官職 ${rankName} · 主將 ${leadName}`,
+            officerSubtitle: this._zhTr('ui.lobby.officer.lead_line', '官職 {0} · 主將 {1}', rankName, leadName),
             portraitLeadName: leadName,
-            portraitOfficerLine: `官職 ${rankName} · ${this._academyText('world.nation.player', '我軍')}`,
+            portraitOfficerLine: this._zhTr('ui.lobby.officer.faction_line', '官職 {0} · {1}', rankName, this._academyText('world.nation.player', '我軍')),
             factionName: this._academyText('world.nation.player', '我軍'),
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
@@ -7872,7 +7877,7 @@ export class LobbyScene extends Component {
         const pending = pendingRivalProposal(services().session.rivals);
         if (!pending) return false;
         this._eventModals.proposal(
-            rivalProposalCard(notice, pending, (key, zhTW) => services().i18n.tr(key, zhTW)),
+            rivalProposalCard(pending, this._zhTr),
             () => pendingRivalProposal(services().session.rivals)?.nationId === pending.nationId,
             () => { this._openRivalDiplomacy(); },
         );
@@ -9123,7 +9128,7 @@ export class LobbyScene extends Component {
                 sinceTimestamp: seasonJournalStamp(advance.previous.currentYear, advance.previous.currentSeason),
                 mind,
                 mindSinceSeason: advance.previous.totalSeasonsElapsed,
-                promotion: nowTier > before.tier ? { rankName: officerDisplayOf(session.officerState).rankName || '', generalId: session.leadGeneralId ?? undefined } : null,
+                promotion: nowTier > before.tier ? { rankName: officerDisplayOf(session.officerState, null, this._zhTr).rankName || '', generalId: session.leadGeneralId ?? undefined } : null,
                 recruits: after.filter((g) => !beforeIds.has(g.id) && isAdult(g)).map((g) => ({ id: g.id, name: g.name })),
                 nameOf: (id) => names.get(id),
             }, this._seasonNewsRules);
@@ -9213,7 +9218,7 @@ export class LobbyScene extends Component {
         const recruits = session.roster
             .filter((g) => !had.has(g.id) && g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
             .map((g) => ({ kind: 'recruit' as const, generalId: g.id, name: g.name }));
-        const rank = session.officerState.currentTier > before.tier ? officerDisplayOf(session.officerState).rankName : '';
+        const rank = session.officerState.currentTier > before.tier ? officerDisplayOf(session.officerState, null, this._zhTr).rankName : '';
         return rank ? [{ kind: 'promotion', generalId: session.leadGeneralId ?? undefined, name: rank }, ...recruits] : recruits;
     }
 
