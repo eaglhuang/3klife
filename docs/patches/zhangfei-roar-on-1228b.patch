@@ -1,0 +1,56 @@
+diff --git a/assets/scripts/battle/shared/DeputyAutoCast.ts b/assets/scripts/battle/shared/DeputyAutoCast.ts
+index 0666a2f2c..2afcaad06 100644
+--- a/assets/scripts/battle/shared/DeputyAutoCast.ts
++++ b/assets/scripts/battle/shared/DeputyAutoCast.ts
+@@ -40,10 +40,10 @@ export interface DeputyAutoCastContext {
+ 
+ /**
+  * 副將的張飛怒吼改成「敵兵進到我方本陣前兩排才放」（docs/reports/zhang-fei-deputy-proposal.md）。
+- * 預設關：等使用者點頭（它改到「副將依個性自動放一次」）。
++ * 使用者已選定（總PM 1250）：仍自動放一次、威力照舊，只改時機。
+  */
+ export const DEPUTY_ROAR_HOLD = {
+-    enabled: false,
++    enabled: true,
+     skillId: 'zhang-fei-roar',
+     /** 我方本陣是第 0 排；敵兵走到這一排（含）以內才放 */
+     enemyMaxDepth: 1,
+diff --git a/tests/DeputyRoarHold.test.ts b/tests/DeputyRoarHold.test.ts
+index f389f3a6a..bae20769b 100644
+--- a/tests/DeputyRoarHold.test.ts
++++ b/tests/DeputyRoarHold.test.ts
+@@ -1,23 +1,22 @@
+-// 副將怒吼時機（開關預設關）
++// 副將怒吼時機（敵兵進到本陣前兩排才放）
+ import { TestSuite, assert } from './TestRunner';
+ import { DEPUTY_ROAR_HOLD, holdDeputyUltimate } from '../assets/scripts/battle/shared/DeputyAutoCast';
+ 
+ export function createDeputyRoarHoldSuite(): TestSuite {
+     const suite = new TestSuite('DeputyRoarHold');
+ 
+-    suite.test('預設關：照舊不扣', () => {
+-        assert.isFalse(DEPUTY_ROAR_HOLD.enabled);
+-        assert.isFalse(holdDeputyUltimate('zhang-fei-roar', [7]));
++    suite.test('預設開；關掉就照舊不扣', () => {
++        assert.isTrue(DEPUTY_ROAR_HOLD.enabled);
++        DEPUTY_ROAR_HOLD.enabled = false;
++        try { assert.isFalse(holdDeputyUltimate('zhang-fei-roar', [7])); }
++        finally { DEPUTY_ROAR_HOLD.enabled = true; }
+     });
+ 
+-    suite.test('打開：敵兵進到前兩排才放，別的招不受影響', () => {
+-        DEPUTY_ROAR_HOLD.enabled = true;
+-        try {
+-            assert.isTrue(holdDeputyUltimate('zhang-fei-roar', [7, 2]));
+-            assert.isTrue(holdDeputyUltimate('zhang-fei-roar', []));
+-            assert.isFalse(holdDeputyUltimate('zhang-fei-roar', [7, 1]));
+-            assert.isFalse(holdDeputyUltimate('other-skill', [7]));
+-        } finally { DEPUTY_ROAR_HOLD.enabled = false; }
++    suite.test('開著：敵兵進到前兩排才放，別的招不受影響', () => {
++        assert.isTrue(holdDeputyUltimate('zhang-fei-roar', [7, 2]));
++        assert.isTrue(holdDeputyUltimate('zhang-fei-roar', []));
++        assert.isFalse(holdDeputyUltimate('zhang-fei-roar', [7, 1]));
++        assert.isFalse(holdDeputyUltimate('other-skill', [7]));
+     });
+ 
+     return suite;
