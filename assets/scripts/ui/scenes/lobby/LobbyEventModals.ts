@@ -21,6 +21,7 @@ import type { RewardScreen } from '../../core/RewardScreen';
 import { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
 import { DomesticOutcomeView } from '../../components/DomesticOutcomeView';
 import { EventModalView } from '../../components/EventModalView';
+import type { EventModalModel } from '../../core/SeasonEventModalModel';
 
 /** A tab switched away reports a huge delta; do not count it as time the modal was missing */
 const MAX_TICK_MS = 500;
@@ -118,6 +119,25 @@ export class LobbyEventModals {
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', error);
         }
+    }
+
+    /** 他國提議小卡：第一顆鈕「前往」才呼叫 go；輪到它時提議已回覆就不出 */
+    public proposal(model: EventModalModel, stillPending: () => boolean, go: () => void): void {
+        if (this._disposed) return;
+        const surface = new EventModalView(() => this._ctx.node(), {
+            rootName: 'RivalProposalHost',
+            optionNames: ['btnProposalGo', 'btnProposalLater'],
+            skins: new UISkinResolver(),
+            raise: (root) => this._ctx.bringNodeToFront(root),
+        });
+        const job: EventModalJob = {
+            present: () => (stillPending()
+                ? surface.show(model).then((picked) => { if (picked === 0) go(); })
+                : Promise.resolve()),
+            isShowing: () => surface.active,
+            cancel: () => { surface.dismiss(); },
+        };
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
     }
 
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */

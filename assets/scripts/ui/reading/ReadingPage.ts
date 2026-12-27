@@ -8,7 +8,7 @@ import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { mountUiButton } from '../kit/UiButton';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiWrite, type UiScroll } from '../kit/UiKitNodes';
 import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
-import { READING, readingLayout, readingRowBox, type ReadingBox, type ReadingButton, type ReadingData } from './ReadingPageModel';
+import { READING, readingLayout, readingRowBox, type ReadingBox, type ReadingButton, type ReadingData, readingViewHeight } from './ReadingPageModel';
 
 export interface ReadingPageOptions {
     /** 彈窗鍵，同鍵只開一個 */
@@ -104,8 +104,9 @@ export function mountReadingPage(parent: Node, options: ReadingPageOptions): Rea
             const list = uiScroll(body!, `Column_${column.id}`);
             const holder = uiNode(list.content, 'Rows');
             const used = fill(holder, column.rows, box.w);
-            uiScrollSize(list, box, used);
-            const offset = Math.min(scroll.get(column.id) ?? 0, Math.max(0, used - box.h));
+            const h = readingViewHeight(column.rows.map((row) => readingRowBox(row, box.w, uiPx(1)).height), box.h);
+            uiScrollSize(list, { ...box, y: box.y + (box.h - h) / 2, h }, used);
+            const offset = Math.min(scroll.get(column.id) ?? 0, Math.max(0, used - h));
             if (offset > 0) list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
             return { id: column.id, list };
         });

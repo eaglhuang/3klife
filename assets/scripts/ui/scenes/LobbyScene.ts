@@ -98,6 +98,9 @@ import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+import { rivalProposalCard } from '../core/RivalProposalCardModel';
 import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
 import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
 import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
@@ -2011,7 +2014,9 @@ export class LobbyScene extends Component {
                 const session = services().session;
                 const translate = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
                 // 雙卡結算（SPI-12，PROG-2-2084）：大廳換季時陣亡名將的英靈卡與虎符細項接在虎符提示後
-                for (const message of [...session.consumeRivalNotices(), ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
+                // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
+                const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
+                for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 }
             }),
@@ -7806,6 +7811,18 @@ export class LobbyScene extends Component {
     /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交新畫面 */
     public previewRivalDiplomacy(): void {
         this._openRivalDiplomacy();
+    }
+
+    private _offerRivalProposal(notice: string): boolean {
+        if (!notice.endsWith(PROPOSAL_REPLY_HINT)) return false;
+        const pending = pendingRivalProposal(services().session.rivals);
+        if (!pending) return false;
+        this._eventModals.proposal(
+            rivalProposalCard(notice, pending, (key, zhTW) => services().i18n.tr(key, zhTW)),
+            () => pendingRivalProposal(services().session.rivals)?.nationId === pending.nationId,
+            () => { this._openRivalDiplomacy(); },
+        );
+        return true;
     }
 
     private _openRivalDiplomacy(): void {
