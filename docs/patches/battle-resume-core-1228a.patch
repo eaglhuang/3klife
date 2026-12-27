@@ -167,13 +167,38 @@ index 000000000..4e0671e73
 +  "userData": {}
 +}
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 721c6c57d..a1dd1e0a2 100644
+index 2453ef69e..84110573f 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -4146,6 +4146,11 @@ export class GameSession implements AcademyRecordPort {
+@@ -293,6 +293,7 @@ import type { HallTaskIntelInput } from '../systems/HallTaskIntel';
+ import { estimateSortiePower } from '../systems/SortiePrediction';
+ import { withCareerEp } from '../systems/CareerEp';
+ import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
++import { battleSeedOf } from '../systems/BattleResume';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+ import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
+@@ -1168,7 +1169,7 @@ export class GameSession implements AcademyRecordPort {
+     private _clock = new GameClock();
+     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
+     private _battleSerial = 0;
+-    /** 最近結算過的戰鬥識別碼：擋同一場重複入帳（戰鬥不能中途存檔續打，不需要進存檔） */
++    /** 最近結算過的戰鬥識別碼：擋同一場重複入帳；跟結算一起進存檔，讓中途暫存不能把打完的場再接回來 */
+     private _lastBattleClaimId: string | null = null;
+     private _lastBattleSnapshots: BattleSnapshot[] = [];
+     /** 動態關係表（KIN-10）：目前只在記憶體中，存檔欄位另卡接線 */
+@@ -4257,6 +4258,19 @@ export class GameSession implements AcademyRecordPort {
          return this._seeded.snapshot().state;
      }
  
++    /** 最近結算過的戰鬥編號（讀中途暫存時比對） */
++    public get lastBattleClaimId(): string | null { return this._lastBattleClaimId; }
++
++    /** 新一場的掉寶種子：開戰準備時取；battleClaimId＝`battle-${種子}`。不推進亂數 */
++    public nextBattleSeed(): number {
++        return battleSeedOf(this._seeded.snapshot().state, this.clanUuid, this._lastBattleClaimId);
++    }
++
 +    /** 戰鬥中途暫存重播用：把存檔亂數源撥回指定狀態（狀態值與 omenSeed 同一個） */
 +    public restoreRandomState(state: number): void {
 +        this._seeded.restore({ algorithm: 'mulberry32-v1', state });
@@ -182,7 +207,15 @@ index 721c6c57d..a1dd1e0a2 100644
      /** 出生紀錄以子嗣 UID 去重並複製；結緣確認流程會在此之後呼叫既有 save。 */
      public recordBreedingBirth(record: BreedingBirthRecord): void {
          this._breedingBirthRecords = normalizeBreedingBirthRecords([...this._breedingBirthRecords, record]);
-@@ -6567,6 +6572,10 @@ export class GameSession implements AcademyRecordPort {
+@@ -5388,6 +5402,7 @@ export class GameSession implements AcademyRecordPort {
+         this._sandtableMarkerTerritories = [];
+         this._sandtableUnlockHistory = [];
+         this._startingTalisman = null;
++        this._lastBattleClaimId = null;
+         this._governance = [];
+         this._autoGovernance = false;
+         this._magistrateUid = null;
+@@ -6820,6 +6835,10 @@ export class GameSession implements AcademyRecordPort {
       * 只在戰場真正開局時呼叫一次；預覽出征編制不呼叫，避免吃掉折扣。
       * 暫定：標記只存在記憶體，讀檔後不保留（規格未定，之後若要保留再進存檔）。
       */
@@ -193,18 +226,93 @@ index 721c6c57d..a1dd1e0a2 100644
      public consumeTallyFoodDiscount(): boolean {
          const armed = this._tallyFoodDiscountArmed;
          this._tallyFoodDiscountArmed = false;
+@@ -11297,14 +11316,12 @@ export class GameSession implements AcademyRecordPort {
+             // 主將不在名冊（或是試用傭兵）時，副將扣掉的精力仍要寫回
+             const supportSpent = Object.keys(options.vitalityAfterBattle ?? {}).some((id) => !deployedIds.includes(id));
+             if (supportSpent) this._roster.replaceAll(settlement.roster);
+-            if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged) && this._autoSave && this._save) {
+-                await this.save();
+-            }
+             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
+             const early = this._applySortieCost(result, options, freeRetry);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+-            if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
++            // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
++            if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
+             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+         }
+         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
+@@ -12056,8 +12073,8 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
+-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
++    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
++        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
+         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
+         fields.cityEconomy = { ...this._cityEconomy };
+@@ -12088,6 +12105,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._offlineInteractionLog.length > 0) fields.offlineInteractionLog = this._offlineInteractionLog.slice();
+         if (this._sandtableUnlockHistory.length > 0) fields.sandtableUnlockHistory = [...this._sandtableUnlockHistory];
+         if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
++        if (this._lastBattleClaimId !== null) fields.lastBattleClaimId = this._lastBattleClaimId;
+         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
+         if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;
+         if (!isAmiTutorSaveEmpty(this._amiTutor)) fields.amiTutor = { ...this._amiTutor };
+@@ -12338,6 +12356,7 @@ export class GameSession implements AcademyRecordPort {
+         this._setAcademyRecord(academyRecord);
+         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
+         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
++        this._lastBattleClaimId = typeof snapshot.lastBattleClaimId === 'string' ? snapshot.lastBattleClaimId : null;
+         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
+         this._settleAcademyVitals();
+         this._reconcileStarterAdoptees();
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 90d1a9710..8d7d93faf 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -347,6 +347,8 @@ export interface PlayerSaveSnapshot {
+     sandtableUnlockHistory?: SandtableStageId[];
+     /** 英靈夢回教學戰產出的初始虎符（OPEN-13）：只在教學戰完成後寫入一次；舊檔沒有時為空；版號不升 */
+     startingTalisman?: StartingSpiritTalisman;
++    /** 最近結算過的戰鬥編號（戰鬥中途暫存）：結算過才寫入；舊檔沒有時為空；版號不升 */
++    lastBattleClaimId?: string;
+     /** 世家系統解鎖旗標（PM 暫定）：第一位子嗣誕生後寫入；只寫 true；舊檔沒有時為未解鎖 */
+     familySystemUnlocked?: boolean;
+     /** 結緣媒人首次紅娘叩門完成旗標（PROG-2-9613）：開場教學後首次換季完成後寫入，讀檔不重複 */
+@@ -822,7 +824,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, territoryUpgradePending: true, farewellLetters: true,
+     loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
+     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
+-    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, familySystemUnlocked: true,
++    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, familySystemUnlocked: true,
+     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
+     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
+     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
+@@ -1033,6 +1035,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(snapshot.offlineInteractionLog !== undefined ? { offlineInteractionLog: normalizeOfflineInteractionLog(snapshot.offlineInteractionLog) } : {}),
+         ...(snapshot.sandtableUnlockHistory !== undefined ? { sandtableUnlockHistory: normalizeUnlockHistory(snapshot.sandtableUnlockHistory) } : {}),
+         ...(normalizeStartingTalisman(snapshot.startingTalisman) !== null ? { startingTalisman: normalizeStartingTalisman(snapshot.startingTalisman)! } : {}),
++        ...(typeof snapshot.lastBattleClaimId === 'string' ? { lastBattleClaimId: snapshot.lastBattleClaimId } : {}),
+         ...(snapshot.familySystemUnlocked === true ? { familySystemUnlocked: true } : {}),
+         ...(snapshot.matchmakerFirstVisitDone === true ? { matchmakerFirstVisitDone: true } : {}),
+         ...(snapshot.amiTutor !== undefined && !isAmiTutorSaveEmpty(normalizeAmiTutorSave(snapshot.amiTutor)) ? { amiTutor: normalizeAmiTutorSave(snapshot.amiTutor) } : {}),
 diff --git a/assets/scripts/core/systems/BattleResume.ts b/assets/scripts/core/systems/BattleResume.ts
 new file mode 100644
-index 000000000..98744ac93
+index 000000000..5ebbcecae
 --- /dev/null
 +++ b/assets/scripts/core/systems/BattleResume.ts
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,141 @@
 +/**
 + * BattleResume — 戰鬥中途暫存的資料格式與存讀驗證（純邏輯，不依賴 cc）。
 + *
 + * 暫存放在本機另一把鑰匙，不進正式存檔、不動 SAVE_VERSION、不上傳。內容是「開場的亂數狀態＋玩家與敵方的每一步操作」，
 + * 重開後照原樣重播到中斷點（BattleJournal），所以結果與沒中斷時相同。
-+ * 一場打完（含撤退、放棄）要在呼叫 recordBattle 入帳時清掉，結算後就接不回來。
++ * 每場有編號 battleId＝`battle-${掉寶種子}`，種子由存檔亂數狀態推出（battleSeedOf）。recordBattle 把已結算的編號
++ * 跟結算寫進同一份正式存檔；讀暫存時編號已結算就丟，所以清暫存那步沒做到也接不回來（清掉只是收尾）。
 + *
 + * 畫面層接線的規定（少一項重播就會和沒中斷不同）：
 + *   1. 畫面與副將、戰功等事件監聽全部掛好後才重播（副將自動放招、擒將與戰功統計都靠事件）。
@@ -226,6 +334,8 @@ index 000000000..98744ac93
 +
 +export interface BattleResumeSnapshot {
 +    v: number;
++    /** 這一場的編號（同 recordBattle 的 battleClaimId） */
++    battleId: string;
 +    ruleVer: number;
 +    savedAt: number;
 +    /** 存檔指紋（battleResumeSaveKey）：換存檔、換進度就不接 */
@@ -250,11 +360,21 @@ index 000000000..98744ac93
 +
 +export interface BattleResumeStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 +
-+export type BattleResumeDiscardReason = 'corrupt' | 'version' | 'expired' | 'save-changed';
++export type BattleResumeDiscardReason = 'corrupt' | 'version' | 'expired' | 'save-changed' | 'settled';
 +export type BattleResumeRead =
 +    | { status: 'none' }
 +    | { status: 'ok'; snapshot: BattleResumeSnapshot }
 +    | { status: 'discard'; reason: BattleResumeDiscardReason };
++
++/**
++ * 新一場的掉寶種子（1～0xffffffff）。只由存檔裡的值推出：沒結算就重開拿到同一個（不能靠重開重抽），
++ * 結算後上一場編號變了就換新。FNV-1a。
++ */
++export function battleSeedOf(randomState: number, saveId: string, lastClaimId: string | null): number {
++    let h = 0x811c9dc5;
++    for (const c of `${randomState}|${saveId}|${lastClaimId ?? ''}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
++    return h || 1;
++}
 +
 +/** 同一份存檔的同一個進度：出征到結算之間這些值不會變，結算或換檔後會變 */
 +export function battleResumeSaveKey(parts: {
@@ -309,6 +429,8 @@ index 000000000..98744ac93
 +
 +export function readBattleResume(
 +    storage: BattleResumeStorage | null, now: number, ruleVer: number, saveKey: string,
++    /** session.lastBattleClaimId */
++    settledBattleId: string | null,
 +): BattleResumeRead {
 +    let text: string | null = null;
 +    try { text = storage?.getItem(BATTLE_RESUME_KEY) ?? null; } catch { return { status: 'none' }; }
@@ -319,7 +441,8 @@ index 000000000..98744ac93
 +    if (s.v !== BATTLE_RESUME_VERSION || s.ruleVer !== ruleVer) return { status: 'discard', reason: 'version' };
 +    const opOk = (op: unknown): boolean => Array.isArray(op) && typeof op[0] === 'string' && Array.isArray(op[1]) && Number.isInteger(op[2]);
 +    if (!Array.isArray(s.ops) || !s.ops.every(opOk) || !s.setup || !Number.isInteger(s.setup.rng) || !Number.isInteger(s.setup.rewardSeed)
-+        || typeof s.setup.digest !== 'string' || typeof s.digest !== 'string' || !Number.isFinite(s.savedAt)) return { status: 'discard', reason: 'corrupt' };
++        || typeof s.setup.digest !== 'string' || typeof s.battleId !== 'string' || typeof s.digest !== 'string' || !Number.isFinite(s.savedAt)) return { status: 'discard', reason: 'corrupt' };
++    if (s.battleId === settledBattleId) return { status: 'discard', reason: 'settled' };
 +    if (now - s.savedAt > BATTLE_RESUME_TTL_MS) return { status: 'discard', reason: 'expired' };
 +    if (s.saveKey !== saveKey) return { status: 'discard', reason: 'save-changed' };
 +    return { status: 'ok', snapshot: s };
@@ -339,12 +462,32 @@ index 000000000..674121d30
 +  "subMetas": {},
 +  "userData": {}
 +}
+diff --git a/server/schema/sync06-patch-whitelist.ts b/server/schema/sync06-patch-whitelist.ts
+index 5a2ad0449..2c9e256d6 100644
+--- a/server/schema/sync06-patch-whitelist.ts
++++ b/server/schema/sync06-patch-whitelist.ts
+@@ -96,6 +96,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
+     'offlineInteractionLog',
+     'sandtableUnlockHistory',
+     'startingTalisman',
++    'lastBattleClaimId',
+     'familySystemUnlocked',
+     'matchmakerFirstVisitDone',
+     'amiTutor',
+@@ -336,6 +337,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> =
+     offlineInteractionLog: 'array',
+     sandtableUnlockHistory: 'array',
+     startingTalisman: 'object',
++    lastBattleClaimId: 'string',
+     familySystemUnlocked: 'boolean',
+     matchmakerFirstVisitDone: 'boolean',
+     amiTutor: 'object',
 diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
 new file mode 100644
-index 000000000..d42cdb428
+index 000000000..95496fc7b
 --- /dev/null
 +++ b/tests/BattleResume.test.ts
-@@ -0,0 +1,309 @@
+@@ -0,0 +1,329 @@
 +/**
 + * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
 + */
@@ -420,7 +563,7 @@ index 000000000..d42cdb428
 +    const hook = (g: Game): BattleJournal => {
 +        const journal: BattleJournal = new BattleJournal(g.ctrl, g.random, () => {
 +            const snapshot: BattleResumeSnapshot = {
-+                v: BATTLE_RESUME_VERSION, ruleVer: RULE, savedAt: NOW, saveKey: 'k', entry: { encounterId: 'x' },
++                v: BATTLE_RESUME_VERSION, battleId: 'battle-1234', ruleVer: RULE, savedAt: NOW, saveKey: 'k', entry: { encounterId: 'x' },
 +                setup: { rng: seed, rewardSeed: 1234, digest: setupDigest },
 +                ops: journal.ops, digest: battleStateDigest(g.ctrl, g.random), turn: services().battle.getSnapshot().turn,
 +            };
@@ -434,7 +577,7 @@ index 000000000..d42cdb428
 +    for (let turn = 1; turn <= TURNS && !finished(game.ctrl); turn += 1) {
 +        playTurn(game, turn);
 +        if (!interrupts.includes(turn)) continue;
-+        const read = readBattleResume(storage, NOW + 1000, RULE, 'k');
++        const read = readBattleResume(storage, NOW + 1000, RULE, 'k', null);
 +        assert.equals('ok', read.status);
 +        const snapshot = (read as { snapshot: BattleResumeSnapshot }).snapshot;
 +        game = setup(snapshot.setup.rng);
@@ -466,13 +609,13 @@ index 000000000..d42cdb428
 +    suite.test('結算後清掉就不可再接', () => {
 +        const { storage } = run([]);
 +        clearBattleResume(storage);
-+        assert.equals('none', readBattleResume(storage, NOW, RULE, 'k').status);
++        assert.equals('none', readBattleResume(storage, NOW, RULE, 'k', null).status);
 +    });
 +
 +    suite.test('換存檔、版本不同、超過 24 小時、壞資料：不接並給原因', () => {
 +        const { storage } = run([]);
 +        const reason = (now: number, rule: number, key: string): string => {
-+            const r = readBattleResume(storage, now, rule, key);
++            const r = readBattleResume(storage, now, rule, key, null);
 +            return r.status === 'discard' ? r.reason : r.status;
 +        };
 +        assert.equals('ok', reason(NOW + BATTLE_RESUME_TTL_MS, RULE, 'k'));
@@ -485,7 +628,7 @@ index 000000000..d42cdb428
 +
 +    suite.test('暫存被改過：重播摘要對不上就不接', () => {
 +        const { storage } = run([]);
-+        const read = readBattleResume(storage, NOW, RULE, 'k') as { snapshot: BattleResumeSnapshot };
++        const read = readBattleResume(storage, NOW, RULE, 'k', null) as { snapshot: BattleResumeSnapshot };
 +        const tampered = { ...read.snapshot, ops: read.snapshot.ops.filter((op) => op[0] !== 'tryDeployTroop') };
 +        const game = setup(read.snapshot.setup.rng);
 +        assert.isFalse(replayBattleJournal(game.ctrl, game.random, tampered).ok);
@@ -635,7 +778,27 @@ index 000000000..d42cdb428
 +        assert.isFalse(writeBattleResume(storage, huge));
 +        assert.equals('', storage.getItem(BATTLE_RESUME_KEY));
 +        assert.isFalse(writeBattleResume(null, huge));
-+        assert.equals('none', readBattleResume(null, NOW, RULE, 'k').status);
++        assert.equals('none', readBattleResume(null, NOW, RULE, 'k', null).status);
++    });
++
++    suite.test('結算與作廢同一次寫入：存檔帶已結算編號，暫存沒清也接不回來；種子結算後才換', async () => {
++        services().initialize();
++        const session = services().session;
++        const seed = session.nextBattleSeed();
++        assert.equals(seed, session.nextBattleSeed());
++        await session.recordBattle([], 'enemy-win', { battleClaimId: `battle-${seed}` });
++        assert.equals(`battle-${seed}`, session.lastBattleClaimId);
++        assert.equals(`battle-${seed}`, session.createSnapshot().lastBattleClaimId);
++        assert.isTrue(seed !== session.nextBattleSeed());
++        const storage = memory();
++        const snapshot = {
++            v: BATTLE_RESUME_VERSION, battleId: `battle-${seed}`, ruleVer: RULE, savedAt: NOW, saveKey: 'k', entry: {},
++            setup: { rng: 1, rewardSeed: seed, digest: 'd' }, ops: [], digest: 'd', turn: 1,
++        };
++        assert.isTrue(writeBattleResume(storage, snapshot));
++        const settled = readBattleResume(storage, NOW, RULE, 'k', session.lastBattleClaimId);
++        assert.equals('discard:settled', settled.status === 'discard' ? `discard:${settled.reason}` : settled.status);
++        assert.equals('ok', readBattleResume(storage, NOW, RULE, 'k', null).status);
 +    });
 +
 +    suite.test('存檔指紋：進度不同就不同，名冊順序無關', () => {
