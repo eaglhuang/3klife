@@ -21,6 +21,7 @@ import { TALLY_TEMPLATE_CARD_COUNT, extraTallyCardSlots, retargetTallySlotName }
 import { services } from '../../core/managers/ServiceLoader';
 import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame, type BattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { phoneTallyRects } from '../../core/systems/BattlePhoneLayout';
+import { CardTextLayer } from './CardTextLayer';
 import { applyTallyGlow, applyTallySliced, fitTallyFrame, loadTallyCardTheme, loadTallyThemeFrame, toTallyColor as toColor } from './TallyCardPainter';
 import { applyTallyPhoneFace, clearTallyPhoneFace, setTallyPhoneSeal } from './TallyPhoneFace';
 import { CompositePanel } from '../core/CompositePanel';
@@ -200,6 +201,48 @@ export class TigerTallyComposite extends CompositePanel {
     private _rainbowElapsed = 0;
     private _rainbowTicking = false;
 
+    /** 卡面文字搬到共用文字層（每張卡一個 CardTextLayer；文字層在所有卡之後，避免文字打斷合批） */
+    private readonly _cardText = new Map<Node, CardTextLayer>();
+    private _textLayer: Node | null = null;
+
+    /** 文字層：放在卡列的父節點最上面（所有卡之後）；只建一個，重用 */
+    private _ensureTextLayer(): Node | null {
+        const host = this._cardNodes[0]?.parent?.parent ?? null;
+        if (!host) return null;
+        if (!this._textLayer || !this._textLayer.isValid) this._textLayer = new Node('TallyCardTextLayer');
+        if (this._textLayer.parent !== host) host.addChild(this._textLayer);
+        this._textLayer.setSiblingIndex(host.children.length - 1);
+        return this._textLayer;
+    }
+
+    private _attachAllCardText(): void {
+        const layer = this._ensureTextLayer();
+        if (!layer) return;
+        for (const card of this._cardNodes) this._attachOneCardText(card);
+    }
+
+    private _attachOneCardText(card: Node): void {
+        const layer = this._ensureTextLayer();
+        if (!layer || !card.isValid) return;
+        let text = this._cardText.get(card);
+        if (!text) { text = new CardTextLayer(); this._cardText.set(card, text); }
+        text.attach(card, layer);
+    }
+
+    private _detachAllCardText(): void {
+        for (const text of this._cardText.values()) text.detach();
+    }
+
+    /** 重排版、換版面、卡片內容重建等會動到文字的操作：先搬回卡上，做完再搬到文字層 */
+    private _withCardText(fn: () => void): void {
+        this._detachAllCardText();
+        try { fn(); } finally { this._attachAllCardText(); }
+    }
+
+    protected lateUpdate(): void {
+        for (const text of this._cardText.values()) text.sync();
+    }
+
     async onLoad(): Promise<void> {
         services().initialize(this.node);
         await this.mount();
@@ -221,6 +264,10 @@ export class TigerTallyComposite extends CompositePanel {
         view.off('canvas-resize', this._onCanvasResize, this);
         this._unwatchPhone?.();
         this._unwatchPhone = null;
+        this._detachAllCardText();
+        this._cardText.clear();
+        this._textLayer?.destroy();
+        this._textLayer = null;
         this.unmount();
         this._isMounted = false;
     }
@@ -451,6 +498,10 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _reapplyStatus(): void {
+        this._withCardText(() => this._reapplyStatusInner());
+    }
+
+    private _reapplyStatusInner(): void {
         for (let i = 0; i < this._cardNodes.length; i++) {
             const data = this._cards[i];
             if (data && this._cardNodes[i].active) this._applyDeployStatus(this._cardNodes[i], i + 1, data);
@@ -735,6 +786,10 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _populateCards(): void {
+        this._withCardText(() => this._populateCardsInner());
+    }
+
+    private _populateCardsInner(): void {
         // 整列重畫（setCards／setGuardTicket／重綁）前：所有卡歸零，開著的快覽先收，免得卡在畫面上（PROG-2-10881）
         this._resetPressAll();
         if (!this._templateBinder) return;
@@ -818,6 +873,7 @@ export class TigerTallyComposite extends CompositePanel {
             this._runPressActions(cardNode, i, data, actions, ev);
         };
         const end = (ev: EventTouch): void => {
+            this._attachOneCardText(cardNode);
             const done = this._press.up(i);
             this._clearPressTimer(i);
             this._floatCard(cardNode, false);
@@ -836,6 +892,7 @@ export class TigerTallyComposite extends CompositePanel {
             services().event.emit(UI_EVENTS.CardSelected, { index: i, data });
         };
         const cancel = (ev: EventTouch): void => {
+            this._attachOneCardText(cardNode);
             const actions = this._press.cancel(i);
             this._clearPressTimer(i);
             this._floatCard(cardNode, false);
@@ -855,6 +912,8 @@ export class TigerTallyComposite extends CompositePanel {
             else if (ev) {
                 // begin-drag：交給 DeployComposite 啟動拖曳殘影（全場只重用一個殘影節點）
                 emitDeployDragDebug('TigerTallyComposite', 'emit-card-drag-start', { index: i, unitType: data.unitType });
+                // 拖曳中的卡不搬：先把這張卡的文字搬回卡上，放手（TOUCH_END／CANCEL）時再搬回文字層
+                this._cardText.get(cardNode)?.detach();
                 services().event.emit(UI_EVENTS.CardDragStart, { ev, data });
             }
         }
