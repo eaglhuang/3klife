@@ -14,6 +14,8 @@
  *
  * Unity 對照：隊伍編成畫面的 Presenter，Support Slot 的左右切換只改 session 狀態，再整頁刷新。
  */
+import { weatherSortieLine } from '../../core/systems/WeatherEffectText';
+import type { Weather } from '../../shared/CommonEnums';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { LeadSubstitution, SortieSupport, SortieSupportSummary } from '../../core/managers/GameSession';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
@@ -109,6 +111,8 @@ export interface SortiePrebattleDeps {
 }
 
 export interface SortieSetupDeps {
+    /** 本場開打時會用的天氣（與戰場同一個來源）；null＝沒有關卡 */
+    weather?: () => Weather | null;
     session: {
         readonly leadGeneralId: string | null;
         readonly sortieSupport: SortieSupport;
@@ -463,6 +467,7 @@ export class SortieSetupController {
             sortieNotice: this._notice,
             sortieEncounter: this._encounterText(),
             sortieEncounterSub: '',
+            sortieWeather: this._weatherText(),
             recommendLabel: t('sortie.recommend'),
             bestLineupLabel: t('sortie.best.button'),
             undoBestLabel: t('sortie.best.undo'),
@@ -666,6 +671,11 @@ export class SortieSetupController {
     }
 
     /** 頭列關卡名：守方敵將（資料未載入時空白）；關卡名稱資料目前沒有，不寫死假文字 */
+    private _weatherText(): string {
+        const weather = this._deps.weather?.() ?? null;
+        return weather === null ? '' : weatherSortieLine(weather, (key, ...args) => this._t(key, ...args));
+    }
+
     private _encounterText(): string {
         const enemy = this._deps.getEnemyGeneral?.() ?? null;
         return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';

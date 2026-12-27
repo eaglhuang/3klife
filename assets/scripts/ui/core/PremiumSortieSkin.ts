@@ -60,7 +60,7 @@ const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
 
 /** 會換行的長文字：放不下時自動縮字 */
 const SHRINK_LABELS = [
-    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
+    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub', 'sortieWeather',
     'recommendReasonLabel', 'deckTitleLabel', 'deckSlotLabel0', 'deckSlotLabel1', 'deckSlotLabel2', 'deckSlotLabel3',
 ];
 
