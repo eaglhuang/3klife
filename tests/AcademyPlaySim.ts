@@ -206,7 +206,7 @@ function aiTactic(s: AcademyStateSnapshot, ts: TacticTs): { s: AcademyStateSnaps
         if (s.learnedTactics.includes(id)) continue;
         const tier = table.tiers[id] as 'small' | 'medium' | 'large';
         const res = purchaseTacticWithKnowledge(readSnapshotKnowledgeLedger(s), id, tier, {
-            purchasesThisSeason: ts.purchases, spentThisSeason: ts.spent, learnedIds: s.learnedTactics, secretIds, turn: s.currentTurn,
+            purchasesThisSeason: ts.purchases, learnedIds: s.learnedTactics, secretIds, turn: s.currentTurn,
         });
         if (res.ok) {
             ts.purchases++; ts.spent += res.price;

@@ -129,5 +129,12 @@ export function createAcademyFlowWiringSuite(): TestSuite {
         assert.equals(0, low.mood);
     });
 
+    suite.test('夏訓事件的精力上限跟著快照（祠堂 110），不反扣', () => {
+        const base = { stats: { str: 1, lea: 1, int: 1, pol: 1, cha: 1 }, energy: 108, energyMax: 110, mood: 50 } as unknown as AcademyStateSnapshot;
+        const pick = { id: 'E', venue: 'WU', titleKey: 't', lineKey: 'l', statDelta: {}, moodDelta: 0, energyDelta: 9 } as unknown as AcademySummerEventPick;
+        assert.equals(110, applyAcademySummerEvent(base, pick).energy);
+        assert.equals(105, applyAcademySummerEvent(base, { ...pick, energyDelta: -3 } as AcademySummerEventPick).energy);
+    });
+
     return suite;
 }

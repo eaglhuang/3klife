@@ -25,6 +25,8 @@ export interface Year1GoalsSessionPort {
     readonly year1Goals: Year1GoalsState;
     /** 目前遊戲年份 */
     readonly currentYear: number;
+    /** 有沒有培育畫面列得出來的子嗣；省略視為有 */
+    readonly hasNurtureChild?: boolean;
     markYear1GoalClaimed(goalId: string): Promise<void>;
     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
     excludeFromYearSilverIncome(amount: number): void;
@@ -78,7 +80,8 @@ export class Year1GoalsController {
             ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
             nextActionText: view.next ? t(view.next.actionKey) : null,
-            nextAction: view.next?.nextAction ?? null,
+            // 沒有子嗣時培育畫面是空頁：改帶去結親
+            nextAction: view.next?.nextAction === 'nurture' && session.hasNurtureChild === false ? 'bonding' : view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
     }

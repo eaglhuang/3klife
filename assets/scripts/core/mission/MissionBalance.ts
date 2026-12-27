@@ -71,6 +71,12 @@ export interface MissionBalance {
         finalMax: number;
         finalMaxVolunteer: number;
     };
+    /** 自告奮勇：各主屬性門檻與每季名額 */
+    volunteer: {
+        thresholds: Record<'str' | 'lea' | 'int' | 'pol' | 'cha', number>;
+        perGeneralPerSeason: number;
+        perSeason: number;
+    };
     penalty: {
         /** 只有這些成敗等級可能受傷／被俘（使用者裁決：大失敗才有） */
         harmTiers: string[];
@@ -123,8 +129,9 @@ export const DEFAULT_MISSION_BALANCE: MissionBalance = {
         base: 0.5, powerSlope: 0.5, baseMin: 0.05, baseMax: 0.95,
         statBaseline: 70, statPerPoint: 0.003, statMin: -0.06, statMax: 0.09,
         tagStep: 0.04, tagCap: 0.08, affinityMax: 0.05,
-        volunteerBonus: 0.5, finalMin: 0.05, finalMax: 0.95, finalMaxVolunteer: 1.0,
+        volunteerBonus: 0.1, finalMin: 0.05, finalMax: 0.95, finalMaxVolunteer: 0.95,
     },
+    volunteer: { thresholds: { lea: 85, str: 85, cha: 78, pol: 74, int: 76 }, perGeneralPerSeason: 1, perSeason: 3 },
     penalty: { harmTiers: ['disaster'], injuryMinSeasons: 1, injuryMaxSeasons: 2, captureMinDifficulty: 'ADVANCED' },
     projection: {
         rateHigh: 0.65, rateMid: 0.4, rangeHalfWidth: 10, rangeStep: 5,

@@ -20,6 +20,8 @@ export interface TallyFrameTierTheme {
     name: string;
     /** 正式框圖路徑（resources 相對路徑，不含副檔名）；null＝尚無美術，改用共用框圖乘 tint */
     frame: string | null;
+    /** 直式框圖（287×402，窄版卡用）；null 或沒填＝沿用橫式那一套。戰場卡不讀 */
+    framePortrait?: string | null;
     /** 共用框圖乘上的色調（有正式框圖時不使用） */
     tint: Rgba;
     /** 名稱、星級字的主色 */
@@ -93,6 +95,7 @@ export function validateTallyFrameTiers(frameTiers: unknown, rules: unknown): st
         if (!t) { problems.push(`缺外框階 ${id}`); continue; }
         if (!t.name) problems.push(`${id} 缺 name`);
         if (t.frame !== null && (typeof t.frame !== 'string' || !t.frame)) problems.push(`${id}.frame 需為路徑或 null`);
+        if (t.framePortrait !== undefined && t.framePortrait !== null && (typeof t.framePortrait !== 'string' || !t.framePortrait)) problems.push(`${id}.framePortrait 需為路徑或 null`);
         if (!isRgba(t.tint)) problems.push(`${id}.tint 色碼不合法`);
         if (!isRgba(t.accent)) problems.push(`${id}.accent 色碼不合法`);
         if (t.glow !== null && !isRgba(t.glow)) problems.push(`${id}.glow 需為色碼或 null`);

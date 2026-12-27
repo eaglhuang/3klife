@@ -193,6 +193,20 @@ export interface AcademyOpportunityReplaceTarget {
     readonly opportunityPending?: AcademyOpportunityPendingReplace;
 }
 
+/** 待決的候選是不是弱冠禮選的：有「尚待取捨」紀事、之後還沒寫結果（不另加存檔欄位） */
+function isRiteCandidate(chronicles: readonly AcademyChronicle[], candidateId: string): boolean {
+    for (let i = chronicles.length - 1; i >= 0; i--) {
+        const c = chronicles[i];
+        if (c.kind !== 'COMING_OF_AGE' || !c.descArgs || c.descArgs[0] !== candidateId) continue;
+        return c.description === academyChronicleDescKey('coming_of_age_tactic_full');
+    }
+    return false;
+}
+
+function riteChronicle(turn: number, desc: 'coming_of_age_tactic_swapped' | 'coming_of_age_tactic_kept', descArgs: string[], highlightScore: number): AcademyChronicle {
+    return { turn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(desc), descArgs, highlightScore };
+}
+
 /**
  * 玩家對待決定的機遇候選做決定（C 方案，12/11 使用者裁定）。
  * - replaceTacticId 為已學戰法 id：以候選替換該戰法（原位置），編年記一筆機遇習得。
@@ -208,30 +222,35 @@ export function resolveOpportunityReplace<T extends AcademyOpportunityReplaceTar
         throw new Error('resolveOpportunityReplace: 目前沒有待決定的機遇替換');
     }
     const learned = [...state.learnedTactics];
+    const rite = isRiteCandidate(state.chronicles, pending.candidateId);
     let entry: AcademyChronicle;
     if (replaceTacticId === null) {
-        entry = {
-            turn: state.currentTurn,
-            kind: 'OPPORTUNITY_MISSED',
-            title: academyChronicleTitleKey('OPPORTUNITY_MISSED'),
-            description: academyChronicleDescKey('opportunity_missed'),
-            descArgs: [pending.candidateId],
-            highlightScore: 0,
-        };
+        entry = rite
+            ? riteChronicle(state.currentTurn, 'coming_of_age_tactic_kept', [pending.candidateId], 1)
+            : {
+                turn: state.currentTurn,
+                kind: 'OPPORTUNITY_MISSED',
+                title: academyChronicleTitleKey('OPPORTUNITY_MISSED'),
+                description: academyChronicleDescKey('opportunity_missed'),
+                descArgs: [pending.candidateId],
+                highlightScore: 0,
+            };
     } else {
         const index = learned.indexOf(replaceTacticId);
         if (index < 0) {
             throw new Error(`resolveOpportunityReplace: 戰法 ${replaceTacticId} 不在已學清單內`);
         }
         learned[index] = pending.candidateId;
-        entry = {
-            turn: state.currentTurn,
-            kind: 'OPPORTUNITY_GRANTED',
-            title: academyChronicleTitleKey('OPPORTUNITY_GRANTED'),
-            description: academyChronicleDescKey('opportunity_granted'),
-            descArgs: [pending.candidateId],
-            highlightScore: 2,
-        };
+        entry = rite
+            ? riteChronicle(state.currentTurn, 'coming_of_age_tactic_swapped', [pending.candidateId, replaceTacticId], 2)
+            : {
+                turn: state.currentTurn,
+                kind: 'OPPORTUNITY_GRANTED',
+                title: academyChronicleTitleKey('OPPORTUNITY_GRANTED'),
+                description: academyChronicleDescKey('opportunity_granted'),
+                descArgs: [pending.candidateId],
+                highlightScore: 2,
+            };
     }
     return {
         ...state,

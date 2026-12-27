@@ -1,0 +1,26 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "battle.intent.compact.blind",
+      "zhTW": "猜不出來",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "橫拿敵方塊的小格，看不透敵軍"
+    },
+    {
+      "key": "battle.intent.compact.none",
+      "zhTW": "猜：不增兵",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "同一格，敵軍可能不派兵"
+    },
+    {
+      "key": "battle.intent.compact.lanes",
+      "zhTW": "猜：第{0}路",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "同一格，{0} 是路線數字，可能是 1、3"
+    }
+  ]
+}

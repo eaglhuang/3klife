@@ -1,7 +1,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { BattleTutorialHint, INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue } from '../assets/scripts/battle/views/BattleTutorialHint';
 import { FirstBattleOperationGuide } from '../assets/scripts/core/systems/FirstBattleOperationGuide';
-import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL } from '../assets/scripts/core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG } from '../assets/scripts/core/config/Constants';
 import { battleCoachPlacement, coachRectsOverlap, battleCoachIsObstacle, DEFAULT_COACH_PLACEMENT, parseCoachPlacementConfig, coachTabPlacement, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, COACH_TITLE_BAND, COACH_TAB_HEIGHT, coachTextLineCount, fitCoachPlacementToText, DEFAULT_COACH_TEXT_FIT } from '../assets/scripts/ui/core/BattleCoachPlacement';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -10,7 +10,7 @@ export function createBattleCoachSuite(): TestSuite {
  suite.test('未擊殺也可翻頁查看SP、勝負、撤退，結束後不得復活', () => {
   const g=new FirstBattleOperationGuide();
   g.advance('next');g.advance('next');assert.equals('ultimate',g.step);
-  assert.contains(g.hint!.message,'擊殺');g.advance('next');assert.contains(g.hint!.message,'陣地');
+  assert.contains(g.hint!.message,'打倒敵人');g.advance('next');assert.contains(g.hint!.message,'陣地');
   g.advance('next');assert.contains(g.hint!.message,'撤退');g.advance('previous');assert.equals('victory',g.step);
   g.advance('turn-stalemate');assert.isFalse(g.hint!.message.includes('方方'));
   g.advance('ended');g.advance('next');assert.equals(null,g.hint);
@@ -23,9 +23,9 @@ export function createBattleCoachSuite(): TestSuite {
   listeners.get(EVENT_NAMES.UnitDeployed)!({faction:Faction.Enemy});assert.contains(hint.message,'①');
   listeners.get(EVENT_NAMES.UnitDeployed)!({faction:Faction.Player});assert.contains(hint.message,'②');
   listeners.get(EVENT_NAMES.TurnPhaseChanged)!({turn:2});assert.contains(hint.message,'戰法');listeners.get('first-battle-guide-next')!({});assert.contains(hint.message,'糧草');listeners.get('first-battle-guide-next')!({});assert.contains(hint.message,'③');
-  assert.contains(hint.message,'0/80');assert.contains(hint.message,`每擊殺 +${SP_PER_KILL}`);
+  assert.contains(hint.message,'0/80');assert.contains(hint.message,'滿 80 就能放奧義');
   sp.current=40;listeners.get(EVENT_NAMES.GeneralSpChanged)!({faction:Faction.Player,sp:40,maxSp:80});
-  assert.contains(hint.message,'40/80');assert.contains(hint.message,'消耗 80 SP');
+  assert.contains(hint.message,'40/80');assert.contains(hint.message,'滿 80');
   listeners.get('first-battle-guide-next')!({});assert.contains(hint.message,'④');
   listeners.get(EVENT_NAMES.TurnPhaseChanged)!({turn:8});assert.contains(hint.message,'退');
   listeners.get(EVENT_NAMES.BattleEnded)!({});assert.equals(null,hint);assert.equals(0,toasts);

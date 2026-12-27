@@ -20,6 +20,14 @@ export interface YearReport {
     readonly unwedNames?: readonly string[];
     /** 今年年終守城的結果（PROG-2-9431：守城 → 年報 → 換年，年報要反映守城結果）；今年沒打為 undefined */
     readonly defense?: YearEndDefenseResult;
+    /** 年報大事清單用的逐人項目（只在本次換年的畫面用，不寫進存檔） */
+    readonly people?: readonly YearReportPerson[];
+}
+
+export interface YearReportPerson {
+    readonly kind: 'died' | 'retire' | 'unwed';
+    readonly generalId: string;
+    readonly age?: number;
 }
 
 /** 年終守城結果：哪一年、勝敗、民心與人口變動（存於 resources.yearEndDefenseResult） */
@@ -65,14 +73,16 @@ export function isYearEndSeason(season: number): boolean {
 }
 
 /** 從一年內的老化事件計數出年報（事件可含多季，重複事件以事件數計） */
-export function buildYearReport(year: number, events: readonly AgingEvent[], unwedNames: readonly string[] = [], defense: YearEndDefenseResult | null = null): YearReport {
+export function buildYearReport(year: number, events: readonly AgingEvent[], unwedNames: readonly string[] = [], defense: YearEndDefenseResult | null = null, unwedIds: readonly string[] = []): YearReport {
     let deaths = 0;
     let retirementCandidates = 0;
+    const people: YearReportPerson[] = [];
     for (const event of events) {
-        if (event.type === 'died') deaths++;
-        else if (event.type === 'reached-retirement-age') retirementCandidates++;
+        if (event.type === 'died') { deaths++; people.push({ kind: 'died', generalId: event.generalId, age: event.age }); }
+        else if (event.type === 'reached-retirement-age') { retirementCandidates++; people.push({ kind: 'retire', generalId: event.generalId, age: event.age }); }
     }
-    return { year, seasons: SEASONS_PER_YEAR, deaths, retirementCandidates, unwedNames: [...unwedNames], ...(defense && defense.year === year ? { defense: { ...defense } } : {}) };
+    for (const generalId of unwedIds) people.push({ kind: 'unwed', generalId });
+    return { year, seasons: SEASONS_PER_YEAR, deaths, retirementCandidates, unwedNames: [...unwedNames], people, ...(defense && defense.year === year ? { defense: { ...defense } } : {}) };
 }
 
 export type YearReportTextLookup = (key: string, ...args: string[]) => string;
@@ -140,4 +150,41 @@ export function buildYearReportTexts(report: YearReport, lookup: YearReportTextL
         yearReportDefense: buildDefenseLine(report.defense, lookup),
         closeYearReportLabel: lookup('ui.year_report.close'),
     };
+}
+
+/** 大事清單一列：有 personId 放頭像，否則放同色系圖示；value 沒給就不顯示數字 */
+export interface YearReportRow {
+    readonly personId?: string;
+    readonly icon?: 'people' | 'shield';
+    readonly key: string;
+    readonly zhTW: string;
+    readonly args: readonly string[];
+    readonly value?: number;
+}
+
+/** 值為 0 的項目整列不出現；回空陣列代表這一年風平浪靜 */
+export function buildYearReportRows(report: YearReport, nameOf: (generalId: string) => string): YearReportRow[] {
+    const rows: YearReportRow[] = [];
+    const people = report.people ?? [];
+    for (const person of people) {
+        const name = nameOf(person.generalId);
+        const age = String(person.age ?? '');
+        if (person.kind === 'died') rows.push({ personId: person.generalId, key: 'ui.year_report.row_died', zhTW: '{0} 辭世，享年 {1}', args: [name, age], value: -1 });
+        else if (person.kind === 'retire') rows.push({ personId: person.generalId, key: 'ui.year_report.row_retire', zhTW: '{0} 已屆 {1} 歲，可考慮退役', args: [name, age] });
+        else rows.push({ personId: person.generalId, key: 'ui.year_report.row_unwed', zhTW: '{0} 尚未結緣，媒人快登門啦', args: [name] });
+    }
+    // 沒有逐人資料時退回總數列
+    const total = (kind: YearReportPerson['kind'], count: number, key: string, zhTW: string, value?: number): void => {
+        if (count > 0 && !people.some((p) => p.kind === kind)) rows.push({ icon: 'people', key, zhTW, args: [String(count)], value });
+    };
+    total('died', report.deaths, 'ui.year_report.row_died_total', '本年辭世的武將', -report.deaths);
+    total('retire', report.retirementCandidates, 'ui.year_report.row_retire_total', '屆齡可退役：{0} 人');
+    total('unwed', report.unwedNames?.length ?? 0, 'ui.year_report.row_unwed_total', '適婚未結緣：{0} 人');
+    const defense = report.defense;
+    if (defense && defense.moraleDelta !== 0) {
+        const zh = { victory: '年終守城守住城寨，民心', defeat: '年終守城城寨失守，民心', rout: '年終守城大敗，民心', draw: '年終守城雙方罷兵，民心' }[defense.outcome];
+        rows.push({ icon: 'shield', key: `ui.year_report.row_defense_${defense.outcome}`, zhTW: zh, args: [], value: defense.moraleDelta });
+    }
+    if (defense && defense.populationLost > 0) rows.push({ icon: 'people', key: 'ui.year_report.row_population', zhTW: '守城戰後人口流失', args: [], value: -defense.populationLost });
+    return rows;
 }

@@ -55,7 +55,7 @@ export function createDefenseGuideSuite(): TestSuite {
     suite.test('文字：位置參數代入；語系缺 key 退回預設', () => {
         assert.isTrue(fallbackDefenseGuideText('ui.battle.defense.entry', '12').includes('12 回合'));
         assert.equals('x', withDefenseGuideFallback(() => 'x')('ui.battle.defense.entry'));
-        assert.isTrue(withDefenseGuideFallback(k => k)('ui.battle.defense.banner_deploy').includes('結束回合'));
+        assert.isTrue(withDefenseGuideFallback(k => k)('ui.battle.defense.banner_deploy').includes('綠格'));
     });
 
     suite.test('橫幅：未部署顯示部署說明，部署後顯示開戰說明', () => {

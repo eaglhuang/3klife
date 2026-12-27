@@ -45,6 +45,51 @@ export function confirmModalNodeName(key: string): string {
     return `ConfirmModal:${key}`;
 }
 
+export interface TouchBlock { y: number; w: number; h: number; font: number }
+
+export interface ConfirmTouchMetrics {
+    panelW: number;
+    panelH: number;
+    title: TouchBlock;
+    body: TouchBlock;
+    buttons: { x: number; y: number; w: number; h: number }[];
+    buttonFont: number;
+}
+
+/** 觸控版面（存檔相關彈窗用）：以下皆為 CSS px */
+const TOUCH = { panelW: 360, margin: 12, pad: 16, titleH: 32, titleGap: 12, bodyH: 88, bodyGap: 20, buttonH: 48, buttonGap: 12, rowMin: 130 };
+
+/**
+ * 照 CSS px 排版再換回設計單位：鈕高 48（下限 44）、內文與鈕之間留白。
+ * cssPerUnit＝每設計單位幾 CSS px；換算不出來回 null（呼叫端沿用原版面）。
+ */
+export function confirmTouchMetrics(screenW: number, screenH: number, cssPerUnit: number, buttonCount: number): ConfirmTouchMetrics | null {
+    if (!(cssPerUnit > 0 && screenW > 0 && screenH > 0)) return null;
+    const panelW = Math.min(TOUCH.panelW, screenW * cssPerUnit - TOUCH.margin * 2);
+    const inner = panelW - TOUCH.pad * 2;
+    const stack = buttonCount > 1 && (inner - TOUCH.buttonGap * (buttonCount - 1)) / buttonCount < TOUCH.rowMin;
+    const rows = buttonCount === 0 ? 0 : stack ? buttonCount : 1;
+    const buttonsH = rows === 0 ? 0 : TOUCH.bodyGap + rows * TOUCH.buttonH + (rows - 1) * TOUCH.buttonGap;
+    const panelH = TOUCH.pad * 2 + TOUCH.titleH + TOUCH.titleGap + TOUCH.bodyH + buttonsH;
+    const top = panelH / 2;
+    const titleY = top - TOUCH.pad - TOUCH.titleH / 2;
+    const bodyY = titleY - TOUCH.titleH / 2 - TOUCH.titleGap - TOUCH.bodyH / 2;
+    const width = stack || buttonCount === 1 ? inner : (inner - TOUCH.buttonGap * (buttonCount - 1)) / buttonCount;
+    const u = (css: number): number => css / cssPerUnit;
+    const buttons = Array.from({ length: buttonCount }, (_, i) => ({
+        x: u(stack ? 0 : -inner / 2 + width / 2 + i * (width + TOUCH.buttonGap)),
+        y: u(-top + TOUCH.pad + TOUCH.buttonH / 2 + (stack ? (buttonCount - 1 - i) * (TOUCH.buttonH + TOUCH.buttonGap) : 0)),
+        w: u(width),
+        h: u(TOUCH.buttonH),
+    }));
+    return {
+        panelW: u(panelW), panelH: u(panelH),
+        title: { y: u(titleY), w: u(inner), h: u(TOUCH.titleH), font: u(19) },
+        body: { y: u(bodyY), w: u(inner), h: u(TOUCH.bodyH), font: u(16) },
+        buttons, buttonFont: u(17),
+    };
+}
+
 /** 讓同一個視窗的動作只生效一次：第一次 run 會執行並回傳 true，之後都回傳 false */
 export class ConfirmOnce {
     private fired = false;

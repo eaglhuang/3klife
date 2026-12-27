@@ -34,7 +34,7 @@ export interface RewardScreenDeps {
     refreshBar?(): void;
 }
 
-const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'gems', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
 const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
 const GLOW = '#ffcf4d';
 const ART_AT = 0.6;
@@ -353,6 +353,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const r = this._layout.art;
         const kind = notice.art.kind;
         const faces = notice.art.generalIds.slice(0, MAX_FACES);
+        this._scene.node.active = !notice.artName;
+        this._text('artName', notice.artName ?? '', notice.artName ? r : null, 46, C.title, 'center', true);
         this._place(this._scene.node, r);
         this._scene.render(SCENE[kind === 'yamen' ? 'yamen' : 'town'], r.w, r.h, 24, 0, faces.length > 0 ? 130 : 0);
         this._place(this._faceRoot, r);

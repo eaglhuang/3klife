@@ -3,7 +3,7 @@
   "requests": [
     {
       "key": "sortie.predict.tutorial_goal",
-      "zhTW": "首戰教學戰：派兵頂住 10 回合就贏",
+      "zhTW": "守住 10 回合就算贏！",
       "screen": "sortie",
       "maxWidth": 18,
       "note": "出征編制頁首戰預測行，取代寫死的「佔盡優勢」；說明勝利條件（守滿 10 回合敵軍退兵即勝），口氣輕鬆直白。"

@@ -118,7 +118,7 @@ export function createDestinyOpeningControllerSuite(): TestSuite {
         assert.equals('zhao-yun,guan-yu,zhuge-liang', offered[0].join(','));
         const youth = (controller as unknown as { _deps: { session: GameSession } })._deps.session.roster.filter(g => isYouthGeneral(g));
         assert.equals('zhuge-liang', youth[0].id);
-        assert.equals(14, youth[0].age);
+        assert.equals(15, youth[0].age);
     });
 
     suite.test('開局失敗退回已抽狀態，可以再按確定', async () => {

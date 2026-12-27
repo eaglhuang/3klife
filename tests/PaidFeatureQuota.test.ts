@@ -44,7 +44,7 @@ export function createPaidFeatureQuotaSuite(): TestSuite {
         assert.isTrue(b.free, '另一個功能第一次仍免費');
     });
 
-    suite.test('玉璧不足：拒絕且狀態不變；免費那次不需要玉璧', () => {
+    suite.test('靈玉不足：拒絕且狀態不變；免費那次不需要靈玉', () => {
         const a = use(EMPTY_PAID_FEATURE_QUOTA, QUOTA_FEATURE_OFC_REFRESH, T0, 0);
         const r = consumePaidFeatureUse(a.state, QUOTA_FEATURE_OFC_REFRESH, T0, 59);
         assert.isFalse(r.ok);

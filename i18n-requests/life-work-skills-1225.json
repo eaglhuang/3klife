@@ -1,0 +1,117 @@
+{
+  "task": "life-work-skills-1225",
+  "requests": [
+    {
+      "key": "ui.payroll.work.skill",
+      "zhTW": "{0}使出「{1}」：{2}",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "ui.payroll.work.skill.many",
+      "zhTW": "{0}等 {1} 人",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.good_steel.name",
+      "zhTW": "好鋼",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.good_steel.effect",
+      "zhTW": "打鐵工錢多 4 金",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.signature_dish.name",
+      "zhTW": "拿手菜",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.signature_dish.effect",
+      "zhTW": "多帶一份軍糧佳餚回庫房",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.rapt_audience.name",
+      "zhTW": "一呼百應",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.rapt_audience.effect",
+      "zhTW": "茶館同店工錢多 2 金",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.steady_ferry.name",
+      "zhTW": "穩渡",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.steady_ferry.effect",
+      "zhTW": "渡口打工不會搞砸",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.abacus.name",
+      "zhTW": "會打算盤",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.abacus.effect",
+      "zhTW": "雜貨鋪工錢多 4 金",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.renew.name",
+      "zhTW": "巧手翻新",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.renew.effect",
+      "zhTW": "布類作品送人好感更高",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.harvest.name",
+      "zhTW": "豐年手",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    },
+    {
+      "key": "life.workskill.harvest.effect",
+      "zhTW": "府庫糧多 5",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "打工特技（季報）。"
+    }
+  ]
+}

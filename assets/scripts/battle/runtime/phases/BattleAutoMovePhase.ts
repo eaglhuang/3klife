@@ -10,6 +10,7 @@ import { forestMoveBonusFor } from '../../../core/systems/FactorTacticLinkage';
 import { forcedMoveBlockedDamageRatio, resolveForcedMove } from '../../shared/ForcedMoveTile';
 import { resolveGhostPath, type GhostPathCell } from '../../shared/GhostMovePath';
 import { hasGhostMove, tallyTerrainMoveBonusOf, tallyTileMoveDeltaOf, canTrampleOver } from '../../shared/TallyPassive';
+import { findPikeInterceptor } from '../../shared/TroopCounterTactics';
 import { battleZocField, type ZocField } from '../../shared/ZoneOfControl';
 import { POISON_MOVE_PENALTY } from '../../shared/BuffStackHeal';
 
@@ -42,6 +43,8 @@ export interface BattleAutoMovePhaseContext {
   applyForcedMoveDamage?(unit: TroopUnit, damage: number): void;
   /** 七進七出穿透敵格的傷害（PROG-2-0776）；不提供時穿透不扣血 */
   applyGhostPassDamage?(target: TroopUnit, damage: number): void;
+  /** 槍兵攔截的那一擊；不提供時只停下、不扣血 */
+  resolvePikeIntercept?(pike: TroopUnit, cavalry: TroopUnit, arrived: boolean): void;
 }
 
 export function executeBattleAutoMovePhase(context: BattleAutoMovePhaseContext): void {
@@ -60,8 +63,20 @@ export function executeBattleAutoMovePhase(context: BattleAutoMovePhaseContext):
   // 移動階段中敵方不動，壓制區整個階段算一次（FORM-09，PROG-2-2130）
   const zocField = resolveZocField(context);
   for (const unit of units) {
+    const alreadyHeld = pikeInterceptorOf(unit, svc, context) !== null;
     stepMoveUnit(unit, svc, context, zocField);
+    if (unit.isDead()) continue;
+    const pike = pikeInterceptorOf(unit, svc, context);
+    if (pike) context.resolvePikeIntercept?.(pike, unit, !alreadyHeld);
   }
+}
+
+/** 正攔著這隊騎兵的敵方槍兵；主將棋子不攔人也不被攔 */
+function pikeInterceptorOf(unit: TroopUnit, svc: ReturnType<typeof services>, context: BattleAutoMovePhaseContext): TroopUnit | null {
+  if (unit.type !== TroopType.Cavalry || context.isGeneralUnit(unit.id)) return null;
+  const foe = unit.faction === Faction.Player ? Faction.Enemy : Faction.Player;
+  return findPikeInterceptor(unit, context.getFactionUnits(foe)
+    .filter((p) => p.type === TroopType.Pikeman && !context.isGeneralUnit(p.id) && !svc.buff.hasBuff(p.id, StatusEffect.Stun)));
 }
 
 function resolveZocField(context: BattleAutoMovePhaseContext): ZocField {
@@ -125,6 +140,8 @@ function stepMoveUnit(
   while (remainingMoveBudget > 0 && unit.chargeCells < MAX_MOVE_CELLS_PER_TURN) {
     // 旁邊有敵方武將棋子就停下來打（PROG-2-9340）；旁邊的小兵不理（troopEngageAdjacent 已關）
     if (hasFlankingEnemy(unit, dir, context)) break;
+    // 槍兵攔截：走進攔截範圍就停；本來就在範圍內的騎兵，每回合仍可推進 1 格
+    if (unit.chargeCells > 0 && pikeInterceptorOf(unit, svc, context)) break;
     const nextDepth = unit.depth + dir;
     const nextCell = context.state.getCell(unit.lane, nextDepth);
     if (!nextCell) break;

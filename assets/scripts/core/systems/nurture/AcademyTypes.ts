@@ -268,7 +268,12 @@ export const ACADEMY_CHRONICLE_DESC_ZH_TW = {
     ancestral_apt: '{0} +{1}、適性提升({2})',
     midterm_choice: '選定方針 {0}',
     coming_of_age_trait: '承襲先祖門風 {0}',
+    coming_of_age_trait_full: '弱冠禮選了門風{0}，因特質格已滿未承襲',
+    coming_of_age_trait_swapped: '弱冠禮承襲門風{0}，換下{1}',
     coming_of_age_tactic: '領悟 {0}',
+    coming_of_age_tactic_full: '弱冠禮選定【{0}】，戰法格已滿，尚待取捨',
+    coming_of_age_tactic_swapped: '弱冠禮領悟【{0}】，換下【{1}】',
+    coming_of_age_tactic_kept: '弱冠禮選了【{0}】，因戰法格已滿保留原招，未習得',
     mark_forged: '{0} ({1}★)',
     graduation: '修業圓滿',
     opportunity_granted: '季初機緣到了，習得戰法【{0}】',
@@ -588,6 +593,16 @@ export interface AcademyActionPayload {
     actionType: AcademyActionType;
     targetStat?: AcademyStatKey;
     selectedOptionId?: string;
+}
+
+/** 弱冠禮特質格滿換特質：「新特質>被換下特質」放在既有的 selectedOptionId，不另加動作欄位（不改存檔結構） */
+export function academyTraitSwapOptionId(traitId: string, replaceTraitId: string): string {
+    return `${traitId}>${replaceTraitId}`;
+}
+
+export function parseAcademyTraitSwap(optionId: string): { traitId: string; replaceTraitId: string } | null {
+    const at = optionId.indexOf('>');
+    return at < 0 ? null : { traitId: optionId.slice(0, at), replaceTraitId: optionId.slice(at + 1) };
 }
 
 /** 確定性亂數：只能以整數取樣，呼叫端不得使用 Math.random() */

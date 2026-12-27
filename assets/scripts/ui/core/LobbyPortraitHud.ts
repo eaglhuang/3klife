@@ -6,7 +6,7 @@
  *  3. 底欄「任務」件數紅點
  * 節點全部重用（有就更新、沒有才建），不每次重建，省手機記憶體。
  */
-import { Color, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { Color, Graphics, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
 import { findUcufNode } from './UcufNodeLookup';
 
@@ -15,11 +15,14 @@ const ICON_COLUMN = 'PortraitHudIcons';
 const BADGE_NODE = 'PortraitDockBadge';
 
 const GOLD = hexToColor('E8C879');
-const GOLD_DIM = hexToColor('8A7B58');
 const BODY = new Color(44, 30, 22, 235);
 const DOT = hexToColor('FFD54A');
 const RED = hexToColor('D8412F');
 const WHITE = hexToColor('FFFFFF');
+const PORCELAIN = hexToColor('F8F5EE');
+const GLAZE = hexToColor('2F7FA8');
+/** 圓徽直徑 */
+const MEDAL = 92;
 
 export const PORTRAIT_AVATAR_SIZE = 108;
 
@@ -101,23 +104,39 @@ export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDep
     w.isAlignTop = true; w.top = 430;
     w.alignMode = Widget.AlignMode.ALWAYS;
     const mk = (idx: number, glyph: string, label: string, onTap: () => void, withDot: boolean): void => {
-        const btn = makeBox(col, `Icon${idx}`, GOLD_DIM);
-        put(btn, 0, 76 - idx * 152, 140, 140);
-        const face = makeBox(btn, 'Face', BODY);
-        put(face, 0, 0, 134, 134);
-        const g = makeLabel(face, 'Glyph', 52, GOLD);
-        g.string = glyph;
-        put(g.node, 0, 22, 130, 62);
-        const l = makeLabel(face, 'Caption', 34, GOLD);
+        // 圓徽＋下方名牌；材質由 LobbyMaterialSkin 套上，圖沒載到時先用畫的
+        const btn = newUiNode(`Icon${idx}`, col);
+        put(btn, 0, 76 - idx * 152, 140, 146);
+        const rim = newUiNode('Rim', btn);
+        put(rim, 0, 24, MEDAL + 14, MEDAL + 14);
+        const g = rim.addComponent(Graphics);
+        g.fillColor = PORCELAIN;
+        g.circle(0, 0, MEDAL / 2 + 6);
+        g.fill();
+        g.strokeColor = GOLD;
+        g.lineWidth = 3;
+        g.circle(0, 0, MEDAL / 2 + 6);
+        g.stroke();
+        const medal = makeBox(btn, 'Medal', GLAZE);
+        put(medal, 0, 24, MEDAL, MEDAL);
+        const glyphLabel = makeLabel(medal, 'Glyph', 50, WHITE);
+        glyphLabel.string = glyph;
+        put(glyphLabel.node, 0, 0, MEDAL, 62);
+        const tag = makeBox(btn, 'Tag', BODY);
+        put(tag, 0, -51, 128, 44);
+        const l = makeLabel(tag, 'Caption', 34, GOLD);
         l.string = label;
-        put(l.node, 0, -34, 132, 42);
+        put(l.node, 0, 0, 120, 42);
         if (withDot) {
             const dot = makeBox(btn, 'Dot', DOT);
-            put(dot, 56, 56, 24, 24);
+            put(dot, 44, 66, 24, 24);
             dot.name = 'Dot';
             dot.active = !!deps.wishDot?.();
         }
-        btn.on(Node.EventType.TOUCH_END, onTap);
+        const press = (scale: number): void => btn.setScale(scale, scale, 1);
+        btn.on(Node.EventType.TOUCH_START, () => press(0.94));
+        btn.on(Node.EventType.TOUCH_CANCEL, () => press(1));
+        btn.on(Node.EventType.TOUCH_END, () => { press(1); onTap(); });
     };
     mk(0, '祭', zhOr(deps.t, 'ui.portrait.hud.wish', '許願'), deps.onWish, true);
     mk(1, '圖', zhOr(deps.t, 'ui.portrait.hud.map', '勢力圖'), deps.onMap, false);

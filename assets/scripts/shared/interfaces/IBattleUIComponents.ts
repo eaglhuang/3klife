@@ -67,8 +67,6 @@ export interface IBattleLogLike {
     /** 鍵＋參數的戰報（語系切換會重譯）；測試替身可不實作 */
     appendTr?(key: string, fallback: string, ...args: (string | number)[]): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
-    /** 委任鈕亮暗（PROG-2-1766）；測試替身可不實作 */
-    setDelegateActive?(active: boolean): void;
     /** 自動代打鈕亮暗（PROG-2-9707）；由戰場橋接層呼叫，測試替身可不實作 */
     setAutoActive?(active: boolean): void;
     /** 同步速度鈕外觀與內部倍率（首戰教學預設 x2，PROG-2-10072）；測試替身可不實作 */
@@ -90,8 +88,6 @@ export interface IResultPopupLike {
     appendDetails?(lines: readonly string[]): void;
     /** 下一次結算窗要不要顯示「再戰一次」（年終守城不可重打，PROG-2-9426） */
     setReplayAllowed?(allowed: boolean): void;
-    /** 下一次結算窗的「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
-    setDefeatAdvice?(label: string | null): void;
     /** 下一次結算窗的阿米敗戰小教學卡（文字已翻好）；null＝不顯示（PROG-2-10322） */
     setAmiCard?(card: { tag: string; line: string; name: string; retry: string } | null): void;
     /** 下一次結算窗的戰報重點三列（首功、最強技能、勝敗原因）；空陣列＝直接顯示完整明細（PROG-2-10137） */

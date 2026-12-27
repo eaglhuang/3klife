@@ -1,3 +1,5 @@
+import { playerSaleSplit } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
 /**
  * MarketPlayerListingE2E.test.ts — 玩家上架／府庫黃金買進走真實背包路徑（PROG-2-12510）
  *
@@ -14,6 +16,11 @@ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLoc
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
 import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { marketSeasonUnitCap, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../assets/scripts/core/economy/NpcMarketBuyer';
+import { runMarketTradeSlot } from '../assets/scripts/core/economy/MarketTradeTick';
+import { parseTradeDecisionParams } from '../assets/scripts/core/economy/GeneralTradeDecision';
+import rawNpcBuy from '../assets/resources/data/npc-market-buyer.provisional.json';
+import rawTrade from '../assets/resources/data/general-trade-decision.provisional.json';
 import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 
 const GOOD_ID = 'good_smithing';
@@ -28,8 +35,8 @@ class FakeWallet implements WalletAuthority {
 
 interface Rig { session: GameSession; api: ReturnType<typeof createLocalApi>['api']; }
 
-function makeRig(): Rig {
-    const store = new PlayerSaveService(new MemoryStorageAdapter());
+function makeRig(adapter: MemoryStorageAdapter = new MemoryStorageAdapter()): Rig {
+    const store = new PlayerSaveService(adapter);
     const bundle = createLocalApi(store, { now: () => 1_000 });
     const session = new GameSession();
     session.setRosterStore(new InMemoryRosterStore([]));
@@ -61,6 +68,49 @@ const OTHER: MarketListing = { id: 'npc:1', sellerId: 'gen_x', itemId: ITEM_ID, 
 
 export function createMarketPlayerListingE2ESuite(): TestSuite {
     const suite = new TestSuite('MarketPlayerListingE2E (玩家上架／買進真實背包 PROG-2-12510)');
+
+    suite.test('寄售每季上限：武將與 NPC 合計不超過市集需求件數（9），下一季重算', async () => {
+        const params = parseNpcMarketBuyParams(rawNpcBuy);
+        const cap = marketSeasonUnitCap(params);
+        assert.equals(9, cap);
+        const lot = (i: number, settledAt: number | null = null): MarketListing => ({ id: `player:0:${i}`, sellerId: PLAYER_SELLER_ID, itemId: ITEM_ID, count: 1, unitPriceGold: 30, buyerId: settledAt === null ? null : 'gen_x', createdSeason: 0, settledAt });
+        const listings = Array.from({ length: 20 }, (_, i) => lot(i, i < 7 ? 0 : null));
+        assert.equals(2, playerUnitsLeft(listings, 0, params));
+        assert.equals(cap, playerUnitsLeft(listings, 1, params));
+        const npcPlan = planNpcMarketPurchases(listings, params, { citizenCount: params.defaultCitizenCount, priceFactor: 1, playerUnitsLeft: 2 });
+        assert.equals(2, npcPlan.units);
+        const generals = ['a', 'b', 'c', 'd'].map((generalId) => ({ generalId, personality: 'Brave' as const, personalGold: 1000, products: [] }));
+        const out = runMarketTradeSlot({
+            season: 0, timestamp: 1, economy: { treasury: { gold: 0, grain: 999 }, personalGold: { a: 1000, b: 1000, c: 1000, d: 1000 } },
+            listings, records: [], generals, city: { cityId: 'home', specialties: [], priceOffset: {} }, goods: [], treasuryGrain: 999,
+            params: parseTradeDecisionParams(rawTrade), treasuryShare: 0.8, playerUnitsLeft: 2, rng: () => 0,
+        });
+        assert.equals(2, out.report.bought);
+    });
+
+    suite.test('超過每季上限的舊掛單拆筆後跨季全部賣完（含超出 NPC 預算的單）', async () => {
+        const params = parseNpcMarketBuyParams(rawNpcBuy);
+        const old = (id: string, count: number, unitPriceGold: number): MarketListing => ({ id, sellerId: PLAYER_SELLER_ID, itemId: ITEM_ID, count, unitPriceGold, buyerId: null, createdSeason: 0, settledAt: null });
+        let board = [old('player:0:1', 25, 30), old('player:0:2', 9, 40), OTHER];
+        for (let season = 1; season <= 10; season++) {
+            board = splitPlayerLots(board, params);
+            const plan = planNpcMarketPurchases(board, params, { citizenCount: params.defaultCitizenCount, priceFactor: 1, playerUnitsLeft: playerUnitsLeft(board, season, params) });
+            assert.isTrue(plan.purchases.filter((p) => p.sellerId === PLAYER_SELLER_ID).reduce((n, p) => n + p.count, 0) <= 9);
+            const bought = new Set(plan.purchases.map((p) => p.listingId));
+            board = board.map((l) => (bought.has(l.id) ? { ...l, buyerId: params.buyerId, settledAt: season } : l));
+        }
+        const mine = board.filter((l) => l.sellerId === PLAYER_SELLER_ID);
+        assert.equals(34, mine.reduce((n, l) => n + l.count, 0));
+        assert.equals(0, mine.filter((l) => l.settledAt === null).length);
+        assert.equals(mine.length, new Set(mine.map((l) => l.id)).size);
+    });
+
+    suite.test('playerSeasonSellLeft：本季還能賣的件數扣掉本季已成交的玩家掛單', async () => {
+        const rig = makeRig();
+        assert.equals(9, rig.session.playerSeasonSellLeft);
+        inject(rig.session, null, [{ ...OTHER, id: 'player:0:1', sellerId: PLAYER_SELLER_ID, count: 4, buyerId: 'gen_x', settledAt: 0 }]);
+        assert.equals(5, rig.session.playerSeasonSellLeft);
+    });
 
     suite.test('playerStockedGoods：無庫存不列、有庫存才列', async () => {
         const rig = makeRig();
@@ -114,6 +164,55 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         const again = await rig.session.buyMarketListing('npc:1');
         assert.equals('already-settled', (again as { reason: string }).reason);
         assert.equals(2, await countOf(rig));
+    });
+
+    suite.test('下架：分季拆單只退未成交筆（掛出＝已售＋退回），連按只退一次，讀檔後仍守恆', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const rig = makeRig(adapter);
+        await stock(rig, 25);
+        const listed = await rig.session.listPlayerGoods(GOOD_ID, 25, 30);
+        assert.equals(true, listed.ok);
+        rig.session.splitBoardPlayerLots();
+        const lots = rig.session.marketListings;
+        assert.equals(3, lots.length);
+        rig.session.settleBoardListings([{ listingId: lots[0].id, buyerId: 'gen_x', season: 0 }]);
+        const sold = lots[0].count;
+        const [a, b] = await Promise.all([rig.session.delistPlayerGoods(lots[1].id), rig.session.delistPlayerGoods(lots[2].id)]);
+        assert.equals(true, a.ok);
+        assert.equals(false, b.ok);
+        assert.equals(25, sold + await countOf(rig));
+        assert.equals(false, (await rig.session.delistPlayerGoods(lots[1].id)).ok);
+        assert.equals('already-settled', (await rig.session.delistPlayerGoods(lots[0].id) as { reason: string }).reason);
+        assert.equals(25 - sold, await countOf(rig));
+
+        await rig.session.save();
+        const loaded = makeRig(adapter);
+        assert.isTrue(await loaded.session.load());
+        const left = loaded.session.marketListings;
+        assert.equals(1, left.length);
+        assert.equals(25, left[0].count + await countOf(loaded));
+        assert.equals(false, (await loaded.session.delistPlayerGoods(lots[1].id)).ok);
+        assert.equals(25 - sold, await countOf(loaded));
+    });
+
+    suite.test('下架：他人掛單與不存在的掛單不退貨、不改看板', async () => {
+        const rig = makeRig();
+        inject(rig.session, null, [{ ...OTHER }]);
+        assert.equals('not-yours', (await rig.session.delistPlayerGoods('npc:1') as { reason: string }).reason);
+        assert.equals('not-found', (await rig.session.delistPlayerGoods('player:9:9') as { reason: string }).reason);
+        assert.equals(1, rig.session.marketListings.length);
+        assert.equals(0, await countOf(rig));
+    });
+
+    suite.test('寄售成交顯示的入府庫／你得＝實際分帳：NPC 不收稅、武將收稅', () => {
+        const npc = playerSaleSplit([{ price: 100, buyerId: 'npc:collector' }], 0.8, 0.05);
+        assert.equals(80, npc.treasury);
+        assert.equals(20, npc.seller);
+        const general = playerSaleSplit([{ price: 100, buyerId: 'g1' }], 0.8, 0.05);
+        const real = buildSaleDeltas({ eventId: 'x', buyerId: 'g1', sellerId: 'player', price: 100, timestamp: 0, treasuryShare: 0.8, taxRate: 0.05, itemLabel: '' });
+        if (real.ok !== true) throw new Error('split');
+        assert.equals(real.treasuryPart, general.treasury);
+        assert.equals(real.sellerPart, general.seller);
     });
 
     return suite;

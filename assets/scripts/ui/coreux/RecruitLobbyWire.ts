@@ -18,6 +18,7 @@ export interface RecruitLobbyDeps {
     heroPoolIds: () => readonly string[];
     generals: () => readonly GeneralConfig[];
     rosterIds: () => readonly string[];
+    heldIds?: () => ReadonlySet<string>;
     gold: () => number;
     spendGold: (amount: number) => boolean;
     addGenerals: (generals: GeneralConfig[]) => Promise<void>;
@@ -46,6 +47,7 @@ export function createRecruitHost(d: RecruitLobbyDeps): RecruitFlowHost {
     return {
         candidates: () => d.heroPoolIds().map((id) => d.generals().find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
         ownedIds: () => new Set(d.rosterIds()),
+        heldIds: d.heldIds,
         gold: d.gold,
         spendGold: d.spendGold,
         recruit: async (general) => { await d.addGenerals([{ ...general }]); },

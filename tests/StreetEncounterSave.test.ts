@@ -72,7 +72,9 @@ export function createStreetEncounterSaveSuite(): TestSuite {
         await withField.save();
         const next = await raw(a2);
         assert.isTrue(next.streetEncounter !== undefined);
-        assert.equals(base.version, next.version, '版號不升');
+        assert.isDefined(base.saveVersion);
+        assert.equals(base.saveVersion, next.saveVersion, '版號不升');
+        assert.equals(base.schemaVersion, next.schemaVersion, '版號不升');
         const stripped = { ...next };
         delete stripped.streetEncounter;
         const keys = (o: Record<string, unknown>) => Object.keys(o).sort().join(',');

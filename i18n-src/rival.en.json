@@ -36,7 +36,7 @@
   "ui.rival.ux.sortie": "Sortie",
   "ui.rival.ux.sortie_sub": "Win to take 1 land",
   "ui.rival.ux.sortie_sub_gold": "Win to get Gold",
-  "ui.rival.ux.sortie_main": "March on {0}",
+  "ui.rival.ux.sortie_main": "Sortie: {0}",
   "ui.rival.ux.sortie_main_sub": "Choose your team",
   "ui.rival.ux.sortie_left": "{0} battles left this season",
   "ui.rival.ux.war": "Declare War",

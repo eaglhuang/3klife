@@ -1,4 +1,10 @@
 {
   "gacha.lineage.undecided": "傳承卡池尚未開放，卡池內容與機率待定",
-  "ui.gacha.wallet.more": "更多"
+  "ui.gacha.wallet.more": "更多",
+  "gacha.support.rates.combined.title": "含保底機率",
+  "gacha.support.rates.combined": "SSR 含保底約 {0}%",
+  "gacha.support.rates.exchange.title": "累計兌換",
+  "gacha.support.rates.exchange": "每累計 200 抽可換一張自選 SSR，可重複；兌換頁尚未開放",
+  "gacha.support.rates.oldpulls.title": "舊抽數",
+  "gacha.support.rates.oldpulls": "只計入早期紀錄的抽數；之後到本次改版前的不計"
 }

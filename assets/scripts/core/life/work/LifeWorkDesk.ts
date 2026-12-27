@@ -8,6 +8,7 @@ import type { PracticeQuotaConfig, PracticeQuotaState } from '../LifeSkillPracti
 import { LIFE_WORK, rollLifeWork, workJobOf, workPerSeasonOf } from './LifeWork';
 import type { LifeWorkFile, LifeWorkGrade, LifeWorkResult, LifeWorker } from './LifeWork';
 import type { LifePurse } from './LifePurse';
+import type { SeasonWorkLine } from './GeneralShift';
 
 /** 不能打工的原因；顯示文字的翻譯鍵為 life.work.no.<原因> */
 export type LifeWorkBlock = 'no_job' | 'closed' | 'busy' | 'tired' | 'quota';
@@ -74,6 +75,17 @@ export class LifeWorkDesk {
     /** 小遊戲打完的結算；null＝中途離開，不結算、不扣次數 */
     public workMini(req: LifeWorkRequest, played: { readonly grade: 0 | 1 | 2 } | null): LifeWorkOutcome | null {
         return played ? this.work(req, MINI_GRADES[played.grade]) : null;
+    }
+
+    /**
+     * 換季自動上班的工錢：一樣走 purse.earn，不扣親派次數。經驗整批交給 commitExp 一次（不逐人存檔）。
+     * 經濟資料還沒建立時什麼都不做。回傳已結算的明細。
+     */
+    public workAuto(lines: readonly SeasonWorkLine[], commitExp: (lines: readonly SeasonWorkLine[]) => void): SeasonWorkLine[] {
+        if (!this.port.purse.ready) return [];
+        for (const line of lines) this.port.purse.earn(line.generalId, line.gold);
+        commitExp(lines);
+        return [...lines];
     }
 
     public work(req: LifeWorkRequest, forced?: LifeWorkGrade): LifeWorkOutcome {

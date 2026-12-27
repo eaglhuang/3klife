@@ -1,0 +1,23 @@
+{
+  "ui.onboarding.fate.label": "上の資源バー",
+  "ui.onboarding.fate.action": "上の金・霊玉・糧が貯まったら行動！",
+  "ui.onboarding.growth.label": "下の「出陣」",
+  "ui.onboarding.growth.action": "下の「出陣」で初の陣太鼓を鳴らそう！",
+  "ui.onboarding.legacy.text": "たまに下の「武将」で仲間に会おう。",
+  "ui.onboarding.legacy.label": "下の「武将」",
+  "ui.onboarding.legacy.action": "麾下の好漢を知るなら下の「武将」！",
+  "ui.onboarding.sortie_hint": "「出陣」を押して！敵は門前だよ！",
+  "ui.onboarding.start": "運命ガチャを回す",
+  "ui.onboarding.youth.title": "仕えたい少年がいます",
+  "ui.onboarding.youth.body": "三人の少年が志願中。\n一人を側に置こう。",
+  "ui.onboarding.youth.zhaoyun.quote": "槍一振りで竹竿三本！\n僕を選べば必ず守るよ！",
+  "ui.onboarding.youth.guanyu.quote": "字は下手でも『春秋』は暗記済み！",
+  "ui.onboarding.youth.zhugeliang.quote": "楽する工夫は大得意。\n畑仕事なら誰より早いよ！",
+  "ui.onboarding.youth.btn": "君に決めた",
+  "ui.onboarding.daily.title": "毎日の補給",
+  "ui.onboarding.daily.desc": "本日の太守府からの支給",
+  "ui.onboarding.daily.hint": "画面のどこかをタップで受取",
+  "ui.onboarding.daily.claim": "受取",
+  "ui.onboarding.captive.title": "戦後の捕虜",
+  "ui.onboarding.letter.title": "君への手紙"
+}

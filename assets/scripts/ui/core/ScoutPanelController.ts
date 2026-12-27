@@ -5,7 +5,8 @@
  * 職責：
  *   - 把目前關卡、敵將與主將戰法槽組成四區塊情資（敵首情報／核心機制／風險標籤／推薦檢核）
  *   - 情資一律經 ScoutIntel.buildScoutPanelIntel，站位、埋伏、AI 路徑不進面板（§1 防火牆）
- *   - 高風險時按「出征」先跳【兵勢凶險，仍可強行出征】確認，絕不鎖死出征（§2）
+ *   - 高風險時只在推薦檢核區寫警告，按「出征」直接出發，不再多跳確認（12/26 起；絕不鎖死出征 §2）
+ *   - 可以極速決戰的關卡，這一頁同時給「極速決戰」鈕，不必先選模式
  *   - ask() 回傳 Promise：出征 resolve true，暫不出征 resolve false
  *
  * 所有 texts / actives / enabled 的 key 都等於 scout-panel-main.json 的節點 id，
@@ -17,7 +18,10 @@ import type { EncounterConfig } from '../../shared/BattleEntryParams';
 import { checkRecommendedLoadout, loadoutTagsOf, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { loadoutSlotGapOf, recommendedSlotCountOf, type LoadoutSlotGap } from '../../core/systems/StageLoadoutSlots';
 import { stageThemeMechanicNotes } from '../../core/systems/StageThemeIntel';
-import { buildScoutPanelIntel, scoutSortieAction, type ScoutEnemyLeader, type ScoutPanelIntel } from '../../core/systems/ScoutIntel';
+import { OUTMATCHED_RATIO } from '../../core/systems/DefeatDiagnosis';
+import { resolveEnemyReserve } from '../../core/systems/QuickResolveGate';
+import { createSortieState, type CreateSortieInput } from '../../core/systems/SortieDeploy';
+import { buildScoutPanelIntel, type ScoutEnemyLeader, type ScoutPanelIntel } from '../../core/systems/ScoutIntel';
 
 export interface ScoutPanelView {
     texts: Record<string, string>;
@@ -35,9 +39,29 @@ export interface LobbyScout {
     slots?: LoadoutSlotGap;
 }
 
+/** 雙方兵力；敵軍明顯較多時出征鈕旁提醒一句，不擋出征 */
+export interface ScoutTroops { player: number; enemy: number }
+
+/** 整支出征部隊對敵方預備兵力，與極速決戰同一套算法；算不出來就不提醒 */
+export function scoutTroopsOf(input: CreateSortieInput | null, encounter: Readonly<EncounterConfig>): ScoutTroops | null {
+    if (!input) return null;
+    try {
+        return { player: createSortieState(input).poolMax, enemy: resolveEnemyReserve(encounter, 0) };
+    } catch {
+        return null;
+    }
+}
+
+/** 敵軍兵力是我方幾倍；還不到明顯不足、或沒有兵力資料時為 null */
+export function scoutTroopRatio(troops: ScoutTroops | null): number | null {
+    if (!troops || troops.enemy <= 0) return null;
+    const ratio = troops.enemy / Math.max(1, troops.player);
+    return ratio >= OUTMATCHED_RATIO ? ratio : null;
+}
+
 /**
  * 面板文案（zh-TW 預設；實際顯示走 i18n 的 scout.* 鍵，四語系；lookup 取不到時才用本表）。
- * 確認框一句取自規格 §2；PROG-2-10073 起風險措辭改白話降噪（不用骷髏、不嚇新手），出征兩次確認與預設「再想想」不變。
+ * PROG-2-10073 起風險措辭改白話降噪（不用骷髏、不嚇新手）；12/26 起兵勢警告併進推薦檢核，不再另跳確認框。
  */
 export const SCOUT_PANEL_TEXTS = {
     title: '戰前偵查',
@@ -56,9 +80,6 @@ export const SCOUT_PANEL_TEXTS = {
     loadoutHelp: '怎麼換：回大廳→武將→主將→「技」，裝上有【{gaps}】標記的戰法（背包有但沒裝備不算）。還沒有也沒關係，可以直接出征。',
     sortie: '出征',
     cancel: '暫不出征',
-    confirmBody: '兵勢凶險，仍可強行出征',
-    confirmYes: '強行出征',
-    confirmNo: '再想想',
     autofillBtn: '幫我換上',
     autofillUndo: '復原',
     autofillPreview: '將換上：{0}',
@@ -69,6 +90,12 @@ export const SCOUT_PANEL_TEXTS = {
     autofillBlocked: '戰法槽都排著本關用得到的戰法，先照常出征',
     autofillFailed: '換上失敗，戰法槽沒有變動，可再試一次或先照常出征',
 } as const;
+
+/** 極速決戰鈕與兵力提醒的文案（鍵 scout.*）；免費次數用完時寫明會耗軍令狀 */
+const QUICK_TEXT = { quick: '極速決戰', quickWrit: '極速決戰（軍令狀 ×{0}）', troopsShort: '⚠ 敵軍兵力約是我方 {0} 倍，仍可出征' } as const;
+
+/** 這一關能不能極速決戰；沒給就不顯示按鈕 */
+export interface ScoutQuickOffer { allowed: boolean; usesWrit: boolean; writCost: number }
 
 /** 對策標籤的白話說明（新手看不懂「破城」「反隱」）；鍵＝i18n scout.tag.<code>，值＝zh-TW 預設 */
 const TAG_PLAIN: Readonly<Record<string, { code: string; hint: string }>> = {
@@ -148,7 +175,9 @@ function enemyText(leader: ScoutEnemyLeader | null): string {
 
 export class ScoutPanelController {
     private _scout: LobbyScout | null = null;
-    private _confirming = false;
+    private _quick: ScoutQuickOffer | null = null;
+    private _choseQuick = false;
+    private _troops: ScoutTroops | null = null;
     private _resolve: ((sortie: boolean) => void) | null = null;
     private _hooks: ScoutAutofillHooks | null = null;
     /** 已按過「幫我換上」：保存當時列出的換上清單，按鈕改成「復原」 */
@@ -187,13 +216,15 @@ export class ScoutPanelController {
     }
 
     /** 開啟面板；前一輪還沒結束時，前一輪視為暫不出征 */
-    ask(scout: LobbyScout, hooks?: ScoutAutofillHooks): Promise<boolean> {
+    ask(scout: LobbyScout, hooks?: ScoutAutofillHooks, quick: ScoutQuickOffer | null = null, troops: ScoutTroops | null = null): Promise<boolean> {
         this.cancel();
         this._scout = scout;
         this._hooks = hooks ?? null;
         this._applied = null;
         this._autofillFailed = false;
-        this._confirming = false;
+        this._quick = quick;
+        this._troops = troops;
+        this._choseQuick = false;
         return new Promise((resolve) => { this._resolve = resolve; });
     }
 
@@ -201,34 +232,25 @@ export class ScoutPanelController {
         return this._resolve !== null;
     }
 
-    isConfirming(): boolean {
-        return this.isOpen() && this._confirming;
+    /** 按「出征」：直接出發；兵勢警告已寫在推薦檢核 */
+    sortie(): void {
+        if (this.isOpen()) this._finish(true);
     }
 
-    /** 按「出征」：高風險先進確認框（回傳 false，面板不關），其餘直接出征（回傳 true，面板該關閉） */
-    sortie(): boolean {
-        if (!this.isOpen() || !this._scout) return true;
-        if (!this._confirming && scoutSortieAction(this._scout.intel.loadoutState) === 'confirm-then-sortie') {
-            this._confirming = true;
-            return false;
-        }
+    /** 按「極速決戰」：關面板並記下玩家選的是極速決戰；這關不能用時不動作（回傳 false） */
+    quickSortie(): boolean {
+        if (!this.isOpen() || !this._quick?.allowed) return false;
+        this._choseQuick = true;
         this._finish(true);
         return true;
     }
 
-    /** 確認框「強行出征」 */
-    confirm(): void {
-        if (this.isOpen()) this._finish(true);
-    }
-
-    /** 確認框「再想想」：回到偵查面板 */
-    back(): void {
-        this._confirming = false;
-    }
+    /** 最近一次出征選的是極速決戰 */
+    get choseQuick(): boolean { return this._choseQuick; }
 
     /** 「幫我換上」／「復原」：換上一律由玩家按下才執行，預覽與結果都列出換上與換下的戰法（PROG-2-10135） */
     autofill(): void {
-        if (!this.isOpen() || this._confirming || !this._hooks) return;
+        if (!this.isOpen() || !this._hooks) return;
         if (this._applied) {
             const undone = this._hooks.undo();
             this._scout = undone.scout;
@@ -286,6 +308,7 @@ export class ScoutPanelController {
         const tx = (key: keyof typeof SCOUT_PANEL_TEXTS): string => this._text(key);
         const autofill = this._autofillView();
         const slotLine = this._slotLine(scout?.slots);
+        const ratio = scoutTroopRatio(this._troops);
         return {
             texts: {
                 scoutTitle: tx('title'),
@@ -303,11 +326,10 @@ export class ScoutPanelController {
                 scoutLoadoutMissing: this._text('loadoutMissing', gaps),
                 scoutLoadoutRisk: this._text('loadoutRisk', gaps),
                 scoutLoadoutNone: tx('loadoutNone'),
+                scoutTroopWarn: ratio === null ? '' : this._quickText('troopsShort', ratio >= 10 ? '10' : ratio.toFixed(1)),
                 scoutSortieLabel: tx('sortie'),
                 scoutCancelLabel: tx('cancel'),
-                scoutConfirmBody: tx('confirmBody'),
-                scoutConfirmYesLabel: tx('confirmYes'),
-                scoutConfirmNoLabel: tx('confirmNo'),
+                scoutQuickLabel: this._quickLabel(),
                 scoutAutofillNote: autofill.note,
                 scoutAutofillLabel: autofill.btn,
             },
@@ -316,15 +338,23 @@ export class ScoutPanelController {
                 scoutLoadoutMissing: state === 'missing',
                 scoutLoadoutRisk: state === 'high-risk',
                 scoutLoadoutNone: state === null,
-                scoutConfirm: this.isConfirming(),
-                btnScoutAutofill: autofill.show && !this.isConfirming(),
+                scoutTroopWarn: ratio !== null,
+                btnScoutQuick: this._quick?.allowed === true,
+                btnScoutAutofill: autofill.show,
             },
-            // 出征按鈕任何一態都可按（§2 不鎖死）；確認框開著時底下兩顆先停用
-            enabled: {
-                btnScoutSortie: !this.isConfirming(),
-                btnScoutCancel: !this.isConfirming(),
-            },
+            // 出征按鈕任何一態都可按（§2 不鎖死）
+            enabled: { btnScoutSortie: true, btnScoutCancel: true },
         };
+    }
+
+    private _quickLabel(): string {
+        const key = this._quick?.usesWrit ? 'quickWrit' : 'quick';
+        return this._quickText(key, String(this._quick?.writCost ?? 0)).replace(/\s*([（(])/, '\n$1');
+    }
+
+    private _quickText(key: keyof typeof QUICK_TEXT, value: string): string {
+        const found = this._lookup ? this._lookup(`scout.${key}`, value) : '';
+        return (found && found !== `scout.${key}` ? found : QUICK_TEXT[key]).replace('{0}', value);
     }
 
     private _finish(sortie: boolean): void {
@@ -333,7 +363,6 @@ export class ScoutPanelController {
         this._hooks = null;
         this._applied = null;
         this._autofillFailed = false;
-        this._confirming = false;
         resolve?.(sortie);
     }
 }

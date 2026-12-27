@@ -5,6 +5,7 @@
  * 支援卡池抽到重複教官改為升星；開局錢包有 10 張連線券，支援召喚扣連線券。
  */
 import { TestSuite, assert } from './TestRunner';
+import { sys } from 'cc';
 import {
     MENTOR_DECK_SIZE, cycleMentorDeckSlot, defaultMentorDeck, emptyMentorDeck, mentorDeckCards, sanitizeMentorDeck,
 } from '../assets/scripts/core/systems/MentorDeck';
@@ -18,6 +19,11 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require('path') as typeof import('path');
+
+/** 同步管理器會檢查裝置 id；其他測試可能改過，這裡先還原（同 LocalGachaService.test） */
+function resetSyncDevice(): void {
+    sys.localStorage.removeItem('CLIENT_DEVICE_ID');
+}
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -86,6 +92,7 @@ export function createMentorDeckSuite(): TestSuite {
 
     suite.test('開局送 10 張連線券；支援召喚扣連線券、不扣靈玉', async () => {
         assert.equals(10, STARTER_GACHA_WALLET.mentorTickets);
+        resetSyncDevice();
         const service = new LocalGachaService(null, () => 0.1);
         const gems = service.getCurrencyAmount('gems');
         const before = service.getCurrencyAmount('mentorTickets');
@@ -99,6 +106,7 @@ export function createMentorDeckSuite(): TestSuite {
         const generals = readJson<GeneralConfig[]>('assets/resources/data/generals.json')
             .filter((g) => g.id === 'zhao-yun' || g.id === 'zhuge-liang');
         assert.equals(2, generals.length);
+        resetSyncDevice();
         const service = new LocalGachaService(null, () => 0.99);
         const results = await service.performSupportCardSummon(MENTOR_POOL_ID, 1, generals);
         assert.equals(true, ['zhao-yun', 'zhuge-liang'].includes(results[0].general.id));

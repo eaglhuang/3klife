@@ -47,6 +47,8 @@ export class SettingsPage {
     private _status = '';
     private _hint = '';
     private _busy = false;
+    /** 還原上一局已按過第一次確定 */
+    private _armed = false;
     private _fileJob = 0;
 
     constructor(parent: Node, private readonly _host: SettingsHost, name = 'SettingsPage') {
@@ -101,6 +103,7 @@ export class SettingsPage {
 
     private _go(step: SettingsStep): void {
         this._step = step;
+        this._armed = false;
         this._fileJob++;
         this._status = '';
         this._refresh();
@@ -145,6 +148,12 @@ export class SettingsPage {
     private async _confirm(): Promise<void> {
         const kind = this._step;
         if (kind !== 'restart' && kind !== 'restore') return;
+        if (kind === 'restore' && !this._armed) {
+            this._armed = true;
+            this._status = '';
+            this._refresh();
+            return;
+        }
         this._busy = true;
         // 成功後遊戲會重新載入，按鈕維持不能按
         this._busy = await this._host.runRestart(kind, (text) => { this._status = text; this._refresh(); });
@@ -173,9 +182,13 @@ export class SettingsPage {
         const body = messageOnly ? this._saveText(step === 'restart' ? 'save.restart.fail.NO_SAVE' : 'save.restore.fail.NO_BACKUP')
             : step === 'restart' ? this._saveText('save.restart.confirm.brief')
                 : t(current ? 'ui.settings.restore.swap' : 'ui.settings.restore.load');
+        const again = step === 'restore' && this._armed && !messageOnly;
         return settingsConfirmScreen(width, height, {
-            kind: step, title: this._saveText(`save.${step}.confirm.title`), body, ok: this._saveText(`save.${step}.confirm.ok`),
-            current, backup, status: this._status, busy: this._busy, messageOnly,
+            kind: step,
+            title: this._saveText(again ? 'save.restore.again.title' : `save.${step}.confirm.title`),
+            body: again ? this._saveText('save.restore.again.body') : body,
+            ok: this._saveText(again ? 'save.restore.again.ok' : `save.${step}.confirm.ok`),
+            again, current, backup, status: this._status, busy: this._busy, messageOnly,
         }, t, insets);
     }
 }

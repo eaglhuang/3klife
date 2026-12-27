@@ -247,7 +247,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() });
         const first = ctrl.getView();
         assert.isTrue(first.texts.sortieCommander.startsWith('主將：曹操（統率 287）'), first.texts.sortieCommander);
-        assert.equals('不派', first.texts.strategistName);
+        assert.equals('點我派人', first.texts.strategistName);
         assert.isFalse(first.texts.sortiePredict.includes('超過戰場上限'));
         // 主將超過戰場上限：欄內只標 *，說明接在看得到的勝算列
         const strong = new GameSession(7);
@@ -270,7 +270,7 @@ export function createM5ViewSpecSuite(): TestSuite {
         const bonus = session.getSortieSupportSummary('cao-cao').deputyBonus.startingFoodBonus;
         assert.equals(`軍糧 +${bonus}`, view.texts.deputyEffect, '頭像下的加成＝實際生效的加成');
         ctrl.clear('deputy');
-        assert.equals('不派', ctrl.getView().texts.deputyName);
+        assert.equals('點我派人', ctrl.getView().texts.deputyName);
 
         assert.isTrue(session.setSortieSupport('cao-pi', null).ok);
         ctrl.cycle('deputy', 1);

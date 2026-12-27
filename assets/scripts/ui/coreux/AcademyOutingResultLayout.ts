@@ -8,7 +8,6 @@
  * - 出現時機（只一次）由 AcademyOutingResultModel 的前後快照比對決定；本檔只排版。
  */
 import type { AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
-import { uxFitText, type UxFrame, type UxItem } from './UxDraw';
 import type { SessionOutingChip, SessionOutingResult } from './AcademySessionPageModel';
 
 const K = 'ui.academy.outingresult.';
@@ -62,77 +61,4 @@ export function academyOutingResultSessionView(
         helpBody: textOf(lookup, `${K}help`),
         closeLabel: textOf(lookup, `${K}close`),
     };
-}
-
-/** 畫面清單：整頁暗幕、置中面板、各列由上而下排；直式／橫式各一套字級 */
-export function outingResultOverlay(f: UxFrame, r: SessionOutingResult, out: UxItem[]): void {
-    const { x: sx, y: sy, w: sw, h: sh } = f.safe;
-    const p = f.portrait;
-    const gap = p ? 8 : 14;
-    const pad = p ? 14 : 36;
-    const headH = p ? 44 : 96;
-    const iconS = p ? 64 : 140;
-    const chipH = p ? 34 : 68;
-    const encH = r.encounter ? (p ? 26 : 50) : 0;
-    const closeH = p ? 44 : 92;
-    const cols = p ? 4 : 7;
-    const rows = Math.max(1, Math.ceil(r.chips.length / cols));
-    const bodyH = p ? 92 : 190;
-
-    const panelW = p ? Math.min(sw - 24, 440) : Math.min(sw - 80, 1100);
-    const contentH = headH + gap + bodyH + gap + rows * chipH + (r.encounter ? gap + encH : 0) + gap + closeH;
-    const panelH = Math.min(sh - (p ? 16 : 24), contentH + pad * 2);
-    const px = sx + (sw - panelW) / 2;
-    const py = sy + (sh - panelH) / 2;
-    const ix = px + pad;
-    const iw = panelW - pad * 2;
-
-    out.push({ k: 'box', style: 'panel', x: sx, y: sy, w: sw, h: sh });
-    out.push({ k: 'box', style: 'paper', x: px, y: py, w: panelW, h: panelH });
-
-    // 標題列：外出＋「？」
-    let y = py + pad;
-    out.push({ k: 'text', text: r.heading, size: p ? 18 : 40, color: 'ink', bold: true, valign: 'middle', x: ix, y, w: iw - headH - gap, h: headH });
-    out.push({ k: 'button', name: 'OutingResultHelp', action: 'outinghelp', style: 'row', label: '?', size: p ? 20 : 44, x: ix + iw - headH, y, w: headH, h: headH });
-    y += headH + gap;
-
-    const closeY = py + panelH - pad - closeH;
-    if (r.helpOpen) {
-        const hh = closeY - gap - y;
-        const fit = uxFitText(r.helpBody, iw, hh, p ? 15 : 30, p ? 11 : 20);
-        out.push({ k: 'text', text: r.helpBody, size: fit.size, color: 'brown', wrap: true, valign: 'top', x: ix, y, w: iw, h: hh });
-    } else {
-        out.push({ k: 'icon', group: 'outing', key: r.placeIconKey, x: ix, y, w: iconS, h: iconS });
-        const tx = ix + iconS + gap;
-        const tw = iw - iconS - gap;
-        const titleH = p ? 28 : 56;
-        const titleSize = uxFitText(r.title, tw, titleH, p ? 17 : 36, p ? 12 : 22).size;
-        if (r.title) out.push({ k: 'text', text: r.title, size: titleSize, color: 'ink', bold: true, valign: 'middle', x: tx, y, w: tw, h: titleH });
-        const lineY = y + titleH + 2;
-        const lineH = bodyH - titleH - 2;
-        if (r.line) {
-            const fit = uxFitText(r.line, tw, lineH, p ? 14 : 28, p ? 11 : 20);
-            out.push({ k: 'text', text: r.line, size: fit.size, color: 'brown', wrap: true, valign: 'top', x: tx, y: lineY, w: tw, h: lineH });
-        }
-        y += bodyH + gap;
-        const cw = iw / cols;
-        const isz = chipH - 4;
-        r.chips.forEach((c, i) => {
-            const cx = ix + (i % cols) * cw;
-            const cy = y + Math.floor(i / cols) * chipH;
-            if (c.group === 'text') {
-                out.push({ k: 'text', text: c.text, size: p ? 14 : 30, color: 'ink', bold: true, valign: 'middle', x: cx, y: cy, w: cw - 4, h: chipH });
-                return;
-            }
-            out.push({ k: 'icon', group: 'stat', key: c.key, x: cx, y: cy + 2, w: isz, h: isz });
-            out.push({ k: 'text', text: c.text, size: p ? 16 : 34, color: 'ink', bold: true, valign: 'middle', x: cx + isz + 4, y: cy, w: cw - isz - 8, h: chipH });
-        });
-        y += rows * chipH;
-        if (r.encounter) {
-            y += gap;
-            const fit = uxFitText(r.encounter, iw, encH, p ? 14 : 28, p ? 11 : 20);
-            out.push({ k: 'text', text: r.encounter, size: fit.size, color: 'brown', valign: 'middle', x: ix, y, w: iw, h: encH });
-        }
-    }
-    out.push({ k: 'button', name: 'OutingResultClose', action: 'outingresult', style: 'gold', label: r.closeLabel, size: p ? 17 : 34, x: ix, y: closeY, w: iw, h: closeH });
 }

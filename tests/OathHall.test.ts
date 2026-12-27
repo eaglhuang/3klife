@@ -222,7 +222,7 @@ export function createOathHallSuite(): TestSuite {
             itemCount: (id) => s.itemCount(id),
             formPact: (ids) => s.formSwornPact(ids),
             sever: (a, b) => s.severSwornTies(a, b),
-            banquet: (w, a, b) => s.holdWineBanquet(w, a, b),
+            banquet: (w, a, b) => s.holdWineBanquet(w, a, b), isAdult: () => true,
             lookup: (k) => { asked.push(k); return k; },
         });
         assert.isFalse(hall.getView().enabled.btnOathPact);

@@ -62,7 +62,7 @@ export function createMissionCardViewSuite(): TestSuite {
         }
         const tool = fs.readFileSync(path.join(ROOT, 'tools/gen-mission-icon-sheet.js'), 'utf8');
         assert.equals(MISSION_ICONS.join(','), Array.from(tool.matchAll(/^ {4}\['(\w+)',/gm)).map((m) => m[1]).join(','));
-        for (const kind of ['grain', 'gold', 'silver', 'troops', 'fame', 'generalExp', 'officerExp']) assert.equals(kind, missionRewardIcon(kind));
+        for (const kind of ['grain', 'gold', 'silver', 'troops', 'fame', 'generalExp', 'officerExp', 'gems']) assert.equals(kind, missionRewardIcon(kind));
         assert.equals('chestSmall', missionRewardIcon('unknown'));
         assert.equals('chestSmall,chestMedium,chestLarge', [1, 2, 3].map(missionChestIcon).join(','));
     });

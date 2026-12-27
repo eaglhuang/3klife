@@ -196,14 +196,19 @@ export class SkillExplainCard {
     private _legend(diagram: RangeDiagram, box: ExplainRect, font: number): void {
         const parts = (['hit', 'affect'] as const).filter((role) => !!diagram.legend[role]);
         const g = this._graphics('LegendDots');
-        const step = box.w / parts.length;
-        const dot = box.h * 0.66;
+        const dot = box.h * 0.5;
+        const words = parts.map((role) => say(diagram.legend[role]!));
+        const total = words.reduce((sum, word) => sum + word.length + 1, 0);
+        let used = 0;
         parts.forEach((role, i) => {
-            const x = box.x + 6 + i * step;
+            // 字多的分到寬一點，兩邊都不必縮字
+            const step = box.w * (words[i].length + 1) / total;
+            const x = box.x + 4 + used;
+            used += step;
             const [left, top] = this._xy({ x, y: box.y + (box.h - dot) / 2 });
             g.fillColor = ROLE_COLOR[role]; g.strokeColor = MARK_LINE; g.lineWidth = 2;
             g.roundRect(left, top - dot, dot, dot, 6); g.fill(); g.stroke();
-            this._text(`Legend_${role}`, { x: x + dot + 8, y: box.y, w: step - dot - 16, h: box.h }, say(diagram.legend[role]!), font, INK);
+            this._text(`Legend_${role}`, { x: x + dot + 6, y: box.y, w: step - dot - 12, h: box.h }, words[i], font, INK);
         });
     }
 
@@ -222,7 +227,7 @@ export class SkillExplainCard {
 
     private _chip(name: string, box: ExplainRect, text: string, font: number): void {
         this._panel(box, WELL_FILL, box.h / 2, GOLD);
-        const label = this._text(name, { x: box.x + 14, y: box.y, w: box.w - 28, h: box.h }, text, font, GOLD);
+        const label = this._text(name, { x: box.x + 8, y: box.y, w: box.w - 16, h: box.h }, text, font, GOLD);
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
     }
 

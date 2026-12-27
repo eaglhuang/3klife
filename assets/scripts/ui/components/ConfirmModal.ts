@@ -8,13 +8,15 @@
  *
  * 純邏輯（寬度、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
  */
-import { BlockInputEvents, Button, Color, Label, Node, UITransform } from 'cc';
+import { BlockInputEvents, Button, Color, Label, Node, UITransform, view, isValid } from 'cc';
 import { SolidBackground } from './SolidBackground';
+import { nextFrameOnce } from '../core/NextFrameOnce';
 import {
     ConfirmOnce,
     confirmButtonLayout,
     confirmModalNodeName,
     confirmPanelWidth, confirmPanelScale,
+    confirmTouchMetrics,
     CONFIRM_BUTTON_GAP,
 } from './ConfirmModalLogic';
 
@@ -33,6 +35,14 @@ export interface ConfirmModalOptions {
     buttons: ConfirmModalButton[];
     /** 整個面板的放大倍率（預設 1）；會自動縮到不超出畫面 */
     scale?: number;
+    /** 放大成觸控版面（鈕至少 44 CSS px、內文留白），轉向時自動重排；目前只有存檔相關彈窗開 */
+    touch?: boolean;
+}
+
+/** 每設計單位幾 CSS px；view.getScaleX() 含 devicePixelRatio，要除回來 */
+function cssPerUnit(): number {
+    const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
+    return ((view as { getScaleX?: () => number }).getScaleX?.() ?? 0) / dpr;
 }
 
 const FALLBACK_SCREEN_SIZE = 4000;
@@ -62,6 +72,24 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
     return text;
 }
 
+/** 轉向或視窗尺寸改變後，畫面大小與換算倍率跟著變：拆掉重建（不觸發任何鈕的回呼） */
+function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): () => void {
+    const screen = view as unknown as { on?: (type: string, fn: () => void) => void; off?: (type: string, fn: () => void) => void };
+    const later = nextFrameOnce(() => {
+        screen.off?.('canvas-resize', rebuild);
+        // destroy() 到幀末才生效：這裡要連「已排定銷毀」一起擋，否則剛按過的窗會再開一次
+        if (!isValid(root, true) || !parent.isValid) return;
+        root.removeFromParent();
+        root.destroy();
+        showConfirmModal(parent, options);
+    });
+    const rebuild = (): void => later.request();
+    screen.on?.('canvas-resize', rebuild);
+    const cancel = (): void => { later.cancel(); screen.off?.('canvas-resize', rebuild); };
+    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', cancel);
+    return cancel;
+}
+
 /** 在 parent 上開確認視窗；同 key 已存在時回傳既有節點 */
 export function showConfirmModal(parent: Node, options: ConfirmModalOptions): Node {
     const name = confirmModalNodeName(options.key);
@@ -74,33 +102,39 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
 
     const root = box(parent, name, screenW, screenH, new Color(8, 12, 20, 210));
     root.addComponent(BlockInputEvents);
-    const panelW = confirmPanelWidth(screenW);
+    const touch = options.touch ? confirmTouchMetrics(screenW, screenH, cssPerUnit(), options.buttons.length) : null;
+    const panelW = touch?.panelW ?? confirmPanelWidth(screenW);
     const layout = confirmButtonLayout(panelW, options.buttons.length);
     const count = options.buttons.length;
     // 並排一列；上下排時面板加高，每顆鈕各佔一列
-    const panelH = layout === 'row' ? PANEL_HEIGHT : PANEL_HEIGHT + (count - 1) * (BUTTON_HEIGHT + 12);
+    const panelH = touch?.panelH ?? (layout === 'row' ? PANEL_HEIGHT : PANEL_HEIGHT + (count - 1) * (BUTTON_HEIGHT + 12));
     const panel = box(root, 'Panel', panelW, panelH, new Color(24, 32, 46, 252));
     panel.setPosition(0, 0, 0);
-    const scale = confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
+    const scale = touch ? 1 : confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
     if (scale !== 1) panel.setScale(scale, scale, 1);
 
     const topY = panelH / 2;
-    label(panel, panelW - 40, 56, options.title, 30).node.setPosition(0, topY - 48, 0);
-    label(panel, panelW - 60, 80, options.body, 22).node.setPosition(0, topY - 128, 0);
+    label(panel, touch?.title.w ?? panelW - 40, touch?.title.h ?? 56, options.title, touch?.title.font ?? 30).node.setPosition(0, touch?.title.y ?? topY - 48, 0);
+    label(panel, touch?.body.w ?? panelW - 60, touch?.body.h ?? 80, options.body, touch?.body.font ?? 22).node.setPosition(0, touch?.body.y ?? topY - 128, 0);
 
     // 連點保護：整個視窗的鈕共用一個 ConfirmOnce，第一下生效後其餘點擊全部忽略
     const once = new ConfirmOnce();
+    // 按下任何一顆鈕就取消轉向排定的重建
+    let cancelRebuild: () => void = () => undefined;
     const rowY = -panelH / 2 + 50;
     options.buttons.forEach((spec, i) => {
-        const width = layout === 'row' ? (panelW - 40 - CONFIRM_BUTTON_GAP * (count - 1)) / count : panelW - 60;
-        const x = layout === 'row' ? -(panelW - 40) / 2 + width / 2 + i * (width + CONFIRM_BUTTON_GAP) : 0;
-        const y = layout === 'row' ? rowY : rowY + (count - 1 - i) * (BUTTON_HEIGHT + 12);
-        const btn = box(panel, `Button${i}`, width, BUTTON_HEIGHT, spec.primary ? PRIMARY_COLOR : SECONDARY_COLOR);
+        const rect = touch?.buttons[i];
+        const width = rect?.w ?? (layout === 'row' ? (panelW - 40 - CONFIRM_BUTTON_GAP * (count - 1)) / count : panelW - 60);
+        const height = rect?.h ?? BUTTON_HEIGHT;
+        const x = rect?.x ?? (layout === 'row' ? -(panelW - 40) / 2 + width / 2 + i * (width + CONFIRM_BUTTON_GAP) : 0);
+        const y = rect?.y ?? (layout === 'row' ? rowY : rowY + (count - 1 - i) * (BUTTON_HEIGHT + 12));
+        const btn = box(panel, `Button${i}`, width, height, spec.primary ? PRIMARY_COLOR : SECONDARY_COLOR);
         btn.setPosition(x, y, 0);
-        label(btn, width - 20, BUTTON_HEIGHT - 8, spec.label, 24);
+        label(btn, width * 0.92, height - 8, spec.label, touch?.buttonFont ?? 24);
         btn.addComponent(Button).transition = Button.Transition.NONE;
         btn.on(Button.EventType.CLICK, () => {
             once.run(() => {
+                cancelRebuild();
                 if (root.isValid) root.destroy();
                 spec.onClick?.();
             });
@@ -108,5 +142,6 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     });
 
     root.setSiblingIndex(parent.children.length - 1);
+    cancelRebuild = rebuildOnResize(parent, root, options);
     return root;
 }

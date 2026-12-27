@@ -6,6 +6,7 @@
 import { Label, Layout, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate, MaterialPlateOptions } from '../components/MaterialPlate';
+import { PlateRow } from '../components/PlateRow';
 import { premiumSprite } from '../components/PremiumKit';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
 import { setMaterialScope } from './MaterialPlateLogic';
@@ -15,11 +16,11 @@ export const LOBBY_MATERIAL = 'porcelain';
 
 const DOCK_IDS = ['sortie', 'generals', 'domestic', 'training', 'shop'];
 const HEADER_NODES = ['LobbyHallScreen_div_4', 'LobbyHallScreen_div_8'];
-/** Resource chip → its character label and the existing icon that replaces it (no gem icon exists). */
-const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | null]> = [
+/** Resource chip → its character label and the existing icon that replaces it. */
+const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon]> = [
     ['LobbyHallScreen_div_12', 'LobbyHallScreen_b_1', 'gold'],
     ['LobbyHallScreen_silver_chip', 'LobbyHallScreen_silver_name', 'silver'],
-    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', null],
+    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', 'gems'],
     ['LobbyHallScreen_div_14', 'LobbyHallScreen_b_3', 'grain'],
     ['LobbyHallScreen_div_15', 'LobbyHallScreen_b_4', 'troops'],
 ];
@@ -27,8 +28,8 @@ const ICON_SIZE = 44;
 /** Space kept between the capsule rim and its content. */
 const CHIP_PAD = 18;
 const CHIP_GAP = 6;
-/** 44 css px on a 412 wide phone, in design units. */
-const MIN_TOUCH = 116;
+/** 44 css px on a 375 wide phone, in design units. */
+const MIN_TOUCH = 128;
 const visualHeights = new WeakMap<Node, number>();
 
 /** Dresses one lobby node (the host of the screen decides the material). */
@@ -38,7 +39,7 @@ export function dressLobbyNode(node: Node | null | undefined, options: MaterialP
     return MaterialPlate.attach(node, options);
 }
 
-function byName(root: Node, name: string): Node | null {
+export function byName(root: Node, name: string): Node | null {
     if (root.name === name) return root;
     for (const child of root.children) {
         const hit = byName(child, name);
@@ -51,24 +52,35 @@ function byName(root: Node, name: string): Node | null {
 export function dressLobbyHall(screenRoot: Node): void {
     for (const id of DOCK_IDS) {
         dressLobbyNode(findUcufNode(screenRoot, `lobby-hall-screen.dock-${id}`), {
-            kind: id === 'sortie' ? 'main' : 'sub', keep: ['PortraitDockBadge'],
+            kind: id === 'sortie' ? 'main' : 'bare', keep: ['PortraitDockBadge'],
         });
     }
+    // One continuous seat under the five dock buttons.
+    const sortie = findUcufNode(screenRoot, 'lobby-hall-screen.dock-sortie');
+    dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.dock'), { kind: 'plate', padX: 2, solid: sortie ? [sortie.name] : [] });
     dressLobbyNode(findUcufNode(screenRoot, 'lobby-hall-screen.back'), { kind: 'main' });
-    for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'plate' });
+    // Read-only information must not look like a button: translucent board with a thin gold line.
+    for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'info', keep: ['PortraitLeadAvatar'] });
+    dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.resource-row'), { kind: 'info', padX: 2, padY: 0 });
     for (const [chipName, labelName, icon] of CHIPS) {
         const chip = byName(screenRoot, chipName);
-        dressLobbyNode(chip, { kind: 'capsule', keep: ['ResourceIcon'] });
-        if (!chip) continue;
-        if (icon) { void showResourceIcon(chip, labelName, icon); continue; }
-        // No icon for this one: the character keeps its place, with the same padding.
-        const caption = byName(chip, labelName);
-        if (caption?.parent) padChip(caption.parent, caption, caption);
+        dressLobbyNode(chip, { kind: 'bare', keep: ['ResourceIcon'] });
+        if (chip) void showResourceIcon(chip, labelName, icon);
     }
     // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
     for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
-        for (const button of column.children) dressLobbyNode(button, { kind: 'square', keep: ['Dot'] });
+        for (const button of column.children) {
+            dressLobbyNode(button.getChildByName('Medal'), { kind: 'main' });
+            dressLobbyNode(button.getChildByName('Tag'), { kind: 'info' });
+        }
     }
+}
+
+function dressRow(row: Node | null | undefined, options: Parameters<typeof PlateRow.attach>[1]): void {
+    if (!row) return;
+    // The plate is added next to the row, so the scope has to sit on the parent.
+    if (row.parent) setMaterialScope(row.parent, LOBBY_MATERIAL);
+    PlateRow.attach(row, options);
 }
 
 const SUB_BUTTONS = [0, 1, 2, 3, 4, 5, 6].map((i) => `BtnSub${i}`);
@@ -82,11 +94,12 @@ export function dressCityHubSubMenu(menu: Node | null | undefined): void {
 }
 
 /** The first-year goal banner and its go button. The button's touch box grows to the 44 css px minimum. */
-export function dressYear1Card(card: Node | null, button: Node | null): void {
-    dressLobbyNode(card, { kind: 'plate', keep: ['BtnY1Next', 'Y1BarTrack'] });
+/** artHeight：按鈕畫多高；不給就用版面檔原本的高度 */
+export function dressYear1Card(card: Node | null, button: Node | null, artHeight?: number): void {
+    dressLobbyNode(card, { kind: 'info', keep: ['BtnY1Next', 'Y1BarTrack'] });
     const size = button?.getComponent(UITransform);
     if (!button || !size) return;
-    const visualHeight = visualHeights.get(button) ?? size.height;
+    const visualHeight = artHeight ?? visualHeights.get(button) ?? size.height;
     visualHeights.set(button, visualHeight);
     const widget = button.getComponent(Widget);
     if (widget && size.height < MIN_TOUCH) {
@@ -131,7 +144,7 @@ function padChip(chip: Node, caption: Node, lead: Node): void {
     const side = Math.min(ICON_SIZE, size.height - 16);
     const left = -size.width * size.anchorX + CHIP_PAD;
     const middle = (0.5 - size.anchorY) * size.height;
-    leadBox.setContentSize(side, lead === caption ? leadBox.height : side);
+    leadBox.setContentSize(side, side);
     lead.setPosition(left + side * leadBox.anchorX, middle, 0);
     const value = chip.children.find((child) => child !== caption && child !== lead && !!child.getComponent(Label));
     const box = value?.getComponent(UITransform);

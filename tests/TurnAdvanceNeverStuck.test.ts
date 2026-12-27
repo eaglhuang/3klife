@@ -15,33 +15,17 @@ import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
 import { BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from '../assets/scripts/battle/views/BattlePresentationTiming';
+import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+const { setBattleTimeScale } = require('../assets/scripts/core/systems/BattleTimeScale');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const neverResolves = (): Promise<never> => new Promise<never>(() => undefined);
 const silent = { warn: () => undefined };
 
-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行 */
-class FakeClock {
-    public now = 0;
-    private queue: Array<{ at: number; fn: () => void }> = [];
-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
-    public advance(seconds: number): void {
-        const end = this.now + seconds;
-        for (;;) {
-            this.queue.sort((a, b) => a.at - b.at);
-            const next = this.queue[0];
-            if (!next || next.at > end) break;
-            this.queue.shift();
-            this.now = next.at;
-            next.fn();
-        }
-        this.now = end;
-    }
-}
 
-function setupFlow(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
+function setupFlow(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
     services().initialize();
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -149,6 +133,20 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
         clock.advance(BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec + 5);
         assert.isFalse(ctx.isAdvancingTurn);
         assert.isFalse(ctx.isDuelPanelActive);
+    });
+
+    suite.test('演出上限算實際秒數：×2 速時不會只剩一半時間', () => {
+        const { ctx, clock, flow } = setupFlow();
+        setBattleTimeScale(2);
+        try {
+            flow.onEndTurn();
+            ctx.isUltCutinActive = true;
+            // FakeClock 走的是遊戲秒：×2 時實際 40 秒＝遊戲 80 秒
+            clock.advance((BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec - 5) * 2);
+            assert.isTrue(ctx.isAdvancingTurn, '實際時間還沒到上限');
+            clock.advance(60);
+            assert.isFalse(ctx.isAdvancingTurn);
+        } finally { setBattleTimeScale(1); }
     });
 
     suite.test('回合階段執行丟錯：略過該階段，狀態機不卡在結算中', () => {

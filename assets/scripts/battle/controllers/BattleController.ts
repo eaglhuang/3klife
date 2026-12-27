@@ -670,6 +670,8 @@ export class BattleController {
       const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
+      // UnitDeployed 在扣兵糧之前就發出；扣完再通知一次，畫面數字才會當下變
+      services().event.emit(EVENT_NAMES.DeployCostPaid, undefined);
     }
     return { ok: true, unit };
   }
@@ -2231,6 +2233,7 @@ export class BattleController {
           getAptitudeMoveSetTo: (unit) => this.combatResolver.getUnitMoveSetTo(unit),
           applyForcedMoveDamage: (unit, damage) => this.applyNonCombatDamage(unit, damage, 'forced-move'),
           applyGhostPassDamage: (target, damage) => this.applyNonCombatDamage(target, damage, 'ghost-pass'),
+          resolvePikeIntercept: (pike, cavalry, arrived) => this.combatResolver.resolvePikeIntercept(pike, cavalry, arrived, services()),
         });
         return {};
       case 'enemy-auto-move':
@@ -2246,6 +2249,7 @@ export class BattleController {
           getAptitudeMoveSetTo: (unit) => this.combatResolver.getUnitMoveSetTo(unit),
           applyForcedMoveDamage: (unit, damage) => this.applyNonCombatDamage(unit, damage, 'forced-move'),
           applyGhostPassDamage: (target, damage) => this.applyNonCombatDamage(target, damage, 'ghost-pass'),
+          resolvePikeIntercept: (pike, cavalry, arrived) => this.combatResolver.resolvePikeIntercept(pike, cavalry, arrived, services()),
         });
         return {};
       case 'player-tile-effect':

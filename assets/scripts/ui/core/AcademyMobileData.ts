@@ -8,6 +8,7 @@ import type { IAcademyCourseCard } from '../../core/systems/nurture/AcademyCours
 import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import { statLabelText, type AcademyFlowTextLookup } from './AcademyFlowView';
 import { statGradeOf } from './AcademyStageView';
+import { YINGCHUAN_GIMMICK } from '../../core/systems/nurture/YingchuanAcademy';
 import type { AcademyMobileData, MobileCourse, MobileMentor } from '../coreux/AcademyMobileTypes';
 import { ACADEMY_COURSE_CONFIG } from '../../core/systems/nurture/AcademyCourseStation';
 import { catalogCardArtGeneralId, instructorArtGeneralIdOf, isInstructorCardId, isInstructorCatalogCardId, type InstructorCardArtEntry, type InstructorCatalogCardRef } from '../../core/systems/InstructorCardArt';
@@ -33,9 +34,12 @@ export function mentorArtIdOf(id: string): string | null {
     return id;
 }
 
+/** 先祖教官的 id 前綴；去掉才是人物 id */
+const ANCESTOR_PREFIX = /^MENTOR_ANCESTOR_/;
+
 /** 有頭像對象就換成武將 id；沒有就保留原 id 並標記不畫頭像 */
 function headRef(id: string): { id: string; noHead?: boolean } {
-    const art = mentorArtIdOf(id);
+    const art = mentorArtIdOf(id.replace(ANCESTOR_PREFIX, ''));
     // 沒有 Q 頭或頭像檔的武將不列入陪練（條與圖示一併不畫）
     return art && MENTOR_HEAD_FILE_STEMS.has(art.replace(/-/g, '_')) ? { id: art } : { id, noHead: true };
 }
@@ -53,6 +57,9 @@ export interface AcademyMobileDataInput {
 export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobileData {
     const { snapshot: s, cards, lookup } = input;
     const nameOf = (stat: (typeof ACADEMY_STAT_KEYS)[number]): string => statLabelText(lookup, stat);
+    // 能不能選照引擎：同一個 blockingInteraction（訓練與休息會被擋）與結業狀態
+    const gimmickBlock = YINGCHUAN_GIMMICK.blockingInteraction?.(s as AcademyStateSnapshot);
+    const blocked = s.graduated ? 'GRADUATED' as const : gimmickBlock === 'EVENT' || gimmickBlock === 'DEBATE' ? gimmickBlock : undefined;
     const courses: MobileCourse[] = ACADEMY_STAT_KEYS.map((stat) => {
         const c = cards.find((x) => x.stat === stat);
         return {
@@ -62,6 +69,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
             failPct: c?.failRatePct ?? 0,
             bonusPct: c?.bonusPct ?? 0,
             burst: !!c?.rainbow,
+            ...(blocked ? { blocked } : {}),
             mentors: (c?.mentors ?? []).map((m) => ({ ...headRef(m.id), name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
         };
     });

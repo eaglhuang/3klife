@@ -184,8 +184,8 @@ export class YearEndRankingService {
             ? `今年名列第 ${playerRank} 名，評審團搖頭嘆道：「尚差臨門一腳，明年再來！」`
             : null;
         const nextYearHint = isEliminated
-            ? `第 ${year + 1} 年冠軍獎勵將提升至 ${nextChampion.gold} 銀兩 + ${nextChampion.jade} 玉璧，建議多培養子嗣與累積戰功衝榜！`
-            : `表現亮眼！第 ${year + 1} 年冠軍獎勵為 ${nextChampion.gold} 銀兩 + ${nextChampion.jade} 玉璧，持續保持領先優勢！`;
+            ? `第 ${year + 1} 年冠軍獎勵將提升至 ${nextChampion.gold} 銀兩 + ${nextChampion.jade} 靈玉，建議多培養子嗣與累積戰功衝榜！`
+            : `表現亮眼！第 ${year + 1} 年冠軍獎勵為 ${nextChampion.gold} 銀兩 + ${nextChampion.jade} 靈玉，持續保持領先優勢！`;
 
         return {
             year,

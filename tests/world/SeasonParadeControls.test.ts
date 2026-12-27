@@ -50,8 +50,12 @@ function loadParadeLayerClass(): ParadeLayerClass {
     const Module = require('module');
     const target = require.resolve('../../assets/scripts/ui/world/SeasonParadeLayer');
     const origLoad = Module._load;
-    const cached = require.cache[target];
-    delete require.cache[target];
+    // 整套跑時別的測試可能已用執行期的 cc 樁載入過同一批 assets/scripts 模組（例如大廳綁定），
+    // 演出層的依賴會拿到沒有 destroy 的樁節點。這裡先把專案模組的快取全部拿掉，載完還原。
+    const cachedScripts: Record<string, NodeJS.Module> = {};
+    for (const k of Object.keys(require.cache)) {
+        if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) { cachedScripts[k] = require.cache[k]!; delete require.cache[k]; }
+    }
     Module._load = function (request: string, parent: unknown, isMain: boolean) {
         if (request === 'cc') return cc;
         if (typeof request === 'string' && request.endsWith('WorldMapI18n')) return { tr: (_k: string, fallback: string) => fallback };
@@ -61,8 +65,10 @@ function loadParadeLayerClass(): ParadeLayerClass {
         return require(target).SeasonParadeLayer;
     } finally {
         Module._load = origLoad;
-        delete require.cache[target];
-        if (cached) require.cache[target] = cached;
+        for (const k of Object.keys(require.cache)) {
+            if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) delete require.cache[k];
+        }
+        Object.assign(require.cache, cachedScripts);
     }
 }
 

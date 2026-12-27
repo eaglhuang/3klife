@@ -1,0 +1,6 @@
+{
+  "task": "governor-vacant-1226",
+  "requests": [
+    { "key": "ui.domestic.governor_vacant", "zhTW": "{0} 退隱，太守出缺", "screen": "lobby", "maxWidth": 18, "note": "武將退隱時自動卸任太守的提示；{0}＝武將名" }
+  ]
+}

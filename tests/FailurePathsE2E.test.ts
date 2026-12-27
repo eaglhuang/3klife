@@ -41,7 +41,7 @@ async function rejects(task: () => Promise<unknown>): Promise<boolean> {
 export function createFailurePathsE2ESuite(): TestSuite {
     const suite = new TestSuite('FailurePathsE2E (超齡死亡／戰敗／精力不足／存檔損毀)');
 
-    suite.test('超齡死亡：年底老死的武將離開名冊，主將指派被清掉，年報死亡數 1，存讀檔後仍不在', async () => {
+    suite.test('超齡死亡：年底老死的武將離開名冊，主將改由在世的人接任，年報死亡數 1，存讀檔後仍不在', async () => {
         const adapter = new MemoryStorageAdapter();
         const emitted: string[] = [];
         const { session, store } = build(adapter, [person('old', '男', 95, { maxLifespan: 70 }), person('young', '男', 20)], emitted);
@@ -51,13 +51,14 @@ export function createFailurePathsE2ESuite(): TestSuite {
         assert.equals(1, report.deaths);
         assert.isFalse(store.getAll().some((g) => g.id === 'old'), '老死者離開名冊');
         assert.isTrue(store.getAll().some((g) => g.id === 'young'), '其他武將不受影響');
-        assert.equals(null, session.leadGeneralId, '主將老死後指派清掉');
+        assert.equals('young', session.leadGeneralId, '主將老死後改由在世武將接任');
+        assert.equals(1, session.consumeTallyNotices().filter((line) => line.includes('主將改由')).length, '告知換了誰');
         assert.isTrue(emitted.includes(GAME_SESSION_EVENTS.YearEnded));
 
         const reloaded = build(adapter, []);
         assert.isTrue(await reloaded.session.load());
         assert.isFalse(reloaded.store.getAll().some((g) => g.id === 'old'), '讀檔後老死者仍不在');
-        assert.equals(null, reloaded.session.leadGeneralId);
+        assert.equals('young', reloaded.session.leadGeneralId);
     });
 
     suite.test('戰敗：不記通關、不算首次通關，戰績記一敗；之後勝利才通關', async () => {
@@ -107,6 +108,10 @@ export function createFailurePathsE2ESuite(): TestSuite {
             assert.equals(rosterBefore, JSON.stringify(store.getAll()), '拒絕後名冊不變');
         }
 
+        // 讀檔失敗後不可存檔蓋掉壞檔（可能只是暫時讀不出來）；要等讀檔成功才解除
+        assert.isTrue(await rejects(() => session.save()), '讀檔失敗後禁止存檔');
+        await adapter.delete(PLAYER_SAVE_KEY);
+        assert.isFalse(await session.load(), '確實沒有存檔：讀檔成功');
         await session.save();
         const fresh = build(adapter, []);
         assert.isTrue(await fresh.session.load(), '重新存檔後可讀回');

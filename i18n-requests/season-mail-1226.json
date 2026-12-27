@@ -1,0 +1,19 @@
+{
+  "task": "season-mail-1226",
+  "requests": [
+    {
+      "key": "ui.season_digest.report",
+      "zhTW": "【季度戰報】{0}\n{1}",
+      "screen": "lobby_mailbox",
+      "maxWidth": 22,
+      "note": "換季後戰報不自動跳窗，改收進信箱；{0} 是季別，{1} 是戰報內文。"
+    },
+    {
+      "key": "ui.season_digest.news",
+      "zhTW": "【三國小報】{0}\n{1}",
+      "screen": "lobby_mailbox",
+      "maxWidth": 22,
+      "note": "換季後小報不自動跳窗，改收進信箱；{0} 是季別，{1} 是頭條。"
+    }
+  ]
+}

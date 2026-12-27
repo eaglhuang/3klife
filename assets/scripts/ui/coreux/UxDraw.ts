@@ -6,10 +6,15 @@
  *
  * Unity 對照：像 IMGUI 的指令清單，Painter 再把它對應到物件池裡的節點。
  */
+import type { MaterialKind } from '../core/MaterialPlateLogic';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export interface UxInsets { left: number; right: number; top: number; bottom: number }
-export interface UxRect { x: number; y: number; w: number; h: number }
+export interface UxRect {
+    x: number; y: number; w: number; h: number;
+    /** 按壓群組：帶同名的鈕被按住時，整組下沉（UxPainter）；sinkHide＝按住時藏起（影子） */
+    sink?: string; sinkHide?: boolean;
+}
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
 export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
@@ -19,7 +24,7 @@ export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowD
 /** 覆寫外框顏色（圓角與框線同 UxStyle：橫屏單位，直屏除以 2） */
 export interface UxPaintSpec { fill: string; edge?: string; line: number; radius: number }
 /** paint＝覆寫 style 的顏色與外框；slant＝右緣斜切（下緣比上緣短多少）；tail＝右側中央的對話尖角長度。都沒給＝與原本相同 */
-export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle; paint?: UxPaintSpec; slant?: number; tail?: number }
+export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle; paint?: UxPaintSpec; slant?: number; tail?: number; /** 套共用材質 porcelain 的底框；載到前照 paint 畫 */ material?: MaterialKind }
 export interface UxText extends UxRect {
     k: 'text'; text: string; size: number; color: UxTextColor;
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
@@ -29,7 +34,7 @@ export interface UxText extends UxRect {
     font?: string;
 }
 /** 武將大頭；id 空字串畫剪影。bond＝教官羈絆圈級（none 或沒給就不畫圈），圈畫在頭像外側 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean; /** 圖載到之前與載不到時什麼都不畫（不畫剪影、圓盤、性別圈）；沒給＝行為不變 */ hideIfMissing?: boolean }
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean; /** 圖載到之前與載不到時什麼都不畫（不畫剪影、圓盤、性別圈）；沒給＝行為不變 */ hideIfMissing?: boolean; /** 走全遊戲共用讀取器 GeneralArtView（缺圖顯示寫名字的暫代像）；沒給＝行為不變 */ shared?: boolean }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
 /** 人物剪影（沒有圖時畫）：依性別分髮型、兒童頭身較大；bust＝只畫頭肩（小頭像位置） */
@@ -53,6 +58,14 @@ export interface UxButton extends UxRect {
     paint?: UxPaintSpec & { text: string; sub?: string };
     /** 停用時的顏色；沒給＝全遊戲共用的停用樣式 */
     offPaint?: UxPaintSpec & { text: string; sub?: string };
+    /** 套共用材質（MaterialPlate 的白瓷 porcelain）；材質圖載到前或載不到時照 paint 畫。沒給＝與原本相同 */
+    material?: MaterialKind;
+    /** 材質圖染色與字色（危險確認鈕用）；沒給＝原色 */
+    materialTint?: { plate: string; ink: string; shadow: string };
+    /** 材質表的 id；沒給＝porcelain */
+    materialId?: string;
+    /** 畫成停用材質但仍可按（按了由呼叫端說明原因） */
+    dim?: boolean;
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */
@@ -128,8 +141,12 @@ export function uxButtonInnerW(w: number, portrait: boolean): number {
 
 /** 文字點陣倍率：字以「實際像素」產生（字級×倍率），節點再縮回 1/倍率；下限 1（縮小顯示維持現行字級），上限 3 避免貼圖過大 */
 export const UX_TEXT_RASTER_MAX = 3;
-export function uxTextRaster(scale: number): number {
-    return Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+/** 引擎文字畫布上限 2048，超過只截畫布不縮框，字會被左右拉寬；留一點給描邊內距 */
+export const UX_TEXT_CANVAS_MAX = 2000;
+/** w、h 是文字框邏輯尺寸；框太大時倍率往下壓（可低於 1），讓框×倍率不超過畫布上限 */
+export function uxTextRaster(scale: number, w = 0, h = 0): number {
+    const k = Math.min(Math.max(scale, 1), UX_TEXT_RASTER_MAX);
+    return Math.min(k, UX_TEXT_CANVAS_MAX / Math.max(1, w, h));
 }
 
 /** 估算換行後的行數；每行留一個字的空間給標點避頭尾 */

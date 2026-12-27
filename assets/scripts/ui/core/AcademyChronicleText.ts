@@ -164,7 +164,29 @@ function eventKeyFallback(arg: string): string | undefined {
     return undefined;
 }
 
+/** 特質顯示名（學府門閥特質＋武將核心特質標籤）；語系鍵 ui.academy.trait.<id>.name（代號的 - 換成 _），缺譯退回繁中 */
+const TRAIT_ZH_TW: Readonly<Record<string, string>> = {
+    TRT_YINGSHUI_QINGLIU: '潁水清流',
+    TRT_SAIWAI_BAIZHAN: '塞外百戰',
+    TRT_JIANGDONG_NONGCHAO: '江東弄潮',
+    TRT_GUANMIAN_SHIZU: '冠冕世族',
+    TRT_QIAOJIANG_TIANGONG: '巧匠天工',
+    valor: '勇烈',
+    strategy: '謀略',
+    righteousness: '忠義',
+    governance: '治政',
+    'military-commander': '統軍',
+    'naval-commander': '水戰',
+};
+
+/** 查無此特質回 undefined */
+export function academyTraitDisplayName(id: string, lookup: AcademyChronicleTextLookup = IDENTITY_LOOKUP): string | undefined {
+    return Object.prototype.hasOwnProperty.call(TRAIT_ZH_TW, id) ? textOf(lookup, `ui.academy.trait.${id.replace(/-/g, '_')}.name`, TRAIT_ZH_TW[id]) : undefined;
+}
+
 function personOrHumanize(arg: string, lookup: AcademyChronicleTextLookup, idName?: AcademyChronicleIdName): string {
+    const trait = academyTraitDisplayName(arg, lookup);
+    if (trait !== undefined) return trait;
     // 連鎖事件紀事的標題與選項直接記語系鍵（ui.academy.chain.*），顯示時換成當前語系文字
     const eventFallback = eventKeyFallback(arg);
     if (eventFallback !== undefined) return textOf(lookup, arg, eventFallback);

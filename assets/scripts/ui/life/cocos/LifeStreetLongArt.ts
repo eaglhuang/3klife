@@ -59,6 +59,13 @@ export class LifeStreetLongArt {
         return this.items.map((it) => (it.node.position.x + it.w / 2) / LONG_STREET.w);
     }
 
+    /** 各店名牌佔的框（世界座標） */
+    public plateRects(): { x: number; y: number; w: number; h: number }[] {
+        const k = this.plates.scale.x;
+        const o = this.plates.position;
+        return this.items.map((it) => ({ x: o.x + it.node.position.x * k, y: o.y + it.node.position.y * k, w: it.w * k, h: it.h * k }));
+    }
+
     /** 店名牌中心（世界座標），抓起武將丟到店用；沒掛牌回 null */
     public plateCenter(spot: string): { x: number; y: number } | null {
         const it = this.items.find((v) => v.spot === spot);

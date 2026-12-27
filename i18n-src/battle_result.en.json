@@ -50,7 +50,7 @@
   "ui.bresult.reason.win.camp": "We took their camp; they broke.",
   "ui.bresult.reason.win.time_up": "We held out; the enemy withdrew.",
   "ui.bresult.reason.win.auto": "Blitz battle: enemy routed!",
-  "ui.bresult.reason.lose.general": "Our leader fell; we routed.",
+  "ui.bresult.reason.lose.general": "Commander fell; we routed.",
   "ui.bresult.reason.lose.fortress": "Our fort fell.",
   "ui.bresult.reason.lose.time_up": "Time ran out; we withdrew.",
   "ui.bresult.reason.lose.retreat": "We retreated to save troops."

@@ -12,9 +12,14 @@ const ROOT = path.join(__dirname, '..');
 export function createGeneralListPortraitHeaderSuite(): TestSuite {
     const suite = new TestSuite('GeneralListPortraitHeader（直屏名冊欄頭 PROG-2-12783）');
 
-    suite.test('直屏名冊欄頭五維不走圖示分支，文字（武力…）保留', () => {
+    suite.test('直橫兩版的排序鈕都寫文字，不用圖示取代', () => {
         const list = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/GeneralListComposite.ts'), 'utf8');
-        assert.isTrue(list.includes('const statIcon = this._portrait ? undefined : STAT_ICONS.find'), '直屏欄頭不用圖示');
+        const header = list.slice(list.indexOf('private _updateHeaderLabels'), list.indexOf('private _ensureDialogueModeToggle'));
+        assert.isFalse(header.includes('_applyStatIcon'), '排序鈕不用圖示');
+        for (const file of ['general-list-main', 'general-list-main.portrait']) {
+            const spec = fs.readFileSync(path.join(ROOT, `assets/resources/ui-spec/layouts/${file}.json`), 'utf8');
+            for (const text of ['武力', '智力', '統率', '政治', '魅力']) assert.isTrue(spec.includes(text), `${file} ${text}`);
+        }
     });
 
     return suite;

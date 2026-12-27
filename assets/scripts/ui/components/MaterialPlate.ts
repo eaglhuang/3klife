@@ -5,9 +5,9 @@
  * Until the art is loaded, or when it is missing, the node keeps its old look.
  * Usage: setMaterialScope(screenRoot, 'porcelain'); MaterialPlate.attach(node, { kind: 'main' });
  */
-import { _decorator, Button, Color, Component, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
+import { _decorator, Button, Color, Component, Graphics, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import {
-    layoutMaterialSprite, MaterialKind, MaterialState, materialInk, resolveMaterialScope,
+    isBoardKind, layoutMaterialSprite, MaterialBoardKind, materialBoardSkin, MaterialKind, MaterialState, materialInk, materialRim, resolveMaterialScope,
 } from '../core/MaterialPlateLogic';
 import { hidePremiumBackground } from '../core/PremiumPageSkin';
 import { currentScreenCssScale } from '../core/ReadableText';
@@ -15,12 +15,24 @@ import { PremiumKit, premiumSprite } from './PremiumKit';
 
 const { ccclass } = _decorator;
 
+/** Design units, about 1 css px */
+const RIM_WIDTH = 3;
+
 export const MATERIAL_PLATE_NODE = 'MaterialPlate';
+/** Drawn plates (info, bubble, bare) live in their own node. */
+export const MATERIAL_BOARD_NODE = 'MaterialBoard';
+
+export type PlateKind = MaterialKind | MaterialBoardKind;
+/** Speech bubble tail on the left edge; y from the centre, design units. */
+export interface BoardTail { y: number; size: number }
 
 export interface MaterialPlateOptions {
-    kind: MaterialKind;
+    kind: PlateKind;
+    tail?: BoardTail;
     /** Overrides the material of the screen scope. */
     material?: string;
+    /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
+    tint?: { plate: string; ink: string; shadow: string };
     /** Visual size in design units when it differs from the node (a bigger touch area). */
     width?: number;
     height?: number;
@@ -29,6 +41,8 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
+    /** css px per local unit, when an ancestor is scaled (UxPage painters). Defaults to the screen scale. */
+    cssScale?: number;
 }
 
 @ccclass('MaterialPlate')
@@ -37,6 +51,7 @@ export class MaterialPlate extends Component {
     private _pressed = false;
     private _listening = false;
     private _seq = 0;
+    private _tinted = false;
 
     static attach(node: Node, options: MaterialPlateOptions): MaterialPlate | null {
         const plate = node.getComponent(MaterialPlate) ?? node.addComponent(MaterialPlate);
@@ -68,10 +83,18 @@ export class MaterialPlate extends Component {
         if (!id) return;
         const seq = ++this._seq;
         const kit = await PremiumKit.load();
-        const spec = kit?.material(id);
+        const spec = tonedMaterial(kit?.material(id), this._opts);
         if (!kit || !spec || !this.node?.isValid) return;
         const state = this.state;
-        const frame = await kit.materialFrame(id, this._opts.kind, state);
+        const kind = this._opts.kind;
+        if (isBoardKind(kind)) {
+            this._strip(this.node);
+            this._layout();
+            const flat = materialInk(spec, 'plate', state);
+            this._engrave(this.node, hexColor(flat.color), hexColor(flat.shadow), flat.shadowY);
+            return;
+        }
+        const frame = await kit.materialFrame(id, kind, state);
         if (!frame || seq !== this._seq || !this.node?.isValid) return;
 
         this._strip(this.node);
@@ -79,10 +102,20 @@ export class MaterialPlate extends Component {
         sprite.node.setSiblingIndex(0);
         sprite.type = Sprite.Type.SLICED;
         sprite.spriteFrame = frame;
+        const tone = this._opts.tint;
+        // Pooled nodes are reused: put the colour back once the tint is gone.
+        if (tone || this._tinted) sprite.color = hexColor(tone?.plate ?? '#ffffff');
+        this._tinted = !!tone;
         this._layout();
 
-        const ink = materialInk(spec, this._opts.kind, state);
-        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY);
+        const ink = materialInk(spec, kind, state);
+        const rim = materialRim(ink, kind);
+        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY, rim ? hexColor(rim) : null);
+    }
+
+    /** A skin component on a node that was never active adds its Graphics only now: hide it again. */
+    protected onEnable(): void {
+        if (this._seq > 0) void this.refresh();
     }
 
     protected onDestroy(): void {
@@ -90,18 +123,24 @@ export class MaterialPlate extends Component {
     }
 
     private _layout(): void {
-        const plate = this.node.getChildByName(MATERIAL_PLATE_NODE);
         const transform = this.node.getComponent(UITransform);
-        if (!plate || !transform) return;
+        if (!transform) return;
+        const kind = this._opts.kind;
+        const board = this.node.getChildByName(MATERIAL_BOARD_NODE);
+        const plate = this.node.getChildByName(MATERIAL_PLATE_NODE);
+        if (board) board.active = isBoardKind(kind);
+        if (plate) plate.active = !isBoardKind(kind);
         const width = this._opts.width ?? transform.width;
         const height = this._opts.height ?? transform.height;
         const id = this._opts.material ?? resolveMaterialScope(this.node);
         if (!id || width <= 0 || height <= 0) return;
+        if (isBoardKind(kind)) { this._drawBoard(kind, id, transform, width, height); return; }
+        if (!plate) return;
         void PremiumKit.load().then((kit) => {
             if (!kit || !plate.isValid) return;
-            const region = kit.material(id)?.regions?.[this._opts.kind];
+            const region = kit.material(id)?.regions?.[kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
@@ -111,6 +150,21 @@ export class MaterialPlate extends Component {
                 (0.5 - transform.anchorX) * transform.width + layout.x,
                 (0.5 - transform.anchorY) * transform.height + layout.y, 0);
         });
+    }
+
+    private _drawBoard(kind: MaterialBoardKind, material: string, transform: UITransform, width: number, height: number): void {
+        let board = this.node.getChildByName(MATERIAL_BOARD_NODE);
+        if (!board) {
+            board = new Node(MATERIAL_BOARD_NODE);
+            board.layer = this.node.layer;
+            board.addComponent(UITransform);
+            board.addComponent(Graphics);
+            this.node.addChild(board);
+        }
+        board.setSiblingIndex(0);
+        board.setPosition((0.5 - transform.anchorX) * transform.width, (0.5 - transform.anchorY) * transform.height, 0);
+        const g = board.getComponent(Graphics);
+        if (g) drawMaterialBoard(g, { kind, material, state: this.state, width, height, cssScale: this._opts.cssScale, tail: this._opts.tail });
     }
 
     /** Hides the old skin: own sprite/graphics, skin layers without text, the detached CSS shadow. */
@@ -127,21 +181,22 @@ export class MaterialPlate extends Component {
             if (shadow) shadow.active = false;
         }
         for (const child of node.children) {
-            if (child.name === MATERIAL_PLATE_NODE || this._opts.keep?.includes(child.name)) continue;
+            if (child.name === MATERIAL_PLATE_NODE || child.name === MATERIAL_BOARD_NODE || this._opts.keep?.includes(child.name)) continue;
             if (this._opts.ink?.includes(child.name)) continue;
             if (hasLabel(child)) this._strip(child);
             else child.active = false;
         }
     }
 
-    private _engrave(node: Node, color: Color, shadow: Color, shadowY: number): void {
+    private _engrave(node: Node, color: Color, shadow: Color, shadowY: number, rim: Color | null = null): void {
         const label = node.getComponent(Label);
         if (label) {
             const mode = Label.CacheMode;
             if (mode && label.cacheMode === mode.CHAR) label.cacheMode = mode.NONE;
             label.color = color;
             label.isBold = true;
-            label.enableOutline = false;
+            label.enableOutline = rim !== null;
+            if (rim) { label.outlineColor = rim; label.outlineWidth = RIM_WIDTH; }
             label.enableShadow = true;
             label.shadowColor = shadow;
             label.shadowOffset = new Vec2(0, shadowY);
@@ -149,8 +204,8 @@ export class MaterialPlate extends Component {
         }
         if (this._opts.ink?.includes(node.name)) tint(node, color);
         for (const child of node.children) {
-            if (child.name !== MATERIAL_PLATE_NODE && !this._opts.keep?.includes(child.name)) {
-                this._engrave(child, color, shadow, shadowY);
+            if (child.name !== MATERIAL_PLATE_NODE && child.name !== MATERIAL_BOARD_NODE && !this._opts.keep?.includes(child.name)) {
+                this._engrave(child, color, shadow, shadowY, rim);
             }
         }
     }
@@ -177,6 +232,44 @@ export class MaterialPlate extends Component {
     }
 }
 
+export interface MaterialBoardDraw {
+    kind: MaterialBoardKind; material: string; state: MaterialState; width: number; height: number; cssScale?: number; tail?: BoardTail;
+}
+
+/** One closed path, tail included: overlapping shapes would show darker where the fill is translucent. */
+export function drawMaterialBoard(g: Graphics, o: MaterialBoardDraw): void {
+    const skin = materialBoardSkin(o.material, o.kind, o.state);
+    const css = 1 / Math.max(0.01, o.cssScale ?? currentScreenCssScale());
+    // 並排的資訊板節點常常貼在一起，各縮一點才分得開
+    const [x, y] = [o.width / 2 - (o.kind === 'info' ? 2 * css : 0), o.height / 2];
+    const r = Math.min(skin.radius * css, x, y);
+    g.clear();
+    if (!skin.fill) return;
+    g.moveTo(-x + r, y);
+    g.lineTo(x - r, y);
+    g.quadraticCurveTo(x, y, x, y - r);
+    g.lineTo(x, -y + r);
+    g.quadraticCurveTo(x, -y, x - r, -y);
+    g.lineTo(-x + r, -y);
+    g.quadraticCurveTo(-x, -y, -x, -y + r);
+    if (o.tail) {
+        const half = o.tail.size * 0.7;
+        const at = Math.max(-y + r + half, Math.min(y - r - half, o.tail.y));
+        g.lineTo(-x, at - half);
+        g.lineTo(-x - o.tail.size, at);
+        g.lineTo(-x, at + half);
+    }
+    g.lineTo(-x, y - r);
+    g.quadraticCurveTo(-x, y, -x + r, y);
+    g.close();
+    g.fillColor = new Color(...skin.fill);
+    g.fill();
+    if (!skin.line) return;
+    g.strokeColor = new Color(...skin.line);
+    g.lineWidth = css;
+    g.stroke();
+}
+
 /** Premium-kit slot art has no shadow margin: three-slice art scales by height, nine-slice keeps its corners. */
 function slotLayout(frame: SpriteFrame | null, width: number, height: number, unit: number) {
     const threeSlice = !!frame && frame.insetTop === 0 && frame.insetBottom === 0;
@@ -197,4 +290,11 @@ function tint(node: Node, color: Color): void {
 function hexColor(hex: string): Color {
     const channel = (at: number): number => parseInt(hex.slice(at, at + 2), 16);
     return new Color(channel(1), channel(3), channel(5), 255);
+}
+
+/** The material with the ink of the tinted plate; unchanged without a tint. */
+function tonedMaterial<T extends { inks: Record<string, { color: string; shadow: string }> } | null | undefined>(spec: T, opts: MaterialPlateOptions): T {
+    const tone = opts.tint;
+    if (!spec || !tone) return spec;
+    return { ...spec, inks: { ...spec.inks, [opts.kind]: { ...spec.inks[opts.kind], color: tone.ink, shadow: tone.shadow } } };
 }

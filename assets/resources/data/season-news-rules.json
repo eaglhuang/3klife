@@ -2,7 +2,7 @@
   "version": 1,
   "headlineCount": 3,
   "maxNames": 3,
-  "fillerCount": 3,
+  "fillerCount": 6,
   "kinds": {
     "marriage":     { "priority": 90, "tone": "good" },
     "birth":        { "priority": 85, "tone": "good" },

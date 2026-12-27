@@ -1,0 +1,8 @@
+{
+  "task": "academy-rite-tactic-full-1226",
+  "requests": [
+    { "key": "ui.academy.chronicle.desc.coming_of_age_tactic_full", "zhTW": "弱冠禮選定【{0}】，戰法格已滿，尚待取捨", "screen": "academy", "maxWidth": 24, "note": "紀事。{0}＝戰法名。程式有中文備援。" },
+    { "key": "ui.academy.chronicle.desc.coming_of_age_tactic_swapped", "zhTW": "弱冠禮領悟【{0}】，換下【{1}】", "screen": "academy", "maxWidth": 24, "note": "紀事。{0}＝新戰法名，{1}＝被換下的戰法名。程式有中文備援。" },
+    { "key": "ui.academy.chronicle.desc.coming_of_age_tactic_kept", "zhTW": "弱冠禮選了【{0}】，因戰法格已滿保留原招，未習得", "screen": "academy", "maxWidth": 28, "note": "紀事。{0}＝戰法名。程式有中文備援。" }
+  ]
+}

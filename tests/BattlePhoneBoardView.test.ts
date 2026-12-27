@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { battlePhoneLayout } from '../assets/scripts/core/systems/BattlePhoneLayout';
 import { BG_DESIGN_ASPECT, computeBackgroundTilingOffset } from '../assets/scripts/core/systems/BattleBoardView';
 import {
-    clampPhonePan, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform, phoneEdgeScrollSpeed, phonePanToShow, phoneScreenX,
+    clampPhonePan, findClashCells, PhoneCameraFollow, phonePanToShowAll, phoneBoardGeometry, phoneBoardTransform, phoneEdgeScrollSpeed, phonePanToShow, phoneScreenX,
     type PhoneBoardExtent,
 } from '../assets/scripts/core/systems/BattlePhoneBoardView';
 
@@ -82,7 +82,7 @@ export function createBattlePhoneBoardViewSuite(): TestSuite {
         assert.isTrue(f.take(3, -300));
         f.phase(true, true);
         assert.isTrue(f.take(2, -200));
-        assert.equals(-50, f.phase(false, false));
+        assert.equals(-50, f.phase(false, false)!.back as number);
         assert.isTrue(f.phase(false, false) === null);
     });
 
@@ -95,6 +95,32 @@ export function createBattlePhoneBoardViewSuite(): TestSuite {
         assert.isTrue(f.phase(false, false) === null);
         f.phase(true, false);
         assert.isTrue(f.take(4, -90));
+    });
+
+    suite.test('行動結束但鏡頭沒移過：仍會通知，讓鏡頭停到交戰處', () => {
+        const f = new PhoneCameraFollow();
+        f.phase(true, false);
+        const ended = f.phase(false, false);
+        assert.isTrue(ended !== null && ended.back === null);
+    });
+
+    suite.test('交戰處：取同一路最近的一對；沒有同路取雙方最前面；沒有敵軍不帶', () => {
+        const own = (lane: number, depth: number) => ({ lane, depth, own: true });
+        const foe = (lane: number, depth: number) => ({ lane, depth, own: false });
+        assert.equals('2:3,2:4', findClashCells([own(0, 1), own(2, 3), foe(0, 6), foe(2, 4)])!.map((c) => `${c.lane}:${c.depth}`).join(','));
+        assert.equals('1:2,3:5', findClashCells([own(1, 2), foe(3, 5), foe(4, 7)])!.map((c) => `${c.lane}:${c.depth}`).join(','));
+        assert.isTrue(findClashCells([own(1, 2)]) === null);
+    });
+
+    suite.test('交戰處在畫面外就帶過去，敵軍一定看得到；已看得到就不動', () => {
+        const board = battlePhoneLayout(390, 844, { left: 0, right: 0, top: 47, bottom: 34 })!.board;
+        const g = phoneBoardGeometry(EXTENT, 390, 844, board)!;
+        for (const nxs of [[0.6, 0.7], [0.15, 0.85], [0.8, 0.88]]) {
+            const pan = phonePanToShowAll(g, g.home, nxs)!;
+            const x = phoneScreenX(g, pan, nxs[1]);
+            assert.isTrue(x >= 40 - 1e-6 && x <= 350 + 1e-6, `敵軍在 ${x}`);
+            assert.isTrue(phonePanToShowAll(g, pan, nxs.slice(1)) === null);
+        }
     });
 
     return suite;

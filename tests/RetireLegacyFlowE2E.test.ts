@@ -55,7 +55,7 @@ export function createRetireLegacyFlowE2ESuite(): TestSuite {
         assert.equals(1, cards.length);
     });
 
-    suite.test('退役者不能出戰也不能再結緣；退役的主將會被取消指定並存檔', async () => {
+    suite.test('退役者不能出戰也不能再結緣；退役的主將改由別人接任並存檔', async () => {
         const adapter = new MemoryStorageAdapter();
         const emitted: string[] = [];
         const a = build(adapter, [ELDER(), person('lady', 28, { gender: '女' }), BABY()], emitted);
@@ -63,11 +63,11 @@ export function createRetireLegacyFlowE2ESuite(): TestSuite {
         await a.retireGeneral('elder');
         assert.isTrue(emitted.includes(GAME_SESSION_EVENTS.GeneralRetired));
         assert.isFalse(a.getDeployableGenerals().some((g) => g.id === 'elder'), '退役者不可出戰');
-        assert.equals(null, a.leadGeneralId, '主將指定已清除');
+        assert.equals('lady', a.leadGeneralId, '主將改由在家的成年武將接任');
         await a.save();
         const b = build(adapter, []);
         await b.load();
-        assert.equals(null, b.leadGeneralId, '讀檔後仍沒有主將指定');
+        assert.equals('lady', b.leadGeneralId, '讀檔後仍是接任者');
     });
 
     suite.test('退役者過世離開名冊後，教官卡仍可讀回，並能轉成培育教官', async () => {

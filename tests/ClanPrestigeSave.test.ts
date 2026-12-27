@@ -62,5 +62,17 @@ export function createClanPrestigeSaveSuite(): TestSuite {
         assert.equals(12, normalizeClanPrestige(12.9));
     });
 
+    suite.test('退隱當下卸任太守並發出缺事件，存檔不留任命', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const events: Array<[string, unknown]> = [];
+        const session = makeSession(adapter, [elder('a', 3, 10, 20), elder('b', 5, 40, 60)], events);
+        assert.isTrue(session.assignGovernor('farming', 'a').ok);
+        await session.retireGeneral('a');
+        assert.equals(0, session.governanceAssignments.length);
+        assert.equals(1, events.filter(([n]) => n === GAME_SESSION_EVENTS.GovernorVacated).length);
+        await session.retireGeneral('b');
+        assert.equals(1, events.filter(([n]) => n === GAME_SESSION_EVENTS.GovernorVacated).length, '非太守不提示');
+    });
+
     return suite;
 }

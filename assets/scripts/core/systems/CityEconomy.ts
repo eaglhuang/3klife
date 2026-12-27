@@ -113,7 +113,8 @@ function normalizeOutingSeason(raw: unknown): OutingSeasonMorale | undefined {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
     const o = raw as Record<string, unknown>;
     const ok = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
-    if (!ok(o.y, 1, Number.MAX_SAFE_INTEGER) || !ok(o.s, 1, SEASONS_PER_YEAR) || !ok(o.m, 0, Number.MAX_SAFE_INTEGER)) return undefined;
+    // m 是本季淨變動，被迫撤退扣民心時會是負的
+    if (!ok(o.y, 1, Number.MAX_SAFE_INTEGER) || !ok(o.s, 1, SEASONS_PER_YEAR) || !ok(o.m, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)) return undefined;
     return { y: o.y as number, s: o.s as number, m: o.m as number };
 }
 

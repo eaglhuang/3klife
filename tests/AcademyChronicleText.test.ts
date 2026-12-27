@@ -8,6 +8,7 @@ import {
     chronicleDetailText,
     chronicleLineText,
     chronicleTitleText,
+    academyTraitDisplayName,
     humanizeChronicleKeys,
 } from '../assets/scripts/ui/core/AcademyChronicleText';
 
@@ -62,6 +63,20 @@ export function createAcademyChronicleTextSuite(): TestSuite {
             for (const key of NEW_KEYS) {
                 assert.isTrue(typeof data[key] === 'string' && data[key].length > 0, `${loc} 應含 ${key}`);
             }
+        }
+    });
+
+    suite.test('連字號特質代號組出的語系鍵不含 -，且存在於申請檔', () => {
+        const requested = new Set(
+            (JSON.parse(fs.readFileSync(path.resolve(__dirname, '../i18n-requests/academy-rite-trait-swap-1226.json'), 'utf8')) as { requests: { key: string }[] })
+                .requests.map((r) => r.key),
+        );
+        for (const id of ['military-commander', 'naval-commander']) {
+            const seen: string[] = [];
+            academyTraitDisplayName(id, (key: string) => { seen.push(key); return key; });
+            assert.equals(1, seen.length, `${id} 應查一次語系鍵`);
+            assert.equals(false, seen[0].includes('-'), `語系鍵 ${seen[0]} 不應含 -`);
+            assert.isTrue(requested.has(seen[0]), `語系鍵 ${seen[0]} 應存在於 academy-rite-trait-swap-1226.json`);
         }
     });
 

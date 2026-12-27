@@ -172,7 +172,7 @@ export function createMvpLoopE2ESuite(): TestSuite {
         assert.isTrue(b.leadGeneralId !== locked, '讀檔後主將也不指向退役教官');
     });
 
-    suite.test('主將壽終（扣壽命致死）：換季結算後出戰主將指派被清掉，不指向已故武將；存讀往返一致', async () => {
+    suite.test('主將壽終（扣壽命致死）：換季結算後出戰主將改由在世的人接任，不指向已故武將；存讀往返一致', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = new GameSession();
         const elder = { id: 'elder', name: 'elder', faction: 'shu', gender: '男', age: 59.75, maxLifespan: 60, hp: 1000, vitality: 100, maxVitality: 100, str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40 } as unknown as GeneralConfig;
@@ -187,8 +187,8 @@ export function createMvpLoopE2ESuite(): TestSuite {
         await session.advanceSeason();
         const stillThere = session.roster.find((g) => g.id === 'elder') as { status?: string } | undefined;
         assert.isTrue(!stillThere || stillThere.status === 'dead', '老將應已壽終');
-        assert.equals(null, session.leadGeneralId, '主將已故，指派應清掉');
-        // 清掉後可改指派在世的武將
+        assert.equals('young', session.leadGeneralId, '主將已故，應改由在世的武將接任');
+        // 之後仍可手動指派
         assert.isTrue(await session.setLeadGeneral('young'));
         assert.equals('young', session.leadGeneralId);
     });

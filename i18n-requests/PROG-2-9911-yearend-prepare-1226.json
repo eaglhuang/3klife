@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "battle.yearend.prepare",
+      "zhTW": "{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "年末守城前的準備頁提示；{0} 是「某國大軍」或「敵軍」"
+    }
+  ]
+}

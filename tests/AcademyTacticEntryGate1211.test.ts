@@ -33,7 +33,7 @@ import opportunityJson from '../assets/resources/data/academy-opportunity-skill-
 
 const SECRET_ID = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
 const FREE_ID = 'tactic-spear-phalanx';
-const CTX = { purchasesThisSeason: 0, spentThisSeason: 0 };
+const CTX = { purchasesThisSeason: 0};
 
 function fundedLedger(points: number): AcademyKnowledgeLedger {
     const r = earnKnowledge(createKnowledgeLedger(), 'course', points);

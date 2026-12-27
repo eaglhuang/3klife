@@ -1,0 +1,42 @@
+{
+  "task": "life-season-work-1225",
+  "note": "Translator-ready texts for life-season-work-1225.json.",
+  "translations": {
+    "zh-CN": {
+      "ui.payroll.work.title": "【武将们这季的工作】",
+      "ui.payroll.work.summary": "{0} 人上班，一共赚了 {1} 金（工钱归本人）",
+      "ui.payroll.work.line": "{0}（{1}）：{2}",
+      "ui.payroll.work.tale.1": "午饭多吃了一碗，老板装作没看见",
+      "ui.payroll.work.tale.2": "下工前把工具排得整整齐齐",
+      "ui.payroll.work.tale.3": "被街坊夸了一句，偷偷笑了半天",
+      "ui.payroll.work.tale.4": "差点迟到，一路跑着去",
+      "ui.payroll.work.tale.5": "教了新来的伙计一招",
+      "ui.payroll.work.tale.6": "捡到一枚铜钱，物归原主",
+      "ui.payroll.work.tale.quarrel": "心里还惦着那场吵架，做事慢了半拍"
+    },
+    "en": {
+      "ui.payroll.work.title": "[What your officers did this season]",
+      "ui.payroll.work.summary": "{0} worked and earned {1} gold in total (they keep it)",
+      "ui.payroll.work.line": "{0} ({1}): {2}",
+      "ui.payroll.work.tale.1": "had an extra bowl at lunch; the boss pretended not to see",
+      "ui.payroll.work.tale.2": "lined up every tool before leaving",
+      "ui.payroll.work.tale.3": "got praised by a neighbor and grinned for ages",
+      "ui.payroll.work.tale.4": "nearly ran late and sprinted all the way",
+      "ui.payroll.work.tale.5": "taught the new hand a trick",
+      "ui.payroll.work.tale.6": "found a coin and returned it to its owner",
+      "ui.payroll.work.tale.quarrel": "kept thinking about that quarrel and worked a beat slow"
+    },
+    "ja": {
+      "ui.payroll.work.title": "【今季の武将たちの仕事】",
+      "ui.payroll.work.summary": "{0}人が働き、合計{1}金を稼いだ（給金は本人のもの）",
+      "ui.payroll.work.line": "{0}（{1}）：{2}",
+      "ui.payroll.work.tale.1": "昼飯をおかわりしたが、店主は見ないふり",
+      "ui.payroll.work.tale.2": "帰る前に道具をきれいに並べた",
+      "ui.payroll.work.tale.3": "近所の人に褒められて、しばらくにやけた",
+      "ui.payroll.work.tale.4": "遅刻しかけて、ずっと走った",
+      "ui.payroll.work.tale.5": "新入りにコツを一つ教えた",
+      "ui.payroll.work.tale.6": "銅銭を拾い、持ち主に返した",
+      "ui.payroll.work.tale.quarrel": "あの口げんかが気になって、手が遅れた"
+    }
+  }
+}

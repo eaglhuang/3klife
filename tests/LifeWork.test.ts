@@ -60,11 +60,11 @@ export function createLifeWorkSuite(): TestSuite {
         for (const q of LIFE_WORK.quirks) assert.equals(!!LIFE_WORK.lines[`life.work.quirk.${q.id}`], true, `${q.id} 缺台詞`);
     });
 
-    suite.test('店門打工鈕：工錢（店覆寫／全域）與剩餘次數寫在整句裡', () => {
-        assert.equals(workWageText('mkt_pharmacy'), '12');
+    suite.test('店門打工鈕：全域工錢範圍與剩餘次數寫在整句裡', () => {
+        assert.equals(workWageText('mkt_pharmacy'), '4～18');
         assert.equals(workWageText('mkt_smithy'), '4～18');
         const zh = (k: string): string => LIFE_WORK_ENTER_ZH[k];
-        assert.equals(workEnterText('out_ferry', 3, zh), '打工賺錢\n工錢12金 剩3次');
+        assert.equals(workEnterText('out_ferry', 3, zh), '打工賺錢\n工錢4～18金 剩3次');
         assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要有家臣在店裡');
         for (const r of enterRequestJson.requests) assert.equals(r.zhTW, LIFE_WORK_ENTER_ZH[r.key]);
     });
@@ -189,16 +189,17 @@ export function createLifeWorkSuite(): TestSuite {
         assert.equals(workFxShapes('spark', 1.01).length + workFxShapes('toString', 0.5).length, 0);
     });
 
-    suite.test('每店覆寫：渡口釣魚 12 金／2 經驗／每季 4 次；其他店沿用全域', () => {
-        const ferry = LIFE_WORK.jobs.out_ferry;
-        assert.equals(ferry.gold, 12);
-        assert.equals(ferry.exp, 2);
-        assert.equals(ferry.perSeason, 4);
+    suite.test('藥鋪、茶館、渡口：工錢照全域表；經驗 2／每季 4 次仍是店覆寫', () => {
         const w = who('zhao-yun', 'Loyal');
-        for (const g of ['great', 'ok', 'flop'] as const) {
-            const r = rollLifeWork('out_ferry', w, () => 0.5, LIFE_WORK, g);
-            assert.equals(r!.gold, 12);
-            assert.equals(r!.exp, 2);
+        for (const v of ['mkt_pharmacy', 'mkt_teahouse', 'out_ferry']) {
+            assert.equals(LIFE_WORK.jobs[v].gold, undefined);
+            assert.equals(LIFE_WORK.jobs[v].exp, 2);
+            assert.equals(LIFE_WORK.jobs[v].perSeason, 4);
+            for (const g of ['great', 'ok', 'flop'] as const) {
+                const r = rollLifeWork(v, w, () => 0.5, LIFE_WORK, g);
+                assert.equals(r!.gold, LIFE_WORK.gold[g]);
+                assert.equals(r!.exp, 2);
+            }
         }
         const smithy = rollLifeWork('mkt_smithy', w, () => 0.5, LIFE_WORK, 'great');
         assert.equals(smithy!.gold, LIFE_WORK.gold.great);

@@ -39,8 +39,6 @@ const RESULT_MOUNT_MAX_MS = 15000;
 
 /** 勝利版面子節點名（PROG-2-11494）；與舊結算卡並存，切換時只改 active */
 const VICTORY_PANEL_NODE = 'VictoryResult';
-/** 建議鈕文字離按鈕左右邊的留白（設計單位） */
-const ADVICE_LABEL_PAD = 16;
 
 const { ccclass } = _decorator;
 
@@ -162,8 +160,6 @@ export class ResultPopupComposite extends CompositePanel {
     private _binder: UITemplateBinder | null = null;
     /** 「再戰一次」是否可用（年終守城不可重打，PROG-2-9426） */
     private _replayAllowed = true;
-    /** 「下一步建議」按鈕文字；null＝不顯示（戰敗敗因診斷，PROG-2-9712） */
-    private _adviceLabel: string | null = null;
     /** 「下一步建議」一句話（PROG-2-11603，勝利與戰敗共用規則）；null＝不顯示 */
     private _nextStepText: string | null = null;
     /** 阿米敗戰小教學卡內容（PROG-2-10322）；null＝不顯示。顯示時免費重打鈕取代再戰鈕 */
@@ -556,7 +552,8 @@ export class ResultPopupComposite extends CompositePanel {
     }
 
     private _fillVictoryPanel(panel: VictoryResultComposite, data: VictoryResultPresentation, celebrate: boolean): Promise<void> {
-        panel.setNextStep(this._nextStepText);
+        // 星星下面沒有空位：三星還差什麼與下一步建議寫在同一行
+        panel.setNextStep([data.starHint, this._nextStepText].filter(Boolean).join('　') || null);
         // 戰報（首功、勝因）：沿用結算窗的戰報重點列（Issue #4849）
         panel.setReportText(victoryReportText(this._highlights));
         return panel.show(data, {
@@ -797,52 +794,20 @@ export class ResultPopupComposite extends CompositePanel {
         this._renderDetails(this._description.split('\n').slice(1));
     }
 
-    /** 設定下一次結算窗的「下一步建議」按鈕文字；null 就不顯示（戰敗敗因診斷，PROG-2-9712） */
-    public setDefeatAdvice(label: string | null): void {
-        this._adviceLabel = label;
-        this._applyReplayVisibility();
-    }
-
-    /**
-     * 按鈕列排版：返回大廳、再戰一次（可重打才有）、下一步建議（戰敗有診斷才有）依可見數量平分整列。
-     * 預設兩顆並排時不碰版面（照網頁原稿的 48%）。
-     */
+    /** 按鈕列排版：返回大廳＋再打（可重打、且沒有阿米免費重打時才有）。兩顆並排時不碰版面（照網頁原稿的 48%）。 */
     private _applyReplayVisibility(): void {
-        const advice = this._binder?.getButton('BtnAdvice')?.node;
-        const showAdvice = !!advice && !!this._adviceLabel;
-        if (advice) advice.active = showAdvice;
-        if (this._replayAllowed && !showAdvice && !this._amiCard && this._backBaseWidth <= 0) return;
+        // 阿米卡顯示時，卡上的「免費重打」取代再打鈕：同樣是重打，畫面上只留一顆
+        const replayVisible = this._replayAllowed && !this._amiCard;
+        if (replayVisible && this._backBaseWidth <= 0) return;
         const replay = this._binder?.getButton('BtnReplay')?.node;
         const back = this._binder?.getButton('BtnBack')?.node.getComponent(UITransform);
         const rowNode = this._binder?.getNode('ButtonRow');
         if (!replay || !back) return;
         if (this._backBaseWidth <= 0) this._backBaseWidth = back.contentSize.width;
-        // 阿米卡顯示時，卡上的「免費重打」取代再戰鈕（同樣是重打，不並排兩顆）
-        const replayVisible = this._replayAllowed && !this._amiCard;
         replay.active = replayVisible;
-        const visible = [back.node, ...(replayVisible ? [replay] : []), ...(showAdvice ? [advice!] : [])];
-        const layout = rowNode?.getComponent(Layout);
         const rowWidth = rowNode?.getComponent(UITransform)?.contentSize.width ?? this._backBaseWidth * 2;
-        const spacing = layout?.spacingX ?? 16;
-        const width = visible.length === 2 && !showAdvice
-            ? this._backBaseWidth
-            : (rowWidth - spacing * (visible.length - 1)) / visible.length;
-        for (const node of visible) {
-            const tf = node.getComponent(UITransform);
-            tf?.setContentSize(width, tf.contentSize.height);
-        }
-        if (showAdvice) {
-            const label = this._ownLabel(advice!);
-            if (label) {
-                label.string = this._adviceLabel!;
-                // 三顆並排時按鈕變窄，字框跟著按鈕寬、放不下就縮字
-                label.overflow = Label.Overflow.SHRINK;
-                label.enableWrapText = false;
-                const box = label.node.getComponent(UITransform);
-                box?.setContentSize(Math.max(8, width - ADVICE_LABEL_PAD * 2), box.contentSize.height);
-            }
-        }
-        layout?.updateLayout();
+        back.setContentSize(replayVisible ? this._backBaseWidth : rowWidth, back.contentSize.height);
+        rowNode?.getComponent(Layout)?.updateLayout();
     }
 
     /** 結算窗開著時在描述下方追加行（戰後覺醒等非同步結果，PROG-2-1133） */
@@ -1103,7 +1068,7 @@ export class ResultPopupComposite extends CompositePanel {
         };
         this._toggleGrowth = grow(binder.getButton('BtnToggleDetail')?.node);
         this._rowGrowth = grow(binder.getNode('ButtonRow'), mainPx);
-        for (const name of ['BtnBack', 'BtnReplay', 'BtnAdvice']) grow(binder.getButton(name)?.node, mainPx);
+        for (const name of ['BtnBack', 'BtnReplay']) grow(binder.getButton(name)?.node, mainPx);
         grow(binder.getButton('BtnAmiRetry')?.node);
     }
 
@@ -1112,20 +1077,19 @@ export class ResultPopupComposite extends CompositePanel {
         view.off('canvas-resize', this._onCanvasResize, this);
         view.on('canvas-resize', this._onCanvasResize, this);
         this._applyTouchHeights(binder);
-        // 尊爵外觀：返回／展開寶藍，再戰／建議／阿米重打金；卡片與明細區寶藍底＋金框
+        // 尊爵外觀：返回／展開寶藍，再打／阿米重打金；卡片與明細區寶藍底＋金框
         for (const name of ['BtnBack', 'BtnToggleDetail']) dressResultButton(binder.getButton(name)?.node, 'secondary');
-        for (const name of ['BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) dressResultButton(binder.getButton(name)?.node, 'primary');
+        for (const name of ['BtnReplay', 'BtnAmiRetry']) dressResultButton(binder.getButton(name)?.node, 'primary');
         void dressResultPanel(binder.getNode('Card'), RESULT_POPUP_FILL.card, true, () => this._cardZoom());
         void dressResultPanel(binder.getNode('DetailScroll'), RESULT_POPUP_FILL.panel, true, () => this._cardZoom());
         // 對話框矮，九宮格角花會壓到字：只鋪底色
         void dressResultPanel(binder.getNode('AmiBubble'), RESULT_POPUP_FILL.panel, false);
         binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this._onClickBack, this);
         binder.getButton('BtnReplay')?.node.on(Button.EventType.CLICK, this._onClickReplay, this);
-        binder.getButton('BtnAdvice')?.node.on(Button.EventType.CLICK, this._onClickAdvice, this);
         binder.getButton('BtnAmiRetry')?.node.on(Button.EventType.CLICK, this._onClickAmiRetry, this);
         binder.getButton('BtnToggleDetail')?.node.on(Button.EventType.CLICK, this._onClickToggleDetail, this);
         // 觸控按鈕最低 48px，版型高度較矮時補到下限（手指按得到）
-        for (const name of ['BtnBack', 'BtnToggleDetail', 'BtnReplay', 'BtnAdvice', 'BtnAmiRetry']) {
+        for (const name of ['BtnBack', 'BtnToggleDetail', 'BtnReplay', 'BtnAmiRetry']) {
             const tf = binder.getButton(name)?.node.getComponent(UITransform);
             if (tf) tf.setContentSize(tf.contentSize.width, touchButtonHeight(tf.contentSize.height));
         }
@@ -1154,11 +1118,5 @@ export class ResultPopupComposite extends CompositePanel {
     private _onClickAmiRetry(): void {
         // 不先關窗：橋接層確認券可用且戰場載入成功後才呼叫 done(true)；失敗就留著窗讓玩家再按
         this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); });
-    }
-
-    /** 下一步建議（PROG-2-9712）：由戰場橋接層依敗因決定再戰或回大廳 */
-    private _onClickAdvice(): void {
-        this.hide();
-        this.node.emit('advice');
     }
 }

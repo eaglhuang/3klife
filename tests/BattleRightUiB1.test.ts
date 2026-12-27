@@ -45,7 +45,7 @@ function rectIn(n: any, pw: number, ph: number): { x: number; y: number; w: numb
 }
 const overlap = (a: any, b: any): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-const FN_BUTTONS = ['BtnAuto', 'BtnDelegate', 'BtnSpeed', 'BtnCollapse', 'BtnSetting'];
+const FN_BUTTONS = ['BtnAuto', 'BtnSkip', 'BtnSpeed', 'BtnCollapse', 'BtnSetting'];
 
 export function createBattleRightUiB1Suite(): TestSuite {
     const suite = new TestSuite('BattleRightUiB1 (戰場右側 UI B1 版面＋B2 統一按鈕 PROG-2-10133)');

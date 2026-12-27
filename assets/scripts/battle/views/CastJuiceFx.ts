@@ -54,6 +54,12 @@ export class CastJuiceFx {
     if (text) this.playSlam(text, x, y + cfg.cast.ult.slam.offsetYPx);
   }
 
+  /** 下一招特寫要開始：上一招的大字與壓暗立刻收掉，不透在特寫後面 */
+  public clearUlt(): void {
+    this.stopSlam();
+    this.stopDim();
+  }
+
   /**
    * 奧義 cut-in 結束的出手白閃（UltReleaseBeat）：全場白色矩形，第一幀拉到 alpha 再淡出；sec<=0 不做事。
    * 只用一個節點重複使用；疊層在最上，但透明度低且很短，不擋點擊（Graphics 不接收事件）。

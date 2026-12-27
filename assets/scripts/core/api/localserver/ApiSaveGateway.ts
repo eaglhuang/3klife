@@ -14,12 +14,21 @@ export interface SessionSaveService {
     save(snapshot: PlayerSaveSnapshot): Promise<void>;
     load(): Promise<PlayerSaveSnapshot | null>;
     lastLoadRecoveredFromBackup(): boolean;
+    /** 讀出＋套用的結果回報給存檔服務：失敗就停止存檔（見 PlayerSaveService.reportSessionLoad） */
+    reportSessionLoad?(ok: boolean): Promise<void>;
 }
 
 export class ApiSaveGateway implements SessionSaveService {
     private _recovered = false;
 
-    public constructor(private readonly _api: IApiClient) {}
+    public constructor(
+        private readonly _api: IApiClient,
+        private readonly _guard?: Pick<SessionSaveService, 'reportSessionLoad'>,
+    ) {}
+
+    public async reportSessionLoad(ok: boolean): Promise<void> {
+        await this._guard?.reportSessionLoad?.(ok);
+    }
 
     public lastLoadRecoveredFromBackup(): boolean {
         return this._recovered;

@@ -38,6 +38,8 @@ export interface EncounterConfig {
   allowQuickResolve?: 'always' | 'after-clear' | 'never';
   /** 極速決戰的敵方預備兵數（兵，PROG-2-9709）；沒填用 quick-resolve-config.json 的 defaultEnemyReserve，實際值再扣敵方已上場兵數 */
   enemyReserve?: number;
+  /** 本關不發動任務戰法：不判定、不用掉，留到下一關 */
+  holdSceneGambit?: boolean;
   /** 天氣條件（可選，預設 Clear） */
   weather?: Weather | string;
   /** 天氣排程（可選）；有值時每回合依排程切換天氣（PROG-2-0401） */

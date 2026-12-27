@@ -1,0 +1,8 @@
+{
+  "ui.tally.kit.unowned": "未所持",
+  "ui.tally.match.recommended": "推奨",
+  "ui.tally.kit.locked": "未解放",
+  "ui.tally.match.advantage": "有利",
+  "ui.tally.match.disadvantage": "不利",
+  "ui.tally.kit.deployed": "出陣中"
+}

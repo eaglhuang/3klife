@@ -10,12 +10,14 @@
  */
 import { Color, Graphics, Node, Tween, UIOpacity, UITransform, Vec3, isValid, tween } from 'cc';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
+import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import type { BattleAscendedEvent } from '../runtime/BattleAscensionRuntime';
 import {
   HIGHLIGHT_KIND_BY_MECHANIC, HIGHLIGHT_STYLES, HighlightBannerOnce, highlightStrokes, taperOutline,
   type HighlightKind, type HighlightPoint, type TroopCounterTriggeredEvent,
 } from '../shared/BattleHighlightMoment';
+import { COUNTER_MECHANIC_NAMES } from '../shared/TroopCounterTactics';
 import type { SkillBannerItem } from '../shared/SkillCastPresentation';
 
 const POOL_MAX = 6;
@@ -23,7 +25,7 @@ const POOL_MAX = 6;
 const BODY_OFFSET_Y = 42;
 
 /** QA 用累計次數（不影響畫面） */
-export const battleHighlightStats = { ascend: 0, combo: 0, pikeWall: 0, deepRaid: 0, highGround: 0, forestRaid: 0, banners: 0, strokes: 0 };
+export const battleHighlightStats = { ascend: 0, combo: 0, pikeWall: 0, deepRaid: 0, highGround: 0, forestRaid: 0, pikeIntercept: 0, banners: 0, strokes: 0 };
 
 export interface HighlightUnit { id: string; name: string; faction: Faction; lane: number; depth: number }
 
@@ -39,7 +41,8 @@ export interface BattleHighlightDeps {
   banner(item: SkillBannerItem): void;
   /** 排進戰鬥演出佇列，跟傷害演出照順序 */
   enqueue(label: string, run: () => void): void;
-  t(key: string, ...args: string[]): string;
+  /** zh＝翻譯表還沒有這個鍵時顯示的繁中 */
+  t(key: string, zh: string, ...args: string[]): string;
 }
 
 export interface HighlightEventBus {
@@ -86,9 +89,9 @@ export class BattleHighlightFx {
   private onAscended(e: BattleAscendedEvent): void {
     const d = this.deps;
     d.enqueue(`highlight-ascend:${e.faction}`, () => {
-      this.banner(e.faction, e.generalName, d.t('ui.battle.highlight.ascend.banner', String(e.newRank), e.newRankTitle));
+      this.banner(e.faction, e.generalName, d.t('ui.battle.highlight.ascend.banner', '加封「{1}」', String(e.newRank), generalRankTitle(e.newRank, (key) => d.t(key, key))));
       const cell = d.generalCell(e.faction);
-      if (cell) d.floatAt(cell.lane, cell.depth, d.t('ui.battle.highlight.ascend.float'));
+      if (cell) d.floatAt(cell.lane, cell.depth, d.t('ui.battle.highlight.ascend.float', '晉升！'));
       this.play('ascend', d.footOfGeneral(e.faction));
     });
   }
@@ -103,9 +106,9 @@ export class BattleHighlightFx {
     const fallback = d.footOfUnit(target.id);
     d.enqueue(`highlight-combo:${e.helperId}`, () => {
       if (this.once.take(`combo:${attacker.id}:${helper.id}`)) {
-        this.banner(helper.faction, `${attacker.name}＋${helper.name}`, d.t('ui.battle.highlight.combo.banner'));
+        this.banner(helper.faction, `${attacker.name}＋${helper.name}`, d.t('ui.battle.highlight.combo.banner', '史實合攻'));
       }
-      d.floatAt(lane, depth, d.t('ui.battle.highlight.combo.float'));
+      d.floatAt(lane, depth, d.t('ui.battle.highlight.combo.float', '合攻！'));
       this.play('combo', d.footOfUnit(e.targetId) ?? fallback);
     });
   }
@@ -116,13 +119,13 @@ export class BattleHighlightFx {
     const defender = d.unitOf(e.defenderId);
     if (!attacker || !defender) return;
     const kind = HIGHLIGHT_KIND_BY_MECHANIC[e.mechanic];
-    // 拒馬是守方得利（光立在槍陣上、字寫在槍陣）；其餘是攻方得利（打在守方身上）
-    const winner = kind === 'pikeWall' ? defender : attacker;
+    // 拒馬、攔截是守方得利（光立在槍陣上、字寫在槍陣）；其餘是攻方得利（打在守方身上）
+    const winner = kind === 'pikeWall' || kind === 'pikeIntercept' ? defender : attacker;
     const { lane, depth } = defender;
     const attackerFoot = d.footOfUnit(attacker.id);
     const fallback = d.footOfUnit(defender.id);
     d.enqueue(`highlight-counter:${e.attackerId}`, () => {
-      const name = d.t(`ui.battle.highlight.${kind}`);
+      const name = d.t(`ui.battle.highlight.${kind}`, COUNTER_MECHANIC_NAMES[e.mechanic]);
       if (this.once.take(`${kind}:${winner.faction}`)) this.banner(winner.faction, winner.name, name);
       d.floatAt(lane, depth, name);
       const foot = d.footOfUnit(e.defenderId) ?? fallback;

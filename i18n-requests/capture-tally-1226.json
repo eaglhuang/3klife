@@ -1,0 +1,6 @@
+{
+  "task": "capture-tally-1226",
+  "requests": [
+    { "key": "battle.log.defeat_tally", "zhTW": "擊敗敵將，繳得虎符「{0}」", "screen": "battle-log", "maxWidth": 24, "note": "抓俘虜關閉時，首次擊敗敵將得到其天生虎符；{0}＝虎符名" }
+  ]
+}

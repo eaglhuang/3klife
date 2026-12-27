@@ -1,0 +1,325 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "rm_01": {
+   "text": {
+    "zhTW": "聽說鄰郡今年雨水太少，稻田裂得連青蛙都搬家了。",
+    "zh-CN": "听说邻郡今年雨水太少，稻田裂得连青蛙都搬家了。",
+    "en": "Word is the next county barely saw rain. The paddies are so cracked even the frogs have moved out.",
+    "ja": "隣の郡は今年ひどい雨不足で、ひび割れた田んぼからカエルまで引っ越したとか。"
+   }
+  },
+  "rm_02": {
+   "text": {
+    "zhTW": "大軍近日頻頻調動，沿途幾間糧棧都在忙著補貨。",
+    "zh-CN": "大军近日频频调动，沿途几间粮栈都忙着补货。",
+    "en": "The army's been on the move lately, and every grain depot along the road is scrambling to restock.",
+    "ja": "近ごろ大軍の移動が続き、街道沿いの米問屋は仕入れにおおわらわだ。"
+   }
+  },
+  "rm_03": {
+   "text": {
+    "zhTW": "今年風調雨順，穀倉掌櫃正發愁多出來的米要放哪。",
+    "zh-CN": "今年风调雨顺，粮仓掌柜正发愁多出来的米往哪儿放。",
+    "en": "Perfect weather all year. The granary keeper's only worry is where on earth to put all the extra rice.",
+    "ja": "今年は天候に恵まれ、米蔵の主人は余った米の置き場に頭を抱えている。"
+   }
+  },
+  "rm_04": {
+   "text": {
+    "zhTW": "南方運來好幾船新米，碼頭上堆得像一座小山。",
+    "zh-CN": "南方运来好几船新米，码头上堆得像座小山。",
+    "en": "Boatload after boatload of new rice is in from the south. It's piled on the docks like a small mountain.",
+    "ja": "南から新米が何艘分も届き、船着き場はちょっとした米の山だ。"
+   }
+  },
+  "rm_05": {
+   "text": {
+    "zhTW": "海邊連日大浪，漁民與鹽工都說這陣子不好曬鹽。",
+    "zh-CN": "海边连日大浪，渔民和盐工都说这阵子不好晒盐。",
+    "en": "Days of heavy surf on the coast. Fishers and salt workers agree: it's no weather for drying salt.",
+    "ja": "海は連日の大波。漁師も塩づくりの職人も、当分塩は干せないと言う。"
+   }
+  },
+  "rm_06": {
+   "text": {
+    "zhTW": "通往鹽池的山路昨夜塌了一段，商隊恐怕要繞遠路。",
+    "zh-CN": "通往盐池的山路昨夜塌了一段，商队恐怕要绕远路。",
+    "en": "Part of the mountain road to the salt ponds collapsed last night. Caravans face a long way round.",
+    "ja": "塩池への山道が昨夜崩れた。隊商はかなり遠回りになりそうだ。"
+   }
+  },
+  "rm_07": {
+   "text": {
+    "zhTW": "連晴半個月，海邊鹽田白花花一片收成格外漂亮。",
+    "zh-CN": "连晴半个月，海边盐田白花花一片，收成格外漂亮。",
+    "en": "Half a month of sunshine has the salt pans gleaming white. It's a beautiful harvest.",
+    "ja": "半月も晴れが続き、浜の塩田は一面真っ白。見事な出来だ。"
+   }
+  },
+  "rm_08": {
+   "text": {
+    "zhTW": "兩家大鹽商最近互不相讓，都在搶著清出陳年庫存。",
+    "zh-CN": "两家大盐商最近互不相让，都在抢着清掉陈年库存。",
+    "en": "The two big salt merchants are feuding, each racing to dump old stock before the other does.",
+    "ja": "二軒の塩の大商人が意地を張り合い、競って古い在庫をさばいている。"
+   }
+  },
+  "rm_09": {
+   "text": {
+    "zhTW": "軍營新開了兩座鍛爐，整條街的鐵鋪都排滿了訂單。",
+    "zh-CN": "军营新开了两座锻炉，整条街的铁匠铺都排满了订单。",
+    "en": "The barracks lit two new forges, and every smithy on the street is booked solid with orders.",
+    "ja": "陣営に鍛冶炉が二つ増え、通りの鍛冶屋はどこも注文で手一杯だ。"
+   }
+  },
+  "rm_10": {
+   "text": {
+    "zhTW": "礦場最近在檢修坑道，新鐵錠出來的速度慢了一截。",
+    "zh-CN": "矿场最近在检修坑道，新铁锭出得慢了一截。",
+    "en": "The mine is shoring up its tunnels, so fresh iron ingots are only trickling out.",
+    "ja": "鉱山が坑道を修理中で、新しい鉄塊の出が目に見えて鈍っている。"
+   }
+  },
+  "rm_11": {
+   "text": {
+    "zhTW": "戰事剛歇，不少鐵匠正把多的原料拿出來換零用。",
+    "zh-CN": "战事刚歇，不少铁匠正把多余的原料拿出来换零钱。",
+    "en": "The fighting's just ended, and smiths are selling off spare iron for pocket money.",
+    "ja": "戦が収まり、鍛冶屋たちは余った材料を小遣い稼ぎに売り出している。"
+   }
+  },
+  "rm_12": {
+   "text": {
+    "zhTW": "聽說北邊新開了一處好礦，運進城的生鐵源源不斷。",
+    "zh-CN": "听说北边新开了一处好矿，运进城的生铁源源不断。",
+    "en": "They say a rich new mine opened up north. Pig iron keeps rolling into town, cart after cart.",
+    "ja": "北で良い鉱脈が開いたらしく、生鉄がひっきりなしに城へ運び込まれる。"
+   }
+  },
+  "rm_13": {
+   "text": {
+    "zhTW": "城牆與橋梁要一起翻修，連附近的木匠都突然變得搶手。",
+    "zh-CN": "城墙和桥梁要一起翻修，连附近的木匠都突然抢手起来。",
+    "en": "The walls and bridges are all being rebuilt at once. Suddenly every carpenter around is in demand.",
+    "ja": "城壁と橋を一度に改修するとかで、近所の大工まで急に引っ張りだこだ。"
+   }
+  },
+  "rm_14": {
+   "text": {
+    "zhTW": "山道泥濘不好拉木頭，這陣子進城的好料少了很多。",
+    "zh-CN": "山道泥泞不好拉木头，这阵子进城的好料少了很多。",
+    "en": "The mountain tracks are pure mud, so hardly any good lumber is making it into town.",
+    "ja": "山道がぬかるんで丸太が引けず、城に届く良材がめっきり減った。"
+   }
+  },
+  "rm_15": {
+   "text": {
+    "zhTW": "上游河水漲得剛好，一整排木筏順流而下幾乎塞滿渡口。",
+    "zh-CN": "上游河水涨得正好，一整排木筏顺流而下，几乎塞满渡口。",
+    "en": "The river rose just right upstream. Log rafts came floating down and all but clogged the ferry landing.",
+    "ja": "川の水かさがちょうどよく、下ってきた筏の列で渡し場が埋まりそうだ。"
+   }
+  },
+  "rm_16": {
+   "text": {
+    "zhTW": "幾處大宅剛落成，剩餘建材正被工頭打包平價轉出。",
+    "zh-CN": "几处大宅刚落成，剩下的建材正被工头打包平价转手。",
+    "en": "Several mansions were just finished, and foremen are bundling off the leftover timber cheap.",
+    "ja": "大屋敷の普請が次々終わり、棟梁が余った材木をまとめて安く放出中だ。"
+   }
+  },
+  "rm_17": {
+   "text": {
+    "zhTW": "眼看就要入冬，城裡裁縫鋪都在連夜趕製厚棉袍。",
+    "zh-CN": "眼看就要入冬，城里裁缝铺都在连夜赶制厚棉袍。",
+    "en": "Winter's nearly here, and every tailor in town is up all night stitching thick padded robes.",
+    "ja": "冬を目前に、城の仕立屋はどこも夜通しで綿入れを縫っている。"
+   }
+  },
+  "rm_18": {
+   "text": {
+    "zhTW": "今年桑葉蟲害偏多，聽說細絲產量不如去年順心。",
+    "zh-CN": "今年桑叶虫害偏多，听说细丝产量不如去年顺心。",
+    "en": "Pests have been chewing up the mulberry leaves. Word is the silk yield is well short of last year's.",
+    "ja": "今年は桑の虫害がひどく、絹糸の出来は去年に及ばないそうだ。"
+   }
+  },
+  "rm_19": {
+   "text": {
+    "zhTW": "兩間新布莊同時開張，門口掛滿讓人眼花撩亂的新花色。",
+    "zh-CN": "两家新布庄同时开张，门口挂满让人眼花缭乱的新花色。",
+    "en": "Two new cloth shops opened on the same day, each draped in a dizzying array of new patterns.",
+    "ja": "新しい呉服屋が二軒同時に開店し、店先は目移りする新柄でいっぱいだ。"
+   }
+  },
+  "rm_20": {
+   "text": {
+    "zhTW": "春天暖得早，冬布還沒賣完的店家都急著換成新貨。",
+    "zh-CN": "春天暖得早，冬布还没卖完的店家都急着换上新货。",
+    "en": "Spring came early. Shops still stuck with winter cloth are desperate to clear it for new stock.",
+    "ja": "春の訪れが早く、冬物の布が残った店は早く入れ替えたくて必死だ。"
+   }
+  },
+  "rm_21": {
+   "text": {
+    "zhTW": "文士雅集即將登場，各家茶樓都在搶購頭春嫩芽。",
+    "zh-CN": "文士雅集即将登场，各家茶楼都在抢购头春嫩芽。",
+    "en": "A literati gathering is coming, and the teahouses are all fighting over the first spring buds.",
+    "ja": "文人の雅な集まりが近く、茶楼は春一番の新芽を奪い合っている。"
+   }
+  },
+  "rm_22": {
+   "text": {
+    "zhTW": "山區起霜比往年早，好幾片茶園收成變得格外稀有。",
+    "zh-CN": "山区起霜比往年早，好几片茶园的收成变得格外稀少。",
+    "en": "Frost hit the hills early. The pickings from several tea gardens are now unusually scarce.",
+    "ja": "山では例年より早く霜が降り、いくつもの茶園で収穫がごくわずかだ。"
+   }
+  },
+  "rm_23": {
+   "text": {
+    "zhTW": "雨後新茶冒得飛快，茶商的竹簍都快裝不下了。",
+    "zh-CN": "雨后新茶冒得飞快，茶商的竹篓都快装不下了。",
+    "en": "After the rain the new leaves are shooting up. The tea merchants' baskets can't hold it all.",
+    "ja": "雨上がりで新芽がぐんぐん伸び、茶商の竹かごはあふれそうだ。"
+   }
+  },
+  "rm_24": {
+   "text": {
+    "zhTW": "遠方商隊帶回太多同款茶磚，市集裡處處都在喊賣。",
+    "zh-CN": "远方商队带回太多同款茶砖，市集里到处都在吆喝叫卖。",
+    "en": "Caravans hauled back far too many of the same tea bricks. Every stall in the market is hawking them.",
+    "ja": "遠来の隊商が同じ磚茶を持ち帰りすぎて、市のあちこちで呼び売りの声だ。"
+   }
+  },
+  "rm_25": {
+   "text": {
+    "zhTW": "換季風寒變多，藥鋪門口一大早就排起長長隊伍。",
+    "zh-CN": "换季风寒变多，药铺门口一大早就排起长长的队伍。",
+    "en": "Chills are going around with the change of season. The line outside the apothecary forms at dawn.",
+    "ja": "季節の変わり目で風邪が増え、薬屋の前には朝から長い行列だ。"
+   }
+  },
+  "rm_26": {
+   "text": {
+    "zhTW": "採藥人說今年深山雲霧太厚，幾樣要緊草根不好找。",
+    "zh-CN": "采药人说今年深山云雾太厚，几样要紧草根不好找。",
+    "en": "Herb gatherers say the deep hills are fogged in this year, and some vital roots can't be found.",
+    "ja": "薬草採りによると今年は深山の霧が濃く、大事な薬根が見つからないとか。"
+   }
+  },
+  "rm_27": {
+   "text": {
+    "zhTW": "近來人人精神好得不得了，醫館門口的藥罐子都閒著。",
+    "zh-CN": "近来人人精神好得不得了，医馆门口的药罐子都闲着。",
+    "en": "Everyone's been in roaring health lately. The clinic's medicine pots are just sitting idle.",
+    "ja": "近ごろは皆すこぶる元気で、医者の店先の薬土瓶は暇そうにしている。"
+   }
+  },
+  "rm_28": {
+   "text": {
+    "zhTW": "益州山民背著滿滿乾草藥進城，攤位一下鋪開半條街。",
+    "zh-CN": "益州山民背着满满的干草药进城，摊位一下铺开半条街。",
+    "en": "Hill folk from Yi Province came in loaded with dried herbs. Their stalls now cover half the street.",
+    "ja": "益州の山の民が干し薬草を背負って来て、露店が通りの半分を埋めた。"
+   }
+  },
+  "rm_29": {
+   "text": {
+    "zhTW": "眼看大節日就要到了，酒肆掌櫃都在忙著搬出陳釀。",
+    "zh-CN": "眼看大节日就要到了，酒肆掌柜都忙着搬出陈酿。",
+    "en": "A big festival is just around the corner, and tavern keepers are busy hauling out the aged wine.",
+    "ja": "大きな祭りが近づき、酒場の主人たちは秘蔵の古酒を運び出すのに忙しい。"
+   }
+  },
+  "rm_30": {
+   "text": {
+    "zhTW": "最近喜事與結義禮特別多，紅布包著的酒罈供不應求。",
+    "zh-CN": "最近喜事和结义礼特别多，红布包着的酒坛供不应求。",
+    "en": "So many weddings and sworn-oath rites lately! Red-wrapped wine jars can't be had fast enough.",
+    "ja": "婚礼や義兄弟の契りが続き、紅布を巻いた酒がめは引く手あまただ。"
+   }
+  },
+  "rm_31": {
+   "text": {
+    "zhTW": "新穀豐收讓各家酒坊一起開釀，巷口整天飄著酒香。",
+    "zh-CN": "新谷丰收，各家酒坊一起开酿，巷口整天飘着酒香。",
+    "en": "A bumper harvest has every brewery working at once. The lanes smell of wine all day long.",
+    "ja": "新穀の豊作で酒蔵が一斉に仕込みを始め、路地は一日中酒の香りだ。"
+   }
+  },
+  "rm_32": {
+   "text": {
+    "zhTW": "節慶剛過大家都要收收心，酒肆裡只剩掌櫃自己擦杯子。",
+    "zh-CN": "节庆刚过，大家都要收收心，酒肆里只剩掌柜自己擦杯子。",
+    "en": "The festival's over and everyone's sobering up. The tavern keeper is alone, polishing his own cups.",
+    "ja": "祭りが明けて皆おとなしくなり、酒場では主人が一人で杯を磨いている。"
+   }
+  },
+  "rm_33": {
+   "text": {
+    "zhTW": "學府期中考快到了，書坊的宣紙與墨條一天就被搬空一半。",
+    "zh-CN": "学府期中考快到了，书坊的宣纸和墨条一天就被搬空一半。",
+    "en": "Midterms loom at the academy. Half the bookshop's paper and ink sticks vanished in a single day.",
+    "ja": "学府の中間試験が近づき、本屋の宣紙と墨は一日で半分が消えた。"
+   }
+  },
+  "rm_34": {
+   "text": {
+    "zhTW": "聽說鄰城正在編修地方志書，大批訂走了所有上好竹紙。",
+    "zh-CN": "听说邻城正在编修地方志，大批订走了所有上好竹纸。",
+    "en": "The next town is compiling a local history, they say, and has ordered up all the fine bamboo paper.",
+    "ja": "隣の城では地方誌の編纂中で、上等な竹紙を根こそぎ注文したそうだ。"
+   }
+  },
+  "rm_35": {
+   "text": {
+    "zhTW": "造紙坊剛換了新木槽，產出來的素紙又多又整齊。",
+    "zh-CN": "造纸坊刚换了新木槽，产出的素纸又多又整齐。",
+    "en": "The paper mill just put in new wooden vats. Plain sheets are pouring out, neat as you please.",
+    "ja": "紙すき場が木の漉き舟を新調し、きれいな白紙がどんどんできている。"
+   }
+  },
+  "rm_36": {
+   "text": {
+    "zhTW": "學府放假之後，書攤老闆整天坐在門口拍蚊子。",
+    "zh-CN": "学府放假之后，书摊老板整天坐在门口拍蚊子。",
+    "en": "School's out, and the bookstall owner spends all day by the door swatting mosquitoes.",
+    "ja": "学府が休みに入り、本屋の主人は日がな一日、店先で蚊を叩いている。"
+   }
+  },
+  "rm_37": {
+   "text": {
+    "zhTW": "各路使者與商隊急著趕路，驛站裡的好馬瞬間變搶手。",
+    "zh-CN": "各路使者和商队急着赶路，驿站里的好马转眼就抢手起来。",
+    "en": "Envoys and caravans are all in a hurry, and the good horses at the relay post are being snapped up.",
+    "ja": "使者も隊商も先を急ぎ、宿駅の良馬はあっという間に奪い合いだ。"
+   }
+  },
+  "rm_38": {
+   "text": {
+    "zhTW": "草原今冬降雪早，南下賣馬的牧人比往年少了一批。",
+    "zh-CN": "草原今冬降雪早，南下卖马的牧人比往年少了一批。",
+    "en": "Snow came early to the steppe, and far fewer herders made it south to sell horses this year.",
+    "ja": "草原は今年雪が早く、南へ馬を売りに来る牧人がぐっと減った。"
+   }
+  },
+  "rm_39": {
+   "text": {
+    "zhTW": "水草豐美的一年，馬場裡新長成的小馬多到快站不下。",
+    "zh-CN": "水草丰美的一年，马场里新长成的小马多到快站不下。",
+    "en": "A lush year for grass and water. The ranch has so many young horses there's barely room to stand.",
+    "ja": "水も草も豊かな年で、牧場は育った若駒で足の踏み場もないほどだ。"
+   }
+  },
+  "rm_40": {
+   "text": {
+    "zhTW": "幾支遠行商隊剛收工散夥，正打算轉手一部分馱馬。",
+    "zh-CN": "几支远行商队刚收工散伙，正打算转手一部分驮马。",
+    "en": "A few long-haul caravans just disbanded and are looking to unload some of their pack horses.",
+    "ja": "長旅の隊商がいくつか解散し、荷馬の一部を手放すつもりらしい。"
+   }
+  }
+ }
+}

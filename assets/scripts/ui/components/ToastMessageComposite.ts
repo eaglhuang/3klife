@@ -9,7 +9,7 @@ import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, dimRectsExcluding, toastLayerOf, type OverlayClaimEvent } from '../../core/systems/BattleOverlayPriority';
 import { importantHoldSec, toastLevelOf, type ToastLevel } from '../../core/systems/ToastPlacement';
 import { stepToastFx, TOAST_FX_OUT_MS, type ToastFx } from '../../core/systems/ToastMotion';
-import { activeBattlePhoneFrame, phoneRectToCanvas } from '../core/BattlePhoneFrame';
+import { activeBattlePhoneFrame, battleToastCovered, phoneRectToCanvas, setBattleToastShowing, watchBattleHintTurn } from '../core/BattlePhoneFrame';
 import { guideCardBottomPx, watchGuideCardBottom } from './NeedDeployHintComposite';
 import { PHONE_NOTICE_FONT, PHONE_NOTICE_LINE, phoneToastTop } from '../../core/systems/BattlePhoneLayout';
 import { BATTLE_HUD_REGIONS } from '../core/BattleCoachPlacement';
@@ -44,6 +44,9 @@ export interface LegacyToastOptions {
     /** 被橫幅壓下後不因過期丟棄（PROG-2-11308） */
     surviveOverlay?: boolean;
 }
+
+/** 手機選單開著時，多久再看一次能不能播 */
+const PANEL_RECHECK_MS = 400;
 
 /** 排隊中的一句提示；message 供 ToastQueue 判斷重複 */
 interface QueuedToast {
@@ -90,6 +93,7 @@ export class ToastMessageComposite extends CompositePanel {
     /** 正在顯示的提示屬於哪一層；高層橫幅開播時據此判斷要不要讓路 */
     private _currentLayer: string | null = null;
     private _unsubOverlay: (() => void) | null = null;
+    private _unwatchHints: (() => void) | null = null;
     private _unsubRelease: (() => void) | null = null;
     /** 重要提示的暗幕：不擋操作（沒有 BlockInputEvents、沒有點擊監聽），第一次用到才建、之後重用 */
     private _dim: Node | null = null;
@@ -130,7 +134,7 @@ export class ToastMessageComposite extends CompositePanel {
         this._startFx({ phase: 'out', startMs: Date.now(), holdMs: 0, outMs: fadeMs, fromAlpha: opacity.opacity }, () => {
             if (!this._holdTimer) return;
             this._hideDim();
-            this.node.active = false;
+            this._sleep();
         });
     }
 
@@ -161,7 +165,7 @@ export class ToastMessageComposite extends CompositePanel {
         const arbiter = battleOverlayArbiter();
         const held = dropStaleToasts(this._held, now);
         // 釋放當下又有高層在播（例如招式名橫幅接著回合橫幅）：續等，不在兩條橫幅之間閃出來
-        const until = held.length === 0 ? 0 : Math.min(...held.map((t) => arbiter.blockedUntilMs(t.layer, now)));
+        const until = held.length === 0 ? 0 : Math.min(...held.map((t) => this._blockedUntil(t.layer, now)));
         if (until > now) {
             this._held = held;
             this._holdUntilMs = 0;
@@ -185,6 +189,9 @@ export class ToastMessageComposite extends CompositePanel {
 
     protected onDestroy(): void {
         this._unwatchCard?.();
+        this._unwatchHints?.();
+        this._unwatchHints = null;
+        setBattleToastShowing(false);
         this._unsubOverlay?.();
         this._unsubOverlay = null;
         this._unsubRelease?.();
@@ -233,7 +240,7 @@ export class ToastMessageComposite extends CompositePanel {
         this._ensureOverlaySubscription();
 
         // 高層橫幅還在（回合橫幅、招式名橫幅、勝敗橫幅）：先存著，播完再播（PROG-2-9416、PROG-2-10331）
-        const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());
+        const blockedUntil = this._blockedUntil(toast.layer, Date.now());
         if (toast.transient && (this._holdTimer || blockedUntil > Date.now())) return;
         if (this._holdTimer || blockedUntil > Date.now()) {
             this._held = mergeHeldToasts(this._held, [toast]);
@@ -248,7 +255,21 @@ export class ToastMessageComposite extends CompositePanel {
         if (this._queue.offer(toast, Date.now() / 1000)) await this._present(toast);
     }
 
+    /** 高層橫幅，或會被手機選單或橫拿資訊窗蓋住：提示先等，關掉再播（放太久的照原規則丟掉） */
+    private _blockedUntil(layer: string, now: number): number {
+        const until = battleOverlayArbiter().blockedUntilMs(layer, now);
+        return battleToastCovered() ? Math.max(until, now + PANEL_RECHECK_MS) : until;
+    }
+
+    private _sleep(): void {
+        this.node.active = false;
+        setBattleToastShowing(false);
+    }
+
     private _ensureOverlaySubscription(): void {
+        if (!this._unwatchHints) this._unwatchHints = watchBattleHintTurn(() => {
+            if (this._presenting && battleToastCovered()) this.holdFor(PANEL_RECHECK_MS / 1000);
+        });
         if (!this._unsubOverlay) this._unsubOverlay = battleOverlayArbiter().subscribe((e) => this._onOverlayClaim(e));
         // 登記簿有層級釋放（例如全屏演出收尾）：被壓下的提示重新判斷，能播就播
         if (!this._unsubRelease) this._unsubRelease = battleOverlayArbiter().subscribeRelease(() => this._releaseHeld());
@@ -264,7 +285,7 @@ export class ToastMessageComposite extends CompositePanel {
             await this.mount('toast-message-screen');
             this._isMounted = true;
             // 等版面掛載的期間剛好開始橫幅：這句改去排隊，橫幅收掉後再播（PROG-2-9416）
-            const blockedUntil = battleOverlayArbiter().blockedUntilMs(toast.layer, Date.now());
+            const blockedUntil = this._blockedUntil(toast.layer, Date.now());
             if (this._holdTimer || blockedUntil > Date.now()) {
                 this._held = mergeHeldToasts([toast], this._held);
                 this._presenting = false;
@@ -280,6 +301,7 @@ export class ToastMessageComposite extends CompositePanel {
         }
 
         this.node.active = true;
+        setBattleToastShowing(true);
         const important = toast.level === 'important';
         this._placeToastRoot(toast.center, important);
         if (important) this._showDim();
@@ -299,7 +321,7 @@ export class ToastMessageComposite extends CompositePanel {
             this._presenting = false;
             this._currentLayer = null;
             this._hideDim();
-            this.node.active = false;
+            this._sleep();
         });
     }
 

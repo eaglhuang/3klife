@@ -306,6 +306,19 @@ export function createYingchuanAcademySuite(): TestSuite {
         assert.equals(YINGCHUAN_TUNING.eventFavoredCategoryWeight, yingchuanStateOf(b).categoryWeights[2]);
     });
 
+    suite.test('清議休息 +20 不反扣上限 110 的精力，也能回到 110', () => {
+        const restAt = (energy: number, energyMax?: number): number => {
+            const s = start();
+            s.energy = energy;
+            s.energyMax = energyMax;
+            yingchuanStateOf(s).eventPending = 'EVT_CRITIC_DISPUTE';
+            return resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: 'EVENT:B' }, G).energy;
+        };
+        assert.equals(110, restAt(105, 110));
+        assert.equals(110, restAt(95, 110));
+        assert.equals(100, restAt(95));
+    });
+
     suite.test('事件：潁水文會需體力 ≥50；荀氏藏書閣需清談點數；終考必發', () => {
         const ids = YINGCHUAN_EVENTS.map((e) => `${e.turn}:${e.id}`).join(',');
         assert.contains(ids, '33:EVT_FINAL_STRATEGY');

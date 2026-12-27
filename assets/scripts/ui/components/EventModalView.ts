@@ -5,7 +5,7 @@
  * Layout comes from EventModalLayout (css px). Buttons use the skin slot EVENT_MODAL_BUTTON_SKIN_SLOT
  * and fall back to a painted plate. No game logic: a tap only returns 0 or 1.
  */
-import { BlockInputEvents, Button, Color, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
+import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import { fitTextToBox } from '../../core/systems/EventModalQueue';
 import { loadGeneralAvatar, loadGeneralBust } from '../core/GeneralAvatarLoader';
 import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
@@ -51,6 +51,7 @@ export class EventModalView {
     private _layout!: EventModalLayout;
     private _model: EventModalModel | null = null;
     private _resolve: ((index: 0 | 1 | null) => void) | null = null;
+    private _buildQueued = false;
 
     constructor(private readonly _hostOf: () => Node | null, private readonly _options: EventModalViewOptions) {}
 
@@ -66,7 +67,7 @@ export class EventModalView {
         this._host = host;
         this._model = model;
         this._build();
-        host.on(Node.EventType.SIZE_CHANGED, this._build, this);
+        host.on(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
         return pending;
     }
 
@@ -75,7 +76,7 @@ export class EventModalView {
         const rebuild = this._model?.generalId !== model.generalId;
         this._model = model;
         if (!this._resolve) return;
-        if (rebuild) this._build();
+        if (rebuild) this._queueBuild();
         else this._applyTexts(model);
     }
 
@@ -84,11 +85,34 @@ export class EventModalView {
     }
 
     private _close(index: 0 | 1 | null): void {
-        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._build, this);
+        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
+        this._cancelQueuedBuild();
         this._drop();
         const resolve = this._resolve;
         this._resolve = null;
         resolve?.(index);
+    }
+
+    /**
+     * Rebuild at most once, on the next frame. A rotation changes width and height separately (two SIZE_CHANGED
+     * in one frame); destroying a root built in the same frame makes the engine sort a destroyed node
+     * (_updateSiblingIndex on null) every frame and the screen freezes.
+     */
+    private _queueBuild(): void {
+        if (this._buildQueued) return;
+        this._buildQueued = true;
+        director.once(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
+    }
+
+    private _runQueuedBuild(): void {
+        this._buildQueued = false;
+        this._build();
+    }
+
+    private _cancelQueuedBuild(): void {
+        if (!this._buildQueued) return;
+        this._buildQueued = false;
+        director.off(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
     }
 
     private _drop(): void {
@@ -134,7 +158,8 @@ export class EventModalView {
             const button = node.addComponent(Button);
             button.transition = Button.Transition.SCALE;
             button.zoomScale = 0.96;
-            node.on(Node.EventType.TOUCH_END, () => { this._close(index); });
+            // A queued rebuild means the card still shows the previous event: a tap now would answer the new one
+            node.on(Node.EventType.TOUCH_END, () => { if (!this._buildQueued) this._close(index); });
             void this._applySkin(node, plate, r);
             this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
             return {

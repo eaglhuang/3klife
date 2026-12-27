@@ -1,5 +1,6 @@
 {
   "ui.academy.flow.enroll.legacy_hint": "Mentor hint: {0} (Lv1)",
   "ui.academy.flow.enroll.need_token": "No enroll token: issued each season, or buy in Shop",
-  "ui.academy.flow.enroll.shop": "Go to Shop"
+  "ui.academy.flow.enroll.shop": "Go to Shop",
+  "ui.academy.flow.enroll.err.governor": "Governing now; dismiss first"
 }

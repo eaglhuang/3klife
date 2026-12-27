@@ -9,7 +9,6 @@
     "tactic-fire-scheme": "medium",
     "tactic-morale-rally": "small",
     "tactic-river-ambush": "medium",
-    "tactic-battle-roar": "large",
     "tactic-dragon-pierce": "large",
     "tactic-insp-lance-thrust": "medium",
     "tactic-insp-cavalry-charge": "medium",
@@ -61,6 +60,10 @@
     "tactic-tpl-diao-chan-charm": "medium",
     "tactic-summon-militia": "small"
   },
+  "retiredTacticIds": [
+    "tactic-battle-roar"
+  ],
+  "_retiredNote": "下架：學府與結業商店不再提供（震軍怒喝只留 medium 的 tactic-tpl-zhang-fei-roar，總PM 裁定 12/26）。已學過的照留。",
   "secretTacticIds": [
     "tactic-tpl-cao-cao-ult-control"
   ],

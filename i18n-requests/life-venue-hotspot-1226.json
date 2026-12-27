@@ -1,0 +1,6 @@
+{
+  "task": "life-venue-hotspot-1226",
+  "requests": [
+    { "key": "life.venue_hotspot.what_here", "zhTW": "這裡能做什麼", "screen": "life", "maxWidth": 6, "note": "直拿店內圓鈕與其清單標題，點開列出這家店可做的事。" }
+  ]
+}

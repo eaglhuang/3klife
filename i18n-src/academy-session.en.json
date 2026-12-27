@@ -11,7 +11,7 @@
   "ui.academy.flow.canteen.effect_energy": "Energy +{0}",
   "ui.academy.flow.canteen.effect_mood": "Mood +{0}",
   "ui.academy.help.session.title": "Academy Guide",
-  "ui.academy.help.session.body": "Training raises the matching stat and its bar. Mood changes the gain %; if low, rest first. Friendship: a same-school Mentor at Rainbow bond ({0}) on their specialty course multiplies its gain by {1}. Bond rings: Single ({2}, thin silver), Double ({3}, twin gold), Rainbow ({0}, five colors). Single/Double training bonus: {4}.",
+  "ui.academy.help.session.body": "Training raises the matching stat and its bar. Mood changes the gain %; if low, rest first. Friendship: a same-school Instructor at Rainbow bond ({0}) on their specialty course multiplies its gain by {1}. Bond rings: Single ({2}, thin silver), Double ({3}, twin gold), Rainbow ({0}, five colors). Single/Double training bonus: {4}.",
   "ui.academy.help.session.ring_on": "Active, per settings",
   "ui.academy.help.session.ring_off": "Not open yet; no bonus",
   "ui.academy.session.train_failed": "Training failed: no gain",
@@ -26,5 +26,13 @@
   "ui.academy.mood_turn.DOWN_CALLED.line": "Called on in class, stumped. Mood down.",
   "ui.academy.mood_turn.DOWN_QUARREL.line": "A petty spat with a classmate. Mood down.",
   "ui.academy.mood_turn.DOWN_RAIN.line": "Sudden rain soaked your clothes. Mood down.",
-  "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down."
+  "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down.",
+  "ui.academy.flow.sess.rest_energy_only": "Normal mood: energy only",
+  "ui.academy.mobile.wide_leave": "Leave",
+  "ui.academy.mobile.wide_leave_sub": "Progress saved",
+  "ui.academy.mobile.hand_picked": "Picked {0}/{1}",
+  "ui.academy.mobile.card_sky": "Timing",
+  "ui.academy.mobile.card_earth": "Terrain",
+  "ui.academy.mobile.card_people": "Unity",
+  "ui.academy.help.session.focus_tip": "Rival matches compare all five stats. Focusing a few usually beats even training."
 }

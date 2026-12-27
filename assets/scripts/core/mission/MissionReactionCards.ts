@@ -16,7 +16,7 @@ export interface HallMissionReportCard {
     generalName: string;
     tier: MissionTier;
     /** 這一件實際入帳的量（已截斷；損失為負） */
-    gains: { grain: number; gold: number; silver: number; generalExp: number };
+    gains: { grain: number; gold: number; silver: number; generalExp: number; troops?: number };
     /** 這一件造成的友誼變化總和 */
     friendship: number;
     /** 連鎖任務：第幾段／最多幾段；completed＝整串完成 */
@@ -70,6 +70,7 @@ export function rewardParts(card: Pick<HallMissionReportCard, 'gains'>, t: Missi
     if (g.grain !== 0) out.push(`${t('ui.hallMission.report.res.grain')} ${signed(g.grain)}`);
     if (g.gold !== 0) out.push(`${t('ui.hallMission.report.res.gold')} ${signed(g.gold)}`);
     if (g.silver !== 0) out.push(`${t('ui.hallMission.report.res.silver')} ${signed(g.silver)}`);
+    if (g.troops) out.push(`${t('ui.resource.troops')} ${signed(g.troops)}`);
     if (g.generalExp !== 0) out.push(`${t('ui.hallMission.report.res.exp')} ${signed(g.generalExp)}`);
     return out;
 }

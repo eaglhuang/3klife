@@ -1,0 +1,12 @@
+{
+  "task": "life-gift-empty-1226",
+  "requests": [
+    {
+      "key": "life.talk.gift_none_hint",
+      "zhTW": "手上還沒有作品，先去做一件再來送。",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "送禮窗沒有任何作品時的說明，一句話，告訴玩家去做一件作品再來送。"
+    }
+  ]
+}

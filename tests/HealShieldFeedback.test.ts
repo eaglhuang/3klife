@@ -7,6 +7,7 @@
  * 3. 數值不變：同一個種子，有沒有人聽事件，施放後血量與護盾完全一樣；也等於改動前的固定數字。
  * 4. 一般治療（醫護兵、治療技）的 UnitHealed.amount 仍是原本的治療量（溢出時也不縮）。
  */
+import { seedUltimateDataForHeadless } from '../assets/scripts/battle/views/BattleSceneLoader';
 import { Faction, TroopType, EVENT_NAMES } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -38,6 +39,8 @@ function troop(id: string, faction: Faction, lane: number, depth: number): Troop
 
 function setup() {
     services().initialize();
+    // 奧義資料表是模組層快取：別的測試檔灌過正式資料會改變治療量，這裡固定回到未載入狀態
+    seedUltimateDataForHeadless([], {});
     services().session.setRandomSource(() => 0.99);
     const ctrl = new BattleController();
     ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
@@ -75,9 +78,9 @@ export function createHealShieldFeedbackSuite(): TestSuite {
         heals.off();
         const mineHeal = heals.items.find((h) => h.unitId === mine.id);
         assert.isTrue(!!mineHeal, '團隊治療要發 UnitHealed');
-        assert.equals(20000, mineHeal!.amount);
+        assert.equals(40000, mineHeal!.amount);
         assert.isTrue(mineHeal!.teamRecover === true);
-        assert.equals(70000, mine.currentHp, '數值不變');
+        assert.equals(90000, mine.currentHp, '數值不變');
     });
 
     suite.test('團隊治療溢出：綠字只飄實際回復的 10000，血量仍不越上限', () => {
@@ -138,5 +141,5 @@ export function createHealShieldFeedbackSuite(): TestSuite {
 }
 
 // 在 origin/master（改動前）實測取得的固定值
-const EXPECTED_HP = 70000;
-const EXPECTED_SHIELD = 15000;
+const EXPECTED_HP = 90000;
+const EXPECTED_SHIELD = 20000;

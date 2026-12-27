@@ -140,6 +140,9 @@ export class LobbyWishOfferPanels {
             isReady: () => this.ctx.isReady(),
             isBlocked: () => this.ctx.isOtherPanelOpen(),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+            // 支付未接、尚未開放購買：不自動跳窗，收進信箱
+            autoOpen: false,
+            onQuiet: () => { this.fileQuietOfferNote(); },
         });
         await popup.mount();
         this.openingOfferPopup = popup;

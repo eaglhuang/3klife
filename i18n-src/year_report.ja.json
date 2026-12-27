@@ -1,0 +1,15 @@
+{
+  "ui.year_report.calm": "穏やかな一年",
+  "ui.year_report.confirm": "確認",
+  "ui.year_report.row_died": "{0}が死去、享年{1}",
+  "ui.year_report.row_retire": "{0}は{1}歳。引退を検討可",
+  "ui.year_report.row_unwed": "{0}は未婚。仲人が来るかも",
+  "ui.year_report.row_died_total": "今年亡くなった武将",
+  "ui.year_report.row_retire_total": "引退年齢：{0}人",
+  "ui.year_report.row_unwed_total": "適齢未婚：{0}人",
+  "ui.year_report.row_defense_victory": "年末の砦を死守、民心",
+  "ui.year_report.row_defense_defeat": "年末の砦が陥落、民心",
+  "ui.year_report.row_defense_rout": "年末の守城大敗、民心",
+  "ui.year_report.row_defense_draw": "年末の守城は休戦、民心",
+  "ui.year_report.row_population": "守城後の人口流出"
+}

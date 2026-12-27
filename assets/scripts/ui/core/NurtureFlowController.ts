@@ -14,6 +14,8 @@
  * Unity 對照：像 MVP 裡的 Presenter。View（UCUF 組出來的節點）只負責顯示，
  * Presenter 讀 Model（名冊 / NurtureService）後吐出 ViewModel，按鈕 onClick 只轉呼叫 Presenter 的方法。
  */
+import { knowsTactic } from '../../core/systems/InspiredTacticMap';
+import { tacticLabelOrUnnamed, unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { factorLabelOf } from '../../core/systems/FactorDisplayName';
 import { RITE_CEREMONY_LINE, riteNoticeLines, type NurtureRiteResult } from '../../core/systems/EnrollmentRites';
 import { RESONANCE_TOAST_LINE, resonanceNoticeLine, type BloodlineResonanceResult } from '../../core/systems/BloodlineResonance';
@@ -81,6 +83,7 @@ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/Acad
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
+import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
 
 
 export const STAT_LABELS: Record<string, string> = {
@@ -573,7 +576,7 @@ export class NurtureFlowController {
         const tacticId = this._currentTacticId();
         if (!tacticId || !this._deps.learnTactic) return null;
         const check = await this._deps.learnTactic(child.id, tacticId);
-        const name = this._deps.tacticName?.(tacticId) ?? tacticId;
+        const name = this._deps.tacticName?.(tacticId) ?? unnamedTacticName(tacticId);
         this._notice = check.ok ? `${child.name} 習得戰法「${name}」` : `無法學習「${name}」：${TACTIC_LEARN_BLOCK_TEXT[check.blocked!]}`;
         return check;
     }
@@ -607,9 +610,9 @@ export class NurtureFlowController {
         const count = this._tacticIds().length;
         enabled.btnPrevTactic = count > 1;
         enabled.btnNextTactic = count > 1;
-        enabled.btnLearnTactic = !learned.includes(tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
-        const name = this._deps.tacticName?.(tacticId) ?? tacticId;
-        texts.tacticName = learned.includes(tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
+        enabled.btnLearnTactic = !knowsTactic(learned, tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
+        const name = this._deps.tacticName?.(tacticId) ?? unnamedTacticName(tacticId);
+        texts.tacticName = knowsTactic(learned, tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
         texts.tacticCost = `需 TP ${cost}（門檻 ${tacticLearnThreshold(cost)}）`;
         texts.learnTacticLabel = `學習戰法（已學 ${learned.length} / ${capacity} 槽）`;
     }
@@ -675,7 +678,7 @@ export class NurtureFlowController {
         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
 
         const texts: Record<string, string> = {
-            flowTitle: '血脈命鏡 · 培育',
+            flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
             flowNotice: this._notice,
             flowEmptyHint: '目前沒有需要處理的子嗣。子嗣滿 5 歲會自動開獎，請回大廳推進季度。',
@@ -1102,7 +1105,7 @@ export function describeMentorTriggers(
     }
     for (const entry of inspirations ?? []) {
         const mentor = mentors.find((m) => m.id === entry.mentorId)?.name ?? entry.mentorId;
-        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? entry.tacticId}」`);
+        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? tacticLabelOrUnnamed(entry.tacticId)}」`);
     }
     return parts.join('　');
 }

@@ -524,7 +524,8 @@ export function createTallyPanelUiSuite(): TestSuite {
         assert.contains(tally, 'setNeedDeployHintPeekSuppressed(true);');
         assert.contains(tally, 'setNeedDeployHintPeekSuppressed(false);');
         const hint = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/NeedDeployHintComposite.ts'), 'utf8');
-        assert.contains(hint, 'this.node.active = !this._peekSuppressed && !infoWindowCovers;');
+        assert.contains(hint, 'if (this._peekSuppressed || infoWindowCovers) return false;');
+        assert.equals(2, hint.split(/this\.node\.active = (?:this\._visible && )?this\._mayShow\(\);/).length - 1, '兩個顯示入口都要經過 _mayShow');
         const info = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/components/UnitInfoComposite.ts'), 'utf8');
         assert.contains(info, 'setNeedDeployHintInfoCovered(true);');
         assert.contains(info, 'setNeedDeployHintInfoCovered(false);');

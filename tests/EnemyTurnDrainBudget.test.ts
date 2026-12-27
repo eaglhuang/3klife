@@ -35,7 +35,9 @@ function simulate(turn: Turn, userScale: number): { needSec: number; leftAtFinal
     let now = 0;
     const timers: Array<{ at: number; fn: () => void }> = [];
     const after = (sec: number, fn: () => void): void => { timers.push({ at: now + sec, fn }); };
-    const scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => after(delay / scale(), fn) };
+    // 照引擎行為：同一個函式仍在排程中（含正在執行）時再排，不會新增
+    const live = new Set<() => void>();
+    const scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { if (live.has(fn)) return; live.add(fn); after(delay / scale(), () => { try { fn(); } finally { live.delete(fn); } }); } };
     const ctx: any = { isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false, combatVisualQueue: [] as Task[] };
     let startedAt = 0, endedAt = 0, left = -1, running = 0;
     const next = (): void => {

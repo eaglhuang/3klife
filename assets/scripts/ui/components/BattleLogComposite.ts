@@ -89,8 +89,6 @@ export class BattleLogComposite extends CompositePanel {
     // 控制列節點引用（供視覺反饋使用）
     private _btnAuto:    Node | null = null;
     private _btnSpeed:   Node | null = null;
-    private _btnDelegate: Node | null = null;
-    private _delegateActive = false;
     /** 5 個功能鈕的統一外觀（key＝節點名） */
     private readonly _fnStyles = new Map<string, BattleButtonStyle>();
 
@@ -229,10 +227,9 @@ export class BattleLogComposite extends CompositePanel {
         // ── 控制列按鈕（BtnAuto / BtnSpeed / BtnSetting）────────────────────
         this._btnAuto  = binder.getNode('BtnAuto');
         this._btnSpeed = binder.getNode('BtnSpeed');
-        this._btnDelegate = binder.getNode('BtnDelegate');
         this._attachFnButtons(binder);
-        this.setDelegateActive(false);
-        this._btnDelegate?.on(Button.EventType.CLICK, this._onDelegateClick, this);
+        this.setAutoActive(false);
+        binder.getNode('BtnSkip')?.on(Button.EventType.CLICK, this._onSkipClick, this);
         this._btnAuto?.on(Button.EventType.CLICK,    this._onAutoClick,    this);
         this._btnSpeed?.on(Button.EventType.CLICK,   this._onSpeedClick,   this);
         this._syncSpeedButton();
@@ -300,32 +297,26 @@ export class BattleLogComposite extends CompositePanel {
      * 文字走 i18n key，語系切換時由 BattleButtonStyle 自己重寫。
      */
     private _attachFnButtons(binder: UITemplateBinder): void {
-        const defs: Array<[string, BattleIconId, string]> = [
-            ['BtnAuto', 'auto', 'battle.hud.fn.auto'],
-            ['BtnDelegate', 'delegate', 'battle.hud.fn.delegate'],
+        const defs: Array<[string, BattleIconId, string, string?]> = [
+            ['BtnAuto', 'auto', 'battle.hud.fn.autoplay', '代打'],
+            ['BtnSkip', 'speed', 'battle.hud.fn.skip', '跳過演出'],
             ['BtnSpeed', 'speed', 'battle.hud.fn.speed'],
             ['BtnCollapse', 'log', 'battle.hud.fn.log'],
             ['BtnSetting', 'settings', 'battle.hud.fn.settings'],
         ];
-        for (const [name, icon, captionKey] of defs) {
+        for (const [name, icon, captionKey, captionFallback] of defs) {
             const node = binder.getNode(name);
             if (!node) continue;
             this._fnStyles.set(name, BattleButtonStyle.attach(node, {
-                variant: 'secondary', icon, iconLayout: 'top', captionKey, fontSize: 22, bold: true, insetX: 4, insetY: 6,
+                variant: 'secondary', icon, iconLayout: 'top', captionKey, captionFallback, fontSize: 22, bold: true, insetX: 4, insetY: 6,
             }));
         }
-    }
-
-    /** 委任鈕的「啟用中」跟控制器實際狀態走（PROG-2-1766）；由戰場橋接層呼叫 */
-    public setDelegateActive(active: boolean): void {
-        this._delegateActive = active;
-        this._fnStyles.get('BtnDelegate')?.setActive(active);
     }
 
     // ── 私有：按鈕事件處理 ───────────────────────────────────────────────────
 
     /**
-     * 自動鈕（PROG-2-9707）：每次按下都只通知「被按了」，開啟自動代打或跳過演出由戰場橋接層決定，
+     * 代打鈕（PROG-2-9707）：每次按下都只通知「被按了」，開啟或停止由戰場橋接層決定，
      * 外觀由橋接層呼叫 setAutoActive 同步。
      */
     private _onAutoClick(): void {
@@ -336,10 +327,11 @@ export class BattleLogComposite extends CompositePanel {
     /** 自動代打鈕的「啟用中」跟戰場實際狀態走（PROG-2-9707）；由戰場橋接層呼叫 */
     public setAutoActive(active: boolean): void {
         this._fnStyles.get('BtnAuto')?.setActive(active);
+        this._fnStyles.get('BtnSkip')?.setDisabled(!active);
     }
 
-    private _onDelegateClick(): void {
-        services().event.emit(EVENT_NAMES.DelegateToggled, !this._delegateActive);
+    private _onSkipClick(): void {
+        services().event.emit(EVENT_NAMES.AutoBattleSkipRequested, undefined);
     }
 
     /**

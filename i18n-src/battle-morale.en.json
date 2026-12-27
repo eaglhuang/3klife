@@ -3,6 +3,6 @@
   "battle.log.morale_gauge": ", rally {0}",
   "battle.log.morale_surge": "Rally full: army morale +{0}",
   "battle.tactics.points_title": "Tactic pts",
-  "sortie.predict.tutorial_goal": "Tutorial battle: deploy troops and hold out for 10 turns to win",
+  "sortie.predict.tutorial_goal": "Hold 10 turns to win!",
   "ui.battle.end_turn.not_deployed_red": "No troops deployed yet!"
 }

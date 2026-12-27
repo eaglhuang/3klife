@@ -94,5 +94,12 @@ export function createFullscreenPageGateSuite(): TestSuite {
         }
     });
 
+    suite.test('設定、重新開始確認與「更多」開著時，首年目標條要收起', () => {
+        for (const name of ['SettingsAboutModal', 'PortraitMenuHost']) {
+            assert.isTrue(isLobbyPanelOpen([{ name, activeInHierarchy: true }]), name);
+            assert.isFalse(isLobbyPanelOpen([{ name, activeInHierarchy: false }]), name);
+        }
+    });
+
     return suite;
 }

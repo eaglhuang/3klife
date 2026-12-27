@@ -1,0 +1,12 @@
+{
+  "ui.save_apply_failed.title": "Sync failed",
+  "ui.save_apply_failed.body": "New progress not applied; saving paused.\nTap Retry. If it keeps failing, reopen.",
+  "ui.save_load_failed.title": "Load failed",
+  "ui.save_load_failed.body": "Your progress is safe but did not load.\nTap Retry. If it keeps failing, reopen.",
+  "ui.save_load_failed.retry": "Retry",
+  "ui.save_load_failed.restart": "Start Over",
+  "ui.save_load_failed.confirm_title": "Start over?",
+  "ui.save_load_failed.confirm_body": "The old save will not be restorable in-game.\nA raw copy will be kept.",
+  "ui.save_load_failed.confirm_ok": "Start Over",
+  "ui.save_load_failed.confirm_title_done": "Please reopen"
+}

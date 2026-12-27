@@ -15,7 +15,12 @@ export interface CloudSaveSyncPort {
 
 export interface CloudSaveSyncSessionPort {
     applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void>;
+    /** 套用結果回報給存檔服務：失敗就停止存檔（同讀檔失敗） */
+    reportSessionLoad?(ok: boolean): Promise<void>;
 }
+
+/** 衝突套用失敗時發出的事件；畫面端收到後顯示重試 */
+export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
 
 const SUCCESS_STATUSES = new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
 
@@ -30,6 +35,8 @@ export class CloudSaveSync {
     private lastLocal: Record<string, unknown> | null = null;
     /** 最近一次同步成功的時間（毫秒）；從沒成功過為 null，畫面用來顯示「上次同步時間」 */
     private _lastSyncedAt: number | null = null;
+    /** 套用失敗、等玩家重試的那份存檔 */
+    private _failed: PlayerSaveSnapshot | null = null;
 
     public get lastSyncedAt(): number | null { return this._lastSyncedAt; }
 
@@ -42,10 +49,12 @@ export class CloudSaveSync {
         private readonly notifyResolved: () => void,
         /** 功能旗標關閉時只留本機、不上傳的頂層欄位（lifeBonds、lifeChildren）；未提供＝全部照常同步 */
         private readonly heldBackRoots: () => readonly string[] = () => [],
+        private readonly notifyApplyFailed: () => void = () => undefined,
     ) {}
 
     /** 讀檔完成：以讀到的存檔作為之後 delta 的基準（只在有伺服器時才需要保存） */
     public onLoaded(snapshot: PlayerSaveSnapshot): void {
+        this._failed = null; // 記憶體已完整換成一份存檔，舊的重試作廢
         if (!this.sync.isServerConfigured()) return;
         this.baseSave = cloneSave(snapshot);
         this.lastLocal = cloneSave(snapshot) as unknown as Record<string, unknown>;
@@ -70,9 +79,30 @@ export class CloudSaveSync {
         for (const root of this.heldBackRoots()) {
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
-        this.baseSave = cloneSave(snapshot);
+        await this._apply(snapshot);
+    }
+
+    /** 玩家按重試：再套一次失敗的那份；沒有待重試的回 true */
+    public async retryApply(): Promise<boolean> {
+        return this._failed ? this._apply(this._failed) : true;
+    }
+
+    private async _apply(snapshot: PlayerSaveSnapshot): Promise<boolean> {
+        const base = cloneSave(snapshot);
+        try {
+            // 先解除上次的封鎖：套用途中舊檔補欄位會寫回一次
+            await this.session.reportSessionLoad?.(true);
+            await this.session.applySnapshot(snapshot);
+        } catch {
+            this._failed = base;
+            await this.session.reportSessionLoad?.(false);
+            this.notifyApplyFailed();
+            return false;
+        }
+        this._failed = null;
+        this.baseSave = base;
         this._lastSyncedAt = Date.now();
-        await this.session.applySnapshot(snapshot);
         this.notifyResolved();
+        return true;
     }
 }

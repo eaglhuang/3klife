@@ -99,13 +99,13 @@ export function createUltimateEffectAuditSuite(): TestSuite {
     // ───────────────────────── 張飛：名稱與資料來源 ─────────────────────────
 
     suite.test('張飛名稱：選單「當陽怒吼」來自奧義定義、演出「震軍怒喝」來自技能 id 表，兩份資料互不相連', () => {
-        useZhTwSkillNames();
         services().initialize();
+        useZhTwSkillNames(); // 要在 initialize 之後：第一次初始化會把翻譯器換成 i18n
         seedUltimateDataForHeadless(ULTIMATES, {});
         const def = ULTIMATES.find((u) => u.id === 'ult-zhang-fei-1') as CanonicalUltimateDefinition;
         assert.equals('當陽怒吼', def.name);
         assert.equals('zhang-fei-roar', def.battleSkillId);
-        assert.equals('震退前方敵軍並附加 1 回合暈眩。', def.description);
+        assert.equals('震退前方敵軍並暈眩 1 回合；全體敵軍受到的傷害 +50%，持續 3 回合。', def.description);
         // 演出文字：BattleSkillPresentation 以 battleSkillId 為鍵，與奧義定義無關
         const pres = getBattleSkillPresentation('zhang-fei-roar');
         assert.equals('震軍怒喝', pres.name);

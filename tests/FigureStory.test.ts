@@ -286,6 +286,10 @@ export function createFigureStorySuite(): TestSuite {
         assert.equals(1, uxTextRaster(1));
         assert.equals(1, uxTextRaster(0.5), '縮小顯示不低於 1（維持現行字級）');
         assert.equals(1, uxTextRaster(0.92));
+        // 框×倍率超過引擎畫布上限會把字拉寬：橫拿寬文字框要壓低倍率
+        assert.isTrue(1600 * uxTextRaster(1.5, 1600, 80) <= 2000);
+        assert.isTrue(2400 * uxTextRaster(1.3, 2400, 80) <= 2000);
+        assert.equals(1.5, uxTextRaster(1.5, 300, 80));
         for (const s of [0.5, 0.92, 1, 1.46, 2.769, 3.25]) {
             // 點陣倍率 k＝min(scale, 3)；字級×k 再乘節點 1/k，就回到邏輯字級（版面不變）
             const k = uxTextRaster(s);

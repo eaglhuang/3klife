@@ -180,5 +180,21 @@ export function createPrisonCellControllerSuite(): TestSuite {
         assert.equals(0, controller.pageRows().length);
     });
 
+    suite.test('招降連按只擲一次骰，完成或失敗後解除', async () => {
+        let calls = 0;
+        let finish: () => void = () => undefined;
+        const session = {
+            persuadeImprisoned: () => { calls++; return new Promise<never>((_resolve, reject) => { finish = () => reject(new Error('x')); }); },
+            prison: { prisoners: [] },
+        };
+        const controller = new PrisonCellController({ session: session as never, grantGold: () => undefined });
+        const first = controller.recruit('a').catch(() => 'failed');
+        await controller.recruit('a');
+        assert.equals(1, calls);
+        finish();
+        await first;
+        assert.isFalse(controller.recruiting);
+    });
+
     return suite;
 }

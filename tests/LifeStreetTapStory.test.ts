@@ -23,6 +23,7 @@ function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
     self.openTalk = (a: { id: string }) => { calls.push(`talk:${a.id}`); };
     // 打招呼（greetActor）另有自己的測試；這裡只要它不出錯、不影響開劇情頁的斷言
     self.greetActor = () => undefined;
+    self.streetActs = { stopActor: () => undefined }; // 互動播放器另有自己的測試
     self.onVisitCompleted = () => { calls.push('done'); };
     return { self, calls };
 }

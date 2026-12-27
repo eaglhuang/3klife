@@ -31,6 +31,8 @@ export function createYearReportFlowE2ESuite(): TestSuite {
 
     suite.test('advanceYear 經 EventBus 送出 YearEnded，payload 就是該年年報，且只送一次', async () => {
         services().initialize();
+        // 前面的大廳測試會把季末天下演出掛在同一個 session 上（沒有卸下），換年時會在假節點上開地圖
+        services().session.setSeasonWorldSink(null);
         const received: YearReport[] = [];
         const off = services().event.on(GAME_SESSION_EVENTS.YearEnded, (payload?: unknown) => { received.push(payload as YearReport); });
         const report = await services().session.advanceYear();

@@ -6,9 +6,7 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, tween, Tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { GIFT_TAGS, type GiftTag } from '../../../core/dialogue/GiftReactionService';
-import { GiftPickPanel } from '../../components/character-ds3/GiftPickPanel';
-import { workDisplayName } from '../../../core/life/LifeWorks';
+import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
 import { majorEventRow, PROFILE_EVENT_ROWS, type UnlockNeed } from '../LifeProfilePageModel';
@@ -31,6 +29,10 @@ export interface ProfileEventView { type: string; target: string; targetName: st
 export interface ProfileBondView { target: string; name: string; reasonKey: string }
 
 export interface LifeProfileData {
+    /** 沒大事時的小日常一句（目前只有試行作息的武將） */
+    daily?: { textKey: string; text: string } | null;
+    /** 活動鍵缺翻譯時的原文備援 */
+    activityZh?: Readonly<Record<string, string>>;
     /** 正式名冊 id */
     realId: string;
     name: string;
@@ -77,7 +79,7 @@ const EVENT_ICON: Readonly<Record<string, CityEmote>> = {
 
 export class LifeProfilePage extends LifePageBase {
     private readonly breathing: Node[] = [];
-    private gift: GiftPickPanel | null = null;
+    private gift: LifeGiftWindow | null = null;
     private picked = -1;
     private whyOpen = false;
     private said = '';
@@ -101,7 +103,7 @@ export class LifeProfilePage extends LifePageBase {
     }
 
     public close(): void {
-        this.gift?.hide();
+        this.gift?.close();
         this.gift = null;
         this.stopBreath();
         this.destroyPage();
@@ -234,8 +236,9 @@ export class LifeProfilePage extends LifePageBase {
         const shown = d.timelineNeed ? undefined : list[this.picked] ?? list.find((s) => s.current);
         const why = this.whyOpen ? routineWhyKey(shown?.activityKey) : null;
         const whyH = why ? h * 0.05 : 0;
-        top = this.renderScene(d, top, h * 0.28 - whyH) - gap;
-        top = this.renderToday(d, top, h * 0.14, why, whyH) - gap;
+        const dailyH = d.daily ? h * 0.042 : 0;
+        top = this.renderScene(d, top, h * 0.28 - whyH - dailyH) - gap;
+        top = this.renderToday(d, top, h * 0.14, why, whyH, dailyH) - gap;
         top = this.renderEvents(d, top, h * 0.195) - gap;
 
         const bondH = h * 0.14;
@@ -351,10 +354,12 @@ export class LifeProfilePage extends LifePageBase {
     }
 
     /** 今天：一排圓點時間軸；現在這格永遠看得到，其餘依熟悉度 */
-    private renderToday(d: LifeProfileData, top: number, height: number, why: string | null, whyH: number): number {
+    private renderToday(d: LifeProfileData, top: number, height: number, why: string | null, whyH: number, dailyH = 0): number {
         const cw = this.colW;
         const x = -cw / 2;
-        const y = this.card('Today', top, height + whyH);
+        const y0 = this.card('Today', top, height + whyH + dailyH);
+        const y = y0 + dailyH;
+        if (d.daily) this.line('TodayDaily', this.tr(d.daily.textKey, d.daily.text), x + cw * 0.03, y0 + height * 0.02, cw * 0.94, dailyH, Math.min(dailyH * 0.55, cw * 0.032), color('lifeTealDeep'));
         const headY = y + whyH + height * 0.73;
         this.heading('TodayTitle', this.zh('life.file.today'), x, headY, cw * 0.3, height * 0.22);
         if (why) this.line('TodayWhy', this.tr(why, LIFE_ROUTINE_ZH[why]), x + cw * 0.03, y + height * 0.72, cw * 0.94, whyH, height * 0.11, color('lifeTealDeep'));
@@ -374,7 +379,7 @@ export class LifeProfilePage extends LifePageBase {
             const doingW = cw * (sel && !sel.past && go ? 0.39 : 0.69);
             const arrowW = routineWhyKey(shown.activityKey) ? height * 0.12 : 0;
             if (arrowW) this.whyArrow(x + cw * 0.28 + arrowW / 2, headY + height * 0.11, arrowW * 0.35);
-            this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? ''),
+            this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? d.activityZh?.[shown.activityKey] ?? ''),
                 x + cw * 0.28 + arrowW, headY, doingW - arrowW, height * 0.22, height * 0.11, color('lifeGrayDeep'));
             // 整列可點（高度夠手指）：有原因的行才展開／收合
             if (routineWhyKey(shown.activityKey)) {
@@ -402,7 +407,7 @@ export class LifeProfilePage extends LifePageBase {
             // 走過或看不到的時段不點
             if (!s.past && !hidden) this.tap(`SlotHit${i}`, sx, y, sw, height * 0.7, () => { this.picked = i; this.whyOpen = false; this.render(); });
         });
-        return y;
+        return y0;
     }
 
     private renderEvents(d: LifeProfileData, top: number, height: number): number {
@@ -538,30 +543,19 @@ export class LifeProfilePage extends LifePageBase {
         });
     }
 
-    /** 送禮：和圓形選單、說話頁同一支 GameSession.giftLifeWork */
+    /** 送禮：和圓形選單、說話頁同一個送禮窗 */
     private openGift(realId: string): void {
-        this.gift?.hide();
-        this.gift = new GiftPickPanel(this.root, (uid) => { void this.give(realId, uid); }, () => this.gift?.hide());
-        const rows = services().session.lifeWorks.allWorks()
-            .filter((w) => !w.heirloom)
-            .map((w) => ({ uid: w.uid, label: workDisplayName(w) }));
-        this.gift.show(rows, { title: this.host.t('ui.gift.panel.title'), empty: this.host.t('ui.gift.panel.empty'), close: this.host.t('ui.gift.panel.close') });
-    }
-
-    private async give(realId: string, uid: string): Promise<void> {
-        this.gift?.hide();
-        const res = await services().session.giftLifeWork(realId, uid);
-        let line = this.host.t('ui.gift.failed');
-        if (res) {
-            line = this.host.t('ui.gift.result', String(res.delta));
-            if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
-                const tag = res.reactionTag as GiftTag;
-                const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
-                await source.ensureTag(tag);
-                line = source.pick(realId, tag, res.level)?.text ?? line;
-            }
-        }
-        this.said = line;
-        if (this.sayLabel?.node.isValid) this.sayLabel.string = line;
+        this.gift?.close();
+        const ui = this.root.getComponent(UITransform)!; // 窗子貼齊父節點，頁面根節點要是整頁大小
+        ui.setAnchorPoint(0.5, 0.5);
+        ui.setContentSize(this.w, this.h);
+        this.gift = openLifeGiftWindow(this.root, {
+            generalId: realId,
+            t: this.host.t,
+            onResult: ({ line }) => {
+                this.said = line;
+                if (this.sayLabel?.node.isValid) this.sayLabel.string = line;
+            },
+        });
     }
 }

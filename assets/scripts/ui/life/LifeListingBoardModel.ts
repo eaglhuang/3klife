@@ -26,6 +26,17 @@ export interface ListingBoardScreenView {
     emptyText: string;
     /** 因上限未列出的筆數文案；無則空字串。 */
     moreText: string;
+    /** 目前頁（0 起）與總頁數；未分頁時為 0／1。 */
+    page: number;
+    pageCount: number;
+}
+
+/** 分頁範圍：頁碼超出就夾回有效頁（下架後末頁變空時退回前一頁）。 */
+export function pageRange(total: number, perPage: number, page: number): { page: number; pageCount: number; start: number; end: number } {
+    const pageCount = Number.isFinite(perPage) ? Math.max(1, Math.ceil(total / perPage)) : 1;
+    const current = Math.max(0, Math.min(Math.trunc(page), pageCount - 1));
+    const start = current > 0 ? current * perPage : 0;
+    return { page: current, pageCount, start, end: Math.min(total, start + perPage) };
 }
 
 /** 當季成交摘要：只計 settledAt 等於目前季序的成交。 */
@@ -51,14 +62,20 @@ export function buildListingBoardScreen(
     params: MarketListingBoardParams,
     t: ListingBoardTranslate,
     visibleRows: number = Number.POSITIVE_INFINITY,
+    pinnedSellerId?: string,
+    /** 給了頁碼就分頁：全部未成交掛單都翻得到（不受 params.maxRows 限制），不再出「另有 N 筆」。 */
+    page?: number,
 ): ListingBoardScreenView {
-    const full = buildMarketListingBoard(result.listings ?? [], labels, params);
-    const rows = full.rows.slice(0, visibleRows);
+    const all = result.listings ?? [];
+    const boardParams = page === undefined ? params : { ...params, maxRows: Math.max(1, all.length) };
+    const full = buildMarketListingBoard(all, labels, boardParams, pinnedSellerId);
+    const range = pageRange(full.openCount, visibleRows, page ?? 0);
+    const rows = full.rows.slice(range.start, range.start + visibleRows);
     const view: ListingBoardView = { rows, openCount: full.openCount, hiddenCount: full.openCount - rows.length };
     const summaryText = buildSeasonSummaryText(result.settled ?? [], result.season ?? 0, t);
     const emptyText = view.openCount === 0 ? t('life.listing_board.empty') : '';
-    const moreText = view.hiddenCount > 0 ? t('life.listing_board.more', String(view.hiddenCount)) : '';
-    return { view, summaryText, emptyText, moreText };
+    const moreText = page === undefined && view.hiddenCount > 0 ? t('life.listing_board.more', String(view.hiddenCount)) : '';
+    return { view, summaryText, emptyText, moreText, page: range.page, pageCount: range.pageCount };
 }
 
 /** 名冊條目（只取查名需要的欄位）。 */

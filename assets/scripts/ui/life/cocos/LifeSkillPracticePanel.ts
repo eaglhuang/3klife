@@ -169,6 +169,8 @@ const { ccclass } = _decorator;
 export class LifeSkillPracticePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    /** 這次開啟有沒有真的練成一次（有入帳） */
+    private practiced = false;
     /** 練習的武將（場景裡點到的那位，PROG-2-10555）；結算與次數都記在他身上 */
     private generalId = '';
     /** 本次練習的生活技能 id（存檔與台詞檔的鍵） */
@@ -278,7 +280,7 @@ export class LifeSkillPracticePanel extends Component {
      * 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。
      * opts.game 有值＝從場景熱區進來，直接開始該項練習；無值＝停在選項頁。
      */
-    public static open(parent: Node, t: Translate, onClose: () => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
+    public static open(parent: Node, t: Translate, onClose: (practiced: boolean) => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
         const root = newUiNode('LifeSkillPractice', parent);
         const pui = parent.getComponent(UITransform);
         const w = pui ? pui.width : 1280;
@@ -287,7 +289,7 @@ export class LifeSkillPracticePanel extends Component {
         // 根節點錨點為左下角；父節點錨點若在中心（場景慣例），需位移到覆蓋父節點，否則面板會錯位
         root.setPosition(-w * (pui ? pui.anchorX : 0), -h * (pui ? pui.anchorY : 0), 0);
         const panel = root.addComponent(LifeSkillPracticePanel);
-        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, opts);
+        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(panel.practiced); }, opts);
         return panel;
     }
 
@@ -1011,6 +1013,7 @@ export class LifeSkillPracticePanel extends Component {
             return null;
         }
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
+        if (out.ok) this.practiced = true;
         // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
         if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
         const workNote = out.ok ? this.collectPlayWork(skillId, out.levelAfter) : '';

@@ -15,7 +15,8 @@ export function createWebSafeAreaSuite(): TestSuite {
     suite.test('style.css declares the insets and zeroes the ones the engine reads', () => {
         const css = read('style.css');
         for (const side of SIDES) {
-            assert.isTrue(css.includes(`--sai-${side}: env(safe-area-inset-${side}, 0px);`), `missing --sai-${side}`);
+            assert.isTrue(css.includes(`--raw-sai-${side}: env(safe-area-inset-${side}, 0px);`), `missing --raw-sai-${side}`);
+            assert.isTrue(css.includes(`--sai-${side}: var(--raw-sai-${side});`), `missing --sai-${side}`);
             assert.isTrue(css.includes(`--safe-${side}: 0px;`), `--safe-${side} must be 0 or screens inset twice`);
         }
     });
@@ -31,9 +32,25 @@ export function createWebSafeAreaSuite(): TestSuite {
 
     suite.test('responsive-frame.js gives the engine the inset size', () => {
         const js = read('responsive-frame.js');
-        for (const side of SIDES) assert.isTrue(js.includes(`read('--sai-${side}')`), `missing --sai-${side}`);
+        for (const side of SIDES) assert.isTrue(js.includes(`read('${side}')`), `missing ${side}`);
         assert.isTrue(js.includes('source.width - insets.left - insets.right'), 'width not reduced');
         assert.isTrue(js.includes('source.height - insets.top - insets.bottom'), 'height not reduced');
+    });
+
+    suite.test('portrait iPhone without an address bar clears the blurred strip and keeps the bottom on screen', () => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { adjustInsets } = require('../build-templates/web-desktop/responsive-frame');
+        const insets = { top: 47, right: 0, bottom: 34, left: 0 };
+        const phone = { isIPhone: true, standalone: true, width: 390, height: 797, screenWidth: 390, screenHeight: 844 };
+        // 玩家 12/26 截圖：iPhone 13，視窗已少 47px，底部不可再扣一次
+        const fixed = adjustInsets(insets, phone);
+        assert.equals(fixed.top, 97);
+        assert.equals(fixed.bottom, 0);
+        assert.equals(adjustInsets(insets, { ...phone, height: 844 }).bottom, 34);
+        // 有網址列、橫拿、非 iPhone 都維持原樣
+        for (const other of [{ standalone: false, height: 664 }, { width: 844, height: 390 }, { isIPhone: false }]) {
+            assert.equals(adjustInsets(insets, { ...phone, ...other }).top, 47);
+        }
     });
 
     return suite;

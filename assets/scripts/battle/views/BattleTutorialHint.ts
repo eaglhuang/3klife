@@ -98,7 +98,7 @@ export class BattleTutorialHint {
             ? {
                 ...base,
                 message: `${base.message} ${sp
-                    ? battleTr('battle.tutorial.sp_hint_known', '每擊殺 +{0}；目前 {1}/{2}，本將消耗 {3} SP。', SP_PER_KILL, sp.current, sp.max, sp.max)
+                    ? battleTr('battle.tutorial.sp_hint_known', 'SP {1}/{2}，滿 {3} 就能放奧義！', SP_PER_KILL, sp.current, sp.max, sp.max)
                     : battleTr('battle.tutorial.sp_hint_unknown', '每擊殺 +{0}；消耗值依HUD的本將SP上限。', SP_PER_KILL)}`,
                 suffixKey: sp ? 'battle.guide.step.ultimateSp' : 'battle.guide.step.ultimateNoSp',
                 suffixArgs: sp ? [String(SP_PER_KILL), String(sp.current), String(sp.max)] : [String(SP_PER_KILL)],

@@ -20,6 +20,7 @@
       "alpha": 140
     },
     "quick.sortie.label.title": {
+      "horizontalAlign": "CENTER",
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 28,
@@ -59,6 +60,7 @@
       "alpha": 200
     },
     "quick.sortie.label.title.portrait": {
+      "horizontalAlign": "CENTER",
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 56,

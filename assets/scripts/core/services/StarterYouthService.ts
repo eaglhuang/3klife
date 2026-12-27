@@ -1,6 +1,6 @@
 // @spec-source → 使用者裁決 2026-11-20（PROG-2-9194：開局送一位 14 歲投靠少年名將）；子嗣五歲抓周揭曉與及冠入學直通學府代際傳承規格書.md
 /**
- * StarterYouthService — 新帳號開局「14 歲投靠少年名將」（純邏輯，不依賴 cc）
+ * StarterYouthService — 新帳號開局「15 歲投靠少年名將」（純邏輯，不依賴 cc）
  *
  * - 少年名將是投靠的少年，不是自家子嗣：沒有父母欄位，不進血統樹；id 與成年版相同（轉蛋去重靠 id，所以同名成年版會被當重複卡）。
  * - 數值取該名將的成年史實資料 × 年齡係數；係數表在 data/starter-youth-config.json（暫定值，可被日後歷練系統共用）。
@@ -54,7 +54,7 @@ export interface YouthMark {
 export type YouthGeneral = GeneralConfig & { youth?: YouthMark };
 
 export const DEFAULT_STARTER_YOUTH_CONFIG: StarterYouthConfig = {
-    age: 14,
+    age: 15,
     enrollAge: 15,
     candidates: [
         { id: 'zhao-yun', career: 'general' },
@@ -175,7 +175,7 @@ export function youthCanEnroll(general: GeneralConfig): boolean {
     return !!mark && (general.age ?? 0) >= mark.enrollAge;
 }
 
-/** 從成年版史實資料推出 14 歲少年版（深複製；不改輸入）。 */
+/** 從成年版史實資料推出 15 歲少年版（深複製；不改輸入）。 */
 export function buildStarterYouth(adult: GeneralConfig, config: StarterYouthConfig = activeConfig): YouthGeneral {
     const ratio = youthRatioAt(config.age, config.ageRatios);
     const copy = JSON.parse(JSON.stringify(adult)) as YouthGeneral;

@@ -354,8 +354,8 @@ export function createYear1GoalsSuite(): TestSuite {
         session.reportYear1Goal({ type: 'child-talk' });
         session.reportYear1Goal({ type: 'spouse-count', count: 1 });
         await controller.settle();
-        assert.isTrue(toasts[0].includes('親子好感 +3') && toasts[0].includes('+50'));
-        assert.isTrue(toasts[1].includes('新婚燕爾') && toasts[1].includes('+150'));
+        assert.isTrue(toasts[1].includes('親子好感 +3') && toasts[1].includes('+50'));
+        assert.isTrue(toasts[0].includes('新婚燕爾') && toasts[0].includes('+150'));
     });
 
     suite.test('衝刺安慰獎：落榜領 20 銀兩，grantKey 與一般獎勵分開；前三領 100', async () => {
@@ -532,6 +532,37 @@ export function createYear1GoalsSuite(): TestSuite {
         for (const f of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json']) {
             assert.isTrue(find(load(f), 'LobbyHallScreen_div_57').widget.top >= card.widget.top + card.height, f);
         }
+    });
+
+    suite.test('結親排在親子互動前；舊存檔停在第 4 或第 5 步接得上', () => {
+        const ids = table.goals.map((g) => g.id);
+        assert.equals(ids.indexOf('y1_first_spouse') + 1, ids.indexOf('y1_first_talk'));
+        const three = ['y1_first_battle', 'y1_first_recruit', 'y1_first_affairs'];
+        const at = (completed: string[]) => {
+            const state = normalizeYear1GoalsState({ completed, claimed: completed });
+            const view = buildYear1GoalsView(table, state, 1);
+            return `${view.next?.id}:${view.completedCount + 1}`;
+        };
+        assert.equals('y1_first_spouse:4', at(three));
+        assert.equals('y1_first_spouse:5', at([...three, 'y1_first_talk']));
+        assert.equals('y1_first_talk:5', at([...three, 'y1_first_spouse']));
+    });
+
+    suite.test('沒有子嗣時親子互動的前往改帶去結親，有子嗣才開培育', () => {
+        const nextOf = (hasNurtureChild: boolean) => new Year1GoalsController({
+            session: {
+                year1Goals: normalizeYear1GoalsState({ completed: ['y1_first_battle', 'y1_first_recruit', 'y1_first_affairs', 'y1_first_spouse'] }),
+                currentYear: 1,
+                hasNurtureChild,
+                markYear1GoalClaimed: async () => undefined,
+                excludeFromYearSilverIncome: () => undefined,
+            },
+            claim: async () => ({ ok: false }) as never,
+            t: (key) => key,
+            toast: () => undefined,
+        }).getView().nextAction;
+        assert.equals('bonding', nextOf(false));
+        assert.equals('nurture', nextOf(true));
     });
 
     return suite;

@@ -14,18 +14,23 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
 import { openYearEndPages } from '../../coreux/YearEndPages';
 import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
+import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
 import { Year1GoalsPanel } from '../../components/Year1GoalsPanel';
 import { TodayThreeTasksCard } from '../../components/TodayThreeTasksCard';
 import { buildTodayThreeView } from '../../../core/systems/TodayThreeTasks';
+import { measureTodayThreeTopRow } from './TodayThreeTopRow';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../../core/Year1GoalsController';
 import { claimYear1GoalReward } from '../../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../../resources/data/master/year-end-ranking-config.json';
 import ceremonyCrowdConfig from '../../../../resources/data/master/ceremony-crowd-lines.json';
 import { swornBrothersOf } from '../../../core/systems/SwornPact';
+import { isApiFail } from '../../../shared/api/ApiProtocol';
+import { CEREMONY_PLAYER_ID } from '../../../core/systems/YearEndCeremonyRuntime';
+import { YearEndRankingService } from '../../../core/systems/YearEndRankingService';
 import { fameChampionIds } from '../../../core/systems/YearEndCeremonyPodium';
 import { buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
 import { AnnualRankingManager } from '../../../core/systems/annual_ranking/AnnualRankingManager';
@@ -34,6 +39,10 @@ import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 import { dressYear1Card } from '../../core/LobbyMaterialSkin';
+import { isConfirmModalName, LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
+
+/** 彈窗宿主（首年目標牌是常駐牌子不算；諸侯來訪宿主常駐啟用，也不能拿來判斷） */
+const TODAY_THREE_POPUPS: readonly string[] = LOBBY_POPUP_HOST_ORDER.filter((name) => name !== 'Year1GoalsHost' && name !== 'LordInteractionHost');
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -103,12 +112,15 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
     let host = ctx.node.getChildByName('TodayThreeHost');
     if (!host) {
         host = new Node('TodayThreeHost');
+        host.layer = ctx.node.layer; // 預設 DEFAULT 層，UI 相機畫不到
         host.setParent(ctx.node);
     }
     const card = host.getComponent(TodayThreeTasksCard) ?? host.addComponent(TodayThreeTasksCard);
     card.mount(ctx.panelT, {
         onItem: (target) => onTodayThreeItem(ctx, target),
         onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); refreshTodayThree(ctx); },
+        topRow: () => measureTodayThreeTopRow(ctx.node),
+        canDismiss: () => !ctx.isOpeningInProgress() && services().session.openingPhase === null && !isTodayThreeCovered(ctx.node.children),
     });
     ctx.todayThreeCard = card;
     ctx.sessionEventUnsubscribers.push(
@@ -130,13 +142,18 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
     keepTodayThreeOnTop(ctx);
 }
 
+/** 有面板或彈窗開著：小卡不可再拉到它們上面 */
+function isTodayThreeCovered(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
+    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && (TODAY_THREE_POPUPS.includes(c.name) || isConfirmModalName(c.name)));
+}
+
 /**
  * 小卡在大廳節點的排序要在後掛的面板（紅顏展示、開場面板、背景掛載的彈窗）之上，否則會被蓋住看不到（PROG-2-10752 實拍）。
  * 只在小卡顯示時才拉到最上層。
  */
 export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
     const card = ctx.todayThreeCard;
-    if (card?.isValid && card.node.active) ctx.bringNodeToFront(card.node);
+    if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
 }
 
 /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
@@ -175,6 +192,8 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     const sessionPort: Year1GoalsSessionPort = {
         get year1Goals() { return services().session.year1Goals; },
         get currentYear() { return services().session.gameTime.currentYear; },
+        // 與 NurtureFlowController.candidates() 同條件：在世且已開獎（有 fate）、尚未畢業
+        get hasNurtureChild() { return services().session.roster.some((g) => !!g.fate && g.status !== 'dead' && !(g as { graduationRating?: string }).graduationRating); },
         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
     };
@@ -228,6 +247,35 @@ export function ensureCeremonyClip(name: string): void {
     assetManager.loadBundle('audio', (err, bundle) => { if (!err && bundle) loadClip(bundle); });
 }
 
+/** 歲末結算當下就算榜、入帳；之後開典禮拿同一份結果 */
+export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number): YearEndSettlement {
+    const session = services().session;
+    return settleYearEnd(session.clanUuid, year, () => {
+        const { scoreInput, context } = session.yearEndScoreInputs();
+        const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
+        const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
+        void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
+        return result;
+    }, creditYearEndReward);
+}
+
+/** 進大廳時：上一次歲末賞賜沒入帳成功就再送一次 */
+export function retryYearEndReward(ctx: LobbySeasonPanelsContext): Promise<void> {
+    const session = services().session;
+    return retryYearEndCredit(session.clanUuid, session.lastCeremonyRecord, session.gameTime.currentYear,
+        (year, score) => YearEndRankingService.evaluateYearEndRanking(year, [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score, isPlayer: true }]),
+        creditYearEndReward,
+        (year) => session.canResendYearEndReward(year));
+}
+
+async function creditYearEndReward(result: YearEndRankingResult) {
+    const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+    services().session.excludeFromYearSilverIncome(outcome.silver);
+    // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
+    if (outcome.silver > 0) await services().session.save().catch(() => undefined);
+    return outcome;
+}
+
 /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
 export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     const host = ctx.ceremonyHost;
@@ -236,14 +284,13 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     if (!host || !panel || year <= 0) return false;
     ctx.pendingCeremonyYear = 0;
     const session = services().session;
-    const { scoreInput, context } = session.yearEndScoreInputs();
-    const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
+    const held = yearEndSettlementOf(session.clanUuid);
+    const settlement = held?.year === year ? held : settleYearEndReward(ctx, year);
+    const result = settlement.result;
     // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
     session.recordYear1Sprint(year, result.playerRank);
     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
     ctx.ceremonyResult = result;
-    const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
-    void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
     panel.setCrowd(
         pickCeremonyCrowd(session.roster, (id) => session.bondAffinityOf(id), ceremonyCrowdConfig),
@@ -263,6 +310,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     );
     const pages = yearEndPagesSource(year);
     panel.setOnFinished(() => {
+        settlement.watched = true;
         // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
         session.noteLifeAward(fameChampionIds(fameBoards));
         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
@@ -332,6 +380,17 @@ export function closeYearEndCeremony(ctx: LobbySeasonPanelsContext): void {
     void ctx.childGrowthPopup?.refreshAvailability();
 }
 
+/** 餘額顯示按下當時的值（賞賜是結算時入帳的，之後可能花過）；查不到才用入帳當時的 */
+async function currentSilver(fallback: number | null): Promise<number | string> {
+    try {
+        const bal = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
+        if (!isApiFail(bal) && typeof bal.result.silver === 'number') return bal.result.silver;
+    } catch {
+        // 查詢失敗就沿用入帳當時的餘額
+    }
+    return fallback ?? '';
+}
+
 /**
  * 「收下賞賜」：經 reward.claim 入帳銀兩與玉璧（grantKey 防重領，重按或重開遊戲都不會重發），
  * 成功後顯示入帳結果，停一下再關閉；失敗保留視窗讓玩家再按一次。
@@ -342,15 +401,14 @@ export async function claimYearEndCeremonyReward(ctx: LobbySeasonPanelsContext):
     if (!result || !panel || ctx.ceremonyClaiming) return;
     ctx.ceremonyClaiming = true;
     try {
-        const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+        const outcome = await collectYearEndOutcome(yearEndSettlementOf(services().session.clanUuid), result, creditYearEndReward);
         if (!outcome.ok) {
             panel.showClaimMessage(ctx.panelT('ui.ceremony.claim_failed'));
             return;
         }
-        services().session.excludeFromYearSilverIncome(outcome.silver);
         panel.showClaimMessage(outcome.alreadyClaimed
             ? ctx.panelT('ui.ceremony.claimed_again')
-            : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));
+            : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(await currentSilver(outcome.silverBalance)), String(outcome.gems)));
         ctx.ceremonyResult = null;
         tween(ctx.ceremonyHost!.node).delay(1.6).call(() => closeYearEndCeremony(ctx)).start();
     } finally {

@@ -5,6 +5,7 @@
 import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
 import type { LifeWorkResult } from '../../core/life/work/LifeWork';
 import { LIFE_WORK, workJobOf } from '../../core/life/work/LifeWork';
+import { workEventSubtitle } from './cocos/LifeWorkZh';
 
 /** 可以打工的店（life-work-jobs.json 的 jobs） */
 export const WORK_VENUE_IDS: readonly string[] = Object.keys(LIFE_WORK.jobs);
@@ -68,7 +69,7 @@ export function workResultText(r: LifeWorkResult, workerName: string, text: Work
     return { title, body, status };
 }
 
-/** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標即結算台詞／小故事（已翻好） */
+/** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標優先用打工小事件，沒有就用結算台詞／小故事（已翻好） */
 export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string } {
-    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workResultText(r, workerName, text).body };
+    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workEventSubtitle(r, text) ?? workResultText(r, workerName, text).body };
 }

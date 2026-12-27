@@ -13,8 +13,8 @@
   "worldstage.allyaid.panel.result.accepted": "{0} agreed to send troops",
   "worldstage.allyaid.panel.result.none": "No ally agreed this time",
   "worldstage.allyaid.panel.reason.busy_at_war": "They are busy fighting their own war",
-  "worldstage.allyaid.panel.reason.resting": "Their officers are still resting",
-  "worldstage.allyaid.panel.reason.no_general": "No officer is free to send",
+  "worldstage.allyaid.panel.reason.resting": "Their generals are still resting",
+  "worldstage.allyaid.panel.reason.no_general": "No general is free to send",
   "worldstage.allyaid.panel.reason.low_trust": "Not close enough to lend anyone",
   "worldstage.allyaid.panel.reason.troops_thin": "Too few troops to spare",
   "worldstage.allyaid.panel.reason.just_not_now": "Not this time"

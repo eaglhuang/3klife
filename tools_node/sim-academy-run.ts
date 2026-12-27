@@ -1,0 +1,436 @@
+/**
+ * 學府養成整輪（36 回合）批次模擬：給平衡用。參數與輸出欄位見同目錄 sim-academy-run.README.md。
+ *
+ *   npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js \
+ *     --project tsconfig.test.json tools_node/sim-academy-run.ts --runs=200 --seed=base --out=temp/sim.csv
+ *
+ * 只呼叫正式規則（applyAcademyStep、引擎、夏訓、風華祭、結業、期末加點），不複製公式、不改產品碼、不用 Math.random。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import generalsRaw from '../assets/resources/data/generals.json';
+import aptitudeJson from '../assets/resources/data/academy-aptitude.json';
+import { childBaseStat } from '../assets/scripts/core/systems/BreedingSystem';
+import { applyEpBonus, rollEpBonus } from '../assets/scripts/core/systems/EpLegacyBonus';
+import { topTwoLegacyStats } from '../assets/scripts/core/systems/GenerationalLegacy';
+import { buildAcademyLineageBurst, attachAcademyLineageBurst } from '../assets/scripts/core/systems/LineageAcademyBridge';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { AcademyActionError, createAcademySnapshot, startAcademySummerCamp } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { applyAcademyStep } from '../assets/scripts/core/systems/nurture/AcademyStepRule';
+import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { academyMentorRarityOf, stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
+import { applyOriginTalent } from '../assets/scripts/core/systems/nurture/AcademyOriginTalent';
+import { ACADEMY_SUMMER_CAMP_POLICIES, summerCampStartTurn, type AcademySummerCampPolicy } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
+import { pickAcademySummerEvent } from '../assets/scripts/core/systems/nurture/AcademySummerEventPicker';
+import { applyAcademySummerEvent } from '../assets/scripts/ui/core/AcademyFlowWiring';
+import { autumnFestivalEndTurn } from '../assets/scripts/core/systems/nurture/AcademyAutumnFestival';
+import { academyFestivalResultOf, claimAcademyFestivalReward } from '../assets/scripts/core/systems/nurture/AcademyFestivalClaim';
+import { academyFestivalCast } from '../assets/scripts/ui/coreux/AcademyFestivalLayout';
+import { eatCanteenDish } from '../assets/scripts/core/systems/nurture/AcademyCanteenWire';
+import { prepareAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduationRule';
+import { academyGradeOf, academyRatingScore, midtermMissRatingDeduction } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import { adjustFinalAlloc, type AcademyFinalAllocState } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocation';
+import { applyFinalAllocToGeneral, finalAllocStateFor, generalStatsOf, withKnowledgeLedgerFromSnapshot } from '../assets/scripts/core/systems/nurture/AcademyFinalAllocApply';
+import { HIDDEN_EVENT_CONFIG } from '../assets/scripts/core/systems/nurture/AcademyHiddenEvent';
+import { SECRET_ROUTE_CONFIG } from '../assets/scripts/core/systems/nurture/AcademySecretRoutes';
+import { ACADEMY_SUMMER_GRAD_CONFIG } from '../assets/scripts/core/systems/nurture/AcademySummerGradEvents';
+import { ACADEMY_SUPPORT_BOND_CONFIG, type SupportBondMentor } from '../assets/scripts/core/systems/nurture/AcademySupportBondChain';
+import { YINGCHUAN_GIMMICK, YINGCHUAN_MENTOR_CATALOG, assignYingchuanMentors, type YingchuanMentorDef } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+import {
+    ACADEMY_STAT_KEYS, AcademyControlMode, AcademyId,
+    type AcademyActionPayload, type AcademyStateSnapshot, type AcademyStatKey,
+} from '../assets/scripts/core/systems/nurture/AcademyTypes';
+
+export const POLICIES = ['random', 'greedy', 'mood', 'rainbow'] as const;
+export type Policy = typeof POLICIES[number];
+const ENABLE_NAMES = ['aptitude', 'hidden', 'secret', 'summer-grad', 'support-bond'] as const;
+type Stats = Record<AcademyStatKey, number>;
+
+export interface SimOptions {
+    runs: number;
+    seed: string;
+    student: string;
+    policies: Policy[];
+    mentors: string;
+    rarity: string;
+    bond: number;
+    age: number;
+    origin: string | null;
+    restEnergy: number;
+    restMood: number;
+    event: 'random' | 'first' | 'last';
+    outing: 'season' | 'off';
+    recuperate: number;
+    camp: 'auto' | 'off' | AcademySummerCampPolicy;
+    festival: boolean;
+    canteen: boolean;
+    lineage: boolean;
+    alloc: 'lowest' | 'highest' | 'even' | 'none';
+    enable: string[];
+}
+
+export const DEFAULT_OPTIONS: SimOptions = {
+    runs: 200, seed: 'base', student: 'random', policies: ['random', 'greedy', 'mood'],
+    mentors: 'xun-yu,guo-jia,chen-qun', rarity: 'R', bond: 0, age: 15, origin: null,
+    restEnergy: ACADEMY_GROWTH_RULES.energy.trainCost.max + 5, restMood: 50, event: 'random',
+    outing: 'season', recuperate: 0, camp: 'auto', festival: true, canteen: false, lineage: true,
+    alloc: 'lowest', enable: [],
+};
+
+export interface SimRow {
+    run: number; policy: Policy; seed: string; studentId: string;
+    start: Stats; grad: Stats; final: Stats;
+    total: number; ratingScore: number; grade: string; gradeAfterAlloc: string;
+    midtermMet: boolean; mood: number; moodAvg: number;
+    events: number; seasonEvents: number; schoolEvents: number; gambleEvents: number; clubEvents: number; summerEvents: number; hiddenEvents: number; secretEvents: number;
+    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number;
+    camp: string; festivalRank: number; rivalWins: number; allocPoints: number; allocUsed: number;
+}
+
+/** FNV-1a ＋ mulberry32：只給「玩家怎麼選」用，與引擎亂數分開 */
+function rngFor(text: string): () => number {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+type RawGeneral = { id: string; name?: string; stats?: Partial<Stats> } & Partial<Stats>;
+const GENERALS: RawGeneral[] = (() => {
+    const raw = generalsRaw as unknown as RawGeneral[] | { generals?: RawGeneral[] };
+    return Array.isArray(raw) ? raw : raw.generals ?? [];
+})();
+const statsOfGeneral = (g: RawGeneral): Partial<Stats> => {
+    const out: Partial<Stats> = {};
+    for (const k of ACADEMY_STAT_KEYS) out[k] = typeof g.stats?.[k] === 'number' ? g.stats![k] : g[k];
+    return out;
+};
+const COMPLETE = GENERALS.filter((g) => ACADEMY_STAT_KEYS.every((k) => typeof statsOfGeneral(g)[k] === 'number'));
+
+/** random＝雙親平均 × EP（BreedingSystem 公式）抽樣；也可給「str,lea,int,pol,cha」或 generals.json 的 id */
+function studentStart(opt: SimOptions, index: number): { id: string; stats: Stats } {
+    if (opt.student.indexOf(',') >= 0) {
+        const v = opt.student.split(',').map(Number);
+        if (v.length !== 5 || v.some((x) => !Number.isFinite(x))) throw new Error('--student 五維要寫成 str,lea,int,pol,cha');
+        return { id: 'custom', stats: { str: v[0], lea: v[1], int: v[2], pol: v[3], cha: v[4] } };
+    }
+    if (opt.student !== 'random') {
+        const g = COMPLETE.find((x) => x.id === opt.student);
+        if (!g) throw new Error(`--student 找不到武將或缺五維：${opt.student}`);
+        return { id: g.id, stats: statsOfGeneral(g) as Stats };
+    }
+    const rnd = rngFor(`${opt.seed}|student|${index}`);
+    const father = COMPLETE[Math.floor(rnd() * COMPLETE.length)];
+    const mother = COMPLETE[Math.floor(rnd() * COMPLETE.length)];
+    const ep = 50 + rnd() * 50;
+    const stats = {} as Stats;
+    for (const k of ACADEMY_STAT_KEYS) {
+        const base = childBaseStat(statsOfGeneral(father)[k]!, statsOfGeneral(mother)[k]!, ep);
+        stats[k] = applyEpBonus(base, Math.round(rollEpBonus(ep, rnd)));
+    }
+    return { id: `${father.id}x${mother.id}`, stats };
+}
+
+/** --mentors：逗號分隔武將 id，可加 :稀有度:專長（例 guo-jia:SSR:int）；none＝不帶教官 */
+function mentorDefs(opt: SimOptions): { defs: YingchuanMentorDef[]; teachers: { sourceId: string; stats: Partial<Stats> }[] } {
+    const defs: YingchuanMentorDef[] = [];
+    const teachers: { sourceId: string; stats: Partial<Stats> }[] = [];
+    const specs = opt.mentors === 'none' ? [] : opt.mentors.split(',');
+    specs.forEach((spec, i) => {
+        const [id, rarity, specialty] = spec.split(':');
+        const catalog = YINGCHUAN_MENTOR_CATALOG.find((m) => m.generalId === id);
+        const general = GENERALS.find((g) => g.id === id);
+        if (!catalog && !general) throw new Error(`--mentors 找不到：${id}`);
+        const base = catalog ?? { ...YINGCHUAN_MENTOR_CATALOG[i % YINGCHUAN_MENTOR_CATALOG.length], generalId: id, name: general!.name ?? id };
+        const stats = general ? statsOfGeneral(general) : {};
+        defs.push({
+            ...base,
+            initialBond: opt.bond,
+            rarity: academyMentorRarityOf(rarity || opt.rarity),
+            // 專長：同遊戲入學，取武將最高屬性
+            specialty: (specialty as AcademyStatKey) || (general ? topTwoLegacyStats(stats as never)[0] : undefined),
+        } as YingchuanMentorDef);
+        if (general) teachers.push({ sourceId: id, stats });
+    });
+    return { defs, teachers };
+}
+
+/** 只改記憶體內的旗標物件，不寫檔；每個程序只跑一組旗標 */
+export function enableFlags(names: readonly string[]): void {
+    for (const name of names) {
+        if ((ENABLE_NAMES as readonly string[]).indexOf(name) < 0) throw new Error(`--enable 不認得：${name}（可用 ${ENABLE_NAMES.join(',')}）`);
+        const target: unknown = name === 'aptitude' ? aptitudeJson : name === 'hidden' ? HIDDEN_EVENT_CONFIG
+            : name === 'secret' ? SECRET_ROUTE_CONFIG : name === 'summer-grad' ? ACADEMY_SUMMER_GRAD_CONFIG : ACADEMY_SUPPORT_BOND_CONFIG;
+        (target as { enabled: boolean }).enabled = true;
+    }
+}
+
+const statsCopy = (s: Readonly<Stats>): Stats => ({ str: s.str, lea: s.lea, int: s.int, pol: s.pol, cha: s.cha });
+const sumStats = (s: Readonly<Stats>): number => ACADEMY_STAT_KEYS.reduce((a, k) => a + s[k], 0);
+const lowestStat = (s: Readonly<Stats>): AcademyStatKey => ACADEMY_STAT_KEYS.reduce((a, k) => (s[k] < s[a] ? k : a), ACADEMY_STAT_KEYS[0]);
+
+function chooseAction(s: AcademyStateSnapshot, policy: Policy, opt: SimOptions, rand: () => number): AcademyActionPayload {
+    const rest: AcademyActionPayload = { actionType: 'REST' };
+    if (s.energy < opt.restEnergy) return rest;
+    if (policy === 'mood' && clampMood(s.mood) < opt.restMood) return rest;
+    let target: AcademyStatKey;
+    if (policy === 'random') target = ACADEMY_STAT_KEYS[Math.floor(rand() * ACADEMY_STAT_KEYS.length)];
+    else if (policy === 'rainbow') {
+        const station = stationAcademyCourses(s);
+        const score = (k: AcademyStatKey): number => station[k].rainbowCount * 1000 + station[k].bonusPct;
+        target = ACADEMY_STAT_KEYS.reduce((a, k) => (score(k) > score(a) ? k : a), ACADEMY_STAT_KEYS[0]);
+    } else target = lowestStat(s.stats);
+    return { actionType: 'TRAIN', targetStat: target };
+}
+
+function allocate(state: AcademyFinalAllocState, stats: Readonly<Stats>, mode: SimOptions['alloc']): AcademyFinalAllocState {
+    if (mode === 'none') return state;
+    let cur = state;
+    const now: Stats = statsCopy(stats);
+    const full: AcademyStatKey[] = [];
+    for (let i = 0; full.length < ACADEMY_STAT_KEYS.length; i++) {
+        const open = ACADEMY_STAT_KEYS.filter((k) => full.indexOf(k) < 0);
+        const key = mode === 'even' ? open[i % open.length]
+            : open.reduce((a, k) => ((mode === 'lowest' ? now[k] < now[a] : now[k] > now[a]) ? k : a), open[0]);
+        const next = adjustFinalAlloc(cur, key, 1);
+        if (next === cur) { full.push(key); continue; }
+        cur = next;
+        now[key] += 1;
+    }
+    return cur;
+}
+
+export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
+    const seed = `${opt.seed}-${index}`;
+    const rand = rngFor(`${seed}|${policy}|action`);
+    const eventRand = rngFor(`${seed}|${policy}|event`);
+    const student = studentStart(opt, index);
+    const childId = `sim-child-${index}`;
+    const origin = applyOriginTalent(student.stats, opt.origin);
+    const { defs, teachers } = mentorDefs(opt);
+
+    // 入學：旗標組合照 AcademyFlowController._buildSnapshot
+    let s = createAcademySnapshot({
+        worldSeed: seed, clanUuid: 'sim-clan', childId, academyId: AcademyId.YINGCHUAN, admissionTurn: 1,
+        initialStats: origin.stats, controlMode: AcademyControlMode.MANUAL, childOrigin: opt.origin, childAge: opt.age,
+        eventChains: true, termThemes: true, gamble: true, breakthrough: true, hiddenEvents: true,
+        ...(opt.enable.indexOf('secret') >= 0 ? { secretEvents: true } : {}),
+    }, YINGCHUAN_GIMMICK);
+    if (opt.lineage) s = attachAcademyLineageBurst(s, buildAcademyLineageBurst({ teachers, grands: [], worldSeed: seed, childId, admissionTurn: 1 }));
+    s = assignYingchuanMentors(s, defs);
+    const bondMentors: SupportBondMentor[] = opt.enable.indexOf('support-bond') >= 0
+        ? defs.map((d) => ({ cardId: d.generalId, bondKey: d.generalId })) : [];
+    const start = statsCopy(s.stats);
+
+    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0 };
+    let camp = '';
+    let festivalRank = 0;
+    let midtermMet = false;
+    let moodSum = 0;
+    let moodCount = 0;
+    const outedSeasons = new Set<number>();
+    const perSeason = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
+
+    const step = (action: AcademyActionPayload): void => {
+        const before = s;
+        const out = applyAcademyStep({ committed: before, before, action: null, acknowledged: true }, { action, supportBondMentors: bondMentors });
+        s = out.record.committed;
+    };
+
+    const playFestival = (): void => {
+        const result = academyFestivalResultOf(s, academyFestivalCast(s.prngSeedHex, childId));
+        festivalRank = result.rank;
+        s = claimAcademyFestivalReward(s, result, defs.map((d) => d.generalId));
+    };
+
+    for (let guard = 0; !s.graduated; guard++) {
+        if (guard > 600) throw new Error(`run ${index}（${policy}）超過步數上限，停在第 ${s.currentTurn} 回合 ${s.pendingInterrupt ?? ''}`);
+        if (s.pendingInterrupt) {
+            const kind = s.pendingInterrupt;
+            const options = s.interruptOptions;
+            if (kind === 'MIDTERM') midtermMet = !s.midtermMissed && midtermGoalMet(s.stats);
+            else if (kind === 'SEASON_EVENT') n.seasonEvents++;
+            else if (kind === 'SCHOOL_EVENT') n.schoolEvents++;
+            else if (kind === 'GAMBLE_EVENT') n.gambleEvents++;
+            const at = opt.event === 'first' ? 0 : opt.event === 'last' ? options.length - 1 : Math.floor(eventRand() * options.length);
+            step({ actionType: 'RESOLVE_INTERRUPT', selectedOptionId: options[at] });
+            continue;
+        }
+        const blocking = YINGCHUAN_GIMMICK.blockingInteraction!(s);
+        if (blocking) {
+            const auto = YINGCHUAN_GIMMICK.autoInteraction!(s);
+            if (blocking !== 'EVENT') { n.debates++; step({ actionType: 'GIMMICK_INTERACT', selectedOptionId: auto }); continue; }
+            n.clubEvents++;
+            const choice = opt.event === 'first' ? 'A' : opt.event === 'last' ? 'B' : eventRand() < 0.5 ? 'A' : 'B';
+            try { step({ actionType: 'GIMMICK_INTERACT', selectedOptionId: `EVENT:${choice}` }); }
+            catch { step({ actionType: 'GIMMICK_INTERACT', selectedOptionId: auto }); }
+            continue;
+        }
+        if (opt.canteen) { const meal = eatCanteenDish(s); if (meal) s = meal.snapshot; }
+        if (opt.camp !== 'off' && !camp && s.currentTurn >= summerCampStartTurn()) {
+            const campPolicy: AcademySummerCampPolicy = opt.camp === 'auto'
+                ? ACADEMY_SUMMER_CAMP_POLICIES[Math.floor(eventRand() * ACADEMY_SUMMER_CAMP_POLICIES.length)] : opt.camp;
+            try {
+                const next = startAcademySummerCamp(s, campPolicy);
+                const rootKey = next.inheritSeedHex ?? `${next.clanUuid}|${next.childId}|${next.academyId}`;
+                s = applyAcademySummerEvent(next, pickAcademySummerEvent(rootKey, next.currentTurn, campPolicy, { mood: clampMood(next.mood), energy: next.energy }));
+                camp = campPolicy;
+                n.summerEvents++;
+            } catch (e) {
+                if (!(e instanceof AcademyActionError)) throw e;
+            }
+        }
+        const turn = s.currentTurn;
+        const season = Math.floor((turn - 1) / perSeason);
+        if (opt.outing === 'season' && !outedSeasons.has(season)) {
+            outedSeasons.add(season);
+            try { step({ actionType: 'OUTING' }); n.outings++; continue; }
+            catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
+        }
+        if (s.energy < opt.recuperate) {
+            try { step({ actionType: 'RECUPERATE' }); n.recuperates++; continue; }
+            catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
+        }
+        const action = chooseAction(s, policy, opt, rand);
+        step(action);
+        if (action.actionType === 'REST') n.rests++;
+        else {
+            n.trains++;
+            if (s.lastTrainFx?.failed) n.failures++;
+            if (s.lastTrainFx?.rainbow) n.rainbows++;
+        }
+        moodSum += clampMood(s.mood);
+        moodCount++;
+        if (opt.festival && turn === autumnFestivalEndTurn()) playFestival();
+    }
+    // 風華祭沒演到（該回合最後一步不是訓練／休息）：同遊戲，結業時補演
+    if (opt.festival && !festivalRank) playFestival();
+
+    // 結業結算 → 期末加點（同遊戲：評級在加點前決定）
+    const child = { id: childId, name: childId, ...student.stats } as unknown as GeneralConfig;
+    const plan = prepareAcademyGraduation(child, [], s);
+    const endSnapshot: AcademyStateSnapshot = plan.settled?.snapshot ?? s;
+    const graduate = withKnowledgeLedgerFromSnapshot(plan.applied.general, endSnapshot);
+    const grade = plan.applied.grade;
+    const grad = statsCopy(generalStatsOf(graduate));
+    const allocState = finalAllocStateFor(graduate);
+    const allocated = applyFinalAllocToGeneral(graduate, allocate(allocState, grad, opt.alloc), grade);
+    const final = statsCopy(generalStatsOf(allocated.general));
+    const deduction = midtermMissRatingDeduction(endSnapshot.midtermMissed);
+    const hidden = endSnapshot.hiddenEventSeenIds?.length ?? 0;
+    const secret = endSnapshot.secretEventSeenIds?.length ?? 0;
+    return {
+        run: index, policy, seed, studentId: student.id, start, grad, final,
+        total: sumStats(final), ratingScore: academyRatingScore(grad, deduction), grade, gradeAfterAlloc: academyGradeOf(final, deduction),
+        midtermMet, mood: clampMood(endSnapshot.mood), moodAvg: moodCount ? Math.round((moodSum / moodCount) * 10) / 10 : 0,
+        events: n.seasonEvents + n.schoolEvents + n.gambleEvents + n.clubEvents + n.summerEvents + hidden + secret,
+        ...n, hiddenEvents: hidden, secretEvents: secret, camp, festivalRank,
+        // 勁敵勝場以快照紀錄為準（同回合多步不重複計）
+        rivalWins: endSnapshot.rivalWinTurns?.length ?? 0,
+        allocPoints: allocState.totalPoints, allocUsed: allocated.spent,
+    };
+}
+
+function distribution(values: number[]): { mean: number; p10: number; p25: number; p50: number; p75: number; p90: number; min: number; max: number } {
+    const v = [...values].sort((a, b) => a - b);
+    const q = (p: number): number => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+    return { mean: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100, p10: q(0.1), p25: q(0.25), p50: q(0.5), p75: q(0.75), p90: q(0.9), min: v[0], max: v[v.length - 1] };
+}
+
+export function summarize(rows: readonly SimRow[]): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const policy of Array.from(new Set(rows.map((r) => r.policy)))) {
+        const rs = rows.filter((r) => r.policy === policy);
+        const grades: Record<string, number> = { S: 0, A: 0, B: 0, C: 0 };
+        for (const r of rs) grades[r.grade]++;
+        const metrics: Record<string, unknown> = {};
+        for (const k of ACADEMY_STAT_KEYS) metrics[k] = distribution(rs.map((r) => r.final[k]));
+        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'rainbows', 'allocPoints'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
+        out[policy] = { runs: rs.length, grades, midtermMetRate: rs.filter((r) => r.midtermMet).length / rs.length, metrics };
+    }
+    return out;
+}
+
+export function toCsv(rows: readonly SimRow[]): string {
+    const flat = rows.map((r) => {
+        const o: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(r)) {
+            if (key === 'start' || key === 'grad' || key === 'final') {
+                for (const k of ACADEMY_STAT_KEYS) o[key === 'final' ? k : `${key}_${k}`] = (value as Stats)[k];
+            } else o[key] = value;
+        }
+        return o;
+    });
+    const head = Object.keys(flat[0]);
+    return [head.join(','), ...flat.map((o) => head.map((k) => String(o[k])).join(','))].join('\n') + '\n';
+}
+
+export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: string | null } {
+    const raw: Record<string, string> = {};
+    for (let i = 0; i < argv.length; i++) {
+        const m = /^--([^=]+)(?:=(.*))?$/.exec(argv[i]);
+        if (!m) throw new Error(`參數格式不對：${argv[i]}`);
+        raw[m[1]] = m[2] ?? (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--') ? argv[++i] : 'on');
+    }
+    const opt: SimOptions = { ...DEFAULT_OPTIONS };
+    let out: string | null = null;
+    const num = (k: string, v: string): number => { const x = Number(v); if (!Number.isFinite(x)) throw new Error(`--${k} 要是數字`); return x; };
+    const pick = <T extends string>(k: string, v: string, allowed: readonly T[]): T => {
+        if ((allowed as readonly string[]).indexOf(v) < 0) throw new Error(`--${k} 只能是 ${allowed.join('|')}`);
+        return v as T;
+    };
+    const onOff = (k: string, v: string): boolean => pick(k, v, ['on', 'off']) === 'on';
+    for (const [k, v] of Object.entries(raw)) {
+        if (k === 'runs') opt.runs = num(k, v);
+        else if (k === 'seed') opt.seed = v;
+        else if (k === 'student') opt.student = v;
+        else if (k === 'policy') opt.policies = v.split(',').map((p) => pick(k, p, POLICIES));
+        else if (k === 'mentor' || k === 'mentors') opt.mentors = v;
+        else if (k === 'rarity') opt.rarity = v;
+        else if (k === 'bond') opt.bond = num(k, v);
+        else if (k === 'age') opt.age = num(k, v);
+        else if (k === 'origin') opt.origin = v === 'none' ? null : pick(k, v, ['biological', 'orphan', 'reborn']);
+        else if (k === 'rest-energy') opt.restEnergy = num(k, v);
+        else if (k === 'rest-mood') opt.restMood = num(k, v);
+        else if (k === 'recuperate') opt.recuperate = num(k, v);
+        else if (k === 'event') opt.event = pick(k, v, ['random', 'first', 'last']);
+        else if (k === 'outing') opt.outing = pick(k, v, ['season', 'off']);
+        else if (k === 'camp') opt.camp = pick(k, v, ['auto', 'off', ...ACADEMY_SUMMER_CAMP_POLICIES]);
+        else if (k === 'festival') opt.festival = onOff(k, v);
+        else if (k === 'canteen') opt.canteen = onOff(k, v);
+        else if (k === 'lineage') opt.lineage = onOff(k, v);
+        else if (k === 'alloc') opt.alloc = pick(k, v, ['lowest', 'highest', 'even', 'none']);
+        else if (k === 'enable') opt.enable = v.split(',');
+        else if (k === 'out') out = v;
+        else throw new Error(`不認得的參數 --${k}`);
+    }
+    if (!Number.isInteger(opt.runs) || opt.runs < 1) throw new Error('--runs 要是正整數');
+    if (out !== null && !/\.(csv|json)$/i.test(out)) throw new Error('--out 要以 .csv 或 .json 結尾');
+    return { opt, out };
+}
+
+function main(): void {
+    const { opt, out } = parseArgs(process.argv.slice(2));
+    enableFlags(opt.enable);
+    const t0 = Date.now();
+    const rows: SimRow[] = [];
+    for (const policy of opt.policies) for (let i = 0; i < opt.runs; i++) rows.push(runOne(opt, i, policy));
+    const seconds = (Date.now() - t0) / 1000;
+    const summary = summarize(rows);
+    if (out) {
+        fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+        if (/\.csv$/i.test(out)) {
+            fs.writeFileSync(out, toCsv(rows), 'utf8');
+            fs.writeFileSync(out.replace(/\.csv$/i, '.summary.json'), JSON.stringify({ options: opt, summary }, null, 2) + '\n', 'utf8');
+        } else fs.writeFileSync(out, JSON.stringify({ options: opt, summary, rows }) + '\n', 'utf8');
+    }
+    console.log(JSON.stringify(summary));
+    console.error(`局數 ${rows.length}，${seconds.toFixed(1)} 秒（每千局 ${((seconds / rows.length) * 1000).toFixed(1)} 秒）`);
+}
+
+if (require.main === module) main();

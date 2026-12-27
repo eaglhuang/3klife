@@ -60,9 +60,9 @@ export const PORTRAIT_ACTION_ROW_BOTTOM = 166;
 export const PORTRAIT_ACTION_ROW_HEIGHT = 120;
 const MAILBOX_GAP = 16;
 
-/** 入口鈕大小：橫屏與「出去逛逛」同高，手機上好按；直屏維持原尺寸 */
+/** 入口鈕大小：橫屏與「出去逛逛」同高；寬度讓「季報信箱 9」在手機上排得成一行 */
 export function mailboxEntrySize(portrait: boolean): { width: number; height: number } {
-    return portrait ? { width: 150, height: 56 } : { width: 200, height: STREET_ENTRY_LAYOUT.height };
+    return portrait ? { width: 270, height: 56 } : { width: 230, height: STREET_ENTRY_LAYOUT.height };
 }
 
 /** 橫屏：排在「出去逛逛」左邊同一列，不疊在它上面，也不碰上方的榮譽牆鈕與下方的推進一季 */

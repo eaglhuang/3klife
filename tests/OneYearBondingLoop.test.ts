@@ -55,8 +55,8 @@ export function createOneYearBondingLoopSuite(): TestSuite {
         const youthId = getStarterYouthConfig().defaultPickId;
         const starterYouth = initialRoster.find((g) => g.id === youthId);
         assert.isTrue(isYouthGeneral(starterYouth), '新帳號開局應含少年名將');
-        assert.equals(14, starterYouth!.age, '少年名將開局年齡應為 14 歲');
-        assert.isTrue(!youthCanEnroll(starterYouth!), '開局當下未滿 15 歲不可入學');
+        assert.equals(15, starterYouth!.age, '少年名將開局年齡應為 15 歲');
+        assert.isTrue(youthCanEnroll(starterYouth!), '開局即 15 歲可直接入學');
         assert.equals(1000, STARTER_GACHA_WALLET.gold, '開局黃金應為 1000');
         assert.equals(10, STARTER_GACHA_WALLET.mentorTickets, '開局連線券應為 10');
 
@@ -125,7 +125,7 @@ export function createOneYearBondingLoopSuite(): TestSuite {
 
         // 關鍵診斷斷言：
         // 1) 結緣生出的新生兒（0→1歲）在第 1 年底仍未滿 5 歲，尚未開蒙
-        // 2) 開局的 14 歲少年名將跑滿 4 季（第 1 年年末）剛好滿 15 歲，可入學
+        // 2) 開局的 15 歲少年名將跑滿 4 季（第 1 年年末）滿 16 歲，仍可入學
         assert.equals(4, seasonSnapshots.length);
         assert.isTrue(yearEndTriggered, '推進滿 4 季應觸發跨年 / 年度結算');
         assert.equals(0, seasonSnapshots[3].pregnancyLeft, '推進 4 季後母方待產期滿解除');
@@ -135,14 +135,14 @@ export function createOneYearBondingLoopSuite(): TestSuite {
         assert.equals(5, UNVEILING_AGE);
 
         const grownYouth = roster.getAll().find((g) => g.id === youthId);
-        assert.equals(15, grownYouth?.age, '第 1 年年末少年名將滿 15 歲');
-        assert.isTrue(youthCanEnroll(grownYouth!), '第 1 年年末滿 15 歲可入學');
+        assert.equals(16, grownYouth?.age, '第 1 年年末少年名將滿 16 歲');
+        assert.isTrue(youthCanEnroll(grownYouth!), '第 1 年年末滿 16 歲仍可入學');
         assert.equals(undefined, (grownYouth as BreedingGeneral | undefined)?.fatherId, '少年名將不是自家子嗣，沒有父母欄位（syncGraphFromRoster 只收有父母欄位者，所以不入血統樹）');
 
         await session.advanceSeason(); // 進入第 2 年第 2 季（Nurture 培育季）
         assert.equals(GameTimeMode.Nurture, session.gameTime.currentMode, '第 5 季應進入 Nurture 培育季');
         const youthCheck = nurture.checkStart(youthId, []);
-        assert.isTrue(youthCheck.eligible, `滿 15 歲少年名將在培育季可入學，reasons=${youthCheck.reasons.join(',')}`);
+        assert.isTrue(youthCheck.eligible, `少年名將在培育季可入學，reasons=${youthCheck.reasons.join(',')}`);
     });
 
     suite.test('舊存檔不補送少年名將與幼苗，且無開局紅顏時六名將全為男性', async () => {

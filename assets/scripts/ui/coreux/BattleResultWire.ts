@@ -3,7 +3,7 @@
  * BattleResultWire — 戰果頁新版的獨立開關與資料轉接（純 TS，不依賴 cc）。
  * 把 ResultPopupComposite 現在吃的資料（showResult 五個參數、setNextStep、setVictoryView、setHighlights、
  * setReplayAllowed）轉成 BattleResultInput。結算與入帳都不在這裡；缺的資料不編，沒有就不畫那一塊：
- * - 沒有星級條件 → 戰報不畫「三顆星怎麼拿」；沒有首功人物 id → 不畫首功卡；沒有主將台詞 → 不放說話卡。
+ * - 沒有星級條件 → 不畫「三顆星怎麼拿」與星星下面那句；沒有首功人物 id → 不畫首功卡；沒有主將台詞 → 不放說話卡。
  * - details（戰報全文）不放主頁，也不放戰報頁；戰報頁只放 setHighlights 給的重點列。
  * - 「再打一場」沿用現行行為：只有 setReplayAllowed(true) 才顯示。
  * 開關預設關；要接線的呼叫範例見筆記夾「戰果頁接線範例-1217.md」。
@@ -19,6 +19,8 @@ export const BATTLE_RESULT_SWITCH = { enabled: true };
 /** VictoryResultPresentation 裡轉接要用的欄位（結構相容，不 import 有 cc 的檔） */
 export interface WireVictoryView {
     starsFilled: readonly boolean[];
+    starGoals?: readonly { text: string; ok: boolean }[];
+    starHint?: string | null;
     heroGeneralId: string | null;
     heroName: string | null;
     exp: readonly { generalId: string; name: string; levelText: string; gainText: string; barRatio: number; mvpText: string | null; levelUpText: string | null }[];
@@ -105,6 +107,7 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
     return {
         outcome,
         stars: v ? v.starsFilled.filter(Boolean).length : 0,
+        starHint: v?.starHint ?? '',
         heroId: v?.heroGeneralId ?? src.show.generalId ?? null,
         talk: null,
         exp: v ? wireExp(v) : [],
@@ -113,7 +116,7 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
         howToWin: outcome !== 'win' && src.nextStep ? [src.nextStep] : [],
         whereLost: outcome === 'win' ? [] : [line || t(outcome === 'lose' ? 'ui.bresult.fallback.lose' : 'ui.bresult.fallback.draw')],
         keep: [],
-        report: { goals: [], highlight: null, stats: wireStats(src.highlights), why: line },
+        report: { goals: v?.starGoals ?? [], highlight: null, stats: wireStats(src.highlights), why: line },
         replayAllowed: src.replayAllowed,
     };
 }

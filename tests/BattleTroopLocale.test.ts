@@ -138,12 +138,12 @@ export function createBattleTroopLocaleSuite(): TestSuite {
         assert.isFalse(CJK.test(en['life.find.name.lubu']), 'en 呂布譯文仍含中文');
     });
 
-    suite.test('TigerTally 卡面與委任吐司改走譯文（原始碼守門）', () => {
+    suite.test('TigerTally 卡面與戰場武將名改走譯文（原始碼守門）', () => {
         const composite = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/components/TigerTallyComposite.ts'), 'utf8');
         const bridge = fs.readFileSync(path.join(ROOT, 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
         assert.isTrue(composite.includes('battleUnitLabel(data.unitType, data.unitName, battleTr)'), '卡面單位名未走 battleUnitLabel');
         assert.isFalse(/name:\s*data\.unitName\b/.test(composite), '快覽仍直接用 data.unitName');
-        assert.isTrue(bridge.includes("battleGeneralDisplayName(general.id, general.name, hlTranslate)"), '委任吐司武將名未走譯文');
+        assert.isTrue(/battleGeneralDisplayName\([^\n]*hlTranslate\)/.test(bridge), '戰場武將名未走譯文');
     });
 
     suite.test('虎符部隊名表涵蓋規格表所有 unitName，四語系有譯文，英文不含中文', () => {

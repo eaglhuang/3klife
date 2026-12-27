@@ -51,6 +51,8 @@ export interface RewardNotice {
     grade?: RewardGrade;
     /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
     subtitle?: string;
+    /** 選填：還沒有插圖的藏品，插圖區改寫這行已翻好的名字（不畫場景） */
+    artName?: string;
 }
 
 export type RewardGrade = 'great' | 'ok' | 'fail';

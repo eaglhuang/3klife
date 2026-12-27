@@ -6,6 +6,7 @@
  *
  * Unity 對照：像 Skill.CanLearn(player)，只回傳 bool，不直接扣錢或改存檔。
  */
+import { knowsTactic } from './InspiredTacticMap';
 import { tacticLoadoutCapacity } from './TacticLoadout';
 
 export const TACTIC_LEARN_THRESHOLD_MULTIPLIER = 2;
@@ -49,7 +50,7 @@ export function learnTacticInto(
     tpCost: number,
 ): TacticLearnCheck {
     if (!tacticId) return { ok: false, blocked: 'INVALID_TACTIC', learned: [...learned] };
-    if (learned.includes(tacticId)) return { ok: false, blocked: 'ALREADY_LEARNED', learned: [...learned] };
+    if (knowsTactic(learned, tacticId)) return { ok: false, blocked: 'ALREADY_LEARNED', learned: [...learned] };
     if (!canLearnTactic(heldTp, tpCost)) return { ok: false, blocked: 'TP_SHORT', learned: [...learned] };
     if (learned.length >= tacticLoadoutCapacity(intelligence)) return { ok: false, blocked: 'SLOT_FULL', learned: [...learned] };
     return { ok: true, learned: [...learned, tacticId] };

@@ -48,12 +48,12 @@
                   "left": 0,
                   "top": 0
                 },
-                "_doc": "外觀（底板、線稿圖示、說明字 自動）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+                "_doc": "外觀（底板、線稿圖示、說明字 代打）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
               },
               {
                 "type": "button",
-                "name": "BtnDelegate",
-                "id": "btnDelegate",
+                "name": "BtnSkip",
+                "id": "btnSkip",
                 "width": 76,
                 "height": 72,
                 "skinSlot": "log.btn.hit",
@@ -61,7 +61,7 @@
                   "left": 84,
                   "top": 0
                 },
-                "_doc": "外觀（底板、線稿圖示、說明字 委任）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
+                "_doc": "外觀（底板、線稿圖示、說明字 跳過演出）由 BattleButtonStyle 繪製；此節點只負責 76×72 觸控範圍。"
               },
               {
                 "type": "button",

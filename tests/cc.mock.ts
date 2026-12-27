@@ -278,7 +278,7 @@ export function tween(_target: any) {
         by: (_duration?: number, _props?: Record<string, unknown>, _opts?: Record<string, unknown>) => tween(_target),
         delay: (_duration?: number) => tween(_target),
         union: () => tween(_target),
-        repeatForever: () => tween(_target),
+        repeatForever: (_t?: unknown) => tween(_target),
         call: (_fn?: () => void) => tween(_target),
         start: (): any => {},
     };
@@ -419,6 +419,7 @@ export class EditBox {
 }
 export class Material { [key: string]: any; }
 export class EffectAsset { [key: string]: any; }
+export class SpriteAtlas { [key: string]: any; }
 export class MeshRenderer { [key: string]: any; }
 export class NodePool { [key: string]: any; }
 export class AssetManager { [key: string]: any; }
@@ -433,6 +434,7 @@ export declare namespace AssetManager {
 /* 單例或命名空間的佔位，mock 不提供實作（runtime 仍為 undefined，與舊行為一致） */
 export declare const director: { getScene(): Node | null; [key: string]: any };
 export declare const Director: any;
+export declare const Game: any;
 export declare const resources: {
     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;
     load(path: string, onComplete: (err: any, asset: any) => void): void;
@@ -535,3 +537,6 @@ export namespace sp {
         setToSetupPose(): void { /* mock */ }
     }
 }
+
+/** 測試替身：真引擎有此單例，測試裡沒有動畫系統 */
+export const TweenSystem: any = { instance: null };

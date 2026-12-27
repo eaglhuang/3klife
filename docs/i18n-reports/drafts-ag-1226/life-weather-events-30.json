@@ -1,0 +1,245 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "we_rn_01": {
+   "summary": {
+    "zhTW": "茶棚布簾被雨水打得噼啪作響，客人都往裡面擠了一圈順便聊開。",
+    "zh-CN": "茶棚的布帘被雨打得噼啪作响，客人都往里挤了一圈，顺势聊开了。",
+    "en": "Rain drums on the tea stall's curtain. Everyone squeezes further in, and since they're this close, they may as well chat.",
+    "ja": "雨が茶店の垂れ布をぱたぱた叩く。客はぎゅっと奥へ詰め、ついでにおしゃべりに花が咲いた。"
+   }
+  },
+  "we_rn_02": {
+   "summary": {
+    "zhTW": "街邊攤販默契地一起壓低帆布，幾條原本分開的小攤瞬間連成走廊。",
+    "zh-CN": "街边摊贩默契地一齐压低帆布，原本分开的几家小摊瞬间连成了长廊。",
+    "en": "Without a word, the vendors all lower their awnings at once, and a row of separate stalls becomes one long arcade.",
+    "ja": "露店の主たちが示し合わせたように天幕を下げると、ばらばらの店がたちまち一本の回廊になった。"
+   }
+  },
+  "we_rn_03": {
+   "summary": {
+    "zhTW": "孩童捲起褲腳在屋簷滴水處接水花，濺得鞋面濕漉漉卻笑個不停。",
+    "zh-CN": "孩子们卷起裤脚在屋檐滴水处接水花，鞋面溅得湿漉漉，却笑个不停。",
+    "en": "Trousers rolled up, children catch drips under the eaves. Their shoes are soaked; their giggling is unstoppable.",
+    "ja": "子どもたちが裾をまくって軒の雨だれを受けている。靴はびしょ濡れなのに、笑い声は止まらない。"
+   }
+  },
+  "we_rn_04": {
+   "summary": {
+    "zhTW": "一陣強風差點把行人紙傘吹開花，旁人連忙伸手幫忙按住傘骨。",
+    "zh-CN": "一阵狂风差点把行人的纸伞吹翻，旁人连忙伸手帮着按住伞骨。",
+    "en": "A gust nearly blows a traveler's paper umbrella inside out. A stranger dives in to help hold the ribs.",
+    "ja": "突風で通行人の紙傘があわや裏返し。そばにいた人があわてて手を伸ばし、骨を押さえてくれた。"
+   }
+  },
+  "we_rn_05": {
+   "summary": {
+    "zhTW": "青石板路洗得發亮，屋簷水珠串成透明珠簾把遠山映得模糊。",
+    "zh-CN": "青石板路被洗得发亮，檐下水珠串成透明珠帘，把远山映得朦胧。",
+    "en": "The flagstones gleam, rinsed clean. Drops from the eaves string into a glass-bead curtain that blurs the distant hills.",
+    "ja": "洗われた石畳はつやつや。軒の雫は透きとおる玉すだれとなり、遠くの山をにじませる。"
+   }
+  },
+  "we_rn_06": {
+   "summary": {
+    "zhTW": "賣油紙傘的小攤突然生意暴漲，老闆手腳俐落地一柄柄打開檢查。",
+    "zh-CN": "卖油纸伞的小摊生意突然暴涨，老板手脚麻利地一把把撑开检查。",
+    "en": "The oiled-paper umbrella stall is suddenly the hottest shop in town. The owner snaps them open one by one to check.",
+    "ja": "油紙傘の露店が急に大繁盛。店主は手際よく一本ずつ開いては、具合を確かめている。"
+   }
+  },
+  "we_rn_07": {
+   "summary": {
+    "zhTW": "路邊小狗擠在乾爽的門檻角落蜷成一團，偶爾無奈望向雨幕。",
+    "zh-CN": "路边小狗挤在干爽的门槛角落蜷成一团，偶尔无奈地望向雨帘。",
+    "en": "A puppy curls into the one dry corner of a doorstep, now and then giving the rain a deeply put-upon look.",
+    "ja": "乾いた敷居の隅で丸くなる子犬。ときおり恨めしそうに雨の幕を見上げる。"
+   }
+  },
+  "we_rn_08": {
+   "summary": {
+    "zhTW": "趕路的車輪壓過淺水窪，濺出一道漂亮的扇形水花。",
+    "zh-CN": "赶路的车轮碾过浅水洼，溅起一道漂亮的扇形水花。",
+    "en": "A hurrying cart wheel cuts through a shallow puddle, throwing up a splash in a beautiful fan.",
+    "ja": "先を急ぐ荷車の車輪が浅い水たまりを踏み、きれいな扇形のしぶきを上げた。"
+   }
+  },
+  "we_rn_09": {
+   "summary": {
+    "zhTW": "屋簷下的燕子安靜排成一列，歪頭看著街上匆忙小跑的人們。",
+    "zh-CN": "屋檐下的燕子安静地排成一列，歪头看着街上匆忙小跑的人们。",
+    "en": "Swallows line up quietly under the eaves, heads cocked, watching the humans scurry. Amateurs.",
+    "ja": "軒下のつばめがずらりと静かに整列し、小走りで急ぐ人々を首をかしげて眺めている。"
+   }
+  },
+  "we_rn_10": {
+   "summary": {
+    "zhTW": "雨勢漸歇時陽光透出一角，石階上很快冒出一層淡淡水氣。",
+    "zh-CN": "雨势渐歇，阳光透出一角，石阶上很快蒸起一层淡淡的水汽。",
+    "en": "The rain eases, a corner of sun breaks through, and soon a faint steam is rising from the stone steps.",
+    "ja": "雨脚が弱まり、雲間から日が差すと、石段からはほのかな湯気が立ちはじめた。"
+   }
+  },
+  "we_sn_01": {
+   "summary": {
+    "zhTW": "街邊店家早早拿木鏟清出門前小徑，免得早起買菜的鄉親滑倒。",
+    "zh-CN": "街边店家早早用木铲清出门前小路，免得早起买菜的乡亲滑倒。",
+    "en": "Shopkeepers are out early with wooden shovels, clearing a path so no dawn vegetable shopper lands on their backside.",
+    "ja": "店の人たちが朝早くから木の鋤で店先の道を雪かき。買い出しのご近所さんが転ばないようにと。"
+   }
+  },
+  "we_sn_02": {
+   "summary": {
+    "zhTW": "幾名孩子在廣場滾出一顆歪歪扭扭的雪球，旁邊路人忍不住也幫推一把。",
+    "zh-CN": "几个孩子在广场滚出一个歪歪扭扭的雪球，路人忍不住也帮着推了一把。",
+    "en": "Children are rolling a very lopsided snowball across the square. A passerby cannot resist and gives it a push too.",
+    "ja": "子どもたちが広場でいびつな雪玉を転がしている。通りがかりの人も、つい一押し手を貸した。"
+   }
+  },
+  "we_sn_03": {
+   "summary": {
+    "zhTW": "熱湯攤的蒸氣遇冷化作大片白霧，整條街最暖的香氣都在那口鍋邊。",
+    "zh-CN": "热汤摊的蒸汽遇冷化作大片白雾，整条街最暖的香气都在那口锅边。",
+    "en": "The soup stall's steam billows into great white clouds. The warmest smell on the whole street lives beside that pot.",
+    "ja": "熱い汁物の屋台から湯気がもうもうと白く立つ。通りでいちばん温かい香りは、あの鍋のそばにある。"
+   }
+  },
+  "we_sn_04": {
+   "summary": {
+    "zhTW": "樹梢積雪偶爾噗簌滑落，正好掉在路過武將的肩頭添上一層白粉。",
+    "zh-CN": "树梢积雪偶尔扑簌滑落，正好掉在路过武将的肩头，添上一层白粉。",
+    "en": "Now and then a branch sheds its snow with a soft flump, right onto a passing general's shoulders. Instant powdering.",
+    "ja": "枝の雪がときおりどさり。通りかかった武将の肩にちょうど落ちて、白い粉化粧。"
+   }
+  },
+  "we_sn_05": {
+   "summary": {
+    "zhTW": "腳踩在新雪上發出清脆咯吱聲，整條巷子比平常安靜了許多。",
+    "zh-CN": "脚踩在新雪上发出清脆的咯吱声，整条巷子比平时安静了许多。",
+    "en": "Fresh snow squeaks crisply underfoot, and the whole lane is far quieter than usual.",
+    "ja": "新雪を踏むと、きゅっきゅっと澄んだ音。路地はいつもよりずっと静かだ。"
+   }
+  },
+  "we_sn_06": {
+   "summary": {
+    "zhTW": "有人順手在石獅子頭上扣了一頂圓雪帽，威嚴表情瞬間變得憨厚。",
+    "zh-CN": "有人顺手给石狮子扣了顶圆雪帽，威严的表情瞬间变得憨态可掬。",
+    "en": "Someone has popped a round snow cap on the stone lion. Its fearsome glare is now merely adorable.",
+    "ja": "誰かが石の獅子にまあるい雪の帽子をかぶせた。いかめしい顔が、たちまち愛嬌たっぷりに。"
+   }
+  },
+  "we_sn_07": {
+   "summary": {
+    "zhTW": "橘貓謹慎伸出一隻爪子點了一下雪地，立刻縮回去一臉不可置信。",
+    "zh-CN": "橘猫谨慎地伸出一只爪子点了下雪地，立刻缩回去，一脸难以置信。",
+    "en": "An orange cat dabs the snow with one cautious paw, snatches it back, and looks personally betrayed.",
+    "ja": "茶トラがおそるおそる雪に前足をちょん。すぐさま引っ込めて、信じられないという顔。"
+   }
+  },
+  "we_sn_08": {
+   "summary": {
+    "zhTW": "紅燈籠掛在白茫茫屋簷下，暖橘光暈在雪片間格外醒目溫柔。",
+    "zh-CN": "红灯笼挂在白茫茫的屋檐下，暖橘色光晕在雪片间格外醒目温柔。",
+    "en": "Red lanterns hang beneath the white eaves, their soft amber glow vivid and gentle among the falling flakes.",
+    "ja": "雪化粧の軒下に赤い提灯。舞う雪のなか、橙色のぬくもりある光がひときわ優しく映える。"
+   }
+  },
+  "we_sn_09": {
+   "summary": {
+    "zhTW": "晚歸的行人緊了緊圍巾小步快走，嘴裡呼出的白氣一團接一團。",
+    "zh-CN": "晚归的行人紧了紧围巾小步快走，嘴里呼出的白气一团接一团。",
+    "en": "Late walkers tug their scarves tight and scurry home, puffing out one white cloud after another.",
+    "ja": "帰りの遅い人が襟巻きをぎゅっと締めて足早に行く。吐く息が白く、ぽっ、ぽっと続く。"
+   }
+  },
+  "we_sn_10": {
+   "summary": {
+    "zhTW": "雪停後青瓦與木欄都鑲上白邊，整座城市像剛蓋上乾淨被單般安寧。",
+    "zh-CN": "雪停后青瓦与木栏都镶上了白边，整座城像刚盖上干净被单般安宁。",
+    "en": "The snow stops, trimming every tile and railing in white. The city lies as peaceful as under a freshly made quilt.",
+    "ja": "雪がやみ、瓦も欄干も白い縁取り。町じゅうが洗いたての布団をかけたように安らかだ。"
+   }
+  },
+  "we_fg_01": {
+   "summary": {
+    "zhTW": "清晨白霧把遠處城門吞沒了大半，走近幾步才突然看見飛簷輪廓。",
+    "zh-CN": "清晨白雾把远处城门吞掉了大半，走近几步才猛然看见飞檐的轮廓。",
+    "en": "Morning fog has swallowed most of the distant city gate. A few steps closer, the upswept eaves suddenly loom.",
+    "ja": "朝の白い霧が遠くの城門をほとんど飲み込んだ。数歩近づいて、ようやく反り屋根の形がふっと現れる。"
+   }
+  },
+  "we_fg_02": {
+   "summary": {
+    "zhTW": "茶館門口早早點起兩盞燈籠，暖光暈成霧裡最清楚的方向標。",
+    "zh-CN": "茶馆门口早早点起两盏灯笼，暖光晕开，成了雾里最清楚的路标。",
+    "en": "The teahouse lights its two lanterns early. Their warm halo is the clearest signpost in the fog.",
+    "ja": "茶館は早くから提灯を二つ灯した。にじむ温かな光が、霧の中でいちばん確かな目印だ。"
+   }
+  },
+  "we_fg_03": {
+   "summary": {
+    "zhTW": "賣早餐的小推車聲響先到，車影過了幾秒才慢慢從白霧裡浮出。",
+    "zh-CN": "卖早点的小推车声音先到，过了几秒，车影才慢慢从白雾里浮出来。",
+    "en": "The breakfast cart's rattle arrives first. The cart itself drifts out of the white a few seconds later.",
+    "ja": "朝食売りの手押し車は、まず音が到着。数秒遅れて、影がゆっくりと霧から浮かび上がる。"
+   }
+  },
+  "we_fg_04": {
+   "summary": {
+    "zhTW": "兩位熟人面對面走了半條街，直到擦肩前兩步才突然認出彼此。",
+    "zh-CN": "两位熟人面对面走了半条街，直到擦肩前两步才突然认出彼此。",
+    "en": "Two old acquaintances walk toward each other for half a street and recognize one another two steps before passing.",
+    "ja": "知り合い同士が向かい合って歩くこと半町。すれ違う二歩手前で、やっとお互いに気づいた。"
+   }
+  },
+  "we_fg_05": {
+   "summary": {
+    "zhTW": "馬車夫放慢速度輕搖鈴鐺提醒前方行人，叮叮噹噹在霧裡傳得很遠。",
+    "zh-CN": "车夫放慢速度，轻摇铃铛提醒前方行人，叮叮当当在雾里传得很远。",
+    "en": "The carter slows and rings a little bell to warn those ahead. Its ting-a-ling carries far through the fog.",
+    "ja": "車引きは歩みをゆるめ、鈴を鳴らして前の人に知らせる。ちりんちりんと、音は霧の遠くまで届く。"
+   }
+  },
+  "we_fg_06": {
+   "summary": {
+    "zhTW": "渡口邊的竹竿與船影只剩淡淡墨色，彷彿走進了一幅安靜山水畫。",
+    "zh-CN": "渡口边的竹竿与船影只剩淡淡墨色，仿佛走进了一幅静谧的山水画。",
+    "en": "At the ferry, poles and boats fade to pale ink, as if you had strolled into a quiet landscape painting.",
+    "ja": "渡し場の竹竿も舟影も淡い墨色に。まるで静かな山水画の中へ迷い込んだかのよう。"
+   }
+  },
+  "we_fg_07": {
+   "summary": {
+    "zhTW": "路邊草葉掛滿細密露珠，靴尖輕輕掃過便留下一道濕潤深痕。",
+    "zh-CN": "路边草叶挂满细密露珠，靴尖轻轻一扫，便留下一道湿润的深痕。",
+    "en": "The roadside grass is beaded with dew. One brush of a boot toe leaves a long, dark, wet trail.",
+    "ja": "道端の草はびっしりと露をまとい、靴先がそっと触れるだけで、濡れた濃い筋が残る。"
+   }
+  },
+  "we_fg_08": {
+   "summary": {
+    "zhTW": "街角雞鳴穿破霧氣，聲音顯得比晴天更清脆也更容易聽見回音。",
+    "zh-CN": "街角鸡鸣穿透雾气，听起来比晴天更清脆，回音也更清楚。",
+    "en": "A rooster's crow from the corner pierces the fog, crisper than on a clear day, its echo easier to catch.",
+    "ja": "街角の鶏の声が霧を突き抜ける。晴れの日より澄んで、こだままではっきり聞こえる。"
+   }
+  },
+  "we_fg_09": {
+   "summary": {
+    "zhTW": "原本熟悉的小巷頓時像換了風景，連平常急躁的人都放慢了腳步。",
+    "zh-CN": "原本熟悉的小巷顿时像换了风景，连平时性急的人都放慢了脚步。",
+    "en": "The familiar lane is suddenly somewhere new, and even the chronically impatient slow down.",
+    "ja": "見慣れた路地が、まるで別の景色。いつもせかせかしている人まで足取りがゆっくりになる。"
+   }
+  },
+  "we_fg_10": {
+   "summary": {
+    "zhTW": "太陽升高後霧氣一層層退散，整條熱鬧的市集像掀開帷幕般重新現身。",
+    "zh-CN": "太阳升高后雾气层层退散，热闹的市集像拉开帷幕一般重新现身。",
+    "en": "As the sun climbs, the fog peels away layer by layer, and the bustling market reappears as if a curtain had risen.",
+    "ja": "日が高くなるにつれ霧は一枚また一枚と退き、にぎやかな市が幕開けのように姿を現した。"
+   }
+  }
+ }
+}

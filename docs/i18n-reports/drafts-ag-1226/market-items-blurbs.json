@@ -1,0 +1,341 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ bfe9848d6e；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "mk_01": {
+   "name": {
+    "zhTW": "糙米",
+    "zh-CN": "糙米",
+    "en": "Brown Rice",
+    "ja": "玄米"
+   },
+   "blurb": {
+    "zhTW": "外表樸實無華，但餓的時候比任何寶物都閃亮。",
+    "zh-CN": "外表朴实无华，但饿的时候比任何宝物都闪亮。",
+    "en": "Plain to look at, but when you're starving it outshines any treasure.",
+    "ja": "見た目は地味でも、腹ぺこの時にはどんなお宝より輝いて見える。"
+   }
+  },
+  "mk_02": {
+   "name": {
+    "zhTW": "精米",
+    "zh-CN": "精米",
+    "en": "White Rice",
+    "ja": "白米"
+   },
+   "blurb": {
+    "zhTW": "煮開後連隔壁家的小狗都會準時報到。",
+    "zh-CN": "煮开后连隔壁家的小狗都会准时报到。",
+    "en": "Once it's on the boil, even the neighbor's puppy reports for duty, right on time.",
+    "ja": "炊き始めると、隣の子犬まで時間どおりに参上する。"
+   }
+  },
+  "mk_03": {
+   "name": {
+    "zhTW": "粗鹽",
+    "zh-CN": "粗盐",
+    "en": "Coarse Salt",
+    "ja": "粗塩"
+   },
+   "blurb": {
+    "zhTW": "只要捏一小撮，原本淡如水的湯立刻有靈魂。",
+    "zh-CN": "只要捏一小撮，原本淡如水的汤立刻有了灵魂。",
+    "en": "One pinch, and a soup as bland as water suddenly has a soul.",
+    "ja": "ひとつまみで、水同然の薄い汁に魂が宿る。"
+   }
+  },
+  "mk_04": {
+   "name": {
+    "zhTW": "生鐵錠",
+    "zh-CN": "生铁锭",
+    "en": "Pig Iron Ingot",
+    "ja": "生鉄の塊"
+   },
+   "blurb": {
+    "zhTW": "份量沉得像還沒寫完的公文，敲起來卻很療癒。",
+    "zh-CN": "分量沉得像还没批完的公文，敲起来却很治愈。",
+    "en": "Heavy as your backlog of paperwork, yet oddly soothing to tap.",
+    "ja": "書き終わらない公文書なみに重いが、叩く音はなぜか癒やされる。"
+   }
+  },
+  "mk_05": {
+   "name": {
+    "zhTW": "松木板",
+    "zh-CN": "松木板",
+    "en": "Pine Board",
+    "ja": "松の板"
+   },
+   "blurb": {
+    "zhTW": "帶點淡淡樹香，是每個木匠夢想的起點。",
+    "zh-CN": "带点淡淡树香，是每个木匠梦想的起点。",
+    "en": "Faintly scented of pine. Every carpenter's dream starts here.",
+    "ja": "ほのかな木の香り。すべての大工の夢はここから始まる。"
+   }
+  },
+  "mk_06": {
+   "name": {
+    "zhTW": "素棉布",
+    "zh-CN": "素棉布",
+    "en": "Plain Cotton",
+    "ja": "無地の木綿"
+   },
+   "blurb": {
+    "zhTW": "透氣又耐洗，拿來補衣服或擦桌子都不心疼。",
+    "zh-CN": "透气又耐洗，拿来补衣服或擦桌子都不心疼。",
+    "en": "Breathable and washable. Patch a shirt or wipe a table with it, guilt-free.",
+    "ja": "通気性がよく洗濯に強い。繕い物にも台拭きにも惜しみなく使える。"
+   }
+  },
+  "mk_07": {
+   "name": {
+    "zhTW": "細絲綢",
+    "zh-CN": "细丝绸",
+    "en": "Fine Silk",
+    "ja": "上質な絹"
+   },
+   "blurb": {
+    "zhTW": "滑溜溜到讓人忍不住一直想多摸兩下。",
+    "zh-CN": "滑溜溜到让人忍不住一直想多摸两下。",
+    "en": "So silky you can't help sneaking another stroke. And another.",
+    "ja": "すべすべすぎて、ついもうひと撫でしたくなる。"
+   }
+  },
+  "mk_08": {
+   "name": {
+    "zhTW": "清茶磚",
+    "zh-CN": "清茶砖",
+    "en": "Tea Brick",
+    "ja": "磚茶"
+   },
+   "blurb": {
+    "zhTW": "壓得硬邦邦像一塊餅，泡開後卻香得讓人靜心。",
+    "zh-CN": "压得硬邦邦像一块饼，泡开后却香得让人静心。",
+    "en": "Pressed hard as a biscuit, but once steeped, its aroma calms the mind.",
+    "ja": "餅のようにかちかちだが、淹れれば心静まる香りが立つ。"
+   }
+  },
+  "mk_09": {
+   "name": {
+    "zhTW": "甘草包",
+    "zh-CN": "甘草包",
+    "en": "Licorice Pouch",
+    "ja": "甘草の包み"
+   },
+   "blurb": {
+    "zhTW": "味道溫溫甜甜，總是在關鍵時刻幫忙救場。",
+    "zh-CN": "味道温温甜甜，总是在关键时刻帮忙救场。",
+    "en": "Mild and sweet, always there to save the day at the crucial moment.",
+    "ja": "ほんのり甘く、ここぞという時に場を救ってくれる。"
+   }
+  },
+  "mk_10": {
+   "name": {
+    "zhTW": "陳年濁酒",
+    "zh-CN": "陈年浊酒",
+    "en": "Aged Cloudy Wine",
+    "ja": "年代物の濁り酒"
+   },
+   "blurb": {
+    "zhTW": "倒滿兩碗之後，再大的煩惱看起來好像小了一半。",
+    "zh-CN": "倒满两碗之后，再大的烦恼看起来好像小了一半。",
+    "en": "Two full bowls in, and even your biggest worry looks about half the size.",
+    "ja": "二杯なみなみと注げば、どんな悩みも半分に見える気がする。"
+   }
+  },
+  "mk_11": {
+   "name": {
+    "zhTW": "竹編簡冊",
+    "zh-CN": "竹编简册",
+    "en": "Bamboo Book",
+    "ja": "竹簡の書"
+   },
+   "blurb": {
+    "zhTW": "寫錯字沒關係，只要小心別把繩子剪斷。",
+    "zh-CN": "写错字没关系，只要小心别把绳子剪断。",
+    "en": "Typos are no big deal. Just don't cut the cord.",
+    "ja": "書き損じても大丈夫。ただし綴じ紐は切らないように。"
+   }
+  },
+  "mk_12": {
+   "name": {
+    "zhTW": "松煙墨條",
+    "zh-CN": "松烟墨条",
+    "en": "Pine-Soot Ink",
+    "ja": "松煙墨"
+   },
+   "blurb": {
+    "zhTW": "磨起來越安靜，寫出來的字越有氣勢。",
+    "zh-CN": "磨起来越安静，写出来的字越有气势。",
+    "en": "The quieter you grind it, the bolder your brushwork.",
+    "ja": "静かに磨るほど、書く字に勢いが出る。"
+   }
+  },
+  "mk_13": {
+   "name": {
+    "zhTW": "油紙傘",
+    "zh-CN": "油纸伞",
+    "en": "Oil-Paper Umbrella",
+    "ja": "油紙傘"
+   },
+   "blurb": {
+    "zhTW": "晴天嫌占手，雨天瞬間成為全街最帥的裝備。",
+    "zh-CN": "晴天嫌占手，雨天瞬间成为全街最帅的装备。",
+    "en": "A nuisance on sunny days. In the rain, instantly the coolest gear on the street.",
+    "ja": "晴れの日は邪魔でも、雨が降れば町一番の格好いい装備。"
+   }
+  },
+  "mk_14": {
+   "name": {
+    "zhTW": "麻繩",
+    "zh-CN": "麻绳",
+    "en": "Hemp Rope",
+    "ja": "麻縄"
+   },
+   "blurb": {
+    "zhTW": "看起來不起眼，卻是打包與救火的萬能好幫手。",
+    "zh-CN": "看起来不起眼，却是打包和救火的万能好帮手。",
+    "en": "Nothing to look at, but a jack-of-all-trades for packing and emergencies.",
+    "ja": "地味に見えて、荷造りにも急場しのぎにも役立つ万能選手。"
+   }
+  },
+  "mk_15": {
+   "name": {
+    "zhTW": "蜜餞果乾",
+    "zh-CN": "蜜饯果干",
+    "en": "Candied Fruit",
+    "ja": "果物の蜜漬け"
+   },
+   "blurb": {
+    "zhTW": "本來打算留到明天吃，結果眨眼就只剩袋底。",
+    "zh-CN": "本来打算留到明天吃，结果一眨眼就只剩袋底了。",
+    "en": "You meant to save it for tomorrow. Blink, and you're at the bottom of the bag.",
+    "ja": "明日のために取っておくはずが、気づけば袋の底だけ。"
+   }
+  },
+  "mk_16": {
+   "name": {
+    "zhTW": "烤胡餅",
+    "zh-CN": "烤胡饼",
+    "en": "Baked Flatbread",
+    "ja": "焼き胡餅"
+   },
+   "blurb": {
+    "zhTW": "剛出爐熱氣騰騰，邊走邊啃要小心燙到舌頭。",
+    "zh-CN": "刚出炉热气腾腾，边走边啃当心烫到舌头。",
+    "en": "Steaming from the oven. Eat it on the go, but mind your tongue.",
+    "ja": "焼きたて熱々。歩き食いは舌のやけどにご用心。"
+   }
+  },
+  "mk_17": {
+   "name": {
+    "zhTW": "陶製茶壺",
+    "zh-CN": "陶制茶壶",
+    "en": "Clay Teapot",
+    "ja": "陶の茶壺"
+   },
+   "blurb": {
+    "zhTW": "胖嘟嘟的肚子，裝滿的都是午後的悠閒。",
+    "zh-CN": "胖嘟嘟的肚子，装满的都是午后的悠闲。",
+    "en": "That chubby belly is full of lazy afternoons.",
+    "ja": "ぽってりしたお腹に詰まっているのは、午後ののんびり。"
+   }
+  },
+  "mk_18": {
+   "name": {
+    "zhTW": "銅錢串",
+    "zh-CN": "铜钱串",
+    "en": "String of Coins",
+    "ja": "銭さし"
+   },
+   "blurb": {
+    "zhTW": "串在一起叮叮噹噹，聽起來特別令人安心。",
+    "zh-CN": "串在一起叮叮当当，听着特别让人安心。",
+    "en": "Strung together and jingling, a wonderfully reassuring sound.",
+    "ja": "束ねた銭がじゃらじゃら鳴ると、なんとも安心する。"
+   }
+  },
+  "mk_19": {
+   "name": {
+    "zhTW": "香囊",
+    "zh-CN": "香囊",
+    "en": "Scent Sachet",
+    "ja": "匂い袋"
+   },
+   "blurb": {
+    "zhTW": "小小一隻掛腰間，既能提神也能讓衣裳香香的。",
+    "zh-CN": "小小一只挂在腰间，既能提神又能让衣裳香喷喷。",
+    "en": "A tiny thing at your waist that perks you up and keeps your robes smelling sweet.",
+    "ja": "腰に下げる小さな袋。気分はすっきり、衣はいい香り。"
+   }
+  },
+  "mk_20": {
+   "name": {
+    "zhTW": "木算盤",
+    "zh-CN": "木算盘",
+    "en": "Wood Abacus",
+    "ja": "木の算盤"
+   },
+   "blurb": {
+    "zhTW": "算珠撥得劈啪響，瞬間讓自己看起來像專業掌櫃。",
+    "zh-CN": "算珠拨得噼啪响，瞬间让自己看起来像专业掌柜。",
+    "en": "Clack those beads and you instantly look like a seasoned shopkeeper.",
+    "ja": "珠をパチパチ弾けば、たちまち熟練の番頭に見える。"
+   }
+  },
+  "mk_21": {
+   "name": {
+    "zhTW": "草帽",
+    "zh-CN": "草帽",
+    "en": "Straw Hat",
+    "ja": "麦わら帽子"
+   },
+   "blurb": {
+    "zhTW": "擋太陽超好用，風大時順便能訓練奔跑速度。",
+    "zh-CN": "挡太阳超好用，风大时顺便还能练练跑步速度。",
+    "en": "Great against the sun. On windy days, doubles as sprint training.",
+    "ja": "日よけに最高。風の強い日は、ついでに駆け足の鍛錬にもなる。"
+   }
+  },
+  "mk_22": {
+   "name": {
+    "zhTW": "燈油罐",
+    "zh-CN": "灯油罐",
+    "en": "Lamp Oil Jar",
+    "ja": "灯油の壺"
+   },
+   "blurb": {
+    "zhTW": "熬夜整理帳冊或看書的最後防線。",
+    "zh-CN": "熬夜整理账册或看书的最后防线。",
+    "en": "The last line of defense for late nights with ledgers or books.",
+    "ja": "帳簿整理や読書で夜更かしする時の最後の砦。"
+   }
+  },
+  "mk_23": {
+   "name": {
+    "zhTW": "毛筆",
+    "zh-CN": "毛笔",
+    "en": "Writing Brush",
+    "ja": "筆"
+   },
+   "blurb": {
+    "zhTW": "好不好寫先看手穩不穩，筆尖自己可不背鍋。",
+    "zh-CN": "好不好写先看手稳不稳，笔尖可不背这个锅。",
+    "en": "Bad handwriting? Check your grip first. Don't blame the bristles.",
+    "ja": "字の出来はまず手元次第。穂先のせいにしないこと。"
+   }
+  },
+  "mk_24": {
+   "name": {
+    "zhTW": "布巾",
+    "zh-CN": "布巾",
+    "en": "Cloth Towel",
+    "ja": "手ぬぐい"
+   },
+   "blurb": {
+    "zhTW": "擦汗擦桌擦茶水，生活圈裡最忠實的無名英雄。",
+    "zh-CN": "擦汗擦桌擦茶水，生活圈里最忠实的无名英雄。",
+    "en": "Sweat, tables, spilled tea: the most loyal unsung hero of daily life.",
+    "ja": "汗も机もこぼれた茶も拭く、暮らしで一番忠実な陰の功労者。"
+   }
+  }
+ }
+}

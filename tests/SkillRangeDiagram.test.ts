@@ -32,7 +32,7 @@ function general(id: string, faction: Faction, cha: number): GeneralUnit {
 }
 
 /** 把示範盤面搬成真的戰場 */
-function exampleBattle(): { ctrl: BattleController; units: Map<string, TroopUnit> } {
+function exampleBattle(ally = TroopType.Infantry): { ctrl: BattleController; units: Map<string, TroopUnit> } {
     services().initialize();
     services().session.setRandomSource(() => 0);
     seedUltimateDataForHeadless(ULTIMATES, {});
@@ -43,7 +43,7 @@ function exampleBattle(): { ctrl: BattleController; units: Map<string, TroopUnit
     ctrl.state.enemyGeneral!.vitality = ctrl.state.enemyGeneral!.maxVitality;
     const units = new Map<string, TroopUnit>();
     const add = (id: string, faction: Faction, lane: number, depth: number, attack: number): TroopUnit => {
-        const u = new TroopUnit(id, TroopType.Infantry, faction, { hp: 1000, attack, defense: 0, moveRange: 0, attackRange: 1 });
+        const u = new TroopUnit(id, faction === Faction.Player ? ally : TroopType.Infantry, faction, { hp: 1000, attack, defense: 0, moveRange: 0, attackRange: 1 });
         u.moveTo(lane, depth);
         ctrl.state.addUnit(u);
         units.set(id, u);
@@ -105,7 +105,8 @@ export function createSkillRangeDiagramSuite(): TestSuite {
 
     for (const [id, range] of Object.entries(OUGI_RANGES)) {
         suite.test(`${id}：宣告的對象＝實際施放影響到的部隊`, () => {
-            const { ctrl, units } = exampleBattle();
+            // 坐斷東南的圖畫的是弓兵射擊
+            const { ctrl, units } = exampleBattle(id === 'ult-sun-quan-2' ? TroopType.Archer : undefined);
             const buffs = services().buff;
             const shot = (u: TroopUnit): string => JSON.stringify([
                 u.currentHp, u.shield, u.lane, u.depth, u.faction, u.morale,
@@ -121,7 +122,7 @@ export function createSkillRangeDiagramSuite(): TestSuite {
             const flagged = TEAM_FLAG[id];
             if (id in TEAM_FLAG) assert.isTrue(flagged(ctrl), '全隊效果應生效');
             if (id in TEAM_ONLY) assert.isTrue(TEAM_ONLY[id](ctrl), '整隊加成應生效');
-            const declared = roles.filter((r) => !(id in TEAM_ONLY && r.pick !== 'minions') && !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
+            const declared = roles.filter((r) => !(id in TEAM_ONLY && r.pick !== 'minions' && r.pick !== 'nearest-foe') && !(id in TEAM_FLAG && (r.pick === 'foe-general' || (r.pick === 'allies' && id !== 'ult-guo-jia-1'))))
                 .flatMap((r) => ougiRoleTargets(r).units.map((u) => u.id));
             const touched = Array.from(units).filter(([key, u]) => shot(u) !== before.get(key)).map(([key]) => key);
             // 自身附帶得到的好處不畫在圖上：張飛的震源、孫權搶來的護盾、曹植的閃避；昭烈仁政施放時主將本來就滿血

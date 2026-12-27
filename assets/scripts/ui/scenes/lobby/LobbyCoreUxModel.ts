@@ -69,7 +69,7 @@ export function lordsSourceOf(session: LordsSession, nameOf: (id: string) => str
     };
 }
 
-type DispatchSession = Pick<GameSession, 'dispatchState' | 'dispatchIdleGenerals' | 'queryJournal' | 'roster' | 'dispatchJobById' | 'settleDispatchJobs' | 'save'>;
+type DispatchSession = Pick<GameSession, 'dispatchState' | 'dispatchIdleGenerals' | 'queryJournal' | 'roster' | 'dispatchJobById' | 'settleDispatchJobs' | 'save' | 'dailyNews' | 'morningReport' | 'markDailyNewsRead' | 'markMorningReportRead'>;
 
 export function dailyDispatchHostOf(
     session: () => DispatchSession,
@@ -105,6 +105,15 @@ export function dailyDispatchHostOf(
             save();
         },
         claimRevenge: () => ctx.claimRevenge(),
+        seen: (news: readonly number[], night: boolean): void => {
+            const s = session();
+            const unread = news.filter((i) => s.dailyNews.news[i]?.read === false);
+            const morning = night && !s.morningReport.read;
+            if (unread.length === 0 && !morning) return;
+            if (unread.length > 0) s.markDailyNewsRead(unread);
+            if (morning) s.markMorningReportRead();
+            save();
+        },
         lookup: ctx.lookup,
         bringToFront: (node: Node) => ctx.bringToFront(node),
     };

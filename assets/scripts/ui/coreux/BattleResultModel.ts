@@ -25,6 +25,8 @@ export interface ResultHighlightInput { id: string; tag: string; line: string }
 export interface BattleResultInput {
     outcome: ResultOutcome;
     stars: number;
+    /** 星星下面一句：拿三星還差什麼；空字串不畫 */
+    starHint?: string;
     heroId: string | null;
     /** 主將或在場武將說的一句話 */
     talk: { name: string; line: string } | null;
@@ -54,6 +56,7 @@ export interface BattleResultView {
     mode: ResultMode;
     title: string;
     stars: boolean[];
+    starHint: string;
     heroId: string | null;
     talk: { name: string; line: string } | null;
     expHead: string;
@@ -134,6 +137,7 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
         outcome, mode,
         title: t(outcome === 'win' ? (win3 ? 'ui.bresult.title.win3' : 'ui.bresult.title.win.exclaim') : outcome === 'lose' ? 'ui.bresult.title.lose' : 'ui.bresult.title.draw'),
         stars: outcome === 'win' ? [stars >= 1, stars >= 2, stars >= 3] : [],
+        starHint: outcome === 'win' ? input.starHint ?? '' : '',
         heroId: input.heroId,
         // 主將說的話若與勝負矛盾（輸了卻說打完了）就不放
         talk: input.talk && !lineContradicts(outcome, input.talk.line) ? input.talk : null,

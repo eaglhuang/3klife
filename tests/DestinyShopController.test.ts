@@ -35,7 +35,10 @@ function hasName(node: SpecNode, name: string): boolean {
 function fakeDeps(credits: number, pullsToNext = 120) {
     const calls: string[] = [];
     let left = credits;
+    // 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
+    let clock = 0;
     const deps: DestinyShopDeps = {
+        now: () => (clock += 1000),
         credits: () => left,
         pullsToNext: () => pullsToNext,
         exchange: (_poolId, targetId) => {
@@ -96,6 +99,8 @@ export function createDestinyShopControllerSuite(): TestSuite {
         const poor = new DestinyShopController(fakeDeps(0).deps);
         poor.open('mentor-pool', '教官池', SSR);
         assert.isFalse(poor.getView().enabled.btnExchangeDestiny);
+        assert.equals('', poor.getView().texts.dshopCredits, '教官池天命值定案前不顯示');
+        poor.open('LIMITED_POOL', '限定池', SSR);
         assert.isTrue(poor.getView().texts.dshopCredits.startsWith('天命值：80/200'));
     });
 

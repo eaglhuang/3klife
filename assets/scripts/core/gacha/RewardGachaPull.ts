@@ -341,8 +341,8 @@ export class RewardGachaPort {
     }
 
     /** 池詳情：等階機率與 SSR 保底進度，與抽樣同一份資料（reward.pools）；查不到回 null */
-    public async view(legacyPoolId: string): Promise<RewardGachaPoolView | null> {
-        const rewardPoolId = this.rewardPoolOf(legacyPoolId);
+    public async view(legacyPoolId: string, currency?: string): Promise<RewardGachaPoolView | null> {
+        const rewardPoolId = this.rewardPoolOf(legacyPoolId, currency);
         if (!rewardPoolId) return null;
         const res = await this._api.query<RewardPoolsResult>('reward.pools', {});
         if (isApiFail(res)) return null;

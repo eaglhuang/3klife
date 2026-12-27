@@ -37,8 +37,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 920,
-        "height": 600,
+        "width": 1320,
+        "height": 860,
         "skinSlot": "quick.sortie.card.bg",
         "children": [
           {
@@ -46,23 +46,25 @@
             "name": "QuickSortieTitle",
             "id": "quickSortieTitle",
             "widget": {
-              "top": 20,
-              "left": 24,
-              "right": 24
+              "top": 28,
+              "left": 72,
+              "right": 72
             },
-            "height": 44,
+            "height": 64,
             "text": "",
-            "styleSlot": "quick.sortie.label.title"
+            "styleSlot": "quick.sortie.label.title",
+            "fontSize": 52,
+            "lineHeight": 62
           },
           {
             "type": "panel",
             "name": "QuickSortieBodyBox",
             "widget": {
-              "top": 80,
-              "left": 24,
-              "right": 24
+              "top": 108,
+              "left": 48,
+              "right": 48
             },
-            "height": 260,
+            "height": 370,
             "skinSlot": "quick.sortie.row.bg",
             "children": [
               {
@@ -70,13 +72,15 @@
                 "name": "QuickSortieBody",
                 "id": "quickSortieBody",
                 "widget": {
-                  "top": 12,
-                  "left": 16,
-                  "right": 16
+                  "top": 14,
+                  "left": 24,
+                  "right": 24
                 },
-                "height": 236,
+                "height": 342,
                 "text": "",
-                "styleSlot": "quick.sortie.label.body"
+                "styleSlot": "quick.sortie.label.body",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -85,24 +89,26 @@
             "name": "QuickSortieDetail",
             "id": "quickSortieDetail",
             "widget": {
-              "top": 356,
-              "left": 24,
-              "right": 24
+              "top": 490,
+              "left": 48,
+              "right": 48
             },
-            "height": 120,
+            "height": 174,
             "text": "",
-            "styleSlot": "quick.sortie.label.note"
+            "styleSlot": "quick.sortie.label.note",
+            "fontSize": 42,
+            "lineHeight": 50
           },
           {
             "type": "button",
             "name": "QuickSortieCommand",
             "id": "btnCommandBattle",
             "widget": {
-              "bottom": 28,
-              "left": 24
+              "bottom": 44,
+              "left": 72
             },
-            "height": 52,
-            "width": 260,
+            "height": 128,
+            "width": 370,
             "skinSlot": "quick.sortie.button.bg",
             "children": [
               {
@@ -110,13 +116,15 @@
                 "name": "QuickSortieCommandLabel",
                 "id": "commandBattleLabel",
                 "widget": {
-                  "top": 12,
-                  "left": 8,
-                  "right": 8
+                  "vCenter": true,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 28,
+                "height": 54,
                 "text": "",
-                "styleSlot": "quick.sortie.label.button"
+                "styleSlot": "quick.sortie.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -125,11 +133,11 @@
             "name": "QuickSortieQuick",
             "id": "btnQuickBattle",
             "widget": {
-              "bottom": 28,
+              "bottom": 44,
               "hCenter": true
             },
-            "height": 52,
-            "width": 260,
+            "height": 128,
+            "width": 370,
             "skinSlot": "quick.sortie.button.bg",
             "children": [
               {
@@ -137,13 +145,15 @@
                 "name": "QuickSortieQuickLabel",
                 "id": "quickBattleLabel",
                 "widget": {
-                  "top": 12,
-                  "left": 8,
-                  "right": 8
+                  "vCenter": true,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 28,
+                "height": 54,
                 "text": "",
-                "styleSlot": "quick.sortie.label.button"
+                "styleSlot": "quick.sortie.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -152,11 +162,11 @@
             "name": "QuickSortieCancel",
             "id": "btnSortieCancel",
             "widget": {
-              "bottom": 28,
-              "right": 24
+              "bottom": 44,
+              "right": 72
             },
-            "height": 52,
-            "width": 260,
+            "height": 128,
+            "width": 370,
             "skinSlot": "quick.sortie.button.bg",
             "children": [
               {
@@ -164,13 +174,15 @@
                 "name": "QuickSortieCancelLabel",
                 "id": "sortieCancelLabel",
                 "widget": {
-                  "top": 12,
-                  "left": 8,
-                  "right": 8
+                  "vCenter": true,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 28,
+                "height": 54,
                 "text": "",
-                "styleSlot": "quick.sortie.label.button"
+                "styleSlot": "quick.sortie.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -179,11 +191,11 @@
             "name": "QuickSortieReportClose",
             "id": "btnQuickReportClose",
             "widget": {
-              "bottom": 28,
+              "bottom": 44,
               "hCenter": true
             },
-            "height": 52,
-            "width": 380,
+            "height": 128,
+            "width": 520,
             "skinSlot": "quick.sortie.button.bg",
             "children": [
               {
@@ -191,13 +203,15 @@
                 "name": "QuickSortieReportCloseLabel",
                 "id": "quickReportCloseLabel",
                 "widget": {
-                  "top": 12,
-                  "left": 8,
-                  "right": 8
+                  "vCenter": true,
+                  "left": 16,
+                  "right": 16
                 },
-                "height": 28,
+                "height": 54,
                 "text": "",
-                "styleSlot": "quick.sortie.label.button"
+                "styleSlot": "quick.sortie.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           }

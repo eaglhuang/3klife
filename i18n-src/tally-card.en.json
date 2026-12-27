@@ -1,0 +1,8 @@
+{
+  "ui.tally.kit.unowned": "Unowned",
+  "ui.tally.match.recommended": "Best",
+  "ui.tally.kit.locked": "Locked",
+  "ui.tally.match.advantage": "Edge",
+  "ui.tally.match.disadvantage": "Weak",
+  "ui.tally.kit.deployed": "Fielded"
+}

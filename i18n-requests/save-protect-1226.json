@@ -1,0 +1,12 @@
+{
+  "task": "save-protect-1226",
+  "requests": [
+    {
+      "key": "ui.save_paused.other_tab",
+      "zhTW": "另一個分頁有較新的進度，請重新整理",
+      "screen": "save-paused-hint",
+      "maxWidth": 36,
+      "note": "同一台開兩個分頁時，舊分頁停止自動存檔的常駐一行提示。"
+    }
+  ]
+}

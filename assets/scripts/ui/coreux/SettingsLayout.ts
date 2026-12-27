@@ -34,6 +34,8 @@ export interface SettingsConfirmView {
     status: string;
     busy: boolean;
     /** 不能做的時候只留說明與關閉 */
+    /** 第二次確認（按鈕左右對調） */
+    again?: boolean;
     messageOnly: boolean;
 }
 
@@ -213,7 +215,9 @@ export function settingsConfirmScreen(width: number, height: number, v: Settings
         return { frame: f, items: out };
     }
     const bw = (iw - (p ? 10 : 20)) / 2;
-    out.push({ k: 'button', name: 'Cancel', action: 'back', style: 'gold', label: t('ui.cancel'), size, disabled: v.busy, x: ix, y: at, w: bw, h: btnH });
-    out.push({ k: 'button', name: 'Ok', action: 'ok', style: 'danger', label: v.ok, size: p ? 16 : 36, disabled: v.busy, x: ix + iw - bw, y: at, w: bw, h: btnH });
+    // 二次確認左右對調：原地連點兩下會落在取消
+    const right = ix + iw - bw;
+    out.push({ k: 'button', name: 'Cancel', action: 'back', style: 'gold', label: t('ui.cancel'), size, disabled: v.busy, x: v.again ? right : ix, y: at, w: bw, h: btnH });
+    out.push({ k: 'button', name: 'Ok', action: 'ok', style: 'danger', label: v.ok, size: p ? 16 : 36, disabled: v.busy, x: v.again ? ix : right, y: at, w: bw, h: btnH });
     return { frame: f, items: out };
 }

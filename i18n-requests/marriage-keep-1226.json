@@ -1,0 +1,19 @@
+{
+  "task": "marriage-keep-1226",
+  "requests": [
+    {
+      "key": "ui.marriage.voided",
+      "zhTW": "{0}已不在議親之列，這門提親作罷。",
+      "screen": "marriage-proposal",
+      "maxWidth": 24,
+      "note": "提親對象過世或已成家時的提示；{0}＝對象名"
+    },
+    {
+      "key": "ui.marriage.spouse_full",
+      "zhTW": "配偶名額已滿，只能婉拒。",
+      "screen": "marriage-proposal",
+      "maxWidth": 18,
+      "note": "應允鈕變灰時的原因"
+    }
+  ]
+}

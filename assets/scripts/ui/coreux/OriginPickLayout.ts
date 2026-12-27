@@ -183,7 +183,8 @@ function originStep(f: UxFrame, out: UxItem[], v: OriginPickView, t: OriginPickT
         if (d.id === localId) {
             const tsz = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
             const tw = Math.ceil(uxTextWidth(t('ui.origin.flow.local'), tsz)) + (p ? 6 : 14);
-            const tg = { x: x + tileW - tw - 2, y: y + 2, w: tw, h: Math.round(tsz * 1.3) };
+            // Portrait tiles are too narrow for the tag beside the name: it hangs over the top edge
+            const tg = { x: x + tileW - tw - 2, y: y + (p ? -gap : 2), w: tw, h: Math.round(tsz * 1.3) };
             out.push({ k: 'box', style: 'tag', ...tg });
             out.push({ k: 'text', text: t('ui.origin.flow.local'), size: tsz, bold: true, color: 'cream', align: 'center', ...tg });
         }

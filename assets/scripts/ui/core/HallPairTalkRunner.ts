@@ -11,6 +11,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { AVATAR_TALK_HOLD_SEC } from '../../core/systems/AvatarTalk';
 import { nearbyPairIds, parseHallPairBook, pickHallPairTalk, type HallPairBook, type HallPairPoint } from '../../core/systems/HallPairTalk';
+import { isAdultId } from '../../core/systems/AdultGate';
 import { showAvatarBubbleText } from './AvatarTalkBubble';
 
 const HALL_PAIR_TALK_PATH = 'data/hall-map/hall-pair-talk';
@@ -42,7 +43,7 @@ export function tryHallPairTalk(crowd: HallPairCrowd): boolean {
     const svc = services().dialogue.pairDialogueSource(() => services().i18n.currentLocale);
     void svc.ensure();
     const pick = pickHallPairTalk({
-        pairs: nearbyPairIds(crowd.nearbyPoints(), _book.minDistance),
+        pairs: nearbyPairIds(crowd.nearbyPoints(), _book.minDistance).filter(([a, b]) => isAdultId(a) && isAdultId(b)),
         book: _book,
         relationOf: (a, b) => svc.relationOf(a, b),
         friendshipOf: (a, b) => FriendshipService.getInstance().getPair(a, b),

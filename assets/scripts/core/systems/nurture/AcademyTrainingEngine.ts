@@ -121,6 +121,7 @@ import {
     ACADEMY_STAT_TOTAL_CAP,
     ACADEMY_TACTIC_SLOTS,
     ACADEMY_TRAIT_SLOTS,
+    parseAcademyTraitSwap,
     ACADEMY_TOTAL_TURNS,
     ACADEMY_YEAR_TURNS,
     isAcademyYearEnd,
@@ -1603,9 +1604,53 @@ function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: number, 
     });
 }
 
-function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefined, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
+/**
+ * 弱冠禮選定戰法：有空格直接領悟；戰法格滿時掛到既有的換法待決（opportunityPending），
+ * 由玩家選換掉哪一招或保留原招（resolveOpportunityReplace 依紀事認出是弱冠禮），紀事照實寫。
+ */
+function takeRiteTactic(state: AcademyStateSnapshot, tacticId: string): void {
+    const full = state.learnedTactics.length >= ACADEMY_TACTIC_SLOTS && state.learnedTactics.indexOf(tacticId) < 0;
+    const entry = (desc: 'coming_of_age_tactic' | 'coming_of_age_tactic_full', highlightScore: number): void => {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(desc), descArgs: [tacticId], highlightScore });
+    };
+    if (!full) {
+        if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(tacticId);
+        entry('coming_of_age_tactic', 2);
+        return;
+    }
+    // 待決欄位只放得下一筆：更早的季初機緣還沒回答時，以這次親手選的為準，舊的照實記為放棄
+    const older = state.opportunityPending;
+    if (older) {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'OPPORTUNITY_MISSED', title: academyChronicleTitleKey('OPPORTUNITY_MISSED'), description: academyChronicleDescKey('opportunity_missed'), descArgs: [older.candidateId], highlightScore: 0 });
+    }
+    state.opportunityPending = { candidateId: tacticId, currentTactics: [...state.learnedTactics] };
+    entry('coming_of_age_tactic_full', 0);
+}
+
+/** 弱冠禮門風特質：有空格直接承襲；格滿時依玩家選擇換掉一個（replaceTraitId），沒指定就照實記未承襲 */
+function takeRiteTrait(state: AcademyStateSnapshot, traitId: string, replaceTraitId?: string): void {
+    const owned = state.learnedTraits.indexOf(traitId) >= 0;
+    const full = !owned && state.learnedTraits.length >= ACADEMY_TRAIT_SLOTS;
+    let desc: 'coming_of_age_trait' | 'coming_of_age_trait_full' | 'coming_of_age_trait_swapped' = full ? 'coming_of_age_trait_full' : 'coming_of_age_trait';
+    const descArgs = [traitId];
+    if (replaceTraitId !== undefined) {
+        const index = state.learnedTraits.indexOf(replaceTraitId);
+        if (!full || index < 0) throw new AcademyActionError(`不能用 ${traitId} 換下 ${replaceTraitId}`);
+        state.learnedTraits = state.learnedTraits.map((id, i) => (i === index ? traitId : id));
+        desc = 'coming_of_age_trait_swapped';
+        descArgs.push(replaceTraitId);
+    } else if (!owned && !full) {
+        state.learnedTraits.push(traitId);
+    }
+    state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(desc), descArgs, highlightScore: desc === 'coming_of_age_trait_full' ? 0 : 2 });
+}
+
+function resolveInterrupt(state: AcademyStateSnapshot, selected: string | undefined, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     const kind = state.pendingInterrupt;
     if (!kind) throw new AcademyActionError('目前沒有待處理的打斷點');
+    const swap = kind === 'COMING_OF_AGE' && selected ? parseAcademyTraitSwap(selected) : null;
+    const optionId = swap ? swap.traitId : selected;
+    if (swap && !isLegacyTraitSeed(state, swap.traitId)) throw new AcademyActionError(`${swap.traitId} 不是門風特質，不能換特質`);
     if (!optionId || state.interruptOptions.indexOf(optionId) < 0) {
         throw new AcademyActionError(`選項 ${optionId} 不在 ${kind} 的候選中`);
     }
@@ -1615,13 +1660,11 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints, 'midterm');
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.turn, rng);
     } else if (kind === 'COMING_OF_AGE' && isLegacyTraitSeed(state, optionId)) {
-        if (state.learnedTraits.length < ACADEMY_TRAIT_SLOTS && state.learnedTraits.indexOf(optionId) < 0) state.learnedTraits.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_trait'), descArgs: [optionId], highlightScore: 2 });
+        takeRiteTrait(state, optionId, swap?.replaceTraitId);
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'COMING_OF_AGE') {
-        if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_tactic'), descArgs: [optionId], highlightScore: 2 });
+        takeRiteTactic(state, optionId);
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'GRADUATION') {

@@ -63,10 +63,15 @@ export async function dressDestinyShopPortrait(binder: UITemplateBinder, shop: D
         if (box) paintPortraitBox(box);
     }
 
-    const { ratio, lines } = shop.progress();
+    const { ratio, lines, hidden } = shop.progress();
     binder.setTexts({ dshopCredits: lines[0], DshopQuota: lines[1] });
+    const quota = get('DshopQuotaBox');
+    if (quota) quota.active = !hidden;
     const bar = get('DshopBar');
-    if (bar) PremiumProgressBar.attach(bar, { ratio, width: 900, height: 48 });
+    if (bar) {
+        bar.active = !hidden;
+        if (!hidden) PremiumProgressBar.attach(bar, { ratio, width: 900, height: 48 });
+    }
 
     const id = shop.targetId;
     await Promise.all([

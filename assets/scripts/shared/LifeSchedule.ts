@@ -17,6 +17,7 @@ const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
 
 export const SCHEDULE_PERIODS: readonly SchedulePeriod[] = ['morning', 'noon', 'afternoon', 'evening', 'night'];
 export const HOME_PLACE = 'home_lord_mansion';
+import { isAdultAge } from '../core/systems/AdultGate';
 /** 未滿此齡不喝酒、不出征、不打工 */
 export const ADULT_AGE = 16;
 /** 未滿此齡是幼兒：只在家或跟著長輩 */
@@ -761,6 +762,8 @@ export const formulaScheduleProvider: SyncScheduleProvider = {
             for (let d = day - 6; d < day; d++) taken.add(signature(history.filter((x) => x.day === d)));
             let result = planDay(input, day, history, 0);
             for (let salt = 1; salt <= 8 && taken.has(signature(result.slots)); salt++) result = planDay(input, day, history, salt);
+            // 作息裡的喝酒只給滿 18（ADULT_AGE 16 是童年作息的界線，和喝酒分開）
+            if (!isAdultAge(input.subject.age)) result.slots = result.slots.map((x) => (x.activity.startsWith('drink') ? { ...x, locationId: 'mkt_teahouse', activity: 'tea_and_chat' } : x));
             settleEncounters(input, result.slots, log, out.encounters);
             for (const x of result.slots) x.whyKey = whyKeyOf(input, x);
             history.push(...result.slots);

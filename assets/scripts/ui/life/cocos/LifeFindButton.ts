@@ -27,6 +27,8 @@ export interface LifeFindButtonHandle {
     /** 移到同層最上面（蓋在開著的頁面上） */
     toFront(): void;
     relayout(w: number, h: number, avoid?: Rect[]): void;
+    /** 固定放在指定矩形（頁面頂列）；null＝回到右下角自動避讓 */
+    pin(rect: Rect | null): void;
     destroy(): void;
 }
 
@@ -78,12 +80,13 @@ export class LifeFindButton {
         let avoid: Rect[] = opts.avoid ?? [];
         let visible = true;
         const reserve = opts.bottomReserve ?? 0;
+        let pinned: Rect | null = null;
 
         const relayout = (nw: number, nh: number, nextAvoid?: Rect[]): void => {
             if (nextAvoid) avoid = nextAvoid;
             if (!node.isValid) return;
             const bottomStrip: Rect[] = reserve > 0 ? [{ x: -nw / 2, y: -nh / 2, w: nw, h: nh * reserve }] : [];
-            const box = layoutFindButton(nw, nh, [...avoid, ...bottomStrip]);
+            const box = pinned ? { ...pinned, fits: true } : layoutFindButton(nw, nh, [...avoid, ...bottomStrip]);
             placeBox(node, box.x, box.y, box.w, box.h);
             placeBox(art, 0, 0, box.w, box.h);
             drawFindPill(g, box.w, box.h);
@@ -118,6 +121,10 @@ export class LifeFindButton {
                 w = nw;
                 h = nh;
                 relayout(nw, nh, nextAvoid);
+            },
+            pin(rect: Rect | null): void {
+                pinned = rect;
+                relayout(w, h);
             },
             destroy(): void {
                 if (node.isValid) node.destroy();

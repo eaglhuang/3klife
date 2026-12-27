@@ -1,0 +1,19 @@
+{
+  "task": "life-market-1224",
+  "requests": [
+    {
+      "key": "life.market.collector_visit",
+      "zhTW": "有人上門求作品",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "季末收藏家買走一件高價成品時的提示（系統提示，非人物台詞）。"
+    },
+    {
+      "key": "life.market.consign_sold",
+      "zhTW": "寄售成交：入府庫 {0}、你得 {1}",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "玩家寄售賣出的提示與掛單看板摘要；{0} 府庫實收黃金，{1} 玩家分得黃金。"
+    }
+  ]
+}

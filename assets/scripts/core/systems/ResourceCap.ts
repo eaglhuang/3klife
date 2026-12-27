@@ -9,6 +9,8 @@
  * Unity 對照：像 Clamp 一個 ScriptableObject 的 Min/Max 欄位，再由 UI 決定要不要跳警示。
  */
 
+import { clampTerritoryLevel } from './TerritoryUpgrade';
+
 export type BaseResourceKey = 'food' | 'gold' | 'troops' | 'fame';
 
 export const BASE_RESOURCE_CAPS: Readonly<Record<BaseResourceKey, number>> = Object.freeze({
@@ -34,6 +36,16 @@ export const GOLD_CAP_PER_GOVERNOR_LEVEL = 2500;
 export function goldCapOfLevel(territoryLevel: number): number {
     const level = Number.isFinite(territoryLevel) && territoryLevel >= 1 ? Math.floor(territoryLevel) : 1;
     return BASE_RESOURCE_CAPS.gold + GOLD_CAP_PER_GOVERNOR_LEVEL * (level - 1);
+}
+
+/**
+ * 城市兵源上限隨太守府等級提高：基礎 3000，每升一級 +300（Lv5＝4200）。
+ * 等級小於 1 或非有限數視為 1 級，超過最高級照最高級算。
+ */
+export const TROOP_CAP_PER_GOVERNOR_LEVEL = 300;
+
+export function troopCapOfLevel(territoryLevel: number): number {
+    return BASE_RESOURCE_CAPS.troops + TROOP_CAP_PER_GOVERNOR_LEVEL * (clampTerritoryLevel(territoryLevel) - 1);
 }
 
 /** 夾制到 [0, 上限]；非有限數視為 0。 */

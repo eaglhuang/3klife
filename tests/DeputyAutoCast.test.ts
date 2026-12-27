@@ -1,4 +1,8 @@
 // 副將依個性自動施放時機（PROG-2-12597）
+import * as fs from 'fs';
+import * as path from 'path';
+import { CastJuiceFx } from '../assets/scripts/battle/views/CastJuiceFx';
+import { BattleUIBridge } from '../assets/scripts/battle/views/BattleUIBridge';
 import { TestSuite, assert } from './TestRunner';
 import { ultimateCutinGeneralId, stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
 import { batchedFrontInsertIndex, nextCastBatchId, type CastBatchMark } from '../assets/scripts/battle/shared/CastBatchOrder';
@@ -152,5 +156,41 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.contains(ctrl, 'if (result.blockedReason === \'vitality-restricted\') entry.vitalityNoticed = true;');
         assert.contains(ctrl, 'if (!target) return \'no-target\';');
     });
+    suite.test('副將開場招等戰場畫面打開才放，之後的刷新照常檢查；離場後重新關上', () => {
+        const bridge = Object.create(BattleUIBridge.prototype) as any;
+        let runs = 0;
+        bridge.ctx = { ctrl: { runDeputyAutoCast: () => { runs += 1; return 0; } } };
+        bridge._deputyCastOpen = false;
+        bridge.openDeputyAutoCast();
+        assert.equals(1, runs, '畫面打開時放一次');
+        bridge.openDeputyAutoCast();
+        assert.equals(1, runs, '重複打開不重放');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        assert.isTrue(src.includes('if (this._deputyCastOpen) c.ctrl?.runDeputyAutoCast();'), '底排同步時要先看畫面開了沒');
+        assert.isTrue(/hudVeil\.show\(0\);\s+this\._deputyCastOpen = false;/.test(src), '離場要關上');
+        const scene = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
+        assert.isTrue(scene.indexOf('subscribeEvents({') < scene.indexOf('openDeputyAutoCast()'), '要排在訂閱事件之後');
+    });
+
+    suite.test('連放：下一招特寫開始前先收掉上一招的大字與壓暗', () => {
+        const fx = new CastJuiceFx(() => null, () => 0) as any;
+        const node = () => ({ active: true, isValid: true });
+        fx.slamNode = node(); fx.dimNode = node(); fx.slamT = 0.1; fx.dimT = 0.1;
+        fx.clearUlt();
+        assert.isFalse(fx.active, '兩段演出都停');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        const at = src.indexOf('clearCastWords?.()');
+        assert.isTrue(at > 0 && at < src.indexOf('this.ultCutin.play(generalId'), '要在播特寫之前收');
+    });
+
+    suite.test('奧義落點：攻擊類落對方，輔助類落自己（直拿鏡頭跟著這一側）', () => {
+        const bridge = Object.create(BattleUIBridge.prototype) as any;
+        bridge._castProfileOf = (id: string) => (id === 'heal' ? 'support' : 'area');
+        assert.equals('enemy', String(bridge._ultLandingSide('player', 'hit')));
+        assert.equals('player', String(bridge._ultLandingSide('enemy', 'hit')));
+        assert.equals('player', String(bridge._ultLandingSide('player', 'heal')));
+        assert.equals('enemy', String(bridge._ultLandingSide('player', undefined)));
+    });
+
     return suite;
 }

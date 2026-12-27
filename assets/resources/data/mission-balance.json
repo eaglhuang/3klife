@@ -261,10 +261,15 @@
     "tagStep": 0.04,
     "tagCap": 0.08,
     "affinityMax": 0.05,
-    "volunteerBonus": 0.5,
+    "volunteerBonus": 0.1,
     "finalMin": 0.05,
     "finalMax": 0.95,
-    "finalMaxVolunteer": 1
+    "finalMaxVolunteer": 0.95
+  },
+  "volunteer": {
+    "thresholds": { "lea": 85, "str": 85, "cha": 78, "pol": 74, "int": 76 },
+    "perGeneralPerSeason": 1,
+    "perSeason": 3
   },
   "penalty": {
     "harmTiers": [

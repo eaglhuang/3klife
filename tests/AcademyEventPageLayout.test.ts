@@ -145,5 +145,30 @@ export function createAcademyEventPageSuite(): TestSuite {
         }
     });
 
+    suite.test('橫拿兩選項（校內／季事件）：左學生右內容與鈕、在安全區內、不相疊、鈕≥44、字≥16', () => {
+        const [w, h] = [812, 375];
+        const ins = { left: 44, right: 44, top: 0, bottom: 34 };
+        for (const design of [1, 1080 / h]) for (const view of [base, { ...base, mode: 'direct' as const, hint: '', confirmLabel: '', scene: LONG }]) {
+            const tag = `${view.mode}*${design.toFixed(2)}`;
+            const r = academyEventPageLayout(w * design, h * design, view, { left: ins.left * design, right: ins.right * design, top: 0, bottom: ins.bottom * design });
+            const k = r.frame.scale / design;
+            const bs = buttons(r.items);
+            assert.equals(view.mode === 'pick' ? 'opt0,opt1,confirm' : 'opt0,opt1', bs.map((b) => b.action).join(','), tag);
+            const img = r.items.find((i) => i.k === 'image' && i.path.indexOf('students') >= 0)!;
+            assert.isTrue(img.h * k >= 150, `${tag} 學生立繪太小 ${img.h * k}`);
+            bs.forEach((b, i) => {
+                assert.isTrue(b.x >= img.x + img.w, `${tag} 鈕應在學生右邊`);
+                assert.isTrue(b.x * k >= ins.left && (b.x + b.w) * k <= w - ins.right + 0.01 && (b.y + b.h) * k <= h - ins.bottom + 0.01, `${tag} 出安全區`);
+                assert.isTrue(b.h * k >= 44 && b.w * k >= 44, `${tag} 鈕太小`);
+                assert.isTrue(b.size! * k >= 16, `${tag} 字 ${b.size! * k}`);
+                for (const c of bs.slice(i + 1)) assert.isFalse(overlap(b, c), `${tag} 兩鈕相疊`);
+            });
+            for (const t of r.items) if (t.k === 'text') {
+                assert.isTrue(t.size * k >= 16, `${tag} 內文 ${t.text} ${t.size * k}`);
+                for (const b of bs) assert.isFalse(overlap(t, b), `${tag} 文字壓到按鈕`);
+            }
+        }
+    });
+
     return suite;
 }

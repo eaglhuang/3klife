@@ -452,6 +452,10 @@ export type LifeSkillsSave = Record<string, Record<string, number> | LifeWorksSn
 
 /** 生活層 id（zhang_fei）→ 正式名冊 id（zhang-fei）；舊版練習入口會寫生活層 id，載入時併回正式 id */
 export function realGeneralKeyOf(key: string): string {
+    // 正式 id 本身就含底線（生成配偶、開局小苗與其子嗣）：不改寫
+    if (/spouse_gen_|child_/.test(key)) return key;
+    // 之前被誤改成連字號存檔的鍵，還原回正式 id
+    if (/^spouse-gen-|^child-starter-seedling$/.test(key)) return key.replace(/-/g, '_');
     return key.includes('_') ? key.replace(/_/g, '-') : key;
 }
 
@@ -479,7 +483,8 @@ export function splitLifeSkillsSave(saved?: LifeSkillsSave): { exp: Record<strin
             else if (k === PRACTICE_QUOTA_SAVE_KEY) quota = normalizePracticeQuota(saved[k]);
             else {
                 const key = realGeneralKeyOf(k);
-                if (key === k) {
+                // 只有生活層寫法（含底線且被改寫）是「種子之上的額外練習」；其餘含還原鍵都是絕對值
+                if (key === k || !k.includes('_')) {
                     exp[key] ??= {};
                     addExpRecords(exp[key], saved[k] as Record<string, unknown>);
                 } else {

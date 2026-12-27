@@ -4,6 +4,7 @@
  * Unity 對照：EditMode Test 直接驗證純函式。
  */
 import { assert, TestSuite } from './TestRunner';
+import { generalRankTitle } from '../assets/scripts/core/systems/GeneralRankProgress';
 import { TerrainType, TroopType } from '../assets/scripts/core/config/Constants';
 import {
     applyBattleFame,
@@ -40,7 +41,10 @@ export function createInBattleAscensionSuite(): TestSuite {
         assert.equals(325, event!.currentTotalFame);
         assert.equals(35, event!.fameDelta);
         assert.equals(2, event!.newRank);
-        assert.equals('偏將軍', event!.newRankTitle);
+        assert.isFalse('newRankTitle' in event!);
+        assert.equals('偏將軍', generalRankTitle(event!.newRank));
+        assert.equals('Lt. General', generalRankTitle(event!.newRank, () => 'Lt. General'));
+        assert.equals('偏將軍', generalRankTitle(event!.newRank, (key) => key));
         assert.isTrue(mergeAscendSurges(event!.surges).moraleToMax);
     });
 

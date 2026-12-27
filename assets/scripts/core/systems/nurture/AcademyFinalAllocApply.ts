@@ -7,6 +7,7 @@
  * - 奧義：固有技能升級不在這裡改技能持有，回傳 innateUpgradeSkillId 交給呼叫端走 skill.upgrade；
  *         專屬技能把對應 ultimateSlots 設為已解鎖（已解鎖就不重給）
  */
+import { tacticLabelOrUnnamed } from '../TacticFallbackName';
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import { syncGrownStatsToDetailSources } from './AcademyGraduation';
 import type { AcademyGrade } from './AcademyGraduation';
@@ -142,5 +143,5 @@ export function finalAllocSkillName(id: string, nameOf: (id: string) => string |
     if (own) return own;
     const key = `battle.skill_name.${id}`;
     const text = lookup(key);
-    return text && text !== key ? text : id;
+    return text && text !== key ? text : tacticLabelOrUnnamed(id);
 }

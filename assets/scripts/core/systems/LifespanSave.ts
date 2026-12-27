@@ -3,14 +3,14 @@
  * LifespanSave — 領地治理（指派、領地、日誌）的讀檔校正（純邏輯，不依賴 cc）。
  *
  * - 讀檔時不合法的條目直接丟棄，不讓壞資料進入遊戲；沒有這些欄位的舊檔回到預設值。
- * - 日誌條目用 appendJournalEntry 逐筆驗證，與寫入時的規則完全一致。
+ * - 日誌條目用 collectJournalEntries 逐筆驗證，與寫入時的規則完全一致。
  *
  * Unity 對照：像 JsonUtility 讀檔後的 OnValidate，壞欄位丟掉、其餘照常載入。
  */
 import { isDomesticTaskId } from './DomesticTasks';
 import { GovernanceAssignment } from './GovernanceAssignment';
 import { KeepTerritory } from './HereditaryKeep';
-import { appendJournalEntry, createEmptyJournal, JournalEntry } from './JournalLog';
+import { collectJournalEntries, JournalEntry, JournalEntryInput } from './JournalLog';
 import { TERRITORY_MAX_LEVEL } from './TerritoryUpgrade';
 import { appendFarewellLetter, FarewellLetter, FarewellTier } from './FarewellLetterInbox';
 import { EMPTY_LOGIN_STREAK, LoginStreakState } from './LoginStreak';
@@ -107,11 +107,5 @@ export function normalizeKeepTerritories(raw: unknown): KeepTerritory[] {
 /** 日誌條目：逐筆套用寫入時的驗證規則，不合法或 ID 重複的條目丟棄。 */
 export function normalizeJournalEntries(raw: unknown): JournalEntry[] {
     if (!Array.isArray(raw)) return [];
-    let state = createEmptyJournal();
-    for (const item of raw) {
-        if (!isRecord(item)) continue;
-        const result = appendJournalEntry(state, item as unknown as Parameters<typeof appendJournalEntry>[1]);
-        if (result.ok) state = result.state;
-    }
-    return state.entries;
+    return collectJournalEntries(raw.filter(isRecord) as unknown as JournalEntryInput[]);
 }

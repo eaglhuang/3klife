@@ -204,6 +204,9 @@ export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): No
     const gold = new Color(228, 201, 140, 255);
     const soft = new Color(200, 220, 255, 255);
     const card = child(root, 'Card', 1000, 1160);
+    // Sideways the page is lower than the card
+    const room = screen.getComponent(UITransform)?.height ?? 0;
+    if (room > 0 && room < 1240) card.setScale(room / 1240, room / 1240, 1);
     box(card, 1000, 1160, 48, new Color(30, 66, 150, 255), gold);
     text(card, model.title, 68, Color.WHITE, 480, 900);
     text(card, model.message, 44, Color.WHITE, 366, 920);

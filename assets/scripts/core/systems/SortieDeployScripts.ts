@@ -6,7 +6,6 @@
  */
 import { checkDeploy, isEliteCapFullFor, isFieldUnitLimitFull, type DeployRequest, type SortieState } from './SortieDeploy';
 
-export const DELEGATE_OFF_LINE = '委任已關閉：回到手動部署';
 export const DELEGATE_UNAVAILABLE_LINE = '這場戰鬥沒有出征軍勢，無法委任';
 export const FOOD_EMPTY_LINE = '糧草耗盡……無法再出兵！';
 const FOOD_SHORT_LINE = '糧草不足，無法部署';

@@ -10,6 +10,7 @@ import { Node } from 'cc';
 import { academyEventPageLayout, type AcademyEventPageAction, type AcademyEventPageView } from './AcademyEventPageLayout';
 import { UxPage } from './UxPage';
 import { uxFrame } from './UxDraw';
+import { markWidePage } from '../core/SelfRedrawingScreens';
 
 type UxPageFactory = (...args: ConstructorParameters<typeof UxPage>) => UxPage;
 
@@ -47,6 +48,8 @@ export class AcademyEventPage {
             }, (action) => {
                 if (this._view && this._onAction && (action === 'opt0' || action === 'opt1' || action === 'opt2' || action === 'confirm')) this._onAction(action);
             });
+            // 開著時轉手機，大廳要跟著換設計尺寸，本頁才排得出橫拿版面
+            markWidePage(this._page.node);
         } else if (this._page.node.parent !== parent) {
             this._page.node.removeFromParent();
             parent.addChild(this._page.node);

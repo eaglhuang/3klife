@@ -85,6 +85,16 @@ export function createSeasonReportSectionsSuite(): TestSuite {
         assert.equals('內政：商業', onlyDomestic[0].lines[0]);
     });
 
+    suite.test('升級列：只帶將階代號時顯示才翻譯，舊中文封號照原字', () => {
+        const activity = emptySeasonActivity();
+        activity.rankUps.push({ name: '張飛', title: '校尉' }, { name: '趙雲', rank: 2 });
+        const zh = buildSeasonReportSections(quietInput({ activity }))[0].lines;
+        assert.equals('升級：趙雲 晉升偏將軍', zh[1]);
+        const en = buildSeasonReportSections(quietInput({ activity, translate: (key) => key === 'ui.rank.title.2' ? 'Lt. General' : 'WRONG' }))[0].lines;
+        assert.equals('升級：張飛 晉升校尉', en[0]);
+        assert.equals('升級：趙雲 晉升Lt. General', en[1]);
+    });
+
     suite.test('人口與民心：有變化才列，帶正負號；都沒變不出區段', () => {
         const up = buildSeasonReportSections(quietInput({ population: { before: 12000, after: 12800 }, morale: { before: 60, after: 55 } }));
         assert.equals('population', up[0].id);

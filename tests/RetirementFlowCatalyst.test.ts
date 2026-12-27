@@ -14,9 +14,16 @@ function gen(id: string, age: number, extra: Partial<GeneralConfig> = {}): Gener
     return { id, name: id, age, ...extra } as GeneralConfig;
 }
 
+/** 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔 */
+function stepClock(): () => number {
+    let at = 0;
+    return () => (at += 1000);
+}
+
 function flowWith(roster: GeneralConfig[]) {
     const calls: Array<{ id: string; options?: { catalystChildId?: string } }> = [];
     const flow = new RetirementFlowController({
+        now: stepClock(),
         roster: () => roster,
         retireGeneral: async (id, options) => {
             calls.push(options === undefined ? { id } : { id, options });
@@ -100,6 +107,7 @@ export function createRetirementFlowCatalystSuite(): TestSuite {
         let release: () => void = () => {};
         const roster = [gen('elder', 70), gen('baby', 0)];
         const flow = new RetirementFlowController({
+        now: stepClock(),
             roster: () => roster,
             retireGeneral: () => new Promise<void>(resolve => { release = resolve; }),
         });

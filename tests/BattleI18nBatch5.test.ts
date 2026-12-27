@@ -128,9 +128,9 @@ export function createBattleI18nBatch5Suite(): TestSuite {
     });
 
     suite.test('開戰教學提示：預設回繁中，傳入 tr 時走翻譯', () => {
-        assert.equals('敵軍從第 1 路、第 3 路來襲！部隊只打同一路正面的敵人，派剋制的兵種到同一路迎擊', tutorialEnemyLaneHintLine([2, 0]));
-        assert.equals('第 2 路沒人守，敵軍正逼近主將！派兵到這一路攔截', tutorialUnguardedLaneHintLine([1]));
-        assert.equals('Enemies attack from Lane 1, Lane 3! Units only fight the enemy in front of them on their own lane, so send counter troops to that lane',
+        assert.equals('第 1 路、第 3 路有敵軍！派兵到同一路擋住他。', tutorialEnemyLaneHintLine([2, 0]));
+        assert.equals('快派兵堵住第 2 路，主將要緊張了！', tutorialUnguardedLaneHintLine([1]));
+        assert.equals('Enemy in Lane 1, Lane 3! Send troops to that lane.',
             tutorialEnemyLaneHintLine([2, 0], enTr));
     });
 

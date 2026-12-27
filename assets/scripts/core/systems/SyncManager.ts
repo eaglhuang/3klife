@@ -333,6 +333,7 @@ export class SyncManager {
     }
 
     private async persistLocalState(): Promise<void> {
+        if (this.writeGate && await this.isWriteClosed()) return;
         const meta: SyncLocalMeta = {
             currentSeq: this.currentSeq,
             deviceId: this.deviceId,
@@ -484,6 +485,7 @@ export class SyncManager {
     }
 
     private async syncNow(): Promise<void> {
+        if (this.writeGate && await this.isWriteClosed()) return;
         if (this.isSyncing || this.actionRecords.length === 0) return;
         if (!this.isServerConfigured()) return; // 離線單機：資料留在本機佇列
         
@@ -563,6 +565,11 @@ export class SyncManager {
 
     public setHeldBackRoots(provider: () => readonly string[]): void { this.heldBackRoots = provider; }
 
+    /** 存檔被封鎖（讀檔失敗、舊分頁）時回 false：不寫本機同步紀錄、不上傳 */
+    private writeGate: (() => Promise<boolean>) | null = null;
+    public setWriteGate(gate: () => Promise<boolean>): void { this.writeGate = gate; }
+    private async isWriteClosed(): Promise<boolean> { return this.writeGate !== null && !(await this.writeGate()); }
+
     /** 拿掉被留住的頂層欄位（不改原物件）；沒有要拿的就原物件回傳 */
     private withoutHeldBack<T extends object>(save: T, held: readonly string[]): T {
         if (held.length === 0) return save;
@@ -583,6 +590,7 @@ export class SyncManager {
      * @param currentSave 當前存檔物件
      */
     public async syncDelta(baseSave: object, currentSave: object): Promise<SaveSyncOutcome> {
+        if (this.writeGate && await this.isWriteClosed()) return { status: 'skipped' };
         if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
         if (!this.network?.isOnline) {
             UCUFLogger.info(LogCategory.DATA, '[SyncManager] offline - queuing delta patch');
@@ -765,6 +773,7 @@ export class SyncManager {
      * 回 409 時不覆蓋：拉取伺服器最新存檔並採用其錨點，結果為 server-wins（呼叫端改用伺服器存檔）。
      */
     public async syncFull(saveData: object): Promise<SaveSyncOutcome> {
+        if (this.writeGate && await this.isWriteClosed()) return { status: 'skipped' };
         if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
         this.isSyncing = true;
         this.eventSystem?.emit(EVENT_SYNCING);
@@ -837,6 +846,7 @@ export class SyncManager {
      * 自動呼叫 GzipCodec，需確保 pako 已引入。
      */
     public async flushCompressedActions(): Promise<void> {
+        if (this.writeGate && await this.isWriteClosed()) return;
         if (this.isSyncing || !this.isServerConfigured() || this.actionRecords.length === 0 || !this.network?.isOnline) return;
 
         this.isSyncing = true;
