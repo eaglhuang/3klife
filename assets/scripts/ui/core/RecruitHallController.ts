@@ -49,10 +49,10 @@ export interface RecruitHallAccess {
  * 官職階位未達 officer-feature-unlocks.json 設定的解鎖階位（第 2 階）兩邊都擋；達到兩邊都開。
  * 沒有「只預覽」的入口：能進就是完整招賢館（招募仍受黃金與名冊限制）。
  */
-export function recruitHallAccess(officerTier: number, officerExp?: number): RecruitHallAccess {
+export function recruitHallAccess(officerTier: number, officerExp?: number, tr: ZhTr = zhOnly): RecruitHallAccess {
     const lock = lobbyActionLock('recruitHall', officerTier);
     if (!lock.locked) return { allowed: true, message: '' };
-    return { allowed: false, message: lockedActionToast('招賢館', lock, officerExp) };
+    return { allowed: false, message: lockedActionToast(tr('ui.recruit.title', '招賢館'), lock, officerExp) };
 }
 
 function statLine(g: GeneralConfig, tr: ZhTr): string {

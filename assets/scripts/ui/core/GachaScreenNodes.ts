@@ -9,6 +9,7 @@
  * Unity 對照：同一個 Gacha Prefab，各池只是不同的 ScriptableObject 設定。
  */
 import { buildGachaPoolGuideLines } from './GachaPoolGuidePresenter';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export const GACHA_SCREEN_ID = 'gacha-ds3';
 
@@ -127,26 +128,26 @@ export const GACHA_POOLS: readonly GachaPoolDef[] = [
 export const GACHA_POOL_INDEX = { general: 0, limited: 1, redFace: 2, support: 3 } as const;
 
 /** 各池共用的抽卡列文字。 */
-export function gachaPullBarTexts(): Record<string, string> {
+export function gachaPullBarTexts(tr: ZhTr = zhOnly): Record<string, string> {
     return {
-        [GACHA_NODES.pullSingleLabel]: '單抽',
+        [GACHA_NODES.pullSingleLabel]: tr('ui.gacha.pull.single', '單抽'),
         [GACHA_NODES.pullSingleCost]: '150',
-        [GACHA_NODES.pullTenLabel]: '十連抽',
+        [GACHA_NODES.pullTenLabel]: tr('ui.gacha.pull.ten', '十連抽'),
         [GACHA_NODES.pullTenCost]: '1500',
         [GACHA_NODES.goldSummonLabel]: '×500',
     };
 }
 
 /** 各池橫幅文字（原稿是示意文字，這裡換成遊戲實際的池）。 */
-export function gachaPoolBannerTexts(pool: GachaPoolDef): Record<string, string> {
+export function gachaPoolBannerTexts(pool: GachaPoolDef, tr: ZhTr = zhOnly): Record<string, string> {
     const guide = buildGachaPoolGuideLines();
     switch (pool.key) {
         case 'general':
             return { [pool.eventChip]: guide.generalSeries };
         case 'limited':
-            return { [pool.eventChip]: '★ 限定召喚 · 本期限定' };
+            return { [pool.eventChip]: tr('ui.gacha.banner.limited', '★ 限定召喚 · 本期限定') };
         case 'legendary':
-            return { [pool.eventChip]: '★ 紅顏系列 · 常設' };
+            return { [pool.eventChip]: tr('ui.gacha.banner.redFace', '★ 紅顏系列 · 常設') };
         case 'support':
             return { [pool.eventChip]: guide.supportSeries };
         default:

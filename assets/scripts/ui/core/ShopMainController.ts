@@ -29,17 +29,31 @@ export interface ShopMainDeps {
     spendGems(amount: number): boolean;
     grant(itemId: string, quantity: number): Promise<unknown> | unknown;
     offers?: readonly Readonly<ShopOffer>[];
+    /** 畫面文字的翻譯（缺省用繁中原文）；{0}… 由呼叫端代入 */
+    translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
 }
 
-/** 經濟系統 §道具定價的「功能」欄 */
-export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
-    [ITEM_VITALITY_PILL]: '精力 +50',
-    [ITEM_PREMIUM_VITALITY_PILL]: '精力 +100',
-    [ITEM_ORACLE_TOKEN]: '名士占卜 ×1',
-    [ITEM_ADMISSION_TOKEN]: '培育名額 ×1',
-    [ITEM_JOB_CHANGE_ORDER]: '20 歲轉職 ×1',
-    [ITEM_LONGEVITY_PILL]: '壽命 +3 歲',
+/** 經濟系統 §道具定價的「功能」欄：翻譯鍵與繁中原文 */
+const OFFER_EFFECT_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
+    [ITEM_VITALITY_PILL]: ['shopMain.effect.vitality', '精力 +50'],
+    [ITEM_PREMIUM_VITALITY_PILL]: ['shopMain.effect.premiumVitality', '精力 +100'],
+    [ITEM_ORACLE_TOKEN]: ['shopMain.effect.oracle', '名士占卜 ×1'],
+    [ITEM_ADMISSION_TOKEN]: ['shopMain.effect.admission', '培育名額 ×1'],
+    [ITEM_JOB_CHANGE_ORDER]: ['shopMain.effect.jobChange', '20 歲轉職 ×1'],
+    [ITEM_LONGEVITY_PILL]: ['shopMain.effect.longevity', '壽命 +3 歲'],
 });
+
+/** 繁中原文表（不走翻譯時的功能欄文字） */
+export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze(
+    Object.fromEntries(Object.entries(OFFER_EFFECT_KEYS).map(([id, [, zh]]) => [id, zh])),
+);
+
+/** 道具的功能欄文字；沒有功能的道具回空字串 */
+export function offerEffectText(itemId: string, t?: (key: string, fallback: string) => string): string {
+    const hit = OFFER_EFFECT_KEYS[itemId];
+    if (!hit) return '';
+    return t ? t(hit[0], hit[1]) : hit[1];
+}
 
 export class ShopMainController {
     private readonly _offers: readonly Readonly<ShopOffer>[];
@@ -70,13 +84,13 @@ export class ShopMainController {
         const gems = this._deps.gems();
         if (!canAffordOffer(offer, gems)) {
             this._gate.cancel();
-            this._notice = `靈玉不足：${name}要 ${offer.price}，目前有 ${gems}`;
+            this._notice = this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, gems);
             return false;
         }
         const press = this._gate.press(String(index));
         if (press === 'ignored') return false;
         if (press === 'armed') {
-            this._notice = `再按一次，以靈玉 ${offer.price} 購買${name}`;
+            this._notice = this._t('shopMain.notice.armed', '再按一次，以靈玉 {0} 購買{1}', offer.price, name);
             return false;
         }
         this._busy = true;
@@ -86,11 +100,11 @@ export class ShopMainController {
                 await this._deps.grant(itemId, quantity);
             });
             this._notice = bought
-                ? `購得${name}，現有 ${this._deps.owned(offer.itemId)}`
-                : `靈玉不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
+                ? this._t('shopMain.notice.bought', '購得{0}，現有 {1}', name, this._deps.owned(offer.itemId))
+                : this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, this._deps.gems());
             return bought;
         } catch {
-            this._notice = `購買${name}時發生錯誤，請檢查背包與靈玉`;
+            this._notice = this._t('shopMain.notice.error', '購買{0}時發生錯誤，請檢查背包與靈玉', name);
             return false;
         } finally {
             this._busy = false;
@@ -99,15 +113,17 @@ export class ShopMainController {
 
     public getView(): ShopMainView {
         const texts: Record<string, string> = {
-            shopGemCount: `靈玉 ${this._deps.gems()}`,
+            shopGemCount: this._t('shopChoose.jade.price', '靈玉 {0}', this._deps.gems()),
             shopNotice: this._notice,
         };
         const enabled: Record<string, boolean> = {};
         this._offers.forEach((offer, i) => {
-            const effect = OFFER_EFFECT_TEXT[offer.itemId];
+            const effect = offerEffectText(offer.itemId, (k, f) => this._t(k, f));
             const head = effect ? `${this._nameOf(offer)}（${effect}）` : this._nameOf(offer);
-            texts[`shopRow${i}Name`] = `${head}　持有 ${this._deps.owned(offer.itemId)}`;
-            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `靈玉 ${offer.price}`;
+            texts[`shopRow${i}Name`] = this._t('shopMain.row.owned', '{0}　持有 {1}', head, this._deps.owned(offer.itemId));
+            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i))
+                ? this._t('shopMain.row.confirm', '確認購買')
+                : this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
             enabled[`shopRow${i}`] = !this._busy;
         });
         return { texts, actives: { shopTabRow: false }, enabled };
@@ -115,5 +131,11 @@ export class ShopMainController {
 
     private _nameOf(offer: Readonly<ShopOffer>): string {
         return ITEM_DISPLAY_NAMES[offer.itemId] ?? offer.itemId;
+    }
+
+    /** 查翻譯、缺省用繁中原文，再把 {0}… 代入（呼叫端沒給翻譯時也能代入） */
+    private _t(key: string, fallback: string, ...args: (string | number)[]): string {
+        const base = this._deps.translate ? this._deps.translate(key, fallback, ...args) : fallback;
+        return base.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
     }
 }

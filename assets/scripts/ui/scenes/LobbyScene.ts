@@ -648,6 +648,8 @@ function lobbyBlockingScreens(orientation: string): string[] {
 const NURTURE_RETURN_TICK = 0.2;
 /** 子選單／分類名稱的翻譯（給 lobbyActionName 用，不依賴建構時的服務） */
 const lobbyNameTr = (key: string, zh: string): string => services().i18n.tr(key, zh);
+/** 轉蛋畫面文字的翻譯（缺譯退回繁中原文） */
+const gachaTr = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(key, zh, ...args);
 
 /** 教學後那句傳令停幾秒 */
 const FIRST_GUIDE_SEC = 6;
@@ -11181,6 +11183,7 @@ export class LobbyScene extends Component {
                 switchLazySlot: (slot, fragment) => host.switchLazySlot(slot, fragment),
                 applyTabRegionsForFragment: (fragment) => host.applyTabRegionsForFragment(fragment),
                 mountSection: (anchor, fragment, replace) => host.mountSection(anchor, fragment, replace),
+                translate: gachaTr,
             }, GACHA_POOLS, (pool) => this._onGachaPoolShown(host, pool), undefined, (pool) => this._applyGachaLoadingState(host, pool));
         if (!reuse) {
             // 畫面已重建：作廢舊 switcher 在途的切換，避免它把舊池內容掛回新畫面
@@ -11280,7 +11283,7 @@ export class LobbyScene extends Component {
     private _applyGachaLoadingState(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
         const binder = host.binder;
         if (!binder) return;
-        const view = gachaLoadingView(pool);
+        const view = gachaLoadingView(pool, gachaTr);
         setGachaTexts(binder, view.texts);
         const track = binder.getNode(GACHA_NODES.pityTrack)?.getComponent(UITransform);
         const fill = binder.getNode(GACHA_NODES.pityFill)?.getComponent(UITransform);
@@ -11618,7 +11621,7 @@ export class LobbyScene extends Component {
         updateGachaWalletStrip(this._gachaHost?.binder?.getNode(GACHA_NODES.pullTen) ? this._gachaHost.node : null, wallet);
         // 同一份快照也刷新「持有 N」與「我的餘額」，避免只有資源列變、這兩處停在舊值（PROG-2-9176）
         if (this._gachaHost?.binder?.getNode(GACHA_NODES.pullTen) && this._gachaBalanceCurrency) {
-            setGachaTexts(this._gachaHost.binder, gachaWalletLabelTexts(wallet, this._gachaBalanceCurrency));
+            setGachaTexts(this._gachaHost.binder, gachaWalletLabelTexts(wallet, this._gachaBalanceCurrency, gachaTr));
         }
         this._refreshLobbyHallTopbar();
         // 抽完、回轉蛋頁都會走這裡；天命值跟著刷新（PROG-2-1158）
@@ -12572,7 +12575,7 @@ export class LobbyScene extends Component {
         // 各池整頁配色（原稿切池改 body[data-pool]，轉換器依分頁產生變體；沒有變體＝原配色）：只重套變色的 slot（PROG-2-9025）
         await host.applySkinVariant(pool.layoutKey, variants?.[pool.layoutKey]?.slots ?? null);
         if (this._gachaPoolSwitcher?.pool !== pool) return;
-        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
+        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now(), gachaTr);
         if (pool.key === 'support' && await this._getInstructorGacha().ensure()) {
             if (this._gachaPoolSwitcher?.pool !== pool) return;
             view = this._getInstructorGacha().poolView(view, pool, (current, max) => pityProgressLine({ current, max, targetKey: gachaPityTargetKey(dto.pity.label) }), dto.series.replace(/常設$/, ''));

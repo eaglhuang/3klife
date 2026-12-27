@@ -1,0 +1,89 @@
+{
+  "task": "hardcoded-shop-1230a",
+  "requests": [
+    {
+      "key": "shopMain.effect.vitality",
+      "zhTW": "精力 +50",
+      "screen": "shop-main",
+      "maxWidth": 8,
+      "note": "百寶閣道具功能欄：精力丹（小）"
+    },
+    {
+      "key": "shopMain.effect.premiumVitality",
+      "zhTW": "精力 +100",
+      "screen": "shop-main",
+      "maxWidth": 9,
+      "note": "百寶閣道具功能欄：精力丹（大）"
+    },
+    {
+      "key": "shopMain.effect.oracle",
+      "zhTW": "名士占卜 ×1",
+      "screen": "shop-main",
+      "maxWidth": 10,
+      "note": "百寶閣道具功能欄：求籤令"
+    },
+    {
+      "key": "shopMain.effect.admission",
+      "zhTW": "培育名額 ×1",
+      "screen": "shop-main",
+      "maxWidth": 10,
+      "note": "百寶閣道具功能欄：學府入學券"
+    },
+    {
+      "key": "shopMain.effect.jobChange",
+      "zhTW": "20 歲轉職 ×1",
+      "screen": "shop-main",
+      "maxWidth": 10,
+      "note": "百寶閣道具功能欄：轉職令"
+    },
+    {
+      "key": "shopMain.effect.longevity",
+      "zhTW": "壽命 +3 歲",
+      "screen": "shop-main",
+      "maxWidth": 9,
+      "note": "百寶閣道具功能欄：延壽丹"
+    },
+    {
+      "key": "shopMain.notice.short",
+      "zhTW": "靈玉不足：{0}要 {1}，目前有 {2}",
+      "screen": "shop-main",
+      "maxWidth": 18,
+      "note": "百寶閣提示：靈玉不夠（買前與買失敗時共用）"
+    },
+    {
+      "key": "shopMain.notice.armed",
+      "zhTW": "再按一次，以靈玉 {0} 購買{1}",
+      "screen": "shop-main",
+      "maxWidth": 17,
+      "note": "百寶閣提示：第一次按下後的確認句"
+    },
+    {
+      "key": "shopMain.notice.bought",
+      "zhTW": "購得{0}，現有 {1}",
+      "screen": "shop-main",
+      "maxWidth": 12,
+      "note": "百寶閣提示：購買成功"
+    },
+    {
+      "key": "shopMain.notice.error",
+      "zhTW": "購買{0}時發生錯誤，請檢查背包與靈玉",
+      "screen": "shop-main",
+      "maxWidth": 21,
+      "note": "百寶閣提示：購買例外"
+    },
+    {
+      "key": "shopMain.row.owned",
+      "zhTW": "{0}　持有 {1}",
+      "screen": "shop-main",
+      "maxWidth": 10,
+      "note": "百寶閣列名：持有數"
+    },
+    {
+      "key": "shopMain.row.confirm",
+      "zhTW": "確認購買",
+      "screen": "shop-main",
+      "maxWidth": 8,
+      "note": "百寶閣列價：第二次按下時"
+    }
+  ]
+}

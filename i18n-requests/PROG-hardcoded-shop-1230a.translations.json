@@ -1,0 +1,48 @@
+{
+  "task": "hardcoded-shop-1230a",
+  "note": "百寶閣（商店）直接寫死的中文改走 i18n",
+  "translations": {
+    "zh-CN": {
+      "shopMain.effect.vitality": "精力 +50",
+      "shopMain.effect.premiumVitality": "精力 +100",
+      "shopMain.effect.oracle": "名士占卜 ×1",
+      "shopMain.effect.admission": "培育名额 ×1",
+      "shopMain.effect.jobChange": "20 岁转职 ×1",
+      "shopMain.effect.longevity": "寿命 +3 岁",
+      "shopMain.notice.short": "灵玉不足：{0}要 {1}，目前有 {2}",
+      "shopMain.notice.armed": "再按一次，以灵玉 {0} 购买{1}",
+      "shopMain.notice.bought": "购得{0}，现有 {1}",
+      "shopMain.notice.error": "购买{0}时发生错误，请检查背包与灵玉",
+      "shopMain.row.owned": "{0}　持有 {1}",
+      "shopMain.row.confirm": "确认购买"
+    },
+    "en": {
+      "shopMain.effect.vitality": "Stamina +50",
+      "shopMain.effect.premiumVitality": "Stamina +100",
+      "shopMain.effect.oracle": "Famous diviner ×1",
+      "shopMain.effect.admission": "Training slot ×1",
+      "shopMain.effect.jobChange": "Job change at 20 ×1",
+      "shopMain.effect.longevity": "Lifespan +3 years",
+      "shopMain.notice.short": "Not enough jade: {0} costs {1}, you have {2}",
+      "shopMain.notice.armed": "Press again to buy {1} for {0} jade",
+      "shopMain.notice.bought": "Bought {0}. You have {1}.",
+      "shopMain.notice.error": "Error buying {0}. Check your bag and jade.",
+      "shopMain.row.owned": "{0} · Owned {1}",
+      "shopMain.row.confirm": "Confirm purchase"
+    },
+    "ja": {
+      "shopMain.effect.vitality": "体力 +50",
+      "shopMain.effect.premiumVitality": "体力 +100",
+      "shopMain.effect.oracle": "名士の占い ×1",
+      "shopMain.effect.admission": "育成枠 ×1",
+      "shopMain.effect.jobChange": "20歳で転職 ×1",
+      "shopMain.effect.longevity": "寿命 +3年",
+      "shopMain.notice.short": "霊玉不足：{0}は{1}、現在{2}",
+      "shopMain.notice.armed": "もう一度押すと霊玉{0}で{1}を購入",
+      "shopMain.notice.bought": "{0}を購入。手持ち{1}",
+      "shopMain.notice.error": "{0}の購入中にエラー。持ち物と霊玉を確認してください",
+      "shopMain.row.owned": "{0}　所持 {1}",
+      "shopMain.row.confirm": "購入を確定"
+    }
+  }
+}

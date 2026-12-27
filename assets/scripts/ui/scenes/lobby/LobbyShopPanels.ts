@@ -46,6 +46,7 @@ export class LobbyShopPanels {
             owned: (itemId) => services().session.itemCount(itemId),
             spendGems: (amount) => this.ctx.spendGems(amount),
             grant: (itemId, quantity) => this.ctx.grantItem(itemId, quantity, 'SHOP'),
+            translate: shopChooseTranslator(services().i18n),
         });
         this.shopMainHost = await this.ctx.mountPreviewScreenHost('ShopMainHost', 'shop-main-screen', [
             { buttonId: 'btnClose', handler: () => { this.ctx.returnToLobbyHall(); } },

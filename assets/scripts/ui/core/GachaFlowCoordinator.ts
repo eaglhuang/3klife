@@ -23,7 +23,7 @@ import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } f
 import { pullByQuote, type RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
 import { isInstructorPullCancelled, portCostText } from '../../core/gacha/InstructorGachaScreen';
 import {
-    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
+    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityLabel, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
 import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
@@ -339,22 +339,22 @@ export class GachaFlowCoordinator {
             const data = await this._options.gachaService.getRecentPullHistory(limit);
             showGachaHistory(data);
         } catch (error) {
-            this._emitError(error, '讀取紀錄失敗');
+            this._emitError(error, this._text('ui.gacha.err.history'));
         }
     }
 
     /** 黃金召喚、召喚券也是轉蛋系統的一池（PROG-2-9021） */
     public async runGoldSummon(): Promise<void> {
-        await this._runPool(GOLD_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'gold', () => this.runGoldSummon(), '黃金召喚失敗');
+        await this._runPool(GOLD_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'gold', () => this.runGoldSummon(), this._text('ui.gacha.err.gold'));
     }
 
     public async runTicketSummon(): Promise<void> {
-        await this._runPool(TICKET_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'tickets', () => this.runTicketSummon(), '召喚券失敗');
+        await this._runPool(TICKET_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'tickets', () => this.runTicketSummon(), this._text('ui.gacha.err.tickets'));
     }
 
     /** 紅顏池召喚（PROG-2-1086）：扣 1 張召喚券抽 1 位女性武將，入名冊後可去結緣 */
     public async runBeautySummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
-        await this._runPool(poolId, drawCount, generals, 'heroine', () => this.runBeautySummon(poolId, generals, drawCount), '紅顏池召喚失敗');
+        await this._runPool(poolId, drawCount, generals, 'heroine', () => this.runBeautySummon(poolId, generals, drawCount), this._text('ui.gacha.err.heroine'));
     }
 
     /**
@@ -362,12 +362,12 @@ export class GachaFlowCoordinator {
      * generals 由呼叫端先篩成本池候選且有支援卡資料的武將。
      */
     public async runSupportSummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
-        await this._runPool(poolId, drawCount, generals, 'mentor', () => this.runSupportSummon(poolId, generals, drawCount), '支援卡召喚失敗');
+        await this._runPool(poolId, drawCount, generals, 'mentor', () => this.runSupportSummon(poolId, generals, drawCount), this._text('ui.gacha.err.mentor'));
     }
 
     /** 限定池召喚（PROG-2-9024）：只收靈玉，本期焦點武將由排程帶入並提高機率 */
     public async runLimitedSummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
-        await this._runPool(poolId, drawCount, generals, 'limited', () => this.runLimitedSummon(poolId, generals, drawCount), '限定池召喚失敗');
+        await this._runPool(poolId, drawCount, generals, 'limited', () => this.runLimitedSummon(poolId, generals, drawCount), this._text('ui.gacha.err.limited'));
     }
 
     public async runLocalGacha(drawCount: number): Promise<void> {
@@ -376,7 +376,7 @@ export class GachaFlowCoordinator {
         const retry = resolvedCount === 10 && this._options.onRepullTen
             ? async () => { await this._options.onRepullTen!(); }
             : () => this.runLocalGacha(resolvedCount);
-        await this._runPool(poolId, resolvedCount, this._options.getGenerals(), 'hero', retry, '單機轉蛋失敗');
+        await this._runPool(poolId, resolvedCount, this._options.getGenerals(), 'hero', retry, this._text('ui.gacha.err.hero'));
     }
 
     /**
@@ -436,7 +436,7 @@ export class GachaFlowCoordinator {
             const nodeMap = GACHA_PULL_RESULT_CARD_NODE_MAP[index];
             const entry = results[index];
             cardTexts[nodeMap.rarityId] = entry ? this._toPullResultRarityLabel(commercialDisplayTier(entry)) : '-';
-            cardTexts[nodeMap.nameId] = entry ? entry.general.name : '未召喚';
+            cardTexts[nodeMap.nameId] = entry ? entry.general.name : this._text('ui.gacha.result.unsummoned');
             cardTexts[nodeMap.starsId] = entry ? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))) : '';
         }
 
@@ -484,11 +484,11 @@ export class GachaFlowCoordinator {
 
         const opening = repull === null;
         const labels = flow.labels;
-        const backText = labels?.back ?? (opening ? '進入大廳' : this._text('ui.gacha.result.back_lobby'));
-        const repullText = labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : `再${title}一次`);
+        const backText = labels?.back ?? (opening ? this._text('ui.gacha.result.enter_lobby') : this._text('ui.gacha.result.back_lobby'));
+        const repullText = labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : this._text('ui.gacha.result.repull_once', title));
         binder.setTexts({
             ...cardTexts,
-            GachaPullResult_title: `${badges ? gachaResultTitle(this._options.translate, badges) : `${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} ${topResult.general.name}` : ''}`}`,
+            GachaPullResult_title: badges ? gachaResultTitle(this._options.translate, badges) : `${this._text('ui.gacha.result.summary', labels?.header ?? title, String(results.length), String(drawCount))}${topResult ? this._text('ui.gacha.result.summary_top', this._toPullResultRarityLabel(commercialDisplayTier(topResult)), topResult.general.name) : ''}`,
             GachaPullResult_repull_cost: flow.costText ?? '',
             GachaPullResult_tap_hint: this._text('ui.gacha.result.tap_hint'),
             GachaPullResult_view_star_up: this._text('ui.gacha.result.view_star_up'),
@@ -499,9 +499,9 @@ export class GachaFlowCoordinator {
             GachaPullResult_sum_high: raritySlots[0],
             GachaPullResult_sum_mid: raritySlots[1],
             GachaPullResult_sum_low: raritySlots[2],
-            GachaPullResult_hero_rarity: topResult ? heroRarityText(commercialDisplayTier(topResult)) : '絕世名將',
-            GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : '絕世名將',
-            GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || '義薄雲天 · 威震華夏 · 萬世流芳') : '名揚四海 · 天下歸心'),
+            GachaPullResult_hero_rarity: topResult ? heroRarityLabel(commercialDisplayTier(topResult), this._options.translate) : this._text('ui.gacha.result.hero_none'),
+            GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : this._text('ui.gacha.result.hero_none'),
+            GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || this._text('ui.gacha.result.hero_desc_fallback')) : this._text('ui.gacha.result.hero_desc_default')),
             // 宿命池等有專屬文案時覆蓋
             ...(labels ? { GachaPullResult_hero_desc: labels.heroDesc || heroLine || labels.heroDescFallback || '' } : {}),
         });
@@ -723,7 +723,7 @@ export class GachaFlowCoordinator {
                     rarity: this._toPullResultRarityLabel(tier),
                     stars: this._realStars(entry.general.id) ?? gachaCardStars(toGachaCardTier(tier)).length,
                     badge, badgeLabel: badge ? this._text(badge === 'new' ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup') : '',
-                    line: showcaseDesc(entry.general, lines), os: '',
+                    line: showcaseDesc(entry.general, lines, this._options.translate), os: '',
                 };
             }),
             back: isDestiny ? null : this._text('ui.gacha.result.back_lobby'),
@@ -771,9 +771,9 @@ export class GachaFlowCoordinator {
         if (!entry) return;
         if (refreshTexts) {
             binder.setTexts({
-                GachaPullResult_hero_rarity: heroRarityText(commercialDisplayTier(entry)),
+                GachaPullResult_hero_rarity: heroRarityLabel(commercialDisplayTier(entry), this._options.translate),
                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
-                GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
+                GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines, this._options.translate),
             });
             if (this._portraitPage) {
                 const line = formatGachaLine(this._showcaseLines, entry.general.id) ?? '';

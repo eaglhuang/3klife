@@ -14,6 +14,7 @@ import { rebirthBreakthroughLine } from '../../core/systems/NumericalScriptLines
 import { rebirthVoiceLines } from '../../core/systems/Rebirth';
 import { ultimateUnlockLines } from '../../core/systems/UltimateScriptLines';
 import type { GachaLineTable } from './GachaLines';
+import { gachaResultText, type Translate } from '../../core/systems/GachaResultTexts';
 import { formatGachaLine } from './GachaLines';
 
 /** 展示提示橫幅的 toast key：換人時只收掉自己這條 */
@@ -51,6 +52,6 @@ export function shouldSwitchShowcase(currentId: string | null, nextId: string): 
 }
 
 /** 展示區下方台詞：台詞表優先，沒有退回武將描述，再沒有用通用句 */
-export function showcaseDesc(general: ShowcaseGeneral, table: GachaLineTable): string {
-    return formatGachaLine(table, general.id) ?? (general.description || '義薄雲天 · 威震華夏 · 萬世流芳');
+export function showcaseDesc(general: ShowcaseGeneral, table: GachaLineTable, t?: Translate): string {
+    return formatGachaLine(table, general.id) ?? (general.description || gachaResultText(t, 'ui.gacha.result.hero_desc_fallback'));
 }
