@@ -18,7 +18,6 @@ import {
     EventMouse,
     EventTouch,
     Graphics,
-    JsonAsset,
     Label,
     Node,
     Sprite,
@@ -32,7 +31,6 @@ import {
     _decorator,
     find,
     game,
-    resources,
     sys,
     view,
 } from 'cc';
@@ -81,6 +79,7 @@ import type { CityCardLabels } from '../coreux/CityCardModel';
 import { mapTapAccepted, PROVINCE_PICK_PX, resolveMapPick } from './WorldMapTapRules';
 import { CARD_TEXT_SLOT_RATIO, cardCenter, cardFloorFont, cardScale, cardTextFont, pickRadiusUi, tapSlopUi } from './WorldMapTapMetrics';
 import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, type FrontierPoint } from './WorldMapPickModel';
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
@@ -431,6 +430,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._releaseTerrain();
         this._lordFaces.dispose();
         this._releaseTerritory();
+        this._releaseShowFrames();
+        this._resScope?.dispose();
+        this._resScope = null;
     }
 
     protected lateUpdate(): void {
@@ -479,6 +481,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         try {
             this._syncPageBackground(false);
             this._show?.stop();
+            this._releaseShowFrames();
             this._seasonFx?.stop();
             this._endOverlayFade();
             this._releaseTerrain();
@@ -722,26 +725,41 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._assetsRequested) return;
         this._assetsRequested = true;
         // 州序走打包好的資料檔（tools_node/build-han13-labels.js 由 han13-mask.png 產生），不經瀏覽器解圖
-        resources.load('data/hall-map/han13-labels', JsonAsset, (err, asset) => {
-            if (err || !asset) return;
-            const raw = decodeLabelsData(asset.json as LabelsData);
+        this._res.load<LabelsData>('data/hall-map/han13-labels', 'json').then((lease) => {
+            if (!lease) return;
+            const raw = decodeLabelsData(lease.asset);
             if (!raw) return;
             this._rawLabels = raw;
             this._rebuildOverlay();
-        });
-        resources.load('data/world-geo.v1', JsonAsset, (err, asset) => {
-            if (err || !asset) return;
+        }, () => undefined);
+        this._res.load<unknown>('data/world-geo.v1', 'json').then((lease) => {
+            if (!lease) return;
             try {
-                const geo = createWorldGeo(asset.json);
+                const geo = createWorldGeo(lease.asset);
                 this._terrGeo = {
                     ids: geo.cities.map((c) => c.id), cities: geo.cities.map((c) => geo.cityPoint(c.id)!),
-                    ridges: terrainRidges(asset.json, (lon, lat) => geo.project(lon, lat)),
+                    ridges: terrainRidges(lease.asset, (lon, lat) => geo.project(lon, lat)),
                 };
             } catch {
                 return;
             }
             this._rebuildOverlay();
-        });
+        }, () => undefined);
+    }
+
+    /** 本面板的資源範圍（第一次用才建；關閉面板時 dispose 一次還清）。 */
+    private _resScope: ResourceScope | null = null;
+    private get _res(): ResourceScope {
+        return this._resScope ??= services().resource.scope('WorldMapPanel');
+    }
+
+    /** 事件特寫借來的貼圖；離開地圖時歸還。 */
+    private readonly _showLeases: Lease<Texture2D>[] = [];
+
+    private _releaseShowFrames(): void {
+        for (const lease of this._showLeases) lease.release();
+        this._showLeases.length = 0;
+        this._showFrames.clear();
     }
 
     /** 備好點州用的州序（去雜點、各州往外長一圈）；地盤色依歸屬畫成一張 RGBA 貼圖，歸屬沒變就不重畫。 */
@@ -1594,17 +1612,17 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _showTexture(path: string, inset: number): Promise<SpriteFrame | null> {
         let hit = this._showFrames.get(path);
         if (!hit) {
-            hit = new Promise((resolve) => resources.load(path, Texture2D, (err, tex) => {
-                if (err || !tex) {
-                    this._showFrames.delete(path);
-                    resolve(null);
-                    return;
-                }
+            hit = this._res.load<Texture2D>(path, 'texture').then((lease) => {
+                if (!lease) return null;
+                this._showLeases.push(lease);
                 const frame = new SpriteFrame();
-                frame.texture = tex;
+                frame.texture = lease.asset;
                 frame.insetLeft = frame.insetRight = frame.insetTop = frame.insetBottom = inset;
-                resolve(frame);
-            }));
+                return frame;
+            }, () => {
+                this._showFrames.delete(path);
+                return null;
+            });
             this._showFrames.set(path, hit);
         }
         return hit;

@@ -6,7 +6,7 @@
  * - 地盤底色是面板常駐的那張貼圖；演出只改它的像素，格網也用面板快取的那份。
  * - 由 WorldMapPanel 持有：點擊轉給 tap()、每幀 update()、關地圖 dispose()（自己載的貼圖全部釋放）。
  */
-import { Color, Graphics, JsonAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, assetManager, resources } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3 } from 'cc';
 import hallEvents from '../../../resources/data/hall-map/hall-map-events.json';
 import {
     WAR_TEXT, WarTimeline, buildWarPlan, listRows, ownersBefore, planScenes, planSteps,
@@ -19,6 +19,7 @@ import { createWorldGeo } from '../../core/world/WorldGeo';
 import { loadWarShowSeen, markWarShowSeen, type SeenStorage } from '../../core/world/WarShowSeen';
 import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
 import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
@@ -122,7 +123,8 @@ export class WorldWarShowLayer {
     private _slash: Node[] = [];
     private _hud: Node | null = null;
     private _stamp: Node | null = null;
-    private _assets: { texture: Texture2D; frame: SpriteFrame }[] = [];
+    private _assets: { lease: Lease<Texture2D>; frame: SpriteFrame }[] = [];
+    private readonly _res: ResourceScope;
     private _stepIndex = -1;
     private _scene: WarScene | null = null;
     private _cam = { x: 0, y: 0, zoom: 1 };
@@ -135,11 +137,12 @@ export class WorldWarShowLayer {
         private readonly _host: WorldWarHost, private readonly _source: WarSource, private readonly _season: number,
         private readonly _onClose: () => void,
     ) {
-        resources.load('data/world-geo.v1', JsonAsset, (err, asset) => {
+        this._res = services().resource.scope('WorldWarShowLayer');
+        this._res.load<unknown>('data/world-geo.v1', 'json').then((lease) => {
             if (this._disposed) return;
-            if (err || !asset) { this._onClose(); return; }
-            try { this._geo = readGeo(asset.json); } catch { this._onClose(); }
-        });
+            if (!lease) { this._onClose(); return; }
+            try { this._geo = readGeo(lease.asset); } catch { this._onClose(); }
+        }, () => { if (!this._disposed) this._onClose(); });
         this._loadVfx();
     }
 
@@ -176,8 +179,9 @@ export class WorldWarShowLayer {
         this._disposed = true;
         this._host.setOwnerOverride(null);
         for (const n of [this._actors, this._hud]) if (n?.isValid) n.destroy();
-        for (const a of this._assets) { a.frame.destroy(); a.texture.decRef(); }
+        for (const a of this._assets) { a.frame.destroy(); a.lease.release(); }
         this._assets = [];
+        this._res.dispose();
         this._cells = this._pixels = null;
         this._ink = null;
         this._actors = this._hud = this._stamp = this._army = null;
@@ -187,23 +191,19 @@ export class WorldWarShowLayer {
     }
 
     private _loadVfx(): void {
-        assetManager.loadBundle('vfx_core', (err, bundle) => {
-            if (err || !bundle) return;
-            [SMOKE_PATH, SLASH_PATH].forEach((path, i) => {
-                bundle.load(path, Texture2D, (e, texture) => {
-                    if (e || !texture || this._disposed) return;
-                    texture.addRef();
-                    const frame = new SpriteFrame();
-                    frame.texture = texture;
-                    this._assets.push({ texture, frame });
-                    for (const n of i === 0 ? this._smoke : this._slash) {
-                        const sp = n.getComponent(Sprite)!;
-                        const size = n.getComponent(UITransform)!.width;
-                        sp.spriteFrame = frame;
-                        fitSpriteToSize(sp, size, size);
-                    }
-                });
-            });
+        [SMOKE_PATH, SLASH_PATH].forEach((path, i) => {
+            this._res.load<Texture2D>(path, 'texture', { bundle: 'vfx_core' }).then((lease) => {
+                if (!lease || this._disposed) return;
+                const frame = new SpriteFrame();
+                frame.texture = lease.asset;
+                this._assets.push({ lease, frame });
+                for (const n of i === 0 ? this._smoke : this._slash) {
+                    const sp = n.getComponent(Sprite)!;
+                    const size = n.getComponent(UITransform)!.width;
+                    sp.spriteFrame = frame;
+                    fitSpriteToSize(sp, size, size);
+                }
+            }, () => undefined);
         });
     }
 
