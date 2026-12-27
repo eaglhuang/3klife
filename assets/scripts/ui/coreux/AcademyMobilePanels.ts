@@ -8,11 +8,12 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionClip } from './AcademySessionLayout';
-import { BUTTON, CARD, CONFIRM_RED, SKIN, flat } from './AcademyMobileSkin';
+import { BUTTON, CARD, CHIP, CONFIRM_RED, SKIN, flat } from './AcademyMobileSkin';
 import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames, type AcademyOutingScreen } from './AcademyOutingPageLayout';
 import { academyShopMobileItems } from './AcademyShopMobileLayout';
 import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
 import { sessionText } from './AcademySessionPageModel';
+import { rivalChibiOf } from './AcademyMobileArt';
 import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
 import type { MobileArt, AcademyMobileScreen, MobileRegion } from './AcademyMobileLayout';
 
@@ -72,11 +73,6 @@ function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action
     regions.push({ name, rect: rectOf(x, y, w, TAP) });
 }
 
-/** 清談手牌的字級：直拿邏輯單位約等於 css px，一律不小於 18 */
-const HAND_FONT = 18;
-/** 手牌一列最矮高度：放不下時縮列高，不丟牌 */
-const HAND_ROW_MIN = 48;
-
 /** 藍白風（同直拿入學頁）的按鈕 */
 function skinButton(
     out: UxItem[], regions: MobileRegion[], name: string, action: string, paint: typeof BUTTON.white, label: string,
@@ -89,10 +85,36 @@ function skinButton(
     regions.push({ name, rect: r });
 }
 
-/** 清談大會／待收新牌的手牌頁：標題卡、（有內容才出的）說明卡、手牌、底部按鈕 */
+/** 清談手牌的字級：直拿邏輯單位約等於 css px，一律不小於 18 */
+const HAND_FONT = 18;
+/** 手牌卡高：牌名（最多兩行）、辯力一行、類型一行 */
+const HAND_CARD_H = 96;
+/** 手牌一列幾張（5 張以內排成兩列） */
+const HAND_COLS = 3;
+/** 出牌最多選幾張（與引擎 debatePickCount 同） */
+const HAND_PICK_MAX = 3;
+/** 略過鈕（第二顆）寬 */
+const SECOND_BTN_W = 120;
+/** 清談對手的 Q 版：沒有對手資料，固定用同一個代號（同一場不會變） */
+const DEBATE_RIVAL_KEY = 'yingchuan-debate';
+const HAND_KINDS: Readonly<Record<string, { key: string; name: string; color: string }>> = {
+    SKY: { key: 'card_sky', name: '天時', color: '#c8922a' },
+    EARTH: { key: 'card_earth', name: '地利', color: '#14806a' },
+    PEOPLE: { key: 'card_people', name: '人和', color: '#1f6f8e' },
+};
+/** 手牌卡：白瓷；已選：淡藍釉＋藍邊（不用橘紅大色塊） */
+const HAND_CARD_PAINT: typeof BUTTON.white = { ...BUTTON.white, fill: SKIN.panel, edge: SKIN.white, line: 4, radius: 24 };
+const HAND_CARD_PICKED: typeof BUTTON.white = { ...BUTTON.white, fill: '#dff1fb', edge: SKIN.sky, line: 5, radius: 24 };
+
+/** 已選：控制器只在文字前加「✔ 」時也算（與橫拿同一判斷） */
+function isPicked(card: SessionPanelButton): boolean {
+    return card.picked ?? card.label.startsWith('✔');
+}
+
+/** 清談大會／待收新牌的手牌頁（直式）：上方標題與返回；中間左右分站學員與對手立繪；下方手牌卡；最下方出牌／略過 */
 function handScreen(
     fr: ReturnType<typeof frameOf>, art: MobileArt, mobile: AcademyMobileData, ex: AcademySessionExtra,
-    panel: NonNullable<AcademySessionExtra['panel']>, backLabel: string,
+    panel: NonNullable<AcademySessionExtra['panel']>, T: (key: string, fallback: string, ...args: (string | number)[]) => string,
 ): AcademyMobileScreen {
     const out: UxItem[] = [];
     const regions: MobileRegion[] = [];
@@ -105,35 +127,82 @@ function handScreen(
     if (scenes.length > 0) out.push({ k: 'image', path: scenes[0], alts: scenes.slice(1), bright: 1, x: 0, y: 0, w: f.w, h: f.h });
     out.push({ k: 'box', style: 'paper', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
 
-    const skinText = (text: string, r: UxRect): void => {
-        out.push({ k: 'text', text, size: HAND_FONT, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'left', valign: 'middle', ...r });
+    const skinText = (text: string, r: UxRect, color: string = SKIN.ink): void => {
+        out.push({ k: 'text', text, size: HAND_FONT, color: 'ink', tint: color, bold: true, wrap: true, align: 'left', valign: 'middle', ...r });
     };
+    // 標題卡＋返回（返回＝暫離，進度保留，不可借用面板按鈕）
     out.push({ k: 'box', style: 'paper', paint: CARD, x, y: top, w: titleW - 4, h: TAP });
     skinText(panel.title, rectOf(x + 10, top + 4, titleW - 24, TAP - 8));
-    // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
-    skinButton(out, regions, 'MobileBack', 'leave', BUTTON.blue, backLabel, rectOf(fr.backX, top, BACK_W, TAP), { icon: 'left' });
+    skinButton(out, regions, 'MobileBack', 'leave', BUTTON.blue, T('back', '返回'), rectOf(fr.backX, top, BACK_W, TAP), { icon: 'left' });
 
-    let cardsTop = top + TAP + GAP;
+    let y = top + TAP + GAP;
     if (panel.body.trim()) {
-        const bodyH = 96;
-        out.push({ k: 'box', style: 'paper', paint: CARD, x, y: cardsTop, w, h: bodyH });
-        skinText(panel.body, rectOf(x + 12, cardsTop + 6, w - 24, bodyH - 12));
-        cardsTop += bodyH + GAP;
+        out.push({ k: 'box', style: 'paper', paint: CARD, x, y, w, h: 44 });
+        skinText(panel.body, rectOf(x + 12, y + 4, w - 24, 36));
+        y += 44 + GAP;
     }
-    const cards = panel.cards ?? [];
-    const btnsH = panel.buttons.length * (TAP + GAP);
-    const step = Math.max(HAND_ROW_MIN + GAP, Math.min(TAP + GAP, Math.floor((bottom - btnsH - cardsTop) / Math.max(1, cards.length))));
-    cards.forEach((card: SessionPanelButton, i) => {
-        const rowH = step - GAP;
-        // 高度夠才放第二行（效果），矮畫面只留牌名那行
-        const sub = card.effect && rowH >= 56 ? sessionClip(card.effect, HAND_FONT, w - 24) : undefined;
-        skinButton(out, regions, `MobileCard${i}`, card.action, card.picked ? BUTTON.gold : BUTTON.white,
-            sessionClip(card.label.replace(/\n/g, '　'), HAND_FONT, w - 24), rectOf(x, cardsTop + i * step, w, rowH), { disabled: !card.enabled, sub });
-    });
+
+    // 底部按鈕：出牌在右（第一顆，未選滿時灰掉），略過在左
+    const btnY = bottom - TAP;
     panel.buttons.forEach((b, i) => {
-        const paint = b.confirming ? CONFIRM_RED : i === 0 ? BUTTON.green : BUTTON.white;
-        skinButton(out, regions, `MobilePanel${i}`, b.action, paint, sessionClip(b.label, HAND_FONT, w - 24),
-            rectOf(x, bottom - btnsH + i * (TAP + GAP), w, TAP), { disabled: !b.enabled, sub: b.effect });
+        const r = i === 0 ? rectOf(x + SECOND_BTN_W + GAP, btnY, w - SECOND_BTN_W - GAP, TAP) : rectOf(x, btnY, SECOND_BTN_W, TAP);
+        const paint = b.confirming ? CONFIRM_RED : i === 0 ? BUTTON.blue : BUTTON.white;
+        const cards = panel.cards ?? [];
+        const pickedN = cards.filter(isPicked).length;
+        const sub = b.action === 'debate' ? T('hand_picked', '已選 {0}/{1}', pickedN, Math.min(HAND_PICK_MAX, cards.length)) : b.effect;
+        out.push({
+            k: 'button', name: `MobilePanel${i}`, action: b.action, style: 'row', paint, offPaint: BUTTON.off, label: sessionClip(b.label, HAND_FONT, r.w - 24),
+            size: HAND_FONT, disabled: !b.enabled, ...(sub ? { sub, subSize: 16 } : {}), x: r.x, y: r.y, w: r.w, h: r.h,
+        });
+        regions.push({ name: `MobilePanel${i}`, rect: r });
+    });
+
+    // 手牌卡：一列三張，超過就排第二列；整張是一顆鈕
+    const cards = panel.cards ?? [];
+    const cols = Math.max(1, Math.min(HAND_COLS, cards.length));
+    const rows = Math.ceil(cards.length / cols);
+    const handH = rows > 0 ? rows * HAND_CARD_H + (rows - 1) * GAP : 0;
+    const handTop = btnY - GAP - handH;
+
+    // 中間：左學員、右對手，各一張端正立繪（缺圖由讀取器寫名字暫代）
+    const portraitH = Math.max(96, handTop - GAP - y);
+    const half = (w - GAP) / 2;
+    const target = { gender: mobile.studentGender, age: mobile.studentAge };
+    const artId = mobile.studentArtId ?? mobile.studentId;
+    const sides: { r: UxRect; name: string; paths: string[]; shadow?: string }[] = [
+        { r: rectOf(x, y, half, portraitH), name: mobile.studentName, paths: art.studentHeroOf(artId, target), shadow: art.studentShadowOf(target) },
+        { r: rectOf(x + half + GAP, y, half, portraitH), name: T('hand_rival', '對手'), paths: rivalChibiOf(DEBATE_RIVAL_KEY, null, artId) },
+    ];
+    for (const s of sides) {
+        const { r } = s;
+        out.push({
+            k: 'image', path: s.paths[0] ?? '', ...(s.paths.length > 1 ? { alts: s.paths.slice(1) } : {}), ...(s.shadow ? { shadowPath: s.shadow } : {}),
+            bright: 1, fit: 'hero', miss: { k: 'text', text: s.name, size: HAND_FONT, color: 'ink', tint: SKIN.ink, bold: true, align: 'center', valign: 'middle', ...r }, ...r,
+        });
+        out.push({ k: 'box', style: 'paper', paint: CHIP, x: r.x + 6, y: r.y + r.h - 32, w: r.w - 12, h: 28 });
+        out.push({ k: 'text', text: sessionClip(s.name, 16, r.w - 24), size: 16, color: 'ink', tint: SKIN.ink, bold: true, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + r.h - 32, w: r.w - 12, h: 28 });
+    }
+
+    cards.forEach((card, i) => {
+        const row = Math.floor(i / cols);
+        const inRow = Math.min(cols, cards.length - row * cols);
+        const cw = (w - GAP * (cols - 1)) / cols;
+        const rowW = inRow * cw + (inRow - 1) * GAP;
+        const r = rectOf(x + (w - rowW) / 2 + (i % cols) * (cw + GAP), handTop + row * (HAND_CARD_H + GAP), cw, HAND_CARD_H);
+        const picked = isPicked(card);
+        const [name, ...rest] = card.label.replace(/^✔\s*/, '').split('\n');
+        const kind = HAND_KINDS[card.kind ?? ''];
+        const kindLine = [kind ? T(kind.key, kind.name) : '', picked ? T('hand_chosen', '已選') : ''].filter(Boolean).join('　');
+        out.push({
+            k: 'button', name: `MobileCard${i}`, action: card.action, style: 'row', paint: picked ? HAND_CARD_PICKED : HAND_CARD_PAINT, offPaint: HAND_CARD_PAINT,
+            label: '', size: HAND_FONT, disabled: !card.enabled, x: r.x, y: r.y, w: r.w, h: r.h,
+        });
+        regions.push({ name: `MobileCard${i}`, rect: r });
+        const tint = card.enabled ? SKIN.ink : SKIN.offText;
+        out.push({ k: 'text', text: name ?? '', size: HAND_FONT, color: 'ink', tint, bold: true, wrap: true, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 4, w: r.w - 12, h: 46 });
+        out.push({ k: 'text', text: rest.join(' '), size: 16, color: 'ink', tint: card.enabled ? SKIN.goldDeep : SKIN.offText, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 52, w: r.w - 12, h: 20 });
+        out.push({ k: 'text', text: kindLine, size: 16, color: 'ink', tint: kind && card.enabled ? kind.color : tint, bold: picked, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 72, w: r.w - 12, h: 20 });
+        if (picked) out.push({ k: 'box', style: 'paper', paint: flat('#c8922a'), x: r.x + r.w * 0.2, y: r.y + r.h - 7, w: r.w * 0.6, h: 4 });
     });
     return { frame: f, items: out, fx: [], regions };
 }
@@ -144,7 +213,7 @@ export function academyMobilePanelScreen(
 ): AcademyMobileScreen | null {
     void view;
     const fr = frameOf(width, height, insets);
-    const T = (key: string, fallback: string): string => sessionText(opts.lookup, `ui.academy.mobile.${key}`, fallback);
+    const T = (key: string, fallback: string, ...args: (string | number)[]): string => sessionText(opts.lookup, `ui.academy.mobile.${key}`, fallback, ...args);
     const out: UxItem[] = [];
     const regions: MobileRegion[] = [];
     const { sx, sw, top, bottom, titleW } = fr;
@@ -184,7 +253,7 @@ export function academyMobilePanelScreen(
     if (ex.menu) return page(academyOutingMenuPage(width, height, insets, ex.menu, names));
 
     const panel = ex.panel;
-    if (panel && (panel.cards?.length ?? 0) > 0) return handScreen(fr, opts.art, mobile, ex, panel, T('back', '返回'));
+    if (panel && (panel.cards?.length ?? 0) > 0) return handScreen(fr, opts.art, mobile, ex, panel, T);
 
     return null;
 }
