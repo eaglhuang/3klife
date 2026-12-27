@@ -3,23 +3,23 @@
   "requests": [
     {
       "key": "story.first_year.ami_ten.arrive",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "哎喲！我的信！別踩別踩，那幾封全是給你的！",
       "screen": "第一年打贏黃巾後，阿米登場送名帖",
-      "note": "劇情台詞留位，請劇本撰寫；阿米跌倒、名帖灑地",
+      "note": "使用者定稿（總PM 12/27 轉達）",
       "maxWidth": 30
     },
     {
       "key": "story.first_year.ami_ten.open",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "你打贏黃巾，名聲傳開啦！十封名帖都找你，快拆！",
       "screen": "逐封打開十封名帖之前",
-      "note": "劇情台詞留位，請劇本撰寫",
+      "note": "使用者定稿（總PM 12/27 轉達）",
       "maxWidth": 30
     },
     {
       "key": "story.first_year.ami_ten.done",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "信送到啦！往後有人想找你，還是我跑腿。記得留碗麵給我！",
       "screen": "十封名帖看完或略過之後",
-      "note": "劇情台詞留位，請劇本撰寫",
+      "note": "使用者定稿（總PM 12/27 轉達）",
       "maxWidth": 30
     }
   ]
