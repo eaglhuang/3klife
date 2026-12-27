@@ -1,0 +1,13 @@
+diff --git a/tests/register-cc-test-stub.js b/tests/register-cc-test-stub.js
+index 97b666cb8..400178356 100644
+--- a/tests/register-cc-test-stub.js
++++ b/tests/register-cc-test-stub.js
+@@ -221,7 +221,7 @@ const baseCcStub = {
+     clear() { this._pool.length = 0; }
+     size() { return this._pool.length; }
+   },
+-  assetManager: { releaseAsset() {}, loadAny(_req, cb) { cb?.(null, null); } },
++  assetManager: { releaseAsset() {}, loadAny(...args) { args.reverse().find((a) => typeof a === 'function')?.(null, null); } },
+   AssetManager: class {},
+   Asset: class {},
+   resources: {
