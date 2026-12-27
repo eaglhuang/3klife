@@ -1,0 +1,275 @@
+diff --git a/assets/scripts/ui/core/HallBackgroundHolder.ts b/assets/scripts/ui/core/HallBackgroundHolder.ts
+index 442db3559..b81249fce 100644
+--- a/assets/scripts/ui/core/HallBackgroundHolder.ts
++++ b/assets/scripts/ui/core/HallBackgroundHolder.ts
+@@ -11,8 +11,29 @@ export class HallBackgroundHolder<T> {
+     /** 還在載入的下一張 */
+     private _pending: BigImageHandle<T> | null = null;
+ 
++    private _waiters: Array<() => void> = [];
++
+     constructor(private readonly _cache: BigImageCache<T>) {}
+ 
++    /** 目前沒有在載入中的圖時完成（載入畫面等它，回大廳才不閃黑） */
++    ready(): Promise<void> {
++        if (!this._pending) return Promise.resolve();
++        return new Promise((resolve) => this._waiters.push(resolve));
++    }
++
++    /** 放掉畫面上與載入中的圖（離開大廳） */
++    clear(): void {
++        this._pending?.release();
++        this._shown?.release();
++        this._pending = null;
++        this._shown = null;
++        this._wake();
++    }
++
++    private _wake(): void {
++        for (const resolve of this._waiters.splice(0)) resolve();
++    }
++
+     show(path: string, done: (asset: T | null) => void): void {
+         // 上一次還沒載完就又換圖：取消它
+         this._pending?.release();
+@@ -25,11 +46,12 @@ export class HallBackgroundHolder<T> {
+             done(settled.asset);
+             if (settled.asset === null) {
+                 handle.release(); // 失敗保留上一張（畫面上還是它）
+-                return;
++            } else {
++                const previous = this._shown;
++                this._shown = handle;
++                previous?.release();
+             }
+-            const previous = this._shown;
+-            this._shown = handle;
+-            previous?.release();
++            if (!this._pending) this._wake();
+         };
+         handle = this._cache.acquire(path, {
+             onFull: (asset) => { settled = { asset }; settle(); },
+diff --git a/assets/scripts/ui/core/LobbyBackdrop.ts b/assets/scripts/ui/core/LobbyBackdrop.ts
+index 2b3072ce6..4dd719ee2 100644
+--- a/assets/scripts/ui/core/LobbyBackdrop.ts
++++ b/assets/scripts/ui/core/LobbyBackdrop.ts
+@@ -10,7 +10,7 @@
+ import { Color, Node, Rect, Sprite, SpriteFrame, UITransform, view } from 'cc';
+ import type { MainLobbyBackdrop } from '../../core/systems/HallTheme';
+ import { SolidBackground } from '../components/SolidBackground';
+-import { loadSpriteFrameFromResources, parseHexRgb, type SpriteFrameLoader } from './LobbyHallThemeNodeView';
++import { createBackgroundHolder, parseHexRgb, type SpriteFrameLoader } from './LobbyHallThemeNodeView';
+ 
+ export interface BackdropSize {
+     width: number;
+@@ -76,11 +76,20 @@ export class LobbyBackdrop {
+     }
+     private _requestedPath: string | null = null;
+ 
++    private readonly _load: SpriteFrameLoader;
++    /** 方形底圖裁中央帶用的複本；換圖與銷毀時丟掉 */
++    private _clone: SpriteFrame | null = null;
++
+     constructor(
+         private readonly _parent: Node,
+         private readonly _view: Readonly<BackdropSize>,
+-        private readonly _load: SpriteFrameLoader = loadSpriteFrameFromResources,
++        load?: SpriteFrameLoader,
+     ) {
++        if (load) this._load = load;
++        else {
++            const holder = createBackgroundHolder();
++            this._load = (path, done) => holder.show(path, done);
++        }
+         this._art = this._child('BackdropArt');
+         this._art.active = false;
+     }
+@@ -97,18 +106,30 @@ export class LobbyBackdrop {
+             const viewSize = this._resolvedView();
+             const band = centerBandRect(frameSizeOf(frame), viewSize);
+             const clone = band ? (frame as { clone?: () => SpriteFrame }).clone?.() : undefined;
++            const previousClone = this._clone;
++            this._clone = band && clone ? clone : null;
+             if (band && clone) {
+                 clone.rect = new Rect(band.x, band.y, band.width, band.height);
+                 sprite.spriteFrame = clone;
+             } else {
+                 sprite.spriteFrame = frame;
+             }
++            previousClone?.destroy?.();
+             const size = coverSize(band && clone ? { width: band.width, height: band.height } : frameSizeOf(frame), viewSize);
+             (this._art.getComponent(UITransform) ?? this._art.addComponent(UITransform)).setContentSize(size.width, size.height);
+             this._art.active = true;
+         });
+     }
+ 
++    /** 離開大廳：摘掉圖、丟掉複本（借用由 releaseLobbyBackgrounds 歸還） */
++    dispose(): void {
++        this._requestedPath = null;
++        const sprite = this._art.isValid ? this._art.getComponent(Sprite) : null;
++        if (sprite) sprite.spriteFrame = null;
++        this._clone?.destroy?.();
++        this._clone = null;
++    }
++
+     private _applyLayers(layers: ReadonlyArray<{ color: string; alpha: number }>): void {
+         layers.forEach((tint, index) => {
+             const node = this._layers[index] ?? this._addLayer(index);
+diff --git a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+index 0fa9b2b11..cd01fc84b 100644
+--- a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
++++ b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+@@ -23,14 +23,46 @@ export const loadSpriteFrameFromResources: SpriteFrameLoader = (path, done) => {
+     resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => done(err ? null : frame));
+ };
+ 
++/** 大廳底圖（全螢幕大圖）：殿內與主背景共用同一個引用計數快取，離開大廳全放。 */
++const backgroundCache = new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 });
++const holders = new Set<HallBackgroundHolder<SpriteFrame>>();
++/** 正掛著底圖的節點 → 版面原本的圖：放圖前換回去（大廳去戰場時節點會停放，不能留著已釋放的圖） */
++const backgroundNodes = new Map<Node, SpriteFrame | null>();
++
++export function createBackgroundHolder(): HallBackgroundHolder<SpriteFrame> {
++    const holder = new HallBackgroundHolder(backgroundCache);
++    holders.add(holder);
++    return holder;
++}
++
+ let hallBackground: HallBackgroundHolder<SpriteFrame> | null = null;
+ 
+-/** 大廳底圖（全螢幕大圖）：跨大廳重載共用一個持有者，記憶體裡只留當下那張。 */
+ export const loadHallBackground: SpriteFrameLoader = (path, done) => {
+-    hallBackground ??= new HallBackgroundHolder(new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 }));
++    hallBackground ??= createBackgroundHolder();
+     hallBackground.show(path, done);
+ };
+ 
++/** 底圖都載好（或超過 timeoutMs，不卡住進大廳）時完成 */
++export function whenLobbyBackgroundsReady(timeoutMs = 3000): Promise<void> {
++    let timer: ReturnType<typeof setTimeout> | undefined;
++    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); });
++    const all = Promise.all(Array.from(holders, (holder) => holder.ready())).then(() => undefined);
++    return Promise.race([all, limit]).then(() => clearTimeout(timer));
++}
++
++/** 離開大廳：摘掉節點上的底圖、歸還全部借用、卸載 */
++export function releaseLobbyBackgrounds(): void {
++    backgroundNodes.forEach((original, node) => {
++        const sprite = node.isValid ? node.getComponent(Sprite) : null;
++        if (sprite) sprite.spriteFrame = original?.isValid === false ? null : original;
++    });
++    backgroundNodes.clear();
++    holders.forEach((holder) => holder.clear());
++    holders.clear();
++    hallBackground = null;
++    backgroundCache.purge(''); // 還在載的也一併：載完就放
++}
++
+ /** '#RRGGBB' → [r, g, b]；格式不對回傳 null。 */
+ export function parseHexRgb(hex: string): [number, number, number] | null {
+     const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+@@ -67,7 +99,11 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
+             if (this._pendingSprite.get(nodeId) !== path) return;
+             this._pendingSprite.delete(nodeId);
+             if (!node.isValid) return;
+-            if (frame) (node.getComponent(Sprite) ?? node.addComponent(Sprite)).spriteFrame = frame;
++            if (frame) {
++                const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
++                if (background && !backgroundNodes.has(node)) backgroundNodes.set(node, sprite.spriteFrame);
++                sprite.spriteFrame = frame;
++            }
+             // 載入失敗也要亮回版面預設圖，不能留一片黑
+             if (background) { this._backgroundShown = true; this._setOpacity(node, 255); }
+         });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0de680378..94adb277d 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -67,6 +67,7 @@ import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from
+ import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
+ import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
+ import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
++import { releaseLobbyBackgrounds, whenLobbyBackgroundsReady } from '../core/LobbyHallThemeNodeView';
+ import { LobbyBackdrop } from '../core/LobbyBackdrop';
+ import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
+ import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
+@@ -1462,6 +1463,8 @@ export class LobbyScene extends Component {
+         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
+         if (!this._isOpeningInProgress()) this._openLobbyHall();
+         this._setLobbyHidden(false);
++        await whenLobbyBackgroundsReady(); // 底圖離開大廳時放掉了，載入畫面等它載好才收，不閃黑
++        if (!this.node?.isValid) return;
+         SceneLoadProgress.complete();
+         lobbyCoverDeadline.done();
+         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
+@@ -1634,6 +1637,8 @@ export class LobbyScene extends Component {
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
++        this._lobbyBackdrop?.dispose();
++        releaseLobbyBackgrounds();
+         lobbyCoverDeadline.done();
+         cancelLobbyGuideSpeech();
+         clearTimeout(this._hiddenWatchdog);
+@@ -6243,7 +6248,7 @@ export class LobbyScene extends Component {
+     private async _mountLobbyBackdrop(): Promise<void> {
+         const bgNode = this.node.getChildByName('Background');
+         const config = await this._loadDataJson<HallThemeConfig>('data/hall-map/hall-theme');
+-        if (!bgNode || !config) return;
++        if (!this.node?.isValid || !bgNode || !config) return; // 讀設定檔時已離場：不要再借圖
+         this._lobbyBackdropConfig = config;
+         this._lobbyBackdrop = new LobbyBackdrop(bgNode, { width: 1920, height: 1080 });
+         this._refreshLobbyBackdrop();
+diff --git a/tests/HallBackgroundHolder.test.ts b/tests/HallBackgroundHolder.test.ts
+index 5bc441f98..31800b53b 100644
+--- a/tests/HallBackgroundHolder.test.ts
++++ b/tests/HallBackgroundHolder.test.ts
+@@ -1,3 +1,5 @@
++import * as fs from 'fs';
++import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { BigImageCache } from '../assets/scripts/core/bigimage/BigImageCache';
+ import { HallBackgroundHolder } from '../assets/scripts/ui/core/HallBackgroundHolder';
+@@ -28,5 +30,42 @@ export function createHallBackgroundHolderSuite(): TestSuite {
+         assert.equals('spring', shown[shown.length - 1]);
+     });
+ 
++    suite.test('兩個持有者共用快取：四季輪完只剩當季一張；離開大廳全放，回來重載後才算好', () => {
++        const live = new Set<string>();
++        const queue: Array<() => void> = [];
++        const flush = (): void => { while (queue.length) queue.shift()!(); };
++        const cache = new BigImageCache<string>({
++            load: (path, done) => { queue.push(() => done(null, path)); },
++            sizeOf: () => 4,
++            retain: (asset) => { live.add(asset); },
++            dispose: (asset) => { live.delete(asset); },
++        }, { maxEntries: 1 });
++        const hall = new HallBackgroundHolder(cache);
++        const backdrop = new HallBackgroundHolder(cache);
++        for (const season of ['spring', 'summer', 'autumn', 'winter']) {
++            hall.show(season, () => undefined);
++            backdrop.show(season, () => undefined);
++            flush();
++            assert.equals(season, [...live].join(','));
++        }
++        hall.clear();
++        assert.equals('winter', [...live].join(','), '另一個還在用就不能卸');
++        backdrop.clear();
++        cache.purgeUnreferenced();
++        assert.equals(0, live.size);
++        hall.show('winter', () => undefined);
++        hall.clear(); // 載到一半離開：之後載完也要能清掉
++        cache.purge('');
++        flush();
++        assert.equals(0, live.size);
++    });
++
++    suite.test('大廳接線：離場歸還、揭開前等底圖', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.isTrue(scene.includes('releaseLobbyBackgrounds();') && scene.includes('this._lobbyBackdrop?.dispose();'));
++        const wait = scene.indexOf('await whenLobbyBackgroundsReady();');
++        assert.isTrue(wait > 0 && wait < scene.indexOf('SceneLoadProgress.complete();', wait));
++    });
++
+     return suite;
+ }
