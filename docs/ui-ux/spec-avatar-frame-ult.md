@@ -69,7 +69,7 @@
 
 ## 五、接口
 - 頭像框：**沿用現有 `ui/components/AvatarFrame.ts` 的接口**（建構、`render`、`setTap`、`resize`、`clear`、`AvatarFrameView` 都不改），只把內部 Graphics 畫法換成素材；`dim`、`nameOverlay` 照舊。呼叫端不用改。
-- 奧義鈕：新增共用元件 `ui/kit/UiUltButton.ts`。吃 `{generalId, rarityTier, level, gender, state, gauge(0~1), name（橫幅用招名）, label（名牌字）}`，只回點擊事件（長按在元件內處理）。`BattlePhoneHud` 由戰場組換上去。
+- 奧義鈕：新增共用元件 `ui/kit/UiUltButton.ts`。吃 `{generalId, rarityTier, level, gender, state, gauge(0~1), name（橫幅用招名）, label（名牌字）, castBanner（發動時要不要由元件顯示招名；演出已有招名就傳 false）}`，只回點擊事件（長按在元件內處理）。`BattlePhoneHud` 由戰場組換上去。
 
 ## 六、要換掉的頭像框（依 origin/cloud/stack-1228-a 盤點）
 **換內部就跟著換（已用 AvatarFrame）**：BattlePhoneHud、GeneralPickerSheet、LordInteractionPanel、YearReportPage、AcademyEnrollPage、AcademyFormationPage、LifeFindPage、OutingPanel。
