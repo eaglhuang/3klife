@@ -1,0 +1,138 @@
+{
+  "task": "battle-resume-1228a",
+  "requests": [
+    {
+      "key": "ui.battle_resume.ask_title",
+      "zhTW": "未打完的戰鬥",
+      "screen": "battle_resume",
+      "maxWidth": 9,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.ask_body",
+      "zhTW": "上一場還沒打完，要接著打嗎？（停在第 {0} 回合）",
+      "screen": "battle_resume",
+      "maxWidth": 30,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.resume",
+      "zhTW": "接著打",
+      "screen": "battle_resume",
+      "maxWidth": 6,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.abandon",
+      "zhTW": "放棄",
+      "screen": "battle_resume",
+      "maxWidth": 6,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.abandon_title",
+      "zhTW": "放棄這一場？",
+      "screen": "battle_resume",
+      "maxWidth": 9,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.abandon_body",
+      "zhTW": "放棄會照撤退結算，出征的損失照算，不能再接著打。",
+      "screen": "battle_resume",
+      "maxWidth": 32,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.back",
+      "zhTW": "返回",
+      "screen": "battle_resume",
+      "maxWidth": 6,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.waiting",
+      "zhTW": "正在回到戰場…",
+      "screen": "battle_resume",
+      "maxWidth": 10,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_title",
+      "zhTW": "這一場接不回來",
+      "screen": "battle_resume",
+      "maxWidth": 10,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_version",
+      "zhTW": "遊戲已更新，舊的戰鬥暫存不能用了。",
+      "screen": "battle_resume",
+      "maxWidth": 24,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_corrupt",
+      "zhTW": "戰鬥暫存讀不出來。",
+      "screen": "battle_resume",
+      "maxWidth": 16,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_expired",
+      "zhTW": "暫存已超過 24 小時。",
+      "screen": "battle_resume",
+      "maxWidth": 16,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.ok",
+      "zhTW": "知道了",
+      "screen": "battle_resume",
+      "maxWidth": 6,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.failed",
+      "zhTW": "剛才沒有成功，請再試一次。",
+      "screen": "battle_resume",
+      "maxWidth": 18,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_save",
+      "zhTW": "存檔進度已經不同，這一場對不上了。",
+      "screen": "battle_resume",
+      "maxWidth": 24,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.reject_mismatch",
+      "zhTW": "重播的戰況和中斷時不同，無法接續。",
+      "screen": "battle_resume",
+      "maxWidth": 24,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.no_charge",
+      "zhTW": "出征的兵與糧沒有扣，不必退還。",
+      "screen": "battle_resume",
+      "maxWidth": 22,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.siege_lifespan",
+      "zhTW": "若是攻城戰，主將出征時扣的壽命不會退回。",
+      "screen": "battle_resume",
+      "maxWidth": 28,
+      "note": "戰鬥中途暫存彈窗"
+    },
+    {
+      "key": "ui.battle_resume.taken_over",
+      "zhTW": "這一場已由另一個分頁接手，本頁不結算。",
+      "screen": "battle_resume",
+      "maxWidth": 26,
+      "note": "戰鬥中途暫存彈窗"
+    }
+  ]
+}

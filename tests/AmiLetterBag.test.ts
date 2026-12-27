@@ -1,6 +1,8 @@
 // 阿米十封名帖：逐封開、全開、略過拿到的是同一份名單；只有按了確認才算看完；接口沒接上時什麼都不做
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
+import { AmiLetterBagModel, AMI_TEN_LINES, amiBagLines, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
 import { amiTenLettersPending, type AmiTenLetter } from '../assets/scripts/ui/core/AmiLetterBagGate';
 
 const RESULTS: readonly AmiTenLetter[] = Object.freeze(Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i}`, name: `示意${i}`, rarity: 'R', stars: 2, isNew: true })));
@@ -43,6 +45,26 @@ export function createAmiLetterBagSuite(): TestSuite {
         assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => null }));
         assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => [] }));
         assert.equals(RESULTS, amiTenLettersPending({ pendingAmiLetters: () => RESULTS }));
+    });
+
+    const zh = (_key: string, zhTW: string): string => zhTW;
+    const L = AMI_TEN_LINES;
+
+    suite.test('阿米三句與翻譯申請定稿一字不差', () => {
+        const rows = JSON.parse(readFileSync(join(__dirname, '..', 'i18n-requests/PROG-ten-after-turban-1228b.json'), 'utf8')).requests as { key: string; zhTW: string }[];
+        for (const line of [L.arrive, L.open, L.done]) assert.equals(rows.find((r) => r.key === line.key)?.zhTW, line.zhTW);
+    });
+
+    suite.test('登場＋開拆前 → 開拆前 → 拆完', () => {
+        assert.equals([L.arrive.zhTW, L.open.zhTW].join('|'), amiBagLines(0, 10, zh).join('|'));
+        assert.equals(L.open.zhTW, amiBagLines(1, 10, zh).join('|'));
+        assert.equals(L.open.zhTW, amiBagLines(9, 10, zh).join('|'));
+        assert.equals(L.done.zhTW, amiBagLines(10, 10, zh).join('|'));
+    });
+
+    suite.test('翻不出字的句子不佔行', () => {
+        assert.equals(0, amiBagLines(0, 10, () => '').length);
+        assert.equals(L.open.zhTW, amiBagLines(0, 10, (key, zhTW) => (key === L.arrive.key ? '' : zhTW)).join('|'));
     });
 
     return suite;

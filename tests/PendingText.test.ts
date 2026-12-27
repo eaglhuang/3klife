@@ -1,6 +1,7 @@
 /**
  * PendingText — 含「待寫」的翻譯與內建中文不顯示；打包檢查會失敗
  */
+import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -70,6 +71,82 @@ export function createPendingTextSuite(): TestSuite {
         } finally {
             fs.rmSync(root, { recursive: true, force: true });
         }
+    });
+
+    const SWITCH = { file: 'assets/resources/data/feature.json', path: 'enabled' };
+    const withProject = (files: Record<string, unknown>, run: (root: string) => void): void => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pending-'));
+        try {
+            for (const [file, body] of Object.entries(files)) {
+                fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+                fs.writeFileSync(path.join(root, file), typeof body === 'string' ? body : JSON.stringify(body));
+            }
+            run(root);
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true });
+        }
+    };
+    const project = (entries: unknown[], enabled: unknown = false): Record<string, unknown> => ({
+        'tools_node/pending-text-allowlist.json': { entries },
+        'assets/resources/data/feature.json': { enabled },
+        'i18n-requests/a.json': { requests: [{ key: 'k.req', zhTW: '待寫' }, { key: 'k.done', zhTW: '好' }] },
+        'i18n-requests/a.translations.json': { translations: { 'zh-CN': { 'k.req': '待写' } } },
+        'assets/resources/i18n/zh-TW.json': { 'k.req': '待寫' },
+    });
+    type Checked = { hits: { key: string }[]; allowed: string[]; errors: string[]; warnings: string[] };
+    const check = (root: string): Checked => gate.checkPendingText(root) as Checked;
+    const exitCode = (root: string): number => spawnSync(process.execPath,
+        [path.resolve(__dirname, '..', 'tools_node/check-pending-text.js'), '--root', root], { env: { ...process.env, NODE_PATH: path.resolve(__dirname, '..', 'node_modules') } }).status ?? -1;
+
+    suite.test('隨庫名單預設空白', () => {
+        const list = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'tools_node/pending-text-allowlist.json'), 'utf8'));
+        assert.equals('{"entries":[]}', JSON.stringify(list));
+    });
+
+    suite.test('名單空白照舊擋；列了且開關關著才放行，畫面仍不顯示', () => {
+        withProject(project([]), (root) => {
+            assert.equals(3, check(root).hits.length);
+            assert.equals(1, exitCode(root));
+        });
+        withProject(project([{ key: 'k.req', switch: SWITCH }]), (root) => {
+            const result = check(root);
+            assert.equals('0,0,0,k.req', [result.hits.length, result.errors.length, result.warnings.length, ...result.allowed].join());
+            assert.equals(0, exitCode(root));
+        });
+        assert.equals('', system('zh-TW', { 'zh-TW': { 'k.req': '待寫' } }).t('k.req'));
+    });
+
+    suite.test('開關一開、讀不到或沒綁開關：該項失敗', () => {
+        for (const [entry, enabled] of [
+            [{ key: 'k.req', switch: SWITCH }, true],
+            [{ key: 'k.req', switch: SWITCH }, 'false'],
+            [{ key: 'k.req', switch: { ...SWITCH, path: 'nope' } }, false],
+            [{ key: 'k.req', switch: { ...SWITCH, file: 'nope.json' } }, false],
+            [{ key: 'k.req' }, false],
+        ] as const) {
+            withProject(project([entry], enabled), (root) => {
+                const result = check(root);
+                assert.equals(3, result.hits.length);
+                assert.equals(1, result.errors.length);
+                assert.equals(1, exitCode(root));
+            });
+        }
+    });
+
+    suite.test('名單只放行翻譯鍵：程式字串、資料檔內文照擋；名單檔壞掉失敗', () => {
+        const files = { ...project([{ key: '第 1 行', switch: SWITCH }, { key: 'title', switch: SWITCH }]), 'assets/scripts/a.ts': "export const a = '待寫';\n", 'assets/resources/data/b.json': { title: '待寫' } };
+        withProject(files, (root) => assert.equals(5, check(root).hits.length));
+        withProject({ 'tools_node/pending-text-allowlist.json': '{' }, (root) => assert.equals(1, check(root).errors.length));
+    });
+
+    suite.test('名單裡已不含待寫或不存在的鍵只警告', () => {
+        withProject({ ...project([{ key: 'k.done', switch: SWITCH }, { key: 'k.gone', switch: SWITCH }, { key: 'k.req', switch: SWITCH }]) }, (root) => {
+            const result = check(root);
+            assert.equals(0, result.errors.length);
+            assert.equals(2, result.warnings.length);
+            assert.isTrue(result.warnings[0].includes('已不含') && result.warnings[1].includes('不存在'));
+            assert.equals(0, exitCode(root));
+        });
     });
 
     suite.test('打包流程接上檢查', () => {
