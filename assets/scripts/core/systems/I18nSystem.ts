@@ -3,6 +3,7 @@ import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString
 import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
 import { loadLocalePref } from './LocalePref';
 import { hideUnmetAmi } from './AmiPresence';
+import { firstYearAlias } from './FirstYearText';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
 
@@ -134,6 +135,8 @@ export class I18nSystem {
      *   t("ui.damage.receive", "100")    → "受到 100 點傷害"
      */
     t(key: string, ...args: string[]): string {
+        const alias = firstYearAlias(key);
+        if (alias) return this.tr(alias[0], alias[1], ...args);
         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
         return this.compose(str, args);
@@ -146,6 +149,8 @@ export class I18nSystem {
      * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
      */
     tr(key: string, zhTWSource: string, ...args: string[]): string {
+        const alias = firstYearAlias(key);
+        if (alias) return this.tr(alias[0], alias[1], ...args);
         const tableOf = (locale: string) => this.cache.get(locale as LocaleCode)?.strings;
         if (lookupLocalizedString(key, this._locale, tableOf) === undefined && !this.missingWarned.has(key)) {
             this.missingWarned.add(key);

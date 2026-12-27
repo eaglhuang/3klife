@@ -34,7 +34,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
             people: [{ id: generalId, headId: generalId, name }],
             speakerId: generalId,
             line: pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
-            actions: [tr('story.first_year_meet.ok', '很高興認識你')],
+            actions: [tr('story.first_year_meet.ok_v2', '走，一起逛逛')],
             leaveLabel: tr('life.shop_roster.leave', '離開'),
             note: tr('story.first_year_meet.note', '交情 +10', STREET_MEET_FRIENDSHIP),
         }, insets), (action) => {
@@ -51,7 +51,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
 /** 進大街時：有下一位還沒認識的少年就跳相遇對話（一次一位） */
 export async function playStreetYouthMeet(street: Node): Promise<void> {
     const next = pendingStreetYouths(services().session)[0];
-    if (next) await playMeet(street, next, tr('story.first_year_meet.title', '大街相遇'));
+    if (next) await playMeet(street, next, tr('story.first_year_meet.title_v2', '一起上街去'));
 }
 
 /** 推進春季前：還沒認識的少年併成一頁，一次收下；每人仍各記一次、各加交情 */
@@ -67,7 +67,7 @@ export async function playYouthMeetsBeforeSummer(parent: Node): Promise<boolean>
             title: tr('story.first_year_meet.spring_title', '春末相遇'),
             people,
             note: tr('story.first_year_meet.group_note', '每人交情 +10', STREET_MEET_FRIENDSHIP),
-            okLabel: tr('story.first_year_meet.group_ok', '很高興認識各位'),
+            okLabel: tr('story.first_year_meet.group_ok_v2', '走，一起逛逛'),
         }, insets), () => {
             page.hide();
             page.node.destroy();

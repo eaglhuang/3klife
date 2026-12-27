@@ -103,15 +103,26 @@ export const FIRST_YEAR_ZUMAO_CARD = {
  * 祖茂託付的孩子：看過上面那張卡就入冊。名字建檔時寫進存檔，之後換語言不跟著變。
  * 身世只寫祖茂（不在名冊），不掛到任何少年身上。
  */
-/** 叫玩家「爹」、寫「父子倆」的句子：祖念／祖晴先不用（稱呼等使用者決定） */
-export const CALLS_PLAYER_FATHER_KEYS: readonly string[] = [
-    'child.talk.line1', 'child.talk.line2', 'child.talk.line3',
-    'bloodline.event.y3.resB', 'bloodline.event.y4.resB',
-];
+/** 祖念／祖晴平常叫玩家「當家的」（定案 12/27）：原本叫爹的親子談話換成這組鍵 */
+export const ENTRUSTED_PENDING_TEXT: Readonly<Record<string, string>> = {
+    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」',
+    'child.talk.line2.dangjia': '孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。',
+    'child.talk.line3.dangjia': '孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」',
+};
 
-/** 這個孩子可不可以用這句：不行回空字串（呼叫端就不顯示） */
+/** 主翻譯檔還沒併入時退回繁中 */
+export function childLineText(key: string, translated: string): string {
+    return translated === key ? ENTRUSTED_PENDING_TEXT[key] ?? key : translated;
+}
+
+/** 寫「父子倆」的旁白：祖念／祖晴不顯示 */
+const FATHER_AND_SON_KEYS: readonly string[] = ['bloodline.event.y3.resB', 'bloodline.event.y4.resB'];
+
+/** 這個孩子該用哪一句：回空字串＝不顯示 */
 export function childLineKeyFor(childId: string, key: string): string {
-    return childId === FIRST_YEAR_ENTRUSTED_CHILD.id && CALLS_PLAYER_FATHER_KEYS.indexOf(key) >= 0 ? '' : key;
+    if (childId !== FIRST_YEAR_ENTRUSTED_CHILD.id) return key;
+    if (FATHER_AND_SON_KEYS.indexOf(key) >= 0) return '';
+    return ENTRUSTED_PENDING_TEXT[`${key}.dangjia`] ? `${key}.dangjia` : key;
 }
 
 export const FIRST_YEAR_ENTRUSTED_CHILD = {

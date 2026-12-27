@@ -7,6 +7,7 @@
  * 親子談話（PROG-2-10070）：宿主給了 child 依賴時，畫面多一塊「家族孩子」區：顯示目前孩子與親子好感、
  * 「親子談話」（每名孩子每年一次，經 family.talkToChild）與「換一位」按鈕。
  */
+import { childLineText } from '../../core/systems/FirstYearFlow';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { CLAN_PRESTIGE_TIER_NAMES } from '../../core/systems/GenerationalLegacy';
 import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
@@ -146,7 +147,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
                 await this.refreshChildren();
                 return false;
             }
-            this._lastTalk = { childId: target.id, line: out.result.lineKey ? child.t(out.result.lineKey) : '' };
+            this._lastTalk = { childId: target.id, line: childLineText(out.result.lineKey, child.t(out.result.lineKey)) };
             this._deps.toast(child.t('ui.child.talk.gain', String(out.result.favorDelta)));
             await this.refreshChildren();
             return true;

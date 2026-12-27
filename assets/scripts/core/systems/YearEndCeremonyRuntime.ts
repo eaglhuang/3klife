@@ -14,6 +14,7 @@ import {
     type YearEndRankingResult,
     type YearEndScoreInput,
 } from './YearEndRankingService';
+import { ceremonyText } from './FirstYearText';
 
 export type CeremonyAct = 1 | 2 | 3;
 export type CeremonyTranslate = (key: string, ...args: string[]) => string;
@@ -104,14 +105,16 @@ function ceremonyActBaseDialogue(result: YearEndRankingResult, act: CeremonyAct,
         if (result.playerRank <= 3) {
             return t('ui.ceremony.act2.top3', String(result.playerRank), String(result.playerReward.gold), String(result.playerReward.jade));
         }
-        return t(`ui.ceremony.roast.${((result.year - 1) % 3) + 1}`);
+        return ceremonyText(result.year, 'roast', `ui.ceremony.roast.${((result.year - 1) % 3) + 1}`, t);
     }
     if (result.surpriseAward) {
         const kind = result.surpriseAward.id === 'surprise_dark_horse' ? 'dark_horse' : 'spoiled';
         return t(`ui.ceremony.surprise.${kind}.${((result.year - 1) % 2) + 1}`, String(result.surpriseAward.bonusGold));
     }
     const next = YearEndRankingService.getRankReward(1, result.year + 1);
-    return t(result.playerRank <= 3 ? 'ui.ceremony.act3.hint.top' : 'ui.ceremony.act3.hint.out', String(result.year + 1), String(next.gold), String(next.jade));
+    const args = [String(result.year + 1), String(next.gold), String(next.jade)];
+    return result.playerRank <= 3 ? t('ui.ceremony.act3.hint.top', ...args)
+        : ceremonyText(result.year, 'hintOut', 'ui.ceremony.act3.hint.out', t, ...args);
 }
 
 // ─── 演出時間軸（PROG-2-10050）：金／銀／銅框揭曉與敲鑼掌聲時機，純資料、由面板 tick 驅動 ───

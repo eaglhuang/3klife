@@ -37,6 +37,7 @@ import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgres
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
+import { firstYearOpeningLetterBody } from '../../core/systems/OpeningLetter';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
 import { dressOnboardingCard, moveOnboardingCardClear } from '../core/OnboardingCardSkin';
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
@@ -419,7 +420,7 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst } from '../../core/systems/NewPlayerOpening';
+import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
 import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
 import type { GachaConfig } from '../../core/models/GachaConfig';
@@ -4624,7 +4625,9 @@ export class LobbyScene extends Component {
                 closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
-                openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
+                openingLetterText: () => (services().session.isCivilianYear()
+                    ? { title: services().i18n.t('copy.letter.opening.title'), body: firstYearOpeningLetterBody(services().i18n.t('copy.letter.opening.body'), services().i18n.tr('copy.letter.opening.ending_first_year', '六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。')), button: services().i18n.tr('copy.letter.opening.button_first_year', '推開大門') }
+                    : { title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
                 // 整頁彈窗直接掛在大廳節點，轉向由彈窗自己重排
                 openingLetterPage: (text, onClose) => mountOpeningLetterPage(this.node, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose),
                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
@@ -6054,8 +6057,8 @@ export class LobbyScene extends Component {
     private async _mountOpeningIntro(): Promise<void> {
         const i18n = services().i18n;
         // 四段原文在語系檔有對應 key；查不到（回傳鍵名）就用 INTRO_PANELS 原文
-        const introTexts = INTRO_PANELS.map((panel, i) => { const t = i18n.t(`ui.opening.intro.p${i + 1}`); return t === `ui.opening.intro.p${i + 1}` ? panel.text : t; });
-        this._intro = new OpeningIntroController(INTRO_PANELS, { texts: introTexts, skipLabel: i18n.t('ui.opening.intro.skip') });
+        const panels = introPanelsFor(services().session.isReworkSave(), (key, zh) => i18n.tr(key, zh));
+        this._intro = new OpeningIntroController(panels, { texts: panels.map((panel) => panel.text), skipLabel: i18n.t('ui.opening.intro.skip') });
         this._openingFlow = createNewPlayerOpeningFlow();
         this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
             { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
@@ -9313,7 +9316,7 @@ export class LobbyScene extends Component {
             const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
             const reason = gate
                 ? gate === FIRST_YEAR_WINTER_RAID_ID
-                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
+                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward_v2', '黃巾夜襲還沒打，打贏才能跨年')
                     : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
                 : result.reason === 'story'
                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
@@ -9578,10 +9581,10 @@ export class LobbyScene extends Component {
         showConfirmModal(this.node, {
             key: 'story.season-gate',
             title: raid
-                ? i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜')
-                : i18n.tr('story.first_year.autumn_gate.title', '黃巾還在城外'),
+                ? i18n.tr('story.first_year.winter_raid.due.title_v2', '年關夜襲')
+                : i18n.tr('story.first_year.autumn_gate.title_v2', '黃巾還在城郊'),
             body: raid
-                ? i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
+                ? i18n.tr('story.first_year.winter_raid.due.body_v2', '黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
                 : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
             buttons: [
                 { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },

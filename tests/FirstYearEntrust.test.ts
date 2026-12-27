@@ -1,5 +1,5 @@
 import { FIRST_YEAR_ENTRUSTED_CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
-import { childLineKeyFor } from '../assets/scripts/core/systems/FirstYearFlow';
+import { childLineKeyFor, childLineText, ENTRUSTED_PENDING_TEXT } from '../assets/scripts/core/systems/FirstYearFlow';
 import { pickChildLine } from '../assets/scripts/core/systems/HallChildLines';
 /**
  * FirstYearEntrust.test.ts — 歲末託付：祖茂卡看過才入冊、只給一次、身世不掛到六少年
@@ -87,15 +87,20 @@ export function createFirstYearEntrustSuite(): TestSuite {
         assert.isFalse(read('core/systems/FirstYearFlow.ts').includes('firstYear.entrust'));
     });
 
-    suite.test('叫爹、父子倆的句子不給這個孩子用，其他孩子照舊', () => {
+    suite.test('祖念／祖晴叫玩家「當家的」，父子倆旁白不顯示，其他孩子照舊', () => {
         const zh = JSON.parse(readFileSync(join(__dirname, '../assets/resources/i18n/zh-TW.json'), 'utf8')) as Record<string, string>;
         const fatherKeys = Object.keys(zh).filter((k) => /^(child\.talk\.|bloodline\.event\.)/.test(k) && /爹|父子/.test(zh[k]));
-        for (const key of fatherKeys) {
-            assert.equals('', childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key), key);
-            assert.equals(key, childLineKeyFor('other-child', key));
-        }
         assert.isTrue(fatherKeys.length > 0);
+        for (const key of fatherKeys) {
+            assert.equals(key, childLineKeyFor('other-child', key));
+            const own = childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key);
+            if (/父子/.test(zh[key])) assert.equals('', own, key);
+            else assert.equals(zh[key].replace(/爹/g, '當家的'), childLineText(own, own), key);
+        }
+        const asked = (JSON.parse(readFileSync(join(__dirname, '../i18n-requests/first-year-dangjia-1228c.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+        assert.equals(asked.map((r) => r.key + r.zhTW).join(), Object.keys(ENTRUSTED_PENDING_TEXT).map((k) => k + ENTRUSTED_PENDING_TEXT[k]).join());
         for (let i = 0; i < 10; i++) assert.isTrue(pickChildLine(i, true).indexOf('爹') < 0);
+        assert.contains(pickChildLine(0, true), '當家的');
     });
 
     return suite;

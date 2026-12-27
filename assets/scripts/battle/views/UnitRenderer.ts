@@ -159,6 +159,7 @@ import { focusBoardCell } from '../shared/BattleBoardFocus';
 import { UnitChibiPlaceholder } from "./UnitChibiPlaceholder";
 import { SkillPreviewBadges } from './SkillPreviewBadges';
 import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
+import { PageNodePool } from '../../ui/core/PageNodePool';
 
 const { ccclass, property } = _decorator;
 interface UnitView {
@@ -1602,6 +1603,13 @@ export class UnitRenderer extends Component {
 
   /** 還在飛的 SP 飄字（我方／敵方各一）：同時擊倒多名時併成一個總數，避免數字疊成一團。 */
   private flyingSp = new Map<boolean, { label: Label; amount: number }>();
+  /** +SP 飄字重用（敵我各一條在飛），不每次新建銷毀 */
+  private readonly spFloats = new PageNodePool(() => {
+    const node = new Node('SP_GAIN');
+    node.addComponent(UITransform).setContentSize(140, 36);
+    node.addComponent(Label);
+    return node;
+  }, 2);
 
   public playSpGainAnimation(
     fromLane: number,
@@ -1643,15 +1651,9 @@ export class UnitRenderer extends Component {
     }
     const finalScale = targetUiNode ? 3 : SP_GAIN_ON_GENERAL_SCALE;
 
-    const floatNode = new Node(`SP_GAIN`);
+    const floatNode = this.spFloats.acquire(this.uiRoot);
     floatNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
-    this.uiRoot.addChild(floatNode);
-
-    const tf = floatNode.addComponent(UITransform);
-    tf.setContentSize(140, 36);
-    const opacity = floatNode.addComponent(UIOpacity);
-    opacity.opacity = 255;
-    const label = floatNode.addComponent(Label);
+    const label = floatNode.getComponent(Label)!;
     // 字級／顏色／描邊改讀 FLOAT_TEXT_STYLES.sp_gain，與其他飄字一致（PROG-2-11066 #4）
     const spStyle = FLOAT_TEXT_STYLES.sp_gain;
     label.fontSize = spStyle.fontSize;
@@ -1687,7 +1689,7 @@ export class UnitRenderer extends Component {
         tween(floatNode)
           .to(0.1, { scale: new Vec3(1.5, 1.5, 1.5) })
           .to(0.1, { scale: new Vec3(0.1, 0.1, 0.1) })
-          .call(() => floatNode.destroy())
+          .call(() => this.spFloats.release(floatNode))
           .start();
       })
       .start();
@@ -2569,7 +2571,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
   private releaseOwnedMaterials(): void {

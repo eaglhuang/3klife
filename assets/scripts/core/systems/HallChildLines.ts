@@ -21,8 +21,8 @@ export function isChildSpeaker(age: number | undefined): boolean {
 }
 
 /** 挑一句孩童閒聊；seed 換句用 */
-export function pickChildLine(seed: number, noFather = false): string {
-    const lines = noFather ? CHILD_LINES.filter((line) => line.indexOf('爹') < 0) : CHILD_LINES;
-    const i = Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % lines.length;
-    return lines[i];
+export function pickChildLine(seed: number, entrusted = false): string {
+    const line = CHILD_LINES[Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % CHILD_LINES.length];
+    // 祖念／祖晴叫玩家「當家的」
+    return entrusted ? line.replace(/爹爹/g, '當家的') : line;
 }

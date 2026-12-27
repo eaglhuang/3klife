@@ -1,6 +1,7 @@
 import "./ImageMemoryPolicy";
 // @spec-source → 見 docs/cross-reference-index.md
 import { connectAmiPresence } from '../systems/AmiPresence';
+import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
@@ -322,6 +323,8 @@ export class ServiceLoader {
 
         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
         connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
+        // 學府的阿米提示只接給第一年新流程開出來的存檔；舊存檔維持原狀
+        setAmiArrivalQuery(() => this.session.isReworkSave() && this.session.hasMetAmi());
         this.session.setEventEmitter(this.event);
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);

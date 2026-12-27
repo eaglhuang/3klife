@@ -127,7 +127,7 @@ export function createFirstYearWalkSuite(): TestSuite {
         assert.equals(3, session.gameTime.currentSeason);
         assert.isFalse(done(session).includes('y1_first_friend'));
         const battle = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle');
-        assert.equals('year1.first.defend.sortie', battle.actionKey);
+        assert.equals('year1.first.defend.sortie_v2', battle.actionKey);
         assert.equals('battle', battle.nextAction);
     })));
 

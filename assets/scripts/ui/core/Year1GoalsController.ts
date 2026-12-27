@@ -41,6 +41,8 @@ export interface Year1GoalsPorts {
     table?: Year1GoalTable;
     /** 第一年新流程回傳目前季節（1～4），卡片改講「這一季的正事」；其他回 null */
     focusSeason?: () => number | null;
+    /** 第一年本季公會雜差做過了沒：做過就沒工可打，提示不再提打工 */
+    errandDone?: () => boolean;
 }
 
 /** 進度條要顯示的內容 */
@@ -93,18 +95,22 @@ export class Year1GoalsController {
         else if (view.next) actionText = t(view.next.actionKey);
         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
         // 第一年新流程的句子本身已講「看這一年的結算」，不再接尾句
-        if (actionText !== null && view.next?.trigger.type === 'year-end-rank' && view.next.actionKey !== 'year1.first.year_end.action') {
+        if (actionText !== null && view.next?.trigger.type === 'year-end-rank' && view.next.actionKey !== 'year1.first.year_end.action_v2') {
             actionText = pending('year1.goal.top3_sprint.line', '{0}，推進到年底就會結算', stripTrailingJoke(actionText));
         }
-        if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
+        const worked = seasonDone && this._ports.errandDone?.() === true;
+        if (seasonDone) actionText = worked
+            ? pending('year1.first.season_done_worked', '這一季的正事做完了。還可以練手藝，或推進季節')
+            : pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
         // 夏天做完：指去茶館聽說書（不另算步數；這時本季目標都完成了）
         const summer = seasonDone && season === 2;
         if (summer) actionText = pending('year1.first.summer_story', '這一季的正事做完了。可帶一位少年到茶館聽說書');
         // 冬天只剩歲末結算：提一句送年禮，鈕仍是推進季節
         const winter = season === 4 && focus?.trigger.type === 'year-end-rank' && session.currentYear === this._table.year;
-        if (winter) actionText = pending('year1.first.winter_gift', '做件手藝送給認識的少年當年禮，再推進季節');
+        if (winter) actionText = pending('year1.first.winter_gift_v2', '到店裡做一件手藝，點少年選「送禮」，再推進季節');
         const compact = summer ? pending('year1.first.summer_story_short', '可帶少年到茶館聽說書')
-            : winter ? pending('year1.first.winter_gift_short', '送份年禮，再推進季節')
+            : winter ? pending('year1.first.winter_gift_short_v2', '送禮，再推進季節')
+            : worked ? pending('year1.first.season_done_worked_short', '可練手藝，或推進季節')
             : seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined;
         const hintText = actionText !== null
             ? (seasonDone ? actionText : t('year1.panel.next', actionText))

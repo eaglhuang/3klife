@@ -47,6 +47,14 @@ export function createTenYearPlaySuite(): TestSuite {
             assert.equals(0, r.errors.length, r.errors.join(' | '));
             assert.isTrue(r.seasons.every((s: any) => s.can.length > 0), '每季至少有一件事可做');
             assert.isTrue(r.saveChecks.length === YEARS && r.saveChecks.every((c: any) => c.loaded), '每年存讀檔成功');
+            // 祖茂託付的孩子：第一年冬夜襲後入冊（新流程才有）
+            if (fy) assert.isTrue(r.heirLog.length > 0, '託付的孩子沒有入冊');
+            // 使用者定案：第 9 年 15 歲入學、第 10 年 16 歲領兵（只在跑滿十年時查）
+            if (fy && YEARS >= 10) {
+                assert.isTrue(r.seasons.some((s: any) => s.y === 9 && s.done.some((d: string) => d === '入學:child_first_year_entrusted')), '第 9 年沒有送學府');
+                assert.isTrue(r.seasons.some((s: any) => s.y === 10 && s.heir?.age >= 16 && s.heir.deployable), '第 10 年 16 歲不能出戰');
+                assert.isTrue(r.heirBattles.some((b: any) => b.y === 10 && b.lead === 'child_first_year_entrusted'), '第 10 年沒有領兵出戰');
+            }
         });
     }
     return suite;

@@ -19,7 +19,8 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
     if (card.standInName) {
         const name = tr(card.titleKey, card.standInName);
         const said = (card.lineKeys ?? []).map((key, i) => tr(key, card.lineZh?.[i] ?? ''));
-        const line = [tr(card.bodyKey, card.bodyZh ?? ''), ...said].filter((text) => text !== '').join('\n');
+        // 先聽他開口、旁白收尾：旁白說他走了，之後不能再接台詞
+        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].filter((text) => text !== '').join('\n');
         if (!name || !line) return null;
         return {
             generalId: '',

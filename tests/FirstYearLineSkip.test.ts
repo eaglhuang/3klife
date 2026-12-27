@@ -70,8 +70,8 @@ export function createFirstYearLineSkipSuite(): TestSuite {
                     else assert.isFalse(SOURCES[source][locale].includes(pick.text), pick.text);
                 }
             }
-            // 只有這三位的初見句全在名單上，走通用招呼
-            assert.equals('fei-shi,ma-liang,peng-yang', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
+            // 這幾位的初見句全在名單上（叫主角或當失憶旅人），走通用招呼
+            assert.equals('ahui-nan,fei-shi,fu-shou,guan-xing,liu-yan,lu-ling-qi,luo-xian,ma-liang,peng-yang,xu-shu,xun-yu,yu-fan,zhang-bao-enemy,zhang-xian', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
             assert.isTrue(silent.every((x) => x.split(':')[1] === 'first_meet_protagonist'), silent.join());
         });
     });
