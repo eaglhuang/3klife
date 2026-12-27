@@ -1,0 +1,469 @@
+diff --git a/assets/scripts/core/life/LifeLocalResidents.ts b/assets/scripts/core/life/LifeLocalResidents.ts
+index 6fe9141dcb..bc3fbd0816 100644
+--- a/assets/scripts/core/life/LifeLocalResidents.ts
++++ b/assets/scripts/core/life/LifeLocalResidents.ts
+@@ -3,6 +3,7 @@
+  * 只回答「誰、幾點、在哪」；畫面、大頭、走動與台詞由畫面端決定。
+  * 名冊與作息沿用 life-town-residents.json（LifeTownResidents），遊歷人物沿用 LifeWanderers。
+  */
++import { isAmiAppeared } from '../systems/AmiPresence';
+ import { townResidentsAt } from './LifeTownResidents';
+ import { wanderersInCity } from './LifeWanderers';
+ import { makeRng } from './LifeSeedRng';
+@@ -53,7 +54,7 @@ export function localResidentsAt(q: LocalResidentsQuery): LocalResident[] {
+         .filter((w) => inScope(w.scene))
+         .sort(byOrder);
+     const residents: LocalResident[] = townResidentsAt(q.slot, q.seasonsElapsed)
+-        .filter((r) => inScope(r.scene) && !q.away?.has(r.id))
++        .filter((r) => inScope(r.scene) && !q.away?.has(r.id) && (r.name !== '阿米' || isAmiAppeared()))
+         .map((r): LocalResident => ({ id: r.id, scene: r.scene, slot: q.slot, kind: 'resident', nameKey: `life.resident.${r.id}.name`, roleKey: `life.resident.${r.id}.role` }))
+         .sort(byOrder);
+     return wanderers.concat(residents).slice(0, room);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index a8fa1e8c61..00e80c42e9 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5369,6 +5369,11 @@ export class GameSession implements AcademyRecordPort {
+         return roster.length === 0 || isSixYouthRoster(roster);
+     }
+ 
++    /** 阿米登場了沒（唯讀，由通關紀錄推出）：新流程存檔要打贏黃巾劇情關；其餘一律算已登場 */
++    public hasMetAmi(): boolean {
++        return !this.isReworkSave() || this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID);
++    }
++
+     /** 新流程第一年：主公還是一般百姓 */
+     public isCivilianYear(): boolean {
+         return this.isReworkSave() && this._clock.state.currentYear === 1;
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 8c23773215..cb011f5239 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 見 docs/cross-reference-index.md
++import { connectAmiPresence } from '../systems/AmiPresence';
+ import { DEV } from 'cc/env';
+ import { setTacticFallbackHost } from '../systems/TacticFallbackName';
+ import { synergyTutorBonusOf } from '../systems/FamilySynergy';
+@@ -313,6 +314,7 @@ export class ServiceLoader {
+         });
+ 
+         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
++        connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
+         this.session.setEventEmitter(this.event);
+         this.session.setRosterStore(this.rosterStore);
+         this.session.setNurtureStatePort(this.nurture);
+diff --git a/assets/scripts/core/systems/AmiPresence.ts b/assets/scripts/core/systems/AmiPresence.ts
+new file mode 100644
+index 0000000000..6ded8f7915
+--- /dev/null
++++ b/assets/scripts/core/systems/AmiPresence.ts
+@@ -0,0 +1,25 @@
++/**
++ * AmiPresence — 「阿米登場了沒」的共用唯讀查詢（純邏輯，不依賴 cc、不存檔）。
++ *
++ * 規則：第一年改造的新流程存檔，打贏黃巾劇情關（FIRST_YEAR_STORY_STAGE_ID）阿米才登場；
++ * 一般流程、開關關、舊存檔一律視為已登場。判定在 GameSession.hasMetAmi，由 ServiceLoader 接上；沒接上視為已登場。
++ */
++let appeared: (() => boolean) | null = null;
++let namelessName: (() => string) | null = null;
++
++const AMI_NAMES = /阿米|アミ|\bAmi\b/g;
++
++export function connectAmiPresence(query: () => boolean, nameless: () => string): void {
++    appeared = query;
++    namelessName = nameless;
++}
++
++export function isAmiAppeared(): boolean {
++    return appeared?.() ?? true;
++}
++
++/** 未登場時把文字裡的名字換成無名稱呼；已登場原樣回傳 */
++export function hideUnmetAmi(text: string): string {
++    if (text.search(AMI_NAMES) < 0 || isAmiAppeared()) return text;
++    return text.replace(AMI_NAMES, namelessName?.() ?? '幫手');
++}
+diff --git a/assets/scripts/core/systems/AmiPresence.ts.meta b/assets/scripts/core/systems/AmiPresence.ts.meta
+new file mode 100644
+index 0000000000..05de1521d2
+--- /dev/null
++++ b/assets/scripts/core/systems/AmiPresence.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "faf7d6fd-97fe-47d8-9ccc-cf9e0c0d617a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/GuideName.ts b/assets/scripts/core/systems/GuideName.ts
+index c775b130ce..9796699727 100644
+--- a/assets/scripts/core/systems/GuideName.ts
++++ b/assets/scripts/core/systems/GuideName.ts
+@@ -1,3 +1,4 @@
++import { hideUnmetAmi } from './AmiPresence';
+ import { services } from '../managers/ServiceLoader';
+ 
+ /** 新手引導官代號的 i18n 鍵；改名只改四語系 json 的這一個鍵 */
+@@ -16,5 +17,5 @@ export function guideText(text: string): string {
+     } catch {
+         resolved = text;
+     }
+-    return resolved.split(`{@${GUIDE_NAME_KEY}}`).join(GUIDE_NAME_FALLBACK).replace(new RegExp(GUIDE_NAME_KEY.replace('.', '\.'), 'g'), GUIDE_NAME_FALLBACK);
++    return hideUnmetAmi(resolved.split(`{@${GUIDE_NAME_KEY}}`).join(GUIDE_NAME_FALLBACK).replace(new RegExp(GUIDE_NAME_KEY.replace('.', '\.'), 'g'), GUIDE_NAME_FALLBACK));
+ }
+diff --git a/assets/scripts/core/systems/HeroWishes.ts b/assets/scripts/core/systems/HeroWishes.ts
+index 59c11f66ff..8e28cf5656 100644
+--- a/assets/scripts/core/systems/HeroWishes.ts
++++ b/assets/scripts/core/systems/HeroWishes.ts
+@@ -7,6 +7,7 @@
+  * 年末結算（產出 reward.claim 用的 grantKey 與套件 id）、取台詞（依性別）。
+  * 不負責：銀兩入帳（走獎勵框架 reward.claim）與畫面（接年末典禮與季報另外處理）。
+  */
++import { hideUnmetAmi } from './AmiPresence';
+ import wishData from '../../../resources/data/master/hero-wishes.json';
+ 
+ export const HERO_WISH_SCHEMA_VERSION = 1;
+@@ -83,7 +84,7 @@ const FORBIDDEN_PLAYER_WORDS = ['AI', '系統', '血統', '遺傳'] as const;
+ 
+ /** 引導官名字（玩家可見文字一律經此取得，不寫死在畫面） */
+ export function guideText(): string {
+-    return HERO_WISH_GUIDE_NAME;
++    return hideUnmetAmi(HERO_WISH_GUIDE_NAME);
+ }
+ 
+ function isNonEmptyString(value: unknown): value is string {
+@@ -229,5 +230,5 @@ export function settleHeroWish(wish: HeroWishDef, snapshot: HeroWishSnapshot, ye
+ 
+ /** 取台詞（依性別參數；male／female 兩版都在資料內，缺一驗證即失敗） */
+ export function heroWishCopy(wish: HeroWishDef, kind: HeroWishCopyKind, gender: HeroWishGender): string {
+-    return wish.copy[kind][gender];
++    return hideUnmetAmi(wish.copy[kind][gender]);
+ }
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index 8803e900c3..03925ddf33 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -2,6 +2,7 @@ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+ import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
+ import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
+ import { loadLocalePref } from './LocalePref';
++import { hideUnmetAmi } from './AmiPresence';
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { Font, JsonAsset, resources } from "cc";
+ 
+@@ -133,7 +134,7 @@ export class I18nSystem {
+         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
+         // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
+         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+-        return fillI18nArgs(resolved, args);
++        return fillI18nArgs(hideUnmetAmi(resolved), args);
+     }
+ 
+     /**
+@@ -149,7 +150,7 @@ export class I18nSystem {
+         }
+         const str = resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource);
+         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+-        return fillI18nArgs(resolved, args);
++        return fillI18nArgs(hideUnmetAmi(resolved), args);
+     }
+ 
+     private readonly missingWarned = new Set<string>();
+diff --git a/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts b/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
+index 8bc16036a5..4668968b55 100644
+--- a/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
++++ b/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
+@@ -1,4 +1,5 @@
+ // @spec-source docs/cross-reference-index.md
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import {
+     _decorator,
+@@ -442,6 +443,7 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
+ 
+         return {
+             ...mergedState,
++            aiDelegateHintLabel: hideUnmetAmi(mergedState.aiDelegateHintLabel ?? ''),
+             stateKey,
+             selectedGeneralId: selectedGeneral.id,
+             selectedGeneralLabel: selectedGeneral.label,
+diff --git a/assets/scripts/ui/core/AcademyEventPageModel.ts b/assets/scripts/ui/core/AcademyEventPageModel.ts
+index 44aaafcac9..9e1c33cfc1 100644
+--- a/assets/scripts/ui/core/AcademyEventPageModel.ts
++++ b/assets/scripts/ui/core/AcademyEventPageModel.ts
+@@ -5,6 +5,7 @@
+  * 文字順序：語系鍵有值就用；查不到才退回事件表的 zh-TW（校內事件）或既有季事件的語系鍵（季事件）。
+  * 校內事件接兩或三個選項、季事件只接兩個；其他回 null，呼叫端照舊走原打斷彈窗。
+  */
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
+ import { ACADEMY_SCHOOL_EVENTS, clampAcademyStats } from '../../core/systems/nurture/AcademyTrainingEngine';
+ import { settleSchoolEvent, type SchoolEventOption, type SchoolRandomEvent } from '../../core/systems/nurture/AcademySchoolEventEngine';
+@@ -40,9 +41,9 @@ export interface AcademyEventPageSnapshot {
+ 
+ /** 語系鍵有值用語系；查不到用 fallback（zh-TW） */
+ function textOf(lookup: AcademyFlowTextLookup, key: string | undefined, fallback: string): string {
+-    if (!key) return fallback;
++    if (!key) return hideUnmetAmi(fallback);
+     const localized = lookup(key);
+-    return localized === key || localized === '' ? fallback : localized;
++    return localized === key || localized === '' ? hideUnmetAmi(fallback) : localized;
+ }
+ 
+ function zhTwOf(map: Readonly<Record<string, string>> | undefined): string {
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index 6aecdfa1b6..8870008dfe 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -6,6 +6,7 @@
+  * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
+  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
+  */
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
+ import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
+ import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
+@@ -331,7 +332,7 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+ export function academyTextOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | number)[]): string {
+     const localized = lookup(key);
+     const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? ACADEMY_FLOW_PENDING_ZH_TW[key] ?? key) : localized;
+-    return template.replace(/\{(\d+)\}/g, (match, index: string) => {
++    return hideUnmetAmi(template).replace(/\{(\d+)\}/g, (match, index: string) => {
+         const value = args[Number(index)];
+         return value === undefined ? match : String(value);
+     });
+@@ -915,13 +916,13 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
+     actives.acGuideBox = guide !== null;
+     // 阿米頭像章：導覽框左側圓章，裡面是引導官名字（沒有立繪素材前先用名字章，PROG-2-11865）
+     actives.acGuideFace = guide !== null;
+-    texts.acGuideFaceName = guide ? guide.speaker : '';
++    texts.acGuideFaceName = guide ? hideUnmetAmi(guide.speaker) : '';
+     actives.btnAcGuideOk = guide !== null;
+     actives.btnAcGuideSkip = guide !== null;
+     enabled.btnAcGuideOk = guide !== null;
+     enabled.btnAcGuideSkip = guide !== null;
+-    texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
+-    texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
++    texts.acGuideTitle = guide ? t('guide.title', hideUnmetAmi(guide.speaker), guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
++    texts.acGuideBody = guide ? hideUnmetAmi(guideTextOf(lookup, guide.bodyKey, guide.zhTW.body)) : '';
+     texts.acGuideOkLabel = t('guide.ok');
+     // 重看導覽入口（PROG-2-11867）：可操作回合且導覽框沒開時顯示，點了把導覽與新手高亮清回開頭
+     texts.acGuideReplayLabel = t('guide.replay');
+diff --git a/assets/scripts/ui/core/AcademyWhimsyPaperView.ts b/assets/scripts/ui/core/AcademyWhimsyPaperView.ts
+index b6b2cee4a7..394d343915 100644
+--- a/assets/scripts/ui/core/AcademyWhimsyPaperView.ts
++++ b/assets/scripts/ui/core/AcademyWhimsyPaperView.ts
+@@ -5,6 +5,7 @@
+  * 排布全用錨點與相對比例（0～1，相對父容器），不寫死像素，日後橫式、直式都能用同一份資料。
+  * 文字來自 academy-whimsy-config.json；之後上 i18n 時把 texts 換成語系鍵即可。
+  */
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import type { AcademyWhimsyConfig, WhimsyChoice, WhimsyEntry } from '../../core/systems/nurture/AcademyWhimsy';
+ 
+ /** 相對父容器的矩形：中心錨點 (cx, cy) 與寬高 (w, h)，皆 0～1 */
+@@ -43,7 +44,7 @@ export function buildWhimsyPaperViewState(entry: WhimsyEntry, cfg: AcademyWhimsy
+         panel: WHIMSY_PAPER_PANEL,
+         title: cfg.texts.popupTitle,
+         categoryLabel: cfg.categories[entry.category],
+-        guideLine: cfg.texts.amiIntro,
++        guideLine: hideUnmetAmi(cfg.texts.amiIntro),
+         paperText: entry.paper,
+         adultLine: entry.adult,
+         buttons: [
+diff --git a/assets/scripts/ui/core/HallDetailActionStates.ts b/assets/scripts/ui/core/HallDetailActionStates.ts
+index ec11fda8ad..45294ded44 100644
+--- a/assets/scripts/ui/core/HallDetailActionStates.ts
++++ b/assets/scripts/ui/core/HallDetailActionStates.ts
+@@ -11,6 +11,7 @@
+  *
+  * Unity 對照：像 Button.interactable 由一個純函式算出來，Inspector 不手填，避免按鈕規則散在多處。
+  */
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import type { HallTaskAction } from '../../core/systems/LobbyHubSchema';
+ import { HALL_INTEL_FULL_PERCENT, canRevealFullHallTask } from '../../core/systems/HallTaskIntel';
+ 
+@@ -84,7 +85,7 @@ export const DETAIL_ACTION_BLOCKED_KEY: Readonly<Record<DetailActionDisabledReas
+ });
+ 
+ export function detailActionBlockedText(reason: DetailActionDisabledReason, tr?: MissionTr): string {
+-    return missionText(tr, DETAIL_ACTION_BLOCKED_KEY[reason], DETAIL_ACTION_BLOCKED_TEXT[reason]);
++    return hideUnmetAmi(missionText(tr, DETAIL_ACTION_BLOCKED_KEY[reason], DETAIL_ACTION_BLOCKED_TEXT[reason]));
+ }
+ 
+ export function isFullIntel(intelRevealPercent: number): boolean {
+diff --git a/assets/scripts/ui/core/HallMissionActionRouter.ts b/assets/scripts/ui/core/HallMissionActionRouter.ts
+index 8e24e79ee9..346bb39003 100644
+--- a/assets/scripts/ui/core/HallMissionActionRouter.ts
++++ b/assets/scripts/ui/core/HallMissionActionRouter.ts
+@@ -11,6 +11,7 @@
+  *
+  * Unity 對照：像 Command 路由表，按鈕只丟 action，這裡回傳計畫，場景照計畫呼叫對應系統。
+  */
++import { hideUnmetAmi } from '../../core/systems/AmiPresence';
+ import type { HallTask, HallTaskAction } from '../../core/systems/LobbyHubSchema';
+ import { canRevealFullHallTask, getHallTaskIntelRevealPercent } from '../../core/systems/HallTaskIntel';
+ import { effectiveHallIntelPercent, hallCostBarStateOf, type HallCostBarState } from '../../core/systems/HallMissionActions';
+@@ -40,7 +41,7 @@ export function planHallMissionAction(action: DetailActionKey, ctx: Readonly<Hal
+         case 'execute':
+             if (ctx.alreadyAccepted) return { kind: 'notice', text: HALL_ACTION_ALREADY_ACCEPTED_TEXT };
+             if (ctx.selectedGeneralId) return { kind: 'dispatch', generalId: ctx.selectedGeneralId };
+-            return { kind: 'notice', text: HALL_ACTION_NEED_GENERAL_TEXT };
++            return { kind: 'notice', text: hideUnmetAmi(HALL_ACTION_NEED_GENERAL_TEXT) };
+         case 're-scout':
+             return { kind: 'recon' };
+         case 'wait':
+diff --git a/i18n-requests/PROG-ami-appear-1228b.json b/i18n-requests/PROG-ami-appear-1228b.json
+new file mode 100644
+index 0000000000..b716caddfb
+--- /dev/null
++++ b/i18n-requests/PROG-ami-appear-1228b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-ami-appear-1228b",
++  "requests": [
++    {
++      "key": "ui.guide.unmet_name",
++      "zhTW": "幫手",
++      "screen": "阿米登場前代替引導官名字（提示、導覽框、結算小教學、頒獎與年終頁、委任提示）",
++      "maxWidth": 60,
++      "note": "無名稱呼，不是人名；會接「{名}：…」「交給{名}」「由{名}部署」。en 建議 Helper"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/AmiAppear.test.ts b/tests/AmiAppear.test.ts
+new file mode 100644
+index 0000000000..859e2486e5
+--- /dev/null
++++ b/tests/AmiAppear.test.ts
+@@ -0,0 +1,126 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++/**
++ * AmiAppear.test.ts — 第一年新流程打贏黃巾前阿米不登場；登場後與一般流程照舊
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
++import { hideUnmetAmi, isAmiAppeared } from '../assets/scripts/core/systems/AmiPresence';
++import { guideText } from '../assets/scripts/core/systems/GuideName';
++import { heroWishCopy, loadHeroWishTable } from '../assets/scripts/core/systems/HeroWishes';
++import { localResidentsAt } from '../assets/scripts/core/life/LifeLocalResidents';
++import { academyTextOf } from '../assets/scripts/ui/core/AcademyFlowView';
++import { detailActionBlockedText } from '../assets/scripts/ui/core/HallDetailActionStates';
++import { planHallMissionAction } from '../assets/scripts/ui/core/HallMissionActionRouter';
++
++const readJson = (path: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources', `${path}.json`), 'utf8'));
++const table: Record<string, string> = readJson('i18n/zh-TW').strings ?? readJson('i18n/zh-TW');
++const YELLOW = 'yellow-turban-outskirts';
++const AMI = /阿米/;
++
++/** 打包進畫面的文字來源：語系鍵、{@} 引用、資料寫死、程式常數 */
++function samples(): string[] {
++    const i18n = services().i18n;
++    const lookup = (key: string): string => i18n.t(key);
++    const notice = planHallMissionAction('execute', { selectedGeneralId: null, alreadyAccepted: false }) as { text: string };
++    return [
++        i18n.t('ui.guide.name'),
++        i18n.tr('ui.guide.name', '阿米'),
++        i18n.t('life.first_hint.step_1'),
++        i18n.t('academy.onboard.train.hint'),
++        i18n.t('academy.guide.welcome.body'),
++        i18n.t('ui.academy.ux.guide_name'),
++        i18n.t('life.marriage.host'),
++        i18n.t('battle.autoplay.on'),
++        i18n.t('mission.detail.ai_hint'),
++        i18n.resolveRefs('頭盔{@ui.guide.name}客服'),
++        guideText('委任已開啟：部署交由{@ui.guide.name}'),
++        academyTextOf(lookup, 'ui.academy.flow.enroll.ami_hint'),
++        academyTextOf((key) => key, 'ui.academy.flow.enroll.ami_hint'),
++        detailActionBlockedText('need-general'),
++        notice.text,
++        heroWishCopy(loadHeroWishTable().wishes[0], 'offer', 'male'),
++    ];
++}
++
++const residents = (): string[] => localResidentsAt({ cityId: 'luoyang', day: 3, slot: 3, vacancies: 99, seasonsElapsed: 8 }).map((r) => r.id);
++
++async function withWorld(on: boolean, run: (session: any) => Promise<void>): Promise<void> {
++    services().initialize();
++    const i18n = services().i18n as any;
++    const session = services().session;
++    const before = session.createSnapshot();
++    i18n.cache.clear();
++    i18n.cache.set(i18n._locale, { strings: table, fonts: {} });
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setGeneralTemplates(readJson('data/generals'));
++    session.configureFamily(readJson('data/family-config'));
++    configureFirstYearFlow({ firstYearRework: on });
++    try {
++        await session.startNewGameWithStarters(5, readJson('data/generals'));
++        await run(session);
++    } finally {
++        configureFirstYearFlow(null);
++        await session.applySnapshot(before);
++        i18n.cache.clear();
++    }
++}
++
++const clear = async (session: any, clearedStageIds: string[]): Promise<void> => {
++    await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds });
++};
++
++function assertShown(): void {
++    assert.isTrue(isAmiAppeared());
++    const texts = samples();
++    texts.forEach((text, i) => assert.isTrue(AMI.test(text), `第 ${i} 句該照舊有阿米：${text}`));
++    assert.isTrue(residents().includes('npc_02'));
++}
++
++export function createAmiAppearSuite(): TestSuite {
++    const suite = new TestSuite('AmiAppear');
++
++    suite.test('新流程打贏黃巾前：沒登場，所有來源都不出現阿米', () => withWorld(true, async (session) => {
++        for (const cleared of [[], ['some-other-stage']]) {
++            await clear(session, cleared);
++            assert.isFalse(session.hasMetAmi());
++            assert.isFalse(isAmiAppeared());
++            samples().forEach((text, i) => assert.isFalse(AMI.test(text), `第 ${i} 句漏了：${text}`));
++            assert.equals('幫手', services().i18n.t('ui.guide.name'));
++            assert.isFalse(residents().includes('npc_02'));
++        }
++    }));
++
++    suite.test('打贏黃巾後照舊；存讀檔後仍成立', () => withWorld(true, async (session) => {
++        await clear(session, [YELLOW]);
++        assert.isTrue(session.hasMetAmi());
++        assertShown();
++        await clear(session, [YELLOW]);
++        assert.isTrue(session.hasMetAmi());
++    }));
++
++    suite.test('開關關（含舊存檔）：一律已登場', () => withWorld(false, async (session) => {
++        assert.isTrue(session.hasMetAmi());
++        assertShown();
++    }));
++
++    suite.test('開關開但讀的是一般流程舊存檔：已登場', () => withWorld(false, async (session) => {
++        configureFirstYearFlow({ firstYearRework: true });
++        assert.isFalse(session.isReworkSave());
++        assert.isTrue(session.hasMetAmi());
++        assertShown();
++    }));
++
++    suite.test('沒有名字的文字原樣回傳', () => {
++        assert.equals('城外很安靜', hideUnmetAmi('城外很安靜'));
++    });
++
++    return suite;
++}
