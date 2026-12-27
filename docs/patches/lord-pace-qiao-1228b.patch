@@ -1,0 +1,21 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 97ec6183d..671016f55 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -876,3 +876,4 @@
+       "terrainSkin": "loess_north",
+-      "specialties": ["good_farming", "good_smithing", "good_cooking_brew"],
++      "specialties": ["good_farming", "good_smithing", "good_cooking_brew", "good_herbal"],
++      "rareSpecialty": "good_calligraphy",
+       "priceOffset": { "arms": 0.93, "food": 0.89 },
+diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
+index 32f899612..5c4b9f0ae 100644
+--- a/assets/resources/data/lord-brain.v1.json
++++ b/assets/resources/data/lord-brain.v1.json
+@@ -71,4 +71,4 @@
+   "pace": {
+-    "minSeasons": 3,
+-    "boldMinSeasons": 3,
++    "minSeasons": 4,
++    "boldMinSeasons": 4,
+     "boldAggression": 90,
