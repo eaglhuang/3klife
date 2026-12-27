@@ -1,0 +1,698 @@
+From afb6947cde0b39f5b61e258b3cadc7803268a305 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 07:24:47 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E9=98=BF=E7=B1=B3=E5=8D=81?=
+ =?UTF-8?q?=E5=B8=96=E8=88=87=E7=A5=96=E8=8C=82=E5=8F=B0=E8=A9=9E=E6=8F=9B?=
+ =?UTF-8?q?=E5=AE=9A=E7=A8=BF=EF=BC=9B=E3=80=8C=E5=BE=85=E5=AF=AB=E3=80=8D?=
+ =?UTF-8?q?=E6=96=87=E5=AD=97=E4=B8=8D=E9=A1=AF=E7=A4=BA=E3=80=81=E6=89=93?=
+ =?UTF-8?q?=E5=8C=85=E6=AA=A2=E6=9F=A5=E6=93=8B=E4=B8=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 六句定稿寫進 i18n-requests（maxWidth 60）；祖茂小卡加內建中文台詞
+- i18n 出口擋下含「待寫」的翻譯與內建中文（「待寫回」除外）；沒有文字的季事件小卡整張略過
+- 原文給空字串的缺字鍵不再顯示鍵名
+- tools_node/check-pending-text.js 接上 release-web-build 與 build-web
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/scripts/core/systems/FirstYearFlow.ts  |  7 +-
+ assets/scripts/core/systems/I18nSystem.ts     | 30 ++++--
+ assets/scripts/core/systems/LocaleFallback.ts | 32 +++++-
+ .../scripts/core/systems/SeasonStoryEvents.ts |  4 +-
+ .../scripts/ui/core/SeasonStoryCardModel.ts   | 27 +++---
+ .../ui/scenes/lobby/LobbyEventModals.ts       | 17 +++-
+ .../PROG-ten-after-turban-1228b.json          | 18 ++--
+ i18n-requests/PROG-winter-raid-1228b.json     | 18 ++--
+ package.json                                  |  1 +
+ tests/FirstYearWinterRaid.test.ts             | 11 ++-
+ tests/PendingText.test.ts                     | 82 ++++++++++++++++
+ tests/SeasonStoryEvents.test.ts               | 11 ++-
+ tools_node/build-web.js                       |  6 ++
+ tools_node/check-pending-text.js              | 97 +++++++++++++++++++
+ tools_node/release-web-build.js               | 10 ++
+ 15 files changed, 309 insertions(+), 62 deletions(-)
+ create mode 100644 tests/PendingText.test.ts
+ create mode 100644 tools_node/check-pending-text.js
+
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 65b4eb0b4c..29547b9c56 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -87,7 +87,7 @@ export function firstYearWinterRaidDue(reworkSave: boolean, year: number, season
+     return reworkSave && year === 1 && season === WINTER && !new Set(cleared).has(FIRST_YEAR_WINTER_RAID_ID);
+ }
+ 
+-/** 打贏夜襲後的劇情小卡（祖茂是劇情人物，不進名冊與招募池）；看過沿用 storyMeta.seen，台詞只留鍵 */
++/** 打贏夜襲後的劇情小卡（祖茂是劇情人物，不進名冊與招募池）；看過沿用 storyMeta.seen */
+ export const FIRST_YEAR_ZUMAO_CARD = {
+     id: 'first_year_zumao',
+     clueId: 'FY-ZUMAO',
+@@ -100,6 +100,11 @@ export const FIRST_YEAR_ZUMAO_CARD = {
+     standInName: '祖茂',
+     bodyZh: '祖茂把一個七歲的孩子託付給你，留下紅頭巾，引開追兵，從此下落不明。',
+     lineKeys: ['story.first_year.zumao.line1', 'story.first_year.zumao.line2', 'story.first_year.zumao.line3'] as readonly string[],
++    lineZh: [
++        '這孩子才七歲，跟著我活不成。求你，把孩子養大。',
++        '紅頭巾你收著。哪天孩子問起我，再拿出來。',
++        '追兵我引開。別回頭，也別等我……天亮了，就往前走。',
++    ] as readonly string[],
+ };
+ 
+ /** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index 03925ddf33..74f45a22b1 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -1,5 +1,5 @@
+ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+-import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
++import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString, isPendingText } from './LocaleFallback';
+ import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
+ import { loadLocalePref } from './LocalePref';
+ import { hideUnmetAmi } from './AmiPresence';
+@@ -119,11 +119,15 @@ export class I18nSystem {
+     private _ensuring: Promise<void> | null = null;
+ 
+     /** 目前語系自己的字串表有沒有這個鍵（不算 zh-TW／zh-CN 回退） */
+-    hasOwn(key: string): boolean { return !!this.cache.get(this._locale)?.strings[key]; }
++    hasOwn(key: string): boolean {
++        const own = this.cache.get(this._locale)?.strings[key];
++        return !!own && !isPendingText(own);
++    }
+ 
+     /**
+      * 翻譯字串，支援 {0}{1} 佔位符。
+      * 若 key 不存在，回傳 key 本身（便於除錯，不會白畫面）。
++     * 文字含「待寫」（還沒寫好）回空字串，呼叫端整句略過。
+      *
+      * 範例：
+      *   t("ui.result.victory")           → "勝利"
+@@ -132,13 +136,12 @@ export class I18nSystem {
+     t(key: string, ...args: string[]): string {
+         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
+         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
+-        // {@key} 引用另一個字串（例：新手引導官代號 {@ui.guide.name}），改名只改一處
+-        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+-        return fillI18nArgs(hideUnmetAmi(resolved), args);
++        return this.compose(str, args);
+     }
+ 
+     /**
+      * 保底版 t：查不到任何語系時顯示呼叫端附上的 zhTW 原文，絕不顯示 key（PROG-2-12159）。
++     * 原文給空字串代表「沒有就不顯示」；含「待寫」的翻譯與原文都不顯示（回空字串）。
+      * 新 key 的 zhTW 來自翻譯申請檔（i18n-requests）；缺字只記一次警告，方便翻譯管理員補譯。
+      * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
+      */
+@@ -148,9 +151,20 @@ export class I18nSystem {
+             this.missingWarned.add(key);
+             UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 缺少翻譯，改顯示 zhTW 原文：${key}`);
+         }
+-        const str = resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource);
+-        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => this.t(ref));
+-        return fillI18nArgs(hideUnmetAmi(resolved), args);
++        if (zhTWSource === '' && lookupLocalizedString(key, this._locale, tableOf) === undefined) return '';
++        return this.compose(resolveLocalizedStringOr(key, this._locale, tableOf, zhTWSource), args);
++    }
++
++    /** t／tr 的共同出口：展開 {@key} 引用（例：新手引導官代號，改名只改一處）、填參數 */
++    private compose(str: string, args: readonly string[]): string {
++        let blocked = false;
++        const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => {
++            const text = this.t(ref);
++            blocked = blocked || text === '';
++            return text;
++        });
++        // 引用到還沒寫好的字串：整句不顯示，不留缺字的半句
++        return blocked ? '' : fillI18nArgs(hideUnmetAmi(resolved), args);
+     }
+ 
+     private readonly missingWarned = new Set<string>();
+diff --git a/assets/scripts/core/systems/LocaleFallback.ts b/assets/scripts/core/systems/LocaleFallback.ts
+index 6258600d4a..4a1cbde1cf 100644
+--- a/assets/scripts/core/systems/LocaleFallback.ts
++++ b/assets/scripts/core/systems/LocaleFallback.ts
+@@ -13,7 +13,23 @@ export function localeLookupOrder(locale: string): string[] {
+     return order;
+ }
+ 
+-/** 依回退鏈查字串；空字串視為缺條目。全部查不到回傳 undefined。 */
++/** 還沒寫好的佔位文字（含「待寫」／「待写」）一律不給玩家看；「待寫回」是正常用語，不算 */
++export const PENDING_TEXT_PATTERN = /待[寫写](?!回)/;
++
++export function isPendingText(text: string): boolean {
++    return PENDING_TEXT_PATTERN.test(text);
++}
++
++/** 依回退鏈上有沒有被擋下的佔位文字（有的話回空字串，不能退回鍵名） */
++function hasPendingEntry(
++    key: string,
++    locale: string,
++    tableOf: (locale: string) => Readonly<Record<string, string>> | undefined,
++): boolean {
++    return localeLookupOrder(locale).some((l) => isPendingText(tableOf(l)?.[key] ?? ''));
++}
++
++/** 依回退鏈查字串；空字串與佔位文字視為缺條目。全部查不到回傳 undefined。 */
+ export function lookupLocalizedString(
+     key: string,
+     locale: string,
+@@ -21,14 +37,15 @@ export function lookupLocalizedString(
+ ): string | undefined {
+     for (const l of localeLookupOrder(locale)) {
+         const value = tableOf(l)?.[key];
+-        if (typeof value === 'string' && value.length > 0) return value;
++        if (typeof value === 'string' && value.length > 0 && !isPendingText(value)) return value;
+     }
+     return undefined;
+ }
+ 
+ /**
+  * 依回退鏈查字串；空字串視為缺條目。全部查不到時回傳 key 本身，永不回 undefined。
+- * （t(key) 的既有契約：許多呼叫端以「結果 === key」判斷缺字，故此函式行為不變。）
++ * （t(key) 的既有契約：許多呼叫端以「結果 === key」判斷缺字，故缺字行為不變。）
++ * 表裡只有佔位文字時回空字串。
+  * tableOf 回傳該語系目前已載入的字串表，未載入回 undefined。
+  */
+ export function resolveLocalizedString(
+@@ -36,12 +53,13 @@ export function resolveLocalizedString(
+     locale: string,
+     tableOf: (locale: string) => Readonly<Record<string, string>> | undefined,
+ ): string {
+-    return lookupLocalizedString(key, locale, tableOf) ?? key;
++    return lookupLocalizedString(key, locale, tableOf) ?? (hasPendingEntry(key, locale, tableOf) ? '' : key);
+ }
+ 
+ /**
+  * 保底版：目標語系 → zh-TW → zh-CN 都查不到時，回傳呼叫端附上的 zhTW 原文（PROG-2-12159），絕不回傳 key 本身。
+  * zhTWSource 為空白時才退回 key（只剩開發期除錯用）。
++ * zhTWSource 是佔位文字、或只查到佔位文字又沒有原文時回空字串。
+  */
+ export function resolveLocalizedStringOr(
+     key: string,
+@@ -49,5 +67,9 @@ export function resolveLocalizedStringOr(
+     tableOf: (locale: string) => Readonly<Record<string, string>> | undefined,
+     zhTWSource: string,
+ ): string {
+-    return lookupLocalizedString(key, locale, tableOf) ?? (zhTWSource.length > 0 ? zhTWSource : key);
++    const found = lookupLocalizedString(key, locale, tableOf);
++    if (found !== undefined) return found;
++    if (isPendingText(zhTWSource)) return '';
++    if (zhTWSource.length > 0) return zhTWSource;
++    return hasPendingEntry(key, locale, tableOf) ? '' : key;
+ }
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+index 7284f157a9..3e9d695eb6 100644
+--- a/assets/scripts/core/systems/SeasonStoryEvents.ts
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -36,8 +36,10 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
+     readonly standInName?: string;
+     /** 旁白的中文後備（只有帶 standInName 的卡用） */
+     readonly bodyZh?: string;
+-    /** 台詞鍵：翻譯表沒收到就整句不顯示 */
++    /** 台詞鍵：翻譯表沒收到就用同位置的 lineZh，兩者都沒有就整句不顯示 */
+     readonly lineKeys?: readonly string[];
++    /** 台詞的中文後備，順序同 lineKeys */
++    readonly lineZh?: readonly string[];
+ }
+ 
+ /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index c5356b210d..febcd095e8 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -1,34 +1,31 @@
+ /**
+  * SeasonStoryCardModel — 一次性季事件小卡 → 共用事件彈窗的內容（純資料，不依賴 cc）。
+- * 翻譯表還沒收到的鍵顯示佔位字，不顯示鍵名。
++ * 沒有可顯示的文字（缺翻譯，或文字還沒寫被 i18n 擋下）回 null：整張卡不出，不顯示鍵名或空白窗。
+  */
+ import type { SeasonStoryCard } from '../../core/systems/SeasonStoryEvents';
+ import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
+ 
+-export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel {
++export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel | null {
+     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
+     if (card.standInName) {
+         const name = tr(card.titleKey, card.standInName);
+-        const said = (card.lineKeys ?? []).map((key) => tr(key, '')).filter((text) => text !== '');
++        const said = (card.lineKeys ?? []).map((key, i) => tr(key, card.lineZh?.[i] ?? ''));
++        const line = [tr(card.bodyKey, card.bodyZh ?? ''), ...said].filter((text) => text !== '').join('\n');
++        if (!name || !line) return null;
+         return {
+             generalId: '',
+             standInName: name,
+             heading: name,
+-            line: [tr(card.bodyKey, card.bodyZh ?? ''), ...said].join('\n'),
++            line,
+             options: [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
+             textOnly: 1,
+         };
+     }
+     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
+-    const a = choices === 2
+-        ? tr(card.optionAKey!, `（線索 ${card.clueId} 選項甲待寫）`)
+-        : tr('ui.season_digest.btn_ack', '知道了');
+-    const b = choices === 2 ? tr(card.optionBKey!, `（線索 ${card.clueId} 選項乙待寫）`) : '';
+-    return {
+-        generalId: card.generalId,
+-        heading: tr(card.titleKey, `（線索 ${card.clueId} 標題待寫）`),
+-        line: tr(card.bodyKey, `（線索 ${card.clueId} 文字待寫）`),
+-        options: [option(a), option(b)],
+-        textOnly: choices,
+-    };
++    const a = choices === 2 ? tr(card.optionAKey!, '') : tr('ui.season_digest.btn_ack', '知道了');
++    const b = choices === 2 ? tr(card.optionBKey!, '') : '';
++    const heading = tr(card.titleKey, '');
++    const line = tr(card.bodyKey, '');
++    if (!heading || !line || !a || (choices === 2 && !b)) return null;
++    return { generalId: card.generalId, heading, line, options: [option(a), option(b)], textOnly: choices };
+ }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 533e718610..aa9eaaf4e6 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -87,19 +87,26 @@ export class LobbyEventModals {
+     /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起並記「看過」 */
+     public story(cards: readonly SeasonStoryCard[] | undefined): void {
+         if (this._disposed) return;
++        const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
+         for (const card of cards ?? []) {
++            // 沒有可顯示的文字就整張略過（也不記看過，文字補上後同一季還會出）
++            if (!seasonStoryCardModel(card, tr)) continue;
+             const surface = new EventModalView(() => this._ctx.node(), {
+                 rootName: 'SeasonStoryHost',
+                 optionNames: ['btnStoryOptionA', 'btnStoryOptionB'],
+                 skins: new UISkinResolver(),
+                 raise: (root) => this._ctx.bringNodeToFront(root),
+             });
+-            const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
+             const job: EventModalJob = {
+-                present: () => surface.show(seasonStoryCardModel(card, tr)).then((picked) => {
+-                    // null＝換場、清佇列時被收掉，不算看過
+-                    if (picked !== null) void this._recordStorySeen(card);
+-                }),
++                present: () => {
++                    // 排隊期間可能換語系，輪到時重取
++                    const model = seasonStoryCardModel(card, tr);
++                    if (!model) return Promise.resolve();
++                    return surface.show(model).then((picked) => {
++                        // null＝換場、清佇列時被收掉，不算看過
++                        if (picked !== null) void this._recordStorySeen(card);
++                    });
++                },
+                 isShowing: () => surface.active,
+                 cancel: () => { surface.dismiss(); },
+             };
+diff --git a/i18n-requests/PROG-ten-after-turban-1228b.json b/i18n-requests/PROG-ten-after-turban-1228b.json
+index e13974274f..0d4e48b0a3 100644
+--- a/i18n-requests/PROG-ten-after-turban-1228b.json
++++ b/i18n-requests/PROG-ten-after-turban-1228b.json
+@@ -3,24 +3,24 @@
+   "requests": [
+     {
+       "key": "story.first_year.ami_ten.arrive",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "哎喲！我的信！別踩別踩，那幾封全是給你的！",
+       "screen": "第一年打贏黃巾後，阿米登場送名帖",
+-      "note": "劇情台詞留位，請劇本撰寫；阿米跌倒、名帖灑地",
+-      "maxWidth": 30
++      "note": "劇情台詞定稿，照原文語氣翻譯；阿米跌倒、名帖灑地",
++      "maxWidth": 60
+     },
+     {
+       "key": "story.first_year.ami_ten.open",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "你打贏黃巾，名聲傳開啦！十封名帖都找你，快拆！",
+       "screen": "逐封打開十封名帖之前",
+-      "note": "劇情台詞留位，請劇本撰寫",
+-      "maxWidth": 30
++      "note": "劇情台詞定稿，照原文語氣翻譯",
++      "maxWidth": 60
+     },
+     {
+       "key": "story.first_year.ami_ten.done",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "信送到啦！往後有人想找你，還是我跑腿。記得留碗麵給我！",
+       "screen": "十封名帖看完或略過之後",
+-      "note": "劇情台詞留位，請劇本撰寫",
+-      "maxWidth": 30
++      "note": "劇情台詞定稿，照原文語氣翻譯",
++      "maxWidth": 60
+     }
+   ]
+ }
+diff --git a/i18n-requests/PROG-winter-raid-1228b.json b/i18n-requests/PROG-winter-raid-1228b.json
+index fe098e7c42..96331dd4b4 100644
+--- a/i18n-requests/PROG-winter-raid-1228b.json
++++ b/i18n-requests/PROG-winter-raid-1228b.json
+@@ -59,24 +59,24 @@
+     },
+     {
+       "key": "story.first_year.zumao.line1",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "這孩子才七歲，跟著我活不成。求你，把孩子養大。",
+       "screen": "story-card",
+-      "maxWidth": 40,
+-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
++      "maxWidth": 60,
++      "note": "祖茂台詞定稿，照原文語氣翻譯"
+     },
+     {
+       "key": "story.first_year.zumao.line2",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "紅頭巾你收著。哪天孩子問起我，再拿出來。",
+       "screen": "story-card",
+-      "maxWidth": 40,
+-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
++      "maxWidth": 60,
++      "note": "祖茂台詞定稿，照原文語氣翻譯"
+     },
+     {
+       "key": "story.first_year.zumao.line3",
+-      "zhTW": "劇情文字待寫",
++      "zhTW": "追兵我引開。別回頭，也別等我……天亮了，就往前走。",
+       "screen": "story-card",
+-      "maxWidth": 40,
+-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
++      "maxWidth": 60,
++      "note": "祖茂台詞定稿，照原文語氣翻譯"
+     }
+   ]
+ }
+diff --git a/package.json b/package.json
+index 68a80da189..b009761c0b 100644
+--- a/package.json
++++ b/package.json
+@@ -22,6 +22,7 @@
+     "test:snapshot:ci": "node tools_node/headless-snapshot-test.js --ci",
+     "check:deprecated-refs": "node tools_node/scan-deprecated-refs.js --strict",
+     "build:web": "node tools_node/build-web.js",
++    "check:pending-text": "node tools_node/check-pending-text.js",
+     "test:web-smoke": "node tools_node/run-web-smoke.js",
+     "gate:ucuf": "node tools_node/finalize-agent-turn.js --workflow ucuf --changed",
+     "gate:ucuf:staged": "node tools_node/finalize-agent-turn.js --workflow ucuf --staged",
+diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
+index 943b2cd876..b147ea574b 100644
+--- a/tests/FirstYearWinterRaid.test.ts
++++ b/tests/FirstYearWinterRaid.test.ts
+@@ -167,13 +167,16 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         assert.equals(0, session.pendingSeasonStories().length);
+     }));
+ 
+-    suite.test('祖茂小卡：寫名字的暫代像；台詞鍵沒字就不顯示；看過紀錄劇本存在', async () => {
+-        const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh);
++    suite.test('祖茂小卡：寫名字的暫代像；台詞沒譯文用定稿原文、沒字就不顯示；看過紀錄劇本存在', async () => {
++        const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh)!;
+         assert.equals('祖茂', plain.standInName);
+         assert.equals('', plain.generalId);
+-        assert.equals(FIRST_YEAR_ZUMAO_CARD.bodyZh, plain.line);
+-        const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.endsWith('line1') ? '台詞' : zh));
++        assert.equals([FIRST_YEAR_ZUMAO_CARD.bodyZh, ...FIRST_YEAR_ZUMAO_CARD.lineZh].join('\n'), plain.line);
++        const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.includes('.line') ? (key.endsWith('line1') ? '台詞' : '') : zh))!;
+         assert.equals(`${FIRST_YEAR_ZUMAO_CARD.bodyZh}\n台詞`, said.line);
++        // 定稿原文與翻譯申請逐字相同
++        const requests = JSON.parse(readFileSync(join(__dirname, '../i18n-requests/PROG-winter-raid-1228b.json'), 'utf8')).requests;
++        FIRST_YEAR_ZUMAO_CARD.lineKeys.forEach((key, i) => assert.equals(FIRST_YEAR_ZUMAO_CARD.lineZh[i], requests.find((r: any) => r.key === key).zhTW));
+         assert.isTrue(readJson('story-config').stories.some((s: any) => s.id === seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)));
+         assert.isFalse((readJson('generals') as any[]).some((g) => g.name === '祖茂'));
+     });
+diff --git a/tests/PendingText.test.ts b/tests/PendingText.test.ts
+new file mode 100644
+index 0000000000..9b663f1da7
+--- /dev/null
++++ b/tests/PendingText.test.ts
+@@ -0,0 +1,82 @@
++/**
++ * PendingText — 含「待寫」的翻譯與內建中文不顯示；打包檢查會失敗
++ */
++import * as fs from 'fs';
++import * as os from 'os';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
++import { isPendingText, PENDING_TEXT_PATTERN } from '../assets/scripts/core/systems/LocaleFallback';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const gate = require('../tools_node/check-pending-text.js');
++
++function system(locale: string, tables: Record<string, Record<string, string>>): I18nSystem {
++    const i18n = new I18nSystem();
++    (i18n as any)._locale = locale;
++    for (const [name, strings] of Object.entries(tables)) (i18n as any).cache.set(name, { strings, fonts: {} });
++    return i18n;
++}
++
++export function createPendingTextSuite(): TestSuite {
++    const suite = new TestSuite('PendingText (待寫文字不顯示、打包擋下)');
++
++    suite.test('判定：待寫／待写算佔位，「待寫回」不算', () => {
++        assert.isTrue(isPendingText('劇情文字待寫'));
++        assert.isTrue(isPendingText('剧情文字待写'));
++        assert.isFalse(isPendingText('結業因子：已抽出，待寫回'));
++    });
++
++    suite.test('翻譯表是待寫：t 回空字串不露鍵名；tr 改用已寫好的原文', () => {
++        const i18n = system('zh-TW', { 'zh-TW': { a: '劇情文字待寫' } });
++        assert.equals('', i18n.t('a'));
++        assert.equals('', i18n.tr('a', ''));
++        assert.equals('', i18n.tr('a', '（文字待寫）'));
++        assert.equals('定稿', i18n.tr('a', '定稿'));
++        assert.isFalse(i18n.hasOwn('a'));
++    });
++
++    suite.test('任何語系的待寫都不顯示；回退鏈上有寫好的就用它', () => {
++        const i18n = system('en', { en: { a: 'x 待寫', b: '待寫' }, 'zh-TW': { a: '寫好了' } });
++        assert.equals('寫好了', i18n.t('a'));
++        assert.equals('', i18n.t('b'));
++    });
++
++    suite.test('內建中文退路是待寫、引用到待寫字串：整句不顯示', () => {
++        const i18n = system('zh-TW', { 'zh-TW': { ref: '前半{@gap}後半', gap: '待寫' } });
++        assert.equals('', i18n.tr('no.such', '劇情文字待寫'));
++        assert.equals('', i18n.t('ref'));
++    });
++
++    suite.test('缺字的既有契約不變；原文給空字串就什麼都不顯示', () => {
++        const i18n = system('zh-TW', { 'zh-TW': {} });
++        assert.equals('no.such', i18n.t('no.such'));
++        assert.equals('', i18n.tr('no.such', ''));
++    });
++
++    suite.test('打包檢查：翻譯表、申請、程式退路含待寫就列出；註解與說明欄不算', () => {
++        assert.equals(PENDING_TEXT_PATTERN.source, gate.PENDING_TEXT_PATTERN.source);
++        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pending-'));
++        const write = (file: string, text: string): void => {
++            fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
++            fs.writeFileSync(path.join(root, file), text);
++        };
++        try {
++            write('assets/resources/i18n/en.json', JSON.stringify({ 'k.en': '待寫', 'k.ok': '待寫回' }));
++            write('i18n-requests/a.json', JSON.stringify({ requests: [{ key: 'k.req', zhTW: '待寫', note: '待寫' }, { key: 'k.done', zhTW: '好', note: '原本待寫' }] }));
++            write('assets/scripts/a.ts', "// 待寫\nexport const a = (n: string) => `（${n} 文字待寫）`;\n");
++            const hits = gate.findPendingText(root) as { key: string }[];
++            assert.equals('k.en,k.req,第 2 行', hits.map((h) => h.key).join());
++        } finally {
++            fs.rmSync(root, { recursive: true, force: true });
++        }
++    });
++
++    suite.test('打包流程接上檢查', () => {
++        const read = (file: string): string => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
++        assert.isTrue(read('tools_node/release-web-build.js').includes('    runPendingTextGate(ctx);'));
++        assert.isTrue(read('tools_node/build-web.js').includes("require('./check-pending-text.js')"));
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+index 1330743bc1..9645759a89 100644
+--- a/tests/SeasonStoryEvents.test.ts
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -90,7 +90,7 @@ async function buildStoryCard(card: unknown, live?: { services: object; press: b
+     proto._label = () => ({});
+     proto._applySkin = async () => undefined;
+     proto._write = () => undefined;
+-    ServiceLoader.getInstance = (() => ({ i18n: { tr: (_key: string, zhTW: string) => zhTW }, ...live?.services })) as never;
++    ServiceLoader.getInstance = (() => ({ i18n: { tr: (key: string, zhTW: string) => zhTW || `譯:${key}` }, ...live?.services })) as never;
+     const host = { isValid: true, getComponent: () => null, on: () => undefined, off: () => undefined };
+     const modals = new LobbyEventModals({ node: () => host, rewards: () => null, season: () => 1, bringNodeToFront: () => undefined });
+     try {
+@@ -193,12 +193,13 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+         assert.equals('zhang-fei', pickSeasonStoryEvents(backup, 6, 4, zhang)[0].generalId);
+     });
+ 
+-    suite.test('小卡內容：沒翻譯顯示佔位字、不露鍵名；選項要兩個都給', () => {
++    suite.test('小卡內容：沒有文字整張不出、不露鍵名；選項要兩個都給', () => {
+         const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
+-        const model = seasonStoryCardModel(card, (_key, zhTW) => zhTW);
+-        assert.equals('（線索 CL-63 文字待寫）', model.line);
++        assert.equals(null, seasonStoryCardModel(card, (_key, zhTW) => zhTW));
++        const model = seasonStoryCardModel(card, (key, zhTW) => zhTW || `譯:${key}`)!;
++        assert.equals(`譯:${card.bodyKey}`, model.line);
+         assert.equals(1, model.textOnly);
+-        assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key).textOnly);
++        assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key)!.textOnly);
+         assert.equals(1, validateSeasonStoryEvents({ ...enabled, events: [{ ...enabled.events[0], optionAKey: 'a.b' }] }).length);
+     });
+ 
+diff --git a/tools_node/build-web.js b/tools_node/build-web.js
+index 5363c849cb..a9f6ebbcc3 100644
+--- a/tools_node/build-web.js
++++ b/tools_node/build-web.js
+@@ -105,6 +105,12 @@ function main() {
+         return 2;
+     }
+ 
++    const pending = require('./check-pending-text.js').findPendingText(projectRoot);
++    if (pending.length > 0) {
++        pending.forEach((hit) => console.error(`[build-web] 待寫：${hit.file} ${hit.key}`));
++        console.error('[build-web] 仍有「待寫」文字，停止建置（清單：npm run check:pending-text）');
++        return 1;
++    }
+     const outDir = path.join(projectRoot, 'build', outputName);
+     const result = spawnSync(found, commandArgs, { stdio: 'inherit', cwd: projectRoot });
+ 
+diff --git a/tools_node/check-pending-text.js b/tools_node/check-pending-text.js
+new file mode 100644
+index 0000000000..5dd0297149
+--- /dev/null
++++ b/tools_node/check-pending-text.js
+@@ -0,0 +1,97 @@
++#!/usr/bin/env node
++/**
++ * check-pending-text.js — 打包前檢查：任何翻譯或內建中文退路還是「待寫」就失敗。
++ *
++ * 用法：npm run check:pending-text（或 node tools_node/check-pending-text.js [--root <專案目錄>]）
++ * release-web-build.js 與 build-web.js 會自動跑。
++ *
++ * 掃：assets/resources/i18n（含 parts）、i18n-src、i18n-requests、assets/resources/data 的字串值，
++ *     以及 assets/scripts 的字串字面值（註解不算）。
++ */
++'use strict';
++
++const fs = require('fs');
++const path = require('path');
++
++/** 與 core/systems/LocaleFallback.ts 的 PENDING_TEXT_PATTERN 相同（測試比對）；「待寫回」是正常用語 */
++const PENDING_TEXT_PATTERN = /待[寫写](?!回)/;
++
++const JSON_DIRS = ['assets/resources/i18n', 'i18n-src', 'i18n-requests', 'assets/resources/data'];
++const CODE_DIR = 'assets/scripts';
++
++function listFiles(root, dir, ext) {
++    const base = path.join(root, dir);
++    if (!fs.existsSync(base)) return [];
++    const out = [];
++    for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
++        const rel = `${dir}/${entry.name}`;
++        if (entry.isDirectory()) out.push(...listFiles(root, rel, ext));
++        else if (entry.name.endsWith(ext)) out.push(rel);
++    }
++    return out.sort();
++}
++
++/** 回報的鍵：翻譯表用鍵名；申請檔的列用它的 key 欄；其他資料用路徑 */
++function scanJson(value, trail, file, hits) {
++    if (typeof value === 'string') {
++        if (PENDING_TEXT_PATTERN.test(value)) hits.push({ file, key: trail, text: value });
++    } else if (value && typeof value === 'object') {
++        const row = typeof value.key === 'string' && typeof value.zhTW === 'string' ? value.key : null;
++        for (const [k, v] of Object.entries(value)) {
++            // 申請列的 note／screen 是給譯者看的說明，不是顯示文字
++            if (row && k !== 'zhTW') continue;
++            scanJson(v, row || (trail ? `${trail}.${k}` : k), file, hits);
++        }
++    }
++}
++
++function scanCode(root, file, hits) {
++    const source = fs.readFileSync(path.join(root, file), 'utf8');
++    if (!PENDING_TEXT_PATTERN.test(source)) return;
++    const ts = require('typescript');
++    const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
++    const visit = (node) => {
++        const literal = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
++        if (literal && PENDING_TEXT_PATTERN.test(node.text)) {
++            const line = tree.getLineAndCharacterOfPosition(node.getStart()).line + 1;
++            hits.push({ file, key: `第 ${line} 行`, text: node.text });
++        }
++        ts.forEachChild(node, visit);
++    };
++    visit(tree);
++}
++
++/** @returns {{file: string, key: string, text: string}[]} */
++function findPendingText(root) {
++    const hits = [];
++    for (const dir of JSON_DIRS) {
++        for (const file of listFiles(root, dir, '.json')) {
++            if (file.endsWith('.schema.json') || path.basename(file).startsWith('_')) continue;
++            let doc;
++            try { doc = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')); } catch (error) {
++                hits.push({ file, key: '(JSON 讀不出)', text: error.message });
++                continue;
++            }
++            scanJson(doc, '', file, hits);
++        }
++    }
++    for (const file of listFiles(root, CODE_DIR, '.ts')) scanCode(root, file, hits);
++    return hits;
++}
++
++function main(argv) {
++    const at = argv.indexOf('--root');
++    const root = at >= 0 && argv[at + 1] ? path.resolve(argv[at + 1]) : path.resolve(__dirname, '..');
++    const hits = findPendingText(root);
++    hits.forEach((hit) => console.error(`[pending-text] ${hit.file} ${hit.key}：${hit.text}`));
++    if (hits.length > 0) {
++        console.error(`[pending-text] 失敗：${hits.length} 處仍是「待寫」`);
++        return 1;
++    }
++    console.log('[pending-text] OK');
++    return 0;
++}
++
++if (require.main === module) process.exit(main(process.argv.slice(2)));
++
++module.exports = { findPendingText, PENDING_TEXT_PATTERN };
+diff --git a/tools_node/release-web-build.js b/tools_node/release-web-build.js
+index 5de886aea1..3851b0b1e7 100644
+--- a/tools_node/release-web-build.js
++++ b/tools_node/release-web-build.js
+@@ -139,6 +139,14 @@ function installPackages(ctx) {
+   ok('npm ci 完成');
+ }
+ 
++/** 任何翻譯或內建中文還是「待寫」就不建置；用本腳本旁的檢查程式掃工作樹 */
++function runPendingTextGate(ctx) {
++  const logFile = path.join(ctx.logDir, 'pending-text.log');
++  const code = runLogged('node', [path.join(__dirname, 'check-pending-text.js'), '--root', ctx.worktree], ctx.worktree, logFile, false);
++  if (code !== 0) fail(`待寫文字檢查失敗（exit=${code}），詳見 ${logFile}`);
++  ok('待寫文字檢查通過');
++}
++
+ /** 出包必跑的流程測試；紅了就不建置 */
+ function runReleaseGate(ctx) {
+   const logFile = path.join(ctx.logDir, 'release-gate.log');
+@@ -276,6 +284,7 @@ function printPlan(ctx) {
+   dry(`建工作樹：git -C ${ctx.mainRepo} worktree add --detach ${path.join(ctx.worktreeRoot, `web-build-${ctx.tag}`)} ${ctx.sha}`);
+   dry('npm ci --prefer-offline（工作樹內）');
+   dry('檢查工作樹套件連結：node tools_node/check-worktree-links.js');
++  dry('待寫文字檢查：node tools_node/check-pending-text.js --root <工作樹>');
+   dry('出包必跑測試：npm run test:release');
+   dry(`複製 Spine：${path.join(ctx.mainRepo, 'assets\\resources\\spine')} → 工作樹（只複製，不連結）`);
+   dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=web-desktop;...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
+@@ -310,6 +319,7 @@ async function main() {
+     addWorktree(ctx);
+     installPackages(ctx);
+     checkWorktreeLinks(ctx);
++    runPendingTextGate(ctx);
+     runReleaseGate(ctx);
+     copySpine(ctx);
+     const exited = startCocos(ctx);
+-- 
+2.43.0
+
