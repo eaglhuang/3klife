@@ -80,5 +80,9 @@
   "story.first_year_meet.group_note": "Rapport +10 each",
   "story.first_year_meet.group_ok": "Great to meet you",
   "ui.first_year.reward_quiet": "Rewards received",
-  "year1.goal.top3_sprint.line": "{0}: ends at year’s end"
+  "year1.goal.top3_sprint.line": "{0}: ends at year’s end",
+  "year1.first.season_done": "Tasks done. Work, train, or advance the season.",
+  "year1.first.season_done_title": "Season’s tasks: done",
+  "year1.first.year_end.advance": "Advance",
+  "ui.bag.where.admission_next_year": "For next spring."
 }

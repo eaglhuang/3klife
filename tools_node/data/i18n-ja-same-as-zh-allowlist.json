@@ -914,6 +914,8 @@
     "ui.cityHub.region.south_jiao",
     "ui.cityHub.region.steppe_frontier",
     "ui.cityHub.region.nanman_south",
-    "ui.battle_resume.abandon"
+    "ui.battle_resume.abandon",
+    "ui.academy.mobile.decide",
+    "ui.academy.mobile.burstMentor"
   ]
 }

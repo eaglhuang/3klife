@@ -371,5 +371,16 @@
   "ui.academy.event_page.effect.knowledge": "Study Pts {0}",
   "ui.academy.event_page.effect.bond": "{0} affinity {1}",
   "ui.academy.event_page.effect.none": "No change",
-  "ui.academy.flow.enroll.err.duplicate_person": "Duplicate general. Swap one card."
+  "ui.academy.flow.enroll.err.duplicate_person": "Duplicate general. Swap one card.",
+  "ui.academy.mobile.start_class": "Start",
+  "ui.academy.mobile.tap_again": "Tap again",
+  "ui.academy.mobile.fx.top_stat": "Top stat",
+  "ui.academy.mobile.fx.mood": "Mood",
+  "ui.academy.mobile.fx.energy": "Energy",
+  "ui.academy.mobile.fx.sprain": "Sprain risk",
+  "ui.academy.mobile.fx.none": "No change",
+  "ui.academy.mobile.decide": "Pick",
+  "ui.academy.mobile.tap_continue": "Tap anywhere to go",
+  "ui.academy.event_page.effect.bond_self": "Instructor bond {0}",
+  "ui.academy.mobile.burstMentor": "Instructor +{0}"
 }

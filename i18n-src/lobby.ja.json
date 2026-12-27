@@ -80,5 +80,9 @@
   "story.first_year_meet.group_note": "各自親しさ+10",
   "story.first_year_meet.group_ok": "よろしく",
   "ui.first_year.reward_quiet": "報酬を受け取り済み",
-  "year1.goal.top3_sprint.line": "{0}：年末に精算"
+  "year1.goal.top3_sprint.line": "{0}：年末に精算",
+  "year1.first.season_done": "今季の本業は完了。仕事や修業、次の季節へも進めます",
+  "year1.first.season_done_title": "今季の本業　完了",
+  "year1.first.year_end.advance": "次の季節",
+  "ui.bag.where.admission_next_year": "来春の入学用。"
 }

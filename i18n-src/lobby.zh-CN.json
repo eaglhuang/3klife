@@ -80,5 +80,9 @@
   "story.first_year_meet.group_note": "每人交情 +10",
   "story.first_year_meet.group_ok": "很高兴认识各位",
   "ui.first_year.reward_quiet": "本次奖励已入账",
-  "year1.goal.top3_sprint.line": "{0}，推进到年底就会结算"
+  "year1.goal.top3_sprint.line": "{0}，推进到年底就会结算",
+  "year1.first.season_done": "这一季的正事做完了。还可以打工、练手艺，或推进季节",
+  "year1.first.season_done_title": "这一季的正事　已完成",
+  "year1.first.year_end.advance": "推进季节",
+  "ui.bag.where.admission_next_year": "明年春天入学用。"
 }
