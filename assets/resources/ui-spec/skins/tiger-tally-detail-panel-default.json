@@ -36,7 +36,7 @@
     },
     "ttd.art.frame": {
       "kind": "sprite-frame",
-      "path": "ui/tiger-tally/frame-parts/ssr/tally_frame_full_ssr/spriteFrame",
+      "path": "ui/battle-atlas/tally_frame_full_ssr/spriteFrame",
       "spriteType": "simple",
       "allowAutoAtlas": true
     },

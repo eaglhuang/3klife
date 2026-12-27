@@ -1666,6 +1666,7 @@ export class UnitRenderer extends Component {
       label.outlineColor = new Color(spStyle.outlineColor.r, spStyle.outlineColor.g, spStyle.outlineColor.b, spStyle.outlineColor.a);
       label.outlineWidth = spStyle.outlineWidth;
     }
+    setCacheModeDeferred(label, Label.CacheMode.BITMAP);
     floatNode.setPosition(startPos);
 
     floatNode.setScale(new Vec3(1, 1, 1));
@@ -3335,6 +3336,7 @@ export class UnitRenderer extends Component {
     label.enableOutline = true;
     label.outlineColor = BADGE_TEXT_OUTLINE;
     label.outlineWidth = 2;
+    setCacheModeDeferred(label, Label.CacheMode.BITMAP);
     return { graphics, label };
   }
 
@@ -3639,6 +3641,8 @@ export class UnitRenderer extends Component {
     label.outlineWidth = BADGE_TEXT_OUTLINE_WIDTH;
     label.horizontalAlign = HorizontalTextAlignment.CENTER;
     label.verticalAlign = VerticalTextAlignment.CENTER;
+    // 徽章字一律點陣快取（與 HP／兵種徽章同規格），省下每個徽章各占一次繪製
+    setCacheModeDeferred(label, Label.CacheMode.BITMAP);
     return label;
   }
 
