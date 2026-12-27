@@ -1,0 +1,112 @@
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index c9bef7620..4f2fd3a0d 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -9,6 +9,7 @@
+ import { Button, Node, UITransform } from 'cc';
+ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
++import { services } from '../../../core/managers/ServiceLoader';
+ import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
+ import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
+ import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
+@@ -62,6 +63,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+ 
+     private _openGearPick(slot: EquipSlot): void {
+         if (!this._gearPick) return;
++        // 一般裝備還沒有取得來源：沒東西可選就只提示，不開選取面板
++        if (!this._gearPick.hasGearFor(slot)) {
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.mount.notOpen', '此功能尚未開放'), duration: 2 });
++            return;
++        }
+         this._gearPick.open(slot);
+         this._renderGearPick();
+     }
+@@ -107,7 +113,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
+             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
+             this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
+-            this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, card?.name ?? '');
++            const soon = slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
++            this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, soon ? services().i18n.tr('ui.academy.ux.deck_locked_slot', '尚未開放') : card?.name ?? '');
+             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
+             this._setLabelText(`EquipRarity_${slot}`, '');
+             this._setLabelText(`EquipPlus_${slot}`, '');
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index d6a48053f..636d6d12c 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -75,6 +75,13 @@ export class GearSlotPickController {
+     }
+ 
+     /** 開啟某一格，重新列出可放入的裝備。 */
++    /** 這格有沒有東西可看：身上穿著，或倉庫裡有放得進來的裝備（舊存檔） */
++    public hasGearFor(slot: EquipSlot): boolean {
++        const records = this._deps.records();
++        const uid = this._deps.generalUid();
++        return hasEquippedInSlot(records, uid, slot) || buildGearPickerRows(records, uid, slot).length > 0;
++    }
++
+     public open(slot: EquipSlot): void {
+         this._slot = slot;
+         this._message = '';
+diff --git a/tests/GearSoon.test.ts b/tests/GearSoon.test.ts
+new file mode 100644
+index 000000000..fefc2172b
+--- /dev/null
++++ b/tests/GearSoon.test.ts
+@@ -0,0 +1,54 @@
++// @spec-source → v65：一般裝備沒有取得來源，入口標「尚未開放」
++import { assert, TestSuite } from './TestRunner';
++import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++
++export function createGearSoonSuite(): TestSuite {
++    const suite = new TestSuite('一般裝備尚未開放');
++
++    const rig = (records: any[], state: 'EMPTY' | 'EQUIPPED' | 'LOCKED') => {
++        const { CharacterDs3EquipChild } = require('../assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild');
++        const svc = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const keep = ['event', 'i18n'].map((k) => [k, Object.getOwnPropertyDescriptor(svc, k)] as const);
++        const toasts: string[] = [];
++        Object.defineProperty(svc, 'event', { configurable: true, value: { emit: (_n: string, p: { message: string }) => toasts.push(p.message) } });
++        Object.defineProperty(svc, 'i18n', { configurable: true, value: { tr: (_k: string, zh: string) => zh } });
++        let rendered = 0;
++        const labels = new Map<string, string>();
++        const child = Object.create(CharacterDs3EquipChild.prototype) as any;
++        const pick = new GearSlotPickController({ records: () => records, generalUid: () => 'g1' } as any);
++        Object.assign(child, {
++            _gearPick: pick,
++            _renderGearPick: () => { rendered++; },
++            _setLabelText: (name: string, text: string) => labels.set(name, text),
++            _setEquipIcon: () => undefined,
++        });
++        child._applyEquipCards([{ slot: 'WEAPON', row: 0, col: 0, state, equippedName: '舊劍' }]);
++        child._openGearPick('WEAPON');
++        for (const [k, d] of keep) { if (d) Object.defineProperty(svc, k, d); else delete (svc as any)[k]; }
++        return { toasts, rendered, pick, name: labels.get('EquipSlot_WEAPON') };
++    };
++
++    suite.test('沒有任何裝備：空格寫尚未開放，點了只提示、不開面板', () => {
++        const r = rig([], 'EMPTY');
++        assert.equals('尚未開放', r.name);
++        assert.equals('此功能尚未開放', r.toasts.join());
++        assert.equals(0, r.rendered);
++        assert.equals(null, r.pick.slot());
++    });
++
++    suite.test('舊存檔穿著裝備：名稱照舊、面板照開可脫', () => {
++        const r = rig([{ Item_Type: 'OTHER', Inventory_ID: 'u1', equippedBy: 'g1', slotId: 'WEAPON', Gear_ID: GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON')!.id }], 'EQUIPPED');
++        assert.equals('舊劍', r.name);
++        assert.equals(0, r.toasts.length);
++        assert.equals(1, r.rendered);
++    });
++
++    suite.test('脫下後還在倉庫：空格照舊寫「空」、可再穿', () => {
++        const r = rig([{ Item_Type: 'OTHER', Inventory_ID: 'u1', Gear_ID: GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON')!.id }], 'EMPTY');
++        assert.equals('空', r.name);
++        assert.equals(1, r.rendered);
++    });
++
++    return suite;
++}
