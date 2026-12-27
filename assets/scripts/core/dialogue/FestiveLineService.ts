@@ -146,7 +146,7 @@ export class FestiveLineService {
             const hit = pickAvoiding(allowed, lastLineId, (i) => `festive:${key}:${generalId}:${i}`, this._random);
             if (hit) return { text: hit.text, lineId: `festive:${key}:${generalId}:${hit.index}` };
         }
-        const generic = this._generic?.data.season?.[key];
+        const generic = this._generic?.data.season?.[key]?.map((text) => (isLineBlockedFor(generalId, text) ? '' : text));
         if (!generic) return null;
         const hit = pickAvoiding(generic, lastLineId, (i) => `festive:${key}:generic:${i}`, this._random);
         return hit ? { text: hit.text, lineId: `festive:${key}:generic:${hit.index}` } : null;

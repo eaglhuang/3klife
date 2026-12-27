@@ -1,6 +1,6 @@
 // @spec-source → 武將台詞系統（PROG-2-9964）；生活技能台詞接遊戲（PROG-2-11199）
 import { fateLoreBlocked, visibleFateLines } from '../config/FateLoreVisibility';
-import { isBrewBarred, mentionsBrew } from '../systems/AdultGate';
+import { isBrewBarred, isLineBlockedFor, mentionsBrew } from '../systems/AdultGate';
 
 /**
  * LifeSkillLineService — 生活技能練習台詞（每武將 × 50 技能 × start／good／fail_or_idle）
@@ -197,7 +197,7 @@ export class LifeSkillLineService {
         const personal = slot?.personal[generalId];
         // 未成年做菜時不講釀酒、喝酒的句子
         const barred = isBrewBarred(generalId, skillId);
-        const ok = (line: string): boolean => !barred || !mentionsBrew(line);
+        const ok = (line: string): boolean => (!barred || !mentionsBrew(line)) && !isLineBlockedFor(generalId, line);
         if (Array.isArray(personal)) {
             const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0 && !fateLoreBlocked(l) && ok(l));
             if (usable.length > 0) {

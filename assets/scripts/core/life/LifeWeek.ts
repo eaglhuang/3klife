@@ -5,6 +5,7 @@
  * 條件沿用 shared/foundation/Condition：旗標 `pick.<天>.<選項id>`、數值 `meter`、`count.<選項id>`（只算當天之前）。
  * 故事資料在 resources/data/life-weeks/；格式說明見 cloud/B-intel 分支的 docs/design/life-week-format-1226f.md。
  */
+import { isLineBlockedFor } from '../systems/AdultGate';
 import { ConditionError, createConditionEvaluator, type Condition, type ConditionFacts } from '../../shared/foundation/Condition';
 
 export const LIFE_WEEK_SCHEMA = 'life-week.v1';
@@ -288,7 +289,7 @@ export function lifeWeekSayText(file: unknown, generalId: string, say: LifeWeekS
         const list = say.lib === 'mission_done' || say.lib === 'mission_fail' ? mine : isObj(mine) ? mine[say.stage ?? ''] : undefined;
         line = Array.isArray(list) ? list[say.index ?? 0] : undefined;
     }
-    return typeof line === 'string' ? line.trim() : '';
+    return typeof line === 'string' && !isLineBlockedFor(generalId, line) ? line.trim() : '';
 }
 
 /** 故事裡引用到的全部台詞 */
