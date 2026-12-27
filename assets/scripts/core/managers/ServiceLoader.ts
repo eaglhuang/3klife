@@ -1,4 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
@@ -273,6 +274,8 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        // 要在任何 Graphics 第一次繪製前裝上
+        installSmallGraphicsBuffers();
         this.session.backHoursText = (hours) => {
             const text = this.i18n.t('life.where.back_hours', String(hours));
             return text === 'life.where.back_hours' ? `約 ${hours} 小時後回來` : text;
