@@ -15,6 +15,7 @@
  *
  * Unity 對照：相當於 UI 元件工廠（UIFactory / UIComponentBuilder helper class）
  */
+import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { Node, Label, Sprite, UITransform, Widget, Layout, ScrollView, ScrollBar, Color, Button, Toggle, Mask } from 'cc';
 import { SolidBackground } from '../components/SolidBackground';
 import { UISkinResolver } from './UISkinResolver';
@@ -340,7 +341,7 @@ export class UIPreviewNodeFactory {
         const layout = content.getComponent(Layout);
         if (layout) {
             layout.resizeMode = Layout.ResizeMode.CONTAINER;
-            layout.updateLayout(true);
+            relayoutIgnoringPlates(layout, true);
         }
         content.setPosition((0.5 - view.anchorX) * view.width, (1 - view.anchorY) * view.height);
 

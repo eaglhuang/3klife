@@ -12,6 +12,7 @@
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
 import { fullBleedSideCss } from './FullBleedInsets';
+import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
@@ -53,7 +54,8 @@ import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
 import { moveBelow } from './SiblingOrder';
 import { findUcufNode } from './UcufNodeLookup';
 import { dressLobbyHall } from './LobbyMaterialSkin';
-import { ackAttackAlert } from '../../core/systems/LobbyAttackAlert';
+import { ackAttackAlert, dismissAttackNotice } from '../../core/systems/LobbyAttackAlert';
+import { LobbyAttackNotice } from './LobbyAttackNotice';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
@@ -216,6 +218,12 @@ export class LobbyHallScreenBinder {
         if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
         const scale = hallBgLandscapeScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
+        this._fitNightTint(size.width, size.height);
+    }
+
+    /** 夜色層沒有版面尺寸，寬螢幕蓋不滿左右：給它整個可視範圍 */
+    private _fitNightTint(width: number, height: number): void {
+        findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')?.getComponent(UITransform)?.setContentSize(width, height);
     }
 
     /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
@@ -297,8 +305,8 @@ export class LobbyHallScreenBinder {
         }
         for (const node of touched) node.getComponent(Widget)?.updateAlignment();
         for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
-        for (const node of touched) node.getComponent(Layout)?.updateLayout();
-        for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
+        for (const node of touched) relayoutIgnoringPlates(node.getComponent(Layout));
+        for (const node of touched) relayoutIgnoringPlates(node.parent?.getComponent(Layout));
         this._stackNameplate(specs);
     }
 
@@ -346,7 +354,7 @@ export class LobbyHallScreenBinder {
                 label.lineHeight = Math.round(Math.max(label.lineHeight, label.fontSize + 4));
             }
         }
-        dock.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(dock.getComponent(Layout));
         dock.getComponent(Widget)?.updateAlignment();
     }
 
@@ -443,13 +451,19 @@ export class LobbyHallScreenBinder {
     private _mapIcon: Node | null = null;
     private _attackCount: () => number = () => 0;
 
-    /** 「圖」鈕右上角紅點：本季被攻打、還沒點開看過 */
+    private _attackLines: () => readonly string[] = () => [];
+    private _attackNotice: LobbyAttackNotice | null = null;
+
+    /** 「圖」鈕右上角紅點（還沒點開看過）＋點了才收的被攻打提示 */
     refreshMapAlert(): void {
         if (this._mapIcon?.isValid) setDockBadge(this._mapIcon, this._attackCount());
+        // 沒有提示也要建：建構時摘掉舊大廳留下的提示條（換存檔後舊字才不會留著）
+        this._attackNotice ??= new LobbyAttackNotice(this._screenRoot, dismissAttackNotice);
+        this._attackNotice.set(this._attackLines());
     }
 
     /** 直屏：左側直排小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
-    mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>, attackCount: () => number = () => 0): void {
+    mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>, attackCount: () => number = () => 0, attackLines: () => readonly string[] = () => []): void {
         if (peekOrientation() === 'portrait') placePortraitHallTime(this._screenRoot);
         const icons = mountPortraitHudIcons(this._screenRoot, {
             ...deps,
@@ -461,6 +475,7 @@ export class LobbyHallScreenBinder {
         });
         this._mapIcon = icons?.getChildByName('Icon1') ?? null;
         this._attackCount = attackCount;
+        this._attackLines = attackLines;
         this.refreshMapAlert();
         dressLobbyHall(this._screenRoot);
     }
