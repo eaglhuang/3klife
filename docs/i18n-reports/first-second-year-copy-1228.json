@@ -1,0 +1,789 @@
+{
+  "source": "6f3fe6d717",
+  "note": "翻譯草稿；尚未有翻譯鍵",
+  "rows": [
+    {
+      "id": "y1.春-1",
+      "guide": {
+        "zh-TW": "去餅攤吃口熱餅，再回小院歇會兒。",
+        "zh-CN": "去饼摊吃口热饼，再回小院歇会儿。",
+        "en": "Grab a hot flatbread, then rest at home.",
+        "ja": "屋台で熱々の餅を食べて、家でひと休みしよう。"
+      },
+      "button": {
+        "zh-TW": "吃熱餅／回小院",
+        "zh-CN": "吃热饼／回小院",
+        "en": "Eat / Go Home",
+        "ja": "餅を食べる／帰る"
+      },
+      "hint": {
+        "zh-TW": "肚子餓了，先補滿力氣吧。",
+        "zh-CN": "肚子饿了，先补满力气吧。",
+        "en": "Hungry? Fill up your energy first.",
+        "ja": "お腹ぺこぺこ。まずは元気を満タンに。"
+      },
+      "result": {
+        "zh-TW": "吃飽力氣全滿，多認識一位老鄰居。",
+        "zh-CN": "吃饱力气全满，多认识一位老邻居。",
+        "en": "Full energy! And you met an old neighbor.",
+        "ja": "元気満タン！ご近所さんとも顔なじみに。"
+      }
+    },
+    {
+      "id": "y1.春-2",
+      "guide": {
+        "zh-TW": "去行會接份小差事，賺第一筆錢。",
+        "zh-CN": "去行会接份小差事，赚第一笔钱。",
+        "en": "Take a small job at the guild and earn your first coins.",
+        "ja": "組合で小さな仕事を受けて、初めて稼ごう。"
+      },
+      "button": {
+        "zh-TW": "去行會接差事",
+        "zh-CN": "去行会接差事",
+        "en": "Get a Job",
+        "ja": "仕事を受ける"
+      },
+      "hint": {
+        "zh-TW": "挑一件順手的事做就行。",
+        "zh-CN": "挑一件顺手的事做就行。",
+        "en": "Just pick a job that suits you.",
+        "ja": "やりやすい仕事を選べば大丈夫。"
+      },
+      "result": {
+        "zh-TW": "領到第一筆工錢，荷包不空了。",
+        "zh-CN": "领到第一笔工钱，荷包不空了。",
+        "en": "First pay in hand. Your purse isn't empty now!",
+        "ja": "初めてのお給金。お財布がさみしくないね。"
+      }
+    },
+    {
+      "id": "y1.春-3",
+      "guide": {
+        "zh-TW": "逛逛大街與茶館，認識六位年輕夥伴。",
+        "zh-CN": "逛逛大街与茶馆，认识六位年轻伙伴。",
+        "en": "Stroll the street and teahouse. Meet six young friends.",
+        "ja": "大通りや茶館を歩いて、6人の若者と出会おう。"
+      },
+      "button": {
+        "zh-TW": "去打招呼",
+        "zh-CN": "去打招呼",
+        "en": "Say Hello",
+        "ja": "声をかける"
+      },
+      "hint": {
+        "zh-TW": "街坊裡有六個很特別的少年。",
+        "zh-CN": "街坊里有六个很特别的少年。",
+        "en": "Six very special youngsters live around here.",
+        "ja": "この町には、ひと味ちがう6人の子がいるよ。"
+      },
+      "result": {
+        "zh-TW": "六位夥伴全數相識，往後好相處。",
+        "zh-CN": "六位伙伴全数相识，往后好相处。",
+        "en": "You know all six now. You'll get along well.",
+        "ja": "6人みんなと知り合えた。これから仲良くね。"
+      }
+    },
+    {
+      "id": "y1.春-4",
+      "guide": {
+        "zh-TW": "這季都安頓好了，準備迎接夏天吧。",
+        "zh-CN": "这季都安顿好了，准备迎接夏天吧。",
+        "en": "All settled this spring. Get ready for summer!",
+        "ja": "今季は落ち着いたね。夏を迎える支度をしよう。"
+      },
+      "button": {
+        "zh-TW": "進入夏天",
+        "zh-CN": "进入夏天",
+        "en": "To Summer",
+        "ja": "夏へ進む"
+      },
+      "hint": {
+        "zh-TW": "換季後會出現新的活動與天氣。",
+        "zh-CN": "换季后会出现新的活动与天气。",
+        "en": "A new season brings new events and weather.",
+        "ja": "季節が変わると、行事も天気も新しくなるよ。"
+      },
+      "result": {
+        "zh-TW": "成了街坊熟面孔，多得一點安家費。",
+        "zh-CN": "成了街坊熟面孔，多得一点安家费。",
+        "en": "Neighbors know you now. Here's a bit of extra home money.",
+        "ja": "町の顔なじみに。支度金も少し増えたよ。"
+      }
+    },
+    {
+      "id": "y1.夏-1",
+      "guide": {
+        "zh-TW": "去鐵爐、木作或藥鋪學樣小手藝。",
+        "zh-CN": "去铁炉、木作或药铺学样小手艺。",
+        "en": "Learn a craft: smithy, woodshop or apothecary.",
+        "ja": "鍛冶場か木工所か薬屋で、手仕事を習おう。"
+      },
+      "button": {
+        "zh-TW": "學一樣手藝",
+        "zh-CN": "学一样手艺",
+        "en": "Learn a Craft",
+        "ja": "手仕事を習う"
+      },
+      "hint": {
+        "zh-TW": "學會手藝後接差事賺得更多。",
+        "zh-CN": "学会手艺后接差事赚得更多。",
+        "en": "With a craft, jobs pay you more.",
+        "ja": "手に職がつくと、仕事の稼ぎが増えるよ。"
+      },
+      "result": {
+        "zh-TW": "新學會一項生活手藝，真踏實。",
+        "zh-CN": "新学会一项生活手艺，真踏实。",
+        "en": "A new everyday skill. That feels solid!",
+        "ja": "暮らしの技をひとつ覚えた。心強いね。"
+      }
+    },
+    {
+      "id": "y1.夏-2",
+      "guide": {
+        "zh-TW": "再接一次差事，存點錢和乾糧備用。",
+        "zh-CN": "再接一次差事，存点钱和干粮备用。",
+        "en": "Do one more job. Save up money and dry food.",
+        "ja": "もうひと仕事して、お金と携帯食をためよう。"
+      },
+      "button": {
+        "zh-TW": "再去接差事",
+        "zh-CN": "再去接差事",
+        "en": "Another Job",
+        "ja": "もうひと仕事"
+      },
+      "hint": {
+        "zh-TW": "備一點乾糧，出門更安心。",
+        "zh-CN": "备一点干粮，出门更安心。",
+        "en": "Some dry food makes trips feel safer.",
+        "ja": "携帯食があると、お出かけも安心。"
+      },
+      "result": {
+        "zh-TW": "銀兩和乾糧都進袋了。",
+        "zh-CN": "银两和干粮都进袋了。",
+        "en": "Silver and dry food are in the bag.",
+        "ja": "銀両も携帯食も、ちゃんと袋の中。"
+      }
+    },
+    {
+      "id": "y1.夏-3",
+      "guide": {
+        "zh-TW": "多找最投緣的夥伴聊聊，交情更深。",
+        "zh-CN": "多找最投缘的伙伴聊聊，交情更深。",
+        "en": "Chat with your closest friend and grow closer.",
+        "ja": "気の合う仲間とおしゃべりして、もっと仲良く。"
+      },
+      "button": {
+        "zh-TW": "找夥伴聊聊",
+        "zh-CN": "找伙伴聊聊",
+        "en": "Have a Chat",
+        "ja": "仲間と話す"
+      },
+      "hint": {
+        "zh-TW": "送件小物或聊幾句都能變熟。",
+        "zh-CN": "送件小物或聊几句都能变熟。",
+        "en": "A small gift or a few words can bring you closer.",
+        "ja": "ちょっとした贈り物やおしゃべりで仲良くなれるよ。"
+      },
+      "result": {
+        "zh-TW": "和夥伴成了熟人，心裡更有底。",
+        "zh-CN": "和伙伴成了熟人，心里更有底。",
+        "en": "You're good friends now. That's reassuring.",
+        "ja": "仲間と打ち解けて、ぐっと心強くなった。"
+      }
+    },
+    {
+      "id": "y1.秋-1",
+      "guide": {
+        "zh-TW": "黃巾逼近了，快去軍營排好隊形。",
+        "zh-CN": "黄巾逼近了，快去军营排好队形。",
+        "en": "Yellow Turbans are near! Line up at the barracks.",
+        "ja": "黄巾が迫ってる！兵営で隊列を整えよう。"
+      },
+      "button": {
+        "zh-TW": "去軍營整隊",
+        "zh-CN": "去军营整队",
+        "en": "Form Ranks",
+        "ja": "隊を整える"
+      },
+      "hint": {
+        "zh-TW": "街坊送來保底軍糧四十，夠撐此戰。",
+        "zh-CN": "街坊送来保底军粮四十，够撑此战。",
+        "en": "Neighbors sent 40 rations, enough for this fight.",
+        "ja": "町の人から兵糧40の差し入れ。この戦は足りるよ。"
+      },
+      "result": {
+        "zh-TW": "隊伍整頓完成，士氣滿滿。",
+        "zh-CN": "队伍整顿完成，士气满满。",
+        "en": "The troops are ready and fired up!",
+        "ja": "隊は整った。士気もばっちり！"
+      }
+    },
+    {
+      "id": "y1.秋-2",
+      "guide": {
+        "zh-TW": "守住這座城，放心迎戰吧！",
+        "zh-CN": "守住这座城，放心迎战吧！",
+        "en": "Hold the city. Fight with confidence!",
+        "ja": "この町を守ろう。思いきって迎え撃て！"
+      },
+      "button": {
+        "zh-TW": "開始守城",
+        "zh-CN": "开始守城",
+        "en": "Defend the City",
+        "ja": "守城開始"
+      },
+      "hint": {
+        "zh-TW": "夥伴都在身旁，穩穩打就對了。",
+        "zh-CN": "伙伴都在身旁，稳稳打就对了。",
+        "en": "Your friends are with you. Just fight steady.",
+        "ja": "仲間がそばにいるよ。落ち着いて戦えば大丈夫。"
+      },
+      "result": {
+        "zh-TW": "擊退黃巾，全城都記住了你的名字。",
+        "zh-CN": "击退黄巾，全城都记住了你的名字。",
+        "en": "Yellow Turbans driven off! The whole city knows your name.",
+        "ja": "黄巾を撃退！町じゅうがあなたの名を覚えたよ。"
+      }
+    },
+    {
+      "id": "y1.秋-2-擋",
+      "guide": {
+        "zh-TW": "還沒守住城門，先迎戰黃巾吧。",
+        "zh-CN": "还没守住城门，先迎战黄巾吧。",
+        "en": "The gate isn't safe yet. Face the Yellow Turbans first.",
+        "ja": "城門はまだ守れてないよ。まず黄巾と戦おう。"
+      },
+      "button": {
+        "zh-TW": "回去迎戰",
+        "zh-CN": "回去迎战",
+        "en": "Back to Battle",
+        "ja": "戦いに戻る"
+      },
+      "hint": {
+        "zh-TW": "打贏黃巾，才能平安進冬天。",
+        "zh-CN": "打赢黄巾，才能平安进冬天。",
+        "en": "Beat the Yellow Turbans to reach winter safely.",
+        "ja": "黄巾に勝てば、無事に冬を迎えられるよ。"
+      },
+      "result": {
+        "zh-TW": "整好軍糧與夥伴，隨時再上。",
+        "zh-CN": "整好军粮与伙伴，随时再上。",
+        "en": "Ready your rations and friends, then go again.",
+        "ja": "兵糧と仲間を整えたら、いつでも再挑戦。"
+      }
+    },
+    {
+      "id": "y1.秋-2-敗",
+      "guide": {
+        "zh-TW": "差一點就贏了，歇口氣再試一次！",
+        "zh-CN": "差一点就赢了，歇口气再试一次！",
+        "en": "So close! Catch your breath and try again.",
+        "ja": "あと少しだったね。ひと息ついて、もう一度！"
+      },
+      "button": {
+        "zh-TW": "再戰一次",
+        "zh-CN": "再战一次",
+        "en": "Fight Again",
+        "ja": "もう一戦"
+      },
+      "hint": {
+        "zh-TW": "軍糧保底四十，重整隊形一定行。",
+        "zh-CN": "军粮保底四十，重整队形一定行。",
+        "en": "You still get 40 rations. Regroup and you can do it!",
+        "ja": "兵糧40は確保。隊を立て直せばきっといける！"
+      },
+      "result": {
+        "zh-TW": "調整一下站位，這回準守得住。",
+        "zh-CN": "调整一下站位，这回准守得住。",
+        "en": "Shift your positions. This time you'll hold!",
+        "ja": "配置を少し変えれば、今度はきっと守れるよ。"
+      }
+    },
+    {
+      "id": "y1.秋-3",
+      "guide": {
+        "zh-TW": "有個揹大信袋的小信差跑來找你。",
+        "zh-CN": "有个背大信袋的小信差跑来找你。",
+        "en": "A little courier with a big mailbag runs up to you.",
+        "ja": "大きな文袋を背負った小さな飛脚が駆けてきた。"
+      },
+      "button": {
+        "zh-TW": "迎上前看看",
+        "zh-CN": "迎上前看看",
+        "en": "Go Meet Them",
+        "ja": "出迎える"
+      },
+      "hint": {
+        "zh-TW": "對方喘得滿臉紅，卻笑得很開心。",
+        "zh-CN": "对方喘得满脸红，却笑得很开心。",
+        "en": "Red-faced and puffing, but grinning happily.",
+        "ja": "息を切らして顔は真っ赤。でもにこにこ顔だ。"
+      },
+      "result": {
+        "zh-TW": "認識驛站小信差，拿到十封名帖。",
+        "zh-CN": "认识驿站小信差，拿到十封名帖。",
+        "en": "You met the post courier and got 10 name cards.",
+        "ja": "宿場の飛脚さんと知り合い、名刺を10通もらった。"
+      }
+    },
+    {
+      "id": "y1.秋-4",
+      "guide": {
+        "zh-TW": "把這十封名帖拆開，看看誰來投奔。",
+        "zh-CN": "把这十封名帖拆开，看看谁来投奔。",
+        "en": "Open the 10 name cards and see who wants to join.",
+        "ja": "10通の名刺を開けて、誰が来るか見てみよう。"
+      },
+      "button": {
+        "zh-TW": "拆開十封名帖",
+        "zh-CN": "拆开十封名帖",
+        "en": "Open 10 Cards",
+        "ja": "名刺を10通開く"
+      },
+      "hint": {
+        "zh-TW": "每封信都藏著一位成年好手。",
+        "zh-CN": "每封信都藏着一位成年好手。",
+        "en": "Each letter holds a skilled grown-up.",
+        "ja": "どの手紙にも、頼れる大人の腕利きがいるよ。"
+      },
+      "result": {
+        "zh-TW": "新夥伴陸續進城報到，陣容壯大了。",
+        "zh-CN": "新伙伴陆续进城报到，阵容壮大了。",
+        "en": "New friends are arriving. Your team has grown!",
+        "ja": "新しい仲間が続々と到着。ぐっと大所帯に！"
+      }
+    },
+    {
+      "id": "y1.冬-1",
+      "guide": {
+        "zh-TW": "一年要結束了，看看今年的收成吧。",
+        "zh-CN": "一年要结束了，看看今年的收成吧。",
+        "en": "The year's ending. See what you've gained.",
+        "ja": "一年もおしまい。今年の実りを見てみよう。"
+      },
+      "button": {
+        "zh-TW": "查看今年收成",
+        "zh-CN": "查看今年收成",
+        "en": "Year's Harvest",
+        "ja": "今年の実り"
+      },
+      "hint": {
+        "zh-TW": "點開就能看見銀兩與手藝進展。",
+        "zh-CN": "点开就能看见银两与手艺进展。",
+        "en": "Tap to see your silver and craft progress.",
+        "ja": "開くと、銀両と手仕事の上達が見られるよ。"
+      },
+      "result": {
+        "zh-TW": "領到歲末謝禮與新年紅封。",
+        "zh-CN": "领到岁末谢礼与新年红包。",
+        "en": "You got a year-end gift and a New Year red envelope.",
+        "ja": "年の瀬のお礼と、お年玉の赤い包みをもらった。"
+      }
+    },
+    {
+      "id": "y1.冬-2",
+      "guide": {
+        "zh-TW": "除夕夜，回小院跟大家吃頓團圓飯。",
+        "zh-CN": "除夕夜，回小院跟大家吃顿团圆饭。",
+        "en": "New Year's Eve! Head home for dinner with everyone.",
+        "ja": "大みそか。家に帰って、みんなで年越しごはん。"
+      },
+      "button": {
+        "zh-TW": "許下新年願望",
+        "zh-CN": "许下新年愿望",
+        "en": "Make a Wish",
+        "ja": "新年の願い事"
+      },
+      "hint": {
+        "zh-TW": "選一個你最在乎的新年心願。",
+        "zh-CN": "选一个你最在乎的新年心愿。",
+        "en": "Pick the New Year wish you care about most.",
+        "ja": "いちばん大切な新年の願いを選んでね。"
+      },
+      "result": {
+        "zh-TW": "全城人都更喜歡你，過了好年。",
+        "zh-CN": "全城人都更喜欢你，过了好年。",
+        "en": "The whole city likes you more. A happy New Year!",
+        "ja": "町のみんながもっと好きに。よい年越しだったね。"
+      }
+    },
+    {
+      "id": "y1.冬-3",
+      "guide": {
+        "zh-TW": "城門有黃巾殘部夜襲，快帶趙雲擋住！",
+        "zh-CN": "城门有黄巾残部夜袭，快带赵云挡住！",
+        "en": "Night raid at the gate! Take Zhao Yun and stop them!",
+        "ja": "城門に黄巾の残党が夜襲！趙雲と食い止めて！"
+      },
+      "button": {
+        "zh-TW": "立刻迎戰",
+        "zh-CN": "立刻迎战",
+        "en": "Fight Now",
+        "ja": "すぐ迎え撃つ"
+      },
+      "hint": {
+        "zh-TW": "只是小隊殘匪，快去守住百姓。",
+        "zh-CN": "只是小队残匪，快去守住百姓。",
+        "en": "Just a few stragglers. Go protect the people!",
+        "ja": "残党は少しだけ。早く町の人を守ろう！"
+      },
+      "result": {
+        "zh-TW": "平安守住除夕夜，大夥都鬆口氣。",
+        "zh-CN": "平安守住除夕夜，大伙都松口气。",
+        "en": "New Year's Eve is safe. Everyone breathes easy.",
+        "ja": "大みそかの夜を守りきった。みんなほっとひと息。"
+      }
+    },
+    {
+      "id": "y1.冬-4",
+      "guide": {
+        "zh-TW": "受傷的漢子把七歲孩子和紅頭巾託給你。",
+        "zh-CN": "受伤的汉子把七岁孩子和红头巾托给你。",
+        "en": "A hurt man leaves you a 7-year-old and a red headscarf.",
+        "ja": "傷ついた男が、7歳の子と赤い頭巾を託してきた。"
+      },
+      "button": {
+        "zh-TW": "答應收留孩子",
+        "zh-CN": "答应收留孩子",
+        "en": "Take the Child",
+        "ja": "子を引き取る"
+      },
+      "hint": {
+        "zh-TW": "他轉身引開追兵，不見蹤影了。",
+        "zh-CN": "他转身引开追兵，不见踪影了。",
+        "en": "He turned to draw off the pursuers, and was gone.",
+        "ja": "男は追っ手を引きつけて、姿を消した。"
+      },
+      "result": {
+        "zh-TW": "孩子住進家裡，收下那條紅頭巾。",
+        "zh-CN": "孩子住进家里，收下那条红头巾。",
+        "en": "The child moves in. You keep the red headscarf.",
+        "ja": "子は家で暮らすことに。赤い頭巾も預かったよ。"
+      }
+    },
+    {
+      "id": "y1.二春-1",
+      "guide": {
+        "zh-TW": "學府開門了，選一位夥伴陪他成長。",
+        "zh-CN": "学府开门了，选一位伙伴陪他成长。",
+        "en": "The Academy's open! Pick a friend to grow up with him.",
+        "ja": "学府が開いたよ。あの子と育つ仲間を一人選ぼう。"
+      },
+      "button": {
+        "zh-TW": "選一位入學",
+        "zh-CN": "选一位入学",
+        "en": "Pick One",
+        "ja": "一人を選ぶ"
+      },
+      "hint": {
+        "zh-TW": "其他少年都會一起當你的同窗。",
+        "zh-CN": "其他少年都会一起当你的同窗。",
+        "en": "The other youngsters will be your classmates too.",
+        "ja": "ほかの子たちも、みんな同窓生になるよ。"
+      },
+      "result": {
+        "zh-TW": "正式踏進學府，新的一年開始了。",
+        "zh-CN": "正式踏进学府，新的一年开始了。",
+        "en": "You've joined the Academy. A new year begins!",
+        "ja": "いよいよ学府に入門。新しい一年の始まり！"
+      }
+    },
+    {
+      "id": "y1.二春-2",
+      "guide": {
+        "zh-TW": "挑一堂課，開始學府第一回合修業。",
+        "zh-CN": "挑一堂课，开始学府第一回合修业。",
+        "en": "Pick a class and start your first Academy turn.",
+        "ja": "授業を選んで、学府の最初の修業を始めよう。"
+      },
+      "button": {
+        "zh-TW": "開始上課",
+        "zh-CN": "开始上课",
+        "en": "Start Class",
+        "ja": "授業を始める"
+      },
+      "hint": {
+        "zh-TW": "看到亮光課程可以多多把握。",
+        "zh-CN": "看到亮光课程可以多多把握。",
+        "en": "Grab the glowing classes when you see them.",
+        "ja": "光っている授業は、どんどん受けてみよう。"
+      },
+      "result": {
+        "zh-TW": "夥伴成長了一點，學府生活真有趣。",
+        "zh-CN": "伙伴成长了一点，学府生活真有趣。",
+        "en": "Your friend grew a bit. Academy life is fun!",
+        "ja": "仲間がちょっぴり成長。学府生活って楽しいね。"
+      }
+    },
+    {
+      "id": "y2.二春-1",
+      "guide": {
+        "zh-TW": "學府開門了，選一位夥伴陪他成長。",
+        "zh-CN": "学府开门了，选一位伙伴陪他成长。",
+        "en": "The Academy's open! Pick a friend to grow up with him.",
+        "ja": "学府が開いたよ。あの子と育つ仲間を一人選ぼう。"
+      },
+      "button": {
+        "zh-TW": "選一位入學",
+        "zh-CN": "选一位入学",
+        "en": "Pick One",
+        "ja": "一人を選ぶ"
+      },
+      "hint": {
+        "zh-TW": "其他少年都會一起當你的同窗。",
+        "zh-CN": "其他少年都会一起当你的同窗。",
+        "en": "The other youngsters will be your classmates too.",
+        "ja": "ほかの子たちも、みんな同窓生になるよ。"
+      },
+      "result": {
+        "zh-TW": "正式踏進學府，新的一年開始了。",
+        "zh-CN": "正式踏进学府，新的一年开始了。",
+        "en": "You've joined the Academy. A new year begins!",
+        "ja": "いよいよ学府に入門。新しい一年の始まり！"
+      }
+    },
+    {
+      "id": "y2.二春-2",
+      "guide": {
+        "zh-TW": "挑一堂課，開始學府第一輪修業。",
+        "zh-CN": "挑一堂课，开始学府第一轮修业。",
+        "en": "Pick a class and start your first Academy round.",
+        "ja": "授業を選んで、学府の最初の修業を始めよう。"
+      },
+      "button": {
+        "zh-TW": "開始上課",
+        "zh-CN": "开始上课",
+        "en": "Start Class",
+        "ja": "授業を始める"
+      },
+      "hint": {
+        "zh-TW": "看到亮光課程可以多多把握。",
+        "zh-CN": "看到亮光课程可以多多把握。",
+        "en": "Grab the glowing classes when you see them.",
+        "ja": "光っている授業は、どんどん受けてみよう。"
+      },
+      "result": {
+        "zh-TW": "夥伴成長了一點，學府生活真有趣。",
+        "zh-CN": "伙伴成长了一点，学府生活真有趣。",
+        "en": "Your friend grew a bit. Academy life is fun!",
+        "ja": "仲間がちょっぴり成長。学府生活って楽しいね。"
+      }
+    },
+    {
+      "id": "y2.二春-3",
+      "guide": {
+        "zh-TW": "阿米送來老城陳伯的信，快打開看看。",
+        "zh-CN": "阿米送来老城陈伯的信，快打开看看。",
+        "en": "Ami brought a letter from Uncle Chen in the old town.",
+        "ja": "アミが旧市街の陳おじさんの手紙を届けてくれたよ。"
+      },
+      "button": {
+        "zh-TW": "讀信並回信",
+        "zh-CN": "读信并回信",
+        "en": "Read & Reply",
+        "ja": "読んで返事"
+      },
+      "hint": {
+        "zh-TW": "順手回半句話，報個平安吧。",
+        "zh-CN": "顺手回半句话，报个平安吧。",
+        "en": "Jot a quick line to say you're all well.",
+        "ja": "ひと言でいいから、元気だよと返そう。"
+      },
+      "result": {
+        "zh-TW": "陳伯與阿米好開心，精神也恢復了。",
+        "zh-CN": "陈伯与阿米好开心，精神也恢复了。",
+        "en": "Uncle Chen and Ami are thrilled. Spirits restored!",
+        "ja": "陳おじさんもアミも大喜び。元気も戻ったよ。"
+      }
+    },
+    {
+      "id": "y2.二夏-1",
+      "guide": {
+        "zh-TW": "繼續在學府上課，和同窗切磋一回。",
+        "zh-CN": "继续在学府上课，和同窗切磋一回。",
+        "en": "Keep up your classes and spar with a classmate.",
+        "ja": "学府の授業を続けて、同窓生と手合わせしよう。"
+      },
+      "button": {
+        "zh-TW": "參加切磋",
+        "zh-CN": "参加切磋",
+        "en": "Join the Spar",
+        "ja": "手合わせする"
+      },
+      "hint": {
+        "zh-TW": "多跟同窗互動，默契會越來越好。",
+        "zh-CN": "多跟同窗互动，默契会越来越好。",
+        "en": "Spend time with classmates to get more in sync.",
+        "ja": "同窓生と触れ合うほど、息が合ってくるよ。"
+      },
+      "result": {
+        "zh-TW": "夥伴屬性大增，同窗感情更深了。",
+        "zh-CN": "伙伴属性大增，同窗感情更深了。",
+        "en": "Big stat gains! Your class bond is deeper.",
+        "ja": "仲間の能力がぐんと上がり、絆も深まった。"
+      }
+    },
+    {
+      "id": "y2.二夏-2",
+      "guide": {
+        "zh-TW": "放學回小院，八歲孩子有話想跟你說。",
+        "zh-CN": "放学回小院，八岁孩子有话想跟你说。",
+        "en": "Home after class, the 8-year-old wants to talk to you.",
+        "ja": "学府帰り。8歳のあの子が話したそうにしてる。"
+      },
+      "button": {
+        "zh-TW": "聽孩子說話",
+        "zh-CN": "听孩子说话",
+        "en": "Hear Them Out",
+        "ja": "話を聞く"
+      },
+      "hint": {
+        "zh-TW": "他握著紅頭巾，第一次主動開口了。",
+        "zh-CN": "他握着红头巾，第一次主动开口了。",
+        "en": "Holding the red headscarf, he speaks up for the first time.",
+        "ja": "赤い頭巾を握って、初めて自分から口を開いた。"
+      },
+      "result": {
+        "zh-TW": "孩子叫了你一聲，開始追尋父親。",
+        "zh-CN": "孩子叫了你一声，开始追寻父亲。",
+        "en": "The child calls to you. The search for his father begins.",
+        "ja": "あの子が呼んでくれた。父親探しの始まりだ。"
+      }
+    },
+    {
+      "id": "y2.二秋-1",
+      "guide": {
+        "zh-TW": "邊境來了一群精銳匪軍，先整頓隊伍。",
+        "zh-CN": "边境来了一群精锐匪军，先整顿队伍。",
+        "en": "Crack bandits are at the border. Ready your troops first.",
+        "ja": "国境に手ごわい賊軍が来た。まず隊を整えよう。"
+      },
+      "button": {
+        "zh-TW": "去軍營整隊",
+        "zh-CN": "去军营整队",
+        "en": "Form Ranks",
+        "ja": "隊を整える"
+      },
+      "hint": {
+        "zh-TW": "試著把去年來投的夥伴編進來吧。",
+        "zh-CN": "试着把去年来投的伙伴编进来吧。",
+        "en": "Try adding the friends who joined you last year.",
+        "ja": "去年加わった仲間も、隊に入れてみよう。"
+      },
+      "result": {
+        "zh-TW": "陣容更強大了，準備迎戰強敵。",
+        "zh-CN": "阵容更强大了，准备迎战强敌。",
+        "en": "Your team is stronger. Get ready for a tough foe!",
+        "ja": "さらに強い布陣に。強敵を迎え撃つ準備は万端！"
+      }
+    },
+    {
+      "id": "y2.二秋-2",
+      "guide": {
+        "zh-TW": "這回對手比較強，穩住陣腳迎戰吧！",
+        "zh-CN": "这回对手比较强，稳住阵脚迎战吧！",
+        "en": "This foe is tougher. Stand firm and fight!",
+        "ja": "今度の相手は手ごわいよ。どっしり構えて戦おう！"
+      },
+      "button": {
+        "zh-TW": "開始迎戰",
+        "zh-CN": "开始迎战",
+        "en": "Start Battle",
+        "ja": "戦闘開始"
+      },
+      "hint": {
+        "zh-TW": "小心對方的弓手與側翼包抄。",
+        "zh-CN": "小心对方的弓手与侧翼包抄。",
+        "en": "Watch out for their archers and flank attacks.",
+        "ja": "相手の弓兵と、横からの回り込みに気をつけて。"
+      },
+      "result": {
+        "zh-TW": "成功擊退匪軍，名聲更響亮了。",
+        "zh-CN": "成功击退匪军，名声更响亮了。",
+        "en": "Bandits driven off! Your fame is growing.",
+        "ja": "賊軍を見事に撃退。評判がもっと広まった！"
+      }
+    },
+    {
+      "id": "y2.二秋-3",
+      "guide": {
+        "zh-TW": "打完仗，寫封平安信讓阿米帶回老城。",
+        "zh-CN": "打完仗，写封平安信让阿米带回老城。",
+        "en": "Battle's over. Send word home to the old town with Ami.",
+        "ja": "戦のあとは、無事の便りをアミに旧市街へ届けてもらおう。"
+      },
+      "button": {
+        "zh-TW": "寫平安信",
+        "zh-CN": "写平安信",
+        "en": "Write Home",
+        "ja": "無事を知らせる"
+      },
+      "hint": {
+        "zh-TW": "街坊們一直很掛念你們的安危。",
+        "zh-CN": "街坊们一直很挂念你们的安危。",
+        "en": "The old neighbors have been worried about you all.",
+        "ja": "町の人たちが、ずっとみんなを心配してるよ。"
+      },
+      "result": {
+        "zh-TW": "全城人都鬆了口氣，多備好乾糧。",
+        "zh-CN": "全城人都松了口气，多备好干粮。",
+        "en": "The city is relieved. You get extra dry food.",
+        "ja": "町じゅうがほっとして、携帯食を多めにくれた。"
+      }
+    },
+    {
+      "id": "y2.二冬-1",
+      "guide": {
+        "zh-TW": "第二年將盡，看看今年的學府成果吧。",
+        "zh-CN": "第二年将尽，看看今年的学府成果吧。",
+        "en": "Year two is ending. See how you did at the Academy.",
+        "ja": "二年目もあとわずか。学府の成果を見てみよう。"
+      },
+      "button": {
+        "zh-TW": "查看今年成果",
+        "zh-CN": "查看今年成果",
+        "en": "Year's Results",
+        "ja": "今年の成果"
+      },
+      "hint": {
+        "zh-TW": "點開就能看見評級、勝戰與銀兩。",
+        "zh-CN": "点开就能看见评级、胜战与银两。",
+        "en": "Tap to see your grade, wins and silver.",
+        "ja": "開くと、評価と勝ち戦と銀両が見られるよ。"
+      },
+      "result": {
+        "zh-TW": "領到學府階段獎勵與歲末銀兩。",
+        "zh-CN": "领到学府阶段奖励与岁末银两。",
+        "en": "You got an Academy reward and year-end silver.",
+        "ja": "学府の節目のごほうびと、年末の銀両をもらった。"
+      }
+    },
+    {
+      "id": "y2.二冬-2",
+      "guide": {
+        "zh-TW": "除夕陪八歲孩子和同窗寫下新年木牘。",
+        "zh-CN": "除夕陪八岁孩子和同窗写下新年木牍。",
+        "en": "Write New Year tablets with the 8-year-old and classmates.",
+        "ja": "大みそかは、あの子や同窓生と新年の木札を書こう。"
+      },
+      "button": {
+        "zh-TW": "寫新年心願",
+        "zh-CN": "写新年心愿",
+        "en": "Write a Wish",
+        "ja": "願い事を書く"
+      },
+      "hint": {
+        "zh-TW": "選一個你最在乎的新年願望吧。",
+        "zh-CN": "选一个你最在乎的新年愿望吧。",
+        "en": "Pick the New Year wish you care about most.",
+        "ja": "いちばん大切な新年の願いを選んでね。"
+      },
+      "result": {
+        "zh-TW": "大家更親近了，準備迎接第三年。",
+        "zh-CN": "大家更亲近了，准备迎接第三年。",
+        "en": "You're all closer now. Bring on year three!",
+        "ja": "みんなもっと仲良しに。三年目を迎えよう！"
+      }
+    }
+  ]
+}
