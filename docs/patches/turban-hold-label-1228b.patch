@@ -1,0 +1,228 @@
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 9ecfae951..ecc1e7f2e 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -643,6 +643,8 @@ export class BattleScene extends Component {
+       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
+       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;
+       this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
++      // 第一年黃巾關（只有這一關帶保護）：畫面寫明撐過回合數也算守住
++      this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null);
+       // 守城戰顯示我方城寨血條（PROG-2-9430）
+       this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
+       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
+diff --git a/assets/scripts/shared/interfaces/IBattleUIComponents.ts b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+index 97bf06d8a..7abe97bb6 100644
+--- a/assets/scripts/shared/interfaces/IBattleUIComponents.ts
++++ b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+@@ -27,6 +27,8 @@ export interface IBattleHUDLike {
+     setBattleEnvironment?(weather: string | null, season: number): void;
+     /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）；null＝沒有軍師、不顯示 */
+     setEnemyStrategist?(info: { id: string; name: string } | null): void;
++    /** 「撐過 N 回合也算守住」提示（第一年黃巾關）；null＝不顯示；舊 HUD 不實作 */
++    setHoldTurns?(turns: number | null): void;
+     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
+     waitUntilReady(timeoutMs?: number): Promise<boolean>;
+     playerSpBarNode: Node | null;
+diff --git a/assets/scripts/ui/components/BattleHUDComposite.ts b/assets/scripts/ui/components/BattleHUDComposite.ts
+index 1b3900ac6..5fc4fcd93 100644
+--- a/assets/scripts/ui/components/BattleHUDComposite.ts
++++ b/assets/scripts/ui/components/BattleHUDComposite.ts
+@@ -31,6 +31,7 @@ import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defense
+ import { foodLabelText } from '../../core/systems/FoodLabelText';
+ import { BattleButtonStyle } from './BattleButtonStyle';
+ import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
++import { battleTr } from '../../core/managers/BattleTr';
+ import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
+ import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
+ import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
+@@ -69,6 +70,8 @@ export interface BattlePhoneSummary {
+     turn: string;
+     env: string;
+     stage: string;
++    /** 「撐過 N 回合也算守住」；沒有這條件時空字串 */
++    hold: string;
+     player: { hp: number; max: number; general: string };
+     enemy: { hp: number; max: number; general: string };
+ }
+@@ -101,6 +104,8 @@ export class BattleHUDComposite extends CompositePanel {
+     private _envChipGfx: Graphics | null = null;
+     private _envChipConfigRequested = false;
+     private _enemyStrategist: EnemyStrategistInfo | null = null;
++    private _holdTurns: number | null = null;
++    private _holdChip: Node | null = null;
+     private _enemyChip: BattleEnemyStrategistChip | null = null;
+     private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
+     private _supportRowCfgRequested = false;
+@@ -650,7 +655,7 @@ export class BattleHUDComposite extends CompositePanel {
+             ev.on(EVENT_NAMES.FortressDamaged,   (d) => this._onFortressDamaged(d as { faction: Faction; hp: number })),
+             ev.on(EVENT_NAMES.WeatherChanged, (d) => this.setBattleEnvironment((d as { current: string }).current, this._envSeason)),
+             // 語系字串晚到或切換語系時重繪 SP 文字；隨 _unsubs 在 onDestroy 取消（PROG-2-10124）
+-            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); }),
++            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); this._renderHoldChip(); }),
+         );
+     }
+ 
+@@ -684,6 +689,7 @@ export class BattleHUDComposite extends CompositePanel {
+         this._renderSp(this._spState.sp, this._spState.maxSp);
+         this._renderEnvChip();
+         this._renderEnemyStrategist();
++        this._renderHoldChip();
+     }
+ 
+     public showSceneGambitBadge(text: string): void {
+@@ -732,6 +738,59 @@ export class BattleHUDComposite extends CompositePanel {
+         this._renderEnemyStrategist();
+     }
+ 
++    /**
++     * 「撐過 N 回合也算守住」小牌（第一年黃巾關）：放在頂列中央牌與敵方牌之間的空隙，不壓棋盤。
++     * mount 前呼叫會先存著，建好後補畫；null＝不顯示。手機版頂欄不顯示，字由 phoneSummary().hold 帶給回合牌。
++     */
++    public setHoldTurns(turns: number | null): void {
++        this._holdTurns = turns;
++        this._renderHoldChip();
++    }
++
++    private _holdText(): string {
++        return this._holdTurns ? battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns) : '';
++    }
++
++    private _renderHoldChip(): void {
++        const root = this._rootNode;
++        if (!root?.isValid) return;
++        const text = this._holdText();
++        if (!text) { if (this._holdChip?.isValid) this._holdChip.active = false; return; }
++        if (!this._holdChip?.isValid) {
++            const w = 240; const h = 36;
++            const node = new Node('BattleHoldChip');
++            node.layer = root.layer;
++            root.addChild(node);
++            node.addComponent(UITransform).setContentSize(w, h);
++            const widget = node.addComponent(Widget);
++            widget.isAlignTop = true;
++            widget.top = 70;
++            widget.isAlignRight = true;
++            widget.right = 540;
++            widget.updateAlignment();
++            const textNode = new Node('Label');
++            textNode.layer = root.layer;
++            node.addChild(textNode);
++            textNode.addComponent(UITransform).setContentSize(w - 16, h);
++            const label = textNode.addComponent(Label);
++            label.fontSize = 20;
++            label.lineHeight = h;
++            label.isBold = true;
++            label.overflow = Label.Overflow.SHRINK;
++            label.horizontalAlign = Label.HorizontalAlign.CENTER;
++            label.verticalAlign = Label.VerticalAlign.CENTER;
++            label.color = new Color(150, 230, 150, 255);
++            // 只用字＋深色描邊，不自畫底板
++            label.enableOutline = true;
++            label.outlineColor = new Color(20, 12, 6, 255);
++            label.outlineWidth = 3;
++            this._holdChip = node;
++        }
++        this._holdChip.active = true;
++        const label = this._holdChip.children[0]?.getComponent(Label);
++        if (label) label.string = text;
++    }
++
+     private _renderEnemyStrategist(): void {
+         const root = this._rootNode;
+         if (!root?.isValid) return;
+@@ -866,6 +925,7 @@ export class BattleHUDComposite extends CompositePanel {
+             turn: this._turnLabel?.string ?? '',
+             env: envChipText((key, ...args) => i18n.t(key, ...args), this._envWeather, this._envSeason),
+             stage: this._stageTitleLabel?.string ?? '',
++            hold: this._holdText(),
+             player: { hp: this._playerFortressHp, max: this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP, general: this._playerFortressLabel?.string ?? '' },
+             enemy: { hp: this._enemyFortressHp, max: FORTRESS_MAX_HP, general: this._enemyFortressLabel?.string ?? '' },
+         };
+diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
+index 36eaeaebe..24393380c 100644
+--- a/assets/scripts/ui/components/BattlePhoneHud.ts
++++ b/assets/scripts/ui/components/BattlePhoneHud.ts
+@@ -361,7 +361,8 @@ export class BattlePhoneHud extends Component {
+         const env = this._text(status, 'Env', frame, { x: 6, y: 26, w: sr.w - 24, h: 17 }, sr, limit ? 13 : 12, onGold ? WINE : limit ? IVORY : GREEN);
+         turn.enableOutline = env.enableOutline = !onGold;
+         turn.string = !limit ? s.turn : limit.last ? battleTr('battle.timelimit.last', '最後一回合') : battleTr('battle.timelimit.left', '剩 {0} 回合', limit.left);
+-        env.string = limit ? battleTr('battle.timelimit.lose', '時間到就算輸') : s.env;
++        // 撐得住就算贏的關卡：第二行換成這句（天候仍在戰況面板看得到）
++        env.string = limit ? battleTr('battle.timelimit.lose', '時間到就算輸') : s.hold || s.env;
+         const arrow = status.getChildByName('Arrow');
+         if (arrow) this._arrow(arrow, frame, onGold ? INK : GOLD);
+     }
+diff --git a/i18n-requests/turban-hold-label-1228b.json b/i18n-requests/turban-hold-label-1228b.json
+new file mode 100644
+index 000000000..9ab0eaf3c
+--- /dev/null
++++ b/i18n-requests/turban-hold-label-1228b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "turban-hold-label-1228b",
++  "requests": [
++    {
++      "key": "battle.hud.hold_win",
++      "zhTW": "撐過 {0} 回合也算守住",
++      "screen": "戰場頂列小牌／手機回合牌",
++      "maxWidth": 12,
++      "note": "{0}＝回合數（10）；第一年黃巾關"
++    }
++  ]
++}
+diff --git a/i18n-requests/turban-hold-label-1228b.translations.json b/i18n-requests/turban-hold-label-1228b.translations.json
+new file mode 100644
+index 000000000..07e8b59e1
+--- /dev/null
++++ b/i18n-requests/turban-hold-label-1228b.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "turban-hold-label-1228b",
++  "note": "Translator-ready zh-CN/en/ja texts for turban-hold-label-1228b.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "battle.hud.hold_win": "撑过 {0} 回合也算守住"
++    },
++    "en": {
++      "battle.hud.hold_win": "Hold {0} turns to win"
++    },
++    "ja": {
++      "battle.hud.hold_win": "{0}ターン耐えても勝利"
++    }
++  }
++}
+diff --git a/tests/TurbanHoldLabel.test.ts b/tests/TurbanHoldLabel.test.ts
+new file mode 100644
+index 000000000..693206ed0
+--- /dev/null
++++ b/tests/TurbanHoldLabel.test.ts
+@@ -0,0 +1,28 @@
++// @spec-source → 第一年黃巾關畫面寫明「撐過 10 回合也算守住」
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { firstYearStageProtection } from '../assets/scripts/core/systems/FirstYearFlow';
++
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++
++export function createTurbanHoldLabelSuite(): TestSuite {
++    const suite = new TestSuite('TurbanHoldLabel（黃巾關守住提示）');
++
++    suite.test('只有新流程的黃巾關拿得到回合數 10；舊存檔與其他關沒有', () => {
++        const stages = JSON.parse(read('assets/resources/data/encounters.json')).encounters ?? [];
++        type Stage = { id: string; firstYearStory?: boolean; protection?: { turnLimit: number } };
++        const all: Stage[] = Array.isArray(stages) ? stages : Object.values(stages);
++        const turban = all.find((s) => s.id === 'yellow-turban-outskirts')!;
++        assert.equals(10, firstYearStageProtection(turban, true)?.turnLimit);
++        assert.isTrue(!firstYearStageProtection(turban, false));
++        assert.equals(1, all.filter((s) => !!firstYearStageProtection(s, true)?.turnLimit).length);
++    });
++
++    suite.test('戰場設定 HUD、手機回合牌第二行帶這句', () => {
++        assert.contains(read('assets/scripts/battle/views/BattleScene.ts'), 'this.hud?.setHoldTurns?.(firstYearStageProtection(encounter');
++        assert.contains(read('assets/scripts/ui/components/BattlePhoneHud.ts'), ': s.hold || s.env;');
++    });
++
++    return suite;
++}
