@@ -22,6 +22,10 @@ import { recentEventLines, type CityEventRecord } from '../../core/world/CityRec
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
+import { asWarSource, buildWarPlan, type WarSource } from '../../core/world/WorldWarShow';
+import cityTable from '../../../resources/data/world-city-start-owner.v1.json';
+import { playedWarKeys } from './WorldWarShowLayer';
+import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
 import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
@@ -30,6 +34,13 @@ import { cityEventIdsOf, withBattleTargetCity } from '../../core/world/CityEvent
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
 import { garrisonIndex } from './CityGarrison';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
+
+/** 有沒有還沒演過的戰事（開關關著時兩個查詢都是空的） */
+function hasNews(source: WarSource, season: number): boolean {
+    const names = { lordName: (id: string): string => id, cityName: (id: string): string => id };
+    const cityIds = Object.values(cityTable.cities).reduce<string[]>((all, c) => all.concat(Object.keys(c)), []);
+    return !!buildWarPlan(source, names, cityIds, season, playedWarKeys);
+}
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */
 const CAPTURE_FLAG_SEC = 2.2;
@@ -59,8 +70,38 @@ export class WorldMapEntry {
 
     constructor(private readonly _fallbackParent: Node) {}
 
-    /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）。 */
+    /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）；有還沒演過的戰事就演。 */
     open(): WorldMapPanel | null {
+        const panel = this._openPanel();
+        if (panel) this._playWar(panel, false);
+        return panel;
+    }
+
+    /** 換季完成後呼叫：本季有戰事（或玩家剛打下城）才開地圖演，演完按掉就回原畫面；沒有就完全不跳。 */
+    playWarShow(): void {
+        const war = this._warInput();
+        if (!war || !isSeasonAutoShowOn() || this.isSeasonShowRunning || !hasNews(war.source, war.season)) return;
+        const wasOpen = this._panel?.isOpen ?? false;
+        const panel = this._openPanel();
+        if (panel) this._playWar(panel, !wasOpen);
+    }
+
+    private _warInput(): { source: WarSource; season: number } | null {
+        try {
+            const session = services().session;
+            const source = asWarSource(session);
+            return source ? { source, season: (session as { seasonsElapsed?: number }).seasonsElapsed ?? NaN } : null;
+        } catch {
+            return null;
+        }
+    }
+
+    private _playWar(panel: WorldMapPanel, closeAfter: boolean): void {
+        const war = this._warInput();
+        if (war && hasNews(war.source, war.season)) panel.playWarShow(war.source, war.season, closeAfter);
+    }
+
+    private _openPanel(): WorldMapPanel | null {
         const parent = find('Canvas') ?? this._fallbackParent;
         if (!parent) return null;
         const panel = WorldMapPanel.ensure(parent);
@@ -88,7 +129,7 @@ export class WorldMapEntry {
     ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
         const wasOpen = this._panel?.isOpen ?? false;
-        const panel = this.open();
+        const panel = this._openPanel();
         if (!panel) return null;
         const layer = panel.openSeasonShow(input, extra);
         if (!wasOpen) {

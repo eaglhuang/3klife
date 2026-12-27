@@ -9336,6 +9336,7 @@ export class LobbyScene extends Component {
             : [];
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
+        this._lobbyHall?.playWorldWar();
         // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));

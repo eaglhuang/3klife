@@ -60,6 +60,8 @@ import { exileNotesOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
+import { WorldWarShowLayer, type WorldWarHost } from './WorldWarShowLayer';
+import type { WarSource } from '../../core/world/WorldWarShow';
 import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
@@ -250,6 +252,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _selected: WorldCity | null = null;
     private _geo: WorldGeo | null = null;
     private _show: SeasonParadeLayer | null = null;
+    /** 戰事演出（分鏡 v2）與它蓋過的城主；演出中藏起的節點 */
+    private _war: WorldWarShowLayer | null = null;
+    private _warOwners: Record<string, CityOwnerMark> | null = null;
+    private _warHidden: Node[] = [];
     /** 季末演出中：面板自己的標題與兩顆鈕收起來 */
     private _showing = false;
     private _closeAfterShow = false;
@@ -411,6 +417,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._endWarShow();
         this._syncPageBackground(false);
         this._unsubLocale?.();
         this._unsubLocale = null;
@@ -431,6 +438,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._lastW = ui.width;
         this._lastH = ui.height;
         this._relayout();
+        this._warHidden.forEach((n) => { n.active = false; }); // 重排版會把按鈕打開
     }
 
     /** 大廳其他浮層（今日三事、君主互動等）會自己抬到最上層；開著時保持在它們上面、提示條下面。 */
@@ -461,6 +469,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
         // 「關閉」任何時候都要能關：前面哪一步出錯，面板都一定會被收起來
+        this._endWarShow();
         this._pointers.clear();
         this._closeAfterShow = false;
         try {
@@ -561,9 +570,71 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         }
         if (opts.cityOwners) {
             this._owners = new Map(Object.entries(opts.cityOwners));
-            this._cities?.setOwners(this._owners);
+            this._pushOwners();
             this._tryCenter();
         }
+    }
+
+    private _pushOwners(): void {
+        this._cities?.setOwners(this._warOwners ? new Map([...this._owners, ...Object.entries(this._warOwners)]) : this._owners);
+    }
+
+    /** 戰事演出：在大地圖上演本季的仗；closeAfter＝演完按掉後連地圖一起關。 */
+    public playWarShow(source: WarSource, season: number, closeAfter: boolean): void {
+        if (this._war || !this.node.active || this.isSeasonShowRunning || !this._content) return;
+        this._hideCard();
+        this._war = new WorldWarShowLayer(this._warHost(), source, season, () => {
+            this._endWarShow();
+            if (closeAfter) this.hide();
+        });
+        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome, this._overlay?.node]
+            .filter((n): n is Node => !!n && n.active);
+        this._warHidden.forEach((n) => { n.active = false; });
+    }
+
+    private _endWarShow(): void {
+        if (!this._war) return;
+        const war = this._war;
+        this._war = null;
+        this._warHidden.forEach((n) => { if (n.isValid) n.active = true; });
+        this._warHidden = [];
+        war.dispose();
+    }
+
+    private _warHost(): WorldWarHost {
+        return {
+            content: this._content!,
+            root: this.node,
+            mapW: MAP_W,
+            mapH: MAP_H,
+            land: () => this._rawLabels,
+            ownerNations: () => {
+                const out: Record<string, string> = {};
+                this._owners.forEach((m, city) => { if (m.nationId) out[city] = m.nationId; });
+                return out;
+            },
+            setOwnerOverride: (marks) => {
+                this._warOwners = marks;
+                this._pushOwners();
+            },
+            camera: (x, y, zoom) => {
+                const ui = this.node.getComponent(UITransform)!;
+                this._zoom = Math.max(ZOOM_MIN, Math.min(this._zoomMax(ui.height), zoom));
+                this._panX = -x * this._fit * this._zoom;
+                this._panY = -y * this._fit * this._zoom;
+                this._clampPan(ui.width, ui.height);
+                this._applyTransform();
+            },
+            cameraState: () => {
+                const s = this._fit * this._zoom || 1;
+                return { x: -this._panX / s, y: -this._panY / s, zoom: this._zoom };
+            },
+            view: () => {
+                const ui = this.node.getComponent(UITransform)!;
+                const inset = this._safeInsets(ui.width, ui.height);
+                return { W: ui.width, H: ui.height, upp: this._unitsPerPt(ui.height), top: inset.top, bottom: inset.bottom };
+            },
+        };
     }
 
     /** 送入一件事件動畫（QA 掛鉤與正式事件共用）。 */
@@ -579,6 +650,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._anim?.update(dt);
         this._tickOverlayFade(dt);
         this._show?.update(dt);
+        this._war?.update(dt);
         if (this._showing) this._keepOnTop();
         this._cities?.refreshFaces();
         this._frontier?.tick(dt);
@@ -973,7 +1045,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const btn = this._pHome;
         const ui = this.node.getComponent(UITransform);
         if (!btn || !ui) return;
-        btn.active = !!this._portrait && !this._showing && !this._card?.active
+        btn.active = !!this._portrait && !this._showing && !this._war && !this._card?.active
             && homeButtonVisible(this._cities?.homeCityPosition() ?? null, this._panX, this._panY, this._fit * this._zoom, ui.width, ui.height, this._barH);
     }
 
@@ -1027,6 +1099,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const id = e.getID();
         const prev = this._pointers.get(id);
         if (!prev) return;
+        if (this._war) return; // 演出中不拖曳縮放
         const loc = e.getUILocation();
         const cur = new Vec2(loc.x, loc.y);
         const midBefore = this._portrait && this._pointers.size === 2 ? this._pointerMid() : null;
@@ -1060,6 +1133,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const loc = e.getUILocation();
         this._pointers.end(id);
         const ui = this.node.getComponent(UITransform);
+        if (this._war) {
+            if (wasSingle) this._war.tap(); // 點任何地方：加速 → 跳過 → 關閉
+            return;
+        }
         if (!wasSingle || this._moved > tapSlopUi(this._unitsPerPt(ui?.height ?? 0))) return;
         // e.target 不是面板本身代表點到了卡片或按鈕，不當作點地圖
         if (!mapTapAccepted(e.target === this.node, this._isUnderMap(e.target))) return;
@@ -1073,7 +1150,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _onWheel(e: EventMouse): void {
         e.propagationStopped = true; // 大地圖開著時，滾輪縮放不穿透到大廳
         const dy = e.getScrollY();
-        if (dy === 0) return;
+        if (dy === 0 || this._war) return;
         this._needCenter = false;
         this._setZoom(dy > 0 ? this._zoom / WHEEL_STEP : this._zoom * WHEEL_STEP);
     }
