@@ -154,5 +154,24 @@ export function createAvatarFaceHoldSuite(): TestSuite {
         assert.equals(null, hold.shownId);
     });
 
+    suite.test('載入中同一武將重複 show 不重載、不多持有', async () => {
+        const loader = new FakeLoader();
+        loader.manual = true;
+        const hold = new AvatarFaceHold<string>(loader);
+        const shown: string[] = [];
+        hold.show('lu_bu', (f) => shown.push(f));
+        hold.show('lu_bu', (f) => shown.push(f));
+        hold.show('lu_bu', (f) => shown.push(f));
+        assert.equals(1, loader.calls.length, '同一張載入中只應呼叫一次 load');
+        assert.equals('lu_bu', hold.pendingId);
+        loader.finishNext();
+        await flush();
+        assert.equals(1, shown.length, '只回呼一次');
+        assert.equals(1, loader.total(), '只持有一份');
+        assert.equals(null, hold.pendingId);
+        hold.drop();
+        assert.equals(0, loader.total());
+    });
+
     return suite;
 }

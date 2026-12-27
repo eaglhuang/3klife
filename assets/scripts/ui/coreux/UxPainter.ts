@@ -17,7 +17,8 @@ import { currentScreenCssScale } from '../core/ReadableText';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { faceCropOf } from '../life/LifeActorHead';
-import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortraitRef, releaseGeneralAvatarRef } from '../core/GeneralAvatarLoader';
+import { AvatarFaceHold } from '../core/AvatarFaceHold';
 import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { GeneralArtView } from '../components/GeneralArtView';
@@ -30,7 +31,13 @@ interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null; shared: boolean; art: GeneralArtView | null }
-interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
+/** 立繪持有：每次載入即持有一次，換人、收起時歸還（與 ResourceManager 持有計數成對，大廳仍在用的圖不會被放掉） */
+const PORTRAIT_HOLD = {
+    load: (id: string) => loadGeneralPortraitRef(id),
+    release: (ref: { path: string; frame: SpriteFrame }) => releaseGeneralAvatarRef(ref),
+};
+
+interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroHold: AvatarFaceHold<SpriteFrame>; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean; sink: string }
 
@@ -543,7 +550,7 @@ export class UxPainter {
             const hero = this._child('Hero', view).addComponent(Sprite);
             for (const sprite of [bg, hero]) sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const edge = this._child('Edge', node).addComponent(Graphics);
-            slot = pool[i] = { node, view, mask, bg, hero, edge, rims: [], path: '', want: '', heroId: '', handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { slot.node.setScale(1, 1, 1); const a = slot?.rect?.action; if (a) this._onAction(a); }, down: () => { if (slot.rect?.action) slot.node.setScale(0.94, 0.94, 1); }, up: () => slot.node.setScale(1, 1, 1) };
+            slot = pool[i] = { node, view, mask, bg, hero, edge, rims: [], path: '', want: '', heroHold: new AvatarFaceHold<SpriteFrame>(PORTRAIT_HOLD), handle: null, rect: null, failed: false, miss: null, tapOn: false, tap: () => { slot.node.setScale(1, 1, 1); const a = slot?.rect?.action; if (a) this._onAction(a); }, down: () => { if (slot.rect?.action) slot.node.setScale(0.94, 0.94, 1); }, up: () => slot.node.setScale(1, 1, 1) };
         }
         slot.rect = item;
         this._setImageTap(slot, !!item.action);
@@ -666,15 +673,14 @@ export class UxPainter {
         const hero = item.portrait;
         const id = hero?.id ?? '';
         if (hero) this._placeHero(slot, item);
-        if (slot.heroId === id) return;
+        if (!id) { this._releaseHero(slot); return; }
+        if (id === slot.heroHold.shownId || id === slot.heroHold.pendingId) return;
         this._releaseHero(slot);
-        slot.heroId = id;
-        if (!id) return;
-        void loadGeneralPortrait(id).then((frame) => {
-            if (!slot.node.isValid || slot.heroId !== id || !frame) return;
+        slot.heroHold.show(id, (frame) => {
+            if (!slot.node.isValid) return;
             slot.hero.spriteFrame = frame;
             if (slot.rect) this._placeHero(slot, slot.rect);
-        }).catch(() => undefined);
+        });
     }
 
     /** 立繪放進指定框：預設拉滿框；contain＝依圖片比例縮到放得進框、底邊對齊、水平置中（不變形） */
@@ -697,13 +703,11 @@ export class UxPainter {
     }
 
     /**
-     * 只把自己的 Sprite 指向空，不對立繪快取呼叫 releaseAsset：
-     * loadGeneralPortrait 與大廳主將、立繪展示等共用同一個快取 key，沒有逐使用者的引用計數，
-     * 這裡若釋放，會把別處仍掛著的 SpriteFrame 銷毀（PROG-2-12481，大廳主將貼圖變 null、主迴圈凍結）。
-     * 快取交給 ResourceManager 既有的 LRU 管理。
+     * 歸還自己載入的那一份持有（releaseSpriteFrame，只減本人計數）：
+     * 大廳主將等其他持有者仍在時不會銷毀圖（PROG-2-12481）。不使用 releaseAsset／forceRelease。
      */
     private _releaseHero(slot: ImageSlot): void {
-        slot.heroId = '';
+        slot.heroHold.drop();
         slot.hero.spriteFrame = null;
     }
 

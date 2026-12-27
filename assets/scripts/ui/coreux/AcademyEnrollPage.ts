@@ -50,12 +50,19 @@ export class AcademyEnrollPage {
         return this._show();
     }
 
+    /** 收起入學頁：頁面藏起，頭像與小標的大圖一併歸還（節點留著，下次 sync 重畫）。 */
+    public hide(): void {
+        if (this._page?.node.isValid) this._page.hide();
+        this._releaseFrames();
+        this._badgePainter?.clear();
+    }
+
     private _show(): boolean {
         const host = this._host;
         if (!host) return false;
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== host) {
             if (this._page?.node.isValid) this._page.node.destroy();
-            this._frames.length = 0;
+            this._releaseFrames();
             this._badgePainter = null;
             this._page = new UxPage(host, 'AcademyEnrollPage', (s) => {
                 const build = s.width > s.height ? academyEnrollWideScreen : academyEnrollMobileScreen;
@@ -80,6 +87,12 @@ export class AcademyEnrollPage {
             return;
         }
         this._press(action);
+    }
+
+    /** 歸還所有頭像框持有的頭像並清空（換頁、收起時用，與載入成對）。 */
+    private _releaseFrames(): void {
+        for (const frame of this._frames) frame.clear();
+        this._frames.length = 0;
     }
 
     private _draw(): void {
@@ -107,7 +120,7 @@ export class AcademyEnrollPage {
                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false });
             }).catch(() => undefined);
         });
-        this._frames.slice(this._avatars.length).forEach((frame) => { frame.node.active = false; });
+        this._frames.slice(this._avatars.length).forEach((frame) => { frame.node.active = false; frame.clear(); });
         const badges = this._badgePainter ??= new UxPainter(page.node, () => undefined);
         badges.render(frameInfo, this._badges);
         badges.node.setSiblingIndex(page.node.children.length - 1);

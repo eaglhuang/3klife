@@ -47,12 +47,13 @@ export class AcademyFormationPage {
         const size = view.getVisibleSize();
         if (!data || size.height <= size.width) {
             if (this._page?.node.isValid) this._page.hide();
+            this._releaseFrames();
             this._pages = { own: 0, borrow: 0 };
             return false;
         }
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== host) {
             if (this._page?.node.isValid) this._page.node.destroy();
-            this._frames.length = 0;
+            this._releaseFrames();
             this._badgePainter = null;
             this._page = new UxPage(host, 'AcademyFormationPage', (s) => {
                 const screen = academyFormationMobileScreen(s.width, s.height, this._data!, this._pages, s.insets);
@@ -84,6 +85,12 @@ export class AcademyFormationPage {
         this._draw();
     }
 
+    /** 歸還所有頭像框持有的頭像並清空（換頁、收起時用，與載入成對）。 */
+    private _releaseFrames(): void {
+        for (const frame of this._frames) frame.clear();
+        this._frames.length = 0;
+    }
+
     private _draw(): void {
         const page = this._page;
         if (!page || !page.node.active || !this._data) return;
@@ -106,7 +113,7 @@ export class AcademyFormationPage {
                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false, dim: a.dim });
             }).catch(() => undefined);
         });
-        this._frames.slice(this._avatars.length).forEach((frame) => { frame.node.active = false; });
+        this._frames.slice(this._avatars.length).forEach((frame) => { frame.node.active = false; frame.clear(); });
         const badges = this._badgePainter ??= new UxPainter(page.node, () => undefined);
         badges.render(this._frame!, this._badges);
         badges.node.setSiblingIndex(page.node.children.length - 1);

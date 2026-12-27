@@ -112,7 +112,7 @@ export async function loadGeneralAvatarRef(idOrPortraitKey: string, withPlacehol
     return firstLoadableRef([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
 }
 
-/** 歸還 loadGeneralAvatarRef 取得的頭像（與載入成對，只還一次）。 */
+/** 歸還 loadGeneralAvatarRef／loadGeneralPortraitRef 取得的圖（與載入成對，只還一次）。 */
 export function releaseGeneralAvatarRef(ref: GeneralAvatarRef): void {
     try {
         services().resource.releaseSpriteFrame(ref.path, ref.frame);
@@ -179,6 +179,12 @@ export async function loadSharedAncestorIcon(id: string): Promise<SpriteFrame | 
 export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<SpriteFrame | null> {
     await ensureGeneralArtConfig();
     return firstLoadable(portraitCandidates(idOrPortraitKey));
+}
+
+/** 立繪（帶持有記錄）：每次取得即持有一次，歸還用 releaseGeneralAvatarRef。 */
+export async function loadGeneralPortraitRef(idOrPortraitKey: string): Promise<GeneralAvatarRef | null> {
+    await ensureGeneralArtConfig();
+    return firstLoadableRef(portraitCandidates(idOrPortraitKey));
 }
 
 /** 劇情大頭的候選圖路徑（不載圖）：半身像優先，沒有才用立繪（同一套裁頭肩）；呼叫端依序交給 BigImageCache，全部失敗才退回頭像。 */
