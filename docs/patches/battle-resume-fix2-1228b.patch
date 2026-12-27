@@ -1,0 +1,343 @@
+diff --git a/assets/scripts/battle/views/BattleResumeSession.ts b/assets/scripts/battle/views/BattleResumeSession.ts
+index 6af11243b..c1222d062 100644
+--- a/assets/scripts/battle/views/BattleResumeSession.ts
++++ b/assets/scripts/battle/views/BattleResumeSession.ts
+@@ -95,7 +95,9 @@ export class BattleResumeRecorder {
+     private original = 0;
+     private extra: Extra | null = null;
+     private readonly token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+-    public readonly resuming: PendingBattleResume | null;
++    public resuming: PendingBattleResume | null;
++    /** 接手時發現暫存已經不在（別的分頁打完了） */
++    private gone = false;
+ 
+     /** 在開戰準備用到亂數與折扣之前建立；接著打時把它們撥回當時 */
+     constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
+@@ -105,6 +107,7 @@ export class BattleResumeRecorder {
+         if (!this.eligible) return;
+         writeOwner(this.token);
+         this.claimed = true;
++        if (this.resuming) this.reread();
+         const session = services().session;
+         if (this.resuming) {
+             this.original = session.omenSeed();
+@@ -117,6 +120,14 @@ export class BattleResumeRecorder {
+         this.tallyDiscount = session.tallyFoodDiscountArmed;
+     }
+ 
++    /** 掛上分頁鎖後重讀本機暫存：大廳問過之後別的分頁可能又寫了（含極速決戰結果） */
++    private reread(): void {
++        const held = this.resuming!;
++        const read = readBattleResume(firstSightStorage(), Date.now(), RULE_VER, held.snapshot.saveKey, services().session.lastBattleClaimId);
++        if (read.status === 'ok') this.resuming = { ...held, snapshot: read.snapshot };
++        else this.gone = true;
++    }
++
+     public get rewardSeed(): number | null { return this.resuming?.snapshot.setup.rewardSeed ?? null; }
+ 
+     /** 接著打的是再戰那一場 */
+@@ -161,7 +172,7 @@ export class BattleResumeRecorder {
+         const extra: Extra = { delegate: ctrl.isDelegateEnabled(), tallyDiscount: this.tallyDiscount, ...(this.rematch ? { rematch: true } : {}) };
+         const setup = resumed ? resumed.setup : { rng: this.seed, rewardSeed, digest: battleStateDigest(ctrl, random), extra };
+         this.extra = setup.extra as Extra;
+-        if (resumed && !replayBattleJournal(ctrl, random, resumed).ok) {
++        if (resumed && (this.gone || !replayBattleJournal(ctrl, random, resumed).ok)) {
+             random.write(this.original);
+             replayFailed = true;
+             this.settle();
+@@ -215,3 +226,15 @@ export class BattleResumeRecorder {
+         return allowed;
+     }
+ }
++
++/** 重播完之後接下去做什麼：已決出的照套；放棄的直接撤退（不開單挑窗）；其餘把停在半途的回合補完 */
++export function continueResumedBattle(
++    resume: Pick<BattleResumeRecorder, 'resuming' | 'heldQuickResult' | 'interruptedStep' | 'interruptedDuelChecked'>,
++    flow: { resumeAfterReplay(step: ReturnType<typeof interruptedBattleStep>, duelChecked: boolean): void; discardReplayedVisuals(): void } | null,
++    bridge: { applyQuickResult(held: HeldQuickResult): void; retreatNow(): void } | null,
++): void {
++    const held = resume.heldQuickResult;
++    if (held) { flow?.discardReplayedVisuals(); bridge?.applyQuickResult(held); return; }
++    if (resume.resuming?.mode === 'abandon') { flow?.discardReplayedVisuals(); bridge?.retreatNow(); return; }
++    flow?.resumeAfterReplay(resume.interruptedStep(), resume.interruptedDuelChecked());
++}
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index f15f640d5..934e6f904 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -9,7 +9,7 @@ import { coverDeadline } from '../../shared/CoverDeadline';
+ 
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
+-import { BattleResumeRecorder } from './BattleResumeSession';
++import { BattleResumeRecorder, continueResumedBattle } from './BattleResumeSession';
+ import { sceneLoadState } from '../../shared/SceneLoadProgress';
+ import type { TroopUnit } from '../../core/models/TroopUnit';
+ import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
+@@ -814,6 +814,7 @@ export class BattleScene extends Component {
+         return () => { recorder?.settle(); };
+       };
+       this.battleUIBridge!.onFreeRetryStarted = () => this._resume?.markFreeRetry();
++      this.battleUIBridge!.canQuickResolve = () => !this._resume?.takenOver;
+       this.battleUIBridge!.onQuickResolved = (quick) => this._resume?.holdQuickResult(quick);
+       // 副將開場放招要在掛紀錄器（與重播）之前，重開時照樣先做一次
+       if (battleResumeEnabled()) this.battleUIBridge!.openDeputyAutoCast();
+@@ -841,13 +842,7 @@ export class BattleScene extends Component {
+       coverDeadline.done();
+       this._releaseStartupGate();
+       if (!battleResumeEnabled()) this.battleUIBridge?.openDeputyAutoCast();
+-      if (resume.resuming) {
+-        // 上次極速決戰已決出勝負：照那一份結算，不補回合、不接受改撤退
+-        const held = resume.heldQuickResult;
+-        this.turnFlowManager?.resumeAfterReplay(held ? 'none' : resume.interruptedStep(), resume.interruptedDuelChecked());
+-        if (held) this.battleUIBridge?.applyQuickResult(held);
+-        else if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
+-      }
++      if (resume.resuming) continueResumedBattle(resume, this.turnFlowManager, this.battleUIBridge);
+       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
+       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
+       await this._signalCaptureReadyIfNeeded();
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 0ff01043d..b8cb51447 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -392,6 +392,8 @@ export class BattleUIBridge {
+   public onBattleSettling: (() => (() => void) | false) | null = null;
+   /** 極速決戰決出、尚未公布時通知中途暫存 */
+   public onQuickResolved: ((quick: HeldQuickResult) => void) | null = null;
++  /** false＝這一場已被另一個分頁接走：不可擲極速決戰（擲了也寫不進暫存） */
++  public canQuickResolve: (() => boolean) | null = null;
+   public get battleRewardSeed(): number { return this._battleRewardSeed; }
+   /** 接著打：掉落種子沿用開戰當時的 */
+   public set battleRewardSeed(seed: number) { this._battleRewardSeed = seed; }
+@@ -2248,6 +2250,7 @@ export class BattleUIBridge {
+   private async _skipToQuickResolve(usesWrit: boolean): Promise<void> {
+     const state = this.ctx.ctrl?.state;
+     if (!state || state.battleEndAnnounced) return;
++    if (this._blockQuickResolve()) return;
+     // 上一次計次還沒做完：這一下什麼都不做（不提示失敗、不重開自動代打）
+     if (services().session.isActionPending('spendQuickResolveUse')) return;
+     const gate = this._quickResolveGate();
+@@ -2259,6 +2262,7 @@ export class BattleUIBridge {
+     }
+     // 計次期間戰鬥可能已結束（回合推進出勝負）；已計的次數不退，避免用重複點擊試探
+     if (state.battleEndAnnounced) return;
++    if (this._blockQuickResolve()) return;
+     const skipLine = usesWrit ? `${AUTO_PLAY_SKIP_LINE}（耗軍令狀 ×${quickResolveConfig().writCostPerUse}）` : AUTO_PLAY_SKIP_LINE;
+     this.appendLog(skipLine);
+     this.ctx.deployRuntime?.showToast(skipLine);
+@@ -2283,6 +2287,12 @@ export class BattleUIBridge {
+     this.applyQuickResult(outcome);
+   }
+ 
++  private _blockQuickResolve(): boolean {
++    if (this.canQuickResolve?.() !== false) return false;
++    this.ctx.deployRuntime?.showToast(hlTranslate('ui.battle_resume.taken_over', '這一場已由另一個分頁接手，本頁不結算。'));
++    return true;
++  }
++
+   /** 公布極速決戰結果並進結算；接著打時直接套上次決出的那一份（不再擲骰、不再扣次數） */
+   public applyQuickResult(outcome: HeldQuickResult): void {
+     const state = this.ctx.ctrl?.state;
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index d7131971e..ee221f74e 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -503,6 +503,12 @@ export class TurnFlowManager {
+   }
+ 
+   /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
++  /** 重播留下的演出丟掉（放棄、已決出勝負時不再補回合） */
++  public discardReplayedVisuals(): void {
++    this.ctx.combatVisualQueue.length = 0;
++    this.bridge.refreshBattleViews();
++  }
++
+   /** 戰鬥暫存重播完：停在半個回合時照原本順序補完（判單挑→敵方回合→判單挑→收尾），等單挑窗關了才往下 */
+   public resumeAfterReplay(step: 'none' | 'enemy-turn' | 'enemy-finalize', duelChecked = false): void {
+     const c = this.ctx;
+@@ -523,6 +529,8 @@ export class TurnFlowManager {
+       c.isAdvancingTurn = false;
+       this._syncEndTurnLock();
+       this.bridge.refreshBattleViews();
++      // 代打在補回合期間排的結束回合已經放掉，這裡重排
++      this.scheduleAutoPlayEndTurn();
+     };
+     const afterEnemy = (checked: boolean): void => {
+       if (!checked) this.checkDuelChallenge();
+diff --git a/assets/scripts/core/config/BattleResumeSwitch.ts b/assets/scripts/core/config/BattleResumeSwitch.ts
+index ad45c0a72..a06af0ce1 100644
+--- a/assets/scripts/core/config/BattleResumeSwitch.ts
++++ b/assets/scripts/core/config/BattleResumeSwitch.ts
+@@ -1,4 +1,6 @@
+-/** 戰鬥中途暫存與接續的總開關。預設關：不寫、不讀、不鎖；預覽用網址參數 ?battleResume=1 開。 */
++/** 戰鬥中途暫存與接續的總開關。預設關：不寫、不讀、不鎖；預覽模式可用網址參數 ?battleResume=1 開，公開版忽略。 */
++import { previewSearch } from '../systems/PreviewUrl';
++
+ export const BATTLE_RESUME_DEFAULT_ON = false;
+ 
+ let override: boolean | null = null;
+@@ -11,7 +13,7 @@ export function setBattleResumeOverride(value: boolean | null): void {
+ export function battleResumeEnabled(): boolean {
+     if (override !== null) return override;
+     try {
+-        if (new URLSearchParams((globalThis as { location?: { search?: string } }).location?.search ?? '').get('battleResume') === '1') return true;
++        if (new URLSearchParams(previewSearch()).get('battleResume') === '1') return true;
+     } catch { /* 沒有網址的平台照預設 */ }
+     return BATTLE_RESUME_DEFAULT_ON;
+ }
+diff --git a/tests/BattleResumeFix.test.ts b/tests/BattleResumeFix.test.ts
+index 5319d081b..fe5a6aa61 100644
+--- a/tests/BattleResumeFix.test.ts
++++ b/tests/BattleResumeFix.test.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → cloud/D-quality battle-resume-gate-1228b
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { readFileSync } from 'fs';
+ import { TestSuite, assert } from './TestRunner';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+@@ -109,11 +110,12 @@ export function createBattleResumeFixSuite(): TestSuite {
+         const g = globalThis as { location?: unknown };
+         const before = g.location;
+         try {
++            setPreviewUrlSwitches(true);
+             g.location = { search: '?battleResume=1' };
+             assert.isTrue(battleResumeEnabled());
+             g.location = { search: '?x=1' };
+             assert.isFalse(battleResumeEnabled());
+-        } finally { g.location = before; }
++        } finally { setPreviewUrlSwitches(false); g.location = before; }
+     }, null));
+ 
+     return suite;
+diff --git a/tests/BattleResumeFix2.test.ts b/tests/BattleResumeFix2.test.ts
+new file mode 100644
+index 000000000..790d96207
+--- /dev/null
++++ b/tests/BattleResumeFix2.test.ts
+@@ -0,0 +1,112 @@
++// @spec-source → cloud/D-quality battle-resume-regate-1228b
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
++import { battleResumeEnabled, setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import * as session from '../assets/scripts/battle/views/BattleResumeSession';
++const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
++const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
++
++const ENTRY = { entrySource: 'lobby', playerGeneralId: 'p', encounterId: 'x' };
++
++async function withStorage(run: (data: Map<string, string>) => unknown): Promise<void> {
++    const g = globalThis as unknown as { localStorage?: unknown };
++    const had = Object.getOwnPropertyDescriptor(g, 'localStorage');
++    const data = new Map<string, string>();
++    Object.defineProperty(g, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
++    setBattleResumeOverride(true);
++    try { await run(data); } finally {
++        setBattleResumeOverride(null);
++        if (had) Object.defineProperty(g, 'localStorage', had); else delete g.localStorage;
++    }
++}
++
++function open(): { ctrl: BattleController; recorder: session.BattleResumeRecorder } {
++    services().initialize();
++    const s = services().session as any;
++    s.setRandomSource(() => s._seeded.next());
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    const recorder = new session.BattleResumeRecorder(ENTRY, false);
++    recorder.ready(ctrl, 1234);
++    return { ctrl, recorder };
++}
++
++export function createBattleResumeFix2Suite(): TestSuite {
++    const suite = new TestSuite('BattleResumeFix2');
++
++    suite.test('雙分頁：建紀錄器時以本機最新暫存為準（含已決出的極速決戰）', () => withStorage(async (data) => {
++        open();
++        const core = session.lobbyBattleResumeCore(() => undefined);
++        await core.check();
++        await core.resume();
++        const latest = JSON.parse(data.get(BATTLE_RESUME_KEY)!);
++        latest.setup.extra.quick = { result: 'enemy-win', reportLines: [], playerPower: 1, enemyPower: 2 };
++        data.set(BATTLE_RESUME_KEY, JSON.stringify(latest));
++        assert.equals('enemy-win', new session.BattleResumeRecorder(ENTRY, false).heldQuickResult?.result);
++    }));
++
++    suite.test('雙分頁：被接手的分頁不擲極速決戰、不扣次數', async () => {
++        const toasts: string[] = [];
++        let spent = 0;
++        services().initialize();
++        const s = services().session as any;
++        const original = s.spendQuickResolveUse;
++        s.spendQuickResolveUse = async () => { spent += 1; return true; };
++        try {
++            await BattleUIBridge.prototype._skipToQuickResolve.call({
++                ctx: { ctrl: { state: {} }, deployRuntime: { showToast: (t: string) => toasts.push(t) } },
++                _blockQuickResolve: BattleUIBridge.prototype._blockQuickResolve,
++                canQuickResolve: () => false, appendLog() {}, _quickResolveGate: () => ({ stage: null }),
++            }, false);
++        } finally { s.spendQuickResolveUse = original; }
++        assert.equals(0, spent);
++        assert.equals(1, toasts.length);
++    });
++
++    suite.test('自動代打接回：補完敵方回合後重排代打', () => {
++        let scheduled = 0;
++        const ctx: any = { isAdvancingTurn: false, isDuelPanelActive: false, combatVisualQueue: [], ctrl: { pendingDuelChoice: () => null, resolveEnemyTurn() {}, finalizeEnemyTurn() {} } };
++        const flow = new TurnFlowManager(ctx, { isValid: true, scheduleOnce() {}, unschedule() {} } as any, { refreshBattleViews() {} } as any);
++        flow._syncEndTurnLock = () => undefined;
++        flow.checkDuelChallenge = () => undefined;
++        flow.scheduleAutoPlayEndTurn = () => { assert.isFalse(ctx.isAdvancingTurn); scheduled += 1; };
++        flow.resumeAfterReplay('enemy-turn', true);
++        assert.equals(1, scheduled);
++    });
++
++    suite.test('放棄與已決出勝負：不開單挑窗', () => {
++        const run = (mode: 'abandon' | 'resume', held: unknown) => {
++            const calls: string[] = [];
++            (session as any).continueResumedBattle(
++                { resuming: { mode }, heldQuickResult: held, interruptedStep: () => 'enemy-turn', interruptedDuelChecked: () => false },
++                { resumeAfterReplay: () => calls.push('補回合'), discardReplayedVisuals: () => calls.push('清演出') },
++                { retreatNow: () => calls.push('撤退'), applyQuickResult: () => calls.push('套結果') });
++            return calls.join();
++        };
++        assert.equals('清演出,撤退', run('abandon', null));
++        assert.equals('清演出,套結果', run('abandon', { result: 'player-win' }));
++        assert.equals('補回合', run('resume', null));
++        assert.isTrue(readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8').includes('continueResumedBattle(resume,'));
++    });
++
++    suite.test('正式版忽略 ?battleResume=1；預覽版才開', () => {
++        const g = globalThis as { location?: unknown };
++        const before = g.location;
++        try {
++            g.location = { search: '?battleResume=1' };
++            setPreviewUrlSwitches(false);
++            assert.isFalse(battleResumeEnabled());
++            setPreviewUrlSwitches(true);
++            assert.isTrue(battleResumeEnabled());
++        } finally { setPreviewUrlSwitches(false); g.location = before; }
++    });
++
++    return suite;
++}
+diff --git a/tests/BattleResumeSession.test.ts b/tests/BattleResumeSession.test.ts
+index 1508046e5..486a5667d 100644
+--- a/tests/BattleResumeSession.test.ts
++++ b/tests/BattleResumeSession.test.ts
+@@ -171,7 +171,7 @@ export function createBattleResumeSessionSuite(): TestSuite {
+         const bridge = readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
+         assert.isTrue(bridge.indexOf('this.onQuickResolved?.(') < bridge.indexOf('this.applyQuickResult(outcome);'));
+         const scene = readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8');
+-        assert.isTrue(scene.includes('if (held) this.battleUIBridge?.applyQuickResult(held);'));
++        assert.isTrue(scene.includes('continueResumedBattle(resume,'));
+     });
+ 
+     return suite;
