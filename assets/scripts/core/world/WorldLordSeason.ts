@@ -135,6 +135,15 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
 }
 
+/** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
+export function syncWorldTerritories(world: RivalWorld, saved: WorldSaveFields, seat: string): RivalWorld {
+    const count = new Map<string, number>();
+    for (const c of Object.values(citiesOrBackfill(saved, seat, world.nations))) count.set(c.ownerId, (count.get(c.ownerId) ?? 0) + 1);
+    const want = (n: NationState): number => (n.fallen ? 0 : count.get(n.id) ?? 0);
+    if (world.nations.every((n) => n.territories === want(n))) return world;
+    return { ...world, nations: world.nations.map((n): NationState => (n.territories === want(n) ? n : { ...n, territories: want(n) })) };
+}
+
 /** 命令單亂數的存檔種子：由家族代號算，不另存 */
 export function worldSeed(saveKey: string, season: number): number {
     return (season + 1) * 7919 + (lordHash(saveKey) % 65536);
@@ -148,10 +157,8 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
     const nations = world.nations.map((n): NationState => {
         const l = state.lords[n.id];
         if (!l || n.fallen) return n;
-        // 領地數只加上這一季諸侯之間的得失：玩家征伐、天下事件改過的數字不蓋掉
-        const gained = citiesOf(state, n.id).length - citiesOf(before, n.id).length;
         return {
-            ...n, troops: l.troops, territories: l.fallen ? 0 : Math.max(0, n.territories + gained),
+            ...n, troops: l.troops, territories: l.fallen ? 0 : citiesOf(state, n.id).length,
             ...(n.resources ? { resources: { ...n.resources, gold: clampResource('gold', l.gold), food: clampResource('food', l.food) } } : {}),
             ...(l.fallen ? { fallen: true, atWar: false, allied: false } : {}),
         };

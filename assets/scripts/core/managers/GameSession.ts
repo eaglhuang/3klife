@@ -559,7 +559,7 @@ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
-import { captureForPlayer, markFallenByCities, runWorldLordSeason } from '../world/WorldLordSeason';
+import { captureForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
@@ -5940,7 +5940,7 @@ export class GameSession implements AcademyRecordPort {
         const geometry = this._hallMapGeometry;
         if (!geometry) return this._hallMapSavedOwners;
         const holders = [
-            ...this._rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
+            ...this.rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
             { id: PLAYER_OWNER_ID, territories: this._territories.length },
         ];
         return allocateHallMapOwnership(holders, { ...geometry, seats: { ...geometry.seats, [PLAYER_OWNER_ID]: this.playerHallMapSeat } });
@@ -5948,6 +5948,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
     public get rivals(): RivalWorld {
+        // 大地圖開著時領地數以城表為準；沒有變動時回同一個物件
+        if (worldTableOn()) this._rivals = syncWorldTerritories(this._rivals, this._worldSave, this.playerHallMapSeat);
         return this._rivals;
     }
 
@@ -6136,7 +6138,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _tickRivals(): AutoBattleResult[] {
-        this._rivals = dropOwnedRivalOfficers(this._rivals, this._permanentlyOwnedGeneralIds());
+        this._rivals = dropOwnedRivalOfficers(this.rivals, this._permanentlyOwnedGeneralIds());
         // 玩家黃金不在 GameSession 內（錢包由呼叫端持有），RAI-05 暫傳 0（暫定）
         const holdersOf = (w: typeof this._rivals) => [...w.nations.map((n) => ({ id: n.id, territories: n.territories })), { id: 'player', territories: this._territories.length }];
         const beforeHolders = holdersOf(this._rivals);
@@ -6175,7 +6177,7 @@ export class GameSession implements AcademyRecordPort {
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
         this._runWorldStage();
-        const risen = newAiHegemonOf(beforeHolders, holdersOf(this._rivals), 'player');
+        const risen = newAiHegemonOf(beforeHolders, holdersOf(this.rivals), 'player');
         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
         return battles;
     }
@@ -6360,7 +6362,7 @@ export class GameSession implements AcademyRecordPort {
         const clock = this._clock.state;
         this.endHomeWar(nationId);
         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
-        const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+        const targetTerritories = this.rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
         const cityId = this._captureCity(nationId, battle);
         this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
         const rule = battle.win ? CAMPAIGN_BATTLE_JOURNAL.win : CAMPAIGN_BATTLE_JOURNAL.lose;
@@ -6518,7 +6520,7 @@ export class GameSession implements AcademyRecordPort {
 
     private _synthesizeChronicle(season: number): SeasonChronicleState {
         const random = this._chronicleRandom ?? remarkRandomOf(`chronicle|${season}|${this._seeded.snapshot().state}`);
-        return synthesizeSeasonChronicle({ season, nations: this._rivals.nations, generals: this._roster.getAll() }, random, this._streetEncounterOn());
+        return synthesizeSeasonChronicle({ season, nations: this.rivals.nations, generals: this._roster.getAll() }, random, this._streetEncounterOn());
     }
 
     /** 本季三國季報（PROG-2-2203）；season 為 -1 表示還沒有；奇遇開關關閉時不含奇遇（存檔仍保留） */
