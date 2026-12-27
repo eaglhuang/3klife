@@ -294,7 +294,8 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, dogRoadFilter, splitCrowdSpots } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, dogRoadFilter, splitCrowdSpots, topBarAvoid } from '../StreetCrowdPlacement';
+import { streetTopBarH } from '../LifePortraitLayout';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -3583,6 +3584,7 @@ export class LifeProtoScene extends Component {
         const tag = bigHeadTagPx(this.w, this.h);
         // 畫面上的浮層在進街鏡位換算成街的座標
         const avoid: TalkRect[] = this.passerbyAvoidRects().concat(
+            topBarAvoid(this.h, k, camY, streetTopBarH(this.w, this.h)),
             this.streetOverlayRects().map((r) => screenToWorldRect(r, pan, camY, k)),
             this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)),
             // 名字牌不可壓店名招牌

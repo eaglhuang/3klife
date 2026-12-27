@@ -50,6 +50,18 @@ export function dogRoadFilter(portrait: boolean, worldW: number, viewH: number):
     return (p) => !portrait || p.y <= fit.y + DOG_ROAD_TOP_PORTRAIT * fit.k;
 }
 
+/**
+ * 上方標題列佔掉的範圍（世界座標，整條街寬）：
+ * 進街鏡位時被列蓋住的那一條不站人；鏡頭拉到最上緣仍在列底下的也不站人。
+ */
+export function topBarAvoid(viewH: number, k: number, camY: number, barH: number): TalkRect[] {
+    const wide = { x: -1e6, w: 2e6 };
+    return [
+        { ...wide, y: (viewH / 2 - barH - camY) / k, h: barH / k },
+        { ...wide, y: viewH / 2 - barH / k, h: 1e6 },
+    ];
+}
+
 /** 左右走動量（占直徑） */
 export const CROWD_ROAM_REL = 0.15;
 /** 彈跳時頭頂多出的高度（占直徑） */
