@@ -4,7 +4,9 @@
  *  - 腳底對齊路面（錨點在下中）；大小由呼叫端給武將頭直徑，這裡只縮不放大；
  *  - 素材讀不到就不顯示；沒有叫聲譯文就只晃、不冒泡。
  */
-import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import type { Lease } from '../../../core/systems/ResourceScope';
 import { STREET_DOG_TEXTURE, StreetDogState, streetDogHeight, streetDogWidth } from '../StreetDogModel';
 
 function toUi(node: Node): void {
@@ -17,6 +19,7 @@ export class StreetDogView {
     private readonly sprite: Sprite;
     private readonly bubble: Node;
     private readonly state = new StreetDogState();
+    private readonly res = services().resource.scope('StreetDog');
     private width = 0;
     private height = 0;
 
@@ -52,15 +55,15 @@ export class StreetDogView {
         label.string = bark ?? '';
         this.bubble.active = false;
 
-        resources.load(STREET_DOG_TEXTURE, Texture2D, (err, tex) => {
-            if (err || !tex || !this.root.isValid) return;
-            tex.addRef();
-            this.root.once(Node.EventType.NODE_DESTROYED, () => { tex.decRef(); });
+        this.root.once(Node.EventType.NODE_DESTROYED, () => { this.res.dispose(); });
+        this.res.load<Texture2D>(STREET_DOG_TEXTURE, 'texture').then((lease: Lease<Texture2D> | null) => {
+            if (!lease) return;
+            if (!this.root.isValid) { lease.release(); return; }
             const frame = new SpriteFrame();
-            frame.texture = tex;
+            frame.texture = lease.asset;
             this.sprite.spriteFrame = frame;
             this.body.active = true;
-        });
+        }, () => { /* 素材讀不到就不顯示 */ });
     }
 
     /** 換落點（腳底） */
