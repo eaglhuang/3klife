@@ -1,0 +1,431 @@
+From 0b4d2abc94da928c9295089b129678f29325eb16 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:36:16 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E5=A4=9C=E8=A5=B2=E8=BB=8D?=
+ =?UTF-8?q?=E7=B3=A7=2040=20=E8=88=87=E3=80=8C=E5=AE=88=E5=88=B0=E7=AC=AC?=
+ =?UTF-8?q?=205=20=E5=9B=9E=E5=90=88=E3=80=8D=E3=80=81=E9=A6=96=E5=B9=B4?=
+ =?UTF-8?q?=E7=9B=AE=E6=A8=99=E5=A4=8F=E7=A7=8B=E6=AD=A5=E9=A9=9F=E6=8E=A5?=
+ =?UTF-8?q?=E8=A1=8C=E6=9C=83=E9=9B=9C=E5=B7=AE=E8=88=87=E5=87=BA=E5=BE=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 冬夜襲 sortieFoodFloor 20→40；戰鬥小牌改寫「守到第 N 回合」（N＝turnLimit），黃巾關照舊
+- 打工練手藝步：夏天起打工或練成一次（失手不算、不看等級）；春天一般打工不再提早勾掉
+- 行會雜差只認當季：春天算找活路步、夏天算打工步
+- 秋季守城外的指引指向大廳「出征」
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/encounters.json         |  2 +-
+ assets/scripts/battle/views/BattleScene.ts    |  6 +--
+ assets/scripts/core/managers/GameSession.ts   | 15 +++++++-
+ assets/scripts/core/systems/FirstYearGoals.ts | 12 +++---
+ .../shared/interfaces/IBattleUIComponents.ts  |  4 +-
+ .../ui/components/BattleHUDComposite.ts       |  8 +++-
+ .../PROG-first-year-goals2-1228b.json         | 33 ++++++++++++++++
+ tests/FirstYearSeasonTask.test.ts             |  6 +--
+ tests/FirstYearSpringStreet.test.ts           | 11 +++---
+ tests/FirstYearWalk.test.ts                   | 38 +++++++++++++++++++
+ tests/TurbanHoldLabel.test.ts                 | 19 ++++++++++
+ 11 files changed, 131 insertions(+), 23 deletions(-)
+ create mode 100644 i18n-requests/PROG-first-year-goals2-1228b.json
+
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 2653525d79..2e322779d4 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -363,7 +363,7 @@
+       "id": "first-year-winter-raid",
+       "_note": "第一年冬天最後一夜的黃巾殘部小夜襲（劇情關）：只在第一年冬、打贏前出現，打贏才能跨年。敵將與布陣暫定。",
+       "firstYearStory": true,
+-      "sortieFoodFloor": 20,
++      "sortieFoodFloor": 40,
+       "storyLeadId": "zhao-yun",
+       "storyMustFight": true,
+       "protection": { "enemyGeneralHpRatio": 0.2, "turnLimit": 5, "enemyDeployByTurn": [0, 1] },
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index ecc1e7f2e8..0149165b58 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1,5 +1,5 @@
+ import { appendLogTr } from './BattleLogAppend';
+-import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
++import { firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
+ import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+ import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+ import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
+@@ -643,8 +643,8 @@ export class BattleScene extends Component {
+       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
+       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;
+       this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
+-      // 第一年黃巾關（只有這一關帶保護）：畫面寫明撐過回合數也算守住
+-      this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null);
++      // 第一年兩個劇情關（只有它們帶保護）：畫面寫明守到第幾回合，數字跟著 turnLimit
++      this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null, encounter?.id === FIRST_YEAR_WINTER_RAID_ID);
+       // 守城戰顯示我方城寨血條（PROG-2-9430）
+       this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
+       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f66fd63b46..c36596a4f6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -187,6 +187,7 @@ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, nor
+ import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
+ import { applyYear1GoalEvent, type Year1GoalTable, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
+ import { FIRST_YEAR_RAID_STAGE_ID, FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
++import { guildErrandDone } from '../life/work/GuildErrand';
+ import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
+ import { remarkRandomOf } from '../systems/SageRemarks';
+ import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
+@@ -1689,6 +1690,8 @@ export class GameSession implements AcademyRecordPort {
+         if (!this.isReworkSave()) return done;
+         const { youthIds } = firstYearFlowConfig();
+         done.push(...this._reportYouthsMet());
++        // 行會雜差只記當季：換季前（advanceSeason 會先對帳）與回大廳時補判
++        if (guildErrandDone(this._workQuota, this._practiceSeasonKey())) done.push(...this._reportFirstYearCraft());
+         if (this._clearedStageIds.includes(FIRST_YEAR_RAID_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'winter-raid' }));
+         if (readAmiTenRecord(this._rewardMeta.grants)?.seen) done.push(...this.reportYear1Goal({ type: 'ami-letters' }));
+         const best = Math.max(0, ...youthIds.map((id) => FriendshipService.getInstance().get(id)));
+@@ -2726,6 +2729,7 @@ export class GameSession implements AcademyRecordPort {
+         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+         this._practiceQuota = quota.state;
+         this.reportYear1Goal({ type: 'learn-skill' });
++        if (result.outcome !== 'fail') this._reportFirstYearCraft();
+         this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
+         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
+         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
+@@ -2779,6 +2783,15 @@ export class GameSession implements AcademyRecordPort {
+         return seasonKeyOf(t.currentYear, t.currentSeason);
+     }
+ 
++    /**
++     * 首年目標的手藝步（只有新流程的目標表有對應步驟）：夏天起打工或練成一次算「打工練手藝」（不看等級）；
++     * 春天只有行會雜差另算「找到活路」，一般打工不提早勾掉夏天那步。
++     */
++    private _reportFirstYearCraft(): Year1GoalDef[] {
++        if (this._clock.state.currentSeason >= 2) return this.reportYear1Goal({ type: 'help-neighbor' });
++        return guildErrandDone(this._workQuota, this._practiceSeasonKey()) ? this.reportYear1Goal({ type: 'learn-skill' }) : [];
++    }
++
+     /** 打工次數計數（存在 lifeSkills 保留鍵 __workQuota 下，見 LifeWorkQuota） */
+     private _workQuota: PracticeQuotaState = emptyPracticeQuota();
+ 
+@@ -2794,7 +2807,7 @@ export class GameSession implements AcademyRecordPort {
+         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
+         const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
+         if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+-        this.reportYear1Goal({ type: 'help-neighbor' });
++        this._reportFirstYearCraft();
+         if (this._autoSave && this._save) void this.save();
+     }
+ 
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 06b7d730d7..5d27f0c70c 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -44,20 +44,20 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+             // 這時還沒有孩子：原本的親子好感不給
+             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
+-            ...keys('learn'),
++            ...keys('learn'), actionKey: 'year1.first.learn.errand',
+         },
+         {
+             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
+             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
+         },
+-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work') },
++        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer' },
+         {
+             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
+             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
+         },
+         {
+             ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+-            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
++            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.sortie' : 'year1.first.defend.wait',
+         },
+         { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
+         {
+@@ -81,20 +81,20 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+ 
+ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.learn.name': '學一門手藝',
+-    'year1.first.learn.action': '出去逛逛，到店裡學一次手藝',
++    'year1.first.learn.errand': '到行會接雜差，或到店裡學一次手藝',
+     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
+     'year1.first.meet.name': '認識六少年',
+     'year1.first.meet.action': '上大街走走，認識六位少年',
+     'year1.first.meet.toast': '六位少年都認識了',
+     'year1.first.work.name': '打工練手藝',
+-    'year1.first.work.action': '換季後到店裡打工，練一項手藝',
++    'year1.first.work.summer': '夏天練成一次手藝，或接行會雜差',
+     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
+     'year1.first.friend.name': '交個熟人',
+     'year1.first.friend.action': '和一位少年混到熟人',
+     'year1.first.friend.toast': '交到熟人了',
+     'year1.first.defend.name': '守住城外',
+     'year1.first.defend.wait': '秋天黃巾會來，先在街坊站穩腳步',
+-    'year1.first.defend.action': '黃巾來了，打贏城外這一仗',
++    'year1.first.defend.sortie': '黃巾來了，回大廳按「出征」打城外一仗',
+     'year1.first.defend.toast': '守住了！街坊大娘的菜籃保住了。',
+     'year1.first.letters.name': '阿米的名帖',
+     'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
+diff --git a/assets/scripts/shared/interfaces/IBattleUIComponents.ts b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+index 7abe97bb65..d5d0123107 100644
+--- a/assets/scripts/shared/interfaces/IBattleUIComponents.ts
++++ b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+@@ -27,8 +27,8 @@ export interface IBattleHUDLike {
+     setBattleEnvironment?(weather: string | null, season: number): void;
+     /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）；null＝沒有軍師、不顯示 */
+     setEnemyStrategist?(info: { id: string; name: string } | null): void;
+-    /** 「撐過 N 回合也算守住」提示（第一年黃巾關）；null＝不顯示；舊 HUD 不實作 */
+-    setHoldTurns?(turns: number | null): void;
++    /** 「撐過 N 回合也算守住」提示（第一年黃巾關）；holdOnly＝守住就贏的夜襲，改寫「守到第 N 回合」；null＝不顯示；舊 HUD 不實作 */
++    setHoldTurns?(turns: number | null, holdOnly?: boolean): void;
+     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
+     waitUntilReady(timeoutMs?: number): Promise<boolean>;
+     playerSpBarNode: Node | null;
+diff --git a/assets/scripts/ui/components/BattleHUDComposite.ts b/assets/scripts/ui/components/BattleHUDComposite.ts
+index 5fc4fcd93f..06498ae143 100644
+--- a/assets/scripts/ui/components/BattleHUDComposite.ts
++++ b/assets/scripts/ui/components/BattleHUDComposite.ts
+@@ -105,6 +105,7 @@ export class BattleHUDComposite extends CompositePanel {
+     private _envChipConfigRequested = false;
+     private _enemyStrategist: EnemyStrategistInfo | null = null;
+     private _holdTurns: number | null = null;
++    private _holdOnly = false;
+     private _holdChip: Node | null = null;
+     private _enemyChip: BattleEnemyStrategistChip | null = null;
+     private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
+@@ -742,13 +743,16 @@ export class BattleHUDComposite extends CompositePanel {
+      * 「撐過 N 回合也算守住」小牌（第一年黃巾關）：放在頂列中央牌與敵方牌之間的空隙，不壓棋盤。
+      * mount 前呼叫會先存著，建好後補畫；null＝不顯示。手機版頂欄不顯示，字由 phoneSummary().hold 帶給回合牌。
+      */
+-    public setHoldTurns(turns: number | null): void {
++    public setHoldTurns(turns: number | null, holdOnly = false): void {
+         this._holdTurns = turns;
++        this._holdOnly = holdOnly;
+         this._renderHoldChip();
+     }
+ 
+     private _holdText(): string {
+-        return this._holdTurns ? battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns) : '';
++        if (!this._holdTurns) return '';
++        return this._holdOnly ? battleTr('battle.hud.hold_until', '守到第 {0} 回合', this._holdTurns)
++            : battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns);
+     }
+ 
+     private _renderHoldChip(): void {
+diff --git a/i18n-requests/PROG-first-year-goals2-1228b.json b/i18n-requests/PROG-first-year-goals2-1228b.json
+new file mode 100644
+index 0000000000..6200e33652
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-goals2-1228b.json
+@@ -0,0 +1,33 @@
++{
++  "task": "PROG-first-year-goals2-1228b",
++  "requests": [
++    {
++      "key": "year1.first.learn.errand",
++      "zhTW": "到行會接雜差，或到店裡學一次手藝",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔；取代 year1.first.learn.action"
++    },
++    {
++      "key": "year1.first.work.summer",
++      "zhTW": "夏天練成一次手藝，或接行會雜差",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔；取代 year1.first.work.action"
++    },
++    {
++      "key": "year1.first.defend.sortie",
++      "zhTW": "黃巾來了，回大廳按「出征」打城外一仗",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "秋季起才顯示；「出征」同 ui.hall.btn.expedition；取代 year1.first.defend.action"
++    },
++    {
++      "key": "battle.hud.hold_until",
++      "zhTW": "守到第 {0} 回合",
++      "screen": "戰鬥頂列小牌／手機回合牌第二行",
++      "maxWidth": 14,
++      "note": "第一年冬夜襲；{0}＝關卡 turnLimit"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/FirstYearSeasonTask.test.ts b/tests/FirstYearSeasonTask.test.ts
+index 1a13f574a4..a753fe26e8 100644
+--- a/tests/FirstYearSeasonTask.test.ts
++++ b/tests/FirstYearSeasonTask.test.ts
+@@ -23,19 +23,19 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+ 
+     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
+         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
+-        assert.equals('year1.first.learn.action,year1.first.work.action,year1.first.defend.action', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
++        assert.equals('year1.first.learn.errand,year1.first.work.summer,year1.first.defend.sortie', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+         assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
+         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
+     });
+ 
+     suite.test('本季做完：照原本樣子預告下一件', () => {
+         const view = viewAt(1, ['y1_first_talk', 'y1_meet_youths']);
+-        assert.equals('year1.first.work.action', view.nextActionText, '第一年春天不把隔年的入學當成本季正事');
++        assert.equals('year1.first.work.summer', view.nextActionText, '第一年春天不把隔年的入學當成本季正事');
+         assert.isTrue(view.progressText.startsWith('year1.panel.step'));
+     });
+ 
+     suite.test('本季做完但之前欠的還在：補欠的', () => {
+-        assert.equals('year1.first.learn.action', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
++        assert.equals('year1.first.learn.errand', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
+     });
+ 
+     suite.test('第二年春天只講入學，不追第一年沒做完的', () => {
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index 922d55cffd..8667c35c8c 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -129,7 +129,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
+         const session = await newGame();
+         const panel = await mountPanel();
+-        assert.equals('出去逛逛，到店裡學一次手藝', panel.view().nextActionText);
++        assert.equals('到行會接雜差，或到店裡學一次手藝', panel.view().nextActionText);
+         assert.equals('street', panel.view().nextAction);
+         practice(session);
+         assert.equals('y1_first_talk', done(session));
+@@ -140,7 +140,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
+         assert.equals(40, await claimer(session).settle());
+ 
+-        assert.equals('換季後到店裡打工，練一項手藝', panel.view().nextActionText);
++        assert.equals('夏天練成一次手藝，或接行會雜差', panel.view().nextActionText);
+         assert.equals('closed', work(session).reason, '第一次發薪前店家還付不出工錢');
+         assert.equals('y1_first_talk,y1_meet_youths', done(session));
+         await nextSeason(session);
+@@ -162,12 +162,12 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         assert.isFalse(/出征/.test(panel.view().hintText));
+         await nextSeason(session);
+         assert.equals('battle', panel.view().nextAction);
+-        assert.isFalse(/出征/.test(panel.view().hintText));
++        assert.isTrue(/出征/.test(panel.view().hintText), '秋季指向大廳「出征」');
+         await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
+         assert.isTrue(done(session).includes('y1_first_battle'));
+     }));
+ 
+-    suite.test('新流程：整張表沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
++    suite.test('新流程：春夏沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
+         const session = await newGame();
+         const base = getYear1GoalTable();
+         const table = session.year1GoalTable;
+@@ -180,7 +180,8 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         }
+         assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
+         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
+-        assert.isFalse(Object.values(FIRST_YEAR_ZH).some((v) => /出征/.test(v as string)));
++        // 只有秋季的黃巾步指向大廳「出征」
++        assert.equals('year1.first.defend.sortie', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
+     }));
+ 
+     suite.test('新流程：引導卡指向出去逛逛；「前往」進大街；春季出征提示不亮', () => withFlag(true, async () => {
+diff --git a/tests/FirstYearWalk.test.ts b/tests/FirstYearWalk.test.ts
+index 68858f6e67..17cd1e10b4 100644
+--- a/tests/FirstYearWalk.test.ts
++++ b/tests/FirstYearWalk.test.ts
+@@ -11,6 +11,8 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
+ import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+ import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { buildYear1GoalsView, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
++import { GUILD_VENUE_ID } from '../assets/scripts/core/life/work/GuildErrand';
+ 
+ const STORY = 'yellow-turban-outskirts';
+ const RAID = 'first-year-winter-raid';
+@@ -112,6 +114,42 @@ export function createFirstYearWalkSuite(): TestSuite {
+         assert.equals('', done(session));
+     }));
+ 
++    suite.test('夏天練成一次才算（不看等級、失手不算）；熟人沒交到照樣進秋天，黃巾步指向出征', () => withFlag(true, () => withFriendship(async () => {
++        const session = await newGame();
++        practice(session);
++        assert.isFalse(done(session).includes('y1_first_affairs'), '春天練的不算夏天那步');
++        await nextSeason(session);
++        session.applyLifeSkillPractice('zhao-yun', 'smithing', { game: 'smithing', outcome: 'fail', bonusRatio: 0, exp: 1 });
++        assert.isFalse(done(session).includes('y1_first_affairs'), '失手不算練成');
++        practice(session);
++        assert.isTrue(done(session).includes('y1_first_affairs'));
++        await nextSeason(session);
++        assert.equals(3, session.gameTime.currentSeason);
++        assert.isFalse(done(session).includes('y1_first_friend'));
++        const battle = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle');
++        assert.equals('year1.first.defend.sortie', battle.actionKey);
++        assert.equals('battle', battle.nextAction);
++    })));
++
++    suite.test('行會雜差：春天算找到活路、夏天算練成，只認當季，獎勵不重領', () => withFlag(true, async () => {
++        const session = await newGame();
++        const errand = () => {
++            const t = session.gameTime;
++            session.commitLifeWork('zhao-yun', 'smithing', 1, { season: seasonKeyOf(t.currentYear, t.currentSeason), counts: { [GUILD_VENUE_ID]: 1 } });
++        };
++        errand();
++        assert.equals('y1_first_talk', done(session), '春天雜差不提早勾掉夏天那步');
++        await nextSeason(session);
++        session.syncYear1Goals();
++        assert.equals('y1_first_talk', done(session), '上一季的雜差不算');
++        errand();
++        assert.equals('y1_first_talk,y1_first_affairs', done(session));
++        assert.equals(150, await claimer(session).settle());
++        errand();
++        session.syncYear1Goals();
++        assert.equals(0, await claimer(session).settle());
++    }));
++
+     suite.test('歲末守城：新流程第一年不打，第二年與開關關照舊', async () => {
+         const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+         const scene = Object.create(LobbyScene.prototype);
+diff --git a/tests/TurbanHoldLabel.test.ts b/tests/TurbanHoldLabel.test.ts
+index df01f83bbd..323e2bf407 100644
+--- a/tests/TurbanHoldLabel.test.ts
++++ b/tests/TurbanHoldLabel.test.ts
+@@ -4,6 +4,10 @@ import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+ import { firstYearStageProtection } from '../assets/scripts/core/systems/FirstYearFlow';
+ 
++// 用 require：靜態匯入會把整個 HUD 拉進測試的型別檢查
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { BattleHUDComposite } = require('../assets/scripts/ui/components/BattleHUDComposite');
++
+ const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+ 
+ export function createTurbanHoldLabelSuite(): TestSuite {
+@@ -20,6 +24,21 @@ export function createTurbanHoldLabelSuite(): TestSuite {
+         assert.equals('first-year-winter-raid,yellow-turban-outskirts', all.filter((s) => !!firstYearStageProtection(s, true)?.turnLimit).map((s) => s.id).sort().join());
+     });
+ 
++    suite.test('冬夜襲寫「守到第 N 回合」，數字跟著 turnLimit；黃巾關照舊', () => {
++        const stages = JSON.parse(read('assets/resources/data/encounters.json')).encounters;
++        const raid = stages.find((s: { id: string }) => s.id === 'first-year-winter-raid');
++        assert.equals(40, raid.sortieFoodFloor);
++        assert.equals(5, firstYearStageProtection<{ turnLimit: number }>(raid, true)?.turnLimit);
++        const hud = Object.create(BattleHUDComposite.prototype);
++        hud.setHoldTurns(raid.protection.turnLimit, true);
++        assert.equals('守到第 5 回合', hud._holdText());
++        hud.setHoldTurns(7, true);
++        assert.equals('守到第 7 回合', hud._holdText());
++        hud.setHoldTurns(10);
++        assert.equals('撐過 10 回合也算守住', hud._holdText());
++        assert.contains(read('assets/scripts/battle/views/BattleScene.ts'), 'encounter?.id === FIRST_YEAR_WINTER_RAID_ID);');
++    });
++
+     suite.test('戰場設定 HUD、手機回合牌第二行帶這句', () => {
+         assert.contains(read('assets/scripts/battle/views/BattleScene.ts'), 'this.hud?.setHoldTurns?.(firstYearStageProtection(encounter');
+         assert.contains(read('assets/scripts/ui/components/BattlePhoneHud.ts'), ': s.hold || s.env;');
+-- 
+2.43.0
+
