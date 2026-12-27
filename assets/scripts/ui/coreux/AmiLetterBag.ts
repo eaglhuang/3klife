@@ -167,7 +167,8 @@ export function amiTenLettersJob(
             overview: (replay) => showOverview(host(), letters, replay, onScreen),
             finish, failed,
         }),
-        isShowing: () => screen?.isValid === true && screen.activeInHierarchy,
+        // 在彈窗佇列等前一個窗關掉時節點是關著的：仍算在場，逾時不能把它收掉
+        isShowing: () => screen?.isValid === true && (screen.activeInHierarchy || (!screen.active && screen.parent?.activeInHierarchy === true)),
         cancel: () => { if (screen?.isValid) screen.destroy(); },
     };
 }
