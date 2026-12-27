@@ -1,0 +1,734 @@
+diff --git a/assets/resources/ui-spec/layouts/lobby-mission-detail-dialog-main.portrait.json b/assets/resources/ui-spec/layouts/lobby-mission-detail-dialog-main.portrait.json
+index dbebcee9c0..78569c2ade 100644
+--- a/assets/resources/ui-spec/layouts/lobby-mission-detail-dialog-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-mission-detail-dialog-main.portrait.json
+@@ -159,6 +159,7 @@
+               {
+                 "type": "button",
+                 "name": "BtnClose",
++                "touchMin": 122,
+                 "id": "btnClose",
+                 "width": 88,
+                 "height": 88,
+@@ -406,6 +407,7 @@
+                       {
+                         "type": "button",
+                         "name": "GeneralSelectButton",
++                        "touchMin": 122,
+                         "id": "generalSelectButton",
+                         "width": "100%",
+                         "height": 88,
+@@ -819,6 +821,7 @@
+                   {
+                     "type": "button",
+                     "name": "BtnScout",
++                    "touchMin": 122,
+                     "id": "btnScout",
+                     "width": "24%",
+                     "height": 88,
+@@ -860,6 +863,7 @@
+                   {
+                     "type": "button",
+                     "name": "BtnWait",
++                    "touchMin": 122,
+                     "id": "btnWait",
+                     "width": "24%",
+                     "height": 88,
+@@ -901,6 +905,7 @@
+                   {
+                     "type": "button",
+                     "name": "BtnExecute",
++                    "touchMin": 122,
+                     "id": "btnExecute",
+                     "width": "24%",
+                     "height": 88,
+@@ -942,6 +947,7 @@
+                   {
+                     "type": "button",
+                     "name": "BtnAssign",
++                    "touchMin": 122,
+                     "id": "btnAssign",
+                     "width": "24%",
+                     "height": 88,
+diff --git a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+index eded1b3aff..f8586d061b 100644
+--- a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+@@ -47,6 +47,7 @@
+           {
+             "type": "button",
+             "name": "BtnShopBack",
++            "touchMin": 122,
+             "id": "btnShopBack",
+             "widget": {
+               "right": 28,
+@@ -982,6 +983,7 @@
+               {
+                 "type": "button",
+                 "name": "BtnShopNo",
++                "touchMin": 122,
+                 "id": "btnShopNo",
+                 "widget": {
+                   "bottom": 28,
+@@ -1009,6 +1011,7 @@
+               {
+                 "type": "button",
+                 "name": "BtnShopYes",
++                "touchMin": 122,
+                 "id": "btnShopYes",
+                 "widget": {
+                   "bottom": 28,
+diff --git a/assets/resources/ui-spec/skins/bonding-setup-screen.skin.json b/assets/resources/ui-spec/skins/bonding-setup-screen.skin.json
+index ec7634d20a..b95b6089da 100644
+--- a/assets/resources/ui-spec/skins/bonding-setup-screen.skin.json
++++ b/assets/resources/ui-spec/skins/bonding-setup-screen.skin.json
+@@ -44,13 +44,13 @@
+     },
+     "bonding.button.bg": {
+       "kind": "color-rect",
+-      "color": "lifeTeal",
++      "color": "lifeTealDeep",
+       "alpha": 255,
+       "cornerRadius": 24
+     },
+     "bonding.button.confirm.bg": {
+       "kind": "color-rect",
+-      "color": "lifeCoral",
++      "color": "#B5452F",
+       "alpha": 255,
+       "cornerRadius": 40
+     },
+@@ -171,7 +171,7 @@
+     },
+     "bonding.button.back.bg": {
+       "kind": "color-rect",
+-      "color": "lifeBlue",
++      "color": "#1B6F9E",
+       "alpha": 255,
+       "cornerRadius": 75
+     }
+diff --git a/assets/resources/ui-spec/skins/clan-shrine-default.json b/assets/resources/ui-spec/skins/clan-shrine-default.json
+index d9354531a1..241521d48a 100644
+--- a/assets/resources/ui-spec/skins/clan-shrine-default.json
++++ b/assets/resources/ui-spec/skins/clan-shrine-default.json
+@@ -18,7 +18,7 @@
+     },
+     "clan.shrine.button.bg": {
+       "kind": "color-rect",
+-      "color": "lifeTeal",
++      "color": "lifeTealDeep",
+       "alpha": 255,
+       "cornerRadius": 44
+     },
+@@ -67,13 +67,13 @@
+     },
+     "clan.shrine.claim.bg": {
+       "kind": "color-rect",
+-      "color": "lifeCoral",
++      "color": "#B5452F",
+       "alpha": 255,
+       "cornerRadius": 60
+     },
+     "clan.shrine.back.bg": {
+       "kind": "color-rect",
+-      "color": "lifeBlue",
++      "color": "#1B6F9E",
+       "alpha": 255,
+       "cornerRadius": 80
+     }
+diff --git a/assets/scripts/ui/core/TouchTargetHitArea.ts b/assets/scripts/ui/core/TouchTargetHitArea.ts
+index bd1af5bda5..dd84a3d716 100644
+--- a/assets/scripts/ui/core/TouchTargetHitArea.ts
++++ b/assets/scripts/ui/core/TouchTargetHitArea.ts
+@@ -40,8 +40,12 @@ export function installCssTouchTarget(node: Node, css: number): void {
+     installMinTouchTarget(node, css);
+ }
+ 
+-/** 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。 */
+-export function installMinTouchTarget(node: Node, css?: number): void {
++/**
++ * 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。
++ * min 是直式的設計單位下限（版面 JSON 的 touchMin）；只讓「同層」按鈕，所以放大超過預設值
++ * 要逐鈕開啟，並由 tests/TouchTargetPages.test.ts 證明不搶到別的按鈕。
++ */
++export function installMinTouchTarget(node: Node, css?: number, min?: number): void {
+     const transform = hitTransformOf(node);
+     if (!transform || typeof transform.hitTest !== 'function') return;
+     const base = transform.hitTest.bind(transform);
+@@ -58,7 +62,7 @@ export function installMinTouchTarget(node: Node, css?: number): void {
+             const t = hitTransformOf(sib);
+             if (t) neighbors.push(worldRect(sib, t));
+         }
+-        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : undefined);
++        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : min);
+         const padX = pad.left + pad.right;
+         const padY = pad.top + pad.bottom;
+         if (padX <= 0 && padY <= 0) return false;
+diff --git a/assets/scripts/ui/core/UIPreviewNodeFactory.ts b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+index 10b9d61503..874387c47a 100644
+--- a/assets/scripts/ui/core/UIPreviewNodeFactory.ts
++++ b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+@@ -157,7 +157,7 @@ export class UIPreviewNodeFactory {
+         const button = node.getComponent(Button) || node.addComponent(Button);
+         button.target = node;
+         await this._buildButtonVisuals(node, spec, button);
+-        installMinTouchTarget(node);
++        installMinTouchTarget(node, undefined, spec.touchMin);
+     }
+ 
+     /**
+diff --git a/assets/scripts/ui/core/UISpecTypes.ts b/assets/scripts/ui/core/UISpecTypes.ts
+index e32e04b6e8..990e37534b 100644
+--- a/assets/scripts/ui/core/UISpecTypes.ts
++++ b/assets/scripts/ui/core/UISpecTypes.ts
+@@ -212,6 +212,8 @@ export interface UILayoutNodeSpec {
+     // ── 定位 ──
+     /** Widget 自適應（保留在 JSON，UIPreviewBuilder 提供預設值） */
+     widget?: WidgetDef;
++    /** 按鈕專用：直式點擊判定下限（設計單位），預設 88；只擴判定不改外觀。 */
++    touchMin?: number;
+     /** 佈局（作為容器時） */
+     layout?: LayoutDef;
+ 
+diff --git a/tests/TextContrastGuard.test.ts b/tests/TextContrastGuard.test.ts
+new file mode 100644
+index 0000000000..bd4f89f53c
+--- /dev/null
++++ b/tests/TextContrastGuard.test.ts
+@@ -0,0 +1,42 @@
++/** tools_node/check-text-contrast.js：現況不超過基準；故意加一筆違規會失敗。 */
++import { TestSuite, assert } from './TestRunner';
++
++export function createTextContrastGuardSuite(): TestSuite {
++    const suite = new TestSuite('TextContrastGuard');
++    const load = (): any => require('../tools_node/check-text-contrast.js');
++    const baseline = (): Record<string, number> =>
++        JSON.parse(require('fs').readFileSync('tools_node/text-contrast-baseline.json', 'utf8'));
++
++    suite.test('現況沒有基準以外的低對比；本次修的結親、宗祠鈕已不在名單', () => {
++        const found: Map<string, number> = load().scan(process.cwd());
++        assert.equals('', load().compare(found, baseline()).violations.map((v: any) => v.key).join());
++        assert.isFalse([...found.keys()].some(k => /^(bonding-setup|clan-shrine)-screen\|/.test(k)));
++    });
++
++    suite.test('故意加一筆違規、或讓既有的變差，都會被抓到', () => {
++        const base = baseline();
++        const [key, ratio] = Object.entries(base)[0];
++        const added = load().compare(new Map([...Object.entries(base), ['x-screen|layouts/x|BtnLabel', 1.2]]), base);
++        assert.equals('x-screen|layouts/x|BtnLabel', added.violations.map((v: any) => v.key).join());
++        const worse = load().compare(new Map([...Object.entries(base), [key, ratio - 0.5]]), base);
++        assert.equals(key, worse.violations.map((v: any) => v.key).join());
++    });
++
++    suite.test('命令列：基準少一筆就以非 0 結束', () => {
++        const fs = require('fs');
++        const file = require('path').join(require('os').tmpdir(), `contrast-${process.pid}.json`);
++        const base = baseline();
++        delete base[Object.keys(base)[0]];
++        fs.writeFileSync(file, JSON.stringify(base));
++        const { error, log } = console;
++        console.error = console.log = () => {};
++        try {
++            assert.equals(1, load().main(['--baseline', file]));
++        } finally {
++            console.error = error;
++            console.log = log;
++            fs.unlinkSync(file);
++        }
++    });
++    return suite;
++}
+diff --git a/tests/TouchTargetPages.test.ts b/tests/TouchTargetPages.test.ts
+new file mode 100644
+index 0000000000..6d786e9c9f
+--- /dev/null
++++ b/tests/TouchTargetPages.test.ts
+@@ -0,0 +1,141 @@
++/**
++ * 直式熱區 88→122（逐鈕 touchMin）：用大廳、商店、任務詳情的實際直式版面 JSON 算節點矩形，
++ * 跑真的 installMinTouchTarget，確認按鈕中心仍命中自己、放大的熱區不蓋到別的可點節點。
++ * 版面換算是簡化版 Widget／Layout（沒有引擎）；文字撐高的 label 以 40 估。
++ */
++import { TestSuite, assert } from './TestRunner';
++
++const DIR = 'assets/resources/ui-spec/layouts/';
++const PAGES = ['lobby-city-hub-main.portrait', 'shop-choose-main.portrait', 'lobby-mission-detail-dialog-main.portrait'];
++/** 390×844 與 16:9 兩種直式畫面高 */
++const HEIGHTS = [1920, 2337];
++
++interface Rect { x: number; y: number; w: number; h: number }
++/** y 由上往下 */
++interface Placed { name: string; type: string; touchMin?: number; rect: Rect; parent: Placed | null; children: Placed[] }
++
++const read = (name: string): any => JSON.parse(require('fs').readFileSync(`${DIR}${name}.json`, 'utf8'));
++
++function size(value: unknown, parent: number): number | undefined {
++    if (typeof value === 'number') return value;
++    return typeof value === 'string' && value.endsWith('%') ? parent * parseFloat(value) / 100 : undefined;
++}
++
++function contentHeight(spec: any, width: number): number {
++    const fixed = size(spec.height, 0);
++    if (fixed !== undefined) return fixed;
++    const kids: any[] = spec.children ?? [];
++    const layout = spec.layout;
++    if (!layout || !kids.length) return 40;
++    const heights = kids.map(k => contentHeight(k, width));
++    const inner = layout.type === 'vertical'
++        ? heights.reduce((a, b) => a + b, 0) + (layout.spacing ?? 0) * (kids.length - 1)
++        : Math.max(...heights);
++    return inner + (layout.paddingTop ?? 0) + (layout.paddingBottom ?? 0);
++}
++
++function place(spec: any, rect: Rect, parent: Placed | null): Placed {
++    const node: Placed = { name: spec.name, type: spec.type, touchMin: spec.touchMin, rect, parent, children: [] };
++    const layout = spec.layout;
++    let cx = rect.x + (layout?.paddingLeft ?? 0);
++    let cy = rect.y + (layout?.paddingTop ?? 0);
++    for (const kid of spec.children ?? []) {
++        const g = kid.widget ?? {};
++        const w = size(kid.width, rect.w) ?? rect.w - (g.left ?? 0) - (g.right ?? 0);
++        const h = size(kid.height, rect.h)
++            ?? (g.top !== undefined && g.bottom !== undefined ? rect.h - g.top - g.bottom : contentHeight(kid, w));
++        let x = g.left !== undefined ? rect.x + g.left
++            : g.right !== undefined ? rect.x + rect.w - g.right - w : rect.x + (rect.w - w) / 2;
++        let y = g.top !== undefined ? rect.y + g.top
++            : g.bottom !== undefined ? rect.y + rect.h - g.bottom - h : rect.y + (rect.h - h) / 2;
++        if (!kid.widget && layout?.type === 'vertical') { y = cy; cy += h + (layout.spacing ?? 0); }
++        if (!kid.widget && layout?.type === 'horizontal') { x = cx; cx += w + (layout.spacing ?? 0); }
++        node.children.push(place(kid, { x, y, w, h }, node));
++    }
++    return node;
++}
++
++const all = (node: Placed): Placed[] => [node, ...node.children.flatMap(all)];
++const isButton = (n: Placed): boolean => n.type === 'button';
++/** 同一層畫面：商店確認窗蓋在整頁上，和底下的鈕分開比 */
++const layerOf = (n: Placed): string => (n.name === 'ShopConfirm' ? 'confirm' : n.parent ? layerOf(n.parent) : 'page');
++const overlaps = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
++
++/** 把版面接成假節點（y 朝上、原點在中心錨點），掛上真的熱區 */
++function mount(root: Placed): (n: Placed, px: number, py: number) => boolean {
++    const cc = require('cc');
++    const { installMinTouchTarget } = require('../assets/scripts/ui/core/TouchTargetHitArea');
++    const fakes = new Map<Placed, any>();
++    const build = (n: Placed, parent: any): any => {
++        const contentSize = { width: n.rect.w, height: n.rect.h };
++        const anchorPoint = { x: 0.5, y: 0.5 };
++        const worldPosition = { x: n.rect.x + n.rect.w / 2, y: -(n.rect.y + n.rect.h / 2) };
++        const transform = {
++            contentSize, anchorPoint,
++            hitTest: (p: { x: number; y: number }) => {
++                const left = worldPosition.x - anchorPoint.x * contentSize.width;
++                const bottom = worldPosition.y - anchorPoint.y * contentSize.height;
++                return p.x >= left && p.x <= left + contentSize.width && p.y >= bottom && p.y <= bottom + contentSize.height;
++            },
++        };
++        const fake: any = {
++            active: true, parent, children: [] as any[], worldScale: { x: 1, y: 1 }, worldPosition,
++            getComponent: (type: unknown) => (type === cc.Button ? (isButton(n) ? {} : null) : transform),
++        };
++        fake.children = n.children.map(c => build(c, fake));
++        fakes.set(n, fake);
++        return fake;
++    };
++    build(root, null);
++    for (const n of all(root).filter(isButton)) installMinTouchTarget(fakes.get(n), undefined, n.touchMin);
++    return (n, px, py) => fakes.get(n).getComponent(null).hitTest({ x: px, y: -py });
++}
++
++function inPortrait(run: () => void): void {
++    const manager = require('../assets/scripts/ui/core/OrientationManager');
++    const keep = manager.peekOrientation;
++    try { manager.peekOrientation = () => 'portrait'; run(); } finally { manager.peekOrientation = keep; }
++}
++
++export function createTouchTargetPagesSuite(): TestSuite {
++    const suite = new TestSuite('TouchTargetPages');
++    for (const page of PAGES) {
++        for (const height of HEIGHTS) {
++            suite.test(`${page} @1080×${height}：中心命中自己，放大的熱區不蓋到別的鈕`, () => inPortrait(() => {
++                const root = place(read(page).root ?? read(page), { x: 0, y: 0, w: 1080, h: height }, null);
++                const hit = mount(root);
++                const nodes = all(root);
++                assert.isFalse(nodes.some(n => /scroll|list/i.test(n.type)), `${page} 有捲動清單，需另外驗`);
++                // OverlayMask 是全螢幕底板，畫在卡片之下
++                const buttons = nodes.filter(n => isButton(n) && n.name !== 'OverlayMask');
++                assert.isTrue(buttons.length > 0);
++                for (const b of buttons) {
++                    const peers = buttons.filter(o => o !== b && layerOf(o) === layerOf(b));
++                    const mx = b.rect.x + b.rect.w / 2;
++                    const my = b.rect.y + b.rect.h / 2;
++                    // 後畫的蓋在上面：清單裡最後一個命中的拿到點擊
++                    const top = [b, ...peers].sort((a, z) => nodes.indexOf(a) - nodes.indexOf(z)).filter(o => hit(o, mx, my)).pop();
++                    assert.equals(b.name, top?.name, `${page} ${b.name} 中心被搶走`);
++                    if (!b.touchMin) continue;
++                    const half = b.touchMin / 2 - 0.5;
++                    const zone: Rect = {
++                        x: mx - Math.max(b.rect.w / 2, half), y: my - Math.max(b.rect.h / 2, half),
++                        w: Math.max(b.rect.w, half * 2), h: Math.max(b.rect.h, half * 2),
++                    };
++                    for (const [px, py] of [[mx, zone.y], [mx, zone.y + zone.h], [zone.x, my], [zone.x + zone.w, my]]) {
++                        assert.isTrue(hit(b, px, py), `${b.name} 沒放大到 ${b.touchMin}`);
++                    }
++                    for (const o of peers) assert.isFalse(overlaps(zone, o.rect), `${b.name} 的熱區蓋到 ${o.name}`);
++                }
++            }));
++        }
++    }
++    suite.test('有開 touchMin 的版面都在上面驗過', () => {
++        const fs = require('fs');
++        const used = (fs.readdirSync(DIR) as string[]).filter(f => f.endsWith('.json')
++            && fs.readFileSync(DIR + f, 'utf8').includes('"touchMin"')).map(f => f.slice(0, -5));
++        for (const name of used) assert.isTrue(PAGES.includes(name), `${name} 用了 touchMin 但沒列入本測試`);
++        assert.isTrue(used.length > 0);
++    });
++    return suite;
++}
+diff --git a/tools_node/check-text-contrast.js b/tools_node/check-text-contrast.js
+new file mode 100644
+index 0000000000..22b5d525a1
+--- /dev/null
++++ b/tools_node/check-text-contrast.js
+@@ -0,0 +1,213 @@
++#!/usr/bin/env node
++// 守門：重要文字（按鈕字、名稱／價格／數值類 label）與底色對比 < 3 就列出；現況記在基準檔，只准變少。
++// 用法：node tools_node/check-text-contrast.js [--list] [--update] [--root <repo>] [--baseline <json>]
++// 靜態檢查：有套主題重塗（UISpecLoader 同一套 ThemeService／ThemeSkinRestyle，只算 default 主題），
++// 底為圖片、半透明未知等算不出來的略過；執行期由程式重塗的節點列在 RUNTIME_REPAINTED。
++// 尚未接進任何既有檢查流程。
++'use strict';
++const fs = require('fs');
++const path = require('path');
++
++const MIN_RATIO = 3;
++const IMPORTANT = /title|name|hp|sp|cost|price|gold|res|count|num|value|rank|power|status|hint|warn|reward|troop|food|level|rate|date|turn|effect/i;
++/** 執行期重塗、靜態色不代表畫面色（screen → 節點名） */
++const RUNTIME_REPAINTED = {
++    // PremiumPageSkin.dressGachaPage：換胡桃木價格板並套 premium.text.price
++    'gacha-ds3': /^PullTen(Original)?Cost$/,
++    // BattleScenePanel 對四顆鈕呼叫 styleBattleDialogButton（字色由 BattleButtonStyle 決定）
++    'battle-operation-guide-screen': /^guide(Previous|Next|Minimize|Skip)Text$/,
++    // LobbyMissionDetailDialogComposite._setActionSubtitle 把副標改成主標同色
++    'lobby-mission-detail-dialog-screen': /^Btn(Scout|Wait|Execute|Assign)Sub$/,
++};
++
++function parseArgs(argv) {
++    const opt = { root: path.resolve(__dirname, '..'), list: false, update: false, baseline: null };
++    for (let i = 0; i < argv.length; i++) {
++        if (argv[i] === '--list') opt.list = true;
++        else if (argv[i] === '--update') opt.update = true;
++        else if (argv[i] === '--root') opt.root = path.resolve(argv[++i]);
++        else if (argv[i] === '--baseline') opt.baseline = path.resolve(argv[++i]);
++        else throw new Error(`未知參數 ${argv[i]}`);
++    }
++    opt.baseline = opt.baseline || path.join(opt.root, 'tools_node', 'text-contrast-baseline.json');
++    return opt;
++}
++
++function loadThemeModules(root) {
++    require(require.resolve('ts-node', { paths: [root] })).register({ transpileOnly: true, skipProject: true, compilerOptions: { module: 'commonjs', target: 'es2019' } });
++    const core = path.join(root, 'assets/scripts/ui/core');
++    return {
++        ThemeService: require(path.join(core, 'ThemeService.ts')).ThemeService,
++        restyleSkinSlots: require(path.join(core, 'ThemeSkinRestyle.ts')).restyleSkinSlots,
++    };
++}
++
++function parseColor(value) {
++    if (typeof value !== 'string') return null;
++    if (value.startsWith('#')) {
++        const rgb = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
++        return rgb.some(Number.isNaN) ? null : { rgb, a: value.length >= 9 ? parseInt(value.slice(7, 9), 16) / 255 : 1 };
++    }
++    if (value.startsWith('rgb')) {
++        const n = (value.match(/[\d.]+/g) || []).map(Number);
++        return n.length >= 3 ? { rgb: n.slice(0, 3), a: n.length > 3 ? n[3] : 1 } : null;
++    }
++    return null;
++}
++
++function luminance(c) {
++    const f = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
++    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
++}
++
++function contrastRatio(a, b) {
++    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
++    return (x + 0.05) / (y + 0.05);
++}
++
++const over = (fg, a, bg) => fg.map((v, i) => v * a + bg[i] * (1 - a));
++const unit = (v) => (typeof v !== 'number' ? 1 : v > 1 ? v / 255 : v);
++
++/** chain：由近到遠；回傳候選底色，算不出來回 null */
++function backgrounds(chain, slots, color) {
++    const layers = [];
++    let solid = false;
++    for (const node of chain) {
++        if (node.skinLayers) return null;
++        if (!node.skinSlot) continue;
++        const slot = slots[node.skinSlot];
++        if (!slot) return null;
++        if (slot.kind === 'transparent') continue;
++        const opacity = unit(slot.opacity) * (typeof slot.alpha === 'number' ? slot.alpha / 255 : 1);
++        let layer;
++        if (slot.kind === 'color-rect' || slot.kind === 'color') {
++            const c = color(slot.color);
++            if (!c) return null;
++            layer = [{ rgb: c.rgb, a: c.a * opacity }];
++        } else if (slot.kind === 'gradient-rect') {
++            const stops = (slot.gradient && slot.gradient.stops) || slot.colors || slot.stops || [];
++            layer = stops.map((s) => {
++                const c = color(typeof s === 'object' ? s.color : s);
++                return c && { rgb: c.rgb, a: c.a * opacity * (typeof s === 'object' && s.opacity !== undefined ? s.opacity : 1) };
++            });
++            if (!layer.length || layer.some((c) => !c)) return null;
++        } else return null;
++        layers.push(layer);
++        if (Math.min(...layer.map((c) => c.a)) >= 0.98) { solid = true; break; }
++    }
++    if (!layers.length || (!solid && Math.min(...layers[layers.length - 1].map((c) => c.a)) < 0.85)) return null;
++    let bases = [[0, 0, 0]];
++    for (const layer of layers.reverse()) {
++        const next = [];
++        for (const c of layer) for (const b of bases) next.push(over(c.rgb, c.a, b));
++        bases = next.slice(0, 12);
++    }
++    return bases;
++}
++
++function scan(root) {
++    const { ThemeService, restyleSkinSlots } = loadThemeModules(root);
++    const spec = path.join(root, 'assets/resources/ui-spec');
++    const load = (p) => JSON.parse(fs.readFileSync(path.join(spec, p), 'utf8'));
++    const has = (p) => fs.existsSync(path.join(spec, p));
++    const theme = new ThemeService(() => {});
++    theme.setRegistry(load('themes/theme-registry.json'));
++    const baseTokens = load('ui-design-tokens.json').colors || {};
++    const found = new Map();
++
++    for (const file of fs.readdirSync(path.join(spec, 'screens')).filter((f) => f.endsWith('.json')).sort()) {
++        const screen = load(`screens/${file}`);
++        const id = file.slice(0, -5);
++        if (!screen.layout || screen.layout === 'tiger-tally-main') continue;
++        let slots = screen.skin && has(`skins/${screen.skin}.json`) ? load(`skins/${screen.skin}.json`).slots || {} : {};
++        const style = screen.skin && theme.skinStyleFor(screen.skin);
++        if (style) slots = restyleSkinSlots(slots, style);
++        const tokens = { ...baseTokens };
++        if (has(`screens/${id}.local-tokens.json`)) {
++            const local = load(`screens/${id}.local-tokens.json`);
++            Object.assign(tokens, local.colors, local.runtimeOverrides && local.runtimeOverrides.colors);
++        }
++        const color = (v) => {
++            if (typeof v !== 'string') return null;
++            if (v.startsWith('#') || v.startsWith('rgb')) return parseColor(v);
++            if (tokens[v]) return parseColor(tokens[v]);
++            return slots[v] && slots[v].kind === 'color' ? parseColor(slots[v].color) : null;
++        };
++        const walk = (node, chain, layout, inButton) => {
++            const here = [node, ...chain];
++            const type = String(node.type || '').toLowerCase();
++            const isButton = type === 'button' || type === 'toggle';
++            const hasText = node.text !== undefined || node.textKey || node.bind;
++            const name = node.name || node.id || '?';
++            const skip = RUNTIME_REPAINTED[id] && RUNTIME_REPAINTED[id].test(name);
++            if (!skip && (type === 'label' || (isButton && hasText)) && (isButton || inButton || IMPORTANT.test(name + (node.id || '')))) {
++                const label = slots[node.styleSlot];
++                const fg = label ? color(label.color) : parseColor('#FFFFFF');
++                const bgs = fg && backgrounds(here, slots, color);
++                if (bgs) {
++                    const alpha = fg.a * unit(node.opacity);
++                    const ratio = Math.min(...bgs.map((b) => contrastRatio(over(fg.rgb, alpha, b), b)));
++                    if (ratio < MIN_RATIO) found.set(`${id}|${layout}|${name}`, Math.round(ratio * 100) / 100);
++                }
++            }
++            for (const child of node.children || []) walk(child, here, layout, inButton || isButton);
++            if (node.defaultFragment && has(`${node.defaultFragment}.json`)) {
++                const fragment = load(`${node.defaultFragment}.json`);
++                walk(fragment.root || fragment, here, node.defaultFragment, inButton);
++            }
++        };
++        const visit = (layout, data) => walk(data.root || data, [], layout, false);
++        const portrait = screen.layoutPortrait
++            || (has(`layouts/${screen.layout}.portrait.json`) ? `${screen.layout}.portrait` : null);
++        for (const layout of [screen.layout, portrait]) {
++            if (layout && has(`layouts/${layout}.json`)) visit(`layouts/${layout}`, load(`layouts/${layout}.json`));
++        }
++        if (screen.portraitOverrides && !portrait) {
++            const merge = (n) => ({
++                ...n,
++                ...(screen.portraitOverrides[n.name] || screen.portraitOverrides[n.id]),
++                children: (n.children || []).map(merge),
++            });
++            const data = load(`layouts/${screen.layout}.json`);
++            visit(`layouts/${screen.layout}+portraitOverrides`, merge(data.root || data));
++        }
++        for (const tab of Object.values(screen.tabRouting || {})) {
++            if (has(`${tab.fragment}.json`)) visit(tab.fragment, load(`${tab.fragment}.json`));
++        }
++    }
++    return found;
++}
++
++/** 基準沒有的、或比基準更低的＝違規；基準有、現在消失或變好的＝可收緊 */
++function compare(found, baseline) {
++    const violations = [];
++    for (const [key, ratio] of found) {
++        if (!(key in baseline) || ratio < baseline[key] - 0.05) violations.push({ key, ratio, was: baseline[key] });
++    }
++    const improved = Object.keys(baseline).filter((key) => !found.has(key) || found.get(key) > baseline[key] + 0.05);
++    return { violations, improved };
++}
++
++function main(argv) {
++    const opt = parseArgs(argv);
++    const found = scan(opt.root);
++    if (opt.list) for (const [key, ratio] of found) console.log(`${ratio.toFixed(2)}  ${key}`);
++    const exists = fs.existsSync(opt.baseline);
++    const baseline = exists ? JSON.parse(fs.readFileSync(opt.baseline, 'utf8')) : {};
++    const { violations, improved } = compare(found, baseline);
++    if (opt.update && (!exists || !violations.length)) {
++        fs.writeFileSync(opt.baseline, `${JSON.stringify(Object.fromEntries([...found].sort()), null, 2)}\n`);
++        console.log(`[text-contrast] 基準已寫入 ${found.size} 筆`);
++        return 0;
++    }
++    for (const v of violations) {
++        console.error(`[text-contrast] 對比 ${v.ratio} < ${MIN_RATIO}${v.was === undefined ? '（新增）' : `（基準 ${v.was}，變差）`} ${v.key}`);
++    }
++    if (violations.length) return 1;
++    console.log(`[text-contrast] 通過：現有 ${found.size} 筆（基準 ${Object.keys(baseline).length}）`
++        + (improved.length ? `，可用 --update 收緊 ${improved.length} 筆` : ''));
++    return 0;
++}
++
++module.exports = { scan, compare, contrastRatio, main, MIN_RATIO };
++if (require.main === module) process.exit(main(process.argv.slice(2)));
+diff --git a/tools_node/text-contrast-baseline.json b/tools_node/text-contrast-baseline.json
+new file mode 100644
+index 0000000000..6ed9b7abed
+--- /dev/null
++++ b/tools_node/text-contrast-baseline.json
+@@ -0,0 +1,122 @@
++{
++  "academy-knowledge-shop-screen|layouts/academy-knowledge-shop-main|ShopTabFacilityLabel": 2.13,
++  "academy-knowledge-shop-screen|layouts/academy-knowledge-shop-main|ShopTabSpendLabel": 2.13,
++  "academy-knowledge-shop-screen|layouts/academy-knowledge-shop-main|ShopTabTacticLabel": 2.13,
++  "academy-support-formation-screen|layouts/academy-support-formation-main|SupportFormationHint": 2.22,
++  "battle-operation-guide-screen|layouts/battle-operation-guide-main|GuideResumeText": 2.33,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_1": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_103": 2.83,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_106": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_113": 2.83,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_115": 1.84,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_14": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_2": 1.84,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_20": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_29": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_35": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_41": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_47": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_5": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_53": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_58": 1.84,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_61": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_70": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_76": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_85": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_90": 1.84,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-bloodline-fullscreen|CharacterDs3TabBloodlineBloodlineFullscreen_span_93": 2.94,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-content|CharacterDs3TabBloodline_span_10": 1,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-content|CharacterDs3TabBloodline_span_14": 1,
++  "character-ds3-main|fragments/layouts/character-ds3-bloodline-content|CharacterDs3TabBloodline_span_7": 1.37,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_ACCESSORY": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_ARMOR": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_MOUNT": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_TOME": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_TREASURE": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-equip-content|EquipTitle_WEAPON": 1.03,
++  "character-ds3-main|fragments/layouts/character-ds3-tactics-content|CharacterDs3TabTactics_span_3": 1.21,
++  "character-ds3-main|fragments/layouts/character-ds3-tactics-content|CharacterDs3TabTactics_span_63": 2.37,
++  "character-ds3-main|fragments/layouts/character-ds3-tactics-content|CharacterDs3TabTactics_span_66": 2.37,
++  "character-ds3-main|fragments/layouts/character-ds3-tactics-content|CharacterDs3TabTactics_span_71": 1.31,
++  "character-ds3-main|fragments/layouts/character-ds3-tactics-content|CharacterDs3TabTactics_span_72": 1.31,
++  "domestic-screen|layouts/domestic-main.portrait|DoArmsLabel": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoArmsSub": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoCommerceLabel": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoCommerceSub": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoDiplomacyLabel": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoDiplomacySub": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoFarmingLabel": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoFarmingSub": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoScoutingLabel": 1.16,
++  "domestic-screen|layouts/domestic-main.portrait|DoScoutingSub": 1.16,
++  "domestic-screen|layouts/domestic-main|DoArmsLabel": 1.16,
++  "domestic-screen|layouts/domestic-main|DoArmsSub": 1.16,
++  "domestic-screen|layouts/domestic-main|DoCommerceLabel": 1.16,
++  "domestic-screen|layouts/domestic-main|DoCommerceSub": 1.16,
++  "domestic-screen|layouts/domestic-main|DoDiplomacyLabel": 1.16,
++  "domestic-screen|layouts/domestic-main|DoDiplomacySub": 1.16,
++  "domestic-screen|layouts/domestic-main|DoFarmingLabel": 1.16,
++  "domestic-screen|layouts/domestic-main|DoFarmingSub": 1.16,
++  "domestic-screen|layouts/domestic-main|DoScoutingLabel": 1.16,
++  "domestic-screen|layouts/domestic-main|DoScoutingSub": 1.16,
++  "extreme-task-screen|layouts/extreme-task-main|BtnChallengeLabel": 2.46,
++  "extreme-task-screen|layouts/extreme-task-main|BtnCloseLabel": 2.46,
++  "gacha-ds3|fragments/layouts/gacha-ds3-legendary-pool-panel-legendary|GachaDs3TabLegendaryPoolPanelLegendary_span_1": 1.27,
++  "gacha-ds3|fragments/layouts/gacha-ds3-legendary-pool-panel-legendary|GachaDs3TabLegendaryPoolPanelLegendary_span_2": 1.27,
++  "gacha-ds3|fragments/layouts/gacha-ds3-support-pool-panel-support|GachaDs3TabSupportPoolPanelSupport_span_1": 1.35,
++  "gacha-ds3|fragments/layouts/gacha-ds3-support-pool-panel-support|GachaDs3TabSupportPoolPanelSupport_span_2": 1.35,
++  "gacha-ds3|layouts/gacha-ds3+portraitOverrides|GachaDs3_span_1": 1.24,
++  "gacha-ds3|layouts/gacha-ds3+portraitOverrides|GachaDs3_span_11": 1.97,
++  "gacha-ds3|layouts/gacha-ds3+portraitOverrides|GachaDs3_span_12": 1.97,
++  "gacha-ds3|layouts/gacha-ds3+portraitOverrides|GachaDs3_span_2": 1.24,
++  "gacha-ds3|layouts/gacha-ds3|GachaDs3_span_1": 1.24,
++  "gacha-ds3|layouts/gacha-ds3|GachaDs3_span_11": 1.97,
++  "gacha-ds3|layouts/gacha-ds3|GachaDs3_span_12": 1.97,
++  "gacha-ds3|layouts/gacha-ds3|GachaDs3_span_2": 1.24,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_0_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_1_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_2_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_3_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_4_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_5_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_6_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_7_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_8_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result.portrait|GachaPullResult_card_9_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_0_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_1_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_2_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_3_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_4_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_5_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_6_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_7_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_8_tag": 2.78,
++  "gacha-pull-result|layouts/gacha-pull-result|GachaPullResult_card_9_tag": 2.78,
++  "general-portrait-screen|layouts/general-portrait-main|StatsTitle": 2.15,
++  "general-portrait-screen|layouts/general-portrait-main|TagsTitle": 2.15,
++  "relation-graph-screen|layouts/relation-graph-main+portraitOverrides|RelationCenterName": 1,
++  "relation-graph-screen|layouts/relation-graph-main|RelationCenterName": 1,
++  "sortie-setup-screen|layouts/sortie-setup-main.portrait|BtnCloseSortieLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main.portrait|BtnConfirmSortieLabel": 1.03,
++  "sortie-setup-screen|layouts/sortie-setup-main.portrait|BtnMoreLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main.portrait|BtnRecommendLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main.portrait|BtnUndoBestLineupLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main|BtnCloseSortieLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main|BtnConfirmSortieLabel": 1.03,
++  "sortie-setup-screen|layouts/sortie-setup-main|BtnMoreLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main|BtnRecommendLabel": 1.1,
++  "sortie-setup-screen|layouts/sortie-setup-main|BtnUndoBestLineupLabel": 1.1,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|AtkValue": 1.45,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|BloodlineLevel": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|CostValue": 1.45,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|DefValue": 1.45,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|HpValue": 1.45,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|LoreSummary": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|LoreTitle": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|SourceObtainValue": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|SourceOriginValue": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|SourceTypeValue": 1.4,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|SpdValue": 1.45,
++  "spirit-tally-detail-screen|layouts/spirit-tally-detail-main|SpiritPower": 1.4
++}
