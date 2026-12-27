@@ -1,0 +1,226 @@
+diff --git a/assets/resources/ui-spec/layouts/sortie-setup-main.json b/assets/resources/ui-spec/layouts/sortie-setup-main.json
+index 4999ea569..f79e699ae 100644
+--- a/assets/resources/ui-spec/layouts/sortie-setup-main.json
++++ b/assets/resources/ui-spec/layouts/sortie-setup-main.json
+@@ -126,6 +126,20 @@
+             "styleSlot": "sortie.label.meta",
+             "fontSize": 36
+           },
++          {
++            "type": "label",
++            "name": "SortieWeather",
++            "id": "sortieWeather",
++            "widget": {
++              "left": 460,
++              "top": 118
++            },
++            "width": 1200,
++            "height": 42,
++            "text": "",
++            "styleSlot": "sortie.label.meta",
++            "fontSize": 34
++          },
+           {
+             "type": "container",
+             "name": "SortieStatusBox",
+diff --git a/assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json b/assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json
+index 5fac5080c..500d5bf06 100644
+--- a/assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json
+@@ -125,6 +125,20 @@
+             "styleSlot": "sortie.label.meta",
+             "fontSize": 36
+           },
++          {
++            "type": "label",
++            "name": "SortieWeather",
++            "id": "sortieWeather",
++            "widget": {
++              "left": 34,
++              "top": 262
++            },
++            "width": 1012,
++            "height": 46,
++            "text": "",
++            "styleSlot": "sortie.label.meta",
++            "fontSize": 34
++          },
+           {
+             "type": "container",
+             "name": "SortieStatusBox",
+diff --git a/assets/scripts/core/systems/WeatherEffectText.ts b/assets/scripts/core/systems/WeatherEffectText.ts
+index 1bd1af5eb..2f353bc7f 100644
+--- a/assets/scripts/core/systems/WeatherEffectText.ts
++++ b/assets/scripts/core/systems/WeatherEffectText.ts
+@@ -31,6 +31,33 @@ export function weatherEffectParts(weather: Weather): string[] {
+     return parts;
+ }
+ 
++const TAG = 'battle.hint.weather.';
++
++/**
++ * 出戰前一行（可翻譯）：「雨天：遠程射程 -1、火計禁用」。
++ * 數值取自與戰場相同的 WeatherTacticRestriction 規則；翻譯鍵用主表已有的 battle.weather.*／battle.hint.weather.*。
++ */
++export function weatherSortieLine(weather: Weather, tr: (key: string, ...args: string[]) => string): string {
++    const text = (key: string, zh: string, ...args: string[]): string => {
++        const value = tr(key, ...args);
++        return value && value !== key ? value : args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh);
++    };
++    const signed = (n: number): string => `${n > 0 ? '+' : ''}${n}`;
++    const parts: string[] = [];
++    const hit = weatherRangedHitDelta(weather);
++    if (hit !== 0) parts.push(text(`${TAG}ranged_hit`, '遠程命中 {0}%', signed(Math.round(hit * 100))));
++    const range = weatherRangedRangeDelta(weather);
++    if (range !== 0) parts.push(text(`${TAG}ranged_range`, '遠程射程 {0}', signed(range)));
++    if (!checkTacticWeather([FIRE_TAG], weather).allowed) parts.push(text(`${TAG}fire_ban`, '火計禁用'));
++    const fire = fireDamageMultiplier([FIRE_TAG], weather);
++    if (fire !== 1) parts.push(text(`${TAG}fire_mult`, '火計傷害 ×{0}', String(fire)));
++    const flood = floodDepthBonus(weather);
++    if (flood > 0) parts.push(text(`${TAG}flood`, '水攻範圍 +{0} 格', String(flood)));
++    const name = text(`battle.weather.${String(weather).toLowerCase()}`, WEATHER_LABEL[weather] ?? String(weather));
++    const effect = parts.length > 0 ? parts.join(text('battle.log.list_sep', '、')) : text(`${TAG}none`, '無額外戰場效果');
++    return text('ui.avatarTalk.format', '{0}：{1}', name, effect);
++}
++
+ /** 戰前一行：「天氣：大霧（遠程命中 -30%、火計禁用）」；沒有特殊效果時不加括號 */
+ export function weatherPreBattleLine(weather: Weather): string {
+     const name = WEATHER_LABEL[weather] ?? weather;
+diff --git a/assets/scripts/ui/core/PremiumSortieSkin.ts b/assets/scripts/ui/core/PremiumSortieSkin.ts
+index f8b37b739..9edbc5dd8 100644
+--- a/assets/scripts/ui/core/PremiumSortieSkin.ts
++++ b/assets/scripts/ui/core/PremiumSortieSkin.ts
+@@ -60,7 +60,7 @@ const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
+ 
+ /** 會換行的長文字：放不下時自動縮字 */
+ const SHRINK_LABELS = [
+-    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
++    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub', 'sortieWeather',
+     'recommendReasonLabel', 'deckTitleLabel', 'deckSlotLabel0', 'deckSlotLabel1', 'deckSlotLabel2', 'deckSlotLabel3',
+ ];
+ 
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 641cad202..aa4bdaa95 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -14,6 +14,8 @@
+  *
+  * Unity 對照：隊伍編成畫面的 Presenter，Support Slot 的左右切換只改 session 狀態，再整頁刷新。
+  */
++import { weatherSortieLine } from '../../core/systems/WeatherEffectText';
++import type { Weather } from '../../shared/CommonEnums';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import type { LeadSubstitution, SortieSupport, SortieSupportSummary } from '../../core/managers/GameSession';
+ import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
+@@ -109,6 +111,8 @@ export interface SortiePrebattleDeps {
+ }
+ 
+ export interface SortieSetupDeps {
++    /** 本場開打時會用的天氣（與戰場同一個來源）；null＝沒有關卡 */
++    weather?: () => Weather | null;
+     session: {
+         readonly leadGeneralId: string | null;
+         readonly sortieSupport: SortieSupport;
+@@ -461,6 +465,7 @@ export class SortieSetupController {
+             sortieNotice: this._notice,
+             sortieEncounter: this._encounterText(),
+             sortieEncounterSub: '',
++            sortieWeather: this._weatherText(),
+             recommendLabel: t('sortie.recommend'),
+             bestLineupLabel: t('sortie.best.button'),
+             undoBestLabel: t('sortie.best.undo'),
+@@ -664,6 +669,11 @@ export class SortieSetupController {
+     }
+ 
+     /** 頭列關卡名：守方敵將（資料未載入時空白）；關卡名稱資料目前沒有，不寫死假文字 */
++    private _weatherText(): string {
++        const weather = this._deps.weather?.() ?? null;
++        return weather === null ? '' : weatherSortieLine(weather, (key, ...args) => this._t(key, ...args));
++    }
++
+     private _encounterText(): string {
+         const enemy = this._deps.getEnemyGeneral?.() ?? null;
+         return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 87c529a75..baa224ca2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4894,6 +4894,7 @@ export class LobbyScene extends Component {
+             get loadoutGate() { return scene._loadoutGate; },
+             currentEncounter: () => scene._currentEncounter(),
+             encounterWeather: (encounter) => scene._resolveEncounterWeather(encounter),
++            ensureWeatherTable: () => scene._ensureWeatherSeasonTable(),
+             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+             bringNodeToFront: (node) => scene._bringNodeToFront(node),
+             enterBattle: () => scene._enterBattle(),
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index 69bea828b..fcb31790b 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -53,6 +53,7 @@ export interface LobbySortieSetupContext {
+     currentEncounter(): EncounterConfig | undefined;
+     /** 這場的天氣（與戰場同一個種子） */
+     encounterWeather(encounter: EncounterConfig): Weather;
++    ensureWeatherTable(): Promise<void>;
+     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
+     bringNodeToFront(node: Node): void;
+     enterBattle(): Promise<void>;
+@@ -81,8 +82,11 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
+     // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
+     const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
+     // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
++    // 天氣機率表要先到位，這裡顯示的天氣才會和開戰那場一樣
++    await ctx.ensureWeatherTable();
+     const sortie = new SortieSetupController({
+         session: services().session,
++        weather: () => { const encounter = ctx.currentEncounter(); return encounter ? ctx.encounterWeather(encounter) : null; },
+         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
+         holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
+         bondHint: {
+diff --git a/tests/SortieWeatherLine.test.ts b/tests/SortieWeatherLine.test.ts
+new file mode 100644
+index 000000000..b42a6b568
+--- /dev/null
++++ b/tests/SortieWeatherLine.test.ts
+@@ -0,0 +1,41 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite } from './TestRunner';
++import { Weather } from '../assets/scripts/shared/CommonEnums';
++import { weatherSortieLine } from '../assets/scripts/core/systems/WeatherEffectText';
++import { checkTacticWeather, FIRE_TAG } from '../assets/scripts/core/systems/WeatherTacticRestriction';
++
++const root = path.resolve(__dirname, '..');
++
++export function createSortieWeatherLineSuite(): TestSuite {
++    const suite = new TestSuite('出戰前天氣一行');
++    suite.test('每種天氣都有名稱與一句影響，禁火的天氣寫火計禁用', () => {
++        for (const weather of Object.values(Weather) as Weather[]) {
++            const line = weatherSortieLine(weather, (key) => key);
++            if (!line.includes('：') || line.endsWith('：')) throw new Error(`${weather} 少了影響：${line}`);
++            const banned = !checkTacticWeather([FIRE_TAG], weather).allowed;
++            if (banned !== line.includes('火計禁用')) throw new Error(`${weather} 禁火描述不符：${line}`);
++        }
++    });
++    suite.test('直橫兩份編制版面都有天氣列，且不壓到上下元件', () => {
++        for (const name of ['sortie-setup-main', 'sortie-setup-main.portrait']) {
++            const spec = JSON.parse(fs.readFileSync(path.join(root, `assets/resources/ui-spec/layouts/${name}.json`), 'utf8'));
++            const boxes: Array<{ name: string; left: number; top: number; width: number; height: number; children?: unknown[] }> = [];
++            const walk = (node: { name?: string; widget?: { left?: number; top?: number }; width?: number; height?: number; children?: unknown[] }): void => {
++                if (node.name === 'SortieSetupCard' || node.name === 'SortiePanel') {
++                    for (const child of (node.children ?? []) as Array<typeof node>) {
++                        if (child.name !== 'SortiePanel') boxes.push({ name: child.name ?? '', left: child.widget?.left ?? 0, top: child.widget?.top ?? 0, width: child.width ?? 0, height: child.height ?? 0 });
++                    }
++                }
++                for (const child of (node.children ?? []) as Array<typeof node>) walk(child);
++            };
++            walk(spec.root ?? spec);
++            const line = boxes.find((b) => b.name === 'SortieWeather');
++            if (!line) throw new Error(`${name} 沒有天氣列`);
++            const hit = boxes.filter((b) => b !== line && b.name !== 'SortieExplainSlot' && b.width > 1
++                && b.left < line.left + line.width && line.left < b.left + b.width && b.top < line.top + line.height && line.top < b.top + b.height);
++            if (hit.length) throw new Error(`${name} 天氣列壓到 ${hit.map((b) => b.name).join('、')}`);
++        }
++    });
++    return suite;
++}

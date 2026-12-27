@@ -1,0 +1,214 @@
+diff --git a/assets/scripts/ui/core/SeasonPlateCardModel.ts b/assets/scripts/ui/core/SeasonPlateCardModel.ts
+new file mode 100644
+index 000000000..13bb472ba
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonPlateCardModel.ts
+@@ -0,0 +1,43 @@
++// @spec-source → 遊戲時間系統.md（TIME-08）；新手開場規格書 §5.4（趕路倒數）：大廳季節牌點開的小卡
++/**
++ * SeasonPlateCardModel — 「本季效果」與「趕路倒數」兩行，給共用的 EventModalView 畫（純邏輯，不依賴 cc）。
++ */
++import type { CountdownState } from '../../core/systems/CountdownManager';
++import { countdownStatus, shouldShowResidentIcon } from '../../core/systems/CountdownManager';
++import { formatRemaining } from '../../core/systems/CountdownIconView';
++import type { GameTimeState } from '../../core/systems/GameClock';
++import type { TravelCountdown } from '../../core/systems/TravelCountdown';
++import type { EventModalModel, EventModalTr } from './SeasonEventModalModel';
++import { seasonDisplayText, seasonEffectHintText } from './SeasonTexts';
++
++export interface SeasonPlateCardInput {
++    readonly time: Pick<GameTimeState, 'currentYear' | 'currentSeason'>;
++    /** 開場趕路（依時間倒數） */
++    readonly countdown: Readonly<CountdownState> | null;
++    /** 回合制趕路（依季數倒數） */
++    readonly travel: Readonly<TravelCountdown> | null;
++    readonly now: number;
++    readonly leadGeneralId: string | null;
++}
++
++export function seasonPlateCard(input: SeasonPlateCardInput, tr: EventModalTr): EventModalModel {
++    const lookup = (key: string, ...args: string[]): string => tr(key, key, ...args);
++    const travelling: string[] = [];
++    if (input.countdown && shouldShowResidentIcon(input.countdown, input.now)) {
++        travelling.push(tr('ui.season.card.countdown', '趕路倒數 {0}', formatRemaining(countdownStatus(input.countdown, input.now).remainingMs)));
++    }
++    if (input.travel && input.travel.remainingTurns > 0) {
++        travelling.push(tr('ui.season.card.travel', '趕路還要 {0} 季', String(input.travel.remainingTurns)));
++    }
++    const none = { title: '', cost: '', benefit: '', icon: 'gold' as const };
++    return {
++        generalId: input.leadGeneralId ?? '',
++        heading: seasonDisplayText(lookup, input.time),
++        line: [
++            tr('ui.season.card.effect', '本季效果：{0}', seasonEffectHintText(lookup, input.time.currentSeason)),
++            travelling.length > 0 ? travelling.join('\n') : tr('ui.season.card.no_travel', '目前沒有人在趕路'),
++        ].join('\n'),
++        options: [{ ...none, title: tr('ui.academy.opportunity.confirm', '知道了') }, none],
++        textOnly: 1,
++    };
++}
+diff --git a/assets/scripts/ui/core/SeasonPlateCardModel.ts.meta b/assets/scripts/ui/core/SeasonPlateCardModel.ts.meta
+new file mode 100644
+index 000000000..c247c4ce0
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonPlateCardModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "483af723-ddca-46d5-b06e-b17b574e4b85",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index baa224ca2..77f880530 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -44,6 +44,7 @@ import { onboardingCardStep } from '../core/OnboardingFlowController';
+ import { SortieHintController } from '../core/SortieHintController';
+ import { SortieHintPulseView } from '../core/SortieHintPulseView';
+ import { findUcufNode } from '../core/UcufNodeLookup';
++import { seasonPlateCard } from '../core/SeasonPlateCardModel';
+ import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
+ import { nationDef } from '../../core/systems/RivalNations';
+ import type { SkinSlot } from '../core/UISpecTypes';
+@@ -6736,6 +6737,7 @@ export class LobbyScene extends Component {
+         });
+         host.node.active = false;
+         this._mountMoreMenu(host.node);
++        this._bindSeasonPlate(host.node);
+         this._mountPortraitIcons();
+         this._mountRotateGate();
+         this._sortieHint = this._createSortieHint(host.node);
+@@ -7139,6 +7141,19 @@ export class LobbyScene extends Component {
+         await this._missionScreens.showReport(lines);
+     }
+ 
++    /** 季節牌（大廳左上「幕府大廳」牌）點開本季效果與趕路倒數 */
++    private _bindSeasonPlate(hall: Node): void {
++        const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
++        if (!plate) return;
++        plate.on(Node.EventType.TOUCH_END, () => {
++            const session = services().session;
++            this._eventModals.seasonCard(seasonPlateCard({
++                time: session.gameTime, countdown: session.countdown, travel: session.travel,
++                now: Date.now(), leadGeneralId: session.leadGeneralId,
++            }, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)));
++        });
++    }
++
+     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
+     private _refreshLobbyHallTopbar(): void {
+         if (!this._lobbyHall) return;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 719ad3696..3f3c9895f 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -21,6 +21,7 @@ import type { RewardScreen } from '../../core/RewardScreen';
+ import { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
+ import { DomesticOutcomeView } from '../../components/DomesticOutcomeView';
+ import { EventModalView } from '../../components/EventModalView';
++import type { EventModalModel } from '../../core/SeasonEventModalModel';
+ 
+ /** A tab switched away reports a huge delta; do not count it as time the modal was missing */
+ const MAX_TICK_MS = 500;
+@@ -120,6 +121,26 @@ export class LobbyEventModals {
+         }
+     }
+ 
++    private _seasonCardOpen = false;
++
++    /** 點大廳季節牌：本季效果與趕路倒數；排進同一條佇列，已經開著就不再疊一張 */
++    public seasonCard(model: EventModalModel): void {
++        if (this._disposed || this._seasonCardOpen) return;
++        this._seasonCardOpen = true;
++        const surface = new EventModalView(() => this._ctx.node(), {
++            rootName: 'SeasonPlateHost',
++            optionNames: ['btnSeasonCardClose', 'btnSeasonCardOther'],
++            skins: new UISkinResolver(),
++            raise: (root) => this._ctx.bringNodeToFront(root),
++        });
++        const job: EventModalJob = {
++            present: () => surface.show(model).then(() => { this._seasonCardOpen = false; }),
++            isShowing: () => surface.active,
++            cancel: () => { this._seasonCardOpen = false; surface.dismiss(); },
++        };
++        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
++    }
++
+     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
+     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
+         const surface = new EventModalView(() => this._ctx.node(), {
+diff --git a/i18n-requests/season-card-popup-1228b.json b/i18n-requests/season-card-popup-1228b.json
+new file mode 100644
+index 000000000..b708fd8ae
+--- /dev/null
++++ b/i18n-requests/season-card-popup-1228b.json
+@@ -0,0 +1,33 @@
++{
++  "task": "season-card-popup-1228b",
++  "requests": [
++    {
++      "key": "ui.season.card.effect",
++      "zhTW": "本季效果：{0}",
++      "screen": "lobby_season_card",
++      "maxWidth": 40,
++      "note": "大廳季節牌小卡"
++    },
++    {
++      "key": "ui.season.card.countdown",
++      "zhTW": "趕路倒數 {0}",
++      "screen": "lobby_season_card",
++      "maxWidth": 20,
++      "note": "{0} 是 mm:ss"
++    },
++    {
++      "key": "ui.season.card.travel",
++      "zhTW": "趕路還要 {0} 季",
++      "screen": "lobby_season_card",
++      "maxWidth": 20,
++      "note": "大廳季節牌小卡"
++    },
++    {
++      "key": "ui.season.card.no_travel",
++      "zhTW": "目前沒有人在趕路",
++      "screen": "lobby_season_card",
++      "maxWidth": 24,
++      "note": "大廳季節牌小卡"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/SeasonPlateCard.test.ts b/tests/SeasonPlateCard.test.ts
+new file mode 100644
+index 000000000..08ed0f957
+--- /dev/null
++++ b/tests/SeasonPlateCard.test.ts
+@@ -0,0 +1,25 @@
++import { TestSuite } from './TestRunner';
++import { seasonPlateCard } from '../assets/scripts/ui/core/SeasonPlateCardModel';
++
++const zh = (_key: string, zhTW: string, ...args: string[]): string => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zhTW);
++/** 模擬 I18nSystem.tr：查不到時用第二個參數；SeasonTexts 的查表傳鍵名當第二個參數 */
++const tr = zh;
++
++export function createSeasonPlateCardSuite(): TestSuite {
++    const suite = new TestSuite('大廳季節牌小卡');
++    suite.test('冬季寫本季效果與季數倒數', () => {
++        const card = seasonPlateCard({ time: { currentYear: 2, currentSeason: 4 }, countdown: null, travel: { targetId: 'x', remainingTurns: 3 }, now: 0, leadGeneralId: 'zhao-yun' }, tr);
++        for (const want of ['本季效果：', '趕路 +1 回合', '趕路還要 3 季']) if (!card.line.includes(want)) throw new Error(`少了「${want}」：${card.line}`);
++        if (card.heading !== '第 2 年 4 季') throw new Error(card.heading);
++        if (card.textOnly !== 1) throw new Error('應只有一顆關閉鈕');
++    });
++    suite.test('依時間的開場趕路顯示剩餘時間', () => {
++        const card = seasonPlateCard({ time: { currentYear: 1, currentSeason: 1 }, countdown: { targetId: 'x', startTimestamp: 0, finishTimestamp: 125000, canAccelerate: false, accelerated: false }, travel: null, now: 0, leadGeneralId: null }, tr);
++        if (!card.line.includes('趕路倒數 02:05')) throw new Error(card.line);
++    });
++    suite.test('沒有趕路時照實寫', () => {
++        const card = seasonPlateCard({ time: { currentYear: 1, currentSeason: 1 }, countdown: null, travel: null, now: 0, leadGeneralId: null }, tr);
++        if (!card.line.includes('本季無特殊效果') || !card.line.includes('目前沒有人在趕路')) throw new Error(card.line);
++    });
++    return suite;
++}
