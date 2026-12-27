@@ -117,7 +117,8 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
                 await f.panels.mountDestiny();
                 f.panels.openDestiny();
                 await new Promise<void>((resolve) => setImmediate(resolve));
-                f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+                // 開關開：開場不出宿命池畫面，沒有確定鈕可按
+                if (!on) f.click('DestinyOpeningHost', 'btnDestinyConfirm');
                 await new Promise<void>((resolve) => setImmediate(resolve));
                 f.panels.flushPendingBeauty();
                 assert.equals(f.events.filter((e) => e.startsWith('beauty:')).length, on ? 0 : 1);
@@ -246,7 +247,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
     suite.test('特許只限出戰路徑：停在劇情關時，大廳任務、名單、選主將、年終無人判定照舊', () => withFlag(true, async () => {
         const session = await newSix();
         const snapshot = session.createSnapshot();
-        await session.applySnapshot({ ...snapshot, gameTime: { ...snapshot.gameTime, currentSeason: 4 } });
+        await session.applySnapshot({ ...snapshot, gameTime: { ...snapshot.gameTime, currentYear: 2, currentSeason: 4 } });
         session.setStoryStage(STORY);
         assert.equals(session.getSortieGenerals().length, SIX.length);
         assert.equals(session.getDeployableGenerals().length, 0);
@@ -314,7 +315,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
     suite.test('黃巾關資料：野戰、白天晴天、濡須地形、帶新流程標記、不進 stageOrder 與主鏈', () => {
         const stages = encounterData();
         const stage = stages.find((e) => e.id === YELLOW)!;
-        same([YELLOW], stages.filter((e) => e.firstYearStory).map((e) => e.id));
+        same(['first-year-winter-raid', YELLOW], stages.filter((e) => e.firstYearStory).map((e) => e.id));
         same(['field', 'bg_normal_day', 'SUNNY', 'zhang-ning', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
         same(stages.find((e) => e.id === 'theme-night-ruxu')!.terrain, stage.terrain);
         same([undefined, undefined, undefined], [stage.chainId, stage.extreme, stage.stageThemeId]);
@@ -336,7 +337,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         });
         // 開關關掉：六少年存檔也看不到
         assert.isFalse(shown(fresh));
-        assert.equals(stages.length - 1, visibleStages(stages, false).length);
+        assert.equals(stages.length - 2, visibleStages(stages, false).length);
     });
 
     suite.test('黃巾關可見性：戰場直進驗收入口開關關時指名也開不了、清單不列', () => {

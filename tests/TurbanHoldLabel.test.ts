@@ -16,7 +16,8 @@ export function createTurbanHoldLabelSuite(): TestSuite {
         const turban = all.find((s) => s.id === 'yellow-turban-outskirts')!;
         assert.equals(10, firstYearStageProtection(turban, true)?.turnLimit);
         assert.isTrue(!firstYearStageProtection(turban, false));
-        assert.equals(1, all.filter((s) => !!firstYearStageProtection(s, true)?.turnLimit).length);
+        // 只有兩個第一年劇情關帶回合數：秋季黃巾與冬夜襲
+        assert.equals('first-year-winter-raid,yellow-turban-outskirts', all.filter((s) => !!firstYearStageProtection(s, true)?.turnLimit).map((s) => s.id).sort().join());
     });
 
     suite.test('戰場設定 HUD、手機回合牌第二行帶這句', () => {

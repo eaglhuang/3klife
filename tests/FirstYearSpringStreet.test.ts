@@ -11,9 +11,10 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
-import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
+import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
 import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
 import { parseSeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
 import { LifeWorkDesk } from '../assets/scripts/core/life/work/LifeWorkDesk';
 import { seasonKeyOf } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
@@ -24,11 +25,11 @@ import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsContro
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 import { firstYearOnboardingView } from '../assets/scripts/ui/core/FirstYearOnboardingCard';
 
-const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
-const rewardConfig = normalizeRewardConfig(readJson('reward-config'));
+export const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
+export const rewardConfig = normalizeRewardConfig(readJson('reward-config'));
 const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 
-async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
+export async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
     configureFirstYearFlow({ firstYearRework: on });
     try { return await run(); } finally {
         configureFirstYearFlow(null);
@@ -37,7 +38,7 @@ async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
     }
 }
 
-async function newGame(): Promise<any> {
+export async function newGame(): Promise<any> {
     services().initialize();
     const session = services().session;
     session.setRosterStore(new InMemoryRosterStore());
@@ -52,7 +53,7 @@ async function newGame(): Promise<any> {
 const street = () => require('../assets/scripts/ui/life/cocos/LifeStreetEntry').currentStreetEntryState();
 
 /** 用大廳真正的掛載函式建首年目標控制器（畫面節點用空殼） */
-async function mountPanel(node: any = {}): Promise<any> {
+export async function mountPanel(node: any = {}): Promise<any> {
     const panels = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
     const { Node } = require('cc');
     const ran: string[] = [];
@@ -68,13 +69,13 @@ async function mountPanel(node: any = {}): Promise<any> {
     return { view: () => ctx.year1Goals.getView(), goals: ctx.year1Goals, next: () => panels.runYear1GoalsNext(ctx), ran };
 }
 
-function practice(session: any): void {
+export function practice(session: any): void {
     const out = session.applyLifeSkillPractice('zhao-yun', 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 3 });
     assert.isTrue(out.ok, `練習失敗 ${out.reason}`);
 }
 
 /** 與 LifeProtoScene.workDesk 同一組接線 */
-function work(session: any): any {
+export function work(session: any): any {
     const purse = new LifePurse({ read: () => session.economySlice, commit: (n) => session.commitEconomySlice(n) });
     const desk = new LifeWorkDesk({
         purse, rng: () => 0.99, isBusy: () => false, quota: () => session.lifeWorkQuota,
@@ -87,13 +88,13 @@ function work(session: any): any {
 }
 
 /** 推進一季並發薪（大廳換季同兩步） */
-async function nextSeason(session: any): Promise<void> {
+export async function nextSeason(session: any): Promise<void> {
     await session.advanceSeason();
     await session.settleSeasonPayroll(parseSeasonPayrollConfig(readJson('season-payroll.provisional'))!);
 }
 
 /** 領獎走真的 reward.claim 與隨包獎勵表（同 Year1Goals 測試的本機 API 接線） */
-function claimer(session: any): Year1GoalsController {
+export function claimer(session: any): Year1GoalsController {
     const local = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
     local.setWallet(new SilverRoutedWallet({ spend: async () => false, grant: async () => undefined, getBalance: () => 0 } as any, session.silverLedger));
     local.setItemAuthority(session.itemAuthority());
@@ -112,7 +113,7 @@ function claimer(session: any): Year1GoalsController {
     });
 }
 
-const done = (session: any): string => session.year1Goals.completed.join(',');
+export const done = (session: any): string => session.year1Goals.completed.join(',');
 
 export function createFirstYearSpringStreetSuite(): TestSuite {
     const suite = new TestSuite('FirstYearSpringStreet');
@@ -135,14 +136,26 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         assert.equals(0, session.year1Goals.childFavorBonus);
         assert.equals(50, await claimer(session).settle());
 
-        assert.equals('換季後到店裡打一次工幫街坊', panel.view().nextActionText);
+        assert.equals('上大街走走，認識六位少年', panel.view().nextActionText);
+        for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
+        assert.equals(40, await claimer(session).settle());
+
+        assert.equals('換季後到店裡打工，練一項手藝', panel.view().nextActionText);
         assert.equals('closed', work(session).reason, '第一次發薪前店家還付不出工錢');
-        assert.equals('y1_first_talk', done(session));
+        assert.equals('y1_first_talk,y1_meet_youths', done(session));
         await nextSeason(session);
         assert.equals(2, session.gameTime.currentSeason);
         assert.isTrue(work(session).ok);
-        assert.equals('y1_first_talk,y1_first_affairs', done(session));
+        assert.equals('y1_first_talk,y1_meet_youths,y1_first_affairs', done(session));
         assert.equals(100, await claimer(session).settle());
+
+        const friendship = FriendshipService.getInstance();
+        const before = friendship.exportSnapshot();
+        try {
+            friendship.add('zhao-yun', 20, 'test');
+            session.syncYear1Goals();
+            assert.equals(40, await claimer(session).settle());
+        } finally { friendship.loadSnapshot(before); }
 
         // 夏天輪到守城：不給前往鈕、不提出征
         assert.equals(null, panel.view().nextAction);
@@ -159,7 +172,13 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         const base = getYear1GoalTable();
         const table = session.year1GoalTable;
         const key = (t: any) => t.goals.map((g: any) => `${g.id}:${g.reward.silver}:${g.reward.bundleId}`).sort().join('|');
-        assert.equals(key(base), key(table));
+        const silver = (t: any) => t.goals.reduce((sum: number, g: any) => sum + g.reward.silver, 0);
+        assert.equals(silver(base), silver(table));
+        for (const g of table.goals) {
+            const bundle = rewardConfig.bundles.find((b: any) => b.id === g.reward.bundleId) as any;
+            assert.equals(g.reward.silver, bundle.effects[0].amount, g.id);
+        }
+        assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
         assert.isFalse(Object.values(FIRST_YEAR_ZH).some((v) => /出征/.test(v as string)));
     }));
@@ -221,7 +240,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         await session.recordBattle(['zhang-fei'], 'player-win', { stageId: 'yellow-turban-outskirts' });
         assert.isTrue(done(session).includes('y1_first_battle'));
         const story = readJson('encounters').encounters.filter((e: any) => e.firstYearStory).map((e: any) => e.id);
-        assert.equals(require('../assets/scripts/core/systems/FirstYearGoals').FIRST_YEAR_STORY_STAGE_ID, story.join());
+        assert.equals(require('../assets/scripts/core/systems/FirstYearGoals').FIRST_YEAR_STORY_STAGE_ID, story.filter((id: string) => id !== 'first-year-winter-raid').join());
     }));
 
     suite.test('開關關：大街照舊上鎖、目標表與文字同原表、練習打工不算目標', () => withFlag(false, async () => {

@@ -83,7 +83,10 @@ export function createFirstYearYellowTurbanSuite(): TestSuite {
             // 春季兩關先打完也一樣
             assert.isFalse((await hall.current(1, season, ['encounter-001', 'encounter-002'])) === YELLOW_TURBAN);
         }
-        for (const [year, season] of [[1, 3], [1, 4], [2, 1]]) assert.equals(YELLOW_TURBAN, await hall.current(year, season));
+        for (const [year, season] of [[1, 3], [2, 1]]) assert.equals(YELLOW_TURBAN, await hall.current(year, season));
+        // 第一年冬先打夜襲（FirstYearWinterRaid）
+        assert.equals('first-year-winter-raid', await hall.current(1, 4));
+        assert.equals(YELLOW_TURBAN, await hall.current(1, 4, ['first-year-winter-raid']));
         // 先前打贏過別關也仍只回黃巾
         assert.equals(YELLOW_TURBAN, await hall.current(1, 3, ['encounter-001']));
         assert.equals('encounter-001', await hall.current(1, 3, [YELLOW_TURBAN]));

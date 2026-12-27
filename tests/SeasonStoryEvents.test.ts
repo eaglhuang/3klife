@@ -160,7 +160,7 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
     for (const name of ['_refreshLobbyHallTopbar', '_refreshHallBoard', '_refreshDomestic', '_openSeasonChronicle', '_syncSeasonEventPopup', '_syncLineagePopup', '_openYearEndCeremony']) scene[name] = () => undefined;
     const original = ServiceLoader.getInstance;
     ServiceLoader.getInstance = (() => ({
-        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 } },
+        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, isWinterRaidDue: () => false },
         event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
         i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
     })) as never;
