@@ -6,7 +6,9 @@
  * 1. 成品 assets/<bundle>/native 底下每個圖片 uuid 都要有 .astc；
  *    沒有又不在 tools_node/astc-exceptions.json（path／prefix／uuid）→ 失敗，並列出原圖路徑或 uuid。
  * 2. .astc 檔頭的區塊大小要和 .meta 的預設一致（astc5x5-… 就要 5x5）。
- * 3. 成品總大小 > 900MB 失敗、> 800MB 警告（GitHub Pages 上限約 1GB）。
+ * 3. 2 次方尺寸的 .astc，原圖貼圖的 mipfilter 必須是 none（沒有 mip 層，取到空層會整片洋紅）。
+ * 4. assets 裡的圖，副檔名要和檔頭一致（JPEG 內容掛 .png 會讓壓縮工具失敗）。
+ * 5. 成品總大小 > 900MB 失敗、> 800MB 警告（GitHub Pages 上限約 1GB）。
  * 內建 bundle（internal）的圖是引擎預設貼圖，不檢查。
  *
  * 用法：node tools_node/astc-build-guard.js --dir build/web-mobile [--root .] [--exceptions <json>] [--max-mb 900] [--warn-mb 800]
@@ -31,7 +33,36 @@ function* walk(dir) {
   }
 }
 
-/** 掃專案 assets：圖片 uuid → { path, block(預設區塊字串或 null) } */
+/** 檔頭判斷實際格式；認不得回 null。 */
+function sniffImage(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(12);
+    const n = fs.readSync(fd, b, 0, 12, 0);
+    if (n >= 8 && b.readUInt32BE(0) === 0x89504e47) return 'png';
+    if (n >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+    if (n >= 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+    return null;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** assets 底下副檔名與檔頭不符的圖：[{ path, ext, actual }] */
+function findExtMismatches(root) {
+  const out = [];
+  const assets = path.join(root, 'assets');
+  if (!fs.existsSync(assets)) return out;
+  for (const file of walk(assets)) {
+    const ext = path.extname(file).toLowerCase().slice(1);
+    if (!['png', 'jpg', 'jpeg', 'webp'].includes(ext)) continue;
+    const actual = sniffImage(file);
+    if (actual !== (ext === 'jpeg' ? 'jpg' : ext)) out.push({ path: path.relative(root, file).split(path.sep).join('/'), ext, actual });
+  }
+  return out;
+}
+
+/** 掃專案 assets：圖片 uuid → { path, block(預設區塊字串或 null), mip(貼圖是否開 mipmap) } */
 function indexSourceImages(root) {
   const map = new Map();
   const assets = path.join(root, 'assets');
@@ -46,7 +77,8 @@ function indexSourceImages(root) {
     if (!meta.uuid) continue;
     const cs = (meta.userData && meta.userData.compressSettings) || {};
     const m = /^astc(\d+x\d+)-/.exec(cs.presetId || '');
-    map.set(meta.uuid, { path: path.relative(root, src).split(path.sep).join('/'), block: m ? m[1] : null });
+    const mip = Object.values(meta.subMetas || {}).some((x) => x && x.importer === 'texture' && !!(x.userData && x.userData.mipfilter && x.userData.mipfilter !== 'none'));
+    map.set(meta.uuid, { path: path.relative(root, src).split(path.sep).join('/'), block: m ? m[1] : null, mip });
   }
   return map;
 }
@@ -58,6 +90,18 @@ function astcBlockOf(file) {
     const n = fs.readSync(fd, b, 0, 16, 0);
     if (n < 16 || b.readUInt32LE(0) !== ASTC_MAGIC) return null;
     return `${b[4]}x${b[5]}`;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** .astc 檔頭的寬高是否都是 2 次方（引擎只對這種尺寸開 mip 層） */
+function astcIsPowerOfTwo(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(16);
+    if (fs.readSync(fd, b, 0, 16, 0) < 16) return false;
+    return [b.readUIntLE(7, 3), b.readUIntLE(10, 3)].every((n) => n > 0 && (n & (n - 1)) === 0);
   } finally {
     fs.closeSync(fd);
   }
@@ -104,6 +148,8 @@ function checkAstcBuild(buildDir, opts = {}) {
   let astc = 0;
   let excepted = 0;
 
+  for (const m of findExtMismatches(root)) problems.push(`副檔名 .${m.ext} 與檔頭（${m.actual || '認不得'}）不符：${m.path}`);
+
   for (const g of groups) {
     const src = sources.get(g.uuid);
     const ex = src ? findException(exceptions, src.path) : exceptions.entries.find((e) => e.uuid === g.uuid) || null;
@@ -119,6 +165,7 @@ function checkAstcBuild(buildDir, opts = {}) {
     const got = astcBlockOf(g.files['.astc']);
     if (!got) problems.push(`.astc 檔頭不合法：${label}`);
     else if (want && got !== want) problems.push(`.astc 區塊大小 ${got}，預設要 ${want}：${label}`);
+    if (got && src && src.mip && astcIsPowerOfTwo(g.files['.astc'])) problems.push(`2 次方 .astc 開了 mipmap（會整片洋紅），mipfilter 要設 none：${label}`);
   }
 
   const mb = fs.existsSync(buildDir) ? dirSizeBytes(buildDir) / 1048576 : 0;
@@ -148,4 +195,4 @@ function main() {
 if (require.main === module) {
   try { process.exit(main()); } catch (e) { console.error(`[astc-build-guard] 失敗：${e.message}`); process.exit(1); }
 }
-module.exports = { checkAstcBuild, indexSourceImages, collectBuildImages, astcBlockOf };
+module.exports = { checkAstcBuild, findExtMismatches, indexSourceImages, collectBuildImages, astcBlockOf };

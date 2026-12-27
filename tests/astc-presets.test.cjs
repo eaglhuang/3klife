@@ -169,3 +169,44 @@ test('例外名單檔本身格式合法，且每筆都有原因', () => {
   assert.ok(ex.entries.length >= 0);
   for (const e of ex.entries) assert.ok(e.reason && e.reason.length >= 4);
 });
+
+const textureSub = (mipfilter) => ({ '6c48a': { importer: 'texture', userData: { mipfilter } } });
+function setSubMetas(file, subMetas) {
+  const meta = readMeta(file);
+  meta.subMetas = subMetas;
+  fs.writeFileSync(`${file}.meta`, JSON.stringify(meta, null, 2));
+}
+/** 只有檔頭的 .astc（6x6） */
+function astcHeader(w, h) {
+  const b = Buffer.alloc(16);
+  b.writeUInt32LE(0x5ca1ab13, 0);
+  b[4] = 6; b[5] = 6; b[6] = 1;
+  b.writeUIntLE(w, 7, 3); b.writeUIntLE(h, 10, 3); b.writeUIntLE(1, 13, 3);
+  return b;
+}
+
+test('壓縮圖的 mipfilter 改成 none；守衛擋下仍開 mipmap 的 2 次方 .astc', () => {
+  const root = tmpProject();
+  const img = addImage(root, 'face.png', png(6), 'face-uuid');
+  setSubMetas(img, textureSub('linear'));
+  const build = path.join(root, 'build');
+  const native = path.join(build, 'assets', 'resources', 'native', 'fa');
+  fs.mkdirSync(native, { recursive: true });
+  fs.writeFileSync(path.join(native, 'face-uuid.astc'), astcHeader(256, 256));
+  const run = () => guard.checkAstcBuild(build, { root });
+
+  assert.match(run().problems.join('\n'), /mipmap/);
+  presets.applyPresets(root, { write: true });
+  assert.strictEqual(readMeta(img).subMetas['6c48a'].userData.mipfilter, 'none');
+  assert.deepStrictEqual(run().problems, []);
+});
+
+test('守衛：副檔名與檔頭不符就擋', () => {
+  const root = tmpProject();
+  addImage(root, 'fake.png', Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]), 'fake-uuid');
+  addImage(root, 'real.png', png(6), 'real-uuid');
+  const r = guard.checkAstcBuild(path.join(root, 'build'), { root });
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(r.problems.length, 1);
+  assert.match(r.problems[0], /fake\.png/);
+});

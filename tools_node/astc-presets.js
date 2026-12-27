@@ -7,6 +7,7 @@
  * 2. 每張圖在 .meta 的 userData.compressSettings 寫 { useCompressTexture: true, presetId }；
  *    預設 ASTC 6x6；不透明圖後備 jpg 85，帶透明度的圖後備 webp 80；
  * 3. 帶透明度的圖順手開 fixAlphaTransparencyArtifacts（壓縮前補透明像素的顏色，避免黑邊白邊）；
+ *    壓縮圖的貼圖 mipfilter 一律設 none：.astc 只有第 0 層，2 次方尺寸開 mipmap 會取到空層、畫面整片洋紅；
  * 4. 例外名單 tools_node/astc-exceptions.json：每筆必須寫原因；可改成 5x5／4x4 或 none（不壓縮）；
  * 5. 把預設內容合併進 <root>/settings/v2/packages/builder.json 的 textureCompressConfig.userPreset，genMipmaps 固定 false。
  *
@@ -140,6 +141,16 @@ function sameSettings(a, b) {
   return JSON.stringify(a || null) === JSON.stringify(b || null);
 }
 
+/** 貼圖子資源的 mipfilter 改成 none（壓縮紋理沒有 mip 層，引擎也無法替它產生）；回傳是否有改。 */
+function disableMipmaps(metaJson) {
+  let changed = false;
+  for (const sub of Object.values(metaJson.subMetas || {})) {
+    const ud = sub && sub.importer === 'texture' ? sub.userData : null;
+    if (ud && ud.mipfilter && ud.mipfilter !== 'none') { ud.mipfilter = 'none'; changed = true; }
+  }
+  return changed;
+}
+
 /**
  * 掃描並（選擇性）寫入。回傳統計與清單。
  * @returns {{total:number, changed:string[], missingMeta:string[], rows:object[], builder:{changed:boolean}}}
@@ -170,6 +181,7 @@ function applyPresets(root, opts = {}) {
       if (!sameSettings(ud.compressSettings, want.settings)) { ud.compressSettings = want.settings; dirty = true; }
       // 透明圖壓縮前先補透明像素的顏色，避免邊緣黑邊白邊（只對透明圖；不透明圖沒有透明像素）
       if (alpha && !isPac && ud.fixAlphaTransparencyArtifacts !== true) { ud.fixAlphaTransparencyArtifacts = true; dirty = true; }
+      if (!isPac && disableMipmaps(meta.json)) dirty = true;
     } else if (ud.compressSettings && ud.compressSettings.presetId) {
       ud.compressSettings = { useCompressTexture: false };
       dirty = true;
