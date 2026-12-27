@@ -50,6 +50,10 @@ import type { GreetMood } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
+import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
+import type { ThrowContext, ThrowDrop, ThrowSubject } from '../../../core/life/throw/LifeThrow';
+import { buildThrowRelation } from '../../../core/life/throw/LifeThrowOutcome';
+import { isLightInjured, lifeThrowSaveOf } from '../../../core/life/throw/LifeThrowSave';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import { layoutLordChoice } from '../LifeLordStepIn';
@@ -135,7 +139,7 @@ import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
 import { pickFirstMeetGeneral } from '../../../core/dialogue/FirstMeet';
 import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
-import { absoluteLifeSeason, dayOfSeq, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
+import { absoluteLifeSeason, createLifeRngFor, dayOfSeq, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
 import { isFemaleGender } from '../../../core/systems/GeneralArtPaths';
@@ -4211,7 +4215,84 @@ export class LifeProtoScene extends Component {
         const source = { id: a.id, busy: false, venuePref: {}, itemPref: {}, minor: !isAdultId(this.realIdOfActor(a.id)) };
         const cool = (targetId: string) => this.grabCooldowns.get(pairKey(a.id, targetId)) ?? 0;
         const outcome = classifyGrabDrop(source, cands, this.grabCfg(), cool);
+        if (this.tryThrowDrop(a, outcome, x, y)) return;
         this.applyGrabOutcome(a, outcome, x, y);
+    }
+
+    /** 丟擲規則層（PROG-2-12564 段二 1）：人↔人（talk）、人→店（venue）放下時先走丟擲；回 true＝已處理，不再走既有抓放結果 */
+    private tryThrowDrop(a: Actor, o: GrabOutcome, x: number, y: number): boolean {
+        const session = services().session;
+        let drop: ThrowDrop;
+        let target: Actor | undefined;
+        if (o.kind === 'talk') {
+            target = this.actors.find((t) => t.id === o.targetId);
+            if (!target) return false;
+            const tReal = this.realIdOfActor(target.id);
+            drop = { kind: 'person', target: this.throwSubjectOf(target), relation: buildThrowRelation({ friendship: FriendshipService.getInstance().get(tReal), spouse: session.isSpouse(tReal) }) };
+        } else if (o.kind === 'venue_refuse' || o.kind === 'venue_enter' || o.kind === 'venue_meet') {
+            drop = { kind: 'place', sceneId: o.venueId };
+        } else return false;
+
+        const realId = this.realIdOfActor(a.id);
+        const season = this.absSeason();
+        const save = session.lifeThrow;
+        const ledger = new LifeThrowLedger();
+        ledger.restore(save.ledger);
+        // 冷卻用絕對時段序（季序 × 大步距 + 季內時段序），跨季冷卻才不會錯位
+        const absSlot = season * 100000 + this.slotSeq;
+        const ctx: ThrowContext = {
+            slot: slotOfSeq(this.slotSeq), slotSeq: absSlot, dayIndex: dayOfSeq(this.slotSeq), seasonIndex: season,
+            sceneId: drop.kind === 'place' ? drop.sceneId : undefined,
+        };
+        const rng = createLifeRngFor(realId, season, absSlot, `throw${save.ledger.throwsToday}`);
+        const result = resolveThrow({ subject: this.throwSubjectOf(a), drop, ctx }, ledger, rng);
+
+        if (!result.ok) {
+            if (result.reason === 'cancel' || !result.reason) return false;
+            // 次數用完、同對上限、被冷落：一律要有反應；未成年只在人↔人時給反應（人→店的既有進店行為不動）
+            const always = result.reason === 'dailyCap' || result.reason === 'subjectDailyCap' || result.reason === 'pairDailyCap' || result.reason === 'refusing';
+            if (!always && !(result.reason === 'child' && o.kind === 'talk')) return false;
+            this.endGrabVisual();
+            this.grab = GRAB_IDLE;
+            a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; this.settleActor(a); a.view.root.setPosition(a.walker.x, a.walker.y, 0);
+            const fallback = result.reason === 'child' ? '還小，別丟我。' : result.reason === 'dailyCap' ? '今天丟累了，明天再玩。' : '今天夠了，改天吧。';
+            const line = result.lineKey ? this.tr(result.lineKey, fallback) : fallback;
+            services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${line}`, duration: 2.5 });
+            return true;
+        }
+
+        this.endGrabVisual();
+        this.grab = GRAB_IDLE;
+        a.walker.x = x; a.walker.y = y - this.bodyH(a) * 0.6; this.settleActor(a); a.view.root.setPosition(a.walker.x, a.walker.y, 0);
+        session.commitLifeThrow(lifeThrowSaveOf({ ...save, ledger: ledger.snapshot() }, season, dayOfSeq(this.slotSeq)));
+        // 台詞：A／T 冒泡（同 applyGrabOutcome 的 say），N 只出 toast
+        const ev = result.event;
+        if (ev) {
+            for (const l of ev.lines) {
+                const who = l.who === 'A' ? a : l.who === 'T' ? target : undefined;
+                const text = this.tr(l.key, '');
+                if (!text) continue;
+                if (who) {
+                    services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${text}`, duration: 2.5 });
+                    emitLineBubble(buildLineBubblePayload(who.id, text, { sfx: STREET_REACTION_SFX }));
+                } else services().event.emit('SHOW_TOAST', { message: text, duration: 2.5 });
+            }
+        }
+        if (target) this.flashActor(target);
+        const left = throwsRemaining(realId, ledger);
+        services().event.emit('SHOW_TOAST', { message: this.tr('life.throw.remain', '今天還能丟 {0} 次', String(left)), duration: 2.0 });
+        return true;
+    }
+
+    /** 丟擲規則用的主體資料（年齡、性別、輕傷）；讀不到的年齡記 0，會被規則當未成年擋下 */
+    private throwSubjectOf(a: Actor): ThrowSubject {
+        const session = services().session;
+        const realId = this.realIdOfActor(a.id);
+        const g = session.roster.find((r) => r.id === realId);
+        return {
+            id: realId, age: session.actualAgeOf(realId) ?? g?.age ?? 0, gender: g?.gender === '女' ? 'f' : 'm',
+            injury: isLightInjured(session.lifeThrow, realId, this.absSeason()) ? 'light' : 'none',
+        };
     }
 
     private applyGrabOutcome(a: Actor, o: GrabOutcome, x: number, y: number): void {

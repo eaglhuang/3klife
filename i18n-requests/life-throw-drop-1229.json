@@ -1,0 +1,12 @@
+{
+  "task": "life-throw-drop-1229",
+  "requests": [
+    {
+      "key": "life.throw.remain",
+      "zhTW": "今天還能丟 {0} 次",
+      "screen": "life-street",
+      "maxWidth": 40,
+      "note": "街上丟擲放下後的剩餘次數提示。{0} 是剩餘次數。"
+    }
+  ]
+}
