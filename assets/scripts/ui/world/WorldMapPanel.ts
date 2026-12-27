@@ -596,7 +596,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _pushOwners(): void {
-        this._cities?.setOwners(this._warOwners ? new Map([...this._owners, ...Object.entries(this._warOwners)]) : this._owners);
+        this._cities?.setOwners(this._warOwners ? new Map([...Array.from(this._owners), ...Object.entries(this._warOwners)]) : this._owners);
     }
 
     /** 戰事演出：在大地圖上演本季的仗；closeAfter＝演完按掉後連地圖一起關。 */
