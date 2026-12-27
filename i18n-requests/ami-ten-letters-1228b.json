@@ -1,0 +1,26 @@
+{
+  "task": "ami-ten-letters-1228b",
+  "requests": [
+    {
+      "key": "ui.ami_bag.all",
+      "zhTW": "全部打開",
+      "screen": "ami_bag",
+      "maxWidth": 8,
+      "note": "信袋鈕"
+    },
+    {
+      "key": "ui.ami_bag.keep",
+      "zhTW": "收下",
+      "screen": "ami_bag",
+      "maxWidth": 6,
+      "note": "十張總覽的確認鈕"
+    },
+    {
+      "key": "ui.ami_bag.joined",
+      "zhTW": "十位都進了名冊",
+      "screen": "ami_bag",
+      "maxWidth": 18,
+      "note": "十張總覽副標"
+    }
+  ]
+}

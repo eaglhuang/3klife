@@ -1,51 +1,32 @@
-// 阿米名帖：略過或逐封點開，抽到的結果與順序完全相同；先入帳再演；開關預設關
+// 阿米十封名帖：逐封開、全開、略過拿到的是同一份名單；只有按了確認才算看完；接口沒接上時什麼都不做
 import { TestSuite, assert } from './TestRunner';
-import { AmiLetterBagModel, runAmiBag, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
-import { amiBagLaterFor, amiBagModeFor } from '../assets/scripts/ui/core/AmiLetterBagGate';
+import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
+import { amiTenLettersPending, type AmiTenLetter } from '../assets/scripts/ui/core/AmiLetterBagGate';
 
-const RESULTS = Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i % 7}`, name: `示意${i}`, rarity: 'R' }));
-Object.freeze(RESULTS);
+const RESULTS: readonly AmiTenLetter[] = Object.freeze(Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i}`, name: `示意${i}`, rarity: 'R', stars: 2, isNew: true })));
 
-/** 跑一次演出，回傳發生過的事與結果頁拿到的名單 */
-async function play(end: AmiBagEnd, act: (model: AmiLetterBagModel) => void, broken = false): Promise<string[]> {
+async function play(end: AmiBagEnd, kept = true, broken = false): Promise<string> {
     const log: string[] = [];
-    await runAmiBag({
-        settle: () => log.push('settle'),
-        show: async () => {
-            log.push('show');
-            if (broken) throw new Error('x');
-            act(new AmiLetterBagModel(RESULTS));
-            return end;
-        },
-        present: async () => { log.push(`present:${RESULTS.map((r) => r.id).join(',')}`); },
-        later: () => log.push('later'),
+    await runAmiTenLetters({
+        bag: async () => { if (broken) throw new Error('x'); return end; },
+        overview: async (replay) => { log.push(replay ? '翻牌' : '總覽'); return kept; },
+        finish: async () => { log.push('看完'); },
     });
-    return log;
+    return log.join(',');
 }
 
 export function createAmiLetterBagSuite(): TestSuite {
     const suite = new TestSuite('AmiLetterBag');
 
-    suite.test('略過、逐封點開、倒著點開：結果頁拿到的名單與順序一樣', async () => {
-        const skip = await play('results', () => undefined);
-        const each = await play('results', (m) => m.letters.forEach((_, i) => m.open(i)));
-        const back = await play('results', (m) => m.letters.map((_, i) => 9 - i).forEach((i) => m.open(i)));
-        assert.equals(skip.join('|'), each.join('|'));
-        assert.equals(skip.join('|'), back.join('|'));
-        assert.equals('present:g0,g1,g2,g3,g4,g5,g6,g0,g1,g2', skip[2]);
+    suite.test('全開接翻牌；看完或略過直接總覽；按確認才記看完', async () => {
+        assert.equals('翻牌,看完', await play('all'));
+        assert.equals('總覽,看完', await play('results'));
+        assert.equals('總覽,看完', await play('results', true, true));
     });
 
-    suite.test('先入帳再演；演出壞掉或中途停住都不影響入帳', async () => {
-        const log = await play('results', () => undefined, true);
-        assert.equals('settle,show', log.slice(0, 2).join());
-        assert.isTrue(log[2].startsWith('present:'));
-        let settled = false;
-        void runAmiBag({ settle: () => { settled = true; }, show: () => new Promise<AmiBagEnd>(() => undefined), present: async () => undefined, later: () => undefined });
-        assert.isTrue(settled);
-    });
-
-    suite.test('先放著不開結果頁', async () => {
-        assert.equals('settle,show,later', (await play('later', () => undefined)).join());
+    suite.test('中途關掉（畫面被收）不記看完，下次再演', async () => {
+        assert.equals('', await play('gone'));
+        assert.equals('總覽', await play('results', false));
     });
 
     suite.test('逐封打開：重複點與越界不算', () => {
@@ -57,10 +38,11 @@ export function createAmiLetterBagSuite(): TestSuite {
         assert.isFalse(m.done);
     });
 
-    suite.test('預設關閉；第一次十連沒接流程前不給「先放著」', () => {
-        for (const isDestiny of [true, false]) assert.equals(null, amiBagModeFor({ poolId: 'hero-pool', isDestiny, drawCount: 10 }));
-        assert.equals(null, amiBagLaterFor('first', () => undefined));
-        assert.isTrue(amiBagLaterFor('bag', () => undefined) !== null);
+    suite.test('接口沒接上、沒有待領、空名單都不出畫面；有十封就原樣給', () => {
+        assert.equals(null, amiTenLettersPending({}));
+        assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => null }));
+        assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => [] }));
+        assert.equals(RESULTS, amiTenLettersPending({ pendingAmiLetters: () => RESULTS }));
     });
 
     return suite;

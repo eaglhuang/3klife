@@ -1,0 +1,15 @@
+{
+  "task": "turban-hold-label-1228b",
+  "note": "Translator-ready zh-CN/en/ja texts for turban-hold-label-1228b.json. zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "battle.hud.hold_win": "撑过 {0} 回合也算守住"
+    },
+    "en": {
+      "battle.hud.hold_win": "Hold {0} turns to win"
+    },
+    "ja": {
+      "battle.hud.hold_win": "{0}ターン耐えても勝利"
+    }
+  }
+}
