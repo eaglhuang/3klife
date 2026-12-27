@@ -332,6 +332,8 @@ export class BattleScene extends Component {
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
       this.sceneContext.lordWarId = battleParams.lordWarId;
       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
+      // 先比一次版本：落後的分頁不可清掉或接手另一個分頁的暫存
+      if (battleResumeEnabled()) await services().checkStaleTab();
       const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
       this._resume = resume;
       // 接著打：重播在載入遮罩底下做，寫明在等什麼
@@ -1197,6 +1199,7 @@ export class BattleScene extends Component {
   private async restartBattle(): Promise<boolean> {
     if (this.battleUIBridge?.blockIfTakenOver()) return false;
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
+    if (battleResumeEnabled()) await services().checkStaleTab();
     this._resume?.settle();
     const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;
     // 新紀錄器建立時就拿走分頁鎖：同時換上，載入中或載入失敗才不會被判成另一分頁接手

@@ -463,6 +463,12 @@ export class UnitRenderer extends Component {
   private readonly lastHitAt = new Map<string, number>();
   /** 攻擊者閃光的基準與計數（PROG-2-12497 後續：連續出手不逐次放大）；與 attackCueTweens 配對使用。 */
   private readonly attackCueScaler = new AttackerCueScaler();
+  /** 出手提示線節點重用（PROG-2-12497）：每次命中不再 new Node＋Graphics，220ms 後歸還；onDestroy 清空 */
+  private readonly attackCuePool = new PageNodePool(() => {
+    const node = new Node('AttackCueLine');
+    node.addComponent(Graphics);
+    return node;
+  });
   private readonly attackCueTweens = new WeakMap<Node, Tween<Node>>();
   private badgeClock = 0;
   private unsubVitality: (() => void) | null = null;
@@ -1204,7 +1210,7 @@ export class UnitRenderer extends Component {
    */
   /**
    * PROG-2-12497：攻擊者閃光＋攻擊線，讓玩家看得出是誰打誰。
-   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後自動移除。
+   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後歸還 attackCuePool（重用，不每次新建）。
    */
   private playAttackerCue(attackerId: string | null, defenderId: string): void {
     if (!attackerId || attackerId === defenderId) return;
@@ -1230,17 +1236,21 @@ export class UnitRenderer extends Component {
     const from = aView.worldNode.worldPosition.clone();
     const to = dView.worldNode.worldPosition.clone();
     const s = parent.getWorldScale().x || 1;
-    const lineNode = new Node('AttackCueLine');
+    // 取出時 acquire 已重置縮放／角度；這裡重設會變的屬性並重畫（池內節點可能殘留上一次的線）
+    const lineNode = this.attackCuePool.acquire(parent);
     lineNode.layer = aView.worldNode.layer;
-    parent.addChild(lineNode);
     lineNode.setWorldPosition(from);
-    const g = lineNode.addComponent(Graphics);
+    const g = lineNode.getComponent(Graphics)!;
+    g.clear();
     g.lineWidth = 6;
     g.strokeColor = new Color(255, 233, 160, 230);
     g.moveTo(0, 0);
     g.lineTo((to.x - from.x) / s, (to.y - from.y) / s);
     g.stroke();
-    this.scheduler.schedule(220, () => { if (lineNode.isValid) lineNode.destroy(); });
+    this.scheduler.schedule(220, () => {
+      // 戰場已銷毀（池已 clear）時節點已不在池內，直接略過
+      if (lineNode.isValid && this.attackCuePool.owns(lineNode)) this.attackCuePool.release(lineNode);
+    });
   }
 
   public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): void {
@@ -2571,7 +2581,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
   private releaseOwnedMaterials(): void {

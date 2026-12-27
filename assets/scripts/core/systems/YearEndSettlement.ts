@@ -37,6 +37,18 @@ export function unwatchedCeremonyYear(gameId: string): number {
     return held && !held.watched ? held.year : 0;
 }
 
+/**
+ * 典禮沒走完就被關掉的年份（沒有回 0）：上一年有典禮分數、榮譽牆卻沒歸檔（歸檔在典禮播完才做）。
+ * 只看上一年，更早缺的不補。
+ */
+export function unfinishedCeremonyYear(
+    record: { readonly year: number } | null,
+    currentYear: number,
+    archivedYears: readonly number[],
+): number {
+    return record && record.year === currentYear - 1 && archivedYears.indexOf(record.year) < 0 ? record.year : 0;
+}
+
 /** 重啟後已經補發成功（或確認領過）的年份，同一次執行不再重送 */
 const confirmed = new Set<string>();
 

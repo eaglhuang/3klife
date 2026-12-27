@@ -1,0 +1,13 @@
+{
+  "_note": "託付孩子旁聽回來（季劇情卡，六張，第 7～9 年的春與秋）。enabled 是獨立總開關，預設 false；關著時不出、不寫任何紀錄。時間看遊戲真正的第幾年（不看入學年、不看年齡）。出場條件：名冊有託付孩子（child_first_year_entrusted），且還沒入學府（沒在念、也沒結業）；大廳觸發，不需任何人在學府。每張只給翻譯鍵 title／body（body 內兩段：旁白、孩子說；{0}＝孩子名字）；文字不寫在本檔。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季已有沒看過的別張劇情卡就讓位。season：1 春、2 夏、3 秋、4 冬。",
+  "schemaVersion": 1,
+  "enabled": false,
+  "events": [
+    { "id": "audit_child_1", "year": 7, "season": 1, "titleKey": "ui.season_story.audit.1.title", "bodyKey": "ui.season_story.audit.1.body" },
+    { "id": "audit_child_2", "year": 7, "season": 3, "titleKey": "ui.season_story.audit.2.title", "bodyKey": "ui.season_story.audit.2.body" },
+    { "id": "audit_child_3", "year": 8, "season": 1, "titleKey": "ui.season_story.audit.3.title", "bodyKey": "ui.season_story.audit.3.body" },
+    { "id": "audit_child_4", "year": 8, "season": 3, "titleKey": "ui.season_story.audit.4.title", "bodyKey": "ui.season_story.audit.4.body" },
+    { "id": "audit_child_5", "year": 9, "season": 1, "titleKey": "ui.season_story.audit.5.title", "bodyKey": "ui.season_story.audit.5.body" },
+    { "id": "audit_child_6", "year": 9, "season": 3, "titleKey": "ui.season_story.audit.6.title", "bodyKey": "ui.season_story.audit.6.body" }
+  ]
+}

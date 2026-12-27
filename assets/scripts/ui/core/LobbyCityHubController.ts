@@ -53,8 +53,9 @@ export const NURTURE_HUB_ACTIONS: readonly { readonly id: LobbyActionId; readonl
 ];
 
 /** 子功能的原始顯示名稱（不含鎖頭字樣） */
-export function lobbyActionName(action: LobbyActionId): string {
-    return [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].find(i => i.id === action)?.label ?? action;
+export function lobbyActionName(action: LobbyActionId, t: CityHubTranslate = (_key, fallback) => fallback): string {
+    const hit = [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].find(i => i.id === action);
+    return hit ? t('ui.lobby.action.' + hit.id, hit.label) : action;
 }
 
 /** 子選單項目點了卻沒有可開的畫面時顯示的提示（PROG-2-9121） */
@@ -248,17 +249,17 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
     const viewed = input.city && input.city.cityId !== homeId ? input.city : null;
     const texts: Record<string, string> = {
         lordFaction: faction,
-        lordSub: `${input.officerRank || '白身'}　主將 ${input.leadName ?? '未定'}`,
-        resGold: `金 ${num(input.gold)}`,
-        resSilver: `銀兩 ${num(input.silver ?? 0)}`,
-        resGem: `靈玉 ${num(input.gems)}`,
-        resFood: `糧草 ${num(input.food)}`,
-        resTroops: `兵 ${num(input.cityTroops)}`,
+        lordSub: `${input.officerRank || t('ui.lobby.city.commoner', '白身')}　${t('ui.lobby.city.lord', '主將')} ${input.leadName ?? t('ui.lobby.city.undecided', '未定')}`,
+        resGold: `${t('ui.lobby.res.gold', '金')} ${num(input.gold)}`,
+        resSilver: `${t('ui.lobby.res.silver', '銀兩')} ${num(input.silver ?? 0)}`,
+        resGem: `${t('ui.lobby.res.gem', '靈玉')} ${num(input.gems)}`,
+        resFood: `${t('ui.lobby.res.food', '糧草')} ${num(input.food)}`,
+        resTroops: `${t('ui.lobby.res.troops', '兵')} ${num(input.cityTroops)}`,
         cityName: homeCityName(input.seat, lookup),
         cityRegion: `${state ? `${state}・` : ''}${t('ui.cityHub.home_city', '主城')}　${input.cityCount === undefined ? `${t('ui.cityHub.territory', '領地')} ${input.territoryCount}` : `${t('ui.cityHub.city_count', '城')} ${input.cityCount}`}`,
-        cityPopulation: `人口 ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
-        cityMorale: `民心 ${input.morale ?? cityMorale(input.fame)}`,
-        cityGarrison: `守軍 ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　傷兵營 ${num(input.woundedCamp ?? 0)}` : ''}`,
+        cityPopulation: `${t('ui.lobby.city.population', '人口')} ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
+        cityMorale: `${t('ui.lobby.city.morale', '民心')} ${input.morale ?? cityMorale(input.fame)}`,
+        cityGarrison: `${t('ui.lobby.city.garrison', '守軍')} ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　${t('ui.lobby.city.wounded_camp', '傷兵營')} ${num(input.woundedCamp ?? 0)}` : ''}`,
         cityFaction: `${t('ui.general.faction', '陣營')}　${faction}`,
         cityRivals: rivalSummaryText(input.rivals),
     };
@@ -268,19 +269,20 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null, btnCitySwitch: input.switchable !== false };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
     const openItems = visibleCategoryItems(open, input.hiddenActions);
-    texts.subMenuTitle = open ? open.label : '';
+    texts.subMenuTitle = open ? t('ui.lobby.category.' + open.id, open.label) : '';
     let visibleSubCount = 0;
     for (let i = 0; i < LOBBY_SUB_SLOTS; i++) {
         const item = openItems[i];
         actives[`btnSub${i}`] = !!item;
         if (item) visibleSubCount++;
-        const name = item ? (input.actionLabels?.[item.id] ?? item.label) : '';
+        const name = item ? (input.actionLabels?.[item.id] ?? t('ui.lobby.action.' + item.id, item.label)) : '';
         const lock = item && input.officerTier !== undefined ? lobbyActionLock(item.id, input.officerTier) : null;
-        texts[`sub${i}Label`] = lock?.locked ? lockedActionLabel(item!.label, lock) : name;
+        texts[`sub${i}Label`] = lock?.locked ? lockedActionLabel(t('ui.lobby.action.' + item!.id, item!.label), lock) : name;
     }
     for (const c of LOBBY_CATEGORIES) {
         const badge = input.categoryBadges?.[c.id] ?? '';
-        texts[`${categoryButtonId(c.id)}Label`] = c.id === input.openCategory ? `▲ ${c.label}${badge}` : `${c.label}${badge}`;
+        const label = t('ui.lobby.category.' + c.id, c.label);
+        texts[`${categoryButtonId(c.id)}Label`] = c.id === input.openCategory ? `▲ ${label}${badge}` : `${label}${badge}`;
     }
     return { texts, actives, visibleSubCount };
 }

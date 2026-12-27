@@ -28,6 +28,11 @@ import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurtu
 import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
 import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
 import type { MentorCard } from '../../core/models/MentorCard';
+import { domesticMainText, type DomesticLookup } from './DomesticText';
+import { BLOCK_REASON_TEXT } from './NurtureFlowController';
+import type { NurtureBlockReason } from '../../core/services/NurtureService';
+import { playerErrorText } from './PlayerErrorText';
+import { ACADEMY_EVENT_POPUP_ENABLED } from './AcademyPopupWire';
 import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
 import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
 import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyCohortCarryover';
@@ -191,6 +196,20 @@ const ENROLL_BLOCKING_REASONS: readonly string[] = [
     'child-not-found', 'child-dead', 'child-captive', 'not-unveiled', 'fate-pending', 'already-graduated', 'already-nurturing',
 ];
 
+/** 第二年劇情信（實作在 scenes/lobby/Year2LetterDesk）；旗標關時 due 恆為 false */
+export interface AcademyLetterDesk {
+    due(turn: number): boolean;
+    /** 讀信＋回信；回 null＝沒送成（中途收掉、缺文字、寫紀錄失敗） */
+    deliver(turn: number): Promise<AcademyLetterOutcome | null>;
+    close(): void;
+}
+
+export interface AcademyLetterOutcome {
+    /** 回復的學府體力（由控制器寫進修業紀錄） */
+    energy: number;
+    showReply(): Promise<void>;
+}
+
 export interface AcademyHostLike {
     node: { active: boolean };
 }
@@ -260,6 +279,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     firstAdmission?(): boolean;
     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
     onSessionClosed?(): void;
+    /** 第二年劇情信；沒接就沒有 */
+    letters?: AcademyLetterDesk;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 修業畫面重畫（開啟與每次動作後）；大廳開或重畫 coreux 修業頁，操作走 sessionAction */
     renderSession(view: AcademyFlowViewState): void;
@@ -495,6 +516,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _settle: AcademySettleSummary | null = null;
     private _picked: number[] = [];
     private _busy = false;
+    /** 劇情信正在送 */
+    private _letterBusy = false;
+    /** 這一回合沒送成：同一回合不再彈，下一個停點或重新進學府再送 */
+    private _letterHeldTurn: number | null = null;
     /** 已按過一次「略過導覽」、等第二次確認 */
     private _guideSkipAsk = false;
     /** 玩家最近一次按「知道了」的回合（只放記憶體）：同一回合不連彈第二個導覽框 */
@@ -646,7 +671,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._enrollBindings = enrollBindings;
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
-        if (this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost([
+        // 彈窗旗標關閉時不掛宿主：掛了也不顯示，卻先載兩張場景大圖
+        if (ACADEMY_EVENT_POPUP_ENABLED && this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost([
             ...ACADEMY_EVENT_BUTTONS.map((b) => ({ buttonId: b.buttonId, handler: () => { void this.pickEventPopup(b.index); } })),
             { buttonId: ACADEMY_EVENT_HELP_BUTTON_ID, handler: () => this.toggleEventHelp() },
         ]);
@@ -685,6 +711,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     public closeAll(): void {
         this._sessionOpen = false;
+        this._deps.letters?.close();
         this._outingResult = null;
         this._deps.onSessionClosed?.();
         this._closeResonance();
@@ -890,14 +917,22 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return mentorDeckCards(deck, this._candidates);
     }
 
+    /** 擋住入學的原因（培育畫面同一套白話），不把原因代碼給玩家看 */
+    private _blockReasonText(child: AcademyChildLike): string {
+        return this._blockReasons(child).map((r) => BLOCK_REASON_TEXT[r as NurtureBlockReason] ?? r).join('、');
+    }
+
+    private _blockReasons(child: AcademyChildLike): string[] {
+        // 培育畢業、還沒念學府的：「已畢業」不擋入學
+        const waiting = awaitsAcademy(child as unknown as GeneralConfig);
+        return this._deps.nurtureBlockReasons(child.id)
+            .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
+    }
+
     /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
     public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
         const age = checkEnrollAge(child.age ?? 0);
-        // 培育畢業、還沒念學府的：「已畢業」不擋入學
-        const waiting = awaitsAcademy(child as unknown as GeneralConfig);
-        const reasons = this._deps.nurtureBlockReasons(child.id)
-            .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
-        return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
+        return { yearsShort: age.yearsShort, blocked: this._blockReasons(child).length > 0 };
     }
 
     private _enrollModel(): EnrollViewModel {
@@ -984,7 +1019,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const elig = this.eligibility(child);
         if (elig.yearsShort > 0 && !opts.qa) { this._failEnroll(this._t('enroll.err.too_young', elig.yearsShort)); return false; }
         if (this._deps.isGovernor?.(child.id)) { this._failEnroll(this._t('enroll.err.governor')); return false; }
-        if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
+        if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._blockReasonText(child))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
         // 同一武將兩張（舊存檔或預設編組）：不自動刪，有編組就開編組讓玩家換掉一張；沒有編組就擋下並提示
@@ -1075,8 +1110,18 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
         // 被清談／事件擋住：講白話「請先完成清談或事件」，不顯示「操作失敗」
         if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
-        if (err instanceof AcademyActionError) return this._t(key, err.message);
+        // 打斷點未處理：訊息帶英文列舉，改用現成的「請先完成清談或事件」
+        if (err instanceof AcademyActionError && err.message.startsWith('尚有待處理的打斷點')) return this._t('sess.blocked');
+        // 帶內部代號的規則訊息不照抄給玩家
+        if (err instanceof AcademyActionError) {
+            const reason = playerErrorText(err, '');
+            if (reason) return this._t(key, reason);
+        }
         console.warn('[AcademyFlow] 操作失敗', err);
+        // 人正被別的事占用（大廳任務、傭兵、待產等）：講原因，不顯示籠統錯誤
+        if (err instanceof Error && err.message.startsWith('E330 ')) {
+            return this._t(key, domesticMainText(this._lookup as DomesticLookup, 'ui.domestic.pick.status.occupied'));
+        }
         return this._t('sess.err.generic');
     }
 
@@ -1200,6 +1245,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         if (this._enrollHost) this._enrollHost.node.active = false;
         this._sessionOpen = true;
+        this._letterHeldTurn = null;
         // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
         const level = record.committed.facilityLevel ?? 0;
         const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
@@ -1458,6 +1504,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._summerEventOpen = false;
             host.node.active = false;
         });
+        this._queueLetter();
     }
 
     /** 夏訓事件彈窗目前是否顯示 */
@@ -1659,6 +1706,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _refreshSession(): void {
         const snap = this._snapshot();
         if (!this._mounted || !snap) return;
+        this._queueLetter();
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const onboardHint = this._onboardingHint(snap);
         const view = sessionView({
@@ -2456,6 +2504,54 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._reviewOpen = false;
             this._hideReview();
         });
+        this._queueLetter();
+    }
+
+    /** 停在回合上、沒有其他面板開著：這時才能送劇情信；回傳目前回合，不能送回 null */
+    private _letterStopTurn(): number | null {
+        const snap = this._snapshot();
+        if (!snap || snap.graduated || !this._mounted || !this._sessionOpen || this._busy || this._letterBusy) return null;
+        if (this._mode !== 'idle' && this._mode !== 'interrupt') return null;
+        if (this._summerSelectOpen || this._summerEventOpen || this._outingOpen || this._outingResult || this._shop || this._prayer) return null;
+        if (this._reviewOpen || this._replace || this._rivalShowing || this._eventPageShown || this._resonanceKey !== null) return null;
+        return snap.currentTurn;
+    }
+
+    /** 等這一串同步流程（含結算後的評量面板）跑完再看要不要送 */
+    private _queueLetter(): void {
+        if (!this._deps.letters || this._letterBusy) return;
+        void Promise.resolve().then(() => this._deliverLetter());
+    }
+
+    private async _deliverLetter(): Promise<void> {
+        const desk = this._deps.letters;
+        const turn = this._letterStopTurn();
+        if (!desk || turn === null || turn === this._letterHeldTurn || !desk.due(turn)) return;
+        this._letterBusy = true;
+        let sent = false;
+        try {
+            const out = await desk.deliver(turn);
+            if (!out) { this._letterHeldTurn = turn; return; }
+            sent = true;
+            const record = this._store.read();
+            if (record) {
+                const snap = record.committed;
+                const energy = Math.max(snap.energy, Math.min(snap.energyMax ?? ACADEMY_ENERGY_MAX, snap.energy + out.energy));
+                this._store.replace({ ...record, committed: { ...snap, energy } });
+                // 整份存檔一起落盤：看過紀錄、交情、親子好感也在裡面；失敗由下一次動作補寫
+                await this._persistQuiet();
+                this._refreshSession();
+                this._refreshInterrupt();
+            }
+            await out.showReply();
+        } catch (error) {
+            console.warn('[AcademyFlow] 劇情信失敗', error);
+            this._letterHeldTurn = turn;
+        } finally {
+            this._letterBusy = false;
+        }
+        // 同時到期的下一封
+        if (sent) this._queueLetter();
     }
 
     private _hideReview(): void {

@@ -246,6 +246,166 @@
       "nodes": {
         "end": { "type": "end" }
       }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_1",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_2",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_3",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_4",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_5",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_audit_child_6",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "YEAR2_LETTER_spring_a",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_spring_b",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_summer_a",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_summer_b",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_autumn_a",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_autumn_b",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_winter_a",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "YEAR2_LETTER_winter_b",
+      "kind": "bond",
+      "trigger": { "event": "academy.turn", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": { "end": { "type": "end" } }
+    },
+    {
+      "id": "SEASON_STORY_child_look_11",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_child_look_15",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
     }
   ]
 }

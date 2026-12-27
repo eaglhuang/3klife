@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { buildRematchEncounter, parseRematchId, rematchBaseId, type RematchConfig } from '../../core/systems/StageRematch';
 import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
@@ -284,6 +285,16 @@ export async function prewarmBattleAudioClips(): Promise<void> {
 export async function loadEncounter(encounterId: string): Promise<EncounterConfig | null> {
   try {
     const data = await services().resource.loadJson<{ encounters: EncounterConfig[] }>("data/encounters");
+    // 舊地新戰：id 不在表裡，取原關套上變化
+    if (parseRematchId(encounterId)) {
+      const config = await services().resource.loadJson<RematchConfig>("data/stage-rematch");
+      // 戰場標題走語系檔；還沒併入就用繁中
+      const base = data.encounters.find(e => e.id === rematchBaseId(encounterId));
+      const baseKey = base?.nameKey ?? `battle.encounter.name.${base?.id}`;
+      const baseName = services().i18n.t(baseKey);
+      const title = services().i18n.t('stage.rematch.name', baseName !== baseKey ? baseName : base?.name ?? '');
+      return buildRematchEncounter(encounterId, data.encounters, config, title !== 'stage.rematch.name' ? title : undefined);
+    }
     return data.encounters.find(e => e.id === encounterId) ?? null;
   } catch {
     return null;
@@ -382,7 +393,7 @@ export async function loadEnemyScale(
     const { table } = parseAiDifficultyTable(await services().resource.loadJson<unknown>("data/ai-difficulty"));
     if (!table) return undefined;
     const data = await services().resource.loadJson<{ encounters: EncounterChainSource[] }>("data/encounters");
-    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), encounterId);
+    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), rematchBaseId(encounterId));
     const base = aiDifficultyEntryOf(table, difficulty);
     // E-8：玩家連勝連敗微調敵方 statScale；沒有連勝連敗時等於基礎值
     const adaptive = adaptiveScaleOf(base.statScale, streak);

@@ -65,6 +65,10 @@ export class EliteTroopCodexComposite extends CompositePanel {
     private _spriteFrameCache = new Map<string, SpriteFrame | null>();
     private _codexArtFramesLoaded = false;
     private _codexArtFrames = new Map<string, SpriteFrame>();
+    /** 自己用 ImageAsset 建的卡圖（資源層不記帳，要自己銷毀） */
+    private readonly _ownArt = new Set<SpriteFrame>();
+    /** 關頁一次加一：還在載的那批回來就丟掉 */
+    private _artRound = 0;
 
     public onLoad(): void {
         services().initialize(this.node);
@@ -79,6 +83,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         this._isMounted = false;
         this._binder = null;
         this._scrollView = null;
+        this._releaseArt();
         this._entries = [];
         this._rowNodes = [];
         this._spriteFrameCache.clear();
@@ -108,7 +113,30 @@ export class EliteTroopCodexComposite extends CompositePanel {
     public hide(): void {
         this.playExitTransition(this.node, { exit: 'fadeOut', duration: 0.12 }, () => {
             this.node.active = false;
+            this._releaseArt();
         });
+    }
+
+    /** 離開圖鑑：卡圖與借來的圖全部還掉；清單每次 show 都會重畫 */
+    private _releaseArt(): void {
+        this._artRound++;
+        const gone = new Set<SpriteFrame>(this._ownArt);
+        for (const frame of this._spriteFrameCache.values()) if (frame) gone.add(frame);
+        if (!gone.size) return;
+        if (this.node?.isValid) {
+            for (const sprite of this.node.getComponentsInChildren(Sprite)) {
+                if (sprite.spriteFrame && gone.has(sprite.spriteFrame)) sprite.spriteFrame = null;
+            }
+        }
+        for (const frame of this._ownArt) {
+            frame.texture?.destroy();
+            frame.destroy();
+        }
+        this._ownArt.clear();
+        this._spriteFrameCache.clear();
+        this._codexArtFramesLoaded = false;
+        this._codexArtFrames.clear();
+        services().resource.releaseByTag(CONTENT_TAG);
     }
 
     public resetState(): void {
@@ -387,11 +415,17 @@ export class EliteTroopCodexComposite extends CompositePanel {
             return this._spriteFrameCache.get(normalized) ?? null;
         }
 
+        const round = this._artRound;
         const frame = await services().resource.loadSpriteFrame(path, {
             tags: [CONTENT_TAG],
             preferTextureFallback,
         }).catch(() => null);
         if (!this.isValid) return null;
+        // 載入途中已關頁：剛借到的也要還
+        if (round !== this._artRound) {
+            if (frame) services().resource.releaseSpriteFrame(path, frame);
+            return null;
+        }
         this._spriteFrameCache.set(normalized, frame);
         return frame;
     }
@@ -415,8 +449,9 @@ export class EliteTroopCodexComposite extends CompositePanel {
     }
 
     private async _loadCodexArtSpriteFrameFromImage(path: string): Promise<SpriteFrame | null> {
+        const round = this._artRound;
         const imageAsset = await this._loadCodexArtImageAsset(path);
-        if (!imageAsset) {
+        if (!imageAsset || round !== this._artRound) {
             return null;
         }
 
@@ -432,6 +467,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
         frame.rect = new Rect(0, 0, width, height);
         frame.texture = texture;
         frame.name = path.split('/').pop() ?? 'codex-card-art';
+        this._ownArt.add(frame);
         return frame;
     }
 

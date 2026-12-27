@@ -539,11 +539,21 @@ export class ServiceLoader {
     }
 
     /** 存檔是否暫停中（畫面端常駐提示用） */
+    private _volatileSave = false;
+    /** 這個環境存不了進度（不含 QA 暫時狀態，那是刻意的） */
+    public get saveNotPersistent(): boolean { return this._volatileSave && !this.ephemeralStorage; }
+
     public get saveBlocked(): boolean {
         return this.saveService?.saveBlocked ?? false;
     }
 
     /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
+    /** 現在比一次版本戳：另一個分頁是否已有較新的進度 */
+    public async checkStaleTab(): Promise<boolean> {
+        await this.saveService?.writable();
+        return this.saveStaleTab;
+    }
+
     public get saveStaleTab(): boolean {
         return this.saveService?.staleTab ?? false;
     }
@@ -743,6 +753,7 @@ export class ServiceLoader {
             const idb = new IndexedDbAdapter();
             return this.qaSavePrefix ? new PrefixedStorageAdapter(idb, this.qaSavePrefix) : idb;
         }
+        this._volatileSave = true;
         UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 目前平台沒有可用的持久化存檔後端，改用記憶體暫存（重開後不會保留）");
         return new MemoryStorageAdapter();
     }

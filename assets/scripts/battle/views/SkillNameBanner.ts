@@ -11,6 +11,8 @@ import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
 import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
 import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
 import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
+import { services } from '../../core/managers/ServiceLoader';
+import type { LineTranslate } from '../../core/systems/LineTranslate';
 
 const BANNER_NODE = 'SkillNameBanner';
 /** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
@@ -27,6 +29,9 @@ const SIDE_COLORS: Record<SkillBannerItem['side'], { text: Color; edge: Color }>
 export function skillBannerScale(visibleW: number, visibleH: number): number {
   return visibleH > visibleW ? Math.max(1, (visibleW * PORTRAIT_WIDTH_RATIO) / BANNER_WIDTH) : 1;
 }
+
+/** 招式名橫幅的翻譯器：走 i18n.tr，缺譯時回繁中原文 */
+const bannerTr: LineTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args.map(String));
 
 export class SkillNameBanner {
   private node: Node | null = null;
@@ -144,7 +149,7 @@ export class SkillNameBanner {
 
   private render(item: SkillBannerItem): void {
     const colors = SIDE_COLORS[item.side];
-    if (this.label) { this.label.string = skillBannerText(item); this.label.color = colors.text; }
+    if (this.label) { this.label.string = skillBannerText(item, undefined, bannerTr); this.label.color = colors.text; }
     const g = this.bg;
     if (!g) return;
     g.clear();

@@ -1,0 +1,32 @@
+{
+  "note": "舊地新戰：第 4 年冬起六關全破後，每季輪一關換敵將、兵種、天氣。era 是大約活躍年代（西元），未查證（憑一般史事印象）；只列成年武將。",
+  "overrides": {
+    "15": { "enemy": "guan-yu" },
+    "16": { "weather": "FOG" },
+    "20": { "enemy": "zhang-fei" },
+    "22": { "enemy": "zhang-liao" },
+    "24": { "enemy": "guan-yu" },
+    "25": { "enemy": "zhang-liao" },
+    "27": { "enemy": "xu-huang" },
+    "29": { "troops": ["cavalry"] },
+    "30": { "enemy": "zhang-fei" },
+    "35": { "weather": "WINDY" },
+    "36": { "weather": "FOG" },
+    "37": { "enemy": "guan-yu" },
+    "38": { "enemy": "zhang-fei" }
+  },
+  "stages": [
+    { "stageId": "encounter-001", "weathers": ["SUNNY", "RAINY", "FOG"], "enemies": [
+      { "generalId": "dong-zhuo", "era": "184–192" }, { "generalId": "yan-liang", "era": "190–200" }, { "generalId": "wen-chou", "era": "190–200" }, { "generalId": "yuan-shao", "era": "189–202" } ] },
+    { "stageId": "encounter-002", "weathers": ["SUNNY", "WINDY", "RAINY"], "enemies": [
+      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "xiahou-yuan", "era": "190–219" }, { "generalId": "li-dian", "era": "200–216" } ] },
+    { "stageId": "theme-canyon-wakou", "weathers": ["FOG", "WINDY", "RAINY"], "enemies": [
+      { "generalId": "xu-huang", "era": "196–227" }, { "generalId": "guo-huai", "era": "215–255" }, { "generalId": "xiahou-yuan", "era": "190–219" } ] },
+    { "stageId": "theme-flood-fancheng", "weathers": ["RAINY", "FOG", "SUNNY"], "enemies": [
+      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "man-chong", "era": "200–242" }, { "generalId": "pang-de", "era": "211–219" }, { "generalId": "xu-huang", "era": "196–227" } ] },
+    { "stageId": "theme-night-ruxu", "weathers": ["FOG", "WINDY", "SUNNY"], "enemies": [
+      { "generalId": "cao-zhang", "era": "216–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "li-dian", "era": "200–216" }, { "generalId": "man-chong", "era": "200–242" } ] },
+    { "stageId": "theme-ambush-bowang", "weathers": ["SUNNY", "WINDY", "FOG"], "enemies": [
+      { "generalId": "zhao-yun", "era": "192–229" }, { "generalId": "guan-yu", "era": "184–219" }, { "generalId": "zhang-fei", "era": "184–221" }, { "generalId": "huang-zhong", "era": "208–220" }, { "generalId": "wei-yan", "era": "211–234" } ] }
+  ]
+}

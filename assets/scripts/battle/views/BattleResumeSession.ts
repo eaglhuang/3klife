@@ -72,7 +72,8 @@ function hasUnfinishedBattle(): boolean {
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
-        if (!battleResumeEnabled() || heldUnsaved()) return null;
+        // 落後的分頁不可動暫存：那是另一個分頁的
+        if (!battleResumeEnabled() || services().saveStaleTab || heldUnsaved()) return null;
         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;
@@ -90,6 +91,7 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
     return {
         check: async () => {
             pending = null;
+            if (battleResumeEnabled()) await services().checkStaleTab();
             // 上一場結好沒寫成功：先補寫，寫成了暫存自然當已結清掉
             await services().session.flushBattleClaim?.().catch(() => undefined);
             if (replayFailed) { replayFailed = false; return { kind: 'rejected', reason: 'mismatch' }; }
@@ -129,6 +131,12 @@ export class BattleResumeRecorder {
         if (!rematch) pending = null;
         this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
+        // 另一個分頁已有較新進度：不接手、不清暫存，回大廳看提示
+        if (services().saveStaleTab) {
+            this.refused = true;
+            this.eligible = false;
+            return;
+        }
         // 正常出征前大廳一定先問過；這時還有沒打完的場，代表本頁停在舊大廳
         if (!this.resuming && !rematch && hasUnfinishedBattle()) {
             this.refused = true;

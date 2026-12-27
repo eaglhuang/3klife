@@ -12,6 +12,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { lobbyActionLock, lockedActionToast } from '../../core/systems/OfficerFeatureUnlocks';
 import { PORTRAIT_GALLERY_PAGE_SIZE, PortraitGallery, PortraitGalleryItem } from './PortraitGallery';
 import { anyStatCapped, battleCapStarNote, powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export interface RecruitHallFlowView {
     texts: Record<string, string>;
@@ -30,6 +31,8 @@ export interface RecruitHallDeps {
     spendGold: (amount: number) => boolean;
     /** 入名冊並存檔（GameSession.addGenerals） */
     recruit: (general: GeneralConfig) => Promise<void>;
+    /** 翻譯函式（key, 繁中備援, 參數）；未傳則顯示繁中備援 */
+    text?: ZhTr;
 }
 
 export const RECRUIT_ROWS_PER_PAGE = PORTRAIT_GALLERY_PAGE_SIZE;
@@ -52,9 +55,9 @@ export function recruitHallAccess(officerTier: number, officerExp?: number): Rec
     return { allowed: false, message: lockedActionToast('招賢館', lock, officerExp) };
 }
 
-function statLine(g: GeneralConfig): string {
+function statLine(g: GeneralConfig, tr: ZhTr): string {
     const s = (key: LayeredStatKey): string => powerStatDisplay(g, key, undefined, 'star') ?? '0';
-    const line = `武${s('str')} 智${s('int')} 統${s('lea')} 政${s('pol')} 魅${s('cha')}`;
+    const line = tr('ui.recruit.hall.stat_line', '武{0} 智{1} 統{2} 政{3} 魅{4}', s('str'), s('int'), s('lea'), s('pol'), s('cha'));
     // detailMeta 是單行：超過上限標 *，說明接在行尾
     return anyStatCapped([g]) ? `${line}　${battleCapStarNote()}` : line;
 }
@@ -65,20 +68,25 @@ interface RecruitItem extends PortraitGalleryItem {
 
 export class RecruitHallController {
     private readonly _gallery: PortraitGallery<RecruitItem>;
-    private _notice = `每位 ${RECRUIT_GOLD_COST} 黃金，招募後直接進名冊，可出征、結緣、上陣。`;
+    private _notice = '';
 
     public constructor(private readonly _deps: RecruitHallDeps) {
+        this._notice = this._tr('ui.recruit.hall.intro', '每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。', String(RECRUIT_GOLD_COST));
         this._gallery = new PortraitGallery(() => {
             const owned = this._deps.ownedIds();
             return this._open().map((general) => ({
                 id: general.id,
                 name: general.name,
-                sub: owned.has(general.id) ? '已在名冊' : `${RECRUIT_GOLD_COST} 金`,
+                sub: owned.has(general.id) ? this._tr('ui.recruit.hall.owned', '已在名冊') : this._tr('ui.recruit.hall.cost_short', '{0} 金', String(RECRUIT_GOLD_COST)),
                 portraitKey: general.id,
                 tag: '',
                 general,
             }));
         });
+    }
+
+    private _tr(key: string, zhTW: string, ...args: string[]): string {
+        return this._deps.text ? this._deps.text(key, zhTW, ...args) : zhOnly(key, zhTW, ...args);
     }
 
     /** 可列出的候選：關押中的人不列（名冊裡已有的照舊列「已在名冊」） */
@@ -119,19 +127,19 @@ export class RecruitHallController {
         const general = this._gallery.selected()?.general;
         if (!general) return false;
         if (this._deps.heldIds?.().has(general.id)) {
-            this._notice = `${general.name} 正被關押，不能招募`;
+            this._notice = this._tr('ui.recruit.hall.notice_held', '{0} 正被關押，不能招募', general.name);
             return false;
         }
         if (this._deps.ownedIds().has(general.id)) {
-            this._notice = `${general.name} 已在名冊`;
+            this._notice = this._tr('ui.recruit.hall.notice_owned', '{0} 已在名冊', general.name);
             return false;
         }
         if (!this._deps.spendGold(RECRUIT_GOLD_COST)) {
-            this._notice = `黃金不足，招募 ${general.name} 需要 ${RECRUIT_GOLD_COST}`;
+            this._notice = this._tr('ui.recruit.hall.notice_no_gold', '黃金不足，招募 {0} 需要 {1}', general.name, String(RECRUIT_GOLD_COST));
             return false;
         }
         await this._deps.recruit(general);
-        this._notice = `${general.name} 加入麾下！`;
+        this._notice = this._tr('ui.recruit.hall.notice_joined', '{0} 加入麾下！', general.name);
         return true;
     }
 
@@ -142,10 +150,10 @@ export class RecruitHallController {
         const general = this._gallery.selected()?.general ?? null;
         const has = !!general && owned.has(general.id);
         const all = this._open();
-        view.texts.goldLabel = `黃金 ${gold}　名將 ${all.length} 位（已招 ${all.filter((g) => owned.has(g.id)).length}）`;
+        view.texts.goldLabel = this._tr('ui.recruit.hall.gold_label', '黃金 {0}　名將 {1} 位（已招 {2}）', String(gold), String(all.length), String(all.filter((g) => owned.has(g.id)).length));
         view.texts.detailName = general?.name ?? '';
-        view.texts.detailMeta = general ? statLine(general) : '';
-        view.texts.btnRecruitLabel = has ? '已在名冊' : `招募（${RECRUIT_GOLD_COST} 金）`;
+        view.texts.detailMeta = general ? statLine(general, (k, z, ...a) => this._tr(k, z, ...a)) : '';
+        view.texts.btnRecruitLabel = has ? this._tr('ui.recruit.hall.owned', '已在名冊') : this._tr('ui.recruit.hall.btn_recruit', '招募（{0} 金）', String(RECRUIT_GOLD_COST));
         view.texts.noticeLabel = this._notice;
         view.enabled.btnRecruit = !!general && !has && gold >= RECRUIT_GOLD_COST;
         return view;

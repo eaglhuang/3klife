@@ -47,6 +47,13 @@ async function art(node: Node | null | undefined, id: string | null, borrow: typ
     if (node.isValid && artRequests.get(node) === (id ?? '')) showContainedArt(node, frame);
 }
 
+/** 關店：還掉大立繪（節點只是隱藏、不會銷毀）；下次開店照常重借 */
+export function releaseDestinyShopArt(binder: UITemplateBinder): void {
+    const node = binder.getNode('DshopArt') ?? null;
+    if (!node) return;
+    void art(node, null, borrowGeneralPortrait);
+}
+
 export async function dressDestinyShopPortrait(binder: UITemplateBinder, shop: DestinyShopController): Promise<void> {
     const get = (name: string): Node | null => binder.getNode(name) ?? null;
     const portrait = get('DshopArt');

@@ -12,7 +12,7 @@ import {
 } from './GeneralDetailOverviewMapper';
 import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
 import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
-import { syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
+import { dropGearPageSkin, syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
 import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
@@ -208,6 +208,7 @@ export class GeneralDetailComposite extends CompositePanel {
 
     public hide(): void {
         closeGeneralDetailPortraitScreen();
+        dropGearPageSkin(this.node);
         this.node.active = false;
     }
 
@@ -247,6 +248,7 @@ export class GeneralDetailComposite extends CompositePanel {
 
     protected onDestroy(): void {
         closeGeneralDetailPortraitScreen();
+        dropGearPageSkin(this.node);
         this._backHandle?.destroy();
         this._backHandle = null;
         if ((this.node as Node & { isValid?: boolean }).isValid) {
@@ -341,7 +343,7 @@ export class GeneralDetailComposite extends CompositePanel {
         if (!this.isValid) return;
         this._syncDs3TabVisualState();
         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
-        syncGearPageSkin(this.node, tab);
+        if (this.node.active) syncGearPageSkin(this.node, tab); // 切頁途中關掉就不要再借圖
         this._syncLineageEntry();
         this.onDs3TabSwitched?.(tab);
     }

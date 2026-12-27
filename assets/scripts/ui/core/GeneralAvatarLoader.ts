@@ -6,6 +6,7 @@
 import { Rect, Size, SpriteFrame } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+import { familyChildLookPaths } from '../../core/systems/ChildLook';
 import {
     GENERAL_ART_PATHS_JSON,
     avatarCandidates,
@@ -241,7 +242,20 @@ export async function loadSharedAncestorIcon(id: string): Promise<SpriteFrame | 
 /** 立繪：依標準路徑規則。 */
 export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<SpriteFrame | null> {
     await ensureGeneralArtConfig();
-    return firstLoadable(portraitCandidates(idOrPortraitKey));
+    return firstLoadable(agedPortraitCandidates(idOrPortraitKey));
+}
+
+/** 家裡的孩子先試當前年齡的樣子，缺圖照原本的立繪；名冊還讀不到也照原本的 */
+function agedPortraitCandidates(idOrPortraitKey: string): string[] {
+    const plain = portraitCandidates(idOrPortraitKey);
+    try {
+        const session = services().session;
+        const id = generalIdFromKey(idOrPortraitKey);
+        const aged = familyChildLookPaths(id, session.roster, session.familyHost.service.get(id)?.kind);
+        return aged.length ? [...aged, ...plain] : plain;
+    } catch {
+        return plain;
+    }
 }
 
 export interface BorrowedPortrait { frame: SpriteFrame; release: () => void }
@@ -250,7 +264,7 @@ export interface BorrowedPortrait { frame: SpriteFrame; release: () => void }
 export async function borrowGeneralPortrait(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
     await ensureGeneralArtConfig();
     const res = services().resource;
-    for (const path of portraitCandidates(idOrPortraitKey)) {
+    for (const path of agedPortraitCandidates(idOrPortraitKey)) {
         const frame = await res.loadSpriteFrame(path).catch(() => null);
         if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
     }

@@ -108,12 +108,12 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
         this._set(this._lStatus, formatStatus(cfg.status));
         const lifecycle = cfg.age !== undefined ? describeLifecycle(cfg) : null;
         this._set(this._lLifespan, life && lifecycle ? `${life.lifespanText}　${lifecycle.remainingText}` : this.t('ui.general.basics.lifespan_locked'));
-        this._setOptional(this._lLifespanTitle, life?.overLifespan ? '壽命 · 已超過天年' : '壽命');
+        this._setOptional(this._lLifespanTitle, life?.overLifespan ? tr('ui.general.basics.lifespan_over', '壽命 · 已超過天年') : tr('ui.general.basics.lifespan_title', '壽命'));
         this._applyMeter(this._lifespanFill, life ? life.ratio : 0, life ? life.color : null);
 
         const vit = cfg.vitality !== undefined && cfg.maxVitality !== undefined ? describeVitality(cfg) : null;
         this._set(this._lVitality, vit ? vit.text : this.t('ui.general.basics.unlocked'));
-        this._setOptional(this._lVitalityTitle, vit ? vit.titleText : '精力');
+        this._setOptional(this._lVitalityTitle, vit ? vit.titleText : tr('ui.general.basics.vitality_title', '精力'));
         this._applyMeter(this._vitalityFill, vit ? vit.ratio : 0, vit ? vit.color : null);
         this._applyMentorLines(cfg);
         this._set(this._lSource, appendDeathLegacyHint(mask(cfg.source, this.t('ui.general.basics.source_unlisted')), cfg.status));

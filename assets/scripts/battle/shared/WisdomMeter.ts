@@ -7,9 +7,13 @@
  * 戰場顯示：每回合在戰鬥紀錄列出「智謀 N/100」，觸發時另列一行（PROG-2-1577）。
  */
 import type { Faction } from '../../core/config/Constants';
+import type { LineTranslate } from '../../core/systems/LineTranslate';
 import { castMorale, MoraleCarrier } from './Morale';
 
 export const WISDOM_METER_MAX = 100;
+
+/** 不傳翻譯器時輸出繁中原文（與原本的字串相同） */
+const identityLine: LineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
 export const WISDOM_METER_GAIN_RATIO = 0.5;
 /** 智謀滿格時全軍士氣加成（暫定，PROG-2-1574） */
 export const WISDOM_SURGE_MORALE = 20;
@@ -40,8 +44,8 @@ export function applyWisdomSurge(units: Iterable<MoraleCarrier & { isDead(): boo
 }
 
 /** 回合紀錄用的智謀能量文字，例如「智謀 45/100」 */
-export function wisdomMeterText(meter: number): string {
-    return `智謀 ${Math.floor(Math.max(0, Math.min(WISDOM_METER_MAX, meter)))}/${WISDOM_METER_MAX}`;
+export function wisdomMeterText(meter: number, tr: LineTranslate = identityLine): string {
+    return tr('battle.strategist.wisdom_meter', '智謀 {0}/{1}', Math.floor(Math.max(0, Math.min(WISDOM_METER_MAX, meter))), WISDOM_METER_MAX);
 }
 
 /** 膠囊條右側的數值文字，例如「45/100」（名稱「智謀」走 i18n，不含在這裡） */

@@ -16,6 +16,11 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
+
+/** 查翻譯；多語系還沒就緒時退回繁中備援 */
+const zhTr = (key: string, fallback: string): string => {
+    try { return services().i18n.tr(key, fallback); } catch { return fallback; }
+};
 import { OVERVIEW_CONTENT_CONTRACT_REF, resolveOverviewBindPathForTarget } from './GeneralDetailOverviewBindPathPolicy';
 import {
     applyOverviewAwakeningProgress,
@@ -38,6 +43,16 @@ const CORE_STAT_KEY_COLORS = {
 const ROLE_BULLET_COLOR = new Color(63, 106, 98, 255);
 const TRAIT_BULLET_COLOR = new Color(212, 175, 55, 255);
 const LIST_TEXT_COLOR = new Color(232, 228, 220, 255);
+
+/** 核心五維縮寫標籤的翻譯鍵（與既有鍵同字，沿用其譯文） */
+const STAT_LABEL_KEY: Record<string, string> = {
+    str: 'ui.academy.ux.stat_short.str',
+    lea: 'ui.academy.ux.stat_short.lea',
+    cha: 'ui.academy.ux.stat_short.cha',
+    int: 'ui.academy.ux.stat_short.int',
+    pol: 'ui.academy.ux.stat_short.pol',
+    luk: 'ui.general.overview.stat.luk',
+};
 
 const CORE_STAT_ITEMS = [
     {
@@ -173,18 +188,18 @@ export class GeneralDetailOverviewChild extends ChildPanelBase {
         for (const item of CORE_STAT_ITEMS) {
             const stat = state.dualLayerStats[item.key];
             const talentValue = stat?.talent?.base ?? stat?.talent?.current ?? null;
-            this._setLabelTextAndColor(item.keyPath, item.label, CORE_STAT_KEY_COLORS[item.key]);
+            this._setLabelTextAndColor(item.keyPath, zhTr(STAT_LABEL_KEY[item.key], item.label), CORE_STAT_KEY_COLORS[item.key]);
             this._setLabelTextAndColor(item.valuePath, this._formatNumber(talentValue), CORE_STAT_VALUE_COLOR);
         }
 
         this._applyBulletList(
-            this._splitSummaryLines(state.roleValue, '定位未定'),
+            this._splitSummaryLines(state.roleValue, zhTr('ui.general.overview.roleSummary.pending', '定位未定')),
             ROLE_LINE_PATHS,
             ROLE_BULLET_COLOR,
         );
 
         this._applyBulletList(
-            this._splitSummaryLines(state.traitValue, '氣質描述待補'),
+            this._splitSummaryLines(state.traitValue, zhTr('ui.general.overview.trait.pending', '氣質描述待補')),
             TRAIT_LINE_PATHS,
             TRAIT_BULLET_COLOR,
         );

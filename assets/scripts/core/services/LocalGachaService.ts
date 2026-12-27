@@ -212,7 +212,7 @@ export class LocalGachaService {
 
     /** 開發開關：餘額不足時自動補款。正式流程預設關閉。 */
     public isDevAutoTopUpEnabled(): boolean {
-        return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true';
+        try { return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true'; } catch { return false; }
     }
 
     /** 開發用自動補款開著時，餘額不夠 cost 就補到夠並回 true（共通 API 路徑的抽卡報價用，與舊路徑同一套補款規則） */
@@ -222,7 +222,7 @@ export class LocalGachaService {
     }
 
     public setDevAutoTopUpEnabled(enabled: boolean): void {
-        sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false');
+        try { sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
     }
 
     public getWalletSnapshot(): LocalGachaWalletSnapshot {
@@ -613,7 +613,8 @@ export class LocalGachaService {
     }
 
     private _loadSinglePlayerModeEnabled(): boolean {
-        const stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY);
+        let stored: string | null = null;
+        try { stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY); } catch { /* 讀不到照預設 */ }
         if (stored === 'false') {
             return false;
         }
@@ -624,7 +625,7 @@ export class LocalGachaService {
     }
 
     private _persistSinglePlayerModeEnabled(): void {
-        sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false');
+        try { sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
     }
 
     /** 限定池：時間窗外不能抽；貨幣不被限定池接受（例如銅錢符）時也不能抽。 */

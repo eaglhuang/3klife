@@ -1,4 +1,5 @@
 // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
+import { playerErrorText } from './PlayerErrorText';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { Button, Color, Graphics, Label, Node, Rect, Sprite, SpriteFrame, UIOpacity, UITransform, Widget, tween } from 'cc';
 import { fullScreenPanelScale } from './GachaFullScreenPanel';
@@ -1116,7 +1117,7 @@ export class GachaFlowCoordinator {
     private _emitError(error: unknown, fallbackMessage: string): void {
         const message = this._options.formatError
             ? this._options.formatError(error, fallbackMessage)
-            : (error instanceof Error ? error.message : fallbackMessage);
+            : playerErrorText(error, fallbackMessage);
         this._options.onShowError(message);
     }
 }

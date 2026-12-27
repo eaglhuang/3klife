@@ -203,10 +203,10 @@ export class SyncManager {
     }
 
     private initDeviceId(): void {
-        this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? '';
+        try { this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? ''; } catch { this.deviceId = ''; }
         if (!this.deviceId) {
             this.deviceId = `DEV_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-            sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId);
+            try { sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId); } catch { /* 存不了就只用這次的 */ }
         }
     }
 
@@ -270,7 +270,8 @@ export class SyncManager {
     }
 
     private loadLegacyActions(): ActionRecord[] {
-        const stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY);
+        let stored: string | null = null;
+        try { stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY); } catch { /* 讀不到當作沒有舊紀錄 */ }
         if (!stored) {
             return [];
         }

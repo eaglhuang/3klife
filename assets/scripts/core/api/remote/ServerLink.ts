@@ -155,14 +155,16 @@ export class ServerLink {
             ...(_opts.newDeviceId ? { newDeviceId: _opts.newDeviceId } : {}),
         });
         this.seedPool = new SeedPool(readJson<SeedPoolSnapshot>(_opts.storage, SERVER_LINK_KEYS.seedPool) ?? undefined);
-        const rev = Number(_opts.storage.getItem(SERVER_LINK_KEYS.baseRev) ?? '');
-        this._state = { baseRev: _opts.storage.getItem(SERVER_LINK_KEYS.baseRev) !== null && Number.isInteger(rev) ? rev : null };
+        let held: string | null = null;
+        try { held = _opts.storage.getItem(SERVER_LINK_KEYS.baseRev); } catch { /* 讀不到當作沒有 */ }
+        const rev = Number(held ?? '');
+        this._state = { baseRev: held !== null && Number.isInteger(rev) ? rev : null };
     }
 
     /** 種子池有變動（本機用掉或領到新批）後存回本機儲存；本機 adapter 取種子後也要呼叫 */
     public saveSeedPool(): void {
         if (this._opts.blocked?.()) return;
-        this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot()));
+        try { this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot())); } catch { /* 存不了下次重取 */ }
     }
 
     /**
@@ -242,7 +244,7 @@ export class ServerLink {
         }
         if (seedsRefilled.length > 0) this.saveSeedPool();
         const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
-        if (this._state.baseRev !== null && !this._opts.blocked?.()) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
+        if (this._state.baseRev !== null && !this._opts.blocked?.()) try { this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev)); } catch { /* 存不了下次重取 */ }
         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };
     }
 }
