@@ -167,13 +167,16 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         assert.equals(0, session.pendingSeasonStories().length);
     }));
 
-    suite.test('祖茂小卡：寫名字的暫代像；台詞鍵沒字就不顯示；看過紀錄劇本存在', async () => {
-        const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh);
+    suite.test('祖茂小卡：寫名字的暫代像；台詞沒譯文用定稿原文、沒字就不顯示；看過紀錄劇本存在', async () => {
+        const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh)!;
         assert.equals('祖茂', plain.standInName);
         assert.equals('', plain.generalId);
-        assert.equals(FIRST_YEAR_ZUMAO_CARD.bodyZh, plain.line);
-        const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.endsWith('line1') ? '台詞' : zh));
+        assert.equals([FIRST_YEAR_ZUMAO_CARD.bodyZh, ...FIRST_YEAR_ZUMAO_CARD.lineZh].join('\n'), plain.line);
+        const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.includes('.line') ? (key.endsWith('line1') ? '台詞' : '') : zh))!;
         assert.equals(`${FIRST_YEAR_ZUMAO_CARD.bodyZh}\n台詞`, said.line);
+        // 定稿原文與翻譯申請逐字相同
+        const requests = JSON.parse(readFileSync(join(__dirname, '../i18n-requests/PROG-winter-raid-1228b.json'), 'utf8')).requests;
+        FIRST_YEAR_ZUMAO_CARD.lineKeys.forEach((key, i) => assert.equals(FIRST_YEAR_ZUMAO_CARD.lineZh[i], requests.find((r: any) => r.key === key).zhTW));
         assert.isTrue(readJson('story-config').stories.some((s: any) => s.id === seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)));
         assert.isFalse((readJson('generals') as any[]).some((g) => g.name === '祖茂'));
     });
