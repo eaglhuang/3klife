@@ -1,0 +1,420 @@
+diff --git a/assets/scripts/battle/views/BattleResumeSession.ts b/assets/scripts/battle/views/BattleResumeSession.ts
+index d17223c2a..8f403b1bb 100644
+--- a/assets/scripts/battle/views/BattleResumeSession.ts
++++ b/assets/scripts/battle/views/BattleResumeSession.ts
+@@ -53,15 +53,26 @@ function storedSaveKey(): string {
+     return currentBattleSaveKey(leadIdOf(held?.entry), held?.setup?.extra?.support);
+ }
+ 
++/**
++ * 暫存那一場已在記憶體結好、但還沒寫進檔：記憶體已是打完後的進度，指紋一定不合。
++ * 這時不可比指紋、不可丟；寫成功會變「已結算」清掉，關頁重開則回到打之前、照常接回。
++ */
++function heldUnsaved(): boolean {
++    const session = services().session;
++    if (!battleResumeEnabled() || !session.battleClaimUnsaved) return false;
++    try { return JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.battleId === session.lastBattleClaimId; } catch { return false; }
++}
++
+ /** 本機有沒有一場還沒打完、可以接的暫存（和大廳詢問同一套判斷） */
+ function hasUnfinishedBattle(): boolean {
++    if (heldUnsaved()) return true; // 開新戰會蓋掉唯一的備份
+     return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId).status === 'ok';
+ }
+ 
+ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
+     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
+         const storage = firstSightStorage();
+-        if (!battleResumeEnabled()) return null;
++        if (!battleResumeEnabled() || heldUnsaved()) return null;
+         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
+         if (read.status === 'none') return null;
+         if (read.status === 'ok') return read.snapshot;
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 911bdbc94..160431c73 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -43,6 +43,7 @@ import { ensureBattleUiFeedbackLoaded, getBattleUiFeedback, isPlateFadeTask, pla
+ import { overrideFloatTextStyle } from '../../core/systems/FloatTextStyle';
+ import { blockFloatText, shieldHitFeedback, type DamageBlockReason } from '../shared/BlockFeedback';
+ import { battleTr as hlTranslate } from '../../core/managers/BattleTr';
++import { BATTLE_STUCK_MS, watchBattleSettlement } from '../../ui/components/BattleStuckNotice';
+ import { formatAllyAidSettleLine } from '../shared/AllyAidSettleLines';
+ import { battleGeneralDisplayName, battleUnitLabel, tileBuffRuleLabel, troopCounterLineLabel, vitalityBlockedLineLabel } from '../shared/BattleLogLabel';
+ import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
+@@ -2907,7 +2908,8 @@ export class BattleUIBridge {
+         if (!landed) this._openReplayNotice('timeout');
+         resolve(landed);
+       };
+-      const timer = setTimeout(() => finish(false), this.replayWaitMs);
++      // 結算還沒回來就一直等（超過時限由擋畫面提示接手）；只有寫不進去才回失敗
++      const timer = setTimeout(() => { if (!session.battleSettling) finish(false); }, this.replayWaitMs);
+       // 等結算跑完還不算：要確定寫進存檔，寫不進去就不可清暫存重開
+       void (landing ?? Promise.resolve()).then(() => session.flushBattleClaim?.()).then(() => finish(true), () => finish(false));
+     });
+@@ -2930,6 +2932,7 @@ export class BattleUIBridge {
+     return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
+   }
+   private _replayNotices = 0;
++  public stuckNoticeMs = BATTLE_STUCK_MS;
+ 
+   /**
+    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
+@@ -3026,6 +3029,7 @@ export class BattleUIBridge {
+     onRecording();
+     const landing = recording.then(() => undefined, () => undefined);
+     this._landing = landing;
++    watchBattleSettlement(recording, () => this.ctx.resultPopup?.node?.parent ?? this.ctx.resultPopup?.node ?? null, this.stuckNoticeMs);
+     void landing.then(() => { if (this._landing === landing) this._landing = null; });
+     if (holdAlly) settleAlly();
+     void recording.then((settlement) => {
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 049666167..6b78185ae 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -3269,7 +3269,8 @@ export class GameSession implements AcademyRecordPort {
+         const pending = this._pendingAlly;
+         if (!pending) return null;
+         this._pendingAlly = null;
+-        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}`;
++        // 歷史有上限，長度會停住：尾碼讓每場編號不同（去重才不會誤殺下一場）
++        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}-${Date.now().toString(36)}`;
+         const committed = this.commitAllyAid(battleId, pending.nationId, pending.generalId, pending.generalName, pending.nationTroops);
+         if (!committed.ok) return null;
+         return { generalName: pending.generalName, nationName: nationDef(pending.nationId)?.name ?? pending.nationId, troop: pending.troop, ref: { battleId, nationId: pending.nationId, generalId: pending.generalId, ...(enemyNationId ? { enemyNationId } : {}) } };
+@@ -5454,6 +5455,12 @@ export class GameSession implements AcademyRecordPort {
+         this._startingTalisman = null;
+         this._lastBattleClaimId = null;
+         this._savedClaimId = null;
++        // 開新局：上一局沒結完的戰鬥不再壓存檔
++        this._dropSaveHold();
++        this._dropBattles();
++        this._saveHoldSeq += 1;
++        this._saveWanted = false;
++        this._settling = null;
+         this._firstYearRework = false;
+         this._governance = [];
+         this._autoGovernance = false;
+@@ -11426,7 +11433,11 @@ export class GameSession implements AcademyRecordPort {
+         const id = options.battleClaimId;
+         if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
+         const before = this._saveHoldSeq;
++        const epoch = this._battleEpoch;
++        this._battlesInFlight += 1;
+         const running = this._recordBattle(deployedIds, result, options);
++        const landed = (): void => { if (epoch === this._battleEpoch) this._battlesInFlight -= 1; };
++        void running.then(landed, landed);
+         // _recordBattle 在第一個 await 前就決定要不要壓存檔；序號有變＝這次呼叫真的開始結算
+         const hold = this._saveHoldSeq;
+         if (id && hold !== before) this._settling = { id, done: running };
+@@ -11446,6 +11457,10 @@ export class GameSession implements AcademyRecordPort {
+     /** 第幾次壓存檔；放行只認自己那一次，逾時後才回來的舊結算不能解掉下一場的 */
+     private _saveHoldSeq = 0;
+     private _settling: { id: string; done: Promise<unknown> } | null = null;
++    private _battlesInFlight = 0;
++    private _battleEpoch = 0;
++    /** 有一場結算還沒回來（含寫檔中）：這時不可離開、不可讓玩家帶著「存不了檔」繼續玩 */
++    public get battleSettling(): boolean { return this._battlesInFlight > 0; }
+     /**
+      * 結算超過這麼久（毫秒）就提示「存檔中」。不放行：半套一旦落盤，重開後不是漏獎就是重複入帳；
+      * 一直不存，關掉後回到打完前，暫存還在、整場重結一次。
+@@ -11489,6 +11504,8 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     private _dropBattles(): void {
++        this._battleEpoch += 1;
++        this._battlesInFlight = 0;
+         this._openBattles.forEach((timer) => clearTimeout(timer));
+         this._openBattles.clear();
+     }
+diff --git a/assets/scripts/core/managers/SceneManager.ts b/assets/scripts/core/managers/SceneManager.ts
+index 951b8c428..7eda3ba1c 100644
+--- a/assets/scripts/core/managers/SceneManager.ts
++++ b/assets/scripts/core/managers/SceneManager.ts
+@@ -7,6 +7,8 @@ import { tapGuard } from '../systems/TapGuardCore';
+ import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
+ 
+ export class SceneManager {
++    /** 由 ServiceLoader 掛上 */
++    public canLeave: (() => boolean) | null = null;
+     private targetScene: string = "";
+     private sceneData: any = null;
+     private beforeSwitchListeners: Array<(targetSceneName: string) => void> = [];
+@@ -28,6 +30,8 @@ export class SceneManager {
+      * 呼叫此函式將進入共用的輕量中繼場景（LoadingScene），藉此安全釋放前場景記憶體
+      */
+     public switchScene(targetSceneName: string, data?: any): void {
++        // 戰果還沒記好：任何離場路徑都不放行（擋住畫面的提示由結算端開）
++        if (this.canLeave && !this.canLeave()) { console.warn('[SceneManager] 戰果還沒記好，不切換場景'); return; }
+         this.targetScene = targetSceneName;
+         this.sceneData = data;
+         this.boardRenderer = null; // 場景切換時清除舊場景的 boardRenderer 參照
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index f45ef8b81..53d940529 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -137,7 +137,7 @@ export class ServiceLoader {
+     public readonly effect = new EffectSystem();
+     public readonly buff = new BuffSystem();
+     public readonly battle = new BattleSystem();
+-    public readonly scene = new SceneManager();
++    public readonly scene: SceneManager = Object.assign(new SceneManager(), { canLeave: (): boolean => !this.session.battleSettling });
+     public readonly game = new GameManager();
+     /** 長局主迴圈：季度推進、武將增齡、玩家存檔（PROG-2-0021） */
+     public readonly session = new GameSession();
+diff --git a/assets/scripts/ui/components/BattleStuckNotice.ts b/assets/scripts/ui/components/BattleStuckNotice.ts
+new file mode 100644
+index 000000000..7609e2c7c
+--- /dev/null
++++ b/assets/scripts/ui/components/BattleStuckNotice.ts
+@@ -0,0 +1,29 @@
++/** 戰果結算超過時限還沒回來：蓋一層沒有按鈕的提示擋住畫面，只能重開遊戲（暫存留著可接回） */
++import type { Node } from 'cc';
++import { battleTr } from '../../core/managers/BattleTr';
++import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
++import { showConfirmModal } from './ConfirmModal';
++import { confirmModalNodeName } from './ConfirmModalLogic';
++
++export const BATTLE_STUCK_MS = 20000;
++const KEY = 'battle.settle-stuck';
++
++export function watchBattleSettlement(settling: Promise<unknown>, host: () => Node | null, ms: number = BATTLE_STUCK_MS, show: typeof showConfirmModal = showConfirmModal): void {
++    if (!battleResumeEnabled()) return;
++    let shown: Node | null = null;
++    const timer = setTimeout(() => {
++        const parent = host();
++        if (!parent?.isValid) return;
++        show(parent, {
++            touch: true,
++            key: KEY,
++            title: battleTr('ui.save', '儲存'),
++            body: battleTr('ui.battle_resume.stuck', '戰果還沒記好，請重新開啟遊戲，這一場可以接著打。'),
++            buttons: [],
++        });
++        shown = parent;
++    }, ms);
++    // 後來回來了：收掉提示，照常繼續
++    const done = (): void => { clearTimeout(timer); shown?.getChildByName(confirmModalNodeName(KEY))?.destroy(); };
++    void settling.then(done, done);
++}
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index c46ece48d..360e1f062 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -1119,6 +1119,7 @@ export class ResultPopupComposite extends CompositePanel {
+         this._applyDetailToggle();
+         this._applyAmiCard();
+         this._applyReplayVisibility();
++        this._backRefused = false; // 每一場結算窗重新算
+         // 點暗幕不關閉結算窗：戰鬥已結束、棋盤不能再操作，關掉後玩家沒有任何出口會卡在戰場（PROG-2-9307）。
+         // 只能從「返回大廳」或「再戰一次」離開；暗幕只負責擋住底下的點擊。
+         const overlay = binder.getNode('Overlay');
+@@ -1153,6 +1154,7 @@ export class ResultPopupComposite extends CompositePanel {
+ 
+     private _onClickReplay(): void {
+         this._afterReplayGate(() => {
++            this._backRefused = false;
+             this.hide();
+             this.node.emit('replay');
+         });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 95ef84436..ca671d51b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,3 +1,4 @@
++import { watchBattleSettlement } from '../components/BattleStuckNotice';
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+ import { outingCandidates } from '../../core/outing/OutingCandidates';
+ import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+@@ -2410,7 +2411,9 @@ export class LobbyScene extends Component {
+         }, FIELD_AUTO_BATTLE_JOURNAL[kind], pgId ? [pgId] : []);
+         const details: string[] = [];
+         if (pgId) {
+-            const settlement = await session.recordBattle([pgId], resolution.result, { stageId: encounter.id, offBoard: true });
++            const recording = session.recordBattle([pgId], resolution.result, { stageId: encounter.id, offBoard: true });
++            watchBattleSettlement(recording, () => this.node?.isValid ? this.node : null);
++            const settlement = await recording;
+             const entry = settlement.entries[0];
+             if (entry) details.push(`${player?.name ?? pgId} 精力 ${entry.vitalityBefore}→${entry.vitalityAfter}，功勳 +${entry.meritGained}${entry.epGained > 0 ? `，EP +${entry.epGained}` : ''}`);
+             details.push(...settlement.awakenings.flatMap(factorAwakeningLines));
+diff --git a/i18n-requests/v65-resume-stuck.json b/i18n-requests/v65-resume-stuck.json
+new file mode 100644
+index 000000000..aef1ce289
+--- /dev/null
++++ b/i18n-requests/v65-resume-stuck.json
+@@ -0,0 +1,12 @@
++{
++  "task": "v65-resume-stuck",
++  "requests": [
++    {
++      "key": "ui.battle_resume.stuck",
++      "zhTW": "戰果還沒記好，請重新開啟遊戲，這一場可以接著打。",
++      "screen": "battle",
++      "maxWidth": 40,
++      "note": "Blocking notice with no buttons when saving the battle result hangs; calm, plain."
++    }
++  ]
++}
+diff --git a/tests/BattleClaimDurable.test.ts b/tests/BattleClaimDurable.test.ts
+index 849a1c36c..829a44cdd 100644
+--- a/tests/BattleClaimDurable.test.ts
++++ b/tests/BattleClaimDurable.test.ts
+@@ -20,6 +20,38 @@ function make() {
+     return { session, disk, state };
+ }
+ 
++const resumeSnapshot = (battleId: string, saveKey: string): unknown => ({ v: BATTLE_RESUME_VERSION, battleId, ruleVer: RULE_VER, savedAt: Date.now(), saveKey, entry: {}, setup: { rng: 1, rewardSeed: 9, digest: 'x' }, ops: [], digest: 'x', turn: 1 });
++
++/** 用全域 session（大廳判斷看的那一份），結束時還原 */
++async function withDisk(run: (session: any, data: Map<string, string>, disk: unknown[], state: { fail: boolean }) => Promise<void>): Promise<void> {
++    setBattleResumeOverride(true);
++    const g = globalThis as { localStorage?: unknown };
++    const had = Object.getOwnPropertyDescriptor(g, 'localStorage');
++    const data = new Map<string, string>();
++    Object.defineProperty(g, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
++    services().initialize();
++    const session = services().session as any;
++    const previous = { save: session._save, api: session._rewardApi, auto: session._autoSave };
++    const original = JSON.parse(JSON.stringify(session.createSnapshot()));
++    const disk: unknown[] = [];
++    const state = { fail: false };
++    try {
++        session.setSaveService({ load: async () => null, save: async (snap: unknown) => { if (state.fail) throw new Error('寫檔失敗'); disk.push(snap); } });
++        session.setRewardApi({ cmd: async () => ({ ok: true, result: {} }) });
++        session.setAutoSave(true);
++        await run(session, data, disk, state);
++    } finally {
++        state.fail = false;
++        session.setAutoSave(false);
++        await session.applySnapshot(original);
++        session._save = previous.save;
++        session._rewardApi = previous.api;
++        session.setAutoSave(previous.auto);
++        setBattleResumeOverride(null);
++        if (had) Object.defineProperty(g, 'localStorage', had); else delete g.localStorage;
++    }
++}
++
+ export function createBattleClaimDurableSuite(): TestSuite {
+     const suite = new TestSuite('BattleClaimDurable 入帳落盤才算結');
+ 
+@@ -162,5 +194,119 @@ export function createBattleClaimDurableSuite(): TestSuite {
+         } finally { setBattleResumeOverride(null); }
+     });
+ 
++    suite.test('逾時後才回來的舊結算，不解掉下一場的壓制', async () => {
++        setBattleResumeOverride(true);
++        try {
++            const { session, disk } = make();
++            const gates: (() => void)[] = [];
++            let open = false;
++            session.setRewardApi({ cmd: () => new Promise((resolve) => {
++                const answer = (): void => resolve({ ok: true, result: {} });
++                if (open) answer(); else gates.push(answer);
++            }) } as never);
++            const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
++            const old = session.recordBattle([], 'player-win', { battleClaimId: 'old' }).catch(() => undefined);
++            await tick();
++            const oldGates = gates.splice(0);
++            assert.isTrue(oldGates.length > 0, '舊的那一場卡在領獎');
++            await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
++            void session.recordBattle([], 'player-win', { battleClaimId: 'new' }).catch(() => undefined);
++            await tick();
++            const before = disk.length;
++            open = true; // 舊場之後的命令直接回；新場那一筆仍卡著
++            oldGates.forEach((answer) => answer());
++            await old;
++            await session.save();
++            assert.equals(before, disk.length, '新的那一場還沒結完，仍不落盤');
++            assert.isTrue(session.battleSettling);
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('開新局：上一局沒結完的結算不再壓存檔', async () => {
++        setBattleResumeOverride(true);
++        try {
++            const { session, disk } = make();
++            session.setRewardApi({ cmd: () => new Promise(() => undefined) } as never);
++            void session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
++            assert.isTrue(session.battleSettling);
++            session.startNewGame(3);
++            assert.isFalse(session.battleSettling);
++            const before = disk.length;
++            await session.save();
++            assert.equals(before + 1, disk.length);
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    suite.test('結算沒回來：返回不放行、不能切場景，超過時限開擋畫面提示；回來就收掉', async () => {
++        setBattleResumeOverride(true);
++        try {
++            const { ResultPopupComposite } = require('../assets/scripts/ui/components/ResultPopupComposite');
++            const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
++            const { watchBattleSettlement } = require('../assets/scripts/ui/components/BattleStuckNotice');
++            services().initialize();
++            const session = services().session as any;
++            session._battlesInFlight = 1;
++            try {
++                const bridge: any = Object.create(BattleUIBridge.prototype);
++                bridge._landing = new Promise(() => undefined);
++                bridge.replayWaitMs = 10;
++                bridge._openReplayNotice = () => () => undefined;
++                const log: string[] = [];
++                const popup: any = Object.create(ResultPopupComposite.prototype);
++                popup.node = { isValid: true, emit: (e: string) => log.push(e) };
++                popup.hide = () => undefined;
++                popup.replayGate = () => bridge.replayGate();
++                popup._onClickBack();
++                await new Promise((r) => setTimeout(r, 40));
++                popup._onClickBack();
++                popup._onClickReplay();
++                assert.equals('', log.join(), '再按也不放行');
++                assert.isFalse(services().scene.canLeave!(), '直接切場景也擋');
++                services().scene.switchScene('LobbyScene');
++                assert.equals('', services().scene.getTargetScene().name === 'LobbyScene' ? '切了' : '');
++            } finally { session._battlesInFlight = 0; }
++
++            let finish: () => void = () => undefined;
++            const events: string[] = [];
++            const host = { isValid: true, getChildByName: () => ({ destroy: () => events.push('close') }) };
++            watchBattleSettlement(new Promise<void>((r) => { finish = r; }), () => host, 10, (_p: unknown, o: { buttons: unknown[] }) => { events.push(`open:${o.buttons.length}`); return null; });
++            await new Promise((r) => setTimeout(r, 40));
++            assert.equals('open:0', events.join(), '沒有按鈕可關');
++            finish();
++            await new Promise((r) => setTimeout(r, 0));
++            assert.equals('open:0,close', events.join());
++        } finally { setBattleResumeOverride(null); }
++    });
++
++    const changes: [string, (s: any) => void][] = [
++        ['打贏新關', () => undefined],
++        ['拿到新虎符', (s) => { s._tallyCards = { ...s._tallyCards, 'new-card': { templateId: 'x' } }; }],
++        ['虎符被收走', (s) => { s._tallyCards = {}; }],
++        ['裝備掉落或換裝', (s) => { s._inventoryRecords = [{ Inventory_ID: 'n', equippedBy: '', slotId: 'weapon', Gear_ID: 'loot' }]; }],
++        ['主將陣亡、主將位置換人', (s) => { s._leadGeneralId = 'other'; }],
++    ];
++    for (const [label, change] of changes) {
++        suite.test(`${label}＋寫檔失敗：回大廳不丟暫存；關頁重開接得回，不重複入帳`, () => withDisk(async (session, data, disk, state) => {
++            const before = JSON.parse(JSON.stringify(session.createSnapshot()));
++            const snapshot = resumeSnapshot('battle-9', currentBattleSaveKey(''));
++            data.set(BATTLE_RESUME_KEY, JSON.stringify(snapshot));
++            state.fail = true;
++            await session.recordBattle([], 'player-win', { battleClaimId: 'battle-9', stageId: 'stage-new' }).catch(() => undefined);
++            assert.isTrue(session.clearedStageIds.includes('stage-new'), '記憶體已是打完後');
++            change(session);
++            assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
++            assert.isTrue(!!data.get(BATTLE_RESUME_KEY), '暫存還在');
++            assert.equals(0, disk.length, '磁碟沒有半套');
++
++            await session.applySnapshot(before); // 關頁重開：記憶體回到打之前
++            state.fail = false;
++            assert.equals('ready', (await lobbyBattleResumeCore(() => undefined).check()).kind);
++            await session.recordBattle([], 'player-win', { battleClaimId: 'battle-9', stageId: 'stage-new' });
++            assert.equals(1, session.clearedStageIds.filter((id: string) => id === 'stage-new').length);
++            assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
++            assert.equals('', data.get(BATTLE_RESUME_KEY) ?? '', '寫成功才清');
++        }));
++    }
++
+     return suite;
+ }
