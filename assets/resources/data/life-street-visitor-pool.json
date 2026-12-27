@@ -4,7 +4,6 @@
   "ids": [
     "bao-san-niang",
     "bu-lian-shi",
-    "cai-yan",
     "cao-cao",
     "cao-hua",
     "cao-jie",
@@ -26,7 +25,6 @@
     "sun-lu-ban",
     "sun-lu-yu",
     "sun-quan",
-    "tang-ji",
     "xiahou-dun",
     "xiahou-hui",
     "xiahou-shi",
@@ -38,11 +36,9 @@
     "zhang-fei",
     "zhang-he",
     "zhang-liao",
-    "zhang-ning",
     "zhao-furen-wu",
     "zhen-ji",
     "zhou-yu",
-    "zhuge-liang",
-    "zou-shi"
+    "zhuge-liang"
   ]
 }
