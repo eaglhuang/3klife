@@ -393,6 +393,9 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     const totalText = textPair(root, 'Total', totalSize * s, [255, 190, 20], [95, 15, 45]);
     const captionSize = cfg.tier === 1 ? 20 : cfg.tier === 2 ? 23 : 27;
     const caption = textPair(root, 'TotalCaption', captionSize * s, [255, 235, 180], [150, 25, 40], [150, 25, 40]);
+    // 大字下的小字：教官帶來幾點
+    const mentorGain = input.mentorGain ?? 0;
+    const mentorLine = mentorGain > 0 ? textPair(root, 'MentorGain', 17 * s, [255, 255, 255], [20, 60, 130], [20, 60, 130]) : null;
     const banner = mk(root, 'Banner');
     banner.active = false;
     const ribbon = new Pen(banner.addComponent(Graphics), s);
@@ -430,6 +433,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     function relabel(): void {
         if (!alive) return;
         setText(caption, input.tr('ui.academy.mobile.burstTotal', '{0}總增益', input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? '')));
+        if (mentorLine) setText(mentorLine, input.tr('ui.academy.mobile.burstMentor', '教官 +{0}', mentorGain));
         setText(bannerText, input.tr('ui.academy.mobile.burstBanner', '大爆發'));
         for (const n of named) setText(n.view, n.text());
         // 橫拿：大字寫出能力名稱（分鏡「+42 武力」），直拿照示範只寫數字
@@ -681,6 +685,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
         totalText.root.active = total.visible;
         caption.root.active = total.visible;
         banner.active = total.banner > 0;
+        if (mentorLine) mentorLine.root.active = total.visible;
         if (total.visible) {
             const { x, y } = stage.total;
             if (cfg.tier === 3) {
@@ -695,6 +700,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
             totalText.root.setPosition(x * s, -y * s, 0);
             totalText.root.setScale(total.scale, total.scale, 1);
             caption.root.setPosition(x * s, -(y + totalSize * 0.63) * s, 0);
+            mentorLine?.root.setPosition(x * s, -Math.min(y + totalSize * 0.63 + (captionSize + 17) / 2 + 2, stage.hh - 12) * s, 0);
         }
         if (total.banner > 0) {
             banner.setPosition(0, -stage.bannerY * s, 0);

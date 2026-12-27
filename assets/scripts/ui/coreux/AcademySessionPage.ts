@@ -17,6 +17,7 @@ import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio,
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { academyMentorGainOf } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { services } from '../../core/managers/ServiceLoader';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
@@ -203,6 +204,8 @@ export function openAcademySessionPage(
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
         const split = splitLessonGain(pre.stat, total, pre.base, pre.mentors);
+        const fxNow = host.lastTrain?.() ?? null;
+        const mentorGain = fxNow && fxNow.stat === pre.stat && fxNow.gain === total ? academyMentorGainOf(fxNow) : null;
         settleBonus = Math.max(0, split.total - split.base);
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
@@ -214,6 +217,7 @@ export function openAcademySessionPage(
             title: pre.name,
             plaque: lessonPlaque(host.lookup, pre.stat, pre.name, pre.mobile.facilityLevel ?? 0),
             failed,
+            ...(mentorGain !== null ? { mentorGain } : {}),
             split,
             extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),
             before: pre.before,

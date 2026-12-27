@@ -21,6 +21,13 @@
       "screen": "academy",
       "maxWidth": 10,
       "note": "校內事件選項效果；該教官就是學生本人時用。"
+    },
+    {
+      "key": "ui.academy.mobile.burstMentor",
+      "zhTW": "教官 +{0}",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "爆發總增益下方小字：教官帶來的點數。"
     }
   ]
 }

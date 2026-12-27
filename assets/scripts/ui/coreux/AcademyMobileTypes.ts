@@ -44,6 +44,8 @@ export interface LessonSceneInput {
     /** 頂牌文字「課名 Lv・場地」（已查語系）；沒給就用 title */
     plaque?: string;
     failed: boolean;
+    /** 本次增益裡教官帶來的點數（引擎實算）；算不出就不給，畫面不寫 */
+    mentorGain?: number;
     split: LessonGainSplit;
     /** 本課以外也有增加的能力 */
     extraGains: { stat: AcademyStatKey; amount: number }[];

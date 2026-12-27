@@ -74,7 +74,7 @@ import {
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
-import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
+import { amiRecapOf, hasAmiArrived } from '../../core/systems/nurture/AcademyAmiRecap';
 import { termThemeName, termThemeOpening } from '../../core/systems/nurture/AcademyTermTheme';
 import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
 import { rivalResultOf, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
@@ -772,7 +772,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         this._refreshEnroll();
-        if (!this._enrollHintShown) {
+        if (!this._enrollHintShown && hasAmiArrived()) {
             this._enrollHintShown = true;
             this._deps.toast(this._t('enroll.ami_hint'));
         }
@@ -1790,7 +1790,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._startPrayerIfNew(before.committed, next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
-                const recap = amiRecapOf(before.committed.currentTurn, next.stats);
+                const recap = hasAmiArrived() ? amiRecapOf(before.committed.currentTurn, next.stats) : null;
                 if (recap) this._deps.toast(this._t('ami_recap', academyTextOf(this._lookup, `ui.academy.ceremony.stat.${recap.topStat}`), recap.turnsToMidterm));
             }
             const lineEvent = this._lineEventOf(action, before.committed, next);
