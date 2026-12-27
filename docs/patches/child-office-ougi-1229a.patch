@@ -1,0 +1,163 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ec88abd29..74b7742bd 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -64,7 +64,7 @@ import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/Ha
+ import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
+ import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
+ import type { HallBoardKey, HallGateTask, HallPlayerState } from '../systems/HallMissionBoard';
+-import { battleIntelligenceOf, outcomeOf, settleAcademyVitals } from '../systems/BattleRoster';
++import { battleIntelligenceOf, isUnderOfficeAge, outcomeOf, settleAcademyVitals } from '../systems/BattleRoster';
+ import { buildGeneratedSpouse } from '../systems/GeneratedSpouse';
+ import { pvpSeasonIdOf } from '../systems/BattleSeasonStats';
+ import { hasMatchingGreenFactor, learnTacticInto, type TacticLearnCheck } from '../systems/TacticLearning';
+@@ -8039,14 +8039,15 @@ export class GameSession implements AcademyRecordPort {
+         return this._magistrateUid;
+     }
+ 
+-    /** 指派或卸下郡城縣令；只有名冊中存活的子嗣可擔任，失敗時不改狀態 */
++    /** 指派或卸下郡城縣令；只有名冊中存活、滿 SORTIE_MIN_AGE 歲的子嗣可擔任，失敗時不改狀態 */
+     public setMagistrate(uid: string | null): boolean {
+         if (uid === null) {
+             this._magistrateUid = null;
+             return true;
+         }
+         const general = this._roster.getAll().find((g) => g.id === uid);
+-        if (!general || general.status === 'dead' || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })) return false;
++        if (!general || general.status === 'dead' || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })
++            || isUnderOfficeAge(general.age)) return false;
+         this._magistrateUid = uid;
+         return true;
+     }
+@@ -9934,7 +9935,8 @@ export class GameSession implements AcademyRecordPort {
+         // 陣亡或退休的武將不再佔著內政任務格
+         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
+         if (this._autoGovernance) this._fillAutoGovernance();
+-        if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead')) this._magistrateUid = null;
++        // 舊存檔任命的未滿歲數者也在這裡卸任
++        if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead' && !isUnderOfficeAge(general.age))) this._magistrateUid = null;
+         this._recordSoulFragmentsFor(beforeRoster, agingEvents);
+         const clanTierUp = await this._refreshClanTier();
+         const beforeTokens = this._inventory;
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index da0b01d7a..794d78a75 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -146,6 +146,11 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
+ /** 出戰年齡（定案）：滿 15 歲。只在 isUnderSortieAge 判斷 */
+ export const SORTIE_MIN_AGE = 15;
+ 
++/** 未滿可任官職的年齡（沿用出戰門檻）；年齡不明的不擋 */
++export function isUnderOfficeAge(age: unknown): boolean {
++    return typeof age === 'number' && age < SORTIE_MIN_AGE;
++}
++
+ /** 不滿出戰年齡。舊存檔裡已經出戰過的（有出戰季或戰績）不收回；年齡不明的不擋 */
+ function isUnderSortieAge(general: BattleRosterGeneral): boolean {
+     if (typeof general.age !== 'number' || general.age >= SORTIE_MIN_AGE) return false;
+diff --git a/assets/scripts/core/systems/nurture/AcademyFinalAllocApply.ts b/assets/scripts/core/systems/nurture/AcademyFinalAllocApply.ts
+index 9802a95fb..6cf3ffbeb 100644
+--- a/assets/scripts/core/systems/nurture/AcademyFinalAllocApply.ts
++++ b/assets/scripts/core/systems/nurture/AcademyFinalAllocApply.ts
+@@ -7,6 +7,7 @@
+  * - 奧義：固有技能升級不在這裡改技能持有，回傳 innateUpgradeSkillId 交給呼叫端走 skill.upgrade；
+  *         專屬技能把對應 ultimateSlots 設為已解鎖（已解鎖就不重給）
+  */
++import { defaultSkillRegistry } from '../skill/SkillCatalog';
+ import { tacticLabelOrUnnamed } from '../TacticFallbackName';
+ import type { GeneralConfig } from '../../models/GeneralUnit';
+ import { syncGrownStatsToDetailSources } from './AcademyGraduation';
+@@ -47,8 +48,14 @@ export function finalAllocStateFor(general: Readonly<GeneralConfig>): AcademyFin
+     return createFinalAllocState({ skillPoints: 0, knowledgePoints: general.academyKnowledgeLedger?.balance ?? 0 });
+ }
+ 
+-export function resolveOugiFor(general: Readonly<GeneralConfig>, grade: AcademyGrade): AcademyOugiResult {
+-    return resolveAcademyOugi({ grade, ...ougiSkillIdsOf(general) });
++/** 固有技能有沒有可升的等級表；沒有就不對玩家說「固有技能升級」（skill.upgrade 一定失敗） */
++const hasUpgradeLevels = (id: string): boolean => (defaultSkillRegistry().get(id)?.levels?.length ?? 0) > 0;
++
++export function resolveOugiFor(
++    general: Readonly<GeneralConfig>, grade: AcademyGrade, canUpgrade: (skillId: string) => boolean = hasUpgradeLevels,
++): AcademyOugiResult {
++    const ids = ougiSkillIdsOf(general);
++    return resolveAcademyOugi({ grade, ...ids, innateSkillId: ids.innateSkillId && canUpgrade(ids.innateSkillId) ? ids.innateSkillId : null });
+ }
+ 
+ export interface AcademyFinalAllocApplyResult {
+diff --git a/assets/scripts/ui/core/DomesticSessionDeps.ts b/assets/scripts/ui/core/DomesticSessionDeps.ts
+index 4e7b6e9ac..b2ce078f5 100644
+--- a/assets/scripts/ui/core/DomesticSessionDeps.ts
++++ b/assets/scripts/ui/core/DomesticSessionDeps.ts
+@@ -4,6 +4,7 @@
+  *
+  * Unity 對照：把 Service 注入 Presenter 的 Installer。
+  */
++import { isUnderOfficeAge } from '../../core/systems/BattleRoster';
+ import type { GameSession } from '../../core/managers/GameSession';
+ import { isDescendant } from '../../core/systems/ChildMagistrate';
+ import type { DomesticUxTuning } from '../../core/systems/DomesticGovernorView';
+@@ -47,7 +48,7 @@ export function domesticSessionDeps(session: GameSession, hooks: DomesticSession
+             return result.ok ? result.efficiency : 0;
+         },
+         magistrateCandidates: () => alive()
+-            .filter((general) => isDescendant(general as { fatherId?: string; motherId?: string }))
++            .filter((general) => isDescendant(general as { fatherId?: string; motherId?: string }) && !isUnderOfficeAge(general.age))
+             .map((general) => ({ id: general.id, name: general.name, pol: session.domesticStatsOf(general).pol })),
+         magistrateUid: () => session.magistrateUid,
+         setMagistrate: (uid) => {
+diff --git a/tests/AcademyFinalAllocWire.test.ts b/tests/AcademyFinalAllocWire.test.ts
+index fd68091f8..1f4a477df 100644
+--- a/tests/AcademyFinalAllocWire.test.ts
++++ b/tests/AcademyFinalAllocWire.test.ts
+@@ -69,12 +69,13 @@ export function createAcademyFinalAllocWireSuite(): TestSuite {
+         assert.equals(false, out.ougiApplied);
+     });
+ 
+-    suite.test('評級 A：有固有就交給技能 API 升級（不直接改技能持有）', () => {
+-        const g = makeGeneral(0, { skillId: 'innate_x' });
++    suite.test('評級 A：固有技能沒有等級表就不承諾升級，改給專屬奧義', () => {
++        const g = makeGeneral(0, { skillId: 'innate_x', ultimateSlots: [{ slot: 1, ultimateId: 'ex_1', unlockReincarnation: 3, isExclusive: true }] });
++        assert.equals('innate_upgrade', resolveOugiFor(g, 'A', () => true).kind);
+         const out = applyFinalAllocToGeneral(g, finalAllocStateFor(g), 'A');
+-        assert.equals('innate_upgrade', out.ougi.kind);
+-        assert.equals('innate_x', out.innateUpgradeSkillId);
+-        assert.equals(undefined, out.general.skillMeta);
++        assert.equals('exclusive_skill', out.ougi.kind);
++        assert.equals(null, out.innateUpgradeSkillId);
++        assert.equals(true, out.ougiApplied);
+     });
+ 
+     suite.test('評級 S、無固有：專屬奧義欄解鎖', () => {
+diff --git a/tests/AcademySessionPageWire.test.ts b/tests/AcademySessionPageWire.test.ts
+index 73b656beb..843dfde67 100644
+--- a/tests/AcademySessionPageWire.test.ts
++++ b/tests/AcademySessionPageWire.test.ts
+@@ -306,7 +306,7 @@ export function createAcademySessionPageWireSuite(): TestSuite {
+         assert.isTrue(shouldOpenFinalAlloc(finalAllocStateFor(g), resolveOugiFor(g, 'C')), 'C 級有點數要開');
+         const empty = { id: 'g2', name: '無名' } as unknown as GeneralConfig;
+         assert.isFalse(shouldOpenFinalAlloc(finalAllocStateFor(empty), resolveOugiFor(empty, 'C')));
+-        assert.isTrue(shouldOpenFinalAlloc(finalAllocStateFor(empty), resolveOugiFor({ ...empty, skillId: 'x' } as unknown as GeneralConfig, 'A')), '沒點數但解鎖奧義也開');
++        assert.isTrue(shouldOpenFinalAlloc(finalAllocStateFor(empty), resolveOugiFor({ ...empty, ultimateSlots: [{ slot: 1, ultimateId: 'ex_1', unlockReincarnation: 3, isExclusive: true }] } as unknown as GeneralConfig, 'A')), '沒點數但解鎖奧義也開');
+     });
+ 
+     suite.test('固有技能顯示名稱不顯示 id：學府表→戰場技能名鍵→最後才退回 id', () => {
+diff --git a/tests/ChildMagistrate.test.ts b/tests/ChildMagistrate.test.ts
+index 0160fb322..a72f570bc 100644
+--- a/tests/ChildMagistrate.test.ts
++++ b/tests/ChildMagistrate.test.ts
+@@ -46,6 +46,15 @@ export function createChildMagistrateSuite(): TestSuite {
+         assert.equals(120, domesticOutputFor('farming', null, 0.3).amount);
+     });
+ 
++    suite.test('未滿 15 歲子嗣不可任縣令；舊存檔已任命的下季自動卸任', async () => {
++        const session = setup([general('founder', { pol: 90 }), child('kid', 50), { ...child('baby', 50), age: 0 }]);
++        session.startNewGame(3);
++        assert.isFalse(session.setMagistrate('baby'));
++        (session as unknown as { _magistrateUid: string | null })._magistrateUid = 'baby';
++        await session.advanceSeason();
++        assert.equals(null, session.magistrateUid);
++    });
++
+     suite.test('只有存活子嗣可任縣令；任命後商業入帳含加成', async () => {
+         const session = setup([general('founder', { pol: 90 }), child('kid', 50)]);
+         session.startNewGame(3);
