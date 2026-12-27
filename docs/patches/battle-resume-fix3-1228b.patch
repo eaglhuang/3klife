@@ -1,0 +1,152 @@
+diff --git a/assets/scripts/battle/views/BattleFeatsDirector.ts b/assets/scripts/battle/views/BattleFeatsDirector.ts
+index ace5a0ba9..e012a0348 100644
+--- a/assets/scripts/battle/views/BattleFeatsDirector.ts
++++ b/assets/scripts/battle/views/BattleFeatsDirector.ts
+@@ -40,6 +40,9 @@ export function featName(def: FeatDef): string {
+ 
+ type Subscribe = (event: string, handler: (data: any) => void) => () => void;
+ 
++/** 接回戰鬥時最多等目標表多久（毫秒） */
++const FEAT_WAIT_LIMIT_MS = 8000;
++
+ export class BattleFeatsDirector {
+     private config: FeatConfig | null = null;
+     private loading: Promise<void> | null = null;
+@@ -48,6 +51,8 @@ export class BattleFeatsDirector {
+     /** 目前這一場的我方主將物件；換了一個代表開了新的一場（含再戰） */
+     private battleOwner: unknown = null;
+     private settled = false;
++    /** 這一場出過題了沒；統計不等出題，目標表晚到也不歸零 */
++    private picked = false;
+     private readonly panel: BattleFeatsPanel;
+ 
+     constructor(private readonly ctx: BattleSceneContext, scheduler: Component) {
+@@ -59,9 +64,9 @@ export class BattleFeatsDirector {
+         this.battleOwner = null;
+         const watch = (event: string, handler: (data: any) => void) => on(event, (data) => {
+             this.sync();
+-            if (this.settled || this.feats.length === 0) return;
++            if (this.settled) return;
+             handler(data);
+-            this.refresh(false);
++            if (this.feats.length > 0) this.refresh(false);
+         });
+         const offs = [
+             watch(EVENT_NAMES.UnitDeployed, (d: { unitId: string; faction: Faction; type: string }) => {
+@@ -85,11 +90,14 @@ export class BattleFeatsDirector {
+         };
+     }
+ 
+-    /** 目標表載完並出好題（接回戰鬥要等它，重播的事件才記得到） */
+-    public whenReady(): Promise<void> {
+-        if (!this.config) return this.load();
++    /** 目標表載完、失敗或等滿上限就放行（接回戰鬥先等它再重播） */
++    public whenReady(limitMs = FEAT_WAIT_LIMIT_MS): Promise<void> {
+         this.sync();
+-        return Promise.resolve();
++        if (this.config) return Promise.resolve();
++        return new Promise((resolve) => {
++            const timer = setTimeout(resolve, limitMs);
++            void this.load().then(() => { clearTimeout(timer); resolve(); });
++        });
+     }
+ 
+     /** 偵測新的一場並出題；可重複呼叫 */
+@@ -97,11 +105,17 @@ export class BattleFeatsDirector {
+         try {
+             const ctrl = this.ctx.ctrl;
+             const general = ctrl?.state?.getGeneral?.(Faction.Player);
+-            if (!ctrl || !general || general === this.battleOwner) return;
++            if (!ctrl || !general) return;
++            if (general !== this.battleOwner) {
++                this.battleOwner = general;
++                this.settled = false;
++                this.picked = false;
++                this.feats = [];
++                this.tracker.reset();
++            }
++            if (this.picked || this.feats.length > 0) return;
+             if (!this.config) { void this.load(); return; }
+-            this.battleOwner = general;
+-            this.settled = false;
+-            this.tracker.reset();
++            this.picked = true;
+             // 首戰教學不出題，畫面讓給引導
+             this.feats = ctrl.tutorialBattle ? [] : pickFeats(this.config, {
+                 seed: `${this.encounterKey()}:${this.seasonKey()}`,
+@@ -118,6 +132,7 @@ export class BattleFeatsDirector {
+     /** 結算：回傳打勾列（放在戰報重點最前面），並發出這次該領的賞銀 */
+     public settle(result: string, relief: boolean, cause: string | undefined): ResultDetailRow[] {
+         try {
++            this.sync(); // 目標表剛載到的話，趁結算前出題
+             if (this.settled || this.feats.length === 0 || result === 'ongoing') return [];
+             this.settled = true;
+             this.panel.hide();
+diff --git a/tests/BattleFeatsLoadFail.test.ts b/tests/BattleFeatsLoadFail.test.ts
+new file mode 100644
+index 000000000..4fd4cc6a5
+--- /dev/null
++++ b/tests/BattleFeatsLoadFail.test.ts
+@@ -0,0 +1,62 @@
++// @spec-source → cloud/D-quality battle-resume-regate-1228b（戰功目標表載入失敗）
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
++const { BattleFeatsDirector } = require('../assets/scripts/battle/views/BattleFeatsDirector');
++
++const RAW = (): unknown => JSON.parse(readFileSync('assets/resources/data/battle-feats.json', 'utf8'));
++
++async function withLoader(load: () => Promise<unknown>, run: (swap: (next: () => Promise<unknown>) => void) => Promise<void>): Promise<void> {
++    services().initialize();
++    const resource = services().resource as any;
++    const original = resource.loadJson;
++    let current = load;
++    resource.loadJson = () => current();
++    try { await run((next) => { current = next; }); } finally { resource.loadJson = original; }
++}
++
++function setup() {
++    const general = { maxHp: 100, currentHp: 100 };
++    const ctx = { hud: null, encounterId: 'e', ctrl: { playerGeneralUnitId: 'pg', tutorialBattle: false, state: { getGeneral: () => general, siegeDefender: null, units: new Map() } } };
++    const director = new BattleFeatsDirector(ctx as never, {} as never);
++    director.refresh = () => undefined;
++    const handlers = new Map<string, (data: unknown) => void>();
++    director.attach((event: string, handler: (data: unknown) => void) => { handlers.set(event, handler); return () => {}; });
++    const die = () => handlers.get(EVENT_NAMES.UnitDied)!({ faction: Faction.Player, unitId: 'pg' });
++    const lost = (): boolean => director.tracker.failedNow({ rule: 'winNoGeneralDown', value: 0 });
++    return { director, die, lost };
++}
++
++const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
++
++export function createBattleFeatsLoadFailSuite(): TestSuite {
++    const suite = new TestSuite('BattleFeatsLoadFail');
++
++    suite.test('目標表第一次載入失敗：失敗期間的戰功照記，載到後不歸零', () => withLoader(() => Promise.reject(new Error('x')), async (swap) => {
++        const { director, die, lost } = setup();
++        await director.whenReady(50);
++        die();
++        await tick();
++        assert.isTrue(lost());
++        swap(() => Promise.resolve(RAW()));
++        await director.whenReady(50);
++        assert.isTrue(director.feats.length > 0);
++        assert.isTrue(lost(), '晚到的目標表不可清掉已記的戰功');
++    }));
++
++    suite.test('目標表一直沒回來：等到上限就放行', () => withLoader(() => new Promise(() => undefined), async () => {
++        const { director } = setup();
++        const started = Date.now();
++        await director.whenReady(30);
++        assert.isTrue(Date.now() - started < 2000);
++    }));
++
++    suite.test('目標表載不到：結算照常走，不出戰功列也不丟例外', () => withLoader(() => Promise.reject(new Error('x')), async () => {
++        const { director } = setup();
++        await director.whenReady(30);
++        assert.equals(0, director.settle('player-win', false, undefined).length);
++    }));
++
++    return suite;
++}
