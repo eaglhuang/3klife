@@ -17,6 +17,7 @@ import {
     enqueueWorldEvents, type WorldEventInput,
 } from '../assets/scripts/core/systems/RivalWorldEvents';
 import { RivalDiplomacyController } from '../assets/scripts/ui/core/RivalDiplomacyController';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { sys } from 'cc';
 
 function input(kind: WorldEventInput['kind'], message = kind, source: WorldEventInput['source'] = 'player'): WorldEventInput {
@@ -121,6 +122,9 @@ export function createRivalWorldEventsSuite(): TestSuite {
     });
 
     suite.test('他國 AI 路徑（季結算）：來犯事件進佇列，每筆 attack 後緊接同國勝負', async () => {
+        // 舊來攻路徑只在大地圖關著時運作（開著改走新路，見 GameSession._tickRivals）
+        setWorldTableOnForTest(false);
+        try {
         services().initialize();
         const s = build();
         s.setRandomSource(() => 0);
@@ -139,6 +143,9 @@ export function createRivalWorldEventsSuite(): TestSuite {
             if (drained[i].kind !== 'attack') continue;
             assert.equals(drained[i].nationId, drained[i + 1].nationId, '來犯後接同國勝負');
             assert.isTrue(drained[i + 1].kind === 'victory' || drained[i + 1].kind === 'defeat', '來犯後是勝或敗');
+        }
+        } finally {
+            setWorldTableOnForTest(null);
         }
     });
 

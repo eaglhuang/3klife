@@ -119,5 +119,16 @@ export function createWorldCityOwnerCodeSuite(): TestSuite {
         assert.isTrue(load.worldCities === undefined && load.ownerCode === null);
     });
 
+    suite.test('重開不改守軍：開關開著、已有 worldCities，讀檔原樣保留（守軍不被重新分配）', () => {
+        const world = createRivalWorld();
+        const cities: Record<string, { ownerId: string; garrison: number }> = {};
+        for (const c of CITY_ORDER) cities[c] = { ownerId: '', garrison: 0 };
+        cities.luoyang = { ownerId: 'player', garrison: 7 };
+        cities.ye = { ownerId: 'wei', garrison: 3 };
+        const load = resolveCityOwnersOnLoad({ worldCities: cities }, null, () => ({}), true);
+        assert.equals(JSON.stringify(cities), JSON.stringify(load.worldCities));
+        assert.isTrue(world.nations.length > 0);
+    });
+
     return suite;
 }

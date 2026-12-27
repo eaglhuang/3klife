@@ -96,6 +96,7 @@ export function resolveCityOwnersOnLoad(
     gateOn: boolean,
 ): { worldCities?: Readonly<Record<string, WorldCity>>; ownerCode: CityOwnerMap | null } {
     if (save.worldCities && Object.keys(save.worldCities).length > 0) return { worldCities: save.worldCities, ownerCode: null };
+    if (gateOn && save.worldCities) return { worldCities: save.worldCities, ownerCode: null };
     if (!decoded) return { worldCities: save.worldCities, ownerCode: null };
     if (gateOn) return { worldCities: materialize(decoded), ownerCode: null };
     return { worldCities: save.worldCities, ownerCode: decoded };

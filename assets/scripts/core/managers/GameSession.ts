@@ -6392,7 +6392,9 @@ export class GameSession implements AcademyRecordPort {
         const battles: AutoBattleResult[] = [];
         const worldInputs: WorldEventInput[] = [];
         const season = this._clock.state.totalSeasonsElapsed;
-        for (const event of tick.events) {
+        // 大地圖開著：舊來攻（RivalNations 擲骰）不出戰，只走新路（playerWarOpen 守次數）；關著維持舊行為
+        const rivalEvents = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
+        for (const event of rivalEvents) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，先處置配偶（不出戰、心情與忠誠下降），迎戰後即解除
             this.beginHomeWar(event.nationId);
             const squad = this.rivalBattleSquad();
@@ -6407,9 +6409,9 @@ export class GameSession implements AcademyRecordPort {
         this._pushWorldEvents(worldInputs);
         world = this._applyCityFalls(world);
         if (worldTableOn()) world = this._tickWorldLords(world);
-        if (tick.events.length > 0) {
+        if (rivalEvents.length > 0) {
             const payload: RivalSeasonEventsPayload = {
-                events: tick.events.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
+                events: rivalEvents.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
             };
             this._emit(GAME_SESSION_EVENTS.RivalSeasonEvents, payload);
         }
