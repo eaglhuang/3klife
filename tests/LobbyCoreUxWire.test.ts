@@ -96,7 +96,7 @@ export function createLobbyCoreUxWireSuite(): TestSuite {
     });
 
     suite.test('☰ 鈕橫屏與直屏各有位置：直屏頂列、橫屏右下', () => {
-        assert.equals('152', String(moreButtonAnchor(true).top));
+        assert.equals('33', String(moreButtonAnchor(true).top));
         assert.isTrue(moreButtonAnchor(true).bottom === undefined);
         assert.equals('140', String(moreButtonAnchor(false).bottom));
         assert.isTrue(moreButtonAnchor(false).top === undefined);

@@ -20,7 +20,8 @@ import {
     PLACE_NAME, card, goalTwoLines, menuSheet, mentorBadge, rectOf, settleStrip, statIcon, stripUnderlying, studentImage, txt,
     type AcademyMobileOptions, type AcademyMobileScreen, type MobileFxAnchor, type MobileRegion,
 } from './AcademyMobileLayout';
-import type { AcademyMobileData } from './AcademyMobileTypes';
+import { courseRoster } from './AcademyMobileTypes';
+import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
 
 export interface AcademyWideSessionOptions extends AcademyMobileOptions {
     helpOpen: boolean;
@@ -226,7 +227,8 @@ export function academyWideSessionScreen(
     const backR = rectOf(right - TAP, sy + TOP, TAP, TAP);
     button('WideLeave', 'leave', T('back', '返回'), backR, { paint: { ...BUTTON.blue, radius: 24 } });
     reg('leave', backR);
-    const mentors = mobile.mentors.filter((m) => !m.noHead).sort((a, b) => Number(b.burst) - Number(a.burst));
+    // 右上只列選中課本回合參與的教官（與圓鈕小頭同一份資料）
+    const mentors = courseRoster(mobile, ex.courses.find((x) => x.selected)?.stat as AcademyStatKey | undefined);
     const heads = wideHeadRects(mentors.length, backR.x - 6, sy + TOP);
     if (!sheet) heads.forEach((r, i) => mentorBadge(out, fx, opts.art, mentors[i], r, `col:${i}:${mentors[i].id}`, T('full', '滿'), false));
     if (!sheet && heads.length > 0) {
@@ -303,7 +305,7 @@ export function academyWideSessionScreen(
         // 決定：貼在選中圓鈕正下方（沒選課停在最右邊、停用）
         const decideW = 116;
         const trainR = rectOf(on ? Math.max(rx, Math.min(right - decideW, on.x + (on.w - decideW) / 2)) : right - decideW, actionY, decideW, TAP);
-        button('WideTrain', 'train', T('decide', '決定'), trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled || !!course?.blocked });
+        button('WideTrain', 'train', T('start_class', '開始上課'), trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled || !!course?.blocked });
         reg('train', trainR);
     }
 

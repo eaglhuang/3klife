@@ -28,6 +28,9 @@ const ICON_SIZE = 44;
 /** Space kept between the capsule rim and its content. */
 const CHIP_PAD = 18;
 const CHIP_GAP = 6;
+const NARROW_CHIP = 210;
+/** 橫拿瀏海機的格子更窄：圖示再小一點、內距再收 */
+const TIGHT_CHIP = 190;
 /** 44 css px on a 375 wide phone, in design units. */
 const MIN_TOUCH = 128;
 const visualHeights = new WeakMap<Node, number>();
@@ -141,8 +144,11 @@ function padChip(chip: Node, caption: Node, lead: Node): void {
     if (!size || !leadBox) return;
     const layout = chip.getComponent(Layout);
     if (layout) layout.enabled = false;
-    const side = Math.min(ICON_SIZE, size.height - 16);
-    const left = -size.width * size.anchorX + CHIP_PAD;
+    const tight = size.width < TIGHT_CHIP;
+    const side = Math.min(tight ? ICON_SIZE - 4 : ICON_SIZE, size.height - 16);
+    // 直拿五格排一列（寬 200）：內距收窄，把寬度留給數字
+    const pad = tight ? CHIP_PAD / 3 : size.width < NARROW_CHIP ? CHIP_PAD / 2 : CHIP_PAD;
+    const left = -size.width * size.anchorX + pad;
     const middle = (0.5 - size.anchorY) * size.height;
     leadBox.setContentSize(side, side);
     lead.setPosition(left + side * leadBox.anchorX, middle, 0);
@@ -150,7 +156,7 @@ function padChip(chip: Node, caption: Node, lead: Node): void {
     const box = value?.getComponent(UITransform);
     const label = value?.getComponent(Label);
     if (!value || !box || !label) return;
-    const width = size.width - CHIP_PAD * 2 - side - CHIP_GAP;
+    const width = size.width - pad * 2 - side - CHIP_GAP;
     label.overflow = Label.Overflow.SHRINK;
     box.setContentSize(width, box.height);
     value.setPosition(left + side + CHIP_GAP + width * box.anchorX, middle, 0);

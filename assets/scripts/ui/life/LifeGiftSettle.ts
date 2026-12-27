@@ -15,11 +15,13 @@ export interface LifeGiftPort {
     gift: (generalId: string, workUid: string) => Promise<{ delta: number; level: number | string; reactionTag: string | null } | null>;
     reaction: (generalId: string, tag: GiftTag, level: any) => Promise<string | null>;
     t: (key: string, ...args: string[]) => string;
+    /** 送不成時要講的原因（如含酒作品遇到未成年）；沒有回 null */
+    refusal?: (generalId: string, workUid: string) => string | null;
 }
 
 export async function settleLifeGift(port: LifeGiftPort, generalId: string, workUid: string): Promise<LifeGiftResult> {
     const res = await port.gift(generalId, workUid);
-    if (!res) return { ok: false, delta: 0, line: port.t('ui.gift.failed') };
+    if (!res) return { ok: false, delta: 0, line: port.refusal?.(generalId, workUid) ?? port.t('ui.gift.failed') };
     let line: string | null = null;
     if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
         line = await port.reaction(generalId, res.reactionTag as GiftTag, res.level);

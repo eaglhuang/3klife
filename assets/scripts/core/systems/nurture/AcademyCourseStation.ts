@@ -3,7 +3,7 @@
  * AcademyCourseStation — 教官站到哪一課、給多少加成、訓練後好感（純邏輯，不依賴 cc、不依賴引擎）。
  *
  * - 站位只由「入學種子 + 回合 + 教官 id」決定，不消耗引擎亂數、不落盤：SL 重讀與存讀檔結果相同，舊存檔直接適用。
- * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 50%）×（1 + 好感比例 × bondScalePct）。
+ * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 offSpecialtyPct，現定 0：只剩人數協同與羈絆）×（1 + 好感比例 × bondScalePct）。
  * - 同格協同：每多一位 +synergyPctPerExtraMentor。
  * - 彩圈（友情訓練）：好感達同門特訓門檻且在自己專長課，另乘一個倍率區。
  * - 玩家帶入的教官不足 residentFillTo 位時，由書院駐院名師補位（只參與站位，好感另存 courseResidentBonds）。

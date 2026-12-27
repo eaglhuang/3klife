@@ -66,6 +66,31 @@ const train = (s: AcademyStateSnapshot, stat: AcademyStatKey) => resolveAcademyA
 export function createAcademyCoursePlacementSuite(): TestSuite {
     const suite = new TestSuite('AcademyCoursePlacement (學府教官站位與彩圈 PROG-2-11258)');
 
+    suite.test('不擅長本課只剩人數協同：改前改後算例（R 好感40、SR 好感0、SSR 好感80，基礎 12）', () => {
+        // [稀有度, 好感, 改前加成%, 改前增加, 改後加成%, 改後增加]
+        const cases = [['R', 40, 9, 13, 0, 12], ['SR', 0, 10, 13, 0, 12], ['SSR', 80, 17, 14, 0, 12]] as const;
+        for (const [rarity, bond, oldPct, oldGain, newPct, newGain] of cases) {
+            const rarityPct = ACADEMY_COURSE_CONFIG.trainBoostPctByRarity[rarity];
+            const factor = 100 + Math.floor((bond * ACADEMY_COURSE_CONFIG.bondScalePct) / 100);
+            const pctAt = (off: number): number => Math.floor((rarityPct * off * factor) / 10000);
+            assert.equals(oldPct, pctAt(50));
+            assert.equals(newPct, pctAt(ACADEMY_COURSE_CONFIG.offSpecialtyPct));
+            assert.equals(oldGain, Math.floor((12 * (100 + oldPct)) / 100));
+            assert.equals(newGain, Math.floor((12 * (100 + newPct)) / 100));
+        }
+        // 引擎實站：不擅長且羈絆圈未開時，教官本身不給加成、不亮彩圈，好感仍會成長
+        let seen = 0;
+        for (let i = 0; i < 200 && seen < 3; i++) {
+            const card = courseOf(getAcademyCourseCards(enrolled(`off-${i}`, [GUO], 40)), GUO);
+            const m = card?.mentors.find((x) => x.id === GUO);
+            if (!m || m.isSpecialty) continue;
+            seen += 1;
+            assert.equals(0, m.bonusPct);
+            assert.isTrue(!m.rainbow && m.bondGain > 0);
+        }
+        assert.isTrue(seen > 0, '找不到不擅長的站位');
+    });
+
     suite.test('可重現：同一快照與 JSON 往返得到同一站位；不改動快照', () => {
         const s = enrolled('repro', ['xun-yu', GUO, 'chen-qun']);
         const before = JSON.stringify(s);

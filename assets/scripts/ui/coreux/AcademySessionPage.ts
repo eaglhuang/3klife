@@ -11,6 +11,7 @@
  * 舊的 tween 回呼看到代數不符就直接返回，飄字節點一併銷毀，不會殘留或重複觸發。
  * 右上「？」開說明面板，開著時其他按鈕不動作。
  */
+import { startTapTooSoon } from './AcademyTrainDock';
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
 import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
@@ -130,6 +131,8 @@ export function openAcademySessionPage(
     let menuOpen = false;
     /** 上一次送出 train 的時間（連點只送一次） */
     let trainSentAt = 0;
+    /** 最近一次換課的時間（開始上課防連點） */
+    let pickedAt = 0;
     /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
     let buyFrom: number | null = null;
     let spend: AcademyShopSpend | undefined;
@@ -447,6 +450,8 @@ export function openAcademySessionPage(
         // 第一次入學的第一堂課點一下就練（tapCourse 直接送訓練）：這一下也要記快照，才有上課演出與爆發
         const direct = action.startsWith('course:') && host.load().extra?.tapTrains ? action.slice(7) : undefined;
         const trains = !!direct || trainPressOf(action) === 'train';
+        if (action.startsWith('course:') && !direct) pickedAt = Date.now();
+        else if (trains && !direct && startTapTooSoon(Date.now(), pickedAt)) return;
         // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
         if (trains) {
             const now = Date.now();

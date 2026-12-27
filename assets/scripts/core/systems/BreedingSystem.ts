@@ -143,6 +143,7 @@ export type BreedingBlockReason =
     | 'same-general'
     | 'father-not-male'
     | 'mother-not-female'
+    | 'household-underage'
     | 'father-underage'
     | 'mother-underage'
     | 'father-dead'
