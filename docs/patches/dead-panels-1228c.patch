@@ -1134,10 +1134,10 @@ index 3b663c4f4..000000000
 -}
 diff --git a/assets/scripts/ui/components/GeneralPortraitPanel.ts b/assets/scripts/ui/components/GeneralPortraitPanel.ts
 deleted file mode 100644
-index 4c7772bd1..000000000
+index c23138ef5..000000000
 --- a/assets/scripts/ui/components/GeneralPortraitPanel.ts
 +++ /dev/null
-@@ -1,142 +0,0 @@
+@@ -1,143 +0,0 @@
 -import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 -// @spec-source → 見 docs/cross-reference-index.md
 -import { _decorator, Label, Button, Sprite, SpriteFrame, Texture2D, resources } from 'cc';
@@ -1193,6 +1193,7 @@ index 4c7772bd1..000000000
 -            const tokens = await this._specLoader.loadDesignTokens();
 -            
 -            await this.buildScreen(layout, skin, i18n, tokens);
+-            if (!this.isValid) return;
 -            this._isBuilt = true;
 -        }
 -
@@ -1295,3 +1296,23 @@ index 8c40235fa..000000000
 -  "subMetas": {},
 -  "userData": {}
 -}
+diff --git a/tests/ComponentDestroyedAfterAwait.test.ts b/tests/ComponentDestroyedAfterAwait.test.ts
+index a6d16d093..5c90961a2 100644
+--- a/tests/ComponentDestroyedAfterAwait.test.ts
++++ b/tests/ComponentDestroyedAfterAwait.test.ts
+@@ -220,15 +220,6 @@ export function createComponentDestroyedAfterAwaitSuite(): TestSuite {
+         });
+     });
+ 
+-    suite.test('GeneralPortraitPanel：建畫面途中銷毀', async () => {
+-        const gate = deferred();
+-        const panel = make('GeneralPortraitPanel', { _isBuilt: false }, { buildScreen: () => gate.promise, _populateUI: quiet });
+-        const loader = { loadLayout: async () => ({}), loadSkin: async () => ({}), loadI18n: async () => ({}), loadDesignTokens: async () => ({}) };
+-        await withPatched(services(), { specLoader: loader, i18n: { currentLocale: 'zh-TW' } }, async () => {
+-            await killDuring(panel, gate, () => panel.show({}));
+-        });
+-    });
+-
+     one('GeneralPortraitComposite：載立繪途中銷毀', 'GeneralPortraitComposite', 'show', {
+         fields: { _isMounted: true }, methods: (gate) => ({ _loadAndDisplayPortrait: () => gate }), args: ['p'],
+     });
