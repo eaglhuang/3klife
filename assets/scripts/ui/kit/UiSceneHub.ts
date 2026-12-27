@@ -31,7 +31,8 @@ const JUMP_SECONDS = 0.35;
 const BUBBLE_SECONDS = 4;
 /** 段與段之間的淡出高度與層數 */
 const FADE_CSS = 40;
-const FADE_STEPS = 8;
+/** 一格約 1 css px：透明度逐級很細，接縫不再有一條條亮紋 */
+const FADE_STEPS = 40;
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);

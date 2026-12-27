@@ -26,6 +26,8 @@ export const NURTURE_HUB_LAYOUT = {
     /** 段內位置（312 高裡的 px） */
     signY: 80,
     feetY: 276,
+    /** 橫拿腳位離底欄上緣的距離（css px，腳落在底欄之上） */
+    landscapeFeetGap: 12,
     personHeight: 104,
     /** 籤筒等道具高度（312 高裡的 px） */
     propHeight: 56,

@@ -50,7 +50,8 @@ const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
 
 /** 頂欄底下的暗幕：捲上來的掛牌和對白不和資源字疊在一起 */
 function drawTopShade(shade: Graphics, host: { width: number; height: number }, solid: number, fade: number): void {
-    const steps = 8;
+    // 一格約 1 px：階梯細到看不出條紋，且只畫在頂欄下方的暗幕範圍內
+    const steps = Math.max(8, Math.ceil(fade));
     const top = host.height / 2;
     shade.fillColor = new Color(SHADE.r, SHADE.g, SHADE.b, SHADE.a);
     shade.rect(-host.width / 2, top - solid, host.width, solid);
