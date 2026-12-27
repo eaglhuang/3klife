@@ -1,5 +1,6 @@
 /**
  * PROG-2-12712：舊版客戶端存檔少了整塊資料時，伺服器保留那一塊、記異常，不刪（總PM 12/26 15:20 天下征戰城池區塊）。
+ * PROG-2-12713：保留清單放天下存檔七片（總PM 12/27 13:30 接受）。
  * 先寫測試再實作（使用者 2026-12-13 規則）。保留只對「保留清單」裡的固定分片；名冊個別武將照舊可刪。
  */
 import { env, runInDurableObject } from 'cloudflare:test';
@@ -36,11 +37,12 @@ async function setup(keep: readonly string[]) {
 }
 
 const NEW = { savedAt: 1, roster: [{ id: 'guanyu' }, { id: 'zhangfei' }], questState: { active: ['q1'] }, marketListings: [{ id: 'm1' }] };
+const WORLD_KEEP = ['world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year'];
 const OLD = { savedAt: 2, roster: [{ id: 'guanyu' }], questState: { active: ['q2'] } };
 
 describe('舊版存檔少了整塊時保留伺服器那份（PROG-2-12712）', () => {
-    it('預設保留清單是空的：行為跟以前一樣（之後城池區塊定案才加進去）', () => {
-        expect(KEEP_WHEN_ABSENT.length).toBe(0);
+    it('保留清單＝天下存檔七片（總PM 12/27 接受；rivals 舊版也會寫，不放）', () => {
+        expect([...KEEP_WHEN_ABSENT].sort()).toEqual([...WORLD_KEEP].sort());
     });
 
     it('在保留清單裡的分片：舊版存檔沒帶就保留，下載存檔時合回去；記一筆異常', async () => {
@@ -72,5 +74,23 @@ describe('舊版存檔少了整塊時保留伺服器那份（PROG-2-12712）', (
         await saveFull(clock, pair, { ...OLD, marketListings: [] });
         const pull = await call<SavePullResponse>(clock, pair, '/api/v1/save/pull');
         expect(((pull.ok ? pull.result.snapshot : null) as Record<string, unknown>).marketListings).toEqual([]);
+    });
+
+    it('天下七片：舊版存檔沒帶就保留；新版寫空值（{}／[]／0）就照收，等於清空', async () => {
+        const { clock, pair } = await setup(KEEP_WHEN_ABSENT);
+        const world = { worldCities: { c1: { ownerId: 'player', garrison: 100 } }, worldWars: [{ warId: 'w1' }], pendingAcademyYearSeasons: 3 };
+        await saveFull(clock, pair, { ...NEW, ...world });
+        await saveFull(clock, pair, OLD);
+        let pull = await call<SavePullResponse>(clock, pair, '/api/v1/save/pull');
+        let snap = (pull.ok ? pull.result.snapshot : null) as Record<string, unknown>;
+        expect(snap.worldCities).toEqual(world.worldCities);
+        expect(snap.worldWars).toEqual(world.worldWars);
+        expect(snap.pendingAcademyYearSeasons).toBe(3);
+        await saveFull(clock, pair, { ...OLD, worldCities: {}, worldWars: [], pendingAcademyYearSeasons: 0 });
+        pull = await call<SavePullResponse>(clock, pair, '/api/v1/save/pull');
+        snap = (pull.ok ? pull.result.snapshot : null) as Record<string, unknown>;
+        expect(snap.worldCities).toEqual({});
+        expect(snap.worldWars).toEqual([]);
+        expect(snap.pendingAcademyYearSeasons).toBe(0);
     });
 });
