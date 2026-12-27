@@ -2577,6 +2577,7 @@ export class BattleUIBridge {
       // 全屏演出占用登記簿（演出期間橫幅與提示讓路；點完或拋錯都會釋放）
       await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => {
         const stage = new EnemyLastWordsStage(this.scene.node);
+        this._lastWordsStage?.dispose();
         this._lastWordsStage = stage;
         return stage.play({
           generalId: enemy.id, name: enemy.name, lines,
