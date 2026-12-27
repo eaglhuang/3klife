@@ -17,6 +17,7 @@ import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio,
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { services } from '../../core/managers/ServiceLoader';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
@@ -179,8 +180,16 @@ export function openAcademySessionPage(
         clock = null;
     };
 
+    /** 上課與爆發演出期間快訊先扣著，演完依序補播 */
+    let quiet = false;
+    const quietToasts = (on: boolean): void => {
+        if (on === quiet) return;
+        quiet = on;
+        try { services().event.emit('TOAST_SUPPRESS', { on }); } catch { /* 服務未啟動 */ }
+    };
+
     /** 收掉上課演出（離頁、切橫式、返回、頁面銷毀）；不再觸發 onDone */
-    const disposeLesson = (): void => flow.dispose();
+    const disposeLesson = (): void => { flow.dispose(); quietToasts(false); };
     const disposeMobileFx = (): void => {
         const fxLayer = rainbowFx;
         rainbowFx = null;
@@ -215,12 +224,14 @@ export function openAcademySessionPage(
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
         lessonPortrait = portraitNow;
-        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { if (!inDraw) page.render(); });
+        quietToasts(true);
+        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { quietToasts(false); if (!inDraw) page.render(); });
     };
 
     /** 取消進行中的結算動畫：作廢代數、停 tween、清飄字；之後舊回呼都不再動畫面 */
     const cancelFx = (): void => {
         flow.cancel();
+        quietToasts(false);
         fx.cancel();
         verdict = null;
         stopClock();
@@ -407,6 +418,8 @@ export function openAcademySessionPage(
         menuOpen = false;
         if (action === 'leave') {
             disposeMobileFx();
+            // 學府的提示不帶到大廳：先清掉（含演出中扣著的），宿主離頁後要出的快訊不受影響
+            try { services().event.emit('HIDE_TOAST', {}); } catch { /* 服務未啟動 */ }
             cancelFx();
             page.hide();
             page.node.destroy();

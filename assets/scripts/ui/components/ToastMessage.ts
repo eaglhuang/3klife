@@ -161,6 +161,8 @@ export class ToastMessage extends UIPreviewBuilder {
     this._stopRise();
     this._hideDim();
     this._queue.clear();
+    // 不指定鍵＝全部收掉：暫停中扣著的也丟掉，才不會在別的畫面補播
+    if (!key) this._suppressedHeld = [];
     this._activeToastKey = null;
     this.node.active = false;
   }
