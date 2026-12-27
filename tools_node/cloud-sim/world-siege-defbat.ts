@@ -1,0 +1,187 @@
+/**
+ * 守城代打量測（唯讀，不改遊戲原始碼）。
+ * 由 real-roster.ts 改：關卡取年終守城檔（TIER），敵將覆寫為來犯君主（GENERALS）；只跑遊戲 auto（代打）模式。
+ * 真實名冊快照（ROSTER）、真 GameSession＋BattleController、遊戲一鍵推薦編制（recommendForEncounter）。
+ * 環境變數：TIER（守城檔 id，預設 defense-tier-1）GENERALS（來犯君主武將 id，預設 xiahou-dun）
+ *          ROSTER（快照 json 路徑）SEEDS（逗號，預設 20261227）N（每種子場數，預設 100）MODES（預設 auto）
+ * 輸出：RES 一行一組（種子×模式）；META 一行。
+ */
+import { readFileSync } from 'fs';
+import { Faction } from '../../assets/scripts/core/config/Constants';
+import { services } from '../../assets/scripts/core/managers/ServiceLoader';
+import { InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../../assets/scripts/core/storage/MemoryStorageAdapter';
+import { setFirstYearPreview } from '../../assets/scripts/core/systems/FirstYearFlow';
+import { BattleController } from '../../assets/scripts/battle/controllers/BattleController';
+import { buildBattleHandLoadout, buildOrderLoyalty, configureBondMorale, createGeneral, loadBattleSkillMetadata, loadEnemyScale, loadEncounter, playerPowerOfGeneral, resolveBattleSortieInput } from '../../assets/scripts/battle/views/BattleSceneLoader';
+import { resolveDefenseTurnLimit, siegeDefenderOf } from '../../assets/scripts/core/systems/DefenseBattle';
+import { resolveAiDifficulty } from '../../assets/scripts/core/systems/AiSpCharge';
+import { stageThemeVisionRadius } from '../../assets/scripts/battle/shared/StageThemeSalvage';
+import { scenePresetIdOf } from '../../assets/scripts/core/systems/SortieDeploy';
+import { buildTallyCardCatalog, tallyDeployRefOf } from '../../assets/scripts/core/config/TallyCardCatalog';
+import { parsePreBattleWeights, recommendForEncounter } from '../../assets/scripts/core/systems/PreBattleRecommend';
+import { DELEGATE_GENERAL_SORTIE_MIN_HP_RATE } from '../../assets/scripts/core/systems/DelegateTactics';
+
+const read = (p: string): any => JSON.parse(readFileSync(`assets/resources/${p}.json`, 'utf8'));
+const env = process.env;
+const TIER = env.TIER ?? 'defense-tier-1';
+const GENERALS = env.GENERALS ?? 'xiahou-dun';
+const N = Number(env.N ?? 100);
+const SEEDS = (env.SEEDS ?? '20261227').split(',').map(Number);
+const MODES = (env.MODES ?? 'auto').split(',');
+const SNAP = JSON.parse(readFileSync(env.ROSTER as string, 'utf8'));
+const COUNTER: Record<string, string> = { pikeman: 'infantry', cavalry: 'pikeman', infantry: 'cavalry', shield: 'infantry', archer: 'cavalry' };
+const seeded = (sd: number): (() => number) => { let a = sd >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+const origErr = console.error.bind(console);
+let CONSOLE_ERR = 0;
+console.error = () => { CONSOLE_ERR += 1; };
+console.warn = () => {};
+
+async function freshGame(seed: number): Promise<void> {
+    setFirstYearPreview(true);
+    services().initialize();
+    const s = services().session as any;
+    s.setRosterStore(new InMemoryRosterStore()); s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter())); s.setAutoSave(false);
+    s.setGeneralTemplates(read('data/generals')); s.configureFamily(read('data/family-config'));
+    await s.applySnapshot(SNAP.snapshot);
+    s.setRandomSource(seeded(seed));
+}
+
+async function compose(session: any, encounter: any): Promise<void> {
+    const weights = parsePreBattleWeights(read('data/prebattle-recommend-weights'));
+    const generals: any[] = session.getSortieGenerals();
+    const cand = (g: any) => ({ id: g.id, str: Math.floor(g.str ?? g.stats?.str ?? 0), int: Math.floor(g.int ?? g.stats?.int ?? 0), lea: Math.floor(g.lea ?? g.stats?.lea ?? 0), pol: Math.floor(g.pol ?? g.stats?.pol ?? 0), bloodlineId: g.bloodlineId });
+    const catalog = buildTallyCardCatalog();
+    const cards = Array.from(catalog.entries()).map(([cardId, c]: any) => ({ cardId, name: c.unitName, unitType: c.unitType, rarity: c.rarity, tacticId: c.tacticId ?? c.tacticMeta?.tacticId }));
+    const roster = { commanders: generals.map(cand), strategists: generals.map(cand), deputies: generals.map(cand), tallies: cards.map((c: any) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity })) };
+    const rec = recommendForEncounter(encounter.id, roster as any, [{ id: encounter.id, playerGeneralId: encounter.playerGeneralId }], weights);
+    if (!rec.commander) return;
+    if (session.leadGeneralId !== rec.commander.id) await session.setLeadGeneral(rec.commander.id);
+    const cid = rec.commander.id;
+    session.setSortieSupport(rec.strategist && rec.strategist.id !== cid ? rec.strategist.id : null, rec.deputy && rec.deputy.id !== cid ? rec.deputy.id : null, cid);
+    if (rec.tallyCards.length) await session.setDeck(rec.tallyCards.map((p: any) => p.cardId), cards.map((c: any) => c.cardId));
+}
+
+function act(mode: string, ctrl: any, turn: number, st: { generalOut: boolean }, hand: any[], pg: any): void {
+    if (mode === 'auto') return;
+    const units = [...ctrl.state.units.values()].filter((u: any) => !u.isDead()) as any[];
+    const playerGeneralUid = ctrl.playerGeneralUnitId;
+    const foes = units.filter((u) => u.faction === Faction.Enemy).sort((a, b) => a.depth - b.depth);
+    if (mode === 'slow') {
+        for (const l of [...foes.map((f) => f.lane), 2, 1, 3, 0, 4]) if (ctrl.tryDeployTroop('infantry' as any, l).ok) break;
+        return;
+    }
+    const ownN = units.filter((u) => u.faction === Faction.Player && u.id !== playerGeneralUid).length;
+    const foeN = foes.length;
+    if (!st.generalOut && ctrl.canPlayerGeneralDuel() && pg.currentHp / pg.maxHp >= DELEGATE_GENERAL_SORTIE_MIN_HP_RATE && (turn >= 3 || foeN > ownN)) {
+        const lane = ctrl.pickDelegateLane();
+        if (lane >= 0 && ctrl.startGeneralDuel() === 'ok') {
+            if (ctrl.placeGeneralOnBoard(lane, 0)) st.generalOut = true; else ctrl.cancelGeneralDuelPlacement();
+        }
+    }
+    const mine = new Set(units.filter((u) => u.faction === Faction.Player).map((u) => u.lane));
+    const lanes = [...foes.filter((f) => !mine.has(f.lane)), ...foes.filter((f) => mine.has(f.lane))];
+    for (const f of lanes) {
+        if (ctrl.getPlayerDeployProgress().reached) break;
+        const want = COUNTER[f.type] ?? 'infantry';
+        let ok = false;
+        const card = hand.find((c: any) => c.unitType === want && c.tacticId);
+        const ref = card ? tallyDeployRefOf(card) : null;
+        if (ref) { const r = ctrl.tryDeployTroop(want, f.lane, card.unitName, { tally: ref }); if (r.ok) ok = true; }
+        if (!ok && ctrl.tryDeployTroop(want, f.lane).ok) ok = true;
+        if (!ok) ctrl.tryDeployTroop('infantry' as any, f.lane);
+    }
+    for (let l = 0; l < 5 && !ctrl.getPlayerDeployProgress().reached; l += 1) ctrl.tryDeployTroop('infantry' as any, l);
+    if (ctrl.state.playerGeneral && ctrl.state.playerGeneral.canUseSkill?.()) ctrl.triggerGeneralSkill();
+    ctrl.triggerPlayerSeedTactic();
+    for (const role of ['staff', 'logistics']) ctrl.activateSupportSkill(role);
+}
+
+async function battle(encounterId: string, mode: string, seed: number): Promise<{ result: string; turns: number } | null> {
+    const session = services().session as any;
+    const encounter: any = await loadEncounter(encounterId);
+    if (!encounter) throw new Error('no encounter ' + encounterId);
+    encounter.enemyGeneralId = GENERALS;
+    await compose(session, encounter);
+    const leadId = session.resolveLeadGeneralId(encounter.playerGeneralId);
+    if (!session.checkSortieDeployable(leadId).eligible) {
+        const other = session.getSortieGenerals().find((x: any) => session.checkSortieDeployable(x.id).eligible);
+        if (!other) return null;
+        await session.setLeadGeneral(other.id);
+    }
+    session.setStoryStage(encounter);
+    const ctrl = new BattleController();
+    ctrl.historicalPairs = services().historicalPairTable();
+    ctrl.dynamicRelations = session.dynamicRelations.snapshot();
+    await ctrl.loadData();
+    const difficulty = resolveAiDifficulty(undefined, encounter.difficulty);
+    const pgId = session.resolveLeadGeneralId(encounter.playerGeneralId);
+    const pg = await createGeneral(pgId, Faction.Player);
+    const egId = encounter.enemyGeneralId;
+    const scale = await loadEnemyScale(encounter.id, difficulty, session.aiAdaptiveStreak, playerPowerOfGeneral(pg), egId);
+    const eg = await createGeneral(egId, Faction.Enemy, scale);
+    ctrl.configureSiegeDefender(siegeDefenderOf(encounter.battleKind));
+    ctrl.initBattle(pg, eg, encounter.terrain, encounter.weather, encounter.battleTactic, difficulty, scale?.difficulty.difficultyBonus ?? 0);
+    ctrl.applyBasicTroopRules();
+    ctrl.configureStageProtection(session.stageProtectionFor(encounter));
+    ctrl.state.visionRadius = stageThemeVisionRadius(encounter.stageThemeId);
+    if (scale) ctrl.configureAiDifficulty(scale.difficulty);
+    ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
+    await ctrl.loadTimeUpJudgement();
+    const rule = resolveDefenseTurnLimit(encounter, await ctrl.loadDefenseBattleConfig());
+    ctrl.configureEncounterTurnLimit(rule.turnLimit, rule.timeUpRule);
+    ctrl.applyDefenseFortress();
+    if (encounter.weatherSchedule) ctrl.setWeatherSchedule(encounter.weatherSchedule);
+    const sortie = resolveBattleSortieInput(pg, 'lobby', encounter);
+    if (!sortie) return null;
+    ctrl.configureSortie({ ...sortie.input, scenePresetId: scenePresetIdOf(encounter.battleKind) }, { preview: sortie.preview });
+    ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
+    const hand = buildBattleHandLoadout(session.deck, pg.id, session.tallyCards);
+    ctrl.sortieLineupIds = hand.sortieLineupIds;
+    configureBondMorale(ctrl, encounter.battleKind, pg.id);
+    const support = session.getSortieSupportSummary(pg.id);
+    const who = (g: any) => (g ? { id: g.id, name: g.name } : null);
+    ctrl.configureSupportActiveSkills({ strategist: (pg as any).tacticSlots, staff: (support.strategist as any)?.tacticSlots, logistics: (support.deputy as any)?.tacticSlots }, read('data/battle-support-row').defaultActiveCooldownTurns, { strategist: who(pg), staff: who(support.strategist), logistics: who(support.deputy) });
+    ctrl.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
+    ctrl.runDeputyAutoCast();
+    if (mode === 'auto') ctrl.setDelegateEnabled(true);
+    const duel = (): void => { const r = ctrl.offerDuelChoice(); if (r) ctrl.answerDuelChoice(r.id, r.autoReply); };
+    const st = { generalOut: false };
+    let result = 'ongoing'; let turns = 0;
+    while (result === 'ongoing' && turns < 60) {
+        turns++;
+        act(mode, ctrl, turns, st, hand.cards, pg);
+        ctrl.runDeputyAutoCast();
+        result = ctrl.resolvePlayerTurn();
+        if (result === 'ongoing') { duel(); result = ctrl.resolveEnemyTurn(); }
+        if (!ctrl.state.battleEndAnnounced) { duel(); result = ctrl.finalizeEnemyTurn(); }
+    }
+    return { result, turns };
+}
+
+async function main(): Promise<void> {
+    services().initialize();
+    await services().loadHistoricalPairs(); await services().loadSkills(); await services().loadSeasonModifiers(); await loadBattleSkillMetadata();
+
+    const encs: any[] = read('data/encounters').encounters;
+    const base = encs.find((e) => e.id === TIER);
+    if (!base) throw new Error('no encounter ' + TIER);
+    const id: string = TIER;
+    process.stdout.write(`META tier=${TIER} enemy=${GENERALS} weather=${base.weather} troops=${(base.enemyInitialDeployment ?? []).map((d: any) => d.type).join('/')} roster=${env.ROSTER?.split('/').pop()}\n`);
+
+    for (const seed0 of SEEDS) for (const mode of MODES) {
+        let n = 0, won = 0, nosort = 0, turnSum = 0, errs0 = CONSOLE_ERR;
+        for (let k = 0; k < N; k += 1) {
+            const seed = seed0 + k;
+            await freshGame(seed);
+            const run = await battle(id, mode, seed);
+            if (!run) { nosort += 1; continue; }
+            n += 1; turnSum += run.turns; if (run.result === 'player-win') won += 1;
+        }
+        const pct = n ? (100 * won / n).toFixed(1) : '0';
+        process.stdout.write(`RES tier=${TIER} gen=${GENERALS} seed=${seed0} mode=${mode} n=${n} nosort=${nosort} win=${pct}% turns=${n ? (turnSum / n).toFixed(1) : '-'} consoleErr=${CONSOLE_ERR - errs0}\n`);
+    }
+}
+main().then(() => process.exit(0)).catch((e) => { origErr('FATAL', e); process.exit(1); });
