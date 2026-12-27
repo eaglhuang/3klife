@@ -1,0 +1,319 @@
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 83790b0c3..664488d7c 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -5,6 +5,7 @@
+  * 單機（本機 adapter，沒有伺服器位址）整段略過，不送任何網路請求。
+  * 不碰存檔格式，只負責「送哪一份、衝突時套哪一份」。純邏輯，不依賴 cc。
+  */
++import { migrateFuMerge } from '../storage/FuMergeMigration';
+ import type { PlayerSaveSnapshot } from '../services/PlayerSaveService';
+ import type { SaveSyncOutcome } from '../systems/SyncManager';
+ 
+@@ -81,7 +82,8 @@ export class CloudSaveSync {
+             if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+         }
+-        await this._apply(snapshot);
++        // 雲端蓋下來的檔不走讀檔驗證，這裡補併（開關關著時原樣）
++        await this._apply(migrateFuMerge(snapshot) as typeof snapshot);
+     }
+ 
+     /** 玩家按重試：再套一次失敗的那份；沒有待重試的回 true */
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+new file mode 100644
+index 000000000..e01838529
+--- /dev/null
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -0,0 +1,174 @@
++/**
++ * FuMergeMigration — 傅肜（fu-shou）併入傅彤（fu-tong），讀檔時轉換（純邏輯，不依賴 cc）。
++ *
++ * 總開關預設關。開啟前還有沒處理的儲存（見 FU_MERGE_BLOCKERS），清空之前不可開。
++ * 不升版號、不加欄位、重跑結果不變。
++ * 原則：只改「這是哪位武將」的欄位（整個字串等於舊 id，或 | # __ 分隔的一段等於舊 id）；
++ * tally-death-…、mentor-…、child-… 這類複合代號是物件自己的編號，不改。
++ */
++
++export let FU_MERGE_ENABLED = false;
++
++/** 只給測試用 */
++export function setFuMergeForTest(on: boolean): void { FU_MERGE_ENABLED = on; }
++
++/** 開啟前必須處理完的儲存 */
++export const FU_MERGE_BLOCKERS: readonly string[] = [
++    '索引編碼的欄位（主公事蹟與其字典、人物小傳）：要解碼重編',
++    '快照外：mentor_cards（教官卡）、spirit_cards、generals_archive_l5、compact_ancestors、pending_delete_queue',
++    '快照外：generals_active、generals_active_ids',
++];
++
++const FROM = 'fu-shou';
++const TO = 'fu-tong';
++const VALUE_MAP: Readonly<Record<string, string>> = {
++    [FROM]: TO,
++    GEN_SHU_FU_SHOU: 'GEN_SHU_FU_TONG',
++    BL_SHU_FU_SHOU: 'BL_SHU_FU_TONG',
++};
++/** 只改清單上的根欄位；沒列的（含有自己編碼的欄位、待上傳命令原文）原樣保留 */
++const ID_ROOTS = new Set(`leadGeneralId favoriteGeneralIds legendaryMentoringUsedIds firstMeetGeneralIds hallAssignments magistrateUid governanceAssignments
++economy marketListings groceryMarket generalProductStock prison dynamicRelations relationEventKeys friendships friendshipPairs friendshipActionLog
++payrollGiftLog salaryLedger swornPacts marriageProposal familySynergy pedigreeProbes hiddenLineageProbes statProbes generalMind lifeSkills
++idleProposals lifeWishClaimed findInquiries lifeBonds lifeChildren lifeStory lifeGossip streetEvent tallyLoyalty tallyHoldings tallyCards
++inventoryRecords infusionRecords soulFragments familyState breedingBirthRecords bloodlineChildLedger bloodlineGrowthEvents funState lineage
++lineageQueue factorFeedbackShownIds pendingLifespanDeaths yearAgingEvents academy lastAcademyGraduate friendBorrowLedger occupancy questState
++hallAssignLog hallMissions missionSave generalDispatch allyAid tournament offlineInteractionLog sortiePresets nurture gachaMentorJournal
++rewardMeta itemMeta collectionState storyMeta journalEntries farewellLetters mercenaries femaleSystem femaleSources annualRanking honorWall
++worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter`.split(/\s+/));
++/** 兩邊都有時相加；其餘數字取較高 */
++const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger']);
++
++const SHOU_BASE: Readonly<Record<string, number>> = { str: 72, int: 48, lea: 62, pol: 40, cha: 63, luk: 45, hp: 1352, ep: 59 };
++const TONG_BASE: Readonly<Record<string, number>> = { str: 74, int: 50, lea: 65, pol: 42, cha: 60, luk: 48, hp: 1368, ep: 61 };
++/** 天生戰法照傅彤（兵器跟著武將 id，不用另外改） */
++const INBORN: Readonly<Record<string, string>> = {
++    'tactic-tpl-tally-hundred-steps': 'tactic-insp-lance-thrust',
++    'tactic-tpl-you-qi-counter': 'tactic-insp-haste',
++};
++
++type Obj = Record<string, unknown>;
++const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
++
++function renameText(text: string): string {
++    if (Object.prototype.hasOwnProperty.call(VALUE_MAP, text)) return VALUE_MAP[text];
++    if (!text.includes(FROM)) return text;
++    return text.split(/(\||#|__)/).map((part) => (part === FROM ? TO : part)).join('');
++}
++
++/** 兩份同一把鍵的資料合起來：傅彤優先，數字取高（或相加），陣列聯集，缺的補上 */
++function merge(tong: unknown, shou: unknown, sum: boolean): unknown {
++    if (tong === undefined || tong === null) return shou;
++    if (typeof tong === 'number' && typeof shou === 'number') return sum ? tong + shou : Math.max(tong, shou);
++    if (typeof tong === 'boolean' && typeof shou === 'boolean') return tong || shou;
++    if (Array.isArray(tong) && Array.isArray(shou)) return union(tong, shou);
++    if (isObj(tong) && isObj(shou)) {
++        const out: Obj = { ...tong };
++        for (const [key, value] of Object.entries(shou)) out[key] = merge(out[key], value, sum);
++        return out;
++    }
++    return tong;
++}
++
++function union(a: unknown[], b: unknown[]): unknown[] {
++    const seen = new Set(a.map((v) => JSON.stringify(v)));
++    return a.concat(b.filter((v) => !seen.has(JSON.stringify(v))));
++}
++
++function rewrite(value: unknown, sum: boolean): unknown {
++    if (typeof value === 'string') return renameText(value);
++    if (Array.isArray(value)) {
++        const out = value.map((v) => rewrite(v, sum));
++        // 只有「id 清單」改名後需要去重；物件列（紀錄、道具）一筆都不能併掉
++        const ids = value.includes(FROM) && value.includes(TO);
++        return ids ? out.filter((v, i) => v !== TO || out.indexOf(TO) === i) : out;
++    }
++    if (!isObj(value)) return value;
++    const out: Obj = {};
++    // 傅彤的鍵先放，傅肜的併進去
++    const keys = Object.keys(value).sort((a, b) => Number(renameText(a) !== a) - Number(renameText(b) !== b));
++    for (const key of keys) {
++        const next = renameText(key);
++        const item = rewrite(value[key], sum);
++        out[next] = Object.prototype.hasOwnProperty.call(out, next) ? merge(out[next], item, sum) : item;
++    }
++    return out;
++}
++
++/** 傅肜那筆改成傅彤：數值保留成長量、天生戰法換成傅彤的、原本的戰法收進已學 */
++function asTong(entry: Obj): Obj {
++    const out = rewrite(entry, false) as Obj;
++    const retext = (v: unknown): unknown => {
++        if (typeof v === 'string') return v.split('傅肜').join('傅彤');
++        if (Array.isArray(v)) return v.map(retext);
++        if (!isObj(v)) return v;
++        return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, retext(x)]));
++    };
++    const named = retext(out) as Obj;
++    const shift = (target: Obj): void => {
++        for (const key of Object.keys(SHOU_BASE)) {
++            if (typeof target[key] === 'number') target[key] = (target[key] as number) + TONG_BASE[key] - SHOU_BASE[key];
++        }
++    };
++    shift(named);
++    if (typeof named.currentHp === 'number') named.currentHp = (named.currentHp as number) + TONG_BASE.hp - SHOU_BASE.hp;
++    if (isObj(named.stats)) { const stats = { ...named.stats }; shift(stats); named.stats = stats; }
++    if (named.epRating === 'B') named.epRating = 'B+';
++    if (Array.isArray(named.tacticSlots)) {
++        const kept: string[] = [];
++        named.tacticSlots = named.tacticSlots.map((slot) => {
++            const id = isObj(slot) ? slot.tacticId : undefined;
++            if (!isObj(slot) || typeof id !== 'string' || !INBORN[id]) return slot;
++            kept.push(id);
++            return { ...slot, tacticId: INBORN[id] };
++        });
++        if (kept.length) named.learnedTactics = union(Array.isArray(named.learnedTactics) ? named.learnedTactics : [], kept);
++    }
++    return named;
++}
++
++function mergeRoster(roster: unknown[]): unknown[] {
++    const shou = roster.filter((g): g is Obj => isObj(g) && g.id === FROM).map(asTong);
++    const rest = roster.filter((g) => !(isObj(g) && g.id === FROM)).map((g) => rewrite(g, false));
++    if (!shou.length) return rest;
++    const at = rest.findIndex((g) => isObj(g) && g.id === TO);
++    if (at < 0) return rest.concat(shou);
++    const tong = rest[at] as Obj;
++    let merged = tong;
++    for (const other of shou) {
++        const slots = merged.tacticSlots;
++        const next = merge(merged, other, false) as Obj;
++        // 出戰戰法格照傅彤；傅肜格子裡多出來的收進已學
++        if (Array.isArray(slots)) {
++            next.tacticSlots = slots;
++            const have = new Set(slots.map((s) => (isObj(s) ? s.tacticId : undefined)));
++            const extra = (Array.isArray(other.tacticSlots) ? other.tacticSlots : [])
++                .map((s) => (isObj(s) ? s.tacticId : undefined))
++                .filter((id): id is string => typeof id === 'string' && !have.has(id));
++            if (extra.length) next.learnedTactics = union(Array.isArray(next.learnedTactics) ? next.learnedTactics : [], extra);
++        }
++        merged = next;
++    }
++    return rest.map((g, i) => (i === at ? merged : g));
++}
++
++/** 兩人同一裝備欄都有東西：傅彤的不動，傅肜那件卸回倉庫（不刪） */
++function unequipClashes(records: unknown[]): unknown[] {
++    const slotOf = (r: Obj): string => `${String(r.Item_Type)}|${String(r.slotId ?? r.Slot_Type)}`;
++    const taken = new Set(records.filter((r): r is Obj => isObj(r) && r.equippedBy === TO).map(slotOf));
++    return records.map((r) => (isObj(r) && r.equippedBy === FROM && taken.has(slotOf(r)) ? { ...r, equippedBy: null } : r));
++}
++
++export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unknown> {
++    if (!FU_MERGE_ENABLED) return raw;
++    const text = JSON.stringify(raw);
++    if (!text.includes(FROM) && !text.includes('FU_SHOU')) return raw;
++    const out: Record<string, unknown> = {};
++    for (const [root, value] of Object.entries(raw)) {
++        if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
++        else if (!ID_ROOTS.has(root)) out[root] = value;
++        else if (root === 'inventoryRecords' && Array.isArray(value)) out[root] = rewrite(unequipClashes(value), false);
++        else out[root] = rewrite(value, SUM_ROOTS.has(root));
++    }
++    return out;
++}
+diff --git a/assets/scripts/core/storage/PlayerSaveMigrations.ts b/assets/scripts/core/storage/PlayerSaveMigrations.ts
+index e569725de..17252e1d0 100644
+--- a/assets/scripts/core/storage/PlayerSaveMigrations.ts
++++ b/assets/scripts/core/storage/PlayerSaveMigrations.ts
+@@ -9,6 +9,7 @@
+  * Unity 對照：像 FormerlySerializedAs + 自訂 ISerializationCallbackReceiver，
+  * 舊資料在反序列化前先整理成新結構。
+  */
++import { migrateFuMerge } from './FuMergeMigration';
+ import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
+ import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
+ import { readTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
+@@ -188,5 +189,5 @@ export function migratePlayerSaveRaw(
+ ): Record<string, unknown> {
+     const upgraded = runSemverMigrations(raw, steps, latest).data;
+     // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
+-    return migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded)));
++    return migrateFuMerge(migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded))));
+ }
+diff --git a/tests/FuMergeMigration.test.ts b/tests/FuMergeMigration.test.ts
+new file mode 100644
+index 000000000..371c80621
+--- /dev/null
++++ b/tests/FuMergeMigration.test.ts
+@@ -0,0 +1,92 @@
++/**
++ * FuMergeMigration.test.ts — 傅肜併傅彤：開關預設關；兩個都有時東西不可掉。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { FU_MERGE_BLOCKERS, FU_MERGE_ENABLED, migrateFuMerge, setFuMergeForTest } from '../assets/scripts/core/storage/FuMergeMigration';
++
++const gen = (id: string, extra: Record<string, unknown> = {}) => {
++    const all = JSON.parse(fs.readFileSync('assets/resources/data/generals.json', 'utf8'));
++    const list = Array.isArray(all) ? all : all.generals ?? all.data;
++    return { ...JSON.parse(JSON.stringify(list.find((g: any) => g.id === id))), ...extra };
++};
++
++function both(): Record<string, any> {
++    return {
++        roster: [gen('fu-tong', { level: 5, learnedTactics: ['t-tong'] }), gen('fu-shou', { level: 9, merit: 30, learnedTactics: ['t-shou'] })],
++        leadGeneralId: 'fu-shou',
++        favoriteGeneralIds: ['fu-tong', 'fu-shou'],
++        soulFragments: { 'fu-tong': { tp: 2 }, 'fu-shou': { tp: 3 } },
++        tallyLoyalty: { 'fu-tong': { loyalty: 40 }, 'fu-shou': { loyalty: 70 } },
++        tallyCards: { 'tally-death-fu-shou-4': { uid: 'tally-death-fu-shou-4', templateId: 'GEN_SHU_FU_SHOU', sourceGeneralUid: 'fu-shou' } },
++        inventoryRecords: [
++            { Inventory_ID: 'a', Item_Type: 'OTHER', slotId: 'weapon', equippedBy: 'fu-tong' },
++            { Inventory_ID: 'b', Item_Type: 'OTHER', slotId: 'weapon', equippedBy: 'fu-shou' },
++            { Inventory_ID: 'c', Item_Type: 'OTHER', slotId: 'armor', equippedBy: 'fu-shou' },
++        ],
++        friendships: { 'fu-shou': 12 },
++        friendshipPairs: { 'fu-shou|guan-yu': 3 },
++        lordDict: 'x|y|fu-shou',
++    };
++}
++
++const on = <T>(fn: () => T): T => {
++    setFuMergeForTest(true);
++    try { return fn(); } finally { setFuMergeForTest(false); }
++};
++
++export function createFuMergeMigrationSuite(): TestSuite {
++    const suite = new TestSuite('FuMergeMigration 傅肜併傅彤');
++
++    suite.test('開關預設關：原物件原樣回傳；還有未處理的儲存', () => {
++        assert.isFalse(FU_MERGE_ENABLED);
++        const save = both();
++        assert.isTrue(migrateFuMerge(save) === save);
++        assert.isTrue(FU_MERGE_BLOCKERS.length > 0);
++    });
++
++    suite.test('兩個都有：留一筆傅彤，等級取高、功勳帶走、戰法一個不少、出戰格照傅彤', () => on(() => {
++        const out = migrateFuMerge(both()) as any;
++        assert.equals(1, out.roster.length);
++        const g = out.roster[0];
++        assert.equals('fu-tong', g.id);
++        assert.equals(9, g.level);
++        assert.equals(30, g.merit);
++        assert.equals('tactic-insp-lance-thrust', g.tacticSlots[0].tacticId);
++        for (const id of ['t-tong', 't-shou', 'tactic-tpl-tally-hundred-steps', 'tactic-tpl-you-qi-counter']) assert.isTrue(g.learnedTactics.includes(id), id);
++    }));
++
++    suite.test('兩個都有：碎片相加、忠誠取高、虎符兩張身分改到傅彤而代號不變、裝備只卸不刪', () => on(() => {
++        const out = migrateFuMerge(both()) as any;
++        assert.equals(5, out.soulFragments['fu-tong'].tp);
++        assert.equals(70, out.tallyLoyalty['fu-tong'].loyalty);
++        const tally = out.tallyCards['tally-death-fu-shou-4'];
++        assert.equals('fu-tong', tally.sourceGeneralUid);
++        assert.equals('GEN_SHU_FU_TONG', tally.templateId);
++        assert.equals('tally-death-fu-shou-4', tally.uid);
++        assert.equals(3, out.inventoryRecords.length);
++        assert.equals('fu-tong', out.inventoryRecords[0].equippedBy);
++        assert.isTrue(out.inventoryRecords[1].equippedBy === null);
++        assert.equals('fu-tong', out.inventoryRecords[2].equippedBy);
++        assert.equals(1, out.favoriteGeneralIds.length);
++        assert.equals(12, out.friendships['fu-tong']);
++        assert.equals(3, out.friendshipPairs['fu-tong|guan-yu']);
++        assert.equals('fu-tong', out.leadGeneralId);
++        assert.equals('x|y|fu-shou', out.lordDict, '編碼欄位不亂改');
++    }));
++
++    suite.test('只有傅肜：改成傅彤、成長量保留；血緣欄位改指向；再跑一次不變', () => on(() => {
++        const shou = gen('fu-shou', { str: 80 });
++        const out = migrateFuMerge({ roster: [shou, { id: 'child-fu-shou-x-1', fatherId: 'fu-shou' }] }) as any;
++        assert.equals('fu-tong', out.roster.find((g: any) => g.templateId)?.id);
++        const g = out.roster.find((x: any) => x.id === 'fu-tong');
++        assert.equals('傅彤', g.name);
++        assert.equals(82, g.str);
++        assert.equals(1368, g.hp);
++        const child = out.roster.find((x: any) => x.id === 'child-fu-shou-x-1');
++        assert.equals('fu-tong', child.fatherId);
++        assert.equals(JSON.stringify(out), JSON.stringify(migrateFuMerge(out)));
++    }));
++
++    return suite;
++}
