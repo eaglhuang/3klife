@@ -76,5 +76,9 @@
   "ui.season_wrap.chronicle": "三國季報已收進信箱",
   "ui.season_wrap.annual": "年度總結：離世 {0}、可退隱 {1}、未婚 {2}",
   "ui.season_wrap.red_face": "紅顏來訪",
-  "ui.season_wrap.go": "去看看"
+  "ui.season_wrap.go": "去看看",
+  "story.first_year_meet.group_note": "每人交情 +10",
+  "story.first_year_meet.group_ok": "很高興認識各位",
+  "ui.first_year.reward_quiet": "本次獎勵已入帳",
+  "year1.goal.top3_sprint.line": "{0}，推進到年底就會結算"
 }

@@ -24,11 +24,11 @@
   "ui.portrait.missions.accept": "Accept",
   "ui.portrait.missions.empty": "No missions available right now",
   "ui.portrait.hud.wish": "Wish",
-  "ui.portrait.hud.map": "Realm Map",
+  "ui.portrait.hud.map": "Map",
   "ui.portrait.hud.next_step": "Next: {0}",
   "ui.portrait.rotate.title": "Please rotate your phone",
   "ui.portrait.rotate.hint": "Can't rotate? Turn off portrait lock first",
-  "ui.portrait.rotate.back": "Back to Lobby",
-  "ui.portrait.rotate.continue": "Continue anyway",
+  "ui.portrait.rotate.back": "To Lobby",
+  "ui.portrait.rotate.continue": "Continue",
   "ui.portrait.missions.rewardUnknown": "Reward: {0} (amount unknown)"
 }

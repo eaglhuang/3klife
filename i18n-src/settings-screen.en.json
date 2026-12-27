@@ -24,7 +24,7 @@
   "ui.settings.export.sub": "Save as a file",
   "ui.settings.import.where": "To load an exported file, go to the title screen.",
   "ui.settings.restore.now": "Current run",
-  "ui.settings.restore.next": "Switch to this run",
+  "ui.settings.restore.next": "Use this run",
   "ui.settings.restore.toBackup": "Becomes the backup",
   "ui.settings.restore.savedAt": "Backup {0}",
   "ui.settings.restore.none": "No progress yet",
