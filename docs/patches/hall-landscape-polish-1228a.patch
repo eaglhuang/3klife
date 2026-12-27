@@ -1,0 +1,96 @@
+diff --git a/assets/scripts/ui/core/PlateSafeLayout.ts b/assets/scripts/ui/core/PlateSafeLayout.ts
+index 00d1089a5..71bcdae79 100644
+--- a/assets/scripts/ui/core/PlateSafeLayout.ts
++++ b/assets/scripts/ui/core/PlateSafeLayout.ts
+@@ -56,6 +56,9 @@ export function guardPlateLayout(layout: Layout | null | undefined): boolean {
+ /** 排一次版面。包不了引擎方法時：有底板就排的當下先藏起來，排完還原並讓版面停用 */
+ export function relayoutIgnoringPlates(layout: Layout | null | undefined, force?: boolean): void {
+     if (!layout) return;
++    // 凍結容器（space-between 等由版面建構器自己分配，尺寸變了它會重分）：一交給引擎排就全部靠左擠
++    const frozen = (layout as Layout & { node?: { __ucufLayoutFrozen?: boolean } }).node?.__ucufLayoutFrozen === true;
++    if (frozen && !force) return;
+     const decor: Node[] = ((layout as Layout & { node?: Node }).node?.children ?? []).filter((child: Node) => isPlateDecor(child.name));
+     const guarded = guardPlateLayout(layout);
+     if (!decor.length) {
+diff --git a/assets/scripts/ui/reading/ReadingPage.ts b/assets/scripts/ui/reading/ReadingPage.ts
+index 5f3594445..4acfa9ca5 100644
+--- a/assets/scripts/ui/reading/ReadingPage.ts
++++ b/assets/scripts/ui/reading/ReadingPage.ts
+@@ -8,7 +8,7 @@ import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
+ import { mountUiButton } from '../kit/UiButton';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiWrite, type UiScroll } from '../kit/UiKitNodes';
+ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+-import { READING, readingLayout, readingRowBox, type ReadingBox, type ReadingButton, type ReadingData } from './ReadingPageModel';
++import { READING, readingLayout, readingRowBox, type ReadingBox, type ReadingButton, type ReadingData, readingViewHeight } from './ReadingPageModel';
+ 
+ export interface ReadingPageOptions {
+     /** 彈窗鍵，同鍵只開一個 */
+@@ -104,8 +104,9 @@ export function mountReadingPage(parent: Node, options: ReadingPageOptions): Rea
+             const list = uiScroll(body!, `Column_${column.id}`);
+             const holder = uiNode(list.content, 'Rows');
+             const used = fill(holder, column.rows, box.w);
+-            uiScrollSize(list, box, used);
+-            const offset = Math.min(scroll.get(column.id) ?? 0, Math.max(0, used - box.h));
++            const h = readingViewHeight(column.rows.map((row) => readingRowBox(row, box.w, uiPx(1)).height), box.h);
++            uiScrollSize(list, { ...box, y: box.y + (box.h - h) / 2, h }, used);
++            const offset = Math.min(scroll.get(column.id) ?? 0, Math.max(0, used - h));
+             if (offset > 0) list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
+             return { id: column.id, list };
+         });
+diff --git a/assets/scripts/ui/reading/ReadingPageModel.ts b/assets/scripts/ui/reading/ReadingPageModel.ts
+index f64af0392..375b83d49 100644
+--- a/assets/scripts/ui/reading/ReadingPageModel.ts
++++ b/assets/scripts/ui/reading/ReadingPageModel.ts
+@@ -86,6 +86,16 @@ export interface ReadingLayout {
+     readonly buttons: readonly ReadingBox[];
+ }
+ 
++/** 欄位可視高度收到整列的邊界，底部那列的名稱不會被切一半（其餘照樣捲動看） */
++export function readingViewHeight(rowHeights: readonly number[], height: number): number {
++    let used = 0;
++    for (const h of rowHeights) {
++        if (used + h > height) return used > 0 ? used : height;
++        used += h;
++    }
++    return height;
++}
++
+ /** 以內容區中心為原點、y 向上。tab＝直版目前看第幾欄 */
+ export function readingLayout(width: number, height: number, px: number, data: ReadingData, tab: number): ReadingLayout {
+     const gap = READING.gap * px;
+diff --git a/tests/HallPlateSafeLayout.test.ts b/tests/HallPlateSafeLayout.test.ts
+index e6432ba64..be3d405fd 100644
+--- a/tests/HallPlateSafeLayout.test.ts
++++ b/tests/HallPlateSafeLayout.test.ts
+@@ -3,6 +3,7 @@ import * as fs from 'fs';
+ import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+ import { guardPlateLayout, isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
++import { readingViewHeight } from '../assets/scripts/ui/reading/ReadingPageModel';
+ 
+ interface Item { name: string; active: boolean; width: number; x: number }
+ 
+@@ -80,6 +81,23 @@ export function createHallPlateSafeLayoutSuite(): TestSuite {
+         assert.isTrue(layout.enabled, '守得住就不停用版面');
+     });
+ 
++    suite.test('凍結的頂列連續重排 5 次，資源列右緣不變', () => {
++        const children = [item('MaterialPlate', 1031), item('div_4', 640), item('div_11', 1020)];
++        children[2].x = 844;
++        const layout = { ...horizontal(0, children), enabled: false, node: { children, __ucufLayoutFrozen: true } };
++        const right = (): number => children[2].x + children[2].width;
++        const before = right();
++        for (let i = 0; i < 5; i++) run(layout as unknown as ReturnType<typeof horizontal>);
++        assert.equals(before, right());
++    });
++
++    suite.test('日報欄位只露出整列，名稱不切半', () => {
++        assert.equals(200, readingViewHeight([100, 100, 100], 250));
++        assert.equals(250, readingViewHeight([100, 100], 250));
++        assert.equals(80, readingViewHeight([100], 80));
++        assert.contains(read('assets/scripts/ui/reading/ReadingPage.ts'), 'readingViewHeight(column.rows');
++    });
++
+     suite.test('沒有底板的版面照舊，不停用', () => {
+         const plain = horizontal(0, [item('a', 10), item('b', 10)]);
+         run(plain);
