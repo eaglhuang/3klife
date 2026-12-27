@@ -78,6 +78,12 @@ export class LifeVenueRosterRailView {
         return i < 0 ? null : this.items[this.scroll.offset + i]?.id ?? null;
     }
 
+    /** 看得到的格與箭頭佔的框（畫面中心為原點）；欄位收起時是空的 */
+    public rects(): readonly RailRect[] {
+        if (this.dead || !this.root.isValid || !this.root.active) return [];
+        return this.slots.concat(this.arrows);
+    }
+
     /** 這個位置是捲動箭頭 */
     public onArrow(x: number, y: number): boolean {
         if (this.dead || !this.root.isValid || !this.root.active) return false;

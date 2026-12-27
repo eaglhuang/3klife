@@ -121,6 +121,7 @@ import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
+import { placeCornerBadge } from '../LifeBubblePlace';
 import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
@@ -470,6 +471,8 @@ const PRACTICE_SPOT_ICON = true;
 const WEDDING_GUEST_QHEADS = ['guest_older_man', 'guest_older_woman', 'guest_young_man', 'guest_young_woman'] as const;
 /** 街上建築的場所 id（與 buildBoxes 的順序相同） */
 function cfgVenueIds(cfg: { venues: string[] }): string[] { return cfg.venues; }
+/** 大街武將頭上「有故事／有戲」泡泡：原尺寸的一半，掛在頭像右上角 */
+const STREET_BADGE_SCALE = 0.5;
 const SLOT_COUNT = 7;
 /** 街上店家小面板／練習無人提示面板的節點名 */
 /** 找人鈕要避開的頁面按鈕節點名（關閉、返回、主要操作鈕；面板本體不算） */
@@ -1861,7 +1864,7 @@ export class LifeProtoScene extends Component {
         this.lifeWeekBadge = theaterBadge(a.view.root, this.tOrZh('ui.life_week.badge', LIFE_WEEK_ZH_TEXT['ui.life_week.badge']), this.bodyH(a) + 27 * u, u, () => {
             this.lifeWeek.open(this.node, week);
             this.refreshFindButton();
-        });
+        }, STREET_BADGE_SCALE);
     }
 
     /** 每幀：接手待演的戲；每半秒更新目前場景的「有戲」泡泡 */
@@ -1888,7 +1891,7 @@ export class LifeProtoScene extends Component {
         if (!a) return;
         const u = unitOf(this.w, this.h);
         this.showBadge = theaterBadge(a.view.root, this.tOrZh('life.theater.has_show', '有戲'), this.bodyH(a) + 27 * u, u,
-            () => this.watchShow(a.id));
+            () => this.watchShow(a.id), STREET_BADGE_SCALE);
     }
 
     private theaterBondCache: { seq: number; src: ReturnType<ReturnType<typeof services>['session']['lifeTheaterBonds']> } | null = null;
@@ -6263,6 +6266,7 @@ export class LifeProtoScene extends Component {
         setBubbleView(this.bubbleViewFn);
         void this.chatVoice.prepare();
         keepBubblesInView();
+        this.placeStreetBadges();
         this.stepGestures(dt);
         this.stepPilotMoods(dt);
         this.tickRing();
@@ -6364,7 +6368,37 @@ export class LifeProtoScene extends Component {
         const py = z ? this.camY - z.y * (k - camK) : this.camY;
         // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
         const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
-        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.streetFaces() };
+        const view = { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.streetFaces() };
+        if (this.practiceSceneId !== STREET_SCENE_ID) return view;
+        const rail = this.avatarColumn?.rects() ?? [];
+        // 橫式名冊欄直排在左側：可視範圍左緣直接讓到欄右，泡泡跟著人移動也不會進欄
+        if (this.w > this.h) for (const r of rail) view.l = Math.max(view.l, (r.x + r.w - px) / k);
+        // 固定介面（角落鈕、底列、事件條、跳過鈕、名冊欄）泡泡都不蓋
+        for (const r of this.ringKeepOut().concat(rail)) view.crowd.push(screenToWorldRect(r, px, py, k));
+        return view;
+    }
+
+    /** 每幀：「有故事／有戲」泡泡掛在頭像右上角，避開別人的臉與固定介面 */
+    private placeStreetBadges(): void {
+        for (const badge of [this.lifeWeekBadge, this.showBadge]) {
+            if (!badge?.isValid) continue;
+            const a = this.actors.find((x) => x.view.root === badge.parent);
+            const size = badge.getComponent(UITransform)?.contentSize;
+            if (!a || !size) continue;
+            const self = a.view.root.scale.x || 1;
+            const f = this.ringFigure(a);
+            const ax = a.walker.x;
+            const ay = a.walker.y;
+            const view = this.bubbleView();
+            const w = size.width * self;
+            const h = size.height * self;
+            // 人在畫面外：照右上角放，不把泡泡夾進畫面
+            const seen = Math.abs(ax * view.zoom + (this.storyZoom ? this.storyCamX(this.storyZoom.x) : this.panX)) <= this.w / 2;
+            const at = placeCornerBadge(ax, ay + f.headY * self, f.headR * self, w, h,
+                seen ? view : { l: -1e6, r: 1e6, b: -1e6, t: 1e6 },
+                seen ? view.crowd.filter((c) => (c as { owner?: Node }).owner !== a.view.root) : []);
+            badge.setPosition((at.x + w / 2 - ax) / self, (at.y + h / 2 - ay) / self, 0);
+        }
     }
 
     /** 大街上所有的臉（武將、路人、街坊含名字牌、大黃犬）：泡泡不蓋；不在大街上是空的 */

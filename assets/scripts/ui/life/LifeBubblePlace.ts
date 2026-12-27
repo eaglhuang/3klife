@@ -92,3 +92,27 @@ export function placeBubbleClear(
     }
     return null;
 }
+
+/**
+ * 頭像右上角的小泡泡（有故事／有戲）：先貼右上角，會蓋到別人的臉或固定介面、超出畫面才換左上、正上、兩側、下方。
+ * (cx, cy, r)＝說話者的頭（圓心與半徑）；回傳泡泡左下角。全都擺不下就用右上角夾回畫面內。
+ */
+export function placeCornerBadge(
+    cx: number, cy: number, r: number, w: number, h: number, view: BubbleView, avoid: readonly BubbleRect[],
+): { x: number; y: number } {
+    // 圓周 45 度角：貼著頭但不蓋臉
+    const c = r * Math.SQRT1_2;
+    const spots = [
+        { x: cx + c, y: cy + c },
+        { x: cx - c - w, y: cy + c },
+        { x: cx - w / 2, y: cy + r },
+        { x: cx + r, y: cy - h / 2 },
+        { x: cx - r - w, y: cy - h / 2 },
+        { x: cx + c, y: cy - c - h },
+        { x: cx - c - w, y: cy - c - h },
+    ];
+    const ok = spots.find((p) => p.x >= view.l && p.x + w <= view.r && p.y >= view.b && p.y + h <= view.t
+        && !avoid.some((a) => p.x < a.x + a.w && a.x < p.x + w && p.y < a.y + a.h && a.y < p.y + h));
+    if (ok) return ok;
+    return { x: Math.max(view.l, Math.min(view.r - w, spots[0].x)), y: Math.max(view.b, Math.min(view.t - h, spots[0].y)) };
+}
