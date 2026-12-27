@@ -1,0 +1,305 @@
+diff --git a/assets/scripts/core/api/clientstorage/WorkTutorialStorage.ts b/assets/scripts/core/api/clientstorage/WorkTutorialStorage.ts
+index 51397b8a4..c2b87013e 100644
+--- a/assets/scripts/core/api/clientstorage/WorkTutorialStorage.ts
++++ b/assets/scripts/core/api/clientstorage/WorkTutorialStorage.ts
+@@ -9,10 +9,10 @@ import { sys } from 'cc';
+ 
+ /** 讀一個本機鍵（沒有回 null） */
+ export function workTutorialRead(key: string): string | null {
+-    return sys.localStorage.getItem(key);
++    try { return sys.localStorage.getItem(key); } catch { return null; }
+ }
+ 
+ /** 寫一個本機鍵 */
+ export function workTutorialWrite(key: string, value: string): void {
+-    sys.localStorage.setItem(key, value);
++    try { sys.localStorage.setItem(key, value); } catch { /* 只是本機偏好 */ }
+ }
+diff --git a/assets/scripts/core/api/remote/ServerLink.ts b/assets/scripts/core/api/remote/ServerLink.ts
+index 89339f2ca..79f1d2991 100644
+--- a/assets/scripts/core/api/remote/ServerLink.ts
++++ b/assets/scripts/core/api/remote/ServerLink.ts
+@@ -155,14 +155,16 @@ export class ServerLink {
+             ...(_opts.newDeviceId ? { newDeviceId: _opts.newDeviceId } : {}),
+         });
+         this.seedPool = new SeedPool(readJson<SeedPoolSnapshot>(_opts.storage, SERVER_LINK_KEYS.seedPool) ?? undefined);
+-        const rev = Number(_opts.storage.getItem(SERVER_LINK_KEYS.baseRev) ?? '');
+-        this._state = { baseRev: _opts.storage.getItem(SERVER_LINK_KEYS.baseRev) !== null && Number.isInteger(rev) ? rev : null };
++        let held: string | null = null;
++        try { held = _opts.storage.getItem(SERVER_LINK_KEYS.baseRev); } catch { /* 讀不到當作沒有 */ }
++        const rev = Number(held ?? '');
++        this._state = { baseRev: held !== null && Number.isInteger(rev) ? rev : null };
+     }
+ 
+     /** 種子池有變動（本機用掉或領到新批）後存回本機儲存；本機 adapter 取種子後也要呼叫 */
+     public saveSeedPool(): void {
+         if (this._opts.blocked?.()) return;
+-        this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot()));
++        try { this._opts.storage.setItem(SERVER_LINK_KEYS.seedPool, JSON.stringify(this.seedPool.snapshot())); } catch { /* 存不了下次重取 */ }
+     }
+ 
+     /**
+@@ -242,7 +244,7 @@ export class ServerLink {
+         }
+         if (seedsRefilled.length > 0) this.saveSeedPool();
+         const upload = await uploadOutbox(this._opts.outbox, this.transport, token, this._state, this._opts.have?.() ?? { config: '' });
+-        if (this._state.baseRev !== null && !this._opts.blocked?.()) this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev));
++        if (this._state.baseRev !== null && !this._opts.blocked?.()) try { this._opts.storage.setItem(SERVER_LINK_KEYS.baseRev, String(this._state.baseRev)); } catch { /* 存不了下次重取 */ }
+         return { online: upload.kind !== 'offline', signedIn: true, seedsRefilled, upload };
+     }
+ }
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 53d940529..2c0fa80e7 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -539,6 +539,10 @@ export class ServiceLoader {
+     }
+ 
+     /** 存檔是否暫停中（畫面端常駐提示用） */
++    private _volatileSave = false;
++    /** 這個環境存不了進度（不含 QA 暫時狀態，那是刻意的） */
++    public get saveNotPersistent(): boolean { return this._volatileSave && !this.ephemeralStorage; }
++
+     public get saveBlocked(): boolean {
+         return this.saveService?.saveBlocked ?? false;
+     }
+@@ -743,6 +747,7 @@ export class ServiceLoader {
+             const idb = new IndexedDbAdapter();
+             return this.qaSavePrefix ? new PrefixedStorageAdapter(idb, this.qaSavePrefix) : idb;
+         }
++        this._volatileSave = true;
+         UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 目前平台沒有可用的持久化存檔後端，改用記憶體暫存（重開後不會保留）");
+         return new MemoryStorageAdapter();
+     }
+diff --git a/assets/scripts/core/services/LocalGachaService.ts b/assets/scripts/core/services/LocalGachaService.ts
+index fa4f04ab1..ecd5dd6a3 100644
+--- a/assets/scripts/core/services/LocalGachaService.ts
++++ b/assets/scripts/core/services/LocalGachaService.ts
+@@ -212,7 +212,7 @@ export class LocalGachaService {
+ 
+     /** 開發開關：餘額不足時自動補款。正式流程預設關閉。 */
+     public isDevAutoTopUpEnabled(): boolean {
+-        return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true';
++        try { return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true'; } catch { return false; }
+     }
+ 
+     /** 開發用自動補款開著時，餘額不夠 cost 就補到夠並回 true（共通 API 路徑的抽卡報價用，與舊路徑同一套補款規則） */
+@@ -222,7 +222,7 @@ export class LocalGachaService {
+     }
+ 
+     public setDevAutoTopUpEnabled(enabled: boolean): void {
+-        sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false');
++        try { sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
+     }
+ 
+     public getWalletSnapshot(): LocalGachaWalletSnapshot {
+@@ -613,7 +613,8 @@ export class LocalGachaService {
+     }
+ 
+     private _loadSinglePlayerModeEnabled(): boolean {
+-        const stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY);
++        let stored: string | null = null;
++        try { stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY); } catch { /* 讀不到照預設 */ }
+         if (stored === 'false') {
+             return false;
+         }
+@@ -624,7 +625,7 @@ export class LocalGachaService {
+     }
+ 
+     private _persistSinglePlayerModeEnabled(): void {
+-        sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false');
++        try { sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
+     }
+ 
+     /** 限定池：時間窗外不能抽；貨幣不被限定池接受（例如銅錢符）時也不能抽。 */
+diff --git a/assets/scripts/core/services/PlayerRosterService.ts b/assets/scripts/core/services/PlayerRosterService.ts
+index 71ca42aa7..117830712 100644
+--- a/assets/scripts/core/services/PlayerRosterService.ts
++++ b/assets/scripts/core/services/PlayerRosterService.ts
+@@ -72,7 +72,8 @@ function ensureLoaded(): void {
+     }
+     rosterVersion++;
+ 
+-    const stored = sys.localStorage.getItem(STORAGE_KEY);
++    let stored: string | null = null;
++    try { stored = sys.localStorage.getItem(STORAGE_KEY); } catch (error) { UCUFLogger.warn(LogCategory.DATA, '[PlayerRosterService] 名冊讀不到，當作空的。', error); }
+     if (!stored) {
+         cachedRoster = [];
+         return;
+diff --git a/assets/scripts/core/systems/SyncManager.ts b/assets/scripts/core/systems/SyncManager.ts
+index f01e85b51..a48c20791 100644
+--- a/assets/scripts/core/systems/SyncManager.ts
++++ b/assets/scripts/core/systems/SyncManager.ts
+@@ -203,10 +203,10 @@ export class SyncManager {
+     }
+ 
+     private initDeviceId(): void {
+-        this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? '';
++        try { this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? ''; } catch { this.deviceId = ''; }
+         if (!this.deviceId) {
+             this.deviceId = `DEV_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+-            sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId);
++            try { sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId); } catch { /* 存不了就只用這次的 */ }
+         }
+     }
+ 
+@@ -270,7 +270,8 @@ export class SyncManager {
+     }
+ 
+     private loadLegacyActions(): ActionRecord[] {
+-        const stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY);
++        let stored: string | null = null;
++        try { stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY); } catch { /* 讀不到當作沒有舊紀錄 */ }
+         if (!stored) {
+             return [];
+         }
+diff --git a/assets/scripts/ui/components/VolatileSaveNotice.ts b/assets/scripts/ui/components/VolatileSaveNotice.ts
+new file mode 100644
+index 000000000..b2b8af19d
+--- /dev/null
++++ b/assets/scripts/ui/components/VolatileSaveNotice.ts
+@@ -0,0 +1,19 @@
++/** 沒有可保存的後端（原生版或沒有 IndexedDB）：進大廳提示一次 */
++import type { Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { showConfirmModal } from './ConfirmModal';
++
++let warned = false;
++
++export function warnVolatileSaveOnce(host: Node | null, show: typeof showConfirmModal = showConfirmModal): void {
++    if (warned || !host?.isValid || !services().saveNotPersistent) return;
++    warned = true;
++    const tr = (key: string, fallback: string): string => services().i18n.tr(key, fallback);
++    show(host, {
++        touch: true,
++        key: 'save.volatile',
++        title: tr('ui.save', '儲存'),
++        body: tr('ui.save_volatile.body', '這個環境不會保存進度，關掉遊戲就會重來。'),
++        buttons: [{ label: tr('ui.close', '關閉'), primary: true }],
++    });
++}
+diff --git a/assets/scripts/ui/life/LifeFirstVisitHint.ts b/assets/scripts/ui/life/LifeFirstVisitHint.ts
+index 5e91e8887..82b81083c 100644
+--- a/assets/scripts/ui/life/LifeFirstVisitHint.ts
++++ b/assets/scripts/ui/life/LifeFirstVisitHint.ts
+@@ -84,7 +84,7 @@ export function loadFirstVisitHint(storage: HintStorage | null, config: FirstVis
+ 
+ export function saveFirstVisitHint(storage: HintStorage | null, state: FirstVisitHintState, config: FirstVisitHintConfig = DEFAULT_FIRST_VISIT_HINT_CONFIG): void {
+     if (!storage) return;
+-    storage.setItem(config.storageKey, JSON.stringify({ seen: state.seen, step: state.step }));
++    try { storage.setItem(config.storageKey, JSON.stringify({ seen: state.seen, step: state.step })); } catch { /* 只是本機偏好：存不了下次再提示 */ }
+ }
+ 
+ /** 錨點相對比例 → 氣泡左下角座標與寬高（父節點內容尺寸 parentW×parentH，錨點 0,0） */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ca671d51b..774d99cec 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -138,6 +138,7 @@ import { BattleTactic } from '../../core/config/Constants';
+ import { GeneralListComposite } from '../components/GeneralListComposite';
+ import { showConfirmModal } from '../components/ConfirmModal';
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
++import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
+ import { installSavePausedHint } from '../components/SavePausedHint';
+ import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
+ import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
+@@ -1236,6 +1237,7 @@ export class LobbyScene extends Component {
+         lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
+         this._isNewPlayer = !(await this._loadPlayerSave());
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
++        warnVolatileSaveOnce(this.node);
+         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
+         // 後掛的面板一律放在最上層，所以每掛一個就把開場面板拉回最上層。舊玩家照原順序。
+         const openingFirst = shouldMountOpeningFirst(this._isNewPlayer, services().session.openingPhase);
+diff --git a/i18n-requests/v66-save-volatile.json b/i18n-requests/v66-save-volatile.json
+new file mode 100644
+index 000000000..b20a164ec
+--- /dev/null
++++ b/i18n-requests/v66-save-volatile.json
+@@ -0,0 +1,6 @@
++{
++  "task": "v66-save-volatile",
++  "requests": [
++    { "key": "ui.save_volatile.body", "zhTW": "這個環境不會保存進度，關掉遊戲就會重來。", "screen": "save", "maxWidth": 40, "note": "使用者未看過。Shown once on lobby entry when there is no persistent save backend." }
++  ]
++}
+diff --git a/tests/StorageGuard.test.ts b/tests/StorageGuard.test.ts
+new file mode 100644
+index 000000000..7a1aae131
+--- /dev/null
++++ b/tests/StorageGuard.test.ts
+@@ -0,0 +1,74 @@
++// @spec-source → 存檔失敗要讓玩家知道 ③④（cloud/D-quality save-size-and-quota）
++import { sys } from 'cc';
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { warnVolatileSaveOnce } from '../assets/scripts/ui/components/VolatileSaveNotice';
++import { saveFirstVisitHint } from '../assets/scripts/ui/life/LifeFirstVisitHint';
++import { workTutorialRead, workTutorialWrite } from '../assets/scripts/core/api/clientstorage/WorkTutorialStorage';
++
++const fail = (name: string) => (): never => { throw Object.assign(new Error(name), { name }); };
++const broken = { getItem: fail('SecurityError'), setItem: fail('QuotaExceededError'), removeItem: fail('SecurityError') };
++
++function withBrokenStorage(run: () => void): void {
++    const host = sys as unknown as { localStorage: unknown };
++    const before = host.localStorage;
++    host.localStorage = broken;
++    try { run(); } finally { host.localStorage = before; }
++}
++
++export function createStorageGuardSuite(): TestSuite {
++    const suite = new TestSuite('StorageGuard 本機儲存壞掉不當機');
++
++    suite.test('初訪提示、打工示範旗標、抽卡開關、裝置代號：丟錯都接住', () => withBrokenStorage(() => {
++        saveFirstVisitHint(broken, { seen: true, step: 1 });
++        assert.equals(null, workTutorialRead('k'));
++        workTutorialWrite('k', '1');
++        const { LocalGachaService } = require('../assets/scripts/core/services/LocalGachaService');
++        const gacha: any = Object.create(LocalGachaService.prototype);
++        assert.equals(false, gacha.isDevAutoTopUpEnabled());
++        gacha.setDevAutoTopUpEnabled(true);
++        assert.equals(true, gacha._loadSinglePlayerModeEnabled());
++        gacha._singlePlayerModeEnabled = false;
++        gacha._persistSinglePlayerModeEnabled();
++        const { SyncManager } = require('../assets/scripts/core/systems/SyncManager');
++        const sync: any = Object.create(SyncManager.prototype);
++        sync.DEVICE_KEY = 'd';
++        sync.LEGACY_STORAGE_KEY = 'l';
++        sync.initDeviceId();
++        assert.isTrue(String(sync.deviceId).startsWith('DEV_'));
++        assert.equals(0, sync.loadLegacyActions().length);
++    }));
++
++    suite.test('名冊讀不到不丟錯', () => withBrokenStorage(() => {
++        const path = require.resolve('../assets/scripts/core/services/PlayerRosterService');
++        const cached = require.cache[path];
++        delete require.cache[path];
++        try {
++            const { PlayerRosterService } = require(path);
++            assert.equals(0, PlayerRosterService.getAll().length);
++        } finally { require.cache[path] = cached; }
++    }));
++
++    suite.test('沒有可保存的後端：提示一次；QA 暫時狀態不提示', () => {
++        const loader = services() as any;
++        const before = { volatile: loader._volatileSave, ephemeral: loader.ephemeralStorage };
++        let shown = 0;
++        const show = (() => { shown += 1; return null; }) as never;
++        const host = { isValid: true } as never;
++        try {
++            loader.ephemeralStorage = false;
++            loader._volatileSave = false;
++            loader.createSaveStorageAdapter(); // node 沒有 indexedDB
++            assert.isTrue(loader.saveNotPersistent);
++            loader.ephemeralStorage = true;
++            warnVolatileSaveOnce(host, show);
++            assert.equals(0, shown);
++            loader.ephemeralStorage = false;
++            warnVolatileSaveOnce(host, show);
++            warnVolatileSaveOnce(host, show);
++            assert.equals(1, shown);
++        } finally { loader._volatileSave = before.volatile; loader.ephemeralStorage = before.ephemeral; }
++    });
++
++    return suite;
++}
