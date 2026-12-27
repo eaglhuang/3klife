@@ -1,8 +1,9 @@
 # PROG-2-9713／PROG-2-10266：部隊頭頂徽章底圖（2 倍解析度，5x3 格每格 80x80）。
 # 第一列：底框（九宮格）、兵種圓章、騎、步、盾；第二列：弓、槍、工、醫、水；第三列：刀。兵種剪影＝單色象牙白，戰場頭頂與 UI 面板共用同一張圖。
 # 顏色與 UnitRenderer 武將名牌的 Graphics 版一致；描邊比 Graphics 參數略細，因為 Graphics 沒有反鋸齒、實際看起來較細。
-# 用法：python tools_node/gen-battle-badge-atlas.py assets/resources/sprites/battle/battle_badge_atlas.png
-import sys, math
+# 用法：python -I tools_node/gen-battle-badge-atlas.py assets/resources/ui/battle-atlas
+# 直接輸出每格一張 80x80 PNG（battle_badge_<名>.png）＋ .meta 到圖集資料夾；既有 .meta 保留原 uuid，新檔才產生 uuid4。
+import sys, math, os, json, uuid
 from PIL import Image, ImageDraw
 SS=4; W,H=400,240
 FILL=(22,15,9,215); RING=(255,214,90,255); INNER=(255,225,110,90); DISC=(42,28,16,255)
@@ -86,5 +87,29 @@ rect(ic,(28,56,56,62),ox,oy); rect(ic,(36,62,44,74),ox,oy); ell(ic,(33,72,47,80)
 rot(ic,ox,oy,28)
 base=Image.alpha_composite(base,ic)
 out=base.convert('RGBa').resize((W,H),Image.LANCZOS).convert('RGBA')
-out.save(sys.argv[1])
-print(out.size)
+# 每格一張：名稱 -> 格位（欄, 列）；底框九宮格 inset 30，其餘無九宮格
+CELLS={'base':(0,0),'disc':(1,0),'cavalry':(2,0),'infantry':(3,0),'shield':(4,0),'archer':(0,1),'pikeman':(1,1),'engineer':(2,1),'medic':(3,1),'navy':(4,1),'blade':(0,2)}
+INSET={'base':30}
+outdir=sys.argv[1]
+def meta(name,uid,inset):
+    sf='%s@f9941'%uid; tx='%s@6c48a'%uid
+    h=[-40.0,-40.0,0,40.0,-40.0,0,-40.0,40.0,0,40.0,40.0,0]
+    ud={"trimThreshold":1,"rotated":False,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":80,"height":80,"rawWidth":80,"rawHeight":80,
+        "borderTop":inset,"borderBottom":inset,"borderLeft":inset,"borderRight":inset,"packable":True,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,
+        "vertices":{"rawPosition":h,"indexes":[0,1,2,2,1,3],"uv":[0,80,80,80,0,0,80,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-40.0,-40.0,0],"maxPos":[40.0,40.0,0]},
+        "isUuid":True,"imageUuidOrDatabaseUri":tx,"atlasUuid":"","trimType":"none"}
+    return {"ver":"1.0.27","importer":"image","imported":True,"uuid":uid,"files":[".json",".png"],
+      "subMetas":{"6c48a":{"importer":"texture","uuid":tx,"displayName":name,"id":"6c48a","name":"texture",
+          "userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":True,"imageUuidOrDatabaseUri":uid,"visible":False},
+          "ver":"1.0.22","imported":True,"files":[".json"],"subMetas":{}},
+        "f9941":{"importer":"sprite-frame","uuid":sf,"displayName":name,"id":"f9941","name":"spriteFrame","userData":ud,"ver":"1.0.12","imported":True,"files":[".json"],"subMetas":{}}},
+      "userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":False,"hasAlpha":True,"redirect":sf}}
+for k,(i,j) in CELLS.items():
+    name='battle_badge_'+k
+    png=os.path.join(outdir,name+'.png'); mp=png+'.meta'
+    out.crop((i*80,j*80,i*80+80,j*80+80)).save(png)
+    uid=str(uuid.uuid4())
+    if os.path.exists(mp):
+        with open(mp,encoding='utf-8') as f: uid=json.load(f)['uuid']
+    with open(mp,'w',encoding='utf-8',newline='\n') as f: json.dump(meta(name,uid,INSET.get(k,0)),f,indent=2,ensure_ascii=False); f.write('\n')
+print('wrote',len(CELLS))

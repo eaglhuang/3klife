@@ -5,7 +5,7 @@
  * 每換一種材質／貼圖就斷一次合批，一塊徽章約 7～8 個 draw call。
  *
  * 新做法：徽章節點（anchor）只留位置、縮放、透明度與避讓用的尺寸；能畫的東西拆到三個共用圖層：
- *   - bg：底框＋兵種圓章，都是同一張底圖（battle_badge_atlas）的精靈 → 全部徽章合成 1 個 draw call
+ *   - bg：底框＋兵種圓章，都是同一張底圖（battle_badge_base、battle_badge_disc 單張圖）的精靈 → 全部徽章合成 1 個 draw call
  *   - icon：兵種圖示精靈（同一張圖的連在一起合批）
  *   - text：文字一律用 BITMAP 點陣快取（打包進動態圖集）→ 全部徽章合成約 1 個 draw call
  * 每幀在位置更新後呼叫 sync()，把 anchor 的位置／縮放／顯示／透明度抄給各圖層的代理節點。

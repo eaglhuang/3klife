@@ -9,7 +9,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { hudScaleFor, terrainTagBoostFor, terrainTagCenterX, UNIT_HUD_BASE_SCALE, UNIT_HUD_W, UNIT_HUD_ROW_H, UNIT_HP_BAR_Y, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_MIN_PX, UNIT_TERRAIN_TAG_W } from '../assets/scripts/battle/shared/UnitHudLayout';
 import { compensateIvory } from '../assets/scripts/battle/views/UnitHpBarSprites';
-import { BADGE_ATLAS_ICON_CELLS, BADGE_ATLAS_SOLID_RECT } from '../assets/scripts/ui/shared/TroopTypeBadge';
+import { BADGE_ATLAS_ICON_KEYS, BADGE_IMAGE_PREFIX, BADGE_SOLID_PATH } from '../assets/scripts/ui/shared/TroopTypeBadge';
 import { TROOP_TYPE_GLYPH } from '../assets/scripts/shared/TallyCardContract';
 
 const root = path.join(__dirname, '..');
@@ -51,19 +51,21 @@ export function createUnitHudSuite(): TestSuite {
 
     suite.test('兵種剪影格位涵蓋所有單字兵種，格位不重複且不佔底框／圓章格', () => {
         const keys = Object.keys(TROOP_TYPE_GLYPH).sort();
-        assert.equals(keys.join(','), Object.keys(BADGE_ATLAS_ICON_CELLS).sort().join(','));
-        const seen = new Set<string>(['0,0', '1,0']);
-        for (const [k, [c, r]] of Object.entries(BADGE_ATLAS_ICON_CELLS)) {
-            assert.isTrue(c >= 0 && c < 5 && r >= 0 && r < 3, `${k} 超出 5x3 格`);
-            assert.isFalse(seen.has(`${c},${r}`), `${k} 格位重複`);
-            seen.add(`${c},${r}`);
-        }
+        assert.equals(keys.join(','), [...BADGE_ATLAS_ICON_KEYS].sort().join(','));
+        assert.equals(new Set(BADGE_ATLAS_ICON_KEYS).size, BADGE_ATLAS_ICON_KEYS.length, '剪影 key 重複');
     });
 
-    suite.test('徽章底圖為 400x240（5x3 格，每格 80）', () => {
-        const buf = fs.readFileSync(path.join(root, 'assets/resources/sprites/battle/battle_badge_atlas.png'));
-        assert.equals(400, buf.readUInt32BE(16));
-        assert.equals(240, buf.readUInt32BE(20));
+    suite.test('徽章每張圖為 80x80 單張 PNG 並在戰場圖集資料夾（底框、圓章、剪影、白色方塊）', () => {
+        const keys = ['base', 'disc', ...BADGE_ATLAS_ICON_KEYS];
+        for (const k of keys) {
+            const rel = `assets/resources/${BADGE_IMAGE_PREFIX}${k}.png`;
+            const buf = fs.readFileSync(path.join(root, rel));
+            assert.equals(80, buf.readUInt32BE(16), `${k} 寬`);
+            assert.equals(80, buf.readUInt32BE(20), `${k} 高`);
+            assert.isTrue(fs.existsSync(path.join(root, rel + '.meta')), `${k} 缺 .meta`);
+        }
+        assert.isTrue(fs.existsSync(path.join(root, `assets/resources/${BADGE_SOLID_PATH}.png`)), '白色方塊缺');
+        assert.isFalse(fs.existsSync(path.join(root, 'assets/resources/sprites/battle/battle_badge_atlas.png')), '舊大圖未移除');
     });
 
     suite.test('UnitRenderer：HUD 掛在 UnitHudRoot（索引 0），舊雙排徽章與實驗開關已移除', () => {
@@ -82,10 +84,7 @@ export function createUnitHudSuite(): TestSuite {
         assert.isFalse(bar.includes('addComponent(Graphics)') || /import {[^}]*Graphics/.test(bar), '血條不可再用 Graphics（會斷合批）');
     });
 
-    suite.test('實心色塊在象牙色剪影內（醫兵十字）且周圍留 2 像素；象牙補償不超 255 並保留 alpha', () => {
-        const [x, y, w, h] = BADGE_ATLAS_SOLID_RECT;
-        const [mx, my] = BADGE_ATLAS_ICON_CELLS.medic;
-        assert.isTrue(x - 2 >= mx * 80 && x + w + 2 <= (mx + 1) * 80 && y - 2 >= my * 80 && y + h + 2 <= (my + 1) * 80, '色塊含 2 像素邊距在醫兵格內');
+    suite.test('實心色塊改用獨立白色小圖（battle_px_white），象牙補償不超 255 並保留 alpha', () => {
         const c = compensateIvory({ r: 70, g: 150, b: 255, a: 200 } as never);
         assert.equals(255, c.b);
         assert.equals(200, c.a);

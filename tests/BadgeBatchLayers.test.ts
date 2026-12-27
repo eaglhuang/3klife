@@ -106,13 +106,14 @@ export function createBadgeBatchLayersSuite(): TestSuite {
         assert.isTrue(create > 0 && create < src.indexOf('const labelNode = new Node(`UnitLabel_${unit.id}`);'));
     });
 
-    suite.test('徽章底圖 400x240、不打包進動態圖集、不裁切', () => {
-        const meta = JSON.parse(read('assets/resources/sprites/battle/battle_badge_atlas.png.meta'));
+    suite.test('徽章單張 80x80、進戰場圖集（packable）、不裁切；底框九宮格 inset 30', () => {
+        const meta = JSON.parse(read('assets/resources/ui/battle-atlas/battle_badge_base.png.meta'));
         const sf = Object.values(meta.subMetas as Record<string, { importer: string; userData: Record<string, unknown> }>)
             .find(m => m.importer === 'sprite-frame')!;
-        assert.equals(400, sf.userData.width);
-        assert.equals(240, sf.userData.height);
-        assert.equals(false, sf.userData.packable);
+        assert.equals(80, sf.userData.width);
+        assert.equals(80, sf.userData.height);
+        assert.equals(true, sf.userData.packable);
+        assert.equals(30, sf.userData.borderTop);
         assert.equals('none', sf.userData.trimType);
     });
 
