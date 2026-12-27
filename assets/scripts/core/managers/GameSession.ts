@@ -8453,6 +8453,8 @@ export class GameSession implements AcademyRecordPort {
     private _installMissionService(): boolean {
         const data = this._missionData;
         if (!data) return false;
+        // 任務板讀失敗（空板）：不建服務、不產生、不遷移；存檔的任務原樣保留（待還原），等下次載入成功再照常產生
+        if (data.boardsDegraded) return false;
         const season = this._clock.state.totalSeasonsElapsed;
         const pending = this._missionPending;
         this._missionPending = null;
