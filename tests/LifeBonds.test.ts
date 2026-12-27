@@ -283,6 +283,7 @@ export function createLifeBondsWidowSuite(): TestSuite {
         type Priv = { _roster: { getAll(): Array<{ id: string }>; replaceAll(list: unknown[]): void }; _lifeBonds: LifeBond[]; pairAffinity(a: string, b: string): number };
         const priv = s as unknown as Priv;
         priv._roster.replaceAll([mk('g_a', '男', 500), mk('g_b', '女', 25), mk('g_c', '男', 25)]);
+        (s as unknown as { _leadGeneralId: string })._leadGeneralId = 'g_c'; // 成年當家
         priv._lifeBonds = [
             { a: 'g_a', b: 'g_b', kind: 'married', seasonIndex: 0 },
             { a: 'g_b', b: 'g_c', kind: 'confidant', seasonIndex: 0 },

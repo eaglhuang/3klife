@@ -3,6 +3,8 @@ import { TestSuite, assert } from './TestRunner';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier, tallyRarityStats } from '../assets/scripts/core/systems/TallyRarityBonus';
+import { QUALITY_STAR_CAP, starStatMultiplier } from '../assets/scripts/core/systems/TigerTallyStar';
+import { TALLY_INFUSION_MAX_LEVEL, tallyInfusionStatMultiplier } from '../assets/scripts/core/systems/TallyInfusionBonus';
 import { tallyTroopCostOf } from '../assets/scripts/core/systems/SortieDeploy';
 import { applyTallyRarityBonus, tallyChargeMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
 
@@ -27,10 +29,10 @@ export function createTallyRarityBonusSuite(): TestSuite {
     });
 
     suite.test('打開：各品質倍率、有被動的 SSR 另計、SSR／UR 同 SR 價', () => on(() => {
-        assert.equals(1.45, tallyRarityMultiplier(undefined, false));
-        assert.equals(1.78, tallyRarityMultiplier('SR', true));
-        assert.equals(2.4, tallyRarityMultiplier('SSR', false));
-        assert.equals(1.38, tallyRarityMultiplier('SSR', true));
+        assert.equals(1.27, tallyRarityMultiplier(undefined, false));
+        assert.equals(1.5, tallyRarityMultiplier('SR', true));
+        assert.equals(1.75, tallyRarityMultiplier('SSR', false));
+        assert.equals(1.15, tallyRarityMultiplier('SSR', true));
         assert.equals(1300, tallyTroopCostOf('SSR'));
         assert.equals(1300, tallyTroopCostOf('UR'));
         assert.equals(1200, tallyTroopCostOf('R'));
@@ -39,8 +41,8 @@ export function createTallyRarityBonusSuite(): TestSuite {
     suite.test('打開：血量乘倍率，特長依兵種', () => on(() => {
         const cav = unit(TroopType.Cavalry);
         applyTallyRarityBonus(cav, 'R');
-        assert.equals(145, cav.maxHp);
-        assert.equals(145, cav.currentHp);
+        assert.equals(127, cav.maxHp);
+        assert.equals(127, cav.currentHp);
         cav.chargeCells = 4;
         assert.equals(2, tallyChargeMultiplierOf(cav));
         const bow = unit(TroopType.Archer);
@@ -53,20 +55,30 @@ export function createTallyRarityBonusSuite(): TestSuite {
 
     suite.test('戰力評分：關著照舊，打開改用戰場同一組倍率', () => {
         assert.equals(1.15 * 1.32, ratingTallyMods('SR', 4, 1.15, 1.32));
-        on(() => assert.equals(1.78 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
+        on(() => assert.equals(tallyRarityStats('SR', false, 1.4).stat * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
     });
 
-    suite.test('打開：R 攻防總倍率有下限、血量固定，升級不會變弱', () => on(() => {
-        let previous = 0;
-        for (const star of [1, 1.08, 1.16, 1.2096, 1.303, 1.312, 1.612, 2.028]) {
-            const r = tallyRarityStats('R', false, star);
-            assert.equals(1.45, r.hp);
-            assert.isTrue(r.stat * star >= previous - 1e-9);
-            previous = r.stat * star;
+    suite.test('打開：每升一星、每灌一層都變強，SR 同級不輸 R', () => on(() => {
+        const total = (q: string, p: boolean, star: number, inf: number): number => {
+            const base = starStatMultiplier(star) * tallyInfusionStatMultiplier(inf);
+            return tallyRarityStats(q, p, base).stat * base;
+        };
+        for (const [q, passive] of [['R', false], ['SR', false], ['SSR', false], ['SSR', true], ['UR', false]] as const) {
+            const cap = QUALITY_STAR_CAP[q];
+            for (let star = 1; star <= cap; star += 1) for (let inf = 0; inf <= TALLY_INFUSION_MAX_LEVEL; inf += 1) {
+                if (star < cap) assert.isTrue(total(q, passive, star + 1, inf) > total(q, passive, star, inf));
+                if (inf < TALLY_INFUSION_MAX_LEVEL) assert.isTrue(total(q, passive, star, inf + 1) > total(q, passive, star, inf));
+            }
         }
-        assert.isTrue(Math.abs(tallyRarityStats('R', false, 1.08).stat * 1.08 - 1.89) < 1e-9);
-        assert.equals(1.45, tallyRarityStats('R', false, 1.612).stat);
-        assert.equals(1.78, tallyRarityStats('SR', false, 1.08).hp);
+        for (let star = 1; star <= 3; star += 1) for (let inf = 0; inf <= TALLY_INFUSION_MAX_LEVEL; inf += 1) {
+            assert.isTrue(total('SR', false, star, inf) > total('R', false, star, inf));
+        }
+        assert.isTrue(Math.abs(total('R', false, 1, 0) - 1.75) < 1e-9);
+        for (const [q, passive, full] of [['R', false, 1.27 * 1.24 * 1.3], ['SR', false, 1.5 * 1.4 * 1.3], ['SSR', false, 1.75 * 1.56 * 1.3], ['SSR', true, 1.15 * 1.56 * 1.3]] as const) {
+            assert.isTrue(Math.abs(total(q, passive, QUALITY_STAR_CAP[q], TALLY_INFUSION_MAX_LEVEL) - full) < 1e-9);
+        }
+        assert.equals(1.27, tallyRarityStats('R', false, 1.08).hp);
+        assert.equals(1.5, tallyRarityStats('SR', false, 1.08).hp);
     }));
 
     return suite;
