@@ -1,0 +1,697 @@
+{
+  "meta": {
+    "pack": "第一年精簡版介面與指引翻譯申請表",
+    "version": "1.0.0",
+    "date": "2026-12-27",
+    "source": "第一年文字總校_介面與指引_v1.md",
+    "rowCount": 19,
+    "entryCount": 76,
+    "notes": "僅提供繁中（zh-TW），其餘三語（zh-CN、en、ja）留空交由翻譯專家填寫；未更動任何正式翻譯檔。"
+  },
+  "entries": [
+    {
+      "key": "life.guide.y1_spring_1.guide",
+      "zh-TW": "去餅攤吃口熱餅，再回小院歇會兒。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/home_alley",
+      "trigger": "第1年春季醒來開場"
+    },
+    {
+      "key": "life.guide.y1_spring_1.button",
+      "zh-TW": "吃熱餅／回小院",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/home_alley",
+      "trigger": "第1年春季醒來開場"
+    },
+    {
+      "key": "life.guide.y1_spring_1.hint",
+      "zh-TW": "肚子餓了，先補滿力氣吧。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/home_alley",
+      "trigger": "第1年春季醒來開場"
+    },
+    {
+      "key": "life.guide.y1_spring_1.result",
+      "zh-TW": "吃飽力氣全滿，多認識一位老鄰居。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/home_alley",
+      "trigger": "第1年春季醒來開場"
+    },
+    {
+      "key": "life.guide.y1_spring_2.guide",
+      "zh-TW": "去行會接份小差事，賺第一筆錢。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "春-1 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_2.button",
+      "zh-TW": "去行會接差事",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "春-1 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_2.hint",
+      "zh-TW": "挑一件順手的事做就行。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "春-1 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_2.result",
+      "zh-TW": "領到第一筆工錢，荷包不空了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "春-1 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_3.guide",
+      "zh-TW": "逛逛大街與茶館，認識六位年輕夥伴。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/mkt_teahouse",
+      "trigger": "春-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_3.button",
+      "zh-TW": "去打招呼",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/mkt_teahouse",
+      "trigger": "春-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_3.hint",
+      "zh-TW": "街坊裡有六個很特別的少年。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/mkt_teahouse",
+      "trigger": "春-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_3.result",
+      "zh-TW": "六位夥伴全數相識，往後好相處。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street/mkt_teahouse",
+      "trigger": "春-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_spring_4.guide",
+      "zh-TW": "這季都安頓好了，準備迎接夏天吧。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "春-3 認識六位少年後"
+    },
+    {
+      "key": "life.guide.y1_spring_4.button",
+      "zh-TW": "進入夏天",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "春-3 認識六位少年後"
+    },
+    {
+      "key": "life.guide.y1_spring_4.hint",
+      "zh-TW": "換季後會出現新的活動與天氣。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "春-3 認識六位少年後"
+    },
+    {
+      "key": "life.guide.y1_spring_4.result",
+      "zh-TW": "成了街坊熟面孔，多得一點安家費。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "春-3 認識六位少年後"
+    },
+    {
+      "key": "life.guide.y1_summer_1.guide",
+      "zh-TW": "去鐵爐、木作或藥鋪學樣小手藝。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_smith/mkt_carpenter/mkt_clinic",
+      "trigger": "進入第一年夏季"
+    },
+    {
+      "key": "life.guide.y1_summer_1.button",
+      "zh-TW": "學一樣手藝",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_smith/mkt_carpenter/mkt_clinic",
+      "trigger": "進入第一年夏季"
+    },
+    {
+      "key": "life.guide.y1_summer_1.hint",
+      "zh-TW": "學會手藝後接差事賺得更多。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_smith/mkt_carpenter/mkt_clinic",
+      "trigger": "進入第一年夏季"
+    },
+    {
+      "key": "life.guide.y1_summer_1.result",
+      "zh-TW": "新學會一項生活手藝，真踏實。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_smith/mkt_carpenter/mkt_clinic",
+      "trigger": "進入第一年夏季"
+    },
+    {
+      "key": "life.guide.y1_summer_2.guide",
+      "zh-TW": "再接一次差事，存點錢和乾糧備用。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "夏-1 任一技能 Lv.1 後"
+    },
+    {
+      "key": "life.guide.y1_summer_2.button",
+      "zh-TW": "再去接差事",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "夏-1 任一技能 Lv.1 後"
+    },
+    {
+      "key": "life.guide.y1_summer_2.hint",
+      "zh-TW": "備一點乾糧，出門更安心。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "夏-1 任一技能 Lv.1 後"
+    },
+    {
+      "key": "life.guide.y1_summer_2.result",
+      "zh-TW": "銀兩和乾糧都進袋了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild",
+      "trigger": "夏-1 任一技能 Lv.1 後"
+    },
+    {
+      "key": "life.guide.y1_summer_3.guide",
+      "zh-TW": "多找最投緣的夥伴聊聊，交情更深。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_bond_panel",
+      "trigger": "夏-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_summer_3.button",
+      "zh-TW": "找夥伴聊聊",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_bond_panel",
+      "trigger": "夏-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_summer_3.hint",
+      "zh-TW": "送件小物或聊幾句都能變熟。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_bond_panel",
+      "trigger": "夏-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_summer_3.result",
+      "zh-TW": "和夥伴成了熟人，心裡更有底。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_bond_panel",
+      "trigger": "夏-2 完成後"
+    },
+    {
+      "key": "life.guide.y1_autumn_1.guide",
+      "zh-TW": "黃巾逼近了，快去軍營排好隊形。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mil_range",
+      "trigger": "進入第一年秋季"
+    },
+    {
+      "key": "life.guide.y1_autumn_1.button",
+      "zh-TW": "去軍營整隊",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mil_range",
+      "trigger": "進入第一年秋季"
+    },
+    {
+      "key": "life.guide.y1_autumn_1.hint",
+      "zh-TW": "街坊送來保底軍糧四十，夠撐此戰。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mil_range",
+      "trigger": "進入第一年秋季"
+    },
+    {
+      "key": "life.guide.y1_autumn_1.result",
+      "zh-TW": "隊伍整頓完成，士氣滿滿。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mil_range",
+      "trigger": "進入第一年秋季"
+    },
+    {
+      "key": "life.guide.y1_autumn_2.guide",
+      "zh-TW": "守住這座城，放心迎戰吧！",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "秋-1 整隊完成後"
+    },
+    {
+      "key": "life.guide.y1_autumn_2.button",
+      "zh-TW": "開始守城",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "秋-1 整隊完成後"
+    },
+    {
+      "key": "life.guide.y1_autumn_2.hint",
+      "zh-TW": "夥伴都在身旁，穩穩打就對了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "秋-1 整隊完成後"
+    },
+    {
+      "key": "life.guide.y1_autumn_2.result",
+      "zh-TW": "擊退黃巾，全城都記住了你的名字。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "秋-1 整隊完成後"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_block.guide",
+      "zh-TW": "還沒守住城門，先迎戰黃巾吧。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "秋季未贏黃巾前嘗試換季"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_block.button",
+      "zh-TW": "回去迎戰",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "秋季未贏黃巾前嘗試換季"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_block.hint",
+      "zh-TW": "打贏黃巾，才能平安進冬天。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "秋季未贏黃巾前嘗試換季"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_block.result",
+      "zh-TW": "整好軍糧與夥伴，隨時再上。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "life_clock_season_btn",
+      "trigger": "秋季未贏黃巾前嘗試換季"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_retry.guide",
+      "zh-TW": "差一點就贏了，歇口氣再試一次！",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_result_defeat",
+      "trigger": "秋季黃巾教學戰失敗時"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_retry.button",
+      "zh-TW": "再戰一次",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_result_defeat",
+      "trigger": "秋季黃巾教學戰失敗時"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_retry.hint",
+      "zh-TW": "軍糧保底四十，重整隊形一定行。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_result_defeat",
+      "trigger": "秋季黃巾教學戰失敗時"
+    },
+    {
+      "key": "life.guide.y1_autumn_2_retry.result",
+      "zh-TW": "調整一下站位，這回準守得住。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_result_defeat",
+      "trigger": "秋季黃巾教學戰失敗時"
+    },
+    {
+      "key": "life.guide.y1_autumn_3.guide",
+      "zh-TW": "有個揹大信袋的小信差跑來找你。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street",
+      "trigger": "贏得秋季黃巾首戰後"
+    },
+    {
+      "key": "life.guide.y1_autumn_3.button",
+      "zh-TW": "迎上前看看",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street",
+      "trigger": "贏得秋季黃巾首戰後"
+    },
+    {
+      "key": "life.guide.y1_autumn_3.hint",
+      "zh-TW": "對方喘得滿臉紅，卻笑得很開心。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street",
+      "trigger": "贏得秋季黃巾首戰後"
+    },
+    {
+      "key": "life.guide.y1_autumn_3.result",
+      "zh-TW": "認識驛站小信差，拿到十封名帖。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_street",
+      "trigger": "贏得秋季黃巾首戰後"
+    },
+    {
+      "key": "life.guide.y1_autumn_4.guide",
+      "zh-TW": "把這十封名帖拆開，看看誰來投奔。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "gacha_letter_panel",
+      "trigger": "秋-3 認識阿米後"
+    },
+    {
+      "key": "life.guide.y1_autumn_4.button",
+      "zh-TW": "拆開十封名帖",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "gacha_letter_panel",
+      "trigger": "秋-3 認識阿米後"
+    },
+    {
+      "key": "life.guide.y1_autumn_4.hint",
+      "zh-TW": "每封信都藏著一位成年好手。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "gacha_letter_panel",
+      "trigger": "秋-3 認識阿米後"
+    },
+    {
+      "key": "life.guide.y1_autumn_4.result",
+      "zh-TW": "新夥伴陸續進城報到，陣容壯大了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "gacha_letter_panel",
+      "trigger": "秋-3 認識阿米後"
+    },
+    {
+      "key": "life.guide.y1_winter_1.guide",
+      "zh-TW": "一年要結束了，看看今年的收成吧。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild/summary_dialog",
+      "trigger": "進入第一年冬季"
+    },
+    {
+      "key": "life.guide.y1_winter_1.button",
+      "zh-TW": "查看今年收成",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild/summary_dialog",
+      "trigger": "進入第一年冬季"
+    },
+    {
+      "key": "life.guide.y1_winter_1.hint",
+      "zh-TW": "點開就能看見銀兩與手藝進展。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild/summary_dialog",
+      "trigger": "進入第一年冬季"
+    },
+    {
+      "key": "life.guide.y1_winter_1.result",
+      "zh-TW": "領到歲末謝禮與新年紅封。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "mkt_guild/summary_dialog",
+      "trigger": "進入第一年冬季"
+    },
+    {
+      "key": "life.guide.y1_winter_2.guide",
+      "zh-TW": "除夕夜，回小院跟大家吃頓團圓飯。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "home_alley",
+      "trigger": "冬-1 看完簡表後"
+    },
+    {
+      "key": "life.guide.y1_winter_2.button",
+      "zh-TW": "許下新年願望",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "home_alley",
+      "trigger": "冬-1 看完簡表後"
+    },
+    {
+      "key": "life.guide.y1_winter_2.hint",
+      "zh-TW": "選一個你最在乎的新年心願。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "home_alley",
+      "trigger": "冬-1 看完簡表後"
+    },
+    {
+      "key": "life.guide.y1_winter_2.result",
+      "zh-TW": "全城人都更喜歡你，過了好年。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "home_alley",
+      "trigger": "冬-1 看完簡表後"
+    },
+    {
+      "key": "life.guide.y1_winter_3.guide",
+      "zh-TW": "城門有黃巾殘部夜襲，快帶趙雲擋住！",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "冬-2 除夕後觸發小夜襲"
+    },
+    {
+      "key": "life.guide.y1_winter_3.button",
+      "zh-TW": "立刻迎戰",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "冬-2 除夕後觸發小夜襲"
+    },
+    {
+      "key": "life.guide.y1_winter_3.hint",
+      "zh-TW": "只是小隊殘匪，快去守住百姓。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "冬-2 除夕後觸發小夜襲"
+    },
+    {
+      "key": "life.guide.y1_winter_3.result",
+      "zh-TW": "平安守住除夕夜，大夥都鬆口氣。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "battle_scene",
+      "trigger": "冬-2 除夕後觸發小夜襲"
+    },
+    {
+      "key": "life.guide.y1_winter_4.guide",
+      "zh-TW": "受傷的漢子把七歲孩子和紅頭巾託給你。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "story_event_dialog",
+      "trigger": "冬-3 贏得小夜襲後"
+    },
+    {
+      "key": "life.guide.y1_winter_4.button",
+      "zh-TW": "答應收留孩子",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "story_event_dialog",
+      "trigger": "冬-3 贏得小夜襲後"
+    },
+    {
+      "key": "life.guide.y1_winter_4.hint",
+      "zh-TW": "他轉身引開追兵，不見蹤影了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "story_event_dialog",
+      "trigger": "冬-3 贏得小夜襲後"
+    },
+    {
+      "key": "life.guide.y1_winter_4.result",
+      "zh-TW": "孩子住進家裡，收下那條紅頭巾。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "story_event_dialog",
+      "trigger": "冬-3 贏得小夜襲後"
+    },
+    {
+      "key": "life.guide.y2_spring_1.guide",
+      "zh-TW": "學府開門了，選一位夥伴陪他成長。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_entry",
+      "trigger": "進入第二年春季"
+    },
+    {
+      "key": "life.guide.y2_spring_1.button",
+      "zh-TW": "選一位入學",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_entry",
+      "trigger": "進入第二年春季"
+    },
+    {
+      "key": "life.guide.y2_spring_1.hint",
+      "zh-TW": "其他少年都會一起當你的同窗。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_entry",
+      "trigger": "進入第二年春季"
+    },
+    {
+      "key": "life.guide.y2_spring_1.result",
+      "zh-TW": "正式踏進學府，新的一年開始了。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_entry",
+      "trigger": "進入第二年春季"
+    },
+    {
+      "key": "life.guide.y2_spring_2.guide",
+      "zh-TW": "挑一堂課，開始學府第一回合修業。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_course_card",
+      "trigger": "二春-1 選出主培育夥伴後"
+    },
+    {
+      "key": "life.guide.y2_spring_2.button",
+      "zh-TW": "開始上課",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_course_card",
+      "trigger": "二春-1 選出主培育夥伴後"
+    },
+    {
+      "key": "life.guide.y2_spring_2.hint",
+      "zh-TW": "看到亮光課程可以多多把握。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_course_card",
+      "trigger": "二春-1 選出主培育夥伴後"
+    },
+    {
+      "key": "life.guide.y2_spring_2.result",
+      "zh-TW": "夥伴成長了一點，學府生活真有趣。",
+      "zh-CN": "",
+      "en": "",
+      "ja": "",
+      "screen": "academy_course_card",
+      "trigger": "二春-1 選出主培育夥伴後"
+    }
+  ]
+}
