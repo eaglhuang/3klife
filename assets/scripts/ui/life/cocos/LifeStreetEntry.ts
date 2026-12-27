@@ -27,6 +27,7 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
+import { playStreetYouthMeet } from '../../coreux/FirstYearMeetPage';
 import { openBondCeremonyQaOnce } from './BondCeremonyView';
 import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, streetEntryPlacement } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
@@ -415,6 +416,7 @@ export class LifeStreetEntryButton extends Component {
                     },
                 },
             );
+            void playStreetYouthMeet(layer);
         } catch (err) {
             this.opened = false;
             console.warn('[LifeStreetEntry] 進入大街失敗', err);

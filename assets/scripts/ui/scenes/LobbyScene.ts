@@ -347,6 +347,7 @@ import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatur
 import { buildLockReason, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
 import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
+import { playYouthMeetsBeforeSummer } from '../coreux/FirstYearMeetPage';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
@@ -9105,6 +9106,7 @@ export class LobbyScene extends Component {
                 await playFirstYearYearEndCard(this.node);
                 if (!this.node?.isValid) return;
             }
+            await playYouthMeetsBeforeSummer(this.node);
             const session = services().session;
             const adultIds = (): Set<string> => new Set(session.roster
                 .filter((g) => g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
@@ -9662,6 +9664,8 @@ export class LobbyScene extends Component {
         }
         this._advancingSeason = true;
         try {
+            // 第一年春天要結束了：還沒在大街認識的少年先補完
+            await playYouthMeetsBeforeSummer(this.node);
             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
