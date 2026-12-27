@@ -1,0 +1,2386 @@
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 2a26f6305f..82b2575a96 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -53,8 +53,9 @@ export const NURTURE_HUB_ACTIONS: readonly { readonly id: LobbyActionId; readonl
+ ];
+ 
+ /** 子功能的原始顯示名稱（不含鎖頭字樣） */
+-export function lobbyActionName(action: LobbyActionId): string {
+-    return [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].find(i => i.id === action)?.label ?? action;
++export function lobbyActionName(action: LobbyActionId, t: CityHubTranslate = (_key, fallback) => fallback): string {
++    const hit = [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].find(i => i.id === action);
++    return hit ? t('ui.lobby.action.' + hit.id, hit.label) : action;
+ }
+ 
+ /** 子選單項目點了卻沒有可開的畫面時顯示的提示（PROG-2-9121） */
+@@ -248,17 +249,17 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
+     const viewed = input.city && input.city.cityId !== homeId ? input.city : null;
+     const texts: Record<string, string> = {
+         lordFaction: faction,
+-        lordSub: `${input.officerRank || '白身'}　主將 ${input.leadName ?? '未定'}`,
+-        resGold: `金 ${num(input.gold)}`,
+-        resSilver: `銀兩 ${num(input.silver ?? 0)}`,
+-        resGem: `靈玉 ${num(input.gems)}`,
+-        resFood: `糧草 ${num(input.food)}`,
+-        resTroops: `兵 ${num(input.cityTroops)}`,
++        lordSub: `${input.officerRank || t('ui.lobby.city.commoner', '白身')}　${t('ui.lobby.city.lord', '主將')} ${input.leadName ?? t('ui.lobby.city.undecided', '未定')}`,
++        resGold: `${t('ui.lobby.res.gold', '金')} ${num(input.gold)}`,
++        resSilver: `${t('ui.lobby.res.silver', '銀兩')} ${num(input.silver ?? 0)}`,
++        resGem: `${t('ui.lobby.res.gem', '靈玉')} ${num(input.gems)}`,
++        resFood: `${t('ui.lobby.res.food', '糧草')} ${num(input.food)}`,
++        resTroops: `${t('ui.lobby.res.troops', '兵')} ${num(input.cityTroops)}`,
+         cityName: homeCityName(input.seat, lookup),
+         cityRegion: `${state ? `${state}・` : ''}${t('ui.cityHub.home_city', '主城')}　${input.cityCount === undefined ? `${t('ui.cityHub.territory', '領地')} ${input.territoryCount}` : `${t('ui.cityHub.city_count', '城')} ${input.cityCount}`}`,
+-        cityPopulation: `人口 ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
+-        cityMorale: `民心 ${input.morale ?? cityMorale(input.fame)}`,
+-        cityGarrison: `守軍 ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　傷兵營 ${num(input.woundedCamp ?? 0)}` : ''}`,
++        cityPopulation: `${t('ui.lobby.city.population', '人口')} ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
++        cityMorale: `${t('ui.lobby.city.morale', '民心')} ${input.morale ?? cityMorale(input.fame)}`,
++        cityGarrison: `${t('ui.lobby.city.garrison', '守軍')} ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　${t('ui.lobby.city.wounded_camp', '傷兵營')} ${num(input.woundedCamp ?? 0)}` : ''}`,
+         cityFaction: `${t('ui.general.faction', '陣營')}　${faction}`,
+         cityRivals: rivalSummaryText(input.rivals),
+     };
+@@ -268,19 +269,20 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
+     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null, btnCitySwitch: input.switchable !== false };
+     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
+     const openItems = visibleCategoryItems(open, input.hiddenActions);
+-    texts.subMenuTitle = open ? open.label : '';
++    texts.subMenuTitle = open ? t('ui.lobby.category.' + open.id, open.label) : '';
+     let visibleSubCount = 0;
+     for (let i = 0; i < LOBBY_SUB_SLOTS; i++) {
+         const item = openItems[i];
+         actives[`btnSub${i}`] = !!item;
+         if (item) visibleSubCount++;
+-        const name = item ? (input.actionLabels?.[item.id] ?? item.label) : '';
++        const name = item ? (input.actionLabels?.[item.id] ?? t('ui.lobby.action.' + item.id, item.label)) : '';
+         const lock = item && input.officerTier !== undefined ? lobbyActionLock(item.id, input.officerTier) : null;
+-        texts[`sub${i}Label`] = lock?.locked ? lockedActionLabel(item!.label, lock) : name;
++        texts[`sub${i}Label`] = lock?.locked ? lockedActionLabel(t('ui.lobby.action.' + item!.id, item!.label), lock) : name;
+     }
+     for (const c of LOBBY_CATEGORIES) {
+         const badge = input.categoryBadges?.[c.id] ?? '';
+-        texts[`${categoryButtonId(c.id)}Label`] = c.id === input.openCategory ? `▲ ${c.label}${badge}` : `${c.label}${badge}`;
++        const label = t('ui.lobby.category.' + c.id, c.label);
++        texts[`${categoryButtonId(c.id)}Label`] = c.id === input.openCategory ? `▲ ${label}${badge}` : `${label}${badge}`;
+     }
+     return { texts, actives, visibleSubCount };
+ }
+diff --git a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+index f2c203e4c6..2fba889529 100644
+--- a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+@@ -38,14 +38,15 @@ const C_BUY_OFF = new Color(80, 84, 96, 255);
+ const C_DELIST = new Color(150, 100, 50, 255);
+ 
+ /** 買進結果的白話文（i18n 鍵未補前用 fallback；新鍵交翻譯管理員）。 */
+-const BUY_REASON_ZH: Record<string, string> = {
+-    'not-found': '找不到這筆掛單',
+-    'already-settled': '這筆已經成交',
+-    'self-listing': '不能買自己的掛單',
+-    'no-treasury': '府庫還沒蓋，先到內政蓋一間',
+-    'insufficient-silver': '銀兩不足',
+-    'grant-failed': '買進失敗，請再試一次',
+-    'no-api': '目前無法交易',
++/** 買進失敗原因 → [i18n 鍵, 中文後備] */
++const BUY_REASON_ZH: Record<string, [string, string]> = {
++    'not-found': ['life.listing_board.reason.not_found', '找不到這筆掛單'],
++    'already-settled': ['life.listing_board.reason.already_settled', '這筆已經成交'],
++    'self-listing': ['life.listing_board.reason.self_listing', '不能買自己的掛單'],
++    'no-treasury': ['ui.treasury.not_built', '府庫還沒蓋，先到內政蓋一間'],
++    'insufficient-silver': ['life.listing_board.reason.insufficient_silver', '銀兩不足'],
++    'grant-failed': ['life.listing_board.reason.grant_failed', '買進失敗，請再試一次'],
++    'no-api': ['life.listing_board.reason.no_api', '目前無法交易'],
+ };
+ 
+ /** 點擊按鈕：TOUCH_START 先吃掉，避免點擊穿到遮罩而關閉面板；TOUCH_END 才執行。 */
+@@ -218,7 +219,7 @@ export class LifeListingBoardPanel extends Component {
+         const res = await services().session.buyMarketListing(listingId);
+         if (res.ok === false && res.reason === 'busy') return;
+         if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_silver', `已買進，付出 ${res.price} 銀兩`, String(res.price));
+-        else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
++        else { const [k, zh] = BUY_REASON_ZH[(res as { reason: string }).reason] ?? ['life.listing_board.buy_fail', '買進失敗']; this.statusMsg = services().i18n.tr(k, zh); }
+         await this.refresh();
+     }
+ 
+diff --git a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+index 3e50c91c7a..5e406b6eeb 100644
+--- a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+@@ -30,14 +30,15 @@ const C_SUB = new Color(190, 200, 220, 255);
+ const ROWS_PER_PAGE = 5;
+ /** 一筆掛單件數上限＝市集每季需求件數；超過會永遠賣不掉。 */
+ const MAX_LOT = marketSeasonUnitCap(parseNpcMarketBuyParams(rawNpcBuy));
+-const REASON_ZH: Record<string, string> = {
+-    'no-stock': '庫房數量不足',
+-    'bad-count': '數量不對',
+-    'bad-price': '單價不對',
+-    'bad-good': '找不到這個成品',
+-    'bad-season': '季數不對',
+-    'missing-field': '資料不完整',
+-    'no-api': '目前無法上架',
++/** 上架失敗原因 → [i18n 鍵, 中文後備] */
++const REASON_ZH: Record<string, [string, string]> = {
++    'no-stock': ['life.player_list.reason.no_stock', '庫房數量不足'],
++    'bad-count': ['life.player_list.reason.bad_count', '數量不對'],
++    'bad-price': ['life.player_list.reason.bad_price', '單價不對'],
++    'bad-good': ['life.player_list.reason.bad_good', '找不到這個成品'],
++    'bad-season': ['life.player_list.reason.bad_season', '季數不對'],
++    'missing-field': ['life.player_list.reason.missing_field', '資料不完整'],
++    'no-api': ['life.player_list.reason.no_api', '目前無法上架'],
+ };
+ 
+ interface GoodRow { goodId: string; count: number; basePrice: number; name: string }
+@@ -84,7 +85,7 @@ export class LifePlayerListPanel extends Component {
+             const cur = this.qty.get(g.goodId) ?? 1;
+             this.qty.set(g.goodId, Math.max(1, Math.min(cur, g.count)));
+         }
+-        this.emptyLb.string = this.goods.length === 0 ? '庫房裡沒有可上架的成品' : '';
++        this.emptyLb.string = this.goods.length === 0 ? services().i18n.tr('life.player_list.empty', '庫房裡沒有可上架的成品') : '';
+         this.statusLb.string = this.statusMsg;
+         const left = String(services().session.playerSeasonSellLeft);
+         const text = this.t('life.listing_board.season_left', left);
+@@ -93,7 +94,7 @@ export class LifePlayerListPanel extends Component {
+             const g = this.goods[i];
+             this.rowRoots[i].active = g !== undefined;
+             if (!g) continue;
+-            this.rowLbs[i].string = `${g.name}　單價 ${consignSilverOf(g.basePrice)} 銀兩　庫房 ${g.count}`;
++            this.rowLbs[i].string = services().i18n.tr('life.player_list.row', '{0}　單價 {1} 銀兩　庫房 {2}', g.name, String(consignSilverOf(g.basePrice)), String(g.count));
+             this.qtyLbs[i].string = String(this.qty.get(g.goodId) ?? 1);
+         }
+     }
+@@ -112,7 +113,8 @@ export class LifePlayerListPanel extends Component {
+         const count = this.qty.get(g.goodId) ?? 1;
+         const res = await services().session.listPlayerGoods(g.goodId, count, g.basePrice);
+         if (res.ok === false && res.reason === 'busy') return;
+-        this.statusMsg = res.ok === true ? `已上架 ${g.name} × ${count}` : (REASON_ZH[(res as { reason: string }).reason] ?? '上架失敗');
++        const [failKey, failZh] = REASON_ZH[(res as { reason: string }).reason] ?? ['life.player_list.fail', '上架失敗'];
++        this.statusMsg = res.ok === true ? services().i18n.tr('life.player_list.listed', '已上架 {0} × {1}', g.name, String(count)) : services().i18n.tr(failKey, failZh);
+         await this.refresh();
+     }
+ 
+@@ -132,7 +134,7 @@ export class LifePlayerListPanel extends Component {
+         card.on(Node.EventType.TOUCH_END, () => undefined);
+ 
+         const title = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
+-        title.string = '上架成品';
++        title.string = services().i18n.tr('life.player_list.title', '上架成品');
+         placeBox(title.node, cw * 0.03, ch * 0.86, cw * 0.44, ch * 0.13);
+         this.leftLb = makeLabel(card, 'SeasonLeft', PHONE_MIN_FONT, C_SUB, 'right');
+         placeBox(this.leftLb.node, cw * 0.49, ch * 0.86, cw * 0.48, ch * 0.13);
+@@ -161,7 +163,7 @@ export class LifePlayerListPanel extends Component {
+             const listBtn = makeBox(root, 'List', C_BUY);
+             placeBox(listBtn, cw * 0.79, rowH * 0.12, cw * 0.15, rowH * 0.6);
+             const listLb = makeLabel(listBtn, 'L', PHONE_MIN_FONT, C_TEXT);
+-            listLb.string = '上架';
++            listLb.string = services().i18n.tr('life.player_list.list_btn', '上架');
+ 
+             const idx = i;
+             const hit = (name: string, x: number, w: number, onTap: () => void): void => {
+@@ -189,7 +191,7 @@ export class LifePlayerListPanel extends Component {
+         const closeBtn = makeBox(card, 'Close', C_CLOSE);
+         placeBox(closeBtn, cw * 0.80, ch * 0.01, cw * 0.17, ch * 0.135);
+         const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
+-        closeLb.string = '關閉';
++        closeLb.string = services().i18n.tr('life.listing_board.close', '關閉');
+         tapButton(closeBtn, () => this.close());
+     }
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 95ef844362..c191e5ec85 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -637,6 +637,8 @@ function lobbyBlockingScreens(orientation: string): string[] {
+ 
+ /** 多久看一次培育院開出去的功能頁關了沒（秒） */
+ const NURTURE_RETURN_TICK = 0.2;
++/** 子選單／分類名稱的翻譯（給 lobbyActionName 用，不依賴建構時的服務） */
++const lobbyNameTr = (key: string, zh: string): string => services().i18n.tr(key, zh);
+ 
+ /** 教學後那句傳令停幾秒 */
+ const FIRST_GUIDE_SEC = 6;
+@@ -1106,8 +1108,8 @@ export class LobbyScene extends Component {
+             for (const general of starUpTargetsOf(owned, choices)) {
+                 const result = await services().session.addStarUpCard(general.id);
+                 if (auto) continue;
+-                if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
+-                else if (result) this._showToast(`${general.name} 同名卡 +1`);
++                if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? services().i18n.tr('ui.lobby.toast.star_up', '{0} 升至 ★{1}', general.name, String(result.stars))));
++                else if (result) this._showToast(services().i18n.tr('ui.lobby.toast.duplicate_card', '{0} 同名卡 +1', general.name));
+             }
+         } finally {
+             const collected = this._starUpBatchBuffer;
+@@ -1179,7 +1181,7 @@ export class LobbyScene extends Component {
+     }
+ 
+     async start() {
+-        SceneLoadProgress.begin('正在準備大廳', 100);
++        SceneLoadProgress.begin(services().i18n.tr('ui.lobby.loading.preparing', '正在準備大廳'), 100);
+         // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
+         lobbyCoverDeadline.arm();
+         try {
+@@ -2346,7 +2348,7 @@ export class LobbyScene extends Component {
+         const encounter = this._currentEncounter();
+         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
+         const lockedHint = this._seasonLockedNextHint();
+-        if (lockedHint) services().event.emit('SHOW_TOAST', { message: `${lockedHint}；本季可重打已通關的關卡`, duration: 3 });
++        if (lockedHint) services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.locked_replay', '{0}；本季可重打已通關的關卡', lockedHint), duration: 3 });
+         // 有關卡且本次還沒確認編制 → 先開編制視窗（PROG-2-11953）；確認後旗標為 true，模式彈窗返回不會重開
+         if (this._loadoutGate.needsLoadout(encounter?.id)) {
+             this._sortieFromBattleEntry = true;
+@@ -2383,7 +2385,7 @@ export class LobbyScene extends Component {
+         const pgId = session.resolveLeadGeneralId(encounter.playerGeneralId);
+         // 先計次（免費次數或軍令狀）：偵查詢問按了返回的取消不計次；條件不符（換日、道具被用掉）直接不結算
+         if (!(await session.spendQuickResolveUse(encounter))) {
+-            services().event.emit('SHOW_TOAST', { message: `極速決戰不可用：${session.checkQuickResolve(encounter).reason || '次數不足'}`, duration: 3 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.quick_resolve_unavailable', '極速決戰不可用：{0}', session.checkQuickResolve(encounter).reason || services().i18n.tr('ui.lobby.toast.count_short', '次數不足')), duration: 3 });
+             return null;
+         }
+         const siege = lifespanCommandForBattleKind(encounter.battleKind);
+@@ -2412,7 +2414,7 @@ export class LobbyScene extends Component {
+         if (pgId) {
+             const settlement = await session.recordBattle([pgId], resolution.result, { stageId: encounter.id, offBoard: true });
+             const entry = settlement.entries[0];
+-            if (entry) details.push(`${player?.name ?? pgId} 精力 ${entry.vitalityBefore}→${entry.vitalityAfter}，功勳 +${entry.meritGained}${entry.epGained > 0 ? `，EP +${entry.epGained}` : ''}`);
++            if (entry) details.push(services().i18n.tr('ui.lobby.detail.vitality_merit', '{0} 精力 {1}→{2}，功勳 +{3}{4}', player?.name ?? pgId, String(entry.vitalityBefore), String(entry.vitalityAfter), String(entry.meritGained), entry.epGained > 0 ? services().i18n.tr('ui.lobby.detail.ep_gain', '，EP +{0}', String(entry.epGained)) : ''));
+             details.push(...settlement.awakenings.flatMap(factorAwakeningLines));
+             // 戰後獎懲（糧草／黃金／武將經驗／戰利品／兵源回扣／民心）一併列在結算（PROG-2-9149）
+             details.push(...settlement.aftermathLines);
+@@ -3164,8 +3166,8 @@ export class LobbyScene extends Component {
+             markStyle: PROMOTION_MARK_STYLE,
+             guideSpeech: speech,
+             acceptLabel: guard.actionButtonTextKey === 'ui.academy.empty_guard.btn_go_family' ? i18n.tr(guard.actionButtonTextKey, '回府陪孩子')
+-                : guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
+-            declineLabel: '稍後再議',
++                : guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : services().i18n.tr('ui.lobby.btn.ok', '知道了'),
++            declineLabel: services().i18n.tr('ui.lobby.btn.later', '稍後再議'),
+             actionId: 'academy-empty-guide',
+             onAccept: () => {
+                 this._guideQueue.dequeue('academy-empty-guide');
+@@ -3237,7 +3239,7 @@ export class LobbyScene extends Component {
+             ensureLoaded: async () => {
+                 if (services().session.npcFriendMentors.length === 0) await services().loadNpcFriendMentors();
+             },
+-            notifyEmpty: () => services().event.emit('SHOW_TOAST', { message: '目前沒有可借用的好友教官', duration: 2 }),
++            notifyEmpty: () => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_friend_instructor', '目前沒有可借用的好友教官'), duration: 2 }),
+         });
+         await this._mentorBorrow.mount();
+     }
+@@ -3309,11 +3311,11 @@ export class LobbyScene extends Component {
+         if (!friend || !this._nurtureFlow) return false;
+         const card = friendMentorCard(friend, await this._loadSupportCatalog(), this._generals);
+         if (!card) {
+-            services().event.emit('SHOW_TOAST', { message: '找不到這位好友教官的支援卡資料', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_card_missing', '找不到這位好友教官的支援卡資料'), duration: 2 });
+             return false;
+         }
+         this._nurtureFlow.setBorrowedMentor(friend.friendId, card);
+-        services().event.emit('SHOW_TOAST', { message: `${card.name} ★${card.stars ?? 0} 將作為第 6 位教官入學`, duration: 2 });
++        services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_instructor_enter', '{0} ★{1} 將作為第 6 位教官入學', card.name, String(card.stars ?? 0)), duration: 2 });
+         this._refreshNurtureFlow();
+         return true;
+     }
+@@ -3326,7 +3328,7 @@ export class LobbyScene extends Component {
+             recordId: `borrow-${sessionId}-${friendId}-${Date.now()}`,
+         });
+         if (result.ok === false) return { ok: false, message: services().i18n.t(`ui.general.mentor.borrow.blocked.${result.blocked}`) };
+-        services().event.emit('SHOW_TOAST', { message: `好友借用完成，結義點數 +${result.ownerBondReward}`, duration: 2 });
++        services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_borrow_done', '好友借用完成，結義點數 +{0}', String(result.ownerBondReward)), duration: 2 });
+         return { ok: true };
+     }
+ 
+@@ -3489,7 +3491,7 @@ export class LobbyScene extends Component {
+             openCategory: this._cityHubCategory,
+             actionLabels: {
+                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+-                prison: prisonView.dot ? `${lobbyActionName('prison')} ●` : lobbyActionName('prison'),
++                prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
+                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
+                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
+             },
+@@ -3603,7 +3605,7 @@ export class LobbyScene extends Component {
+             void task()
+                 .catch((error) => {
+                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 開獎 / 培育動作失敗', error);
+-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
++                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.op_failed', '操作失敗'), duration: 2.5 });
+                 })
+                 .finally(() => { this._refreshNurtureFlow(); });
+         };
+@@ -3655,7 +3657,7 @@ export class LobbyScene extends Component {
+             event.on(GAME_SESSION_EVENTS.GeneralUnveiled, (payload?: unknown) => {
+                 const unveiled = payload as UnveilingEvent | undefined;
+                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
+-                const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
++                const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : services().i18n.tr('ui.lobby.name.heir', '子嗣');
+                 services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important', lobby: true });
+                 this._refreshNurtureFlow();
+             }),
+@@ -4152,7 +4154,7 @@ export class LobbyScene extends Component {
+             },
+             onError: (error) => {
+                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
+-                toast(error instanceof Error ? error.message : '內政任務失敗');
++                toast(error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.domestic_mission', '內政任務失敗'));
+             },
+             eventLine: () => deps.eventLine?.() ?? null,
+             journalPending: () => (deps.journalPending?.() ?? 0) > 0,
+@@ -4506,7 +4508,7 @@ export class LobbyScene extends Component {
+         const recovered = session.claimRevengeRecovery(pct);
+         this._dailyReport = this._dailyReport.withoutRevenge();
+         void session.save().catch(() => undefined);
+-        this._showToast(recovered > 0 ? `復仇取回糧草 ${recovered}` : '沒有可取回的糧草');
++        this._showToast(recovered > 0 ? services().i18n.tr('ui.lobby.toast.revenge_recovered', '復仇取回糧草 {0}', String(recovered)) : services().i18n.tr('ui.lobby.toast.nothing_to_recover', '沒有可取回的糧草'));
+     }
+ 
+     /** 大廳許願祭壇（doc_spec_0002 §E-7，PROG-2-1199）：入口暫放晨報派遣板；許願／加速／領取成功後存檔 */
+@@ -4625,7 +4627,7 @@ export class LobbyScene extends Component {
+                     onboarding: services().session.onboarding,
+                     openingLetter: services().session.openingLetter,
+                 }),
+-                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important', lobby: true }),
++                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.beauty_arrived', '紅顏 {0} 前來相會，已加入名冊，可到「武將 → 結緣」配對', name), duration: 4, level: 'important', lobby: true }),
+                 notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.opening.starter_academy_hint', '少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。', name), duration: 6, lobby: true }),
+                 pickStarterYouth: options => this._pickStarterYouth(options),
+                 advanceOpening: event => { this._advanceOpening(event); },
+@@ -4866,7 +4868,7 @@ export class LobbyScene extends Component {
+         if (!binder) return;
+         const status = services().session.extremeTaskStatus(Date.now());
+         const enemyId = this._extremeEncounterOf(status.stageId)?.enemyGeneralId;
+-        const bossName = this._generals.find((g) => g.id === enemyId)?.name ?? enemyId ?? '尚未開放';
++        const bossName = this._generals.find((g) => g.id === enemyId)?.name ?? enemyId ?? services().i18n.tr('ui.lobby.state.not_open', '尚未開放');
+         applyFlowView(binder, extremeTaskFlowView({ freeLeft: status.freeLeft, orders: status.orders, bossName }, this._extremeTaskMessage));
+     }
+ 
+@@ -4880,7 +4882,7 @@ export class LobbyScene extends Component {
+         const session = services().session;
+         const encounter = this._extremeEncounterOf(session.extremeTaskStatus(Date.now()).stageId);
+         if (!encounter) {
+-            this._extremeTaskMessage = '本週的 BOSS 關卡資料讀取失敗';
++            this._extremeTaskMessage = services().i18n.tr('ui.lobby.extreme.boss_load_failed', '本週的 BOSS 關卡資料讀取失敗');
+             this._refreshExtremeTask();
+             return;
+         }
+@@ -4888,7 +4890,7 @@ export class LobbyScene extends Component {
+         if (this._blockReworkSortie(encounter)) return;
+         const started = await session.startExtremeTask(Date.now());
+         if (!started.ok) {
+-            this._extremeTaskMessage = '本週次數已用完，也沒有極限挑戰令';
++            this._extremeTaskMessage = services().i18n.tr('ui.lobby.extreme.no_attempts', '本週次數已用完，也沒有極限挑戰令');
+             this._refreshExtremeTask();
+             return;
+         }
+@@ -4909,7 +4911,7 @@ export class LobbyScene extends Component {
+                 return {
+                     // 滅亡國殘部顯示舊國（PROG-2-1848），其餘原主尚無正式來源（暫定）；稀有度與實際結義扣點同源（rarityOfTemplate，PROG-2-1153）
+                     originalOwnerName: fallenOwnerLabel(services().session.fallenOfficerNationName(state.generalId)),
+-                    generalName: general?.name ?? state.generalId ?? '未知武將',
++                    generalName: general?.name ?? state.generalId ?? services().i18n.tr('ui.lobby.name.unknown_general', '未知武將'),
+                     rarity: (general ? rarityOfTemplate(general) : undefined) ?? 'R',
+                 };
+             },
+@@ -5388,7 +5390,7 @@ export class LobbyScene extends Component {
+ 
+     /** 上鎖原因白話提示（PROG-2-11028）：走 lobby.lock.reason* 鍵與參數，不寫死中文 */
+     private _showLockReason(action: string, lock: LobbyActionLock): void {
+-        const reason = buildLockReason(lobbyActionName(action), lock, services().session.officerState.officerExp);
++        const reason = buildLockReason(lobbyActionName(action, lobbyNameTr), lock, services().session.officerState.officerExp);
+         const text = lockReasonText(reason, this._panelT);
+         if (text) this._showToast(text);
+     }
+@@ -5612,7 +5614,7 @@ export class LobbyScene extends Component {
+     private async _openRelationGraph(): Promise<void> {
+         const generals = ownedLivingGenerals(services().session.roster);
+         if (generals.length === 0) {
+-            services().event.emit('SHOW_TOAST', { message: '目前沒有可查看的武將', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_general_to_view', '目前沒有可查看的武將'), duration: 2 });
+             return;
+         }
+         if (!services().historicalPairTable()) await services().loadHistoricalPairs();
+@@ -6216,7 +6218,7 @@ export class LobbyScene extends Component {
+         node.parent = this.node;
+         node.addComponent(UITransform).setContentSize(LOBBY_LOADING_HINT_SIZE.width, LOBBY_LOADING_HINT_SIZE.height);
+         const label = node.addComponent(Label);
+-        label.string = LOBBY_LOADING_HINT_TEXT;
++        label.string = services().i18n.tr('ui.lobby.loading.hint', LOBBY_LOADING_HINT_TEXT);
+         label.fontSize = LOBBY_LOADING_HINT_FONT_SIZE;
+         label.lineHeight = LOBBY_LOADING_HINT_FONT_SIZE + 8;
+         label.color = new Color(232, 200, 120, 255);
+@@ -6574,7 +6576,7 @@ export class LobbyScene extends Component {
+     private _onClickOpenSandtable(): void {
+         const session = services().session;
+         if (!session.sandtableStage) {
+-            services().event.emit('SHOW_TOAST', { message: '官職尚未達沙盤階段，暫時無法進入天下沙盤', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.sandtable_locked', '官職尚未達沙盤階段，暫時無法進入天下沙盤'), duration: 2.5 });
+             return;
+         }
+         const payload: SandtableTerritoryOpenPayload = {
+@@ -6591,7 +6593,7 @@ export class LobbyScene extends Component {
+     private _placeSandtableMarker(territoryId: string): boolean {
+         const placed = services().session.placeSandtableMarker(territoryId);
+         if (!placed) {
+-            services().event.emit('SHOW_TOAST', { message: '無法在此領地放置標記', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.marker_blocked', '無法在此領地放置標記'), duration: 2 });
+             return false;
+         }
+         this._refreshSeasonHud();
+@@ -6752,7 +6754,7 @@ export class LobbyScene extends Component {
+     private _onClickHallDetail(index: number): void {
+         const task = this._hallBoard?.taskAt(index);
+         if (!task) {
+-            services().event.emit('SHOW_TOAST', { message: '此格目前沒有任務', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.cell_no_mission', '此格目前沒有任務'), duration: 2.5 });
+             return;
+         }
+         this._openHallDetailById(task.Task_ID);
+@@ -7918,7 +7920,7 @@ export class LobbyScene extends Component {
+             bringToFront: (node) => this._bringNodeToFront(node),
+             onError: (error) => {
+                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招賢館操作失敗', error);
+-                services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
++                services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.op_failed', '操作失敗'), duration: 2.5 });
+             },
+         });
+         this._recruitPage.open();
+@@ -8054,7 +8056,7 @@ export class LobbyScene extends Component {
+                 }
+                 const mercName = (uid: string): string => {
+                     const merc = services().session.mercenaries.mercenaries.find((m) => m.uid === uid);
+-                    return this._generals.find((g) => g.id === merc?.generalId)?.name ?? '傭兵';
++                    return this._generals.find((g) => g.id === merc?.generalId)?.name ?? services().i18n.tr('ui.lobby.name.mercenary', '傭兵');
+                 };
+                 // 試用第 3 日對話（傭兵 §G 日常互動，PROG-2-1771）
+                 for (const uid of payload?.mercenaryDayThree ?? []) {
+@@ -8120,7 +8122,7 @@ export class LobbyScene extends Component {
+                 const res = session.enrollMatchmakerSpouse(pickIndex);
+                 if (res.ok) {
+                     services().event.emit('SHOW_TOAST', {
+-                        message: `良緣締結！${res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''}已成為主公家眷。`,
++                        message: services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''),
+                         duration: 3,
+                     });
+                     this._refreshWalletPreviewState();
+@@ -8128,7 +8130,7 @@ export class LobbyScene extends Component {
+                     this._showToast(this._householdNoticeText());
+                 } else if (res.reason === 'silver-low') {
+                     services().event.emit('SHOW_TOAST', {
+-                        message: '家族銀兩不足，媒婆說她不賒帳',
++                        message: services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'),
+                         duration: 3,
+                     });
+                 }
+@@ -8231,7 +8233,7 @@ export class LobbyScene extends Component {
+             await this._jobChange.confirm();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉職失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '轉職失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.job_change', '轉職失敗'), duration: 2.5 });
+         } finally {
+             this._refreshJobChange();
+             this._refreshCharacterDs3JobChange();
+@@ -8367,7 +8369,7 @@ export class LobbyScene extends Component {
+             }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 結緣失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '結緣失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.bonding', '結緣失敗'), duration: 2.5 });
+         } finally {
+             this._refreshBondingSetup();
+         }
+@@ -8463,7 +8465,7 @@ export class LobbyScene extends Component {
+             await this._daughterRoute.choose(route);
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 女兒擇路失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '女兒擇路失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.daughter_path', '女兒擇路失敗'), duration: 2.5 });
+         } finally {
+             this._refreshDaughterRoutePopup();
+         }
+@@ -8499,7 +8501,7 @@ export class LobbyScene extends Component {
+             services().event.on(GAME_SESSION_EVENTS.MarriageProposalVoided, (payload?: unknown) => {
+                 if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
+                 const text = services().i18n.t('ui.marriage.voided', String(payload ?? ''));
+-                this._showToast(text && text !== 'ui.marriage.voided' ? text : `${String(payload ?? '')}已不在議親之列，這門提親作罷。`);
++                this._showToast(text && text !== 'ui.marriage.voided' ? text : services().i18n.tr('ui.lobby.toast.proposal_withdrawn', '{0}已不在議親之列，這門提親作罷。', String(payload ?? '')));
+             }),
+         );
+     }
+@@ -8565,7 +8567,7 @@ export class LobbyScene extends Component {
+             }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 回覆提親失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '回覆提親失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.reply_proposal', '回覆提親失敗'), duration: 2.5 });
+         } finally {
+             this._refreshMarriageProposalPopup();
+         }
+@@ -8662,7 +8664,7 @@ export class LobbyScene extends Component {
+                 if (this._prisoner?.getView().enabled[id] === false) return;
+                 void Promise.resolve(fn()).catch((error) => {
+                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
+-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
++                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.captive', '俘虜處置失敗'), duration: 2.5 });
+                 }).finally(() => {
+                     this._refreshPrisonerPopup();
+                     // 頓悟要等玩家回答才扣款：回答完再重畫一次黃金
+@@ -8942,9 +8944,9 @@ export class LobbyScene extends Component {
+ 
+     /** 轉蛋輪播序號 → 天命商店池；紅顏池（召喚券）不累計天命值 */
+     private _destinyPoolOf(index: number): { poolId: string; title: string } | null {
+-        if (index === GACHA_POOL_INDEX.general) return { poolId: GACHA_GENERAL_POOL_ID, title: '名將池' };
+-        if (index === GACHA_POOL_INDEX.limited) return { poolId: LIMITED_POOL_ID, title: '限定池' };
+-        if (index === GACHA_POOL_INDEX.support) return { poolId: MENTOR_POOL_ID, title: '教官池' };
++        if (index === GACHA_POOL_INDEX.general) return { poolId: GACHA_GENERAL_POOL_ID, title: services().i18n.tr('ui.lobby.pool.general', '名將池') };
++        if (index === GACHA_POOL_INDEX.limited) return { poolId: LIMITED_POOL_ID, title: services().i18n.tr('ui.lobby.pool.limited', '限定池') };
++        if (index === GACHA_POOL_INDEX.support) return { poolId: MENTOR_POOL_ID, title: services().i18n.tr('ui.lobby.pool.mentor', '教官池') };
+         return null;
+     }
+ 
+@@ -8953,7 +8955,7 @@ export class LobbyScene extends Component {
+         const pool = this._destinyPoolOf(this._gachaPoolIndex);
+         if (!host || !this._destinyShop) return;
+         if (!pool) {
+-            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
++            this._showToast(services().i18n.tr('ui.lobby.toast.hongyan_no_fate', '紅顏池不累計天命值，請切到名將池或限定池。'));
+             return;
+         }
+         // 教官池走自己的兌換頁（1228-a）：抽支援卡，不是天命商店的武將
+@@ -9113,7 +9115,7 @@ export class LobbyScene extends Component {
+             if (giftResult?.ok && giftTargetId) this._thankForGift(giftTargetId);
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 送禮失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '送禮失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.gift', '送禮失敗'), duration: 2.5 });
+         } finally {
+             this._refreshPrisonerPopup();
+         }
+@@ -9211,7 +9213,7 @@ export class LobbyScene extends Component {
+             await this._oracle.divine();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 名士占卜失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '名士占卜失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.fortune', '名士占卜失敗'), duration: 2.5 });
+         } finally {
+             this._refreshSageOracle();
+         }
+@@ -9225,7 +9227,7 @@ export class LobbyScene extends Component {
+             await this._oracle.predict();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 預言子嗣失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '預言子嗣失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : services().i18n.tr('ui.lobby.err.prophecy', '預言子嗣失敗'), duration: 2.5 });
+         } finally {
+             this._refreshSageOracle();
+         }
+@@ -9357,16 +9359,15 @@ export class LobbyScene extends Component {
+                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+                 : FAST_FORWARD_REASON_TEXT[result.reason];
+             services().event.emit('SHOW_TOAST', {
+-                message: `快進 ${result.seasons} 季，來到${where}：${reason}`,
++                message: services().i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', String(result.seasons), where, reason),
+                 duration: 3,
+             });
+             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
+             if (hall.settled > 0) {
+                 // Resources go to the reward screen below; only the experience total stays in the toast
+-                const gained = hall.generalExp > 0 ? `武將經驗 +${hall.generalExp}` : '';
++                const gained = hall.generalExp > 0 ? services().i18n.tr('ui.lobby.toast.general_exp', '武將經驗 +{0}', String(hall.generalExp)) : '';
+                 services().event.emit('SHOW_TOAST', {
+-                    message: `大廳任務回報 ${hall.settled} 件：成功 ${hall.succeeded}、失敗 ${hall.settled - hall.succeeded}${gained ? `
+-入帳 ${gained}` : ''}`,
++                    message: services().i18n.tr('ui.lobby.toast.hall_report', '大廳任務回報 {0} 件：成功 {1}、失敗 {2}{3}', String(hall.settled), String(hall.succeeded), String(hall.settled - hall.succeeded), gained ? services().i18n.tr('ui.lobby.toast.hall_report_gain', '\n入帳 {0}', gained) : ''),
+                     duration: 3.5,
+                 });
+             }
+@@ -9669,7 +9670,7 @@ export class LobbyScene extends Component {
+         this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
+         this._sortieFromBattleEntry = true;
+         services().event.emit('SHOW_TOAST', {
+-            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'),
++            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? services().i18n.tr('ui.lobby.invader.nation_army', '{0}大軍', knownInvader.nationName) : services().i18n.tr('ui.lobby.invader.unknown', '敵軍')),
+             duration: 4,
+         });
+         await this._openFirstBattleLoadout();
+@@ -9940,9 +9941,9 @@ export class LobbyScene extends Component {
+             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
+             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
+             const died = agingEvents.filter((event) => event.type === 'died').length;
+-            const suffix = died > 0 ? `（${died} 位武將離世）` : '';
++            const suffix = died > 0 ? services().i18n.tr('ui.lobby.toast.died_suffix', '（{0} 位武將離世）', String(died)) : '';
+             services().event.emit('SHOW_TOAST', {
+-                message: `進入${seasonText(advance.current)}${suffix}`,
++                message: services().i18n.tr('ui.lobby.toast.enter_season', '進入{0}{1}', seasonText(advance.current), suffix),
+                 duration: 2,
+             });
+             // Show what this season brought before the other popups. With the mission report stack off, mission
+@@ -10029,7 +10030,7 @@ export class LobbyScene extends Component {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
+             if (this._pendingYearReport) { this._yearReport?.open(this._pendingYearReport); this._pendingYearReport = null; }
+             this._seasonFlowPending = false;
+-            services().event.emit('SHOW_TOAST', { message: '推進季度失敗', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.advance_failed', '推進季度失敗'), duration: 2 });
+         } finally {
+             this._advancingSeason = false;
+         }
+@@ -10054,7 +10055,7 @@ export class LobbyScene extends Component {
+                         this._localGachaService.grantCurrency('scorePoints', event.scoreGain);
+                         notes.push(overflowToastText(event.name, event.scoreGain));
+                     } else {
+-                        notes.push(`${event.name} 突破 ★${event.fromStar} → ★${event.toStar}`);
++                        notes.push(services().i18n.tr('ui.lobby.toast.breakthrough', '{0} 突破 ★{1} → ★{2}', event.name, String(event.fromStar), String(event.toStar)));
+                     }
+                 });
+                 services().session.completeGachaMentorDraw(entry.id);
+@@ -10077,7 +10078,7 @@ export class LobbyScene extends Component {
+             if (results[0]?.poolId === MENTOR_POOL_ID) {
+                 const names = results.map((entry) => entry.general.name).join('、');
+                 // 升星／積分提示併進同一則，避免被「獲得教官卡」蓋掉（PROG-2-1095）
+-                const message = [`獲得教學投影卡：${names}（學府修業可編入）`, ...mentorNotes].join('\n');
++                const message = [services().i18n.tr('ui.lobby.toast.mentor_card_got', '獲得教學投影卡：{0}（學府修業可編入）', names), ...mentorNotes].join('\n');
+                 services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                 return;
+             }
+@@ -10087,10 +10088,10 @@ export class LobbyScene extends Component {
+             const parts: string[] = [];
+             if (rebirths.length > 0) {
+                 const overflow = rebirths.filter((entry) => entry.overflow).length;
+-                parts.push(`${rebirths.length - overflow} 位轉生`);
+-                if (overflow > 0) parts.push(`${overflow} 位滿轉溢出`);
++                parts.push(services().i18n.tr('ui.lobby.summary.rebirth', '{0} 位轉生', String(rebirths.length - overflow)));
++                if (overflow > 0) parts.push(services().i18n.tr('ui.lobby.summary.overflow', '{0} 位滿轉溢出', String(overflow)));
+             } else if (duplicates.length > 0) {
+-                parts.push(`${duplicates.length} 位已持有`);
++                parts.push(services().i18n.tr('ui.lobby.summary.owned', '{0} 位已持有', String(duplicates.length)));
+             }
+             if (parts.length > 0) {
+                 services().event.emit('SHOW_TOAST', { message: parts.join('，'), duration: 2.2 });
+@@ -10100,7 +10101,7 @@ export class LobbyScene extends Component {
+             if (rebirths.length > 0) await services().loadUltimateDefinitions();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 抽卡結果寫入名冊 / 存檔失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: '武將存檔失敗，請稍後再試', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.save_failed', '武將存檔失敗，請稍後再試'), duration: 2.5 });
+         }
+     }
+ 
+@@ -10667,14 +10668,14 @@ export class LobbyScene extends Component {
+         const general = this._characterDs3General;
+         const enabled = this._soulInjectCandidates().filter((candidate) => candidate.enabled);
+         if (!general || enabled.length === 0) {
+-            this._showToast('沒有可寄宿的戰魂');
++            this._showToast(services().i18n.tr('ui.lobby.toast.no_soul_to_lodge', '沒有可寄宿的戰魂'));
+             return;
+         }
+         const first = enabled[0];
+         if (this._soulInjectArmedDeadUid !== first.deadUid) {
+             this._soulInjectArmedDeadUid = first.deadUid;
+             const list = enabled.map((candidate) => `${candidate.deadUid}（+${candidate.tp} TP）`).join('、');
+-            this._showToast(`可寄宿：${list}，再點一次確認寄宿第一筆`);
++            this._showToast(services().i18n.tr('ui.lobby.toast.lodge_confirm', '可寄宿：{0}，再點一次確認寄宿第一筆', list));
+             return;
+         }
+         this._soulInjectArmedDeadUid = null;
+@@ -10684,7 +10685,7 @@ export class LobbyScene extends Component {
+         // cc 設定沒開 strictNullChecks，union 不會依 .ok 收斂
+         const failure = result as { ok: false; reason: string };
+         const reasonText = result.ok ? '' : services().i18n.t(SOUL_INJECT_REASON_I18N_KEY[failure.reason] ?? 'ui.general.soul_inject.reason.unknown');
+-        this._showToast(result.ok ? `寄宿成功，+${(result as { ok: true; amount: number }).amount} TP` : services().i18n.t('ui.general.soul_inject.failed', reasonText));
++        this._showToast(result.ok ? services().i18n.tr('ui.lobby.toast.lodge_ok', '寄宿成功，+{0} TP', String((result as { ok: true; amount: number }).amount)) : services().i18n.t('ui.general.soul_inject.failed', reasonText));
+         this._refreshCharacterDs3SoulInject();
+     }
+ 
+@@ -10727,7 +10728,7 @@ export class LobbyScene extends Component {
+ 
+     /** 子選單項目的畫面還沒就緒時，至少讓玩家知道不是壞掉（PROG-2-9121） */
+     private _showNotOpenYet(): void {
+-        this._showToast(this._mountNotice.message((key) => services().i18n.t(key), LOBBY_ACTION_NOT_OPEN_TEXT));
++        this._showToast(this._mountNotice.message((key) => services().i18n.t(key), services().i18n.tr('ui.lobby.toast.feature_not_open', LOBBY_ACTION_NOT_OPEN_TEXT)));
+     }
+ 
+     /** 任務詳情流程用的翻譯函式與取字（查不到鍵退回繁中原文） */
+@@ -11026,7 +11027,7 @@ export class LobbyScene extends Component {
+         if (!returnSize) throw new Error('Mercenary entry requires the gacha return button');
+         let entry = host.node.getChildByName('GachaMercenaryEntry');
+         if (!entry) {
+-            entry = createGachaPlainButton(host.node, 'GachaMercenaryEntry', '傭兵', returnSize.width, returnSize.height);
++            entry = createGachaPlainButton(host.node, 'GachaMercenaryEntry', services().i18n.tr('ui.lobby.name.mercenary', '傭兵'), returnSize.width, returnSize.height);
+             const entryWidget = entry.getComponent(Widget)!;
+             entryWidget.isAlignLeft = true;
+             entryWidget.left = 220;
+@@ -11051,7 +11052,7 @@ export class LobbyScene extends Component {
+                 label.horizontalAlign = Label.HorizontalAlign.LEFT;
+                 label.verticalAlign = Label.VerticalAlign.TOP;
+                 label.overflow = Label.Overflow.SHRINK;
+-                const back = createGachaPlainButton(panel, 'MercenaryPoolBack', '返回轉蛋', 180, 68);
++                const back = createGachaPlainButton(panel, 'MercenaryPoolBack', services().i18n.tr('ui.lobby.btn.back_gacha', '返回轉蛋'), 180, 68);
+                 const backWidget = back.getComponent(Widget)!;
+                 backWidget.isAlignRight = true;
+                 backWidget.right = 20;
+@@ -11060,8 +11061,8 @@ export class LobbyScene extends Component {
+             }
+             const rows = services().session.mercenaryPoolRows((id) => this._generals.find((g) => g.id === id)?.name);
+             const label = panel.getChildByName('MercenaryPoolText')!.getComponent(Label)!;
+-            label.string = rows.length === 0 ? '傭兵池\n\n目前沒有傭兵' : '傭兵池\n\n' + rows.map(row =>
+-                `${row.displayName}　${row.statusText}\n${row.daysLeftText}　結義進度 ${Math.round(row.bondProgress * 100)}%`).join('\n');
++            label.string = rows.length === 0 ? services().i18n.tr('ui.lobby.mercenary.empty', '傭兵池\n\n目前沒有傭兵') : services().i18n.tr('ui.lobby.mercenary.pool_head', '傭兵池\n\n') + rows.map(row =>
++                services().i18n.tr('ui.lobby.mercenary.row', '{0}　{1}\n{2}　結義進度 {3}%', row.displayName, row.statusText, row.daysLeftText, String(Math.round(row.bondProgress * 100)))).join('\n');
+             panel.active = true;
+             panel.setSiblingIndex(host.node.children.length - 1);
+             this._dressGachaPage(host);
+@@ -11101,7 +11102,7 @@ export class LobbyScene extends Component {
+         labelTransform.setContentSize(180, height);
+         const label = labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
+         label.overflow = Label.Overflow.SHRINK;
+-        label.string = '‹ 返回政廳';
++        label.string = services().i18n.tr('ui.lobby.btn.back_hall', '‹ 返回政廳');
+         label.fontSize = 22;
+         label.color = Color.WHITE;
+         label.horizontalAlign = Label.HorizontalAlign.CENTER;
+@@ -11301,7 +11302,7 @@ export class LobbyScene extends Component {
+             const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
+             if (spendText) {
+                 const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`);
+-                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
++                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.confirm_spend', '{0}，確定？再按一次確定', spendText), duration: 5 });
+                 if (tap !== 'confirm') return;
+             }
+             // One paid pull at a time (tap guard)
+@@ -11345,14 +11346,14 @@ export class LobbyScene extends Component {
+         const api = this._getGachaApi();
+         const [pools, wallet] = await Promise.all([api.listPools(), api.getWallet()]);
+         const dto = pools.find((entry) => entry.poolId === pool.poolId);
+-        if (!dto) { this._showToast('這個卡池目前未開放。'); return; }
++        if (!dto) { this._showToast(services().i18n.tr('ui.lobby.toast.pool_closed', '這個卡池目前未開放。')); return; }
+         const rows = buildPoolDetailRows(dto, wallet);
+         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
+         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
+         const tally = view ? await services().api.query<{ tallies?: Array<{ creditEvery: number }> }>('reward.pity', { poolId: pool.poolId }) : null;
+         const every = tally && tally.ok === true ? tally.result.tallies?.[0]?.creditEvery : undefined;
+         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args), every));
+-        showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
++        showGachaInfoModal(services().i18n.tr('ui.lobby.gacha.detail_title', '{0} 詳情', dto.name), dto.sub, rows);
+     }
+ 
+     /** 教官池機率說明頁旗標：預設關（線上教官池還沒接新規則，PROG-2-12618）；網址 ?instructorRatePage=1 才開 */
+@@ -11392,7 +11393,7 @@ export class LobbyScene extends Component {
+             this._loadDataJson<InstructorGachaRules>('data/instructor-gacha-rules'),
+             this._loadDataJson<InstructorCardsFile>('data/instructor-cards'),
+         ]);
+-        if (!rules || !cards) { this._showToast('機率資料載入失敗。'); return; }
++        if (!rules || !cards) { this._showToast(services().i18n.tr('ui.lobby.toast.rates_load_failed', '機率資料載入失敗。')); return; }
+         // 「還差幾抽」只讀新抽卡服務的天井狀態；服務旗標關閉時不顯示這一行（不可用舊教官池的保底計數配 50 抽）
+         await this._getInstructorGacha().ensure();
+         const page = buildInstructorRatePage(rules, cardsInPool(rules.pool, cards), this._getInstructorGacha().pullsSinceTop(), (key, ...args) => services().i18n.t(key, ...args));
+@@ -12007,7 +12008,7 @@ export class LobbyScene extends Component {
+         if (hostNode.getChildByName(GALLERY_ENTRY_NODE_NAME)) {
+             return;
+         }
+-        const button = ensureDs3SideAction(hostNode, GALLERY_ENTRY_NODE_NAME, '版本圖鑑', CHARACTER_DS3_SIDE_ACTION_INDEX.gallery);
++        const button = ensureDs3SideAction(hostNode, GALLERY_ENTRY_NODE_NAME, services().i18n.tr('ui.lobby.btn.version_codex', '版本圖鑑'), CHARACTER_DS3_SIDE_ACTION_INDEX.gallery);
+         button.node.on(Button.EventType.CLICK, () => this._openGalleryFromDetail(), this);
+     }
+ 
+@@ -12027,7 +12028,7 @@ export class LobbyScene extends Component {
+         this._refreshTodayThree();
+         const owned = ownedLivingGenerals(services().session.roster);
+         if (owned.length === 0) {
+-            services().event.emit('SHOW_TOAST', { message: '目前沒有可查看的武將', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_general_to_view', '目前沒有可查看的武將'), duration: 2 });
+             return;
+         }
+         void services().ui.open(UIID.GeneralList, {
+@@ -12296,7 +12297,7 @@ export class LobbyScene extends Component {
+ 
+     private _syncSinglePlayerModeToggleVisual(root: Node, label: Label, background: SolidBackground): void {
+         const enabled = this._localGachaService.isSinglePlayerModeEnabled();
+-        label.string = enabled ? '單機模式：ON' : '單機模式：OFF';
++        label.string = enabled ? services().i18n.tr('ui.lobby.single_mode.on', '單機模式：ON') : services().i18n.tr('ui.lobby.single_mode.off', '單機模式：OFF');
+         label.color = enabled ? new Color(240, 255, 240, 255) : new Color(255, 230, 220, 255);
+         background.color = enabled ? new Color(52, 92, 58, 220) : new Color(96, 60, 54, 220);
+         root.active = true;
+@@ -12314,7 +12315,7 @@ export class LobbyScene extends Component {
+         const enabled = this._localGachaService.toggleSinglePlayerModeEnabled();
+         this._refreshSinglePlayerModeToggleVisuals();
+         services().event.emit('SHOW_TOAST', {
+-            message: enabled ? '單機模式已開啟' : '單機模式已關閉',
++            message: enabled ? services().i18n.tr('ui.lobby.single_mode.toast_on', '單機模式已開啟') : services().i18n.tr('ui.lobby.single_mode.toast_off', '單機模式已關閉'),
+             duration: 1.6,
+         });
+     }
+@@ -12665,7 +12666,7 @@ export class LobbyScene extends Component {
+             getGenerals: () => this._generals,
+             // 模板的 faction 是魏／蜀／吳等歷史陣營，不是名冊的持有狀態。
+             factionFilter: 'all',
+-            tenPullHeaderText: '本地轉蛋結果 · 十連抽',
++            tenPullHeaderText: services().i18n.tr('ui.lobby.gacha.local_ten_header', '本地轉蛋結果 · 十連抽'),
+             // 各池呈現（標題、貨幣、再抽方式）讀池設定，所有抽卡走轉蛋系統（PROG-2-9020）
+             loadPools: () => this._loadDataJson<GachaConfig[]>('data/gacha-config'),
+             onAfterPullSuccess: (results, shown) => {
+@@ -12741,7 +12742,7 @@ export class LobbyScene extends Component {
+             this._loadDataJson<{ cards: AlbumData['academyCards'] }>('data/academy-support-cards'),
+             this._loadDataJson<AlbumData['mentorCards']>('data/mentor-support-cards'),
+         ]);
+-        if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
++        if (!cards || !aliases) { this._showToast(services().i18n.tr('ui.lobby.toast.instructor_codex_failed', '教官圖鑑資料載入失敗。')); return; }
+         const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+         const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
+         let rows: AlbumItemRow[] = [];
+diff --git a/i18n-requests/PROG-hardcoded-lobby-1229a.json b/i18n-requests/PROG-hardcoded-lobby-1229a.json
+new file mode 100644
+index 0000000000..034e563eb1
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-lobby-1229a.json
+@@ -0,0 +1,873 @@
++{
++  "task": "PROG-hardcoded-lobby-1229a",
++  "requests": [
++    {
++      "key": "ui.lobby.city.commoner",
++      "zhTW": "白身",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.lord",
++      "zhTW": "主將",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.undecided",
++      "zhTW": "未定",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.res.gold",
++      "zhTW": "金",
++      "screen": "大廳資源列（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.res.silver",
++      "zhTW": "銀兩",
++      "screen": "大廳資源列（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.res.gem",
++      "zhTW": "靈玉",
++      "screen": "大廳資源列（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.res.food",
++      "zhTW": "糧草",
++      "screen": "大廳資源列（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.res.troops",
++      "zhTW": "兵",
++      "screen": "大廳資源列（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.population",
++      "zhTW": "人口",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.morale",
++      "zhTW": "民心",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.garrison",
++      "zhTW": "守軍",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.city.wounded_camp",
++      "zhTW": "傷兵營",
++      "screen": "大廳城市資訊面板（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.star_up",
++      "zhTW": "{0} 升至 ★{1}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 11,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.duplicate_card",
++      "zhTW": "{0} 同名卡 +1",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.loading.preparing",
++      "zhTW": "正在準備大廳",
++      "screen": "大廳載入提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.locked_replay",
++      "zhTW": "{0}；本季可重打已通關的關卡",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 23,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.quick_resolve_unavailable",
++      "zhTW": "極速決戰不可用：{0}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 17,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.count_short",
++      "zhTW": "次數不足",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.detail.vitality_merit",
++      "zhTW": "{0} 精力 {1}→{2}，功勳 +{3}{4}",
++      "screen": "大廳行動細節提示（LobbyScene）",
++      "maxWidth": 22,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.detail.ep_gain",
++      "zhTW": "，EP +{0}",
++      "screen": "大廳行動細節提示（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.btn.ok",
++      "zhTW": "知道了",
++      "screen": "大廳按鈕文字（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.btn.later",
++      "zhTW": "稍後再議",
++      "screen": "大廳按鈕文字（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.no_friend_instructor",
++      "zhTW": "目前沒有可借用的好友教官",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 22,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.friend_card_missing",
++      "zhTW": "找不到這位好友教官的支援卡資料",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 26,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.friend_instructor_enter",
++      "zhTW": "{0} ★{1} 將作為第 6 位教官入學",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 25,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.friend_borrow_done",
++      "zhTW": "好友借用完成，結義點數 +{0}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 23,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.op_failed",
++      "zhTW": "操作失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.name.heir",
++      "zhTW": "子嗣",
++      "screen": "大廳名稱後備字（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.domestic_mission",
++      "zhTW": "內政任務失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.revenge_recovered",
++      "zhTW": "復仇取回糧草 {0}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 14,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.nothing_to_recover",
++      "zhTW": "沒有可取回的糧草",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 15,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.beauty_arrived",
++      "zhTW": "紅顏 {0} 前來相會，已加入名冊，可到「武將 → 結緣」配對",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 45,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.state.not_open",
++      "zhTW": "尚未開放",
++      "screen": "大廳狀態字（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.extreme.boss_load_failed",
++      "zhTW": "本週的 BOSS 關卡資料讀取失敗",
++      "screen": "大廳極限挑戰提示（LobbyScene）",
++      "maxWidth": 25,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.extreme.no_attempts",
++      "zhTW": "本週次數已用完，也沒有極限挑戰令",
++      "screen": "大廳極限挑戰提示（LobbyScene）",
++      "maxWidth": 28,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.name.unknown_general",
++      "zhTW": "未知武將",
++      "screen": "大廳名稱後備字（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.no_general_to_view",
++      "zhTW": "目前沒有可查看的武將",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 18,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.sandtable_locked",
++      "zhTW": "官職尚未達沙盤階段，暫時無法進入天下沙盤",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 34,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.marker_blocked",
++      "zhTW": "無法在此領地放置標記",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 18,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.cell_no_mission",
++      "zhTW": "此格目前沒有任務",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 15,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.name.mercenary",
++      "zhTW": "傭兵",
++      "screen": "大廳名稱後備字（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.bond_formed",
++      "zhTW": "良緣締結！{0}已成為主公家眷。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 25,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.dowry_insufficient",
++      "zhTW": "家族銀兩不足，媒婆說她不賒帳",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 25,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.job_change",
++      "zhTW": "轉職失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.bonding",
++      "zhTW": "結緣失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.daughter_path",
++      "zhTW": "女兒擇路失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.proposal_withdrawn",
++      "zhTW": "{0}已不在議親之列，這門提親作罷。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 28,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.reply_proposal",
++      "zhTW": "回覆提親失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.captive",
++      "zhTW": "俘虜處置失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.pool.general",
++      "zhTW": "名將池",
++      "screen": "大廳卡池名稱（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.pool.limited",
++      "zhTW": "限定池",
++      "screen": "大廳卡池名稱（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.pool.mentor",
++      "zhTW": "教官池",
++      "screen": "大廳卡池名稱（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.hongyan_no_fate",
++      "zhTW": "紅顏池不累計天命值，請切到名將池或限定池。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 36,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.gift",
++      "zhTW": "送禮失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.fortune",
++      "zhTW": "名士占卜失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.err.prophecy",
++      "zhTW": "預言子嗣失敗",
++      "screen": "大廳操作失敗提示（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.fast_forward",
++      "zhTW": "快進 {0} 季，來到{1}：{2}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 20,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.general_exp",
++      "zhTW": "武將經驗 +{0}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.hall_report",
++      "zhTW": "大廳任務回報 {0} 件：成功 {1}、失敗 {2}{3}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 33,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.hall_report_gain",
++      "zhTW": "\n入帳 {0}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.invader.nation_army",
++      "zhTW": "{0}大軍",
++      "screen": "大廳來襲提示（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.invader.unknown",
++      "zhTW": "敵軍",
++      "screen": "大廳來襲提示（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.died_suffix",
++      "zhTW": "（{0} 位武將離世）",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 16,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.enter_season",
++      "zhTW": "進入{0}{1}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.advance_failed",
++      "zhTW": "推進季度失敗",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.breakthrough",
++      "zhTW": "{0} 突破 ★{1} → ★{2}",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 16,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.mentor_card_got",
++      "zhTW": "獲得教學投影卡：{0}（學府修業可編入）",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 31,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.summary.rebirth",
++      "zhTW": "{0} 位轉生",
++      "screen": "大廳回報摘要（LobbyScene）",
++      "maxWidth": 10,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.summary.overflow",
++      "zhTW": "{0} 位滿轉溢出",
++      "screen": "大廳回報摘要（LobbyScene）",
++      "maxWidth": 13,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.summary.owned",
++      "zhTW": "{0} 位已持有",
++      "screen": "大廳回報摘要（LobbyScene）",
++      "maxWidth": 11,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.save_failed",
++      "zhTW": "武將存檔失敗，請稍後再試",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 22,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.no_soul_to_lodge",
++      "zhTW": "沒有可寄宿的戰魂",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 15,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.lodge_confirm",
++      "zhTW": "可寄宿：{0}，再點一次確認寄宿第一筆",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 30,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.lodge_ok",
++      "zhTW": "寄宿成功，+{0} TP",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 15,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.btn.back_gacha",
++      "zhTW": "返回轉蛋",
++      "screen": "大廳按鈕文字（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.mercenary.empty",
++      "zhTW": "傭兵池\n\n目前沒有傭兵",
++      "screen": "大廳傭兵池面板（LobbyScene）",
++      "maxWidth": 18,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.mercenary.pool_head",
++      "zhTW": "傭兵池\n\n",
++      "screen": "大廳傭兵池面板（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.mercenary.row",
++      "zhTW": "{0}　{1}\n{2}　結義進度 {3}%",
++      "screen": "大廳傭兵池面板（LobbyScene）",
++      "maxWidth": 21,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.btn.back_hall",
++      "zhTW": "‹ 返回政廳",
++      "screen": "大廳按鈕文字（LobbyScene）",
++      "maxWidth": 10,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.confirm_spend",
++      "zhTW": "{0}，確定？再按一次確定",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 20,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.pool_closed",
++      "zhTW": "這個卡池目前未開放。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 18,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.gacha.detail_title",
++      "zhTW": "{0} 詳情",
++      "screen": "大廳轉蛋相關（LobbyScene）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.rates_load_failed",
++      "zhTW": "機率資料載入失敗。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 17,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.btn.version_codex",
++      "zhTW": "版本圖鑑",
++      "screen": "大廳按鈕文字（LobbyScene）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.single_mode.on",
++      "zhTW": "單機模式：ON",
++      "screen": "大廳單機模式切換（LobbyScene）",
++      "maxWidth": 12,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.single_mode.off",
++      "zhTW": "單機模式：OFF",
++      "screen": "大廳單機模式切換（LobbyScene）",
++      "maxWidth": 13,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.single_mode.toast_on",
++      "zhTW": "單機模式已開啟",
++      "screen": "大廳單機模式切換（LobbyScene）",
++      "maxWidth": 14,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.single_mode.toast_off",
++      "zhTW": "單機模式已關閉",
++      "screen": "大廳單機模式切換（LobbyScene）",
++      "maxWidth": 14,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.gacha.local_ten_header",
++      "zhTW": "本地轉蛋結果 · 十連抽",
++      "screen": "大廳轉蛋相關（LobbyScene）",
++      "maxWidth": 19,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.instructor_codex_failed",
++      "zhTW": "教官圖鑑資料載入失敗。",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 20,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.generalList",
++      "zhTW": "武將名冊",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.mercenary",
++      "zhTW": "傭兵結義",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.bonding",
++      "zhTW": "結緣",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.jobChange",
++      "zhTW": "成人禮",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.spiritCodex",
++      "zhTW": "英靈",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.dojoOverview",
++      "zhTW": "道場總覽",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.honorWall",
++      "zhTW": "榮譽牆",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.battle",
++      "zhTW": "戰場",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.rival",
++      "zhTW": "外交・征伐",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 10,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.floodBattle",
++      "zhTW": "洪戰",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.outing",
++      "zhTW": "出巡",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.domestic",
++      "zhTW": "內政",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.recruitHall",
++      "zhTW": "招賢館",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.hallBoard",
++      "zhTW": "任務牆",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.sandtable",
++      "zhTW": "天下沙盤",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.governorHall",
++      "zhTW": "太守府",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.prison",
++      "zhTW": "監獄",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.gacha",
++      "zhTW": "轉蛋",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.shop",
++      "zhTW": "商店",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.warehouse",
++      "zhTW": "倉庫",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.itemBag",
++      "zhTW": "背包",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.seasonPass",
++      "zhTW": "通行證",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.nurture",
++      "zhTW": "開獎・培育",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 10,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.academy",
++      "zhTW": "學府",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.shrine",
++      "zhTW": "祠堂",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.relationGraph",
++      "zhTW": "關係圖鑑",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 9,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.action.supportCard",
++      "zhTW": "支援卡",
++      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.category.sortie",
++      "zhTW": "出征",
++      "screen": "大廳城市選單分類名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.category.generals",
++      "zhTW": "武將",
++      "screen": "大廳城市選單分類名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.category.domestic",
++      "zhTW": "內政",
++      "screen": "大廳城市選單分類名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.category.nurture",
++      "zhTW": "培育",
++      "screen": "大廳城市選單分類名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.category.shop",
++      "zhTW": "商城",
++      "screen": "大廳城市選單分類名（LobbyCityHubController）",
++      "maxWidth": 8,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.toast.feature_not_open",
++      "zhTW": "此功能尚未開放",
++      "screen": "大廳提示訊息（LobbyScene）",
++      "maxWidth": 14,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    },
++    {
++      "key": "ui.lobby.loading.hint",
++      "zhTW": "幕府大堂整備中，請稍候……",
++      "screen": "大廳載入提示（LobbyScene）",
++      "maxWidth": 22,
++      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json b/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json
+new file mode 100644
+index 0000000000..038572eae3
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json
+@@ -0,0 +1,384 @@
++{
++  "task": "PROG-hardcoded-lobby-1229a",
++  "note": "Translator-ready en/ja/zh-CN texts for the requests in PROG-hardcoded-lobby-1229a.json.",
++  "translations": {
++    "en": {
++      "ui.lobby.city.commoner": "Commoner",
++      "ui.lobby.city.lord": "Lord",
++      "ui.lobby.city.undecided": "Undecided",
++      "ui.lobby.res.gold": "Gold",
++      "ui.lobby.res.silver": "Silver",
++      "ui.lobby.res.gem": "Jade",
++      "ui.lobby.res.food": "Food",
++      "ui.lobby.res.troops": "Troops",
++      "ui.lobby.city.population": "Population",
++      "ui.lobby.city.morale": "Morale",
++      "ui.lobby.city.garrison": "Garrison",
++      "ui.lobby.city.wounded_camp": "Wounded camp",
++      "ui.lobby.toast.star_up": "{0} rose to ★{1}",
++      "ui.lobby.toast.duplicate_card": "{0} duplicate card +1",
++      "ui.lobby.loading.preparing": "Preparing the hall",
++      "ui.lobby.toast.locked_replay": "{0}; cleared stages can be replayed this season",
++      "ui.lobby.toast.quick_resolve_unavailable": "Quick battle unavailable: {0}",
++      "ui.lobby.toast.count_short": "No attempts left",
++      "ui.lobby.detail.vitality_merit": "{0} Vitality {1}→{2}, Merit +{3}{4}",
++      "ui.lobby.detail.ep_gain": ", EP +{0}",
++      "ui.lobby.btn.ok": "Got it",
++      "ui.lobby.btn.later": "Later",
++      "ui.lobby.toast.no_friend_instructor": "No friend instructor to borrow",
++      "ui.lobby.toast.friend_card_missing": "Support card for this friend not found",
++      "ui.lobby.toast.friend_instructor_enter": "{0} ★{1} joins as the 6th instructor",
++      "ui.lobby.toast.friend_borrow_done": "Friend loan done, bond points +{0}",
++      "ui.lobby.err.op_failed": "Action failed",
++      "ui.lobby.name.heir": "Heir",
++      "ui.lobby.err.domestic_mission": "Domestic mission failed",
++      "ui.lobby.toast.revenge_recovered": "Revenge recovered {0} food",
++      "ui.lobby.toast.nothing_to_recover": "No food to recover",
++      "ui.lobby.toast.beauty_arrived": "{0} came to meet you and joined the roster (General → Bonding)",
++      "ui.lobby.state.not_open": "Not open yet",
++      "ui.lobby.extreme.boss_load_failed": "Failed to load this week's BOSS stage",
++      "ui.lobby.extreme.no_attempts": "No attempts left this week, no Extreme tokens",
++      "ui.lobby.name.unknown_general": "Unknown general",
++      "ui.lobby.toast.no_general_to_view": "No general to view",
++      "ui.lobby.toast.sandtable_locked": "Your rank is too low for the sandtable yet",
++      "ui.lobby.toast.marker_blocked": "Can't place a marker here",
++      "ui.lobby.toast.cell_no_mission": "No mission in this cell",
++      "ui.lobby.name.mercenary": "Mercenary",
++      "ui.lobby.toast.bond_formed": "A good match! {0} has joined your household.",
++      "ui.lobby.toast.dowry_insufficient": "Family silver short; no credit",
++      "ui.lobby.err.job_change": "Job change failed",
++      "ui.lobby.err.bonding": "Bonding failed",
++      "ui.lobby.err.daughter_path": "Path choice failed",
++      "ui.lobby.toast.proposal_withdrawn": "{0} is no longer considered; this proposal is withdrawn.",
++      "ui.lobby.err.reply_proposal": "Proposal reply failed",
++      "ui.lobby.err.captive": "Captive action failed",
++      "ui.lobby.pool.general": "General Pool",
++      "ui.lobby.pool.limited": "Limited Pool",
++      "ui.lobby.pool.mentor": "Instructor Pool",
++      "ui.lobby.toast.hongyan_no_fate": "The Beauty Pool gains no Fate. Switch to the General or Limited Pool.",
++      "ui.lobby.err.gift": "Gift failed",
++      "ui.lobby.err.fortune": "Fortune-telling failed",
++      "ui.lobby.err.prophecy": "Heir prophecy failed",
++      "ui.lobby.toast.fast_forward": "Fast-forwarded {0} seasons to {1}: {2}",
++      "ui.lobby.toast.general_exp": "General EXP +{0}",
++      "ui.lobby.toast.hall_report": "Hall missions: {0} settled, {1} succeeded, {2} failed{3}",
++      "ui.lobby.toast.hall_report_gain": "\nReceived {0}",
++      "ui.lobby.invader.nation_army": "{0} army",
++      "ui.lobby.invader.unknown": "Enemy army",
++      "ui.lobby.toast.died_suffix": " ({0} generals died)",
++      "ui.lobby.toast.enter_season": "Entering {0}{1}",
++      "ui.lobby.toast.advance_failed": "Season advance failed",
++      "ui.lobby.toast.breakthrough": "{0} broke through ★{1} → ★{2}",
++      "ui.lobby.toast.mentor_card_got": "Got teaching card: {0} (can enroll at the Academy)",
++      "ui.lobby.summary.rebirth": "{0} reborn",
++      "ui.lobby.summary.overflow": "{0} overflow",
++      "ui.lobby.summary.owned": "{0} already owned",
++      "ui.lobby.toast.save_failed": "General save failed. Please try again later.",
++      "ui.lobby.toast.no_soul_to_lodge": "No battle soul to lodge",
++      "ui.lobby.toast.lodge_confirm": "Can lodge: {0}. Tap again to lodge the first one.",
++      "ui.lobby.toast.lodge_ok": "Lodged, +{0} TP",
++      "ui.lobby.btn.back_gacha": "Back to Gacha",
++      "ui.lobby.mercenary.empty": "Mercenary Pool\n\nNone right now",
++      "ui.lobby.mercenary.pool_head": "Mercenary Pool\n\n",
++      "ui.lobby.mercenary.row": "{0}　{1}\n{2}　Bond progress {3}%",
++      "ui.lobby.btn.back_hall": "‹ Back to Hall",
++      "ui.lobby.toast.confirm_spend": "{0}. Confirm? Tap again to confirm.",
++      "ui.lobby.toast.pool_closed": "This pool is not open right now.",
++      "ui.lobby.gacha.detail_title": "{0} Details",
++      "ui.lobby.toast.rates_load_failed": "Failed to load drop rates.",
++      "ui.lobby.btn.version_codex": "Version Codex",
++      "ui.lobby.single_mode.on": "Single-player mode: ON",
++      "ui.lobby.single_mode.off": "Single-player mode: OFF",
++      "ui.lobby.single_mode.toast_on": "Single-player mode on",
++      "ui.lobby.single_mode.toast_off": "Single-player mode off",
++      "ui.lobby.gacha.local_ten_header": "Local Gacha Results · 10-Pull",
++      "ui.lobby.toast.instructor_codex_failed": "Failed to load instructor codex.",
++      "ui.lobby.action.generalList": "General Roster",
++      "ui.lobby.action.mercenary": "Mercenary Oath",
++      "ui.lobby.action.bonding": "Bonding",
++      "ui.lobby.action.jobChange": "Coming of Age",
++      "ui.lobby.action.spiritCodex": "Spirit Codex",
++      "ui.lobby.action.dojoOverview": "Dojo Overview",
++      "ui.lobby.action.honorWall": "Honor Wall",
++      "ui.lobby.action.battle": "Battlefield",
++      "ui.lobby.action.rival": "Diplomacy & Conquest",
++      "ui.lobby.action.floodBattle": "Flood Battle",
++      "ui.lobby.action.outing": "Inspection Tour",
++      "ui.lobby.action.domestic": "Domestic",
++      "ui.lobby.action.recruitHall": "Recruitment Hall",
++      "ui.lobby.action.hallBoard": "Mission Board",
++      "ui.lobby.action.sandtable": "Sandtable",
++      "ui.lobby.action.governorHall": "Governor",
++      "ui.lobby.action.prison": "Prison",
++      "ui.lobby.action.gacha": "Gacha",
++      "ui.lobby.action.shop": "Shop",
++      "ui.lobby.action.warehouse": "Warehouse",
++      "ui.lobby.action.itemBag": "Bag",
++      "ui.lobby.action.seasonPass": "Season Pass",
++      "ui.lobby.action.nurture": "Draw & Nurture",
++      "ui.lobby.action.academy": "Academy",
++      "ui.lobby.action.shrine": "Shrine",
++      "ui.lobby.action.relationGraph": "Relations Codex",
++      "ui.lobby.action.supportCard": "Support Card",
++      "ui.lobby.category.sortie": "Sortie",
++      "ui.lobby.category.generals": "Generals",
++      "ui.lobby.category.domestic": "Domestic",
++      "ui.lobby.category.nurture": "Nurture",
++      "ui.lobby.category.shop": "Shop",
++      "ui.lobby.toast.feature_not_open": "Feature not open yet.",
++      "ui.lobby.loading.hint": "The hall is being prepared, please wait…"
++    },
++    "ja": {
++      "ui.lobby.city.commoner": "平民",
++      "ui.lobby.city.lord": "主将",
++      "ui.lobby.city.undecided": "未定",
++      "ui.lobby.res.gold": "金",
++      "ui.lobby.res.silver": "銀両",
++      "ui.lobby.res.gem": "霊玉",
++      "ui.lobby.res.food": "兵糧",
++      "ui.lobby.res.troops": "兵",
++      "ui.lobby.city.population": "人口",
++      "ui.lobby.city.morale": "民心",
++      "ui.lobby.city.garrison": "守備兵",
++      "ui.lobby.city.wounded_camp": "負傷兵営",
++      "ui.lobby.toast.star_up": "{0}が★{1}に昇格",
++      "ui.lobby.toast.duplicate_card": "{0}の同名カード +1",
++      "ui.lobby.loading.preparing": "大広間を準備中",
++      "ui.lobby.toast.locked_replay": "{0}。今季はクリア済みの関卡を再挑戦できる",
++      "ui.lobby.toast.quick_resolve_unavailable": "極速決戦は使えません：{0}",
++      "ui.lobby.toast.count_short": "回数不足",
++      "ui.lobby.detail.vitality_merit": "{0} 気力 {1}→{2}、功績 +{3}{4}",
++      "ui.lobby.detail.ep_gain": "、EP +{0}",
++      "ui.lobby.btn.ok": "了解",
++      "ui.lobby.btn.later": "また後で",
++      "ui.lobby.toast.no_friend_instructor": "借りられる友人の教官がいません",
++      "ui.lobby.toast.friend_card_missing": "この友人教官の支援カードが見つかりません",
++      "ui.lobby.toast.friend_instructor_enter": "{0} ★{1}が6人目の教官として入学",
++      "ui.lobby.toast.friend_borrow_done": "友人の借用完了、結義ポイント +{0}",
++      "ui.lobby.err.op_failed": "操作に失敗しました",
++      "ui.lobby.name.heir": "嫡子",
++      "ui.lobby.err.domestic_mission": "内政任務に失敗",
++      "ui.lobby.toast.revenge_recovered": "復讐で兵糧 {0} を取り戻した",
++      "ui.lobby.toast.nothing_to_recover": "取り戻せる兵糧はありません",
++      "ui.lobby.toast.beauty_arrived": "{0}が会いに来て名簿に加わりました（武将→結縁）",
++      "ui.lobby.state.not_open": "未開放",
++      "ui.lobby.extreme.boss_load_failed": "今週のBOSS関卡データの読込に失敗",
++      "ui.lobby.extreme.no_attempts": "今週の回数は使い切り、極限挑戦令もありません",
++      "ui.lobby.name.unknown_general": "不明な武将",
++      "ui.lobby.toast.no_general_to_view": "表示できる武将がいません",
++      "ui.lobby.toast.sandtable_locked": "官職が足りず、天下沙盤に入れません",
++      "ui.lobby.toast.marker_blocked": "この領地には印を置けません",
++      "ui.lobby.toast.cell_no_mission": "このマスには任務がありません",
++      "ui.lobby.name.mercenary": "傭兵",
++      "ui.lobby.toast.bond_formed": "良縁成立！{0}が主君の家族になりました。",
++      "ui.lobby.toast.dowry_insufficient": "家の銀が足りず、仲人は掛けを認めない",
++      "ui.lobby.err.job_change": "転職に失敗",
++      "ui.lobby.err.bonding": "縁組に失敗",
++      "ui.lobby.err.daughter_path": "娘の進路選択に失敗",
++      "ui.lobby.toast.proposal_withdrawn": "{0}は縁談候補から外れ、この申し込みは取り下げ。",
++      "ui.lobby.err.reply_proposal": "縁談への返答に失敗",
++      "ui.lobby.err.captive": "捕虜の処置に失敗",
++      "ui.lobby.pool.general": "名将プール",
++      "ui.lobby.pool.limited": "限定プール",
++      "ui.lobby.pool.mentor": "教官プール",
++      "ui.lobby.toast.hongyan_no_fate": "紅顔プールは天命値が貯まりません。名将か限定プールへ。",
++      "ui.lobby.err.gift": "贈り物に失敗",
++      "ui.lobby.err.fortune": "名士の占いに失敗",
++      "ui.lobby.err.prophecy": "嫡子の予言に失敗",
++      "ui.lobby.toast.fast_forward": "{0}季早送り、{1}へ：{2}",
++      "ui.lobby.toast.general_exp": "武将経験値 +{0}",
++      "ui.lobby.toast.hall_report": "大広間任務の報告 {0}件：成功 {1}、失敗 {2}{3}",
++      "ui.lobby.toast.hall_report_gain": "\n受領 {0}",
++      "ui.lobby.invader.nation_army": "{0}の大軍",
++      "ui.lobby.invader.unknown": "敵軍",
++      "ui.lobby.toast.died_suffix": "（{0}人の武将が逝去）",
++      "ui.lobby.toast.enter_season": "{0}に入る{1}",
++      "ui.lobby.toast.advance_failed": "季節の進行に失敗",
++      "ui.lobby.toast.breakthrough": "{0} 突破 ★{1} → ★{2}",
++      "ui.lobby.toast.mentor_card_got": "教習投影カードを獲得：{0}（学府で修業に編入可）",
++      "ui.lobby.summary.rebirth": "{0}人が転生",
++      "ui.lobby.summary.overflow": "{0}人が上限転生で溢れ",
++      "ui.lobby.summary.owned": "{0}人は所持済み",
++      "ui.lobby.toast.save_failed": "武将の保存に失敗、後で再試行",
++      "ui.lobby.toast.no_soul_to_lodge": "寄宿できる戦魂がありません",
++      "ui.lobby.toast.lodge_confirm": "寄宿可能：{0}。もう一度押すと最初の1件を寄宿",
++      "ui.lobby.toast.lodge_ok": "寄宿成功、+{0} TP",
++      "ui.lobby.btn.back_gacha": "ガチャへ戻る",
++      "ui.lobby.mercenary.empty": "傭兵プール\n\n現在、傭兵はいません",
++      "ui.lobby.mercenary.pool_head": "傭兵プール\n\n",
++      "ui.lobby.mercenary.row": "{0}　{1}\n{2}　結義の進度 {3}%",
++      "ui.lobby.btn.back_hall": "‹ 政庁へ戻る",
++      "ui.lobby.toast.confirm_spend": "{0}。よろしいですか？もう一度押すと確定",
++      "ui.lobby.toast.pool_closed": "このプールは現在開放されていません。",
++      "ui.lobby.gacha.detail_title": "{0} 詳細",
++      "ui.lobby.toast.rates_load_failed": "確率データの読込に失敗しました。",
++      "ui.lobby.btn.version_codex": "バージョン図鑑",
++      "ui.lobby.single_mode.on": "シングルプレイ：ON",
++      "ui.lobby.single_mode.off": "シングルプレイ：OFF",
++      "ui.lobby.single_mode.toast_on": "シングルプレイを有効化",
++      "ui.lobby.single_mode.toast_off": "シングルプレイを無効化",
++      "ui.lobby.gacha.local_ten_header": "ローカルガチャ結果 · 10連",
++      "ui.lobby.toast.instructor_codex_failed": "教官図鑑データの読込に失敗しました。",
++      "ui.lobby.action.generalList": "武将名簿",
++      "ui.lobby.action.mercenary": "傭兵の義盟",
++      "ui.lobby.action.bonding": "縁組",
++      "ui.lobby.action.jobChange": "成人の儀",
++      "ui.lobby.action.spiritCodex": "英霊図鑑",
++      "ui.lobby.action.dojoOverview": "道場概要",
++      "ui.lobby.action.honorWall": "名誉の壁",
++      "ui.lobby.action.battle": "戦場",
++      "ui.lobby.action.rival": "外交・征伐",
++      "ui.lobby.action.floodBattle": "洪水戦",
++      "ui.lobby.action.outing": "巡察",
++      "ui.lobby.action.domestic": "内政",
++      "ui.lobby.action.recruitHall": "招賢館",
++      "ui.lobby.action.hallBoard": "任務掲示板",
++      "ui.lobby.action.sandtable": "天下の砂盤",
++      "ui.lobby.action.governorHall": "太守府",
++      "ui.lobby.action.prison": "牢獄",
++      "ui.lobby.action.gacha": "ガチャ",
++      "ui.lobby.action.shop": "商店",
++      "ui.lobby.action.warehouse": "倉庫",
++      "ui.lobby.action.itemBag": "持ち物",
++      "ui.lobby.action.seasonPass": "シーズンパス",
++      "ui.lobby.action.nurture": "抽選・育成",
++      "ui.lobby.action.academy": "学府",
++      "ui.lobby.action.shrine": "祠堂",
++      "ui.lobby.action.relationGraph": "関係図鑑",
++      "ui.lobby.action.supportCard": "支援カード",
++      "ui.lobby.category.sortie": "出陣",
++      "ui.lobby.category.generals": "武将",
++      "ui.lobby.category.domestic": "内政",
++      "ui.lobby.category.nurture": "育成",
++      "ui.lobby.category.shop": "商城",
++      "ui.lobby.toast.feature_not_open": "この機能は未開放です",
++      "ui.lobby.loading.hint": "大広間を準備中です。しばらくお待ちください…"
++    },
++    "zh-CN": {
++      "ui.lobby.city.commoner": "白身",
++      "ui.lobby.city.lord": "主将",
++      "ui.lobby.city.undecided": "未定",
++      "ui.lobby.res.gold": "金",
++      "ui.lobby.res.silver": "银两",
++      "ui.lobby.res.gem": "灵玉",
++      "ui.lobby.res.food": "粮草",
++      "ui.lobby.res.troops": "兵",
++      "ui.lobby.city.population": "人口",
++      "ui.lobby.city.morale": "民心",
++      "ui.lobby.city.garrison": "守军",
++      "ui.lobby.city.wounded_camp": "伤兵营",
++      "ui.lobby.toast.star_up": "{0} 升至 ★{1}",
++      "ui.lobby.toast.duplicate_card": "{0} 同名卡 +1",
++      "ui.lobby.loading.preparing": "正在准备大厅",
++      "ui.lobby.toast.locked_replay": "{0}；本季可重打已通关的关卡",
++      "ui.lobby.toast.quick_resolve_unavailable": "极速决战不可用：{0}",
++      "ui.lobby.toast.count_short": "次数不足",
++      "ui.lobby.detail.vitality_merit": "{0} 精力 {1}→{2}，功勋 +{3}{4}",
++      "ui.lobby.detail.ep_gain": "，EP +{0}",
++      "ui.lobby.btn.ok": "知道了",
++      "ui.lobby.btn.later": "稍后再议",
++      "ui.lobby.toast.no_friend_instructor": "目前没有可借用的好友教官",
++      "ui.lobby.toast.friend_card_missing": "找不到这位好友教官的支援卡资料",
++      "ui.lobby.toast.friend_instructor_enter": "{0} ★{1} 将作为第 6 位教官入学",
++      "ui.lobby.toast.friend_borrow_done": "好友借用完成，结义点数 +{0}",
++      "ui.lobby.err.op_failed": "操作失败",
++      "ui.lobby.name.heir": "子嗣",
++      "ui.lobby.err.domestic_mission": "内政任务失败",
++      "ui.lobby.toast.revenge_recovered": "复仇取回粮草 {0}",
++      "ui.lobby.toast.nothing_to_recover": "没有可取回的粮草",
++      "ui.lobby.toast.beauty_arrived": "红颜 {0} 前来相会，已加入名册（武将 → 结缘）",
++      "ui.lobby.state.not_open": "尚未开放",
++      "ui.lobby.extreme.boss_load_failed": "本周的 BOSS 关卡资料读取失败",
++      "ui.lobby.extreme.no_attempts": "本周次数已用完，也没有极限挑战令",
++      "ui.lobby.name.unknown_general": "未知武将",
++      "ui.lobby.toast.no_general_to_view": "目前没有可查看的武将",
++      "ui.lobby.toast.sandtable_locked": "官职尚未达沙盘阶段，暂时无法进入天下沙盘",
++      "ui.lobby.toast.marker_blocked": "无法在此领地放置标记",
++      "ui.lobby.toast.cell_no_mission": "此格目前没有任务",
++      "ui.lobby.name.mercenary": "佣兵",
++      "ui.lobby.toast.bond_formed": "良缘缔结！{0}已成为主公家眷。",
++      "ui.lobby.toast.dowry_insufficient": "家族银两不足，媒婆说她不赊账",
++      "ui.lobby.err.job_change": "转职失败",
++      "ui.lobby.err.bonding": "结缘失败",
++      "ui.lobby.err.daughter_path": "女儿择路失败",
++      "ui.lobby.toast.proposal_withdrawn": "{0}已不在议亲之列，这门提亲作罢。",
++      "ui.lobby.err.reply_proposal": "回复提亲失败",
++      "ui.lobby.err.captive": "俘虏处置失败",
++      "ui.lobby.pool.general": "名将池",
++      "ui.lobby.pool.limited": "限定池",
++      "ui.lobby.pool.mentor": "教官池",
++      "ui.lobby.toast.hongyan_no_fate": "红颜池不累计天命值，请切到名将池或限定池。",
++      "ui.lobby.err.gift": "送礼失败",
++      "ui.lobby.err.fortune": "名士占卜失败",
++      "ui.lobby.err.prophecy": "预言子嗣失败",
++      "ui.lobby.toast.fast_forward": "快进 {0} 季，来到{1}：{2}",
++      "ui.lobby.toast.general_exp": "武将经验 +{0}",
++      "ui.lobby.toast.hall_report": "大厅任务回报 {0} 件：成功 {1}、失败 {2}{3}",
++      "ui.lobby.toast.hall_report_gain": "\n入账 {0}",
++      "ui.lobby.invader.nation_army": "{0}大军",
++      "ui.lobby.invader.unknown": "敌军",
++      "ui.lobby.toast.died_suffix": "（{0} 位武将离世）",
++      "ui.lobby.toast.enter_season": "进入{0}{1}",
++      "ui.lobby.toast.advance_failed": "推进季度失败",
++      "ui.lobby.toast.breakthrough": "{0} 突破 ★{1} → ★{2}",
++      "ui.lobby.toast.mentor_card_got": "获得教学投影卡：{0}（学府修业可编入）",
++      "ui.lobby.summary.rebirth": "{0} 位转生",
++      "ui.lobby.summary.overflow": "{0} 位满转溢出",
++      "ui.lobby.summary.owned": "{0} 位已持有",
++      "ui.lobby.toast.save_failed": "武将存档失败，请稍后再试",
++      "ui.lobby.toast.no_soul_to_lodge": "没有可寄宿的战魂",
++      "ui.lobby.toast.lodge_confirm": "可寄宿：{0}，再点一次确认寄宿第一笔",
++      "ui.lobby.toast.lodge_ok": "寄宿成功，+{0} TP",
++      "ui.lobby.btn.back_gacha": "返回转蛋",
++      "ui.lobby.mercenary.empty": "佣兵池\n\n目前没有佣兵",
++      "ui.lobby.mercenary.pool_head": "佣兵池\n\n",
++      "ui.lobby.mercenary.row": "{0}　{1}\n{2}　结义进度 {3}%",
++      "ui.lobby.btn.back_hall": "‹ 返回政厅",
++      "ui.lobby.toast.confirm_spend": "{0}，确定？再按一次确定",
++      "ui.lobby.toast.pool_closed": "这个卡池目前未开放。",
++      "ui.lobby.gacha.detail_title": "{0} 详情",
++      "ui.lobby.toast.rates_load_failed": "机率资料载入失败。",
++      "ui.lobby.btn.version_codex": "版本图鉴",
++      "ui.lobby.single_mode.on": "单机模式：ON",
++      "ui.lobby.single_mode.off": "单机模式：OFF",
++      "ui.lobby.single_mode.toast_on": "单机模式已开启",
++      "ui.lobby.single_mode.toast_off": "单机模式已关闭",
++      "ui.lobby.gacha.local_ten_header": "本地转蛋结果 · 十连抽",
++      "ui.lobby.toast.instructor_codex_failed": "教官图鉴资料载入失败。",
++      "ui.lobby.action.generalList": "武将名册",
++      "ui.lobby.action.mercenary": "佣兵结义",
++      "ui.lobby.action.bonding": "结缘",
++      "ui.lobby.action.jobChange": "成人礼",
++      "ui.lobby.action.spiritCodex": "英灵",
++      "ui.lobby.action.dojoOverview": "道场总览",
++      "ui.lobby.action.honorWall": "荣誉墙",
++      "ui.lobby.action.battle": "战场",
++      "ui.lobby.action.rival": "外交・征伐",
++      "ui.lobby.action.floodBattle": "洪战",
++      "ui.lobby.action.outing": "出巡",
++      "ui.lobby.action.domestic": "内政",
++      "ui.lobby.action.recruitHall": "招贤馆",
++      "ui.lobby.action.hallBoard": "任务墙",
++      "ui.lobby.action.sandtable": "天下沙盘",
++      "ui.lobby.action.governorHall": "太守府",
++      "ui.lobby.action.prison": "监狱",
++      "ui.lobby.action.gacha": "转蛋",
++      "ui.lobby.action.shop": "商店",
++      "ui.lobby.action.warehouse": "仓库",
++      "ui.lobby.action.itemBag": "背包",
++      "ui.lobby.action.seasonPass": "通行证",
++      "ui.lobby.action.nurture": "开奖・培育",
++      "ui.lobby.action.academy": "学府",
++      "ui.lobby.action.shrine": "祠堂",
++      "ui.lobby.action.relationGraph": "关系图鉴",
++      "ui.lobby.action.supportCard": "支援卡",
++      "ui.lobby.category.sortie": "出征",
++      "ui.lobby.category.generals": "武将",
++      "ui.lobby.category.domestic": "内政",
++      "ui.lobby.category.nurture": "培育",
++      "ui.lobby.category.shop": "商城",
++      "ui.lobby.toast.feature_not_open": "此功能尚未开放",
++      "ui.lobby.loading.hint": "幕府大堂整备中，请稍候……"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-hardcoded-street-1229a.json b/i18n-requests/PROG-hardcoded-street-1229a.json
+new file mode 100644
+index 0000000000..9fd657f2bf
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-street-1229a.json
+@@ -0,0 +1,145 @@
++{
++  "task": "PROG-hardcoded-street-1229a",
++  "requests": [
++    {
++      "key": "life.player_list.title",
++      "zhTW": "上架成品",
++      "screen": "大街・市集・玩家上架選品面板標題",
++      "maxWidth": 18,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.empty",
++      "zhTW": "庫房裡沒有可上架的成品",
++      "screen": "玩家上架面板：庫房沒有成品時的空狀態字",
++      "maxWidth": 31,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.row",
++      "zhTW": "{0}　單價 {1} 銀兩　庫房 {2}",
++      "screen": "玩家上架面板：每列品名、單價、庫房數量（{0}品名 {1}單價 {2}數量）",
++      "maxWidth": 32,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.listed",
++      "zhTW": "已上架 {0} × {1}",
++      "screen": "玩家上架面板：上架成功提示（{0}品名 {1}數量）",
++      "maxWidth": 14,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.list_btn",
++      "zhTW": "上架",
++      "screen": "玩家上架面板：每列的上架按鈕",
++      "maxWidth": 12,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.fail",
++      "zhTW": "上架失敗",
++      "screen": "玩家上架面板：上架失敗的後備提示（原因未知時）",
++      "maxWidth": 17,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.no_stock",
++      "zhTW": "庫房數量不足",
++      "screen": "玩家上架面板：失敗原因 no-stock",
++      "maxWidth": 20,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.bad_count",
++      "zhTW": "數量不對",
++      "screen": "玩家上架面板：失敗原因 bad-count",
++      "maxWidth": 20,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.bad_price",
++      "zhTW": "單價不對",
++      "screen": "玩家上架面板：失敗原因 bad-price",
++      "maxWidth": 20,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.bad_good",
++      "zhTW": "找不到這個成品",
++      "screen": "玩家上架面板：失敗原因 bad-good",
++      "maxWidth": 26,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.bad_season",
++      "zhTW": "季數不對",
++      "screen": "玩家上架面板：失敗原因 bad-season",
++      "maxWidth": 25,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.missing_field",
++      "zhTW": "資料不完整",
++      "screen": "玩家上架面板：失敗原因 missing-field",
++      "maxWidth": 17,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.player_list.reason.no_api",
++      "zhTW": "目前無法上架",
++      "screen": "玩家上架面板：失敗原因 no-api",
++      "maxWidth": 28,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.not_found",
++      "zhTW": "找不到這筆掛單",
++      "screen": "市集掛單看板：買進失敗原因 not-found",
++      "maxWidth": 23,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.already_settled",
++      "zhTW": "這筆已經成交",
++      "screen": "市集掛單看板：買進失敗原因 already-settled",
++      "maxWidth": 30,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.self_listing",
++      "zhTW": "不能買自己的掛單",
++      "screen": "市集掛單看板：買進失敗原因 self-listing",
++      "maxWidth": 27,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.insufficient_silver",
++      "zhTW": "銀兩不足",
++      "screen": "市集掛單看板：買進失敗原因 insufficient-silver",
++      "maxWidth": 16,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.grant_failed",
++      "zhTW": "買進失敗，請再試一次",
++      "screen": "市集掛單看板：買進失敗原因 grant-failed",
++      "maxWidth": 36,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.reason.no_api",
++      "zhTW": "目前無法交易",
++      "screen": "市集掛單看板：買進失敗原因 no-api",
++      "maxWidth": 28,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    },
++    {
++      "key": "life.listing_board.buy_fail",
++      "zhTW": "買進失敗",
++      "screen": "市集掛單看板：買進失敗的後備提示（原因未知時）",
++      "maxWidth": 17,
++      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-street-1229a.translations.json b/i18n-requests/PROG-hardcoded-street-1229a.translations.json
+new file mode 100644
+index 0000000000..415569b2f3
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-street-1229a.translations.json
+@@ -0,0 +1,72 @@
++{
++  "task": "PROG-hardcoded-street-1229a",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-hardcoded-street-1229a.json.",
++  "translations": {
++    "en": {
++      "life.player_list.title": "List Goods for Sale",
++      "life.player_list.empty": "No finished goods in storage to list",
++      "life.player_list.row": "{0}  Unit price {1} silver  In stock {2}",
++      "life.player_list.listed": "Listed {0} × {1}",
++      "life.player_list.list_btn": "List",
++      "life.player_list.fail": "Listing failed",
++      "life.player_list.reason.no_stock": "Not enough in storage",
++      "life.player_list.reason.bad_count": "Invalid quantity",
++      "life.player_list.reason.bad_price": "Invalid unit price",
++      "life.player_list.reason.bad_good": "This goods item was not found",
++      "life.player_list.reason.bad_season": "Invalid season",
++      "life.player_list.reason.missing_field": "Incomplete data",
++      "life.player_list.reason.no_api": "Listing is unavailable right now",
++      "life.listing_board.reason.not_found": "This listing was not found",
++      "life.listing_board.reason.already_settled": "This listing has already been sold",
++      "life.listing_board.reason.self_listing": "You cannot buy your own listing",
++      "life.listing_board.reason.insufficient_silver": "Not enough silver",
++      "life.listing_board.reason.grant_failed": "Purchase failed, please try again",
++      "life.listing_board.reason.no_api": "Trading is unavailable right now",
++      "life.listing_board.buy_fail": "Purchase failed"
++    },
++    "zh-CN": {
++      "life.player_list.title": "上架成品",
++      "life.player_list.empty": "仓库里没有可上架的成品",
++      "life.player_list.row": "{0}　单价 {1} 银两　库房 {2}",
++      "life.player_list.listed": "已上架 {0} × {1}",
++      "life.player_list.list_btn": "上架",
++      "life.player_list.fail": "上架失败",
++      "life.player_list.reason.no_stock": "库房数量不足",
++      "life.player_list.reason.bad_count": "数量不对",
++      "life.player_list.reason.bad_price": "单价不对",
++      "life.player_list.reason.bad_good": "找不到这个成品",
++      "life.player_list.reason.bad_season": "季数不对",
++      "life.player_list.reason.missing_field": "数据不完整",
++      "life.player_list.reason.no_api": "目前无法上架",
++      "life.listing_board.reason.not_found": "找不到这笔挂单",
++      "life.listing_board.reason.already_settled": "这笔已经成交",
++      "life.listing_board.reason.self_listing": "不能买自己的挂单",
++      "life.listing_board.reason.insufficient_silver": "银两不足",
++      "life.listing_board.reason.grant_failed": "买进失败，请再试一次",
++      "life.listing_board.reason.no_api": "目前无法交易",
++      "life.listing_board.buy_fail": "买进失败"
++    },
++    "ja": {
++      "life.player_list.title": "成品を出品",
++      "life.player_list.empty": "出品できる完成品が倉庫にありません",
++      "life.player_list.row": "{0}　単価 {1} 銀両　倉庫 {2}",
++      "life.player_list.listed": "{0} を出品 × {1}",
++      "life.player_list.list_btn": "出品",
++      "life.player_list.fail": "出品に失敗しました",
++      "life.player_list.reason.no_stock": "倉庫の数量が足りません",
++      "life.player_list.reason.bad_count": "数量が正しくありません",
++      "life.player_list.reason.bad_price": "単価が正しくありません",
++      "life.player_list.reason.bad_good": "この完成品が見つかりません",
++      "life.player_list.reason.bad_season": "季節の指定が正しくありません",
++      "life.player_list.reason.missing_field": "データが不完全です",
++      "life.player_list.reason.no_api": "現在は出品できません",
++      "life.listing_board.reason.not_found": "この出品が見つかりません",
++      "life.listing_board.reason.already_settled": "この取引は成立済みです",
++      "life.listing_board.reason.self_listing": "自分の出品は購入できません",
++      "life.listing_board.reason.insufficient_silver": "銀両が足りません",
++      "life.listing_board.reason.grant_failed": "購入に失敗しました。もう一度お試しください",
++      "life.listing_board.reason.no_api": "現在は取引できません",
++      "life.listing_board.buy_fail": "購入に失敗しました"
++    }
++  }
++}
+diff --git a/tests/SceneLoadProgress.test.ts b/tests/SceneLoadProgress.test.ts
+index dc06a768f9..a7c1b9bf36 100644
+--- a/tests/SceneLoadProgress.test.ts
++++ b/tests/SceneLoadProgress.test.ts
+@@ -64,7 +64,7 @@ export function createSceneLoadProgressSuite(): TestSuite {
+         const read = (p: string) => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
+         assert.contains(read('core/managers/SceneManager.ts'), "SceneLoadProgress.begin('正在準備載入場景')");
+         assert.contains(read('ui/scenes/LoadingScene.ts'), 'SceneLoadProgress.report(completedCount, totalCount)');
+-        assert.contains(readLobbySceneSources(), "SceneLoadProgress.begin('正在準備大廳', 100)");
++        assert.contains(readLobbySceneSources(), "SceneLoadProgress.begin(services().i18n.tr('ui.lobby.loading.preparing', '正在準備大廳'), 100)");
+         assert.contains(readLobbySceneSources(), 'SceneLoadProgress.report(Math.floor(((index + 1) / mounts.length) * 80), 100)');
+         const battle = read('battle/views/BattleScene.ts');
+         assert.contains(battle, "SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7)");
+diff --git a/tests/MentorOverflowWiring.test.ts b/tests/MentorOverflowWiring.test.ts
+index ca078b0b5d..a8942a1bc9 100644
+--- a/tests/MentorOverflowWiring.test.ts
++++ b/tests/MentorOverflowWiring.test.ts
+@@ -70,7 +70,7 @@ export function createMentorOverflowWiringSuite(): TestSuite {
+         const src = readLobbySceneSources();
+         assert.isTrue(src.includes("grantCurrency('scorePoints', event.scoreGain)"));
+         assert.isTrue(src.includes('overflowToastText(event.name, event.scoreGain)'));
+-        assert.isTrue(src.includes('突破 ★${event.fromStar} → ★${event.toStar}'));
++        assert.isTrue(src.includes("'{0} 突破 ★{1} → ★{2}', event.name, String(event.fromStar), String(event.toStar)"));
+     });
+ 
+     return suite;
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+index 37ccd64f7f..852ba946b5 100644
+--- a/tests/SeasonStoryEvents.test.ts
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -19,6 +19,7 @@ import { FriendshipService } from '../assets/scripts/core/services/FriendshipSer
+ import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
+ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+ import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
++import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const fs = require('fs') as typeof import('fs');
+@@ -164,7 +165,8 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
+     ServiceLoader.getInstance = (() => ({
+         session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, seasonGateStageId: () => null },
+         event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
+-        i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
++        // 假的 tr 只回鍵名，但把參數帶出來，斷言才驗得到「停因有傳進快進提示」
++        i18n: { t: (key: string) => key, tr: (key: string, _zh: string, ...args: string[]) => `[${key}${args.map((a) => `|${a}`).join('')}]` },
+     })) as never;
+     try {
+         const running = scene._onClickFastForward();
+@@ -313,6 +315,12 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+         assert.equals('none,wrap', (await fastForwardLobby(undefined)).beforeIdle);
+     });
+ 
++    suite.test('大廳翻譯鍵帶參數、無譯文時：中文後備照樣代入參數，不露鍵名', () => {
++        const i18n = new I18nSystem();
++        assert.equals('快進 3 季，來到第六年：有新的見聞', i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', '3', '第六年', '有新的見聞'));
++        assert.equals('張飛 突破 ★3 → ★4', i18n.tr('ui.lobby.toast.breakthrough', '{0} 突破 ★{1} → ★{2}', '張飛', '3', '4'));
++    });
++
+     suite.test('大廳結束本季也把小卡排進佇列', () => {
+         assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'this._eventModals.story(storyEvents);');
+     });

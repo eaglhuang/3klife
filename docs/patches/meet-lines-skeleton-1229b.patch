@@ -1,0 +1,361 @@
+diff --git a/assets/resources/data/first-year-flow.json b/assets/resources/data/first-year-flow.json
+index 35fb241c58..4d29ae9eb2 100644
+--- a/assets/resources/data/first-year-flow.json
++++ b/assets/resources/data/first-year-flow.json
+@@ -1,7 +1,8 @@
+ {
+   "firstYearRework": false,
++  "firstYearMeetLines": false,
+   "youthIds": ["zhao-yun", "huang-yue-ying", "guo-jia", "cai-yan", "lu-su", "sun-shang-xiang"],
+   "leadId": "zhao-yun",
+   "martialLeadIds": ["zhao-yun", "sun-shang-xiang"],
+-  "_note": "第一年改造開關（預設關）；驗收用網址參數 ?firstYear=1（僅預覽模式）。六少年名單與 life-weeks/index.json 一致。"
++  "_note": "第一年改造開關（預設關）；驗收用網址參數 ?firstYear=1（僅預覽模式）。firstYearMeetLines＝第一年初見新句（預設關，見 core/dialogue/FirstYearMeetLines.ts）。六少年名單與 life-weeks/index.json 一致。"
+ }
+diff --git a/assets/scripts/core/dialogue/FirstMeetLobby.ts b/assets/scripts/core/dialogue/FirstMeetLobby.ts
+index e0e4282987..2f97e8c0df 100644
+--- a/assets/scripts/core/dialogue/FirstMeetLobby.ts
++++ b/assets/scripts/core/dialogue/FirstMeetLobby.ts
+@@ -5,6 +5,7 @@
+  * 同一武將連續觸發只會播一次：同步記在每個 session 的 claimed 集合，不等 session 的非同步寫入。
+  */
+ import { isFirstYearLineSkipActive } from '../systems/FirstYearLineSkip';
++import { firstYearOnlyMeetLineText, type MeetTextLookup } from './FirstYearMeetLines';
+ import { loadRecruitLine, type RecruitLineSource } from './RecruitLineSpeech';
+ 
+ /** 存檔側介面（GameSession 即符合）：已初見名單與標記 */
+@@ -20,6 +21,8 @@ export interface FirstMeetLobbyDeps {
+     show: (text: string) => void;
+     /** 第一年略過後本人沒有別句時的通用招呼（既有譯文） */
+     fallback?: () => string;
++    /** 第一年新句的譯文查詢（旗標關或沒給＝不用新句） */
++    lookup?: MeetTextLookup;
+     /** 呼叫端還活著才顯示（場景已銷毀就不顯示） */
+     isAlive: () => boolean;
+ }
+@@ -42,7 +45,9 @@ export function seeGeneralFirstMet(deps: FirstMeetLobbyDeps, generalId: string):
+     claimed.add(generalId);
+     void session.markGeneralFirstMet(generalId);
+     void loadRecruitLine(deps.source, generalId, 'first_meet_protagonist').then((pick) => {
+-        const text = pick?.text ?? (isFirstYearLineSkipActive() ? deps.fallback?.() : undefined);
++        const skipActive = isFirstYearLineSkipActive();
++        const firstYear = deps.lookup ? firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, deps.lookup) : null;
++        const text = pick?.text ?? firstYear ?? (skipActive ? deps.fallback?.() : undefined);
+         if (text && deps.isAlive()) deps.show(text);
+     });
+     return true;
+diff --git a/assets/scripts/core/dialogue/FirstYearMeetLines.ts b/assets/scripts/core/dialogue/FirstYearMeetLines.ts
+new file mode 100644
+index 0000000000..f9c9d07b4b
+--- /dev/null
++++ b/assets/scripts/core/dialogue/FirstYearMeetLines.ts
+@@ -0,0 +1,76 @@
++/**
++ * FirstYearMeetLines — 第一年初見台詞的新接線（純邏輯，不依賴 cc）。
++ *
++ * - 開關：data/first-year-flow.json 的 firstYearMeetLines，預設 false。關著＝每個出口都照舊路徑走，行為與改造前相同。
++ * - 六少年大街相遇（FirstYearMeetPage）：開著時取 story.first_year_meet.line.<武將id>.1／.2，隨機擇一（另一句當備援）。
++ * - 14 位武將（大廳／生活層的一般初見）：只在第一年新流程、原句全被略過（取不到句）時，
++ *   開著就取 story.first_year_meet.first_year.<武將id>。
++ * - 沒有譯文＝回 null，呼叫端退回既有通用句；絕不回傳鍵名或空字串。
++ * - 取到的句子仍經 isLineBlockedFor（未成年 gate）。
++ */
++import { firstYearFlowConfig } from '../systems/FirstYearFlow';
++import { isLineBlockedFor } from '../systems/AdultGate';
++
++/** 查譯文：有譯文回字串，沒有回 null（不可回鍵名） */
++export type MeetTextLookup = (key: string) => string | null;
++
++/** 只有這 14 位在第一年新流程用專用句（六少年走 line.<id>.1／.2，不在此表） */
++export const FIRST_YEAR_ONLY_MEET_IDS: readonly string[] = [
++    'ahui-nan', 'fei-shi', 'fu-shou', 'guan-xing', 'liu-yan', 'lu-ling-qi', 'luo-xian',
++    'ma-liang', 'peng-yang', 'xu-shu', 'xun-yu', 'yu-fan', 'zhang-bao-enemy', 'zhang-xian',
++];
++
++const FIRST_YEAR_ONLY_SET = new Set<string>(FIRST_YEAR_ONLY_MEET_IDS);
++
++export function isFirstYearMeetLinesOn(): boolean {
++    return firstYearFlowConfig().firstYearMeetLines === true;
++}
++
++export function youthMeetLineKey(generalId: string, which: 1 | 2): string {
++    return `story.first_year_meet.line.${generalId}.${which}`;
++}
++
++export function firstYearOnlyMeetKey(generalId: string): string {
++    return `story.first_year_meet.first_year.${generalId}`;
++}
++
++/** 由 i18n.t 組出查譯文函式：翻不到（回傳等於鍵名或空白）一律當沒有譯文 */
++export function meetLookupFrom(t: (key: string) => string): MeetTextLookup {
++    return (key) => {
++        const text = t(key);
++        return typeof text === 'string' && text !== key && text.trim().length > 0 ? text.trim() : null;
++    };
++}
++
++function usable(generalId: string, text: string | null): string | null {
++    return text && !isLineBlockedFor(generalId, text) ? text : null;
++}
++
++/**
++ * 六少年大街相遇的新句。旗標關、或兩句都沒譯文，回 null（呼叫端用原本的 pick）。
++ * random 預設 Math.random；先抽到的那句若沒譯文，改用另一句。
++ */
++export function youthMeetLineText(generalId: string, lookup: MeetTextLookup, random: () => number = Math.random): string | null {
++    if (!isFirstYearMeetLinesOn()) return null;
++    const first: 1 | 2 = random() < 0.5 ? 1 : 2;
++    const order: Array<1 | 2> = first === 1 ? [1, 2] : [2, 1];
++    for (const which of order) {
++        const text = usable(generalId, lookup(youthMeetLineKey(generalId, which)));
++        if (text) return text;
++    }
++    return null;
++}
++
++/**
++ * 14 位武將的第一年專用句。條件全部成立才回字串：
++ * 旗標開、第一年新流程（skipActive）、原句取不到（picked 為 false）、且在 FIRST_YEAR_ONLY_MEET_IDS 內、有譯文。
++ */
++export function firstYearOnlyMeetLineText(
++    generalId: string,
++    picked: boolean,
++    skipActive: boolean,
++    lookup: MeetTextLookup,
++): string | null {
++    if (!isFirstYearMeetLinesOn() || !skipActive || picked || !FIRST_YEAR_ONLY_SET.has(generalId)) return null;
++    return usable(generalId, lookup(firstYearOnlyMeetKey(generalId)));
++}
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 2d992a1444..04c8319f6d 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -10,6 +10,8 @@ import { NEEDS_ACADEMY_FLAG } from './BattleRoster';
+ 
+ export interface FirstYearFlowConfig {
+     firstYearRework: boolean;
++    /** 第一年初見新句（core/dialogue/FirstYearMeetLines.ts）；缺欄位視同關 */
++    firstYearMeetLines?: boolean;
+     /** 第一年跟著主公的六位少年（武將 id，順序即入冊順序） */
+     youthIds: readonly string[];
+     /** 預設帶隊（須在 youthIds 內） */
+diff --git a/assets/scripts/ui/coreux/FirstYearMeetPage.ts b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+index 92ecd09fa4..bcd968e0a6 100644
+--- a/assets/scripts/ui/coreux/FirstYearMeetPage.ts
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -5,6 +5,7 @@
+ import { Node } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
++import { meetLookupFrom, youthMeetLineText } from '../../core/dialogue/FirstYearMeetLines';
+ import { FriendshipService } from '../../core/services/FriendshipService';
+ import { STREET_MEET_FRIENDSHIP, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../../core/systems/FirstYearMeet';
+ import { lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+@@ -33,7 +34,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
+             shopName: title,
+             people: [{ id: generalId, headId: generalId, name }],
+             speakerId: generalId,
+-            line: pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
++            line: youthMeetLineText(generalId, meetLookupFrom((k) => s.i18n.t(k))) ?? pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
+             actions: [tr('story.first_year_meet.ok_v2', '走，一起逛逛')],
+             leaveLabel: tr('life.shop_roster.leave', '離開'),
+             note: tr('story.first_year_meet.note', '交情 +10', STREET_MEET_FRIENDSHIP),
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1f933ced2b..e5b0698962 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -14,6 +14,7 @@
+ import { isRingBlocked } from '../LifeRingGate';
+ import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+ import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
++import { firstYearOnlyMeetLineText, meetLookupFrom } from '../../../core/dialogue/FirstYearMeetLines';
+ import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
+ import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+@@ -6244,7 +6245,9 @@ export class LifeProtoScene extends Component {
+         void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
+             .then((pick) => {
+                 // 第一年略過後本人沒有別句：改用通用招呼
+-                const text = pick?.text ?? (isFirstYearLineSkipActive() ? services().i18n.t('story.first_year_meet.fallback') : '');
++                const skipActive = isFirstYearLineSkipActive();
++                const lookup = meetLookupFrom((k) => services().i18n.t(k));
++                const text = pick?.text ?? firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? (skipActive ? services().i18n.t('story.first_year_meet.fallback') : '');
+                 if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
+             });
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c191e5ec85..c99bc469bb 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -359,6 +359,7 @@ import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance'
+ import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
+ import { buildLockReason, lockReasonText } from '../../core/systems/Year1ProgressHint';
+ import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
++import { meetLookupFrom } from '../../core/dialogue/FirstYearMeetLines';
+ import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
+ import { playYouthMeetsBeforeSummer } from '../coreux/FirstYearMeetPage';
+ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
+@@ -7067,7 +7068,7 @@ export class LobbyScene extends Component {
+         const session = services().session;
+         const profile = session.hallStageProfile(generalId);
+         if (!profile) return null;
+-        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), isAlive: () => this.isValid }, generalId);
++        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), lookup: meetLookupFrom((k) => services().i18n.t(k)), isAlive: () => this.isValid }, generalId);
+         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
+         if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
+             return { name: profile.name, text: pickChildLine(this._mindBarkTaps++, generalId === FIRST_YEAR_ENTRUSTED_CHILD.id) };
+@@ -11775,7 +11776,7 @@ export class LobbyScene extends Component {
+      * Unity 對照：等同把 roster item click 統一路由到新版 Character Detail scene/prefab host。
+      */
+     private async _openGeneralDetailDirect(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
+-        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), isAlive: () => this.isValid }, config.id);
++        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), lookup: meetLookupFrom((k) => services().i18n.t(k)), isAlive: () => this.isValid }, config.id);
+         await this._openCharacterFormalPanel(config, navPool);
+     }
+ 
+diff --git a/tests/FirstYearMeetLines.test.ts b/tests/FirstYearMeetLines.test.ts
+new file mode 100644
+index 0000000000..bfc3bd15ec
+--- /dev/null
++++ b/tests/FirstYearMeetLines.test.ts
+@@ -0,0 +1,140 @@
++/**
++ * FirstYearMeetLines.test.ts — 第一年初見新句接線（旗標 firstYearMeetLines，預設關）。
++ * 旗標關＝舊路徑；開且有鍵＝新句；開但沒譯文＝回 null（呼叫端退回通用句，不出現鍵名或空白）。
++ */
++import { TestSuite, assert } from './TestRunner';
++import {
++    FIRST_YEAR_ONLY_MEET_IDS, firstYearOnlyMeetLineText, firstYearOnlyMeetKey, meetLookupFrom,
++    youthMeetLineKey, youthMeetLineText, type MeetTextLookup,
++} from '../assets/scripts/core/dialogue/FirstYearMeetLines';
++import { configureFirstYearFlow, firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
++
++function withFlag<T>(on: boolean | undefined, fn: () => T): T {
++    configureFirstYearFlow({ firstYearMeetLines: on });
++    try { return fn(); } finally { configureFirstYearFlow(null); }
++}
++
++/** 假譯文表：只有表內的鍵有譯文 */
++function table(entries: Record<string, string>): MeetTextLookup {
++    return (key) => (Object.prototype.hasOwnProperty.call(entries, key) ? entries[key] : null);
++}
++
++const YOUTH = 'zhao-yun';
++const SECOND_YEAR_ID = 'guo-jia';
++const ONE_OF_14 = 'xun-yu';
++
++export function createFirstYearMeetLinesSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearMeetLines (第一年初見新句接線)');
++
++    suite.test('旗標預設關：data 檔布林為 false，預設讀到的也是關', () => {
++        const shipped = JSON.parse(read('resources/data/first-year-flow.json')) as { firstYearMeetLines?: unknown };
++        assert.equals(false, shipped.firstYearMeetLines);
++        assert.isFalse(firstYearFlowConfig().firstYearMeetLines === true);
++    });
++
++    suite.test('旗標關：六少年與 14 位都回 null，即使譯文齊全（舊路徑不變）', () => {
++        const lookup = table({
++            [youthMeetLineKey(YOUTH, 1)]: '新句甲。',
++            [youthMeetLineKey(YOUTH, 2)]: '新句乙。',
++            [firstYearOnlyMeetKey(ONE_OF_14)]: '專用句。',
++        });
++        withFlag(false, () => {
++            assert.equals(null, youthMeetLineText(YOUTH, lookup, () => 0));
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, false, true, lookup));
++        });
++        withFlag(undefined, () => {
++            assert.equals(null, youthMeetLineText(YOUTH, lookup, () => 0));
++        });
++    });
++
++    suite.test('旗標開且有鍵：六少年取 line.<id>.1／.2，隨機擇一', () => {
++        const lookup = table({ [youthMeetLineKey(YOUTH, 1)]: '新句甲。', [youthMeetLineKey(YOUTH, 2)]: '新句乙。' });
++        withFlag(true, () => {
++            assert.equals('新句甲。', youthMeetLineText(YOUTH, lookup, () => 0));
++            assert.equals('新句乙。', youthMeetLineText(YOUTH, lookup, () => 0.99));
++        });
++    });
++
++    suite.test('旗標開：六少年只有一句有譯文，抽到沒譯文那句時改用另一句', () => {
++        const onlyTwo = table({ [youthMeetLineKey(YOUTH, 2)]: '新句乙。' });
++        withFlag(true, () => {
++            assert.equals('新句乙。', youthMeetLineText(YOUTH, onlyTwo, () => 0));
++            assert.equals('新句乙。', youthMeetLineText(YOUTH, onlyTwo, () => 0.99));
++        });
++    });
++
++    suite.test('旗標開但沒譯文：六少年回 null，不出現鍵名', () => {
++        withFlag(true, () => {
++            const got = youthMeetLineText(YOUTH, table({}), () => 0);
++            assert.equals(null, got);
++        });
++    });
++
++    suite.test('旗標開：14 位在第一年新流程、原句全略過、有鍵 → 用專用句', () => {
++        const lookup = table({ [firstYearOnlyMeetKey(ONE_OF_14)]: '專用句。' });
++        withFlag(true, () => {
++            assert.equals('專用句。', firstYearOnlyMeetLineText(ONE_OF_14, false, true, lookup));
++        });
++    });
++
++    suite.test('14 位專用句只在條件全成立時出現：原句還在、非第一年、非名單內、旗標關都不用', () => {
++        const lookup = table({ [firstYearOnlyMeetKey(ONE_OF_14)]: '專用句。', [firstYearOnlyMeetKey(SECOND_YEAR_ID)]: '不該出現。' });
++        withFlag(true, () => {
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, true, true, lookup), '原句取得到就不換');
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, false, false, lookup), '不是第一年新流程');
++            assert.equals(null, firstYearOnlyMeetLineText(SECOND_YEAR_ID, false, true, lookup), '不在 14 位名單內');
++        });
++        withFlag(false, () => {
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, false, true, lookup));
++        });
++    });
++
++    suite.test('旗標開但沒譯文：14 位回 null（呼叫端退回通用句，不出現鍵名）', () => {
++        withFlag(true, () => {
++            assert.equals(null, firstYearOnlyMeetLineText(ONE_OF_14, false, true, table({})));
++        });
++    });
++
++    suite.test('名單正好 14 位，與 FirstYearLineSkip 的六少年不重疊', () => {
++        assert.equals(14, FIRST_YEAR_ONLY_MEET_IDS.length);
++        const youths = firstYearFlowConfig().youthIds;
++        assert.isTrue(FIRST_YEAR_ONLY_MEET_IDS.every((id) => youths.indexOf(id) < 0));
++    });
++
++    suite.test('meetLookupFrom：鍵名原樣回傳或空白＝沒有譯文', () => {
++        const echo = meetLookupFrom((k) => k);
++        const blank = meetLookupFrom(() => '   ');
++        const real = meetLookupFrom(() => ' 有譯文 ');
++        assert.equals(null, echo('story.first_year_meet.line.x.1'));
++        assert.equals(null, blank('story.first_year_meet.line.x.1'));
++        assert.equals('有譯文', real('story.first_year_meet.line.x.1'));
++    });
++
++    suite.test('接線：三個出口都掛上新句查詢，且保留舊的 pick 與通用句', () => {
++        const page = read('scripts/ui/coreux/FirstYearMeetPage.ts');
++        assert.isTrue(page.includes('youthMeetLineText(generalId, meetLookupFrom('));
++        assert.isTrue(page.includes("?? pick?.text ?? tr('story.first_year_meet.fallback'"));
++
++        const lobby = read('scripts/core/dialogue/FirstMeetLobby.ts');
++        assert.isTrue(lobby.includes('firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, deps.lookup)'));
++        assert.isTrue(lobby.includes("const text = pick?.text ?? firstYear ?? (skipActive ? deps.fallback?.() : undefined);"));
++
++        const scene = read('scripts/ui/scenes/LobbyScene.ts');
++        assert.equals(2, scene.split('lookup: meetLookupFrom(').length - 1);
++
++        const life = read('scripts/ui/life/cocos/LifeProtoScene.ts');
++        assert.isTrue(life.includes('firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup)'));
++    });
++
++    suite.test('取到的新句仍過未成年 gate（isLineBlockedFor）', () => {
++        const lines = read('scripts/core/dialogue/FirstYearMeetLines.ts');
++        assert.isTrue(lines.includes("import { isLineBlockedFor } from '../systems/AdultGate';"));
++        assert.isTrue(lines.includes('!isLineBlockedFor(generalId, text)'));
++    });
++
++    return suite;
++}
