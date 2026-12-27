@@ -1,0 +1,577 @@
+diff --git a/assets/scripts/ui/core/PageNodePool.ts b/assets/scripts/ui/core/PageNodePool.ts
+new file mode 100644
+index 000000000..15e3568cf
+--- /dev/null
++++ b/assets/scripts/ui/core/PageNodePool.ts
+@@ -0,0 +1,56 @@
++// @spec-source → docs/reports/pool-and-lease-audit.md「前置」：程式建的畫面節點共用池
++/**
++ * PageNodePool — 反覆出現又消失的畫面節點（泡泡、飄字）重用，不每次新建。
++ * 取出時重置縮放與角度；歸還時停 tween、解觸控、摘下父節點；離開頁面 clear() 全部銷毀。
++ */
++import { Node, Tween, Vec3 } from 'cc';
++
++export class PageNodePool {
++    private _free: Node[] = [];
++    private _live: Node[] = [];
++
++    constructor(private readonly _factory: () => Node, private readonly _maxFree = 8) {}
++
++    get liveCount(): number { return this._live.length; }
++    get freeCount(): number { return this._free.length; }
++
++    acquire(parent: Node): Node {
++        // 掛在別人身上的節點可能已隨父節點銷毀
++        this._live = this._live.filter((node) => node.isValid !== false);
++        let node = this._free.pop();
++        while (node && node.isValid === false) node = this._free.pop();
++        node ??= this._factory();
++        node.setScale(new Vec3(1, 1, 1));
++        node.angle = 0;
++        node.active = true;
++        parent.addChild(node);
++        this._live.push(node);
++        return node;
++    }
++
++    owns(node: Node): boolean { return this._live.indexOf(node) >= 0; }
++
++    release(node: Node): void {
++        const at = this._live.indexOf(node);
++        if (at < 0) return;
++        this._live.splice(at, 1);
++        if (node.isValid === false) return;
++        Tween.stopAllByTarget(node);
++        node.off?.(Node.EventType.TOUCH_START);
++        node.off?.(Node.EventType.TOUCH_END);
++        node.off?.(Node.EventType.TOUCH_CANCEL);
++        node.removeFromParent();
++        if (this._free.length >= this._maxFree) { node.destroy(); return; }
++        node.active = false;
++        this._free.push(node);
++    }
++
++    clear(): void {
++        for (const node of this._live.splice(0).concat(this._free.splice(0))) {
++            if (node.isValid === false) continue;
++            Tween.stopAllByTarget(node);
++            node.removeFromParent();
++            node.destroy();
++        }
++    }
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeHeadBubble.ts b/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
+index 2f078bd3c..59ea9a6f2 100644
+--- a/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
++++ b/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
+@@ -11,6 +11,7 @@ import { paintCityEmote } from './LifeCityEmoteArt';
+ import { layoutBubble } from '../LifeTextLayout';
+ import { BUBBLE_MARGIN, placeBubble } from '../LifeBubblePlace';
+ import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
++import { PageNodePool } from '../../core/PageNodePool';
+ import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
+ 
+ export const LIFE_HEAD_BUBBLE_SEC = 2.5;
+@@ -28,6 +29,18 @@ const MIN_W = 80;
+ /** 每位武將目前掛著的泡泡（key＝武將 id），新的來了就先移除舊的 */
+ const shown = new Map<string, Node>();
+ 
++/** 頭上泡泡重用：閒聊、招呼一直冒，不每次新建節點 */
++const bubblePool = new PageNodePool(() => newUiNode(BUBBLE_NODE_NAME, null));
++
++/** 收掉一個泡泡：池裡的歸還，其他（劇情泡泡）照舊銷毀；同時清掉指向它的紀錄 */
++function discardBubble(box: Node): void {
++    for (let i = painted.length - 1; i >= 0; i--) if (painted[i].box === box) painted.splice(i, 1);
++    shown.forEach((value, key) => { if (value === box) shown.delete(key); });
++    if (bubblePool.owns(box)) { bubblePool.release(box); return; }
++    Tween.stopAllByTarget(box);
++    if (box.isValid) { box.removeFromParent(); box.destroy(); }
++}
++
+ /** 同畫面最多幾個泡泡；弱機（沿用大廳特效的效能分級）減半 */
+ export function bubbleCap(): number {
+     const nav = typeof navigator === 'undefined' ? null : navigator;
+@@ -50,7 +63,8 @@ const painted: { anchor: Node; box: Node; rect: BubbleRect }[] = [];
+ /** 由大街場景提供「畫面上看得到的範圍（街的座標）」；null＝不夾限 */
+ export function setBubbleView(provider: (() => ScaledView) | null): void {
+     viewProvider = provider;
+-    if (!provider) painted.length = 0;
++    // 離開大街：泡泡池一併清掉
++    if (!provider) { painted.length = 0; shown.clear(); bubblePool.clear(); }
+ }
+ 
+ /** 泡泡掛在人身上：人走到畫面邊、或玩家滑街後，每幀把整個泡泡夾回可視範圍（說話的人還看得到時） */
+@@ -75,15 +89,16 @@ export function bubbleMaxWidth(maxW: number): number {
+ }
+ 
+ /** 在 anchor 上建一個圓角泡泡：夾在畫面內、和別人的泡泡一高一低、尾巴指向說話者 */
+-export function paintBubble(anchor: Node, name: string, w: number, h: number, topY: number, fill: Color, edge: Color): Node {
++export function paintBubble(
++    anchor: Node, name: string, w: number, h: number, topY: number, fill: Color, edge: Color, reuse?: Node,
++): Node {
+     for (let i = painted.length - 1; i >= 0; i--) {
+         const p = painted[i];
+         if (p.anchor === anchor || !p.box.isValid || !p.anchor.isValid) painted.splice(i, 1);
+     }
+     // 超過上限：收掉最舊的
+     while (painted.length >= bubbleCap()) {
+-        const old = painted.shift()!;
+-        if (old.box.isValid) { Tween.stopAllByTarget(old.box); old.box.destroy(); }
++        discardBubble(painted.shift()!.box);
+     }
+     const ax = anchor.position?.x ?? 0;
+     const ay = anchor.position?.y ?? 0;
+@@ -92,12 +107,13 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
+     const self = anchor.scale?.x || 1;
+     const k = (view.zoom ?? 1) * self;
+     const at = placeBubble(ax, ay + topY, w / k, h / k, view, painted.map((p) => p.rect));
+-    const box = newUiNode(name, anchor);
++    const box = reuse ?? newUiNode(name, anchor);
+     box.setPosition((at.x - ax) / self, (at.y - ay) / self, 0);
+     if (k !== 1) box.setScale(1 / k, 1 / k, 1);
+     box.getComponent(UITransform)?.setContentSize(w, h);
+ 
+-    const g = box.addComponent(Graphics);
++    const g = box.getComponent(Graphics) ?? box.addComponent(Graphics);
++    g.clear?.();
+     g.fillColor = fill;
+     g.strokeColor = edge;
+     g.lineWidth = 2;
+@@ -133,19 +149,14 @@ export function anyLifeBubbleShown(): boolean {
+ export function removeLifeBubbles(anchor: Node): void {
+     for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
+         const node = anchor.getChildByName?.(name);
+-        if (!node?.isValid) continue;
+-        Tween.stopAllByTarget(node);
+-        node.removeFromParent();
+-        node.destroy();
++        if (node?.isValid) discardBubble(node);
+     }
+ }
+ 
+ export function removeLifeHeadBubble(key: string): void {
+     const old = shown.get(key);
+     if (!old) return;
+-    shown.delete(key);
+-    Tween.stopAllByTarget(old);
+-    if (old.isValid) old.destroy();
++    discardBubble(old);
+ }
+ 
+ /**
+@@ -165,18 +176,24 @@ export function showLifeHeadBubble(
+     const iconW = emote ? Math.round(font * 1.6) : 0;
+     const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)) - iconW);
+     const w = lay.w + iconW;
+-    const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
++    const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE, bubblePool.acquire(anchor));
+ 
+-    const lb: Label = makeLabel(box, 'Text', font, TEXT);
++    const lb: Label = box.getChildByName('Text')?.getComponent(Label) ?? makeLabel(box, 'Text', font, TEXT);
++    lb.fontSize = font;
++    lb.overflow = Label.Overflow.SHRINK;
+     lb.lineHeight = lay.lineH;
+     lb.string = lay.lines.join('\n');
+     fitLabel(lb, lay.w, lay.h, PAD_X);
+     lb.enableWrapText = true;
++    const oldIcon = box.getChildByName('Emote');
++    if (oldIcon) oldIcon.active = !!emote;
+     if (emote) {
+         lb.node.setPosition(iconW + PAD_X, 0, 0);
+-        const icon = newUiNode('Emote', box);
++        const icon = oldIcon ?? newUiNode('Emote', box);
+         icon.setPosition(PAD_X / 2 + iconW / 2, lay.h / 2, 0);
+-        paintCityEmote(icon.addComponent(Graphics), emote, font * 0.6);
++        const ink = icon.getComponent(Graphics) ?? icon.addComponent(Graphics);
++        ink.clear?.();
++        paintCityEmote(ink, emote, font * 0.6);
+     }
+     if (onTap) {
+         box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+@@ -186,9 +203,6 @@ export function showLifeHeadBubble(
+     shown.set(key, box);
+     tween(box)
+         .delay(seconds)
+-        .call(() => {
+-            if (shown.get(key) === box) shown.delete(key);
+-            if (box.isValid) box.destroy();
+-        })
++        .call(() => discardBubble(box))
+         .start();
+ }
+diff --git a/assets/scripts/ui/life/work/HerbMiniGameView.ts b/assets/scripts/ui/life/work/HerbMiniGameView.ts
+index 5c9a5f1cd..bc679ae91 100644
+--- a/assets/scripts/ui/life/work/HerbMiniGameView.ts
++++ b/assets/scripts/ui/life/work/HerbMiniGameView.ts
+@@ -30,6 +30,7 @@ import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+ import { playWorkFxForCue } from './WorkMiniGameFx';
+ import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+ import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
++import { createWorkFloatPool, spawnWorkFloat } from './WorkFloatText';
+ 
+ const { ccclass } = _decorator;
+ 
+@@ -83,6 +84,7 @@ export class HerbMiniGameView extends Component {
+     elapsedMs = 0;
+     phase: 'play' | 'result' | 'closed' = 'play';
+     onDone: HerbMiniGameDone = () => {};
++    private readonly floats = createWorkFloatPool();
+     private root!: Node;
+     private lay!: WorkMiniLayout;
+     private vw = FALLBACK_W;
+@@ -150,6 +152,7 @@ export class HerbMiniGameView extends Component {
+ 
+     override onDestroy(): void {
+         this.detach();
++        this.floats.clear(); // 中途離開場景：池裡摘下的節點也要銷毀
+     }
+ 
+     /** root 撐滿 Canvas（Widget 四邊 0），再以 Canvas 尺寸與中心校正；與 WorkMiniGame.fitRoot 相同做法 */
+@@ -372,29 +375,7 @@ export class HerbMiniGameView extends Component {
+     }
+ 
+     private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
+-        const n = new Node('Float');
+-        n.layer = this.root.layer;
+-        n.addComponent(UITransform).setContentSize(this.vw * 0.7, size * 2);
+-        const lbl = n.addComponent(Label);
+-        lbl.string = text;
+-        lbl.fontSize = size;
+-        lbl.lineHeight = Math.round(size * 1.2);
+-        lbl.color = color;
+-        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
+-        lbl.verticalAlign = Label.VerticalAlign.CENTER;
+-        lbl.overflow = Label.Overflow.SHRINK;
+-        const outline = n.addComponent(LabelOutline);
+-        outline.color = C_INK;
+-        outline.width = 3;
+-        n.setPosition(x, y, 0);
+-        n.setScale(0.6, 0.6, 1);
+-        this.root.addChild(n);
+-        tween(n)
+-            .to(0.12, { scale: v3(1.15, 1.15, 1) })
+-            .to(0.1, { scale: v3(1, 1, 1) })
+-            .by(0.5, { position: v3(0, 80, 0) })
+-            .call(() => { if (n.isValid) n.destroy(); })
+-            .start();
++        spawnWorkFloat(this.floats, this.root, { text, size, color, outline: C_INK, x, y, width: this.vw * 0.7 });
+     }
+ 
+     private stepFx(dt: number): void {
+@@ -512,6 +493,7 @@ export class HerbMiniGameView extends Component {
+         this.phase = 'closed';
+         this.detach();
+         this.onDone(null);
++        this.floats.clear();
+         this.root.destroy();
+     }
+ 
+@@ -529,6 +511,7 @@ export class HerbMiniGameView extends Component {
+             this.phase = 'closed';
+             this.detach();
+             this.onDone({ grade });
++            this.floats.clear();
+             this.root.destroy();
+         }, RESULT_HOLD_SEC);
+     }
+diff --git a/assets/scripts/ui/life/work/TeaMiniGameView.ts b/assets/scripts/ui/life/work/TeaMiniGameView.ts
+index df0a42355..fbf9f76e3 100644
+--- a/assets/scripts/ui/life/work/TeaMiniGameView.ts
++++ b/assets/scripts/ui/life/work/TeaMiniGameView.ts
+@@ -32,6 +32,7 @@ import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+ import { playWorkFxForCue } from './WorkMiniGameFx';
+ import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+ import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
++import { createWorkFloatPool, spawnWorkFloat } from './WorkFloatText';
+ 
+ const { ccclass } = _decorator;
+ 
+@@ -90,6 +91,7 @@ export class TeaMiniGameView extends Component {
+     elapsedMs = 0;
+     phase: 'play' | 'result' | 'closed' = 'play';
+     onDone: TeaMiniGameDone = () => {};
++    private readonly floats = createWorkFloatPool();
+     private root!: Node;
+     private lay!: WorkMiniLayout;
+     private vw = FALLBACK_W;
+@@ -160,6 +162,7 @@ export class TeaMiniGameView extends Component {
+ 
+     override onDestroy(): void {
+         this.detach();
++        this.floats.clear(); // 中途離開場景：池裡摘下的節點也要銷毀
+     }
+ 
+     /** root 撐滿 Canvas（Widget 四邊 0），再以 Canvas 尺寸與中心校正；與 WorkMiniGame.fitRoot 相同做法 */
+@@ -394,29 +397,7 @@ export class TeaMiniGameView extends Component {
+     }
+ 
+     private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
+-        const n = new Node('Float');
+-        n.layer = this.root.layer;
+-        n.addComponent(UITransform).setContentSize(this.vw * 0.7, size * 2);
+-        const lbl = n.addComponent(Label);
+-        lbl.string = text;
+-        lbl.fontSize = size;
+-        lbl.lineHeight = Math.round(size * 1.2);
+-        lbl.color = color;
+-        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
+-        lbl.verticalAlign = Label.VerticalAlign.CENTER;
+-        lbl.overflow = Label.Overflow.SHRINK;
+-        const outline = n.addComponent(LabelOutline);
+-        outline.color = C_INK;
+-        outline.width = 3;
+-        n.setPosition(x, y, 0);
+-        n.setScale(0.6, 0.6, 1);
+-        this.root.addChild(n);
+-        tween(n)
+-            .to(0.12, { scale: v3(1.15, 1.15, 1) })
+-            .to(0.1, { scale: v3(1, 1, 1) })
+-            .by(0.5, { position: v3(0, 80, 0) })
+-            .call(() => { if (n.isValid) n.destroy(); })
+-            .start();
++        spawnWorkFloat(this.floats, this.root, { text, size, color, outline: C_INK, x, y, width: this.vw * 0.7 });
+     }
+ 
+     private stepFx(dt: number): void {
+@@ -554,6 +535,7 @@ export class TeaMiniGameView extends Component {
+         this.phase = 'closed';
+         this.detach();
+         this.onDone(null);
++        this.floats.clear();
+         this.root.destroy();
+     }
+ 
+@@ -572,6 +554,7 @@ export class TeaMiniGameView extends Component {
+             this.phase = 'closed';
+             this.detach();
+             this.onDone({ grade });
++            this.floats.clear();
+             this.root.destroy();
+         }, RESULT_HOLD_SEC);
+     }
+diff --git a/assets/scripts/ui/life/work/WorkFloatText.ts b/assets/scripts/ui/life/work/WorkFloatText.ts
+new file mode 100644
+index 000000000..f235c28ca
+--- /dev/null
++++ b/assets/scripts/ui/life/work/WorkFloatText.ts
+@@ -0,0 +1,49 @@
++// @spec-source → docs/reports/pool-and-lease-audit.md A3：三個打工小遊戲的飄字合一並重用
++import { Color, Label, LabelOutline, Node, tween, UITransform, v3 } from 'cc';
++import { PageNodePool } from '../../core/PageNodePool';
++
++export interface WorkFloatSpec {
++    readonly text: string;
++    readonly size: number;
++    readonly color: Color;
++    readonly outline: Color;
++    readonly x: number;
++    readonly y: number;
++    readonly width: number;
++}
++
++export function createWorkFloatPool(): PageNodePool {
++    return new PageNodePool(() => {
++        const n = new Node('Float');
++        n.addComponent(UITransform);
++        n.addComponent(Label);
++        n.addComponent(LabelOutline);
++        return n;
++    });
++}
++
++/** 彈出、上飄、收回池 */
++export function spawnWorkFloat(pool: PageNodePool, root: Node, spec: WorkFloatSpec): void {
++    const n = pool.acquire(root);
++    n.layer = root.layer;
++    n.getComponent(UITransform)!.setContentSize(spec.width, spec.size * 2);
++    const lbl = n.getComponent(Label)!;
++    lbl.string = spec.text;
++    lbl.fontSize = spec.size;
++    lbl.lineHeight = Math.round(spec.size * 1.2);
++    lbl.color = spec.color;
++    lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
++    lbl.verticalAlign = Label.VerticalAlign.CENTER;
++    lbl.overflow = Label.Overflow.SHRINK;
++    const outline = n.getComponent(LabelOutline)!;
++    outline.color = spec.outline;
++    outline.width = 3;
++    n.setPosition(spec.x, spec.y, 0);
++    n.setScale(0.6, 0.6, 1);
++    tween(n)
++        .to(0.12, { scale: v3(1.15, 1.15, 1) })
++        .to(0.1, { scale: v3(1, 1, 1) })
++        .by(0.5, { position: v3(0, 80, 0) })
++        .call(() => pool.release(n))
++        .start();
++}
+diff --git a/assets/scripts/ui/life/work/WorkMiniGame.ts b/assets/scripts/ui/life/work/WorkMiniGame.ts
+index 2b4e66540..60e2489ae 100644
+--- a/assets/scripts/ui/life/work/WorkMiniGame.ts
++++ b/assets/scripts/ui/life/work/WorkMiniGame.ts
+@@ -40,6 +40,7 @@ import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
+ import { playWorkFxForCue } from './WorkMiniGameFx';
+ import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
+ import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
++import { createWorkFloatPool, spawnWorkFloat } from './WorkFloatText';
+ 
+ const { ccclass } = _decorator;
+ 
+@@ -119,6 +120,7 @@ class WorkMiniGameView extends Component {
+     phase: 'play' | 'result' | 'closed' = 'play';
+     onDone: WorkMiniGameDone = () => {};
+     generalId = '';
++    private readonly floats = createWorkFloatPool();
+     private g!: Graphics;
+     private lblTop!: Label;
+     private lblInfo!: Label;
+@@ -197,6 +199,7 @@ class WorkMiniGameView extends Component {
+ 
+     override onDestroy(): void {
+         this.detach();
++        this.floats.clear(); // 中途離開場景：池裡摘下的節點也要銷毀
+     }
+ 
+     /**
+@@ -413,29 +416,7 @@ class WorkMiniGameView extends Component {
+ 
+     /** 浮字：向上飄、放大後移除（Label＋黑描邊，高對比） */
+     private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
+-        const n = new Node('Float');
+-        n.layer = this.root.layer;
+-        n.addComponent(UITransform).setContentSize(this.vw * 0.8, size * 2);
+-        const lbl = n.addComponent(Label);
+-        lbl.string = text;
+-        lbl.fontSize = size;
+-        lbl.lineHeight = Math.round(size * 1.2);
+-        lbl.color = color;
+-        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
+-        lbl.verticalAlign = Label.VerticalAlign.CENTER;
+-        lbl.overflow = Label.Overflow.SHRINK;
+-        const outline = n.addComponent(LabelOutline);
+-        outline.color = C_INK;
+-        outline.width = 3;
+-        n.setPosition(x, y, 0);
+-        n.setScale(0.6, 0.6, 1);
+-        this.root.addChild(n);
+-        tween(n)
+-            .to(0.12, { scale: v3(1.15, 1.15, 1) })
+-            .to(0.1, { scale: v3(1, 1, 1) })
+-            .by(0.5, { position: v3(0, 80, 0) })
+-            .call(() => { if (n.isValid) n.destroy(); })
+-            .start();
++        spawnWorkFloat(this.floats, this.root, { text, size, color, outline: C_INK, x, y, width: this.vw * 0.8 });
+     }
+ 
+     /** 每幀推進震動、粒子、閃光（停格時震動與粒子照常） */
+@@ -481,6 +462,7 @@ class WorkMiniGameView extends Component {
+         this.phase = 'closed';
+         this.detach();
+         this.onDone(null);
++        this.floats.clear();
+         this.root.destroy();
+     }
+ 
+@@ -499,6 +481,7 @@ class WorkMiniGameView extends Component {
+             this.phase = 'closed';
+             this.detach();
+             this.onDone({ grade });
++            this.floats.clear();
+             this.root.destroy();
+         }, RESULT_HOLD_SEC);
+     }
+diff --git a/tests/PageNodePool.test.ts b/tests/PageNodePool.test.ts
+new file mode 100644
+index 000000000..041e31985
+--- /dev/null
++++ b/tests/PageNodePool.test.ts
+@@ -0,0 +1,90 @@
++// @spec-source → docs/reports/pool-and-lease-audit.md：畫面節點池
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { PageNodePool } from '../assets/scripts/ui/core/PageNodePool';
++
++/** 只做池用得到的節點行為，父子關係是真的 */
++class FakeNode {
++    static made = 0;
++    children: FakeNode[] = [];
++    parent: FakeNode | null = null;
++    isValid = true;
++    active = true;
++    angle = 0;
++    scale = 1;
++    offs: string[] = [];
++    constructor() { FakeNode.made++; }
++    setScale(v: { x: number }): void { this.scale = v.x; }
++    off(type: string): void { this.offs.push(type); }
++    addChild(c: FakeNode): void { c.removeFromParent(); c.parent = this; this.children.push(c); }
++    removeFromParent(): void {
++        if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1);
++        this.parent = null;
++    }
++    destroy(): void { this.removeFromParent(); this.isValid = false; }
++}
++
++export function createPageNodePoolSuite(): TestSuite {
++    const suite = new TestSuite('PageNodePool 畫面節點池');
++    const make = () => new PageNodePool(() => new FakeNode() as any);
++
++    suite.test('連續 100 次取放，節點數不增加；取出時重置、歸還時解觸控', () => {
++        FakeNode.made = 0;
++        const pool = make();
++        const page = new FakeNode();
++        const before = FakeNode.made;
++        for (let i = 0; i < 100; i++) {
++            const n = pool.acquire(page as any) as unknown as FakeNode;
++            assert.isTrue(n.active && n.scale === 1 && n.angle === 0 && n.parent === page);
++            n.scale = 0.6; n.angle = 30;
++            pool.release(n as any);
++            assert.isTrue(!n.active && n.parent === null && n.offs.length >= 3);
++        }
++        assert.equals(1, FakeNode.made - before);
++        assert.equals(0, page.children.length);
++        assert.equals(1, pool.freeCount);
++    });
++
++    suite.test('重複歸還不重複入池；超過上限的銷毀；父節點銷毀帶走的不再取出', () => {
++        const pool = new PageNodePool(() => new FakeNode() as any, 1);
++        const page = new FakeNode();
++        const a = pool.acquire(page as any);
++        const b = pool.acquire(page as any);
++        pool.release(a); pool.release(a); pool.release(b);
++        assert.equals(1, pool.freeCount);
++        assert.isFalse((b as any).isValid);
++        const c = pool.acquire(page as any) as unknown as FakeNode;
++        c.destroy();
++        const d = pool.acquire(page as any) as unknown as FakeNode;
++        assert.isTrue(d !== c && d.isValid);
++        assert.equals(1, pool.liveCount);
++    });
++
++    suite.test('離開頁面清乾淨', () => {
++        const pool = make();
++        const page = new FakeNode();
++        const used = pool.acquire(page as any) as unknown as FakeNode;
++        const freed = pool.acquire(page as any) as unknown as FakeNode;
++        pool.release(freed as any);
++        pool.clear();
++        assert.isTrue(!used.isValid && !freed.isValid);
++        assert.equals(0, pool.liveCount + pool.freeCount + page.children.length);
++    });
++
++    suite.test('接線：頭頂泡泡與三個小遊戲都走池，離場清掉', () => {
++        const read = (p: string) => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life', p), 'utf8');
++        const bubble = read('cocos/LifeHeadBubble.ts');
++        assert.isTrue(bubble.includes('bubblePool.acquire(anchor)') && bubble.includes('bubblePool.clear()'));
++        for (const file of ['work/WorkMiniGame.ts', 'work/TeaMiniGameView.ts', 'work/HerbMiniGameView.ts']) {
++            const src = read(file);
++            assert.isTrue(src.includes('spawnWorkFloat(this.floats'), file);
++            assert.isFalse(src.includes("new Node('Float')"), file);
++            const destroyed = src.slice(src.indexOf('override onDestroy(): void {'));
++            assert.isTrue(destroyed.slice(0, destroyed.indexOf('}')).includes('this.floats.clear();'), file);
++            assert.equals(src.split('this.root.destroy();').length + 1, src.split('this.floats.clear();').length, file);
++        }
++    });
++
++    return suite;
++}
