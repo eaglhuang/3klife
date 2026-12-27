@@ -9,7 +9,7 @@ import { nationOfActor } from '../../assets/scripts/ui/world/anim/WorldMapCityOw
 
 const DATA = path.join(__dirname, '..', '..', 'assets', 'resources', 'data');
 const rulerMap = JSON.parse(fs.readFileSync(path.join(DATA, 'world-stage', 'nation-ruler-map.json'), 'utf8')) as { nations: Record<string, string> };
-const nationColors = (JSON.parse(fs.readFileSync(path.join(DATA, 'hall-map', 'hall-map-events.json'), 'utf8')) as { nationColors: Record<string, string> }).nationColors;
+const nationColors = (JSON.parse(fs.readFileSync(path.join(DATA, 'hall-map', 'hall-map-events.json'), 'utf8')) as { worldMapColors: Record<string, string> }).worldMapColors;
 
 export function createRulerNationSuite(): TestSuite {
     const suite = new TestSuite('RulerNation');
@@ -21,7 +21,7 @@ export function createRulerNationSuite(): TestSuite {
             const ruler = rulerMap.nations[nationId];
             assert.equals(nationId, nationIdOfRuler(ruler), `君主 ${ruler}`);
             assert.equals(nationId, nationIdOfRuler(nationId), `勢力 ${nationId}`);
-            assert.isTrue(!!nationColors[nationId], `勢力 ${nationId} 在 nationColors 有色`);
+            assert.isTrue(!!nationColors[nationId], `勢力 ${nationId} 在 worldMapColors 有色`);
             assert.equals(nationId, nationOfActor(ruler, nationColors), `nationOfActor ${ruler}`);
         });
     });

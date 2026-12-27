@@ -280,11 +280,11 @@ export function createBattleAftermathSuite(): TestSuite {
         assert.isTrue(panel.wish());
         const endBefore = session.wishPool.activeWishes[0].endMs;
         assert.isTrue(panel.getFlowView().enabled.waSlot0, '有玉就算沒卡也可點加速');
-        assert.contains(panel.getFlowView().texts.waStatusLabel, '玉 20');
+        assert.contains(panel.getFlowView().texts.waStatusLabel, '靈玉 20');
         assert.isTrue(panel.tapSlot(0));
         assert.equals(20 - SPEED_CARD_PRICE, gems.n);
         assert.isTrue(session.wishPool.activeWishes[0].endMs < endBefore);
-        assert.contains(panel.message, `${SPEED_CARD_PRICE} 玉`);
+        assert.contains(panel.message, `${SPEED_CARD_PRICE} 靈玉`);
         assert.equals(0, session.itemCount(ITEM_WISH_SPEED_CARD), '買的卡立刻用掉');
     });
 
@@ -296,7 +296,7 @@ export function createBattleAftermathSuite(): TestSuite {
         assert.isFalse(panel.getFlowView().enabled.waSlot0);
         assert.isFalse(panel.tapSlot(0));
         assert.equals(2, gems.n);
-        assert.contains(panel.message, '玉不足');
+        assert.contains(panel.message, '靈玉不足');
     });
 
     return suite;

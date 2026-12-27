@@ -22,9 +22,8 @@ export function createLifeUxPageShowSuite(): TestSuite {
         assert.isTrue(shows >= pages, `UxPage ${pages} 個，但 page.show() 只有 ${shows} 處`);
     });
 
-    suite.test('StreetChat 與 WeddingGuest 在 render 前 show', () => {
+    suite.test('WeddingGuest 在 render 前 show', () => {
         const text = fs.readFileSync(SRC, 'utf8');
-        assert.isTrue(text.includes('this.streetChat = page;\n        page.show();\n        page.render();'));
         assert.isTrue(text.includes('this.weddingGuest = page;\n        page.show();\n        page.render();'));
     });
 

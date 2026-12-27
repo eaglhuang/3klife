@@ -2,7 +2,7 @@
  * LifeTextLayout.test.ts — 用文字量測驗直拿 412／橫拿 892：三選一、泡泡、浮字不超框不重疊
  */
 import { TestSuite, assert } from './TestRunner';
-import { fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY, textWidth, wrapText } from '../assets/scripts/ui/life/LifeTextLayout';
+import { capLines, fitText, layoutAffinityFloat, layoutBubble, liftedBubbleY, textWidth, wrapText } from '../assets/scripts/ui/life/LifeTextLayout';
 import { layoutLordChoice } from '../assets/scripts/ui/life/LifeLordStepIn';
 import { encounterBarRect, layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
 import { layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
@@ -37,6 +37,16 @@ export function createLifeTextLayoutSuite(): TestSuite {
         });
     });
 
+    suite.test('大街閒聊泡泡：最多兩行，超出的字截掉並加…，行寬仍在框內', () => {
+        const font = 18;
+        const long = '這是一段很長很長的街頭閒聊台詞用來測試超過兩行時會不會正確截斷加上省略符號的效果，再補上很多很多字讓它一定超過三行的長度才行';
+        const b = layoutBubble(long, font, 12, 80, 400, 2);
+        assert.equals(2, b.lines.length);
+        assert.isTrue(b.lines[1].endsWith('…'), b.lines[1]);
+        assert.isTrue(b.lines.every((l) => textWidth(l, font) + 24 <= b.w), JSON.stringify(b.lines));
+        const short = layoutBubble('你好', font, 12, 80, 400, 2);
+        assert.equals('你好', short.lines.join(''));
+    });
     suite.test('泡泡：長句換行，字在框內、框在畫面內；兩顆上下不重疊', () => {
         SIZES.forEach(([w]) => {
             const font = 25;

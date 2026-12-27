@@ -87,7 +87,7 @@ export function createHallMapOwnershipSuite(): TestSuite {
     });
 
     suite.test('州色標記：有顏色的持有者才產生，座標取州中心', () => {
-        const colors = loadJson<{ nationColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').nationColors;
+        const colors = loadJson<{ worldMapColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').worldMapColors;
         const owners = { [geometry.seats.wei]: 'wei', [geometry.seats.shu]: 'ghost' };
         const marks = buildHallMapOwnerMarks(owners, geometry.provinces, colors);
         assert.equals(marks.length, 1);
@@ -98,7 +98,7 @@ export function createHallMapOwnershipSuite(): TestSuite {
     });
 
     suite.test('每個勢力與玩家都有州色', () => {
-        const colors = loadJson<{ nationColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').nationColors;
+        const colors = loadJson<{ worldMapColors: Record<string, string> }>('assets/resources/data/hall-map/hall-map-events.json').worldMapColors;
         for (const def of NATION_DEFS) assert.isTrue(typeof colors[def.id] === 'string');
         assert.isTrue(typeof colors[PLAYER_OWNER_ID] === 'string');
     });

@@ -1,6 +1,7 @@
 /**
  * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
  */
+import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
 import { EVENT_NAMES, Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../assets/scripts/battle/shared/BattleJournal';
@@ -294,6 +295,8 @@ export function createBattleResumeSuite(): TestSuite {
     });
 
     suite.test('結算與作廢同一次寫入：存檔帶已結算編號，暫存沒清也接不回來；種子結算後才換', async () => {
+        setBattleResumeOverride(true); // 開關預設關，這條測開著時的存檔
+        try {
         services().initialize();
         const session = services().session;
         const seed = session.nextBattleSeed();
@@ -311,9 +314,12 @@ export function createBattleResumeSuite(): TestSuite {
         const settled = readBattleResume(storage, NOW, RULE, 'k', session.lastBattleClaimId);
         assert.equals('discard:settled', settled.status === 'discard' ? `discard:${settled.reason}` : settled.status);
         assert.equals('ok', readBattleResume(storage, NOW, RULE, 'k', null).status);
+        } finally { setBattleResumeOverride(null); }
     });
 
     suite.test('lastBattleClaimId：舊存檔缺欄照常讀、不升版號、只記最後一場', async () => {
+        setBattleResumeOverride(true); // 開關預設關，這條測開著時的存檔
+        try {
         services().initialize();
         const session = services().session;
         const adapter = new MemoryStorageAdapter();
@@ -338,6 +344,7 @@ export function createBattleResumeSuite(): TestSuite {
         session.setSaveService(service);
         assert.isTrue(await session.load());
         assert.equals(null, session.lastBattleClaimId);
+        } finally { setBattleResumeOverride(null); }
     });
 
     suite.test('存檔指紋：進度不同就不同，名冊順序無關', () => {

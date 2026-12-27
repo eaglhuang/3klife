@@ -17,7 +17,7 @@ export function createFullscreenPageGateSuite(): TestSuite {
 
     suite.test('學府入學與修業宿主是全畫面頁，其他宿主不是', () => {
         assert.isTrue(isFullscreenPageNode('AcademyEnrollHost'));
-        assert.isTrue(isFullscreenPageNode('AcademySessionHost'));
+        assert.isTrue(isFullscreenPageNode('AcademyEnrollHost'));
         assert.isTrue(isFullscreenPageNode('DomesticHost'));
         assert.isTrue(isFullscreenPageNode('SortieSetupHost'));
         assert.isTrue(!isFullscreenPageNode('DailyReportHost'));
@@ -26,17 +26,17 @@ export function createFullscreenPageGateSuite(): TestSuite {
 
     suite.test('全畫面頁宿主都隱藏時，不算開啟', () => {
         const children = [
-            { name: 'AcademySessionHost', activeInHierarchy: false },
+            { name: 'AcademyEnrollHost', activeInHierarchy: false },
             { name: 'AcademyEnrollHost', activeInHierarchy: false },
             { name: 'LobbyHallHost', activeInHierarchy: true },
         ];
         assert.isTrue(!isFullscreenPageOpen(children));
     });
 
-    suite.test('修業宿主顯示中即算開啟（入口或 qa 直入都走這條）', () => {
+    suite.test('學府整頁宿主顯示中即算開啟', () => {
         const children = [
             { name: 'LobbyHallHost', activeInHierarchy: true },
-            { name: 'AcademySessionHost', activeInHierarchy: true },
+            { name: 'AcademyEnrollHost', activeInHierarchy: true },
         ];
         assert.isTrue(isFullscreenPageOpen(children));
     });

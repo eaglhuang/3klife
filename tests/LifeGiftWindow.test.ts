@@ -32,13 +32,15 @@ export function createLifeGiftWindowSuite(): TestSuite {
         assert.equals(hit.line, '好酒');
     });
 
-    suite.test('三個入口都開 openLifeGiftWindow，不自己結算、不用舊窗', () => {
+    suite.test('送禮窗入口都開 openLifeGiftWindow，不自己結算、不用舊窗', () => {
         const dir = path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos');
-        for (const name of ['LifeProtoScene', 'LifeProfilePage', 'LifeRadialMenuHost']) {
+        for (const name of ['LifeProfilePage', 'LifeRadialMenuHost']) {
             const src = fs.readFileSync(path.join(dir, `${name}.ts`), 'utf8');
             assert.isTrue(src.indexOf('openLifeGiftWindow(') >= 0, `${name} 沒開新窗`);
-            assert.isTrue(src.indexOf('GiftPickPanel') < 0 || name === 'LifeProtoScene', `${name} 還用舊窗`);
+            assert.isTrue(src.indexOf('GiftPickPanel') < 0, `${name} 還用舊窗`);
         }
+        const bar = fs.readFileSync(path.join(dir, 'LifeRingGiftBar.ts'), 'utf8');
+        assert.isTrue(bar.indexOf('onceGiftSender(') >= 0 && bar.indexOf('.giftLifeWork(') >= 0, '街上禮物列沿用同一套結算');
         for (const name of ['LifeProfilePage', 'LifeRadialMenuHost']) {
             assert.isTrue(fs.readFileSync(path.join(dir, `${name}.ts`), 'utf8').indexOf('.giftLifeWork(') < 0, `${name} 自己結算`);
         }

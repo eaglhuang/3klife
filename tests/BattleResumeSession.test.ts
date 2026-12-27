@@ -1,4 +1,6 @@
 // 戰鬥中途暫存的接線：中斷→重開→接著打／放棄／不可接（大廳端與戰場端一起）
+import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
+import { readFileSync } from 'fs';
 import { TestSuite, assert } from './TestRunner';
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
@@ -43,7 +45,9 @@ async function withStorage(run: (data: Map<string, string>) => Promise<void>): P
     const had = Object.getOwnPropertyDescriptor(host, 'localStorage');
     const data = new Map<string, string>();
     Object.defineProperty(host, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
+    setBattleResumeOverride(true);
     try { await run(data); } finally {
+        setBattleResumeOverride(null);
         if (had) Object.defineProperty(host, 'localStorage', had); else delete host.localStorage;
     }
 }
@@ -150,6 +154,25 @@ export function createBattleResumeSessionSuite(): TestSuite {
             assert.equals('', data.get(BATTLE_RESUME_KEY) ?? '');
         } finally { session._lastBattleClaimId = before; }
     }));
+
+    suite.test('極速決戰決出後關頁：暫存帶著結果，接回拿到同一份', () => withStorage(async () => {
+        const { recorder, ctrl } = open();
+        playTurn(ctrl);
+        const held = { result: 'enemy-win' as const, reportLines: ['甲', '乙'], playerPower: 10, enemyPower: 20 };
+        recorder.holdQuickResult(held);
+        const core = lobbyBattleResumeCore(() => undefined);
+        assert.equals('ready', (await core.check()).kind);
+        await core.resume();
+        const again = new BattleResumeRecorder(ENTRY, false);
+        assert.equals(JSON.stringify(held), JSON.stringify(again.heldQuickResult));
+    }));
+
+    suite.test('戰場接線：先記暫存再公布，接回直接套用', () => {
+        const bridge = readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
+        assert.isTrue(bridge.indexOf('this.onQuickResolved?.(') < bridge.indexOf('this.applyQuickResult(outcome);'));
+        const scene = readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8');
+        assert.isTrue(scene.includes('if (held) this.battleUIBridge?.applyQuickResult(held);'));
+    });
 
     return suite;
 }

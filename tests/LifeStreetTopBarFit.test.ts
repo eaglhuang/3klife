@@ -71,13 +71,10 @@ export function createLifeStreetTopBarFitSuite(): TestSuite {
         assert.isTrue(r.btnW >= baseW, '不縮寬');
     });
 
-    suite.test('接線守衛：LifeStreetTopBar 用 fitStreetBackButton；換字後重算版面（標題跟著右移）', () => {
+    suite.test('接線守衛：LifeStreetTopBar 用共用返回鈕（右上角），金錢讓到鈕左邊', () => {
         const src = fs.readFileSync(path.join(ROOT, TOPBAR), 'utf8');
-        assert.isTrue(src.indexOf("import { fitStreetBackButton } from '../LifeStreetTopBarFit';") >= 0, 'import');
-        assert.isTrue(src.indexOf('const back = fitStreetBackButton(this.backText') >= 0, '回上一頁鈕用 fit');
-        assert.isTrue(src.indexOf('const btnW = back.btnW;') >= 0, '按鈕寬取自 fit');
-        assert.isTrue(src.indexOf('const col = topBarTextColumns(w, h, bx + btnW - left);') >= 0, '標題欄位依按鈕右緣');
-        assert.isTrue(src.indexOf('if (this.lastW > 0) this.layout(this.lastW, this.lastH);') >= 0, 'refresh 後重排');
+        assert.isTrue(src.indexOf('mountBackButton(this.root, this.onBack)') >= 0, '共用返回鈕');
+        assert.isTrue(src.indexOf('moneyRight - col.moneyW') >= 0, '金錢左移');
     });
 
     return suite;

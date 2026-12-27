@@ -1,5 +1,7 @@
 {
   "ui.opening.starter_child_hint": "Young hero {0} joins you! Academy opens at 15.",
   "ui.opening.destiny.approaching": "A fated hero draws near...",
-  "ui.save.retry_failed": "Save failed. The next autosave retries."
+  "ui.save.retry_failed": "Save failed. The next autosave retries.",
+  "ui.opening.showcase.heading_first_year": "6 youths join you this year",
+  "ui.opening.showcase.btn_first_year": "Start Year 1"
 }

@@ -97,6 +97,14 @@ export function createGraphicsSmallBufferSuite(): TestSuite {
         return engine;
     };
 
+    suite.test('拿不到 getRenderDataList（引擎屬性被改名）就走引擎原版，不開小緩衝', () => {
+        const g = new (installed().Graphics)();
+        (g as any).impl = {};
+        g.activeSubModel(0);
+        assert.equals(1, g.originalActivations);
+        assert.equals(0, g.model.subModels.length);
+    });
+
     suite.test('小圖形只開 1024 點／1536 索引；剛好滿不放大', () => {
         const g = new (installed().Graphics)();
         g.list = [renderData(4, 6)];
