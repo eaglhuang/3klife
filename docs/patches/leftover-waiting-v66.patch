@@ -15,18 +15,17 @@ index c74b076a5..9a8ae32dc 100644
          const savedAtMs = Date.parse(snapshot.savedAt);
          this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index b235e0d54..f30916dd1 100644
+index b235e0d54..f00f01361 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -10050,6 +10050,5 @@ export class LobbyScene extends Component {
-         if (!this._waitingOpen(noteId)) {
+@@ -10051,5 +10051,5 @@ export class LobbyScene extends Component {
              // 事情已辦完或過期：待辦清掉，不留一則按了沒反應的「去看看」
--            services().session.dismissSeasonDigest(noteId);
+             services().session.dismissSeasonDigest(noteId);
 -            this._mindPanel?.refresh();
-+            this._dropWaiting(noteId);
++            this._saveDroppedWaiting();
              return;
          }
-@@ -10060,9 +10059,28 @@ export class LobbyScene extends Component {
+@@ -10060,9 +10060,29 @@ export class LobbyScene extends Component {
              case 'daughter': this._openDaughterRoutePopupIfPending(); break;
              case 'lineage': this._syncLineagePopup(); break;
 -            case 'childGrowth': void this._childGrowthPopup?.open(); break;
@@ -35,11 +34,9 @@ index b235e0d54..f30916dd1 100644
          }
      }
  
-+    private _dropWaiting(noteId: string): void {
-+        const session = services().session;
-+        session.dismissSeasonDigest(noteId);
++    private _saveDroppedWaiting(): void {
 +        this._mindPanel?.refresh();
-+        void session.save().catch(() => undefined);
++        void services().session.save().catch(() => undefined);
 +    }
 +
 +    /** 孩子小事：有沒有待決要問過才知道；已經沒有就清掉待辦，不留按了沒反應的「去看看」 */
@@ -48,7 +45,10 @@ index b235e0d54..f30916dd1 100644
 +        if (!popup?.host) return;
 +        try {
 +            if (await popup.hasPending()) await popup.open();
-+            else this._dropWaiting(noteId);
++            else {
++                services().session.dismissSeasonDigest(noteId);
++                this._saveDroppedWaiting();
++            }
 +        } catch {
 +            // 查詢失敗：待辦留著，下次再按
 +        }
