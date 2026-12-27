@@ -5,6 +5,7 @@
  * 轉換器把有底色的文字拆成「面板＋文字」兩層，名字在面板上、文字在子節點；
  * 綁定表取的名字可能落在任一層，所以找 Label 時也要往子節點找。
  */
+import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
 import { Label, Layout, Node, Sprite, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 
@@ -96,7 +97,7 @@ export function ds3Reflow(node: Node): boolean {
             resized = true;
         }
     }
-    layout.updateLayout();
+    relayoutIgnoringPlates(layout);
     return resized;
 }
 
