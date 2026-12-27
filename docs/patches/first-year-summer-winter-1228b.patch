@@ -1,0 +1,279 @@
+diff --git a/assets/resources/data/life-storyteller-listen.json b/assets/resources/data/life-storyteller-listen.json
+index daeacc910..296a333d2 100644
+--- a/assets/resources/data/life-storyteller-listen.json
++++ b/assets/resources/data/life-storyteller-listen.json
+@@ -9,2 +9,9 @@
+       "perSeasonLimit": 3
++    },
++    "mkt_teahouse": {
++      "skillId": "storytelling",
++      "exp": 2,
++      "perSeasonLimit": 3,
++      "lecture": false,
++      "firstYearSeason": 2
+     }
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 91ffa6cdf..2fe610549 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -114,2 +114,6 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.season_done_title': '這一季的正事　已完成',
++    'year1.first.summer_story': '這一季的正事做完了。可帶一位少年到茶館聽說書',
++    'year1.first.summer_story_short': '可帶少年到茶館聽說書',
++    'year1.first.winter_gift': '做件手藝送給認識的少年當年禮，再推進季節',
++    'year1.first.winter_gift_short': '送份年禮，再推進季節',
+     'year1.first.enroll.name': '六選一入學',
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index ee983c53d..f54a87770 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -98,2 +98,11 @@ export class Year1GoalsController {
+         if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
++        // 夏天做完：指去茶館聽說書（不另算步數；這時本季目標都完成了）
++        const summer = seasonDone && season === 2;
++        if (summer) actionText = pending('year1.first.summer_story', '這一季的正事做完了。可帶一位少年到茶館聽說書');
++        // 冬天只剩歲末結算：提一句送年禮，鈕仍是推進季節
++        const winter = season === 4 && focus?.trigger.type === 'year-end-rank' && session.currentYear === this._table.year;
++        if (winter) actionText = pending('year1.first.winter_gift', '做件手藝送給認識的少年當年禮，再推進季節');
++        const compact = summer ? pending('year1.first.summer_story_short', '可帶少年到茶館聽說書')
++            : winter ? pending('year1.first.winter_gift_short', '送份年禮，再推進季節')
++            : seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined;
+         const hintText = actionText !== null
+@@ -113,4 +122,4 @@ export class Year1GoalsController {
+             nextActionText: actionText,
+-            compactText: seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined,
+-            nextAction: seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
++            compactText: compact,
++            nextAction: summer ? 'street' : seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
+             grandSlam: view.grandSlam,
+diff --git a/assets/scripts/ui/life/LifeShopEntryKinds.ts b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+index 5f376ace0..70488befd 100644
+--- a/assets/scripts/ui/life/LifeShopEntryKinds.ts
++++ b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+@@ -64,3 +64,14 @@ const SHOP_GAMES = (shopGamesJson as unknown as { shops: Record<string, GameRow>
+ const CONSUME = (lifeShopConsumeJson as { shops: Record<string, unknown> }).shops;
+-const STORY = (lifeStorytellerJson as { venues: Record<string, unknown> }).venues;
++/** 聽書規則：lecture=false 不掛「進去講書」；firstYearSeason 有填＝只在第一年新流程的那一季開 */
++export type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number; lecture?: boolean; firstYearSeason?: number };
++const STORY = (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues;
++let firstYearSeason: () => number | null = () => null;
++/** 大街啟動時掛上：回第一年新流程目前季節（1～4），其他回 null */
++export function setStorytellerSeasonSource(source: () => number | null): void {
++    firstYearSeason = source;
++}
++export function storytellerRuleOf(venueId: string): StorytellerRule | null {
++    const rule = STORY[venueId];
++    return rule && (rule.firstYearSeason === undefined || rule.firstYearSeason === firstYearSeason()) ? rule : null;
++}
+ const WORK = lifeWorkshopJson as { enabled: boolean; venues: Record<string, unknown> };
+@@ -80,3 +91,3 @@ export function shopEntryFlags(venueId: string): {
+         cooking: !!cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId),
+-        story: !!STORY[venueId],
++        story: !!storytellerRuleOf(venueId),
+         work: WORK.enabled && !!WORK.venues[venueId],
+@@ -105,3 +116,3 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
+             if (input.hasPerson) out.push({ id: 'story_listen', kind: 'extra' });
+-            out.push({ id: 'story_enter', kind: 'extra' });
++            if (storytellerRuleOf(input.venueId)?.lecture !== false) out.push({ id: 'story_enter', kind: 'extra' });
+         }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9ddcd37f8..0c4a54c9b 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -311,3 +311,3 @@ import { UxPage } from '../../coreux/UxPage';
+ import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
+-import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
++import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, setStorytellerSeasonSource, storytellerRuleOf, type StorytellerRule, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
+ import { weddingGuestActions, weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
+@@ -321,3 +321,2 @@ import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.js
+ import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
+-import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
+ import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
+@@ -348,7 +347,6 @@ function workshopRuleOf(venueId: string): WorkshopRule | null {
+ 
+-/** 學堂說書規則（life-storyteller-listen.json）：聽書加指定技能經驗，每季次數上限 */
+-type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number };
+-function storytellerRuleOf(venueId: string): StorytellerRule | null {
+-    return (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues[venueId] ?? null;
+-}
++setStorytellerSeasonSource(() => {
++    const session = services().session;
++    return session.isReworkSave?.() === true && session.gameTime.currentYear === 1 ? session.gameTime.currentSeason : null;
++});
+ 
+@@ -359,2 +357,3 @@ function consumeRuleOf(venueId: string): ConsumeShopRule | null {
+ }
++import { firstYearFlowConfig } from '../../../core/systems/FirstYearFlow';
+ import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
+@@ -4236,2 +4235,4 @@ export class LifeProtoScene extends Component {
+                 this.firstGuide?.notify('dropped_venue');
++                // 第一年夏天拖少年進茶館：裡面有人也要能開選單聽書
++                if (storytellerRuleOf(o.venueId)?.firstYearSeason !== undefined && this.isFirstYearYouth(a.id)) this.openVenueChoice(a, o.venueId);
+                 return;
+@@ -5442,2 +5443,6 @@ export class LifeProtoScene extends Component {
+ 
++    private isFirstYearYouth(lifeId: string): boolean {
++        return firstYearFlowConfig().youthIds.includes(this.realIdOfActor(lifeId));
++    }
++
+     /** 店家入口清單（舊對話框與店門頁共用，順序與內容同舊版）。kind：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉；不屬於這個分支回傳 null */
+@@ -5445,3 +5450,6 @@ export class LifeProtoScene extends Component {
+         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
+-        const person = this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null;
++        const here = this.actors.filter((x) => x.arrived && x.sceneId === venueId);
++        // 茶館聽書開著時，店裡有少年就算在少年身上
++        const youth = storytellerRuleOf(venueId)?.firstYearSeason !== undefined ? here.find((x) => this.isFirstYearYouth(x.id)) : undefined;
++        const person = youth ?? here[0] ?? null;
+         const spots = this.practiceSpots.filter(({ spot }) => spot.sceneId === venueId && spot.skillId !== 'tofu');
+@@ -5564,3 +5572,3 @@ export class LifeProtoScene extends Component {
+             }
+-            out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
++            if (story.lecture !== false) out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
+         }
+diff --git a/i18n-requests/first-year-summer-winter-1228b.json b/i18n-requests/first-year-summer-winter-1228b.json
+new file mode 100644
+index 000000000..cc316c783
+--- /dev/null
++++ b/i18n-requests/first-year-summer-winter-1228b.json
+@@ -0,0 +1,33 @@
++{
++  "task": "first-year-summer-winter-1228b",
++  "requests": [
++    {
++      "key": "year1.first.summer_story",
++      "zhTW": "這一季的正事做完了。可帶一位少年到茶館聽說書",
++      "screen": "lobby-year1-card",
++      "maxWidth": 24,
++      "note": "第一年夏天本季做完時的指路（介面提示，非台詞）"
++    },
++    {
++      "key": "year1.first.summer_story_short",
++      "zhTW": "可帶少年到茶館聽說書",
++      "screen": "lobby-year1-card",
++      "maxWidth": 13,
++      "note": "同上，直版第二行短句"
++    },
++    {
++      "key": "year1.first.winter_gift",
++      "zhTW": "做件手藝送給認識的少年當年禮，再推進季節",
++      "screen": "lobby-year1-card",
++      "maxWidth": 24,
++      "note": "第一年冬天歲末結算前的提示（介面提示）"
++    },
++    {
++      "key": "year1.first.winter_gift_short",
++      "zhTW": "送份年禮，再推進季節",
++      "screen": "lobby-year1-card",
++      "maxWidth": 13,
++      "note": "同上，直版第二行短句"
++    }
++  ]
++}
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index 67df5a999..b4630b09a 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -159,4 +159,4 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+ 
+-        // 夏天輪到守城：不給前往鈕、不提出征
+-        assert.equals(null, panel.view().nextAction);
++        // 夏天本季做完：前往大街（茶館聽說書），不提出征
++        assert.equals('street', panel.view().nextAction);
+         assert.isFalse(/出征/.test(panel.view().hintText));
+diff --git a/tests/FirstYearSummerWinter.test.ts b/tests/FirstYearSummerWinter.test.ts
+new file mode 100644
+index 000000000..668558c10
+--- /dev/null
++++ b/tests/FirstYearSummerWinter.test.ts
+@@ -0,0 +1,91 @@
++/**
++ * FirstYearSummerWinter.test.ts — 第一年夏天聽說書（茶館）、冬天送年禮的指路
++ */
++import { existsSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { claimer, mountPanel, newGame, nextSeason, practice, withFlag } from './FirstYearSpringStreet.test';
++import { setStorytellerSeasonSource, shopEntryItems, storytellerRuleOf } from '../assets/scripts/ui/life/LifeShopEntryKinds';
++import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
++import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { Year1GoalsController, year1PortraitLines } from '../assets/scripts/ui/core/Year1GoalsController';
++import { isMarkedLine } from '../assets/scripts/core/systems/AdultGate';
++import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
++
++const ids = () => shopEntryItems({ venueId: 'mkt_teahouse', hasPerson: true, hasArt: false, practiceSpotIds: [] })!.map((i) => i.id);
++
++/** 指定季節、指定已完成目標的卡片 */
++function card(season: number, completed: string[]) {
++    return new Year1GoalsController({
++        session: { year1Goals: { completed, claimed: [], sprintRank: null }, currentYear: getYear1GoalTable().year } as never,
++        claim: async () => ({ ok: false }) as never,
++        t: (key) => key, toast: () => undefined,
++        table: firstYearGoalTable(getYear1GoalTable(), season), focusSeason: () => season,
++    }).getView();
++}
++
++/** 這一季以前（含）的目標，歲末結算除外 */
++const doneThrough = (season: number) => firstYearGoalTable(getYear1GoalTable(), season).goals
++    .filter((g) => !g.followingYear && g.season <= season && g.trigger.type !== 'year-end-rank').map((g) => g.id);
++
++export function createFirstYearSummerWinterSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearSummerWinter');
++
++    suite.test('茶館聽書只在第一年夏天開，不掛「進去講書」；學府照舊', () => {
++        try {
++            for (const season of [null, 1, 3, 4]) {
++                setStorytellerSeasonSource(() => season);
++                assert.equals(null, storytellerRuleOf('mkt_teahouse'));
++                assert.isFalse(ids().includes('story_listen'));
++            }
++            setStorytellerSeasonSource(() => 2);
++            assert.isTrue(ids().includes('story_listen'));
++            assert.isFalse(ids().includes('story_enter'));
++            assert.isTrue(!!storytellerRuleOf('edu_academy'));
++        } finally { setStorytellerSeasonSource(() => null); }
++    });
++
++    suite.test('接線：有人在的茶館拖少年進去也開選單；店門頁優先算少年', () => {
++        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        assert.contains(scene, 'this.isFirstYearYouth(a.id)) this.openVenueChoice(a, o.venueId);');
++        assert.contains(scene, 'const person = youth ?? here[0] ?? null;');
++    });
++
++    suite.test('六位少年拖進茶館的那句：提到酒的都在年齡閘標記裡', () => {
++        for (const id of ['zhao-yun', 'huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang']) {
++            const path = join(__dirname, `../assets/resources/data/grabdrop/${id}.json`);
++            if (!existsSync(path)) continue; // 沒有專屬檔的用通用句
++            const file = JSON.parse(readFileSync(path, 'utf8'));
++            const raw = file.lines?.['place_like.teahouse'] ?? [];
++            for (const line of ([] as string[]).concat(raw)) if (/酒|醉|釀/.test(line)) assert.isTrue(isMarkedLine(line), line);
++        }
++    });
++
++    suite.test('夏天本季做完：指去茶館、有前往；春秋照舊沒有', () => {
++        const summer = card(2, doneThrough(2));
++        assert.equals('可帶少年到茶館聽說書', year1PortraitLines(summer).second);
++        assert.equals('street', summer.nextAction);
++        for (const season of [1, 3]) assert.equals(null, card(season, doneThrough(season)).nextAction);
++    });
++
++    suite.test('冬天夜襲打完：提送年禮，鈕仍是推進季節；夜襲前不換字', () => {
++        const before = card(4, doneThrough(3));
++        assert.isFalse(year1PortraitLines(before).second.includes('年禮'));
++        const after = card(4, doneThrough(4));
++        assert.equals('送份年禮，再推進季節', year1PortraitLines(after).second);
++        assert.equals('season', after.nextAction);
++        const fit = year1CardFit(null, 0.36);
++        for (const view of [after, card(2, doneThrough(2))]) assert.isTrue(year1PortraitLines(view).second.length * fit.font <= fit.textWidth, year1PortraitLines(view).second);
++    });
++
++    suite.test('真開局推到夏天：卡片接得上', () => withFlag(true, async () => {
++        const session = await newGame();
++        const panel = await mountPanel();
++        practice(session);
++        await claimer(session).settle();
++        await nextSeason(session);
++        assert.isTrue(['street'].includes(panel.view().nextAction!));
++    }));
++
++    return suite;
++}
