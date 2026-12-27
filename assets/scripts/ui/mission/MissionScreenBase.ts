@@ -346,6 +346,11 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
         button.sub.node.setPosition(left + w / 2, -22, 0);
     }
 
+    protected _hideText(name: string): void {
+        const label = this._texts.get(name);
+        if (label) label.node.active = false;
+    }
+
     /** 同名文字重用同一個節點；rect 為 null 就藏起來 */
     protected _text(name: string, text: string, r: PickerRect | null, size: number, color: string, align: 'left' | 'center' | 'right', bold = false, overflow = Label.Overflow.SHRINK): Label {
         let label = this._texts.get(name);

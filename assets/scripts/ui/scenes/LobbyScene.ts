@@ -1,4 +1,5 @@
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
 import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
@@ -107,8 +108,10 @@ import { watchSkyDay } from '../life/SkyDayWatch';
 import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
 import { pendingRivalProposal } from '../../core/systems/RivalProposals';
 import { rivalProposalCard } from '../core/RivalProposalCardModel';
-import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
 import { fullBleedSide } from '../core/FullBleedInsets';
+import { coversHallBleed, sendHallBleed, setLobbyFrame } from '../core/HallBleed';
+import { syncHallBleed } from './lobby/HallBleedSync';
+import { LifeStreetEntryButton, openStreetFindPerson, LAYER_NODE as STREET_LAYER_NODE } from '../life/cocos/LifeStreetEntry';
 import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
 import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
 import { FriendshipService } from '../../core/services/FriendshipService';
@@ -214,8 +217,9 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
 import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
-import { borrowGeneralPortrait, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowGeneralPortrait, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { PortraitBorrows } from '../core/PortraitBorrows';
+import { borrowInto } from '../core/AvatarBorrows';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
@@ -273,6 +277,7 @@ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProf
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
 import { isAcademyClosedThisYear } from '../core/FirstYearAcademyGate';
+import { buildOrDiscard } from '../../core/utils/BuildOrDiscard';
 import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
 import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -356,7 +361,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -1169,6 +1174,7 @@ export class LobbyScene extends Component {
         // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
         lobbyCoverDeadline.arm();
         try {
+        setLobbyFrame(true); // 在任何版面計算之前
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
@@ -1460,7 +1466,7 @@ export class LobbyScene extends Component {
         this._startLobbyWire();
         this._bindYearEndReward();
         void this._fillVacantLead();
-        registerBattleResumeCore(lobbyBattleResumeCore((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams)));
+        if (battleResumeEnabled()) registerBattleResumeCore(lobbyBattleResumeCore((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams)));
         this._battleResumePending = !!battleResumeCore();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
@@ -1656,6 +1662,8 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        sendHallBleed(null);
+        setLobbyFrame(false);
         this._lobbyBackdrop?.dispose();
         releaseLobbyBackgrounds();
         lobbyCoverDeadline.done();
@@ -3004,7 +3012,7 @@ export class LobbyScene extends Component {
         this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
-        this._nurtureHub = mountNurtureHub(parent, {
+        this._nurtureHub = buildOrDiscard(parent, () => mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
                 const wallet = this._localGachaService.getWalletSnapshot();
@@ -3027,7 +3035,7 @@ export class LobbyScene extends Component {
             dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
-        }, openAt);
+        }, openAt));
         this._bringNodeToFront(this._nurtureHub.node);
     }
 
@@ -3464,7 +3472,7 @@ export class LobbyScene extends Component {
             if (holder && sprite) {
                 if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
                 bindAvatarTalk(holder, leadId);
-                void loadGeneralAvatar(leadId).then((frame) => {
+                void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
                     if (frame && leadId === this._cityHubAvatarId && sprite.isValid) {
                         sprite.spriteFrame = frame;
                         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -6892,7 +6900,7 @@ export class LobbyScene extends Component {
                 const session = services().session;
                 // 天下征戰開局城主表（預設關，關著時 table 是 null，照舊用領地數分州）
                 const table = publishWorldTable(worldTableView(session.playerHallMapSeat, new Set((session.rivals?.nations ?? []).filter((n) => n.fallen).map((n) => n.id))));
-                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(table?.provinceOwner ?? session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
+                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(table?.provinceOwner ?? session.hallMapOwners, centroids, mapCatalog.worldMapColors ?? {}));
             };
             this._refreshHallMapOwners();
             // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）
@@ -7596,6 +7604,7 @@ export class LobbyScene extends Component {
         const children = this._overlayChildren();
         this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
+        syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
         const panel = this._year1Panel;
         if (panel?.node?.isValid) {
@@ -7846,7 +7855,7 @@ export class LobbyScene extends Component {
         spec: PortraitFrameSpec = PORTRAIT_FRAME_SPEC,
         fillSilhouette = false,
         alignBody = false,
-        loadPortrait: (key: string) => Promise<SpriteFrame | null> = loadGeneralPortrait,
+        loadPortrait?: (key: string) => Promise<SpriteFrame | null>,
     ): void {
         const seq = (this._avatarSeq.get(prefix) ?? 0) + 1;
         this._avatarSeq.set(prefix, seq);
@@ -7865,9 +7874,11 @@ export class LobbyScene extends Component {
             }
             void (async () => {
                 const id = key.replace(/_portrait$/, '').replace(/_/g, '-');
-                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
+                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadPortrait ? loadPortrait(key) : borrowInto(sprite.node, () => borrowGeneralPortrait(key)), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
                 const bounds = alignBody ? mergeBodyCenters(headBounds, bodyCenters) : headBounds;
-                const frame = portrait ?? await loadGeneralAvatar(key);
+                // 這一格已換人就停手：過期的呼叫再借一次，會把新的那次作廢
+                if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
+                const frame = portrait ?? await borrowInto(sprite.node, () => borrowGeneralAvatar(key));
                 if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
                 // 真的沒有任何圖：才露出版面預設的剪影
                 if (!frame) { sprite.enabled = true; return; }
@@ -7902,7 +7913,7 @@ export class LobbyScene extends Component {
             if (!holder || !sprite) return;
             if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
             bindAvatarTalk(holder, id);
-            void loadGeneralAvatar(id).then((frame) => {
+            void borrowInto(sprite.node, () => borrowGeneralAvatar(id)).then((frame) => {
                 if (frame && seq === this._avatarSeq.get(prefix) && sprite.isValid) {
                     sprite.spriteFrame = frame;
                     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -8199,7 +8210,7 @@ export class LobbyScene extends Component {
             if (!holder || !sprite || !id) continue;
             if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
             bindAvatarTalk(holder, id);
-            void loadGeneralAvatar(id).then((frame) => {
+            void borrowInto(sprite.node, () => borrowGeneralAvatar(id)).then((frame) => {
                 if (!frame || seq !== this._avatarSeq.get('bonding') || !sprite.isValid) return;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.spriteFrame = frame;
@@ -9276,6 +9287,8 @@ export class LobbyScene extends Component {
             if (wrapOn) this._seasonWrap.show(); else await this._showMissionReportStack(hallCards);
         } finally {
             this._fastForwarding = false;
+            // 快轉期間只收事件，停下來合演一次
+            this._lobbyHall?.playWorldWar();
             this._refreshDomestic();
             this._openSeasonChronicle('season-advance');
             this._syncSeasonEventPopup();
@@ -9447,6 +9460,7 @@ export class LobbyScene extends Component {
             : [];
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
+        this._lobbyHall?.playWorldWar(this._fastForwarding);
         // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));
@@ -10096,7 +10110,7 @@ export class LobbyScene extends Component {
             return;
         }
         if (this._academySessionPage) { this._academySessionPage.render(); return; }
-        this._academySessionPage = openAcademySessionPage(this.node, {
+        this._academySessionPage = buildOrDiscard(this.node, () => openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
             lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
             audio: services().audio,
@@ -10106,7 +10120,7 @@ export class LobbyScene extends Component {
             onClosed: () => { this._academySessionPage = null; },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             bringToFront: (node) => this._bringNodeToFront(node),
-        }, true);
+        }, true));
     }
 
     private async _mountPreviewScreenHost(
@@ -12442,7 +12456,7 @@ export class LobbyScene extends Component {
             return;
         }
         sprite.enabled = false;
-        void Promise.all([loadGeneralPortrait(generalId), this._loadPortraitBounds()]).then(([frame, bounds]) => {
+        void Promise.all([borrowInto(portrait, () => borrowGeneralPortrait(generalId)), this._loadPortraitBounds()]).then(([frame, bounds]) => {
             if (seq !== this._gachaBannerPortraitSeq || !sprite.isValid) return;
             // 有立繪才收掉原稿佔位框；載入不到就留著框
             setPlaceholderBackdropVisible(artNode, !frame);

@@ -371,5 +371,16 @@
   "ui.academy.event_page.effect.knowledge": "學識點 {0}",
   "ui.academy.event_page.effect.bond": "{0}好感 {1}",
   "ui.academy.event_page.effect.none": "無變化",
-  "ui.academy.flow.enroll.err.duplicate_person": "同一位武將不能重複上陣，請換掉一張"
+  "ui.academy.flow.enroll.err.duplicate_person": "同一位武將不能重複上陣，請換掉一張",
+  "ui.academy.mobile.start_class": "開始上課",
+  "ui.academy.mobile.tap_again": "再點開始",
+  "ui.academy.mobile.fx.top_stat": "最強能力",
+  "ui.academy.mobile.fx.mood": "心情",
+  "ui.academy.mobile.fx.energy": "體力",
+  "ui.academy.mobile.fx.sprain": "可能扭傷",
+  "ui.academy.mobile.fx.none": "沒有變化",
+  "ui.academy.mobile.decide": "決定",
+  "ui.academy.mobile.tap_continue": "點任意處繼續",
+  "ui.academy.event_page.effect.bond_self": "教官好感 {0}",
+  "ui.academy.mobile.burstMentor": "教官 +{0}"
 }

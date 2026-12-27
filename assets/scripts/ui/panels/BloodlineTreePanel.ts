@@ -4,7 +4,8 @@ import { BloodlineGraph, PEDIGREE_SLOTS, type Pedigree, type PedigreeSlot } from
 import { resolveFactorColor, type FactorColor } from '../../core/systems/FactorInheritance';
 import { services } from '../../core/managers/ServiceLoader';
 import { ancestorAvatarId, ancestorCardText, buildBloodlineTreeSlots, BloodlineTreeSlot, TREE_CARD_AVATAR, UNKNOWN_ANCESTOR_CARD_TEXT, sharedAncestorUids, TREE_CARD_KIN_FRAME } from '../../core/systems/BloodlineTreeSlots';
-import { loadGeneralAvatar, loadSharedAncestorIcon } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowSharedAncestorIcon } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { treeAvatarSource } from '../../core/systems/BloodlineTreeAvatarBudget';
 import { treeCardNodeName } from '../../core/systems/BloodlineTreeBinding';
@@ -206,11 +207,13 @@ export class BloodlineTreePanel extends Component {
         holder.active = !!id;
         cardNode.getChildByName('Txt')?.setPosition(0, id ? TREE_CARD_AVATAR.textOffsetY : 0, 0);
         const sprite = holder.getComponentInChildren(Sprite);
-        if (!id || !sprite) return;
+        if (!sprite) return;
+        if (!id) { sprite.spriteFrame = null; dropBorrow(sprite.node); return; }
         sprite.spriteFrame = null;
+        dropBorrow(sprite.node);
         bindAvatarTalk(holder, id);
         const seq = this._avatarSeq;
-        const load = treeAvatarSource(row, person) === 'REAL' ? loadGeneralAvatar(id) : loadSharedAncestorIcon(id);
+        const load = borrowInto(sprite.node, () => (treeAvatarSource(row, person) === 'REAL' ? borrowGeneralAvatar(id) : borrowSharedAncestorIcon(id)));
         void load.then((frame) => {
             if (frame && seq === this._avatarSeq && sprite.isValid) sprite.spriteFrame = frame;
         });

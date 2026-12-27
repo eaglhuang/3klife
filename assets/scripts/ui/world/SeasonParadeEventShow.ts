@@ -6,6 +6,8 @@
  * 螢幕元素掛在 ui（以「點」為單位），路線、城旗、印章、壓暗掛在 world（地圖內容座標，每幀反向抵銷地圖縮放）。
  */
 import { Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
+import { borrowInto } from '../core/AvatarBorrows';
+import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
 import { destroyAlive, isAlive } from '../../core/world/SafeTeardown';
 import type { EventShowStepId } from '../../core/world/EventShowSteps';
 import { eventPanelLayout } from '../../core/world/EventShowPanelLayout';
@@ -51,7 +53,7 @@ export interface EventShowViewHost {
     mapScale(): number;
     /** 地圖內容的長寬總和，壓暗要蓋滿 */
     mapSpan: number;
-    portrait?(generalId: string): Promise<SpriteFrame | null>;
+    portrait?(generalId: string): Promise<BorrowedPortrait | null>;
     /** 既有貼圖；inset 為九宮格邊距（像素） */
     texture?(path: string, inset: number): Promise<SpriteFrame | null>;
 }
@@ -331,7 +333,8 @@ export class SeasonParadeEventShow {
             const sp = face.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
             face.getComponent(UITransform)!.setContentSize(0, 0);
-            load(cast.generalId).then((frame) => {
+            const generalId = cast.generalId;
+            borrowInto(face, () => load(generalId)).then((frame) => {
                 if (!frame || !isAlive(face)) return;
                 const o = frame.originalSize;
                 const ratio = o && o.height > 0 ? o.width / o.height : 1;

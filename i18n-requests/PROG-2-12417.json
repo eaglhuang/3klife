@@ -10,14 +10,14 @@
     },
     {
       "key": "shopChoose.short",
-      "zhTW": "精元不夠，沒有買成",
+      "zhTW": "靈玉不夠，沒有買成",
       "screen": "shop-choose-screen",
       "maxWidth": 13,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
     },
     {
       "key": "shopChoose.error",
-      "zhTW": "買{0}時出了問題，請看背包和精元",
+      "zhTW": "買{0}時出了問題，請看背包和靈玉",
       "screen": "shop-choose-screen",
       "maxWidth": 21,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
@@ -45,7 +45,7 @@
     },
     {
       "key": "shopChoose.price",
-      "zhTW": "精元 {0}",
+      "zhTW": "靈玉 {0}",
       "screen": "shop-choose-screen",
       "maxWidth": 8,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
@@ -59,14 +59,14 @@
     },
     {
       "key": "shopChoose.cant",
-      "zhTW": "精元不夠",
+      "zhTW": "靈玉不夠",
       "screen": "shop-choose-screen",
       "maxWidth": 8,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
     },
     {
       "key": "shopChoose.lack",
-      "zhTW": "還差精元 {0}",
+      "zhTW": "還差靈玉 {0}",
       "screen": "shop-choose-screen",
       "maxWidth": 9,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
@@ -80,7 +80,7 @@
     },
     {
       "key": "shopChoose.after",
-      "zhTW": "花掉精元 {0}，買完剩 {1}。",
+      "zhTW": "花掉靈玉 {0}，買完剩 {1}。",
       "screen": "shop-choose-screen",
       "maxWidth": 17,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"

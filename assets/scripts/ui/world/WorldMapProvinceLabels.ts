@@ -38,7 +38,8 @@ export function provinceOwner(cityIds: readonly string[], owners: ReadonlyMap<st
         else count.set(o.name, { n: 1, owner: o });
     }
     let best: { n: number; owner: OwnerLike } | null = null;
-    for (const e of count.values()) if (!best || e.n > best.n) best = e;
+    // 同數時不算我軍（和城主表的州歸屬一致）
+    for (const e of count.values()) if (!best || e.n > best.n || (e.n === best.n && best.owner.nationId === 'player')) best = e;
     return best ? best.owner : null;
 }
 

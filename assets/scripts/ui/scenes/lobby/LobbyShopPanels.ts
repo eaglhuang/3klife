@@ -12,7 +12,7 @@ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { dressShopChoosePage } from '../../core/PremiumPageSkin';
 import { ShopMainController } from '../../core/ShopMainController';
-import { ShopChooseController, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
+import { ShopChooseController, shopChooseTranslator, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
 import { peekOrientation } from '../../core/OrientationManager';
 import type { ScreenButtonBinding } from './LobbyConstants';
 
@@ -59,7 +59,7 @@ export class LobbyShopPanels {
             owned: (itemId) => services().session.itemCount(itemId),
             spendGems: (amount) => this.ctx.spendGems(amount),
             grant: (itemId, quantity) => this.ctx.grantItem(itemId, quantity, 'SHOP'),
-            translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
+            translate: shopChooseTranslator(services().i18n),
         });
         this._shopChoose = choose;
         this.shopScreenId = 'shop-choose-screen';

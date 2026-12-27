@@ -31,7 +31,7 @@ import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { ownerChangeFxOn } from '../../core/world/OwnerChangeFx';
 import { PARADE_TEXTS } from '../../core/world/SeasonParade';
 import { setSeasonWorldNews, worldNewsLines } from '../../core/world/SeasonWorldNews';
-import { withoutSimulatedCaptures, worldTableOn } from '../../core/world/CityStartOwners';
+import { withoutSimulatedCaptures, worldTableOn, currentWorldTable, playerCityIds } from '../../core/world/CityStartOwners';
 import { cityZhFallback } from '../../core/world/CityZhNames';
 import { cityName } from './anim/WorldMapCityNames';
 import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
@@ -177,27 +177,28 @@ function buildSeasonSink(
 ): Promise<SeasonWorldLink> {
     return Promise.all([
         loadJson('data/world-geo.v1'),
-        loadJson('data/world-city-owner.v1'),
         loadJson('data/hall-map/hall-map-events'),
         loadJson('data/season-event-gen.provisional'),
         loadJson('data/season-show-tuning'),
         loadJson('data/season-show-grading'),
         loadJson('data/generals'),
         loadJson('data/frontier-raids.provisional'),
-    ]).then(([geo, owners, hall, genRaw, tuning, grading, generals, raidRaw]) => {
-        const world = buildSeasonCycleWorld(
-            geo as WorldGeoLike,
-            (hall as { nationSeats?: Record<string, string> }).nationSeats ?? {},
-            (owners as { overrides?: Record<string, string> }).overrides ?? {},
-        );
+    ]).then(([geo, hall, genRaw, tuning, grading, generals, raidRaw]) => {
         const seat = session.playerHallMapSeat;
-        const homeCityIds = world.cities.filter((c) => c.province === seat).map((c) => c.id);
+        // 「從誰手上」和大地圖讀同一份城主表
+        const world = {
+            ...buildSeasonCycleWorld(geo as WorldGeoLike, (hall as { nationSeats?: Record<string, string> }).nationSeats ?? {}, {}),
+            startOwners: currentWorldTable(seat).cityOwner,
+        };
+        // 我軍只算真的擁有的城；不被演成易主的範圍另含整個根據地州
+        const homeCityIds = playerCityIds(seat);
+        const shieldedCityIds = Array.from(new Set([...world.cities.filter((c) => c.province === seat).map((c) => c.id), ...homeCityIds]));
         const cycle = createSeasonCycle({
             world, params: normalizeGenParams(genRaw), seed: seasonSeedOf(session.clanUuid), startSeason: 0,
             // 邊疆部族劫掠：只用於演出與季末小報（PROG-2-12335），不改城池／兵力／存檔
             frontier: normalizeRaidParams(raidRaw),
             // 玩家根據地州的城不演被攻下或倒戈（PROG-2-12767），演出、小報、資訊卡同一份來源
-            shieldedCityIds: homeCityIds,
+            shieldedCityIds,
             // 亂數易主／攻城等事件預設不產生（SEASON_RANDOM_EVENTS_SHOW），正式路徑只演真實紀錄
             randomEvents,
         });
@@ -256,7 +257,7 @@ function buildSeasonSink(
         for (const g of generalList) {
             if (g.faction) factionOf[g.id] = g.faction;
         }
-        const swapPool = Array.from(new Set(Object.values(world.startOwners))).sort();
+        const swapPool = Array.from(new Set(Object.values(world.startOwners))).filter((n) => n !== PLAYER_OWNER_ID).sort();
         const newsOf = (graded: SeasonCycleStep['graded'], rumors: RumorRecord[]): string[] => {
             // 小報寫不出來時照舊出刊，不能連累換季
             try {

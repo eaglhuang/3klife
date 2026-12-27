@@ -4,11 +4,13 @@
  *  - art 節點墊在最底下；plates 節點由呼叫端放在小人下面。
  *  - 店名牌只做點擊轉交，進不進店由宿主判斷；打烊的店牌子變灰。
  */
-import { Color, EventTouch, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../../core/systems/ResourceScope';
 import mapJson from '../../../../resources/data/life-market-street.json';
 import { SIGN_FONT, signBox } from '../LifeMarketMapModel';
 import type { MarketMapFile } from '../LifeMarketMapModel';
-import { longStreetFit, LONG_STREET } from '../LifeStreetStyle';
+import { loadLongStreetArt, longStreetFit, LONG_STREET } from '../LifeStreetStyle';
 import { lifeColor } from './LifeLayerUi';
 import { makeLabel, newUiNode } from './LifeUiKit';
 
@@ -26,15 +28,17 @@ export class LifeStreetLongArt {
     public readonly art: Node;
     public readonly plates: Node;
     private readonly items: { spot: string; node: Node; g: Graphics; text: string; w: number; h: number; closed: boolean; label: ReturnType<typeof makeLabel> }[] = [];
-    private readonly sprites: Sprite[] = [];
-    private readonly frames: SpriteFrame[] = [];
-    private readonly textures: Texture2D[] = [];
+    private readonly pics: { sp: Sprite; frame: SpriteFrame | null }[] = [];
+    private readonly res = services().resource.scope('LifeStreetLongArt');
+    private shown: ResourceScope | null = null;
+    private season = '';
+    private loadSeq = 0;
     private disposed = false;
 
     public constructor(parent: Node, private readonly host: LongArtHost) {
         this.art = newUiNode('LongStreetArt', parent);
         this.plates = newUiNode('LongStreetPlates', parent);
-        ART.forEach((path, i) => this.picture(`${path}/texture`, (LONG_STREET.w / ART.length) * i, LONG_STREET.w / ART.length));
+        ART.forEach((_, i) => this.picture((LONG_STREET.w / ART.length) * i, LONG_STREET.w / ART.length));
         for (const s of MAP.shops) {
             const spot = s.spot;
             const text = spot ? host.nameOf(spot) : null;
@@ -79,6 +83,25 @@ export class LifeStreetLongArt {
         this.plates.active = on;
     }
 
+    /** 依季節換底圖；新圖載好才換上（舊圖先留著，不黑畫面） */
+    public setSeason(season: string): void {
+        if (this.disposed || season === this.season) return;
+        this.season = season;
+        const seq = ++this.loadSeq;
+        const scope = this.res.child(`season-${seq}`);
+        loadLongStreetArt<Lease<Texture2D>>(ART, season, (path, done) => {
+            scope.load<Texture2D>(path, 'texture').then(done, () => {
+                console.warn(`[LifeStreetLongArt] 圖片載入失敗：${path}`);
+                done(null);
+            });
+        }, (lease) => lease.release(), (leases) => {
+            if (this.disposed || seq !== this.loadSeq) { scope.dispose(); return; }
+            leases.forEach((lease, i) => { if (lease) this.show(i, lease.asset); });
+            // 缺的那格還留著舊圖，舊的借用就不能還
+            if (leases.every((l) => l !== null)) { this.shown?.dispose(); this.shown = scope; }
+        });
+    }
+
     public relayout(worldW: number, viewH: number): void {
         const fit = longStreetFit(worldW, viewH);
         for (const n of [this.art, this.plates]) {
@@ -98,12 +121,12 @@ export class LifeStreetLongArt {
 
     public dispose(): void {
         this.disposed = true;
-        for (const sp of this.sprites) if (sp.isValid) sp.spriteFrame = null; // 先拆掉再還貼圖
-        for (const f of this.frames) f.destroy();
-        for (const t of this.textures) t.decRef();
-        this.sprites.length = 0;
-        this.frames.length = 0;
-        this.textures.length = 0;
+        for (const p of this.pics) {
+            if (p.sp.isValid) p.sp.spriteFrame = null; // 先拆掉再還貼圖
+            p.frame?.destroy();
+        }
+        this.pics.length = 0;
+        this.res.dispose(); // 各季子範圍一起還
     }
 
     private paint(it: LifeStreetLongArt['items'][number]): void {
@@ -118,23 +141,23 @@ export class LifeStreetLongArt {
         it.label.string = it.closed ? `${it.text}・${this.host.closedText()}` : it.text;
     }
 
-    private picture(path: string, x: number, w: number): void {
+    private picture(x: number, w: number): void {
         const n = newUiNode('Pic', this.art);
         n.setPosition(x, 0, 0);
         const sp = n.addComponent(Sprite);
         sp.sizeMode = Sprite.SizeMode.CUSTOM;
         n.getComponent(UITransform)!.setContentSize(w, LONG_STREET.h);
-        this.sprites.push(sp);
-        resources.load(path, Texture2D, (err, tex) => {
-            if (err || !tex) { console.warn(`[LifeStreetLongArt] 圖片載入失敗：${path}`); return; }
-            tex.addRef();
-            if (this.disposed || !sp.isValid) { tex.decRef(); return; }
-            this.textures.push(tex);
-            const f = new SpriteFrame();
-            f.packable = false;
-            f.texture = tex;
-            this.frames.push(f);
-            sp.spriteFrame = f;
-        });
+        this.pics.push({ sp, frame: null });
+    }
+
+    private show(i: number, tex: Texture2D): void {
+        const p = this.pics[i];
+        if (!p || !p.sp.isValid) return;
+        const f = new SpriteFrame();
+        f.packable = false;
+        f.texture = tex;
+        p.sp.spriteFrame = f;
+        p.frame?.destroy();
+        p.frame = f;
     }
 }

@@ -152,7 +152,8 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
         });
         if (!card) {
             art.release();
-            CARD_TEXTS.forEach((n) => this._text(`${n}${i}`, '', null, 27, C.title, 'left'));
+            // 只隱藏不建立：label 的字級、對齊在第一次建立時就定了
+            CARD_TEXTS.forEach((n) => this._hideText(`${n}${i}`));
             return;
         }
         const tall = this._layout.portrait;
@@ -165,28 +166,30 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
         g.lineWidth = 3;
         g.roundRect(r.x - this._layout.w / 2, this._layout.h / 2 - r.y - r.h, r.w, r.h, 24);
         g.stroke();
-        const tag = { x: pic.x + 12, y: pic.y + 12, w: 104, h: 46 };
-        const left = tall ? { x: tag.x, y: pic.y + pic.h - 58, w: 124, h: 46 } : { x: pic.x + pic.w - 136, y: tag.y, w: 124, h: 46 };
+        // 標籤框寬要容得下英日文（如 3 seasons left），否則放大後又被縮回去
+        const tag = { x: pic.x + 12, y: pic.y + 12, w: 156, h: 46 };
+        const leftW = Math.min(230, pic.w - 24 - (tall ? 0 : tag.w + 8));
+        const left = tall ? { x: tag.x, y: pic.y + pic.h - 58, w: leftW, h: 46 } : { x: pic.x + pic.w - 12 - leftW, y: tag.y, w: leftW, h: 46 };
         this._panel(tag, 16, C.cell, C.edge);
         this._panel(left, 16, C.cell, card.hot ? C.badEdge : C.edge);
         this._ink = this._bg;
-        this._text(`diff${i}`, card.difficulty, tag, 26, C.accent, 'center', true);
-        this._text(`left${i}`, card.left, left, 26, C.accent, 'center', true).color = hex(card.hot ? C.bad : C.accent);
+        this._text(`diff${i}`, card.difficulty, tag, 31, C.accent, 'center', true);
+        this._text(`left${i}`, card.left, left, 31, C.accent, 'center', true).color = hex(card.hot ? C.bad : C.accent);
 
         const x = tall ? pic.x + pic.w + 22 : r.x + 22;
         const w = r.x + r.w - 20 - x;
         const top = tall ? r.y + 10 : pic.y + pic.h + 10;
         const foot = r.y + r.h - 12 - FACE;
         this._text(`name${i}`, card.name, { x, y: top, w, h: 50 }, 36, C.title, 'left', true);
-        const short = this._text(`short${i}`, card.short, { x, y: top + 50, w, h: Math.min(76, foot - 36 - top - 50) }, 27, C.sub, 'left');
+        const short = this._text(`short${i}`, card.short, { x, y: top + 50, w, h: Math.min(76, foot - 40 - top - 50) }, 27, C.sub, 'left');
         short.enableWrapText = true;
         short.verticalAlign = Label.VerticalAlign.TOP;
-        this._text(`goodAt${i}`, card.experts.length > 0 ? v.goodAt : '', { x, y: foot - 36, w: w / 2, h: 32 }, 24, C.sub, 'left');
+        this._text(`goodAt${i}`, card.experts.length > 0 ? v.goodAt : '', { x, y: foot - 40, w: w / 2, h: 40 }, 31, C.sub, 'left');
         card.experts.forEach((who, k) => {
             this._place(faces[k].node, { x: x + k * 62, y: foot, w: FACE, h: FACE });
             faces[k].render({ generalId: who.id, tier: who.tier, gain: 0, gainText: '' });
         });
-        this._text(`mayGet${i}`, v.mayGet, { x: x + w / 2, y: foot - 36, w: w / 2, h: 32 }, 24, C.sub, 'right');
+        this._text(`mayGet${i}`, v.mayGet, { x: x + w / 2, y: foot - 40, w: w / 2, h: 40 }, 31, C.sub, 'right');
         const gains = this._text(`gain${i}`, card.gainText, { x: x + w - 150, y: foot, w: 150, h: FACE }, 28, C.accent, 'left', true, Label.Overflow.NONE);
         const used = this._widthOf(gains);
         gains.node.setPosition(x + w - used / 2 - this._layout.w / 2, gains.node.position.y, 0);

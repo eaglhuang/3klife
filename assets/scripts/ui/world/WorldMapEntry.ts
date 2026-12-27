@@ -15,13 +15,21 @@ import { services } from '../../core/managers/ServiceLoader';
 import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
-import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
+import { applyCityOwnerChange, nationOfActor } from './anim/WorldMapCityOwners';
 import { publishedWorldTable } from '../../core/world/CityStartOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
 import { recentEventLines, type CityEventRecord } from '../../core/world/CityRecentEvents';
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
+import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
+import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+import { currentWorldTable, type WorldTableView } from '../../core/world/CityStartOwners';
+import { freshCaptures } from '../../core/world/WorldTerritory';
+import type { WorldWar } from '../../shared/lords/WorldTruth';
+import cityTable from '../../../resources/data/world-city-start-owner.v1.json';
+import { seenWarKeys } from './WorldWarShowLayer';
+import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
 import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
@@ -31,20 +39,25 @@ import garrisonJson from '../../../resources/data/city-garrison-grain.provisiona
 import { garrisonIndex } from './CityGarrison';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 
+/** 有沒有還沒演過的戰事（開關關著時兩個查詢都是空的） */
+function hasNews(source: WarSource, season: number): boolean {
+    const names = { lordName: (id: string): string => id, cityName: (id: string): string => id };
+    const cityIds = Object.values(cityTable.cities).reduce<string[]>((all, c) => all.concat(Object.keys(c)), []);
+    return !!buildWarPlan(source, names, cityIds, season, seenWarKeys(season));
+}
+
 /** 城池易主插旗動畫秒數（暫定 provisional） */
 const CAPTURE_FLAG_SEC = 2.2;
 
 export class WorldMapEntry {
     private _panel: WorldMapPanel | null = null;
     private _geoRequested = false;
-    private _marks: readonly HallMapOwnerMark[] = [];
+    /** 玩家根據地州：開局城主表照它算 */
+    private _seat = '';
     private _geo: WorldGeo | null = null;
-    /** 勢力色（大寫 #RRGGBB）→ 勢力 id；來自 hall-map-events.json 的 nationColors */
+    /** 勢力色（大寫 #RRGGBB）→ 勢力 id；來自 hall-map-events.json 的 worldMapColors */
     private readonly _nationByColor = new Map<string, string>();
     private _nationsRequested = false;
-    /** 飛地城 id → 勢力 id（world-city-owner.v1.json） */
-    private _cityOverrides: Record<string, string> = {};
-    private _cityOwnersRequested = false;
     /** 季末城池易主的即時歸屬（城 id → 勢力 id；PROG-2-12263） */
     private _cityForced: Record<string, string> = {};
     /** 州座表（hall-map-events.nationSeats）：勢力 → 州 id，用來判定流亡君主與其所在州（PROG-2-12300） */
@@ -59,8 +72,54 @@ export class WorldMapEntry {
 
     constructor(private readonly _fallbackParent: Node) {}
 
-    /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）。 */
+    /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）；有還沒演過的戰事就演。 */
     open(): WorldMapPanel | null {
+        const panel = this._openPanel();
+        if (panel) this._playWar(panel, false);
+        return panel;
+    }
+
+    /** 快轉中逐季收下、還沒演的事件 */
+    private _heldWar: LordWorldEvent[] = [];
+
+    /**
+     * 換季完成後呼叫：本季有戰事（或玩家剛打下城）才開地圖演，演完按掉就回原畫面；沒有就完全不跳。
+     * collectOnly＝快轉中，只收下這季的事件，停下來再合演一次。
+     */
+    playWarShow(collectOnly = false): void {
+        if (collectOnly) {
+            const now = this._warInput();
+            if (now) this._heldWar = [...now.source.peekLordWorldEvents()];
+            return;
+        }
+        const war = this._warInput();
+        if (!war || !isSeasonAutoShowOn() || this.isSeasonShowRunning || !hasNews(war.source, war.season)) return;
+        const wasOpen = this._panel?.isOpen ?? false;
+        const panel = this._openPanel();
+        if (panel) this._playWar(panel, !wasOpen);
+    }
+
+    private _warInput(): { source: WarSource; season: number } | null {
+        try {
+            const session = services().session;
+            const source = asWarSource(session);
+            if (!source) return null;
+            const season = (session as { seasonsElapsed?: number }).seasonsElapsed ?? NaN;
+            const events = mergeWarEvents(this._heldWar, source.peekLordWorldEvents(), season);
+            return { source: { peekLordWorldEvents: () => events, peekLordWorldWar: (id) => source.peekLordWorldWar(id) }, season };
+        } catch {
+            return null;
+        }
+    }
+
+    private _playWar(panel: WorldMapPanel, closeAfter: boolean): void {
+        const war = this._warInput();
+        if (!war || !hasNews(war.source, war.season)) return;
+        panel.playWarShow(war.source, war.season, closeAfter);
+        this._heldWar = [];
+    }
+
+    private _openPanel(): WorldMapPanel | null {
         const parent = find('Canvas') ?? this._fallbackParent;
         if (!parent) return null;
         const panel = WorldMapPanel.ensure(parent);
@@ -70,13 +129,19 @@ export class WorldMapEntry {
             if (nation) this.applyCityOwnerChange(c.cityId, nation);
         };
         panel.node.setSiblingIndex(parent.children.length - 1);
+        try {
+            this._seat = services().session.playerHallMapSeat;
+        } catch {
+            this._seat = ''; // 還沒有對局：照不含玩家根據地的開局表
+        }
+        panel.setTerritoryBase(this._table().cityOwner);
         panel.show();
         // 季節只來自 GameClock；每次開啟都重讀（換季後下次開圖即更新），讀不到就不演
         pushClockSeason(panel, () => services().session.gameTime);
         this._loadGeo(panel);
         this._loadNations();
-        this._loadCityOwners();
         this._applyMarks();
+        this._pushFreshCaptures();
         this._pushRecentEvents();
         return panel;
     }
@@ -88,7 +153,7 @@ export class WorldMapEntry {
     ): SeasonParadeLayer | null {
         if (typeof extra.seasonIndex === 'number') this.setSeasonIndex(extra.seasonIndex);
         const wasOpen = this._panel?.isOpen ?? false;
-        const panel = this.open();
+        const panel = this._openPanel();
         if (!panel) return null;
         const layer = panel.openSeasonShow(input, extra);
         if (!wasOpen) {
@@ -140,9 +205,28 @@ export class WorldMapEntry {
         this._panel.setCityRecentEvents(lines);
     }
 
-    setMarks(marks: readonly HallMapOwnerMark[]): void {
-        this._marks = marks;
+    /** 大廳勢力圖更新時重畫；城主一律照城主表，不從州色反推。 */
+    setMarks(_marks: readonly HallMapOwnerMark[]): void {
         this._applyMarks();
+    }
+
+    /** 本季剛換手的城（金邊）：依真實戰事紀錄與本季事件，不另存檔。 */
+    private _pushFreshCaptures(): void {
+        try {
+            const session = services().session as unknown as {
+                seasonsElapsed?: number; peekLordWorldWars?(): readonly WorldWar[]; peekLordWorldEvents?(): readonly LordWorldEvent[];
+            };
+            this._panel?.setFreshCaptures(freshCaptures(
+                session.peekLordWorldWars?.() ?? [], session.peekLordWorldEvents?.() ?? [], session.seasonsElapsed ?? NaN,
+            ));
+        } catch {
+            this._panel?.setFreshCaptures([]);
+        }
+    }
+
+    /** 城主表（天下只有一份真相：旗、資訊卡、地盤同一份），含遊戲裡發生的易主。 */
+    private _table(): WorldTableView {
+        return currentWorldTable(this._seat, this._cityForced);
     }
 
     /** 換季事件（大廳勢力圖的地圖事件）→ 大地圖城旁標記；沒有地理資料前先記下，載入後再算。 */
@@ -202,24 +286,24 @@ export class WorldMapEntry {
     applyCityOwnerChange(cityId: string, nationId: string): boolean {
         // 開局城主表開著時，城主只認那張表
         if (!this._geo || publishedWorldTable()) return false;
-        const provinceNation: Record<string, string> = {};
-        for (const m of this._marks) {
-            const nation = this._nationByColor.get(m.color.toUpperCase());
-            if (nation) provinceNation[m.provinceId] = nation;
-        }
         const nationColors = this._nationColors();
+        const before = this._table();
         const change = applyCityOwnerChange({
-            cities: this._geo.cities, provinceNation, nationColors,
-            overrides: this._cityOverrides, forced: this._cityForced,
+            cities: this._geo.cities, provinceNation: {}, nationColors, overrides: {}, forced: before.cityOwner,
         }, cityId, nationId);
         if (!change) return false;
-        if (change.provinceColorChanged) {
-            const before = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
-            const pid = change.provinceId;
-            const flip = provinceFlipOf(pid, before.provinceColors[pid], change.provinceColors[pid], this._nationByColor);
+        const forced = { ...this._cityForced, [cityId]: nationId };
+        // 存檔裡玩家擁有的城不因演出事件換主
+        if (currentWorldTable(this._seat, forced).cityOwner[cityId] !== nationId) return false;
+        const pid = change.provinceId;
+        const colorOf = (t: WorldTableView): string => nationColors[t.provinceOwner[pid]];
+        const oldColor = colorOf(before);
+        this._cityForced = forced;
+        const newColor = colorOf(this._table());
+        if (oldColor !== newColor) {
+            const flip = provinceFlipOf(pid, oldColor, newColor, this._nationByColor);
             if (flip) this._panel?.noteProvinceFlip(flip);
         }
-        this._cityForced = change.forced;
         this._ownerHistory = recordOwnerChange(this._ownerHistory, cityId, {
             season: this._seasonIndex, fromNation: change.fromNation, toNation: nationId,
         });
@@ -259,60 +343,18 @@ export class WorldMapEntry {
 
     private _applyMarks(): void {
         if (!this._panel) return;
-        // 州色 → 持有勢力 id（州歸屬來自大廳勢力圖），再疊上逐城飛地（world-city-owner.v1.json）與季末易主
-        const provinceNation: Record<string, string> = {};
-        const rawProvinceColors: Record<string, string> = {};
-        for (const m of this._marks) {
-            rawProvinceColors[m.provinceId] = m.color;
-            const nation = this._nationByColor.get(m.color.toUpperCase());
-            if (nation) provinceNation[m.provinceId] = nation;
-        }
+        const table = this._table();
         const nationColors = this._nationColors();
+        const provinceColors: Record<string, string> = {};
+        for (const [pid, id] of Object.entries(table.provinceOwner)) if (nationColors[id]) provinceColors[pid] = nationColors[id];
         const cityOwners: Record<string, { colorHex: string; name?: string; nationId?: string }> = {};
-        let provinceColors = rawProvinceColors;
-        const table = publishedWorldTable();
-        if (table) {
-            provinceColors = {};
-            for (const [pid, id] of Object.entries(table.provinceOwner)) if (nationColors[id]) provinceColors[pid] = nationColors[id];
-            for (const [cityId, id] of Object.entries(table.cityOwner)) {
-                if (nationColors[id]) cityOwners[cityId] = { colorHex: nationColors[id], name: nationName(id), nationId: id };
-            }
-        } else if (this._geo) {
-            const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
-            provinceColors = { ...rawProvinceColors, ...r.provinceColors };
-            for (const c of this._geo.cities) {
-                const nation = r.cityNation[c.id];
-                if (nation) {
-                    cityOwners[c.id] = { colorHex: nationColors[nation], name: nationName(nation), nationId: nation };
-                } else if (rawProvinceColors[c.province]) {
-                    // 州色查不到勢力（色表尚未載入或自訂色）：維持舊做法，城跟州色
-                    cityOwners[c.id] = { colorHex: rawProvinceColors[c.province] };
-                }
-            }
+        for (const [cityId, id] of Object.entries(table.cityOwner)) {
+            if (nationColors[id]) cityOwners[cityId] = { colorHex: nationColors[id], name: nationName(id), nationId: id };
         }
+        this._panel.setTerritoryBase(table.cityOwner);
         this._panel.setOwnership({ provinceColors, cityOwners });
-        this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, this._cityNationOf(provinceNation, nationColors)) : []);
+        this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, table.cityOwner) : []);
         this._applyCityEvents();
-    }
-
-    /** 逐城持有勢力（與 _applyMarks 同一套規則）；流亡判定用。 */
-    private _cityNationOf(provinceNation: Record<string, string>, nationColors: Record<string, string>): Record<string, string> {
-        if (!this._geo) return {};
-        const table = publishedWorldTable();
-        if (table) return { ...table.cityOwner };
-        const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
-        return r.cityNation;
-    }
-
-    /** 讀逐城飛地表；失敗就當沒有飛地（城全跟州）。 */
-    private _loadCityOwners(): void {
-        if (this._cityOwnersRequested) return;
-        this._cityOwnersRequested = true;
-        resources.load('data/world-city-owner.v1', JsonAsset, (err, asset) => {
-            if (err || !asset) return;
-            this._cityOverrides = parseCityOwnerOverrides(asset.json);
-            this._applyMarks();
-        });
     }
 
     /** 讀勢力色表（州色 → 勢力 id），讓資訊卡顯示勢力名而不是「有主」。 */
@@ -324,9 +366,9 @@ export class WorldMapEntry {
                 this._nationsRequested = false;
                 return;
             }
-            const json = asset.json as { nationColors?: Record<string, string>; nationSeats?: Record<string, string> } | null;
+            const json = asset.json as { worldMapColors?: Record<string, string>; nationSeats?: Record<string, string> } | null;
             this._nationSeats = json?.nationSeats ?? {};
-            const colors = json?.nationColors ?? {};
+            const colors = json?.worldMapColors ?? {};
             for (const [id, hex] of Object.entries(colors)) this._nationByColor.set(hex.toUpperCase(), id);
             this._applyMarks();
         });
