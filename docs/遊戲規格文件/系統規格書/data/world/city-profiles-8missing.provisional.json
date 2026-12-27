@@ -236,9 +236,9 @@
       ],
       "specialties": [
         "good_farming",
-        "good_pottery"
+        "good_cooking_brew"
       ],
-      "rareSpecialty": "good_cooking_brew",
+      "rareSpecialty": "good_seal_carving",
       "priceOffset": {
         "arms": 0.98,
         "food": 0.88
@@ -273,9 +273,9 @@
       ],
       "specialties": [
         "good_farming",
-        "good_smithing"
+        "good_cooking_brew"
       ],
-      "rareSpecialty": "good_cooking_brew",
+      "rareSpecialty": "good_herbal",
       "priceOffset": {
         "arms": 0.93,
         "food": 0.89
