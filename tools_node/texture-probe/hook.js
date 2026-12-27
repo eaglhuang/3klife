@@ -8,6 +8,12 @@
     0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x8CAD: 8, 0x8C3A: 4, 0x8059: 4,
     0x1908: 4, 0x1907: 3, 0x1909: 1, 0x190A: 2, 0x1906: 1, 0x1902: 4, 0x84F9: 4,
   };
+  // 壓縮格式：[區塊寬, 區塊高, 每區塊位元組]。引擎在 WebGL2 用 texStorage2D 配壓縮貼圖，不能當 4 位元組/像素算
+  const BLOCK = {};
+  [[4,4],[5,4],[5,5],[6,5],[6,6],[8,5],[8,6],[8,8],[10,5],[10,6],[10,8],[10,10],[12,10],[12,12]].forEach(([x, y], i) => { BLOCK[0x93B0 + i] = BLOCK[0x93D0 + i] = [x, y, 16]; });
+  for (const f of [0x8D64, 0x9274, 0x9275, 0x9276, 0x9277, 0x83F0, 0x83F1, 0x8C4C, 0x8C4D]) BLOCK[f] = [4, 4, 8];
+  for (const f of [0x9278, 0x9279, 0x83F2, 0x83F3, 0x8C4E, 0x8C4F]) BLOCK[f] = [4, 4, 16];
+  const levelBytes = (f, w, h) => { const b = BLOCK[f]; return b ? Math.ceil(w / b[0]) * Math.ceil(h / b[1]) * b[2] : w * h * (BPP[f] || 4); };
   const typeBpp = (fmt, type) => {
     if (type === 0x8363 || type === 0x8033 || type === 0x8034) return 2;
     const comp = ({ 0x1908: 4, 0x1907: 3, 0x1909: 1, 0x190A: 2, 0x1906: 1, 0x1903: 1, 0x8227: 2 })[fmt] || 4;
@@ -41,7 +47,7 @@
     });
     wrap(p, 'texStorage2D', (gl, [target, levels, ifmt, w, h]) => {
       const tex = cur(gl, target); let bytes = 0;
-      for (let l = 0; l < levels; l++) bytes += Math.max(1, w >> l) * Math.max(1, h >> l) * (BPP[ifmt] || 4);
+      for (let l = 0; l < levels; l++) bytes += levelBytes(ifmt, Math.max(1, w >> l), Math.max(1, h >> l));
       put(tex, 'storage', bytes * (target === 0x8513 ? 6 : 1), w, h, ifmt, 0, '');
     });
     wrap(p, 'texSubImage2D', (gl, a) => { // 補記來源：圖片網址，或畫布／點陣圖類別

@@ -1,0 +1,122 @@
+{
+ "build": "eaglhuang/3klife-play v64 (ae06a0145)",
+ "rows": [
+  {
+   "atlas": [
+    5,
+    70
+   ],
+   "round": 1,
+   "name": "open",
+   "totalMB": 230.6,
+   "peakMB": 230.6,
+   "count": 494,
+   "draws": 169,
+   "maxDraws": 169
+  },
+  {
+   "atlas": [
+    5,
+    70
+   ],
+   "round": 1,
+   "name": "ult_start",
+   "totalMB": 230.6,
+   "peakMB": 230.6,
+   "count": 494,
+   "draws": 169,
+   "maxDraws": 169
+  },
+  {
+   "atlas": [
+    5,
+    70
+   ],
+   "round": 1,
+   "name": "ult_after",
+   "totalMB": 230.6,
+   "peakMB": 230.6,
+   "count": 494,
+   "draws": 169,
+   "maxDraws": 169
+  },
+  {
+   "atlas": [
+    6,
+    86
+   ],
+   "round": 1,
+   "name": "result",
+   "totalMB": 292.8,
+   "peakMB": 292.8,
+   "count": 813,
+   "draws": 236,
+   "maxDraws": 285
+  },
+  {
+   "atlas": [
+    6,
+    86
+   ],
+   "round": 2,
+   "name": "open",
+   "totalMB": 292.2,
+   "peakMB": 293,
+   "count": 676,
+   "draws": 170,
+   "maxDraws": 170
+  },
+  {
+   "atlas": [
+    8,
+    118
+   ],
+   "round": 2,
+   "name": "result",
+   "totalMB": 332.2,
+   "peakMB": 332.2,
+   "count": 829,
+   "draws": 249,
+   "maxDraws": 298
+  },
+  {
+   "atlas": [
+    8,
+    118
+   ],
+   "round": 3,
+   "name": "open",
+   "totalMB": 332.1,
+   "peakMB": 332.7,
+   "count": 696,
+   "draws": 171,
+   "maxDraws": 171
+  },
+  {
+   "atlas": [
+    8,
+    118
+   ],
+   "round": 3,
+   "name": "result",
+   "totalMB": 349.1,
+   "peakMB": 363.2,
+   "count": 837,
+   "draws": 262,
+   "maxDraws": 313
+  },
+  {
+   "atlas": [
+    8,
+    118
+   ],
+   "round": 4,
+   "name": "after",
+   "totalMB": 348.9,
+   "peakMB": 363.2,
+   "count": 703,
+   "draws": 181,
+   "maxDraws": 181
+  }
+ ]
+}
