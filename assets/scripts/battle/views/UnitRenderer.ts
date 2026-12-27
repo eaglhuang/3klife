@@ -35,6 +35,7 @@ import {
   MeshRenderer,
   Node,
   Sprite,
+  SpriteFrame,
   primitives,
   isValid,
   tween,
@@ -298,6 +299,45 @@ const GENERAL_NAME_FONT = 24;
 
 /** 名牌旁精力能量環半徑（PROG-2-1853） */
 const VITALITY_RING_RADIUS = 24;
+
+/** 精力環圖集版的子節點名稱（與 Graphics 退路互斥，同一時間只畫一種） */
+const VITALITY_SPRITE_NAMES = ["VitalityRim", "VitalityDisc", "VitalityTrack", "VitalityArc"] as const;
+
+/** 精力環用圖集白色圖染色：金邊圓、深底圓、軌道環、進度弧（Sprite FILLED RADIAL）；圖沒載到回 false，呼叫端改畫 Graphics */
+function paintVitalityRingSprites(ringNode: Node, ratio: number, arcColor: Color): boolean {
+  const discF = peekBattleBoxFrame(BATTLE_DISC_FRAME);
+  const ringF = peekBattleBoxFrame(BATTLE_RING_FRAME);
+  if (!discF || !ringF) {
+    for (const name of VITALITY_SPRITE_NAMES) { const n = ringNode.getChildByName(name); if (n) n.active = false; }
+    return false;
+  }
+  const put = (name: string, frame: SpriteFrame, size: number, color: Color, index: number): Sprite => {
+    let node = ringNode.getChildByName(name);
+    if (!node) { node = new Node(name); node.layer = ringNode.layer; ringNode.insertChild(node, index); }
+    node.active = true;
+    node.setPosition(0, 0, 0);
+    const tf = node.getComponent(UITransform) ?? node.addComponent(UITransform);
+    tf.setContentSize(size, size);
+    const sp = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+    sp.sizeMode = Sprite.SizeMode.CUSTOM;
+    sp.spriteFrame = frame;
+    sp.color = color;
+    return sp;
+  };
+  const R = VITALITY_RING_RADIUS;
+  put("VitalityRim", discF, (R + 6) * 2, BADGE_RING, 0);
+  put("VitalityDisc", discF, (R + 5) * 2, BADGE_FILL, 1);
+  const track = put("VitalityTrack", ringF, R * 2 + 6, new Color(70, 70, 70, 220), 2);
+  track.type = Sprite.Type.SIMPLE;
+  const arc = put("VitalityArc", ringF, R * 2 + 6, arcColor, 3);
+  arc.type = Sprite.Type.FILLED;
+  arc.fillType = Sprite.FillType.RADIAL;
+  arc.fillStart = 0;
+  arc.fillClockwise = true;
+  arc.fillRange = Math.max(0, Math.min(1, ratio));
+  arc.node.active = ratio > 0;
+  return true;
+}
 /** 命中點／特效瞄準的身體中心高度（畫面像素）：單位站位點在腳底，特效要打在身體上。 */
 const HIT_BODY_Y = 26;
 /** 奧義震飛：往後退的距離、拋高（單位高度倍數）、上升與落下秒數 */
@@ -3301,7 +3341,7 @@ export class UnitRenderer extends Component {
 
   /**
    * 部隊頭頂 HUD（PROG-2-10266）：[兵種圓章] 兵數 單行，無底板。沿用 BadgeBatchLayers 三層（圓章底／剪影／字），
-   * 兵種剪影與圓章同在 battle_badge_atlas，數字走 BITMAP 點陣快取。攻擊值與兵種名稱不顯示
+   * 兵種剪影與圓章同在戰場圖集（battle_badge_*），數字走 BITMAP 點陣快取。攻擊值與兵種名稱不顯示
    * （節點放在停用的 Unused 下，updateUnitView 照常寫字不報錯），兵種名稱改由點選資訊面板顯示。
    */
   private buildUnitHud(rootNode: Node, troopType: TroopType, faction: Faction, layers: BadgeBatchLayers | null, scale: number): BadgeView {
@@ -3394,6 +3434,14 @@ export class UnitRenderer extends Component {
   private drawVitalityRing(view: GeneralView, ring: VitalityRingView): void {
     const g = view.vitalityRing;
     const [r, gr, b] = ring.color;
+    // 圖集白色圓盤／圓環染色（PROG-2-battle-ui-atlas）：圖沒載到就留在 Graphics 退路
+    const painted = paintVitalityRingSprites(g.node, ring.ratio, new Color(r, gr, b, 255));
+    g.enabled = !painted;
+    if (painted) {
+      view.vitalityText.string = ring.text;
+      view.vitalityText.color = ring.band === "exhausted" ? new Color(170, 170, 170, 255) : new Color(r, gr, b, 255);
+      return;
+    }
     g.clear();
     g.fillColor = BADGE_FILL;
     g.circle(0, 0, VITALITY_RING_RADIUS + 5);
