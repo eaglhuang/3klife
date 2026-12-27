@@ -203,14 +203,14 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         assert.equals(0, session.pendingSeasonStories().length);
     }));
 
-    suite.test('夜襲每輸一次寨血 +30、最多 150；不加存檔欄位，讀檔後照算', () => withFlag(true, async () => {
+    suite.test('夜襲每輸一次寨血 +60、最多 150；不加存檔欄位，讀檔後照算', () => withFlag(true, async () => {
         const session = await newGame();
         await at(session, 1, 4);
         const raid = stages().find((s) => s.id === RAID)! as any;
         const yellow = stages().find((s) => s.id === YELLOW)! as any;
         const hp = (): number => session.stageProtectionFor<any>(raid)!.playerFortressHp;
         assert.equals(90, hp());
-        for (const want of [120, 150, 150]) {
+        for (const want of [150, 150, 150]) {
             await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: RAID });
             assert.equals(want, hp());
         }
