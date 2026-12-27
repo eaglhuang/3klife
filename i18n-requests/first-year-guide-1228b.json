@@ -1,0 +1,19 @@
+{
+  "task": "1228-b 第一年畫面指引",
+  "requests": [
+    {
+      "key": "year1.goal.first_talk.no_child",
+      "zhTW": "先結親生個孩子，再回來陪孩子",
+      "screen": "大廳首年目標卡",
+      "maxWidth": 18,
+      "note": "第 5 步但還沒有孩子，前往鈕改開結親"
+    },
+    {
+      "key": "year1.goal.top3_sprint.how",
+      "zhTW": "推進到年底就會結算",
+      "screen": "大廳首年目標卡",
+      "maxWidth": 10,
+      "note": "接在第 6 步目標後面，逗號連接"
+    }
+  ]
+}

@@ -2279,5 +2279,11 @@
   "life.week.common.again": "Again",
   "life.week.common.recap": "Week",
   "life.week.common.yesterday": "Y'day",
-  "life.week.common.before": "2d ago"
+  "life.week.common.before": "2d ago",
+  "life.pancake.stall": "Chen's Flatbread",
+  "life.pancake.offer": "Fresh sesame flatbread, and it smells wonderful.",
+  "life.pancake.after": "All full. Time to rest in your own little yard.",
+  "life.pancake.eat": "Eat Flatbread",
+  "life.pancake.home": "Rest at Home",
+  "life.pancake.rested": "You rested at home and settled in."
 }

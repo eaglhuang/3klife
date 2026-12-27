@@ -859,6 +859,8 @@
     "ui.journal.season_stamp",
     "ui.officer.tier_4.title",
     "ui.season.night",
-    "ui.lobby.officer.faction_line"
+    "ui.lobby.officer.faction_line",
+    "story.first_year.zumao.name",
+    "year1.first.raid.name"
   ]
 }

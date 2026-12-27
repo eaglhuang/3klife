@@ -1,3 +1,4 @@
 {
-  "battle.log.defeat_tally": "Foe beaten! Got tally \"{0}\""
+  "battle.log.defeat_tally": "Foe beaten! Got tally \"{0}\"",
+  "battle.log.neighbor_food": "The neighbors brought their stored grain"
 }

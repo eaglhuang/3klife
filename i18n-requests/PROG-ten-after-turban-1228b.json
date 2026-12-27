@@ -1,0 +1,26 @@
+{
+  "task": "ten-after-turban-1228b",
+  "requests": [
+    {
+      "key": "story.first_year.ami_ten.arrive",
+      "zhTW": "劇情文字待寫",
+      "screen": "第一年打贏黃巾後，阿米登場送名帖",
+      "note": "劇情台詞留位，請劇本撰寫；阿米跌倒、名帖灑地",
+      "maxWidth": 30
+    },
+    {
+      "key": "story.first_year.ami_ten.open",
+      "zhTW": "劇情文字待寫",
+      "screen": "逐封打開十封名帖之前",
+      "note": "劇情台詞留位，請劇本撰寫",
+      "maxWidth": 30
+    },
+    {
+      "key": "story.first_year.ami_ten.done",
+      "zhTW": "劇情文字待寫",
+      "screen": "十封名帖看完或略過之後",
+      "note": "劇情台詞留位，請劇本撰寫",
+      "maxWidth": 30
+    }
+  ]
+}

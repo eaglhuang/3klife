@@ -208,5 +208,8 @@
   "battle.duel.call.refuse": "No",
   "battle.duel.call.accept": "Yes",
   "battle.duel.call.decline_cost": "Morale -{0}",
-  "battle.duel.call.banner": "{0} calls!"
+  "battle.duel.call.banner": "{0} calls!",
+  "battle.hud.hold_until": "Hold to turn {0}",
+  "battle.toast.deploy_back_row_only": "Back row only",
+  "battle.encounter.name.yellow_turban_outskirts": "Turban Outskirts"
 }

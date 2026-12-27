@@ -208,5 +208,8 @@
   "battle.duel.call.refuse": "拒否",
   "battle.duel.call.accept": "応戦",
   "battle.duel.call.decline_cost": "士気-{0}",
-  "battle.duel.call.banner": "{0}の挑戦！"
+  "battle.duel.call.banner": "{0}の挑戦！",
+  "battle.hud.hold_until": "{0}ターンまで死守",
+  "battle.toast.deploy_back_row_only": "最後列にのみ配置可",
+  "battle.encounter.name.yellow_turban_outskirts": "黄巾の城外"
 }

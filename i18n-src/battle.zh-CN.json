@@ -208,5 +208,8 @@
   "battle.duel.call.refuse": "拒绝",
   "battle.duel.call.accept": "应战",
   "battle.duel.call.decline_cost": "士气 -{0}",
-  "battle.duel.call.banner": "{0}叫阵！"
+  "battle.duel.call.banner": "{0}叫阵！",
+  "battle.hud.hold_until": "守到第 {0} 回合",
+  "battle.toast.deploy_back_row_only": "只能放在底线",
+  "battle.encounter.name.yellow_turban_outskirts": "黄巾城郊"
 }

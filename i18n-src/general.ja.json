@@ -245,5 +245,20 @@
   "ui.tally.slot.yes": "✓ 決定",
   "ui.tally.slot.no": "✕ やめる",
   "ui.tally.slot.failed": "変更なし。もう一度",
-  "ui.tally.slot.loyalty": "忠誠 {0}→{1}"
+  "ui.tally.slot.loyalty": "忠誠 {0}→{1}",
+  "ui.adult.household_wine": "当主は18歳未満。お酒は禁止。",
+  "ui.adult.guest_wine": "相手は18歳未満。飲酒不可。",
+  "ui.adult.household_breed": "当主は18歳未満で、子はまだ持てない",
+  "ui.guide.unmet_name": "助っ人",
+  "ui.onboarding.first_year.text": "春と夏は町に腰を据えよう。",
+  "ui.onboarding.first_year.action": "右下の「街へ出る」で大通りへ。仕事を探して6人の少年と出会い、次の季節は働いて技を磨こう。黄巾は秋に来る。",
+  "ui.onboarding.first_year.label": "街へ出る",
+  "ui.marriage.household_unset": "まだ縁談はできません。",
+  "ui.academy.first_year.youth_visit": "{0}が訪ねてきた。学府に入りたいそうだ。",
+  "ui.academy.first_year.youth_visit_go": "学府へ",
+  "ui.academy.first_year.youth_visit_later": "また後で",
+  "ui.season_digest.toast_report": "今季の戦報は「季報箱」へ。急がなくて大丈夫。",
+  "ui.season_digest.toast_report_mission": "今季の戦報と任務報告は「季報箱」へ。急がなくて大丈夫。",
+  "ui.hub.nurture.academy_next_year": "来年の春に開放",
+  "ui.hub.nurture.academy_next_year_line": "来年の春にね！"
 }

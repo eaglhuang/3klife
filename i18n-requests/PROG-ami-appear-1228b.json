@@ -1,0 +1,12 @@
+{
+  "task": "PROG-ami-appear-1228b",
+  "requests": [
+    {
+      "key": "ui.guide.unmet_name",
+      "zhTW": "幫手",
+      "screen": "阿米登場前代替引導官名字（提示、導覽框、結算小教學、頒獎與年終頁、委任提示）",
+      "maxWidth": 60,
+      "note": "無名稱呼，不是人名；會接「{名}：…」「交給{名}」「由{名}部署」。en 建議 Helper"
+    }
+  ]
+}

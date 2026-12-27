@@ -1,0 +1,96 @@
+{
+  "task": "PROG-first-year-spring-1228b",
+  "requests": [
+    {
+      "key": "year1.first.learn.name",
+      "zhTW": "學一門手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.learn.action",
+      "zhTW": "出去逛逛，到店裡學一次手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.learn.toast",
+      "zhTW": "學到手了！街坊看你的眼神不一樣了。",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.work.name",
+      "zhTW": "打工練手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.work.action",
+      "zhTW": "換季後到店裡打工，練一項手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.work.toast",
+      "zhTW": "幫上忙了！街坊記住你這張臉了。",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.defend.name",
+      "zhTW": "守住城外",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.defend.wait",
+      "zhTW": "秋天黃巾會來，先在街坊站穩腳步",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.defend.action",
+      "zhTW": "黃巾來了，打贏城外這一仗",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "year1.first.defend.toast",
+      "zhTW": "守住了！街坊大娘的菜籃保住了。",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現；不可提「出征」"
+    },
+    {
+      "key": "ui.onboarding.first_year.text",
+      "zhTW": "春夏先在街坊住下來。",
+      "screen": "開場引導卡（第一年新流程）",
+      "maxWidth": 16,
+      "note": "指向大廳右下「出去逛逛」鈕"
+    },
+    {
+      "key": "ui.onboarding.first_year.action",
+      "zhTW": "右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。",
+      "screen": "開場引導卡（第一年新流程）",
+      "maxWidth": 60,
+      "note": "指向大廳右下「出去逛逛」鈕"
+    },
+    {
+      "key": "ui.onboarding.first_year.label",
+      "zhTW": "出去逛逛",
+      "screen": "開場引導卡（第一年新流程）",
+      "maxWidth": 6,
+      "note": "指向大廳右下「出去逛逛」鈕"
+    }
+  ]
+}

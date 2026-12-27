@@ -245,5 +245,20 @@
   "ui.tally.slot.yes": "✓ 確認",
   "ui.tally.slot.no": "✕ 取消",
   "ui.tally.slot.failed": "沒有變更，請再試一次",
-  "ui.tally.slot.loyalty": "忠誠 {0} → {1}"
+  "ui.tally.slot.loyalty": "忠誠 {0} → {1}",
+  "ui.adult.household_wine": "當家未滿 18 歲，不能碰酒。",
+  "ui.adult.guest_wine": "對方未滿 18 歲，不能喝酒。",
+  "ui.adult.household_breed": "當家未滿 18 歲，還不能結緣生子",
+  "ui.guide.unmet_name": "幫手",
+  "ui.onboarding.first_year.text": "春夏先在街坊住下來。",
+  "ui.onboarding.first_year.action": "右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。",
+  "ui.onboarding.first_year.label": "出去逛逛",
+  "ui.marriage.household_unset": "現在還不能談婚事。",
+  "ui.academy.first_year.youth_visit": "{0}主動來找你，想進學府。",
+  "ui.academy.first_year.youth_visit_go": "去學府",
+  "ui.academy.first_year.youth_visit_later": "晚點再說",
+  "ui.season_digest.toast_report": "本季戰報收在「季報信箱」了，不急著看。",
+  "ui.season_digest.toast_report_mission": "本季戰報和任務回報收在「季報信箱」了，不急著看。",
+  "ui.hub.nurture.academy_next_year": "明年春天開放",
+  "ui.hub.nurture.academy_next_year_line": "明年春天見！"
 }

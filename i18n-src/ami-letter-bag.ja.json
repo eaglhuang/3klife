@@ -1,0 +1,8 @@
+{
+  "ui.ami_bag.title_first": "名刺が散らばった",
+  "ui.ami_bag.hint_first": "阿米が転んで名刺が散らばった。一通ずつ開いてみよう。",
+  "ui.ami_bag.done": "すべて開いた",
+  "ui.ami_bag.sealed": "封のまま",
+  "ui.ami_bag.skip": "スキップ",
+  "ui.ami_bag.see": "結果を見る"
+}

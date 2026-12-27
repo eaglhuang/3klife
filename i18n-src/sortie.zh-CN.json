@@ -185,5 +185,11 @@
   "battle.explain.power.free_tactic": "多放 {0} 次战法",
   "battle.explain.power.volley": "多射一轮",
   "battle.explain.power.heal_each": "每回合回 {0}%",
-  "battle.explain.power.lure": "{0}% 几率倒戈"
+  "battle.explain.power.lure": "{0}% 几率倒戈",
+  "sortie.block.needsAcademy": "学府未结业",
+  "sortie.block.needsAcademy.fix": "满 15 岁、念完学府后可出战",
+  "sortie.firstYear.martialLead": "这一战只能由武力型少年带队",
+  "sortie.firstYear.noOne": "目前没有人能出战",
+  "sortie.block.underage": "未满 {0} 岁",
+  "sortie.block.underage.fix": "满 {0} 岁才能出战"
 }

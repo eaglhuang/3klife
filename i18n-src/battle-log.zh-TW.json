@@ -1,3 +1,4 @@
 {
-  "battle.log.defeat_tally": "擊敗敵將，繳得虎符「{0}」"
+  "battle.log.defeat_tally": "擊敗敵將，繳得虎符「{0}」",
+  "battle.log.neighbor_food": "街坊把存糧搬來了"
 }

@@ -1,0 +1,54 @@
+{
+  "task": "first-year-moments-1228b",
+  "requests": [
+    {
+      "key": "year1.moment.spring.title",
+      "zhTW": "春天過去了",
+      "screen": "第一年當下卡",
+      "maxWidth": 10,
+      "note": "只在第一年改造流程"
+    },
+    {
+      "key": "year1.moment.spring.body",
+      "zhTW": "街坊認得你這張臉了。\n獲得稱號「街坊熟臉孔」\n銀兩 +20",
+      "screen": "第一年當下卡",
+      "maxWidth": 32,
+      "note": "只在第一年改造流程；三行，每行不超過 16"
+    },
+    {
+      "key": "year1.moment.turban.title",
+      "zhTW": "城外守住了",
+      "screen": "第一年當下卡",
+      "maxWidth": 10,
+      "note": "只在第一年改造流程"
+    },
+    {
+      "key": "year1.moment.turban.body",
+      "zhTW": "街坊們圍上來道謝。\n獲得稱號「護城鄰里」\n名聲 +20　銀兩 +25",
+      "screen": "第一年當下卡",
+      "maxWidth": 32,
+      "note": "只在第一年改造流程；三行，每行不超過 16"
+    },
+    {
+      "key": "year1.moment.year_end.title",
+      "zhTW": "歲末盤點",
+      "screen": "第一年當下卡",
+      "maxWidth": 10,
+      "note": "只在第一年改造流程"
+    },
+    {
+      "key": "year1.moment.year_end.body",
+      "zhTW": "這一年辛苦了。\n歲末銀 +20\n紅封 +50",
+      "screen": "第一年當下卡",
+      "maxWidth": 32,
+      "note": "只在第一年改造流程；三行，每行不超過 16"
+    },
+    {
+      "key": "year1.moment.ok",
+      "zhTW": "收下",
+      "screen": "第一年當下卡",
+      "maxWidth": 4,
+      "note": "只在第一年改造流程"
+    }
+  ]
+}

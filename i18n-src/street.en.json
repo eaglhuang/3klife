@@ -73,5 +73,9 @@
   "life.week.opening_roommates_02.end.warm_roommates.title": "Almost Like Family",
   "life.week.common.drink_invite.she": "Drink?",
   "life.week.common.go_along.she": "Go with",
-  "life.week.common.drink_pull.she": "Drag her"
+  "life.week.common.drink_pull.she": "Drag her",
+  "story.first_year_meet.title": "Street Meeting",
+  "story.first_year_meet.ok": "Nice to meet you",
+  "story.first_year_meet.note": "Rapport +{0}",
+  "story.first_year_meet.fallback": "Glad to meet you. Be kind."
 }
