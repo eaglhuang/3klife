@@ -2997,6 +2997,30 @@ export class BattleController {
   }
 
   /**
+   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種付得起（或保底券可用）。
+   * 結束回合的部署閘門用：沒兵又派不出兵時不應把玩家卡死。
+   */
+  public canAnyPlayerDeployNow(): boolean {
+    if (!this.flowStateMachine.canDeployTroop()) return false;
+    if (!this.turnManager.canDeployPlayer()) return false;
+    if (this.orderRefusedThisTurn) return false;
+    let freeLane = false;
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) { freeLane = true; break; }
+    }
+    if (!freeLane) return false;
+    if (!this.sortie) return true;
+    this.syncSortieWithField();
+    if (this.defenseGuardCharge > 0) return true;
+    return DEPLOY_SUGGESTION_CANDIDATES.some((troopType) => checkDeploy(this.sortie!, { troopType }).ok);
+  }
+
+  /** 結束回合閘門：現在還能派兵、或主將出得了陣，任一成立就不算「卡死」，閘門照舊擋住要求先出兵 */
+  public canStillPlayerAct(): boolean {
+    return this.canAnyPlayerDeployNow() || this.generalDuelBlockReason() === null;
+  }
+
+  /**
    * 開始武將出陣流程：進入等待玩家選擇棋盤空格的狀態。
    * @returns "ok" | "already-deployed" | "front-blocked" | "general-dead"
    */
