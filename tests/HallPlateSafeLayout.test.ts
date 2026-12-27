@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { guardPlateLayout, isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
+import { readingViewHeight } from '../assets/scripts/ui/reading/ReadingPageModel';
 
 interface Item { name: string; active: boolean; width: number; x: number }
 
@@ -78,6 +79,23 @@ export function createHallPlateSafeLayoutSuite(): TestSuite {
         assert.equals(0, children[1].x);
         run(layout as unknown as ReturnType<typeof horizontal>);
         assert.isTrue(layout.enabled, '守得住就不停用版面');
+    });
+
+    suite.test('凍結的頂列連續重排 5 次，資源列右緣不變', () => {
+        const children = [item('MaterialPlate', 1031), item('div_4', 640), item('div_11', 1020)];
+        children[2].x = 844;
+        const layout = { ...horizontal(0, children), enabled: false, node: { children, __ucufLayoutFrozen: true } };
+        const right = (): number => children[2].x + children[2].width;
+        const before = right();
+        for (let i = 0; i < 5; i++) run(layout as unknown as ReturnType<typeof horizontal>);
+        assert.equals(before, right());
+    });
+
+    suite.test('日報欄位只露出整列，名稱不切半', () => {
+        assert.equals(200, readingViewHeight([100, 100, 100], 250));
+        assert.equals(250, readingViewHeight([100, 100], 250));
+        assert.equals(80, readingViewHeight([100], 80));
+        assert.contains(read('assets/scripts/ui/reading/ReadingPage.ts'), 'readingViewHeight(column.rows');
     });
 
     suite.test('沒有底板的版面照舊，不停用', () => {
