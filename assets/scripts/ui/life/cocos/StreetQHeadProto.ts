@@ -102,6 +102,7 @@ import { LIFE_DUO_LINES_ZH } from './LifeDuoLinesZh';
 import type { DuoLine } from '../LifeDuoLines';
 import type { AutoActorView, AutoInteractKind, AutoLineProvider, AutoRun, DuoLineProvider } from '../StreetAutoInteractModel';
 import { isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 
 const { ccclass } = _decorator;
 
