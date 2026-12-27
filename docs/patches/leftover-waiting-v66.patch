@@ -1,0 +1,121 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c74b076a5..9a8ae32dc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5445,4 +5445,5 @@ export class GameSession implements AcademyRecordPort {
+         setSavedWorldCities(null);
+         publishWorldTable(null);
++        this._rivalNotices = [];
+         this._clock = new GameClock();
+         this._deck = [];
+@@ -12855,4 +12856,5 @@ export class GameSession implements AcademyRecordPort {
+         this._settling = null;
+         this._unknownSaveFields = unknownSaveFields(snapshot);
++        this._rivalNotices = [];
+         const savedAtMs = Date.parse(snapshot.savedAt);
+         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b235e0d54..f30916dd1 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -10050,6 +10050,5 @@ export class LobbyScene extends Component {
+         if (!this._waitingOpen(noteId)) {
+             // 事情已辦完或過期：待辦清掉，不留一則按了沒反應的「去看看」
+-            services().session.dismissSeasonDigest(noteId);
+-            this._mindPanel?.refresh();
++            this._dropWaiting(noteId);
+             return;
+         }
+@@ -10060,9 +10059,28 @@ export class LobbyScene extends Component {
+             case 'daughter': this._openDaughterRoutePopupIfPending(); break;
+             case 'lineage': this._syncLineagePopup(); break;
+-            case 'childGrowth': void this._childGrowthPopup?.open(); break;
++            case 'childGrowth': void this._openWaitingGrowth(noteId); break;
+             case 'jealousy': this._maybeTriggerJealousy(); break;
+         }
+     }
+ 
++    private _dropWaiting(noteId: string): void {
++        const session = services().session;
++        session.dismissSeasonDigest(noteId);
++        this._mindPanel?.refresh();
++        void session.save().catch(() => undefined);
++    }
++
++    /** 孩子小事：有沒有待決要問過才知道；已經沒有就清掉待辦，不留按了沒反應的「去看看」 */
++    private async _openWaitingGrowth(noteId: string): Promise<void> {
++        const popup = this._childGrowthPopup;
++        if (!popup?.host) return;
++        try {
++            if (await popup.hasPending()) await popup.open();
++            else this._dropWaiting(noteId);
++        } catch {
++            // 查詢失敗：待辦留著，下次再按
++        }
++    }
++
+     private _endSeasonPopupQueue(): void {
+         this._seasonPopupQueue = null;
+diff --git a/tests/LeftoverWaiting.test.ts b/tests/LeftoverWaiting.test.ts
+new file mode 100644
+index 000000000..f2cc65f05
+--- /dev/null
++++ b/tests/LeftoverWaiting.test.ts
+@@ -0,0 +1,57 @@
++/** 換檔不留上一檔的他國通知；信箱待辦清掉要存檔；孩子小事的「去看看」不能按了沒反應 */
++import { assert, TestSuite } from './TestRunner';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
++
++async function press(noteId: string, popup: unknown): Promise<string> {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const log: string[] = [];
++    const session = { dismissSeasonDigest: () => log.push('dismiss'), save: async () => { log.push('save'); }, pendingLineageMilestone: null };
++    const scene = Object.create(LobbyScene.prototype);
++    Object.assign(scene, { _childGrowthPopup: popup, _mindPanel: { refresh: () => log.push('refresh') } });
++    const original = ServiceLoader.getInstance;
++    ServiceLoader.getInstance = (() => ({ session })) as never;
++    try { scene._openWaiting(noteId); await tick(); await tick(); } finally { ServiceLoader.getInstance = original; }
++    return log.join(',');
++}
++
++export function createLeftoverWaitingSuite(): TestSuite {
++    const suite = new TestSuite('LeftoverWaiting（換檔通知與信箱待辦）');
++
++    suite.test('開新局清掉上一檔的他國通知', () => {
++        const s: any = new GameSession();
++        s._rivalNotices = ['上一檔的通知'];
++        s.startNewGame(1);
++        assert.equals(0, s.consumeRivalNotices().length);
++    });
++
++    suite.test('讀另一份存檔清掉上一檔的他國通知', async () => {
++        const other: any = new GameSession();
++        other.startNewGame(2);
++        const s: any = new GameSession();
++        s._rivalNotices = ['上一檔的通知'];
++        await s.applySnapshot(other.createSnapshot(new Date(0)));
++        assert.equals(0, s.consumeRivalNotices().length);
++        s.startNewGame(3); // 收掉讀檔發布的全域城主表
++    });
++
++    suite.test('過期待辦清掉後要存檔', async () => {
++        assert.equals('dismiss,refresh,save', await press('waiting-lineage-5', null));
++    });
++
++    suite.test('孩子小事已經沒有待決：按去看看就清掉待辦並存檔', async () => {
++        const popup = { hasPending: async () => false, open: async () => false, host: {} };
++        assert.equals('dismiss,refresh,save', await press('waiting-childGrowth-5', popup));
++    });
++
++    suite.test('孩子小事還有待決：開窗、待辦保留', async () => {
++        let opened = 0;
++        const popup = { hasPending: async () => true, open: async () => { opened++; return true; }, host: {} };
++        assert.equals('', await press('waiting-childGrowth-5', popup));
++        assert.equals(1, opened);
++    });
++
++    return suite;
++}
