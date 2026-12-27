@@ -40,9 +40,12 @@ const byteLength = (text: string): number => new TextEncoder().encode(text).leng
  * 存檔裡缺席時要保留伺服器那份的固定分片（PROG-2-12712；總PM 12/26 15:20）。
  * 用在「新版才有」的整塊資料（例如之後的天下征戰城池區塊）：舊版客戶端不認得、存檔時會整塊漏掉，
  * 伺服器若照舊刪掉，玩家打下的城就沒了。前提：新版客戶端一定會寫出這一塊（沒資料也寫空的），
- * 所以「缺席」只代表舊版。目前是空的，那一塊定案、加進 B_FIXED_SLICES 時一起加進這裡。
+ * 所以「缺席」只代表舊版。
+ * PROG-2-12713：放天下存檔七片（總PM 12/27 13:30 接受）。rivals 舊版也會寫，不放。
  */
-export const KEEP_WHEN_ABSENT: readonly string[] = Object.freeze([]);
+export const KEEP_WHEN_ABSENT: readonly string[] = Object.freeze([
+    'world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year',
+]);
 
 export class SqlBStateStore {
     constructor(private readonly sql: SqlLike) {}

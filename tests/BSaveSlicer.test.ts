@@ -71,6 +71,27 @@ export function createBSaveSlicerSuite(): TestSuite {
         assert.equals('mirror', bSliceOwnership('roster:anyone'));
     });
 
+    suite.test('天下存檔：七個新欄位各自一片，rivals 也一片；全部 mirror（PROG-2-12713）', () => {
+        const want: Record<string, string[]> = {
+            world_cities: ['worldCities'], world_wars: ['worldWars'], world_pacts: ['worldPacts'],
+            world_lord_plans: ['worldLordPlans'], world_officers: ['worldOfficers'], world_rulers: ['worldRulers'],
+            academy_year: ['pendingAcademyYearSeasons'], rivals: ['rivals'],
+        };
+        for (const [key, fields] of Object.entries(want)) {
+            same(fields, B_FIXED_SLICES[key], key);
+            assert.equals('mirror', bSliceOwnership(key), key);
+        }
+        const snap = { ...sample(), worldCities: { c1: { ownerId: 'player', garrison: 10 } }, worldWars: [], pendingAcademyYearSeasons: 0, rivals: [{ id: 'cao' }] };
+        const { slices } = splitBSave(snap);
+        same({ worldCities: snap.worldCities }, slices.find((x) => x.key === 'world_cities')?.data);
+        same({ worldWars: [] }, slices.find((x) => x.key === 'world_wars')?.data, '空陣列也要切出來');
+        same({ pendingAcademyYearSeasons: 0 }, slices.find((x) => x.key === 'academy_year')?.data, '0 也要切出來');
+        const { worldCities: _c, rivals: _r, ...base } = snap;
+        const merged = mergeBSave(base, slices);
+        same(snap.worldCities, merged.worldCities);
+        same(snap.rivals, merged.rivals);
+    });
+
     suite.test('TC-SRV-BSAVE-02：split 後 merge 回到原快照', () => {
         const snap = sample();
         const merged = mergeBSave(snap, splitBSave(snap).slices);
