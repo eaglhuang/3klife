@@ -1,0 +1,148 @@
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 91ffa6cdf..0b80ab099 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -61,3 +61,4 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+         },
+-        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
++        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
++            nextAction: autumn ? 'letters' : undefined, ...keys('letters') },
+         {
+diff --git a/assets/scripts/ui/core/AmiLetterDeferred.ts b/assets/scripts/ui/core/AmiLetterDeferred.ts
+new file mode 100644
+index 000000000..f9a9c38d6
+--- /dev/null
++++ b/assets/scripts/ui/core/AmiLetterDeferred.ts
+@@ -0,0 +1,24 @@
++/**
++ * AmiLetterDeferred — 阿米名帖被彈窗名額擠掉時，記到玩家下次回大廳再補（純邏輯）。
++ * 「回大廳」＝被擠掉之後開過別的整頁、又關掉。
++ */
++export class AmiLetterDeferred {
++    private _state: 'none' | 'waiting' | 'left' = 'none';
++
++    /** 名額滿了、這次沒開 */
++    defer(): void {
++        if (this._state === 'none') this._state = 'waiting';
++    }
++
++    /** 大廳被別的整頁蓋住 */
++    leftHall(): void {
++        if (this._state === 'waiting') this._state = 'left';
++    }
++
++    /** 回到大廳：該補就回 true（只回一次） */
++    takeOnReturn(): boolean {
++        if (this._state !== 'left') return false;
++        this._state = 'none';
++        return true;
++    }
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0198a8cd1..c23973879 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -498,2 +498,3 @@ import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
+ import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
++import { AmiLetterDeferred } from '../core/AmiLetterDeferred';
+ import { firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
+@@ -4329,2 +4330,5 @@ export class LobbyScene extends Component {
+         this._holdLobbyNews(holdsLobbyPopups(children));
++        // 名帖被彈窗上限擠掉的：開過整頁、回到大廳時補（一般彈窗開關不算，免得繞過上限）
++        if (open) this._amiDeferred.leftHall();
++        else if (this._amiDeferred.takeOnReturn()) this._showAmiTenLettersNow();
+     }
+@@ -5090,2 +5094,3 @@ export class LobbyScene extends Component {
+             advanceSeason: () => { void scene._onClickAdvanceSeason(); },
++            showAmiLetters: () => scene._showAmiTenLettersNow(),
+             bringNodeToFront: (node) => scene._bringNodeToFront(node),
+@@ -7307,2 +7312,10 @@ export class LobbyScene extends Component {
+ 
++    private readonly _amiDeferred = new AmiLetterDeferred();
++
++    /** 玩家自己要看、或欠著的名帖該補了：不受彈窗名額限制 */
++    private _showAmiTenLettersNow(): void {
++        lobbyPopupBudget.force('amiLetters');
++        this._offerAmiTenLetters();
++    }
++
+     /** 打贏黃巾後阿米灑十封名帖（抽取與入冊在 GameSession；接口沒接上時什麼都不做） */
+@@ -7315,3 +7328,3 @@ export class LobbyScene extends Component {
+         if (services().session.victoryEpiphanyDue) lobbyPopupBudget.force('epiphany');
+-        if (!lobbyPopupBudget.take('amiLetters')) return;
++        if (!lobbyPopupBudget.take('amiLetters')) { this._amiDeferred.defer(); return; }
+         this._eventModals.amiTenLetters(amiTenLettersJob(
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 7a335eedf..959602126 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -62,2 +62,4 @@ export interface LobbySeasonPanelsContext {
+     advanceSeason(): void;
++    /** 打開還沒看的阿米名帖 */
++    showAmiLetters(): void;
+     bringNodeToFront(node: Node): void;
+@@ -270,2 +272,6 @@ export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
+     }
++    if ((action as string) === 'letters') {
++        ctx.showAmiLetters();
++        return;
++    }
+     const session = services().session;
+diff --git a/tests/AmiLetterDeferred.test.ts b/tests/AmiLetterDeferred.test.ts
+new file mode 100644
+index 000000000..a65ec5c32
+--- /dev/null
++++ b/tests/AmiLetterDeferred.test.ts
+@@ -0,0 +1,52 @@
++/**
++ * AmiLetterDeferred.test.ts — 名帖被彈窗上限擠掉後回大廳補出；目標鈕開名帖
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
++import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { AmiLetterDeferred } from '../assets/scripts/ui/core/AmiLetterDeferred';
++
++export function createAmiLetterDeferredSuite(): TestSuite {
++    const suite = new TestSuite('AmiLetterDeferred');
++
++    suite.test('沒被擠掉：回大廳不補', () => {
++        const d = new AmiLetterDeferred();
++        d.leftHall();
++        assert.isFalse(d.takeOnReturn());
++    });
++
++    suite.test('被擠掉：離開大廳再回來補一次，不重複', () => {
++        const d = new AmiLetterDeferred();
++        d.defer();
++        assert.isFalse(d.takeOnReturn(), '還沒離開大廳不能馬上又跳');
++        d.leftHall();
++        d.leftHall();
++        assert.isTrue(d.takeOnReturn());
++        d.leftHall();
++        assert.isFalse(d.takeOnReturn());
++    });
++
++    suite.test('接線：掛在整頁開關的同步上', () => {
++        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        const sync = scene.slice(scene.indexOf('private _syncSubpage('), scene.indexOf('private _suppressLobbyOverlays('));
++        assert.contains(sync, 'if (open) this._amiDeferred.leftHall();');
++        assert.contains(sync, 'this._amiDeferred.takeOnReturn()) this._showAmiTenLettersNow();');
++        assert.contains(scene, "if (!lobbyPopupBudget.take('amiLetters')) { this._amiDeferred.defer(); return; }");
++    });
++
++    suite.test('目標鈕：秋、冬都開名帖，不是轉蛋', () => {
++        const goal = (season: number) => firstYearGoalTable(getYear1GoalTable(), season).goals.find((g) => g.trigger.type === 'ami-letters')!;
++        assert.equals(undefined, goal(2).nextAction);
++        assert.equals('letters', goal(3).nextAction);
++        assert.equals('letters', goal(4).nextAction);
++        let opened = 0;
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const panels = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
++        panels.runYear1GoalsNext({ year1Goals: { getView: () => ({ nextAction: 'letters' }) }, showAmiLetters: () => { opened++; } });
++        assert.equals(1, opened);
++    });
++
++    return suite;
++}
