@@ -361,9 +361,9 @@ export class ResourceManager {
     this.wrappedTextures.set(key, texture);
   }
 
-  // Count only, no auto destroy: unregistered users may still draw it
-  private dropWrappedTexture(key: string): void {
-    this.wrappedTextures.get(key)?.decRef(false);
+  // Last holder gone: decRef(auto) so the Texture2D leaves the assetManager cache and its GPU memory is freed (nurture hub leak, PROG-2-12785)
+  private dropWrappedTexture(key: string, autoRelease = true): void {
+    this.wrappedTextures.get(key)?.decRef(autoRelease);
     this.wrappedTextures.delete(key);
   }
 
