@@ -1,19 +1,21 @@
 diff --git a/assets/scripts/core/systems/LobbyAttackAlert.ts b/assets/scripts/core/systems/LobbyAttackAlert.ts
 new file mode 100644
-index 000000000..49f448ef3
+index 000000000..1d71402de
 --- /dev/null
 +++ b/assets/scripts/core/systems/LobbyAttackAlert.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,29 @@
 +/**
 + * LobbyAttackAlert — 本季被他國攻打、還沒點開大地圖看過（純邏輯，不依賴 cc）
 + *
-+ * 只放記憶體、不寫存檔。每次換季整個換掉（沒被打就熄），點大廳「圖」鈕就熄；
++ * 只放記憶體、不寫存檔。每次換季整個換掉（沒被打就熄），快轉期間改成累加；點大廳「圖」鈕就熄；
 + * 記 clanUuid，換了存檔不會帶過去。
 + */
 +let pending: { readonly clanId: string; readonly count: number } | null = null;
 +
-+export function noteSeasonAttacks(clanId: string, count: number): void {
-+    pending = count > 0 ? { clanId, count } : null;
++/** accumulate＝快轉中：加到已記的場數上（快轉開始時呼叫端先 ackAttackAlert） */
++export function noteSeasonAttacks(clanId: string, count: number, accumulate = false): void {
++    const total = count + (accumulate ? unseenAttackCount(clanId) : 0);
++    pending = total > 0 ? { clanId, count: total } : null;
 +}
 +
 +export function unseenAttackCount(clanId: string): number {
@@ -47,14 +49,14 @@ index 000000000..b2122fa0b
 +  "userData": {}
 +}
 diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
-index 822533e07..ba0d63bb4 100644
+index d111cf818..d781ea329 100644
 --- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
 +++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
-@@ -57,2 +57,3 @@ import { findUcufNode } from './UcufNodeLookup';
+@@ -54,2 +54,3 @@ import { findUcufNode } from './UcufNodeLookup';
  import { dressLobbyHall } from './LobbyMaterialSkin';
 +import { ackAttackAlert } from '../../core/systems/LobbyAttackAlert';
  import { WorldMapEntry } from '../world/WorldMapEntry';
-@@ -462,6 +463,24 @@ export class LobbyHallScreenBinder {
+@@ -439,6 +440,24 @@ export class LobbyHallScreenBinder {
  
 +    private _mapIcon: Node | null = null;
 +    private _attackCount: () => number = () => 0;
@@ -82,27 +84,33 @@ index 822533e07..ba0d63bb4 100644
 +        this.refreshMapAlert();
          dressLobbyHall(this._screenRoot);
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 65490ae5f..40121f3e3 100644
+index 9a900e0cd..2174a13e8 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -114,2 +114,3 @@ import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, first
+@@ -113,2 +113,3 @@ import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, first
  import { Weather } from '../../shared/CommonEnums';
-+import { attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
++import { ackAttackAlert, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
  import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
-@@ -7115,3 +7116,3 @@ export class LobbyScene extends Component {
+@@ -7103,3 +7104,3 @@ export class LobbyScene extends Component {
              onWish: () => this._openWishAltar(),
 -        });
 +        }, () => unseenAttackCount(services().session.clanUuid));
      }
-@@ -7636,5 +7637,7 @@ export class LobbyScene extends Component {
+@@ -7624,5 +7625,7 @@ export class LobbyScene extends Component {
                  for (const line of payload?.prisonTreasureLines ?? []) services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
-+                noteSeasonAttacks(services().session.clanUuid, payload?.rivalBattles?.length ?? 0);
++                noteSeasonAttacks(services().session.clanUuid, payload?.rivalBattles?.length ?? 0, this._fastForwarding);
 +                this._lobbyHall?.refreshMapAlert();
                  for (const battle of payload?.rivalBattles ?? []) {
                      if (battle.goldReward > 0) gacha.grantCurrency('gold', battle.goldReward);
 -                    services().event.emit('SHOW_TOAST', { message: `敵軍來犯！${battle.lines[2]}`, duration: 3 });
 +                    services().event.emit('SHOW_TOAST', { message: attackToastText((key, line) => services().i18n.t(key, line), battle.lines[2]), duration: 3 });
                  }
+@@ -8872,2 +8875,5 @@ export class LobbyScene extends Component {
+         this._fastForwarding = true;
++        // 紅點數字＝這次快轉期間的總來犯場數
++        ackAttackAlert();
++        this._lobbyHall?.refreshMapAlert();
+         try {
 diff --git a/i18n-requests/lobby-attack-alert-1228b.json b/i18n-requests/lobby-attack-alert-1228b.json
 new file mode 100644
 index 000000000..2822f64b1
@@ -123,10 +131,10 @@ index 000000000..2822f64b1
 +}
 diff --git a/tests/LobbyAttackAlert.test.ts b/tests/LobbyAttackAlert.test.ts
 new file mode 100644
-index 000000000..75de01750
+index 000000000..496952f79
 --- /dev/null
 +++ b/tests/LobbyAttackAlert.test.ts
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,57 @@
 +/**
 + * LobbyAttackAlert.test.ts — 被攻打亮、點開熄、沒事不亮、換季不殘留
 + */
@@ -160,6 +168,14 @@ index 000000000..75de01750
 +        assert.equals(0, unseenAttackCount('a'));
 +    });
 +
++    suite.test('快轉多季累加：前幾季被打、最後一季沒事也亮，點開才熄', () => {
++        ackAttackAlert();
++        for (const count of [2, 0, 1, 0]) noteSeasonAttacks('a', count, true);
++        assert.equals(3, unseenAttackCount('a'));
++        ackAttackAlert();
++        assert.equals(0, unseenAttackCount('a'));
++    });
++
 +    suite.test('翻譯鍵沒進主檔時用內建中文', () => {
 +        assert.equals('敵軍來犯！守住了', attackToastText((key) => key, '守住了'));
 +        assert.equals('Raid! x', attackToastText((_key, line) => `Raid! ${line}`, 'x'));
@@ -168,7 +184,8 @@ index 000000000..75de01750
 +    suite.test('接線：換季記數、「圖」鈕點下去先熄紅點、用現成紅點元件', () => {
 +        const lobby = read('ui/scenes/LobbyScene.ts');
 +        const binder = read('ui/core/LobbyHallScreenBinder.ts');
-+        assert.isTrue(lobby.includes('noteSeasonAttacks(services().session.clanUuid, payload?.rivalBattles?.length ?? 0);'));
++        assert.isTrue(lobby.includes('noteSeasonAttacks(services().session.clanUuid, payload?.rivalBattles?.length ?? 0, this._fastForwarding);'));
++        assert.isTrue(lobby.includes('this._fastForwarding = true;\n        // 紅點數字＝這次快轉期間的總來犯場數\n        ackAttackAlert();'));
 +        assert.isTrue(binder.includes('ackAttackAlert();\n                this.refreshMapAlert();\n                this._worldMap.open();'));
 +        assert.isTrue(binder.includes('setDockBadge(this._mapIcon, this._attackCount());'));
 +    });

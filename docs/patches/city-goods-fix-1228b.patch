@@ -1,0 +1,15 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 0e41badfa..479e2e4d8 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -844,3 +844,4 @@
+       "adjacency": ["luoyang", "changan", "tongguan"],
+-      "specialties": ["good_farming"],
++      "specialties": ["good_farming", "good_woodcutting"],
++      "rareSpecialty": "good_herbal",
+       "priceOffset": { "arms": 0.95, "food": 0.96 },
+@@ -889,3 +890,3 @@
+       "adjacency": ["luoyang", "ye", "pingyang", "changzi", "hulao", "tongguan"],
+-      "specialties": ["good_farming"],
++      "specialties": ["good_farming", "good_herbal"],
+       "priceOffset": { "arms": 0.94, "food": 0.89 },
