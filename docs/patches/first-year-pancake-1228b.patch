@@ -1,0 +1,278 @@
+diff --git a/assets/scripts/core/life/FirstYearPancake.ts b/assets/scripts/core/life/FirstYearPancake.ts
+new file mode 100644
+index 000000000..174cc4084
+--- /dev/null
++++ b/assets/scripts/core/life/FirstYearPancake.ts
+@@ -0,0 +1,34 @@
++/**
++ * FirstYearPancake — 第一年春季「餅攤吃口熱的、回小院歇歇」最小版（純邏輯，不依賴 cc）。
++ * 兩步各記一次在既有打工次數表（本季鍵），不加存檔欄位；換季歸零。不花銀兩。
++ */
++import { consumePracticeQuota, type PracticeQuotaState } from './LifeSkillPracticeQuota';
++
++/** 中文後備（翻譯鍵見 i18n-requests/first-year-pancake-1228b） */
++export const PANCAKE_ZH: Readonly<Record<string, string>> = {
++    'life.pancake.stall': '陳伯餅攤',
++    'life.pancake.offer': '剛出爐的胡麻餅，香氣撲鼻。',
++    'life.pancake.after': '吃飽了，該回自己的小院歇歇。',
++    'life.pancake.eat': '吃胡麻餅',
++    'life.pancake.home': '回小院歇歇',
++    'life.street_shop.close': '離開',
++    'life.pancake.rested': '回小院歇了一會兒，安頓下來了。',
++};
++
++export type PancakeStep = 'eat' | 'rest' | 'done';
++
++const ATE = 'year1_pancake';
++const RESTED = 'year1_home';
++const ONCE = { perGeneralPerSeason: 1, protagonistPerSeason: 1 };
++
++/** 目前該做哪一步；null＝不是第一年改造流程的春季 */
++export function pancakeStep(civilianYear: boolean, season: number, quota: PracticeQuotaState, seasonKey: string): PancakeStep | null {
++    if (!civilianYear || season !== 1) return null;
++    const did = (key: string): boolean => quota.season === seasonKey && (quota.counts[key] ?? 0) > 0;
++    return !did(ATE) ? 'eat' : !did(RESTED) ? 'rest' : 'done';
++}
++
++/** 記下做完的那一步，回傳新的次數表 */
++export function markPancakeStep(step: 'eat' | 'rest', quota: PracticeQuotaState, seasonKey: string): PracticeQuotaState {
++    return consumePracticeQuota(quota, seasonKey, step === 'eat' ? ATE : RESTED, ONCE).state;
++}
+diff --git a/assets/scripts/core/life/FirstYearPancake.ts.meta b/assets/scripts/core/life/FirstYearPancake.ts.meta
+new file mode 100644
+index 000000000..873c4c8f4
+--- /dev/null
++++ b/assets/scripts/core/life/FirstYearPancake.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "4bbb8f9d-0d5d-4f50-9ecb-de5d5eb33015",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1f52d507f..563fa64a6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -2757,6 +2757,12 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) void this.save();
+     }
+ 
++    /** 只更新本季次數表並存檔（第一年餅攤等不給經驗的紀錄） */
++    public commitLifeQuota(quota: PracticeQuotaState): void {
++        this._workQuota = quota;
++        if (this._autoSave && this._save) void this.save();
++    }
++
+     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
+     private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+ 
+diff --git a/assets/scripts/ui/life/FirstYearPancakeEntry.ts b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+new file mode 100644
+index 000000000..65728eae2
+--- /dev/null
++++ b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+@@ -0,0 +1,68 @@
++/**
++ * FirstYearPancakeEntry — 大街上的「陳伯餅攤」鈕：點開吃胡麻餅，再回小院歇歇。面板用場景現成的資訊面板。
++ */
++import type { Node } from 'cc';
++import { markPancakeStep, PANCAKE_ZH, pancakeStep, type PancakeStep } from '../../core/life/FirstYearPancake';
++import { seasonKeyOf } from '../../core/life/LifeSkillPracticeQuota';
++import { services } from '../../core/managers/ServiceLoader';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++
++export interface PancakePanel {
++    title: string; body: string; buttons: { label: string; onTap?: () => void }[];
++}
++
++export class FirstYearPancakeEntry {
++    private button: UiButtonHandle | null = null;
++    private placed = '';
++
++    constructor(private readonly parent: Node, private readonly open: (panel: PancakePanel) => void) {}
++
++    /** onStreet＝現在看的是大街；做完或不是第一年春季就收起來 */
++    sync(onStreet: boolean, w: number, h: number): void {
++        const step = onStreet ? this.step() : null;
++        const show = step === 'eat' || step === 'rest';
++        if (show && !this.button) {
++            this.button = mountUiButton(this.parent, { id: 'life.pancake', role: 'secondary', text: { key: 'life.pancake.stall', zhTW: PANCAKE_ZH['life.pancake.stall'] } }, (event) => {
++                if (event.type === 'press') this.show();
++            });
++        }
++        if (!this.button?.node.isValid) return;
++        // 每幀呼叫：狀態或畫面尺寸變了才動
++        const key = show ? `${w}x${h}` : '';
++        if (key === this.placed) return;
++        this.placed = key;
++        this.button.node.active = show;
++        if (show) this.button.place(w / 2 - 130, h * 0.18, 220, 76);
++    }
++
++    private step(): PancakeStep | null {
++        const session = services().session;
++        const t = session.gameTime;
++        return pancakeStep(session.isCivilianYear(), t.currentSeason, session.lifeWorkQuota, seasonKeyOf(t.currentYear, t.currentSeason));
++    }
++
++    private show(): void {
++        const step = this.step();
++        if (step !== 'eat' && step !== 'rest') return;
++        const tr = (key: string): string => services().i18n.tr(key, PANCAKE_ZH[key]);
++        this.open({
++            title: tr('life.pancake.stall'),
++            body: step === 'eat' ? tr('life.pancake.offer') : tr('life.pancake.after'),
++            buttons: [
++                {
++                    label: step === 'eat' ? tr('life.pancake.eat') : tr('life.pancake.home'),
++                    onTap: () => this.advance(step),
++                },
++                { label: tr('life.street_shop.close') },
++            ],
++        });
++    }
++
++    private advance(step: 'eat' | 'rest'): void {
++        const session = services().session;
++        const t = session.gameTime;
++        session.commitLifeQuota(markPancakeStep(step, session.lifeWorkQuota, seasonKeyOf(t.currentYear, t.currentSeason)));
++        if (step === 'eat') { this.show(); return; }
++        services().event.emit('SHOW_TOAST', { message: services().i18n.tr('life.pancake.rested', PANCAKE_ZH['life.pancake.rested']), duration: 2.5 });
++    }
++}
+diff --git a/assets/scripts/ui/life/FirstYearPancakeEntry.ts.meta b/assets/scripts/ui/life/FirstYearPancakeEntry.ts.meta
+new file mode 100644
+index 000000000..560c0565d
+--- /dev/null
++++ b/assets/scripts/ui/life/FirstYearPancakeEntry.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "abe887c9-84ae-4039-ba82-cb5ea40a455a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 4a8267062..41e837170 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -107,6 +107,7 @@ import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabo
+ import { LifePurse } from '../../../core/life/work/LifePurse';
+ import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
+ import { GUILD_VENUE_ID, guildErrandSilver } from '../../../core/life/work/GuildErrand';
++import { FirstYearPancakeEntry } from '../FirstYearPancakeEntry';
+ import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
+ import { workActSteps } from '../../../core/life/work/LifeWork';
+ import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
+@@ -761,6 +762,7 @@ export class LifeProtoScene extends Component {
+     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
+     private avatarColumn: LifeVenueRosterRailView | null = null;
+     private passerbyTalk: PasserbyTalkLayer | null = null;
++    private pancake: FirstYearPancakeEntry | null = null;
+     private glowLayer!: Node;
+     private starsLayer!: Node;
+     private snowLayer!: Node;
+@@ -5233,6 +5235,10 @@ export class LifeProtoScene extends Component {
+ 
+     /** 每次狀態可能變時重算：有家臣在店裡顯示打工（被擋就顯示原因，否則本季剩幾次）；沒人就顯示「派人來打工」 */
+     private refreshWorkButton(): void {
++        if (this.opts.visit && this.built) {
++            this.pancake ??= new FirstYearPancakeEntry(this.node, (panel) => this.openInfoPanel(SHOP_PANEL, panel));
++            this.pancake.sync(this.practiceSceneId === STREET_SCENE_ID, this.w, this.h);
++        }
+         const btn = this.workBtn;
+         const label = this.workLabel;
+         if (!btn || !label || !btn.isValid || !this.built) return;
+diff --git a/i18n-requests/first-year-pancake-1228b.json b/i18n-requests/first-year-pancake-1228b.json
+new file mode 100644
+index 000000000..39f0ae6b2
+--- /dev/null
++++ b/i18n-requests/first-year-pancake-1228b.json
+@@ -0,0 +1,47 @@
++{
++  "task": "first-year-pancake-1228b",
++  "requests": [
++    {
++      "key": "life.pancake.stall",
++      "zhTW": "陳伯餅攤",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "大街上的鈕與面板標題"
++    },
++    {
++      "key": "life.pancake.offer",
++      "zhTW": "剛出爐的胡麻餅，香氣撲鼻。",
++      "screen": "life",
++      "maxWidth": 28,
++      "note": "旁白"
++    },
++    {
++      "key": "life.pancake.after",
++      "zhTW": "吃飽了，該回自己的小院歇歇。",
++      "screen": "life",
++      "maxWidth": 28,
++      "note": "旁白"
++    },
++    {
++      "key": "life.pancake.eat",
++      "zhTW": "吃胡麻餅",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "面板鈕"
++    },
++    {
++      "key": "life.pancake.home",
++      "zhTW": "回小院歇歇",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "面板鈕"
++    },
++    {
++      "key": "life.pancake.rested",
++      "zhTW": "回小院歇了一會兒，安頓下來了。",
++      "screen": "life",
++      "maxWidth": 32,
++      "note": "提示"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/FirstYearPancake.test.ts b/tests/FirstYearPancake.test.ts
+new file mode 100644
+index 000000000..8596215ee
+--- /dev/null
++++ b/tests/FirstYearPancake.test.ts
+@@ -0,0 +1,26 @@
++// 第一年春-1：餅攤吃一次、回小院一次；只在第一年改造流程的春季；記在既有次數表
++import { TestSuite, assert } from './TestRunner';
++import { markPancakeStep, pancakeStep } from '../assets/scripts/core/life/FirstYearPancake';
++import { emptyPracticeQuota, normalizePracticeQuota } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
++
++export function createFirstYearPancakeSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearPancake');
++
++    suite.test('吃→回小院→完成；存讀後仍記得，換季不沿用', () => {
++        let quota = emptyPracticeQuota();
++        assert.equals('eat', pancakeStep(true, 1, quota, '1-1'));
++        quota = markPancakeStep('eat', quota, '1-1');
++        assert.equals('rest', pancakeStep(true, 1, quota, '1-1'));
++        quota = markPancakeStep('rest', quota, '1-1');
++        assert.equals('done', pancakeStep(true, 1, normalizePracticeQuota(JSON.parse(JSON.stringify(quota))), '1-1'));
++        assert.equals('eat', pancakeStep(true, 1, quota, '2-1'));
++    });
++
++    suite.test('其他季、第二年、改造關著都沒有', () => {
++        const q = emptyPracticeQuota();
++        assert.equals(null, pancakeStep(true, 2, q, '1-2'));
++        assert.equals(null, pancakeStep(false, 1, q, '1-1'));
++    });
++
++    return suite;
++}
