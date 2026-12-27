@@ -13,7 +13,8 @@
  */
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { BlockInputEvents, Color, Graphics, Label, Layers, Mask, Node, Sprite, UITransform, view, type SpriteFrame } from 'cc';
-import { loadGeneralBust, loadGeneralPortrait } from '../../ui/core/GeneralAvatarLoader';
+import { loadGeneralBust, loadGeneralPortrait, generalGenderOf, loadGeneralChibi } from '../../ui/core/GeneralAvatarLoader';
+import { isFemaleGender } from '../../core/systems/GeneralArtPaths';
 
 export interface EnemyLastWordsStagePresent {
     /** 說話的敵將 id（用來讀立繪） */
@@ -276,7 +277,11 @@ export class EnemyLastWordsStage {
             return;
         }
         const full: SpriteFrame | null = await loadGeneralPortrait(generalId).catch(() => null);
-        if (full) this.applyPortrait(full, true);
+        if (full) { this.applyPortrait(full, true); return; }
+        // 女將沒有半身也沒有立繪：用本人 Q 版
+        const female = isFemaleGender(await generalGenderOf(generalId).catch((): undefined => undefined));
+        const chibi = female ? await loadGeneralChibi(generalId).catch(() => null) : null;
+        if (chibi) this.applyPortrait(chibi.frame, false);
     }
 
     private applyPortrait(frame: SpriteFrame, upperOnly: boolean): void {

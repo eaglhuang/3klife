@@ -35,6 +35,7 @@ import { normalizeCityEconomy } from '../systems/CityEconomy';
 import { normalizeDomesticLog, type DomesticSeasonLog } from '../systems/DomesticTasks';
 import { normalizeGovernanceEvent, type ActiveGovernanceEvent } from '../systems/GovernanceEvents';
 import { normalizeRivalWorld, type RivalWorld } from '../systems/RivalNations';
+import { normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { normalizeHallMapOwnership } from '../systems/HallMapOwnership';
 // @spec-source → 遊戲時間系統.md (doc_spec_0034) §I、Data Schema文件（本機端與Server端）.md (doc_tech_0013)
 /**
@@ -454,6 +455,14 @@ export interface PlayerSaveSnapshot {
     lineage?: LineageSaveSlice;
     /** 他國 AI 勢力狀態；後加的選填欄位，舊檔讀回為初始勢力（PROG-2-1088） */
     rivals?: RivalWorld;
+    /** 天下唯一資料六欄與學府剩餘結算季數（選填，docs/reports/world-save-fields-spec.md） */
+    worldCities?: WorldSaveFields['worldCities'];
+    worldWars?: WorldSaveFields['worldWars'];
+    worldPacts?: WorldSaveFields['worldPacts'];
+    worldLordPlans?: WorldSaveFields['worldLordPlans'];
+    worldOfficers?: WorldSaveFields['worldOfficers'];
+    worldRulers?: WorldSaveFields['worldRulers'];
+    pendingAcademyYearSeasons?: number;
     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
     worldStage?: WorldStageSave;
     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
@@ -821,7 +830,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, playerOriginId: true, playerSeatId: true,
+    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
@@ -949,6 +958,10 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds).length > 0 ? { factorFeedbackShownIds: normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds) } : {}),
         ...(lineageSaveField(snapshot.lineage) ? { lineage: lineageSaveField(snapshot.lineage)! } : {}),
         ...(snapshot.rivals !== undefined ? { rivals: normalizeRivalWorld(snapshot.rivals) } : {}),
+        ...normalizeWorldSaveFields({
+            worldCities: snapshot.worldCities, worldWars: snapshot.worldWars, worldPacts: snapshot.worldPacts, worldLordPlans: snapshot.worldLordPlans,
+            worldOfficers: snapshot.worldOfficers, worldRulers: snapshot.worldRulers, pendingAcademyYearSeasons: snapshot.pendingAcademyYearSeasons,
+        }),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
         ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),

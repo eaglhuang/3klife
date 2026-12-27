@@ -37,6 +37,7 @@ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifePro
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+import { formatNationFallen } from '../systems/RivalRulerLines';
 import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
 import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
@@ -184,7 +185,8 @@ import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } f
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
 import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
-import { applyYear1GoalEvent, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
+import { applyYear1GoalEvent, type Year1GoalTable, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
+import { FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
 import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
@@ -556,6 +558,9 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+import { captureForPlayer, runWorldLordSeason } from '../world/WorldLordSeason';
+import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
@@ -1630,13 +1635,19 @@ export class GameSession implements AcademyRecordPort {
         return copyYear1GoalsState(this._year1Goals);
     }
 
+    /** 首年目標表：新流程存檔用第一年版（同一批 id），其餘原表 */
+    public get year1GoalTable(): Year1GoalTable {
+        const base = getYear1GoalTable();
+        return this.isReworkSave() ? firstYearGoalTable(base, this._clock.state.currentSeason) : base;
+    }
+
     /**
      * 回報一個首年目標事件（戰鬥勝利、招募、內政、親子互動、配偶數、年末名次）。
      * 只在資料指定的年份（第 1 年）有效；回傳本次新完成的目標，有變動時發 Year1GoalsChanged。
      * 不在這裡存檔：呼叫點多半已在同一流程存檔，領獎標記（markYear1GoalClaimed）一定會存。
      */
     public reportYear1Goal(event: Year1GoalEvent): Year1GoalDef[] {
-        const result = applyYear1GoalEvent(getYear1GoalTable(), this._year1Goals, event, this._clock.state.currentYear);
+        const result = applyYear1GoalEvent(this.year1GoalTable, this._year1Goals, event, this._clock.state.currentYear);
         this._year1Goals = result.state;
         if (result.newlyCompleted.length > 0 || result.sprint) {
             this._emit(GAME_SESSION_EVENTS.Year1GoalsChanged, {
@@ -1666,6 +1677,7 @@ export class GameSession implements AcademyRecordPort {
     public syncYear1Goals(): Year1GoalDef[] {
         const done: Year1GoalDef[] = [];
         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
+        if (this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'story-win' }));
         done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() }));
         return done;
     }
@@ -2653,6 +2665,7 @@ export class GameSession implements AcademyRecordPort {
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        this.reportYear1Goal({ type: 'learn-skill' });
         this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
@@ -2721,6 +2734,7 @@ export class GameSession implements AcademyRecordPort {
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
         const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
         if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        this.reportYear1Goal({ type: 'help-neighbor' });
         if (this._autoSave && this._save) void this.save();
     }
 
@@ -5141,6 +5155,8 @@ export class GameSession implements AcademyRecordPort {
         this._seeded = new SeededRandom(seed);
         this._preLifespanRoster = null;
         this._unknownSaveFields = {};
+        this._worldSave = {};
+        setSavedWorldCities(null);
         this._clock = new GameClock();
         this._deck = [];
         this._leadGeneralId = null;
@@ -6138,9 +6154,11 @@ export class GameSession implements AcademyRecordPort {
             worldInputs.push(...battleWorldEvents({ season, source: 'ai', nationId: event.nationId, nationName: nationDef(event.nationId)?.name ?? event.nationId, battle, targetTerritories: 0 }));
             world = battle.world;
             battles.push(battle);
+            this._captureCity(event.nationId, battle);
             this._recordOfflineBattle(squad, event.nationId, battle, battles.length);
         }
         this._pushWorldEvents(worldInputs);
+        if (worldTableOn()) world = this._tickWorldLords(world);
         if (tick.events.length > 0) {
             const payload: RivalSeasonEventsPayload = {
                 events: tick.events.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
@@ -6149,6 +6167,7 @@ export class GameSession implements AcademyRecordPort {
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
         this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
+        if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
         this._releaseStaleHomeWars();
@@ -6158,6 +6177,39 @@ export class GameSession implements AcademyRecordPort {
         const risen = newAiHegemonOf(beforeHolders, holdersOf(this._rivals), 'player');
         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
         return battles;
+    }
+
+    /** 諸侯之間打滅的勢力：沿用既有的滅國通知與天下消息 */
+    private _announceLordFalls(before: RivalWorld, after: RivalWorld): void {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const gone = after.nations.filter((n) => n.fallen && !before.nations.find((b) => b.id === n.id)?.fallen);
+        const messages = gone.map((n) => ({ nationId: n.id, message: formatNationFallen(n.id, nationDef(n.id)?.name ?? n.id) }));
+        this._rivalNotices.push(...messages.map((m) => m.message));
+        this._pushWorldEvents(messages.map((m): WorldEventInput => ({ season, kind: 'occupy', source: 'ai', ...m })));
+    }
+
+    /** 得勝拿下領地時同步改城主（大地圖開關打開才做）；要在 _rivals 換成戰後勢力之前呼叫 */
+    private _captureCity(nationId: string, battle: AutoBattleResult): string | undefined {
+        if (!worldTableOn() || !battle.territoryGained) return undefined;
+        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId);
+        this._worldSave = out.saved;
+        setSavedWorldCities(out.saved.worldCities ?? null);
+        return out.cityId;
+    }
+
+    /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+    private _resetWorldTruth(): void {
+        this._worldSave = clearedWorldSave(this._worldSave);
+        setSavedWorldCities(null);
+    }
+
+    /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
+    private _tickWorldLords(world: RivalWorld): RivalWorld {
+        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
+        this._worldSave = out.saved;
+        setSavedWorldCities(out.saved.worldCities ?? null);
+        this._announceLordFalls(world, out.world);
+        return out.world;
     }
 
     private _offlineBattleSnapshots: OfflineBattleSnapshot[] = [];
@@ -6300,13 +6352,14 @@ export class GameSession implements AcademyRecordPort {
         this.endHomeWar(nationId);
         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
         const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+        const cityId = this._captureCity(nationId, battle);
         this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
         const rule = battle.win ? CAMPAIGN_BATTLE_JOURNAL.win : CAMPAIGN_BATTLE_JOURNAL.lose;
         return this.recordAutoResolveBattle({
             battleType: 'AUTO_RESOLVE',
             seed: `${clock.currentYear}-${clock.currentSeason}-C${nationId}`,
             lineup: squad,
-            tileState: { nationId },
+            tileState: cityId === undefined ? { nationId } : { nationId, cityId },
             tactics: [],
             win: battle.win,
             playerStrength: battle.playerStrength,
@@ -10947,6 +11000,7 @@ export class GameSession implements AcademyRecordPort {
         const firstClear = result === 'player-win' && !this._firstBattleCleared;
         if (firstClear) this._firstBattleCleared = true;
         if (result === 'player-win') this.reportYear1Goal({ type: 'battle-win' });
+        if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
         if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
@@ -11615,6 +11669,9 @@ export class GameSession implements AcademyRecordPort {
         return true;
     }
 
+    /** 天下唯一資料（選填存檔欄）：開關關著時只保留、不更新 */
+    private _worldSave: WorldSaveFields = {};
+
     /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
     private _unknownSaveFields: Record<string, unknown> = {};
 
@@ -11628,6 +11685,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             ...this._unknownSaveFields,
             ...this._createBaseSnapshot(now),
+            ...(worldTableOn() ? { ...emptyWorldSave(), ...this._worldSave } : this._worldSave),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
             ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
             annualRanking: AnnualRankingManager.getInstance().serialize(),
@@ -12182,6 +12240,8 @@ export class GameSession implements AcademyRecordPort {
         this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
+        this._worldSave = normalizeWorldSaveFields(snapshot);
+        setSavedWorldCities(this._worldSave.worldCities ?? null);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
             try {

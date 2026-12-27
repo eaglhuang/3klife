@@ -860,6 +860,7 @@
       "region": "central_plains",
       "terrainSkin": "loess_north",
       "specialties": ["good_farming", "good_pottery", "good_cooking_brew"],
+      "rareSpecialty": "good_seal_carving",
       "priceOffset": { "arms": 0.98, "food": 0.88 },
       "facilityOwnerSeeds": ["chen:mkt_street", "chen:mkt_carpenter"],
       "roamingNpcs": [

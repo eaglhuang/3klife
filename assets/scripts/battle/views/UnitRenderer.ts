@@ -89,6 +89,8 @@ import { clearPendingTacticHit, type TacticVfxGroup } from "../shared/TacticVfxG
 import { SpineUnitOverlay } from "./SpineGeneralOverlay";
 import { UnitSilhouetteFallback } from "./UnitSilhouetteFallback";
 import { silhouetteSpecFor } from "../shared/MissingArtFallback";
+import { isFemaleGender } from "../../core/systems/GeneralArtPaths";
+import { generalGenderOf } from "../../ui/core/GeneralAvatarLoader";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
 import { headroomAdjust, infoBarLimitY, InfoBarRect } from '../shared/GeneralHeadroom';
 import { GENERAL_HEADROOM_TUNING, GENERAL_INFOBAR_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
@@ -339,6 +341,25 @@ export function clampGeneralOverlayPosition(
     x: Math.min(maxX, Math.max(minX, x)),
     y: Math.min(maxY, Math.max(minY, y)),
   };
+}
+
+/** 缺性別欄位的主將回查結果（名將索引→名冊→血統圖）；null＝查詢中。 */
+const lookedUpGender = new Map<string, string | null>();
+
+/** 女性主將的 id（缺圖替身要走女性路線）；null＝性別還在查（先不放替身，免得閃出男版）；其餘 undefined。 */
+function femaleIdOf(general: { id: string; gender?: string } | null | undefined): string | null | undefined {
+  if (!general) return undefined;
+  let gender: string | null | undefined = general.gender;
+  if (!gender) {
+    gender = lookedUpGender.get(general.id);
+    if (gender === undefined) {
+      lookedUpGender.set(general.id, null);
+      void generalGenderOf(general.id).catch((): undefined => undefined).then((found) => { lookedUpGender.set(general.id, found ?? ''); });
+      return null;
+    }
+    if (gender === null) return null;
+  }
+  return isFemaleGender(gender) ? general.id : undefined;
 }
 
 @ccclass("UnitRenderer")
@@ -1714,7 +1735,7 @@ export class UnitRenderer extends Component {
           view.visualNode.active = !shownStandee;
           if (shownStandee) this.placeholders.hide(unitId);
           else this.placeholders.sync(unitId, 'general', unit.faction === Faction.Enemy, side?.x ?? view.labelNode.position.x,
-            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active, general.id);
+            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active, general.id, femaleIdOf(general));
         } else if (config) {
           this.generalStandees.remove(unitId);
           const p = view.labelNode.position;
@@ -1748,14 +1769,14 @@ export class UnitRenderer extends Component {
           // Spine 還沒好：同一個腳點先放 Q 版替身；Spine 顯示的同一幀收掉，不閃爍（PROG-2-12123）
           if (shown) this.placeholders.hide(unitId);
           else this.placeholders.sync(unitId, isGeneral ? 'general' : 'troop', unit.faction === Faction.Enemy,
-            foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot, view.labelNode.active);
+            foot?.x ?? p.x, foot?.y ?? p.y - config.labelToFoot, view.labelNode.active, undefined, femaleIdOf(general));
           if (shown && view.persistPainted !== view.persistKind) {
             this.spineUnits.setTint(unitId, view.persistKind ? (STATUS_PERSIST_VFX[view.persistKind]?.tint ?? null) : null);
             view.persistPainted = view.persistKind;
           }
         } else {
           this.spineUnits.remove(unitId); view.visualNode.active = true;
-          this.placeholders.sync(unitId, isGeneral ? 'general' : 'troop', unit.faction === Faction.Enemy, view.labelNode.position.x, view.labelNode.position.y - (isGeneral ? STANDEE_HEIGHT_PX : 110), view.labelNode.active);
+          this.placeholders.sync(unitId, isGeneral ? 'general' : 'troop', unit.faction === Faction.Enemy, view.labelNode.position.x, view.labelNode.position.y - (isGeneral ? STANDEE_HEIGHT_PX : 110), view.labelNode.active, undefined, femaleIdOf(general));
         }
       }
     });
@@ -2177,7 +2198,7 @@ export class UnitRenderer extends Component {
    * Spine 沒有或確定載不起來 → 本人立繪站牌；站牌還在載或也載不到 → Q 版替身；替身圖都沒載到 → 陣營色人形剪影。
    * Spine 還在載入時直接放 Q 版替身（不再載 3D 模型）。Spine 顯示中一律收掉後備外觀。
    */
-  private syncGeneralFallback(view: GeneralView, faction: Faction, general: { id: string }, spinePath: string | undefined, spineShown: boolean, x: number, y: number): void {
+  private syncGeneralFallback(view: GeneralView, faction: Faction, general: { id: string; gender?: string }, spinePath: string | undefined, spineShown: boolean, x: number, y: number): void {
     const id = `general:${faction}`;
     if (spineShown) {
       this.generalStandees.remove(id);
@@ -2196,7 +2217,7 @@ export class UnitRenderer extends Component {
     } else this.generalStandees.remove(id);
     // 沒有 Spine（或載不起來）的主將帶上 id，讓替身先用本人的 Q 版圖；Spine 只是還在載的不帶
     const ownArtId = needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path)) ? general.id : undefined;
-    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active, ownArtId)) this.silhouettes.remove(id);
+    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active, ownArtId, femaleIdOf(general))) this.silhouettes.remove(id);
     else this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
   }
 
