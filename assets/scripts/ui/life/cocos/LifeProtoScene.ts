@@ -232,6 +232,7 @@ import groceryShopJson from '../../../../resources/data/grocery-shop.json';
 import seasonalPriceJson from '../../../../resources/data/seasonal-price-drift.provisional.json';
 import { LifeWorksPanel } from './LifeWorksPanel';
 import { LifeFindPage } from './LifeFindPage';
+import { LifeCityPeopleList } from './LifeCityPeopleList';
 import { LIFE_PROFILE_PAGE, LifeProfilePage, type LifeProfileData, type ProfileBondView } from './LifeProfilePage';
 import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, worstRelation, type ProfileRelation } from '../LifeProfilePageModel';
 import { findSentence } from './LifeFindSentence';
@@ -1382,7 +1383,7 @@ export class LifeProtoScene extends Component {
 
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
-        const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+        const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
             'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
         return !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
@@ -1710,7 +1711,7 @@ export class LifeProtoScene extends Component {
 
     /** 人際選單／需求條不能和既有面板、首訪流程、抓取操作疊在一起；allowTalk＝說話頁不算（點武將時需求條與說話頁同時出現） */
     private socialBlocked(allowTalk: boolean): boolean {
-        const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
+        const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, SHOP_PANEL, SHOP_GAME_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, HORSE_PANEL, STABLE_PANEL];
         const visit = this.opts.visit;
         return isSocialBlocked({
             overlayOpen: !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
@@ -2325,6 +2326,69 @@ export class LifeProtoScene extends Component {
         });
     }
 
+    /** 在城的人（在家／外出的不算） */
+    private cityActors(): Actor[] {
+        return this.actors.filter((a) => a.sceneId !== PILOT_HOME_SCENE);
+    }
+
+    private isSearching(): boolean {
+        return this.opts.visit?.phase === 'searching';
+    }
+
+    /** 找人鈕點開的名單：有故事／有戲／首訪要找的人排最前並標記 */
+    private openCityPeople(): void {
+        if (this.node.getChildByName('LifeCityPeople')) return;
+        this.pageReopeners['LifeCityPeople'] = () => this.openCityPeople();
+        const visit = this.opts.visit;
+        const marked: string[] = this.isSearching() ? visit!.state.targetIds.slice() : [];
+        const week = this.lifeWeek.available(this.actors.map((x) => this.realIdOfActor(x.id)));
+        const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
+        for (const a of this.actors) {
+            if (cast.indexOf(this.realIdOfActor(a.id)) >= 0 || (this.showBadge?.isValid && this.showBadge.parent === a.view.root)) marked.push(a.id);
+        }
+        const rank = (a: Actor): number => (marked.indexOf(a.id) >= 0 ? 0 : 1);
+        const people = this.cityActors().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => {
+            const hp = this.headPickOf(a.id);
+            return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark: rank(a) === 0 };
+        });
+        new LifeCityPeopleList(this.node, {
+            w: this.w, h: this.h, people,
+            title: this.tr('life.find.city.count', '在城 {0} 人').replace('{0}', String(people.length)),
+            footer: this.isSearching() ? undefined : { text: this.tr('life.find.city.map', '地圖找人'), onTap: () => this.openFind() },
+            onPick: (id) => this.pickCityPerson(id),
+            onClose: () => this.refreshFindButton(),
+        });
+        this.refreshFindButton();
+    }
+
+    /** 沒站在街上的人（原名冊欄的人）直接開互動，其餘鏡頭帶過去 */
+    private pickCityPerson(id: string): void {
+        const a = this.actors.find((x) => x.id === id);
+        if (!a) return;
+        const here = a.sceneId === this.practiceSceneId;
+        const unlisted = this.isShopInterior() ? here && !this.figureShown.has(a.id) : here && (!a.figure || this.streetOverflow.has(a.id));
+        if (unlisted) this.onAvatarTap(id); else this.visitLife(id);
+    }
+
+    /** 找人鈕右上角的在城人數 */
+    private refreshFindCount(): void {
+        const node = this.findBtn?.node;
+        const size = node?.getComponent(UITransform)?.contentSize;
+        if (!node || !size) return;
+        let dot = node.getChildByName('CountDot');
+        if (!dot) {
+            dot = makeBox(node, 'CountDot', new Color(214, 72, 96, 255));
+            makeLabel(dot, 'Text', 26, new Color(255, 255, 255, 255));
+        }
+        const d = size.height * 0.5;
+        placeBox(dot, size.width - d, size.height - d * 0.6, d, d);
+        const label = dot.getChildByName('Text')!.getComponent(Label)!;
+        label.string = String(this.cityActors().length);
+        label.fontSize = Math.round(d * 0.6);
+        label.lineHeight = Math.round(d * 0.7);
+        placeBox(label.node, 0, 0, d, d);
+    }
+
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
         this.pageReopeners['LifeFindPage'] = () => this.openFind();
@@ -2543,10 +2607,10 @@ export class LifeProtoScene extends Component {
     }
 
     /** 找人鈕是否被進行中的流程擋住（結親、奇遇、首訪護送、跳過確認、抓人） */
-    private findBlocked(): boolean {
+    private findBlocked(allowSearching = false): boolean {
         const visit = this.opts.visit;
         return !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy || !!this.workActing
-            || !!this.escortActor || (!!visit && (visit.phase === 'escort' || visit.phase === 'searching'))
+            || !!this.escortActor || (!!visit && (visit.phase === 'escort' || (!allowSearching && visit.phase === 'searching')))
             || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor || !!this.workReward;
     }
 
@@ -2556,7 +2620,8 @@ export class LifeProtoScene extends Component {
         if (!btn || !this.built) return;
         const shown = findButtonVisible({
             street: !!this.opts.visit,
-            blocked: !!this.streetGift || this.findBlocked(),
+            // 首訪找人階段也要能開名單（原名冊欄的人只剩這個入口）
+            blocked: !!this.streetGift || this.findBlocked(this.isSearching()),
             drawerOpen: this.panelCtrl.getView().open,
             openNames: this.openPageNames(),
         });
@@ -2566,6 +2631,7 @@ export class LifeProtoScene extends Component {
         }
         if (shown) {
             btn.toFront();
+            this.refreshFindCount();
             const avoid: FindRect[] = [];
             this.openPageNames().forEach((n) => {
                 const page = this.node.getChildByName(n);
@@ -2797,14 +2863,14 @@ export class LifeProtoScene extends Component {
             if (this.practiceSceneId === STREET_SCENE_ID) this.onExit();
             else this.enterScene(STREET_SCENE_ID);
         });
-        this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openFind() });
+        this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openCityPeople() });
         this.buildMailEntry();
         this.workBtn = makeBox(this.node, 'LifeWorkButton', new Color(150, 100, 50, 245));
         this.workLabel = makeLabel(this.workBtn, 'Text', 26, new Color(255, 246, 226, 255));
         this.workBtn.active = false;
         onTapButton(this.workBtn, () => this.onWorkTap());
         MaterialPlate.attach(this.workBtn, { material: 'porcelain', kind: 'sub' });
-        MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main', keep: ['Icon'] });
+        MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main', keep: ['Icon', 'CountDot'] });
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
         this.relayout();
         this.refreshFindButton();

@@ -8,6 +8,7 @@
 
 /** 疊著這些頁面時隱藏找人鈕（找人頁自己也在內） */
 export const FIND_BUTTON_HIDE_PAGES: readonly string[] = [
+    'LifeCityPeople',
     'LifeFindPage',
     'LifeWorkSendPage',
     'LifeProfilePage',
