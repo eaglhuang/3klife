@@ -1,0 +1,257 @@
+diff --git a/assets/scripts/core/systems/HallPortraitLayout.ts b/assets/scripts/core/systems/HallPortraitLayout.ts
+index 065d538ab..a2e468c6f 100644
+--- a/assets/scripts/core/systems/HallPortraitLayout.ts
++++ b/assets/scripts/core/systems/HallPortraitLayout.ts
+@@ -1,4 +1,4 @@
+ /**
+- * HallPortraitLayout — 直拿大廳的小人尺寸與站位（使用者 iPhone 實機回報 1226）。
+- * 純函式：放大 1.4 倍、名字跟著放大、兩人不重疊；橫拿原樣。
++ * HallPortraitLayout — 大廳小人的尺寸與站位。純函式。
++ * 直拿原本放大 1.4 倍（使用者 iPhone 實機回報 1226）；1227 再整體放大 1.35 倍（直拿、橫拿同比例）。
+  */
+@@ -6,3 +6,5 @@ import type { HallWanderData } from '../../shared/lobby/wanderSupport';
+ 
+-export const HALL_PORTRAIT_ACTOR_SCALE = 1.4;
++/** 直拿、橫拿共用的再放大倍率 */
++export const HALL_ACTOR_BOOST = 1.35;
++export const HALL_PORTRAIT_ACTOR_SCALE = 1.4 * HALL_ACTOR_BOOST;
+ export const HALL_PORTRAIT_TAG_FONT = 48;
+@@ -10,15 +12,35 @@ export const HALL_PORTRAIT_TAG_FONT = 48;
+ export const HALL_ACTOR_MAX_WIDTH = 140;
+-const SPREAD_X = 1.25;
+-const MAX_STAGE_X = 430;
++/**
++ * 直拿各點位的舞台 x。大廳預設 4 人：前四個進場點位（spot-2、4、5、1）左右排開、彼此 260；
++ * 左右邊別照原點位（面向不變）。第 5 人以上排不下，會重疊。
++ */
++const PORTRAIT_X: Readonly<Record<string, number>> = {
++    'spot-1': -390, 'spot-4': -130, 'spot-2': 130, 'spot-5': 390, 'spot-3': 0, 'spot-6': -390, 'spot-7': 390,
++};
++const SPREAD_X = 1.75;
++const MAX_STAGE_X = 390;
+ const MIN_DISTANCE = 260;
+-const FLOOR_X0 = 540;
+-const FLOOR_X1 = 1380;
++const FLOOR_X0 = 560;
++const FLOOR_X1 = 1360;
++const LANDSCAPE_MAX_STAGE_X = 480;
++/** 對話泡泡：原字級與最寬 */
++const BUBBLE_FONT = 24;
++const BUBBLE_MAX_WIDTH = 420;
+ 
+-/** 直拿的站位：身高放大，左右拉開一些但不出畫面 */
+-export function hallPortraitPlacement<T extends { height: number; stageX: number }>(p: T): T {
+-    return {
+-        ...p,
+-        height: p.height * HALL_PORTRAIT_ACTOR_SCALE,
+-        stageX: Math.max(-MAX_STAGE_X, Math.min(MAX_STAGE_X, p.stageX * SPREAD_X)),
+-    };
++type Placed = { height: number; stageX: number };
++
++function place<T extends Placed>(p: T, scale: number, spread: number, maxX: number): T {
++    return { ...p, height: p.height * scale, stageX: Math.max(-maxX, Math.min(maxX, p.stageX * spread)) };
++}
++
++/** 直拿的站位：身高放大，左右拉開但不出畫面 */
++export function hallPortraitPlacement<T extends Placed & { spotId?: string }>(p: T): T {
++    const out = place(p, HALL_PORTRAIT_ACTOR_SCALE, SPREAD_X, MAX_STAGE_X);
++    const x = p.spotId === undefined ? undefined : PORTRAIT_X[p.spotId];
++    return x === undefined ? out : { ...out, stageX: x };
++}
++
++/** 橫拿的站位：身高與左右間距同比例放大 */
++export function hallLandscapePlacement<T extends Placed>(p: T): T {
++    return place(p, HALL_ACTOR_BOOST, HALL_ACTOR_BOOST, LANDSCAPE_MAX_STAGE_X);
+ }
+@@ -26,3 +48,3 @@ export function hallPortraitPlacement<T extends { height: number; stageX: number
+ export function hallActorSize(origW: number, origH: number, height: number, portrait: boolean): { width: number; height: number } {
+-    const cap = HALL_ACTOR_MAX_WIDTH * (portrait ? HALL_PORTRAIT_ACTOR_SCALE : 1);
++    const cap = HALL_ACTOR_MAX_WIDTH * (portrait ? HALL_PORTRAIT_ACTOR_SCALE : HALL_ACTOR_BOOST);
+     return { width: Math.min(origW * (height / Math.max(1, origH)), cap), height };
+@@ -41 +63,12 @@ export function hallPortraitWander(data: HallWanderData): HallWanderData {
+ }
++
++/** 橫拿走動：只放大骨架；彼此距離與地板不變（拉開會讓走動中的互聊碰不到） */
++export function hallLandscapeWander(data: HallWanderData): HallWanderData {
++    return { ...data, generalScale: data.generalScale * HALL_ACTOR_BOOST };
++}
++
++/** 對話泡泡：錨點是大廳小人名牌（節點名 `tag-<武將 id>`）時字級與寬度跟著放大，其他泡泡不變 */
++export function hallBubbleStyle(anchorName: string | undefined): { fontSize: number; maxWidth: number } {
++    const scale = anchorName?.startsWith('tag-') ? HALL_ACTOR_BOOST : 1;
++    return { fontSize: Math.floor(BUBBLE_FONT * scale), maxWidth: Math.floor(BUBBLE_MAX_WIDTH * scale) };
++}
+diff --git a/assets/scripts/ui/components/HallStageCrowd.ts b/assets/scripts/ui/components/HallStageCrowd.ts
+index 09824b0a4..f2a971669 100644
+--- a/assets/scripts/ui/components/HallStageCrowd.ts
++++ b/assets/scripts/ui/components/HallStageCrowd.ts
+@@ -40,3 +40,3 @@ import {
+ 
+-import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
++import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallLandscapePlacement, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
+ 
+@@ -333,3 +333,3 @@ export class HallStageCrowd extends Component {
+         const portrait = peekOrientation() === 'portrait';
+-        const placement = portrait ? hallPortraitPlacement(raw) : raw;
++        const placement = portrait ? hallPortraitPlacement(raw) : hallLandscapePlacement(raw);
+         const decor = this._decor;
+diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
+index 037d896ce..fa20128a5 100644
+--- a/assets/scripts/ui/core/AvatarTalkBubble.ts
++++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
+@@ -26,2 +26,3 @@ import {
+ } from '../../core/systems/AvatarTalk';
++import { hallBubbleStyle } from '../../core/systems/HallPortraitLayout';
+ import { HallChatStore, parseChatBook } from '../../core/systems/HallChatLines';
+@@ -50,5 +51,3 @@ let _currentEventBook: CurrentEventBook | null = null;
+ let _currentEventLoading = false;
+-const FONT_SIZE = 24;
+ const PADDING = 16;
+-const MAX_WIDTH = 420;
+ const SCREEN_MARGIN = 12;
+@@ -243,4 +242,2 @@ function ensureBubble(root: Node): Node {
+     const label = labelNode.addComponent(Label);
+-    label.fontSize = FONT_SIZE;
+-    label.lineHeight = Math.round(FONT_SIZE * 1.3);
+     label.color = TEXT;
+@@ -342,2 +339,7 @@ function currentHead(): HeadEntry | null {
+ /** 依泡泡矩形擺頭像與金框（沒有頭像就整組隱藏） */
++/** 目前泡泡的字級與寬度：跟大廳小人講話時放大 */
++function currentStyle(): { fontSize: number; maxWidth: number } {
++    return hallBubbleStyle(_current?.anchor.name);
++}
++
+ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null): void {
+@@ -349,3 +351,3 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
+     if (!head?.frame) return;
+-    const size = avatarTalkHeadSize(FONT_SIZE);
++    const size = avatarTalkHeadSize(currentStyle().fontSize);
+     const x = -rect.width / 2 + PADDING + size / 2;
+@@ -388,3 +390,4 @@ function layoutBubble(root: Node, bubble: Node, anchorRect: CenterRect, text: st
+     const head = currentHead();
+-    const leading = avatarTalkLeadingPx(FONT_SIZE, head !== null);
++    const { fontSize, maxWidth } = currentStyle();
++    const leading = avatarTalkLeadingPx(fontSize, head !== null);
+     const rect = layoutAvatarBubble({
+@@ -394,4 +397,4 @@ function layoutBubble(root: Node, bubble: Node, anchorRect: CenterRect, text: st
+         textLength: text.length,
+-        fontSize: FONT_SIZE,
+-        maxWidth: MAX_WIDTH,
++        fontSize,
++        maxWidth,
+         padding: PADDING,
+@@ -405,2 +408,4 @@ function layoutBubble(root: Node, bubble: Node, anchorRect: CenterRect, text: st
+     if (font) label.font = font;
++    label.fontSize = fontSize;
++    label.lineHeight = Math.round(fontSize * 1.3);
+     label.string = text;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 226e5e549..3dc47fdc1 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -40,3 +40,3 @@ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/Ambie
+ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+-import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
++import { hallLandscapeWander, hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+@@ -1052,4 +1052,4 @@ export class LobbyHallScreenBinder {
+         const opt = this._landscapeStageOptions(designHeight);
+-        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
+-        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
++        const sized = data && (peekOrientation() === 'portrait' ? hallPortraitWander(data) : hallLandscapeWander(data));
++        return sized && opt ? clampWalkFloor(sized, landscapeMaxFootY(view.getVisibleSize().height, opt)) : sized;
+     }
+diff --git a/tests/HallPortraitLayout.test.ts b/tests/HallPortraitLayout.test.ts
+index 2c5af43ed..4a892abe3 100644
+--- a/tests/HallPortraitLayout.test.ts
++++ b/tests/HallPortraitLayout.test.ts
+@@ -1,3 +1,3 @@
+ import { TestSuite, assert } from './TestRunner';
+-import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement, hallPortraitWander } from '../assets/scripts/core/systems/HallPortraitLayout';
++import { HALL_ACTOR_BOOST, HALL_PORTRAIT_TAG_FONT, hallActorSize, hallBubbleStyle, hallLandscapePlacement, hallLandscapeWander, hallPortraitPlacement, hallPortraitWander } from '../assets/scripts/core/systems/HallPortraitLayout';
+ 
+@@ -20,20 +20,50 @@ export function createHallPortraitLayoutSuite(): TestSuite {
+         const s = spots.spots.find((x: any) => x.id === id);
+-        return hallPortraitPlacement({ stageX: s.footX - 960, stageY: 540 - s.footY, height: s.height });
++        return hallPortraitPlacement({ spotId: id, stageX: s.footX - 960, stageY: 540 - s.footY, height: s.height });
+     };
+ 
+-    suite.test('放大 1.4 倍：圖高、寬上限、名字', () => {
+-        const before = hallActorSize(279, 467, 216, false);
+-        const after = hallActorSize(279, 467, 216 * 1.4, true);
+-        assert.isTrue(Math.abs(after.height / before.height - 1.4) < 0.001 && Math.abs(after.width / before.width - 1.4) < 0.001);
+-        assert.isTrue(HALL_PORTRAIT_TAG_FONT >= 34 * 1.4);
++    suite.test('直拿 1.4×1.35、橫拿 1.35：圖高與寬上限同比例', () => {
++        const base = { w: 279 * 216 / 467, h: 216 };
++        for (const portrait of [true, false]) {
++            const k = portrait ? 1.4 * 1.35 : 1.35;
++            const after = hallActorSize(279, 467, 216 * k, portrait);
++            assert.isTrue(Math.abs(after.height / base.h - k) < 0.001 && Math.abs(after.width / base.w - k) < 0.001);
++        }
++        assert.equals(HALL_ACTOR_BOOST, 1.35);
++    });
++
++    suite.test('直拿小人約佔螢幕高 15～18%（寬 1080 的畫布換算成手機畫面）', () => {
++        for (const [w, h] of [[390, 844], [430, 932]]) for (const s of spots.spots) {
++            const ratio = placed(s.id).height * (w / 1080) / h;
++            assert.isTrue(ratio >= 0.15 && ratio <= 0.18, `${w}x${h} ${s.id} ${ratio}`);
++        }
+     });
+ 
+-    suite.test('前三個站位的小人兩兩不重疊、不出畫面', () => {
+-        const actors = spots.fillOrder.slice(0, 3).map((id: string) => placed(id));
+-        for (const a of ART) for (const b of ART) for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+-            const wa = hallActorSize(a.w, a.h, actors[i].height, true).width;
+-            const wb = hallActorSize(b.w, b.h, actors[j].height, true).width;
+-            assert.isTrue(Math.abs(actors[i].stageX - actors[j].stageX) >= (wa + wb) / 2, `spot ${i}/${j}`);
++    suite.test('預設 4 人：前四個進場點位相距至少 260、左右對稱、全部站位不出畫面', () => {
++        const four = spots.fillOrder.slice(0, 4).map((id: string) => placed(id));
++        for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) assert.isTrue(Math.abs(four[i].stageX - four[j].stageX) >= 260, `spot ${i}/${j}`);
++        assert.equals(four.reduce((sum: number, p: { stageX: number }) => sum + p.stageX, 0), 0);
++        for (const s of spots.spots) assert.isTrue(Math.abs(placed(s.id).stageX) + 140 * 1.4 * 1.35 / 2 <= 540, s.id);
++    });
++
++    suite.test('橫拿前三個站位不重疊、走動放大', () => {
++        const at = (id: string): { stageX: number; height: number } => {
++            const s = spots.spots.find((x: any) => x.id === id);
++            return hallLandscapePlacement({ stageX: s.footX - 960, height: s.height });
++        };
++        const three = spots.fillOrder.slice(0, 3).map((id: string) => at(id));
++        for (const a of ART) for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
++            const wa = hallActorSize(a.w, a.h, three[i].height, false).width;
++            const wb = hallActorSize(a.w, a.h, three[j].height, false).width;
++            assert.isTrue(Math.abs(three[i].stageX - three[j].stageX) >= (wa + wb) / 2, `spot ${i}/${j}`);
+         }
+-        for (const s of spots.spots) assert.isTrue(Math.abs(placed(s.id).stageX) + 98 <= 540, s.id);
++        const base = json('hall-wander.json');
++        const data = hallLandscapeWander(base);
++        assert.isTrue(Math.abs(data.generalScale - base.generalScale * 1.35) < 1e-9 && data.minDistance === base.minDistance);
++    });
++
++    suite.test('對話泡泡：大廳小人名牌放大，其他錨點不變', () => {
++        assert.equals(hallBubbleStyle('tag-zhao-yun').fontSize, 32);
++        assert.equals(hallBubbleStyle('tag-zhao-yun').maxWidth, 567);
++        assert.equals(hallBubbleStyle('AvatarHead').fontSize, 24);
++        assert.equals(hallBubbleStyle(undefined).maxWidth, 420);
+     });
+@@ -42,5 +72,5 @@ export function createHallPortraitLayoutSuite(): TestSuite {
+         const data = hallPortraitWander(json('hall-wander.json'));
+-        assert.isTrue(data.minDistance * 0.72 >= 181);
+-        assert.isTrue(data.floor.x0 - 960 - 98 >= -540 && data.floor.x1 - 960 + 98 <= 540);
+-        for (const p of data.floorPolygon ?? []) assert.isTrue(Math.abs(p.x - 960) + 98 <= 540);
++        assert.isTrue(data.minDistance === 260);
++        assert.isTrue(data.floor.x0 - 960 - 133 >= -540 && data.floor.x1 - 960 + 133 <= 540);
++        for (const p of data.floorPolygon ?? []) assert.isTrue(Math.abs(p.x - 960) + 133 <= 540);
+         const lowestFoot = 540 - data.floor.y1;
+@@ -52,8 +82,8 @@ export function createHallPortraitLayoutSuite(): TestSuite {
+ 
+-    suite.test('元件接線：直拿用放大站位與走動，橫拿原樣', () => {
++    suite.test('元件接線：直拿用放大站位與走動，橫拿同比例放大', () => {
+         const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts', p), 'utf8');
+         const crowd = read('ui/components/HallStageCrowd.ts');
+-        assert.isTrue(crowd.includes('const placement = portrait ? hallPortraitPlacement(raw) : raw;'));
++        assert.isTrue(crowd.includes('const placement = portrait ? hallPortraitPlacement(raw) : hallLandscapePlacement(raw);'));
+         assert.isTrue(crowd.includes('hallActorSize(origW, origH, placement.height, portrait)'));
+-        assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes('hallPortraitWander(data)'));
++        assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes('hallPortraitWander(data) : hallLandscapeWander(data)'));
+     });
