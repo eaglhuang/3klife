@@ -1,0 +1,156 @@
+diff --git a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+index b168b0ca7..eded1b3af 100644
+--- a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+@@ -343,3 +343,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -422,3 +422,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -501,3 +501,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -580,3 +580,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -659,3 +659,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -738,3 +738,3 @@
+             },
+-            "height": 40,
++            "height": 48,
+             "text": "",
+@@ -807,3 +807,4 @@
+             "text": "",
+-            "styleSlot": "pow2.label.meta"
++            "styleSlot": "pow2.label.meta",
++            "fontSize": 35
+           },
+@@ -833,3 +834,4 @@
+             "text": "",
+-            "styleSlot": "pow2.label.meta"
++            "styleSlot": "pow2.label.meta",
++            "fontSize": 35
+           },
+@@ -846,3 +848,4 @@
+             "text": "",
+-            "styleSlot": "pow2.label.meta"
++            "styleSlot": "pow2.label.meta",
++            "fontSize": 35
+           },
+@@ -865,3 +868,3 @@
+                 "widget": {
+-                  "top": 14,
++                  "top": 8,
+                   "left": 0,
+@@ -878,3 +881,3 @@
+                 "widget": {
+-                  "bottom": 12,
++                  "bottom": 10,
+                   "left": 0,
+@@ -882,3 +885,3 @@
+                 },
+-                "height": 40,
++                "height": 48,
+                 "text": "",
+diff --git a/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json b/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
+index 4e713779b..b7f975ab6 100644
+--- a/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
+@@ -38,7 +38,6 @@
+             "widget": {
+-              "top": 8,
++              "top": 2,
+               "left": 24
+             },
+-            "height": 42,
+-            "fontSize": 28,
++            "height": 44,
+             "text": "首年目標　第 1 步／共 6 步",
+@@ -46,3 +45,3 @@
+             "width": 700,
+-            "fontSize": 26
++            "fontSize": 35
+           },
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index d8fed3150..60fd1e9e5 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -377,4 +377,5 @@ export class LobbyHallScreenBinder {
+         if (officeLabel) {
+-            officeLabel.fontSize = 24;
+-            officeLabel.lineHeight = 30;
++            // 手機直拿縮放約 0.35，35 才到 12 css px
++            officeLabel.fontSize = 35;
++            officeLabel.lineHeight = 42;
+             officeLabel.overflow = Label.Overflow.CLAMP;
+@@ -390,3 +391,4 @@ export class LobbyHallScreenBinder {
+             transform.setAnchorPoint(0, 1);
+-            transform.setContentSize(width, transform.height);
++            // 名字 44＋官職 42＝名牌框高 86
++            transform.setContentSize(width, row === name ? 44 : 42);
+             row.setPosition(left, top, 0);
+diff --git a/assets/scripts/ui/mission/MissionBoardScreen.ts b/assets/scripts/ui/mission/MissionBoardScreen.ts
+index 49ce90cbc..fc7a90f65 100644
+--- a/assets/scripts/ui/mission/MissionBoardScreen.ts
++++ b/assets/scripts/ui/mission/MissionBoardScreen.ts
+@@ -154,3 +154,4 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
+             art.release();
+-            CARD_TEXTS.forEach((n) => this._text(`${n}${i}`, '', null, 27, C.title, 'left'));
++            // 只隱藏不建立：label 的字級、對齊在第一次建立時就定了
++            CARD_TEXTS.forEach((n) => this._hideText(`${n}${i}`));
+             return;
+@@ -167,4 +168,6 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
+         g.stroke();
+-        const tag = { x: pic.x + 12, y: pic.y + 12, w: 104, h: 46 };
+-        const left = tall ? { x: tag.x, y: pic.y + pic.h - 58, w: 124, h: 46 } : { x: pic.x + pic.w - 136, y: tag.y, w: 124, h: 46 };
++        // 標籤框寬要容得下英日文（如 3 seasons left），否則放大後又被縮回去
++        const tag = { x: pic.x + 12, y: pic.y + 12, w: 156, h: 46 };
++        const leftW = Math.min(230, pic.w - 24 - (tall ? 0 : tag.w + 8));
++        const left = tall ? { x: tag.x, y: pic.y + pic.h - 58, w: leftW, h: 46 } : { x: pic.x + pic.w - 12 - leftW, y: tag.y, w: leftW, h: 46 };
+         this._panel(tag, 16, C.cell, C.edge);
+@@ -172,4 +175,4 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
+         this._ink = this._bg;
+-        this._text(`diff${i}`, card.difficulty, tag, 26, C.accent, 'center', true);
+-        this._text(`left${i}`, card.left, left, 26, C.accent, 'center', true).color = hex(card.hot ? C.bad : C.accent);
++        this._text(`diff${i}`, card.difficulty, tag, 31, C.accent, 'center', true);
++        this._text(`left${i}`, card.left, left, 31, C.accent, 'center', true).color = hex(card.hot ? C.bad : C.accent);
+ 
+@@ -180,6 +183,6 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
+         this._text(`name${i}`, card.name, { x, y: top, w, h: 50 }, 36, C.title, 'left', true);
+-        const short = this._text(`short${i}`, card.short, { x, y: top + 50, w, h: Math.min(76, foot - 36 - top - 50) }, 27, C.sub, 'left');
++        const short = this._text(`short${i}`, card.short, { x, y: top + 50, w, h: Math.min(76, foot - 40 - top - 50) }, 27, C.sub, 'left');
+         short.enableWrapText = true;
+         short.verticalAlign = Label.VerticalAlign.TOP;
+-        this._text(`goodAt${i}`, card.experts.length > 0 ? v.goodAt : '', { x, y: foot - 36, w: w / 2, h: 32 }, 24, C.sub, 'left');
++        this._text(`goodAt${i}`, card.experts.length > 0 ? v.goodAt : '', { x, y: foot - 40, w: w / 2, h: 40 }, 31, C.sub, 'left');
+         card.experts.forEach((who, k) => {
+@@ -188,3 +191,3 @@ export class MissionBoardScreen extends MissionScreenBase<MissionBoardLayout> {
+         });
+-        this._text(`mayGet${i}`, v.mayGet, { x: x + w / 2, y: foot - 36, w: w / 2, h: 32 }, 24, C.sub, 'right');
++        this._text(`mayGet${i}`, v.mayGet, { x: x + w / 2, y: foot - 40, w: w / 2, h: 40 }, 31, C.sub, 'right');
+         const gains = this._text(`gain${i}`, card.gainText, { x: x + w - 150, y: foot, w: 150, h: FACE }, 28, C.accent, 'left', true, Label.Overflow.NONE);
+diff --git a/assets/scripts/ui/mission/MissionScreenBase.ts b/assets/scripts/ui/mission/MissionScreenBase.ts
+index 6aec7b575..9fc4b7eed 100644
+--- a/assets/scripts/ui/mission/MissionScreenBase.ts
++++ b/assets/scripts/ui/mission/MissionScreenBase.ts
+@@ -348,2 +348,7 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
+ 
++    protected _hideText(name: string): void {
++        const label = this._texts.get(name);
++        if (label) label.node.active = false;
++    }
++
+     /** 同名文字重用同一個節點；rect 為 null 就藏起來 */
