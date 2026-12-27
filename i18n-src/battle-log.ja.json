@@ -1,3 +1,4 @@
 {
-  "battle.log.defeat_tally": "敵将撃破、虎符「{0}」を獲得"
+  "battle.log.defeat_tally": "敵将撃破、虎符「{0}」を獲得",
+  "battle.log.neighbor_food": "町の人が蓄えの兵糧を運んできた"
 }

@@ -56,7 +56,8 @@ async function harness() {
     let tokens = 1;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async () => enrollHost,
-        mountSessionHost: async () => session,
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         tacticName: (id) => id,
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },

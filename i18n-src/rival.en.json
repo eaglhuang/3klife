@@ -107,5 +107,12 @@
   "ui.rival.ux.line.kongrong": "Fine wine for friends, big pears too.",
   "ui.rival.campaign.limit": "{0} battles done. Return next season.",
   "ui.rival.ux.won_repel": "Repelled!",
-  "ui.rival.ux.sortie_win_repel": "Win: repel them, plus Gold."
+  "ui.rival.ux.sortie_win_repel": "Win: repel them, plus Gold.",
+  "ui.rival.proposal.trade": "{0} caravan: {1} Gold for {2} Grain. ",
+  "ui.rival.proposal.trade_ask": "Accept / Decline?",
+  "ui.rival.proposal.envoy": "{0} sends an envoy to seek alliance. ",
+  "ui.rival.proposal.envoy_line": "{0} seeks alliance: \"{1}\" ",
+  "ui.rival.proposal.envoy_ask": "Accept / Decline?",
+  "ui.rival.proposal.accept_trade": "Accept",
+  "ui.rival.proposal.accept_envoy": "Accept"
 }

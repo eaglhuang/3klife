@@ -16,7 +16,8 @@ function stemsOnDisk(): Set<string> {
     for (const f of fs.readdirSync(path.join(GENERALS, 'qhead'))) {
         out.add(f.replace(/\.[^.]+$/, '').replace(/_qhead$/, ''));
     }
-    return out;
+    // 街坊頭像（npc_ 開頭）不是武將，不列入陪練清單，檢查時略過
+    return new Set([...out].filter((s) => !s.startsWith('npc_')));
 }
 
 export function createAcademyMentorHeadIdsSuite(): TestSuite {
@@ -24,7 +25,8 @@ export function createAcademyMentorHeadIdsSuite(): TestSuite {
 
     suite.test('清單與 resources 的頭像／Q 頭檔名一致（不漏、不多）', () => {
         const disk = stemsOnDisk();
-        const missing = [...disk].filter((s) => !MENTOR_HEAD_FILE_STEMS.has(s));
+        // npc_ 開頭是街坊，不是武將，不會當陪練
+        const missing = [...disk].filter((s) => !s.startsWith('npc_') && !MENTOR_HEAD_FILE_STEMS.has(s));
         const extra = [...MENTOR_HEAD_FILE_STEMS].filter((s) => !disk.has(s));
         assert.equals(0, missing.length, '清單漏列：' + missing.slice(0, 5).join(','));
         assert.equals(0, extra.length, '清單多列：' + extra.slice(0, 5).join(','));

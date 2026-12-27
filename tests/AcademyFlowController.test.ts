@@ -10,6 +10,7 @@ import { AcademyActionError } from '../assets/scripts/core/systems/nurture/Acade
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { sessionClickers } from './AcademySessionClickers';
 import { ACADEMY_SCHOOL_EVENTS } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import type { AcademyEventPageView } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
 import { AcademyEventPage } from '../assets/scripts/ui/coreux/AcademyEventPage';
@@ -108,7 +109,8 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; int
     const draws: DrawCall[] = [];
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return enroll; },
-        mountSessionHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return session; },
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         ...(opts.interrupt ? { mountInterruptHost: async (b: { buttonId: string; handler: () => void }[]) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return interruptHost; } } : {}),
         tacticName: (id) => (id === 'TAC_TEST' ? '測試戰法' : undefined),
         onInheritDraw: (b, a, name) => {
@@ -141,6 +143,7 @@ async function harness(opts: { roster?: AcademyChildLike[]; tokens?: number; int
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
+    Object.assign(clickers, sessionClickers(ctrl));
     return { ctrl, port, enroll, session, toasts, saves, rig, tokens, roster, calls, clickers, interruptHost, draws };
 }
 
@@ -186,9 +189,9 @@ async function eventScreenHarness(): Promise<{ h: Harness; layers: string[]; pag
         return { node, show: () => { node.active = probe.active = true; }, hide: () => { node.active = probe.active = false; }, render: () => {} } as unknown as UxPage;
     });
     const h = await harness({ extra: {
-        apply: (host, view) => {
-            host.last = view;
-            if (host === h.session && layers.indexOf('AcademySessionPage') < 0) layers.push('AcademySessionPage');
+        renderSession: (view) => {
+            h.session.last = view;
+            if (layers.indexOf('AcademySessionPage') < 0) layers.push('AcademySessionPage');
         },
         onSessionClosed: () => {
             eventPage.hide();
@@ -522,9 +525,8 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isTrue(h.interruptHost.last!.actives.interruptOption2, '方針仍是三選一');
     });
 
-    suite.test('版面 id 對照：入學與修業兩個 view 的每個 key 都在對應 layout 的節點 id 裡', async () => {
+    suite.test('版面 id 對照：入學 view 的每個 key 與入學按鈕都在 layout 的節點 id 裡', async () => {
         const enrollIds = layoutIds('academy-enroll-main');
-        const sessionIds = layoutIds('academy-session-main');
         const h = await harness();
         await h.ctrl.openEnroll();
         const missing: string[] = [];
@@ -534,10 +536,8 @@ export function createAcademyFlowControllerSuite(): TestSuite {
             }
         };
         check(h.enroll.last!, enrollIds, 'enroll');
-        await h.ctrl.enroll();
-        check(h.session.last!, sessionIds, 'session');
-        // 每個綁定的按鈕 id 也必須存在
-        for (const id of Object.keys(h.clickers)) if (!enrollIds.has(id) && !sessionIds.has(id)) missing.push(`button:${id}`);
+        // 入學畫面的按鈕 id 也必須存在（修業頁由程式排版，沒有版面檔）
+        for (const id of Object.keys(h.clickers)) if (id.startsWith('btnAcEnroll') && !enrollIds.has(id)) missing.push(`button:${id}`);
         assert.equals('', missing.join(','));
         // 無子嗣時的空畫面也只用合法 id
         const empty = enrollView({ childCount: 0, child: null, childIndex: 0, yearsShort: 0, ancestorRecommended: false, mentorSlots: 3, mentors: [], guestTeaching: false, controlMode: 'MANUAL' as never, tokens: 0, notice: '', canEnroll: false });
@@ -818,8 +818,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         return { h, bank };
     };
 
-    suite.test('linewire：版面有 acLineBubble 節點（相對比例定位），沒有台詞時不顯示', async () => {
-        assert.isTrue(layoutIds('academy-session-main').has('acLineBubble'));
+    suite.test('linewire：沒有台詞時不顯示泡泡', async () => {
         const h = await harness();
         await h.ctrl.openEnroll();
         await h.ctrl.enroll();
@@ -938,11 +937,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         return h;
     };
 
-    suite.test('campui：版面有夏訓入口鈕與剩餘回合標籤（相對比例定位）', () => {
-        const ids = layoutIds('academy-session-main');
-        for (const id of ['btnAcSummerCamp', 'acSummerLabel', 'acSummerStatus']) assert.isTrue(ids.has(id), `版面缺 ${id}`);
-    });
-
     suite.test('campui：夏訓入口只在窗口回合（第 19～23 回合）出現，窗口外隱藏', async () => {
         const h = await startFlow();
         const last = campStart + 4;
@@ -1032,11 +1026,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
     });
 
     // outingwire：外出選單接進修業主畫面（PROG-2-11630）
-    suite.test('outingwire：版面有外出按鈕與選單節點（同一張主畫面版面）', () => {
-        const ids = layoutIds('academy-session-main');
-        for (const id of ['btnAcOuting', 'acOutingMenuRoot', 'outingMenuClose', 'outingItem0', 'outingItem4']) assert.isTrue(ids.has(id), `版面缺 ${id}`);
-    });
-
     suite.test('outingwire：按外出鈕打開選單，返回鈕收起', async () => {
         const h = await startFlow();
         assert.isFalse(h.session.last!.actives.acOutingMenuRoot === true, '一開始選單收著');
@@ -1080,23 +1069,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
     });
 
     // flowwire（PROG-2-11683）：心情提示條、期中進度條、夏訓方針選擇、學識點商店入口、台詞語系
-    suite.test('flowwire：版面有四個元件的節點與入口鈕（同一張主畫面版面）', () => {
-        const ids = layoutIds('academy-session-main');
-        for (const id of ['moodHintBar', 'moodHintText', 'midtermBarRoot', 'midtermBarFill', 'midtermBarStatus',
-            'acSummerSelectRoot', 'summerCampSelectClose', 'summerCampItemPick0', 'summerCampItemPick3',
-            'btnAcShop', 'acShopLabel', 'acShopRoot', 'shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext', 'shopRowAct0', 'shopRowAct4']) {
-            assert.isTrue(ids.has(id), `版面缺 ${id}`);
-        }
-    });
-
-    /** 打開面板後，畫面狀態的每個 key 都要在主畫面版面裡 */
-    const assertKeysInLayout = (v: AcademyFlowViewState): void => {
-        const ids = layoutIds('academy-session-main');
-        const missing: string[] = [];
-        for (const group of [v.texts, v.actives, v.enabled, v.fills ?? {}]) for (const key of Object.keys(group)) if (!ids.has(key)) missing.push(key);
-        assert.equals('', missing.join(','));
-    };
-
     suite.test('flowwire：心情低落時顯示提示條，心情正常時收起', async () => {
         const h = await startFlow();
         assert.isFalse(h.session.last!.actives.moodHintBar === true, '入學時心情正常不顯示');
@@ -1104,7 +1076,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.openFromMenu();
         assert.isTrue(h.session.last!.actives.moodHintBar === true, '心情低落要顯示');
         assert.isTrue(h.session.last!.texts.moodHintText.length > 0, '提示句不可空白');
-        assertKeysInLayout(h.session.last!);
         h.port.record!.committed.mood = ACADEMY_GROWTH_RULES.mood.initial;
         await h.ctrl.openFromMenu();
         assert.isFalse(h.session.last!.actives.moodHintBar === true, '恢復後收起');
@@ -1130,7 +1101,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await jumpTo(h, campStart, 100);
         assert.isTrue(h.session.last!.actives.acSummerSelectRoot === true, '第 19 回合可開時跳出');
         assert.isTrue(h.session.last!.enabled.summerCampItemPick0 === true, '精力足夠時方針可選');
-        assertKeysInLayout(h.session.last!);
         h.clickers.summerCampSelectClose();
         await flush();
         assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '關閉後收起');
@@ -1243,7 +1213,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         let v = h.session.last!;
         assert.isTrue(v.actives.acShopRoot === true, '按入口打開商店');
         assert.isTrue(v.actives.shopTabTacticOn === true, '預設在買戰法頁');
-        assertKeysInLayout(v);
         assert.isFalse(v.enabled.shopRowAct0 === true, '沒有學識點，購買鈕不可按');
         if (v.actives.shopRow0) assert.isTrue(v.texts.shopRowActLabel0 !== '即將開放', '購買鈕不再標即將開放（購買已接線）');
         h.clickers.shopTabFacility();
@@ -1254,9 +1223,7 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         h.clickers.shopTabSpend();
         await flush();
         assert.isTrue(h.session.last!.actives.shopTabSpendOn === true, '切到花用明細頁');
-        assertKeysInLayout(h.session.last!);
         const ledger = JSON.stringify(h.port.record!.committed.knowledgeLedger ?? null);
-        assert.isFalse(h.clickers.shopRowAct0 !== undefined, '購買鈕不綁點擊');
         h.clickers.shopClose();
         await flush();
         assert.isFalse(h.session.last!.actives.acShopRoot === true, '關閉後收起');
@@ -1359,9 +1326,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await h.ctrl.confirm();
         assert.isTrue(h.port.record!.onboardingDone.includes('train'), '訓練後標記完成並進存檔紀錄');
         assert.isTrue(h.session.last!.highlight !== 'acTrainBox');
-        const ids = layoutIds('academy-session-main');
-        assert.isTrue(ids.has('tutorialHighlight'), '版面要有高亮框節點');
-        for (const step of ACADEMY_ONBOARDING_CONFIG.steps) assert.isTrue(ids.has(step.buttonId), `${step.id} 的 ${step.buttonId} 不在修業版面`);
     });
 
     suite.test('新手高亮的阿米提示文字：框出按鈕時顯示在獨立提示氣泡；語系缺鍵不顯示', async () => {

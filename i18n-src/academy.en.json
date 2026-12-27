@@ -355,5 +355,21 @@
   "ui.academy.mobile.lock_debate": "Debate first",
   "ui.academy.mobile.lock_event": "Event first",
   "ui.academy.mobile.lock_graduated": "Graduated",
-  "ui.academy.mobile.preview_mentor": "Instructor +{0}%"
+  "ui.academy.mobile.preview_mentor": "Instructor +{0}%",
+  "ui.academy.mobile.lesson.friendFloat": "+{0} Friends",
+  "ui.academy.mobile.lv": "Lv{0}",
+  "ui.academy.mobile.place_str": "Gym",
+  "ui.academy.mobile.place_lea": "Drill",
+  "ui.academy.mobile.place_int": "Study",
+  "ui.academy.mobile.place_pol": "Hall",
+  "ui.academy.mobile.place_cha": "Music",
+  "ui.academy.mobile.lesson.plaque": "{0} Lv{1} · {2}",
+  "ui.academy.mobile.settle_bonus": " (Friends +{0})",
+  "ui.academy.event_page.effect.success": "{0} success: {1}",
+  "ui.academy.event_page.effect.fail": "{0} failure: {1}",
+  "ui.academy.event_page.effect.mood": "Mood {0}",
+  "ui.academy.event_page.effect.knowledge": "Study Pts {0}",
+  "ui.academy.event_page.effect.bond": "{0} affinity {1}",
+  "ui.academy.event_page.effect.none": "No change",
+  "ui.academy.flow.enroll.err.duplicate_person": "Duplicate general. Swap one card."
 }

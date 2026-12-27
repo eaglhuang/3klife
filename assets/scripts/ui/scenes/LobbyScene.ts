@@ -304,7 +304,6 @@ import { ACADEMY_KID_QUOTE_TRIGGER_JSON, normalizeKidQuoteTriggerConfig } from '
 import { normalizeAcademyBorrowGroupRules } from '../../core/systems/nurture/AcademyBorrowCandidates';
 import { normalizeAcademyBorrowRules } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { buildAcademyWhimsyCollectionDef } from '../../shared/collection/AcademyWhimsyCollection';
-import { createAcademyStagePort } from '../core/AcademyStageHost';
 import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
@@ -578,7 +577,7 @@ import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpe
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
 import type { EpiphanyCardView } from '../coreux/EpiphanyCardLayout';
-import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
+import { openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
 import { anyAcademyHostOpen, hostNeedsScaleFit, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
@@ -2608,7 +2607,7 @@ export class LobbyScene extends Component {
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             // 藍白風入學畫面（直、橫各一套；旗標關時維持原版）
             enrollPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { enrollPage.sync(host.node, data, press); } : undefined,
-            mountSessionHost: (bindings) => this._mountPreviewScreenHost('AcademySessionHost', 'academy-session-screen', bindings),
+            renderSession: () => { this._syncAcademySessionPage(); },
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
             // PROG-2-12595：季事件三選項彈窗、期中專用畫面宿主；旗標預設關閉，宿主掛著但不顯示
@@ -2651,18 +2650,8 @@ export class LobbyScene extends Component {
                 }),
             } : {}),
             tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
-            // 修業舞台（PROG-2-11272）：課程卡、立繪、訓練演出
-            stage: createAcademyStagePort<UIScreenPreviewHost>({
-                lookup: () => (key: string): string => services().i18n.t(key),
-                loadSpriteFrame: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
-                child: (childId) => session.roster.find((g) => g.id === childId),
-                isFemale: (id) => (session.roster.find((g) => g.id === id) ?? session.adultTemplateOf(id))?.gender === '女',
-                audio: services().audio,
-            }),
             onInheritDraw: (before, after, ancestorName) => { this.showAcademyInheritDraw(before, after, ancestorName); },
             apply: (host, view) => {
-                // 直屏旗標開：學府上課改由 coreux 頁顯示（旗標關時整段不走）
-                if (ACADEMY_SESSION_PORTRAIT_ON && host === this._academyFlow?.sessionHost) { this._syncAcademySessionPage(host); return; }
                 rememberAcademyView(host, view);
                 if (host.binder) applyFlowView(host.binder, view);
                 // 直式打斷彈窗：卡片高度貼內容（橫式版面沒有對應節點，不動）
@@ -10069,8 +10058,8 @@ export class LobbyScene extends Component {
     }
 
     /**
-     * 直屏旗標開：學府上課改用 coreux 頁（AcademySessionPage）。流程每次刷新（開啟、動作後）都會經 apply 進來：
-     * 第一次開頁，之後重畫；ui-spec host 一律隱藏。動作一律走流程公開方法，沒選課的修習按鈕由 canTrain=false 擋住。
+     * 學府上課用 coreux 頁（AcademySessionPage）。流程每次刷新（開啟、動作後）都會經 renderSession 進來：
+     * 第一次開頁，之後重畫。動作一律走流程公開方法，沒選課的修習按鈕由 canTrain=false 擋住。
      */
     /** 修業畫面被流程關掉（結業、離開、回入學）時收起 coreux 頁 */
     private _closeAcademySessionPage(): void {
@@ -10080,8 +10069,7 @@ export class LobbyScene extends Component {
         this._academySessionPage = null;
     }
 
-    private _syncAcademySessionPage(host: UIScreenPreviewHost): void {
-        host.node.active = false;
+    private _syncAcademySessionPage(): void {
         const flow = this._academyFlow;
         if (!flow) return;
         if (!flow.sessionReadout) {
@@ -10092,6 +10080,7 @@ export class LobbyScene extends Component {
         this._academySessionPage = openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
             lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
+            audio: services().audio,
             lookup: (key) => { const v = services().i18n.t(key); return v && v !== key ? v : undefined; },
             onAct: (action) => { void flow.sessionAction(action); },
             onLeave: () => { void flow.leave(); },

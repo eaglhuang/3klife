@@ -5,6 +5,7 @@
  * 落盤失敗還原、舊存檔相容）。
  */
 import { assert, TestSuite } from './TestRunner';
+import { sessionClickers } from './AcademySessionClickers';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
 import { settleText, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
 import { standaloneAcademyRig } from './AcademyApiRig';
@@ -31,7 +32,8 @@ async function harness(extra: Partial<AcademyFlowDeps<FakeHost>> = {}): Promise<
     let tokens = 1;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return enroll; },
-        mountSessionHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return session; },
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         tacticName: (id) => (id === 'TACA_01' ? '識人慧眼' : undefined),
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
@@ -52,6 +54,7 @@ async function harness(extra: Partial<AcademyFlowDeps<FakeHost>> = {}): Promise<
     };
     const ctrl = new AcademyFlowController<FakeHost>({ ...deps, ...extra });
     await ctrl.mount();
+    Object.assign(clickers, sessionClickers(ctrl));
     await ctrl.openEnroll();
     await ctrl.enroll();
     return { ctrl, port, session, clickers, fail: rig.fail };

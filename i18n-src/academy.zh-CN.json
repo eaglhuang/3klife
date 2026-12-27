@@ -355,5 +355,21 @@
   "ui.academy.mobile.lock_debate": "先清谈",
   "ui.academy.mobile.lock_event": "先处理事件",
   "ui.academy.mobile.lock_graduated": "已结业",
-  "ui.academy.mobile.preview_mentor": "教官 +{0}%"
+  "ui.academy.mobile.preview_mentor": "教官 +{0}%",
+  "ui.academy.mobile.lesson.friendFloat": "+{0} 友情",
+  "ui.academy.mobile.lv": "Lv{0}",
+  "ui.academy.mobile.place_str": "练武场",
+  "ui.academy.mobile.place_lea": "校场",
+  "ui.academy.mobile.place_int": "书斋",
+  "ui.academy.mobile.place_pol": "议事堂",
+  "ui.academy.mobile.place_cha": "乐坊",
+  "ui.academy.mobile.lesson.plaque": "{0} Lv{1}・{2}",
+  "ui.academy.mobile.settle_bonus": "（友情加成 +{0}）",
+  "ui.academy.event_page.effect.success": "{0}成功：{1}",
+  "ui.academy.event_page.effect.fail": "{0}失败：{1}",
+  "ui.academy.event_page.effect.mood": "心情 {0}",
+  "ui.academy.event_page.effect.knowledge": "学识点 {0}",
+  "ui.academy.event_page.effect.bond": "{0}好感 {1}",
+  "ui.academy.event_page.effect.none": "无变化",
+  "ui.academy.flow.enroll.err.duplicate_person": "同一位武将不能重复上阵，请换掉一张"
 }

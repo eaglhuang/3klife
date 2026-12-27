@@ -1,4 +1,5 @@
 {
   "ui.marriage.voided": "{0} is unavailable now. Proposal off.",
-  "ui.marriage.spouse_full": "No spouse slots. Decline only."
+  "ui.marriage.spouse_full": "No spouse slots. Decline only.",
+  "ui.marriage.household_minor": "Head is under 18. No marriage yet."
 }

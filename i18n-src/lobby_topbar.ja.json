@@ -1,0 +1,10 @@
+{
+  "ui.officer.tier_1.title": "郷里の義士",
+  "ui.officer.tier_2.title": "県府の佐官",
+  "ui.officer.tier_3.title": "太守",
+  "ui.officer.tier_4.title": "州牧",
+  "ui.officer.tier_5.title": "覇府の重臣",
+  "ui.lobby.officer.lead_line": "官職 {0} · 主将 {1}",
+  "ui.season.day": "昼",
+  "ui.season.night": "夜"
+}

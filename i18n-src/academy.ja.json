@@ -355,5 +355,21 @@
   "ui.academy.mobile.lock_debate": "先に清談",
   "ui.academy.mobile.lock_event": "先に事件",
   "ui.academy.mobile.lock_graduated": "修了済み",
-  "ui.academy.mobile.preview_mentor": "教官 +{0}%"
+  "ui.academy.mobile.preview_mentor": "教官 +{0}%",
+  "ui.academy.mobile.lesson.friendFloat": "+{0} 友情",
+  "ui.academy.mobile.lv": "Lv{0}",
+  "ui.academy.mobile.place_str": "稽古場",
+  "ui.academy.mobile.place_lea": "練兵場",
+  "ui.academy.mobile.place_int": "書斎",
+  "ui.academy.mobile.place_pol": "議事堂",
+  "ui.academy.mobile.place_cha": "楽坊",
+  "ui.academy.mobile.lesson.plaque": "{0} Lv{1}・{2}",
+  "ui.academy.mobile.settle_bonus": "（友情効果 +{0}）",
+  "ui.academy.event_page.effect.success": "{0}成功：{1}",
+  "ui.academy.event_page.effect.fail": "{0}失敗：{1}",
+  "ui.academy.event_page.effect.mood": "気分 {0}",
+  "ui.academy.event_page.effect.knowledge": "学識点 {0}",
+  "ui.academy.event_page.effect.bond": "{0}の好感度 {1}",
+  "ui.academy.event_page.effect.none": "変化なし",
+  "ui.academy.flow.enroll.err.duplicate_person": "同じ武将は重複不可。1枚替えてください"
 }

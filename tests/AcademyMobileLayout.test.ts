@@ -224,7 +224,7 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const cardActions = (items: UxItem[]): string => JSON.stringify(buttons(items).filter((x) => x.name.startsWith('MobileCourse')).map((x) => x.action));
         const none = build(390, 844, extra(null));
         assert.equals(JSON.stringify(STATS.map((s) => `course:${s}`)), cardActions(none.items));
-        assert.isFalse(buttons(none.items).some((b) => b.action === 'train'), '沒選課不該有修習鈕');
+        assert.isFalse(buttons(none.items).some((b) => b.action === 'train' && !b.disabled), '沒選課時決定鈕不可按');
         const picked = build(390, 844, extra('int'));
         assert.equals(JSON.stringify(['course:str', 'course:lea', 'train', 'course:pol', 'course:cha']), cardActions(picked.items));
         assert.equals(1, buttons(picked.items).filter((b) => b.name === 'MobileDecide' && b.action === 'train').length);
@@ -286,9 +286,9 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         assert.isFalse(t.some((x) => x.includes('ui.academy')), '畫面不可露出 key');
     });
 
-    suite.test('結算卡：名字配頭像、五屬性扁平圖示＋增加量跳字、字 ≥ 16 螢幕像素；陪練頭像留在卡片上方', () => {
+    suite.test('結算細條：增加量跳字、其餘紀錄、字 ≥ 12 螢幕像素、整個畫面點了就繼續、旁邊沒有大頭', () => {
         const panel = { title: '', body: '第 1 回合結算\n武力 +35\n含師承共鳴加成 186%\n精力 100 → 78\n學識點 20 → 21\n紀事：重大共鳴：名師與專屬機制達成大共鳴（1）', buttons: [{ action: 'confirm', label: '下一回合', enabled: true }] };
-        const art: MobileArt = { ...ART, studentHeadOf: () => ['avatars/student'], mentorHeadOf: (id) => [`qhead/${id}`] };
+        const art: MobileArt = { ...ART, mentorHeadOf: (id) => [`qhead/${id}`] };
         for (const [dw, dh] of PHONES) {
             const c = phoneCanvas(dw, dh);
             const ex = extra(null, 4, { panel });
@@ -297,25 +297,17 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
             const screen = academyMobileScreen(c.width, c.height, view, ex, ex.mobile!, { left: 0, right: 0, top: 0, bottom: 0 }, { art, lookup: NO_I18N, menuOpen: false, hidePanel: false, settleFrom });
             const k = screen.frame.scale * c.scale;
             const card = screen.regions.find((r) => r.name === 'panel')!.rect;
-            assert.isTrue(card.y >= 0 && card.y + card.h <= screen.frame.h + 0.5, `${dw}x${dh} 卡片出界`);
-            // 吞點擊層之後的才是結算卡自己畫的（之前的是被蓋住的狀態卡）
-            const from = screen.items.findIndex((i) => i.k === 'image' && i.action === 'noop');
+            assert.isTrue(card.y >= screen.frame.h / 2 && card.y + card.h <= screen.frame.h + 0.5, `${dw}x${dh} 細條要在下方`);
+            const from = screen.items.findIndex((i) => i.k === 'image' && i.action === 'confirm');
+            assert.isTrue(from >= 0 && buttons(screen.items).length === 0);
             const inCard = texts(screen.items.slice(from));
-            const sheetTexts = inCard.filter((t) => ['趙', '第', '含', '武', '魅'].some((h) => t.text.includes(h)));
-            assert.isTrue(sheetTexts.length > 0);
-            for (const t of sheetTexts) assert.isTrue(t.size * k >= 15.9, `${dw}x${dh} 「${t.text}」字 ${(t.size * k).toFixed(1)}`);
-            for (const stat of STATS) assert.isTrue(screen.items.some((i) => i.k === 'image' && i.path === statIconPath(stat) && i.y >= card.y), `缺圖示 ${stat}`);
-            // 內文不縮字（縮了手機上就小於 16），也不重複圖示已經跳出的那一句
-            const body = inCard.find((t) => t.text.includes('學識點 20'))!;
-            assert.isFalse(body.text.includes('武力 +35'));
-            assert.isTrue(uxFitText(body.text, body.w, body.h, body.size, body.size).fits, `${dw}x${dh} 內文放不下`);
+            for (const t of inCard) assert.isTrue(t.size * k >= 12, `${dw}x${dh} 「${t.text}」字 ${(t.size * k).toFixed(1)}`);
+            // 稿上是細條：紀事與扣減明細不寫在條上
+            assert.isFalse(inCard.some((t) => t.text.includes('紀事') || t.text.includes('學識點 20')), `${dw}x${dh} 結算條要細`);
             const pops = screen.fx.filter((a) => a.kind === 'pop');
             assert.equals(1, pops.length);
             assert.equals('+35', pops[0].text);
-            assert.isTrue(screen.items.some((i) => i.k === 'image' && i.path === 'avatars/student' && i.y >= card.y), '卡片要有學員頭像');
-            const heads = screen.items.filter((i): i is UxImage => i.k === 'image' && i.path.startsWith('qhead/'));
-            assert.equals(4, heads.length, `${dw}x${dh} 陪練頭像`);
-            assert.isTrue(heads.every((h) => h.y + h.h <= card.y + 0.5), `${dw}x${dh} 陪練被卡片蓋住`);
+            assert.equals(0, screen.items.filter((i) => i.k === 'image' && i.path.startsWith('qhead/')).length, `${dw}x${dh} 主角旁不擺大頭`);
         }
     });
 
