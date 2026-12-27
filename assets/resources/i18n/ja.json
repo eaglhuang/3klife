@@ -6429,7 +6429,7 @@
   "ui.academy.deck.detail_bond": "現在の好感　{0}",
   "ui.academy.deck.detail_boost": "専門課の加成　+{0}%",
   "ui.academy.deck.effect_title": "効果の説明",
-  "ui.academy.deck.effect": "専門は{0}の授業。その授業に同席すると収穫が増え、ほかの授業では加成がやや少なくなります。",
+  "ui.academy.deck.effect": "専門は{0}の授業。同席するとその授業の収穫が増え、ほかの授業では人数と絆の効果だけになります。",
   "ui.academy.deck.bond_title": "絆の加成について",
   "ui.academy.deck.bond_value": "好感 {0}／基準 {1}",
   "ui.academy.deck.bond_note": "好感が {0} に達し、専門の授業に入ると、光の輪が点灯します。",

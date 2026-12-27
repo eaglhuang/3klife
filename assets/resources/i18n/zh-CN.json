@@ -6429,7 +6429,7 @@
   "ui.academy.deck.detail_bond": "目前好感　{0}",
   "ui.academy.deck.detail_boost": "专长课加成　+{0}%",
   "ui.academy.deck.effect_title": "效果描述",
-  "ui.academy.deck.effect": "专长是{0}课，到场时能让该课收获更多；在其他课出现时加成较少。",
+  "ui.academy.deck.effect": "专长是{0}课，到场时能让该课收获更多；在其他课出现时只有人数与羁绊效果。",
   "ui.academy.deck.bond_title": "羁绊加成说明",
   "ui.academy.deck.bond_value": "好感 {0}／门槛 {1}",
   "ui.academy.deck.bond_note": "好感达 {0} 且站在专长课，就会亮起彩圈。",

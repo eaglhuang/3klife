@@ -6429,7 +6429,7 @@
   "ui.academy.deck.detail_bond": "目前好感　{0}",
   "ui.academy.deck.detail_boost": "專長課加成　+{0}%",
   "ui.academy.deck.effect_title": "效果描述",
-  "ui.academy.deck.effect": "專長是{0}課，到場時能讓該課收穫更多；在其他課出現時加成較少。",
+  "ui.academy.deck.effect": "專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。",
   "ui.academy.deck.bond_title": "羈絆加成說明",
   "ui.academy.deck.bond_value": "好感 {0}／門檻 {1}",
   "ui.academy.deck.bond_note": "好感達 {0} 且站在專長課，就會亮起彩圈。",

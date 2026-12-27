@@ -6429,7 +6429,7 @@
   "ui.academy.deck.detail_bond": "Current bond  {0}",
   "ui.academy.deck.detail_boost": "Specialty class bonus  +{0}%",
   "ui.academy.deck.effect_title": "Effect",
-  "ui.academy.deck.effect": "Specialty is the {0} class. It helps that class gain more when present, and gives a smaller bonus in other classes.",
+  "ui.academy.deck.effect": "Specialty is the {0} class. That class gains more when they attend; in other classes, only headcount and bond effects apply.",
   "ui.academy.deck.bond_title": "Bond bonus",
   "ui.academy.deck.bond_value": "Bond {0} / Threshold {1}",
   "ui.academy.deck.bond_note": "At bond {0}, in its specialty class, the glow ring lights up.",
