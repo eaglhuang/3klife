@@ -3820,12 +3820,13 @@ export class LifeProtoScene extends Component {
         return shown.some((c) => c.kind === 'retainer') ? shown : all;
     }
 
-    /** 左側頭像欄：大街列沒有全身圖的人；店內列「在店裡但沒站出來」的人 */
+    /** 左側頭像欄（只在店內）：列「在店裡但沒站出來」的人 */
     private refreshAvatarColumn(): void {
         if (!this.opts.visit) return;
         const inShop = this.isShopInterior();
-        if (!inShop && !this.isPlayerStreet()) { this.avatarColumn?.hide(); return; }
-        const list = this.actors.filter((a) => (inShop ? a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id) : a.sceneId !== PILOT_HOME_SCENE && (!a.figure || this.streetOverflow.has(a.id))));
+        // 大街不放名冊條（改由找人名單進入）；只有店內留
+        if (!inShop) { this.avatarColumn?.hide(); return; }
+        const list = this.actors.filter((a) => a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id));
         if (!this.avatarColumn) {
             // 排在街景之上、其他面板與按鈕之下
             const host = newUiNode('RosterRailHost', this.node);
