@@ -99,7 +99,7 @@ export function despeckleLabels(labels: Uint8Array, w: number, h: number, minAre
         if (comp.length >= minArea) continue;
         let best = 0;
         let bestN = -1;
-        for (const [lab, n] of around) {
+        for (const [lab, n] of Array.from(around)) {
             if (n > bestN) {
                 best = lab;
                 bestN = n;
