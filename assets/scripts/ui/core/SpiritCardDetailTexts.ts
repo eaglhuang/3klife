@@ -35,7 +35,13 @@ export function fallbackSpiritCardDetailText(key: string, ...args: string[]): st
 export function withSpiritCardDetailFallback(lookup: SpiritCardDetailLookup): SpiritCardDetailLookup {
     return (key, ...args) => {
         const localized = lookup(key, ...args);
-        return localized === key ? fallbackSpiritCardDetailText(key, ...args) : localized;
+        if (localized !== key) return localized;
+        // 關閉是通用詞：自己的鍵沒有時用 common.close
+        if (key === 'ui.spirit_card.close') {
+            const shared = lookup('common.close');
+            if (shared !== 'common.close') return shared;
+        }
+        return fallbackSpiritCardDetailText(key, ...args);
     };
 }
 

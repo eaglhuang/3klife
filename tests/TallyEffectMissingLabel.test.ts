@@ -1,9 +1,11 @@
 /**
  * 「效果待補」只標整張都沒效果的虎符卡；被動有效的卡（含卡面仍標待補的殼卡）不標。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
-import { isTallyCardEffectMissing } from '../assets/scripts/ui/shared/TallyPendingEffect';
+import { isTallyCardEffectMissing, TALLY_ACTIVE_CASTABLE } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import { spiritTallyDetailOfTally } from '../assets/scripts/ui/core/SpiritTallyDetailView';
 import { tallyDetailSections } from '../assets/scripts/ui/core/TallyDetailPortraitModel';
 const { buildUnitInfoBody } = require('../assets/scripts/ui/components/UnitInfoComposite');
@@ -41,6 +43,17 @@ export function createTallyEffectMissingLabelSuite(): TestSuite {
             const card = cards.find((c) => c.tacticId === id);
             if (card) assert.isFalse(isTallyCardEffectMissing(card), id);
         }
+    });
+    suite.test('主動招接上後：有實作主動招的卡自動不標，沒實作的照標', () => {
+        assert.isFalse(isTallyCardEffectMissing(byId('tiger-tally-zhong-yi-fu'), true), '忠義');
+        for (const id of NOTHING) assert.isTrue(isTallyCardEffectMissing(byId(id), true), id);
+    });
+    suite.test('開關跟程式一致：有沒有人呼叫 triggerTigerTallySkill', () => {
+        const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.ts') ? [path.join(dir, e.name)] : []);
+        const callers = walk(path.join(__dirname, '../assets/scripts'))
+            .filter((file) => /\.triggerTigerTallySkill\(/.test(fs.readFileSync(file, 'utf8')));
+        assert.equals(TALLY_ACTIVE_CASTABLE, callers.length > 0, `請同步改 TALLY_ACTIVE_CASTABLE：${callers.join(', ')}`);
     });
     return suite;
 }

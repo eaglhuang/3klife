@@ -38,6 +38,16 @@ const FLOW_TEXT: Record<string, string> = {
 
 export type OriginPickT = (key: string, ...args: string[]) => string;
 
+/** 出身選擇的人名與開場白，跟開局畫面 ui.origin.opening.* 是同一個人同一句；自己的鍵沒有時改查那一邊 */
+const OPENING_ID: Readonly<Record<string, string>> = { teacher: 'scholar' };
+
+function openingAlias(key: string): string | null {
+    const m = /^ui\.origin\.([a-z-]+)\.(picker|line)$/.exec(key);
+    if (!m) return null;
+    const id = OPENING_ID[m[1]] ?? m[1].replace(/-/g, '_');
+    return `ui.origin.opening.${id}.${m[2] === 'picker' ? 'npc' : 'find1'}`;
+}
+
 const BIRTH_KEY = /^ui\.origin\.region\.[a-z]+\.(special|trouble|play)$/;
 
 /**
@@ -51,6 +61,11 @@ export function originPickText(lookup?: UxLookup, birthReady?: (key: string) => 
         if (birthReady && BIRTH_KEY.test(key) && !birthReady(key)) return '';
         const found = lookup ? lookup(key, ...args) : key;
         if (found && found !== key) return found;
+        const alias = openingAlias(key);
+        if (alias && lookup) {
+            const shared = lookup(alias, ...args);
+            if (shared && shared !== alias) return shared;
+        }
         const fallback = copyFallback(key);
         return (fallback ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
     };
