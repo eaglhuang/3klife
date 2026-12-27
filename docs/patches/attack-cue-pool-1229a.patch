@@ -1,0 +1,115 @@
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 356c8bccb..aff9ce44e 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -463,6 +463,12 @@ export class UnitRenderer extends Component {
+   private readonly lastHitAt = new Map<string, number>();
+   /** 攻擊者閃光的基準與計數（PROG-2-12497 後續：連續出手不逐次放大）；與 attackCueTweens 配對使用。 */
+   private readonly attackCueScaler = new AttackerCueScaler();
++  /** 出手提示線節點重用（PROG-2-12497）：每次命中不再 new Node＋Graphics，220ms 後歸還；onDestroy 清空 */
++  private readonly attackCuePool = new PageNodePool(() => {
++    const node = new Node('AttackCueLine');
++    node.addComponent(Graphics);
++    return node;
++  });
+   private readonly attackCueTweens = new WeakMap<Node, Tween<Node>>();
+   private badgeClock = 0;
+   private unsubVitality: (() => void) | null = null;
+@@ -1204,7 +1210,7 @@ export class UnitRenderer extends Component {
+    */
+   /**
+    * PROG-2-12497：攻擊者閃光＋攻擊線，讓玩家看得出是誰打誰。
+-   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後自動移除。
++   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後歸還 attackCuePool（重用，不每次新建）。
+    */
+   private playAttackerCue(attackerId: string | null, defenderId: string): void {
+     if (!attackerId || attackerId === defenderId) return;
+@@ -1230,17 +1236,21 @@ export class UnitRenderer extends Component {
+     const from = aView.worldNode.worldPosition.clone();
+     const to = dView.worldNode.worldPosition.clone();
+     const s = parent.getWorldScale().x || 1;
+-    const lineNode = new Node('AttackCueLine');
++    // 取出時 acquire 已重置縮放／角度；這裡重設會變的屬性並重畫（池內節點可能殘留上一次的線）
++    const lineNode = this.attackCuePool.acquire(parent);
+     lineNode.layer = aView.worldNode.layer;
+-    parent.addChild(lineNode);
+     lineNode.setWorldPosition(from);
+-    const g = lineNode.addComponent(Graphics);
++    const g = lineNode.getComponent(Graphics)!;
++    g.clear();
+     g.lineWidth = 6;
+     g.strokeColor = new Color(255, 233, 160, 230);
+     g.moveTo(0, 0);
+     g.lineTo((to.x - from.x) / s, (to.y - from.y) / s);
+     g.stroke();
+-    this.scheduler.schedule(220, () => { if (lineNode.isValid) lineNode.destroy(); });
++    this.scheduler.schedule(220, () => {
++      // 戰場已銷毀（池已 clear）時節點已不在池內，直接略過
++      if (lineNode.isValid && this.attackCuePool.owns(lineNode)) this.attackCuePool.release(lineNode);
++    });
+   }
+ 
+   public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): void {
+@@ -2571,7 +2581,7 @@ export class UnitRenderer extends Component {
+     this.spineUnits.abortDuel();
+   }
+ 
+-  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
++  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+ 
+   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
+   private releaseOwnedMaterials(): void {
+diff --git a/tests/AttackCueLinePool.test.ts b/tests/AttackCueLinePool.test.ts
+new file mode 100644
+index 000000000..d695e2862
+--- /dev/null
++++ b/tests/AttackCueLinePool.test.ts
+@@ -0,0 +1,48 @@
++/**
++ * 出手提示線（AttackCueLine）改走 PageNodePool：每次命中不再 new Node＋Graphics。
++ * 引擎節點無法在測試裡實跑，這裡只釘住原始碼接線（與 BattleAssetRelease.test.ts 同寫法）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const read = (file: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts', file), 'utf8');
++
++export function createAttackCueLinePoolSuite(): TestSuite {
++    const suite = new TestSuite('AttackCueLinePool (出手提示線節點池)');
++
++    suite.test('出手提示線池的工廠只建一次節點與 Graphics，取出時走 acquire', () => {
++        const renderer = read('battle/views/UnitRenderer.ts');
++        assert.isTrue(renderer.includes("import { PageNodePool } from '../../ui/core/PageNodePool';"));
++        assert.isTrue(renderer.includes("private readonly attackCuePool = new PageNodePool(() => {"));
++        assert.isTrue(renderer.includes("const node = new Node('AttackCueLine');\n    node.addComponent(Graphics);"));
++        assert.isTrue(renderer.includes('const lineNode = this.attackCuePool.acquire(parent);'));
++        assert.isFalse(renderer.includes('lineNode.addComponent(Graphics)'));
++        assert.isFalse(renderer.includes('if (lineNode.isValid) lineNode.destroy();'));
++    });
++
++    suite.test('取出後重畫：先 clear 再設線寬、顏色、路徑；層級與位置每次重設', () => {
++        const renderer = read('battle/views/UnitRenderer.ts');
++        const start = renderer.indexOf('const lineNode = this.attackCuePool.acquire(parent);');
++        const end = renderer.indexOf('public playHitAnimation(', start);
++        assert.isTrue(start > 0 && end > start, 'playAttackerCue 區段');
++        const body = renderer.slice(start, end);
++        const order = ['lineNode.layer = aView.worldNode.layer;', 'lineNode.setWorldPosition(from);', 'g.clear();', 'g.lineWidth = 6;', 'g.strokeColor = new Color(255, 233, 160, 230);', 'g.moveTo(0, 0);', 'g.lineTo((to.x - from.x) / s, (to.y - from.y) / s);', 'g.stroke();'];
++        let last = -1;
++        for (const piece of order) {
++            const at = body.indexOf(piece);
++            assert.isTrue(at > last, `順序錯誤或缺少：${piece}`);
++            last = at;
++        }
++    });
++
++    suite.test('220ms 歸還只釋放自己仍在池內的節點；戰場銷毀清空池', () => {
++        const renderer = read('battle/views/UnitRenderer.ts');
++        assert.isTrue(renderer.includes(
++            'this.scheduler.schedule(220, () => {\n      // 戰場已銷毀（池已 clear）時節點已不在池內，直接略過\n      if (lineNode.isValid && this.attackCuePool.owns(lineNode)) this.attackCuePool.release(lineNode);\n    });',
++        ));
++        assert.isTrue(renderer.includes('this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear();'));
++    });
++
++    return suite;
++}
