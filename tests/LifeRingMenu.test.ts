@@ -1,6 +1,6 @@
 /** LifeRingMenu：依交情出動作、按鈕排位避讓、旁人讓位（純邏輯） */
 import { assert, TestSuite } from './TestRunner';
-import { circleHitsRect, circleInside, circlesHit, giftBarSlots, ringActions, ringShadePose, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
+import { circleHitsRect, circleInside, circlesHit, giftBarSlots, ringActions, ringFixedRects, ringShadePose, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
 
 export function createLifeRingMenuSuite(): TestSuite {
     const suite = new TestSuite('LifeRingMenu (點人環形選單)');
@@ -29,6 +29,32 @@ export function createLifeRingMenuSuite(): TestSuite {
                     assert.isTrue(circleInside(c, area) && !circlesHit(c, head) && !circleHitsRect(c, name), `蓋到或超框 ${at}`);
                     for (const o of buttons.slice(i + 1)) assert.isTrue(Math.hypot(o.x - b.x, o.y - b.y) >= d - 1e-6, `互疊 ${at}`);
                 });
+            }
+        }
+    });
+
+    suite.test('橫 844x390 與直向：人在四角四邊，6 鈕不出畫面、不壓跳過／燈謎／信箱／返回／底欄／名冊欄', () => {
+        for (const [w, h] of [[844, 390], [390, 844]]) {
+            const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };
+            const right = w / 2;
+            const fixed = ringFixedRects(w, h, [
+                { x: right - 92, y: -60, w: 80, h: 48 }, // 跳過
+                { x: right - 74, y: -10, w: 62, h: 62 }, // 燈謎
+                { x: right - 66, y: -120, w: 56, h: 56 }, // 信箱
+                { x: right - 140, y: -h / 2 + 12, w: 130, h: 48 }, // 找人
+                w > h ? { x: -w / 2 + 8, y: -100, w: 44, h: 220 } : { x: -w / 2 + 8, y: h / 2 - 140, w: w - 16, h: 56 }, // 名冊欄
+                null,
+            ]);
+            for (const fx of [0.02, 0.5, 0.98]) for (const fy of [0.05, 0.5, 0.95]) {
+                const head = { x: area.x + 30 + (area.w - 60) * fx, y: area.y + 30 + (area.h - 60) * fy, r: 30 };
+                const { d, buttons } = ringLayout({ head, area, keepOut: fixed, count: 6, unit: 1, maxR: 130 });
+                const at = `${w}x${h} ${fx},${fy}`;
+                assert.equals(6, buttons.length, at);
+                for (const b of buttons) {
+                    const c = { x: b.x, y: b.y, r: d / 2 };
+                    assert.isTrue(circleInside(c, area), `出畫面 ${at}`);
+                    assert.isTrue(!fixed.some((k) => circleHitsRect(c, k)), `壓固定鈕 ${at}`);
+                }
             }
         }
     });

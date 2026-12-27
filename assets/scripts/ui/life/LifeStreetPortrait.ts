@@ -8,10 +8,6 @@ import type { StreetLayout, Rect } from './LifeStreetModel';
 /** 直式底圖寬高比（2160×2340） */
 export const PORTRAIT_ART_ASPECT = 2160 / 2340;
 export const PORTRAIT_STREET_ART = 'life/scenes/mkt_street_p/spriteFrame';
-/** 直式大街底圖：只有秋季換圖，橫式沒有秋景圖 */
-export function portraitStreetArt(season: string): string {
-    return season === 'autumn' ? 'life/scenes/mkt_street_p_autumn/spriteFrame' : PORTRAIT_STREET_ART;
-}
 /** 石板路可走的帶（自畫面底部起的比例）：下緣避開按鈕列，上緣在店門台階下 */
 export const PORTRAIT_WALK_BOTTOM = 0.16;
 export const PORTRAIT_WALK_TOP = 0.48;

@@ -10,6 +10,7 @@ import { academyFestivalNameOf } from './AcademyFestivalLayout';
 import { academyFitLine } from './AcademyWidePageLayout';
 import { PILL, SKIN, flat, glyph } from './AcademyMobileSkin';
 import { coursePreview, rectOf, statIcon, txt, type MobileFxAnchor, type MobileRegion } from './AcademyMobileLayout';
+import { mentorRingLit } from './AcademyMobileTypes';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse } from './AcademyMobileTypes';
 
 type Translate = (key: string, fallback: string, ...args: (string | number)[]) => string;
@@ -32,7 +33,7 @@ export function wideLine(out: UxItem[], text: string, size: number, r: UxRect, t
 
 /** 圓鈕上的小頭（陪練是誰）：蓄勢中的交給動畫層；沒有人物圖的寫名字 */
 function circleHeads(out: UxItem[], fx: MobileFxAnchor[], course: MobileCourse, r: UxRect): void {
-    const list = [...course.mentors].sort((a, b) => Number(b.burst) - Number(a.burst)).slice(0, 2);
+    const list = [...course.mentors].sort((a, b) => Number(mentorRingLit(b)) - Number(mentorRingLit(a))).slice(0, 2);
     list.forEach((m, i) => {
         const at = rectOf(i === 0 ? r.x + r.w - 24 : r.x, r.y - 6, 24, 24);
         if (m.noHead) {
@@ -44,7 +45,7 @@ function circleHeads(out: UxItem[], fx: MobileFxAnchor[], course: MobileCourse, 
             return;
         }
         const head: UxHead = { k: 'head', id: m.id, shared: true, ...at };
-        if (m.burst) fx.push({ key: `mini:${course.stat}:${i}:${m.id}`, kind: 'mini', ...at, head });
+        if (mentorRingLit(m)) fx.push({ key: `mini:${course.stat}:${i}:${m.id}`, kind: 'mini', ...at, head });
         else out.push(head);
     });
 }
@@ -136,4 +137,11 @@ export function statRow(out: UxItem[], regions: MobileRegion[], mobile: AcademyM
     wideLine(out, T('knowledge', '學識點'), SMALL, rectOf(know.x + 1, know.y + 3, know.w - 2, 18), SKIN.goldDeep);
     wideLine(out, String(mobile.knowledge), 20, rectOf(know.x + 1, know.y + 24, know.w - 2, 26), SKIN.goldDeep);
     regions.push({ name: 'knowledge', rect: know });
+}
+
+/** 選課後這段時間內的第二下不算開始（避免手滑連點） */
+export const PICK_GUARD_MS = 250;
+
+export function startTapTooSoon(now: number, pickedAt: number): boolean {
+    return pickedAt > 0 && now - pickedAt >= 0 && now - pickedAt < PICK_GUARD_MS;
 }

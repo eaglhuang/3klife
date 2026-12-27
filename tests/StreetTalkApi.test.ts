@@ -72,7 +72,7 @@ export function createStreetTalkApiSuite(): TestSuite {
         assert.isFalse(streetActionsOf(facts({ kinship: 'spouse', adult: false })).includes('special'));
         const relationOf = createStreetRelationSource({
             familyHost: { service: { members: () => [{ personId: 'kid', kind: 'biological' }, { personId: 'wife', kind: 'spouse' }] } },
-            isAdultGeneral: (id) => id === 'wife',
+            isAdultHousehold: () => true, isAdultGeneral: (id) => id === 'wife',
         }, () => 0);
         same(relationOf('kid').kinship, 'child');
         assert.isFalse(relationOf('kid').adult);
@@ -143,7 +143,7 @@ export function createStreetTalkApiSuite(): TestSuite {
     suite.test('家臣之子不算自己的孩子', () => {
         const relationOf = createStreetRelationSource({
             familyHost: { service: { members: () => [{ personId: 'r', kind: 'retainerChild' }, { personId: 'a', kind: 'adopted' }] } },
-            isAdultGeneral: () => false,
+            isAdultHousehold: () => true, isAdultGeneral: () => false,
         }, () => 0);
         same(relationOf('r').kinship, null);
         same(relationOf('a').kinship, 'child');
@@ -420,7 +420,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
             gameTime: { totalSeasonsElapsed: 1, currentSeason: 1 },
             familyHost: { service: { members: () => [{ personId: 'zhang-fei', kind: 'spouse', name: secrets[1] }] } },
             mindMoodOf: () => 'NORMAL',
-            isAdultGeneral: () => true,
+            isAdultHousehold: () => true, isAdultGeneral: () => true,
         };
         const friendship = () => ({ get: () => 45, getPair: () => 0 }) as unknown as FriendshipService;
         await withFakeXhr('ok', async (wire) => {

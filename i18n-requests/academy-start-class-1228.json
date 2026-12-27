@@ -1,0 +1,54 @@
+{
+  "task": "PROG-academy-start-class-1228",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.start_class",
+      "zhTW": "開始上課",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；上課鈕"
+    },
+    {
+      "key": "ui.academy.mobile.tap_again",
+      "zhTW": "再點開始",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；上課鈕"
+    },
+    {
+      "key": "ui.academy.mobile.fx.top_stat",
+      "zhTW": "最強能力",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
+    },
+    {
+      "key": "ui.academy.mobile.fx.mood",
+      "zhTW": "心情",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
+    },
+    {
+      "key": "ui.academy.mobile.fx.energy",
+      "zhTW": "體力",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
+    },
+    {
+      "key": "ui.academy.mobile.fx.sprain",
+      "zhTW": "可能扭傷",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
+    },
+    {
+      "key": "ui.academy.mobile.fx.none",
+      "zhTW": "沒有變化",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學府修業頁（1228 改版）；選課卡與教官說明的短字"
+    }
+  ]
+}

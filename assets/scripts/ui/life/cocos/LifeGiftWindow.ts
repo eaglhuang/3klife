@@ -17,11 +17,19 @@ import type { UxItem } from '../../coreux/UxDraw';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../../core/systems/AdultGate';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import generalsJson from '../../../../resources/data/generals.json';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
 
 export const LIFE_GIFT_WINDOW_NAME = 'LifeGiftWindow';
+
+/** 含酒作品因年齡送不得時的說明；其他情況回 null */
+export function wineGiftRefusalText(generalId: string, workUid: string): string | null {
+    const why = services().session.wineGiftRefusal(generalId, workUid);
+    if (!why) return null;
+    return why === 'household' ? services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : services().i18n.tr(GUEST_WINE_KEY, GUEST_WINE_TEXT);
+}
 
 export interface LifeGiftWindowOptions {
     /** 收禮武將的真實 id（roster 的 id） */
@@ -98,6 +106,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
     };
     const send = onceGiftSender({
         gift: (id, uid) => services().session.giftLifeWork(id, uid),
+        refusal: wineGiftRefusalText,
         reaction: async (id, tag, level) => {
             const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
             await source.ensureTag(tag);

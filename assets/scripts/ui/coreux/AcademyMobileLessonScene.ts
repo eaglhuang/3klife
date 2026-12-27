@@ -12,6 +12,7 @@
  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
  * 圖以專屬標籤向 ResourceManager 借用，離開時只還自己借的（不動別人共用的頭像）。
  */
+import { mentorRingLit } from './AcademyMobileTypes';
 import {
     BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, sys,
     LabelOutline, tween, Tween, UIOpacity, UITransform,
@@ -59,6 +60,9 @@ const TITLE_H = 72;
 const SETTLE_H = 64;
 /** 直拿人物上方要讓出的高（課名卡＋頭上泡泡與彈字） */
 const ACTOR_HEADROOM = 8 + TITLE_H + 120;
+/** 上課頂牌的紅帶（分鏡） */
+const PLAQUE_RED = '#b23a2e';
+
 /** 「+N 友情」彈字色（與選課頁陪練加成同色） */
 const FRIEND_TINT = '#1f6fc4';
 
@@ -245,7 +249,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     let holdMs = 0;
     const clock = new LessonClock(() => { reached = true; });
     clock.setSpeed(speed);
-    const hasBurst = !input.failed && input.split.mentors.some((m) => m.burst && m.amount > 0);
+    const hasBurst = !input.failed && input.split.mentors.some((m) => mentorRingLit(m) && m.amount > 0);
 
     const loadFrame = (paths: readonly string[]): Promise<SpriteFrame | null> => {
         if (paths.length === 0) return Promise.resolve(null);
@@ -346,7 +350,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
             void loadFrame(chibiOf(id)).then((f) => {
                 if (f) {
                     const ratio = Math.min(1.2, ratioOf(f, 0.8));
-                    const wd = Math.min(h * ratio, maxW);
+                    // 直拿 Q 版放大：圖四周留白多，寬度可吃到鄰格一些
+                    const wd = Math.min(h * ratio, maxW * (W > H ? 1 : 1.4));
                     addSprite(f, wd, wd / ratio, 0);
                     return null;
                 }
@@ -406,8 +411,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const plaque = input.plaque ?? input.title;
     const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(plaque, 26)) + 112));
     // 橫拿的頂牌靠左上（分鏡格 2），直拿置中
-    const titleX = W > H ? -W / 2 + inset.left + (8 + titleW / 2) * u : centerX;
-    const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
+    const titleX = -W / 2 + inset.left + (8 + titleW / 2) * u;
+    const titleNode = panel(root, 'Title', titleW, TITLE_H, { ...CARD, fill: PLAQUE_RED }, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
     titleNode.setScale(u, u, 1);
     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
     disc(titleNode, 'IconDisc', 25, -titleW / 2 + 40, -2, statHex);
@@ -422,7 +427,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         });
     };
     flatIcon(titleNode, 52, -titleW / 2 + 40, -2);
-    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
+    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.white), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
 
     // ── 頭上的心情泡泡與想的課（心情沒資料就不畫心情；失敗不畫想課泡泡）──
     // 文字一律由 input.tr 取（鍵＋zh 預設值）；字串在 relabel() 統一設定，語系切換時重套

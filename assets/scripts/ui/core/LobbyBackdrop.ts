@@ -10,7 +10,7 @@
 import { Color, Node, Rect, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import type { MainLobbyBackdrop } from '../../core/systems/HallTheme';
 import { SolidBackground } from '../components/SolidBackground';
-import { loadSpriteFrameFromResources, parseHexRgb, type SpriteFrameLoader } from './LobbyHallThemeNodeView';
+import { createBackgroundHolder, parseHexRgb, type SpriteFrameLoader } from './LobbyHallThemeNodeView';
 
 export interface BackdropSize {
     width: number;
@@ -76,11 +76,20 @@ export class LobbyBackdrop {
     }
     private _requestedPath: string | null = null;
 
+    private readonly _load: SpriteFrameLoader;
+    /** 方形底圖裁中央帶用的複本；換圖與銷毀時丟掉 */
+    private _clone: SpriteFrame | null = null;
+
     constructor(
         private readonly _parent: Node,
         private readonly _view: Readonly<BackdropSize>,
-        private readonly _load: SpriteFrameLoader = loadSpriteFrameFromResources,
+        load?: SpriteFrameLoader,
     ) {
+        if (load) this._load = load;
+        else {
+            const holder = createBackgroundHolder();
+            this._load = (path, done) => holder.show(path, done);
+        }
         this._art = this._child('BackdropArt');
         this._art.active = false;
     }
@@ -97,16 +106,28 @@ export class LobbyBackdrop {
             const viewSize = this._resolvedView();
             const band = centerBandRect(frameSizeOf(frame), viewSize);
             const clone = band ? (frame as { clone?: () => SpriteFrame }).clone?.() : undefined;
+            const previousClone = this._clone;
+            this._clone = band && clone ? clone : null;
             if (band && clone) {
                 clone.rect = new Rect(band.x, band.y, band.width, band.height);
                 sprite.spriteFrame = clone;
             } else {
                 sprite.spriteFrame = frame;
             }
+            previousClone?.destroy?.();
             const size = coverSize(band && clone ? { width: band.width, height: band.height } : frameSizeOf(frame), viewSize);
             (this._art.getComponent(UITransform) ?? this._art.addComponent(UITransform)).setContentSize(size.width, size.height);
             this._art.active = true;
         });
+    }
+
+    /** 離開大廳：摘掉圖、丟掉複本（借用由 releaseLobbyBackgrounds 歸還） */
+    dispose(): void {
+        this._requestedPath = null;
+        const sprite = this._art.isValid ? this._art.getComponent(Sprite) : null;
+        if (sprite) sprite.spriteFrame = null;
+        this._clone?.destroy?.();
+        this._clone = null;
     }
 
     private _applyLayers(layers: ReadonlyArray<{ color: string; alpha: number }>): void {

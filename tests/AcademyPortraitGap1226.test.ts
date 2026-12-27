@@ -19,7 +19,7 @@ const ZERO = { left: 0, right: 0, top: 0, bottom: 0 };
 const MOBILE: AcademyMobileData = {
     studentId: 'da-qiao', studentName: '大喬', turnNo: 8, turnsLeft: 28, energy: 80, energyMax: 100, knowledge: 284, statCap: 500, facilityLevel: 3,
     stats: STATS.map((stat) => ({ stat, name: stat, value: 80, grade: 'D' })),
-    courses: STATS.map((stat) => ({ stat, name: '武力', gain: 18, failPct: 0, bonusPct: 30, burst: false, mentors: [{ id: 'm0', name: '甲', bonusPct: 30, burst: false }] })),
+    courses: STATS.map((stat) => ({ stat, name: '武力', gain: 18, failPct: 0, bonusPct: 30, burst: false, mentors: Array.from({ length: stat === 'str' ? 5 : 0 }, (_, i) => ({ id: `m${i}`, name: `甲${i}`, bonusPct: 6, burst: i === 0 })) })),
     mentors: Array.from({ length: 5 }, (_, i) => ({ id: `m${i}`, name: `甲${i}`, bond: i === 0 ? 100 : 20, specialty: 'str' as const, burst: i === 0, stat: 'str' as const })),
 };
 
@@ -68,11 +68,10 @@ export function createAcademyPortraitGap1226Suite(): TestSuite {
         assert.isTrue(texts(screen.items).includes('滿'));
     });
 
-    suite.test('快訊落在訓練圓鈕那一排，不蓋上方看得到的人物', () => {
-        const circle = screenOf().regions.find((r) => r.name === 'course0')!.rect;
-        const y = academyMobileToastTopRatio(390, 844) * 844;
-        const scale = screenOf().frame.scale;
-        assert.isTrue(y > circle.y * scale && y < (circle.y + circle.h) * scale, `快訊 ${y} 鈕 ${circle.y}`);
+    suite.test('快訊停在能力列上方', () => {
+        const screen = screenOf();
+        const stats = screen.regions.find((r) => r.name === 'course0')!.rect;
+        assert.isTrue(academyMobileToastTopRatio(390, 844) * 844 < stats.y * screen.frame.scale);
     });
 
     suite.test('結算是細條：寫增加量與友情加成，沒有按鈕、點任何地方繼續', () => {
