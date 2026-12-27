@@ -1,0 +1,187 @@
+/**
+ * 戰鬥中途暫存的接線：大廳端（BattleResumeCore）與戰場端（BattleResumeRecorder）。
+ * 資料格式與重播在 BattleResume／BattleJournal。
+ */
+import type { BattleController } from '../controllers/BattleController';
+import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../shared/BattleJournal';
+import { services } from '../../core/managers/ServiceLoader';
+import { firstSightStorage } from '../../core/systems/BattleSettingsView';
+import {
+    BATTLE_RESUME_KEY, BATTLE_RESUME_VERSION, battleResumeSaveKeyOfSession, clearBattleResume, readBattleResume, writeBattleResume,
+    interruptedBattleStep, type BattleResumeSnapshot,
+} from '../../core/systems/BattleResume';
+import { RULE_VER } from '../../shared/api/RuleVersion';
+import type { BattleResumeCore, BattleResumeRejectReason } from '../../ui/core/BattleResumePort';
+
+/** rematch：這一場是「再戰」開的，接回時要在一般開戰後再走一次再戰流程 */
+interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean }
+export interface PendingBattleResume { snapshot: BattleResumeSnapshot; mode: 'resume' | 'abandon' }
+
+/** 這一場由哪個分頁接手：後開的分頁接走後，舊分頁不寫暫存也不結算 */
+const OWNER_KEY = `${BATTLE_RESUME_KEY}.owner`;
+
+function writeOwner(token: string): void {
+    try { firstSightStorage()?.setItem(OWNER_KEY, token); } catch { /* 本機儲存不可用 */ }
+}
+
+function readOwner(): string {
+    try { return firstSightStorage()?.getItem(OWNER_KEY) ?? ''; } catch { return ''; }
+}
+
+let pending: PendingBattleResume | null = null;
+/** 戰場重播對不上時記下，回大廳說明一次 */
+let replayFailed = false;
+
+export function battleRandomPort(): BattleRandomPort {
+    return { read: () => services().session.omenSeed(), write: (state) => services().session.restoreRandomState(state) };
+}
+
+export function currentBattleSaveKey(leadId: string): string {
+    return battleResumeSaveKeyOfSession(services().session, leadId);
+}
+
+function leadIdOf(entry: unknown): string {
+    return (entry as { playerGeneralId?: string } | null)?.playerGeneralId ?? '';
+}
+
+function storedLeadId(): string {
+    try { return leadIdOf(JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.entry); } catch { return ''; }
+}
+
+export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
+    const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
+        const storage = firstSightStorage();
+        const read = readBattleResume(storage, now(), RULE_VER, currentBattleSaveKey(storedLeadId()), services().session.lastBattleClaimId);
+        if (read.status === 'none') return null;
+        if (read.status === 'ok') return read.snapshot;
+        clearBattleResume(storage);
+        // 已入帳的場：安靜清掉即可
+        return read.reason === 'settled' ? null : { reason: read.reason };
+    };
+    const enter = async (mode: PendingBattleResume['mode']): Promise<boolean> => {
+        const found = load();
+        if (!found || 'reason' in found) return false;
+        pending = { snapshot: found, mode };
+        enterBattle(found.entry);
+        return true;
+    };
+    return {
+        check: async () => {
+            pending = null;
+            if (replayFailed) { replayFailed = false; return { kind: 'rejected', reason: 'mismatch' }; }
+            const found = load();
+            if (!found) return { kind: 'none' };
+            return 'reason' in found ? { kind: 'rejected', reason: found.reason } : { kind: 'ready', turn: found.turn };
+        },
+        resume: () => enter('resume'),
+        abandon: async () => { if (!(await enter('abandon'))) throw new Error('BattleResume: 暫存已不在'); },
+    };
+}
+
+export class BattleResumeRecorder {
+    private journal: BattleJournal | null = null;
+    private eligible = false;
+    private seed = 0;
+    private tallyDiscount = false;
+    /** 接著打之前的亂數狀態：重播對不上要寫回去 */
+    private original = 0;
+    private extra: Extra | null = null;
+    private readonly token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    public readonly resuming: PendingBattleResume | null;
+
+    /** 在開戰準備用到亂數與折扣之前建立；接著打時把它們撥回當時 */
+    constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
+        this.resuming = rematch ? null : pending;
+        if (!rematch) pending = null;
+        this.eligible = !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
+        if (!this.eligible) return;
+        writeOwner(this.token);
+        const session = services().session;
+        if (this.resuming) {
+            this.original = session.omenSeed();
+            session.restoreRandomState(this.resuming.snapshot.setup.rng);
+            session.restoreTallyFoodDiscount((this.resuming.snapshot.setup.extra as Extra).tallyDiscount);
+        } else {
+            clearBattleResume(firstSightStorage());
+        }
+        this.seed = session.omenSeed();
+        this.tallyDiscount = session.tallyFoodDiscountArmed;
+    }
+
+    public get rewardSeed(): number | null { return this.resuming?.snapshot.setup.rewardSeed ?? null; }
+
+    /** 接著打的是再戰那一場 */
+    public get resumingRematch(): boolean { return (this.resuming?.snapshot.setup.extra as Extra | undefined)?.rematch === true; }
+
+    public get resumingFreeRetry(): boolean { return (this.resuming?.snapshot.setup.extra as Extra | undefined)?.freeRetry === true; }
+
+    /** 一般開戰做完、走再戰流程之前：亂數與折扣撥回再戰當時 */
+    public rewindForRematch(): void {
+        if (!this.resuming) return;
+        const session = services().session;
+        session.restoreRandomState(this.resuming.snapshot.setup.rng);
+        session.restoreTallyFoodDiscount((this.resuming.snapshot.setup.extra as Extra).tallyDiscount);
+    }
+
+    /** 阿米免費重打成立（打輸不扣）：寫進暫存 */
+    public markFreeRetry(): void {
+        if (!this.extra) return;
+        this.extra.freeRetry = true;
+        this.journal?.flush();
+    }
+
+    /**
+     * 畫面與事件監聽都掛好後呼叫。接著打時在這裡重播。
+     * false＝重播對不上，暫存已丟掉，呼叫端要回大廳。
+     */
+    public ready(ctrl: BattleController, rewardSeed: number): boolean {
+        if (!this.eligible) return true;
+        const random = battleRandomPort();
+        const resumed = this.resuming?.snapshot ?? null;
+        if (resumed) ctrl.setDelegateEnabled((resumed.setup.extra as Extra).delegate);
+        const extra: Extra = { delegate: ctrl.isDelegateEnabled(), tallyDiscount: this.tallyDiscount, ...(this.rematch ? { rematch: true } : {}) };
+        const setup = resumed ? resumed.setup : { rng: this.seed, rewardSeed, digest: battleStateDigest(ctrl, random), extra };
+        this.extra = setup.extra as Extra;
+        if (resumed && !replayBattleJournal(ctrl, random, resumed).ok) {
+            random.write(this.original);
+            replayFailed = true;
+            this.settle();
+            return false;
+        }
+        // 重播中就結算掉了（settle 已被呼叫）：不再掛紀錄器
+        if (!this.eligible) return true;
+        const journal: BattleJournal = new BattleJournal(ctrl, random, () => {
+            // 結算可能發生在這一步裡面（BattleEnded 同步發出）：清掉後不可再寫回
+            if (!this.eligible || this.takenOver) return;
+            writeBattleResume(firstSightStorage(), {
+                v: BATTLE_RESUME_VERSION, battleId: `battle-${setup.rewardSeed}`, ruleVer: RULE_VER, savedAt: Date.now(),
+                saveKey: currentBattleSaveKey(leadIdOf(this.entry)), entry: this.entry, setup,
+                ops: journal.ops, digest: battleStateDigest(ctrl, random), turn: services().battle.getSnapshot().turn,
+            });
+        }, resumed?.ops);
+        this.journal = journal;
+        journal.attach();
+        return true;
+    }
+
+    /** 重播停在半個回合時要補的步驟 */
+    public interruptedStep(): ReturnType<typeof interruptedBattleStep> {
+        return this.resuming ? interruptedBattleStep(this.resuming.snapshot.ops) : 'none';
+    }
+
+    /** 另一個分頁接走了這一場 */
+    public get takenOver(): boolean {
+        const owner = readOwner();
+        return owner !== '' && owner !== this.token;
+    }
+
+    /** 入帳、撤退結算或同一頁重打：停記並刪掉暫存。false＝已被另一個分頁接走，本頁不可結算 */
+    public settle(): boolean {
+        this.journal?.detach();
+        this.journal = null;
+        const allowed = !this.takenOver;
+        if (this.eligible && allowed) clearBattleResume(firstSightStorage());
+        if (allowed) this.eligible = false;
+        return allowed;
+    }
+}

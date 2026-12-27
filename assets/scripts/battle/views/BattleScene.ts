@@ -8,6 +8,8 @@ import { coverDeadline } from '../../shared/CoverDeadline';
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
+import { BattleResumeRecorder } from './BattleResumeSession';
+import { sceneLoadState } from '../../shared/SceneLoadProgress';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
 import { DEV } from 'cc/env';
@@ -175,6 +177,7 @@ export class BattleScene extends Component {
   private currentEncounterId = "encounter-001";
   /** 本次戰場入口參數（啟動後不變） */
   private _battleParams: IBattleEntryParams | null = null;
+  private _resume: BattleResumeRecorder | null = null;
   /** 場景背景管理元件 */
   private sceneBackground: SceneBackground | null = null;
   private deployRuntime: IDeployRuntimeLike | null = null;
@@ -326,6 +329,11 @@ export class BattleScene extends Component {
       this.currentEncounterId = battleParams.encounterId;
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
+      // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
+      const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
+      this._resume = resume;
+      // 接著打：重播在載入遮罩底下做，寫明在等什麼
+      if (resume.resuming) sceneLoadState.phase = battleTr('ui.battle_resume.waiting', '正在回到戰場…');
 
       // 3. 從 encounters.json 讀取遭遇戰設定
       const encounter = await loadEncounter(this.currentEncounterId);
@@ -735,6 +743,7 @@ export class BattleScene extends Component {
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });
       this.refreshBattleViews();
+      let autoPlayPref = false;
       // 首戰預設倍速（PROG-2-10072）：訂閱事件後才設，離場時 unsubscribeEvents 會還原為 x1
       if (battleParams.tutorial) {
         const speed = GAME_CONFIG.tutorialDefaultBattleSpeed;
@@ -753,7 +762,7 @@ export class BattleScene extends Component {
           setBattleTimeScale(2);
           this.battleLogPanel?.setSpeed?.(2);
         }
-        if (controlPrefs.autoPlay) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
+        autoPlayPref = controlPrefs.autoPlay === true;
       }
       if (battleParams.tutorial) {
         this.tutorialHint = new BattleTutorialHint(services().event,
@@ -789,6 +798,29 @@ export class BattleScene extends Component {
         this.firstSightHint = new BattleFirstSightHint(services().event, hint => services().event.emit('first-battle-guide', hint));
       }
 
+      // 接著打的是再戰那一場：照原樣再走一次再戰流程
+      if (resume.resumingRematch) {
+        resume.rewindForRematch();
+        await this.sceneFlow!.restartBattle();
+        if (resume.resumingFreeRetry) this.battleUIBridge!.restoreFreeRetry();
+      }
+      if (resume.rewardSeed !== null) this.battleUIBridge!.battleRewardSeed = resume.rewardSeed;
+      this.battleUIBridge!.onBattleSettling = () => {
+        const recorder = this._resume;
+        if (recorder?.takenOver) return false;
+        return () => { recorder?.settle(); };
+      };
+      this.battleUIBridge!.onFreeRetryStarted = () => this._resume?.markFreeRetry();
+      // 副將開場放招要在掛紀錄器（與重播）之前，重開時照樣先做一次
+      this.battleUIBridge!.openDeputyAutoCast();
+      if (!resume.ready(this.ctrl, this.battleUIBridge!.battleRewardSeed)) {
+        coverDeadline.done();
+        services().scene.switchScene(SceneName.Lobby); // 大廳會說明接不回來的原因
+        return;
+      }
+      // 跨場記住的自動代打掛好紀錄器後才開，代打的回合才記得到
+      if (autoPlayPref) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
+
       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
         throw new Error('戰鬥 HUD 初始化逾時');
       }
@@ -802,7 +834,10 @@ export class BattleScene extends Component {
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       coverDeadline.done();
       this._releaseStartupGate();
-      this.battleUIBridge?.openDeputyAutoCast();
+      if (resume.resuming) {
+        this.turnFlowManager?.resumeAfterReplay(resume.interruptedStep());
+        if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
+      }
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
       await this._signalCaptureReadyIfNeeded();
@@ -1126,7 +1161,7 @@ export class BattleScene extends Component {
   }
 
   private onReplay(): void {
-    this.sceneFlow?.onReplay();
+    void this.restartBattle();
   }
 
   private presentSceneGambitFeedback(): void {
@@ -1144,7 +1179,15 @@ export class BattleScene extends Component {
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
   private async restartBattle(): Promise<boolean> {
-    return restartBattleStarted(this.sceneFlow);
+    // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
+    this._resume?.settle();
+    const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;
+    const started = await restartBattleStarted(this.sceneFlow);
+    if (started && resume && this.ctrl && this.battleUIBridge) {
+      this._resume = resume;
+      resume.ready(this.ctrl, this.battleUIBridge.battleRewardSeed);
+    }
+    return started;
   }
 
   private getCanvasNode(): Node | null {

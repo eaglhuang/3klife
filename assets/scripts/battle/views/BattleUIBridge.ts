@@ -123,7 +123,7 @@ import victoryResultConfigJson from '../../../resources/data/battle-victory-resu
 import { heavyCritHitStopExtraSec, hitVolumeScale } from '../shared/BattleHitFeel';
 import { sfxCueVolume } from '../../core/config/SfxVolumeTable';
 import { computeVictoryRewards, type BattleVictoryResultConfig, type VictoryRewards } from '../../core/systems/BattleVictoryRewards';
-import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
+import { lostTroopsRateOf, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../../core/systems/VictoryRewardGrant';
 import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
@@ -385,7 +385,17 @@ export class BattleUIBridge {
   private _victoryNextStep: string | null = null;
   /** 本場勝利獎勵（畫面與入帳同一份）、開戰時抽的掉落種子、結算前的主將功業 */
   private _victoryRewards: VictoryRewards | null = null;
-  private _battleRewardSeed = newBattleRewardSeed();
+  private _battleRewardSeed = services().session.nextBattleSeed();
+  /** 入帳前問戰鬥暫存：false＝本頁不可結算；否則回傳「入帳存檔成功後清暫存」 */
+  public onBattleSettling: (() => (() => void) | false) | null = null;
+  public get battleRewardSeed(): number { return this._battleRewardSeed; }
+  /** 接著打：掉落種子沿用開戰當時的 */
+  public set battleRewardSeed(seed: number) { this._battleRewardSeed = seed; }
+  /** 放棄上一場：接回後直接走撤退結算 */
+  public retreatNow(): void { this._onRetreatRequested(); }
+  /** 阿米免費重打成立時通知戰鬥暫存 */
+  public onFreeRetryStarted: (() => void) | null = null;
+  public restoreFreeRetry(): void { this._freeRetryActive = true; }
   private _careerEpBefore: number | null = null;
   /** 這一場是不是阿米的免費重打（PROG-2-10322）：戰敗不扣體力資源、不記統計；打贏照常結算 */
   private _freeRetryActive = false;
@@ -817,7 +827,7 @@ export class BattleUIBridge {
         session.setAmiTutor(save);
         return session.save().then(() => undefined, (error) => UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 免費重打存檔失敗', error));
       },
-      onStarted: () => { this._freeRetryActive = true; },
+      onStarted: () => { this._freeRetryActive = true; this.onFreeRetryStarted?.(); },
     });
     bindNodeEvent(c.resultPopup?.node, 'amiRetry', (done?: (started: boolean) => void) => {
       void amiRunner.run().then((outcome) => {
@@ -2197,7 +2207,7 @@ export class BattleUIBridge {
     this.highlights.reset();
     this.ultCutin.resetBattle();
     this._freeRetryActive = false;
-    this._battleRewardSeed = newBattleRewardSeed();
+    this._battleRewardSeed = services().session.nextBattleSeed();
     this._victoryRewards = null;
     this._deployNextTurnHintShown = false;
     this._pendingSettle = null;
@@ -2875,6 +2885,14 @@ export class BattleUIBridge {
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
     const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    // 另一個分頁已接走這一場：本頁不入帳（含盟軍結算）
+    const settled = this.onBattleSettling?.();
+    if (settled === false) {
+      const taken = hlTranslate('ui.battle_resume.taken_over', '這一場已由另一個分頁接手，本頁不結算。');
+      this.appendLog(taken);
+      this.ctx.deployRuntime?.showToast(taken, 5);
+      return [taken];
+    }
     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
@@ -2886,6 +2904,8 @@ export class BattleUIBridge {
       details.push(allyAidSettleLine);
     }
     void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
+      // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
+      settled?.();
       this._refreshVictoryView(victoryRewards, settlement);
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));

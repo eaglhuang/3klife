@@ -503,6 +503,22 @@ export class TurnFlowManager {
   }
 
   /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
+  /** 戰鬥暫存重播完：重開未回覆的單挑窗，回覆後把停在半途的敵方回合做完 */
+  public resumeAfterReplay(step: 'none' | 'enemy-turn' | 'enemy-finalize'): void {
+    const c = this.ctx;
+    c.combatVisualQueue.length = 0;
+    const finish = (): void => {
+      if (!this.scene.isValid) return;
+      if (c.isDuelPanelActive) { this.scene.scheduleOnce(finish, 0.5); return; }
+      if (step === 'enemy-turn') { this._enemyTurnPending = true; this.completePendingEnemyTurn(); }
+      else if (step === 'enemy-finalize') this._guardTurnStep('補做敵方回合收尾', () => c.ctrl?.finalizeEnemyTurn());
+      this.bridge.refreshBattleViews();
+    };
+    const duel = c.ctrl?.pendingDuelChoice();
+    if (duel) this._showDuelChallengePanel(duel);
+    finish();
+  }
+
   public onPlanningStart(): void {
     this._syncNeedDeployHint();
   }

@@ -11,6 +11,7 @@
  */
 import { Rect, SpriteFrame, Texture2D, resources } from 'cc';
 import { BigImageCache, BigImageLoader } from './BigImageCache';
+import { textureBytes } from '../systems/ResourceIdleCache';
 
 export class SpriteFrameBigImageLoader implements BigImageLoader<SpriteFrame> {
     load(path: string, done: (err: unknown | null, asset?: SpriteFrame) => void): void {
@@ -32,9 +33,8 @@ export class SpriteFrameBigImageLoader implements BigImageLoader<SpriteFrame> {
     }
     sizeOf(asset: SpriteFrame): number {
         const tex = asset.texture as { width?: number; height?: number } | null;
-        const w = tex?.width ?? asset.originalSize?.width ?? 0;
-        const h = tex?.height ?? asset.originalSize?.height ?? 0;
-        return w * h * 4;
+        const formats = (Texture2D as unknown as { PixelFormat?: Record<string, unknown> }).PixelFormat;
+        return textureBytes(tex?.width ? tex : asset.originalSize, formats);
     }
     retain(asset: SpriteFrame): void { asset.addRef(); }
     dispose(asset: SpriteFrame): void {
