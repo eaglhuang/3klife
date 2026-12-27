@@ -12,6 +12,7 @@
  */
 import type { NpcDialogueRecord } from '../dialogue/NpcDialogueCache';
 import { dialogueFingerprint } from '../dialogue/NpcDialogueCache';
+import { isLineBlockedFor } from './AdultGate';
 import type { LobbyDialogueContext, LobbyDialogueProvider } from './LobbyDialogueProvider';
 import { periodOfHour, pickDialogueLine } from './LobbyDialogueProvider';
 import type { AffinityStagedKind } from '../dialogue/AffinityLineService';
@@ -77,13 +78,15 @@ export class AvatarTalkPicker {
         const last = this._last.get(generalId);
         if (last && now - last.atMs >= 0 && now - last.atMs < AVATAR_TALK_COOLDOWN_MS) return { kind: 'cooldown' };
         const lastId = last?.lineId ?? null;
-        const line = this._fromCache(generalId, lastId)
-            ?? this._fromFestive(generalId, lastId)
-            ?? this._fromCurrentEvent(generalId, situation, lastId)
-            ?? this._fromAffinity(generalId, situation, lastId)
-            ?? this._fromSituation(generalId, situation, lastId)
-            ?? this._fromBook(generalId, lastId)
-            ?? this._fromGeneric(lastId);
+        // 每一層取到的句子都過年齡閘；擋掉就往下一層
+        const ok = (l: AvatarTalkLine | null): AvatarTalkLine | null => (l && l.kind === 'line' && isLineBlockedFor(generalId, l.text) ? null : l);
+        const line = ok(this._fromCache(generalId, lastId))
+            ?? ok(this._fromFestive(generalId, lastId))
+            ?? ok(this._fromCurrentEvent(generalId, situation, lastId))
+            ?? ok(this._fromAffinity(generalId, situation, lastId))
+            ?? ok(this._fromSituation(generalId, situation, lastId))
+            ?? ok(this._fromBook(generalId, lastId))
+            ?? this._fromGeneric(lastId, generalId);
         this._last.set(generalId, { lineId: line.lineId, atMs: now });
         return line;
     }
@@ -144,13 +147,13 @@ export class AvatarTalkPicker {
         return { kind: 'line', text: pick.text, source: 'book', lineId: pick.id };
     }
 
-    private _fromGeneric(lastId: string | null): AvatarTalkLine {
+    private _fromGeneric(lastId: string | null, generalId: string): AvatarTalkLine {
         const options: AvatarTalkLine[] = [];
         for (let i = 1; i <= AVATAR_TALK_GENERIC_COUNT; i++) {
             const key = `${AVATAR_TALK_GENERIC_KEY_PREFIX}${i}`;
             const text = this._deps.translate(key);
             // i18n 查不到會回 key 本身：視為沒有這句
-            if (text && text !== key) options.push({ kind: 'line', text, source: 'generic', lineId: key });
+            if (text && text !== key && !isLineBlockedFor(generalId, text)) options.push({ kind: 'line', text, source: 'generic', lineId: key });
         }
         if (options.length === 0) return { kind: 'line', text: AVATAR_TALK_LAST_RESORT, source: 'generic', lineId: 'generic:last-resort' };
         const pool = options.length > 1 && lastId ? options.filter((o) => o.lineId !== lastId) : options;

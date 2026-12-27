@@ -40,6 +40,7 @@ import { MaterialPlate } from './MaterialPlate';
 import { SolidBackground } from './SolidBackground';
 import { FieldGlossaryPopup } from './FieldGlossaryPopup';
 import { rosterColumnToGlossaryId } from '../core/FieldGlossary';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
@@ -1368,7 +1369,9 @@ export class GeneralListComposite extends CompositePanel {
             const response = await services().npcDialogue.requestDialogue(dialogueRequest);
             // 非降級的 AI 台詞存進本機快取：之後點該武將頭像會優先說這句（PROG-2-9885）
             if (!response.fallbackUsed) sharedNpcDialogueCache.put(dialogueRequest, response, Date.now());
-            this._setNpcDialogueHint(response.text);
+            // 生成句同一道年齡閘
+            const spoken = isLineBlockedFor(response.generalId, response.text) ? '' : response.text;
+            this._setNpcDialogueHint(spoken);
             this._setNpcDialogueProvider(this._npcDialogueProviderButtonText(response, requestedModelPreset));
             const presetMismatch = response.llmModelPreset !== requestedModelPreset;
             const presetWarning = presetMismatch ? [`preset-mismatch:${requestedModelPreset}->${response.llmModelPreset ?? 'missing'}`] : [];
@@ -1390,7 +1393,7 @@ export class GeneralListComposite extends CompositePanel {
                     fallbackUsed: response.fallbackUsed,
                 });
             }
-            services().event.emit('SHOW_TOAST', { message: response.text, duration: 4 });
+            if (spoken) services().event.emit('SHOW_TOAST', { message: spoken, duration: 4 });
             if (!response.fallbackUsed) {
                 void applyInsightFromDialogue(response.generalId, response.text, this._npcDialogueSelectedGeneral.name ?? response.generalId);
             }

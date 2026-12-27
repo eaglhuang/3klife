@@ -44,6 +44,7 @@ import { theaterBadge } from './LifeTheaterBadge';
 import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
 import { pinArea, portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
+import { isLineBlockedFor } from '../../../core/systems/AdultGate';
 
 /** doingText 的中文後備；{0}＝地點 */
 const DOING_ZH: Readonly<Record<string, string>> = {
@@ -551,7 +552,7 @@ export class LifeCityMapPanel extends Component {
             perform: (id) => { this.market?.pokePerson(id); },
             say: (id, text) => {
                 const head = this.market?.personRoot(id);
-                if (head) showLifeHeadBubble(head.root, id, text, head.tall + 4);
+                if (head && !isLineBlockedFor(layer.realIdOf(id), text)) showLifeHeadBubble(head.root, id, text, head.tall + 4);
             },
         });
     }
