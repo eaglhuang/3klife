@@ -1,0 +1,206 @@
+diff --git a/assets/scripts/ui/components/EliteTroopCodexComposite.ts b/assets/scripts/ui/components/EliteTroopCodexComposite.ts
+index 7b799abb4..bc9404dcb 100644
+--- a/assets/scripts/ui/components/EliteTroopCodexComposite.ts
++++ b/assets/scripts/ui/components/EliteTroopCodexComposite.ts
+@@ -65,6 +65,10 @@ export class EliteTroopCodexComposite extends CompositePanel {
+     private _spriteFrameCache = new Map<string, SpriteFrame | null>();
+     private _codexArtFramesLoaded = false;
+     private _codexArtFrames = new Map<string, SpriteFrame>();
++    /** 自己用 ImageAsset 建的卡圖（資源層不記帳，要自己銷毀） */
++    private readonly _ownArt = new Set<SpriteFrame>();
++    /** 關頁一次加一：還在載的那批回來就丟掉 */
++    private _artRound = 0;
+ 
+     public onLoad(): void {
+         services().initialize(this.node);
+@@ -79,6 +83,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
+         this._isMounted = false;
+         this._binder = null;
+         this._scrollView = null;
++        this._releaseArt();
+         this._entries = [];
+         this._rowNodes = [];
+         this._spriteFrameCache.clear();
+@@ -108,9 +113,32 @@ export class EliteTroopCodexComposite extends CompositePanel {
+     public hide(): void {
+         this.playExitTransition(this.node, { exit: 'fadeOut', duration: 0.12 }, () => {
+             this.node.active = false;
++            this._releaseArt();
+         });
+     }
+ 
++    /** 離開圖鑑：卡圖與借來的圖全部還掉；清單每次 show 都會重畫 */
++    private _releaseArt(): void {
++        this._artRound++;
++        const gone = new Set<SpriteFrame>(this._ownArt);
++        for (const frame of this._spriteFrameCache.values()) if (frame) gone.add(frame);
++        if (!gone.size) return;
++        if (this.node?.isValid) {
++            for (const sprite of this.node.getComponentsInChildren(Sprite)) {
++                if (sprite.spriteFrame && gone.has(sprite.spriteFrame)) sprite.spriteFrame = null;
++            }
++        }
++        for (const frame of this._ownArt) {
++            frame.texture?.destroy();
++            frame.destroy();
++        }
++        this._ownArt.clear();
++        this._spriteFrameCache.clear();
++        this._codexArtFramesLoaded = false;
++        this._codexArtFrames.clear();
++        services().resource.releaseByTag(CONTENT_TAG);
++    }
++
+     public resetState(): void {
+         this._selectedIndex = 0;
+     }
+@@ -387,11 +415,17 @@ export class EliteTroopCodexComposite extends CompositePanel {
+             return this._spriteFrameCache.get(normalized) ?? null;
+         }
+ 
++        const round = this._artRound;
+         const frame = await services().resource.loadSpriteFrame(path, {
+             tags: [CONTENT_TAG],
+             preferTextureFallback,
+         }).catch(() => null);
+         if (!this.isValid) return null;
++        // 載入途中已關頁：剛借到的也要還
++        if (round !== this._artRound) {
++            if (frame) services().resource.releaseSpriteFrame(path, frame);
++            return null;
++        }
+         this._spriteFrameCache.set(normalized, frame);
+         return frame;
+     }
+@@ -415,8 +449,9 @@ export class EliteTroopCodexComposite extends CompositePanel {
+     }
+ 
+     private async _loadCodexArtSpriteFrameFromImage(path: string): Promise<SpriteFrame | null> {
++        const round = this._artRound;
+         const imageAsset = await this._loadCodexArtImageAsset(path);
+-        if (!imageAsset) {
++        if (!imageAsset || round !== this._artRound) {
+             return null;
+         }
+ 
+@@ -432,6 +467,7 @@ export class EliteTroopCodexComposite extends CompositePanel {
+         frame.rect = new Rect(0, 0, width, height);
+         frame.texture = texture;
+         frame.name = path.split('/').pop() ?? 'codex-card-art';
++        this._ownArt.add(frame);
+         return frame;
+     }
+ 
+diff --git a/assets/scripts/ui/components/TigerTallyComposite.ts b/assets/scripts/ui/components/TigerTallyComposite.ts
+index 76218ec36..d7f92f08f 100644
+--- a/assets/scripts/ui/components/TigerTallyComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyComposite.ts
+@@ -198,6 +198,8 @@ export class TigerTallyComposite extends CompositePanel {
+     private readonly _rainbowSlots = new Map<number, number>();
+     private _rainbowElapsed = 0;
+     private _rainbowTicking = false;
++    /** 卡圖借用：面板銷毀時一次歸還 */
++    private readonly _borrowedArt: Array<{ path: string; frame: SpriteFrame }> = [];
+ 
+     async onLoad(): Promise<void> {
+         services().initialize(this.node);
+@@ -216,6 +218,7 @@ export class TigerTallyComposite extends CompositePanel {
+         this._flashTween = null;
+         this._rainbowSlots.clear();
+         this._syncRainbowTimer();
++        for (const art of this._borrowedArt.splice(0)) services().resource.releaseSpriteFrame(art.path, art.frame);
+         // 與 mount 成對解除視窗尺寸監聽
+         view.off('canvas-resize', this._onCanvasResize, this);
+         this._unwatchPhone?.();
+@@ -1199,6 +1202,19 @@ export class TigerTallyComposite extends CompositePanel {
+         artSprite.node.active = true;
+     }
+ 
++    /** 借到才記帳；面板已銷毀就當場還 */
++    private async _borrowArt(path: string, opts?: { preferTextureFallback?: boolean }): Promise<SpriteFrame | null> {
++        const resource = services().resource;
++        const frame = await resource.loadSpriteFrame(path, opts).catch(() => null);
++        if (!frame) return null;
++        if (!this.isValid) {
++            resource.releaseSpriteFrame(path, frame);
++            return null;
++        }
++        this._borrowedArt.push({ path, frame });
++        return frame;
++    }
++
+     private _buildArtCandidates(data: TallyCardData): string[] {
+         return this._uniquePaths([data.artResource]);
+     }
+@@ -1210,13 +1226,13 @@ export class TigerTallyComposite extends CompositePanel {
+         preferredLoadOptions?: { preferTextureFallback?: boolean },
+     ): Promise<SpriteFrame | null> {
+         for (const path of preferredPaths) {
+-            const spriteFrame = await services().resource.loadSpriteFrame(path, preferredLoadOptions).catch(() => null);
++            const spriteFrame = await this._borrowArt(path, preferredLoadOptions);
+             if (spriteFrame) {
+                 return spriteFrame;
+             }
+         }
+ 
+-        const fallbackFrame = await services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
++        const fallbackFrame = await this._borrowArt(fallbackPath);
+         if (!this.isValid) return null;
+         if (fallbackFrame) {
+             if (preferredPaths.length > 0) {
+diff --git a/tests/CodexArtRelease.test.ts b/tests/CodexArtRelease.test.ts
+new file mode 100644
+index 000000000..4a39d5657
+--- /dev/null
++++ b/tests/CodexArtRelease.test.ts
+@@ -0,0 +1,50 @@
++// @spec-source → 兵種圖鑑、虎符卡面：離開後歸還貼圖
++import { assert, TestSuite } from './TestRunner';
++
++export function createCodexArtReleaseSuite(): TestSuite {
++    const suite = new TestSuite('圖鑑與虎符卡圖歸還');
++
++    const withResource = async (resource: unknown, run: () => Promise<void> | void) => {
++        const svc = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const keep = Object.getOwnPropertyDescriptor(svc, 'resource');
++        Object.defineProperty(svc, 'resource', { configurable: true, value: resource });
++        try { await run(); } finally { if (keep) Object.defineProperty(svc, 'resource', keep); else delete (svc as any).resource; }
++    };
++
++    suite.test('圖鑑關掉：自建卡圖銷毀、畫面清掉、借用歸還', async () => {
++        const { EliteTroopCodexComposite } = require('../assets/scripts/ui/components/EliteTroopCodexComposite');
++        const tags: string[] = [];
++        await withResource({ releaseByTag: (t: string) => tags.push(t) }, () => {
++            let destroyed = 0;
++            const own = { texture: { destroy: () => { destroyed++; } }, destroy: () => { destroyed++; } };
++            const sprite = { spriteFrame: own as unknown };
++            const panel = Object.create(EliteTroopCodexComposite.prototype) as any;
++            Object.defineProperty(panel, 'node', { value: { isValid: true, getComponentsInChildren: () => [sprite] } });
++            Object.assign(panel, { _ownArt: new Set([own]), _spriteFrameCache: new Map([['a', own]]), _codexArtFrames: new Map(), _artRound: 0 });
++            panel._releaseArt();
++            panel._releaseArt();
++            assert.equals(2, destroyed);
++            assert.equals(null, sprite.spriteFrame);
++            assert.equals(1, tags.length);
++            assert.equals(0, panel._spriteFrameCache.size);
++        });
++    });
++
++    suite.test('虎符面板：借到的卡圖記帳；銷毀後才回來的當場還', async () => {
++        const { TigerTallyComposite } = require('../assets/scripts/ui/components/TigerTallyComposite');
++        const released: string[] = [];
++        await withResource({ loadSpriteFrame: async (p: string) => ({ p }), releaseSpriteFrame: (p: string) => released.push(p) }, async () => {
++            const panel = Object.create(TigerTallyComposite.prototype) as any;
++            let valid = true;
++            Object.defineProperty(panel, 'isValid', { get: () => valid });
++            panel._borrowedArt = [];
++            assert.isTrue(!!(await panel._borrowArt('card/1')));
++            assert.equals(1, panel._borrowedArt.length);
++            valid = false;
++            assert.equals(null, await panel._borrowArt('card/2'));
++            assert.equals('card/2', released.join());
++        });
++    });
++
++    return suite;
++}
