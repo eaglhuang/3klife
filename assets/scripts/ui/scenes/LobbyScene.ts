@@ -201,6 +201,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
+import { isUnderCover, setNodeDrawn } from '../core/DrawVeil';
 import { holdsLobbyPopups, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { installLeftoverCheck } from '../core/LeftoverCheckCc';
 import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
@@ -656,6 +657,9 @@ const gachaTr = (key: string, zh: string, ...args: string[]): string => services
 
 /** 教學後那句傳令停幾秒 */
 const FIRST_GUIDE_SEC = 6;
+
+/** 大堂打開時整片蓋在這些宿主上面 */
+const COVERED_BY_HALL_HOSTS = ['CityHubHost', 'LeadSelectHost', 'DeckSelectHost'] as const;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -4380,6 +4384,7 @@ export class LobbyScene extends Component {
             if (node.isValid) node.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
         }
         this._watchedPanelNodes.clear();
+        this._coverWatchedHall = null;
     }
 
     private _scheduleFullscreenSync(): void {
@@ -4425,6 +4430,7 @@ export class LobbyScene extends Component {
         const hall = this.node.getChildByName('LobbyHallHost');
         const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
         if (veil) veil.opacity = open ? 0 : 255;
+        this._syncCoveredHosts(open);
         this._holdLobbyNews(holdsLobbyPopups(children));
         // 名帖被彈窗上限擠掉的：開過整頁、回到大廳時補（一般彈窗開關不算，免得繞過上限）
         if (open) this._amiDeferred.leftHall();
@@ -5442,6 +5448,25 @@ export class LobbyScene extends Component {
     }
 
     private async _mountYear1Goals(): Promise<void> { return seasonPanels.mountYear1Goals(this._seasonPanelsCtx); }
+
+    /** 城市層與主將／卡組小卡被子頁或大堂整片蓋住時不畫；每次照現況重算，不記旗標 */
+    private _syncCoveredHosts(subpage: boolean): void {
+        const hall = this.node.getChildByName('LobbyHallHost');
+        const hallShown = !!hall?.active && (hall.getComponent(UIOpacity)?.opacity ?? 255) === 255;
+        for (const name of COVERED_BY_HALL_HOSTS) {
+            const host = this.node.getChildByName(name);
+            if (!host) continue;
+            const covered = isUnderCover({ subpage, hallShown, hallIndex: hall?.getSiblingIndex() ?? -1, hostIndex: host.getSiblingIndex() });
+            setNodeDrawn(host, !covered);
+        }
+        // 大堂收起或打開當幀就重算，不等巡檢
+        if (hall && this._coverWatchedHall !== hall) {
+            this._coverWatchedHall = hall;
+            hall.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+            this._watchedPanelNodes.add(hall);
+        }
+    }
+    private _coverWatchedHall: Node | null = null;
 
     /** 進度條要畫在大廳殿內（LobbyHallHost）之上，否則被殿內底圖蓋住；殿內還沒掛好就稍後再試（最多 30 次） */
     private _raiseYear1Host(): void {
@@ -11648,6 +11673,7 @@ export class LobbyScene extends Component {
     }
 
     private _bringNodeToFront(node: Node): void {
+        if (node?.name === 'LobbyHallHost' || (COVERED_BY_HALL_HOSTS as readonly string[]).includes(node?.name)) this._scheduleFullscreenSync();
         const parent = node.parent;
         if (!parent) {
             return;
