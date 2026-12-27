@@ -27,6 +27,8 @@ export class AcademyEnrollPage {
     private _data: (() => AcademyEnrollPageData) | null = null;
     private _press: (buttonId: string) => void = () => undefined;
     private _helpOpen = false;
+    /** 學院清單（「更換」開）：只改畫面，不進存檔 */
+    private _listOpen = false;
     private _avatars: EnrollAvatar[] = [];
     private _badges: UxItem[] = [];
     private _frame: UxFrame | null = null;
@@ -65,8 +67,9 @@ export class AcademyEnrollPage {
             this._releaseFrames();
             this._badgePainter = null;
             this._page = new UxPage(host, 'AcademyEnrollPage', (s) => {
-                const build = s.width > s.height ? academyEnrollWideScreen : academyEnrollMobileScreen;
-                const screen = build(s.width, s.height, this._data!(), (k) => this._deps.lookup(k), this._helpOpen, s.insets);
+                const screen = s.width > s.height
+                    ? academyEnrollWideScreen(s.width, s.height, this._data!(), (k) => this._deps.lookup(k), this._helpOpen, s.insets)
+                    : academyEnrollMobileScreen(s.width, s.height, this._data!(), (k) => this._deps.lookup(k), this._helpOpen, s.insets, this._listOpen);
                 this._avatars = screen.avatars;
                 this._badges = screen.badges;
                 this._frame = screen.frame;
@@ -86,6 +89,13 @@ export class AcademyEnrollPage {
             this._draw();
             return;
         }
+        if (action === 'academyList' || action === 'academyListClose') {
+            this._listOpen = action === 'academyList';
+            this._draw();
+            return;
+        }
+        // 選了書院就收起清單，動作照原本的按鈕 id 送出
+        if (this._listOpen && action.startsWith('btnAcAcademy')) this._listOpen = false;
         this._press(action);
     }
 

@@ -2557,6 +2557,8 @@ export class LobbyScene extends Component {
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             // 藍白風入學畫面（直、橫各一套；旗標關時維持原版）
             enrollPage: ACADEMY_MOBILE_UI_ON ? (host, data, press) => { enrollPage.sync(host.node, data, press); } : undefined,
+            // 離開學府／開新場次時收起入學頁（頭像與小標的圖一併歸還）；再進入時 sync 會重畫
+            enrollPageHide: () => { enrollPage.hide(); },
             renderSession: () => { this._syncAcademySessionPage(); },
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
             mountInterruptHost: (bindings) => this._mountPreviewScreenHost('AcademyInterruptHost', 'academy-interrupt-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),

@@ -555,6 +555,9 @@ export class UxPainter {
         slot.rect = item;
         this._setImageTap(slot, !!item.action);
         slot.view.getComponent(UITransform)!.setContentSize(item.w, item.h);
+        // clip：需要裁切的圖補上矩形遮罩（同一槽位之後可能換成不裁切的圖，所以按需要開關）
+        if (!slot.mask && item.clip) { slot.mask = slot.view.addComponent(Mask); slot.mask.type = Mask.Type.GRAPHICS_RECT; }
+        if (slot.mask) slot.mask.enabled = !!(item.framed || item.round || item.clip);
         const shade = Math.round(255 * item.bright);
         const tone = item.tint ? hex(item.tint) : new Color(255, 255, 255, 255);
         slot.bg.color = new Color(Math.round(tone.r * shade / 255), Math.round(tone.g * shade / 255), Math.round(tone.b * shade / 255), Math.round(255 * (item.alpha ?? 1)));
@@ -697,6 +700,13 @@ export class UxPainter {
             h = size.height * k;
             x = hero.x + (hero.w - w) / 2;
             y = hero.y + hero.h - h;
+        } else if (hero.cover && size && size.width > 0 && size.height > 0) {
+            // 依寬放大（或依高，取較大者）、頂端對齊、水平置中；超出框的部分交給 clip 裁掉
+            const k = Math.max(hero.w / size.width, hero.h / size.height);
+            w = size.width * k;
+            h = size.height * k;
+            x = hero.x + (hero.w - w) / 2;
+            y = hero.y;
         }
         slot.hero.node.getComponent(UITransform)!.setContentSize(w, h);
         slot.hero.node.setPosition(x + w / 2 - item.x - item.w / 2, item.y + item.h / 2 - y - h / 2, 0);

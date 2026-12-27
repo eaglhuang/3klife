@@ -8,7 +8,12 @@
       "ui.academy.enrollpage.bias_short": "Focus: {0}",
       "ui.academy.enrollpage.bias_none_short": "Focus: none",
       "ui.academy.enrollpage.help_title": "Enrollment Guide",
-      "ui.academy.enrollpage.help_close": "Got it"
+      "ui.academy.enrollpage.help_close": "Got it",
+      "ui.academy.enrollpage.need_token_hint": "Enrolling needs 1 enrollment token",
+      "ui.academy.enrollpage.change_academy": "Change",
+      "ui.academy.enrollpage.academy_list_title": "Choose academy",
+      "ui.academy.enrollpage.list_close": "Close",
+      "ui.academy.enrollpage.mentor_label": "Mentor"
     },
     "zh-CN": {
       "ui.academy.enrollpage.mentors_title": "教官（点头像更换）",
@@ -16,7 +21,12 @@
       "ui.academy.enrollpage.bias_short": "偏向：{0}",
       "ui.academy.enrollpage.bias_none_short": "偏向：不偏向",
       "ui.academy.enrollpage.help_title": "入学说明",
-      "ui.academy.enrollpage.help_close": "知道了"
+      "ui.academy.enrollpage.help_close": "知道了",
+      "ui.academy.enrollpage.need_token_hint": "入学要 1 张入学令",
+      "ui.academy.enrollpage.change_academy": "更换",
+      "ui.academy.enrollpage.academy_list_title": "选择书院",
+      "ui.academy.enrollpage.list_close": "收起",
+      "ui.academy.enrollpage.mentor_label": "教官"
     },
     "ja": {
       "ui.academy.enrollpage.mentors_title": "教官（タップで交代）",
@@ -24,7 +34,12 @@
       "ui.academy.enrollpage.bias_short": "重点：{0}",
       "ui.academy.enrollpage.bias_none_short": "重点：なし",
       "ui.academy.enrollpage.help_title": "入学の説明",
-      "ui.academy.enrollpage.help_close": "わかった"
+      "ui.academy.enrollpage.help_close": "わかった",
+      "ui.academy.enrollpage.need_token_hint": "入学には入学令が1枚必要",
+      "ui.academy.enrollpage.change_academy": "変更",
+      "ui.academy.enrollpage.academy_list_title": "書院を選ぶ",
+      "ui.academy.enrollpage.list_close": "閉じる",
+      "ui.academy.enrollpage.mentor_label": "教官"
     }
   }
 }

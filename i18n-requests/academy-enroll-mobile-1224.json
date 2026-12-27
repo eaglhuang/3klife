@@ -42,6 +42,41 @@
       "screen": "academy",
       "maxWidth": 8,
       "note": "說明面板關閉鈕"
+    },
+    {
+      "key": "ui.academy.enrollpage.need_token_hint",
+      "zhTW": "入學要 1 張入學令",
+      "screen": "academy",
+      "maxWidth": 16,
+      "note": "缺入學令時主鈕下方小字"
+    },
+    {
+      "key": "ui.academy.enrollpage.change_academy",
+      "zhTW": "更換",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "開啟學院清單"
+    },
+    {
+      "key": "ui.academy.enrollpage.academy_list_title",
+      "zhTW": "選擇書院",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "學院清單面板標題"
+    },
+    {
+      "key": "ui.academy.enrollpage.list_close",
+      "zhTW": "收起",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "收起學院清單"
+    },
+    {
+      "key": "ui.academy.enrollpage.mentor_label",
+      "zhTW": "教官",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "教官區標題"
     }
   ]
 }

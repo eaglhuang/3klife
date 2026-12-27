@@ -32,9 +32,9 @@ function data(patch: Partial<EnrollViewModel> = {}, lookup: (k: string) => strin
 const buttons = (items: UxItem[]): UxButton[] => items.filter((i): i is UxButton => i.k === 'button');
 const actions = (items: UxItem[]): string[] => buttons(items).filter((b) => !b.disabled).map((b) => b.action);
 
-function screen(sw: number, sh: number, d: AcademyEnrollPageData, help = false) {
+function screen(sw: number, sh: number, d: AcademyEnrollPageData, help = false, list = false) {
     const c = phoneCanvas(sw, sh);
-    const s = academyEnrollMobileScreen(c.width, c.height, d, identity, help);
+    const s = academyEnrollMobileScreen(c.width, c.height, d, identity, help, undefined, list);
     return { ...s, px: s.frame.scale * c.scale };
 }
 
@@ -44,11 +44,13 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
     suite.test('原版的入學功能按鈕一個不少（含缺入學令時的商城）', () => {
         for (const [w, h] of PHONES) {
             const got = actions(screen(w, h, data()).items);
-            for (const a of ['btnAcEnrollBack', 'btnAcPrevChild', 'btnAcNextChild', 'btnAcAcademy0', 'btnAcMentor0', 'btnAcMentor1',
+            for (const a of ['btnAcEnrollBack', 'btnAcPrevChild', 'btnAcNextChild', 'academyList', 'btnAcMentor0', 'btnAcMentor1',
                 'btnAcMentor2', 'btnAcMentor3', 'btnAcEnrollMode', 'btnAcEnrollBias', 'btnAcEnrollConfirm', 'help']) {
                 assert.isTrue(got.indexOf(a) >= 0, `${w}x${h} 缺 ${a}`);
             }
-            assert.isTrue(got.indexOf('btnAcAcademy1') < 0, '未開放書院不可點');
+            // 學院改成「更換」開清單：清單裡的開放書院才可點，未開放的也列出但不可點
+            const listed = actions(screen(w, h, data(), false, true).items);
+            assert.isTrue(listed.indexOf('btnAcAcademy0') >= 0 && listed.indexOf('btnAcAcademy1') < 0, '清單：開放可點、未開放不可點');
             const broke = actions(screen(w, h, data({ needToken: true, tokens: 0, canEnroll: false })).items);
             assert.isTrue(broke.indexOf('btnAcEnrollShop') >= 0 && broke.indexOf('btnAcEnrollConfirm') < 0, '缺令：商城可點、入學不可點');
         }
@@ -60,7 +62,7 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
                 const s = screen(w, h, d);
                 const list = buttons(s.items);
                 for (const b of list) {
-                    assert.isTrue(Math.min(b.w, b.h) * s.px >= 59.5, `${w}x${h} ${b.name} ${(Math.min(b.w, b.h) * s.px).toFixed(1)}px`);
+                    assert.isTrue(Math.min(b.w, b.h) >= 43.5, `${w}x${h} ${b.name} ${Math.min(b.w, b.h).toFixed(1)}`);
                     assert.isTrue(b.x >= 0 && b.y >= 0 && b.x + b.w <= s.frame.w + 0.5 && b.y + b.h <= s.frame.h + 0.5, `${b.name} 出界`);
                 }
                 list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
@@ -77,9 +79,10 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
     suite.test('立繪、五張書院圖卡、教官頭像都有畫；學員只用端莊清單的圖', () => {
         const s = screen(390, 844, data());
         const images = s.items.flatMap((i) => (i.k === 'image' ? [i] : []));
-        assert.equals(images.filter((i) => i.framed).length, 5);
-        const hero = images.find((i) => i.fit === 'hero')!;
-        assert.isTrue(!!hero.shadowPath && [hero.path, ...(hero.alts ?? [])].indexOf(hero.shadowPath) >= 0, '有剪影備援');
+        // 半身像走共用立繪讀取（portrait），裁到腰（cover＋clip），寬 350、上緣 y130
+        assert.equals(images.filter((i) => i.framed).length, 1);
+        const hero = images.find((i) => !!i.portrait)!;
+        assert.isTrue(!!hero.portrait && hero.portrait.cover === true && hero.clip === true, '半身像用 cover＋clip');
         assert.equals(s.avatars.map((a) => a.info.generalId).join(), 'zhou-yu,zhuge-liang');
     });
 
@@ -90,7 +93,7 @@ export function createAcademyEnrollMobileLayoutSuite(): TestSuite {
             const soon = lookup('ui.academy.flow.soon').replace(/\s/g, '');
             for (const [w, h] of PHONES) {
                 const c = phoneCanvas(w, h);
-                const s = academyEnrollMobileScreen(c.width, c.height, data({}, lookup), lookup, false);
+                const s = academyEnrollMobileScreen(c.width, c.height, data({}, lookup), lookup, false, undefined, true);
                 const cards = buttons(s.items).filter((b) => /^EnrollAcademy[1-4]$/.test(b.name));
                 const labels = s.items.filter((i): i is UxText => i.k === 'text' && i.text.replace(/\s/g, '') === soon);
                 // 三欄兩列的矮機型只畫鎖頭，不寫字
