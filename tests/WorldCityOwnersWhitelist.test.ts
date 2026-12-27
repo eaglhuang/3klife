@@ -1,0 +1,38 @@
+// PROG-2-12719：存檔選填欄位 worldCityOwners 的伺服器白名單（總PM 12/28 00:00；使用者 12/27 23:52「好」）
+/**
+ * 鎖住：
+ * - 差異上傳與整份上傳：格式對（"W1:" 加 61 字元，共 64）就收。
+ * - 長度不對、版本碼不是 W1、不是字串、含控制字元：擋。
+ * - 沒有這欄：照常。
+ * 先寫測試再實作（使用者 2026-12-13 規則）。客戶端寫入由大地圖組做。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { validateSyncFullSaveKeys, validateSyncPatchValues, SYNC_ROOT_KEY_KINDS } from '../server/schema/sync06-patch-whitelist';
+
+const OK = 'W1:' + 'a'.repeat(61);
+const patch = (value: unknown) => [{ op: 'replace', path: '/worldCityOwners', value }];
+
+export function createWorldCityOwnersWhitelistSuite(): TestSuite {
+    const suite = new TestSuite('WorldCityOwnersWhitelist');
+
+    suite.test('格式對：差異上傳與整份上傳都收', () => {
+        assert.equals('string', SYNC_ROOT_KEY_KINDS.worldCityOwners);
+        assert.equals(null, validateSyncPatchValues(patch(OK)));
+        assert.equals(null, validateSyncFullSaveKeys({ savedAt: 'x', worldCityOwners: OK }));
+    });
+
+    suite.test('長度、版本碼、型別、控制字元不對：擋', () => {
+        for (const bad of ['W1:' + 'a'.repeat(60), 'W1:' + 'a'.repeat(62), 'W2:' + 'a'.repeat(61), 42, 'W1:' + 'a'.repeat(60) + '\n']) {
+            assert.isTrue(validateSyncPatchValues(patch(bad)) !== null, `差異 ${JSON.stringify(bad)}`);
+            assert.isTrue(validateSyncFullSaveKeys({ savedAt: 'x', worldCityOwners: bad }) !== null, `整份 ${JSON.stringify(bad)}`);
+        }
+    });
+
+    suite.test('沒有這欄照常；清空（null）也照收', () => {
+        assert.equals(null, validateSyncFullSaveKeys({ savedAt: 'x' }));
+        assert.equals(null, validateSyncPatchValues([{ op: 'remove', path: '/worldCityOwners' }]));
+        assert.equals(null, validateSyncPatchValues(patch(null)));
+    });
+
+    return suite;
+}

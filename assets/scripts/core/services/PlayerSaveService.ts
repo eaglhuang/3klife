@@ -470,6 +470,8 @@ export interface PlayerSaveSnapshot {
     onboarding?: OnboardingState;
     /** 上一屆學府結業摘要（屆次傳承）；後加的選填欄位，舊檔讀回視為沒有上一屆 */
     lastAcademyGraduate?: import('../systems/nurture/AcademyCohortCarryover').AcademyLastGraduate;
+    /** 每座城的主人（PROG-2-12719，選填）："W1:" 加 61 字元；寫入由大地圖組做；版號不升 */
+    worldCityOwners?: string;
     /** 看其他道場今日拜訪次數（dojoId → 次數）；後加的選填欄位，舊檔讀回視為全 0 */
     dojoVisits?: Record<string, number>;
     /** 上列拜訪次數所屬的季（totalSeasonsElapsed）；後加的選填欄位，舊檔沒有則視為不是本季（PROG-2-dojo-quarter） */
@@ -915,6 +917,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
         ...(snapshot.mercenaries !== undefined ? { mercenaries: normalizeMercenaryBundle(snapshot.mercenaries) } : {}),
         ...(snapshot.onboarding !== undefined ? { onboarding: normalizeOnboardingState(snapshot.onboarding) } : {}),
+        ...(typeof snapshot.worldCityOwners === 'string' && snapshot.worldCityOwners.length === 64 && snapshot.worldCityOwners.startsWith('W1:') ? { worldCityOwners: snapshot.worldCityOwners } : {}),
         ...(readLastGraduate(snapshot.lastAcademyGraduate) ? { lastAcademyGraduate: readLastGraduate(snapshot.lastAcademyGraduate) as AcademyLastGraduate } : {}),
         ...(Object.keys(normalizeDojoVisitCounts(snapshot.dojoVisits)).length > 0 ? { dojoVisits: normalizeDojoVisitCounts(snapshot.dojoVisits), ...(Number.isInteger(snapshot.dojoVisitsSeason) && (snapshot.dojoVisitsSeason as number) >= 0 ? { dojoVisitsSeason: snapshot.dojoVisitsSeason as number } : {}) } : {}),
         ...(snapshot.year1Goals !== undefined ? { year1Goals: normalizeYear1GoalsState(snapshot.year1Goals) } : {}),
