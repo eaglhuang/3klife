@@ -108,7 +108,7 @@
     },
     {
       "key": "ui.season_wrap.res.gems",
-      "zhTW": "寶玉 +{0}",
+      "zhTW": "靈玉 +{0}",
       "screen": "lobby",
       "maxWidth": 14,
       "note": "換季合一頁"

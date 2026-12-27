@@ -447,6 +447,18 @@
     "ui.governor.ux.troops_cap_gain",
     "life.resident.npc_20.name",
     "life.resident.npc_21.name",
-    "life.resident.npc_34.name"
+    "life.resident.npc_34.name",
+    "ui.cityHub.region.bashu_yi",
+    "ui.cityHub.region.east_xu",
+    "ui.cityHub.region.hebei_ji",
+    "ui.cityHub.region.jing_south",
+    "ui.cityHub.region.nanman_south",
+    "ui.cityHub.region.north_you",
+    "ui.cityHub.region.south_jiao",
+    "ui.cityHub.region.steppe_frontier",
+    "ui.cityHub.region.west_liang",
+    "ui.cityHub.specialty.good_pottery",
+    "ui.cityHub.specialty.good_tea_roast",
+    "ui.cityHub.specialty.good_weaving"
   ]
 }
