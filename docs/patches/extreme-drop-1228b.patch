@@ -1,17 +1,39 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index eb5cd3a1b..94cc9947b 100644
+index eb5cd3a1b..5ab46f00a 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -10018,6 +10018,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -10016,12 +10016,27 @@ export class GameSession implements AcademyRecordPort {
+         const drops = this._extremeTask.rewards;
+         if (drops.length === 0) return [];
          this._extremeTask = { ...this._extremeTask, rewards: [] };
++        // 黃金入帳會觸發存檔，所以放最後：存檔裡待領清單已清空時，糧草與道具一定也進帳了
++        const claimed: ExtremeTaskDrop[] = [];
          for (const drop of drops) {
-             if (drop.kind === 'gold') grantGold(drop.amount);
-+            // 糧草照勝利獎勵的規矩：超過糧倉上限的部分不入帳
-+            else if (drop.kind === 'grain') this._military = { ...this._military, food: this._military.food + Math.max(0, Math.min(this._military.foodCap, this._military.food + drop.amount) - this._military.food) };
-             else await this.addItem(drop.itemId, drop.count, 'DROP');
+-            if (drop.kind === 'gold') grantGold(drop.amount);
+-            else await this.addItem(drop.itemId, drop.count, 'DROP');
++            if (drop.kind === 'gold') continue;
++            if (drop.kind === 'item') {
++                await this.addItem(drop.itemId, drop.count, 'DROP');
++                claimed.push({ ...drop });
++                continue;
++            }
++            // 糧草照勝利獎勵的規矩：超過糧倉上限的部分不入帳；回傳實收量給畫面提示
++            const added = Math.max(0, Math.min(this._military.foodCap, this._military.food + drop.amount) - this._military.food);
++            this._military = { ...this._military, food: this._military.food + added };
++            claimed.push({ kind: 'grain', amount: added });
++        }
++        for (const drop of drops) {
++            if (drop.kind !== 'gold') continue;
++            grantGold(drop.amount);
++            claimed.unshift({ ...drop });
          }
          if (this._autoSave && this._save) await this.save();
-@@ -10031,7 +10033,7 @@ export class GameSession implements AcademyRecordPort {
+-        return drops.map((drop) => ({ ...drop }));
++        return claimed;
+     }
+ 
+     /** 戰鬥結算時收尾進行中的極限戰：通關抽一次掉落，其他結果只清狀態；別的關卡不影響。 */
+@@ -10031,7 +10046,7 @@ export class GameSession implements AcademyRecordPort {
          const rewards = [...this._extremeTask.rewards];
          if (result === 'player-win') {
              // 另開序列，不消耗主亂數，既有結算的結果不受影響
