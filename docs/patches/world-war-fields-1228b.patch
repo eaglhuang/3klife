@@ -1,0 +1,243 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2453ef69e..eb5cd3a1b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -566,3 +566,3 @@ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+-import { captureForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
++import { captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+@@ -6393,2 +6393,19 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /**
++     * 諸侯打玩家城的戰果：改城主與兵力，事件排進和換季同一個佇列；存檔由呼叫端接著做。
++     * 目前諸侯還不會打玩家，這是給守城戰場接的入口。查無此戰事回空陣列。
++     */
++    public recordLordWorldDefense(warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0): readonly LordWorldEvent[] {
++        if (!worldTableOn()) return [];
++        const before = this._rivals;
++        const out = defendForPlayer(before, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, warId, playerWon, attackerLoss, defenderLoss);
++        if (out.events.length === 0) return out.events;
++        this._rivals = out.world;
++        this._worldSave = out.saved;
++        setSavedWorldCities(out.saved.worldCities ?? null);
++        this._announceLordFalls(before, out.world);
++        this._lordWorldEvents = [...this._lordWorldEvents, ...out.events];
++        return out.events;
++    }
++
+     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
+diff --git a/assets/scripts/core/world/WarShowSeen.ts b/assets/scripts/core/world/WarShowSeen.ts
+new file mode 100644
+index 000000000..2f00ad776
+--- /dev/null
++++ b/assets/scripts/core/world/WarShowSeen.ts
+@@ -0,0 +1,32 @@
++/**
++ * WarShowSeen — 哪些天下戰事已經演過（純邏輯）。記在本機，不是存檔欄位：換裝置會再演一次。
++ * 同一個家族重開新局（季號比記過的小）就整份丟掉。
++ * Unity 對照：PlayerPrefs 上的一小份清單。
++ */
++export interface SeenStorage {
++    getItem(key: string): string | null;
++    setItem(key: string, value: string): void;
++}
++
++export const WAR_SHOW_SEEN_MAX = 200;
++const keyOf = (clanUuid: string): string => `ucuf.world-war.seen.${clanUuid}`;
++
++function read(storage: SeenStorage, clanUuid: string, season: number): string[] {
++    try {
++        const raw = JSON.parse(storage.getItem(keyOf(clanUuid)) ?? 'null') as { season?: unknown; keys?: unknown } | null;
++        if (!raw || typeof raw.season !== 'number' || raw.season > season || !Array.isArray(raw.keys)) return [];
++        return raw.keys.filter((k): k is string => typeof k === 'string');
++    } catch {
++        return [];
++    }
++}
++
++/** season＝已過季數；交給 buildWarPlan 的 seen */
++export function loadWarShowSeen(storage: SeenStorage, clanUuid: string, season: number): Set<string> {
++    return new Set(read(storage, clanUuid, season));
++}
++
++export function markWarShowSeen(storage: SeenStorage, clanUuid: string, season: number, keys: readonly string[]): void {
++    const all = Array.from(new Set([...read(storage, clanUuid, season), ...keys])).slice(-WAR_SHOW_SEEN_MAX);
++    try { storage.setItem(keyOf(clanUuid), JSON.stringify({ season, keys: all })); } catch { /* 寫不進去就下次再演 */ }
++}
+diff --git a/assets/scripts/core/world/WarShowSeen.ts.meta b/assets/scripts/core/world/WarShowSeen.ts.meta
+new file mode 100644
+index 000000000..0d1f66000
+--- /dev/null
++++ b/assets/scripts/core/world/WarShowSeen.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "c558063d-5240-468b-82a5-e57e4a628f97",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 426af07b7..836336267 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -14,3 +14,3 @@ import { lordHash } from '../../shared/lords/LordStamp';
+ import { decideLordOrders } from '../../shared/lords/RuleBrain';
+-import { planLordSeason, resolvePlayerAttack, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
++import { planLordSeason, resolvePlayerAttack, resolvePlayerDefense, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
+ import { citiesOf, PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
+@@ -151,7 +151,4 @@ export function worldSeed(saveKey: string, season: number): number {
+ 
+-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
+-    const before = stateOf(world.nations, saved, seat, season);
+-    const seed = worldSeed(saveKey, season);
+-    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
+-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
++/** 把決策層算完的兵、糧、金、滅亡寫回勢力表 */
++function withLords(world: RivalWorld, state: WorldState): RivalWorld {
+     const nations = world.nations.map((n): NationState => {
+@@ -165,4 +162,12 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+     });
++    return { ...world, nations };
++}
++
++export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
++    const before = stateOf(world.nations, saved, seat, season);
++    const seed = worldSeed(saveKey, season);
++    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
++    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+     return {
+-        world: { ...world, nations },
++        world: withLords(world, state),
+         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
+@@ -177 +182,18 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+ 
++
++/** 諸侯打玩家城的結果：改天下資料與勢力表；事件（warId、cityId、outcome、season）和換季那份同一種 */
++export function defendForPlayer(
++    world: RivalWorld, saved: WorldSaveFields, seat: string, season: number,
++    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0,
++): WorldLordSeasonResult {
++    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss);
++    if (events.length === 0) return { world, saved, events };
++    return {
++        world: withLords(world, state),
++        saved: normalizeWorldSaveFields({
++            ...saved, worldCities: state.worldCities, worldWars: state.worldWars, worldPacts: state.worldPacts,
++            worldLordPlans: state.worldLordPlans, worldOfficers: state.worldOfficers,
++        }),
++        events,
++    };
++}
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index c8585a1d3..692d22c59 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -31,2 +31,12 @@ export interface LordWorldEvent {
+     readonly outcome?: WorldWarOutcome;
++    /** 只在 warDeclared：出兵的城（宣戰當下定的；不存檔） */
++    readonly fromCityId?: string;
++}
++
++/** 出兵城：宣戰當下，攻方和目的城相鄰的城裡守軍最多的那一座（同數取城 id 小的）；沒有相鄰城回 undefined */
++function marchCity(d: Draft, attackerId: string, cityId: string, map: WorldMapDef): string | undefined {
++    return map.roads
++        .flatMap((r) => (r.from === cityId ? [r.to] : r.to === cityId ? [r.from] : []))
++        .filter((id) => d.worldCities[id]?.ownerId === attackerId)
++        .sort((a, b) => d.worldCities[b].garrison - d.worldCities[a].garrison || (a < b ? -1 : 1))[0];
+ }
+@@ -357,2 +367,9 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
+ 
++    // 出兵城在開打前定下：這時各城的主人還是宣戰當下的樣子
++    events.forEach((e, i) => {
++        if (e.kind !== 'warDeclared' || !e.cityId) return;
++        const fromCityId = marchCity(d, e.lordId, e.cityId, map);
++        if (fromCityId) events[i] = { ...e, fromCityId };
++    });
++
+     for (const w of d.worldWars) {
+@@ -499,3 +516,5 @@ export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: bo
+     const w = d.worldWars.find((q) => q.warId === warId);
+-    if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID) {
++    // 城已經不在玩家手上（另一筆仗先打下了）：這筆收兵，不再結算
++    if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID && d.worldCities[w.cityId]?.ownerId !== PLAYER_LORD_ID) endWar(d, w, 'withdrawn', events, rules);
++    else if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID) {
+         const total = w.attackerTroops + w.allies.reduce((n, a) => n + a.troops, 0);
+diff --git a/tests/WorldWarFields.test.ts b/tests/WorldWarFields.test.ts
+new file mode 100644
+index 000000000..244bce94b
+--- /dev/null
++++ b/tests/WorldWarFields.test.ts
+@@ -0,0 +1,69 @@
++/**
++ * WorldWarFields.test.ts — 天下戰事演出要的欄位：出兵城、守城戰果、演過的記錄
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { backfillWorldCities, defendForPlayer, runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
++import { loadWarShowSeen, markWarShowSeen, type SeenStorage } from '../assets/scripts/core/world/WarShowSeen';
++import geo from '../assets/resources/data/world-geo.v1.json';
++import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
++
++export function createWorldWarFieldsSuite(): TestSuite {
++    const suite = new TestSuite('WorldWarFields');
++    const adjacent = (a: string, b: string): boolean => geo.roads.some((r) => (r.from === a && r.to === b) || (r.from === b && r.to === a));
++
++    suite.test('宣戰事件帶出兵城：和目的城相鄰、當時屬於攻方', () => {
++        let world = createRivalWorld();
++        let saved = {} as ReturnType<typeof runWorldLordSeason>['saved'];
++        let declared = 0;
++        for (let season = 1; season <= 60; season++) {
++            const owners = saved.worldCities ?? backfillWorldCities('sili', world.nations);
++            const out = runWorldLordSeason(world, saved, 'sili', season, 'test');
++            for (const e of out.events) {
++                if (e.kind !== 'warDeclared') { assert.isTrue(e.fromCityId === undefined); continue; }
++                declared++;
++                assert.isTrue(!!e.fromCityId && adjacent(e.fromCityId, e.cityId!));
++                assert.equals(owners[e.fromCityId!].ownerId, e.lordId);
++            }
++            world = out.world;
++            saved = out.saved;
++        }
++        assert.isTrue(declared > 0);
++    });
++
++    suite.test('守城戰果：事件帶 warId、cityId、outcome、season；查無戰事不改', () => {
++        const world = createRivalWorld();
++        const cities = backfillWorldCities('sili', world.nations);
++        const cityId = Object.keys(cities).filter((id) => cities[id].ownerId === 'sili' || cities[id].ownerId === 'player')[0] ?? Object.keys(cities)[0];
++        const war: WorldWar = { warId: 'w1', attackerId: 'wei', defenderId: 'player', cityId, startSeason: 1, attackerTroops: 500, officerIds: [], allies: [], rounds: [] };
++        const saved = { worldCities: { ...cities, [cityId]: { ownerId: 'player', garrison: 100 } }, worldWars: [war] };
++        for (const [won, outcome] of [[true, 'repelled'], [false, 'captured']] as const) {
++            const out = defendForPlayer(world, saved, 'sili', 2, 'w1', won, 100, 50);
++            const end = out.events.find((e) => e.kind === 'warEnded')!;
++            assert.equals(end.warId, 'w1');
++            assert.equals(end.cityId, cityId);
++            assert.equals(end.season, 2);
++            assert.equals(end.outcome, outcome);
++            assert.equals(out.saved.worldCities![cityId].ownerId, won ? 'player' : 'wei');
++        }
++        const lost = defendForPlayer(world, { ...saved, worldCities: { ...saved.worldCities, [cityId]: { ownerId: 'shu', garrison: 1 } } }, 'sili', 2, 'w1', false, 0);
++        assert.equals(lost.events.map((e) => e.outcome).join(), 'withdrawn');
++        assert.equals(lost.saved.worldCities![cityId].ownerId, 'shu');
++        const none = defendForPlayer(world, saved, 'sili', 2, 'nope', true, 0);
++        assert.isTrue(none.events.length === 0 && none.saved === saved && none.world === world);
++    });
++
++    suite.test('演過的戰事記得住；新局（季號變小）整份丟掉；壞資料當沒有', () => {
++        const box = new Map<string, string>();
++        const storage: SeenStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => { box.set(k, v); } };
++        markWarShowSeen(storage, 'c1', 5, ['a|5|captured']);
++        markWarShowSeen(storage, 'c1', 6, ['b|6|siege']);
++        assert.equals(Array.from(loadWarShowSeen(storage, 'c1', 6)).join(), 'a|5|captured,b|6|siege');
++        assert.equals(loadWarShowSeen(storage, 'c2', 6).size, 0);
++        assert.equals(loadWarShowSeen(storage, 'c1', 1).size, 0);
++        box.set('ucuf.world-war.seen.c1', '{bad');
++        assert.equals(loadWarShowSeen(storage, 'c1', 9).size, 0);
++    });
++
++    return suite;
++}
