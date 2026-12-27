@@ -170,9 +170,10 @@ import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
 import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
 import { playRingAct, type RingActHandle } from './LifeRingAct';
 import { openRingReply } from './LifeRingReply';
+import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
-import { RING_MAX, ringZoomedHeads, type RingActionId } from '../LifeRingMenuModel';
+import { RING_MAX, ringZoomedHeads, type RingActionId, ringFixedRects } from '../LifeRingMenuModel';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { LifeStreetActPlayer, type StreetActHost } from './LifeStreetActPlayer';
 import { ACT_FIRST_WAIT_SEC, ACT_GAP_MAX_SEC, ACT_GAP_MIN_SEC, ACT_QA_GAP_SEC, actQaOf, pickActPair, pickActScript } from '../LifeStreetActTrigger';
@@ -1470,7 +1471,11 @@ export class LifeProtoScene extends Component {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
             if (PRACTICE_SPOT_ICON) {
-                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, cb as never));
+                const art = this.streetArt();
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, (err, frame) => {
+                    if (!err && frame) art.hold(frame);
+                    cb(err, frame);
+                }));
             }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
@@ -2926,12 +2931,13 @@ export class LifeProtoScene extends Component {
         return this.node.getComponent(UITransform)!.convertToNodeSpaceAR(world);
     }
 
-    /** 選單不可蓋住的：角落按鈕、事件條與跳過鈕（本節點座標，左下角＋寬高）；泡泡不算，選單開時收起 */
+    /** 選單不可蓋住的：頂列、底欄、角落按鈕、事件條、跳過鈕與名冊欄（本節點座標，左下角＋寬高）；泡泡不算，選單開時收起 */
     private ringKeepOut(): Rect[] {
         const out: Rect[] = [...this.cornerRects(), ...this.streetOverlayRects()];
         const skip = this.slotSkipRect; // 這個是左下原點
         if (skip) out.push({ x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h });
-        return out;
+        if (this.storyZoom) out.push(storySkipRect(this.w, this.h, layoutFindButton(this.w, this.h, this.findAvoid).h));
+        return ringFixedRects(this.w, this.h, [...out, ...(this.avatarColumn?.rects() ?? [])]);
     }
 
     /** 旁人、街坊、路人、大黃犬的頭（本節點座標，圓）：按鈕不壓到。全部都列，選單擠到遠處時也不蓋人 */
@@ -3001,6 +3007,7 @@ export class LifeProtoScene extends Component {
         this.closeRing();
         this.resetRingZoom();
         if (this.ringBlocked(a)) return false;
+        this.layoutSlotSkip(); // 先排好跳過鈕，選單開著時它不再移動或冒出來
         a.view.root.setPosition(a.walker.x, a.walker.y, 0); // 選單照節點位置排，先和走位同步
         const realId = this.realIdOfActor(a.id);
         const actions = this.ringDialogue().actionsFor({
@@ -3062,6 +3069,7 @@ export class LifeProtoScene extends Component {
             a.walker.y -= m.y;
             a.view.root.setPosition(a.walker.x, a.walker.y, 0);
         }
+        if (this.built) this.layoutSlotSkip();
     }
 
     private pickRing(lifeId: string, action: RingActionId): void {
@@ -3505,6 +3513,13 @@ export class LifeProtoScene extends Component {
     }
 
     /** 拆掉全部走路格圖（離場或場景銷毀前）；節點已銷毀時只放掉記錄 */
+    private artScope: ResourceScope | null = null;
+
+    /** 大街直接 resources.load 的圖掛在這裡，onDestroy 時一起歸還 */
+    private streetArt(): ResourceScope {
+        return this.artScope ??= services().resource.scope('LifeStreet');
+    }
+
     private clearWalkFigures(): void {
         const all = Array.from(this.walkFigures.values());
         this.walkFigures.clear();
@@ -3516,8 +3531,10 @@ export class LifeProtoScene extends Component {
         if (!a.figure) return;
         const headPath = this.isBigHeadStreet() ? bigHeadPathOf(this.realIdOfActor(a.id)) : null;
         const path = headPath ?? a.figure;
+        const art = this.streetArt();
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex) return;
+            art.hold(tex); // 離開大街時歸還；載入途中已離開（範圍已關）也會讓它可被釋放
             if (!this.isValid || !a.view.root.isValid) return;
             // 載入途中已離開大街，或已掛過：不重複 addRef
             if (!this.figureLoaded.has(a.id) || this.actorTex.has(a.id)) return;
@@ -4286,6 +4303,8 @@ export class LifeProtoScene extends Component {
     private layoutSlotSkip(): void {
         const view = this.slotSkip;
         if (!view) return;
+        // 選單開著：選單是照開啟當下的鈕位排的，只准收起，不准搬動或冒出
+        if (this.ring && this.slotSkipAllowed()) return;
         const rects = this.treasuryBar?.rects;
         let rect = null;
         if (rects && this.slotSkipAllowed()) {
@@ -7455,6 +7474,7 @@ export class LifeProtoScene extends Component {
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('streetActs.stopAll', () => this.streetActs.stopAll());
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());
+        step('streetArt.dispose', () => this.streetArt().dispose());
         step('ring.close', () => this.closeRing());
         step('walkFigures.clear', () => this.clearWalkFigures());
         step('walkSheets.release', () => releaseWalkSheetTextures());
