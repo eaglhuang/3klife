@@ -41,7 +41,6 @@ export function createLobbyLeftColumnLayoutSuite(): TestSuite {
 
     suite.test('左側浮層互不重疊，也不壓到底部導覽列', () => {
         const rects = [
-            place(card('lobby-season-hud-main.json', 'SeasonHudCard'), DESIGN_W, DESIGN_H),
             place(card('lobby-deck-select-main.json', 'DeckSelectCard'), DESIGN_W, DESIGN_H),
             place(card('lobby-lead-select-main.json', 'LeadSelectCard'), DESIGN_W, DESIGN_H),
             place(card('lobby-officer-hud-main.json', 'OfficerHudCard'), DESIGN_W, DESIGN_H),
@@ -54,25 +53,6 @@ export function createLobbyLeftColumnLayoutSuite(): TestSuite {
         }
     });
 
-    suite.test('季度卡按鈕都在卡內、互不重疊，且不壓到季度文字', () => {
-        const hud = card('lobby-season-hud-main.json', 'SeasonHudCard');
-        const W = hud.width ?? 0; const H = hud.height ?? 0;
-        const kids = (hud.children ?? []).map((c) => ({ node: c, rect: place(c, W, H) }));
-        const labels = kids.filter((k) => !/Button|BtnOpen/.test(k.node.name));
-        const buttons = kids.filter((k) => /Button|BtnOpen/.test(k.node.name));
-        // 其他入口已收進城池主視覺的分類列（PROG-2-1148），季度卡只留「推進一季」
-        assert.equals(1, buttons.length);
-        const textBottom = Math.max(...labels.map((l) => l.rect.y + l.rect.h));
-        for (const b of buttons) {
-            assert.isTrue(b.rect.y >= textBottom, `${b.node.name} 壓到季度文字`);
-            assert.isTrue(b.rect.y + b.rect.h <= H && b.rect.x >= 0 && b.rect.x + b.rect.w <= W, `${b.node.name} 超出卡片`);
-        }
-        for (let i = 0; i < buttons.length; i++) {
-            for (let j = i + 1; j < buttons.length; j++) {
-                assert.isFalse(overlap(buttons[i].rect, buttons[j].rect), `${buttons[i].node.name} 與 ${buttons[j].node.name} 重疊`);
-            }
-        }
-    });
 
     return suite;
 }

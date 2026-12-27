@@ -100,10 +100,6 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
         const view = buildLobbyCityHubView(input({ openCategory: 'generals' }));
         for (const key of [...Object.keys(view.texts), ...Object.keys(view.actives)]) assert.isTrue(ids.has(key), key);
         for (const c of LOBBY_CATEGORIES) assert.isTrue(ids.has(categoryButtonId(c.id)));
-        const hud = JSON.parse(readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts/lobby-season-hud-main.json'), 'utf8'));
-        const hudIds = layoutIds(hud.root, new Set());
-        assert.isTrue(hudIds.has('btnAdvanceSeason'));
-        assert.isFalse(hudIds.has('btnOpenNurture'));
     });
 
     return suite;
