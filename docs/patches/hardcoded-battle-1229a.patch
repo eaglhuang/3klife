@@ -1,0 +1,280 @@
+diff --git a/assets/scripts/battle/shared/SkillCastPresentation.ts b/assets/scripts/battle/shared/SkillCastPresentation.ts
+index 2902ef37ed..fe580b41c9 100644
+--- a/assets/scripts/battle/shared/SkillCastPresentation.ts
++++ b/assets/scripts/battle/shared/SkillCastPresentation.ts
+@@ -11,6 +11,7 @@
+  *
+  * Unity 對照：Timeline 上「Charge → Release」兩段 Clip，橫幅是一條 UI Track，連續觸發時合併成同一條。
+  */
++import type { LineTranslate } from '../../core/systems/LineTranslate';
+ 
+ export const SKILL_CAST_TIMING = {
+   /** 蓄力停頓（使用者裁決 0.4 秒） */
+@@ -55,15 +56,20 @@ export interface SkillBannerItem {
+ }
+ 
+ /** 橫幅文字：「孫策　疾風突進」；合併時「孫策　疾風突進・火攻」；超過上限寫「等 N 招」。名稱帶「戰法・」這類標記時，連著同標記的只標第一個。 */
+-export function skillBannerText(item: SkillBannerItem, maxNames: number = SKILL_CAST_TIMING.maxNamesShown): string {
++/** 不傳翻譯器時輸出繁中原文（與原本的字串相同） */
++const identityBannerLine: LineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
++
++export function skillBannerText(item: SkillBannerItem, maxNames: number = SKILL_CAST_TIMING.maxNamesShown, tr: LineTranslate = identityBannerLine): string {
+   const tagOf = (n: string): string => n.slice(0, n.indexOf('・') + 1);
+   const given = item.names.filter(n => n.length > 0);
+   const names = given.map((n, i) => {
+     const tag = tagOf(n);
+     return i > 0 && tag && tag === tagOf(given[i - 1]) ? n.slice(tag.length) : n;
+   });
+-  const shown = names.length > maxNames ? `${names.slice(0, maxNames - 1).join('・')} 等 ${names.length} 招` : names.join('・');
+-  return item.caster ? `${item.caster}　${shown}` : shown;
++  const shown = names.length > maxNames
++    ? tr('battle.skill_banner.more', '{0} 等 {1} 招', names.slice(0, maxNames - 1).join('・'), names.length)
++    : names.join('・');
++  return item.caster ? tr('ui.dispatch.brief', '{0}　{1}', item.caster, shown) : shown;
+ }
+ 
+ export type SkillBannerPushResult = 'show' | 'merged' | 'queued';
+diff --git a/assets/scripts/battle/shared/StrategistHudView.ts b/assets/scripts/battle/shared/StrategistHudView.ts
+index e536883577..c7c400e49c 100644
+--- a/assets/scripts/battle/shared/StrategistHudView.ts
++++ b/assets/scripts/battle/shared/StrategistHudView.ts
+@@ -21,7 +21,7 @@ export interface StrategistHudView {
+ export function strategistHudViewOf(input: StrategistHudInput, wisdomMeter: number, tr?: HudLabelTranslate): StrategistHudView {
+     return {
+         summaryText: strategistHudBannerLine(input, tr),
+-        wisdomText: wisdomMeterText(wisdomMeter),
++        wisdomText: wisdomMeterText(wisdomMeter, tr),
+         wisdomValueText: wisdomMeterValueText(wisdomMeter),
+         wisdomRatio: wisdomFillRatio(wisdomMeter),
+     };
+diff --git a/assets/scripts/battle/shared/WisdomMeter.ts b/assets/scripts/battle/shared/WisdomMeter.ts
+index 7eba1134d3..07a7122efb 100644
+--- a/assets/scripts/battle/shared/WisdomMeter.ts
++++ b/assets/scripts/battle/shared/WisdomMeter.ts
+@@ -7,9 +7,13 @@
+  * 戰場顯示：每回合在戰鬥紀錄列出「智謀 N/100」，觸發時另列一行（PROG-2-1577）。
+  */
+ import type { Faction } from '../../core/config/Constants';
++import type { LineTranslate } from '../../core/systems/LineTranslate';
+ import { castMorale, MoraleCarrier } from './Morale';
+ 
+ export const WISDOM_METER_MAX = 100;
++
++/** 不傳翻譯器時輸出繁中原文（與原本的字串相同） */
++const identityLine: LineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+ export const WISDOM_METER_GAIN_RATIO = 0.5;
+ /** 智謀滿格時全軍士氣加成（暫定，PROG-2-1574） */
+ export const WISDOM_SURGE_MORALE = 20;
+@@ -40,8 +44,8 @@ export function applyWisdomSurge(units: Iterable<MoraleCarrier & { isDead(): boo
+ }
+ 
+ /** 回合紀錄用的智謀能量文字，例如「智謀 45/100」 */
+-export function wisdomMeterText(meter: number): string {
+-    return `智謀 ${Math.floor(Math.max(0, Math.min(WISDOM_METER_MAX, meter)))}/${WISDOM_METER_MAX}`;
++export function wisdomMeterText(meter: number, tr: LineTranslate = identityLine): string {
++    return tr('battle.strategist.wisdom_meter', '智謀 {0}/{1}', Math.floor(Math.max(0, Math.min(WISDOM_METER_MAX, meter))), WISDOM_METER_MAX);
+ }
+ 
+ /** 膠囊條右側的數值文字，例如「45/100」（名稱「智謀」走 i18n，不含在這裡） */
+diff --git a/assets/scripts/battle/views/AwakeningReveal.ts b/assets/scripts/battle/views/AwakeningReveal.ts
+index 5f26f380a8..0e18a58015 100644
+--- a/assets/scripts/battle/views/AwakeningReveal.ts
++++ b/assets/scripts/battle/views/AwakeningReveal.ts
+@@ -1,3 +1,5 @@
++import type { LineTranslate } from '../../core/systems/LineTranslate';
++
+ /**
+  * AwakeningReveal — 戰後覺醒在結算窗的揭示文字（PROG-2-1133）
+  * 結算寫回名冊是非同步，覺醒結果晚於結算窗出現，故以追加行呈現「鎖頭碎裂」。
+@@ -6,8 +8,11 @@ export interface AwakeningLike {
+     displayName: string;
+ }
+ 
+-export function formatAwakeningReveal(awakenings: readonly AwakeningLike[]): string[] {
+-    return awakenings.map(a => `🔓 鎖頭碎裂！【覺醒】${a.displayName}`);
++/** 不傳翻譯器時輸出繁中原文（與原本的字串相同） */
++const identityLine: LineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
++
++export function formatAwakeningReveal(awakenings: readonly AwakeningLike[], tr: LineTranslate = identityLine): string[] {
++    return awakenings.map(a => tr('battle.awakening.reveal_line', '🔓 鎖頭碎裂！【覺醒】{0}', a.displayName));
+ }
+ 
+ /** 戰場覺醒定格演出時序（PROG-2-1702，秒；數值暫定） */
+@@ -20,6 +25,6 @@ export const AWAKENING_FREEZE_TIMING = {
+ } as const;
+ 
+ /** 定格畫面的大字：規格 §H「畫面定格→鎖頭碎裂→「{GeneName} 覺醒！」」 */
+-export function awakeningFreezeTitles(awakenings: readonly AwakeningLike[]): string[] {
+-    return awakenings.map(a => `🔓 ${a.displayName} 覺醒！`);
++export function awakeningFreezeTitles(awakenings: readonly AwakeningLike[], tr: LineTranslate = identityLine): string[] {
++    return awakenings.map(a => tr('battle.awakening.freeze_title', '🔓 {0} 覺醒！', a.displayName));
+ }
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 19219a9853..3277d5bedd 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -311,6 +311,9 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
+   [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
+ ]);
+ 
++/** 覺醒揭示的翻譯器：走 i18n.tr，缺譯時回繁中原文 */
++const awakeningTr: LineTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args.map(String));
++
+ export function fixedLineText(raw: string): string {
+   const key = FIXED_LINE_KEYS.get(raw);
+   if (key) return hlTranslate(key, raw);
+@@ -2720,7 +2723,7 @@ export class BattleUIBridge {
+       };
+       const names = {
+         general: (id: string) => (pg && id === pg.id ? pg.name : id),
+-        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '教官券' : null)),
++        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? services().i18n.tr('item.name.mentorTickets', '教官券') : null)),
+       };
+       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
+       const before = this._careerEpBefore;
+@@ -3062,9 +3065,9 @@ export class BattleUIBridge {
+       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
+       const awakeningLines = settlement.awakenings.flatMap(factorAwakeningLines);
+       for (const line of awakeningLines) this.appendLog(line);
+-      this.ctx.resultPopup?.appendDetails?.([...formatAwakeningReveal(settlement.awakenings), ...awakeningLines]);
++      this.ctx.resultPopup?.appendDetails?.([...formatAwakeningReveal(settlement.awakenings, awakeningTr), ...awakeningLines]);
+       if (settlement.awakenings.length > 0) {
+-        void this.ctx.resultPopup?.playAwakeningFreeze?.(awakeningFreezeTitles(settlement.awakenings), AWAKENING_FREEZE_TIMING);
++        void this.ctx.resultPopup?.playAwakeningFreeze?.(awakeningFreezeTitles(settlement.awakenings, awakeningTr), AWAKENING_FREEZE_TIMING);
+       }
+       // 因子階段解鎖（因子解鎖系統 §H，PROG-2-1779）
+       const phaseLines = settlement.discovery ? discoveryPhaseUnlockLines(settlement.discovery) : [];
+@@ -3432,7 +3435,7 @@ export class BattleUIBridge {
+         if (data.effect === POISON_STATUS_ID) {
+           // PROG-2-9731：毒箭命中要有上身回饋——紫綠光罩住受擊者＋紫綠「中毒」字（使用者選「毒紫綠」）
+           this.ctx.unitRenderer?.playPoisonHit?.(live.id);
+-          this.ctx.unitRenderer?.playPoisonFloat?.(live.lane, live.depth, getBattleUiFeedback().poisonHit.floatText);
++          this.ctx.unitRenderer?.playPoisonFloat?.(live.lane, live.depth, services().i18n.tr('battle.status.poison', getBattleUiFeedback().poisonHit.floatText));
+           return;
+         }
+         const text = statusFloatWithStacks(statusEffectFloatText(data.effect, hlTranslate), data.stacks, getBattleUiFeedback().statusBadge.stackFloatSuffix);
+@@ -3508,8 +3511,8 @@ export class BattleUIBridge {
+     const unit = req.side === 'player' ? this.ctx.pg : this.ctx.eg;
+     if (!unit) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[BattleUIBridge] _onRequestGeneralQuickView: 武將資料尚未備妥'); return; }
+     const data = {
+-      name: unit.name, title: req.isEnemy ? '敵方主將' : '我方主將', generalId: unit.id,
+-      faction: req.isEnemy ? '敵方' : '玩家',
++      name: unit.name, title: req.isEnemy ? services().i18n.tr('battle.log.general_enemy', '敵方主將') : services().i18n.tr('battle.log.general_player', '我方主將'), generalId: unit.id,
++      faction: req.isEnemy ? services().i18n.tr('battle.log.side_enemy', '敵方') : services().i18n.tr('battle.hud.player_default', '玩家'),
+       hp: unit.currentHp, maxHp: unit.maxHp,
+       atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: unit.luk, int: unit.int,
+       skills: quickViewSkillLines(unit.skillId ? [unit.skillId] : [], req.isEnemy, this._revealedEnemySkills), isEnemy: req.isEnemy,
+diff --git a/assets/scripts/battle/views/SkillNameBanner.ts b/assets/scripts/battle/views/SkillNameBanner.ts
+index a7fc0018f2..7e383dbc19 100644
+--- a/assets/scripts/battle/views/SkillNameBanner.ts
++++ b/assets/scripts/battle/views/SkillNameBanner.ts
+@@ -11,6 +11,8 @@ import { BATTLE_BANNER_LAYOUT } from '../../core/data/BattleBannerLayoutData';
+ import { bannerCenterOffset } from '../../core/systems/BannerPlacement';
+ import { battleOverlayArbiter, FULLSCREEN_STORY_LAYER } from '../../core/systems/BattleOverlayPriority';
+ import { SKILL_CAST_TIMING, SkillBannerItem, SkillBannerQueue, skillBannerText } from '../shared/SkillCastPresentation';
++import { services } from '../../core/managers/ServiceLoader';
++import type { LineTranslate } from '../../core/systems/LineTranslate';
+ 
+ const BANNER_NODE = 'SkillNameBanner';
+ /** 優先序層級 id（battle-overlay-priority.json）：招式名橫幅在播時，回合橫幅以下的提示讓路（PROG-2-10331） */
+@@ -28,6 +30,9 @@ export function skillBannerScale(visibleW: number, visibleH: number): number {
+   return visibleH > visibleW ? Math.max(1, (visibleW * PORTRAIT_WIDTH_RATIO) / BANNER_WIDTH) : 1;
+ }
+ 
++/** 招式名橫幅的翻譯器：走 i18n.tr，缺譯時回繁中原文 */
++const bannerTr: LineTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args.map(String));
++
+ export class SkillNameBanner {
+   private node: Node | null = null;
+   private label: Label | null = null;
+@@ -144,7 +149,7 @@ export class SkillNameBanner {
+ 
+   private render(item: SkillBannerItem): void {
+     const colors = SIDE_COLORS[item.side];
+-    if (this.label) { this.label.string = skillBannerText(item); this.label.color = colors.text; }
++    if (this.label) { this.label.string = skillBannerText(item, undefined, bannerTr); this.label.color = colors.text; }
+     const g = this.bg;
+     if (!g) return;
+     g.clear();
+diff --git a/i18n-requests/PROG-hardcoded-battle-1229a.json b/i18n-requests/PROG-hardcoded-battle-1229a.json
+new file mode 100644
+index 0000000000..cf4a79bf70
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-battle-1229a.json
+@@ -0,0 +1,33 @@
++{
++  "task": "PROG-hardcoded-battle-1229a",
++  "requests": [
++    {
++      "key": "battle.awakening.reveal_line",
++      "zhTW": "🔓 鎖頭碎裂！【覺醒】{0}",
++      "screen": "battle",
++      "maxWidth": 20,
++      "note": "戰後結算窗的覺醒揭示追加行；{0} 是武將的覺醒名。保留 🔓、【】與 ！。語氣短促、有破鎖感。"
++    },
++    {
++      "key": "battle.awakening.freeze_title",
++      "zhTW": "🔓 {0} 覺醒！",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "戰場覺醒定格演出的大字標題；{0} 是武將名。保留 🔓 與 ！。"
++    },
++    {
++      "key": "battle.strategist.wisdom_meter",
++      "zhTW": "智謀 {0}/{1}",
++      "screen": "battle",
++      "maxWidth": 10,
++      "note": "軍師 HUD 與戰報的智謀能量數值；{0} 是目前值，{1} 是滿格值（100）。「智謀」是能量名稱，譯成該語系的對應詞；保留斜線與順序。"
++    },
++    {
++      "key": "battle.skill_banner.more",
++      "zhTW": "{0} 等 {1} 招",
++      "screen": "battle",
++      "maxWidth": 18,
++      "note": "戰場中央招式名橫幅，招式超過上限時的省略寫法；{0} 是前面列出的招式名（用「・」相連），{1} 是招式總數。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-battle-1229a.translations.json b/i18n-requests/PROG-hardcoded-battle-1229a.translations.json
+new file mode 100644
+index 0000000000..7078c451c9
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-battle-1229a.translations.json
+@@ -0,0 +1,24 @@
++{
++  "task": "PROG-hardcoded-battle-1229a",
++  "note": "Translator-ready en/ja/zh-CN texts for the requests in PROG-hardcoded-battle-1229a.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "en": {
++      "battle.awakening.reveal_line": "🔓 Seal broken! [Awakened] {0}",
++      "battle.awakening.freeze_title": "🔓 {0} Awakens!",
++      "battle.strategist.wisdom_meter": "Wisdom {0}/{1}",
++      "battle.skill_banner.more": "{0} and {1} more"
++    },
++    "zh-CN": {
++      "battle.awakening.reveal_line": "🔓 锁头碎裂！【觉醒】{0}",
++      "battle.awakening.freeze_title": "🔓 {0} 觉醒！",
++      "battle.strategist.wisdom_meter": "智谋 {0}/{1}",
++      "battle.skill_banner.more": "{0} 等 {1} 招"
++    },
++    "ja": {
++      "battle.awakening.reveal_line": "🔓 封印が砕けた！【覚醒】{0}",
++      "battle.awakening.freeze_title": "🔓 {0} 覚醒！",
++      "battle.strategist.wisdom_meter": "智謀 {0}/{1}",
++      "battle.skill_banner.more": "{0} ほか{1}招"
++    }
++  }
++}
+diff --git a/tests/AwakeningReveal.test.ts b/tests/AwakeningReveal.test.ts
+index 898ae9b61b..8198f6d3b3 100644
+--- a/tests/AwakeningReveal.test.ts
++++ b/tests/AwakeningReveal.test.ts
+@@ -21,7 +21,7 @@ export function createAwakeningRevealSuite(): TestSuite {
+ 
+     suite.test('戰場結算接到結算窗追加行', () => {
+         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+-        assert.isTrue(src.includes('formatAwakeningReveal(settlement.awakenings)'));
++        assert.isTrue(src.includes('formatAwakeningReveal(settlement.awakenings'));
+         assert.isTrue(src.includes('appendDetails'));
+     });
+ 
