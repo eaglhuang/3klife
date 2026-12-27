@@ -1,0 +1,87 @@
+From 9e849e297159402a3b3c05753a7e296399b68af0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 01:52:34 +0000
+Subject: [PATCH] =?UTF-8?q?=E4=BF=AE=E6=AD=A3=EF=BC=9AMaterialPlate=20?=
+ =?UTF-8?q?=E8=BC=89=E5=9C=96=E9=80=94=E4=B8=AD=E8=A2=AB=E9=8A=B7=E6=AF=80?=
+ =?UTF-8?q?=E6=99=82=E8=AE=80=20null.tint?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/components/MaterialPlate.ts |  9 ++++--
+ tests/MaterialPlateDestroyed.test.ts          | 29 +++++++++++++++++++
+ 2 files changed, 35 insertions(+), 3 deletions(-)
+ create mode 100644 tests/MaterialPlateDestroyed.test.ts
+
+diff --git a/assets/scripts/ui/components/MaterialPlate.ts b/assets/scripts/ui/components/MaterialPlate.ts
+index 8fe1ede15..b148afb99 100644
+--- a/assets/scripts/ui/components/MaterialPlate.ts
++++ b/assets/scripts/ui/components/MaterialPlate.ts
+@@ -83,8 +83,10 @@ export class MaterialPlate extends Component {
+         if (!id) return;
+         const seq = ++this._seq;
+         const kit = await PremiumKit.load();
+-        const spec = tonedMaterial(kit?.material(id), this._opts);
+-        if (!kit || !spec || !this.node?.isValid) return;
++        // The engine nulls the fields of a destroyed component: check before reading any of them.
++        if (!kit || !this.node?.isValid) return;
++        const spec = tonedMaterial(kit.material(id), this._opts);
++        if (!spec) return;
+         const state = this.state;
+         const kind = this._opts.kind;
+         if (isBoardKind(kind)) {
+@@ -136,11 +138,12 @@ export class MaterialPlate extends Component {
+         if (!id || width <= 0 || height <= 0) return;
+         if (isBoardKind(kind)) { this._drawBoard(kind, id, transform, width, height); return; }
+         if (!plate) return;
++        const cssScale = this._opts.cssScale;
+         void PremiumKit.load().then((kit) => {
+             if (!kit || !plate.isValid) return;
+             const region = kit.material(id)?.regions?.[kind];
+             // Design units per texture pixel for corners that must not stretch.
+-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
++            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (cssScale ?? currentScreenCssScale()));
+             const layout = region
+                 ? layoutMaterialSprite(region, width, height, unit)
+                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
+diff --git a/tests/MaterialPlateDestroyed.test.ts b/tests/MaterialPlateDestroyed.test.ts
+new file mode 100644
+index 000000000..bd8b12c98
+--- /dev/null
++++ b/tests/MaterialPlateDestroyed.test.ts
+@@ -0,0 +1,29 @@
++/** 元件在材質圖載入中被銷毀（引擎會把元件欄位清成 null），回來時不可丟例外 */
++import { assert, TestSuite } from './TestRunner';
++import { Node } from 'cc';
++import { MaterialPlate } from '../assets/scripts/ui/components/MaterialPlate';
++import { PremiumKit } from '../assets/scripts/ui/components/PremiumKit';
++
++export function createMaterialPlateDestroyedSuite(): TestSuite {
++    const suite = new TestSuite('MaterialPlateDestroyed');
++
++    suite.test('載圖途中銷毀：refresh 安靜結束', async () => {
++        const real = PremiumKit.load;
++        let done!: (kit: PremiumKit) => void;
++        PremiumKit.load = () => new Promise<PremiumKit>((resolve) => { done = resolve; });
++        try {
++            const plate = new MaterialPlate();
++            const raw = plate as unknown as Record<string, unknown>;
++            Object.assign(raw, { node: new Node('plate'), _opts: { kind: 'sub', material: 'porcelain' }, _seq: 0 });
++            const pending = plate.refresh();
++            Object.assign(raw, { node: null, _opts: null, _seq: 0 });
++            done({ material: () => undefined } as unknown as PremiumKit);
++            await pending;
++            assert.isTrue(true);
++        } finally {
++            PremiumKit.load = real;
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
