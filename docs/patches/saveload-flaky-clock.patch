@@ -1,0 +1,27 @@
+diff --git a/tests/SaveLoadFlowRegression.test.ts b/tests/SaveLoadFlowRegression.test.ts
+index 100c1b6fa7..66474ff7c1 100644
+--- a/tests/SaveLoadFlowRegression.test.ts
++++ b/tests/SaveLoadFlowRegression.test.ts
+@@ -101,10 +101,18 @@ export function createSaveLoadFlowRegressionSuite(): TestSuite {
+ 
+         const b = newSession(adapter, []);
+         assert.isTrue(await b.load());
+-        for (const s of [a, b]) {
+-            await s.recordBattle(['b', 'c'], 'player-win', { stageId: 'stage-3' });
+-            await s.advanceSeason();
+-            await s.advanceSeason();
++        // 互動紀錄（lordDeeds／lordSum）記牆上時間到分鐘；兩邊先後跑，續玩時固定時鐘，跨分鐘／跨日才不會假分歧
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            for (const s of [a, b]) {
++                await s.recordBattle(['b', 'c'], 'player-win', { stageId: 'stage-3' });
++                await s.advanceSeason();
++                await s.advanceSeason();
++            }
++        } finally {
++            Date.now = realNow;
+         }
+         const diff = diffKeys(comparable(a.createSnapshot()), comparable(b.createSnapshot()));
+         assert.equals('', diff.join(','), `續玩後有欄位分歧：${diff.join(',')}`);
