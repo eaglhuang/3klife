@@ -14,6 +14,7 @@
  * 入口：大廳網址帶 ?lifeProto=street（見 LifeProtoEntry）。
  */
 import { _decorator, Asset, Color, Component, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { realGeneralKeyOf } from '../../../core/life/LifeWorks';
 import cfgJson from '../../../../resources/data/street-qhead-proto.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';

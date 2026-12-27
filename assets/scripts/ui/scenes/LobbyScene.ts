@@ -196,6 +196,7 @@ import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
 import { holdsLobbyPopups, holdsLobbyToasts, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { installLeftoverCheck } from '../core/LeftoverCheckCc';
 import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
