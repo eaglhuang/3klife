@@ -1,0 +1,694 @@
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts
+index cbb1193c89..5d9aec008c 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailBasicsChild.ts
+@@ -108,12 +108,12 @@ export class GeneralDetailBasicsChild extends ChildPanelBase {
+         this._set(this._lStatus, formatStatus(cfg.status));
+         const lifecycle = cfg.age !== undefined ? describeLifecycle(cfg) : null;
+         this._set(this._lLifespan, life && lifecycle ? `${life.lifespanText}　${lifecycle.remainingText}` : this.t('ui.general.basics.lifespan_locked'));
+-        this._setOptional(this._lLifespanTitle, life?.overLifespan ? '壽命 · 已超過天年' : '壽命');
++        this._setOptional(this._lLifespanTitle, life?.overLifespan ? tr('ui.general.basics.lifespan_over', '壽命 · 已超過天年') : tr('ui.general.basics.lifespan_title', '壽命'));
+         this._applyMeter(this._lifespanFill, life ? life.ratio : 0, life ? life.color : null);
+ 
+         const vit = cfg.vitality !== undefined && cfg.maxVitality !== undefined ? describeVitality(cfg) : null;
+         this._set(this._lVitality, vit ? vit.text : this.t('ui.general.basics.unlocked'));
+-        this._setOptional(this._lVitalityTitle, vit ? vit.titleText : '精力');
++        this._setOptional(this._lVitalityTitle, vit ? vit.titleText : tr('ui.general.basics.vitality_title', '精力'));
+         this._applyMeter(this._vitalityFill, vit ? vit.ratio : 0, vit ? vit.color : null);
+         this._applyMentorLines(cfg);
+         this._set(this._lSource, appendDeathLegacyHint(mask(cfg.source, this.t('ui.general.basics.source_unlisted')), cfg.status));
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewChild.ts
+index 08cd86adee..3190cd1a50 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewChild.ts
+@@ -16,6 +16,11 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+ import { services } from '../../../core/managers/ServiceLoader';
++
++/** 查翻譯；多語系還沒就緒時退回繁中備援 */
++const zhTr = (key: string, fallback: string): string => {
++    try { return services().i18n.tr(key, fallback); } catch { return fallback; }
++};
+ import { OVERVIEW_CONTENT_CONTRACT_REF, resolveOverviewBindPathForTarget } from './GeneralDetailOverviewBindPathPolicy';
+ import {
+     applyOverviewAwakeningProgress,
+@@ -39,6 +44,16 @@ const ROLE_BULLET_COLOR = new Color(63, 106, 98, 255);
+ const TRAIT_BULLET_COLOR = new Color(212, 175, 55, 255);
+ const LIST_TEXT_COLOR = new Color(232, 228, 220, 255);
+ 
++/** 核心五維縮寫標籤的翻譯鍵（與既有鍵同字，沿用其譯文） */
++const STAT_LABEL_KEY: Record<string, string> = {
++    str: 'ui.academy.ux.stat_short.str',
++    lea: 'ui.academy.ux.stat_short.lea',
++    cha: 'ui.academy.ux.stat_short.cha',
++    int: 'ui.academy.ux.stat_short.int',
++    pol: 'ui.academy.ux.stat_short.pol',
++    luk: 'ui.general.overview.stat.luk',
++};
++
+ const CORE_STAT_ITEMS = [
+     {
+         key: 'str' as const,
+@@ -173,18 +188,18 @@ export class GeneralDetailOverviewChild extends ChildPanelBase {
+         for (const item of CORE_STAT_ITEMS) {
+             const stat = state.dualLayerStats[item.key];
+             const talentValue = stat?.talent?.base ?? stat?.talent?.current ?? null;
+-            this._setLabelTextAndColor(item.keyPath, item.label, CORE_STAT_KEY_COLORS[item.key]);
++            this._setLabelTextAndColor(item.keyPath, zhTr(STAT_LABEL_KEY[item.key], item.label), CORE_STAT_KEY_COLORS[item.key]);
+             this._setLabelTextAndColor(item.valuePath, this._formatNumber(talentValue), CORE_STAT_VALUE_COLOR);
+         }
+ 
+         this._applyBulletList(
+-            this._splitSummaryLines(state.roleValue, '定位未定'),
++            this._splitSummaryLines(state.roleValue, zhTr('ui.general.overview.roleSummary.pending', '定位未定')),
+             ROLE_LINE_PATHS,
+             ROLE_BULLET_COLOR,
+         );
+ 
+         this._applyBulletList(
+-            this._splitSummaryLines(state.traitValue, '氣質描述待補'),
++            this._splitSummaryLines(state.traitValue, zhTr('ui.general.overview.trait.pending', '氣質描述待補')),
+             TRAIT_LINE_PATHS,
+             TRAIT_BULLET_COLOR,
+         );
+diff --git a/assets/scripts/ui/core/RecruitHallController.ts b/assets/scripts/ui/core/RecruitHallController.ts
+index db4dba8726..7f53538521 100644
+--- a/assets/scripts/ui/core/RecruitHallController.ts
++++ b/assets/scripts/ui/core/RecruitHallController.ts
+@@ -12,6 +12,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import { lobbyActionLock, lockedActionToast } from '../../core/systems/OfficerFeatureUnlocks';
+ import { PORTRAIT_GALLERY_PAGE_SIZE, PortraitGallery, PortraitGalleryItem } from './PortraitGallery';
+ import { anyStatCapped, battleCapStarNote, powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export interface RecruitHallFlowView {
+     texts: Record<string, string>;
+@@ -30,6 +31,8 @@ export interface RecruitHallDeps {
+     spendGold: (amount: number) => boolean;
+     /** 入名冊並存檔（GameSession.addGenerals） */
+     recruit: (general: GeneralConfig) => Promise<void>;
++    /** 翻譯函式（key, 繁中備援, 參數）；未傳則顯示繁中備援 */
++    text?: ZhTr;
+ }
+ 
+ export const RECRUIT_ROWS_PER_PAGE = PORTRAIT_GALLERY_PAGE_SIZE;
+@@ -52,9 +55,9 @@ export function recruitHallAccess(officerTier: number, officerExp?: number): Rec
+     return { allowed: false, message: lockedActionToast('招賢館', lock, officerExp) };
+ }
+ 
+-function statLine(g: GeneralConfig): string {
++function statLine(g: GeneralConfig, tr: ZhTr): string {
+     const s = (key: LayeredStatKey): string => powerStatDisplay(g, key, undefined, 'star') ?? '0';
+-    const line = `武${s('str')} 智${s('int')} 統${s('lea')} 政${s('pol')} 魅${s('cha')}`;
++    const line = tr('ui.recruit.hall.stat_line', '武{0} 智{1} 統{2} 政{3} 魅{4}', s('str'), s('int'), s('lea'), s('pol'), s('cha'));
+     // detailMeta 是單行：超過上限標 *，說明接在行尾
+     return anyStatCapped([g]) ? `${line}　${battleCapStarNote()}` : line;
+ }
+@@ -65,15 +68,16 @@ interface RecruitItem extends PortraitGalleryItem {
+ 
+ export class RecruitHallController {
+     private readonly _gallery: PortraitGallery<RecruitItem>;
+-    private _notice = `每位 ${RECRUIT_GOLD_COST} 黃金，招募後直接進名冊，可出征、結緣、上陣。`;
++    private _notice = '';
+ 
+     public constructor(private readonly _deps: RecruitHallDeps) {
++        this._notice = this._tr('ui.recruit.hall.intro', '每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。', String(RECRUIT_GOLD_COST));
+         this._gallery = new PortraitGallery(() => {
+             const owned = this._deps.ownedIds();
+             return this._open().map((general) => ({
+                 id: general.id,
+                 name: general.name,
+-                sub: owned.has(general.id) ? '已在名冊' : `${RECRUIT_GOLD_COST} 金`,
++                sub: owned.has(general.id) ? this._tr('ui.recruit.hall.owned', '已在名冊') : this._tr('ui.recruit.hall.cost_short', '{0} 金', String(RECRUIT_GOLD_COST)),
+                 portraitKey: general.id,
+                 tag: '',
+                 general,
+@@ -81,6 +85,10 @@ export class RecruitHallController {
+         });
+     }
+ 
++    private _tr(key: string, zhTW: string, ...args: string[]): string {
++        return this._deps.text ? this._deps.text(key, zhTW, ...args) : zhOnly(key, zhTW, ...args);
++    }
++
+     /** 可列出的候選：關押中的人不列（名冊裡已有的照舊列「已在名冊」） */
+     private _open(): readonly GeneralConfig[] {
+         const held = this._deps.heldIds?.();
+@@ -119,19 +127,19 @@ export class RecruitHallController {
+         const general = this._gallery.selected()?.general;
+         if (!general) return false;
+         if (this._deps.heldIds?.().has(general.id)) {
+-            this._notice = `${general.name} 正被關押，不能招募`;
++            this._notice = this._tr('ui.recruit.hall.notice_held', '{0} 正被關押，不能招募', general.name);
+             return false;
+         }
+         if (this._deps.ownedIds().has(general.id)) {
+-            this._notice = `${general.name} 已在名冊`;
++            this._notice = this._tr('ui.recruit.hall.notice_owned', '{0} 已在名冊', general.name);
+             return false;
+         }
+         if (!this._deps.spendGold(RECRUIT_GOLD_COST)) {
+-            this._notice = `黃金不足，招募 ${general.name} 需要 ${RECRUIT_GOLD_COST}`;
++            this._notice = this._tr('ui.recruit.hall.notice_no_gold', '黃金不足，招募 {0} 需要 {1}', general.name, String(RECRUIT_GOLD_COST));
+             return false;
+         }
+         await this._deps.recruit(general);
+-        this._notice = `${general.name} 加入麾下！`;
++        this._notice = this._tr('ui.recruit.hall.notice_joined', '{0} 加入麾下！', general.name);
+         return true;
+     }
+ 
+@@ -142,10 +150,10 @@ export class RecruitHallController {
+         const general = this._gallery.selected()?.general ?? null;
+         const has = !!general && owned.has(general.id);
+         const all = this._open();
+-        view.texts.goldLabel = `黃金 ${gold}　名將 ${all.length} 位（已招 ${all.filter((g) => owned.has(g.id)).length}）`;
++        view.texts.goldLabel = this._tr('ui.recruit.hall.gold_label', '黃金 {0}　名將 {1} 位（已招 {2}）', String(gold), String(all.length), String(all.filter((g) => owned.has(g.id)).length));
+         view.texts.detailName = general?.name ?? '';
+-        view.texts.detailMeta = general ? statLine(general) : '';
+-        view.texts.btnRecruitLabel = has ? '已在名冊' : `招募（${RECRUIT_GOLD_COST} 金）`;
++        view.texts.detailMeta = general ? statLine(general, (k, z, ...a) => this._tr(k, z, ...a)) : '';
++        view.texts.btnRecruitLabel = has ? this._tr('ui.recruit.hall.owned', '已在名冊') : this._tr('ui.recruit.hall.btn_recruit', '招募（{0} 金）', String(RECRUIT_GOLD_COST));
+         view.texts.noticeLabel = this._notice;
+         view.enabled.btnRecruit = !!general && !has && gold >= RECRUIT_GOLD_COST;
+         return view;
+diff --git a/assets/scripts/ui/core/RivalDiplomacyController.ts b/assets/scripts/ui/core/RivalDiplomacyController.ts
+index 91c6f0e5e0..b7bb1b8244 100644
+--- a/assets/scripts/ui/core/RivalDiplomacyController.ts
++++ b/assets/scripts/ui/core/RivalDiplomacyController.ts
+@@ -61,27 +61,29 @@ const UI_NATION_DEFS = NATION_DEFS.slice(0, RIVAL_NATION_SLOTS);
+ const UNKNOWN_SEASON = Number.NEGATIVE_INFINITY;
+ 
+ /** 結盟被擋時的文案（原 proposeAlliance 的文字沿用） */
+-function allianceBlockedMessage(reason: TreatyReason, name: string, relation: number): string {
++function allianceBlockedMessage(reason: TreatyReason, name: string, relation: number, tr: ZhTr): string {
+     const tuning = allianceTreatyTuning();
+     switch (reason) {
+-        case 'UNKNOWN_NATION': return `找不到勢力 ${name}`;
+-        case 'ALREADY_ALLIED': return `已與 ${name} 結盟`;
+-        case 'REFUSES_ALLIANCE': return `${name} 不與任何人結盟`;
+-        case 'FALLEN': return `${name} 已滅亡，無法結盟`;
+-        case 'AT_WAR': return `正與 ${name} 交戰，無法結盟`;
+-        case 'RELATION_TOO_LOW': return `邦交需達 ${tuning.allianceMinRelation} 才能結盟（目前 ${relation}）`;
+-        case 'ALLIANCE_FULL': return `盟友已滿 ${tuning.maxAllies} 個，無法再結盟`;
+-        case 'PROPOSAL_BLOCKED': return `${name} 近期不願再議結盟`;
+-        case 'REJOIN_BLOCKED': return `${name} 曾遭毀約，暫不願重新結盟`;
+-        case 'NOT_ALLIED': return `${name} 並未結盟`;
++        case 'UNKNOWN_NATION': return tr('ui.rival.alliance.unknown_nation', '找不到勢力 {0}', name);
++        case 'ALREADY_ALLIED': return tr('ui.rival.alliance.already_allied', '已與 {0} 結盟', name);
++        case 'REFUSES_ALLIANCE': return tr('ui.rival.alliance.refuses', '{0} 不與任何人結盟', name);
++        case 'FALLEN': return tr('ui.rival.alliance.fallen', '{0} 已滅亡，無法結盟', name);
++        case 'AT_WAR': return tr('ui.rival.alliance.at_war', '正與 {0} 交戰，無法結盟', name);
++        case 'RELATION_TOO_LOW': return tr('ui.rival.alliance.relation_low', '邦交需達 {0} 才能結盟（目前 {1}）', String(tuning.allianceMinRelation), String(relation));
++        case 'ALLIANCE_FULL': return tr('ui.rival.alliance.full', '盟友已滿 {0} 個，無法再結盟', String(tuning.maxAllies));
++        case 'PROPOSAL_BLOCKED': return tr('ui.rival.alliance.proposal_blocked', '{0} 近期不願再議結盟', name);
++        case 'REJOIN_BLOCKED': return tr('ui.rival.alliance.rejoin_blocked', '{0} 曾遭毀約，暫不願重新結盟', name);
++        case 'NOT_ALLIED': return tr('ui.rival.alliance.not_allied', '{0} 並未結盟', name);
+     }
+ }
+ 
+ export class RivalDiplomacyController {
+     private _index = 0;
+-    private _lines: string[] = ['選一個勢力，送禮拉近邦交、結盟，或直接出征。'];
++    private _lines: string[] = [];
+ 
+-    public constructor(private readonly _deps: RivalDiplomacyDeps) {}
++    public constructor(private readonly _deps: RivalDiplomacyDeps) {
++        this._lines = [this._tr('ui.rival.intro', '選一個勢力，送禮拉近邦交、結盟，或直接出征。')];
++    }
+ 
+     private readonly _tr: ZhTr = (key, zhTW, ...args) => this._deps.text ? this._deps.text(key, zhTW, ...args) : zhOnly(key, zhTW, ...args);
+ 
+@@ -97,7 +99,7 @@ export class RivalDiplomacyController {
+         const gold = this._deps.gold();
+         const result = sendGift(this._deps.world(), this.selectedId, gold);
+         if (result.ok && !this._deps.spendGold(result.goldSpent)) {
+-            this._lines = [`黃金不足（需要 ${GIFT_GOLD_COST}）`];
++            this._lines = [this._tr('ui.rival.gift.no_gold', '黃金不足（需要 {0}）', String(GIFT_GOLD_COST))];
+             return;
+         }
+         if (result.ok) await this._deps.setWorld(result.world);
+@@ -115,7 +117,7 @@ export class RivalDiplomacyController {
+             this._deps.random,
+         );
+         if (!result.ok) {
+-            this._lines = [allianceBlockedMessage(result.reason ?? 'UNKNOWN_NATION', name, world.nations.find((n) => n.id === id)?.relation ?? 0)];
++            this._lines = [allianceBlockedMessage(result.reason ?? 'UNKNOWN_NATION', name, world.nations.find((n) => n.id === id)?.relation ?? 0, this._tr)];
+             return;
+         }
+         if (result.accepted) {
+@@ -127,7 +129,7 @@ export class RivalDiplomacyController {
+         }
+         // 被拒：邦交不扣，但記下冷卻（proposalBlockedUntil）
+         await this._deps.setWorld(fromTreatyWorld(world, result.world));
+-        this._lines = [`${name} 婉拒結盟，${allianceTreatyTuning().refuseBlockSeasons} 季內不再提議`];
++        this._lines = [this._tr('ui.rival.alliance.refused', '{0} 婉拒結盟，{1} 季內不再提議', name, String(allianceTreatyTuning().refuseBlockSeasons))];
+     }
+ 
+     public async war(): Promise<void> {
+@@ -159,7 +161,7 @@ export class RivalDiplomacyController {
+         if (battle.goldReward > 0) this._deps.grantGold(battle.goldReward);
+         this._deps.recordBattle?.(squad, this.selectedId, battle);
+         await this._deps.setWorld(battle.world);
+-        this._lines = ['【出征結算】', ...battle.lines];
++        this._lines = [this._tr('ui.rival.campaign.header', '【出征結算】'), ...battle.lines];
+     }
+ 
+     /** 回覆目前顯示的他國提議 */
+@@ -182,17 +184,20 @@ export class RivalDiplomacyController {
+         UI_NATION_DEFS.forEach((def, i) => {
+             const state = world.nations.find((n) => n.id === def.id);
+             const tier = state ? RELATION_TIER_LABEL[relationTier(state)] : '';
+-            texts[`btnNation${i}Label`] = `${i === this._index ? '▶ ' : ''}${def.name}（${tier}）`;
++            texts[`btnNation${i}Label`] = this._tr('ui.rival.nation_btn', '{0}{1}（{2}）', i === this._index ? '▶ ' : '', def.name, tier);
+         });
+         const def = nationDef(this.selectedId)!;
+         const state = world.nations.find((n) => n.id === def.id)!;
+         const squad = this._deps.squad();
+         texts.nationDetail = [
+-            `${def.name}　君主：${this._deps.leaderName?.(def.leaderId) ?? def.leaderId}`,
+-            `邦交 ${state.relation}（${RELATION_TIER_LABEL[relationTier(state)]}）${state.atWar ? '　交戰中' : ''}${state.allied ? '　同盟' : ''}`,
+-            `兵力 ${state.troops}　領地 ${state.territories}`,
++            this._tr('ui.rival.detail.leader', '{0}　君主：{1}', def.name, this._deps.leaderName?.(def.leaderId) ?? def.leaderId),
++            this._tr('ui.rival.detail.relation', '邦交 {0}（{1}）{2}{3}',
++                String(state.relation), RELATION_TIER_LABEL[relationTier(state)],
++                state.atWar ? this._tr('ui.rival.detail.at_war', '　交戰中') : '',
++                state.allied ? this._tr('ui.rival.detail.allied', '　同盟') : ''),
++            this._tr('ui.rival.detail.troops_territory', '兵力 {0}　領地 {1}', String(state.troops), String(state.territories)),
+         ].join('\n');
+-        texts.goldLabel = `黃金 ${this._deps.gold()}　出征陣容：${squad.map((g) => g.name).join('、') || '無'}`;
++        texts.goldLabel = this._tr('ui.rival.gold_squad', '黃金 {0}　出征陣容：{1}', String(this._deps.gold()), squad.map((g) => g.name).join('、') || this._tr('ui.rival.squad_none', '無'));
+         texts.resultLabel = this._lines.join('\n');
+         enabled.btnGift = !state.atWar;
+         enabled.btnAlliance = !state.allied && !state.atWar;
+diff --git a/assets/scripts/ui/coreux/RecruitFlow.ts b/assets/scripts/ui/coreux/RecruitFlow.ts
+index fc1f09a5cf..83d09c72b5 100644
+--- a/assets/scripts/ui/coreux/RecruitFlow.ts
++++ b/assets/scripts/ui/coreux/RecruitFlow.ts
+@@ -12,6 +12,7 @@ import type { UxInsets } from './UxDraw';
+ import { LineRotator, passerbyLine, passerbyNoAreaLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import type { UxLookup } from './UxText';
++import { zhTrOf } from '../../shared/ZhTr';
+ 
+ export interface RecruitFlowHost extends RecruitHallDeps {
+     officer: () => { tier: number; exp: number };
+@@ -43,7 +44,7 @@ export class RecruitFlow {
+ 
+     constructor(private readonly _host: RecruitFlowHost) {
+         this._t = recruitText(_host.lookup);
+-        this._hall = new RecruitHallController(_host);
++        this._hall = new RecruitHallController({ ..._host, text: zhTrOf(_host.lookup) });
+     }
+ 
+     public draw(width: number, height: number, insets?: UxInsets): UxScreen {
+diff --git a/i18n-requests/PROG-hardcoded-pages-1229a.json b/i18n-requests/PROG-hardcoded-pages-1229a.json
+new file mode 100644
+index 0000000000..ceaaa335f5
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-pages-1229a.json
+@@ -0,0 +1,257 @@
++{
++  "task": "PROG-hardcoded-pages-1229a",
++  "requests": [
++    {
++      "key": "ui.recruit.hall.intro",
++      "zhTW": "每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。",
++      "screen": "recruit_hall",
++      "maxWidth": 45.5,
++      "note": "招賢館底部提示；{0}＝招募所需黃金（3000）。語氣平實，說明招募後立即可用。"
++    },
++    {
++      "key": "ui.recruit.hall.stat_line",
++      "zhTW": "武{0} 智{1} 統{2} 政{3} 魅{4}",
++      "screen": "recruit_hall",
++      "maxWidth": 19.0,
++      "note": "名將詳情列的五維數值；武＝武力、智＝智謀、統＝統率、政＝政務、魅＝魅力，各字為縮寫標籤，{0}–{4} 為數值。"
++    },
++    {
++      "key": "ui.recruit.hall.owned",
++      "zhTW": "已在名冊",
++      "screen": "recruit_hall",
++      "maxWidth": 8,
++      "note": "名將已在名冊中的狀態字，用於格子副標、按鈕與提示。"
++    },
++    {
++      "key": "ui.recruit.hall.cost_short",
++      "zhTW": "{0} 金",
++      "screen": "recruit_hall",
++      "maxWidth": 5.5,
++      "note": "名將格子副標，只顯示招募所需黃金；{0}＝金額（3000）。"
++    },
++    {
++      "key": "ui.recruit.hall.notice_held",
++      "zhTW": "{0} 正被關押，不能招募",
++      "screen": "recruit_hall",
++      "maxWidth": 24.0,
++      "note": "招募被擋時的提示；{0}＝武將名。武將被關押中，不能招募。"
++    },
++    {
++      "key": "ui.recruit.hall.notice_owned",
++      "zhTW": "{0} 已在名冊",
++      "screen": "recruit_hall",
++      "maxWidth": 15.5,
++      "note": "招募被擋時的提示（已在名冊）；{0}＝武將名。"
++    },
++    {
++      "key": "ui.recruit.hall.notice_no_gold",
++      "zhTW": "黃金不足，招募 {0} 需要 {1}",
++      "screen": "recruit_hall",
++      "maxWidth": 23.5,
++      "note": "黃金不夠時的提示；{0}＝武將名，{1}＝所需黃金（3000）。"
++    },
++    {
++      "key": "ui.recruit.hall.notice_joined",
++      "zhTW": "{0} 加入麾下！",
++      "screen": "recruit_hall",
++      "maxWidth": 12.5,
++      "note": "招募成功的提示；{0}＝武將名。語氣鼓舞。"
++    },
++    {
++      "key": "ui.recruit.hall.gold_label",
++      "zhTW": "黃金 {0}　名將 {1} 位（已招 {2}）",
++      "screen": "recruit_hall",
++      "maxWidth": 20.0,
++      "note": "招賢館上方計數列；{0}＝持有黃金，{1}＝可招名將總數，{2}＝已招募數。"
++    },
++    {
++      "key": "ui.recruit.hall.btn_recruit",
++      "zhTW": "招募（{0} 金）",
++      "screen": "recruit_hall",
++      "maxWidth": 10.5,
++      "note": "招募按鈕文字；{0}＝所需黃金（3000）。按鈕要短。"
++    },
++    {
++      "key": "ui.rival.intro",
++      "zhTW": "選一個勢力，送禮拉近邦交、結盟，或直接出征。",
++      "screen": "rival_diplomacy",
++      "maxWidth": 46.0,
++      "note": "外交畫面一開始的提示，請平實說明可做的四件事（送禮、結盟、出征；宣戰另有按鈕）。"
++    },
++    {
++      "key": "ui.rival.gift.no_gold",
++      "zhTW": "黃金不足（需要 {0}）",
++      "screen": "rival_diplomacy",
++      "maxWidth": 15.5,
++      "note": "送禮失敗提示；{0}＝送禮所需黃金。"
++    },
++    {
++      "key": "ui.rival.alliance.refused",
++      "zhTW": "{0} 婉拒結盟，{1} 季內不再提議",
++      "screen": "rival_diplomacy",
++      "maxWidth": 35.0,
++      "note": "對方拒絕結盟後的提示；{0}＝勢力名，{1}＝冷卻季數。"
++    },
++    {
++      "key": "ui.rival.alliance.unknown_nation",
++      "zhTW": "找不到勢力 {0}",
++      "screen": "rival_diplomacy",
++      "maxWidth": 14.0,
++      "note": "結盟失敗：查無此勢力；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.already_allied",
++      "zhTW": "已與 {0} 結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 15.5,
++      "note": "結盟失敗：已是盟友；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.refuses",
++      "zhTW": "{0} 不與任何人結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 16.5,
++      "note": "結盟失敗：該勢力不結盟；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.fallen",
++      "zhTW": "{0} 已滅亡，無法結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 18.5,
++      "note": "結盟失敗：勢力已滅亡；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.at_war",
++      "zhTW": "正與 {0} 交戰，無法結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 17.5,
++      "note": "結盟失敗：交戰中；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.relation_low",
++      "zhTW": "邦交需達 {0} 才能結盟（目前 {1}）",
++      "screen": "rival_diplomacy",
++      "maxWidth": 21.5,
++      "note": "結盟失敗：邦交不足；{0}＝需要的邦交值，{1}＝目前邦交值。"
++    },
++    {
++      "key": "ui.rival.alliance.full",
++      "zhTW": "盟友已滿 {0} 個，無法再結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 25.0,
++      "note": "結盟失敗：盟友數已達上限；{0}＝上限個數。"
++    },
++    {
++      "key": "ui.rival.alliance.proposal_blocked",
++      "zhTW": "{0} 近期不願再議結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 25.5,
++      "note": "結盟失敗：近期拒絕過，冷卻中；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.rejoin_blocked",
++      "zhTW": "{0} 曾遭毀約，暫不願重新結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 29.0,
++      "note": "結盟失敗：曾被毀約，暫不願再結盟；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.alliance.not_allied",
++      "zhTW": "{0} 並未結盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 14.5,
++      "note": "解除或查詢時該勢力並非盟友；{0}＝勢力名。"
++    },
++    {
++      "key": "ui.rival.campaign.header",
++      "zhTW": "【出征結算】",
++      "screen": "rival_diplomacy",
++      "maxWidth": 10.5,
++      "note": "出征結算區塊的標題，置於戰果列表之前。"
++    },
++    {
++      "key": "ui.rival.nation_btn",
++      "zhTW": "{0}{1}（{2}）",
++      "screen": "rival_diplomacy",
++      "maxWidth": 7,
++      "note": "左側勢力按鈕；{0}＝選取標記（▶ 或空白），{1}＝勢力名，{2}＝邦交階級。"
++    },
++    {
++      "key": "ui.rival.detail.leader",
++      "zhTW": "{0}　君主：{1}",
++      "screen": "rival_diplomacy",
++      "maxWidth": 9.0,
++      "note": "勢力詳情第一行；{0}＝勢力名，{1}＝君主名。"
++    },
++    {
++      "key": "ui.rival.detail.relation",
++      "zhTW": "邦交 {0}（{1}）{2}{3}",
++      "screen": "rival_diplomacy",
++      "maxWidth": 12.0,
++      "note": "勢力詳情第二行；{0}＝邦交數值，{1}＝邦交階級，{2}＝交戰中標示（可為空），{3}＝同盟標示（可為空）。"
++    },
++    {
++      "key": "ui.rival.detail.at_war",
++      "zhTW": "　交戰中",
++      "screen": "rival_diplomacy",
++      "maxWidth": 6.5,
++      "note": "勢力詳情的交戰中標示，接在邦交後面；開頭全形空白為版面間距。"
++    },
++    {
++      "key": "ui.rival.detail.allied",
++      "zhTW": "　同盟",
++      "screen": "rival_diplomacy",
++      "maxWidth": 6.5,
++      "note": "勢力詳情的同盟標示，接在邦交後面；開頭全形空白為版面間距。"
++    },
++    {
++      "key": "ui.rival.detail.troops_territory",
++      "zhTW": "兵力 {0}　領地 {1}",
++      "screen": "rival_diplomacy",
++      "maxWidth": 15.0,
++      "note": "勢力詳情第三行；{0}＝兵力，{1}＝領地數。"
++    },
++    {
++      "key": "ui.rival.gold_squad",
++      "zhTW": "黃金 {0}　出征陣容：{1}",
++      "screen": "rival_diplomacy",
++      "maxWidth": 16.0,
++      "note": "外交畫面的資源列；{0}＝持有黃金，{1}＝出征武將名單（以頓號相接）。"
++    },
++    {
++      "key": "ui.rival.squad_none",
++      "zhTW": "無",
++      "screen": "rival_diplomacy",
++      "maxWidth": 4.0,
++      "note": "出征陣容沒有人時的文字，接在「出征陣容：」之後。"
++    },
++    {
++      "key": "ui.general.basics.lifespan_over",
++      "zhTW": "壽命 · 已超過天年",
++      "screen": "general_detail",
++      "maxWidth": 16.0,
++      "note": "武將詳情基本資料：壽命欄位標題，武將已超過天年時顯示。"
++    },
++    {
++      "key": "ui.general.basics.lifespan_title",
++      "zhTW": "壽命",
++      "screen": "general_detail",
++      "maxWidth": 6,
++      "note": "武將詳情基本資料：壽命欄位的標題（與「天命值：」數值列不同，勿混用）。"
++    },
++    {
++      "key": "ui.general.basics.vitality_title",
++      "zhTW": "精力",
++      "screen": "general_detail",
++      "maxWidth": 6,
++      "note": "武將詳情基本資料：精力欄位的標題（無精力數值時的標題）。"
++    },
++    {
++      "key": "ui.general.overview.stat.luk",
++      "zhTW": "運",
++      "screen": "general_detail",
++      "maxWidth": 3.5,
++      "note": "武將詳情總覽的核心五維標籤，單字縮寫：運＝運勢。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-pages-1229a.translations.json b/i18n-requests/PROG-hardcoded-pages-1229a.translations.json
+new file mode 100644
+index 0000000000..f1fba6ef08
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-pages-1229a.translations.json
+@@ -0,0 +1,120 @@
++{
++  "task": "PROG-hardcoded-pages-1229a",
++  "note": "Translator-ready zh-CN/en/ja texts for PROG-hardcoded-pages-1229a.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.recruit.hall.intro": "每位 {0} 黄金，招募后直接进名册，可出征、结缘、上阵。",
++      "ui.recruit.hall.stat_line": "武{0} 智{1} 统{2} 政{3} 魅{4}",
++      "ui.recruit.hall.owned": "已在名册",
++      "ui.recruit.hall.cost_short": "{0} 金",
++      "ui.recruit.hall.notice_held": "{0} 正被关押，不能招募",
++      "ui.recruit.hall.notice_owned": "{0} 已在名册",
++      "ui.recruit.hall.notice_no_gold": "黄金不足，招募 {0} 需要 {1}",
++      "ui.recruit.hall.notice_joined": "{0} 加入麾下！",
++      "ui.recruit.hall.gold_label": "黄金 {0}　名将 {1} 位（已招 {2}）",
++      "ui.recruit.hall.btn_recruit": "招募（{0} 金）",
++      "ui.rival.intro": "选一个势力，送礼拉近邦交、结盟，或直接出征。",
++      "ui.rival.gift.no_gold": "黄金不足（需要 {0}）",
++      "ui.rival.alliance.refused": "{0} 婉拒结盟，{1} 季内不再提议",
++      "ui.rival.alliance.unknown_nation": "找不到势力 {0}",
++      "ui.rival.alliance.already_allied": "已与 {0} 结盟",
++      "ui.rival.alliance.refuses": "{0} 不与任何人结盟",
++      "ui.rival.alliance.fallen": "{0} 已灭亡，无法结盟",
++      "ui.rival.alliance.at_war": "正与 {0} 交战，无法结盟",
++      "ui.rival.alliance.relation_low": "邦交需达 {0} 才能结盟（目前 {1}）",
++      "ui.rival.alliance.full": "盟友已满 {0} 个，无法再结盟",
++      "ui.rival.alliance.proposal_blocked": "{0} 近期不愿再议结盟",
++      "ui.rival.alliance.rejoin_blocked": "{0} 曾遭毁约，暂不愿重新结盟",
++      "ui.rival.alliance.not_allied": "{0} 并未结盟",
++      "ui.rival.campaign.header": "【出征结算】",
++      "ui.rival.nation_btn": "{0}{1}（{2}）",
++      "ui.rival.detail.leader": "{0}　君主：{1}",
++      "ui.rival.detail.relation": "邦交 {0}（{1}）{2}{3}",
++      "ui.rival.detail.at_war": "　交战中",
++      "ui.rival.detail.allied": "　同盟",
++      "ui.rival.detail.troops_territory": "兵力 {0}　领地 {1}",
++      "ui.rival.gold_squad": "黄金 {0}　出征阵容：{1}",
++      "ui.rival.squad_none": "无",
++      "ui.general.basics.lifespan_over": "寿命 · 已超过天年",
++      "ui.general.overview.stat.luk": "运",
++      "ui.general.basics.lifespan_title": "寿命",
++      "ui.general.basics.vitality_title": "精力"
++    },
++    "en": {
++      "ui.recruit.hall.intro": "Each costs {0} gold. Recruits join your roster at once, ready to deploy, bond and fight.",
++      "ui.recruit.hall.stat_line": "STR {0} INT {1} LDR {2} ADM {3} CHA {4}",
++      "ui.recruit.hall.owned": "On roster",
++      "ui.recruit.hall.cost_short": "{0} gold",
++      "ui.recruit.hall.notice_held": "{0} is held in prison and cannot be recruited",
++      "ui.recruit.hall.notice_owned": "{0} is already on the roster",
++      "ui.recruit.hall.notice_no_gold": "Not enough gold. Recruiting {0} costs {1}",
++      "ui.recruit.hall.notice_joined": "{0} joins your banner!",
++      "ui.recruit.hall.gold_label": "Gold {0}   Generals {1} (recruited {2})",
++      "ui.recruit.hall.btn_recruit": "Recruit ({0} gold)",
++      "ui.rival.intro": "Pick a faction. Send gifts to improve relations, form an alliance, or march out at once.",
++      "ui.rival.gift.no_gold": "Not enough gold (need {0})",
++      "ui.rival.alliance.refused": "{0} declines the alliance and will not propose again for {1} seasons",
++      "ui.rival.alliance.unknown_nation": "Faction {0} not found",
++      "ui.rival.alliance.already_allied": "Already allied with {0}",
++      "ui.rival.alliance.refuses": "{0} does not ally with anyone",
++      "ui.rival.alliance.fallen": "{0} has fallen and cannot ally",
++      "ui.rival.alliance.at_war": "At war with {0}, cannot ally",
++      "ui.rival.alliance.relation_low": "Need relation {0} to ally (currently {1})",
++      "ui.rival.alliance.full": "Allies are full ({0}), cannot ally more",
++      "ui.rival.alliance.proposal_blocked": "{0} does not want to discuss an alliance for now",
++      "ui.rival.alliance.rejoin_blocked": "{0} was betrayed before and will not ally again for now",
++      "ui.rival.alliance.not_allied": "{0} is not allied with you",
++      "ui.rival.campaign.header": "[Campaign Result]",
++      "ui.rival.nation_btn": "{0}{1} ({2})",
++      "ui.rival.detail.leader": "{0}   Ruler: {1}",
++      "ui.rival.detail.relation": "Relation {0} ({1}){2}{3}",
++      "ui.rival.detail.at_war": "   At war",
++      "ui.rival.detail.allied": "   Allied",
++      "ui.rival.detail.troops_territory": "Troops {0}   Territories {1}",
++      "ui.rival.gold_squad": "Gold {0}   Campaign squad: {1}",
++      "ui.rival.squad_none": "none",
++      "ui.general.basics.lifespan_over": "Lifespan · past natural age",
++      "ui.general.overview.stat.luk": "LCK",
++      "ui.general.basics.lifespan_title": "Lifespan",
++      "ui.general.basics.vitality_title": "Vitality"
++    },
++    "ja": {
++      "ui.recruit.hall.intro": "1人 {0} 黄金。招募後すぐ名簿に加わり、出陣・結縁・配置ができます。",
++      "ui.recruit.hall.stat_line": "武{0} 智{1} 統{2} 政{3} 魅{4}",
++      "ui.recruit.hall.owned": "名簿登録済み",
++      "ui.recruit.hall.cost_short": "{0} 金",
++      "ui.recruit.hall.notice_held": "{0} は投獄中のため招募できません",
++      "ui.recruit.hall.notice_owned": "{0} はすでに名簿にいます",
++      "ui.recruit.hall.notice_no_gold": "黄金が足りません。{0} の招募には {1} 必要です",
++      "ui.recruit.hall.notice_joined": "{0} が配下に加わった！",
++      "ui.recruit.hall.gold_label": "黄金 {0}　名将 {1} 人（招募済み {2}）",
++      "ui.recruit.hall.btn_recruit": "招募（{0} 金）",
++      "ui.rival.intro": "勢力を選び、贈り物で関係を深めるか、同盟を結ぶか、そのまま出陣してください。",
++      "ui.rival.gift.no_gold": "黄金が足りません（必要 {0}）",
++      "ui.rival.alliance.refused": "{0} は同盟を断った。{1} 季の間は再提案しない",
++      "ui.rival.alliance.unknown_nation": "勢力 {0} が見つかりません",
++      "ui.rival.alliance.already_allied": "{0} とはすでに同盟しています",
++      "ui.rival.alliance.refuses": "{0} はどの勢力とも同盟しません",
++      "ui.rival.alliance.fallen": "{0} は滅亡しており、同盟できません",
++      "ui.rival.alliance.at_war": "{0} と交戦中のため同盟できません",
++      "ui.rival.alliance.relation_low": "同盟には関係 {0} が必要です（現在 {1}）",
++      "ui.rival.alliance.full": "同盟数が上限 {0} に達しているため追加できません",
++      "ui.rival.alliance.proposal_blocked": "{0} は近頃、同盟の話し合いを望んでいません",
++      "ui.rival.alliance.rejoin_blocked": "{0} は過去に破約されたため、今は再同盟を望みません",
++      "ui.rival.alliance.not_allied": "{0} とは同盟していません",
++      "ui.rival.campaign.header": "【出陣結果】",
++      "ui.rival.nation_btn": "{0}{1}（{2}）",
++      "ui.rival.detail.leader": "{0}　君主：{1}",
++      "ui.rival.detail.relation": "関係 {0}（{1}）{2}{3}",
++      "ui.rival.detail.at_war": "　交戦中",
++      "ui.rival.detail.allied": "　同盟",
++      "ui.rival.detail.troops_territory": "兵力 {0}　領地 {1}",
++      "ui.rival.gold_squad": "黄金 {0}　出陣編成：{1}",
++      "ui.rival.squad_none": "なし",
++      "ui.general.basics.lifespan_over": "寿命 · 天命超過",
++      "ui.general.overview.stat.luk": "運",
++      "ui.general.basics.lifespan_title": "寿命",
++      "ui.general.basics.vitality_title": "精力"
++    }
++  }
++}
