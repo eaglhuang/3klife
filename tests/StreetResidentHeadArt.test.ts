@@ -46,9 +46,18 @@ export function createStreetResidentHeadArtSuite(): TestSuite {
     });
 
     suite.test('女性街坊用女性大頭，台詞職業不變', () => {
-        for (const id of ['npc_03', 'npc_09', 'npc_12', 'npc_21', 'npc_28', 'npc_32', 'npc_38']) {
+        for (const id of ['npc_21', 'npc_28', 'npc_32', 'npc_38']) {
             assert.isTrue(residentHeadPath(id)?.indexOf('npc_qheads/teahouse_owner') >= 0, id);
             assert.equals('street_vendor', residentOccupation(id));
+        }
+    });
+
+    suite.test('石大嫂、林嫂、許婆各用專屬大頭，不重複、圖檔存在', () => {
+        const want: [string, string][] = [['npc_12', 'vendor_auntie'], ['npc_03', 'laundry_woman'], ['npc_09', 'old_granny']];
+        for (const [id, name] of want) {
+            assert.equals(`life/street/npc_qheads/${name}/texture`, residentHeadPath(id));
+            assert.equals('street_vendor', residentOccupation(id));
+            assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets', 'resources', 'life', 'street', 'npc_qheads', `${name}.png.meta`)), name);
         }
     });
 

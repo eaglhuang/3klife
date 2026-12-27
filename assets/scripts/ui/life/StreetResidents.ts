@@ -25,6 +25,13 @@ const OFFICIAL_AVATAR_IDS: readonly string[] = ['npc_01', 'npc_02'];
 /** 女性街坊：頭像借女性大頭（茶館老闆娘）；台詞職業不變 */
 const FEMALE_IDS: readonly string[] = ['npc_03', 'npc_09', 'npc_12', 'npc_21', 'npc_28', 'npc_32', 'npc_38'];
 
+/** 有專屬大頭的女性街坊：石大嫂（攤販大嬸）、林嫂（洗衣娘）、許婆（老婆婆） */
+const OWN_QHEAD_BY_ID: Readonly<Record<string, string>> = {
+    npc_12: 'vendor_auntie',
+    npc_03: 'laundry_woman',
+    npc_09: 'old_granny',
+};
+
 export function residentOccupation(id: string): string {
     return OCCUPATION_BY_ID[id] ?? 'street_vendor';
 }
@@ -32,6 +39,7 @@ export function residentOccupation(id: string): string {
 /** 街坊的頭像素材路徑（LifeProtoScene 用）：陳伯、阿米走正式頭像，其他沿用職業大頭；沒有就回 null。 */
 export function residentHeadPath(id: string): string | null {
     if (OFFICIAL_AVATAR_IDS.indexOf(id) >= 0) return `${generalArtCandidates(id, 'avatar')[0]}/texture`;
+    if (OWN_QHEAD_BY_ID[id]) return `life/street/npc_qheads/${OWN_QHEAD_BY_ID[id]}/texture`;
     return passerbyQHeadPath(FEMALE_IDS.indexOf(id) >= 0 ? 'teahouse_keeper' : residentOccupation(id));
 }
 
