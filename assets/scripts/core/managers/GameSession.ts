@@ -403,7 +403,8 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
 import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
 import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
-import { lordDefenseFoodLoss, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
+import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
+import { newLordAttackLogInputs } from '../world/LordAttackNotice';
 import { isYearEndDefenseDue } from '../systems/YearEndDefense';
 import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
 import { buildEraResetEvent } from '../systems/EraReset';
@@ -6535,14 +6536,19 @@ export class GameSession implements AcademyRecordPort {
         if (this.recordLordWorldDefense(battle.warId, won, attackerLoss, lostTroops, true).length === 0) return null;
         const foodLost = won ? 0 : lordDefenseFoodLoss(this._military.food, battle.foodLossRatio, battle.foodLossMax);
         if (foodLost > 0) this._military = { ...this._military, food: this._military.food - foodLost };
+        // 日誌一行：沿用結算畫面的守城句（軍糧數字＝實際扣的）
+        this._pushWorldEvents([{ season: this._clock.state.totalSeasonsElapsed, kind: won ? 'victory' : 'defeat', source: 'ai', nationId: war.attackerId, message: lordDefenseLines({ won, foodLost })[0] ?? '', playerWon: won }]);
         return { won, foodLost };
     }
 
     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
     private _tickWorldLords(world: RivalWorld): RivalWorld {
+        const warsBefore = this._worldSave.worldWars ?? [];
         const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
+        // 日誌一行：本季新來攻玩家城的諸侯
+        this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
         this._announceLordFalls(world, out.world);
         this._lordWorldEvents = out.events;
         return out.world;

@@ -138,6 +138,11 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
+import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
+import type { SeenStorage } from '../../core/world/WarShowSeen';
+
+const lordAttackMemory = new Map<string, string>();
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { installSavePausedHint } from '../components/SavePausedHint';
 import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
@@ -2337,6 +2342,8 @@ export class LobbyScene extends Component {
     private _lordWarPrep: string | null = null;
     /** 玩家這次選了「先不理」的戰事：本次大廳不再問 */
     private _lordWarSkipped: string | null = null;
+    /** 目前開著的守城提示窗（換季提示用來判斷還開不開著） */
+    private _lordDefenseModal: Node | null = null;
 
     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
     private _quickOffer: QuickSortieRequest | null = null;
@@ -9692,20 +9699,45 @@ export class LobbyScene extends Component {
     }
 
     /** 有諸侯打到城下：出戰前問要不要迎戰。不理就照原本出征，戰事到期對方自己收兵。回 true 表示已開窗 */
-    private _askLordDefense(): boolean {
+    private _askLordDefense(onLater?: () => void): boolean {
         const war = services().session.pendingLordDefense();
         if (!war || war.warId === this._lordWarSkipped || this._defenseEncounters.length === 0) return false;
         const i18n = services().i18n;
-        showConfirmModal(this.node, {
+        this._lordDefenseModal = showConfirmModal(this.node, {
             key: 'lordwar.defense',
             title: i18n.tr('battle.lordwar.title', '{0}圍城', war.nationName),
             body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
             buttons: [
                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
-                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; this._chooseSortieMode(); } },
+                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; if (onLater) onLater(); else this._chooseSortieMode(); } },
             ],
         });
         return true;
+    }
+
+    /** 換季提示：這一季還沒跳過、而且有待守的諸侯來攻（同一套守城窗，先不理只記本次大廳不再問） */
+    private _lordAttackDue(): boolean {
+        const session = services().session;
+        if (!this._lordDefenseDue()) return false;
+        return !lordAttackNoticeSeen(this._lordAttackStore(), session.clanUuid, session.gameTime.totalSeasonsElapsed);
+    }
+
+    /** 守城窗是否還該問（不管是換季提示或出征前的問）：有待守戰事、沒選過先不理、有守城關卡 */
+    private _lordDefenseDue(): boolean {
+        const war = services().session.pendingLordDefense();
+        return !!war && war.warId !== this._lordWarSkipped && this._defenseEncounters.length > 0;
+    }
+
+    /** 來攻提示的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同 WorldWarShowLayer） */
+    private _lordAttackStore(): SeenStorage {
+        return defaultKeyValueStore() ?? { getItem: (k) => lordAttackMemory.get(k) ?? null, setItem: (k, v) => { lordAttackMemory.set(k, v); } };
+    }
+
+    /** 換季提示開窗：先記下這一季已跳過，再用守城窗；先不理後接回自動跳窗佇列 */
+    private _openLordAttackNotice(): void {
+        const session = services().session;
+        markLordAttackNoticeSeen(this._lordAttackStore(), session.clanUuid, session.gameTime.totalSeasonsElapsed);
+        this._askLordDefense(() => this._pumpAutoPopups());
     }
 
     /** 沿用年終守城的關卡、守軍編法與編制流程，敵將換成宣戰的諸侯 */
@@ -9844,6 +9876,13 @@ export class LobbyScene extends Component {
         let growing = false;
         const reportHost = (): Node | null => this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName('YearReportHost') ?? null;
         const steps: AutoPopupStep[] = [
+            {
+                // 諸侯來攻玩家城：守城提示（同季一次），排在一般訊息前面
+                id: 'lordAttack', decision: true, expires: true,
+                pending: () => this._lordAttackDue(),
+                open: () => this._openLordAttackNotice(),
+                isOpen: () => this._lordDefenseModal?.isValid === true && this._lordDefenseModal.active,
+            },
             {
                 // 年度總結 → 年終典禮（名門榜、回顧）是同一個流程，只算一個窗
                 id: 'yearEnd', decision: true, expires: true,
