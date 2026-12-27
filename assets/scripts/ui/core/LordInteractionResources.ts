@@ -7,9 +7,9 @@ import type { PlayerDelta } from './LordInteractionController';
 /** 玩家資源的寫入口（由場景接上錢包與 GameSession）。 */
 export interface PlayerResourcePort {
     goldOwned(): number;
-    grantGold(amount: number): void;
+    grantGold(amount: number): unknown;
     /** 扣款（場景端走 api.cmd 的 wallet.spend，非同步；不夠時由指令端拒絕）。 */
-    spendGold(amount: number): void;
+    spendGold(amount: number): unknown;
     adjustFood(delta: number): void;
 }
 
@@ -36,4 +36,23 @@ export function applyNationDeltaToWorld(world: RivalWorld, factionId: string, st
         ...world,
         nations: world.nations.map((n) => (n.id === factionId ? { ...n, relation: clampRelation(n.relation + delta) } : n)),
     };
+}
+
+/**
+ * 同一次選擇的黃金、糧草、邦交寫在同一筆存檔：黃金走非同步指令，扣完才放行。
+ * 邦交寫回是呼叫端緊接著同步做的，放行排在微任務之後，一併涵蓋。
+ */
+export function applyPlayerDeltaHeld(delta: PlayerDelta, port: PlayerResourcePort, hold?: () => () => Promise<void>): void {
+    const release = hold?.();
+    const waiting: unknown[] = [];
+    try {
+        applyPlayerDeltaTo(delta, {
+            goldOwned: () => port.goldOwned(),
+            grantGold: (amount) => waiting.push(port.grantGold(amount)),
+            spendGold: (amount) => waiting.push(port.spendGold(amount)),
+            adjustFood: (food) => port.adjustFood(food),
+        });
+    } finally {
+        void Promise.all(waiting).finally(() => release?.());
+    }
 }

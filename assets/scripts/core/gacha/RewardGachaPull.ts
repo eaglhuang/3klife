@@ -8,6 +8,7 @@
  *
  * 舊路徑（LocalGachaService）仍在，由旗標決定走哪一條；兩條路徑回給畫面的結果型別相同（LocalGachaResultEntry）。
  */
+import { withSavesHeld } from '../systems/SavesHeld';
 import type { RewardGrantResult, RewardPityView, RewardPoolsResult, RewardPoolView, RewardTallyView } from '../../shared/api/ApiCommands';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -45,6 +46,8 @@ export interface RewardGachaHost {
     /** 教官池：以物品 id 或卡號查支援卡（效果 supportCard 的結果）；沒有教官池的宿主可省略 */
     resolveSupportCard?(itemId: string): SupportCardV1 | null;
     /** 抽卡成功後（扣款、入冊都完成）：寫抽卡紀錄、存檔 */
+    /** 抽、扣款、入帳寫在同一筆存檔 */
+    holdActionSaves?(): () => Promise<void>;
     afterPull?(info: { poolId: string; currency: string; cost: number; results: LocalGachaResultEntry[]; added: GeneralConfig[]; duplicates: GeneralConfig[] }): void;
 }
 
@@ -210,6 +213,11 @@ export class RewardGachaPort {
     }
 
     public async pull(args: RewardGachaPullArgs): Promise<RewardGachaPullOutcome> {
+        // 抽到扣款中間關掉不可變成白抽：整段壓住存檔
+        return withSavesHeld(this._host, () => this._pull(args));
+    }
+
+    private async _pull(args: RewardGachaPullArgs): Promise<RewardGachaPullOutcome> {
         const rewardPoolId = this.rewardPoolOf(args.poolId, args.currency);
         if (!rewardPoolId) throw new Error(`轉蛋池 ${args.poolId} 沒有對應的獎池`);
         const bal = await this._api.query<Record<string, number>>('wallet.balance', { currency: args.currency });

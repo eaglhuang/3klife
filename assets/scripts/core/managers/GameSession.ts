@@ -5182,6 +5182,11 @@ export class GameSession implements AcademyRecordPort {
     public rewardAuthority(): RewardAuthority {
         return {
             meta: () => this._rewardMeta,
+            holdActionSaves: () => {
+                const release = this.holdActionSaves();
+                // 放行會走 save.full 指令，不能在指令裡等它（會互等）
+                return async () => { void release().catch((error) => console.warn('[GameSession] reward save failed', error)); };
+            },
             // Claim keys are committed after the wallet/item writes saved, so save once more
             // (not awaited: this runs inside a queued command).
             setMeta: (meta) => {
@@ -9931,6 +9936,11 @@ export class GameSession implements AcademyRecordPort {
 
     /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩走呼叫端給的錢包埠（wallet.* 命令）；銀兩不夠時整件不生效。 */
     public async settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
+        // 銀兩和好感寫在同一筆
+        return withSavesHeld(this, () => this._settleLifeEncounter(outcome, silver));
+    }
+
+    private async _settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
         const result = await settleEncounterOutcome(outcome, {
             addFriendship: (generalId, delta, reason) => { FriendshipService.getInstance().add(generalId, delta, reason); },
             ...silver,
@@ -10709,6 +10719,11 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private async _buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
+        // 付款、入庫、下架寫在同一筆，否則掛單還在可以再買再扣
+        return withSavesHeld(this, () => this._settleMarketBuy(listingId));
+    }
+
+    private async _settleMarketBuy(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
         const api = this._itemApi;
         if (!api) return { ok: false, reason: 'no-api' };
         const season = this._clock.state.totalSeasonsElapsed;

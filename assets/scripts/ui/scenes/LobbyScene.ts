@@ -532,7 +532,7 @@ import { settleEpiphanyOffer } from '../core/PrisonerEpiphanyAsk';
 import { LordInteractionHost } from '../components/LordInteractionHost';
 import { lordVisitStoreOf } from '../core/LordVisitStore';
 import { LordLineService } from '../../core/dialogue/LordLineService';
-import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
+import { applyPlayerDeltaHeld, applyNationDeltaToWorld } from '../core/LordInteractionResources';
 import { lordProfileOf } from '../core/LordPersonality';
 import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle';
 import { SolidBackground } from '../components/SolidBackground';
@@ -4462,12 +4462,12 @@ export class LobbyScene extends Component {
             nameOf: (id) => nationDef(id)?.name ?? id,
             profileOf: (nationId) => lordProfileOf(nationId, nationDef(nationId)?.name ?? nationId),
             t: (key) => services().i18n.t(key),
-            applyPlayerDelta: (delta) => applyPlayerDeltaTo(delta, {
+            applyPlayerDelta: (delta) => applyPlayerDeltaHeld(delta, {
                 goldOwned: () => gacha.getCurrencyAmount('gold'),
-                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
-                spendGold: (amount) => { void services().api.cmd('wallet.spend', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }); },
+                grantGold: (amount) => services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }),
+                spendGold: (amount) => services().api.cmd('wallet.spend', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }),
                 adjustFood: (delta) => { services().session.adjustFood(delta); },
-            }),
+            }, () => services().session.holdActionSaves()),
             applyNationDelta: (factionId, stat, delta) => {
                 const session = services().session;
                 const next = applyNationDeltaToWorld(session.rivals, factionId, stat, delta);
@@ -12471,6 +12471,7 @@ export class LobbyScene extends Component {
                 this._gachaRewardPort = new RewardGachaPort(loader.api, legacyPoolIdsOf(raw), {
                     resolveGeneral: (id) => this._cloneGeneralById(id),
                     resolveSupportCard: (id) => findSupportCard(loader.supportCardsConfig(), id),
+                    holdActionSaves: () => loader.session.holdActionSaves(),
                     afterPull: (info) => {
                         this._localGachaService.recordExternalPull(info.poolId, info.currency as 'gems' | 'bronze', info.cost, info.results);
                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });

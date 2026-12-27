@@ -34,6 +34,8 @@ import { MAKEUP_REF_PREFIX, MAKEUP_TRACE_PREFIX } from '../../systems/LoginMakeu
 export interface RewardAuthority {
     meta(): RewardMeta;
     setMeta(meta: RewardMeta): void;
+    /** 入帳到記下發放紀錄之間壓住存檔；放行不可等待（人在指令佇列裡） */
+    holdActionSaves?(): () => Promise<void>;
 }
 
 /** 效果套用的結果：實際入帳量、溢出、增量與事件、撤銷函式 */
@@ -303,7 +305,17 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         authorityOf().setMeta({ ...meta, ...extra, v: 1, seq: meta.seq + 1, grants });
     };
 
-    adapter.register('reward.roll', async (args, ctx) => {
+    /** 銀兩、道具入帳到寫下發放紀錄要在同一筆存檔，否則中途關掉可以重領 */
+    const held = async <T>(run: () => Promise<T>): Promise<T> => {
+        const release = authorityOf().holdActionSaves?.();
+        try {
+            return await run();
+        } finally {
+            await release?.();
+        }
+    };
+
+    adapter.register('reward.roll', (args, ctx) => held(async () => {
         rejectExtra(args, ROLL_ARGS);
         const poolId = requireText(args.poolId, 'poolId');
         const grantKey = requireText(args.grantKey, 'grantKey');
@@ -342,7 +354,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         ];
         // 用種子抽才附可重演產出，adapter 算成 localResultHash 供伺服器比對（PROG-2-12524）
         return { result, delta: settled.delta, events, ...(seeded !== null ? { output: rewardRollOutput(pool, count, rolled) } : {}) };
-    });
+    }));
 
     /**
      * 套用伺服器抽 gems 池的結果（PROG-2-12528）：項目照原本的發放流程入帳（武將入冊、重複轉換），
@@ -391,7 +403,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         return { result, delta: settled.delta, events: [...settled.events, { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } }] };
     });
 
-    adapter.register('reward.claim', async (args) => {
+    adapter.register('reward.claim', (args) => held(async () => {
         rejectExtra(args, CLAIM_ARGS);
         const bundleId = requireText(args.bundleId, 'bundleId');
         const grantKey = requireText(args.grantKey, 'grantKey');
@@ -420,7 +432,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
             { evt: 'reward.granted', data: { grantId, kind: 'bundle', refId: bundleId, source, presentation: result.presentation } },
         ];
         return { result, delta: settled.delta, events };
-    });
+    }));
 
     adapter.register('reward.pools', () => {
         const ports = getPorts();
