@@ -6,6 +6,7 @@
  */
 import { DEFAULT_DUEL_CONFIG, simulateDuel } from './DuelSim';
 import type { DuelConfig, DuelInjuryLevel, DuelInput, DuelMode, DuelResult } from '../../../shared/presentation/duel/DuelTypes';
+import { LIFE_THROW_DUEL_TRACK_MAX, type LifeThrowSave } from '../throw/LifeThrowSave';
 
 export type DuelBlockReason = 'unavailable' | 'severeInjured' | 'quarterCap' | 'notRival' | 'needPurchase' | 'capReached';
 
@@ -43,6 +44,30 @@ export function checkDuelInvite(target: DuelInviteTarget, mode: DuelMode, atAren
     if (target.injury === 'light') acceptDelta += cfg.acceptRateLightInjuredDelta;
     if (atArena) acceptDelta += cfg.acceptRateArenaDelta;
     return { ok: true, acceptDelta };
+}
+
+/**
+ * 當季已單挑次數（存檔 duelByGeneral，過季視為 0）。
+ * 季內已追蹤 48 位武將時，表外的新武將視同已達上限（不擠掉舊紀錄）；表內武將照剩餘次數。
+ */
+export function duelsThisQuarterOf(save: LifeThrowSave, generalId: string, season: number, cfg: DuelConfig = DEFAULT_DUEL_CONFIG): number {
+    if (save.duelSeason !== season) return 0;
+    if (Object.prototype.hasOwnProperty.call(save.duelByGeneral, generalId)) return save.duelByGeneral[generalId];
+    if (Object.keys(save.duelByGeneral).length >= LIFE_THROW_DUEL_TRACK_MAX) return cfg.perGeneralQuarterCap;
+    return 0;
+}
+
+/** 剩幾次單挑（本季；0 表示本季不能再單挑此武將） */
+export function duelRemainingOf(save: LifeThrowSave, generalId: string, season: number, cfg: DuelConfig = DEFAULT_DUEL_CONFIG): number {
+    return Math.max(0, cfg.perGeneralQuarterCap - duelsThisQuarterOf(save, generalId, season, cfg));
+}
+
+/** 單挑成立後記一次（回傳新存檔物件；已無剩餘次數時原樣回傳）。過季時季次數表先清空。 */
+export function recordDuel(save: LifeThrowSave, generalId: string, season: number, cfg: DuelConfig = DEFAULT_DUEL_CONFIG): LifeThrowSave {
+    if (duelRemainingOf(save, generalId, season, cfg) <= 0) return save;
+    const base = save.duelSeason === season ? save.duelByGeneral : {};
+    const used = Object.prototype.hasOwnProperty.call(base, generalId) ? base[generalId] : 0;
+    return { ...save, duelSeason: season, duelByGeneral: { ...base, [generalId]: used + 1 } };
 }
 
 export interface DuelInviteOutcome {

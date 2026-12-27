@@ -108,8 +108,17 @@ export const LIFE_THROW_SLOTS_PER_DAY = 7;
 
 export type GrabBlockReason =
     | 'player' | 'sleeping' | 'severeInjured' | 'pregnant' | 'inClass' | 'away' | 'prisoner'
-    | 'child' | 'questNpc' | 'refusing' | 'subjectDailyCap' | 'dailyCap';
+    | 'child' | 'questNpc' | 'refusing' | 'subjectDailyCap' | 'dailyCap' | 'pairDailyCap';
 export interface GrabCheck { ok: boolean; reason?: GrabBlockReason; lineKey?: string | null }
+
+/** 今日還能丟幾次（取每日總上限與單人上限較小者；無帳本時回滿額） */
+export function throwsRemaining(subjectId: string | undefined, ledger?: LifeThrowLedger, cfg: ThrowConfig = DEFAULT_THROW_CONFIG): number {
+    const L = cfg.limits;
+    if (!ledger) return L.dailyThrows;
+    const byTotal = L.dailyThrows - ledger.throwsToday;
+    const bySubject = subjectId === undefined ? byTotal : L.perSubjectPerDay - ledger.subjectCount(subjectId);
+    return Math.max(0, Math.min(byTotal, bySubject));
+}
 
 /** 判定順序＝規格書 §2.2 表列順序；每日總上限放最後（玩家看到「丟累了」） */
 export function canGrab(s: ThrowSubject, ledger?: LifeThrowLedger, cfg: ThrowConfig = DEFAULT_THROW_CONFIG): GrabCheck {
@@ -369,6 +378,10 @@ export function resolveThrow(
     ledger.roll(ctx.dayIndex, ctx.seasonIndex);
     const grab = canGrab(a, ledger, cfg);
     if (!grab.ok) return { ok: false, reason: grab.reason, lineKey: grab.lineKey };
+    // 同一對每日上限（perPairPerDay）：同一人被丟到上限後當天不再計，視同「丟累了」
+    if (drop.kind === 'person' && ledger.pairCount(a.id, drop.target.id) >= cfg.limits.perPairPerDay) {
+        return { ok: false, reason: 'pairDailyCap', lineKey: 'life.throw.block.tired' };
+    }
     const cls = classifyDrop(a, drop, cfg);
     if (cls.action === 'cancel' || !cls.zoneId) return { ok: false, reason: 'cancel' };
     const zoneId = cls.zoneId;
