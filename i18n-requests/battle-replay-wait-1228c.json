@@ -1,0 +1,12 @@
+{
+  "task": "battle-replay-wait-1228c",
+  "requests": [
+    {
+      "key": "ui.battle_resume.saving",
+      "zhTW": "正在記下上一場戰果，請稍候…",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "戰鬥接續開啟時，按再戰而上一場存檔還沒寫完的等待窗內文"
+    }
+  ]
+}

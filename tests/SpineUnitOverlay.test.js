@@ -9,23 +9,45 @@ class Node {
   getComponent(Type) { return this.components.get(Type) || null; }
   setPosition(x, y) { this.position = { x, y }; }
   setScale(x, y) { this.scale = { x, y }; }
-  setSiblingIndex(index) { this.index = index; }
+  // 與 Cocos 相同：順序就是在父節點 children 內的位置
+  get index() { return this.getSiblingIndex(); }
+  getSiblingIndex() { return this.parent ? this.parent.children.indexOf(this) : 0; }
+  setSiblingIndex(index) {
+    const list = this.parent?.children;
+    if (!list) return;
+    list.splice(list.indexOf(this), 1);
+    list.splice(Math.max(0, Math.min(index, list.length)), 0, this);
+  }
   destroy() { this.isValid = false; }
 }
 class Skeleton {
   constructor() { this.calls = []; this.timeScale = 1; }
   setAnimation(_track, name, loop) { this.calls.push({ name, loop }); this.track = { trackTime: 0, delay: 0 }; return this.track; }
   setSkin(name) { this.skin = name; }
+  getCurrent() { return null; }
+  clearTracks() { this.track = null; }
+  setToSetupPose() {}
 }
+class Color {
+  constructor(r = 255, g = 255, b = 255, a = 255) { this.set(r, g, b, a); }
+  set(r, g, b, a) { this.r = r; this.g = g; this.b = b; this.a = a; }
+}
+Color.WHITE = new Color();
+class Material { initialize() {} }
+class EffectAsset {}
+class JsonAsset {}
 class SkeletonData {}
 const loadCounts = new Map();
 const pendingLoads = new Map();
+// 小兵會先試共用圖集版的路徑，所以數「所有骨架載入次數」，不綁單一路徑
+const spineLoads = () => [...loadCounts].reduce((sum, [path, n]) => sum + (/^spine/.test(path) ? n : 0), 0);
 const dataFor = missing => ({ getRuntimeData: () => ({
   findAnimation: name => missing && name === 'fall' ? null : { name },
   findSkin: name => ({ name }),
 }) });
 const cc = {
-  Node, UITransform: class {}, sp: { Skeleton, SkeletonData },
+  Node, Color, Material, EffectAsset, JsonAsset, UITransform: class {}, sp: { Skeleton, SkeletonData },
+  sys: { isMobile: false }, view: { getFrameSize: () => ({ width: 1920, height: 1080 }) },
   resources: { load(path, _type, callback) {
     loadCounts.set(path, (loadCounts.get(path) || 0) + 1);
     if (path.startsWith('async')) { pendingLoads.set(path, callback); return; }
@@ -45,10 +67,10 @@ const { generalSpineConfig, soldierSpineConfig } = require('../assets/scripts/ba
     const squadRoot = new Node('squadRoot');
     const squadOverlay = new SpineUnitOverlay(() => squadRoot, () => 1);
     const cfg = soldierSpineConfig(false);
-    const before = loadCounts.get(cfg.path) || 0;
+    const before = spineLoads();
     assert.equal(squadOverlay.sync('s1', cfg, 100, 50, 1, false, 0, true, 3), true);
     squadOverlay.update(0);
-    assert.equal(loadCounts.get(cfg.path) - before, 1, '三個人只載入一次素材');
+    assert.equal(spineLoads() - before, 1, '三個人只載入一次素材');
     const lead = squadRoot.children.find(n => n.name === 'SpineUnit_s1');
     const m1 = squadRoot.children.find(n => n.name === 'SpineUnit_s1_m1');
     const m2 = squadRoot.children.find(n => n.name === 'SpineUnit_s1_m2');
@@ -77,7 +99,12 @@ const { generalSpineConfig, soldierSpineConfig } = require('../assets/scripts/ba
     squadOverlay.update(0);
     assert.equal(m1.active, false, '帶頭者隱藏時隊員也隱藏');
     squadOverlay.remove('s1');
-    assert.equal(m1.isValid, false); assert.equal(m2.isValid, false);
+    // 移除改成回收進節點池（PROG-2-9706）：藏起來、不銷毀，整池到 clear() 才銷毀
+    assert.equal(squadOverlay.exists('s1'), false);
+    assert.deepEqual([lead, m1, m2].map(n => n.active), [false, false, false]);
+    assert.equal(squadOverlay.pooledCount(cfg.path), 3);
+    squadOverlay.clear();
+    assert.deepEqual([lead, m1, m2, lead2, m1b].map(n => n.isValid), [false, false, false, false, false]);
     const { squadMemberCount } = require('../assets/scripts/battle/shared/UnitPresentationConfig');
     assert.deepEqual([100, 67, 66, 34, 33, 1, 0].map(hp => squadMemberCount(hp, 100)), [3, 3, 2, 2, 1, 1, 1]);
   }

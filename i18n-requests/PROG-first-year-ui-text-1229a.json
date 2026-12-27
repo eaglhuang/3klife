@@ -1,0 +1,12 @@
+{
+  "task": "PROG-first-year-ui-text-1229a",
+  "requests": [
+    {
+      "key": "ui.onboarding.first_year.action_street",
+      "zhTW": "點「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。",
+      "screen": "開場引導卡（第一年新流程）",
+      "maxWidth": 60,
+      "note": "取代 ui.onboarding.first_year.action；直版鈕在左下、橫版在右下，請勿寫方位詞"
+    }
+  ]
+}

@@ -199,6 +199,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         const session = await newGame();
         const view = firstYearOnboardingView({ texts: { tutorialAction: '出征' }, actives: { tutorialCard: true }, enabled: {} }, (_k, f) => f);
         assert.isTrue(view.texts!.tutorialAction.includes('出去逛逛'));
+        assert.isFalse(/[左右上下]/.test(view.texts!.tutorialAction), '直橫版按鈕位置不同，引導卡不寫方位');
         assert.isFalse(/出征/.test(Object.values(view.texts!).join('')));
 
         const entered: string[] = [];

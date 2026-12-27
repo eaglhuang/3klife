@@ -359,7 +359,7 @@ export function createSeasonChronicleSuite(): TestSuite {
         assert.isFalse(reloaded.chronicleShouldOpen('daily-first-login'), '不會因為舊的未選奇遇一直彈');
         const archive = normalizeChronicleArchive([{ season: 1, trend: 't', gossip: [], encounterId: 'TAOIST', encounterChoice: null, read: true }]);
         assert.equals('TAOIST', archive[0].encounterId, '讀檔正規化不看開關，原樣保留');
-        assert.equals(null, visibleSeasonChronicle(archive[0], false).encounterId, '往期卷軸顯示時略過奇遇');
+        assert.equals(null, visibleSeasonChronicle(archive[0], false, []).encounterId, '往期卷軸顯示時略過奇遇');
         // 存檔層不毀資料：重新打開開關後，原本的奇遇還在
         const reopened = setup([general('pang-tong')], 0.99, adapter);
         await reopened.load();

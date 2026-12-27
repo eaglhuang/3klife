@@ -30,7 +30,7 @@ export function createCoreUxChronicleSuite(): TestSuite {
         }
         for (const id of Object.keys(NAMED_GOSSIP)) if (chronicleNews(NAMED_GOSSIP[id], who, t).text === NAMED_GOSSIP[id]) raw.push(id);
         assert.equals('', raw.join('\n'));
-        assert.equals('張飛', chronicleNews(gossipLineOf({ id: 'zhang-fei', name: '張飛' } as never, () => 0), who, t).name);
+        assert.equals('張飛', chronicleNews(gossipLineOf({ id: 'zhang-fei', name: '張飛', age: 30 } as never, () => 0), who, t).name);
         assert.equals('sun-ce', chronicleTrend(WORLD_TRENDS.wu, who, t).heroId);
         assert.equals(t('ui.chronicle.trend.none'), chronicleTrend(WORLD_TREND_FALLBACK, who, t).text);
     });

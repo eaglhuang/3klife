@@ -2313,6 +2313,10 @@ export class LobbyScene extends Component {
     private _sortieFromBattleEntry = false;
     /** 正在準備年終守城：編制頁顯示的對手就是這一場；確認後開打，取消清掉 */
     private _yearEndPrep: EncounterConfig | null = null;
+    /** _yearEndPrep 是天下戰事守城戰時的戰事代號（同一套守城關卡與編制流程） */
+    private _lordWarPrep: string | null = null;
+    /** 玩家這次選了「先不理」的戰事：本次大廳不再問 */
+    private _lordWarSkipped: string | null = null;
 
     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
     private _quickOffer: QuickSortieRequest | null = null;
@@ -2324,6 +2328,7 @@ export class LobbyScene extends Component {
             void tapGuard.runExclusive(() => this._launchYearEndDefense(yearEnd));
             return;
         }
+        if (this._askLordDefense()) return;
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
@@ -9608,6 +9613,7 @@ export class LobbyScene extends Component {
         if (!encounter) return;
         const invader = strongestInvader(session.rivals, session.rivalRulerIds);
         const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
+        this._lordWarPrep = null;
         // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
         this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
         this._sortieFromBattleEntry = true;
@@ -9618,9 +9624,40 @@ export class LobbyScene extends Component {
         await this._openFirstBattleLoadout();
     }
 
+    /** 有諸侯打到城下：出戰前問要不要迎戰。不理就照原本出征，戰事到期對方自己收兵。回 true 表示已開窗 */
+    private _askLordDefense(): boolean {
+        const war = services().session.pendingLordDefense();
+        if (!war || war.warId === this._lordWarSkipped || this._defenseEncounters.length === 0) return false;
+        const i18n = services().i18n;
+        showConfirmModal(this.node, {
+            key: 'lordwar.defense',
+            title: i18n.tr('battle.lordwar.title', '{0}軍圍城', war.nationName),
+            body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
+            buttons: [
+                { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
+                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; this._chooseSortieMode(); } },
+            ],
+        });
+        return true;
+    }
+
+    /** 沿用年終守城的關卡、守軍編法與編制流程，敵將換成宣戰的諸侯 */
+    private async _startLordDefense(war: { warId: string; generalId: string }): Promise<void> {
+        const tier = yearEndDefenseTierFor(services().session.gameTime.currentYear, this._yearEndDefense);
+        const encounter = this._defenseEncounters.find((e) => e.id === tier.encounterId) ?? this._defenseEncounters[0];
+        if (!encounter) return;
+        const known = this._generals.some((g) => g.id === war.generalId);
+        this._yearEndPrep = known ? { ...encounter, enemyGeneralId: war.generalId } : encounter;
+        this._lordWarPrep = war.warId;
+        this._sortieFromBattleEntry = true;
+        await this._openFirstBattleLoadout();
+    }
+
     /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
     private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
+        const lordWarId = this._lordWarPrep;
         this._yearEndPrep = null;
+        this._lordWarPrep = null;
         this._loadoutGate.reset();
         saveBattleControlPrefs({ autoPlay: false });
         await this._ensureWeatherSeasonTable();
@@ -9628,6 +9665,7 @@ export class LobbyScene extends Component {
         void this._sortieHint?.complete();
         services().scene.switchScene(SceneName.Battle, {
             ...params,
+            ...(lordWarId ? { lordWarId } : {}),
             enemyGeneralId: encounter.enemyGeneralId,
             tutorial: false,
             teachingSpirit: null,
@@ -11601,6 +11639,7 @@ export class LobbyScene extends Component {
                 this._closeRetireReview();
                 this._closeSortieSetup();
                 this._yearEndPrep = null;
+                this._lordWarPrep = null;
                 const deckSelectHost = this._deckSelect?.host;
                 if (deckSelectHost) {
                     deckSelectHost.node.active = false;

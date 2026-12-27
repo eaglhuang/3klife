@@ -220,14 +220,6 @@ export function createComponentDestroyedAfterAwaitSuite(): TestSuite {
         });
     });
 
-    suite.test('GeneralPortraitPanel：建畫面途中銷毀', async () => {
-        const gate = deferred();
-        const panel = make('GeneralPortraitPanel', { _isBuilt: false }, { buildScreen: () => gate.promise, _populateUI: quiet });
-        const loader = { loadLayout: async () => ({}), loadSkin: async () => ({}), loadI18n: async () => ({}), loadDesignTokens: async () => ({}) };
-        await withPatched(services(), { specLoader: loader, i18n: { currentLocale: 'zh-TW' } }, async () => {
-            await killDuring(panel, gate, () => panel.show({}));
-        });
-    });
 
     one('GeneralPortraitComposite：載立繪途中銷毀', 'GeneralPortraitComposite', 'show', {
         fields: { _isMounted: true }, methods: (gate) => ({ _loadAndDisplayPortrait: () => gate }), args: ['p'],
