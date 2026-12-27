@@ -1,0 +1,48 @@
+diff --git a/tests/SaveSwitchState.test.ts b/tests/SaveSwitchState.test.ts
+new file mode 100644
+index 000000000..52bfdd01a
+--- /dev/null
++++ b/tests/SaveSwitchState.test.ts
+@@ -0,0 +1,42 @@
++/**
++ * 同一次開啟遊戲中換存檔（開新局／讀另一份檔），上一份的記憶體狀態不能留下來。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++const dirty = (s: any): void => {
++    s._worldStage = { ...s._worldStage, lastSeason: 6, entryLast: { x: 6 } };
++    s._pendingAlly = { nationId: 'yuan', generalId: 'g', generalName: '甲', troop: 'infantry', nationTroops: 1 };
++    s._worldEvents = { ...s._worldEvents, events: [{ id: 'old' }] };
++    s._rivalNotices = ['上一檔的通知'];
++};
++
++export function createSaveSwitchStateSuite(): TestSuite {
++    const suite = new TestSuite('SaveSwitchState (換存檔不串檔)');
++    const clean = (s: any, label: string): void => {
++        const fresh: any = new GameSession();
++        assert.equals(JSON.stringify(fresh._worldStage), JSON.stringify(s._worldStage), `${label} 天下事件紀錄`);
++        assert.equals(null, s._pendingAlly, `${label} 待開戰援軍`);
++        assert.equals(0, s._worldEvents.events.length, `${label} 事件佇列`);
++        assert.equals(0, s._rivalNotices.length, `${label} 他國通知`);
++    };
++
++    suite.test('開新局清掉上一份的記憶體狀態', () => {
++        const s: any = new GameSession();
++        dirty(s);
++        s.startNewGame(1);
++        clean(s, '新局');
++    });
++
++    suite.test('讀另一份存檔清掉上一份的記憶體狀態', async () => {
++        const other: any = new GameSession();
++        other.startNewGame(2);
++        const s: any = new GameSession();
++        dirty(s);
++        await s.applySnapshot(other.createSnapshot(new Date(0)));
++        clean(s, '讀檔');
++        s.startNewGame(3); // 讀檔會發布城主表（全域），收尾清掉，免得影響後面的套件
++    });
++
++    return suite;
++}
