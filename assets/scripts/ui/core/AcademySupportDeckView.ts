@@ -73,7 +73,7 @@ export const ACADEMY_SUPPORT_DECK_FALLBACK_ZH_TW: Readonly<Record<string, string
     'ui.academy.deck.detail_bond': '目前好感　{0}',
     'ui.academy.deck.detail_boost': '專長課加成　+{0}%',
     'ui.academy.deck.effect_title': '效果描述',
-    'ui.academy.deck.effect': '專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。',
+    'ui.academy.deck.effect_next': '專長是{0}課，到場時能讓該課收穫更多；在其他課出現時只有人數與羈絆效果。',
     'ui.academy.deck.bond_title': '羈絆加成說明',
     'ui.academy.deck.bond_value': '好感 {0}／門檻 {1}',
     'ui.academy.deck.bond_note': '好感達 {0} 且站在專長課，就會亮起彩圈。',
@@ -259,7 +259,7 @@ export function academySupportDeckView(vm: Readonly<SupportDeckViewModel>, looku
     texts.deckDetailRarity = selected ? t('detail_rarity', selected.rarity) : '';
     texts.deckDetailBond = selected ? t('detail_bond', selected.bond) : '';
     texts.deckDetailBoost = selected ? t('detail_boost', supportDeckBoostPct(selected)) : '';
-    texts.deckEffect = selected ? t('effect', statName(selected.specialty)) : '';
+    texts.deckEffect = selected ? t('effect_next', statName(selected.specialty)) : '';
     texts.deckBondValue = selected ? t('bond_value', selected.bond, SAME_SCHOOL_BOND_MIN) : '';
     texts.deckBondNote = t('bond_note', SAME_SCHOOL_BOND_MIN);
     fills.deckBondFill = selected ? selected.bond / ACADEMY_BOND_MAX : 0;
