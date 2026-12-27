@@ -1,0 +1,411 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ddea738c86..214871e66d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -24,7 +24,7 @@
+  */
+ import { settlePendingSupportExchange } from '../gacha/SupportExchange';
+ import { InFlightLock } from '../systems/InFlightLock';
+-import { isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
++import { HOUSEHOLD_MINOR_TEXT, isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+ import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+@@ -2264,6 +2264,7 @@ export class GameSession implements AcademyRecordPort {
+         if (!config) return { ok: false, reason: 'no-config' };
+         if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
++        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
+         this._enrollingSpouse = true;
+         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
+@@ -2319,10 +2320,19 @@ export class GameSession implements AcademyRecordPort {
+         return isAdultAge(this.actualAgeOf(generalId));
+     }
+ 
++    /**
++     * 當家能不能談婚事：所有成親／提親／說親／聯姻入口都先問這裡。當家＝帶隊主將（_leadGeneralId，不看替補）；
++     * 沒選主將＝年齡不明＝否。新流程第一年的當家是百姓主公、身邊都是少年，換成年人帶隊也不算。
++     */
++    public isAdultHousehold(): boolean {
++        const head = this._leadGeneralId;
++        return head !== null && this.isAdultGeneral(head);
++    }
++
+     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
+     public bondMarriageThreshold(generalId: string): number | null {
+         const config = this._familyConfig;
+-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
++        if (!config || !this.isAdultHousehold() || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
+         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
+         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
+         return general?.gender === '女' ? config.bondAffinityToMarry : null;
+@@ -2347,6 +2357,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+         if (!general || general.gender !== '女' || !isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+         if (this._family.get(generalId)) return { ok: false, reason: 'duplicate', generalId };
++        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
+         const hallLevel = options.hallLevel ?? 1;
+         if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
+@@ -2454,6 +2465,7 @@ export class GameSession implements AcademyRecordPort {
+     /** 媒人說親本年狀態：價格未定＝尚未開放；開放後每年最多 matchmakerPerYear 位，三位候選為固定種子 */
+     public matchmakerOffer(): { open: boolean; notice: string; remaining: number; candidates: MatchmakerCandidate[] } {
+         const config = this._familyConfig;
++        if (!this.isAdultHousehold()) return { open: false, notice: HOUSEHOLD_MINOR_TEXT, remaining: 0, candidates: [] };
+         if (!config || config.matchmakerPrice === null) return { open: false, notice: MATCHMAKER_CLOSED_LABEL, remaining: 0, candidates: [] };
+         const year = this._clock.state.currentYear;
+         const used = this._rosterRead().filter((g) => matchmakerYearOf(g.id) === year).length;
+@@ -2464,6 +2476,8 @@ export class GameSession implements AcademyRecordPort {
+     public enrollMatchmakerSpouse(pick: number, options: { hallLevel?: number } = {}): SpouseSourceOutcome {
+         const offer = this.matchmakerOffer();
+         if (!this._familyConfig) return { ok: false, reason: 'no-config' };
++        // 扣媒人禮金之前就擋
++        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+         if (!offer.open) return { ok: false, reason: 'not-open' };
+         const chosen = offer.candidates[pick];
+         if (!chosen) return { ok: false, reason: 'not-eligible' };
+@@ -5039,6 +5053,8 @@ export class GameSession implements AcademyRecordPort {
+         }
+         const proposal = this._marriageProposal;
+         if (!proposal) return { ok: false };
++        // 當家未成年只能婉拒：提親留著，不收聘禮
++        if (accept && !this.isAdultHousehold()) return { ok: false };
+         const general = accept ? buildSuitorGeneral(proposal) : undefined;
+         if (general) {
+             if (this._familyConfig) {
+@@ -9590,7 +9606,7 @@ export class GameSession implements AcademyRecordPort {
+         if (advance.yearEnded) {
+             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
+             this.voidStaleMarriageProposal();
+-            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
++            if (this.isAdultHousehold()) this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
+         }
+         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
+         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;
+@@ -12159,7 +12175,9 @@ export class GameSession implements AcademyRecordPort {
+     private _runWorldStage(): void {
+         const season = this._clock.state.totalSeasonsElapsed;
+         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
+-        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty });
++        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty });
++        // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
++        const out = this.isAdultHousehold() ? staged : { ...staged, inputs: staged.inputs.filter((e) => e.kind !== 'marriage') };
+         this._rivals = { nations: out.nations };
+         // 本季真的辦了大會且我方有派人：同一份輸入、同一季重抽結果相同，取我方名次
+         if (out.inputs.some((e) => e.kind === 'beauty_show' && e.involvesPlayer)) {
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 8bd80ab448..9b9db70370 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -18,6 +18,10 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
+     actualAgeSource = source;
+ }
+ 
++/** 當家未成年（或年齡不明）時的說明；判定在 GameSession.isAdultHousehold */
++export const HOUSEHOLD_MINOR_KEY = 'ui.marriage.household_minor';
++export const HOUSEHOLD_MINOR_TEXT = '當家未滿 18 歲，還不能談婚事。';
++
+ export function isAdultId(generalId: string): boolean {
+     return isAdultAge(actualAgeSource?.(generalId));
+ }
+diff --git a/assets/scripts/ui/core/MarriageProposalPopupController.ts b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+index 1c29c7dfe2..859604d675 100644
+--- a/assets/scripts/ui/core/MarriageProposalPopupController.ts
++++ b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+@@ -7,6 +7,7 @@
+  *
+  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Respond，畫面層拿 GetView() 一次刷新。
+  */
++import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
+ import { clanPerkVisible, factorDetailVisible, kinshipScanVisible, type MilestoneStage } from '../../core/systems/FamilyMilestone';
+ import { ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
+ import { RUMOR_STAT_KEYS, rumorRouteName, nextRumorStat, type RumorStatKey } from '../../core/systems/MatchRumor';
+@@ -31,6 +32,7 @@ export interface MarriageProposalPopupDeps {
+         probeStat(generalId: string, stat: RumorStatKey): Promise<boolean>;
+         /** 配偶名額已滿 */
+         readonly spouseSlotsFull?: boolean;
++        isAdultHousehold?(): boolean;
+         /** 對象過世或已成家就作廢 */
+         voidStaleMarriageProposal?(): string | null;
+     };
+@@ -96,7 +98,10 @@ export class MarriageProposalPopupController {
+         const stat = this._probeStat;
+         const full = proposal !== null && session.spouseSlotsFull === true;
+         const fullText = 'ui.marriage.spouse_full';
+-        const fullNotice = full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
++        const minor = proposal !== null && session.isAdultHousehold?.() === false;
++        const fullNotice = minor
++            ? this._deps.translate?.(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT) ?? HOUSEHOLD_MINOR_TEXT
++            : full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
+         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
+         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
+         return {
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c1eec34239..22ace001c8 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -11,7 +11,7 @@
+  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+  */
+-import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
++import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+ import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
+ import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+@@ -3053,6 +3053,9 @@ export class LifeProtoScene extends Component {
+ 
+     private courtshipNote(realId: string): string | undefined {
+         const c = this.courtship(realId);
++        const session = services().session;
++        if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
++            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
+         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
+         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
+         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
+@@ -3062,6 +3065,7 @@ export class LifeProtoScene extends Component {
+     private openProposal(a: Actor, realId: string): void {
+         const session = services().session;
+         if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
++        if (!session.isAdultHousehold()) return;
+         const name = this.nameOf(a.id);
+         const file = realId.replace(/-/g, '_');
+         this.closeTalk();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index e189da9e14..7dc3e68c5a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -337,6 +337,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
+ import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
+ import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
+ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
++import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+ import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
+@@ -3049,6 +3050,7 @@ export class LobbyScene extends Component {
+                     this._openClanShrine();
+                 } else if (route === 'matchmaker') {
+                     const offer = services().session.matchmakerOffer();
++                    if (!services().session.isAdultHousehold()) this._showToast(services().i18n.t(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
+                     if (offer.open) {
+                         this._enqueueMatchmakerGuide({
+                             promptType: 'first-visit',
+@@ -5066,6 +5068,7 @@ export class LobbyScene extends Component {
+         const clock = session.gameTime;
+         const roll = Math.floor(Math.random() * 100);
+         if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
++        if (!session.isAdultHousehold()) { setMessage(services().i18n.t(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT)); return; }
+         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
+         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
+         let text: string;
+@@ -5293,7 +5296,7 @@ export class LobbyScene extends Component {
+         if (this._jealousyHost?.node.active) return;
+         if (this._windows.hold('jealousy', () => this._maybeTriggerJealousy())) return;
+         const spouseId = this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear);
+-        if (spouseId) this._openJealousyPopup(spouseId);
++        if (spouseId && services().session.isAdultHousehold()) this._openJealousyPopup(spouseId);
+     }
+ 
+     private _jealousyRealState(spouseId: string) {
+@@ -7793,6 +7796,8 @@ export class LobbyScene extends Component {
+                         duration: 3,
+                     });
+                     this._refreshWalletPreviewState();
++                } else if (!session.isAdultHousehold()) {
++                    this._showToast(services().i18n.t(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
+                 } else if (res.reason === 'silver-low') {
+                     services().event.emit('SHOW_TOAST', {
+                         message: '家族銀兩不足，媒婆說她不賒帳',
+diff --git a/i18n-requests/PROG-adult-household-1228b.json b/i18n-requests/PROG-adult-household-1228b.json
+new file mode 100644
+index 0000000000..d94a4f8ef3
+--- /dev/null
++++ b/i18n-requests/PROG-adult-household-1228b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-adult-household-1228b",
++  "requests": [
++    {
++      "key": "ui.marriage.household_minor",
++      "zhTW": "當家未滿 18 歲，還不能談婚事。",
++      "screen": "提親面板、名門求親彈窗、大街角色牌、提示條",
++      "maxWidth": 18,
++      "note": "當家（帶隊主將）未成年、年齡不明或第一年新流程時出現"
++    }
++  ]
++}
+diff --git a/tests/AdultHousehold.test.ts b/tests/AdultHousehold.test.ts
+new file mode 100644
+index 0000000000..99302440e4
+--- /dev/null
++++ b/tests/AdultHousehold.test.ts
+@@ -0,0 +1,140 @@
++/** 當家未成年（或年齡不明）：所有成親／提親／說親／聯姻入口不成立，扣款前就擋、狀態不變 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { MarriageProposal } from '../assets/scripts/core/systems/MarriageProposal';
++import { HOUSEHOLD_MINOR_TEXT } from '../assets/scripts/core/systems/AdultGate';
++import { MarriageProposalPopupController } from '../assets/scripts/ui/core/MarriageProposalPopupController';
++import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
++
++const read = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
++const generals = read('generals') as GeneralConfig[];
++const GIRL = 'diao-chan';
++
++async function newSession(rework = false, gift = true): Promise<GameSession> {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.5);
++    session.setGeneralTemplates(generals);
++    session.configureFamily({ ...read('family-config'), spouseCapByHallLevel: { '1': 9, '2': 9, '3': 9, '4': 9, '5': 9 } });
++    session.configureOccupancyMatrix(read('occupancy-matrix'));
++    await session.startNewGameWithStarters(5, generals, {});
++    session.enrollGenerals([generals.find((g) => g.id === GIRL) as GeneralConfig]);
++    if (gift) session.giftFemale(GIRL, 100);
++    const rivals = session as unknown as { _rivals: { nations: Array<{ id: string; relation: number }> } };
++    rivals._rivals = { nations: rivals._rivals.nations.map((n) => (n.id === 'shu' ? { ...n, relation: 50 } : n)) };
++    return session;
++}
++
++/** 名冊上那一位改年齡（當家的實際年齡看名冊） */
++function setLead(session: GameSession, age: number | undefined | null): void {
++    const inner = session as unknown as { _leadGeneralId: string | null; _roster: { getAll(): GeneralConfig[]; replaceAll(r: GeneralConfig[]): void } };
++    if (age === null) { inner._leadGeneralId = null; return; }
++    const id = inner._leadGeneralId as string;
++    inner._roster.replaceAll(inner._roster.getAll().map((g) => (g.id === id ? { ...g, age } as GeneralConfig : g)));
++}
++
++const proposal = (): MarriageProposal => ({
++    id: 'suitor-t', family: '王', targetId: GIRL, targetName: '貂蟬', giftGold: 500,
++    suitor: { name: '王小姐', gender: '女', age: 20, stats: { str: 50, int: 50, lea: 50, pol: 50, cha: 50 } },
++} as unknown as MarriageProposal);
++
++const snapshot = (s: GameSession): string => JSON.stringify([
++    s.roster.map((g) => g.id), s.spouseIds(), s.silverLedger.silverBalance(), s.marriageProposal?.id ?? null,
++    s.rivals.nations.map((n) => n.relation), s.year1Goals.completed,
++]);
++
++type Entry = readonly [string, (s: GameSession) => Promise<boolean>];
++
++async function command(session: GameSession, args: Record<string, unknown>): Promise<boolean> {
++    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
++    bundle.setFamilyHost(session.spouseHost);
++    return !isApiFail(await bundle.api.cmd('family.enrollSpouse', args, { idemKey: `ah:${JSON.stringify(args)}` }));
++}
++
++const ENTRIES: readonly Entry[] = [
++    ['enrollSpouse', async (s) => s.enrollSpouse({ ...generals.find((g) => g.id === GIRL), id: 'spouse-x' } as GeneralConfig).ok],
++    ['enrollGeneratedSpouse', async (s) => s.enrollGeneratedSpouse('first-child').ok],
++    ['enrollBondSpouse', async (s) => s.enrollBondSpouse(GIRL).ok],
++    ['enrollDiplomaticSpouse', async (s) => s.enrollDiplomaticSpouse('shu').ok],
++    ['enrollMatchmakerSpouse', async (s) => s.enrollMatchmakerSpouse(0).ok],
++    ['enrollClanProposalSpouse', async (s) => { (s as any)._marriageProposal = proposal(); return s.enrollClanProposalSpouse('suitor-t').ok; }],
++    ['respondMarriageProposal', async (s) => {
++        (s as any)._marriageProposal = proposal();
++        let gold = 0;
++        const out = await s.respondMarriageProposal(true, (n) => { gold += n; });
++        assert.equals(out.ok ? 500 : 0, gold, '聘禮只在成立時給');
++        return out.ok;
++    }],
++    ['命令 first-child', (s) => command(s, { source: 'first-child' })],
++    ['命令 bond', (s) => command(s, { source: 'bond', generalId: GIRL })],
++    ['命令 diplomatic', (s) => command(s, { source: 'diplomatic', nationId: 'shu' })],
++    ['命令 matchmaker', (s) => command(s, { source: 'matchmaker', pick: 0 })],
++    ['提親門檻', async (s) => s.bondMarriageThreshold(GIRL) !== null],
++    ['媒人開張', async (s) => s.matchmakerOffer().open],
++];
++
++async function restoring(run: () => Promise<void>): Promise<void> {
++    await run();
++}
++
++export function createAdultHouseholdSuite(): TestSuite {
++    const suite = new TestSuite('AdultHousehold（當家成年才談婚事）');
++
++    const cases: ReadonlyArray<readonly [string, number | null | undefined, boolean]> = [
++        ['17 歲', 17, false], ['年齡不明', undefined, false], ['沒有主將', null, false], ['18 歲', 18, true],
++    ];
++    for (const [label, age, ok] of cases) {
++        suite.test(`當家${label}：每個入口${ok ? '照舊' : '擋下且狀態不變'}`, () => restoring(async () => {
++            for (const [name, enter] of ENTRIES) {
++                const session = await newSession();
++                setLead(session, age);
++                // 扣禮金要在判定之後：不能先扣再退
++                const family = (session as any)._family;
++                const spend = family.trySpendSilver.bind(family);
++                family.trySpendSilver = (...args: unknown[]) => { assert.isTrue(ok, `${label} ${name} 不可扣款`); return spend(...args); };
++                const before = snapshot(session);
++                // 提親類入口自己會放一筆待回覆提親，比對時補上
++                const expected = /Proposal/.test(name) ? before.replace(',null,[', ',"suitor-t",[') : before;
++                assert.equals(ok, await enter(session), `${label} ${name}`);
++                if (!ok) assert.equals(expected, snapshot(session), `${label} ${name} 不改狀態`);
++            }
++        }));
++    }
++
++    suite.test('名門求親彈窗：未成年當家顯示原因，仍可婉拒', () => restoring(async () => {
++        const session = await newSession();
++        setLead(session, 15);
++        (session as any)._marriageProposal = proposal();
++        const popup = new MarriageProposalPopupController({ session, grantGold: () => assert.isTrue(false, '不可給聘禮') } as never);
++        assert.equals(HOUSEHOLD_MINOR_TEXT, popup.getView().texts.mpNotice);
++        assert.equals(false, await popup.respond(true));
++        assert.equals(true, await popup.respond(false));
++    }));
++
++    suite.test('舊存檔已成的婚事不動：當家變未成年後存讀檔，配偶與紀錄照舊', () => restoring(async () => {
++        const session = await newSession();
++        assert.isTrue(session.enrollBondSpouse(GIRL).ok);
++        setLead(session, 15);
++        const store = new PlayerSaveService(new MemoryStorageAdapter());
++        session.setSaveService(store);
++        await session.save();
++        const loaded = await newSession(false, false);
++        loaded.setSaveService(store);
++        await loaded.load();
++        assert.equals(false, loaded.isAdultHousehold());
++        assert.equals(GIRL, loaded.spouseIds().join());
++        assert.isTrue(loaded.roster.some((g) => g.id === GIRL));
++        await loaded.advanceSeason();
++        assert.isTrue(loaded.isSpouse(GIRL), '換季也不解除');
++    }));
++
++    return suite;
++}
+diff --git a/tests/CaptiveJoinedClears.test.ts b/tests/CaptiveJoinedClears.test.ts
+index b170e66595..a7c282ff19 100644
+--- a/tests/CaptiveJoinedClears.test.ts
++++ b/tests/CaptiveJoinedClears.test.ts
+@@ -49,6 +49,9 @@ export function createCaptiveJoinedClearsSuite(): TestSuite {
+         });
+         suite.test(`${where}：聯姻`, async () => {
+             const s = await held(captive('w', '女'), where);
++            // 成親要有成年當家
++            s.enrollGenerals([captive('head')]);
++            (s as unknown as { _leadGeneralId: string })._leadGeneralId = 'head';
+             assert.isTrue(s.enrollSpouse(captive('w', '女')).ok, '前提：納為配偶');
+             cleared(s, 'w');
+         });
+diff --git a/tests/MarriageProposal.test.ts b/tests/MarriageProposal.test.ts
+index d8e52dedb5..23e5d1a95e 100644
+--- a/tests/MarriageProposal.test.ts
++++ b/tests/MarriageProposal.test.ts
+@@ -35,6 +35,8 @@ function build(roster: GeneralConfig[], tier: number): { session: GameSession; s
+     session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+     session.setRandomSource(() => 0);
+     (session as unknown as { _clanTier: number })._clanTier = tier;
++    // 提親要有成年當家
++    (session as unknown as { _leadGeneralId: string | null })._leadGeneralId = roster.find((g) => (g.age ?? 0) >= 18)?.id ?? null;
+     return { session, store };
+ }
+ 
