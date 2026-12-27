@@ -27,6 +27,7 @@ import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
+import { setFirstYearSaveSource } from '../systems/FirstYearText';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -1174,6 +1175,7 @@ export class GameSession implements AcademyRecordPort {
     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
     private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
     private readonly _firstYearSkipHook = setFirstYearLineSkipSource(() => this.isCivilianYear());
+    private readonly _firstYearSaveHook = setFirstYearSaveSource(() => this.isReworkSave());
 
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -2866,6 +2868,8 @@ export class GameSession implements AcademyRecordPort {
     private _workQuota: PracticeQuotaState = emptyPracticeQuota();
 
     public get lifeWorkQuota(): PracticeQuotaState { return this._workQuota; }
+    /** 本季公會雜差做過了沒 */
+    public isGuildErrandDone(): boolean { return guildErrandDone(this._workQuota, this._practiceSeasonKey()); }
 
     /**
      * 打工結算寫回：記次數並加技能經驗，再自動存檔。與練習分開計數，不吃每季練習次數。
@@ -10691,7 +10695,10 @@ export class GameSession implements AcademyRecordPort {
         const release = this.holdSeasonSaves();
         try {
             await this.planSeasonEndListings();
-            await this.planSeasonEndNpcBuys(api);
+            // 上次存到一半時可能已經買過：本季有 NPC 成交就不再買第二輪
+            const season = this._clock.state.totalSeasonsElapsed;
+            const buyers = [parseNpcMarketBuyParams(npcMarketBuyData).buyerId, COLLECTOR_BUYER_ID];
+            if (!this._marketListings.some((l) => l.settledAt === season && buyers.indexOf(l.buyerId ?? '') >= 0)) await this.planSeasonEndNpcBuys(api);
             await this.settleSeasonPayroll(config);
             this.applySeasonEndGrainDelist(config);
         } finally { await release(); }

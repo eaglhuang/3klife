@@ -36,7 +36,7 @@ export function seasonPlateCard(input: SeasonPlateCardInput, tr: EventModalTr): 
         generalId: input.leadGeneralId ?? '',
         heading: seasonDisplayText(lookup, input.time),
         line: [
-            ...(input.winterRaidDue ? [tr('story.first_year.winter_raid.plate', '今年最後一夜：黃巾殘部來襲，按出征迎戰；打贏才能進第二年')] : []),
+            ...(input.winterRaidDue ? [tr('story.first_year.winter_raid.plate_v2', '黃巾殘部來襲，按出征迎戰；打贏才能進第二年')] : []),
             tr('ui.season.card.effect', '本季效果：{0}', seasonEffectHintText(lookup, input.time.currentSeason)),
             travelling.length > 0 ? travelling.join('\n') : tr('ui.season.card.no_travel', '目前沒有人在趕路'),
         ].join('\n'),

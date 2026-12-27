@@ -1,0 +1,26 @@
+{
+  "task": "first-year-dangjia-1228c",
+  "requests": [
+    {
+      "key": "child.talk.line1.dangjia",
+      "zhTW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」",
+      "screen": "clan-shrine",
+      "maxWidth": 60,
+      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
+    },
+    {
+      "key": "child.talk.line2.dangjia",
+      "zhTW": "孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。",
+      "screen": "clan-shrine",
+      "maxWidth": 60,
+      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
+    },
+    {
+      "key": "child.talk.line3.dangjia",
+      "zhTW": "孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」",
+      "screen": "clan-shrine",
+      "maxWidth": 60,
+      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
+    }
+  ]
+}

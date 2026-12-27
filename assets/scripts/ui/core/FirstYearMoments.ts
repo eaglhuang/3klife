@@ -24,17 +24,17 @@ export const FIRST_YEAR_MOMENTS: Readonly<Record<FirstYearMomentId, FirstYearMom
     spring: {
         bundleId: 'BUNDLE_Y1_MOMENT_SPRING', silver: 20, fame: 0,
         title: ['year1.moment.spring.title', '春天過去了'],
-        body: ['year1.moment.spring.body', '街坊認得你這張臉了。\n獲得稱號「街坊熟臉孔」\n銀兩 +20'],
+        body: ['year1.moment.spring.body_v2', '街坊認得你這張臉了。\n街坊開始叫你「熟臉孔」\n銀兩 +20'],
     },
     turban: {
         bundleId: 'BUNDLE_Y1_MOMENT_TURBAN', silver: 25, fame: 20,
-        title: ['year1.moment.turban.title', '城外守住了'],
-        body: ['year1.moment.turban.body', '街坊們圍上來道謝。\n獲得稱號「護城鄰里」\n名聲 +20　銀兩 +25'],
+        title: ['year1.moment.turban.title_v2', '城郊守住了'],
+        body: ['year1.moment.turban.body_v2', '街坊們圍上來道謝。\n街坊開始叫你「護城鄰里」\n名聲 +20　銀兩 +25'],
     },
     yearEnd: {
         bundleId: 'BUNDLE_Y1_MOMENT_YEAR_END', silver: 70, fame: 0,
         title: ['year1.moment.year_end.title', '歲末盤點'],
-        body: ['year1.moment.year_end.body', '這一年辛苦了。\n歲末銀 +20\n紅封 +50'],
+        body: ['year1.moment.year_end.body_v2', '這一年辛苦了。\n銀兩 +70（歲末銀 20、紅封 50）'],
     },
 };
 

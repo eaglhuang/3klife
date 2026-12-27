@@ -23,7 +23,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
 
     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
-        assert.equals('year1.first.learn.errand_guild,year1.first.work.summer_guild,year1.first.defend.sortie', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+        assert.equals('year1.first.learn.errand_guild_v2,year1.first.work.summer_guild_v2,year1.first.defend.sortie_v2', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
         assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
     });
@@ -36,7 +36,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
     });
 
     suite.test('本季做完但之前欠的還在：補欠的', () => {
-        assert.equals('year1.first.learn.errand_guild', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
+        assert.equals('year1.first.learn.errand_guild_v2', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
     });
 
     suite.test('第二年春天只講入學，不追第一年沒做完的', () => {

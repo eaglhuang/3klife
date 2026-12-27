@@ -9,6 +9,7 @@ import {
     ceremonyActHeadline,
     type CeremonyAct,
 } from '../../core/systems/YearEndCeremonyRuntime';
+import { ceremonyText } from '../../core/systems/FirstYearText';
 import {
     audienceLineArgs,
     audienceLineKey,
@@ -607,7 +608,9 @@ export class YearEndCeremonyPanel extends Component {
         const label = this.crowdLineLabel;
         if (!label) return;
         label.horizontalAlign = HorizontalTextAlignment.LEFT;
-        const line = resolveCrowdVoiceLine((key, ...args) => this._t(key, ...args), lineKey, speaker, ...extraArgs);
+        const line = resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
+            ? ceremonyText(this._result?.year, 'crowdWin3', key, (k, ...a) => this._t(k, ...a), ...args)
+            : this._t(key, ...args)), lineKey, speaker, ...extraArgs);
         label.string = this._t('ui.ceremony.crowd.say', speaker.name, line);
         if (this._nameTagStyle) applyGeneralNameTag(label.node, speaker.generalId, speaker.name, this._nameTagStyle);
     }

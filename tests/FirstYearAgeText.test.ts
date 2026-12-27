@@ -85,10 +85,10 @@ export function createFirstYearAgeTextSuite(): TestSuite {
             toast: () => undefined, table, focusSeason: () => 4,
         }).getView();
         const all = table.goals.map((g) => g.id);
-        const yearEnd = table.goals.find((g) => g.actionKey === 'year1.first.year_end.action')!;
+        const yearEnd = table.goals.find((g) => g.actionKey === 'year1.first.year_end.action_v2')!;
         // 只剩歲末結算時，目標牌改提送年禮；歲末原句仍留在文字表
-        assert.equals('做件手藝送給認識的少年當年禮，再推進季節', view(all.filter((id) => id !== yearEnd.id)).nextActionText);
-        assert.equals('過完冬天，看這一年的結算', FIRST_YEAR_ZH[yearEnd.actionKey]);
+        assert.equals('到店裡做一件手藝，點少年選「送禮」，再推進季節', view(all.filter((id) => id !== yearEnd.id)).nextActionText);
+        assert.equals('過完冬天，看歲末典禮', FIRST_YEAR_ZH[yearEnd.actionKey]);
         assert.isTrue(Object.keys(FIRST_YEAR_ZH).every((k) => !/行會/.test(FIRST_YEAR_ZH[k])));
     });
 

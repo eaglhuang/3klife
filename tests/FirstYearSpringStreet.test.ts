@@ -134,7 +134,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
         const session = await newGame();
         const panel = await mountPanel();
-        assert.equals('到公會打工，或到店裡學一次手藝', panel.view().nextActionText);
+        assert.equals('到公會打工，或到店裡按「免費練習」練一次', panel.view().nextActionText);
         assert.equals('street', panel.view().nextAction);
         practice(session);
         assert.equals('y1_first_talk', done(session));
@@ -192,7 +192,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
         // 只有秋季的黃巾步指向大廳「出征」
-        assert.equals('year1.first.defend.sortie', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
+        assert.equals('year1.first.defend.sortie_v2', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
     }));
 
     suite.test('新流程：引導卡指向出去逛逛；「前往」進大街；春季出征提示不亮', () => withFlag(true, async () => {
