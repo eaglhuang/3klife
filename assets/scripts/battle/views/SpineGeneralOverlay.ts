@@ -235,6 +235,8 @@ export class SpineUnitOverlay {
   private duel: { core: DuelPresentationCore; ids: [string, string]; resolve: (played: boolean) => void } | null = null;
   /** 地面層容器（格子 buff 標記、揚塵）：每幀排序後固定送回最底，依序排在 index 0、1…（PROG-2-9708） */
   private groundNodes: () => ReadonlyArray<Node | null> = () => [];
+  /** 兵身共用層（UnitBodyLayer）：有就把兵身掛在它底下；沒有則照舊掛在 getParent() */
+  private bodyParent: () => Node | null = () => null;
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number, private readonly onFootfall?: FootfallListener,
     private readonly onLanding?: LandingListener, private readonly warner: MissingArtWarner = sharedMissingArtWarner,
     private readonly clipLog: MissingClipLogger = sharedMissingClipLogger) { ensureHitFlashCurve(); }
@@ -298,7 +300,7 @@ export class SpineUnitOverlay {
 
   /** 替骨架預建閒置節點放進池（需要疊層父節點；沒有就略過）。已在池內的數量算在內，不重複建。 */
   private prewarmNodes(path: string, data: sp.SkeletonData, count: number): void {
-    const parent = this.getParent();
+    const parent = this.spineParent();
     if (!parent?.isValid || count <= 0) return;
     const want = Math.min(count, poolMaxPerPath()) - (this.nodePool.get(path)?.length ?? 0);
     const fresh: Node[] = [];
@@ -437,11 +439,24 @@ export class SpineUnitOverlay {
       if (ground.getSiblingIndex() !== slot) ground.setSiblingIndex(slot);
       slot += 1;
     }
+    // 兵身共用層接在地面層之後（兵身整層一起排，中間不插其他節點）
+    const body = this.bodyParent();
+    if (body?.isValid && body.parent === parent && body.getSiblingIndex() !== slot) body.setSiblingIndex(slot);
   }
 
   /** 指定要永遠壓在單位底下的地面層容器（PROG-2-9708） */
   public setGroundNodes(provider: () => ReadonlyArray<Node | null>): void {
     this.groundNodes = provider;
+  }
+
+  /** 指定兵身共用層（UnitBodyLayer）：兵身節點改掛在它底下；回傳 null 就沿用 getParent()。 */
+  public setBodyParent(provider: () => Node | null): void {
+    this.bodyParent = provider;
+  }
+
+  /** 兵身節點實際掛載的父節點：有兵身層用兵身層，否則用 getParent()。 */
+  private spineParent(): Node | null {
+    return this.bodyParent() ?? this.getParent();
   }
 
   /** attackStyle 只對 'attack' 有效：依兵種風格播分動作，缺動作時退回通用攻擊動作（PROG-2-9400）。 */
@@ -950,7 +965,7 @@ export class SpineUnitOverlay {
   }
 
   private load(id: string, entry: Entry): void {
-    const parent = this.getParent();
+    const parent = this.spineParent();
     if (!parent || this.failed.has(entry.config.path)) return;
     entry.loading = true;
     loadSkeletonData(entry.config.path, (err, data) => {

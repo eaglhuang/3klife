@@ -8,6 +8,7 @@ import {
 } from "../../core/systems/BattleDuelArena";
 import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
+import { ensureUnitBodyLayer } from "./UnitBodyLayer";
 import { OwnerComponentCache } from "./OwnerComponentCache";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
 import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
@@ -562,6 +563,8 @@ export class UnitRenderer extends Component {
     this.ensureRoots();
     // 格子 buff 標記在最底、揚塵在其上，兩者都壓在小兵底下（PROG-2-9708）
     this.spineUnits.setGroundNodes(() => [this.tileBuffMarkers.groundNode(), this.moveDust.groundNode(), ...this.enemyFocus.groundNodes()]);
+    // 兵身全部掛進共用層（UnitBodyLayer），中間不再夾特效與名牌節點（降繪製次數）
+    this.spineUnits.setBodyParent(() => this.ensureBodyLayerNode());
     this.ensureSceneKeyLight();
     // 精力一變就即時刷新名牌能量環與細條（放招、回復、地形），不等整盤重繪（PROG-2-9432）
     this.unsubVitality = services().event.on(EVENT_NAMES.GeneralVitalityChanged, (d) => {
@@ -3473,17 +3476,31 @@ export class UnitRenderer extends Component {
     const ui = this.uiRoot;
     if (!ui) return null;
     if (!this.hudRoot || !this.hudRoot.isValid || this.hudRoot.parent !== ui) {
+      // 先有兵身層，HUD 排在它正上方（兵身 → 血條與徽章 → 文字）
+      const body = this.ensureBodyLayerNode();
       const n = new Node("UnitHudRoot");
       n.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
       const tf = n.addComponent(UITransform);
       const uiTf = ui.getComponent(UITransform);
       if (uiTf) tf.setContentSize(uiTf.contentSize);
       ui.addChild(n);
-      n.setSiblingIndex(0);
+      n.setSiblingIndex(body && body.parent === ui ? body.getSiblingIndex() + 1 : 0);
       this.hudRoot = n;
     }
     return this.hudRoot;
   }
+
+  /** 兵身共用層（UnitBodyLayer）：uiRoot 換了就重建；HUD 已存在時排在 HUD 之下。 */
+  private ensureBodyLayerNode(): Node | null {
+    const ui = this.uiRoot;
+    if (!ui) return null;
+    if (!this.unitBodyLayer || !this.unitBodyLayer.isValid || this.unitBodyLayer.parent !== ui) {
+      const hud = this.hudRoot && this.hudRoot.isValid && this.hudRoot.parent === ui ? this.hudRoot : null;
+      this.unitBodyLayer = ensureUnitBodyLayer(ui, this.canvasNode?.layer ?? Layers.Enum.UI_2D, hud);
+    }
+    return this.unitBodyLayer;
+  }
+  private unitBodyLayer: Node | null = null;
 
   /** 部隊徽章合批圖層（PROG-2-9713）：uiRoot 換了（重建戰場）就重建 */
   private ensureBadgeLayers(): BadgeBatchLayers | null {
