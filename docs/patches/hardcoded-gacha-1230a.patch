@@ -1,0 +1,994 @@
+diff --git a/assets/scripts/core/systems/GachaResultTexts.ts b/assets/scripts/core/systems/GachaResultTexts.ts
+index 1721449658..91ae7c9a73 100644
+--- a/assets/scripts/core/systems/GachaResultTexts.ts
++++ b/assets/scripts/core/systems/GachaResultTexts.ts
+@@ -15,6 +15,22 @@ export const GACHA_RESULT_TEXT_ZH_TW = {
+     'ui.gacha.result.repull_ten': '再抽十連',
+     'ui.gacha.result.repull_cost': '花 {0}｜剩 {1}',
+     'ui.gacha.result.view_star_up': '看升星',
++    'ui.gacha.result.unsummoned': '未召喚',
++    'ui.gacha.result.enter_lobby': '進入大廳',
++    'ui.gacha.result.repull_once': '再{0}一次',
++    'ui.gacha.result.summary': '{0}結果 ({1}/{2})',
++    'ui.gacha.result.summary_top': '· 最高 {0} {1}',
++    'ui.gacha.result.hero_none': '絕世名將',
++    'ui.gacha.result.hero_desc_default': '名揚四海 · 天下歸心',
++    'ui.gacha.result.hero_desc_fallback': '義薄雲天 · 威震華夏 · 萬世流芳',
++    'ui.gacha.result.ssr_debut': '{0} · 絕世登場',
++    'ui.gacha.err.history': '讀取紀錄失敗',
++    'ui.gacha.err.gold': '黃金召喚失敗',
++    'ui.gacha.err.tickets': '召喚券失敗',
++    'ui.gacha.err.heroine': '紅顏池召喚失敗',
++    'ui.gacha.err.mentor': '支援卡召喚失敗',
++    'ui.gacha.err.limited': '限定池召喚失敗',
++    'ui.gacha.err.hero': '單機轉蛋失敗',
+ } as const;
+ 
+ export type GachaResultTextKey = keyof typeof GACHA_RESULT_TEXT_ZH_TW;
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index 5277e66ef2..b7f4d837d0 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -8,18 +8,32 @@
+ import { gachaCostFor, pickPullCurrency, type GachaCurrencyId, type GachaPoolDto, type GachaWalletDto } from '../../core/gacha/GachaApi';
+ import { GACHA_NODES, GACHA_RATE_NODES, GACHA_RATE_ROWS, type GachaPoolDef } from './GachaScreenNodes';
+ import { destinyProgressLine, gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export const GACHA_CURRENCY_LABEL: Readonly<Record<GachaCurrencyId, string>> = {
+     gems: '靈玉', gold: '黃金', tickets: '召喚券', bronze: '銅錢符', oracle: '求籤令', mentorTickets: '教官券', scorePoints: '積分',
+ };
+ 
++/** 貨幣名的翻譯鍵：與既有鍵共用（靈玉、黃金、求籤令…），沒有的才用新鍵 */
++const GACHA_CURRENCY_KEY: Readonly<Record<GachaCurrencyId, string>> = {
++    gems: 'UI_SHOP_TAB_GEM', gold: 'UI_SHOP_TAB_GOLD', tickets: 'ui.gacha.currency.tickets', bronze: 'ui.gacha.currency.bronze',
++    oracle: 'item.name.ITEM_ORACLE', mentorTickets: 'item.name.mentorTickets', scorePoints: 'UI_SHOP_TAB_SCORE',
++};
++
++/** 貨幣名（走翻譯，缺譯用繁中原文） */
++export function gachaCurrencyLabel(id: GachaCurrencyId, tr: ZhTr = zhOnly): string {
++    return tr(GACHA_CURRENCY_KEY[id], GACHA_CURRENCY_LABEL[id]);
++}
++
+ const HOUR_MS = 60 * 60 * 1000;
+ 
+ /** 剩餘時間：「剩 3 天 5 時」／「剩 5 時」 */
+-export function formatRemaining(endsAtMs: number, nowMs: number): string {
++export function formatRemaining(endsAtMs: number, nowMs: number, tr: ZhTr = zhOnly): string {
+     const hours = Math.max(0, Math.floor((endsAtMs - nowMs) / HOUR_MS));
+     const days = Math.floor(hours / 24);
+-    return days > 0 ? `剩 ${days} 天 ${hours % 24} 時` : `剩 ${hours} 時`;
++    return days > 0
++        ? tr('ui.gacha.remain.dh', '剩 {0} 天 {1} 時', String(days), String(hours % 24))
++        : tr('ui.gacha.remain.h', '剩 {0} 時', String(hours));
+ }
+ 
+ /** 右側面板與橫幅的動態內容：文字、要顯示／隱藏的節點、保底條比例（0..1） */
+@@ -42,8 +56,8 @@ function percentText(value: number): string {
+  * 名稱「名將召喚」→ 說明框標題「名將池說明」。
+  * 左上說明框同時是天命商店入口（紅顏池不累計天命值；教官池開的是教官兌換頁），要在框上寫明，玩家才知道可以點。
+  */
+-function briefTagOf(name: string, entry: string): string {
+-    return `▸ ${name.replace(/召喚$/, '池')}說明${entry ? ` ・ ${entry}` : ''}`;
++function briefTagOf(name: string, entry: string, tr: ZhTr = zhOnly): string {
++    return tr('ui.gacha.brief.tag', '▸ {0}說明', name.replace(/召喚$/, '池')) + (entry ? tr('ui.gacha.brief.entry', ' ・ {0}', entry) : '');
+ }
+ 
+ /** 名字拆成兩字間留空（原稿「關　羽」的排法），三字以上照原樣 */
+@@ -63,14 +77,15 @@ export function gachaHeroIdOf(pool: GachaPoolDef, dto: GachaPoolDto): string | n
+  * 十連鈕下方小字：取獎池「最近的硬保底」（hardAt 最小的階）逐字寫出，數字與階級都來自獎池（reward.pools），不寫死。
+  * 例：教官池 SR 第 10 抽、SSR 第 80 抽 → 「第 10 抽必出 SR 以上」。沒有獎池資料的舊池取小保底進度條（SSR）的抽數：「第 50 抽必出 SSR」。
+  */
+-export function tenNoteOf(dto: Pick<GachaPoolDto, 'pities'> & { pity: Pick<GachaPoolDto['pity'], 'max'> & { label?: string } }): string {
++export function tenNoteOf(dto: Pick<GachaPoolDto, 'pities'> & { pity: Pick<GachaPoolDto['pity'], 'max'> & { label?: string } }, tr: ZhTr = zhOnly): string {
+     const nearest = (dto.pities ?? []).slice().sort((a, b) => a.hardAt - b.hardAt)[0];
+     if (!nearest) {
+         // 沒有獎池資料的舊池：保底進度條本身就是 SSR 小保底（pity.max 抽必出），照實寫，不再誤稱 SR 以上
+-        const tier = /^SR/.test(dto.pity.label ?? '') ? 'SR 以上' : 'SSR';
+-        return `第 ${dto.pity.max} 抽必出 ${tier}`;
++        const tier = /^SR/.test(dto.pity.label ?? '') ? tr('ui.gacha.tier.above', '{0} 以上', 'SR') : 'SSR';
++        return tr('ui.gacha.ten.pity', '第 {0} 抽必出 {1}', String(dto.pity.max), tier);
+     }
+-    return `第 ${nearest.hardAt} 抽必出 ${nearest.tier === 'SSR' ? 'SSR' : `${nearest.tier} 以上`}`;
++    const tier = nearest.tier === 'SSR' ? 'SSR' : tr('ui.gacha.tier.above', '{0} 以上', nearest.tier);
++    return tr('ui.gacha.ten.pity', '第 {0} 抽必出 {1}', String(nearest.hardAt), tier);
+ }
+ 
+ /** 十連鈕下方的保底小字節點（原稿 GachaDs3_div_37） */
+@@ -80,10 +95,10 @@ export const GACHA_TEN_NOTE_NODE = 'GachaDs3_div_37';
+  * 召喚券持有數與「我的餘額」兩處文字共用的來源：同一份錢包快照（PROG-2-9176）。
+  * 抽完後只刷新這兩處（不重套整頁），避免畫面上「持有 N」與餘額各讀各的而數字不一致。
+  */
+-export function gachaWalletLabelTexts(wallet: Readonly<Partial<GachaWalletDto>>, mainCurrency: GachaCurrencyId): Record<string, string> {
++export function gachaWalletLabelTexts(wallet: Readonly<Partial<GachaWalletDto>>, mainCurrency: GachaCurrencyId, tr: ZhTr = zhOnly): Record<string, string> {
+     return {
+-        [GACHA_NODES.balance]: `${GACHA_CURRENCY_LABEL[mainCurrency]} ${(wallet[mainCurrency] ?? 0).toLocaleString('zh-TW')}`,
+-        [GACHA_NODES.ticketSummonLabel]: `持有 ${(wallet.tickets ?? 0).toLocaleString('zh-TW')}`,
++        [GACHA_NODES.balance]: `${gachaCurrencyLabel(mainCurrency, tr)} ${(wallet[mainCurrency] ?? 0).toLocaleString('zh-TW')}`,
++        [GACHA_NODES.ticketSummonLabel]: tr('ui.gacha.wallet.owned', '持有 {0}', (wallet.tickets ?? 0).toLocaleString('zh-TW')),
+     };
+ }
+ 
+@@ -93,6 +108,7 @@ export function gachaApiView(
+     wallet: Readonly<GachaWalletDto>,
+     nameOf: (generalId: string) => string,
+     nowMs: number,
++    tr: ZhTr = zhOnly,
+ ): GachaApiView {
+     const limited = pool.key === 'limited';
+     // 限定池原稿顯示「天命值」（滿額換限定 SSR）；其他池顯示距小保底的進度
+@@ -111,34 +127,34 @@ export function gachaApiView(
+     const [briefFirst] = dto.brief.split('\n');
+ 
+     const texts: Record<string, string> = {
+-        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key === 'support' ? '點此兌換教官卡' : pool.key !== 'legendary' ? '點此開天命商店' : ''),
+-        [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n本期 UP：${heroName}　機率提升` : dto.brief,
++        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key === 'support' ? tr('ui.gacha.brief.toSupport', '點此兌換教官卡') : pool.key !== 'legendary' ? tr('ui.gacha.brief.toDestiny', '點此開天命商店') : '', tr),
++        [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n${tr('ui.gacha.brief.up', '本期 UP：{0}　機率提升', heroName)}` : dto.brief,
+         [GACHA_NODES.rpPoolName]: dto.name,
+         [GACHA_NODES.rpPoolSub]: dto.sub,
+         [GACHA_NODES.rpPoolBadge]: dto.badge,
+-        [GACHA_NODES.pityTitle]: limited ? '天命值' : dto.pity.label,
++        [GACHA_NODES.pityTitle]: limited ? tr('ui.gacha.pity.destiny', '天命值') : dto.pity.label,
+         [GACHA_NODES.pityRemain]: String(Math.max(0, meterMax - meterCur)),
+         [GACHA_NODES.pityFillLabel]: `${meterCur} / ${meterMax}`,
+         // 價格框是原稿的窄數字框（貨幣圖示在框外），只放數字
+         [GACHA_NODES.pullSingleCost]: String(dto.singleCost),
+         [GACHA_NODES.pullTenCost]: String(tenCost),
+         [GACHA_NODES.pullTenOriginalCost]: String(dto.singleCost * 10),
+-        ...gachaWalletLabelTexts(wallet, mainCurrency),
++        ...gachaWalletLabelTexts(wallet, mainCurrency, tr),
+         // 十連鈕下方小字：只寫程式真的有的保底（累計每 N 抽必出 SR 以上；十連本身沒有額外保底，原稿「必得 SR 以上 1 名」程式沒做）
+-        [GACHA_TEN_NOTE_NODE]: tenNoteOf(dto),
++        [GACHA_TEN_NOTE_NODE]: tenNoteOf(dto, tr),
+         [GACHA_NODES.goldSummonLabel]: '×500',
+         [pool.eventChip]: limited
+-            ? `★ 本期限定 · ${dto.endsAtMs ? formatRemaining(dto.endsAtMs, nowMs) : '期間限定'}`
+-            : (dto.showcaseIsUp ? dto.series.replace(/常設$/, '本期 UP') : dto.series),
++            ? tr('ui.gacha.chip.limited', '★ 本期限定 · {0}', dto.endsAtMs ? formatRemaining(dto.endsAtMs, nowMs, tr) : tr('ui.gacha.chip.period', '期間限定'))
++            : (dto.showcaseIsUp ? dto.series.replace(/常設$/, tr('ui.gacha.chip.up', '本期 UP')) : dto.series),
+         // 保底進度一行：各池讀自己的保底計數（PROG-2-11143）；限定池顯示天命值
+         [pool.guarantee]: limited
+             ? destinyProgressLine(dto.pity.destinyCurrent, dto.pity.destinyMax)
+             : pityProgressLine({ current: dto.pity.current, max: dto.pity.max, targetKey: gachaPityTargetKey(dto.pity.label) }),
+     };
+     if (heroName) texts[pool.heroName] = spacedName(heroName);
+-    if (limited) texts[pool.heroTitle] = '本期限定 · 限定 SSR';
++    if (limited) texts[pool.heroTitle] = tr('ui.gacha.hero.limited', '本期限定 · 限定 SSR');
+     // 原稿稱號是示意主角的（支援卡池原稿寫「吳宮秘書」卻展示別人），沒有逐人稱號資料前改成不指名的池別稱號
+-    else if (pool.key === 'support') texts[pool.heroTitle] = '培育後盾 · SSR 教官卡';
++    else if (pool.key === 'support') texts[pool.heroTitle] = tr('ui.gacha.hero.support', '培育後盾 · SSR 教官卡');
+ 
+     const actives: Record<string, boolean> = {
+         // 十連沒打折時不顯示刪除線原價
+@@ -167,11 +183,12 @@ export const GACHA_LOADING_PLACEHOLDER = '--';
+  * 載入狀態：把原稿模板寫死的保底進度、保底說明、各池機率格蓋成佔位字，保底條歸零。
+  * 真資料（gachaApiView）回來後會整批覆寫這些節點；沒回來就一直是載入狀態，不會露出誤導選擇的數字。
+  */
+-export function gachaLoadingView(pool: GachaPoolDef): { texts: Record<string, string>; actives: Record<string, boolean>; pityRatio: number } {
++export function gachaLoadingView(pool: GachaPoolDef, tr: ZhTr = zhOnly): { texts: Record<string, string>; actives: Record<string, boolean>; pityRatio: number } {
++    const loading = tr('ui.gacha.loading', '載入中…');
+     const texts: Record<string, string> = {
+-        [GACHA_NODES.pityFillLabel]: GACHA_LOADING_TEXT,
++        [GACHA_NODES.pityFillLabel]: loading,
+         [GACHA_NODES.pityRemain]: GACHA_LOADING_PLACEHOLDER,
+-        [pool.guarantee]: GACHA_LOADING_TEXT,
++        [pool.guarantee]: loading,
+     };
+     for (let i = 0; i < GACHA_RATE_ROWS; i++) {
+         const nodes = GACHA_RATE_NODES(i);
+diff --git a/assets/scripts/ui/core/GachaFlowCoordinator.ts b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+index 6f0a58e6ee..61611e6dcb 100644
+--- a/assets/scripts/ui/core/GachaFlowCoordinator.ts
++++ b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+@@ -23,7 +23,7 @@ import { parseGachaMainPools, type GachaCurrencyId, type GachaMainPoolConfig } f
+ import { pullByQuote, type RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+ import { isInstructorPullCancelled, portCostText } from '../../core/gacha/InstructorGachaScreen';
+ import {
+-    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
++    commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityLabel, pickTopGachaResult, pullResultRarityLabel,
+     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
+ } from './GachaResultRanking';
+ import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
+@@ -339,22 +339,22 @@ export class GachaFlowCoordinator {
+             const data = await this._options.gachaService.getRecentPullHistory(limit);
+             showGachaHistory(data);
+         } catch (error) {
+-            this._emitError(error, '讀取紀錄失敗');
++            this._emitError(error, this._text('ui.gacha.err.history'));
+         }
+     }
+ 
+     /** 黃金召喚、召喚券也是轉蛋系統的一池（PROG-2-9021） */
+     public async runGoldSummon(): Promise<void> {
+-        await this._runPool(GOLD_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'gold', () => this.runGoldSummon(), '黃金召喚失敗');
++        await this._runPool(GOLD_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'gold', () => this.runGoldSummon(), this._text('ui.gacha.err.gold'));
+     }
+ 
+     public async runTicketSummon(): Promise<void> {
+-        await this._runPool(TICKET_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'tickets', () => this.runTicketSummon(), '召喚券失敗');
++        await this._runPool(TICKET_SUMMON_POOL_ID, 1, this._options.getGenerals(), 'tickets', () => this.runTicketSummon(), this._text('ui.gacha.err.tickets'));
+     }
+ 
+     /** 紅顏池召喚（PROG-2-1086）：扣 1 張召喚券抽 1 位女性武將，入名冊後可去結緣 */
+     public async runBeautySummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
+-        await this._runPool(poolId, drawCount, generals, 'heroine', () => this.runBeautySummon(poolId, generals, drawCount), '紅顏池召喚失敗');
++        await this._runPool(poolId, drawCount, generals, 'heroine', () => this.runBeautySummon(poolId, generals, drawCount), this._text('ui.gacha.err.heroine'));
+     }
+ 
+     /**
+@@ -362,12 +362,12 @@ export class GachaFlowCoordinator {
+      * generals 由呼叫端先篩成本池候選且有支援卡資料的武將。
+      */
+     public async runSupportSummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
+-        await this._runPool(poolId, drawCount, generals, 'mentor', () => this.runSupportSummon(poolId, generals, drawCount), '支援卡召喚失敗');
++        await this._runPool(poolId, drawCount, generals, 'mentor', () => this.runSupportSummon(poolId, generals, drawCount), this._text('ui.gacha.err.mentor'));
+     }
+ 
+     /** 限定池召喚（PROG-2-9024）：只收靈玉，本期焦點武將由排程帶入並提高機率 */
+     public async runLimitedSummon(poolId: string, generals: GeneralConfig[], drawCount = 1): Promise<void> {
+-        await this._runPool(poolId, drawCount, generals, 'limited', () => this.runLimitedSummon(poolId, generals, drawCount), '限定池召喚失敗');
++        await this._runPool(poolId, drawCount, generals, 'limited', () => this.runLimitedSummon(poolId, generals, drawCount), this._text('ui.gacha.err.limited'));
+     }
+ 
+     public async runLocalGacha(drawCount: number): Promise<void> {
+@@ -376,7 +376,7 @@ export class GachaFlowCoordinator {
+         const retry = resolvedCount === 10 && this._options.onRepullTen
+             ? async () => { await this._options.onRepullTen!(); }
+             : () => this.runLocalGacha(resolvedCount);
+-        await this._runPool(poolId, resolvedCount, this._options.getGenerals(), 'hero', retry, '單機轉蛋失敗');
++        await this._runPool(poolId, resolvedCount, this._options.getGenerals(), 'hero', retry, this._text('ui.gacha.err.hero'));
+     }
+ 
+     /**
+@@ -436,7 +436,7 @@ export class GachaFlowCoordinator {
+             const nodeMap = GACHA_PULL_RESULT_CARD_NODE_MAP[index];
+             const entry = results[index];
+             cardTexts[nodeMap.rarityId] = entry ? this._toPullResultRarityLabel(commercialDisplayTier(entry)) : '-';
+-            cardTexts[nodeMap.nameId] = entry ? entry.general.name : '未召喚';
++            cardTexts[nodeMap.nameId] = entry ? entry.general.name : this._text('ui.gacha.result.unsummoned');
+             cardTexts[nodeMap.starsId] = entry ? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))) : '';
+         }
+ 
+@@ -484,11 +484,11 @@ export class GachaFlowCoordinator {
+ 
+         const opening = repull === null;
+         const labels = flow.labels;
+-        const backText = labels?.back ?? (opening ? '進入大廳' : this._text('ui.gacha.result.back_lobby'));
+-        const repullText = labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : `再${title}一次`);
++        const backText = labels?.back ?? (opening ? this._text('ui.gacha.result.enter_lobby') : this._text('ui.gacha.result.back_lobby'));
++        const repullText = labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : this._text('ui.gacha.result.repull_once', title));
+         binder.setTexts({
+             ...cardTexts,
+-            GachaPullResult_title: `${badges ? gachaResultTitle(this._options.translate, badges) : `${labels?.header ?? title}結果 (${results.length}/${drawCount})${topResult ? ` · 最高 ${this._toPullResultRarityLabel(commercialDisplayTier(topResult))} ${topResult.general.name}` : ''}`}`,
++            GachaPullResult_title: badges ? gachaResultTitle(this._options.translate, badges) : `${this._text('ui.gacha.result.summary', labels?.header ?? title, String(results.length), String(drawCount))}${topResult ? this._text('ui.gacha.result.summary_top', this._toPullResultRarityLabel(commercialDisplayTier(topResult)), topResult.general.name) : ''}`,
+             GachaPullResult_repull_cost: flow.costText ?? '',
+             GachaPullResult_tap_hint: this._text('ui.gacha.result.tap_hint'),
+             GachaPullResult_view_star_up: this._text('ui.gacha.result.view_star_up'),
+@@ -499,9 +499,9 @@ export class GachaFlowCoordinator {
+             GachaPullResult_sum_high: raritySlots[0],
+             GachaPullResult_sum_mid: raritySlots[1],
+             GachaPullResult_sum_low: raritySlots[2],
+-            GachaPullResult_hero_rarity: topResult ? heroRarityText(commercialDisplayTier(topResult)) : '絕世名將',
+-            GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : '絕世名將',
+-            GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || '義薄雲天 · 威震華夏 · 萬世流芳') : '名揚四海 · 天下歸心'),
++            GachaPullResult_hero_rarity: topResult ? heroRarityLabel(commercialDisplayTier(topResult), this._options.translate) : this._text('ui.gacha.result.hero_none'),
++            GachaPullResult_hero_name: topResult ? `${topResult.general.name}${topResult.general.courtesyName ? ` · ${topResult.general.courtesyName}` : ''}` : this._text('ui.gacha.result.hero_none'),
++            GachaPullResult_hero_desc: heroLine ?? (topResult ? (topResult.general.description || this._text('ui.gacha.result.hero_desc_fallback')) : this._text('ui.gacha.result.hero_desc_default')),
+             // 宿命池等有專屬文案時覆蓋
+             ...(labels ? { GachaPullResult_hero_desc: labels.heroDesc || heroLine || labels.heroDescFallback || '' } : {}),
+         });
+@@ -723,7 +723,7 @@ export class GachaFlowCoordinator {
+                     rarity: this._toPullResultRarityLabel(tier),
+                     stars: this._realStars(entry.general.id) ?? gachaCardStars(toGachaCardTier(tier)).length,
+                     badge, badgeLabel: badge ? this._text(badge === 'new' ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup') : '',
+-                    line: showcaseDesc(entry.general, lines), os: '',
++                    line: showcaseDesc(entry.general, lines, this._options.translate), os: '',
+                 };
+             }),
+             back: isDestiny ? null : this._text('ui.gacha.result.back_lobby'),
+@@ -771,9 +771,9 @@ export class GachaFlowCoordinator {
+         if (!entry) return;
+         if (refreshTexts) {
+             binder.setTexts({
+-                GachaPullResult_hero_rarity: heroRarityText(commercialDisplayTier(entry)),
++                GachaPullResult_hero_rarity: heroRarityLabel(commercialDisplayTier(entry), this._options.translate),
+                 GachaPullResult_hero_name: `${entry.general.name}${entry.general.courtesyName ? ` · ${entry.general.courtesyName}` : ''}`,
+-                GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines),
++                GachaPullResult_hero_desc: showcaseDesc(entry.general, this._showcaseLines, this._options.translate),
+             });
+             if (this._portraitPage) {
+                 const line = formatGachaLine(this._showcaseLines, entry.general.id) ?? '';
+diff --git a/assets/scripts/ui/core/GachaPoolSwitcher.ts b/assets/scripts/ui/core/GachaPoolSwitcher.ts
+index a81a08bef9..11a12d7b3e 100644
+--- a/assets/scripts/ui/core/GachaPoolSwitcher.ts
++++ b/assets/scripts/ui/core/GachaPoolSwitcher.ts
+@@ -9,9 +9,12 @@
+  * Unity 對照：TabController.Select(index)，內容區換 SubView prefab 後再交給 Presenter 填資料。
+  */
+ import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ import { GACHA_CONTENT_SLOT, GACHA_POOLS, GachaPoolDef, gachaPoolBannerTexts, gachaPullBarTexts } from './GachaScreenNodes';
+ 
+ export interface GachaPoolHostPort {
++    /** 畫面文字的翻譯（缺省用繁中原文） */
++    translate?: ZhTr;
+     setActives(actives: Record<string, boolean>): void;
+     setTexts(texts: Record<string, string>): void;
+     switchLazySlot(slotId: string, fragmentId: string): Promise<boolean>;
+@@ -95,7 +98,8 @@ export class GachaPoolSwitcher {
+             if (seq !== this._seq) return;
+         }
+         this._onContentMounted?.(pool);
+-        this._port.setTexts({ ...gachaPullBarTexts(), ...gachaPoolBannerTexts(pool) });
++        const tr: ZhTr = this._port.translate ?? zhOnly;
++        this._port.setTexts({ ...gachaPullBarTexts(tr), ...gachaPoolBannerTexts(pool, tr) });
+         this._onShown?.(pool, index);
+     }
+ }
+diff --git a/assets/scripts/ui/core/GachaResultRanking.ts b/assets/scripts/ui/core/GachaResultRanking.ts
+index 8037677387..24bce63d68 100644
+--- a/assets/scripts/ui/core/GachaResultRanking.ts
++++ b/assets/scripts/ui/core/GachaResultRanking.ts
+@@ -7,6 +7,7 @@ import type { LocalGachaResultEntry } from '../../core/services/LocalGachaServic
+ import { INSTRUCTOR_GACHA_RESULT_POOL_ID } from '../../core/gacha/InstructorGachaScreen';
+ import { resolveCommercialBand, type CommercialBand } from '../../core/utils/CommercialRarityBand';
+ import { percentView } from '../../core/systems/StatLayers';
++import { gachaResultText, type Translate } from '../../core/systems/GachaResultTexts';
+ 
+ const RARITY_RANK: Readonly<Record<string, number>> = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
+ 
+@@ -70,8 +71,13 @@ export function pullResultRarityLabel(rarityTier: string | null | undefined): st
+ 
+ /** 大圖旁的稀有度文字：規格只把「絕世」給 SSR，其他等級只寫等級 */
+ export function heroRarityText(rarityTier: string | null | undefined): string {
++    return heroRarityLabel(rarityTier);
++}
++
++/** 同上，但文字走翻譯（t 缺省用繁中原文） */
++export function heroRarityLabel(rarityTier: string | null | undefined, t?: Translate): string {
+     const label = pullResultRarityLabel(rarityTier);
+-    return label === 'SSR' ? `${label} · 絕世登場` : label;
++    return label === 'SSR' ? gachaResultText(t, 'ui.gacha.result.ssr_debut', label) : label;
+ }
+ 
+ const RARITY_LABEL_RANK: Readonly<Record<string, number>> = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };
+diff --git a/assets/scripts/ui/core/GachaScreenNodes.ts b/assets/scripts/ui/core/GachaScreenNodes.ts
+index d6492a19e9..95bff76b4f 100644
+--- a/assets/scripts/ui/core/GachaScreenNodes.ts
++++ b/assets/scripts/ui/core/GachaScreenNodes.ts
+@@ -9,6 +9,7 @@
+  * Unity 對照：同一個 Gacha Prefab，各池只是不同的 ScriptableObject 設定。
+  */
+ import { buildGachaPoolGuideLines } from './GachaPoolGuidePresenter';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export const GACHA_SCREEN_ID = 'gacha-ds3';
+ 
+@@ -127,26 +128,26 @@ export const GACHA_POOLS: readonly GachaPoolDef[] = [
+ export const GACHA_POOL_INDEX = { general: 0, limited: 1, redFace: 2, support: 3 } as const;
+ 
+ /** 各池共用的抽卡列文字。 */
+-export function gachaPullBarTexts(): Record<string, string> {
++export function gachaPullBarTexts(tr: ZhTr = zhOnly): Record<string, string> {
+     return {
+-        [GACHA_NODES.pullSingleLabel]: '單抽',
++        [GACHA_NODES.pullSingleLabel]: tr('ui.gacha.pull.single', '單抽'),
+         [GACHA_NODES.pullSingleCost]: '150',
+-        [GACHA_NODES.pullTenLabel]: '十連抽',
++        [GACHA_NODES.pullTenLabel]: tr('ui.gacha.pull.ten', '十連抽'),
+         [GACHA_NODES.pullTenCost]: '1500',
+         [GACHA_NODES.goldSummonLabel]: '×500',
+     };
+ }
+ 
+ /** 各池橫幅文字（原稿是示意文字，這裡換成遊戲實際的池）。 */
+-export function gachaPoolBannerTexts(pool: GachaPoolDef): Record<string, string> {
++export function gachaPoolBannerTexts(pool: GachaPoolDef, tr: ZhTr = zhOnly): Record<string, string> {
+     const guide = buildGachaPoolGuideLines();
+     switch (pool.key) {
+         case 'general':
+             return { [pool.eventChip]: guide.generalSeries };
+         case 'limited':
+-            return { [pool.eventChip]: '★ 限定召喚 · 本期限定' };
++            return { [pool.eventChip]: tr('ui.gacha.banner.limited', '★ 限定召喚 · 本期限定') };
+         case 'legendary':
+-            return { [pool.eventChip]: '★ 紅顏系列 · 常設' };
++            return { [pool.eventChip]: tr('ui.gacha.banner.redFace', '★ 紅顏系列 · 常設') };
+         case 'support':
+             return { [pool.eventChip]: guide.supportSeries };
+         default:
+diff --git a/assets/scripts/ui/core/GachaShowcaseBanner.ts b/assets/scripts/ui/core/GachaShowcaseBanner.ts
+index d13843f6df..2fdafcb388 100644
+--- a/assets/scripts/ui/core/GachaShowcaseBanner.ts
++++ b/assets/scripts/ui/core/GachaShowcaseBanner.ts
+@@ -14,6 +14,7 @@ import { rebirthBreakthroughLine } from '../../core/systems/NumericalScriptLines
+ import { rebirthVoiceLines } from '../../core/systems/Rebirth';
+ import { ultimateUnlockLines } from '../../core/systems/UltimateScriptLines';
+ import type { GachaLineTable } from './GachaLines';
++import { gachaResultText, type Translate } from '../../core/systems/GachaResultTexts';
+ import { formatGachaLine } from './GachaLines';
+ 
+ /** 展示提示橫幅的 toast key：換人時只收掉自己這條 */
+@@ -51,6 +52,6 @@ export function shouldSwitchShowcase(currentId: string | null, nextId: string):
+ }
+ 
+ /** 展示區下方台詞：台詞表優先，沒有退回武將描述，再沒有用通用句 */
+-export function showcaseDesc(general: ShowcaseGeneral, table: GachaLineTable): string {
+-    return formatGachaLine(table, general.id) ?? (general.description || '義薄雲天 · 威震華夏 · 萬世流芳');
++export function showcaseDesc(general: ShowcaseGeneral, table: GachaLineTable, t?: Translate): string {
++    return formatGachaLine(table, general.id) ?? (general.description || gachaResultText(t, 'ui.gacha.result.hero_desc_fallback'));
+ }
+diff --git a/assets/scripts/ui/core/RecruitHallController.ts b/assets/scripts/ui/core/RecruitHallController.ts
+index 7f53538521..92c89cdf35 100644
+--- a/assets/scripts/ui/core/RecruitHallController.ts
++++ b/assets/scripts/ui/core/RecruitHallController.ts
+@@ -49,10 +49,10 @@ export interface RecruitHallAccess {
+  * 官職階位未達 officer-feature-unlocks.json 設定的解鎖階位（第 2 階）兩邊都擋；達到兩邊都開。
+  * 沒有「只預覽」的入口：能進就是完整招賢館（招募仍受黃金與名冊限制）。
+  */
+-export function recruitHallAccess(officerTier: number, officerExp?: number): RecruitHallAccess {
++export function recruitHallAccess(officerTier: number, officerExp?: number, tr: ZhTr = zhOnly): RecruitHallAccess {
+     const lock = lobbyActionLock('recruitHall', officerTier);
+     if (!lock.locked) return { allowed: true, message: '' };
+-    return { allowed: false, message: lockedActionToast('招賢館', lock, officerExp) };
++    return { allowed: false, message: lockedActionToast(tr('ui.recruit.title', '招賢館'), lock, officerExp) };
+ }
+ 
+ function statLine(g: GeneralConfig, tr: ZhTr): string {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 451cb530fc..74cd33c2e4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -647,6 +647,8 @@ function lobbyBlockingScreens(orientation: string): string[] {
+ const NURTURE_RETURN_TICK = 0.2;
+ /** 子選單／分類名稱的翻譯（給 lobbyActionName 用，不依賴建構時的服務） */
+ const lobbyNameTr = (key: string, zh: string): string => services().i18n.tr(key, zh);
++/** 轉蛋畫面文字的翻譯（缺譯退回繁中原文） */
++const gachaTr = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(key, zh, ...args);
+ 
+ /** 教學後那句傳令停幾秒 */
+ const FIRST_GUIDE_SEC = 6;
+@@ -11177,6 +11179,7 @@ export class LobbyScene extends Component {
+                 switchLazySlot: (slot, fragment) => host.switchLazySlot(slot, fragment),
+                 applyTabRegionsForFragment: (fragment) => host.applyTabRegionsForFragment(fragment),
+                 mountSection: (anchor, fragment, replace) => host.mountSection(anchor, fragment, replace),
++                translate: gachaTr,
+             }, GACHA_POOLS, (pool) => this._onGachaPoolShown(host, pool), undefined, (pool) => this._applyGachaLoadingState(host, pool));
+         if (!reuse) {
+             // 畫面已重建：作廢舊 switcher 在途的切換，避免它把舊池內容掛回新畫面
+@@ -11276,7 +11279,7 @@ export class LobbyScene extends Component {
+     private _applyGachaLoadingState(host: UIScreenPreviewHost, pool: GachaPoolDef): void {
+         const binder = host.binder;
+         if (!binder) return;
+-        const view = gachaLoadingView(pool);
++        const view = gachaLoadingView(pool, gachaTr);
+         setGachaTexts(binder, view.texts);
+         const track = binder.getNode(GACHA_NODES.pityTrack)?.getComponent(UITransform);
+         const fill = binder.getNode(GACHA_NODES.pityFill)?.getComponent(UITransform);
+@@ -11614,7 +11617,7 @@ export class LobbyScene extends Component {
+         updateGachaWalletStrip(this._gachaHost?.binder?.getNode(GACHA_NODES.pullTen) ? this._gachaHost.node : null, wallet);
+         // 同一份快照也刷新「持有 N」與「我的餘額」，避免只有資源列變、這兩處停在舊值（PROG-2-9176）
+         if (this._gachaHost?.binder?.getNode(GACHA_NODES.pullTen) && this._gachaBalanceCurrency) {
+-            setGachaTexts(this._gachaHost.binder, gachaWalletLabelTexts(wallet, this._gachaBalanceCurrency));
++            setGachaTexts(this._gachaHost.binder, gachaWalletLabelTexts(wallet, this._gachaBalanceCurrency, gachaTr));
+         }
+         this._refreshLobbyHallTopbar();
+         // 抽完、回轉蛋頁都會走這裡；天命值跟著刷新（PROG-2-1158）
+@@ -12568,7 +12571,7 @@ export class LobbyScene extends Component {
+         // 各池整頁配色（原稿切池改 body[data-pool]，轉換器依分頁產生變體；沒有變體＝原配色）：只重套變色的 slot（PROG-2-9025）
+         await host.applySkinVariant(pool.layoutKey, variants?.[pool.layoutKey]?.slots ?? null);
+         if (this._gachaPoolSwitcher?.pool !== pool) return;
+-        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now());
++        let view = gachaApiView(pool, dto, wallet, nameOf, Date.now(), gachaTr);
+         if (pool.key === 'support' && await this._getInstructorGacha().ensure()) {
+             if (this._gachaPoolSwitcher?.pool !== pool) return;
+             view = this._getInstructorGacha().poolView(view, pool, (current, max) => pityProgressLine({ current, max, targetKey: gachaPityTargetKey(dto.pity.label) }), dto.series.replace(/常設$/, ''));
+diff --git a/i18n-requests/PROG-hardcoded-gacha-1230a.json b/i18n-requests/PROG-hardcoded-gacha-1230a.json
+new file mode 100644
+index 0000000000..d0939597cd
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-gacha-1230a.json
+@@ -0,0 +1,278 @@
++{
++  "task": "hardcoded-gacha-1230a",
++  "requests": [
++    {
++      "key": "ui.gacha.result.unsummoned",
++      "zhTW": "未召喚",
++      "screen": "gacha-result",
++      "maxWidth": 7,
++      "note": "十連結果：沒抽到的格子"
++    },
++    {
++      "key": "ui.gacha.result.enter_lobby",
++      "zhTW": "進入大廳",
++      "screen": "gacha-result",
++      "maxWidth": 8,
++      "note": "結果頁返回鈕（開場）"
++    },
++    {
++      "key": "ui.gacha.result.repull_once",
++      "zhTW": "再{0}一次",
++      "screen": "gacha-result",
++      "maxWidth": 8,
++      "note": "{0} 是池名（如 名將召喚）"
++    },
++    {
++      "key": "ui.gacha.result.summary",
++      "zhTW": "{0}結果 ({1}/{2})",
++      "screen": "gacha-result",
++      "maxWidth": 11,
++      "note": "{0} 池名 {1} 抽到 {2} 抽"
++    },
++    {
++      "key": "ui.gacha.result.summary_top",
++      "zhTW": "· 最高 {0} {1}",
++      "screen": "gacha-result",
++      "maxWidth": 10,
++      "note": "{0} 稀有度 {1} 武將名"
++    },
++    {
++      "key": "ui.gacha.result.hero_none",
++      "zhTW": "絕世名將",
++      "screen": "gacha-result",
++      "maxWidth": 8,
++      "note": "大圖沒有武將時的稱號"
++    },
++    {
++      "key": "ui.gacha.result.hero_desc_default",
++      "zhTW": "名揚四海 · 天下歸心",
++      "screen": "gacha-result",
++      "maxWidth": 14,
++      "note": "沒有結果時的通用台詞"
++    },
++    {
++      "key": "ui.gacha.result.hero_desc_fallback",
++      "zhTW": "義薄雲天 · 威震華夏 · 萬世流芳",
++      "screen": "gacha-result",
++      "maxWidth": 19,
++      "note": "武將沒有台詞時的通用句"
++    },
++    {
++      "key": "ui.gacha.result.ssr_debut",
++      "zhTW": "{0} · 絕世登場",
++      "screen": "gacha-result",
++      "maxWidth": 11,
++      "note": "{0} 稀有度（SSR）"
++    },
++    {
++      "key": "ui.gacha.err.history",
++      "zhTW": "讀取紀錄失敗",
++      "screen": "gacha-result",
++      "maxWidth": 10,
++      "note": "轉蛋紀錄錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.gold",
++      "zhTW": "黃金召喚失敗",
++      "screen": "gacha",
++      "maxWidth": 10,
++      "note": "黃金召喚錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.tickets",
++      "zhTW": "召喚券失敗",
++      "screen": "gacha",
++      "maxWidth": 9,
++      "note": "召喚券錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.heroine",
++      "zhTW": "紅顏池召喚失敗",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "紅顏池錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.mentor",
++      "zhTW": "支援卡召喚失敗",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "教官池錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.limited",
++      "zhTW": "限定池召喚失敗",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "限定池錯誤提示"
++    },
++    {
++      "key": "ui.gacha.err.hero",
++      "zhTW": "單機轉蛋失敗",
++      "screen": "gacha",
++      "maxWidth": 10,
++      "note": "名將池錯誤提示"
++    },
++    {
++      "key": "ui.gacha.currency.tickets",
++      "zhTW": "召喚券",
++      "screen": "gacha",
++      "maxWidth": 7,
++      "note": "貨幣名（召喚券）"
++    },
++    {
++      "key": "ui.gacha.currency.bronze",
++      "zhTW": "銅錢符",
++      "screen": "gacha",
++      "maxWidth": 7,
++      "note": "貨幣名（銅錢符）"
++    },
++    {
++      "key": "ui.gacha.remain.dh",
++      "zhTW": "剩 {0} 天 {1} 時",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "限定池倒數（有天數）"
++    },
++    {
++      "key": "ui.gacha.remain.h",
++      "zhTW": "剩 {0} 時",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "限定池倒數（只有時）"
++    },
++    {
++      "key": "ui.gacha.brief.tag",
++      "zhTW": "▸ {0}說明",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "說明框標題，{0} 是池名"
++    },
++    {
++      "key": "ui.gacha.brief.entry",
++      "zhTW": " ・ {0}",
++      "screen": "gacha",
++      "maxWidth": 7,
++      "note": "說明框標題後綴，{0} 是入口說明"
++    },
++    {
++      "key": "ui.gacha.brief.toSupport",
++      "zhTW": "點此兌換教官卡",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "教官池說明入口"
++    },
++    {
++      "key": "ui.gacha.brief.toDestiny",
++      "zhTW": "點此開天命商店",
++      "screen": "gacha",
++      "maxWidth": 11,
++      "note": "天命商店入口"
++    },
++    {
++      "key": "ui.gacha.brief.up",
++      "zhTW": "本期 UP：{0}　機率提升",
++      "screen": "gacha",
++      "maxWidth": 15,
++      "note": "限定池焦點武將，{0} 是武將名"
++    },
++    {
++      "key": "ui.gacha.tier.above",
++      "zhTW": "{0} 以上",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "稀有度以上，{0} 是階級"
++    },
++    {
++      "key": "ui.gacha.ten.pity",
++      "zhTW": "第 {0} 抽必出 {1}",
++      "screen": "gacha",
++      "maxWidth": 12,
++      "note": "十連下方保底小字：{0} 抽數 {1} 階級"
++    },
++    {
++      "key": "ui.gacha.wallet.owned",
++      "zhTW": "持有 {0}",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "召喚券持有數"
++    },
++    {
++      "key": "ui.gacha.pity.destiny",
++      "zhTW": "天命值",
++      "screen": "gacha",
++      "maxWidth": 7,
++      "note": "限定池保底條標題"
++    },
++    {
++      "key": "ui.gacha.chip.limited",
++      "zhTW": "★ 本期限定 · {0}",
++      "screen": "gacha",
++      "maxWidth": 12,
++      "note": "限定池標籤，{0} 是倒數"
++    },
++    {
++      "key": "ui.gacha.chip.period",
++      "zhTW": "期間限定",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "限定池沒有結束時間時"
++    },
++    {
++      "key": "ui.gacha.chip.up",
++      "zhTW": "本期 UP",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "池名常設字換成本期 UP"
++    },
++    {
++      "key": "ui.gacha.hero.limited",
++      "zhTW": "本期限定 · 限定 SSR",
++      "screen": "gacha",
++      "maxWidth": 14,
++      "note": "限定池大圖稱號"
++    },
++    {
++      "key": "ui.gacha.hero.support",
++      "zhTW": "培育後盾 · SSR 教官卡",
++      "screen": "gacha",
++      "maxWidth": 15,
++      "note": "教官池大圖稱號"
++    },
++    {
++      "key": "ui.gacha.loading",
++      "zhTW": "載入中…",
++      "screen": "gacha",
++      "maxWidth": 8,
++      "note": "資料回來前的佔位字"
++    },
++    {
++      "key": "ui.gacha.pull.single",
++      "zhTW": "單抽",
++      "screen": "gacha",
++      "maxWidth": 6,
++      "note": "抽卡列：單抽鈕"
++    },
++    {
++      "key": "ui.gacha.pull.ten",
++      "zhTW": "十連抽",
++      "screen": "gacha",
++      "maxWidth": 7,
++      "note": "抽卡列：十連鈕"
++    },
++    {
++      "key": "ui.gacha.banner.limited",
++      "zhTW": "★ 限定召喚 · 本期限定",
++      "screen": "gacha",
++      "maxWidth": 15,
++      "note": "池橫幅標籤（限定）"
++    },
++    {
++      "key": "ui.gacha.banner.redFace",
++      "zhTW": "★ 紅顏系列 · 常設",
++      "screen": "gacha",
++      "maxWidth": 13,
++      "note": "池橫幅標籤（紅顏）"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json b/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json
+new file mode 100644
+index 0000000000..054e232533
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json
+@@ -0,0 +1,129 @@
++{
++  "task": "hardcoded-gacha-1230a",
++  "note": "轉蛋／招募抽卡畫面直接寫死的中文改走 i18n",
++  "translations": {
++    "zh-CN": {
++      "ui.gacha.result.unsummoned": "未召唤",
++      "ui.gacha.result.enter_lobby": "进入大厅",
++      "ui.gacha.result.repull_once": "再{0}一次",
++      "ui.gacha.result.summary": "{0}结果 ({1}/{2})",
++      "ui.gacha.result.summary_top": "· 最高 {0} {1}",
++      "ui.gacha.result.hero_none": "绝世名将",
++      "ui.gacha.result.hero_desc_default": "名扬四海 · 天下归心",
++      "ui.gacha.result.hero_desc_fallback": "义薄云天 · 威震华夏 · 万世流芳",
++      "ui.gacha.result.ssr_debut": "{0} · 绝世登场",
++      "ui.gacha.err.history": "读取纪录失败",
++      "ui.gacha.err.gold": "黄金召唤失败",
++      "ui.gacha.err.tickets": "召唤券失败",
++      "ui.gacha.err.heroine": "红颜池召唤失败",
++      "ui.gacha.err.mentor": "支援卡召唤失败",
++      "ui.gacha.err.limited": "限定池召唤失败",
++      "ui.gacha.err.hero": "单机转蛋失败",
++      "ui.gacha.currency.tickets": "召唤券",
++      "ui.gacha.currency.bronze": "铜钱符",
++      "ui.gacha.remain.dh": "剩 {0} 天 {1} 时",
++      "ui.gacha.remain.h": "剩 {0} 时",
++      "ui.gacha.brief.tag": "▸ {0}说明",
++      "ui.gacha.brief.entry": " ・ {0}",
++      "ui.gacha.brief.toSupport": "点此兑换教官卡",
++      "ui.gacha.brief.toDestiny": "点此开天命商店",
++      "ui.gacha.brief.up": "本期 UP：{0}　机率提升",
++      "ui.gacha.tier.above": "{0} 以上",
++      "ui.gacha.ten.pity": "第 {0} 抽必出 {1}",
++      "ui.gacha.wallet.owned": "持有 {0}",
++      "ui.gacha.pity.destiny": "天命值",
++      "ui.gacha.chip.limited": "★ 限定召唤 · {0}",
++      "ui.gacha.chip.period": "期间限定",
++      "ui.gacha.chip.up": "本期 UP",
++      "ui.gacha.hero.limited": "本期限定 · 限定 SSR",
++      "ui.gacha.hero.support": "培育后盾 · SSR 教官卡",
++      "ui.gacha.loading": "载入中…",
++      "ui.gacha.pull.single": "单抽",
++      "ui.gacha.pull.ten": "十连抽",
++      "ui.gacha.banner.limited": "★ 限定召唤 · 本期限定",
++      "ui.gacha.banner.redFace": "★ 红颜系列 · 常设"
++    },
++    "en": {
++      "ui.gacha.result.unsummoned": "Not summoned",
++      "ui.gacha.result.enter_lobby": "Enter lobby",
++      "ui.gacha.result.repull_once": "Draw {0} again",
++      "ui.gacha.result.summary": "{0} results ({1}/{2})",
++      "ui.gacha.result.summary_top": "· Best {0} {1}",
++      "ui.gacha.result.hero_none": "Legendary hero",
++      "ui.gacha.result.hero_desc_default": "Famed across the land · The realm turns to you",
++      "ui.gacha.result.hero_desc_fallback": "Loyal as steel · Mighty across China · Remembered forever",
++      "ui.gacha.result.ssr_debut": "{0} · Legendary debut",
++      "ui.gacha.err.history": "Failed to load history",
++      "ui.gacha.err.gold": "Gold summon failed",
++      "ui.gacha.err.tickets": "Summon ticket draw failed",
++      "ui.gacha.err.heroine": "Beauty pool summon failed",
++      "ui.gacha.err.mentor": "Support card summon failed",
++      "ui.gacha.err.limited": "Limited pool summon failed",
++      "ui.gacha.err.hero": "Solo gacha failed",
++      "ui.gacha.currency.tickets": "Summon tickets",
++      "ui.gacha.currency.bronze": "Bronze charm",
++      "ui.gacha.remain.dh": "{0}d {1}h left",
++      "ui.gacha.remain.h": "{0}h left",
++      "ui.gacha.brief.tag": "▸ {0} guide",
++      "ui.gacha.brief.entry": " · {0}",
++      "ui.gacha.brief.toSupport": "Tap to exchange mentor cards",
++      "ui.gacha.brief.toDestiny": "Tap to open the Destiny Shop",
++      "ui.gacha.brief.up": "Current UP: {0}  rate up",
++      "ui.gacha.tier.above": "{0} and above",
++      "ui.gacha.ten.pity": "Guaranteed {1} at pull {0}",
++      "ui.gacha.wallet.owned": "Owned {0}",
++      "ui.gacha.pity.destiny": "Destiny",
++      "ui.gacha.chip.limited": "★ Limited summon · {0}",
++      "ui.gacha.chip.period": "Limited time",
++      "ui.gacha.chip.up": "Current UP",
++      "ui.gacha.hero.limited": "Limited · Limited SSR",
++      "ui.gacha.hero.support": "Mentor backer · SSR mentor card",
++      "ui.gacha.loading": "Loading…",
++      "ui.gacha.pull.single": "Single",
++      "ui.gacha.pull.ten": "10-pull",
++      "ui.gacha.banner.limited": "★ Limited summon · This period",
++      "ui.gacha.banner.redFace": "★ Beauty series · Permanent"
++    },
++    "ja": {
++      "ui.gacha.result.unsummoned": "未召喚",
++      "ui.gacha.result.enter_lobby": "ロビーへ",
++      "ui.gacha.result.repull_once": "もう一度{0}",
++      "ui.gacha.result.summary": "{0}結果 ({1}/{2})",
++      "ui.gacha.result.summary_top": "・最高 {0} {1}",
++      "ui.gacha.result.hero_none": "絶世の名将",
++      "ui.gacha.result.hero_desc_default": "名は四海に轟く・天下は心を寄せる",
++      "ui.gacha.result.hero_desc_fallback": "義は雲を貫き・威は華夏に震う・万世に名を残す",
++      "ui.gacha.result.ssr_debut": "{0} · 絶世の登場",
++      "ui.gacha.err.history": "履歴の読み込みに失敗",
++      "ui.gacha.err.gold": "黄金召喚に失敗",
++      "ui.gacha.err.tickets": "召喚券の召喚に失敗",
++      "ui.gacha.err.heroine": "紅顏池の召喚に失敗",
++      "ui.gacha.err.mentor": "支援カードの召喚に失敗",
++      "ui.gacha.err.limited": "限定プールの召喚に失敗",
++      "ui.gacha.err.hero": "単独ガチャに失敗",
++      "ui.gacha.currency.tickets": "召喚券",
++      "ui.gacha.currency.bronze": "銅銭符",
++      "ui.gacha.remain.dh": "残り{0}日{1}時",
++      "ui.gacha.remain.h": "残り{0}時",
++      "ui.gacha.brief.tag": "▸ {0}の説明",
++      "ui.gacha.brief.entry": "・{0}",
++      "ui.gacha.brief.toSupport": "タップで教官カードと交換",
++      "ui.gacha.brief.toDestiny": "タップで天命ショップへ",
++      "ui.gacha.brief.up": "今期UP：{0}　確率アップ",
++      "ui.gacha.tier.above": "{0}以上",
++      "ui.gacha.ten.pity": "{0}回目で{1}確定",
++      "ui.gacha.wallet.owned": "所持 {0}",
++      "ui.gacha.pity.destiny": "天命値",
++      "ui.gacha.chip.limited": "★ 期間限定召喚・{0}",
++      "ui.gacha.chip.period": "期間限定",
++      "ui.gacha.chip.up": "今期UP",
++      "ui.gacha.hero.limited": "期間限定・限定SSR",
++      "ui.gacha.hero.support": "育成の後ろ盾・SSR教官カード",
++      "ui.gacha.loading": "読み込み中…",
++      "ui.gacha.pull.single": "単発",
++      "ui.gacha.pull.ten": "10連",
++      "ui.gacha.banner.limited": "★ 期間限定召喚・今期限定",
++      "ui.gacha.banner.redFace": "★ 紅顏シリーズ・常設"
++    }
++  }
++}
+diff --git a/tests/HardcodedGachaI18n1230a.test.ts b/tests/HardcodedGachaI18n1230a.test.ts
+new file mode 100644
+index 0000000000..a80b47c59f
+--- /dev/null
++++ b/tests/HardcodedGachaI18n1230a.test.ts
+@@ -0,0 +1,83 @@
++/**
++ * HardcodedGachaI18n1230a.test.ts — 轉蛋／招募抽卡直接寫死的中文改走 i18n 的申請檔一致性。
++ *
++ * 檢查：申請檔的繁中（zhTW）與程式後備原文一字不差、佔位符 {0}… 連續且與各語系譯文對得上；
++ * 另外確認翻譯函式有接上（帶入譯文時畫面文字跟著換）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { gachaWalletLabelTexts } from '../assets/scripts/ui/core/GachaApiTexts';
++
++const ROOT = path.join(__dirname, '..');
++const REQUEST = path.join(ROOT, 'i18n-requests', 'PROG-hardcoded-gacha-1230a.json');
++const TRANSLATIONS = path.join(ROOT, 'i18n-requests', 'PROG-hardcoded-gacha-1230a.translations.json');
++const SOURCES = ['GachaResultTexts.ts', 'GachaApiTexts.ts', 'GachaScreenNodes.ts', 'GachaFlowCoordinator.ts']
++    .map((f) => fs.readFileSync(path.join(ROOT, 'assets', 'scripts', f === 'GachaResultTexts.ts' ? 'core/systems' : 'ui/core', f), 'utf8'))
++    .join('\n');
++
++interface Req { key: string; zhTW: string; maxWidth: number }
++
++function placeholders(text: string): string[] {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort();
++}
++
++/** 程式裡寫成 `'鍵', '原文'`（tr／_text 的後備）或 `'鍵': '原文'`（結果文字表）都算有寫進去 */
++/** 後備原文寫在常數或對照表裡的鍵：鍵 → 原始碼中的片段 */
++const FALLBACK_IN_TABLE: Readonly<Record<string, string>> = {
++    'ui.gacha.loading': "GACHA_LOADING_TEXT = '載入中…'",
++    'ui.gacha.currency.tickets': "tickets: '召喚券'",
++    'ui.gacha.currency.bronze': "bronze: '銅錢符'",
++};
++
++function hasFallback(key: string, zh: string): boolean {
++    if (SOURCES.includes(`'${key}', '${zh}'`) || SOURCES.includes(`'${key}': '${zh}'`)) return true;
++    const table = FALLBACK_IN_TABLE[key];
++    return table !== undefined && table.includes(`'${zh}'`) && SOURCES.includes(table);
++}
++
++export function createHardcodedGachaI18n1230aSuite(): TestSuite {
++    const suite = new TestSuite('HardcodedGachaI18n1230a (轉蛋寫死中文 i18n 申請檔)');
++    const requests: Req[] = JSON.parse(fs.readFileSync(REQUEST, 'utf8')).requests;
++    const translations: Record<string, Record<string, string>> = JSON.parse(fs.readFileSync(TRANSLATIONS, 'utf8')).translations;
++
++    suite.test('申請檔有鍵，且每列都有 maxWidth', () => {
++        assert.isTrue(requests.length > 0, '申請檔不可為空');
++        for (const r of requests) assert.isTrue(typeof r.maxWidth === 'number' && r.maxWidth > 0, `${r.key} 缺 maxWidth`);
++    });
++
++    suite.test('申請檔的繁中與程式後備一字不差（寫在轉蛋的 .ts 裡）', () => {
++        for (const r of requests) assert.isTrue(hasFallback(r.key, r.zhTW), `${r.key} 的後備與申請檔不同或不存在`);
++    });
++
++    suite.test('繁中佔位符連續（{0}、{1}…）', () => {
++        for (const r of requests) {
++            const found = placeholders(r.zhTW);
++            const expected = found.map((_, i) => `{${i}}`).sort();
++            assert.isTrue(JSON.stringify(found) === JSON.stringify(expected), `${r.key} 佔位符不連續：${found.join(',')}`);
++        }
++    });
++
++    suite.test('三個語系都有譯文，佔位符與繁中一致', () => {
++        for (const lang of ['zh-CN', 'en', 'ja']) {
++            const table = translations[lang];
++            assert.isTrue(!!table, `缺 ${lang} 譯文`);
++            for (const r of requests) {
++                const text = table[r.key];
++                assert.isTrue(typeof text === 'string' && text.length > 0, `${lang} 缺 ${r.key}`);
++                assert.isTrue(JSON.stringify(placeholders(text)) === JSON.stringify(placeholders(r.zhTW)),
++                    `${lang} ${r.key} 佔位符與繁中不同`);
++            }
++        }
++    });
++
++    suite.test('錢包文字接上翻譯函式；沒有翻譯時仍是原文', () => {
++        const wallet = { gems: 0 } as never;
++        const plain = Object.values(gachaWalletLabelTexts(wallet, 'gems'));
++        assert.equals('靈玉 0', plain[0]);
++        const translated = Object.values(gachaWalletLabelTexts(wallet, 'gems', (key, zh) => (key === 'UI_SHOP_TAB_GEM' ? 'Jade' : zh)));
++        assert.equals('Jade 0', translated[0]);
++    });
++
++    return suite;
++}

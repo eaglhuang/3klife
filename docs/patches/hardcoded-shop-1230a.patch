@@ -1,0 +1,363 @@
+diff --git a/assets/scripts/ui/core/ShopChooseController.ts b/assets/scripts/ui/core/ShopChooseController.ts
+index 7c45aa11d5..b4bad01ab4 100644
+--- a/assets/scripts/ui/core/ShopChooseController.ts
++++ b/assets/scripts/ui/core/ShopChooseController.ts
+@@ -12,7 +12,7 @@
+ import { canAffordOffer, ITEM_SHOP_OFFERS, purchaseShopOffer, type ShopOffer } from '../../core/systems/ItemShopPricing';
+ import { ITEM_ADMISSION_TOKEN, ITEM_JOB_CHANGE_ORDER, ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
+ import { ITEM_DISPLAY_NAMES } from '../../core/systems/PlayerInventory';
+-import { OFFER_EFFECT_TEXT, type ShopMainDeps } from './ShopMainController';
++import { offerEffectText, type ShopMainDeps } from './ShopMainController';
+ 
+ export const SHOP_TILE_SLOTS = 6;
+ 
+@@ -185,7 +185,7 @@ export class ShopChooseController {
+             texts.shopDetailIconGlyph = itemGlyph(offer.itemId);
+             texts.shopConfirmIconGlyph = itemGlyph(offer.itemId);
+             texts.shopDetailOwned = this._t('shopChoose.owned', '手上有 {0} 個', this._deps.owned(offer.itemId));
+-            texts.shopDetailEffect = OFFER_EFFECT_TEXT[offer.itemId] ?? '';
++            texts.shopDetailEffect = offerEffectText(offer.itemId, (k, f) => this._t(k, f));
+             texts.shopBuyPrice = this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
+             enabled.btnShopBuy = affordable && !this._confirming && !this._busy;
+             if (!affordable) {
+diff --git a/assets/scripts/ui/core/ShopMainController.ts b/assets/scripts/ui/core/ShopMainController.ts
+index 46c1314b96..7ef6e052cb 100644
+--- a/assets/scripts/ui/core/ShopMainController.ts
++++ b/assets/scripts/ui/core/ShopMainController.ts
+@@ -29,18 +29,32 @@ export interface ShopMainDeps {
+     spendGems(amount: number): boolean;
+     grant(itemId: string, quantity: number): Promise<unknown> | unknown;
+     offers?: readonly Readonly<ShopOffer>[];
++    /** 畫面文字的翻譯（缺省用繁中原文）；{0}… 由呼叫端代入 */
++    translate?: (key: string, fallback: string, ...args: (string | number)[]) => string;
+ }
+ 
+-/** 經濟系統 §道具定價的「功能」欄 */
+-export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze({
+-    [ITEM_VITALITY_PILL]: '精力 +50',
+-    [ITEM_PREMIUM_VITALITY_PILL]: '精力 +100',
+-    [ITEM_ORACLE_TOKEN]: '名士占卜 ×1',
+-    [ITEM_ADMISSION_TOKEN]: '培育名額 ×1',
+-    [ITEM_JOB_CHANGE_ORDER]: '20 歲轉職 ×1',
+-    [ITEM_LONGEVITY_PILL]: '壽命 +3 歲',
++/** 經濟系統 §道具定價的「功能」欄：翻譯鍵與繁中原文 */
++const OFFER_EFFECT_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
++    [ITEM_VITALITY_PILL]: ['shopMain.effect.vitality', '精力 +50'],
++    [ITEM_PREMIUM_VITALITY_PILL]: ['shopMain.effect.premiumVitality', '精力 +100'],
++    [ITEM_ORACLE_TOKEN]: ['shopMain.effect.oracle', '名士占卜 ×1'],
++    [ITEM_ADMISSION_TOKEN]: ['shopMain.effect.admission', '培育名額 ×1'],
++    [ITEM_JOB_CHANGE_ORDER]: ['shopMain.effect.jobChange', '20 歲轉職 ×1'],
++    [ITEM_LONGEVITY_PILL]: ['shopMain.effect.longevity', '壽命 +3 歲'],
+ });
+ 
++/** 繁中原文表（不走翻譯時的功能欄文字） */
++export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze(
++    Object.fromEntries(Object.entries(OFFER_EFFECT_KEYS).map(([id, [, zh]]) => [id, zh])),
++);
++
++/** 道具的功能欄文字；沒有功能的道具回空字串 */
++export function offerEffectText(itemId: string, t?: (key: string, fallback: string) => string): string {
++    const hit = OFFER_EFFECT_KEYS[itemId];
++    if (!hit) return '';
++    return t ? t(hit[0], hit[1]) : hit[1];
++}
++
+ export class ShopMainController {
+     private readonly _offers: readonly Readonly<ShopOffer>[];
+     private readonly _gate: ConfirmGate;
+@@ -70,13 +84,13 @@ export class ShopMainController {
+         const gems = this._deps.gems();
+         if (!canAffordOffer(offer, gems)) {
+             this._gate.cancel();
+-            this._notice = `靈玉不足：${name}要 ${offer.price}，目前有 ${gems}`;
++            this._notice = this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, gems);
+             return false;
+         }
+         const press = this._gate.press(String(index));
+         if (press === 'ignored') return false;
+         if (press === 'armed') {
+-            this._notice = `再按一次，以靈玉 ${offer.price} 購買${name}`;
++            this._notice = this._t('shopMain.notice.armed', '再按一次，以靈玉 {0} 購買{1}', offer.price, name);
+             return false;
+         }
+         this._busy = true;
+@@ -86,11 +100,11 @@ export class ShopMainController {
+                 await this._deps.grant(itemId, quantity);
+             });
+             this._notice = bought
+-                ? `購得${name}，現有 ${this._deps.owned(offer.itemId)}`
+-                : `靈玉不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
++                ? this._t('shopMain.notice.bought', '購得{0}，現有 {1}', name, this._deps.owned(offer.itemId))
++                : this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, this._deps.gems());
+             return bought;
+         } catch {
+-            this._notice = `購買${name}時發生錯誤，請檢查背包與靈玉`;
++            this._notice = this._t('shopMain.notice.error', '購買{0}時發生錯誤，請檢查背包與靈玉', name);
+             return false;
+         } finally {
+             this._busy = false;
+@@ -99,15 +113,17 @@ export class ShopMainController {
+ 
+     public getView(): ShopMainView {
+         const texts: Record<string, string> = {
+-            shopGemCount: `靈玉 ${this._deps.gems()}`,
++            shopGemCount: this._t('shopChoose.jade.price', '靈玉 {0}', this._deps.gems()),
+             shopNotice: this._notice,
+         };
+         const enabled: Record<string, boolean> = {};
+         this._offers.forEach((offer, i) => {
+-            const effect = OFFER_EFFECT_TEXT[offer.itemId];
++            const effect = offerEffectText(offer.itemId, (k, f) => this._t(k, f));
+             const head = effect ? `${this._nameOf(offer)}（${effect}）` : this._nameOf(offer);
+-            texts[`shopRow${i}Name`] = `${head}　持有 ${this._deps.owned(offer.itemId)}`;
+-            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `靈玉 ${offer.price}`;
++            texts[`shopRow${i}Name`] = this._t('shopMain.row.owned', '{0}　持有 {1}', head, this._deps.owned(offer.itemId));
++            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i))
++                ? this._t('shopMain.row.confirm', '確認購買')
++                : this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
+             enabled[`shopRow${i}`] = !this._busy;
+         });
+         return { texts, actives: { shopTabRow: false }, enabled };
+@@ -116,4 +132,10 @@ export class ShopMainController {
+     private _nameOf(offer: Readonly<ShopOffer>): string {
+         return ITEM_DISPLAY_NAMES[offer.itemId] ?? offer.itemId;
+     }
++
++    /** 查翻譯、缺省用繁中原文，再把 {0}… 代入（呼叫端沒給翻譯時也能代入） */
++    private _t(key: string, fallback: string, ...args: (string | number)[]): string {
++        const base = this._deps.translate ? this._deps.translate(key, fallback, ...args) : fallback;
++        return base.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
++    }
+ }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+index 823c6f6c4d..a3a8f6b572 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+@@ -46,6 +46,7 @@ export class LobbyShopPanels {
+             owned: (itemId) => services().session.itemCount(itemId),
+             spendGems: (amount) => this.ctx.spendGems(amount),
+             grant: (itemId, quantity) => this.ctx.grantItem(itemId, quantity, 'SHOP'),
++            translate: shopChooseTranslator(services().i18n),
+         });
+         this.shopMainHost = await this.ctx.mountPreviewScreenHost('ShopMainHost', 'shop-main-screen', [
+             { buttonId: 'btnClose', handler: () => { this.ctx.returnToLobbyHall(); } },
+diff --git a/i18n-requests/PROG-hardcoded-shop-1230a.json b/i18n-requests/PROG-hardcoded-shop-1230a.json
+new file mode 100644
+index 0000000000..a458c2c374
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-shop-1230a.json
+@@ -0,0 +1,89 @@
++{
++  "task": "hardcoded-shop-1230a",
++  "requests": [
++    {
++      "key": "shopMain.effect.vitality",
++      "zhTW": "精力 +50",
++      "screen": "shop-main",
++      "maxWidth": 8,
++      "note": "百寶閣道具功能欄：精力丹（小）"
++    },
++    {
++      "key": "shopMain.effect.premiumVitality",
++      "zhTW": "精力 +100",
++      "screen": "shop-main",
++      "maxWidth": 9,
++      "note": "百寶閣道具功能欄：精力丹（大）"
++    },
++    {
++      "key": "shopMain.effect.oracle",
++      "zhTW": "名士占卜 ×1",
++      "screen": "shop-main",
++      "maxWidth": 10,
++      "note": "百寶閣道具功能欄：求籤令"
++    },
++    {
++      "key": "shopMain.effect.admission",
++      "zhTW": "培育名額 ×1",
++      "screen": "shop-main",
++      "maxWidth": 10,
++      "note": "百寶閣道具功能欄：學府入學券"
++    },
++    {
++      "key": "shopMain.effect.jobChange",
++      "zhTW": "20 歲轉職 ×1",
++      "screen": "shop-main",
++      "maxWidth": 10,
++      "note": "百寶閣道具功能欄：轉職令"
++    },
++    {
++      "key": "shopMain.effect.longevity",
++      "zhTW": "壽命 +3 歲",
++      "screen": "shop-main",
++      "maxWidth": 9,
++      "note": "百寶閣道具功能欄：延壽丹"
++    },
++    {
++      "key": "shopMain.notice.short",
++      "zhTW": "靈玉不足：{0}要 {1}，目前有 {2}",
++      "screen": "shop-main",
++      "maxWidth": 18,
++      "note": "百寶閣提示：靈玉不夠（買前與買失敗時共用）"
++    },
++    {
++      "key": "shopMain.notice.armed",
++      "zhTW": "再按一次，以靈玉 {0} 購買{1}",
++      "screen": "shop-main",
++      "maxWidth": 17,
++      "note": "百寶閣提示：第一次按下後的確認句"
++    },
++    {
++      "key": "shopMain.notice.bought",
++      "zhTW": "購得{0}，現有 {1}",
++      "screen": "shop-main",
++      "maxWidth": 12,
++      "note": "百寶閣提示：購買成功"
++    },
++    {
++      "key": "shopMain.notice.error",
++      "zhTW": "購買{0}時發生錯誤，請檢查背包與靈玉",
++      "screen": "shop-main",
++      "maxWidth": 21,
++      "note": "百寶閣提示：購買例外"
++    },
++    {
++      "key": "shopMain.row.owned",
++      "zhTW": "{0}　持有 {1}",
++      "screen": "shop-main",
++      "maxWidth": 10,
++      "note": "百寶閣列名：持有數"
++    },
++    {
++      "key": "shopMain.row.confirm",
++      "zhTW": "確認購買",
++      "screen": "shop-main",
++      "maxWidth": 8,
++      "note": "百寶閣列價：第二次按下時"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-shop-1230a.translations.json b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+new file mode 100644
+index 0000000000..e10909332d
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+@@ -0,0 +1,48 @@
++{
++  "task": "hardcoded-shop-1230a",
++  "note": "百寶閣（商店）直接寫死的中文改走 i18n",
++  "translations": {
++    "zh-CN": {
++      "shopMain.effect.vitality": "精力 +50",
++      "shopMain.effect.premiumVitality": "精力 +100",
++      "shopMain.effect.oracle": "名士占卜 ×1",
++      "shopMain.effect.admission": "培育名额 ×1",
++      "shopMain.effect.jobChange": "20 岁转职 ×1",
++      "shopMain.effect.longevity": "寿命 +3 岁",
++      "shopMain.notice.short": "灵玉不足：{0}要 {1}，目前有 {2}",
++      "shopMain.notice.armed": "再按一次，以灵玉 {0} 购买{1}",
++      "shopMain.notice.bought": "购得{0}，现有 {1}",
++      "shopMain.notice.error": "购买{0}时发生错误，请检查背包与灵玉",
++      "shopMain.row.owned": "{0}　持有 {1}",
++      "shopMain.row.confirm": "确认购买"
++    },
++    "en": {
++      "shopMain.effect.vitality": "Stamina +50",
++      "shopMain.effect.premiumVitality": "Stamina +100",
++      "shopMain.effect.oracle": "Famous diviner ×1",
++      "shopMain.effect.admission": "Training slot ×1",
++      "shopMain.effect.jobChange": "Job change at 20 ×1",
++      "shopMain.effect.longevity": "Lifespan +3 years",
++      "shopMain.notice.short": "Not enough jade: {0} costs {1}, you have {2}",
++      "shopMain.notice.armed": "Press again to buy {1} for {0} jade",
++      "shopMain.notice.bought": "Bought {0}. You have {1}.",
++      "shopMain.notice.error": "Error buying {0}. Check your bag and jade.",
++      "shopMain.row.owned": "{0} · Owned {1}",
++      "shopMain.row.confirm": "Confirm purchase"
++    },
++    "ja": {
++      "shopMain.effect.vitality": "体力 +50",
++      "shopMain.effect.premiumVitality": "体力 +100",
++      "shopMain.effect.oracle": "名士の占い ×1",
++      "shopMain.effect.admission": "育成枠 ×1",
++      "shopMain.effect.jobChange": "20歳で転職 ×1",
++      "shopMain.effect.longevity": "寿命 +3年",
++      "shopMain.notice.short": "霊玉不足：{0}は{1}、現在{2}",
++      "shopMain.notice.armed": "もう一度押すと霊玉{0}で{1}を購入",
++      "shopMain.notice.bought": "{0}を購入。手持ち{1}",
++      "shopMain.notice.error": "{0}の購入中にエラー。持ち物と霊玉を確認してください",
++      "shopMain.row.owned": "{0}　所持 {1}",
++      "shopMain.row.confirm": "購入を確定"
++    }
++  }
++}
+diff --git a/tests/HardcodedShopI18n1230a.test.ts b/tests/HardcodedShopI18n1230a.test.ts
+new file mode 100644
+index 0000000000..111e3d3106
+--- /dev/null
++++ b/tests/HardcodedShopI18n1230a.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * HardcodedShopI18n1230a.test.ts — 商店（百寶閣）直接寫死的中文改走 i18n 的申請檔一致性。
++ *
++ * 檢查：申請檔的繁中（zhTW）與程式後備原文一字不差、佔位符 {0}… 連續且與各語系譯文對得上。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { offerEffectText } from '../assets/scripts/ui/core/ShopMainController';
++import { ITEM_VITALITY_PILL } from '../assets/scripts/core/systems/ItemDef';
++
++const ROOT = path.join(__dirname, '..');
++const REQUEST = path.join(ROOT, 'i18n-requests', 'PROG-hardcoded-shop-1230a.json');
++const TRANSLATIONS = path.join(ROOT, 'i18n-requests', 'PROG-hardcoded-shop-1230a.translations.json');
++const SOURCE = path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'ShopMainController.ts');
++
++interface Req { key: string; zhTW: string; maxWidth: number }
++
++function placeholders(text: string): string[] {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort();
++}
++
++export function createHardcodedShopI18n1230aSuite(): TestSuite {
++    const suite = new TestSuite('HardcodedShopI18n1230a (商店寫死中文 i18n 申請檔)');
++    const requests: Req[] = JSON.parse(fs.readFileSync(REQUEST, 'utf8')).requests;
++    const translations: Record<string, Record<string, string>> = JSON.parse(fs.readFileSync(TRANSLATIONS, 'utf8')).translations;
++    const source = fs.readFileSync(SOURCE, 'utf8');
++
++    suite.test('申請檔有鍵，且每列都有 maxWidth', () => {
++        assert.isTrue(requests.length > 0, '申請檔不可為空');
++        for (const r of requests) assert.isTrue(typeof r.maxWidth === 'number' && r.maxWidth > 0, `${r.key} 缺 maxWidth`);
++    });
++
++    suite.test('申請檔的繁中與程式後備一字不差（fallback 寫在 ShopMainController.ts）', () => {
++        for (const r of requests) assert.contains(source, `'${r.key}', '${r.zhTW}'`, `${r.key} 的後備與申請檔不同`);
++    });
++
++    suite.test('繁中佔位符連續（{0}、{1}…）', () => {
++        for (const r of requests) {
++            const found = placeholders(r.zhTW);
++            const expected = found.map((_, i) => `{${i}}`).sort();
++            assert.isTrue(JSON.stringify(found) === JSON.stringify(expected), `${r.key} 佔位符不連續：${found.join(',')}`);
++        }
++    });
++
++    suite.test('三個語系都有譯文，佔位符與繁中一致', () => {
++        for (const lang of ['zh-CN', 'en', 'ja']) {
++            const table = translations[lang];
++            assert.isTrue(!!table, `缺 ${lang} 譯文`);
++            for (const r of requests) {
++                const text = table[r.key];
++                assert.isTrue(typeof text === 'string' && text.length > 0, `${lang} 缺 ${r.key}`);
++                assert.isTrue(JSON.stringify(placeholders(text)) === JSON.stringify(placeholders(r.zhTW)),
++                    `${lang} ${r.key} 佔位符與繁中不同`);
++            }
++        }
++    });
++
++    suite.test('功能欄文字不指定翻譯時仍為原文', () => {
++        assert.equals('精力 +50', offerEffectText(ITEM_VITALITY_PILL));
++        assert.equals('精力 +50', offerEffectText(ITEM_VITALITY_PILL, (_k, f) => f));
++    });
++
++    return suite;
++}
