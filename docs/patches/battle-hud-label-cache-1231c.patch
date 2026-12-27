@@ -1,0 +1,56 @@
+diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
+index 24393380c6..bd4dc87eed 100644
+--- a/assets/scripts/ui/components/BattlePhoneHud.ts
++++ b/assets/scripts/ui/components/BattlePhoneHud.ts
+@@ -11,6 +11,7 @@
+  * Unity 對照：依螢幕尺寸啟用的另一組 HUD Presenter，既有按鈕只改 RectTransform。
+  */
+ import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
++import { setCacheModeDeferred } from '../core/LabelLayoutDeferral';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, ultPlateRects, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+@@ -1015,6 +1016,8 @@ export class BattlePhoneHud extends Component {
+             label.enableOutline = true;
+             label.outlineColor = new Color(0, 0, 0, 200);
+             label.outlineWidth = 2;
++            // 進動態圖集才能和同層文字合批（外框模式已先設好）
++            setCacheModeDeferred(label, Label.CacheMode.BITMAP);
+         }
+         label.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
+         label.fontSize = Math.round(px * u);
+diff --git a/tests/BattlePhoneHudLabelCache.test.ts b/tests/BattlePhoneHudLabelCache.test.ts
+new file mode 100644
+index 0000000000..2a36bdd561
+--- /dev/null
++++ b/tests/BattlePhoneHudLabelCache.test.ts
+@@ -0,0 +1,29 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 戰場直屏資訊列的文字走點陣快取（假引擎：只看有沒有設；繪製次數是另外在公開版量的） */
++export function createBattlePhoneHudLabelCacheSuite(): TestSuite {
++    const suite = new TestSuite('BattlePhoneHudLabelCache');
++
++    suite.test('新建的文字設成 BITMAP', () => {
++        const cc = require('cc');
++        const had = cc.Label.CacheMode;
++        cc.Label.CacheMode = { NONE: 0, BITMAP: 1, CHAR: 2 };
++        try {
++            const { BattlePhoneHud } = require('../assets/scripts/ui/components/BattlePhoneHud');
++            let label: any = null;
++            const transform = { setContentSize: () => undefined };
++            const node = {
++                getComponent: (t: unknown) => (t === cc.Label ? label : transform),
++                addComponent: () => (label = { cacheMode: 0 }),
++                setPosition: () => undefined,
++            };
++            const box = { x: 0, y: 0, w: 10, h: 10 };
++            const made = (BattlePhoneHud.prototype as any)._text.call({ _child: () => node }, {}, 'Own', { unitsPerPx: 1 }, box, box, 12, {});
++            assert.equals(made.cacheMode, 1);
++        } finally {
++            cc.Label.CacheMode = had;
++        }
++    });
++
++    return suite;
++}
