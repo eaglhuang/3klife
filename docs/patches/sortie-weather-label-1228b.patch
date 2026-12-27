@@ -142,10 +142,10 @@ index 504758579..08ff4335e 100644
          const enemy = this._deps.getEnemyGeneral?.() ?? null;
          return enemy ? this._t('sortie.encounter.enemy', enemy.name) : '';
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index c49ea1a29..5b11b4fcb 100644
+index 12a78bb7f..5d0670f60 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -4895,6 +4895,7 @@ export class LobbyScene extends Component {
+@@ -4900,6 +4900,7 @@ export class LobbyScene extends Component {
              get loadoutGate() { return scene._loadoutGate; },
              currentEncounter: () => scene._currentEncounter(),
              encounterWeather: (encounter) => scene._resolveEncounterWeather(encounter),

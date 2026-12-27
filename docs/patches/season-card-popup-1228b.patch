@@ -63,7 +63,7 @@ index 000000000..c247c4ce0
 +  "userData": {}
 +}
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index baa224ca2..77f880530 100644
+index 5d0670f60..4af959048 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -44,6 +44,7 @@ import { onboardingCardStep } from '../core/OnboardingFlowController';
@@ -74,7 +74,7 @@ index baa224ca2..77f880530 100644
  import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
  import { nationDef } from '../../core/systems/RivalNations';
  import type { SkinSlot } from '../core/UISpecTypes';
-@@ -6736,6 +6737,7 @@ export class LobbyScene extends Component {
+@@ -6743,6 +6744,7 @@ export class LobbyScene extends Component {
          });
          host.node.active = false;
          this._mountMoreMenu(host.node);
@@ -82,7 +82,7 @@ index baa224ca2..77f880530 100644
          this._mountPortraitIcons();
          this._mountRotateGate();
          this._sortieHint = this._createSortieHint(host.node);
-@@ -7139,6 +7141,19 @@ export class LobbyScene extends Component {
+@@ -7146,6 +7148,19 @@ export class LobbyScene extends Component {
          await this._missionScreens.showReport(lines);
      }
  
@@ -103,19 +103,11 @@ index baa224ca2..77f880530 100644
      private _refreshLobbyHallTopbar(): void {
          if (!this._lobbyHall) return;
 diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
-index 719ad3696..3f3c9895f 100644
+index 835332f6a..63bce830a 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
 +++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
-@@ -21,6 +21,7 @@ import type { RewardScreen } from '../../core/RewardScreen';
- import { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
- import { DomesticOutcomeView } from '../../components/DomesticOutcomeView';
- import { EventModalView } from '../../components/EventModalView';
-+import type { EventModalModel } from '../../core/SeasonEventModalModel';
- 
- /** A tab switched away reports a huge delta; do not count it as time the modal was missing */
- const MAX_TICK_MS = 500;
-@@ -120,6 +121,26 @@ export class LobbyEventModals {
-         }
+@@ -140,6 +140,26 @@ export class LobbyEventModals {
+         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
      }
  
 +    private _seasonCardOpen = false;
