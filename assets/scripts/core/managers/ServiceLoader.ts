@@ -196,6 +196,7 @@ export class ServiceLoader {
     private historicalPairs: HistoricalPairTable | undefined;
     /** 結緣（PROG-2-0045）：名冊與血統圖接線，亂數與季度取自 session */
     public readonly breeding = new BreedingService(this.rosterStore, BloodlineGraph.getInstance(), {
+        isAdultHousehold: () => this.session.isAdultHousehold(),
         random: this.session.randomSource,
         currentSeason: () => this.session.gameTime.totalSeasonsElapsed,
         seasonConceptionMod: () => seasonModifiersOf(this.session.gameTime.currentSeason).conceptionMultiplier,

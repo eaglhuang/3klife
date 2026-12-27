@@ -57,6 +57,8 @@ const PROBE_ANCESTOR_GENERATIONS = 3;
 const COUSIN_MIN_DISTANCE = 2;
 
 export interface BreedingServiceOptions {
+    /** 當家是否成年（GameSession.isAdultHousehold）；回 false 時不能結緣生子 */
+    isAdultHousehold?: () => boolean;
     random?: RandomSource;
     dictionary?: FactorDictionary;
     /** 執行期才載入的因子字典（優先於 dictionary） */
@@ -222,7 +224,9 @@ export class BreedingService {
 
     checkEligibility(fatherId: string, motherId: string): BreedingEligibility {
         const { father, mother } = this._findPair(fatherId, motherId);
-        return checkBreedingEligibility(father, mother, this._graph);
+        const eligibility = checkBreedingEligibility(father, mother, this._graph);
+        if (this._options.isAdultHousehold?.() !== false) return eligibility;
+        return { ...eligibility, ok: false, reasons: ['household-underage', ...eligibility.reasons] };
     }
 
     /** 結緣介面的 EP 預估（不改資料、不擲骰） */
@@ -273,6 +277,11 @@ export class BreedingService {
         const childId = (this._options.childIdFactory ?? defaultChildId)(father, mother, ids);
         // 要在 onBreedPerformed 清掉道具標記之前讀
         const itemConceptionMod = this._options.itemConceptionMod?.();
+
+        // 當家未成年：不擲骰、不扣精力、不清道具
+        if (this._options.isAdultHousehold?.() === false) {
+            return { outcome: 'blocked', reasons: ['household-underage'], conceptionRate: 0, breedingMode: mode ?? 'Standard', father, mother };
+        }
 
         const result = breed({
             father,
