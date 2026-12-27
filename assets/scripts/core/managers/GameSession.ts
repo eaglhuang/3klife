@@ -230,6 +230,7 @@ import {
 import type { LifeHappening } from '../life/LifeHappening';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
+import { emptyLifeThrowSave, guardLifeThrowSave, isEmptyLifeThrowSave, lifeThrowSaveOf, type LifeThrowSave } from '../life/throw/LifeThrowSave';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
@@ -2748,6 +2749,14 @@ export class GameSession implements AcademyRecordPort {
 
     public get stable(): StableSave { return this._stable; }
 
+    /** 丟擲與單挑的計次與傷勢（存檔欄位 lifeThrow，選填；空包不寫，舊檔缺值＝空包，版號不升；見 LifeThrowSave.ts） */
+    private _lifeThrow: LifeThrowSave = emptyLifeThrowSave();
+
+    public get lifeThrow(): LifeThrowSave { return guardLifeThrowSave(this._lifeThrow); }
+
+    /** 丟擲／單挑規則寫回新狀態（畫面接線後由呼叫端把 resolveThrow 的帳本結果寫進來） */
+    public commitLifeThrow(next: LifeThrowSave): void { this._lifeThrow = guardLifeThrowSave(next); }
+
     /** 人生心願已領取的武將 id（存檔欄位 lifeWishClaimed，選填；舊檔缺值＝沒領，版號不升） */
     private _lifeWishClaimed: string[] = [];
 
@@ -5212,6 +5221,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeChildren = [];
         this._lifeStory = emptyLifeStory();
         this._lifeGossip = emptyLifeGossip();
+        this._lifeThrow = emptyLifeThrowSave();
         this._lifeStoryCause.clear();
         this._allyAid = createDefaultAllyAidSave();
         this._tallyHoldings = createTallyHoldings([]);
@@ -11692,8 +11702,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip' | 'lifeThrow'> {
+        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip' | 'lifeThrow'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -11753,6 +11763,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._lifeChildren.length > 0) fields.lifeChildren = this.lifeChildren;
         if (!isEmptyLifeStory(this._lifeStory)) fields.lifeStory = this.lifeStory;
         if (!isEmptyLifeGossip(this._lifeGossip)) fields.lifeGossip = this.lifeGossip;
+        if (!isEmptyLifeThrowSave(this._lifeThrow)) fields.lifeThrow = lifeThrowSaveOf(this._lifeThrow, this._clock.state.totalSeasonsElapsed);
         const lordSave = normalizeLordDeedState(this._lordDeeds);
         if (lordSave.lordDict) fields.lordDict = lordSave.lordDict;
         if (lordSave.lordDeeds) fields.lordDeeds = lordSave.lordDeeds;
@@ -11817,6 +11828,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeChildren = normalizeLifeChildren(snapshot.lifeChildren);
         this._lifeStory = normalizeLifeStory(snapshot.lifeStory);
         this._lifeGossip = normalizeLifeGossip(snapshot.lifeGossip);
+        this._lifeThrow = guardLifeThrowSave(snapshot.lifeThrow);
         this._lifeStoryCause.clear();
         this._lordDeeds = { ...normalizeLordDeedState(snapshot), lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) };
     }

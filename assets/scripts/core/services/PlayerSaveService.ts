@@ -27,6 +27,7 @@ import { normalizeBreedingBirthRecords } from '../systems/BreedingBirthRecordSav
 import { isEmptyChildLedger, normalizeChildLedger, type BloodlineChildLedgerState } from '../systems/BloodlineChildLedger';
 import { normalizeLifeBonds, normalizeLifeChildren, type LifeBond, type LifeChild } from '../life/LifeBonds';
 import { isEmptyLifeGossip, isEmptyLifeStory, normalizeLifeGossip, normalizeLifeStory, type LifeGossipState, type LifeStoryState } from '../life/LifeStorySave';
+import { guardLifeThrowSave, isEmptyLifeThrowSave, type LifeThrowSave } from '../life/throw/LifeThrowSave';
 import { isEmptyFunState, normalizeFunState, type FunState } from '../fun/FunState';
 import { isEmptyBloodlineGrowth, normalizeBloodlineGrowthSave, type BloodlineGrowthSave } from '../systems/BloodlineGrowthSettlement';
 import { normalizeTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
@@ -388,6 +389,8 @@ export interface PlayerSaveSnapshot {
     lifeStory?: LifeStoryState;
     /** 八卦已看（seen）與已領取（claimed）；空不寫，舊檔缺值＝空，版號不升 */
     lifeGossip?: LifeGossipState;
+    /** 丟擲與單挑計次與傷勢（PROG-2-12564 段一）；選填，空包不寫，舊檔缺值＝空包，版號不升 */
+    lifeThrow?: LifeThrowSave;
     /** 主公與武將互動明細（LordDeedsStore，PROG-2-12772）：每位武將一格字串；缺值＝空，版號不升 */
     lordDeeds?: Record<string, string>;
     /** 同上的終身總結字串；缺值＝空，版號不升 */
@@ -816,7 +819,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, familySystemUnlocked: true,
     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
-    idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
+    idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lifeThrow: true, lordDeeds: true,
     lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
@@ -1040,6 +1043,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeLifeChildren(snapshot.lifeChildren).length > 0 ? { lifeChildren: normalizeLifeChildren(snapshot.lifeChildren) } : {}),
         ...(isEmptyLifeStory(normalizeLifeStory(snapshot.lifeStory)) ? {} : { lifeStory: normalizeLifeStory(snapshot.lifeStory) }),
         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
+        ...(isEmptyLifeThrowSave(guardLifeThrowSave(snapshot.lifeThrow)) ? {} : { lifeThrow: guardLifeThrowSave(snapshot.lifeThrow) }),
         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),

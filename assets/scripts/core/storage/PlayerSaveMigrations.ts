@@ -3,8 +3,8 @@
  * PlayerSaveMigrations — 玩家存檔的遷移步驟登錄表與讀檔遷移入口（純邏輯，不依賴 cc）
  *
  * 規格 §二.1：讀檔發現 Save_Version 過舊時，依序往上執行各版的 Migration，
- * 全部完成後把 Save_Version 標成最新。之後新增欄位或改結構時，在 PLAYER_SAVE_MIGRATIONS
- * 加一步並提升 SAVE_VERSION_LATEST，讀檔就會自動升級舊存檔。
+ * 全部完成後把 Save_Version 標成最新。選填欄位、有安全預設值的不升版；改變既有欄位意義才升版
+ * （升版時在 PLAYER_SAVE_MIGRATIONS 加一步並提升 SAVE_VERSION_LATEST，讀檔就會自動升級舊存檔）。
  *
  * Unity 對照：像 FormerlySerializedAs + 自訂 ISerializationCallbackReceiver，
  * 舊資料在反序列化前先整理成新結構。

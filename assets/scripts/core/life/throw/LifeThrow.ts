@@ -101,6 +101,9 @@ export interface ThrowConfig {
 
 export const DEFAULT_THROW_CONFIG: ThrowConfig = throwJson as unknown as ThrowConfig;
 
+/** 與 LifeClock.SLOTS_PER_DAY 相同（1 天 7 時段）；冷卻換算用 */
+export const LIFE_THROW_SLOTS_PER_DAY = 7;
+
 // ───────────────────────── 能否抓起 ─────────────────────────
 
 export type GrabBlockReason =
@@ -218,7 +221,8 @@ export interface ThrowLedgerState {
     romanceDay: number; duelDay: number; matchSeason: number;
 }
 
-function emptyLedger(day: number, season: number): ThrowLedgerState {
+/** 空帳本（舊檔缺欄位、壞資料與新局共用） */
+export function emptyLedger(day: number, season: number): ThrowLedgerState {
     return { day, season, throwsToday: 0, subject: {}, pair: {}, zone: {}, eventDay: {}, eventSeason: {}, eventLast: {}, romanceDay: 0, duelDay: 0, matchSeason: 0 };
 }
 
@@ -238,13 +242,21 @@ export class LifeThrowLedger {
     public get duelDay(): number { return this._s.duelDay; }
     public get matchSeason(): number { return this._s.matchSeason; }
 
-    /** 進入新的一天／新的一季時呼叫；同日同季不動 */
+    /**
+     * 進入新的一天／新的一季時呼叫；同日同季不動。
+     * 過季：季計數（eventSeason、matchSeason）清掉。跨日：只留冷卻要用到的 eventLast（冷卻最長 7 時段＝1 天，留前一天起）。
+     */
     public roll(day: number, season: number): void {
         if (season !== this._s.season) {
             this._s.eventSeason = {}; this._s.matchSeason = 0; this._s.season = season;
         }
         if (day !== this._s.day) {
-            const keep = { eventSeason: this._s.eventSeason, matchSeason: this._s.matchSeason, eventLast: this._s.eventLast };
+            const floorSeq = (day - 1) * LIFE_THROW_SLOTS_PER_DAY;
+            const eventLast: Record<string, number> = {};
+            for (const id of Object.keys(this._s.eventLast)) {
+                if (this._s.eventLast[id] >= floorSeq) eventLast[id] = this._s.eventLast[id];
+            }
+            const keep = { eventSeason: this._s.eventSeason, matchSeason: this._s.matchSeason, eventLast };
             this._s = { ...emptyLedger(day, season), ...keep };
         }
     }
@@ -255,8 +267,9 @@ export class LifeThrowLedger {
         s.subject[aId] = (s.subject[aId] ?? 0) + 1;
         const pk = `${aId}>${targetKey}`; s.pair[pk] = (s.pair[pk] ?? 0) + 1;
         const zk = `${aId}|${zone}`; s.zone[zk] = (s.zone[zk] ?? 0) + 1;
-        s.eventDay[ev.id] = (s.eventDay[ev.id] ?? 0) + 1;
-        s.eventSeason[ev.id] = (s.eventSeason[ev.id] ?? 0) + 1;
+        // 只記有上限的事件（dailyCap／seasonCap），其餘不佔存檔空間
+        if (ev.dailyCap !== undefined) s.eventDay[ev.id] = (s.eventDay[ev.id] ?? 0) + 1;
+        if (ev.seasonCap !== undefined) s.eventSeason[ev.id] = (s.eventSeason[ev.id] ?? 0) + 1;
         s.eventLast[ev.id] = slotSeq;
         if (ev.tags.indexOf('romance') >= 0 && !ev.fallback) s.romanceDay++;
         if (hasEffect(ev, 'duel')) s.duelDay++;
