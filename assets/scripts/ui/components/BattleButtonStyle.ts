@@ -17,6 +17,7 @@
 import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleIconFramePath, battleIconSprite, BattleIconId, drawBattleIcon } from './BattleButtonIcons';
+import { reportBattleAtlasMiss } from './BattleAtlasMiss';
 import {
     BattleButtonState,
     BattleButtonTheme,
@@ -102,8 +103,14 @@ function ensureIconFrame(id: BattleIconId, size: number): Promise<void> {
     const pending = iconFrameLoads.get(key);
     if (pending) return pending;
     const load = services().resource.loadSpriteFrame(key)
-        .then((frame) => { iconFrames.set(key, frame ?? null); })
-        .catch(() => { iconFrames.set(key, null); });
+        .then((frame) => {
+            iconFrames.set(key, frame ?? null);
+            if (!frame) reportBattleAtlasMiss(key);
+        })
+        .catch(() => {
+            iconFrames.set(key, null);
+            reportBattleAtlasMiss(key);
+        });
     iconFrameLoads.set(key, load);
     return load;
 }

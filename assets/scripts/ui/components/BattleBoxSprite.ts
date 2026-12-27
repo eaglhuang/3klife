@@ -7,6 +7,7 @@
  */
 import { Color, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { reportBattleAtlasMiss } from './BattleAtlasMiss';
 
 export const BATTLE_BOX_FRAME = 'ui/battle-atlas/tally_box_white_9s';
 export const BATTLE_CAPSULE_FRAME = 'ui/battle-atlas/tally_short_capsule';
@@ -21,8 +22,14 @@ export function peekBattleBoxFrame(path: string): SpriteFrame | null {
     if (!pending.has(path)) {
         pending.add(path);
         services().resource.loadSpriteFrame(path)
-            .then((frame) => { frames.set(path, frame ?? null); })
-            .catch(() => { frames.set(path, null); })
+            .then((frame) => {
+                frames.set(path, frame ?? null);
+                if (!frame) reportBattleAtlasMiss(path);
+            })
+            .catch(() => {
+                frames.set(path, null);
+                reportBattleAtlasMiss(path);
+            })
             .finally(() => { pending.delete(path); });
     }
     return null;
@@ -78,5 +85,13 @@ export const BATTLE_PLATE_RING_FRAME = 'ui/battle-atlas/battle_plate_ring_9s';
 
 /** 直接載入一張戰場圖集圖（失敗回 null，呼叫端退回舊做法）。 */
 export function loadBattleBoxFrame(path: string): Promise<SpriteFrame | null> {
-    return services().resource.loadSpriteFrame(path).then((f) => f ?? null).catch(() => null);
+    return services().resource.loadSpriteFrame(path)
+        .then((f) => {
+            if (!f) reportBattleAtlasMiss(path);
+            return f ?? null;
+        })
+        .catch(() => {
+            reportBattleAtlasMiss(path);
+            return null;
+        });
 }
