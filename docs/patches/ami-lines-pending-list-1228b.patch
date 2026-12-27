@@ -1,0 +1,392 @@
+diff --git a/assets/scripts/ui/core/AmiLetterBagModel.ts b/assets/scripts/ui/core/AmiLetterBagModel.ts
+index efb5629f05..ecb5412bb8 100644
+--- a/assets/scripts/ui/core/AmiLetterBagModel.ts
++++ b/assets/scripts/ui/core/AmiLetterBagModel.ts
+@@ -8,6 +8,21 @@ export interface AmiLetter {
+     readonly rarity: string;
+ }
+ 
++/** 阿米三句（翻譯申請 PROG-ten-after-turban-1228b 定稿）：名帖登場、開拆前、十封拆完。顯示在名帖畫面內，不另開窗 */
++export const AMI_TEN_LINES = {
++    arrive: { key: 'story.first_year.ami_ten.arrive', zhTW: '哎喲！我的信！別踩別踩，那幾封全是給你的！' },
++    open: { key: 'story.first_year.ami_ten.open', zhTW: '你打贏黃巾，名聲傳開啦！十封名帖都找你，快拆！' },
++    done: { key: 'story.first_year.ami_ten.done', zhTW: '信送到啦！往後有人想找你，還是我跑腿。記得留碗麵給我！' },
++} as const;
++
++export type AmiLineId = keyof typeof AMI_TEN_LINES;
++
++/** 信袋此刻該講哪幾句：一封都沒開＝登場＋開拆前；開到一半＝開拆前；全開了＝拆完。翻不出字（空字串）的句子直接拿掉，不留空行 */
++export function amiBagLines(openCount: number, total: number, tr: (key: string, zhTW: string) => string): string[] {
++    const ids: AmiLineId[] = openCount >= total ? ['done'] : openCount === 0 ? ['arrive', 'open'] : ['open'];
++    return ids.map((id) => tr(AMI_TEN_LINES[id].key, AMI_TEN_LINES[id].zhTW)).filter((line) => line !== '');
++}
++
+ /** 'all'＝全部打開（接著翻牌演出）；'results'＝看完或略過；'gone'＝畫面被收掉，下次再演 */
+ export type AmiBagEnd = 'results' | 'all' | 'gone';
+ 
+diff --git a/assets/scripts/ui/coreux/AmiLetterBag.ts b/assets/scripts/ui/coreux/AmiLetterBag.ts
+index 98ed9447dd..a27b33a34b 100644
+--- a/assets/scripts/ui/coreux/AmiLetterBag.ts
++++ b/assets/scripts/ui/coreux/AmiLetterBag.ts
+@@ -8,7 +8,8 @@ import { MaterialPlate } from '../components/MaterialPlate';
+ import { mountUiButton } from '../kit/UiButton';
+ import { mountUiPopup } from '../kit/UiPopup';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
+-import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
++import { estimateTextWidth } from '../core/PremiumKitLogic';
++import { AmiLetterBagModel, AMI_TEN_LINES, amiBagLines, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
+ import type { AmiTenLetter } from '../core/AmiLetterBagGate';
+ import { mountTenPull, type TenPullView } from '../kit/UiTenPull';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -17,6 +18,7 @@ const FONT = 18;
+ const NAME_MAX = 5;
+ const SHAPE = new Color(120, 150, 170, 255);
+ const t = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(`ui.ami_bag.${key}`, zh, ...args);
++const say = (key: string, zh: string): string => services().i18n.tr(key, zh);
+ 
+ /** 阿米圖未到：頭與肩的輪廓 */
+ function silhouette(parent: Node, x: number, y: number, size: number): void {
+@@ -73,10 +75,11 @@ function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (
+             const wide = w > h;
+             // 橫拿高度少：阿米與說明放左欄，名帖用滿整個高度
+             const side = wide ? uiPx(150) : 0;
+-            const head = wide ? 0 : uiPx(64);
+             const shape = uiPx(56);
+-            // 阿米的台詞留鍵位（ui.ami_bag.ami_line）：有譯文才顯示，沒有就用旁白
+-            const hint = model.done ? t('done', '都看完了') : t('ami_line', '') || t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。');
++            const head = wide ? 0 : headHeight(w - shape - uiPx(8), h);
++            // 阿米的台詞；一句都翻不出來才退回旁白
++            const hint = amiBagLines(model.openCount, letters.length, say).join('\n')
++                || (model.done ? t('done', '都看完了') : t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。'));
+             if (wide) {
+                 silhouette(body, -w / 2 + side / 2, h / 2 - shape / 2, shape);
+                 text(body, hint, -w / 2 + side / 2, -shape / 2, side - uiPx(8), h - shape, true);
+@@ -119,6 +122,12 @@ function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (
+                 text(card, letter.rarity, 0, -cellH / 2 + line * 0.5, cellW, line);
+             });
+         }
++        // 直拿的台詞區高度取三種狀態裡最高的，開第一封時名帖才不會跳位；最多占三成高，再長由字級自動縮
++        function headHeight(textW: number, h: number): number {
++            const rows = Math.max(...[0, 1, letters.length].map((n) => amiBagLines(n, letters.length, say)
++                .reduce((sum, line) => sum + Math.ceil(estimateTextWidth(line, uiPx(FONT)) / Math.max(1, textW)), 0)));
++            return Math.max(uiPx(64), Math.min(h * 0.3, rows * uiPx(FONT * 1.3)));
++        }
+         const first = popup.contentSize();
+         if (first.width > 0) draw(first.width, first.height);
+     });
+@@ -135,7 +144,8 @@ function showOverview(host: Node, letters: readonly AmiTenLetter[], replay: bool
+             badgeLabel: services().i18n.tr(letter.isNew ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup', letter.isNew ? '新' : '重複'),
+             line: '', os: '',
+         })),
+-        back: null, again: null, notice: '', noticeButton: '',
++        // 阿米「拆完」那句：逐封看完、全開、略過都會走到這頁；沒字就不佔版面
++        back: null, again: null, notice: say(AMI_TEN_LINES.done.key, AMI_TEN_LINES.done.zhTW), noticeButton: '',
+         keep: services().i18n.tr('ui.ami_bag.keep', '收下'),
+     };
+     return new Promise<boolean>((resolve) => {
+diff --git a/tests/AmiLetterBag.test.ts b/tests/AmiLetterBag.test.ts
+index dd6c4a1423..4922f4fd40 100644
+--- a/tests/AmiLetterBag.test.ts
++++ b/tests/AmiLetterBag.test.ts
+@@ -1,6 +1,8 @@
+ // 阿米十封名帖：逐封開、全開、略過拿到的是同一份名單；只有按了確認才算看完；接口沒接上時什麼都不做
++import { readFileSync } from 'fs';
++import { join } from 'path';
+ import { TestSuite, assert } from './TestRunner';
+-import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
++import { AmiLetterBagModel, AMI_TEN_LINES, amiBagLines, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
+ import { amiTenLettersPending, type AmiTenLetter } from '../assets/scripts/ui/core/AmiLetterBagGate';
+ 
+ const RESULTS: readonly AmiTenLetter[] = Object.freeze(Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i}`, name: `示意${i}`, rarity: 'R', stars: 2, isNew: true })));
+@@ -45,5 +47,25 @@ export function createAmiLetterBagSuite(): TestSuite {
+         assert.equals(RESULTS, amiTenLettersPending({ pendingAmiLetters: () => RESULTS }));
+     });
+ 
++    const zh = (_key: string, zhTW: string): string => zhTW;
++    const L = AMI_TEN_LINES;
++
++    suite.test('阿米三句與翻譯申請定稿一字不差', () => {
++        const rows = JSON.parse(readFileSync(join(__dirname, '..', 'i18n-requests/PROG-ten-after-turban-1228b.json'), 'utf8')).requests as { key: string; zhTW: string }[];
++        for (const line of [L.arrive, L.open, L.done]) assert.equals(rows.find((r) => r.key === line.key)?.zhTW, line.zhTW);
++    });
++
++    suite.test('登場＋開拆前 → 開拆前 → 拆完', () => {
++        assert.equals([L.arrive.zhTW, L.open.zhTW].join('|'), amiBagLines(0, 10, zh).join('|'));
++        assert.equals(L.open.zhTW, amiBagLines(1, 10, zh).join('|'));
++        assert.equals(L.open.zhTW, amiBagLines(9, 10, zh).join('|'));
++        assert.equals(L.done.zhTW, amiBagLines(10, 10, zh).join('|'));
++    });
++
++    suite.test('翻不出字的句子不佔行', () => {
++        assert.equals(0, amiBagLines(0, 10, () => '').length);
++        assert.equals(L.open.zhTW, amiBagLines(0, 10, (key, zhTW) => (key === L.arrive.key ? '' : zhTW)).join('|'));
++    });
++
+     return suite;
+ }
+diff --git a/tests/PendingText.test.ts b/tests/PendingText.test.ts
+index 9b663f1da7..0dcece0388 100644
+--- a/tests/PendingText.test.ts
++++ b/tests/PendingText.test.ts
+@@ -1,6 +1,7 @@
+ /**
+  * PendingText — 含「待寫」的翻譯與內建中文不顯示；打包檢查會失敗
+  */
++import { spawnSync } from 'child_process';
+ import * as fs from 'fs';
+ import * as os from 'os';
+ import * as path from 'path';
+@@ -72,6 +73,82 @@ export function createPendingTextSuite(): TestSuite {
+         }
+     });
+ 
++    const SWITCH = { file: 'assets/resources/data/feature.json', path: 'enabled' };
++    const withProject = (files: Record<string, unknown>, run: (root: string) => void): void => {
++        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pending-'));
++        try {
++            for (const [file, body] of Object.entries(files)) {
++                fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
++                fs.writeFileSync(path.join(root, file), typeof body === 'string' ? body : JSON.stringify(body));
++            }
++            run(root);
++        } finally {
++            fs.rmSync(root, { recursive: true, force: true });
++        }
++    };
++    const project = (entries: unknown[], enabled: unknown = false): Record<string, unknown> => ({
++        'tools_node/pending-text-allowlist.json': { entries },
++        'assets/resources/data/feature.json': { enabled },
++        'i18n-requests/a.json': { requests: [{ key: 'k.req', zhTW: '待寫' }, { key: 'k.done', zhTW: '好' }] },
++        'i18n-requests/a.translations.json': { translations: { 'zh-CN': { 'k.req': '待写' } } },
++        'assets/resources/i18n/zh-TW.json': { 'k.req': '待寫' },
++    });
++    type Checked = { hits: { key: string }[]; allowed: string[]; errors: string[]; warnings: string[] };
++    const check = (root: string): Checked => gate.checkPendingText(root) as Checked;
++    const exitCode = (root: string): number => spawnSync(process.execPath,
++        [path.resolve(__dirname, '..', 'tools_node/check-pending-text.js'), '--root', root], { env: { ...process.env, NODE_PATH: path.resolve(__dirname, '..', 'node_modules') } }).status ?? -1;
++
++    suite.test('隨庫名單預設空白', () => {
++        const list = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'tools_node/pending-text-allowlist.json'), 'utf8'));
++        assert.equals('{"entries":[]}', JSON.stringify(list));
++    });
++
++    suite.test('名單空白照舊擋；列了且開關關著才放行，畫面仍不顯示', () => {
++        withProject(project([]), (root) => {
++            assert.equals(3, check(root).hits.length);
++            assert.equals(1, exitCode(root));
++        });
++        withProject(project([{ key: 'k.req', switch: SWITCH }]), (root) => {
++            const result = check(root);
++            assert.equals('0,0,0,k.req', [result.hits.length, result.errors.length, result.warnings.length, ...result.allowed].join());
++            assert.equals(0, exitCode(root));
++        });
++        assert.equals('', system('zh-TW', { 'zh-TW': { 'k.req': '待寫' } }).t('k.req'));
++    });
++
++    suite.test('開關一開、讀不到或沒綁開關：該項失敗', () => {
++        for (const [entry, enabled] of [
++            [{ key: 'k.req', switch: SWITCH }, true],
++            [{ key: 'k.req', switch: SWITCH }, 'false'],
++            [{ key: 'k.req', switch: { ...SWITCH, path: 'nope' } }, false],
++            [{ key: 'k.req', switch: { ...SWITCH, file: 'nope.json' } }, false],
++            [{ key: 'k.req' }, false],
++        ] as const) {
++            withProject(project([entry], enabled), (root) => {
++                const result = check(root);
++                assert.equals(3, result.hits.length);
++                assert.equals(1, result.errors.length);
++                assert.equals(1, exitCode(root));
++            });
++        }
++    });
++
++    suite.test('名單只放行翻譯鍵：程式字串、資料檔內文照擋；名單檔壞掉失敗', () => {
++        const files = { ...project([{ key: '第 1 行', switch: SWITCH }, { key: 'title', switch: SWITCH }]), 'assets/scripts/a.ts': "export const a = '待寫';\n", 'assets/resources/data/b.json': { title: '待寫' } };
++        withProject(files, (root) => assert.equals(5, check(root).hits.length));
++        withProject({ 'tools_node/pending-text-allowlist.json': '{' }, (root) => assert.equals(1, check(root).errors.length));
++    });
++
++    suite.test('名單裡已不含待寫或不存在的鍵只警告', () => {
++        withProject({ ...project([{ key: 'k.done', switch: SWITCH }, { key: 'k.gone', switch: SWITCH }, { key: 'k.req', switch: SWITCH }]) }, (root) => {
++            const result = check(root);
++            assert.equals(0, result.errors.length);
++            assert.equals(2, result.warnings.length);
++            assert.isTrue(result.warnings[0].includes('已不含') && result.warnings[1].includes('不存在'));
++            assert.equals(0, exitCode(root));
++        });
++    });
++
+     suite.test('打包流程接上檢查', () => {
+         const read = (file: string): string => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+         assert.isTrue(read('tools_node/release-web-build.js').includes('    runPendingTextGate(ctx);'));
+diff --git a/tools_node/build-web.js b/tools_node/build-web.js
+index a9f6ebbcc3..adfa7bbc03 100644
+--- a/tools_node/build-web.js
++++ b/tools_node/build-web.js
+@@ -105,9 +105,11 @@ function main() {
+         return 2;
+     }
+ 
+-    const pending = require('./check-pending-text.js').findPendingText(projectRoot);
+-    if (pending.length > 0) {
+-        pending.forEach((hit) => console.error(`[build-web] 待寫：${hit.file} ${hit.key}`));
++    const pending = require('./check-pending-text.js').checkPendingText(projectRoot);
++    pending.warnings.forEach((warning) => console.warn(`[build-web] 待寫名單警告：${warning}`));
++    if (pending.hits.length > 0 || pending.errors.length > 0) {
++        pending.hits.forEach((hit) => console.error(`[build-web] 待寫：${hit.file} ${hit.key}`));
++        pending.errors.forEach((error) => console.error(`[build-web] 待寫名單：${error}`));
+         console.error('[build-web] 仍有「待寫」文字，停止建置（清單：npm run check:pending-text）');
+         return 1;
+     }
+diff --git a/tools_node/check-pending-text.js b/tools_node/check-pending-text.js
+index 5dd0297149..8ac19955e2 100644
+--- a/tools_node/check-pending-text.js
++++ b/tools_node/check-pending-text.js
+@@ -5,6 +5,12 @@
+  * 用法：npm run check:pending-text（或 node tools_node/check-pending-text.js [--root <專案目錄>]）
+  * release-web-build.js 與 build-web.js 會自動跑。
+  *
++ * 明列放行名單 tools_node/pending-text-allowlist.json（預設空白）：
++ *   { "entries": [ { "key": "翻譯鍵", "switch": { "file": "assets/resources/data/x.json", "path": "enabled" }, "reason": "為什麼可以先出包" } ] }
++ *   只放行這個鍵在翻譯表／申請檔裡的「待寫」（程式字串與資料檔內文不放行），畫面照樣不顯示。
++ *   switch 指向功能開關：值是 false 才放行，開了（或讀不到、不是布林）就失敗。
++ *   鍵已不含待寫或不存在只警告。
++ *
+  * 掃：assets/resources/i18n（含 parts）、i18n-src、i18n-requests、assets/resources/data 的字串值，
+  *     以及 assets/scripts 的字串字面值（註解不算）。
+  */
+@@ -18,6 +24,9 @@ const PENDING_TEXT_PATTERN = /待[寫写](?!回)/;
+ 
+ const JSON_DIRS = ['assets/resources/i18n', 'i18n-src', 'i18n-requests', 'assets/resources/data'];
+ const CODE_DIR = 'assets/scripts';
++const ALLOWLIST = 'tools_node/pending-text-allowlist.json';
++/** 這些目錄的字串才有「翻譯鍵」可列名單 */
++const KEYED_DIRS = ['assets/resources/i18n', 'i18n-src', 'i18n-requests'];
+ 
+ function listFiles(root, dir, ext) {
+     const base = path.join(root, dir);
+@@ -31,16 +40,18 @@ function listFiles(root, dir, ext) {
+     return out.sort();
+ }
+ 
+-/** 回報的鍵：翻譯表用鍵名；申請檔的列用它的 key 欄；其他資料用路徑 */
+-function scanJson(value, trail, file, hits) {
++/** 回報的鍵：翻譯表用鍵名；申請檔的列用它的 key 欄；其他資料用路徑。id＝翻譯鍵（沒有就是 null） */
++function scanJson(value, trail, file, hits, ids, rowKey) {
+     if (typeof value === 'string') {
+-        if (PENDING_TEXT_PATTERN.test(value)) hits.push({ file, key: trail, text: value });
++        const id = KEYED_DIRS.some((dir) => file.startsWith(`${dir}/`)) ? rowKey || trail.replace(/^translations\.[\w-]+\./, '') : null;
++        if (id) ids.add(id);
++        if (PENDING_TEXT_PATTERN.test(value)) hits.push({ file, key: trail, text: value, id });
+     } else if (value && typeof value === 'object') {
+         const row = typeof value.key === 'string' && typeof value.zhTW === 'string' ? value.key : null;
+         for (const [k, v] of Object.entries(value)) {
+             // 申請列的 note／screen 是給譯者看的說明，不是顯示文字
+             if (row && k !== 'zhTW') continue;
+-            scanJson(v, row || (trail ? `${trail}.${k}` : k), file, hits);
++            scanJson(v, row || (trail ? `${trail}.${k}` : k), file, hits, ids, row || rowKey);
+         }
+     }
+ }
+@@ -61,8 +72,8 @@ function scanCode(root, file, hits) {
+     visit(tree);
+ }
+ 
+-/** @returns {{file: string, key: string, text: string}[]} */
+-function findPendingText(root) {
++/** 不看名單的全部結果 */
++function findPendingText(root, ids = new Set()) {
+     const hits = [];
+     for (const dir of JSON_DIRS) {
+         for (const file of listFiles(root, dir, '.json')) {
+@@ -72,26 +83,75 @@ function findPendingText(root) {
+                 hits.push({ file, key: '(JSON 讀不出)', text: error.message });
+                 continue;
+             }
+-            scanJson(doc, '', file, hits);
++            scanJson(doc, '', file, hits, ids, null);
+         }
+     }
+     for (const file of listFiles(root, CODE_DIR, '.ts')) scanCode(root, file, hits);
+     return hits;
+ }
+ 
++/** 開關現在的值；讀不到回 undefined */
++function readSwitch(root, spec) {
++    try {
++        const doc = JSON.parse(fs.readFileSync(path.join(root, spec.file), 'utf8'));
++        return spec.path.split('.').reduce((node, part) => node[part], doc);
++    } catch {
++        return undefined;
++    }
++}
++
++/** 套用放行名單。errors＝名單本身不合格或開關已開；warnings＝名單過期 */
++function checkPendingText(root) {
++    const ids = new Set();
++    const all = findPendingText(root, ids);
++    const errors = [];
++    const warnings = [];
++    let entries = [];
++    const listFile = path.join(root, ALLOWLIST);
++    if (fs.existsSync(listFile)) {
++        try {
++            entries = JSON.parse(fs.readFileSync(listFile, 'utf8')).entries;
++            if (!Array.isArray(entries)) throw new Error('缺 entries 陣列');
++        } catch (error) {
++            errors.push(`名單讀不出：${error.message}`);
++            entries = [];
++        }
++    }
++    const allowed = new Set();
++    for (const entry of entries) {
++        const spec = entry && entry.switch;
++        if (!entry || typeof entry.key !== 'string' || !entry.key || !spec || typeof spec.file !== 'string' || typeof spec.path !== 'string') {
++            errors.push(`名單項缺 key 或 switch.file／switch.path：${JSON.stringify(entry)}`);
++            continue;
++        }
++        const value = readSwitch(root, spec);
++        if (value !== false) {
++            errors.push(value === true
++                ? `${entry.key}：功能開關 ${spec.file} ${spec.path} 已開，寫好文字並移出名單`
++                : `${entry.key}：功能開關 ${spec.file} ${spec.path} 讀不到或不是布林`);
++            continue;
++        }
++        if (all.some((hit) => hit.id === entry.key)) allowed.add(entry.key);
++        else warnings.push(`${entry.key}：${ids.has(entry.key) ? '已不含「待寫」' : '鍵不存在'}，請移出名單`);
++    }
++    return { hits: all.filter((hit) => !allowed.has(hit.id)), allowed: [...allowed], errors, warnings };
++}
++
+ function main(argv) {
+     const at = argv.indexOf('--root');
+     const root = at >= 0 && argv[at + 1] ? path.resolve(argv[at + 1]) : path.resolve(__dirname, '..');
+-    const hits = findPendingText(root);
++    const { hits, allowed, errors, warnings } = checkPendingText(root);
++    warnings.forEach((warning) => console.warn(`[pending-text] 警告：${warning}`));
+     hits.forEach((hit) => console.error(`[pending-text] ${hit.file} ${hit.key}：${hit.text}`));
+-    if (hits.length > 0) {
+-        console.error(`[pending-text] 失敗：${hits.length} 處仍是「待寫」`);
++    errors.forEach((error) => console.error(`[pending-text] 名單：${error}`));
++    if (hits.length > 0 || errors.length > 0) {
++        console.error(`[pending-text] 失敗：${hits.length} 處仍是「待寫」，名單問題 ${errors.length} 項`);
+         return 1;
+     }
+-    console.log('[pending-text] OK');
++    console.log(allowed.length > 0 ? `[pending-text] OK（名單放行 ${allowed.join('、')}）` : '[pending-text] OK');
+     return 0;
+ }
+ 
+ if (require.main === module) process.exit(main(process.argv.slice(2)));
+ 
+-module.exports = { findPendingText, PENDING_TEXT_PATTERN };
++module.exports = { findPendingText, checkPendingText, PENDING_TEXT_PATTERN };
+diff --git a/tools_node/pending-text-allowlist.json b/tools_node/pending-text-allowlist.json
+new file mode 100644
+index 0000000000..046955d4b9
+--- /dev/null
++++ b/tools_node/pending-text-allowlist.json
+@@ -0,0 +1,3 @@
++{
++  "entries": []
++}
