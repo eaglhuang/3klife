@@ -1,0 +1,42 @@
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 3393850cc..879f08cce 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -70,2 +70,3 @@ import {
+ import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
++import { tr } from '../world/anim/WorldMapI18n';
+ import { describeLifecycle } from './GeneralLifecyclePresenter';
+@@ -486,3 +487,5 @@ export class NurtureFlowController {
+         for (const rite of rites ?? []) {
+-            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind]);
++            // 開蒙不等於能上場：典禮句旁補出戰年齡
++            const note = rite.kind === 'enrollment' ? tr('ui.nurture.rite.enrollment_age_note', '（滿 15 才能出戰）') : '';
++            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind] + note);
+             for (const line of riteNoticeLines(childName, rite)) this._notice += `　${line}`;
+diff --git a/i18n-requests/guide-age-note-1228b.json b/i18n-requests/guide-age-note-1228b.json
+new file mode 100644
+index 000000000..7c8fc834e
+--- /dev/null
++++ b/i18n-requests/guide-age-note-1228b.json
+@@ -0,0 +1,6 @@
++{
++  "task": "guide-age-note-1228b",
++  "requests": [
++    {"key": "ui.nurture.rite.enrollment_age_note", "zhTW": "（滿 15 才能出戰）", "screen": "nurture", "maxWidth": 12, "note": "接在開蒙禮典禮句「今逢少主十二開蒙之期…」後面的補充，四語都要"}
++  ]
++}
+diff --git a/tests/NurtureFlow.test.ts b/tests/NurtureFlow.test.ts
+index 047b27257..7d564060b 100644
+--- a/tests/NurtureFlow.test.ts
++++ b/tests/NurtureFlow.test.ts
+@@ -665,2 +665,10 @@ export function createNurtureFlowSuite(): TestSuite {
+ 
++    suite.test('開蒙禮典禮句後面補出戰年齡；加冠禮不補', () => {
++        const toasts: string[] = [];
++        const flow = new NurtureFlowController({ showToast: (m: string) => toasts.push(m) } as unknown as NurtureFlowDeps);
++        (flow as unknown as { _announceRites(n: string, r: unknown[]): void })._announceRites('子', [{ kind: 'enrollment' }, { kind: 'capping' }]);
++        assert.isTrue(toasts[0].endsWith('啟發宿慧！（滿 15 才能出戰）'));
++        assert.isTrue(!toasts[1].includes('出戰'));
++    });
++
+     return suite;
