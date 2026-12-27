@@ -63,6 +63,14 @@ function summary(out: UxItem[], view: Readonly<AcademyFlowViewState>, r: UxRect)
     block(t.academyProgressTutorLine, bottom - y, SKIN.ink, false);
 }
 
+/** 右上返回：回到選課（只收起回顧，不動存檔）；寬度從標題列扣掉。文字同學府共用的 ui.academy.mobile.back（本版面沒有語系查詢，不放進 view.texts 以免違反節點檢查） */
+const BACK_W = 88;
+const BACK_LABEL = '返回';
+function back(out: UxItem[], view: Readonly<AcademyFlowViewState>, head: UxRect): void {
+    const h = 44;
+    out.push({ k: 'button', name: 'ProgressReviewBack', action: 'back', style: 'gold', paint: BUTTON.blue, label: BACK_LABEL, size: 16, x: head.x + head.w - PAD - BACK_W, y: head.y + (head.h - h) / 2, w: BACK_W, h });
+}
+
 function confirm(out: UxItem[], view: Readonly<AcademyFlowViewState>, r: UxRect): void {
     out.push({ k: 'button', name: 'ProgressReviewConfirm', action: 'confirm', style: 'gold', paint: BUTTON.blue, label: view.texts.academyProgressConfirmLabel, size: 18, ...r });
 }
@@ -74,7 +82,8 @@ export function academyProgressReviewLayout(
     if (width > height) {
         const s = academyWideShell(width, height, insets, { headY: 4, headH: 52, gap: 6, bottomPad: 6, leftW: 250, paint: PORCELAIN });
         const { items, head, left, right } = s;
-        line(items, title, TITLE, { x: head.x + PAD, y: head.y, w: head.w - PAD * 2, h: head.h });
+        line(items, title, TITLE, { x: head.x + PAD, y: head.y, w: head.w - PAD * 2 - BACK_W - GAP, h: head.h });
+        back(items, view, head);
         statList(items, view, left);
         const confirmH = 52;
         summary(items, view, { x: right.x, y: right.y, w: right.w, h: right.h - confirmH - 6 });
@@ -87,7 +96,8 @@ export function academyProgressReviewLayout(
     const w = f.safe.w - PAD * 2;
     const head = { x, y: f.safe.y + 4, w, h: 56 };
     card(items, head);
-    line(items, title, TITLE, { x: x + PAD, y: head.y, w: w - PAD * 2, h: head.h });
+    line(items, title, TITLE, { x: x + PAD, y: head.y, w: w - PAD * 2 - BACK_W - GAP, h: head.h });
+    back(items, view, head);
     const stats = { x, y: head.y + head.h + GAP, w, h: 216 };
     statList(items, view, stats);
     const confirmY = f.safe.y + f.safe.h - 6 - 68;

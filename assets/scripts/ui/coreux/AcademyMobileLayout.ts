@@ -429,7 +429,7 @@ export function academyMobileScreen(
         toggle('MobileBrief', 'toggle:brief', T('brief_toggle', '精簡版'), academyLessonPrefs.brief, sx + 6);
         toggle('MobileFast', 'toggle:fast', T('fast_toggle', '快轉'), academyLessonPrefs.fast, sx + sw - 6 - TOGGLE_W);
 
-        // 最下面功能列：選單、商店、休息，右下角固定大「開始上課」
+        // 最下面功能列：選單、紀錄、商店、休息，右下角固定大「開始上課」
         let bx = sx + 6;
         const add = (name: string, id: string, action: string, label: string, w: number, paint: UxButton['paint'], disabled: boolean, why = ''): void => {
             const r = rectOf(bx, barY, w, BAR_H);
@@ -437,11 +437,13 @@ export function academyMobileScreen(
             reg(id, r);
             bx += w + 6;
         };
-        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 56, BUTTON.white, false);
-        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 56, BUTTON.white, !ex.shopEntry.enabled);
+        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 48, BUTTON.white, false);
+        // 紀錄：開進度回顧（只讀，返回後仍在選課）
+        add('MobileRecord', 'record', 'record', T('record', '紀錄'), 48, BUTTON.white, false);
+        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 48, BUTTON.white, !ex.shopEntry.enabled);
         const [restLabel, restWhy] = view.rest.label.split('\n');
         // 休息原因放不下就不畫第二行（不壓到開始鈕）
-        const startW = Math.round(sw * 0.4);
+        const startW = Math.round(sw * 0.34);
         add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - startW - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy ? sessionClip(restWhy, 14, sx + sw - 12 - startW - bx - 8) : '');
         const dr = rectOf(sx + sw - 6 - startW, barY, startW, BAR_H);
         glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('start_class', '開始上課'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });

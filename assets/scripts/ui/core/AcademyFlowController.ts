@@ -155,6 +155,7 @@ import {
 
 import { shouldShowProgressReview } from '../../core/systems/nurture/AcademyProgressReview';
 import { academyProgressReviewView, buildAcademyProgressReviewViewModel, pressAcademyProgressReviewConfirm } from './AcademyProgressReviewView';
+import type { AcademyProgressReviewSnapshot } from '../../core/systems/nurture/AcademyProgressReview';
 import {
     academySupportFormationView,
     applyAcademySupportBorrowClear,
@@ -2432,8 +2433,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         // 有打斷待處理或夏訓選擇開著時，評量面板會蓋住它們：先記下，等打斷結束／選擇關掉再補開（M3）
         if (snap.pendingInterrupt || this._mode === 'interrupt' || this._summerSelectOpen) { this._pendingReviewTurn = settledTurn; return; }
         this._pendingReviewTurn = null;
+        this._showProgressReview(settledTurn, snap);
+    }
+
+    /** 進度評量的畫面接線（結算後自動開、紀錄鈕手動開共用）：整頁版優先，沒有才用舊宿主 */
+    private _showProgressReview(currentTurn: number, snap: AcademyProgressReviewSnapshot): void {
+        const host = this._reviewHost;
+        const page = this._deps.reviewPage;
+        if (!host && !page) return;
         const model = buildAcademyProgressReviewViewModel({
-            currentTurn: settledTurn,
+            currentTurn,
             stats: snap.stats,
             turnTotalHistory: snap.turnTotalHistory,
             midtermMissed: snap.midtermMissed,
@@ -2445,6 +2454,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deps.apply(host, view);
         host.node.active = true;
         this._deps.bringToFront(host);
+    }
+
+    /** 選課畫面的「紀錄」鈕：開進度回顧（只讀，不動存檔）；只在平常選課時開，返回後仍在選課 */
+    public openProgressRecord(): void {
+        if (!this._sessionOpen || this._mode !== 'idle' || this._reviewOpen) return;
+        const snap = this._snapshot();
+        if (!snap) return;
+        this._showProgressReview(snap.currentTurn, snap);
     }
 
     /** 擋住的進度評量補開：只在沒有打斷、沒有夏訓選擇時開，且同一份只開一次 */
@@ -3014,6 +3031,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 return;
             }
             case 'shop': this.openShop(); return;
+            case 'record': this.openProgressRecord(); return;
             case 'confirm': await this._confirmByPlayer(); return;
             case 'eventA': await this.pickEventOption('A'); return;
             case 'eventB': await this.pickEventOption('B'); return;

@@ -270,6 +270,22 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         assert.isTrue(h.page.view === null, '離開修業一併收掉');
     });
 
+    suite.test('學府紀錄鈕：選課時開進度回顧整頁，返回後仍在選課，存檔不動', async () => {
+        const h = await harness({ reviewPage: true });
+        assert.isTrue(await h.ctrl.enroll());
+        assert.isTrue(h.session.node.active, '入學後在選課畫面');
+        const before = JSON.stringify(h.port.record);
+        await h.ctrl.sessionAction('record');
+        assert.isTrue(h.ctrl.progressReviewOpen, '按紀錄開回顧');
+        assert.equals('學府進度回顧', h.page.view?.texts.academyProgressTitle);
+        h.page.press();
+        assert.isFalse(h.ctrl.progressReviewOpen, '返回後收起回顧');
+        assert.isTrue(h.page.view === null);
+        assert.isTrue(h.session.node.active, '返回後仍在選課畫面');
+        assert.equals('idle', h.ctrl.mode);
+        assert.equals(before, JSON.stringify(h.port.record), '紀錄鈕只讀，不寫存檔');
+    });
+
     suite.test('進度評量：沒掛宿主就不顯示、不報錯', async () => {
         const h = await harness();
         assert.isTrue(await h.ctrl.enroll());

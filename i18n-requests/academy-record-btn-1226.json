@@ -1,0 +1,12 @@
+{
+  "task": "academy-record-btn-1226",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.record",
+      "zhTW": "紀錄",
+      "screen": "academy_mobile",
+      "maxWidth": 4,
+      "note": "學府直式選課底列「紀錄」鈕（開進度回顧）"
+    }
+  ]
+}

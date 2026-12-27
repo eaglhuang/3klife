@@ -26,7 +26,7 @@ export class AcademyProgressReviewPage {
             if (this._page && this._page.node.isValid !== false) this._page.node.destroy();
             this._page = this._createPage(parent, 'AcademyProgressReviewPage',
                 (s) => academyProgressReviewLayout(s.width, s.height, this._view!, s.insets),
-                (action) => { if (action === 'confirm' && this._view) this._press(); });
+                (action) => { if ((action === 'confirm' || action === 'back') && this._view) this._press(); });
             markWidePage(this._page.node);
         }
         this._page.show();
