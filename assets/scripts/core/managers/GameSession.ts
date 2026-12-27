@@ -2757,6 +2757,12 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) void this.save();
     }
 
+    /** 只更新本季次數表並存檔（第一年餅攤等不給經驗的紀錄） */
+    public commitLifeQuota(quota: PracticeQuotaState): void {
+        this._workQuota = quota;
+        if (this._autoSave && this._save) void this.save();
+    }
+
     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
     private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
 
