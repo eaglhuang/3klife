@@ -6,6 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
+    holdsLobbyPopups, isLobbySubpageOpen,
     FULLSCREEN_PAGE_NODE_NAMES, LOBBY_BASE_NODE_NAMES, LOBBY_OVERLAY_NODE_NAMES, LOBBY_PANEL_NODE_NAMES,
     isFullscreenPageNode, isFullscreenPageOpen, isLobbyPanelOpen,
 } from '../assets/scripts/ui/core/FullscreenPageGate';
@@ -99,6 +100,33 @@ export function createFullscreenPageGateSuite(): TestSuite {
             assert.isTrue(isLobbyPanelOpen([{ name, activeInHierarchy: true }]), name);
             assert.isFalse(isLobbyPanelOpen([{ name, activeInHierarchy: false }]), name);
         }
+    });
+
+    return suite;
+}
+
+export function createLobbySubpageSuite(): TestSuite {
+    const suite = new TestSuite('大廳子頁共用藏法');
+    const on = (name: string, activeInHierarchy = true) => [{ name, activeInHierarchy }];
+
+    suite.test('子頁＝全畫面宿主或 …Page；沒開著的不算', () => {
+        for (const name of ['NurtureHubPage', 'AcademySessionPage', 'AcademyEnrollHost', 'NurtureFlowHost', 'BagPage']) assert.isTrue(isLobbySubpageOpen(on(name)), name);
+        assert.isFalse(isLobbySubpageOpen(on('NurtureHubPage', false)));
+        assert.isFalse(isLobbySubpageOpen(on('LobbyHallHost')));
+        assert.isFalse(isLobbySubpageOpen(on('HonorWallHost')));
+        assert.isFalse(isLobbySubpageOpen(on('DailyDispatchPage')) || isLobbySubpageOpen(on('EpiphanyCardPage')));
+    });
+
+    suite.test('彈窗與大廳要聞：子頁一律收著，內政例外；大街算子頁', () => {
+        assert.isTrue(holdsLobbyPopups(on('WarehousePage')) && holdsLobbyPopups(on('AcademyEnrollHost')));
+        assert.isFalse(holdsLobbyPopups(on('DomesticHost')));
+        assert.isTrue(isLobbySubpageOpen(on('StreetLayer')) && holdsLobbyPopups(on('StreetLayer')));
+        assert.isTrue(isLobbyPanelOpen(on('StreetLayer')), '孩子小事等不走佇列的窗也要讓位');
+    });
+
+    suite.test('大廳接線：藏大廳、排隊、離開場景時放回提示', () => {
+        const lobby = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
+        for (const piece of ["ids.push('subpage')", 'this._syncSubpage(children);', "this._holdLobbyNews(false);"]) assert.isTrue(lobby.includes(piece), piece);
     });
 
     return suite;

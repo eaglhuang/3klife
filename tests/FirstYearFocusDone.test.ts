@@ -7,6 +7,8 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
 import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoals';
 import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
+import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
+import { year1PortraitLines } from '../assets/scripts/ui/core/Year1GoalsController';
 import { bagDetail } from '../assets/scripts/ui/coreux/BagModel';
 import { bagText } from '../assets/scripts/ui/coreux/BagText';
 
@@ -21,6 +23,10 @@ export function createFirstYearFocusDoneSuite(): TestSuite {
         await claimer(session).settle();
         assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', panel.view().hintText);
         assert.equals(null, panel.view().nextAction);
+        assert.equals('可打工、練手藝，或推進季節', year1PortraitLines(panel.view()).second);
+        // 手機橫拿（縮放 0.36）：短句用原字級放得下，不再往下縮
+        const fit = year1CardFit(null, 0.36);
+        assert.isTrue(fit.font * 0.36 >= 12 && year1PortraitLines(panel.view()).second.length * fit.font <= fit.textWidth);
         await nextSeason(session);
         assert.equals('street', panel.view().nextAction);
     }));

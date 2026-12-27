@@ -31,6 +31,8 @@ export interface ToastOptions {
   transient?: boolean;
   /** 不因高層橫幅過期丟棄：被橫幅壓下後，超過排隊過期秒數仍會保留到能播（首戰撤退／2 倍速提示用，PROG-2-11308） */
   surviveOverlay?: boolean;
+  /** 大廳要聞（換季、年紀、生死…）：玩家在學府／培育／大街時先收著，回大廳依序出，不丟 */
+  lobby?: boolean;
 }
 
 const TOAST_FONT_CSS = 16;
@@ -62,7 +64,11 @@ interface QueuedToast {
   message: string;
   duration?: number;
   options?: ToastOptions;
+  keep?: boolean;
 }
+
+/** 收著的大廳要聞；放在模組層，大廳場景換掉也不會丟 */
+let lobbyBacklog: QueuedToast[] = [];
 
 @ccclass("ToastMessage")
 export class ToastMessage extends UIPreviewBuilder {
@@ -95,6 +101,34 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 全螢幕典禮（年末頒獎）期間暫停顯示：提示先存著，典禮收掉後依序播，免得蓋住典禮（PROG-2-10153） */
   private _suppressed = false;
   private _suppressedHeld: QueuedToast[] = [];
+
+  private _lobbyHeld = false;
+
+  /** 玩家在子頁時收起大廳要聞；子頁自己的提示照常出 */
+  public setLobbyHeld(on: boolean): void {
+    this._lobbyHeld = on;
+    if (!on) {
+      this._flushLobbyBacklog();
+      return;
+    }
+    const { taken, current } = this._queue.take((toast) => !!toast.keep);
+    const fromSuppressed = this._suppressedHeld.filter((toast) => toast.keep);
+    this._suppressedHeld = this._suppressedHeld.filter((toast) => !toast.keep);
+    lobbyBacklog.push(...taken, ...fromSuppressed);
+    if (!current) return;
+    if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
+    this._stopRise();
+    this._hideDim();
+    const next = this._queue.next(Date.now() / 1000);
+    if (next) void this._present(next);
+    else this.node.active = false;
+  }
+
+  private _flushLobbyBacklog(): void {
+    const held = lobbyBacklog;
+    lobbyBacklog = [];
+    for (const toast of held) void this.show(toast.message, toast.duration, toast.options);
+  }
 
   /** 開始／結束暫停；開始時正在顯示的與排隊的先收起並存下，結束時依序補播 */
   public setSuppressed(on: boolean): void {
@@ -157,9 +191,11 @@ export class ToastMessage extends UIPreviewBuilder {
     if (this.hideTween) { this.hideTween.stop(); this.hideTween = null; }
     this._stopRise();
     this._hideDim();
-    this._queue.clear();
+    // 指名收某一句時，排隊中的大廳要聞不跟著丟
+    const kept = this._queue.drain().slice(1).filter((toast) => toast.keep);
     this._activeToastKey = null;
     this.node.active = false;
+    for (const toast of kept) void this.show(toast.message, toast.duration, toast.options);
   }
 
   onDestroy(): void {
@@ -169,11 +205,14 @@ export class ToastMessage extends UIPreviewBuilder {
   start(): void {
     this.node.active = false;
     // 監聽全域事件以便讓 SyncManager 等非 UI 腳本可以發送提示
-    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel }) => {
-      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level) });
+    services().event.onBind('SHOW_TOAST', (payload: { message: string, duration?: number, blocking?: boolean, key?: string, level?: ToastLevel, lobby?: boolean }) => {
+      void this.show(payload.message, payload.duration, { blocking: payload.blocking, key: payload.key, level: toastLevelOf(payload.level), lobby: payload.lobby });
     }, this);
+    services().event.onBind('TOAST_HOLD_LOBBY', (payload: { on: boolean }) => this.setLobbyHeld(!!payload?.on), this);
     services().event.onBind('TOAST_SUPPRESS', (payload: { on: boolean }) => this.setSuppressed(!!payload?.on), this);
     services().event.onBind('HIDE_TOAST', (payload?: { key?: string }) => this.hide(payload?.key), this);
+    // 上一個大廳場景收著沒播完的
+    this._flushLobbyBacklog();
   }
 
   public async show(message: string, duration?: number, options?: ToastOptions): Promise<void> {
@@ -186,7 +225,11 @@ export class ToastMessage extends UIPreviewBuilder {
     }
 
     // 連發時排隊，避免後一句蓋掉玩家還沒讀的前一句
-    const toast: QueuedToast = { message, duration, options };
+    const toast: QueuedToast = { message, duration, options, keep: options?.lobby === true };
+    if (toast.keep && this._lobbyHeld) {
+      lobbyBacklog.push(toast);
+      return;
+    }
     if (this._suppressed) {
       this._suppressedHeld = mergeHeldToasts(this._suppressedHeld, [toast]);
       return;

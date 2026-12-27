@@ -52,6 +52,8 @@ export interface Year1GoalsPanelView {
     hintText: string;
     /** 下一步目標本身的字（不含「下一步：」前綴）；全數達成時為 null。直式兩行版用 */
     nextActionText?: string | null;
+    /** 窄版（直式、手機橫拿）第二行改放的短句；沒有就用 nextActionText */
+    compactText?: string;
     /** 「下一步」按鈕導向的 LobbyActionId；null＝沒有可導向的功能（按鈕隱藏） */
     nextAction: string | null;
     grandSlam: boolean;
@@ -109,6 +111,7 @@ export class Year1GoalsController {
             ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
             nextActionText: actionText,
+            compactText: seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined,
             nextAction: seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
@@ -192,6 +195,6 @@ export interface Year1PortraitLines { first: string; second: string }
  * 直式首年目標兩行：第一行「首年目標　第 1 步／共 6 步」，第二行只放目標本身（括號玩笑話直式不放）。
  * 全數達成時沒有下一步目標：第一行只放進度，第二行放原提示字。
  */
-export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText'>): Year1PortraitLines {
-    return { first: view.progressText, second: stripTrailingJoke(view.nextActionText ?? view.hintText) };
+export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText' | 'compactText'>): Year1PortraitLines {
+    return { first: view.progressText, second: stripTrailingJoke(view.compactText ?? view.nextActionText ?? view.hintText) };
 }

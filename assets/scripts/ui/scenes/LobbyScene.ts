@@ -188,7 +188,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { holdsLobbyPopups, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
@@ -1673,6 +1673,8 @@ export class LobbyScene extends Component {
         this._rotateGate = null;
         this._eventModals.dispose();
         this._showcaseArt.releaseAll();
+        // 在子頁裡離開大廳：提示不能一直收著
+        this._holdLobbyNews(false);
         this._rewardScreen?.destroy();
         this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
@@ -1976,7 +1978,7 @@ export class LobbyScene extends Component {
             const line = await services().session.fillVacantLead();
             if (!line || !this.isValid) return;
             const message = formatTallyLine(line, (key, ...args) => services().i18n.t(key, ...args));
-            services().event.emit('SHOW_TOAST', { message, duration: 3 });
+            services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 補主將失敗', error);
         }
@@ -2011,7 +2013,7 @@ export class LobbyScene extends Component {
                 if (gold > 0) this._localGachaService.grantCurrency('gold', gold);
                 const promotionToasts = [...officerPromotionNoticeOf(payload.tiers), ...officerPromotionScriptLines(payload.tiers)];
                 for (const message of promotionToasts) {
-                    services().event.emit('SHOW_TOAST', { message, duration: 2 });
+                    services().event.emit('SHOW_TOAST', { message, duration: 2, lobby: true });
                 }
                 const toastsEndAt = Date.now() + promotionToasts.length * 2200;
                 // 晉升大廳導流（PROG-2-9610）：若有新解鎖功能，設置武將頭頂金色「！」與導流泡泡
@@ -2066,7 +2068,7 @@ export class LobbyScene extends Component {
                 // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
                 const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
                 for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
-                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                    services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
                 }
             }),
         );
@@ -3026,7 +3028,6 @@ export class LobbyScene extends Component {
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
         }, openAt);
-        this._holdBanners('nurture-hub', true);
         this._bringNodeToFront(this._nurtureHub.node);
     }
 
@@ -3034,7 +3035,6 @@ export class LobbyScene extends Component {
         if (!this._nurtureHub) return;
         this._nurtureHub.destroy();
         this._nurtureHub = null;
-        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -3596,19 +3596,19 @@ export class LobbyScene extends Component {
                 const unveiled = payload as UnveilingEvent | undefined;
                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
                 const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
-                services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important' });
+                services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important', lobby: true });
                 this._refreshNurtureFlow();
             }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
             // G-1 天下大亂文案（doc_spec_0020，PROG-2-1708）
             event.on(GAME_SESSION_EVENTS.EraReset, () => {
-                services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important' });
-                services().event.emit('SHOW_TOAST', { message: OFFICER_ERA_KEPT_LINE, duration: 3 });
+                services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important', lobby: true });
+                services().event.emit('SHOW_TOAST', { message: OFFICER_ERA_KEPT_LINE, duration: 3, lobby: true });
             }),
             // 因子階段解鎖（因子解鎖系統 §H，PROG-2-1779）；戰場的升級由 BattleUIBridge 寫進結算
             event.on(GAME_SESSION_EVENTS.DiscoveryLevelChanged, (payload?: unknown) => {
                 for (const message of discoveryPhaseUnlockLines(payload as DiscoveryGain)) {
-                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                    services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
                 }
             }),
             // 五階奧義升星／覺醒成功過場（BML-06，PROG-2-2126）
@@ -3630,13 +3630,13 @@ export class LobbyScene extends Component {
             // 因子爆發系統 §G 覺醒提示（PROG-2-1783）：培育、名士占卜都走這個事件
             event.on(GAME_SESSION_EVENTS.FactorAwakened, (payload?: unknown) => {
                 for (const message of factorAwakeningLines(payload as FactorAwakenedEvent)) {
-                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+                    services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
                 }
             }),
             // G-1 AI 稱霸提示（doc_spec_0020，PROG-2-1710）
             event.on(GAME_SESSION_EVENTS.RivalHegemonRose, (payload?: unknown) => {
                 const nationId = (payload as { nationId?: string } | undefined)?.nationId ?? '';
-                services().event.emit('SHOW_TOAST', { message: formatHegemonRise(nationDef(nationId)?.name ?? nationId), duration: 4 });
+                services().event.emit('SHOW_TOAST', { message: formatHegemonRise(nationDef(nationId)?.name ?? nationId), duration: 4, lobby: true });
             }),
             event.on(GAME_SESSION_EVENTS.Loaded, () => { this._refreshNurtureFlow(); }),
             // 壽命 UI（PROG-2-0074）：武將辭世時提示 UI_DEATH_NOTIFY
@@ -3648,7 +3648,7 @@ export class LobbyScene extends Component {
                 const name = diedName ? formatGeneralDisplayName(diedName, died.generalTitle ?? diedGeneral?.title) : died.generalId;
                 // 死亡通知與劇本句合併成一則 toast，避免兩則重疊（PM 裁示，PROG-2-0800）
                 const script = this._lifeScriptText('death', name, died.age);
-                services().event.emit('SHOW_TOAST', { message: `${formatDeathNotice(name, died.age)}\n${script}`, duration: 4 });
+                services().event.emit('SHOW_TOAST', { message: `${formatDeathNotice(name, died.age)}\n${script}`, duration: 4, lobby: true });
             }),
             // 成長階段劇本句（LIFE-13，PROG-2-0800）：少年、壯年、老年跨入時顯示
             event.on(GAME_SESSION_EVENTS.GeneralGrowthStage, (payload?: unknown) => {
@@ -3663,11 +3663,11 @@ export class LobbyScene extends Component {
                 const passed = payload as AgingEvent | undefined;
                 const general = services().session.roster.find((g) => g.id === passed?.generalId);
                 if (!general) return;
-                services().event.emit('SHOW_TOAST', { message: `${formatGeneralDisplayName(general.name, general.title)}：${AGING_CIVIL_LINE}`, duration: 4 });
+                services().event.emit('SHOW_TOAST', { message: `${formatGeneralDisplayName(general.name, general.title)}：${AGING_CIVIL_LINE}`, duration: 4, lobby: true });
             }),
             event.on(GAME_SESSION_EVENTS.GovernorVacated, (payload?: unknown) => {
                 const name = (payload as { name?: string } | undefined)?.name ?? '';
-                event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.domestic.governor_vacant', '{0} 退隱，太守出缺', name), duration: 3 });
+                event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.domestic.governor_vacant', '{0} 退隱，太守出缺', name), duration: 3, lobby: true });
             }),
             // 退役劇本句（LIFE-13，PROG-2-0800）：玩家確認退役後顯示
             event.on(GAME_SESSION_EVENTS.GeneralRetired, (payload?: unknown) => {
@@ -3678,24 +3678,24 @@ export class LobbyScene extends Component {
             // 血統傳承 G2 §E #7 蓋棺論定（PROG-2-1794）
             event.on(GAME_SESSION_EVENTS.LifeImprinted, (payload?: unknown) => {
                 const imprinted = payload as LifeImprintedPayload;
-                event.emit('SHOW_TOAST', { message: lifeImprintLine(imprinted.name, imprinted.imprints), duration: 3 });
+                event.emit('SHOW_TOAST', { message: lifeImprintLine(imprinted.name, imprinted.imprints), duration: 3, lobby: true });
             }),
             event.on(GAME_SESSION_EVENTS.CustomGoldFactorBorn, (payload?: unknown) => {
                 const { name, ep, factorName } = payload as CustomGoldFactorBornPayload;
-                event.emit('SHOW_TOAST', { message: customGoldBornLine(name, ep, factorName), duration: 4 });
+                event.emit('SHOW_TOAST', { message: customGoldBornLine(name, ep, factorName), duration: 4, lobby: true });
             }),
             event.on(GAME_SESSION_EVENTS.MilestoneUp, (payload?: unknown) => {
-                (payload as MilestoneUpPayload).lines.forEach((message) => event.emit('SHOW_TOAST', { message, duration: 4 }));
+                (payload as MilestoneUpPayload).lines.forEach((message) => event.emit('SHOW_TOAST', { message, duration: 4, lobby: true }));
             }),
             event.on(GAME_SESSION_EVENTS.ClanTierUp, (payload?: unknown) => {
                 const { oldTier, newTier } = payload as ClanTierUpPayload;
-                event.emit('SHOW_TOAST', { message: clanTierUpLine(oldTier, newTier), duration: 3 });
+                event.emit('SHOW_TOAST', { message: clanTierUpLine(oldTier, newTier), duration: 3, lobby: true });
                 const tradition = services().session.clanTradition;
                 const hall = services().session.clanHall;
                 // 一次跳過郡望世家直接到天下高門時，堂號句也要出現
-                if (oldTier < CLAN_TRADITION_TOAST_TIER && newTier >= CLAN_TRADITION_TOAST_TIER && hall) event.emit('SHOW_TOAST', { message: clanHallLine(hall), duration: 3 });
-                if (newTier === CLAN_TRADITION_TOAST_TIER && tradition) event.emit('SHOW_TOAST', { message: clanTraditionLine(tradition), duration: 3 });
-                if (newTier === 3) event.emit('SHOW_TOAST', { message: clanHighGateLine(hall), duration: 4 });
+                if (oldTier < CLAN_TRADITION_TOAST_TIER && newTier >= CLAN_TRADITION_TOAST_TIER && hall) event.emit('SHOW_TOAST', { message: clanHallLine(hall), duration: 3, lobby: true });
+                if (newTier === CLAN_TRADITION_TOAST_TIER && tradition) event.emit('SHOW_TOAST', { message: clanTraditionLine(tradition), duration: 3, lobby: true });
+                if (newTier === 3) event.emit('SHOW_TOAST', { message: clanHighGateLine(hall), duration: 4, lobby: true });
             }),
         );
     }
@@ -3707,7 +3707,7 @@ export class LobbyScene extends Component {
     }
 
     private _showLifeScriptToast(event: LifeScriptEvent, name: string, age?: number, duration = 3): void {
-        services().event.emit('SHOW_TOAST', { message: this._lifeScriptText(event, name, age), duration });
+        services().event.emit('SHOW_TOAST', { message: this._lifeScriptText(event, name, age), duration, lobby: true });
     }
 
     /**
@@ -3948,7 +3948,7 @@ export class LobbyScene extends Component {
             spendLifespan: (generalId, command) => services().session.spendLifespan(generalId, command),
             playerDiscoveryLevel: () => services().session.discoveryLevel,
             factorDictionary: () => services().session.factorDictionary,
-            announce: (message) => services().event.emit('SHOW_TOAST', { message, duration: 4 }),
+            announce: (message) => services().event.emit('SHOW_TOAST', { message, duration: 4, lobby: true }),
             noteKinPair: (fatherName, motherName, ancestorName) => services().session.noteKinPair(fatherName, motherName, ancestorName),
             milestoneStage: () => services().session.displayStage,
             unlockStage: () => services().session.milestoneStage,
@@ -4283,8 +4283,8 @@ export class LobbyScene extends Component {
 
     private readonly _syncFullscreenPages = (): void => {
         if (!this.node?.isValid) return;
-        const open = isFullscreenPageOpen(this.node.children);
-        if (open) {
+        this._syncSubpage();
+        if (isLobbySubpageOpen(this.node.children)) {
             // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
             this._suppressLobbyOverlays(true);
             if (this._coreUx?.openDailyNode()) {
@@ -4303,6 +4303,23 @@ export class LobbyScene extends Component {
             else this._openDailyReportIfPending();
         }
     };
+
+    /** 子頁開著：大廳殿內整個透明（底欄、引導一起藏，節點不停用），培育與學府連提示一起收著 */
+    private _lobbyNewsHeld = false;
+
+    private _holdLobbyNews(on: boolean): void {
+        if (on === this._lobbyNewsHeld) return;
+        this._lobbyNewsHeld = on;
+        services().event.emit('TOAST_HOLD_LOBBY', { on });
+    }
+
+    private _syncSubpage(children: readonly Node[] = this._overlayChildren()): void {
+        const open = isLobbySubpageOpen(children);
+        const hall = this.node.getChildByName('LobbyHallHost');
+        const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
+        if (veil) veil.opacity = open ? 0 : 255;
+        this._holdLobbyNews(holdsLobbyPopups(children));
+    }
 
     /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
     private _suppressLobbyOverlays(hide: boolean): void {
@@ -4502,7 +4519,7 @@ export class LobbyScene extends Component {
         if (done.length > 0) {
             const roster = session.roster;
             const message = dispatchSettleToast(done, (id) => roster.find((g) => g.id === id)?.name ?? id);
-            services().event.emit('SHOW_TOAST', { message, duration: 2 });
+            services().event.emit('SHOW_TOAST', { message, duration: 2, lobby: true });
             void session.save().catch(() => undefined);
         }
         this._journalHubReturn = false;
@@ -4545,8 +4562,8 @@ export class LobbyScene extends Component {
                     onboarding: services().session.onboarding,
                     openingLetter: services().session.openingLetter,
                 }),
-                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important' }),
-                notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.opening.starter_academy_hint', '少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。', name), duration: 6 }),
+                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important', lobby: true }),
+                notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.opening.starter_academy_hint', '少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。', name), duration: 6, lobby: true }),
                 pickStarterYouth: options => this._pickStarterYouth(options),
                 advanceOpening: event => { this._advanceOpening(event); },
                 rollDestinyRound: () => this._rollDestinyRound(),
@@ -7225,6 +7242,7 @@ export class LobbyScene extends Component {
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
+        if (holdsLobbyPopups(this._overlayChildren())) ids.push('subpage');
         return ids;
     }
 
@@ -7576,6 +7594,7 @@ export class LobbyScene extends Component {
         this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         const children = this._overlayChildren();
+        this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
         const panel = this._year1Panel;

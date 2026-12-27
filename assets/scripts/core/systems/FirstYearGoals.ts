@@ -110,6 +110,7 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.year_end.toast': '第一年過完了',
     'year1.first.year_end.advance': '推進季節',
     'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
+    'year1.first.season_done_short': '可打工、練手藝，或推進季節',
     'year1.first.season_done_title': '這一季的正事　已完成',
     'year1.first.enroll.name': '六選一入學',
     'year1.first.enroll.action': '選一位少年送進學府',
