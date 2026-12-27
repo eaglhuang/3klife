@@ -1,0 +1,51 @@
+diff --git a/assets/scripts/ui/life/LifeShopGameSettle.ts b/assets/scripts/ui/life/LifeShopGameSettle.ts
+index 78fda8d2d..6b931baff 100644
+--- a/assets/scripts/ui/life/LifeShopGameSettle.ts
++++ b/assets/scripts/ui/life/LifeShopGameSettle.ts
+@@ -8,6 +8,7 @@
+  * 順序：先練習、後獎勵。次數用完或存檔被拒（refused）時兩者都不入帳；
+  * 練習已成功但獎勵領取失敗時，reward.ok＝false，畫面照實說明（熟練度已存）。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import type { ApplyPracticeOutcome } from '../../core/life/LifeSkillPracticeSave';
+ import type { RewardGrantResult } from '../../shared/api/ApiCommands';
+ import { isApiFail } from '../../shared/api/ApiProtocol';
+@@ -64,6 +65,8 @@ export interface ShopSettlePorts {
+     quota(generalId: string): boolean;
+     /** 採買成功入帳後通知宿主（主公小事 trade，每次玩法一筆；可省略） */
+     lordDeed?(): void;
++    /** 次數、熟練度和獎勵寫在同一筆存檔 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ /** 採買小玩法的店面（市井大街雜貨鋪，data/life-shop-games.json 的 game＝pack）；只有這家計入主公小事 trade */
+@@ -103,6 +106,17 @@ export async function settleShopPlay(
+     generalId: string | undefined,
+     playId: string,
+     opts: ShopSettleOpts = {},
++): Promise<ShopSettleResult> {
++    return withSavesHeld(ports, () => settleShopPlayOnce(ports, def, tier, generalId, playId, opts));
++}
++
++async function settleShopPlayOnce(
++    ports: ShopSettlePorts,
++    def: ShopSettleDef,
++    tier: ShopTier,
++    generalId: string | undefined,
++    playId: string,
++    opts: ShopSettleOpts,
+ ): Promise<ShopSettleResult> {
+     const gain = def.gain[tier];
+     let practice: ApplyPracticeOutcome | null = null;
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index dd93cd151..8684ac10b 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -6046,6 +6046,7 @@ export class LifeProtoScene extends Component {
+             },
+             lordDeed: () => session.recordLordDeed('trade'),
+             quota: (gid) => session.consumeShopPlayQuota(gid),
++            holdActionSaves: () => session.holdActionSaves(),
+         };
+         return settleShopPlay(ports, { sceneId: venueId, skill: def.skill ?? null, gain: def.gain }, tier, generalId, playId);
+     }

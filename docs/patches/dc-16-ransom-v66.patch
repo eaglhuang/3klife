@@ -1,0 +1,47 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1de1a7198..ea4c1f2de 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6039,19 +6039,22 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 收錢放人（12/09 裁決）：贖金交給 grantGold，俘虜離開監獄，原勢力邦交加 ransomRelationGain（比釋放少） */
+-    public async acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null> {
++    public async acceptRansom(targetUid: string, grantGold: (amount: number) => unknown): Promise<ImprisonedRansomResult | null> {
+         const joined = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+         if (joined && await this._dropJoinedPrisoner(targetUid)) return { ok: false, gold: 0, nationId: '', relationGain: 0, line: imprisonedAlreadyJoinedLine(joined.targetName) };
+         const offer = this.ransomOfferOf(targetUid);
+         if (!offer) return null;
+         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+         if (!entry) return null;
+-        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+-        this._rivals = { nations: this._rivals.nations.map((n) => (n.id === offer.nationId ? { ...n, relation: relationAfterRansom(n.relation) } : n)) };
+-        grantGold(offer.gold);
+-        if (this._autoSave && this._save) {
+-            await this.save();
+-        }
++        // 放人和入金寫在同一筆：黃金走指令，入帳前不落盤
++        await withSavesHeld(this, async () => {
++            this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
++            this._rivals = { nations: this._rivals.nations.map((n) => (n.id === offer.nationId ? { ...n, relation: relationAfterRansom(n.relation) } : n)) };
++            await grantGold(offer.gold);
++            if (this._autoSave && this._save) {
++                await this.save();
++            }
++        });
+         return {
+             ok: true,
+             gold: offer.gold,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index afa64bc53..bab855c4c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -8639,7 +8639,7 @@ export class LobbyScene extends Component {
+             this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
+                 session: services().session,
+                 translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
+-                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
++                grantGold: (amount) => services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }),
+                 mountHost: async (hostName, screenId, bindings: PrisonCellButtonBinding[]) => {
+                     const host = await this._mountPreviewScreenHost(hostName, screenId, bindings);
+                     host.rebuildWhileHidden = true;
