@@ -1,5 +1,5 @@
 diff --git a/tests/StreetRingFix.test.ts b/tests/StreetRingFix.test.ts
-index 8ac9ca78d..70de8ecec 100644
+index 8ac9ca78d..ce27a09cb 100644
 --- a/tests/StreetRingFix.test.ts
 +++ b/tests/StreetRingFix.test.ts
 @@ -1,32 +1,46 @@
@@ -45,7 +45,7 @@ index 8ac9ca78d..70de8ecec 100644
          let destroyed = 0;
 -        Object.assign(a.root, { isValid: true, destroy: () => { destroyed++; } });
 +        // isValid 在假件上是唯讀 getter（恆為 true），只換 destroy
-+        a.root.destroy = () => { destroyed++; };
++        a.root.destroy = () => { destroyed++; return true; };
          const b = act(parent, () => { second++; });
          assert.equals(1, destroyed);
 -        // 假 tween 一開播就收尾，這裡只看收掉之後再點不會重複收尾
