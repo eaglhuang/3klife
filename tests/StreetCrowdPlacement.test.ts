@@ -12,22 +12,22 @@ import { circleHitsRect, circlesHit, ringLayout } from '../assets/scripts/ui/lif
 const GENERALS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
 /** 店名牌實際佔的框（同 LifeStreetLongArt.plateRects；名字取最長的） */
-function plateRects(w: number, h: number): TalkRect[] {
+function plateRects(w: number, h: number, name = '論道茶館・打烊'): TalkRect[] {
     const fit = longStreetFit(longStreetWorldWidth(w, h), h);
     return (mapJson as unknown as MarketMapFile).shops.filter((v) => v.spot).map((v) => {
-        const b = signBox(v, '論道茶館・打烊', { w: LONG_STREET.w, h: LONG_STREET.h });
+        const b = signBox(v, name, { w: LONG_STREET.w, h: LONG_STREET.h });
         return { x: fit.x + b.x * fit.k, y: fit.y + b.y * fit.k, w: b.w * fit.k, h: b.h * fit.k };
     });
 }
 
-function scene(w: number, h: number) {
+function scene(w: number, h: number, generals: string[] = GENERALS, sign?: string) {
     const portrait = h > w;
     const world = longStreetWorldWidth(w, h);
     const band = portrait ? longStreetFeetBand(world, h, bigHeadTagPx(w, h), true) : landscapeHeadBand(h);
-    const spots = portrait ? spreadPortraitHeads(GENERALS, w, h, world, band) : spreadLandscapeHeads(GENERALS, w, h, band);
+    const spots = portrait ? spreadPortraitHeads(generals, w, h, world, band) : spreadLandscapeHeads(generals, w, h, band);
     const size = bigHeadSize(h);
     const avoid: TalkRect[] = Object.keys(spots).map((k) => generalYardRect(spots[k], size, bigHeadTagPx(w, h), 44));
-    avoid.push(...plateRects(w, h));
+    avoid.push(...plateRects(w, h, sign));
     const view = { x: portrait ? -world / 2 : -w / 2, w };
     const d = passerbyDiameter(w, h);
     const fontSize = Math.max(18, Math.round(d * 0.3));
@@ -81,6 +81,25 @@ export function createStreetCrowdPlacementSuite(): TestSuite {
         const seen = s.boxes.filter((b) => b.x >= s.view.x && b.x + b.w <= s.view.x + s.view.w).length;
         assert.isTrue(seen >= 4, `只看得到 ${seen} 位`);
     });
+
+    // 前四位＝街坊；店名牌用實機長度（兩三字店名加「・打烊」）。武將四位以上時中段站滿，只要求左右
+    for (const [w, h] of [[390, 844], [360, 640], [430, 932]]) {
+        suite.test(`${w}x${h}：街坊左右都有人、前後錯開；武將兩位以下時中間也有`, () => {
+            for (let n = 0; n <= GENERALS.length; n++) {
+                const s = scene(w, h, GENERALS.slice(0, n), '客棧・打烊');
+                const four = s.out.slice(0, 4);
+                const third = (p: { x: number }) => Math.floor((p.x - s.view.x) / (s.view.w / 3));
+                assert.isTrue(four.some((p) => third(p) === 0), `n=${n} 左邊沒人`);
+                assert.isTrue(four.some((p) => third(p) === 2), `n=${n} 右邊沒人`);
+                if (n === 0 || n === 2) assert.isTrue(four.some((p) => third(p) === 1), `n=${n} 中間沒人`);
+                assert.isTrue(new Set(four.map((p) => Math.round(p.y))).size >= 2, `n=${n} 排成一橫線`);
+                s.boxes.forEach((a, i) => {
+                    assert.isTrue(!s.avoid.some((r) => rectsOverlap(a, r)), `n=${n} 第 ${i} 位壓到避讓框`);
+                    assert.isTrue(!s.boxes.some((b, j) => j !== i && rectsOverlap(a, b)), `n=${n} 第 ${i} 位重疊`);
+                });
+            }
+        });
+    }
 
     for (const [w, h] of [[390, 844], [844, 390]]) {
         suite.test(`${w}x${h}：環形選單不壓街坊／路人／狗的頭，也不蓋跳過鈕`, () => {
