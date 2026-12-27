@@ -1199,9 +1199,10 @@ export class BattleScene extends Component {
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
     this._resume?.settle();
     const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;
+    // 新紀錄器建立時就拿走分頁鎖：同時換上，載入中或載入失敗才不會被判成另一分頁接手
+    if (resume) this._resume = resume;
     const started = await restartBattleStarted(this.sceneFlow);
     if (started && resume && this.ctrl && this.battleUIBridge) {
-      this._resume = resume;
       resume.ready(this.ctrl, this.battleUIBridge.battleRewardSeed);
     }
     return started;
