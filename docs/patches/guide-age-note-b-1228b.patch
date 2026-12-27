@@ -1,0 +1,92 @@
+From 08399e1be65e0b7d787a2fa80665efa78461fe6a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:32:39 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E9=96=8B=E8=92=99=E8=A3=9C?=
+ =?UTF-8?q?=E5=8F=A5=E6=94=B9=E7=82=BA=E5=9F=B9=E8=82=B2=E3=80=81=E5=AD=B8?=
+ =?UTF-8?q?=E5=BA=9C=E7=B5=90=E6=A5=AD=E5=BE=8C=E6=89=8D=E8=83=BD=E5=87=BA?=
+ =?UTF-8?q?=E6=88=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/scripts/ui/core/NurtureFlowController.ts      | 5 ++++-
+ i18n-requests/guide-age-note-1228b.json              | 6 ++++++
+ i18n-requests/guide-age-note-1228b.translations.json | 8 ++++++++
+ tests/NurtureFlow.test.ts                            | 8 ++++++++
+ 4 files changed, 26 insertions(+), 1 deletion(-)
+ create mode 100644 i18n-requests/guide-age-note-1228b.json
+ create mode 100644 i18n-requests/guide-age-note-1228b.translations.json
+
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 3393850cc4..578df85d9c 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -68,6 +68,7 @@ import {
+     sanitizeMentorDeck,
+ } from '../../core/systems/MentorDeck';
+ import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
++import { tr } from '../world/anim/WorldMapI18n';
+ import { describeLifecycle } from './GeneralLifecyclePresenter';
+ import {
+     buildNurtureSessionContentState,
+@@ -484,7 +485,9 @@ export class NurtureFlowController {
+     /** 開蒙禮、加冠禮：§G 典禮句走 toast，§H 覺醒句接在提示列（PROG-2-1821） */
+     private _announceRites(childName: string, rites: readonly NurtureRiteResult[] | undefined): void {
+         for (const rite of rites ?? []) {
+-            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind]);
++            // 開蒙不等於能上場：典禮句旁補出戰年齡
++            const note = rite.kind === 'enrollment' ? tr('ui.nurture.rite.enrollment_age_note', '（培育、學府結業後才能出戰）') : '';
++            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind] + note);
+             for (const line of riteNoticeLines(childName, rite)) this._notice += `　${line}`;
+         }
+     }
+diff --git a/i18n-requests/guide-age-note-1228b.json b/i18n-requests/guide-age-note-1228b.json
+new file mode 100644
+index 0000000000..3b5f8fd75a
+--- /dev/null
++++ b/i18n-requests/guide-age-note-1228b.json
+@@ -0,0 +1,6 @@
++{
++  "task": "guide-age-note-1228b",
++  "requests": [
++    {"key": "ui.nurture.rite.enrollment_age_note", "zhTW": "（培育、學府結業後才能出戰）", "screen": "nurture", "maxWidth": 15, "note": "接在開蒙禮典禮句「今逢少主十二開蒙之期…」後面的補充，四語都要"}
++  ]
++}
+diff --git a/i18n-requests/guide-age-note-1228b.translations.json b/i18n-requests/guide-age-note-1228b.translations.json
+new file mode 100644
+index 0000000000..a0bf8ed7d5
+--- /dev/null
++++ b/i18n-requests/guide-age-note-1228b.translations.json
+@@ -0,0 +1,8 @@
++{
++  "task": "guide-age-note-1228b",
++  "translations": {
++    "en": { "ui.nurture.rite.enrollment_age_note": " (Can fight after nurture and academy graduation)" },
++    "ja": { "ui.nurture.rite.enrollment_age_note": "（育成と学府卒業の後に出陣可能）" },
++    "zh-CN": { "ui.nurture.rite.enrollment_age_note": "（培育、学府结业后才能出战）" }
++  }
++}
+diff --git a/tests/NurtureFlow.test.ts b/tests/NurtureFlow.test.ts
+index 047b272576..7bda6c402a 100644
+--- a/tests/NurtureFlow.test.ts
++++ b/tests/NurtureFlow.test.ts
+@@ -663,5 +663,13 @@ export function createNurtureFlowSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('開蒙禮典禮句後面補出戰條件；加冠禮不補', () => {
++        const toasts: string[] = [];
++        const flow = new NurtureFlowController({ showToast: (m: string) => toasts.push(m) } as unknown as NurtureFlowDeps);
++        (flow as unknown as { _announceRites(n: string, r: unknown[]): void })._announceRites('子', [{ kind: 'enrollment' }, { kind: 'capping' }]);
++        assert.isTrue(toasts[0].endsWith('啟發宿慧！（培育、學府結業後才能出戰）'));
++        assert.isTrue(!toasts[1].includes('出戰'));
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+

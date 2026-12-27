@@ -1,0 +1,373 @@
+From a80aa82e49bcea1ffd6230372e03e48ca50d21af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:43:48 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E5=BA=97=E4=B8=BB=E3=80=81?=
+ =?UTF-8?q?=E8=B7=AF=E4=BA=BA=E9=82=80=E9=85=92=E5=B0=8D=E6=9C=AA=E6=88=90?=
+ =?UTF-8?q?=E5=B9=B4=E7=95=B6=E5=AE=B6=E6=94=B9=E8=AB=8B=E8=8C=B6=EF=BC=88?=
+ =?UTF-8?q?=E6=88=90=E5=B9=B4=E7=85=A7=E8=88=8A=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/minor-tea-lines.json    | 146 ++++++++++++++++++
+ .../resources/data/minor-tea-lines.json.meta  |  11 ++
+ .../scripts/core/dialogue/DialogueSystem.ts   |   4 +-
+ .../core/dialogue/PasserbyLineService.ts      |   8 +-
+ assets/scripts/core/systems/AdultGate.ts      |  16 +-
+ tests/MinorTeaLines.test.ts                   |  79 ++++++++++
+ 6 files changed, 258 insertions(+), 6 deletions(-)
+ create mode 100644 assets/resources/data/minor-tea-lines.json
+ create mode 100644 assets/resources/data/minor-tea-lines.json.meta
+ create mode 100644 tests/MinorTeaLines.test.ts
+
+diff --git a/assets/resources/data/minor-tea-lines.json b/assets/resources/data/minor-tea-lines.json
+new file mode 100644
+index 0000000000..e166a6acb0
+--- /dev/null
++++ b/assets/resources/data/minor-tea-lines.json
+@@ -0,0 +1,146 @@
++{
++  "schema": "minor-tea-lines.v1",
++  "note": "店主、路人邀酒句：當家未成年或年齡不明時改說 lines 的句子（只把酒換成茶）；silent＝沒寫「酒」字的酒話，未成年不出。醉客（drunkard）整個職業對未成年不出聲。成年照原句。",
++  "lines": {
++    "好嘞，路上小心，改天來喝兩碗！": "好嘞，路上小心，改天來喝兩碗茶！",
++    "改日河邊見，我請你喝酒！": "改日河邊見，我請你喝茶！",
++    "客官一路順風，改天再來，我請你喝碗新釀的米酒。": "客官一路順風，改天再來，我請你喝碗新沏的熱茶。",
++    "好好好，慢走啊，下次來我把最好的酒留給你嚐。": "好好好，慢走啊，下次來我把最好的茶留給你嚐。",
++    "出門順風啊小哥，下回再來，我請你喝一杯！": "出門順風啊小哥，下回再來，我請你喝杯茶！",
++    "有空回來喝兩碗，我請客！": "有空回來喝兩碗茶，我請客！",
++    "下回路過，記得進來喝一碗！": "下回路過，記得進來喝碗茶！",
++    "保重啊，平平安安回來再喝一碗！": "保重啊，平平安安回來再喝碗茶！",
++    "路過就是緣分，進來嘗嘗咱家的酒！": "路過就是緣分，進來嘗嘗咱家的茶！",
++    "大哥早啊，來幫我挑一段，請您喝酒！": "大哥早啊，來幫我挑一段，請您喝茶！",
++    "等我考上了，請你喝一大碗！": "等我考上了，請你喝一大碗茶！",
++    "保重啊，等我考中了請你喝酒！": "保重啊，等我考中了請你喝茶！",
++    "保重啊！等我考中再請你喝酒！": "保重啊！等我考中再請你喝茶！",
++    "等我考上了，請你喝一杯，記得哦！": "等我考上了，請你喝杯茶，記得哦！",
++    "慢走啊客官，改天再來嚐嚐我新釀的酒。": "慢走啊客官，改天再來嚐嚐我新沏的茶。",
++    "小哥再見，改天我心情好些，再請你喝一碗。": "小哥再見，改天我心情好些，再請你喝碗茶。",
++    "客官慢走啊，有空再來喝一碗。": "客官慢走啊，有空再來喝碗茶。",
++    "客官好走，今天聊得挺痛快，改天換你請我喝一壺如何？": "客官好走，今天聊得挺痛快，改天換你請我喝壺茶如何？",
++    "客官慢走，下次，下次再來喝新酒。": "客官慢走，下次，下次再來喝新茶。",
++    "客官，路上有風，我、我替你把酒壺灌滿了。": "客官，路上有風，我、我替你把茶壺灌滿了。",
++    "你慢慢走，今天聊得開心，明兒個再來喝兩杯。": "你慢慢走，今天聊得開心，明兒個再來喝兩杯茶。",
++    "慢走啊，下回來我精神好些，再陪你喝兩杯。": "慢走啊，下回來我精神好些，再陪你喝兩杯茶。",
++    "小哥你可來了，今天高興，頭一碗酒我請，順便聽我嘮叨兩句。": "小哥你可來了，今天高興，頭一碗茶我請，順便聽我嘮叨兩句。",
++    "客官光臨，小店蓬蓽生輝，來來來，先來碗熱湯暖暖身子再喝酒。": "客官光臨，小店蓬蓽生輝，來來來，先來碗熱湯暖暖身子再喝茶。",
++    "哎呀客官來得正好，剛開封的新酒香得很，快進來嚐一口！": "哎呀客官來得正好，剛開封的新茶香得很，快進來嚐一口！",
++    "小哥你可算來了，我這罈老酒就等人來一起開封呢！": "小哥你可算來了，我這罐老茶就等人來一起開封呢！",
++    "來來來客官，今兒生意興隆，頭一碗酒我請你嚐嚐！": "來來來客官，今兒生意興隆，頭一碗茶我請你嚐嚐！",
++    "你來得巧，爐上剛溫好一壺黃酒，熱呼呼的最對味！": "你來得巧，爐上剛沏好一壺熱茶，熱呼呼的最對味！",
++    "小哥來了，要不要先來一壺熱酒暖暖身子？": "小哥來了，要不要先來一壺熱茶暖暖身子？",
++    "你來啦，今天米酒剛到，要不要嚐嚐新味道？": "你來啦，今天新茶剛到，要不要嚐嚐新味道？",
++    "客官好，先坐著吧，我緩口氣就來給你上酒。": "客官好，先坐著吧，我緩口氣就來給你上茶。",
++    "小哥啊，今天心情好，頭一碗酒我請你嚐個味道。": "小哥啊，今天心情好，頭一碗茶我請你嚐個味道。",
++    "這位進來歇歇，外頭風大，喝碗熱的暖暖身子。": "這位進來歇歇，外頭風大，喝碗熱茶暖暖身子。",
++    "這位來得巧，剛燙好一壺黃酒，趁熱喝才不浪費我的柴火。": "這位來得巧，剛沏好一壺熱茶，趁熱喝才不浪費我的柴火。",
++    "這位請坐，我正愁著酒甕裡的酒會不會餿掉，你先嚐一口幫我看看。": "這位請坐，我正愁著茶罐裡的茶會不會走味，你先嚐一口幫我看看。",
++    "啊，客官來了，要、要不要坐下喝一杯？": "啊，客官來了，要、要不要坐下喝杯茶？",
++    "你來啦，一壺酒三十文，下酒菜另算。": "你來啦，一壺茶三十文，茶點另算。",
++    "小哥好，外頭風大，進來喝碗熱的暖暖身。": "小哥好，外頭風大，進來喝碗熱茶暖暖身。",
++    "改日再來，我給您留壺好酒。": "改日再來，我給您留壺好茶。",
++    "哈哈，下回來，我請你多喝一碗！": "哈哈，下回來，我請你多喝一碗茶！",
++    "客官慢走啊！下回再來喝兩碗！": "客官慢走啊！下回再來喝兩碗茶！",
++    "路上小心，改天再來喝兩杯。": "路上小心，改天再來喝兩杯茶。",
++    "下回來，別只喝一碗就跑。": "下回來，別只喝一碗茶就跑。",
++    "對了，明日新酒到，記得來嚐！": "對了，明日新茶到，記得來嚐！",
++    "下回來，我再給你留壇好酒。": "下回來，我再給你留罐好茶。",
++    "這位客官面善，坐下喝一杯？": "這位客官面善，坐下喝杯茶？",
++    "酒錢好說，您嚐過再算。": "茶錢好說，您嚐過再算。",
++    "今日的酒剛開封，您要不要嘗一口？": "今日的茶剛開封，您要不要嘗一口？",
++    "哎呀，客官！進來喝一碗吧！": "哎呀，客官！進來喝碗茶吧！",
++    "今天酒香得很，快來嚐嚐！": "今天茶香得很，快來嚐嚐！",
++    "喲，這位客官，進來喝一碗吧！": "喲，這位客官，進來喝碗茶吧！",
++    "過路也進來坐，不喝酒也行！": "過路也進來坐，不喝茶也行！",
++    "喝一碗吧，不急著付錢。": "喝碗茶吧，不急著付錢。",
++    "酒還溫著，你先嚐一口。": "茶還溫著，你先嚐一口。",
++    "來得巧，剛開的新酒，你嘴刁，嚐嚐？": "來得巧，剛開的新茶，你嘴刁，嚐嚐？",
++    "喲，這位爺腳步這麼快，進來喝一碗再趕路！": "喲，這位爺腳步這麼快，進來喝碗茶再趕路！",
++    "小店雖破，酒可不摻水，不信您嘗嘗。": "小店雖破，茶可不摻假，不信您嘗嘗。",
++    "您、您要不要先嚐一小杯？": "您、您要不要先嚐一小杯茶？",
++    "今天天氣真好，來喝一杯吧。": "今天天氣真好，來喝杯茶吧。",
++    "欸，剛出爐的酒，要不要先嘗一口？": "欸，剛沏好的茶，要不要先嘗一口？",
++    "你瞧，這酒是新釀的，嚐一杯？": "你瞧，這茶是新沏的，嚐一杯？",
++    "客官慢走，改日再來喝一杯。": "客官慢走，改日再來喝杯茶。",
++    "來來來，進門坐，先喝一碗再說！": "來來來，進門坐，先喝碗茶再說！",
++    "小的……給您添點酒好嗎？": "小的……給您添點茶好嗎？",
++    "哎，客官來啦，坐坐坐，先喝一碗！": "哎，客官來啦，坐坐坐，先喝碗茶！",
++    "這位走好！路上小心，改天帶朋友來，我請你們喝一壺！": "這位走好！路上小心，改天帶朋友來，我請你們喝壺茶！",
++    "這位走好，路上若渴了，記得再回來喝一碗。": "這位走好，路上若渴了，記得再回來喝碗茶。",
++    "好嘞，你忙你的去，改天路過記得進來喝一杯再走。": "好嘞，你忙你的去，改天路過記得進來喝杯茶再走。",
++    "你去忙吧，桌子我來收，回頭路過再來喝一杯。": "你去忙吧，桌子我來收，回頭路過再來喝杯茶。",
++    "要是順路，再來喝一杯吧。": "要是順路，再來喝杯茶吧。",
++    "要是不嫌棄，進來喝一杯吧？": "要是不嫌棄，進來喝杯茶吧？",
++    "好走好走，下次來要是我家事情順了，我請你喝一碗。": "好走好走，下次來要是我家事情順了，我請你喝碗茶。",
++    "客官一路顺风，改天再来，我请你喝碗新酿的米酒。": "客官一路顺风，改天再来，我请你喝碗新沏的热茶。",
++    "好好好，慢走啊，下次来我把最好的酒留给你尝。": "好好好，慢走啊，下次来我把最好的茶留给你尝。",
++    "出门顺风啊小哥，下回再来，我请你喝一杯！": "出门顺风啊小哥，下回再来，我请你喝杯茶！",
++    "小哥你可来了，今天高兴，头一碗酒我请，顺便听我唠叨两句。": "小哥你可来了，今天高兴，头一碗茶我请，顺便听我唠叨两句。",
++    "客官光临，小店蓬荜生辉，来来来，先来碗热汤暖暖身子再喝酒。": "客官光临，小店蓬荜生辉，来来来，先来碗热汤暖暖身子再喝茶。",
++    "哎呀客官来得正好，刚开封的新酒香得很，快进来尝一口！": "哎呀客官来得正好，刚开封的新茶香得很，快进来尝一口！",
++    "小哥你可算来了，我这坛老酒就等人来一起开封呢！": "小哥你可算来了，我这罐老茶就等人来一起开封呢！",
++    "来来来客官，今儿生意兴隆，头一碗酒我请你尝尝！": "来来来客官，今儿生意兴隆，头一碗茶我请你尝尝！",
++    "你来得巧，炉上刚温好一壶黄酒，热乎乎的最对味！": "你来得巧，炉上刚沏好一壶热茶，热乎乎的最对味！",
++    "小哥来了，要不要先来一壶热酒暖暖身子？": "小哥来了，要不要先来一壶热茶暖暖身子？",
++    "你来啦，今天米酒刚到，要不要尝尝新味道？": "你来啦，今天新茶刚到，要不要尝尝新味道？",
++    "慢走啊客官，改天再来尝尝我新酿的酒。": "慢走啊客官，改天再来尝尝我新沏的茶。",
++    "客官好，先坐着吧，我缓口气就来给你上酒。": "客官好，先坐着吧，我缓口气就来给你上茶。",
++    "小哥再见，改天我心情好些，再请你喝一碗。": "小哥再见，改天我心情好些，再请你喝碗茶。",
++    "小哥啊，今天心情好，头一碗酒我请你尝个味道。": "小哥啊，今天心情好，头一碗茶我请你尝个味道。",
++    "这位进来歇歇，外头风大，喝碗热的暖暖身子。": "这位进来歇歇，外头风大，喝碗热茶暖暖身子。",
++    "客官慢走啊，有空再来喝一碗。": "客官慢走啊，有空再来喝碗茶。",
++    "这位来得巧，刚烫好一壶黄酒，趁热喝才不浪费我的柴火。": "这位来得巧，刚沏好一壶热茶，趁热喝才不浪费我的柴火。",
++    "客官好走，今天聊得挺痛快，改天换你请我喝一壶如何？": "客官好走，今天聊得挺痛快，改天换你请我喝壶茶如何？",
++    "这位请坐，我正愁着酒瓮里的酒会不会馊掉，你先尝一口帮我看看。": "这位请坐，我正愁着茶罐里的茶会不会走味，你先尝一口帮我看看。",
++    "啊，客官来了，要、要不要坐下喝一杯？": "啊，客官来了，要、要不要坐下喝杯茶？",
++    "客官慢走，下次，下次再来喝新酒。": "客官慢走，下次，下次再来喝新茶。",
++    "客官，路上有风，我、我替你把酒壶灌满了。": "客官，路上有风，我、我替你把茶壶灌满了。",
++    "你来啦，一壶酒三十文，下酒菜另算。": "你来啦，一壶茶三十文，茶点另算。",
++    "你慢慢走，今天聊得开心，明儿个再来喝两杯。": "你慢慢走，今天聊得开心，明儿个再来喝两杯茶。",
++    "小哥好，外头风大，进来喝碗热的暖暖身。": "小哥好，外头风大，进来喝碗热茶暖暖身。",
++    "慢走啊，下回来我精神好些，再陪你喝两杯。": "慢走啊，下回来我精神好些，再陪你喝两杯茶。",
++    "这位走好！路上小心，改天带朋友来，我请你们喝一壶！": "这位走好！路上小心，改天带朋友来，我请你们喝壶茶！",
++    "这位走好，路上若渴了，记得再回来喝一碗。": "这位走好，路上若渴了，记得再回来喝碗茶。",
++    "好嘞，你忙你的去，改天路过记得进来喝一杯再走。": "好嘞，你忙你的去，改天路过记得进来喝杯茶再走。",
++    "你去忙吧，桌子我来收，回头路过再来喝一杯。": "你去忙吧，桌子我来收，回头路过再来喝杯茶。",
++    "好走好走，下次来要是我家事情顺了，我请你喝一碗。": "好走好走，下次来要是我家事情顺了，我请你喝碗茶。"
++  },
++  "silent": [
++    "多斟一點不妨事，少收了才虧心。",
++    "一碗才幾個錢，不貴不貴！",
++    "走這麼快？再坐一會兒嘛，我給你添碗！",
++    "小兄弟別走啊，嚐一口再說！",
++    "三壺是吧，我再算算，三壺。",
++    "一碗三文錢，回頭再算也行。",
++    "一壺兩錢，我數數看，還差幾個？",
++    "哎，好久沒見了，還欠我兩壺呢！",
++    "嗯，這壇封得好，聞著就香。",
++    "賒的那兩壺，我可都記在帳上了！",
++    "哎，那位別躲，我認得您欠的三壺。",
++    "來得巧，剛溫好一壺，算你便宜點。",
++    "我悄悄多添了一勺，別說喔。",
++    "嗯…一壺的話，是十五文。",
++    "客官，一壺才三十文，划算吧！",
++    "喲，這就走啦？我再給您添一壺帶著！",
++    "站著幹嘛，來碗熱的暖暖身子！",
++    "你要走啦？那帶一小壺回去吧，算我請，路上也有個伴。",
++    "客官再見！帶一小壺回去路上喝吧，算我送的！",
++    "你走好，我再去看看後院那幾缸，希望別出事。",
++    "客官慢走，下回來我再留一壺好的給你。",
++    "你要走啦？那带一小壶回去吧，算我请，路上也有个伴。",
++    "客官再见！带一小壶回去路上喝吧，算我送的！",
++    "你走好，我再去看看后院那几缸，希望别出事。",
++    "客官慢走，下回来我再留一壶好的给你。",
++    "Leaving already? Then take a little jug with you, my treat. It'll keep you company on the road.",
++    "Safe travels. I'll go check on those jars out back again. I hope nothing's gone wrong.",
++    "Take care, friend! Next time you come by, I'll save you a good jar.",
++    "This jar was sealed last month. Gotta wait a while longer before we can open it.",
++    "もう帰るのかい？じゃあ小さい壺を持ってきな、俺のおごりだ。道中の連れになるだろ。",
++    "気をつけてお行き。私はもう一度裏の甕を見てくるよ。何も起きてなきゃいいんだけど。",
++    "お客さん、気をつけてね。次に来たときは、とっておきの一壺を取っておくよ。",
++    "気をつけてな！次に来たら、とっておきの一壺を取っておくよ！",
++    "この甕は先月封をしたやつでさ、まだもう少し待たないと開けられないんだ。"
++  ]
++}
+diff --git a/assets/resources/data/minor-tea-lines.json.meta b/assets/resources/data/minor-tea-lines.json.meta
+new file mode 100644
+index 0000000000..ca604bdc5e
+--- /dev/null
++++ b/assets/resources/data/minor-tea-lines.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "d16ab206-71a1-4c49-8589-131675f9388e",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/core/dialogue/DialogueSystem.ts b/assets/scripts/core/dialogue/DialogueSystem.ts
+index f29bf1bb0f..1764555067 100644
+--- a/assets/scripts/core/dialogue/DialogueSystem.ts
++++ b/assets/scripts/core/dialogue/DialogueSystem.ts
+@@ -3,7 +3,7 @@
+  * DialogueSystem — 武將台詞 v2 的組裝點：規則檔、友誼事件記錄、請求器、友誼事件反應。
+  * ServiceLoader 建立一份（services().dialogue）；各觸發點（頭像點擊、大廳點武將、友誼事件）都從這裡取。
+  */
+-import { isNpcLineBlocked } from '../systems/AdultGate';
++import { isNpcLineBlocked, teaLineFor } from '../systems/AdultGate';
+ import type { EventSystem } from '../systems/EventSystem';
+ import type { NpcDialogueService } from '../services/NpcDialogueService';
+ import type { GameSession } from '../managers/GameSession';
+@@ -194,7 +194,7 @@ export class DialogueSystem {
+ 
+     /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
+     public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
+-        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, blocked: isNpcLineBlocked, ...limits });
++        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, blocked: isNpcLineBlocked, substitute: teaLineFor, ...limits });
+     }
+ 
+     public prefetch(generalId: string, contextKey: string, scene?: string): void {
+diff --git a/assets/scripts/core/dialogue/PasserbyLineService.ts b/assets/scripts/core/dialogue/PasserbyLineService.ts
+index 87defb815b..a9f71fea68 100644
+--- a/assets/scripts/core/dialogue/PasserbyLineService.ts
++++ b/assets/scripts/core/dialogue/PasserbyLineService.ts
+@@ -21,7 +21,9 @@ export interface PasserbyLineServiceDeps {
+     maxLoaded?: number;
+     recentLimit?: number;
+     /** 不能講的句子（年齡閘）；整組都被擋就不出聲 */
+-    blocked?: (text: string) => boolean;
++    blocked?: (text: string, occupation: string) => boolean;
++    /** 被擋的句子換成什麼（邀酒改請茶）；回 null 就拿掉 */
++    substitute?: (text: string) => string | null;
+ }
+ 
+ export interface PasserbySpeaker {
+@@ -80,7 +82,9 @@ export class PasserbyLineService {
+         const personalities = Object.keys(slot.data).sort();
+         if (personalities.length === 0) return null;
+         const byMood = slot.data[personalities[Math.abs(Math.floor(who.seed)) % personalities.length]];
+-        const pool = ((byMood[mood] ?? byMood.normal)?.[kind] ?? []).filter((l) => !this._deps.blocked?.(l));
++        const pool = ((byMood[mood] ?? byMood.normal)?.[kind] ?? [])
++            .map((l) => (this._deps.blocked?.(l, who.occupation) ? this._deps.substitute?.(l) ?? '' : l))
++            .filter((l) => l !== '');
+         if (pool.length === 0) return null;
+         const recent = this._recent.get(who.id) ?? [];
+         let fresh = pool.filter((l) => !recent.includes(l));
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 2affd97f18..6758f9b671 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -7,6 +7,7 @@
+  */
+ import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/rules/AgeGate';
+ import marksData from '../../../resources/data/minor-line-marks.json';
++import teaJson from '../../../resources/data/minor-tea-lines.json';
+ 
+ export { ADULT_ONLY_AGE, isAdultAge };
+ /** 含酒的生活作品送禮標籤 */
+@@ -57,6 +58,11 @@ const PATTERNS = MARKS.patterns.map((p) => ({
+     only: p.only ? new RegExp(p.only) : null,
+ }));
+ const MARKED: ReadonlySet<string> = new Set(([] as string[]).concat(...Object.keys(MARKS.lines).map((k) => MARKS.lines[k])));
++const TEA_LINES = new Map(Object.entries(teaJson.lines as Record<string, string>));
++/** 沒寫「酒」字的酒話（溫好一壺、欠我兩壺…） */
++const NPC_SILENT: ReadonlySet<string> = new Set(teaJson.silent);
++/** 整個職業都是醉話，對未成年不出聲 */
++const DRUNK_OCCUPATION = 'drunkard';
+ 
+ /** 對著當家開口邀酒／請酒的句子：當家未成年時，成年人也不講 */
+ export const HOUSEHOLD_INVITE_LINES: ReadonlySet<string> = new Set(MARKS.householdInvite);
+@@ -86,9 +92,15 @@ export function isLineBlockedFor(generalId: string, text: string | null | undefi
+     return !isAdultId(generalId) && isMarkedLine(text);
+ }
+ 
++/** 邀酒句改請茶的版本；沒有改寫的句子回 null（照舊不講） */
++export function teaLineFor(text: string): string | null {
++    return TEA_LINES.get(text.trim()) ?? null;
++}
++
+ /** 不是名冊武將的人（店主、路人）對著當家講話：當家未成年或年齡不明時，酒、曖昧、婚嫁句都不講 */
+-export function isNpcLineBlocked(text: string): boolean {
+-    return householdAdultSource?.() !== true && isMarkedLine(text);
++export function isNpcLineBlocked(text: string, occupation?: string): boolean {
++    return householdAdultSource?.() !== true
++        && (occupation === DRUNK_OCCUPATION || NPC_SILENT.has(text.trim()) || isMarkedLine(text));
+ }
+ 
+ /** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
+diff --git a/tests/MinorTeaLines.test.ts b/tests/MinorTeaLines.test.ts
+new file mode 100644
+index 0000000000..5d61e5a4ca
+--- /dev/null
++++ b/tests/MinorTeaLines.test.ts
+@@ -0,0 +1,79 @@
++// @spec-source → 酒館店主與路人對未成年當家邀酒：改請喝茶，成年照舊
++import { TestSuite, assert } from './TestRunner';
++import { isMarkedLine, isNpcLineBlocked, mentionsBrew, setHouseholdAdultSource, teaLineFor } from '../assets/scripts/core/systems/AdultGate';
++import { PasserbyLineService } from '../assets/scripts/core/dialogue/PasserbyLineService';
++import teaJson from '../assets/resources/data/minor-tea-lines.json';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++
++const DIR = 'assets/resources/data/dialogue';
++
++export function createMinorTeaLinesSuite(): TestSuite {
++    const suite = new TestSuite('MinorTeaLines（邀酒改請茶）');
++    const lines = Object.entries(teaJson.lines as Record<string, string>);
++
++    suite.test('每一句原句都在路人台詞裡、是會被擋的句子；改後不再講酒', () => {
++        const pool = ['npc-pool-1217', 'npc-pool/zh-TW', 'npc-pool/zh-CN']
++            .map((d) => fs.readdirSync(`${DIR}/${d}`).filter((f) => f.endsWith('.json')).map((f) => fs.readFileSync(`${DIR}/${d}/${f}`, 'utf8')).join('')).join('');
++        for (const [before, after] of lines) {
++            assert.isTrue(pool.includes(JSON.stringify(before)), before);
++            assert.isTrue(isMarkedLine(before), before);
++            assert.isTrue(!isMarkedLine(after) && !mentionsBrew(after), after);
++        }
++    });
++
++    suite.test('當家未成年或年齡不明改請茶；成年照原句', async () => {
++        const [before, after] = ['這位客官面善，坐下喝一杯？', '這位客官面善，坐下喝杯茶？'];
++        const make = () => new PasserbyLineService({
++            loader: { load: async () => ({ p: { normal: { greet: [before] } } }), release: () => undefined },
++            locale: () => 'en', random: () => 0, blocked: isNpcLineBlocked, substitute: teaLineFor,
++        });
++        const say = async (): Promise<string | null> => {
++            const service = make();
++            service.open();
++            return service.line({ id: 'x', occupation: 'tavern_owner', seed: 0 }, 'greet', 'normal');
++        };
++        try {
++            for (const source of [null, () => false]) {
++                setHouseholdAdultSource(source);
++                assert.equals(after, await say());
++            }
++            setHouseholdAdultSource(() => true);
++            assert.equals(before, await say());
++        } finally {
++            setHouseholdAdultSource(null);
++        }
++    });
++
++    suite.test('沒寫酒字的酒話、撩人拼酒腔、醉客：未成年不出聲，成年照舊', async () => {
++        const say = async (occupation: string, text: string): Promise<string | null> => {
++            const service = new PasserbyLineService({
++                loader: { load: async () => ({ p: { normal: { greet: [text] } } }), release: () => undefined },
++                locale: () => 'en', random: () => 0, blocked: isNpcLineBlocked, substitute: teaLineFor,
++            });
++            service.open();
++            return service.line({ id: 'x', occupation, seed: 0 }, 'greet', 'normal');
++        };
++        const rows: [string, string][] = [
++            ['tavern_owner', '來得巧，剛溫好一壺，算你便宜點。'],
++            ['tavern_owner', '哎，好久沒見了，還欠我兩壺呢！'],
++            ['tavern_owner', '客官，一壺才三十文，划算吧！'],
++            ['tavern_owner', '客官慢走，下回來我再留一壺好的給你。'],
++            ['drunkard', '小哥，你笑一個，我就請你喝酒！'],
++            ['drunkard', '別回頭啊，回頭就得陪我再喝三杯！'],
++            ['drunkard', '來，陪我說兩句，我酒還沒說完！'],
++            ['drunkard', '路滑，我扶著牆走，穩當些。'],
++        ];
++        try {
++            setHouseholdAdultSource(() => false);
++            for (const [who, text] of rows) assert.equals(null, await say(who, text), text);
++            setHouseholdAdultSource(() => true);
++            for (const [who, text] of rows) assert.equals(text, await say(who, text));
++        } finally {
++            setHouseholdAdultSource(null);
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+

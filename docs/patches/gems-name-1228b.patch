@@ -1,0 +1,648 @@
+From a738ce61f44db0606b0821273cc63d3936c02e5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:06:33 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9Agems=20=E4=B8=80=E5=BE=8B?=
+ =?UTF-8?q?=E5=8F=AB=E3=80=8C=E9=9D=88=E7=8E=89=E3=80=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ .../ui-spec/layouts/job-change-main.json      |  2 +-
+ assets/scripts/core/systems/SeasonPass.ts     |  2 +-
+ assets/scripts/core/systems/SeasonWrapFill.ts |  2 +-
+ assets/scripts/ui/core/JobChangeController.ts | 12 ++---
+ .../scripts/ui/core/LobbyCityHubController.ts |  2 +-
+ .../scripts/ui/core/ShopChooseController.ts   | 31 ++++++++----
+ assets/scripts/ui/core/ShopMainController.ts  | 16 +++----
+ assets/scripts/ui/core/WishAltarController.ts |  8 ++--
+ assets/scripts/ui/scenes/LoadingScene.ts      |  2 +-
+ .../ui/scenes/lobby/LobbyShopPanels.ts        |  4 +-
+ i18n-requests/PROG-gems-name-1228b.json       | 47 +++++++++++++++++++
+ .../PROG-gems-name-1228b.translations.json    | 29 ++++++++++++
+ tests/BattleAftermath.test.ts                 |  6 +--
+ tests/JobChangeOrderPurchase.test.ts          | 12 ++---
+ tests/ShopChoose.test.ts                      | 20 +++++---
+ tests/ShopMainController.test.ts              | 20 ++++----
+ 16 files changed, 155 insertions(+), 60 deletions(-)
+ create mode 100644 i18n-requests/PROG-gems-name-1228b.json
+ create mode 100644 i18n-requests/PROG-gems-name-1228b.translations.json
+
+diff --git a/assets/resources/ui-spec/layouts/job-change-main.json b/assets/resources/ui-spec/layouts/job-change-main.json
+index b4002f0dca..d8e946b883 100644
+--- a/assets/resources/ui-spec/layouts/job-change-main.json
++++ b/assets/resources/ui-spec/layouts/job-change-main.json
+@@ -328,7 +328,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
+-                    "text": "購買轉職令（精元 50）",
++                    "text": "購買轉職令（靈玉 50）",
+                     "styleSlot": "job.label.button"
+                   }
+                 ]
+diff --git a/assets/scripts/core/systems/SeasonPass.ts b/assets/scripts/core/systems/SeasonPass.ts
+index f706db4514..a5ea13935f 100644
+--- a/assets/scripts/core/systems/SeasonPass.ts
++++ b/assets/scripts/core/systems/SeasonPass.ts
+@@ -43,7 +43,7 @@ const recordOnly = (label: string): SeasonPassReward => ({ itemId: null, count:
+ 
+ /** 規格 §4 里程碑（10／20／30 級） */
+ const MILESTONES: Readonly<Record<number, { free: SeasonPassReward; premium: SeasonPassReward }>> = {
+-    10: { free: recordOnly('精元 ×100'), premium: item(ITEM_ORACLE_TOKEN, 5, '求籤令') },
++    10: { free: recordOnly('靈玉 ×100'), premium: item(ITEM_ORACLE_TOKEN, 5, '求籤令') },
+     20: { free: recordOnly('名將好感禮盒 ×1'), premium: recordOnly('限定主城外觀·銅雀春深') },
+     30: { free: item(ITEM_PREMIUM_VITALITY_PILL, 5, '高級補元散'), premium: recordOnly('先祖傳承印記 ×1') },
+ };
+diff --git a/assets/scripts/core/systems/SeasonWrapFill.ts b/assets/scripts/core/systems/SeasonWrapFill.ts
+index fc7bb07e17..77efafb2cb 100644
+--- a/assets/scripts/core/systems/SeasonWrapFill.ts
++++ b/assets/scripts/core/systems/SeasonWrapFill.ts
+@@ -22,7 +22,7 @@ export const SEASON_WRAP_TEXT: Readonly<Record<string, string>> = {
+     'ui.season_wrap.res.silver': '銀兩 +{0}',
+     'ui.season_wrap.res.grain': '糧草 +{0}',
+     'ui.season_wrap.res.troops': '兵力 +{0}',
+-    'ui.season_wrap.res.gems': '寶玉 +{0}',
++    'ui.season_wrap.res.gems': '靈玉 +{0}',
+     'ui.season_wrap.income': '季收入',
+     'ui.season_wrap.mission': '大廳任務：成 {0}、敗 {1}',
+     'ui.season_wrap.domestic': '內政成果',
+diff --git a/assets/scripts/ui/core/JobChangeController.ts b/assets/scripts/ui/core/JobChangeController.ts
+index f3b9ebb1a3..5bf364e3aa 100644
+--- a/assets/scripts/ui/core/JobChangeController.ts
++++ b/assets/scripts/ui/core/JobChangeController.ts
+@@ -69,9 +69,9 @@ export interface JobChangeDeps {
+     ordersOwned: () => number;
+     /** 正式環境接 GameSession.changeJob；回傳 null 代表找不到武將或沒有主職資料 */
+     changeJob: (generalId: string, targetSubClass: JobClass) => Promise<JobChangeResult | null>;
+-    /** 目前持有的精元（轉職令購買用）；沒有購買入口時可不提供 */
++    /** 目前持有的靈玉（轉職令購買用）；沒有購買入口時可不提供 */
+     gems?: () => number;
+-    /** 購買一張轉職令：扣精元並發道具，成功回傳 true（FATE-07）；沒有購買入口時可不提供 */
++    /** 購買一張轉職令：扣靈玉並發道具，成功回傳 true（FATE-07）；沒有購買入口時可不提供 */
+     buyOrder?: () => Promise<boolean>;
+ }
+ 
+@@ -180,16 +180,16 @@ export class JobChangeController {
+      * 畫面用的扁平 view：key 與 job-change-main.json 的節點 id 一一對應，
+      * 形狀與 BondingSetup 相同，可直接交給 applyFlowView。
+      */
+-    /** 能不能買轉職令：有購買入口、且精元足夠。 */
++    /** 能不能買轉職令：有購買入口、且靈玉足夠。 */
+     public canBuyOrder(): boolean {
+         if (!this._deps.buyOrder || !this._deps.gems) return false;
+         return canAffordOffer(JOB_CHANGE_ORDER_OFFER, this._deps.gems());
+     }
+ 
+-    /** 購買一張轉職令；精元不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
++    /** 購買一張轉職令；靈玉不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
+     public async buyOrder(): Promise<boolean> {
+         if (!this.canBuyOrder()) {
+-            this._notice = '精元不足，無法購買轉職令';
++            this._notice = '靈玉不足，無法購買轉職令';
+             return false;
+         }
+         const ok = await this._deps.buyOrder!();
+@@ -229,7 +229,7 @@ export class JobChangeController {
+                 btnSubWarriorLabel: pick('Warrior', '追加武官'),
+                 btnSubScholarLabel: pick('Scholar', '追加文官'),
+                 emptyHint: view.blockedText ?? '',
+-                btnBuyOrderLabel: `購買轉職令（精元 ${JOB_CHANGE_ORDER_OFFER.price}）`,
++                btnBuyOrderLabel: `購買轉職令（靈玉 ${JOB_CHANGE_ORDER_OFFER.price}）`,
+             },
+             actives: {
+                 emptyHint: general === null,
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 16377bcba3..2a26f6305f 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -251,7 +251,7 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
+         lordSub: `${input.officerRank || '白身'}　主將 ${input.leadName ?? '未定'}`,
+         resGold: `金 ${num(input.gold)}`,
+         resSilver: `銀兩 ${num(input.silver ?? 0)}`,
+-        resGem: `玉 ${num(input.gems)}`,
++        resGem: `靈玉 ${num(input.gems)}`,
+         resFood: `糧草 ${num(input.food)}`,
+         resTroops: `兵 ${num(input.cityTroops)}`,
+         cityName: homeCityName(input.seat, lookup),
+diff --git a/assets/scripts/ui/core/ShopChooseController.ts b/assets/scripts/ui/core/ShopChooseController.ts
+index cfd39a7db8..7c45aa11d5 100644
+--- a/assets/scripts/ui/core/ShopChooseController.ts
++++ b/assets/scripts/ui/core/ShopChooseController.ts
+@@ -4,8 +4,8 @@
+  *
+  * 一頁看完全部商品（最多 6 格）；點一格只是選中，右邊看說明，按「買 1 個」跳一次確認，
+  * 確認「買下來」才扣錢發貨（取代舊畫面「同一列按兩次」）。
+- * 錢不夠：金鈕灰掉寫「精元不夠」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
+- * 貨幣名稱先沿用舊畫面「精元」（使用者之後統一）。
++ * 錢不夠：金鈕灰掉寫「靈玉不夠」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
++ * 貨幣（gems）一律叫「靈玉」；舊鍵的譯文是舊名稱，所以含貨幣名的句子改用 shopChoose.jade.* 鍵。
+  *
+  * texts / actives / enabled 的 key 等於 shop-choose-main(.portrait).json 節點 id（測試逐一比對）。
+  */
+@@ -49,6 +49,17 @@ export function itemGlyph(itemId: string): string {
+     return '補';
+ }
+ 
++/** shopChoose.jade.* 譯好前：非繁中先用舊鍵的譯文，繁中用內建的「靈玉」 */
++export function shopChooseTranslator(i18n: { t(key: string): string; readonly currentLocale: string }): (key: string, fallback: string) => string {
++    return (key, fallback) => {
++        const text = i18n.t(key);
++        if (text && text !== key) return text;
++        const old = key.replace('.jade.', '.');
++        const prior = old !== key && i18n.currentLocale !== 'zh-TW' ? i18n.t(old) : old;
++        return prior && prior !== old ? prior : fallback;
++    };
++}
++
+ export class ShopChooseController {
+     private readonly _offers: readonly Readonly<ShopOffer>[];
+     private _selected = 0;
+@@ -118,10 +129,10 @@ export class ShopChooseController {
+             const bought = await purchaseShopOffer(offer, 1, wallet, async (id, q) => { await this._deps.grant(id, q); });
+             this._notice = bought
+                 ? this._t('shopChoose.bought', '買了{0}，手上有 {1} 個', name, this._deps.owned(offer.itemId))
+-                : this._t('shopChoose.short', '精元不夠，沒有買成');
++                : this._t('shopChoose.jade.short', '靈玉不夠，沒有買成');
+             return bought;
+         } catch {
+-            this._notice = this._t('shopChoose.error', '買{0}時出了問題，請看背包和精元', name);
++            this._notice = this._t('shopChoose.jade.error', '買{0}時出了問題，請看背包和靈玉', name);
+             return false;
+         } finally {
+             this._busy = false;
+@@ -135,7 +146,7 @@ export class ShopChooseController {
+         const texts: Record<string, string> = {
+             shopTitle: this._t('ui.lobby.shop', '商城'),
+             btnShopBackLabel: this._t('life.panel.backToLobby', '回大廳'),
+-            shopGem: this._t('shopChoose.price', '精元 {0}', gems),
++            shopGem: this._t('shopChoose.jade.price', '靈玉 {0}', gems),
+             shopNotice: this._notice,
+             shopDetailName: '',
+             shopDetailOwned: '',
+@@ -164,7 +175,7 @@ export class ShopChooseController {
+             enabled[`btnShopTile${i}`] = !!o && !this._confirming && !this._busy;
+             texts[`shopTileIcon${i}Glyph`] = o ? itemGlyph(o.itemId) : '';
+             texts[`shopTileName${i}`] = o ? this._nameOf(o) : '';
+-            texts[`shopTilePrice${i}`] = o ? this._t('shopChoose.price', '精元 {0}', o.price) : '';
++            texts[`shopTilePrice${i}`] = o ? this._t('shopChoose.jade.price', '靈玉 {0}', o.price) : '';
+         }
+         if (!offer) texts.shopNotice = this._t('shopChoose.tab.empty', '這一頁還沒有商品');
+         if (offer) {
+@@ -175,16 +186,16 @@ export class ShopChooseController {
+             texts.shopConfirmIconGlyph = itemGlyph(offer.itemId);
+             texts.shopDetailOwned = this._t('shopChoose.owned', '手上有 {0} 個', this._deps.owned(offer.itemId));
+             texts.shopDetailEffect = OFFER_EFFECT_TEXT[offer.itemId] ?? '';
+-            texts.shopBuyPrice = this._t('shopChoose.price', '精元 {0}', offer.price);
++            texts.shopBuyPrice = this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
+             enabled.btnShopBuy = affordable && !this._confirming && !this._busy;
+             if (!affordable) {
+-                texts.shopBuyLabel = this._t('shopChoose.cant', '精元不夠');
+-                texts.shopShortage = this._t('shopChoose.lack', '還差精元 {0}', offer.price - gems);
++                texts.shopBuyLabel = this._t('shopChoose.jade.cant', '靈玉不夠');
++                texts.shopShortage = this._t('shopChoose.jade.lack', '還差靈玉 {0}', offer.price - gems);
+                 actives.shopShortage = true;
+             }
+             if (this._confirming) {
+                 texts.shopConfirmTitle = this._t('shopChoose.ask', '買 1 個{0}？', name);
+-                texts.shopConfirmText = this._t('shopChoose.after', '花掉精元 {0}，買完剩 {1}。', offer.price, gems - offer.price);
++                texts.shopConfirmText = this._t('shopChoose.jade.after', '花掉靈玉 {0}，買完剩 {1}。', offer.price, gems - offer.price);
+             }
+         }
+         return { selected: this._selected, confirming: this._confirming, texts, actives, enabled };
+diff --git a/assets/scripts/ui/core/ShopMainController.ts b/assets/scripts/ui/core/ShopMainController.ts
+index adcc89e50c..46c1314b96 100644
+--- a/assets/scripts/ui/core/ShopMainController.ts
++++ b/assets/scripts/ui/core/ShopMainController.ts
+@@ -1,8 +1,8 @@
+ // @spec-source → 經濟系統 §道具定價（ECO-04）；PROG-2-2120
+ /**
+- * ShopMainController — 百寶閣的精元購買流程（純邏輯，不依賴 cc）。
++ * ShopMainController — 百寶閣的靈玉購買流程（純邏輯，不依賴 cc）。
+  *
+- * 價格只讀 ITEM_SHOP_OFFERS，不在畫面寫死。精元會直接扣，所以同一列要按兩次才成交。
++ * 價格只讀 ITEM_SHOP_OFFERS，不在畫面寫死。靈玉會直接扣，所以同一列要按兩次才成交。
+  * 暫定：黃金、印記、積分三個分頁規格沒有商品，只剩一頁時分頁列沒有意義，整列先隱藏。
+  * Unity 對照：像 ShopPresenter，只組 ViewModel 與處理點擊，扣款與發貨交給注入的服務。
+  */
+@@ -70,13 +70,13 @@ export class ShopMainController {
+         const gems = this._deps.gems();
+         if (!canAffordOffer(offer, gems)) {
+             this._gate.cancel();
+-            this._notice = `精元不足：${name}要 ${offer.price}，目前有 ${gems}`;
++            this._notice = `靈玉不足：${name}要 ${offer.price}，目前有 ${gems}`;
+             return false;
+         }
+         const press = this._gate.press(String(index));
+         if (press === 'ignored') return false;
+         if (press === 'armed') {
+-            this._notice = `再按一次，以精元 ${offer.price} 購買${name}`;
++            this._notice = `再按一次，以靈玉 ${offer.price} 購買${name}`;
+             return false;
+         }
+         this._busy = true;
+@@ -87,10 +87,10 @@ export class ShopMainController {
+             });
+             this._notice = bought
+                 ? `購得${name}，現有 ${this._deps.owned(offer.itemId)}`
+-                : `精元不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
++                : `靈玉不足：${name}要 ${offer.price}，目前有 ${this._deps.gems()}`;
+             return bought;
+         } catch {
+-            this._notice = `購買${name}時發生錯誤，請檢查背包與精元`;
++            this._notice = `購買${name}時發生錯誤，請檢查背包與靈玉`;
+             return false;
+         } finally {
+             this._busy = false;
+@@ -99,7 +99,7 @@ export class ShopMainController {
+ 
+     public getView(): ShopMainView {
+         const texts: Record<string, string> = {
+-            shopGemCount: `精元 ${this._deps.gems()}`,
++            shopGemCount: `靈玉 ${this._deps.gems()}`,
+             shopNotice: this._notice,
+         };
+         const enabled: Record<string, boolean> = {};
+@@ -107,7 +107,7 @@ export class ShopMainController {
+             const effect = OFFER_EFFECT_TEXT[offer.itemId];
+             const head = effect ? `${this._nameOf(offer)}（${effect}）` : this._nameOf(offer);
+             texts[`shopRow${i}Name`] = `${head}　持有 ${this._deps.owned(offer.itemId)}`;
+-            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `精元 ${offer.price}`;
++            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `靈玉 ${offer.price}`;
+             enabled[`shopRow${i}`] = !this._busy;
+         });
+         return { texts, actives: { shopTabRow: false }, enabled };
+diff --git a/assets/scripts/ui/core/WishAltarController.ts b/assets/scripts/ui/core/WishAltarController.ts
+index 43cc28a02c..a8ed1757a7 100644
+--- a/assets/scripts/ui/core/WishAltarController.ts
++++ b/assets/scripts/ui/core/WishAltarController.ts
+@@ -83,15 +83,15 @@ export class WishAltarController {
+         const wish = this._deps.pool().activeWishes[index];
+         if (!wish) return false;
+         if (isWishReady(wish, nowMs)) return this.claim();
+-        // 沒有加速卡時用玉買一張（精元 5 購買 1 張，經濟系統 ECO-04；PROG-2-9149）
++        // 沒有加速卡時用玉買一張（靈玉 5 購買 1 張，經濟系統 ECO-04；PROG-2-9149）
+         let bought = false;
+         if (this._deps.speedCards() <= 0) {
+             if (!this._deps.buyCard) { this._message = '沒有加速卡。'; return false; }
+-            if (!this._deps.buyCard()) { this._message = `沒有加速卡，玉不足（每張 ${SPEED_CARD_PRICE} 玉）。`; return false; }
++            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不足（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
+             bought = true;
+         }
+         const used = this._deps.speedUp(wish.wishId, 1, nowMs);
+-        const paid = bought ? `花 ${SPEED_CARD_PRICE} 玉買加速卡，` : '使用加速卡，';
++        const paid = bought ? `花 ${SPEED_CARD_PRICE} 靈玉買加速卡，` : '使用加速卡，';
+         this._message = used > 0 ? `${paid}${wishItemName(wish.itemId)} 縮短 ${SPEED_CARD_HOURS} 小時。` : '沒有加速卡。';
+         return used > 0 || bought;
+     }
+@@ -121,7 +121,7 @@ export class WishAltarController {
+         const texts: Record<string, string> = {
+             waTitle: '許願祭壇',
+             waRoundLabel: `許願池——第 ${round} 巡（${String(startHour).padStart(2, '0')}:00）｜本巡剩 ${left} 項`,
+-            waStatusLabel: `進行中 ${active}/${WISH_ALTAR_SLOTS}｜加速卡 ×${cards}（每張 -${SPEED_CARD_HOURS} 小時）${this._deps.buyCard ? `｜玉 ${this._deps.gems?.() ?? 0}（無卡時 ${SPEED_CARD_PRICE} 玉 1 張）` : ''}`,
++            waStatusLabel: `進行中 ${active}/${WISH_ALTAR_SLOTS}｜加速卡 ×${cards}（每張 -${SPEED_CARD_HOURS} 小時）${this._deps.buyCard ? `｜靈玉 ${this._deps.gems?.() ?? 0}（無卡時 ${SPEED_CARD_PRICE} 靈玉 1 張）` : ''}`,
+             waPickLabel: `${wishItemName(def.itemId)} ×${wishAmountOf(def)}｜${def.redemptionHours} 小時`,
+             waResultLabel: this._message,
+             btnPrevItemLabel: '◀',
+diff --git a/assets/scripts/ui/scenes/LoadingScene.ts b/assets/scripts/ui/scenes/LoadingScene.ts
+index 3aa423f3b3..9af955f0e1 100644
+--- a/assets/scripts/ui/scenes/LoadingScene.ts
++++ b/assets/scripts/ui/scenes/LoadingScene.ts
+@@ -892,7 +892,7 @@ export class LoadingScene extends Component {
+     private _formatGachaError(err: unknown): string {
+         const raw = err instanceof Error ? err.message : String(err);
+         return raw
+-            .replace(/^gems\b/, '🔹 鑽石')
++            .replace(/^gems\b/, '🔹 靈玉')
+             .replace(/^gold\b/, '🪙 黃金')
+             .replace(/^tickets\b/, '🎫 召喚券');
+     }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+index 6074c4220e..823c6f6c4d 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+@@ -12,7 +12,7 @@ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { applyFlowView } from '../../core/NurtureFlowViewApplier';
+ import { dressShopChoosePage } from '../../core/PremiumPageSkin';
+ import { ShopMainController } from '../../core/ShopMainController';
+-import { ShopChooseController, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
++import { ShopChooseController, shopChooseTranslator, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
+ import { peekOrientation } from '../../core/OrientationManager';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ 
+@@ -59,7 +59,7 @@ export class LobbyShopPanels {
+             owned: (itemId) => services().session.itemCount(itemId),
+             spendGems: (amount) => this.ctx.spendGems(amount),
+             grant: (itemId, quantity) => this.ctx.grantItem(itemId, quantity, 'SHOP'),
+-            translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
++            translate: shopChooseTranslator(services().i18n),
+         });
+         this._shopChoose = choose;
+         this.shopScreenId = 'shop-choose-screen';
+diff --git a/i18n-requests/PROG-gems-name-1228b.json b/i18n-requests/PROG-gems-name-1228b.json
+new file mode 100644
+index 0000000000..b11811927d
+--- /dev/null
++++ b/i18n-requests/PROG-gems-name-1228b.json
+@@ -0,0 +1,47 @@
++{
++  "task": "PROG-gems-name-1228b",
++  "requests": [
++    {
++      "key": "shopChoose.jade.short",
++      "zhTW": "靈玉不夠，沒有買成",
++      "screen": "shop-choose-screen",
++      "maxWidth": 13,
++      "note": "取代 shopChoose.short：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    },
++    {
++      "key": "shopChoose.jade.error",
++      "zhTW": "買{0}時出了問題，請看背包和靈玉",
++      "screen": "shop-choose-screen",
++      "maxWidth": 21,
++      "note": "取代 shopChoose.error：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    },
++    {
++      "key": "shopChoose.jade.price",
++      "zhTW": "靈玉 {0}",
++      "screen": "shop-choose-screen",
++      "maxWidth": 8,
++      "note": "取代 shopChoose.price：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    },
++    {
++      "key": "shopChoose.jade.cant",
++      "zhTW": "靈玉不夠",
++      "screen": "shop-choose-screen",
++      "maxWidth": 8,
++      "note": "取代 shopChoose.cant：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    },
++    {
++      "key": "shopChoose.jade.lack",
++      "zhTW": "還差靈玉 {0}",
++      "screen": "shop-choose-screen",
++      "maxWidth": 9,
++      "note": "取代 shopChoose.lack：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    },
++    {
++      "key": "shopChoose.jade.after",
++      "zhTW": "花掉靈玉 {0}，買完剩 {1}。",
++      "screen": "shop-choose-screen",
++      "maxWidth": 17,
++      "note": "取代 shopChoose.after：貨幣 gems 一律叫「靈玉」。en/ja/zh-CN 請沿用各語系靈玉的既有稱呼。"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/PROG-gems-name-1228b.translations.json b/i18n-requests/PROG-gems-name-1228b.translations.json
+new file mode 100644
+index 0000000000..9610835e8e
+--- /dev/null
++++ b/i18n-requests/PROG-gems-name-1228b.translations.json
+@@ -0,0 +1,29 @@
++{
++  "task": "PROG-gems-name-1228b",
++  "translations": {
++    "en": {
++      "shopChoose.jade.short": "Not enough Gems. Purchase failed.",
++      "shopChoose.jade.error": "Something went wrong buying {0}. Check your bag and Gems.",
++      "shopChoose.jade.price": "Gems {0}",
++      "shopChoose.jade.cant": "Not enough Gems",
++      "shopChoose.jade.lack": "Short by {0} Gems",
++      "shopChoose.jade.after": "Costs {0} Gems. {1} left after."
++    },
++    "ja": {
++      "shopChoose.jade.short": "霊玉が足りず、買えなかった",
++      "shopChoose.jade.error": "{0}の購入で問題が起きました。持ち物と霊玉を確認してください",
++      "shopChoose.jade.price": "霊玉 {0}",
++      "shopChoose.jade.cant": "霊玉が足りない",
++      "shopChoose.jade.lack": "霊玉があと{0}足りない",
++      "shopChoose.jade.after": "霊玉{0}を使い、残り{1}になります。"
++    },
++    "zh-CN": {
++      "shopChoose.jade.short": "灵玉不够，没有买成",
++      "shopChoose.jade.error": "买{0}时出了问题，请看背包和灵玉",
++      "shopChoose.jade.price": "灵玉 {0}",
++      "shopChoose.jade.cant": "灵玉不够",
++      "shopChoose.jade.lack": "还差灵玉 {0}",
++      "shopChoose.jade.after": "花掉灵玉 {0}，买完剩 {1}。"
++    }
++  }
++}
+diff --git a/tests/BattleAftermath.test.ts b/tests/BattleAftermath.test.ts
+index ca3ce4466b..1e2b2f6288 100644
+--- a/tests/BattleAftermath.test.ts
++++ b/tests/BattleAftermath.test.ts
+@@ -280,11 +280,11 @@ export function createBattleAftermathSuite(): TestSuite {
+         assert.isTrue(panel.wish());
+         const endBefore = session.wishPool.activeWishes[0].endMs;
+         assert.isTrue(panel.getFlowView().enabled.waSlot0, '有玉就算沒卡也可點加速');
+-        assert.contains(panel.getFlowView().texts.waStatusLabel, '玉 20');
++        assert.contains(panel.getFlowView().texts.waStatusLabel, '靈玉 20');
+         assert.isTrue(panel.tapSlot(0));
+         assert.equals(20 - SPEED_CARD_PRICE, gems.n);
+         assert.isTrue(session.wishPool.activeWishes[0].endMs < endBefore);
+-        assert.contains(panel.message, `${SPEED_CARD_PRICE} 玉`);
++        assert.contains(panel.message, `${SPEED_CARD_PRICE} 靈玉`);
+         assert.equals(0, session.itemCount(ITEM_WISH_SPEED_CARD), '買的卡立刻用掉');
+     });
+ 
+@@ -296,7 +296,7 @@ export function createBattleAftermathSuite(): TestSuite {
+         assert.isFalse(panel.getFlowView().enabled.waSlot0);
+         assert.isFalse(panel.tapSlot(0));
+         assert.equals(2, gems.n);
+-        assert.contains(panel.message, '玉不足');
++        assert.contains(panel.message, '靈玉不足');
+     });
+ 
+     return suite;
+diff --git a/tests/JobChangeOrderPurchase.test.ts b/tests/JobChangeOrderPurchase.test.ts
+index 5304540122..80dcc77a70 100644
+--- a/tests/JobChangeOrderPurchase.test.ts
++++ b/tests/JobChangeOrderPurchase.test.ts
+@@ -23,7 +23,7 @@ function makeController(gems: number, buy?: () => Promise<boolean>): JobChangeCo
+ export function createJobChangeOrderPurchaseSuite(): TestSuite {
+     const suite = new TestSuite('JobChangeOrderPurchase (FATE-07 轉職令購買入口)');
+ 
+-    suite.test('精元足夠時可買，不足時不可買（剛好等於報價也可買）', () => {
++    suite.test('靈玉足夠時可買，不足時不可買（剛好等於報價也可買）', () => {
+         const noop = async () => true;
+         assert.isTrue(makeController(JOB_CHANGE_ORDER_OFFER.price, noop).canBuyOrder());
+         assert.isFalse(makeController(JOB_CHANGE_ORDER_OFFER.price - 1, noop).canBuyOrder());
+@@ -38,7 +38,7 @@ export function createJobChangeOrderPurchaseSuite(): TestSuite {
+         assert.isFalse(bare.canBuyOrder());
+     });
+ 
+-    suite.test('精元不足：buyOrder 不被呼叫，回傳 false 並寫入提示', async () => {
++    suite.test('靈玉不足：buyOrder 不被呼叫，回傳 false 並寫入提示', async () => {
+         let called = 0;
+         const controller = makeController(10, async () => {
+             called++;
+@@ -47,10 +47,10 @@ export function createJobChangeOrderPurchaseSuite(): TestSuite {
+         const ok = await controller.buyOrder();
+         assert.isFalse(ok);
+         assert.equals(0, called);
+-        assert.equals('精元不足，無法購買轉職令', controller.getView().notice);
++        assert.equals('靈玉不足，無法購買轉職令', controller.getView().notice);
+     });
+ 
+-    suite.test('精元足夠且扣款成功：呼叫一次 buyOrder，提示顯示已購入', async () => {
++    suite.test('靈玉足夠且扣款成功：呼叫一次 buyOrder，提示顯示已購入', async () => {
+         let called = 0;
+         const controller = makeController(100, async () => {
+             called++;
+@@ -69,12 +69,12 @@ export function createJobChangeOrderPurchaseSuite(): TestSuite {
+         assert.equals('購買失敗，請稍後再試', controller.getView().notice);
+     });
+ 
+-    suite.test('flow view：購買鈕依精元決定 enabled，按鈕文字標出精元報價', () => {
++    suite.test('flow view：購買鈕依靈玉決定 enabled，按鈕文字標出靈玉報價', () => {
+         const rich = makeController(200, async () => true).getFlowView();
+         const poor = makeController(0, async () => true).getFlowView();
+         assert.isTrue(rich.enabled.btnBuyOrder);
+         assert.isFalse(poor.enabled.btnBuyOrder);
+-        assert.equals(`購買轉職令（精元 ${JOB_CHANGE_ORDER_OFFER.price}）`, rich.texts.btnBuyOrderLabel);
++        assert.equals(`購買轉職令（靈玉 ${JOB_CHANGE_ORDER_OFFER.price}）`, rich.texts.btnBuyOrderLabel);
+     });
+ 
+     return suite;
+diff --git a/tests/ShopChoose.test.ts b/tests/ShopChoose.test.ts
+index 54839c5669..6d85b56a72 100644
+--- a/tests/ShopChoose.test.ts
++++ b/tests/ShopChoose.test.ts
+@@ -4,7 +4,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+-import { ShopChooseController } from '../assets/scripts/ui/core/ShopChooseController';
++import { ShopChooseController, shopChooseTranslator } from '../assets/scripts/ui/core/ShopChooseController';
+ import { ITEM_SHOP_OFFERS } from '../assets/scripts/core/systems/ItemShopPricing';
+ 
+ const SPEC = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec');
+@@ -33,7 +33,7 @@ export function createShopChooseSuite(): TestSuite {
+     suite.test('一頁列出全部商品，價格取自定價表；預設選第一格', () => {
+         const v = rig().c.getView();
+         ITEM_SHOP_OFFERS.forEach((o, i) => {
+-            assert.equals(`精元 ${o.price}`, v.texts[`shopTilePrice${i}`]);
++            assert.equals(`靈玉 ${o.price}`, v.texts[`shopTilePrice${i}`]);
+             assert.isTrue(v.actives[`btnShopTile${i}`]);
+         });
+         assert.isTrue(v.actives.shopTileSel0 && !v.actives.shopTileSel1);
+@@ -48,7 +48,7 @@ export function createShopChooseSuite(): TestSuite {
+         let v = c.getView();
+         assert.isTrue(v.actives.shopConfirm);
+         assert.equals('買 1 個高級補元散？', v.texts.shopConfirmTitle);
+-        assert.equals('花掉精元 25，買完剩 1475。', v.texts.shopConfirmText);
++        assert.equals('花掉靈玉 25，買完剩 1475。', v.texts.shopConfirmText);
+         assert.isTrue(!c.select(2), '確認中不能換格');
+         c.cancel();
+         assert.equals(1500, st.gems);
+@@ -60,13 +60,13 @@ export function createShopChooseSuite(): TestSuite {
+         assert.isTrue(!c.getView().actives.shopConfirm);
+     });
+ 
+-    suite.test('精元不夠：金鈕灰、寫還差多少、按買沒反應', async () => {
++    suite.test('靈玉不夠：金鈕灰、寫還差多少、按買沒反應', async () => {
+         const { c, st } = rig(60);
+         c.select(5);
+         const v = c.getView();
+         assert.isTrue(!v.enabled.btnShopBuy);
+-        assert.equals('精元不夠', v.texts.shopBuyLabel);
+-        assert.equals('還差精元 40', v.texts.shopShortage);
++        assert.equals('靈玉不夠', v.texts.shopBuyLabel);
++        assert.equals('還差靈玉 40', v.texts.shopShortage);
+         assert.isTrue(!c.askBuy());
+         assert.equals(60, st.gems);
+     });
+@@ -127,5 +127,13 @@ export function createShopChooseSuite(): TestSuite {
+         assert.isTrue(byId('shopTabs').widget.top >= byId('shopHeader').height, '分頁列在標題列下面');
+         assert.isTrue(byId('btnShopBuy').height >= 88);
+     });
++    suite.test('貨幣改名鍵還沒譯時：繁中顯示靈玉，其他語系沿用舊譯文', () => {
++        const old: Record<string, string> = { 'shopChoose.price': 'Essence {0}' };
++        const tr = (locale: string, table = old) => shopChooseTranslator({ t: (k) => table[k] ?? k, currentLocale: locale });
++        assert.equals('靈玉 {0}', tr('zh-TW', { 'shopChoose.price': '精元 {0}' })('shopChoose.jade.price', '靈玉 {0}'));
++        assert.equals('Essence {0}', tr('en')('shopChoose.jade.price', '靈玉 {0}'));
++        assert.equals('Jade {0}', tr('en', { ...old, 'shopChoose.jade.price': 'Jade {0}' })('shopChoose.jade.price', '靈玉 {0}'));
++        assert.equals('商城', tr('en')('ui.lobby.shop', '商城'));
++    });
+     return suite;
+ }
+diff --git a/tests/ShopMainController.test.ts b/tests/ShopMainController.test.ts
+index 7e41b610cb..120988ad54 100644
+--- a/tests/ShopMainController.test.ts
++++ b/tests/ShopMainController.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * ShopMainController.test.ts — 百寶閣精元購買流程（經濟系統 §道具定價，PROG-2-2120）
++ * ShopMainController.test.ts — 百寶閣靈玉購買流程（經濟系統 §道具定價，PROG-2-2120）
+  */
+ import * as fs from 'fs';
+ import * as path from 'path';
+@@ -42,22 +42,22 @@ function rig(startGems: number, grantError?: Error) {
+ }
+ 
+ export function createShopMainControllerSuite(): TestSuite {
+-    const suite = new TestSuite('ShopMainController (百寶閣精元購買 PROG-2-2120)');
++    const suite = new TestSuite('ShopMainController (百寶閣靈玉購買 PROG-2-2120)');
+     const first = ITEM_SHOP_OFFERS[0];
+ 
+     suite.test('每個報價都有一列，顯示名稱、持有數與規格價格', () => {
+         const { controller } = rig(999);
+         const view = controller.getView();
+-        assert.equals('精元 999', view.texts.shopGemCount);
++        assert.equals('靈玉 999', view.texts.shopGemCount);
+         ITEM_SHOP_OFFERS.forEach((offer, i) => {
+             assert.isTrue(view.texts[`shopRow${i}Name`].includes(ITEM_DISPLAY_NAMES[offer.itemId]));
+             assert.isTrue(view.texts[`shopRow${i}Name`].includes('持有 0'));
+             assert.isTrue(view.texts[`shopRow${i}Name`].includes('（'), '缺功能說明');
+-            assert.equals(`精元 ${offer.price}`, view.texts[`shopRow${i}Price`]);
++            assert.equals(`靈玉 ${offer.price}`, view.texts[`shopRow${i}Price`]);
+         });
+     });
+ 
+-    suite.test('第一次按只進確認，不扣精元也不發貨', async () => {
++    suite.test('第一次按只進確認，不扣靈玉也不發貨', async () => {
+         const { state, controller } = rig(999);
+         assert.isFalse(await controller.tapOffer(0));
+         assert.equals(0, state.spent);
+@@ -73,7 +73,7 @@ export function createShopMainControllerSuite(): TestSuite {
+         assert.equals(1, state.items[first.itemId]);
+         const view = controller.getView();
+         assert.isTrue(view.texts.shopRow0Name.includes('持有 1'));
+-        assert.equals(`精元 ${first.price}`, view.texts.shopRow0Price);
++        assert.equals(`靈玉 ${first.price}`, view.texts.shopRow0Price);
+         assert.isTrue(view.texts.shopNotice.includes('購得'));
+     });
+ 
+@@ -82,7 +82,7 @@ export function createShopMainControllerSuite(): TestSuite {
+         await controller.tapOffer(0);
+         assert.isFalse(await controller.tapOffer(1));
+         assert.equals(0, state.spent);
+-        assert.equals(`精元 ${first.price}`, controller.getView().texts.shopRow0Price);
++        assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
+         assert.equals('確認購買', controller.getView().texts.shopRow1Price);
+     });
+ 
+@@ -95,14 +95,14 @@ export function createShopMainControllerSuite(): TestSuite {
+         assert.equals('', rig(1).controller.getView().texts.shopNotice);
+     });
+ 
+-    suite.test('精元不足：提示差額資訊，不進確認也不扣', async () => {
++    suite.test('靈玉不足：提示差額資訊，不進確認也不扣', async () => {
+         const { state, controller } = rig(first.price - 1);
+         assert.isFalse(await controller.tapOffer(0));
+         assert.isFalse(await controller.tapOffer(0));
+         assert.equals(0, state.spent);
+         assert.equals(0, state.grants);
+-        assert.isTrue(controller.getView().texts.shopNotice.includes('精元不足'));
+-        assert.equals(`精元 ${first.price}`, controller.getView().texts.shopRow0Price);
++        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不足'));
++        assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
+     });
+ 
+     suite.test('連點只成交一次', async () => {
+-- 
+2.43.0
+

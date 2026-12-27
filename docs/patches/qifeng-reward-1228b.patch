@@ -1,0 +1,82 @@
+From beb05efa69b4b2e8ee57fc9b3d74220f6fb05e3c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:31:42 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E7=AC=AC=E4=B8=80=E5=B9=B4?=
+ =?UTF-8?q?=E9=BB=83=E5=B7=BE=E7=9B=AE=E6=A8=99=E7=8D=8E=E5=8B=B5=E6=94=B9?=
+ =?UTF-8?q?=E8=BB=8D=E7=B3=A7=20200=EF=BC=88=E8=A3=9C=E5=85=83=E6=95=A3?=
+ =?UTF-8?q?=E7=AC=AC=E4=B8=80=E5=B9=B4=E7=94=A8=E4=B8=8D=E5=88=B0=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/reward-config.json      |  7 +++++++
+ assets/scripts/core/systems/FirstYearGoals.ts |  2 ++
+ tests/FirstYearSpringStreet.test.ts           | 11 +++++++++++
+ 3 files changed, 20 insertions(+)
+
+diff --git a/assets/resources/data/reward-config.json b/assets/resources/data/reward-config.json
+index feeb508dab..391ea707ac 100644
+--- a/assets/resources/data/reward-config.json
++++ b/assets/resources/data/reward-config.json
+@@ -380,6 +380,13 @@
+       "sources": ["year1Goal"],
+       "presentation": { "type": "instant", "args": {}, "skippable": true }
+     },
++    {
++      "id": "BUNDLE_Y1_GOAL_FIRST_DEFEND",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }, { "kind": "grain", "amount": 200 }],
++      "sources": ["year1Goal"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
+     {
+       "id": "BUNDLE_Y1_GOAL_FIRST_RECRUIT",
+       "kind": "reward",
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 269abf1b48..ecf297c50d 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -57,6 +57,8 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+         },
+         {
+             ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
++            // 第一年沒有子嗣、用不到補元散，祈風令改給軍糧
++            reward: { ...battle.reward, bundleId: 'BUNDLE_Y1_GOAL_FIRST_DEFEND' },
+             ...keys('defend'), actionKey: autumn ? 'year1.first.defend.sortie' : 'year1.first.defend.wait',
+         },
+         { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index ca223f49d4..d99944bc17 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -100,6 +100,11 @@ export function claimer(session: any): Year1GoalsController {
+     local.setItemAuthority(session.itemAuthority());
+     local.setRewardAuthority(session.rewardAuthority());
+     local.setRewardConfig(rewardConfig as any);
++    // 糧草效果由 ServiceLoader 掛上；這裡照樣掛
++    local.registerRewardEffect('grain', (effect: any) => {
++        const { applied } = session.creditMilitaryFood(effect.amount);
++        return { applied: { ...effect, amount: applied }, trace: [], undo: async () => undefined };
++    });
+     return new Year1GoalsController({
+         session: {
+             get year1Goals() { return session.year1Goals; },
+@@ -165,6 +170,12 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         assert.isTrue(/出征/.test(panel.view().hintText), '秋季指向大廳「出征」');
+         await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
+         assert.isTrue(done(session).includes('y1_first_battle'));
++        const goal = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle')!;
++        assert.equals('BUNDLE_Y1_GOAL_FIRST_DEFEND', goal.reward.bundleId);
++        const food = session.military.food;
++        await claimer(session).settle();
++        assert.equals(Math.min(session.military.foodCap, food + 200), session.military.food);
++        assert.isTrue(!session.inventory['item-weather-wind'], '第一年不發祈風令');
+     }));
+ 
+     suite.test('新流程：春夏沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
+-- 
+2.43.0
+

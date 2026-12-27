@@ -1,0 +1,943 @@
+From 282f2cfb2e371ef5a924f3d1131f28720e857c1c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:23:17 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E7=AC=AC=E4=B8=80=E5=B9=B4?=
+ =?UTF-8?q?=E6=96=87=E5=AD=97=E8=88=87=E5=B9=B4=E9=BD=A1=E9=96=98=EF=BC=88?=
+ =?UTF-8?q?=E9=A9=97=E6=94=B6=E5=A0=B1=E5=91=8A=201=E3=80=812=E3=80=814?=
+ =?UTF-8?q?=EF=BD=9E9=E3=80=8112=E3=80=8113=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+改到 core/systems/nurture，RULE_VER 待整合者遞增。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ .../data/life-school-random-events.json       |   2 +-
+ assets/resources/data/outing-cards.json       |   3 +
+ assets/resources/data/street-char-popup.json  |   1 +
+ .../scripts/core/dialogue/DialogueSystem.ts   |   3 +-
+ .../core/dialogue/PasserbyLineService.ts      |   4 +-
+ assets/scripts/core/managers/GameSession.ts   |   1 +
+ assets/scripts/core/mission/MissionFitness.ts |  10 +-
+ assets/scripts/core/mission/MissionTypes.ts   |   5 +-
+ .../scripts/core/mission/MissionVolunteer.ts  |   3 +-
+ .../mission/service/OfflineMissionService.ts  |   2 +-
+ assets/scripts/core/outing/OutingCardPool.ts  |   4 +
+ .../scripts/core/outing/OutingRegionEvents.ts |  12 +-
+ .../scripts/core/reward/RewardScreenLogic.ts  |   9 +-
+ assets/scripts/core/systems/AdultGate.ts      |   5 +
+ assets/scripts/core/systems/FirstYearGoals.ts |   8 +-
+ assets/scripts/core/systems/SeasonNews.ts     |  17 +++
+ .../nurture/AcademySchoolEventEngine.ts       |   3 +
+ .../systems/nurture/AcademyTrainingEngine.ts  |  11 +-
+ .../scripts/ui/core/AcademyEventPageModel.ts  |   8 +-
+ assets/scripts/ui/core/AcademyFlowView.ts     |   9 +-
+ .../scripts/ui/core/Year1GoalsController.ts   |   3 +-
+ assets/scripts/ui/life/LifeWorkButtonPlan.ts  |  16 +-
+ .../scripts/ui/life/StreetCharPopupModel.ts   |   7 +-
+ assets/scripts/ui/life/cocos/LifeWorkZh.ts    |   3 +
+ .../scripts/ui/life/cocos/StreetQHeadProto.ts |   4 +-
+ assets/scripts/ui/scenes/LobbyScene.ts        |   4 +-
+ i18n-requests/PROG-first-year-age-1228b.json  |  47 ++++++
+ ...ROG-first-year-age-1228b.translations.json |  29 ++++
+ tests/AcademyTrainingEngine.test.ts           |   3 +-
+ tests/FirstYearAgeText.test.ts                | 137 ++++++++++++++++++
+ tests/FirstYearSeasonTask.test.ts             |   4 +-
+ tests/FirstYearSpringStreet.test.ts           |   2 +-
+ 32 files changed, 338 insertions(+), 41 deletions(-)
+ create mode 100644 i18n-requests/PROG-first-year-age-1228b.json
+ create mode 100644 i18n-requests/PROG-first-year-age-1228b.translations.json
+ create mode 100644 tests/FirstYearAgeText.test.ts
+
+diff --git a/assets/resources/data/life-school-random-events.json b/assets/resources/data/life-school-random-events.json
+index 562abcd91d..525f706045 100644
+--- a/assets/resources/data/life-school-random-events.json
++++ b/assets/resources/data/life-school-random-events.json
+@@ -318,7 +318,7 @@
+       "options": [
+         { "id": "tell_funny", "label": { "zh-TW": "講自己最糗的一次" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 3 }, "moodDelta": 5 },
+         { "id": "tell_battle", "label": { "zh-TW": "講聽來的戰場故事" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "command": 2, "charm": 1 } },
+-        { "id": "ask_back", "label": { "zh-TW": "反過來問教官的初戀" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 2, "politics": -1 } }
++        { "id": "ask_back", "adultOnly": true, "label": { "zh-TW": "反過來問教官的初戀" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 2, "politics": -1 } }
+       ]
+     },
+     {
+diff --git a/assets/resources/data/outing-cards.json b/assets/resources/data/outing-cards.json
+index 294a1fa297..c63af36bc5 100644
+--- a/assets/resources/data/outing-cards.json
++++ b/assets/resources/data/outing-cards.json
+@@ -158,6 +158,7 @@
+   },
+   {
+    "id": "H05",
++   "adultOnly": true,
+    "family": "H",
+    "desc": "渡口酒肆偶遇水軍士卒，邀你共飲。",
+    "role": "foreshadow",
+@@ -1622,6 +1623,7 @@
+   },
+   {
+    "id": "T10",
++   "adultOnly": true,
+    "family": "T",
+    "desc": "異國胡商原本緊抓價格不放，被張飛拉著拚酒拚到結拜。",
+    "role": "contrast",
+@@ -1784,6 +1786,7 @@
+    "options": [
+     {
+      "key": "A",
++     "adultOnly": true,
+      "label": "現場即興唸一首打油詩",
+      "effectsText": "滿座大笑說「接地氣」，意外贏得一壺桂花釀。",
+      "grants": [],
+diff --git a/assets/resources/data/street-char-popup.json b/assets/resources/data/street-char-popup.json
+index 6732a8666e..0faad4916f 100644
+--- a/assets/resources/data/street-char-popup.json
++++ b/assets/resources/data/street-char-popup.json
+@@ -48,6 +48,7 @@
+     },
+     "mkt_tavern": {
+       "key": "life.street.act.mkt_tavern.label",
++      "adultOnly": true,
+       "zh": "請他喝一杯",
+       "replies": [
+         {
+diff --git a/assets/scripts/core/dialogue/DialogueSystem.ts b/assets/scripts/core/dialogue/DialogueSystem.ts
+index 3e28d2c940..f29bf1bb0f 100644
+--- a/assets/scripts/core/dialogue/DialogueSystem.ts
++++ b/assets/scripts/core/dialogue/DialogueSystem.ts
+@@ -3,6 +3,7 @@
+  * DialogueSystem — 武將台詞 v2 的組裝點：規則檔、友誼事件記錄、請求器、友誼事件反應。
+  * ServiceLoader 建立一份（services().dialogue）；各觸發點（頭像點擊、大廳點武將、友誼事件）都從這裡取。
+  */
++import { isNpcLineBlocked } from '../systems/AdultGate';
+ import type { EventSystem } from '../systems/EventSystem';
+ import type { NpcDialogueService } from '../services/NpcDialogueService';
+ import type { GameSession } from '../managers/GameSession';
+@@ -193,7 +194,7 @@ export class DialogueSystem {
+ 
+     /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
+     public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
+-        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, ...limits });
++        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, blocked: isNpcLineBlocked, ...limits });
+     }
+ 
+     public prefetch(generalId: string, contextKey: string, scene?: string): void {
+diff --git a/assets/scripts/core/dialogue/PasserbyLineService.ts b/assets/scripts/core/dialogue/PasserbyLineService.ts
+index f714355fee..87defb815b 100644
+--- a/assets/scripts/core/dialogue/PasserbyLineService.ts
++++ b/assets/scripts/core/dialogue/PasserbyLineService.ts
+@@ -20,6 +20,8 @@ export interface PasserbyLineServiceDeps {
+     random?: () => number;
+     maxLoaded?: number;
+     recentLimit?: number;
++    /** 不能講的句子（年齡閘）；整組都被擋就不出聲 */
++    blocked?: (text: string) => boolean;
+ }
+ 
+ export interface PasserbySpeaker {
+@@ -78,7 +80,7 @@ export class PasserbyLineService {
+         const personalities = Object.keys(slot.data).sort();
+         if (personalities.length === 0) return null;
+         const byMood = slot.data[personalities[Math.abs(Math.floor(who.seed)) % personalities.length]];
+-        const pool = (byMood[mood] ?? byMood.normal)?.[kind] ?? [];
++        const pool = ((byMood[mood] ?? byMood.normal)?.[kind] ?? []).filter((l) => !this._deps.blocked?.(l));
+         if (pool.length === 0) return null;
+         const recent = this._recent.get(who.id) ?? [];
+         let fresh = pool.filter((l) => !recent.includes(l));
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f8e3821a0c..9f7d83a6cf 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8448,6 +8448,7 @@ export class GameSession implements AcademyRecordPort {
+                 stats: { str: stat('str'), lea: stat('lea'), int: stat('int'), pol: stat('pol'), cha: stat('cha') },
+                 tags: [raw.careerClass, raw.role].filter((t): t is string => typeof t === 'string' && t.length > 0),
+                 block,
++                adult: this.isAdultHousehold() && this.isAdultGeneral(g.id),
+                 ...(job ? { blockNote: this.backHoursText(Math.max(1, Math.ceil((job.dueAtMs - Date.now()) / 3600000))) } : {}),
+             };
+         });
+diff --git a/assets/scripts/core/mission/MissionFitness.ts b/assets/scripts/core/mission/MissionFitness.ts
+index 42f8e0d12e..021b5452f4 100644
+--- a/assets/scripts/core/mission/MissionFitness.ts
++++ b/assets/scripts/core/mission/MissionFitness.ts
+@@ -99,9 +99,15 @@ export function computeCost(def: MissionDefinition, branch: MissionBranch | null
+ 
+ // ───────────────────────── 候選與委任 ─────────────────────────
+ 
++/** 結緣任務只給成年人；判定值由宿主用 AdultGate 那一套填進 adult */
++export function isAgeBarred(general: Pick<MissionGeneralFacts, 'adult'>, theme: string | undefined): boolean {
++    return theme === 'romance' && general.adult !== true;
++}
++
+ /** 阻擋原因：武將自帶的 block＋精力不足（全部列出，不是只給一個） */
+-export function blocksOf(general: MissionGeneralFacts, energyCost: number): MissionBlock[] {
++export function blocksOf(general: MissionGeneralFacts, energyCost: number, theme?: string): MissionBlock[] {
+     const out = general.block.slice();
++    if (isAgeBarred(general, theme) && out.indexOf('underage') < 0) out.push('underage');
+     if (general.vitality < energyCost && out.indexOf('low-energy') < 0) out.push('low-energy');
+     return out;
+ }
+@@ -130,7 +136,7 @@ export function evaluateCandidate(
+     const energy = computeCost(def, branch, balance).energy;
+     return {
+         generalId: general.id, name: general.name, branchId: branch ? branch.id : null,
+-        rate: fit.rate, parts: fit.parts, block: blocksOf(general, energy),
++        rate: fit.rate, parts: fit.parts, block: blocksOf(general, energy, def.theme),
+         volunteer: general.volunteer === true, vitality: general.vitality,
+     };
+ }
+diff --git a/assets/scripts/core/mission/MissionTypes.ts b/assets/scripts/core/mission/MissionTypes.ts
+index d0dccbfef0..03ffe1f426 100644
+--- a/assets/scripts/core/mission/MissionTypes.ts
++++ b/assets/scripts/core/mission/MissionTypes.ts
+@@ -170,7 +170,7 @@ export interface MissionDefinition {
+ 
+ export const MISSION_BLOCKS = [
+     'dead', 'retired', 'not-graduated', 'nurturing', 'captive', 'injured',
+-    'on-sortie', 'traveling', 'on-mission', 'offline-dispatch', 'low-energy', 'occupied', 'nursing', 'mentor', 'working',
++    'on-sortie', 'traveling', 'on-mission', 'offline-dispatch', 'low-energy', 'occupied', 'nursing', 'mentor', 'working', 'underage',
+ ] as const;
+ export type MissionBlock = (typeof MISSION_BLOCKS)[number];
+ 
+@@ -182,6 +182,7 @@ export const MISSION_BLOCK_TEXT: Record<MissionBlock, string> = {
+     injured: '受傷休養中', 'on-sortie': '出征中', traveling: '遠行中', 'on-mission': '出任務中',
+     'offline-dispatch': '離線派遣中', 'low-energy': '精力不足',
+     occupied: '修業或指派中', nursing: '哺乳期中', mentor: '擔任教官中', working: '正在打工',
++    underage: '還不到能接的年紀',
+ };
+ 
+ /** 引擎看到的武將事實（宿主依真實名冊組出，引擎不讀名冊） */
+@@ -193,6 +194,8 @@ export interface MissionGeneralFacts {
+     vitality: number;
+     tags: string[];
+     block: MissionBlock[];
++    /** 當家與本人都成年才是 true；缺值＝年齡不明＝不能接結緣任務 */
++    adult?: boolean;
+     /** 不可派原因的補充（例：何時有空），已是可直接顯示的字 */
+     blockNote?: string;
+     volunteer?: boolean;
+diff --git a/assets/scripts/core/mission/MissionVolunteer.ts b/assets/scripts/core/mission/MissionVolunteer.ts
+index aaea1bc48c..29e7545d2c 100644
+--- a/assets/scripts/core/mission/MissionVolunteer.ts
++++ b/assets/scripts/core/mission/MissionVolunteer.ts
+@@ -6,6 +6,7 @@
+  * 本季已派出且派的人合格的任務算掉一個名額，不另外記欄位。
+  */
+ import type { MissionBalance } from './MissionBalance';
++import { isAgeBarred } from './MissionFitness';
+ import { deriveUnit } from './MissionRng';
+ import type { MissionDefinition, MissionGeneralFacts, MissionStatKey } from './MissionTypes';
+ 
+@@ -59,7 +60,7 @@ export function planVolunteers(input: VolunteerInput): Map<string, string> {
+     for (const m of open) {
+         if (used + out.size >= tuning.perSeason) break;
+         const pick = input.generals
+-            .filter((g) => input.eagerIds.has(g.id) && g.block.length === 0 && (count.get(g.id) ?? 0) < tuning.perGeneralPerSeason
++            .filter((g) => input.eagerIds.has(g.id) && g.block.length === 0 && !isAgeBarred(g, m.def.theme) && (count.get(g.id) ?? 0) < tuning.perGeneralPerSeason
+                 && meetsVolunteerThreshold(m.def, g, tuning))
+             .sort((a, b) => order(m.id, a.id) - order(m.id, b.id) || (a.id < b.id ? -1 : 1))[0];
+         if (!pick) continue;
+diff --git a/assets/scripts/core/mission/service/OfflineMissionService.ts b/assets/scripts/core/mission/service/OfflineMissionService.ts
+index eff232e79f..be822551d3 100644
+--- a/assets/scripts/core/mission/service/OfflineMissionService.ts
++++ b/assets/scripts/core/mission/service/OfflineMissionService.ts
+@@ -275,7 +275,7 @@ export class OfflineMissionService implements IMissionService {
+             if (cmd.scoutGeneralId) {
+                 scout = this._generals().find(g => g.id === cmd.scoutGeneralId) ?? null;
+                 if (!scout) return fail<ReconResult>('NO_EXECUTOR', '找不到這位斥候');
+-                const blocks = blocksOf(scout, bal.recon.scoutEnergy);
++                const blocks = blocksOf(scout, bal.recon.scoutEnergy, def.theme);
+                 if (blocks.length > 0) return fail<ReconResult>('BLOCKED', `${scout.name}${blocks.map(b => MISSION_BLOCK_TEXT[b]).join('、')}，不能當斥候`);
+             }
+             const r = applyRecon(def, inst, scoutIntelBonus(scout, bal), bal);
+diff --git a/assets/scripts/core/outing/OutingCardPool.ts b/assets/scripts/core/outing/OutingCardPool.ts
+index 2a3acdc6d7..c8152fd266 100644
+--- a/assets/scripts/core/outing/OutingCardPool.ts
++++ b/assets/scripts/core/outing/OutingCardPool.ts
+@@ -14,6 +14,8 @@ export type OutingLaneKind = 'steady' | 'wild';
+ export const LANE_POOL_ROLE: Record<OutingLaneKind, OutingRole> = { steady: 'single', wild: 'foreshadow' };
+ 
+ export interface OutingOption {
++    /** 喝酒、邀舞這類只給成年人 */
++    adultOnly?: boolean;
+     key: string;
+     label: string;
+     /** 地區事件的選項翻譯鍵（有才走翻譯，沒有用 label） */
+@@ -25,6 +27,8 @@ export interface OutingOption {
+ }
+ 
+ export interface OutingCard {
++    /** 整張卡只給成年人（含它的揭曉配對） */
++    adultOnly?: boolean;
+     id: string;
+     family: OutingFamily | 'T';
+     role: OutingRole;
+diff --git a/assets/scripts/core/outing/OutingRegionEvents.ts b/assets/scripts/core/outing/OutingRegionEvents.ts
+index 68dc19b7aa..6c644e7420 100644
+--- a/assets/scripts/core/outing/OutingRegionEvents.ts
++++ b/assets/scripts/core/outing/OutingRegionEvents.ts
+@@ -533,9 +533,17 @@ export function regionOutcomeOf(cardId: string, optionKey: string, success: bool
+     return undefined;
+ }
+ 
++/** 未成年隊伍：整張 adultOnly 的卡（和它的揭曉配對）拿掉，單一 adultOnly 選項也拿掉 */
++function withoutAdultOnly(cards: readonly OutingCard[]): OutingCard[] {
++    const barred = new Set(cards.filter(c => c.adultOnly).map(c => c.id));
++    return cards
++        .filter(c => !c.adultOnly && !(c.pairWith && barred.has(c.pairWith)))
++        .map(c => ({ ...c, options: c.options.filter(o => !o.adultOnly) }));
++}
++
+ /** 出巡卡池併入目的地的地區事件；沒有地區事件時原樣回傳 */
+ export function withRegionCards(pool: OutingCardPool, placeName: string, adultSocial = true): OutingCardPool {
+     const extra = regionCardsFor(placeName, adultSocial);
+-    if (extra.length === 0) return pool;
+-    return new OutingCardPool([...pool.cards, ...extra]);
++    if (extra.length === 0 && adultSocial) return pool;
++    return new OutingCardPool([...(adultSocial ? pool.cards : withoutAdultOnly(pool.cards)), ...extra]);
+ }
+diff --git a/assets/scripts/core/reward/RewardScreenLogic.ts b/assets/scripts/core/reward/RewardScreenLogic.ts
+index 547215bbc1..b5a272521f 100644
+--- a/assets/scripts/core/reward/RewardScreenLogic.ts
++++ b/assets/scripts/core/reward/RewardScreenLogic.ts
+@@ -258,10 +258,13 @@ export function rewardNotice(
+  * 金額由呼叫端入帳（這裡只顯示）；金額不是正數回 null。
+  */
+ export function workWageNotice(
+-    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string } = {},
++    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string; familySilver?: boolean } = {},
+ ): RewardNotice | null {
+-    const notice = rewardNotice('work', {}, [generalId], 'town', [], undefined,
+-        [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
++    // 行會雜差付的是家族銀兩，列成銀兩收入，不寫「歸本人」
++    const notice = extra.familySilver
++        ? rewardNotice('work', { silver: wage }, [generalId], 'town')
++        : rewardNotice('work', {}, [generalId], 'town', [], undefined,
++            [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
+     if (!notice) return null;
+     return {
+         ...notice,
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index dd23f4d97f..2affd97f18 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -86,6 +86,11 @@ export function isLineBlockedFor(generalId: string, text: string | null | undefi
+     return !isAdultId(generalId) && isMarkedLine(text);
+ }
+ 
++/** 不是名冊武將的人（店主、路人）對著當家講話：當家未成年或年齡不明時，酒、曖昧、婚嫁句都不講 */
++export function isNpcLineBlocked(text: string): boolean {
++    return householdAdultSource?.() !== true && isMarkedLine(text);
++}
++
+ /** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
+ export const BREW_SKILL_ID = 'cooking_brew';
+ const BREW_WORDS = /酒|釀|酿|醸|\bwines?\b|\bbrew/i;
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 91ffa6cdf6..269abf1b48 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -44,13 +44,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+             // 這時還沒有孩子：原本的親子好感不給
+             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
+-            ...keys('learn'), actionKey: 'year1.first.learn.errand',
++            ...keys('learn'), actionKey: 'year1.first.learn.errand_guild',
+         },
+         {
+             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
+             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
+         },
+-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer' },
++        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer_guild' },
+         {
+             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
+             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
+@@ -83,13 +83,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+ 
+ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.learn.name': '學一門手藝',
+-    'year1.first.learn.errand': '到行會接雜差，或到店裡學一次手藝',
++    'year1.first.learn.errand_guild': '到公會打工，或到店裡學一次手藝',
+     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
+     'year1.first.meet.name': '認識六少年',
+     'year1.first.meet.action': '上大街走走，認識六位少年',
+     'year1.first.meet.toast': '六位少年都認識了',
+     'year1.first.work.name': '打工練手藝',
+-    'year1.first.work.summer': '夏天練成一次手藝，或接行會雜差',
++    'year1.first.work.summer_guild': '夏天練成一次手藝，或到公會打工',
+     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
+     'year1.first.friend.name': '交個熟人',
+     'year1.first.friend.action': '和一位少年混到熟人',
+diff --git a/assets/scripts/core/systems/SeasonNews.ts b/assets/scripts/core/systems/SeasonNews.ts
+index c9ea37ee3e..146e139f6e 100644
+--- a/assets/scripts/core/systems/SeasonNews.ts
++++ b/assets/scripts/core/systems/SeasonNews.ts
+@@ -8,6 +8,7 @@
+  *
+  * Unity 對照：像一張 ScriptableObject 規則表加上一個「事件清單 → 頭條清單」的純函式。
+  */
++import { isLineBlockedFor } from './AdultGate';
+ import type { GeneralPersonalityType } from '../models/GeneralUnit';
+ import { fillSlots } from '../mind/MindLineTemplates';
+ import { voiceSlots, type VoiceProfile } from '../mind/SpeakerVoice';
+@@ -508,3 +509,19 @@ export function seasonNewsRoastLine(
+     if (!template) return '';
+     return fillSlots(template, voiceSlots(profile, translate));
+ }
++
++/** 吐槽者實際講的那句：過 AdultGate；池句不能講就退回同一人的固定句，再不行就不講 */
++export function seasonNewsSpokenLine(
++    roasterId: string,
++    tone: SeasonNewsTone,
++    profile: Readonly<VoiceProfile>,
++    translate: (key: string) => string,
++    seasonIndex = 0,
++    gazetteQuip?: SeasonGazetteEntry,
++): string {
++    for (const quip of gazetteQuip ? [gazetteQuip, undefined] : [undefined]) {
++        const line = seasonNewsRoastLine(tone, profile, translate, seasonIndex, quip);
++        if (!isLineBlockedFor(roasterId, line)) return line;
++    }
++    return '';
++}
+diff --git a/assets/scripts/core/systems/nurture/AcademySchoolEventEngine.ts b/assets/scripts/core/systems/nurture/AcademySchoolEventEngine.ts
+index 1bc5e64650..9011a1eda2 100644
+--- a/assets/scripts/core/systems/nurture/AcademySchoolEventEngine.ts
++++ b/assets/scripts/core/systems/nurture/AcademySchoolEventEngine.ts
+@@ -50,6 +50,8 @@ export interface SchoolEventOption {
+     moodDelta?: number;
+     /** 學識點變化（整數，選填；缺值視為 0）。結算時餘額不低於 0 */
+     knowledgeDelta?: number;
++    /** 只給成年學員的選項（戀愛話題等） */
++    adultOnly?: boolean;
+     /** 語系鍵（選填）；label 為 zh-TW 退回字 */
+     labelKey?: string;
+     /** 成敗判定（選填）：有此欄位時，屬性變化依結果再疊加上去 */
+@@ -274,6 +276,7 @@ function parseOption(raw: unknown): SchoolEventOption | null {
+     };
+     if (raw.moodDelta !== undefined) option.moodDelta = raw.moodDelta as number;
+     if (raw.knowledgeDelta !== undefined) option.knowledgeDelta = raw.knowledgeDelta as number;
++    if (raw.adultOnly === true) option.adultOnly = true;
+     if (typeof raw.labelKey === 'string') option.labelKey = raw.labelKey;
+     if (raw.check !== undefined) {
+         const check = parseCheck(raw.check);
+diff --git a/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts b/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+index 36db1f809b..d1519cc119 100644
+--- a/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
++++ b/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+@@ -109,6 +109,7 @@ import {
+     pickSchoolRandomEvent,
+     settleSchoolEvent,
+ } from './AcademySchoolEventEngine';
++import { isAdultAge, mentionsBrew } from '../AdultGate';
+ import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
+ import campusEventsJson from '../../../../resources/data/academy-campus-events.json';
+ import {
+@@ -387,7 +388,7 @@ function drawSchoolEvent(state: AcademyStateSnapshot, slot: number, rng: IDeterm
+     }
+     state.schoolEventPending = event.id;
+     state.pendingInterrupt = 'SCHOOL_EVENT';
+-    state.interruptOptions = event.options.map((o) => o.id);
++    state.interruptOptions = event.options.filter((o) => !o.adultOnly || isAdultAge(state.childAge)).map((o) => o.id);
+     return true;
+ }
+ 
+@@ -1452,7 +1453,13 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
+         state.interruptOptions = [];
+         return false;
+     }
+-    const event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
++    let event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
++    // 未滿 18（或年齡不明）抽到講酒、釀酒的事件就改抽別件；沒抽到時亂數序列與原本相同
++    if (!isAdultAge(state.childAge) && mentionsBrew(JSON.stringify(event))) {
++        const dry = pool.filter((e) => !mentionsBrew(JSON.stringify(e)));
++        if (dry.length === 0) return false;
++        event = dry[rng.pickWeighted(dry.map((e) => e.weight), `season-event-${season}-dry`)];
++    }
+     state.seasonEventPending = event.id;
+     state.pendingInterrupt = 'SEASON_EVENT';
+     state.interruptOptions = event.options.map((o) => o.id);
+diff --git a/assets/scripts/ui/core/AcademyEventPageModel.ts b/assets/scripts/ui/core/AcademyEventPageModel.ts
+index 3bcab1a1dc..30c8b9f278 100644
+--- a/assets/scripts/ui/core/AcademyEventPageModel.ts
++++ b/assets/scripts/ui/core/AcademyEventPageModel.ts
+@@ -155,17 +155,19 @@ export function academyEventPageViewOf(
+     }
+     if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
+         const ev = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === snap.schoolEventPending);
+-        if (!ev || ev.options.length < 2 || ev.options.length > 3 || snap.interruptOptions.length !== ev.options.length) return null;
++        // 引擎依年齡拿掉的選項不畫
++        const options = ev?.options.filter((o) => snap.interruptOptions.indexOf(o.id) >= 0) ?? [];
++        if (!ev || options.length < 2 || options.length > 3 || snap.interruptOptions.length !== options.length) return null;
+         return {
+             mode: 'direct',
+             kicker: textOf(lookup, ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY, ACADEMY_EVENT_PAGE_FALLBACK_ZH_TW[ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY]),
+             title: textOf(lookup, ev.titleKey, zhTwOf(ev.title)),
+             scene: textOf(lookup, ev.descriptionKey, zhTwOf(ev.description)),
+             hint: '',
+-            labels: ev.options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
++            labels: options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
+             picked: null,
+             confirmLabel: '',
+-            effects: ev.options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
++            effects: options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
+             studentPaths,
+             studentShadow,
+         };
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index e9960fa67d..21a32a256f 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -820,6 +820,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
+     const schoolDef = eventQueueOpen && !vm.eventPageHosted && s.pendingInterrupt === 'SCHOOL_EVENT'
+         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
+         : undefined;
++    const schoolOptions = schoolDef?.options.filter((o) => s.interruptOptions.indexOf(o.id) >= 0) ?? [];
+     if (gambleDef) {
+         texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
+         const fxOf = (e: GambleEffects): string => gambleEffectText(lookup, e);
+@@ -829,9 +830,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
+         texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
+     } else if (schoolDef) {
+         texts.acGimmickTitle = zhTwText(schoolDef.title);
+-        texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
+-        texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+-        texts.acEventCLabel = zhTwText(schoolDef.options[2]?.label ?? {});
++        texts.acEventALabel = zhTwText(schoolOptions[0]?.label ?? {});
++        texts.acEventBLabel = zhTwText(schoolOptions[1]?.label ?? {});
++        texts.acEventCLabel = zhTwText(schoolOptions[2]?.label ?? {});
+         texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
+     } else if (seasonDef) {
+         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
+@@ -851,7 +852,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
+         actives.btnAcDecline = false;
+     }
+     // 校內事件三選項：舊鈕多一顆 C（第 3 個選項）；兩選項與其他事件不出現
+-    const eventC = schoolDef !== undefined && schoolDef.options.length >= 3;
++    const eventC = schoolOptions.length >= 3;
+     actives.btnAcEventC = eventC;
+     enabled.btnAcEventC = eventC;
+     // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index ee983c53d9..f0b3a85ba8 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -92,7 +92,8 @@ export class Year1GoalsController {
+         if (needChild) actionText = pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
+         else if (view.next) actionText = t(view.next.actionKey);
+         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
+-        if (actionText !== null && view.next?.trigger.type === 'year-end-rank') {
++        // 第一年新流程的句子本身已講「看這一年的結算」，不再接尾句
++        if (actionText !== null && view.next?.trigger.type === 'year-end-rank' && view.next.actionKey !== 'year1.first.year_end.action') {
+             actionText = pending('year1.goal.top3_sprint.line', '{0}，推進到年底就會結算', stripTrailingJoke(actionText));
+         }
+         if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
+diff --git a/assets/scripts/ui/life/LifeWorkButtonPlan.ts b/assets/scripts/ui/life/LifeWorkButtonPlan.ts
+index ab695617ab..215eb741b8 100644
+--- a/assets/scripts/ui/life/LifeWorkButtonPlan.ts
++++ b/assets/scripts/ui/life/LifeWorkButtonPlan.ts
+@@ -2,6 +2,7 @@
+  * LifeWorkButtonPlan — 玩家大街「來打工」鈕與打工結果台詞的純邏輯（不依賴 cc）。
+  * 場景只負責節點與演出；文字與按鈕寬度規則在這裡，方便測試。
+  */
++import { GUILD_VENUE_ID } from '../../core/life/work/GuildErrand';
+ import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
+ import type { LifeWorkResult } from '../../core/life/work/LifeWork';
+ import { LIFE_WORK, workJobOf } from '../../core/life/work/LifeWork';
+@@ -55,9 +56,11 @@ export function workWageText(venueId: string): string {
+ /** 店門頁「進店打工賺錢」鈕：整句翻譯鍵帶工錢與本季剩餘次數；left＝null 表示店裡沒有家臣 */
+ export function workEnterText(venueId: string, left: number | null, text: WorkTextOf, fixedWage?: number): string {
+     const wage = fixedWage === undefined ? workWageText(venueId) : String(fixedWage);
++    // 固定工錢＝行會雜差，付的是家族銀兩
++    const head = fixedWage === undefined ? 'life.work.enter' : 'life.work.errand.enter';
+     return left === null
+-        ? text('life.work.enter.nobody').replace('{0}', wage)
+-        : text('life.work.enter.left').replace('{0}', wage).replace('{1}', String(left));
++        ? text(`${head}.nobody`).replace('{0}', wage)
++        : text(`${head}.left`).replace('{0}', wage).replace('{1}', String(left));
+ }
+ 
+ /** 結算結果：標題為成績，內文為台詞（有故事再接一段），狀態列為工錢 */
+@@ -65,11 +68,14 @@ export function workResultText(r: LifeWorkResult, workerName: string, text: Work
+     const title = text(`life.work.grade.${r.grade}`);
+     const line = text(r.lineKey);
+     const body = r.storyKey ? `${line}\n${text(r.storyKey)}` : line;
+-    const status = text('life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
++    const status = text(r.venueId === GUILD_VENUE_ID ? 'life.work.errand.pay' : 'life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
+     return { title, body, status };
+ }
+ 
+ /** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標優先用打工小事件，沒有就用結算台詞／小故事（已翻好） */
+-export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string } {
+-    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workEventSubtitle(r, text) ?? workResultText(r, workerName, text).body };
++export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string; familySilver?: boolean } {
++    return {
++        grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workEventSubtitle(r, text) ?? workResultText(r, workerName, text).body,
++        ...(r.venueId === GUILD_VENUE_ID ? { familySilver: true } : {}),
++    };
+ }
+diff --git a/assets/scripts/ui/life/StreetCharPopupModel.ts b/assets/scripts/ui/life/StreetCharPopupModel.ts
+index 425d77792e..b3d34d4e1f 100644
+--- a/assets/scripts/ui/life/StreetCharPopupModel.ts
++++ b/assets/scripts/ui/life/StreetCharPopupModel.ts
+@@ -29,10 +29,13 @@ export interface VenueAction {
+     key: string;
+     zh: string;
+     replies: SoloLine[];
++    /** 只給成年人（當家與對方都成年） */
++    adultOnly?: boolean;
+ }
+ 
+ /** 依所在店面取可做的事；沒列到的店面用 default；資料沒有 default 時回 null（按鈕不顯示） */
+-export function venueActionFor(actions: Record<string, VenueAction> | undefined, venue: string): VenueAction | null {
++export function venueActionFor(actions: Record<string, VenueAction> | undefined, venue: string, adults = false): VenueAction | null {
+     if (!actions) return null;
+-    return actions[venue] ?? actions['default'] ?? null;
++    const own = actions[venue];
++    return (own && (adults || !own.adultOnly) ? own : actions['default']) ?? null;
+ }
+diff --git a/assets/scripts/ui/life/cocos/LifeWorkZh.ts b/assets/scripts/ui/life/cocos/LifeWorkZh.ts
+index 6faf80221c..f625d7c014 100644
+--- a/assets/scripts/ui/life/cocos/LifeWorkZh.ts
++++ b/assets/scripts/ui/life/cocos/LifeWorkZh.ts
+@@ -25,6 +25,7 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
+     'life.work.send.mood.drunk': '心情：喝醉了',
+     'life.work.left': '本季還能打工 {0} 次',
+     'life.work.pay': '{0}領到工錢 {1} 金，收進私房錢',
++    'life.work.errand.pay': '{0}領到工錢 {1} 銀兩，收進家裡',
+     'life.work.grade.great': '做得漂亮',
+     'life.work.grade.ok': '中規中矩',
+     'life.work.grade.flop': '搞砸了',
+@@ -40,6 +41,8 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
+ export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
+     'life.work.enter.left': '打工賺錢\n工錢{0}金 剩{1}次',
+     'life.work.enter.nobody': '打工賺錢 工錢{0}金\n要有家臣在店裡',
++    'life.work.errand.enter.left': '打工賺錢\n工錢{0}銀兩 剩{1}次',
++    'life.work.errand.enter.nobody': '打工賺錢 工錢{0}銀兩\n要有家臣在店裡',
+ };
+ 
+ /** 打工小事件資料用的工作中文名（鍵＝life-general-work.json 的工作代號） */
+diff --git a/assets/scripts/ui/life/cocos/StreetQHeadProto.ts b/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
+index 877b0d2ba1..a5c3819f77 100644
+--- a/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
++++ b/assets/scripts/ui/life/cocos/StreetQHeadProto.ts
+@@ -1179,7 +1179,9 @@ export class StreetQHeadProto extends Component {
+ 
+     private venueAction(): VenueAction | null {
+         if (!this.popupActor) return null;
+-        return venueActionFor(charPopupJson.venueActions as unknown as Record<string, VenueAction>, this.popupActor.venue);
++        const session = services().session;
++        return venueActionFor(charPopupJson.venueActions as unknown as Record<string, VenueAction>, this.popupActor.venue,
++            session.isAdultHousehold() && session.isAdultGeneral(this.popupActor.cast.id));
+     }
+ 
+     /** 依所在店面刷新第三顆按鈕的字（沒有可做的事就隱藏） */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 91a5e685eb..a39919e5a9 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -228,7 +228,7 @@ import { LobbyEventModals } from './lobby/LobbyEventModals';
+ import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
+ import { AUTO_POPUP_CAP, AutoPopupRun, SeasonPopupQueue, YEAR_CHANGE_POPUP_CAP, type AutoPopupStep, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
+ import {
+-    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonGazettePool, parseSeasonNewsRules, seasonJournalStamp, seasonNewsRoastLine, formatSeasonNewsHeadline,
++    DEFAULT_SEASON_NEWS_RULES, buildSeasonNews, collectSeasonNewsFacts, parseSeasonGazettePool, parseSeasonNewsRules, seasonJournalStamp, seasonNewsSpokenLine, formatSeasonNewsHeadline,
+     type SeasonGazettePool, type SeasonNewsRules,
+ } from '../../core/systems/SeasonNews';
+ import { buildSeasonReportPanelTexts, SEASON_REPORT_ACTIONS_LABEL_PATH, SEASON_REPORT_POPULATION_LABEL_PATH, SEASON_REPORT_HALL_LABEL_PATH } from '../../core/systems/SeasonReportPanel';
+@@ -9331,7 +9331,7 @@ export class LobbyScene extends Component {
+                 issueNo: advance.current.totalSeasonsElapsed,
+                 seasonLabel: seasonText(advance.previous),
+                 roasterId: roaster ? roaster.id : null,
+-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed, issue.gazetteQuip) : '',
++                roastLine: roaster ? seasonNewsSpokenLine(roaster.id, issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed, issue.gazetteQuip) : '',
+             };
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
+diff --git a/i18n-requests/PROG-first-year-age-1228b.json b/i18n-requests/PROG-first-year-age-1228b.json
+new file mode 100644
+index 0000000000..0089e94e6e
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-age-1228b.json
+@@ -0,0 +1,47 @@
++{
++  "task": "PROG-first-year-age-1228b",
++  "requests": [
++    {
++      "key": "life.work.errand.pay",
++      "zhTW": "{0}領到工錢 {1} 銀兩，收進家裡",
++      "screen": "life",
++      "maxWidth": 24,
++      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
++    },
++    {
++      "key": "life.work.errand.enter.left",
++      "zhTW": "打工賺錢\n工錢{0}銀兩 剩{1}次",
++      "screen": "life",
++      "maxWidth": 18,
++      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
++    },
++    {
++      "key": "life.work.errand.enter.nobody",
++      "zhTW": "打工賺錢 工錢{0}銀兩\n要有家臣在店裡",
++      "screen": "life",
++      "maxWidth": 20,
++      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
++    },
++    {
++      "key": "ui.mission.block.underage",
++      "zhTW": "還不到能接的年紀",
++      "screen": "life",
++      "maxWidth": 10,
++      "note": "行會雜差付家族銀兩（不是私房錢）；underage 用在結緣任務的不可派原因，語氣中性。"
++    },
++    {
++      "key": "year1.first.learn.errand_guild",
++      "zhTW": "到公會打工，或到店裡學一次手藝",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔；取代同名不帶 _guild 的舊鍵"
++    },
++    {
++      "key": "year1.first.work.summer_guild",
++      "zhTW": "夏天練成一次手藝，或到公會打工",
++      "screen": "大廳首年目標牌（直橫式）",
++      "maxWidth": 20,
++      "note": "只在第一年新流程存檔；取代同名不帶 _guild 的舊鍵"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-first-year-age-1228b.translations.json b/i18n-requests/PROG-first-year-age-1228b.translations.json
+new file mode 100644
+index 0000000000..23437b673d
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-age-1228b.translations.json
+@@ -0,0 +1,29 @@
++{
++  "task": "PROG-first-year-age-1228b",
++  "translations": {
++    "en": {
++      "life.work.errand.pay": "{0} earned {1} silver for the house",
++      "life.work.errand.enter.left": "Work\n{0} silver · {1} left",
++      "life.work.errand.enter.nobody": "Work · {0} silver\nNeeds a retainer here",
++      "ui.mission.block.underage": "Not old enough yet",
++      "year1.first.learn.errand_guild": "Work at the guild, or learn a craft",
++      "year1.first.work.summer_guild": "Practice a craft, or work at the guild"
++    },
++    "ja": {
++      "life.work.errand.pay": "{0}が銀{1}を稼いで家に入れた",
++      "life.work.errand.enter.left": "働いて稼ぐ\n銀{0}・残り{1}回",
++      "life.work.errand.enter.nobody": "働いて稼ぐ 銀{0}\n家臣が店に必要",
++      "ui.mission.block.underage": "まだ受けられる年ではない",
++      "year1.first.learn.errand_guild": "組合で働くか、店で技を一度学ぶ",
++      "year1.first.work.summer_guild": "夏に技を磨くか、組合で働く"
++    },
++    "zh-CN": {
++      "life.work.errand.pay": "{0}领到工钱 {1} 银两，收进家里",
++      "life.work.errand.enter.left": "打工赚钱\n工钱{0}银两 剩{1}次",
++      "life.work.errand.enter.nobody": "打工赚钱 工钱{0}银两\n要有家臣在店里",
++      "ui.mission.block.underage": "还不到能接的年纪",
++      "year1.first.learn.errand_guild": "到公会打工，或到店里学一次手艺",
++      "year1.first.work.summer_guild": "夏天练成一次手艺，或到公会打工"
++    }
++  }
++}
+diff --git a/tests/AcademyTrainingEngine.test.ts b/tests/AcademyTrainingEngine.test.ts
+index 2f08abe11b..856afd6c1a 100644
+--- a/tests/AcademyTrainingEngine.test.ts
++++ b/tests/AcademyTrainingEngine.test.ts
+@@ -792,7 +792,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
+         const golden: GoldenPin = {
+             'world-alpha': { stats: { str: 63, lea: 132, int: 128, pol: 93, cha: 98 }, turn: 36, energy: 18, chronicles: 29 },
+             'world-beta': { stats: { str: 99, lea: 135, int: 116, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 19 },
+-            'world-gamma': { stats: { str: 76, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 19 },
++            // world-gamma 原本抽到釀酒事件；年齡不明改抽別件（1228-b 年齡閘），所以這一列不再是 v13 原值
++            'world-gamma': { stats: { str: 79, lea: 129, int: 124, pol: 102, cha: 66 }, turn: 36, energy: 19, chronicles: 22 },
+         };
+         const prevMood = ACADEMY_MOOD_STAGES.enabled;
+         const anecdote = ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean };
+diff --git a/tests/FirstYearAgeText.test.ts b/tests/FirstYearAgeText.test.ts
+new file mode 100644
+index 0000000000..fe97f32120
+--- /dev/null
++++ b/tests/FirstYearAgeText.test.ts
+@@ -0,0 +1,137 @@
++// @spec-source → docs/reports/first-year-text-gate-1228b.md（第 1、2、4～10、12、13 項）
++import { TestSuite, assert } from './TestRunner';
++import { isNpcLineBlocked, setHouseholdAdultSource } from '../assets/scripts/core/systems/AdultGate';
++import { PasserbyLineService } from '../assets/scripts/core/dialogue/PasserbyLineService';
++import { workEnterText, workResultText, workRewardExtra } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
++import { LIFE_WORK_ENTER_ZH, workZhOf } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
++import { workWageNotice } from '../assets/scripts/core/reward/RewardScreenLogic';
++import { createEmptyYear1GoalsState, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { FIRST_YEAR_ZH, firstYearGoalTable, withFirstYearZh } from '../assets/scripts/core/systems/FirstYearGoals';
++import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsController';
++import { OutingCardPool } from '../assets/scripts/core/outing/OutingCardPool';
++import { withRegionCards } from '../assets/scripts/core/outing/OutingRegionEvents';
++import { planVolunteers } from '../assets/scripts/core/mission/MissionVolunteer';
++import { blocksOf } from '../assets/scripts/core/mission/MissionFitness';
++import { seasonNewsSpokenLine } from '../assets/scripts/core/systems/SeasonNews';
++import { venueActionFor, VenueAction } from '../assets/scripts/ui/life/StreetCharPopupModel';
++import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyControlMode, AcademyId, AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import outingCards from '../assets/resources/data/outing-cards.json';
++import popupJson from '../assets/resources/data/street-char-popup.json';
++
++/** 跑 seeds 個修業期，回報抽到過的季事件、校內事件的可選項 */
++function academyRuns(childAge: number | undefined, seeds: number): { seasonEvents: Set<string>; options: Set<string> } {
++    const seasonEvents = new Set<string>();
++    const options = new Set<string>();
++    for (let i = 0; i < seeds; i++) {
++        let s: AcademyStateSnapshot = createAcademySnapshot({
++            worldSeed: `age-${i}`, clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 48,
++            initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 }, controlMode: AcademyControlMode.MANUAL,
++            ...(childAge === undefined ? {} : { childAge }),
++        });
++        for (let guard = 0; !s.graduated && guard < 300; guard++) {
++            if (s.seasonEventPending) seasonEvents.add(s.seasonEventPending);
++            if (s.pendingInterrupt === 'SCHOOL_EVENT') for (const o of s.interruptOptions) options.add(`${s.schoolEventPending}:${o}`);
++            s = s.pendingInterrupt
++                ? resolveAcademyAction(s, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: s.interruptOptions[0] })
++                : resolveAcademyAction(s, { actionType: 'REST' });
++        }
++    }
++    return { seasonEvents, options };
++}
++
++export function createFirstYearAgeTextSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearAgeText（第一年文字與年齡閘）');
++
++    suite.test('店主、路人：當家未成年或年齡不明不邀酒，整組都是酒就不出聲', async () => {
++        const file = { p: { normal: { greet: ['坐下喝一杯？', '進來歇歇腳吧？'], idle: ['喝碗熱酒'] } } };
++        const make = () => new PasserbyLineService({
++            loader: { load: async () => file, release: () => undefined }, locale: () => 'en', random: () => 0, blocked: isNpcLineBlocked,
++        });
++        const who = { id: 'x', occupation: 'tavern_owner', seed: 0 };
++        for (const source of [null, () => false]) {
++            setHouseholdAdultSource(source);
++            const service = make();
++            service.open();
++            assert.equals('進來歇歇腳吧？', await service.line(who, 'greet', 'normal'));
++            assert.equals(null, await service.line(who, 'idle', 'normal'));
++        }
++        setHouseholdAdultSource(() => true);
++        const adult = make();
++        adult.open();
++        assert.equals('坐下喝一杯？', await adult.line(who, 'greet', 'normal'));
++        setHouseholdAdultSource(null);
++    });
++
++    suite.test('行會雜差寫銀兩、不寫私房錢；一般打工照舊', () => {
++        const zh = (k: string) => LIFE_WORK_ENTER_ZH[k] ?? workZhOf(k);
++        assert.equals('打工賺錢\n工錢15銀兩 剩1次', workEnterText('mkt_guild', 1, zh, 15));
++        const r = { venueId: 'mkt_guild', grade: 'ok', gold: 15, lineKey: 'x' } as never;
++        assert.equals('趙雲領到工錢 15 銀兩，收進家裡', workResultText(r, '趙雲', workZhOf).status);
++        const notice = workWageNotice('zhao-yun', '趙雲', 15, workRewardExtra(r, '趙雲', workZhOf))!;
++        assert.equals(15, notice.amounts.silver);
++        assert.isTrue(!notice.items);
++        const other = workWageNotice('zhao-yun', '趙雲', 15, workRewardExtra({ ...(r as object), venueId: 'mkt_smithy' } as never, '趙雲', workZhOf))!;
++        assert.equals('趙雲', other.items![0].who);
++    });
++
++    suite.test('目標牌：歲末句不重複、招牌用公會', () => {
++        const state = createEmptyYear1GoalsState();
++        state.completed.push('y1_first_affairs', 'y1_meet_youths', 'y1_first_talk', 'y1_first_friend', 'y1_first_recruit');
++        const table = firstYearGoalTable(getYear1GoalTable(), 4);
++        const view = (done: string[]) => new Year1GoalsController({
++            session: { year1Goals: { ...state, completed: done }, currentYear: table.year, hasNurtureChild: false, markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined },
++            claim: async () => ({ ok: false } as never), t: withFirstYearZh((k: string, ...a: string[]) => (k === 'year1.panel.next' ? a[0] : k)),
++            toast: () => undefined, table, focusSeason: () => 4,
++        }).getView();
++        const all = table.goals.map((g) => g.id);
++        const yearEnd = table.goals.find((g) => g.actionKey === 'year1.first.year_end.action')!;
++        assert.equals('過完冬天，看這一年的結算', view(all.filter((id) => id !== yearEnd.id)).nextActionText);
++        assert.isTrue(Object.keys(FIRST_YEAR_ZH).every((k) => !/行會/.test(FIRST_YEAR_ZH[k])));
++    });
++
++    suite.test('出巡：未成年沒有陣前飲酒與拚酒，成年照舊', () => {
++        const pool = OutingCardPool.fromJson(outingCards);
++        const minor = withRegionCards(pool, '無此地', false);
++        for (const id of ['H05', 'H06', 'T10']) assert.isTrue(!minor.get(id) && !!withRegionCards(pool, '無此地', true).get(id), id);
++        assert.equals('B,C', minor.get('S05')!.options.map((o) => o.key).join(','));
++    });
++
++    suite.test('結緣任務：年齡不明或未成年不能接，其他任務不受影響', () => {
++        const g = { block: [], vitality: 100 } as never;
++        assert.equals('underage', blocksOf(g, 0, 'romance').join(','));
++        assert.equals('', blocksOf({ ...(g as object), adult: true } as never, 0, 'romance').join(','));
++        assert.equals('', blocksOf(g, 0, 'military').join(','));
++        const def = { theme: 'romance', requirement: { keyStats: { cha: 1 } } } as never;
++        const pick = (adult?: boolean) => planVolunteers({
++            season: 1, saveSeed: 1, missions: [{ id: 'm', def }], eagerIds: new Set(['a']),
++            generals: [{ id: 'a', block: [], stats: { cha: 100 }, ...(adult ? { adult } : {}) } as never],
++            tuning: { perSeason: 1, perGeneralPerSeason: 1, thresholds: { cha: 1 } } as never,
++        }).size;
++        assert.equals('0,1', `${pick()},${pick(true)}`);
++    });
++
++    suite.test('季末小報：未成年不講慶功酒，改講同一人的固定句', () => {
++        const quip = { key: 'q', fallback: '慶功酒應該能多斟半碗吧。' };
++        const line = seasonNewsSpokenLine('nobody', 'good', { type: 'Loyal' } as never, (k) => k, 1, quip);
++        assert.isTrue(line.length > 0 && line.indexOf('酒') < 0, line);
++    });
++
++    suite.test('街上點人：當家或對方未成年沒有「請他喝一杯」', () => {
++        const actions = popupJson.venueActions as unknown as Record<string, VenueAction>;
++        assert.equals(actions.default.key, venueActionFor(actions, 'mkt_tavern')!.key);
++        assert.equals('請他喝一杯', venueActionFor(actions, 'mkt_tavern', true)!.zh);
++    });
++
++    suite.test('學府：未成年不抽釀酒事件、沒有問初戀的選項；成年照舊', () => {
++        const minor = academyRuns(16, 400);
++        assert.isTrue(!minor.seasonEvents.has('SE_AUTUMN_OSMANTHUS'));
++        assert.isTrue(minor.options.has('school_rnd_30:tell_funny'), '樣本要抽到圍爐事件');
++        assert.isTrue(!minor.options.has('school_rnd_30:ask_back'));
++        const adult = academyRuns(18, 400);
++        assert.isTrue(adult.seasonEvents.has('SE_AUTUMN_OSMANTHUS'));
++        assert.isTrue(adult.options.has('school_rnd_30:ask_back'));
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearSeasonTask.test.ts b/tests/FirstYearSeasonTask.test.ts
+index c4d31b4971..2502473cdf 100644
+--- a/tests/FirstYearSeasonTask.test.ts
++++ b/tests/FirstYearSeasonTask.test.ts
+@@ -23,7 +23,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+ 
+     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
+         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
+-        assert.equals('year1.first.learn.errand,year1.first.work.summer,year1.first.defend.sortie', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
++        assert.equals('year1.first.learn.errand_guild,year1.first.work.summer_guild,year1.first.defend.sortie', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+         assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
+         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
+     });
+@@ -36,7 +36,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+     });
+ 
+     suite.test('本季做完但之前欠的還在：補欠的', () => {
+-        assert.equals('year1.first.learn.errand', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
++        assert.equals('year1.first.learn.errand_guild', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
+     });
+ 
+     suite.test('第二年春天只講入學，不追第一年沒做完的', () => {
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index 67df5a9990..ca223f49d4 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -129,7 +129,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
+         const session = await newGame();
+         const panel = await mountPanel();
+-        assert.equals('到行會接雜差，或到店裡學一次手藝', panel.view().nextActionText);
++        assert.equals('到公會打工，或到店裡學一次手藝', panel.view().nextActionText);
+         assert.equals('street', panel.view().nextAction);
+         practice(session);
+         assert.equals('y1_first_talk', done(session));
+-- 
+2.43.0
+

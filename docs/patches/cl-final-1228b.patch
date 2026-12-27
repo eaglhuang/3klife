@@ -1,0 +1,274 @@
+From 52be5ddb4c6fb74af3f6860d447a836d3dc419d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 08:46:47 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E5=AD=A3=E4=BA=8B=E4=BB=B6=20CL?=
+ =?UTF-8?q?-03=EF=BC=8FCL-63=20=E6=8F=9B=E5=AE=9A=E7=A8=BF=EF=BC=88CL-63?=
+ =?UTF-8?q?=20=E5=87=BA=E5=A0=B4=E4=BA=BA=E5=8F=96=E4=BA=A4=E6=83=85?=
+ =?UTF-8?q?=E6=9C=80=E9=AB=98=E7=9A=84=E6=88=90=E5=B9=B4=E6=AD=A6=E5=B0=87?=
+ =?UTF-8?q?=EF=BC=9B=E7=B8=BD=E9=96=8B=E9=97=9C=E7=B6=AD=E6=8C=81=E9=97=9C?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ .../resources/data/season-story-events.json   |  2 +-
+ assets/scripts/core/managers/GameSession.ts   | 14 ++++++-
+ .../scripts/core/systems/SeasonStoryEvents.ts | 18 +++++++++
+ .../scripts/ui/core/SeasonStoryCardModel.ts   | 13 +++++-
+ .../season-story-cl-final-1228b.json          | 40 +++++++++++++++++++
+ tests/SeasonStoryEvents.test.ts               | 33 +++++++++++++--
+ 6 files changed, 112 insertions(+), 8 deletions(-)
+ create mode 100644 i18n-requests/season-story-cl-final-1228b.json
+
+diff --git a/assets/resources/data/season-story-events.json b/assets/resources/data/season-story-events.json
+index 309e9eccf0..3492cd01e7 100644
+--- a/assets/resources/data/season-story-events.json
++++ b/assets/resources/data/season-story-events.json
+@@ -4,6 +4,6 @@
+   "enabled": false,
+   "events": [
+     { "id": "story_cl03", "clueId": "CL-03", "year": 6, "season": 4, "generalIds": ["zhang-fei"], "titleKey": "ui.season_story.cl03.title", "bodyKey": "ui.season_story.cl03.body" },
+-    { "id": "story_cl63", "clueId": "CL-63", "year": 8, "season": 4, "generalIds": [], "titleKey": "ui.season_story.cl63.title", "bodyKey": "ui.season_story.cl63.body" }
++    { "id": "story_cl63", "clueId": "CL-63", "year": 8, "season": 4, "generalIds": [], "titleKey": "ui.season_story.cl63.title", "bodyKey": "ui.season_story.cl63.body", "femaleBodyKey": "ui.season_story.cl63.body_f", "pick": "closest-friend" }
+   ]
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 9f7d83a6cf..18c6526ce5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -180,7 +180,7 @@ import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScen
+ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
+ import { registerBloodlineNames } from '../utils/PlayerFacingText';
+ import seasonStoryData from '../../../resources/data/season-story-events.json';
+-import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
++import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+ import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
+ import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
+ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+@@ -1359,7 +1359,17 @@ export class GameSession implements AcademyRecordPort {
+ 
+     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
+         return pickSeasonStoryEvents(this._seasonStoryTable, year, season,
+-            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)));
++            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)),
++            () => this._closestAdultFriend());
++    }
++
++    /** 季事件的「交情最高的那位」：在名冊、在世、成年；帶隊主將是「你」本人不算。未成年一律不挑 */
++    private _closestAdultFriend(): SeasonStoryFriend | null {
++        const friendship = FriendshipService.getInstance();
++        const best = this._roster.getAll()
++            .filter((g) => g.id !== this._leadGeneralId && !this._isLeadGone(g.id) && this.isAdultGeneral(g.id))
++            .sort((a, b) => friendship.get(b.id) - friendship.get(a.id))[0];
++        return best ? { id: best.id, name: best.name ?? best.id, female: best.gender === '女' || best.gender === 'female' } : null;
+     }
+ 
+     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+index 3e9d695eb6..424178bccd 100644
+--- a/assets/scripts/core/systems/SeasonStoryEvents.ts
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -20,6 +20,16 @@ export interface SeasonStoryEvent {
+     readonly bodyKey: string;
+     readonly optionAKey?: string;
+     readonly optionBKey?: string;
++    /** 出場人在過季時才決定：交情最高、在世、在名冊的成年武將（不看 generalIds）；找不到就不出 */
++    readonly pick?: 'closest-friend';
++    /** 出場的是女將時改用的內文鍵 */
++    readonly femaleBodyKey?: string;
++}
++
++export interface SeasonStoryFriend {
++    readonly id: string;
++    readonly name: string;
++    readonly female: boolean;
+ }
+ 
+ export interface SeasonStoryTable {
+@@ -34,6 +44,8 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
+     readonly generalId: string;
+     /** 沒有武將資料的劇情人物：立繪位置畫寫著這個名字的暫代像 */
+     readonly standInName?: string;
++    /** 內文的 {0}（pick 卡才有） */
++    readonly generalName?: string;
+     /** 旁白的中文後備（只有帶 standInName 的卡用） */
+     readonly bodyZh?: string;
+     /** 台詞鍵：翻譯表沒收到就用同位置的 lineZh，兩者都沒有就整句不顯示 */
+@@ -81,11 +93,17 @@ export function pickSeasonStoryEvents(
+     year: number,
+     season: number,
+     presentGeneralIds: ReadonlySet<string>,
++    closestFriend: () => SeasonStoryFriend | null = () => null,
+ ): SeasonStoryCard[] {
+     if (table?.enabled !== true || !Array.isArray(table.events)) return [];
+     const cards: SeasonStoryCard[] = [];
+     for (const event of table.events as readonly SeasonStoryEvent[]) {
+         if (rowErrors(event).length > 0 || event.year !== year || event.season !== season) continue;
++        if (event.pick === 'closest-friend') {
++            const who = closestFriend();
++            if (who) cards.push({ ...event, generalId: who.id, generalName: who.name, bodyKey: (who.female && event.femaleBodyKey) || event.bodyKey });
++            continue;
++        }
+         const generalId = event.generalIds.find((id) => presentGeneralIds.has(id));
+         if (event.generalIds.length > 0 && !generalId) continue;
+         cards.push({ ...event, generalId: generalId ?? '' });
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index febcd095e8..448e1accd9 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -5,6 +5,15 @@
+ import type { SeasonStoryCard } from '../../core/systems/SeasonStoryEvents';
+ import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
+ 
++/** 定稿原文，一字不改；翻譯表沒收到時顯示 */
++export const SEASON_STORY_ZH: Readonly<Record<string, string>> = {
++    'ui.season_story.cl03.title': '虎吼霜塵',
++    'ui.season_story.cl03.body': '張飛在校場大喝一聲，塵土四散。塵霧裡竟裂出一道霜白的紋路，像老虎額上的「王」字，一眨眼就散了。',
++    'ui.season_story.cl63.title': '好像請過很多次',
++    'ui.season_story.cl63.body': '{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。他搓搓頭：『怪了，這碗麵我好像請過很多人。』',
++    'ui.season_story.cl63.body_f': '{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。她搓搓頭：『怪了，這碗麵我好像請過很多人。』',
++};
++
+ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel | null {
+     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
+     if (card.standInName) {
+@@ -24,8 +33,8 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
+     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
+     const a = choices === 2 ? tr(card.optionAKey!, '') : tr('ui.season_digest.btn_ack', '知道了');
+     const b = choices === 2 ? tr(card.optionBKey!, '') : '';
+-    const heading = tr(card.titleKey, '');
+-    const line = tr(card.bodyKey, '');
++    const heading = tr(card.titleKey, SEASON_STORY_ZH[card.titleKey] ?? '');
++    const line = tr(card.bodyKey, SEASON_STORY_ZH[card.bodyKey] ?? '').split('{0}').join(card.generalName ?? '');
+     if (!heading || !line || !a || (choices === 2 && !b)) return null;
+     return { generalId: card.generalId, heading, line, options: [option(a), option(b)], textOnly: choices };
+ }
+diff --git a/i18n-requests/season-story-cl-final-1228b.json b/i18n-requests/season-story-cl-final-1228b.json
+new file mode 100644
+index 0000000000..4af68bbbca
+--- /dev/null
++++ b/i18n-requests/season-story-cl-final-1228b.json
+@@ -0,0 +1,40 @@
++{
++  "task": "season-story-cl-final-1228b",
++  "requests": [
++    {
++      "key": "ui.season_story.cl03.title",
++      "zhTW": "虎吼霜塵",
++      "screen": "季事件小卡（直橫式）",
++      "maxWidth": 12,
++      "note": "小卡標題，定稿"
++    },
++    {
++      "key": "ui.season_story.cl03.body",
++      "zhTW": "張飛在校場大喝一聲，塵土四散。塵霧裡竟裂出一道霜白的紋路，像老虎額上的「王」字，一眨眼就散了。",
++      "screen": "季事件小卡（直橫式）",
++      "maxWidth": 72,
++      "note": "定稿一字不改；只有繁中內建，四語都要"
++    },
++    {
++      "key": "ui.season_story.cl63.title",
++      "zhTW": "好像請過很多次",
++      "screen": "季事件小卡（直橫式）",
++      "maxWidth": 12,
++      "note": "小卡標題，定稿"
++    },
++    {
++      "key": "ui.season_story.cl63.body",
++      "zhTW": "{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。他搓搓頭：『怪了，這碗麵我好像請過很多人。』",
++      "screen": "季事件小卡（直橫式）",
++      "maxWidth": 72,
++      "note": "定稿一字不改；只有繁中內建，四語都要；{0}＝武將名"
++    },
++    {
++      "key": "ui.season_story.cl63.body_f",
++      "zhTW": "{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。她搓搓頭：『怪了，這碗麵我好像請過很多人。』",
++      "screen": "季事件小卡（直橫式）",
++      "maxWidth": 72,
++      "note": "同上，出場的是女將；{0}＝武將名"
++    }
++  ]
++}
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+index 9645759a89..37ccd64f7f 100644
+--- a/tests/SeasonStoryEvents.test.ts
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -15,6 +15,7 @@ import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore, type SeasonAdvan
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+ import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
+ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+ import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
+@@ -59,6 +60,7 @@ async function advance(session: GameSession, seasons: number): Promise<string[]>
+     return fired;
+ }
+ 
++const cl63 = () => pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'guan-yu', name: '關羽', female: false }))[0];
+ const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+ 
+ /** 用真的 LobbyEventModals＋EventModalView 出小卡，只把畫圖換掉；回傳建出的節點名 */
+@@ -188,13 +190,22 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+         assert.equals(0, pickSeasonStoryEvents(enabled, 6, 3, zhang).length);
+         assert.equals(0, pickSeasonStoryEvents(enabled, 5, 4, zhang).length);
+         assert.equals(0, pickSeasonStoryEvents(enabled, 6, 4, new Set()).length);
+-        assert.equals('', pickSeasonStoryEvents(enabled, 8, 4, new Set())[0].generalId);
++        assert.equals(0, pickSeasonStoryEvents(enabled, 8, 4, new Set()).length, 'CL-63 找不到人就不出');
++        const him = pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'guan-yu', name: '關羽', female: false }))[0];
++        const her = pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'cai-yan', name: '蔡琰', female: true }))[0];
++        const zh = (_key: string, fallback: string) => fallback;
++        assert.equals('guan-yu', him.generalId);
++        assert.equals('好像請過很多次', seasonStoryCardModel(him, zh)!.heading);
++        assert.isTrue(/^關羽說昨晚夢見你：.*他搓搓頭/.test(seasonStoryCardModel(him, zh)!.line));
++        assert.equals('ui.season_story.cl63.body_f', her.bodyKey);
++        assert.isTrue(/^蔡琰說昨晚夢見你：.*她搓搓頭/.test(seasonStoryCardModel(her, zh)!.line));
+         const backup = { ...enabled, events: [{ ...enabled.events[0], generalIds: ['guan-yu', 'zhang-fei'] }] };
+         assert.equals('zhang-fei', pickSeasonStoryEvents(backup, 6, 4, zhang)[0].generalId);
+     });
+ 
+     suite.test('小卡內容：沒有文字整張不出、不露鍵名；選項要兩個都給', () => {
+-        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
++        // 換成沒有內建中文的鍵
++        const card = { ...cl63(), titleKey: 'x.title', bodyKey: 'x.body' };
+         assert.equals(null, seasonStoryCardModel(card, (_key, zhTW) => zhTW));
+         const model = seasonStoryCardModel(card, (key, zhTW) => zhTW || `譯:${key}`)!;
+         assert.equals(`譯:${card.bodyKey}`, model.line);
+@@ -203,6 +214,22 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+         assert.equals(1, validateSeasonStoryEvents({ ...enabled, events: [{ ...enabled.events[0], optionAKey: 'a.b' }] }).length);
+     });
+ 
++    suite.test('CL-63 出場人：成年、交情最高、不是帶隊主將；只剩未成年就不出', async () => {
++        const { session } = await newGame(enabled);
++        await advance(session, TO_CL03 + 7);
++        const friendship = FriendshipService.getInstance();
++        const inner = session as unknown as { _leadGeneralId: string | null; isAdultGeneral: (id: string) => boolean };
++        const roster = session.roster as unknown as GeneralConfig[];
++        const others = roster.filter((g) => g.id !== inner._leadGeneralId && inner.isAdultGeneral.call(session, g.id));
++        const pal = others[others.length - 1];
++        friendship.add(pal.id, 50, 'test');
++        const fired = (await session.advanceSeason()).storyEvents!;
++        assert.equals(pal.id, fired[0].generalId);
++        inner.isAdultGeneral = () => false;
++        assert.equals(0, session.pendingSeasonStories().length);
++        friendship.add(pal.id, -50, 'test');
++    });
++
+     suite.test('實際過季：總開關關著整段不出', async () => {
+         const { session } = await newGame();
+         assert.equals(0, (await advance(session, TO_CL03 + 9)).length);
+@@ -269,7 +296,7 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+     });
+ 
+     suite.test('story() 進佇列並畫出彈窗：單鈕卡只有一個鈕，二選一才兩個', async () => {
+-        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
++        const card = { ...cl63(), generalId: '' };
+         const single = await buildStoryCard(card);
+         assert.isTrue(single.includes('SeasonStoryHost'));
+         assert.equals('btnStoryOptionA', single.filter((n) => n.startsWith('btnStory')).join(','));
+-- 
+2.43.0
+
