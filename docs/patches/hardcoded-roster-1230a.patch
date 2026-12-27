@@ -1,0 +1,1605 @@
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index de35b05ec1..3c998e07c5 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -236,6 +236,13 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
+     'ui.general.overview.bio.pending': '{0}以{1}之姿活躍於{2}戰局，人物傳記待補。',
+     'ui.general.overview.name.unnamed': '無名武將',
+     'ui.general.overview.name.fallback': '名將',
++    'ui.academy.ux.stat_short.str': '武',
++    'ui.academy.ux.stat_short.lea': '統',
++    'ui.academy.ux.stat_short.cha': '魅',
++    'ui.academy.ux.stat_short.int': '智',
++    'ui.academy.ux.stat_short.pol': '政',
++    'ui.general.overview.stat.luk': '運',
++    'ui.general.overview.crestGlyph.suffix': '{0}命紋',
+ };
+ 
+ let overviewTextLookup: ((key: string) => string | undefined) | undefined;
+@@ -331,12 +338,12 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource:
+         },
+         cards: {
+             coreStatsSummary: [
+-                `武 ${powerStatDisplay(config, 'str', undefined, 'star') ?? formatStatValue(str)}`,
+-                `統 ${powerStatDisplay(config, 'lea', undefined, 'star') ?? formatStatValue(lea)}`,
+-                `魅 ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
+-                `智 ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
+-                `政 ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
+-                `運 ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
++                `${ovText('ui.academy.ux.stat_short.str')} ${powerStatDisplay(config, 'str', undefined, 'star') ?? formatStatValue(str)}`,
++                `${ovText('ui.academy.ux.stat_short.lea')} ${powerStatDisplay(config, 'lea', undefined, 'star') ?? formatStatValue(lea)}`,
++                `${ovText('ui.academy.ux.stat_short.cha')} ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
++                `${ovText('ui.academy.ux.stat_short.int')} ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
++                `${ovText('ui.academy.ux.stat_short.pol')} ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
++                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
+             ].join(' / ') + (anyStatCapped([config]) ? `\n${battleCapStarNote((k) => ovText(k))}` : ''),
+             roleSummary: buildRoleSummary(str, int, lea),
+             traitSummary: buildTraitSummary(config, currentSp, maxSp),
+@@ -878,7 +885,7 @@ function buildCrestGlyphSecondary(config: GeneralConfig): string {
+     if (tokens.length === 0) {
+         return ovText('ui.general.overview.crestGlyph.secondaryEmpty');
+     }
+-    return `${tokens.join('')}命紋`;
++    return ovText('ui.general.overview.crestGlyph.suffix', tokens.join(''));
+ }
+ 
+ /** 血脈 id 的玩家可見名稱（內部 ID 不外露；查不到名稱用通用佔位） */
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 8daf4f58d5..2620057e76 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -18,6 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
+ import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
+ import { services } from '../../core/managers/ServiceLoader';
++import { fmtTr } from './general-detail/GeneralDetailFormatters';
+ import { CompositePanel } from '../core/CompositePanel';
+ import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
+ import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+@@ -168,6 +169,15 @@ const RETIRE_PORTRAIT = { cols: 3, cellW: 320, cellH: 122, gap: 12, font: 34, no
+ const RETIRE_LANDSCAPE = { cols: 6, cellW: 280, cellH: 122, gap: 12, font: 38, notice: 96 } as const;
+ /** 沒有共用圖示的數值前面加一個字 */
+ const PORTRAIT_STAT_PREFIX: Record<string, string> = { Str: '武', Int: '智', Lea: '統', Pol: '政', Cha: '魅', Luk: '運' };
++/** 同上前綴的翻譯鍵（沿用詳情頁既有縮寫鍵；運沒有既有鍵，新增 ui.roster.stat_short.luk） */
++const PORTRAIT_STAT_PREFIX_KEY: Record<string, string> = {
++    Str: 'ui.general.ux.stat_short_str', Int: 'ui.general.ux.stat_short_int', Lea: 'ui.general.ux.stat_short_lea',
++    Pol: 'ui.general.ux.stat_short_pol', Cha: 'ui.general.ux.stat_short_cha', Luk: 'ui.general.overview.stat.luk',
++};
++/** 欄頭非五維欄的翻譯鍵（五維欄仍走 ui.nurture.stat.*） */
++const COL_HEADER_KEYS: Partial<Record<SortKey, string>> = {
++    name: 'ui.roster.col.name', gender: 'ui.general.ux.id_gender', age: 'ui.general.age', troop: 'ui.roster.col.troop', faction: 'ui.general.faction',
++};
+ /** 卡片與排序鈕共用寶藍琉璃金材質 */
+ const ROSTER_MATERIAL = 'titan';
+ const CHIP_GAP = 8;
+@@ -521,11 +531,11 @@ export class GeneralListComposite extends CompositePanel {
+                     this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, x);
+                     return;
+                 }
+-                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
++                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${fmtTr(PORTRAIT_STAT_PREFIX_KEY[name], PORTRAIT_STAT_PREFIX[name])} ${val}` : String(val);
+             };
+             set('Name',    g.name ?? '—');
+             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
+-            set('Age',     `${age} 歲`);
++            set('Age',     fmtTr('ui.general.ux.age_fmt', '{0} 歲', String(age)));
+             // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
+             set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
+             set('Level', rankLevelLabel(g.generalRank ?? 0, key => services().i18n.t(key)));
+@@ -787,7 +797,8 @@ export class GeneralListComposite extends CompositePanel {
+             if (!lbl)  continue;
+             const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
+             // 五維欄頭走鍵（版面檔寫的是繁中）
+-            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
++            const colKey = COL_HEADER_KEYS[sortKey];
++            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : colKey ? fmtTr(colKey, fromLayout) : fromLayout;
+             if (this._sortKey === sortKey) {
+                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
+             } else {
+@@ -987,17 +998,17 @@ export class GeneralListComposite extends CompositePanel {
+             layout.resizeMode = Layout.ResizeMode.NONE;
+             layout.spacingX = 10;
+             this._addToolbarLabel(controls, 'RetirementTarget', 200, 48, 0, 0, '', 19, HorizontalTextAlignment.LEFT);
+-            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, '下一位', () => {
++            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, fmtTr('ui.roster.retire.next', '下一位'), () => {
+                 this._retirementFlow.selectNext(); this._refreshRetirementToolbar();
+             });
+-            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, '媒介：無', () => {
++            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, fmtTr('ui.roster.retire.catalyst_none', '媒介：無'), () => {
+                 this._retirementFlow.selectNextCatalystChild(); this._refreshRetirementToolbar();
+             });
+-            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, '接收：無', () => {
++            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, fmtTr('ui.roster.retire.heir_none', '接收：無'), () => {
+                 this._retirementFlow.selectNextHeirChild(); this._refreshRetirementToolbar();
+             });
+-            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, '退役轉教官', () => { void this._retireSelected(); });
+-            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, '取消', () => {
++            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, fmtTr('ui.roster.retire.start', '退役轉教官'), () => { void this._retireSelected(); });
++            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, fmtTr('ui.cancel', '取消'), () => {
+                 this._retirementFlow.cancel(); this._refreshRetirementToolbar();
+             });
+             const notice = this._addToolbarLabel(toolbar, 'RetirementNotice', 940, 44, 0, 0, '', 17, HorizontalTextAlignment.LEFT);
+@@ -1086,18 +1097,18 @@ export class GeneralListComposite extends CompositePanel {
+         if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
+         const controls = toolbar.getChildByName('RetirementControls');
+         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
+-        if (targetLabel) targetLabel.string = target ? `可退役：${target.name}（${typeof target.age === 'number' ? Math.floor(target.age) : target.age} 歲）` : '自有名冊沒有可退役的武將（65 歲起）';
++        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（65 歲起）');
+         const notice = toolbar.getChildByName('RetirementNotice')?.getComponent(Label);
+         if (notice) notice.string = flow.notice;
+         const confirm = controls?.getChildByName('RetirementConfirm');
+         const confirmLabel = confirm?.getComponent(Label);
+-        if (confirmLabel) confirmLabel.string = flow.busy ? '退役中…' : flow.confirming ? '確認退役' : '退役轉教官';
++        if (confirmLabel) confirmLabel.string = flow.busy ? fmtTr('ui.roster.retire.busy', '退役中…') : flow.confirming ? fmtTr('ui.roster.retire.confirm', '確認退役') : fmtTr('ui.roster.retire.start', '退役轉教官');
+         const catalyst = flow.catalystChild;
+         const catalystLabel = controls?.getChildByName('RetirementCatalyst')?.getComponent(Label);
+-        if (catalystLabel) catalystLabel.string = catalyst ? `媒介：${catalyst.name}` : '媒介：無';
++        if (catalystLabel) catalystLabel.string = catalyst ? fmtTr('ui.roster.retire.catalyst', '媒介：{0}', String(catalyst.name)) : fmtTr('ui.roster.retire.catalyst_none', '媒介：無');
+         const heir = flow.heirChild;
+         const heirLabel = controls?.getChildByName('RetirementHeir')?.getComponent(Label);
+-        if (heirLabel) heirLabel.string = heir ? `接收：${heir.name}` : '接收：無';
++        if (heirLabel) heirLabel.string = heir ? fmtTr('ui.roster.retire.heir', '接收：{0}', String(heir.name)) : fmtTr('ui.roster.retire.heir_none', '接收：無');
+         for (const name of ['RetirementNext', 'RetirementCatalyst', 'RetirementHeir', 'RetirementConfirm', 'RetirementCancel']) {
+             const button = controls?.getChildByName(name)?.getComponent(Button);
+             if (button) {
+@@ -1620,6 +1631,11 @@ export class GeneralListComposite extends CompositePanel {
+             SIEGE:    '攻城', NAVY:     '水軍', CHARIOT:  '戰車',
+             ENGINEER: '工兵',
+         };
++        const TROOP_KEY: Record<string, string> = {
++            CAVALRY: 'ui.general.ux.apt_troop_cavalry', INFANTRY: 'ui.general.ux.apt_troop_infantry', ARCHER: 'ui.general.ux.apt_troop_archer',
++            SIEGE: 'ui.deployForm.unit.SIEGE', NAVY: 'ui.general.ux.apt_troop_navy', CHARIOT: 'ui.roster.troop.chariot',
++            ENGINEER: 'battle.troop.engineer',
++        };
+         let bestKey = '';
+         let bestRank = -1;
+         for (const [tKey, grade] of Object.entries(apt)) {
+@@ -1627,7 +1643,7 @@ export class GeneralListComposite extends CompositePanel {
+             if (rank > bestRank) { bestRank = rank; bestKey = tKey; }
+         }
+         if (!bestKey) return '—';
+-        const zh    = TROOP_ZH[bestKey] ?? bestKey;
++        const zh    = TROOP_ZH[bestKey] ? fmtTr(TROOP_KEY[bestKey], TROOP_ZH[bestKey]) : bestKey;
+         const grade = apt[bestKey];
+         return `${zh} ${grade}`;
+     }
+diff --git a/assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts b/assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts
+index bbf88f07d1..523949c24e 100644
+--- a/assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts
++++ b/assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts
+@@ -22,6 +22,7 @@ import { CharacterDs3OverviewChild } from './CharacterDs3OverviewChild';
+ import { Button, Color, Label, Node, Sprite, UIOpacity, UITransform } from 'cc';
+ import type { GeneralConfig, GeneralDetailDefaultTab, GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
+ import { services } from '../../../core/managers/ServiceLoader';
++import { fmtTr } from '../general-detail/GeneralDetailFormatters';
+ import { branchShortcutVisible } from '../../../core/systems/FamilyOverviewHotspot';
+ import { loadFirstAvailableArtCandidate } from '../../../core/systems/GeneralArtPaths';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+@@ -437,8 +438,8 @@ export class GeneralDetailChromePresenter {
+         }
+ 
+         const hint = spiritFamilyState.activeBranchUid
+-            ? `已形成世家分支，可前往英靈陳列室管理（${spiritFamilyState.activeBranchUid}）。`
+-            : '已形成世家分支，可前往英靈陳列室管理。';
++            ? fmtTr('ui.general.family.branch_hint_uid', '已形成世家分支，可前往英靈陳列室管理（{0}）。', spiritFamilyState.activeBranchUid)
++            : fmtTr('ui.general.family.branch_hint', '已形成世家分支，可前往英靈陳列室管理。');
+         this.setOptionalLabel(`${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyHint`, hint);
+         this.setOptionalLabel(
+             `${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyEntryButton/SpiritFamilyEntryLabel`,
+@@ -479,7 +480,7 @@ export class GeneralDetailChromePresenter {
+         return {
+             hasFamilyBranch: rawState?.hasFamilyBranch ?? activeBranchUid.length > 0,
+             activeBranchUid: activeBranchUid.length > 0 ? activeBranchUid : null,
+-            entryLabel: rawState?.entryLabel?.trim() || '查看世家',
++            entryLabel: rawState?.entryLabel?.trim() || fmtTr('ui.general.family.entry', '查看世家'),
+         };
+     }
+ 
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailAptitudeChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailAptitudeChild.ts
+index 155eb82c32..3f01c78db2 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailAptitudeChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailAptitudeChild.ts
+@@ -12,7 +12,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
+-import { formatAptitudeMap, TERRAIN_DISPLAY, mask } from './GeneralDetailFormatters';
++import { formatAptitudeMap, mask, terrainDisplayNameOf } from './GeneralDetailFormatters';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+ 
+ export class GeneralDetailAptitudeChild extends ChildPanelBase {
+@@ -73,7 +73,7 @@ export class GeneralDetailAptitudeChild extends ChildPanelBase {
+             })}`
+         );
+         this._set(this._lPrefTerr,
+-            `${this.t('ui.general.aptitude.pref_terrain')}${cfg.preferredTerrain ? (TERRAIN_DISPLAY[cfg.preferredTerrain] ?? mask(cfg.preferredTerrain)) : this.t('ui.general.basics.unlocked')}`
++            `${this.t('ui.general.aptitude.pref_terrain')}${cfg.preferredTerrain ? (terrainDisplayNameOf(cfg.preferredTerrain) ?? mask(cfg.preferredTerrain)) : this.t('ui.general.basics.unlocked')}`
+         );
+         this._set(this._lBonus,
+             `${this.t('ui.general.aptitude.terrain_defense')}+${Math.floor((cfg.terrainDefenseBonus ?? 0) * 100)}%`
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
+index 8fdd554c75..bafe1d26fc 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
+@@ -14,7 +14,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
+-import { mask, formatGene } from './GeneralDetailFormatters';
++import { fmtTr, mask, formatGene } from './GeneralDetailFormatters';
+ import { hiddenFactorLine } from '../../core/HiddenFactorText';
+ import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
+ import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
+@@ -183,8 +183,8 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
+         const plan = spiritSlotActions(view.state);
+ 
+         const valueText = view.state.occupied
+-            ? (view.state.isMain ? '已裝配（主卡）' : '已裝配')
+-            : '未裝配';
++            ? (view.state.isMain ? fmtTr('ui.general.ux.spirit_main', '已裝配（主卡）') : fmtTr('ui.general.ux.spirit_on', '已裝配'))
++            : fmtTr('ui.general.ux.spirit_none', '未裝配');
+         this._set(this._lSpiritSlotValue, valueText);
+ 
+         const buttonNames: Record<SpiritSlotAction, string> = {
+@@ -302,7 +302,7 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
+         if (picker) picker.active = pick !== null;
+         if (!pick) return;
+ 
+-        this._set(this._label(this.hostNode, `BloodlineStage/SpiritPicker/SpiritPickTitle`), pick.mode === 'insert' ? '插入英靈卡' : '替換英靈卡');
++        this._set(this._label(this.hostNode, `BloodlineStage/SpiritPicker/SpiritPickTitle`), pick.mode === 'insert' ? fmtTr('ui.general.bloodline.pick_insert', '插入英靈卡') : fmtTr('ui.general.bloodline.pick_replace', '替換英靈卡'));
+         const empty = this.hostNode.getChildByPath(`${base}/SpiritPickEmpty`);
+         if (empty) empty.active = pick.rows.length === 0;
+         const view = spiritPickerPage(pick.rows, pick.page);
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts b/assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts
+index 9228b12f90..6dc34dd0cf 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts
+@@ -4,11 +4,25 @@
+  *
+  * 將 legacy GeneralDetail runtime 的私有格式化工具提取為共用函式，
+  * 供各 ChildPanel 類別直接導入使用。
++ *
++ * 玩家看得到的文字一律走 services().i18n.tr(鍵, 繁中原文)；
++ * 查不到語系或服務尚未就緒時回傳下方對照表的繁中原文（與改前相同）。
+  */
+ import { factorLabelOf } from '../../../core/systems/FactorDisplayName';
+ import type { GeneralConfig, GeneralGeneConfig } from '../../../core/models/GeneralUnit';
+ import { factorMaskView } from '../../../core/systems/FactorMask';
+ import { LAYERED_STAT_KEYS, percentStatOf, type LayeredStatKey } from '../../../core/systems/StatLayers';
++import { services } from '../../../core/managers/ServiceLoader';
++import { zhOnly } from '../../../shared/ZhTr';
++
++/** 取翻譯；服務未就緒或缺鍵時用繁中原文（插入 {0}{1} 參數）。 */
++export function fmtTr(key: string, zhTW: string, ...args: string[]): string {
++    try {
++        return services().i18n.tr(key, zhTW, ...args);
++    } catch {
++        return zhOnly(key, zhTW, ...args);
++    }
++}
+ 
+ // ─── 顯示對照表 ───────────────────────────────────────────────────────────────
+ 
+@@ -81,38 +95,57 @@ export const SKILL_SLOT_SOURCE_DISPLAY: Record<string, string> = {
+     event: '事件',
+ };
+ 
++/** 對照表查值：有收錄的代號走鍵；沒收錄的原樣回傳（內部代號不翻）。 */
++function labelOf(keyPrefix: string, table: Record<string, string>, id: string): string {
++    return Object.prototype.hasOwnProperty.call(table, id) ? fmtTr(`${keyPrefix}${id}`, table[id]) : id;
++}
++
++/** 技能顯示名（依技能代號）；沒收錄回 undefined，由呼叫端決定後備。 */
++export function skillDisplayNameOf(skillId: string): string | undefined {
++    if (!Object.prototype.hasOwnProperty.call(SKILL_DISPLAY_NAME, skillId)) return undefined;
++    return fmtTr(`ui.general.fmt.skill.${skillId}`, SKILL_DISPLAY_NAME[skillId]);
++}
++
++/** 地形顯示名（依地形代號）；沒收錄回 undefined。 */
++export function terrainDisplayNameOf(terrainId: string): string | undefined {
++    if (!Object.prototype.hasOwnProperty.call(TERRAIN_DISPLAY, terrainId)) return undefined;
++    return fmtTr(`ui.general.fmt.terrain.${terrainId}`, TERRAIN_DISPLAY[terrainId]);
++}
++
+ // ─── Formatter 函式 ───────────────────────────────────────────────────────────
+ 
+-export function mask(value: string | number | undefined, fallback = '🔒 未公開'): string {
++const UNREVEALED_ZH = '🔒 未公開';
++
++export function mask(value: string | number | undefined, fallback = fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH)): string {
+     return value !== undefined && value !== '' ? `${value}` : fallback;
+ }
+ 
+ export function formatFaction(faction: string | undefined): string {
+-    if (!faction) return '🔒 未公開';
+-    return FACTION_DISPLAY[faction] ?? faction;
++    if (!faction) return fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
++    return labelOf('ui.general.fmt.faction.', FACTION_DISPLAY, faction);
+ }
+ 
+ export function formatRole(role: string | undefined): string {
+-    if (!role) return '🔒 未分流';
+-    return ROLE_DISPLAY[role] ?? role;
++    if (!role) return fmtTr('ui.general.fmt.unclassified', '🔒 未分流');
++    return labelOf('ui.general.fmt.role.', ROLE_DISPLAY, role);
+ }
+ 
+ export function formatStatus(status: string | undefined): string {
+-    if (!status) return '🔒 未公開';
+-    return STATUS_DISPLAY[status] ?? status;
++    if (!status) return fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
++    return labelOf('ui.general.fmt.status.', STATUS_DISPLAY, status);
+ }
+ 
+ export function formatStatValue(value: number | undefined): string {
+-    return value !== undefined ? `${value}` : '🔒 未公開';
++    return value !== undefined ? `${value}` : fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
+ }
+ 
+ export function buildRoleSummary(str?: number, int?: number, lea?: number): string {
+     const values = [
+-        { key: '武力型', value: str ?? -1 },
+-        { key: '謀略型', value: int ?? -1 },
+-        { key: '統率型', value: lea ?? -1 },
++        { key: 'ui.general.fmt.role_type.str', zh: '武力型', value: str ?? -1 },
++        { key: 'ui.general.fmt.role_type.int', zh: '謀略型', value: int ?? -1 },
++        { key: 'ui.general.fmt.role_type.lea', zh: '統率型', value: lea ?? -1 },
+     ].sort((l, r) => r.value - l.value);
+-    return values[0].value >= 0 ? values[0].key : '🔒 尚未判定';
++    return values[0].value >= 0 ? fmtTr(values[0].key, values[0].zh) : fmtTr('ui.general.fmt.role_unjudged', '🔒 尚未判定');
+ }
+ 
+ /**
+@@ -120,15 +153,15 @@ export function buildRoleSummary(str?: number, int?: number, lea?: number): stri
+  * 未傳等級時維持舊行為（直接顯示名稱）。showStars：看得到的因子補上星數（總綱 M_stage 表 G2 起）。
+  */
+ export function formatGene(slotIndex: number, gene?: GeneralGeneConfig, playerLevel?: number, showStars = false): string {
+-    if (!gene) return `因子槽 ${slotIndex}：🔒 未知因子`;
++    if (!gene) return fmtTr('ui.general.fmt.gene.unknown', '因子槽 {0}：🔒 未知因子', String(slotIndex));
+     if (playerLevel !== undefined) {
+         const view = factorMaskView(gene, playerLevel);
+         const stars = showStars && view.revealed && gene.level !== undefined ? ` ★${gene.level}` : '';
+-        return `因子槽 ${slotIndex}：${view.active ? '' : '🔒 '}${view.label}${stars}`;
++        return fmtTr('ui.general.fmt.gene.slot', '因子槽 {0}：{1}', String(slotIndex), `${view.active ? '' : '🔒 '}${view.label}${stars}`);
+     }
+     if (gene.isLocked) {
+-        const dl = gene.discoveryLevel !== undefined ? `（發現等級 ${gene.discoveryLevel}）` : '';
+-        return `因子槽 ${slotIndex}：🔒 ${factorLabelOf(gene)}${dl}`;
++        const dl = gene.discoveryLevel !== undefined ? fmtTr('ui.general.fmt.gene.discovery', '（發現等級 {0}）', String(gene.discoveryLevel)) : '';
++        return fmtTr('ui.general.fmt.gene.locked', '因子槽 {0}：🔒 {1}{2}', String(slotIndex), factorLabelOf(gene), dl);
+     }
+     const parts = [
+         factorLabelOf(gene),
+@@ -136,7 +169,7 @@ export function formatGene(slotIndex: number, gene?: GeneralGeneConfig, playerLe
+         gene.level !== undefined ? `★${gene.level}` : '',
+         gene.description ?? '',
+     ].filter(Boolean);
+-    return `因子槽 ${slotIndex}：${parts.join(' ')}`;
++    return fmtTr('ui.general.fmt.gene.slot', '因子槽 {0}：{1}', String(slotIndex), parts.join(' '));
+ }
+ 
+ export function formatList(values: string[] | undefined, fallback: string): string {
+@@ -150,13 +183,13 @@ export function formatBulletList(values: string[], fallback: string): string {
+ }
+ 
+ export function formatSkillSource(source: string | undefined): string {
+-    if (!source) return '未註記';
+-    return SKILL_SLOT_SOURCE_DISPLAY[source] ?? source;
++    if (!source) return fmtTr('ui.general.fmt.source_none', '未註記');
++    return labelOf('ui.general.fmt.slot_source.', SKILL_SLOT_SOURCE_DISPLAY, source);
+ }
+ 
+ export function formatTacticCategory(category: string | undefined): string {
+-    if (!category) return '戰法';
+-    return TACTIC_CATEGORY_DISPLAY[category] ?? category;
++    if (!category) return fmtTr('ui.general.fmt.tactic_default', '戰法');
++    return labelOf('ui.general.fmt.tactic_category.', TACTIC_CATEGORY_DISPLAY, category);
+ }
+ 
+ export function formatAptitudeMap(
+@@ -164,7 +197,7 @@ export function formatAptitudeMap(
+     keys: string[],
+     labels: Record<string, string>
+ ): string {
+-    if (!values) return '🔒 尚未建立適性資料';
++    if (!values) return fmtTr('ui.general.fmt.aptitude_unset', '🔒 尚未建立適性資料');
+     return keys.map((k) => `${labels[k]}：${values[k] ?? '🔒'}`).join('\n');
+ }
+ 
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
+index 420e2096b8..11edfa3bbe 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
+@@ -16,6 +16,7 @@ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import { applyUIRarityMarkToNodes } from '../../core/UIRarityMarkVisual';
+ import { getSpriteFillColor, setSpriteFillColor } from '../SolidBackground';
+ import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
++import { fmtTr } from './GeneralDetailFormatters';
+ 
+ type OverviewVisualPassPaths = {
+     coreStatsCard: string;
+@@ -69,11 +70,11 @@ type OverviewVisualPassOptions = {
+     applyRarityMark?: boolean;
+ };
+ 
+-const CREST_VISUAL_STATE: Record<GeneralDetailCrestState, { label: string; glow: number; fill: number; crest: number }> = {
+-    placeholder: { label: '命紋未定', glow: 4, fill: 14, crest: 12 },
+-    rumored: { label: '傳聞浮現', glow: 16, fill: 36, crest: 56 },
+-    revealed: { label: '命紋顯現', glow: 28, fill: 58, crest: 82 },
+-    awakened: { label: '命紋覺醒', glow: 40, fill: 84, crest: 108 },
++const CREST_VISUAL_STATE: Record<GeneralDetailCrestState, { labelKey: string; label: string; glow: number; fill: number; crest: number }> = {
++    placeholder: { labelKey: 'ui.general.crest.state.placeholder', label: '命紋未定', glow: 4, fill: 14, crest: 12 },
++    rumored: { labelKey: 'ui.general.crest.state.rumored', label: '傳聞浮現', glow: 16, fill: 36, crest: 56 },
++    revealed: { labelKey: 'ui.general.overview.crest.revealed', label: '命紋顯現', glow: 28, fill: 58, crest: 82 },
++    awakened: { labelKey: 'ui.general.overview.crest.awakened', label: '命紋覺醒', glow: 40, fill: 84, crest: 108 },
+ };
+ 
+ // ── Ink palette ──
+@@ -528,7 +529,7 @@ function _applyCrestStateToRoot(root: Node, state: GeneralDetailCrestState, path
+     if (!FATE_LORE_FLAGS.visible) _hideCrestCard(root, paths);
+ 
+     if (paths.crestStateLabel) {
+-        _setLabelText(root, paths.crestStateLabel, visual.label);
++        _setLabelText(root, paths.crestStateLabel, fmtTr(visual.labelKey, visual.label));
+     }
+     if (paths.crestGlow) {
+         _setNodeOpacity(root, paths.crestGlow, visual.glow);
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+index b07b6b450b..a8a63734d6 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+@@ -20,7 +20,8 @@ import {
+     formatBulletList,
+     formatSkillSource,
+     formatTacticCategory,
+-    SKILL_DISPLAY_NAME,
++    fmtTr,
++    skillDisplayNameOf,
+ } from './GeneralDetailFormatters';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+@@ -99,16 +100,16 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+         const noteDisplay = this._buildNoteDisplay(cfg, tacticLines.length, unlockedUltLines.length, lockedUltLines.length);
+ 
+         this._set(this._lPrimary,
+-            `主戰技\n${primaryDisplay}`
++            `${fmtTr('ui.general.skills.primary_head', '主戰技')}\n${primaryDisplay}`
+         );
+         this._set(this._lLearned,
+-            `天賦戰法\n${formatBulletList(tacticLines, '• 尚未配置天賦戰法')}`
++            `${fmtTr('ui.general.skills.tactic_head', '天賦戰法')}\n${formatBulletList(tacticLines, fmtTr('ui.general.skills.tactic_empty', '• 尚未配置天賦戰法'))}`
+         );
+         this._set(this._lInspired,
+-            `已定義奧義\n${formatBulletList(unlockedUltLines, '• 此武將目前無專屬奧義')}`
++            `${fmtTr('ui.general.skills.ult_head', '已定義奧義')}\n${formatBulletList(unlockedUltLines, fmtTr('ui.general.skills.ult_empty', '• 此武將目前無專屬奧義'))}`
+         );
+         this._set(this._lLocked,
+-            `奧義解鎖條件\n${formatBulletList(lockedUltLines, '• 無待解鎖奧義槽')}`
++            `${fmtTr('ui.general.skills.ult_lock_head', '奧義解鎖條件')}\n${formatBulletList(lockedUltLines, fmtTr('ui.general.skills.ult_lock_empty', '• 無待解鎖奧義槽'))}`
+         );
+         // 譜牒印記來源待裁決，子嗣分支暫不接，只顯示史實武將的範本卡需求
+         const starUp = starUpMaterialOf({
+@@ -197,8 +198,8 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+ 
+     private _buildPrimaryDisplay(cfg: GeneralConfig): string {
+         const primarySkillId = this._resolveDemoSkillId(cfg) ?? cfg.battlePrimarySkillId ?? cfg.skillId ?? null;
+-        if (!primarySkillId) return '尚未綁定主戰技';
+-        return SKILL_DISPLAY_NAME[primarySkillId] ?? primarySkillId;
++        if (!primarySkillId) return fmtTr('ui.general.skills.primary_unbound', '尚未綁定主戰技');
++        return skillDisplayNameOf(primarySkillId) ?? primarySkillId;
+     }
+ 
+     private _buildTacticLines(cfg: GeneralConfig): string[] {
+@@ -246,15 +247,18 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+     }
+ 
+     private _buildNoteDisplay(cfg: GeneralConfig, tacticCount: number, ultimateCount: number, lockedCount: number): string {
+-        const summaryParts = [
+-            `${cfg.name} 目前已配置 ${tacticCount} 個天賦戰法（槽位 ${tacticCount}/${tacticLoadoutCapacity(cfg.int ?? 0)}，依智力）`,
+-            `${ultimateCount} 個奧義定義`,
+-            `${lockedCount} 個轉生解鎖節點`,
++        const args = [
++            String(cfg.name),
++            String(tacticCount),
++            String(tacticCount),
++            String(tacticLoadoutCapacity(cfg.int ?? 0)),
++            String(ultimateCount),
++            String(lockedCount),
+         ];
+         if ((cfg.ultimateSlots?.length ?? 0) > 0) {
+-            return `${summaryParts.join('，')}。奧義依 1~5 轉逐步開放。`;
++            return fmtTr('ui.general.skills.note_with_ult', '{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。', ...args);
+         }
+-        return `${summaryParts.join('，')}。此武將目前仍走一般戰法成長線。`;
++        return fmtTr('ui.general.skills.note_no_ult', '{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。', ...args);
+     }
+ 
+     private _formatTacticSlotLine(slot: GeneralTacticSlotConfig, index: number): string {
+@@ -270,7 +274,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+         const name = ultimate?.name ?? slot.ultimateId;
+         const unlockReincarnation = ultimate?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot;
+         if (lockMode) {
+-            return `${name}：${unlockReincarnation} 轉解鎖`;
++            return fmtTr('ui.general.skills.ult_unlock_turn', '{0}：{1} 轉解鎖', String(name), String(unlockReincarnation));
+         }
+         const description = ultimate?.description ? ` — ${ultimate.description}` : '';
+         return `${slot.slot}. ${name}${description}`;
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+index 1808fc6a39..ce0f705419 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+@@ -12,7 +12,7 @@ import { SolidBackground } from '../../components/SolidBackground';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig, GeneralStatsConfig } from '../../../core/models/GeneralUnit';
+-import { resolveStat } from './GeneralDetailFormatters';
++import { fmtTr, resolveStat } from './GeneralDetailFormatters';
+ import { isLukVisible } from '../../../core/systems/LuckVisibility';
+ import { lukHiddenText, withLuckFallback } from '../../core/LuckTexts';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+@@ -191,7 +191,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+             layers: [
+                 {
+                     values,
+-                    label: '資質',
++                    label: fmtTr('STAT_LAYER_TALENT', '資質'),
+                     color: this._tokenColor('accent.jade.crest'),
+                     opacity: this._metrics.radarFillOpacity,
+                 },
+@@ -369,7 +369,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+ 
+         // 沒有評級資料就不顯示（不給假的 A）
+         this._set(this._lTotalRankBadge, rank);
+-        this._set(this._lTotalRankText, rank ? '良才美質' : '');
++        this._set(this._lTotalRankText, rank ? fmtTr('ui.general.stats.rank_text', '良才美質') : '');
+     }
+ 
+     private _setLabel(label: Label, text: string, colorHex?: string): void {
+diff --git a/i18n-requests/PROG-hardcoded-roster-1230a.json b/i18n-requests/PROG-hardcoded-roster-1230a.json
+new file mode 100644
+index 0000000000..9caca238d8
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-roster-1230a.json
+@@ -0,0 +1,663 @@
++{
++  "task": "PROG-hardcoded-roster-1230a",
++  "requests": [
++    {
++      "key": "ui.general.fmt.unrevealed",
++      "zhTW": "🔒 未公開",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "武將欄位未公開時的佔位字（陣營、狀態、數值共用）。"
++    },
++    {
++      "key": "ui.general.fmt.unclassified",
++      "zhTW": "🔒 未分流",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "角色（戰鬥／支援／複合）尚未分流時的佔位字。"
++    },
++    {
++      "key": "ui.general.fmt.role_unjudged",
++      "zhTW": "🔒 尚未判定",
++      "screen": "general_detail",
++      "maxWidth": 12.0,
++      "note": "武力、智謀、統率都沒有數值時的定位字。"
++    },
++    {
++      "key": "ui.general.fmt.role_type.str",
++      "zhTW": "武力型",
++      "screen": "general_detail",
++      "maxWidth": 8.0,
++      "note": "依五維最高項給的定位名：武力最高。"
++    },
++    {
++      "key": "ui.general.fmt.role_type.int",
++      "zhTW": "謀略型",
++      "screen": "general_detail",
++      "maxWidth": 10.0,
++      "note": "定位名：智謀最高。"
++    },
++    {
++      "key": "ui.general.fmt.role_type.lea",
++      "zhTW": "統率型",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "定位名：統率最高。"
++    },
++    {
++      "key": "ui.general.fmt.faction.player",
++      "zhTW": "玩家",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "陣營代號 player 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.faction.enemy",
++      "zhTW": "敵方",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "陣營代號 enemy 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.role.Combat",
++      "zhTW": "戰鬥武將",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "角色代號 Combat 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.role.Support",
++      "zhTW": "支援武將",
++      "screen": "general_detail",
++      "maxWidth": 10.0,
++      "note": "角色代號 Support 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.role.Hybrid",
++      "zhTW": "複合武將",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "角色代號 Hybrid 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.status.Active",
++      "zhTW": "壯年",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "狀態代號 Active 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.status.Young",
++      "zhTW": "未成年",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "狀態代號 Young 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.status.Retired",
++      "zhTW": "隱居",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "狀態代號 Retired 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.status.Injured",
++      "zhTW": "重傷",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "狀態代號 Injured 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.status.Mystery",
++      "zhTW": "幼年未開蒙",
++      "screen": "general_detail",
++      "maxWidth": 14.0,
++      "note": "狀態代號 Mystery 的顯示名（幼年、未開蒙）。"
++    },
++    {
++      "key": "ui.general.fmt.status.Unveiled",
++      "zhTW": "已開蒙",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "狀態代號 Unveiled 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.plain",
++      "zhTW": "平原",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "地形代號 plain 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.river",
++      "zhTW": "河流",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "地形代號 river 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.mountain",
++      "zhTW": "山地",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "地形代號 mountain 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.fortress",
++      "zhTW": "城池",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "地形代號 fortress 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.desert",
++      "zhTW": "沙漠",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "地形代號 desert 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.forest",
++      "zhTW": "林地",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "地形代號 forest 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.terrain.water",
++      "zhTW": "水域",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "地形代號 water 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.skill.zhang-fei-roar",
++      "zhTW": "震吼（全體暈眩 1 回合）",
++      "screen": "general_detail",
++      "maxWidth": 20.0,
++      "note": "張飛主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.guan-yu-slash",
++      "zhTW": "月牙刀斬（自動選最佳直線）",
++      "screen": "general_detail",
++      "maxWidth": 23.0,
++      "note": "關羽主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.lu-bu-rampage",
++      "zhTW": "天下無雙（自動選最佳扇形）",
++      "screen": "general_detail",
++      "maxWidth": 23.0,
++      "note": "呂布主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.cao-cao-tactics",
++      "zhTW": "兵不厭詐（自動鎖定前線）",
++      "screen": "general_detail",
++      "maxWidth": 22.0,
++      "note": "曹操主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.zhao-yun-pierce",
++      "zhTW": "龍膽·破軍（自動貫穿最佳列）",
++      "screen": "general_detail",
++      "maxWidth": 32.0,
++      "note": "趙雲主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.zhuge-liang-storm",
++      "zhTW": "諸葛風暴（自動選最大範圍）",
++      "screen": "general_detail",
++      "maxWidth": 23.0,
++      "note": "諸葛亮主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.zhou-yu-inferno",
++      "zhTW": "周瑜炎陣（自動點燃敵軍所在格）",
++      "screen": "general_detail",
++      "maxWidth": 25.0,
++      "note": "周瑜主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.sun-quan-tide",
++      "zhTW": "江潮列陣（自動掃蕩中心周邊）",
++      "screen": "general_detail",
++      "maxWidth": 26.0,
++      "note": "孫權主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.liu-bei-rally",
++      "zhTW": "仁德號召（固定全軍支援）",
++      "screen": "general_detail",
++      "maxWidth": 26.0,
++      "note": "劉備主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.diao-chan-charm",
++      "zhTW": "閉月傾城（固定全敵控制）",
++      "screen": "general_detail",
++      "maxWidth": 26.0,
++      "note": "貂蟬主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.cao-zhi-verse",
++      "zhTW": "七步成章（自動選最佳扇形）",
++      "screen": "general_detail",
++      "maxWidth": 23.0,
++      "note": "曹植主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.guo-jia-foresight",
++      "zhTW": "鬼謀先機（自動選最佳範圍）",
++      "screen": "general_detail",
++      "maxWidth": 24.0,
++      "note": "郭嘉主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.skill.sima-yi-shadow",
++      "zhTW": "司馬影策（固定全敵壓制）",
++      "screen": "general_detail",
++      "maxWidth": 27.0,
++      "note": "司馬懿主動技能名與效果說明。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.charge",
++      "zhTW": "突擊",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "戰法類別 charge 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.formation",
++      "zhTW": "陣型",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "戰法類別 formation 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.ranged",
++      "zhTW": "遠程",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "戰法類別 ranged 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.scheme",
++      "zhTW": "計略",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "戰法類別 scheme 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.support",
++      "zhTW": "支援",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "戰法類別 support 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.ambush",
++      "zhTW": "伏擊",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "戰法類別 ambush 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.control",
++      "zhTW": "控制",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "戰法類別 control 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.duel",
++      "zhTW": "單挑",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "戰法類別 duel 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_category.passive",
++      "zhTW": "被動",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "戰法類別 passive 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.inborn",
++      "zhTW": "天賦",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "技能槽來源 inborn 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.bloodline",
++      "zhTW": "血統",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "技能槽來源 bloodline 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.awakened",
++      "zhTW": "覺醒",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "技能槽來源 awakened 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.locked",
++      "zhTW": "鎖定",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "技能槽來源 locked 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.template",
++      "zhTW": "專屬",
++      "screen": "general_detail",
++      "maxWidth": 7.0,
++      "note": "技能槽來源 template 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.talisman",
++      "zhTW": "虎符",
++      "screen": "general_detail",
++      "maxWidth": 8.0,
++      "note": "技能槽來源 talisman 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.education",
++      "zhTW": "培育",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "技能槽來源 education 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.slot_source.event",
++      "zhTW": "事件",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "技能槽來源 event 的顯示名。"
++    },
++    {
++      "key": "ui.general.fmt.gene.unknown",
++      "zhTW": "因子槽 {0}：🔒 未知因子",
++      "screen": "general_detail",
++      "maxWidth": 17.0,
++      "note": "因子槽沒有資料時的一行；{0}＝槽號。"
++    },
++    {
++      "key": "ui.general.fmt.gene.slot",
++      "zhTW": "因子槽 {0}：{1}",
++      "screen": "general_detail",
++      "maxWidth": 12.0,
++      "note": "因子槽一行；{0}＝槽號，{1}＝因子名與星級等內容。"
++    },
++    {
++      "key": "ui.general.fmt.gene.locked",
++      "zhTW": "因子槽 {0}：🔒 {1}{2}",
++      "screen": "general_detail",
++      "maxWidth": 14.0,
++      "note": "因子未解鎖時的一行；{0}＝槽號，{1}＝因子名，{2}＝發現等級（可能為空）。"
++    },
++    {
++      "key": "ui.general.fmt.gene.discovery",
++      "zhTW": "（發現等級 {0}）",
++      "screen": "general_detail",
++      "maxWidth": 12.0,
++      "note": "接在未解鎖因子名後的發現等級；{0}＝等級。"
++    },
++    {
++      "key": "ui.general.fmt.source_none",
++      "zhTW": "未註記",
++      "screen": "general_detail",
++      "maxWidth": 8.0,
++      "note": "技能槽沒有來源紀錄時的字。"
++    },
++    {
++      "key": "ui.general.fmt.tactic_default",
++      "zhTW": "戰法",
++      "screen": "general_detail",
++      "maxWidth": 5.0,
++      "note": "戰法沒有類別時的預設字。"
++    },
++    {
++      "key": "ui.general.fmt.aptitude_unset",
++      "zhTW": "🔒 尚未建立適性資料",
++      "screen": "general_detail",
++      "maxWidth": 14.0,
++      "note": "適性資料還沒建立時的整段說明。"
++    },
++    {
++      "key": "ui.general.skills.primary_head",
++      "zhTW": "主戰技",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "技能頁區塊標題：主戰技。"
++    },
++    {
++      "key": "ui.general.skills.tactic_head",
++      "zhTW": "天賦戰法",
++      "screen": "general_detail",
++      "maxWidth": 9.0,
++      "note": "技能頁區塊標題：天賦戰法。"
++    },
++    {
++      "key": "ui.general.skills.tactic_empty",
++      "zhTW": "• 尚未配置天賦戰法",
++      "screen": "general_detail",
++      "maxWidth": 14.0,
++      "note": "天賦戰法沒有任何配置時的一行。"
++    },
++    {
++      "key": "ui.general.skills.ult_head",
++      "zhTW": "已定義奧義",
++      "screen": "general_detail",
++      "maxWidth": 11.0,
++      "note": "技能頁區塊標題：已定義奧義。"
++    },
++    {
++      "key": "ui.general.skills.ult_empty",
++      "zhTW": "• 此武將目前無專屬奧義",
++      "screen": "general_detail",
++      "maxWidth": 22.0,
++      "note": "沒有專屬奧義時的一行。"
++    },
++    {
++      "key": "ui.general.skills.ult_lock_head",
++      "zhTW": "奧義解鎖條件",
++      "screen": "general_detail",
++      "maxWidth": 15.0,
++      "note": "技能頁區塊標題：奧義解鎖條件。"
++    },
++    {
++      "key": "ui.general.skills.ult_lock_empty",
++      "zhTW": "• 無待解鎖奧義槽",
++      "screen": "general_detail",
++      "maxWidth": 21.0,
++      "note": "沒有待解鎖奧義槽時的一行。"
++    },
++    {
++      "key": "ui.general.skills.primary_unbound",
++      "zhTW": "尚未綁定主戰技",
++      "screen": "general_detail",
++      "maxWidth": 13.0,
++      "note": "武將還沒綁定主戰技時的字。"
++    },
++    {
++      "key": "ui.general.skills.note_with_ult",
++      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。",
++      "screen": "general_detail",
++      "maxWidth": 80.0,
++      "note": "技能頁底部摘要（有奧義槽）。{0}＝武將名，{1}＝已配置戰法數，{2}＝槽位數，{3}＝槽位上限，{4}＝奧義定義數，{5}＝轉生解鎖節點數。"
++    },
++    {
++      "key": "ui.general.skills.note_no_ult",
++      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。",
++      "screen": "general_detail",
++      "maxWidth": 87.0,
++      "note": "技能頁底部摘要（沒有奧義槽）。參數同上。"
++    },
++    {
++      "key": "ui.general.skills.ult_unlock_turn",
++      "zhTW": "{0}：{1} 轉解鎖",
++      "screen": "general_detail",
++      "maxWidth": 15.0,
++      "note": "奧義槽上鎖定行：{0}＝奧義名，{1}＝解鎖的轉數。"
++    },
++    {
++      "key": "ui.general.stats.rank_text",
++      "zhTW": "良才美質",
++      "screen": "general_detail",
++      "maxWidth": 8.0,
++      "note": "能力頁總評級的稱號（評級有資料時顯示）。"
++    },
++    {
++      "key": "ui.general.bloodline.pick_insert",
++      "zhTW": "插入英靈卡",
++      "screen": "general_detail",
++      "maxWidth": 11.0,
++      "note": "血統頁選卡視窗的標題（插入）。"
++    },
++    {
++      "key": "ui.general.bloodline.pick_replace",
++      "zhTW": "替換英靈卡",
++      "screen": "general_detail",
++      "maxWidth": 12.0,
++      "note": "血統頁選卡視窗的標題（替換）。"
++    },
++    {
++      "key": "ui.general.crest.state.placeholder",
++      "zhTW": "命紋未定",
++      "screen": "general_detail",
++      "maxWidth": 11.0,
++      "note": "總覽頁命紋狀態字：尚未顯形。"
++    },
++    {
++      "key": "ui.general.crest.state.rumored",
++      "zhTW": "傳聞浮現",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "總覽頁命紋狀態字：傳聞階段。"
++    },
++    {
++      "key": "ui.general.family.branch_hint_uid",
++      "zhTW": "已形成世家分支，可前往英靈陳列室管理（{0}）。",
++      "screen": "general_detail",
++      "maxWidth": 33.0,
++      "note": "英靈陳列室捷徑的提示（有分支代號）；{0}＝分支代號。"
++    },
++    {
++      "key": "ui.general.family.branch_hint",
++      "zhTW": "已形成世家分支，可前往英靈陳列室管理。",
++      "screen": "general_detail",
++      "maxWidth": 31.0,
++      "note": "英靈陳列室捷徑的提示（無分支代號）。"
++    },
++    {
++      "key": "ui.general.family.entry",
++      "zhTW": "查看世家",
++      "screen": "general_detail",
++      "maxWidth": 8.0,
++      "note": "英靈陳列室捷徑按鈕字：查看世家。"
++    },
++    {
++      "key": "ui.general.overview.crestGlyph.suffix",
++      "zhTW": "{0}命紋",
++      "screen": "general_detail",
++      "maxWidth": 6.0,
++      "note": "血脈命紋的副標；{0}＝命紋字。"
++    },
++    {
++      "key": "ui.roster.col.name",
++      "zhTW": "武將姓名",
++      "screen": "general_roster",
++      "maxWidth": 6.0,
++      "note": "名冊欄頭：武將姓名（排序鈕）。"
++    },
++    {
++      "key": "ui.roster.col.troop",
++      "zhTW": "最強兵種",
++      "screen": "general_roster",
++      "maxWidth": 7.0,
++      "note": "名冊欄頭：最強兵種（排序鈕）。"
++    },
++    {
++      "key": "ui.roster.troop.chariot",
++      "zhTW": "戰車",
++      "screen": "general_roster",
++      "maxWidth": 6.0,
++      "note": "兵種名：戰車（最強兵種欄）。"
++    },
++    {
++      "key": "ui.roster.retire.target",
++      "zhTW": "可退役：{0}（{1} 歲）",
++      "screen": "general_roster",
++      "maxWidth": 14.0,
++      "note": "退役列：目前選到的武將；{0}＝名字，{1}＝年齡。"
++    },
++    {
++      "key": "ui.roster.retire.none",
++      "zhTW": "自有名冊沒有可退役的武將（65 歲起）",
++      "screen": "general_roster",
++      "maxWidth": 27.0,
++      "note": "退役列：沒有可退役武將時的說明。"
++    },
++    {
++      "key": "ui.roster.retire.busy",
++      "zhTW": "退役中…",
++      "screen": "general_roster",
++      "maxWidth": 7.0,
++      "note": "退役確認鈕：處理中。"
++    },
++    {
++      "key": "ui.roster.retire.confirm",
++      "zhTW": "確認退役",
++      "screen": "general_roster",
++      "maxWidth": 11.0,
++      "note": "退役確認鈕：等待玩家確認。"
++    },
++    {
++      "key": "ui.roster.retire.start",
++      "zhTW": "退役轉教官",
++      "screen": "general_roster",
++      "maxWidth": 12.0,
++      "note": "退役按鈕：開始退役（轉為教官）。"
++    },
++    {
++      "key": "ui.roster.retire.catalyst",
++      "zhTW": "媒介：{0}",
++      "screen": "general_roster",
++      "maxWidth": 8.0,
++      "note": "退役流程的媒介武將；{0}＝名字。"
++    },
++    {
++      "key": "ui.roster.retire.catalyst_none",
++      "zhTW": "媒介：無",
++      "screen": "general_roster",
++      "maxWidth": 9.0,
++      "note": "退役流程沒有媒介武將。"
++    },
++    {
++      "key": "ui.roster.retire.heir",
++      "zhTW": "接收：{0}",
++      "screen": "general_roster",
++      "maxWidth": 7.0,
++      "note": "退役流程的接收武將；{0}＝名字。"
++    },
++    {
++      "key": "ui.roster.retire.heir_none",
++      "zhTW": "接收：無",
++      "screen": "general_roster",
++      "maxWidth": 8.0,
++      "note": "退役流程沒有接收武將。"
++    },
++    {
++      "key": "ui.roster.retire.next",
++      "zhTW": "下一位",
++      "screen": "general_roster",
++      "maxWidth": 5.0,
++      "note": "退役列的切換鈕：下一位武將。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-roster-1230a.translations.json b/i18n-requests/PROG-hardcoded-roster-1230a.translations.json
+new file mode 100644
+index 0000000000..9cdd7560e9
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-roster-1230a.translations.json
+@@ -0,0 +1,294 @@
++{
++  "task": "PROG-hardcoded-roster-1230a",
++  "note": "Translator-ready zh-CN/en/ja texts for PROG-hardcoded-roster-1230a.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.general.fmt.unrevealed": "🔒 未公开",
++      "ui.general.fmt.unclassified": "🔒 未分流",
++      "ui.general.fmt.role_unjudged": "🔒 尚未判定",
++      "ui.general.fmt.role_type.str": "武力型",
++      "ui.general.fmt.role_type.int": "谋略型",
++      "ui.general.fmt.role_type.lea": "统率型",
++      "ui.general.fmt.faction.player": "玩家",
++      "ui.general.fmt.faction.enemy": "敌方",
++      "ui.general.fmt.role.Combat": "战斗武将",
++      "ui.general.fmt.role.Support": "支援武将",
++      "ui.general.fmt.role.Hybrid": "复合武将",
++      "ui.general.fmt.status.Active": "壮年",
++      "ui.general.fmt.status.Young": "未成年",
++      "ui.general.fmt.status.Retired": "隐居",
++      "ui.general.fmt.status.Injured": "重伤",
++      "ui.general.fmt.status.Mystery": "幼年未开蒙",
++      "ui.general.fmt.status.Unveiled": "已开蒙",
++      "ui.general.fmt.terrain.plain": "平原",
++      "ui.general.fmt.terrain.river": "河流",
++      "ui.general.fmt.terrain.mountain": "山地",
++      "ui.general.fmt.terrain.fortress": "城池",
++      "ui.general.fmt.terrain.desert": "沙漠",
++      "ui.general.fmt.terrain.forest": "林地",
++      "ui.general.fmt.terrain.water": "水域",
++      "ui.general.fmt.skill.zhang-fei-roar": "震吼（全体眩晕 1 回合）",
++      "ui.general.fmt.skill.guan-yu-slash": "月牙刀斩（自动选最佳直线）",
++      "ui.general.fmt.skill.lu-bu-rampage": "天下无双（自动选最佳扇形）",
++      "ui.general.fmt.skill.cao-cao-tactics": "兵不厌诈（自动锁定前线）",
++      "ui.general.fmt.skill.zhao-yun-pierce": "龙胆·破军（自动贯穿最佳列）",
++      "ui.general.fmt.skill.zhuge-liang-storm": "诸葛风暴（自动选最大范围）",
++      "ui.general.fmt.skill.zhou-yu-inferno": "周瑜炎阵（自动点燃敌军所在格）",
++      "ui.general.fmt.skill.sun-quan-tide": "江潮列阵（自动扫荡中心周边）",
++      "ui.general.fmt.skill.liu-bei-rally": "仁德号召（固定全军支援）",
++      "ui.general.fmt.skill.diao-chan-charm": "闭月倾城（固定全敌控制）",
++      "ui.general.fmt.skill.cao-zhi-verse": "七步成章（自动选最佳扇形）",
++      "ui.general.fmt.skill.guo-jia-foresight": "鬼谋先机（自动选最佳范围）",
++      "ui.general.fmt.skill.sima-yi-shadow": "司马影策（固定全敌压制）",
++      "ui.general.fmt.tactic_category.charge": "突击",
++      "ui.general.fmt.tactic_category.formation": "阵型",
++      "ui.general.fmt.tactic_category.ranged": "远程",
++      "ui.general.fmt.tactic_category.scheme": "计略",
++      "ui.general.fmt.tactic_category.support": "支援",
++      "ui.general.fmt.tactic_category.ambush": "伏击",
++      "ui.general.fmt.tactic_category.control": "控制",
++      "ui.general.fmt.tactic_category.duel": "单挑",
++      "ui.general.fmt.tactic_category.passive": "被动",
++      "ui.general.fmt.slot_source.inborn": "天赋",
++      "ui.general.fmt.slot_source.bloodline": "血统",
++      "ui.general.fmt.slot_source.awakened": "觉醒",
++      "ui.general.fmt.slot_source.locked": "锁定",
++      "ui.general.fmt.slot_source.template": "专属",
++      "ui.general.fmt.slot_source.talisman": "虎符",
++      "ui.general.fmt.slot_source.education": "培育",
++      "ui.general.fmt.slot_source.event": "事件",
++      "ui.general.fmt.gene.unknown": "因子槽 {0}：🔒 未知因子",
++      "ui.general.fmt.gene.slot": "因子槽 {0}：{1}",
++      "ui.general.fmt.gene.locked": "因子槽 {0}：🔒 {1}{2}",
++      "ui.general.fmt.gene.discovery": "（发现等级 {0}）",
++      "ui.general.fmt.source_none": "未注记",
++      "ui.general.fmt.tactic_default": "战法",
++      "ui.general.fmt.aptitude_unset": "🔒 尚未建立适性资料",
++      "ui.general.skills.primary_head": "主战技",
++      "ui.general.skills.tactic_head": "天赋战法",
++      "ui.general.skills.tactic_empty": "• 尚未配置天赋战法",
++      "ui.general.skills.ult_head": "已定义奥义",
++      "ui.general.skills.ult_empty": "• 此武将目前无专属奥义",
++      "ui.general.skills.ult_lock_head": "奥义解锁条件",
++      "ui.general.skills.ult_lock_empty": "• 无待解锁奥义槽",
++      "ui.general.skills.primary_unbound": "尚未绑定主战技",
++      "ui.general.skills.note_with_ult": "{0} 目前已配置 {1} 个天赋战法（槽位 {2}/{3}，依智力），{4} 个奥义定义，{5} 个转生解锁节点。奥义依 1~5 转逐步开放。",
++      "ui.general.skills.note_no_ult": "{0} 目前已配置 {1} 个天赋战法（槽位 {2}/{3}，依智力），{4} 个奥义定义，{5} 个转生解锁节点。此武将目前仍走一般战法成长线。",
++      "ui.general.skills.ult_unlock_turn": "{0}：{1} 转解锁",
++      "ui.general.stats.rank_text": "良才美质",
++      "ui.general.bloodline.pick_insert": "插入英灵卡",
++      "ui.general.bloodline.pick_replace": "替换英灵卡",
++      "ui.general.crest.state.placeholder": "命纹未定",
++      "ui.general.crest.state.rumored": "传闻浮现",
++      "ui.general.family.branch_hint_uid": "已形成世家分支，可前往英灵陈列室管理（{0}）。",
++      "ui.general.family.branch_hint": "已形成世家分支，可前往英灵陈列室管理。",
++      "ui.general.family.entry": "查看世家",
++      "ui.general.overview.crestGlyph.suffix": "{0}命纹",
++      "ui.roster.col.name": "武将姓名",
++      "ui.roster.col.troop": "最强兵种",
++      "ui.roster.troop.chariot": "战车",
++      "ui.roster.retire.target": "可退役：{0}（{1} 岁）",
++      "ui.roster.retire.none": "自有名册没有可退役的武将（65 岁起）",
++      "ui.roster.retire.busy": "退役中…",
++      "ui.roster.retire.confirm": "确认退役",
++      "ui.roster.retire.start": "退役转教官",
++      "ui.roster.retire.catalyst": "媒介：{0}",
++      "ui.roster.retire.catalyst_none": "媒介：无",
++      "ui.roster.retire.heir": "接收：{0}",
++      "ui.roster.retire.heir_none": "接收：无",
++      "ui.roster.retire.next": "下一位"
++    },
++    "en": {
++      "ui.general.fmt.unrevealed": "🔒 Hidden",
++      "ui.general.fmt.unclassified": "🔒 Unassigned",
++      "ui.general.fmt.role_unjudged": "🔒 Not yet assessed",
++      "ui.general.fmt.role_type.str": "Martial type",
++      "ui.general.fmt.role_type.int": "Strategist type",
++      "ui.general.fmt.role_type.lea": "Commander type",
++      "ui.general.fmt.faction.player": "Player",
++      "ui.general.fmt.faction.enemy": "Enemy",
++      "ui.general.fmt.role.Combat": "Combat General",
++      "ui.general.fmt.role.Support": "Support General",
++      "ui.general.fmt.role.Hybrid": "Hybrid General",
++      "ui.general.fmt.status.Active": "Prime",
++      "ui.general.fmt.status.Young": "Underage",
++      "ui.general.fmt.status.Retired": "Retired",
++      "ui.general.fmt.status.Injured": "Badly Injured",
++      "ui.general.fmt.status.Mystery": "Young, not yet awakened",
++      "ui.general.fmt.status.Unveiled": "Awakened",
++      "ui.general.fmt.terrain.plain": "Plains",
++      "ui.general.fmt.terrain.river": "River",
++      "ui.general.fmt.terrain.mountain": "Mountains",
++      "ui.general.fmt.terrain.fortress": "Fortress",
++      "ui.general.fmt.terrain.desert": "Desert",
++      "ui.general.fmt.terrain.forest": "Forest",
++      "ui.general.fmt.terrain.water": "Waters",
++      "ui.general.fmt.skill.zhang-fei-roar": "Roar (stuns all enemies for 1 turn)",
++      "ui.general.fmt.skill.guan-yu-slash": "Crescent Blade (auto-picks the best line)",
++      "ui.general.fmt.skill.lu-bu-rampage": "Peerless Rampage (auto-picks the best fan)",
++      "ui.general.fmt.skill.cao-cao-tactics": "Ruse of War (auto-locks the front line)",
++      "ui.general.fmt.skill.zhao-yun-pierce": "Dragon Gallant: Army Breaker (auto-pierces the best column)",
++      "ui.general.fmt.skill.zhuge-liang-storm": "Zhuge Storm (auto-picks the largest area)",
++      "ui.general.fmt.skill.zhou-yu-inferno": "Zhou Yu's Inferno (auto-ignites an enemy tile)",
++      "ui.general.fmt.skill.sun-quan-tide": "Tidal Formation (auto-sweeps around the center)",
++      "ui.general.fmt.skill.liu-bei-rally": "Benevolent Rally (fixed support for all troops)",
++      "ui.general.fmt.skill.diao-chan-charm": "Moon-Hiding Charm (fixed control of all enemies)",
++      "ui.general.fmt.skill.cao-zhi-verse": "Seven-Step Verse (auto-picks the best fan)",
++      "ui.general.fmt.skill.guo-jia-foresight": "Uncanny Foresight (auto-picks the best area)",
++      "ui.general.fmt.skill.sima-yi-shadow": "Shadow Strategy (fixed suppression of all enemies)",
++      "ui.general.fmt.tactic_category.charge": "Charge",
++      "ui.general.fmt.tactic_category.formation": "Formation",
++      "ui.general.fmt.tactic_category.ranged": "Ranged",
++      "ui.general.fmt.tactic_category.scheme": "Scheme",
++      "ui.general.fmt.tactic_category.support": "Support",
++      "ui.general.fmt.tactic_category.ambush": "Ambush",
++      "ui.general.fmt.tactic_category.control": "Control",
++      "ui.general.fmt.tactic_category.duel": "Duel",
++      "ui.general.fmt.tactic_category.passive": "Passive",
++      "ui.general.fmt.slot_source.inborn": "Innate",
++      "ui.general.fmt.slot_source.bloodline": "Bloodline",
++      "ui.general.fmt.slot_source.awakened": "Awakened",
++      "ui.general.fmt.slot_source.locked": "Locked",
++      "ui.general.fmt.slot_source.template": "Exclusive",
++      "ui.general.fmt.slot_source.talisman": "Tiger Tally",
++      "ui.general.fmt.slot_source.education": "Training",
++      "ui.general.fmt.slot_source.event": "Event",
++      "ui.general.fmt.gene.unknown": "Gene slot {0}: 🔒 Unknown gene",
++      "ui.general.fmt.gene.slot": "Gene slot {0}: {1}",
++      "ui.general.fmt.gene.locked": "Gene slot {0}: 🔒 {1}{2}",
++      "ui.general.fmt.gene.discovery": "(Discovery level {0})",
++      "ui.general.fmt.source_none": "Not recorded",
++      "ui.general.fmt.tactic_default": "Tactic",
++      "ui.general.fmt.aptitude_unset": "🔒 No aptitude data yet",
++      "ui.general.skills.primary_head": "Primary Skill",
++      "ui.general.skills.tactic_head": "Innate Tactics",
++      "ui.general.skills.tactic_empty": "• No innate tactics set",
++      "ui.general.skills.ult_head": "Defined Ultimates",
++      "ui.general.skills.ult_empty": "• This general has no exclusive ultimate",
++      "ui.general.skills.ult_lock_head": "Ultimate Unlock Conditions",
++      "ui.general.skills.ult_lock_empty": "• No ultimate slots waiting to unlock",
++      "ui.general.skills.primary_unbound": "No primary skill bound",
++      "ui.general.skills.note_with_ult": "{0} has {1} innate tactics set (slots {2}/{3}, by Intellect), {4} ultimate definitions and {5} rebirth unlock nodes. Ultimates open gradually from rebirth 1 to 5.",
++      "ui.general.skills.note_no_ult": "{0} has {1} innate tactics set (slots {2}/{3}, by Intellect), {4} ultimate definitions and {5} rebirth unlock nodes. This general still follows the regular tactic growth path.",
++      "ui.general.skills.ult_unlock_turn": "{0}: unlocks at rebirth {1}",
++      "ui.general.stats.rank_text": "Fine Talent",
++      "ui.general.bloodline.pick_insert": "Insert Spirit Card",
++      "ui.general.bloodline.pick_replace": "Replace Spirit Card",
++      "ui.general.crest.state.placeholder": "Crest Undetermined",
++      "ui.general.crest.state.rumored": "Rumored",
++      "ui.general.family.branch_hint_uid": "A family branch has formed; manage it in the Spirit Hall ({0}).",
++      "ui.general.family.branch_hint": "A family branch has formed; manage it in the Spirit Hall.",
++      "ui.general.family.entry": "View Family",
++      "ui.general.overview.crestGlyph.suffix": "{0} Crest",
++      "ui.roster.col.name": "Name",
++      "ui.roster.col.troop": "Best Troop",
++      "ui.roster.troop.chariot": "Chariot",
++      "ui.roster.retire.target": "Can retire: {0} (age {1})",
++      "ui.roster.retire.none": "No retirable generals in your roster (from age 65)",
++      "ui.roster.retire.busy": "Retiring…",
++      "ui.roster.retire.confirm": "Confirm Retirement",
++      "ui.roster.retire.start": "Retire to Instructor",
++      "ui.roster.retire.catalyst": "Catalyst: {0}",
++      "ui.roster.retire.catalyst_none": "Catalyst: none",
++      "ui.roster.retire.heir": "Heir: {0}",
++      "ui.roster.retire.heir_none": "Heir: none",
++      "ui.roster.retire.next": "Next"
++    },
++    "ja": {
++      "ui.general.fmt.unrevealed": "🔒 非公開",
++      "ui.general.fmt.unclassified": "🔒 未振り分け",
++      "ui.general.fmt.role_unjudged": "🔒 未判定",
++      "ui.general.fmt.role_type.str": "武力型",
++      "ui.general.fmt.role_type.int": "謀略型",
++      "ui.general.fmt.role_type.lea": "統率型",
++      "ui.general.fmt.faction.player": "プレイヤー",
++      "ui.general.fmt.faction.enemy": "敵方",
++      "ui.general.fmt.role.Combat": "戦闘武将",
++      "ui.general.fmt.role.Support": "支援武将",
++      "ui.general.fmt.role.Hybrid": "複合武将",
++      "ui.general.fmt.status.Active": "壮年",
++      "ui.general.fmt.status.Young": "未成年",
++      "ui.general.fmt.status.Retired": "隠居",
++      "ui.general.fmt.status.Injured": "重傷",
++      "ui.general.fmt.status.Mystery": "幼少期・未開蒙",
++      "ui.general.fmt.status.Unveiled": "開蒙済み",
++      "ui.general.fmt.terrain.plain": "平原",
++      "ui.general.fmt.terrain.river": "河川",
++      "ui.general.fmt.terrain.mountain": "山地",
++      "ui.general.fmt.terrain.fortress": "城塞",
++      "ui.general.fmt.terrain.desert": "砂漠",
++      "ui.general.fmt.terrain.forest": "林地",
++      "ui.general.fmt.terrain.water": "水域",
++      "ui.general.fmt.skill.zhang-fei-roar": "震吼（全体を1ターン気絶）",
++      "ui.general.fmt.skill.guan-yu-slash": "月牙刀斬（最適な直線を自動選択）",
++      "ui.general.fmt.skill.lu-bu-rampage": "天下無双（最適な扇形を自動選択）",
++      "ui.general.fmt.skill.cao-cao-tactics": "兵は詐を厭わず（前線を自動ロック）",
++      "ui.general.fmt.skill.zhao-yun-pierce": "龍胆・破軍（最適な列を自動貫通）",
++      "ui.general.fmt.skill.zhuge-liang-storm": "諸葛風暴（最大範囲を自動選択）",
++      "ui.general.fmt.skill.zhou-yu-inferno": "周瑜炎陣（敵のいるマスを自動で発火）",
++      "ui.general.fmt.skill.sun-quan-tide": "江潮列陣（中心周辺を自動で掃討）",
++      "ui.general.fmt.skill.liu-bei-rally": "仁徳の号令（全軍支援・固定）",
++      "ui.general.fmt.skill.diao-chan-charm": "閉月傾城（全敵を固定で制圧）",
++      "ui.general.fmt.skill.cao-zhi-verse": "七歩成章（最適な扇形を自動選択）",
++      "ui.general.fmt.skill.guo-jia-foresight": "鬼謀先機（最適な範囲を自動選択）",
++      "ui.general.fmt.skill.sima-yi-shadow": "司馬影策（全敵を固定で抑制）",
++      "ui.general.fmt.tactic_category.charge": "突撃",
++      "ui.general.fmt.tactic_category.formation": "陣形",
++      "ui.general.fmt.tactic_category.ranged": "遠隔",
++      "ui.general.fmt.tactic_category.scheme": "計略",
++      "ui.general.fmt.tactic_category.support": "支援",
++      "ui.general.fmt.tactic_category.ambush": "伏兵",
++      "ui.general.fmt.tactic_category.control": "制御",
++      "ui.general.fmt.tactic_category.duel": "一騎討ち",
++      "ui.general.fmt.tactic_category.passive": "受動",
++      "ui.general.fmt.slot_source.inborn": "天賦",
++      "ui.general.fmt.slot_source.bloodline": "血統",
++      "ui.general.fmt.slot_source.awakened": "覚醒",
++      "ui.general.fmt.slot_source.locked": "固定",
++      "ui.general.fmt.slot_source.template": "専用",
++      "ui.general.fmt.slot_source.talisman": "虎符",
++      "ui.general.fmt.slot_source.education": "育成",
++      "ui.general.fmt.slot_source.event": "イベント",
++      "ui.general.fmt.gene.unknown": "因子スロット {0}：🔒 不明な因子",
++      "ui.general.fmt.gene.slot": "因子スロット {0}：{1}",
++      "ui.general.fmt.gene.locked": "因子スロット {0}：🔒 {1}{2}",
++      "ui.general.fmt.gene.discovery": "（発見レベル {0}）",
++      "ui.general.fmt.source_none": "未記載",
++      "ui.general.fmt.tactic_default": "戦法",
++      "ui.general.fmt.aptitude_unset": "🔒 適性データ未作成",
++      "ui.general.skills.primary_head": "主戦技",
++      "ui.general.skills.tactic_head": "天賦戦法",
++      "ui.general.skills.tactic_empty": "• 天賦戦法は未設定",
++      "ui.general.skills.ult_head": "定義済みの奥義",
++      "ui.general.skills.ult_empty": "• この武将には専用の奥義がありません",
++      "ui.general.skills.ult_lock_head": "奥義の解放条件",
++      "ui.general.skills.ult_lock_empty": "• 解放待ちの奥義枠はありません",
++      "ui.general.skills.primary_unbound": "主戦技は未設定",
++      "ui.general.skills.note_with_ult": "{0}は天賦戦法を{1}件設定中（枠 {2}/{3}、知力による）、奥義の定義 {4} 件、転生解放ノード {5} 件。奥義は1〜5転で順次開放されます。",
++      "ui.general.skills.note_no_ult": "{0}は天賦戦法を{1}件設定中（枠 {2}/{3}、知力による）、奥義の定義 {4} 件、転生解放ノード {5} 件。この武将は通常の戦法成長ラインを進みます。",
++      "ui.general.skills.ult_unlock_turn": "{0}：転生{1}で解放",
++      "ui.general.stats.rank_text": "良才の美質",
++      "ui.general.bloodline.pick_insert": "英霊カードを挿入",
++      "ui.general.bloodline.pick_replace": "英霊カードを差し替え",
++      "ui.general.crest.state.placeholder": "命紋未定",
++      "ui.general.crest.state.rumored": "噂の浮上",
++      "ui.general.family.branch_hint_uid": "名家の分家が成立しました。英霊展示室で管理できます（{0}）。",
++      "ui.general.family.branch_hint": "名家の分家が成立しました。英霊展示室で管理できます。",
++      "ui.general.family.entry": "名家を見る",
++      "ui.general.overview.crestGlyph.suffix": "{0}の紋",
++      "ui.roster.col.name": "武将名",
++      "ui.roster.col.troop": "最強兵種",
++      "ui.roster.troop.chariot": "戦車",
++      "ui.roster.retire.target": "退役可能：{0}（{1}歳）",
++      "ui.roster.retire.none": "自軍の名簿に退役可能な武将はいません（65歳から）",
++      "ui.roster.retire.busy": "退役中…",
++      "ui.roster.retire.confirm": "退役を確定",
++      "ui.roster.retire.start": "退役して教官へ",
++      "ui.roster.retire.catalyst": "媒介：{0}",
++      "ui.roster.retire.catalyst_none": "媒介：なし",
++      "ui.roster.retire.heir": "継承先：{0}",
++      "ui.roster.retire.heir_none": "継承先：なし",
++      "ui.roster.retire.next": "次へ"
++    }
++  }
++}
+diff --git a/tests/HardcodedRoster1230a.test.ts b/tests/HardcodedRoster1230a.test.ts
+new file mode 100644
+index 0000000000..cbd8262b41
+--- /dev/null
++++ b/tests/HardcodedRoster1230a.test.ts
+@@ -0,0 +1,73 @@
++/**
++ * HardcodedRoster1230a.test.ts — 名冊與武將詳情寫死中文（PROG-hardcoded-roster-1230a）：申請檔與程式後備一致、佔位符對得上、譯文鍵與申請檔相同
++ */
++import { TestSuite, assert } from './TestRunner';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.join(__dirname, '..');
++const TASK = 'PROG-hardcoded-roster-1230a';
++const SOURCES = [
++  'assets/scripts/ui/components/general-detail/GeneralDetailFormatters.ts',
++  'assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts',
++  'assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts',
++  'assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts',
++  'assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts',
++  'assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts',
++  'assets/scripts/ui/components/GeneralDetailOverviewMapper.ts',
++  'assets/scripts/ui/components/GeneralListComposite.ts',
++];
++const LOCALES = ['zh-CN', 'en', 'ja'];
++
++function readJson(file: string): { requests?: Array<{ key: string; zhTW: string }>; translations?: Record<string, Record<string, string>> } {
++    return JSON.parse(fs.readFileSync(file, 'utf8'));
++}
++
++function placeholdersOf(text: string): string {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort().join(',');
++}
++
++export function createHardcodedRoster1230aSuite(): TestSuite {
++    const suite = new TestSuite('HardcodedRoster1230a (名冊與武將詳情寫死中文 PROG-hardcoded-roster-1230a)');
++    const req = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.json`));
++    const side = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.translations.json`));
++    const rows = req.requests ?? [];
++    const src = SOURCES.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8') as string).join('\n');
++
++    suite.test('申請檔中文與程式後備一致：每句原文都原樣寫在對應程式檔的後備字裡', () => {
++        assert.isTrue(rows.length > 0, '申請檔沒有任何列');
++        for (const r of rows) {
++            assert.isTrue(src.includes(`'${r.zhTW}'`), `${r.key} 的中文原文不在程式後備裡：${r.zhTW}`);
++        }
++    });
++
++    suite.test('每個鍵都有用到：鍵名或動態鍵前綴出現在程式裡', () => {
++        for (const r of rows) {
++            const prefix = r.key.slice(0, r.key.lastIndexOf('.') + 1);
++            assert.isTrue(src.includes(r.key) || src.includes(prefix), `程式裡找不到 ${r.key}`);
++        }
++    });
++
++    suite.test('佔位符對得上：中文與三語的 {0}{1}… 集合相同', () => {
++        for (const r of rows) {
++            const want = placeholdersOf(r.zhTW);
++            for (const l of LOCALES) {
++                const text = side.translations?.[l]?.[r.key] ?? '';
++                assert.equals(want, placeholdersOf(text), `${r.key} ${l} 佔位符不同：${text}`);
++            }
++        }
++    });
++
++    suite.test('譯文檔與申請檔同鍵：三語各一份、不多不少', () => {
++        const keys = rows.map((r) => r.key).sort().join('|');
++        for (const l of LOCALES) {
++            const got = Object.keys(side.translations?.[l] ?? {}).sort().join('|');
++            assert.equals(keys, got, `${l} 的鍵與申請檔不同`);
++        }
++    });
++
++    return suite;
++}

@@ -1,0 +1,451 @@
+diff --git a/assets/scripts/ui/core/ClanShrineController.ts b/assets/scripts/ui/core/ClanShrineController.ts
+index ac12a90347..d332c02576 100644
+--- a/assets/scripts/ui/core/ClanShrineController.ts
++++ b/assets/scripts/ui/core/ClanShrineController.ts
+@@ -12,6 +12,13 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { CLAN_PRESTIGE_TIER_NAMES } from '../../core/systems/GenerationalLegacy';
+ import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
+ import { clanShrineView, type ClanShrineView } from './ClanShrineView';
++import { services } from '../../core/managers/ServiceLoader';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
++
++/** 取翻譯；服務未就緒或缺鍵時用繁中原文（插入 {0} 參數）。 */
++const liveZhTr: ZhTr = (key, zhTW, ...args) => {
++    try { return services().i18n.tr(key, zhTW, ...args); } catch { return zhOnly(key, zhTW, ...args); }
++};
+ import { childTalkView, CHILD_NEXT_BUTTON_ID, CHILD_TALK_BUTTON_ID, clampChildIndex, type ChildTalkTranslate } from './ChildTalkView';
+ import { infantPatReplyLine } from '../../core/systems/BloodlineInfantCare';
+ import { prenatalBlessingDoneLine } from '../../core/systems/MarriagePrenatalBlessing';
+@@ -95,7 +102,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
+             tier: this._deps.tier(),
+             canClaim: this._deps.canClaim(this._deps.now()),
+             offeringPills: this._deps.offeringPills,
+-        });
++        }, liveZhTr);
+         const child = this._deps.child;
+         if (!child) {
+             this._deps.apply(this._host, base);
+@@ -193,7 +200,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
+     /** 領今天的供奉；不符資格時只提示 */
+     public async claim(): Promise<number> {
+         const got = await this._deps.claim(this._deps.now());
+-        this._deps.toast(got > 0 ? `祠堂供奉：獲得補元散 ×${got}` : '今天沒有可領的祠堂供奉');
++        this._deps.toast(got > 0 ? liveZhTr('ui.shrine.toast.claimed', '祠堂供奉：獲得補元散 ×{0}', String(got)) : liveZhTr('ui.shrine.toast.none', '今天沒有可領的祠堂供奉'));
+         this.refresh();
+         return got;
+     }
+@@ -202,7 +209,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
+     public onPrestigeChanged(payload: { tier: number; tierUp: boolean }): void {
+         if (payload.tierUp) {
+             const name = CLAN_PRESTIGE_TIER_NAMES[Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, payload.tier)) - 1];
+-            this._deps.toast(`祠堂升階：Lv.${payload.tier}「${name}」`);
++            this._deps.toast(liveZhTr('ui.shrine.toast.tier_up', '祠堂升階：Lv.{0}「{1}」', String(payload.tier), liveZhTr(`ui.shrine.tier.${Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, payload.tier))}`, name)));
+         }
+         if (this._host?.node.active) this.refresh();
+     }
+diff --git a/assets/scripts/ui/core/ClanShrineView.ts b/assets/scripts/ui/core/ClanShrineView.ts
+index 9601e97630..dc545e86eb 100644
+--- a/assets/scripts/ui/core/ClanShrineView.ts
++++ b/assets/scripts/ui/core/ClanShrineView.ts
+@@ -7,6 +7,7 @@
+  */
+ import { CLAN_PRESTIGE_THRESHOLDS, CLAN_PRESTIGE_TIER_NAMES } from '../../core/systems/GenerationalLegacy';
+ import { clanPrestigeBenefitOf } from '../../core/systems/MvpLoopController';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export interface ClanShrineViewInput {
+     prestige: number;
+@@ -27,39 +28,42 @@ export interface ClanShrineView {
+ 
+ export const CLAN_SHRINE_CLAIM_BUTTON_ID = 'btnClaimShrine';
+ 
+-function tierNameOf(tier: number): string {
++/** 階層稱號（鍵 ui.shrine.tier.1～5；缺鍵時用核心表的繁中） */
++function tierNameOf(tier: number, tr: ZhTr): string {
+     const i = Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, Math.floor(tier))) - 1;
+-    return CLAN_PRESTIGE_TIER_NAMES[i];
++    return tr(`ui.shrine.tier.${i + 1}`, CLAN_PRESTIGE_TIER_NAMES[i]);
+ }
+ 
+ /** 該階福祉逐項說明；高階含低階的起點與精力上限，沒有加成的階回「尚無福祉」 */
+-export function clanShrineBenefitLines(tier: number): string[] {
++export function clanShrineBenefitLines(tier: number, tr: ZhTr = zhOnly): string[] {
+     const b = clanPrestigeBenefitOf(tier);
+     const lines: string[] = [];
+-    if (b.statBonusPct > 0) lines.push(`子嗣五維 +${b.statBonusPct}%`);
+-    if (b.startRank > 0) lines.push(`子嗣起始將階 ${b.startRank}`);
+-    if (b.academyVitalityMax !== null) lines.push(`學府精力上限 ${b.academyVitalityMax}`);
+-    if (b.guaranteedPurpleFactor) lines.push('子嗣保證紫因子');
+-    if (b.extraMentorSlot) lines.push('教官欄位 +1');
+-    if (b.dailyShrinePill) lines.push('每日祠堂供奉');
+-    return lines.length > 0 ? lines : ['尚無福祉'];
++    if (b.statBonusPct > 0) lines.push(tr('ui.shrine.benefit.stat_bonus', '子嗣五維 +{0}%', String(b.statBonusPct)));
++    if (b.startRank > 0) lines.push(tr('ui.shrine.benefit.start_rank', '子嗣起始將階 {0}', String(b.startRank)));
++    if (b.academyVitalityMax !== null) lines.push(tr('ui.shrine.benefit.vitality_max', '學府精力上限 {0}', String(b.academyVitalityMax)));
++    if (b.guaranteedPurpleFactor) lines.push(tr('ui.shrine.benefit.purple_factor', '子嗣保證紫因子'));
++    if (b.extraMentorSlot) lines.push(tr('ui.shrine.benefit.mentor_slot', '教官欄位 +1'));
++    if (b.dailyShrinePill) lines.push(tr('ui.shrine.benefit.daily_pill', '每日祠堂供奉'));
++    return lines.length > 0 ? lines : [tr('ui.shrine.benefit.none', '尚無福祉')];
+ }
+ 
+-export function clanShrineView(input: Readonly<ClanShrineViewInput>): ClanShrineView {
++export function clanShrineView(input: Readonly<ClanShrineViewInput>, tr: ZhTr = zhOnly): ClanShrineView {
+     const prestige = Number.isFinite(input.prestige) ? Math.max(0, Math.floor(input.prestige)) : 0;
+     const tier = Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, Math.floor(input.tier)));
+     const next = CLAN_PRESTIGE_THRESHOLDS[tier];
+     const benefit = clanPrestigeBenefitOf(tier);
+     const claimLabel = input.canClaim
+-        ? `領取供奉（補元散 ×${input.offeringPills}）`
+-        : benefit.dailyShrinePill ? '今日供奉已領取' : '聲望達 Lv.5 解鎖每日供奉';
++        ? tr('ui.shrine.claim.ready', '領取供奉（補元散 ×{0}）', String(input.offeringPills))
++        : benefit.dailyShrinePill ? tr('ui.shrine.claim.done', '今日供奉已領取') : tr('ui.shrine.claim.locked', '聲望達 Lv.5 解鎖每日供奉');
+     return {
+         texts: {
+-            shrineTitle: '祠堂',
+-            shrinePrestige: `家族聲望 ${prestige}`,
+-            shrineTier: `Lv.${tier}　${tierNameOf(tier)}`,
+-            shrineProgress: next === undefined ? '已達最高階' : `距 Lv.${tier + 1}「${tierNameOf(tier + 1)}」還差 ${Math.max(0, next - prestige)}`,
+-            shrineBenefits: `目前福祉\n${clanShrineBenefitLines(tier).join('、')}`,
++            shrineTitle: tr('ui.hub.nurture.shrine', '祠堂'),
++            shrinePrestige: tr('ui.shrine.prestige', '家族聲望 {0}', String(prestige)),
++            shrineTier: tr('ui.shrine.tier_line', 'Lv.{0}　{1}', String(tier), tierNameOf(tier, tr)),
++            shrineProgress: next === undefined
++                ? tr('ui.shrine.progress.max', '已達最高階')
++                : tr('ui.shrine.progress.next', '距 Lv.{0}「{1}」還差 {2}', String(tier + 1), tierNameOf(tier + 1, tr), String(Math.max(0, next - prestige))),
++            shrineBenefits: `${tr('ui.shrine.benefit.head', '目前福祉')}\n${clanShrineBenefitLines(tier, tr).join(tr('battle.log.list_sep', '、'))}`,
+             shrineClaimLabel: claimLabel,
+         },
+         actives: {},
+diff --git a/i18n-requests/PROG-hardcoded-shrine-1230a.json b/i18n-requests/PROG-hardcoded-shrine-1230a.json
+new file mode 100644
+index 0000000000..dfa5df68df
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-shrine-1230a.json
+@@ -0,0 +1,166 @@
++{
++  "task": "PROG-hardcoded-shrine-1230a",
++  "requests": [
++    {
++      "key": "ui.shrine.tier.1",
++      "zhTW": "鄉野寒門",
++      "screen": "clan_shrine",
++      "maxWidth": 13.0,
++      "note": "祠堂聲望第 1 階稱號。"
++    },
++    {
++      "key": "ui.shrine.tier.2",
++      "zhTW": "鄉梓郡望",
++      "screen": "clan_shrine",
++      "maxWidth": 13.0,
++      "note": "祠堂聲望第 2 階稱號。"
++    },
++    {
++      "key": "ui.shrine.tier.3",
++      "zhTW": "州郡望族",
++      "screen": "clan_shrine",
++      "maxWidth": 14.0,
++      "note": "祠堂聲望第 3 階稱號。"
++    },
++    {
++      "key": "ui.shrine.tier.4",
++      "zhTW": "名門世家",
++      "screen": "clan_shrine",
++      "maxWidth": 12.0,
++      "note": "祠堂聲望第 4 階稱號。"
++    },
++    {
++      "key": "ui.shrine.tier.5",
++      "zhTW": "百年門閥",
++      "screen": "clan_shrine",
++      "maxWidth": 12.0,
++      "note": "祠堂聲望第 5 階稱號。"
++    },
++    {
++      "key": "ui.shrine.claim.ready",
++      "zhTW": "領取供奉（補元散 ×{0}）",
++      "screen": "clan_shrine",
++      "maxWidth": 22.0,
++      "note": "供奉按鈕（今天可領）；{0}＝可領的補元散數量。"
++    },
++    {
++      "key": "ui.shrine.claim.done",
++      "zhTW": "今日供奉已領取",
++      "screen": "clan_shrine",
++      "maxWidth": 14.0,
++      "note": "供奉按鈕（今天已領）。"
++    },
++    {
++      "key": "ui.shrine.claim.locked",
++      "zhTW": "聲望達 Lv.5 解鎖每日供奉",
++      "screen": "clan_shrine",
++      "maxWidth": 25.0,
++      "note": "供奉按鈕（尚未達 Lv.5）。"
++    },
++    {
++      "key": "ui.shrine.prestige",
++      "zhTW": "家族聲望 {0}",
++      "screen": "clan_shrine",
++      "maxWidth": 11.0,
++      "note": "家族聲望數值；{0}＝聲望值。"
++    },
++    {
++      "key": "ui.shrine.tier_line",
++      "zhTW": "Lv.{0}　{1}",
++      "screen": "clan_shrine",
++      "maxWidth": 7.0,
++      "note": "目前階層行；{0}＝階數，{1}＝稱號（中間為全形空格）。"
++    },
++    {
++      "key": "ui.shrine.progress.max",
++      "zhTW": "已達最高階",
++      "screen": "clan_shrine",
++      "maxWidth": 12.0,
++      "note": "已達最高階時的進度字。"
++    },
++    {
++      "key": "ui.shrine.progress.next",
++      "zhTW": "距 Lv.{0}「{1}」還差 {2}",
++      "screen": "clan_shrine",
++      "maxWidth": 13.0,
++      "note": "距下一階還差多少聲望；{0}＝下一階數，{1}＝下一階稱號，{2}＝差額。"
++    },
++    {
++      "key": "ui.shrine.benefit.head",
++      "zhTW": "目前福祉",
++      "screen": "clan_shrine",
++      "maxWidth": 10.0,
++      "note": "福祉清單的標題。"
++    },
++    {
++      "key": "ui.shrine.benefit.stat_bonus",
++      "zhTW": "子嗣五維 +{0}%",
++      "screen": "clan_shrine",
++      "maxWidth": 10.0,
++      "note": "福祉：子嗣五維加成；{0}＝百分比。"
++    },
++    {
++      "key": "ui.shrine.benefit.start_rank",
++      "zhTW": "子嗣起始將階 {0}",
++      "screen": "clan_shrine",
++      "maxWidth": 13.0,
++      "note": "福祉：子嗣起始將階；{0}＝將階。"
++    },
++    {
++      "key": "ui.shrine.benefit.vitality_max",
++      "zhTW": "學府精力上限 {0}",
++      "screen": "clan_shrine",
++      "maxWidth": 14.0,
++      "note": "福祉：學府精力上限；{0}＝上限值。"
++    },
++    {
++      "key": "ui.shrine.benefit.purple_factor",
++      "zhTW": "子嗣保證紫因子",
++      "screen": "clan_shrine",
++      "maxWidth": 19.0,
++      "note": "福祉：子嗣保證紫因子。"
++    },
++    {
++      "key": "ui.shrine.benefit.mentor_slot",
++      "zhTW": "教官欄位 +1",
++      "screen": "clan_shrine",
++      "maxWidth": 11.0,
++      "note": "福祉：教官欄位加一。"
++    },
++    {
++      "key": "ui.shrine.benefit.daily_pill",
++      "zhTW": "每日祠堂供奉",
++      "screen": "clan_shrine",
++      "maxWidth": 13.0,
++      "note": "福祉：每日祠堂供奉。"
++    },
++    {
++      "key": "ui.shrine.benefit.none",
++      "zhTW": "尚無福祉",
++      "screen": "clan_shrine",
++      "maxWidth": 12.0,
++      "note": "該階沒有任何福祉時的一行。"
++    },
++    {
++      "key": "ui.shrine.toast.claimed",
++      "zhTW": "祠堂供奉：獲得補元散 ×{0}",
++      "screen": "clan_shrine",
++      "maxWidth": 26.0,
++      "note": "領取供奉後的提示；{0}＝實際獲得數量。"
++    },
++    {
++      "key": "ui.shrine.toast.none",
++      "zhTW": "今天沒有可領的祠堂供奉",
++      "screen": "clan_shrine",
++      "maxWidth": 20.0,
++      "note": "今天沒有供奉可領時的提示。"
++    },
++    {
++      "key": "ui.shrine.toast.tier_up",
++      "zhTW": "祠堂升階：Lv.{0}「{1}」",
++      "screen": "clan_shrine",
++      "maxWidth": 15.0,
++      "note": "聲望升階的提示；{0}＝新階數，{1}＝新稱號。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-shrine-1230a.translations.json b/i18n-requests/PROG-hardcoded-shrine-1230a.translations.json
+new file mode 100644
+index 0000000000..5843de73d2
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-shrine-1230a.translations.json
+@@ -0,0 +1,81 @@
++{
++  "task": "PROG-hardcoded-shrine-1230a",
++  "note": "Translator-ready zh-CN/en/ja texts for PROG-hardcoded-shrine-1230a.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.shrine.tier.1": "乡野寒门",
++      "ui.shrine.tier.2": "乡梓郡望",
++      "ui.shrine.tier.3": "州郡望族",
++      "ui.shrine.tier.4": "名门世家",
++      "ui.shrine.tier.5": "百年门阀",
++      "ui.shrine.claim.ready": "领取供奉（补元散 ×{0}）",
++      "ui.shrine.claim.done": "今日供奉已领取",
++      "ui.shrine.claim.locked": "声望达 Lv.5 解锁每日供奉",
++      "ui.shrine.prestige": "家族声望 {0}",
++      "ui.shrine.tier_line": "Lv.{0}　{1}",
++      "ui.shrine.progress.max": "已达最高阶",
++      "ui.shrine.progress.next": "距 Lv.{0}「{1}」还差 {2}",
++      "ui.shrine.benefit.head": "目前福祉",
++      "ui.shrine.benefit.stat_bonus": "子嗣五维 +{0}%",
++      "ui.shrine.benefit.start_rank": "子嗣起始将阶 {0}",
++      "ui.shrine.benefit.vitality_max": "学府精力上限 {0}",
++      "ui.shrine.benefit.purple_factor": "子嗣保证紫因子",
++      "ui.shrine.benefit.mentor_slot": "教官栏位 +1",
++      "ui.shrine.benefit.daily_pill": "每日祠堂供奉",
++      "ui.shrine.benefit.none": "尚无福祉",
++      "ui.shrine.toast.claimed": "祠堂供奉：获得补元散 ×{0}",
++      "ui.shrine.toast.none": "今天没有可领的祠堂供奉",
++      "ui.shrine.toast.tier_up": "祠堂升阶：Lv.{0}「{1}」"
++    },
++    "en": {
++      "ui.shrine.tier.1": "Humble Commoner Family",
++      "ui.shrine.tier.2": "Local Prominent Family",
++      "ui.shrine.tier.3": "Provincial Noble Family",
++      "ui.shrine.tier.4": "Renowned Noble House",
++      "ui.shrine.tier.5": "Century-Old Dynasty",
++      "ui.shrine.claim.ready": "Claim Offering (Restorative Powder ×{0})",
++      "ui.shrine.claim.done": "Today's offering claimed",
++      "ui.shrine.claim.locked": "Reach Prestige Lv.5 to unlock daily offerings",
++      "ui.shrine.prestige": "Family Prestige {0}",
++      "ui.shrine.tier_line": "Lv.{0}  {1}",
++      "ui.shrine.progress.max": "Highest tier reached",
++      "ui.shrine.progress.next": "{2} more to Lv.{0} \"{1}\"",
++      "ui.shrine.benefit.head": "Current Benefits",
++      "ui.shrine.benefit.stat_bonus": "Heir stats +{0}%",
++      "ui.shrine.benefit.start_rank": "Heir starting rank {0}",
++      "ui.shrine.benefit.vitality_max": "Academy vitality cap {0}",
++      "ui.shrine.benefit.purple_factor": "Heirs are guaranteed a purple gene",
++      "ui.shrine.benefit.mentor_slot": "+1 instructor slot",
++      "ui.shrine.benefit.daily_pill": "Daily shrine offering",
++      "ui.shrine.benefit.none": "No benefits yet",
++      "ui.shrine.toast.claimed": "Shrine offering: received Restorative Powder ×{0}",
++      "ui.shrine.toast.none": "No shrine offering to claim today",
++      "ui.shrine.toast.tier_up": "Shrine rank up: Lv.{0} \"{1}\""
++    },
++    "ja": {
++      "ui.shrine.tier.1": "郷里の寒門",
++      "ui.shrine.tier.2": "郷里の郡望",
++      "ui.shrine.tier.3": "州郡の望族",
++      "ui.shrine.tier.4": "名門の世家",
++      "ui.shrine.tier.5": "百年の門閥",
++      "ui.shrine.claim.ready": "供物を受け取る（補元散 ×{0}）",
++      "ui.shrine.claim.done": "本日の供物は受け取り済み",
++      "ui.shrine.claim.locked": "名声 Lv.5 で毎日の供物が解放",
++      "ui.shrine.prestige": "家の名声 {0}",
++      "ui.shrine.tier_line": "Lv.{0}　{1}",
++      "ui.shrine.progress.max": "最高位に到達",
++      "ui.shrine.progress.next": "Lv.{0}「{1}」まであと {2}",
++      "ui.shrine.benefit.head": "現在の恩恵",
++      "ui.shrine.benefit.stat_bonus": "後嗣の五能 +{0}%",
++      "ui.shrine.benefit.start_rank": "後嗣の初期将階 {0}",
++      "ui.shrine.benefit.vitality_max": "学府の精力上限 {0}",
++      "ui.shrine.benefit.purple_factor": "後嗣は紫の因子を確定で得る",
++      "ui.shrine.benefit.mentor_slot": "教官枠 +1",
++      "ui.shrine.benefit.daily_pill": "毎日の祠堂の供物",
++      "ui.shrine.benefit.none": "まだ恩恵はありません",
++      "ui.shrine.toast.claimed": "祠堂の供物：補元散 ×{0} を獲得",
++      "ui.shrine.toast.none": "本日受け取れる祠堂の供物はありません",
++      "ui.shrine.toast.tier_up": "祠堂が昇格：Lv.{0}「{1}」"
++    }
++  }
++}
+diff --git a/tests/HardcodedShrine1230a.test.ts b/tests/HardcodedShrine1230a.test.ts
+new file mode 100644
+index 0000000000..58060a75ca
+--- /dev/null
++++ b/tests/HardcodedShrine1230a.test.ts
+@@ -0,0 +1,68 @@
++/**
++ * HardcodedShrine1230a.test.ts — 宗祠寫死中文（PROG-hardcoded-shrine-1230a）：申請檔與程式後備一致、佔位符對得上、譯文鍵與申請檔相同
++ */
++import { TestSuite, assert } from './TestRunner';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.join(__dirname, '..');
++const TASK = 'PROG-hardcoded-shrine-1230a';
++const SOURCES = [
++  'assets/scripts/ui/core/ClanShrineView.ts',
++  'assets/scripts/ui/core/ClanShrineController.ts',
++  'assets/scripts/core/systems/GenerationalLegacy.ts',
++];
++const LOCALES = ['zh-CN', 'en', 'ja'];
++
++function readJson(file: string): { requests?: Array<{ key: string; zhTW: string }>; translations?: Record<string, Record<string, string>> } {
++    return JSON.parse(fs.readFileSync(file, 'utf8'));
++}
++
++function placeholdersOf(text: string): string {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort().join(',');
++}
++
++export function createHardcodedShrine1230aSuite(): TestSuite {
++    const suite = new TestSuite('HardcodedShrine1230a (宗祠寫死中文 PROG-hardcoded-shrine-1230a)');
++    const req = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.json`));
++    const side = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.translations.json`));
++    const rows = req.requests ?? [];
++    const src = SOURCES.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8') as string).join('\n');
++
++    suite.test('申請檔中文與程式後備一致：每句原文都原樣寫在對應程式檔的後備字裡', () => {
++        assert.isTrue(rows.length > 0, '申請檔沒有任何列');
++        for (const r of rows) {
++            assert.isTrue(src.includes(`'${r.zhTW}'`), `${r.key} 的中文原文不在程式後備裡：${r.zhTW}`);
++        }
++    });
++
++    suite.test('每個鍵都有用到：鍵名或動態鍵前綴出現在程式裡', () => {
++        for (const r of rows) {
++            const prefix = r.key.slice(0, r.key.lastIndexOf('.') + 1);
++            assert.isTrue(src.includes(r.key) || src.includes(prefix), `程式裡找不到 ${r.key}`);
++        }
++    });
++
++    suite.test('佔位符對得上：中文與三語的 {0}{1}… 集合相同', () => {
++        for (const r of rows) {
++            const want = placeholdersOf(r.zhTW);
++            for (const l of LOCALES) {
++                const text = side.translations?.[l]?.[r.key] ?? '';
++                assert.equals(want, placeholdersOf(text), `${r.key} ${l} 佔位符不同：${text}`);
++            }
++        }
++    });
++
++    suite.test('譯文檔與申請檔同鍵：三語各一份、不多不少', () => {
++        const keys = rows.map((r) => r.key).sort().join('|');
++        for (const l of LOCALES) {
++            const got = Object.keys(side.translations?.[l] ?? {}).sort().join('|');
++            assert.equals(keys, got, `${l} 的鍵與申請檔不同`);
++        }
++    });
++
++    return suite;
++}

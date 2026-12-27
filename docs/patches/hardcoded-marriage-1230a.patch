@@ -1,0 +1,420 @@
+diff --git a/assets/scripts/core/systems/MarriageProposal.ts b/assets/scripts/core/systems/MarriageProposal.ts
+index 248116df97..fb58d8cc75 100644
+--- a/assets/scripts/core/systems/MarriageProposal.ts
++++ b/assets/scripts/core/systems/MarriageProposal.ts
+@@ -14,6 +14,7 @@ import type { ClanTier } from './ClanTier';
+ import { getClanLineageRules } from './ClanTradition';
+ import { allianceGiftBonus, isCenturyAlliance, lifetimeQualifiedOf, type FamilySynergyLedger } from './FamilySynergy';
+ import { matchRumorLine, sameSurnameNote } from './MatchRumor';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ import { isYuedanCandidate } from './YuedanReview';
+ 
+ const HEIRLOOM_MAX_LEVEL = 2;
+@@ -179,28 +180,30 @@ export function buildSuitorGeneral(proposal: MarriageProposal): GeneralConfig {
+ }
+ 
+ /** showAlliance：世交字樣 G3 起才解鎖（總綱 M_stage 表），預設顯示 */
+-export function marriageProposalLine(proposal: MarriageProposal, showAlliance = true): string {
+-    return `${showAlliance && proposal.centuryAlliance ? '百年世交' : ''}${proposal.family}氏遣媒人攜重禮上門，願以${proposal.suitor.name}與${proposal.targetName}結親。`;
++export function marriageProposalLine(proposal: MarriageProposal, showAlliance = true, tr: ZhTr = zhOnly): string {
++    const alliance = showAlliance && proposal.centuryAlliance ? tr('ui.marriage.line.century_alliance', '百年世交') : '';
++    return tr('ui.marriage.line.proposal', '{0}{1}氏遣媒人攜重禮上門，願以{2}與{3}結親。', alliance, proposal.family, proposal.suitor.name, proposal.targetName);
+ }
+ 
+-export function marriageGiftLine(proposal: MarriageProposal, showAlliance = true, showClanBonus = false): string {
++export function marriageGiftLine(proposal: MarriageProposal, showAlliance = true, showClanBonus = false, tr: ZhTr = zhOnly): string {
+     const alliance = proposal.allianceBonusGold ?? 0;
+     const clanBonus = proposal.giftGold - alliance - PROFILE_BY_TIER[2].giftGold;
+-    const allianceNote = showAlliance && alliance ? `（世交加禮 +${alliance}）` : '';
+-    const clanNote = showClanBonus && clanBonus > 0 ? `（高門加成 +${clanBonus}）` : '';
+-    return `聘禮：黃金 ${proposal.giftGold}${allianceNote}${clanNote}`;
++    const allianceNote = showAlliance && alliance ? tr('ui.marriage.gift.alliance_note', '（世交加禮 +{0}）', String(alliance)) : '';
++    const clanNote = showClanBonus && clanBonus > 0 ? tr('ui.marriage.gift.clan_note', '（高門加成 +{0}）', String(clanBonus)) : '';
++    return tr('ui.marriage.gift.line', '聘禮：黃金 {0}{1}{2}', String(proposal.giftGold), allianceNote, clanNote);
+ }
+ 
+ /** 只用鄉評公開的資訊（G4 §F-2 Layer 1） */
+-export function marriageSuitorLine(proposal: MarriageProposal): string {
++export function marriageSuitorLine(proposal: MarriageProposal, tr: ZhTr = zhOnly): string {
+     const { suitor, targetName } = proposal;
+     const surname = sameSurnameNote(suitor.name, targetName);
+-    return [`${suitor.name}，${suitor.age} 歲`, matchRumorLine(suitor), ...(surname ? [surname] : [])].join('｜');
++    return [tr('ui.marriage.suitor.brief', '{0}，{1} 歲', suitor.name, String(suitor.age)), matchRumorLine(suitor), ...(surname ? [surname] : [])].join('｜');
+ }
+ 
+ /** 女方嫁入、男方入贅 */
+-export function marriageAcceptLabel(proposal: MarriageProposal): string {
+-    return `應允：${proposal.suitor.name}${proposal.suitor.gender === '女' ? '嫁入' : '入贅'}我門`;
++export function marriageAcceptLabel(proposal: MarriageProposal, tr: ZhTr = zhOnly): string {
++    const how = proposal.suitor.gender === '女' ? tr('ui.marriage.accept.marry_in', '嫁入') : tr('ui.marriage.accept.live_in', '入贅');
++    return tr('ui.marriage.accept.label', '應允：{0}{1}我門', proposal.suitor.name, how);
+ }
+ 
+ const isStat = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+diff --git a/assets/scripts/ui/core/MarriageProposalPopupController.ts b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+index 1bcfa997cb..847694a276 100644
+--- a/assets/scripts/ui/core/MarriageProposalPopupController.ts
++++ b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+@@ -13,6 +13,7 @@ import { ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
+ import { RUMOR_STAT_KEYS, rumorRouteName, nextRumorStat, type RumorStatKey } from '../../core/systems/MatchRumor';
+ import { marriageAcceptLabel, marriageGiftLine, marriageProposalLine, marriageSuitorLine, type MarriageProposal } from '../../core/systems/MarriageProposal';
+ import { STAT_PROBE_COST, statProbeLine } from '../../core/systems/PedigreeProbe';
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ 
+ export interface MarriageProposalPopupView {
+     texts: Record<string, string>;
+@@ -69,12 +70,17 @@ export class MarriageProposalPopupController {
+         const result = await this._deps.session.respondMarriageProposal(accept, this._deps.grantGold);
+         if (result.ok) {
+             this._notice = accept
+-                ? `${proposal.suitor.name} 入我門下，收下聘禮黃金 ${proposal.giftGold}。`
+-                : `已婉拒${proposal.family}氏的提親。`;
++                ? this._t('ui.marriage.notice.accept', '{0} 入我門下，收下聘禮黃金 {1}。', proposal.suitor.name, String(proposal.giftGold))
++                : this._t('ui.marriage.notice.decline', '已婉拒{0}氏的提親。', proposal.family);
+         }
+         return result.ok;
+     }
+ 
++    /** 文字取翻譯（translate 沒給就用繁中原文），參數依 {0}{1} 代入 */
++    private _t(key: string, zhTW: string, ...args: string[]): string {
++        return zhOnly(key, this._deps.translate?.(key, zhTW) ?? zhTW, ...args);
++    }
++
+     cycleProbeStat(): void {
+         this._probeStat = nextRumorStat(this._probeStat);
+     }
+@@ -106,20 +112,21 @@ export class MarriageProposalPopupController {
+             : full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
+         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
+         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
++        const tr: ZhTr = (key, zhTW, ...args) => this._t(key, zhTW, ...args);
+         return {
+             texts: {
+-                mpTitle: '名門求親',
+-                closeMpLabel: proposal ? '稍後' : '關閉',
+-                mpEmptyHint: '目前沒有上門提親的名門。',
+-                mpLine: proposal ? marriageProposalLine(proposal, showAlliance) : '',
+-                mpSuitor: proposal ? marriageSuitorLine(proposal) : '',
+-                mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage)) : '',
++                mpTitle: this._t('ui.marriage.mp.title', '名門求親'),
++                closeMpLabel: proposal ? this._t('ui.marriage.mp.later', '稍後') : this._t('ui.close', '關閉'),
++                mpEmptyHint: this._t('ui.marriage.mp.empty', '目前沒有上門提親的名門。'),
++                mpLine: proposal ? marriageProposalLine(proposal, showAlliance, tr) : '',
++                mpSuitor: proposal ? marriageSuitorLine(proposal, tr) : '',
++                mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage), tr) : '',
+                 mpNotice: this._notice || fullNotice,
+-                acceptMpLabel: proposal ? marriageAcceptLabel(proposal) : '應允',
+-                declineMpLabel: '婉拒',
+-                cycleMpStatLabel: `細查維度：${rumorRouteName(stat)}`,
+-                probeMpStatLabel: probed ? '已細查' : `細查（${STAT_PROBE_COST} 券）`,
+-                mpStatLine: proposal ? `${statProbeLine(stat, { name: proposal.suitor.name, stats: proposal.suitor, probed })}｜求籤令 ×${tokens}` : '',
++                acceptMpLabel: proposal ? marriageAcceptLabel(proposal, tr) : this._t('ui.marriage.mp.accept', '應允'),
++                declineMpLabel: this._t('ui.marriage.mp.decline', '婉拒'),
++                cycleMpStatLabel: this._t('ui.marriage.mp.probe_route', '細查維度：{0}', rumorRouteName(stat)),
++                probeMpStatLabel: probed ? this._t('ui.marriage.mp.probed', '已細查') : this._t('ui.marriage.mp.probe', '細查（{0} 券）', String(STAT_PROBE_COST)),
++                mpStatLine: proposal ? `${statProbeLine(stat, { name: proposal.suitor.name, stats: proposal.suitor, probed })}${this._t('ui.marriage.mp.stat_tail', '｜求籤令 ×{0}', String(tokens))}` : '',
+             },
+             actives: {
+                 mpPanel: proposal !== null,
+diff --git a/i18n-requests/PROG-hardcoded-marriage-1230a.json b/i18n-requests/PROG-hardcoded-marriage-1230a.json
+new file mode 100644
+index 0000000000..067def0b3b
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-marriage-1230a.json
+@@ -0,0 +1,145 @@
++{
++  "task": "PROG-hardcoded-marriage-1230a",
++  "requests": [
++    {
++      "key": "ui.marriage.line.century_alliance",
++      "zhTW": "百年世交",
++      "screen": "marriage_proposal",
++      "maxWidth": 12.0,
++      "note": "提親信上的世交字樣（G3 起才顯示）。"
++    },
++    {
++      "key": "ui.marriage.line.proposal",
++      "zhTW": "{0}{1}氏遣媒人攜重禮上門，願以{2}與{3}結親。",
++      "screen": "marriage_proposal",
++      "maxWidth": 39.0,
++      "note": "提親主句；{0}＝世交字樣（可能為空），{1}＝提親家族，{2}＝求親者名，{3}＝我方武將名。"
++    },
++    {
++      "key": "ui.marriage.gift.alliance_note",
++      "zhTW": "（世交加禮 +{0}）",
++      "screen": "marriage_proposal",
++      "maxWidth": 12.0,
++      "note": "聘禮行的世交加禮；{0}＝加禮金額。"
++    },
++    {
++      "key": "ui.marriage.gift.clan_note",
++      "zhTW": "（高門加成 +{0}）",
++      "screen": "marriage_proposal",
++      "maxWidth": 14.0,
++      "note": "聘禮行的高門加成；{0}＝加成金額。"
++    },
++    {
++      "key": "ui.marriage.gift.line",
++      "zhTW": "聘禮：黃金 {0}{1}{2}",
++      "screen": "marriage_proposal",
++      "maxWidth": 14.0,
++      "note": "聘禮行；{0}＝聘禮黃金，{1}＝世交加禮（可能為空），{2}＝高門加成（可能為空）。"
++    },
++    {
++      "key": "ui.marriage.suitor.brief",
++      "zhTW": "{0}，{1} 歲",
++      "screen": "marriage_proposal",
++      "maxWidth": 7.0,
++      "note": "求親者一行（鄉評公開資訊）；{0}＝名字，{1}＝年齡。"
++    },
++    {
++      "key": "ui.marriage.accept.marry_in",
++      "zhTW": "嫁入",
++      "screen": "marriage_proposal",
++      "maxWidth": 6.0,
++      "note": "應允鈕句中：女方嫁入（填入下面的句子）。"
++    },
++    {
++      "key": "ui.marriage.accept.live_in",
++      "zhTW": "入贅",
++      "screen": "marriage_proposal",
++      "maxWidth": 14.0,
++      "note": "應允鈕句中：男方入贅（填入下面的句子）。"
++    },
++    {
++      "key": "ui.marriage.accept.label",
++      "zhTW": "應允：{0}{1}我門",
++      "screen": "marriage_proposal",
++      "maxWidth": 17.0,
++      "note": "應允鈕字；{0}＝求親者名，{1}＝嫁入或入贅。"
++    },
++    {
++      "key": "ui.marriage.notice.accept",
++      "zhTW": "{0} 入我門下，收下聘禮黃金 {1}。",
++      "screen": "marriage_proposal",
++      "maxWidth": 35.0,
++      "note": "應允後的結果提示；{0}＝求親者名，{1}＝收下的聘禮黃金。"
++    },
++    {
++      "key": "ui.marriage.notice.decline",
++      "zhTW": "已婉拒{0}氏的提親。",
++      "screen": "marriage_proposal",
++      "maxWidth": 23.0,
++      "note": "婉拒後的結果提示；{0}＝提親家族。"
++    },
++    {
++      "key": "ui.marriage.mp.title",
++      "zhTW": "名門求親",
++      "screen": "marriage_proposal",
++      "maxWidth": 14.0,
++      "note": "求親彈窗標題。"
++    },
++    {
++      "key": "ui.marriage.mp.later",
++      "zhTW": "稍後",
++      "screen": "marriage_proposal",
++      "maxWidth": 5.0,
++      "note": "求親彈窗關閉鈕（有提親未決時）：下次再問。"
++    },
++    {
++      "key": "ui.marriage.mp.empty",
++      "zhTW": "目前沒有上門提親的名門。",
++      "screen": "marriage_proposal",
++      "maxWidth": 26.0,
++      "note": "求親彈窗的空狀態字。"
++    },
++    {
++      "key": "ui.marriage.mp.accept",
++      "zhTW": "應允",
++      "screen": "marriage_proposal",
++      "maxWidth": 5.0,
++      "note": "求親按鈕：應允（沒有提親時的預設字）。"
++    },
++    {
++      "key": "ui.marriage.mp.decline",
++      "zhTW": "婉拒",
++      "screen": "marriage_proposal",
++      "maxWidth": 6.0,
++      "note": "求親按鈕：婉拒。"
++    },
++    {
++      "key": "ui.marriage.mp.probe_route",
++      "zhTW": "細查維度：{0}",
++      "screen": "marriage_proposal",
++      "maxWidth": 11.0,
++      "note": "細查維度切換鈕；{0}＝目前維度名。"
++    },
++    {
++      "key": "ui.marriage.mp.probed",
++      "zhTW": "已細查",
++      "screen": "marriage_proposal",
++      "maxWidth": 6.0,
++      "note": "細查鈕：已細查過。"
++    },
++    {
++      "key": "ui.marriage.mp.probe",
++      "zhTW": "細查（{0} 券）",
++      "screen": "marriage_proposal",
++      "maxWidth": 11.0,
++      "note": "細查鈕；{0}＝所需券數。"
++    },
++    {
++      "key": "ui.marriage.mp.stat_tail",
++      "zhTW": "｜求籤令 ×{0}",
++      "screen": "marriage_proposal",
++      "maxWidth": 11.0,
++      "note": "細查列尾端的求籤令數量；{0}＝持有數。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-hardcoded-marriage-1230a.translations.json b/i18n-requests/PROG-hardcoded-marriage-1230a.translations.json
+new file mode 100644
+index 0000000000..296b069b01
+--- /dev/null
++++ b/i18n-requests/PROG-hardcoded-marriage-1230a.translations.json
+@@ -0,0 +1,72 @@
++{
++  "task": "PROG-hardcoded-marriage-1230a",
++  "note": "Translator-ready zh-CN/en/ja texts for PROG-hardcoded-marriage-1230a.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.marriage.line.century_alliance": "百年世交",
++      "ui.marriage.line.proposal": "{0}{1}氏遣媒人携重礼上门，愿以{2}与{3}结亲。",
++      "ui.marriage.gift.alliance_note": "（世交加礼 +{0}）",
++      "ui.marriage.gift.clan_note": "（高门加成 +{0}）",
++      "ui.marriage.gift.line": "聘礼：黄金 {0}{1}{2}",
++      "ui.marriage.suitor.brief": "{0}，{1} 岁",
++      "ui.marriage.accept.marry_in": "嫁入",
++      "ui.marriage.accept.live_in": "入赘",
++      "ui.marriage.accept.label": "应允：{0}{1}我门",
++      "ui.marriage.notice.accept": "{0} 入我门下，收下聘礼黄金 {1}。",
++      "ui.marriage.notice.decline": "已婉拒{0}氏的提亲。",
++      "ui.marriage.mp.title": "名门求亲",
++      "ui.marriage.mp.later": "稍后",
++      "ui.marriage.mp.empty": "目前没有上门提亲的名门。",
++      "ui.marriage.mp.accept": "应允",
++      "ui.marriage.mp.decline": "婉拒",
++      "ui.marriage.mp.probe_route": "细查维度：{0}",
++      "ui.marriage.mp.probed": "已细查",
++      "ui.marriage.mp.probe": "细查（{0} 券）",
++      "ui.marriage.mp.stat_tail": "｜求签令 ×{0}"
++    },
++    "en": {
++      "ui.marriage.line.century_alliance": "Century-old alliance",
++      "ui.marriage.line.proposal": "{0}{1} clan sent a matchmaker with generous gifts, proposing that {2} wed {3}.",
++      "ui.marriage.gift.alliance_note": "(alliance bonus +{0})",
++      "ui.marriage.gift.clan_note": "(noble house bonus +{0})",
++      "ui.marriage.gift.line": "Bride price: {0} gold{1}{2}",
++      "ui.marriage.suitor.brief": "{0}, age {1}",
++      "ui.marriage.accept.marry_in": "marry in",
++      "ui.marriage.accept.live_in": "live in as a son-in-law",
++      "ui.marriage.accept.label": "Accept: {0} will {1} our family",
++      "ui.marriage.notice.accept": "{0} has joined our family, and we received {1} gold in bride price.",
++      "ui.marriage.notice.decline": "We declined the proposal from the {0} clan.",
++      "ui.marriage.mp.title": "Noble Marriage Proposals",
++      "ui.marriage.mp.later": "Later",
++      "ui.marriage.mp.empty": "No noble houses have come to propose right now.",
++      "ui.marriage.mp.accept": "Accept",
++      "ui.marriage.mp.decline": "Decline",
++      "ui.marriage.mp.probe_route": "Probe focus: {0}",
++      "ui.marriage.mp.probed": "Probed",
++      "ui.marriage.mp.probe": "Probe ({0} tickets)",
++      "ui.marriage.mp.stat_tail": "| Oracle Token ×{0}"
++    },
++    "ja": {
++      "ui.marriage.line.century_alliance": "百年の縁故",
++      "ui.marriage.line.proposal": "{0}{1}家が仲人と多額の礼を携えて訪れ、{2}と{3}の縁組を申し入れました。",
++      "ui.marriage.gift.alliance_note": "（縁故の加礼 +{0}）",
++      "ui.marriage.gift.clan_note": "（名門の加成 +{0}）",
++      "ui.marriage.gift.line": "結納金：黄金 {0}{1}{2}",
++      "ui.marriage.suitor.brief": "{0}、{1}歳",
++      "ui.marriage.accept.marry_in": "嫁入り",
++      "ui.marriage.accept.live_in": "婿入り",
++      "ui.marriage.accept.label": "承諾：{0}が我が家に{1}",
++      "ui.marriage.notice.accept": "{0}が我が家に加わり、結納金の黄金 {1} を受け取りました。",
++      "ui.marriage.notice.decline": "{0}家からの縁談を断りました。",
++      "ui.marriage.mp.title": "名門からの縁談",
++      "ui.marriage.mp.later": "後で",
++      "ui.marriage.mp.empty": "今のところ縁談を申し込んできた名門はありません。",
++      "ui.marriage.mp.accept": "承諾",
++      "ui.marriage.mp.decline": "辞退",
++      "ui.marriage.mp.probe_route": "詳細調査の観点：{0}",
++      "ui.marriage.mp.probed": "調査済み",
++      "ui.marriage.mp.probe": "調査（{0} 枚）",
++      "ui.marriage.mp.stat_tail": "｜お告げ札 ×{0}"
++    }
++  }
++}
+diff --git a/tests/HardcodedMarriage1230a.test.ts b/tests/HardcodedMarriage1230a.test.ts
+new file mode 100644
+index 0000000000..bd6a6e2b12
+--- /dev/null
++++ b/tests/HardcodedMarriage1230a.test.ts
+@@ -0,0 +1,67 @@
++/**
++ * HardcodedMarriage1230a.test.ts — 結親寫死中文（PROG-hardcoded-marriage-1230a）：申請檔與程式後備一致、佔位符對得上、譯文鍵與申請檔相同
++ */
++import { TestSuite, assert } from './TestRunner';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.join(__dirname, '..');
++const TASK = 'PROG-hardcoded-marriage-1230a';
++const SOURCES = [
++  'assets/scripts/core/systems/MarriageProposal.ts',
++  'assets/scripts/ui/core/MarriageProposalPopupController.ts',
++];
++const LOCALES = ['zh-CN', 'en', 'ja'];
++
++function readJson(file: string): { requests?: Array<{ key: string; zhTW: string }>; translations?: Record<string, Record<string, string>> } {
++    return JSON.parse(fs.readFileSync(file, 'utf8'));
++}
++
++function placeholdersOf(text: string): string {
++    return (text.match(/\{\d+\}/g) ?? []).slice().sort().join(',');
++}
++
++export function createHardcodedMarriage1230aSuite(): TestSuite {
++    const suite = new TestSuite('HardcodedMarriage1230a (結親寫死中文 PROG-hardcoded-marriage-1230a)');
++    const req = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.json`));
++    const side = readJson(path.join(ROOT, 'i18n-requests', `${TASK}.translations.json`));
++    const rows = req.requests ?? [];
++    const src = SOURCES.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8') as string).join('\n');
++
++    suite.test('申請檔中文與程式後備一致：每句原文都原樣寫在對應程式檔的後備字裡', () => {
++        assert.isTrue(rows.length > 0, '申請檔沒有任何列');
++        for (const r of rows) {
++            assert.isTrue(src.includes(`'${r.zhTW}'`), `${r.key} 的中文原文不在程式後備裡：${r.zhTW}`);
++        }
++    });
++
++    suite.test('每個鍵都有用到：鍵名或動態鍵前綴出現在程式裡', () => {
++        for (const r of rows) {
++            const prefix = r.key.slice(0, r.key.lastIndexOf('.') + 1);
++            assert.isTrue(src.includes(r.key) || src.includes(prefix), `程式裡找不到 ${r.key}`);
++        }
++    });
++
++    suite.test('佔位符對得上：中文與三語的 {0}{1}… 集合相同', () => {
++        for (const r of rows) {
++            const want = placeholdersOf(r.zhTW);
++            for (const l of LOCALES) {
++                const text = side.translations?.[l]?.[r.key] ?? '';
++                assert.equals(want, placeholdersOf(text), `${r.key} ${l} 佔位符不同：${text}`);
++            }
++        }
++    });
++
++    suite.test('譯文檔與申請檔同鍵：三語各一份、不多不少', () => {
++        const keys = rows.map((r) => r.key).sort().join('|');
++        for (const l of LOCALES) {
++            const got = Object.keys(side.translations?.[l] ?? {}).sort().join('|');
++            assert.equals(keys, got, `${l} 的鍵與申請檔不同`);
++        }
++    });
++
++    return suite;
++}
