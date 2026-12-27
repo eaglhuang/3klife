@@ -28,10 +28,11 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
     });
 
-    suite.test('本季做完：照原本樣子預告下一件', () => {
+    suite.test('本季做完：不預告下一季、沒有前往', () => {
         const view = viewAt(1, ['y1_first_talk', 'y1_meet_youths']);
-        assert.equals('year1.first.work.summer', view.nextActionText, '第一年春天不把隔年的入學當成本季正事');
-        assert.isTrue(view.progressText.startsWith('year1.panel.step'));
+        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', view.nextActionText);
+        assert.equals(null, view.nextAction);
+        assert.equals('這一季的正事　已完成', view.progressText);
     });
 
     suite.test('本季做完但之前欠的還在：補欠的', () => {

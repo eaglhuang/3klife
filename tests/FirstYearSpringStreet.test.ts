@@ -140,7 +140,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
         assert.equals(40, await claimer(session).settle());
 
-        assert.equals('夏天練成一次手藝，或接行會雜差', panel.view().nextActionText);
+        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', panel.view().nextActionText);
         assert.equals('closed', work(session).reason, '第一次發薪前店家還付不出工錢');
         assert.equals('y1_first_talk,y1_meet_youths', done(session));
         await nextSeason(session);
