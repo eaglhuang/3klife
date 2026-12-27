@@ -33,6 +33,8 @@ export interface SimSetup {
     patch?: Partial<EncounterConfig>;
     /** 覆寫府庫軍糧（量測缺糧用） */
     food?: number;
+    /** 要打的劇情關，預設秋季黃巾 */
+    stageId?: string;
 }
 
 export interface SimResult {
@@ -69,7 +71,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
         await session.startNewGameWithStarters(setup.seed, generals);
         if (setup.food !== undefined) await session.applySnapshot({ ...session.createSnapshot(), military: { ...session.military, food: setup.food } });
 
-        const loaded = (await loadEncounter(YELLOW_TURBAN))!;
+        const loaded = (await loadEncounter(setup.stageId ?? YELLOW_TURBAN))!;
         const encounter: EncounterConfig = { ...loaded, ...setup.patch };
         session.setStoryStage(encounter);
         await session.setLeadGeneral(setup.lead);

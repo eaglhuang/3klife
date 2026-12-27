@@ -71,7 +71,7 @@ export class Year1GoalsController {
         const { session, t } = this._ports;
         const built = buildYear1GoalsView(this._table, session.year1Goals, session.currentYear);
         const season = this._ports.focusSeason?.() ?? null;
-        const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season);
+        const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season, session.currentYear > this._table.year);
         // 本季沒事可做：照原本順序預告下一件
         const view = focus ? { ...built, next: focus } : built;
         const allDone = view.completedCount >= view.total;
