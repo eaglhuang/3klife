@@ -155,6 +155,24 @@ export function createWorldTableS0Suite(): TestSuite {
         assert.equals('xiangyang,wan', playerCityIds('jing').join());
     });
 
+    suite.test('舊存檔沒有 worldCities：null／undefined／缺欄位都不丟例外，現在城主＝開局表', () => {
+        publishWorldTable(null);
+        const base = JSON.stringify(buildWorldTableView('jing').cityOwner);
+        const owners = JSON.parse(base) as Record<string, string>;
+        assert.equals('player', owners.xiangyang, '開局表：主城歸玩家');
+        assert.equals('dongzhuo', owners.luoyang, '開局表：非玩家城照開局表');
+        const saves: unknown[] = [null, undefined, {}, { xiangyang: undefined }, { xiangyang: null }];
+        for (const saved of saves) {
+            setSavedWorldCities(saved as never);
+            try {
+                assert.equals(base, JSON.stringify(currentWorldTable('jing').cityOwner), `存檔 ${JSON.stringify(saved)} 城主應同開局表`);
+                assert.equals('xiangyang,wan', playerCityIds('jing').join(), `存檔 ${JSON.stringify(saved)} 玩家城`);
+            } finally {
+                setSavedWorldCities(null);
+            }
+        }
+    });
+
     suite.test('滅亡勢力的城畫成無主', () => {
         const v = buildWorldTableView('jing', new Set(['lvbu']));
         assert.equals(undefined, v.cityOwner.jinyang);

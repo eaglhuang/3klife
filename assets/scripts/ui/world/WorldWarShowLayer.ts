@@ -567,7 +567,7 @@ export class WorldWarShowLayer {
         });
         if (hidden > 0 || (this._expanded && others.length > shown.length)) {
             const rest = others.length - shown.length;
-            const more = mountUiButton(list, { id: 'worldwar.more', role: 'tertiary', text: { key: WAR_TEXT.more.key, zhTW: WAR_TEXT.more.zhTW, args: [rest] } },
+            const more = mountUiButton(list, { id: 'worldwar.more', role: 'tertiary', text: { key: WAR_TEXT.more.key, zhTW: WAR_TEXT.more.zhTW, args: [String(rest)] } },
                 (e) => {
                     if (e.type !== 'press' || this._expanded) return;
                     this._expanded = true;
