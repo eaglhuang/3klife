@@ -1,0 +1,135 @@
+diff --git a/assets/scripts/core/systems/YearEndSettlement.ts b/assets/scripts/core/systems/YearEndSettlement.ts
+index 207c7809c..8d0ad2804 100644
+--- a/assets/scripts/core/systems/YearEndSettlement.ts
++++ b/assets/scripts/core/systems/YearEndSettlement.ts
+@@ -37,6 +37,18 @@ export function unwatchedCeremonyYear(gameId: string): number {
+     return held && !held.watched ? held.year : 0;
+ }
+ 
++/**
++ * 典禮沒走完就被關掉的年份（沒有回 0）：上一年有典禮分數、榮譽牆卻沒歸檔（歸檔在典禮播完才做）。
++ * 只看上一年，更早缺的不補。
++ */
++export function unfinishedCeremonyYear(
++    record: { readonly year: number } | null,
++    currentYear: number,
++    archivedYears: readonly number[],
++): number {
++    return record && record.year === currentYear - 1 && archivedYears.indexOf(record.year) < 0 ? record.year : 0;
++}
++
+ /** 重啟後已經補發成功（或確認領過）的年份，同一次執行不再重送 */
+ const confirmed = new Set<string>();
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 95ef84436..dfdf88a16 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -9744,6 +9744,8 @@ export class LobbyScene extends Component {
+     /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
+     private _reopenUnwatchedCeremony(): void {
+         const session = services().session;
++        // 上次典禮沒走完就被關掉：先裝回結果（要在補送之前）
++        seasonPanels.restoreUnfinishedCeremony(this._seasonPanelsCtx);
+         // 上一次入帳沒成功的話先補送（同一 grantKey 不重複發）
+         void seasonPanels.retryYearEndReward(this._seasonPanelsCtx).catch(() => undefined);
+         const year = unwatchedCeremonyYear(session.clanUuid);
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 5cc2c42b4..f62d15bf1 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -15,7 +15,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
+ import { openYearEndPages } from '../../coreux/YearEndPages';
+ import type { YearEndSource } from '../../coreux/YearEndModel';
+ import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
+-import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
++import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, unfinishedCeremonyYear, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
+ import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
+ import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
+ import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
+@@ -313,6 +313,23 @@ export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number)
+     }, creditYearEndReward);
+ }
+ 
++/**
++ * 典禮開著時被關掉：重開後用存檔裡的年份與分數重算名次，裝回「未看完」狀態並回傳年份（沒有回 0）。
++ * 入帳沿用同一 grantKey；發放紀錄已滿、無法確認有沒有發過時不再送。黑馬獎重啟後無從重算，不在補播內。
++ */
++export function restoreUnfinishedCeremony(ctx: LobbySeasonPanelsContext): number {
++    const session = services().session;
++    const record = session.lastCeremonyRecord;
++    const year = unfinishedCeremonyYear(record, session.gameTime.currentYear, session.honorWallSlice().honorWallRecords.map((item) => item.year));
++    if (!record || year <= 0 || yearEndSettlementOf(session.clanUuid)?.year === year) return 0;
++    const credit = session.canResendYearEndReward(year)
++        ? creditYearEndReward
++        : async () => ({ ok: true, alreadyClaimed: true, silver: 0, gems: 0, silverBalance: null });
++    settleYearEnd(session.clanUuid, year, () => YearEndRankingService.evaluateYearEndRanking(year,
++        [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit);
++    return year;
++}
++
+ /** 進大廳時：上一次歲末賞賜沒入帳成功就再送一次 */
+ export function retryYearEndReward(ctx: LobbySeasonPanelsContext): Promise<void> {
+     const session = services().session;
+diff --git a/tests/CeremonyReplay.test.ts b/tests/CeremonyReplay.test.ts
+new file mode 100644
+index 000000000..58bbaae5e
+--- /dev/null
++++ b/tests/CeremonyReplay.test.ts
+@@ -0,0 +1,56 @@
++// @spec-source → 年終典禮開著時被關掉：重開後由「上一年有典禮分數、榮譽牆沒歸檔」推算，補播一次
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { readJson } from './FirstYearSpringStreet.test';
++import { unwatchedCeremonyYear, unfinishedCeremonyYear } from '../assets/scripts/core/systems/YearEndSettlement';
++
++export function createCeremonyReplaySuite(): TestSuite {
++    const suite = new TestSuite('CeremonyReplay 典禮補播');
++
++    suite.test('只補上一年：有分數、沒歸檔才算沒走完', () => {
++        const record = { year: 3, score: 900 };
++        assert.equals(3, unfinishedCeremonyYear(record, 4, []));
++        assert.equals(3, unfinishedCeremonyYear(record, 4, [1]), '更早缺的不理');
++        assert.equals(0, unfinishedCeremonyYear(record, 4, [3]), '走完了');
++        assert.equals(0, unfinishedCeremonyYear(record, 5, []), '多年前的不補');
++        assert.equals(0, unfinishedCeremonyYear(record, 3, []));
++        assert.equals(0, unfinishedCeremonyYear(null, 4, []), '舊存檔沒有分數');
++    });
++
++    suite.test('大廳掛好時會走補播；補播不重發已入帳的獎', () => {
++        const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        const body = lobby.slice(lobby.indexOf('private _reopenUnwatchedCeremony'));
++        const restore = body.indexOf('restoreUnfinishedCeremony(');
++        assert.isTrue(restore > 0 && restore < body.indexOf('retryYearEndReward('), '先裝回典禮結果再補送');
++        const panels = readFileSync('assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts', 'utf8');
++        const fn = panels.slice(panels.indexOf('export function restoreUnfinishedCeremony'));
++        assert.isTrue(fn.slice(0, 1400).includes('canResendYearEndReward(year)'));
++    });
++
++    suite.test('重開裝回典禮：年份回到未看完；歸檔後不再裝', async () => {
++        const { restoreUnfinishedCeremony } = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
++        services().initialize();
++        // 換一份獨立的 session：別的套件掛在全域 session 上的換季演出不可被本測試推進
++        const registry = services() as any;
++        const shared = registry.session;
++        const session = new GameSession() as any;
++        registry.session = session;
++        try {
++        session.setGeneralTemplates(readJson('generals'));
++        session.configureFamily(readJson('family-config'));
++        await session.startNewGameWithStarters(5, readJson('generals'));
++        for (let i = 0; i < 4; i += 1) await session.advanceSeason();
++        await session.recordYearEndCeremonyScore(1, 1100);
++        const ctx = { panelT: (key: string) => key };
++        assert.equals(1, restoreUnfinishedCeremony(ctx));
++        assert.equals(1, unwatchedCeremonyYear(session.clanUuid));
++        assert.equals(0, restoreUnfinishedCeremony(ctx), '同一次執行不重裝');
++        await session.archiveYearEndHonor({ year: 1, entries: [] });
++        assert.isTrue(session.honorWallSlice().honorWallRecords.some((r: any) => r.year === 1));
++        } finally { registry.session = shared; }
++    });
++
++    return suite;
++}
