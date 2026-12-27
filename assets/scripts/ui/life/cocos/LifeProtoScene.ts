@@ -82,7 +82,7 @@ import { LifeWalkSheetFigure } from './LifeWalkSheetFigure';
 import { bigHeadSize, bigHeadTagPx, STREET_TAP_CSS, lifeStreetStyle, longStreetFeetBand, longStreetWorldWidth } from '../LifeStreetStyle';
 import { bigHeadPathOf, LifeStreetBigHead } from './LifeStreetBigHead';
 import { LifeStreetLongArt } from './LifeStreetLongArt';
-import { camMaxY, clampCamY, screenToWorldPoint, screenToWorldRect, streetCamZoom } from '../LifeStreetCamera';
+import { camMaxY, clampCamY, entryCamY, screenToWorldPoint, screenToWorldRect, streetCamZoom } from '../LifeStreetCamera';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
 import { parseSymbolData } from '../../../shared/presentation/symbol/QSymbolData';
 import { QSymbolView } from '../../../shared/presentation/symbol/QSymbolView';
@@ -3580,7 +3580,7 @@ export class LifeProtoScene extends Component {
         const portrait = this.isStreetPortrait();
         const k = this.camK();
         const pan = clampPan(portrait ? worldW : 0, worldW * k, this.w);
-        const camY = camMaxY(this.h, k); // 進街鏡位
+        const camY = this.entryCamera(k); // 進街鏡位
         const residents = this.residents?.count ?? 0;
         const tap = STREET_TAP_CSS * cssUnit(this.w, this.h);
         const size = bigHeadSize(this.h);
@@ -3623,6 +3623,11 @@ export class LifeProtoScene extends Component {
     /** 鏡頭倍率：只有橫拿的玩家大街會拉近 */
     private camK(): number {
         return this.isPlayerStreet() && this.isBigHeadStreet() ? streetCamZoom(this.w, this.h) : 1;
+    }
+
+    /** 進街鏡位的上下位移：上排店名牌完整落在標題列下方 */
+    private entryCamera(k: number): number {
+        return entryCamY(this.h, k, streetTopBarH(this.w, this.h), this.longArt?.plateRects() ?? []);
     }
 
     private clampStreetPan(x: number): number {
@@ -5006,6 +5011,8 @@ export class LifeProtoScene extends Component {
         });
         this.signs?.relayout(ww, h, portrait);
         this.longArt?.relayout(ww, h);
+        // 店名牌定位後才知道進街要下移多少
+        if (widened) { this.camY = this.entryCamera(camK); this.placeWorld(); }
         this.crowdDirty = true; // 店名牌剛換位置，街坊下一幀照新位置重排
         this.refreshSignClosed();
         this.starBoxes.forEach((s, i) => {
