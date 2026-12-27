@@ -1,0 +1,152 @@
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 026bfb9c6..2d992a144 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -105,11 +105,22 @@ export const FIRST_YEAR_ZUMAO_CARD = {
+  */
+-/** 叫玩家「爹」、寫「父子倆」的句子：祖念／祖晴先不用（稱呼等使用者決定） */
+-export const CALLS_PLAYER_FATHER_KEYS: readonly string[] = [
+-    'child.talk.line1', 'child.talk.line2', 'child.talk.line3',
+-    'bloodline.event.y3.resB', 'bloodline.event.y4.resB',
+-];
++/** 祖念／祖晴平常叫玩家「當家的」（定案 12/27）：原本叫爹的親子談話換成這組鍵 */
++export const ENTRUSTED_PENDING_TEXT: Readonly<Record<string, string>> = {
++    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」',
++    'child.talk.line2.dangjia': '孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。',
++    'child.talk.line3.dangjia': '孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」',
++};
++
++/** 主翻譯檔還沒併入時退回繁中 */
++export function childLineText(key: string, translated: string): string {
++    return translated === key ? ENTRUSTED_PENDING_TEXT[key] ?? key : translated;
++}
++
++/** 寫「父子倆」的旁白：祖念／祖晴不顯示 */
++const FATHER_AND_SON_KEYS: readonly string[] = ['bloodline.event.y3.resB', 'bloodline.event.y4.resB'];
+ 
+-/** 這個孩子可不可以用這句：不行回空字串（呼叫端就不顯示） */
++/** 這個孩子該用哪一句：回空字串＝不顯示 */
+ export function childLineKeyFor(childId: string, key: string): string {
+-    return childId === FIRST_YEAR_ENTRUSTED_CHILD.id && CALLS_PLAYER_FATHER_KEYS.indexOf(key) >= 0 ? '' : key;
++    if (childId !== FIRST_YEAR_ENTRUSTED_CHILD.id) return key;
++    if (FATHER_AND_SON_KEYS.indexOf(key) >= 0) return '';
++    return ENTRUSTED_PENDING_TEXT[`${key}.dangjia`] ? `${key}.dangjia` : key;
+ }
+diff --git a/assets/scripts/core/systems/HallChildLines.ts b/assets/scripts/core/systems/HallChildLines.ts
+index 66a3e4bd3..defa1a96c 100644
+--- a/assets/scripts/core/systems/HallChildLines.ts
++++ b/assets/scripts/core/systems/HallChildLines.ts
+@@ -23,6 +23,6 @@ export function isChildSpeaker(age: number | undefined): boolean {
+ /** 挑一句孩童閒聊；seed 換句用 */
+-export function pickChildLine(seed: number, noFather = false): string {
+-    const lines = noFather ? CHILD_LINES.filter((line) => line.indexOf('爹') < 0) : CHILD_LINES;
+-    const i = Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % lines.length;
+-    return lines[i];
++export function pickChildLine(seed: number, entrusted = false): string {
++    const line = CHILD_LINES[Math.abs(Math.floor(Number.isFinite(seed) ? seed : 0)) % CHILD_LINES.length];
++    // 祖念／祖晴叫玩家「當家的」
++    return entrusted ? line.replace(/爹爹/g, '當家的') : line;
+ }
+diff --git a/assets/scripts/ui/core/ClanShrineController.ts b/assets/scripts/ui/core/ClanShrineController.ts
+index 936ef2579..ac12a9034 100644
+--- a/assets/scripts/ui/core/ClanShrineController.ts
++++ b/assets/scripts/ui/core/ClanShrineController.ts
+@@ -9,2 +9,3 @@
+  */
++import { childLineText } from '../../core/systems/FirstYearFlow';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+@@ -148,3 +149,3 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
+             }
+-            this._lastTalk = { childId: target.id, line: out.result.lineKey ? child.t(out.result.lineKey) : '' };
++            this._lastTalk = { childId: target.id, line: childLineText(out.result.lineKey, child.t(out.result.lineKey)) };
+             this._deps.toast(child.t('ui.child.talk.gain', String(out.result.favorDelta)));
+diff --git a/i18n-requests/first-year-dangjia-1228c.json b/i18n-requests/first-year-dangjia-1228c.json
+new file mode 100644
+index 000000000..08e18455b
+--- /dev/null
++++ b/i18n-requests/first-year-dangjia-1228c.json
+@@ -0,0 +1,26 @@
++{
++  "task": "first-year-dangjia-1228c",
++  "requests": [
++    {
++      "key": "child.talk.line1.dangjia",
++      "zhTW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」",
++      "screen": "clan-shrine",
++      "maxWidth": 60,
++      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
++    },
++    {
++      "key": "child.talk.line2.dangjia",
++      "zhTW": "孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。",
++      "screen": "clan-shrine",
++      "maxWidth": 60,
++      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
++    },
++    {
++      "key": "child.talk.line3.dangjia",
++      "zhTW": "孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」",
++      "screen": "clan-shrine",
++      "maxWidth": 60,
++      "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/first-year-dangjia-1228c.translations.json b/i18n-requests/first-year-dangjia-1228c.translations.json
+new file mode 100644
+index 000000000..cc96e17fa
+--- /dev/null
++++ b/i18n-requests/first-year-dangjia-1228c.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "first-year-dangjia-1228c",
++  "note": "當家的：日文暫用「当主さま」請總PM 確認；英文原句本來就沒叫爹，照抄",
++  "translations": {
++    "zh-CN": {
++      "child.talk.line1.dangjia": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想借当家的的钱买糖。”",
++      "child.talk.line2.dangjia": "孩子说：“老师说曹冲称象很聪明，那我来称称当家的的零食有多重。”你默默把糖罐抱紧。",
++      "child.talk.line3.dangjia": "孩子认真地问：“刘备三顾茅庐才请到人，当家的要不要也三顾我的房间，请我出来吃饭？”"
++    },
++    "en": {
++      "child.talk.line1.dangjia": "You ask who your child admires most. \"Zhuge Liang! He borrowed arrows with straw boats, so I'm borrowing your coins for candy.\"",
++      "child.talk.line2.dangjia": "\"My teacher says Cao Chong was a genius for weighing an elephant, so let me weigh your snack stash.\" You hug the candy jar tighter.",
++      "child.talk.line3.dangjia": "Your child asks, dead serious: \"Liu Bei visited the thatched hut three times. Will you knock on my door three times to invite me to dinner?\""
++    },
++    "ja": {
++      "child.talk.line1.dangjia": "一番尊敬する人を聞くと「諸葛亮！藁船で矢を借りたから、ぼくも当主さまのお金を借りてお菓子を買う」と言う。",
++      "child.talk.line2.dangjia": "「曹沖は象の重さを量って天才だって。じゃあぼくは当主さまのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。",
++      "child.talk.line3.dangjia": "子どもが真顔で聞く。「劉備は三度も訪ねて軍師を迎えたよ。当主さまもぼくの部屋に三度来て、ごはんに誘ってくれる？」"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/FirstYearEntrust.test.ts b/tests/FirstYearEntrust.test.ts
+index 9725a38dc..65926bf42 100644
+--- a/tests/FirstYearEntrust.test.ts
++++ b/tests/FirstYearEntrust.test.ts
+@@ -1,3 +1,3 @@
+ import { FIRST_YEAR_ENTRUSTED_CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
+-import { childLineKeyFor } from '../assets/scripts/core/systems/FirstYearFlow';
++import { childLineKeyFor, childLineText, ENTRUSTED_PENDING_TEXT } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { pickChildLine } from '../assets/scripts/core/systems/HallChildLines';
+@@ -89,11 +89,16 @@ export function createFirstYearEntrustSuite(): TestSuite {
+ 
+-    suite.test('叫爹、父子倆的句子不給這個孩子用，其他孩子照舊', () => {
++    suite.test('祖念／祖晴叫玩家「當家的」，父子倆旁白不顯示，其他孩子照舊', () => {
+         const zh = JSON.parse(readFileSync(join(__dirname, '../assets/resources/i18n/zh-TW.json'), 'utf8')) as Record<string, string>;
+         const fatherKeys = Object.keys(zh).filter((k) => /^(child\.talk\.|bloodline\.event\.)/.test(k) && /爹|父子/.test(zh[k]));
++        assert.isTrue(fatherKeys.length > 0);
+         for (const key of fatherKeys) {
+-            assert.equals('', childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key), key);
+             assert.equals(key, childLineKeyFor('other-child', key));
++            const own = childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key);
++            if (/父子/.test(zh[key])) assert.equals('', own, key);
++            else assert.equals(zh[key].replace(/爹/g, '當家的'), childLineText(own, own), key);
+         }
+-        assert.isTrue(fatherKeys.length > 0);
++        const asked = (JSON.parse(readFileSync(join(__dirname, '../i18n-requests/first-year-dangjia-1228c.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
++        assert.equals(asked.map((r) => r.key + r.zhTW).join(), Object.keys(ENTRUSTED_PENDING_TEXT).map((k) => k + ENTRUSTED_PENDING_TEXT[k]).join());
+         for (let i = 0; i < 10; i++) assert.isTrue(pickChildLine(i, true).indexOf('爹') < 0);
++        assert.contains(pickChildLine(0, true), '當家的');
+     });
