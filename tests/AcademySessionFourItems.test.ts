@@ -30,7 +30,7 @@ function child(): AcademyChildLike {
     return { id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 };
 }
 
-async function harness(opts: { stage?: boolean } = {}) {
+async function harness() {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const session: FakeHost = { node: { active: true }, last: null };
@@ -40,7 +40,8 @@ async function harness(opts: { stage?: boolean } = {}) {
     let tokens = 1;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async () => enroll,
-        mountSessionHost: async () => session,
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         tacticName: (id) => id,
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
@@ -59,7 +60,6 @@ async function harness(opts: { stage?: boolean } = {}) {
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
         onGraduated: (s) => { calls.push(`graduated:${s.childId}`); },
-        ...(opts.stage ? { stage: { render: () => undefined, playTrain: () => undefined, stop: () => undefined } as never } : {}),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
