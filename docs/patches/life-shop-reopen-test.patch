@@ -1,0 +1,44 @@
+diff --git a/tests/LifeShopConsumeReopen.test.ts b/tests/LifeShopConsumeReopen.test.ts
+new file mode 100644
+index 000000000..3239d06b7
+--- /dev/null
++++ b/tests/LifeShopConsumeReopen.test.ts
+@@ -0,0 +1,38 @@
++/** 重現：食肆花了銀兩，心情與當季次數只在畫面記憶體，離開大街再進來就歸零（銀兩不回來）。 */
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
++
++const VENUE = Object.keys(require('../assets/resources/data/life-shop-consume.json').shops)[0];
++
++function street(wallet: { silver: number }): any {
++    const scene: any = new LifeProtoScene();
++    scene.states = [{ generalId: 'a', faction: 'shu' }];
++    scene.groceryWalletPort = () => ({ balance: () => wallet.silver, spend: (_c: string, n: number) => { wallet.silver -= n; return true; }, credit: () => {} });
++    scene.absSeason = () => 1;
++    scene.nameOf = () => 'a';
++    scene.tr = (_k: string, fallback: string) => fallback;
++    scene.refreshWalletHud = () => {};
++    return scene;
++}
++
++export function createLifeShopConsumeReopenSuite(): TestSuite {
++    const suite = new TestSuite('LifeShopConsumeReopen 食肆消費重開');
++    suite.test('重現現況：重進大街後次數與心情歸零、銀兩照扣', () => {
++        services();
++        const wallet = { silver: 100000 };
++        const first = street(wallet);
++        for (let i = 0; i < 20; i++) first.consumeAtVenue({ id: 'a' }, VENUE);
++        const used = first.consumeCounts.get(`a|${VENUE}|1`);
++        const mood = first.states[0].mood;
++        const left = wallet.silver;
++        assert.isTrue(used > 0 && mood > 0 && left < 100000, `第一次進街有扣有加 ${used}/${mood}/${left}`);
++        const again = street(wallet);
++        assert.equals(0, again.consumeCounts.size);
++        assert.equals(undefined, again.states[0].mood);
++        again.consumeAtVenue({ id: 'a' }, VENUE);
++        assert.equals(1, again.consumeCounts.get(`a|${VENUE}|1`));
++        assert.isTrue(wallet.silver < left, '上限重置後又能花');
++    });
++    return suite;
++}
