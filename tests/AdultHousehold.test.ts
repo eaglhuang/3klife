@@ -125,6 +125,8 @@ export function createAdultHouseholdSuite(): TestSuite {
         assert.equals(before, snapshot(session));
         (session as any)._leadGeneralId = GIRL;
         assert.equals(false, session.isAdultHousehold(), '百姓年不因換人帶隊放行');
+        // 劇情關當作已打贏（沒打贏換不了季，另由 FirstYearAutumnGate 測）
+        (session as any)._clearedStageIds.push('yellow-turban-outskirts', 'first-year-winter-raid');
         for (let i = 0; i < 4; i++) await session.advanceSeason();
         assert.equals(2, session.gameTime.currentYear);
         (session as any)._leadGeneralId = GIRL;

@@ -17,17 +17,10 @@
     },
     {
       "key": "story.first_year.winter_raid.due.body",
-      "zhTW": "黃巾殘部趁夜摸到城外。打贏這一仗，才能進入第二年。",
+      "zhTW": "黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。",
       "screen": "lobby-confirm",
       "maxWidth": 40,
       "note": "換季被擋的說明"
-    },
-    {
-      "key": "story.first_year.winter_raid.due.fight",
-      "zhTW": "迎戰",
-      "screen": "lobby-confirm",
-      "maxWidth": 40,
-      "note": "按鈕"
     },
     {
       "key": "story.first_year.winter_raid.due.later",

@@ -64,7 +64,7 @@ function adult(id: string, extra: Partial<BattleRosterGeneral> = {}): BattleRost
 /** 培育畢業的武將：有宿命、評級、實力層 */
 function graduate(id: string, extra: Partial<BattleRosterGeneral> = {}): BattleRosterGeneral {
     return adult(id, {
-        age: 14,
+        age: 15,
         status: 'Unveiled',
         fate: { recommended: 'Warrior', choice: 'accept' },
         graduationRating: 'A',
