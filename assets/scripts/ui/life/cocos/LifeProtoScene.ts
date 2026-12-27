@@ -117,7 +117,7 @@ import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workUsesMiniGame, workEnterText, playButtonKey, workRewardExtra } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
-import { isSocialBlocked } from '../LifeStreetSocialModel';
+import { isSocialBlocked, orderCityPeople } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
@@ -2335,7 +2335,7 @@ export class LifeProtoScene extends Component {
         return this.opts.visit?.phase === 'searching';
     }
 
-    /** 找人鈕點開的名單：有故事／有戲／首訪要找的人排最前並標記 */
+    /** 找人鈕點開的名單：有故事／有戲／有事找你／首訪要找的人排最前並標記 */
     private openCityPeople(): void {
         if (this.node.getChildByName('LifeCityPeople')) return;
         this.pageReopeners['LifeCityPeople'] = () => this.openCityPeople();
@@ -2346,10 +2346,11 @@ export class LifeProtoScene extends Component {
         for (const a of this.actors) {
             if (cast.indexOf(this.realIdOfActor(a.id)) >= 0 || (this.showBadge?.isValid && this.showBadge.parent === a.view.root)) marked.push(a.id);
         }
-        const rank = (a: Actor): number => (marked.indexOf(a.id) >= 0 ? 0 : 1);
-        const people = this.cityActors().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => {
+        // 有事找你＝信箱裡還沒回應的武將請求
+        const asking = services().session.mindMailbox().filter((r) => r.status === 'PENDING').map((r) => r.generalId);
+        const people = orderCityPeople(this.cityActors(), marked, asking, (id) => this.realIdOfActor(id)).map(({ actor: a, mark }) => {
             const hp = this.headPickOf(a.id);
-            return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark: rank(a) === 0 };
+            return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark };
         });
         new LifeCityPeopleList(this.node, {
             w: this.w, h: this.h, people,
