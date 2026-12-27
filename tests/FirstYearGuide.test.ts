@@ -7,14 +7,14 @@ import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsContro
 
 const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-const viewAt = (doneBefore: number, hasNurtureChild: boolean) => {
+const viewAt = (doneBefore: number, hasNurtureChild: boolean, t = (key: string, ...args: string[]) => [key, ...args].join('|')) => {
     const table = getYear1GoalTable();
     const state = createEmptyYear1GoalsState();
     state.completed.push(...table.goals.slice(0, doneBefore).map((g) => g.id));
     return new Year1GoalsController({
         session: { year1Goals: state, currentYear: table.year, hasNurtureChild, markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined },
         claim: async () => ({ ok: false } as never),
-        t: (key: string, ...args: string[]) => [key, ...args].join('|'),
+        t,
         toast: () => undefined,
     }).getView();
 };
@@ -37,7 +37,9 @@ export function createFirstYearGuideSuite(): TestSuite {
     });
 
     suite.test('第 6 步說明要推進到年底才結算', () => {
-        assert.isTrue(viewAt(5, true).nextActionText!.endsWith('，推進到年底就會結算'));
+        // 整句一個鍵、目標文字當參數；缺字時中文原句帶入同一參數
+        assert.equals('year1.goal.top3_sprint.line|year1.goal.top3_sprint.action_roster', viewAt(5, true).nextActionText);
+        assert.equals('year1.goal.top3_sprint.action_roster，推進到年底就會結算', viewAt(5, true, (key: string) => key).nextActionText);
         assert.equals('generalList', viewAt(5, true).nextAction);
     });
 
