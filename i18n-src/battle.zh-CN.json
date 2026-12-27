@@ -198,5 +198,15 @@
   "battle.duel.taunt.playful.challenge": "打输了可别哭鼻子！",
   "battle.duel.taunt.playful.reply": "哎呀，好大的口气。",
   "battle.duel.stage.dodge": "闪避！",
-  "battle.duel.stage.winner": "{0} 胜"
+  "battle.duel.stage.winner": "{0} 胜",
+  "battle.duel.call.title_ours": "要与{0}单挑？",
+  "battle.duel.call.title_enemy": "{0}叫阵！要应战吗？",
+  "battle.duel.call.decline_hint": "士气会掉一点（士气 -{0}）",
+  "battle.duel.call.hold_hint": "不打，照常交战",
+  "battle.duel.call.win_rate": "我方胜算 {0}%",
+  "battle.duel.call.versus": "对",
+  "battle.duel.call.refuse": "拒绝",
+  "battle.duel.call.accept": "应战",
+  "battle.duel.call.decline_cost": "士气 -{0}",
+  "battle.duel.call.banner": "{0}叫阵！"
 }

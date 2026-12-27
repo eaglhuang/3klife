@@ -1,0 +1,10 @@
+{
+  "ui.officer.tier_1.title": "Village Hero",
+  "ui.officer.tier_2.title": "County Aide",
+  "ui.officer.tier_3.title": "Prefect",
+  "ui.officer.tier_4.title": "Governor",
+  "ui.officer.tier_5.title": "Grand Minister",
+  "ui.lobby.officer.lead_line": "{0} · Lead: {1}",
+  "ui.season.day": "Day",
+  "ui.season.night": "Night"
+}

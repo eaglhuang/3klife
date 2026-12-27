@@ -853,6 +853,12 @@
     "ui.academy.mobile.start",
     "ui.academy.mobile.preview_mentor",
     "ui.tally.slot.rank",
-    "world.report.result.withdrawn"
+    "world.report.result.withdrawn",
+    "ui.rival.proposal.accept_trade",
+    "ui.general.radar.type",
+    "ui.journal.season_stamp",
+    "ui.officer.tier_4.title",
+    "ui.season.night",
+    "ui.lobby.officer.faction_line"
   ]
 }

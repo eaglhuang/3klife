@@ -198,5 +198,15 @@
   "battle.duel.taunt.playful.challenge": "負けても泣くなよ！",
   "battle.duel.taunt.playful.reply": "おや、ずいぶん大きく出たな。",
   "battle.duel.stage.dodge": "回避！",
-  "battle.duel.stage.winner": "{0}の勝ち"
+  "battle.duel.stage.winner": "{0}の勝ち",
+  "battle.duel.call.title_ours": "{0}と一騎討ち？",
+  "battle.duel.call.title_enemy": "{0}の挑戦！受ける？",
+  "battle.duel.call.decline_hint": "士気が下がる（-{0}）",
+  "battle.duel.call.hold_hint": "受けず戦う",
+  "battle.duel.call.win_rate": "勝算 {0}%",
+  "battle.duel.call.versus": "対",
+  "battle.duel.call.refuse": "拒否",
+  "battle.duel.call.accept": "応戦",
+  "battle.duel.call.decline_cost": "士気-{0}",
+  "battle.duel.call.banner": "{0}の挑戦！"
 }

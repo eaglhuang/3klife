@@ -1,0 +1,75 @@
+{
+  "task": "duel-call-1228b",
+  "requests": [
+    {
+      "key": "battle.duel.call.title_ours",
+      "zhTW": "要與{0}單挑？",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.title_enemy",
+      "zhTW": "{0}叫陣！要應戰嗎？",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.decline_hint",
+      "zhTW": "士氣會掉一點（士氣 -{0}）",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.hold_hint",
+      "zhTW": "不打，照常交戰",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.win_rate",
+      "zhTW": "我方勝算 {0}%",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.versus",
+      "zhTW": "對",
+      "screen": "battle",
+      "maxWidth": 1,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.refuse",
+      "zhTW": "拒絕",
+      "screen": "battle",
+      "maxWidth": 2,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.accept",
+      "zhTW": "應戰",
+      "screen": "battle",
+      "maxWidth": 2,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.decline_cost",
+      "zhTW": "士氣 -{0}",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.call.banner",
+      "zhTW": "{0}叫陣！",
+      "screen": "battle",
+      "maxWidth": 6,
+      "note": "單挑叫陣：戰場叫陣面板與演出；{0} 是武將名或數字。"
+    }
+  ]
+}
