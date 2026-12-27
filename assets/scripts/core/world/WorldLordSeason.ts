@@ -12,7 +12,7 @@ import geo from '../../../resources/data/world-geo.v1.json';
 import { buildLordSituation } from '../../shared/lords/LordOptions';
 import { lordHash } from '../../shared/lords/LordStamp';
 import { decideLordOrders } from '../../shared/lords/RuleBrain';
-import { planLordSeason, resolvePlayerAttack, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
+import { planLordSeason, resolvePlayerAttack, resolvePlayerDefense, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
 import { citiesOf, PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
 import type { WorldCity, WorldRuler, WorldWar } from '../../shared/lords/WorldTruth';
 import type { NationState, RivalWorld } from '../systems/RivalNations';
@@ -149,11 +149,8 @@ export function worldSeed(saveKey: string, season: number): number {
     return (season + 1) * 7919 + (lordHash(saveKey) % 65536);
 }
 
-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
-    const before = stateOf(world.nations, saved, seat, season);
-    const seed = worldSeed(saveKey, season);
-    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+/** 把決策層算完的兵、糧、金、滅亡寫回勢力表 */
+function withLords(world: RivalWorld, state: WorldState): RivalWorld {
     const nations = world.nations.map((n): NationState => {
         const l = state.lords[n.id];
         if (!l || n.fallen) return n;
@@ -163,8 +160,16 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
             ...(l.fallen ? { fallen: true, atWar: false, allied: false } : {}),
         };
     });
+    return { ...world, nations };
+}
+
+export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
+    const before = stateOf(world.nations, saved, seat, season);
+    const seed = worldSeed(saveKey, season);
+    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
+    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
     return {
-        world: { ...world, nations },
+        world: withLords(world, state),
         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
         saved: normalizeWorldSaveFields({
             ...saved,
@@ -175,3 +180,20 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
     };
 }
 
+
+/** 諸侯打玩家城的結果：改天下資料與勢力表；事件（warId、cityId、outcome、season）和換季那份同一種 */
+export function defendForPlayer(
+    world: RivalWorld, saved: WorldSaveFields, seat: string, season: number,
+    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0,
+): WorldLordSeasonResult {
+    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss);
+    if (events.length === 0) return { world, saved, events };
+    return {
+        world: withLords(world, state),
+        saved: normalizeWorldSaveFields({
+            ...saved, worldCities: state.worldCities, worldWars: state.worldWars, worldPacts: state.worldPacts,
+            worldLordPlans: state.worldLordPlans, worldOfficers: state.worldOfficers,
+        }),
+        events,
+    };
+}
