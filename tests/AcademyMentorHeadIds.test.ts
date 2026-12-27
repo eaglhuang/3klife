@@ -16,7 +16,8 @@ function stemsOnDisk(): Set<string> {
     for (const f of fs.readdirSync(path.join(GENERALS, 'qhead'))) {
         out.add(f.replace(/\.[^.]+$/, '').replace(/_qhead$/, ''));
     }
-    return out;
+    // 街坊頭像（npc_ 開頭）不是武將，不列入陪練清單，檢查時略過
+    return new Set([...out].filter((s) => !s.startsWith('npc_')));
 }
 
 export function createAcademyMentorHeadIdsSuite(): TestSuite {
