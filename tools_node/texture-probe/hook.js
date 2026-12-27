@@ -49,7 +49,7 @@
         if (d && a.length === 9 && w * h > 100000) { q.stack = (new Error().stack || "").split("\n").slice(2, 14).join("|"); window.__thumbs = window.__thumbs || [];
           if (window.__thumbs.length < 12 && d.length >= w * h * 4) { const c = document.createElement("canvas"); c.width = w; c.height = h; const im = new ImageData(w, h); im.data.set(new Uint8Array(d.buffer, d.byteOffset, w * h * 4)); c.getContext("2d").putImageData(im, 0, 0); const t = document.createElement("canvas"); t.width = 200; t.height = 200; t.getContext("2d").drawImage(c, 0, 0, 200, 200); window.__thumbs.push({ id: q.id, w, h, url: t.toDataURL() }); } }
         return; }
-      const r = rec(tex); if (!r.src.startsWith('http')) r.src = el.currentSrc || el.src || el.__url || el.constructor.name;
+      const r = rec(tex); const u = el.currentSrc || el.src || el.__url || el.constructor.name; if (r.src && r.src !== u && a.length >= 7 && (a[2] || a[3])) r.atlas = true; if (!r.src.startsWith('http')) r.src = u;
     });
     wrap(p, 'compressedTexImage2D', (gl, a) => { const [target, level, ifmt, w, h] = a; const data = a[6]; put(cur(gl, target), target + ':' + level, typeof data === 'number' ? data : (data && data.byteLength) || 0, w, h, ifmt, level, ''); });
     wrap(p, 'compressedTexStorage2D', () => {});
@@ -67,6 +67,6 @@
   window.__tex = {
     stats: () => ({ totalMB: +(total / 1048576).toFixed(1), peakMB: +(peak / 1048576).toFixed(1), count: live.size, draws }),
     resetPeak: () => { peak = total; },
-    list: () => [...live.values()].map((r) => ({ id: r.id, w: r.w, h: r.h, fmt: '0x' + r.fmt.toString(16), MB: +(r.bytes / 1048576).toFixed(2), stage: r.stage, src: r.src, stack: r.stack })),
+    list: () => [...live.values()].map((r) => ({ id: r.id, w: r.w, h: r.h, fmt: '0x' + r.fmt.toString(16), MB: +(r.bytes / 1048576).toFixed(2), stage: r.stage, src: r.atlas ? '動態圖集' : r.src, stack: r.stack })),
   };
 })();
