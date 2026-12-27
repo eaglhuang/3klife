@@ -89,5 +89,17 @@ export function createFullBleedPagesSuite(): TestSuite {
         assert.contains(source('ui/core/LobbyHallScreenBinder.ts'), 'resolveHallLandscapeChrome(cfg, scale, fullBleedSideCss())');
     });
 
+    suite.test('分區與全城圖頂列、轉蛋離開鈕與傭兵池：鋪滿時讓出安全區', () => {
+        const map = source('ui/life/cocos/LifeCityMapPanel.ts');
+        assert.contains(map, 'const side = Math.max(gap, fullBleedSide());');
+        assert.contains(map, "chip('PlaceChip', title, side, y, cw);");
+        assert.contains(map, 'back.setPosition(w - d / 2 - side, y, 0);');
+        const lobby = source('ui/scenes/LobbyScene.ts');
+        assert.contains(lobby, 'widget.right = 24 + fullBleedSide();');
+        assert.contains(lobby, 'widget.left = 24 + fullBleedSide();');
+        // 返回鈕是面板的子節點，面板已讓開瀏海，不再重扣
+        assert.contains(lobby, 'backWidget.right = 20;');
+    });
+
     return suite;
 }

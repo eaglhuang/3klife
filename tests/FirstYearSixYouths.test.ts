@@ -435,5 +435,31 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         });
     }));
 
+    suite.test('春夏按出征只會被擋：不脈動也不叫人出征，秋季黃巾關出現才提示', () => withFlag(true, async () => {
+        const session = await newSix();
+        await withLobby(session, async (scene) => {
+            const hint = scene._createSortieHint({ active: true });
+            const pulses: boolean[] = [];
+            let said = 0;
+            let done = 0;
+            Object.assign(hint._deps, {
+                onboarding: () => ({ nextIndex: 99, sortieHintPending: true }),
+                setPulse: (on: boolean) => { pulses.push(on); },
+                say: () => { said++; },
+                markDone: async () => { done++; },
+            });
+            scene._sortieHint = hint;
+            hint.refresh();
+            same([0, false], [said, pulses[pulses.length - 1]]);
+            scene._completeSortieHintOnTap();
+            assert.equals(0, done);
+            await toSeason(session, 3);
+            hint.refresh();
+            same([1, true], [said, pulses[pulses.length - 1]]);
+            scene._completeSortieHintOnTap();
+            assert.equals(1, done);
+        });
+    }));
+
     return suite;
 }
