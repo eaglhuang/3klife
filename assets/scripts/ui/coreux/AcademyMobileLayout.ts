@@ -11,6 +11,7 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
+import { courseRoster, mentorRingLit } from './AcademyMobileTypes';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
 
 /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
@@ -130,7 +131,7 @@ export function mentorHead(out: UxItem[], art: MobileArt, head: UxHead): void {
     if (paths.length === 0) { out.push(head); return; }
     const r = rectOf(head.x, head.y, head.w, head.h);
     out.push({ k: 'dot', color: SKIN.white, ...r });
-    out.push({ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', ...rectOf(r.x + 2, r.y + 2, r.w - 4, r.h - 4) });
+    out.push({ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', round: true, ...rectOf(r.x + 2, r.y + 2, r.w - 4, r.h - 4) });
 }
 
 /** 右上返回與說明（選課、事件共用） */
@@ -141,15 +142,30 @@ function helpButton(out: UxItem[], r: UxRect): void {
     glossButton(out, { k: 'button', name: 'MobileHelp', action: 'help', style: 'dark', paint: BUTTON.white, label: '？', size: 26, ...r });
 }
 
-/**
- * 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）。
- * 立繪占滿整頁，快訊停在訓練圓鈕那一排：立繪下半身在那裡已被鈕蓋住，不蓋看得到的人；上課與爆發演出時整個暫停。
- */
+/** 快訊預留高（CSS px，三行以內） */
+const TOAST_H = 80;
+
+/** 由下往上的分層：功能列 → 決定 → 圓鈕扇形 → 五維格 → 本次預覽；版面與快訊位置共用 */
+function dockRows(f: UxFrame): { barY: number; decideY: number; circleBottom: number; statsY: number; previewY: number } {
+    const barY = f.safe.y + f.safe.h - 4 - BAR_H;
+    const decideY = barY - 6 - DECIDE_H;
+    const circleBottom = decideY - 2;
+    const statsY = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP) - 26 - STAT_H;
+    return { barY, decideY, circleBottom, statsY, previewY: statsY - PREVIEW_H };
+}
+
+/** 快訊佔的範圍（版面單位）：停在能力列上方，下面的能力列、圓鈕、按鈕一顆都不蓋到 */
+export function academyMobileToastRect(f: UxFrame): UxRect {
+    const h = TOAST_H / f.scale;
+    return rectOf(f.safe.x, dockRows(f).previewY - 6 - h, f.safe.w, h);
+}
+
+/** 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）；上課與爆發演出時整個暫停 */
 export function academyMobileToastTopRatio(width: number, height: number, insets: UxInsets = { top: 0, bottom: 0, left: 0, right: 0 }): number {
     if (!(width > 0) || !(height > 0)) return ACADEMY_MOBILE_TOAST_FALLBACK_RATIO;
     const f = uxFrame(width, height, insets);
-    const circleBottom = f.safe.y + f.safe.h - 4 - BAR_H - 6 - DECIDE_H - 2;
-    return Math.min(0.9, Math.max(0.05, ((circleBottom - CIRCLE_ON / 2) * f.scale) / height));
+    const r = academyMobileToastRect(f);
+    return Math.min(0.9, Math.max(0.05, ((r.y + r.h / 2) * f.scale) / height));
 }
 /** 無效尺寸時退回的比例 */
 const ACADEMY_MOBILE_TOAST_FALLBACK_RATIO = 0.25;
@@ -173,8 +189,8 @@ const FAN_DROP = [0, 10, 14, 10, 0];
 const DECIDE_H = 48;
 const BAR_H = 48;
 /** 陪練直排大頭上下限 */
-const COLUMN_HEAD_MAX = 58;
-const COLUMN_HEAD_MIN = 40;
+const COLUMN_HEAD_MAX = 60;
+const COLUMN_HEAD_MIN = 52;
 /** 失敗率的紅 */
 const RISK = '#c0362c';
 
@@ -225,12 +241,7 @@ export function academyMobileScreen(
     }
 
     // ── 由下往上排：功能列 → 決定 → 圓鈕扇形 → 五維格 ──
-    const barY = sy + sh - 4 - BAR_H;
-    const decideY = barY - 6 - DECIDE_H;
-    const circleBottom = decideY - 2;
-    const circleTop = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP);
-    const statsY = circleTop - 26 - STAT_H;
-    const previewY = statsY - PREVIEW_H;
+    const { barY, decideY, circleBottom, statsY, previewY } = dockRows(f);
 
     // ── 大立繪占滿整頁（最先畫，四周的資訊壓在它上面） ──
     const top = sy + 4;
@@ -310,7 +321,7 @@ export function academyMobileScreen(
     }
 
     const sheet = panelKind === 'confirm';
-    const shownMentors = mobile.mentors.filter((m) => !m.noHead);
+    const shownMentors = courseRoster(mobile, selStat);
     if (view.dialogue && !sheet) {
         const bw = 148;
         const fit = uxFitText(view.dialogue, bw - 20, 84, 14, 14);
@@ -321,7 +332,7 @@ export function academyMobileScreen(
         reg('bubble', rectOf(sx + PAD, by, bw, bh));
     }
     // 右側一直排教官大頭（分鏡格 1）；結算時不擺在主角旁
-    if (!sheet) columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 10, top + TOP_BTN + 34, previewY - 4, T('full', '滿'));
+    if (!sheet) columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 10, top + TOP_BTN + 34, statsY - 4, T('full', '滿'));
 
     // ── 五維＋學識點（選中課那格上方寫本次預覽）──
     const statR = rectOf(sx + 6, statsY, sw - 12, STAT_H);
@@ -369,12 +380,17 @@ export function academyMobileScreen(
             }
         }
 
-        // 決定（左下）
-        const dr = rectOf(sx + 8, decideY, 132, DECIDE_H);
-        glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('decide', '決定'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
-        reg('decide', dr);
+        // 已選圓鈕下方的小提示：再點一次就開始
+        if (on && selCourse && !selCourse.blocked) {
+            const hint = T('tap_again', '再點開始');
+            const w = Math.ceil(uxTextWidth(hint, 14)) + 14;
+            const hr = rectOf(Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2)), circleBottom + 8, w, 22);
+            out.push({ k: 'box', style: 'tag', paint: flat(SKIN.gold, 11), ...hr });
+            txt(out, hint, 14, SKIN.ink, rectOf(hr.x + 4, hr.y + 2, hr.w - 8, 18));
+            reg('tapAgain', hr);
+        }
 
-        // 最下面功能列：選單、商店、休息
+        // 最下面功能列：選單、商店、休息，右下角固定大「開始上課」
         let bx = sx + 6;
         const add = (name: string, id: string, action: string, label: string, w: number, paint: UxButton['paint'], disabled: boolean, why = ''): void => {
             const r = rectOf(bx, barY, w, BAR_H);
@@ -382,10 +398,15 @@ export function academyMobileScreen(
             reg(id, r);
             bx += w + 6;
         };
-        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 80, BUTTON.white, false);
-        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 80, BUTTON.white, !ex.shopEntry.enabled);
+        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 56, BUTTON.white, false);
+        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 56, BUTTON.white, !ex.shopEntry.enabled);
         const [restLabel, restWhy] = view.rest.label.split('\n');
-        add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy);
+        // 休息原因放不下就不畫第二行（不壓到開始鈕）
+        const startW = Math.round(sw * 0.4);
+        add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - startW - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy ? sessionClip(restWhy, 14, sx + sw - 12 - startW - bx - 8) : '');
+        const dr = rectOf(sx + sw - 6 - startW, barY, startW, BAR_H);
+        glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('start_class', '開始上課'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
+        reg('decide', dr);
     }
 
     // 疊層（確認結算矮卡、選單）開著：底下的按鈕、點圖、區域全部拿掉，只留疊層自己的可點項
@@ -452,10 +473,10 @@ export function mentorBadge(
     out: UxItem[], fx: MobileFxAnchor[], art: MobileArt, m: MobileMentor, r: UxRect, fxKey: string, fullText: string, compact: boolean,
 ): void {
     const { x, y, w: head } = r;
-    if (m.burst && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
+    if (mentorRingLit(m) && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
     // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
     const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
-    if (m.burst && !compact) fx.push({ key: fxKey, kind: 'column', x, y, w: head, h: head, head: item });
+    if (mentorRingLit(m) && !compact) fx.push({ key: fxKey, kind: 'column', x, y, w: head, h: head, head: item });
     else mentorHead(out, art, item);
     if (compact) return;
     const gy = y + head + 3;
@@ -559,6 +580,18 @@ const STRIP_FONT = 18;
 const STRIP_NOTE = 14;
 const BONUS_TINT = '#1f6fc4';
 
+/** 中文避頭：自己先斷行，收尾標點不落在行首，「（1）」這種括號整組不拆 */
+export function kinsokuWrap(text: string, size: number, width: number): string {
+    const units = text.match(/（[^（）]{0,6}）[，。；：、！？]*|[0-9A-Za-z+\-%]+[，。；：、！？）」』]*|[\s\S][，。；：、！？）」』]*/g) ?? [];
+    let out = '';
+    let line = '';
+    for (const u of units) {
+        if (line && uxTextWidth(line + u, size) > width) { out += `${line.trimEnd()}\n`; line = ''; }
+        line += u;
+    }
+    return out + line;
+}
+
 /**
  * 分鏡格 3：下方一條細條「武力 +12（友情加成 +4）」＋能力條＋其餘紀錄；不用大卡、不用按鈕，點任何地方就繼續。
  * bottom 是細條下緣；full 是整個畫面（擋點擊兼「繼續」）。
@@ -570,9 +603,11 @@ export function settleStrip(out: UxItem[], fx: MobileFxAnchor[], regions: Mobile
     const shown = mobile.stats.map((s) => `${s.name} +${s.value - (opts.settleFrom?.find((b) => b.stat === s.stat)?.value ?? s.value)}`);
     const lines = panel.body.split('\n').map((line) => line.trim()).filter((line) => line && shown.indexOf(line) < 0);
     const title = lines.length > 1 ? lines[0] : '';
-    const note = [...rest.map((s) => `${s.name} +${s.gain}`), ...lines.slice(title ? 1 : 0)].join('　');
+    // 稿上是細條：只帶其他能力的增加；沒有任何能力增加時才顯示結果文字
+    const note = (main ? rest.map((s) => `${s.name} +${s.gain}`) : lines.slice(title ? 1 : 0)).join('　');
     const inner = w - pad * 2;
-    const noteH = note ? Math.min(Math.ceil(uxFitText(note, inner, 400, STRIP_NOTE, STRIP_NOTE).height) + 4, 84) : 0;
+    const wrapped = kinsokuWrap(note, STRIP_NOTE, inner);
+    const noteH = note ? Math.min(Math.ceil(uxFitText(wrapped, inner, 400, STRIP_NOTE, STRIP_NOTE).height) + 4, 84) : 0;
     const h = 8 + 26 + (main ? 14 : 0) + noteH + 20 + 6;
     const r = rectOf(x, bottom - h, w, h);
     out.push({ k: 'image', path: '', bright: 1, ...full, action: panel.buttons[0]?.enabled ? panel.buttons[0].action : 'noop' });
@@ -606,8 +641,8 @@ export function settleStrip(out: UxItem[], fx: MobileFxAnchor[], regions: Mobile
         y += 14;
     }
     if (note) {
-        const fit = uxFitText(note, inner, noteH, STRIP_NOTE, STRIP_NOTE);
-        out.push({ k: 'text', text: note, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: inner, h: noteH });
+        const fit = uxFitText(wrapped, inner, noteH, STRIP_NOTE, STRIP_NOTE);
+        out.push({ k: 'text', text: wrapped, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: inner, h: noteH });
         y += noteH;
     }
     txt(out, sessionText(opts.lookup, 'ui.academy.mobile.tap_continue', '點任意處繼續'), STRIP_NOTE, SKIN.tealDeep, rectOf(x + pad, y, inner, 20));

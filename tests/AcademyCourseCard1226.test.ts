@@ -75,7 +75,7 @@ const cards = (s: Screen): UxButton[] => buttons(s).filter((b) => /^(MobileCours
 export function createSuite(): TestSuite {
     const suite = new TestSuite('AcademyCourseCard1226', 1);
 
-    suite.test('直拿五顆訓練圓鈕：≥44、字≥12 css px、不重疊、決定在左下、返回在右上', () => {
+    suite.test('直拿五顆訓練圓鈕：≥44、字≥12 css px、不重疊、開始上課在右下、返回在右上', () => {
         const page = open(extra(0));
         for (const [w, h] of SCREENS.filter(([a, b]) => b > a)) {
             const tag = `${w}x${h}`;
@@ -95,8 +95,8 @@ export function createSuite(): TestSuite {
                 assert.isTrue(size * k >= 12 - 0.01, `${tag} 「${t.text}」${(size * k).toFixed(1)}`);
             }
             const decide = buttons(s).find((b) => b.name === 'MobileDecide')!;
-            assert.equals('決定', decide.label);
-            assert.isTrue(decide.x < s.frame.w / 4 && decide.y >= Math.max(...five.map((c) => c.y + c.h)) - 0.5, `${tag} 決定在圓鈕下方左側`);
+            assert.equals('開始上課', decide.label);
+            assert.isTrue(decide.x + decide.w > s.frame.w * 0.75 && decide.y >= Math.max(...five.map((c) => c.y + c.h)) - 0.5, `${tag} 開始上課在圓鈕下方右側`);
             const leave = buttons(s).find((b) => b.action === 'leave')!;
             assert.isTrue(leave.x > s.frame.w / 2 && leave.y < s.frame.h / 4, `${tag} 返回在右上`);
             assert.equals(1, texts(s).filter((t) => t.text === '失敗率 12%').length, `${tag} 選中課的失敗率`);
@@ -158,7 +158,7 @@ export function createSuite(): TestSuite {
         for (const [w, h] of [[812, 375], [718, 354]]) {
             const s = page.screen(w, h);
             const art = s.items.filter((i) => (i.k === 'image' && i.path.includes('hua_tuo')) || (i.k === 'head' && i.id === 'hua-tuo'));
-            assert.equals(5, art.length, `${w} 五張卡都有頭像`);
+            assert.equals(6, art.length, `${w} 五張卡都有頭像，右上再列選中課的那一位`);
             assert.isFalse(s.items.some((i) => (i.k === 'head' && i.id.startsWith('SUP_')) || (i.k === 'image' && i.path.includes('SUP_'))), `${w} 不可拿支援卡 id 找圖`);
             const goal = texts(s).find((t) => t.text.includes('期中考評'))!;
             assert.isTrue(!goal.text.includes('…') && goal.text.includes('還剩 17 回合'), goal.text);
