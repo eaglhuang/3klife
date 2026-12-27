@@ -1,0 +1,53 @@
+From 8cac53c3156fb38374f75df8e0ff6b120abc6041 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 01:35:10 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E5=87=8D=E7=B5=90=E5=AE=B9=E5=99=A8?=
+ =?UTF-8?q?=E4=B8=8D=E5=BC=B7=E5=88=B6=E9=87=8D=E6=8E=92=EF=BC=8C=E6=A9=AB?=
+ =?UTF-8?q?=E6=8B=BF=E9=A0=82=E5=88=97=E4=B8=8D=E5=86=8D=E5=BE=80=E5=B7=A6?=
+ =?UTF-8?q?=E6=93=A0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/core/PlateSafeLayout.ts | 2 ++
+ tests/HallPlateSafeLayout.test.ts         | 8 ++++++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/assets/scripts/ui/core/PlateSafeLayout.ts b/assets/scripts/ui/core/PlateSafeLayout.ts
+index 00d1089a5..a2d336594 100644
+--- a/assets/scripts/ui/core/PlateSafeLayout.ts
++++ b/assets/scripts/ui/core/PlateSafeLayout.ts
+@@ -58,6 +58,8 @@ export function relayoutIgnoringPlates(layout: Layout | null | undefined, force?
+     if (!layout) return;
+     const decor: Node[] = ((layout as Layout & { node?: Node }).node?.children ?? []).filter((child: Node) => isPlateDecor(child.name));
+     const guarded = guardPlateLayout(layout);
++    // 凍結容器（頂列等自行分配 space-between）：引擎強排會靠左擠成一團，分配由 UIPreviewLayoutBuilder 負責
++    if ((layout as Layout & { node?: { __ucufLayoutFrozen?: boolean } }).node?.__ucufLayoutFrozen === true) return;
+     if (!decor.length) {
+         layout.updateLayout(force);
+         return;
+diff --git a/tests/HallPlateSafeLayout.test.ts b/tests/HallPlateSafeLayout.test.ts
+index e6432ba64..03daabf5a 100644
+--- a/tests/HallPlateSafeLayout.test.ts
++++ b/tests/HallPlateSafeLayout.test.ts
+@@ -80,6 +80,14 @@ export function createHallPlateSafeLayoutSuite(): TestSuite {
+         assert.isTrue(layout.enabled, '守得住就不停用版面');
+     });
+ 
++    suite.test('凍結容器不強制重排（自行分配的位置保留）', () => {
++        const frozen = horizontal(0, [item('MaterialPlate', 174.8), item('span_5', 80)]);
++        (frozen.node as unknown as { __ucufLayoutFrozen: boolean }).__ucufLayoutFrozen = true;
++        frozen.node.children[1].x = 123;
++        run(frozen);
++        assert.equals(123, frozen.node.children[1].x);
++    });
++
+     suite.test('沒有底板的版面照舊，不停用', () => {
+         const plain = horizontal(0, [item('a', 10), item('b', 10)]);
+         run(plain);
+-- 
+2.43.0
+
