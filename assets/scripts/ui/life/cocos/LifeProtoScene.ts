@@ -161,7 +161,7 @@ import type { CityEmote } from '../LifeCityQHeadModel';
 import { HABIT_BOUGHT_SEC, HABIT_BROWSE_SEC, HABIT_REST_SEC, cancelHabit, createHabitState, tickHabit } from '../LifeStreetHabits';
 import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
-import { landscapeHeadBand, spreadLandscapeFigures, spreadLandscapeHeads, spreadPortraitHeads } from '../LifeStreetSpread';
+import { landscapeHeadBand, spreadLandscapeFigures, spreadLandscapeHeads, spreadPortraitHeads, PORTRAIT_HEAD_GAP_REL } from '../LifeStreetSpread';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
@@ -295,7 +295,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, dogRoadFilter, splitCrowdSpots, topBarAvoid } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, dogRoadFilter, splitCrowdSpots, topBarAvoid, walkBandAvoid } from '../StreetCrowdPlacement';
 import { streetTopBarH } from '../LifePortraitLayout';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
@@ -3590,6 +3590,7 @@ export class LifeProtoScene extends Component {
             topBarAvoid(this.h, k, camY, streetTopBarH(this.w, this.h)),
             this.streetOverlayRects().map((r) => screenToWorldRect(r, pan, camY, k)),
             this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)),
+            portrait && this.isBigHeadStreet() ? [walkBandAvoid(this.feetBand(worldW)!, size, tag)] : [],
             // 名字牌不可壓店名招牌
             this.longArt?.plateRects() ?? []);
         const fontSize = Math.max(18, Math.round(d * 0.3));
@@ -3641,7 +3642,10 @@ export class LifeProtoScene extends Component {
     }
 
     private motionField(): ReturnType<typeof streetMotionField> {
-        return streetMotionField(this.layout, this.w, this.h, this.panX, this.camK());
+        const field = streetMotionField(this.layout, this.w, this.h, this.panX, this.camK());
+        // 直拿大頭比全身寬：走動、聊天的間距改用大頭算
+        if (this.isStreetPortrait() && this.isBigHeadStreet()) field.bodyW = () => bigHeadSize(this.h) * PORTRAIT_HEAD_GAP_REL;
+        return field;
     }
 
     /** 小劇場的倍率：不比大街鏡頭遠 */

@@ -27,7 +27,7 @@ export interface CrowdInput {
 export const ROAD_POINTS_PORTRAIT: readonly (readonly [number, number])[] = [
     // 開場那一屏：左、右、中輪流排、前後錯開，前四位（街坊）就分得開
     [60, 494], [312, 570], [326, 570], [215, 325], [95, 375], [262, 375],
-    [115, 570], [130, 325], [300, 325], [92, 570], [68, 418], [75, 190],
+    [140, 570], [130, 325], [300, 325], [92, 570], [68, 418], [75, 190],
     [915, 325], [1085, 325], [915, 415], [1085, 415], [915, 500], [1085, 500], [915, 590], [1085, 590], [1000, 230],
 ];
 /** 橫版：中央大道與攤位列兩側空地（最下面那條路被按鈕列蓋住，不用） */
@@ -61,6 +61,11 @@ export function topBarAvoid(viewH: number, k: number, camY: number, barH: number
         { ...wide, y: (viewH / 2 - barH - camY) / k, h: barH / k },
         { ...wide, y: viewH / 2 - barH / k, h: 1e6 },
     ];
+}
+
+/** 直拿武將的走動帶（整條街寬，含名牌到彈跳的頭頂）：街坊與路人不站，走過來才不疊在一起 */
+export function walkBandAvoid(band: { bottom: number; top: number }, headD: number, tagH: number): TalkRect {
+    return { x: -1e6, y: band.bottom - tagH, w: 2e6, h: band.top - band.bottom + tagH + headD * (1 + HOP_REL) };
 }
 
 /** 左右走動量（占直徑） */

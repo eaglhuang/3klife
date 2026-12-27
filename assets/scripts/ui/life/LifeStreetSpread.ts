@@ -135,6 +135,9 @@ export function spreadLandscapeHeads(ids: readonly string[], w: number, h: numbe
     return out;
 }
 
+/** 直拿武將走動時兩顆頭中心的最小距離（占大頭直徑）：2＝中間隔一個頭寬 */
+export const PORTRAIT_HEAD_GAP_REL = 2;
+
 /** 直拿武將左右走動量上限（占大頭直徑）：走動框＝保留框，太寬會把街坊擠出中段空地 */
 export const PORTRAIT_HEAD_ROAM_REL = 0.05;
 
