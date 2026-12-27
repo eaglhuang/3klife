@@ -19,6 +19,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOpacity, UITransform, view, Widget } from "cc";
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { BATTLE_LOG_EXPANDED_HEIGHT_RATIO, BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
@@ -408,7 +409,7 @@ export class BattleLogComposite extends CompositePanel {
         // 面板貼右側邊緣、頂緣走比例錨點（版面 JSON 的 right／top）；尺寸改了要立刻重排 Widget，
         // 底緣 = 頂緣＋面板高度，由 computeBattleLogHeights 限制在底排頂緣之上
         this._logPanelNode?.getComponent(Widget)?.updateAlignment();
-        this._logPanelNode?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(this._logPanelNode?.getComponent(Layout));
         this._flush();
     }
 

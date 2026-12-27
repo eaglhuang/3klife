@@ -50,7 +50,7 @@ export function buildCountdownIconView(state: Readonly<CountdownState>, now: num
     };
 }
 
-/** 主畫面 HUD 的 flow view：key 與 lobby-season-hud-main.json 的 countdownIconLabel 對應；沒有倒數時隱藏。 */
+/** 倒數圖示的 flow view（文字與顯示開關） */
 export function buildCountdownIconFlowView(
     state: Readonly<CountdownState> | null,
     now: number,
