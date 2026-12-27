@@ -17,7 +17,7 @@ export function createHallBleedPopupsSuite(): TestSuite {
 
     suite.test('諸侯來訪面板開著時也收', () => {
         const scene = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
-        assert.contains(scene, 'panelOpen || this._lordInteractionHost?.panelVisible === true ||');
+        assert.contains(scene, 'bleedPanelOpen || this._lordInteractionHost?.panelVisible === true ||');
     });
 
     return suite;

@@ -118,6 +118,7 @@ export function buildNurtureHubView(input: NurtureHubInput, bottomBar: number): 
     return {
         key: 'hub.nurture', title: text('title', '培育院'), bottomBar,
         edge: { lead: L.pad, tail: L.pad },
+        topClear: L.topClear,
         sections: SECTIONS.map((spec) => sectionOf(spec, input, bottomBar)),
     };
 }

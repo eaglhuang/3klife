@@ -4379,9 +4379,13 @@ export class LobbyScene extends Component {
 
     private _syncSubpage(children: readonly Node[] = this._overlayChildren()): void {
         const open = isLobbySubpageOpen(children);
-        const hall = this.node.getChildByName('LobbyHallHost');
-        const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
-        if (veil) veil.opacity = open ? 0 : 255;
+        // 大廳整層藏起：大廳本體與城池底欄（舊紅底五格）都要透明，否則子頁開著時底欄會從子頁底下透出（PROG-2-12785 培育院）
+        for (const node of [this.node.getChildByName('LobbyHallHost'), this._cityHubHost?.node ?? this.node.getChildByName('CityHubHost')]) {
+            const veil = node?.getComponent(UIOpacity) ?? (open ? node?.addComponent(UIOpacity) : null);
+            if (veil) veil.opacity = open ? 0 : 255;
+        }
+        // 子頁開著時出去逛逛鈕也收起，不然它會從整頁底下透出來
+        streetEntryGate.set('lobby-subpage', open);
         this._holdLobbyNews(holdsLobbyPopups(children));
         // 名帖被彈窗上限擠掉的：開過整頁、回到大廳時補（一般彈窗開關不算，免得繞過上限）
         if (open) this._amiDeferred.leftHall();
@@ -7704,7 +7708,9 @@ export class LobbyScene extends Component {
         const children = this._overlayChildren();
         this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
-        syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
+        // 培育院整頁開著時黑邊也要接上大廳背景（不算整頁遮住）；其他整頁照舊收掉
+        const bleedPanelOpen = isLobbyPanelOpen(children.filter((c) => c.name !== 'NurtureHubPage'));
+        syncHallBleed(this._lobbyHallHost?.node, bleedPanelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
         const panel = this._year1Panel;
         if (panel?.node?.isValid) {
