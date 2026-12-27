@@ -1,0 +1,77 @@
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index fe3f6077cc..2a8127023f 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -33,6 +33,8 @@ export interface Year1GoalsSessionPort {
+     markYear1GoalClaimed(goalId: string): Promise<void>;
+     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
+     excludeFromYearSilverIncome(amount: number): void;
++    /** 壓住存檔到回傳的函式被呼叫：發獎、記已領、不計年收入要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ export interface Year1GoalsPorts {
+@@ -182,10 +184,16 @@ export class Year1GoalsController {
+ 
+     private async _claimOne(goal: Year1GoalDef, kind: Year1RewardKind): Promise<number> {
+         const { session, claim, toast } = this._ports;
+-        const outcome = await claim(goal, kind);
+-        if (!outcome.ok) return 0;
+-        await session.markYear1GoalClaimed(goal.id);
+-        if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++        const release = session.holdActionSaves?.();
++        let outcome: Year1ClaimOutcome;
++        try {
++            outcome = await claim(goal, kind);
++            if (!outcome.ok) return 0;
++            if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++            await session.markYear1GoalClaimed(goal.id);
++        } finally {
++            await release?.();
++        }
+         if (!outcome.replayed) toast(this._toastText(goal, kind, outcome.silver));
+         return outcome.silver;
+     }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 59720b9d32..67a343f2dd 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -230,6 +230,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
+         get isAdultHousehold() { return services().session.isAdultHousehold(); },
+         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
+         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
++        holdActionSaves: () => services().session.holdActionSaves(),
+     };
+     ctx.year1Goals = new Year1GoalsController({
+         session: sessionPort,
+diff --git a/tests/Year1Goals.test.ts b/tests/Year1Goals.test.ts
+index 174690b4c9..8220e38a5d 100644
+--- a/tests/Year1Goals.test.ts
++++ b/tests/Year1Goals.test.ts
+@@ -541,6 +541,26 @@ export function createYear1GoalsSuite(): TestSuite {
+         assert.equals('y1_first_talk:5', at([...three, 'y1_first_spouse']));
+     });
+ 
++    suite.test('領目標獎勵時關遊戲：任何一筆寫檔都不會有「已入帳、年收入沒扣回」', async () => {
++        const writes: string[] = [];
++        let paid = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${paid}:${income}`); };
++        const controller = new Year1GoalsController({
++            session: {
++                year1Goals: normalizeYear1GoalsState({ completed: ['y1_first_battle'] }),
++                currentYear: 1,
++                markYear1GoalClaimed: async () => persist(),
++                excludeFromYearSilverIncome: (n) => { income -= n; },
++                holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++            },
++            claim: async () => { paid = true; income += 25; persist(); return { ok: true, silver: 25, replayed: true } as never; },
++            t: (key) => key,
++            toast: () => undefined,
++        });
++        await (controller as any)._claimOne({ id: 'y1_first_battle' }, 'goal');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('沒有子嗣時親子互動的前往改帶去結親，有子嗣才開培育', () => {
+         const nextOf = (hasNurtureChild: boolean) => new Year1GoalsController({
+             session: {

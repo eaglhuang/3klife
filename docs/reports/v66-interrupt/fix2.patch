@@ -1,0 +1,58 @@
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 59720b9d32..5e81c8fa7c 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -383,11 +383,17 @@ export function retryYearEndReward(ctx: LobbySeasonPanelsContext): Promise<void>
+ }
+ 
+ async function creditYearEndReward(result: YearEndRankingResult) {
+-    const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+-    services().session.excludeFromYearSilverIncome(outcome.silver);
+-    // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
+-    if (outcome.silver > 0) await services().session.save().catch(() => undefined);
+-    return outcome;
++    // 進大廳補送時沒有外層壓存檔：發獎和扣回年收入要落在同一筆
++    const release = services().session.holdActionSaves();
++    try {
++        const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
++        services().session.excludeFromYearSilverIncome(outcome.silver);
++        // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
++        if (outcome.silver > 0) await services().session.save().catch(() => undefined);
++        return outcome;
++    } finally {
++        await release();
++    }
+ }
+ 
+ /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
+diff --git a/tests/YearEndSettleWithoutCeremony.test.ts b/tests/YearEndSettleWithoutCeremony.test.ts
+index 8a46828964..79f3e4b3dc 100644
+--- a/tests/YearEndSettleWithoutCeremony.test.ts
++++ b/tests/YearEndSettleWithoutCeremony.test.ts
+@@ -89,6 +89,26 @@ export function createYearEndSettleWithoutCeremonySuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('進大廳補送賞賜時關遊戲：每一筆寫檔的年收入都已扣回賞賜', async () => {
++        await withWorld(async ({ panels, ctx, session }) => {
++            await year(session);
++            // 只記了典禮分數、賞賜還沒入帳的狀態
++            await session.recordYearEndCeremonyScore(session.gameTime.currentYear - 1, 9999);
++            const writes: any[] = [];
++            const service = session._save;
++            const real = service.save.bind(service);
++            service.save = async (snap: any, rev?: number) => { writes.push(JSON.parse(JSON.stringify(snap))); await real(snap, rev); };
++            session.setAutoSave(true);
++            const before = session.createSnapshot().resources?.yearSilverIncome ?? 0;
++            const silver0 = session.silverLedger.silverBalance();
++            await panels.retryYearEndReward(ctx);
++            assert.isTrue(session.silverLedger.silverBalance() > silver0, '有入帳');
++            const paid = writes.filter((w) => (w.rewardMeta?.grants ?? []).some((g: any) => String(g.key).startsWith('yearEnd:')));
++            assert.isTrue(paid.length > 0, '有寫檔');
++            assert.isTrue(paid.every((w) => (w.resources?.yearSilverIncome ?? 0) <= before), paid.map((w) => w.resources?.yearSilverIncome).join());
++        });
++    });
++
+     suite.test('重複結算不重做、不清新年度戰功', async () => {
+         await withWorld(async ({ panels, ctx, session, hero }) => {
+             kills(hero, 4000);

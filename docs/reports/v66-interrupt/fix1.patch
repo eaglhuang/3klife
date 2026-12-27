@@ -1,0 +1,74 @@
+diff --git a/assets/scripts/ui/core/FirstYearMoments.ts b/assets/scripts/ui/core/FirstYearMoments.ts
+index 551080231a..d2314a06b0 100644
+--- a/assets/scripts/ui/core/FirstYearMoments.ts
++++ b/assets/scripts/ui/core/FirstYearMoments.ts
+@@ -68,6 +68,8 @@ export interface FirstYearMomentPorts {
+     creditFame(amount: number): number;
+     excludeFromYearSilverIncome(amount: number): void;
+     save(): Promise<void>;
++    /** 壓住存檔到回傳的函式被呼叫：發獎和「不計年收入」要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ /** 領這一刻的獎勵；回 true＝第一次領到，要演出。已領過或失敗回 false（失敗下次再試） */
+@@ -76,6 +78,7 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+     // 名聲先入帳：獎勵指令存發放紀錄時一起落盤，不會有「紀錄存了、名聲沒存」；沒領成就退回
+     const fame = moment.fame > 0 ? ports.creditFame(moment.fame) : 0;
+     let first = false;
++    const release = ports.holdActionSaves?.();
+     try {
+         const res = await ports.api.cmd<RewardGrantResult>('reward.claim', {
+             bundleId: moment.bundleId,
+@@ -83,12 +86,14 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+             source: { kind: 'firstYearMoment', ref: id },
+         });
+         first = !isApiFail(res) && !res.result.replayed;
++        if (first) ports.excludeFromYearSilverIncome(moment.silver);
+     } catch { /* 下次再試 */ }
+     if (!first) {
+         if (fame > 0) ports.creditFame(-fame);
++        await release?.();
+         return false;
+     }
+-    ports.excludeFromYearSilverIncome(moment.silver);
++    await release?.();
+     // 錢已入帳：存檔失敗也照演，之後的自動存檔會再寫
+     try { await ports.save(); } catch { /* 略 */ }
+     return true;
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+index 2858d719d9..1e5699f6bf 100644
+--- a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -29,6 +29,7 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
+         creditFame: (amount) => session.creditFame(amount),
+         excludeFromYearSilverIncome: (amount) => session.excludeFromYearSilverIncome(amount),
+         save: async () => { if (session.hasSaveService) await session.save(); },
++        holdActionSaves: () => session.holdActionSaves(),
+     }, id);
+     if (!first || !parent.isValid) return;
+     lobbyPopupBudget.force(id);
+diff --git a/tests/FirstYearMoments.test.ts b/tests/FirstYearMoments.test.ts
+index c60b445581..1b7ef1677e 100644
+--- a/tests/FirstYearMoments.test.ts
++++ b/tests/FirstYearMoments.test.ts
+@@ -50,6 +50,20 @@ export function createFirstYearMomentsSuite(): TestSuite {
+         assert.isTrue(!isFirstYearYearEndCardDue(facts(4, [], false)));
+     });
+ 
++    suite.test('關遊戲也不半套：任何一筆寫檔都不會有「賞賜已領、年收入還沒扣回」', async () => {
++        const writes: string[] = [];
++        let granted = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${granted}:${income}`); };
++        await claimFirstYearMoment({
++            api: { cmd: (async () => { granted = true; income += FIRST_YEAR_MOMENTS.yearEnd.silver; persist(); return { ok: true, result: { replayed: false, plan: [] } }; }) as never },
++            creditFame: (n) => n,
++            excludeFromYearSilverIncome: (n) => { income -= n; },
++            save: async () => persist(),
++            holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++        }, 'yearEnd');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('只領一次：名聲、不計年收入、存檔都只做一次；失敗下次再試', async () => {
+         const log: string[] = [];
+         const p = ports(log);
