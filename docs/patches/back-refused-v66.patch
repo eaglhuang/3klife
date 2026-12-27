@@ -1,0 +1,38 @@
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 360e1f062..3405b67b8 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -594,6 +594,7 @@ export class ResultPopupComposite extends CompositePanel {
+     /** BattleScene 使用的結果 key 相容入口。 */
+     /** generalId：我方主將（kebab id），結算窗上方顯示其頭像（PROG-2-1128）；沒有則留剪影 */
+     public async showResult(result: string, details?: string, generalId?: string, retreated = false, cause?: string): Promise<void> {
++        this._backRefused = false; // 每一場結算窗重新算（節點重用；阿米重打也走這裡）
+         const typeMap: Record<string, BattleResult['resultType']> = {
+             'player-win': 'victory', 'victory': 'victory',
+             'enemy-win': 'defeat',   'defeat': 'defeat',
+@@ -1119,7 +1120,6 @@ export class ResultPopupComposite extends CompositePanel {
+         this._applyDetailToggle();
+         this._applyAmiCard();
+         this._applyReplayVisibility();
+-        this._backRefused = false; // 每一場結算窗重新算
+         // 點暗幕不關閉結算窗：戰鬥已結束、棋盤不能再操作，關掉後玩家沒有任何出口會卡在戰場（PROG-2-9307）。
+         // 只能從「返回大廳」或「再戰一次」離開；暗幕只負責擋住底下的點擊。
+         const overlay = binder.getNode('Overlay');
+diff --git a/tests/BattleClaimDurable.test.ts b/tests/BattleClaimDurable.test.ts
+index 829a44cdd..3eea29667 100644
+--- a/tests/BattleClaimDurable.test.ts
++++ b/tests/BattleClaimDurable.test.ts
+@@ -308,5 +308,13 @@ export function createBattleClaimDurableSuite(): TestSuite {
+         }));
+     }
+ 
++    suite.test('結算窗重開時「返回被拒」歸零（阿米免費重打不經返回鈕與再戰）', () => {
++        const { ResultPopupComposite } = require('../assets/scripts/ui/components/ResultPopupComposite');
++        const popup: any = Object.create(ResultPopupComposite.prototype);
++        popup._backRefused = true;
++        void popup.showResult('player-win').catch(() => undefined);
++        assert.isFalse(popup._backRefused);
++    });
++
+     return suite;
+ }
