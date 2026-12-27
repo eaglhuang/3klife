@@ -1,0 +1,33 @@
+diff --git a/tests/WorldWiring.test.ts b/tests/WorldWiring.test.ts
+index f73382f8b..1ce776de2 100644
+--- a/tests/WorldWiring.test.ts
++++ b/tests/WorldWiring.test.ts
+@@ -16,3 +16,5 @@ import { B_SLICE_OWNERSHIP, B_FIXED_SLICES, mergeBSave, splitBSave } from '../as
+ import { expandDeferredRoots, NEW_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncDeltaDefer';
+-import { SYNC_PATCH_ROOT_KEYS, SYNC_ROOT_KEY_KINDS } from '../server/schema/sync06-patch-whitelist';
++import { SYNC_PATCH_ROOT_KEYS, SYNC_ROOT_KEY_KINDS, validateSyncPatchPaths, validateSyncPatchValues } from '../server/schema/sync06-patch-whitelist';
++import { applyJsonPatches } from '../server/src/sync';
++import { DeltaPatchBuilder } from '../assets/scripts/core/services/DeltaPatchBuilder';
+ 
+@@ -152,2 +154,21 @@ export function createWorldWiringSuite(): TestSuite {
+ 
++    suite.test('差異上傳：七欄型別對得上；陣列縮短與清空經白名單驗證、伺服器依序套用後相同', () => {
++        const kinds = { worldCities: 'object', worldWars: 'array', worldPacts: 'array', worldLordPlans: 'object', worldOfficers: 'object', worldRulers: 'object', pendingAcademyYearSeasons: 'number' };
++        for (const [key, kind] of Object.entries(kinds)) assert.equals(kind, SYNC_ROOT_KEY_KINDS[key], key);
++        const full = seasons(12).saved;
++        assert.isTrue((full.worldWars?.length ?? 0) >= 3, '要有夠多戰事才測得到縮短');
++        const next = [
++            { ...full, worldWars: full.worldWars!.slice(3), worldPacts: [] },
++            { ...full, worldCities: {}, worldWars: [], worldPacts: [], worldLordPlans: {}, worldOfficers: {}, worldRulers: {}, pendingAcademyYearSeasons: 0 },
++        ];
++        for (const current of next) {
++            const base = JSON.parse(JSON.stringify({ ...full, pendingAcademyYearSeasons: 3 }));
++            const want = JSON.parse(JSON.stringify(current));
++            const patches = DeltaPatchBuilder.build(base, want) as Parameters<typeof applyJsonPatches>[1];
++            assert.isTrue(validateSyncPatchPaths(patches) === null, String(validateSyncPatchPaths(patches)));
++            assert.isTrue(validateSyncPatchValues(patches) === null, String(validateSyncPatchValues(patches)));
++            same(want, applyJsonPatches(base, patches), '伺服器套用');
++        }
++    });
++
+     suite.test('舊伺服器拒收：七欄都在新欄位清單，天下六欄整組延後', () => {
