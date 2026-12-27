@@ -1,0 +1,46 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f2d642e09..adcbb45ea 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10691,7 +10691,10 @@ export class GameSession implements AcademyRecordPort {
+         const release = this.holdSeasonSaves();
+         try {
+             await this.planSeasonEndListings();
+-            await this.planSeasonEndNpcBuys(api);
++            // 上次存到一半時可能已經買過：本季有 NPC 成交就不再買第二輪
++            const season = this._clock.state.totalSeasonsElapsed;
++            const buyers = [parseNpcMarketBuyParams(npcMarketBuyData).buyerId, COLLECTOR_BUYER_ID];
++            if (!this._marketListings.some((l) => l.settledAt === season && buyers.indexOf(l.buyerId ?? '') >= 0)) await this.planSeasonEndNpcBuys(api);
+             await this.settleSeasonPayroll(config);
+             this.applySeasonEndGrainDelist(config);
+         } finally { await release(); }
+diff --git a/tests/SeasonInterrupt.test.ts b/tests/SeasonInterrupt.test.ts
+index 28b547d7a..dfab38c92 100644
+--- a/tests/SeasonInterrupt.test.ts
++++ b/tests/SeasonInterrupt.test.ts
+@@ -159,6 +159,25 @@ export function createSeasonInterruptSuite(): TestSuite {
+         } finally { t.session.seasonSaveHoldMs = ms; t.restore(); }
+     });
+ 
++    suite.test('半套存檔後補跑：NPC 買家這季不再買第二輪', async () => {
++        const t = await setup();
++        try {
++            await t.session.advanceSeason();
++            await t.session.planSeasonEndListings();
++            const seller = t.session.roster[1].id;
++            const base = t.session._marketListings[0];
++            t.session._marketListings = [...t.session._marketListings, ...Array.from({ length: 30 }, (_, i) => (
++                { ...base, id: `probe-${i}`, sellerId: seller, count: 1, unitPriceGold: 5, settledAt: null }))];
++            const sold = () => t.session.createSnapshot().marketListings.filter((l: any) => l.sellerId === seller && l.settledAt !== null).length;
++            // 半套：掛單與採購已落盤，發薪還沒
++            await t.session.planSeasonEndNpcBuys(services().api);
++            const once = sold();
++            assert.isTrue(once > 0, '有買到');
++            await t.session.settleMissedSeasonEnd(services().api, config());
++            assert.equals(once, sold());
++        } finally { t.restore(); }
++    });
++
+     suite.test('大廳換季前先補上一季漏掉的季末步驟', () => {
+         const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+         const body = lobby.slice(lobby.indexOf('private async _advanceSeasonWithSalaries()'));
