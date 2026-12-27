@@ -130,6 +130,19 @@ export function createWorldSaveIsolationSuite(): TestSuite {
         });
     });
 
+    suite.test('情境1b：讀甲後以同一固定種子開新遊戲（npcPlayerId 相同）：天下欄位仍清空，城主回開局表', async () => {
+        await withWorldOn(async () => {
+            const s = newSession();
+            await loadWith(s, SEED_A, worldA());
+            const seat = s.playerHallMapSeat;
+            s.startNewGame(SEED_A);
+            assertEmptyWorldTruth(worldOf(s), '同種子新遊戲');
+            assertOpeningOwners(s, '同種子新遊戲');
+            assert.isTrue(s.peekLordWorldWar('wA') === undefined, '同種子新遊戲不應查得甲的戰事');
+            assert.equals(startTable(seat).cityOwner.xiangyang ?? '', worldTableView(seat)?.cityOwner.xiangyang ?? '', '同種子新遊戲襄陽應為開局表');
+        });
+    });
+
     suite.test('情境2：讀甲 → 讀乙：城主、守軍、戰事、盟約、諸侯計畫全是乙的', async () => {
         await withWorldOn(async () => {
             const s = newSession();

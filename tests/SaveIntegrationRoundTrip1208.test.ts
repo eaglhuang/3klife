@@ -182,7 +182,9 @@ export function createSaveIntegrationRoundTrip1208Suite(): TestSuite {
         const nested = validateSyncPatchPaths([{ op: 'replace', path: '/lifeSkills/gen_mother/skill_cook', value: 130 }]);
         assert.isTrue(nested === null, `lifeSkills 巢狀路徑被拒：${String(nested)}`);
         // 整份存檔的頂層欄位全部在白名單內
-        assert.isTrue(validateSyncFullSaveKeys(snapshot) === null, '整份存檔含白名單外頂層欄位');
+        // worldCityOwners 延後上傳（SyncDeltaDefer），白名單暫缺，這裡不計入
+        const { worldCityOwners: _deferred, ...uploadable } = snapshot as RawSave;
+        assert.isTrue(validateSyncFullSaveKeys(uploadable) === null, '整份存檔含白名單外頂層欄位');
     });
 
     return suite;

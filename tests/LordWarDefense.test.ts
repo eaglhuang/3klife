@@ -1,6 +1,7 @@
 /**
  * 天下戰事守城戰（使用者 12/27）：沿用年終守城關卡，輸了不丟城只扣軍糧，戰果交給天下戰事。
  */
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -55,10 +56,13 @@ export function createLordWarDefenseSuite(): TestSuite {
     });
 
     suite.test('大地圖總開關關著：沒有守城戰', () => {
-        const session = new GameSession();
-        session.setRosterStore(new InMemoryRosterStore([]));
-        (session as any)._worldSave = warSave();
-        assert.equals(null, session.pendingLordDefense());
+        setWorldTableOnForTest(false);
+        try {
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            (session as any)._worldSave = warSave();
+            assert.equals(null, session.pendingLordDefense());
+        } finally { setWorldTableOnForTest(null); }
     });
 
     for (const [label, result] of [['打輸', 'enemy-win'], ['打贏', 'player-win']] as const) {
