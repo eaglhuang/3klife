@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
 import { warmBattleAudio } from '../shared/BattleAudio';
@@ -465,25 +466,33 @@ async function createGeneralUnit(id: string, faction: Faction, enemyScale?: Enem
   return new GeneralUnit(DEFAULT[id]);
 }
 
+type SortieFoodStage = Parameters<typeof firstYearSortieFood>[1];
+
+/** 街坊送糧的開場提示（只在本場真的補了糧時用） */
+export function neighborFoodLine(): string {
+  return services().i18n.tr('battle.log.neighbor_food', '街坊把存糧搬來了');
+}
+
 /**
  * 名冊武將出戰時的出征帳本設定（PROG-2-0070/0072）：帶兵上限由統率推算，城市兵源與糧草取存檔儲備。
  * 內建 demo 武將（名冊裡沒有）回傳 null，戰場維持舊版不扣軍勢。
  */
-export function buildRosterSortieInput(general: GeneralUnit): CreateSortieInput | null {
+export function buildRosterSortieInput(general: GeneralUnit, stage?: SortieFoodStage): CreateSortieInput | null {
   if (general.faction !== Faction.Player) return null;
   const input = services().session.getSortieInput(general.id);
   if (!input) return null;
   // 戰場開局才消耗季末糧不足折扣（TRP-12）；預覽不走這裡
-  return { ...input, tallyFoodDiscount: services().session.consumeTallyFoodDiscount() };
+  const food = firstYearSortieFood(input.food, stage, services().session.isReworkSave());
+  return { ...input, food, tallyFoodDiscount: services().session.consumeTallyFoodDiscount() };
 }
 
 /**
  * 出征帳本與是否為模擬帳本（PROG-2-9711）：名冊武將有正式帳本就用正式的；
  * QA 預覽／直進戰場沒有帳本時補一份模擬帳本，讓委任（自動代打）能出兵，戰後不寫回存檔。
  */
-export function resolveBattleSortieInput(general: GeneralUnit, entrySource: BattleEntrySourceLike): { input: CreateSortieInput; preview: boolean } | null {
-  const roster = buildRosterSortieInput(general);
-  if (roster) return { input: roster, preview: false };
+export function resolveBattleSortieInput(general: GeneralUnit, entrySource: BattleEntrySourceLike, stage?: SortieFoodStage): { input: CreateSortieInput; preview: boolean; neighborFood?: boolean } | null {
+  const roster = buildRosterSortieInput(general, stage);
+  if (roster) return { input: roster, preview: false, neighborFood: roster.food > services().session.military.food };
   if (general.faction !== Faction.Player || !wantsPreviewSortie(entrySource)) return null;
   return { input: buildPreviewSortieInput(general), preview: true };
 }

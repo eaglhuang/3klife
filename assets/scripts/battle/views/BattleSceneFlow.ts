@@ -9,7 +9,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import type { BattleController } from '../controllers/BattleController';
-import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
+import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, neighborFoodLine, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
 import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
@@ -121,7 +121,7 @@ export class BattleSceneFlow {
     const weatherSchedule = battleParams?.weatherSchedule ?? encounter?.weatherSchedule;
     if (weatherSchedule) ctrl.setWeatherSchedule(weatherSchedule);
     // 名冊武將出戰：部署改扣出征軍勢與糧草（PROG-2-0070）
-    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource);
+    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource, encounter);
     if (sortie) ctrl.configureSortie({ ...sortie.input, scenePresetId: scenePresetIdOf(encounter?.battleKind) }, { preview: sortie.preview });
     ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
     // 手牌虎符與出戰名單：與首次開戰共用 buildBattleHandLoadout（PROG-2-10490），不再沿用開戰前的狀態
@@ -163,6 +163,10 @@ export class BattleSceneFlow {
     const battleLogPanel = this.ctx.getBattleLogPanel();
     battleLogPanel?.clear();
     appendLogTr(battleLogPanel, 'battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood);
+    if (sortie?.neighborFood) {
+      battleLogPanel?.append(neighborFoodLine());
+      deployRuntime?.showToast(neighborFoodLine());
+    }
     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
     const tip = consumeBattleTip();

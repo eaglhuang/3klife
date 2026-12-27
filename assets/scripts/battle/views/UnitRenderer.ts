@@ -1714,7 +1714,7 @@ export class UnitRenderer extends Component {
           view.visualNode.active = !shownStandee;
           if (shownStandee) this.placeholders.hide(unitId);
           else this.placeholders.sync(unitId, 'general', unit.faction === Faction.Enemy, side?.x ?? view.labelNode.position.x,
-            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active);
+            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active, general.id);
         } else if (config) {
           this.generalStandees.remove(unitId);
           const p = view.labelNode.position;
@@ -2194,7 +2194,9 @@ export class UnitRenderer extends Component {
         return;
       }
     } else this.generalStandees.remove(id);
-    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active)) this.silhouettes.remove(id);
+    // 沒有 Spine（或載不起來）的主將帶上 id，讓替身先用本人的 Q 版圖；Spine 只是還在載的不帶
+    const ownArtId = needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path)) ? general.id : undefined;
+    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active, ownArtId)) this.silhouettes.remove(id);
     else this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
   }
 

@@ -60,6 +60,16 @@ export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null
     return stage?.firstYearStory === true;
 }
 
+/**
+ * 本場出征帳本的軍糧：新流程存檔打劇情關且不足關卡下限時補到下限，其餘原樣。
+ * 只改帳本、不入庫：不加存檔欄位就擋不住「補了→拿去兌換→再補」，帳本用則戰後只會扣糧，不會憑空增加。
+ */
+export function firstYearSortieFood(
+    food: number, stage: { firstYearStory?: boolean; sortieFoodFloor?: number } | null | undefined, reworkSave: boolean,
+): number {
+    return reworkSave && isFirstYearStoryStage(stage) ? Math.max(food, stage?.sortieFoodFloor ?? 0) : food;
+}
+
 /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
 export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));

@@ -4,6 +4,7 @@
  * 開關 worldTableOn 預設關：關著時 worldTableView 回 null，各畫面走原本的程式。
  * Unity 對照：一份 ScriptableObject 開局表＋查詢函式。
  */
+import { previewSearch } from '../systems/PreviewUrl';
 import provinces from '../../../resources/data/hall-map/han13-provinces.json';
 import { cityZhFallback } from './CityZhNames';
 import table from '../../../resources/data/world-city-start-owner.v1.json';
@@ -27,11 +28,10 @@ interface Table {
 
 const TABLE = table as unknown as Table;
 
-/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（預覽驗收用） */
+/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（只有預覽模式有效） */
 export function worldTableOn(): boolean {
     if (TABLE.worldTableOn === true) return true;
-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    return /[?&]worldTableOn=1(&|$)/.test(search);
+    return /[?&]worldTableOn=1(&|$)/.test(previewSearch());
 }
 
 /** 玩家的城：所在州的主城（playerCities 第一座）；州認不得時退回襄陽（同根據地的荊州退路） */
