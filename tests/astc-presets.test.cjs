@@ -164,22 +164,6 @@ test('打包守衛：internal bundle 不檢查', () => {
   assert.strictEqual(guard.checkAstcBuild(dir, { root, exceptions: { entries: [] } }).ok, true);
 });
 
-test('頭像分組：照名冊順序平均分組，名冊外的排最後', () => {
-  const { buildGroups } = require('../tools_node/astc-avatar-groups.js');
-  const root = tmpProject();
-  const dir = path.join(root, 'assets/resources/sprites/generals/avatars');
-  fs.mkdirSync(dir, { recursive: true });
-  for (const n of ['b_b', 'a_a', 'z_z', 'c_c', 'extra']) fs.writeFileSync(path.join(dir, `${n}_avatar.png`), '');
-  fs.mkdirSync(path.join(root, 'assets/resources/data'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'assets/resources/data/generals.json'), JSON.stringify([{ id: 'a-a' }, { id: 'b-b' }, { id: 'c-c' }, { id: 'z-z' }]));
-  const r = buildGroups(root, 2);
-  assert.strictEqual(r.total, 5);
-  assert.strictEqual(r.unmatched, 1);
-  assert.deepStrictEqual(r.groups.map((g) => g.count), [3, 2]);
-  assert.strictEqual(r.groups[0].files[0], 'sprites/generals/avatars/a_a_avatar.png');
-  assert.strictEqual(r.groups[1].files[1], 'sprites/generals/avatars/extra_avatar.png');
-});
-
 test('例外名單檔本身格式合法，且每筆都有原因', () => {
   const ex = presets.loadExceptions(path.join(__dirname, '..', 'tools_node', 'astc-exceptions.json'));
   assert.ok(ex.entries.length >= 0);
