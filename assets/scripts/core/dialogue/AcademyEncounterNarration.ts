@@ -19,6 +19,7 @@ import {
 import type { AcademyOutingEncounterRecord } from '../systems/nurture/AcademyTypes';
 import { canonicalOutingPlaceId } from '../systems/nurture/AcademyOutingPlaces';
 import encounterRulesJson from '../../../resources/data/academy-outing-encounter.json';
+import { isLineBlockedFor } from '../systems/AdultGate';
 
 export interface AcademyEncounterNarrationInput {
     /** 引擎寫入快照的相遇紀錄（可為 null／undefined 表示沒有相遇） */
@@ -85,7 +86,7 @@ export function buildAcademyEncounterNarration(
         input.personality,
         { ...opts, lastLineId: input.lastLineId ?? null },
     );
-    if (selection.source === 'none' || !selection.lineId || selection.text.length === 0) return null;
+    if (selection.source === 'none' || !selection.lineId || selection.text.length === 0 || isLineBlockedFor(record.generalId, selection.text)) return null;
 
     return {
         lineId: selection.lineId,
