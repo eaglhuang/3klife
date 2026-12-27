@@ -1,0 +1,146 @@
+diff --git a/assets/scripts/ui/core/LobbyMaterialSkin.ts b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+index e984cea07..3504b8f6e 100644
+--- a/assets/scripts/ui/core/LobbyMaterialSkin.ts
++++ b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+@@ -11,6 +11,7 @@ import { premiumSprite } from '../components/PremiumKit';
+ import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
+ import { setMaterialScope } from './MaterialPlateLogic';
+ import { findUcufNode } from './UcufNodeLookup';
++import { SEASON_PLATE_HIT_NODE } from './SeasonPlateHit';
+ 
+ export const LOBBY_MATERIAL = 'porcelain';
+ 
+@@ -60,7 +61,7 @@ export function dressLobbyHall(screenRoot: Node): void {
+     dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.dock'), { kind: 'plate', padX: 2, solid: sortie ? [sortie.name] : [] });
+     dressLobbyNode(findUcufNode(screenRoot, 'lobby-hall-screen.back'), { kind: 'main' });
+     // Read-only information must not look like a button: translucent board with a thin gold line.
+-    for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'info', keep: ['PortraitLeadAvatar'] });
++    for (const name of HEADER_NODES) dressLobbyNode(byName(screenRoot, name), { kind: 'info', keep: ['PortraitLeadAvatar', SEASON_PLATE_HIT_NODE] });
+     dressRow(findUcufNode(screenRoot, 'lobby-hall-screen.resource-row'), { kind: 'info', padX: 2, padY: 0 });
+     for (const [chipName, labelName, icon] of CHIPS) {
+         const chip = byName(screenRoot, chipName);
+diff --git a/assets/scripts/ui/core/SeasonPlateHit.ts b/assets/scripts/ui/core/SeasonPlateHit.ts
+new file mode 100644
+index 000000000..6dc0284ef
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonPlateHit.ts
+@@ -0,0 +1,38 @@
++// @spec-source → UI 觸控下限 44×44 css：大廳季節牌的點擊區
++/**
++ * SeasonPlateHit — 季節牌外觀只有 74 高（橫屏），手指點不準。掛一塊看不見的子節點當點擊區，牌子畫面不變。
++ *
++ * Unity 對照：像在小圖示底下放一個透明、比較大的 Button RectTransform。
++ */
++import { Layout, Node, UITransform } from 'cc';
++
++export const SEASON_PLATE_HIT_NODE = 'SeasonPlateHit';
++/** 375 寬手機上的 44 css px，換成設計單位（與 LobbyMaterialSkin 的 MIN_TOUCH 相同） */
++export const SEASON_PLATE_MIN_TOUCH = 128;
++
++export function seasonPlateHitSize(width: number, height: number): { width: number; height: number } {
++    return { width: Math.max(width, SEASON_PLATE_MIN_TOUCH), height: Math.max(height, SEASON_PLATE_MIN_TOUCH) };
++}
++
++/** 重複呼叫不會疊出第二塊；回傳點擊區節點，點擊由呼叫端接 */
++export function mountSeasonPlateHit(plate: Node): Node | null {
++    const size = plate.getComponent(UITransform);
++    if (!size) return null;
++    let hit = plate.getChildByName(SEASON_PLATE_HIT_NODE);
++    if (!hit) {
++        // 牌子裡是直向排版：先排好再關掉，點擊區才不會把年季字擠走
++        const layout = plate.getComponent(Layout);
++        if (layout?.enabled) {
++            layout.updateLayout();
++            layout.enabled = false;
++        }
++        hit = new Node(SEASON_PLATE_HIT_NODE);
++        hit.layer = plate.layer;
++        hit.addComponent(UITransform);
++        plate.addChild(hit);
++    }
++    const next = seasonPlateHitSize(size.width, size.height);
++    hit.getComponent(UITransform)!.setContentSize(next.width, next.height);
++    hit.setPosition((0.5 - size.anchorX) * size.width, (0.5 - size.anchorY) * size.height, 0);
++    return hit;
++}
+diff --git a/assets/scripts/ui/core/SeasonPlateHit.ts.meta b/assets/scripts/ui/core/SeasonPlateHit.ts.meta
+new file mode 100644
+index 000000000..bc49e29b2
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonPlateHit.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "cd3d758a-b7e8-4f79-8252-70c5eabf9868",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 82ff3825d..9945a294b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -45,6 +45,7 @@ import { SortieHintController } from '../core/SortieHintController';
+ import { SortieHintPulseView } from '../core/SortieHintPulseView';
+ import { findUcufNode } from '../core/UcufNodeLookup';
+ import { seasonPlateCard } from '../core/SeasonPlateCardModel';
++import { mountSeasonPlateHit } from '../core/SeasonPlateHit';
+ import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
+ import { nationDef } from '../../core/systems/RivalNations';
+ import type { SkinSlot } from '../core/UISpecTypes';
+@@ -7151,7 +7152,8 @@ export class LobbyScene extends Component {
+     private _bindSeasonPlate(hall: Node): void {
+         const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
+         if (!plate) return;
+-        plate.on(Node.EventType.TOUCH_END, () => {
++        const hit = mountSeasonPlateHit(plate);
++        hit?.on(Node.EventType.TOUCH_END, () => {
+             const session = services().session;
+             this._eventModals.seasonCard(seasonPlateCard({
+                 time: session.gameTime, countdown: session.countdown, travel: session.travel,
+diff --git a/tests/SeasonPlateHit.test.ts b/tests/SeasonPlateHit.test.ts
+new file mode 100644
+index 000000000..1f85e0fe9
+--- /dev/null
++++ b/tests/SeasonPlateHit.test.ts
+@@ -0,0 +1,38 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite } from './TestRunner';
++import { seasonPlateHitSize } from '../assets/scripts/ui/core/SeasonPlateHit';
++
++const root = path.resolve(__dirname, '..');
++type Spec = { name?: string; width?: number; height?: number; widget?: { top?: number }; children?: Spec[] };
++
++function find(node: Spec, name: string): Spec | null {
++    if (node.name === name) return node;
++    for (const child of node.children ?? []) { const hit = find(child, name); if (hit) return hit; }
++    return null;
++}
++
++export function createSeasonPlateHitSuite(): TestSuite {
++    const suite = new TestSuite('季節牌點擊區');
++    for (const [file, cssPerUnit] of [['lobby-hall-screen.layout', 375 / 1080], ['lobby-hall-screen.layout.portrait', 375 / 1080]] as const) {
++        suite.test(`${file}：至少 44×44 css，且不壓到下面的資源列`, () => {
++            const spec = JSON.parse(fs.readFileSync(path.join(root, `assets/resources/ui-spec/layouts/${file}.json`), 'utf8'));
++            const tree = (spec.root ?? spec) as Spec;
++            const bar = find(tree, 'LobbyHallScreen_div_3')!;
++            const plate = find(tree, 'LobbyHallScreen_div_8')!;
++            const size = seasonPlateHitSize(plate.width!, plate.height!);
++            if (size.width * cssPerUnit < 44 || size.height * cssPerUnit < 44) throw new Error(`太小：${size.width}×${size.height}`);
++            const row = find(tree, 'LobbyHallScreen_div_11')!;
++            // 橫屏三塊水平排開，只會往上下長；直屏資源列在第二行
++            if (row.widget?.top !== undefined) {
++                const bottom = (plate.widget?.top ?? 0) + plate.height! / 2 + size.height / 2;
++                if (bottom > row.widget.top) throw new Error(`點擊區底 ${bottom} 壓到資源列 ${row.widget.top}`);
++            } else if (size.width > plate.width!) {
++                throw new Error(`點擊區變寬（${size.width} > ${plate.width}），會蓋到左右`);
++            }
++            const above = (bar.widget?.top ?? 0) + (plate.widget?.top ?? (bar.height! - plate.height!) / 2) + plate.height! / 2 - size.height / 2;
++            if (above < -4) throw new Error(`點擊區超出畫面上緣 ${above}`);
++        });
++    }
++    return suite;
++}
