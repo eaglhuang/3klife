@@ -1,0 +1,313 @@
+diff --git a/tests/TenYearPlayDriver.ts b/tests/TenYearPlayDriver.ts
+index a60968001e..96884bf0fd 100644
+--- a/tests/TenYearPlayDriver.ts
++++ b/tests/TenYearPlayDriver.ts
+@@ -2,6 +2,8 @@
+ /**
+  * TenYearPlayDriver — 不開畫面、從新存檔一路玩 N 年（由 TenYearPlay.test.ts 以子行程啟動；也可直接跑）。
+  * 環境變數：TEN_FY=0|1（firstYearRework）、TEN_YEARS（預設 1）、TEN_OUT（結果 JSON）、TEN_LOG=1（逐步輸出）。
++ *   TEN_PLAY=peace（不主動出征）|idle（只看劇情卡、一直按換季）|spend（每季把錢糧花光）；不設＝原本玩法。
++ *   TEN_EXPLORE=1 加做商店／送禮／編隊養成／任命（見 TenYearPlayExplore.ts）；TEN_NO_INJECT=1＝spend 不直接扣糧；TEN_SPEND_YEARS=N＝只花前 N 年（看回不回得來）。
+  *
+  * 走的真實流程：開局面板、大廳 _onClickAdvanceSeason（含年終守城、季節關卡）、出征入口 _chooseSortieMode、
+  * BattleController 整場模擬＋GameSession.recordBattle、AcademyFlowController 入學到結業、各服務的真入口、session.save/load。
+@@ -25,6 +27,8 @@ const FY = process.env.TEN_FY === '1';
+ const YEARS = Number(process.env.TEN_YEARS || 1);
+ const OUT = process.env.TEN_OUT;
+ const VERBOSE = process.env.TEN_LOG === '1';
++const PLAY = process.env.TEN_PLAY || '';
++const EXPLORE = process.env.TEN_EXPLORE === '1';
+ const log = (...a: any[]) => { if (VERBOSE) process.stdout.write(a.map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n'); };
+ 
+ function seeded(seed: number): () => number {
+@@ -328,6 +332,9 @@ export async function playTenYears(): Promise<any> {
+     const heirLog: string[] = [];
+     const heir = () => session.roster.find((g: any) => g.id === 'child_first_year_entrusted') as any;
+ 
++    const explore = EXPLORE || PLAY === 'spend'
++        ? require('./TenYearPlayExplore').makeExplore({ services, scene, data, generals, errors, inject: process.env.TEN_NO_INJECT !== '1' }) : null;
++
+     const playSeason = async () => {
+         const { currentYear: Y, currentSeason: S } = session.gameTime;
+         const rec: any = { y: Y, s: S, start: res(), can: [], done: [], blocked: [], events: [], battles: [] };
+@@ -335,6 +342,7 @@ export async function playTenYears(): Promise<any> {
+         events.length = 0; toasts.length = 0; modals.length = 0;
+         session.syncYear1Goals?.();
+         const can = (name: string) => rec.can.push(name);
++        if (PLAY !== 'idle') {
+ 
+         // 大街認識少年（改造流程第一年春）
+         if (FY && Y === 1 && S === 1) {
+@@ -472,7 +480,7 @@ export async function playTenYears(): Promise<any> {
+         const inSchool = session.isAcademyActive;
+         // 有新關就打新關；沒有新關時，子嗣能上陣且今年還沒上過就重打一場（驗「下一代上戰場」）
+         const heirDue = isNextGen(session.leadGeneralId ?? '') && !heirBattles.some((h) => h.y === Y);
+-        if ((next || heirDue) && !inSchool) {
++        if ((next || heirDue) && !inSchool && PLAY !== 'peace') {
+             scene._loadoutGate = { needsLoadout: () => false, reset: () => {} };
+             launched.length = 0;
+             scene._chooseSortieMode();
+@@ -484,6 +492,9 @@ export async function playTenYears(): Promise<any> {
+         if (session.pendingAmiLetters?.()?.length) { await session.finishAmiLetters(); rec.done.push('拆阿米名帖'); }
+         if (session.marriageProposal) { can('回覆提親'); const r = await session.respondMarriageProposal(true, (n: number) => scene._localGachaService.grantCurrency('gold', n)); if (r.ok) rec.done.push('接受提親'); }
+         if (session.getDeployableGenerals().length > 0 && S === 4 && session.yearEndDefenseYear < Y) can('年終守城');
++        if (explore && EXPLORE) await explore.season(rec);
++        if (explore && PLAY === 'spend' && Y <= Number(process.env.TEN_SPEND_YEARS || 99)) await explore.spend(rec);
++        }
+ 
+         await seeStories();
+         // 託付的孩子：每季記年齡、能不能送學府、能不能編隊出戰
+@@ -554,7 +565,7 @@ export async function playTenYears(): Promise<any> {
+     } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
+ 
+     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
+-    return { heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
++    return { heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS, ...(PLAY || EXPLORE ? { play: PLAY, exploreStats: explore?.stats, spendLog: explore?.low } : {}) };
+ }
+ 
+ if (require.main === module) {
+diff --git a/tests/TenYearPlayExplore.ts b/tests/TenYearPlayExplore.ts
+new file mode 100644
+index 0000000000..1f229107e2
+--- /dev/null
++++ b/tests/TenYearPlayExplore.ts
+@@ -0,0 +1,239 @@
++/* eslint-disable */
++/**
++ * TenYearPlayExplore — TenYearPlayDriver 的附加段（只在 TEN_EXPLORE=1 或 TEN_PLAY=spend 時載入）。
++ *
++ * explore：市集／商店買賣、交友送禮、編隊養成、官職任命；每年每一項做成一次為止（沒做成就下一季再試），
++ * 走畫面控制器或 GameSession／api 的真入口，沒有按鈕事件。
++ * spend：每季換季前把靈玉、券、金、銀、糧盡量花掉；真入口花不完的糧另用 session.adjustFood 直接扣光（腳本注入）。
++ */
++export function makeExplore(ctx: { services: any; scene: any; data: (n: string) => any; generals: any[]; errors: string[]; inject: boolean }) {
++    const { services, scene, data, generals, errors } = ctx;
++    const session = services().session;
++    const s: any = services();
++    const gacha = () => scene._localGachaService;
++    const G = '../assets/scripts/';
++    const stats: Record<string, { ok: number; fail: Record<string, number>; years: number[] }> = {};
++    const doneYear = new Set<string>();
++    const slot = (name: string) => (stats[name] ??= { ok: 0, fail: {}, years: [] });
++
++    async function attempt(rec: any, name: string, fn: () => Promise<string | true>): Promise<void> {
++        const y = rec.y; const key = `${name}@${y}`;
++        const t = slot(name);
++        if (doneYear.has(key)) return;
++        let r: string | true;
++        try { r = await fn(); } catch (e: any) { r = '例外 ' + String(e.message).slice(0, 120); errors.push(`explore ${name} ${String(e.message).slice(0, 120)}`); }
++        if (r === true) { doneYear.add(key); t.ok++; t.years.push(y); (rec.explore ??= []).push(name); }
++        else t.fail[r] = (t.fail[r] ?? 0) + 1;
++    }
++
++    const shopController = () => {
++        const { ShopChooseController } = require(G + 'ui/core/ShopChooseController');
++        return new ShopChooseController({
++            gems: () => gacha().getWalletSnapshot().gems,
++            owned: (id: string) => session.itemCount(id),
++            spendGems: (n: number) => gacha().spendCurrency('gems', n),
++            grant: (id: string, q: number) => session.addItem(id, q, 'SHOP'),
++        });
++    };
++    const buyShopTile = async (index: number): Promise<string | true> => {
++        const c = shopController();
++        c.open(); c.select(index);
++        if (!c.askBuy()) return '不能按購買：' + (c.getView().texts?.shopNotice ?? `靈玉 ${gacha().getWalletSnapshot().gems}`);
++        return await c.confirmBuy() ? true : '靈玉不足';
++    };
++
++    const grocery = () => {
++        const { GroceryShopController } = require(G + 'core/economy/GroceryShopController');
++        const M = require(G + 'core/economy/GroceryShopModel');
++        const { parseSeasonalPriceConfig } = require(G + 'core/economy/SeasonalPriceDrift');
++        const { grocerySeasonOf, festivalToday } = require(G + 'core/economy/GroceryStock');
++        const { isApiFail } = require(G + 'shared/api/ApiProtocol');
++        const w = s.wallet;
++        return new GroceryShopController({
++            cfg: M.parseGroceryShopConfig(data('data/grocery-shop')),
++            seasonCfg: parseSeasonalPriceConfig(data('data/seasonal-price-drift.provisional')),
++            wallet: { balance: (c: string) => { try { return w.balance(c); } catch { return 0; } }, spend: (c: string, a: number) => w.spend(c, a), credit: (c: string, a: number) => w.credit(c, a) },
++            season: () => grocerySeasonOf(session.gameTime),
++            getSave: () => session.groceryMarket,
++            setSave: (v: any) => session.setGroceryMarket(v),
++            grantItem: async (itemId: string, qty: number) => !isApiFail(await s.api.cmd('item.grant', { itemId, qty, source: 'SHOP' })),
++            removeWork: (uid: string) => session.lifeWorks.removeWork(uid),
++            works: () => session.lifeWorks.allWorks(),
++            festival: () => festivalToday(new Date()),
++        });
++    };
++
++    const living = () => session.roster.filter((g: any) => g.status !== 'Dead' && g.status !== 'dead' && !g.isMentorCard);
++    const others = () => living().filter((g: any) => g.id !== session.leadGeneralId);
++
++    const season = async (rec: any): Promise<void> => {
++        // ── 手藝成品（假設小遊戲成功，走面板用的 playWorkOutput＋addPracticeWork；略過小遊戲與次數） ──
++        await attempt(rec, '手藝成品入帳', async () => {
++            const { playWorkOutput } = require(G + 'core/life/skillplay/PlayWorkOutput');
++            for (const skillId of ['smithing', 'tofu', 'cooking']) {
++                const p = playWorkOutput(skillId, { outcome: 'success', bonusRatio: 1 }, 1, session.leadGeneralId);
++                if (!p) continue;
++                for (let i = 0; i < 2; i++) session.addPracticeWork({ recipeId: p.workId, name: p.name, score: p.score, generalId: session.leadGeneralId, skillId, lv: 1, familyName: '', year: rec.y, season: rec.s });
++                return true;
++            }
++            return '沒有成品定義';
++        });
++        // ── 市集／商店 ──
++        await attempt(rec, '靈玉商店買道具', async () => {
++            let why = '';
++            for (let i = 0; i < 6; i++) { const r = await buyShopTile(i); if (r === true) return true; why ||= r; }
++            return why;
++        });
++        await attempt(rec, '雜貨鋪買', async () => {
++            const c = grocery();
++            const rows = c.buyRows().sort((a: any, b: any) => a.price - b.price);
++            if (!rows.length) return '架上無貨';
++            const r = await c.buy(rows[0].itemId, 1);
++            return r.ok ? true : r.reason;
++        });
++        await attempt(rec, '雜貨鋪賣作品', async () => {
++            const c = grocery();
++            const row = c.sellRows().find((x: any) => x.sellable);
++            if (!row) return '沒有可賣的作品';
++            const r = c.sell(row.uid);
++            return r.ok ? true : r.reason;
++        });
++        await attempt(rec, '市集收購(賣物品)', async () => {
++            const M = require(G + 'ui/life/LifeMarketSellController');
++            const rows = await M.loadMarketSellRows(s.api);
++            if (!rows.length) return '庫房沒有收購表內的物品';
++            const r = await M.sellMarketItem(s.api, rows[0].itemId, 1);
++            return r.ok ? true : r.messageKey;
++        });
++        await attempt(rec, '掛單看板買進', async () => {
++            const list = session.marketListings.filter((l: any) => l.settledAt === null && l.buyerId === null);
++            if (!list.length) return '看板沒有掛單';
++            let why = '';
++            for (const l of list.slice(0, 5)) { const r: any = await session.buyMarketListing(l.listingId ?? l.id); if (r.ok) return true; why = r.reason; }
++            return why;
++        });
++        await attempt(rec, '他國通商', async () => {
++            const { TRADE_ROUTES } = require(G + 'core/systems/RivalTrade');
++            let why = '沒有他國';
++            const wallet = () => ({ gold: gacha().getCurrencyAmount('gold'), spend: (n: number) => { gacha().spendCurrency('gold', n); }, grant: (n: number) => { gacha().grantCurrency('gold', n); } });
++            for (const n of session.rivals.nations) for (const id of Object.keys(TRADE_ROUTES)) {
++                const r: any = await session.tradeWithRival(n.id, id, 100, wallet());
++                if (r.ok) return true; why = r.message;
++            }
++            return why;
++        });
++        // ── 交友／送禮 ──
++        await attempt(rec, '街上互動(好感)', async () => {
++            const g = others()[0];
++            if (!g) return '沒有對象';
++            const r: any = session.applyFriendshipAction('life_auto_eat_together', g.id);
++            if (!r.applied) return r.reason ?? '未套用';
++            await session.save(); return true;
++        });
++        await attempt(rec, '送作品給人', async () => {
++            const works = session.lifeWorks.allWorks().filter((w: any) => !w.heirloom);
++            if (!works.length) return '沒有可送的作品';
++            for (const g of others()) for (const w of works.slice(0, 3)) if (await session.giftLifeWork(g.id, w.uid)) return true;
++            return '送不出（含酒/未成年或沒有對象）';
++        });
++        await attempt(rec, '欠薪送禮', async () => {
++            const owed = session.payrollPayees.filter((p: any) => p.arrears > 0);
++            if (!owed.length) return '沒有欠薪的人(前置不成立)';
++            const { DEFAULT_LIFE_GOODS } = require(G + 'core/economy/LifeGoodsSeed');
++            let why = '';
++            for (const good of Array.from((DEFAULT_LIFE_GOODS as any).keys())) { const r: any = await session.giftPayrollRelief(owed[0].id, good); if (r.ok) return true; why = r.reason; }
++            return why;
++        });
++        // ── 編隊養成 ──
++        await attempt(rec, '裝備穿戴', async () => {
++            const { gearDefinitionOf } = require(G + 'core/systems/GearDefinitions');
++            const free = session.inventoryRecords.filter((r: any) => gearDefinitionOf(r.Gear_ID) && !r.Equipped_To && !r.equippedTo);
++            if (!free.length) return `倉庫沒有未穿的裝備(庫存列 ${session.inventoryRecords.length})`;
++            const r: any = session.equipGear(free[0].Inventory_ID, session.leadGeneralId, gearDefinitionOf(free[0].Gear_ID).slot);
++            if (!r.ok) return r.reason;
++            await session.save(); return true;
++        });
++        await attempt(rec, '技能升級', async () => {
++            let why = '沒有任何技能';
++            for (const g of living()) {
++                const holder = { kind: 'general', id: g.id };
++                const list: any = await s.api.cmd('skill.list', { holder });
++                if (list.ok !== true) { why = list.reason; continue; }
++                for (const k of (list.result.skills ?? list.result.rows ?? [])) {
++                    const r: any = await s.api.cmd('skill.upgrade', { holder, skillId: k.skillId });
++                    if (r.ok === true) { await session.save(); return true; }
++                    why = `${r.reason} ${k.skillId}`;
++                }
++            }
++            return String(why).slice(0, 80);
++        });
++        await attempt(rec, '編隊(軍師副將)', async () => {
++            const lead = session.leadGeneralId;
++            const pool = session.getDeployableGenerals().filter((g: any) => g.id !== lead);
++            if (!pool.length) return '沒有第二位可編的人';
++            let why = '';
++            for (const a of pool) {
++                const b = pool.find((g: any) => g.id !== a.id);
++                const r: any = session.setSortieSupport(a.id, b?.id ?? null, lead);
++                if (r.ok) { await session.save(); return true; }
++                why = r.reason ?? (r.errors ?? r.reasons ?? []).join(',');
++            }
++            return why || '不合法';
++        });
++        // ── 官職任命 ──
++        await attempt(rec, '內政主事任命', async () => {
++            let why = '沒有人';
++            for (const task of ['farming', 'commerce', 'arms']) for (const g of living()) {
++                if (session.governanceAssignments.some((a: any) => a.generalUid === g.id)) { continue; }
++                const r = session.assignGovernor(task, g.id);
++                if (r.ok) { await session.save(); return true; }
++                why = r.reason;
++            }
++            if (session.governanceAssignments.length) {
++                const a = session.governanceAssignments[0];
++                session.unassignGovernor(a.task);
++                const r = session.assignGovernor(a.task, a.generalUid);
++                if (r.ok) { await session.save(); return true; }
++                why = r.reason;
++            }
++            return why;
++        });
++        await attempt(rec, '郡城縣令任命', async () => {
++            const g = living().find((x: any) => session.setMagistrate(x.id));
++            if (!g) return '名冊沒有親生子嗣(前置不成立)';
++            (slot('郡城縣令任命') as any).firstAge ??= g.age;
++            await session.save(); return true;
++        });
++    };
++
++    const low: any[] = [];
++    const spend = async (rec: any): Promise<void> => {
++        const spent: Record<string, number> = {};
++        const bump = (k: string) => { spent[k] = (spent[k] ?? 0) + 1; };
++        for (let i = 0; i < 200; i++) { let any = false; for (let t = 0; t < 6 && !any; t++) any = await buyShopTile(t) === true; if (!any) break; bump('靈玉'); }
++        for (let i = 0; i < 100 && gacha().getCurrencyAmount('tickets') >= 1; i++) { try { await gacha().performTicketSummon(1, generals); bump('券'); } catch { break; } }
++        for (let i = 0; i < 100; i++) {
++            const r: any = session.orderTerritoryUpgrade((n: number) => gacha().spendCurrency('gold', n));
++            if (!r.ok) break; bump('領地');
++        }
++        for (let i = 0; i < 200 && gacha().getCurrencyAmount('gold') >= 500; i++) { try { await gacha().performGoldSummon(1, generals); bump('金招募'); } catch { break; } }
++        for (const c of [500, 100, 10, 1]) {
++            const g = grocery();
++            const rows = g.buyRows().sort((a: any, b: any) => a.price - b.price);
++            for (let i = 0; rows.length && i < 500; i++) { if (!(await grocery().buy(rows[0].itemId, c)).ok) break; bump('銀' + c); }
++        }
++        // 糧：真入口只有通商（有次數上限）
++        const { TRADE_ROUTES } = require(G + 'core/systems/RivalTrade');
++        const wallet = () => ({ gold: gacha().getCurrencyAmount('gold'), spend: (n: number) => { gacha().spendCurrency('gold', n); }, grant: (n: number) => { gacha().grantCurrency('gold', n); } });
++        for (const n of session.rivals.nations) for (const [id, route] of Object.entries(TRADE_ROUTES) as any) {
++            if (route.give !== 'food') continue;
++            for (let i = 0; i < 5; i++) { const r: any = await session.tradeWithRival(n.id, id, Math.min(session.military.food, 500), wallet()); if (!r.ok) break; bump('通商'); }
++        }
++        const foodAfterReal = session.military.food;
++        if (ctx.inject && foodAfterReal > 0) session.adjustFood(-foodAfterReal);
++        await session.save();
++        low.push({ listings: session.marketListings.length, works: session.lifeWorks.allWorks().length, y: rec.y, s: rec.s, foodBefore: foodAfterReal, spent, gold: gacha().getCurrencyAmount('gold'), silver: (() => { try { return s.wallet.balance('silver'); } catch { return null; } })(), food: session.military.food });
++    };
++
++    return { season, spend, stats, low };
++}
