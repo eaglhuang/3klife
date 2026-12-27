@@ -1,0 +1,82 @@
+diff --git a/assets/scripts/core/systems/SeasonPopupQueue.ts b/assets/scripts/core/systems/SeasonPopupQueue.ts
+index c91f6341b..ca7360811 100644
+--- a/assets/scripts/core/systems/SeasonPopupQueue.ts
++++ b/assets/scripts/core/systems/SeasonPopupQueue.ts
+@@ -169,6 +169,8 @@ export interface AutoPopupStep {
+     expires: boolean;
+     /** 排到其他窗（含決定窗）之後；換年時守城提示用，選迎戰會離開大廳，先讓總結、典禮與獎勵都跳完 */
+     last?: boolean;
++    /** 不受張數上限限制，也不收進信箱（守城提示：錯過會影響戰事，信箱沒有它的說明與入口） */
++    uncapped?: boolean;
+     pending(): boolean;
+     open(): void;
+     isOpen(): boolean;
+@@ -200,9 +202,11 @@ export class AutoPopupRun {
+         if (blocked) return;
+         while (this._steps.length > 0) {
+             if (this._shown >= this._cap) {
+-                const rest = this._steps.splice(0).filter((s) => s.pending()).map((s) => s.id);
++                const all = this._steps.splice(0);
++                const rest = all.filter((s) => !s.uncapped && s.pending()).map((s) => s.id);
+                 if (rest.length > 0) this._onOverflow(rest);
+-                return;
++                this._steps.push(...all.filter((s) => s.uncapped));
++                if (this._steps.length === 0) return;
+             }
+             const step = this._steps.shift()!;
+             if (!step.pending()) continue;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index e2fc14776..9477e9ca8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -9879,7 +9879,7 @@ export class LobbyScene extends Component {
+             {
+                 // 諸侯來攻玩家城：守城提示（同季一次），排在一般訊息前面
+                 // 換年時排到年度總結、典禮、其他獎勵窗之後（選迎戰會離開大廳，之後補不回來）
+-                id: 'lordAttack', decision: true, expires: true, last: yearChange,
++                id: 'lordAttack', decision: true, expires: true, last: yearChange, uncapped: true,
+                 pending: () => this._lordAttackDue(),
+                 open: () => this._openLordAttackNotice(),
+                 isOpen: () => this._lordDefenseModal?.isValid === true && this._lordDefenseModal.active,
+diff --git a/tests/LordAttackNotice.test.ts b/tests/LordAttackNotice.test.ts
+index 26b9fc01e..58363f319 100644
+--- a/tests/LordAttackNotice.test.ts
++++ b/tests/LordAttackNotice.test.ts
+@@ -104,7 +104,7 @@ export function createLordAttackNoticeSuite(): TestSuite {
+     suite.test('接線：LobbyScene 把來攻提示排在自動跳窗最前面，先不理接回佇列', () => {
+         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+         assert.equals(true, src.includes("id: 'lordAttack'"));
+-        assert.equals(true, /id: 'lordAttack', decision: true, expires: true, last: yearChange,/.test(src));
++        assert.equals(true, /id: 'lordAttack', decision: true, expires: true, last: yearChange, uncapped: true,/.test(src));
+         assert.equals(true, src.includes('this._askLordDefense(() => this._pumpAutoPopups())'));
+     });
+ 
+diff --git a/tests/SeasonPopupQueue.test.ts b/tests/SeasonPopupQueue.test.ts
+index 20aa87638..f5340267f 100644
+--- a/tests/SeasonPopupQueue.test.ts
++++ b/tests/SeasonPopupQueue.test.ts
+@@ -200,6 +200,24 @@ export function createSeasonPopupQueueSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('守城提示不受上限：換年已滿 4 個、平常已滿 2 個都照跳，其他超過的才進信箱', () => {
++        const year = fake([['lordAttack', true, true], ['yearEnd', true, true], ['marriage', true, true], ['daughter', true, false], ['lineage', true, false], ['childGrowth', true, false]]);
++        Object.assign(year.steps[0], { last: true, uncapped: true });
++        const filed: string[] = [];
++        const runA = new AutoPopupRun(year.steps, YEAR_CHANGE_POPUP_CAP, 0, (ids) => { filed.push(...ids); });
++        for (let i = 0; i < 9; i++) { runA.pump(false); year.up.clear(); }
++        assert.equals('yearEnd,marriage,daughter,lineage,lordAttack', year.opened.join());
++        assert.equals('childGrowth', filed.join());
++        assert.isTrue(runA.done, '跑完');
++        const normal = fake([['lordAttack', true, true], ['marriage', true, true]]);
++        normal.steps[0].uncapped = true;
++        const late: string[] = [];
++        const runB = new AutoPopupRun(normal.steps, AUTO_POPUP_CAP, AUTO_POPUP_CAP, (ids) => { late.push(...ids); });
++        for (let i = 0; i < 4; i++) { runB.pump(false); normal.up.clear(); }
++        assert.equals('lordAttack', normal.opened.join());
++        assert.equals('marriage', late.join());
++    });
++
+     suite.test('換年守城提示 last：排在年度總結、典禮、其他決定窗之後；平常仍是第一個', () => {
+         const yearChange = fake([['lordAttack', true, true], ['yearEnd', true, true], ['marriage', true, true], ['lineage', true, false], ['childGrowth', true, false]]);
+         yearChange.steps[0].last = true;
