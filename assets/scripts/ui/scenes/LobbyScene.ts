@@ -9878,7 +9878,8 @@ export class LobbyScene extends Component {
         const steps: AutoPopupStep[] = [
             {
                 // 諸侯來攻玩家城：守城提示（同季一次），排在一般訊息前面
-                id: 'lordAttack', decision: true, expires: true,
+                // 換年時排到年度總結、典禮、其他獎勵窗之後（選迎戰會離開大廳，之後補不回來）
+                id: 'lordAttack', decision: true, expires: true, last: yearChange,
                 pending: () => this._lordAttackDue(),
                 open: () => this._openLordAttackNotice(),
                 isOpen: () => this._lordDefenseModal?.isValid === true && this._lordDefenseModal.active,

@@ -42,7 +42,7 @@ export function createLobbyYearEndCeremonyOnceSuite(): TestSuite {
     const run = (name: string, opts: () => Parameters<typeof rig>[0], viaRollover: boolean, expected: string): void => {
         suite.test(name, async () => {
             const original = ServiceLoader.getInstance;
-            ServiceLoader.getInstance = (() => ({ session: { gameTime: { currentYear: 1, currentSeason: 4 }, yearEndDefenseYear: 1, pendingLineageMilestone: null } })) as never;
+            ServiceLoader.getInstance = (() => ({ session: { gameTime: { currentYear: 1, currentSeason: 4 }, yearEndDefenseYear: 1, pendingLineageMilestone: null, pendingLordDefense: () => null } })) as never;
             try {
                 const { scene, log, settle } = rig(opts());
                 if (viaRollover) await scene._resumeYearEndRollover(); else scene._startAutoPopups(0, false);

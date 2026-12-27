@@ -104,6 +104,7 @@ export function createLordAttackNoticeSuite(): TestSuite {
     suite.test('接線：LobbyScene 把來攻提示排在自動跳窗最前面，先不理接回佇列', () => {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.equals(true, src.includes("id: 'lordAttack'"));
+        assert.equals(true, /id: 'lordAttack', decision: true, expires: true, last: yearChange,/.test(src));
         assert.equals(true, src.includes('this._askLordDefense(() => this._pumpAutoPopups())'));
     });
 

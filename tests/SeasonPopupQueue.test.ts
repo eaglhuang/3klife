@@ -200,6 +200,18 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         }
     });
 
+    suite.test('換年守城提示 last：排在年度總結、典禮、其他決定窗之後；平常仍是第一個', () => {
+        const yearChange = fake([['lordAttack', true, true], ['yearEnd', true, true], ['marriage', true, true], ['lineage', true, false], ['childGrowth', true, false]]);
+        yearChange.steps[0].last = true;
+        const runA = new AutoPopupRun(yearChange.steps, 5, 0, () => undefined);
+        for (let i = 0; i < 8; i++) { runA.pump(false); yearChange.up.clear(); }
+        assert.equals('yearEnd,marriage,lineage,childGrowth,lordAttack', yearChange.opened.join());
+        const normal = fake([['lordAttack', true, true], ['yearEnd', true, true]]);
+        const runB = new AutoPopupRun(normal.steps, AUTO_POPUP_CAP, 0, () => undefined);
+        runB.pump(false);
+        assert.equals('lordAttack', normal.opened.join());
+    });
+
     suite.test('沒有真事時不通知信箱', () => {
         const f = fake([['a', true, false], ['b', true, false]]);
         let calls = 0;

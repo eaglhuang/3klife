@@ -167,6 +167,8 @@ export interface AutoPopupStep {
     decision: boolean;
     /** 錯過就沒了（優先跳） */
     expires: boolean;
+    /** 排到其他窗（含決定窗）之後；換年時守城提示用，選迎戰會離開大廳，先讓總結、典禮與獎勵都跳完 */
+    last?: boolean;
     pending(): boolean;
     open(): void;
     isOpen(): boolean;
@@ -183,7 +185,7 @@ export class AutoPopupRun {
         private _shown: number,
         private readonly _onOverflow: (ids: string[]) => void,
     ) {
-        const rank = (s: AutoPopupStep): number => (s.decision ? (s.expires ? 0 : 1) : 2);
+        const rank = (s: AutoPopupStep): number => (s.last ? 3 : s.decision ? (s.expires ? 0 : 1) : 2);
         this._steps = [...steps].sort((a, b) => rank(a) - rank(b));
     }
 
