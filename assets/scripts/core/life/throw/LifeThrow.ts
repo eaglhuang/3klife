@@ -321,6 +321,22 @@ function targetKey(drop: ThrowDrop): string {
     return drop.kind === 'person' ? drop.target.id : drop.kind === 'place' ? `place:${drop.sceneId ?? drop.hotspot ?? 'open'}` : 'edge';
 }
 
+/**
+ * 年齡門檻（雙方都要達到）：規則層硬擋，不靠資料欄位。
+ * 整個 opp 區（異性單身）與 spo.date 需 20 歲；sam.wine、fri.wine、swo.drink 需 18 歲。不符者不進池，改抽同區其他事件（保底不擋）。
+ */
+export const EVENT_MIN_AGE_BOTH: Record<string, number> = {
+    'spo.date': 20,
+    'sam.wine': 18,
+    'fri.wine': 18,
+    'swo.drink': 18,
+};
+
+export function eventMinAgeBoth(e: ThrowEventDef): number {
+    if (e.zone === 'opp') return 20;
+    return EVENT_MIN_AGE_BOTH[e.id] ?? 0;
+}
+
 /** 事件是否此刻可選（不含機率）：條件、冷卻、上限 */
 export function isEligible(
     e: ThrowEventDef, a: ThrowSubject, drop: ThrowDrop, ctx: ThrowContext, ledger: LifeThrowLedger, cfg: ThrowConfig = DEFAULT_THROW_CONFIG,
@@ -333,6 +349,8 @@ export function isEligible(
     if (!matchPair(e.pair, rel)) return false;
     if (!matchScene(e.scene, ctx)) return false;
     if (e.fallback) return true;
+    const minBoth = eventMinAgeBoth(e);
+    if (minBoth > 0 && (!isAtLeast(a.age, minBoth) || (t !== undefined && !isAtLeast(t.age, minBoth)))) return false;
     // 浪漫類（romance 標籤或 match 效果）：雙方都要滿 romanceMinAge（20，不放寬）；
     // 除非事件本身指定配偶條件（mar），否則雙方都不能有配偶
     if (e.tags.indexOf('romance') >= 0 || hasEffect(e, 'match')) {

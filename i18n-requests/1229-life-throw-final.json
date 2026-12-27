@@ -1,0 +1,110 @@
+{
+  "task": "life-throw-final-1229",
+  "requests": [
+    {
+      "key": "life.throw.civ.gossip.l1",
+      "zhTW": "剛有人往西街那邊去了。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "街民八卦（說話者：被丟的街民 T）。原『某某人剛往那邊去了。』；帶地點，效果 intel 未接。"
+    },
+    {
+      "key": "life.throw.wal.view.l1",
+      "zhTW": "遠處的路上有人走過。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "城牆登高望遠（說話者：被丟的人 A）。原『遠處有人往那邊去了。』；不給具體人名。"
+    },
+    {
+      "key": "life.throw.opp.mutual.l1",
+      "zhTW": "上次多謝你陪我聊。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "異性兩情相悅第一句（說話者：對方 T）。原『你上回說的事，我想過了。』。"
+    },
+    {
+      "key": "life.throw.mtc.register.l1",
+      "zhTW": "說說你想找怎樣的人。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "媒人館登記（說話者：媒人 N）。原『條件說說，我來配。』。效果含銀兩與相親登記，仍需接。"
+    },
+    {
+      "key": "life.throw.cln.heal.l1",
+      "zhTW": "大夫看了看，說沒什麼大礙。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "醫館輕傷（說話者：大夫 N）。原『小傷，敷點藥就好。』。heal 效果未接，不承諾傷好。"
+    },
+    {
+      "key": "life.throw.stl.discount.name",
+      "zhTW": "老闆愣住了",
+      "screen": "丟擲事件名",
+      "maxWidth": 220,
+      "note": "攤位事件名。原『打八折』相關標題改寫；折扣未接。"
+    },
+    {
+      "key": "life.throw.hos.stomp.name",
+      "zhTW": "馬前失足",
+      "screen": "丟擲事件名",
+      "maxWidth": 220,
+      "note": "宿敵踩中事件名。原『摔得四腳朝天』。"
+    },
+    {
+      "key": "life.throw.hos.stomp.l1",
+      "zhTW": "哎喲，摔得我四腳朝天。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "說話者應為被丟的人（A）；data 目前 who=T，待查。見回報。"
+    },
+    {
+      "key": "life.throw.mns.dog.l1",
+      "zhTW": "別追我！我沒帶吃的！",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "被家犬追（說話者應為被追的人 A）；data 目前 who=N，待查。見回報。"
+    },
+    {
+      "key": "life.throw.nat.boar.l1",
+      "zhTW": "野豬！快上樹！",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "被野豬追（說話者：路過的人 N）。原『哼哧哼哧！』。"
+    },
+    {
+      "key": "life.throw.slm.fb.l1",
+      "zhTW": "孩子們：哇，有人栽進我們窩裡！",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "貧民區孩子（說話者：孩子 N）。取代『有人從天上掉下來』。"
+    },
+    {
+      "key": "life.throw.spo.fb.l1",
+      "zhTW": "你怎麼又摔回我身邊了？",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "夫妻區（說話者：配偶 T）。取代『你又從天上掉下來了？』。"
+    },
+    {
+      "key": "life.throw.stl.discount.l1",
+      "zhTW": "哎呀，你是打哪兒冒出來的？",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "攤位老闆（說話者：老闆 N）。取代『從天而降算有緣，咱們聊聊。』。折扣 trade 效果仍在資料中，未接。"
+    },
+    {
+      "key": "life.throw.sam.wine.l1",
+      "zhTW": "改天一起喝茶。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "同性普通邀酒（說話者：T）。原『喝一杯？我請。』；資料扣銀 10，台詞不承諾請客。需 18 歲雙方。"
+    },
+    {
+      "key": "life.throw.fri.wine.l1",
+      "zhTW": "改天一起喝茶。",
+      "screen": "丟擲氣泡",
+      "maxWidth": 240,
+      "note": "好友邀酒（說話者：T）。原『走，我請你喝一杯。』；資料扣銀 15，台詞不承諾請客。需 18 歲雙方。"
+    }
+  ]
+}

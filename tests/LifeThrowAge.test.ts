@@ -4,7 +4,7 @@
  * 不符者丟到浪漫區或單挑事件時改抽搞笑或聊天事件，不沒反應；另含內容改寫（D）的條件檢查。
  */
 import { assert, TestSuite } from './TestRunner';
-import { DEFAULT_THROW_CONFIG, LifeThrowLedger, isEligible, resolveThrow, type ThrowContext, type ThrowDrop, type ThrowSubject } from '../assets/scripts/core/life/throw/LifeThrow';
+import { DEFAULT_THROW_CONFIG, LifeThrowLedger, isEligible, resolveThrow, type ThrowContext, type ThrowDrop, type ThrowPairRelation, type ThrowSubject } from '../assets/scripts/core/life/throw/LifeThrow';
 import { checkDuelInvite } from '../assets/scripts/core/life/duel/DuelInvite';
 
 const rng = (): number => 0.5;
@@ -64,6 +64,49 @@ export function createLifeThrowAgeSuite(): TestSuite {
         assert.equals(18, duel.subject!.a0!);
         assert.equals(18, duel.target!.a0!);
         assert.isFalse(ev('tav.drink').effects.some(x => x.t === 'gag' && x.fx === 'tipsy'));
+    });
+
+    suite.test('年齡門檻（1229）：sam.wine、fri.wine、swo.drink 雙方 18；spo.date 與 opp 全系列雙方 20', () => {
+        const drop = (target: ThrowSubject, rel: ThrowPairRelation): ThrowDrop => ({ kind: 'person', target, relation: rel });
+        const led = new LifeThrowLedger(1, 1);
+        const pal = (age: number): ThrowSubject => ({ id: 'p', gender: 'm', age, role: 'general' });
+        const rel = { friendship: 20 };
+        assert.isFalse(isEligible(ev('sam.wine'), { id: 'a', age: 17 }, drop(pal(30), rel), ctx(1), led));
+        assert.isFalse(isEligible(ev('sam.wine'), { id: 'a', age: 30 }, drop(pal(17), rel), ctx(1), led));
+        assert.isTrue(isEligible(ev('sam.wine'), { id: 'a', age: 18 }, drop(pal(18), rel), ctx(1), led));
+        assert.isFalse(isEligible(ev('fri.wine'), { id: 'a', age: 17 }, drop(pal(30), rel), ctx(1), led));
+        assert.isTrue(isEligible(ev('fri.wine'), { id: 'a', age: 18 }, drop(pal(18), rel), ctx(1), led));
+        assert.isFalse(isEligible(ev('swo.drink'), { id: 'a', age: 17 }, drop(pal(30), { friendship: 20, isSworn: true }), ctx(1), led));
+        assert.isTrue(isEligible(ev('swo.drink'), { id: 'a', age: 18 }, drop(pal(18), { friendship: 20, isSworn: true }), ctx(1), led));
+        assert.isFalse(isEligible(ev('spo.date'), { id: 'a', age: 19 }, drop(pal(30), { friendship: 20, isSpouse: true }), ctx(1), led));
+        assert.isFalse(isEligible(ev('spo.date'), { id: 'a', age: 30 }, drop(pal(19), { friendship: 20, isSpouse: true }), ctx(1), led));
+        assert.isTrue(isEligible(ev('spo.date'), { id: 'a', age: 20 }, drop(pal(20), { friendship: 20, isSpouse: true }), ctx(1), led));
+    });
+
+    suite.test('未成年角色跑各類丟擲：年齡門檻事件 0 次觸發，且每次都有反應（不沒反應）', () => {
+        const gated = new Set<string>(DEFAULT_THROW_CONFIG.events.filter(e => e.zone === 'opp').map(e => e.id));
+        ['spo.date', 'sam.wine', 'fri.wine', 'swo.drink'].forEach(id => gated.add(id));
+        const rels: ThrowPairRelation[] = [
+            { friendship: 0 }, { friendship: 40 }, { friendship: -50, isRival: true },
+            { friendship: 20, isSpouse: true }, { friendship: 20, isKin: true }, { friendship: 20, isSchoolmate: true }, { friendship: 20, isSworn: true },
+        ];
+        let runs = 0;
+        for (const ageA of [15, 16, 17, 18, 20, 30]) {
+            for (const ageT of [15, 16, 17, 18, 20, 30]) {
+                if (ageA >= 18 && ageT >= 18) continue; // 只檢查至少一方未成年
+                for (const gA of ['m', 'f'] as const) for (const gT of ['m', 'f'] as const) for (const role of ['general', 'civilian'] as const) for (const rel of rels) {
+                    for (let i = 0; i <= 19; i++) {
+                        const a: ThrowSubject = { id: 'a', gender: gA, age: ageA, role: 'general' };
+                        const t: ThrowSubject = { id: 't', gender: gT, age: ageT, role };
+                        const r = resolveThrow({ subject: a, drop: { kind: 'person', target: t, relation: rel }, ctx: ctx(1) }, new LifeThrowLedger(1, 1), () => i / 19);
+                        runs++;
+                        assert.isTrue(r.ok, `未反應：A${ageA} T${ageT}`);
+                        assert.isFalse(gated.has(r.event!.id), `未成年仍觸發：${r.event!.id}（A${ageA} T${ageT}）`);
+                    }
+                }
+            }
+        }
+        assert.isTrue(runs > 0);
     });
 
     return suite;
