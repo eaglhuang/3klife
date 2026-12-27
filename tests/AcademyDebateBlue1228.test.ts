@@ -12,8 +12,8 @@ export function createAcademyDebateBlue1228Suite(): TestSuite {
             buttons: [{ action: 'debate', label: '開講', enabled: false }, { action: 'skip', label: '略過', enabled: true }],
         };
         const ex = { panel, courses: [] } as never;
-        return academyMobilePanelScreen(375, h, NONE, {} as never, ex, { courses: [] } as never,
-            { art: { sceneOf: () => [] } as never, lookup: (k: string) => k, helpOpen: false, helpTitle: '', helpBody: '', helpClose: '' })!;
+        return academyMobilePanelScreen(375, h, NONE, {} as never, ex, { courses: [], studentArtId: 'mock-student', studentName: '學員' } as never,
+            { art: { sceneOf: () => [], studentHeroOf: () => [], studentShadowOf: () => '' } as never, lookup: (k: string) => k, helpOpen: false, helpTitle: '', helpBody: '', helpClose: '' })!;
     };
 
     suite.test('沒有內容就不畫說明框；五張牌都在、不出畫面', () => {
