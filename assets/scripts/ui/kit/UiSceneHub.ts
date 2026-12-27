@@ -32,6 +32,8 @@ const BUBBLE_SECONDS = 4;
 /** 段與段接縫的月門圖集（與 life/hub-link 同一張 1024 圖）；月門在圖內的矩形 */
 const GATE_ATLAS = 'life/hub-link/hub_link_atlas_1024';
 const GATE_RECT = { x: 16, y: 16, w: 992, h: 331 };
+/** 段落銜接的雲霧（柔邊半透明，整張使用） */
+const MIST_PATH = 'life/hub-link/hub_prop_mist';
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
@@ -248,6 +250,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         frames.clear();
         services().resource.releaseByTag(`${owner}|prop`, { autoReleaseTexture: true });
         services().resource.releaseByTag(`${owner}|gate`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|mist`, { autoReleaseTexture: true });
     });
     draw();
 
@@ -307,6 +310,22 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
             uiPlace(gate.node, { x: 0, y: -height / 2 + band / 2, w: width, h: band });
         }
         gate.node.active = true;
+    }).catch(() => undefined);
+    const mist = uiNode(root, 'Mist').addComponent(Sprite);
+    mist.sizeMode = Sprite.SizeMode.CUSTOM;
+    mist.node.active = false;
+    void mistFrameOf(owner).then((frame) => {
+        if (!mist.node.isValid || !frame) return;
+        mist.spriteFrame = frame;
+        const ratio = frame.originalSize.height / frame.originalSize.width;
+        if (side === 'landscape') {
+            const thick = height * ratio;
+            uiPlace(mist.node, { x: width / 2 - thick / 2, y: 0, w: height, h: thick });
+            mist.node.angle = 90;
+        } else {
+            uiPlace(mist.node, { x: 0, y: -height / 2 + (width * ratio) / 2, w: width, h: width * ratio });
+        }
+        mist.node.active = true;
     }).catch(() => undefined);
     const over = uiNode(root, 'Over').addComponent(Graphics);
     if (section.gate?.kind === 'locked') {
@@ -552,6 +571,10 @@ function clearArt(art: Sprite): void {
 }
 
 /** 月門：共用一張圖集，用子矩形切出；歸還走本段標籤（畫面銷毀時一起還） */
+function mistFrameOf(owner: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(MIST_PATH, { tags: [`${owner}|mist`], preferTextureFallback: true }).catch(() => null);
+}
+
 function gateFrameOf(owner: string): Promise<SpriteFrame | null> {
     return services().resource.loadSpriteFrame(GATE_ATLAS, { tags: [`${owner}|gate`], preferTextureFallback: true })
         .then((base) => {

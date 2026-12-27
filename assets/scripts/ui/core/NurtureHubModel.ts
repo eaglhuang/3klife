@@ -42,7 +42,7 @@ interface SectionSpec {
 
 /** 段落順序＝直拿由上到下、橫拿由左到右，也是「速往」清單的順序 */
 const SECTIONS: readonly SectionSpec[] = [
-    { action: 'nurture', title: text('unveil', '開獎・培育'), portrait: 'mkt_match', landscape: 'mkt_match', people: ['da-qiao'], line: text('unveil_line', '籤筒備好了，抽一支？'), props: ['life/lot/lot_tube'] },
+    { action: 'nurture', title: text('unveil', '開獎・培育'), portrait: 'mkt_match', landscape: 'mkt_match', people: ['da-qiao'], line: text('unveil_line', '籤筒備好了，抽一支？'), props: ['life/hub-link/hub_prop_lottery'] },
     { action: 'academy', title: text('academy', '學府'), portrait: 'edu_academy', landscape: 'edu_academy', people: ['zhuge-liang', 'zhao-yun'], line: text('academy_line', '今天講兵法！') },
     { action: 'shrine', title: text('shrine', '祠堂'), portrait: 'gov_dais', landscape: 'gov_dais', people: ['liu-bei'], line: text('shrine_line', '先祖在上……') },
     { action: 'relationGraph', title: text('relation', '關係圖鑑'), portrait: 'gov_library', landscape: 'gov_library', people: ['cai-yan', 'zhou-yu'], line: text('relation_line', '來看看誰和誰有緣') },
