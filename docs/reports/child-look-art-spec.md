@@ -5,10 +5,12 @@
 |---|---|
 | zu_nian_7、zu_nian_11、zu_nian_15 | 祖念（男） |
 | zu_qing_7、zu_qing_11、zu_qing_15 | 祖晴（女） |
-| child_m_7、child_m_11、child_m_15 | 親生與收養的男孩共用 |
-| child_f_7、child_f_11、child_f_15 | 親生與收養的女孩共用 |
+| child_m_7、child_m_11、child_m_15 | 親生的男孩共用（祖念缺本人圖時也用） |
+| child_f_7、child_f_11、child_f_15 | 親生的女孩共用（祖晴缺本人圖時也用） |
 
 7 ＝ 7～10 歲的樣子；11 ＝ 11～14；15 ＝ 15 歲以上。同一人三張要看得出是同一個人。
+
+收養的名將用本人原本的圖，不換。
 
 ## 放哪
 `assets/resources/sprites/generals/child-look/`（直接放，不分子資料夾）。

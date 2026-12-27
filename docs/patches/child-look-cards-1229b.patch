@@ -1,0 +1,197 @@
+diff --git a/assets/resources/data/child-look-story.json b/assets/resources/data/child-look-story.json
+new file mode 100644
+index 000000000..2a68b305d
+--- /dev/null
++++ b/assets/resources/data/child-look-story.json
+@@ -0,0 +1,9 @@
++{
++  "_note": "孩子換樣子小劇情（11、15 歲，目前只有託付的祖念／祖晴）。enabled 是獨立總開關，預設 false（句子使用者還沒看過）；關著時不出、不寫任何紀錄。只給翻譯鍵，文字不寫在本檔；{0}＝孩子名字。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季有別張沒看過的主線劇情卡就讓位、下一季再出；旁聽卡排在本卡之後。",
++  "schemaVersion": 1,
++  "enabled": false,
++  "events": [
++    { "id": "child_look_11", "titleKey": "ui.season_story.child_look.11.title", "bodyKey": "ui.season_story.child_look.11.body" },
++    { "id": "child_look_15", "titleKey": "ui.season_story.child_look.15.title", "bodyKey": "ui.season_story.child_look.15.body" }
++  ]
++}
+diff --git a/assets/resources/data/story-config.json b/assets/resources/data/story-config.json
+index 8ac5e2c75..1662ded70 100644
+--- a/assets/resources/data/story-config.json
++++ b/assets/resources/data/story-config.json
+@@ -312,6 +312,28 @@
+       "nodes": {
+         "end": { "type": "end" }
+       }
++    },
++    {
++      "id": "SEASON_STORY_child_look_11",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_child_look_15",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
+     }
+   ]
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index cbac671a7..f86cabe31 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -184,6 +184,8 @@ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatch
+ import { registerBloodlineNames } from '../utils/PlayerFacingText';
+ import seasonStoryData from '../../../resources/data/season-story-events.json';
+ import childAuditStoryData from '../../../resources/data/child-audit-story.json';
++import childLookStoryData from '../../../resources/data/child-look-story.json';
++import { pickChildLookStory, type ChildLookStoryTable } from '../systems/ChildLookStory';
+ import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+ import { pickChildAuditStory, type ChildAuditStoryTable } from '../systems/ChildAuditStory';
+ import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
+@@ -1369,13 +1371,27 @@ export class GameSession implements AcademyRecordPort {
+         this._childAuditStoryTable = table;
+     }
+ 
++    /** 孩子換樣子小劇情的資料表；總開關在資料檔（enabled，預設關） */
++    private _childLookStoryTable = childLookStoryData as ChildLookStoryTable;
++    public setChildLookStory(table: ChildLookStoryTable): void {
++        this._childLookStoryTable = table;
++    }
++
++    /** 同季沒有別張沒看過的卡才出換樣子卡；被擠掉的下一季再出 */
++    private _withChildLookCard(cards: SeasonStoryCard[], year: number, season: number): SeasonStoryCard[] {
++        const seen = (id: string): boolean => Boolean(this._storyMeta.seen[seasonStoryId(id)]);
++        if (cards.some((card) => !seen(card.id))) return cards;
++        const look = pickChildLookStory(this._childLookStoryTable, year, season, this._roster.getAll(), seen);
++        return look ? [...cards, look] : cards;
++    }
++
+     /** 本季還沒看過的一次性季事件小卡（進大廳時補出）；離世、退隱、被擒的武將不算在名冊 */
+     public pendingSeasonStories(): SeasonStoryCard[] {
+         const { currentYear, currentSeason } = this.gameTime;
+         const cards: SeasonStoryCard[] = this._seasonStoriesAt(currentYear, currentSeason);
+         // 冬夜襲打贏後的祖茂託孤：不限季節，看過才收
+         if (this.isReworkSave() && this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) cards.push(FIRST_YEAR_ZUMAO_CARD);
+-        const pending = cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
++        const pending = this._withChildLookCard(cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]), currentYear, currentSeason);
+         // 旁聽卡：同季已有沒看過的別張劇情卡就讓位，不搶；看過的不算
+         if (pending.length === 0) {
+             const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll());
+@@ -10052,7 +10068,7 @@ export class GameSession implements AcademyRecordPort {
+         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
+         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
+         // 一次性季事件：進到該年該季時挑
+-        const storyEvents = this._seasonStoriesAt(advance.current.currentYear, advance.current.currentSeason);
++        const storyEvents = this._withChildLookCard(this._seasonStoriesAt(advance.current.currentYear, advance.current.currentSeason), advance.current.currentYear, advance.current.currentSeason);
+         // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
+         if (advance.yearEnded) {
+             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
+diff --git a/assets/scripts/core/systems/ChildLook.ts b/assets/scripts/core/systems/ChildLook.ts
+index 3f105063f..78ad720b6 100644
+--- a/assets/scripts/core/systems/ChildLook.ts
++++ b/assets/scripts/core/systems/ChildLook.ts
+@@ -1,7 +1,7 @@
+ // @spec-source → 孩子 7、11、15 歲三個樣子（使用者 12/27 定案）
+ /**
+  * ChildLook — 由名冊年齡推出孩子該用哪一個樣子（純邏輯，不依賴 cc；不加存檔欄位）。
+- * 圖的檔名與尺寸見 docs/art/child-look-art-spec.md。
++ * 圖的檔名與尺寸見 docs/reports/child-look-art-spec.md。
+  */
+ import { FIRST_YEAR_ENTRUSTED_CHILD } from './FirstYearFlow';
+ import { CHILD_LOOK_DIR } from './GeneralArtPaths';
+diff --git a/assets/scripts/core/systems/ChildLookStory.ts b/assets/scripts/core/systems/ChildLookStory.ts
+new file mode 100644
+index 000000000..8e2ad0251
+--- /dev/null
++++ b/assets/scripts/core/systems/ChildLookStory.ts
+@@ -0,0 +1,31 @@
++/**
++ * ChildLookStory — 孩子長到 11、15 歲時的季劇情卡（純邏輯，不依賴 cc）
++ *
++ * 總開關是 data/child-look-story.json 的 enabled，預設關。每季重新由年齡推，看過沿用 storyMeta.seen，
++ * 這一季被別的卡擠掉，下一季還在。
++ */
++import { CHILD_LOOK_CARD_IDS, pendingChildLookCard } from './ChildLook';
++import { FIRST_YEAR_ENTRUSTED_CHILD } from './FirstYearFlow';
++import type { SeasonStoryCard } from './SeasonStoryEvents';
++
++export interface ChildLookStoryTable {
++    readonly schemaVersion: number;
++    readonly enabled: boolean;
++    readonly events: ReadonlyArray<{ readonly id: string; readonly titleKey: string; readonly bodyKey: string }>;
++}
++
++export function pickChildLookStory(
++    table: ChildLookStoryTable,
++    year: number,
++    season: number,
++    roster: ReadonlyArray<{ readonly id: string; readonly name?: string; readonly age?: number }>,
++    seen: (cardId: string) => boolean,
++): SeasonStoryCard | null {
++    if (table?.enabled !== true) return null;
++    const child = roster.find((g) => g.id === FIRST_YEAR_ENTRUSTED_CHILD.id);
++    if (!child) return null;
++    const stage = pendingChildLookCard(child.age, seen);
++    const event = stage === null ? undefined : table.events.find((row) => row.id === CHILD_LOOK_CARD_IDS[stage]);
++    if (!event) return null;
++    return { ...event, year, season, clueId: `LOOK-${event.id}`, generalIds: [child.id], generalId: child.id, generalName: child.name ?? '' };
++}
+diff --git a/tests/ChildLookStory.test.ts b/tests/ChildLookStory.test.ts
+new file mode 100644
+index 000000000..2acfb4e97
+--- /dev/null
++++ b/tests/ChildLookStory.test.ts
+@@ -0,0 +1,42 @@
++// @spec-source → 孩子換樣子小劇情
++import { assert, TestSuite } from './TestRunner';
++import { pickChildLookStory } from '../assets/scripts/core/systems/ChildLookStory';
++
++export function createChildLookStorySuite(): TestSuite {
++    const suite = new TestSuite('孩子換樣子小劇情');
++    const table = require('../assets/resources/data/child-look-story.json');
++    const roster = (age: number) => [{ id: 'child_first_year_entrusted', name: '祖念', age }];
++
++    suite.test('預設關：不出卡', () => {
++        assert.equals(false, table.enabled);
++        assert.equals(null, pickChildLookStory(table, 5, 1, roster(11), () => false));
++    });
++
++    suite.test('打開後：11 歲一張、看過不重出、15 歲下一張', () => {
++        const on = { ...table, enabled: true };
++        const seen = new Set<string>();
++        const at = (age: number) => pickChildLookStory(on, 5, 1, roster(age), (id) => seen.has(id));
++        assert.equals(null, at(10.75));
++        assert.equals('child_look_11', at(11)?.id);
++        assert.equals('祖念', at(11)?.generalName);
++        seen.add('child_look_11');
++        assert.equals(null, at(14));
++        assert.equals('child_look_15', at(15)?.id);
++    });
++
++    suite.test('每張卡在劇情設定都有「看過」那一筆', () => {
++        const ids = new Set((require('../assets/resources/data/story-config.json').stories as Array<{ id: string }>).map((s) => s.id));
++        for (const event of table.events) assert.isTrue(ids.has(`SEASON_STORY_${event.id}`), event.id);
++    });
++
++    suite.test('別的卡還沒看：換樣子卡讓位', () => {
++        const { GameSession } = require('../assets/scripts/core/managers/GameSession');
++        const s = Object.create(GameSession.prototype) as any;
++        Object.assign(s, { _childLookStoryTable: { ...table, enabled: true }, _storyMeta: { seen: {} }, _roster: { getAll: () => roster(11) } });
++        assert.equals('main', s._withChildLookCard([{ id: 'main' }], 5, 1).map((c: any) => c.id).join());
++        s._storyMeta.seen.SEASON_STORY_main = {};
++        assert.equals('main,child_look_11', s._withChildLookCard([{ id: 'main' }], 5, 1).map((c: any) => c.id).join());
++    });
++
++    return suite;
++}
