@@ -9,10 +9,15 @@
 import type { SyncJsonPatch } from '../../../../shared/protocols';
 
 /** 這一版客戶端新增、舊伺服器可能還不認得的頂層欄位；訊息看不出是哪個欄位時，只拆這幾個 */
-export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeChildren', 'lifeStory', 'lifeGossip', 'lordDict', 'lordDeeds', 'lordSum', 'lifeProfile'];
+export const NEW_SAVE_ROOTS: readonly string[] = ['stable', 'lifeBonds', 'lifeChildren', 'lifeStory', 'lifeGossip', 'lordDict', 'lordDeeds', 'lordSum', 'lifeProfile',
+    'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons'];
 
 /** 必須一起延後、一起送的欄位組（字典與其明細、總結缺一不可；舊伺服器只收到明細會對不上編號） */
-export const SAVE_ROOT_GROUPS: readonly (readonly string[])[] = [['lordDict', 'lordDeeds', 'lordSum']];
+export const SAVE_ROOT_GROUPS: readonly (readonly string[])[] = [
+    ['lordDict', 'lordDeeds', 'lordSum'],
+    // 天下六欄是同一季結算出來的，缺一欄就對不起來
+    ['worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers'],
+];
 
 /** 單向依賴：lifeProfile 的對象用 lordDict 編號，字典延後它也要延後；只有它被拒時不連坐字典 */
 const DICT_DEPENDENT_ROOT = 'lifeProfile';

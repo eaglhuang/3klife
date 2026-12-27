@@ -7,6 +7,7 @@ import {
     LORD_PERSONALITY_KEYS, LORD_SHEET_VERSION, LORD_STRENGTH_KEYS,
     type LordGrade, type LordGraded, type LordNeighborView, type LordOption, type LordSituation,
 } from './LordSituation';
+import { lordBucketKey } from './LordStamp';
 import {
     PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, grudgeOf, isActiveWar, neighborCities, officerFree, pactOf,
     type LordRules, type WorldMapDef, type WorldState,
@@ -72,20 +73,24 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
         const near = border.some((c) => s.worldCities[c]?.ownerId === other.id);
         if (!near && pact.alliedUntil <= s.season) continue;
         if (lord.gold >= 200) push({ kind: 'gift', targetLordId: other.id, maxAmount: Math.floor(lord.gold / 2), cost: { gold: Math.floor(lord.gold / 2) } });
-        // 世仇不收密使；兩家之間剛派過（不論哪一邊）就先停，免得你來我往把摩擦抵光
+        // 世仇不收密使；同一對象（不論哪一邊派）要隔 envoyCooldown 季
         const hostile = pact.relation <= x.envoyMinRelation || grudgeOf(s, lordId, other.id) >= x.envoyMaxGrudge || grudgeOf(s, other.id, lordId) >= x.envoyMaxGrudge;
-        const envoyedTo = (from: string, to: string): boolean => s.worldLordPlans[from]?.lastOrders.some((o) => o.kind === 'secretEnvoy' && o.targetLordId === to) ?? false;
-        const justSent = envoyedTo(lordId, other.id) || envoyedTo(other.id, lordId);
+        const justSent = pact.envoySeason !== undefined && s.season - pact.envoySeason < x.envoyCooldown;
         if (officers.length > 0 && !hostile && !justSent) push({ kind: 'secretEnvoy', targetLordId: other.id, officerIds: officers, cost: {} });
         if (pact.alliedUntil > s.season) push({ kind: 'breakAlliance', targetLordId: other.id, cost: {} });
         else if (pact.relation >= x.allyRelation) push({ kind: 'alliance', targetLordId: other.id, cost: {} });
     }
 
     const war = rules.war;
-    const rested = s.season >= (plan?.restUntil ?? 0)
-        && (plan === undefined || plan.lastWarSeason < 0 || s.season - plan.lastWarSeason >= rules.pace.minSeasons);
+    // 好戰、不看交情或已經坐大的：只看距上次宣戰幾季（資料值要比一般人短），不吃打完的休養期
+    const bold = lord.warAnyway === true || (lord.personality.aggression ?? 0) >= rules.pace.boldAggression || cities.length >= rules.pace.boldCities;
+    const sinceWar = plan === undefined || plan.lastWarSeason < 0 ? Infinity : s.season - plan.lastWarSeason;
+    const rested = bold ? sinceWar >= rules.pace.boldMinSeasons : s.season >= (plan?.restUntil ?? 0) && sinceWar >= rules.pace.minSeasons;
     const foodNeed = Math.ceil(free * x.foodPerTroop);
-    if (rested && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
+    // 打輸的一方要休養：丟城的守方、退兵的攻方在幾季內不能主動開戰（好戰的也一樣）
+    const licking = s.worldWars.some((w) => w.endSeason !== undefined && s.season - w.endSeason < war.loserRestSeasons
+        && (w.outcome === 'captured' ? w.defenderId === lordId : (w.outcome === 'repelled' || w.outcome === 'withdrawn') && w.attackerId === lordId));
+    if (rested && !licking && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
         && free >= x.minWarTroops && lord.food >= foodNeed * war.minFoodSeasons) {
         for (const cityId of border) {
             const city = s.worldCities[cityId];
@@ -96,7 +101,8 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
                 const pact = pactOf(s, lordId, foe);
                 if (pact.alliedUntil > s.season || pact.truceUntil > s.season) continue;
             }
-            const cause = isPlayer ? lord.playerRelation <= -30 : pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
+            // warAnyway 只對諸侯：和玩家的盟約、停戰這層看不到
+            const cause = isPlayer ? lord.playerRelation <= -30 : lord.warAnyway === true || pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
             if (war.needJustCause && !cause) continue;
             if (free < city.garrison * war.minTroopRatio) continue;
             push({ kind: 'declareWar', targetCityId: cityId, targetLordId: foe, officerIds: officers, maxAmount: free, cost: { food: foodNeed, troops: free } });
@@ -138,12 +144,12 @@ export function buildLordSituation(s: WorldState, lordId: string, map: WorldMapD
         });
     }
 
-    const bucketKey = [
-        ...LORD_PERSONALITY_KEYS.map((k) => personality[k].level ?? 0),
-        ...LORD_STRENGTH_KEYS.map((k) => strength[k].level ?? 0),
-        active.some((w) => w.defenderId === lordId) ? 'D' : '-',
-        active.some((w) => w.attackerId === lordId) ? 'A' : '-',
-    ].join('');
+    const bucketKey = lordBucketKey(
+        LORD_PERSONALITY_KEYS.map((k) => personality[k].level ?? 0),
+        LORD_STRENGTH_KEYS.map((k) => strength[k].level ?? 0),
+        active.some((w) => w.defenderId === lordId),
+        active.some((w) => w.attackerId === lordId),
+    );
 
     return {
         version: LORD_SHEET_VERSION,

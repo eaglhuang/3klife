@@ -56,8 +56,20 @@ export function provinceName(seat: string, t: (key: string) => string): string {
     return zh ? named(t, `world.province.${seat}`, zh) : '';
 }
 
-/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主） */
-export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set()): WorldTableView {
+/** 開局表上的全部城 id */
+export function allCityIds(): string[] {
+    return Object.values(TABLE.cities).flatMap((cities) => Object.keys(cities));
+}
+
+let savedCities: Readonly<Record<string, { readonly ownerId: string }>> | null = null;
+
+/** 存檔有 worldCities 時交進來，畫面的城主以它為準；null＝照開局表 */
+export function setSavedWorldCities(cities: Readonly<Record<string, { readonly ownerId: string }>> | null): void {
+    savedCities = cities;
+}
+
+/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主）；saved 是存檔裡的城主 */
+export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set(), saved: Readonly<Record<string, { readonly ownerId: string }>> | null = null): WorldTableView {
     const mine = new Set(TABLE.playerCities[seat] ?? []);
     const changes = TABLE.seatChanges[seat] ?? {};
     const cityOwner: Record<string, string> = {};
@@ -66,8 +78,8 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = 
     for (const [province, cities] of Object.entries(TABLE.cities)) {
         const here: Record<string, number> = {};
         for (const [city, start] of Object.entries(cities)) {
-            const owner = mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start;
-            if (fallen.has(owner)) continue;
+            const owner = saved?.[city]?.ownerId ?? (mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start);
+            if (owner === '' || fallen.has(owner)) continue;
             cityOwner[city] = owner;
             cityCount[owner] = (cityCount[owner] ?? 0) + 1;
             here[owner] = (here[owner] ?? 0) + 1;
@@ -81,7 +93,7 @@ export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = 
 
 /** 開關關著回 null */
 export function worldTableView(seat: string, fallen?: ReadonlySet<string>): WorldTableView | null {
-    return worldTableOn() ? buildWorldTableView(seat, fallen) : null;
+    return worldTableOn() ? buildWorldTableView(seat, fallen, savedCities) : null;
 }
 
 /** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */

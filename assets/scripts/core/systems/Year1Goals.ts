@@ -15,7 +15,7 @@ import goalsData from '../../../resources/data/master/year1-goals.json';
 export const YEAR1_GOALS_SCHEMA_VERSION = 1;
 
 /** 目標觸發型別；每種型別對應一類事件 */
-export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank'] as const;
+export const YEAR1_TRIGGER_TYPES = ['battle-win', 'recruit', 'domestic', 'child-talk', 'spouse', 'year-end-rank', 'learn-skill', 'help-neighbor', 'story-win'] as const;
 export type Year1TriggerType = typeof YEAR1_TRIGGER_TYPES[number];
 
 /** 替代判定可接受的事件（親子談話按鈕尚未到位時，府內送禮或培育互動算一次） */
@@ -278,6 +278,11 @@ export type Year1GoalEvent =
     /** 替代判定用：府內送禮、培育互動 */
     | { type: 'home-gift' }
     | { type: 'nurture' }
+    /** 第一年新流程：生活技能練一次、到店裡打工一次 */
+    | { type: 'learn-skill' }
+    | { type: 'help-neighbor' }
+    /** 第一年新流程：打贏秋季黃巾劇情關（一般戰鬥勝利不算） */
+    | { type: 'story-win' }
     /** 目前在本家的配偶數；每次配偶變動或對帳時帶入 */
     | { type: 'spouse-count'; count: number }
     /** 年末榜單：典禮結算出的名次與年份 */
@@ -304,6 +309,9 @@ function triggerReached(goal: Year1GoalDef, state: Year1GoalsState, event: Year1
         case 'battle-win': return event.type === 'battle-win';
         case 'recruit': return event.type === 'recruit';
         case 'domestic': return event.type === 'domestic';
+        case 'learn-skill': return event.type === 'learn-skill';
+        case 'help-neighbor': return event.type === 'help-neighbor';
+        case 'story-win': return event.type === 'story-win';
         case 'child-talk': return talkReached(goal, state.counters);
         case 'spouse': return event.type === 'spouse-count' && event.count >= (t.min ?? 1);
         case 'year-end-rank': return event.type === 'year-end-rank' && event.rank <= (t.maxRank ?? 3);
