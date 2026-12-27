@@ -3,7 +3,7 @@
  * 重點：region 的 bounds 要依所在頁平移、其他屬性原樣保留、不支援的格式回傳 null（呼叫端退回原資料）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { isSpineAtlasMergeEnabled, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
+import { imageOf, isSpineAtlasMergeEnabled, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
 
 const ATLAS = [
   'a.png', 'size: 512,512', 'filter: Linear,Linear', 'pma: false',
@@ -51,6 +51,15 @@ export function createSpineAtlasMergeSuite(): TestSuite {
     setSpineAtlasMergeEnabled(true);
     assert.isTrue(isSpineAtlasMergeEnabled(), '手動開');
     setSpineAtlasMergeEnabled(null);
+  });
+
+  suite.test('imageOf：壓縮貼圖（ASTC）回傳 null，一般貼圖回傳像素、沒圖回傳 null', () => {
+    const pixels = new Uint8Array(4);
+    const tex = (image: unknown) => ({ image }) as never;
+    assert.isTrue(imageOf(tex({ data: pixels, isCompressed: false })) === pixels, '一般貼圖要回像素');
+    assert.isTrue(imageOf(tex({ data: pixels, isCompressed: true })) === null, '壓縮貼圖不能當 RGBA 拷貝');
+    assert.isTrue(imageOf(tex(null)) === null, '沒有 image 回傳 null');
+    assert.isTrue(imageOf(tex({ data: null })) === null, '沒有 data 回傳 null');
   });
 
   return suite;

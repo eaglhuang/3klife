@@ -94,9 +94,14 @@ const unmergeable = new WeakSet<sp.SkeletonData>();
 
 type PageImage = TexImageSource | ArrayBufferView;
 
-function imageOf(texture: Texture2D): PageImage | null {
-  const data = (texture.image as { data?: unknown } | null)?.data;
-  return data ? data as PageImage : null;
+/**
+ * 取頁圖的 RGBA 像素來源。壓縮貼圖（ASTC 等）的 data 是壓縮資料，不能當 RGBA8888 拷進合併頁，
+ * 一律回傳 null，讓呼叫端退回原資料（web-mobile 打包後 ASTC 裝置會走到這裡）。
+ */
+export function imageOf(texture: Texture2D): PageImage | null {
+  const image = texture.image as { data?: unknown; isCompressed?: boolean } | null;
+  if (!image || image.isCompressed) return null;
+  return image.data ? image.data as PageImage : null;
 }
 
 function buildMerged(source: sp.SkeletonData): MergedEntry | null {

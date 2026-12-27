@@ -1,3 +1,86 @@
 {
-  "__version__": "1.3.9"
+  "__version__": "1.3.9",
+  "textureCompressConfig": {
+    "userPreset": {
+      "astc4x4-opaque": {
+        "name": "astc4x4-opaque",
+        "options": {
+          "web": {
+            "astc_4x4": {
+              "quality": "medium"
+            },
+            "jpg": {
+              "quality": 85
+            }
+          }
+        }
+      },
+      "astc4x4-alpha": {
+        "name": "astc4x4-alpha",
+        "options": {
+          "web": {
+            "astc_4x4": {
+              "quality": "medium"
+            },
+            "webp": {
+              "quality": 80
+            }
+          }
+        }
+      },
+      "astc5x5-opaque": {
+        "name": "astc5x5-opaque",
+        "options": {
+          "web": {
+            "astc_5x5": {
+              "quality": "medium"
+            },
+            "jpg": {
+              "quality": 85
+            }
+          }
+        }
+      },
+      "astc5x5-alpha": {
+        "name": "astc5x5-alpha",
+        "options": {
+          "web": {
+            "astc_5x5": {
+              "quality": "medium"
+            },
+            "webp": {
+              "quality": 80
+            }
+          }
+        }
+      },
+      "astc6x6-opaque": {
+        "name": "astc6x6-opaque",
+        "options": {
+          "web": {
+            "astc_6x6": {
+              "quality": "medium"
+            },
+            "jpg": {
+              "quality": 85
+            }
+          }
+        }
+      },
+      "astc6x6-alpha": {
+        "name": "astc6x6-alpha",
+        "options": {
+          "web": {
+            "astc_6x6": {
+              "quality": "medium"
+            },
+            "webp": {
+              "quality": 80
+            }
+          }
+        }
+      }
+    },
+    "genMipmaps": false
+  }
 }
