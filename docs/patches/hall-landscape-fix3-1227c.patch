@@ -1,0 +1,1485 @@
+diff --git a/assets/resources/data/screen-orientation-tiers.json b/assets/resources/data/screen-orientation-tiers.json
+index c0670cf14..0b1fb78a2 100644
+--- a/assets/resources/data/screen-orientation-tiers.json
++++ b/assets/resources/data/screen-orientation-tiers.json
+@@ -9,7 +9,6 @@
+     "HonorWallEntry": "portrait",
+     "LobbyMainHost": "portrait",
+     "ShopMainHost": "portrait",
+-    "SeasonHudHost": "portrait",
+     "CityHubHost": "portrait",
+     "DeckSelectHost": "portrait",
+     "LeadSelectHost": "portrait",
+diff --git a/assets/resources/ui-spec/layouts/lobby-season-hud-main.json b/assets/resources/ui-spec/layouts/lobby-season-hud-main.json
+deleted file mode 100644
+index ace98ffcf..000000000
+--- a/assets/resources/ui-spec/layouts/lobby-season-hud-main.json
++++ /dev/null
+@@ -1,116 +0,0 @@
+-{
+-  "id": "lobby-season-hud-main",
+-  "version": 1,
+-  "canvas": {
+-    "fitWidth": true,
+-    "fitHeight": true,
+-    "safeArea": true,
+-    "safeAreaConstrained": true,
+-    "designWidth": 1920,
+-    "designHeight": 1080
+-  },
+-  "root": {
+-    "type": "container",
+-    "name": "LobbySeasonHudRoot",
+-    "widget": {
+-      "top": 0,
+-      "bottom": 0,
+-      "left": 0,
+-      "right": 0
+-    },
+-    "children": [
+-      {
+-        "type": "panel",
+-        "name": "SeasonHudCard",
+-        "widget": {
+-          "top": 116,
+-          "left": 32
+-        },
+-        "width": 320,
+-        "height": 196,
+-        "skinSlot": "season.hud.card.bg",
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "SeasonLabel",
+-            "id": "seasonLabel",
+-            "widget": {
+-              "top": 10,
+-              "left": 12,
+-              "right": 12
+-            },
+-            "height": 36,
+-            "text": "第 1 年 1 季",
+-            "styleSlot": "season.hud.label.season"
+-          },
+-          {
+-            "type": "label",
+-            "name": "ModeLabel",
+-            "id": "modeLabel",
+-            "widget": {
+-              "top": 50,
+-              "left": 12,
+-              "right": 12
+-            },
+-            "height": 24,
+-            "text": "治理",
+-            "styleSlot": "season.hud.label.mode"
+-          },
+-          {
+-            "type": "label",
+-            "name": "SeasonEffectLabel",
+-            "id": "seasonEffectLabel",
+-            "widget": {
+-              "top": 104,
+-              "left": 12,
+-              "right": 12
+-            },
+-            "height": 36,
+-            "text": "",
+-            "styleSlot": "season.hud.label.mode"
+-          },
+-          {
+-            "type": "label",
+-            "name": "CountdownIconLabel",
+-            "id": "countdownIconLabel",
+-            "widget": {
+-              "top": 78,
+-              "left": 12,
+-              "right": 12
+-            },
+-            "height": 24,
+-            "text": "",
+-            "styleSlot": "season.hud.label.mode"
+-          },
+-          {
+-            "type": "button",
+-            "name": "AdvanceSeasonButton",
+-            "id": "btnAdvanceSeason",
+-            "widget": {
+-              "bottom": 8,
+-              "left": 12,
+-              "right": 12
+-            },
+-            "height": 40,
+-            "skinSlot": "season.hud.button.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "AdvanceSeasonLabel",
+-                "id": "advanceSeasonLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 24,
+-                "text": "推進一季",
+-                "styleSlot": "season.hud.label.button"
+-              }
+-            ]
+-          }
+-        ]
+-      }
+-    ]
+-  }
+-}
+diff --git a/assets/resources/ui-spec/layouts/lobby-season-hud-main.json.meta b/assets/resources/ui-spec/layouts/lobby-season-hud-main.json.meta
+deleted file mode 100644
+index 81b8a7313..000000000
+--- a/assets/resources/ui-spec/layouts/lobby-season-hud-main.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "5449b11b-84a9-4c76-818c-38273f06c33d",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+\ No newline at end of file
+diff --git a/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json b/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json
+deleted file mode 100644
+index a1df878a6..000000000
+--- a/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json
++++ /dev/null
+@@ -1,121 +0,0 @@
+-{
+-  "id": "lobby-season-hud-main.portrait",
+-  "version": 1,
+-  "canvas": {
+-    "fitWidth": true,
+-    "fitHeight": true,
+-    "safeArea": true,
+-    "safeAreaConstrained": true,
+-    "designWidth": 1080,
+-    "designHeight": 1920
+-  },
+-  "root": {
+-    "type": "container",
+-    "name": "LobbySeasonHudRoot",
+-    "widget": {
+-      "top": 0,
+-      "bottom": 0,
+-      "left": 0,
+-      "right": 0
+-    },
+-    "children": [
+-      {
+-        "type": "panel",
+-        "name": "SeasonHudCard",
+-        "widget": {
+-          "top": 120,
+-          "left": 32,
+-          "right": 32
+-        },
+-        "height": 176,
+-        "skinSlot": "season.hud.card.bg",
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "SeasonLabel",
+-            "id": "seasonLabel",
+-            "widget": {
+-              "top": 14,
+-              "left": 24
+-            },
+-            "width": 340,
+-            "height": 48,
+-            "text": "第 1 年 1 季",
+-            "styleSlot": "season.hud.label.season",
+-            "fontSize": 36
+-          },
+-          {
+-            "type": "label",
+-            "name": "ModeLabel",
+-            "id": "modeLabel",
+-            "widget": {
+-              "top": 18,
+-              "left": 380
+-            },
+-            "width": 140,
+-            "height": 40,
+-            "text": "治理",
+-            "styleSlot": "season.hud.label.mode",
+-            "fontSize": 28
+-          },
+-          {
+-            "type": "label",
+-            "name": "CountdownIconLabel",
+-            "id": "countdownIconLabel",
+-            "widget": {
+-              "top": 18,
+-              "left": 540,
+-              "right": 280
+-            },
+-            "height": 40,
+-            "text": "",
+-            "styleSlot": "season.hud.label.mode",
+-            "fontSize": 28
+-          },
+-          {
+-            "type": "label",
+-            "name": "SeasonEffectLabel",
+-            "id": "seasonEffectLabel",
+-            "widget": {
+-              "top": 72,
+-              "left": 24,
+-              "right": 280
+-            },
+-            "height": 72,
+-            "text": "",
+-            "styleSlot": "season.hud.label.mode",
+-            "fontSize": 28
+-          },
+-          {
+-            "type": "button",
+-            "name": "AdvanceSeasonButton",
+-            "id": "btnAdvanceSeason",
+-            "widget": {
+-              "vCenter": true,
+-              "right": 24
+-            },
+-            "width": 240,
+-            "height": 88,
+-            "skinSlot": "season.hud.button.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "AdvanceSeasonLabel",
+-                "id": "advanceSeasonLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 40,
+-                "textKey": "todayThree.task.advance_season",
+-                "styleSlot": "season.hud.label.button",
+-                "fontSize": 32
+-              }
+-            ]
+-          }
+-        ]
+-      }
+-    ]
+-  }
+-}
+\ No newline at end of file
+diff --git a/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json.meta b/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json.meta
+deleted file mode 100644
+index f4531dd12..000000000
+--- a/assets/resources/ui-spec/layouts/lobby-season-hud-main.portrait.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "18158851-9670-4bf8-915e-be8f956df42c",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/screens/lobby-season-hud-screen.json b/assets/resources/ui-spec/screens/lobby-season-hud-screen.json
+deleted file mode 100644
+index c9c8dd207..000000000
+--- a/assets/resources/ui-spec/screens/lobby-season-hud-screen.json
++++ /dev/null
+@@ -1,14 +0,0 @@
+-{
+-  "id": "lobby-season-hud-screen",
+-  "version": 1,
+-  "uiId": "LobbySeasonHud",
+-  "layer": "Popup",
+-  "bundle": "lobby_ui",
+-  "layout": "lobby-season-hud-main",
+-  "layoutPortrait": "lobby-season-hud-main.portrait",
+-  "skin": "lobby-season-hud-default",
+-  "validation": {
+-    "devices": ["phone-16-9", "phone-19_5-9", "tablet-4-3"],
+-    "allowMissingSkin": false
+-  }
+-}
+diff --git a/assets/resources/ui-spec/screens/lobby-season-hud-screen.json.meta b/assets/resources/ui-spec/screens/lobby-season-hud-screen.json.meta
+deleted file mode 100644
+index ae3136e7c..000000000
+--- a/assets/resources/ui-spec/screens/lobby-season-hud-screen.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "dbbc11d0-8b1c-4392-8093-d8d817f3a188",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+\ No newline at end of file
+diff --git a/assets/resources/ui-spec/skins/lobby-season-hud-default.json b/assets/resources/ui-spec/skins/lobby-season-hud-default.json
+deleted file mode 100644
+index c6524066b..000000000
+--- a/assets/resources/ui-spec/skins/lobby-season-hud-default.json
++++ /dev/null
+@@ -1,36 +0,0 @@
+-{
+-  "id": "lobby-season-hud-default",
+-  "version": 1,
+-  "bundle": "lobby_ui",
+-  "atlasPolicy": "lobby_ui",
+-  "slots": {
+-    "season.hud.card.bg": { "kind": "color-rect", "color": "backgroundDeep", "alpha": 224 },
+-    "season.hud.button.bg": { "kind": "color-rect", "color": "primary", "alpha": 140 },
+-    "season.hud.label.season": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 28,
+-      "lineHeight": 34,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "CLAMP"
+-    },
+-    "season.hud.label.mode": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 18,
+-      "lineHeight": 24,
+-      "color": "secondaryLight",
+-      "overflow": "CLAMP"
+-    },
+-    "season.hud.label.button": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 24,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "CLAMP"
+-    }
+-  }
+-}
+diff --git a/assets/resources/ui-spec/skins/lobby-season-hud-default.json.meta b/assets/resources/ui-spec/skins/lobby-season-hud-default.json.meta
+deleted file mode 100644
+index 0b87480b6..000000000
+--- a/assets/resources/ui-spec/skins/lobby-season-hud-default.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "e03fcc7d-5246-40fd-98b8-5f3d6d410962",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+\ No newline at end of file
+diff --git a/assets/scripts/core/systems/CountdownIconView.ts b/assets/scripts/core/systems/CountdownIconView.ts
+index fcc3cc41d..5a14453f0 100644
+--- a/assets/scripts/core/systems/CountdownIconView.ts
++++ b/assets/scripts/core/systems/CountdownIconView.ts
+@@ -50,7 +50,7 @@ export function buildCountdownIconView(state: Readonly<CountdownState>, now: num
+     };
+ }
+ 
+-/** 主畫面 HUD 的 flow view：key 與 lobby-season-hud-main.json 的 countdownIconLabel 對應；沒有倒數時隱藏。 */
++/** 倒數圖示的 flow view（文字與顯示開關） */
+ export function buildCountdownIconFlowView(
+     state: Readonly<CountdownState> | null,
+     now: number,
+diff --git a/assets/scripts/core/systems/HallLandscapeChrome.ts b/assets/scripts/core/systems/HallLandscapeChrome.ts
+index 7c9ae1f85..19b94706d 100644
+--- a/assets/scripts/core/systems/HallLandscapeChrome.ts
++++ b/assets/scripts/core/systems/HallLandscapeChrome.ts
+@@ -232,7 +232,7 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
+     specs.push(box('span_53', 240, line, { font }));
+ 
+     // Officer title and advance-season button
+-    specs.push(box('div_4', 640, 84, { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
++    specs.push(box('div_4', 640, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', 528, 2 * line, { alignLeft: 92 }), text('div_6', 528), text('div_7', 528));
+     // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
+     specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: 640 - 72 });
+     // 推進一季鈕單獨要求 advanceButtonCss（預設同 minButtonCss）；底距與 resolveHallStreetBottom 的 HALL_ADVANCE_BOTTOM 同值
+diff --git a/assets/scripts/ui/components/BattleLogComposite.ts b/assets/scripts/ui/components/BattleLogComposite.ts
+index 1a915afae..dd3961643 100644
+--- a/assets/scripts/ui/components/BattleLogComposite.ts
++++ b/assets/scripts/ui/components/BattleLogComposite.ts
+@@ -19,6 +19,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+  *
+  * Unity 對照：BattleRightPanel，含 BattleLog + 控制列
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Label, Layout, Node, ScrollView, Tween, tween, UIOpacity, UITransform, view, Widget } from "cc";
+ import { styleBattleDialogButton } from './BattleDialogStyle';
+ import { BATTLE_LOG_EXPANDED_HEIGHT_RATIO, BATTLE_LOG_TOGGLE_VISUAL_SIZE, computeBattleLogHeights } from '../../shared/BattleLogExpand';
+@@ -408,7 +409,7 @@ export class BattleLogComposite extends CompositePanel {
+         // 面板貼右側邊緣、頂緣走比例錨點（版面 JSON 的 right／top）；尺寸改了要立刻重排 Widget，
+         // 底緣 = 頂緣＋面板高度，由 computeBattleLogHeights 限制在底排頂緣之上
+         this._logPanelNode?.getComponent(Widget)?.updateAlignment();
+-        this._logPanelNode?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(this._logPanelNode?.getComponent(Layout));
+         this._flush();
+     }
+ 
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 78ff9aa18..78c38a862 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -11,6 +11,7 @@
+  *
+  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, BlockInputEvents, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
+ import { STAT_ICONS } from '../../shared/StatIconConfig';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+@@ -361,7 +362,7 @@ export class GeneralListComposite extends CompositePanel {
+         const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
+         // 剛建好的清單高度要到下一幀才更新，先算好，否則會被夾回最上面
+         const layout = content?.getComponent(Layout);
+-        if (layout?.enabled) layout.updateLayout(true);
++        if (layout?.enabled) relayoutIgnoringPlates(layout, true);
+         this._listScroll()?.scrollToOffset(new Vec2(0, index / rosterColumns(this._portrait) * this._rowPitch()));
+         this._loadVisibleAvatars();
+     }
+@@ -681,7 +682,7 @@ export class GeneralListComposite extends CompositePanel {
+                 const ui = chip.getComponent(UITransform);
+                 ui?.setContentSize(chipW, ui.height);
+             }
+-            bar.getComponent(Layout)?.updateLayout(true);
++            relayoutIgnoringPlates(bar.getComponent(Layout), true);
+         }
+     }
+ 
+@@ -753,7 +754,7 @@ export class GeneralListComposite extends CompositePanel {
+             return;
+         }
+         contentTransform.setContentSize(listTransform.width, contentTransform.height);
+-        contentNode.getComponent(Layout)?.updateLayout(true);
++        relayoutIgnoringPlates(contentNode.getComponent(Layout), true);
+     }
+ 
+     /** 更新欄頭文字顯示當前排序方向 */
+diff --git a/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts b/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
+index 9b9891084..e7c965848 100644
+--- a/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
++++ b/assets/scripts/ui/components/LobbyMissionDetailDialogComposite.ts
+@@ -1,4 +1,5 @@
+ // @spec-source docs/cross-reference-index.md
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import {
+     _decorator,
+     Button,
+@@ -852,8 +853,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
+             panelTransform.setContentSize(panelWidth, panelHeight);
+         }
+ 
+-        dropdown.getComponent(Layout)?.updateLayout(true);
+-        dropdown.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(dropdown.getComponent(Layout), true);
++        relayoutIgnoringPlates(dropdown.getComponent(Layout));
+ 
+         this._setDropdownSiblingIndex();
+         this._placeDropdown(panelHeight);
+@@ -967,8 +968,8 @@ export class LobbyMissionDetailDialogComposite extends CompositePanel {
+             this._selectGeneral(option);
+         }, this);
+ 
+-        layout.updateLayout(true);
+-        layout.updateLayout();
++        relayoutIgnoringPlates(layout, true);
++        relayoutIgnoringPlates(layout);
+ 
+         const opacity = rowNode.getComponent(UIOpacity) ?? rowNode.addComponent(UIOpacity);
+         opacity.opacity = option.blockedText ? 150 : isSelected ? 255 : 230;
+diff --git a/assets/scripts/ui/components/PlateRow.ts b/assets/scripts/ui/components/PlateRow.ts
+index e590f01dd..b8a8ebcaa 100644
+--- a/assets/scripts/ui/components/PlateRow.ts
++++ b/assets/scripts/ui/components/PlateRow.ts
+@@ -4,7 +4,7 @@
+  * dividers between neighbours. The plate is a sibling behind the row, so the row's Layout ignores it.
+  * Usage: PlateRow.attach(row, { kind: 'plate', solid: ['Sortie'] }).
+  */
+-import { _decorator, Color, Component, Graphics, Node, UITransform } from 'cc';
++import { _decorator, Color, Component, Graphics, Layout, Node, UITransform } from 'cc';
+ import { plateRowLayout, type PlateRowItem } from '../core/MaterialPlateLogic';
+ import { currentScreenCssScale } from '../core/ReadableText';
+ import { MATERIAL_BOARD_NODE, MATERIAL_PLATE_NODE, MaterialPlate, type PlateKind } from './MaterialPlate';
+@@ -117,6 +117,12 @@ export class PlateRow extends Component {
+ 
+     private _ensurePlate(parent: Node): Node {
+         if (this._plate?.isValid) return this._plate;
++        // 底板掛在父節點上：父節點若有版面，先照沒有底板的樣子排好再停用
++        const host = parent.getComponent(Layout);
++        if (host?.enabled) {
++            host.updateLayout();
++            host.enabled = false;
++        }
+         const plate = new Node(`${this.node.name}_PlateRow`);
+         plate.layer = this.node.layer;
+         plate.addComponent(UITransform);
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 1ff1a19eb..7790171d9 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -3,6 +3,7 @@
+  * ResultPopupComposite — 戰鬥結果彈窗（Composite 版）
+  * Wave 2 migration from ResultPopup - shows victory/defeat/stalemate results
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './PremiumResultPopupSkin';
+ import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
+ import { CompositePanel } from '../core/CompositePanel';
+@@ -280,7 +281,7 @@ export class ResultPopupComposite extends CompositePanel {
+         this._applyReplayVisibility();
+         const subLayouts = (this.node as unknown as { getComponentsInChildren?: (ctor: typeof Layout) => Layout[] })
+             .getComponentsInChildren?.(Layout) ?? [];
+-        for (const layout of subLayouts) layout.updateLayout?.();
++        for (const layout of subLayouts) relayoutIgnoringPlates(layout);
+         // 勝利版面的立繪框隨版面變，依當下框尺寸重算比例
+         this._victoryPanel?.refitHeroAvatar();
+         this._victoryPanel?.fitSafeArea();
+@@ -695,7 +696,7 @@ export class ResultPopupComposite extends CompositePanel {
+         }
+         // 阿米卡尺寸定了才分明細區高度
+         this._applyDetailArea();
+-        this._binder?.getNode('Card')?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(this._binder?.getNode('Card')?.getComponent(Layout));
+     }
+ 
+     /**
+@@ -766,7 +767,7 @@ export class ResultPopupComposite extends CompositePanel {
+             : 0;
+         scrollTf.setContentSize(scrollTf.contentSize.width, target + extra);
+         cardTf.setContentSize(cardTf.contentSize.width, cardHeight + extra);
+-        cardNode?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(cardNode?.getComponent(Layout));
+     }
+ 
+     /** 量出前 count 列（含區段標題）加上 Layout 的上下留白與列距（排版後高度） */
+@@ -807,7 +808,7 @@ export class ResultPopupComposite extends CompositePanel {
+         replay.active = replayVisible;
+         const rowWidth = rowNode?.getComponent(UITransform)?.contentSize.width ?? this._backBaseWidth * 2;
+         back.setContentSize(replayVisible ? this._backBaseWidth : rowWidth, back.contentSize.height);
+-        rowNode?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(rowNode?.getComponent(Layout));
+     }
+ 
+     /** 結算窗開著時在描述下方追加行（戰後覺醒等非同步結果，PROG-2-1133） */
+@@ -854,7 +855,7 @@ export class ResultPopupComposite extends CompositePanel {
+         this._compactDetailHeight = hl && !this._detailExpanded ? this._measureDetailContent(content, used) : null;
+         this._activeRowCount = used;
+         for (let i = used; i < this._detailRows.length; i++) this._detailRows[i].active = false;
+-        content.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(content.getComponent(Layout));
+         this._applyDetailArea();
+         scroll.scrollToTop(0);
+     }
+diff --git a/assets/scripts/ui/components/TigerTallyDetailComposite.ts b/assets/scripts/ui/components/TigerTallyDetailComposite.ts
+index 574afe148..9c34c2baf 100644
+--- a/assets/scripts/ui/components/TigerTallyDetailComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyDetailComposite.ts
+@@ -9,6 +9,7 @@
+  *
+  * Unity 對照：Screen Space Overlay Canvas 右側抽屜式 Detail Panel
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { CompositePanel } from '../core/CompositePanel';
+@@ -131,7 +132,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
+         for (const [index, row] of rows.entries()) {
+             this._appendDetailRow(this._traitCards, `Trait_${index}`, row.title, row.body, DETAIL_TRAIT_COLOR);
+         }
+-        this._traitCards.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(this._traitCards.getComponent(Layout));
+     }
+ 
+     private _fillAbilityCards(data: TallyCardData): void {
+@@ -144,7 +145,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
+         for (const [index, row] of rows.entries()) {
+             this._appendDetailRow(this._abilityCards, `Ability_${index}`, row.title, row.body, DETAIL_ABILITY_COLOR);
+         }
+-        this._abilityCards.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(this._abilityCards.getComponent(Layout));
+     }
+ 
+     private _appendDetailRow(
+@@ -172,7 +173,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
+         if (body) {
+             this._appendRowLabel(row, `${nodeName}_Body`, body, DETAIL_BODY_COLOR, 12, 17, false);
+         }
+-        rowLayout.updateLayout();
++        relayoutIgnoringPlates(rowLayout);
+     }
+ 
+     private _appendRowLabel(
+diff --git a/assets/scripts/ui/components/UltimateSelectPopup.ts b/assets/scripts/ui/components/UltimateSelectPopup.ts
+index 9b00cd6a5..48fe5ff48 100644
+--- a/assets/scripts/ui/components/UltimateSelectPopup.ts
++++ b/assets/scripts/ui/components/UltimateSelectPopup.ts
+@@ -1,4 +1,5 @@
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
+ import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
+ import { bindLongPressPreview } from '../core/LongPressPreview';
+@@ -494,7 +495,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
+             dialogTransform.setContentSize(dialogTransform.width, cardHeight);
+         }
+ 
+-        this._dialogCard?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(this._dialogCard?.getComponent(Layout));
+     }
+ 
+     private _createSkillLabel(
+diff --git a/assets/scripts/ui/components/UnitInfoComposite.ts b/assets/scripts/ui/components/UnitInfoComposite.ts
+index 45b8cee79..db9f3c5dc 100644
+--- a/assets/scripts/ui/components/UnitInfoComposite.ts
++++ b/assets/scripts/ui/components/UnitInfoComposite.ts
+@@ -18,6 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+  *
+  * Unity 對照：CharacterInfoPanel，帶 SlideIn 動畫的 UGUI Panel
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { battleTr } from '../../core/managers/BattleTr';
+@@ -327,7 +328,7 @@ export class UnitInfoComposite extends CompositePanel {
+             const size = touchLocalSize(k, UNITINFO_CLOSE_BASE);
+             closeTf.setContentSize(size, size);
+             // 關閉鈕尺寸改了，標題列要重排，否則鈕會留在舊位置被推到畫面外
+-            this._closeNode?.parent?.getComponent(Layout)?.updateLayout();
++            relayoutIgnoringPlates(this._closeNode?.parent?.getComponent(Layout));
+         }
+     }
+ 
+@@ -374,8 +375,8 @@ export class UnitInfoComposite extends CompositePanel {
+         for (const node of [root, header, this._scrollView?.node, this._scrollView?.node.getChildByName('view')]) {
+             node?.getComponent(Widget)?.updateAlignment();
+         }
+-        titleGroup?.getComponent(Layout)?.updateLayout();
+-        header?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(titleGroup?.getComponent(Layout));
++        relayoutIgnoringPlates(header?.getComponent(Layout));
+     }
+ 
+     private _applyTypeIcon(data: TallyCardData): void {
+diff --git a/assets/scripts/ui/components/VictoryResultComposite.ts b/assets/scripts/ui/components/VictoryResultComposite.ts
+index ce41b341f..4e53b0ee7 100644
+--- a/assets/scripts/ui/components/VictoryResultComposite.ts
++++ b/assets/scripts/ui/components/VictoryResultComposite.ts
+@@ -8,6 +8,7 @@
+  *
+  * 目前未接進 ResultPopupComposite（勝利分支切換屬實作卡 9）；本元件可獨立 show() 測試。
+  */
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Size, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+ import { CompositePanel } from '../core/CompositePanel';
+ import type { UITemplateBinder } from '../core/UITemplateBinder';
+@@ -308,7 +309,7 @@ export class VictoryResultComposite extends CompositePanel {
+         resize(center, plan.centerW, plan.centerH);
+         resize(exp, plan.centerW, base(exp).h);
+         resize(loot, plan.centerW, plan.lootH);
+-        for (const node of [nodes.pose, nodes.center, nodes.row]) node.getComponent(Layout)?.updateLayout();
++        for (const node of [nodes.pose, nodes.center, nodes.row]) relayoutIgnoringPlates(node.getComponent(Layout));
+     }
+ 
+     /** 直式：區塊高度照內容算，剩下的給立繪；太矮時按鈕列讓出高度 */
+@@ -366,7 +367,7 @@ export class VictoryResultComposite extends CompositePanel {
+             resize(info, infoW, plan.poseH);
+             this._groupHeroText(infoW);
+         }
+-        for (const node of [exp, loot, prestige, pose, center, row, buttons]) node?.getComponent(Layout)?.updateLayout();
++        for (const node of [exp, loot, prestige, pose, center, row, buttons]) relayoutIgnoringPlates(node?.getComponent(Layout));
+         this.refitHeroAvatar();
+     }
+ 
+@@ -392,8 +393,8 @@ export class VictoryResultComposite extends CompositePanel {
+             resize(`expAvatar${i}`, mask, mask);
+             resize(`expTextCol${i}`, textW, cellH);
+             for (const id of ['expName', 'expGain', 'expBarTrack', 'expNote']) resize(`${id}${i}`, textW);
+-            binder.getNode(`expCell${i}`)?.getComponent(Layout)?.updateLayout();
+-            binder.getNode(`expTextCol${i}`)?.getComponent(Layout)?.updateLayout();
++            relayoutIgnoringPlates(binder.getNode(`expCell${i}`)?.getComponent(Layout));
++            relayoutIgnoringPlates(binder.getNode(`expTextCol${i}`)?.getComponent(Layout));
+             const holder = binder.getNode(`expAvatarRing${i}`);
+             holder?.setPosition(holder.position.x, EXP_PLATE_DROP / 2, 0);
+             const plate = binder.getNode(`expLvBadge${i}`)?.getComponent(Widget);
+@@ -404,7 +405,7 @@ export class VictoryResultComposite extends CompositePanel {
+             binder.getNode(`expAvatarMask${i}`)?.getComponent(Widget)?.updateAlignment?.();
+             binder.getNode(`expMvp${i}`)?.getComponent(Widget)?.updateAlignment?.();
+         }
+-        grid?.updateLayout();
++        relayoutIgnoringPlates(grid);
+     }
+ 
+     /** 直式「主將」與名字靠左疊成一組、放在欄中間（子標籤的百分比寬只在建立時換算，要自己改） */
+@@ -481,7 +482,7 @@ export class VictoryResultComposite extends CompositePanel {
+         // 列間隙：直式版面四列（多一條戰報折疊列）三個間隙，橫式三列兩個
+         const gaps = this._binder?.getNode('foldRow') ? 3 : 2;
+         layout.spacingY = taken > 0 ? base : base + reserved / gaps;
+-        layout.updateLayout();
++        relayoutIgnoringPlates(layout);
+     }
+ 
+     /** 不可重打（例如年終守城）時藏起「再來一場」 */
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+index 8589e831a..b60a40b97 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+@@ -9,6 +9,7 @@
+ // 虎符槽（UI-2-0170）：顯示目前武將的虎符，更換／卸下／查看詳情都在卡片內；
+ // 裝上後由 TallySpiritInserted 事件播放英靈插卡演出（TRP-18），文字顯示在卡片的提示列。
+ 
++import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
+ import { Button, Color, instantiate, Label, Layout, Node, UITransform } from 'cc';
+ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import { RoundedRectBackground } from '../RoundedRectBackground';
+@@ -241,7 +242,7 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+         this._applyTallyButton('AptitudeTally_btn_primary', buttons.primary);
+         this._applyTallyButton('AptitudeTally_btn_secondary', buttons.secondary);
+         this._applyTallyButton('AptitudeTally_btn_detail', buttons.detail);
+-        ds3Node(this.binder, this.hostNode, 'AptitudeTally_actions')?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(ds3Node(this.binder, this.hostNode, 'AptitudeTally_actions')?.getComponent(Layout));
+         this._applyTallyLayout(cardNode, shown !== null);
+     }
+ 
+@@ -291,8 +292,8 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+         const hintSpace = hintHeight > 0 ? hintHeight + TALLY_CARD_SPACING : 0;
+         const transform = cardNode.getComponent(UITransform);
+         transform?.setContentSize(transform.width, TALLY_CARD_CHROME_HEIGHT + infoHeight + hintSpace);
+-        cardNode.getComponent(Layout)?.updateLayout();
+-        cardNode.parent?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(cardNode.getComponent(Layout));
++        relayoutIgnoringPlates(cardNode.parent?.getComponent(Layout));
+     }
+ 
+     /** 水平排版不調整子節點的 y：高度變動後要自己把圖示與文字區對齊（節點錨點在中心） */
+@@ -308,8 +309,8 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+         if (icon) icon.setPosition(icon.position.x, top - iconHeight / 2);
+         // 空狀態只有一行字，對齊圖示中線；有虎符時從頂端排
+         body.setPosition(body.position.x, hasTally ? top - bodyHeight / 2 : top - iconHeight / 2);
+-        body.getComponent(Layout)?.updateLayout();
+-        info.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(body.getComponent(Layout));
++        relayoutIgnoringPlates(info.getComponent(Layout));
+     }
+ 
+     /** 提示列沿用虎符分的字型與顏色，執行期加在卡片最下面 */
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
+index 0f22d3223..4888510e4 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
+@@ -6,6 +6,7 @@
+  * 版位全走 LifeSkillPresenter.layoutSkillCard 的比例，節點只建一次、換將時重用（最多 6 格），不新增圖集。
+  * 不負責：資料查詢（呼叫端給列）、文字翻譯（呼叫端傳 t）。
+  */
++import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
+ import { Color, Label, Layout, Node, UITransform } from 'cc';
+ import { SolidBackground } from '../SolidBackground';
+ import { placeDs3BarFill } from './Ds3BarFill';
+@@ -87,7 +88,7 @@ export class Ds3LifeSkillCard {
+             cell.fillColor.color = row.hobby ? FILL_HOBBY : FILL;
+         });
+         // 垂直排版容器要重算，後面的卡才會讓位
+-        parent.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(parent.getComponent(Layout));
+     }
+ 
+     private _build(parent: Node, beforeName?: string): Node {
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
+index a4287efe9..236d86299 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；PROG-2-1429 依建檔紀錄補標出處
++import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
+ import { Color, Label, Layout, Node, Sprite, UITransform } from 'cc';
+ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import { GradientBackground } from '../../components/GradientBackground';
+@@ -220,10 +221,10 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
+             this._copySize(this._node(`Stats_${STAT_DEFS[0].key}_max`), maxNode);
+             this._copyHeight(template.barTrack.parent, binding.barTrack.parent);
+             this._copyHeight(template.barTrack.parent?.parent ?? null, binding.barTrack.parent?.parent ?? null);
+-            binding.barTrack.parent?.getComponent(Layout)?.updateLayout();
+-            binding.barTrack.parent?.parent?.getComponent(Layout)?.updateLayout();
++            relayoutIgnoringPlates(binding.barTrack.parent?.getComponent(Layout));
++            relayoutIgnoringPlates(binding.barTrack.parent?.parent?.getComponent(Layout));
+         });
+-        template.barTrack.parent?.parent?.parent?.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(template.barTrack.parent?.parent?.parent?.getComponent(Layout));
+     }
+ 
+     private _copySize(from: Node, to: Node): void {
+diff --git a/assets/scripts/ui/components/character-ds3/Ds3NodeLookup.ts b/assets/scripts/ui/components/character-ds3/Ds3NodeLookup.ts
+index fbf905bba..f34efe8ac 100644
+--- a/assets/scripts/ui/components/character-ds3/Ds3NodeLookup.ts
++++ b/assets/scripts/ui/components/character-ds3/Ds3NodeLookup.ts
+@@ -5,6 +5,7 @@
+  * 轉換器把有底色的文字拆成「面板＋文字」兩層，名字在面板上、文字在子節點；
+  * 綁定表取的名字可能落在任一層，所以找 Label 時也要往子節點找。
+  */
++import { relayoutIgnoringPlates } from '../../core/PlateSafeLayout';
+ import { Label, Layout, Node, Sprite, UITransform } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ 
+@@ -96,7 +97,7 @@ export function ds3Reflow(node: Node): boolean {
+             resized = true;
+         }
+     }
+-    layout.updateLayout();
++    relayoutIgnoringPlates(layout);
+     return resized;
+ }
+ 
+diff --git a/assets/scripts/ui/core/FullscreenPageGate.ts b/assets/scripts/ui/core/FullscreenPageGate.ts
+index b40b80b7a..6ac25aaa5 100644
+--- a/assets/scripts/ui/core/FullscreenPageGate.ts
++++ b/assets/scripts/ui/core/FullscreenPageGate.ts
+@@ -68,7 +68,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
+ 
+ /** 大廳本體與常駐元件：不算面板，開著時目標卡照常顯示 */
+ export const LOBBY_BASE_NODE_NAMES: ReadonlySet<string> = new Set([
+-    'LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'LeadSelectHost', 'DeckSelectHost',
++    'LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'LeadSelectHost', 'DeckSelectHost',
+     'NetworkStatusHost', 'Year1GoalsHost', 'TodayThreeHost',
+     // 諸侯來訪宿主常駐啟用（排程掛在上面），開關的是它底下的面板，不能拿宿主判斷是否開著
+     'LordInteractionHost',
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 0c2785600..7a49ac0a7 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -12,6 +12,7 @@
+  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
+  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
+  */
++import { relayoutIgnoringPlates } from './PlateSafeLayout';
+ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { withTapSfx } from './UiTapSfx';
+@@ -244,6 +245,12 @@ export class LobbyHallScreenBinder {
+         if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
+         const scale = hallBgLandscapeScale(size.width, size.height);
+         bg.setScale(scale, scale, 1);
++        this._fitNightTint(size.width, size.height);
++    }
++
++    /** 夜色層沒有版面尺寸，寬螢幕蓋不滿左右：給它整個可視範圍 */
++    private _fitNightTint(width: number, height: number): void {
++        findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')?.getComponent(UITransform)?.setContentSize(width, height);
+     }
+ 
+     /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
+@@ -325,8 +332,8 @@ export class LobbyHallScreenBinder {
+         }
+         for (const node of touched) node.getComponent(Widget)?.updateAlignment();
+         for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
+-        for (const node of touched) node.getComponent(Layout)?.updateLayout();
+-        for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
++        for (const node of touched) relayoutIgnoringPlates(node.getComponent(Layout));
++        for (const node of touched) relayoutIgnoringPlates(node.parent?.getComponent(Layout));
+         this._stackNameplate(specs);
+     }
+ 
+@@ -374,7 +381,7 @@ export class LobbyHallScreenBinder {
+                 label.lineHeight = Math.round(Math.max(label.lineHeight, label.fontSize + 4));
+             }
+         }
+-        dock.getComponent(Layout)?.updateLayout();
++        relayoutIgnoringPlates(dock.getComponent(Layout));
+         dock.getComponent(Widget)?.updateAlignment();
+     }
+ 
+diff --git a/assets/scripts/ui/core/PlateSafeLayout.ts b/assets/scripts/ui/core/PlateSafeLayout.ts
+new file mode 100644
+index 000000000..95b430a60
+--- /dev/null
++++ b/assets/scripts/ui/core/PlateSafeLayout.ts
+@@ -0,0 +1,24 @@
++/**
++ * PlateSafeLayout — 重排版面時不讓裝飾底板占位。
++ * 引擎的 Layout 把每個啟用中的子節點都當一格；底板（MaterialPlate／MaterialBoard／*_PlateRow／Dividers／*_baseSkin）
++ * 被算進去，後面的字就整段往右推（橫拿大廳「推進一季」、名牌、資源列）。
++ */
++import type { Layout, Node } from 'cc';
++
++const DECOR = /^(MaterialPlate|MaterialBoard|Dividers)$|_PlateRow$|_baseSkin$/;
++
++/** 排一次版面；有底板時排的當下先藏起來，排完還原並讓版面停用（不然引擎下一幀又把底板算進去） */
++export function relayoutIgnoringPlates(layout: Layout | null | undefined, force?: boolean): void {
++    if (!layout) return;
++    const decor: Node[] = ((layout as Layout & { node?: Node }).node?.children ?? []).filter((child: Node) => DECOR.test(child.name));
++    if (!decor.length) {
++        layout.updateLayout(force);
++        return;
++    }
++    const shown = decor.filter((child) => child.active);
++    for (const child of shown) child.active = false;
++    // 停用的版面收不到髒標記：不強制的話轉向或改尺寸後再排等於沒做
++    layout.updateLayout(true);
++    layout.enabled = false;
++    for (const child of shown) child.active = true;
++}
+diff --git a/assets/scripts/ui/core/ScreenOrientationTier.ts b/assets/scripts/ui/core/ScreenOrientationTier.ts
+index ecb5ce338..a79bfec07 100644
+--- a/assets/scripts/ui/core/ScreenOrientationTier.ts
++++ b/assets/scripts/ui/core/ScreenOrientationTier.ts
+@@ -35,7 +35,7 @@ export function findLandscapeOnlyHost(activeHostNames: readonly string[], orient
+  * 大廳殿在最上層、沒有子畫面或彈窗時 Canvas 上會啟用的節點；其餘啟用中的宿主都代表「玩家正看著別的東西」。
+  * AvatarTalkBubble＝武將閒聊泡泡，會自己消失；不列進來的話，泡泡出現時轉向，按鈕會疊著等到泡泡消失才重排。
+  */
+-const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble', 'TodayThreeHost', 'NetworkStatusHost']);
++const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble', 'TodayThreeHost', 'NetworkStatusHost']);
+ 
+ /** 啟用中的宿主是否全是殿內常駐節點（此時方向改變直接重載大廳不會丟東西） */
+ export function isHallIdle(activeHostNames: readonly string[]): boolean {
+diff --git a/assets/scripts/ui/core/SeasonHudController.ts b/assets/scripts/ui/core/SeasonHudController.ts
+deleted file mode 100644
+index 298a84fe4..000000000
+--- a/assets/scripts/ui/core/SeasonHudController.ts
++++ /dev/null
+@@ -1,55 +0,0 @@
+-// @spec-source → 見 docs/cross-reference-index.md
+-/**
+- * SeasonHudController — 大廳季度 HUD（PROG-2-1633 自 LobbyScene 拆出）
+- *
+- * 顯示「第 N 年 M 季」、模式、季節效果與倒數圖示；推進按鈕交回宿主。
+- * 事件訂閱與城池主視覺連動由宿主負責（afterRefresh）。
+- */
+-import { formatModeLabel, type GameTimeState } from '../../core/systems/GameClock';
+-import { buildCountdownIconFlowView } from '../../core/systems/CountdownIconView';
+-import type { CountdownState } from '../../core/systems/CountdownManager';
+-import type { BreedTextLookup } from './BreedingTexts';
+-import { seasonDisplayText, seasonEffectHintText } from './SeasonTexts';
+-import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+-
+-export interface SeasonHudDeps<H extends MentorHoldingsHostLike> {
+-    mountHost(bindings: MentorHoldingsButtonBinding[]): Promise<H>;
+-    gameTime(): GameTimeState;
+-    countdown(): Readonly<CountdownState> | null;
+-    now(): number;
+-    lookup: BreedTextLookup;
+-    onAdvance(): void;
+-    /** 每次刷新後的連動（城池主視覺） */
+-    afterRefresh(): void;
+-}
+-
+-export class SeasonHudController<H extends MentorHoldingsHostLike> {
+-    private _host: H | null = null;
+-
+-    constructor(private readonly _deps: SeasonHudDeps<H>) {}
+-
+-    public get host(): H | null {
+-        return this._host;
+-    }
+-
+-    public async mount(): Promise<void> {
+-        this._host = await this._deps.mountHost([
+-            { buttonId: 'btnAdvanceSeason', handler: () => this._deps.onAdvance() },
+-        ]);
+-        this.refresh();
+-    }
+-
+-    public refresh(): void {
+-        const time = this._deps.gameTime();
+-        const lookup = this._deps.lookup;
+-        this._host?.binder?.setTexts({
+-            seasonLabel: seasonDisplayText(lookup, time),
+-            modeLabel: formatModeLabel(time.currentMode),
+-            seasonEffectLabel: seasonEffectHintText(lookup, time.currentSeason),
+-        });
+-        const countdownIcon = buildCountdownIconFlowView(this._deps.countdown(), this._deps.now());
+-        this._host?.binder?.setTexts(countdownIcon.texts);
+-        this._host?.binder?.setActives(countdownIcon.actives);
+-        this._deps.afterRefresh();
+-    }
+-}
+diff --git a/assets/scripts/ui/core/SeasonHudController.ts.meta b/assets/scripts/ui/core/SeasonHudController.ts.meta
+deleted file mode 100644
+index 5680c73a0..000000000
+--- a/assets/scripts/ui/core/SeasonHudController.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "0c8952d8-d36e-42d9-a6a0-40a69f7dcdcb",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/core/UIPreviewBuilder.ts b/assets/scripts/ui/core/UIPreviewBuilder.ts
+index 66f7c4c09..f987baf97 100644
+--- a/assets/scripts/ui/core/UIPreviewBuilder.ts
++++ b/assets/scripts/ui/core/UIPreviewBuilder.ts
+@@ -10,6 +10,7 @@
+  *
+  * Unity 對照：Prefab Variant Builder + EditorWindow 動態生成 UI 的組合
+  */
++import { relayoutIgnoringPlates } from './PlateSafeLayout';
+ import { _decorator, Button, Component, Label, Node, Sprite, UITransform,
+          UIOpacity, Color, tween, Font, Widget, Layout, Graphics, view } from 'cc';
+ import { UISkinResolver, ResolvedButtonSkin } from './UISkinResolver';
+@@ -1056,7 +1057,7 @@ export class UIPreviewBuilder extends Component {
+ 
+         const layout = node.getComponent(Layout);
+         if (layout) {
+-            layout.updateLayout(true);
++            relayoutIgnoringPlates(layout, true);
+         }
+     }
+ 
+diff --git a/assets/scripts/ui/core/UIPreviewNodeFactory.ts b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+index 7dc317c6b..10b9d6150 100644
+--- a/assets/scripts/ui/core/UIPreviewNodeFactory.ts
++++ b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+@@ -15,6 +15,7 @@
+  *
+  * Unity 對照：相當於 UI 元件工廠（UIFactory / UIComponentBuilder helper class）
+  */
++import { relayoutIgnoringPlates } from './PlateSafeLayout';
+ import { Node, Label, Sprite, UITransform, Widget, Layout, ScrollView, ScrollBar, Color, Button, Toggle, Mask } from 'cc';
+ import { SolidBackground } from '../components/SolidBackground';
+ import { UISkinResolver } from './UISkinResolver';
+@@ -340,7 +341,7 @@ export class UIPreviewNodeFactory {
+         const layout = content.getComponent(Layout);
+         if (layout) {
+             layout.resizeMode = Layout.ResizeMode.CONTAINER;
+-            layout.updateLayout(true);
++            relayoutIgnoringPlates(layout, true);
+         }
+         content.setPosition((0.5 - view.anchorX) * view.width, (1 - view.anchorY) * view.height);
+ 
+diff --git a/assets/scripts/ui/dev/GachaDevOverlay.ts b/assets/scripts/ui/dev/GachaDevOverlay.ts
+index bcfd05ef9..8abe7e948 100644
+--- a/assets/scripts/ui/dev/GachaDevOverlay.ts
++++ b/assets/scripts/ui/dev/GachaDevOverlay.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { BlockInputEvents, Button, Canvas, Color, Director, director, Label, Layout, Mask, Node, ScrollView, UITransform, Widget } from 'cc';
+ import { DEV } from 'cc/env';
+ import { isDevToolEnabled } from '../../core/dev/DevToolGate';
+@@ -376,7 +377,7 @@ function buildListModal(
+         });
+     }
+ 
+-    layout.updateLayout();
++    relayoutIgnoringPlates(layout);
+     const contentHeight = Math.max(120, rowHeights.reduce((sum, height) => sum + height + 8, 24));
+     contentTransform.setContentSize(contentTransform.width, contentHeight);
+     scrollView.content = contentNode;
+diff --git a/assets/scripts/ui/panels/ActionLogDebugPanel.ts b/assets/scripts/ui/panels/ActionLogDebugPanel.ts
+index 50b38a98b..8457da778 100644
+--- a/assets/scripts/ui/panels/ActionLogDebugPanel.ts
++++ b/assets/scripts/ui/panels/ActionLogDebugPanel.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → Data Schema文件（本機端與Server端）.md (doc_tech_0013)；PROG-2-1429 依建檔紀錄補標出處
++import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, BlockInputEvents, Button, Color, Component, Label, Layout, Mask, Node, ScrollView, UITransform, Widget } from 'cc';
+ import { DEV } from 'cc/env';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -202,7 +203,7 @@ export class ActionLogDebugPanel extends Component {
+         }
+ 
+         const layout = this._contentNode.getComponent(Layout);
+-        layout?.updateLayout();
++        relayoutIgnoringPlates(layout);
+         const contentTransform = this._contentNode.getComponent(UITransform);
+         if (contentTransform) {
+             contentTransform.setContentSize(contentTransform.width, Math.max(120, records.length * 136 + 24));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a69c1f239..28f4b94bd 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -137,7 +137,6 @@ import { GAME_SESSION_EVENTS, GameSession, type AddGeneralsResult, type ClanPres
+ import { buildSageRemarks, remarkRandomOf } from '../../core/systems/SageRemarks';
+ import { SAGES } from '../../core/systems/SageDivination';
+ import { hallTimeLabelText, seasonDisplayText, seasonStartText } from '../core/SeasonTexts';
+-import { SeasonHudController } from '../core/SeasonHudController';
+ import { TreasuryStatusController } from '../core/TreasuryStatusController';
+ import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
+ import type { YearReport } from '../../core/systems/YearReport';
+@@ -587,7 +586,7 @@ function lobbyBlockingScreens(orientation: string): string[] {
+     return [
+         orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
+         'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
+-        'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
++        'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
+         'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
+         'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
+     ];
+@@ -654,7 +653,6 @@ export class LobbyScene extends Component {
+     /** UIID.LobbyMain 的空節點：只當城池層（季節 HUD、城池底欄）的開關，沒有自己的畫面 */
+     private _cityLayerNode: Node | null = null;
+     private _gachaHost: UIScreenPreviewHost | null = null;
+-    private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
+     /** 府庫常駐小條（PROG-2-10838） */
+     private _treasuryStatus: TreasuryStatusController | null = null;
+     private _cityHubHost: UIScreenPreviewHost | null = null;
+@@ -2103,7 +2101,13 @@ export class LobbyScene extends Component {
+             nameOf: (id) => session.mindNameOf(id),
+             markRead: (id) => session.markMindRequestRead(id),
+             resolve: (id, accept) => session.resolveMindRequest(id, accept),
+-            bringToFront: (node) => { if (mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) this._bringNodeToFront(node); },
++            bringToFront: (node) => {
++                if (!mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) return;
++                this._bringNodeToFront(node);
++                // 日報開著時入口不可浮在報紙上（會蓋住「派人出去」）
++                const daily = this._coreUx?.openDailyNode();
++                if (daily) this._bringNodeToFront(daily);
++            },
+             // 季報紀要（首年前幾季的任務回報、市井奇遇併進信箱，PROG-2-10068）
+             digest: () => session.seasonDigest,
+             lookup: (key, ...args) => services().i18n.t(key, ...args),
+@@ -3104,7 +3108,7 @@ export class LobbyScene extends Component {
+         return { ok: true };
+     }
+ 
+-    /** 季度 HUD：以 UCUF JSON（lobby-season-hud-screen）執行期組裝，顯示「第 N 年 M 季」與推進入口 */
++    /** 常駐資源狀態與城池選單刷新（見 lobby/LobbySeasonHud） */
+     private async _mountSeasonHud(): Promise<void> { return seasonHud.mountSeasonHud(this._seasonHudCtx); }
+ 
+     /** 存檔從備份還原時提示玩家（PROG-2-1000）：文案走 i18n，事件由 GameSession.load() 發出 */
+@@ -4815,11 +4819,8 @@ export class LobbyScene extends Component {
+         this._seasonHudCtxCache = {
+             get node() { return scene.node; },
+             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
+-            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+-            onClickAdvanceSeason: () => scene._onClickAdvanceSeason(),
+             refreshCityHub: () => scene._refreshCityHub(),
+             ensureWidget: (node) => scene._ensureWidget(node),
+-            get seasonHud() { return scene._seasonHud; }, set seasonHud(v) { scene._seasonHud = v; },
+             get treasuryStatus() { return scene._treasuryStatus; }, set treasuryStatus(v) { scene._treasuryStatus = v; },
+             get seasonReportPanel() { return scene._seasonReportPanel; }, set seasonReportPanel(v) { scene._seasonReportPanel = v; },
+         };
+@@ -9745,7 +9746,7 @@ export class LobbyScene extends Component {
+         // 城池主視覺（CityHubHost）整頁透明，吃點擊會蓋住上方 HUD 與底欄推進鈕；只有它的按鈕要收點擊
+         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
+         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
+-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
++        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
+         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
+             hostNode.addComponent(BlockInputEvents);
+         }
+@@ -11110,12 +11111,7 @@ export class LobbyScene extends Component {
+                 layer.active = true;
+                 this._bringNodeToFront(layer);
+                 this._refreshWalletPreviewState();
+-                const seasonHudHost = this._seasonHud?.host;
+-                if (seasonHudHost) {
+-                    seasonHudHost.node.active = true;
+-                    this._bringNodeToFront(seasonHudHost.node);
+                     this._refreshSeasonHud();
+-                }
+                 if (this._cityHubHost) {
+                     this._cityHubHost.node.active = true;
+                     this._bringNodeToFront(this._cityHubHost.node);
+@@ -11151,10 +11147,6 @@ export class LobbyScene extends Component {
+             },
+             hide: () => {
+                 layer.active = false;
+-                const seasonHudHost = this._seasonHud?.host;
+-                if (seasonHudHost) {
+-                    seasonHudHost.node.active = false;
+-                }
+                 if (this._cityHubHost) {
+                     this._cityHubCategory = null;
+                     this._refreshCityHub(); // 子選單若暫放在大廳上層，收起並搬回
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonHud.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonHud.ts
+index 803c86776..c9c21374e 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonHud.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonHud.ts
+@@ -1,5 +1,5 @@
+ /**
+- * LobbyScene season HUD and season report panel (split step 5): HUD + treasury status mount/refresh, season report
++ * LobbyScene treasury status and season report panel (split step 5): treasury status mount/refresh, season report
+  * panel mount, and its managed-UI controller. Moved from LobbyScene.ts; behavior-neutral. State fields stay on
+  * LobbyScene and are reached through LobbySeasonHudContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+  */
+@@ -8,38 +8,23 @@ import { services } from '../../../core/managers/ServiceLoader';
+ import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
+ import type { IUIManagedController } from '../../../shared/interfaces/IUIInterfaces';
+ import { SeasonReportComposite, type SeasonReportOpenPayload } from '../../components/SeasonReportComposite';
+-import { SeasonHudController } from '../../core/SeasonHudController';
+ import { TreasuryStatusController } from '../../core/TreasuryStatusController';
+-import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+-import type { ScreenButtonBinding } from './LobbyConstants';
+ 
+ /** Narrow view of LobbyScene used by the season HUD and season report panel. */
+ export interface LobbySeasonHudContext {
+     readonly node: Node;
+     readonly sessionEventUnsubscribers: Array<() => void>;
+-    mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
+-    onClickAdvanceSeason(): Promise<void>;
+     refreshCityHub(): void;
+     ensureWidget(node: Node | null | undefined): void;
+-    seasonHud: SeasonHudController<UIScreenPreviewHost> | null;
+     treasuryStatus: TreasuryStatusController | null;
+     seasonReportPanel: SeasonReportComposite | null;
+ }
+ 
+-/** 季度 HUD：以 UCUF JSON（lobby-season-hud-screen）執行期組裝，顯示「第 N 年 M 季」與推進入口 */
++/** 常駐資源狀態與城池選單的刷新（舊季度卡已移除：日期與推進一季在幕府大廳上） */
+ export async function mountSeasonHud(ctx: LobbySeasonHudContext): Promise<void> {
+-    ctx.seasonHud = new SeasonHudController<UIScreenPreviewHost>({
+-        mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonHudHost', 'lobby-season-hud-screen', bindings),
+-        gameTime: () => services().session.gameTime,
+-        countdown: () => services().session.countdown,
+-        now: () => Date.now(),
+-        lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
+-        onAdvance: () => { void ctx.onClickAdvanceSeason(); },
+-        afterRefresh: () => ctx.refreshCityHub(),
+-    });
+-    await ctx.seasonHud.mount();
+     ctx.treasuryStatus = new TreasuryStatusController(ctx.node);
+     await ctx.treasuryStatus.mount();
++    ctx.refreshCityHub();
+ 
+     const refresh = (): void => { refreshSeasonHud(ctx); };
+     const event = services().event;
+@@ -51,7 +36,7 @@ export async function mountSeasonHud(ctx: LobbySeasonHudContext): Promise<void>
+ }
+ 
+ export function refreshSeasonHud(ctx: LobbySeasonHudContext): void {
+-    ctx.seasonHud?.refresh();
++    ctx.refreshCityHub();
+     ctx.treasuryStatus?.refresh();
+ }
+ 
+diff --git a/tests/BondingSetup.test.ts b/tests/BondingSetup.test.ts
+index 381d044af..0d3d1b421 100644
+--- a/tests/BondingSetup.test.ts
++++ b/tests/BondingSetup.test.ts
+@@ -352,7 +352,7 @@ export function createBondingSetupSuite(): TestSuite {
+         assert.isTrue(lobby.includes("'bonding-setup-screen'"));
+         assert.isTrue(lobby.includes('services().breeding'));
+ 
+-        const ranges = ['lobby-season-hud-main', 'lobby-deck-select-main', 'lobby-lead-select-main'].map((id) => {
++        const ranges = ['lobby-deck-select-main', 'lobby-lead-select-main'].map((id) => {
+             const card = readJson<{ root: { children: Array<{ widget: { top: number }; height: number }> } }>(
+                 `assets/resources/ui-spec/layouts/${id}.json`,
+             ).root.children[0];
+diff --git a/tests/HallPlateSafeLayout.test.ts b/tests/HallPlateSafeLayout.test.ts
+new file mode 100644
+index 000000000..9e556da5f
+--- /dev/null
++++ b/tests/HallPlateSafeLayout.test.ts
+@@ -0,0 +1,64 @@
++// @spec-source → 1227-c 橫拿實拍：底板被版面當成一格，字往右跑
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
++
++interface Item { name: string; active: boolean; width: number; x: number }
++
++/** 最小的橫向版面（照引擎：啟用中的子節點都占一格），x 是左緣 */
++function horizontal(spacing: number, items: Item[]) {
++    return {
++        enabled: true,
++        node: { children: items },
++        updateLayout(force?: boolean): void {
++            if (!this.enabled && !force) return; // 停用後引擎收不到髒標記
++            let x = 0;
++            for (const item of items) if (item.active) { item.x = x; x += item.width + spacing; }
++        },
++    };
++}
++const item = (name: string, width: number): Item => ({ name, width, active: true, x: 0 });
++const run = (layout: ReturnType<typeof horizontal>): void => relayoutIgnoringPlates(layout as unknown as Parameters<typeof relayoutIgnoringPlates>[0]);
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++
++export function createHallPlateSafeLayoutSuite(): TestSuite {
++    const suite = new TestSuite('HallPlateSafeLayout（底板不占版面）');
++
++    suite.test('實測三處：推進一季、名牌、資源列的字不被底板推走，排完版面停用、底板還在', () => {
++        for (const [plate, width, spacing, broken, first, at] of [
++            ['MaterialPlate', 174.8, 0, 174.8, 'span_5', 0], ['MaterialBoard', 100, 14, 150, 'div_5', 36], ['LobbyHallScreen_div_11_PlateRow', 1031, 0, 1494, 'div_8', 463],
++        ] as const) {
++            const lead = at ? [item('lead', at - spacing)] : [];
++            const make = () => [item(plate, plate.endsWith('PlateRow') ? broken - at - spacing : width), ...lead.map((l) => ({ ...l })), item(first, 200)];
++            const raw = horizontal(spacing, make());
++            raw.updateLayout();
++            assert.isTrue(Math.abs(raw.node.children[raw.node.children.length - 1].x - broken) < 0.01, `${first} 沒用共用函式時被推到 ${broken}`);
++            const safe = horizontal(spacing, make());
++            run(safe);
++            assert.isTrue(Math.abs(safe.node.children[safe.node.children.length - 1].x - at) < 0.01, `${first} 應在 ${at}`);
++            safe.node.children[safe.node.children.length - 1].x = -1;
++            run(safe);
++            assert.isTrue(Math.abs(safe.node.children[safe.node.children.length - 1].x - at) < 0.01, `${first} 停用後再排仍要生效`);
++            assert.isFalse(safe.enabled);
++            assert.isTrue(safe.node.children[0].active);
++        }
++    });
++
++    suite.test('沒有底板的版面照舊，不停用', () => {
++        const plain = horizontal(0, [item('a', 10), item('b', 10)]);
++        run(plain);
++        assert.equals(10, plain.node.children[1].x);
++        assert.isTrue(plain.enabled);
++    });
++
++    suite.test('大廳橫拿字級走共用函式；資源列底板掛上前父版面先停用；舊季度卡已移除', () => {
++        const binder = read('assets/scripts/ui/core/LobbyHallScreenBinder.ts');
++        assert.isFalse(binder.includes('.updateLayout()'));
++        assert.contains(read('assets/scripts/ui/components/PlateRow.ts'), 'host.enabled = false;');
++        assert.isFalse(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('SeasonHudHost'));
++        assert.isFalse(fs.existsSync(path.join(__dirname, '..', 'assets/resources/ui-spec/screens/lobby-season-hud-screen.json')));
++    });
++
++    return suite;
++}
+diff --git a/tests/LobbyCityHubController.test.ts b/tests/LobbyCityHubController.test.ts
+index 71c0319eb..2acdf4b96 100644
+--- a/tests/LobbyCityHubController.test.ts
++++ b/tests/LobbyCityHubController.test.ts
+@@ -100,10 +100,6 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
+         const view = buildLobbyCityHubView(input({ openCategory: 'generals' }));
+         for (const key of [...Object.keys(view.texts), ...Object.keys(view.actives)]) assert.isTrue(ids.has(key), key);
+         for (const c of LOBBY_CATEGORIES) assert.isTrue(ids.has(categoryButtonId(c.id)));
+-        const hud = JSON.parse(readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts/lobby-season-hud-main.json'), 'utf8'));
+-        const hudIds = layoutIds(hud.root, new Set());
+-        assert.isTrue(hudIds.has('btnAdvanceSeason'));
+-        assert.isFalse(hudIds.has('btnOpenNurture'));
+     });
+ 
+     return suite;
+diff --git a/tests/LobbyLeftColumnLayout.test.ts b/tests/LobbyLeftColumnLayout.test.ts
+index fa722af34..ba84c3cc3 100644
+--- a/tests/LobbyLeftColumnLayout.test.ts
++++ b/tests/LobbyLeftColumnLayout.test.ts
+@@ -41,7 +41,6 @@ export function createLobbyLeftColumnLayoutSuite(): TestSuite {
+ 
+     suite.test('左側浮層互不重疊，也不壓到底部導覽列', () => {
+         const rects = [
+-            place(card('lobby-season-hud-main.json', 'SeasonHudCard'), DESIGN_W, DESIGN_H),
+             place(card('lobby-deck-select-main.json', 'DeckSelectCard'), DESIGN_W, DESIGN_H),
+             place(card('lobby-lead-select-main.json', 'LeadSelectCard'), DESIGN_W, DESIGN_H),
+             place(card('lobby-officer-hud-main.json', 'OfficerHudCard'), DESIGN_W, DESIGN_H),
+@@ -54,25 +53,6 @@ export function createLobbyLeftColumnLayoutSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('季度卡按鈕都在卡內、互不重疊，且不壓到季度文字', () => {
+-        const hud = card('lobby-season-hud-main.json', 'SeasonHudCard');
+-        const W = hud.width ?? 0; const H = hud.height ?? 0;
+-        const kids = (hud.children ?? []).map((c) => ({ node: c, rect: place(c, W, H) }));
+-        const labels = kids.filter((k) => !/Button|BtnOpen/.test(k.node.name));
+-        const buttons = kids.filter((k) => /Button|BtnOpen/.test(k.node.name));
+-        // 其他入口已收進城池主視覺的分類列（PROG-2-1148），季度卡只留「推進一季」
+-        assert.equals(1, buttons.length);
+-        const textBottom = Math.max(...labels.map((l) => l.rect.y + l.rect.h));
+-        for (const b of buttons) {
+-            assert.isTrue(b.rect.y >= textBottom, `${b.node.name} 壓到季度文字`);
+-            assert.isTrue(b.rect.y + b.rect.h <= H && b.rect.x >= 0 && b.rect.x + b.rect.w <= W, `${b.node.name} 超出卡片`);
+-        }
+-        for (let i = 0; i < buttons.length; i++) {
+-            for (let j = i + 1; j < buttons.length; j++) {
+-                assert.isFalse(overlap(buttons[i].rect, buttons[j].rect), `${buttons[i].node.name} 與 ${buttons[j].node.name} 重疊`);
+-            }
+-        }
+-    });
+ 
+     return suite;
+ }
+diff --git a/tests/ScreenOrientationTier.test.ts b/tests/ScreenOrientationTier.test.ts
+index f10f3030b..38141d520 100644
+--- a/tests/ScreenOrientationTier.test.ts
++++ b/tests/ScreenOrientationTier.test.ts
+@@ -7,7 +7,7 @@ import { backdropSizeFor, landscapeScaleFit, releaseParentWatch } from '../asset
+ import { TestSuite } from './TestRunner';
+ 
+ /** 12/16 直式大廳閒置時 Canvas 上的常駐啟用節點；這些一定要標成 portrait，否則一進大廳就被遮罩擋住 */
+-const IDLE_ACTIVE = ['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer'];
++const IDLE_ACTIVE = ['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer'];
+ 
+ export function createScreenOrientationTierSuite(): TestSuite {
+     const suite = new TestSuite('ScreenOrientationTier');
+diff --git a/tests/SeasonHudController.test.ts b/tests/SeasonHudController.test.ts
+deleted file mode 100644
+index feb176e4b..000000000
+--- a/tests/SeasonHudController.test.ts
++++ /dev/null
+@@ -1,48 +0,0 @@
+-/**
+- * SeasonHudController.test.ts — 大廳季度 HUD 控制器（PROG-2-1633 自 LobbyScene 拆出）
+- */
+-import { TestSuite, assert } from './TestRunner';
+-import { SeasonHudController } from '../assets/scripts/ui/core/SeasonHudController';
+-import type { MentorHoldingsButtonBinding } from '../assets/scripts/ui/core/MentorHoldingsController';
+-import type { GameTimeState } from '../assets/scripts/core/systems/GameClock';
+-
+-export function createSeasonHudControllerSuite(): TestSuite {
+-    const suite = new TestSuite('SeasonHudController (季度 HUD PROG-2-1633)');
+-
+-    suite.test('掛載即寫入季度文字並連動城池；推進鈕交回宿主；狀態變更後 refresh 重寫', async () => {
+-        let bindings: MentorHoldingsButtonBinding[] = [];
+-        const texts: Record<string, string> = {};
+-        let advances = 0;
+-        let afters = 0;
+-        let time = { currentYear: 1, currentSeason: 1, totalSeasonsElapsed: 0, currentMode: 'normal' } as unknown as GameTimeState;
+-        const host = {
+-            node: { active: true },
+-            binder: {
+-                setTexts: (t: Record<string, string>) => { Object.assign(texts, t); },
+-                setActives: () => undefined,
+-            },
+-        };
+-        const ctrl = new SeasonHudController({
+-            mountHost: async (b) => { bindings = b; return host; },
+-            gameTime: () => time,
+-            countdown: () => null,
+-            now: () => 0,
+-            lookup: (key, ...args) => [key, ...args].join('|'),
+-            onAdvance: () => { advances++; },
+-            afterRefresh: () => { afters++; },
+-        });
+-        await ctrl.mount();
+-        assert.isTrue(ctrl.host === host);
+-        assert.equals(1, afters);
+-        const first = texts.seasonLabel;
+-        assert.isTrue(first.length > 0);
+-        bindings.find((b) => b.buttonId === 'btnAdvanceSeason')?.handler();
+-        assert.equals(1, advances);
+-        time = { ...time, currentYear: 2, currentSeason: 2, totalSeasonsElapsed: 5 } as GameTimeState;
+-        ctrl.refresh();
+-        assert.isTrue(texts.seasonLabel !== first, texts.seasonLabel);
+-        assert.equals(2, afters);
+-    });
+-
+-    return suite;
+-}
+diff --git a/tools_node/startup-budget.json b/tools_node/startup-budget.json
+index 3db2a8d0b..a037792c0 100644
+--- a/tools_node/startup-budget.json
++++ b/tools_node/startup-budget.json
+@@ -32,7 +32,6 @@
+     "fonts/notosans_tc/notosans_tc-bold.ttf",
+     "fonts/notoserif_tc/notoserif_tc.ttf",
+     "textures/bg_normal_night.png",
+-    "sprites/ui_bg/lobby_hall_map_preview_lite.png",
+     "sprites/ui_bg/lobby_hall_autumn_bg.jpg",
+     "sprites/ui_bg/lobby_hall_autumn_bg_portrait.jpg",
+     "sprites/ui_bg/lobby_hall_spring_bg.jpg",
