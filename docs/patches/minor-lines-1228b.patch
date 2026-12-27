@@ -1,0 +1,36 @@
+diff --git a/assets/resources/data/recruit-lines/en/first_meet_protagonist.json b/assets/resources/data/recruit-lines/en/first_meet_protagonist.json
+index 291629ec0..e54a7c67e 100644
+--- a/assets/resources/data/recruit-lines/en/first_meet_protagonist.json
++++ b/assets/resources/data/recruit-lines/en/first_meet_protagonist.json
+@@ -239,3 +239,3 @@
+     "So you're the traveler. I already figured you'd show up.",
+-    "Nice to meet you. If you want to talk, I'll stay up all night."
++    "I'm Guo Jia. Nice to meet you."
+   ],
+diff --git a/assets/resources/data/recruit-lines/ja/first_meet_protagonist.json b/assets/resources/data/recruit-lines/ja/first_meet_protagonist.json
+index a03c4cf8b..28f77832d 100644
+--- a/assets/resources/data/recruit-lines/ja/first_meet_protagonist.json
++++ b/assets/resources/data/recruit-lines/ja/first_meet_protagonist.json
+@@ -239,3 +239,3 @@
+     "君が噂の旅人だね。来ると思って、もう計算しておいたよ。",
+-    "初めまして。話したいなら、朝まででも付き合うよ。"
++    "郭嘉と申します。お見知りおきを。"
+   ],
+diff --git a/assets/resources/data/recruit-lines/zh-CN/first_meet_protagonist.json b/assets/resources/data/recruit-lines/zh-CN/first_meet_protagonist.json
+index 1f17578f9..8cd5ca0d2 100644
+--- a/assets/resources/data/recruit-lines/zh-CN/first_meet_protagonist.json
++++ b/assets/resources/data/recruit-lines/zh-CN/first_meet_protagonist.json
+@@ -239,3 +239,3 @@
+     "你就是主角吧？久仰，我已经算出你会来了。",
+-    "初次见面，只要你愿意听，我可以陪你聊到天亮。"
++    "在下郭嘉，初次见面，还请多指教。"
+   ],
+diff --git a/assets/resources/data/recruit-lines/zh-TW/first_meet_protagonist.json b/assets/resources/data/recruit-lines/zh-TW/first_meet_protagonist.json
+index e4f46d1a5..2c1789ce0 100644
+--- a/assets/resources/data/recruit-lines/zh-TW/first_meet_protagonist.json
++++ b/assets/resources/data/recruit-lines/zh-TW/first_meet_protagonist.json
+@@ -239,3 +239,3 @@
+     "你就是主角吧？久仰，我已經算出你會來了。",
+-    "初次見面，只要你願意聽，我可以陪你聊到天亮。"
++    "在下郭嘉，初次見面，還請多指教。"
+   ],
