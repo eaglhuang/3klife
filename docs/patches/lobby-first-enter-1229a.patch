@@ -1,0 +1,264 @@
+diff --git a/assets/scripts/ui/core/TouchTargetHitArea.ts b/assets/scripts/ui/core/TouchTargetHitArea.ts
+index fb70e18ae..bd1af5bda 100644
+--- a/assets/scripts/ui/core/TouchTargetHitArea.ts
++++ b/assets/scripts/ui/core/TouchTargetHitArea.ts
+@@ -7,6 +7,7 @@ import { peekOrientation } from './OrientationManager';
+ import {
+     computeTouchPadding, computeTouchRoom, expandedAnchor, type TouchRect,
+ } from './TouchTargetMath';
++import { currentScreenCssScale } from './ReadableText';
+ 
+ /** 引擎 3.8.8 UITransform 用到的欄位（測試用型別宣告沒有這幾個） */
+ interface HitTransform {
+@@ -30,14 +31,23 @@ function worldRect(node: Node, transform: HitTransform): TouchRect {
+     return { x: pos.x - transform.anchorPoint.x * width, y: pos.y - transform.anchorPoint.y * height, width, height };
+ }
+ 
++const cssInstalled = new WeakSet<Node>();
++
++/** 指定 css px 下限、直橫都擴張（個別小鈕用；重複呼叫只掛一次） */
++export function installCssTouchTarget(node: Node, css: number): void {
++    if (cssInstalled.has(node)) return;
++    cssInstalled.add(node);
++    installMinTouchTarget(node, css);
++}
++
+ /** 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。 */
+-export function installMinTouchTarget(node: Node): void {
++export function installMinTouchTarget(node: Node, css?: number): void {
+     const transform = hitTransformOf(node);
+     if (!transform || typeof transform.hitTest !== 'function') return;
+     const base = transform.hitTest.bind(transform);
+     transform.hitTest = (point: Vec2, windowId?: number): boolean => {
+         if (base(point, windowId)) return true;
+-        if (peekOrientation() !== 'portrait') return false;
++        if (!css && peekOrientation() !== 'portrait') return false;
+         const own = worldRect(node, transform);
+         const sx = Math.abs(asPlaced(node).worldScale.x);
+         const sy = Math.abs(asPlaced(node).worldScale.y);
+@@ -48,7 +58,7 @@ export function installMinTouchTarget(node: Node): void {
+             const t = hitTransformOf(sib);
+             if (t) neighbors.push(worldRect(sib, t));
+         }
+-        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors));
++        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : undefined);
+         const padX = pad.left + pad.right;
+         const padY = pad.top + pad.bottom;
+         if (padX <= 0 && padY <= 0) return false;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3a99e5e7d..95ef84436 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -530,6 +530,7 @@ import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLo
+ import { MaterialPlate } from '../components/MaterialPlate';
+ import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
+ import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
++import { installCssTouchTarget } from '../core/TouchTargetHitArea';
+ import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
+ import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
+ import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
+@@ -637,6 +638,9 @@ function lobbyBlockingScreens(orientation: string): string[] {
+ /** 多久看一次培育院開出去的功能頁關了沒（秒） */
+ const NURTURE_RETURN_TICK = 0.2;
+ 
++/** 教學後那句傳令停幾秒 */
++const FIRST_GUIDE_SEC = 6;
++
+ @ccclass('LobbyScene')
+ export class LobbyScene extends Component {
+ 
+@@ -1675,6 +1679,8 @@ export class LobbyScene extends Component {
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
++        // 傳令播到一半就換場景：橫幅暫停要放掉
++        if (this._guideSpeaking) { this._guideSpeaking = false; this._holdBanners('sortieHint', false); }
+         sendHallBleed(null);
+         setLobbyFrame(false);
+         this._lobbyBackdrop?.dispose();
+@@ -1990,6 +1996,8 @@ export class LobbyScene extends Component {
+     private _flushPendingSubsidy(): void {
+         const notice = peekDailySubsidyNotice();
+         if (!notice || !this.node?.isValid) return;
++        this._sortieHint?.refresh(); // 傳令排在前面
++        if (this._guideSpeaking) return;
+         const session = services().session;
+         const open = shouldPresentDailySubsidy({
+             pending: true,
+@@ -3450,6 +3458,9 @@ export class LobbyScene extends Component {
+     private _refreshCityHub(): void {
+         const binder = this._cityHubHost?.binder;
+         if (!binder) return;
++        // 換城鈕畫面上只有約 58×32：點擊區補到 44×44，外觀不變
++        const citySwitch = binder.getNode('btnCitySwitch');
++        if (citySwitch) installCssTouchTarget(citySwitch, 44);
+         const session = services().session;
+         const wallet = this._localGachaService.getWalletSnapshot();
+         const leadId = session.leadGeneralId;
+@@ -5304,6 +5315,8 @@ export class LobbyScene extends Component {
+     private _flushPendingDailyJade(): void {
+         const notice = peekDailyJadeNotice();
+         if (!notice || !this.node?.isValid) return;
++        this._sortieHint?.refresh();
++        if (this._guideSpeaking) return;
+         const session = services().session;
+         const open = shouldPresentDailyJade({
+             pending: true,
+@@ -7232,9 +7245,10 @@ export class LobbyScene extends Component {
+             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
+             // 新流程按出征會被擋的季節也不提示
+             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0
++                && this._eventModals?.isIdle() !== false // 補給畫面開著時不出聲，關了再說
+                 && !this._reworkSortieBarredNow(),
+             setPulse: on => pulse.setPulse(on),
+-            say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
++            say: () => { this._sayFirstGuide(hallRoot); },
+             markDone: async () => {
+                 try {
+                     await services().session.completeSortieHint();
+@@ -7245,6 +7259,27 @@ export class LobbyScene extends Component {
+         });
+     }
+ 
++    /** 第一次進大廳一次只出一個：傳令在播時，每日補給與橫幅（含它的暗底）都等它 */
++    private _guideSpeaking = false;
++
++    private _sayFirstGuide(hall: Node): void {
++        this._guideSpeaking = true;
++        this._holdBanners('sortieHint', true);
++        // 用時間收尾，不靠泡泡回呼：泡泡開不起來或提早點掉，都不會卡住後面
++        this.scheduleOnce(this._endFirstGuide, FIRST_GUIDE_SEC + 0.2);
++        showLobbyGuideSpeech(hall, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), FIRST_GUIDE_SEC);
++    }
++
++    private _endFirstGuide = (): void => {
++        if (!this._guideSpeaking) return;
++        this._guideSpeaking = false;
++        try {
++            this._refreshPopupAvailability(); // 先開補給（它自己會壓住橫幅）
++        } finally {
++            this._holdBanners('sortieHint', false);
++        }
++    };
++
+     /** 大廳上的任務資訊：底欄「任務」件數與進行中任務條；任務資料沒載到時不動 */
+     private _refreshLobbyHallMissions(): void {
+         if (!this._hallBoard || !this._lobbyHall) return;
+@@ -7272,7 +7307,7 @@ export class LobbyScene extends Component {
+         rewards: () => this._rewards(),
+         season: () => services().session.gameTime.totalSeasonsElapsed,
+         bringNodeToFront: (node) => this._bringNodeToFront(node),
+-        holdBanners: (on) => this._holdBanners('eventModals', on),
++        holdBanners: (on) => { if (!on) this._sortieHint?.refresh(); this._holdBanners('eventModals', on); },
+         isBlocked: () => this._choiceWindowOpen(),
+         toast: (message) => this._showToast(message),
+     });
+diff --git a/tests/LobbyFirstEnter.test.ts b/tests/LobbyFirstEnter.test.ts
+new file mode 100644
+index 000000000..8034931ee
+--- /dev/null
++++ b/tests/LobbyFirstEnter.test.ts
+@@ -0,0 +1,103 @@
++// @spec-source → 首次進大廳彈出物一次一個；換城鈕點擊區至少 44×44
++import { assert, TestSuite } from './TestRunner';
++
++export function createLobbyFirstEnterSuite(): TestSuite {
++    const suite = new TestSuite('首次進大廳與換城鈕');
++
++    /** 只跑排隊那幾個方法：橫幅事件、補給查詢、計時器都用假的 */
++    const rig = () => {
++        const LobbyScene = require('../assets/scripts/ui/scenes/LobbyScene').LobbyScene;
++        const speech = require('../assets/scripts/ui/core/LobbyGuideSpeech');
++        const gate = require('../assets/scripts/ui/core/DailySubsidyPopupGate');
++        const svc = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const keep = { show: speech.showLobbyGuideSpeech, event: Object.getOwnPropertyDescriptor(svc, 'event'), i18n: Object.getOwnPropertyDescriptor(svc, 'i18n') };
++        const log: string[] = [];
++        let show = () => { log.push('bubble'); };
++        speech.showLobbyGuideSpeech = () => show();
++        Object.defineProperty(svc, 'event', { configurable: true, value: { emit: (_n: string, p: { on: boolean }) => log.push(p.on ? 'banner-hold' : 'banner-release') } });
++        Object.defineProperty(svc, 'i18n', { configurable: true, value: { t: (k: string) => k } });
++        const scene = Object.create(LobbyScene.prototype) as any;
++        const timers: Array<() => void> = [];
++        Object.assign(scene, {
++            _bannerHolds: new Set<string>(), _guideSpeaking: false,
++            scheduleOnce: (fn: () => void) => timers.push(fn),
++            _refreshPopupAvailability: () => log.push('supply'),
++        });
++        scene._endFirstGuide = () => { if (!scene._guideSpeaking) return; scene._guideSpeaking = false; scene._refreshPopupAvailability(); scene._holdBanners('sortieHint', false); };
++        return {
++            scene, log, timers, breakBubble: () => { show = () => { throw new Error('no bubble'); }; },
++            done: () => {
++                gate.releaseDailySubsidyNotice();
++                speech.showLobbyGuideSpeech = keep.show;
++                for (const key of ['event', 'i18n'] as const) {
++                    if (keep[key]) Object.defineProperty(svc, key, keep[key]!); else delete (svc as any)[key];
++                }
++            },
++        };
++    };
++
++    suite.test('傳令在播：補給不開、橫幅壓住', () => {
++        const r = rig();
++        try {
++            const gate = require('../assets/scripts/ui/core/DailySubsidyPopupGate');
++            r.scene._sayFirstGuide({});
++            assert.equals('banner-hold,bubble', r.log.join());
++            gate.holdDailySubsidyNotice({} as any);
++            let taken = 0;
++            r.scene.node = { isValid: true };
++            r.scene._sortieHint = { refresh: () => { taken++; } };
++            r.scene._flushPendingSubsidy();
++            r.scene._reserveSubsidy = () => { throw new Error('傳令沒播完就開了補給'); };
++            r.scene._flushPendingSubsidy();
++            assert.equals(2, taken);
++            assert.isTrue(!!gate.peekDailySubsidyNotice(), '補給要留著等下一次');
++        } finally { r.done(); }
++    });
++
++    suite.test('時間到：先開補給、再放橫幅（原始收尾）', () => {
++        const src = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
++        const body = src.slice(src.indexOf('private _endFirstGuide = '), src.indexOf('/** 大廳上的任務資訊'));
++        assert.isTrue(body.indexOf('this._refreshPopupAvailability()') < body.indexOf("this._holdBanners('sortieHint', false)"));
++        assert.isTrue(body.includes('finally'), '補給開不起來也要放掉橫幅');
++    });
++
++    suite.test('泡泡開不起來也排了收尾，不卡住後面', () => {
++        const r = rig();
++        try {
++            r.breakBubble();
++            try { r.scene._sayFirstGuide({}); } catch { /* 泡泡壞掉 */ }
++            assert.equals(1, r.timers.length);
++            r.timers[0]();
++            r.timers[0]();
++            assert.equals('banner-hold,supply,banner-release', r.log.join());
++        } finally { r.done(); }
++    });
++
++    suite.test('換城鈕：直拿橫拿點擊區都至少 44 css，外觀尺寸不變', () => {
++        const cc = require('cc');
++        const { installCssTouchTarget } = require('../assets/scripts/ui/core/TouchTargetHitArea');
++        const keep = cc.view;
++        try {
++            // [css 寬高, 設計寬高, 鈕的設計寬高]
++            for (const [cw, ch, dw, dh, bw, bh] of [[390, 844, 1080, 2337, 160, 88], [844, 390, 2337, 1080, 112, 40]]) {
++                cc.view = { getFrameSize: () => ({ width: cw, height: ch }), getDesignResolutionSize: () => ({ width: dw, height: dh }) };
++                const scale = cw / dw;
++                const size = { width: bw, height: bh }, anchor = { x: 0.5, y: 0.5 };
++                const transform = {
++                    contentSize: size, anchorPoint: anchor,
++                    hitTest: (p: { x: number; y: number }) => Math.abs(p.x + (anchor.x - 0.5) * size.width) <= size.width / 2 && Math.abs(p.y + (anchor.y - 0.5) * size.height) <= size.height / 2,
++                };
++                const node = { worldScale: { x: 1, y: 1 }, worldPosition: { x: 0, y: 0 }, parent: null, getComponent: () => transform };
++                installCssTouchTarget(node, 44);
++                installCssTouchTarget(node, 44);
++                const edge = 22 / scale - 1;
++                assert.isTrue(transform.hitTest({ x: 0, y: edge }), `${cw}x${ch} 高度不足`);
++                assert.isTrue(transform.hitTest({ x: edge, y: 0 }), `${cw}x${ch} 寬度不足`);
++                assert.isFalse(transform.hitTest({ x: 0, y: Math.max(edge, bh / 2) + 4 }), '超出太多');
++                assert.equals(`${bw},${bh}`, `${size.width},${size.height}`);
++            }
++        } finally { cc.view = keep; }
++    });
++
++    return suite;
++}
