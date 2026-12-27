@@ -12,7 +12,7 @@ index aaf95cb29..a083b670e 100644
 +  "lordWarFoodLossMax": 200
  }
 diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
-index f15f640d5..f9921b8f8 100644
+index da87a437a..6b85a4319 100644
 --- a/assets/scripts/battle/views/BattleScene.ts
 +++ b/assets/scripts/battle/views/BattleScene.ts
 @@ -330,6 +330,7 @@ export class BattleScene extends Component {
@@ -24,7 +24,7 @@ index f15f640d5..f9921b8f8 100644
        const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
        this._resume = resume;
 diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
-index 0ff01043d..ed9e746d3 100644
+index 5fe05b8f9..a7cbc91bc 100644
 --- a/assets/scripts/battle/views/BattleUIBridge.ts
 +++ b/assets/scripts/battle/views/BattleUIBridge.ts
 @@ -10,6 +10,7 @@
@@ -44,7 +44,7 @@ index 0ff01043d..ed9e746d3 100644
    isAdvancingTurn:   boolean;
    isDuelPanelActive: boolean;
    /** 奧義 cut-in 演出中（含載入）；回合推進與安全解鎖計時都要等它（PROG-2-9352），由 Bridge 保證一定會放掉 */
-@@ -2644,6 +2647,12 @@ export class BattleUIBridge {
+@@ -2655,6 +2658,12 @@ export class BattleUIBridge {
     * 本場勝利獎勵，開戰種子固定、一場只算一次；入帳與畫面都用這一份。非勝利、撤退、極速決戰回 null（走戰後獎懲預設值）。
     * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。
     */
@@ -57,7 +57,7 @@ index 0ff01043d..ed9e746d3 100644
    private _computeVictoryRewards(result: string, cause: string | undefined, sortie: SortieSummary | null): VictoryRewards | null {
      if (result !== 'player-win' || cause === 'auto') return null;
      try {
-@@ -2902,12 +2911,18 @@ export class BattleUIBridge {
+@@ -2927,12 +2936,18 @@ export class BattleUIBridge {
      const inBattleFame = inBattleFameGain > 0 ? { [pgId]: inBattleFameGain } : undefined;
      // encounterEnemyGeneralId：敵方君主（這一場的敵主將），被擒處置用他的數值（PROG-2-9140）
      // 守城戰（PROG-2-9425）：守方是玩家時，勝利另加民心、失敗走守城戰敗；我方主將倒下視為武將全滅（大敗）
@@ -78,7 +78,7 @@ index 0ff01043d..ed9e746d3 100644
      // 另一個分頁已接走這一場：本頁不入帳（含盟軍結算）
      const settled = this.onBattleSettling?.();
      if (settled === false) {
-@@ -2956,7 +2971,7 @@ export class BattleUIBridge {
+@@ -2983,7 +2998,7 @@ export class BattleUIBridge {
          this.ctx.resultPopup?.appendDetails?.([ticketLine]);
        }
        // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
@@ -88,10 +88,10 @@ index 0ff01043d..ed9e746d3 100644
        if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
        // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 73c0ec72e..684e5e6d7 100644
+index 056903fb3..43f0d69a1 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -401,6 +401,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
+@@ -402,6 +402,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
  import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
  import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
  import { defenseOutcomeOf } from '../systems/DefenseBattle';
@@ -99,7 +99,7 @@ index 73c0ec72e..684e5e6d7 100644
  import { isYearEndDefenseDue } from '../systems/YearEndDefense';
  import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
  import { buildEraResetEvent } from '../systems/EraReset';
-@@ -563,10 +564,11 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
+@@ -564,10 +565,11 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
  import { effectivePlayerSeat } from '../systems/OriginRegionPick';
  import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
  import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
@@ -113,7 +113,7 @@ index 73c0ec72e..684e5e6d7 100644
  import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
  import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
  import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
-@@ -894,6 +896,8 @@ export interface NurtureStatePort {
+@@ -895,6 +897,8 @@ export interface NurtureStatePort {
  
  /** 戰後結算結果：名冊結算 + 覺醒經驗 + 本場覺醒的因子 */
  export interface BattleRecordResult extends BattleSettlement {
@@ -122,7 +122,7 @@ index 73c0ec72e..684e5e6d7 100644
      /** 有給經驗才有（ongoing 或名冊沒人出戰時省略） */
      discovery?: DiscoveryGain;
      awakenings: FactorAwakenedEvent[];
-@@ -965,6 +969,8 @@ export interface RecordBattleOptions {
+@@ -966,6 +970,8 @@ export interface RecordBattleOptions {
      victoryGrant?: VictoryGrant | null;
      /** 本場戰鬥的識別碼；同一碼只結算一次，重複呼叫不再發任何獎勵 */
      battleClaimId?: string;
@@ -131,7 +131,7 @@ index 73c0ec72e..684e5e6d7 100644
  }
  
  export interface GeneralRankPromotedPayload {
-@@ -6416,10 +6422,10 @@ export class GameSession implements AcademyRecordPort {
+@@ -6428,10 +6434,10 @@ export class GameSession implements AcademyRecordPort {
       * 諸侯打玩家城的戰果：改城主與兵力，事件排進和換季同一個佇列；存檔由呼叫端接著做。
       * 目前諸侯還不會打玩家，這是給守城戰場接的入口。查無此戰事回空陣列。
       */
@@ -144,7 +144,7 @@ index 73c0ec72e..684e5e6d7 100644
          if (out.events.length === 0) return out.events;
          this._rivals = out.world;
          this._worldSave = out.saved;
-@@ -6429,6 +6435,35 @@ export class GameSession implements AcademyRecordPort {
+@@ -6441,6 +6447,35 @@ export class GameSession implements AcademyRecordPort {
          return out.events;
      }
  
@@ -180,7 +180,7 @@ index 73c0ec72e..684e5e6d7 100644
      /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
      private _tickWorldLords(world: RivalWorld): RivalWorld {
          const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
-@@ -11283,7 +11318,9 @@ export class GameSession implements AcademyRecordPort {
+@@ -11380,7 +11415,9 @@ export class GameSession implements AcademyRecordPort {
          // 擋換季的劇情關（秋黃巾、冬夜襲）輸了要能馬上重打：兵源糧草、民心、精力都不扣，自家人不被擒、不陣亡、不受戰傷
          const freeRetry = this.isFreeRetryStoryLoss(options.stageId, result);
          // 夜襲不論勝敗，自家人都不被擒、不陣亡
@@ -191,14 +191,14 @@ index 73c0ec72e..684e5e6d7 100644
          // 勝利才記通關；同一關重複通關不會重複記入
          const clearedBefore = this._clearedStageIds.length;
          const beforeRoster = this._roster.getAll();
-@@ -11361,14 +11398,17 @@ export class GameSession implements AcademyRecordPort {
+@@ -11458,14 +11495,17 @@ export class GameSession implements AcademyRecordPort {
              if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
              // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
              const early = this._applySortieCost(result, options, freeRetry);
 +            const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
              const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
              // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
-             if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
+             await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
 -            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
 +            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
          }
@@ -210,7 +210,7 @@ index 73c0ec72e..684e5e6d7 100644
          // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
          if (options.stageSalvage) {
              const beforeSalvage = this._inventory;
-@@ -11458,7 +11498,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11555,7 +11595,7 @@ export class GameSession implements AcademyRecordPort {
          const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
          roster = captured.roster;
  
@@ -327,10 +327,10 @@ index 836336267..d12cdc386 100644
      return {
          world: withLords(world, state),
 diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
-index 3a925c764..3ba96e69d 100644
+index 8c203ed55..c5e9e1865 100644
 --- a/assets/scripts/shared/BattleEntryParams.ts
 +++ b/assets/scripts/shared/BattleEntryParams.ts
-@@ -116,6 +116,9 @@ export interface IBattleEntryParams {
+@@ -126,6 +126,9 @@ export interface IBattleEntryParams {
    /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
    defenderSiegeTurns?: number;
  
@@ -363,10 +363,10 @@ index 692d22c59..d89434bcf 100644
      }
      return { state: d as WorldState, events };
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 0198a8cd1..3a1826f8b 100644
+index 7e5b55126..4c28f23ce 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -2289,6 +2289,10 @@ export class LobbyScene extends Component {
+@@ -2313,6 +2313,10 @@ export class LobbyScene extends Component {
      private _sortieFromBattleEntry = false;
      /** 正在準備年終守城：編制頁顯示的對手就是這一場；確認後開打，取消清掉 */
      private _yearEndPrep: EncounterConfig | null = null;
@@ -377,7 +377,7 @@ index 0198a8cd1..3a1826f8b 100644
  
      /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
      private _quickOffer: QuickSortieRequest | null = null;
-@@ -2300,6 +2304,7 @@ export class LobbyScene extends Component {
+@@ -2324,6 +2328,7 @@ export class LobbyScene extends Component {
              void tapGuard.runExclusive(() => this._launchYearEndDefense(yearEnd));
              return;
          }
@@ -385,7 +385,7 @@ index 0198a8cd1..3a1826f8b 100644
          const encounter = this._currentEncounter();
          // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
          const lockedHint = this._seasonLockedNextHint();
-@@ -9564,6 +9569,7 @@ export class LobbyScene extends Component {
+@@ -9608,6 +9613,7 @@ export class LobbyScene extends Component {
          if (!encounter) return;
          const invader = strongestInvader(session.rivals, session.rivalRulerIds);
          const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
@@ -393,7 +393,7 @@ index 0198a8cd1..3a1826f8b 100644
          // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
          this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
          this._sortieFromBattleEntry = true;
-@@ -9574,9 +9580,40 @@ export class LobbyScene extends Component {
+@@ -9618,9 +9624,40 @@ export class LobbyScene extends Component {
          await this._openFirstBattleLoadout();
      }
  
@@ -434,7 +434,7 @@ index 0198a8cd1..3a1826f8b 100644
          this._loadoutGate.reset();
          saveBattleControlPrefs({ autoPlay: false });
          await this._ensureWeatherSeasonTable();
-@@ -9584,6 +9621,7 @@ export class LobbyScene extends Component {
+@@ -9628,6 +9665,7 @@ export class LobbyScene extends Component {
          void this._sortieHint?.complete();
          services().scene.switchScene(SceneName.Battle, {
              ...params,
@@ -442,7 +442,7 @@ index 0198a8cd1..3a1826f8b 100644
              enemyGeneralId: encounter.enemyGeneralId,
              tutorial: false,
              teachingSpirit: null,
-@@ -11557,6 +11595,7 @@ export class LobbyScene extends Component {
+@@ -11601,6 +11639,7 @@ export class LobbyScene extends Component {
                  this._closeRetireReview();
                  this._closeSortieSetup();
                  this._yearEndPrep = null;
