@@ -1,0 +1,19 @@
+{
+  "task": "first-year-academy-closed-1228b",
+  "requests": [
+    {
+      "key": "ui.hub.nurture.academy_next_year",
+      "zhTW": "明年春天開放",
+      "screen": "培育院學府卡／點擊提示",
+      "maxWidth": 8,
+      "note": "第一年新流程"
+    },
+    {
+      "key": "ui.hub.nurture.academy_next_year_line",
+      "zhTW": "明年春天見！",
+      "screen": "培育院學府卡人物對話泡",
+      "maxWidth": 8,
+      "note": "第一年新流程"
+    }
+  ]
+}

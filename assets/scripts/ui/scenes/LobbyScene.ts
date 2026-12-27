@@ -270,6 +270,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
+import { isAcademyClosedThisYear } from '../core/FirstYearAcademyGate';
 import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
 import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -2940,7 +2941,7 @@ export class LobbyScene extends Component {
         const { session } = services();
         this._collapseCityHubSubMenu();
         const tokens = session.itemCount(ADMISSION_TOKEN_ID);
-        if (categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+        if (!isAcademyClosedThisYear(session) && categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
             this._openAcademyFlow();
             return;
         }
@@ -2988,6 +2989,7 @@ export class LobbyScene extends Component {
                     academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
                     shrineReady: session.canClaimShrineOffering(Date.now()),
                     lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
+                    academyNextYear: isAcademyClosedThisYear(session),
                     gold: wallet.gold,
                     gems: wallet.gems,
                     food: session.military.food,
@@ -3023,6 +3025,11 @@ export class LobbyScene extends Component {
     }
 
     private _openAcademyFlow(): void {
+        // 第一年新流程：明年春天才入學，講清楚時間，不開空畫面
+        if (isAcademyClosedThisYear(services().session)) {
+            this._showToast(services().i18n.tr('ui.hub.nurture.academy_next_year', '明年春天開放'));
+            return;
+        }
         const flow = this._academyFlow;
         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
 
