@@ -13,6 +13,7 @@ import { STREET_SEASONS, type StreetEnvironment, type StreetKinship, type Street
 export interface StreetTalkSessionView {
     readonly familyHost: { readonly service: { members(): ReadonlyArray<{ personId: string; kind: string }> } };
     isAdultGeneral(generalId: string): boolean;
+    isAdultHousehold(): boolean;
 }
 
 export function createStreetRelationSource(
@@ -21,7 +22,7 @@ export function createStreetRelationSource(
     return (generalId) => {
         const member = session.familyHost.service.members().find((m) => m.personId === generalId);
         const kinship: StreetKinship = member?.kind === 'spouse' ? 'spouse' : member?.kind === 'biological' || member?.kind === 'adopted' ? 'child' : null;
-        return { friendship: friendshipOf(generalId), kinship, adult: session.isAdultGeneral(generalId) };
+        return { friendship: friendshipOf(generalId), kinship, adult: session.isAdultHousehold() && session.isAdultGeneral(generalId) };
     };
 }
 
