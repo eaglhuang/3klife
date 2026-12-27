@@ -1,0 +1,1958 @@
+diff --git a/assets/resources/data/first-year-skip-lines.json b/assets/resources/data/first-year-skip-lines.json
+index e1042415a1..4bdf0aeafc 100644
+--- a/assets/resources/data/first-year-skip-lines.json
++++ b/assets/resources/data/first-year-skip-lines.json
+@@ -1,5 +1,5 @@
+ {
+- "note": "第一年新流程存檔略過不播的句子（稱對方「主角」、打破第四面牆）。原句留在原檔；定稿後從本表移除。判定在 core/systems/FirstYearLineSkip.ts。",
++ "note": "第一年新流程存檔略過不播的句子（稱對方「主角」、打破第四面牆、把玩家當失憶旅人）。原句留在原檔；定稿後從本表移除。判定在 core/systems/FirstYearLineSkip.ts。",
+  "sources": {
+   "recruit-lines/first_meet_protagonist": {
+    "zh-TW": [
+@@ -109,7 +109,135 @@
+     "你就是主角？聽說你什麼都不記得，倒是挺特別的。",
+     "你就是主角吧？來，先坐下喝口茶，慢慢說。",
+     "你就是主角吧，久仰，我是費禕，有事儘管找我。",
+-    "主角你好，妾身張春華，請多指教。"
++    "主角你好，妾身張春華，請多指教。",
++    "看你走路的樣子，應該不是普通旅人吧。",
++    "你就是那位不記得過去的旅人吧，初次見面，多多指教。",
++    "你就是那位不老不死的旅人吧？妾身蔡氏，久仰了。",
++    "你好呀，我是蔡琰，你看起來風塵僕僕的。",
++    "你就是那位不老不死的旅人？有意思，我們來談談天下事。",
++    "你就是那位旅人吧？人家是曹華，請多指教。",
++    "你就是那個不知從哪來的旅人？本宮聽過了。",
++    "你就是那個不老不死的旅人？嗯，看著倒也不像壞人。",
++    "你就是大家常提的那位旅人吧，初次見面。",
++    "你就是那個沒有過去的旅人？",
++    "你就是那個沒有過去的旅人吧？我是曹植，久仰你的傳聞了。",
++    "久仰大名，你就是那位不老不死的旅人吧？",
++    "你就是那位旅人吧？初次見面，我是大喬，請多指教。",
++    "你就是那位不老不死的旅人吧？嗯……我是鄧艾，久仰了。",
++    "看你風塵僕僕的，要不要先坐下聊聊，我可是很會說話的。",
++    "你就是那個不死不老的旅人？看著也沒多特別嘛。",
++    "喂，你就是那個新來的旅人吧？我是董荼那，多多指教。",
++    "你就是那個不死不老的旅人？嗯，看著還湊合，跟我混吧。",
++    "你就是那位從外地來的旅人吧？久仰了，有事儘管開口。",
++    "你就是那位不老不死的旅人？傳聞比你本人有趣多了。",
++    "看你的樣子是旅人，有需要就說一聲。",
++    "這位想必就是旅人吧，妾身甘氏，有禮了。",
++    "你就是那個四處亂晃的旅人？看起來倒是挺有膽量。",
++    "你就是那個不死不老的旅人吧？幸會。",
++    "你就是那個不會死的旅人吧，久仰久仰。",
++    "你就是那個沒有過去、也不會老的旅人？看你樣子倒挺機靈。",
++    "你就是那位失憶的旅人？久仰大名啦。",
++    "你就是那個四處走的旅人？我是關興，請多指教。",
++    "聽說你不會老也不會死，好厲害，有空教教我吧。",
++    "你就是那個沒來歷的旅人？看著還行，別拖累我的刀。",
++    "你就是那位旅人吧？看你步伐穩健，不像尋常之輩。",
++    "你就是那個不死不老、忘了過去的旅人吧？本宮郭女王，請多指教。",
++    "喲，你就是那個不死不老的旅人？有意思，咱們來談筆生意。",
++    "你就是那個不會死的旅人？先說說你從哪來。",
++    "你就是那個四處跑的旅人吧？我花鬘，有事儘管開口。",
++    "喔？你就是那個不死不老的旅人？看你細皮嫩肉的，能不能跟得上我的步調啊。",
++    "你就是那位不老不死的旅人吧？久仰了。",
++    "你就是那個不知從哪來的旅人吧？",
++    "喂，你就是那個不死不老的傢伙？看起來挺能撐的嘛。",
++    "你就是那個四處走動的旅人吧？坐下喝口水，慢慢說。",
++    "你就是那位四處旅行的旅人吧？久仰大名。",
++    "久仰久仰，聽說閣下是不死不老的旅人？這話題夠我聊上三天。",
++    "喲，你就是那個不死不老的旅人？我是樂進。",
++    "你就是那個沒有過去的旅人？看起來倒挺有膽色。",
++    "你就是那位旅人？先把你的開銷記清楚。",
++    "你看起來風塵僕僕，先坐下喝口水吧，有話慢慢說。",
++    "你就是那位不老不死的旅人吧？坐下喝杯茶，慢慢說。",
++    "你就是那個旅人？看著挺順眼，跟我一起殺敵去！",
++    "初次見面，你看起來不像普通旅人，我們可以聊聊。",
++    "你就是那位不記得過去的旅人吧？初次見面，我是劉焉，請多指教。",
++    "聽說你不老不死還沒有記憶，這麼奇特的人我倒想跟你合夥看看。",
++    "你就是那位遠道而來的旅人吧？來來來，益州的茶可不能錯過。",
++    "哦？你就是那個不死不老的旅人？看起來沒什麼特別嘛。",
++    "你就是那個不死不老的旅人？我聽說過不少傳聞。",
++    "你就是那個四處走的旅人吧？本姑娘呂玲綺，請多指教！",
++    "聽說你不老不死還忘了過去？沒關係，本姑娘陪你一起找答案！",
++    "久仰大名，你就是那位失憶的旅人吧？有什麼需要，儘管說。",
++    "你就是那位四處遊歷的旅人吧，久仰，我是陸胤。",
++    "原來你就是那位不老不死的旅人，幸會幸會。",
++    "你就是那個不死不老的旅人？看起來倒是挺精神的。",
++    "你就是那位不死不老的旅人？來得正好，有些事得跟你講清楚。",
++    "你就是那位不老不死的旅人？久仰大名，幸會幸會。",
++    "你就是那個不老不死的旅人？看起來倒挺能走的嘛。",
++    "你就是那個不會老、也不記得過去的人吧？聽說了，久仰。",
++    "你就是那個不老不死的旅人？我滿寵，請多指教。",
++    "你就是那位四處走動的旅人吧？久仰。",
++    "喂，你就是新來的吧？敢不敢跟我比誰先撐到最後？",
++    "您就是那位不老不死的旅人吧？妾身糜氏，有禮了。",
++    "初次見面，聽說你四處走動，要是缺什麼就來找我談談。",
++    "喂，你就是那個不老不死的旅人？看起來挺順眼的。",
++    "閣下遠道而來，看氣色像是忘了不少事？不急，慢慢想，我陪您講道理。",
++    "你就是那位不記得過去的旅人吧？來，先喝口熱茶。",
++    "喂，你就是那個不死不老的旅人？看你不太精神，先跟我喝口酒！",
++    "你就是那個四處亂走的旅人？看起來倒不像壞人。",
++    "你就是那個沒名沒姓、到處走的旅人？有點意思。",
++    "你就是那個沒來歷的旅人？聽說你挺能耐，別讓我失望。",
++    "你就是那個失憶的旅人？本宮聽說你不死不老，有點意思。",
++    "你就是那位不老不死的旅人吧？久仰了，我是孫權。",
++    "你就是那個四處走的旅人？看著倒挺有膽色的嘛。",
++    "你就是那個不死不老的旅人？嗯，看起來還挺能扛的。",
++    "你就是那位旅人吧？久仰了。",
++    "你就是那位從遠方來的旅人吧？一路辛苦了，先坐下喝口茶。",
++    "你就是那位旅人吧？久仰，我叫田疇。",
++    "你就是那位不老不死的旅人吧？來得正好，我有話要說。",
++    "你就是那個不死不老的旅人吧？久仰。",
++    "你就是那個四處走的旅人？看你樣子也不像弱角色。",
++    "你就是那位不死不老的旅人吧，久仰了。",
++    "你就是那個旅人吧？我是文醜，有事直說就好。",
++    "你就是那位四處走動的旅人吧？本宮聽說你頗有膽識。",
++    "喂，你就是新來的？看你細皮嫩肉的，別拖我後腿。",
++    "你就是那個四處走的旅人？看著倒挺能撐。",
++    "你就是那個不老不死、忘了自己是誰的旅人吧？我是小喬，歡迎來到這裡。",
++    "聽說你不會老也不會死？真有意思，往後有得聊了。",
++    "你就是那個不老不死的旅人？看著挺精神嘛！",
++    "初次見面，你這張臉我好像在哪見過，不過一時也想不起來。",
++    "你就是大家常提到的那位旅人吧？幸會。",
++    "聽說你不記得從前的事，有什麼需要我幫忙的，儘管說。",
++    "你就是那個四處走的旅人吧？聽說你不會老也不會死，真有意思。",
++    "你就是那位旅人吧，聽說你不老不死，還忘了過去的事？",
++    "看你風塵僕僕的，要不要先聽我聊幾句？",
++    "你就是那個不老不死的旅人？說說看，你從哪來的？",
++    "聽說你什麼都不記得？那我們就從頭摸索，慢慢來。",
++    "你就是那個不知從哪來的旅人？看起來倒挺特別。",
++    "你就是那個不死不老的旅人？嗯，長得還算順眼。",
++    "你就是那個沒記憶的旅人？看起來倒像是個能辦事的。",
++    "你就是那個不死不老的旅人？看起來也沒多特別嘛。",
++    "你就是那個不死不老的旅人吧？聽說你什麼都不記得，我帶你認認路。",
++    "聽說你不記得以前的事？沒關係，跟我們一起打仗，很快就熟了！",
++    "喂！你就是那個沒來歷的傢伙？看著還行嘛。",
++    "你就是那位不記得過去的旅人吧？看你的臉色，倒是挺沉得住氣。",
++    "喔？你就是那個失憶的旅人吧，來來，先喝口符水壓壓驚。",
++    "初次見面，聽說你什麼都不記得，不如先跟我交個朋友吧。",
++    "你就是那個不會死的旅人？聽說你很能跑，我可跟不上。",
++    "哦？你就是那個到處亂晃的旅人？看你走路的樣子，倒不像是個沒用的。",
++    "你就是那個不死不老的旅人？看你一身風塵，倒也有幾分膽識。",
++    "你就是那位從遠方來的旅人吧？久仰了。",
++    "你就是那位四處走的旅人吧？幸會。",
++    "喂，你就是那個不死不老的旅人？看起來沒什麼特別嘛。",
++    "喂，你就是那個不會死的旅人？看起來倒挺能扛的。",
++    "你就是那個沒有記憶的旅人吧，有話直說就好。",
++    "久仰久仰，你就是最近四處走動的那位旅人吧？",
++    "你就是那個沒有過去的旅人？放心，我最會替人開口了。",
++    "你就是那位四處旅行、忘了過去的旅人吧？幸會。",
++    "你就是那個不記得過去的旅人？有點意思。",
++    "你就是那位旅人吧？久仰，我是陸遜。",
++    "你就是那個不死不老、什麼都想不起來的旅人？有意思。",
++    "你就是那個沒有來歷的旅人？我是徐晃。",
++    "你就是那位不死不老的旅人？聽說你連自己是誰都忘了。"
+    ],
+    "zh-CN": [
+     "你就是主角？我本来也不太爱开口，不如直接动手。",
+@@ -218,7 +346,135 @@
+     "你就是主角？听说你什么都不记得，倒是挺特别的。",
+     "你就是主角吧？来，先坐下喝口茶，慢慢说。",
+     "你就是主角吧，久仰，我是费祎，有事尽管找我。",
+-    "主角你好，妾身张春华，请多指教。"
++    "主角你好，妾身张春华，请多指教。",
++    "看你走路的样子，应该不是普通旅人吧。",
++    "你就是那位不记得过去的旅人吧，初次见面，多多指教。",
++    "你就是那位不老不死的旅人吧？妾身蔡氏，久仰了。",
++    "你好呀，我是蔡琰，你看起来风尘仆仆的。",
++    "你就是那位不老不死的旅人？有意思，我们来谈谈天下事。",
++    "你就是那位旅人吧？我是曹华，请多指教。",
++    "你就是那个不知从哪来的旅人？本宫听过了。",
++    "你就是那个不老不死的旅人？嗯，看着倒也不像坏人。",
++    "你就是大家常提的那位旅人吧，初次见面。",
++    "你就是那个没有过去的旅人？",
++    "你就是那个没有过去的旅人吧？我是曹植，久仰你的传闻了。",
++    "久仰大名，你就是那位不老不死的旅人吧？",
++    "你就是那位旅人吧？初次见面，我是大乔，请多指教。",
++    "你就是那位不老不死的旅人吧？嗯……我是邓艾，久仰了。",
++    "看你风尘仆仆的，要不要先坐下聊聊，我可是很会说话的。",
++    "你就是那个不死不老的旅人？看着也没多特别嘛。",
++    "喂，你就是那个新来的旅人吧？我是董荼那，多多指教。",
++    "你就是那个不死不老的旅人？嗯，看着还凑合，跟我混吧。",
++    "你就是那位从外地来的旅人吧？久仰了，有事尽管开口。",
++    "你就是那位不老不死的旅人？传闻比你本人有趣多了。",
++    "看你的样子是旅人，有需要就说一声。",
++    "这位想必就是旅人吧，妾身甘氏，有礼了。",
++    "你就是那个四处乱晃的旅人？看起来倒是挺有胆量。",
++    "你就是那个不死不老的旅人吧？幸会。",
++    "你就是那个不会死的旅人吧，久仰久仰。",
++    "你就是那个没有过去、也不会老的旅人？看你样子倒挺机灵。",
++    "你就是那位失忆的旅人？久仰大名啦。",
++    "你就是那个四处走的旅人？我是关兴，请多指教。",
++    "听说你不会老也不会死，好厉害，有空教教我吧。",
++    "你就是那个没来历的旅人？看着还行，别拖累我的刀。",
++    "你就是那位旅人吧？看你步伐稳健，不像寻常之辈。",
++    "你就是那个不死不老、忘了过去的旅人吧？本宫郭女王，请多指教。",
++    "哟，你就是那个不死不老的旅人？有意思，咱们来谈笔生意。",
++    "你就是那个不会死的旅人？先说说你从哪来。",
++    "你就是那个四处跑的旅人吧？我花鬘，有事儘管开口。",
++    "哟？你就是那个不死不老的旅人？看你细皮嫩肉的，能不能跟得上我的步调啊。",
++    "你就是那位不老不死的旅人吧？久仰了。",
++    "你就是那个不知从哪来的旅人吧？",
++    "喂，你就是那个不死不老的家伙？看起来挺能扛的嘛。",
++    "你就是那个四处走动的旅人吧？坐下喝口水，慢慢说。",
++    "你就是那位四处旅行的旅人吧？久仰大名。",
++    "久仰久仰，听说阁下是不死不老的旅人？这话题够我聊上三天。",
++    "哟，你就是那个不死不老的旅人？我是乐进。",
++    "你就是那个没有过去的旅人？看起来倒挺有胆色。",
++    "你就是那位旅人？先把你的开销记清楚。",
++    "你看起来风尘仆仆，先坐下喝口水吧，有话慢慢说。",
++    "你就是那位不老不死的旅人吧？坐下喝杯茶，慢慢说。",
++    "你就是那个旅人？看着挺顺眼，跟我一起杀敌去！",
++    "初次见面，你看起来不像普通旅人，我们可以聊聊。",
++    "你就是那位不记得过去的旅人吧？初次见面，我是刘焉，请多指教。",
++    "听说你不老不死还没有记忆，这么奇特的人我倒想跟你合伙看看。",
++    "你就是那位远道而来的旅人吧？来来来，益州的茶可不能错过。",
++    "哦？你就是那个不死不老的旅人？看起来没什么特别嘛。",
++    "你就是那个不死不老的旅人？我听说过不少传闻。",
++    "你就是那个四处走的旅人吧？本姑娘吕玲绮，请多指教！",
++    "听说你不老不死还忘了过去？没关系，本姑娘陪你一起找答案！",
++    "久仰大名，你就是那位失忆的旅人吧？有什么需要，尽管说。",
++    "你就是那位四处游历的旅人吧，久仰，我是陆胤。",
++    "原来你就是那位不老不死的旅人，幸会幸会。",
++    "你就是那个不死不老的旅人？看起来倒是挺精神的。",
++    "你就是那位不死不老的旅人？来得正好，有些事得跟你讲清楚。",
++    "你就是那位不老不死的旅人？久仰大名，幸会幸会。",
++    "你就是那个不老不死的旅人？看起来倒挺能走的嘛。",
++    "你就是那个不会老、也不记得过去的人吧？听说了，久仰。",
++    "你就是那个不老不死的旅人？我满宠，请多指教。",
++    "你就是那位四处走动的旅人吧？久仰。",
++    "喂，你就是新来的吧？敢不敢跟我比谁先撑到最后？",
++    "您就是那位不老不死的旅人吧？妾身糜氏，有礼了。",
++    "初次见面，听说你四处走动，要是缺什么就来找我谈谈。",
++    "喂，你就是那个不老不死的旅人？看起来挺顺眼的。",
++    "阁下远道而来，看气色像是忘了不少事？不急，慢慢想，我陪您讲道理。",
++    "你就是那位不记得过去的旅人吧？来，先喝口热茶。",
++    "喂，你就是那个不死不老的旅人？看你不太精神，先跟我喝口酒！",
++    "你就是那个四处乱走的旅人？看起来倒不像坏人。",
++    "你就是那个没名没姓、到处走的旅人？有点意思。",
++    "你就是那个没来历的旅人？听说你挺有本事，别让我失望。",
++    "你就是那个失忆的旅人？本宫听说你不死不老，有点意思。",
++    "你就是那位不老不死的旅人吧？久仰了，我是孙权。",
++    "你就是那个四处走的旅人？看着倒挺有胆色的嘛。",
++    "你就是那个不死不老的旅人？嗯，看起来还挺能扛的。",
++    "你就是那位旅人吧？久仰了。",
++    "你就是那位从远方来的旅人吧？一路辛苦了，先坐下喝口茶。",
++    "你就是那位旅人吧？久仰，我叫田畴。",
++    "你就是那位不老不死的旅人吧？来得正好，我有话要说。",
++    "你就是那个不死不老的旅人吧？久仰。",
++    "你就是那个四处走的旅人？看你样子也不像弱角色。",
++    "你就是那位不死不老的旅人吧，久仰了。",
++    "你就是那个旅人吧？我是文丑，有事直说就好。",
++    "你就是那位四处走动的旅人吧？本宫听说你颇有胆识。",
++    "喂，你就是新来的？看你细皮嫩肉的，别拖我后腿。",
++    "你就是那个四处走的旅人？看着倒挺能扛。",
++    "你就是那个不老不死、忘了自己是谁的旅人吧？我是小乔，欢迎来到这里。",
++    "听说你不会老也不会死？真有意思，往后有得聊了。",
++    "你就是那个不老不死的旅人？看着挺精神嘛！",
++    "初次见面，你这张脸我好像在哪见过，不过一时也想不起来。",
++    "你就是大家常提到的那位旅人吧？幸会。",
++    "听说你不记得从前的事，有什么需要我帮忙的，尽管说。",
++    "你就是那个四处走的旅人吧？听说你不会老也不会死，真有意思。",
++    "你就是那位旅人吧，听说你不老不死，还忘了过去的事？",
++    "看你风尘仆仆的，要不要先听我聊几句？",
++    "你就是那个不老不死的旅人？说说看，你从哪来的？",
++    "听说你什么都不记得？那我们就从头摸索，慢慢来。",
++    "你就是那个不知从哪来的旅人？看起来倒挺特别。",
++    "你就是那个不死不老的旅人？嗯，长得还算顺眼。",
++    "你就是那个没记忆的旅人？看起来倒像是个能办事的。",
++    "你就是那个不死不老的旅人？看起来也没多特别嘛。",
++    "你就是那个不死不老的旅人吧？听说你什么都不记得，我带你认认路。",
++    "听说你不记得以前的事？没关系，跟我们一起打仗，很快就熟了！",
++    "喂！你就是那个没来历的家伙？看着还行嘛。",
++    "你就是那位不记得过去的旅人吧？看你的脸色，倒是挺沉得住气。",
++    "哟？你就是那个失忆的旅人吧，来来，先喝口符水压压惊。",
++    "初次见面，听说你什么都不记得，不如先跟我交个朋友吧。",
++    "你就是那个不会死的旅人？听说你很能跑，我可跟不上。",
++    "哦？你就是那个到处乱晃的旅人？看你走路的样子，倒不像是个没用的。",
++    "你就是那个不死不老的旅人？看你一身风尘，倒也有几分胆识。",
++    "你就是那位从远方来的旅人吧？久仰了。",
++    "你就是那位四处走的旅人吧？幸会。",
++    "喂，你就是那个不死不老的旅人？看起来没什么特别嘛。",
++    "喂，你就是那个不会死的旅人？看起来倒挺能扛的。",
++    "你就是那个没有记忆的旅人吧，有话直说就好。",
++    "久仰久仰，你就是最近四处走动的那位旅人吧？",
++    "你就是那个没有过去的旅人？放心，我最会替人开口了。",
++    "你就是那位四处旅行、忘了过去的旅人吧？幸会。",
++    "你就是那个不记得过去的旅人？有点意思。",
++    "你就是那位旅人吧？久仰，我是陆逊。",
++    "你就是那个不死不老、什么都想不起来的旅人？有意思。",
++    "你就是那个没有来历的旅人？我是徐晃。",
++    "你就是那位不死不老的旅人？听说你连自己是谁都忘了。"
+    ],
+    "en": [
+     "So you're the protagonist? I don't talk much either, so let's just fight.",
+@@ -297,7 +553,137 @@
+     "So you're the protagonist? You stand steady, so I guess you're no troublemaker.",
+     "So you're the protagonist? I hear you don't fear death. I'd like to get to know you.",
+     "So you're the protagonist? They say you've forgotten everything. Interesting.",
+-    "So you're the protagonist? Sit down, have some tea, and tell me everything."
++    "So you're the protagonist? Sit down, have some tea, and tell me everything.",
++    "You don't walk like an ordinary traveler, do you?",
++    "So you're the traveler who can't remember the past. Nice to meet you.",
++    "So you're the traveler who can't die or age? I'm Lady Cai.",
++    "Hello, I'm Cai Yan. You look like you've been traveling far.",
++    "So you're the ageless wanderer. Interesting. Let's talk.",
++    "You must be the traveler. I'm Cao Hua, nice to meet you.",
++    "So you're the traveler with no past? I've heard of you.",
++    "So you're the wanderer who can't die? You don't look like trouble.",
++    "So you're the traveler everyone talks about. Nice to meet you.",
++    "So you're the traveler with no past?",
++    "So you're the traveler with no past? I'm Cao Zhi, I've heard of you.",
++    "So you're the immortal traveler everyone talks about?",
++    "So you're the traveler? Nice to meet you, I'm Da Qiao.",
++    "You must be the traveler who can't age or die? I'm Deng Ai, nice to meet you.",
++    "You look worn out. Sit down, let's talk. I'm good at that.",
++    "So you're the traveler who can't die? You don't look that special.",
++    "Hey, you're the new traveler, right? I'm Dong Tuona. Nice to meet you.",
++    "So you're the immortal wanderer? Passable. Come serve me.",
++    "So you're the traveler from afar? Glad to meet you. Speak up anytime.",
++    "So you're the traveler who can't die? You're more interesting than the rumors.",
++    "You look like a wanderer. Let me know if you need anything.",
++    "You must be the traveler. I'm Lady Gan, a pleasure to meet you.",
++    "So you're the wanderer everyone's talking about? Brave of you.",
++    "So you're the wanderer who can't die? Nice to meet you.",
++    "So you're the traveler who can't die. Heard plenty about you.",
++    "So you're the traveler with no past who won't grow old? You look sharp enough.",
++    "So you're the amnesiac traveler? Heard a lot about you.",
++    "So you're the traveler who never stops roaming? I'm Guan Xing.",
++    "Heard you can't age or die. That's wild, teach me sometime?",
++    "So you're the drifter with no past? Fine, just don't slow my blade.",
++    "You're the traveler, aren't you? You carry yourself well.",
++    "So you're the traveler who can't die and can't remember? I'm Lady Guo.",
++    "So you're the immortal wanderer? Interesting. Let's talk business.",
++    "So you're the traveler who can't die? Where are you from?",
++    "So you're the wanderer everyone talks about? I'm Huaman. Just tell me what you need.",
++    "So you're the traveler who can't die? Think you can keep up with an old man like me?",
++    "So you're the traveler who can't die or age? Nice to meet you.",
++    "So you're the traveler nobody knows, huh?",
++    "So you're the one who won't die or age? Looks tough enough.",
++    "You're the traveler who keeps wandering around, right? Sit, have some water.",
++    "You're the wanderer everyone talks about, right? Nice to meet you.",
++    "So you're the ageless wanderer? I could talk about that for days.",
++    "So you're the traveler who can't die? I'm Le Jin.",
++    "So you're the traveler with no past? You've got guts.",
++    "So you're the wanderer? Keep your expenses in order.",
++    "You look worn out. Sit, have some water, and tell me your story.",
++    "So you're the traveler who never ages? Sit down, have some tea.",
++    "So you're the wanderer? You'll do. Come fight with me!",
++    "Nice to meet you. You don't look like an ordinary traveler. Let's talk.",
++    "So you're the traveler who forgot his past? I'm Liu Yan, nice to meet you.",
++    "Immortal and amnesiac? Such a strange man. I'd like to see what we can build.",
++    "You must be the traveler who came from far away? Have some Yi tea.",
++    "So you're the immortal wanderer? You don't look that special.",
++    "So you're the traveler who can't die? I've heard the rumors.",
++    "So you're the wanderer everyone talks about? I'm Lu Lingqi!",
++    "Immortal and forgetful? Relax, I'll help you find your answers.",
++    "So you're the wandering traveler who lost his memory? Name your need.",
++    "So you're the traveler everyone talks about. I'm Lu Yin.",
++    "So you're the traveler who won't age or die. Nice to meet you.",
++    "So you're the traveler who can't die or age? You look pretty spry.",
++    "So you're the traveler who can't die or age? Good timing, we need to talk.",
++    "So you're the traveler who never ages? Good to meet you.",
++    "So you're the traveler who can't die? You look like you can walk far.",
++    "So you're the one who doesn't age and can't remember the past? Heard of you.",
++    "So you're the traveler who can't die? I'm Man Chong. Good to meet you.",
++    "So you're the traveler who roams around? Heard of you.",
++    "Hey, you're the new one? Wanna see who lasts longer?",
++    "You're the wanderer who won't age or die? Lady Mi, pleased to meet you.",
++    "I heard you travel a lot. If you need anything, come talk to me.",
++    "Hey, you're the immortal wanderer? You look alright.",
++    "You've come far, and you look like you've forgotten a lot? Take your time, I'll reason it out with you.",
++    "So you're the traveler who can't recall his past? Have some hot tea first.",
++    "Hey, you're the wanderer who won't die? You look tired. Have a drink with me first!",
++    "So you're the wanderer everyone talks about. You don't look like trouble.",
++    "So you're the wanderer with no name? Interesting.",
++    "So you're the drifter with no past? They say you're capable. Don't disappoint me.",
++    "So you're the amnesiac wanderer who can't die? Intriguing.",
++    "So you're the traveler who can't die? I'm Sun Quan, nice to meet you.",
++    "So you're the wanderer everyone talks about? You've got some nerve.",
++    "So you're the traveler who won't die? Looks like you can take a hit.",
++    "So you're the traveler? Good to meet you.",
++    "You must be the traveler from afar. Sit down and have some tea first.",
++    "So you're the traveler. I'm Tian Chou, nice to meet you.",
++    "So you're the traveler who can't die? Good timing, I have things to say.",
++    "You're the traveler who can't die, right? Heard of you.",
++    "So you're the wanderer? You don't look like a pushover.",
++    "So you're the wanderer who can't die or age. Good to meet you.",
++    "So you're the wanderer? I'm Wen Chou. Just say what you need.",
++    "So you're the traveler who gets around, I've heard you're bold.",
++    "Hey, you're the new one? Don't slow me down, pretty boy.",
++    "So you're the wanderer? You look tough enough.",
++    "So you're the traveler who can't die and can't remember who he is? I'm Xiao Qiao. Welcome.",
++    "You don't age or die? Fascinating. We'll have plenty to talk about.",
++    "So you're the wanderer who can't die? Looks lively enough!",
++    "Nice to meet you. Your face seems familiar, though I can't place it.",
++    "You must be the traveler everyone talks about. Nice to meet you.",
++    "I hear you've lost your memories. If you need help, just say so.",
++    "You're the wanderer who never ages or dies, right? Interesting.",
++    "So you're the wanderer? They say you can't age or die, and you've forgotten your past?",
++    "You look like you've been on the road. Want to chat first?",
++    "So you're the traveler who can't die, I've heard of you.",
++    "So you're the traveler who can't die? Where did you come from?",
++    "They say you've lost your memory? Then we'll figure it out step by step.",
++    "So you're the wanderer nobody knows? You're an odd one.",
++    "So you're the traveler who never ages or dies? Well, you're not bad to look at.",
++    "So you're the traveler with no memory? You look like you can get things done.",
++    "So you're the immortal wanderer? Not so special to look at.",
++    "So you're the traveler who can't die or age? I'll show you around.",
++    "Heard you don't remember your past? No worries, we'll fight together and get close fast!",
++    "Hey! You're the mystery guy with no past? Not bad looking.",
++    "So you're the traveler who forgot his past? Calm under pressure, I see.",
++    "Oh, you're the drifter who lost his memory? Here, sip some holy water.",
++    "Nice to meet you. I hear you've lost your memory, so let's start as friends.",
++    "So you're the traveler who won't die? I hear you run fast. I'll try to keep up.",
++    "So you're the wanderer everyone talks about. You don't look useless.",
++    "So you're the traveler who can't die? You look worn, but you have nerve.",
++    "So you're the traveler from afar? Heard about you.",
++    "You're the wanderer who's been roaming about, right? Nice to meet you.",
++    "So you're the wanderer who can't die? You don't look that special.",
++    "Hey, you're the traveler who can't die? You look sturdy enough.",
++    "So you're the wanderer who lost his memory. Just speak plainly.",
++    "So you're the traveler who's been wandering around lately?",
++    "So you're the traveler with no past? Don't worry, I'm great with words.",
++    "So you're the wandering traveler who lost his past? Pleased to meet you.",
++    "So you're the traveler who forgot his past? Intriguing.",
++    "So you're the traveler. I've heard of you, I'm Lu Xun.",
++    "So you're the traveler who can't die and can't remember? Interesting.",
++    "So you're the traveler from far away. I've heard of you.",
++    "So you're the wanderer with no past? I'm Xu Huang.",
++    "So you're the traveler who can't die? They say you've forgotten who you are."
+    ],
+    "ja": [
+     "お前が主人公か？俺もあまり話すのは得意じゃない、まずは手合わせだ。",
+@@ -395,7 +781,137 @@
+     "お前が主人公か？記憶がないって聞いたぞ、なかなか面白いやつだな。",
+     "お主が主角か？まあ座って茶でも飲んで、ゆっくり話しなされ。",
+     "あなたが主人公の方ですね。初めまして、私は費禕です。いつでも声をかけてください。",
+-    "主角様、妾は張春華ですわ。どうぞよろしくお願いいたします。"
++    "主角様、妾は張春華ですわ。どうぞよろしくお願いいたします。",
++    "歩き方を見るに、ただの旅人じゃなさそうだな。",
++    "そなたが過去を覚えておらぬという旅人か。よろしく頼むぞ。",
++    "あなたが老いも死にもしないという旅人様ですね。妾は蔡氏と申します。",
++    "こんにちは、蔡琰よ。ずいぶん遠くから来たみたいね。",
++    "お前が不老不死の旅人か。面白い、天下の話をしようではないか。",
++    "あなたが旅の方ですね。わたしは曹華です、よろしくお願いします。",
++    "あなたが、どこから来たか分からない旅人ね。噂は聞いているわ。",
++    "お前が老いも死にもしないという旅人か。見たところ悪人ではなさそうだな。",
++    "あなたが噂の旅のお方ですね、初めまして。",
++    "お前さんが、過去のない旅人ってやつか？",
++    "君が過去のない旅人か。私は曹植、噂はかねがね聞いているよ。",
++    "噂の不老不死の旅人というのは、あなたのことですか。",
++    "あなたが噂の旅人ね？はじめまして、大喬よ。よろしくね。",
++    "お前が不老不死だという旅人か？鄧艾だ、よろしく頼む。",
++    "旅の疲れが見えますね。どうぞお掛けください、話は得意ですから。",
++    "あなたが、死なない旅人なの？あまり特別には見えないわね。",
++    "よう、新しく来た旅人ってのはお前か？俺は董荼那だ、よろしくな。",
++    "そなたが老いも死にもせぬという旅人か。まあよい、わしに仕えるがよい。",
++    "お前さんが遠くから来た旅人か。会えて光栄だ、何でも言ってくれ。",
++    "あなたが死なない旅人ね？噂よりずっと面白そうだわ。",
++    "旅の者らしいな。何か必要なら遠慮なく言え。",
++    "あなたが旅のお方ですね。わたくしは甘氏と申します、よろしくお願いいたします。",
++    "お前がうわさの流れ者か。度胸だけはあるみたいだな。",
++    "お前が死なぬ旅人というやつか。よろしくな。",
++    "お前が死なない旅人か。噂はかねがね聞いているぞ。",
++    "お前が過去もなく、歳も取らない旅人か？なかなか鋭そうな顔をしているな。",
++    "そなたが記憶を失った旅人か。噂はかねがね聞いておる。",
++    "お前があちこち旅してる奴か？関興だ、よろしくな。",
++    "年も取らず死にもしないって聞いたぞ、すげえな、今度教えてくれ。",
++    "あなたが素性の知れない旅人ね。まあいいわ、私の刃を鈍らせないでよ。",
++    "お主が噂の旅人か。立ち振る舞いに隙がないな。",
++    "あなたが、死なず老いず、過去を忘れた旅人ね。本宮は郭女王よ。",
++    "おぬしが死なず老いずの旅人か。面白い、ひとつ商談といこうじゃないか。",
++    "お主が死なぬという旅人か？まずは出身を言え。",
++    "あんたが各地を回ってる旅人さん？あたしは花鬘、なんでも言ってよ。",
++    "ほう、お主が死なず老いぬという旅人か？そのなりで儂について来られるかの。",
++    "あなたが不老不死の旅人というお方ですね。お噂はかねがね。",
++    "お主が、どこから来たかも知れぬ旅人か。",
++    "お前があの死にも老いもしねえ野郎か？なかなか頑丈そうだな。",
++    "お前がふらっと各地を回っている旅人か？まあ座って水でも飲め。",
++    "各地を旅しておられる方ですね。お噂はかねがね伺っております。",
++    "不老不死の旅人とは、あなたのことでしたか。話題には事欠きませんな。",
++    "ほう、死なず老いずの旅人というのはお前か？オレは楽進だ。",
++    "お前が過去のない旅人か？なかなか度胸がありそうだな。",
++    "お前が噂の旅人か。出費はきっちり記録しておけ。",
++    "だいぶ疲れておるようだな。まずは座って水でも飲まれよ。",
++    "おぬしが、老いも死にもせぬという旅人か。まあ座って茶を飲むがよい。",
++    "お前が噂の旅人か？なかなか良い面構えだ、共に戦おうぞ！",
++    "初めましてだな。ただの旅人じゃなさそうだ、ちょっと話そうぜ。",
++    "お主が過去を忘れた旅人か。わしは劉焉じゃ、よろしく頼むぞ。",
++    "老いも死にもせず記憶もないとは珍しい。共に何かを築けるか試してみたい。",
++    "君があの遠くから来た旅人か？益州の茶を飲んでいきなさい。",
++    "ほう、お前が死なず老いずの旅人か？そうは見えねえがな。",
++    "お前が死なず老いもしないという旅人か。噂はいろいろ聞いている。",
++    "あんたが各地を巡ってる旅人ね？あたしは呂玲綺よ、よろしく！",
++    "不老不死で記憶もないんだって？大丈夫、答え探しを手伝ってあげる！",
++    "噂の記憶を無くした旅の御仁じゃな？何か入り用なら申してくれ。",
++    "あなたが各地を旅しているという方ですね。陸胤と申します。",
++    "老いも死にもしない旅人とはおぬしのことか、お会いできて光栄だ。",
++    "お主が死なず老いもせぬという旅人か。なかなか元気そうではないか。",
++    "お前が老いも死にもしないという旅人か。ちょうどいい、話しておくことがある。",
++    "お前が年を取らねえって旅人か？会えて光栄だぜ。",
++    "あんたが老いも死にもしない旅人ってやつかい？なかなか歩けそうな体してるじゃないか。",
++    "お前が年を取らず、昔のことを覚えていない奴か。噂は聞いてるぜ。",
++    "お前が死なない旅人か。私は満寵だ。よろしく頼む。",
++    "そなたが各地を巡っておる旅人か。噂は聞いておるぞ。",
++    "おい、新入りか？どっちが最後まで立ってられるか勝負しようぜ！",
++    "あなたが、老いも死もないという旅のお方ですね。妾は糜氏です、よろしくね。",
++    "各地を巡っておられると伺いました。入り用のものがあれば、ぜひ私にご相談を。",
++    "おい、お前が死なぬ旅人か？なかなか良い面構えじゃ。",
++    "遠路はるばるご苦労でござったな。少々記憶が抜け落ちておられるようじゃが、焦らずともよい。共に筋道を立てて考えようぞ。",
++    "そなたが昔のことを覚えておらぬという旅人か？まずは熱い茶でも飲め。",
++    "おい、死なない旅人ってのはお前か？疲れた顔してんな、まずは一杯付き合え！",
++    "お前が噂の放浪者か。悪人には見えんがな。",
++    "名も無く各地を旅しているという男は、お前か。面白いな。",
++    "お前が素性の知れない旅人か。腕が立つと聞いた、がっかりさせるなよ。",
++    "あなたが記憶をなくした不死の旅人ね？なかなか面白いじゃない。",
++    "君があの、死なぬ旅人か。わしは孫権だ、よろしく頼む。",
++    "あなたがあちこち旅してるっていう人？なかなか度胸がありそうね。",
++    "お前が死なない旅人ってやつか。なかなか頑丈そうじゃねえか。",
++    "お前が噂の旅人か、お会いできて光栄だ。",
++    "遠くから来た旅の方ですね。お疲れでしょう、まずはお茶でもどうぞ。",
++    "君が噂の旅人か。田疇だ、よろしくな。",
++    "君が不老不死だという旅人か。ちょうどいい、話しておきたいことがある。",
++    "お前さんが死なない旅人ってやつか？噂は聞いてるよ。",
++    "お前がその旅人か？弱そうには見えねえな。",
++    "あなたが死なず老いもしないという旅人ですか。お会いできて光栄です。",
++    "お前が噂の旅人か？俺は文醜だ、用があるならさっさと言いな。",
++    "あなたが各地を巡っている旅の方ですね。なかなか度胸がおありだと聞きましたわ。",
++    "おい、お前が新入りか？足手まといになるなよ。",
++    "お前が各地を巡る旅人か？なかなか頑丈そうだな。",
++    "あなたが、死なず老いず、自分が誰かも忘れたという旅人ね？わたしは小喬よ、ようこそ。",
++    "歳をとらず死ぬこともないとか？面白い、語り合うことが多そうです。",
++    "お前が老いも死にもしないっていう旅人か？元気そうじゃねえか！",
++    "初めてお会いするが、その顔、どこかで見た覚えがあるのだが、思い出せぬわ。",
++    "あなたが噂の旅人ですね。お会いできて光栄です。",
++    "過去の記憶がないと聞きました。何かあれば遠慮なく言ってください。",
++    "お前が死なず老いもしねえっていう旅人か。面白いじゃねえか。",
++    "お前があの旅人か。老いも死もせず、過去の記憶もないと聞いているが。",
++    "旅のお疲れが見えますね。まずは少し話でもいかがです？",
++    "不老不死の旅人というのは、あなたのことですね。噂は聞いています。",
++    "お前が老いも死にもしない旅人か？どこから来たのか話してみろ。",
++    "記憶がないと聞いた。ならば一つずつ確かめていこう。",
++    "お前がどこから来たかわからん旅人か。なかなか変わってるな。",
++    "お前が老いも死にもしない旅人か。なかなか見栄えはするな。",
++    "お前が記憶のない旅人か。なかなか使えそうな面構えをしておるな。",
++    "お前が不老不死の旅人か。見た目はそれほどでもないな。",
++    "お前が死にも老いもしねえって旅人か？道案内くらいはしてやるよ。",
++    "昔のことを覚えてないって？気にすんな、一緒に戦えばすぐ仲良くなれるぜ！",
++    "おい！お前が過去のないっていう奴か？悪くない面構えだ。",
++    "お前が過去を忘れたっていう旅人か。落ち着いた顔をしてるな。",
++    "おぬしが記憶を失った旅人か、まずは護符の水でも飲んでくれ。",
++    "初めまして、記憶がないと聞いた。まずは友として付き合おうではないか。",
++    "そなたが死なぬという旅人でござるか。足が速いと聞くが、某もついて参る。",
++    "へえ、あんたが噂の旅人ね。見たところ、役立たずじゃなさそうだわ。",
++    "あなたが死なず老いもしない旅人？旅の疲れが見えるけど、度胸はありそうね。",
++    "お前が遠くから来た旅人か。噂は聞いているぞ。",
++    "お前がふらふら旅をしているという人物か、よろしくな。",
++    "お前が死なねえっていう旅人か？ 別に大したことはなさそうだな。",
++    "ちょっと、あんたが死なない旅人ってやつ？なかなか丈夫そうね。",
++    "お前が記憶のない旅人か、言いたいことは率直に言ってくれ。",
++    "そなたが最近各地を旅しているという旅人か。噂はかねがね聞いておる。",
++    "君が過去のない旅人か。大丈夫、言葉の扱いは得意なんだ。",
++    "お主が過去を忘れた旅の者か。お初にお目にかかる。",
++    "お主が昔のことを忘れた旅人か。なかなか面白いのう。",
++    "あなたが噂の旅人ですね。陸遜と申します、お見知りおきを。",
++    "君が死なず老いず、記憶もない旅人か。面白いじゃないか。",
++    "あなたが遠方から来た旅の方ですね。お噂はかねがね。",
++    "お前が素性の知れない旅人か。俺は徐晃だ。",
++    "お前が死なず老いない旅人か。自分が誰かも忘れたと聞いたぞ。"
+    ]
+   },
+   "recruit-lines/farewell_short": {
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f2d642e099..383514df2d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -27,6 +27,7 @@ import { settlePendingSupportExchange } from '../gacha/SupportExchange';
+ import { InFlightLock } from '../systems/InFlightLock';
+ import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+ import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
++import { setFirstYearSaveSource } from '../systems/FirstYearText';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+ import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+@@ -1174,6 +1175,7 @@ export class GameSession implements AcademyRecordPort {
+     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
+     private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
+     private readonly _firstYearSkipHook = setFirstYearLineSkipSource(() => this.isCivilianYear());
++    private readonly _firstYearSaveHook = setFirstYearSaveSource(() => this.isReworkSave());
+ 
+     private _clock = new GameClock();
+     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
+@@ -2866,6 +2868,8 @@ export class GameSession implements AcademyRecordPort {
+     private _workQuota: PracticeQuotaState = emptyPracticeQuota();
+ 
+     public get lifeWorkQuota(): PracticeQuotaState { return this._workQuota; }
++    /** 本季公會雜差做過了沒 */
++    public isGuildErrandDone(): boolean { return guildErrandDone(this._workQuota, this._practiceSeasonKey()); }
+ 
+     /**
+      * 打工結算寫回：記次數並加技能經驗，再自動存檔。與練習分開計數，不吃每季練習次數。
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 3375b3517c..f45ef8b81d 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -1,6 +1,7 @@
+ import "./ImageMemoryPolicy";
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { connectAmiPresence } from '../systems/AmiPresence';
++import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
+ import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
+ import { DEV } from 'cc/env';
+ import { setTacticFallbackHost } from '../systems/TacticFallbackName';
+@@ -322,6 +323,8 @@ export class ServiceLoader {
+ 
+         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
+         connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
++        // 學府的阿米提示只接給第一年新流程開出來的存檔；舊存檔維持原狀
++        setAmiArrivalQuery(() => this.session.isReworkSave() && this.session.hasMetAmi());
+         this.session.setEventEmitter(this.event);
+         this.session.setRosterStore(this.rosterStore);
+         this.session.setNurtureStatePort(this.nurture);
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index ea3554779c..536ca5d3de 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -44,29 +44,29 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+             // 這時還沒有孩子：原本的親子好感不給
+             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
+-            ...keys('learn'), actionKey: 'year1.first.learn.errand_guild',
++            ...keys('learn'), nameKey: 'year1.first.learn.name_v2', toastKey: 'year1.first.learn.toast_v2', actionKey: 'year1.first.learn.errand_guild_v2',
+         },
+         {
+             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
+             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
+         },
+-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer_guild' },
++        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), toastKey: 'year1.first.work.toast_v2', actionKey: 'year1.first.work.summer_guild_v2' },
+         {
+             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
+-            trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
++            trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'), actionKey: 'year1.first.friend.action_v2',
+         },
+         {
+             ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+             // 第一年沒有子嗣、用不到補元散，祈風令改給軍糧
+             reward: { ...battle.reward, bundleId: 'BUNDLE_Y1_GOAL_FIRST_DEFEND' },
+-            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.sortie' : 'year1.first.defend.wait',
++            ...keys('defend'), nameKey: 'year1.first.defend.name_v2', actionKey: autumn ? 'year1.first.defend.sortie_v2' : 'year1.first.defend.wait',
+         },
+         { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
+             nextAction: autumn ? 'letters' : undefined, ...keys('letters') },
+         {
+             ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },
+             nextAction: season >= 4 ? 'battle' : undefined,
+-            ...keys('raid'), actionKey: season >= 4 ? 'year1.first.raid.action' : 'year1.first.raid.wait',
++            ...keys('raid'), nameKey: 'year1.first.raid.name_v2', actionKey: season >= 4 ? 'year1.first.raid.action_v2' : 'year1.first.raid.wait',
+         },
+         {
+             // 名次不論、典禮結算到就算；稱號原本要進前三，這裡不給
+@@ -74,7 +74,7 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             // 'season'＝按下去走大廳的推進季節（歲末盤點、夜襲攔截照舊）
+             nextAction: season >= 4 ? 'season' : undefined,
+             reward: { silver: yearEnd.reward.silver, bundleId: yearEnd.reward.bundleId },
+-            ...keys('year_end'),
++            ...keys('year_end'), actionKey: 'year1.first.year_end.action_v2',
+         },
+         {
+             ...added('y1_enroll_academy', 'ENROLL_ACADEMY', 30), order: 9, season: 1, followingYear: true,
+@@ -85,31 +85,31 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+ }
+ 
+ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+-    'year1.first.learn.name': '學一門手藝',
+-    'year1.first.learn.errand_guild': '到公會打工，或到店裡學一次手藝',
+-    'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
++    'year1.first.learn.name_v2': '找份活路',
++    'year1.first.learn.errand_guild_v2': '到公會打工，或到店裡按「免費練習」練一次',
++    'year1.first.learn.toast_v2': '有著落了！',
+     'year1.first.meet.name': '認識六少年',
+     'year1.first.meet.action': '上大街走走，認識六位少年',
+     'year1.first.meet.toast': '六位少年都認識了',
+     'year1.first.work.name': '打工練手藝',
+-    'year1.first.work.summer_guild': '夏天練成一次手藝，或到公會打工',
+-    'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
++    'year1.first.work.summer_guild_v2': '夏天到店裡按「免費練習」練一次，或到公會打工',
++    'year1.first.work.toast_v2': '幫上忙了！管事記你一筆。',
+     'year1.first.friend.name': '交個熟人',
+-    'year1.first.friend.action': '和一位少年混到熟人',
++    'year1.first.friend.action_v2': '多找一位少年聊天、送禮，交情到 20（熟人）',
+     'year1.first.friend.toast': '交到熟人了',
+-    'year1.first.defend.name': '守住城外',
++    'year1.first.defend.name_v2': '守住城郊',
+     'year1.first.defend.wait': '秋天黃巾會來，先在街坊站穩腳步',
+-    'year1.first.defend.sortie': '黃巾來了，回大廳按「出征」打城外一仗',
++    'year1.first.defend.sortie_v2': '黃巾來了，回大廳按「出征」打城郊一仗',
+     'year1.first.defend.toast': '守住了！街坊大娘的菜籃保住了。',
+     'year1.first.letters.name': '阿米的名帖',
+     'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
+     'year1.first.letters.toast': '名帖收下了',
+-    'year1.first.raid.name': '夜襲',
++    'year1.first.raid.name_v2': '黃巾夜襲',
+     'year1.first.raid.wait': '冬天再說',
+-    'year1.first.raid.action': '打退黃巾殘部的夜襲',
++    'year1.first.raid.action_v2': '打退黃巾夜襲',
+     'year1.first.raid.toast': '打退了',
+     'year1.first.year_end.name': '歲末結算',
+-    'year1.first.year_end.action': '過完冬天，看這一年的結算',
++    'year1.first.year_end.action_v2': '過完冬天，看歲末典禮',
+     'year1.first.year_end.toast': '第一年過完了',
+     'year1.first.year_end.advance': '推進季節',
+     'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
+@@ -117,8 +117,8 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.season_done_title': '這一季的正事　已完成',
+     'year1.first.summer_story': '這一季的正事做完了。可帶一位少年到茶館聽說書',
+     'year1.first.summer_story_short': '可帶少年到茶館聽說書',
+-    'year1.first.winter_gift': '做件手藝送給認識的少年當年禮，再推進季節',
+-    'year1.first.winter_gift_short': '送份年禮，再推進季節',
++    'year1.first.winter_gift_v2': '到店裡做一件手藝，點少年選「送禮」，再推進季節',
++    'year1.first.winter_gift_short_v2': '送禮，再推進季節',
+     'year1.first.enroll.name': '六選一入學',
+     'year1.first.enroll.action': '選一位少年送進學府',
+     'year1.first.enroll.toast': '入學了',
+diff --git a/assets/scripts/core/systems/FirstYearText.ts b/assets/scripts/core/systems/FirstYearText.ts
+new file mode 100644
+index 0000000000..d06f867a2d
+--- /dev/null
++++ b/assets/scripts/core/systems/FirstYearText.ts
+@@ -0,0 +1,53 @@
++// @spec-source → 總PM 12/27 第一年文字定稿：只改第一年
++/**
++ * FirstYearText — 每年共用的翻譯鍵在第一年新流程改指另一把鍵（主翻譯表不動）。
++ * 舊存檔、第二年起照原鍵。I18nSystem 查字前先過這裡。
++ */
++import { isFirstYearLineSkipActive } from './FirstYearLineSkip';
++
++/** 原鍵 → [第一年的鍵, 中文後備] */
++export const FIRST_YEAR_KEY_ALIASES: Readonly<Record<string, readonly [string, string]>> = {
++    'life.scene.mkt_guild': ['life.scene.mkt_guild_first_year', '公會'],
++    'life.throw.zone.gld': ['life.throw.zone.gld_first_year', '公會'],
++    'life.resident.npc_10.role': ['life.resident.npc_10.role_first_year', '公會管事'],
++    'life.scene_line.mkt_guild.2': ['life.scene_line.mkt_guild.2_first_year', '公會的規矩要守，大家才好做生意。'],
++    'life.routine.place.mkt_guild': ['life.routine.place.mkt_guild_first_year', '在公會打聽消息'],
++    'life.street_shop.mkt_guild': ['life.street_shop.mkt_guild_first_year', '這陣子沒有雜差'],
++    'ui.general.ux.friend_acquaint': ['ui.general.ux.friend_acquaint_first_year', '熟人'],
++};
++
++/** 不分年份、只看是不是新流程存檔的換鍵 */
++const REWORK_KEY_ALIASES: Readonly<Record<string, readonly [string, string]>> = {
++    'ui.academy.flow.enroll.ami_hint': ['ui.academy.flow.enroll.ami_hint_youth', '阿米：選好少年和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。'],
++};
++
++export function firstYearAlias(key: string): readonly [string, string] | null {
++    const alias = FIRST_YEAR_KEY_ALIASES[key];
++    if (alias && isFirstYearLineSkipActive()) return alias;
++    // 學府第二年春才開：新流程存檔那時送進去的仍是少年伙伴
++    const early = REWORK_KEY_ALIASES[key];
++    return early && isReworkSaveActive() ? early : null;
++}
++
++/** 第一年新流程存檔的歲末典禮：可能在跨年後才播，所以看典禮年份，不看現在是第幾年 */
++let reworkSaveSource: (() => boolean) | null = null;
++export function setFirstYearSaveSource(source: (() => boolean) | null): void { reworkSaveSource = source; }
++export function isReworkSaveActive(): boolean { return reworkSaveSource?.() === true; }
++
++/** 第一年典禮改用的鍵與定稿字（使用者核准句） */
++export const FIRST_YEAR_CEREMONY_TEXT = {
++    roast: ['ui.ceremony.roast.first_year', '評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」'],
++    hintOut: ['ui.ceremony.act3.hint.out_first_year', '第 {0} 年冠軍賞將提升到 {1} 銀兩＋{2} 靈玉，多交朋友、多練本事，明年再來衝榜！'],
++    crowdWin3: ['ui.ceremony.crowd.win.3_first_year', '{0}先預約明年的慶功宴，烤雞誰請客？'],
++} as const;
++
++/** 第一年典禮回定稿字（缺譯文用中文後備），其他回原鍵的字 */
++export function ceremonyText(
++    year: number | undefined, line: keyof typeof FIRST_YEAR_CEREMONY_TEXT, originalKey: string,
++    t: (key: string, ...args: string[]) => string, ...args: string[]
++): string {
++    if (year !== 1 || !isReworkSaveActive()) return t(originalKey, ...args);
++    const [key, zh] = FIRST_YEAR_CEREMONY_TEXT[line];
++    const text = t(key, ...args);
++    return text === key ? args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh as string) : text;
++}
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index 74f45a22b1..0ba84f19d7 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -3,6 +3,7 @@ import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString
+ import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
+ import { loadLocalePref } from './LocalePref';
+ import { hideUnmetAmi } from './AmiPresence';
++import { firstYearAlias } from './FirstYearText';
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { Font, JsonAsset, resources } from "cc";
+ 
+@@ -134,6 +135,8 @@ export class I18nSystem {
+      *   t("ui.damage.receive", "100")    → "受到 100 點傷害"
+      */
+     t(key: string, ...args: string[]): string {
++        const alias = firstYearAlias(key);
++        if (alias) return this.tr(alias[0], alias[1], ...args);
+         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
+         const str = resolveLocalizedString(key, this._locale, (locale) => this.cache.get(locale as LocaleCode)?.strings);
+         return this.compose(str, args);
+@@ -146,6 +149,8 @@ export class I18nSystem {
+      * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
+      */
+     tr(key: string, zhTWSource: string, ...args: string[]): string {
++        const alias = firstYearAlias(key);
++        if (alias) return this.tr(alias[0], alias[1], ...args);
+         const tableOf = (locale: string) => this.cache.get(locale as LocaleCode)?.strings;
+         if (lookupLocalizedString(key, this._locale, tableOf) === undefined && !this.missingWarned.has(key)) {
+             this.missingWarned.add(key);
+diff --git a/assets/scripts/core/systems/NewPlayerOpening.ts b/assets/scripts/core/systems/NewPlayerOpening.ts
+index d8f7cd203d..41e73d89bd 100644
+--- a/assets/scripts/core/systems/NewPlayerOpening.ts
++++ b/assets/scripts/core/systems/NewPlayerOpening.ts
+@@ -24,6 +24,8 @@ export interface IntroPanel {
+     text: string;
+     /** 此頁按鈕文字（「開始宿命轉蛋」放在真正進入轉蛋的最後一頁，#2107-6） */
+     button: string;
++    /** 有鍵的鈕照語系表顯示，button 是中文後備 */
++    buttonKey?: string;
+ }
+ 
+ /** 第一幕四個分鏡：黑場古文 → Win95 信件 → 像素回憶 → 時空漩渦 */
+@@ -31,7 +33,7 @@ export const INTRO_PANELS: readonly IntroPanel[] = Object.freeze([
+     { id: 'ancient', text: '天下大勢，分久必合，合久必分。\n祖紋命篆在黑暗中浮現，一個名字接著一個名字。', button: '繼續' },
+     { id: 'letter', text: '你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，幾位脾氣很硬、卻願意跟隨你的宿命之將，正在等你。', button: '繼續' },
+     { id: 'pixel', text: '熟悉的像素地圖、六大諸侯的頭像……\n六色因子的光痕正侵入舊日的記憶。', button: '繼續' },
+-    { id: 'vortex', text: '白點擴散成漩渦，舊日的靈魂被吸進命盤裂口，\n轉蛋盤自遠而近飛來。', button: '開始宿命轉蛋' },
++    { id: 'vortex', text: '白點擴散成漩渦，舊日的靈魂被吸進命盤裂口，\n轉蛋盤自遠而近飛來。', button: '開始宿命轉蛋', buttonKey: 'ui.opening.intro.p4_button' },
+ ]);
+ 
+ /** 新玩家開場：intro 以 intro-done 離開 → showcase 以 showcase-done 離開 → destiny 以 destiny-locked 離開（開場結束，PROG-2-2222） */
+@@ -53,3 +55,20 @@ export function createNewPlayerOpeningFlow(): OpeningFlowController {
+ export function shouldMountOpeningFirst(isNewPlayer: boolean, openingPhase: string | null): boolean {
+     return isNewPlayer || openingPhase !== null;
+ }
++
++/**
++ * 第一幕要顯示的四段。第一年新流程：p2 尾、p4、鈕換成定稿（另開鍵）；其他照原鍵。
++ * tr(鍵, 中文後備)
++ */
++export function introPanelsFor(firstYear: boolean, tr: (key: string, zhTW: string) => string): IntroPanel[] {
++    const overrides: Record<number, readonly [string, string]> = firstYear ? {
++        1: ['ui.opening.intro.p2_first_year', '你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，六位少年正在等你。'],
++        3: ['ui.opening.intro.p4_first_year', '白點擴散成漩渦，舊日的靈魂被吸進命盤裂口。'],
++    } : {};
++    return INTRO_PANELS.map((panel, i) => {
++        const [key, zh] = overrides[i] ?? [`ui.opening.intro.p${i + 1}`, panel.text];
++        const button = !panel.buttonKey ? panel.button
++            : firstYear ? tr(`${panel.buttonKey}_first_year`, '推開大門') : tr(panel.buttonKey, panel.button);
++        return { ...panel, text: tr(key, zh), button };
++    });
++}
+diff --git a/assets/scripts/core/systems/OpeningLetter.ts b/assets/scripts/core/systems/OpeningLetter.ts
+index 7bc4b32adb..e26aad23a4 100644
+--- a/assets/scripts/core/systems/OpeningLetter.ts
++++ b/assets/scripts/core/systems/OpeningLetter.ts
+@@ -69,3 +69,9 @@ export function openingLetterTextHeight(paragraphs: readonly string[], widthCss:
+     const lines = paragraphs.reduce((sum, p) => sum + Math.max(1, Math.ceil(textWidth(p, OPENING_LETTER_PAGE.body) / usable)), 0);
+     return (lines + Math.max(0, paragraphs.length - 1) + 1) * OPENING_LETTER_PAGE.line;
+ }
++
++/** 第一年：信的最後一段換成定稿結尾（不接趣味台詞，結尾就停在「推開大門」） */
++export function firstYearOpeningLetterBody(body: string, ending: string): string {
++    const paragraphs = splitLetterParagraphs(body);
++    return [...paragraphs.slice(0, -1), ending].join('\n\n');
++}
+diff --git a/assets/scripts/core/systems/YearEndCeremonyRuntime.ts b/assets/scripts/core/systems/YearEndCeremonyRuntime.ts
+index 4b375612ab..2280e305f5 100644
+--- a/assets/scripts/core/systems/YearEndCeremonyRuntime.ts
++++ b/assets/scripts/core/systems/YearEndCeremonyRuntime.ts
+@@ -14,6 +14,7 @@ import {
+     type YearEndRankingResult,
+     type YearEndScoreInput,
+ } from './YearEndRankingService';
++import { ceremonyText } from './FirstYearText';
+ 
+ export type CeremonyAct = 1 | 2 | 3;
+ export type CeremonyTranslate = (key: string, ...args: string[]) => string;
+@@ -104,14 +105,16 @@ function ceremonyActBaseDialogue(result: YearEndRankingResult, act: CeremonyAct,
+         if (result.playerRank <= 3) {
+             return t('ui.ceremony.act2.top3', String(result.playerRank), String(result.playerReward.gold), String(result.playerReward.jade));
+         }
+-        return t(`ui.ceremony.roast.${((result.year - 1) % 3) + 1}`);
++        return ceremonyText(result.year, 'roast', `ui.ceremony.roast.${((result.year - 1) % 3) + 1}`, t);
+     }
+     if (result.surpriseAward) {
+         const kind = result.surpriseAward.id === 'surprise_dark_horse' ? 'dark_horse' : 'spoiled';
+         return t(`ui.ceremony.surprise.${kind}.${((result.year - 1) % 2) + 1}`, String(result.surpriseAward.bonusGold));
+     }
+     const next = YearEndRankingService.getRankReward(1, result.year + 1);
+-    return t(result.playerRank <= 3 ? 'ui.ceremony.act3.hint.top' : 'ui.ceremony.act3.hint.out', String(result.year + 1), String(next.gold), String(next.jade));
++    const args = [String(result.year + 1), String(next.gold), String(next.jade)];
++    return result.playerRank <= 3 ? t('ui.ceremony.act3.hint.top', ...args)
++        : ceremonyText(result.year, 'hintOut', 'ui.ceremony.act3.hint.out', t, ...args);
+ }
+ 
+ // ─── 演出時間軸（PROG-2-10050）：金／銀／銅框揭曉與敲鑼掌聲時機，純資料、由面板 tick 驅動 ───
+diff --git a/assets/scripts/ui/components/YearEndCeremonyPanel.ts b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+index 7b50d6165b..c85f16c941 100644
+--- a/assets/scripts/ui/components/YearEndCeremonyPanel.ts
++++ b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+@@ -9,6 +9,7 @@ import {
+     ceremonyActHeadline,
+     type CeremonyAct,
+ } from '../../core/systems/YearEndCeremonyRuntime';
++import { ceremonyText } from '../../core/systems/FirstYearText';
+ import {
+     audienceLineArgs,
+     audienceLineKey,
+@@ -607,7 +608,9 @@ export class YearEndCeremonyPanel extends Component {
+         const label = this.crowdLineLabel;
+         if (!label) return;
+         label.horizontalAlign = HorizontalTextAlignment.LEFT;
+-        const line = resolveCrowdVoiceLine((key, ...args) => this._t(key, ...args), lineKey, speaker, ...extraArgs);
++        const line = resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
++            ? ceremonyText(this._result?.year, 'crowdWin3', key, (k, ...a) => this._t(k, ...a), ...args)
++            : this._t(key, ...args)), lineKey, speaker, ...extraArgs);
+         label.string = this._t('ui.ceremony.crowd.say', speaker.name, line);
+         if (this._nameTagStyle) applyGeneralNameTag(label.node, speaker.generalId, speaker.name, this._nameTagStyle);
+     }
+diff --git a/assets/scripts/ui/core/FirstYearMoments.ts b/assets/scripts/ui/core/FirstYearMoments.ts
+index 4aa0f24e4a..551080231a 100644
+--- a/assets/scripts/ui/core/FirstYearMoments.ts
++++ b/assets/scripts/ui/core/FirstYearMoments.ts
+@@ -24,17 +24,17 @@ export const FIRST_YEAR_MOMENTS: Readonly<Record<FirstYearMomentId, FirstYearMom
+     spring: {
+         bundleId: 'BUNDLE_Y1_MOMENT_SPRING', silver: 20, fame: 0,
+         title: ['year1.moment.spring.title', '春天過去了'],
+-        body: ['year1.moment.spring.body', '街坊認得你這張臉了。\n獲得稱號「街坊熟臉孔」\n銀兩 +20'],
++        body: ['year1.moment.spring.body_v2', '街坊認得你這張臉了。\n街坊開始叫你「熟臉孔」\n銀兩 +20'],
+     },
+     turban: {
+         bundleId: 'BUNDLE_Y1_MOMENT_TURBAN', silver: 25, fame: 20,
+-        title: ['year1.moment.turban.title', '城外守住了'],
+-        body: ['year1.moment.turban.body', '街坊們圍上來道謝。\n獲得稱號「護城鄰里」\n名聲 +20　銀兩 +25'],
++        title: ['year1.moment.turban.title_v2', '城郊守住了'],
++        body: ['year1.moment.turban.body_v2', '街坊們圍上來道謝。\n街坊開始叫你「護城鄰里」\n名聲 +20　銀兩 +25'],
+     },
+     yearEnd: {
+         bundleId: 'BUNDLE_Y1_MOMENT_YEAR_END', silver: 70, fame: 0,
+         title: ['year1.moment.year_end.title', '歲末盤點'],
+-        body: ['year1.moment.year_end.body', '這一年辛苦了。\n歲末銀 +20\n紅封 +50'],
++        body: ['year1.moment.year_end.body_v2', '這一年辛苦了。\n銀兩 +70（歲末銀 20、紅封 50）'],
+     },
+ };
+ 
+diff --git a/assets/scripts/ui/core/FirstYearOnboardingCard.ts b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+index 1eb456e7d5..3e1ac8f1ec 100644
+--- a/assets/scripts/ui/core/FirstYearOnboardingCard.ts
++++ b/assets/scripts/ui/core/FirstYearOnboardingCard.ts
+@@ -14,7 +14,7 @@ export function firstYearOnboardingView(view: FlowViewState, t: (key: string, fa
+         texts: {
+             ...view.texts,
+             tutorialText: t('ui.onboarding.first_year.text', '春夏先在街坊住下來。'),
+-            tutorialAction: t('ui.onboarding.first_year.action_street', '點「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
++            tutorialAction: t('ui.onboarding.first_year.action_guild', '點「出去逛逛」進大街：先到公會打雜或學門手藝、認識六位少年。秋天黃巾才會來。'),
+             tutorialPointer: `▲ ${t('ui.onboarding.first_year.label', '出去逛逛')}`,
+         },
+     };
+diff --git a/assets/scripts/ui/core/SeasonPlateCardModel.ts b/assets/scripts/ui/core/SeasonPlateCardModel.ts
+index faac668f10..b9929ca85c 100644
+--- a/assets/scripts/ui/core/SeasonPlateCardModel.ts
++++ b/assets/scripts/ui/core/SeasonPlateCardModel.ts
+@@ -36,7 +36,7 @@ export function seasonPlateCard(input: SeasonPlateCardInput, tr: EventModalTr):
+         generalId: input.leadGeneralId ?? '',
+         heading: seasonDisplayText(lookup, input.time),
+         line: [
+-            ...(input.winterRaidDue ? [tr('story.first_year.winter_raid.plate', '今年最後一夜：黃巾殘部來襲，按出征迎戰；打贏才能進第二年')] : []),
++            ...(input.winterRaidDue ? [tr('story.first_year.winter_raid.plate_v2', '黃巾殘部來襲，按出征迎戰；打贏才能進第二年')] : []),
+             tr('ui.season.card.effect', '本季效果：{0}', seasonEffectHintText(lookup, input.time.currentSeason)),
+             travelling.length > 0 ? travelling.join('\n') : tr('ui.season.card.no_travel', '目前沒有人在趕路'),
+         ].join('\n'),
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index 448e1accd9..c46f02d7d3 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -19,7 +19,8 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
+     if (card.standInName) {
+         const name = tr(card.titleKey, card.standInName);
+         const said = (card.lineKeys ?? []).map((key, i) => tr(key, card.lineZh?.[i] ?? ''));
+-        const line = [tr(card.bodyKey, card.bodyZh ?? ''), ...said].filter((text) => text !== '').join('\n');
++        // 先聽他開口、旁白收尾：旁白說他走了，之後不能再接台詞
++        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].filter((text) => text !== '').join('\n');
+         if (!name || !line) return null;
+         return {
+             generalId: '',
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index ea64641948..3f9d837fce 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -41,6 +41,8 @@ export interface Year1GoalsPorts {
+     table?: Year1GoalTable;
+     /** 第一年新流程回傳目前季節（1～4），卡片改講「這一季的正事」；其他回 null */
+     focusSeason?: () => number | null;
++    /** 第一年本季公會雜差做過了沒：做過就沒工可打，提示不再提打工 */
++    errandDone?: () => boolean;
+ }
+ 
+ /** 進度條要顯示的內容 */
+@@ -93,18 +95,22 @@ export class Year1GoalsController {
+         else if (view.next) actionText = t(view.next.actionKey);
+         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
+         // 第一年新流程的句子本身已講「看這一年的結算」，不再接尾句
+-        if (actionText !== null && view.next?.trigger.type === 'year-end-rank' && view.next.actionKey !== 'year1.first.year_end.action') {
++        if (actionText !== null && view.next?.trigger.type === 'year-end-rank' && view.next.actionKey !== 'year1.first.year_end.action_v2') {
+             actionText = pending('year1.goal.top3_sprint.line', '{0}，推進到年底就會結算', stripTrailingJoke(actionText));
+         }
+-        if (seasonDone) actionText = pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
++        const worked = seasonDone && this._ports.errandDone?.() === true;
++        if (seasonDone) actionText = worked
++            ? pending('year1.first.season_done_worked', '這一季的正事做完了。還可以練手藝，或推進季節')
++            : pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
+         // 夏天做完：指去茶館聽說書（不另算步數；這時本季目標都完成了）
+         const summer = seasonDone && season === 2;
+         if (summer) actionText = pending('year1.first.summer_story', '這一季的正事做完了。可帶一位少年到茶館聽說書');
+         // 冬天只剩歲末結算：提一句送年禮，鈕仍是推進季節
+         const winter = season === 4 && focus?.trigger.type === 'year-end-rank' && session.currentYear === this._table.year;
+-        if (winter) actionText = pending('year1.first.winter_gift', '做件手藝送給認識的少年當年禮，再推進季節');
++        if (winter) actionText = pending('year1.first.winter_gift_v2', '到店裡做一件手藝，點少年選「送禮」，再推進季節');
+         const compact = summer ? pending('year1.first.summer_story_short', '可帶少年到茶館聽說書')
+-            : winter ? pending('year1.first.winter_gift_short', '送份年禮，再推進季節')
++            : winter ? pending('year1.first.winter_gift_short_v2', '送禮，再推進季節')
++            : worked ? pending('year1.first.season_done_worked_short', '可練手藝，或推進季節')
+             : seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined;
+         const hintText = actionText !== null
+             ? (seasonDone ? actionText : t('year1.panel.next', actionText))
+diff --git a/assets/scripts/ui/coreux/FirstYearMeetPage.ts b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+index b5ce5b6e99..92ecd09fa4 100644
+--- a/assets/scripts/ui/coreux/FirstYearMeetPage.ts
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -34,7 +34,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
+             people: [{ id: generalId, headId: generalId, name }],
+             speakerId: generalId,
+             line: pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
+-            actions: [tr('story.first_year_meet.ok', '很高興認識你')],
++            actions: [tr('story.first_year_meet.ok_v2', '走，一起逛逛')],
+             leaveLabel: tr('life.shop_roster.leave', '離開'),
+             note: tr('story.first_year_meet.note', '交情 +10', STREET_MEET_FRIENDSHIP),
+         }, insets), (action) => {
+@@ -51,7 +51,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
+ /** 進大街時：有下一位還沒認識的少年就跳相遇對話（一次一位） */
+ export async function playStreetYouthMeet(street: Node): Promise<void> {
+     const next = pendingStreetYouths(services().session)[0];
+-    if (next) await playMeet(street, next, tr('story.first_year_meet.title', '大街相遇'));
++    if (next) await playMeet(street, next, tr('story.first_year_meet.title_v2', '一起上街去'));
+ }
+ 
+ /** 推進春季前：還沒認識的少年併成一頁，一次收下；每人仍各記一次、各加交情 */
+@@ -67,7 +67,7 @@ export async function playYouthMeetsBeforeSummer(parent: Node): Promise<boolean>
+             title: tr('story.first_year_meet.spring_title', '春末相遇'),
+             people,
+             note: tr('story.first_year_meet.group_note', '每人交情 +10', STREET_MEET_FRIENDSHIP),
+-            okLabel: tr('story.first_year_meet.group_ok', '很高興認識各位'),
++            okLabel: tr('story.first_year_meet.group_ok_v2', '走，一起逛逛'),
+         }, insets), () => {
+             page.hide();
+             page.node.destroy();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 011579b780..3a99e5e7d6 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -37,6 +37,7 @@ import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgres
+ import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
++import { firstYearOpeningLetterBody } from '../../core/systems/OpeningLetter';
+ import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
+ import { dressOnboardingCard, moveOnboardingCardClear } from '../core/OnboardingCardSkin';
+ import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
+@@ -419,7 +420,7 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
+ import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
+ import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
+ import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+-import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst } from '../../core/systems/NewPlayerOpening';
++import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
+ import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
+ import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
+ import type { GachaConfig } from '../../core/models/GachaConfig';
+@@ -4624,7 +4625,9 @@ export class LobbyScene extends Component {
+                 closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
+                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
+                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
+-                openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
++                openingLetterText: () => (services().session.isCivilianYear()
++                    ? { title: services().i18n.t('copy.letter.opening.title'), body: firstYearOpeningLetterBody(services().i18n.t('copy.letter.opening.body'), services().i18n.tr('copy.letter.opening.ending_first_year', '六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。')), button: services().i18n.tr('copy.letter.opening.button_first_year', '推開大門') }
++                    : { title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
+                 // 整頁彈窗直接掛在大廳節點，轉向由彈窗自己重排
+                 openingLetterPage: (text, onClose) => mountOpeningLetterPage(this.node, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose),
+                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
+@@ -6054,8 +6057,8 @@ export class LobbyScene extends Component {
+     private async _mountOpeningIntro(): Promise<void> {
+         const i18n = services().i18n;
+         // 四段原文在語系檔有對應 key；查不到（回傳鍵名）就用 INTRO_PANELS 原文
+-        const introTexts = INTRO_PANELS.map((panel, i) => { const t = i18n.t(`ui.opening.intro.p${i + 1}`); return t === `ui.opening.intro.p${i + 1}` ? panel.text : t; });
+-        this._intro = new OpeningIntroController(INTRO_PANELS, { texts: introTexts, skipLabel: i18n.t('ui.opening.intro.skip') });
++        const panels = introPanelsFor(services().session.isReworkSave(), (key, zh) => i18n.tr(key, zh));
++        this._intro = new OpeningIntroController(panels, { texts: panels.map((panel) => panel.text), skipLabel: i18n.t('ui.opening.intro.skip') });
+         this._openingFlow = createNewPlayerOpeningFlow();
+         this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
+             { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
+@@ -9313,7 +9316,7 @@ export class LobbyScene extends Component {
+             const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
+             const reason = gate
+                 ? gate === FIRST_YEAR_WINTER_RAID_ID
+-                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
++                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward_v2', '黃巾夜襲還沒打，打贏才能跨年')
+                     : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
+                 : result.reason === 'story'
+                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+@@ -9578,10 +9581,10 @@ export class LobbyScene extends Component {
+         showConfirmModal(this.node, {
+             key: 'story.season-gate',
+             title: raid
+-                ? i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜')
+-                : i18n.tr('story.first_year.autumn_gate.title', '黃巾還在城外'),
++                ? i18n.tr('story.first_year.winter_raid.due.title_v2', '年關夜襲')
++                : i18n.tr('story.first_year.autumn_gate.title_v2', '黃巾還在城郊'),
+             body: raid
+-                ? i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
++                ? i18n.tr('story.first_year.winter_raid.due.body_v2', '黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
+                 : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
+             buttons: [
+                 { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 959602126a..5cc2c42b41 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -236,6 +236,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
+         t: year1T,
+         get table() { return services().session.year1GoalTable; },
+         focusSeason: () => (services().session.isReworkSave() ? services().session.gameTime.currentSeason : null),
++        errandDone: () => services().session.isGuildErrandDone(),
+         toast: (message) => ctx.queueYear1Toast(message),
+     });
+     ctx.year1Panel = panel;
+diff --git a/i18n-requests/PROG-first-year-final-text-1229a.json b/i18n-requests/PROG-first-year-final-text-1229a.json
+new file mode 100644
+index 0000000000..cc0225c69b
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-final-text-1229a.json
+@@ -0,0 +1,320 @@
++{
++  "task": "PROG-first-year-final-text-1229a",
++  "requests": [
++    {
++      "key": "year1.first.friend.action_v2",
++      "zhTW": "多找一位少年聊天、送禮，交情到 20（熟人）",
++      "screen": "year1",
++      "maxWidth": 24,
++      "note": "夏季目標說明"
++    },
++    {
++      "key": "year1.first.learn.errand_guild_v2",
++      "zhTW": "到公會打工，或到店裡按「免費練習」練一次",
++      "screen": "year1",
++      "maxWidth": 22,
++      "note": "春季目標說明；「免費練習」是店裡按鈕名"
++    },
++    {
++      "key": "year1.first.work.summer_guild_v2",
++      "zhTW": "夏天到店裡按「免費練習」練一次，或到公會打工",
++      "screen": "year1",
++      "maxWidth": 24,
++      "note": "夏季目標說明"
++    },
++    {
++      "key": "year1.first.learn.name_v2",
++      "zhTW": "找份活路",
++      "screen": "year1",
++      "maxWidth": 8,
++      "note": "春季目標名"
++    },
++    {
++      "key": "year1.first.learn.toast_v2",
++      "zhTW": "有著落了！",
++      "screen": "year1",
++      "maxWidth": 8,
++      "note": "春季目標完成提示"
++    },
++    {
++      "key": "year1.first.work.toast_v2",
++      "zhTW": "幫上忙了！管事記你一筆。",
++      "screen": "year1",
++      "maxWidth": 16,
++      "note": "打工目標完成提示"
++    },
++    {
++      "key": "year1.first.defend.name_v2",
++      "zhTW": "守住城郊",
++      "screen": "year1",
++      "maxWidth": 8,
++      "note": "秋季目標名"
++    },
++    {
++      "key": "year1.first.defend.sortie_v2",
++      "zhTW": "黃巾來了，回大廳按「出征」打城郊一仗",
++      "screen": "year1",
++      "maxWidth": 22,
++      "note": "秋季目標說明"
++    },
++    {
++      "key": "year1.first.raid.name_v2",
++      "zhTW": "黃巾夜襲",
++      "screen": "year1",
++      "maxWidth": 8,
++      "note": "冬季目標名"
++    },
++    {
++      "key": "year1.first.raid.action_v2",
++      "zhTW": "打退黃巾夜襲",
++      "screen": "year1",
++      "maxWidth": 12,
++      "note": "冬季目標說明"
++    },
++    {
++      "key": "year1.first.year_end.action_v2",
++      "zhTW": "過完冬天，看歲末典禮",
++      "screen": "year1",
++      "maxWidth": 14,
++      "note": "冬季目標說明"
++    },
++    {
++      "key": "year1.first.winter_gift_v2",
++      "zhTW": "到店裡做一件手藝，點少年選「送禮」，再推進季節",
++      "screen": "year1",
++      "maxWidth": 24,
++      "note": "冬季首年目標卡"
++    },
++    {
++      "key": "year1.first.winter_gift_short_v2",
++      "zhTW": "送禮，再推進季節",
++      "screen": "year1",
++      "maxWidth": 12,
++      "note": "冬季首年目標卡"
++    },
++    {
++      "key": "year1.first.season_done_worked",
++      "zhTW": "這一季的正事做完了。還可以練手藝，或推進季節",
++      "screen": "year1",
++      "maxWidth": 24,
++      "note": "本季公會雜差做過時的收尾句"
++    },
++    {
++      "key": "year1.first.season_done_worked_short",
++      "zhTW": "可練手藝，或推進季節",
++      "screen": "year1",
++      "maxWidth": 12,
++      "note": "同上短版"
++    },
++    {
++      "key": "life.scene.mkt_guild_first_year",
++      "zhTW": "公會",
++      "screen": "street",
++      "maxWidth": 6,
++      "note": "第一年的公會名"
++    },
++    {
++      "key": "life.throw.zone.gld_first_year",
++      "zhTW": "公會",
++      "screen": "street",
++      "maxWidth": 6,
++      "note": "第一年的公會名"
++    },
++    {
++      "key": "life.resident.npc_10.role_first_year",
++      "zhTW": "公會管事",
++      "screen": "street",
++      "maxWidth": 8,
++      "note": "身分"
++    },
++    {
++      "key": "life.scene_line.mkt_guild.2_first_year",
++      "zhTW": "公會的規矩要守，大家才好做生意。",
++      "screen": "street",
++      "maxWidth": 20,
++      "note": "街上台詞，只換機構名"
++    },
++    {
++      "key": "life.routine.place.mkt_guild_first_year",
++      "zhTW": "在公會打聽消息",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "作息"
++    },
++    {
++      "key": "life.street_shop.mkt_guild_first_year",
++      "zhTW": "這陣子沒有雜差",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "第一年沒雜差時公會小面板"
++    },
++    {
++      "key": "ui.general.ux.friend_acquaint_first_year",
++      "zhTW": "熟人",
++      "screen": "general",
++      "maxWidth": 6,
++      "note": "好感段名"
++    },
++    {
++      "key": "story.first_year.winter_raid.due.title_v2",
++      "zhTW": "年關夜襲",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "冬季守關彈窗標題"
++    },
++    {
++      "key": "story.first_year.winter_raid.due.body_v2",
++      "zhTW": "黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。",
++      "screen": "lobby",
++      "maxWidth": 36,
++      "note": "冬季守關彈窗內文"
++    },
++    {
++      "key": "story.first_year.autumn_gate.title_v2",
++      "zhTW": "黃巾還在城郊",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "秋季守關彈窗標題"
++    },
++    {
++      "key": "story.first_year.winter_raid.fast_forward_v2",
++      "zhTW": "黃巾夜襲還沒打，打贏才能跨年",
++      "screen": "lobby",
++      "maxWidth": 18,
++      "note": "趕路停下原因"
++    },
++    {
++      "key": "story.first_year.winter_raid.plate_v2",
++      "zhTW": "黃巾殘部來襲，按出征迎戰；打贏才能進第二年",
++      "screen": "lobby",
++      "maxWidth": 24,
++      "note": "季節牌"
++    },
++    {
++      "key": "year1.moment.spring.body_v2",
++      "zhTW": "街坊認得你這張臉了。\n街坊開始叫你「熟臉孔」\n銀兩 +20",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "第一年當下卡片"
++    },
++    {
++      "key": "year1.moment.turban.body_v2",
++      "zhTW": "街坊們圍上來道謝。\n街坊開始叫你「護城鄰里」\n名聲 +20　銀兩 +25",
++      "screen": "lobby",
++      "maxWidth": 42,
++      "note": "第一年當下卡片"
++    },
++    {
++      "key": "year1.moment.turban.title_v2",
++      "zhTW": "城郊守住了",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "第一年當下卡片"
++    },
++    {
++      "key": "year1.moment.year_end.body_v2",
++      "zhTW": "這一年辛苦了。\n銀兩 +70（歲末銀 20、紅封 50）",
++      "screen": "lobby",
++      "maxWidth": 32,
++      "note": "第一年當下卡片"
++    },
++    {
++      "key": "ui.onboarding.first_year.action_guild",
++      "zhTW": "點「出去逛逛」進大街：先到公會打雜或學門手藝、認識六位少年。秋天黃巾才會來。",
++      "screen": "onboarding",
++      "maxWidth": 40,
++      "note": "開場引導卡下一步"
++    },
++    {
++      "key": "story.first_year_meet.title_v2",
++      "zhTW": "一起上街去",
++      "screen": "street",
++      "maxWidth": 8,
++      "note": "使用者定稿：第一年大街標題"
++    },
++    {
++      "key": "story.first_year_meet.ok_v2",
++      "zhTW": "走，一起逛逛",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "使用者定稿：回話鈕"
++    },
++    {
++      "key": "story.first_year_meet.group_ok_v2",
++      "zhTW": "走，一起逛逛",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "使用者定稿：春末合併頁回話鈕"
++    },
++    {
++      "key": "ui.ceremony.roast.first_year",
++      "zhTW": "評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」",
++      "screen": "ceremony",
++      "maxWidth": 44,
++      "note": "使用者定稿（引號內）"
++    },
++    {
++      "key": "ui.ceremony.act3.hint.out_first_year",
++      "zhTW": "第 {0} 年冠軍賞將提升到 {1} 銀兩＋{2} 靈玉，多交朋友、多練本事，明年再來衝榜！",
++      "screen": "ceremony",
++      "maxWidth": 44,
++      "note": "使用者定稿（後半句）"
++    },
++    {
++      "key": "ui.ceremony.crowd.win.3_first_year",
++      "zhTW": "{0}先預約明年的慶功宴，烤雞誰請客？",
++      "screen": "ceremony",
++      "maxWidth": 20,
++      "note": "使用者定稿；{0} 觀眾自稱"
++    },
++    {
++      "key": "copy.letter.opening.ending_first_year",
++      "zhTW": "六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。",
++      "screen": "opening",
++      "maxWidth": 32,
++      "note": "使用者定稿：第一年開場信最後一段"
++    },
++    {
++      "key": "copy.letter.opening.button_first_year",
++      "zhTW": "推開大門",
++      "screen": "opening",
++      "maxWidth": 8,
++      "note": "使用者定稿：信件鈕"
++    },
++    {
++      "key": "ui.opening.intro.p2_first_year",
++      "zhTW": "你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，六位少年正在等你。",
++      "screen": "opening",
++      "maxWidth": 90,
++      "note": "第一年長卷第 2 段"
++    },
++    {
++      "key": "ui.opening.intro.p4_first_year",
++      "zhTW": "白點擴散成漩渦，舊日的靈魂被吸進命盤裂口。",
++      "screen": "opening",
++      "maxWidth": 24,
++      "note": "第一年長卷第 4 段"
++    },
++    {
++      "key": "ui.opening.intro.p4_button",
++      "zhTW": "開始宿命轉蛋",
++      "screen": "opening",
++      "maxWidth": 8,
++      "note": "長卷鈕（原寫死字）"
++    },
++    {
++      "key": "ui.opening.intro.p4_button_first_year",
++      "zhTW": "推開大門",
++      "screen": "opening",
++      "maxWidth": 8,
++      "note": "第一年長卷鈕"
++    },
++    {
++      "key": "ui.academy.flow.enroll.ami_hint_youth",
++      "zhTW": "阿米：選好少年和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。",
++      "screen": "academy",
++      "maxWidth": 44,
++      "note": "原句只把「少主」改「少年」"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-first-year-final-text-1229a.translations.json b/i18n-requests/PROG-first-year-final-text-1229a.translations.json
+new file mode 100644
+index 0000000000..e226499262
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-final-text-1229a.translations.json
+@@ -0,0 +1,147 @@
++{
++  "task": "PROG-first-year-final-text-1229a",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-first-year-final-text-1229a.json.",
++  "translations": {
++    "en": {
++      "year1.first.friend.action_v2": "Chat and give gifts: reach 20 (buddy)",
++      "year1.first.learn.errand_guild_v2": "Guild job, or \"Free practice\" at a shop",
++      "year1.first.work.summer_guild_v2": "Summer: \"Free practice\" once, or a guild job",
++      "year1.first.learn.name_v2": "Find work",
++      "year1.first.learn.toast_v2": "Got a footing!",
++      "year1.first.work.toast_v2": "Helped out! The clerk noted it.",
++      "year1.first.defend.name_v2": "Hold outskirts",
++      "year1.first.defend.sortie_v2": "Turbans are here! Sortie from the lobby.",
++      "year1.first.raid.name_v2": "Turban raid",
++      "year1.first.raid.action_v2": "Repel the night raid",
++      "year1.first.year_end.action_v2": "Winter, then ceremony",
++      "year1.first.winter_gift_v2": "Make a craft, give it as a \"Gift\", then advance.",
++      "year1.first.winter_gift_short_v2": "Gift, then next season",
++      "year1.first.season_done_worked": "Season tasks done. Practice, or advance.",
++      "year1.first.season_done_worked_short": "Practice or advance",
++      "life.scene.mkt_guild_first_year": "Guild",
++      "life.throw.zone.gld_first_year": "Guild",
++      "life.resident.npc_10.role_first_year": "Guild steward",
++      "life.scene_line.mkt_guild.2_first_year": "Keep guild rules; trade goes well.",
++      "life.routine.place.mkt_guild_first_year": "Asking at the guild",
++      "life.street_shop.mkt_guild_first_year": "No odd jobs right now",
++      "ui.general.ux.friend_acquaint_first_year": "Buddy",
++      "story.first_year.winter_raid.due.title_v2": "Year-end raid",
++      "story.first_year.winter_raid.due.body_v2": "Turbans near town. Win to enter year two. Losing costs nothing.",
++      "story.first_year.autumn_gate.title_v2": "Turbans remain",
++      "story.first_year.winter_raid.fast_forward_v2": "Win the night raid to end the year",
++      "story.first_year.winter_raid.plate_v2": "Turbans attack. Sortie and win for year two.",
++      "year1.moment.spring.body_v2": "People know your face.\nThey call you \"Familiar Face\".\nSilver +20",
++      "year1.moment.turban.body_v2": "Neighbors come to thank you.\nThey call you \"Town Guard\".\nFame +20 Silver +25",
++      "year1.moment.turban.title_v2": "Outskirts held",
++      "year1.moment.year_end.body_v2": "A hard year, well done.\nSilver +70 (year-end 20, red packet 50)",
++      "ui.onboarding.first_year.action_guild": "Tap Go Out: guild chores or a craft, meet six youths. Turbans come in autumn.",
++      "story.first_year_meet.title_v2": "Out we go",
++      "story.first_year_meet.ok_v2": "Let's stroll",
++      "story.first_year_meet.group_ok_v2": "Let's stroll",
++      "ui.ceremony.roast.first_year": "Judge: \"Clap from the seats this year. Steps are wiped. Climb them next year!\"",
++      "ui.ceremony.act3.hint.out_first_year": "Year {0} top prize: {1} silver + {2} jade. Make friends, hone skills, aim high next year!",
++      "ui.ceremony.crowd.win.3_first_year": "{0} book next feast. Who buys chicken?",
++      "copy.letter.opening.ending_first_year": "Six youths squabble at the door. Ready? Open the Gate.",
++      "copy.letter.opening.button_first_year": "Open the Gate",
++      "ui.opening.intro.p2_first_year": "Reliving that old Three Kingdoms game again?\nRegrets can be rewritten.\nWe readied a dream deck and holo helmet; six youths await you.",
++      "ui.opening.intro.p4_first_year": "Light swirls; old souls are drawn into the rift.",
++      "ui.opening.intro.p4_button": "Start the draw",
++      "ui.opening.intro.p4_button_first_year": "Open the Gate",
++      "ui.academy.flow.enroll.ami_hint_youth": "Ami: Pick a youth and a mentor, press Enroll. Train or rest each turn; 36 to graduate."
++    },
++    "zh-CN": {
++      "year1.first.friend.action_v2": "多找一位少年聊天、送礼，交情到 20（熟人）",
++      "year1.first.learn.errand_guild_v2": "到公会打工，或到店里按“免费练习”练一次",
++      "year1.first.work.summer_guild_v2": "夏天到店里按“免费练习”练一次，或到公会打工",
++      "year1.first.learn.name_v2": "找份活路",
++      "year1.first.learn.toast_v2": "有着落了！",
++      "year1.first.work.toast_v2": "帮上忙了！管事记你一笔。",
++      "year1.first.defend.name_v2": "守住城郊",
++      "year1.first.defend.sortie_v2": "黄巾来了，回大厅按“出征”打城郊一仗",
++      "year1.first.raid.name_v2": "黄巾夜袭",
++      "year1.first.raid.action_v2": "打退黄巾夜袭",
++      "year1.first.year_end.action_v2": "过完冬天，看岁末典礼",
++      "year1.first.winter_gift_v2": "到店里做一件手艺，点少年选“送礼”，再推进季节",
++      "year1.first.winter_gift_short_v2": "送礼，再推进季节",
++      "year1.first.season_done_worked": "这一季的正事做完了。还可以练手艺，或推进季节",
++      "year1.first.season_done_worked_short": "可练手艺，或推进季节",
++      "life.scene.mkt_guild_first_year": "公会",
++      "life.throw.zone.gld_first_year": "公会",
++      "life.resident.npc_10.role_first_year": "公会管事",
++      "life.scene_line.mkt_guild.2_first_year": "公会的规矩要守，大家才好做生意。",
++      "life.routine.place.mkt_guild_first_year": "在公会打听消息",
++      "life.street_shop.mkt_guild_first_year": "这阵子没有杂差",
++      "ui.general.ux.friend_acquaint_first_year": "熟人",
++      "story.first_year.winter_raid.due.title_v2": "年关夜袭",
++      "story.first_year.winter_raid.due.body_v2": "黄巾残部摸到城郊。打赢才能进第二年。输了不扣任何东西，可马上再打。",
++      "story.first_year.autumn_gate.title_v2": "黄巾还在城郊",
++      "story.first_year.winter_raid.fast_forward_v2": "黄巾夜袭还没打，打赢才能跨年",
++      "story.first_year.winter_raid.plate_v2": "黄巾残部来袭，按出征迎战；打赢才能进第二年",
++      "year1.moment.spring.body_v2": "街坊认得你这张脸了。\n街坊开始叫你“熟脸孔”\n银两 +20",
++      "year1.moment.turban.body_v2": "街坊们围上来道谢。\n街坊开始叫你“护城邻里”\n名声 +20　银两 +25",
++      "year1.moment.turban.title_v2": "城郊守住了",
++      "year1.moment.year_end.body_v2": "这一年辛苦了。\n银两 +70（岁末银 20、红封 50）",
++      "ui.onboarding.first_year.action_guild": "点“出去逛逛”进大街：先到公会打杂或学门手艺、认识六位少年。秋天黄巾才会来。",
++      "story.first_year_meet.title_v2": "一起上街去",
++      "story.first_year_meet.ok_v2": "走，一起逛逛",
++      "story.first_year_meet.group_ok_v2": "走，一起逛逛",
++      "ui.ceremony.roast.first_year": "评审团擦了擦眼镜：“今年先坐台下鼓掌。别急，台阶我已经帮你擦好了，明年上来踩！”",
++      "ui.ceremony.act3.hint.out_first_year": "第 {0} 年冠军赏将提升到 {1} 银两＋{2} 灵玉，多交朋友、多练本事，明年再来冲榜！",
++      "ui.ceremony.crowd.win.3_first_year": "{0}先预约明年的庆功宴，烤鸡谁请客？",
++      "copy.letter.opening.ending_first_year": "六位少年已经在门口吵着谁先报到。准备好了，就按下：推开大门。",
++      "copy.letter.opening.button_first_year": "推开大门",
++      "ui.opening.intro.p2_first_year": "你是不是又在回味那段三国旧作？\n遗憾，是可以被改写的。\n我们为你备好了梦境观测位与全息头盔，六位少年正在等你。",
++      "ui.opening.intro.p4_first_year": "白点扩散成漩涡，旧日的灵魂被吸进命盘裂口。",
++      "ui.opening.intro.p4_button": "开始宿命转蛋",
++      "ui.opening.intro.p4_button_first_year": "推开大门",
++      "ui.academy.flow.enroll.ami_hint_youth": "阿米：选好少年和教官，按“入学”就能开始。每回合训练或休息，36 回合后结业。"
++    },
++    "ja": {
++      "year1.first.friend.action_v2": "もう一人と話し贈り物して交情20（知人）",
++      "year1.first.learn.errand_guild_v2": "ギルドで仕事か、店で「無料練習」を1回",
++      "year1.first.work.summer_guild_v2": "夏に店で「無料練習」1回か、ギルドで仕事",
++      "year1.first.learn.name_v2": "仕事を探す",
++      "year1.first.learn.toast_v2": "目処が立った！",
++      "year1.first.work.toast_v2": "役に立った！番頭が覚えた。",
++      "year1.first.defend.name_v2": "城外れを守る",
++      "year1.first.defend.sortie_v2": "黄巾襲来！広間の「出陣」で城外れへ",
++      "year1.first.raid.name_v2": "黄巾の夜襲",
++      "year1.first.raid.action_v2": "黄巾の夜襲を撃退",
++      "year1.first.year_end.action_v2": "冬を越し歳末の式典へ",
++      "year1.first.winter_gift_v2": "店で品を作り少年に「贈り物」して季節を進める",
++      "year1.first.winter_gift_short_v2": "贈って季節を進める",
++      "year1.first.season_done_worked": "今季の用事は完了。練習か、季節を進めよう",
++      "year1.first.season_done_worked_short": "練習か季節を進める",
++      "life.scene.mkt_guild_first_year": "ギルド",
++      "life.throw.zone.gld_first_year": "ギルド",
++      "life.resident.npc_10.role_first_year": "ギルド番頭",
++      "life.scene_line.mkt_guild.2_first_year": "ギルドの掟を守ってこそ商いが回る。",
++      "life.routine.place.mkt_guild_first_year": "ギルドで聞き込み",
++      "life.street_shop.mkt_guild_first_year": "今は雑用がない",
++      "ui.general.ux.friend_acquaint_first_year": "知人",
++      "story.first_year.winter_raid.due.title_v2": "年の瀬の夜襲",
++      "story.first_year.winter_raid.due.body_v2": "黄巾の残党が城外れに。勝てば2年目へ。負けても失う物はなく再戦可。",
++      "story.first_year.autumn_gate.title_v2": "黄巾はまだいる",
++      "story.first_year.winter_raid.fast_forward_v2": "夜襲に勝つまで年は越せない",
++      "story.first_year.winter_raid.plate_v2": "黄巾残党が襲来。出陣して勝てば2年目へ",
++      "year1.moment.spring.body_v2": "町の人が顔を覚えた。\n「顔なじみ」と呼び始めた\n銀 +20",
++      "year1.moment.turban.body_v2": "町の人が礼を言う。\n「町の守り手」と呼び始めた\n名声 +20　銀 +25",
++      "year1.moment.turban.title_v2": "城外れを守った",
++      "year1.moment.year_end.body_v2": "一年お疲れさま。\n銀 +70（歳末銀20、祝儀50）",
++      "ui.onboarding.first_year.action_guild": "「街へ出る」で大通りへ。ギルドの雑用か手習いで6少年と会おう。黄巾は秋に来る。",
++      "story.first_year_meet.title_v2": "一緒に街へ",
++      "story.first_year_meet.ok_v2": "さあ、行こう",
++      "story.first_year_meet.group_ok_v2": "さあ、行こう",
++      "ui.ceremony.roast.first_year": "審査員「今年は客席で拍手だ。焦るな、段はもう拭いておいた。来年は上って踏みに来い！」",
++      "ui.ceremony.act3.hint.out_first_year": "{0}年目の優勝賞は銀{1}＋霊玉{2}。友を増やし腕を磨き、来年また挑もう！",
++      "ui.ceremony.crowd.win.3_first_year": "{0}、来年の祝宴を予約！焼鳥は誰持ち？",
++      "copy.letter.opening.ending_first_year": "6少年が戸口で一番乗りを争い中。準備できたら「大門を開く」。",
++      "copy.letter.opening.button_first_year": "大門を開く",
++      "ui.opening.intro.p2_first_year": "またあの三国の名作を懐かしんでいる？\n悔いは書き換えられる。\n夢の観測席と全身ヘルメットを用意した。6人の少年が待っている。",
++      "ui.opening.intro.p4_first_year": "白い点が渦となり、古き魂は命盤の裂け目へ。",
++      "ui.opening.intro.p4_button": "宿命ガチャへ",
++      "ui.opening.intro.p4_button_first_year": "大門を開く",
++      "ui.academy.flow.enroll.ami_hint_youth": "阿米：少年と教官を選んで「入学」。毎ターン訓練か休息、36ターンで卒業。"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/FirstYearAgeText.test.ts b/tests/FirstYearAgeText.test.ts
+index 72e3f688dc..836df5f383 100644
+--- a/tests/FirstYearAgeText.test.ts
++++ b/tests/FirstYearAgeText.test.ts
+@@ -85,10 +85,10 @@ export function createFirstYearAgeTextSuite(): TestSuite {
+             toast: () => undefined, table, focusSeason: () => 4,
+         }).getView();
+         const all = table.goals.map((g) => g.id);
+-        const yearEnd = table.goals.find((g) => g.actionKey === 'year1.first.year_end.action')!;
++        const yearEnd = table.goals.find((g) => g.actionKey === 'year1.first.year_end.action_v2')!;
+         // 只剩歲末結算時，目標牌改提送年禮；歲末原句仍留在文字表
+-        assert.equals('做件手藝送給認識的少年當年禮，再推進季節', view(all.filter((id) => id !== yearEnd.id)).nextActionText);
+-        assert.equals('過完冬天，看這一年的結算', FIRST_YEAR_ZH[yearEnd.actionKey]);
++        assert.equals('到店裡做一件手藝，點少年選「送禮」，再推進季節', view(all.filter((id) => id !== yearEnd.id)).nextActionText);
++        assert.equals('過完冬天，看歲末典禮', FIRST_YEAR_ZH[yearEnd.actionKey]);
+         assert.isTrue(Object.keys(FIRST_YEAR_ZH).every((k) => !/行會/.test(FIRST_YEAR_ZH[k])));
+     });
+ 
+diff --git a/tests/FirstYearFinalText.test.ts b/tests/FirstYearFinalText.test.ts
+new file mode 100644
+index 0000000000..5260951ac1
+--- /dev/null
++++ b/tests/FirstYearFinalText.test.ts
+@@ -0,0 +1,223 @@
++/**
++ * 第一年文字定稿（總PM 12/27）：只改第一年；舊存檔與第二年起照舊。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
++import { FIRST_YEAR_ZUMAO_CARD } from '../assets/scripts/core/systems/FirstYearFlow';
++import { firstYearGoalTable, withFirstYearZh } from '../assets/scripts/core/systems/FirstYearGoals';
++import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
++import { setFirstYearLineSkipSource } from '../assets/scripts/core/systems/FirstYearLineSkip';
++import { firstYearSeasonGateStageId, firstYearWinterRaidDue, FIRST_YEAR_WINTER_RAID_ID } from '../assets/scripts/core/systems/FirstYearFlow';
++import { FIRST_YEAR_MOMENTS } from '../assets/scripts/ui/core/FirstYearMoments';
++import { ceremonyText, setFirstYearSaveSource, FIRST_YEAR_CEREMONY_TEXT } from '../assets/scripts/core/systems/FirstYearText';
++import { firstYearOpeningLetterBody } from '../assets/scripts/core/systems/OpeningLetter';
++import { introPanelsFor, INTRO_PANELS } from '../assets/scripts/core/systems/NewPlayerOpening';
++
++const read = (path: string): string => readFileSync(join(process.cwd(), path), 'utf-8');
++
++export function createFirstYearFinalTextSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearFinalText');
++
++    suite.test('19 祖茂卡：台詞在前、旁白收尾', () => {
++        const card = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh)!;
++        assert.isTrue(card.line.endsWith(FIRST_YEAR_ZUMAO_CARD.bodyZh));
++        assert.isTrue(card.line.startsWith(FIRST_YEAR_ZUMAO_CARD.lineZh[0]));
++    });
++
++    suite.test('13 熟人怎麼交', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.friend.action_v2'), 'year1.first.friend.action_v2');
++        assert.equals('多找一位少年聊天、送禮，交情到 20（熟人）', zh('year1.first.friend.action_v2'));
++    });
++
++    suite.test('16 目標用店裡的按鈕名', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.learn.errand_guild_v2'), 'year1.first.learn.errand_guild_v2');
++        assert.equals('到公會打工，或到店裡按「免費練習」練一次', zh('year1.first.learn.errand_guild_v2'));
++        assert.isTrue(keys.includes('year1.first.work.summer_guild_v2'), 'year1.first.work.summer_guild_v2');
++        assert.equals('夏天到店裡按「免費練習」練一次，或到公會打工', zh('year1.first.work.summer_guild_v2'));
++    });
++
++    suite.test('18 打雜也算找到活路', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.learn.name_v2'), 'year1.first.learn.name_v2');
++        assert.equals('找份活路', zh('year1.first.learn.name_v2'));
++        assert.isTrue(keys.includes('year1.first.learn.toast_v2'), 'year1.first.learn.toast_v2');
++        assert.equals('有著落了！', zh('year1.first.learn.toast_v2'));
++    });
++
++    suite.test('25 打工提示不與春季卡撞句', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.work.toast_v2'), 'year1.first.work.toast_v2');
++        assert.equals('幫上忙了！管事記你一筆。', zh('year1.first.work.toast_v2'));
++    });
++
++    suite.test('24 目標用字統一城郊、黃巾夜襲', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.defend.name_v2'), 'year1.first.defend.name_v2');
++        assert.equals('守住城郊', zh('year1.first.defend.name_v2'));
++        assert.isTrue(keys.includes('year1.first.defend.sortie_v2'), 'year1.first.defend.sortie_v2');
++        assert.equals('黃巾來了，回大廳按「出征」打城郊一仗', zh('year1.first.defend.sortie_v2'));
++        assert.isTrue(keys.includes('year1.first.raid.name_v2'), 'year1.first.raid.name_v2');
++        assert.equals('黃巾夜襲', zh('year1.first.raid.name_v2'));
++        assert.isTrue(keys.includes('year1.first.raid.action_v2'), 'year1.first.raid.action_v2');
++        assert.equals('打退黃巾夜襲', zh('year1.first.raid.action_v2'));
++    });
++
++    suite.test('22 歲末目標指向歲末典禮', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.isTrue(keys.includes('year1.first.year_end.action_v2'), 'year1.first.year_end.action_v2');
++        assert.equals('過完冬天，看歲末典禮', zh('year1.first.year_end.action_v2'));
++    });
++
++    suite.test('10 冬天說清楚怎麼送禮', () => {
++        const zh = withFirstYearZh((key) => key);
++        const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
++        const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
++        assert.equals('到店裡做一件手藝，點少年選「送禮」，再推進季節', zh('year1.first.winter_gift_v2'));
++        assert.equals('送禮，再推進季節', zh('year1.first.winter_gift_short_v2'));
++    });
++
++    suite.test('12 雜差做過的版本不提打工', () => {
++        const src = read('assets/scripts/ui/core/Year1GoalsController.ts');
++        for (const text of ['這一季的正事做完了。還可以練手藝，或推進季節', '可練手藝，或推進季節']) { assert.isTrue(src.includes(text)); assert.isFalse(text.includes('打工')); }
++        assert.isTrue(src.includes('this._ports.errandDone?.() === true'));
++    });
++
++    suite.test('17 第一年統一叫公會', () => {
++        const i18n = new I18nSystem();
++        try {
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('公會', i18n.t('life.scene.mkt_guild'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.scene.mkt_guild', i18n.t('life.scene.mkt_guild'));
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('公會', i18n.t('life.throw.zone.gld'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.throw.zone.gld', i18n.t('life.throw.zone.gld'));
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('公會管事', i18n.t('life.resident.npc_10.role'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.resident.npc_10.role', i18n.t('life.resident.npc_10.role'));
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('公會的規矩要守，大家才好做生意。', i18n.t('life.scene_line.mkt_guild.2'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.scene_line.mkt_guild.2', i18n.t('life.scene_line.mkt_guild.2'));
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('在公會打聽消息', i18n.t('life.routine.place.mkt_guild'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.routine.place.mkt_guild', i18n.t('life.routine.place.mkt_guild'));
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('這陣子沒有雜差', i18n.t('life.street_shop.mkt_guild'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('life.street_shop.mkt_guild', i18n.t('life.street_shop.mkt_guild'));
++        } finally { setFirstYearLineSkipSource(null); }
++    });
++
++    suite.test('14 好感段第一年叫熟人', () => {
++        const i18n = new I18nSystem();
++        try {
++            setFirstYearLineSkipSource(() => true);
++            assert.equals('熟人', i18n.t('ui.general.ux.friend_acquaint'));
++            setFirstYearLineSkipSource(() => false);
++            assert.equals('ui.general.ux.friend_acquaint', i18n.t('ui.general.ux.friend_acquaint'));
++        } finally { setFirstYearLineSkipSource(null); }
++    });
++
++    suite.test('9 年關夜襲：不再說最後一夜；打贏後不擋、不再彈', () => {
++        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
++        assert.isTrue(lobby.includes('年關夜襲'));
++        assert.isFalse(lobby.includes('今年最後一夜'));
++        assert.isFalse(read('assets/scripts/ui/core/SeasonPlateCardModel.ts').includes('最後一夜'));
++        assert.equals(null, firstYearSeasonGateStageId(true, 1, 4, [FIRST_YEAR_WINTER_RAID_ID]));
++        assert.isFalse(firstYearWinterRaidDue(true, 1, 4, [FIRST_YEAR_WINTER_RAID_ID]));
++    });
++
++    suite.test('15、24 當下卡片：不寫獲得稱號，用城郊', () => {
++        const text = Object.values(FIRST_YEAR_MOMENTS).map((m) => m.title[1] + m.body[1]).join();
++        assert.isFalse(text.includes('獲得稱號') || text.includes('城外'));
++        assert.isTrue(text.includes('街坊開始叫你「熟臉孔」'));
++    });
++
++    suite.test('21 歲末盤點合計銀兩', () => {
++        assert.isTrue(FIRST_YEAR_MOMENTS.yearEnd.body[1].includes('銀兩 +70（歲末銀 20、紅封 50）'));
++        assert.equals(70, FIRST_YEAR_MOMENTS.yearEnd.silver);
++    });
++
++    suite.test('11 引導卡不再說換季後才打工', () => {
++        const src = read('assets/scripts/ui/core/FirstYearOnboardingCard.ts');
++        assert.isTrue(src.includes('先到公會打雜或學門手藝、認識六位少年'));
++        assert.isFalse(src.includes('換季後打工'));
++    });
++
++    suite.test('2 大街第一年：標題與回話鈕照定稿', () => {
++        const src = read('assets/scripts/ui/coreux/FirstYearMeetPage.ts');
++        for (const text of ['一起上街去', '走，一起逛逛']) assert.isTrue(src.includes(text), text);
++        assert.isFalse(src.includes('很高興認識'));
++    });
++
++    suite.test('2 歲末典禮第一年三句照定稿；第二年與舊存檔照舊', () => {
++        const t = (key: string) => key;
++        try {
++            setFirstYearSaveSource(() => true);
++            for (const line of ['roast', 'hintOut', 'crowdWin3'] as const) {
++                assert.equals(FIRST_YEAR_CEREMONY_TEXT[line][1].includes('{') ? ceremonyText(1, line, 'old', t, '我', '2', '3') : FIRST_YEAR_CEREMONY_TEXT[line][1], ceremonyText(1, line, 'old', t, '我', '2', '3'));
++                assert.equals('old', ceremonyText(2, line, 'old', t));
++            }
++            assert.equals('我先預約明年的慶功宴，烤雞誰請客？', ceremonyText(1, 'crowdWin3', 'old', t, '我'));
++            assert.isTrue(ceremonyText(1, 'roast', 'old', t).includes('今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！'));
++            assert.isTrue(ceremonyText(1, 'hintOut', 'old', t, '2', '3', '4').endsWith('多交朋友、多練本事，明年再來衝榜！'));
++            setFirstYearSaveSource(() => false);
++            assert.equals('old', ceremonyText(1, 'roast', 'old', t));
++        } finally { setFirstYearSaveSource(null); }
++    });
++
++    suite.test('2 開場信與長卷第一年照定稿；舊流程照舊', () => {
++        const ending = '六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。';
++        assert.equals('甲\n\n' + ending, firstYearOpeningLetterBody('甲\n\n準備好了，就按下：啟動宿命轉蛋。', ending));
++        assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes(ending));
++        const first = introPanelsFor(true, (_key, zh) => zh);
++        assert.isTrue(first[1].text.endsWith('六位少年正在等你。'));
++        assert.isFalse(first[3].text.includes('轉蛋'));
++        assert.equals('推開大門', first[3].button);
++        const old = introPanelsFor(false, (_key, zh) => zh);
++        assert.equals(INTRO_PANELS.map((p) => p.text + p.button).join(), old.map((p) => p.text + p.button).join());
++    });
++
++    suite.test('20 阿米入學提示接上，新流程存檔不叫少主', () => {
++        assert.isTrue(read('assets/scripts/core/managers/ServiceLoader.ts').includes('setAmiArrivalQuery(() => this.session.isReworkSave() && this.session.hasMetAmi());'));
++        const i18n = new I18nSystem();
++        try {
++            setFirstYearSaveSource(() => true);
++            assert.equals('阿米：選好少年和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。', i18n.t('ui.academy.flow.enroll.ami_hint'));
++            setFirstYearSaveSource(() => false);
++            assert.equals('ui.academy.flow.enroll.ami_hint', i18n.t('ui.academy.flow.enroll.ami_hint'));
++        } finally { setFirstYearSaveSource(null); }
++    });
++
++    suite.test('8 第一年初見：沒有把玩家當失憶旅人的句子，六少年各留一句', () => {
++        const lines = JSON.parse(read('assets/resources/data/recruit-lines/zh-TW/first_meet_protagonist.json'));
++        const skip = new Set(JSON.parse(read('assets/resources/data/first-year-skip-lines.json')).sources['recruit-lines/first_meet_protagonist']['zh-TW']);
++        for (const id of Object.keys(lines)) for (const line of lines[id].filter((l: string) => !skip.has(l.trim()))) {
++            assert.isFalse(/旅人|失憶|不記得|不老|不死/.test(line), `${id} ${line}`);
++        }
++        for (const id of JSON.parse(read('assets/resources/data/first-year-flow.json')).youthIds) assert.isTrue(lines[id].some((l: string) => !skip.has(l)), id);
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearLineSkip.test.ts b/tests/FirstYearLineSkip.test.ts
+index a260882310..43ea775610 100644
+--- a/tests/FirstYearLineSkip.test.ts
++++ b/tests/FirstYearLineSkip.test.ts
+@@ -70,8 +70,8 @@ export function createFirstYearLineSkipSuite(): TestSuite {
+                     else assert.isFalse(SOURCES[source][locale].includes(pick.text), pick.text);
+                 }
+             }
+-            // 只有這三位的初見句全在名單上，走通用招呼
+-            assert.equals('fei-shi,ma-liang,peng-yang', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
++            // 這幾位的初見句全在名單上（叫主角或當失憶旅人），走通用招呼
++            assert.equals('ahui-nan,fei-shi,fu-shou,guan-xing,liu-yan,lu-ling-qi,luo-xian,ma-liang,peng-yang,xu-shu,xun-yu,yu-fan,zhang-bao-enemy,zhang-xian', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
+             assert.isTrue(silent.every((x) => x.split(':')[1] === 'first_meet_protagonist'), silent.join());
+         });
+     });
+diff --git a/tests/FirstYearSeasonTask.test.ts b/tests/FirstYearSeasonTask.test.ts
+index 2502473cdf..3392b60349 100644
+--- a/tests/FirstYearSeasonTask.test.ts
++++ b/tests/FirstYearSeasonTask.test.ts
+@@ -23,7 +23,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+ 
+     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
+         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
+-        assert.equals('year1.first.learn.errand_guild,year1.first.work.summer_guild,year1.first.defend.sortie', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
++        assert.equals('year1.first.learn.errand_guild_v2,year1.first.work.summer_guild_v2,year1.first.defend.sortie_v2', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+         assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
+         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
+     });
+@@ -36,7 +36,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+     });
+ 
+     suite.test('本季做完但之前欠的還在：補欠的', () => {
+-        assert.equals('year1.first.learn.errand_guild', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
++        assert.equals('year1.first.learn.errand_guild_v2', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
+     });
+ 
+     suite.test('第二年春天只講入學，不追第一年沒做完的', () => {
+diff --git a/tests/FirstYearSpringStreet.test.ts b/tests/FirstYearSpringStreet.test.ts
+index f98c69b537..3138dbb592 100644
+--- a/tests/FirstYearSpringStreet.test.ts
++++ b/tests/FirstYearSpringStreet.test.ts
+@@ -134,7 +134,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
+         const session = await newGame();
+         const panel = await mountPanel();
+-        assert.equals('到公會打工，或到店裡學一次手藝', panel.view().nextActionText);
++        assert.equals('到公會打工，或到店裡按「免費練習」練一次', panel.view().nextActionText);
+         assert.equals('street', panel.view().nextAction);
+         practice(session);
+         assert.equals('y1_first_talk', done(session));
+@@ -192,7 +192,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
+         assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
+         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
+         // 只有秋季的黃巾步指向大廳「出征」
+-        assert.equals('year1.first.defend.sortie', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
++        assert.equals('year1.first.defend.sortie_v2', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
+     }));
+ 
+     suite.test('新流程：引導卡指向出去逛逛；「前往」進大街；春季出征提示不亮', () => withFlag(true, async () => {
+diff --git a/tests/FirstYearSummerWinter.test.ts b/tests/FirstYearSummerWinter.test.ts
+index 668558c10a..2758443a40 100644
+--- a/tests/FirstYearSummerWinter.test.ts
++++ b/tests/FirstYearSummerWinter.test.ts
+@@ -72,7 +72,7 @@ export function createFirstYearSummerWinterSuite(): TestSuite {
+         const before = card(4, doneThrough(3));
+         assert.isFalse(year1PortraitLines(before).second.includes('年禮'));
+         const after = card(4, doneThrough(4));
+-        assert.equals('送份年禮，再推進季節', year1PortraitLines(after).second);
++        assert.equals('送禮，再推進季節', year1PortraitLines(after).second);
+         assert.equals('season', after.nextAction);
+         const fit = year1CardFit(null, 0.36);
+         for (const view of [after, card(2, doneThrough(2))]) assert.isTrue(year1PortraitLines(view).second.length * fit.font <= fit.textWidth, year1PortraitLines(view).second);
+diff --git a/tests/FirstYearWalk.test.ts b/tests/FirstYearWalk.test.ts
+index 17cd1e10b4..3fc641edfa 100644
+--- a/tests/FirstYearWalk.test.ts
++++ b/tests/FirstYearWalk.test.ts
+@@ -127,7 +127,7 @@ export function createFirstYearWalkSuite(): TestSuite {
+         assert.equals(3, session.gameTime.currentSeason);
+         assert.isFalse(done(session).includes('y1_first_friend'));
+         const battle = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle');
+-        assert.equals('year1.first.defend.sortie', battle.actionKey);
++        assert.equals('year1.first.defend.sortie_v2', battle.actionKey);
+         assert.equals('battle', battle.nextAction);
+     })));
+ 
+diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
+index e44bd9f515..516d8fe7f7 100644
+--- a/tests/FirstYearWinterRaid.test.ts
++++ b/tests/FirstYearWinterRaid.test.ts
+@@ -171,9 +171,9 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         const plain = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (_key, zh) => zh)!;
+         assert.equals('祖茂', plain.standInName);
+         assert.equals('', plain.generalId);
+-        assert.equals([FIRST_YEAR_ZUMAO_CARD.bodyZh, ...FIRST_YEAR_ZUMAO_CARD.lineZh].join('\n'), plain.line);
++        assert.equals([...FIRST_YEAR_ZUMAO_CARD.lineZh, FIRST_YEAR_ZUMAO_CARD.bodyZh].join('\n'), plain.line);
+         const said = seasonStoryCardModel(FIRST_YEAR_ZUMAO_CARD, (key, zh) => (key.includes('.line') ? (key.endsWith('line1') ? '台詞' : '') : zh))!;
+-        assert.equals(`${FIRST_YEAR_ZUMAO_CARD.bodyZh}\n台詞`, said.line);
++        assert.equals(`台詞\n${FIRST_YEAR_ZUMAO_CARD.bodyZh}`, said.line);
+         // 定稿原文與翻譯申請逐字相同
+         const requests = JSON.parse(readFileSync(join(__dirname, '../i18n-requests/PROG-winter-raid-1228b.json'), 'utf8')).requests;
+         FIRST_YEAR_ZUMAO_CARD.lineKeys.forEach((key, i) => assert.equals(FIRST_YEAR_ZUMAO_CARD.lineZh[i], requests.find((r: any) => r.key === key).zhTW));
