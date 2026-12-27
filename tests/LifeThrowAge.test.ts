@@ -17,7 +17,7 @@ export function createLifeThrowAgeSuite(): TestSuite {
     suite.test('切磋邀約：雙方都要滿 18，未滿或年齡不明者擋下（underage）', () => {
         assert.equals('underage', checkDuelInvite({ id: 'x', age: 17, inviterAge: 30 }, 'serious', false).reason!);
         assert.equals('underage', checkDuelInvite({ id: 'x', age: 30, inviterAge: 17 }, 'serious', false).reason!);
-        assert.equals('underage', checkDuelInvite({ id: 'x', inviterAge: 30 }, 'serious', false).reason!);
+        assert.equals('underage', checkDuelInvite({ id: 'x', age: 0, inviterAge: 30 }, 'serious', false).reason!);
         assert.isTrue(checkDuelInvite({ id: 'x', age: 18, inviterAge: 18 }, 'serious', false).ok);
     });
 

@@ -25,10 +25,10 @@ export interface DuelInviteTarget {
     duelsThisQuarter?: number;
     /** 與邀約者是否宿敵（只有宿敵才提供死鬥） */
     isRival?: boolean;
-    /** 被邀者年齡；雙方都須滿 18（isAdultAge，年齡不明視為未成年） */
-    age?: number;
-    /** 邀約者年齡 */
-    inviterAge?: number;
+    /** 被邀者年齡（必填，呼叫端傳真實年齡）；雙方都須滿 18（isAdultAge，年齡不明視為未成年） */
+    age: number;
+    /** 邀約者年齡（必填，呼叫端傳真實年齡） */
+    inviterAge: number;
 }
 
 export interface DuelInviteCheck {
