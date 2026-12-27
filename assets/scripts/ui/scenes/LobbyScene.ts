@@ -8658,7 +8658,7 @@ export class LobbyScene extends Component {
             this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
                 session: services().session,
                 translate: (k) => { const v = services().i18n.t(k); return v && v !== k ? v : undefined; },
-                grantGold: (amount) => { void services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }); },
+                grantGold: (amount) => services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'PRISON_RANSOM' }),
                 mountHost: async (hostName, screenId, bindings: PrisonCellButtonBinding[]) => {
                     const host = await this._mountPreviewScreenHost(hostName, screenId, bindings);
                     host.rebuildWhileHidden = true;

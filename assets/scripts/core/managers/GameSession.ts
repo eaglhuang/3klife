@@ -6080,19 +6080,22 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 收錢放人（12/09 裁決）：贖金交給 grantGold，俘虜離開監獄，原勢力邦交加 ransomRelationGain（比釋放少） */
-    public async acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null> {
+    public async acceptRansom(targetUid: string, grantGold: (amount: number) => unknown): Promise<ImprisonedRansomResult | null> {
         const joined = this._prison.prisoners.find((p) => p.targetUid === targetUid);
         if (joined && await this._dropJoinedPrisoner(targetUid)) return { ok: false, gold: 0, nationId: '', relationGain: 0, line: imprisonedAlreadyJoinedLine(joined.targetName) };
         const offer = this.ransomOfferOf(targetUid);
         if (!offer) return null;
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
         if (!entry) return null;
-        this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
-        this._rivals = { nations: this._rivals.nations.map((n) => (n.id === offer.nationId ? { ...n, relation: relationAfterRansom(n.relation) } : n)) };
-        grantGold(offer.gold);
-        if (this._autoSave && this._save) {
-            await this.save();
-        }
+        // 放人和入金寫在同一筆：黃金走指令，入帳前不落盤
+        await withSavesHeld(this, async () => {
+            this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+            this._rivals = { nations: this._rivals.nations.map((n) => (n.id === offer.nationId ? { ...n, relation: relationAfterRansom(n.relation) } : n)) };
+            await grantGold(offer.gold);
+            if (this._autoSave && this._save) {
+                await this.save();
+            }
+        });
         return {
             ok: true,
             gold: offer.gold,
