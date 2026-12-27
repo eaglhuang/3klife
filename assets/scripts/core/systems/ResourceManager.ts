@@ -45,7 +45,7 @@ export class ResourceManager {
     this.memoryManager = mm;
   }
 
-  /** QA 用：管理器借著的貼圖 → 借用者（持有數與標籤） */
+  /** QA only: textures held by this manager and who holds them */
   public textureHolders(): Map<unknown, string> {
     const out = new Map<unknown, string>();
     this.singleSpriteFrameCache.forEach((frame, path) => {
