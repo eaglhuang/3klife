@@ -179,7 +179,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { holdsLobbyPopups, holdsLobbyToasts, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
@@ -1637,6 +1637,8 @@ export class LobbyScene extends Component {
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._eventModals.dispose();
+        // 在子頁裡離開大廳：提示不能一直收著
+        this._holdBanners('subpage', false);
         this._rewardScreen?.destroy();
         this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
@@ -2982,7 +2984,6 @@ export class LobbyScene extends Component {
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
         }, openAt);
-        this._holdBanners('nurture-hub', true);
         this._bringNodeToFront(this._nurtureHub.node);
     }
 
@@ -2990,7 +2991,6 @@ export class LobbyScene extends Component {
         if (!this._nurtureHub) return;
         this._nurtureHub.destroy();
         this._nurtureHub = null;
-        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -4214,8 +4214,8 @@ export class LobbyScene extends Component {
 
     private readonly _syncFullscreenPages = (): void => {
         if (!this.node?.isValid) return;
-        const open = isFullscreenPageOpen(this.node.children);
-        if (open) {
+        this._syncSubpage();
+        if (isLobbySubpageOpen(this.node.children)) {
             // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
             this._suppressLobbyOverlays(true);
             if (this._coreUx?.openDailyNode()) {
@@ -4234,6 +4234,15 @@ export class LobbyScene extends Component {
             else this._openDailyReportIfPending();
         }
     };
+
+    /** 子頁開著：大廳殿內整個透明（底欄、引導一起藏，節點不停用），培育與學府連提示一起收著 */
+    private _syncSubpage(children: readonly Node[] = this._overlayChildren()): void {
+        const open = isLobbySubpageOpen(children);
+        const hall = this.node.getChildByName('LobbyHallHost');
+        const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
+        if (veil) veil.opacity = open ? 0 : 255;
+        this._holdBanners('subpage', holdsLobbyToasts(children));
+    }
 
     /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
     private _suppressLobbyOverlays(hide: boolean): void {
@@ -7086,6 +7095,7 @@ export class LobbyScene extends Component {
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
+        if (holdsLobbyPopups(this._overlayChildren())) ids.push('subpage');
         return ids;
     }
 
@@ -7380,6 +7390,7 @@ export class LobbyScene extends Component {
         this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         const children = this._overlayChildren();
+        this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
         syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
