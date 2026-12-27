@@ -1,0 +1,27 @@
+images 1652
+dup groups 36 extra files 107 extra KB 32811
+8 465 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_mount_horse_bay_1 = spine/generals/zhao_mounted/mount_horse_war_1 = spine/generals/guan_yu_mounted/mount_horse_bay_1 = spine/generals/zhao_yun_mounted/mount_horse_bay_1
+8 368 KB spine/generals/guan_yu_mounted/mount_horse_bay_2 = spine/generals/zhao_mounted/mount_horse_war_2 = spine/soldiers/soldier_cavalry_blue/mount_horse_bay_2 = spine/generals/zhao_mounted/mount_horse_bay_2
+8 335 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_mount_horse_bay_4 = spine/soldiers/soldier_cavalry_blue/mount_horse_bay_4 = spine/generals/lu_bu_mounted/mount_horse_bay_4 = spine/generals/zhao_mounted/mount_horse_bay_4
+5 569 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_zhao_v2_1 = spine/generals/zhao_mounted/zhao__mount_horse_sheet_zhao_v2_1 = spine/generals/zhao_yun/zhao_v2_1 = spine/generals/zhao_mounted/zhao__mount_horse_war_zhao_v2_1
+5 521 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_zhao_v2_5 = spine/generals/zhao_mounted/zhao_v2_5 = spine/generals/zhao_yun/zhao_v2_5 = spine/generals/zhao_mounted/zhao__mount_horse_sheet_zhao_v2_5
+5 509 KB spine/generals/zhao_mounted/zhao__mount_horse_sheet_zhao_v2_4 = spine/generals/zhao_mounted/zhao_v2_4 = spine/generals/zhao_yun/zhao_v2_4 = spine/generals/zhao_mounted/zhao__mount_horse_war_zhao_v2_4
+6 402 KB spine/soldiers/soldier_cavalry_blue/mount_horse_bay_3 = spine/generals/guan_yu_mounted/mount_horse_bay_3 = spine/generals/zhao_mounted/zhao__mount_horse_bay_mount_horse_bay_3 = spine/generals/zhao_mounted/mount_horse_bay_3
+5 498 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_zhao_v2_6 = spine/generals/zhao_mounted/zhao__mount_horse_sheet_zhao_v2_6 = spine/generals/zhao_mounted/zhao_v2_6 = spine/generals/zhao_yun/zhao_v2_6
+5 497 KB spine/generals/zhao_mounted/zhao_v2_3 = spine/generals/zhao_yun/zhao_v2_3 = spine/generals/zhao_mounted/zhao__mount_horse_war_zhao_v2_3 = spine/generals/zhao_mounted/zhao__mount_horse_bay_zhao_v2_3
+5 450 KB spine/generals/zhao_mounted/zhao_v2_2 = spine/generals/zhao_yun/zhao_v2_2 = spine/generals/zhao_mounted/zhao__mount_horse_war_zhao_v2_2 = spine/generals/zhao_mounted/zhao__mount_horse_sheet_zhao_v2_2
+2 1458 KB life/mkt/teahouse/mkt_teahouse_background = life/mkt/teahouse/teahouse_base
+3 441 KB spine/generals/zhao_mounted/zhao__mount_horse_sheet_mount_horse_sheet_1 = spine/generals/zhao_mounted/mount_horse_sheet_1 = spine/soldiers/soldier_cavalry_blue/mount_horse_sheet_1
+3 349 KB spine/generals/zhao_mounted/zhao__mount_horse_sheet_mount_horse_sheet_2 = spine/soldiers/soldier_cavalry_blue/mount_horse_sheet_2 = spine/generals/zhao_mounted/mount_horse_sheet_2
+9 84 KB spine/generals/zhao_mounted/zhao__mount_horse_bay_mounted_shield = spine/generals/zhao_mounted/zhao__mount_horse_war_mounted_shield = spine/generals/zhao_mounted/zhao__mount_horse_sheet_mounted_shield = spine/generals/zhao_mounted
+2 488 KB spine/generals/lu_bu/lu_bu_6 = spine/generals/lu_bu_mounted/lu_bu_6
+2 476 KB spine/generals/guan_yu/guan_yu_6 = spine/generals/guan_yu_mounted/guan_yu_6
+2 474 KB spine/generals/guan_yu_mounted/guan_yu_5 = spine/generals/guan_yu/guan_yu_5
+2 472 KB spine/generals/lu_bu_mounted/lu_bu_1 = spine/generals/lu_bu/lu_bu_1
+2 465 KB spine/generals/lu_bu/lu_bu_4 = spine/generals/lu_bu_mounted/lu_bu_4
+2 448 KB spine/generals/guan_yu/guan_yu_7 = spine/generals/guan_yu_mounted/guan_yu_7
+2 439 KB spine/generals/lu_bu/lu_bu_5 = spine/generals/lu_bu_mounted/lu_bu_5
+2 427 KB spine/generals/lu_bu/lu_bu_7 = spine/generals/lu_bu_mounted/lu_bu_7
+2 427 KB spine/generals/lu_bu_mounted/lu_bu_3 = spine/generals/lu_bu/lu_bu_3
+2 416 KB spine/generals/zhao_mounted/mount_horse_war_3 = spine/generals/zhao_mounted/zhao__mount_horse_war_mount_horse_war_3
+2 415 KB spine/generals/lu_bu/lu_bu_2 = spine/generals/lu_bu_mounted/lu_bu_2
