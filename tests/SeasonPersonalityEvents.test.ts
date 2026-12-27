@@ -272,5 +272,22 @@ export function createSeasonPersonalityEventsSuite(): TestSuite {
         assert.equals('【炭火熱酒】張飛', seasonEventView({ eventId: 'NEW_S01', generalId: 'zhang-fei', generalName: '張飛' }).texts.eventTitle);
     });
 
+    suite.test('年份閘門：minYear／maxYear 含頭含尾；範圍外不抽', () => {
+        const def = SEASON_PERSONALITY_EVENTS.find((d) => d.id === 'FEAST_REQUEST')!;
+        const drawn = (season: number) => rollSeasonPersonalityEvents([general('zhang-fei')], season, () => 0).pending[0]?.eventId;
+        try {
+            def.minYear = 3;
+            def.maxYear = 7;
+            assert.isTrue(drawn(7) !== 'FEAST_REQUEST', '第 2 年不抽');
+            assert.equals('FEAST_REQUEST', drawn(8), '第 3 年起');
+            assert.equals('FEAST_REQUEST', drawn(27), '第 7 年仍有');
+            assert.isTrue(drawn(28) !== 'FEAST_REQUEST', '第 8 年不抽');
+        } finally {
+            delete def.minYear;
+            delete def.maxYear;
+        }
+        assert.equals('FEAST_REQUEST', drawn(0));
+    });
+
     return suite;
 }

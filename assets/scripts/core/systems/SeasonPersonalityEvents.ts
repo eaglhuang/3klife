@@ -63,6 +63,9 @@ export interface SeasonPersonalityEventDef {
     archetype: SeasonEventArchetype;
     /** 季節閘門；未給代表全年可抽 */
     season?: SeasonEventSeason;
+    /** 年份閘門（第幾年，含頭含尾）；沒給就不限 */
+    minYear?: number;
+    maxYear?: number;
     title: string;
     /** {Name} 會換成武將名 */
     desc: string;
@@ -273,8 +276,9 @@ function pickCandidateIndex(ids: readonly string[], random: () => number, weight
 /** 內容有酒的季節事件：只給滿 18 */
 export const DRINKING_EVENTS: readonly SeasonPersonalityEventId[] = ['FEAST_REQUEST', 'NEW_S01'];
 
-function eligibleDefs(archetype: SeasonEventArchetype, seasonOfYear: SeasonEventSeason, taken: readonly SeasonPersonalityEventId[]): SeasonPersonalityEventDef[] {
-    return SEASON_PERSONALITY_EVENTS.filter((d) => d.archetype === archetype && (!d.season || d.season === seasonOfYear) && !taken.includes(d.id));
+function eligibleDefs(archetype: SeasonEventArchetype, seasonOfYear: SeasonEventSeason, gameYear: number, taken: readonly SeasonPersonalityEventId[]): SeasonPersonalityEventDef[] {
+    return SEASON_PERSONALITY_EVENTS.filter((d) => d.archetype === archetype && (!d.season || d.season === seasonOfYear)
+        && gameYear >= (d.minYear ?? gameYear) && gameYear <= (d.maxYear ?? gameYear) && !taken.includes(d.id));
 }
 
 /**
@@ -299,7 +303,7 @@ export function rollSeasonPersonalityEvents(
     const pickedIds: SeasonPersonalityEventId[] = [];
     while (pending.length < wanted) {
         const options = candidates
-            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, pickedIds).filter((d) => isAdultAge(general.age) || !DRINKING_EVENTS.includes(d.id)) }))
+            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, year + 1, pickedIds).filter((d) => isAdultAge(general.age) || !DRINKING_EVENTS.includes(d.id)) }))
             .filter((option) => option.defs.length > 0);
         if (options.length === 0) break;
         const chosen = options[pickCandidateIndex(options.map((option) => option.general.id), random, experienceWeights)];
