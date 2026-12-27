@@ -62,7 +62,7 @@ export function createLifeThrowLimitsSuite(): TestSuite {
         assert.equals(0, duelRemainingOf(save, 'guanyu', 1));
         const before = save;
         assert.isTrue(recordDuel(save, 'guanyu', 1) === before);
-        assert.equals('quarterCap', checkDuelInvite({ id: 'guanyu', duelsThisQuarter: duelsThisQuarterOf(save, 'guanyu', 1) }, 'serious', false).reason!);
+        assert.equals('quarterCap', checkDuelInvite({ id: 'guanyu', age: 30, inviterAge: 30, duelsThisQuarter: duelsThisQuarterOf(save, 'guanyu', 1) }, 'serious', false).reason!);
         // 下一季：次數歸零
         assert.equals(3, duelRemainingOf(save, 'guanyu', 2));
         const next = recordDuel(save, 'guanyu', 2);
@@ -80,7 +80,7 @@ export function createLifeThrowLimitsSuite(): TestSuite {
         assert.isTrue(same === save);
         assert.equals(LIFE_THROW_DUEL_TRACK_MAX, Object.keys(save.duelByGeneral).length);
         assert.isTrue(save.duelByGeneral['g0'] === 1);
-        assert.equals('quarterCap', checkDuelInvite({ id: 'newcomer', duelsThisQuarter: duelsThisQuarterOf(save, 'newcomer', 1) }, 'serious', false).reason!);
+        assert.equals('quarterCap', checkDuelInvite({ id: 'newcomer', age: 30, inviterAge: 30, duelsThisQuarter: duelsThisQuarterOf(save, 'newcomer', 1) }, 'serious', false).reason!);
         // 表內武將仍有剩餘次數
         assert.equals(2, duelRemainingOf(save, 'g0', 1));
         save = recordDuel(save, 'g0', 1);

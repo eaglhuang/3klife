@@ -59,7 +59,7 @@ export class DuelStageDemo extends Component {
     run(mode: DuelMode, seed?: number): boolean {
         if (!this.stage || this.stage.playing) return false;
         const s = seed ?? 1000 + ++this.seq;
-        const out = startDuel({ a: GUAN, b: ZHANG, mode, seed: s }, { id: ZHANG.id }, true, this.quota);
+        const out = startDuel({ a: GUAN, b: ZHANG, mode, seed: s }, { id: ZHANG.id, age: 30, inviterAge: 30 }, true, this.quota);
         if (!out.started || !out.result) {
             this.setCaption(this.t('life.duel.caption.noQuota', out.reason ?? ''));
             return false;

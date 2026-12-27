@@ -7,8 +7,9 @@
 import { DEFAULT_DUEL_CONFIG, simulateDuel } from './DuelSim';
 import type { DuelConfig, DuelInjuryLevel, DuelInput, DuelMode, DuelResult } from '../../../shared/presentation/duel/DuelTypes';
 import { LIFE_THROW_DUEL_TRACK_MAX, type LifeThrowSave } from '../throw/LifeThrowSave';
+import { isAdultAge } from '../../../shared/rules/AgeGate';
 
-export type DuelBlockReason = 'unavailable' | 'severeInjured' | 'quarterCap' | 'notRival' | 'needPurchase' | 'capReached';
+export type DuelBlockReason = 'unavailable' | 'severeInjured' | 'underage' | 'quarterCap' | 'notRival' | 'needPurchase' | 'capReached';
 
 /** 與 InteractionQuota.consume() 相容的最小介面 */
 export interface DuelQuotaPort {
@@ -24,6 +25,10 @@ export interface DuelInviteTarget {
     duelsThisQuarter?: number;
     /** 與邀約者是否宿敵（只有宿敵才提供死鬥） */
     isRival?: boolean;
+    /** 被邀者年齡；雙方都須滿 18（isAdultAge，年齡不明視為未成年） */
+    age?: number;
+    /** 邀約者年齡 */
+    inviterAge?: number;
 }
 
 export interface DuelInviteCheck {
@@ -37,6 +42,7 @@ export function checkDuelInvite(target: DuelInviteTarget, mode: DuelMode, atAren
     const none = { ok: false, acceptDelta: 0 };
     if (target.unavailable) return { ...none, reason: 'unavailable' };
     if (target.injury === 'severe') return { ...none, reason: 'severeInjured' };
+    if (!isAdultAge(target.age) || !isAdultAge(target.inviterAge)) return { ...none, reason: 'underage' };
     if (mode === 'deathmatch' && !target.isRival) return { ...none, reason: 'notRival' };
     const counted = !(mode === 'friendly' && atArena);
     if (counted && (target.duelsThisQuarter ?? 0) >= cfg.perGeneralQuarterCap) return { ...none, reason: 'quarterCap' };

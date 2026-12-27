@@ -7,6 +7,7 @@
  *         單挑模擬（效果 duel 只是邀約，交給 DuelInvite.checkDuelInvite／startDuel）、結緣資格（match 只是相親請求，仍走 BRD-01 檢驗）。
  */
 import throwJson from '../../../../resources/data/life-throw-events.json';
+import { isAdultAge, isAtLeast } from '../../../shared/rules/AgeGate';
 
 export type ThrowGender = 'm' | 'f';
 export type ThrowInjury = 'none' | 'light' | 'severe';
@@ -332,6 +333,14 @@ export function isEligible(
     if (!matchPair(e.pair, rel)) return false;
     if (!matchScene(e.scene, ctx)) return false;
     if (e.fallback) return true;
+    // 浪漫類（romance 標籤或 match 效果）：雙方都要滿 romanceMinAge（20，不放寬）；
+    // 除非事件本身指定配偶條件（mar），否則雙方都不能有配偶
+    if (e.tags.indexOf('romance') >= 0 || hasEffect(e, 'match')) {
+        if (!isAtLeast(a.age, L.romanceMinAge)) return false;
+        if (t && !isAtLeast(t.age, L.romanceMinAge)) return false;
+        const spouseCond = e.subject?.mar !== undefined || e.target?.mar !== undefined;
+        if (!spouseCond && (a.married || (t && t.married))) return false;
+    }
     if (e.dailyCap !== undefined && ledger.eventDay(e.id) >= e.dailyCap) return false;
     if (e.seasonCap !== undefined && ledger.eventSeason(e.id) >= e.seasonCap) return false;
     const last = ledger.eventLast(e.id);
@@ -340,6 +349,8 @@ export function isEligible(
     if (hasEffect(e, 'duel')) {
         if (ledger.duelDay >= L.duelPerDay) return false;
         if (t && (t.unavailable || t.injury === 'severe')) return false;
+        // 單挑雙方都須滿 18（isAdultAge）；不符者此事件不進池，改由區域保底（搞笑或聊天）反應
+        if (!isAdultAge(a.age) || (t && !isAdultAge(t.age))) return false;
     }
     if (hasEffect(e, 'match') && ledger.matchSeason >= L.matchPerSeason) return false;
     return true;

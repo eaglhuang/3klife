@@ -135,24 +135,24 @@ export function createLifeDuelSuite(): TestSuite {
     });
 
     suite.test('邀約資格：出征／重傷拒絕、輕傷 -20%、演武場 +20%、季上限、非宿敵無死鬥', () => {
-        assert.equals('unavailable', checkDuelInvite({ id: 'x', unavailable: true }, 'serious', false).reason!);
-        assert.equals('severeInjured', checkDuelInvite({ id: 'x', injury: 'severe' }, 'serious', false).reason!);
-        assert.equals('quarterCap', checkDuelInvite({ id: 'x', duelsThisQuarter: 3 }, 'serious', false).reason!);
-        assert.equals('notRival', checkDuelInvite({ id: 'x' }, 'deathmatch', false).reason!);
-        assert.isTrue(checkDuelInvite({ id: 'x', isRival: true }, 'deathmatch', false).ok);
-        assert.isTrue(Math.abs(checkDuelInvite({ id: 'x', injury: 'light' }, 'serious', false).acceptDelta + 0.2) < 1e-9);
-        assert.isTrue(Math.abs(checkDuelInvite({ id: 'x' }, 'serious', true).acceptDelta - 0.2) < 1e-9);
+        assert.equals('unavailable', checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, unavailable: true }, 'serious', false).reason!);
+        assert.equals('severeInjured', checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, injury: 'severe' }, 'serious', false).reason!);
+        assert.equals('quarterCap', checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, duelsThisQuarter: 3 }, 'serious', false).reason!);
+        assert.equals('notRival', checkDuelInvite({ id: 'x', age: 30, inviterAge: 30 }, 'deathmatch', false).reason!);
+        assert.isTrue(checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, isRival: true }, 'deathmatch', false).ok);
+        assert.isTrue(Math.abs(checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, injury: 'light' }, 'serious', false).acceptDelta + 0.2) < 1e-9);
+        assert.isTrue(Math.abs(checkDuelInvite({ id: 'x', age: 30, inviterAge: 30 }, 'serious', true).acceptDelta - 0.2) < 1e-9);
         // 演武場的點到為止不計入被單挑 3 次上限
-        assert.isTrue(checkDuelInvite({ id: 'x', duelsThisQuarter: 3 }, 'friendly', true).ok);
+        assert.isTrue(checkDuelInvite({ id: 'x', age: 30, inviterAge: 30, duelsThisQuarter: 3 }, 'friendly', true).ok);
     });
 
     suite.test('互動次數：扣 InteractionQuota，每季 6 次免費，第 7 次要買、不開打', () => {
         const quota = new InteractionQuota();
         for (let i = 0; i < 6; i++) {
-            const o = startDuel(input({ seed: i + 1 }), { id: 'zhangfei' }, false, quota);
+            const o = startDuel(input({ seed: i + 1 }), { id: 'zhangfei', age: 30, inviterAge: 30 }, false, quota);
             assert.isTrue(o.started && o.quota === 'free' && !!o.result);
         }
-        const blocked = startDuel(input(), { id: 'zhangfei' }, false, quota);
+        const blocked = startDuel(input(), { id: 'zhangfei', age: 30, inviterAge: 30 }, false, quota);
         assert.isFalse(blocked.started);
         assert.equals('needPurchase', blocked.reason!);
         assert.equals(0, quota.freeRemaining);
@@ -160,7 +160,7 @@ export function createLifeDuelSuite(): TestSuite {
 
     suite.test('被資格擋下的邀約不扣互動次數', () => {
         const quota = new InteractionQuota();
-        const o = startDuel(input(), { id: 'zhangfei', injury: 'severe' }, false, quota);
+        const o = startDuel(input(), { id: 'zhangfei', age: 30, inviterAge: 30, injury: 'severe' }, false, quota);
         assert.isFalse(o.started);
         assert.equals(6, quota.freeRemaining);
     });
