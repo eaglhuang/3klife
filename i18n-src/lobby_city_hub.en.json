@@ -1,4 +1,22 @@
 {
   "lobby.city.cat.nurture": "Nurture",
-  "ui.cityHub.home_city": "Home"
+  "ui.cityHub.home_city": "Home",
+  "ui.cityHub.region.hebei_ji": "Hebei",
+  "ui.cityHub.region.east_xu": "Xu Lands",
+  "ui.cityHub.region.jing_south": "Jingchu",
+  "ui.cityHub.specialty.good_weaving": "Weaving",
+  "ui.cityHub.specialty.good_woodcutting": "Woodcutting",
+  "ui.cityHub.specialty.good_herbal": "Herbs",
+  "ui.cityHub.specialty.good_cooking_brew": "Brewing",
+  "ui.cityHub.specialty.good_fishing": "Fishing",
+  "ui.cityHub.specialty.good_tea_roast": "Tea Making",
+  "ui.cityHub.specialty.good_pottery": "Pottery",
+  "ui.cityHub.region.east_qing": "Qing-Qi",
+  "ui.cityHub.region.north_you": "You-Yan",
+  "ui.cityHub.region.west_liang": "Xiliang",
+  "ui.cityHub.region.bashu_yi": "Bashu",
+  "ui.cityHub.region.south_jiao": "Lingnan",
+  "ui.cityHub.region.steppe_frontier": "Frontier",
+  "ui.cityHub.region.nanman_south": "Nanzhong",
+  "ui.cityHub.specialty.good_horse_care": "Horsekeeping"
 }

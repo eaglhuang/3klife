@@ -1,4 +1,22 @@
 {
   "lobby.city.cat.nurture": "培育",
-  "ui.cityHub.home_city": "主城"
+  "ui.cityHub.home_city": "主城",
+  "ui.cityHub.region.hebei_ji": "河北",
+  "ui.cityHub.region.east_xu": "徐方",
+  "ui.cityHub.region.jing_south": "荆楚",
+  "ui.cityHub.specialty.good_weaving": "纺织",
+  "ui.cityHub.specialty.good_woodcutting": "伐木",
+  "ui.cityHub.specialty.good_herbal": "药材",
+  "ui.cityHub.specialty.good_cooking_brew": "酿造",
+  "ui.cityHub.specialty.good_fishing": "捕鱼",
+  "ui.cityHub.specialty.good_tea_roast": "制茶",
+  "ui.cityHub.specialty.good_pottery": "制陶",
+  "ui.cityHub.region.east_qing": "青齐",
+  "ui.cityHub.region.north_you": "幽燕",
+  "ui.cityHub.region.west_liang": "西凉",
+  "ui.cityHub.region.bashu_yi": "巴蜀",
+  "ui.cityHub.region.south_jiao": "岭南",
+  "ui.cityHub.region.steppe_frontier": "塞外",
+  "ui.cityHub.region.nanman_south": "南中",
+  "ui.cityHub.specialty.good_horse_care": "养马"
 }
