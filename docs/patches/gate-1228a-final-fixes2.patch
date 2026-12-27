@@ -1,0 +1,73 @@
+From 483978cb6604dd4f9c2397123b72dcdcfefcd28a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:01:57 +0000
+Subject: [PATCH] =?UTF-8?q?fix(load):=20=E6=8B=9B=E5=BC=8F=E5=AE=9A?=
+ =?UTF-8?q?=E7=BE=A9=E6=AA=94=E8=BC=89=E5=85=A5=E5=A4=B1=E6=95=97=E4=B8=8D?=
+ =?UTF-8?q?=E6=B0=B8=E4=B9=85=E8=A8=98=E4=BD=8F=EF=BC=8C=E4=B8=8B=E6=AC=A1?=
+ =?UTF-8?q?=E5=86=8D=E8=AE=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../general-detail/SkillDefinitionCache.ts    |  4 ++++
+ tests/SkillDefinitionCacheRetry.test.ts       | 23 +++++++++++++++++++
+ 2 files changed, 27 insertions(+)
+ create mode 100644 tests/SkillDefinitionCacheRetry.test.ts
+
+diff --git a/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts b/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
+index bf1939414..9a6c8d07f 100644
+--- a/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
++++ b/assets/scripts/ui/components/general-detail/SkillDefinitionCache.ts
+@@ -20,6 +20,8 @@ export function loadTacticDefinitionMap(): Promise<Map<string, CanonicalTacticDe
+         tacticDefinitionMapPromise = services().resource
+             .loadJson<JsonListEnvelope<CanonicalTacticDefinition>>('data/master/tactic-library', { tags: ['ui', 'general-detail'] })
+             .then((json) => buildIdMap(json.data));
++        // 失敗不留快取：下次再讀一次
++        tacticDefinitionMapPromise.catch(() => { tacticDefinitionMapPromise = null; });
+     }
+     return tacticDefinitionMapPromise;
+ }
+@@ -29,6 +31,8 @@ export function loadUltimateDefinitionMap(): Promise<Map<string, CanonicalUltima
+         ultimateDefinitionMapPromise = services().resource
+             .loadJson<JsonListEnvelope<CanonicalUltimateDefinition>>('data/master/ultimate-definitions', { tags: ['ui', 'general-detail'] })
+             .then((json) => buildIdMap(json.data));
++        // 失敗不留快取：下次再讀一次
++        ultimateDefinitionMapPromise.catch(() => { ultimateDefinitionMapPromise = null; });
+     }
+     return ultimateDefinitionMapPromise;
+ }
+diff --git a/tests/SkillDefinitionCacheRetry.test.ts b/tests/SkillDefinitionCacheRetry.test.ts
+new file mode 100644
+index 000000000..e229573e2
+--- /dev/null
++++ b/tests/SkillDefinitionCacheRetry.test.ts
+@@ -0,0 +1,23 @@
++// 招式定義檔第一次載入失敗後要能再讀（出征編制掛載也靠它）
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { loadTacticDefinitionMap } from '../assets/scripts/ui/components/general-detail/SkillDefinitionCache';
++
++export function createSkillDefinitionCacheRetrySuite(): TestSuite {
++    const suite = new TestSuite('SkillDefinitionCacheRetry');
++
++    suite.test('招式定義檔第一次載入失敗後可以再試（不永久記住失敗）', async () => {
++        const res = services().resource as any;
++        const own = Object.getOwnPropertyDescriptor(res, 'loadJson');
++        let calls = 0;
++        res.loadJson = async () => { if (++calls === 1) throw new Error('offline'); return { data: [{ id: 'a' }] }; };
++        try {
++            await loadTacticDefinitionMap().then(() => assert.isTrue(false, '第一次應失敗'), () => undefined);
++            assert.equals(1, (await loadTacticDefinitionMap()).size);
++        } finally {
++            if (own) Object.defineProperty(res, 'loadJson', own); else delete res.loadJson;
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
