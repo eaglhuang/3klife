@@ -157,7 +157,7 @@ import { uiString } from '../kit/UiKitNodes';
 import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
-import { firstYearCurrentStages, visibleStages } from '../../core/systems/FirstYearFlow';
+import { firstYearCurrentStages, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
@@ -2298,7 +2298,8 @@ export class LobbyScene extends Component {
         const sortieInput = pgId ? session.getSortieInput(pgId) : null;
         let playerReserve = 0;
         try { playerReserve = sortieInput ? createSortieState(sortieInput).poolMax : 0; } catch { playerReserve = 0; }
-        const resolution = resolveQuickSortie(player, enemy, session.firstBattleCleared, Math.random, { playerTroops: playerReserve, enemyTroops: resolveEnemyReserve(encounter, 0) });
+        const resolution = resolveQuickSortie(player, enemy, session.firstBattleCleared, Math.random, { playerTroops: playerReserve, enemyTroops: resolveEnemyReserve(encounter, 0) },
+            firstYearStageProtection(encounter, session.isReworkSave()) !== null);
         const clock = session.gameTime;
         const kind = resolution.result === 'player-win' ? 'win' : resolution.result === 'enemy-win' ? 'lose' : 'draw';
         session.recordAutoResolveBattle({
@@ -12711,7 +12712,9 @@ export class LobbyScene extends Component {
 
         // 出征編制「邀請」答應的盟軍：開戰時才 commit 冷卻並帶進戰場（教學戰不帶，一場只一位）
         const tutorialBattle = isTutorialBattle(services().session.clearedStageIds);
-        const ally = tutorialBattle ? null : services().session.takePendingAlly();
+        // 第一年黃巾關保護不帶盟軍：不取用，邀請留到下一場
+        const ally = tutorialBattle || firstYearStageProtection(encounter, services().session.isReworkSave())
+            ? null : services().session.takePendingAlly();
         return {
             ...(ally ? { allyAid: { generalName: ally.generalName, nationName: ally.nationName, troop: ally.troop, ref: ally.ref } } : {}),
             entrySource: 'lobby',

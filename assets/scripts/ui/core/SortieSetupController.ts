@@ -147,6 +147,8 @@ export interface SortieSetupDeps {
      * 粗估勝率只比雙方主將數值，會顯示偏低的 45%，所以教學戰改顯示「穩贏」提示。未提供時一律走粗估勝率。
      */
     isTutorialBattle?: () => boolean;
+    /** 本關開打時的軍糧（劇情關街坊送糧補到下限）；未提供時照帳本 */
+    stageSortieFood?: (food: number) => number;
     /** 本場是否不發動任務戰法（博望坡）；是的話勾選列改顯示先留著，不能切換 */
     holdSceneGambit?: () => boolean;
     /**
@@ -525,7 +527,7 @@ export class SortieSetupController {
             texts.sortieSummary = t(
                 'sortie.summary',
                 String(pool + sortieGuaranteeOf(pool)),
-                String(input.food + bonus),
+                String((this._deps.stageSortieFood?.(input.food) ?? input.food) + bonus),
                 bonus > 0 ? t('sortie.summary.foodBonus', String(bonus)) : '',
                 String(input.cityTroops),
             ) + (shortage ? `\n${shortage}` : '');
