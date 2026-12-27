@@ -1,0 +1,295 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 4f5902308..3ce702727 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -10,6 +10,8 @@
+  *             + UIEventHandler (純事件轉接，無業務邏輯)
+  */
+ 
++import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
++import { showConfirmModal } from '../../ui/components/ConfirmModal';
+ import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+ import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
+ import { SKILL_PUSH_REASON } from '../shared/HeldPush';
+@@ -820,6 +822,8 @@ export class BattleUIBridge {
+       if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);
+       externalHandlers.onReplay();
+     });
++    // 再戰要等上一場寫完存檔（戰鬥接續開著時）：結算窗按鈕按下先問這裡
++    if (c.resultPopup) (c.resultPopup as { replayGate?: () => Promise<boolean> | null }).replayGate = () => this.replayGate();
+     // 阿米免費重打（PROG-2-10322）：先確認券可用、戰場載入成功，才正式用券並存檔；
+     // 用券被拒不走一般重打，載入失敗券不動，快速連點只開始一次（AmiFreeRetryRunner）
+     const amiRunner = new AmiFreeRetryRunner({
+@@ -2869,6 +2873,52 @@ export class BattleUIBridge {
+    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
+    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
+    */
++  /** 上一場入帳還沒寫完的那一筆；null＝沒有要等的 */
++  private _landing: Promise<void> | null = null;
++  /** 再戰最多等這麼久（毫秒）；要比 GameSession.battleSaveHoldMs 長 */
++  public replayWaitMs = 8000;
++
++  /**
++   * 再戰／免費重打之前呼叫：null＝不用等（照舊同步往下走）。
++   * 否則開等待窗擋住按鈕，回 true 才可清暫存重開；逾時回 false 並留說明窗，暫存不動。
++   */
++  public replayGate(): Promise<boolean> | null {
++    const landing = this._landing;
++    if (!landing || !battleResumeEnabled()) return null;
++    const close = this._openReplayNotice('waiting');
++    return new Promise<boolean>((resolve) => {
++      let done = false;
++      const finish = (landed: boolean): void => {
++        if (done) return;
++        done = true;
++        clearTimeout(timer);
++        close();
++        if (!landed) this._openReplayNotice('timeout');
++        resolve(landed);
++      };
++      const timer = setTimeout(() => finish(false), this.replayWaitMs);
++      void landing.then(() => finish(true));
++    });
++  }
++
++  private _openReplayNotice(kind: 'waiting' | 'timeout'): () => void {
++    const node = this.ctx.resultPopup?.node;
++    const host = node?.parent ?? node;
++    if (!host?.isValid) return () => undefined;
++    const waiting = kind === 'waiting';
++    const key = `battle.replay-${kind}.${++this._replayNotices}`;
++    showConfirmModal(host, {
++      touch: true,
++      key,
++      title: hlTranslate('ui.save', '儲存'),
++      body: waiting ? hlTranslate('ui.battle_resume.saving', '正在記下上一場戰果，請稍候…') : hlTranslate('ui.battle_resume.failed', '剛才沒有成功，請再試一次。'),
++      buttons: waiting ? [] : [{ label: hlTranslate('ui.close', '關閉'), primary: true }],
++    });
++    // 轉向會重建同名視窗，收的時候依名字找
++    return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
++  }
++  private _replayNotices = 0;
++
+   /**
+    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
+    * 否則大廳會一直問要不要接回；有入帳的那條等 recordBattle 完成才清。
+@@ -2944,14 +2994,22 @@ export class BattleUIBridge {
+     const allyRef = this.ctx.ctrl?.getAllyAidRef();
+     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
+     // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
+-    if (allyRef && this.ctx.ctrl) {
++    const settleAlly = (): void => {
++      if (!allyRef || !this.ctx.ctrl) return;
+       const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
+       const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+       this.appendLog(allyAidSettleLine);
+       details.push(allyAidSettleLine);
+-    }
++    };
++    // 盟軍結算自己會存檔：戰鬥接續開著時排到入帳開始之後，併進同一次落盤（否則接回重結算會套兩次）
++    const holdAlly = battleResumeEnabled();
++    if (!holdAlly) settleAlly();
+     const recording = services().session.recordBattle([pgId], result, battleOptions);
+     onRecording();
++    const landing = recording.then(() => undefined, () => undefined);
++    this._landing = landing;
++    void landing.then(() => { if (this._landing === landing) this._landing = null; });
++    if (holdAlly) settleAlly();
+     void recording.then((settlement) => {
+       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
+       settled?.();
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 7e612c404..d881d69e9 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -1130,14 +1130,31 @@ export class ResultPopupComposite extends CompositePanel {
+         this.node.emit('back');
+     }
+ 
++    /** 戰場接的：回 null＝不用等；回 Promise＝上一場還在寫存檔，true 才往下走 */
++    public replayGate: (() => Promise<boolean> | null) | null = null;
++    private _replayWaiting = false;
++
++    private _afterReplayGate(go: () => void): void {
++        if (this._replayWaiting) return;
++        const wait = this.replayGate?.() ?? null;
++        if (!wait) { go(); return; }
++        this._replayWaiting = true;
++        void wait.then((ok) => {
++            this._replayWaiting = false;
++            if (ok && this.node?.isValid) go();
++        });
++    }
++
+     private _onClickReplay(): void {
+-        this.hide();
+-        this.node.emit('replay');
++        this._afterReplayGate(() => {
++            this.hide();
++            this.node.emit('replay');
++        });
+     }
+ 
+     /** 阿米免費重打（PROG-2-10322）：由戰場橋接層消耗免費重打券後再戰 */
+     private _onClickAmiRetry(): void {
+         // 不先關窗：橋接層確認券可用且戰場載入成功後才呼叫 done(true)；失敗就留著窗讓玩家再按
+-        this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); });
++        this._afterReplayGate(() => { this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); }); });
+     }
+ }
+diff --git a/i18n-requests/battle-replay-wait-1228c.json b/i18n-requests/battle-replay-wait-1228c.json
+new file mode 100644
+index 000000000..323855537
+--- /dev/null
++++ b/i18n-requests/battle-replay-wait-1228c.json
+@@ -0,0 +1,12 @@
++{
++  "task": "battle-replay-wait-1228c",
++  "requests": [
++    {
++      "key": "ui.battle_resume.saving",
++      "zhTW": "正在記下上一場戰果，請稍候…",
++      "screen": "battle",
++      "maxWidth": 30,
++      "note": "戰鬥接續開啟時，按再戰而上一場存檔還沒寫完的等待窗內文"
++    }
++  ]
++}
+diff --git a/tests/BattleReplayWaitsSave.test.ts b/tests/BattleReplayWaitsSave.test.ts
+new file mode 100644
+index 000000000..1c95a77b2
+--- /dev/null
++++ b/tests/BattleReplayWaitsSave.test.ts
+@@ -0,0 +1,132 @@
++// @spec-source → 戰鬥接續：再戰不等上一場存檔寫完就清暫存，寫入卡住時關頁整場遺失
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
++const { ResultPopupComposite } = require('../assets/scripts/ui/components/ResultPopupComposite');
++
++const flush = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
++const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
++
++/** 真的結算函式；recordBattle 用可手動放行的假貨 */
++async function withBridge(resumeOn: boolean, body: (t: any) => Promise<void>) {
++    services().initialize();
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    const ctx = createBattleSceneContext();
++    ctx.ctrl = ctrl;
++    ctx.pg = ctrl.state.playerGeneral;
++    ctx.resultPopup = { node: null };
++    const bridge = new BattleUIBridge(ctx, {});
++    // 視窗本身是共用確認窗（假引擎畫不出來），這裡只記開關
++    const open = new Set<string>();
++    bridge['_openReplayNotice'] = (kind: string) => { open.add(kind); return () => { open.delete(kind); }; };
++    const session = services().session as any;
++    const original = { record: session.recordBattle, ally: session.settleAllyAidFromBattle };
++    const order: string[] = [];
++    let land: () => void = () => undefined;
++    session.recordBattle = () => {
++        order.push('record');
++        return new Promise((resolve) => { land = () => resolve({ entries: [], awakenings: [], captureNotices: [], aftermathLines: [] }); });
++    };
++    session.settleAllyAidFromBattle = () => { order.push('ally'); return { relationDeltas: [] }; };
++    const modals = () => [...open].join(',');
++    setBattleResumeOverride(resumeOn);
++    try {
++        await body({ bridge, ctrl, order, modals, land: () => land() });
++    } finally {
++        setBattleResumeOverride(null);
++        session.recordBattle = original.record;
++        session.settleAllyAidFromBattle = original.ally;
++    }
++}
++
++function popup(gate: (() => Promise<boolean> | null) | null) {
++    const p = Object.create(ResultPopupComposite.prototype) as any;
++    const log: string[] = [];
++    p.replayGate = gate;
++    p.hide = () => { log.push('hide'); };
++    p.node = { isValid: true, emit: (name: string, done?: (ok: boolean) => void) => { log.push(name); done?.(true); } };
++    return { p, log };
++}
++
++export function createBattleReplayWaitsSaveSuite(): TestSuite {
++    const suite = new TestSuite('BattleReplayWaitsSave 再戰等上一場存完');
++
++    suite.test('上一場還沒存完：再戰要等，畫面有等待窗；存完才放行', async () => {
++        await withBridge(true, async (t) => {
++            t.bridge['_settleRosterBattle']('player-win');
++            const wait = t.bridge.replayGate() as Promise<boolean>;
++            assert.isTrue(wait !== null);
++            let answer: boolean | null = null;
++            void wait.then((ok) => { answer = ok; });
++            await flush();
++            assert.equals(null, answer);
++            assert.equals('waiting', t.modals());
++            t.land();
++            await flush();
++            assert.equals(true, answer);
++            assert.equals('', t.modals());
++            assert.equals(null, t.bridge.replayGate(), '存完之後不再等');
++        });
++    });
++
++    suite.test('等超過上限：回 false 並告知，不放行', async () => {
++        await withBridge(true, async (t) => {
++            t.bridge.replayWaitMs = 10;
++            t.bridge['_settleRosterBattle']('player-win');
++            const ok = await t.bridge.replayGate();
++            assert.equals(false, ok);
++            assert.equals('timeout', t.modals(), '只留說明窗');
++            assert.isTrue(t.bridge.replayGate() !== null, '還沒存完，下次照樣要等');
++            await sleep(15);
++        });
++    });
++
++    suite.test('總開關關著：不等', async () => {
++        await withBridge(false, async (t) => {
++            t.bridge['_settleRosterBattle']('player-win');
++            assert.equals(null, t.bridge.replayGate());
++            assert.equals('', t.modals());
++        });
++    });
++
++    suite.test('結算窗：等待中再按再戰或阿米重打都沒反應，放行後只送一次', async () => {
++        let open: (ok: boolean) => void = () => undefined;
++        const { p, log } = popup(() => new Promise<boolean>((r) => { open = r; }));
++        p._onClickReplay(); p._onClickReplay(); p._onClickAmiRetry();
++        assert.equals('', log.join(','), '等待中不關窗、不送事件');
++        open(true); await flush();
++        assert.equals('hide,replay', log.join(','));
++    });
++
++    suite.test('結算窗：沒放行就留著；沒有要等的照舊立刻送', async () => {
++        const blocked = popup(() => Promise.resolve(false));
++        blocked.p._onClickReplay(); await flush();
++        assert.equals('', blocked.log.join(','));
++        const ami = popup(null);
++        ami.p._onClickAmiRetry();
++        assert.equals('amiRetry,hide', ami.log.join(','));
++        const plain = popup(() => null);
++        plain.p._onClickReplay();
++        assert.equals('hide,replay', plain.log.join(','));
++    });
++
++    suite.test('盟軍結算：開關開著時排在入帳開始之後（併進同一次落盤），關著照舊', async () => {
++        for (const on of [true, false]) {
++            await withBridge(on, async (t) => {
++                t.ctrl.getAllyAidRef = () => ({ battleId: 'b', nationId: 'n', generalId: 'g', generalName: '盟將' });
++                t.ctrl.getAllyAidReport = () => ({ deployed: false, status: 'none' });
++                t.bridge['_settleRosterBattle']('player-win');
++                assert.equals(on ? 'record,ally' : 'ally,record', t.order.join(','));
++                t.land(); await flush();
++            });
++        }
++    });
++
++    return suite;
++}
