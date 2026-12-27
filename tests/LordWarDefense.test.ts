@@ -40,6 +40,33 @@ export function createLordWarDefenseSuite(): TestSuite {
         assert.equals('w4', pendingPlayerDefense([war('w5', { startSeason: 3 }), war('w4', { startSeason: 2 })], cities)!.warId);
     });
 
+    suite.test('兩家同時圍城：第一家先不理，換問第二家；都不理就不問', () => {
+        const war = (warId: string, startSeason: number): never => ({ warId, attackerId: 'wei', defenderId: 'player', cityId: 'c1', startSeason, attackerTroops: 1, officerIds: [], allies: [], rounds: [] }) as never;
+        const wars = [war('w2', 2), war('w1', 1)];
+        const cities = { c1: { ownerId: 'player' } } as never;
+        assert.equals('w1', pendingPlayerDefense(wars, cities)!.warId);
+        assert.equals('w2', pendingPlayerDefense(wars, cities, new Set(['w1']))!.warId);
+        assert.equals(null, pendingPlayerDefense(wars, cities, new Set(['w1', 'w2'])));
+    });
+
+    suite.test('兩家同時圍城：session 依略過清單給下一場，大廳接線是一組代號', () => {
+        const world = table as unknown as { worldTableOn: boolean };
+        const before = world.worldTableOn;
+        world.worldTableOn = true;
+        try {
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            const save = warSave() as { worldWars: object[] };
+            save.worldWars.push({ ...save.worldWars[0], warId: 'w2', attackerId: 'shu', startSeason: 2 });
+            (session as any)._worldSave = save;
+            assert.equals('w1', session.pendingLordDefense()!.warId);
+            assert.equals('w2', session.pendingLordDefense(new Set(['w1']))!.warId);
+        } finally { world.worldTableOn = before; }
+        const lobby = read('assets/scripts/ui/scenes/LobbyScene.ts');
+        assert.isTrue(lobby.includes('pendingLordDefense(this._lordWarSkipped)'));
+        assert.isTrue(lobby.includes('this._lordWarSkipped.add(war.warId)'));
+    });
+
     suite.test('守方保城：輸了敵軍收兵、城主不變；不帶參數照舊丟城', () => {
         const state = {
             season: 2,

@@ -2356,8 +2356,8 @@ export class LobbyScene extends Component {
     private _yearEndPrep: EncounterConfig | null = null;
     /** _yearEndPrep 是天下戰事守城戰時的戰事代號（同一套守城關卡與編制流程） */
     private _lordWarPrep: string | null = null;
-    /** 玩家這次選了「先不理」的戰事：本次大廳不再問 */
-    private _lordWarSkipped: string | null = null;
+    /** 玩家這次選了「先不理」的戰事：本次大廳不再問（其他家的照問） */
+    private readonly _lordWarSkipped = new Set<string>();
 
     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
     private _quickOffer: QuickSortieRequest | null = null;
@@ -9735,8 +9735,8 @@ export class LobbyScene extends Component {
 
     /** 有諸侯打到城下：出戰前問要不要迎戰。不理就照原本出征，戰事到期對方自己收兵。回 true 表示已開窗 */
     private _askLordDefense(): boolean {
-        const war = services().session.pendingLordDefense();
-        if (!war || war.warId === this._lordWarSkipped || this._defenseEncounters.length === 0) return false;
+        const war = services().session.pendingLordDefense(this._lordWarSkipped);
+        if (!war || this._defenseEncounters.length === 0) return false;
         const i18n = services().i18n;
         showConfirmModal(this.node, {
             key: 'lordwar.defense',
@@ -9744,7 +9744,7 @@ export class LobbyScene extends Component {
             body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
             buttons: [
                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
-                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; this._chooseSortieMode(); } },
+                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped.add(war.warId); this._chooseSortieMode(); } },
             ],
         });
         return true;

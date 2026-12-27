@@ -6547,8 +6547,8 @@ export class GameSession implements AcademyRecordPort {
         return out.events;
     }
 
-    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主 */
-    public pendingLordDefense(): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
+    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主。skipped＝玩家先不理的戰事代號 */
+    public pendingLordDefense(skipped?: ReadonlySet<string>): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
         if (!worldTableOn()) return null;
         // 真機驗收入口（只有預覽模式有效）：?worldTableOn=1&qaLordWar=1
         if (/[?&]qaLordWar=1(&|$)/.test(previewSearch())) {
@@ -6557,7 +6557,7 @@ export class GameSession implements AcademyRecordPort {
             if (seeded !== this._worldSave) this.beginHomeWar('wei'); // 新塞的戰事等同宣戰
             this._worldSave = seeded;
         }
-        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {});
+        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, skipped);
         if (!war) return null;
         const def = nationDef(war.attackerId);
         const generalId = this._rivalRulerIds[war.attackerId] ?? def?.leaderId;

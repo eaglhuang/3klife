@@ -278,6 +278,9 @@ const usesTarget = (entry: WorldEventCatalogEntry): boolean => entry.involvesPla
     || entry.effects.some((e) => e.role === 'target')
     || entry.playerChoices.some((c) => c.effects.some((e) => e.role === 'target'));
 
+/** 第 2 年春、夏（season 4、5） */
+const NEWCOMER_BUFFER_SEASONS: readonly number[] = [4, 5];
+
 /** 抽出本季事件（不改輸入；效果由 applyWorldEffects 套用） */
 export function directWorldStage(input: WorldStageInput): WorldStageResult {
     const data = input.data ?? loadWorldStageData();
@@ -297,9 +300,13 @@ export function directWorldStage(input: WorldStageInput): WorldStageResult {
     const events: WorldEventInput[] = [];
     const usedThisSeason = new Set<string>();
 
-    /** 本季未用過、且不在冷卻中 */
+    /** 新手緩衝（第 2 年春、夏）：不抽「玩家還沒選就扣交情」的事件（下戰書、問罪、邊境挑釁、行刺） */
+    const buffered = NEWCOMER_BUFFER_SEASONS.includes(season);
+    const costsRelationUnasked = (entry: WorldEventCatalogEntry): boolean => entry.involvesPlayer
+        && entry.effects.some((e) => e.role === 'actor' && e.stat === 'relation' && e.delta < 0);
+    /** 本季未用過、且不在冷卻中（緩衝期另排除自動扣交情的事件） */
     const freeToUse = (entry: WorldEventCatalogEntry): boolean => {
-        if (usedThisSeason.has(entry.id)) return false;
+        if (usedThisSeason.has(entry.id) || (buffered && costsRelationUnasked(entry))) return false;
         const last = entryLast[entry.id];
         return last === undefined || season - last > tuning.defaultCooldownSeasons;
     };
