@@ -1,0 +1,410 @@
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index b37cb12e2..a65784714 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -623,6 +623,8 @@ export class TurnFlowManager {
+ 
+     if (c.ctrl?.isWaitingDuelPlacement) {
+       if (cell.depth < 0 || cell.depth >= GAME_CONFIG.GRID_DEPTH) return;
++      // 主將這條路自己出提示：先收掉拖曳，免得放手後又跳「只能放在底線」
++      c.deployRuntime?.cancelDrag?.();
+       // Q4=A（使用者 11/22 裁決）：主將只能從出兵口（depth 0）衝出，不可直接空降到前排
+       if (!isGeneralSortieDepth(cell.depth)) { c.deployRuntime?.showToast(battleTr('battle.toast.sortie_only_gate', '主將只能從出兵口出陣'), 1.2); return; }
+       const stateCell = c.ctrl.state.getCell(cell.lane, cell.depth);
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index 6ed597552..43b71de94 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -8,6 +8,7 @@
+  *
+  * Unity 對照：等同 MonoBehaviour 完整搬進 CompositePanel 容器，spec 已覆蓋全部 UI 節點。
+  */
++import { battleTr } from '../../core/managers/BattleTr';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import {
+   deployHowToFix,
+@@ -19,21 +20,7 @@ import {
+   foodShortMessage,
+   resourceSnapshot,
+ } from '../../core/systems/SortieDeployScripts';
+-import {
+-  _decorator,
+-  Color,
+-  EventMouse,
+-  EventTouch,
+-  Graphics,
+-  input,
+-  Input,
+-  Label,
+-  Node,
+-  UIOpacity,
+-  UITransform,
+-  Vec3,
+-  Widget,
+-} from 'cc';
++import { _decorator, Color, EventMouse, EventTouch, Graphics, input, Input, Label, Node, UIOpacity, UITransform, Vec3, Widget, Tween, tween } from 'cc';
+ import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
+ import {
+   checkDeploy,
+@@ -85,6 +72,9 @@ export enum DeployDragState {
+   Cancelled,
+ }
+ 
++/** 放錯格時殘影彈回的秒數 */
++const DEPLOY_BOUNCE_SEC = 0.22;
++
+ @ccclass('DeployComposite')
+ export class DeployComposite extends CompositePanel implements IDeployRuntimeLike {
+   private ctrl: IDeployController | null = null;
+@@ -113,6 +103,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+ 
+   private _dragState: DeployDragState = DeployDragState.Idle;
+   private ghostNode: Node | null = null;
++  private _dragOrigin: Vec3 | null = null;
+   /** 本次拖曳的來源卡片；移動事件只會送到它身上 */
+   private dragSource: Node | null = null;
+   private dragDropCallback: ((screenX: number, screenY: number) => void) | null = null;
+@@ -440,7 +431,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     this.unsubHandoverClaim?.();
+     this.unsubHandoverClaim = null;
+     this.deferredBanner = null;
+-    if (this.ghostNode?.isValid) this.ghostNode.destroy();
++    if (this.ghostNode?.isValid) { Tween.stopAllByTarget(this.ghostNode); this.ghostNode.destroy(); }
+     this.ghostNode = null;
+     input.off(Input.EventType.TOUCH_MOVE, this.onGlobalTouchMove, this);
+     input.off(Input.EventType.TOUCH_END, this.onGlobalTouchEnd, this);
+@@ -561,8 +552,10 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+       : this.selectedUnitName || this.toTroopDisplayName(type);
+     this.ghostNode.setSiblingIndex(canvas.children.length - 1);
+     this.ghostNode.active = true;
++    Tween.stopAllByTarget(this.ghostNode);
+ 
+     this.moveGhostToTouch(ev);
++    this._dragOrigin = this.ghostNode.position.clone();
+     this._watchDragSourceRelease(ev);
+   }
+ 
+@@ -609,6 +602,15 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     this.ghostNode.setPosition(new Vec3(loc.x - canvasTf.width * 0.5, y, 0));
+   }
+ 
++  /** 放到不能放的格：殘影彈回起手處再收起（只是回饋，不改能放的規則） */
++  private _bounceGhostBack(): void {
++    const ghost = this.ghostNode;
++    const origin = this._dragOrigin;
++    if (!ghost?.isValid || !origin) return;
++    ghost.active = true;
++    tween(ghost).to(DEPLOY_BOUNCE_SEC, { position: origin }, { easing: 'backOut' }).call(() => { ghost.active = false; }).start();
++  }
++
+   /** 畫面轉向時取消手上的兵卡，不部署 */
+   public cancelDrag(): void { this.endDrag(); }
+ 
+@@ -672,8 +674,9 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+         x: screenX,
+         y: screenY,
+       });
+-      this.showToast('請拖曳到最前排（第一列）部署');
++      this.showToast(battleTr('battle.toast.deploy_back_row_only', '只能放在底線'));
+       this.endDrag();
++      this._bounceGhostBack();
+     }
+   }
+ 
+diff --git a/assets/scripts/ui/components/mind/SeasonDigestView.ts b/assets/scripts/ui/components/mind/SeasonDigestView.ts
+index d52e0f32d..b795d6ff3 100644
+--- a/assets/scripts/ui/components/mind/SeasonDigestView.ts
++++ b/assets/scripts/ui/components/mind/SeasonDigestView.ts
+@@ -22,7 +22,12 @@ export const SEASON_DIGEST_TEXTS = Object.freeze({
+     unread: { key: 'ui.season_digest.unread', fallback: '新' },
+     mailboxTitle: { key: 'ui.season_digest.mailbox_title', fallback: '季報信箱' },
+     mailboxEntry: { key: 'ui.season_digest.mailbox_entry', fallback: '季報信箱' },
+-    toast: { key: 'ui.season_digest.toast', fallback: '任務回報先收進右下角「季報信箱」了，不急著看，報表不會跑。' },
++});
++
++/** 收進信箱時的一句提示（走 i18n-requests/first-10min-fix-1228b.json；缺譯時退回中文原文） */
++export const SEASON_DIGEST_TOASTS = Object.freeze({
++    report: { key: 'ui.season_digest.toast_report', fallback: '本季戰報收在「季報信箱」了，不急著看。' },
++    withMission: { key: 'ui.season_digest.toast_report_mission', fallback: '本季戰報和任務回報收在「季報信箱」了，不急著看。' },
+ });
+ 
+ /** 翻譯管理員補入四語系前的新文案（走 i18n-requests/post-battle-quiet-gate-1216.json；缺譯時退回中文原文） */
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 2a8fb2d59..695015865 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -119,6 +119,7 @@ export class LobbyOpeningPanels {
+             ready: () => (this._ports.lobbyReady?.() ?? true) && this._letterPage === null
+                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
+             state: () => this._ports.session().onboarding,
++            firstYear: () => this._ports.session().isReworkSave?.() === true,
+             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
+             // 缺鍵回傳原鍵，OnboardingFlowController 會改用繁中後備
+             t: key => {
+diff --git a/assets/scripts/ui/core/OnboardingFlowController.ts b/assets/scripts/ui/core/OnboardingFlowController.ts
+index 81e47ed2f..9beaeb7d9 100644
+--- a/assets/scripts/ui/core/OnboardingFlowController.ts
++++ b/assets/scripts/ui/core/OnboardingFlowController.ts
+@@ -15,6 +15,8 @@ import type { FlowViewState } from './NurtureFlowViewApplier';
+ 
+ export interface OnboardingDeps {
+     /** 開場先完成宿命選將；未提供時維持既有存檔的顯示行為。 */
++    /** 是否第一年模式的存檔（未注入視為一般模式） */
++    firstYear?: () => boolean;
+     ready?: () => boolean;
+     /** 目前引導進度（存檔內容） */
+     state: () => OnboardingState;
+@@ -24,6 +26,14 @@ export interface OnboardingDeps {
+     t?: (key: string) => string;
+ }
+ 
++/**
++ * 唯一那張引導卡用哪一段（分支點）。一般模式：出征，開場後第一件要做的事。
++ * 第一年模式春夏沒有關卡可打，不可叫玩家按出征：先維持原本的最後一段，專屬引導在 first-year-spring-1228b 做。
++ */
++export function onboardingCardStep(firstYear: boolean): number {
++    return firstYear ? ONBOARDING_SEGMENTS.length - 1 : ONBOARDING_SEGMENTS.findIndex((segment) => segment.id === 'growth');
++}
++
+ /** label／text 為繁中後備；畫面實際文字走 labelKey／textKey（ui.onboarding.*，四語系）。 */
+ export const ONBOARDING_ACTIONS = {
+     fate: {
+@@ -79,7 +89,7 @@ export class OnboardingFlowController {
+     /** 扁平 view：key 與 onboarding-tutorial-main.json 的節點 id 一一對應 */
+     public getFlowView(): FlowViewState {
+         const open = currentOnboardingSegment(this._deps.state()) !== null;
+-        const segment = open ? ONBOARDING_SEGMENTS[ONBOARDING_SEGMENTS.length - 1] : null;
++        const segment = open ? ONBOARDING_SEGMENTS[onboardingCardStep(this._deps.firstYear?.() === true)] : null;
+         const action = segment ? ONBOARDING_ACTIONS[segment.id] : null;
+         return {
+             texts: {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c0a8d315f..9b2054fc0 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -40,7 +40,7 @@ import { dressOnboardingCard, moveOnboardingCardClear } from '../core/Onboarding
+ import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
+ import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
+ import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
+-import { ONBOARDING_SEGMENTS } from '../../core/systems/OnboardingTutorial';
++import { onboardingCardStep } from '../core/OnboardingFlowController';
+ import { SortieHintController } from '../core/SortieHintController';
+ import { SortieHintPulseView } from '../core/SortieHintPulseView';
+ import { findUcufNode } from '../core/UcufNodeLookup';
+@@ -4500,8 +4500,8 @@ export class LobbyScene extends Component {
+     private _focusTutorialTarget(): void {
+         const host = this._openingPanels?.onboardingHost;
+         if (!host?.node.isValid || !host.node.active) return;
+-        // 教學只出一張卡（最後一段的文字），框也指最後一段的入口
+-        const actionId = onboardingActionIdAt(ONBOARDING_SEGMENTS.length - 1);
++        // 教學只出一張卡，框指同一段的入口（一般模式＝出征）
++        const actionId = onboardingActionIdAt(onboardingCardStep(services().session.isReworkSave()));
+         const hall = this._lobbyHallHost?.node ?? null;
+         const targets = actionId ? resolveTutorialTargets(actionId, {
+             hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 238d2e527..f9c02643a 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -3,7 +3,8 @@
+  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
+  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+  */
+-import { assetManager, AudioClip, Label, Node, tween } from 'cc';
++import { assetManager, AudioClip, Label, Node, Tween, tween, Vec3 } from 'cc';
++import { findUcufNode } from '../../core/UcufNodeLookup';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
+ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
+@@ -157,10 +158,35 @@ export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
+     if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
+ }
+ 
+-/** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
++/** 直拿、橫拿的推進鈕位置不同：不寫方位，讓那顆鈕亮幾秒 */
++const SEASON_HINT_SEC = 4;
++const SEASON_PULSE_HALF_SEC = 0.4;
++const seasonHintTimer = {};
++let pulsing: Node | null = null;
++
++/** 按鈕本身放大縮小：它帶橫向 Layout，多掛一層光暈子節點會把字擠開 */
++function pointAtAdvanceButton(ctx: LobbySeasonPanelsContext): void {
++    const stop = (): void => {
++        Tween.stopAllByTarget(seasonHintTimer);
++        if (!pulsing?.isValid) return;
++        Tween.stopAllByTarget(pulsing);
++        pulsing.setScale(1, 1, 1);
++    };
++    stop();
++    pulsing = findUcufNode(ctx.node, 'lobby-hall-screen.back') as Node | null;
++    if (!pulsing) return;
++    const grow = tween<Node>().to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1.1, 1.1, 1) }).to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1, 1, 1) });
++    tween(pulsing).repeatForever(grow).start();
++    tween(seasonHintTimer).delay(SEASON_HINT_SEC).call(stop).start();
++}
++
++/** 小卡項目點擊：推進一季只指出按鈕（不替玩家代按）；其餘跳到對應大廳功能 */
+ export function onTodayThreeItem(ctx: LobbySeasonPanelsContext, target: string): void {
+     if (target === 'season') {
+-        ctx.showToast(ctx.panelT('todayThree.hint.season'));
++        const key = 'todayThree.hint.season_here';
++        const text = ctx.panelT(key);
++        ctx.showToast(text === key ? '點亮起來的「推進一季」就能到下一季。' : text);
++        pointAtAdvanceButton(ctx);
+         return;
+     }
+     const action = target as LobbyActionId;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index 102afcb66..f5ed6229a 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -20,7 +20,7 @@ import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../../co
+ import { chronicleCardHeightFor } from '../../core/SeasonChronicleLayout';
+ import { peekOrientation } from '../../core/OrientationManager';
+ import { SeasonPassController } from '../../core/SeasonPassController';
+-import { digestText, SEASON_DIGEST_TEXTS } from '../../components/mind/SeasonDigestView';
++import { digestText, SEASON_DIGEST_TOASTS } from '../../components/mind/SeasonDigestView';
+ import type { MindRequestPanel } from '../../components/mind/MindRequestPanel';
+ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { seasonClockOf, seasonText } from './LobbySceneHelpers';
+@@ -183,7 +183,7 @@ export function fileSeasonDigest(ctx: LobbySeasonPopupsContext, missionReport: {
+     if (session.fileSeasonDigest(notes) === 0) return;
+     void session.save().catch(() => undefined);
+     ctx.mindPanel?.refresh();
+-    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), SEASON_DIGEST_TEXTS.toast), duration: 4 });
++    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), (missionReport?.settled ? SEASON_DIGEST_TOASTS.withMission : SEASON_DIGEST_TOASTS.report)), duration: 4 });
+ }
+ 
+ /** 季度通行證面板（ECO-13 Mock，PROG-2-2197） */
+diff --git a/i18n-requests/first-10min-fix-1228b.json b/i18n-requests/first-10min-fix-1228b.json
+new file mode 100644
+index 000000000..18361a2ca
+--- /dev/null
++++ b/i18n-requests/first-10min-fix-1228b.json
+@@ -0,0 +1,33 @@
++{
++  "task": "1228-b 前 10 分鐘走查修正",
++  "requests": [
++    {
++      "key": "battle.toast.deploy_back_row_only",
++      "zhTW": "只能放在底線",
++      "screen": "戰場提示",
++      "maxWidth": 12,
++      "note": "兵卡放到不能放的格"
++    },
++    {
++      "key": "todayThree.hint.season_here",
++      "zhTW": "點亮起來的「推進一季」就能到下一季。",
++      "screen": "大廳提示",
++      "maxWidth": 24,
++      "note": "取代寫死方位的 todayThree.hint.season；該鈕會發亮"
++    },
++    {
++      "key": "ui.season_digest.toast_report",
++      "zhTW": "本季戰報收在「季報信箱」了，不急著看。",
++      "screen": "大廳提示",
++      "maxWidth": 26,
++      "note": "換季後收信提示（沒有任務結算）"
++    },
++    {
++      "key": "ui.season_digest.toast_report_mission",
++      "zhTW": "本季戰報和任務回報收在「季報信箱」了，不急著看。",
++      "screen": "大廳提示",
++      "maxWidth": 30,
++      "note": "換季後收信提示（有任務結算）"
++    }
++  ]
++}
+diff --git a/tests/FirstTenMinutesFix.test.ts b/tests/FirstTenMinutesFix.test.ts
+new file mode 100644
+index 000000000..349763a28
+--- /dev/null
++++ b/tests/FirstTenMinutesFix.test.ts
+@@ -0,0 +1,49 @@
++// @spec-source → docs/reports/first-10min-1228b.md ①②④⑧
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { onboardingCardStep } from '../assets/scripts/ui/core/OnboardingFlowController';
++import { onboardingActionIdAt } from '../assets/scripts/ui/core/OnboardingTargetResolver';
++import { SEASON_DIGEST_TOASTS } from '../assets/scripts/ui/components/mind/SeasonDigestView';
++
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++
++export function createFirstTenMinutesFixSuite(): TestSuite {
++    const suite = new TestSuite('FirstTenMinutesFix（前 10 分鐘走查修正）');
++
++    suite.test('① 一般模式引導卡與紅框指向出征；第一年模式不叫玩家出征', () => {
++        assert.equals('growth', onboardingActionIdAt(onboardingCardStep(false)));
++        assert.equals('legacy', onboardingActionIdAt(onboardingCardStep(true)));
++        assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'onboardingActionIdAt(onboardingCardStep(services().session.isReworkSave()))');
++        assert.contains(read('assets/scripts/ui/core/LobbyOpeningPanels.ts'), 'isReworkSave?.() === true');
++    });
++
++    suite.test('② 放錯格：提示走翻譯並彈回；能放的規則沒動', () => {
++        const src = read('assets/scripts/ui/components/DeployComposite.ts');
++        const at = src.indexOf("battleTr('battle.toast.deploy_back_row_only', '只能放在底線')");
++        assert.isTrue(at > 0 && src.slice(at, at + 160).includes('this._bounceGhostBack();'));
++        const flow = read('assets/scripts/battle/views/TurnFlowManager.ts');
++        assert.contains(flow, 'if (cell.depth === 0) {');
++        assert.contains(flow, 'c.deployRuntime?.cancelDrag?.();');
++    });
++
++    suite.test('④ 推進一季的提示不寫方位，改讓那顆鈕發亮', () => {
++        const src = read('assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts');
++        assert.contains(src, "'lobby-hall-screen.back'");
++        assert.contains(src, 'pointAtAdvanceButton(ctx);');
++        assert.isFalse(src.includes("panelT('todayThree.hint.season')"));
++    });
++
++    suite.test('⑧ 收信提示講戰報；有任務結算才提任務回報', () => {
++        assert.isFalse(SEASON_DIGEST_TOASTS.report.fallback.includes('任務'));
++        assert.contains(SEASON_DIGEST_TOASTS.withMission.fallback, '任務回報');
++        assert.contains(read('assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts'), 'missionReport?.settled ? SEASON_DIGEST_TOASTS.withMission : SEASON_DIGEST_TOASTS.report');
++    });
++
++    suite.test('四個新翻譯鍵都有申請', () => {
++        const keys = (JSON.parse(read('i18n-requests/first-10min-fix-1228b.json')).requests as { key: string }[]).map((r) => r.key);
++        for (const k of ['battle.toast.deploy_back_row_only', 'todayThree.hint.season_here', SEASON_DIGEST_TOASTS.report.key, SEASON_DIGEST_TOASTS.withMission.key]) assert.isTrue(keys.indexOf(k) >= 0, k);
++    });
++
++    return suite;
++}
+diff --git a/tests/OnboardingFlow.test.ts b/tests/OnboardingFlow.test.ts
+index 91aad9c87..e38c1a9c6 100644
+--- a/tests/OnboardingFlow.test.ts
++++ b/tests/OnboardingFlow.test.ts
+@@ -65,12 +65,13 @@ export function createOnboardingFlowSuite(): TestSuite {
+         assert.isFalse(controller.shouldShow());
+     });
+ 
+-    suite.test('首次進入只出一張卡（最後一段），鈕是知道了、不顯示進度', async () => {
++    suite.test('首次進入只出一張卡（出征那段），鈕是知道了、不顯示進度', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         const controller = makeController(session);
+         assert.isTrue(controller.shouldShow());
+         const view = controller.getFlowView();
+-        assert.equals(ONBOARDING_SEGMENTS[2].text, view.texts.tutorialText);
++        assert.equals(ONBOARDING_SEGMENTS[1].text, view.texts.tutorialText);
++        assert.equals('▲ 出征', view.texts.tutorialPointer);
+         assert.equals('', view.texts.tutorialStep);
+         assert.equals('知道了', view.texts.btnNextTutorialLabel);
+         assert.isTrue(view.actives.tutorialCard);
+@@ -127,13 +128,13 @@ export function createOnboardingFlowSuite(): TestSuite {
+ 
+     suite.test('引導文字與按鈕走注入的 i18n；缺鍵時回退繁中原文', () => {
+         const base = { state: () => ({ nextIndex: 0 }), acknowledge: async () => ({ state: { nextIndex: 1 }, ok: true, completed: false }) };
+-        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.legacy.text' ? 'EN-LEGACY' : key) });
++        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.growth.text' ? 'EN-GROWTH' : key) });
+         const view = translated.getFlowView().texts;
+-        assert.equals('EN-LEGACY', view.tutorialText);
++        assert.equals('EN-GROWTH', view.tutorialText);
+         assert.equals('知道了', view.btnNextTutorialLabel);
+-        assert.equals('▲ 武將', view.tutorialPointer);
++        assert.equals('▲ 出征', view.tutorialPointer);
+         const fallback = new OnboardingFlowController(base).getFlowView().texts;
+-        assert.equals(ONBOARDING_SEGMENTS[2].text, fallback.tutorialText);
++        assert.equals(ONBOARDING_SEGMENTS[1].text, fallback.tutorialText);
+     });
+ 
+     return suite;
