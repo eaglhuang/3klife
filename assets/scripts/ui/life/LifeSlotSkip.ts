@@ -12,6 +12,9 @@ import { SLOTS_PER_DAY, SLOT_REAL_SECONDS } from '../../core/life/LifeClock';
 import type { Rect } from './LifeLayoutMetrics';
 import { ROSTER_RAIL_MAX, rosterRailLayout } from './LifeVenueRosterRail';
 import { streetTopBarH, uiUnitH } from './LifePortraitLayout';
+import { bigHeadTagPx, longStreetFeetBand, longStreetWorldWidth } from './LifeStreetStyle';
+import { unitOf } from './LifeFindButtonLayout';
+import { MAIL_ENVELOPE_PORTRAIT_U } from './LifeMailEnvelopeLayout';
 
 /** 確認跳過後的冷卻（真實秒）：連點只算一次 */
 export const SLOT_SKIP_COOLDOWN_SEC = 0.8;
@@ -170,7 +173,16 @@ export function placeSlotSkipButton(input: SkipPlaceInput): Rect | null {
     const cands: Rect[] = [];
     const above = input.above;
     if (above) {
-        for (let y = above.y + above.h + (input.aboveGap ?? gap); y < viewH / 2; y += h * 0.25) cands.push({ x: above.x + above.w - w, y, w, h });
+        // 直拿大街：右欄只用到人物名牌下緣；放不下就改放右欄左邊（原點左下）
+        const portrait = viewH > viewW;
+        const limit = portrait
+            ? viewH / 2 + longStreetFeetBand(longStreetWorldWidth(viewW, viewH), viewH, bigHeadTagPx(viewW, viewH), true).bottom - bigHeadTagPx(viewW, viewH)
+            : viewH;
+        for (let y = above.y + above.h + (input.aboveGap ?? gap); y < viewH / 2 && y + h <= limit; y += h * 0.25) cands.push({ x: above.x + above.w - w, y, w, h });
+        if (portrait) {
+            const x = above.x + above.w - MAIL_ENVELOPE_PORTRAIT_U * unitOf(viewW, viewH) - gap - w;
+            for (let y = limit - h; y > above.y; y -= h * 0.25) cands.push({ x, y, w, h });
+        }
     }
     cands.push({ x: right - w, y: bar.y - gap - h, w, h });
     cands.push({ x: (arrears ? arrears.x : bar.x) - gap - w, y: bar.y + bar.h / 2 - h / 2, w, h });

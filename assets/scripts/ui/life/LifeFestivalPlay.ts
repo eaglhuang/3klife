@@ -156,8 +156,9 @@ export interface FestivalPlayRect { x: number; y: number; w: number; h: number }
 export function festivalEntryRect(w: number, h: number, bottom: number, mail: FestivalPlayRect | null): FestivalPlayRect {
     const short = Math.min(w, h);
     const portrait = h > w;
-    const size = short * (portrait ? 0.17 : 0.18);
-    const gap = 8 * unitOf(w, h);
+    // 直拿縮到 60 CSS px、間距 6：入口鈕頂端要低於人物名牌
+    const size = short * (portrait ? 0.155 : 0.18);
+    const gap = (portrait ? 6 : 8) * unitOf(w, h);
     if (!mail) return { x: w / 2 - size * 1.1, y: bottom + size * 1.3, w: size, h: size };
     return { x: mail.x + mail.w - size, y: mail.y + mail.h + gap, w: size, h: size };
 }
