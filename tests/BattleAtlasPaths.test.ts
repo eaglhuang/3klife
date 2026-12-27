@@ -33,11 +33,11 @@ function allStrings(node: unknown, out: string[] = []): string[] {
 export function createBattleAtlasPathsSuite(): TestSuite {
     const suite = new TestSuite('戰場打包圖集路徑');
 
-    suite.test('圖集資料夾有 pac，24 張既有圖加圖示（含 .meta）', () => {
+    suite.test('圖集資料夾有 pac，31 張既有圖加徽章 11 張加圖示（含 .meta）', () => {
         assert.isTrue(fs.existsSync(path.join(ATLAS_DIR, 'battle-atlas.pac')), 'pac 缺');
         assert.isTrue(fs.existsSync(path.join(ATLAS_DIR, 'battle-atlas.pac.meta')), 'pac.meta 缺');
         const pngs = fs.readdirSync(ATLAS_DIR).filter((f) => f.endsWith('.png'));
-        assert.equals(String(24 + BATTLE_ICON_IDS.length * BATTLE_ICON_REF_ALL.length), String(pngs.length));
+        assert.equals(String(42 + BATTLE_ICON_IDS.length * BATTLE_ICON_REF_ALL.length), String(pngs.length));
         for (const f of pngs) assert.isTrue(fs.existsSync(path.join(ATLAS_DIR, f + '.meta')), f + ' 缺 .meta');
     });
 
