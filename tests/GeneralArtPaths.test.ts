@@ -91,7 +91,7 @@ export function createGeneralArtPathsSuite(): TestSuite {
             motherId: 'da-qiao',
         });
         assert.equals('sprites/generals/da_qiao_portrait', daughter.primary);
-        assert.equals('sprites/generals/peng_yang_portrait', daughter.fallbacks[0]);
+        assert.isFalse(daughter.fallbacks.some((p) => p.indexOf('peng_yang') >= 0), '女兒不借父親的臉');
 
         const son = resolveGeneralPortraitResources({
             id: 'child_peng_yang_da_qiao_2',

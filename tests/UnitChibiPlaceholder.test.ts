@@ -205,7 +205,7 @@ export function createUnitChibiPlaceholderSuite(): TestSuite {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('fs') as typeof import('fs');
     const src = fs.readFileSync(`${__dirname}/../assets/scripts/battle/views/UnitRenderer.ts`, 'utf8');
-    assert.isTrue(/STANDEE_HEIGHT_PX, view\.labelNode\.active, general\.id\);/.test(src));
+    assert.isTrue(/STANDEE_HEIGHT_PX, view\.labelNode\.active, general\.id, femaleIdOf\(general\)\);/.test(src));
   });
 
   suite.test('戰場單位程式不再引用 3D 模型，3D 單位資產已移除', () => {
