@@ -1,0 +1,313 @@
+diff --git a/assets/resources/data/stage-rematch.json b/assets/resources/data/stage-rematch.json
+new file mode 100644
+index 000000000..f959cf4a9
+--- /dev/null
++++ b/assets/resources/data/stage-rematch.json
+@@ -0,0 +1,17 @@
++{
++  "note": "舊地新戰：第 4 年冬起六關全破後，每季輪一關換敵將、兵種、天氣。era 是大約活躍年代（西元），只列成年武將。",
++  "stages": [
++    { "stageId": "encounter-001", "weathers": ["SUNNY", "RAINY", "FOG"], "enemies": [
++      { "generalId": "dong-zhuo", "era": "184–192" }, { "generalId": "yan-liang", "era": "190–200" }, { "generalId": "wen-chou", "era": "190–200" }, { "generalId": "yuan-shao", "era": "189–202" } ] },
++    { "stageId": "encounter-002", "weathers": ["SUNNY", "WINDY", "RAINY"], "enemies": [
++      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "xiahou-yuan", "era": "190–219" }, { "generalId": "li-dian", "era": "200–216" } ] },
++    { "stageId": "theme-canyon-wakou", "weathers": ["FOG", "WINDY", "RAINY"], "enemies": [
++      { "generalId": "xu-huang", "era": "196–227" }, { "generalId": "guo-huai", "era": "215–255" }, { "generalId": "wang-shuang", "era": "220–228" }, { "generalId": "deng-ai", "era": "250–264" } ] },
++    { "stageId": "theme-flood-fancheng", "weathers": ["RAINY", "FOG", "SUNNY"], "enemies": [
++      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "man-chong", "era": "200–242" }, { "generalId": "pang-de", "era": "211–219" }, { "generalId": "xu-huang", "era": "196–227" } ] },
++    { "stageId": "theme-night-ruxu", "weathers": ["FOG", "WINDY", "SUNNY"], "enemies": [
++      { "generalId": "cao-zhang", "era": "216–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "li-dian", "era": "200–216" }, { "generalId": "man-chong", "era": "200–242" } ] },
++    { "stageId": "theme-ambush-bowang", "weathers": ["SUNNY", "WINDY", "FOG"], "enemies": [
++      { "generalId": "wei-yan", "era": "211–234" }, { "generalId": "huang-zhong", "era": "208–220" }, { "generalId": "jiang-wei", "era": "228–264" }, { "generalId": "ma-chao", "era": "211–222" } ] }
++  ]
++}
+diff --git a/assets/scripts/battle/views/BattleSceneLoader.ts b/assets/scripts/battle/views/BattleSceneLoader.ts
+index 16000846f..39412ddcd 100644
+--- a/assets/scripts/battle/views/BattleSceneLoader.ts
++++ b/assets/scripts/battle/views/BattleSceneLoader.ts
+@@ -6,2 +6,3 @@
+ 
++import { buildRematchEncounter, parseRematchId, rematchBaseId, type RematchConfig } from '../../core/systems/StageRematch';
+ import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
+@@ -286,2 +287,7 @@ export async function loadEncounter(encounterId: string): Promise<EncounterConfi
+     const data = await services().resource.loadJson<{ encounters: EncounterConfig[] }>("data/encounters");
++    // 舊地新戰：id 不在表裡，取原關套上變化
++    if (parseRematchId(encounterId)) {
++      const config = await services().resource.loadJson<RematchConfig>("data/stage-rematch");
++      return buildRematchEncounter(encounterId, data.encounters, config);
++    }
+     return data.encounters.find(e => e.id === encounterId) ?? null;
+@@ -384,3 +390,3 @@ export async function loadEnemyScale(
+     const data = await services().resource.loadJson<{ encounters: EncounterChainSource[] }>("data/encounters");
+-    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), encounterId);
++    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), rematchBaseId(encounterId));
+     const base = aiDifficultyEntryOf(table, difficulty);
+diff --git a/assets/scripts/core/systems/StageRematch.ts b/assets/scripts/core/systems/StageRematch.ts
+new file mode 100644
+index 000000000..1041e4a86
+--- /dev/null
++++ b/assets/scripts/core/systems/StageRematch.ts
+@@ -0,0 +1,108 @@
++/**
++ * 舊地新戰：第 4 年冬起六關全破後，每季從六關輪一關，換敵將、兵種、天氣當新的一仗。
++ * 純函式。關卡 id `rematch~<季數>~<原關id>~<敵將id>` 本身就決定全部變化，重試、接續讀到的都一樣。
++ * 打過＝現有通關紀錄裡有這個 id，不加存檔欄位。
++ */
++
++export interface RematchStageConfig {
++    stageId: string;
++    weathers: string[];
++    enemies: { generalId: string; era: string }[];
++}
++
++export interface RematchConfig {
++    stages: RematchStageConfig[];
++}
++
++/** 主翻譯檔還沒併入時用的繁中關名 */
++export const REMATCH_PENDING_TEXT: Readonly<Record<string, string>> = {
++    'stage.rematch.name': '舊地新戰・{0}',
++};
++
++const PREFIX = 'rematch~';
++
++type Deploy = { type: string; lane: number };
++
++/** 兵種輪替：槽位與人數照原關，只換兵種 */
++const TROOP_SETS: readonly (readonly string[])[] = [
++    ['cavalry', 'infantry', 'archer'],
++    ['pikeman', 'shield', 'archer'],
++    ['shield', 'cavalry', 'infantry'],
++    ['archer', 'pikeman', 'cavalry'],
++    ['infantry', 'archer', 'shield'],
++];
++
++export interface RematchBase {
++    id: string;
++    name: string;
++    nameKey?: string;
++    chainId?: string;
++    order?: number;
++    enemyGeneralId: string;
++    enemyInitialDeployment?: readonly Deploy[];
++    weather?: unknown;
++    weatherSchedule?: unknown;
++    captiveGeneralIds?: readonly string[];
++}
++
++export function parseRematchId(id: string): { season: number; baseId: string; enemyGeneralId: string } | null {
++    if (!id.startsWith(PREFIX)) return null;
++    const [season, baseId, enemyGeneralId] = id.slice(PREFIX.length).split('~');
++    const n = Number(season);
++    return Number.isInteger(n) && n >= 0 && baseId && enemyGeneralId ? { season: n, baseId, enemyGeneralId } : null;
++}
++
++/** 非 rematch id 原樣回傳 */
++export function rematchBaseId(id: string): string {
++    return parseRematchId(id)?.baseId ?? id;
++}
++
++/** 用 id 從原關套出這一仗；不是 rematch id 或原關不存在回 null */
++export function buildRematchEncounter<T extends RematchBase>(id: string, encounters: readonly T[], config: RematchConfig, name?: string): T | null {
++    const parsed = parseRematchId(id);
++    if (!parsed) return null;
++    const base = encounters.find((e) => e.id === parsed.baseId);
++    const stage = config.stages.find((s) => s.stageId === parsed.baseId);
++    if (!base || !stage) return null;
++    const troops = TROOP_SETS[parsed.season % TROOP_SETS.length];
++    const out: T = {
++        ...base,
++        id,
++        name: name ?? REMATCH_PENDING_TEXT['stage.rematch.name'].replace('{0}', base.name),
++        enemyGeneralId: parsed.enemyGeneralId,
++        enemyInitialDeployment: (base.enemyInitialDeployment ?? []).map((d, i) => ({ ...d, type: troops[i % troops.length] })),
++        weather: stage.weathers[Math.floor(parsed.season / 6) % stage.weathers.length],
++    };
++    // 不進連環破、不抓原關的俘虜、不沿用原關的語系關名與逐回合天氣
++    delete out.chainId;
++    delete out.order;
++    delete out.nameKey;
++    delete out.weatherSchedule;
++    delete out.captiveGeneralIds;
++    return out;
++}
++
++/**
++ * 這一季的舊地新戰 id；不該出現回 null。
++ * 條件：第 4 年冬（含）以後、六關全破、本季還沒打贏、敵將池有人可上。
++ */
++export function rematchIdFor(input: {
++    config: RematchConfig;
++    year: number;
++    season: number;
++    totalSeasons: number;
++    cleared: ReadonlySet<string>;
++    /** 已入冊（含已死）與在押的武將 id */
++    unavailable: ReadonlySet<string>;
++}): string | null {
++    const { config, year, season, totalSeasons, cleared, unavailable } = input;
++    if (year < 4 || (year === 4 && season < 4)) return null;
++    if (!config.stages.length || !config.stages.every((s) => cleared.has(s.stageId))) return null;
++    const won = `${PREFIX}${totalSeasons}~`;
++    for (const id of cleared) if (id.startsWith(won)) return null;
++    const stage = config.stages[totalSeasons % config.stages.length];
++    const pool = stage.enemies.filter((e) => !unavailable.has(e.generalId));
++    if (!pool.length) return null;
++    const enemy = pool[Math.floor(totalSeasons / config.stages.length) % pool.length];
++    return `${won}${stage.stageId}~${enemy.generalId}`;
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3a99e5e7d..69af88120 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,2 +1,3 @@
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
++import { buildRematchEncounter, parseRematchId, rematchBaseId, rematchIdFor, type RematchConfig } from '../../core/systems/StageRematch';
+ import { outingCandidates } from '../../core/outing/OutingCandidates';
+@@ -648,2 +649,4 @@ export class LobbyScene extends Component {
+     private _lobbyEncounters: EncounterConfig[] = [];
++    /** 舊地新戰敵將池；讀不到就沒有這一仗 */
++    private _rematchConfig: RematchConfig | null = null;
+     /** 大廳開戰清單（含戰前編制、快速出戰）：每次讀都依目前存檔濾掉第一年劇情關 */
+@@ -1421,3 +1424,3 @@ export class LobbyScene extends Component {
+                 services().resource.loadJson<unknown>(path, { tags: ['LobbyScene'] }).then((raw) => ({ raw }), (error: unknown) => ({ error }));
+-            const [encounterEnvelope, defenseData, newsData, gazetteData, scheduleData] = await Promise.all([
++            const [encounterEnvelope, defenseData, newsData, gazetteData, scheduleData, rematchData] = await Promise.all([
+                 services().resource.loadJson<{ encounters: EncounterConfig[] }>('data/encounters', { tags: ['LobbyScene'] }),
+@@ -1427,3 +1430,5 @@ export class LobbyScene extends Component {
+                 optional('data/stage-season-schedule'),
++                optional('data/stage-rematch'),
+             ]);
++            this._rematchConfig = (rematchData.raw as RematchConfig | undefined) ?? null;
+             const allEncounters = encounterEnvelope.encounters ?? [];
+@@ -5049,3 +5054,3 @@ export class LobbyScene extends Component {
+             get generals() { return scene._generals; },
+-            get encounters() { return scene._encounters; },
++            get encounters() { const c = scene._currentEncounter(); return c && parseRematchId(c.id) ? [...scene._encounters, c] : scene._encounters; },
+             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
+@@ -13025,3 +13030,3 @@ export class LobbyScene extends Component {
+             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
+-        const current = pending ?? stages[0];
++        const current = pending ?? this._rematchEncounter(cleared) ?? stages[0];
+         services().session.setStoryStage(current);
+@@ -13030,2 +13035,23 @@ export class LobbyScene extends Component {
+ 
++    /** 本季的舊地新戰；不該出現時回傳 undefined */
++    private _rematchEncounter(cleared: ReadonlySet<string>): EncounterConfig | undefined {
++        if (!this._rematchConfig) return undefined;
++        const session = services().session;
++        const time = session.gameTime;
++        const id = rematchIdFor({
++            config: this._rematchConfig,
++            year: time.currentYear,
++            season: time.currentSeason,
++            totalSeasons: time.totalSeasonsElapsed,
++            cleared,
++            unavailable: new Set([...session.roster.flatMap((g) => [g.id, g.templateId ?? g.id]), ...session.heldPrisonerIds()]),
++        });
++        if (!id) return undefined;
++        const base = this._encounters.find((e) => e.id === rematchBaseId(id));
++        if (!base) return undefined;
++        const translated = services().i18n.t('stage.rematch.name', base.name);
++        const name = translated === 'stage.rematch.name' ? undefined : translated;
++        return buildRematchEncounter(id, this._encounters, this._rematchConfig, name) ?? undefined;
++    }
++
+     /** 下一關被季節鎖住時的提示（PROG-2-9421）；沒有被季節鎖住的下一關時回傳 null */
+diff --git a/i18n-requests/stage-rematch-1229.json b/i18n-requests/stage-rematch-1229.json
+new file mode 100644
+index 000000000..1a8579782
+--- /dev/null
++++ b/i18n-requests/stage-rematch-1229.json
+@@ -0,0 +1,6 @@
++{
++  "task": "stage-rematch-1229",
++  "requests": [
++    { "key": "stage.rematch.name", "zhTW": "舊地新戰・{0}", "screen": "lobby", "maxWidth": 24, "note": "{0} 是原關名" }
++  ]
++}
+diff --git a/i18n-requests/stage-rematch-1229.translations.json b/i18n-requests/stage-rematch-1229.translations.json
+new file mode 100644
+index 000000000..293109f08
+--- /dev/null
++++ b/i18n-requests/stage-rematch-1229.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "stage-rematch-1229",
++  "note": "六關開場句尚未寫，先沿用現有畫面字",
++  "translations": {
++    "zh-CN": { "stage.rematch.name": "旧地新战・{0}" },
++    "en": { "stage.rematch.name": "Return to {0}" },
++    "ja": { "stage.rematch.name": "再戦・{0}" }
++  }
++}
+diff --git a/tests/StageRematch.test.ts b/tests/StageRematch.test.ts
+new file mode 100644
+index 000000000..b4e461a75
+--- /dev/null
++++ b/tests/StageRematch.test.ts
+@@ -0,0 +1,64 @@
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { buildRematchEncounter, parseRematchId, rematchBaseId, rematchIdFor, type RematchBase, type RematchConfig } from '../assets/scripts/core/systems/StageRematch';
++import { buildStageChainNodes, stageChapterOf } from '../assets/scripts/core/systems/StageChainNodes';
++
++const load = <T>(name: string): T => JSON.parse(readFileSync(join(__dirname, `../assets/resources/data/${name}.json`), 'utf8')) as T;
++
++export function createStageRematchSuite(): TestSuite {
++    const suite = new TestSuite('StageRematch');
++    const config = load<RematchConfig>('stage-rematch');
++    const encounters = load<{ encounters: RematchBase[] }>('encounters').encounters;
++    const six = load<{ stageOrder: string[] }>('stage-season-schedule').stageOrder;
++    const generals = load<{ id: string; age?: number }[] | { generals: { id: string; age?: number }[] }>('generals');
++    const byId = new Map((Array.isArray(generals) ? generals : generals.generals).map((g) => [g.id, g]));
++    const at = (year: number, season: number, cleared: Set<string>, unavailable = new Set<string>()) =>
++        rematchIdFor({ config, year, season, totalSeasons: (year - 1) * 4 + season - 1, cleared, unavailable });
++
++    suite.test('敵將池：六關齊、每位在武將表且成年', () => {
++        assert.equals(six.join(), config.stages.map((s) => s.stageId).join());
++        for (const stage of config.stages) for (const enemy of stage.enemies) {
++            assert.isTrue((byId.get(enemy.generalId)?.age ?? 0) >= 18, enemy.generalId);
++        }
++    });
++
++    suite.test('第 4 年冬起、六關全破才出現；第 5～10 年每季都有、相鄰兩季不同關', () => {
++        const cleared = new Set(six);
++        assert.equals(null, at(4, 3, cleared));
++        assert.isTrue(at(4, 4, cleared) !== null);
++        assert.equals(null, at(5, 1, new Set(six.slice(1))));
++        let previous = '';
++        for (let year = 5; year <= 10; year++) for (let season = 1; season <= 4; season++) {
++            const id = at(year, season, cleared)!;
++            assert.isTrue(!!id, `${year}-${season}`);
++            assert.isTrue(rematchBaseId(id) !== previous, id);
++            previous = rematchBaseId(id);
++        }
++    });
++
++    suite.test('打贏當季不再出現、下一季照出；已入冊或在押的敵將不上場', () => {
++        const id = at(5, 1, new Set(six))!;
++        const won = new Set([...six, id]);
++        assert.equals(null, at(5, 1, won));
++        assert.isTrue(at(5, 2, won) !== null);
++        const enemy = parseRematchId(id)!.enemyGeneralId;
++        const other = at(5, 1, new Set(six), new Set([enemy]))!;
++        assert.isTrue(parseRematchId(other)!.enemyGeneralId !== enemy);
++    });
++
++    suite.test('同一 id 套出的結果固定，不帶連環破與俘虜，不算章節', () => {
++        const id = at(6, 2, new Set(six))!;
++        const one = buildRematchEncounter(id, encounters, config)!;
++        assert.equals(JSON.stringify(one), JSON.stringify(buildRematchEncounter(id, encounters, config)));
++        assert.equals(undefined, one.chainId);
++        assert.equals(undefined, one.captiveGeneralIds);
++        const base = encounters.find((e) => e.id === rematchBaseId(id))!;
++        assert.equals(base.enemyInitialDeployment!.map((d) => d.lane).join(), one.enemyInitialDeployment!.map((d) => d.lane).join());
++        assert.equals(stageChapterOf(buildStageChainNodes(encounters as never), 'encounter-001'), stageChapterOf(buildStageChainNodes(encounters as never), rematchBaseId('encounter-001')));
++        assert.equals(null, buildRematchEncounter('encounter-001', encounters, config));
++        assert.equals('encounter-001', rematchBaseId('encounter-001'));
++    });
++
++    return suite;
++}
