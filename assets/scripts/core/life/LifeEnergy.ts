@@ -103,6 +103,14 @@ export class LifeEnergyBook {
         return next;
     }
 
+    /** 任意增減（夾在 0～max，不超過上限）；回實際變化量（撞上限或下限時小於 d） */
+    public addDelta(id: string, d: number): number {
+        if (!Number.isFinite(d)) return 0;
+        const before = this.raw(id);
+        this._v.set(id, this.clamp(before + d));
+        return this.raw(id) - before;
+    }
+
     public sceneMul(id: string, scene: SceneLike): number {
         return energySceneMul(this._cfg, this.raw(id), scene);
     }

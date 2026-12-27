@@ -52,7 +52,9 @@ import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
 import type { ThrowContext, ThrowDrop, ThrowInput, ThrowSubject } from '../../../core/life/throw/LifeThrow';
-import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite } from '../../../core/life/throw/LifeThrowOutcome';
+import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite, type ThrowOutcome } from '../../../core/life/throw/LifeThrowOutcome';
+import { applyThrowEffects } from '../../../core/life/throw/LifeThrowApply';
+import { DEFAULT_LIFE_ENERGY, LifeEnergyBook } from '../../../core/life/LifeEnergy';
 import { checkThrowDuel, settleThrowDuel, throwDuelFighter, throwDuelRemaining, THROW_DUEL_BLOCK_KEYS } from '../../../core/life/duel/DuelThrowInvite';
 import { DEFAULT_DUEL_CONFIG } from '../../../core/life/duel/DuelSim';
 import { DuelStageView } from '../../../shared/presentation/duel/cocos/DuelStageView';
@@ -4291,9 +4293,51 @@ export class LifeProtoScene extends Component {
         if (target) this.flashActor(target);
         const left = throwsRemaining(realId, ledger);
         services().event.emit('SHOW_TOAST', { message: this.tr('life.throw.remain', '今天還能丟 {0} 次', String(left)), duration: 2.0 });
-        const duel = summarizeThrow(result, input).duel;
-        if (duel) this.offerThrowDuel(a, duel, realId, season);
+        const outcome = summarizeThrow(result, input);
+        void this.applyThrowOutcomeEffects(a, target, realId, outcome);
+        if (outcome.duel) this.offerThrowDuel(a, outcome.duel, realId, season);
         return true;
+    }
+
+    /** 丟擲效果套到真實數值（PROG-2-12564 段三 B）：好感走 FriendshipService.addPair、心情走本頁狀態、精力走街上精力帳本、銀兩走 wallet.*；只顯示真的套用的數值 */
+    private async applyThrowOutcomeEffects(a: Actor, target: Actor | undefined, realId: string, outcome: ThrowOutcome): Promise<void> {
+        const session = services().session;
+        const friends = FriendshipService.getInstance();
+        const applied = await applyThrowEffects({
+            aLife: a.id, aReal: realId,
+            target: target ? { life: target.id, real: this.realIdOfActor(target.id) } : null,
+            outcome,
+        }, {
+            addPairFriendship: (aReal, tReal, delta) => {
+                const before = friends.getPair(aReal, tReal);
+                return friends.addPair(aReal, tReal, delta, 'life-throw') - before;
+            },
+            addMood: (lifeId, delta) => {
+                const st = this.states.find((s) => s.generalId === lifeId);
+                if (!st) return 0;
+                const before = st.mood ?? 0;
+                st.mood = clampMood(before + delta);
+                return (st.mood ?? 0) - before;
+            },
+            addEnergy: (rid, delta) => {
+                const book = new LifeEnergyBook(DEFAULT_LIFE_ENERGY, session.streetEnergyRuntime);
+                const before = book.raw(rid);
+                book.addDelta(rid, delta);
+                session.setStreetEnergyRuntime(book.snapshot());
+                return { before, after: book.raw(rid) };
+            },
+            ...this.encounterSilverPort(),
+        });
+        if (applied.silver !== 0) this.refreshWalletHud();
+        // 只顯示真的套用的數值；好感、心情目前沒有現成的顯示鍵，不顯示
+        const parts: string[] = [];
+        if (applied.silver > 0) parts.push(this.tr('ui.mission.reward.silver', '銀兩 +{0}', String(applied.silver)));
+        else if (applied.silver < 0) parts.push(this.tr('ui.mission.cost.silver', '銀兩 -{0}', String(-applied.silver)));
+        if (applied.energy !== 0 && applied.energyFrom !== null && applied.energyTo !== null) {
+            parts.push(this.tr('ui.academy.flow.settle.energy', '精力 {0} → {1}', String(applied.energyFrom), String(applied.energyTo)));
+        }
+        if (parts.length > 0) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${parts.join('　')}`, duration: 2.0 });
+        if (applied.unapplied.length > 0) UCUFLogger.info(LogCategory.UI, `[life-throw] unapplied ${JSON.stringify(applied.unapplied)}`);
     }
 
     /** 真實年齡（與丟擲主體同源）；讀不到記 0，會被資格檢查當未成年擋下 */

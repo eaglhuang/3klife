@@ -2831,6 +2831,7 @@
         ]
       },
       "cooldownSlots": 7,
+      "dailyCap": 1,
       "lines": [
         {
           "who": "N",
