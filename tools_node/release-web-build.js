@@ -8,7 +8,7 @@
  *       釋放鎖 → 移除工作樹（不加 --force）。
  *
  * 用法：node tools_node/release-web-build.js --ref origin/master --tag 1207-a [--dry-run]
- * 選項：--owner --keep-worktree --timeout-minutes 40 --main-repo --worktree-root --build-root --creator --start-scene
+ * 選項：--platform web-desktop|web-mobile（預設 web-desktop） --owner --keep-worktree --timeout-minutes 40 --main-repo --worktree-root --build-root --creator --start-scene
  *
  * 安全約定：
  * - 建置鎖是目錄 <buildRoot>/.audit-build.lock（內含 owner.txt）。鎖已存在就停止，不改名、不覆寫。
@@ -31,7 +31,10 @@ const DEFAULTS = {
   startScene: 'b2842d52-c92e-49e8-b7c8-09cf845dfa82',
   owner: 'ClaudeCode_claude-haiku-5-5',
   timeoutMinutes: 40,
+  // 預設 web-desktop（公開版現況）；web-mobile 會輸出 ASTC，打包前套壓縮預設、打包後跑 ASTC 守衛
+  platform: 'web-desktop',
 };
+const PLATFORMS = ['web-desktop', 'web-mobile'];
 const WEB_FILES = ['index.html', 'favicon.ico', 'manifest.webmanifest', 'responsive-frame.js'];
 const { checkWebBuildDir } = require('./web-build-guard.js');
 
@@ -53,6 +56,7 @@ function parseArgs(argv) {
       case '--creator': opts.creator = next(); break;
       case '--start-scene': opts.startScene = next(); break;
       case '--timeout-minutes': opts.timeoutMinutes = Number(next()); break;
+      case '--platform': opts.platform = next(); break;
       case '--dry-run': opts.dryRun = true; break;
       case '--keep-worktree': opts.keepWorktree = true; break;
       default: throw new Error(`不認識的參數：${a}`);
@@ -61,6 +65,7 @@ function parseArgs(argv) {
   if (!opts.ref) throw new Error('缺少 --ref（例如 origin/master）');
   if (!opts.tag) throw new Error('缺少 --tag（例如 1207-a）');
   if (!/^[0-9A-Za-z._-]+$/.test(opts.tag)) throw new Error(`--tag 只能含英數與 ._-：${opts.tag}`);
+  if (opts.platform !== undefined && !PLATFORMS.includes(opts.platform)) throw new Error(`--platform 只能是 ${PLATFORMS.join(' 或 ')}：${opts.platform}`);
   return { ...DEFAULTS, ...opts };
 }
 
@@ -188,13 +193,29 @@ function copySpine(ctx) {
   ok(`複製 Spine 完成（${dstCount} 個目錄，來源僅複製、未連結）`);
 }
 
+/** web-mobile：打包前把全部圖（含剛複製進來、gitignore 的 Spine 頁圖）套 ASTC 6x6 預設 */
+function applyAstcPresets(ctx) {
+  const logFile = path.join(ctx.logDir, 'astc-presets.log');
+  const code = runLogged('node', ['tools_node/astc-presets.js', '--write'], ctx.worktree, logFile, false);
+  if (code !== 0) fail(`套用 ASTC 壓縮預設失敗（exit=${code}），詳見 ${logFile}`);
+  ok('已套用 ASTC 壓縮預設（含 Spine 頁圖）');
+}
+
+/** web-mobile：成品每張圖都要有 .astc（例外名單除外），總大小超過 900MB 失敗 */
+function guardAstcBuild(ctx) {
+  const logFile = path.join(ctx.logDir, 'astc-build-guard.log');
+  const code = runLogged('node', ['tools_node/astc-build-guard.js', '--dir', `build/${ctx.platform}`, '--root', '.'], ctx.worktree, logFile, false);
+  if (code !== 0) fail(`ASTC 打包守衛未通過（exit=${code}），詳見 ${logFile}`);
+  ok('ASTC 打包守衛通過');
+}
+
 /** 分離啟動 Cocos CLI，回傳 { child, exited: Promise<code> } */
 function startCocos(ctx) {
   const buildLog = path.join(ctx.logDir, 'cocos-build.log');
   const buildErr = path.join(ctx.logDir, 'cocos-build.err');
   const out = fs.openSync(buildLog, 'w');
   const err = fs.openSync(buildErr, 'w');
-  const opts = `platform=web-desktop;debug=false;buildPath=build;outputName=web-desktop;startScene=${ctx.startScene}`;
+  const opts = `platform=${ctx.platform};debug=false;buildPath=build;outputName=${ctx.platform};startScene=${ctx.startScene}`;
   const child = cp.spawn(ctx.creator, ['--project', ctx.worktree, '--build', opts, '--log-level', '2'], {
     detached: true,
     windowsHide: true,
@@ -221,22 +242,33 @@ async function waitCocos(ctx, exited) {
   clearTimeout(timer);
   ctx.cocos = null;
   if (ctx.cocosTimedOut) fail(`Cocos 建置逾時（${ctx.timeoutMinutes} 分鐘），已停止自己啟動的程序。`);
-  const index = path.join(ctx.worktree, 'build', 'web-desktop', 'index.html');
+  const index = path.join(ctx.worktree, 'build', ctx.platform, 'index.html');
   if (!fs.existsSync(index)) {
     fail(`Cocos 建置結束（exit=${r.code ?? r.error}）但找不到 index.html，請看 ${path.join(ctx.logDir, 'cocos-build.log')} 與 .err。`);
   }
   ok(`Cocos 建置結束（exit=${r.code}，以 index.html 判定成功）`);
 }
 
+/** web-mobile 引擎樣板沒有 favicon.ico（manifest 與 index.ejs 有引用），從 Creator 的 web-desktop 樣板補同一個檔 */
+function ensureFavicon(ctx) {
+  const dir = path.join(ctx.worktree, 'build', ctx.platform);
+  const dst = path.join(dir, 'favicon.ico');
+  if (fs.existsSync(dst)) return;
+  const src = path.join(path.dirname(ctx.creator), 'resources', 'resources', '3d', 'engine', 'templates', 'web-desktop', 'favicon.ico');
+  if (!fs.existsSync(src)) fail(`${ctx.platform} 成品缺 favicon.ico，Creator 樣板也找不到：${src}`);
+  fs.copyFileSync(src, dst);
+  ok('已補 favicon.ico（來自 Creator web-desktop 樣板）');
+}
+
 function verifyWebFiles(ctx) {
-  const dir = path.join(ctx.worktree, 'build', 'web-desktop');
+  const dir = path.join(ctx.worktree, 'build', ctx.platform);
   const missing = WEB_FILES.filter((f) => !fs.existsSync(path.join(dir, f)));
-  if (missing.length) fail(`web-desktop 缺檔：${missing.join(', ')}`);
-  ok(`web-desktop 驗檔通過（${WEB_FILES.join(' / ')}）`);
+  if (missing.length) fail(`${ctx.platform} 缺檔：${missing.join(', ')}`);
+  ok(`${ctx.platform} 驗檔通過（${WEB_FILES.join(' / ')}）`);
 }
 
 function guardWebBuild(ctx) {
-  const dir = path.join(ctx.worktree, 'build', 'web-desktop');
+  const dir = path.join(ctx.worktree, 'build', ctx.platform);
   const r = checkWebBuildDir(dir);
   if (!r.ok) fail(`打包後防呆未通過：\n- ${r.problems.join('\n- ')}`);
   ok('打包後防呆通過（樣板、responsive-frame.js、無寫死寬高）');
@@ -245,14 +277,14 @@ function guardWebBuild(ctx) {
 function stamp(ctx) {
   const id = ctx.sha.slice(0, 9);
   const logFile = path.join(ctx.logDir, 'stamp.log');
-  const code = runLogged('node', ['tools_node/stamp-web-build.js', '--dir', 'build/web-desktop', '--id', id], ctx.worktree, logFile, false);
+  const code = runLogged('node', ['tools_node/stamp-web-build.js', '--dir', `build/${ctx.platform}`, '--id', id], ctx.worktree, logFile, false);
   if (code !== 0) fail(`蓋章失敗（exit=${code}），詳見 ${logFile}`);
   ok(`蓋章完成（id=${id}）`);
   return id;
 }
 
 function publish(ctx) {
-  const src = path.join(ctx.worktree, 'build', 'web-desktop');
+  const src = path.join(ctx.worktree, 'build', ctx.platform);
   const dst = path.join(ctx.buildRoot, `play-${ctx.tag}`);
   if (fs.existsSync(dst)) fail(`目的地已存在：${dst}（不覆寫，請換 --tag 或先手動處理）。`);
   fs.cpSync(src, dst, { recursive: true });
@@ -287,9 +319,11 @@ function printPlan(ctx) {
   dry('待寫文字檢查：node tools_node/check-pending-text.js --root <工作樹>');
   dry('出包必跑測試：npm run test:release');
   dry(`複製 Spine：${path.join(ctx.mainRepo, 'assets\\resources\\spine')} → 工作樹（只複製，不連結）`);
-  dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=web-desktop;...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
-  dry(`驗 build\\web-desktop：${WEB_FILES.join('、')}`);
-  dry(`蓋章：node tools_node/stamp-web-build.js --dir build/web-desktop --id ${ctx.sha.slice(0, 9)}`);
+  if (ctx.platform === 'web-mobile') dry('套 ASTC 壓縮預設：node tools_node/astc-presets.js --write（工作樹內，含 Spine 頁圖）');
+  dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=${ctx.platform};...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
+  dry(`驗 build\\${ctx.platform}：${WEB_FILES.join('、')}`);
+  if (ctx.platform === 'web-mobile') dry(`ASTC 守衛：node tools_node/astc-build-guard.js --dir build/${ctx.platform}（缺 .astc 或超過 900MB 失敗）`);
+  dry(`蓋章：node tools_node/stamp-web-build.js --dir build/${ctx.platform} --id ${ctx.sha.slice(0, 9)}`);
   dry(`複製到 ${path.join(ctx.buildRoot, `play-${ctx.tag}`)}`);
   dry(`釋放建置鎖：改名為 .audit-build.lock.released-${ctx.owner}-${ctx.tag}`);
   dry(ctx.keepWorktree ? '保留工作樹' : '移除工作樹：git worktree remove（不加 --force）');
@@ -322,10 +356,13 @@ async function main() {
     runPendingTextGate(ctx);
     runReleaseGate(ctx);
     copySpine(ctx);
+    if (ctx.platform === 'web-mobile') applyAstcPresets(ctx);
     const exited = startCocos(ctx);
     await waitCocos(ctx, exited);
+    if (ctx.platform === 'web-mobile') ensureFavicon(ctx);
     verifyWebFiles(ctx);
     guardWebBuild(ctx);
+    if (ctx.platform === 'web-mobile') guardAstcBuild(ctx);
     id = stamp(ctx);
     result = publish(ctx);
   } catch (e) {
@@ -343,7 +380,7 @@ async function main() {
   removeWorktree(ctx);
   const mins = ((Date.now() - started) / 60000).toFixed(1);
   console.log('\n===== 建置摘要 =====');
-  console.log(`Tag       : ${ctx.tag}`);
+  console.log(`Tag       : ${ctx.tag}（${ctx.platform}）`);
   console.log(`Ref / SHA : ${ctx.ref} / ${ctx.sha}`);
   console.log(`stamp id  : ${id}`);
   console.log(`輸出      : ${result.dst}（${result.files} 檔，${result.mb} MB）`);
