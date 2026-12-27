@@ -1,0 +1,509 @@
+{
+  "task": "1228-b 本地街坊（名字與身分）",
+  "requests": [
+    {
+      "key": "life.resident.npc_01.name",
+      "zhTW": "陳伯",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_01.role",
+      "zhTW": "烤餅攤主",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_02.name",
+      "zhTW": "阿米",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_02.role",
+      "zhTW": "驛站小信差",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_03.name",
+      "zhTW": "林嫂",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_03.role",
+      "zhTW": "雜貨鋪老闆娘",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_04.name",
+      "zhTW": "周鐵匠",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_04.role",
+      "zhTW": "打鐵師傅",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_05.name",
+      "zhTW": "宋木匠",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_05.role",
+      "zhTW": "木匠師傅",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_06.name",
+      "zhTW": "吳掌櫃",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_06.role",
+      "zhTW": "茶館掌櫃",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_07.name",
+      "zhTW": "方老漢",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_07.role",
+      "zhTW": "茶館常客",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_08.name",
+      "zhTW": "馬大爺",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_08.role",
+      "zhTW": "退休老卒",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_09.name",
+      "zhTW": "許婆",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_09.role",
+      "zhTW": "漿洗縫補婦",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_10.name",
+      "zhTW": "何管事",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_10.role",
+      "zhTW": "傭兵公會管事",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_11.name",
+      "zhTW": "高瘦書生",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_11.role",
+      "zhTW": "代寫書信文士",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_12.name",
+      "zhTW": "石大嫂",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_12.role",
+      "zhTW": "蔬菜攤主",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_13.name",
+      "zhTW": "田屠夫",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_13.role",
+      "zhTW": "肉鋪師傅",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_14.name",
+      "zhTW": "羅藥師",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_14.role",
+      "zhTW": "坐堂郎中",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_15.name",
+      "zhTW": "杜小二",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_15.role",
+      "zhTW": "茶館跑堂",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_16.name",
+      "zhTW": "梁老伯",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_16.role",
+      "zhTW": "說書先生",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_17.name",
+      "zhTW": "楊陶匠",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_17.role",
+      "zhTW": "陶碗窯工",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_18.name",
+      "zhTW": "陸車夫",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_18.role",
+      "zhTW": "貨運車夫",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_19.name",
+      "zhTW": "白衣琴師（柳先生）",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_19.role",
+      "zhTW": "退隱樂師",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_20.name",
+      "zhTW": "程小虎",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_20.role",
+      "zhTW": "頑皮街童",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_21.name",
+      "zhTW": "阿芸",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_21.role",
+      "zhTW": "賣花姑娘",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_22.name",
+      "zhTW": "鄭倉管",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_22.role",
+      "zhTW": "糧行老管事",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_23.name",
+      "zhTW": "胡更夫",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_23.role",
+      "zhTW": "守夜更夫",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_24.name",
+      "zhTW": "曹老鞋匠",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_24.role",
+      "zhTW": "草鞋與皮靴匠",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_25.name",
+      "zhTW": "孫漁翁",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_25.role",
+      "zhTW": "城邊釣客",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_26.name",
+      "zhTW": "王帳房",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_26.role",
+      "zhTW": "市集代算師",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_28.name",
+      "zhTW": "彭豆腐娘",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_28.role",
+      "zhTW": "磨豆腐小販",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_29.name",
+      "zhTW": "沈染匠",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_29.role",
+      "zhTW": "布匹染坊主人",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_30.name",
+      "zhTW": "顧貨郎",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_30.role",
+      "zhTW": "搖鼓雜貨販",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_31.name",
+      "zhTW": "嚴教諭",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_31.role",
+      "zhTW": "里中私塾先生",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_32.name",
+      "zhTW": "蔡小娘",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_32.role",
+      "zhTW": "茶食糕點攤",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_33.name",
+      "zhTW": "秦馬夫",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_33.role",
+      "zhTW": "馬廄照料人",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_34.name",
+      "zhTW": "鄧老栓",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_34.role",
+      "zhTW": "守門老差役",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_35.name",
+      "zhTW": "毛竹編",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_35.role",
+      "zhTW": "竹器手藝人",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_36.name",
+      "zhTW": "溫畫師",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_36.role",
+      "zhTW": "肖像與山水畫師",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    },
+    {
+      "key": "life.resident.npc_38.name",
+      "zhTW": "蘇阿婆",
+      "screen": "市井街坊",
+      "maxWidth": 9,
+      "note": "街坊名字"
+    },
+    {
+      "key": "life.resident.npc_38.role",
+      "zhTW": "看廟與掃街阿婆",
+      "screen": "市井街坊",
+      "maxWidth": 12,
+      "note": "街坊身分"
+    }
+  ]
+}

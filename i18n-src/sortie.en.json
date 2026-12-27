@@ -186,7 +186,7 @@
   "battle.explain.power.volley": "Extra volley",
   "battle.explain.power.heal_each": "Heal {0}% a turn",
   "battle.explain.power.lure": "{0}% to defect",
-  "sortie.block.needsAcademy": "No Academy grad",
+  "sortie.block.needsAcademy": "Needs Academy",
   "sortie.block.needsAcademy.fix": "Turn 15 and finish the Academy",
   "sortie.firstYear.martialLead": "Only a warrior youth can lead this battle",
   "sortie.firstYear.noOne": "No one can march right now",

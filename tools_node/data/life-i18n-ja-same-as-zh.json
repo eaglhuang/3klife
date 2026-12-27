@@ -444,6 +444,9 @@
     "life.find.name.zhaofan",
     "life.find.name.zhenjiang",
     "ui.governor.ux.troops_cap",
-    "ui.governor.ux.troops_cap_gain"
+    "ui.governor.ux.troops_cap_gain",
+    "life.resident.npc_20.name",
+    "life.resident.npc_21.name",
+    "life.resident.npc_34.name"
   ]
 }

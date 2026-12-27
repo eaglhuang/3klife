@@ -893,6 +893,14 @@
     "ui.lineage_compare.troop_archer",
     "ui.lineage_compare.head_troop",
     "ui.lineage_compare.head_factor",
-    "shopChoose.tab.item"
+    "shopChoose.tab.item",
+    "life.mail.entry",
+    "life.resident.npc_02.name",
+    "life.resident.npc_20.name",
+    "life.resident.npc_21.name",
+    "life.resident.npc_34.name",
+    "ui.hub.nurture.shrine",
+    "ui.hub.nurture.academy_busy",
+    "ui.hub.nurture.dock_mission"
   ]
 }
