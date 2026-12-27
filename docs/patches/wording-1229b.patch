@@ -1,0 +1,661 @@
+diff --git a/assets/resources/data/academy-achievements.json b/assets/resources/data/academy-achievements.json
+index 3f36cbf193..31237f76ba 100644
+--- a/assets/resources/data/academy-achievements.json
++++ b/assets/resources/data/academy-achievements.json
+@@ -137,13 +137,13 @@
+       "id": "ach.academy.gamble_first_win",
+       "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 1 },
+       "name": { "zh-TW": "賭贏一把", "zh-CN": "赌赢一把", "ja": "一か八かの勝ち", "en": "Lucky Roll" },
+-      "desc": { "zh-TW": "賭一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "赌一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの賭けが大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Rolled the dice on a gamble and it paid off big. For one moment you felt chosen by fate." }
++      "desc": { "zh-TW": "拚一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "拼一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの勝負が大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Took a bold shot and it paid off big. For one moment you felt chosen by fate." }
+     },
+     {
+       "id": "ach.academy.gamble_godlike",
+       "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 4 },
+       "name": { "zh-TW": "賭神附體", "zh-CN": "赌神附体", "ja": "賭博神の憑依", "en": "Possessed by the Gambling God" },
+-      "desc": { "zh-TW": "賭一把大成功四次，隔壁的賭徒都想拜你為師。", "zh-CN": "赌一把大成功四次，隔壁的赌徒都想拜你为师。", "ja": "賭けで大成功を四回決めた。隣の賭博師たちが弟子入りを志願してきた。", "en": "Four big wins from gambles. The gamblers next door want you as their teacher." }
++      "desc": { "zh-TW": "拚四次都大成功，同窗都想拜你為師。", "zh-CN": "拼四次都大成功，同窗都想拜你为师。", "ja": "一か八かの勝負で大成功を四回決めた。隣の勝負師たちが弟子入りを志願してきた。", "en": "Four big wins from bold shots. Everyone in the next room wants you as their teacher." }
+     },
+     {
+       "id": "ach.academy.motto_variety",
+diff --git a/assets/resources/data/academy-growth-rules.json b/assets/resources/data/academy-growth-rules.json
+index 9d0d8d8044..1a60a6dad9 100644
+--- a/assets/resources/data/academy-growth-rules.json
++++ b/assets/resources/data/academy-growth-rules.json
+@@ -227,7 +227,7 @@
+         "optionKeys": ["ui.academy.season_event.SE_AUTUMN_KITE.opt_1","ui.academy.season_event.SE_AUTUMN_KITE.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把放高風箏（六成衝天，四成斷線）", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": -2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -6 } } },
++          { "id": "A", "label": "拚一把放高風箏（六成衝天，四成斷線）", "statDelta": { "str": 4, "lea": 2 }, "moodDelta": -2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -6 } } },
+           { "id": "B", "label": "坐在樹下看它飛，揮手道別", "statDelta": { "cha": 3 }, "moodDelta": 7 }
+         ]
+       },
+@@ -249,7 +249,7 @@
+         "optionKeys": ["ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1","ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把扛下全部麻袋（七成變壯，三成閃到腰）", "statDelta": { "str": 7 }, "moodDelta": -4, "gamble": { "successPercent": 70, "failure": { "statDelta": {}, "moodDelta": -10 } } },
++          { "id": "A", "label": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）", "statDelta": { "str": 7 }, "moodDelta": -4, "gamble": { "successPercent": 70, "failure": { "statDelta": {}, "moodDelta": -10 } } },
+           { "id": "B", "label": "負責記帳，算到眼花", "statDelta": { "int": 4, "pol": 1 }, "moodDelta": -1 }
+         ]
+       },
+@@ -282,7 +282,7 @@
+         "optionKeys": ["ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1","ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把搶最大隻螃蟹（五成到手，五成被夾）", "statDelta": { "str": 3, "lea": 5 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
++          { "id": "A", "label": "拚一把搶最大隻螃蟹（五成到手，五成被夾）", "statDelta": { "str": 3, "lea": 5 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+           { "id": "B", "label": "讓出大螃蟹，改啃蟹腳", "statDelta": { "pol": 3 }, "moodDelta": 4 }
+         ]
+       },
+@@ -293,7 +293,7 @@
+         "optionKeys": ["ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1","ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把包下整條街的雪（六成大力士，四成累趴）", "statDelta": { "str": 6 }, "moodDelta": -3, "gamble": { "successPercent": 60, "failure": { "statDelta": { "str": 1 }, "moodDelta": -9 } } },
++          { "id": "A", "label": "拚一把包下整條街的雪（六成大力士，四成累趴）", "statDelta": { "str": 6 }, "moodDelta": -3, "gamble": { "successPercent": 60, "failure": { "statDelta": { "str": 1 }, "moodDelta": -9 } } },
+           { "id": "B", "label": "從窗戶爬出去，順便堆個雪人", "statDelta": { "cha": 2, "lea": 2 }, "moodDelta": 3 }
+         ]
+       },
+@@ -315,7 +315,7 @@
+         "optionKeys": ["ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1","ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）", "statDelta": { "int": 6, "str": 2 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
++          { "id": "A", "label": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）", "statDelta": { "int": 6, "str": 2 }, "moodDelta": 0, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -8 } } },
+           { "id": "B", "label": "改用冰塊磨墨，字寫得直抖", "statDelta": { "int": 2, "cha": 1 }, "moodDelta": 2 }
+         ]
+       },
+@@ -348,18 +348,18 @@
+         "optionKeys": ["ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1","ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）", "statDelta": { "str": 4, "cha": 2 }, "moodDelta": 2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -10 } } },
++          { "id": "A", "label": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）", "statDelta": { "str": 4, "cha": 2 }, "moodDelta": 2, "gamble": { "successPercent": 60, "failure": { "statDelta": {}, "moodDelta": -10 } } },
+           { "id": "B", "label": "站在岸邊替大家加油喊話", "statDelta": { "lea": 4 }, "moodDelta": 6 }
+         ]
+       },
+       {
+         "id": "SE_GAMBLE_DICE_SUPPER",
+-        "title": "同學約你擲骰子，賭一頓宵夜",
++        "title": "同學約你比腕力，贏的有宵夜",
+         "titleKey": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title",
+         "optionKeys": ["ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1","ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "跟他賭！（五成吃到撐，五成請到破產）", "statDelta": { "cha": 3 }, "moodDelta": 6, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -6 } } },
++          { "id": "A", "label": "跟他比！（五成吃到撐，五成餓肚子）", "statDelta": { "cha": 3 }, "moodDelta": 6, "gamble": { "successPercent": 50, "failure": { "statDelta": {}, "moodDelta": -6 } } },
+           { "id": "B", "label": "婉拒他，回房間默書", "statDelta": { "int": 2 }, "moodDelta": 0 }
+         ]
+       },
+@@ -409,13 +409,13 @@
+       },
+       {
+         "id": "SE_GAMBLE_CRICKET_BET",
+-        "title": "同學的蟋蟀要出戰，拉你押注",
++        "title": "同學的蟋蟀要出賽，拉你助陣",
+         "titleKey": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title",
+         "optionKeys": ["ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1","ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2"],
+         "weight": 1,
+         "options": [
+-          { "id": "A", "label": "押牠贏！（四成翻倍，六成認賠）", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 5, "gamble": { "successPercent": 45, "failure": { "statDelta": {}, "moodDelta": -7 } } },
+-          { "id": "B", "label": "當公正裁判，一毛不押", "statDelta": { "lea": 2 }, "moodDelta": 2 }
++          { "id": "A", "label": "幫牠加油！（四成大獲全勝，六成白喊一場）", "statDelta": { "pol": 3, "cha": 2 }, "moodDelta": 5, "gamble": { "successPercent": 45, "failure": { "statDelta": {}, "moodDelta": -7 } } },
++          { "id": "B", "label": "當公正裁判，誰也不幫", "statDelta": { "lea": 2 }, "moodDelta": 2 }
+         ]
+       },
+       {
+diff --git a/assets/resources/data/academy-run-recap.json b/assets/resources/data/academy-run-recap.json
+index 554261b52a..ea72e3cc4e 100644
+--- a/assets/resources/data/academy-run-recap.json
++++ b/assets/resources/data/academy-run-recap.json
+@@ -79,6 +79,6 @@
+     { "id": "closing.C.default5", "grade": "C", "requires": [], "text": { "zh-TW": "C 級結業，教官看了你的成績，嘆了口氣，然後說：『沒關係，還有下一年。』", "zh-CN": "C 级结业，教官看了你的成绩，叹了口气，然后说：『没关系，还有下一年。』", "ja": "C評価での卒業。教官は成績を見てため息をつき、『大丈夫、来年があるさ』と言った。", "en": "Graduated with a C. The instructor sighed at your grades, then said, \"It's fine. There's always next year.\"" } },
+     { "id": "closing.C.default6", "grade": "C", "requires": [], "text": { "zh-TW": "C 級結業，你的人生本來就不是一條直線，這一局只是其中一個彎。", "zh-CN": "C 级结业，你的人生本来就不是一条直线，这一局只是其中一个弯。", "ja": "C評価での卒業。人生はまっすぐな一本道じゃない。今局はその曲がり角の一つだ。", "en": "Graduated with a C. Life was never a straight line, and this run is just one bend in it." } },
+     { "id": "trait.neverOuting", "grade": "any", "requires": ["neverOuting"], "text": { "zh-TW": "整年沒出過門，外面的世界你還沒見過，但書本的世界你快背完了。", "zh-CN": "整年没出过门，外面的世界你还没见过，但书本的世界你快背完了。", "ja": "一年まるごと一歩も外に出なかった。外の世界は未踏だが、教科書の世界はほぼ暗記した。", "en": "Not once went out all year. The outside world is still unexplored, but you've nearly memorized the textbooks." } },
+-    { "id": "trait.gambleAllWon", "grade": "any", "requires": ["gambleAllWon"], "text": { "zh-TW": "每次都賭一把，每次都贏，這運氣不去買彩券真是可惜了。", "zh-CN": "每次都赌一把，每次都赢，这运气不去买彩券真是可惜了。", "ja": "賭けはすべて的中。この運は宝くじに使わないと、もったいない。", "en": "Gambled every time and won every time. That luck would be a waste not to spend on a lottery ticket." } }
++    { "id": "trait.gambleAllWon", "grade": "any", "requires": ["gambleAllWon"], "text": { "zh-TW": "每次都拚一把，每次都贏，這運氣真是好到沒話說。", "zh-CN": "每次都拼一把，每次都赢，这运气真是好到没话说。", "ja": "毎回一か八かで挑み、すべて的中。この運はもう申し分ない。", "en": "Took a bold shot every time and won every time. That luck is too good to waste." } }
+   ]
+ }
+diff --git a/assets/resources/ui-spec/layouts/daughter-route-main.json b/assets/resources/ui-spec/layouts/daughter-route-main.json
+index cd1dc58aa9..1c0696d807 100644
+--- a/assets/resources/ui-spec/layouts/daughter-route-main.json
++++ b/assets/resources/ui-spec/layouts/daughter-route-main.json
+@@ -235,7 +235,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
+-                    "text": "後宮女官",
++                    "text": "府內女官",
+                     "styleSlot": "dr.label.button"
+                   }
+                 ]
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 2d992a1444..bd55f391ab 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -105,7 +105,7 @@ export const FIRST_YEAR_ZUMAO_CARD = {
+  */
+ /** 祖念／祖晴平常叫玩家「當家的」（定案 12/27）：原本叫爹的親子談話換成這組鍵 */
+ export const ENTRUSTED_PENDING_TEXT: Readonly<Record<string, string>> = {
+-    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」',
++    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想跟當家的借錢買糖。」',
+     'child.talk.line2.dangjia': '孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。',
+     'child.talk.line3.dangjia': '孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」',
+ };
+diff --git a/assets/scripts/core/systems/FirstYearText.ts b/assets/scripts/core/systems/FirstYearText.ts
+index d06f867a2d..93589c6d2f 100644
+--- a/assets/scripts/core/systems/FirstYearText.ts
++++ b/assets/scripts/core/systems/FirstYearText.ts
+@@ -21,7 +21,38 @@ const REWORK_KEY_ALIASES: Readonly<Record<string, readonly [string, string]>> =
+     'ui.academy.flow.enroll.ami_hint': ['ui.academy.flow.enroll.ami_hint_youth', '阿米：選好少年和教官，按「入學」就能開始。每回合訓練或休息，36 回合後結業。'],
+ };
+ 
++/** 不分年份、一律換鍵（主翻譯檔不動）：原鍵 → [新鍵（原鍵加 _v2）, 中文後備]；譯文在 i18n-requests/PROG-wording-1229b*.json */
++export const ALWAYS_KEY_ALIASES: Readonly<Record<string, readonly [string, string]>> = {
++    'ui.ceremony.crowd_oath_congrats.1': ['ui.ceremony.crowd_oath_congrats.1_v2', '恭喜{1}！{0}是你的{2}，今天這碗湯一定要喝完！'],
++    'ui.academy.flow.season.SE_AUTUMN_KITE.a': ['ui.academy.flow.season.SE_AUTUMN_KITE.a_v2', '拚一把放高風箏（六成衝天，四成斷線）'],
++    'ui.academy.season_event.SE_AUTUMN_KITE.opt_1': ['ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2', '拚一把放高風箏（六成衝天，四成斷線）'],
++    'ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a': ['ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2', '拚一把扛下全部麻袋（七成變壯，三成閃到腰）'],
++    'ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1': ['ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2', '拚一把扛下全部麻袋（七成變壯，三成閃到腰）'],
++    'ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a': ['ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2', '拚一把搶最大隻螃蟹（五成到手，五成被夾）'],
++    'ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1': ['ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2', '拚一把搶最大隻螃蟹（五成到手，五成被夾）'],
++    'ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a': ['ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2', '拚一把包下整條街的雪（六成大力士，四成累趴）'],
++    'ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1': ['ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2', '拚一把包下整條街的雪（六成大力士，四成累趴）'],
++    'ui.academy.flow.season.SE_WINTER_FROZEN_INK.a': ['ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2', '拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）'],
++    'ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1': ['ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2', '拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）'],
++    'ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a': ['ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2', '拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）'],
++    'ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1': ['ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2', '拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）'],
++    'ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title': ['ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2', '同學約你比腕力，贏的有宵夜'],
++    'ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title': ['ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2', '同學約你比腕力，贏的有宵夜'],
++    'ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a': ['ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2', '跟他比！（五成吃到撐，五成餓肚子）'],
++    'ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1': ['ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2', '跟他比！（五成吃到撐，五成餓肚子）'],
++    'ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER': ['ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2', '同學捲起袖子，笑嘻嘻地說：比一場腕力，贏的人先吃宵夜。'],
++    'ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title': ['ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2', '同學的蟋蟀要出賽，拉你助陣'],
++    'ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title': ['ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2', '同學的蟋蟀要出賽，拉你助陣'],
++    'ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a': ['ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2', '幫牠加油！（四成大獲全勝，六成白喊一場）'],
++    'ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1': ['ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2', '幫牠加油！（四成大獲全勝，六成白喊一場）'],
++    'ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b': ['ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2', '當公正裁判，誰也不幫'],
++    'ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2': ['ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2', '當公正裁判，誰也不幫'],
++    'ui.academy.event.desc.SE_GAMBLE_CRICKET_BET': ['ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2', '同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起助陣。'],
++};
++
+ export function firstYearAlias(key: string): readonly [string, string] | null {
++    const always = ALWAYS_KEY_ALIASES[key];
++    if (always) return always;
+     const alias = FIRST_YEAR_KEY_ALIASES[key];
+     if (alias && isFirstYearLineSkipActive()) return alias;
+     // 學府第二年春才開：新流程存檔那時送進去的仍是少年伙伴
+diff --git a/assets/scripts/ui/core/AcademyEventView.ts b/assets/scripts/ui/core/AcademyEventView.ts
+index de22a0bcfe..d741e8acad 100644
+--- a/assets/scripts/ui/core/AcademyEventView.ts
++++ b/assets/scripts/ui/core/AcademyEventView.ts
+@@ -71,12 +71,12 @@ export const ACADEMY_EVENT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+     'ui.academy.event.desc.SE_WINTER_NEW_YEAR_DEBT': '年關將近，同窗笑咪咪地走來，說手頭有點緊，想先跟你借一點壓歲錢。',
+     'ui.academy.event.desc.SE_WINTER_HOT_POT': '冬至夜大家圍著火鍋吃，你剛夾起一片肉，一轉頭，碗裡就空得只剩湯汁。',
+     'ui.academy.event.desc.SE_WINTER_ICE_SLIDE': '書院後的池塘結了厚冰，幾個人踩在上頭溜來溜去，笑聲一路傳到屋頂。',
+-    'ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER': '同學從懷裡掏出三顆骰子，笑嘻嘻地說：輸的人請全寢室吃宵夜。',
++    'ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER': '同學捲起袖子，笑嘻嘻地說：比一場腕力，贏的人先吃宵夜。',
+     'ui.academy.event.desc.SE_GAMBLE_WELL_WISH': '後院古井旁圍了一圈人，說丟枚銅板進去許願特別靈，連教官路過都多看了兩眼。',
+     'ui.academy.event.desc.SE_GAMBLE_CLIFF_HERB': '後山懸崖邊長著一株發亮的藥草，旁邊的岩壁看起來比你的腿還滑。',
+     'ui.academy.event.desc.SE_GAMBLE_POP_QUIZ': '隨堂小考只剩最後一題，你盯著題目，題目也盯著你，誰都不肯先眨眼。',
+     'ui.academy.event.desc.SE_GAMBLE_NIGHT_WALL': '半夜起來喝水，發現後牆有個剛好容得下一個人的破洞，外面隱約傳來夜市的吆喝聲。',
+-    'ui.academy.event.desc.SE_GAMBLE_CRICKET_BET': '同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起押注。',
++    'ui.academy.event.desc.SE_GAMBLE_CRICKET_BET': '同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起助陣。',
+     'ui.academy.event.desc.SE_GAMBLE_SPEECH': '教官突然翻開名冊，抬頭掃了一圈，手指停在你的名字上：就你，上台講兩句。',
+     'ui.academy.event.desc.SE_GAMBLE_STRAY_PONY': '馬廄的小馬沒人看管，正低頭嚼草，鞍具就掛在牆上，一副「來呀」的樣子。',
+     'ui.academy.event.desc.SE_GAMBLE_SECRET_DISH': '食堂大叔一邊顛鍋一邊壓低聲音，說他有道傳了三代的獨門菜，問你想不想學。',
+diff --git a/assets/scripts/ui/core/DaughterRoutePopupController.ts b/assets/scripts/ui/core/DaughterRoutePopupController.ts
+index 9f77affdac..18de8ad97a 100644
+--- a/assets/scripts/ui/core/DaughterRoutePopupController.ts
++++ b/assets/scripts/ui/core/DaughterRoutePopupController.ts
+@@ -24,7 +24,7 @@ export interface DaughterRoutePopupDeps {
+ 
+ const ROUTE_TEXT: Readonly<Record<DaughterRoute, string>> = {
+     frontline: '前線武將',
+-    palace: '後宮女官',
++    palace: '府內女官',
+     instructor: '教官儲備',
+ };
+ 
+diff --git a/i18n-requests/PROG-wording-1229b.json b/i18n-requests/PROG-wording-1229b.json
+new file mode 100644
+index 0000000000..8996842e4d
+--- /dev/null
++++ b/i18n-requests/PROG-wording-1229b.json
+@@ -0,0 +1,180 @@
++{
++  "task": "PROG-wording-1229b",
++  "requests": [
++    {
++      "key": "ui.ceremony.crowd_oath_congrats.1_v2",
++      "zhTW": "恭喜{1}！{0}是你的{2}，今天這碗湯一定要喝完！",
++      "screen": "歲末典禮：群眾恭喜句",
++      "maxWidth": 60,
++      "note": "典禮群眾賀喜，{0}＝孩子名、{1}＝玩家稱呼、{2}＝職稱，格式不變"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_AUTUMN_KITE.a_v2",
++      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_KITE：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2",
++      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_KITE：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2",
++      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_HARVEST_DUTY：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2",
++      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_HARVEST_DUTY：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2",
++      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_CRAB_FEAST：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2",
++      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_AUTUMN_CRAB_FEAST：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2",
++      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_SNOW_SHOVEL：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2",
++      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_SNOW_SHOVEL：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2",
++      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_FROZEN_INK：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2",
++      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_FROZEN_INK：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2",
++      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_ICE_SLIDE：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2",
++      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "SE_WINTER_ICE_SLIDE：去掉賭字，句型照原句"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2",
++      "zhTW": "同學約你比腕力，贏的有宵夜",
++      "screen": "學府季事件標題",
++      "maxWidth": 60,
++      "note": "擲骰改比腕力，不再押注"
++    },
++    {
++      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2",
++      "zhTW": "同學約你比腕力，贏的有宵夜",
++      "screen": "學府季事件標題",
++      "maxWidth": 60,
++      "note": "擲骰改比腕力，不再押注"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2",
++      "zhTW": "跟他比！（五成吃到撐，五成餓肚子）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "比腕力，不再賭"
++    },
++    {
++      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2",
++      "zhTW": "跟他比！（五成吃到撐，五成餓肚子）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "比腕力，不再賭"
++    },
++    {
++      "key": "ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2",
++      "zhTW": "同學捲起袖子，笑嘻嘻地說：比一場腕力，贏的人先吃宵夜。",
++      "screen": "學府事件說明文",
++      "maxWidth": 60,
++      "note": "比腕力，不再賭"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2",
++      "zhTW": "同學的蟋蟀要出賽，拉你助陣",
++      "screen": "學府季事件標題",
++      "maxWidth": 60,
++      "note": "蟋蟀改出賽助陣，不再押注"
++    },
++    {
++      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2",
++      "zhTW": "同學的蟋蟀要出賽，拉你助陣",
++      "screen": "學府季事件標題",
++      "maxWidth": 60,
++      "note": "蟋蟀改出賽助陣，不再押注"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2",
++      "zhTW": "幫牠加油！（四成大獲全勝，六成白喊一場）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "蟋蟀改加油，不再押注"
++    },
++    {
++      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2",
++      "zhTW": "幫牠加油！（四成大獲全勝，六成白喊一場）",
++      "screen": "學府季事件選項（A）",
++      "maxWidth": 60,
++      "note": "蟋蟀改加油，不再押注"
++    },
++    {
++      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2",
++      "zhTW": "當公正裁判，誰也不幫",
++      "screen": "學府季事件選項（B）",
++      "maxWidth": 60,
++      "note": "裁判不押注"
++    },
++    {
++      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2",
++      "zhTW": "當公正裁判，誰也不幫",
++      "screen": "學府季事件選項（B）",
++      "maxWidth": 60,
++      "note": "裁判不押注"
++    },
++    {
++      "key": "ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2",
++      "zhTW": "同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起助陣。",
++      "screen": "學府事件說明文",
++      "maxWidth": 60,
++      "note": "蟋蟀改出賽助陣，不再押注"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-wording-1229b.translations.json b/i18n-requests/PROG-wording-1229b.translations.json
+new file mode 100644
+index 0000000000..6f1fc98cf7
+--- /dev/null
++++ b/i18n-requests/PROG-wording-1229b.translations.json
+@@ -0,0 +1,87 @@
++{
++  "task": "PROG-wording-1229b",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-wording-1229b.json.",
++  "translations": {
++    "en": {
++      "ui.ceremony.crowd_oath_congrats.1_v2": "Congratulations, {1}! {0} is your {2}, so finish every drop of tonight's soup!",
++      "ui.academy.flow.season.SE_AUTUMN_KITE.a_v2": "Take a risk: fly it sky-high (60%)",
++      "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2": "Take a risk: fly it sky-high (60%)",
++      "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2": "Take a risk: haul every sack (70%)",
++      "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2": "Take a risk: haul every sack (70%)",
++      "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2": "Take a risk: grab the biggest crab (50%)",
++      "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2": "Take a risk: grab the biggest crab (50%)",
++      "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2": "Take a risk: shovel the whole street (60%)",
++      "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2": "Take a risk: shovel the whole street (60%)",
++      "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2": "Take a risk: grind icy ink and write big (50%)",
++      "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2": "Take a risk: grind icy ink and write big (50%)",
++      "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2": "Take a risk: show off a skating trick (60%)",
++      "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2": "Take a risk: show off a skating trick (60%)",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2": "Arm-wrestle for supper",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2": "Arm-wrestle for supper",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2": "Challenge him! (50% stuffed, 50% hungry)",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2": "Challenge him! (50% stuffed, 50% hungry)",
++      "ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2": "A classmate rolls up his sleeves and grins: one arm-wrestling round, and the winner gets supper first.",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2": "His cricket is entering a match: cheer him on",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2": "His cricket is entering a match: cheer him on",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2": "Cheer it on! (40% big win, 60% cheering for nothing)",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2": "Cheer it on! (40% big win, 60% cheering for nothing)",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2": "Be the fair referee, back no one",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2": "Be the fair referee, back no one",
++      "ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2": "A classmate holds a tiny bamboo cage: his cricket won three bouts last night, and he wants you to cheer it on today."
++    },
++    "zh-CN": {
++      "ui.ceremony.crowd_oath_congrats.1_v2": "恭喜{1}！{0}是你的{2}，今天这碗汤一定要喝完！",
++      "ui.academy.flow.season.SE_AUTUMN_KITE.a_v2": "拼一把放高风筝（六成冲天，四成断线）",
++      "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2": "拼一把放高风筝（六成冲天，四成断线）",
++      "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2": "拼一把扛下全部麻袋（七成变壮，三成闪到腰）",
++      "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2": "拼一把扛下全部麻袋（七成变壮，三成闪到腰）",
++      "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2": "拼一把抢最大只螃蟹（五成到手，五成被夹）",
++      "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2": "拼一把抢最大只螃蟹（五成到手，五成被夹）",
++      "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2": "拼一把包下整条街的雪（六成大力士，四成累趴）",
++      "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2": "拼一把包下整条街的雪（六成大力士，四成累趴）",
++      "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2": "拼一把用冰碴磨墨写大字（五成神来之笔，五成满手墨）",
++      "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2": "拼一把用冰碴磨墨写大字（五成神来之笔，五成满手墨）",
++      "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2": "拼一把表演溜冰绝活（六成全场喝彩，四成摔进冰窟）",
++      "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2": "拼一把表演溜冰绝活（六成全场喝彩，四成摔进冰窟）",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2": "同学约你比腕力，赢的有宵夜",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2": "同学约你比腕力，赢的有宵夜",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2": "跟他比！（五成吃到撑，五成饿肚子）",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2": "跟他比！（五成吃到撑，五成饿肚子）",
++      "ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2": "同学卷起袖子，笑嘻嘻地说：比一场腕力，赢的人先吃宵夜。",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2": "同学的蟋蟀要出赛，拉你助阵",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2": "同学的蟋蟀要出赛，拉你助阵",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2": "帮它加油！（四成大获全胜，六成白喊一场）",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2": "帮它加油！（四成大获全胜，六成白喊一场）",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2": "当公正裁判，谁也不帮",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2": "当公正裁判，谁也不帮",
++      "ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2": "同学捧着一只小竹笼，说他的蟋蟀昨晚赢了三场，今天要拉你一起助阵。"
++    },
++    "ja": {
++      "ui.ceremony.crowd_oath_congrats.1_v2": "おめでとう、{1}！{0}は君の{2}だ、今日のスープは残さず飲み干そう！",
++      "ui.academy.flow.season.SE_AUTUMN_KITE.a_v2": "思い切って高く揚げる（六割で急上昇）",
++      "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2": "思い切って高く揚げる（六割で急上昇）",
++      "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2": "思い切って袋を全部担ぐ（七割で筋肉増）",
++      "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2": "思い切って袋を全部担ぐ（七割で筋肉増）",
++      "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2": "思い切って一番大きい蟹へ（五割で確保）",
++      "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2": "思い切って一番大きい蟹へ（五割で確保）",
++      "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2": "思い切って通り全部の雪かき（六割で怪力）",
++      "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2": "思い切って通り全部の雪かき（六割で怪力）",
++      "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2": "思い切って氷墨で大書き（五割で神筆）",
++      "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2": "思い切って氷墨で大書き（五割で神筆）",
++      "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2": "思い切って氷上芸を披露（六割で大喝采）",
++      "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2": "思い切って氷上芸を披露（六割で大喝采）",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2": "勝てば夜食、腕相撲の勝負",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2": "勝てば夜食、腕相撲の勝負",
++      "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2": "勝負！（五割で腹いっぱい、五割で空腹）",
++      "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2": "勝負！（五割で腹いっぱい、五割で空腹）",
++      "ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2": "同級生が袖をまくって笑う。「腕相撲を一番だけ。勝った方が先に夜食だ」",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2": "友達のコオロギが試合に出る、応援を頼まれた",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2": "友達のコオロギが試合に出る、応援を頼まれた",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2": "応援する！（四割で大勝ち、六割はただの声援）",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2": "応援する！（四割で大勝ち、六割はただの声援）",
++      "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2": "公正な審判役、誰にも肩入れしない",
++      "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2": "公正な審判役、誰にも肩入れしない",
++      "ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2": "同級生が小さな竹籠を抱えてくる。「昨夜は三連勝した」今日は応援に来てくれと頼まれた。"
++    }
++  }
++}
+diff --git a/i18n-requests/first-year-dangjia-1228c.json b/i18n-requests/first-year-dangjia-1228c.json
+index 08e18455be..6d1dab95d5 100644
+--- a/i18n-requests/first-year-dangjia-1228c.json
++++ b/i18n-requests/first-year-dangjia-1228c.json
+@@ -3,7 +3,7 @@
+   "requests": [
+     {
+       "key": "child.talk.line1.dangjia",
+-      "zhTW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」",
++      "zhTW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想跟當家的借錢買糖。」",
+       "screen": "clan-shrine",
+       "maxWidth": 60,
+       "note": "祖念／祖晴專用的親子談話：原句的爹換成當家的"
+diff --git a/i18n-requests/first-year-dangjia-1228c.translations.json b/i18n-requests/first-year-dangjia-1228c.translations.json
+index cc96e17fa0..00920fde85 100644
+--- a/i18n-requests/first-year-dangjia-1228c.translations.json
++++ b/i18n-requests/first-year-dangjia-1228c.translations.json
+@@ -3,7 +3,7 @@
+   "note": "當家的：日文暫用「当主さま」請總PM 確認；英文原句本來就沒叫爹，照抄",
+   "translations": {
+     "zh-CN": {
+-      "child.talk.line1.dangjia": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想借当家的的钱买糖。”",
++      "child.talk.line1.dangjia": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想跟当家的借钱买糖。”",
+       "child.talk.line2.dangjia": "孩子说：“老师说曹冲称象很聪明，那我来称称当家的的零食有多重。”你默默把糖罐抱紧。",
+       "child.talk.line3.dangjia": "孩子认真地问：“刘备三顾茅庐才请到人，当家的要不要也三顾我的房间，请我出来吃饭？”"
+     },
+diff --git a/tests/AcademyRunRecap.test.ts b/tests/AcademyRunRecap.test.ts
+index 0d31c0e724..366d99b0b4 100644
+--- a/tests/AcademyRunRecap.test.ts
++++ b/tests/AcademyRunRecap.test.ts
+@@ -190,7 +190,7 @@ export function createAcademyRunRecapSuite(): TestSuite {
+         assert.equals('trait.gambleAllWon', card.closingId);
+         assert.equals(cfg.closing.find((c) => c.id === 'trait.gambleAllWon')!.text.ja, buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'ja').summary);
+         const en = buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'en').summary;
+-        assert.isTrue(en.includes('Gambled'), en);
++        assert.isTrue(en.includes('Took a bold shot'), en);
+     });
+ 
+     suite.test('優先序：有條件的評級句 > 特徵型句 > 無條件預設句', () => {
+diff --git a/tests/AcademySeasonEventI18n.test.ts b/tests/AcademySeasonEventI18n.test.ts
+index 18ba98b13a..872f96bcad 100644
+--- a/tests/AcademySeasonEventI18n.test.ts
++++ b/tests/AcademySeasonEventI18n.test.ts
+@@ -11,6 +11,7 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { warnLen } from './i18nLenGuard';
++import { ALWAYS_KEY_ALIASES } from '../assets/scripts/core/systems/FirstYearText';
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+ const fs = require('fs') as typeof import('fs');
+ // eslint-disable-next-line @typescript-eslint/no-require-imports
+@@ -26,6 +27,9 @@ const BASE_LOCALE = 'zh-TW';
+ const KEY_PREFIX = 'ui.academy.season_event.';
+ const MAX_RATIO = 1.8;
+ 
++/** zh-TW 實際顯示的字：換鍵表（ALWAYS_KEY_ALIASES）有就用新鍵的中文後備，否則主翻譯檔原文 */
++const effectiveZh = (key: string): string => ALWAYS_KEY_ALIASES[key]?.[1] ?? tables[BASE_LOCALE][key];
++
+ type StringTable = Record<string, string>;
+ 
+ const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+@@ -94,7 +98,7 @@ export function createAcademySeasonEventI18nSuite(): TestSuite {
+         const mismatched: string[] = [];
+         for (const row of expectedRows()) {
+             row.keys.forEach((key, i) => {
+-                if (tables[BASE_LOCALE][key] !== row.zh[i]) mismatched.push(`${key}: ${tables[BASE_LOCALE][key]} vs ${row.zh[i]}`);
++                if (effectiveZh(key) !== row.zh[i]) mismatched.push(`${key}: ${effectiveZh(key)} vs ${row.zh[i]}`);
+             });
+         }
+         assert.equals(0, mismatched.length, `zh-TW 與池子不一致：${mismatched.slice(0, 10).join('; ')}`);
+diff --git a/tests/DaughterRouteFlow.test.ts b/tests/DaughterRouteFlow.test.ts
+index bc192b8a3e..2d8fee96c9 100644
+--- a/tests/DaughterRouteFlow.test.ts
++++ b/tests/DaughterRouteFlow.test.ts
+@@ -113,7 +113,7 @@ export function createDaughterRouteFlowSuite(): TestSuite {
+         assert.isFalse(empty.actives.drPanel);
+         assert.isTrue(empty.actives.drEmptyHint);
+         assert.equals('關閉', empty.texts.closeDrLabel);
+-        assert.equals('b名 擇定前路：後宮女官。', empty.texts.drNotice);
++        assert.equals('b名 擇定前路：府內女官。', empty.texts.drNotice);
+         assert.isFalse(empty.enabled.btnFrontline);
+     });
+ 
+diff --git a/tests/FirstYearEntrust.test.ts b/tests/FirstYearEntrust.test.ts
+index 65926bf42a..b17fab0f02 100644
+--- a/tests/FirstYearEntrust.test.ts
++++ b/tests/FirstYearEntrust.test.ts
+@@ -95,6 +95,7 @@ export function createFirstYearEntrustSuite(): TestSuite {
+             assert.equals(key, childLineKeyFor('other-child', key));
+             const own = childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key);
+             if (/父子/.test(zh[key])) assert.equals('', own, key);
++            else if (key === 'child.talk.line1') assert.equals('你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想跟當家的借錢買糖。」', childLineText(own, own), key);
+             else assert.equals(zh[key].replace(/爹/g, '當家的'), childLineText(own, own), key);
+         }
+         const asked = (JSON.parse(readFileSync(join(__dirname, '../i18n-requests/first-year-dangjia-1228c.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+diff --git a/tests/FirstYearWordingV2.test.ts b/tests/FirstYearWordingV2.test.ts
+new file mode 100644
+index 0000000000..bff9b172a0
+--- /dev/null
++++ b/tests/FirstYearWordingV2.test.ts
+@@ -0,0 +1,60 @@
++/**
++ * PROG-wording-1229b：不分年份一律換鍵（ALWAYS_KEY_ALIASES）。
++ * 主翻譯檔不動，舊鍵一律改指 `_v2` 新鍵；中文後備要與申請檔 PROG-wording-1229b.json 一致。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { ALWAYS_KEY_ALIASES, firstYearAlias, setFirstYearSaveSource } from '../assets/scripts/core/systems/FirstYearText';
++import { setFirstYearLineSkipSource } from '../assets/scripts/core/systems/FirstYearLineSkip';
++import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
++
++interface RequestFile { requests: Array<{ key: string; zhTW: string }> }
++
++export function createFirstYearWordingV2Suite(): TestSuite {
++    const suite = new TestSuite('FirstYearWordingV2 (不分年份換鍵)');
++
++    const request = JSON.parse(readFileSync(join(process.cwd(), 'i18n-requests/PROG-wording-1229b.json'), 'utf-8')) as RequestFile;
++    const zhOf = new Map(request.requests.map((r) => [r.key, r.zhTW] as const));
++
++    suite.test('換鍵表：新鍵名＝原鍵加 _v2，中文後備與申請檔一致，且每個新鍵都有申請', () => {
++        const olds = Object.keys(ALWAYS_KEY_ALIASES);
++        assert.equals(25, olds.length, '換鍵表筆數');
++        for (const old of olds) {
++            const [newKey, zh] = ALWAYS_KEY_ALIASES[old];
++            assert.equals(`${old}_v2`, newKey, `${old} 的新鍵名`);
++            assert.equals(zh, zhOf.get(newKey), `${newKey} 的中文後備要與申請檔相同`);
++        }
++    });
++
++    suite.test('換鍵表不含賭字，也不含押注的說法', () => {
++        for (const old of Object.keys(ALWAYS_KEY_ALIASES)) {
++            const zh = ALWAYS_KEY_ALIASES[old][1];
++            assert.isFalse(zh.includes('賭'), `${old} 仍含「賭」：${zh}`);
++            assert.isFalse(zh.includes('押注'), `${old} 仍含「押注」：${zh}`);
++        }
++    });
++
++    suite.test('換鍵不分年份、不分新流程存檔：一律指新鍵', () => {
++        try {
++            setFirstYearLineSkipSource(() => false);
++            setFirstYearSaveSource(null);
++            const alias = firstYearAlias('ui.academy.flow.season.SE_AUTUMN_KITE.a');
++            assert.equals('ui.academy.flow.season.SE_AUTUMN_KITE.a_v2', alias?.[0] ?? '');
++            assert.equals('拚一把放高風箏（六成衝天，四成斷線）', alias?.[1] ?? '');
++            assert.isTrue(firstYearAlias('ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2') !== null);
++            assert.isTrue(firstYearAlias('some.untouched.key') === null);
++        } finally {
++            setFirstYearLineSkipSource(null);
++        }
++    });
++
++    suite.test('t 查舊鍵：主翻譯檔沒有新鍵時回中文後備，佔位符照填', () => {
++        const i18n = new I18nSystem();
++        assert.equals('拚一把放高風箏（六成衝天，四成斷線）', i18n.t('ui.academy.season_event.SE_AUTUMN_KITE.opt_1'));
++        assert.equals('同學捲起袖子，笑嘻嘻地說：比一場腕力，贏的人先吃宵夜。', i18n.t('ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER'));
++        assert.equals('恭喜乙！甲是你的丙，今天這碗湯一定要喝完！', i18n.t('ui.ceremony.crowd_oath_congrats.1', '甲', '乙', '丙'));
++    });
++
++    return suite;
++}
