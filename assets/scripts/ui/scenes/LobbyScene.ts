@@ -5259,7 +5259,8 @@ export class LobbyScene extends Component {
         const panel = this._year1Panel;
         if (!goals || !panel) return;
         // 任何面板開著時不顯示、也不領獎跳提示；回大廳後由同步流程再刷新（教學步驟條掛在面板底下，一起收）
-        if (isLobbyPanelOpen(this.node.children)) { panel.node.active = false; return; }
+        // 記下是整頁收掉的，巡檢才會在關頁後叫回來
+        if (isLobbyPanelOpen(this.node.children) || this._seasonNewsShowing) { panel.node.active = false; this._year1HiddenByPanel = true; return; }
         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
             panel.node.active = false;
@@ -7417,6 +7418,7 @@ export class LobbyScene extends Component {
     }
 
     private _year1HiddenByPanel = false;
+    private _seasonNewsShowing = false;
 
     /**
      * 浮層讓位巡檢（第 12 版修錯 5、7）：
@@ -9164,10 +9166,14 @@ export class LobbyScene extends Component {
             const year1Host = this.node.getChildByName('Year1GoalsHost');
             const year1WasOn = !!year1Host?.active;
             if (year1Host) year1Host.active = false;
+            this._seasonNewsShowing = true;
             try {
             await this._seasonNewsPopup.show(host, view);
             } finally {
+                this._seasonNewsShowing = false;
                 if (year1Host?.isValid) year1Host.active = year1WasOn;
+                // 小報期間巡檢可能想叫回卡片而被擋下：讓下一輪巡檢再叫一次
+                if (!year1WasOn) this._year1HiddenByPanel = true;
             }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報開啟失敗', error);

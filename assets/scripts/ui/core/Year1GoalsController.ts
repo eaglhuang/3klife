@@ -70,8 +70,19 @@ export class Year1GoalsController {
         const allDone = view.completedCount >= view.total;
         // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
         const hint = buildYear1ProgressHint(this._table, view);
-        const hintText = view.next
-            ? t('year1.panel.next', t(view.next.actionKey))
+        // 沒有子嗣時培育畫面是空頁：改帶去結親，卡片上的字跟著改，不叫玩家和還沒出生的孩子互動
+        const needChild = view.next?.nextAction === 'nurture' && session.hasNurtureChild === false;
+        // 新字還沒進翻譯總檔前用中文原文
+        const pending = (key: string, zh: string): string => { const text = t(key); return text === key ? zh : text; };
+        let actionText: string | null = null;
+        if (needChild) actionText = pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
+        else if (view.next) actionText = t(view.next.actionKey);
+        // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
+        if (actionText !== null && view.next?.trigger.type === 'year-end-rank') {
+            actionText = `${stripTrailingJoke(actionText)}，${pending('year1.goal.top3_sprint.how', '推進到年底就會結算')}`;
+        }
+        const hintText = actionText !== null
+            ? t('year1.panel.next', actionText)
             : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
         return {
             visible: view.visible,
@@ -80,9 +91,8 @@ export class Year1GoalsController {
                 : t(hint.key === 'year1.hint.wrapup' ? 'year1.hint.wrapup' : 'year1.hint.done'),
             ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
-            nextActionText: view.next ? t(view.next.actionKey) : null,
-            // 沒有子嗣時培育畫面是空頁：改帶去結親
-            nextAction: view.next?.nextAction === 'nurture' && session.hasNurtureChild === false ? 'bonding' : view.next?.nextAction ?? null,
+            nextActionText: actionText,
+            nextAction: needChild ? 'bonding' : view.next?.nextAction ?? null,
             grandSlam: view.grandSlam,
         };
     }
