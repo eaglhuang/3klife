@@ -1,0 +1,556 @@
+diff --git a/assets/scripts/battle/shared/BattleJournal.ts b/assets/scripts/battle/shared/BattleJournal.ts
+new file mode 100644
+index 000000000..f5696dfc7
+--- /dev/null
++++ b/assets/scripts/battle/shared/BattleJournal.ts
+@@ -0,0 +1,140 @@
++/**
++ * BattleJournal — 記下對 BattleController 的每一步操作，重開後原樣重播（戰鬥中途暫存）。
++ *
++ * 只記最外層呼叫（控制器內部互相呼叫不記）。每步另記執行前的亂數狀態，場外程式用掉亂數也不影響重播。
++ * 不改任何戰鬥規則；沒掛上紀錄器時控制器行為完全相同。
++ * 事件監聽裡回呼控制器（例如副將自動放招）算內層呼叫不另記：重播時必須掛著同一批監聽。
++ *
++ * Unity 對照：像在 Command 入口包一層 recorder，回放時照順序再 Invoke 一次。
++ */
++import type { BattleController } from '../controllers/BattleController';
++import { services } from '../../core/managers/ServiceLoader';
++import { sha256Hex, stableStringify } from '../../shared/battle/BattleInputLog';
++import type { BattleJournalOp } from '../../core/systems/BattleResume';
++
++/** 畫面層會呼叫、且會改戰場狀態或用掉亂數的方法；新增這類方法要加進來 */
++export const BATTLE_JOURNAL_METHODS = [
++    'tryDeployTroop', 'deployTroop', 'tryDelegateDeploy', 'tryDelegateDeployAuto', 'runPlayerDelegateDeployPhase',
++    'setDelegateEnabled', 'enableDelegateFromGeneral', 'disableDelegate', 'pickDelegateLane', 'tryDelegateGeneralSortie',
++    'runDelegateSkillPhase', 'runDelegateSupportSkills', 'runDeputyAutoCast', 'activateSupportSkill',
++    'startGeneralDuel', 'cancelGeneralDuelPlacement', 'placeGeneralOnBoard',
++    'triggerGeneralSkill', 'triggerPlayerSeedTactic', 'triggerPlayerBattleSkill', 'triggerTigerTallySkill', 'castBattleSkill',
++    'useWeatherItem', 'trySpendTacticPoints', 'spendEnemyTacticPoints', 'publishEnemyIntent',
++    'advanceTurn', 'resolvePlayerTurn', 'resolveEnemyTurn', 'finalizeEnemyTurn', 'finalizeAdvanceTurn',
++    'offerDuelChoice', 'takeDuelChoice', 'answerDuelChoice', 'resolveDuelChallenge',
++    'attemptRetreat', 'retreatBattle', 'awardBattleFame',
++] as const;
++
++export interface BattleRandomPort { read(): number; write(state: number): void }
++
++const UNDEF = '\u0000u';
++
++function encode(value: unknown): unknown {
++    if (value === undefined) return UNDEF;
++    if (Array.isArray(value)) return value.map(encode);
++    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, encode(v)]));
++    return value;
++}
++
++function decode(value: unknown): unknown {
++    if (value === UNDEF) return undefined;
++    if (Array.isArray(value)) return value.map(decode);
++    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decode(v)]));
++    return value;
++}
++
++/** 戰場摘要：部隊、雙方主將、城寨、回合與糧、出征帳本、亂數狀態 */
++export function battleStateDigest(ctrl: BattleController, random: BattleRandomPort): string {
++    const units = Array.from(ctrl.state.units.values())
++        .map((u) => [u.id, u.faction, u.type, u.lane, u.depth, u.currentHp, u.maxHp, u.attack, u.defense])
++        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
++    const general = (g: typeof ctrl.state.playerGeneral): unknown => (g ? [g.id, g.currentHp, g.maxHp, g.currentSp] : null);
++    const snap = services().battle.getSnapshot();
++    return sha256Hex(stableStringify(JSON.parse(JSON.stringify({
++        units, p: general(ctrl.state.playerGeneral), e: general(ctrl.state.enemyGeneral),
++        fortress: [ctrl.state.playerFortressHp, ctrl.state.enemyFortressHp], turn: snap.turn, food: snap.playerFood,
++        weather: ctrl.state.weather, sortie: ctrl.getSortieState(), rng: random.read(),
++        deploy: ctrl.getPlayerDeployProgress(), delegate: ctrl.isDelegateEnabled(), duel: ctrl.pendingDuelChoice()?.id ?? null,
++        tactic: [ctrl.getPlayerTacticPointState().current ?? null, ctrl.getEnemyTacticPoints()],
++    }))));
++}
++
++export class BattleJournal {
++    public readonly ops: BattleJournalOp[];
++    private depth = 0;
++    private attached: string[] = [];
++
++    constructor(
++        private readonly ctrl: BattleController,
++        private readonly random: BattleRandomPort,
++        /** 每記一步呼叫一次：畫面層在這裡寫暫存或（戰鬥結束時）清掉 */
++        private readonly onStep?: () => void,
++        ops: readonly BattleJournalOp[] = [],
++    ) {
++        this.ops = [...ops];
++    }
++
++    /** 開戰準備完成後才掛上：準備階段重開時由畫面層照原流程再做一次 */
++    public attach(): void {
++        const target = this.ctrl as unknown as Record<string, unknown>;
++        for (const name of BATTLE_JOURNAL_METHODS) {
++            const original = target[name];
++            if (typeof original !== 'function') throw new Error(`BattleJournal: 控制器沒有方法 ${name}`);
++            target[name] = (...args: unknown[]): unknown => {
++                if (this.depth > 0) return (original as (...a: unknown[]) => unknown).apply(this.ctrl, args);
++                const op: BattleJournalOp = [name, encode(args) as unknown[], this.random.read()];
++                this.depth += 1;
++                let threw = true;
++                try {
++                    const result = (original as (...a: unknown[]) => unknown).apply(this.ctrl, args);
++                    threw = false;
++                    return result;
++                } finally {
++                    this.depth -= 1;
++                    if (threw) op[3] = 1;
++                    this.ops.push(op);
++                    this.onStep?.();
++                }
++            };
++            this.attached.push(name);
++        }
++        // 開戰當下就寫一份：第一步之前重開也要問，不能看完敵陣就無損離開
++        this.onStep?.();
++    }
++
++    public detach(): void {
++        const target = this.ctrl as unknown as Record<string, unknown>;
++        for (const name of this.attached) delete target[name];
++        this.attached = [];
++    }
++}
++
++export type BattleReplayResult = { ok: true } | { ok: false; reason: 'setup-mismatch' | 'replay-mismatch' | 'replay-error' };
++
++/**
++ * 在「照原流程準備好、還沒掛紀錄器」的控制器上重播。失敗時控制器已不可用，呼叫端要丟掉暫存並重新開戰或回大廳。
++ */
++export function replayBattleJournal(
++    ctrl: BattleController, random: BattleRandomPort,
++    snapshot: { setup: { digest: string }; ops: readonly BattleJournalOp[]; digest: string },
++): BattleReplayResult {
++    const prior = random.read();
++    const fail = (reason: 'setup-mismatch' | 'replay-mismatch' | 'replay-error'): BattleReplayResult => {
++        random.write(prior); // 接不起來：亂數源還原，不把正式存檔的亂數倒回去
++        return { ok: false, reason };
++    };
++    try {
++        if (battleStateDigest(ctrl, random) !== snapshot.setup.digest) return fail('setup-mismatch');
++        const target = ctrl as unknown as Record<string, (...a: unknown[]) => unknown>;
++        for (const [name, args, rng, threw] of snapshot.ops) {
++            if (!(BATTLE_JOURNAL_METHODS as readonly string[]).includes(name)) return fail('replay-error');
++            random.write(rng);
++            // 當時就丟例外的步驟（畫面層吞掉後繼續打）照樣執行、照樣吞掉，結果由最後的摘要把關
++            try { target[name](...(decode(args) as unknown[])); } catch (error) { if (!threw) throw error; }
++        }
++        // 沒有任何步驟時，摘要就是開戰準備的摘要
++        return battleStateDigest(ctrl, random) === snapshot.digest ? { ok: true } : fail('replay-mismatch');
++    } catch {
++        return fail('replay-error');
++    }
++}
+diff --git a/assets/scripts/battle/shared/BattleJournal.ts.meta b/assets/scripts/battle/shared/BattleJournal.ts.meta
+new file mode 100644
+index 000000000..4e0671e73
+--- /dev/null
++++ b/assets/scripts/battle/shared/BattleJournal.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "1fc0baa2-55d7-4d01-984e-0f4756f2bbfe",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 721c6c57d..a1dd1e0a2 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -4146,6 +4146,11 @@ export class GameSession implements AcademyRecordPort {
+         return this._seeded.snapshot().state;
+     }
+ 
++    /** 戰鬥中途暫存重播用：把存檔亂數源撥回指定狀態（狀態值與 omenSeed 同一個） */
++    public restoreRandomState(state: number): void {
++        this._seeded.restore({ algorithm: 'mulberry32-v1', state });
++    }
++
+     /** 出生紀錄以子嗣 UID 去重並複製；結緣確認流程會在此之後呼叫既有 save。 */
+     public recordBreedingBirth(record: BreedingBirthRecord): void {
+         this._breedingBirthRecords = normalizeBreedingBirthRecords([...this._breedingBirthRecords, record]);
+@@ -6567,6 +6572,10 @@ export class GameSession implements AcademyRecordPort {
+      * 只在戰場真正開局時呼叫一次；預覽出征編制不呼叫，避免吃掉折扣。
+      * 暫定：標記只存在記憶體，讀檔後不保留（規格未定，之後若要保留再進存檔）。
+      */
++    public restoreTallyFoodDiscount(armed: boolean): void {
++        this._tallyFoodDiscountArmed = armed;
++    }
++
+     public consumeTallyFoodDiscount(): boolean {
+         const armed = this._tallyFoodDiscountArmed;
+         this._tallyFoodDiscountArmed = false;
+diff --git a/assets/scripts/core/systems/BattleResume.ts b/assets/scripts/core/systems/BattleResume.ts
+new file mode 100644
+index 000000000..d947b88db
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleResume.ts
+@@ -0,0 +1,111 @@
++/**
++ * BattleResume — 戰鬥中途暫存的資料格式與存讀驗證（純邏輯，不依賴 cc）。
++ *
++ * 暫存放在本機另一把鑰匙，不進正式存檔、不動 SAVE_VERSION、不上傳。內容是「開場的亂數狀態＋玩家與敵方的每一步操作」，
++ * 重開後照原樣重播到中斷點（BattleJournal），所以結果與沒中斷時相同。
++ * 一場打完（含撤退、放棄）要在呼叫 recordBattle 入帳時清掉，結算後就接不回來。
++ *
++ * 畫面層接線的規定（少一項重播就會和沒中斷不同）：
++ *   1. 畫面與副將、戰功等事件監聽全部掛好後才重播（副將自動放招、擒將與戰功統計都靠事件）。
++ *   2. 開戰準備照原值：委任開關、免費重打身分、缺糧折扣、掉寶種子、出征支援都從 setup 帶回，不讀現在的偏好。
++ *   3. 重播後先看 pendingDuelChoice()（要重開單挑窗），再看 interruptedBattleStep()（補完敵方回合）。
++ *   4. 同一頁重打：先 detach、清暫存，準備完再掛新的紀錄器。
++ *   5. 重播前不可讓玩家進大廳（重播會把亂數源撥回戰鬥當時）。
++ *
++ * Unity 對照：像把 replay file 寫進 PlayerPrefs 的另一個 key。
++ */
++export const BATTLE_RESUME_KEY = '3klife.battleResume';
++export const BATTLE_RESUME_VERSION = 1;
++export const BATTLE_RESUME_TTL_MS = 24 * 60 * 60 * 1000;
++/** 以 UTF-16 兩位元組計的上限（瀏覽器實際佔用） */
++export const BATTLE_RESUME_MAX_BYTES = 200 * 1024;
++
++/** [控制器方法名, 參數（undefined 以記號保留）, 執行前的亂數狀態, 當時有丟例外記 1] */
++export type BattleJournalOp = [string, unknown[], number, 1?];
++
++export interface BattleResumeSnapshot {
++    v: number;
++    ruleVer: number;
++    savedAt: number;
++    /** 存檔指紋（battleResumeSaveKey）：換存檔、換進度就不接 */
++    saveKey: string;
++    /** 再進同一場要用的入口參數（IBattleEntryParams），畫面層原樣帶回 */
++    entry: unknown;
++    setup: {
++        /** 開戰準備「之前」的亂數狀態 */
++        rng: number;
++        /** 勝利掉寶的種子：不帶回來就能靠重開重抽 */
++        rewardSeed: number;
++        /** 開戰準備完成時的戰場摘要；重開後對不上就不接 */
++        digest: string;
++        /** 畫面層開戰準備用到、重開後不會自己回來的值（出征支援、折扣旗標等） */
++        extra?: unknown;
++    };
++    ops: BattleJournalOp[];
++    /** 最後一步之後的戰場摘要 */
++    digest: string;
++    turn: number;
++}
++
++export interface BattleResumeStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
++
++export type BattleResumeDiscardReason = 'corrupt' | 'version' | 'expired' | 'save-changed';
++export type BattleResumeRead =
++    | { status: 'none' }
++    | { status: 'ok'; snapshot: BattleResumeSnapshot }
++    | { status: 'discard'; reason: BattleResumeDiscardReason };
++
++/** 同一份存檔的同一個進度：出征到結算之間這些值不會變，結算或換檔後會變 */
++export function battleResumeSaveKey(parts: {
++    season: number; leadId: string; leadProgress: string; rosterIds: readonly string[]; cityTroops: number;
++}): string {
++    return [parts.season, parts.leadId, parts.leadProgress, parts.cityTroops, [...parts.rosterIds].sort().join(',')].join('|');
++}
++
++/** 寫入；超過上限或本機儲存不可用回 false（不影響戰鬥），超過上限時連舊的一起清掉，避免接回舊進度 */
++export function writeBattleResume(storage: BattleResumeStorage | null, snapshot: BattleResumeSnapshot): boolean {
++    if (!storage) return false;
++    try {
++        const text = JSON.stringify(snapshot);
++        if (text.length * 2 > BATTLE_RESUME_MAX_BYTES) { clearBattleResume(storage); return false; }
++        storage.setItem(BATTLE_RESUME_KEY, text);
++        return true;
++    } catch {
++        // 寫不進去（例如配額滿）時舊的不能留，否則接回較早的進度等於悔棋
++        clearBattleResume(storage);
++        return false;
++    }
++}
++
++/** 暫存停在半個回合時，畫面層要補做的步驟（和 TurnFlowManager 中斷收尾相同） */
++export function interruptedBattleStep(ops: readonly BattleJournalOp[]): 'none' | 'enemy-turn' | 'enemy-finalize' {
++    for (let i = ops.length - 1; i >= 0; i -= 1) {
++        const name = ops[i][0];
++        if (name === 'finalizeEnemyTurn' || name === 'advanceTurn' || name === 'finalizeAdvanceTurn') return 'none';
++        if (name === 'resolveEnemyTurn') return 'enemy-finalize';
++        if (name === 'resolvePlayerTurn') return 'enemy-turn';
++    }
++    return 'none';
++}
++
++export function clearBattleResume(storage: BattleResumeStorage | null): void {
++    try { storage?.setItem(BATTLE_RESUME_KEY, ''); } catch { /* 本機儲存不可用 */ }
++}
++
++export function readBattleResume(
++    storage: BattleResumeStorage | null, now: number, ruleVer: number, saveKey: string,
++): BattleResumeRead {
++    let text: string | null = null;
++    try { text = storage?.getItem(BATTLE_RESUME_KEY) ?? null; } catch { return { status: 'none' }; }
++    if (!text) return { status: 'none' };
++    let s: BattleResumeSnapshot;
++    try { s = JSON.parse(text) as BattleResumeSnapshot; } catch { return { status: 'discard', reason: 'corrupt' }; }
++    if (!s || typeof s !== 'object') return { status: 'discard', reason: 'corrupt' };
++    if (s.v !== BATTLE_RESUME_VERSION || s.ruleVer !== ruleVer) return { status: 'discard', reason: 'version' };
++    const opOk = (op: unknown): boolean => Array.isArray(op) && typeof op[0] === 'string' && Array.isArray(op[1]) && Number.isInteger(op[2]);
++    if (!Array.isArray(s.ops) || !s.ops.every(opOk) || !s.setup || !Number.isInteger(s.setup.rng) || !Number.isInteger(s.setup.rewardSeed)
++        || typeof s.setup.digest !== 'string' || typeof s.digest !== 'string' || !Number.isFinite(s.savedAt)) return { status: 'discard', reason: 'corrupt' };
++    if (now - s.savedAt > BATTLE_RESUME_TTL_MS) return { status: 'discard', reason: 'expired' };
++    if (s.saveKey !== saveKey) return { status: 'discard', reason: 'save-changed' };
++    return { status: 'ok', snapshot: s };
++}
+diff --git a/assets/scripts/core/systems/BattleResume.ts.meta b/assets/scripts/core/systems/BattleResume.ts.meta
+new file mode 100644
+index 000000000..674121d30
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleResume.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "8c907de3-85fa-44e7-be42-9f3334196adc",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
+new file mode 100644
+index 000000000..62171d025
+--- /dev/null
++++ b/tests/BattleResume.test.ts
+@@ -0,0 +1,230 @@
++/**
++ * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
++ */
++import { EVENT_NAMES, Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../assets/scripts/battle/shared/BattleJournal';
++import {
++    BATTLE_RESUME_KEY, BATTLE_RESUME_TTL_MS, BATTLE_RESUME_VERSION, battleResumeSaveKey, clearBattleResume, interruptedBattleStep, readBattleResume, writeBattleResume,
++    type BattleResumeSnapshot, type BattleResumeStorage,
++} from '../assets/scripts/core/systems/BattleResume';
++import { SeededRandom } from '../assets/scripts/core/systems/SeededRandom';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { TestSuite, assert } from './TestRunner';
++
++const RULE = 7;
++const NOW = 1_800_000_000_000;
++const LANES = 5;
++
++function general(id: string, faction: Faction): GeneralUnit {
++    return new GeneralUnit({
++        id, name: id, faction, hp: 3000, maxSp: 100, initialSp: 100, str: 70, int: 80, lea: 80,
++        skillId: 'cao-cao-tactics', battlePrimarySkillId: 'cao-cao-tactics', tacticSlots: [],
++    });
++}
++
++function memory(): BattleResumeStorage & { data: Map<string, string> } {
++    const data = new Map<string, string>();
++    return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => { data.set(k, v); } };
++}
++
++interface Game { ctrl: BattleController; random: BattleRandomPort }
++
++/** 照原流程開戰（不含紀錄器）。seed 由暫存帶回；noise 模擬重開後亂數源停在別的位置 */
++function setup(seed: number): Game {
++    services().initialize();
++    const source = new SeededRandom(seed);
++    services().session.setRandomSource(() => source.next());
++    const random: BattleRandomPort = {
++        read: () => source.snapshot().state,
++        write: (state) => source.restore({ algorithm: 'mulberry32-v1', state }),
++    };
++    const ctrl = new BattleController();
++    ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
++    ctrl.publishEnemyIntent();
++    return { ctrl, random };
++}
++
++const finished = (ctrl: BattleController): boolean =>
++    !!ctrl.state.playerGeneral?.isDead() || !!ctrl.state.enemyGeneral?.isDead()
++    || ctrl.state.playerFortressHp <= 0 || ctrl.state.enemyFortressHp <= 0;
++
++/** 固定腳本的一個回合：部署兩次（失敗也算一步）、有時放招、走完雙方回合 */
++function playTurn({ ctrl }: Game, turn: number): void {
++    const troops = [TroopType.Cavalry, TroopType.Infantry, TroopType.Shield, TroopType.Archer, TroopType.Pikeman];
++    ctrl.tryDeployTroop(troops[turn % 5], turn % LANES);
++    ctrl.tryDeployTroop(troops[(turn + 2) % 5], (turn + 2) % LANES, undefined, {});
++    if (turn % 3 === 0) ctrl.triggerGeneralSkill();
++    ctrl.resolvePlayerTurn();
++    ctrl.resolveEnemyTurn();
++    ctrl.finalizeEnemyTurn();
++}
++
++const TURNS = 12;
++
++/** interrupts：打完第幾回合後整個重開（控制器、亂數源、戰鬥服務全部重來），只靠暫存接回 */
++function run(interrupts: readonly number[]): { digest: string; storage: ReturnType<typeof memory>; game: Game; journal: BattleJournal; replayMs: number[] } {
++    const seed = 20261227;
++    const storage = memory();
++    let replayMs: number[] = [];
++    let game = setup(seed);
++    const setupDigest = battleStateDigest(game.ctrl, game.random);
++    const hook = (g: Game): BattleJournal => {
++        const journal: BattleJournal = new BattleJournal(g.ctrl, g.random, () => {
++            const snapshot: BattleResumeSnapshot = {
++                v: BATTLE_RESUME_VERSION, ruleVer: RULE, savedAt: NOW, saveKey: 'k', entry: { encounterId: 'x' },
++                setup: { rng: seed, rewardSeed: 1234, digest: setupDigest },
++                ops: journal.ops, digest: battleStateDigest(g.ctrl, g.random), turn: services().battle.getSnapshot().turn,
++            };
++            writeBattleResume(storage, snapshot);
++        }, restored);
++        journal.attach();
++        return journal;
++    };
++    let restored: BattleResumeSnapshot['ops'] = [];
++    let journal = hook(game);
++    for (let turn = 1; turn <= TURNS && !finished(game.ctrl); turn += 1) {
++        playTurn(game, turn);
++        if (!interrupts.includes(turn)) continue;
++        const read = readBattleResume(storage, NOW + 1000, RULE, 'k');
++        assert.equals('ok', read.status);
++        const snapshot = (read as { snapshot: BattleResumeSnapshot }).snapshot;
++        game = setup(snapshot.setup.rng);
++        const started = Date.now();
++        const replayed = replayBattleJournal(game.ctrl, game.random, snapshot);
++        replayMs.push(Date.now() - started);
++        assert.isTrue(replayed.ok, JSON.stringify(replayed));
++        restored = snapshot.ops;
++        journal = hook(game);
++    }
++    return { digest: battleStateDigest(game.ctrl, game.random), storage, game, journal, replayMs };
++}
++
++export function createBattleResumeSuite(): TestSuite {
++    const suite = new TestSuite('BattleResume');
++
++    suite.test('第 1、5、10 回合中斷再接，最後結果相同', () => {
++        const base = run([]);
++        assert.isTrue(base.journal.ops.length > 40, `ops ${base.journal.ops.length}`);
++        for (const turn of [1, 5, 10]) assert.equals(base.digest, run([turn]).digest, `第 ${turn} 回合`);
++    });
++
++    suite.test('連續中斷兩次（含同一場多次重開）結果相同', () => {
++        const base = run([]);
++        assert.equals(base.digest, run([3, 4]).digest);
++        assert.equals(base.digest, run([1, 5, 10]).digest);
++    });
++
++    suite.test('結算後清掉就不可再接', () => {
++        const { storage } = run([]);
++        clearBattleResume(storage);
++        assert.equals('none', readBattleResume(storage, NOW, RULE, 'k').status);
++    });
++
++    suite.test('換存檔、版本不同、超過 24 小時、壞資料：不接並給原因', () => {
++        const { storage } = run([]);
++        const reason = (now: number, rule: number, key: string): string => {
++            const r = readBattleResume(storage, now, rule, key);
++            return r.status === 'discard' ? r.reason : r.status;
++        };
++        assert.equals('ok', reason(NOW + BATTLE_RESUME_TTL_MS, RULE, 'k'));
++        assert.equals('expired', reason(NOW + BATTLE_RESUME_TTL_MS + 1, RULE, 'k'));
++        assert.equals('save-changed', reason(NOW, RULE, 'other'));
++        assert.equals('version', reason(NOW, RULE + 1, 'k'));
++        storage.setItem(BATTLE_RESUME_KEY, '{"v":1,');
++        assert.equals('corrupt', reason(NOW, RULE, 'k'));
++    });
++
++    suite.test('暫存被改過：重播摘要對不上就不接', () => {
++        const { storage } = run([]);
++        const read = readBattleResume(storage, NOW, RULE, 'k') as { snapshot: BattleResumeSnapshot };
++        const tampered = { ...read.snapshot, ops: read.snapshot.ops.filter((op) => op[0] !== 'tryDeployTroop') };
++        const game = setup(read.snapshot.setup.rng);
++        assert.isFalse(replayBattleJournal(game.ctrl, game.random, tampered).ok);
++    });
++
++    suite.test('斷在半個回合：重播後補完敵方回合，結果相同', () => {
++        const whole = setup(1);
++        playTurn(whole, 1);
++        for (const [cut, pending] of [[1, 'enemy-turn'], [2, 'enemy-finalize']] as const) {
++            const first = setup(1);
++            const journal = new BattleJournal(first.ctrl, first.random);
++            const setupDigest = battleStateDigest(first.ctrl, first.random);
++            journal.attach();
++            first.ctrl.tryDeployTroop(TroopType.Infantry, 1);
++            first.ctrl.tryDeployTroop(TroopType.Archer, 3, undefined, {});
++            first.ctrl.resolvePlayerTurn();
++            if (cut === 2) first.ctrl.resolveEnemyTurn();
++            const snapshot = { setup: { digest: setupDigest }, ops: journal.ops, digest: battleStateDigest(first.ctrl, first.random) };
++            const again = setup(1);
++            assert.isTrue(replayBattleJournal(again.ctrl, again.random, snapshot).ok);
++            assert.equals(pending, interruptedBattleStep(snapshot.ops));
++            if (pending === 'enemy-turn') again.ctrl.resolveEnemyTurn();
++            again.ctrl.finalizeEnemyTurn();
++            assert.equals(battleStateDigest(whole.ctrl, whole.random), battleStateDigest(again.ctrl, again.random));
++        }
++    });
++
++    suite.test('事件監聽裡回呼控制器：重播掛著同一批監聽就相同', () => {
++        const run1 = (snapshot?: { setup: { digest: string }; ops: BattleJournal['ops']; digest: string }) => {
++            const game = setup(2);
++            const listener = (): void => { game.ctrl.publishEnemyIntent(); game.ctrl.triggerGeneralSkill(); };
++            services().event.on(EVENT_NAMES.TurnPhaseChanged, listener);
++            const setupDigest = battleStateDigest(game.ctrl, game.random);
++            try {
++                if (snapshot) return { ...snapshot, result: replayBattleJournal(game.ctrl, game.random, snapshot) };
++                const journal = new BattleJournal(game.ctrl, game.random);
++                journal.attach();
++                for (let turn = 1; turn <= 5; turn += 1) playTurn(game, turn);
++                return { setup: { digest: setupDigest }, ops: journal.ops, digest: battleStateDigest(game.ctrl, game.random), result: { ok: true } };
++            } finally {
++                services().event.off(EVENT_NAMES.TurnPhaseChanged, listener);
++            }
++        };
++        const original = run1();
++        assert.isTrue(run1(original).result.ok);
++    });
++
++    suite.test('掛上紀錄器當下就寫第一份；寫入失敗清掉舊的', () => {
++        const game = setup(3);
++        let writes = 0;
++        new BattleJournal(game.ctrl, game.random, () => { writes += 1; }).attach();
++        assert.equals(1, writes);
++        const data = new Map<string, string>([[BATTLE_RESUME_KEY, 'old']]);
++        const full: BattleResumeStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => { if (v) throw new Error('quota'); data.set(k, v); } };
++        assert.isFalse(writeBattleResume(full, { ops: [] } as unknown as BattleResumeSnapshot));
++        assert.equals('', data.get(BATTLE_RESUME_KEY));
++    });
++
++    suite.test('接不起來時亂數源還原', () => {
++        const game = setup(4);
++        const before = game.random.read();
++        assert.isFalse(replayBattleJournal(game.ctrl, game.random, { setup: { digest: 'x' }, ops: [], digest: 'x' }).ok);
++        assert.equals(before, game.random.read());
++    });
++
++    suite.test('放棄：接回後照撤退結算判敗', () => {
++        const { game } = run([5]);
++        assert.equals('enemy-win', game.ctrl.retreatBattle());
++    });
++
++    suite.test('超過 200KB 不寫並清掉舊的；沒有本機儲存不丟錯', () => {
++        const storage = memory();
++        storage.setItem(BATTLE_RESUME_KEY, 'old');
++        const huge = { ops: [['x', ['y'.repeat(120 * 1024)], 0]] } as unknown as BattleResumeSnapshot;
++        assert.isFalse(writeBattleResume(storage, huge));
++        assert.equals('', storage.getItem(BATTLE_RESUME_KEY));
++        assert.isFalse(writeBattleResume(null, huge));
++        assert.equals('none', readBattleResume(null, NOW, RULE, 'k').status);
++    });
++
++    suite.test('存檔指紋：進度不同就不同，名冊順序無關', () => {
++        const parts = { season: 2, leadId: 'a', leadProgress: '10', rosterIds: ['a', 'b'], cityTroops: 900 };
++        assert.equals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, rosterIds: ['b', 'a'] }));
++        assert.notEquals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, cityTroops: 800 }));
++        assert.notEquals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, season: 3 }));
++    });
++
++    return suite;
++}
