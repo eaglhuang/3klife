@@ -173,5 +173,21 @@ export function createAcademyAptitudeSuite(): TestSuite {
         assert.equals('{}', JSON.stringify(s.aptitude));
     });
 
+    t('進行中培育：入學時旗標關著（aptitudeEnabled=false）的局，之後旗標開啟也當 100%，成長與無適性逐位相同', () => {
+        const base = fresh('inprog-seed');
+        const neutral = { ...base, energy: 90 } as AcademyStateSnapshot;
+        delete (neutral as { aptitude?: unknown }).aptitude;
+        const offAdmitted = {
+            ...base, energy: 90, aptitudeEnabled: false,
+            aptitude: { str: 'S', lea: 'D', int: 'S', pol: 'D', cha: 'D' },
+        } as AcademyStateSnapshot;
+        for (const k of ACADEMY_STAT_KEYS) {
+            assert.equals(previewAcademyTrain(neutral, k, 100).gain, previewAcademyTrain(offAdmitted, k, 100).gain);
+        }
+        const a = resolveAcademyAction(neutral, { actionType: 'TRAIN', targetStat: 'str' }, YINGCHUAN_GIMMICK);
+        const b = resolveAcademyAction(offAdmitted, { actionType: 'TRAIN', targetStat: 'str' }, YINGCHUAN_GIMMICK);
+        assert.equals(JSON.stringify(a.stats), JSON.stringify(b.stats));
+    });
+
     return suite;
 }
