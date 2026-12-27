@@ -1,0 +1,262 @@
+diff --git a/assets/scripts/battle/views/UnitChibiPlaceholder.ts b/assets/scripts/battle/views/UnitChibiPlaceholder.ts
+index e73921c395..92029a2652 100644
+--- a/assets/scripts/battle/views/UnitChibiPlaceholder.ts
++++ b/assets/scripts/battle/views/UnitChibiPlaceholder.ts
+@@ -1,6 +1,7 @@
+ // @spec-source → PROG-2-12123（戰場單位 Spine 載入前改用 Q 版替身，不再載 3D 模型）
+ import { Color, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
++import { BATTLE_ART_TAG, GENERAL_ART_MANIFEST_JSON, GeneralArtManifest, generalArtCandidates, loadFirstAvailableArtCandidate, manifestHasArt } from '../../core/systems/GeneralArtPaths';
+ 
+ /** 替身圖：現成的 Q 版通用人物（resources 內，戰場外也有人用）。小兵與武將共用同一張，只差大小與染色。 */
+ export const CHIBI_PLACEHOLDER_PATH = 'sprites/generals/chibi/generic_chibi';
+@@ -24,11 +25,22 @@ export type PlaceholderFrameLoader = () => Promise<SpriteFrame | null>;
+ 
+ const defaultLoader: PlaceholderFrameLoader = () => services().resource.loadSpriteFrame(CHIBI_PLACEHOLDER_PATH).catch(() => null);
+ 
++export type OwnChibiFrameLoader = (generalId: string) => Promise<SpriteFrame | null>;
++
++/** 本人的 Q 版圖：清單裡沒有就不發請求；清單讀不到照樣試著載。沒有或載不到回 null。 */
++const defaultOwnLoader: OwnChibiFrameLoader = async (generalId) => {
++  const manifest = await services().resource.loadJson(GENERAL_ART_MANIFEST_JSON).catch(() => null) as GeneralArtManifest | null;
++  if (manifest?.kinds && !manifestHasArt(manifest, generalId, 'chibi')) return null;
++  return loadFirstAvailableArtCandidate<SpriteFrame>(generalArtCandidates(generalId, 'chibi'),
++    (path) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }));
++};
++
+ /**
+  * 單位的 Spine 還沒載好前，在同一個腳點顯示的 Q 版替身。
+  * - 圖只載一次、全場共用；節點用完放回池子，下次部署直接重用，不反覆建立銷毀。
+  * - Spine 的 sync 回 true 的同一幀呼叫 hide，替身與 Spine 不會同時出現或同時消失（不閃爍）。
+  * - 純 2D 節點，不載入任何 3D 模型。
++ * - 敵方主將有給 generalId 時先用本人的 Q 版圖；還在載、沒有或載不到都用通用替身。
+  * Unity 對照：Spine 載入前，同位置先顯示一個 SpriteRenderer 預設圖。
+  */
+ export class UnitChibiPlaceholder {
+@@ -36,11 +48,14 @@ export class UnitChibiPlaceholder {
+   private loading: Promise<void> | null = null;
+   private readonly active = new Map<string, Node>();
+   private readonly pool: Node[] = [];
++  /** 本人 Q 版圖快取；null＝載入中或沒有（用通用替身，本場不重試）。 */
++  private readonly ownFrames = new Map<string, SpriteFrame | null>();
+ 
+   constructor(
+     private readonly getParent: () => Node | null,
+     private readonly layer: () => number,
+     private readonly loadFrame: PlaceholderFrameLoader = defaultLoader,
++    private readonly loadOwnFrame: OwnChibiFrameLoader = defaultOwnLoader,
+   ) {}
+ 
+   /** 先把替身圖載好（戰前預載與建單位時都可呼叫，重複呼叫共用同一次載入）。 */
+@@ -67,9 +82,13 @@ export class UnitChibiPlaceholder {
+   /**
+    * 更新替身位置（腳底中點）；回傳 true＝替身已顯示。
+    * visible=false（例如視野外）時節點保留但隱藏。圖還沒載好時先觸發載入並回 false。
++   * ownArtGeneralId：缺 Spine 的主將 id，只有敵方主將會改用本人的 Q 版圖。
+    */
+-  public sync(id: string, kind: PlaceholderKind, isEnemy: boolean, x: number, y: number, visible = true): boolean {
+-    if (!this.frame) { void this.preload(); return false; }
++  public sync(id: string, kind: PlaceholderKind, isEnemy: boolean, x: number, y: number, visible = true, ownArtGeneralId?: string): boolean {
++    const own = kind === 'general' && isEnemy && ownArtGeneralId ? this.ownFrame(ownArtGeneralId) : null;
++    if (!this.frame) void this.preload();
++    const frame = own ?? this.frame;
++    if (!frame) return false;
+     const parent = this.getParent();
+     if (!parent?.isValid) return false;
+     let node = this.active.get(id);
+@@ -79,7 +98,7 @@ export class UnitChibiPlaceholder {
+       if (node.parent !== parent) { parent.addChild(node); node.setSiblingIndex(0); }
+       this.active.set(id, node);
+     }
+-    this.apply(node, kind, isEnemy);
++    this.apply(node, kind, isEnemy, frame);
+     node.active = visible;
+     node.setPosition(x, y, 0);
+     return true;
+@@ -106,28 +125,39 @@ export class UnitChibiPlaceholder {
+     this.clear();
+     for (const node of this.pool) if (node.isValid) node.destroy();
+     this.pool.length = 0;
++    this.ownFrames.clear();
+     this.frame = null;
+     this.loading = null;
+   }
+ 
++  private ownFrame(generalId: string): SpriteFrame | null {
++    const cached = this.ownFrames.get(generalId);
++    if (cached !== undefined) return cached;
++    this.ownFrames.set(generalId, null);
++    void this.loadOwnFrame(generalId).then((frame) => {
++      if (frame && this.ownFrames.has(generalId)) this.ownFrames.set(generalId, frame); // destroy 之後不回填
++    }).catch(() => undefined);
++    return null;
++  }
++
+   private createNode(): Node {
+     const node = new Node('ChibiPlaceholder');
+     node.layer = this.layer();
+     node.addComponent(UITransform).setAnchorPoint(0.5, 0); // 腳底中點對齊站位
+     const sprite = node.addComponent(Sprite);
+     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+-    sprite.spriteFrame = this.frame;
+     return node;
+   }
+ 
+-  private apply(node: Node, kind: PlaceholderKind, isEnemy: boolean): void {
++  private apply(node: Node, kind: PlaceholderKind, isEnemy: boolean, frame: SpriteFrame): void {
+     const scale = kind === 'general' && isEnemy ? ENEMY_GENERAL_PLACEHOLDER_SCALE : 1;
+     const height = PLACEHOLDER_HEIGHT_PX[kind] * scale;
+-    const size = this.frame?.originalSize;
++    const size = frame.originalSize;
+     const width = size && size.height > 0 ? height * size.width / size.height : height * 0.5;
+     const transform = node.getComponent(UITransform);
+     if (transform) transform.setContentSize(width, height);
+     const sprite = node.getComponent(Sprite);
++    if (sprite && sprite.spriteFrame !== frame) sprite.spriteFrame = frame; // 池內節點會換人用
+     if (sprite) sprite.color = isEnemy ? ENEMY_TINT : PLAYER_TINT;
+     node.setScale(isEnemy ? -1 : 1, 1, 1); // 敵方面向左
+   }
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 560ad49861..2213a7285c 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -1714,7 +1714,7 @@ export class UnitRenderer extends Component {
+           view.visualNode.active = !shownStandee;
+           if (shownStandee) this.placeholders.hide(unitId);
+           else this.placeholders.sync(unitId, 'general', unit.faction === Faction.Enemy, side?.x ?? view.labelNode.position.x,
+-            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active);
++            side?.y ?? view.labelNode.position.y - STANDEE_HEIGHT_PX, view.labelNode.active, general.id);
+         } else if (config) {
+           this.generalStandees.remove(unitId);
+           const p = view.labelNode.position;
+@@ -2194,7 +2194,9 @@ export class UnitRenderer extends Component {
+         return;
+       }
+     } else this.generalStandees.remove(id);
+-    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active)) this.silhouettes.remove(id);
++    // 沒有 Spine（或載不起來）的主將帶上 id，讓替身先用本人的 Q 版圖；Spine 只是還在載的不帶
++    const ownArtId = needsStandeeFallback(spinePath, path => this.spineUnits.hasFailed(path)) ? general.id : undefined;
++    if (this.placeholders.sync(id, 'general', faction === Faction.Enemy, x, y, view.labelNode.active, ownArtId)) this.silhouettes.remove(id);
+     else this.silhouettes.sync(id, silhouetteSpecFor(faction === Faction.Enemy, null, true), x, y, view.labelNode.active);
+   }
+ 
+diff --git a/tests/UnitChibiPlaceholder.test.ts b/tests/UnitChibiPlaceholder.test.ts
+index 7caa73a742..5f5f064027 100644
+--- a/tests/UnitChibiPlaceholder.test.ts
++++ b/tests/UnitChibiPlaceholder.test.ts
+@@ -1,6 +1,7 @@
+ // @spec-source → PROG-2-12123（戰場單位 Spine 載入前先顯示 Q 版替身，過程不載 3D 模型）
+ import { assert, TestSuite } from './TestRunner';
+ import { UnitChibiPlaceholder, PLACEHOLDER_HEIGHT_PX, ENEMY_GENERAL_PLACEHOLDER_SCALE } from '../assets/scripts/battle/views/UnitChibiPlaceholder';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ type Any = any;
+@@ -33,9 +34,11 @@ async function withFakeCc(fn: () => Promise<void>): Promise<void> {
+   try { await fn(); } finally { for (const k of keys) cc[k] = saved[k]; }
+ }
+ 
+-function makeRig(loaderCalls: string[] = []): { root: FakeNode; placeholder: UnitChibiPlaceholder } {
++const tick = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
++
++function makeRig(loaderCalls: string[] = [], own: (id: string) => Promise<Any> = async () => null): { root: FakeNode; placeholder: UnitChibiPlaceholder } {
+   const root = new FakeNode('root');
+-  const placeholder = new UnitChibiPlaceholder(() => root as Any, () => 1, async () => { loaderCalls.push('load'); return { originalSize: { width: 200, height: 400 } } as Any; });
++  const placeholder = new UnitChibiPlaceholder(() => root as Any, () => 1, async () => { loaderCalls.push('load'); return { originalSize: { width: 200, height: 400 } } as Any; }, own);
+   return { root, placeholder };
+ }
+ 
+@@ -118,6 +121,93 @@ export function createUnitChibiPlaceholderSuite(): TestSuite {
+     assert.isFalse(placeholder.ready);
+   }));
+ 
++  suite.test('敵方主將：本人 Q 版圖載好後換上，縮放／染色／翻面照舊；我方與小兵維持通用圖', () => withFakeCc(async () => {
++    const own = { originalSize: { width: 300, height: 500 } };
++    const asked: string[] = [];
++    const { root, placeholder } = makeRig([], async (id) => { asked.push(id); return own as Any; });
++    await placeholder.preload();
++    const call = (): boolean => placeholder.sync('e', 'general', true, 0, 0, true, 'zhang_ning');
++    assert.isTrue(call(), '本人圖還在載：先放通用替身，不空白');
++    const node = root.children[0];
++    const sprite = node.getComponent(FakeSprite) as FakeSprite;
++    assert.isTrue(sprite.spriteFrame !== own);
++    await tick();
++    call();
++    assert.isTrue(sprite.spriteFrame === own, '載好換本人圖');
++    const t = node.getComponent(FakeUITransform) as FakeUITransform;
++    const h = PLACEHOLDER_HEIGHT_PX.general * ENEMY_GENERAL_PLACEHOLDER_SCALE;
++    assert.equals(h, t.height);
++    assert.equals(h * 300 / 500, t.width);
++    assert.equals(-1, node.sx);
++    assert.equals(170, (sprite.color as FakeColor).g);
++    // 池內節點換給別人：不能留著前一位的圖
++    placeholder.hide('e');
++    placeholder.sync('t', 'troop', true, 0, 0, true, 'zhang_ning');
++    assert.isTrue(sprite.spriteFrame !== own, '小兵用通用圖');
++    placeholder.sync('p', 'general', false, 0, 0, true, 'zhang_ning');
++    assert.isTrue((root.children[1].getComponent(FakeSprite) as FakeSprite).spriteFrame !== own, '我方主將不變');
++    assert.equals(1, asked.length, '同一人只載一次');
++  }));
++
++  suite.test('本人 Q 版圖沒有或載入失敗：一直是通用替身，不重試', () => withFakeCc(async () => {
++    for (const fail of [async () => null, async () => { throw new Error('boom'); }]) {
++      let calls = 0;
++      const { root, placeholder } = makeRig([], () => { calls++; return fail(); });
++      await placeholder.preload();
++      for (let i = 0; i < 3; i++) {
++        assert.isTrue(placeholder.sync('e', 'general', true, 0, 0, true, 'x'));
++        await tick();
++      }
++      assert.isTrue(!!(root.children[0].getComponent(FakeSprite) as FakeSprite).spriteFrame);
++      assert.equals(1, calls);
++    }
++  }));
++
++  suite.test('預設載入器：清單有才讀本人 Q 版圖；清單沒有就不發請求', () => withFakeCc(async () => {
++    const paths: string[] = [];
++    const own = { originalSize: { width: 300, height: 500 } };
++    const resource = services().resource as Any;
++    const saved = { loadJson: resource.loadJson, loadSpriteFrame: resource.loadSpriteFrame };
++    resource.loadJson = async () => ({ kinds: { chibi: ['zhang_ning'] } });
++    resource.loadSpriteFrame = async (p: string) => { paths.push(p); return own; };
++    try {
++      const root = new FakeNode('root');
++      const placeholder = new UnitChibiPlaceholder(() => root as Any, () => 1, async () => ({ originalSize: { width: 1, height: 2 } }) as Any);
++      await placeholder.preload();
++      placeholder.sync('a', 'general', true, 0, 0, true, 'zhang-ning');
++      placeholder.sync('b', 'general', true, 0, 0, true, 'nobody');
++      await tick();
++      placeholder.sync('a', 'general', true, 0, 0, true, 'zhang-ning');
++      assert.equals('sprites/generals/chibi/zhang_ning_chibi', paths.join(','));
++      assert.isTrue((root.children[0].getComponent(FakeSprite) as FakeSprite).spriteFrame === own);
++    } finally { Object.assign(resource, saved); }
++  }));
++
++  suite.test('場邊主將後備（UnitRenderer）：缺 Spine 才帶本人 id，Spine 還在載不帶', () => {
++    const passed: Array<string | undefined> = [];
++    const self = {
++      generalStandees: { remove: () => undefined, sync: () => false },
++      silhouettes: { remove: () => undefined, sync: () => undefined },
++      placeholders: { hide: () => undefined, sync: (...a: unknown[]) => { passed.push(a[6] as string | undefined); return true; } },
++      spineUnits: { hasFailed: (p: string) => p === 'broken' },
++    };
++    const view = { labelNode: { active: true } };
++    // 用 require：靜態 import 會把整個 UnitRenderer 拉進測試型別檢查（cc 替身型別不全）
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer') as Any;
++    for (const path of [undefined, 'broken', 'loading']) {
++      UnitRenderer.prototype.syncGeneralFallback.call(self, view, 'enemy', { id: 'zhang_ning' }, path, false, 0, 0);
++    }
++    assert.equals('zhang_ning,zhang_ning,', passed.join(','));
++  });
++
++  suite.test('格上主將（缺 Spine 分支）也帶本人 id', () => {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const fs = require('fs') as typeof import('fs');
++    const src = fs.readFileSync(`${__dirname}/../assets/scripts/battle/views/UnitRenderer.ts`, 'utf8');
++    assert.isTrue(/STANDEE_HEIGHT_PX, view\.labelNode\.active, general\.id\);/.test(src));
++  });
++
+   suite.test('戰場單位程式不再引用 3D 模型，3D 單位資產已移除', () => {
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+     const fs = require('fs') as typeof import('fs');

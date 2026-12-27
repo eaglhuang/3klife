@@ -1,0 +1,363 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 68286c70ad..7b842809ad 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -363,6 +363,7 @@
+       "id": "yellow-turban-outskirts",
+       "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
+       "firstYearStory": true,
++      "sortieFoodFloor": 20,
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+       "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index b971891e05..d8605390c9 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -44,7 +44,7 @@ import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitB
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
+ import { peekOrientationManager } from '../../ui/core/OrientationManager';
+-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral } from './BattleSceneLoader';
++import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
+ import { warmBattleShaders } from './BattleShaderWarmup';
+ import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
+ import { BattleSceneFlow } from './BattleSceneFlow';
+@@ -406,7 +406,7 @@ export class BattleScene extends Component {
+       if (weatherSchedule) this.ctrl.setWeatherSchedule(weatherSchedule);
+       // 名冊武將出戰：部署改扣出征軍勢與糧草（PROG-2-0070）
+       // QA 預覽／直進戰場沒有帳本時補模擬帳本，委任才出得了兵（PROG-2-9711）
+-      const sortie = resolveBattleSortieInput(pg, battleParams.entrySource);
++      const sortie = resolveBattleSortieInput(pg, battleParams.entrySource, encounter);
+       const scenePresetId = scenePresetIdOf(encounter?.battleKind);
+       if (sortie) this.ctrl.configureSortie({ ...sortie.input, scenePresetId }, { preview: sortie.preview });
+       // 戰前檢查出征編制 read model（DS-06）：只記錄，不擋戰鬥；實際生效的參謀／後勤已由 session 過濾
+@@ -691,6 +691,10 @@ export class BattleScene extends Component {
+       const turnLimitLine = battleParams.tutorial ? null : turnLimitIntroLine(turnLimitRule.turnLimit, turnLimitRule.timeUpRule);
+       if (turnLimitLine) this.battleLogPanel?.append(turnLimitLine);
+       if (battleParams.tutorial) appendLogTr(this.battleLogPanel, 'battle.tutorial.turn_limit', '首戰教學最多 {0} 回合；守到最後敵軍會自行退兵，算我方獲勝。也可隨時從「退」確認撤退。', GAME_CONFIG.TUTORIAL_TURN_LIMIT);
++      if (sortie?.neighborFood) {
++        this.battleLogPanel?.append(neighborFoodLine());
++        this._deployPanelRuntime?.showToast(neighborFoodLine());
++      }
+       const deputyLine = deputySupportLine(support.deputy?.name, support.deputyBonus.foodCapBonus);
+       if (deputyLine) this.battleLogPanel?.append(deputyLine);
+       if (enemyScale?.adaptiveHint) this.battleLogPanel?.append(enemyScale.adaptiveHint);
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index cb08ccaf41..63c13ed605 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -9,7 +9,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
+ import type { BattleController } from '../controllers/BattleController';
+-import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
++import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, neighborFoodLine, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
+ import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
+ import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
+ import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
+@@ -121,7 +121,7 @@ export class BattleSceneFlow {
+     const weatherSchedule = battleParams?.weatherSchedule ?? encounter?.weatherSchedule;
+     if (weatherSchedule) ctrl.setWeatherSchedule(weatherSchedule);
+     // 名冊武將出戰：部署改扣出征軍勢與糧草（PROG-2-0070）
+-    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource);
++    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource, encounter);
+     if (sortie) ctrl.configureSortie({ ...sortie.input, scenePresetId: scenePresetIdOf(encounter?.battleKind) }, { preview: sortie.preview });
+     ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
+     // 手牌虎符與出戰名單：與首次開戰共用 buildBattleHandLoadout（PROG-2-10490），不再沿用開戰前的狀態
+@@ -163,6 +163,10 @@ export class BattleSceneFlow {
+     const battleLogPanel = this.ctx.getBattleLogPanel();
+     battleLogPanel?.clear();
+     appendLogTr(battleLogPanel, 'battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood);
++    if (sortie?.neighborFood) {
++      battleLogPanel?.append(neighborFoodLine());
++      deployRuntime?.showToast(neighborFoodLine());
++    }
+     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
+     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
+     const tip = consumeBattleTip();
+diff --git a/assets/scripts/battle/views/BattleSceneLoader.ts b/assets/scripts/battle/views/BattleSceneLoader.ts
+index 2376acef06..16000846fc 100644
+--- a/assets/scripts/battle/views/BattleSceneLoader.ts
++++ b/assets/scripts/battle/views/BattleSceneLoader.ts
+@@ -4,6 +4,7 @@
+ // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
+ // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
+ 
++import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+ import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
+ import { warmBattleAudio } from '../shared/BattleAudio';
+@@ -465,25 +466,33 @@ async function createGeneralUnit(id: string, faction: Faction, enemyScale?: Enem
+   return new GeneralUnit(DEFAULT[id]);
+ }
+ 
++type SortieFoodStage = Parameters<typeof firstYearSortieFood>[1];
++
++/** 街坊送糧的開場提示（只在本場真的補了糧時用） */
++export function neighborFoodLine(): string {
++  return services().i18n.tr('battle.log.neighbor_food', '街坊把存糧搬來了');
++}
++
+ /**
+  * 名冊武將出戰時的出征帳本設定（PROG-2-0070/0072）：帶兵上限由統率推算，城市兵源與糧草取存檔儲備。
+  * 內建 demo 武將（名冊裡沒有）回傳 null，戰場維持舊版不扣軍勢。
+  */
+-export function buildRosterSortieInput(general: GeneralUnit): CreateSortieInput | null {
++export function buildRosterSortieInput(general: GeneralUnit, stage?: SortieFoodStage): CreateSortieInput | null {
+   if (general.faction !== Faction.Player) return null;
+   const input = services().session.getSortieInput(general.id);
+   if (!input) return null;
+   // 戰場開局才消耗季末糧不足折扣（TRP-12）；預覽不走這裡
+-  return { ...input, tallyFoodDiscount: services().session.consumeTallyFoodDiscount() };
++  const food = firstYearSortieFood(input.food, stage, services().session.isReworkSave());
++  return { ...input, food, tallyFoodDiscount: services().session.consumeTallyFoodDiscount() };
+ }
+ 
+ /**
+  * 出征帳本與是否為模擬帳本（PROG-2-9711）：名冊武將有正式帳本就用正式的；
+  * QA 預覽／直進戰場沒有帳本時補一份模擬帳本，讓委任（自動代打）能出兵，戰後不寫回存檔。
+  */
+-export function resolveBattleSortieInput(general: GeneralUnit, entrySource: BattleEntrySourceLike): { input: CreateSortieInput; preview: boolean } | null {
+-  const roster = buildRosterSortieInput(general);
+-  if (roster) return { input: roster, preview: false };
++export function resolveBattleSortieInput(general: GeneralUnit, entrySource: BattleEntrySourceLike, stage?: SortieFoodStage): { input: CreateSortieInput; preview: boolean; neighborFood?: boolean } | null {
++  const roster = buildRosterSortieInput(general, stage);
++  if (roster) return { input: roster, preview: false, neighborFood: roster.food > services().session.military.food };
+   if (general.faction !== Faction.Player || !wantsPreviewSortie(entrySource)) return null;
+   return { input: buildPreviewSortieInput(general), preview: true };
+ }
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 0fceb27844..b3b9b39b16 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -60,6 +60,16 @@ export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null
+     return stage?.firstYearStory === true;
+ }
+ 
++/**
++ * 本場出征帳本的軍糧：新流程存檔打劇情關且不足關卡下限時補到下限，其餘原樣。
++ * 只改帳本、不入庫：不加存檔欄位就擋不住「補了→拿去兌換→再補」，帳本用則戰後只會扣糧，不會憑空增加。
++ */
++export function firstYearSortieFood(
++    food: number, stage: { firstYearStory?: boolean; sortieFoodFloor?: number } | null | undefined, reworkSave: boolean,
++): number {
++    return reworkSave && isFirstYearStoryStage(stage) ? Math.max(food, stage?.sortieFoodFloor ?? 0) : food;
++}
++
+ /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
+ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
+     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index 83bd44a654..2d960f91d6 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -16,6 +16,8 @@ export interface EncounterConfig {
+   id: string;
+   /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
+   firstYearStory?: boolean;
++  /** 劇情關開打時出征帳本的軍糧下限（街坊送糧；只進本場帳本、不入庫） */
++  sortieFoodFloor?: number;
+   /** 關卡名翻譯鍵（可選）；沒填用 battle.encounter.name.<id>（id 含連字號的鍵過不了 i18n-requests 檢查） */
+   nameKey?: string;
+   /** AI 難度（可選，PROG-2-0921）：easy / normal / hard / nightmare / hell；缺省為 normal */
+diff --git a/i18n-requests/PROG-yellow-turban-food-1228b.json b/i18n-requests/PROG-yellow-turban-food-1228b.json
+new file mode 100644
+index 0000000000..e0647875b2
+--- /dev/null
++++ b/i18n-requests/PROG-yellow-turban-food-1228b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-yellow-turban-food-1228b",
++  "requests": [
++    {
++      "key": "battle.log.neighbor_food",
++      "zhTW": "街坊把存糧搬來了",
++      "screen": "battle-log",
++      "maxWidth": 40,
++      "note": "第一年黃巾關開打時軍糧不足、街坊送糧後的戰報與提示；只在本場真的補了糧才出現。"
++    }
++  ]
++}
+diff --git a/tests/FirstYearAutoBattleSim.ts b/tests/FirstYearAutoBattleSim.ts
+index 56a0eb5283..19cad8328b 100644
+--- a/tests/FirstYearAutoBattleSim.ts
++++ b/tests/FirstYearAutoBattleSim.ts
+@@ -92,7 +92,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
+         ctrl.tutorialBattle = setup.tutorial;
+         if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
+         ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
+-        const sortie = resolveBattleSortieInput(pg, 'lobby')!;
++        const sortie = resolveBattleSortieInput(pg, 'lobby', encounter)!;
+         ctrl.configureSortie(sortie.input, { preview: sortie.preview });
+         ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
+         ctrl.sortieLineupIds = [pg.id];
+diff --git a/tests/FirstYearSortieFood.test.ts b/tests/FirstYearSortieFood.test.ts
+new file mode 100644
+index 0000000000..9d68d8a34d
+--- /dev/null
++++ b/tests/FirstYearSortieFood.test.ts
+@@ -0,0 +1,147 @@
++/**
++ * FirstYearSortieFood.test.ts — 黃巾關軍糧不足 20 時街坊送糧（真 GameSession＋BattleSceneLoader＋BattleSceneFlow）
++ * 只進本場帳本、不入庫：重開、再戰、戰後結算都不會讓玩家軍糧增加。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { createGeneral, loadBattleSkillMetadata, loadEncounter, resolveBattleSortieInput } from '../assets/scripts/battle/views/BattleSceneLoader';
++import { YELLOW_TURBAN } from './FirstYearAutoBattleSim';
++
++// 用 require：靜態匯入會把整個戰場畫面拉進測試的型別檢查
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { BattleSceneFlow } = require('../assets/scripts/battle/views/BattleSceneFlow') as { BattleSceneFlow: new (ctx: Record<string, unknown>) => { restartBattle(): Promise<boolean> } };
++
++const ROOT = join(__dirname, '..');
++const readData = (path: string): any => JSON.parse(readFileSync(join(ROOT, 'assets/resources', `${path}.json`), 'utf8'));
++const LINE = '街坊把存糧搬來了';
++
++/** 開一份新存檔並指定府庫軍糧；資料讀取結束後還原 */
++async function withGame<T>(flag: boolean, food: number, run: () => Promise<T>): Promise<T> {
++    configureFirstYearFlow({ firstYearRework: flag });
++    services().initialize();
++    const resource = services().resource as any;
++    const originalLoad = resource.loadJson;
++    resource.loadJson = async (path: string) => readData(path);
++    try {
++        const session = services().session;
++        session.setRosterStore(new InMemoryRosterStore());
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(readData('data/generals'));
++        session.configureFamily(readData('data/family-config'));
++        await session.startNewGameWithStarters(5, readData('data/generals'));
++        const base = session.createSnapshot();
++        await session.applySnapshot({ ...base, military: { ...session.military, food } });
++        return await run();
++    } finally {
++        resource.loadJson = originalLoad;
++        configureFirstYearFlow(null);
++    }
++}
++
++async function sortieOf(encounterId: string) {
++    const session = services().session;
++    const encounter = (await loadEncounter(encounterId))!;
++    session.setStoryStage(encounter);
++    const general = await createGeneral(session.resolveLeadGeneralId(encounter.playerGeneralId), Faction.Player);
++    return resolveBattleSortieInput(general, 'lobby', encounter)!;
++}
++
++/** 真的 BattleSceneFlow 再戰一次，回傳開場帳本軍糧與戰報內容 */
++async function restart(): Promise<{ food: number; lines: string }> {
++    const ctrl = new BattleController();
++    ctrl.historicalPairs = null;
++    await ctrl.loadData();
++    await Promise.all([services().loadSkills(), services().loadSeasonModifiers(), loadBattleSkillMetadata()]);
++    services().session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
++    const lines: string[] = [];
++    const log = { append: (line: string) => lines.push(line), clear: () => { lines.length = 0; } };
++    const noop = (): void => {};
++    const flow = new BattleSceneFlow({
++        getCtrl: () => ctrl,
++        getBattleParams: () => ({ entrySource: 'lobby', encounterId: YELLOW_TURBAN, playerGeneralId: 'zhao-yun', enemyGeneralId: 'zhang-ning', selectedCardIds: [] }) as any,
++        getCurrentEncounterId: () => YELLOW_TURBAN,
++        getDeployRuntime: () => null, getHUD: () => null, getBattleScenePanel: () => null, getBoardRenderer: () => null,
++        getBattleLogPanel: () => log as any,
++        setPlayerGeneral: noop, setEnemyGeneral: noop, refreshBattleViews: noop, setIsAdvancingTurn: noop,
++        getIsAdvancingTurn: () => false, setIsDrainingCombatVisual: noop, clearCombatVisualQueue: noop,
++        cancelPendingSkillTargeting: noop, resetBridgeForRematch: noop,
++    });
++    assert.isTrue(await flow.restartBattle());
++    return { food: services().battle.getSnapshot().playerFood, lines: lines.join('\n') };
++}
++
++export function createFirstYearSortieFoodSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearSortieFood');
++
++    suite.test('新流程黃巾關：軍糧 0 → 本場 20，府庫不動', () => withGame(true, 0, async () => {
++        const sortie = await sortieOf(YELLOW_TURBAN);
++        assert.equals(20, sortie.input.food);
++        assert.isTrue(sortie.neighborFood === true);
++        assert.equals(0, services().session.military.food);
++    }));
++
++    suite.test('軍糧 50 不變、不提示', () => withGame(true, 50, async () => {
++        const sortie = await sortieOf(YELLOW_TURBAN);
++        assert.equals(50, sortie.input.food);
++        assert.isFalse(sortie.neighborFood === true);
++    }));
++
++    suite.test('其他關卡不變', () => withGame(true, 0, async () => {
++        services().session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
++        const general = await createGeneral('zhao-yun', Faction.Player);
++        // 出戰特許留在黃巾關，只換交給帳本的關卡
++        const sortie = resolveBattleSortieInput(general, 'lobby', (await loadEncounter('encounter-001'))!)!;
++        assert.equals(0, sortie.input.food);
++        assert.isFalse(sortie.neighborFood === true);
++    }));
++
++    suite.test('開關關不變（舊流程）', () => withGame(false, 0, async () => {
++        const sortie = await sortieOf(YELLOW_TURBAN);
++        assert.equals(0, sortie.input.food);
++        assert.isFalse(sortie.neighborFood === true);
++    }));
++
++    suite.test('戰場再戰：開場帳本 20、戰報提示；重打多次府庫仍是 0', () => withGame(true, 0, async () => {
++        for (let i = 0; i < 3; i++) {
++            const r = await restart();
++            assert.equals(20, r.food);
++            assert.isTrue(r.lines.includes(LINE), r.lines);
++        }
++        assert.equals(0, services().session.military.food);
++    }));
++
++    suite.test('戰場再戰：沒補糧就沒有提示', () => withGame(true, 50, async () => {
++        const r = await restart();
++        const bonus = services().session.getSortieSupportSummary('zhao-yun').deputyBonus.startingFoodBonus;
++        assert.equals(50 + bonus, r.food);
++        assert.isFalse(r.lines.includes(LINE), r.lines);
++    }));
++
++    suite.test('戰後扣糧只從府庫原有的扣：原有 10，用掉 5 剩 5；用掉 15 剩 0（不含戰利品）', async () => {
++        for (const [spent, left] of [[5, 5], [15, 0]]) {
++            await withGame(true, 10, async () => {
++                const record = await services().session.recordBattle(['zhao-yun'], 'player-win', { sortie: { lostTroops: 0, foodSpent: spent } });
++                assert.equals(left + (record.aftermath?.food ?? 0), services().session.military.food);
++                // startNewGame 不清戰鬥序號：留著會讓後面的套件誤補首戰連線券
++                (services().session as unknown as { _battleSerial: number })._battleSerial = 0;
++            });
++        }
++    });
++
++    suite.test('首次開戰也把關卡交給出征帳本並提示（BattleScene 接線）', () => {
++        const source = readFileSync(join(ROOT, 'assets/scripts/battle/views/BattleScene.ts'), 'utf8');
++        assert.isTrue(source.includes('resolveBattleSortieInput(pg, battleParams.entrySource, encounter)'));
++        assert.isTrue(source.includes('this.battleLogPanel?.append(neighborFoodLine())'));
++    });
++
++    return suite;
++}
+diff --git a/tests/PreviewSortie.test.ts b/tests/PreviewSortie.test.ts
+index 16c2e962e5..6b276e920a 100644
+--- a/tests/PreviewSortie.test.ts
++++ b/tests/PreviewSortie.test.ts
+@@ -38,9 +38,9 @@ export function createPreviewSortieSuite(): TestSuite {
+     suite.test('接線：戰場開局與再戰都走 resolveBattleSortieInput，帶 preview 旗標', () => {
+         const scene = read('assets/scripts/battle/views/BattleScene.ts');
+         const flow = read('assets/scripts/battle/views/BattleSceneFlow.ts');
+-        assert.isTrue(scene.includes('resolveBattleSortieInput(pg, battleParams.entrySource)'));
++        assert.isTrue(scene.includes('resolveBattleSortieInput(pg, battleParams.entrySource'));
+         assert.isTrue(scene.includes('{ preview: sortie.preview }'));
+-        assert.isTrue(flow.includes('resolveBattleSortieInput(pg, battleParams?.entrySource)'));
++        assert.isTrue(flow.includes('resolveBattleSortieInput(pg, battleParams?.entrySource'));
+         assert.isTrue(flow.includes('{ preview: sortie.preview }'));
+     });
+ 
