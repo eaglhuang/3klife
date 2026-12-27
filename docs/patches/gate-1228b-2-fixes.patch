@@ -1,0 +1,333 @@
+From aee9fe17fc9b6f1c4d0ae68abff9d40e5097cb52 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:29:10 +0000
+Subject: [PATCH 1/3] =?UTF-8?q?fix(first-year):=20=E6=8C=89=E5=87=BA?=
+ =?UTF-8?q?=E5=BE=81=E6=9C=83=E8=A2=AB=E6=93=8B=E7=9A=84=E5=AD=A3=E7=AF=80?=
+ =?UTF-8?q?=EF=BC=8C=E5=82=B3=E4=BB=A4=E4=B8=8D=E5=8F=AB=E4=BA=BA=E5=87=BA?=
+ =?UTF-8?q?=E5=BE=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+新流程存檔春夏沒有能打的關，傳令卻說「點出征」、出征鈕脈動。
+開關關或舊存檔行為不變。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyScene.ts | 19 ++++++++++++++-----
+ tests/FirstYearSixYouths.test.ts       | 19 +++++++++++++++++++
+ 2 files changed, 33 insertions(+), 5 deletions(-)
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c0a8d315f..690f8f3e4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7013,7 +7013,9 @@ export class LobbyScene extends Component {
+             onboarding: () => services().session.onboarding,
+             clearedStageCount: () => services().session.clearedStageIds.length,
+             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
+-            hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0,
++            // 新流程按出征會被擋的季節也不提示
++            hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0
++                && !(services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null),
+             setPulse: on => pulse.setPulse(on),
+             say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
+             markDone: async () => {
+@@ -12572,13 +12574,20 @@ export class LobbyScene extends Component {
+         services().scene.switchScene(SceneName.Battle, params);
+     }
+ 
+-    /** 第一年新流程：這一關沒有人能出戰就不開打，提示原因並回 true；其他存檔一律 false */
+-    private _blockReworkSortie(encounter: EncounterConfig | undefined): boolean {
++    /** 新流程存檔這一關沒有人能出戰：回帶隊者 id；能打或其他存檔回 null */
++    private _reworkBarredLead(encounter: EncounterConfig | undefined): string | null {
+         const session = services().session;
+         session.setStoryStage(encounter);
+-        if (!session.isReworkSave()) return false;
++        if (!session.isReworkSave()) return null;
+         const leadId = session.resolveLeadGeneralId(encounter?.playerGeneralId ?? '');
+-        if (!session.isReworkSortieBarred(leadId)) return false;
++        return session.isReworkSortieBarred(leadId) ? leadId : null;
++    }
++
++    /** 第一年新流程：這一關沒有人能出戰就不開打，提示原因並回 true；其他存檔一律 false */
++    private _blockReworkSortie(encounter: EncounterConfig | undefined): boolean {
++        const session = services().session;
++        const leadId = this._reworkBarredLead(encounter);
++        if (leadId === null) return false;
+         const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
+             ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
+             : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index 70b7e87c8..51a9b0d78 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -435,5 +435,24 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+         });
+     }));
+ 
++    suite.test('春夏按出征只會被擋：不脈動也不叫人出征，秋季黃巾關出現才提示', () => withFlag(true, async () => {
++        const session = await newSix();
++        await withLobby(session, async (scene) => {
++            const hint = scene._createSortieHint({ active: true });
++            const pulses: boolean[] = [];
++            let said = 0;
++            Object.assign(hint._deps, {
++                onboarding: () => ({ nextIndex: 99, sortieHintPending: true }),
++                setPulse: (on: boolean) => { pulses.push(on); },
++                say: () => { said++; },
++            });
++            hint.refresh();
++            same([0, false], [said, pulses[pulses.length - 1]]);
++            await toSeason(session, 3);
++            hint.refresh();
++            same([1, true], [said, pulses[pulses.length - 1]]);
++        });
++    }));
++
+     return suite;
+ }
+-- 
+2.43.0
+
+
+From 9ca01cd782c9294f89c0772db43aae994425c2d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:27:51 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?fix(shell):=20=E9=8B=AA=E6=BB=BF=E6=99=82?=
+ =?UTF-8?q?=E5=88=86=E5=8D=80=E9=A0=82=E5=88=97=E3=80=81=E8=BD=89=E8=9B=8B?=
+ =?UTF-8?q?=E9=9B=A2=E9=96=8B=E9=88=95=E8=88=87=E5=82=AD=E5=85=B5=E6=B1=A0?=
+ =?UTF-8?q?=E9=81=BF=E9=96=8B=E7=80=8F=E6=B5=B7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/life/cocos/LifeCityMapPanel.ts | 14 ++++++++------
+ assets/scripts/ui/scenes/LobbyScene.ts           |  7 ++++---
+ tests/FullBleedPages.test.ts                     | 11 +++++++++++
+ 3 files changed, 23 insertions(+), 9 deletions(-)
+
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index e0f39899f..a83841ad9 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -27,6 +27,7 @@ import hallThemeJson from '../../../../resources/data/hall-map/hall-theme.json';
+ import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
+ import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
+ import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
++import { fullBleedSide } from '../../core/FullBleedInsets';
+ import type { MapWeatherState } from './LifeMapWeather';
+ import type { MapCam } from '../LifeMarketMapModel';
+ import type { LifeSlot } from '../../../core/life/types';
+@@ -569,24 +570,25 @@ export class LifeCityMapPanel extends Component {
+             n.on(Node.EventType.TOUCH_START, () => undefined);
+         };
+         const gap = w * 0.02;
++        const side = Math.max(gap, fullBleedSide()); // 背景鋪滿時兩端讓出瀏海；開關沒開就是 gap
+         const cw = Math.min(w * 0.34, barH * 2.6);
+-        chip('PlaceChip', title, gap, y, cw);
++        chip('PlaceChip', title, side, y, cw);
+         const slot = this.host.layer?.slot();
+-        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), gap * 2 + cw, y, cw * 0.72);
++        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), side + gap + cw, y, cw * 0.72);
+         const money = this.host.money?.() ?? '';
+         if (money) {
+             // 放得下就和地名、時辰同一排，放不下才換第二排
+             const mw = Math.min(w * 0.62, barH * 4);
+-            const left = gap * 3 + cw * 1.72;
+-            const oneRow = left + mw <= w - d - gap * 2;
+-            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : gap, oneRow ? y : y - ch * 1.15, mw);
++            const left = side + gap * 2 + cw * 1.72;
++            const oneRow = left + mw <= w - d - side - gap;
++            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : side, oneRow ? y : y - ch * 1.15, mw);
+         }
+ 
+         const back = newUiNode('Close', this.content);
+         const ui = back.getComponent(UITransform)!;
+         ui.setAnchorPoint(0.5, 0.5);
+         ui.setContentSize(d, d);
+-        back.setPosition(w - d / 2 - gap, y, 0);
++        back.setPosition(w - d / 2 - side, y, 0);
+         const g = back.addComponent(Graphics);
+         g.fillColor = lifeColor('lifeBlue');
+         g.strokeColor = lifeColor('lifeWhite');
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 690f8f3e4..58d58931c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -99,6 +99,7 @@ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
+ import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
++import { fullBleedSide } from '../core/FullBleedInsets';
+ import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
+ import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
+ import { FriendshipService } from '../../core/services/FriendshipService';
+@@ -10589,7 +10590,7 @@ export class LobbyScene extends Component {
+                 panel.getComponent(Button)!.destroy();
+                 const widget = panel.getComponent(Widget)!;
+                 widget.isAlignLeft = true;
+-                widget.left = 24;
++                widget.left = 24 + fullBleedSide();
+                 widget.top = 90;
+                 const body = panel.getChildByName('Label')!;
+                 body.name = 'MercenaryPoolText';
+@@ -10604,7 +10605,7 @@ export class LobbyScene extends Component {
+                 const back = createGachaPlainButton(panel, 'MercenaryPoolBack', '返回轉蛋', 180, 68);
+                 const backWidget = back.getComponent(Widget)!;
+                 backWidget.isAlignRight = true;
+-                backWidget.right = 20;
++                backWidget.right = 20 + fullBleedSide();
+                 backWidget.top = 16;
+                 back.on(Button.EventType.CLICK, () => { panel!.active = false; }, this);
+             }
+@@ -10633,7 +10634,7 @@ export class LobbyScene extends Component {
+         widget.isAlignLeft = false;
+         widget.isAlignRight = true;
+         widget.isAlignTop = true;
+-        widget.right = 24;
++        widget.right = 24 + fullBleedSide();
+         widget.top = 24;
+         widget.alignMode = Widget.AlignMode.ALWAYS;
+         const background = node.getComponent(SolidBackground) ?? node.addComponent(SolidBackground);
+diff --git a/tests/FullBleedPages.test.ts b/tests/FullBleedPages.test.ts
+index b1c745961..c8806660e 100644
+--- a/tests/FullBleedPages.test.ts
++++ b/tests/FullBleedPages.test.ts
+@@ -89,5 +89,16 @@ export function createFullBleedPagesSuite(): TestSuite {
+         assert.contains(source('ui/core/LobbyHallScreenBinder.ts'), 'resolveHallLandscapeChrome(cfg, scale, fullBleedSideCss())');
+     });
+ 
++    suite.test('分區與全城圖頂列、轉蛋離開鈕與傭兵池：鋪滿時讓出安全區', () => {
++        const map = source('ui/life/cocos/LifeCityMapPanel.ts');
++        assert.contains(map, 'const side = Math.max(gap, fullBleedSide());');
++        assert.contains(map, "chip('PlaceChip', title, side, y, cw);");
++        assert.contains(map, 'back.setPosition(w - d / 2 - side, y, 0);');
++        const lobby = source('ui/scenes/LobbyScene.ts');
++        assert.contains(lobby, 'widget.right = 24 + fullBleedSide();');
++        assert.contains(lobby, 'widget.left = 24 + fullBleedSide();');
++        assert.contains(lobby, 'backWidget.right = 20 + fullBleedSide();');
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+
+
+From c5103068fc333ac9d26d104c0fd6ed834c87c724 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:37:06 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?fix:=20=E6=98=A5=E5=A4=8F=E9=BB=9E=E5=87=BA?=
+ =?UTF-8?q?=E5=BE=81=E4=B8=8D=E6=8A=8A=E6=8F=90=E7=A4=BA=E8=A8=98=E6=88=90?=
+ =?UTF-8?q?=E5=AE=8C=E6=88=90=EF=BC=9B=E5=82=AD=E5=85=B5=E6=B1=A0=E8=BF=94?=
+ =?UTF-8?q?=E5=9B=9E=E9=88=95=E4=B8=8D=E9=87=8D=E6=89=A3=E7=80=8F=E6=B5=B7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyScene.ts | 16 +++++++++++++---
+ tests/FirstYearSixYouths.test.ts       |  7 +++++++
+ tests/FullBleedPages.test.ts           |  3 ++-
+ 3 files changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 58d58931c..3d72cf3c2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6683,7 +6683,7 @@ export class LobbyScene extends Component {
+         };
+         const dock = (id: LobbyHallDockId): void => {
+             this._stopNurtureReturn();
+-            if (id === 'sortie') void this._sortieHint?.complete();
++            if (id === 'sortie') this._completeSortieHintOnTap();
+             this._lobbyHall?.hideBubble();
+             // 底欄第三格是「任務」（內政收進 ☰），直橫同一套：直接開任務榜，不展開城池子選單
+             if (id === 'domestic') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+@@ -7008,6 +7008,16 @@ export class LobbyScene extends Component {
+     }
+ 
+     /** 教學結束後出征鈕脈動＋史小境一句提示；脈動節點掛在大廳底欄出征鈕下，重用不重建（PROG-2-10067） */
++    /** 第一年新流程：目前這一關沒有人能出戰 */
++    private _reworkSortieBarredNow(): boolean {
++        return services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null;
++    }
++
++    /** 點底欄「出征」：打得了才算看過提示，否則秋季黃巾關出現時還要提示 */
++    private _completeSortieHintOnTap(): void {
++        if (!this._reworkSortieBarredNow()) void this._sortieHint?.complete();
++    }
++
+     private _createSortieHint(hallRoot: Node): SortieHintController {
+         const pulse = new SortieHintPulseView(() => findUcufNode(hallRoot, 'lobby-hall-screen.dock-sortie') as Node | null);
+         return new SortieHintController({
+@@ -7016,7 +7026,7 @@ export class LobbyScene extends Component {
+             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
+             // 新流程按出征會被擋的季節也不提示
+             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0
+-                && !(services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null),
++                && !this._reworkSortieBarredNow(),
+             setPulse: on => pulse.setPulse(on),
+             say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
+             markDone: async () => {
+@@ -10605,7 +10615,7 @@ export class LobbyScene extends Component {
+                 const back = createGachaPlainButton(panel, 'MercenaryPoolBack', '返回轉蛋', 180, 68);
+                 const backWidget = back.getComponent(Widget)!;
+                 backWidget.isAlignRight = true;
+-                backWidget.right = 20 + fullBleedSide();
++                backWidget.right = 20;
+                 backWidget.top = 16;
+                 back.on(Button.EventType.CLICK, () => { panel!.active = false; }, this);
+             }
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index 51a9b0d78..4700cdf55 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -441,16 +441,23 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+             const hint = scene._createSortieHint({ active: true });
+             const pulses: boolean[] = [];
+             let said = 0;
++            let done = 0;
+             Object.assign(hint._deps, {
+                 onboarding: () => ({ nextIndex: 99, sortieHintPending: true }),
+                 setPulse: (on: boolean) => { pulses.push(on); },
+                 say: () => { said++; },
++                markDone: async () => { done++; },
+             });
++            scene._sortieHint = hint;
+             hint.refresh();
+             same([0, false], [said, pulses[pulses.length - 1]]);
++            scene._completeSortieHintOnTap();
++            assert.equals(0, done);
+             await toSeason(session, 3);
+             hint.refresh();
+             same([1, true], [said, pulses[pulses.length - 1]]);
++            scene._completeSortieHintOnTap();
++            assert.equals(1, done);
+         });
+     }));
+ 
+diff --git a/tests/FullBleedPages.test.ts b/tests/FullBleedPages.test.ts
+index c8806660e..3b8b167bf 100644
+--- a/tests/FullBleedPages.test.ts
++++ b/tests/FullBleedPages.test.ts
+@@ -97,7 +97,8 @@ export function createFullBleedPagesSuite(): TestSuite {
+         const lobby = source('ui/scenes/LobbyScene.ts');
+         assert.contains(lobby, 'widget.right = 24 + fullBleedSide();');
+         assert.contains(lobby, 'widget.left = 24 + fullBleedSide();');
+-        assert.contains(lobby, 'backWidget.right = 20 + fullBleedSide();');
++        // 返回鈕是面板的子節點，面板已讓開瀏海，不再重扣
++        assert.contains(lobby, 'backWidget.right = 20;');
+     });
+ 
+     return suite;
+-- 
+2.43.0
+
