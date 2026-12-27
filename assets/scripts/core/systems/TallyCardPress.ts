@@ -101,30 +101,42 @@ export class TallyCardPressController {
         return this.states[slot]?.phase ?? 'idle';
     }
 
+    /**
+     * 卡列可能多於建構時的張數（第 5 張起由原型複製）：超出的槽位自動長大成 idle，中間不留空洞。
+     * slot 不是非負整數時回 idle（不擴張、不丟例外）。
+     */
+    private stateOf(slot: number): CardPressState {
+        if (!Number.isInteger(slot) || slot < 0) return CARD_PRESS_IDLE;
+        while (this.states.length <= slot) this.states.push(CARD_PRESS_IDLE);
+        return this.states[slot];
+    }
+
     down(slot: number, x: number, y: number): void {
+        this.stateOf(slot);
+        if (!Number.isInteger(slot) || slot < 0) return;
         this.states[slot] = cardPressDown(x, y);
     }
 
     hold(slot: number): CardPressAction[] {
-        const step = cardPressHold(this.states[slot], CARD_LONG_PRESS_SEC);
+        const step = cardPressHold(this.stateOf(slot), CARD_LONG_PRESS_SEC);
         this.states[slot] = step.state;
         return step.actions;
     }
 
     move(slot: number, x: number, y: number): CardPressAction[] {
-        const step = cardPressMove(this.states[slot], x, y);
+        const step = cardPressMove(this.stateOf(slot), x, y);
         this.states[slot] = step.state;
         return step.actions;
     }
 
     up(slot: number): CardPressEnd {
-        const end = cardPressUp(this.states[slot]);
+        const end = cardPressUp(this.stateOf(slot));
         this.states[slot] = end.state;
         return end;
     }
 
     cancel(slot: number): CardPressAction[] {
-        const step = cardPressCancel(this.states[slot]);
+        const step = cardPressCancel(this.stateOf(slot));
         this.states[slot] = step.state;
         return step.actions;
     }
