@@ -129,7 +129,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
         const session = await newGame();
         const panel = await mountPanel();
-        assert.equals('出去逛逛，到店裡學一次手藝', panel.view().nextActionText);
+        assert.equals('到行會接雜差，或到店裡學一次手藝', panel.view().nextActionText);
         assert.equals('street', panel.view().nextAction);
         practice(session);
         assert.equals('y1_first_talk', done(session));
@@ -140,7 +140,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
         assert.equals(40, await claimer(session).settle());
 
-        assert.equals('換季後到店裡打工，練一項手藝', panel.view().nextActionText);
+        assert.equals('夏天練成一次手藝，或接行會雜差', panel.view().nextActionText);
         assert.equals('closed', work(session).reason, '第一次發薪前店家還付不出工錢');
         assert.equals('y1_first_talk,y1_meet_youths', done(session));
         await nextSeason(session);
@@ -162,12 +162,12 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         assert.isFalse(/出征/.test(panel.view().hintText));
         await nextSeason(session);
         assert.equals('battle', panel.view().nextAction);
-        assert.isFalse(/出征/.test(panel.view().hintText));
+        assert.isTrue(/出征/.test(panel.view().hintText), '秋季指向大廳「出征」');
         await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
         assert.isTrue(done(session).includes('y1_first_battle'));
     }));
 
-    suite.test('新流程：整張表沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
+    suite.test('新流程：春夏沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
         const session = await newGame();
         const base = getYear1GoalTable();
         const table = session.year1GoalTable;
@@ -180,7 +180,8 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
         }
         assert.isFalse(table.goals.some((g: any) => g.trigger.type === 'spouse' || g.trigger.type === 'child-talk'), key(table));
         const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals');
-        assert.isFalse(Object.values(FIRST_YEAR_ZH).some((v) => /出征/.test(v as string)));
+        // 只有秋季的黃巾步指向大廳「出征」
+        assert.equals('year1.first.defend.sortie', Object.keys(FIRST_YEAR_ZH).filter((k) => /出征/.test(FIRST_YEAR_ZH[k])).join());
     }));
 
     suite.test('新流程：引導卡指向出去逛逛；「前往」進大街；春季出征提示不亮', () => withFlag(true, async () => {
