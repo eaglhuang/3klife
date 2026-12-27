@@ -1,6 +1,6 @@
 {
   "shopChoose.bought": "Bought {0}. You have {1}.",
-  "shopChoose.short": "Not enough Gems. Purchase failed.",
+  "shopChoose.short": "Not enough Gems. No sale.",
   "shopChoose.error": "Something went wrong buying {0}. Check your bag and Gems.",
   "shopChoose.buy": "Buy 1",
   "shopChoose.no": "Never mind",
