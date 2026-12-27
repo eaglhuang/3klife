@@ -156,6 +156,24 @@ export function createWorldWiringSuite(): TestSuite {
         assert.isTrue(WORLD_SAVE_KEYS.every((k) => k === 'pendingAcademyYearSeasons' || held.includes(k)), held.join(','));
     });
 
+    suite.test('諸侯戰報：換季留下真正發生的事，戰事查得到；開關關著是空的', () => withTable(() => {
+        const s = session();
+        const inner = s as unknown as { _tickWorldLords(w: ReturnType<typeof createRivalWorld>): ReturnType<typeof createRivalWorld> };
+        let world = createRivalWorld();
+        let battles = 0;
+        for (let q = 0; q < 20; q++) {
+            world = inner._tickWorldLords(world);
+            for (const e of s.peekLordWorldEvents()) {
+                if (e.kind !== 'battle') continue;
+                battles++;
+                assert.isTrue(!!e.targetLordId && !!e.cityId && s.peekLordWorldWar(e.warId!)!.rounds.length > 0);
+            }
+        }
+        assert.isTrue(battles > 0, '諸侯互打要有戰鬥事件');
+        (globalThis as { location?: unknown }).location = { search: '' };
+        assert.equals(0, s.peekLordWorldEvents().length);
+    }));
+
     suite.test('諸侯打滅的勢力有滅國通知與天下消息', async () => {
         const s = session();
         const before = createRivalWorld();
