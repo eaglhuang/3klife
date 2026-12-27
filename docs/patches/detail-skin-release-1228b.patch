@@ -1,0 +1,292 @@
+diff --git a/assets/scripts/ui/general-detail/DetailSkinArt.ts b/assets/scripts/ui/general-detail/DetailSkinArt.ts
+new file mode 100644
+index 000000000..4b80e6dca
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/DetailSkinArt.ts
+@@ -0,0 +1,96 @@
++// @spec-source → 武將詳情皮膚約 12MB 常駐：關頁後歸還（資源盤點第二版）
++/**
++ * DetailSkinArt — 詳情頁皮膚貼圖的借與還（走資源範圍）。
++ * 只還本頁專用資料夾（ui/general-detail-sapphire）；
++ * 和別處共用、別人可能沒記引用的圖（ui/premium、屬性圖示）照舊留著。
++ * 關頁後等一下才還：馬上再開不重載、不閃；換場景（節點銷毀）當場還。
++ */
++import { SpriteFrame, Texture2D } from 'cc';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
++
++export const DETAIL_SKIN_KEEP_MS = 20000;
++const OWN_DIR = 'ui/general-detail-sapphire/';
++
++export interface DetailSkinImage { readonly path: string; readonly left?: number; readonly right?: number; readonly top?: number; readonly bottom?: number }
++
++export class DetailSkinArt {
++    private readonly _held = new Map<string, SpriteFrame>();
++    private readonly _pending = new Set<string>();
++    private _timer: ReturnType<typeof setTimeout> | null = null;
++    /** 本頁專用圖掛在 _own，歸還＝整個關掉；共用圖掛在 _shared，不還 */
++    private _own: ResourceScope | null = null;
++    private _shared: ResourceScope | null = null;
++
++    constructor(
++        private readonly _scope: (name: string) => ResourceScope,
++        private readonly _images: readonly DetailSkinImage[],
++        private readonly _alive: () => boolean,
++        private readonly _loaded: () => void,
++        /** 還圖前：把畫面上還指著這些 frame 的地方拿掉 */
++        private readonly _detach: (frames: ReadonlySet<SpriteFrame>) => void,
++    ) {}
++
++    get(path: string): SpriteFrame | undefined {
++        return this._held.get(path);
++    }
++
++    /** 開頁：取消待還，缺的補載 */
++    ensure(): void {
++        this._cancel();
++        for (const image of this._images) this._load(image);
++    }
++
++    /** 關頁：過一陣子沒再開才還 */
++    releaseLater(): void {
++        this._cancel();
++        this._timer = setTimeout(() => this.release(), DETAIL_SKIN_KEEP_MS);
++    }
++
++    release(): void {
++        this._cancel();
++        const gone = Array.from(this._held).filter(([path]) => path.startsWith(OWN_DIR));
++        if (gone.length) this._detach(new Set(gone.map(([, frame]) => frame)));
++        for (const [path, frame] of gone) {
++            this._held.delete(path);
++            frame.destroy();
++        }
++        for (const path of Array.from(this._pending)) if (path.startsWith(OWN_DIR)) this._pending.delete(path);
++        // 還沒載完的那幾份，範圍關掉後載到會自己歸還
++        this._own?.dispose();
++        this._own = null;
++    }
++
++    private _cancel(): void {
++        if (this._timer !== null) clearTimeout(this._timer);
++        this._timer = null;
++    }
++
++    private _load(image: DetailSkinImage): void {
++        const path = image.path;
++        if (this._held.has(path) || this._pending.has(path)) return;
++        this._pending.add(path);
++        const scope = path.startsWith(OWN_DIR)
++            ? this._own ??= this._scope('GeneralDetail')
++            : this._shared ??= this._scope('GeneralDetailShared');
++        scope.load<Texture2D>(path.replace(/\/texture$/, ''), 'texture').then((lease) => {
++            // 範圍關掉後才回來的是 null（已代為歸還）
++            if (!lease || scope.disposed) return;
++            this._pending.delete(path);
++            if (!this._alive()) return;
++            const frame = new SpriteFrame();
++            // 進了動態合圖會佔著合圖空間、還掉也收不回
++            frame.packable = false;
++            frame.texture = lease.asset;
++            if (image.left !== undefined) {
++                frame.insetLeft = image.left;
++                frame.insetRight = image.right!;
++                frame.insetTop = image.top!;
++                frame.insetBottom = image.bottom!;
++            }
++            this._held.set(path, frame);
++            this._loaded();
++        }, () => {
++            if (!scope.disposed) this._pending.delete(path);
++        });
++    }
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index c477f2cd0..b81cc3878 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -36,6 +36,7 @@ import {
+ } from './GeneralDetailModel';
+ import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
+ import { SKIN, type SkinImage } from './GeneralDetailSkin';
++import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
+ import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+ import { TallySlotPanel } from './TallySlotPanel';
+ import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
+@@ -183,7 +184,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+     private _figureAt = { x: 0, y: 0, h: 0 };
+     private _clipAt: PickerRect = { x: 0, y: 0, w: 0, h: 0 };
+     /** 皮的貼圖，載到一張補畫一次；沒載到時用向量底頂著 */
+-    private readonly _skin = new Map<string, SpriteFrame>();
++    private readonly _skin: DetailSkinArt;
+     private readonly _figure: Sprite;
+     private _figureHandle: BigImageHandle<SpriteFrame> | null = null;
+     private _figureFor = '';
+@@ -241,7 +242,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._frame = this._sprite('Frame', this._root);
+         this._front = this._child('Front', this._root).addComponent(Graphics);
+         this._decor = this._child('Decor', this._root);
+-        this._loadSkin();
++        this._skin = new DetailSkinArt((name) => services().resource.scope(name), this._skinImages(), () => this.node.isValid,
++            () => { if (this.node.active) this.refresh(); }, (frames) => this._detachSkin(frames));
++        this._skin.ensure();
++        // 換場景時節點直接被銷毀，不會經過 close
++        this.node.once(Node.EventType.NODE_DESTROYED, () => this._skin.release());
+         for (let i = 0; i < RAIL_FACES + FLAGS_PER_PAGE; i++) this._faces.push(new GeneralRingAvatar(this._root, 80, `Face${i}`));
+         for (let i = 0; i < CARDS_PER_PAGE; i++) this._icons.push(new SkillIcon(this._sprite(`Icon${i}`, this._root)));
+         this._over = this._child('Over', this._root).addComponent(Graphics);
+@@ -299,6 +304,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._context = context;
+         this._handlers = handlers;
+         this._busy = false;
++        this._skin.ensure(); // 上次關掉後還掉的，這裡補回來
+         this._bringUp();
+         this._go(page);
+         if (!this.node.active) return false;
+@@ -339,6 +345,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._handlers = null;
+         this._embedScroll.active = false;
+         this._hide();
++        this._skin?.releaseLater();
+     }
+ 
+     /**
+@@ -927,29 +934,22 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         PremiumButton.attach(node, { kind: 'primary', text: { key: `ui.general.ux.${id}`, zhTW: GENERAL_DETAIL_TEXT[id], args }, width: r.w, height: r.h, onClick: press });
+     }
+ 
+-    private _loadSkin(): void {
+-        const load = (path: string, inset?: SkinImage): void => {
+-            resources.load(path, Texture2D, (error, texture) => {
+-                if (error || !texture || !this.node.isValid) return;
+-                texture.addRef();
+-                const frame = new SpriteFrame();
+-                frame.texture = texture;
+-                if (inset) {
+-                    frame.insetLeft = inset.left;
+-                    frame.insetRight = inset.right;
+-                    frame.insetTop = inset.top;
+-                    frame.insetBottom = inset.bottom;
+-                }
+-                this._skin.set(path, frame);
+-                if (this.node.active) this.refresh();
+-            });
+-        };
++    private _skinImages(): DetailSkinImage[] {
+         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
+             SKIN.barTrack, SKIN.barFill, SKIN.mainGlow];
+-        for (const image of sliced) load(image.path, image);
+-        for (const stat of [...SKIN.stats, SKIN.luck]) load(stat.icon);
+-        for (const art of SKIN.art) load(art.path);
+-        for (const path of new Set(Object.values(SKIN.badges))) load(path);
++        const whole = [
++            ...[...SKIN.stats, SKIN.luck].map((stat) => stat.icon),
++            ...SKIN.art.map((art) => art.path),
++            ...Array.from(new Set(Object.values(SKIN.badges))),
++        ];
++        return [...sliced, ...whole.map((path) => ({ path }))];
++    }
++
++    private _detachSkin(frames: ReadonlySet<SpriteFrame>): void {
++        if (!this.node.isValid) return;
++        for (const sprite of this.node.getComponentsInChildren(Sprite)) {
++            if (sprite.spriteFrame && frames.has(sprite.spriteFrame)) sprite.spriteFrame = null;
++        }
+     }
+ 
+     private _pathOf(art: string): string {
+diff --git a/tests/DetailSkinRelease.test.ts b/tests/DetailSkinRelease.test.ts
+new file mode 100644
+index 000000000..658fe7dc4
+--- /dev/null
++++ b/tests/DetailSkinRelease.test.ts
+@@ -0,0 +1,90 @@
++// @spec-source → 武將詳情皮膚關頁後歸還
++import { assert, TestSuite } from './TestRunner';
++import { DetailSkinArt } from '../assets/scripts/ui/general-detail/DetailSkinArt';
++
++export function createDetailSkinReleaseSuite(): TestSuite {
++    const suite = new TestSuite('詳情皮膚借還');
++    const OWN = 'ui/general-detail-sapphire/bg/texture', SHARED = 'ui/stat-icons/stat_luk/texture';
++
++    /** 假資源範圍：回呼排著，refs 記每條路徑的借用數 */
++    const rig = () => {
++        const refs: Record<string, number> = {}, calls: string[] = [], waiting: Array<() => void> = [];
++        const scopes: string[] = [];
++        const open = (name: string) => {
++            scopes.push(name);
++            const held: string[] = [];
++            const scope = {
++                disposed: false,
++                load: (path: string) => {
++                    const key = `${path}/texture`;
++                    calls.push(key);
++                    return { then: (done: (lease: unknown) => void) => waiting.push(() => {
++                        if (scope.disposed) { done(null); return; }
++                        refs[key] = (refs[key] ?? 0) + 1;
++                        held.push(key);
++                        done({ asset: {}, path, release: () => undefined });
++                    }) };
++                },
++                dispose: () => { scope.disposed = true; held.splice(0).forEach((key) => refs[key]--); },
++            };
++            return scope;
++        };
++        let detached = 0;
++        const art = new DetailSkinArt(open as any, [{ path: OWN }, { path: SHARED }], () => true, () => undefined, (frames) => { detached += frames.size; });
++        return { art, refs, calls, scopes, flush: () => waiting.splice(0).forEach((go) => go()), detached: () => detached };
++    };
++
++    suite.test('只還本頁資料夾的圖；共用圖留著；再開只補載還掉的', () => {
++        const r = rig();
++        {
++            r.art.ensure();
++            r.art.ensure();
++            assert.equals(2, r.calls.length, '載入中不重複借');
++            r.flush();
++            r.art.release();
++            r.art.release();
++            assert.equals('0,1,1', `${r.refs[OWN]},${r.refs[SHARED]},${r.detached()}`);
++            assert.isTrue(!r.art.get(OWN) && !!r.art.get(SHARED));
++            r.art.ensure();
++            assert.equals(3, r.calls.length);
++            r.flush();
++            assert.equals(1, r.refs[OWN]);
++            assert.equals('GeneralDetail,GeneralDetailShared,GeneralDetail', r.scopes.join(), '範圍重複使用，不是每張圖開一個');
++        }
++    });
++
++    suite.test('載到一半就還：晚到的不借', () => {
++        const r = rig();
++        {
++            r.art.ensure();
++            r.art.release();
++            r.flush();
++            assert.equals(undefined, r.refs[OWN], '晚到的沒有借走');
++            r.art.ensure();
++            r.flush();
++            assert.equals(1, r.refs[OWN]);
++        }
++    });
++
++    suite.test('關頁是延後還，馬上再開就取消', () => {
++        const r = rig();
++        const realSet = global.setTimeout, realClear = global.clearTimeout;
++        const timers = new Map<number, () => void>();
++        let id = 0;
++        (global as any).setTimeout = (fn: () => void) => { timers.set(++id, fn); return id; };
++        (global as any).clearTimeout = (t: number) => { timers.delete(t); };
++        try {
++            r.art.ensure();
++            r.flush();
++            r.art.releaseLater();
++            assert.equals(1, r.refs[OWN]);
++            r.art.ensure();
++            assert.equals(0, timers.size);
++            r.art.releaseLater();
++            Array.from(timers.values()).forEach((fn) => fn());
++            assert.equals(0, r.refs[OWN]);
++        } finally { (global as any).setTimeout = realSet; (global as any).clearTimeout = realClear; }
++    });
++
++    return suite;
++}
