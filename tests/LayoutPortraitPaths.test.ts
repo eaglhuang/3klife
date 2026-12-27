@@ -41,8 +41,11 @@ export function createLayoutPortraitPathsSuite(): TestSuite {
     };
     const flat = (n: any): any[] => [n, ...[...(n.children ?? []), ...(n.itemTemplate ? [n.itemTemplate] : [])].flatMap(flat)];
 
-    // The general list keeps its back button top-right so it does not overlap the title.
-    for (const [screenId, back, side, label] of [['general-list-screen', 'BtnBack', 'right', '右上'], ['relation-graph-screen', 'BtnClose', 'left', '左上']]) {
+    // 名冊返回鈕已改由共用元件 mountBackButton 掛在右上，版面 json 不再有 BtnBack
+    suite.test('general-list-screen 直屏版面沒有 BtnBack', () => {
+        assert.equals(false, flat(portraitRoot('general-list-screen')).some((n) => n.name === 'BtnBack'));
+    });
+    for (const [screenId, back, side, label] of [['relation-graph-screen', 'BtnClose', 'left', '左上']]) {
         suite.test(`${screenId} 直屏：返回鈕在${label}、按鈕至少 122、字至少 33`, () => {
             const nodes = flat(portraitRoot(screenId));
             const btn = nodes.find((n) => n.name === back);

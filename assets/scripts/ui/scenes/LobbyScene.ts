@@ -2962,6 +2962,7 @@ export class LobbyScene extends Component {
         this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
+        // 培育院整頁蓋住大廳：由共用的大廳子頁機制（FullscreenPageGate.isLobbySubpageOpen，節點名 NurtureHubPage）藏大廳與還原
         this._nurtureHub = buildOrDiscard(parent, () => mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
@@ -2969,7 +2970,8 @@ export class LobbyScene extends Component {
                 const academy = session.academyRecord;
                 const tier = session.officerState.currentTier;
                 return {
-                    unveilCount: countPendingFate(session.roster),
+                    // 與大廳開獎紅點同一來源（待選宿命名單）；舊寫法只數名冊，會漏掉
+                    unveilCount: services().unveiling.getPendingFate().length,
                     academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
                     shrineReady: session.canClaimShrineOffering(Date.now()),
                     lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
@@ -7175,6 +7177,7 @@ export class LobbyScene extends Component {
     private _coreUx: LobbyCoreUxWire | null = null;
     /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
     private _nurtureHub: NurtureHubHandle | null = null;
+    /** 培育院開著時被藏起來的大廳節點；關閉時還原 */
     private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
     private _nurtureReturn: (() => void) | null = null;
 

@@ -23,6 +23,22 @@ export function createNurtureHubModelSuite(): TestSuite {
         assert.equals(60, view.bottomBar);
     });
 
+    suite.test('橫拿腳位在底欄上緣之上（底欄 64 css）', () => {
+        const view = buildNurtureHubView(input(), 64);
+        const limit = (375 - 64 - 12) / 375 + 1e-9;
+        for (const section of view.sections) {
+            for (const person of section.people ?? []) assert.isTrue(person.at.landscape.y <= limit, `${section.id}:${person.id}`);
+        }
+    });
+
+    suite.test('有待開獎、修業、祭祖時狀態與紅點都有', () => {
+        const view = buildNurtureHubView(input({ unveilCount: 1, academyTurn: 2, shrineReady: true }), 0);
+        assert.isTrue(!!view.sections[0].entrances[0].status && !!view.sections[0].entrances[0].badge, 'nurture');
+        assert.isTrue(!!view.sections[1].entrances[0].pips, 'academy pips');
+        assert.isTrue(!!view.sections[2].entrances[0].badge, 'shrine');
+        assert.equals('dot', nurtureHubNews(view, 0) ? 'dot' : 'none', 'news');
+    });
+
     suite.test('缺資料不顯示狀態與紅點', () => {
         const view = buildNurtureHubView(input(), 0);
         for (const section of view.sections.slice(0, 5)) {

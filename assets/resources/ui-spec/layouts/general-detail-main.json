@@ -33,20 +33,6 @@
         "skinSlot": "general.portrait.placeholder"
       },
       {
-        "type": "button",
-        "name": "TopCloseBtn",
-        "id": "topCloseBtn",
-        "widget": {
-          "top": 46,
-          "right": 34
-        },
-        "width": 72,
-        "height": 72,
-        "skinSlot": "detail.back.circle",
-        "styleSlot": "detail.label.circleBack",
-        "text": "←"
-      },
-      {
         "type": "panel",
         "name": "TopLeftInfo",
         "widget": {
