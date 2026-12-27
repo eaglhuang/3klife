@@ -112,12 +112,12 @@ export function createSupportCourseStationSuite(): TestSuite {
         assert.equals(expected, stationAcademyCourses(s)[hit.stat].bonusPct, '單人站課總加成＝基值');
     });
 
-    suite.test('支援卡站在非得意課：基值只算一半（offSpecialtyPct 50）', () => {
+    suite.test('支援卡站在非得意課：不給專長加成（offSpecialtyPct 0）', () => {
         const base = supportTrainPct({ rarity: 'R', mult: 1 }, 1, DEFAULT_SUPPORT_RULES);
         const s = seedPlacing('int', 'SUP_WU', (seed) => withSupports(seed, [{ cardId: 'SUP_WU', focus: '武' }]));
         const hit = supportOn(s, 'SUP_WU')!;
         assert.equals(false, hit.mentor.isSpecialty);
-        assert.equals(Math.floor(base * 50 / 100), hit.mentor.bonusPct);
+        assert.equals(0, hit.mentor.bonusPct);
     });
 
     suite.test('同堂羈絆：支援卡 ＝ floor(7 ×（1 ＋ 卡 bondGain%）)，不乘教官的 specialtyBondMultiplier', () => {
