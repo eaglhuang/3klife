@@ -5,7 +5,7 @@
  * 目的：每個小兵骨架各用一張 512 貼圖，同屏兵種不同就無法合批。這支腳本在打包前產出共用圖集，
  * 執行期（SpineSharedAtlas.ts）只載入 spine-shared/soldiers/<name>，不在執行期併圖。
  *
- * 分頁規則：
+ * 分頁規則（依 soldier-troop-usage.js 統計：infantry 10 關、bow 6、shield 5、engineer 3；spear 1、cavalry 2）：
  *   - 第一張（soldiers_sheet_1.png）放同場最常見的基礎兵種（PRIMARY，紅藍兩色）；
  *   - 第二張（soldiers_sheet_2.png）放其餘單頁非騎乘小兵。
  *   - 騎兵／馬（cavalry、mount）不處理，與執行期 EXCLUDED 一致。
@@ -39,7 +39,7 @@ const PAD = 1;
 /** 圖塊之外的額外留白（右、下）；內容間距 = 2 * PAD + GAP，需 ≥ 2。 */
 const GAP = 2;
 /** 第一張圖集放的基礎兵種（紅藍兩色）。依 TroopType 的兵種名，見 artOf()。 */
-const PRIMARY = ['infantry', 'spear', 'shield', 'bow'];
+const PRIMARY = ['infantry', 'bow', 'shield', 'engineer']; // 第一張：遭遇表敵方出現關數最多的四兵種（紅藍兩色），見 tools_node/soldier-troop-usage.js 統計
 const EXCLUDED = /cavalry|mount/;
 const SHEET_FILES = ['soldiers_sheet_1.png', 'soldiers_sheet_2.png'];
 const MANIFEST = 'manifest.json';
