@@ -6,6 +6,7 @@
  * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
 import { ACADEMY_ENERGY_MAX, chronicleKindOf, isAcademyChronicleDescKey, type AcademyChronicleKind } from '../../core/systems/nurture/AcademyTypes';
@@ -331,7 +332,7 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
 export function academyTextOf(lookup: AcademyFlowTextLookup, key: string, ...args: (string | number)[]): string {
     const localized = lookup(key);
     const template = localized === key ? (ACADEMY_FLOW_FALLBACK_ZH_TW[key] ?? ACADEMY_FLOW_PENDING_ZH_TW[key] ?? key) : localized;
-    return template.replace(/\{(\d+)\}/g, (match, index: string) => {
+    return hideUnmetAmi(template).replace(/\{(\d+)\}/g, (match, index: string) => {
         const value = args[Number(index)];
         return value === undefined ? match : String(value);
     });
@@ -915,13 +916,13 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.acGuideBox = guide !== null;
     // 阿米頭像章：導覽框左側圓章，裡面是引導官名字（沒有立繪素材前先用名字章，PROG-2-11865）
     actives.acGuideFace = guide !== null;
-    texts.acGuideFaceName = guide ? guide.speaker : '';
+    texts.acGuideFaceName = guide ? hideUnmetAmi(guide.speaker) : '';
     actives.btnAcGuideOk = guide !== null;
     actives.btnAcGuideSkip = guide !== null;
     enabled.btnAcGuideOk = guide !== null;
     enabled.btnAcGuideSkip = guide !== null;
-    texts.acGuideTitle = guide ? t('guide.title', guide.speaker, guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
-    texts.acGuideBody = guide ? guideTextOf(lookup, guide.bodyKey, guide.zhTW.body) : '';
+    texts.acGuideTitle = guide ? t('guide.title', hideUnmetAmi(guide.speaker), guideTextOf(lookup, guide.titleKey, guide.zhTW.title)) : '';
+    texts.acGuideBody = guide ? hideUnmetAmi(guideTextOf(lookup, guide.bodyKey, guide.zhTW.body)) : '';
     texts.acGuideOkLabel = t('guide.ok');
     // 重看導覽入口（PROG-2-11867）：可操作回合且導覽框沒開時顯示，點了把導覽與新手高亮清回開頭
     texts.acGuideReplayLabel = t('guide.replay');

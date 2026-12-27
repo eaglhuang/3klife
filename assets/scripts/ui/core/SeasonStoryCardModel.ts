@@ -7,6 +7,18 @@ import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEv
 
 export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel {
     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
+    if (card.standInName) {
+        const name = tr(card.titleKey, card.standInName);
+        const said = (card.lineKeys ?? []).map((key) => tr(key, '')).filter((text) => text !== '');
+        return {
+            generalId: '',
+            standInName: name,
+            heading: name,
+            line: [tr(card.bodyKey, card.bodyZh ?? ''), ...said].join('\n'),
+            options: [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
+            textOnly: 1,
+        };
+    }
     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
     const a = choices === 2
         ? tr(card.optionAKey!, `（線索 ${card.clueId} 選項甲待寫）`)

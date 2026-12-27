@@ -8,7 +8,7 @@ import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
 import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
 import { OnboardingFlowController } from './OnboardingFlowController';
 import { firstYearOnboardingView } from './FirstYearOnboardingCard';
-import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
+import { DESTINY_LOCKED_EVENT_TYPE, destinyLockedEvent } from '../../core/systems/DestinyOpening';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
 import { OPENING_BEAUTY_POOL_ID, rollOpeningBeauty } from '../../core/systems/OpeningBeauty';
@@ -274,7 +274,8 @@ export class LobbyOpeningPanels {
                 if (beautyName) {
                     heldOpeningNotices.beauty = beautyName;
                 }
-                const starterChild = session.roster.find(g => isYouthGeneral(g));
+                // 六少年開局不是「投靠」，不發那則提示
+                const starterChild = session.isReworkSave?.() === true ? undefined : session.roster.find(g => isYouthGeneral(g));
                 if (starterChild) {
                     heldOpeningNotices.starterYouth = starterChild.name;
                 }
@@ -302,6 +303,11 @@ export class LobbyOpeningPanels {
     public openDestiny(): boolean {
         if (!this._destiny || !this._ports.presentDestinyPool) return false;
         const destiny = this._destiny;
+        if (this._ports.session().isReworkSave?.() === true) {
+            // 第一年新流程：不抽、不出宿命池畫面，開好局就離開這一幕
+            if (!this._destinyAdvanced) void destiny.startWithoutDraw().then(ok => { if (ok) this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); });
+            return true;
+        }
         if (destiny.state.phase === 'idle' && this._ports.rollDestinyRound) {
             void destiny.rollAsync().then(() => this._presentDestiny());
             return true;
@@ -358,12 +364,17 @@ export class LobbyOpeningPanels {
             return;
         }
         if (this._destinyAdvanced) return;
+        this._leaveDestiny(destinyLockedEvent(destiny.state));
+        void this._announceRecruitIntro(destiny.state.rolled);
+    }
+
+    /** 離開宿命轉蛋幕（只一次） */
+    private _leaveDestiny(event: OpeningFlowEvent | null): void {
+        if (this._destinyAdvanced) return;
         this._destinyAdvanced = true;
         this._ports.closeDestinyPool?.();
-        const event = destinyLockedEvent(destiny.state);
         if (event) this._ports.advanceOpening(event);
         this.refreshOnboarding();
-        void this._announceRecruitIntro(destiny.state.rolled);
     }
 
     /** 十連（本輪）中稀有度最高的那位說一句 recruit_intro；取不到台詞就不出 toast，原有登場台詞照常顯示。 */
