@@ -54,8 +54,14 @@ export interface HubPerson {
     bubble?: UiText;
 }
 
-/** 段首接縫上的建築過渡（直拿）；橫拿一律廊柱 */
-export type HubSeam = 'eave' | 'moongate' | 'steps' | 'mist';
+/** 段內道具圖（籤筒之類）；腳底位置與高度跟小人一樣用段內比例 */
+export interface HubProp {
+    id: string;
+    /** resources 下的圖檔路徑（不含副檔名以外的後綴） */
+    path: string;
+    at: HubByOrientation<HubPoint>;
+    height: number;
+}
 
 export interface HubSection {
     /** 全遊戲穩定代號 */
@@ -65,7 +71,7 @@ export interface HubSection {
     /** 一段一功能；同功能有多個入口才放多個，第一個是主入口 */
     entrances: HubEntrance[];
     people?: HubPerson[];
-    seam?: HubSeam;
+    props?: HubProp[];
     /** 整段鎖住；入口自己的鎖仍各自有效 */
     gate?: HubGate;
 }
@@ -79,6 +85,8 @@ export interface HubView {
     openAt?: string;
     /** 底列高度，css px；沒有底列給 0 */
     bottomBar: number;
+    /** 直拿才用：第一段前面的留白、最後一段後面的地面，css px */
+    edge?: { lead: number; tail: number };
 }
 
 export type HubEvent =
