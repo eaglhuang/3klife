@@ -81,6 +81,24 @@ export function createTallyCardSlotsSuite(): TestSuite {
         assert.equals('idle', press.phaseOf(5));
     });
 
+    suite.test('reset 過高位槽（9）後 resetAll 不丟例外', () => {
+        const press = new TallyCardPressController(4);
+        press.reset(9);
+        const actions = press.resetAll();
+        assert.equals(true, Array.isArray(actions));
+        assert.equals('idle', press.phaseOf(9));
+    });
+
+    suite.test('快覽開著的高位槽（6）resetAll 會回 hide-peek', () => {
+        const press = new TallyCardPressController(4);
+        press.down(6, 10, 10);
+        press.hold(6);
+        assert.equals('peek', press.phaseOf(6));
+        const actions = press.resetAll();
+        assert.equals(true, actions.includes('hide-peek'), '快覽要收起');
+        assert.equals('idle', press.phaseOf(6));
+    });
+
     suite.test('TigerTallyComposite 不再把卡數鎖在 4：不寫死 i<=4 收集、超過模板數時才複製', () => {
         const src = read('assets/scripts/ui/components/TigerTallyComposite.ts');
         assert.equals(false, src.includes('for (let i = 1; i <= 4; i++)'), '卡槽收集不寫死 4');

@@ -101,12 +101,19 @@ export class TallyCardPressController {
         return this.states[slot]?.phase ?? 'idle';
     }
 
-    /** 卡列可能多於建構時的張數（第 5 張起由原型複製）：沒記過的槽當 idle */
+    /**
+     * 卡列可能多於建構時的張數（第 5 張起由原型複製）：超出的槽位自動長大成 idle，中間不留空洞。
+     * slot 不是非負整數時回 idle（不擴張、不丟例外）。
+     */
     private stateOf(slot: number): CardPressState {
-        return this.states[slot] ?? CARD_PRESS_IDLE;
+        if (!Number.isInteger(slot) || slot < 0) return CARD_PRESS_IDLE;
+        while (this.states.length <= slot) this.states.push(CARD_PRESS_IDLE);
+        return this.states[slot];
     }
 
     down(slot: number, x: number, y: number): void {
+        this.stateOf(slot);
+        if (!Number.isInteger(slot) || slot < 0) return;
         this.states[slot] = cardPressDown(x, y);
     }
 
