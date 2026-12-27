@@ -20,6 +20,10 @@ export interface PasserbyLineServiceDeps {
     random?: () => number;
     maxLoaded?: number;
     recentLimit?: number;
+    /** 不能講的句子（年齡閘）；整組都被擋就不出聲 */
+    blocked?: (text: string, occupation: string, listenerId?: string) => boolean;
+    /** 被擋的句子換成什麼（邀酒改請茶）；回 null 就拿掉 */
+    substitute?: (text: string) => string | null;
 }
 
 export interface PasserbySpeaker {
@@ -28,6 +32,8 @@ export interface PasserbySpeaker {
     occupation: string;
     /** 任意整數，決定固定的性格 */
     seed: number;
+    /** 這句是對哪位武將說的（年齡閘用）；沒指定＝只看當家 */
+    listenerId?: string;
 }
 
 export function passerbyLinePath(locale: string, occupation: string): string {
@@ -78,7 +84,9 @@ export class PasserbyLineService {
         const personalities = Object.keys(slot.data).sort();
         if (personalities.length === 0) return null;
         const byMood = slot.data[personalities[Math.abs(Math.floor(who.seed)) % personalities.length]];
-        const pool = (byMood[mood] ?? byMood.normal)?.[kind] ?? [];
+        const pool = ((byMood[mood] ?? byMood.normal)?.[kind] ?? [])
+            .map((l) => (this._deps.blocked?.(l, who.occupation, who.listenerId) ? this._deps.substitute?.(l) ?? '' : l))
+            .filter((l) => l !== '');
         if (pool.length === 0) return null;
         const recent = this._recent.get(who.id) ?? [];
         let fresh = pool.filter((l) => !recent.includes(l));

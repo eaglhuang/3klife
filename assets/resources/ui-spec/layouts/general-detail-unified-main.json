@@ -21,19 +21,6 @@
         "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }
       },
       {
-        "type": "button",
-        "name": "TopCloseBtn",
-        "id": "topCloseBtn",
-        "widget": { "top": 28, "right": 28 },
-        "width": 88,
-        "height": 88,
-        "skinSlot": "detail.back.circle",
-        "children": [
-          { "type": "label", "name": "BackArrow", "widget": { "left": 0, "right": 0, "top": 24 }, "height": 28, "styleSlot": "detail.label.backArrow", "text": "←" },
-          { "type": "label", "name": "BackLabel", "widget": { "left": 10, "right": 10, "bottom": 23 }, "height": 11, "styleSlot": "detail.label.backCaption", "text": "返回" }
-        ]
-      },
-      {
         "type": "panel",
         "name": "ClickBlocker",
         "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 },

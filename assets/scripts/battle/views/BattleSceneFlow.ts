@@ -6,7 +6,6 @@ import { playTurnBannerOn } from './TurnBannerPresenter';
 import { Faction, TroopType } from '../../core/config/Constants';
 import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
 import { services } from '../../core/managers/ServiceLoader';
-import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
 import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import type { BattleController } from '../controllers/BattleController';
@@ -106,7 +105,7 @@ export class BattleSceneFlow {
     // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
     ctrl.applyBasicTroopRules();
     // 第一年黃巾關保護：敵方布陣與出征帳本之前套用
-    ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
+    ctrl.configureStageProtection(services().session.stageProtectionFor(encounter));
     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
     if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
@@ -151,7 +150,7 @@ export class BattleSceneFlow {
     hud?.setEnemyName(eg.name);
     hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
     // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
-    hud?.setDefenseFortressBarVisible?.(ctrl.state.siegeDefender === Faction.Player, ctrl.state.playerFortressMaxHp);
+    hud?.setDefenseFortressBarVisible?.(ctrl.playerFortressAtRisk, ctrl.state.playerFortressMaxHp);
     hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);
     hud?.refresh(
       snap.turn,
@@ -176,6 +175,11 @@ export class BattleSceneFlow {
     if (tip) {
       battleLogPanel?.append(tip);
       deployRuntime?.showToast(tip);
+    }
+    if (ctrl.openingEngineerThreat) {
+      const hint = battleTr('battle.stage.engineer_hint', '工兵在拆寨，先攔住他們！');
+      battleLogPanel?.append(hint);
+      deployRuntime?.showToast(hint, 5);
     }
     this.presentSceneGambitFeedback();
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);

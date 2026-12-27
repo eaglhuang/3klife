@@ -3,6 +3,7 @@
  * DialogueSystem — 武將台詞 v2 的組裝點：規則檔、友誼事件記錄、請求器、友誼事件反應。
  * ServiceLoader 建立一份（services().dialogue）；各觸發點（頭像點擊、大廳點武將、友誼事件）都從這裡取。
  */
+import { isNpcLineBlocked, teaLineFor } from '../systems/AdultGate';
 import type { EventSystem } from '../systems/EventSystem';
 import type { NpcDialogueService } from '../services/NpcDialogueService';
 import type { GameSession } from '../managers/GameSession';
@@ -194,12 +195,15 @@ export class DialogueSystem {
 
     /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
     public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
-        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, ...limits });
+        return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, blocked: isNpcLineBlocked, substitute: teaLineFor, ...limits });
     }
 
     /** 進店店主對武將說的句（12/17 店主檔）：每次呼叫都是新的一份。 */
     public shopkeeperGeneralLineSource(): ShopkeeperGeneralLines {
-        return new ShopkeeperGeneralLines({ loader: createResourcesLifeSkillLineLoader() });
+        return new ShopkeeperGeneralLines({
+            loader: createResourcesLifeSkillLineLoader(),
+            blocked: (text, generalId) => isNpcLineBlocked(text, undefined, generalId),
+        });
     }
 
     public prefetch(generalId: string, contextKey: string, scene?: string): void {

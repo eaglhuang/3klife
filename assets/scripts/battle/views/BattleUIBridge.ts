@@ -392,6 +392,8 @@ export class BattleUIBridge {
   public onBattleSettling: (() => (() => void) | false) | null = null;
   /** 極速決戰決出、尚未公布時通知中途暫存 */
   public onQuickResolved: ((quick: HeldQuickResult) => void) | null = null;
+  /** false＝這一場已被另一個分頁接走：不可擲亂數或寫暫存（極速決戰、再戰），一律先過 blockIfTakenOver */
+  public isStillOwner: (() => boolean) | null = null;
   public get battleRewardSeed(): number { return this._battleRewardSeed; }
   /** 接著打：掉落種子沿用開戰當時的 */
   public set battleRewardSeed(seed: number) { this._battleRewardSeed = seed; }
@@ -2248,6 +2250,7 @@ export class BattleUIBridge {
   private async _skipToQuickResolve(usesWrit: boolean): Promise<void> {
     const state = this.ctx.ctrl?.state;
     if (!state || state.battleEndAnnounced) return;
+    if (this.blockIfTakenOver()) return;
     // 上一次計次還沒做完：這一下什麼都不做（不提示失敗、不重開自動代打）
     if (services().session.isActionPending('spendQuickResolveUse')) return;
     const gate = this._quickResolveGate();
@@ -2259,6 +2262,7 @@ export class BattleUIBridge {
     }
     // 計次期間戰鬥可能已結束（回合推進出勝負）；已計的次數不退，避免用重複點擊試探
     if (state.battleEndAnnounced) return;
+    if (this.blockIfTakenOver()) return;
     const skipLine = usesWrit ? `${AUTO_PLAY_SKIP_LINE}（耗軍令狀 ×${quickResolveConfig().writCostPerUse}）` : AUTO_PLAY_SKIP_LINE;
     this.appendLog(skipLine);
     this.ctx.deployRuntime?.showToast(skipLine);
@@ -2281,6 +2285,12 @@ export class BattleUIBridge {
     // 公布勝負之前先記進中途暫存
     this.onQuickResolved?.({ result: outcome.result, reportLines: outcome.reportLines, playerPower: outcome.playerPower, enemyPower: outcome.enemyPower });
     this.applyQuickResult(outcome);
+  }
+
+  public blockIfTakenOver(): boolean {
+    if (this.isStillOwner?.() !== false) return false;
+    this.ctx.deployRuntime?.showToast(hlTranslate('ui.battle_resume.taken_over', '這一場已由另一個分頁接手，本頁不結算。'));
+    return true;
   }
 
   /** 公布極速決戰結果並進結算；接著打時直接套上次決出的那一份（不再擲骰、不再扣次數） */
@@ -2611,6 +2621,7 @@ export class BattleUIBridge {
       // 全屏演出占用登記簿（演出期間橫幅與提示讓路；點完或拋錯都會釋放）
       await battleOverlayArbiter().holdOpen(FULLSCREEN_STORY_LAYER, () => {
         const stage = new EnemyLastWordsStage(this.scene.node);
+        this._lastWordsStage?.dispose();
         this._lastWordsStage = stage;
         return stage.play({
           generalId: enemy.id, name: enemy.name, lines,
@@ -2859,7 +2870,21 @@ export class BattleUIBridge {
    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
    */
+  /**
+   * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
+   * 否則大廳會一直問要不要接回；有入帳的那條等 recordBattle 完成才清。
+   */
   private _settleRosterBattle(result: BattleResult, cause?: string): string[] {
+    let handedOff = false;
+    try {
+      return this._writeBackBattle(result, cause, () => { handedOff = true; });
+    } finally {
+      // 別的分頁接手時 onBattleSettling 回 false，不清
+      if (!handedOff) { const done = this.onBattleSettling?.(); if (done) done(); }
+    }
+  }
+
+  private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void): string[] {
     this._victoryRewards = null;
     this._careerEpBefore = null;
     const actions = this.specialActions.finish(result);
@@ -2926,7 +2951,9 @@ export class BattleUIBridge {
       this.appendLog(allyAidSettleLine);
       details.push(allyAidSettleLine);
     }
-    void services().session.recordBattle([pgId], result, battleOptions).then((settlement) => {
+    const recording = services().session.recordBattle([pgId], result, battleOptions);
+    onRecording();
+    void recording.then((settlement) => {
       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
       settled?.();
       this._refreshVictoryView(victoryRewards, settlement);

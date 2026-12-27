@@ -48,6 +48,8 @@ export function shopkeeperLinePath(generalId: string): string {
 export interface ShopkeeperLineSourceDeps {
     loader: { load(path: string): Promise<unknown | null>; release(path: string): void };
     random?: () => number;
+    /** 不能對這位武將講的句子（年齡閘）；整組都被擋回 null */
+    blocked?: (text: string, generalId: string) => boolean;
 }
 
 /**
@@ -73,7 +75,8 @@ export class ShopkeeperGeneralLines {
         const pool = ((raw as { lines?: Record<string, unknown> }).lines?.[key] ?? []) as unknown[];
         this._deps.loader.release(path);
         if (!Array.isArray(pool)) return null;
-        const all = pool.filter((l): l is string => typeof l === 'string' && l.trim().length > 0);
+        const all = pool.filter((l): l is string => typeof l === 'string' && l.trim().length > 0
+            && !this._deps.blocked?.(l, generalId));
         if (all.length === 0) return null;
         const last = this._last.get(generalId);
         let fresh = all.filter((l) => l !== last);

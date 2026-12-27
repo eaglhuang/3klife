@@ -9,7 +9,7 @@ import { coverDeadline } from '../../shared/CoverDeadline';
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
-import { BattleResumeRecorder } from './BattleResumeSession';
+import { BattleResumeRecorder, continueResumedBattle } from './BattleResumeSession';
 import { sceneLoadState } from '../../shared/SceneLoadProgress';
 import type { TroopUnit } from '../../core/models/TroopUnit';
 import { deputySupportLine } from '../../core/systems/SortieDeployScripts';
@@ -395,7 +395,7 @@ export class BattleScene extends Component {
       this.ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
       this.ctrl.tutorialBattle = battleParams.tutorial === true;
       // 第一年黃巾關（含重打）的穩贏數值；不動 tutorial，教學提示不會跟著出現
-      this.ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
+      this.ctrl.configureStageProtection(services().session.stageProtectionFor(encounter));
       // 試用傭兵當主將：戰敗必定安全撤退，不可被擒（PROG-2-9393）
       this.ctrl.captureExemptFactions.clear();
       const pgConfig = await loadGeneralConfig(pgId);
@@ -654,8 +654,8 @@ export class BattleScene extends Component {
       this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
       // 第一年兩個劇情關（只有它們帶保護）：畫面寫明守到第幾回合，數字跟著 turnLimit
       this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null, encounter?.id === FIRST_YEAR_WINTER_RAID_ID);
-      // 守城戰顯示我方城寨血條（PROG-2-9430）
-      this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
+      // 守城戰與有城寨血量的劇情關顯示我方城寨血條（PROG-2-9430）
+      this.hud?.setDefenseFortressBarVisible?.(this.ctrl.playerFortressAtRisk, this.ctrl.state.playerFortressMaxHp);
       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
       this.hud?.refresh(
         snap.turn,
@@ -773,6 +773,11 @@ export class BattleScene extends Component {
           hint => services().event.emit('first-battle-guide', hint),
           () => ({ current: this.ctrl!.state.playerGeneral?.currentSp ?? 0, max: this.ctrl!.state.playerGeneral?.maxSp ?? 0 }));
       }
+      if (this.ctrl?.openingEngineerThreat) {
+        const hint = battleTr('battle.stage.engineer_hint', '工兵在拆寨，先攔住他們！');
+        this.battleLogPanel?.append(hint);
+        this.deployRuntime?.showToast(hint, 5, { surviveOverlay: true });
+      }
       // 年終守城玩家引導（PROG-2-10019）：進場提示＋部署階段橫幅；未部署的開戰閘門在 TurnFlowManager／BattleUIBridge
       if (!battleParams.tutorial && this.ctrl?.state.siegeDefender === Faction.Player) {
         const lookup = withDefenseGuideFallback((key, ...args) => services().i18n.t(key, ...args));
@@ -814,6 +819,7 @@ export class BattleScene extends Component {
         return () => { recorder?.settle(); };
       };
       this.battleUIBridge!.onFreeRetryStarted = () => this._resume?.markFreeRetry();
+      this.battleUIBridge!.isStillOwner = () => !this._resume?.takenOver;
       this.battleUIBridge!.onQuickResolved = (quick) => this._resume?.holdQuickResult(quick);
       // 副將開場放招要在掛紀錄器（與重播）之前，重開時照樣先做一次
       if (battleResumeEnabled()) this.battleUIBridge!.openDeputyAutoCast();
@@ -825,7 +831,7 @@ export class BattleScene extends Component {
         return;
       }
       // 跨場記住的自動代打掛好紀錄器後才開，代打的回合才記得到
-      if (battleResumeEnabled() && autoPlayPref && !resume.heldQuickResult) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
+      if (battleResumeEnabled() && autoPlayPref && !resume.resuming) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
 
       if (this.hud && !(await this.hud.waitUntilReady(15000))) {
         throw new Error('戰鬥 HUD 初始化逾時');
@@ -842,11 +848,9 @@ export class BattleScene extends Component {
       this._releaseStartupGate();
       if (!battleResumeEnabled()) this.battleUIBridge?.openDeputyAutoCast();
       if (resume.resuming) {
-        // 上次極速決戰已決出勝負：照那一份結算，不補回合、不接受改撤退
-        const held = resume.heldQuickResult;
-        this.turnFlowManager?.resumeAfterReplay(held ? 'none' : resume.interruptedStep(), resume.interruptedDuelChecked());
-        if (held) this.battleUIBridge?.applyQuickResult(held);
-        else if (resume.resuming.mode === 'abandon') this.battleUIBridge?.retreatNow();
+        continueResumedBattle(resume, this.turnFlowManager, this.battleUIBridge);
+        // 接回的場揭幕、接續完才開代打，免得蓋著幕先打一回合
+        if (autoPlayPref && resume.resuming.mode !== 'abandon' && !resume.heldQuickResult) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
       }
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
@@ -1190,6 +1194,7 @@ export class BattleScene extends Component {
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
   private async restartBattle(): Promise<boolean> {
+    if (this.battleUIBridge?.blockIfTakenOver()) return false;
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
     this._resume?.settle();
     const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;

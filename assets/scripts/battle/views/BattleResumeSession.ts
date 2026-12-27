@@ -50,6 +50,11 @@ function storedLeadId(): string {
     try { return leadIdOf(JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.entry); } catch { return ''; }
 }
 
+/** 本機有沒有一場還沒打完、可以接的暫存（和大廳詢問同一套判斷） */
+function hasUnfinishedBattle(): boolean {
+    return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, currentBattleSaveKey(storedLeadId()), services().session.lastBattleClaimId).status === 'ok';
+}
+
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
@@ -95,7 +100,11 @@ export class BattleResumeRecorder {
     private original = 0;
     private extra: Extra | null = null;
     private readonly token = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    public readonly resuming: PendingBattleResume | null;
+    public resuming: PendingBattleResume | null;
+    /** 接手時發現暫存已經不在（別的分頁打完了） */
+    private gone = false;
+    /** 別的分頁有一場沒打完：這一頁不可開新戰（暫存與分頁鎖都不動） */
+    private refused = false;
 
     /** 在開戰準備用到亂數與折扣之前建立；接著打時把它們撥回當時 */
     constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
@@ -103,8 +112,15 @@ export class BattleResumeRecorder {
         if (!rematch) pending = null;
         this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
+        // 正常出征前大廳一定先問過；這時還有沒打完的場，代表本頁停在舊大廳
+        if (!this.resuming && !rematch && hasUnfinishedBattle()) {
+            this.refused = true;
+            this.eligible = false;
+            return;
+        }
         writeOwner(this.token);
         this.claimed = true;
+        if (this.resuming) this.reread();
         const session = services().session;
         if (this.resuming) {
             this.original = session.omenSeed();
@@ -115,6 +131,14 @@ export class BattleResumeRecorder {
         }
         this.seed = session.omenSeed();
         this.tallyDiscount = session.tallyFoodDiscountArmed;
+    }
+
+    /** 掛上分頁鎖後重讀本機暫存：大廳問過之後別的分頁可能又寫了（含極速決戰結果） */
+    private reread(): void {
+        const held = this.resuming!;
+        const read = readBattleResume(firstSightStorage(), Date.now(), RULE_VER, held.snapshot.saveKey, services().session.lastBattleClaimId);
+        if (read.status === 'ok') this.resuming = { ...held, snapshot: read.snapshot };
+        else this.gone = true;
     }
 
     public get rewardSeed(): number | null { return this.resuming?.snapshot.setup.rewardSeed ?? null; }
@@ -151,9 +175,10 @@ export class BattleResumeRecorder {
 
     /**
      * 畫面與事件監聽都掛好後呼叫。接著打時在這裡重播。
-     * false＝重播對不上，暫存已丟掉，呼叫端要回大廳。
+     * false＝重播對不上（暫存已丟掉）或別頁有沒打完的場（暫存保留，大廳會問），呼叫端要回大廳。
      */
     public ready(ctrl: BattleController, rewardSeed: number): boolean {
+        if (this.refused) return false;
         if (!this.eligible) return true;
         const random = battleRandomPort();
         const resumed = this.resuming?.snapshot ?? null;
@@ -161,7 +186,7 @@ export class BattleResumeRecorder {
         const extra: Extra = { delegate: ctrl.isDelegateEnabled(), tallyDiscount: this.tallyDiscount, ...(this.rematch ? { rematch: true } : {}) };
         const setup = resumed ? resumed.setup : { rng: this.seed, rewardSeed, digest: battleStateDigest(ctrl, random), extra };
         this.extra = setup.extra as Extra;
-        if (resumed && !replayBattleJournal(ctrl, random, resumed).ok) {
+        if (resumed && (this.gone || !replayBattleJournal(ctrl, random, resumed).ok)) {
             random.write(this.original);
             replayFailed = true;
             this.settle();
@@ -214,4 +239,16 @@ export class BattleResumeRecorder {
         if (allowed) this.eligible = false;
         return allowed;
     }
+}
+
+/** 重播完之後接下去做什麼：已決出的照套；放棄的直接撤退（不開單挑窗）；其餘把停在半途的回合補完 */
+export function continueResumedBattle(
+    resume: Pick<BattleResumeRecorder, 'resuming' | 'heldQuickResult' | 'interruptedStep' | 'interruptedDuelChecked'>,
+    flow: { resumeAfterReplay(step: ReturnType<typeof interruptedBattleStep>, duelChecked: boolean): void; discardReplayedVisuals(): void } | null,
+    bridge: { applyQuickResult(held: HeldQuickResult): void; retreatNow(): void } | null,
+): void {
+    const held = resume.heldQuickResult;
+    if (held) { flow?.discardReplayedVisuals(); bridge?.applyQuickResult(held); return; }
+    if (resume.resuming?.mode === 'abandon') { flow?.discardReplayedVisuals(); bridge?.retreatNow(); return; }
+    flow?.resumeAfterReplay(resume.interruptedStep(), resume.interruptedDuelChecked());
 }

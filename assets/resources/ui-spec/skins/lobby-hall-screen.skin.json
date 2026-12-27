@@ -4,7 +4,7 @@
   "slots": {
     "auto.lobby-hall-screen.lobbyhallscreen_div_1": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_bg/lobby_hall_spring_bg",
+      "path": "sprites/ui_bg/lobby_hall_spring_bg_lite",
       "expectedWidth": 1920,
       "expectedHeight": 1480
     },

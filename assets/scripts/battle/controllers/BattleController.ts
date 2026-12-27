@@ -1187,8 +1187,10 @@ export class BattleController {
    * 回傳實際生成的部隊。
    */
   public applyEnemyInitialDeployment(entries: readonly EnemyInitialDeploymentEntry[] | null | undefined): TroopUnit[] {
-    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this.protectedRules });
-    const depth = GAME_CONFIG.GRID_DEPTH - 1;
+    // 關卡保護自帶開場敵軍時照它的（第一年劇情關的工兵）；其他情況照舊，教學與保護關不布陣
+    const staged = this.stageProtection?.initialDeployment;
+    const spawns = resolveEnemyInitialDeployment(staged ?? entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: !staged && this.protectedRules });
+    const depth = (staged ? this.stageProtection?.initialDeployDepth : undefined) ?? GAME_CONFIG.GRID_DEPTH - 1;
     const spawned: TroopUnit[] = [];
     for (const spawn of spawns) {
       if (this.state.getCell(spawn.lane, depth)?.occupantId) continue;
@@ -2686,10 +2688,26 @@ export class BattleController {
   public configureStageProtection(protection: StageProtection | null): void {
     this.stageProtection = protection;
     this.applyTutorialRules();
+    const fortress = protection?.playerFortressHp;
+    if (fortress !== undefined && fortress > 0) {
+      this.state.playerFortressMaxHp = fortress;
+      this.state.playerFortressHp = fortress;
+    }
+  }
+  /** 本場我方城寨是否會被打（守城戰，或關卡保護另設了城寨血量）：畫面要一直顯示血條 */
+  public get playerFortressAtRisk(): boolean {
+    return this.state.siegeDefender === Faction.Player || this.stageProtection?.playerFortressHp !== undefined;
   }
   private stageProtection: StageProtection | null = null;
   /** 本場是否套用穩贏數值規則（教學戰或關卡保護） */
   public get protectedRules(): boolean { return this._tutorialBattle || this.stageProtection !== null; }
+
+  /** 開場敵軍裡有工兵在拆寨（關卡保護指定）：開戰時提示玩家攔住 */
+  public get openingEngineerThreat(): boolean {
+    // 看場上實際有沒有：QA 指定敵兵種時不布陣，就不提示
+    return this.stageProtection?.initialDeployment !== undefined
+      && Array.from(this.state.units.values()).some((u) => u.faction === Faction.Enemy && u.type === TroopType.Engineer && !u.isDead());
+  }
 
   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
   private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;

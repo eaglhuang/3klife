@@ -40,6 +40,9 @@ export function featName(def: FeatDef): string {
 
 type Subscribe = (event: string, handler: (data: any) => void) => () => void;
 
+/** 接回戰鬥時最多等目標表多久（毫秒） */
+const FEAT_WAIT_LIMIT_MS = 8000;
+
 export class BattleFeatsDirector {
     private config: FeatConfig | null = null;
     private loading: Promise<void> | null = null;
@@ -48,6 +51,8 @@ export class BattleFeatsDirector {
     /** 目前這一場的我方主將物件；換了一個代表開了新的一場（含再戰） */
     private battleOwner: unknown = null;
     private settled = false;
+    /** 這一場出過題了沒；統計不等出題，目標表晚到也不歸零 */
+    private picked = false;
     private readonly panel: BattleFeatsPanel;
 
     constructor(private readonly ctx: BattleSceneContext, scheduler: Component) {
@@ -59,9 +64,9 @@ export class BattleFeatsDirector {
         this.battleOwner = null;
         const watch = (event: string, handler: (data: any) => void) => on(event, (data) => {
             this.sync();
-            if (this.settled || this.feats.length === 0) return;
+            if (this.settled) return;
             handler(data);
-            this.refresh(false);
+            if (this.feats.length > 0) this.refresh(false);
         });
         const offs = [
             watch(EVENT_NAMES.UnitDeployed, (d: { unitId: string; faction: Faction; type: string }) => {
@@ -85,11 +90,14 @@ export class BattleFeatsDirector {
         };
     }
 
-    /** 目標表載完並出好題（接回戰鬥要等它，重播的事件才記得到） */
-    public whenReady(): Promise<void> {
-        if (!this.config) return this.load();
+    /** 目標表載完、失敗或等滿上限就放行（接回戰鬥先等它再重播） */
+    public whenReady(limitMs = FEAT_WAIT_LIMIT_MS): Promise<void> {
         this.sync();
-        return Promise.resolve();
+        if (this.config) return Promise.resolve();
+        return new Promise((resolve) => {
+            const timer = setTimeout(resolve, limitMs);
+            void this.load().then(() => { clearTimeout(timer); resolve(); });
+        });
     }
 
     /** 偵測新的一場並出題；可重複呼叫 */
@@ -97,11 +105,17 @@ export class BattleFeatsDirector {
         try {
             const ctrl = this.ctx.ctrl;
             const general = ctrl?.state?.getGeneral?.(Faction.Player);
-            if (!ctrl || !general || general === this.battleOwner) return;
+            if (!ctrl || !general) return;
+            if (general !== this.battleOwner) {
+                this.battleOwner = general;
+                this.settled = false;
+                this.picked = false;
+                this.feats = [];
+                this.tracker.reset();
+            }
+            if (this.picked || this.feats.length > 0) return;
             if (!this.config) { void this.load(); return; }
-            this.battleOwner = general;
-            this.settled = false;
-            this.tracker.reset();
+            this.picked = true;
             // 首戰教學不出題，畫面讓給引導
             this.feats = ctrl.tutorialBattle ? [] : pickFeats(this.config, {
                 seed: `${this.encounterKey()}:${this.seasonKey()}`,
@@ -118,6 +132,7 @@ export class BattleFeatsDirector {
     /** 結算：回傳打勾列（放在戰報重點最前面），並發出這次該領的賞銀 */
     public settle(result: string, relief: boolean, cause: string | undefined): ResultDetailRow[] {
         try {
+            this.sync(); // 目標表剛載到的話，趁結算前出題
             if (this.settled || this.feats.length === 0 || result === 'ongoing') return [];
             this.settled = true;
             this.panel.hide();

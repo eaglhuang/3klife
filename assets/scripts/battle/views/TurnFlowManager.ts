@@ -503,6 +503,12 @@ export class TurnFlowManager {
   }
 
   /** 戰鬥開場進入規劃階段時同步一次常駐提示（開局場上無我方單位也要顯示）（PROG-2-10812） */
+  /** 重播留下的演出丟掉（放棄、已決出勝負時不再補回合） */
+  public discardReplayedVisuals(): void {
+    this.ctx.combatVisualQueue.length = 0;
+    this.bridge.refreshBattleViews();
+  }
+
   /** 戰鬥暫存重播完：停在半個回合時照原本順序補完（判單挑→敵方回合→判單挑→收尾），等單挑窗關了才往下 */
   public resumeAfterReplay(step: 'none' | 'enemy-turn' | 'enemy-finalize', duelChecked = false): void {
     const c = this.ctx;
@@ -523,6 +529,8 @@ export class TurnFlowManager {
       c.isAdvancingTurn = false;
       this._syncEndTurnLock();
       this.bridge.refreshBattleViews();
+      // 代打在補回合期間排的結束回合已經放掉，這裡重排
+      this.scheduleAutoPlayEndTurn();
     };
     const afterEnemy = (checked: boolean): void => {
       if (!checked) this.checkDuelChallenge();
