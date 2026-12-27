@@ -130,7 +130,8 @@ export function createCommandTierSuite(): TestSuite {
 
     suite.test('TC-SRV-SYNC-06 ruleVer 在保留窗內的舊版：用該版規則重演', () => {
         const server = RULE_VER + 2;
-        const kept = keptRuleVers(server, 3);
+        // 保留窗照「發布過的版本」取（PROG-2-12709）：這裡假設 RULE_VER、server−1、server 都公開發布過
+        const kept = keptRuleVers(server, 3, [RULE_VER, server - 1, server]);
         assert.isTrue(kept.includes(RULE_VER));
         assert.equals('replay', decideRuleVer(RULE_VER, server, kept).mode);
         assert.equals('replay', decideRuleVer(server - 1, server, kept).mode);
