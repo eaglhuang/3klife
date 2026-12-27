@@ -34,6 +34,7 @@ import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, portraitStreetArt, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { openLifeRingGiftBar } from './LifeRingGiftBar';
+import { wineGiftRefusalText } from './LifeGiftWindow';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -2608,6 +2609,7 @@ export class LifeProtoScene extends Component {
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
             gift: (id, uid) => services().session.giftLifeWork(id, uid),
+            refusal: wineGiftRefusalText,
             onSell: () => this.openMarketSell(),
             onClose: () => undefined,
         });
@@ -4620,7 +4622,7 @@ export class LifeProtoScene extends Component {
         const place = (): void => { content.setPosition(cx, cy + scroll, 0); };
         place();
         const actions = new Map<string, () => void>();
-        const addItem = (i: number, label: string, onTap: () => void): void => {
+        const addSpotRow = (i: number, label: string, onTap: () => void): void => {
             const id: UiButtonId = `life.venue_spot.item${i}`;
             actions.set(id, onTap);
             const r = S.items[i];
@@ -4633,8 +4635,8 @@ export class LifeProtoScene extends Component {
             // kit 的位置以父節點中心為原點；content 中心＝可視窗中心
             btn.place(r.x + r.w / 2 - S.view.x - cx, r.y + r.h / 2 - S.view.y - cy, r.w, r.h);
         };
-        this.spotListRest.forEach((sp, i) => addItem(i, this.t(sp.labelKey), () => this.openSpot(sp)));
-        if (work) addItem(this.spotListRest.length, work, () => this.onWorkTap());
+        this.spotListRest.forEach((sp, i) => addSpotRow(i, this.t(sp.labelKey), () => this.openSpot(sp)));
+        if (work) addSpotRow(this.spotListRest.length, work, () => this.onWorkTap());
         if (S.scrollable) {
             // 拖曳捲動（卡上任何位置都可拖）；位置夾在 0～maxScroll
             card.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {

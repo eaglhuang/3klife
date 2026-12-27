@@ -38,7 +38,7 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
 import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
-import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+import { hallLandscapeWander, hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 import { uiPx } from '../kit/UiKitNodes';
 import { landscapeTalkPlace, type LandscapeTalkPlace } from '../../shared/LandscapeTalkPlace';
@@ -75,7 +75,8 @@ const MAP_SKIP_BTN_GAP = 20;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
-export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
+/** 底欄由左到右：出征放最右（右手拇指）；版面檔的子節點順序要跟這裡一致 */
+export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['shop', 'training', 'domestic', 'generals', 'sortie'];
 
 /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
 export const STAGE_TICK_SEC = 5;
@@ -1050,8 +1051,8 @@ export class LobbyHallScreenBinder {
 
     private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
         const opt = this._landscapeStageOptions(designHeight);
-        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
-        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
+        const sized = data && (peekOrientation() === 'portrait' ? hallPortraitWander(data) : hallLandscapeWander(data));
+        return sized && opt ? clampWalkFloor(sized, landscapeMaxFootY(view.getVisibleSize().height, opt)) : sized;
     }
 
     /** 放在對話泡泡後面（場景元素之上、頂欄之外的面板與底欄之下）；找不到時掛在根節點 */

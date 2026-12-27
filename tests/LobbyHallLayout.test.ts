@@ -89,6 +89,20 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         for (const id of ['dock']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
     });
 
+    suite.test('拇指區：三份版面底欄順序＝清單（出征最右）；直屏推進一季靠右', () => {
+        // 只讀原始碼：直接引入綁定器會把整套畫面拉進型別檢查
+        const binder = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/core/LobbyHallScreenBinder.ts'), 'utf8');
+        const ids = ['shop', 'training', 'domestic', 'generals', 'sortie'];
+        assert.isTrue(binder.includes(`LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = [${ids.map((id) => `'${id}'`).join(', ')}];`));
+        for (const file of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json', 'lobby-hall-screen.layout.portrait.json']) {
+            const dock = findById(load(file), 'lobby-hall-screen.dock')!;
+            assert.equals(ids.map((id) => `lobby-hall-screen.dock-${id}`).join(), dock.children!.map((c) => c._ucufId).join());
+        }
+        const back = findById(load('lobby-hall-screen.layout.portrait.json'), 'lobby-hall-screen.back')!.widget!;
+        assert.equals(20, back.right);
+        assert.equals(undefined, back.left);
+    });
+
     suite.test('.json 與 .layout.json 內容一致', () => {
         assert.equals(JSON.stringify(root), JSON.stringify(load('lobby-hall-screen.layout.json')));
     });

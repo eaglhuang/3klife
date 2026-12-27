@@ -44,6 +44,8 @@ export interface MercenaryPanelDeps {
     bondPoints: () => number;
     /** 結義：回傳是否成功；失敗時由畫面提示。 */
     bond: (uid: string, allowWine: boolean) => Promise<boolean>;
+    /** 名酒付款前：當家或對方未成年時回原因文字（不跳確認、不扣酒） */
+    wineRefusal?: (generalId: string) => string | null;
     /** 付款方案與名酒顯示名；未提供時只看結義點數 */
     payment?: (state: Readonly<MercenaryState>) => { plan: BondPayPlan | null; wineName: string };
     /** 名酒付款前的確認窗：true＝確認 */
@@ -168,6 +170,8 @@ export class MercenaryPanelController {
         }
         // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
         if (this._bonding) return null;
+        const refusal = view.wine ? this._deps.wineRefusal?.(state.generalId ?? '') ?? null : null;
+        if (refusal) { this._notice = refusal; return null; }
         this._bonding = true;
         try {
             if (view.wine && !(await this._deps.confirmWine?.(view.wine.confirmText))) return null;

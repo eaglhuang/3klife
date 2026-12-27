@@ -8,6 +8,7 @@
  *   - 割袍斷義：主將與第一位同伴（須同盟）斷義，好感鎖死、互為宿敵
  * 規則在 SwornPact／WineBanquet／GameSession，這裡只負責選取、可按與否與文案。文字走 i18n（oathHall.*），缺字用 zh-TW 預設。
  */
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import { WINE_IDS, type OathConfig, type WineId } from '../../core/systems/OathConfig';
 import { activePactOf, isSeveredPair, nemesesOf, type SwornState } from '../../core/systems/SwornPact';
 import type { BanquetResult } from '../../core/systems/WineBanquet';
@@ -129,6 +130,11 @@ export class OathHallController {
         return oathHallText(this.deps.lookup, key, ...args);
     }
 
+    private adultText(key: string, zhTW: string): string {
+        const found = this.deps.lookup?.(key);
+        return found && found !== key ? found : zhTW;
+    }
+
     private rows(): OathHallCandidate[] {
         const lead = this.deps.lead();
         return this.deps.candidates().filter((c) => c.id !== lead).slice(0, OATH_HALL_MAX_ROWS);
@@ -216,6 +222,13 @@ export class OathHallController {
         if (!guest) { this.say(this.t('noteNeedPartner')); return false; }
         const wine = this.currentWine();
         if (this._busy) return false;
+        // 喝酒：主將（當家）與同伴都要成年；確認與扣酒之前就擋
+        const household = !this.deps.isAdult(lead);
+        if (household || !this.deps.isAdult(guest)) {
+            this._gate.cancel();
+            this.say(this.adultText(household ? HOUSEHOLD_WINE_KEY : GUEST_WINE_KEY, household ? HOUSEHOLD_WINE_TEXT : GUEST_WINE_TEXT));
+            return false;
+        }
         if (this.deps.affinity(lead, guest) >= 100) { this._gate.cancel(); this.say(this.t('noteBanquetFull')); return false; }
         // 會扣酒的才要確認；缺酒、已割袍直接讓規則回原因
         if (this.wineCount(wine) > 0 && !isSeveredPair(this.deps.sworn(), lead, guest)) {

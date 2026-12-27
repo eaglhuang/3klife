@@ -1,0 +1,26 @@
+{
+  "task": "PROG-adult-paths",
+  "requests": [
+    {
+      "key": "ui.adult.household_wine",
+      "zhTW": "當家未滿 18 歲，不能碰酒。",
+      "screen": "結義堂提示、傭兵名酒結義提示、送酒結果",
+      "maxWidth": 14,
+      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
+    },
+    {
+      "key": "ui.adult.guest_wine",
+      "zhTW": "對方未滿 18 歲，不能喝酒。",
+      "screen": "結義堂提示、傭兵名酒結義提示、送酒結果",
+      "maxWidth": 14,
+      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
+    },
+    {
+      "key": "ui.adult.household_breed",
+      "zhTW": "當家未滿 18 歲，還不能結緣生子",
+      "screen": "結緣畫面資格列與結果提示",
+      "maxWidth": 18,
+      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
+    }
+  ]
+}
