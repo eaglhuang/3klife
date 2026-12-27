@@ -10,10 +10,13 @@
  * 序列化上限 LIFE_THROW_SAVE_MAX_BYTES（4KB）；超量時先截冷卻紀錄（eventLast），再截季上限紀錄（eventSeason）。
  */
 import { emptyLedger, LifeThrowLedger, type ThrowLedgerState } from './LifeThrow';
+import { DEFAULT_DUEL_CONFIG } from '../duel/DuelSim';
 
 export const LIFE_THROW_SAVE_MAX_BYTES = 4096;
 /** 同一季最多追蹤幾位武將的單挑次數；超過的新武將本季不能再被單挑（見 DuelInvite.recordDuel） */
 export const LIFE_THROW_DUEL_TRACK_MAX = 48;
+/** 同時追蹤輕傷的武將上限；輕傷只休 1 季，季末即過期，16 位已遠超實際需要 */
+export const LIFE_THROW_INJURY_TRACK_MAX = 16;
 
 export interface LifeThrowSave {
     ledger: ThrowLedgerState;
@@ -92,6 +95,51 @@ function guardLedger(raw: unknown, warn: (m: string) => void): ThrowLedgerState 
     };
 }
 
+/** 輕傷表只留 healSeason 最大的前 N 筆 */
+function capInjuryMap(m: Record<string, number>): Record<string, number> {
+    const keys = Object.keys(m);
+    if (keys.length <= LIFE_THROW_INJURY_TRACK_MAX) return m;
+    const keep = keys.slice().sort((x, y) => m[y] - m[x]).slice(0, LIFE_THROW_INJURY_TRACK_MAX);
+    const out: Record<string, number> = {};
+    for (const k of keys) if (keep.indexOf(k) >= 0) out[k] = m[k];
+    return out;
+}
+
+const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/** 武將是否仍在輕傷休養（healSeason > season 才未痊癒） */
+export function isLightInjured(save: LifeThrowSave, generalId: string, season: number): boolean {
+    return hasOwn(save.lightInjury, generalId) && save.lightInjury[generalId] > season;
+}
+
+/**
+ * 認真單挑輸了記一筆輕傷：休 restQuarters 季（預設 1，life-duel.json injury.light.restQuarters）。
+ * 先丟掉已過期的紀錄；表滿（16 筆）且此武將不在表內：丟掉恢復最早的一筆再記。回傳新物件。
+ */
+export function recordLightInjury(save: LifeThrowSave, generalId: string, season: number, restQuarters: number = DEFAULT_DUEL_CONFIG.injury.light.restQuarters): LifeThrowSave {
+    const live: Record<string, number> = {};
+    for (const k of Object.keys(save.lightInjury)) if (save.lightInjury[k] > season) live[k] = save.lightInjury[k];
+    if (!hasOwn(live, generalId) && Object.keys(live).length >= LIFE_THROW_INJURY_TRACK_MAX) {
+        const oldest = Object.keys(live).sort((x, y) => live[x] - live[y])[0];
+        delete live[oldest];
+    }
+    live[generalId] = season + restQuarters;
+    return { ...save, lightInjury: live };
+}
+
+/** 診所治療：立即痊癒（移除該武將輕傷紀錄） */
+export function clinicCure(save: LifeThrowSave, generalId: string): LifeThrowSave {
+    if (!hasOwn(save.lightInjury, generalId)) return save;
+    const next = { ...save.lightInjury };
+    delete next[generalId];
+    return { ...save, lightInjury: next };
+}
+
+/** 屬性倍率：輕傷中為 life-duel.json injury.light.statMul（0.9），否則 1（武力、智力共用） */
+export function injuredStatMul(save: LifeThrowSave, generalId: string, season: number): number {
+    return isLightInjured(save, generalId, season) ? DEFAULT_DUEL_CONFIG.injury.light.statMul : 1;
+}
+
 /** 讀檔守衛：任何壞值都退成空值，不丟例外 */
 export function guardLifeThrowSave(raw: unknown, opts: LifeThrowGuardOptions = {}): LifeThrowSave {
     if (!isPlainObject(raw)) return emptyLifeThrowSave();
@@ -100,7 +148,7 @@ export function guardLifeThrowSave(raw: unknown, opts: LifeThrowGuardOptions = {
         ledger: guardLedger(raw.ledger, warn),
         duelSeason: nonNegInt(raw.duelSeason),
         duelByGeneral: guardCountMap(raw.duelByGeneral, '單挑次數', warn),
-        lightInjury: guardCountMap(raw.lightInjury, '輕傷休養', warn),
+        lightInjury: capInjuryMap(guardCountMap(raw.lightInjury, '輕傷休養', warn)),
     };
 }
 
@@ -131,6 +179,7 @@ export function lifeThrowSaveOf(save: LifeThrowSave, season: number, day: number
     for (const [id, healSeason] of Object.entries(save.lightInjury)) {
         if (healSeason > season) out.lightInjury[id] = healSeason;
     }
+    out.lightInjury = capInjuryMap(out.lightInjury);
     return fitLifeThrowSave(out);
 }
 

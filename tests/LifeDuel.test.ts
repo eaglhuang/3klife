@@ -77,14 +77,14 @@ export function createLifeDuelSuite(): TestSuite {
         assert.isTrue(strongWins > 240, `強者勝 ${strongWins}/300`);
     });
 
-    suite.test('傷勢分級：首次輕傷、輕傷中再敗或連敗升重傷、已重傷維持、當季已升過不再升', () => {
+    suite.test('傷勢分級（生活層）：認真單挑輸方一律輕傷，重傷不啟用；切磋不受傷', () => {
         assert.equals('lightInjury', classifyLoss({ ...weak }, 'serious').tier);
-        assert.equals('severeInjury', classifyLoss({ ...weak, injury: 'light' }, 'serious').tier);
-        assert.equals('severeInjury', classifyLoss({ ...weak, lostLastDuel: true }, 'serious').tier);
-        assert.equals('severeInjury', classifyLoss({ ...weak, injury: 'severe' }, 'serious').tier);
-        assert.equals('lightInjury', classifyLoss({ ...weak, injury: 'light', severeUpgradedThisQuarter: true }, 'serious').tier);
-        // 永遠不產生比重傷更重的傷勢等級
-        assert.equals('severe', classifyLoss({ ...weak, injury: 'severe' }, 'serious').injury!.level);
+        assert.equals('lightInjury', classifyLoss({ ...weak, injury: 'light' }, 'serious').tier);
+        assert.equals('lightInjury', classifyLoss({ ...weak, lostLastDuel: true }, 'serious').tier);
+        assert.equals('lightInjury', classifyLoss({ ...weak, injury: 'severe' }, 'serious').tier);
+        assert.equals('light', classifyLoss({ ...weak, injury: 'severe' }, 'serious').injury!.level);
+        assert.equals('draw', classifyLoss({ ...weak }, 'friendly').tier);
+        assert.isTrue(classifyLoss({ ...weak }, 'friendly').injury === null);
     });
 
     suite.test('宿敵死鬥：輸方 captured、不陣亡、不寫傷勢；模組沒有任何 death 結果', () => {

@@ -7,13 +7,13 @@
  *  - 暴擊 10% x1.5；閃避率 = 對手（武力+智力）高於自己的差值 / dodgeDiffFull x dodgeCap，最多 dodgeCap。
  *  - friendly：任一方血量 <= 30% 即「點到為止」收手 = draw，無後果。
  *  - serious／deathmatch：打到 0 或 12 回合上限（看剩餘血量比，相同為 draw）。
- *  - 切磋永不致死：最重 = 重傷；宿敵死鬥輸方 = captured，仍不陣亡；主角不受傷。
+ *  - 切磋（friendly）不受傷、無後果；認真單挑（serious）輸方最重 = 輕傷（重傷不啟用）；宿敵死鬥輸方 = captured，仍不陣亡；主角不受傷。
  * Unity 對照：相當於一個無 MonoBehaviour 的 DuelSimulator 靜態類別。
  */
 import duelJson from '../../../../resources/data/life-duel.json';
 import { createLifeRng } from '../LifeClock';
 import type {
-    DuelConfig, DuelEvent, DuelFighter, DuelInjuryLevel, DuelInjuryResult, DuelInput, DuelMode,
+    DuelConfig, DuelEvent, DuelFighter, DuelInjuryResult, DuelInput, DuelMode,
     DuelOutcomeTier, DuelResult, DuelSide,
 } from '../../../shared/presentation/duel/DuelTypes';
 
@@ -34,15 +34,6 @@ export function duelIdempotencyKey(seed: number, quarter: number): string {
     return `duel:${seed >>> 0}:${Math.floor(quarter)}`;
 }
 
-function lossTierOf(loser: DuelFighter): DuelOutcomeTier {
-    const hurt: DuelInjuryLevel = loser.injury ?? 'none';
-    if (hurt === 'severe') return 'severeInjury';
-    // 連輸才進重傷：輕傷尚未痊癒時再落敗，或連續兩場落敗；同人當季最多升級一次重傷
-    const upgrade = hurt === 'light' || loser.lostLastDuel === true;
-    if (upgrade && !loser.severeUpgradedThisQuarter) return 'severeInjury';
-    return 'lightInjury';
-}
-
 export interface DuelLossOutcome {
     tier: DuelOutcomeTier;
     injury: DuelInjuryResult | null;
@@ -50,12 +41,15 @@ export interface DuelLossOutcome {
     stunned: boolean;
 }
 
-/** 輸方後果分級：只依輸方目前傷勢與模式算，不寫入任何狀態。主角不受傷、不被擒（只演出暈）。 */
+/**
+ * 輸方後果分級：只依模式算，不寫入任何狀態。主角不受傷、不被擒（只演出暈）。
+ * 切磋不受傷；認真單挑一律輕傷（休 1 季，見 LifeThrowSave.recordLightInjury）；重傷不啟用。
+ */
 export function classifyLoss(loser: DuelFighter, mode: DuelMode): DuelLossOutcome {
     if (loser.isProtagonist) return { tier: 'draw', injury: null, capturedId: null, stunned: true };
+    if (mode === 'friendly') return { tier: 'draw', injury: null, capturedId: null, stunned: false };
     if (mode === 'deathmatch') return { tier: 'captured', injury: null, capturedId: loser.id, stunned: false };
-    const tier = lossTierOf(loser);
-    return { tier, injury: { targetId: loser.id, level: tier === 'severeInjury' ? 'severe' : 'light' }, capturedId: null, stunned: false };
+    return { tier: 'lightInjury', injury: { targetId: loser.id, level: 'light' }, capturedId: null, stunned: false };
 }
 
 export function simulateDuel(input: DuelInput, cfg: DuelConfig = DEFAULT_DUEL_CONFIG): DuelResult {
