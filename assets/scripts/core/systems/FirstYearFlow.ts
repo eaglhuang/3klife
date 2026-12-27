@@ -69,12 +69,25 @@ export const FIRST_YEAR_WINTER_RAID_ID = 'first-year-winter-raid';
 /** 四季 1～4 的冬 */
 const WINTER = 4;
 
+/** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關） */
+export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
+
+/**
+ * 這一季要先打贏哪一關才能往下走（新流程存檔、第一年）：秋＝黃巾城郊、冬＝夜襲；不用擋回 null。
+ * 只看通關紀錄，不加存檔欄位；「有沒有人能上陣」由 GameSession.seasonGateStageId 再判。
+ */
+export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): string | null {
+    if (!reworkSave || year !== 1) return null;
+    const id = season === AUTUMN ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
+    return id && !new Set(cleared).has(id) ? id : null;
+}
+
 /** 夜襲還沒打贏：新流程存檔、第一年冬。打贏前不能跨年 */
 export function firstYearWinterRaidDue(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): boolean {
     return reworkSave && year === 1 && season === WINTER && !new Set(cleared).has(FIRST_YEAR_WINTER_RAID_ID);
 }
 
-/** 打贏夜襲後的劇情小卡（祖茂是劇情人物，不進名冊與招募池）；看過沿用 storyMeta.seen，台詞只留鍵 */
+/** 打贏夜襲後的劇情小卡（祖茂是劇情人物，不進名冊與招募池）；看過沿用 storyMeta.seen */
 export const FIRST_YEAR_ZUMAO_CARD = {
     id: 'first_year_zumao',
     clueId: 'FY-ZUMAO',
@@ -87,6 +100,11 @@ export const FIRST_YEAR_ZUMAO_CARD = {
     standInName: '祖茂',
     bodyZh: '祖茂把一個七歲的孩子託付給你，留下紅頭巾，引開追兵，從此下落不明。',
     lineKeys: ['story.first_year.zumao.line1', 'story.first_year.zumao.line2', 'story.first_year.zumao.line3'] as readonly string[],
+    lineZh: [
+        '這孩子才七歲，跟著我活不成。求你，把孩子養大。',
+        '紅頭巾你收著。哪天孩子問起我，再拿出來。',
+        '追兵我引開。別回頭，也別等我……天亮了，就往前走。',
+    ] as readonly string[],
 };
 
 /** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */

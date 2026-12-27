@@ -40,6 +40,7 @@ import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
 import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
 import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
+import { createWorkFloatPool, spawnWorkFloat } from './WorkFloatText';
 
 const { ccclass } = _decorator;
 
@@ -119,6 +120,7 @@ class WorkMiniGameView extends Component {
     phase: 'play' | 'result' | 'closed' = 'play';
     onDone: WorkMiniGameDone = () => {};
     generalId = '';
+    private readonly floats = createWorkFloatPool();
     private g!: Graphics;
     private lblTop!: Label;
     private lblInfo!: Label;
@@ -197,6 +199,7 @@ class WorkMiniGameView extends Component {
 
     override onDestroy(): void {
         this.detach();
+        this.floats.clear(); // 中途離開場景：池裡摘下的節點也要銷毀
     }
 
     /**
@@ -413,29 +416,7 @@ class WorkMiniGameView extends Component {
 
     /** 浮字：向上飄、放大後移除（Label＋黑描邊，高對比） */
     private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
-        const n = new Node('Float');
-        n.layer = this.root.layer;
-        n.addComponent(UITransform).setContentSize(this.vw * 0.8, size * 2);
-        const lbl = n.addComponent(Label);
-        lbl.string = text;
-        lbl.fontSize = size;
-        lbl.lineHeight = Math.round(size * 1.2);
-        lbl.color = color;
-        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
-        lbl.verticalAlign = Label.VerticalAlign.CENTER;
-        lbl.overflow = Label.Overflow.SHRINK;
-        const outline = n.addComponent(LabelOutline);
-        outline.color = C_INK;
-        outline.width = 3;
-        n.setPosition(x, y, 0);
-        n.setScale(0.6, 0.6, 1);
-        this.root.addChild(n);
-        tween(n)
-            .to(0.12, { scale: v3(1.15, 1.15, 1) })
-            .to(0.1, { scale: v3(1, 1, 1) })
-            .by(0.5, { position: v3(0, 80, 0) })
-            .call(() => { if (n.isValid) n.destroy(); })
-            .start();
+        spawnWorkFloat(this.floats, this.root, { text, size, color, outline: C_INK, x, y, width: this.vw * 0.8 });
     }
 
     /** 每幀推進震動、粒子、閃光（停格時震動與粒子照常） */
@@ -481,6 +462,7 @@ class WorkMiniGameView extends Component {
         this.phase = 'closed';
         this.detach();
         this.onDone(null);
+        this.floats.clear();
         this.root.destroy();
     }
 
@@ -499,6 +481,7 @@ class WorkMiniGameView extends Component {
             this.phase = 'closed';
             this.detach();
             this.onDone({ grade });
+            this.floats.clear();
             this.root.destroy();
         }, RESULT_HOLD_SEC);
     }

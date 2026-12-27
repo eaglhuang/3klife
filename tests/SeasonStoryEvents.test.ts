@@ -90,7 +90,7 @@ async function buildStoryCard(card: unknown, live?: { services: object; press: b
     proto._label = () => ({});
     proto._applySkin = async () => undefined;
     proto._write = () => undefined;
-    ServiceLoader.getInstance = (() => ({ i18n: { tr: (_key: string, zhTW: string) => zhTW }, ...live?.services })) as never;
+    ServiceLoader.getInstance = (() => ({ i18n: { tr: (key: string, zhTW: string) => zhTW || `譯:${key}` }, ...live?.services })) as never;
     const host = { isValid: true, getComponent: () => null, on: () => undefined, off: () => undefined };
     const modals = new LobbyEventModals({ node: () => host, rewards: () => null, season: () => 1, bringNodeToFront: () => undefined });
     try {
@@ -160,7 +160,7 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
     for (const name of ['_refreshLobbyHallTopbar', '_refreshHallBoard', '_refreshDomestic', '_openSeasonChronicle', '_syncSeasonEventPopup', '_syncLineagePopup', '_openYearEndCeremony']) scene[name] = () => undefined;
     const original = ServiceLoader.getInstance;
     ServiceLoader.getInstance = (() => ({
-        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, isWinterRaidDue: () => false },
+        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, seasonGateStageId: () => null },
         event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
         i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
     })) as never;
@@ -193,12 +193,13 @@ export function createSeasonStoryEventsSuite(): TestSuite {
         assert.equals('zhang-fei', pickSeasonStoryEvents(backup, 6, 4, zhang)[0].generalId);
     });
 
-    suite.test('小卡內容：沒翻譯顯示佔位字、不露鍵名；選項要兩個都給', () => {
+    suite.test('小卡內容：沒有文字整張不出、不露鍵名；選項要兩個都給', () => {
         const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
-        const model = seasonStoryCardModel(card, (_key, zhTW) => zhTW);
-        assert.equals('（線索 CL-63 文字待寫）', model.line);
+        assert.equals(null, seasonStoryCardModel(card, (_key, zhTW) => zhTW));
+        const model = seasonStoryCardModel(card, (key, zhTW) => zhTW || `譯:${key}`)!;
+        assert.equals(`譯:${card.bodyKey}`, model.line);
         assert.equals(1, model.textOnly);
-        assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key).textOnly);
+        assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key)!.textOnly);
         assert.equals(1, validateSeasonStoryEvents({ ...enabled, events: [{ ...enabled.events[0], optionAKey: 'a.b' }] }).length);
     });
 

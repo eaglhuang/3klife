@@ -7,7 +7,9 @@ import { services } from '../../core/managers/ServiceLoader';
 import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { STREET_MEET_FRIENDSHIP, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../../core/systems/FirstYearMeet';
+import { lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
 import { figureStoryScreen } from './FigureStoryLayout';
+import { youthMeetScreen } from './YouthMeetLayout';
 import { UxPage } from './UxPage';
 
 const PAGE_NAME = 'FirstYearMeet';
@@ -52,9 +54,32 @@ export async function playStreetYouthMeet(street: Node): Promise<void> {
     if (next) await playMeet(street, next, tr('story.first_year_meet.title', '大街相遇'));
 }
 
-/** 推進春季前：還沒認識的少年一位接一位補完 */
-export async function playYouthMeetsBeforeSummer(parent: Node): Promise<void> {
-    for (const id of youthsDueBeforeSummer(services().session)) {
-        await playMeet(parent, id, tr('story.first_year_meet.spring_title', '春末相遇'));
+/** 推進春季前：還沒認識的少年併成一頁，一次收下；每人仍各記一次、各加交情 */
+/** 回 false＝畫面開到一半被收掉，呼叫端不要接著換季 */
+export async function playYouthMeetsBeforeSummer(parent: Node): Promise<boolean> {
+    const due = youthsDueBeforeSummer(services().session);
+    if (due.length === 0 || parent.getChildByName(PAGE_NAME)) return true;
+    const s = services();
+    const people = due.map((id) => ({ id, name: s.session.roster.find((g) => g.id === id)?.name ?? id }));
+    lobbyPopupBudget.force('youthMeets');
+    const accepted = await new Promise<boolean>((resolve) => {
+        const page = new UxPage(parent, PAGE_NAME, ({ width, height, insets }) => youthMeetScreen(width, height, {
+            title: tr('story.first_year_meet.spring_title', '春末相遇'),
+            people,
+            note: tr('story.first_year_meet.group_note', '每人交情 +10', STREET_MEET_FRIENDSHIP),
+            okLabel: tr('story.first_year_meet.group_ok', '很高興認識各位'),
+        }, insets), () => {
+            page.hide();
+            page.node.destroy();
+            resolve(true);
+        });
+        page.node.once(Node.EventType.NODE_DESTROYED, () => resolve(false));
+        page.show();
+        page.render();
+    });
+    if (!accepted) return false;
+    for (const { id } of people) {
+        await claimYouthMeet(s.session, (who, delta) => { FriendshipService.getInstance().add(who, delta, 'first-year-street'); }, id);
     }
+    return true;
 }

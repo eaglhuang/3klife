@@ -29,6 +29,16 @@ export interface LordWorldEvent {
     readonly warId?: string;
     readonly officerId?: string;
     readonly outcome?: WorldWarOutcome;
+    /** 只在 warDeclared：出兵的城（宣戰當下定的；不存檔） */
+    readonly fromCityId?: string;
+}
+
+/** 出兵城：宣戰當下，攻方和目的城相鄰的城裡守軍最多的那一座（同數取城 id 小的）；沒有相鄰城回 undefined */
+function marchCity(d: Draft, attackerId: string, cityId: string, map: WorldMapDef): string | undefined {
+    return map.roads
+        .flatMap((r) => (r.from === cityId ? [r.to] : r.to === cityId ? [r.from] : []))
+        .filter((id) => d.worldCities[id]?.ownerId === attackerId)
+        .sort((a, b) => d.worldCities[b].garrison - d.worldCities[a].garrison || (a < b ? -1 : 1))[0];
 }
 
 export interface LordOrderResult {
@@ -355,6 +365,13 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
         if (!d.lords[lordId].fallen) applySheet(d, byLord.get(lordId)!, map, rules, besieged, events, results);
     }
 
+    // 出兵城在開打前定下：這時各城的主人還是宣戰當下的樣子
+    events.forEach((e, i) => {
+        if (e.kind !== 'warDeclared' || !e.cityId) return;
+        const fromCityId = marchCity(d, e.lordId, e.cityId, map);
+        if (fromCityId) events[i] = { ...e, fromCityId };
+    });
+
     for (const w of d.worldWars) {
         if (!isActiveWar(w)) continue;
         if (d.season - w.startSeason >= rules.exec.maxWarSeasons) { endWar(d, w, 'withdrawn', events, rules); continue; }
@@ -497,7 +514,9 @@ export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: bo
     const d = draftOf(s);
     const events: LordWorldEvent[] = [];
     const w = d.worldWars.find((q) => q.warId === warId);
-    if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID) {
+    // 城已經不在玩家手上（另一筆仗先打下了）：這筆收兵，不再結算
+    if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID && d.worldCities[w.cityId]?.ownerId !== PLAYER_LORD_ID) endWar(d, w, 'withdrawn', events, rules);
+    else if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID) {
         const total = w.attackerTroops + w.allies.reduce((n, a) => n + a.troops, 0);
         const rate = total > 0 ? Math.min(1, Math.max(0, attackerLoss) / total) : 0;
         let lost = roundHalfUp(w.attackerTroops * rate);

@@ -29,7 +29,7 @@ import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } fro
 import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { endCardKeyOf, RESULT_LEFT_COL_WIDTH, RESULT_QUIP_BOX, toNextExpText } from '../../../core/life/skillplay/EndCard';
-import { isBrewBarred, mentionsBrew } from '../../../core/systems/AdultGate';
+import { isBrewBarred, isLineBlockedFor, mentionsBrew } from '../../../core/systems/AdultGate';
 import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
@@ -638,7 +638,7 @@ export class LifeSkillPracticePanel extends Component {
         const drawKey = playKey && outcome === 'draw' ? `life.play.${this.skillKey}.line.draw` : '';
         const drawText = drawKey ? this.t(drawKey) : '';
         let playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
-        if (isBrewBarred(this.generalId, this.skillKey) && mentionsBrew(playText)) playText = '';
+        if ((isBrewBarred(this.generalId, this.skillKey) && mentionsBrew(playText)) || isLineBlockedFor(this.generalId, playText)) playText = '';
         const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);

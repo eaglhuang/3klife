@@ -33,6 +33,7 @@ import { cityZhFallback } from '../../core/world/CityZhNames';
 import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
 import { tr } from './anim/WorldMapI18n';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 
 export interface SeasonParadeHost {
     /** 面板根（全螢幕；標題、清單掛在這） */
@@ -445,7 +446,7 @@ export class SeasonParadeLayer {
         const cast = (id: string, tribe: boolean, line: string): EventShowCast => {
             const nation = tribe ? null : nationIdOfRuler(id);
             const generalId = nation ? (rulerMap.nations as Record<string, string>)[nation] ?? null : null;
-            return { name: this._lordName(id, tribe), generalId, line };
+            return { name: this._lordName(id, tribe), generalId, line: isLineBlockedFor(generalId ?? id, line) ? '' : line };
         };
         let actor: EventShowCast | null = null;
         if (named(first, item.tribe)) {

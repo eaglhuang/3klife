@@ -87,19 +87,26 @@ export class LobbyEventModals {
     /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起並記「看過」 */
     public story(cards: readonly SeasonStoryCard[] | undefined): void {
         if (this._disposed) return;
+        const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
         for (const card of cards ?? []) {
+            // 沒有可顯示的文字就整張略過（也不記看過，文字補上後同一季還會出）
+            if (!seasonStoryCardModel(card, tr)) continue;
             const surface = new EventModalView(() => this._ctx.node(), {
                 rootName: 'SeasonStoryHost',
                 optionNames: ['btnStoryOptionA', 'btnStoryOptionB'],
                 skins: new UISkinResolver(),
                 raise: (root) => this._ctx.bringNodeToFront(root),
             });
-            const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
             const job: EventModalJob = {
-                present: () => surface.show(seasonStoryCardModel(card, tr)).then((picked) => {
-                    // null＝換場、清佇列時被收掉，不算看過
-                    if (picked !== null) void this._recordStorySeen(card);
-                }),
+                present: () => {
+                    // 排隊期間可能換語系，輪到時重取
+                    const model = seasonStoryCardModel(card, tr);
+                    if (!model) return Promise.resolve();
+                    return surface.show(model).then((picked) => {
+                        // null＝換場、清佇列時被收掉，不算看過
+                        if (picked !== null) void this._recordStorySeen(card);
+                    });
+                },
                 isShowing: () => surface.active,
                 cancel: () => { surface.dismiss(); },
             };

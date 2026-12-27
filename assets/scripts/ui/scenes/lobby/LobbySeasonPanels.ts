@@ -187,7 +187,7 @@ export function onTodayThreeItem(ctx: LobbySeasonPanelsContext, target: string):
     if (target === 'season') {
         const key = 'todayThree.hint.season_here';
         const text = ctx.panelT(key);
-        ctx.showToast(text === key ? '點亮起來的「推進一季」就能到下一季。' : text);
+        ctx.showToast(text === key ? '按亮起的按鈕，推進一季。' : text);
         pointAtAdvanceButton(ctx);
         return;
     }

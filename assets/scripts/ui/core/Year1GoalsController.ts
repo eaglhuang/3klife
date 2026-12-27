@@ -80,13 +80,16 @@ export class Year1GoalsController {
         // 沒有子嗣時培育畫面是空頁：改帶去結親，卡片上的字跟著改，不叫玩家和還沒出生的孩子互動
         const needChild = view.next?.nextAction === 'nurture' && session.hasNurtureChild === false;
         // 新字還沒進翻譯總檔前用中文原文
-        const pending = (key: string, zh: string): string => { const text = t(key); return text === key ? zh : text; };
+        const pending = (key: string, zh: string, ...args: string[]): string => {
+            const text = t(key, ...args);
+            return text === key ? args.reduce((out, arg, i) => out.replace(`{${i}}`, arg), zh) : text;
+        };
         let actionText: string | null = null;
         if (needChild) actionText = pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
         else if (view.next) actionText = t(view.next.actionKey);
         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
         if (actionText !== null && view.next?.trigger.type === 'year-end-rank') {
-            actionText = `${stripTrailingJoke(actionText)}，${pending('year1.goal.top3_sprint.how', '推進到年底就會結算')}`;
+            actionText = pending('year1.goal.top3_sprint.line', '{0}，推進到年底就會結算', stripTrailingJoke(actionText));
         }
         const hintText = actionText !== null
             ? t('year1.panel.next', actionText)

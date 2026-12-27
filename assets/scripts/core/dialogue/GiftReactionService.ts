@@ -12,7 +12,7 @@
  * 同一武將連續收禮會避開最近說過的句子。
  * 退回順序：目前語系缺檔 → zh-TW；武將沒有句子 → 該等級通用句（data/dialogue/generic/<lang>.json 的 gift 段）；都沒有 → null。
  */
-import { isAdultId } from '../systems/AdultGate';
+import { isAdultId, isLineBlockedFor } from '../systems/AdultGate';
 import type { GeneralPrefs } from '../life/GeneralPrefs';
 import type { LobbyLineLoader } from './LobbyLineService';
 import { genericDialoguePath, loadLocalizedDialogueFile, pickAvoiding, DIALOGUE_DATA_DIR, type GenericDialogueFile } from './FestiveLineService';
@@ -171,6 +171,9 @@ export class GiftReactionService {
 
     /** 先避開最近說過的幾句；全說過就只避開上一句。 */
     private _pickFrom(lines: readonly string[], generalId: string, prefix: string, level: GiftLevel, lastLineId: string | null): GiftReactionPick | null {
+        // 沒過年齡閘的句子清成空字串（保住句序），全空就退回下一層（通用句或不播）
+        const source = prefix.startsWith('gift:generic') ? undefined : `gift:${prefix.split(':')[1]}:${prefix.split(':')[3]}`;
+        lines = lines.map((text) => (isLineBlockedFor(generalId, text, source) ? '' : text));
         const recent = this._recent.get(generalId) ?? [];
         const last = lastLineId ?? recent[recent.length - 1] ?? null;
         const idOf = (i: number): string => `${prefix}:${i}`;

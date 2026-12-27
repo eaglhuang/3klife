@@ -395,6 +395,7 @@
       "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
       "firstYearStory": true,
       "sortieFoodFloor": 40,
+      "storyMustFight": true,
       "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1] },
       "recommendedSlotCount": 1,
       "name": "黃巾城郊",

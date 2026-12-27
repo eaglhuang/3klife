@@ -128,7 +128,7 @@ export class AffinityLineService {
     public linesOf(generalId: string, kind: AffinityStagedKind, friendship: number): string[] {
         const data = this._slots.get(kind)?.data as AffinityStagedFile | undefined;
         const lines = data?.[generalId]?.[affinityStageOf(friendship, this._deps.stages)];
-        return Array.isArray(lines) ? lines.filter((l) => typeof l === 'string').map((l) => l.trim()).filter((l) => l.length > 0) : [];
+        return Array.isArray(lines) ? lines.filter((l) => typeof l === 'string' && !isLineBlockedFor(generalId, l)).map((l) => l.trim()).filter((l) => l.length > 0) : [];
     }
 
     /** 離開大廳或換語系時釋放已載入的情境檔（release 與 load 成功次數一一對應）。 */

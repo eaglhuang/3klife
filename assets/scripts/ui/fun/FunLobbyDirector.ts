@@ -33,6 +33,7 @@ let _disposeEvents: (() => void) | null = null;
 let _canvasHost: Node | null = null;
 /** 大廳有面板或彈窗開著：小劇場先不播，關掉後補播（PROG-2-12383） */
 let _isBlocked: () => boolean = () => false;
+let _onShown: () => void = () => {};
 const BLOCKED_RETRY_MS = 1000;
 let _linesLoading: Promise<FunStageLines | null> | null = null;
 
@@ -219,9 +220,7 @@ export async function runFunLobbyTick(): Promise<void> {
     try {
         const lines = await ensureLines();
         if (!lines || _isBlocked()) return;
-        if (await runMoonParty(lines)) return;
-        if (await runRecruitIntros(lines)) return;
-        await runVictoryChat(lines);
+        if (await runMoonParty(lines) || await runRecruitIntros(lines) || await runVictoryChat(lines)) _onShown();
     } catch (error) {
         UCUFLogger.error(LogCategory.UI, '[FUN] 大廳小劇場排程失敗，已略過', error);
     } finally {
@@ -244,9 +243,10 @@ export function scheduleFunTick(delayMs = 800): void {
 }
 
 /** 大廳準備好後呼叫：掛上名冊事件、排第一輪；isBlocked 回 true 時延後不播；回傳解除函式（離開大廳時呼叫） */
-export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false): () => void {
+export function startFunLobbyDirector(host: Node, isBlocked: () => boolean = () => false, onShown: () => void = () => {}): () => void {
     _canvasHost = host;
     _isBlocked = isBlocked;
+    _onShown = onShown;
     _disposeEvents?.();
     const s = services();
     const onRecruited = (added: readonly { id: string; name?: string; gender?: string; age?: number; personality?: StageGeneral['personality'] }[]): void => {

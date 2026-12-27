@@ -106,6 +106,9 @@ function ageLine(general: any): string {
 /** 走真的換季（入學令由季結發放）到第二年春天；冬末沒人守城就照遊戲規則認輸 */
 async function toSecondSpring(session: any): Promise<void> {
     for (let i = 0; i < 4; i++) {
+        // 新流程秋天黃巾、冬天夜襲打贏才能往下走
+        const gate = session.seasonGateStageId();
+        if (gate) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: gate });
         if (i === 3) session.forfeitUndefendedYearEnd();
         await session.advanceSeason();
         await settle();

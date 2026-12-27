@@ -32,6 +32,7 @@ import { startWorkMiniDemo, type WorkMiniDemoHandle } from './WorkMiniGameDemo';
 import { playWorkFxForCue } from './WorkMiniGameFx';
 import { isWorkTutorialSeen, markWorkTutorialSeen } from '../../../core/life/work/WorkMiniGameTutorial';
 import { workTutorialRead, workTutorialWrite } from '../../../core/api/clientstorage/WorkTutorialStorage';
+import { createWorkFloatPool, spawnWorkFloat } from './WorkFloatText';
 
 const { ccclass } = _decorator;
 
@@ -90,6 +91,7 @@ export class TeaMiniGameView extends Component {
     elapsedMs = 0;
     phase: 'play' | 'result' | 'closed' = 'play';
     onDone: TeaMiniGameDone = () => {};
+    private readonly floats = createWorkFloatPool();
     private root!: Node;
     private lay!: WorkMiniLayout;
     private vw = FALLBACK_W;
@@ -160,6 +162,7 @@ export class TeaMiniGameView extends Component {
 
     override onDestroy(): void {
         this.detach();
+        this.floats.clear(); // 中途離開場景：池裡摘下的節點也要銷毀
     }
 
     /** root 撐滿 Canvas（Widget 四邊 0），再以 Canvas 尺寸與中心校正；與 WorkMiniGame.fitRoot 相同做法 */
@@ -394,29 +397,7 @@ export class TeaMiniGameView extends Component {
     }
 
     private spawnFloat(text: string, size: number, color: Color, x: number, y: number): void {
-        const n = new Node('Float');
-        n.layer = this.root.layer;
-        n.addComponent(UITransform).setContentSize(this.vw * 0.7, size * 2);
-        const lbl = n.addComponent(Label);
-        lbl.string = text;
-        lbl.fontSize = size;
-        lbl.lineHeight = Math.round(size * 1.2);
-        lbl.color = color;
-        lbl.horizontalAlign = Label.HorizontalAlign.CENTER;
-        lbl.verticalAlign = Label.VerticalAlign.CENTER;
-        lbl.overflow = Label.Overflow.SHRINK;
-        const outline = n.addComponent(LabelOutline);
-        outline.color = C_INK;
-        outline.width = 3;
-        n.setPosition(x, y, 0);
-        n.setScale(0.6, 0.6, 1);
-        this.root.addChild(n);
-        tween(n)
-            .to(0.12, { scale: v3(1.15, 1.15, 1) })
-            .to(0.1, { scale: v3(1, 1, 1) })
-            .by(0.5, { position: v3(0, 80, 0) })
-            .call(() => { if (n.isValid) n.destroy(); })
-            .start();
+        spawnWorkFloat(this.floats, this.root, { text, size, color, outline: C_INK, x, y, width: this.vw * 0.7 });
     }
 
     private stepFx(dt: number): void {
@@ -554,6 +535,7 @@ export class TeaMiniGameView extends Component {
         this.phase = 'closed';
         this.detach();
         this.onDone(null);
+        this.floats.clear();
         this.root.destroy();
     }
 
@@ -572,6 +554,7 @@ export class TeaMiniGameView extends Component {
             this.phase = 'closed';
             this.detach();
             this.onDone({ grade });
+            this.floats.clear();
             this.root.destroy();
         }, RESULT_HOLD_SEC);
     }

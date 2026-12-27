@@ -181,6 +181,7 @@ import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCa
 import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import type { WhimsyUnlockWrite } from '../../shared/collection/AcademyWhimsyCollection';
 import type { GeneralPersonalityType } from '../../core/models/GeneralUnit';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 
 const K = 'ui.academy.flow.';
 /** 換法視窗的戰法名稱鍵前綴：套用時由 tacticName 依戰法 id 轉成顯示名（換法元件的名稱走語系鍵） */
@@ -1985,7 +1986,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             next = selectAcademyLine(bank, event, personality, { locale, lastLineId: next.lineId });
             if (next.text && rank(next) < rank(pick)) pick = next;
         }
-        if (!pick.text) return false;
+        // 學員未滿 18（或年齡不明）不講標記句
+        if (!pick.text || isLineBlockedFor(snap.childId, pick.text)) return false;
         this._line = pick.text;
         this._lineKind = event.kind;
         this._spoken = [...this._spoken.filter((s) => s !== pick.text), pick.text].slice(-SPOKEN_TEXT_LIMIT);

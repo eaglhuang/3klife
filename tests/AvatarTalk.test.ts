@@ -4,6 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { asAdults } from './AdultFixture';
 import {
     AVATAR_TALK_COOLDOWN_MS,
     AVATAR_TALK_GENERIC_COUNT,
@@ -226,5 +227,5 @@ export function createAvatarTalkSuite(): TestSuite {
         assert.isTrue(lobby.includes("binder.getNode('lordAvatarMask')"), '主將頭像應綁定');
     });
 
-    return suite;
+    return asAdults(suite); // 這組測台詞內容，年齡另見 MinorLineGate.test
 }

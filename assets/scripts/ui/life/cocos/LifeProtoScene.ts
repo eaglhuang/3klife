@@ -2886,7 +2886,7 @@ export class LifeProtoScene extends Component {
             },
             say: (id, text) => {
                 const who = this.actors.find((x) => x.id === id);
-                if (who) showLifeHeadBubble(who.view.root, who.id, text, this.bodyH(who) + 4);
+                if (who && !isLineBlockedFor(this.realIdOfActor(who.id), text)) showLifeHeadBubble(who.view.root, who.id, text, this.bodyH(who) + 4);
             },
         });
         const h = this.bodyH(a);
@@ -2950,7 +2950,7 @@ export class LifeProtoScene extends Component {
         // 先用和大街其他場景台詞同一套一般台詞挑句；缺句才退回原本的心情×好感×往事挑句
         const shared = usableGreetText(this.venueCardHost().lineFor(a.id));
         const text = shared ?? usableGreetText(this.greetFallbackLine(a));
-        if (!text) return; // 沒有譯文就不顯示空泡泡或 key
+        if (!text || isLineBlockedFor(this.realIdOfActor(a.id), text)) return; // 沒有譯文就不顯示空泡泡或 key
         const payload = buildLineBubblePayload(a.id, text);
         emitLineBubble(payload);
         if (shouldDrawFallbackBubble(hasLineBubbleListener(), payload)) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
@@ -3794,6 +3794,7 @@ export class LifeProtoScene extends Component {
         const cfg = this.grabCfg();
         // 同時：頭上泡泡（事件匯流，街上 overlay 開著才看得到）＋原本的 toast＋反應音效
         const say = (who: Actor, line: string) => {
+            if (isLineBlockedFor(this.realIdOfActor(who.id), line)) return;
             services().event.emit('SHOW_TOAST', { message: `${this.nameOf(who.id)}：${line}`, duration: 2.5 });
             const payload = buildLineBubblePayload(who.id, line, { sfx: STREET_REACTION_SFX });
             const hasReceiver = hasLineBubbleListener();
@@ -6225,7 +6226,7 @@ export class LifeProtoScene extends Component {
             const other = find(e.listenerId);
             if (other) removeLifeHeadBubble(other.id);
             this.chatHop[a.id] = 0.6;
-            if (text && text !== key) {
+            if (text && text !== key && !isLineBlockedFor(this.realIdOfActor(a.id), text)) {
                 const emote = (['music', 'question', 'exclaim'] as const)[e.turn % 3];
                 showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4, emote, () => this.peekStreetChat(e.speakerId, e.listenerId));
             }

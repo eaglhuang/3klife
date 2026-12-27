@@ -5,6 +5,7 @@ import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { asAdults } from './AdultFixture';
 import { LifeChatVoice, pickChatLine } from '../assets/scripts/core/life/LifeChatLine';
 import stagesJson from '../assets/resources/data/affinity-line-stages.json';
 import type { AffinityStageTable } from '../assets/scripts/core/dialogue/AffinityLineService';
@@ -101,5 +102,5 @@ export function createLifeChatLineSuite(): TestSuite {
         assert.equals(null, v.line('nobody', 'chat', 0));
     });
 
-    return suite;
+    return asAdults(suite); // 這組測台詞內容，年齡另見 MinorLineGate.test
 }

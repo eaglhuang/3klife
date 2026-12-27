@@ -10,7 +10,7 @@
     },
     {
       "key": "todayThree.hint.season_here",
-      "zhTW": "點亮起來的「推進一季」就能到下一季。",
+      "zhTW": "按亮起的按鈕，推進一季。",
       "screen": "大廳提示",
       "maxWidth": 24,
       "note": "取代寫死方位的 todayThree.hint.season；該鈕會發亮"
