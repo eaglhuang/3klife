@@ -1,0 +1,165 @@
+diff --git a/assets/scripts/core/gacha/GachaRateTable.ts b/assets/scripts/core/gacha/GachaRateTable.ts
+index 18a99e93fc..d40446510a 100644
+--- a/assets/scripts/core/gacha/GachaRateTable.ts
++++ b/assets/scripts/core/gacha/GachaRateTable.ts
+@@ -83,3 +83,63 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
+     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
+     return rows;
+ }
++
++/** 限定池 SSR 裡本期焦點的占比（同舊引擎 GACHA_UP_SHARE.SSR 與獎池 tierGroups） */
++const LIMITED_UP_SHARE = 0.7;
++
++/** 接伺服器時：獎池視圖是靜態群組，照本期焦點重分 SSR 的 UP／一般（伺服器抽的時候才套輪替） */
++export function withFocusInRateView(view: RewardPoolView, featuredIds: readonly string[]): RewardPoolView {
++    const tiers = view.tiers.map((tier) => {
++        if (tier.tier !== 'SSR') return tier;
++        const nUp = tier.entries.filter((e) => featuredIds.includes(e.entryId)).length;
++        const nOther = tier.entries.length - nUp;
++        if (nUp === 0 || nOther === 0) return tier;
++        return {
++            ...tier,
++            entries: tier.entries.map((e) => {
++                const isUp = featuredIds.includes(e.entryId);
++                return { ...e, isUp, rate: isUp ? tier.baseRate * LIMITED_UP_SHARE / nUp : tier.baseRate * (1 - LIMITED_UP_SHARE) / nOther };
++            }),
++        };
++    });
++    return { ...view, tiers };
++}
++
++export interface LocalLimitedRateInput {
++    poolId: string;
++    entries: ReadonlyArray<{ id: string; tier: 'SSR' | 'SR' | 'R' }>;
++    featuredIds: readonly string[];
++    rates: Readonly<Record<'SSR' | 'SR' | 'R', number>>;
++    pullCount: number;
++    sinceSsr: number;
++    /** 累計每第 N 抽至少 SR（舊引擎固定有） */
++    srEvery: number;
++    /** 有開 SSR 天井才給 */
++    ssrHardAt?: number;
++}
++
++/** 沒接伺服器時限定池走舊引擎：機率表照舊引擎的名單、焦點與保底列，不借用伺服器獎池 */
++export function localLimitedRateView(input: LocalLimitedRateInput): RewardPoolView {
++    const tiers = TIER_ORDER.map((tier) => {
++        const name = tier as 'SSR' | 'SR' | 'R';
++        const members = input.entries.filter((e) => e.tier === name);
++        const nUp = name === 'SSR' ? members.filter((e) => input.featuredIds.includes(e.id)).length : 0;
++        const nOther = members.length - nUp;
++        const upShare = nUp === 0 ? 0 : nOther === 0 ? 1 : LIMITED_UP_SHARE;
++        return {
++            tier: name,
++            baseRate: input.rates[name],
++            entries: members.map((e) => {
++                const isUp = name === 'SSR' && input.featuredIds.includes(e.id);
++                return { entryId: e.id, nameKey: `general.${e.id}`, isUp, rate: input.rates[name] * (isUp ? upShare / nUp : (1 - upShare) / nOther) };
++            }),
++        };
++    });
++    const srCounter = input.pullCount % input.srEvery;
++    const pities = [{ tier: 'SR', softStartAt: null, hardAt: input.srEvery, counter: srCounter, nextPullRate: srCounter === input.srEvery - 1 ? 1 : input.rates.SSR + input.rates.SR }];
++    if (input.ssrHardAt !== undefined) {
++        const counter = Math.min(input.ssrHardAt - 1, Math.max(0, input.sinceSsr));
++        pities.unshift({ tier: 'SSR', softStartAt: null, hardAt: input.ssrHardAt, counter, nextPullRate: counter === input.ssrHardAt - 1 ? 1 : input.rates.SSR });
++    }
++    return { poolId: input.poolId, public: true, tiers, pities } as unknown as RewardPoolView;
++}
+diff --git a/assets/scripts/core/gacha/LocalGachaApi.ts b/assets/scripts/core/gacha/LocalGachaApi.ts
+index be6393cb8f..7d017f4691 100644
+--- a/assets/scripts/core/gacha/LocalGachaApi.ts
++++ b/assets/scripts/core/gacha/LocalGachaApi.ts
+@@ -9,6 +9,9 @@ import type { GeneralConfig } from '../models/GeneralUnit';
+ import type { GachaSystem } from '../systems/GachaSystem';
+ import type { LocalGachaResultEntry, LocalGachaService } from '../services/LocalGachaService';
+ import { GACHA_MENTOR_RARITY_RATES } from '../systems/GachaDraw';
++import { inferRarityTier } from './GachaRarity';
++import { localLimitedRateView, withFocusInRateView } from './GachaRateTable';
++import type { RewardPoolView } from '../../shared/api/ApiCommands';
+ import {
+     gachaPityOf, gachaRatesOf, pickPullCurrency, type GachaPityDto,
+     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
+@@ -186,6 +189,28 @@ export class LocalGachaApi implements GachaApi {
+         return { total: data.total, entries };
+     }
+ 
++    /** 機率表視圖：限定池沒接伺服器時照舊引擎列，接伺服器時把本期焦點標成 UP；其他池照獎池 */
++    public async rateView(poolId: string): Promise<RewardPoolView | null> {
++        if (!this._isLimited(poolId)) return await this._deps.reward?.()?.disclosure(poolId) ?? null;
++        const featured = this._deps.service.getOpenLimitedWindow(poolId, this._now())?.featuredGeneralIds ?? [];
++        const port = this._rewardPort(poolId);
++        if (port) {
++            const view = await port.disclosure(poolId);
++            return view ? withFocusInRateView(view, featured) : null;
++        }
++        const state = this._deps.service.getPoolPityState(poolId);
++        return localLimitedRateView({
++            poolId,
++            entries: this._deps.candidates(poolId).map((g) => ({ id: g.id, tier: RARITY[inferRarityTier(g)] ?? 'R' })),
++            featuredIds: featured,
++            rates: this._deps.service.ratesOf(poolId),
++            pullCount: state.pullCount,
++            sinceSsr: state.pullCount - state.lastSsrPull,
++            srEvery: GACHA_SMALL_PITY,
++            ssrHardAt: this._deps.service.limitedSsrHardAtOf?.(poolId),
++        });
++    }
++
+     /** 這個池此刻是否走共通 API（旗標開啟且獎池已載入）；否則 null */
+     private _rewardPort(poolId: string): RewardGachaPort | null {
+         const port = this._deps.reward?.() ?? null;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 490201c2fe..4576489a9c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -11430,7 +11430,7 @@ export class LobbyScene extends Component {
+         if (!dto) { this._showToast(services().i18n.tr('ui.lobby.toast.pool_closed', '這個卡池目前未開放。')); return; }
+         const rows = buildPoolDetailRows(dto, wallet);
+         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
+-        const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
++        const view = await (api as LocalGachaApi).rateView(pool.poolId);
+         const tally = view ? await services().api.query<{ tallies?: Array<{ creditEvery: number }> }>('reward.pity', { poolId: pool.poolId }) : null;
+         const every = tally && tally.ok === true ? tally.result.tallies?.[0]?.creditEvery : undefined;
+         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args), every));
+diff --git a/tests/LimitedRateView.test.ts b/tests/LimitedRateView.test.ts
+new file mode 100644
+index 0000000000..2f1e538f70
+--- /dev/null
++++ b/tests/LimitedRateView.test.ts
+@@ -0,0 +1,35 @@
++/**
++ * 限定池詳情表：看得到本期 UP；沒接伺服器時照舊引擎列（不寫伺服器獎池的 SSR 90／SR 10）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { buildRateTableRows, localLimitedRateView, withFocusInRateView } from '../assets/scripts/core/gacha/GachaRateTable';
++
++const ENTRIES = [
++    { id: 'liu-bei', tier: 'SSR' as const }, { id: 'lu-bu', tier: 'SSR' as const }, { id: 'cao-cao', tier: 'SSR' as const },
++    { id: 'x', tier: 'SR' as const }, { id: 'y', tier: 'R' as const },
++];
++const base = { poolId: 'limited-pool', entries: ENTRIES, featuredIds: ['liu-bei'], rates: { SSR: 0.03, SR: 0.1, R: 0.87 }, pullCount: 120, sinceSsr: 120, srEvery: 50 };
++const titles = (v: Parameters<typeof buildRateTableRows>[0]) => buildRateTableRows(v, (_k, id) => id).map((r) => `${r.title}｜${r.detail}`);
++
++export function createLimitedRateViewSuite(): TestSuite {
++    const suite = new TestSuite('LimitedRateView（限定池詳情表）');
++    suite.test('單機：列出本期 UP 與逐張機率，只寫第 50 抽 SR 保底', () => {
++        const rows = titles(localLimitedRateView(base));
++        assert.isTrue(rows.some((r) => r.startsWith('SSR 共 3%　UP（1 張）｜liu-bei 2.1%')), rows.join('\n'));
++        assert.isTrue(rows.some((r) => r.startsWith('SR 以上 保底｜第 50 抽必出')));
++        assert.isFalse(rows.some((r) => r.startsWith('SSR 保底') || r.includes('第 90 抽') || r.includes('第 10 抽')));
++    });
++    suite.test('單機開天井：多一列 SSR 第 50 抽；舊存檔超過上限顯示下一抽 100%', () => {
++        const rows = titles(localLimitedRateView({ ...base, ssrHardAt: 50 }));
++        assert.isTrue(rows.some((r) => r === 'SSR 保底｜第 50 抽必出（目前 49 抽，下一抽 100%）'), rows.join('\n'));
++    });
++    suite.test('接伺服器：靜態視圖照本期焦點分出 UP，其他階不動', () => {
++        const view = localLimitedRateView({ ...base, featuredIds: [] });
++        const out = withFocusInRateView(view, ['lu-bu']);
++        const ssr = out.tiers[0].entries;
++        assert.equals('lu-bu', ssr.filter((e) => e.isUp).map((e) => e.entryId).join(','));
++        assert.isTrue(Math.abs(ssr.reduce((s, e) => s + e.rate, 0) - 0.03) < 1e-9);
++        assert.equals(view.tiers[1], out.tiers[1]);
++    });
++    return suite;
++}
