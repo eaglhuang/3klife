@@ -1,0 +1,1302 @@
+diff --git a/tests/CostCrashBasic.test.ts b/tests/CostCrashBasic.test.ts
+new file mode 100644
+index 000000000..18690b5a1
+--- /dev/null
++++ b/tests/CostCrashBasic.test.ts
+@@ -0,0 +1,18 @@
++/** 扣款中斷表：示範列與基本入口。一種扣款一列。 */
++import { TestSuite } from './TestRunner';
++import { costSuite, CostRow } from './CostCrashRig';
++import { itemCount, ITEM_TRIAL_TICKET } from '../assets/scripts/core/systems/PlayerInventory';
++
++export const BASIC_ROWS: CostRow[] = [
++    {
++        name: '金：扣款後同一動作給道具',
++        arrange: (c) => { c.gold.grantGold(1000); },
++        act: (c) => { if (c.gold.spendGold(100)) void c.session.addItem(ITEM_TRIAL_TICKET, 1, 'SHOP'); },
++        cost: (c) => c.gold.gold(),
++        effect: (c) => itemCount(c.session.inventory, ITEM_TRIAL_TICKET),
++    },
++];
++
++export function createCostCrashBasicSuite(): TestSuite {
++    return costSuite('CostCrashBasic 扣款中斷', BASIC_ROWS);
++}
+diff --git a/tests/CostCrashGold.test.ts b/tests/CostCrashGold.test.ts
+new file mode 100644
+index 000000000..da82db4be
+--- /dev/null
++++ b/tests/CostCrashGold.test.ts
+@@ -0,0 +1,237 @@
++/** 扣款中斷表：黃金／靈玉的入口。大廳的入口直接用 LobbyScene 本體與正式的 ServiceLoader 接線（存檔、API、錢包）。 */
++import { TestSuite } from './TestRunner';
++import { costSuite, CostRow, CostCtx, readData, tick } from './CostCrashRig';
++import { itemCount } from '../assets/scripts/core/systems/PlayerInventory';
++
++const req = (p: string): any => require(`../assets/scripts/${p}`);
++
++/** 把這次開的遊戲接上正式服務與一個新的大廳 */
++async function lobby(c: CostCtx): Promise<any> {
++    const l = req('core/managers/ServiceLoader').services();
++    l.session = c.session;
++    l.createSaveStorageAdapter = () => c.adapter;
++    l.bindSaveStorage();
++    await c.session.load();
++    l.resource.loadJson = async (p: string) => JSON.parse(require('fs').readFileSync(`assets/resources/${p}.json`, 'utf8'));
++    const { LobbyScene } = req('ui/scenes/LobbyScene');
++    const scene: any = new LobbyScene();
++    const { GachaWalletPort } = req('core/api/localserver/GachaWalletPort');
++    l.bindWalletAuthority(new GachaWalletPort(scene._localGachaService));
++    return scene;
++}
++
++/** 畫面掛載改成只收按鈕處理器 */
++function captureButtons(scene: any): Record<string, () => unknown> {
++    const buttons: Record<string, () => unknown> = {};
++    const mount = async (_h: string, _s: string, bindings: any[] = []) => {
++        for (const b of bindings) buttons[b.buttonId] = b.handler;
++        return { node: { active: true, isValid: true, on: () => {}, off: () => {} }, binder: null };
++    };
++    scene._mountPreviewScreenHost = mount;
++    return buttons;
++}
++
++const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
++const amount = (c: CostCtx, k: any) => c.gacha.getCurrencyAmount(k);
++const gold = (c: CostCtx) => amount(c, 'gold');
++const gems = (c: CostCtx) => amount(c, 'gems');
++const fund = (c: CostCtx, g = 100000, j = 100000) => { c.gacha.grantCurrency('gold', g); c.gacha.grantCurrency('gems', j); };
++const hero = (id: string, extra: Record<string, unknown> = {}): any =>
++    ({ id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, maxLifespan: 70, str: 50, int: 50, cha: 50, luk: 10, ...extra });
++const set = (c: CostCtx, key: string, value: unknown) => { (c.session as any)[key] = value; };
++
++function gachaRow(name: string, run: string, args: unknown[] = []): CostRow {
++    return {
++        name,
++        arrange: (c) => fund(c),
++        act: async (c) => {
++            const scene = await lobby(c);
++            req('core/managers/ServiceLoader').services().localApi.setRewardHooks({ entropy: () => '00'.repeat(32) });
++            const raw = readData('generals');
++            scene._generals = Array.isArray(raw) ? raw : raw.generals;
++            await scene._loadGachaMainPools();
++            const random = Math.random;
++            let n = 0;
++            Math.random = () => ((n += 0.137) % 1);
++            c.session.setRandomSource(Math.random);
++            try {
++                await scene[run](...args);
++                await settle();
++            } finally { Math.random = random; }
++            if (!scene._gachaRewardPort) console.log('GACHA legacy path', run);
++        },
++        // 這幾個池也會改扣召喚券：整個錢包都算
++        cost: (c) => Object.values(c.gacha.getWalletSnapshot()).reduce((n: number, v: any, i) => n + v * 1000003 ** (i % 3), 0),
++        // 抽到重複人時名冊不變，保底抽數一定要跟著看
++        effect: (c) => [c.session.roster.map((g) => g.id).sort(), c.session.bondPoints, c.session.gachaPityBook, c.session.rewardAuthority().meta().pity],
++    };
++}
++
++export const GOLD_ROWS: CostRow[] = [
++    gachaRow('黃金召喚（大廳 _runGoldSummon）', '_runGoldSummon'),
++    gachaRow('名將池單抽（大廳 _runLocalGacha）', '_runLocalGacha', [1]),
++    gachaRow('名將池十連（大廳 _runLocalGacha）', '_runLocalGacha', [10]),
++    gachaRow('紅顏池（大廳 _runBeautySummon）', '_runBeautySummon', [1]),
++    {
++        name: '招賢館招募（RecruitHallController）',
++        arrange: (c) => fund(c),
++        act: async (c) => {
++            const { RecruitHallController } = req('ui/core/RecruitHallController');
++            const hall = new RecruitHallController({
++                candidates: () => [hero('recruit-a')], ownedIds: () => new Set(c.session.roster.map((g) => g.id)),
++                gold: () => c.gold.gold(), spendGold: c.gold.spendGold, recruit: async (g: any) => { await c.session.addGenerals([{ ...g }]); },
++            });
++            await hall.recruitRow(0);
++        },
++        cost: gold,
++        effect: (c) => c.session.roster.length,
++    },
++    ...(['gift', 'alliance'] as const).map((kind): CostRow => ({
++        name: kind === 'gift' ? '諸侯送禮（RivalDiplomacyController.gift）' : '太守府升級（governorHostOf.upgrade）',
++        arrange: (c) => { fund(c); set(c, '_military', { ...c.session.military, food: 1000 }); },
++        act: async (c) => {
++            const m = req('ui/scenes/lobby/LobbyRivalModel');
++            const ctx = {
++                session: () => c.session, gold: () => c.gold.gold(), spendGold: c.gold.spendGold, grantGold: c.gold.grantGold,
++                random: () => 0, nameOf: () => undefined, lookup: (k: string) => k, refresh: () => {}, bringToFront: () => {}, openDomestic: () => {},
++            };
++            if (kind === 'alliance') { m.governorHostOf(ctx, () => {}).upgrade(); return; }
++            const { RivalDiplomacyController } = req('ui/core/RivalDiplomacyController');
++            await new RivalDiplomacyController(m.diplomacyHostOf(ctx, () => {})).gift();
++        },
++        cost: gold,
++        effect: (c) => kind === 'gift' ? c.session.rivals.nations.map((n) => n.relation) : c.session.pendingTerritoryLevel,
++    })),
++    {
++        name: '性格事件撥款（resolveSeasonEvent＋大廳錢包）',
++        roster: [hero('zhang-fei')],
++        arrange: (c) => { fund(c); set(c, '_seasonPersonality', { season: c.session.gameTime.totalSeasonsElapsed, pending: [{ eventId: 'FEAST_REQUEST', generalId: 'zhang-fei' }], farmMultiplier: 1, disasterImmune: false }); },
++        act: async (c) => { const s = await lobby(c); await c.session.resolveSeasonEvent(0, s._seasonPopupsCtx.goldWallet); },
++        cost: gold,
++        effect: (c) => [c.session.pendingSeasonEvent?.eventId ?? null, c.session.tallyLoyalty['zhang-fei']?.loyalty ?? null],
++    },
++    {
++        name: '市井奇遇付錢（resolveCityEncounter＋大廳錢包）',
++        roster: [hero('a')],
++        arrange: (c) => { fund(c); set(c, '_seasonChronicle', { season: c.session.gameTime.totalSeasonsElapsed, trend: 't', gossip: [], encounterId: 'HU_MERCHANT', encounterChoice: null, read: false }); },
++        act: async (c) => { const s = await lobby(c); set(c, '_streetEncounterOn', () => true); await c.session.resolveCityEncounter(0, s._seasonPopupsCtx.goldWallet); },
++        cost: gold,
++        // 讀原始欄位：畫面版在奇遇開關關閉時會濾掉
++        effect: (c) => [(c.session as any)._seasonChronicle.encounterChoice, c.session.military.food, c.session.inventory],
++    },
++    ...(['btnPlay', 'btnClaim'] as const).map((button): CostRow => ({
++        name: button === 'btnPlay' ? '名將挑戰賽付費場（大廳按鈕 btnPlay）' : '名將挑戰賽領獎（大廳按鈕 btnClaim）',
++        roster: [hero('a'), hero('b'), hero('c'), hero('d'), hero('e')],
++        arrange: (c) => {
++            fund(c);
++            const { createTournamentState } = req('core/systems/TournamentLocal');
++            const day = 24 * 3600 * 1000;
++            const start = Date.now() - (button === 'btnPlay' ? 8 : 60) * day;
++            set(c, '_tournament', createTournamentState(start));
++            c.session.playTournament(button === 'btnPlay' ? Date.now() : start + 8 * day, () => true);
++        },
++        act: async (c) => {
++            const scene = await lobby(c);
++            const buttons = captureButtons(scene);
++            scene._refreshTournament = () => {};
++            scene._eventModals = { reward: async () => {} };
++            await scene._mountTournament();
++            await buttons[button]();
++            await settle();
++        },
++        cost: gold,
++        effect: (c) => { const t = (c.session as any)._tournament; return button === 'btnPlay' ? [t.points, t.entriesToday] : c.session.pendingTournamentRewards(Date.now()).length; },
++    })),
++    {
++        name: '名門提親聘禮（大廳提親窗）',
++        roster: [hero('a', { faction: 'player', ep: 50, role: 'Combat', fatherId: 'founder' })],
++        arrange: (c) => {
++            const { rollMarriageProposal } = req('core/systems/MarriageProposal');
++            set(c, '_clanTier', 2);
++            set(c, '_leadGeneralId', 'a');
++            set(c, '_marriageProposal', rollMarriageProposal(c.session.roster, 2, 'suitor-1', () => 0));
++        },
++        act: async (c) => {
++            const scene = await lobby(c);
++            captureButtons(scene);
++            await scene._mountMarriageProposalPopup();
++            await scene._marriageProposal._deps.session.respondMarriageProposal(true, scene._marriageProposal._deps.grantGold);
++            await settle();
++        },
++        cost: (c) => (c.session.marriageProposal ? 1 : 0),
++        effect: (c) => [gold(c), c.session.roster.length],
++    },
++    {
++        name: '內政任務黃金（chooseDomesticTask）',
++        arrange: () => {},
++        act: async (c) => { await c.session.chooseDomesticTask('commerce', c.gold.grantGold); },
++        cost: (c) => (c.session.domesticLog.lastTask ? 1 : 0),
++        effect: gold,
++    },
++    {
++        name: '商城靈玉購物（大廳 _shop 商城列）',
++        arrange: (c) => fund(c),
++        act: async (c) => {
++            const scene = await lobby(c);
++            captureButtons(scene);
++            (scene._shop.ctx as any).mountPreviewScreenHost = scene._mountPreviewScreenHost;
++            scene._shop.refreshShopMain = () => {};
++            await scene._shop.mountShopMain();
++            await scene._shop.onTapShopOffer(0);
++            await new Promise((r) => setTimeout(r, 900)); // 同一下的連點會被擋
++            await scene._shop.onTapShopOffer(0);
++            await settle();
++        },
++        cost: gems,
++        effect: (c) => c.session.inventory,
++    },
++    {
++        name: '倉庫擴容（warehouseHostOf.expand）',
++        arrange: (c) => fund(c),
++        act: async (c) => {
++            const { warehouseHostOf } = req('ui/scenes/lobby/LobbyStorageModel');
++            warehouseHostOf({
++                session: () => c.session, gems: () => gems(c), spendGems: (n: number) => c.gacha.spendCurrency('gems', n),
++                grantItem: (id: string, q: number, s: any) => c.session.addItem(id, q, s), refresh: () => {}, lookup: (k: string) => k, bringToFront: () => {},
++            }).expand();
++            await settle();
++        },
++        cost: gems,
++        effect: (c) => c.session.warehouseExpansions,
++    },
++    {
++        name: '許願加速卡用玉買（許願壇插槽）',
++        arrange: async (c) => { fund(c); await c.session.startWish(req('core/systems/WishPool').WISH_ITEMS[0].itemId, Date.now()); },
++        act: async (c) => {
++            const scene = await lobby(c);
++            const buttons = captureButtons(scene);
++            (scene._wishOffer.ctx as any).mountPreviewScreenHost = scene._mountPreviewScreenHost;
++            scene._wishOffer.refreshWishAltar = () => {};
++            scene._refreshWalletPreviewState = () => {};
++            await scene._wishOffer.mountWishAltar();
++            buttons.waSlot0();
++            await settle();
++        },
++        cost: gems,
++        // 買到的卡「在背包」或「已用掉」都算拿到
++        effect: (c) => itemCount(c.session.inventory, req('core/systems/PlayerInventory').ITEM_WISH_SPEED_CARD) + c.session.wishPool.activeWishes.reduce((n: number, w: any) => n + w.speedCardsUsed, 0),
++    },
++    {
++        name: '轉職令（大廳轉職頁購買）',
++        arrange: (c) => fund(c),
++        act: async (c) => {
++            const scene = await lobby(c);
++            const buttons = captureButtons(scene);
++            scene._refreshJobChange = () => {};
++            await scene._mountJobChange();
++            buttons.btnBuyOrder();
++            await settle();
++        },
++        cost: gems,
++        effect: (c) => itemCount(c.session.inventory, req('core/systems/PlayerInventory').ITEM_JOB_CHANGE_ORDER),
++    },
++];
++
++export function createCostCrashGoldSuite(): TestSuite {
++    return costSuite('CostCrashGold 黃金／靈玉扣款中斷', GOLD_ROWS);
++}
+diff --git a/tests/CostCrashItem.test.ts b/tests/CostCrashItem.test.ts
+new file mode 100644
+index 000000000..4e1bdd0f4
+--- /dev/null
++++ b/tests/CostCrashItem.test.ts
+@@ -0,0 +1,476 @@
++/** 扣款中斷表：道具／券／糧／材料／精力／結義點數／升級／一次性領取。一個入口一列。 */
++import { TestSuite } from './TestRunner';
++import { crashTest, withFreshSingletons, CostCtx, CostRow, readData, tick } from './CostCrashRig';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi, LocalApiBundle } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { GachaWalletPort } from '../assets/scripts/core/api/localserver/GachaWalletPort';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import { registerOutingBoxEffects } from '../assets/scripts/core/outing/OutingBoxEffects';
++import { outingBoxGrantKey } from '../assets/scripts/core/outing/MysteryBox';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { claimYear1GoalReward } from '../assets/scripts/core/systems/Year1GoalsReward';
++import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsController';
++import { WishAltarController } from '../assets/scripts/ui/core/WishAltarController';
++import { TournamentPanelController } from '../assets/scripts/ui/core/TournamentPanelController';
++import { territoryUpgradeOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade';
++import { bagHostOf } from '../assets/scripts/ui/scenes/lobby/LobbyStorageModel';
++import { createTournamentState } from '../assets/scripts/core/systems/TournamentLocal';
++import { startWish } from '../assets/scripts/core/systems/WishPool';
++import { isLifeWishClaimed, deriveWish, LIFE_WISHES_CONFIG } from '../assets/scripts/core/life/LifeWishes';
++import { DEFAULT_LIFE_SKILLS } from '../assets/scripts/core/life/LifeSkills';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import { loginDayOf } from '../assets/scripts/core/systems/LoginStreak';
++import { mockSeasonPassLevelUp } from '../assets/scripts/core/systems/SeasonPass';
++import { ITEM_GOV_BOOST_FARMING } from '../assets/scripts/core/systems/ItemDef';
++import * as inv from '../assets/scripts/core/systems/PlayerInventory';
++import * as def from '../assets/scripts/core/systems/ItemDef';
++import { ITEM_EXTREME_CHALLENGE_ORDER } from '../assets/scripts/core/systems/ExtremeTaskBoard';
++import type { Year1GoalDef } from '../assets/scripts/core/systems/Year1Goals';
++import type { Year1RewardKind } from '../assets/scripts/core/systems/Year1GoalsReward';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const NOW = Date.UTC(2026, 10, 2, 4);
++const rewardConfig = () => normalizeRewardConfig(readData('reward-config'));
++
++// ── 接線（與 ServiceLoader 同款：本機 API＋ApiSaveGateway）。開檔前就要接，所以掛在 load 上 ──
++const bundles = new WeakMap<GameSession, LocalApiBundle>();
++const nurturePorts = new WeakMap<GameSession, any>();
++
++function wire(session: GameSession): LocalApiBundle {
++    const have = bundles.get(session);
++    if (have) return have;
++    const store = (session as any)._save;
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    bundles.set(session, bundle);
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    session.setRandomSource(() => 0.4);
++    // 市井奇遇資料開關預設關；本表照開著的樣子測
++    session.setStreetEncounterEnabled(true);
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    bundle.setRewardAuthority(session.rewardAuthority());
++    bundle.setRewardConfig(rewardConfig());
++    bundle.registerRewardEffect('grain', (effect: any) => {
++        const { applied } = session.creditMilitaryFood(Math.trunc(effect.amount));
++        return { applied: { ...effect, amount: applied }, trace: [`GRAIN+${applied}`], undo: async () => { session.creditMilitaryFood(-applied); } };
++    });
++    registerOutingBoxEffects((kind, handler) => bundle.registerRewardEffect(kind, handler), session);
++    session.setRewardApi(bundle.api);
++    const port = {
++        state: null as any,
++        getState() { return this.state ? JSON.parse(JSON.stringify(this.state)) : undefined; },
++        restoreState(next: any) { this.state = next ? JSON.parse(JSON.stringify(next)) : null; },
++    };
++    nurturePorts.set(session, port);
++    session.setNurtureStatePort(port as any);
++    return bundle;
++}
++
++/** 接好錢包（要拿到 ctx 才行） */
++function full(c: CostCtx): LocalApiBundle {
++    const bundle = wire(c.session);
++    bundle.setWallet(new SilverRoutedWallet(new GachaWalletPort(c.gacha as never), c.session.silverLedger));
++    return bundle;
++}
++
++const settle = async (): Promise<void> => { for (let i = 0; i < 12; i++) await tick(); };
++const s = (c: CostCtx): any => c.session;
++const count = (c: CostCtx, id: string): number => c.session.itemCount(id);
++const give = async (c: CostCtx, id: string, n: number): Promise<void> => { full(c); await c.session.addItem(id, n, 'SHOP'); };
++const general = (c: CostCtx, id: string): any => c.session.roster.find((g) => g.id === id) ?? {};
++const gen = (id: string, extra: Record<string, unknown> = {}): GeneralConfig => ({
++    id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 40,
++    vitality: 100, maxVitality: 100, maxLifespan: 70, genes: [], learnedTactics: [], fate: { choice: 'accept' }, ...extra,
++}) as unknown as GeneralConfig;
++
++/** 大廳私有方法：用真的 LobbyScene.prototype，只給它需要的欄位 */
++function lobby(c: CostCtx, fields: Record<string, unknown>): any {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    services().initialize();
++    (services() as any).session = c.session;
++    const scene = Object.create(LobbyScene.prototype);
++    Object.assign(scene, { _localGachaService: c.gacha }, fields);
++    return scene;
++}
++
++const oracleProbe = (name: string, probe: (c: CostCtx) => Promise<boolean>, done: (c: CostCtx) => boolean): CostRow => ({
++    name,
++    arrange: (c) => give(c, def.ITEM_ORACLE_TOKEN, 6),
++    act: (c) => probe(c),
++    cost: (c) => count(c, def.ITEM_ORACLE_TOKEN),
++    effect: done,
++});
++
++const RELIEF_GOOD = 'good_smithing';
++const QR_STAGE = 'encounter-1';
++const reliefItem = productItemIdOf(RELIEF_GOOD, DEFAULT_PRODUCT_STOCK_CONFIG);
++
++const wishAltar = (c: CostCtx, nowMs: number): WishAltarController => new WishAltarController({
++    now: () => nowMs,
++    pool: () => c.session.wishPool,
++    speedCards: () => count(c, def.ITEM_WISH_SPEED_CARD),
++    startWish: (itemId, t) => c.session.startWish(itemId, t),
++    speedUp: (wishId, cards, t) => c.session.speedUpWish(wishId, cards, t),
++    claim: (t) => c.session.claimWishes(t),
++});
++const arrangeWish = async (c: CostCtx): Promise<void> => {
++    full(c);
++    const started = startWish(c.session.wishPool, def.ITEM_VITALITY_PILL, NOW);
++    if ('reason' in started) throw new Error(`startWish ${started.reason}`);
++    s(c)._wishPool = started.state;
++};
++
++const WISH_GENERAL = 'gen_claim_1';
++const WISH_FRIENDS = ['friend_a', 'friend_b', 'friend_c'];
++const WISH_STATS = { str: 10, int: 10, lea: 10, pol: 10, cha: 90, luk: 10 };
++const lifeWishOf = () => deriveWish(WISH_GENERAL, WISH_STATS, LIFE_WISHES_CONFIG.seed, { skillIds: DEFAULT_LIFE_SKILLS.skills.map((x) => x.id), friendIds: WISH_FRIENDS })!;
++
++const y1Goals = (c: CostCtx): Year1GoalsController => {
++    const bundle = full(c);
++    return new Year1GoalsController({
++        session: {
++            get year1Goals() { return c.session.year1Goals; },
++            markYear1GoalClaimed: (id: string) => c.session.markYear1GoalClaimed(id),
++            excludeFromYearSilverIncome: (n: number) => c.session.excludeFromYearSilverIncome(n),
++        } as never,
++        claim: (goal: Year1GoalDef, kind: Year1RewardKind) => claimYear1GoalReward(bundle.api, goal, kind),
++        t: (key: string) => key,
++        get table() { return c.session.year1GoalTable; },
++        toast: () => undefined,
++    } as never);
++};
++
++export const ITEM_ROWS: CostRow[] = [
++    {
++        name: '治理效率道具 useGovernanceEfficiencyItem',
++        arrange: (c) => give(c, ITEM_GOV_BOOST_FARMING, 2),
++        act: (c) => c.session.useGovernanceEfficiencyItem(ITEM_GOV_BOOST_FARMING),
++        cost: (c) => count(c, ITEM_GOV_BOOST_FARMING),
++        effect: (c) => s(c)._governanceBoosts,
++    },
++    {
++        name: '血脈歸宗令 mergeBloodlineFor',
++        roster: [gen('v1', { bloodlineId: 'BL', genes: [{ id: 'F1', type: 'Red' }] }), gen('v2', { bloodlineId: 'BL', genes: [{ id: 'F2', type: 'Red' }, { id: 'F3', type: 'Red' }] })],
++        arrange: (c) => give(c, inv.ITEM_MERGE_TOKEN, 2),
++        act: (c) => c.session.mergeBloodlineFor('v1', 'v2'),
++        cost: (c) => count(c, inv.ITEM_MERGE_TOKEN),
++        effect: (c) => [general(c, 'v1').genes?.length, general(c, 'v2').mergedOutFactors ?? []],
++    },
++    oracleProbe('求籤令 譜牒密考 probePedigree', (c) => c.session.probePedigree('a', 'b'), (c) => c.session.isPedigreeProbed('a', 'b')),
++    oracleProbe('求籤令 隱藏血脈 probeHiddenLineage', (c) => c.session.probeHiddenLineage('a', 'b'), (c) => c.session.isHiddenLineageProbed('a', 'b')),
++    oracleProbe('求籤令 單維細查 probeStat', (c) => c.session.probeStat('a', 'str'), (c) => c.session.isStatProbed('a', 'str')),
++    {
++        name: '試用券招募 hireTrialMercenary',
++        arrange: (c) => { full(c); },
++        act: (c) => c.session.hireTrialMercenary('merc-9', gen('gen-9')),
++        cost: (c) => count(c, inv.ITEM_TRIAL_TICKET),
++        effect: (c) => c.session.mercenaries.mercenaries.map((m) => m.uid),
++    },
++    {
++        name: '轉職令 changeJob',
++        roster: [gen('liu', { age: 20, primaryClass: 'Warrior' })],
++        arrange: (c) => give(c, inv.ITEM_JOB_CHANGE_ORDER, 2),
++        act: (c) => c.session.changeJob('liu', 'Scholar'),
++        cost: (c) => count(c, inv.ITEM_JOB_CHANGE_ORDER),
++        effect: (c) => general(c, 'liu').subClass ?? null,
++    },
++    {
++        name: '名將傳道令 performLegendaryMentoringFor（傳承）',
++        arrange: async (c) => {
++            await give(c, def.ITEM_LEGENDARY_MENTORING_TICKET, 2);
++            nurturePorts.get(c.session).state = { sessions: [{ sessionId: 's1', childId: 'kid', status: 'active', round: 3, mentoringModeLog: [] }], admission: { season: 0, used: 0 } };
++        },
++        act: (c) => c.session.performLegendaryMentoringFor('gen-a', 'kid', 'SKILL_A'),
++        cost: (c) => count(c, def.ITEM_LEGENDARY_MENTORING_TICKET),
++        effect: (c) => nurturePorts.get(c.session).state?.sessions[0].mentoringModeLog?.length ?? 0,
++    },
++    {
++        name: '補元散 usePillOnGeneral（精力）',
++        roster: [gen('g1', { vitality: 10 })],
++        arrange: (c) => give(c, def.ITEM_VITALITY_PILL, 3),
++        act: (c) => c.session.usePillOnGeneral('g1', 'vitalityPill'),
++        cost: (c) => count(c, def.ITEM_VITALITY_PILL),
++        effect: (c) => general(c, 'g1').vitality,
++    },
++    {
++        name: '延壽丹 useLongevityPillOnGeneral',
++        roster: [gen('g1')],
++        arrange: (c) => give(c, def.ITEM_LONGEVITY_PILL, 3),
++        act: (c) => c.session.useLongevityPillOnGeneral('g1'),
++        cost: (c) => count(c, def.ITEM_LONGEVITY_PILL),
++        effect: (c) => general(c, 'g1').maxLifespan,
++    },
++    {
++        name: '外交拜帖錦囊 sendRivalGiftWithLetter',
++        arrange: async (c) => { await give(c, def.ITEM_DIPLOMACY_LETTER, 2); c.gold.grantGold(100000); },
++        act: (c) => c.session.sendRivalGiftWithLetter((s(c)._rivals.nations[0] as { id: string }).id, { gold: c.gold.gold(), spend: (n) => { c.gold.spendGold(n); } }),
++        cost: (c) => `${count(c, def.ITEM_DIPLOMACY_LETTER)}/${c.gold.gold()}` as never,
++        effect: (c) => s(c)._rivals,
++    },
++    {
++        name: '許願加速卡 WishAltarController.tapSlot（大廳：有變動才 save）',
++        arrange: async (c) => { await arrangeWish(c); await give(c, def.ITEM_WISH_SPEED_CARD, 3); },
++        act: (c) => { if (wishAltar(c, NOW).tapSlot(0)) void c.session.save(); },
++        cost: (c) => count(c, def.ITEM_WISH_SPEED_CARD),
++        effect: (c) => c.session.wishPool.activeWishes,
++    },
++    {
++        name: '許願領取 WishAltarController.claim（大廳：有變動才 save）',
++        arrange: arrangeWish,
++        act: (c) => { if (wishAltar(c, NOW + 72 * 3600_000).claim()) void c.session.save(); },
++        cost: (c) => c.session.wishPool.activeWishes.length,
++        effect: (c) => count(c, def.ITEM_VITALITY_PILL),
++    },
++    {
++        name: '背包刷新券 bagHostOf.useItem＋onUsed',
++        arrange: (c) => give(c, def.ITEM_REFRESH, 2),
++        act: (c) => {
++            const host = bagHostOf({ session: () => c.session, refresh: () => undefined, now: () => NOW } as never);
++            if (host.useItem(def.ITEM_REFRESH, NOW + (10 - count(c, def.ITEM_REFRESH)) * 1000).ok) host.onUsed!();
++        },
++        cost: (c) => count(c, def.ITEM_REFRESH),
++        effect: (c) => s(c)._femaleSystem,
++    },
++    {
++        name: '市井奇遇 出資重鑄（黃金＋木材） resolveCityEncounter',
++        roster: [gen('lead')],
++        arrange: async (c) => {
++            await give(c, def.ITEM_WOOD, 80);
++            c.gold.grantGold(500);
++            s(c)._seasonChronicle = { ...s(c)._seasonChronicle, season: c.session.gameTime.totalSeasonsElapsed, encounterId: 'BLACKSMITH', encounterChoice: null };
++        },
++        act: (c) => c.session.resolveCityEncounter(0, c.gold),
++        cost: (c) => `${c.gold.gold()}/${count(c, def.ITEM_WOOD)}` as never,
++        effect: (c) => general(c, 'lead').str,
++    },
++    {
++        name: '極限挑戰令 startExtremeTask（免費次數用完）',
++        arrange: async (c) => {
++            await give(c, ITEM_EXTREME_CHALLENGE_ORDER, 2);
++            for (let i = 0; i < 20 && c.session.extremeTaskStatus(NOW).freeLeft > 0; i++) await c.session.startExtremeTask(NOW);
++        },
++        act: (c) => c.session.startExtremeTask(NOW),
++        cost: (c) => count(c, ITEM_EXTREME_CHALLENGE_ORDER),
++        effect: (c) => s(c)._extremeTask,
++    },
++    {
++        name: '極限任務領獎 LobbyScene._claimExtremeRewards',
++        arrange: (c) => {
++            full(c);
++            s(c)._extremeTask = { ...s(c)._extremeTask, rewards: [{ kind: 'item', itemId: inv.ITEM_JOB_CHANGE_ORDER, count: 1 }, { kind: 'grain', amount: 10 }, { kind: 'gold', amount: 100 }] };
++            s(c)._military = { ...s(c)._military, food: 0 };
++        },
++        act: (c) => lobby(c, {})._claimExtremeRewards(),
++        cost: (c) => s(c)._extremeTask.rewards.length,
++        effect: (c) => [count(c, inv.ITEM_JOB_CHANGE_ORDER), c.session.military.food, c.gold.gold()],
++    },
++    {
++        name: '欠薪賑濟 giftPayrollRelief（庫房成品）',
++        roster: [gen('debtor', { generalRank: 1 })],
++        arrange: async (c) => {
++            const res = await full(c).api.cmd('item.grant', { itemId: reliefItem, qty: 2, source: 'REWARD' });
++            if (res.ok === false) throw new Error(JSON.stringify(res));
++            if (!DEFAULT_LIFE_GOODS.get(RELIEF_GOOD)) throw new Error('no good');
++            s(c)._salaryLedger = { arrears: { debtor: 2 }, lastSettledSeason: 0, warned: [] };
++        },
++        act: async (c) => {
++            // 欠薪帳由 salaryLedger 進存檔；若沒進，重開後本列會先在「備料重開後要一樣」擋下
++            await c.session.giftPayrollRelief('debtor', RELIEF_GOOD);
++        },
++        cost: (c) => count(c, reliefItem),
++        effect: (c) => [s(c)._tallyLoyalty.debtor?.loyalty ?? null, c.session.payrollGiftLog],
++    },
++    {
++        name: '領地升級（黃金＋糧） territoryUpgradeOf',
++        arrange: (c) => { full(c); c.gold.grantGold(1_000_000); s(c)._military = { ...s(c)._military, food: 1_000_000 }; },
++        act: (c) => { territoryUpgradeOf(c.session, c.gold.spendGold); },
++        cost: (c) => `${c.gold.gold()}/${c.session.military.food}` as never,
++        effect: (c) => c.session.pendingTerritoryLevel,
++    },
++    {
++        name: '戰法習得（TP） learnTactic',
++        roster: [gen('kid', { int: 90 })],
++        arrange: (c) => {
++            full(c);
++            nurturePorts.get(c.session).state = { sessions: [{ sessionId: 's1', childId: 'kid', status: 'completed', tp: 60, mentors: [{ id: 'm1', inspire: { events: [{ eventId: 'e-TAC_A', tacticId: 'TAC_A' }], friendshipBonusByStar: [0] } }], inspiredKeys: ['m1:e-TAC_A'] }], admission: { season: 0, used: 0 } };
++        },
++        act: (c) => c.session.learnTactic('kid', 'TAC_A'),
++        cost: (c) => nurturePorts.get(c.session).state?.sessions[0].tp,
++        effect: (c) => general(c, 'kid').learnedTactics,
++    },
++    {
++        name: '每日補貼 LobbyScene._claimDailySubsidy',
++        arrange: (c) => { full(c); s(c)._military = { ...s(c)._military, food: 0, cityTroops: 0 }; },
++        act: (c) => lobby(c, {
++            _subsidySettled: false, _openingUiReady: true, _isOpeningInProgress: () => false,
++            _reserveSubsidy: () => undefined, _flushPendingSubsidy: () => undefined,
++        })._claimDailySubsidy(),
++        cost: (c) => (c.session.dailySubsidy ? 1 : 0),
++        effect: (c) => [c.session.military.food, c.session.military.cityTroops, c.gold.gold()],
++    },
++    {
++        name: '每日靈玉（登入） recordLoginAt',
++        arrange: (c) => { full(c); },
++        act: async (c) => { full(c); c.session.recordLoginAt(NOW, c.gold.grantGold); await settle(); },
++        cost: (c) => s(c)._rewardMeta.grants.filter((g: { key: string }) => g.key.toLowerCase().includes('jade')).length,
++        effect: (c) => c.gacha.getCurrencyAmount('gems' as never),
++    },
++    {
++        name: '每日靈玉（出巡） claimOutingDailyJade',
++        arrange: (c) => { full(c); },
++        act: async (c) => { full(c); await c.session.claimOutingDailyJade(NOW); await settle(); },
++        cost: (c) => s(c)._rewardMeta.grants.length,
++        effect: (c) => c.gacha.getCurrencyAmount('gems' as never),
++    },
++    {
++        name: '出巡盲盒（黃金） claimOutingBox',
++        arrange: (c) => { full(c); },
++        act: async (c) => { full(c); await c.session.claimOutingBox('gold', 120, 'm1#season3'); await settle(); },
++        cost: (c) => (c.session.hasOutingBoxGrant('m1#season3') ? 1 : 0),
++        effect: (c) => c.gold.gold(),
++    },
++    {
++        name: '出巡盲盒（糧草） claimOutingBox',
++        arrange: (c) => { full(c); s(c)._military = { ...s(c)._military, food: 0 }; },
++        act: async (c) => { full(c); await c.session.claimOutingBox('grain', grainAmount(), 'm2#season3'); await settle(); },
++        cost: (c) => (s(c)._rewardMeta.grants.some((g: { key: string }) => g.key === outingBoxGrantKey('m2#season3')) ? 1 : 0),
++        effect: (c) => c.session.military.food,
++    },
++    {
++        name: '首年目標領獎 Year1GoalsController.settle',
++        arrange: (c) => {
++            full(c);
++            s(c)._year1Goals = { ...s(c)._year1Goals, completed: [c.session.year1GoalTable.goals[0].id], claimed: [] };
++        },
++        act: async (c) => { await y1Goals(c).settle(); await settle(); },
++        // 擋重領的是發放紀錄（grantKey）；claimed 清單晚一筆無妨，重跑會回放不再給
++        cost: (c) => c.session.rewardAuthority().meta().grants.length,
++        effect: (c) => [c.session.silverLedger.silverBalance(), count(c, 'item-weather-wind')],
++    },
++    {
++        name: '錦標賽賽季獎 TournamentPanelController.claim（大廳：有變動才 save）',
++        arrange: (c) => {
++            full(c);
++            s(c)._tournament = { ...createTournamentState(NOW), seasonIndex: 2, history: [{ seasonIndex: 1, finalPoints: 0, finalTier: 'BRONZE', snapshotId: 'snap', rewardClaimed: false }] };
++        },
++        act: (c) => {
++            const panel = new TournamentPanelController({
++                now: () => NOW,
++                claimRewards: (t: number) => c.session.claimTournamentRewards(t, c.gold.grantGold),
++            } as never);
++            if (panel.claim()) void c.session.save();
++        },
++        cost: (c) => c.session.pendingTournamentRewards(NOW).length,
++        effect: (c) => c.gold.gold(),
++    },
++    {
++        name: '戰令一鍵領取 claimAllSeasonPass',
++        arrange: (c) => { full(c); for (let i = 0; i < 10; i++) s(c)._seasonPass = mockSeasonPassLevelUp(s(c)._seasonPass); },
++        act: (c) => c.session.claimAllSeasonPass(),
++        cost: (c) => c.session.seasonPass.claimedFree.length,
++        effect: (c) => c.session.inventory,
++    },
++    {
++        name: '宗祠供奉 claimShrineOffering',
++        arrange: (c) => { full(c); s(c)._clanPrestige = 1_000_000; },
++        act: (c) => c.session.claimShrineOffering(NOW),
++        cost: (c) => (c.session.canClaimShrineOffering(NOW) ? 0 : 1),
++        effect: (c) => count(c, def.ITEM_VITALITY_PILL),
++    },
++    {
++        name: '生活心願領取 claimLifeWish',
++        arrange: (c) => {
++            full(c);
++            const wish = lifeWishOf() as unknown as { targetId: string; targetValue: number };
++            FriendshipService.getInstance().addPair(WISH_GENERAL, wish.targetId, wish.targetValue, 'test');
++            s(c)._military = { ...s(c)._military, food: 0 };
++        },
++        act: (c) => c.session.claimLifeWish(WISH_GENERAL, { stats: WISH_STATS, friendIds: WISH_FRIENDS }, c.gold.grantGold),
++        cost: (c) => (isLifeWishClaimed(c.session.lifeWishClaimed, WISH_GENERAL) ? 1 : 0),
++        effect: (c) => [c.session.military.food, c.gold.gold()],
++    },
++    {
++        name: '復仇取回 LobbyScene._claimRevenge',
++        arrange: (c) => {
++            full(c);
++            s(c)._playerLogs = [{ type: 'RESOURCE_LOW', at: 1, resource: '糧草', amount: 1000 }];
++            s(c)._military = { ...s(c)._military, food: 0 };
++        },
++        act: (c) => lobby(c, { _dailyReport: { withoutRevenge: () => null }, _showToast: () => undefined })._claimRevenge(),
++        cost: (c) => c.session.playerLogs.filter((l) => l.type === 'RESOURCE_LOW').length,
++        effect: (c) => c.session.military.food,
++    },
++    {
++        name: '民間尋訪（冷卻） performDungeonRescue',
++        arrange: (c) => { full(c); },
++        act: (c) => c.session.performDungeonRescue(NOW),
++        cost: (c) => (s(c)._femaleSystem.rescueRefreshedAtMs === null ? 0 : 1),
++        effect: (c) => c.session.roster.length,
++    },
++    {
++        name: '軍令狀 spendQuickResolveUse（免費次數用完）',
++        arrange: async (c) => {
++            await give(c, 'ITEM_QUICK_RESOLVE_WRIT', 3);
++            s(c)._clearedStageIds = [QR_STAGE];
++            s(c)._quickResolve = { ...s(c)._quickResolve, daily: { day: loginDayOf(NOW), used: 3 } };
++        },
++        act: (c) => c.session.spendQuickResolveUse({ id: QR_STAGE } as never, NOW),
++        cost: (c) => count(c, 'ITEM_QUICK_RESOLVE_WRIT'),
++        effect: (c) => c.session.quickResolveUsedToday(NOW),
++    },
++    {
++        name: '名酒宴飲 holdWineBanquet',
++        roster: [gen('host'), gen('guest')],
++        arrange: async (c) => { await give(c, def.ITEM_WINE_DUKANG, 3); s(c)._leadGeneralId = 'host'; },
++        act: (c) => c.session.holdWineBanquet('DUKANG_WINE' as never, 'host', 'guest'),
++        cost: (c) => count(c, def.ITEM_WINE_DUKANG),
++        effect: (c) => FriendshipService.getInstance().getPair('host', 'guest'),
++    },
++    {
++        name: '玩家上架扣庫房成品 listPlayerGoods',
++        arrange: async (c) => {
++            const res = await full(c).api.cmd('item.grant', { itemId: reliefItem, qty: 5, source: 'REWARD' });
++            if (res.ok === false) throw new Error(JSON.stringify(res));
++        },
++        act: (c) => c.session.listPlayerGoods(RELIEF_GOOD, 1, DEFAULT_LIFE_GOODS.get(RELIEF_GOOD)!.basePrice),
++        cost: (c) => count(c, reliefItem),
++        effect: (c) => c.session.createSnapshot().marketListings?.length ?? 0,
++    },
++    {
++        name: '結義（結義點數） bondMercenaryToRoster',
++        arrange: async (c) => {
++            full(c);
++            await c.session.hireTrialMercenary('merc-1', gen('gen-9', { rarityTier: 'rare' }));
++            s(c)._mercenaries = { ...s(c)._mercenaries, mercenaries: s(c)._mercenaries.mercenaries.map((m: object) => ({ ...m, status: 'Trial', affection: 60, daysLeft: 0 })) };
++            s(c)._bondPoints = 9999;
++        },
++        act: (c) => c.session.bondMercenaryToRoster('merc-1', gen('gen-9', { rarityTier: 'rare' }), false),
++        cost: (c) => s(c)._bondPoints,
++        effect: (c) => [c.session.roster.map((g) => g.id), c.session.mercenaries.mercenaries.map((m) => m.status)],
++    },
++];
++
++function grainAmount(): number {
++    const bundle = rewardConfig().bundles.find((b) => b.id.startsWith('BUNDLE_OUTING_BOX_GRAIN'));
++    return (bundle!.effects[0] as unknown as { amount: number }).amount;
++}
++
++export function createCostCrashItemSuite(): TestSuite {
++    const suite = new TestSuite('CostCrashItem 扣款中斷');
++    for (const row of ITEM_ROWS) {
++        suite.test(row.name, () => withFreshSingletons(async () => {
++            const load = GameSession.prototype.load;
++            GameSession.prototype.load = function (this: GameSession) { wire(this); return load.call(this); };
++            try {
++                await crashTest(row);
++            } finally {
++                GameSession.prototype.load = load;
++            }
++        }));
++    }
++    return suite;
++}
+diff --git a/tests/CostCrashLord.test.ts b/tests/CostCrashLord.test.ts
+new file mode 100644
+index 000000000..752347385
+--- /dev/null
++++ b/tests/CostCrashLord.test.ts
+@@ -0,0 +1,28 @@
++/** 扣款中斷表：諸侯來訪選項（黃金＋糧草＋邦交）。 */
++import { TestSuite } from './TestRunner';
++import { costSuite, CostRow } from './CostCrashRig';
++import { applyPlayerDeltaHeld, applyNationDeltaToWorld } from '../assets/scripts/ui/core/LordInteractionResources';
++
++export const LORD_ROWS: CostRow[] = [
++    {
++        name: '金：諸侯來訪花黃金換糧草與邦交',
++        arrange: (c) => { c.gold.grantGold(1000); },
++        act: (c) => {
++            // 黃金走指令佇列，晚一步才扣；邦交寫回緊接著就存檔
++            applyPlayerDeltaHeld({ gold: -100, food: 50 }, {
++                goldOwned: () => c.gold.gold(),
++                grantGold: (n) => Promise.resolve().then(() => c.gold.grantGold(n)),
++                spendGold: (n) => Promise.resolve().then(() => c.gold.spendGold(n)),
++                adjustFood: (d) => { c.session.adjustFood(d); },
++            }, () => c.session.holdActionSaves());
++            const world = c.session.rivals;
++            void c.session.setRivals(applyNationDeltaToWorld(world, world.nations[0].id, 'relation', 5));
++        },
++        cost: (c) => c.gold.gold(),
++        effect: (c) => [c.session.military.food, c.session.rivals.nations[0]?.relation],
++    },
++];
++
++export function createCostCrashLordSuite(): TestSuite {
++    return costSuite('CostCrashLord 扣款中斷（諸侯來訪）', LORD_ROWS);
++}
+diff --git a/tests/CostCrashRig.ts b/tests/CostCrashRig.ts
+new file mode 100644
+index 000000000..5c223c00c
+--- /dev/null
++++ b/tests/CostCrashRig.ts
+@@ -0,0 +1,162 @@
++/**
++ * CostCrashRig — 「任一個寫檔點被關掉」的表格架子。
++ * 一種扣款寫一列 CostRow；架子記下每次寫檔後磁碟的樣子，逐點重開比對，再重做一次。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { LocalGachaService } from '../assets/scripts/core/services/LocalGachaService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { coalesceSave } from '../assets/scripts/core/systems/CoalesceSave';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++export const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
++export const readData = (name: string): any => JSON.parse(fs.readFileSync(`assets/resources/data/${name}.json`, 'utf8'));
++
++/** 每次寫檔完就拍一張整個儲存的照片（一次 setIfMatches 在 IndexedDB 是同一筆交易） */
++class RecordingAdapter extends MemoryStorageAdapter {
++    readonly images: [string, unknown][][] = [];
++    private readonly _keys = new Set<string>();
++    private _inBatch = false;
++    recording = false;
++
++    async set<T>(key: string, value: T): Promise<void> {
++        this._keys.add(key);
++        await super.set(key, value);
++        if (!this._inBatch) await this._shoot();
++    }
++
++    async setIfMatches(...args: any[]): Promise<boolean> {
++        this._inBatch = true;
++        let ok = false;
++        try { ok = await (MemoryStorageAdapter.prototype as any).setIfMatches.apply(this, args); } finally { this._inBatch = false; }
++        if (ok) await this._shoot();
++        return ok;
++    }
++
++    async image(): Promise<[string, unknown][]> {
++        const out: [string, unknown][] = [];
++        for (const key of this._keys) {
++            const value = await this.get(key);
++            if (value !== null) out.push([key, value]);
++        }
++        return out;
++    }
++
++    async restore(image: [string, unknown][]): Promise<void> {
++        for (const [key, value] of image) { this._keys.add(key); await super.set(key, value); }
++    }
++
++    private async _shoot(): Promise<void> {
++        if (this.recording) this.images.push(await this.image());
++    }
++}
++
++export interface CostCtx {
++    session: GameSession;
++    /** 大廳同款錢包：扣款寫回後併寫存檔 */
++    gacha: LocalGachaService;
++    gold: { gold: () => number; spendGold: (n: number) => boolean; grantGold: (n: number) => void };
++    adapter: RecordingAdapter;
++}
++
++export async function openGame(image: [string, unknown][] | null, roster: GeneralConfig[] = []): Promise<CostCtx> {
++    const adapter = new RecordingAdapter();
++    if (image) await adapter.restore(image);
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore(image ? [] : roster));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(false);
++    session.configureFamily(readData('family-config'));
++    if (image) await session.load();
++    session.setAutoSave(true);
++    const save = coalesceSave(() => { void session.save(); });
++    const gacha = new LocalGachaService({
++        readPity: () => session.gachaPityBook,
++        writePity: (book) => { session.setGachaPityBook(book); save(); },
++        readWallet: () => session.gachaWalletSave,
++        writeWallet: (wallet) => { session.setGachaWalletSave(wallet); save(); },
++        revision: () => session.gachaRevision,
++    });
++    const gold = {
++        gold: () => gacha.getCurrencyAmount('gold'),
++        spendGold: (n: number) => gacha.spendCurrency('gold', n),
++        grantGold: (n: number) => { gacha.grantCurrency('gold', n); },
++    };
++    return { session, gacha, gold, adapter };
++}
++
++export interface CostRow {
++    name: string;
++    roster?: GeneralConfig[];
++    /** 備料：錢、道具、前置狀態 */
++    arrange(ctx: CostCtx): unknown;
++    /** 玩家按下去那一下（走真正的入口） */
++    act(ctx: CostCtx): unknown;
++    /** 付出的那一邊（銀兩、金、券…） */
++    cost(ctx: CostCtx): number;
++    /** 拿到的那一邊（任何可比對的值） */
++    effect(ctx: CostCtx): unknown;
++}
++
++const look = (row: CostRow, ctx: CostCtx) => JSON.stringify({ cost: row.cost(ctx), effect: row.effect(ctx) });
++
++/** 回傳寫檔次數；有半套或重做多扣／多拿就丟錯 */
++export async function crashTest(row: CostRow): Promise<number> {
++    const first = await openGame(null, row.roster ?? []);
++    await row.arrange(first);
++    await first.session.save();
++    await tick();
++    const base = await first.adapter.image();
++    const before = await openGame(base);
++    const was = look(row, before);
++    const run = await openGame(base);
++    assert.equals(was, look(row, run), `${row.name}：備料重開後要一樣`);
++    run.adapter.recording = true;
++    await row.act(run);
++    await tick(); await tick();
++    const done = look(row, run);
++    assert.isTrue(done !== was, `${row.name}：動作沒生效（備料不足？）${done}`);
++    assert.isTrue(run.adapter.images.length > 0, `${row.name}：沒有寫檔`);
++    const points = [base, ...run.adapter.images];
++    for (let n = 0; n < points.length; n++) {
++        const again = await openGame(points[n]);
++        const seen = look(row, again);
++        assert.isTrue(seen === was || seen === done, `${row.name}：第 ${n} 個寫檔點半套 ${seen}（前 ${was}／後 ${done}）`);
++        // 重做一次：沒做過的要做得出一樣的結果；做過的再按一次，扣款和拿到的要一起動或都不動
++        await row.act(again);
++        await tick(); await tick();
++        const redo = look(row, again);
++        if (seen === was) {
++            assert.equals(done, redo, `${row.name}：第 ${n} 點重做結果不同`);
++        } else {
++            const [a, b] = [JSON.parse(seen), JSON.parse(redo)];
++            assert.equals(a.cost === b.cost, JSON.stringify(a.effect) === JSON.stringify(b.effect), `${row.name}：第 ${n} 點重做只動一邊 ${seen} → ${redo}`);
++        }
++    }
++    assert.equals(done, look(row, await openGame(points[points.length - 1])), `${row.name}：最後一筆要是完成版`);
++    return run.adapter.images.length;
++}
++
++/** 有些列要把全域單例指到測試局：每列給全新的，跑完放回原本的，不污染後面的測試 */
++export async function withFreshSingletons(run: () => Promise<unknown>): Promise<void> {
++    const loader = ServiceLoader as unknown as { instance: unknown };
++    const friends = FriendshipService as unknown as { _instance: unknown };
++    const kept = [loader.instance, friends._instance];
++    loader.instance = null;
++    friends._instance = null;
++    try {
++        await run();
++    } finally {
++        [loader.instance, friends._instance] = kept;
++    }
++}
++
++export function costSuite(title: string, rows: CostRow[]): TestSuite {
++    const suite = new TestSuite(title);
++    for (const row of rows) suite.test(row.name, async () => { await withFreshSingletons(() => crashTest(row)); });
++    return suite;
++}
+diff --git a/tests/CostCrashSilver.test.ts b/tests/CostCrashSilver.test.ts
+new file mode 100644
+index 000000000..3a61f5950
+--- /dev/null
++++ b/tests/CostCrashSilver.test.ts
+@@ -0,0 +1,345 @@
++/** 扣款中斷表：銀兩（花和賺）。一種入口一列，走真正的入口。 */
++import { TestSuite } from './TestRunner';
++import { costSuite, CostRow, CostCtx, readData } from './CostCrashRig';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { normalizeItemConfig } from '../assets/scripts/shared/item/ItemConfig';
++import { itemCount } from '../assets/scripts/core/systems/PlayerInventory';
++import { GroceryShopController } from '../assets/scripts/core/economy/GroceryShopController';
++import { parseGroceryShopConfig } from '../assets/scripts/core/economy/GroceryShopModel';
++import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
++import { parseSeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
++import { KaimengPopupController } from '../assets/scripts/ui/core/KaimengFlowController';
++import { replyToLetter, LifeLetterReplies } from '../assets/scripts/ui/life/LifeChatModel';
++import { runLifeMarketSlot } from '../assets/scripts/ui/life/LifeMarketRunner';
++import { claimShopReward } from '../assets/scripts/ui/life/LifeShopGameSettle';
++import { claimStreetFirstVisitReward } from '../assets/scripts/ui/life/StreetEntry';
++import { claimYearEndRewards, yearEndGrantKey } from '../assets/scripts/core/systems/YearEndCeremonyReward';
++import { claimYear1GoalReward, year1GoalGrantKey } from '../assets/scripts/core/systems/Year1GoalsReward';
++import { grantPlayerOriginGift } from '../assets/scripts/ui/core/PlayerOriginOpening';
++import { LifeStreetEncounter } from '../assets/scripts/ui/life/cocos/LifeStreetEncounter';
++import { realBundle } from './mission/missionTestKit';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const bundles = new WeakMap<CostCtx, ReturnType<typeof createLocalApi>>();
++
++/** 同 ServiceLoader 的接法：錢包（銀兩走家族帳本）、物品、獎勵 */
++function wire(c: CostCtx): ReturnType<typeof createLocalApi> {
++    let b = bundles.get(c);
++    if (b) return b;
++    const service = (c.session as any)._save as PlayerSaveService;
++    b = createLocalApi(service, { now: () => 1_000 });
++    // 存檔出口同正式版：ApiSaveGateway → save.* 命令
++    c.session.setSaveService(new ApiSaveGateway(b.api, service));
++    b.setMarketHost(c.session.marketHost);
++    const gachaWallet = {
++        balance: (cur: string) => c.gacha.getCurrencyAmount(cur as any),
++        spend: (cur: string, n: number) => c.gacha.spendCurrency(cur as any, n),
++        credit: (cur: string, n: number) => { c.gacha.grantCurrency(cur as any, n); },
++        snapshot: () => ({ gold: c.gacha.getCurrencyAmount('gold'), gems: c.gacha.getCurrencyAmount('gems') }),
++    };
++    b.setWallet(new SilverRoutedWallet(gachaWallet, c.session.silverLedger));
++    b.setItemConfig(normalizeItemConfig(readData('item-config')));
++    b.setItemAuthority(c.session.itemAuthority());
++    b.setRewardConfig(normalizeRewardConfig(readData('reward-config')));
++    b.setRewardAuthority(c.session.rewardAuthority());
++    b.setGrainHost({ creditMilitaryFood: (n) => c.session.creditMilitaryFood(n) });
++    c.session.setItemApi(b.api);
++    bundles.set(c, b);
++    return b;
++}
++
++const silver = (c: CostCtx): number => c.session.silverLedger.silverBalance();
++const inject = (c: CostCtx, fields: Record<string, unknown>): void => { Object.assign(c.session as any, fields); };
++const person = (id: string, extra: Record<string, unknown> = {}): GeneralConfig =>
++    ({ id, name: id, faction: 'player', hp: 100, vitality: 100, maxVitality: 100, age: 25, gender: '女', ...extra }) as unknown as GeneralConfig;
++
++const family = (c: CostCtx): void => { c.session.configureOccupancyMatrix(readData('occupancy-matrix')); };
++
++/** 模組層的 services() 指到這局（LifeMarketRunner／LifeStreetEncounter 用單例） */
++function useServices(c: CostCtx): void {
++    const s = services() as any;
++    s.initialize();
++    Object.defineProperty(s, 'session', { value: c.session, configurable: true, writable: true });
++    Object.defineProperty(s, 'localApi', { value: wire(c), configurable: true, writable: true });
++    Object.defineProperty(s, 'walletAuthority', { value: { balance: () => 0, spend: () => false, snapshot: () => ({}) }, configurable: true, writable: true });
++}
++
++function grocery(c: CostCtx): GroceryShopController {
++    const b = wire(c);
++    const w = new SilverRoutedWallet(null, c.session.silverLedger);
++    return new GroceryShopController({
++        holdActionSaves: () => c.session.holdActionSaves(),
++        cfg: parseGroceryShopConfig(readData('grocery-shop')),
++        seasonCfg: parseSeasonalPriceConfig(readData('seasonal-price-drift.provisional')),
++        wallet: { balance: (cur) => (cur === 'silver' ? w.balance(cur) : 0), spend: (cur, a) => w.spend(cur, a), credit: (cur, a) => w.credit(cur, a) },
++        season: () => c.session.gameTime.totalSeasonsElapsed,
++        getSave: () => c.session.groceryMarket,
++        setSave: (save) => c.session.setGroceryMarket(save),
++        grantItem: async (itemId, qty) => (await b.api.cmd('item.grant', { itemId, qty, source: 'SHOP' })).ok === true,
++        removeWork: (uid) => c.session.lifeWorks.removeWork(uid),
++        works: () => c.session.lifeWorks.allWorks().map((x) => ({ uid: x.uid, recipeId: x.recipeId, quality: x.quality, heirloom: x.heirloom })),
++    });
++}
++
++const GOOD = 'good_smithing';
++const GOOD_ITEM = productItemIdOf(GOOD, DEFAULT_PRODUCT_STOCK_CONFIG);
++
++async function kaimeng(c: CostCtx): Promise<void> {
++    const b = wire(c);
++    const host = { node: { active: false }, binder: null };
++    const mentor = (id: string, gender: 'male' | 'female') => ({ id, name: id, gender, friendLv: 3, shimenId: 'shimen-' + id, shimenName: id });
++    const popup = new KaimengPopupController<typeof host>({
++        mountHost: async () => host,
++        apply: () => undefined,
++        t: (k) => k,
++        child: () => ({ childId: 'kid1', displayName: 'kid', surname: '曹', givenName: '丑', age: 6, year: 1 }) as any,
++        candidates: () => [mentor('m1', 'male'), mentor('f1', 'female')],
++        roster: () => [{ id: 'm1', gender: 'male', available: true }, { id: 'f1', gender: 'female', available: true }],
++        saveSlice: c.session.lineageSlicePort,
++        silver: () => silver(c),
++        holdActionSaves: () => c.session.holdActionSaves(),
++        payFee: async (amount) => (await b.api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
++        refundFee: async (amount) => (await b.api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'KAIMENG_FEE_REFUND' })).ok,
++        persist: async () => { await c.session.save(); },
++        toast: () => undefined,
++    });
++    await popup.mount();
++    popup.open();
++    popup.cycleMentor('A', 1);
++    popup.cycleMentor('B', 1);
++    popup.chooseSide('A');
++    popup.choosePolicy('steady');
++    await popup.confirm();
++}
++
++const claimed = (c: CostCtx, key: string): boolean => JSON.stringify((c.session as any)._rewardMeta ?? {}).includes(key);
++const YEAR_END = { year: 1, playerRank: 1, surpriseAward: null } as any;
++const GOAL = { id: 'g1', reward: { bundleId: '' } } as any;
++
++function goalDef(): any {
++    const data = readData('master/year1-goals');
++    const g = (data.goals as any[]).find((x) => x.reward?.bundleId && x.reward.silver > 0);
++    return g ?? GOAL;
++}
++
++function bloodlinePendingRow(name: string, eventId: string, optionId: string, year: number): CostRow {
++    return {
++        name,
++        roster: [person('kid', { age: 8, gender: '男', str: 30, int: 30, lea: 30, pol: 30, cha: 30 })],
++        arrange: (c) => { inject(c, { _bloodlinePending: [{ childId: 'kid', eventId, year }] }); },
++        act: (c) => { c.session.resolveBloodlineEvent('kid', eventId, optionId); },
++        cost: silver,
++        effect: (c) => [c.session.bloodlineEventRecords().length, c.session.pendingBloodlineEvents().length, c.session.roster.find((g) => g.id === 'kid')?.int],
++    };
++}
++
++const spouses = (c: CostCtx): number => c.session.spouseIds().length;
++
++const commerceMission = (c: CostCtx): void => {
++    family(c);
++    c.session.bindMissionData(realBundle(), { gold: () => c.gold.gold(), spend: (n) => c.gold.spendGold(n), grant: (n) => c.gold.grantGold(n) });
++};
++
++export const SILVER_ROWS: CostRow[] = [
++    {
++        name: '銀兩：媒人說親（禮金→配偶）',
++        roster: [person('lord', { gender: '男', age: 30 })],
++        arrange: (c) => { inject(c, { _leadGeneralId: 'lord' }); },
++        act: (c) => { c.session.spouseHost.enrollMatchmaker(0); },
++        cost: silver,
++        effect: spouses,
++    },
++    {
++        name: '銀兩：胎教祈福',
++        roster: [person('mom', { pregnancySeasonsLeft: 2 })],
++        arrange: () => undefined,
++        act: (c) => { c.session.blessPrenatal('mom'); },
++        cost: silver,
++        effect: (c) => (c.session as any)._funState.prenatal.mom?.uses ?? 0,
++    },
++    bloodlinePendingRow('銀兩：血統事件扣銀選項', 'child_y4_academy_nap', 'A', 4),
++    {
++        name: '銀兩：開蒙束脩',
++        arrange: () => undefined,
++        act: (c) => kaimeng(c),
++        cost: silver,
++        effect: (c) => (c.session.lineageSlicePort.read<any>('lineage' as any) ?? (c.session as any)._lineage)?.kaimeng ?? null,
++    },
++    {
++        name: '銀兩：雜貨鋪買入',
++        arrange: () => undefined,
++        act: async (c) => { const shop = grocery(c); await shop.buy(shop.buyRows()[0].itemId, 2); },
++        cost: silver,
++        effect: (c) => [c.session.inventory, c.session.groceryMarket.log.length],
++    },
++    {
++        name: '銀兩：雜貨鋪賣作品',
++        arrange: (c) => { c.session.lifeWorks.addPracticeWork({ recipeId: 'r1', name: 'w', score: 90, generalId: 'lord', skillId: 'smithing', lv: 1, familyName: '劉', year: 1, season: 0 }); },
++        act: (c) => { grocery(c).sell('w_1'); },
++        cost: silver,
++        effect: (c) => [c.session.lifeWorks.worksCount, c.session.groceryMarket.log.length],
++    },
++    {
++        name: '銀兩：回信送點錢',
++        arrange: (c) => { inject(c, { _economy: { treasury: { gold: 0, grain: 0 }, personalGold: {} } }); },
++        act: async (c) => {
++            const bubble = { id: `b1`, speakerId: 'gen_a', text: '', otherId: null, season: null } as any;
++            // 不帶 ref 的泡泡只記在記憶體：重開後本來就能再送一次，扣款和私房錢要一起動
++            await replyToLetter(c.session, bubble, 'gift', new LifeLetterReplies(), new SilverRoutedWallet(null, c.session.silverLedger));
++        },
++        cost: silver,
++        effect: (c) => c.session.economySlice?.personalGold ?? null,
++    },
++    {
++        name: '銀兩：地點偶遇付銀換好感',
++        arrange: () => undefined,
++        act: async (c) => {
++            const api = wire(c).api;
++            await c.session.settleLifeEncounter({ sceneId: 'street', generalId: 'gen_a', reply: '', effect: { friendship: 3, silver: -30 } } as any, {
++                silverBalance: async () => silver(c),
++                payOutSilver: async (amount) => (await api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'life-encounter' })).ok === true,
++                payInSilver: async (amount) => { await api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'life-encounter' }); },
++            });
++        },
++        cost: silver,
++        effect: () => require('../assets/scripts/core/services/FriendshipService').FriendshipService.getInstance().get('gen_a'),
++    },
++    {
++        name: '銀兩：市集寄售單買進',
++        arrange: (c) => {
++            inject(c, {
++                _economy: { treasury: { gold: 0, grain: 0 }, personalGold: {} },
++                _marketListings: [{ id: 'npc:1', sellerId: 'gen_x', itemId: GOOD_ITEM, count: 2, unitPriceGold: 30, buyerId: null, createdSeason: 0, settledAt: null }],
++            });
++        },
++        act: async (c) => { wire(c); await c.session.buyMarketListing('npc:1'); },
++        cost: silver,
++        effect: (c) => [itemCount(c.session.inventory, GOOD_ITEM), c.session.marketListings.map((l) => l.settledAt)],
++    },
++    {
++        name: '銀兩：市場時段寄售成交入帳',
++        roster: [person('gen_a', { gender: '男', personality: { type: 'Brave' } }), person('gen_b', { gender: '男' }), person('gen_c', { gender: '男' }), person('gen_d', { gender: '男' })],
++        arrange: (c) => {
++            inject(c, {
++                _economy: { treasury: { gold: 0, grain: 9999 }, personalGold: { gen_a: 1000, gen_b: 1000, gen_c: 1000, gen_d: 1000 } },
++                _marketListings: [1, 2, 3, 4, 5].map((i) => ({ id: `player:0:${i}`, sellerId: PLAYER_SELLER_ID, itemId: GOOD_ITEM, count: 1, unitPriceGold: 5, buyerId: null, createdSeason: 0, settledAt: null })),
++            });
++        },
++        act: (c) => {
++            useServices(c);
++            const actors = ['gen_a', 'gen_b', 'gen_c', 'gen_d'].map((realId) => ({ realId, sceneId: 'mkt_street' }));
++            for (let slotSeq = 1; slotSeq <= 6; slotSeq++) {
++                const before = silver(c);
++                runLifeMarketSlot({ season: 0, slotSeq, actors });
++                if (silver(c) !== before) break;
++            }
++        },
++        cost: silver,
++        effect: (c) => c.session.marketListings.filter((l) => l.settledAt !== null).length,
++    },
++    {
++        name: '銀兩：季末 NPC 買走寄售（補跑季末步驟）',
++        arrange: async (c) => {
++            family(c);
++            await c.session.advanceSeason();
++            inject(c, {
++                _economy: { treasury: { gold: 0, grain: 9999 }, personalGold: {} },
++                _marketListings: [{ id: 'player:0:1', sellerId: PLAYER_SELLER_ID, itemId: GOOD_ITEM, count: 1, unitPriceGold: 5, buyerId: null, createdSeason: 0, settledAt: null }],
++            });
++        },
++        act: async (c) => {
++            family(c);
++            await c.session.settleMissedSeasonEnd(wire(c).api, parseSeasonPayrollConfig(readData('season-payroll.provisional')));
++        },
++        cost: silver,
++        effect: (c) => c.session.marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null).length,
++    },
++    {
++        name: '銀兩：換季乳母費＋家族俸祿',
++        roster: [person('mom', { nursingMethod: 'wetNurse' }), person('kid', { age: 1, gender: '男', motherId: 'mom' })],
++        arrange: () => undefined,
++        act: async (c) => { family(c); c.session.setRandomSource(() => 0.99); await c.session.advanceSeason(1000); },
++        cost: silver,
++        effect: (c) => c.session.gameTime.totalSeasonsElapsed,
++    },
++    {
++        name: '銀兩：任務牆商業任務換季結算入帳',
++        roster: [person('g1', { gender: '男', str: 85, int: 90, lea: 85, pol: 90, cha: 90, luk: 90 }), person('g2', { gender: '男', str: 85, int: 90, lea: 85, pol: 90, cha: 90, luk: 90 })],
++        arrange: async (c) => {
++            commerceMission(c);
++            const service = c.session.missionService!;
++            const board = service.getBoard();
++            if (!board.ok) throw new Error('board');
++            const m = board.value.missions.find((x) => x.status === 'OPEN' && x.defId.startsWith('DOM_COMMERCE'));
++            if (!m) throw new Error('沒有商業任務');
++            const r = await service.dispatch({ requestId: 'rq-1', missionId: m.id, generalIds: 'delegate' });
++            if (r.ok === false) throw new Error(r.text);
++        },
++        act: async (c) => { commerceMission(c); c.session.setRandomSource(() => 0.99); await c.session.advanceSeason(1000); },
++        cost: silver,
++        effect: (c) => c.session.gameTime.totalSeasonsElapsed,
++    },
++    {
++        name: '銀兩：年終賞賜入帳',
++        arrange: () => undefined,
++        act: async (c) => { await claimYearEndRewards(wire(c).api, YEAR_END); },
++        cost: silver,
++        effect: (c) => claimed(c, yearEndGrantKey(1, 'rank')),
++    },
++    {
++        name: '銀兩：首年目標獎勵入帳',
++        arrange: () => undefined,
++        act: async (c) => { await claimYear1GoalReward(wire(c).api, goalDef()); },
++        cost: silver,
++        effect: (c) => claimed(c, year1GoalGrantKey(goalDef().id, 'reward')),
++    },
++    {
++        name: '銀兩：大街首訪獎勵入帳',
++        arrange: () => undefined,
++        act: async (c) => { await claimStreetFirstVisitReward(wire(c).api); },
++        cost: silver,
++        effect: (c) => claimed(c, 'first_visit') || claimed(c, 'street'),
++    },
++    {
++        name: '銀兩：店面小遊戲獎勵入帳',
++        arrange: () => undefined,
++        act: async (c) => {
++            const bundle = (readData('reward-config').bundles as any[]).find((x) => x.sources?.includes('life_shop_game') && JSON.stringify(x.effects).includes('"silver"'));
++            await claimShopReward(wire(c).api, bundle.bundleId ?? bundle.id, 'life_shop:test:1', 'test');
++        },
++        cost: silver,
++        effect: (c) => claimed(c, 'life_shop:test:1'),
++    },
++    {
++        name: '銀兩：街頭小委託謝禮（finish）',
++        arrange: (c) => { c.session.setStreetEncounterState({ ...c.session.streetEncounterState, minorActive: ['probe_minor'], minorUsed: 1 }); },
++        act: async (c) => {
++            // 人不在場上就沒有提示卡可按
++            if (!c.session.streetEncounterState.minorActive.includes('probe_minor')) return;
++            useServices(c);
++            const enc = new LifeStreetEncounter({ parent: { isValid: false }, tr: (_k: string, f: string) => f, t: (k: string) => k, size: () => ({ w: 1, h: 1 }) } as any) as any;
++            await enc.finish({ id: 'probe_minor', reward: { silver: 25 }, lines: {}, task: {} });
++        },
++        cost: silver,
++        effect: (c) => c.session.streetEncounterState.minorActive,
++    },
++    {
++        name: '銀兩：開局出身禮物（銀兩＋道具）',
++        arrange: () => undefined,
++        // 正式流程：onNewGame 發禮物，接著 onStarted 存檔
++        act: async (c) => { useServices(c); await grantPlayerOriginGift('merchant', wire(c).api); await c.session.save(); },
++        cost: silver,
++        effect: (c) => [itemCount(c.session.inventory, 'ITEM_WOOD' as any), itemCount(c.session.inventory, 'ITEM_STONE' as any)],
++    },
++];
++
++export function createCostCrashSilverSuite(): TestSuite {
++    return costSuite('CostCrashSilver 扣款中斷（銀兩）', SILVER_ROWS);
++}

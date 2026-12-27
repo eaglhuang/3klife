@@ -1,0 +1,32 @@
+diff --git a/assets/scripts/ui/core/PlayerOriginOpening.ts b/assets/scripts/ui/core/PlayerOriginOpening.ts
+index 8d4bd8ce8..6c3c0437d 100644
+--- a/assets/scripts/ui/core/PlayerOriginOpening.ts
++++ b/assets/scripts/ui/core/PlayerOriginOpening.ts
+@@ -8,6 +8,7 @@
+  *
+  * Unity 對照：角色建立完成後的一次性發放，發放內容查表、發放動作集中在一處。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { Node } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { giftForPlayerOrigin } from '../../core/systems/PlayerOriginPick';
+@@ -17,11 +18,14 @@ import { PlayerOriginPanel } from './PlayerOriginPanel';
+ export async function grantPlayerOriginGift(originId: string | null, api: Pick<ReturnType<typeof services>['api'], 'cmd'> = services().api): Promise<void> {
+     const gift = giftForPlayerOrigin(originId);
+     if (!gift) return;
+-    if (gift.silver > 0) await api.cmd('wallet.earn', { currency: 'silver', amount: gift.silver, reason: 'origin-gift' });
+-    for (const item of gift.items) {
+-        await api.cmd('item.grant', { itemId: item.itemId, qty: item.count, source: 'REWARD', sourceRef: 'origin-gift' });
+-    }
+-    if (gift.grain > 0) await api.cmd('grain.grant', { amount: gift.grain, reason: 'origin-gift' });
++    // 三樣一起落盤，不會只拿到一半
++    await withSavesHeld(services().session, async () => {
++        if (gift.silver > 0) await api.cmd('wallet.earn', { currency: 'silver', amount: gift.silver, reason: 'origin-gift' });
++        for (const item of gift.items) {
++            await api.cmd('item.grant', { itemId: item.itemId, qty: item.count, source: 'REWARD', sourceRef: 'origin-gift' });
++        }
++        if (gift.grain > 0) await api.cmd('grain.grant', { amount: gift.grain, reason: 'origin-gift' });
++    });
+ }
+ 
+ /** 掛出出身面板；選定或跳過後寫入、存檔，再呼叫 done（禮物等新局開好才發）。 */

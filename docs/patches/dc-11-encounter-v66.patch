@@ -1,0 +1,16 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f46b1ef68..e1f0ea001 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9919,6 +9919,11 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 玩家選完偶遇選項後呼叫：好感進友誼服務、銀兩走呼叫端給的錢包埠（wallet.* 命令）；銀兩不夠時整件不生效。 */
+     public async settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
++        // 銀兩和好感寫在同一筆
++        return withSavesHeld(this, () => this._settleLifeEncounter(outcome, silver));
++    }
++
++    private async _settleLifeEncounter(outcome: EncounterOutcome, silver: EncounterSilverPort): Promise<EncounterSettleResult> {
+         const result = await settleEncounterOutcome(outcome, {
+             addFriendship: (generalId, delta, reason) => { FriendshipService.getInstance().add(generalId, delta, reason); },
+             ...silver,

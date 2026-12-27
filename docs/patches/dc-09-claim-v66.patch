@@ -1,0 +1,100 @@
+diff --git a/assets/scripts/core/api/localserver/RewardCommands.ts b/assets/scripts/core/api/localserver/RewardCommands.ts
+index d519f5761..942236ce9 100644
+--- a/assets/scripts/core/api/localserver/RewardCommands.ts
++++ b/assets/scripts/core/api/localserver/RewardCommands.ts
+@@ -34,6 +34,8 @@ import { MAKEUP_REF_PREFIX, MAKEUP_TRACE_PREFIX } from '../../systems/LoginMakeu
+ export interface RewardAuthority {
+     meta(): RewardMeta;
+     setMeta(meta: RewardMeta): void;
++    /** 入帳到記下發放紀錄之間壓住存檔；放行不可等待（人在指令佇列裡） */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ /** 效果套用的結果：實際入帳量、溢出、增量與事件、撤銷函式 */
+@@ -303,7 +305,17 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
+         authorityOf().setMeta({ ...meta, ...extra, v: 1, seq: meta.seq + 1, grants });
+     };
+ 
+-    adapter.register('reward.roll', async (args, ctx) => {
++    /** 銀兩、道具入帳到寫下發放紀錄要在同一筆存檔，否則中途關掉可以重領 */
++    const held = async <T>(run: () => Promise<T>): Promise<T> => {
++        const release = authorityOf().holdActionSaves?.();
++        try {
++            return await run();
++        } finally {
++            await release?.();
++        }
++    };
++
++    adapter.register('reward.roll', (args, ctx) => held(async () => {
+         rejectExtra(args, ROLL_ARGS);
+         const poolId = requireText(args.poolId, 'poolId');
+         const grantKey = requireText(args.grantKey, 'grantKey');
+@@ -342,7 +354,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
+         ];
+         // 用種子抽才附可重演產出，adapter 算成 localResultHash 供伺服器比對（PROG-2-12524）
+         return { result, delta: settled.delta, events, ...(seeded !== null ? { output: rewardRollOutput(pool, count, rolled) } : {}) };
+-    });
++    }));
+ 
+     /**
+      * 套用伺服器抽 gems 池的結果（PROG-2-12528）：項目照原本的發放流程入帳（武將入冊、重複轉換），
+@@ -391,7 +403,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
+         return { result, delta: settled.delta, events: [...settled.events, { evt: 'reward.granted', data: { grantId, kind: 'pool', refId: poolId, source, presentation: result.presentation } }] };
+     });
+ 
+-    adapter.register('reward.claim', async (args) => {
++    adapter.register('reward.claim', (args) => held(async () => {
+         rejectExtra(args, CLAIM_ARGS);
+         const bundleId = requireText(args.bundleId, 'bundleId');
+         const grantKey = requireText(args.grantKey, 'grantKey');
+@@ -420,7 +432,7 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
+             { evt: 'reward.granted', data: { grantId, kind: 'bundle', refId: bundleId, source, presentation: result.presentation } },
+         ];
+         return { result, delta: settled.delta, events };
+-    });
++    }));
+ 
+     adapter.register('reward.pools', () => {
+         const ports = getPorts();
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2ca7aafc8..f46b1ef68 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5170,6 +5170,11 @@ export class GameSession implements AcademyRecordPort {
+     public rewardAuthority(): RewardAuthority {
+         return {
+             meta: () => this._rewardMeta,
++            holdActionSaves: () => {
++                const release = this.holdActionSaves();
++                // 放行會走 save.full 指令，不能在指令裡等它（會互等）
++                return async () => { void release().catch((error) => console.warn('[GameSession] reward save failed', error)); };
++            },
+             // Claim keys are committed after the wallet/item writes saved, so save once more
+             // (not awaited: this runs inside a queued command).
+             setMeta: (meta) => {
+diff --git a/assets/scripts/shared/api/RuleVersion.ts b/assets/scripts/shared/api/RuleVersion.ts
+index aaadc2100..900998264 100644
+--- a/assets/scripts/shared/api/RuleVersion.ts
++++ b/assets/scripts/shared/api/RuleVersion.ts
+@@ -10,7 +10,7 @@
+  */
+ 
+ /** 目前客戶端建置使用的共用規則版本；只增不減 */
+-export const RULE_VER = 47;
++export const RULE_VER = 48;
+ 
+ /** 伺服器保留可重演的規則版本數（含目前版本）；與配表保留 Q-SRV-10 同建議值 */
+ export const RULE_VER_KEEP = 3;
+diff --git a/tests/fixtures/rule-ver-lock.json b/tests/fixtures/rule-ver-lock.json
+index 29efb51c5..56d247ca1 100644
+--- a/tests/fixtures/rule-ver-lock.json
++++ b/tests/fixtures/rule-ver-lock.json
+@@ -1,5 +1,5 @@
+ {
+-  "ruleVer": 47,
+-  "fingerprint": "804b0fdfcb437538caa7d5634baaaabdc0561810b3176397eaf811df51f18b4b",
++  "ruleVer": 48,
++  "fingerprint": "9cc910ed98537df91f36e42e7b7c7b4722a34970164352c11ee2a778be914904",
+   "fileCount": 193
+ }

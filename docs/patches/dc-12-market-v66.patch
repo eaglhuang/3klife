@@ -1,0 +1,16 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e1f0ea001..6c5ab6f74 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10702,6 +10702,11 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     private async _buyMarketListing(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
++        // 付款、入庫、下架寫在同一筆，否則掛單還在可以再買再扣
++        return withSavesHeld(this, () => this._settleMarketBuy(listingId));
++    }
++
++    private async _settleMarketBuy(listingId: string): Promise<{ ok: true; price: number } | { ok: false; reason: PlayerBuyRefuse | 'no-api' | 'grant-failed' }> {
+         const api = this._itemApi;
+         if (!api) return { ok: false, reason: 'no-api' };
+         const season = this._clock.state.totalSeasonsElapsed;
