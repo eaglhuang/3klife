@@ -1,0 +1,142 @@
+diff --git a/assets/scripts/core/systems/TallyRarityBonus.ts b/assets/scripts/core/systems/TallyRarityBonus.ts
+index e937b7a4e..833bf6dec 100644
+--- a/assets/scripts/core/systems/TallyRarityBonus.ts
++++ b/assets/scripts/core/systems/TallyRarityBonus.ts
+@@ -1,20 +1,21 @@
+-// @spec-source → docs/reports/tally-final-1228b.md（稀有度倍率與特長一；開關預設關）
++// @spec-source → docs/reports/tally-per-level-1228b.md（稀有度倍率與特長一；開關預設關）
+ /**
+  * TallyRarityBonus — 玩家虎符的稀有度倍率、特長一、SSR／UR 出場費（純資料，不依賴 cc）
+  * enabled=false 時所有行為與原本相同。倍率乘在攻、防、血上，疊在星級與灌注之後；敵軍原生虎符不吃。
+  */
+-import { starStatMultiplier } from './TigerTallyStar';
++import { QUALITY_STAR_CAP, starStatMultiplier } from './TigerTallyStar';
++import { TALLY_INFUSION_MAX_LEVEL, tallyInfusionStatMultiplier } from './TallyInfusionBonus';
+ 
+ export const TALLY_RARITY_BONUS = {
+     enabled: false,
+-    /** R 這一格是攻防倍率（另有下限與固定血量倍率，見下兩項） */
+-    multiplier: { R: 1.45, SR: 1.78, SSR: 2.4, UR: 2.4 } as Record<string, number>,
+-    /** R 的攻防總倍率（星級×灌注×稀有度）下限，讓 1★ 不輸普通兵 */
+-    rStatFloor: 1.89,
+-    /** R 的血量倍率固定：跟著下限反推的話，升級會讓血變少 */
+-    rHpMultiplier: 1.45,
++    /** 滿級（品質封頂星級、灌注滿）的攻防倍率；低段另由 statFloor 墊高。R 的血量倍率見 rHpMultiplier */
++    multiplier: { R: 1.27, SR: 1.5, SSR: 1.75, UR: 1.75 } as Record<string, number>,
++    /** 1★ 未灌注的攻防總倍率（星級×灌注×稀有度），往上線性升到滿級值，每升一級都變強 */
++    statFloor: { R: 1.75, SR: 2.2, SSR: 2.25, SSRP: 1.9 } as Record<string, number>,
++    /** R 的血量倍率固定 */
++    rHpMultiplier: 1.27,
+     /** 有戰鬥被動的 SSR */
+-    passiveSsrMultiplier: 1.38,
++    passiveSsrMultiplier: 1.15,
+     cavalryCharge: { perCell: 0.25, maxCells: 4 },
+     archerRangeBonus: 1,
+     /** 步、盾、槍受到的物理傷害倍率 */
+@@ -30,16 +31,21 @@ export function tallyRarityMultiplier(quality: string | undefined, hasPassive: b
+ 
+ /**
+  * 部署時實際乘上去的攻防與血量倍率。starTotal＝已套上的星級×灌注。
+- * R（含品質缺漏）：攻防總倍率＝max(starTotal×1.45, 下限)，血量固定；其他品質攻防與血同一個倍率。
++ * 攻防總倍率在「statFloor（1★ 未灌注）」與「倍率×滿級星級灌注」之間按 starTotal 線性內插，所以每升一星、每灌一層都變強。
++ * 血量不隨星級：R（含品質缺漏）用 rHpMultiplier，其他用品質倍率。
+  */
+ export function tallyRarityStats(quality: string | undefined, hasPassive: boolean, starTotal: number): { stat: number; hp: number } {
+     if (!TALLY_RARITY_BONUS.enabled) return { stat: 1, hp: 1 };
+     const k = tallyRarityMultiplier(quality, hasPassive);
+-    if (quality === 'SR' || quality === 'SSR' || quality === 'UR') return { stat: k, hp: k };
+-    return { stat: Math.max(k, TALLY_RARITY_BONUS.rStatFloor / starTotal), hp: TALLY_RARITY_BONUS.rHpMultiplier };
++    const q = quality === 'SR' ? 'SR' : quality === 'SSR' || quality === 'UR' ? 'SSR' : 'R';
++    const base = starStatMultiplier(1);
++    const cap = starStatMultiplier(QUALITY_STAR_CAP[q]) * tallyInfusionStatMultiplier(TALLY_INFUSION_MAX_LEVEL);
++    const low = TALLY_RARITY_BONUS.statFloor[quality === 'SSR' && hasPassive ? 'SSRP' : q];
++    const total = low + (starTotal - base) * (k * cap - low) / (cap - base);
++    return { stat: total / starTotal, hp: q === 'R' ? TALLY_RARITY_BONUS.rHpMultiplier : k };
+ }
+ 
+-/** 戰力評分用的品質與星級乘數：開關關著時回傳呼叫端原本的值；打開時與戰場同一來源 */
++/** 戰力評分用的品質與星級乘數：開關關著時回傳呼叫端原本的值；打開時用同一個函式（但不分有無被動、不含灌注） */
+ export function ratingTallyMods(quality: string, star: number, qualityMod: number, starMod: number): number {
+     if (!TALLY_RARITY_BONUS.enabled) return qualityMod * starMod;
+     const starTotal = starStatMultiplier(star);
+diff --git a/tests/TallyRarityBonus.test.ts b/tests/TallyRarityBonus.test.ts
+index 233bea1d3..7bd6dc911 100644
+--- a/tests/TallyRarityBonus.test.ts
++++ b/tests/TallyRarityBonus.test.ts
+@@ -3,6 +3,8 @@ import { TestSuite, assert } from './TestRunner';
+ import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
+ import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier, tallyRarityStats } from '../assets/scripts/core/systems/TallyRarityBonus';
++import { QUALITY_STAR_CAP, starStatMultiplier } from '../assets/scripts/core/systems/TigerTallyStar';
++import { TALLY_INFUSION_MAX_LEVEL, tallyInfusionStatMultiplier } from '../assets/scripts/core/systems/TallyInfusionBonus';
+ import { tallyTroopCostOf } from '../assets/scripts/core/systems/SortieDeploy';
+ import { applyTallyRarityBonus, tallyChargeMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
+ 
+@@ -27,10 +29,10 @@ export function createTallyRarityBonusSuite(): TestSuite {
+     });
+ 
+     suite.test('打開：各品質倍率、有被動的 SSR 另計、SSR／UR 同 SR 價', () => on(() => {
+-        assert.equals(1.45, tallyRarityMultiplier(undefined, false));
+-        assert.equals(1.78, tallyRarityMultiplier('SR', true));
+-        assert.equals(2.4, tallyRarityMultiplier('SSR', false));
+-        assert.equals(1.38, tallyRarityMultiplier('SSR', true));
++        assert.equals(1.27, tallyRarityMultiplier(undefined, false));
++        assert.equals(1.5, tallyRarityMultiplier('SR', true));
++        assert.equals(1.75, tallyRarityMultiplier('SSR', false));
++        assert.equals(1.15, tallyRarityMultiplier('SSR', true));
+         assert.equals(1300, tallyTroopCostOf('SSR'));
+         assert.equals(1300, tallyTroopCostOf('UR'));
+         assert.equals(1200, tallyTroopCostOf('R'));
+@@ -39,8 +41,8 @@ export function createTallyRarityBonusSuite(): TestSuite {
+     suite.test('打開：血量乘倍率，特長依兵種', () => on(() => {
+         const cav = unit(TroopType.Cavalry);
+         applyTallyRarityBonus(cav, 'R');
+-        assert.equals(145, cav.maxHp);
+-        assert.equals(145, cav.currentHp);
++        assert.equals(127, cav.maxHp);
++        assert.equals(127, cav.currentHp);
+         cav.chargeCells = 4;
+         assert.equals(2, tallyChargeMultiplierOf(cav));
+         const bow = unit(TroopType.Archer);
+@@ -53,20 +55,30 @@ export function createTallyRarityBonusSuite(): TestSuite {
+ 
+     suite.test('戰力評分：關著照舊，打開改用戰場同一組倍率', () => {
+         assert.equals(1.15 * 1.32, ratingTallyMods('SR', 4, 1.15, 1.32));
+-        on(() => assert.equals(1.78 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
++        on(() => assert.equals(tallyRarityStats('SR', false, 1.4).stat * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
+     });
+ 
+-    suite.test('打開：R 攻防總倍率有下限、血量固定，升級不會變弱', () => on(() => {
+-        let previous = 0;
+-        for (const star of [1, 1.08, 1.16, 1.2096, 1.303, 1.312, 1.612, 2.028]) {
+-            const r = tallyRarityStats('R', false, star);
+-            assert.equals(1.45, r.hp);
+-            assert.isTrue(r.stat * star >= previous - 1e-9);
+-            previous = r.stat * star;
++    suite.test('打開：每升一星、每灌一層都變強，SR 同級不輸 R', () => on(() => {
++        const total = (q: string, p: boolean, star: number, inf: number): number => {
++            const base = starStatMultiplier(star) * tallyInfusionStatMultiplier(inf);
++            return tallyRarityStats(q, p, base).stat * base;
++        };
++        for (const [q, passive] of [['R', false], ['SR', false], ['SSR', false], ['SSR', true], ['UR', false]] as const) {
++            const cap = QUALITY_STAR_CAP[q];
++            for (let star = 1; star <= cap; star += 1) for (let inf = 0; inf <= TALLY_INFUSION_MAX_LEVEL; inf += 1) {
++                if (star < cap) assert.isTrue(total(q, passive, star + 1, inf) > total(q, passive, star, inf));
++                if (inf < TALLY_INFUSION_MAX_LEVEL) assert.isTrue(total(q, passive, star, inf + 1) > total(q, passive, star, inf));
++            }
+         }
+-        assert.isTrue(Math.abs(tallyRarityStats('R', false, 1.08).stat * 1.08 - 1.89) < 1e-9);
+-        assert.equals(1.45, tallyRarityStats('R', false, 1.612).stat);
+-        assert.equals(1.78, tallyRarityStats('SR', false, 1.08).hp);
++        for (let star = 1; star <= 3; star += 1) for (let inf = 0; inf <= TALLY_INFUSION_MAX_LEVEL; inf += 1) {
++            assert.isTrue(total('SR', false, star, inf) > total('R', false, star, inf));
++        }
++        assert.isTrue(Math.abs(total('R', false, 1, 0) - 1.75) < 1e-9);
++        for (const [q, passive, full] of [['R', false, 1.27 * 1.24 * 1.3], ['SR', false, 1.5 * 1.4 * 1.3], ['SSR', false, 1.75 * 1.56 * 1.3], ['SSR', true, 1.15 * 1.56 * 1.3]] as const) {
++            assert.isTrue(Math.abs(total(q, passive, QUALITY_STAR_CAP[q], TALLY_INFUSION_MAX_LEVEL) - full) < 1e-9);
++        }
++        assert.equals(1.27, tallyRarityStats('R', false, 1.08).hp);
++        assert.equals(1.5, tallyRarityStats('SR', false, 1.08).hp);
+     }));
+ 
+     return suite;
