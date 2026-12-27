@@ -46,9 +46,22 @@ export interface PlayerWarInput {
     readonly wars: readonly WorldWar[];
 }
 
+/**
+ * 新手緩衝（12/28）：第 2 年春、夏（season 4、5）諸侯不主動打玩家；最早第 2 年秋（season 6）。
+ * 例外（照原規則）：玩家自己先得罪（交情 ≤ −20），或玩家先打過這家（紀錄裡有玩家打它的仗）。
+ */
+export function playerWarQuiet(input: PlayerWarInput): boolean {
+    const year = seasonYearOf(input.season);
+    if (year !== 1 || input.season % SEASONS_PER_YEAR >= 2) return false;
+    const playerOffended = input.relation <= -20;
+    const playerStruckFirst = input.wars.some((w) => w.attackerId === PLAYER_LORD_ID && w.defenderId === input.lordId);
+    return !playerOffended && !playerStruckFirst;
+}
+
 /** 這一季這家能不能宣戰打玩家（只管節奏與交情，兵糧、休養等其他條件另外看） */
 export function playerWarOpen(input: PlayerWarInput): boolean {
     if (seasonYearOf(input.season) === 0) return false;
+    if (playerWarQuiet(input)) return false;
     const { lastStart, thisYear } = playerWarHistory(input.wars, input.lordId, input.season);
     // 不連兩季：上次宣戰在上一季（或同一季已宣過）都不行
     if (lastStart !== undefined && lastStart >= input.season - 1) return false;
