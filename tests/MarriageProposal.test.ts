@@ -35,6 +35,8 @@ function build(roster: GeneralConfig[], tier: number): { session: GameSession; s
     session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
     session.setRandomSource(() => 0);
     (session as unknown as { _clanTier: number })._clanTier = tier;
+    // 提親要有成年當家
+    (session as unknown as { _leadGeneralId: string | null })._leadGeneralId = roster.find((g) => (g.age ?? 0) >= 18)?.id ?? null;
     return { session, store };
 }
 
