@@ -1,0 +1,98 @@
+狀態	路徑(assets/)	原寬	原高	原MiB	顯示寬px	顯示高px	建議寬	建議高	省MiB	省MiB(ASTC6x6約)	九宮格	合圖	缺檔	來源
+過大	resources/sprites/generals/cao_cao_battle.png	1086	1448	6.00	367	489	512	683	4.66	0.52	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/bao_san_niang_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/cheng_yu_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/hua_man_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/sun_shang_xiang_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/wang_yi_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/xiahou_shi_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/xiao_qiao_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/zhang_chun_hua_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/zhang_he_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/zhang_xing_cai_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/generals/zhao_e_battle.png	1024	1536	6.00	367	550	512	768	4.50	0.50	無	packable但>512,不進動態合圖	否	TacticFlashOverlay.ts:19,74-77(300設計寬)
+過大	resources/sprites/ui_families/general_detail/v3_final/crest_face_final.png	1024	1024	4.00	147	147	256	256	3.75	0.42	無	否(texture型/不打包)	否	ui-spec/fragments/layouts/gdv3-bloodline-overview-modules.json:150-154(120)
+過大	resources/sprites/items/item_weapon_material.png	512	512	1.00	242	242	256	256	0.75	0.08	無	否(texture型/不打包)	否	coreux/BagLayout.ts:65,69; UxDraw.ts:96(150x約1.32)
+過大	resources/sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_legendary_flat.png	231	395	0.35	117	183	140	240	0.22	0.02	無	否(texture型/不打包)	否	ui-spec/layouts/general-detail-unified-main.json:54(96x150)
+無法判定	resources/life/mkt/mkt_L4_autumn.png	2048	768	6.00							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/mkt/mkt_L4_winter.png	2048	768	6.00							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/mkt/bookshop/mkt_bookshop_background.png	1448	1086	6.00							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/mkt/clinic/mkt_clinic_background.png	1448	1086	6.00							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/mkt/tavern/mkt_tavern_background.png	1448	1086	6.00							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/mkt/mkt_hotspots.png	1024	384	1.50							無	packable但>512,不進動態合圖	否	無字面引用
+無法判定	resources/life/market_map/loom.png	600	600	1.37							無	否(texture型/不打包)	否	分區地圖可縮放(LifeMarketMapView)
+無法判定	resources/life/market_map/match.png	600	600	1.37							無	否(texture型/不打包)	否	分區地圖可縮放(LifeMarketMapView)
+無法判定	resources/life/market_map/snack.png	600	600	1.37							無	否(texture型/不打包)	否	分區地圖可縮放(LifeMarketMapView)
+無法判定	resources/life/market_map/workshop.png	600	600	1.37							無	否(texture型/不打包)	否	分區地圖可縮放(LifeMarketMapView)
+無法判定	resources/life/help/help_brag_battle.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/life/help/help_cant_sleep.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/life/help/help_chess_loser.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/life/help/help_empty_purse.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/life/help/help_fishing_bet.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/life/help/help_sore_throat.png	768	432	1.27							無	packable但>512,不進動態合圖	否	找不到載入路徑(無字面引用)
+無法判定	resources/sprites/generals/qhead/da_qiao_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/diao_chan_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/huang_yue_ying_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/liu_bei_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/lu_su_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/xiao_qiao_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/zhao_yun_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/sprites/generals/qhead/zhou_yu_qhead.png	512	512	1.00							無	否(texture型/不打包)	否	地圖縮放/多處載入,約110-260px
+無法判定	resources/life/wish/best_work.png	512	512	1.00							無	packable(可能進動態合圖)	否	找不到載入路徑
+無法判定	resources/life/wish/top_spot.png	512	512	1.00							無	packable(可能進動態合圖)	否	找不到載入路徑
+無法判定	resources/life/wish/unbeaten.png	512	512	1.00							無	packable(可能進動態合圖)	否	找不到載入路徑
+無法判定	resources/icons/academy/academy_attribute_charisma.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_attribute_intelligence.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_attribute_leadership.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_attribute_politics.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_attribute_strength.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_mood_excellent.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_mood_good.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_mood_low.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_mood_normal.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_mood_very_low.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_outing_banquet.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_outing_outing.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_outing_theater.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_training_charisma.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_training_intelligence.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_training_leadership.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_training_politics.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/icons/academy/academy_training_strength.png	256	256	0.25							無	packable(可能進動態合圖)	否	academy-icon-map多處使用,尺寸未逐一追到
+無法判定	resources/life/riddle-icons/baby.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/broom.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/city_gate.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/elephant.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/eye.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/eye_patch.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/footprints.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/gold_crown.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/guandao.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/halberd.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/long_beard.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/long_bridge.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/peach_tree.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/rattan_armor.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/red_horse.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/red_robe.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/roar.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/steelyard.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/straw.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/thatched_hut.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/torch.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/riddle-icons/white_robe.png	256	256	0.25							無	否(texture型/不打包)	否	LifeFestivalGame.ts:182依版面比例
+無法判定	resources/life/wedding/guest_qheads/guest_older_man.png	256	256	0.25							無	否(texture型/不打包)	否	LifeProtoScene.ts:3263-3289依版面
+無法判定	resources/life/wedding/guest_qheads/guest_older_woman.png	256	256	0.25							無	否(texture型/不打包)	否	LifeProtoScene.ts:3263-3289依版面
+無法判定	resources/life/wedding/guest_qheads/guest_young_man.png	256	256	0.25							無	否(texture型/不打包)	否	LifeProtoScene.ts:3263-3289依版面
+無法判定	resources/life/wedding/guest_qheads/guest_young_woman.png	256	256	0.25							無	否(texture型/不打包)	否	LifeProtoScene.ts:3263-3289依版面
+疑似死圖	resources/icons/shield.png	1407	768	4.12							無	packable但>512,不進動態合圖	否	僅ui/components/DeployPanel.ts:467載入;場景/prefab未掛該元件
+疑似死圖	resources/icons/archer.png	1456	720	4.00							無	packable但>512,不進動態合圖	否	僅ui/components/DeployPanel.ts:467載入;場景/prefab未掛該元件
+疑似死圖	resources/icons/cavalry.png	1456	720	4.00							無	packable但>512,不進動態合圖	否	僅ui/components/DeployPanel.ts:467載入;場景/prefab未掛該元件
+疑似死圖	resources/icons/infantry.png	1456	720	4.00							無	packable但>512,不進動態合圖	否	僅ui/components/DeployPanel.ts:467載入;場景/prefab未掛該元件
+疑似死圖	resources/icons/pikeman.png	1456	720	4.00							無	packable但>512,不進動態合圖	否	僅ui/components/DeployPanel.ts:467載入;場景/prefab未掛該元件
+邊界	resources/ui/stat-icons/stat_cha.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
+邊界	resources/ui/stat-icons/stat_int.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
+邊界	resources/ui/stat-icons/stat_ldr.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
+邊界	resources/ui/stat-icons/stat_luk.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
+邊界	resources/ui/stat-icons/stat_pol.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
+邊界	resources/ui/stat-icons/stat_str.png	256	256	0.25							無	否(texture型/不打包)	否	最大約129px(AcademyMobileLayout.ts:291,38單位),半邊=128
