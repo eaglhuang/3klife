@@ -26,7 +26,7 @@ index 0cd27dccf..e985c3db2 100644
          }
          g.fill();
 diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
-index f3ebba687..205f6cea5 100644
+index f3ebba687..beecac2df 100644
 --- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
 +++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
 @@ -9,7 +9,7 @@
@@ -34,7 +34,7 @@ index f3ebba687..205f6cea5 100644
   */
  import { outsiderIds } from './LifeCityAbsent';
 -import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
-+import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget, Sprite, SpriteFrame } from 'cc';
++import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget, Sprite } from 'cc';
  import { services } from '../../../core/managers/ServiceLoader';
  import { withTapSfx } from '../../core/UiTapSfx';
  import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -46,7 +46,7 @@ index f3ebba687..205f6cea5 100644
  
  const GOLD = hexToColor('E8C879');
  const GOLD_DIM = hexToColor('8A7B58');
-@@ -220,20 +221,19 @@ export class LifeStreetEntryButton extends Component {
+@@ -220,20 +221,16 @@ export class LifeStreetEntryButton extends Component {
      }
  
      /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
@@ -69,16 +69,13 @@ index f3ebba687..205f6cea5 100644
 +        const sprite = art.addComponent(Sprite);
 +        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
 +        placeBox(art, 6, (btnH() - ICON) / 2, ICON, ICON);
-+        resources.load('life/market_map/inn/texture', Texture2D, (err, texture) => {
-+            if (err || !texture || !sprite.isValid) return;
-+            const frame = new SpriteFrame();
-+            frame.texture = texture;
-+            sprite.spriteFrame = frame;
-+        });
++        void services().resource.loadSpriteFrame('life/market_map/inn', { preferTextureFallback: true })
++            .then((frame) => { if (frame && sprite.isValid) sprite.spriteFrame = frame; })
++            .catch(() => undefined);
          return icon;
      }
  
-@@ -242,7 +242,8 @@ export class LifeStreetEntryButton extends Component {
+@@ -242,7 +239,8 @@ export class LifeStreetEntryButton extends Component {
          const icon = newUiNode('LockIcon', parent);
          const c = GOLD_DIM;
          const part = (name: string, x: number, y: number, w: number, h: number, color: Color): void => {
