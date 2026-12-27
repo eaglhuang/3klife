@@ -88,18 +88,32 @@ index 0ff01043d..ed9e746d3 100644
        if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
        // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 73c0ec72e..d4d15e4ba 100644
+index 73c0ec72e..684e5e6d7 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -401,6 +401,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
  import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
  import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
  import { defenseOutcomeOf } from '../systems/DefenseBattle';
-+import { lordDefenseFoodLoss, pendingPlayerDefense, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
++import { lordDefenseFoodLoss, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
  import { isYearEndDefenseDue } from '../systems/YearEndDefense';
  import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
  import { buildEraResetEvent } from '../systems/EraReset';
-@@ -894,6 +895,8 @@ export interface NurtureStatePort {
+@@ -563,10 +564,11 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
+ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
+ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
+ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+-import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
++import { homeCityId, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
++import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+-import { captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
++import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+ import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
+@@ -894,6 +896,8 @@ export interface NurtureStatePort {
  
  /** 戰後結算結果：名冊結算 + 覺醒經驗 + 本場覺醒的因子 */
  export interface BattleRecordResult extends BattleSettlement {
@@ -108,7 +122,7 @@ index 73c0ec72e..d4d15e4ba 100644
      /** 有給經驗才有（ongoing 或名冊沒人出戰時省略） */
      discovery?: DiscoveryGain;
      awakenings: FactorAwakenedEvent[];
-@@ -965,6 +968,8 @@ export interface RecordBattleOptions {
+@@ -965,6 +969,8 @@ export interface RecordBattleOptions {
      victoryGrant?: VictoryGrant | null;
      /** 本場戰鬥的識別碼；同一碼只結算一次，重複呼叫不再發任何獎勵 */
      battleClaimId?: string;
@@ -117,7 +131,7 @@ index 73c0ec72e..d4d15e4ba 100644
  }
  
  export interface GeneralRankPromotedPayload {
-@@ -6416,10 +6421,10 @@ export class GameSession implements AcademyRecordPort {
+@@ -6416,10 +6422,10 @@ export class GameSession implements AcademyRecordPort {
       * 諸侯打玩家城的戰果：改城主與兵力，事件排進和換季同一個佇列；存檔由呼叫端接著做。
       * 目前諸侯還不會打玩家，這是給守城戰場接的入口。查無此戰事回空陣列。
       */
@@ -130,13 +144,18 @@ index 73c0ec72e..d4d15e4ba 100644
          if (out.events.length === 0) return out.events;
          this._rivals = out.world;
          this._worldSave = out.saved;
-@@ -6429,6 +6434,30 @@ export class GameSession implements AcademyRecordPort {
+@@ -6429,6 +6435,35 @@ export class GameSession implements AcademyRecordPort {
          return out.events;
      }
  
 +    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主 */
 +    public pendingLordDefense(): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
 +        if (!worldTableOn()) return null;
++        // 真機驗收入口（只有預覽模式有效）：?worldTableOn=1&qaLordWar=1
++        if (/[?&]qaLordWar=1(&|$)/.test(previewSearch())) {
++            const cities = this._worldSave.worldCities ?? backfillWorldCities(this.playerHallMapSeat, this._rivals.nations);
++            this._worldSave = withQaLordWar(this._worldSave, cities, homeCityId(this.playerHallMapSeat), this._clock.state.totalSeasonsElapsed);
++        }
 +        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {});
 +        if (!war) return null;
 +        const def = nationDef(war.attackerId);
@@ -161,7 +180,7 @@ index 73c0ec72e..d4d15e4ba 100644
      /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
      private _tickWorldLords(world: RivalWorld): RivalWorld {
          const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
-@@ -11283,7 +11312,9 @@ export class GameSession implements AcademyRecordPort {
+@@ -11283,7 +11318,9 @@ export class GameSession implements AcademyRecordPort {
          // 擋換季的劇情關（秋黃巾、冬夜襲）輸了要能馬上重打：兵源糧草、民心、精力都不扣，自家人不被擒、不陣亡、不受戰傷
          const freeRetry = this.isFreeRetryStoryLoss(options.stageId, result);
          // 夜襲不論勝敗，自家人都不被擒、不陣亡
@@ -172,7 +191,7 @@ index 73c0ec72e..d4d15e4ba 100644
          // 勝利才記通關；同一關重複通關不會重複記入
          const clearedBefore = this._clearedStageIds.length;
          const beforeRoster = this._roster.getAll();
-@@ -11361,14 +11392,17 @@ export class GameSession implements AcademyRecordPort {
+@@ -11361,14 +11398,17 @@ export class GameSession implements AcademyRecordPort {
              if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
              // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
              const early = this._applySortieCost(result, options, freeRetry);
@@ -191,7 +210,7 @@ index 73c0ec72e..d4d15e4ba 100644
          // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
          if (options.stageSalvage) {
              const beforeSalvage = this._inventory;
-@@ -11458,7 +11492,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11458,7 +11498,7 @@ export class GameSession implements AcademyRecordPort {
          const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
          roster = captured.roster;
  
@@ -234,10 +253,10 @@ index 3ab96fbcf..bb59ba41f 100644
  
 diff --git a/assets/scripts/core/systems/LordWarDefense.ts b/assets/scripts/core/systems/LordWarDefense.ts
 new file mode 100644
-index 000000000..8e0128eb5
+index 000000000..aeb21eb5b
 --- /dev/null
 +++ b/assets/scripts/core/systems/LordWarDefense.ts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,53 @@
 +/**
 + * LordWarDefense — 天下戰事的守城戰（使用者 12/27）：誰來攻、輸了扣多少軍糧。
 + * 戰場沿用年終守城的關卡與守軍編法，敵將換成宣戰的諸侯；輸了不丟城。純函式，不依賴 cc。
@@ -266,6 +285,18 @@ index 000000000..8e0128eb5
 +export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>): WorldWar | null {
 +    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID);
 +    return mine.sort((a, b) => a.startSeason - b.startSeason || (a.warId < b.warId ? -1 : 1))[0] ?? null;
++}
++
++export const QA_LORD_WAR_ID = 'qa-lord-war';
++
++/** 真機驗收用：塞一筆曹魏打玩家主城的戰事（已塞過、打完也算，不重塞） */
++export function withQaLordWar<S extends { worldCities?: Readonly<Record<string, WorldCity>>; worldWars?: readonly WorldWar[] }>(
++    save: S, cities: Readonly<Record<string, WorldCity>>, cityId: string, season: number,
++): S {
++    const wars = save.worldWars ?? [];
++    if (wars.some((w) => w.warId === QA_LORD_WAR_ID)) return save;
++    const war: WorldWar = { warId: QA_LORD_WAR_ID, attackerId: 'wei', defenderId: PLAYER_LORD_ID, cityId, startSeason: season, attackerTroops: 500, officerIds: [], allies: [], rounds: [] };
++    return { ...save, worldCities: { ...cities, [cityId]: { ownerId: PLAYER_LORD_ID, garrison: cities[cityId]?.garrison ?? 100 } }, worldWars: [...wars, war] };
 +}
 +
 +export function lordDefenseFoodLoss(food: number, ratio: number, max: number): number {
@@ -475,10 +506,10 @@ index 000000000..c4ebd0f44
 \ No newline at end of file
 diff --git a/tests/LordWarDefense.test.ts b/tests/LordWarDefense.test.ts
 new file mode 100644
-index 000000000..f59419e63
+index 000000000..6bde6dd6f
 --- /dev/null
 +++ b/tests/LordWarDefense.test.ts
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,122 @@
 +/**
 + * 天下戰事守城戰（使用者 12/27）：沿用年終守城關卡，輸了不丟城只扣軍糧，戰果交給天下戰事。
 + */
@@ -486,7 +517,7 @@ index 000000000..f59419e63
 +import * as path from 'path';
 +import { assert, TestSuite } from './TestRunner';
 +import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
-+import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense } from '../assets/scripts/core/systems/LordWarDefense';
++import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLordWar } from '../assets/scripts/core/systems/LordWarDefense';
 +import { parseDefenseBattleConfig } from '../assets/scripts/core/systems/DefenseBattle';
 +import table from '../assets/resources/data/world-city-start-owner.v1.json';
 +import { resolvePlayerDefense } from '../assets/scripts/shared/lords/WorldRules';
@@ -571,6 +602,28 @@ index 000000000..f59419e63
 +            } finally { world.worldTableOn = before; }
 +        });
 +    }
++
++    suite.test('真機驗收入口：塞一次、打完不重塞', () => {
++        const once = withQaLordWar({} as { worldCities?: never; worldWars?: never[] }, { xiangyang: { ownerId: 'shu', garrison: 5 } } as never, 'xiangyang', 3) as any;
++        assert.equals('player', once.worldCities.xiangyang.ownerId);
++        assert.equals('qa-lord-war', pendingPlayerDefense(once.worldWars, once.worldCities)!.warId);
++        const done = { ...once, worldWars: [{ ...once.worldWars[0], outcome: 'repelled' }] };
++        assert.isTrue(withQaLordWar(done, done.worldCities, 'xiangyang', 4) === done);
++    });
++
++    suite.test('真機驗收入口：非預覽模式不塞戰事', () => {
++        const world = table as unknown as { worldTableOn: boolean };
++        const before = world.worldTableOn;
++        world.worldTableOn = true;
++        const g = globalThis as { location?: { search: string } };
++        const prev = g.location;
++        g.location = { search: '?qaLordWar=1' };
++        try {
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([]));
++            assert.equals(null, session.pendingLordDefense());
++        } finally { g.location = prev; world.worldTableOn = before; }
++    });
 +
 +    suite.test('結算畫面那一行', () => {
 +        assert.equals(0, lordDefenseLines(null).length);
