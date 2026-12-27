@@ -145,6 +145,19 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('390 寬底列：選單／紀錄／商店／休息每顆 ≥56 寬、字 ≥14；開始上課最右且最大', () => {
+        const ex = extra('str', 5, { shopEntry: { label: '商店', enabled: true, visible: true } });
+        const bs = buttons(build(390, 844, ex).items);
+        const four = ['MobileMenu', 'MobileRecord', 'MobileShop', 'MobileRest'].map((n) => bs.find((b) => b.name === n)!);
+        for (const b of four) {
+            assert.isTrue(b.w >= 56, `${b.name} 寬 ${b.w}`);
+            assert.isTrue(b.size >= 14, `${b.name} 字 ${b.size}`);
+        }
+        const start = bs.find((b) => b.name === 'MobileDecide')!;
+        assert.isTrue(start.size > Math.max(...four.map((b) => b.size)), '開始上課字要最大');
+        assert.isTrue(start.x > Math.max(...four.map((b) => b.x)), '開始上課要最右');
+    });
+
     suite.test('目標與倒數在各尺寸都是兩行放得下、不截斷', () => {
         const goal = '下一個目標：期中考評（第 18 回合）　還剩 17 回合';
         for (const [w, h] of SIZES) {

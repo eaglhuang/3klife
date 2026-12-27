@@ -437,13 +437,14 @@ export function academyMobileScreen(
             reg(id, r);
             bx += w + 6;
         };
-        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 48, BUTTON.white, false);
+        // 前四顆至少 56 CSS px 寬（手指好按）；開始上課仍最大、放最右
+        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 56, BUTTON.white, false);
         // 紀錄：開進度回顧（只讀，返回後仍在選課）
-        add('MobileRecord', 'record', 'record', T('record', '紀錄'), 48, BUTTON.white, false);
-        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 48, BUTTON.white, !ex.shopEntry.enabled);
+        add('MobileRecord', 'record', 'record', T('record', '紀錄'), 56, BUTTON.white, false);
+        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 56, BUTTON.white, !ex.shopEntry.enabled);
         const [restLabel, restWhy] = view.rest.label.split('\n');
         // 休息原因放不下就不畫第二行（不壓到開始鈕）
-        const startW = Math.round(sw * 0.34);
+        const startW = Math.max(120, Math.round(sw * 0.3));
         add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - startW - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy ? sessionClip(restWhy, 14, sx + sw - 12 - startW - bx - 8) : '');
         const dr = rectOf(sx + sw - 6 - startW, barY, startW, BAR_H);
         glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('start_class', '開始上課'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
