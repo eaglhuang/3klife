@@ -12,7 +12,7 @@ import type { PairAction, PairRelationKind } from '../StreetPairMenuModel';
 
 /** 關係圖示用形狀區分（普通·、知己♥、宿敵⚔），不靠顏色 */
 const RELATION_ICON: Readonly<Record<PairRelationKind, string>> = { stranger: '·', friend: '♥', rival: '⚔' };
-const ALL_ACTIONS: readonly PairAction[] = ['chat', 'spar', 'quarrel', 'gift'];
+const ALL_ACTIONS: readonly PairAction[] = ['chat', 'spar', 'quarrel', 'gift', 'propose'];
 
 export class StreetPairMenuView {
     public readonly node: Node;

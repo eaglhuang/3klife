@@ -4,7 +4,7 @@
  * 文字 fallback 不放這裡（見 cocos/ 檔）。
  */
 
-export type PairAction = 'chat' | 'spar' | 'quarrel' | 'gift';
+export type PairAction = 'chat' | 'spar' | 'quarrel' | 'gift' | 'propose';
 export type PairRelationKind = 'stranger' | 'friend' | 'rival';
 
 export interface PairRelationConfig {
@@ -29,6 +29,7 @@ export const PAIR_ACTION_ICON: Readonly<Record<PairAction, string>> = Object.fre
     spar: '⚔',
     quarrel: '✖',
     gift: '☺',
+    propose: '♡',
 });
 
 /**
@@ -51,9 +52,26 @@ export function pairPickFriendshipId(act: PairAction, kind: PairRelationKind): s
     return PAIR_ACTION_FRIENDSHIP_ID[act] ?? null;
 }
 
-/** 實際要顯示的選項：availableActions 去掉沒有現成好感行為的項目（目前沒有送禮） */
-export function menuActions(kind: PairRelationKind): PairAction[] {
-    return availableActions(kind, { hasGift: true }).filter(a => PAIR_ACTION_FRIENDSHIP_ID[a] !== undefined);
+/**
+ * 丟到人旁的選單額外給的項目（由呼叫端依既有條件算）。
+ *  - gift：送禮（走 openStreetGift，不經好感行為表）；宿敵仍不給（availableActions 規則）
+ *  - propose：提親（走 openProposal；呼叫端負責成年與提親條件）
+ */
+export interface PairOffers {
+    gift: boolean;
+    propose: boolean;
+}
+
+export const NO_PAIR_OFFERS: Readonly<PairOffers> = Object.freeze({ gift: false, propose: false });
+
+/**
+ * 實際要顯示的選項：availableActions 去掉沒有現成好感行為的項目（送禮除外，由 offers.gift 決定），
+ * 再依 offers.propose 接上提親。不給 offers 時與舊版相同（沒有送禮、提親）。
+ */
+export function menuActions(kind: PairRelationKind, offers: Partial<PairOffers> = {}): PairAction[] {
+    const base = availableActions(kind, { hasGift: !!offers.gift })
+        .filter(a => a === 'gift' || PAIR_ACTION_FRIENDSHIP_ID[a] !== undefined);
+    return offers.propose ? [...base, 'propose'] : base;
 }
 
 /** 依關係值回圖示類型（邊界值含在內：== friendThreshold 為 friend，== rivalThreshold 為 rival） */

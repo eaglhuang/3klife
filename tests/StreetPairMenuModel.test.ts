@@ -83,6 +83,30 @@ export function createStreetPairMenuModelSuite(): TestSuite {
         assert.equals('☺', PAIR_ACTION_ICON.gift);
     });
 
+    suite.test('丟到人旁：給送禮時 stranger／friend 選單含 gift，順序在切磋之後', () => {
+        assert.equals('chat,spar,gift', menuActions('stranger', { gift: true }).join(','));
+        assert.equals('chat,spar,gift', menuActions('friend', { gift: true }).join(','));
+    });
+
+    suite.test('丟到人旁：宿敵不給送禮（沿用 availableActions 規則）', () => {
+        assert.equals('quarrel,spar', menuActions('rival', { gift: true }).join(','));
+    });
+
+    suite.test('丟到人旁：給提親時接在最後；不給就沒有', () => {
+        assert.equals('chat,spar,gift,propose', menuActions('stranger', { gift: true, propose: true }).join(','));
+        assert.equals('chat,spar,propose', menuActions('stranger', { propose: true }).join(','));
+        assert.isFalse(menuActions('stranger', { gift: true, propose: false }).includes('propose'));
+    });
+
+    suite.test('丟到人旁：不給 offers 時與舊版相同（沒有送禮、提親）', () => {
+        assert.equals('chat,spar', menuActions('stranger').join(','));
+        assert.equals('chat,spar', menuActions('stranger', {}).join(','));
+    });
+
+    suite.test('圖示：提親有通用符號', () => {
+        assert.equals('♡', PAIR_ACTION_ICON.propose);
+    });
+
     suite.test('鬥嘴：宿敵相遇的 quarrel 不套用好感（回 null）', () => {
         assert.isTrue(pairPickFriendshipId('quarrel', 'rival') === null);
     });

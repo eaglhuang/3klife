@@ -15,8 +15,8 @@ import { isLifeBondsEnabled } from '../../../core/life/LifeBonds';
 import type { FriendshipActionSkipReason } from '../../../core/systems/FriendshipActionEngine';
 import { STREET_LINE_BUBBLE_EVENT } from '../StreetBubbleEvents';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
-import { PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, pairPickFriendshipId, relationKindOf } from '../StreetPairMenuModel';
-import type { PairAction } from '../StreetPairMenuModel';
+import { NO_PAIR_OFFERS, PAIR_ACTION_FRIENDSHIP_ID, PAIR_ACTION_ICON, menuActions, pairPickFriendshipId, relationKindOf } from '../StreetPairMenuModel';
+import type { PairAction, PairOffers } from '../StreetPairMenuModel';
 import { DEFAULT_STREET_NEED, StreetNeedBook } from '../StreetNeedBook';
 import {
     birthBubbleTarget, bondButtonIcon, lifeIdOfGeneral, lowestNeedOf, needsSatisfiedAt, normalizeGeneralId, planNeedVenues, visibleBondBadge,
@@ -61,6 +61,12 @@ export interface LifeStreetSocialHostOpts {
     menuOpen?: () => boolean;
     /** 需求條要避開的鈕與事件列（畫面中心為原點、左下角座標） */
     corner?: () => Array<{ x: number; y: number; w: number; h: number }>;
+    /** 丟到人旁的選單能不能送禮／提親（呼叫端依既有條件判斷）；沒給就都不給 */
+    pairOffers?: (aLifeId: string, bLifeId: string) => PairOffers;
+    /** 選單選了送禮：傳生活 id 與名冊 id（呼叫端開既有送禮列） */
+    onPairGift?: (lifeId: string, realId: string) => void;
+    /** 選單選了提親：傳生活 id 與名冊 id（呼叫端開既有提親頁） */
+    onPairPropose?: (lifeId: string, realId: string) => void;
 }
 
 interface HeadBubble { node: Node; left: number }
@@ -155,7 +161,7 @@ export class LifeStreetSocialHost {
         const aReal = this.o.realIdOf(aLifeId);
         const bReal = this.o.realIdOf(bLifeId);
         const kind = relationKindOf(s.pairAffinity(aReal, bReal));
-        const actions = menuActions(kind);
+        const actions = menuActions(kind, this.o.pairOffers?.(aLifeId, bLifeId) ?? NO_PAIR_OFFERS);
         const bondOffer = lifeBondOffersOf(s, aReal, bReal)[0];
         const bondIcon = bondButtonIcon(isLifeBondsEnabled(), bondOffer?.icon);
         if (actions.length === 0 && !bondIcon) return false;
@@ -177,6 +183,9 @@ export class LifeStreetSocialHost {
         const pair = this.pair;
         const s = this.session();
         this.closePairMenu();
+        // 送禮／提親走既有頁面，不經好感行為表；對象是選單的第一位（被丟過去的那位）
+        if (pair && act === 'gift') { this.o.onPairGift?.(pair[0], this.o.realIdOf(pair[0])); return; }
+        if (pair && act === 'propose') { this.o.onPairPropose?.(pair[0], this.o.realIdOf(pair[0])); return; }
         if (!pair || !s || !PAIR_ACTION_FRIENDSHIP_ID[act]) return;
         const aReal = this.o.realIdOf(pair[0]);
         const bReal = this.o.realIdOf(pair[1]);

@@ -1758,6 +1758,9 @@ export class LifeProtoScene extends Component {
             isBlockedForNeeds: () => this.socialBlocked(true),
             menuOpen: () => !!this.ring,
             corner: () => this.cornerRects(),
+            pairOffers: (aId, bId) => this.pairOffers(aId, bId),
+            onPairGift: (id, realId) => this.pairGift(id, realId),
+            onPairPropose: (id, realId) => this.pairPropose(id, realId),
         });
         this.social.layout(this.w, this.h);
     }
@@ -3339,6 +3342,28 @@ export class LifeProtoScene extends Component {
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
+    }
+
+    /** 丟到人旁的選單：送禮一律給（宿敵由選單規則擋）；提親要雙方成年、當家成年，且與環形選單同一套提親條件（courtship ready） */
+    private pairOffers(aLifeId: string, bLifeId: string): { gift: boolean; propose: boolean } {
+        const session = services().session;
+        const aReal = this.realIdOfActor(aLifeId);
+        const bReal = this.realIdOfActor(bLifeId);
+        const bothAdult = session.isAdultGeneral(aReal) && session.isAdultGeneral(bReal) && session.isAdultHousehold();
+        return { gift: true, propose: bothAdult && this.courtship(aReal).status === 'ready' };
+    }
+
+    /** 選單送禮：和環形選單的送禮同一條路 */
+    private pairGift(lifeId: string, realId: string): void {
+        const a = this.actors.find((x) => x.id === lifeId);
+        if (!a) return;
+        this.openStreetGift(a, realId);
+    }
+
+    /** 選單提親：同環形選單，走既有提親頁（資格已在開選單時判過） */
+    private pairPropose(lifeId: string, realId: string): void {
+        const a = this.actors.find((x) => x.id === lifeId);
+        if (a) this.openProposal(a, realId);
     }
 
     /** 提親頁：送出後照結緣公式擲一次；答應就接喜酒頁，沒答應扣交情 */
