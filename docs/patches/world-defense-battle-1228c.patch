@@ -1,0 +1,581 @@
+diff --git a/assets/resources/data/defense-battle.json b/assets/resources/data/defense-battle.json
+index aaf95cb29..a083b670e 100644
+--- a/assets/resources/data/defense-battle.json
++++ b/assets/resources/data/defense-battle.json
+@@ -7,5 +7,7 @@
+   "engineerReinforceMax": 5,
+   "fortressMaxHp": 500,
+   "defeatMoraleDelta": -3,
+-  "routPopulationLossRatio": 0.03
++  "routPopulationLossRatio": 0.03,
++  "lordWarFoodLossRatio": 0.15,
++  "lordWarFoodLossMax": 200
+ }
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index f15f640d5..f9921b8f8 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -330,6 +330,7 @@ export class BattleScene extends Component {
+       this.currentEncounterId = battleParams.encounterId;
+       this.sceneContext.encounterId = battleParams.encounterId;
+       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
++      this.sceneContext.lordWarId = battleParams.lordWarId;
+       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
+       const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
+       this._resume = resume;
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 0ff01043d..ed9e746d3 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -10,6 +10,7 @@
+  *             + UIEventHandler (純事件轉接，無業務邏輯)
+  */
+ 
++import { lordDefenseLines } from '../../core/systems/LordWarDefense';
+ import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+ import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
+ import { SKILL_PUSH_REASON } from '../shared/HeldPush';
+@@ -234,6 +235,8 @@ export interface BattleSceneContext {
+   encounterStage?:   QuickResolveStage | null;
+   /** 教學戰的傳說英靈（OPEN-13）；沒有時為 null */
+   teachingSpirit:    TeachingSpiritInput | null;
++  /** 天下戰事守城戰的戰事代號 */
++  lordWarId?:        string;
+   isAdvancingTurn:   boolean;
+   isDuelPanelActive: boolean;
+   /** 奧義 cut-in 演出中（含載入）；回合推進與安全解鎖計時都要等它（PROG-2-9352），由 Bridge 保證一定會放掉 */
+@@ -2644,6 +2647,12 @@ export class BattleUIBridge {
+    * 本場勝利獎勵，開戰種子固定、一場只算一次；入帳與畫面都用這一份。非勝利、撤退、極速決戰回 null（走戰後獎懲預設值）。
+    * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。
+    */
++  /** 敵軍折損比例＝擊破隊數／（擊破＋場上還活著的敵隊） */
++  private _enemyLossRatio(kills: number): number {
++    const alive = Array.from(this.ctx.ctrl?.state.units.values() ?? []).filter((u) => u.faction === Faction.Enemy && !u.isDead()).length;
++    return kills + alive > 0 ? kills / (kills + alive) : 0;
++  }
++
+   private _computeVictoryRewards(result: string, cause: string | undefined, sortie: SortieSummary | null): VictoryRewards | null {
+     if (result !== 'player-win' || cause === 'auto') return null;
+     try {
+@@ -2902,12 +2911,18 @@ export class BattleUIBridge {
+     const inBattleFame = inBattleFameGain > 0 ? { [pgId]: inBattleFameGain } : undefined;
+     // encounterEnemyGeneralId：敵方君主（這一場的敵主將），被擒處置用他的數值（PROG-2-9140）
+     // 守城戰（PROG-2-9425）：守方是玩家時，勝利另加民心、失敗走守城戰敗；我方主將倒下視為武將全滅（大敗）
+-    const defense = this.ctx.ctrl?.state.siegeDefender === Faction.Player
++    // 天下戰事守城戰：戰場照守城打，結算不算年終守城
++    const lordWarId = this.ctx.lordWarId;
++    const lordWar = lordWarId && this.ctx.ctrl ? {
++      warId: lordWarId, enemyLossRatio: this._enemyLossRatio(performance.kills ?? 0),
++      foodLossRatio: this.ctx.ctrl.defenseBattle.lordWarFoodLossRatio, foodLossMax: this.ctx.ctrl.defenseBattle.lordWarFoodLossMax,
++    } : undefined;
++    const defense = !lordWar && this.ctx.ctrl?.state.siegeDefender === Faction.Player
+       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
+       : null;
+     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
+     this._victoryRewards = victoryRewards;
+-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
++    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar };
+     // 另一個分頁已接走這一場：本頁不入帳（含盟軍結算）
+     const settled = this.onBattleSettling?.();
+     if (settled === false) {
+@@ -2956,7 +2971,7 @@ export class BattleUIBridge {
+         this.ctx.resultPopup?.appendDetails?.([ticketLine]);
+       }
+       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
+-      const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
++      const aftermathLines = [...(settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? [])), ...lordDefenseLines(settlement.lordDefense, this._lineTranslate)];
+       for (const line of aftermathLines) this.appendLog(line);
+       if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
+       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 73c0ec72e..d4d15e4ba 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -401,6 +401,7 @@ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../s
+ import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
+ import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
+ import { defenseOutcomeOf } from '../systems/DefenseBattle';
++import { lordDefenseFoodLoss, pendingPlayerDefense, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
+ import { isYearEndDefenseDue } from '../systems/YearEndDefense';
+ import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+ import { buildEraResetEvent } from '../systems/EraReset';
+@@ -894,6 +895,8 @@ export interface NurtureStatePort {
+ 
+ /** 戰後結算結果：名冊結算 + 覺醒經驗 + 本場覺醒的因子 */
+ export interface BattleRecordResult extends BattleSettlement {
++    /** 天下戰事守城戰的結果（有打才有） */
++    lordDefense?: LordDefenseResult;
+     /** 有給經驗才有（ongoing 或名冊沒人出戰時省略） */
+     discovery?: DiscoveryGain;
+     awakenings: FactorAwakenedEvent[];
+@@ -965,6 +968,8 @@ export interface RecordBattleOptions {
+     victoryGrant?: VictoryGrant | null;
+     /** 本場戰鬥的識別碼；同一碼只結算一次，重複呼叫不再發任何獎勵 */
+     battleClaimId?: string;
++    /** 天下戰事守城戰（不是年終守城：不帶 defense、不記年終守城） */
++    lordWar?: LordWarBattle;
+ }
+ 
+ export interface GeneralRankPromotedPayload {
+@@ -6416,10 +6421,10 @@ export class GameSession implements AcademyRecordPort {
+      * 諸侯打玩家城的戰果：改城主與兵力，事件排進和換季同一個佇列；存檔由呼叫端接著做。
+      * 目前諸侯還不會打玩家，這是給守城戰場接的入口。查無此戰事回空陣列。
+      */
+-    public recordLordWorldDefense(warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0): readonly LordWorldEvent[] {
++    public recordLordWorldDefense(warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0, keepCity = false): readonly LordWorldEvent[] {
+         if (!worldTableOn()) return [];
+         const before = this._rivals;
+-        const out = defendForPlayer(before, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, warId, playerWon, attackerLoss, defenderLoss);
++        const out = defendForPlayer(before, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, warId, playerWon, attackerLoss, defenderLoss, keepCity);
+         if (out.events.length === 0) return out.events;
+         this._rivals = out.world;
+         this._worldSave = out.saved;
+@@ -6429,6 +6434,30 @@ export class GameSession implements AcademyRecordPort {
+         return out.events;
+     }
+ 
++    /** 諸侯打到玩家城、還沒打的守城戰；大地圖總開關關著或沒有戰事回 null。敵將＝該勢力現任君主 */
++    public pendingLordDefense(): { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null {
++        if (!worldTableOn()) return null;
++        const war = pendingPlayerDefense(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {});
++        if (!war) return null;
++        const def = nationDef(war.attackerId);
++        const generalId = this._rivalRulerIds[war.attackerId] ?? def?.leaderId;
++        return generalId ? { warId: war.warId, cityId: war.cityId, nationId: war.attackerId, nationName: def?.name ?? war.attackerId, generalId } : null;
++    }
++
++    /** 守城戰打完：真實戰果交給天下戰事（輸了保城），輸了扣軍糧。戰事已不在（收兵了）回 null，什麼都不扣 */
++    private _settleLordDefense(battle: LordWarBattle | undefined, result: BattleResult, lostTroops: number): LordDefenseResult | null {
++        if (!battle || (result !== 'player-win' && result !== 'enemy-win')) return null;
++        const won = result === 'player-win';
++        const war = this.peekLordWorldWar(battle.warId);
++        if (!war) return null;
++        const attackerTotal = war.attackerTroops + war.allies.reduce((n, a) => n + a.troops, 0);
++        const attackerLoss = Math.round(attackerTotal * Math.max(0, Math.min(1, battle.enemyLossRatio)));
++        if (this.recordLordWorldDefense(battle.warId, won, attackerLoss, lostTroops, true).length === 0) return null;
++        const foodLost = won ? 0 : lordDefenseFoodLoss(this._military.food, battle.foodLossRatio, battle.foodLossMax);
++        if (foodLost > 0) this._military = { ...this._military, food: this._military.food - foodLost };
++        return { won, foodLost };
++    }
++
+     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
+     private _tickWorldLords(world: RivalWorld): RivalWorld {
+         const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
+@@ -11283,7 +11312,9 @@ export class GameSession implements AcademyRecordPort {
+         // 擋換季的劇情關（秋黃巾、冬夜襲）輸了要能馬上重打：兵源糧草、民心、精力都不扣，自家人不被擒、不陣亡、不受戰傷
+         const freeRetry = this.isFreeRetryStoryLoss(options.stageId, result);
+         // 夜襲不論勝敗，自家人都不被擒、不陣亡
+-        const spareRaid = freeRetry || (options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave());
++        const spareRaid = freeRetry || (options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave())
++            // 天下戰事守城戰：輸了只扣軍糧，不扣民心、自家人不被擒不陣亡
++            || !!options.lordWar;
+         // 勝利才記通關；同一關重複通關不會重複記入
+         const clearedBefore = this._clearedStageIds.length;
+         const beforeRoster = this._roster.getAll();
+@@ -11361,14 +11392,17 @@ export class GameSession implements AcademyRecordPort {
+             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
+             const early = this._applySortieCost(result, options, freeRetry);
++            const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+             if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
+-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
++            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+         }
+         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
+         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options, freeRetry);
+ 
++        const lordDefense = this._settleLordDefense(options.lordWar, result, lostTroopsApplied);
++
+         // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
+         if (options.stageSalvage) {
+             const beforeSalvage = this._inventory;
+@@ -11458,7 +11492,7 @@ export class GameSession implements AcademyRecordPort {
+         const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
+         roster = captured.roster;
+ 
+-        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
++        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(lordDefense ? { lordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+         this._roster.replaceAll(roster);
+         this._clearLeadIfGone();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+diff --git a/assets/scripts/core/systems/DefenseBattle.ts b/assets/scripts/core/systems/DefenseBattle.ts
+index 3ab96fbcf..bb59ba41f 100644
+--- a/assets/scripts/core/systems/DefenseBattle.ts
++++ b/assets/scripts/core/systems/DefenseBattle.ts
+@@ -39,6 +39,9 @@ export interface DefenseBattleConfig {
+     defeatMoraleDelta: number;
+     /** 大敗人口損失比例（0～1；PROG-2-9431） */
+     routPopulationLossRatio: number;
++    /** 天下戰事守城戰輸了扣現有軍糧的比例（0～1）與上限 */
++    lordWarFoodLossRatio: number;
++    lordWarFoodLossMax: number;
+ }
+ 
+ export const DEFAULT_DEFENSE_BATTLE: Readonly<DefenseBattleConfig> = Object.freeze({
+@@ -50,6 +53,8 @@ export const DEFAULT_DEFENSE_BATTLE: Readonly<DefenseBattleConfig> = Object.free
+     fortressMaxHp: FORTRESS_MAX_HP,
+     defeatMoraleDelta: MORALE_DELTA.defenseDefeat,
+     routPopulationLossRatio: DEFENSE_ROUT_POPULATION_LOSS,
++    lordWarFoodLossRatio: 0.15,
++    lordWarFoodLossMax: 200,
+ });
+ 
+ function positiveInt(value: unknown): number | null {
+@@ -86,6 +91,8 @@ export function parseDefenseBattleConfig(raw: unknown): DefenseBattleConfig {
+         fortressMaxHp: positiveInt(src.fortressMaxHp) ?? DEFAULT_DEFENSE_BATTLE.fortressMaxHp,
+         defeatMoraleDelta: nonPositiveInt(src.defeatMoraleDelta) ?? DEFAULT_DEFENSE_BATTLE.defeatMoraleDelta,
+         routPopulationLossRatio: unitRatio(src.routPopulationLossRatio) ?? DEFAULT_DEFENSE_BATTLE.routPopulationLossRatio,
++        lordWarFoodLossRatio: unitRatio(src.lordWarFoodLossRatio) ?? DEFAULT_DEFENSE_BATTLE.lordWarFoodLossRatio,
++        lordWarFoodLossMax: nonNegativeInt(src.lordWarFoodLossMax) ?? DEFAULT_DEFENSE_BATTLE.lordWarFoodLossMax,
+     };
+ }
+ 
+diff --git a/assets/scripts/core/systems/LordWarDefense.ts b/assets/scripts/core/systems/LordWarDefense.ts
+new file mode 100644
+index 000000000..8e0128eb5
+--- /dev/null
++++ b/assets/scripts/core/systems/LordWarDefense.ts
+@@ -0,0 +1,41 @@
++/**
++ * LordWarDefense — 天下戰事的守城戰（使用者 12/27）：誰來攻、輸了扣多少軍糧。
++ * 戰場沿用年終守城的關卡與守軍編法，敵將換成宣戰的諸侯；輸了不丟城。純函式，不依賴 cc。
++ */
++import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
++import type { WorldCity, WorldWar } from '../../shared/lords/WorldTruth';
++import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
++
++/** 戰場結算時帶給 GameSession 的資料 */
++export interface LordWarBattle {
++    warId: string;
++    /** 敵軍在戰場上的折損比例（0～1），換算成諸侯出兵的折損 */
++    enemyLossRatio: number;
++    /** 輸了扣現有軍糧的比例與上限（data/defense-battle.json） */
++    foodLossRatio: number;
++    foodLossMax: number;
++}
++
++/** 守城戰結算結果（畫面顯示用，不存檔） */
++export interface LordDefenseResult {
++    won: boolean;
++    foodLost: number;
++}
++
++/** 正在打玩家城、而且城還在玩家手上的第一筆戰事（依宣戰季、戰事代號） */
++export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>): WorldWar | null {
++    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID);
++    return mine.sort((a, b) => a.startSeason - b.startSeason || (a.warId < b.warId ? -1 : 1))[0] ?? null;
++}
++
++export function lordDefenseFoodLoss(food: number, ratio: number, max: number): number {
++    return Math.max(0, Math.min(Math.floor(max), Math.floor(Math.max(0, food) * Math.max(0, Math.min(1, ratio)))));
++}
++
++/** 結算畫面多出來的一行 */
++export function lordDefenseLines(result: LordDefenseResult | null | undefined, tr: LineTranslate = ZH_LINE_TRANSLATE): string[] {
++    if (!result) return [];
++    return [result.won
++        ? tr('settle.lordwar.repelled', '敵軍退兵，城守住了')
++        : tr('settle.lordwar.raided', '敵軍掠糧收兵，城沒丟｜軍糧 -{0}', result.foodLost)];
++}
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 836336267..d12cdc386 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -184,9 +184,9 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+ /** 諸侯打玩家城的結果：改天下資料與勢力表；事件（warId、cityId、outcome、season）和換季那份同一種 */
+ export function defendForPlayer(
+     world: RivalWorld, saved: WorldSaveFields, seat: string, season: number,
+-    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0,
++    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0, keepCity = false,
+ ): WorldLordSeasonResult {
+-    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss);
++    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss, keepCity);
+     if (events.length === 0) return { world, saved, events };
+     return {
+         world: withLords(world, state),
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index 3a925c764..3ba96e69d 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -116,6 +116,9 @@ export interface IBattleEntryParams {
+   /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
+   defenderSiegeTurns?: number;
+ 
++  /** 天下戰事守城戰的戰事代號；有值時結算走 LordWarDefense，不算年終守城 */
++  lordWarId?: string;
++
+   /** 遭遇戰 ID（對應 encounters.json） */
+   encounterId: string;
+ 
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index 692d22c59..d89434bcf 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -510,7 +510,7 @@ function recallGarrisons(d: Draft, rules: LordRules): void {
+ }
+ 
+ /** 打到玩家城的仗：玩家戰場打完交回雙方戰損；攻方戰損按出兵比例分給盟軍 */
+-export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: boolean, attackerLoss: number, rules: LordRules, defenderLoss = 0): { state: WorldState; events: LordWorldEvent[] } {
++export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: boolean, attackerLoss: number, rules: LordRules, defenderLoss = 0, keepCity = false): { state: WorldState; events: LordWorldEvent[] } {
+     const d = draftOf(s);
+     const events: LordWorldEvent[] = [];
+     const w = d.worldWars.find((q) => q.warId === warId);
+@@ -531,6 +531,8 @@ export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: bo
+         w.rounds = [...w.rounds, { season: d.season, attackerLoss: lost, defenderLoss: Math.max(0, roundHalfUp(defenderLoss)) }].slice(-WORLD_LIMITS.maxRounds);
+         events.push({ season: d.season, kind: 'battle', lordId: w.attackerId, targetLordId: PLAYER_LORD_ID, cityId: w.cityId, warId });
+         if (playerWon) endWar(d, w, 'repelled', events, rules);
++        // 守方保城（使用者 12/27：守城戰輸了不丟城）：攻方掠完收兵
++        else if (keepCity) endWar(d, w, 'withdrawn', events, rules);
+         else capture(d, w, events, rules);
+     }
+     return { state: d as WorldState, events };
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0198a8cd1..3a1826f8b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2289,6 +2289,10 @@ export class LobbyScene extends Component {
+     private _sortieFromBattleEntry = false;
+     /** 正在準備年終守城：編制頁顯示的對手就是這一場；確認後開打，取消清掉 */
+     private _yearEndPrep: EncounterConfig | null = null;
++    /** _yearEndPrep 是天下戰事守城戰時的戰事代號（同一套守城關卡與編制流程） */
++    private _lordWarPrep: string | null = null;
++    /** 玩家這次選了「先不理」的戰事：本次大廳不再問 */
++    private _lordWarSkipped: string | null = null;
+ 
+     /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
+     private _quickOffer: QuickSortieRequest | null = null;
+@@ -2300,6 +2304,7 @@ export class LobbyScene extends Component {
+             void tapGuard.runExclusive(() => this._launchYearEndDefense(yearEnd));
+             return;
+         }
++        if (this._askLordDefense()) return;
+         const encounter = this._currentEncounter();
+         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
+         const lockedHint = this._seasonLockedNextHint();
+@@ -9564,6 +9569,7 @@ export class LobbyScene extends Component {
+         if (!encounter) return;
+         const invader = strongestInvader(session.rivals, session.rivalRulerIds);
+         const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
++        this._lordWarPrep = null;
+         // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
+         this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
+         this._sortieFromBattleEntry = true;
+@@ -9574,9 +9580,40 @@ export class LobbyScene extends Component {
+         await this._openFirstBattleLoadout();
+     }
+ 
++    /** 有諸侯打到城下：出戰前問要不要迎戰。不理就照原本出征，戰事到期對方自己收兵。回 true 表示已開窗 */
++    private _askLordDefense(): boolean {
++        const war = services().session.pendingLordDefense();
++        if (!war || war.warId === this._lordWarSkipped || this._defenseEncounters.length === 0) return false;
++        const i18n = services().i18n;
++        showConfirmModal(this.node, {
++            key: 'lordwar.defense',
++            title: i18n.tr('battle.lordwar.title', '{0}軍圍城', war.nationName),
++            body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
++            buttons: [
++                { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
++                { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped = war.warId; this._chooseSortieMode(); } },
++            ],
++        });
++        return true;
++    }
++
++    /** 沿用年終守城的關卡、守軍編法與編制流程，敵將換成宣戰的諸侯 */
++    private async _startLordDefense(war: { warId: string; generalId: string }): Promise<void> {
++        const tier = yearEndDefenseTierFor(services().session.gameTime.currentYear, this._yearEndDefense);
++        const encounter = this._defenseEncounters.find((e) => e.id === tier.encounterId) ?? this._defenseEncounters[0];
++        if (!encounter) return;
++        const known = this._generals.some((g) => g.id === war.generalId);
++        this._yearEndPrep = known ? { ...encounter, enemyGeneralId: war.generalId } : encounter;
++        this._lordWarPrep = war.warId;
++        this._sortieFromBattleEntry = true;
++        await this._openFirstBattleLoadout();
++    }
++
+     /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
+     private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
++        const lordWarId = this._lordWarPrep;
+         this._yearEndPrep = null;
++        this._lordWarPrep = null;
+         this._loadoutGate.reset();
+         saveBattleControlPrefs({ autoPlay: false });
+         await this._ensureWeatherSeasonTable();
+@@ -9584,6 +9621,7 @@ export class LobbyScene extends Component {
+         void this._sortieHint?.complete();
+         services().scene.switchScene(SceneName.Battle, {
+             ...params,
++            ...(lordWarId ? { lordWarId } : {}),
+             enemyGeneralId: encounter.enemyGeneralId,
+             tutorial: false,
+             teachingSpirit: null,
+@@ -11557,6 +11595,7 @@ export class LobbyScene extends Component {
+                 this._closeRetireReview();
+                 this._closeSortieSetup();
+                 this._yearEndPrep = null;
++                this._lordWarPrep = null;
+                 const deckSelectHost = this._deckSelect?.host;
+                 if (deckSelectHost) {
+                     deckSelectHost.node.active = false;
+diff --git a/i18n-requests/1228-c-lord-war-defense.json b/i18n-requests/1228-c-lord-war-defense.json
+new file mode 100644
+index 000000000..c4ebd0f44
+--- /dev/null
++++ b/i18n-requests/1228-c-lord-war-defense.json
+@@ -0,0 +1,47 @@
++{
++  "task": "天下戰事守城戰",
++  "requests": [
++    {
++      "key": "battle.lordwar.title",
++      "zhTW": "{0}軍圍城",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "圍城詢問窗標題，{0}＝勢力名",
++      "maxWidth": 16
++    },
++    {
++      "key": "battle.lordwar.body",
++      "zhTW": "打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "圍城詢問窗內文",
++      "maxWidth": 60
++    },
++    {
++      "key": "battle.lordwar.fight",
++      "zhTW": "迎戰",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "按鈕",
++      "maxWidth": 6
++    },
++    {
++      "key": "battle.lordwar.later",
++      "zhTW": "先不理",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "按鈕",
++      "maxWidth": 6
++    },
++    {
++      "key": "settle.lordwar.repelled",
++      "zhTW": "敵軍退兵，城守住了",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "結算畫面一行",
++      "maxWidth": 20
++    },
++    {
++      "key": "settle.lordwar.raided",
++      "zhTW": "敵軍掠糧收兵，城沒丟｜軍糧 -{0}",
++      "screen": "大廳出戰／戰鬥結算",
++      "note": "結算畫面一行，{0}＝扣掉的軍糧",
++      "maxWidth": 26
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/LordWarDefense.test.ts b/tests/LordWarDefense.test.ts
+new file mode 100644
+index 000000000..f59419e63
+--- /dev/null
++++ b/tests/LordWarDefense.test.ts
+@@ -0,0 +1,100 @@
++/**
++ * 天下戰事守城戰（使用者 12/27）：沿用年終守城關卡，輸了不丟城只扣軍糧，戰果交給天下戰事。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense } from '../assets/scripts/core/systems/LordWarDefense';
++import { parseDefenseBattleConfig } from '../assets/scripts/core/systems/DefenseBattle';
++import table from '../assets/resources/data/world-city-start-owner.v1.json';
++import { resolvePlayerDefense } from '../assets/scripts/shared/lords/WorldRules';
++
++const read = (file: string): string => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
++
++/** 曹操勢力打玩家的襄陽 */
++function warSave(): unknown {
++    return {
++        worldCities: { xiangyang: { ownerId: 'player', garrison: 100 } },
++        worldWars: [{ warId: 'w1', attackerId: 'wei', defenderId: 'player', cityId: 'xiangyang', startSeason: 1, attackerTroops: 500, officerIds: [], allies: [], rounds: [] }],
++    };
++}
++
++export function createLordWarDefenseSuite(): TestSuite {
++    const suite = new TestSuite('LordWarDefense (天下戰事守城戰)');
++
++    suite.test('軍糧扣現有的 15%、最多 200；不扣成負數', () => {
++        const config = parseDefenseBattleConfig(JSON.parse(read('assets/resources/data/defense-battle.json')));
++        const loss = (food: number): number => lordDefenseFoodLoss(food, config.lordWarFoodLossRatio, config.lordWarFoodLossMax);
++        assert.equals(45, loss(300));
++        assert.equals(180, loss(1200));
++        assert.equals(200, loss(5000));
++        assert.equals(0, loss(0));
++        assert.equals(0, loss(-10));
++    });
++
++    suite.test('只挑打玩家、還沒結束、城還在玩家手上的戰事', () => {
++        const war = (warId: string, extra: object): never => ({ warId, attackerId: 'a', defenderId: 'player', cityId: 'c1', startSeason: 1, attackerTroops: 1, officerIds: [], allies: [], rounds: [], ...extra }) as never;
++        const cities = { c1: { ownerId: 'player' }, c2: { ownerId: 'b' } } as never;
++        assert.equals(null, pendingPlayerDefense([war('w1', { outcome: 'repelled' }), war('w2', { defenderId: 'b' }), war('w3', { cityId: 'c2' })], cities));
++        assert.equals('w4', pendingPlayerDefense([war('w5', { startSeason: 3 }), war('w4', { startSeason: 2 })], cities)!.warId);
++    });
++
++    suite.test('守方保城：輸了敵軍收兵、城主不變；不帶參數照舊丟城', () => {
++        const state = {
++            season: 2,
++            lords: { a: { lordId: 'a', troops: 1000, officerIds: [], fallen: false } },
++            worldCities: { c1: { ownerId: 'player', garrison: 100 } },
++            worldWars: [{ warId: 'w', attackerId: 'a', defenderId: 'player', cityId: 'c1', startSeason: 2, attackerTroops: 500, officerIds: [], allies: [], rounds: [] }],
++            worldPacts: {}, worldLordPlans: {}, worldOfficers: {},
++        };
++        const rules = JSON.parse(read('assets/resources/data/lord-brain.v1.json'));
++        const kept = resolvePlayerDefense(JSON.parse(JSON.stringify(state)) as never, 'w', false, 100, rules, 0, true).state;
++        assert.equals('player', kept.worldCities.c1.ownerId);
++        assert.equals('withdrawn', kept.worldWars[0].outcome);
++    });
++
++    suite.test('大地圖總開關關著：沒有守城戰', () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        (session as any)._worldSave = warSave();
++        assert.equals(null, session.pendingLordDefense());
++    });
++
++    for (const [label, result] of [['打輸', 'enemy-win'], ['打贏', 'player-win']] as const) {
++        suite.test(`整場結算（${label}）：戰果交給天下戰事、城不丟、不算年終守城、不扣民心`, async () => {
++            const world = table as unknown as { worldTableOn: boolean };
++            const before = world.worldTableOn;
++            world.worldTableOn = true;
++            try {
++                const session = new GameSession();
++                session.setRosterStore(new InMemoryRosterStore([{ id: 'zhao-yun', name: '趙雲', faction: 'player' } as never]));
++                (session as any)._worldSave = warSave();
++                const war = session.pendingLordDefense()!;
++                assert.equals('w1', war.warId);
++                assert.isTrue(war.generalId.length > 0);
++                const morale = (session as any)._cityEconomy.morale;
++                const food = session.military.food;
++                const record = await session.recordBattle(['zhao-yun'], result, { lordWar: { warId: 'w1', enemyLossRatio: 0.5, foodLossRatio: 0.15, foodLossMax: 200 } });
++                const lost = result === 'enemy-win' ? Math.floor(food * 0.15) : 0;
++                assert.equals(lost, record.lordDefense!.foodLost);
++                assert.equals('player', (session as any)._worldSave.worldCities.xiangyang.ownerId);
++                const ended = session.peekLordWorldWar('w1')!;
++                assert.equals(result === 'enemy-win' ? 'withdrawn' : 'repelled', ended.outcome);
++                assert.equals(250, ended.rounds[0].attackerLoss);
++                assert.equals(null, session.pendingLordDefense());
++                assert.equals(0, session.yearEndDefenseYear);
++                if (result === 'enemy-win') assert.equals(morale, (session as any)._cityEconomy.morale);
++                const again = await session.recordBattle(['zhao-yun'], 'enemy-win', { lordWar: { warId: 'w1', enemyLossRatio: 0, foodLossRatio: 0.15, foodLossMax: 200 } });
++                assert.equals(undefined, again.lordDefense);
++            } finally { world.worldTableOn = before; }
++        });
++    }
++
++    suite.test('結算畫面那一行', () => {
++        assert.equals(0, lordDefenseLines(null).length);
++        assert.equals('敵軍掠糧收兵，城沒丟｜軍糧 -45', lordDefenseLines({ won: false, foodLost: 45 })[0]);
++    });
++
++    return suite;
++}
