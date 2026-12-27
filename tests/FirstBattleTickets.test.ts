@@ -15,6 +15,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, MENTOR_TEN_PULL_TICKETS, SUPPORT_TICKET_BUNDLES } from '../assets/scripts/core/systems/SupportTicketSources';
 import { STARTER_GACHA_WALLET } from '../assets/scripts/core/services/GachaWalletRules';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const rewardConfig = normalizeRewardConfig(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'reward-config.json'), 'utf8')));
 
@@ -110,6 +111,22 @@ export function createFirstBattleTicketsSuite(): TestSuite {
         assert.equals(5, s.wallet.balance('mentorTickets'));
         assert.equals(0, await s.session.backfillFirstBattleTickets(), '第二次不補');
         assert.equals(5, s.wallet.balance('mentorTickets'));
+    });
+
+    suite.test('打過仗→開新檔→進大廳不補發；新檔真的打完第一仗才發', async () => {
+        const { session, wallet } = await rig();
+        session.setRosterStore(new InMemoryRosterStore([{ id: 'liu', name: 'liu', faction: 'shu', gender: '男', age: 30, hp: 1000 } as unknown as GeneralConfig]));
+        await session.recordBattle(['liu'], 'player-win', {});
+        assert.equals(1, session.lastBattleSnapshots.length, '前一局有戰鬥序號');
+        session.startNewGame(5);
+        wallet.bag.mentorTickets = 0;
+        session.recordLoginAt(Date.UTC(2026, 0, 5, 4));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        assert.equals(0, wallet.balance('mentorTickets'), '新檔沒打仗，不補發');
+        assert.equals(false, session.firstBattleTicketGranted);
+        const first = await session.recordBattle([], 'player-win', {});
+        assert.equals(5, first.firstBattleTickets);
+        assert.equals(5, wallet.balance('mentorTickets'));
     });
 
     suite.test('季首勝軍令狀：回報實際入帳張數，同季第二場不再回報', async () => {

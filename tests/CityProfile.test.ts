@@ -57,14 +57,13 @@ export function createCityProfileSuite(): TestSuite {
         assert.equals(1.05, clampPriceOffset(1.05));
     });
 
-    suite.test('相鄰未回指（非雙向）與指向未知城市被拒', () => {
+    suite.test('城市檔不可自己寫相鄰（只有道路表一份）', () => {
         const f = cloneFile();
         f.cities[1].adjacency = ['atlantis'];
         const result = parseCityProfileFile(f);
         assert.isFalse(result.ok);
         if (result.ok) return;
-        assert.isTrue(result.errors.some((e) => e.includes('未知城市')));
-        assert.isTrue(result.errors.some((e) => e.includes('未回指')));
+        assert.isTrue(result.errors.some((e) => e.includes('相鄰只寫在')));
     });
 
     suite.test('provisional 非 true 或 schema 錯誤被拒', () => {
