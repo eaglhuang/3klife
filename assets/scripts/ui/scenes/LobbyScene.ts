@@ -2610,6 +2610,7 @@ export class LobbyScene extends Component {
             bringToFront: (host) => this._bringNodeToFront(host.node),
             lookup: () => (key: string): string => services().i18n.t(key),
             toast: (message, seconds) => { const v = ccView.getVisibleSize(); services().event.emit('SHOW_TOAST', { message, duration: seconds && ACADEMY_MOBILE_UI_ON && v.height > v.width ? seconds : 2.5 }); },
+            hideToast: () => { services().event.emit('HIDE_TOAST', {}); },
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
