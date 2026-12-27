@@ -25,7 +25,7 @@ diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/m
 index dff5a72ca..5db33f15f 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -10460,3 +10460,3 @@ export class GameSession implements AcademyRecordPort {
+@@ -10458,3 +10458,3 @@ export class GameSession implements AcademyRecordPort {
              if (good && this._itemApi && dishLuck(line.generalId, season)) {
 -                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}` });
 +                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}`, generalId: line.generalId });
