@@ -859,7 +859,7 @@
       "name": "陳",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "specialties": ["good_farming", "good_pottery"],
+      "specialties": ["good_farming", "good_pottery", "good_cooking_brew"],
       "priceOffset": { "arms": 0.98, "food": 0.88 },
       "facilityOwnerSeeds": ["chen:mkt_street", "chen:mkt_carpenter"],
       "roamingNpcs": [
@@ -873,7 +873,7 @@
       "name": "譙",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "specialties": ["good_farming", "good_smithing"],
+      "specialties": ["good_farming", "good_smithing", "good_cooking_brew"],
       "priceOffset": { "arms": 0.93, "food": 0.89 },
       "facilityOwnerSeeds": ["qiao:mkt_smith", "qiao:mkt_guild"],
       "roamingNpcs": [

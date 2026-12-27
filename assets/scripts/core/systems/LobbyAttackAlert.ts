@@ -7,7 +7,7 @@
 let pending: { readonly clanId: string; readonly count: number } | null = null;
 let notice: { readonly clanId: string; readonly lines: readonly string[] } | null = null;
 
-/** lines＝這一季每場來犯一句；accumulate＝快轉中：接在已記的後面（快轉開始時呼叫端先清掉） */
+/** lines＝這一季每場來犯一句；accumulate＝快轉中：接在還沒看的後面，一律不清掉 */
 export function noteSeasonAttacks(clanId: string, lines: readonly string[], accumulate = false): void {
     const total = lines.length + (accumulate ? unseenAttackCount(clanId) : 0);
     const all = accumulate ? [...attackNoticeLines(clanId), ...lines] : [...lines];
