@@ -1,0 +1,52 @@
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index b7b72c44a..91ffa6cdf 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -112,2 +112,3 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
++    'year1.first.season_done_short': '可打工、練手藝，或推進季節',
+     'year1.first.season_done_title': '這一季的正事　已完成',
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 38fc3f965..ee983c53d 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -54,2 +54,4 @@ export interface Year1GoalsPanelView {
+     nextActionText?: string | null;
++    /** 窄版（直式、手機橫拿）第二行改放的短句；沒有就用 nextActionText */
++    compactText?: string;
+     /** 「下一步」按鈕導向的 LobbyActionId；null＝沒有可導向的功能（按鈕隱藏） */
+@@ -111,2 +113,3 @@ export class Year1GoalsController {
+             nextActionText: actionText,
++            compactText: seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined,
+             nextAction: seasonDone ? null : needChild ? 'bonding' : view.next?.nextAction ?? null,
+@@ -194,4 +197,4 @@ export interface Year1PortraitLines { first: string; second: string }
+  */
+-export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText'>): Year1PortraitLines {
+-    return { first: view.progressText, second: stripTrailingJoke(view.nextActionText ?? view.hintText) };
++export function year1PortraitLines(view: Pick<Year1GoalsPanelView, 'progressText' | 'hintText' | 'nextActionText' | 'compactText'>): Year1PortraitLines {
++    return { first: view.progressText, second: stripTrailingJoke(view.compactText ?? view.nextActionText ?? view.hintText) };
+ }
+diff --git a/i18n-requests/first-year-focus-done-1228b.json b/i18n-requests/first-year-focus-done-1228b.json
+index 06428dad7..7f516f362 100644
+--- a/i18n-requests/first-year-focus-done-1228b.json
++++ b/i18n-requests/first-year-focus-done-1228b.json
+@@ -4,2 +4,3 @@
+     {"key": "year1.first.season_done", "zhTW": "這一季的正事做完了。還可以打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 26, "note": "首年目標卡：本季目標都完成時"},
++    {"key": "year1.first.season_done_short", "zhTW": "可打工、練手藝，或推進季節", "screen": "lobby", "maxWidth": 13, "note": "窄版（直式、手機橫拿）用的短句"},
+     {"key": "year1.first.season_done_title", "zhTW": "這一季的正事　已完成", "screen": "lobby", "maxWidth": 12, "note": "同上，卡片第一行"},
+diff --git a/tests/FirstYearFocusDone.test.ts b/tests/FirstYearFocusDone.test.ts
+index 2628b9885..af4a242ec 100644
+--- a/tests/FirstYearFocusDone.test.ts
++++ b/tests/FirstYearFocusDone.test.ts
+@@ -9,2 +9,4 @@ import { firstYearGoalTable } from '../assets/scripts/core/systems/FirstYearGoal
+ import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
++import { year1PortraitLines } from '../assets/scripts/ui/core/Year1GoalsController';
+ import { bagDetail } from '../assets/scripts/ui/coreux/BagModel';
+@@ -23,2 +25,6 @@ export function createFirstYearFocusDoneSuite(): TestSuite {
+         assert.equals(null, panel.view().nextAction);
++        assert.equals('可打工、練手藝，或推進季節', year1PortraitLines(panel.view()).second);
++        // 手機橫拿（縮放 0.36）：短句用原字級放得下，不再往下縮
++        const fit = year1CardFit(null, 0.36);
++        assert.isTrue(fit.font * 0.36 >= 12 && year1PortraitLines(panel.view()).second.length * fit.font <= fit.textWidth);
+         await nextSeason(session);
