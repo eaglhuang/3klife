@@ -1,0 +1,157 @@
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 046af6d48..ceabbb181 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -70,8 +70,19 @@ export class Year1GoalsController {
+         const allDone = view.completedCount >= view.total;
+         // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
+         const hint = buildYear1ProgressHint(this._table, view);
+-        const hintText = view.next
+-            ? t('year1.panel.next', t(view.next.actionKey))
++        // 沒有子嗣時培育畫面是空頁：改帶去結親，卡片上的字跟著改，不叫玩家和還沒出生的孩子互動
++        const needChild = view.next?.nextAction === 'nurture' && session.hasNurtureChild === false;
++        // 新字還沒進翻譯總檔前用中文原文
++        const pending = (key: string, zh: string): string => { const text = t(key); return text === key ? zh : text; };
++        let actionText: string | null = null;
++        if (needChild) actionText = pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
++        else if (view.next) actionText = t(view.next.actionKey);
++        // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
++        if (actionText !== null && view.next?.trigger.type === 'year-end-rank') {
++            actionText = `${stripTrailingJoke(actionText)}，${pending('year1.goal.top3_sprint.how', '推進到年底就會結算')}`;
++        }
++        const hintText = actionText !== null
++            ? t('year1.panel.next', actionText)
+             : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
+         return {
+             visible: view.visible,
+@@ -80,9 +91,8 @@ export class Year1GoalsController {
+                 : t(hint.key === 'year1.hint.wrapup' ? 'year1.hint.wrapup' : 'year1.hint.done'),
+             ratio: hint.total > 0 ? hint.step / hint.total : 0,
+             hintText,
+-            nextActionText: view.next ? t(view.next.actionKey) : null,
+-            // 沒有子嗣時培育畫面是空頁：改帶去結親
+-            nextAction: view.next?.nextAction === 'nurture' && session.hasNurtureChild === false ? 'bonding' : view.next?.nextAction ?? null,
++            nextActionText: actionText,
++            nextAction: needChild ? 'bonding' : view.next?.nextAction ?? null,
+             grandSlam: view.grandSlam,
+         };
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b9696c48f..1f6992054 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -5257,7 +5257,8 @@ export class LobbyScene extends Component {
+         const panel = this._year1Panel;
+         if (!goals || !panel) return;
+         // 任何面板開著時不顯示、也不領獎跳提示；回大廳後由同步流程再刷新（教學步驟條掛在面板底下，一起收）
+-        if (isLobbyPanelOpen(this.node.children)) { panel.node.active = false; return; }
++        // 記下是整頁收掉的，巡檢才會在關頁後叫回來
++        if (isLobbyPanelOpen(this.node.children) || this._seasonNewsShowing) { panel.node.active = false; this._year1HiddenByPanel = true; return; }
+         // 新玩家開場（信、名將登場、宿命轉蛋）期間不顯示進度條也不領獎；開場結束後再接手
+         if (this._isOpeningInProgress() || services().session.openingPhase !== null) {
+             panel.node.active = false;
+@@ -7412,6 +7413,7 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _year1HiddenByPanel = false;
++    private _seasonNewsShowing = false;
+ 
+     /**
+      * 浮層讓位巡檢（第 12 版修錯 5、7）：
+@@ -9159,10 +9161,14 @@ export class LobbyScene extends Component {
+             const year1Host = this.node.getChildByName('Year1GoalsHost');
+             const year1WasOn = !!year1Host?.active;
+             if (year1Host) year1Host.active = false;
++            this._seasonNewsShowing = true;
+             try {
+             await this._seasonNewsPopup.show(host, view);
+             } finally {
++                this._seasonNewsShowing = false;
+                 if (year1Host?.isValid) year1Host.active = year1WasOn;
++                // 小報期間巡檢可能想叫回卡片而被擋下：讓下一輪巡檢再叫一次
++                if (!year1WasOn) this._year1HiddenByPanel = true;
+             }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報開啟失敗', error);
+diff --git a/i18n-requests/first-year-guide-1228b.json b/i18n-requests/first-year-guide-1228b.json
+new file mode 100644
+index 000000000..777b1015d
+--- /dev/null
++++ b/i18n-requests/first-year-guide-1228b.json
+@@ -0,0 +1,19 @@
++{
++  "task": "1228-b 第一年畫面指引",
++  "requests": [
++    {
++      "key": "year1.goal.first_talk.no_child",
++      "zhTW": "先結親生個孩子，再回來陪孩子",
++      "screen": "大廳首年目標卡",
++      "maxWidth": 18,
++      "note": "第 5 步但還沒有孩子，前往鈕改開結親"
++    },
++    {
++      "key": "year1.goal.top3_sprint.how",
++      "zhTW": "推進到年底就會結算",
++      "screen": "大廳首年目標卡",
++      "maxWidth": 10,
++      "note": "接在第 6 步目標後面，逗號連接"
++    }
++  ]
++}
+diff --git a/tests/FirstYearGuide.test.ts b/tests/FirstYearGuide.test.ts
+new file mode 100644
+index 000000000..b35ee5e82
+--- /dev/null
++++ b/tests/FirstYearGuide.test.ts
+@@ -0,0 +1,51 @@
++// @spec-source → 第一年畫面指引：目標卡叫得回、第 6 步說明何時結算、沒孩子時指去結親
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { createEmptyYear1GoalsState, getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++import { Year1GoalsController } from '../assets/scripts/ui/core/Year1GoalsController';
++
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++
++const viewAt = (doneBefore: number, hasNurtureChild: boolean) => {
++    const table = getYear1GoalTable();
++    const state = createEmptyYear1GoalsState();
++    state.completed.push(...table.goals.slice(0, doneBefore).map((g) => g.id));
++    return new Year1GoalsController({
++        session: { year1Goals: state, currentYear: table.year, hasNurtureChild, markYear1GoalClaimed: async () => undefined, excludeFromYearSilverIncome: () => undefined },
++        claim: async () => ({ ok: false } as never),
++        t: (key: string, ...args: string[]) => [key, ...args].join('|'),
++        toast: () => undefined,
++    }).getView();
++};
++
++export function createFirstYearGuideSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearGuide（第一年畫面指引）');
++
++    suite.test('六步每一步都有導向，完成一步就換下一步', () => {
++        const table = getYear1GoalTable();
++        const seen = table.goals.map((_g, i) => viewAt(i, true));
++        assert.equals('battle,gacha,domestic,bonding,nurture,generalList', seen.map((v) => v.nextAction).join(','));
++        assert.equals(6, new Set(seen.map((v) => v.hintText)).size);
++    });
++
++    suite.test('第 5 步沒有孩子：改去結親，字也跟著改', () => {
++        const view = viewAt(4, false);
++        assert.equals('bonding', view.nextAction);
++        assert.equals('先結親生個孩子，再回來陪孩子', view.nextActionText);
++        assert.equals('nurture', viewAt(4, true).nextAction);
++    });
++
++    suite.test('第 6 步說明要推進到年底才結算', () => {
++        assert.isTrue(viewAt(5, true).nextActionText!.endsWith('，推進到年底就會結算'));
++        assert.equals('generalList', viewAt(5, true).nextAction);
++    });
++
++    suite.test('整頁或季末小報收掉的目標卡記得叫回來', () => {
++        const scene = read('assets/scripts/ui/scenes/LobbyScene.ts');
++        assert.contains(scene, 'panel.node.active = false; this._year1HiddenByPanel = true; return;');
++        assert.contains(scene, '|| this._seasonNewsShowing)');
++    });
++
++    return suite;
++}
