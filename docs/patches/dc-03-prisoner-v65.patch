@@ -1,0 +1,145 @@
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 05f5ca8ae..7c7ea1138 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -12,6 +12,7 @@
+  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
+  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { rosterFactionDisplayName } from './FactionDisplay';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+@@ -151,9 +152,13 @@ export class PrisonerDisposalController {
+         if (this._phase !== 'choose' || !current || !this._selected) return null;
+         const decision = this._selected;
+         if (!this._optionState(current, decision).enabled) return null;
+-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++        // 效果和扣款寫在同一筆
++        const resolution = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!resolution) return null;
+-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+         const line = powResultLine(resolution);
+         if (resolution.ok) {
+             this._phase = 'result';
+@@ -196,10 +201,13 @@ export class PrisonerDisposalController {
+     private async _gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current || this._phase !== 'choose') return null;
+-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++        const result = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!result) return null;
+         if (result.ok) {
+-            this._deps.wallet.spendGold(result.goldSpent);
+             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+             this._speech = result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
+diff --git a/assets/scripts/ui/core/PrisonerPopupController.ts b/assets/scripts/ui/core/PrisonerPopupController.ts
+index d0cd41348..769cf836f 100644
+--- a/assets/scripts/ui/core/PrisonerPopupController.ts
++++ b/assets/scripts/ui/core/PrisonerPopupController.ts
+@@ -13,6 +13,7 @@
+  *
+  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+@@ -91,9 +92,13 @@ export class PrisonerPopupController {
+     async decide(decision: PowDecision): Promise<PowResolution | null> {
+         const current = this._resolve();
+         if (!current) return null;
+-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++        // 效果和扣款寫在同一筆
++        const resolution = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!resolution) return null;
+-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
+         this._notice = powResultLine(resolution);
+         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
+@@ -104,10 +109,13 @@ export class PrisonerPopupController {
+     async gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current) return null;
+-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++        const result = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!result) return null;
+         if (result.ok) {
+-            this._deps.wallet.spendGold(result.goldSpent);
+             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+             this._notice = result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
+diff --git a/tests/PrisonerChargeSave.test.ts b/tests/PrisonerChargeSave.test.ts
+new file mode 100644
+index 000000000..fd567359c
+--- /dev/null
++++ b/tests/PrisonerChargeSave.test.ts
+@@ -0,0 +1,51 @@
++/**
++ * PrisonerChargeSave.test.ts — 任一筆寫檔都當「就在這裡被關掉」：不可只有扣款或只有效果。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { allOrNothing, rig, tick } from './SaveHoldRig';
++import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
++import { PrisonerPopupController } from '../assets/scripts/ui/core/PrisonerPopupController';
++const prison = (t: Awaited<ReturnType<typeof rig>>, spent: number) => ({
++    holdActionSaves: t.hold,
++    prison: { pending: [], prisoners: [], released: [] },
++    military: { food: 0 },
++    resolvePrisoner: async () => { await t.effect(); return { ok: true, goldSpent: spent, reasons: [], record: { targetUid: 'u', targetName: 'n' }, targetName: 'n' }; },
++    giftPrisoner: async () => { await t.effect(); return { ok: true, goldSpent: spent, affectionGained: 1 }; },
++    acceptReleaseEpiphany: async () => { await t.effect(); return { suppliesSpent: spent }; },
++});
++
++export function createPrisonerChargeSaveSuite(): TestSuite {
++    const suite = new TestSuite('PrisonerChargeSave');
++
++    for (const [name, run] of [
++        ['處置頁：處置', async (c: any) => { c._phase = 'choose'; c._selected = 'RELEASE'; await c._confirm(); }],
++        ['處置頁：送禮', async (c: any) => { c._phase = 'choose'; await c._gift(); }],
++    ] as const) {
++        suite.test(name, async () => {
++            const t = await rig();
++            const c = new PrisonerDisposalController({ session: prison(t, 30), wallet: t.wallet } as any) as any;
++            c._resolve = () => ({ record: { targetUid: 'u', targetName: 'n' } });
++            c._optionState = () => ({ enabled: true });
++            await run(c);
++            await tick();
++            allOrNothing(t.written, t.before, t.point());
++        });
++    }
++
++    for (const [name, run] of [
++        ['彈窗：處置', (c: any) => c.decide('RELEASE')],
++        ['彈窗：送禮', (c: any) => c.gift()],
++    ] as const) {
++        suite.test(name, async () => {
++            const t = await rig();
++            const c = new PrisonerPopupController({ session: prison(t, 30), wallet: t.wallet } as any) as any;
++            c._resolve = () => ({ record: { targetUid: 'u', targetName: 'n' } });
++            await run(c);
++            await tick();
++            allOrNothing(t.written, t.before, t.point());
++        });
++    }
++
++    return suite;
++}

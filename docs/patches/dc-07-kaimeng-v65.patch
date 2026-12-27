@@ -1,0 +1,106 @@
+diff --git a/assets/scripts/ui/core/KaimengFlowController.ts b/assets/scripts/ui/core/KaimengFlowController.ts
+index 154213f2b..16b5c424b 100644
+--- a/assets/scripts/ui/core/KaimengFlowController.ts
++++ b/assets/scripts/ui/core/KaimengFlowController.ts
+@@ -260,6 +260,7 @@ export interface KaimengPopupDeps<H extends MentorHoldingsHostLike> {
+     refundFee(amount: number): Promise<boolean>;
+     /** 開蒙成功後存檔；失敗只回報，不中斷流程 */
+     persist(): Promise<unknown>;
++    holdActionSaves?(): () => Promise<void>;
+     toast(message: string): void;
+     /** 開蒙成功後通知宿主（例如刷新培育畫面） */
+     onPerformed?(childId: string): void;
+@@ -369,22 +370,28 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+                 policy,
+                 compatSymbol: child.compatSymbol,
+             };
+-            // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
+-            const fee = vm.preview?.feeSilverDue ?? 0;
+-            if (fee > 0 && !(await this._deps.payFee(fee))) {
+-                this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
+-                this._refresh();
+-                return;
+-            }
+-            const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
+-            if (!result.ok) {
+-                if (fee > 0) await this._deps.refundFee(fee);
+-                const message = result.reason === 'ROSTER_GENDER_MISSING'
+-                    ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
+-                    : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
+-                this._deps.toast(message);
+-                this._refresh();
+-                return;
++            // 扣款到寫紀錄中間有等待：整段壓住存檔，放行後才照舊確認存檔、報成功
++            const release = this._deps.holdActionSaves?.();
++            try {
++                // 先扣款、後寫紀錄：權威端拒絕扣款時不寫入；寫入失敗則退款
++                const fee = vm.preview?.feeSilverDue ?? 0;
++                if (fee > 0 && !(await this._deps.payFee(fee))) {
++                    this._deps.toast(this._deps.t('ui.kaimeng.fail.silver_low'));
++                    this._refresh();
++                    return;
++                }
++                const result = performKaimengWithFamilyArt(input, this._deps.saveSlice);
++                if (!result.ok) {
++                    if (fee > 0) await this._deps.refundFee(fee);
++                    const message = result.reason === 'ROSTER_GENDER_MISSING'
++                        ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
++                        : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
++                    this._deps.toast(message);
++                    this._refresh();
++                    return;
++                }
++            } finally {
++                await release?.();
+             }
+             await this._deps.persist();
+             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 098191ff4..86b6ebe0c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3982,6 +3982,7 @@ export class LobbyScene extends Component {
+             ...kaimengPopupSources(() => this._kaimengSource()),
+             saveSlice: session.lineageSlicePort,
+             silver: () => session.silverLedger.silverBalance(),
++            holdActionSaves: () => services().session.holdActionSaves(),
+             payFee: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'KAIMENG_FEE' })).ok,
+             refundFee: async (amount) => (await services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'KAIMENG_FEE_REFUND' })).ok,
+             persist: async () => { if (session.hasSaveService) await session.save(); },
+diff --git a/tests/KaimengChargeSave.test.ts b/tests/KaimengChargeSave.test.ts
+new file mode 100644
+index 000000000..f8e65b777
+--- /dev/null
++++ b/tests/KaimengChargeSave.test.ts
+@@ -0,0 +1,31 @@
++/**
++ * KaimengChargeSave.test.ts — 任一筆寫檔都當「就在這裡被關掉」：不可只有扣款或只有效果。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { allOrNothing, rig, tick } from './SaveHoldRig';
++
++export function createKaimengChargeSaveSuite(): TestSuite {
++    const suite = new TestSuite('KaimengChargeSave');
++
++    suite.test('啟蒙費：壓住涵蓋扣款到寫紀錄，放行後才確認存檔', () => {
++        const k = fs.readFileSync('assets/scripts/ui/core/KaimengFlowController.ts', 'utf8');
++        const hold = k.indexOf('this._deps.holdActionSaves?.()');
++        const pay = k.indexOf('this._deps.payFee(fee)');
++        const release = k.indexOf('await release?.();');
++        assert.isTrue(hold > 0 && hold < pay && pay < release && release < k.indexOf('await this._deps.persist();', release));
++        assert.isTrue(/holdActionSaves: \(\) => services\(\)\.session\.holdActionSaves\(\),\s+payFee/.test(fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8')));
++    });
++
++    suite.test('銀兩扣款走指令（要等），再做效果：同一筆', async () => {
++        const t = await rig();
++        const release = t.hold();
++        t.session.silverLedger.spendSilver(100);
++        await tick();
++        await t.effect();
++        await release();
++        allOrNothing(t.written, t.before, t.point());
++    });
++
++    return suite;
++}
