@@ -27,7 +27,7 @@ const REL: Record<string, number> = {
     wei: -30, shu: 20, wu: 20, lvbu: -30, yuan: 0, liuzhang: 0, mateng: 0, nanman: -10, dongzhuo: -30,
     sunjian: 0, liubiao: 10, gongsunzan: -10, taoqian: 10, kongrong: 10,
 };
-const SEEDS = [1, 2, 3];
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const SEASONS = 40;
 
 function opening(): any {
@@ -93,7 +93,8 @@ function runSeed(seed: number): Record<string, number> {
     }
     const fallen = Object.values(s.lords).filter((l: any) => l.fallen).length - fallenAtStart;
     const open = [...seen.values()].filter((r) => !r.closed);
-    const violations = open.filter((r) => r.start < SEASONS - 1).length;
+    // 未結案且已超過引擎的最長戰期（maxWarSeasons）才算違規；未超期的是正常進行中
+    const violations = open.filter((r) => SEASONS - 1 - r.start >= rules.exec.maxWarSeasons).length;
     return {
         fallen, playerWars: playerWars.size, allWars: allWars.size, alliances, maxShare: Math.round(maxShare * 1000) / 1000, firstDominant,
         warsSeen: seen.size, warsClosed: seen.size - open.length, warsByPlayerSettle: [...seen.values()].filter((r) => r.byPlayer).length, warsOpenLastSeason: open.length - violations, warsOpenEarlyViolations: violations,
