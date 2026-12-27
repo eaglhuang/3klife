@@ -29,7 +29,15 @@ interface Table {
 const TABLE = table as unknown as Table;
 
 /** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（只有預覽模式有效） */
+let forcedOn: boolean | null = null;
+
+/** 只給測試用：強制開或關（null＝照資料檔與網址）。正式程式不呼叫。 */
+export function setWorldTableOnForTest(v: boolean | null): void {
+    forcedOn = v;
+}
+
 export function worldTableOn(): boolean {
+    if (forcedOn !== null) return forcedOn;
     if (TABLE.worldTableOn === true) return true;
     return /[?&]worldTableOn=1(&|$)/.test(previewSearch());
 }
