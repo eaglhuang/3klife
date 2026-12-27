@@ -1,0 +1,100 @@
+diff --git a/tests/GachaPullCharge.test.ts b/tests/GachaPullCharge.test.ts
+new file mode 100644
+index 000000000..b2de07145
+--- /dev/null
++++ b/tests/GachaPullCharge.test.ts
+@@ -0,0 +1,94 @@
++/** 抽卡扣款中斷：每一個卡池，任一個寫檔點被關掉都不可以白抽。走 LobbyScene 本體與正式接線。 */
++import { TestSuite } from './TestRunner';
++import { costSuite, CostRow, CostCtx, readData, tick } from './CostCrashRig';
++import { itemCount } from '../assets/scripts/core/systems/PlayerInventory';
++
++const req = (p: string): any => require(`../assets/scripts/${p}`);
++
++/** 把這次開的遊戲接上正式服務與一個新的大廳 */
++async function lobby(c: CostCtx): Promise<any> {
++    const l = req('core/managers/ServiceLoader').services();
++    l.session = c.session;
++    l.createSaveStorageAdapter = () => c.adapter;
++    l.bindSaveStorage();
++    await c.session.load();
++    l.resource.loadJson = async (p: string) => JSON.parse(require('fs').readFileSync(`assets/resources/${p}.json`, 'utf8'));
++    // 教官池靠支援卡目錄展開獎池（正式遊戲在啟動時載入）
++    l.supportCards = req('shared/support/SupportCardConfig').normalizeSupportCards(readData('academy-support-cards'));
++    l.applyItemConfig();
++    const { LobbyScene } = req('ui/scenes/LobbyScene');
++    const scene: any = new LobbyScene();
++    const { GachaWalletPort } = req('core/api/localserver/GachaWalletPort');
++    l.bindWalletAuthority(new GachaWalletPort(scene._localGachaService));
++    return scene;
++}
++
++/** 畫面掛載改成只收按鈕處理器 */
++function captureButtons(scene: any): Record<string, () => unknown> {
++    const buttons: Record<string, () => unknown> = {};
++    const mount = async (_h: string, _s: string, bindings: any[] = []) => {
++        for (const b of bindings) buttons[b.buttonId] = b.handler;
++        return { node: { active: true, isValid: true, on: () => {}, off: () => {} }, binder: null };
++    };
++    scene._mountPreviewScreenHost = mount;
++    return buttons;
++}
++
++const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
++const amount = (c: CostCtx, k: any) => c.gacha.getCurrencyAmount(k);
++const gold = (c: CostCtx) => amount(c, 'gold');
++const gems = (c: CostCtx) => amount(c, 'gems');
++const fund = (c: CostCtx, g = 100000, j = 100000) => { c.gacha.grantCurrency('gold', g); c.gacha.grantCurrency('gems', j); };
++const hero = (id: string, extra: Record<string, unknown> = {}): any =>
++    ({ id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, maxLifespan: 70, str: 50, int: 50, cha: 50, luk: 10, ...extra });
++const set = (c: CostCtx, key: string, value: unknown) => { (c.session as any)[key] = value; };
++
++function gachaRow(name: string, run: string, args: unknown[] = []): CostRow {
++    return {
++        name,
++        arrange: (c) => {
++            fund(c);
++            // 召喚券、支援券、銅錢也備足
++            for (const key of Object.keys(c.gacha.getWalletSnapshot())) {
++                if (key !== 'gold' && key !== 'gems') c.gacha.grantCurrency(key as never, 100000);
++            }
++        },
++        act: async (c) => {
++            const scene = await lobby(c);
++            req('core/managers/ServiceLoader').services().localApi.setRewardHooks({ entropy: () => '00'.repeat(32) });
++            const raw = readData('generals');
++            scene._generals = Array.isArray(raw) ? raw : raw.generals;
++            await scene._loadGachaMainPools();
++            const random = Math.random;
++            let n = 0;
++            Math.random = () => ((n += 0.137) % 1);
++            c.session.setRandomSource(Math.random);
++            try {
++                await scene[run](...args);
++                await settle();
++            } finally { Math.random = random; }
++            if (!scene._gachaRewardPort) console.log('GACHA legacy path', run);
++        },
++        // 這幾個池也會改扣召喚券：整個錢包都算
++        cost: (c) => Object.values(c.gacha.getWalletSnapshot()).reduce((n: number, v: any, i) => n + v * 1000003 ** (i % 3), 0),
++        // 抽到重複人時名冊不變，保底抽數一定要跟著看
++        effect: (c) => [c.session.roster.map((g) => g.id).sort(), c.session.bondPoints, c.session.gachaPityBook, c.session.rewardAuthority().meta().pity, c.session.inventory],
++    };
++}
++
++export const PULL_ROWS: CostRow[] = [
++    gachaRow('名將池單抽', '_runLocalGacha', [1]),
++    gachaRow('名將池十連', '_runLocalGacha', [10]),
++    gachaRow('紅顏池單抽', '_runBeautySummon', [1]),
++    gachaRow('紅顏池十連', '_runBeautySummon', [10]),
++    gachaRow('教官（支援卡）池單抽', '_runSupportSummon', [1]),
++    gachaRow('教官（支援卡）池十連', '_runSupportSummon', [10]),
++    gachaRow('限定池單抽', '_runLimitedSummon', [1]),
++    gachaRow('限定池十連', '_runLimitedSummon', [10]),
++    gachaRow('召喚券', '_runTicketSummon'),
++    gachaRow('黃金召喚', '_runGoldSummon'),
++];
++
++export function createGachaPullChargeSuite(): TestSuite {
++    return costSuite('GachaPullCharge 抽卡與扣款同一筆', PULL_ROWS);
++}
