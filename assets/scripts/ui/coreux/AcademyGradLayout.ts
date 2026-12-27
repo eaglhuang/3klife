@@ -42,6 +42,19 @@ export interface AcademyGradView {
     result?: AcademyGradResult;
 }
 
+/** 期末加點清單的一列（文字與狀態由控制器組好；idx 是全清單的序號，對應 buy:N） */
+export interface AcademyGradShopItem {
+    idx: number;
+    name: string;
+    /** 例：「學費 12」或「學費 12（點數不足）」 */
+    price: string;
+    /** 折扣提示，例：「折扣 20%」「提示 Lv2（-10%）」；沒有＝空字串 */
+    note: string;
+    /** 已買（已學會）：打勾、變淡、不可再按 */
+    bought: boolean;
+    affordable: boolean;
+}
+
 /** 結業結算畫面在評級與五維之外的內容（文字由呼叫端組好） */
 export interface AcademyGradResult {
     /** 新戰法、新特質、生平印記與家學：一段一筆 */
@@ -50,7 +63,7 @@ export interface AcademyGradResult {
     /** 回顧卡與典禮文字：一段一筆 */
     recap: string[];
     /** null＝這次沒有戰法可買區 */
-    shop: { label: string; balance: string; rows: string[]; empty: string } | null;
+    shop: { label: string; balance: string; rows: string[]; empty: string; items?: AcademyGradShopItem[]; doneLabel?: string } | null;
     /** 目前打開的子頁（detail＝本年收穫全文） */
     panel?: 'recap' | 'shop' | 'detail';
     /** 子頁目前第幾頁（0 起算，超出會夾回範圍） */

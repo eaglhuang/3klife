@@ -24,12 +24,13 @@ import { withKnowledgeLedgerFromSnapshot } from '../../core/systems/nurture/Acad
 import { tacticBlockReason } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { readSnapshotKnowledgeLedger, type AcademyKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
 import type { SeasonEndCandidate } from '../../core/systems/nurture/AcademySeasonEndViewModel';
-import { buySeasonTacticFromSnapshot, previewSeasonBuyFromSnapshot, type SeasonBuySnapshot } from '../../core/systems/nurture/AcademySkillBuyEntry';
+import { buySeasonTacticFromSnapshot, previewSeasonBuyFromSnapshot, type SeasonBuySnapshot, type SnapshotSeasonBuyRow } from '../../core/systems/nurture/AcademySkillBuyEntry';
 import {
     ACADEMY_GRADUATION_SHOP_ROWS,
     academyCeremonyText,
     academyGraduationFailedText,
     academyGraduationShopView,
+    academyGraduationShopItems,
     academyGraduationTexts,
     academyShopBuyFailedText,
     academyShopGrantFailedText,
@@ -71,6 +72,10 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _facilityLevel: number | undefined;
     private _purchases = 0;
     private _rowIds: string[] = [];
+    /** 期末加點全清單（手機版子頁用；index 對應 buy:N），含已買列 */
+    private _shopRows: SnapshotSeasonBuyRow[] = [];
+    /** 彈窗購買鈕第 i 列對應的全清單序號（彈窗只列未學會的戰法） */
+    private _popupIdx: number[] = [];
     private _buying = false;
     private _open = false;
     private _result: AcademyGraduationWireResult | null = null;
@@ -85,7 +90,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
             { buttonId: 'btnAcademyGradClose', handler: () => this.setOpen(false) },
         ];
         for (let i = 0; i < ACADEMY_GRADUATION_SHOP_ROWS; i++) {
-            bindings.push({ buttonId: `btnAcademyGradBuy${i}`, handler: () => { void this.buyRow(i); } });
+            bindings.push({ buttonId: `btnAcademyGradBuy${i}`, handler: () => { void this.buyRow(this._popupIdx[i] ?? -1); } });
         }
         this._host = await this._deps.mountHost(bindings);
         this.setOpen(false);
@@ -111,7 +116,7 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     public refreshPage(): void {
         if (!this._deps.mobilePage) return;
         const view = this._open && this._result
-            ? buildAcademyGradResultView(this._result, this._texts, this._actives, this._deps.view().lookup)
+            ? buildAcademyGradResultView(this._result, this._texts, this._actives, this._deps.view().lookup, academyGraduationShopItems(this._shopRows, this._deps.view()))
             : null;
         this._deps.mobilePage(view, (action) => {
             if (action === 'close') { this.setOpen(false); return; }
@@ -192,17 +197,22 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const shop = this._deps.shop;
         if (!shop || !this._ledger) return;
         const learned = new Set(this._learned);
-        const candidates = shop.candidates().filter((c) => tacticBlockReason(c.id, { learnedIds: learned }) === null);
+        // 奧義不進清單；已學會的列保留，手機版畫成已買打勾（不可再買，見 buyRow）
+        const candidates = shop.candidates().filter((c) => tacticBlockReason(c.id) === null);
         const rows = previewSeasonBuyFromSnapshot(this._snapshotNow(), null, () => null, {
             purchasesThisSeason: this._purchases,
             candidates,
             secretIds: [],
         });
+        this._shopRows = rows;
+        this._rowIds = rows.map((r) => r.id);
+        // 彈窗只列未學會的戰法（最多 ACADEMY_GRADUATION_SHOP_ROWS 個購買鈕）；完整清單（含已買）走手機版子頁
+        const open = rows.map((r, idx) => ({ r, idx })).filter((x) => x.r.blockedReason !== 'learned').slice(0, ACADEMY_GRADUATION_SHOP_ROWS);
+        this._popupIdx = open.map((x) => x.idx);
         const model = {
             balance: this._ledger.balance,
-            rows: rows.slice(0, ACADEMY_GRADUATION_SHOP_ROWS),
+            rows: open.map((x) => x.r),
         };
-        this._rowIds = model.rows.map((r) => r.id);
         const { texts, actives } = academyGraduationShopView(model, this._deps.view());
         this._setTexts(texts);
         Object.assign(this._actives, actives);
@@ -215,6 +225,8 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const shop = this._deps.shop;
         const id = this._rowIds[index];
         if (!shop || !this._ledger || !id || this._buying) return false;
+        // 已買的列不再扣點、也不再授予
+        if (this._shopRows[index]?.blockedReason === 'learned') return false;
         const candidate = shop.candidates().find((c) => c.id === id);
         if (!candidate) return false;
         const lookup = this._deps.view().lookup;

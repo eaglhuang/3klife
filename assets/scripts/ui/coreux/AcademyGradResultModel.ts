@@ -5,7 +5,7 @@
 import { generalStatsOf } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { academyCapLine } from '../../core/systems/StatLayers';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
-import type { AcademyGradView } from './AcademyGradLayout';
+import type { AcademyGradShopItem, AcademyGradView } from './AcademyGradLayout';
 
 /** 與結業彈窗的戰法購買列數一致（ACADEMY_GRADUATION_SHOP_ROWS） */
 const SHOP_ROWS = 4;
@@ -17,6 +17,8 @@ export function buildAcademyGradResultView(
     texts: Readonly<Record<string, string>>,
     actives: Readonly<Record<string, boolean>>,
     lookup: (key: string) => string = (key) => key,
+    shopItems?: readonly AcademyGradShopItem[],
+    doneLabel?: string,
 ): AcademyGradView {
     const t = (key: string, fallback: string): string => {
         const v = lookup(key);
@@ -51,7 +53,14 @@ export function buildAcademyGradResultView(
             recap: present([texts.academyGradRecap, texts.academyGradCeremony]),
             // 查得到餘額字才代表有戰法可買區（沒接商店或帳本時不顯示）
             shop: texts.academyGradShopBalance
-                ? { label: t('academy.grad.shop_btn', '買戰法'), balance: texts.academyGradShopBalance, rows, empty: texts.academyGradShopRow0 ?? '' }
+                ? {
+                    label: t('academy.grad.shop_btn', '買戰法'),
+                    balance: texts.academyGradShopBalance,
+                    rows,
+                    empty: texts.academyGradShopRow0 ?? '',
+                    items: shopItems ? [...shopItems] : undefined,
+                    doneLabel: doneLabel ?? t('common.done', '完成'),
+                }
                 : null,
         },
     };

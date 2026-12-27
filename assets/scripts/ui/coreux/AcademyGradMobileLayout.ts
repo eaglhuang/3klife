@@ -104,11 +104,15 @@ export function academyGradPages(paragraphs: readonly string[], width: number, h
 
 /** 回顧／收穫全文／買戰法子頁 */
 function gradPanel(f: UxFrame, v: AcademyGradView, r: AcademyGradResult, panel: NonNullable<AcademyGradResult['panel']>, out: UxItem[]): void {
+    if (panel === 'shop') {
+        gradShop(f, v, r, out);
+        return;
+    }
     const { x, y, w, h } = f.safe;
     const iw = w - PAD * 2;
     const left = x + PAD;
     const back = v.backLabel ?? '返回';
-    const title = panel === 'shop' ? r.shop?.label ?? '' : panel === 'detail' ? r.gainsLabel ?? '本年收穫' : r.recapLabel;
+    const title = panel === 'detail' ? r.gainsLabel ?? '本年收穫' : r.recapLabel;
     gradTop(f, title, v.heroName, back, 'panel:close', out);
     const closeW = 180;
     const btnY = y + h - PAD - BAR_H;
@@ -119,29 +123,66 @@ function gradPanel(f: UxFrame, v: AcademyGradView, r: AcademyGradResult, panel: 
     const cx = left + 18;
     const cw = iw - 36;
 
-    if (panel !== 'shop') {
-        const pageH = cardH - 28 - 30;
-        const pages = academyGradPages(panel === 'detail' ? r.lines : r.recap, cw, pageH);
-        const page = Math.max(0, Math.min(pages.length - 1, r.page ?? 0));
-        txt(out, pages[page], FONT + 1, SKIN.ink, rect(cx, cardY + 14, cw, pageH), { wrap: true, top: true, align: 'left' });
-        if (pages.length > 1) {
-            txt(out, `${page + 1} / ${pages.length}`, FONT, SKIN.dim, rect(cx, cardY + cardH - 32, cw, 24));
-            button(out, { name: 'GradPagePrev', action: 'panel:prev', paint: BUTTON.white, icon: 'left', disabled: page <= 0, x: left, y: btnY + 2, w: TAP, h: TAP });
-            button(out, { name: 'GradPageNext', action: 'panel:next', paint: BUTTON.white, icon: 'right', disabled: page >= pages.length - 1, x: left + TAP + GAP, y: btnY + 2, w: TAP, h: TAP });
-        }
+    const pageH = cardH - 28 - 30;
+    const pages = academyGradPages(panel === 'detail' ? r.lines : r.recap, cw, pageH);
+    const page = Math.max(0, Math.min(pages.length - 1, r.page ?? 0));
+    txt(out, pages[page], FONT + 1, SKIN.ink, rect(cx, cardY + 14, cw, pageH), { wrap: true, top: true, align: 'left' });
+    if (pages.length > 1) {
+        txt(out, `${page + 1} / ${pages.length}`, FONT, SKIN.dim, rect(cx, cardY + cardH - 32, cw, 24));
+        button(out, { name: 'GradPagePrev', action: 'panel:prev', paint: BUTTON.white, icon: 'left', disabled: page <= 0, x: left, y: btnY + 2, w: TAP, h: TAP });
+        button(out, { name: 'GradPageNext', action: 'panel:next', paint: BUTTON.white, icon: 'right', disabled: page >= pages.length - 1, x: left + TAP + GAP, y: btnY + 2, w: TAP, h: TAP });
+    }
+}
+
+/** 期末加點全清單（買戰法子頁）：每列戰法名、學費、折扣提示；已買打勾變淡；清單分頁可翻；底列左剩餘點數、右下大鈕完成 */
+const SHOP_ROW_H = 68;
+const SHOP_DONE_W = 170;
+
+function gradShop(f: UxFrame, v: AcademyGradView, r: AcademyGradResult, out: UxItem[]): void {
+    const { x, y, w, h } = f.safe;
+    const iw = w - PAD * 2;
+    const left = x + PAD;
+    const shop = r.shop;
+    gradTop(f, shop?.label ?? r.recapLabel, v.heroName, v.backLabel ?? '返回', 'panel:close', out);
+    const barY = y + h - PAD - BAR_H;
+    card(out, rect(left, barY, iw - SHOP_DONE_W - GAP, BAR_H), { fill: SKIN.goldPale, edge: SKIN.white, line: 4, radius: PILL });
+    txt(out, shop?.balance ?? '', 20, SKIN.goldDeep, rect(left + 14, barY + 8, iw - SHOP_DONE_W - GAP - 28, BAR_H - 16), { wrap: true, align: 'left' });
+    button(out, { name: 'GradShopDone', action: 'panel:close', paint: BUTTON.green, label: shop?.doneLabel ?? '完成', size: 24, x: left + iw - SHOP_DONE_W, y: barY, w: SHOP_DONE_W, h: BAR_H }, true);
+    const items = shop?.items ?? [];
+    const cardY = y + PAD + TAP + GAP + 2;
+    const pagerH = items.length > 0 ? TAP + GAP : 0;
+    const listBottom = barY - GAP - pagerH;
+    const listH = listBottom - cardY;
+    card(out, rect(left, cardY, iw, listH), { ...CARD, radius: 40 });
+    if (items.length === 0) {
+        txt(out, shop?.empty ?? '', 18, SKIN.dim, rect(left + 16, cardY + 16, iw - 32, 60), { wrap: true });
         return;
     }
-    const shop = r.shop;
-    if (!shop) return;
-    card(out, rect(cx, cardY + 14, cw, 40), { fill: SKIN.goldPale, edge: SKIN.white, line: 4, radius: PILL });
-    txt(out, shop.balance, 19, SKIN.goldDeep, rect(cx + 10, cardY + 20, cw - 20, 28));
-    if (shop.rows.length === 0) {
-        txt(out, shop.empty, 18, SKIN.dim, rect(cx, cardY + 76, cw, 60), { wrap: true });
-    }
-    const rowH = Math.min(80, Math.floor((cardH - 80 - GAP * Math.max(0, shop.rows.length - 1)) / Math.max(1, shop.rows.length)));
-    shop.rows.forEach((label, i) => {
-        button(out, { name: `GradBuy${i}`, action: `buy:${i}`, paint: BUTTON.blue, label, size: 18, wrap: true, x: cx, y: cardY + 66 + i * (rowH + GAP), w: cw, h: rowH });
+    const perPage = Math.max(1, Math.floor((listH - 16 + GAP) / (SHOP_ROW_H + GAP)));
+    const pages = Math.ceil(items.length / perPage);
+    const page = Math.max(0, Math.min(pages - 1, r.page ?? 0));
+    const rowW = iw - 24;
+    items.slice(page * perPage, page * perPage + perPage).forEach((it, k) => {
+        const ry = cardY + 8 + k * (SHOP_ROW_H + GAP);
+        const row = rect(left + 12, ry, rowW, SHOP_ROW_H);
+        if (it.bought) {
+            card(out, row, { fill: SKIN.track, edge: SKIN.white, line: 4, radius: 30 });
+            txt(out, it.name, FONT + 1, SKIN.dim, rect(row.x + 14, row.y + 8, row.w - 68, SHOP_ROW_H - 16), { align: 'left', wrap: true });
+            const mark = rect(row.x + row.w - 40, row.y + (SHOP_ROW_H - 26) / 2, 26, 26);
+            out.push({ k: 'dot', color: SKIN.teal, ...mark });
+            out.push(...glyph('check', mark, SKIN.white, 0.12));
+            return;
+        }
+        // 可買列整列是一顆鈕：戰法名為主字，第二行放學費與折扣提示（文字由按鈕自己畫，不與鈕重疊）
+        const sub = it.note ? `${it.price}　${it.note}` : it.price;
+        button(out, { name: `GradBuy${it.idx}`, action: `buy:${it.idx}`, paint: BUTTON.white, label: it.name, sub, size: FONT + 1, subSize: FONT, wrap: true, x: row.x, y: row.y, w: row.w, h: row.h });
     });
+    if (pages > 1) {
+        const py = cardY + listH + GAP;
+        txt(out, `${page + 1} / ${pages}`, FONT, SKIN.dim, rect(left + TAP + GAP, py, iw - (TAP + GAP) * 2, TAP), {});
+        button(out, { name: 'GradPagePrev', action: 'panel:prev', paint: BUTTON.white, icon: 'left', disabled: page <= 0, x: left, y: py, w: TAP, h: TAP });
+        button(out, { name: 'GradPageNext', action: 'panel:next', paint: BUTTON.white, icon: 'right', disabled: page >= pages - 1, x: left + iw - TAP, y: py, w: TAP, h: TAP });
+    }
 }
 
 /** 底列：回顧（左）、買戰法（中）、收下（右下、最寬） */

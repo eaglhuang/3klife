@@ -10,6 +10,9 @@ import type { AcademyGraduationResult } from '../../core/systems/nurture/Academy
 import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
 import { formatCareerMarkBadge } from './AcademyInheritView';
+import type { SnapshotSeasonBuyRow } from '../../core/systems/nurture/AcademySkillBuyEntry';
+import { hintDiscountPct } from '../../core/systems/nurture/AcademySkillPointLedger';
+import type { AcademyGradShopItem } from '../coreux/AcademyGradLayout';
 import { computeTitleCollectionBonus, houseLearningUnlocks, readGraduateHistory } from '../../core/systems/nurture/AcademyHouseLearning';
 
 export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
@@ -183,4 +186,29 @@ export function academyShopBuyFailedText(lookup: AcademyGraduationTextLookup = I
 
 export function academyShopGrantFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
     return textOf(lookup, 'ui.academy.graduation.shop_grant_failed');
+}
+
+/** 期末加點全清單（手機版子頁）：每列戰法名、學費、折扣提示、已買標記；idx 對應 buy:N。沒有提示與折扣的列備註為空。 */
+export function academyGraduationShopItems(
+    rows: readonly SnapshotSeasonBuyRow[],
+    deps: Pick<AcademyGraduationViewDeps, 'lookup' | 'tacticName'> = {},
+): AcademyGradShopItem[] {
+    const lookup = deps.lookup ?? IDENTITY_LOOKUP;
+    const fixed = (key: string, fallback: string, ...args: (string | number)[]): string => {
+        const localized = lookup(key);
+        const template = localized && localized !== key ? localized : fallback;
+        return template.replace(/\{(\d+)\}/g, (match, index: string) => (args[Number(index)] === undefined ? match : String(args[Number(index)])));
+    };
+    return rows.map((row, idx) => {
+        const bought = row.blockedReason === 'learned';
+        const affordable = row.affordable;
+        const parts: string[] = [];
+        if (!bought && row.hintLevel > 0) parts.push(fixed('ui.academy.shop.hint_tag', '提示 Lv{0}（-{1}%）', row.hintLevel, hintDiscountPct(row.hintLevel)));
+        if (!bought && row.seasonDiscountPct > 0) parts.push(fixed('ui.academy.shop.discount_tag', '折扣 {0}%', row.seasonDiscountPct));
+        const name = deps.tacticName?.(row.id) ?? idFallback(row.id, lookup);
+        const price = bought
+            ? fixed('ui.academy.shop.reason.learned', '已經學會了')
+            : textOf(lookup, affordable ? 'ui.academy.graduation.shop_row' : 'ui.academy.graduation.shop_row_blocked', name, row.price).replace(`${name}　`, '');
+        return { idx, name, price, note: parts.join('　'), bought, affordable };
+    });
 }
