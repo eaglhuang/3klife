@@ -1,0 +1,47 @@
+diff --git a/assets/scripts/core/systems/SeasonPersonalityEvents.ts b/assets/scripts/core/systems/SeasonPersonalityEvents.ts
+index d9d300e91..683f707fe 100644
+--- a/assets/scripts/core/systems/SeasonPersonalityEvents.ts
++++ b/assets/scripts/core/systems/SeasonPersonalityEvents.ts
+@@ -65,2 +65,5 @@ export interface SeasonPersonalityEventDef {
+     season?: SeasonEventSeason;
++    /** 年份閘門（第幾年，含頭含尾）；沒給就不限 */
++    minYear?: number;
++    maxYear?: number;
+     title: string;
+@@ -275,4 +278,5 @@ export const DRINKING_EVENTS: readonly SeasonPersonalityEventId[] = ['FEAST_REQU
+ 
+-function eligibleDefs(archetype: SeasonEventArchetype, seasonOfYear: SeasonEventSeason, taken: readonly SeasonPersonalityEventId[]): SeasonPersonalityEventDef[] {
+-    return SEASON_PERSONALITY_EVENTS.filter((d) => d.archetype === archetype && (!d.season || d.season === seasonOfYear) && !taken.includes(d.id));
++function eligibleDefs(archetype: SeasonEventArchetype, seasonOfYear: SeasonEventSeason, gameYear: number, taken: readonly SeasonPersonalityEventId[]): SeasonPersonalityEventDef[] {
++    return SEASON_PERSONALITY_EVENTS.filter((d) => d.archetype === archetype && (!d.season || d.season === seasonOfYear)
++        && gameYear >= (d.minYear ?? gameYear) && gameYear <= (d.maxYear ?? gameYear) && !taken.includes(d.id));
+ }
+@@ -301,3 +305,3 @@ export function rollSeasonPersonalityEvents(
+         const options = candidates
+-            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, pickedIds).filter((d) => isAdultAge(general.age) || !DRINKING_EVENTS.includes(d.id)) }))
++            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, year + 1, pickedIds).filter((d) => isAdultAge(general.age) || !DRINKING_EVENTS.includes(d.id)) }))
+             .filter((option) => option.defs.length > 0);
+diff --git a/tests/SeasonPersonalityEvents.test.ts b/tests/SeasonPersonalityEvents.test.ts
+index 64eb4ca7f..d3da38dd8 100644
+--- a/tests/SeasonPersonalityEvents.test.ts
++++ b/tests/SeasonPersonalityEvents.test.ts
+@@ -274,2 +274,19 @@ export function createSeasonPersonalityEventsSuite(): TestSuite {
+ 
++    suite.test('年份閘門：minYear／maxYear 含頭含尾；範圍外不抽', () => {
++        const def = SEASON_PERSONALITY_EVENTS.find((d) => d.id === 'FEAST_REQUEST')!;
++        const drawn = (season: number) => rollSeasonPersonalityEvents([general('zhang-fei')], season, () => 0).pending[0]?.eventId;
++        try {
++            def.minYear = 3;
++            def.maxYear = 7;
++            assert.isTrue(drawn(7) !== 'FEAST_REQUEST', '第 2 年不抽');
++            assert.equals('FEAST_REQUEST', drawn(8), '第 3 年起');
++            assert.equals('FEAST_REQUEST', drawn(27), '第 7 年仍有');
++            assert.isTrue(drawn(28) !== 'FEAST_REQUEST', '第 8 年不抽');
++        } finally {
++            delete def.minYear;
++            delete def.maxYear;
++        }
++        assert.equals('FEAST_REQUEST', drawn(0));
++    });
++
+     return suite;
