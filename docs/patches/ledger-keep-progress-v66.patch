@@ -1,0 +1,138 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c74b076a52..44438b7198 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12262,14 +12262,32 @@ export class GameSession implements AcademyRecordPort {
+     /**
+      * 典禮播完後把風雲榜帳本換到下一年（PROG-2-10685）：典禮讀的是當年資料，所以要等播完才歸零。
+      * 以帳本自己的年份當守門：已經換過（帳本年份 > 典禮年）就不再動，重複進典禮不會清兩次；換了就存檔。
++     * keepProgress 只給「舊檔補做上一年典禮」用（待總PM 點頭）：本年已有戰功或治理進帳時不清帳本，只換年份（寧可多算）。
+      */
+-    public async settleAnnualRankingYear(year: number): Promise<void> {
++    public async settleAnnualRankingYear(year: number, keepProgress = false): Promise<void> {
+         const manager = AnnualRankingManager.getInstance();
+         if (manager.ledger.currentYear > year) return;
+-        manager.resetForNewYear(year + 1);
++        if (keepProgress && this._hasLedgerProgressThisYear()) manager.ledger.carryToYear(year + 1);
++        else manager.resetForNewYear(year + 1);
+         if (this._autoSave && this._save) await this.save();
+     }
+ 
++    /**
++     * 帳本本身不分年份，改看有季別的紀錄：帳上武將本年出戰過（battleRecord.lastBattleSeason），
++     * 或本年做過、且已換季入帳的內政有帳上的指派武將。
++     */
++    private _hasLedgerProgressThisYear(): boolean {
++        const { totalSeasonsElapsed, currentSeason } = this._clock.state;
++        const yearStart = totalSeasonsElapsed - (currentSeason - 1);
++        const ledger = AnnualRankingManager.getInstance().ledger;
++        const fought = this._roster.getAll().some((g) =>
++            ((g as { battleRecord?: BattleRecordLike & { lastBattleSeason?: number } }).battleRecord?.lastBattleSeason ?? -1) >= yearStart
++            && ledger.getMetric(g.id, 'kills.battleCount') > 0);
++        const { lastSeason, lastTask } = this._domesticLog;
++        return fought || (lastSeason !== null && lastSeason >= yearStart && lastSeason < totalSeasonsElapsed
++            && this._governance.some((a) => a.task === lastTask && ledger.getMetric(a.generalUid, 'gov.totalOutput') > 0));
++    }
++
+     /** 培育解鎖提示是否已跳過 */
+     public get mentorUnlockPromptShown(): boolean {
+         return this._mentorUnlockPromptShown;
+diff --git a/assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger.ts b/assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger.ts
+index 00813114c7..f758c4f27e 100644
+--- a/assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger.ts
++++ b/assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger.ts
+@@ -222,6 +222,11 @@ export class AnnualGeneralLedger {
+     }
+   }
+ 
++  /** 只換年份、不清數據（舊檔補做上一年典禮時，本年已有進展） */
++  public carryToYear(year: number): void {
++    this._currentYear = year;
++  }
++
+   /**
+    * 取得指定年度歷史快照
+    */
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 6f45e7a3b5..6a518efc32 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -317,6 +317,7 @@ function settleBooksAndReward(
+     year: number,
+     build: () => YearEndRankingResult,
+     credit: YearEndCredit,
++    keepProgress = false,
+ ): YearEndSettlement {
+     const session = services().session;
+     const release = session.holdActionSaves();
+@@ -331,7 +332,7 @@ function settleBooksAndReward(
+                 session.noteLifeAward(fameChampionIds(boards));
+                 void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
+             }
+-            void session.settleAnnualRankingYear(year).catch(() => undefined);
++            void session.settleAnnualRankingYear(year, keepProgress).catch(() => undefined);
+             return result;
+         }, credit);
+         settlement.claim = settlement.claim.finally(flush);
+@@ -368,7 +369,7 @@ export function restoreUnfinishedCeremony(ctx: LobbySeasonPanelsContext): number
+         : async () => ({ ok: true, alreadyClaimed: true, silver: 0, gems: 0, silverBalance: null });
+     // 舊版存檔停在「結算了、典禮沒走完」（榮譽牆沒有上一年）：這裡連四件事一起補做
+     settleBooksAndReward(ctx, year, () => YearEndRankingService.evaluateYearEndRanking(year,
+-        [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit);
++        [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit, true);
+     return year;
+ }
+ 
+diff --git a/tests/YearEndSettleWithoutCeremony.test.ts b/tests/YearEndSettleWithoutCeremony.test.ts
+index 8a46828964..a8ded943cf 100644
+--- a/tests/YearEndSettleWithoutCeremony.test.ts
++++ b/tests/YearEndSettleWithoutCeremony.test.ts
+@@ -167,5 +167,48 @@ export function createYearEndSettleWithoutCeremonySuite(): TestSuite {
+         });
+     });
+ 
++    // 以下兩條：舊檔補做上一年典禮（待總PM 點頭：本年已有戰功就不清帳本）
++    const fight = (s: any, id: string, n: number): Promise<unknown> => s.recordBattle([id], 'player-win',
++        { performance: { [id]: { kills: n, damageDealt: 0, damageTaken: 0, healing: 0 } } });
++    const stuckSave = async (session: any, hero: string): Promise<void> => {
++        await fight(session, hero, 4000);
++        await year(session);
++        await session.recordYearEndCeremonyScore(1, 1100);
++        await session.advanceSeason();
++    };
++
++    suite.test('舊檔補做時第 2 年已有戰功：帳本不清，下一次歲末照常歸零、不帶到第 3 年', async () => {
++        await withWorld(async ({ panels, ctx, open, session, hero }) => {
++            await stuckSave(session, hero);
++            await fight(session, hero, 700);
++            await session.save();
++            const next = open();
++            await next.load();
++            assert.equals(1, panels.restoreUnfinishedCeremony(ctx));
++            await next.settleAnnualRankingYear(1); // 補播的典禮播完會再叫一次
++            const ledger = (): any => AnnualRankingManager.getInstance().ledger;
++            assert.equals(4700, ledger().getMetric(hero, 'kills.total'));
++            assert.equals(2, ledger().currentYear);
++            await next.advanceSeason();
++            await next.advanceSeason();
++            await next.advanceSeason();
++            await panels.settleYearEndReward(ctx, 2).claim;
++            assert.equals(3, ledger().currentYear);
++            assert.equals(0, ledger().getMetric(hero, 'kills.total'));
++        });
++    });
++
++    suite.test('舊檔補做時第 2 年只過了季、沒有戰功：照常歸零', async () => {
++        await withWorld(async ({ panels, ctx, open, session, hero }) => {
++            await stuckSave(session, hero);
++            await session.save();
++            const next = open();
++            await next.load();
++            assert.equals(1, panels.restoreUnfinishedCeremony(ctx));
++            assert.equals(0, AnnualRankingManager.getInstance().ledger.getMetric(hero, 'kills.total'));
++            assert.equals(2, AnnualRankingManager.getInstance().ledger.currentYear);
++        });
++    });
++
+     return suite;
+ }
