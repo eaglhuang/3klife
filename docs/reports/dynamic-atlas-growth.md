@@ -64,3 +64,9 @@
 ## 獨立覆核
 (1)(2)(3) 成立：對照 3.8.8 原始碼與專案碼；未實機量測。
 (4) A 有效但只擋「尚未轉換」的段落（overflow 須在首次掃描前設好，時序未實測）；副作用是其他 RESIZE_HEIGHT 段落也不合批。「收合 0」僅指 draw call，不代表收合時不吃圖集（已於②補正）。
+
+## 更正（v64 實量，隊長量測，14 回合）
+- 上面「首要嫌疑＝戰報」**不成立**（主因不是它）。實量：TallyCard 的 TroopCost 佔 18.2MB（重畫 1672 次）、EnemyThinking 的 ThinkingText 佔 15.8MB（172 次），兩者約九成。
+- TroopCost 原被列為「低頻」也錯了：ui/components/TigerTallyComposite.ts 每次刷新卡面都 `troopsLabel.updateRenderData(true)`（字沒變也佔新格），卡面文字在同檔 :88 設為 BITMAP。
+- ThinkingText：ui/components/EnemyThinkingComposite.ts:70 依經過時間改字。
+- 修法方向（推定，未實測）：TroopCost 只在字變時才強制重算、或改 NONE；ThinkingText 改 NONE。
