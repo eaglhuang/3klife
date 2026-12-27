@@ -1,0 +1,56 @@
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 53d940529..897ad1c45 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -44,6 +44,7 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
+ import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
+ import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
+ import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
++import { holdRewardSaves } from "../systems/HoldRewardSaves";
+ import { CommandOutbox } from "../api/outbox/CommandOutbox";
+ import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
+ import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
+@@ -578,6 +579,8 @@ export class ServiceLoader {
+             tierContext: rewardTierContext(() => this.effectiveReward),
+             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
+         });
++        // 領獎中途不落盤（要在任何人拿走 api 之前包好）
++        holdRewardSaves(this.localApi.api, () => this.session);
+         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+         this.localApi.setSaveRestartHost(saveService);
+         this.localApi.setWallet(this.routedWallet());
+diff --git a/assets/scripts/core/systems/HoldRewardSaves.ts b/assets/scripts/core/systems/HoldRewardSaves.ts
+new file mode 100644
+index 000000000..e3a09d619
+--- /dev/null
++++ b/assets/scripts/core/systems/HoldRewardSaves.ts
+@@ -0,0 +1,29 @@
++/**
++ * 領獎類指令（reward.claim／reward.roll）：錢和道具先入帳、發放紀錄晚一步寫，中間存到檔就可以重領。
++ * 在下指令這一層整段壓住存檔；指令處理器（共用規則）不改。放行不可等待，免得和指令佇列互等。
++ */
++import type { IApiClient } from '../../shared/api/IApiClient';
++import type { SaveHoldHost } from './SavesHeld';
++
++const HELD_COMMANDS = ['reward.claim', 'reward.roll'];
++
++export function holdRewardSaves(api: IApiClient, host: () => SaveHoldHost): void {
++    const send = api.cmd.bind(api);
++    // 同時好幾個指令在排隊：最後一個做完才放行
++    let waiting = 0;
++    let release: (() => Promise<void>) | undefined;
++    api.cmd = async <T>(name: string, args: unknown, opts?: Parameters<IApiClient['cmd']>[2]) => {
++        if (HELD_COMMANDS.indexOf(name) < 0) return send<T>(name, args, opts);
++        if (waiting === 0) release = host().holdActionSaves?.();
++        waiting += 1;
++        try {
++            return await send<T>(name, args, opts);
++        } finally {
++            waiting -= 1;
++            if (waiting === 0) {
++                void release?.().catch((error) => console.warn('[holdRewardSaves] 存檔失敗', error));
++                release = undefined;
++            }
++        }
++    };
++}
