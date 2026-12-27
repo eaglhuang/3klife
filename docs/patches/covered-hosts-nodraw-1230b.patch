@@ -1,0 +1,182 @@
+diff --git a/assets/scripts/ui/core/DrawVeil.ts b/assets/scripts/ui/core/DrawVeil.ts
+new file mode 100644
+index 000000000..ce2e5ade5
+--- /dev/null
++++ b/assets/scripts/ui/core/DrawVeil.ts
+@@ -0,0 +1,24 @@
++/**
++ * DrawVeil — 被完全蓋住的節點只停繪製、不停邏輯。
++ * 用 UIOpacity=0：引擎合批時整棵子樹跳過；不觸發 onDisable／onEnable，訂閱、計時、動畫照舊。
++ */
++import { Node, UIOpacity } from 'cc';
++
++export function setNodeDrawn(node: Node, drawn: boolean): void {
++    const veil = node.getComponent(UIOpacity) ?? (drawn ? null : node.addComponent(UIOpacity));
++    if (veil) veil.opacity = drawn ? 255 : 0;
++}
++
++export interface CoverProbe {
++    /** 整頁子頁開著 */
++    subpage: boolean;
++    /** 幕府大堂啟用中且沒有被藏起 */
++    hallShown: boolean;
++    hallIndex: number;
++    hostIndex: number;
++}
++
++/** 大廳底層宿主是否完全看不到：子頁蓋住，或大堂（不透明滿版）疊在它上面 */
++export function isUnderCover(p: CoverProbe): boolean {
++    return p.subpage || (p.hallShown && p.hallIndex > p.hostIndex);
++}
+diff --git a/assets/scripts/ui/core/DrawVeil.ts.meta b/assets/scripts/ui/core/DrawVeil.ts.meta
+new file mode 100644
+index 000000000..6197013ae
+--- /dev/null
++++ b/assets/scripts/ui/core/DrawVeil.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "743d1814-5235-4894-964f-3b024d8d2af7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index afa64bc53..aeba1d1fa 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -201,6 +201,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
+ import { MentorCardDetailController } from '../core/MentorCardDetailController';
+ import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
+ import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
++import { isUnderCover, setNodeDrawn } from '../core/DrawVeil';
+ import { holdsLobbyPopups, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+ import { installLeftoverCheck } from '../core/LeftoverCheckCc';
+ import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
+@@ -657,6 +658,9 @@ const gachaTr = (key: string, zh: string, ...args: string[]): string => services
+ /** 教學後那句傳令停幾秒 */
+ const FIRST_GUIDE_SEC = 6;
+ 
++/** 大堂打開時整片蓋在這些宿主上面 */
++const COVERED_BY_HALL_HOSTS = ['CityHubHost', 'LeadSelectHost', 'DeckSelectHost'] as const;
++
+ @ccclass('LobbyScene')
+ export class LobbyScene extends Component {
+ 
+@@ -4379,6 +4383,7 @@ export class LobbyScene extends Component {
+             if (node.isValid) node.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
+         }
+         this._watchedPanelNodes.clear();
++        this._coverWatchedHall = null;
+     }
+ 
+     private _scheduleFullscreenSync(): void {
+@@ -4424,6 +4429,7 @@ export class LobbyScene extends Component {
+         const hall = this.node.getChildByName('LobbyHallHost');
+         const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
+         if (veil) veil.opacity = open ? 0 : 255;
++        this._syncCoveredHosts(open);
+         this._holdLobbyNews(holdsLobbyPopups(children));
+         // 名帖被彈窗上限擠掉的：開過整頁、回到大廳時補（一般彈窗開關不算，免得繞過上限）
+         if (open) this._amiDeferred.leftHall();
+@@ -5441,6 +5447,25 @@ export class LobbyScene extends Component {
+ 
+     private async _mountYear1Goals(): Promise<void> { return seasonPanels.mountYear1Goals(this._seasonPanelsCtx); }
+ 
++    /** 城市層與主將／卡組小卡被子頁或大堂整片蓋住時不畫；每次照現況重算，不記旗標 */
++    private _syncCoveredHosts(subpage: boolean): void {
++        const hall = this.node.getChildByName('LobbyHallHost');
++        const hallShown = !!hall?.active && (hall.getComponent(UIOpacity)?.opacity ?? 255) === 255;
++        for (const name of COVERED_BY_HALL_HOSTS) {
++            const host = this.node.getChildByName(name);
++            if (!host) continue;
++            const covered = isUnderCover({ subpage, hallShown, hallIndex: hall?.getSiblingIndex() ?? -1, hostIndex: host.getSiblingIndex() });
++            setNodeDrawn(host, !covered);
++        }
++        // 大堂收起或打開當幀就重算，不等巡檢
++        if (hall && this._coverWatchedHall !== hall) {
++            this._coverWatchedHall = hall;
++            hall.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this._scheduleFullscreenSync, this);
++            this._watchedPanelNodes.add(hall);
++        }
++    }
++    private _coverWatchedHall: Node | null = null;
++
+     /** 進度條要畫在大廳殿內（LobbyHallHost）之上，否則被殿內底圖蓋住；殿內還沒掛好就稍後再試（最多 30 次） */
+     private _raiseYear1Host(): void {
+         const host = this.node.getChildByName('Year1GoalsHost');
+@@ -11627,6 +11652,7 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _bringNodeToFront(node: Node): void {
++        if (node?.name === 'LobbyHallHost' || (COVERED_BY_HALL_HOSTS as readonly string[]).includes(node?.name)) this._scheduleFullscreenSync();
+         const parent = node.parent;
+         if (!parent) {
+             return;
+diff --git a/tests/CoveredHostsVeil.test.ts b/tests/CoveredHostsVeil.test.ts
+new file mode 100644
+index 000000000..689c74a99
+--- /dev/null
++++ b/tests/CoveredHostsVeil.test.ts
+@@ -0,0 +1,59 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 看不見的大廳宿主停畫（假引擎：只驗透明度切換與恢復，不代表真 Cocos 繪製次數） */
++export function createCoveredHostsVeilSuite(): TestSuite {
++    const suite = new TestSuite('CoveredHostsVeil');
++    const NAMES = ['CityHubHost', 'LeadSelectHost', 'DeckSelectHost'];
++
++    function setup() {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const make = (name: string, index: number) => {
++            let veil: { opacity: number } | null = null;
++            return {
++                name, active: true, index,
++                getComponent: () => veil, addComponent: () => (veil = { opacity: 255 }),
++                getSiblingIndex(this: { index: number }) { return this.index; },
++                on: () => undefined,
++                get opacity() { return veil?.opacity ?? 255; },
++            };
++        };
++        const nodes = [make('CityHubHost', 1), make('LeadSelectHost', 2), make('DeckSelectHost', 3), make('LobbyHallHost', 4)];
++        const scene = Object.create(LobbyScene.prototype) as any;
++        Object.defineProperty(scene, 'node', { value: { getChildByName: (n: string) => nodes.find((x) => x.name === n) ?? null } });
++        scene._watchedPanelNodes = new Set();
++        const hall = nodes[3];
++        const shown = () => NAMES.map((n) => nodes.find((x) => x.name === n)!.opacity).join();
++        return { scene, hall, nodes, shown };
++    }
++
++    suite.test('大堂蓋住就停畫；大堂收起全部恢復', () => {
++        const { scene, hall, shown } = setup();
++        scene._syncCoveredHosts(false);
++        assert.equals(shown(), '0,0,0');
++        hall.active = false;
++        scene._syncCoveredHosts(false);
++        assert.equals(shown(), '255,255,255');
++    });
++
++    suite.test('子頁開著停畫（大堂同時透明）；最上層關掉就照現況恢復', () => {
++        const { scene, hall, shown } = setup();
++        hall.active = false;
++        scene._syncCoveredHosts(true);
++        scene._syncCoveredHosts(true); // 連開兩頁
++        assert.equals(shown(), '0,0,0');
++        scene._syncCoveredHosts(false);
++        assert.equals(shown(), '255,255,255');
++    });
++
++    suite.test('宿主被拉到大堂上面就照畫；大堂透明時不算蓋住', () => {
++        const { scene, hall, nodes, shown } = setup();
++        nodes[1].index = 9;
++        scene._syncCoveredHosts(false);
++        assert.equals(shown(), '0,255,0');
++        hall.addComponent().opacity = 0;
++        scene._syncCoveredHosts(false);
++        assert.equals(shown(), '255,255,255');
++    });
++
++    return suite;
++}
