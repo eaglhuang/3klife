@@ -125,7 +125,8 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
         const { top, dock } = L;
 
         const y = host.height / 2 - insets.top - px(8 + top.height / 2);
-        drawTopShade(uiNode(layer, 'TopShade').addComponent(Graphics), host, insets.top + px(8 + top.height + 4), px(20));
+        // 由深到透明，蓋到 y 104（css）；段落文字滑到頂欄下看不見
+        drawTopShade(uiNode(layer, 'TopShade').addComponent(Graphics), host, insets.top + px(48), Math.max(px(20), px(104) - insets.top - px(48)));
         let x = -host.width / 2 + insets.left + px(top.edge);
         const chip = (name: string, value: UiText, width: number, icon?: UiIconId): void => {
             const node = uiNode(layer, name);
