@@ -1,0 +1,40 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "81a5ddf8-f340-44b4-b9ff-8b322d5487ed",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "81a5d": {
+      "importer": "texture",
+      "uuid": "81a5ddf8-f340-44b4-b9ff-8b322d5487ed@81a5d",
+      "displayName": "street_atlas_2",
+      "id": "81a5d",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "81a5ddf8-f340-44b4-b9ff-8b322d5487ed",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite",
+    "packable": false
+  }
+}

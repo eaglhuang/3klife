@@ -477,7 +477,7 @@ function main(argv) {
     return 0;
 }
 
-module.exports = { packItems, compareMetrics, pngSizeFromBuffer, jpgSizeFromBuffer, classify };
+module.exports = { packItems, compareMetrics, pngSizeFromBuffer, jpgSizeFromBuffer, classify, buildPlan };
 
 if (require.main === module) {
     process.exitCode = main(process.argv);

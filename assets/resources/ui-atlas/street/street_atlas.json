@@ -1,0 +1,412 @@
+{
+  "sheetSize": 2048,
+  "pad": 2,
+  "group": "street",
+  "sheets": [
+    {
+      "file": "street_atlas_1.png",
+      "size": 2048,
+      "images": 20,
+      "usedPct": 73.6
+    },
+    {
+      "file": "street_atlas_2.png",
+      "size": 2048,
+      "images": 20,
+      "usedPct": 68.8
+    },
+    {
+      "file": "street_atlas_3.png",
+      "size": 2048,
+      "images": 15,
+      "usedPct": 23.4
+    }
+  ],
+  "frames": {
+    "assets/resources/life/skill-art/archery.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/calligraphy.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 514,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/carpentry.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1028,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/chess_art.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 0,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/cooking_brew.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 514,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/dagger.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1028,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/horse_care.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 0,
+      "y": 1028,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/music_tea.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 514,
+      "y": 1028,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/noodles.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1028,
+      "y": 1028,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/smithing.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/snacks.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 514,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/staff.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1028,
+      "y": 0,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/storytelling.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 0,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/street_stall.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 514,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/sword_dance.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1028,
+      "y": 514,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/trading.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 0,
+      "y": 1028,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/skill-art/woodcutting.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 514,
+      "y": 1028,
+      "w": 512,
+      "h": 512
+    },
+    "assets/resources/life/market_map/inn.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1542,
+      "y": 0,
+      "w": 300,
+      "h": 300
+    },
+    "assets/resources/icons/academy/academy_training_strength.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1542,
+      "y": 514,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/baby.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1542,
+      "y": 1028,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/broom.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 0,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/city_gate.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 258,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/elephant.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 516,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/eye_patch.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 774,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/eye.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1032,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/footprints.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1290,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/gold_crown.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1548,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/guandao.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1542,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/halberd.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1542,
+      "y": 514,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/long_beard.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1028,
+      "y": 1028,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/long_bridge.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1286,
+      "y": 1028,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/peach_tree.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1544,
+      "y": 1028,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/rattan_armor.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 0,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/red_horse.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 258,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/red_robe.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 516,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/roar.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 774,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/steelyard.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1032,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/straw.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1290,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/thatched_hut.png": {
+      "sheet": "street_atlas_2.png",
+      "x": 1548,
+      "y": 1542,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/torch.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/riddle-icons/white_robe.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 258,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/skill-art/play/boat_top.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 516,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/skill-art/play/brush.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 774,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/skill-art/play/wind_flag.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1032,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/wedding/wedding_jade_pendant.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1290,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/wedding/wedding_petals.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1548,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/wedding/wedding_red_silk.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 0,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/wedding/wedding_wine_cup.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 258,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/gear_dapple_horse.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 516,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/gear_jueying_black_horse.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 774,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/gear_refined_steel_spear.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1032,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/item_bamboo_slips.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1290,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/item_diplomatic_invitation.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 1548,
+      "y": 258,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/items/item_dukang_wine.png": {
+      "sheet": "street_atlas_3.png",
+      "x": 0,
+      "y": 516,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/life/festival-stage/lantern.png": {
+      "sheet": "street_atlas_1.png",
+      "x": 1844,
+      "y": 0,
+      "w": 200,
+      "h": 240
+    }
+  }
+}

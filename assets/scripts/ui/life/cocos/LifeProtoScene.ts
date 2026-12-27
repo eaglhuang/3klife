@@ -386,6 +386,7 @@ import { figureStoryScreen, type FigureStoryView } from '../../coreux/FigureStor
 import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayout';
 import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+import { releaseStreetAtlas } from '../StreetAtlasIndex';
 /** 抓放台詞資料夾（中台 #4871）：data/grabdrop/<武將 id> */
 const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -935,7 +936,11 @@ export class LifeProtoScene extends Component {
     /** 由 LifeProtoEntry 呼叫：傳入翻譯函式與離開回呼，然後建好全部節點 */
     public init(t: Translate, onExit: () => void, options: StreetSceneOptions = {}): void {
         this.t = t;
-        this.onExit = onExit;
+        // 離開大街：釋放大街圖集借用（不銷毀，見 StreetAtlasIndex.releaseStreetAtlas）
+        this.onExit = () => {
+            try { releaseStreetAtlas(services().resource); } catch { /* 服務已拆除就略過 */ }
+            onExit();
+        };
         this.opts = options;
         // 注入的行程以它為準；預設行程才疊武將作息範本
         this.scheduleProvider = options.schedule ?? DEFAULT_SCHEDULE_PROVIDER;
