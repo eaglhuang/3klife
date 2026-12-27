@@ -31,23 +31,24 @@ function eventOf(id: string): ThrowEventDef {
 }
 
 /**
- * 待 PM 裁定的例外：賭坊扣銀（gmb.fb −5、gmb.lose −20）無實際回饋，但取消後會讓
- * LifeThrow.test「賭坊期望值不為正（防洗錢）」失敗。兩條規則衝突，先保留扣銀，不改平衡測試。
- * PM 裁定後從這裡移除對應 id（並視情況修改平衡測試）。
+ * 正式例外（PM 定稿）：賭坊扣銀 gmb.fb（−5）、gmb.lose（−20）無好感／心情回饋，仍保留扣銀。
+ * 理由：輸錢是賭的結果，不是丟擲者的獲益；取消扣銀會讓賭坊期望值為正，違反防洗錢原則
+ * （LifeThrow.test「平衡：賭坊與整體銀兩期望值不為正」）。演出端一定顯示扣了多少（LifeProtoScene 的 cost.silver toast）。
+ * 其他扣銀事件仍必須有實際回饋；新增賭坊扣銀事件前需 PM 同意並加入此表。
  */
-const PENDING_PM_GMB = new Set(['gmb.fb', 'gmb.lose']);
+const GAMBLE_SILVER_EXEMPT = new Set(['gmb.fb', 'gmb.lose']);
 
 export function createLifeThrowSilverSuite(): TestSuite {
     const suite = new TestSuite('LifeThrowSilver — 丟擲扣銀原則');
 
-    suite.test('全部事件中「扣銀且無實際回饋」為 0（賭坊待裁定例外除外）', async () => {
+    suite.test('全部事件中「扣銀且無實際回饋」為 0（賭坊 gmb.fb／gmb.lose 為正式例外）', async () => {
         const zoneKind = new Map(DEFAULT_THROW_CONFIG.zones.map(z => [z.id, z.kind]));
         let silverEvents = 0;
         const offenders: string[] = [];
         for (const e of DEFAULT_THROW_CONFIG.events) {
             const hasSilverCost = e.effects.some(f => f.t === 'silver' && Number(f.d) < 0);
             if (!hasSilverCost) continue;
-            if (PENDING_PM_GMB.has(e.id)) continue;
+            if (GAMBLE_SILVER_EXEMPT.has(e.id)) continue;
             silverEvents++;
             const isPerson = zoneKind.get(e.zone) === 'person';
             const drop: ThrowDrop = isPerson
@@ -75,7 +76,7 @@ export function createLifeThrowSilverSuite(): TestSuite {
     });
 
     suite.test('已取消扣銀的事件不再含 silver 效果', () => {
-        for (const id of ['stl.break', 'tav.bill', 'mtc.register', 'slm.pickpocket']) {
+        for (const id of ['stl.break', 'tav.bill', 'mtc.register', 'slm.pickpocket', 'sam.wine', 'fri.wine']) {
             assert.isTrue(!eventOf(id).effects.some(f => f.t === 'silver'), `${id} 仍有 silver`);
         }
     });

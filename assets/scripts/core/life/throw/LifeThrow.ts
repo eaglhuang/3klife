@@ -326,14 +326,21 @@ function targetKey(drop: ThrowDrop): string {
  * 整個 opp 區（異性單身）與 spo.date 需 20 歲；sam.wine、fri.wine、swo.drink 需 18 歲。不符者不進池，改抽同區其他事件（保底不擋）。
  */
 export const EVENT_MIN_AGE_BOTH: Record<string, number> = {
+    // 賭坊全系列（gmb）：未滿 18 不進池，連保底 gmb.fb（扣銀）也不出；改落到 opn（街上）保底
+
     'spo.date': 20,
     'sam.wine': 18,
     'fri.wine': 18,
     'swo.drink': 18,
 };
 
+/** 區域層年齡門檻：整區不分事件，未達者落點改到 opn（保底不擋，但不讓未成年人碰賭坊扣銀） */
+export const ZONE_MIN_AGE_BOTH: Record<string, number> = { gmb: 18 };
+export const ZONE_MIN_AGE_FALLBACK = 'opn';
+
 export function eventMinAgeBoth(e: ThrowEventDef): number {
     if (e.zone === 'opp') return 20;
+    if (e.zone === 'gmb') return ZONE_MIN_AGE_BOTH.gmb;
     return EVENT_MIN_AGE_BOTH[e.id] ?? 0;
 }
 
@@ -413,7 +420,9 @@ export function resolveThrow(
     }
     const cls = classifyDrop(a, drop, cfg);
     if (cls.action === 'cancel' || !cls.zoneId) return { ok: false, reason: 'cancel' };
-    const zoneId = cls.zoneId;
+    // 區域年齡門檻（gmb 等）：未達者不進該區，改落到街上保底區
+    const zoneMin = ZONE_MIN_AGE_BOTH[cls.zoneId] ?? 0;
+    const zoneId = zoneMin > 0 && !isAtLeast(a.age, zoneMin) ? ZONE_MIN_AGE_FALLBACK : cls.zoneId;
 
     const inZone = cfg.events.filter(e => e.zone === zoneId);
     const fallback = inZone.find(e => e.fallback);

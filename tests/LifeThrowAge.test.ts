@@ -109,5 +109,26 @@ export function createLifeThrowAgeSuite(): TestSuite {
         assert.isTrue(runs > 0);
     });
 
+    suite.test('賭坊（gmb）：未滿 18 在賭坊丟擲 0 次觸發 gmb.*（含保底 gmb.fb 扣銀），改落到 opn 街上保底；滿 18 照常進賭坊區', () => {
+        const under: ThrowSubject[] = [15, 17].map(age => ({ id: 'u', gender: 'm' as const, age, role: 'general' as const }));
+        for (const a of under) {
+            for (let i = 0; i <= 19; i++) {
+                const r = resolveThrow({ subject: a, drop: { kind: 'place', sceneId: 'mkt_gamble' }, ctx: ctx(1) }, new LifeThrowLedger(1, 1), () => i / 19);
+                assert.isTrue(r.ok, `賭坊未反應：A${a.age}`);
+                assert.equals('opn', r.zoneId!, `未成年仍落賭坊：A${a.age}`);
+                assert.isFalse(r.event!.id.startsWith('gmb.'), `未成年觸發 ${r.event!.id}`);
+                assert.isFalse(r.event!.effects.some(x => x.t === 'silver' && Number(x.d) < 0), `未成年被扣銀：${r.event!.id}`);
+            }
+        }
+        const adult: ThrowSubject = { id: 'ad', gender: 'm', age: 18, role: 'general' };
+        const seen = new Set<string>();
+        for (let i = 0; i <= 19; i++) {
+            const r = resolveThrow({ subject: adult, drop: { kind: 'place', sceneId: 'mkt_gamble' }, ctx: ctx(i + 1) }, new LifeThrowLedger(1, 1), () => i / 19);
+            assert.equals('gmb', r.zoneId!);
+            seen.add(r.event!.id);
+        }
+        assert.isTrue([...seen].some(id => id.startsWith('gmb.')), '滿 18 應落賭坊區事件');
+    });
+
     return suite;
 }
