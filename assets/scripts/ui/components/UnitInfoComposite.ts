@@ -18,6 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：CharacterInfoPanel，帶 SlideIn 動畫的 UGUI Panel
  */
+import { isTallyCardEffectMissing } from '../shared/TallyPendingEffect';
 import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Label, Layout, Node, Sprite, SpriteFrame, ScrollView, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
@@ -79,6 +80,7 @@ export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args
     if (traits.length > 0) lines.push(tr('battle.unitinfo.traits', `特性：${traits.join(sep)}`, traits.join(sep)));
     const abilities = data.abilityDetails?.map(detail => detail.detail ? tr('battle.unitinfo.ability_line', `${detail.name}：${detail.detail}`, detail.name, detail.detail) : detail.name)
         ?? data.abilities ?? [];
+    if (isTallyCardEffectMissing(data)) lines.push(tr('ui.tally.card.pending_effect', '效果待補'));
     for (const ability of abilities) lines.push(`・${ability}`);
     if (data.desc) lines.push(data.desc);
     const sourceLine = [data.source?.origin, data.source?.sourceType].filter(Boolean).join(' / ');
