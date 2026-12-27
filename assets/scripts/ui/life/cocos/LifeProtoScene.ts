@@ -31,7 +31,7 @@ import { bondingRuntimeFor, courtshipStatus, proposalChance } from '../../../cor
 import { oathMatchmakerBonus } from '../../../core/systems/MarriageOathMatchmaker';
 import bondingConfig from '../../../../resources/data/master/bonding-config.json';
 import {
-    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, portraitStreetArt, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
+    clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { openLifeRingGiftBar } from './LifeRingGiftBar';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
@@ -4346,7 +4346,6 @@ export class LifeProtoScene extends Component {
         this.refreshTimeTint();
         this.backfillPasserby();
         this.applyGround();
-        if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 換季換底圖
         this.pacer.resetAll(this.slotSeq);
         this.recompute(true, true);
         this.refreshSignClosed();
@@ -4385,6 +4384,7 @@ export class LifeProtoScene extends Component {
 
     private applyGround(): void {
         const season = seasonOfQuarter(this.viewQuarter());
+        this.longArt?.setSeason(season); // 長街底圖跟著換季
         this.tint.setBase(this.groundBox, hexToColor(this.cfg.ground[season]));
     }
 
@@ -7339,7 +7339,6 @@ export class LifeProtoScene extends Component {
             this.quarter = quarter;
             this.lighting.setQuarter(this.viewQuarter());
             this.applyGround();
-            if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 換季換底圖
         }
         this.slotSeq = slot - 1;
         this.pacer.resetAll(this.slotSeq);
@@ -7357,7 +7356,7 @@ export class LifeProtoScene extends Component {
         const token = ++this.artToken;
         this.longArt?.setVisible(sceneId === STREET_SCENE_ID);
         if (this.longArt && sceneId === STREET_SCENE_ID) { this.clearSceneArt(); this.setArtVisible(true); return; }
-        const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? portraitStreetArt(seasonOfQuarter(this.viewQuarter())) : sceneArtPath(sceneId);
+        const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
         if (path === this.artPath) { this.setArtVisible(true); return; }
         resources.load(path, SpriteFrame, (err, frame) => {
