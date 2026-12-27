@@ -84,8 +84,10 @@ export class MaterialPlate extends Component {
         if (!id) return;
         const seq = ++this._seq;
         const kit = await PremiumKit.load();
-        const spec = tonedMaterial(kit?.material(id), this._opts);
-        if (!kit || !spec || !this.node?.isValid) return;
+        // The engine nulls the fields of a destroyed component: check before reading any of them.
+        if (!kit || !this.node?.isValid) return;
+        const spec = tonedMaterial(kit.material(id), this._opts);
+        if (!spec) return;
         const state = this.state;
         const kind = this._opts.kind;
         if (isBoardKind(kind)) {
@@ -137,11 +139,12 @@ export class MaterialPlate extends Component {
         if (!id || width <= 0 || height <= 0) return;
         if (isBoardKind(kind)) { this._drawBoard(kind, id, transform, width, height); return; }
         if (!plate) return;
+        const cssScale = this._opts.cssScale;
         void PremiumKit.load().then((kit) => {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
