@@ -76,7 +76,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
             const encounter = encounters.find((e) => e.id === id);
             assert.isTrue(encounter !== undefined, `${id} 缺關卡`);
             assert.equals(true, encounter!.extreme);
-            assert.equals('hell', encounter!.aiDifficulty);
+            assert.equals('hell', encounter!.difficulty);
             assert.equals(undefined, encounter!.chainId);
             assert.isTrue(generals.some((g) => g.id === encounter!.enemyGeneralId), `${id} 敵將不存在`);
         }

@@ -2,7 +2,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
-import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier } from '../assets/scripts/core/systems/TallyRarityBonus';
+import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier, tallyRarityStats } from '../assets/scripts/core/systems/TallyRarityBonus';
 import { tallyTroopCostOf } from '../assets/scripts/core/systems/SortieDeploy';
 import { applyTallyRarityBonus, tallyChargeMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
 
@@ -27,8 +27,8 @@ export function createTallyRarityBonusSuite(): TestSuite {
     });
 
     suite.test('打開：各品質倍率、有被動的 SSR 另計、SSR／UR 同 SR 價', () => on(() => {
-        assert.equals(1.75, tallyRarityMultiplier(undefined, false));
-        assert.equals(1.72, tallyRarityMultiplier('SR', true));
+        assert.equals(1.45, tallyRarityMultiplier(undefined, false));
+        assert.equals(1.78, tallyRarityMultiplier('SR', true));
         assert.equals(2.4, tallyRarityMultiplier('SSR', false));
         assert.equals(1.38, tallyRarityMultiplier('SSR', true));
         assert.equals(1300, tallyTroopCostOf('SSR'));
@@ -39,8 +39,8 @@ export function createTallyRarityBonusSuite(): TestSuite {
     suite.test('打開：血量乘倍率，特長依兵種', () => on(() => {
         const cav = unit(TroopType.Cavalry);
         applyTallyRarityBonus(cav, 'R');
-        assert.equals(175, cav.maxHp);
-        assert.equals(175, cav.currentHp);
+        assert.equals(145, cav.maxHp);
+        assert.equals(145, cav.currentHp);
         cav.chargeCells = 4;
         assert.equals(2, tallyChargeMultiplierOf(cav));
         const bow = unit(TroopType.Archer);
@@ -53,8 +53,21 @@ export function createTallyRarityBonusSuite(): TestSuite {
 
     suite.test('戰力評分：關著照舊，打開改用戰場同一組倍率', () => {
         assert.equals(1.15 * 1.32, ratingTallyMods('SR', 4, 1.15, 1.32));
-        on(() => assert.equals(1.72 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
+        on(() => assert.equals(1.78 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
     });
+
+    suite.test('打開：R 攻防總倍率有下限、血量固定，升級不會變弱', () => on(() => {
+        let previous = 0;
+        for (const star of [1, 1.08, 1.16, 1.2096, 1.303, 1.312, 1.612, 2.028]) {
+            const r = tallyRarityStats('R', false, star);
+            assert.equals(1.45, r.hp);
+            assert.isTrue(r.stat * star >= previous - 1e-9);
+            previous = r.stat * star;
+        }
+        assert.isTrue(Math.abs(tallyRarityStats('R', false, 1.08).stat * 1.08 - 1.89) < 1e-9);
+        assert.equals(1.45, tallyRarityStats('R', false, 1.612).stat);
+        assert.equals(1.78, tallyRarityStats('SR', false, 1.08).hp);
+    }));
 
     return suite;
 }
