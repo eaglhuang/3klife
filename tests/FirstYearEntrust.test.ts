@@ -95,7 +95,7 @@ export function createFirstYearEntrustSuite(): TestSuite {
             assert.equals(key, childLineKeyFor('other-child', key));
             const own = childLineKeyFor(FIRST_YEAR_ENTRUSTED_CHILD.id, key);
             if (/父子/.test(zh[key])) assert.equals('', own, key);
-            else assert.equals(zh[key].replace(/爹/g, '當家的'), childLineText(own, own), key);
+            else assert.equals(zh[key].replace('借爹的錢', '跟爹借錢').replace(/爹/g, '當家的').replace('當家的的零食', '當家的零食'), childLineText(own, own), key);
         }
         const asked = (JSON.parse(readFileSync(join(__dirname, '../i18n-requests/first-year-dangjia-1228c.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
         assert.equals(asked.map((r) => r.key + r.zhTW).join(), Object.keys(ENTRUSTED_PENDING_TEXT).map((k) => k + ENTRUSTED_PENDING_TEXT[k]).join());

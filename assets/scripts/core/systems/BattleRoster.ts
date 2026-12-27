@@ -146,6 +146,11 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
 /** 出戰年齡（定案）：滿 15 歲。只在 isUnderSortieAge 判斷 */
 export const SORTIE_MIN_AGE = 15;
 
+/** 未滿可任官職的年齡（沿用出戰門檻）；年齡不明的不擋 */
+export function isUnderOfficeAge(age: unknown): boolean {
+    return typeof age === 'number' && age < SORTIE_MIN_AGE;
+}
+
 /** 不滿出戰年齡。舊存檔裡已經出戰過的（有出戰季或戰績）不收回；年齡不明的不擋 */
 function isUnderSortieAge(general: BattleRosterGeneral): boolean {
     if (typeof general.age !== 'number' || general.age >= SORTIE_MIN_AGE) return false;

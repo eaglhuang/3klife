@@ -64,7 +64,7 @@ import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/Ha
 import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
 import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
 import type { HallBoardKey, HallGateTask, HallPlayerState } from '../systems/HallMissionBoard';
-import { battleIntelligenceOf, outcomeOf, settleAcademyVitals } from '../systems/BattleRoster';
+import { battleIntelligenceOf, isUnderOfficeAge, outcomeOf, settleAcademyVitals } from '../systems/BattleRoster';
 import { buildGeneratedSpouse } from '../systems/GeneratedSpouse';
 import { pvpSeasonIdOf } from '../systems/BattleSeasonStats';
 import { hasMatchingGreenFactor, learnTacticInto, type TacticLearnCheck } from '../systems/TacticLearning';
@@ -3210,6 +3210,10 @@ export class GameSession implements AcademyRecordPort {
 
     /** 戰後結算（§6）：更新存檔（冷卻、休養、歷史），並把到場、撤退、休養、被拖累記進事件；回傳邦交變化給呼叫端套用 */
     public settleAllyAidBattle(outcome: AidSettleOutcome, world: AidWorldRelations, generalName: string): AidSettleResult {
+        // 同一場只結一次：邦交、冷卻與歷史不可重複套用
+        if (this._allyAid.history.some((h) => h.battleId === outcome.battleId)) {
+            return { world: { ...world }, allyAid: this._allyAid, relationDeltas: [], newsKeys: [], grudgeTriggered: false };
+        }
         const result = settleAid(this._allyAid, world, outcome, { aidTuning: allyAidTuningData as unknown as AllyAidTuning, flowTuning: loadAllyAidFlowTuning() });
         this._allyAid = result.allyAid;
         const season = this._clock.state.totalSeasonsElapsed;
@@ -3266,7 +3270,8 @@ export class GameSession implements AcademyRecordPort {
         const pending = this._pendingAlly;
         if (!pending) return null;
         this._pendingAlly = null;
-        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}`;
+        // 歷史有上限，長度會停住：尾碼讓每場編號不同（去重才不會誤殺下一場）
+        const battleId = `ally-${this._clock.state.totalSeasonsElapsed}-${this._allyAid.history.length}-${pending.nationId}-${Date.now().toString(36)}`;
         const committed = this.commitAllyAid(battleId, pending.nationId, pending.generalId, pending.generalName, pending.nationTroops);
         if (!committed.ok) return null;
         return { generalName: pending.generalName, nationName: nationDef(pending.nationId)?.name ?? pending.nationId, troop: pending.troop, ref: { battleId, nationId: pending.nationId, generalId: pending.generalId, ...(enemyNationId ? { enemyNationId } : {}) } };
@@ -5451,6 +5456,13 @@ export class GameSession implements AcademyRecordPort {
         this._sandtableUnlockHistory = [];
         this._startingTalisman = null;
         this._lastBattleClaimId = null;
+        this._savedClaimId = null;
+        // 開新局：上一局沒結完的戰鬥不再壓存檔
+        this._dropSaveHold();
+        this._dropBattles();
+        this._saveHoldSeq += 1;
+        this._saveWanted = false;
+        this._settling = null;
         this._firstYearRework = false;
         this._governance = [];
         this._autoGovernance = false;
@@ -8048,14 +8060,15 @@ export class GameSession implements AcademyRecordPort {
         return this._magistrateUid;
     }
 
-    /** 指派或卸下郡城縣令；只有名冊中存活的子嗣可擔任，失敗時不改狀態 */
+    /** 指派或卸下郡城縣令；只有名冊中存活、滿 SORTIE_MIN_AGE 歲的子嗣可擔任，失敗時不改狀態 */
     public setMagistrate(uid: string | null): boolean {
         if (uid === null) {
             this._magistrateUid = null;
             return true;
         }
         const general = this._roster.getAll().find((g) => g.id === uid);
-        if (!general || general.status === 'dead' || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })) return false;
+        if (!general || general.status === 'dead' || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })
+            || isUnderOfficeAge(general.age)) return false;
         this._magistrateUid = uid;
         return true;
     }
@@ -9169,6 +9182,11 @@ export class GameSession implements AcademyRecordPort {
         this._emit(GAME_SESSION_EVENTS.CountdownChanged, null);
     }
 
+    /** 接著打上一場：副手編制不進存檔，照暫存放回當時那兩位（不驗證、不存檔） */
+    public restoreBattleSupport(support: SortieSupport): void {
+        this._sortieSupport = { strategistUid: support.strategistUid, deputyUid: support.deputyUid };
+    }
+
     public get sortieSupport(): SortieSupport {
         return { ...this._sortieSupport };
     }
@@ -9943,7 +9961,8 @@ export class GameSession implements AcademyRecordPort {
         // 陣亡或退休的武將不再佔著內政任務格
         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
         if (this._autoGovernance) this._fillAutoGovernance();
-        if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead')) this._magistrateUid = null;
+        // 舊存檔任命的未滿歲數者也在這裡卸任
+        if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead' && !isUnderOfficeAge(general.age))) this._magistrateUid = null;
         this._recordSoulFragmentsFor(beforeRoster, agingEvents);
         const clanTierUp = await this._refreshClanTier();
         const beforeTokens = this._inventory;
@@ -11421,9 +11440,13 @@ export class GameSession implements AcademyRecordPort {
         if (!battleResumeEnabled()) return this._recordBattle(deployedIds, result, options);
         // 同一場正在結算中：等它存完再走「已結算」的早退，免得呼叫端提早清掉暫存
         const id = options.battleClaimId;
-        if (id && this._settling?.id === id) await this._waitAtMost(this._settling.done);
+        if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
         const before = this._saveHoldSeq;
+        const epoch = this._battleEpoch;
+        this._battlesInFlight += 1;
         const running = this._recordBattle(deployedIds, result, options);
+        const landed = (): void => { if (epoch === this._battleEpoch) this._battlesInFlight -= 1; };
+        void running.then(landed, landed);
         // _recordBattle 在第一個 await 前就決定要不要壓存檔；序號有變＝這次呼叫真的開始結算
         const hold = this._saveHoldSeq;
         if (id && hold !== before) this._settling = { id, done: running };
@@ -11431,7 +11454,7 @@ export class GameSession implements AcademyRecordPort {
             return await running;
         } catch (error) {
             // 結算中途丟例外也要放行，期間別人要存的照存
-            await this._releaseSaves(false, hold).catch((saveError) => console.warn('[GameSession] 放行後存檔失敗', saveError));
+            await this._closeBattle(false, hold).catch((saveError) => console.warn('[GameSession] 放行後存檔失敗', saveError));
             throw error;
         }
     }
@@ -11443,8 +11466,58 @@ export class GameSession implements AcademyRecordPort {
     /** 第幾次壓存檔；放行只認自己那一次，逾時後才回來的舊結算不能解掉下一場的 */
     private _saveHoldSeq = 0;
     private _settling: { id: string; done: Promise<unknown> } | null = null;
-    /** 最多壓這麼久（毫秒）：結算卡住時寧可存半套，也不能讓之後的進度全部寫不進去 */
+    private _battlesInFlight = 0;
+    private _battleEpoch = 0;
+    /** 有一場結算還沒回來（含寫檔中）：這時不可離開、不可讓玩家帶著「存不了檔」繼續玩 */
+    public get battleSettling(): boolean { return this._battlesInFlight > 0; }
+    /**
+     * 結算超過這麼久（毫秒）就提示「存檔中」。不放行：半套一旦落盤，重開後不是漏獎就是重複入帳；
+     * 一直不存，關掉後回到打完前，暫存還在、整場重結一次。
+     */
     public battleSaveHoldMs = 5000;
+    /** 還沒結算完的戰鬥（值＝「存檔中」提示的計時器）；有任何一場時 save() 不落盤 */
+    private _openBattles = new Map<number, ReturnType<typeof setTimeout>>();
+    /** 已經寫進存檔的場次編號；和記憶體的 lastBattleClaimId 不同＝結好了但還沒寫成功 */
+    private _savedClaimId: string | null = null;
+
+    /** 暫存能不能丟只看這個：寫檔失敗的那一場仍算沒結 */
+    public get savedBattleClaimId(): string | null {
+        return this._autoSave && this._save ? this._savedClaimId : this._lastBattleClaimId;
+    }
+
+    /** 上一場結好了但還沒寫進存檔 */
+    public get battleClaimUnsaved(): boolean {
+        return battleResumeEnabled() && this.savedBattleClaimId !== this._lastBattleClaimId;
+    }
+
+    /** 把結好沒寫成功的那一場補寫進去；仍寫不進去就丟錯 */
+    public async flushBattleClaim(): Promise<void> {
+        if (!this.battleClaimUnsaved) return;
+        await this.save();
+        if (this.battleClaimUnsaved) throw new Error('[GameSession] 戰果還沒寫進存檔');
+    }
+
+    private _openBattle(): number {
+        const hold = ++this._saveHoldSeq;
+        this._openBattles.set(hold, setTimeout(() => {
+            console.warn('[GameSession] 戰鬥結算超過時限，仍等結算完才存檔');
+            try { services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.battle_resume.saving', '正在記下上一場戰果，請稍候…'), duration: 3 }); } catch { /* 提示出不來不影響結算 */ }
+        }, this.battleSaveHoldMs));
+        return hold;
+    }
+
+    private async _closeBattle(needed: boolean, hold: number): Promise<void> {
+        clearTimeout(this._openBattles.get(hold));
+        this._openBattles.delete(hold);
+        await this._releaseSaves(needed, hold);
+    }
+
+    private _dropBattles(): void {
+        this._battleEpoch += 1;
+        this._battlesInFlight = 0;
+        this._openBattles.forEach((timer) => clearTimeout(timer));
+        this._openBattles.clear();
+    }
 
     private _holdSaves(ms: number): number {
         this._dropSaveHold();
@@ -11467,19 +11540,9 @@ export class GameSession implements AcademyRecordPort {
     /** 放行自己那次壓住的存檔；needed 或期間有人要存過就存一次（別場正壓著時 save() 會自己記下） */
     private async _releaseSaves(needed: boolean, hold: number): Promise<void> {
         if (hold === this._saveHoldSeq) this._dropSaveHold();
-        const wanted = !this._savesHeld && this._saveWanted;
+        const wanted = !this._savesHeld && this._openBattles.size === 0 && this._saveWanted;
         if (wanted) this._saveWanted = false;
         if (needed || wanted) await this.save();
-    }
-
-    /** 等到 done 結束（成敗不論），最多 battleSaveHoldMs */
-    private async _waitAtMost(done: Promise<unknown>): Promise<void> {
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        await Promise.race([
-            done.then(() => undefined, () => undefined),
-            new Promise<void>((resolve) => { timer = setTimeout(resolve, this.battleSaveHoldMs); }),
-        ]);
-        clearTimeout(timer);
     }
 
     private async _recordBattle(
@@ -11490,11 +11553,13 @@ export class GameSession implements AcademyRecordPort {
         // 同一場只結算一次：連點、撤退、離場重複進來時不再動任何狀態
         if (options.battleClaimId && aftermathOutcomeOf(result)) {
             if (this._lastBattleClaimId === options.battleClaimId) {
+                // 上次寫檔失敗：補寫成功才能回去清暫存
+                await this.flushBattleClaim();
                 return { roster: this._roster.getAll(), entries: [], skippedIds: [], awakenings: [], captureNotices: [], aftermathLines: [] };
             }
             this._lastBattleClaimId = options.battleClaimId;
         }
-        const hold = battleResumeEnabled() ? this._holdSaves(this.battleSaveHoldMs) : this._saveHoldSeq;
+        const hold = battleResumeEnabled() ? this._openBattle() : this._saveHoldSeq;
         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
@@ -11585,7 +11650,7 @@ export class GameSession implements AcademyRecordPort {
             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
-            await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+            await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
@@ -11687,7 +11752,7 @@ export class GameSession implements AcademyRecordPort {
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
-        await this._releaseSaves(!!(this._autoSave && this._save), hold);
+        await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
         if (discovery) this._emitDiscoveryGain(discovery);
@@ -12564,8 +12629,9 @@ export class GameSession implements AcademyRecordPort {
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         const service = via ?? this._requireSave();
         const snapshot = stampSnapshot(this.createSnapshot());
-        if (this._savesHeld) { this._saveWanted = true; return snapshot; }
+        if (this._savesHeld || this._openBattles.size > 0) { this._saveWanted = true; return snapshot; }
         await service.save(snapshot);
+        this._savedClaimId = snapshot.lastBattleClaimId ?? null;
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
         return snapshot;
     }
@@ -12604,6 +12670,7 @@ export class GameSession implements AcademyRecordPort {
     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
         this._dropSaveHold();
+        this._dropBattles();
         this._saveHoldSeq += 1;
         this._saveWanted = false;
         this._settling = null;
@@ -12633,6 +12700,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
         this._lastBattleClaimId = typeof snapshot.lastBattleClaimId === 'string' ? snapshot.lastBattleClaimId : null;
+        this._savedClaimId = this._lastBattleClaimId;
         this._firstYearRework = snapshot.firstYearRework === true;
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
         this._settleAcademyVitals();

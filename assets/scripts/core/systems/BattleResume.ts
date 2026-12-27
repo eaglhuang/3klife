@@ -71,21 +71,37 @@ export function battleSeedOf(randomState: number, saveId: string, lastClaimId: s
 /** 同一份存檔的同一個進度：出征到結算之間這些值不會變，結算或換檔後會變 */
 export function battleResumeSaveKey(parts: {
     saveId: string; season: number; leadId: string; leadProgress: string; rosterIds: readonly string[]; cityTroops: number;
+    /** 出戰隊伍身上的裝備；換了就不是同一場 */
+    team?: string;
 }): string {
-    return [parts.saveId, parts.season, parts.leadId, parts.leadProgress, parts.cityTroops, [...parts.rosterIds].sort().join(',')].join('|');
+    return [parts.saveId, parts.season, parts.leadId, parts.leadProgress, parts.cityTroops, [...parts.rosterIds].sort().join(','), ...(parts.team ? [parts.team] : [])].join('|');
+}
+
+interface BattleTeamSource {
+    readonly inventoryRecords?: readonly { equippedBy?: string | null; slotId?: string | null; Gear_ID?: string | null; Inventory_ID: string }[];
+}
+
+/** 出戰那幾位身上的裝備。副手編制不進存檔，名單由呼叫端從暫存帶進來 */
+function battleTeamOf(session: BattleTeamSource, members: readonly string[]): string {
+    return (session.inventoryRecords ?? [])
+        .filter((r) => !!r.equippedBy && members.includes(r.equippedBy))
+        .map((r) => `${r.equippedBy}:${r.slotId ?? ''}:${r.Gear_ID ?? r.Inventory_ID}`)
+        .sort()
+        .join(',');
 }
 
 /**
  * 從目前存檔算指紋（寫入與讀取兩邊都用這支）。saveId 用存檔裡固定的玩家擁有者 id（session.clanUuid），
  * 不新增欄位。兵糧可能在大廳自己增減，不列入；兵力不同時重播摘要會擋。
  */
-export function battleResumeSaveKeyOfSession(session: {
+export function battleResumeSaveKeyOfSession(session: BattleTeamSource & {
     readonly clanUuid: string; readonly gameTime: { totalSeasonsElapsed: number };
     readonly clearedStageIds: unknown; readonly tallyCards: object;
-}, leadId: string): string {
+}, leadId: string, supportIds: readonly string[] = []): string {
     return battleResumeSaveKey({
         saveId: session.clanUuid, season: session.gameTime.totalSeasonsElapsed, leadId,
         leadProgress: JSON.stringify(session.clearedStageIds), rosterIds: Object.keys(session.tallyCards), cityTroops: 0,
+        team: battleTeamOf(session, [leadId, ...supportIds]),
     });
 }
 
