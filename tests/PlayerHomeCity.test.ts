@@ -4,7 +4,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { cityProfileOrFirst, parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
-import { homeCityId, homeCityName } from '../assets/scripts/core/world/CityStartOwners';
+import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/core/world/CityStartOwners';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { buildLobbyCityHubView, cityHubCityInput, nextCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
 import cityProfiles from '../assets/resources/data/city-profiles.provisional.json';
@@ -95,6 +95,17 @@ export function createPlayerHomeCitySuite(): TestSuite {
         assert.isTrue(lobby.includes('this._cityHubCityId = nextCityHubView(this._cityHubCityProfiles(), services().session.playerHallMapSeat, this._cityHubCityId);'), '換城');
         assert.isFalse(lobby.includes('蜀漢舊部'), '大廳名牌不寫死勢力');
         assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes("applyField('LobbyHallScreen_div_6', view.factionName)"), '橫屏名牌');
+    });
+
+    suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
+        const now = placeholderCityIds();
+        assert.equals(11, now.length, '13 州只有洛陽、許昌有資料');
+        assert.isTrue(now.includes('chengdu') && now.includes('xiangyang'));
+        assert.isFalse(now.includes('luoyang') || now.includes('xuchang'));
+        const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
+        for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
+        const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
+        assert.equals(0, placeholderCityIds(filled).length);
     });
 
     return suite;

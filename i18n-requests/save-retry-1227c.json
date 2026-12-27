@@ -1,0 +1,12 @@
+{
+  "task": "save-retry-1227c",
+  "requests": [
+    {
+      "key": "ui.save.retry_failed",
+      "zhTW": "存檔沒有成功，之後自動存檔時會再試一次",
+      "screen": "opening",
+      "maxWidth": 20,
+      "note": "開場確定後背景重試存檔都失敗時的提示"
+    }
+  ]
+}

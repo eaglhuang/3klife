@@ -1,4 +1,5 @@
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { ULTIMATE_POPUP_OPEN } from '../../core/systems/UltimateRingView';
 import { ULTIMATE_REASON_FONT_DESIGN, ultimateSpShortfallPct } from '../core/UltimateUsage';
 import { bindLongPressPreview } from '../core/LongPressPreview';
@@ -494,7 +495,7 @@ export class UltimateSelectPopup extends UIPreviewBuilder {
             dialogTransform.setContentSize(dialogTransform.width, cardHeight);
         }
 
-        this._dialogCard?.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(this._dialogCard?.getComponent(Layout));
     }
 
     private _createSkillLabel(

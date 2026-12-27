@@ -86,6 +86,16 @@ export interface ReadingLayout {
     readonly buttons: readonly ReadingBox[];
 }
 
+/** 欄位可視高度收到整列的邊界，底部那列的名稱不會被切一半（其餘照樣捲動看） */
+export function readingViewHeight(rowHeights: readonly number[], height: number): number {
+    let used = 0;
+    for (const h of rowHeights) {
+        if (used + h > height) return used > 0 ? used : height;
+        used += h;
+    }
+    return height;
+}
+
 /** 以內容區中心為原點、y 向上。tab＝直版目前看第幾欄 */
 export function readingLayout(width: number, height: number, px: number, data: ReadingData, tab: number): ReadingLayout {
     const gap = READING.gap * px;

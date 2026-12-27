@@ -11,6 +11,13 @@
   },
   "exemptions": [
     {
+      "file": "core/systems/LocalePref.ts",
+      "rules": [
+        "local-storage"
+      ],
+      "reason": "clientOwned：語言偏好，單一 key 3klife.locale（使用者同意，總 PM 12/27 核准）"
+    },
+    {
       "file": "ui/world/SeasonAutoShowPref.ts",
       "rules": [
         "local-storage"

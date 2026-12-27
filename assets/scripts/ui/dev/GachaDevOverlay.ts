@@ -1,4 +1,5 @@
 // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { BlockInputEvents, Button, Canvas, Color, Director, director, Label, Layout, Mask, Node, ScrollView, UITransform, Widget } from 'cc';
 import { DEV } from 'cc/env';
 import { isDevToolEnabled } from '../../core/dev/DevToolGate';
@@ -376,7 +377,7 @@ function buildListModal(
         });
     }
 
-    layout.updateLayout();
+    relayoutIgnoringPlates(layout);
     const contentHeight = Math.max(120, rowHeights.reduce((sum, height) => sum + height + 8, 24));
     contentTransform.setContentSize(contentTransform.width, contentHeight);
     scrollView.content = contentNode;

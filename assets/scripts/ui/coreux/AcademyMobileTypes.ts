@@ -41,6 +41,8 @@ export interface LessonSceneInput {
     stat: AcademyStatKey;
     /** 已查好語系的課程標題 */
     title: string;
+    /** 頂牌文字「課名 Lv・場地」（已查語系）；沒給就用 title */
+    plaque?: string;
     failed: boolean;
     split: LessonGainSplit;
     /** 本課以外也有增加的能力 */
@@ -128,6 +130,8 @@ export interface AcademyMobileData {
     knowledge: number;
     /** 屬性上限（演出結算條用） */
     statCap: number;
+    /** 學堂等級 0～5（存檔的 facilityLevel，五堂課共用）；缺值視為 0 */
+    facilityLevel?: number;
     courses: MobileCourse[];
     mentors: MobileMentor[];
 }

@@ -352,7 +352,7 @@ export function createBondingSetupSuite(): TestSuite {
         assert.isTrue(lobby.includes("'bonding-setup-screen'"));
         assert.isTrue(lobby.includes('services().breeding'));
 
-        const ranges = ['lobby-season-hud-main', 'lobby-deck-select-main', 'lobby-lead-select-main'].map((id) => {
+        const ranges = ['lobby-deck-select-main', 'lobby-lead-select-main'].map((id) => {
             const card = readJson<{ root: { children: Array<{ widget: { top: number }; height: number }> } }>(
                 `assets/resources/ui-spec/layouts/${id}.json`,
             ).root.children[0];

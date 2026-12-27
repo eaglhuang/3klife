@@ -315,10 +315,6 @@
     "hash": "4b27e7c2b93acf9f",
     "nodeCount": 1
   },
-  "layouts/opening-letter-main.json": {
-    "hash": "6683016678ab5602",
-    "nodeCount": 1
-  },
   "layouts/opening-offer-main.json": {
     "hash": "1421c40c7f151f13",
     "nodeCount": 1
@@ -777,10 +773,6 @@
   },
   "skins/opening-intro-screen.skin.json": {
     "hash": "0d75e5a4b55977a5",
-    "nodeCount": 1
-  },
-  "skins/opening-letter-screen.skin.json": {
-    "hash": "6857a190f7b2ddc5",
     "nodeCount": 1
   },
   "skins/opening-offer-default.json": {
@@ -1352,10 +1344,6 @@
     "nodeCount": 1
   },
   "screens/opening-intro-screen.json": {
-    "hash": "5c47879b91f26d8e",
-    "nodeCount": 1
-  },
-  "screens/opening-letter-screen.json": {
     "hash": "5c47879b91f26d8e",
     "nodeCount": 1
   },

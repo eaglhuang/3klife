@@ -40,7 +40,7 @@ const BUTTON_ICONS: Readonly<Record<string, string>> = { btnCloseSortie: PREMIUM
 const BARE_BUTTONS = ['btnPickLead', 'btnPickStrategist', 'btnPickDeputy', 'btnPickDeck'];
 
 /** 置中的文字；其餘照版面靠左 */
-const CENTERED = ['sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect'];
+const CENTERED = ['sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'strategistSkillHint', 'deputyTitle', 'deputyName', 'deputyEffect', 'deputySkillHint'];
 
 /** 頁面底圖：戰場，壓暗一層讓面板跳出來 */
 const BACKDROP_ART = 'textures/bg_normal_day';
@@ -60,7 +60,7 @@ const LEAD_STATS = ['lea', 'str', 'int', 'pol'] as const;
 
 /** 會換行的長文字：放不下時自動縮字 */
 const SHRINK_LABELS = [
-    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
+    'sortieCommander', 'strategistTitle', 'strategistName', 'strategistEffect', 'deputyTitle', 'deputyName', 'deputyEffect', 'strategistSkillHint', 'deputySkillHint', 'pickDeckLabel', 'sortieSummary', 'sortiePredict', 'sortieNotice', 'sortieEncounter', 'sortieEncounterSub',
     'recommendReasonLabel', 'deckTitleLabel', 'deckSlotLabel0', 'deckSlotLabel1', 'deckSlotLabel2', 'deckSlotLabel3',
 ];
 

@@ -10,6 +10,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { autoDuelReply, duelPercent } from '../assets/scripts/core/systems/DuelChoice';
+import { castMorale, hasMoraleBuffTimer } from '../assets/scripts/battle/shared/Morale';
 import { TestSuite, assert } from './TestRunner';
 
 function general(id: string, faction: Faction): GeneralUnit {
@@ -94,10 +95,12 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         assert.isTrue(ctrl.isDuelChallengeResolved());
     });
 
-    suite.test('代打：勝算 40% 起才打', () => {
-        assert.equals('duel', autoDuelReply(duelPercent(0.395)));
-        assert.equals('decline', autoDuelReply(duelPercent(0.394)));
-        assert.equals('decline', autoDuelReply(duelPercent(Number.NaN)));
+    suite.test('代打：主動挑 40% 起、接叫陣 60% 起', () => {
+        assert.equals('duel', autoDuelReply('player', duelPercent(0.395)));
+        assert.equals('decline', autoDuelReply('player', duelPercent(0.394)));
+        assert.equals('decline', autoDuelReply('player', duelPercent(Number.NaN)));
+        assert.equals('duel', autoDuelReply('enemy', 60));
+        assert.equals('decline', autoDuelReply('enemy', 59));
     });
 
     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {
@@ -157,6 +160,55 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         } finally {
             battle.getSnapshot = original;
         }
+    });
+
+    suite.test('戰鬥已結束不再問也不叫陣', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        ctrl.state.battleEndAnnounced = true;
+        assert.equals(null, ctrl['duelFlow'].offerDuelChoice(true, () => true));
+    });
+
+    suite.test('我方那一問一場只問一次；同一回合不接著叫陣；扣士氣不延長原有增益', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        const flow = ctrl['duelFlow'];
+        const battle = services().battle;
+        const original = battle.getSnapshot;
+        let turn = 3;
+        battle.getSnapshot = () => ({ ...original.call(battle), turn });
+        try {
+            ctrl.answerDuelChoice(flow.offerDuelChoice(true, () => true)!.id, 'decline');
+            assert.equals(null, flow.offerDuelChoice(true, () => true), '同回合');
+            turn = 4;
+            const call = flow.offerDuelChoice(true, () => true)!;
+            assert.equals('enemy', call.initiator);
+            const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+            mine.morale = 20; mine.moraleTurns = 1;
+            ctrl.answerDuelChoice(call.id, 'decline');
+            assert.equals(15, mine.morale);
+            assert.equals(1, mine.moraleTurns);
+        } finally {
+            battle.getSnapshot = original;
+        }
+    });
+
+    suite.test('避戰扣士氣後，下一次鼓舞照樣套用（扣分的計時不擋鼓舞）', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        ctrl.resolveDuelChallenge(Faction.Enemy, false);
+        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+        castMorale(mine, 20);
+        assert.equals(20, mine.morale);
+        castMorale(mine, 30);
+        assert.equals(20, mine.morale, '鼓舞生效中仍照舊只刷新回合');
+    });
+
+    suite.test('扣分後被別的招式改了士氣，就當成一般計時：鼓舞不再蓋掉它', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        ctrl.resolveDuelChallenge(Faction.Enemy, false);
+        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+        assert.isFalse(hasMoraleBuffTimer(mine));
+        mine.morale = 100;
+        castMorale(mine, 20);
+        assert.equals(100, mine.morale);
     });
 
     return suite;

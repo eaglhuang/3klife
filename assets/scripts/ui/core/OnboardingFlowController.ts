@@ -87,7 +87,7 @@ export class OnboardingFlowController {
                 tutorialAction: action ? this.tr(action.textKey, action.text) : '',
                 tutorialPointer: action ? `▲ ${this.tr(action.labelKey, action.label)}` : '',
                 tutorialStep: '',
-                btnNextTutorialLabel: this.tr('ui.onboarding.start', '開始遊戲'),
+                btnNextTutorialLabel: this.tr('ui.onboarding.got_it', '知道了'),
             },
             actives: {
                 tutorialCard: segment !== null,

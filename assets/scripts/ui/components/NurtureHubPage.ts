@@ -9,6 +9,7 @@ import { Color, Graphics, Node, Sprite } from 'cc';
 import { LOBBY_HALL_DOCK_IDS, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
 import { buildNurtureHubView, nurtureHubActionOf, nurtureHubNews, type NurtureHubAction, type NurtureHubInput } from '../core/NurtureHubModel';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
 import { NURTURE_HUB_LAYOUT as L } from '../kit/UiHubLogic';
 import {
     uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPx, uiShowIcon, uiString, uiWrite,
@@ -41,7 +42,8 @@ export interface NurtureHubHandle { node: Node; destroy(): void }
 const SHADE = { r: 24, g: 16, b: 14, a: 235 };
 const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
 const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
-    sortie: ['dock_sortie', '出征'], generals: ['dock_generals', '武將'], domestic: ['dock_domestic', '內政'],
+    sortie: ['dock_sortie', '出征'], generals: ['dock_generals', '武將'], // 第三格直橫都是任務（內政收在 ☰），和大廳一致
+    domestic: ['dock_mission', '任務'],
     training: ['dock_nurture', '培育'], shop: ['dock_shop', '商城'],
 };
 
@@ -61,6 +63,8 @@ function drawTopShade(shade: Graphics, host: { width: number; height: number }, 
 
 export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: string): NurtureHubHandle {
     const root = uiNode(parent, 'NurtureHubPage');
+    // 尺寸一變自己重排：大廳的轉向閘門才會讓版面跟著轉
+    markSelfRedrawing(root);
     const body = uiNode(root, 'Scenes');
     const petals = uiNode(root, 'Petals').addComponent(AmbientWeatherLayer);
     let chrome: Node | null = null;
@@ -158,8 +162,7 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
         const w = (row - px(dock.gap) * (LOBBY_HALL_DOCK_IDS.length - 1)) / LOBBY_HALL_DOCK_IDS.length;
         const low = -host.height / 2 + insets.bottom + px(dock.edge + dock.height / 2);
         LOBBY_HALL_DOCK_IDS.forEach((id, i) => {
-            // 直拿第三格是任務（內政收在 ☰），和大廳一致
-            const [key, zhTW] = id === 'domestic' && portrait ? ['dock_mission', '任務'] : DOCK_TEXT[id];
+            const [key, zhTW] = DOCK_TEXT[id];
             const button = mountUiButton(layer, {
                 id: `hub.nurture.dock.${id}`, role: 'secondary', text: text(key, zhTW), selected: id === 'training',
                 badge: id === 'domestic' && state.missionCount > 0 ? { kind: 'count', value: state.missionCount } : undefined,

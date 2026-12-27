@@ -24,7 +24,7 @@
  */
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
-import { isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+import { HOUSEHOLD_MINOR_TEXT, isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -2264,6 +2264,7 @@ export class GameSession implements AcademyRecordPort {
         if (!config) return { ok: false, reason: 'no-config' };
         if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
+        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
         this._enrollingSpouse = true;
         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
@@ -2319,10 +2320,19 @@ export class GameSession implements AcademyRecordPort {
         return isAdultAge(this.actualAgeOf(generalId));
     }
 
+    /**
+     * 當家能不能談婚事：所有成親／提親／說親／聯姻入口都先問這裡。當家＝帶隊主將（_leadGeneralId，不看替補）；
+     * 沒選主將＝年齡不明＝否。新流程第一年的當家是百姓主公、身邊都是少年，換成年人帶隊也不算。
+     */
+    public isAdultHousehold(): boolean {
+        const head = this._leadGeneralId;
+        return head !== null && this.isAdultGeneral(head);
+    }
+
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
+        if (!config || !this.isAdultHousehold() || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
         return general?.gender === '女' ? config.bondAffinityToMarry : null;
@@ -2347,6 +2357,7 @@ export class GameSession implements AcademyRecordPort {
         }
         if (!general || general.gender !== '女' || !isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(generalId)) return { ok: false, reason: 'duplicate', generalId };
+        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
         const hallLevel = options.hallLevel ?? 1;
         if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
@@ -2454,6 +2465,7 @@ export class GameSession implements AcademyRecordPort {
     /** 媒人說親本年狀態：價格未定＝尚未開放；開放後每年最多 matchmakerPerYear 位，三位候選為固定種子 */
     public matchmakerOffer(): { open: boolean; notice: string; remaining: number; candidates: MatchmakerCandidate[] } {
         const config = this._familyConfig;
+        if (!this.isAdultHousehold()) return { open: false, notice: HOUSEHOLD_MINOR_TEXT, remaining: 0, candidates: [] };
         if (!config || config.matchmakerPrice === null) return { open: false, notice: MATCHMAKER_CLOSED_LABEL, remaining: 0, candidates: [] };
         const year = this._clock.state.currentYear;
         const used = this._rosterRead().filter((g) => matchmakerYearOf(g.id) === year).length;
@@ -2464,6 +2476,8 @@ export class GameSession implements AcademyRecordPort {
     public enrollMatchmakerSpouse(pick: number, options: { hallLevel?: number } = {}): SpouseSourceOutcome {
         const offer = this.matchmakerOffer();
         if (!this._familyConfig) return { ok: false, reason: 'no-config' };
+        // 扣媒人禮金之前就擋
+        if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
         if (!offer.open) return { ok: false, reason: 'not-open' };
         const chosen = offer.candidates[pick];
         if (!chosen) return { ok: false, reason: 'not-eligible' };
@@ -5039,6 +5053,8 @@ export class GameSession implements AcademyRecordPort {
         }
         const proposal = this._marriageProposal;
         if (!proposal) return { ok: false };
+        // 當家未成年只能婉拒：提親留著，不收聘禮
+        if (accept && !this.isAdultHousehold()) return { ok: false };
         const general = accept ? buildSuitorGeneral(proposal) : undefined;
         if (general) {
             if (this._familyConfig) {
@@ -5356,7 +5372,11 @@ export class GameSession implements AcademyRecordPort {
             }
         }
         this._roster.replaceAll(normalizeRosterRoles(initialRoster));
-        if (!await this.setLeadGeneral(coreId)) throw new Error('[GameSession] 無法設定初始核心主將');
+        if (!this.checkDeployable(coreId).eligible) throw new Error('[GameSession] 無法設定初始核心主將');
+        this._leadGeneralId = coreId;
+        // 1227-c：自動存檔照發但不等（本機儲存卡住時開局要能走完）；開局呼叫端接著會再存一次並處理失敗
+        if (this._autoSave && this._save) void this.save().catch(() => undefined);
+        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, coreId);
         this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
     }
 
@@ -9586,7 +9606,7 @@ export class GameSession implements AcademyRecordPort {
         if (advance.yearEnded) {
             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
             this.voidStaleMarriageProposal();
-            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
+            if (this.isAdultHousehold()) this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
         }
         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;
@@ -12155,7 +12175,9 @@ export class GameSession implements AcademyRecordPort {
     private _runWorldStage(): void {
         const season = this._clock.state.totalSeasonsElapsed;
         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
-        const out = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty });
+        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty });
+        // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
+        const out = this.isAdultHousehold() ? staged : { ...staged, inputs: staged.inputs.filter((e) => e.kind !== 'marriage') };
         this._rivals = { nations: out.nations };
         // 本季真的辦了大會且我方有派人：同一份輸入、同一季重抽結果相同，取我方名次
         if (out.inputs.some((e) => e.kind === 'beauty_show' && e.involvesPlayer)) {

@@ -79,6 +79,9 @@ export function setBoxColor(n: Node, color: Color): void {
 }
 
 /** 文字：放在 box 內，填滿 box，水平垂直置中（或靠左）；字太長自動縮小 */
+/** 手機上約 12 CSS px 的最小字級（設計單位） */
+export const PHONE_MIN_FONT = 34;
+
 export function makeLabel(parent: Node, name: string, fontSize: number, color: Color, align: 'center' | 'left' | 'right' = 'center'): Label {
     const n = newUiNode(name, parent);
     const lb = n.addComponent(Label);

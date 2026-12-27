@@ -4,7 +4,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { LifeCityQHeadModel } from '../assets/scripts/ui/life/LifeCityQHeadModel';
+import { LifeCityQHeadModel, cityFillerOrder } from '../assets/scripts/ui/life/LifeCityQHeadModel';
 import type { CityQHeadFile, CityQView, CityRoads } from '../assets/scripts/ui/life/LifeCityQHeadModel';
 import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
 import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
@@ -573,6 +573,22 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
                 assert.isTrue(free.has(v.id), `seed ${seed} ${v.id} 卡在 ${v.state}`);
             }
         }
+    });
+
+    suite.test('補位人選不靠亂數：同季同時段同區相同，換季／時段／區會換人', () => {
+        const ids = FILE.cast.map((c) => ({ id: c.id }));
+        const pick = (seed: string, pool = ids): string => cityFillerOrder(pool, seed).slice(0, ROADS.count).map((c) => c.id).join();
+        const base = pick('3|2|market');
+        assert.equals(base, pick('3|2|market'));
+        assert.equals(base, pick('3|2|market', ids.slice().reverse()));
+        for (const other of ['4|2|market', '3|3|market', '3|2|temple']) assert.isTrue(pick(other) !== base, other);
+        assert.equals(ids.length, new Set(cityFillerOrder(ids, '3|2|market')).size);
+        const src = (f: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos', f), 'utf8');
+        const layer = src('LifeCityQHeadLayer.ts');
+        const init = layer.slice(layer.indexOf('private init('), layer.indexOf('const crowd ='));
+        assert.isTrue(init.includes('cityFillerOrder(pool, this.opts.fillSeed') && !init.includes('Math.random'));
+        assert.isTrue(src('LifeCityMapPanel.ts').includes('fillSeed: `${layer.seasonSeq()}|${layer.slot()}|${district.zoneId}`'));
+        assert.isTrue(src('LifeProtoScene.ts').includes('seasonSeq: () => this.absSeason(),'));
     });
 
     return suite;

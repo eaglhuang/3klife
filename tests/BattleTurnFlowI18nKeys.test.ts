@@ -63,7 +63,8 @@ export function createBattleTurnFlowI18nKeysSuite(): TestSuite {
         for (const locale of LOCALES) {
             const table = tableFor(locale);
             // 翻譯併入前的新鍵：先登記在 i18n-requests/，四語由翻譯經理併入
-            const requested = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests', 'duel-choice-1228a.json'), 'utf8') as string) as { requests: { key: string }[] }).requests.map((r) => r.key));
+            const file = path.join(process.cwd(), 'i18n-requests', 'duel-choice-1228a.json');
+            const requested = new Set<string>(fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8') as string) as { requests: { key: string }[] }).requests.map((r) => r.key) : []);
             const missing = keys.filter((key) => !(key in table) && !requested.has(key));
             assert.equals(
                 0,

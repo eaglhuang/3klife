@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -20,6 +20,7 @@ import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
 import { HOWTO_CARD_NODE } from './LifeHowToCard';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
+import { rotateStreetPages, streetHoldsRotation } from '../StreetPanelsRotate';
 import { markSelfRedrawing } from '../../core/SelfRedrawingScreens';
 import { applyPracticeSpotIcon } from './PracticeSpotIcon';
 import { LifeMarriagePage } from './LifeMarriagePage';
@@ -853,6 +854,8 @@ export class LifeProtoScene extends Component {
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
     private pageClosers: Record<string, () => void> = {};
+    /** 轉向時用同樣的參數重開子頁（rotateStreetPages） */
+    private pageReopeners: Record<string, () => void> = {};
     /** 一週劇情入口（大街上劇中人頭上掛「有故事」） */
     private readonly lifeWeek = new LifeWeekEntry();
     private lifeWeekBadge: Node | null = null;
@@ -904,7 +907,8 @@ export class LifeProtoScene extends Component {
         const cfg = this.cfg;
         const root = this.node;
         // The street re-lays itself out from the new size (update tick -> relayout), so the lobby may apply a rotation while it is open
-        markSelfRedrawing(root);
+        // Held while a panel with progress is open: the old design size stays (letterboxed) until it is closed
+        markSelfRedrawing(root, () => !streetHoldsRotation(this.node.children));
         const ui = root.getComponent(UITransform) ?? root.addComponent(UITransform);
         ui.setAnchorPoint(0.5, 0.5);
         const widget = root.getComponent(Widget) ?? root.addComponent(Widget);
@@ -2192,6 +2196,7 @@ export class LifeProtoScene extends Component {
             onClose: () => { delete this.pageClosers[LIFE_PROFILE_PAGE]; this.refreshFindButton(); },
         });
         this.pageClosers[LIFE_PROFILE_PAGE] = close;
+        this.pageReopeners[LIFE_PROFILE_PAGE] = () => this.openProfile(lifeId);
         this.refreshFindButton();
     }
 
@@ -2256,6 +2261,7 @@ export class LifeProtoScene extends Component {
 
     private openFind(): void {
         if (this.node.getChildByName('LifeFindPage')) return;
+        this.pageReopeners['LifeFindPage'] = () => this.openFind();
         const resolver = new FindPersonResolver(this.registry);
         // 行程只在開頁時算一次；搜尋每打一字都用這一份
         const roster = this.findRoster(true);
@@ -2546,6 +2552,7 @@ export class LifeProtoScene extends Component {
 
     private openWorks(): void {
         if (this.node.getChildByName('LifeWorksPanel')) return;
+        this.pageReopeners['LifeWorksPanel'] = () => this.openWorks();
         const panel = LifeWorksPanel.open(this.node, this.w, this.h, {
             t: this.t,
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
@@ -2576,42 +2583,46 @@ export class LifeProtoScene extends Component {
         const label = makeLabel(btn, 'Text', 26, player ? new Color(52, 32, 12, 255) : new Color(255, 255, 255, 255));
         const key = this.t('life.citymap.title');
         label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
-        btn.on(Node.EventType.TOUCH_END, () => {
-            if (this.node.getChildByName('LifeCityMapPanel')) return;
-            const map = LifeCityMapPanel.open(this.node, this.t, {
-                layer: {
-                    people: () => this.layerPeople(),
-                    slot: () => slotOfSeq(this.slotSeq),
-                    t: (key, ...args) => this.t(key, ...args),
-                    realIdOf: (id) => this.realIdOfActor(id),
-                    showLeads: () => this.showSpots().map((s) => s.leadLifeId),
-                    watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
-                    openFile: (id) => this.openProfile(id),
-                    chat: (id) => {
-                        const who = this.actors.find((a) => a.id === id);
-                        if (!who) return false;
-                        this.closeFindStack();
-                        this.chatWith(who);
-                        return true;
-                    },
-                },
-                canEnter: (id) => !!this.registry.getScene(id),
-                weather: () => this.weatherState(),
-                cityName: () => homeCityName(services().session.playerHallMapSeat, (key) => this.t(key)),
-                // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
-                onEnter: (id) => { this.enterScene(id); },
-                money: () => {
-                    const session = services().session;
-                    return `${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
-                },
-            }, () => this.topBar?.setVisible(true));
-            this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
-            this.pageClosers['LifeCityMapPanel'] = () => map.close();
-        });
+        btn.on(Node.EventType.TOUCH_END, () => this.openCityMap());
         this.btnCityMap = btn;
         this.btnCityMapLabel = label;
         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'main' });
         this.relayout();
+    }
+
+    private openCityMap(): void {
+        if (this.node.getChildByName('LifeCityMapPanel')) return;
+        this.pageReopeners['LifeCityMapPanel'] = () => this.openCityMap();
+        const map = LifeCityMapPanel.open(this.node, this.t, {
+            layer: {
+                people: () => this.layerPeople(),
+                slot: () => slotOfSeq(this.slotSeq),
+                seasonSeq: () => this.absSeason(),
+                t: (key, ...args) => this.t(key, ...args),
+                realIdOf: (id) => this.realIdOfActor(id),
+                showLeads: () => this.showSpots().map((s) => s.leadLifeId),
+                watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
+                openFile: (id) => this.openProfile(id),
+                chat: (id) => {
+                    const who = this.actors.find((a) => a.id === id);
+                    if (!who) return false;
+                    this.closeFindStack();
+                    this.chatWith(who);
+                    return true;
+                },
+            },
+            canEnter: (id) => !!this.registry.getScene(id),
+            weather: () => this.weatherState(),
+            cityName: () => homeCityName(services().session.playerHallMapSeat, (key) => this.t(key)),
+            // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
+            onEnter: (id) => { this.enterScene(id); },
+            money: () => {
+                const session = services().session;
+                return `${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+            },
+        }, () => this.topBar?.setVisible(true));
+        this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
+        this.pageClosers['LifeCityMapPanel'] = () => map.close();
     }
 
     private weatherState(): MapWeatherState {
@@ -3042,6 +3053,9 @@ export class LifeProtoScene extends Component {
 
     private courtshipNote(realId: string): string | undefined {
         const c = this.courtship(realId);
+        const session = services().session;
+        if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
+            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
@@ -3051,6 +3065,7 @@ export class LifeProtoScene extends Component {
     private openProposal(a: Actor, realId: string): void {
         const session = services().session;
         if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
+        if (!session.isAdultHousehold()) return;
         const name = this.nameOf(a.id);
         const file = realId.replace(/-/g, '_');
         this.closeTalk();
@@ -4849,6 +4864,7 @@ export class LifeProtoScene extends Component {
         const port = this.groceryWalletPort();
         const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
         this.pageClosers['GroceryShopPanel'] = close;
+        this.pageReopeners['GroceryShopPanel'] = () => this.openGroceryShop(tofuSpot, buyFilter);
         const controller = new GroceryShopController({
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
@@ -5358,6 +5374,7 @@ export class LifeProtoScene extends Component {
             go: this.workText('life.work.send.go'), rows,
         }, (id) => { close(); this.sendToWork(id, venueId); }, close);
         this.pageClosers['LifeWorkSendPage'] = close;
+        this.pageReopeners['LifeWorkSendPage'] = () => this.openWorkSend();
     }
 
     /** 出任務中的家臣：「正在出任務」＋何時回來；不在任務中回 null */
@@ -5565,6 +5582,7 @@ export class LifeProtoScene extends Component {
     /** 馬廄小面板：唯讀列出已收服的名駒（存檔欄位 stable） */
     private openStable(): void {
         if (this.node.getChildByName(STABLE_PANEL)) return;
+        this.pageReopeners[STABLE_PANEL] = () => this.openStable();
         const root = newUiNode(STABLE_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
@@ -5576,8 +5594,10 @@ export class LifeProtoScene extends Component {
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
     private openMarketSell(): void {
         if (this.node.getChildByName(MARKET_SELL_PANEL)) return;
+        this.pageReopeners[MARKET_SELL_PANEL] = () => this.openMarketSell();
         const root = newUiNode(MARKET_SELL_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
@@ -5594,6 +5614,7 @@ export class LifeProtoScene extends Component {
     /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */
     private openListingBoard(): void {
         if (this.node.getChildByName(LISTING_BOARD_PANEL)) return;
+        this.pageReopeners[LISTING_BOARD_PANEL] = () => this.openListingBoard();
         const root = openListingBoardNode(this.node, LISTING_BOARD_PANEL, this.t);
         this.pageClosers[LISTING_BOARD_PANEL] = () => root.getComponent(LifeListingBoardPanel)?.close();
     }
@@ -5605,6 +5626,7 @@ export class LifeProtoScene extends Component {
             const fresh = newUiNode(ENCOUNTER_PANEL, this.node);
             root = fresh;
             fresh.getComponent(UITransform)!.setContentSize(this.w, this.h);
+            fresh.setPosition(-this.w / 2, -this.h / 2, 0);
             const panel = fresh.addComponent(LifeEncounterPanel);
             panel.build(fresh, {
                 t: this.t,
@@ -5825,6 +5847,8 @@ export class LifeProtoScene extends Component {
             this.panel.setSize(this.w, this.h);
             this.syncClockUi();
             this.slotSkip?.relayout();
+            rotateStreetPages(this.node.children, this.pageClosers, this.pageReopeners);
+            this.refreshFindButton();
         }
 
         // 自動換時段（規格：生活層每時段 90 秒）

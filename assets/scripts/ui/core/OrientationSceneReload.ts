@@ -19,6 +19,8 @@ export interface SceneReloadEnv {
     /** 此刻重載會不會丟掉玩家看著的東西（開著子畫面／彈窗、大廳還在掛載）；回 false 就先記「待重載」，等 flushPending 再做。沒給＝永遠可重載 */
     canReloadNow?(): boolean;
     /** 重載前先把存檔寫完（重載會從存檔重讀）；回 false＝寫失敗，不重載、記待重載 */
+    /** 重試用完仍存不了：讓玩家看到提示 */
+    onSaveGiveUp?: () => void;
     beforeReload?(): Promise<boolean>;
 }
 
@@ -69,6 +71,9 @@ export type SwitchGuard = () => string | null;
 /** 同一方向連續穩定這麼久才動作；期間來回轉只算最後一次 */
 export const SCENE_RELOAD_DEBOUNCE_MS = 300;
 
+/** 轉向前存檔失敗：隔這些時間各再試一次，都失敗就不為這次轉向重載（總次數＝長度＋1） */
+export const SAVE_RETRY_DELAYS_MS: readonly number[] = [1000, 3000];
+
 /** 哪些場景用重載處理方向改變（目前只有大廳；戰場／地圖強制橫屏不會觸發） */
 const RELOAD_SCENES: readonly string[] = ['LobbyScene'];
 
@@ -95,6 +100,10 @@ export class OrientationSceneReloader {
     /** 最新一次收到的方向（存檔期間方向又變了，存完不照舊方向重載） */
     private _latest: Orientation | null = null;
     private _reloading = false;
+    /** 這次轉向已經存檔失敗幾次；等下一次重試的計時器（非 null＝還在等，不補重載） */
+    private _saveFails = 0;
+    private _retryTimer: unknown = null;
+    private _gaveUp = false;
 
     constructor(private readonly _env: SceneReloadEnv) {}
 
@@ -133,6 +142,7 @@ export class OrientationSceneReloader {
             off();
             this._attached = false;
             if (this._timer !== null) { this._env.clearTimer(this._timer); this._timer = null; }
+            this._resetSaveRetry();
         };
     }
 
@@ -141,11 +151,21 @@ export class OrientationSceneReloader {
         this._built = orientation;
         this._latest = orientation;
         this._pendingOrientation = null;
+        this._resetSaveRetry();
+    }
+
+    /** 這次轉向因為一直存不了檔而放棄重載（大廳據此掀開遮罩） */
+    get gaveUp(): boolean { return this._gaveUp; }
+
+    private _resetSaveRetry(): void {
+        if (this._retryTimer !== null) { this._env.clearTimer(this._retryTimer); this._retryTimer = null; }
+        this._saveFails = 0;
+        this._gaveUp = false;
     }
 
     /** 有延後的重載且現在可重載了就補做；大廳殿回到最上層、背景掛載完成時呼叫 */
     flushPending(): boolean {
-        if (this._pendingOrientation === null) return false;
+        if (this._pendingOrientation === null || this._retryTimer !== null) return false;
         if (this._pendingOrientation === this._built) { this._pendingOrientation = null; return false; }
         if (this._env.canReloadNow && !this._env.canReloadNow()) return false;
         const scene = this._env.currentScene();
@@ -171,7 +191,11 @@ export class OrientationSceneReloader {
         this._reloading = true;
         void prep.call(this._env).catch(() => false).then((ok) => {
             this._reloading = false;
-            if (!ok || (this._latest !== null && this._latest !== target)) {
+            if (!ok) {
+                this._onSaveFailed(target);
+                return;
+            }
+            if (this._latest !== null && this._latest !== target) {
                 this._pendingOrientation = this._latest ?? target;
                 return;
             }
@@ -185,8 +209,24 @@ export class OrientationSceneReloader {
         });
     }
 
+    private _onSaveFailed(target: Orientation): void {
+        // 存檔期間又轉了向：這次失敗算在舊的那次轉向，不扣新的次數
+        if (this._latest !== null && this._latest !== target) { this._pendingOrientation = this._latest; return; }
+        const delay = SAVE_RETRY_DELAYS_MS[this._saveFails++];
+        if (delay === undefined) {
+            this._pendingOrientation = null;
+            this._gaveUp = true;
+            this._env.onSaveGiveUp?.();
+            return;
+        }
+        this._pendingOrientation = target;
+        if (this._retryTimer !== null) this._env.clearTimer(this._retryTimer);
+        this._retryTimer = this._env.setTimer(() => { this._retryTimer = null; }, delay);
+    }
+
     private _onChanged(orientation: Orientation): void {
         this._latest = orientation;
+        this._resetSaveRetry();
         if (!sceneReloadsOnOrientation(this._env.currentScene())) return;
         // 防抖：短時間多次 changed（視窗縮放抖動）只重載一次
         if (this._timer !== null) this._env.clearTimer(this._timer);
@@ -211,6 +251,9 @@ export function orientationReloadHandlesCurrentScene(): boolean { return active?
 
 /** 玩家主動切換方向前先問：回字串＝被擋的原因 */
 export function checkOrientationSwitchAllowed(): string | null { return active?.checkSwitchAllowed() ?? null; }
+
+/** 目前這次轉向是否已因存不了檔而放棄重載 */
+export function orientationReloadGaveUp(): boolean { return active?.gaveUp ?? false; }
 
 /** Called when the hall starts building its layout. */
 export function markOrientationBuilt(orientation: Orientation): void { active?.markBuilt(orientation); }

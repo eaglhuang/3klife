@@ -14,7 +14,7 @@
       "playerGeneralId": "zhang-fei",
       "enemyGeneralId": "lu-bu",
       "captiveGeneralIds": ["zhang-liao", "jia-xu"],
-      "backgroundId": "bg_normal_day",
+      "backgroundId": "bg_first_field",
       "weather": "WINDY",
       "battleTactic": "normal",
       "playerEquipment": [],

@@ -55,7 +55,7 @@ export function eventChoicesHeight(blocks: readonly EventChoiceBlock[]): number 
 }
 
 /** 從 y 往下畫出全部選項；回傳每顆按鈕的範圍 */
-export function drawEventChoices(out: UxItem[], buttons: readonly SessionPanelButton[], blocks: readonly EventChoiceBlock[], x: number, y: number, width: number): UxRect[] {
+export function drawEventChoices(out: UxItem[], buttons: readonly SessionPanelButton[], blocks: readonly EventChoiceBlock[], x: number, y: number, width: number, names?: readonly string[]): UxRect[] {
     const text = (value: string, size: number, tint: string, align: 'left' | 'center' | 'right', r: UxRect): void => {
         out.push({ k: 'text', text: value, size, color: 'ink', tint, bold: true, wrap: true, valign: 'middle', align, ...r });
     };
@@ -66,7 +66,7 @@ export function drawEventChoices(out: UxItem[], buttons: readonly SessionPanelBu
         const rect: UxRect = { x, y: by, w: width, h };
         out.push({ k: 'box', style: 'paper', paint: flat(SKIN.shadow, 36), x: x + 1, y: by + 4, w: width - 2, h });
         const paint = { ...BUTTON.white, radius: 36 };
-        out.push({ k: 'button', name: `MobilePanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', paint: i === 0 ? { ...paint, fill: SKIN.mint, edge: SKIN.teal } : paint, offPaint: BUTTON.off, label: '', size: TITLE_SIZE, disabled: !b.enabled, ...rect });
+        out.push({ k: 'button', name: names?.[i] ?? `MobilePanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', paint: i === 0 ? { ...paint, fill: SKIN.mint, edge: SKIN.teal } : paint, offPaint: BUTTON.off, label: '', size: TITLE_SIZE, disabled: !b.enabled, ...rect });
         const top = by + (h - block.titleH - block.noteH) / 2;
         text(block.title, TITLE_SIZE, SKIN.ink, block.effect ? 'left' : 'center', { x: x + PAD_X, y: top, w: block.titleW, h: block.titleH });
         if (block.note) text(block.note, NOTE_SIZE, SKIN.tealDeep, 'center', { x: x + PAD_X, y: top + block.titleH, w: width - PAD_X * 2, h: block.noteH });

@@ -5,7 +5,7 @@
  * 用法：const frame = new AvatarFrame(parent, 96); frame.render({ generalId, rarityTier, level, name, dim });
  * 節點只建一次，render 只換內容。所有色碼、透明度與比例都讀 AvatarFrameModel 的 AVATAR_FRAME_TABLE，本檔不寫死數值。
  *
- * - 框色：avatarFrameStyleOf（rarityTier 對應）；性別內框沿用 AvatarTalkHead 的顏色。
+ * - 框色：avatarFrameStyleOf（rarityTier 對應）；性別內框只畫女將，顏色沿用 AvatarTalkHead。
  * - 角落數字：白字、黑 70% 圓角小牌、深色描邊。名字開著時移到右上角，否則在右下角。框邊長小於門檻不顯示。
  *   等級 level 為 undefined、null、NaN、非整數、或 ≤ 0 時，整塊數字（底牌與文字）都不畫，絕不顯示「0」。此規則在元件內強制，所有畫面都適用。
  * - 名字：底部黑 60% 底條，預設開（nameOverlay），超過縮字不截斷。
@@ -254,13 +254,15 @@ export class AvatarFrame {
             g.circle(0, 0, outer);
             g.stroke();
         }
-        // 性別內框：沿用既有顏色，畫在頭像與主框之間
+        // 性別內框：只有女將畫粉紅細線（男將的藍線拿掉，讓臉放大）
         const genderColor = avatarTalkFrameColor(gender);
-        g.lineWidth = Math.max(1, size * T.genderRingRatio);
-        const gc = new Color(genderColor.r, genderColor.g, genderColor.b, 255);
-        g.strokeColor = dim ? dimmed(gc) : gc;
-        g.circle(0, 0, size * T.faceRatio / 2 + g.lineWidth / 2);
-        g.stroke();
+        if (genderColor !== avatarTalkFrameColor(null)) {
+            g.lineWidth = Math.max(1, size * T.genderRingRatio);
+            const gc = new Color(genderColor.r, genderColor.g, genderColor.b, 255);
+            g.strokeColor = dim ? dimmed(gc) : gc;
+            g.circle(0, 0, size * T.faceRatio / 2 + g.lineWidth / 2);
+            g.stroke();
+        }
         // 名字底條：黑 60%，圓角，底部
         if (nameOn) {
             const w = size * T.name.barWidthRatio;

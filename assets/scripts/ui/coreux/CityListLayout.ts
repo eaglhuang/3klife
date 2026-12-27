@@ -5,7 +5,7 @@
  * 點前往（或整列城名）回傳 city:id；關閉回傳 back。
  */
 import { CHRONICLE_BG } from './ChronicleLayout';
-import { UX_MIN, uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { UX_MIN, uxBackdrop, uxPhoneFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export const CITY_LIST_BG = CHRONICLE_BG;
 
@@ -51,7 +51,7 @@ export function cityListRowH(f: UxFrame): number {
 
 /** 每頁幾列：依剩餘高度算，至少 1 列；有州別導覽列時多留一條。 */
 export function cityListPerPage(width: number, height: number, insets?: UxInsets, stripped = false): number {
-    const f = uxFrame(width, height, insets);
+    const f = uxPhoneFrame(width, height, insets);
     const rowH = cityListRowH(f);
     const gap = 8;
     const headerH = f.portrait ? 58 : 122;
@@ -66,7 +66,7 @@ export function cityListPages(total: number, perPage: number): number {
 }
 
 export function cityListScreen(width: number, height: number, view: CityListView, insets?: UxInsets): { frame: UxFrame; items: UxItem[]; pages: number } {
-    const f = uxFrame(width, height, insets);
+    const f = uxPhoneFrame(width, height, insets);
     const out = uxBackdrop(f, CITY_LIST_BG, 0.5);
     const { x, y, w, h } = f.safe;
     const p = f.portrait;
@@ -84,7 +84,7 @@ export function cityListScreen(width: number, height: number, view: CityListView
     out.push({ k: 'text', text: view.title, size: p ? 18 : 44, color: 'cream', bold: true, x: x + pad, y, w: w - pad * 2 - closeW - gap, h: headH, valign: 'middle' });
 
     // 橫屏雙欄：每列高度不變，一頁的城數乘以欄數
-    const cols = view.twoColumn && !p ? 2 : 1;
+    const cols = view.twoColumn && width > height ? 2 : 1;
     const perPage = cityListPerPage(width, height, insets, !!view.strip) * cols;
     const pages = cityListPages(view.cities.length, perPage);
     const page = Math.min(Math.max(0, view.page), pages - 1);

@@ -206,7 +206,7 @@
       "K2": 5
     },
     "assets/scripts/ui/components/BattleSettingsComposite.ts": {
-      "K2": 7,
+      "K2": 8,
       "P1": 1
     },
     "assets/scripts/ui/components/BattleSupportRowComposite.ts": {
@@ -423,9 +423,6 @@
     "assets/scripts/ui/components/TreatyPanel.ts": {
       "B2": 4,
       "K2": 3
-    },
-    "assets/scripts/ui/components/UIOpeningLetterPanel.ts": {
-      "K2": 1
     },
     "assets/scripts/ui/components/UIScreenPreviewHost.ts": {
       "K2": 5

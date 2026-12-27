@@ -69,6 +69,8 @@ const { ccclass } = _decorator;
 
 /** 本回合部署已達上限（總PM 2026-11-16 裁決：上限 3，由玩家自己按結束回合推進） */
 const DEPLOY_LIMIT_TOAST = '本回合部署已達上限，請按結束回合';
+/** 拖曳殘影額外上移的比例（占殘影高度）：約一格高，避免殘影的兵種名壓到格子上的剋敵小牌 */
+const DEPLOY_GHOST_EXTRA_LIFT_RATIO = 2;
 
 interface ToastMessageLike {
   node: Node;
@@ -614,11 +616,12 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const loc = ev.getUILocation();
     // 殘影浮在手指上方（PROG-2-11190），不蓋住手指底下的格子與路籤
     const ghostH = (this.ghostNode.getComponent(UITransform)?.height ?? 0) * Math.abs(this.ghostNode.scale.y);
-    this.ghostNode.setPosition(new Vec3(
-      loc.x - canvasTf.width * 0.5,
-      loc.y - canvasTf.height * 0.5 + deployGhostLiftY(ghostH),
-      0,
-    ));
+    // 再往上移一格高（畫面只換位置，落點判定仍用手指座標），避免殘影的兵種名壓到格子上的剋敵小牌
+    const liftY = deployGhostLiftY(ghostH) + ghostH * DEPLOY_GHOST_EXTRA_LIFT_RATIO;
+    // 夾在畫面上緣內，直拿橫拿都不超出
+    const maxY = canvasTf.height * 0.5 - ghostH * 0.5;
+    const y = Math.min(loc.y - canvasTf.height * 0.5 + liftY, maxY);
+    this.ghostNode.setPosition(new Vec3(loc.x - canvasTf.width * 0.5, y, 0));
   }
 
   /** 畫面轉向時取消手上的兵卡，不部署 */

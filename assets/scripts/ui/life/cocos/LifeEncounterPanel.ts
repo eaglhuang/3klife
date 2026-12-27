@@ -9,13 +9,13 @@
  *  - 結算結果交給 onOutcome，好感與銀兩由呼叫端套用（這裡不碰友誼服務或錢包）。
  * 掛載點：尚未接進 LifeProtoScene（該檔被別張卡鎖住），接線見 PR 說明。
  */
-import { _decorator, Color, Component, Label, Node } from 'cc';
+import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import encounterJson from '../../../../resources/data/life-encounter-events.json';
 import {
     LifeEncounterModel, fillEncounterName, validateEncounterData,
 } from '../LifeEncounterModel';
 import type { EncounterData, EncounterOutcome, EncounterView } from '../LifeEncounterModel';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { EncounterSettleResult } from '../../../core/life/LifeEncounterSettlement';
 
@@ -31,7 +31,7 @@ const C_GOLD = new Color(255, 214, 120, 255);
 const ENCOUNTER_DATA = encounterJson as unknown as EncounterData;
 
 const PANEL_W = 720;
-const PANEL_H = 460;
+const PANEL_H = 580; // 台詞、回應、提示、三個選項、離開鈕由上往下排得下
 const BTN_H = 64;
 const BTN_GAP = 16;
 const MAX_CHOICES = 3;
@@ -69,24 +69,25 @@ export class LifeEncounterPanel extends Component {
         if (opts.model) this.model = opts.model;
 
         const root = newUiNode('LifeEncounterPanelRoot', parent);
-        placeBox(root, 0, 0, PANEL_W, PANEL_H);
+        const pui = parent.getComponent(UITransform)!;
+        placeBox(root, pui.width * (0.5 - pui.anchorX) - PANEL_W / 2, pui.height * (0.5 - pui.anchorY) - PANEL_H / 2, PANEL_W, PANEL_H);
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
-        placeBox(scrim, 0, 0, 4000, 4000);
+        placeBox(scrim, PANEL_W / 2 - 2000, PANEL_H / 2 - 2000, 4000, 4000);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
 
         const panel = makeBox(root, 'Panel', C_PANEL);
         placeBox(panel, 0, 0, PANEL_W, PANEL_H);
 
-        this.lineLb = this.addText(panel, 'Line', 0, 150, PANEL_W - 60, 110, 26, C_TEXT);
-        this.replyLb = this.addText(panel, 'Reply', 0, 10, PANEL_W - 60, 70, 22, C_SUB);
-        this.hintLb = this.addText(panel, 'Hint', 0, -48, PANEL_W - 60, 40, 20, C_GOLD);
+        this.lineLb = this.addText(panel, 'Line', 30, 452, PANEL_W - 60, 110, 26, C_TEXT);
+        this.replyLb = this.addText(panel, 'Reply', 30, 374, PANEL_W - 60, 70, 22, C_SUB);
+        this.hintLb = this.addText(panel, 'Hint', 30, 328, PANEL_W - 60, 40, 20, C_GOLD);
 
         for (let i = 0; i < MAX_CHOICES; i++) {
             const btn = makeBox(panel, `Choice${i}`, C_BTN);
-            const y = -100 - i * (BTN_H + BTN_GAP);
-            placeBox(btn, 0, y, PANEL_W - 80, BTN_H);
-            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+            const y = 256 - i * (BTN_H + BTN_GAP);
+            placeBox(btn, 40, y, PANEL_W - 80, BTN_H);
+            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
             fitLabel(lb, PANEL_W - 80, BTN_H, 16);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => this.pick(i));
@@ -95,8 +96,8 @@ export class LifeEncounterPanel extends Component {
         }
 
         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
-        placeBox(closeBtn, 0, -PANEL_H / 2 + 44, 200, 56);
-        this.closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
+        placeBox(closeBtn, (PANEL_W - 200) / 2, 20, 200, 56);
+        this.closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
         fitLabel(this.closeLb, 200, 56, 12);
         this.closeLb.string = this.t('life.encounter.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.onClose());

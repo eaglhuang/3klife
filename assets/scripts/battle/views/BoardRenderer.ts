@@ -65,6 +65,18 @@ type SceneEffectMaterialSet = {
     accent: Material | null;
 };
 
+/** 格子樣式：淡淡的描邊加往內的柔光，不整塊塗色（參數見 board-jelly.effect） */
+const CELL_GLOW_PARAMS = new Vec4(0.015, 0.045, 0.1, 0.5);
+const CELL_NO_BAND = new Color(255, 255, 255, 0);
+export type ActionCellKind = 'move' | 'attack';
+const ACTION_CELL_LOOK = {
+    move: { fill: new Color(120, 200, 255, 110), edge: new Color(225, 244, 255, 190) },
+    attack: { fill: new Color(255, 130, 80, 140), edge: new Color(255, 214, 180, 215) },
+} as const;
+const ACTION_FLASH_SEC = 0.9;
+const ACTION_FADE_SEC = 0.55;
+interface ActionFlash { renderer: MeshRenderer; material: Material; kind: ActionCellKind; left: number }
+
 @ccclass('BoardRenderer')
 export class BoardRenderer extends Component {
     @property
@@ -93,29 +105,15 @@ export class BoardRenderer extends Component {
     /** PROG-2-10875：格根節點的原始位置（格面下沉回彈時用，棋盤重建後舊節點自動丟棄） */
     private readonly cellSinkHome = new WeakMap<Node, Vec3>();
     private flashQuadMesh: any = null;  // 戰鬥擊中閃光用的 quad，在 onLoad 建立一次再充用
-    private defaultFillMaterial: Material | null = null;
     private floodBaseFillMaterial: Material | null = null;
-    private defaultBorderMaterial: Material | null = null;
-    private defaultBorderMidMaterial: Material | null = null;
-    private defaultBorderInnerMaterial: Material | null = null;
-    private playerOccupiedFillMaterial: Material | null = null;
-    private playerOccupiedBorderMaterial: Material | null = null;
-    private playerOccupiedBorderMidMaterial: Material | null = null;
-    private playerOccupiedBorderInnerMaterial: Material | null = null;
-    private enemyOccupiedFillMaterial: Material | null = null;
-    private enemyOccupiedBorderMaterial: Material | null = null;
-    private enemyOccupiedBorderMidMaterial: Material | null = null;
-    private enemyOccupiedBorderInnerMaterial: Material | null = null;
     private playerDeployHintFillMaterial: Material | null = null;
-    private playerDeployHintBorderMaterial: Material | null = null;
-    private playerDeployHintBorderMidMaterial: Material | null = null;
-    private playerDeployHintBorderInnerMaterial: Material | null = null;
     private enemyDeployHintFillMaterial: Material | null = null;
-    private enemyDeployHintBorderMaterial: Material | null = null;
-    private enemyDeployHintBorderMidMaterial: Material | null = null;
-    private enemyDeployHintBorderInnerMaterial: Material | null = null;
     private skillPreviewFillMaterial: Material | null = null;
     private deployHoverFillMaterial: Material | null = null;
+    /** 放兵中（拖卡、等放主將、新手首放）回傳 true；沒接時沿用回合提示 */
+    public deployRevealProbe: (() => boolean) | null = null;
+    private deployRevealed = false;
+    private readonly actionFlashes = new Map<string, ActionFlash>();
     /** 拖曳部署時手指所在格（`lane,depth`），PROG-2-1880 */
     private deployHoverKey: string | null = null;
     private readonly skillPreviewKeys = new Set<string>();
@@ -207,7 +205,7 @@ export class BoardRenderer extends Component {
     }
 
     public rebuildBoard(): void {
-        if (!this.defaultFillMaterial) {
+        if (!this.playerDeployHintFillMaterial) {
             this.initMaterials();
         }
         this.createBoard('manual-rebuild');
@@ -773,18 +771,6 @@ export class BoardRenderer extends Component {
         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
         this.ownedCellMaterials.clear();
 
-        // 預設格子：可見但低對比的基底；狀態效果由 overlay 材質另行疊加。
-        this.defaultFillMaterial = this.createCellMaterial(
-            new Color(62, 74, 86, 28),
-            new Color(112, 130, 144, 92),
-            new Color(188, 214, 226, 54),
-            new Vec4(0.08, 0.14, 0.18, 0.56),
-            true
-        );
-        this.defaultBorderMaterial = this.defaultFillMaterial;
-        this.defaultBorderMidMaterial = this.defaultFillMaterial;
-        this.defaultBorderInnerMaterial = this.defaultFillMaterial;
-
         this.floodBaseFillMaterial = this.createCellMaterial(
             new Color(70, 108, 148, 8),
             new Color(132, 190, 238, 12),
@@ -793,45 +779,19 @@ export class BoardRenderer extends Component {
             true
         );
 
-        this.playerOccupiedFillMaterial = this.createCellMaterial(
-            new Color(132, 242, 180, 60),
-            new Color(150, 248, 190, 120),
-            new Color(210, 255, 226, 80),
-            new Vec4(0.08, 0.145, 0.17, 0.62)
-        );
-        this.playerOccupiedBorderMaterial = this.playerOccupiedFillMaterial;
-        this.playerOccupiedBorderMidMaterial = this.playerOccupiedFillMaterial;
-        this.playerOccupiedBorderInnerMaterial = this.playerOccupiedFillMaterial;
-
-        this.enemyOccupiedFillMaterial = this.createCellMaterial(
-            new Color(242, 180, 180, 60),
-            new Color(248, 188, 188, 120),
-            new Color(255, 230, 230, 80),
-            new Vec4(0.08, 0.145, 0.17, 0.62)
-        );
-        this.enemyOccupiedBorderMaterial = this.enemyOccupiedFillMaterial;
-        this.enemyOccupiedBorderMidMaterial = this.enemyOccupiedFillMaterial;
-        this.enemyOccupiedBorderInnerMaterial = this.enemyOccupiedFillMaterial;
-
         this.playerDeployHintFillMaterial = this.createCellMaterial(
-            new Color(140, 246, 170, 14),
-            new Color(160, 252, 184, 110),
-            new Color(210, 255, 222, 78),
-            new Vec4(0.095, 0.16, 0.19, 0.62)
+            new Color(150, 255, 190, 96),
+            new Color(232, 255, 238, 205),
+            CELL_NO_BAND.clone(),
+            CELL_GLOW_PARAMS
         );
-        this.playerDeployHintBorderMaterial = this.playerDeployHintFillMaterial;
-        this.playerDeployHintBorderMidMaterial = this.playerDeployHintFillMaterial;
-        this.playerDeployHintBorderInnerMaterial = this.playerDeployHintFillMaterial;
 
         this.enemyDeployHintFillMaterial = this.createCellMaterial(
-            new Color(244, 154, 154, 7),
-            new Color(252, 166, 166, 58),
-            new Color(255, 228, 228, 46),
-            new Vec4(0.085, 0.15, 0.175, 0.62)
+            new Color(255, 140, 120, 44),
+            new Color(255, 190, 170, 110),
+            CELL_NO_BAND.clone(),
+            CELL_GLOW_PARAMS
         );
-        this.enemyDeployHintBorderMaterial = this.enemyDeployHintFillMaterial;
-        this.enemyDeployHintBorderMidMaterial = this.enemyDeployHintFillMaterial;
-        this.enemyDeployHintBorderInnerMaterial = this.enemyDeployHintFillMaterial;
 
         this.deployHoverFillMaterial = this.createCellMaterial(
             new Color(140, 246, 170, 64),
@@ -942,11 +902,9 @@ export class BoardRenderer extends Component {
 
     private applyCellStyle(cellView: CellView, fillMaterial: Material | null, borderMaterial: Material | null): void {
         if (cellView.fillRenderer) {
-            cellView.fillRenderer.enabled = true;
-            const activeMaterial = fillMaterial || borderMaterial || this.defaultFillMaterial;
-            if (activeMaterial) {
-                cellView.fillRenderer.setSharedMaterial(activeMaterial, 0);
-            }
+            const activeMaterial = fillMaterial || borderMaterial;
+            cellView.fillRenderer.enabled = activeMaterial !== null;
+            if (activeMaterial) cellView.fillRenderer.setSharedMaterial(activeMaterial, 0);
         }
     }
 
@@ -974,6 +932,53 @@ export class BoardRenderer extends Component {
      * 出陣放置模式的綠格脈動（PROG-2-10777）：開啟時定時切換可部署綠格的亮暗；關閉時還原亮起。
      * 只動既有格子覆蓋層的 enabled，不重建材質，記憶體不增加。
      */
+    /** 走到或要打的格子亮一下再淡出（小兵行動時才看得到格子） */
+    public flashActionCell(lane: number, depth: number, kind: ActionCellKind): void {
+        const key = `${lane},${depth}`;
+        const cell = this.cellNodes.get(key);
+        if (!cell) return;
+        let flash = this.actionFlashes.get(`${key}:${kind}`);
+        if (!flash) {
+            const look = ACTION_CELL_LOOK[kind];
+            const material = this.createCellMaterial(look.fill.clone(), look.edge.clone(), CELL_NO_BAND.clone(), CELL_GLOW_PARAMS);
+            const node = new Node('ActionFlash');
+            node.layer = Layers.Enum.DEFAULT;
+            node.setPosition(new Vec3(0, 0, 0.004));
+            const side = Math.max(0.01, this.cellSize * 0.98);
+            node.setScale(new Vec3(side, side, 1));
+            const renderer = node.addComponent(MeshRenderer);
+            renderer.mesh = this.flashQuadMesh;
+            renderer.setSharedMaterial(material, 0);
+            cell.root.addChild(node);
+            this.actionFlashes.set(`${key}:${kind}`, flash = { renderer, material, kind, left: 0 });
+        }
+        flash.left = ACTION_FLASH_SEC;
+        flash.renderer.enabled = true;
+        this._paintFlash(flash);
+    }
+
+    private _paintFlash(flash: ActionFlash): void {
+        if (!this.boardEffectAsset) return;
+        const alpha = Math.min(1, flash.left / ACTION_FADE_SEC);
+        const look = ACTION_CELL_LOOK[flash.kind];
+        flash.material.setProperty('fillColor', new Color(look.fill.r, look.fill.g, look.fill.b, Math.round(look.fill.a * alpha)));
+        flash.material.setProperty('edgeColor', new Color(look.edge.r, look.edge.g, look.edge.b, Math.round(look.edge.a * alpha)));
+    }
+
+    update(dt: number): void {
+        const reveal = this.deployRevealProbe?.() === true;
+        if (reveal !== this.deployRevealed) {
+            this.deployRevealed = reveal;
+            if (this.lastRenderedState) this.renderState(this.lastRenderedState);
+        }
+        for (const flash of this.actionFlashes.values()) {
+            if (flash.left <= 0) continue;
+            flash.left -= dt;
+            if (flash.left <= 0) flash.renderer.enabled = false;
+            else this._paintFlash(flash);
+        }
+    }
+
     public setDeployPulse(on: boolean): void {
         if (on === this.deployPulseOn) return;
         this.deployPulseOn = on;
@@ -1058,11 +1063,8 @@ export class BoardRenderer extends Component {
     }
 
     private resolveCellBaseMaterial(baseStyle: BattleSceneBaseStyle): Material | null {
-        if (baseStyle === 'flood-river') {
-            return this.floodBaseFillMaterial || this.defaultFillMaterial;
-        }
-
-        return this.defaultFillMaterial;
+        // 平常不畫格子，只有水域地形保留底色
+        return baseStyle === 'flood-river' ? this.floodBaseFillMaterial : null;
     }
 
     private createBoard(reason: string) {
@@ -1074,6 +1076,7 @@ export class BoardRenderer extends Component {
             }
         });
         this.tileBuffFxViews.clear();
+        this.actionFlashes.clear();
         this.cellNodes.clear(); // 清除舊引用，避免記錄已錄destroy的節點
 
         if (this.boardRoot?.isValid) {
@@ -1117,10 +1120,7 @@ export class BoardRenderer extends Component {
                 fillNode.setScale(new Vec3(fillScale, fillScale, 1));
                 const fillRenderer = fillNode.addComponent(MeshRenderer);
                 fillRenderer.mesh = quadMesh;
-                if (this.defaultFillMaterial) {
-                    fillRenderer.setSharedMaterial(this.defaultFillMaterial, 0);
-                }
-                fillRenderer.enabled = true;
+                fillRenderer.enabled = false;
                 cellNode.addChild(fillNode);
 
                 const overlayNode = new Node('Overlay');
@@ -1426,22 +1426,6 @@ export class BoardRenderer extends Component {
             });
         }
 
-        // 取出棋盤上有單位的格子並設置為高亮
-        // state 的小兵
-        state.units.forEach(unit => {
-            if (unit.currentHp > 0) {
-                const key = `${unit.lane},${unit.depth}`;
-                const cellNode = this.cellNodes.get(key);
-                if (cellNode) {
-                    if (unit.faction === Faction.Player) {
-                        // this.applyCellStyle(cellNode, this.playerOccupiedFillMaterial, this.playerOccupiedBorderMaterial);
-                    } else {
-                        // this.applyCellStyle(cellNode, this.enemyOccupiedFillMaterial, this.enemyOccupiedBorderMaterial);
-                    }
-                }
-            }
-        });
-
         state.tileEffects.forEach((effect) => {
             const cell = state.getCell(effect.lane, effect.depth);
             const cellNode = this.cellNodes.get(`${effect.lane},${effect.depth}`);
@@ -1460,11 +1444,13 @@ export class BoardRenderer extends Component {
             this.applyCellOverlayStyle(cellNode, primaryMaterial, accentMaterial);
         });
 
-        this.renderZocOverlay(state);
+        // 平常不畫格子：可放格與壓制區只在放兵時出現
+        const reveal = this.deployRevealProbe ? this.deployRevealed : this.deployHintFaction === Faction.Player;
+        if (reveal) this.renderZocOverlay(state);
 
         // 玩家部署提示 (只在玩家回合顯示)：可部署亮綠、被占或被擋覆蓋紅色（主戰場UI規格書 §3.3，PROG-2-1876）
         this.deployPulseKeys.length = 0;
-        if (this.deployHintFaction === Faction.Player) {
+        if (reveal) {
             const deployDepth = 0;
             for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
                 const hint = deployCellHint(state, lane, deployDepth);
