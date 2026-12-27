@@ -74,3 +74,5 @@
 `爆發_1人.gif`、`爆發_3人.gif`、`爆發_5人.gif`、`並排對比.gif`、`並排抽格.png`。
 版本庫副本：本資料夾 `burst-tiers-approved.gif`、`burst-tiers-frames.png`、`burst-tiers-render.py`。
 舊示範：`…/side-session-notes/local_03120af9-ac62-46b8-9065-0c9ffbccd90e/學府手機版-1223/爆竹煙火-{1,3}人.gif`、`蓄勢爆發v2-{1,3}人.gif`。
+
+> 右側教官只列本課、彩圈只給擅長者（2026-12-27 使用者定案）：見同資料夾 `SPEC-教官只列本課.md`。

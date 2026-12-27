@@ -215,7 +215,7 @@ export const LESSON_WIDE_MAX_MENTORS = 3;
 /** 直拿每排幾個人 */
 export const LESSON_GRID_COLUMNS = 3;
 /** 格內身高對格寬的倍率上限 */
-const LESSON_CELL_ASPECT = 1.35;
+const LESSON_CELL_ASPECT = 1.9;
 
 /** 一個人物的站位：腳底中心 (x, y)、身高 h、圖最寬 maxW */
 export interface LessonActorSpot { x: number; y: number; h: number; maxW: number }
@@ -290,6 +290,8 @@ export function lessonStageLayout(
         return {
             u, barX: centerX, btnY, barY, speedX, skipX,
             groundY: Math.min(...actors.map((a) => a.y)), actors, badgeX: centerX,
+            // 友情彈字固定在結算條上緣，不跟能力飄字疊在一起
+            friend: { x: centerX, y: barY + (o.barH / 2 + 34) * u },
         };
     }
     const barW = o.barW((W - inset.left - inset.right) / u);

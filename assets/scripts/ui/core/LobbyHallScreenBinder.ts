@@ -314,6 +314,7 @@ export class LobbyHallScreenBinder {
             const layout = node.getComponent(Layout);
             if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
             if (layout && spec.padTop !== undefined) layout.paddingTop = spec.padTop;
+            if (layout && spec.spacingX !== undefined) layout.spacingX = spec.spacingX;
             const label = node.getComponent(Label);
             if (label && spec.font !== undefined) {
                 label.fontSize = spec.font;

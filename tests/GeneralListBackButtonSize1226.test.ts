@@ -5,7 +5,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { generalListTops } from '../assets/scripts/ui/core/GeneralListLayout';
+import { BACK_BUTTON_CSS } from '../assets/scripts/ui/kit/UiBackButton';
 import { TestSuite, assert } from './TestRunner';
 
 interface Spec { name?: string; width?: number; height?: number; widget?: { top?: number; right?: number }; children?: Spec[] }
@@ -22,17 +22,12 @@ function find(node: Spec, name: string): Spec | null {
 export function createGeneralListBackButtonSizeSuite(): TestSuite {
     const suite = new TestSuite('GeneralListBackButtonSize1226（橫拿名冊返回鈕）');
 
-    suite.test('812x375、892x412 換算後寬高都 ≥44，且不蓋到列表列', () => {
+    suite.test('返回鈕改由共用元件掛（44 css），名冊版面 json 不再有 BtnBack', () => {
         const file = path.resolve(__dirname, '../assets/resources/ui-spec/layouts/general-list-main.json');
         const layout = JSON.parse(fs.readFileSync(file, 'utf-8'));
         const root: Spec = layout.root ?? layout;
-        const back = find(root, 'BtnBack')!;
-        for (const scale of [0.327, 0.327 * 412 / 375]) {
-            assert.isTrue(back.width! * scale >= 44, `寬 ${back.width! * scale}`);
-            assert.isTrue(back.height! * scale >= 44, `高 ${back.height! * scale}`);
-        }
-        const listTop = find(root, 'MainContainer')!.widget!.top! + generalListTops(false, false).list;
-        assert.isTrue(back.widget!.top! + back.height! <= listTop, `返回鈕底 ${back.widget!.top! + back.height!} 蓋到列表 ${listTop}`);
+        assert.isTrue(find(root, 'BtnBack') === null, 'BtnBack 應已移除');
+        assert.isTrue(BACK_BUTTON_CSS >= 44, `鈕 ${BACK_BUTTON_CSS} css`);
     });
 
     return suite;

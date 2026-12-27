@@ -179,7 +179,7 @@ import { VitalityPillController } from '../core/VitalityPillController';
 import { MentorCardDetailController } from '../core/MentorCardDetailController';
 import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
 import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
-import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
+import { holdsLobbyPopups, holdsLobbyToasts, isLobbySubpageOpen, isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
 import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
 import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
 import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
@@ -261,7 +261,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
-import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+import type { NurtureHubAction } from '../core/NurtureHubModel';
 import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
@@ -1637,6 +1637,8 @@ export class LobbyScene extends Component {
         this._rotateGate?.hide();
         this._rotateGate = null;
         this._eventModals.dispose();
+        // 在子頁裡離開大廳：提示不能一直收著
+        this._holdBanners('subpage', false);
         this._rewardScreen?.destroy();
         this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
@@ -2959,6 +2961,7 @@ export class LobbyScene extends Component {
         this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
+        // 培育院整頁蓋住大廳：由共用的大廳子頁機制（FullscreenPageGate.isLobbySubpageOpen，節點名 NurtureHubPage）藏大廳與還原
         this._nurtureHub = mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
@@ -2966,7 +2969,8 @@ export class LobbyScene extends Component {
                 const academy = session.academyRecord;
                 const tier = session.officerState.currentTier;
                 return {
-                    unveilCount: countPendingFate(session.roster),
+                    // 與大廳開獎紅點同一來源（待選宿命名單）；舊寫法只數名冊，會漏掉
+                    unveilCount: services().unveiling.getPendingFate().length,
                     academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
                     shrineReady: session.canClaimShrineOffering(Date.now()),
                     lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
@@ -2982,7 +2986,6 @@ export class LobbyScene extends Component {
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
         }, openAt);
-        this._holdBanners('nurture-hub', true);
         this._bringNodeToFront(this._nurtureHub.node);
     }
 
@@ -2990,7 +2993,6 @@ export class LobbyScene extends Component {
         if (!this._nurtureHub) return;
         this._nurtureHub.destroy();
         this._nurtureHub = null;
-        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -4214,8 +4216,8 @@ export class LobbyScene extends Component {
 
     private readonly _syncFullscreenPages = (): void => {
         if (!this.node?.isValid) return;
-        const open = isFullscreenPageOpen(this.node.children);
-        if (open) {
+        this._syncSubpage();
+        if (isLobbySubpageOpen(this.node.children)) {
             // 全畫面頁開著：首年目標面板與榮譽牆收起，日報顯示中就延後到回大廳再開
             this._suppressLobbyOverlays(true);
             if (this._coreUx?.openDailyNode()) {
@@ -4234,6 +4236,15 @@ export class LobbyScene extends Component {
             else this._openDailyReportIfPending();
         }
     };
+
+    /** 子頁開著：大廳殿內整個透明（底欄、引導一起藏，節點不停用），培育與學府連提示一起收著 */
+    private _syncSubpage(children: readonly Node[] = this._overlayChildren()): void {
+        const open = isLobbySubpageOpen(children);
+        const hall = this.node.getChildByName('LobbyHallHost');
+        const veil = hall?.getComponent(UIOpacity) ?? (open ? hall?.addComponent(UIOpacity) : null);
+        if (veil) veil.opacity = open ? 0 : 255;
+        this._holdBanners('subpage', holdsLobbyToasts(children));
+    }
 
     /** 收起／還原大廳浮層（首年目標面板、榮譽牆全頁與入口）。首年面板還原交給 _settleYear1Goals 依進度決定 */
     private _suppressLobbyOverlays(hide: boolean): void {
@@ -7086,6 +7097,7 @@ export class LobbyScene extends Component {
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
+        if (holdsLobbyPopups(this._overlayChildren())) ids.push('subpage');
         return ids;
     }
 
@@ -7164,6 +7176,7 @@ export class LobbyScene extends Component {
     private _coreUx: LobbyCoreUxWire | null = null;
     /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
     private _nurtureHub: NurtureHubHandle | null = null;
+    /** 培育院開著時被藏起來的大廳節點；關閉時還原 */
     private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
     private _nurtureReturn: (() => void) | null = null;
 
@@ -7380,6 +7393,7 @@ export class LobbyScene extends Component {
         this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         const children = this._overlayChildren();
+        this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
         syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
         streetEntryGate.set('mission-screen', missionScreenOpen(children));
