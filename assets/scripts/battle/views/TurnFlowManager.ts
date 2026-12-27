@@ -607,6 +607,12 @@ export class TurnFlowManager {
   public onGeneralDuelRequest(): void {
     const c = this.ctx;
     if (!c.ctrl) return;
+    // 放置中再按一次「出陣」＝取消放置（手機沒有 Esc）；回合推進、單挑、cut-in 中取消不了就照舊擋
+    if (c.ctrl.isWaitingDuelPlacement) {
+      this.bridge.cancelDeployPlacement();
+      if (c.ctrl.isWaitingDuelPlacement) c.deployRuntime?.showToast(battleTr('battle.toast.flow_blocked', '目前流程尚未允許出陣'), BATTLE_TURN_FLOW_TIMING.shortToastSec);
+      return;
+    }
     const result = c.ctrl.startGeneralDuel();
     switch (result) {
       case 'ok':

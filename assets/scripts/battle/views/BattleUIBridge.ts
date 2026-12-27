@@ -718,6 +718,8 @@ export class BattleUIBridge {
     const svc = services();
     const c = this.ctx;
     const actionCommandNode = (c.battleScenePanel?.actionCommandComposite ?? c.battleScenePanel?.actionCommandPanel)?.node ?? null;
+    // 控制列面板跨場共用，外觀會留著上一場的「代打開」；訂閱時先依本場實際狀態（剛建的橋接＝關）重設
+    this._syncAutoButton();
     // 指令區用 { faction } 發出玩家出陣請求；已結算的單挑事件使用 challengerFaction，不能再觸發出陣。
     this.unsubs.push(svc.event.on(EVENT_NAMES.GeneralDuelChallenge, (request: { faction?: Faction }) => {
       if (request?.faction === Faction.Player) externalHandlers.onGeneralDuelRequest();
@@ -977,6 +979,10 @@ export class BattleUIBridge {
   public refreshBattleViews(): void {
     const c = this.ctx;
     if (!c.ctrl) return;
+    // 放置中已沒有綠格（例如拖兵卡佔走最後一格）：自動取消放置，免得卡在「請先完成武將出陣」
+    if (c.ctrl.isWaitingDuelPlacement && !c.isAdvancingTurn && !c.isDuelPanelActive && !c.ctrl.hasDeployableSortieCell()) {
+      c.ctrl.cancelGeneralDuelPlacement();
+    }
     const state = c.ctrl.state;
     this.refreshTacticSummary();
     // 棋盤格狀態與兵種渲染（對應原 BattleScene.refreshBattleViews）
@@ -3383,6 +3389,11 @@ export class BattleUIBridge {
    * Esc 離開出陣放置模式（PROG-2-10927）：只在等玩家點綠格時生效；回合推進、單挑演出、cut-in 播放中不處理。
    * 走既有的 cancelGeneralDuelPlacement（與自動代打找不到空格時相同），出陣鈕可再次使用。
    */
+  /** 出陣鈕在放置中再按一次＝取消放置（與 Esc 相同條件；回合推進、單挑演出、cut-in 中不取消） */
+  public cancelDeployPlacement(): void {
+    this._cancelDeployModeByEsc();
+  }
+
   private _cancelDeployModeByEsc(): void {
     const c = this.ctx;
     if (isUltCutinPlaying()) return;
