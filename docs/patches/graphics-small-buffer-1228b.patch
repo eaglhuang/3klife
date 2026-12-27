@@ -1,0 +1,322 @@
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 21fb4497b8..b49c57895a 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -1,6 +1,7 @@
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { connectAmiPresence } from '../systems/AmiPresence';
+ import { DEV } from 'cc/env';
++import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
+ import { setTacticFallbackHost } from '../systems/TacticFallbackName';
+ import { synergyTutorBonusOf } from '../systems/FamilySynergy';
+ import { Node, sys } from "cc";
+@@ -274,6 +275,8 @@ export class ServiceLoader {
+      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
+      */
+     public initialize(hostNode?: Node): void {
++        // 要在任何 Graphics 第一次繪製前裝上
++        installSmallGraphicsBuffers();
+         this.session.backHoursText = (hours) => {
+             const text = this.i18n.t('life.where.back_hours', String(hours));
+             return text === 'life.where.back_hours' ? `約 ${hours} 小時後回來` : text;
+diff --git a/assets/scripts/core/utils/GraphicsSmallBuffer.ts b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+new file mode 100644
+index 0000000000..0f46aaae02
+--- /dev/null
++++ b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+@@ -0,0 +1,116 @@
++/**
++ * GraphicsSmallBuffer — cc.Graphics 的緩衝區先開小、不夠再加倍放大（手機省記憶體）
++ *
++ * 引擎 3.8.8 的 Graphics.activeSubModel 固定配 65535 點（約 2.25MB／個），畫一個小圓角底也一樣。
++ * 這裡改寫原型上的 activeSubModel（建立流程照抄引擎，只改大小）與 _uploadData（上傳前不夠就 resize）。
++ * 只在網頁、引擎版本 3.8.8、方法都在時安裝；其他情況走引擎原樣。放大後不縮，上限仍是 65535 點。
++ * 關閉：網址帶 ?gfxSmallBuffer=0（臨時比對用），或把 GRAPHICS_SMALL_BUFFER_ENABLED 改 false。
++ *
++ * Unity 對照：像把每個 Mesh 預先配滿的 vertex buffer 改成依實際用量成長。
++ */
++import * as cc from 'cc';
++
++export const GRAPHICS_SMALL_BUFFER_ENABLED = true;
++export const GRAPHICS_SMALL_BUFFER_ENGINE = '3.8.8';
++
++const INITIAL_VERTICES = 1024;
++const INITIAL_INDICES = 1536;
++const MAX_VERTICES = 65535;
++const MAX_INDICES = 65535 * 2;
++/** a_position(RGB32F) + a_color(RGBA32F) + a_dist(R32F)，同引擎 */
++const COMPONENTS = 8;
++const STRIDE = COMPONENTS * 4;
++const INDEX_BYTES = 2;
++const INSTALLED = '__smallBufferInstalled';
++
++/** 從需要量往上加倍，封頂在 max */
++function grown(current: number, needed: number, max: number): number {
++    let size = Math.max(current, 1);
++    while (size < needed && size < max) size *= 2;
++    return Math.min(size, max);
++}
++
++/**
++ * 安裝一次；回傳目前是否已裝上。參數只有測試會傳。
++ */
++export function installSmallGraphicsBuffers(
++    engine: any = cc,
++    version: unknown = (globalThis as any).CocosEngine,
++    search: string = (globalThis as any).location?.search ?? '',
++): boolean {
++    const proto = engine?.Graphics?.prototype;
++    if (!proto) return false;
++    if (proto[INSTALLED]) return true;
++    if (!GRAPHICS_SMALL_BUFFER_ENABLED || /[?&]gfxSmallBuffer=0(&|$)/.test(search)) return false;
++    if (version !== GRAPHICS_SMALL_BUFFER_ENGINE || engine.sys?.isNative !== false) return false;
++    const originalActivate = proto.activeSubModel;
++    const originalUpload = proto._uploadData;
++    const gfx = engine.gfx;
++    if (typeof originalActivate !== 'function' || typeof originalUpload !== 'function'
++        || !gfx?.BufferInfo || !gfx.Attribute || !gfx.Format || !gfx.BufferUsageBit || !gfx.MemoryUsageBit
++        || !gfx.PrimitiveMode || !engine.RenderingSubMesh) return false;
++
++    let attributes: unknown[] | null = null;
++
++    proto.activeSubModel = function (this: any, idx: number): void {
++        const device = gfx.deviceManager?.gfxDevice ?? engine.director?.root?.device;
++        // 環境和預期不同（沒 model、拿不到裝置）就交回引擎
++        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)) {
++            originalActivate.call(this, idx);
++            return;
++        }
++        if (this.model.subModels.length > idx) return;
++        attributes ??= [
++            new gfx.Attribute('a_position', gfx.Format.RGB32F),
++            new gfx.Attribute('a_color', gfx.Format.RGBA32F),
++            new gfx.Attribute('a_dist', gfx.Format.R32F),
++        ];
++        const vertexBuffer = device.createBuffer(new gfx.BufferInfo(
++            gfx.BufferUsageBit.VERTEX | gfx.BufferUsageBit.TRANSFER_DST,
++            gfx.MemoryUsageBit.DEVICE,
++            INITIAL_VERTICES * STRIDE,
++            STRIDE,
++        ));
++        const indexBuffer = device.createBuffer(new gfx.BufferInfo(
++            gfx.BufferUsageBit.INDEX | gfx.BufferUsageBit.TRANSFER_DST,
++            gfx.MemoryUsageBit.DEVICE,
++            INITIAL_INDICES * INDEX_BYTES,
++            INDEX_BYTES,
++        ));
++        const renderMesh = new engine.RenderingSubMesh([vertexBuffer], attributes, gfx.PrimitiveMode.TRIANGLE_LIST, indexBuffer);
++        renderMesh.subMeshIdx = 0;
++        const owner: any = this;
++        owner.model.initSubModel(idx, renderMesh, owner.getMaterialInstance(0));
++        this._graphicsUseSubMeshes.push(renderMesh);
++    };
++
++    proto._uploadData = function (this: any): void {
++        const list = this.impl?.getRenderDataList?.();
++        const subModels = this.model?.subModels;
++        if (list && subModels) {
++            for (let i = 0; i < list.length && i < subModels.length; i++) {
++                const data = list[i];
++                const ia = subModels[i].inputAssembler;
++                const vb = ia.vertexBuffers[0];
++                const ib = ia.indexBuffer;
++                let resized = false;
++                const vertices = vb.size / STRIDE;
++                if (data.vertexStart > vertices) {
++                    vb.resize(grown(vertices, data.vertexStart, MAX_VERTICES) * STRIDE);
++                    resized = true;
++                }
++                const indices = ib.size / INDEX_BYTES;
++                if (data.indexStart > indices) {
++                    ib.resize(grown(indices, data.indexStart, MAX_INDICES) * INDEX_BYTES);
++                    resized = true;
++                }
++                // resize 會丟掉緩衝區內容：讓引擎這次一定整段重傳
++                if (resized) data.lastFilledVertex = -1;
++            }
++        }
++        originalUpload.call(this);
++    };
++
++    proto[INSTALLED] = true;
++    return true;
++}
+diff --git a/tests/GraphicsSmallBuffer.test.ts b/tests/GraphicsSmallBuffer.test.ts
+new file mode 100644
+index 0000000000..9c95f93191
+--- /dev/null
++++ b/tests/GraphicsSmallBuffer.test.ts
+@@ -0,0 +1,173 @@
++/** Graphics 小緩衝區：用照引擎 3.8.8 流程寫的替身驗建立、放大、重畫、重複安裝與不安裝條件 */
++import { assert, TestSuite } from './TestRunner';
++import { installSmallGraphicsBuffers } from '../assets/scripts/core/utils/GraphicsSmallBuffer';
++
++const STRIDE = 32;
++
++/** resize 會清掉內容（同 WebGL bufferData） */
++class FakeBuffer {
++    data: number[] = [];
++    resizes = 0;
++    constructor(public size: number, public readonly bytesPerElement: number) {}
++    resize(size: number): void { this.size = size; this.data = []; this.resizes++; }
++    update(view: Float32Array | Uint16Array): void {
++        if (view.byteLength > this.size) throw new Error(`overflow ${view.byteLength} > ${this.size}`);
++        this.data = Array.from(view);
++    }
++}
++
++function makeEngine(isNative = false) {
++    class Graphics {
++        model = {
++            subModels: [] as any[],
++            initSubModel(idx: number, mesh: any): void {
++                this.subModels[idx] = { inputAssembler: { vertexBuffers: mesh.vertexBuffers, indexBuffer: mesh.indexBuffer, vertexCount: 0, indexCount: 0 } };
++            },
++        };
++        list: any[] = [];
++        impl = { getRenderDataList: () => this.list };
++        _graphicsUseSubMeshes: any[] = [];
++        originalActivations = 0;
++        getMaterialInstance(): object { return {}; }
++        activeSubModel(_idx: number): void { this.originalActivations++; }
++        _uploadData(): void {
++            for (let i = 0; i < this.list.length; i++) {
++                const d = this.list[i];
++                const ia = this.model.subModels[i].inputAssembler;
++                if (d.lastFilledVertex === d.vertexStart) continue;
++                ia.vertexBuffers[0].update(new Float32Array(d.vData.buffer, 0, d.vertexStart * 8));
++                ia.vertexCount = d.vertexStart;
++                ia.indexBuffer.update(new Uint16Array(d.iData.buffer, 0, d.indexStart));
++                ia.indexCount = d.indexStart;
++                d.lastFilledVertex = d.vertexStart;
++            }
++        }
++        render(): void {
++            for (let i = this.model.subModels.length; i < this.list.length; i++) this.activeSubModel(i);
++            this._uploadData();
++        }
++    }
++    const device = { createBuffer: (info: any) => new FakeBuffer(info.size, info.stride) };
++    const gfx = {
++        deviceManager: { gfxDevice: device },
++        BufferInfo: class { constructor(public usage: number, public mem: number, public size: number, public stride: number) {} },
++        Attribute: class { constructor(public name: string, public format: number) {} },
++        Format: { RGB32F: 1, RGBA32F: 2, R32F: 3 },
++        BufferUsageBit: { VERTEX: 1, INDEX: 2, TRANSFER_DST: 4 },
++        MemoryUsageBit: { DEVICE: 1 },
++        PrimitiveMode: { TRIANGLE_LIST: 7 },
++    };
++    class RenderingSubMesh {
++        subMeshIdx = -1;
++        constructor(public vertexBuffers: FakeBuffer[], public attributes: unknown[], public mode: number, public indexBuffer: FakeBuffer) {}
++    }
++    const sys = { isNative };
++    return { Graphics, gfx, RenderingSubMesh, sys };
++}
++
++/** 有 vertices 個點、indices 個索引的一筆畫面資料（內容是序號，方便比對） */
++function renderData(vertices: number, indices: number) {
++    const v = new Float32Array(65535 * 8);
++    for (let i = 0; i < vertices * 8; i++) v[i] = i % 1000;
++    const ix = new Uint16Array(65535 * 2);
++    for (let i = 0; i < indices; i++) ix[i] = i % 1000;
++    return { vData: v, iData: ix, vertexStart: vertices, indexStart: indices, lastFilledVertex: 0 };
++}
++
++const state = (g: any, i = 0) => {
++    const ia = g.model.subModels[i].inputAssembler;
++    return { vb: ia.vertexBuffers[0] as FakeBuffer, ib: ia.indexBuffer as FakeBuffer, ia };
++};
++
++function assertUploaded(g: any, i: number, vertices: number, indices: number): void {
++    const { vb, ib, ia } = state(g, i);
++    assert.equals(vertices, ia.vertexCount);
++    assert.equals(indices, ia.indexCount);
++    assert.equals(vertices * 8, vb.data.length);
++    assert.equals(indices, ib.data.length);
++    assert.equals((vertices * 8 - 1) % 1000, vb.data[vb.data.length - 1]);
++    assert.equals((indices - 1) % 1000, ib.data[ib.data.length - 1]);
++}
++
++export function createGraphicsSmallBufferSuite(): TestSuite {
++    const suite = new TestSuite('GraphicsSmallBuffer（Graphics 小緩衝區）');
++    const installed = () => {
++        const engine = makeEngine();
++        assert.isTrue(installSmallGraphicsBuffers(engine, '3.8.8'));
++        return engine;
++    };
++
++    suite.test('小圖形只開 1024 點／1536 索引；剛好滿不放大', () => {
++        const g = new (installed().Graphics)();
++        g.list = [renderData(4, 6)];
++        g.render();
++        assert.equals(1024 * STRIDE, state(g).vb.size);
++        assert.equals(1536 * 2, state(g).ib.size);
++        assertUploaded(g, 0, 4, 6);
++        g.list[0] = renderData(1024, 1536);
++        g.render();
++        assert.equals(0, state(g).vb.resizes + state(g).ib.resizes);
++        assertUploaded(g, 0, 1024, 1536);
++        assert.equals(0, g.originalActivations);
++        assert.equals(1, g._graphicsUseSubMeshes.length);
++    });
++
++    suite.test('超過就加倍、連續放大、clear 後重畫不縮，上限 65535 點', () => {
++        const g = new (installed().Graphics)();
++        const draw = (v: number, i: number) => { g.list[0] = renderData(v, i); g.render(); assertUploaded(g, 0, v, i); };
++        draw(1025, 1537);
++        assert.equals(2048 * STRIDE, state(g).vb.size);
++        assert.equals(3072 * 2, state(g).ib.size);
++        draw(9000, 20000);
++        assert.equals(16384 * STRIDE, state(g).vb.size);
++        draw(3, 3);
++        assert.equals(16384 * STRIDE, state(g).vb.size, '不縮');
++        draw(65535, 65535 * 2);
++        assert.equals(65535 * STRIDE, state(g).vb.size);
++        assert.equals(65535 * 2 * 2, state(g).ib.size);
++    });
++
++    suite.test('只有索引超量、點數和上次一樣時，放大後仍整段重傳', () => {
++        const g = new (installed().Graphics)();
++        g.list = [renderData(100, 150)];
++        g.render();
++        g.list[0] = { ...renderData(100, 3000), lastFilledVertex: 100 };
++        g.render();
++        assertUploaded(g, 0, 100, 3000);
++    });
++
++    suite.test('多個 subModel 各自放大', () => {
++        const g = new (installed().Graphics)();
++        g.list = [renderData(10, 12), renderData(5000, 6000)];
++        g.render();
++        assert.equals(1024 * STRIDE, state(g, 0).vb.size);
++        assert.equals(8192 * STRIDE, state(g, 1).vb.size);
++        assertUploaded(g, 0, 10, 12);
++        assertUploaded(g, 1, 5000, 6000);
++    });
++
++    suite.test('重複安裝只包一次', () => {
++        const engine = installed();
++        const upload = engine.Graphics.prototype._uploadData;
++        assert.isTrue(installSmallGraphicsBuffers(engine, '3.8.8'));
++        assert.isTrue(upload === engine.Graphics.prototype._uploadData);
++    });
++
++    suite.test('版本不符、原生、缺方法、開關關：不裝、原型不動', () => {
++        const cases: Array<[string, ReturnType<typeof makeEngine>, string, string]> = [
++            ['版本', makeEngine(), '3.8.9', ''],
++            ['原生', makeEngine(true), '3.8.8', ''],
++            ['開關', makeEngine(), '3.8.8', '?a=1&gfxSmallBuffer=0'],
++        ];
++        for (const [name, engine, version, search] of cases) {
++            const before = engine.Graphics.prototype.activeSubModel;
++            assert.equals(false, installSmallGraphicsBuffers(engine, version, search), name);
++            assert.isTrue(before === engine.Graphics.prototype.activeSubModel, name);
++        }
++        const missing = makeEngine();
++        (missing.Graphics.prototype as any)._uploadData = undefined;
++        assert.equals(false, installSmallGraphicsBuffers(missing, '3.8.8'));
++    });
++
++    return suite;
++}
