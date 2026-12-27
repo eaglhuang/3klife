@@ -184,6 +184,7 @@ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatch
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import seasonStoryData from '../../../resources/data/season-story-events.json';
 import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+import type { SpringGiftContext } from '../systems/Y2SpringGifts';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
@@ -7017,6 +7018,36 @@ export class GameSession implements AcademyRecordPort {
         const value = Math.max(0, Math.min(this._military.foodCap, before + Math.trunc(amount)));
         this._military = { ...this._military, food: value };
         return { applied: value - before, value };
+    }
+
+    /** 武將體力入帳（街頭小事與春季小事的體力埠）：夾在 0～名冊上的體力上限，回實際增量。不寫檔，由呼叫端存檔 */
+    public creditVitality(generalId: string, delta: number): number {
+        const general = this._roster.getAll().find((g) => g.id === generalId);
+        if (!general) return 0;
+        const max = general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
+        const before = general.vitality ?? max;
+        const after = Math.max(0, Math.min(max, before + Math.trunc(delta)));
+        if (after === before) return 0;
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? { ...g, vitality: after, maxVitality: max } : g)));
+        return after - before;
+    }
+
+    /** 第 2 年季小事用的資料：在城武將、家中孩子實際年齡、劇情旗標（storyMeta.flags） */
+    public springGiftContext(fallbackGeneralIds?: readonly string[]): SpringGiftContext {
+        return {
+            generalInCity: (id) => this._roster.getAll().some((g) => g.id === id) && !this._isLeadGone(id),
+            children: this._familyChildren().map((g) => ({ id: g.id, age: this.actualAgeOf(g.id) ?? g.age ?? 0 })),
+            flagSet: (key) => this._storyMeta.flags[key] === true,
+            fallbackGeneralIds,
+        };
+    }
+
+    /** 寫入劇情旗標（storyMeta.flags）；不存檔，由呼叫端存檔。value=false 用來撤銷剛寫入的旗標 */
+    public setStoryFlag(key: string, value: boolean): void {
+        const flags = { ...this._storyMeta.flags };
+        if (value) flags[key] = true;
+        else delete flags[key];
+        this._storyMeta = { ...this._storyMeta, flags };
     }
 
     /** 名聲入帳（出巡盲盒、派遣獎勵）：名聲的共用寫入點，夾在 0～名聲上限，回實際入帳量。不寫檔 */

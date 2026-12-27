@@ -49,7 +49,8 @@ import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGr
 import type { GreetMood } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
-import type { StreetEventApplyResult } from '../LifeStreetEventApply';
+import type { StreetEventApplyDeps, StreetEventApplyResult } from '../LifeStreetEventApply';
+import { resolveSpringGift, springGiftEffectForSettle } from '../../../core/systems/Y2SpringGifts';
 import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
 import type { ThrowContext, ThrowDrop, ThrowInput, ThrowSubject } from '../../../core/life/throw/LifeThrow';
 import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite, type ThrowOutcome } from '../../../core/life/throw/LifeThrowOutcome';
@@ -6496,15 +6497,44 @@ export class LifeProtoScene extends Component {
 
     /** 街頭小事結算：銀兩與好感走偶遇同一條路徑（銀兩不夠整件不生效），技能經驗走修習入帳 */
     private applyStreetEvent(o: StreetEventOutcome): Promise<StreetEventApplyResult> {
+        return applyStreetEventOutcome(o, this.streetEventDeps(this.firstChildId()));
+    }
+
+    /** 結算埠（街頭小事與春季小事共用）：親子入帳給指定孩子，沒有孩子就是 0；體力夾在上限內 */
+    private streetEventDeps(childId: string | null): StreetEventApplyDeps {
         const session = services().session;
-        return applyStreetEventOutcome(o, {
+        return {
             hasGeneral: (id) => session.roster.some((g) => g.id === id),
             settle: ({ generalId, friendship, silver }) => session.settleLifeEncounter({ sceneId: 'street', generalId, reply: '', effect: { friendship, silver } }, this.encounterSilverPort()),
             practice: (generalId, skillId, exp) => session.applyLifeSkillPractice(generalId, skillId, { game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp }),
             save: async () => { await session.save(); },
             grainBalance: () => session.military.food,
             grain: (amount) => session.creditMilitaryFood(amount),
-        });
+            childBond: (amount) => (childId ? session.grantChildFavor(childId, amount) : 0),
+            stamina: (generalId, delta) => session.creditVitality(generalId, delta),
+        };
+    }
+
+    /** 家中第一位孩子（街頭小事的親子效果對象）；沒有回 null */
+    private firstChildId(): string | null {
+        return services().session.springGiftContext().children[0]?.id ?? null;
+    }
+
+    /**
+     * 第 2 年春季小事結算（Y2-SP-01～03）：解析→寫旗標→走街頭小事同一條結算；結算沒生效就撤回旗標。
+     * 旗標已寫入或出場人不在城 → 不結算（applied=false）。目前尚未掛到任何畫面（台詞未給，見回報）。
+     */
+    public async applySpringGift(eventId: string, optionId: 'A' | 'B' | 'C', fallbackGeneralIds?: readonly string[]): Promise<StreetEventApplyResult> {
+        const none: StreetEventApplyResult = { applied: false, friendshipApplied: false, skillApplied: false };
+        const session = services().session;
+        const offer = resolveSpringGift(eventId, session.springGiftContext(fallbackGeneralIds));
+        const option = offer?.options.find((o) => o.id === optionId);
+        if (!offer || !option) return none;
+        session.setStoryFlag(offer.flagKey, true);
+        const outcome: StreetEventOutcome = { eventId: offer.eventId, generalId: offer.generalId ?? '', replyKey: '', effect: springGiftEffectForSettle(option.effect) };
+        const result = await applyStreetEventOutcome(outcome, this.streetEventDeps(offer.childId));
+        if (!result.applied) session.setStoryFlag(offer.flagKey, false);
+        return result;
     }
 
     /** 置中小面板：標題、內文、可選狀態字、底部按鈕列；按任一鈕關閉，按鈕可帶動作；點外面不關 */
