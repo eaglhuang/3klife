@@ -1,0 +1,281 @@
+From 687a693fb4a2e5710497acaf30823d2106ac0a67 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 12:01:53 +0000
+Subject: [PATCH] =?UTF-8?q?=E5=8F=B0=E8=A9=9E=EF=BC=9A=E3=80=8C=E6=AF=8F?=
+ =?UTF-8?q?=E5=A4=A9=E5=90=8C=E4=B8=80=E6=99=82=E8=BE=B0=E3=80=8D4=20?=
+ =?UTF-8?q?=E5=8F=A5=E6=89=80=E6=9C=89=E5=AD=98=E6=AA=94=E7=95=A5=E9=81=8E?=
+ =?UTF-8?q?=EF=BC=88=E4=B8=8D=E5=88=AA=E5=8E=9F=E5=8F=A5=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+core/systems：新增 LoopLineSkip（名單 data/loop-skip-lines.json，四語各 4 句），
+AdultGate.isLineBlockedFor／isNpcLineBlocked 兩個出口過濾，不分年份與存檔。
+原句資料未動；shared／localserver／nurture 未改。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/loop-skip-lines.json    |  61 ++++++++++
+ .../resources/data/loop-skip-lines.json.meta  |  11 ++
+ assets/scripts/core/systems/AdultGate.ts      |   4 +
+ assets/scripts/core/systems/LoopLineSkip.ts   |  17 +++
+ tests/LoopLineSkip.test.ts                    | 107 ++++++++++++++++++
+ 5 files changed, 200 insertions(+)
+ create mode 100644 assets/resources/data/loop-skip-lines.json
+ create mode 100644 assets/resources/data/loop-skip-lines.json.meta
+ create mode 100644 assets/scripts/core/systems/LoopLineSkip.ts
+ create mode 100644 tests/LoopLineSkip.test.ts
+
+diff --git a/assets/resources/data/loop-skip-lines.json b/assets/resources/data/loop-skip-lines.json
+new file mode 100644
+index 0000000000..db26a0917c
+--- /dev/null
++++ b/assets/resources/data/loop-skip-lines.json
+@@ -0,0 +1,61 @@
++{
++  "_note": "總PM：寫成「每天同一時辰」的句子先略過、不刪，之後重寫再放回。所有年份、所有存檔都略過；原句留在原檔。",
++  "sources": {
++    "dialogue/npc-pool/innkeeper": {
++      "zh-TW": [
++        "街口賣豆腐的又在吆喝了，每天這個時辰準時，比更鼓還準。"
++      ],
++      "zh-CN": [
++        "街口卖豆腐的又在吆喝了，每天这个时辰准时，比更鼓还准。"
++      ],
++      "en": [
++        "The tofu seller at the corner is hollering again. Same hour every day, more reliable than the night drum."
++      ],
++      "ja": [
++        "通りの角の豆腐屋がまた呼び込みを始めたな。毎日この時刻ぴったりで、時の太鼓よりよっぽど正確だぜ。"
++      ]
++    },
++    "dialogue/npc-pool/storyteller": {
++      "zh-TW": [
++        "那邊挑擔的大哥走過，每天都是這個時辰，準得很。"
++      ],
++      "zh-CN": [
++        "那边挑担的大哥走过，每天都是这个时辰，准得很。"
++      ],
++      "en": [
++        "There goes the porter from over there. Same hour every day, right on time."
++      ],
++      "ja": [
++        "あっちの天秤棒のお兄さんが通っていくね。毎日この時刻で、ぴったりなんだ。"
++      ]
++    },
++    "dialogue/npc-pool/gate_guard": {
++      "zh-TW": [
++        "你好，城門每天這個時辰都是這樣，沒什麼特別的事。"
++      ],
++      "zh-CN": [
++        "你好，城门每天这个时辰都是这样，没什么特别的事。"
++      ],
++      "en": [
++        "Hello there. The gate's always like this around this hour, nothing special going on."
++      ],
++      "ja": [
++        "どうも。城門は毎日この時間はこんな感じで、特に変わったことはないですよ。"
++      ]
++    },
++    "lobby-lines/idle": {
++      "zh-TW": [
++        "窗外那隻鳥每天同一個時辰來，比好多人都準時。"
++      ],
++      "zh-CN": [
++        "窗外那只鸟每天同一个时辰来，比好多人都准时。"
++      ],
++      "en": [
++        "That bird outside the window shows up at the same hour every day. More punctual than half the people I know."
++      ],
++      "ja": [
++        "窓の外の鳥、毎日同じ時刻に来るんですよ。下手な人間よりよっぽど時間に正確です。"
++      ]
++    }
++  }
++}
+diff --git a/assets/resources/data/loop-skip-lines.json.meta b/assets/resources/data/loop-skip-lines.json.meta
+new file mode 100644
+index 0000000000..3a2735bd55
+--- /dev/null
++++ b/assets/resources/data/loop-skip-lines.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "f422f280-1197-4753-a4a1-1c904108eb22",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index ba853ff490..09cff0b558 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -9,6 +9,7 @@ import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/rules/AgeGate';
+ import marksData from '../../../resources/data/minor-line-marks.json';
+ import teaJson from '../../../resources/data/minor-tea-lines.json';
+ import { isFirstYearSkippedLine } from './FirstYearLineSkip';
++import { isLoopSkippedLine } from './LoopLineSkip';
+ 
+ export { ADULT_ONLY_AGE, isAdultAge };
+ /** 含酒的生活作品送禮標籤 */
+@@ -88,6 +89,8 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
+  */
+ export function isLineBlockedFor(generalId: string, text: string | null | undefined, source?: string): boolean {
+     if (!text) return false;
++    // 每天同一時辰的句子：所有存檔都略過
++    if (isLoopSkippedLine(text)) return true;
+     // 第一年新流程略過的句子（不看年齡、不看來源）
+     if (isFirstYearSkippedLine(text)) return true;
+     if (HOUSEHOLD_INVITE_LINES.has(text.trim()) && householdAdultSource?.() === false) return true;
+@@ -105,6 +108,7 @@ export function teaLineFor(text: string): string | null {
+  * 酒、曖昧、婚嫁句都不講
+  */
+ export function isNpcLineBlocked(text: string, occupation?: string, listenerId?: string): boolean {
++    if (isLoopSkippedLine(text)) return true;
+     return (householdAdultSource?.() !== true || (listenerId !== undefined && !isAdultId(listenerId)))
+         && (occupation === DRUNK_OCCUPATION || NPC_SILENT.has(text.trim()) || isMarkedLine(text));
+ }
+diff --git a/assets/scripts/core/systems/LoopLineSkip.ts b/assets/scripts/core/systems/LoopLineSkip.ts
+new file mode 100644
+index 0000000000..d221e9ba92
+--- /dev/null
++++ b/assets/scripts/core/systems/LoopLineSkip.ts
+@@ -0,0 +1,17 @@
++// @spec-source → 總PM：「每天這個時辰」的台詞先略過、不刪（docs/reports/loop-text-audit.md 第一節，cloud/B-intel）
++/**
++ * LoopLineSkip — 寫成「每天同一時辰」的台詞，所有年份、所有存檔都略過。
++ * 重複的是整個三國時代，不是每一天。名單在 resources/data/loop-skip-lines.json；原句留在原檔，重寫後從名單拿掉。
++ * 台詞的出口不要直接查這裡，一律走 AdultGate.isLineBlockedFor／isNpcLineBlocked。
++ */
++import skipData from '../../../resources/data/loop-skip-lines.json';
++
++const SOURCES = skipData.sources as Record<string, Record<string, string[]>>;
++const LINES = new Set<string>();
++Object.keys(SOURCES).forEach((source) => Object.keys(SOURCES[source]).forEach((locale) => {
++    SOURCES[source][locale].forEach((line) => LINES.add(line));
++}));
++
++export function isLoopSkippedLine(text: string): boolean {
++    return LINES.has(text.trim());
++}
+diff --git a/tests/LoopLineSkip.test.ts b/tests/LoopLineSkip.test.ts
+new file mode 100644
+index 0000000000..0d9c7454c0
+--- /dev/null
++++ b/tests/LoopLineSkip.test.ts
+@@ -0,0 +1,107 @@
++/**
++ * 「每天同一時辰」略過台詞：用真資料。第一年、第三年、舊存檔都略過；受影響的 NPC 各有別句。
++ */
++import { existsSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import skipData from '../assets/resources/data/loop-skip-lines.json';
++import { setFirstYearLineSkipSource } from '../assets/scripts/core/systems/FirstYearLineSkip';
++import { isLineBlockedFor, isNpcLineBlocked, setActualAgeSource, setHouseholdAdultSource, teaLineFor } from '../assets/scripts/core/systems/AdultGate';
++import { LobbyLineService } from '../assets/scripts/core/dialogue/LobbyLineService';
++import { PasserbyLineService, type PasserbyLineFile, type PasserbyLineKind, type PasserbyMood } from '../assets/scripts/core/dialogue/PasserbyLineService';
++
++const read = <T = any>(path: string): T => {
++    const file = join(process.cwd(), 'assets/resources', `${path}.json`);
++    return (existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null) as T;
++};
++const SOURCES = skipData.sources as Record<string, Record<string, string[]>>;
++const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'];
++const ALL = ([] as string[]).concat(...Object.keys(SOURCES).map((s) => ([] as string[]).concat(...LOCALES.map((l) => SOURCES[s][l]))));
++/** 第一年新流程、第三年、舊存檔（沒掛判定） */
++const SAVES: [string, (() => boolean) | null][] = [['第一年', () => true], ['第三年', () => false], ['舊存檔', null]];
++
++async function inEverySave(fn: (save: string) => Promise<void>): Promise<void> {
++    setActualAgeSource(() => 30);
++    setHouseholdAdultSource(() => true);
++    try {
++        for (const [save, source] of SAVES) { setFirstYearLineSkipSource(source); await fn(save); }
++    } finally {
++        setFirstYearLineSkipSource(null); setActualAgeSource(null); setHouseholdAdultSource(null);
++    }
++}
++
++export function createLoopLineSkipSuite(): TestSuite {
++    const suite = new TestSuite('LoopLineSkip');
++
++    suite.test('名單四句四語都在原檔裡（原句不刪）', () => {
++        assert.equals(16, ALL.length);
++        for (const source of Object.keys(SOURCES)) for (const locale of LOCALES) {
++            const path = `data/${source.replace(/\/([^/]+)$/, `/${locale}/$1`)}`;
++            const raw = JSON.stringify(read(path));
++            for (const line of SOURCES[source][locale]) assert.isTrue(raw.includes(JSON.stringify(line).slice(1, -1)), `${path}：${line}`);
++        }
++    });
++
++    suite.test('第一年、第三年、舊存檔：兩個台詞出口都擋', async () => {
++        await inEverySave(async (save) => {
++            for (const line of ALL) {
++                assert.isTrue(isLineBlockedFor('yang-yi', line), `${save} ${line}`);
++                assert.isTrue(isNpcLineBlocked(line), `${save} ${line}`);
++                assert.equals(null, teaLineFor(line));
++            }
++        });
++    });
++
++    suite.test('路人（客棧掌櫃、說書人、城門守衛）：每一組都還有別句', async () => {
++        await inEverySave(async (save) => {
++            for (const source of Object.keys(SOURCES).filter((s) => s.startsWith('dialogue/npc-pool/'))) {
++                const occupation = source.split('/')[2];
++                // zh-TW 平常讀 npc-pool-1217；也測缺那份時退回 npc-pool
++                for (const locale of LOCALES) for (const skip1217 of [false, true]) {
++                    let roll = 0;
++                    const service = new PasserbyLineService({
++                        loader: { load: async (p: string) => (skip1217 && p.includes('npc-pool-1217') ? null : read(p)), release: () => undefined },
++                        locale: () => locale, random: () => roll, recentLimit: 0, blocked: isNpcLineBlocked, substitute: teaLineFor,
++                    });
++                    service.open();
++                    const data = read<PasserbyLineFile>(`data/dialogue/npc-pool/${locale}/${occupation}`);
++                    const personalities = Object.keys(data).sort();
++                    for (let seed = 0; seed < personalities.length; seed++) {
++                        for (const mood of Object.keys(data[personalities[seed]]) as PasserbyMood[]) {
++                            for (const kind of ['greet', 'idle', 'farewell'] as PasserbyLineKind[]) {
++                                for (let i = 0; i < 12; i++) {
++                                    roll = i / 12;
++                                    const text = await service.line({ id: `p${i}`, occupation, seed }, kind, mood);
++                                    // npc-pool 本來就缺的組（不是略過造成的）不算
++                                    if (text === null && !data[personalities[seed]][mood]?.[kind]?.length) continue;
++                                    assert.isTrue(!!text && !ALL.includes(text), `${save} ${locale} ${occupation} ${mood} ${kind}：${text}`);
++                                }
++                            }
++                        }
++                    }
++                    service.close();
++                }
++            }
++        });
++    });
++
++    suite.test('大廳閒聊（楊儀）：四語都還有別句', async () => {
++        await inEverySave(async (save) => {
++            for (const locale of LOCALES) {
++                let roll = 0;
++                const service = new LobbyLineService({ loader: { load: async (p: string) => read(p), release: () => undefined }, locale: () => locale, random: () => roll });
++                await service.ensure('idle');
++                const seen = new Set<string>();
++                for (let i = 0; i < 20; i++) {
++                    roll = i / 20;
++                    const text = service.pick('yang-yi', 'idle')?.text ?? '';
++                    assert.isTrue(!!text && !ALL.includes(text), `${save} ${locale}：${text}`);
++                    seen.add(text);
++                }
++                assert.equals(9, seen.size);
++            }
++        });
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
