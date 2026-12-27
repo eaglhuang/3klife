@@ -22,5 +22,8 @@
   "sortie.pick.clear": "清空",
   "sortie.pick.done": "完成",
   "sortie.pick.sort.recommend": "排序：推荐",
-  "sortie.pick.sort.rank": "排序：官阶"
+  "sortie.pick.sort.rank": "排序：官阶",
+  "sortie.castHint.ultimate": "奥义：{0}",
+  "sortie.castHint.tactic": "战法：{0}",
+  "sortie.castHint.none": "无可施放招式"
 }

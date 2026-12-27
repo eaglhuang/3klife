@@ -1,0 +1,6 @@
+{
+  "ui.season.card.effect": "今季の効果：{0}",
+  "ui.season.card.countdown": "到着まで {0}",
+  "ui.season.card.travel": "到着まであと{0}季",
+  "ui.season.card.no_travel": "今は移動中の人はいません"
+}

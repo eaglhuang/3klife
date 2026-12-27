@@ -4,5 +4,10 @@
   "story.first_year.season_gate.go": "前往",
   "story.first_year.winter_raid.due.title": "今年最後一夜",
   "story.first_year.winter_raid.due.body": "黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。",
-  "story.first_year.winter_raid.due.later": "先回大廳"
+  "story.first_year.winter_raid.due.later": "先回大廳",
+  "battle.yearend.undefended.title": "城裡沒人留守",
+  "battle.yearend.undefended.body": "今年的年終守城沒有任何武將能出戰。現在換季就直接算守城失敗，民心會下降。",
+  "battle.yearend.undefended.confirm": "照樣換季",
+  "battle.yearend.undefended.lost": "沒人守城，年終守城失敗，民心 {0}",
+  "battle.yearend.undefended.cancel": "先回大廳"
 }

@@ -4,5 +4,10 @@
   "story.first_year.season_gate.go": "向かう",
   "story.first_year.winter_raid.due.title": "今年最後の夜",
   "story.first_year.winter_raid.due.body": "黄巾残党が城外に。勝てば二年目へ。負けても損失なし、すぐ再戦可。",
-  "story.first_year.winter_raid.due.later": "一旦ロビーへ"
+  "story.first_year.winter_raid.due.later": "一旦ロビーへ",
+  "battle.yearend.undefended.title": "城を守る者がいません",
+  "battle.yearend.undefended.body": "年末籠城戦に出陣できる武将がいません。このまま季節を進めると敗北、民心低下。",
+  "battle.yearend.undefended.confirm": "このまま季節を進める",
+  "battle.yearend.undefended.lost": "守り手がおらず年末籠城戦に敗北、民心 {0}",
+  "battle.yearend.undefended.cancel": "先にロビーへ戻る"
 }

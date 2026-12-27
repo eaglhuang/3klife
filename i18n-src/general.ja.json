@@ -224,7 +224,6 @@
   "ui.voice.self.female.Loyal": "わたくし",
   "ui.voice.self.female.Playful": "あたし",
   "ui.rank.level": "将階 {0}・{1}",
-  "ui.general.ux.id_no_office": "無官",
   "ui.tally.slot.empty": "虎符未装備",
   "ui.tally.slot.equip": "虎符装備",
   "ui.tally.slot.change": "交換",
@@ -260,5 +259,6 @@
   "ui.season_digest.toast_report": "今季の戦報は「季報箱」へ。急がなくて大丈夫。",
   "ui.season_digest.toast_report_mission": "今季の戦報と任務報告は「季報箱」へ。急がなくて大丈夫。",
   "ui.hub.nurture.academy_next_year": "来年の春に開放",
-  "ui.hub.nurture.academy_next_year_line": "来年の春にね！"
+  "ui.hub.nurture.academy_next_year_line": "来年の春にね！",
+  "ui.sortie.load_failed": "読み込み失敗。再試行を"
 }

@@ -1,0 +1,33 @@
+{
+  "task": "season-card-popup-1228b",
+  "requests": [
+    {
+      "key": "ui.season.card.effect",
+      "zhTW": "本季效果：{0}",
+      "screen": "lobby_season_card",
+      "maxWidth": 40,
+      "note": "大廳季節牌小卡"
+    },
+    {
+      "key": "ui.season.card.countdown",
+      "zhTW": "趕路倒數 {0}",
+      "screen": "lobby_season_card",
+      "maxWidth": 20,
+      "note": "{0} 是 mm:ss"
+    },
+    {
+      "key": "ui.season.card.travel",
+      "zhTW": "趕路還要 {0} 季",
+      "screen": "lobby_season_card",
+      "maxWidth": 20,
+      "note": "大廳季節牌小卡"
+    },
+    {
+      "key": "ui.season.card.no_travel",
+      "zhTW": "目前沒有人在趕路",
+      "screen": "lobby_season_card",
+      "maxWidth": 24,
+      "note": "大廳季節牌小卡"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "task": "destiny-roll-slow-1227c",
+  "requests": [
+    { "key": "ui.destiny_roll_slow.title", "zhTW": "連線較慢", "screen": "lobby", "maxWidth": 8, "note": "抽宿命池回應太久時的視窗標題。" },
+    { "key": "ui.destiny_roll_slow.body", "zhTW": "連線有點慢，正在等結果…", "screen": "lobby", "maxWidth": 24, "note": "抽宿命池回應太久時的視窗內文。" },
+    { "key": "ui.destiny_roll_slow.wait", "zhTW": "再等等", "screen": "lobby", "maxWidth": 4, "note": "同一視窗的亮色鈕：繼續等同一筆抽池結果。另一顆「重新整理」沿用 ui.save_paused.reload。" }
+  ]
+}

@@ -4,5 +4,10 @@
   "story.first_year.season_gate.go": "Go",
   "story.first_year.winter_raid.due.title": "The Last Night of the Year",
   "story.first_year.winter_raid.due.body": "Turban remnants are outside. Win to reach Year 2. Losing costs nothing; retry.",
-  "story.first_year.winter_raid.due.later": "Back to Lobby"
+  "story.first_year.winter_raid.due.later": "Back to Lobby",
+  "battle.yearend.undefended.title": "No one left to defend the city",
+  "battle.yearend.undefended.body": "No general can fight the year-end siege. Ending the season loses it and morale.",
+  "battle.yearend.undefended.confirm": "Change Season Anyway",
+  "battle.yearend.undefended.lost": "No defenders: year-end siege lost, morale {0}",
+  "battle.yearend.undefended.cancel": "Back to Lobby"
 }

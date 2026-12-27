@@ -1,0 +1,145 @@
+{
+  "task": "season-wrap-layout",
+  "requests": [
+    {
+      "key": "ui.season_wrap.recruit",
+      "zhTW": "{0} 加入麾下",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.promotion",
+      "zhTW": "官階晉升：{0}",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.deaths",
+      "zhTW": "武將離世",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.retire",
+      "zhTW": "可退隱",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.unwed",
+      "zhTW": "未婚",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.defense.victory",
+      "zhTW": "年終守城：勝",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.defense.defeat",
+      "zhTW": "年終守城：敗",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.defense.rout",
+      "zhTW": "年終守城：大敗",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.defense.draw",
+      "zhTW": "年終守城：平手",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.morale",
+      "zhTW": "守城民心",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.annual.population",
+      "zhTW": "守城人口",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.pending",
+      "zhTW": "收下後還有 {0} 件事要決定",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.money.gold",
+      "zhTW": "金",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.money.silver",
+      "zhTW": "銀",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.money.grain",
+      "zhTW": "糧",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.money.troops",
+      "zhTW": "兵",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.money.gems",
+      "zhTW": "靈玉",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁版面（spec-1227b 二）"
+    },
+    {
+      "key": "ui.season_wrap.group.battle",
+      "zhTW": "戰事　{0} 件",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "換季合一頁區段列"
+    },
+    {
+      "key": "ui.season_wrap.group.people",
+      "zhTW": "人事　{0} 件",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "換季合一頁區段列"
+    },
+    {
+      "key": "ui.season_wrap.group.world",
+      "zhTW": "天下　{0} 件",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "換季合一頁區段列"
+    }
+  ]
+}

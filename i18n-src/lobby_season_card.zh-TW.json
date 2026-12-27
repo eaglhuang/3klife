@@ -1,0 +1,6 @@
+{
+  "ui.season.card.effect": "本季效果：{0}",
+  "ui.season.card.countdown": "趕路倒數 {0}",
+  "ui.season.card.travel": "趕路還要 {0} 季",
+  "ui.season.card.no_travel": "目前沒有人在趕路"
+}

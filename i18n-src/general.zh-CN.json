@@ -224,7 +224,6 @@
   "ui.voice.self.female.Loyal": "妾身",
   "ui.voice.self.female.Playful": "人家",
   "ui.rank.level": "将阶 {0}・{1}",
-  "ui.general.ux.id_no_office": "未任官",
   "ui.tally.slot.empty": "尚未装备虎符",
   "ui.tally.slot.equip": "装备虎符",
   "ui.tally.slot.change": "更换",
@@ -260,5 +259,6 @@
   "ui.season_digest.toast_report": "本季战报收在“季报信箱”了，不急着看。",
   "ui.season_digest.toast_report_mission": "本季战报和任务回报收在“季报信箱”了，不急着看。",
   "ui.hub.nurture.academy_next_year": "明年春天开放",
-  "ui.hub.nurture.academy_next_year_line": "明年春天见！"
+  "ui.hub.nurture.academy_next_year_line": "明年春天见！",
+  "ui.sortie.load_failed": "加载失败，再试一次"
 }

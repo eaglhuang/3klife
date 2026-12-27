@@ -1,0 +1,12 @@
+{
+  "task": "lobby-attack-alert-1228b",
+  "requests": [
+    {
+      "key": "lobby.rival.attack_toast",
+      "zhTW": "敵軍來犯！{0}",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "換季時他國來犯的提示；{0} 是迎戰結果一句。"
+    }
+  ]
+}

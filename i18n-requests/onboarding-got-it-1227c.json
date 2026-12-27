@@ -1,0 +1,12 @@
+{
+  "task": "onboarding-got-it-1227c",
+  "requests": [
+    {
+      "key": "ui.onboarding.got_it",
+      "zhTW": "知道了",
+      "screen": "onboarding-tutorial",
+      "maxWidth": 8,
+      "note": "取代 ui.onboarding.start（引導框按鈕沿用了開場信的字）；舊鍵已無人使用。"
+    }
+  ]
+}

@@ -2285,5 +2285,6 @@
   "life.pancake.after": "All full. Time to rest in your own little yard.",
   "life.pancake.eat": "Eat Flatbread",
   "life.pancake.home": "Rest at Home",
-  "life.pancake.rested": "You rested at home and settled in."
+  "life.pancake.rested": "You rested at home and settled in.",
+  "life.mishap.wrong_shop": "Wrong shop! Slunk back out."
 }

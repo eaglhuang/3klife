@@ -1,0 +1,26 @@
+{
+  "task": "basic-troops-1227b",
+  "requests": [
+    {
+      "key": "battle.unit.militia",
+      "zhTW": "鄉勇",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "戰場手牌常駐卡與該部隊的名字（便宜、戰力低的小兵）。"
+    },
+    {
+      "key": "battle.lead.bonus",
+      "zhTW": "統率加成 {0}%",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "主將快覽增益列。{0}＝帶正負號的百分比。"
+    },
+    {
+      "key": "battle.lead.morale",
+      "zhTW": "士氣+{0}",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "主將快覽增益列。{0}＝10 或 20。"
+    }
+  ]
+}
