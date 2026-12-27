@@ -1,0 +1,65 @@
+diff --git a/tests/StreetRingFix.test.ts b/tests/StreetRingFix.test.ts
+index 8ac9ca78d..70de8ecec 100644
+--- a/tests/StreetRingFix.test.ts
++++ b/tests/StreetRingFix.test.ts
+@@ -1,32 +1,46 @@
+ // @spec-source → 1228-b 驗收建議 2、3：大街演出一次一段；送禮列轉向收起
+ import { assert, TestSuite } from './TestRunner';
+-import { Graphics, Node } from 'cc';
+ import { playRingAct } from '../assets/scripts/ui/life/cocos/LifeRingAct';
+ 
++/** 本檔自帶完整假件（cc.mock）：預設替身的 Node 缺方法，能不能過不該看前面跑過誰。跑完還原。 */
++function withFullMock(fn: (mock: any) => void): void {
++    const cc = require('cc');
++    const mock = require('./cc.mock');
++    const keys = ['Node', 'Graphics', 'UITransform', 'Label', 'Color', 'Vec3', 'tween', 'Tween'];
++    const saved: Record<string, unknown> = {};
++    for (const key of keys) { saved[key] = cc[key]; cc[key] = mock[key]; }
++    const lines = { cap: mock.Graphics.LineCap, join: mock.Graphics.LineJoin };
++    mock.Graphics.LineCap ??= { BUTT: 0, ROUND: 1, SQUARE: 2 };
++    mock.Graphics.LineJoin ??= { BEVEL: 0, ROUND: 1, MITER: 2 };
++    try { fn(mock); } finally {
++        for (const key of keys) cc[key] = saved[key];
++        mock.Graphics.LineCap = lines.cap;
++        mock.Graphics.LineJoin = lines.join;
++    }
++}
++
+ export function createStreetRingFixSuite(): TestSuite {
+     const suite = new TestSuite('大街環形選單修正');
+-    const act = (parent: Node, onDone: () => void) => playRingAct({ parent, x: 0, y: 0, unit: 1, action: 'talk', onDone });
++    const act = (parent: any, onDone: () => void) => playRingAct({ parent, x: 0, y: 0, unit: 1, action: 'talk', onDone });
+ 
+-    suite.test('第二段開播，第一段直接收掉且不補收尾；收尾只跑一次', () => {
+-        // 別的測試可能換掉過 Graphics 假件，補上畫線常數
+-        const g = Graphics as any;
+-        g.LineCap ??= { BUTT: 0, ROUND: 1, SQUARE: 2 };
+-        g.LineJoin ??= { BEVEL: 0, ROUND: 1, MITER: 2 };
+-        const parent = new Node('street');
++    suite.test('第二段開播，第一段直接收掉且不補收尾；收尾只跑一次', () => withFullMock((mock) => {
++        const parent = new mock.Node('street');
+         let first = 0, second = 0;
+         const a = act(parent, () => { first++; });
+-        // 假節點沒有銷毀：掛上去看第一段有沒有被收
++        // 假節點不會真的銷毀：換掉 destroy 看第一段有沒有被收
+         let destroyed = 0;
+-        Object.assign(a.root, { isValid: true, destroy: () => { destroyed++; } });
++        // isValid 在假件上是唯讀 getter（恆為 true），只換 destroy
++        a.root.destroy = () => { destroyed++; };
+         const b = act(parent, () => { second++; });
+         assert.equals(1, destroyed);
+-        // 假 tween 一開播就收尾，這裡只看收掉之後再點不會重複收尾
+-        const before = `${first},${second}`;
++        // 本檔假件的 tween 不會自己跑完，收尾只由點擊觸發
++        assert.equals('0,0', `${first},${second}`);
+         a.skip();
++        assert.equals('0,0', `${first},${second}`, '被收掉的第一段不補收尾');
+         b.skip();
+         b.skip();
+-        assert.equals(before, `${first},${second}`);
+-    });
++        assert.equals('0,1', `${first},${second}`, '第二段只收尾一次');
++    }));
+ 
+     suite.test('大街接線：演出中點頭像先收尾；轉向收送禮列', () => {
+         const src = require('fs').readFileSync('assets/scripts/ui/life/cocos/LifeProtoScene.ts', 'utf8') as string;
