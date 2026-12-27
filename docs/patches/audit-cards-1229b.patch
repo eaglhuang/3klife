@@ -1,0 +1,434 @@
+diff --git a/assets/resources/data/child-audit-story.json b/assets/resources/data/child-audit-story.json
+new file mode 100644
+index 0000000000..3bf9bb937c
+--- /dev/null
++++ b/assets/resources/data/child-audit-story.json
+@@ -0,0 +1,15 @@
++{
++  "_note": "託付孩子旁聽回來（季劇情卡，六張，第 7 年夏～第 8 年秋）。enabled 是獨立總開關，預設 false；關著時不出、不寫任何紀錄。出場條件：名冊有託付孩子（child_first_year_entrusted），且名冊上的實際年齡在 minAge 以上、maxAgeExclusive 以下。每張只給翻譯鍵 title／body（body 內兩段：旁白、孩子說；{0}＝孩子名字）；文字不寫在本檔。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季已有沒看過的別張劇情卡就讓位。season：1 春、2 夏、3 秋、4 冬。",
++  "schemaVersion": 1,
++  "enabled": false,
++  "minAge": 13,
++  "maxAgeExclusive": 15,
++  "events": [
++    { "id": "audit_child_1", "year": 7, "season": 2, "titleKey": "ui.season_story.audit.1.title", "bodyKey": "ui.season_story.audit.1.body" },
++    { "id": "audit_child_2", "year": 7, "season": 3, "titleKey": "ui.season_story.audit.2.title", "bodyKey": "ui.season_story.audit.2.body" },
++    { "id": "audit_child_3", "year": 7, "season": 4, "titleKey": "ui.season_story.audit.3.title", "bodyKey": "ui.season_story.audit.3.body" },
++    { "id": "audit_child_4", "year": 8, "season": 1, "titleKey": "ui.season_story.audit.4.title", "bodyKey": "ui.season_story.audit.4.body" },
++    { "id": "audit_child_5", "year": 8, "season": 2, "titleKey": "ui.season_story.audit.5.title", "bodyKey": "ui.season_story.audit.5.body" },
++    { "id": "audit_child_6", "year": 8, "season": 3, "titleKey": "ui.season_story.audit.6.title", "bodyKey": "ui.season_story.audit.6.body" }
++  ]
++}
+diff --git a/assets/resources/data/story-config.json b/assets/resources/data/story-config.json
+index 198dd524a0..8ac5e2c751 100644
+--- a/assets/resources/data/story-config.json
++++ b/assets/resources/data/story-config.json
+@@ -246,6 +246,72 @@
+       "nodes": {
+         "end": { "type": "end" }
+       }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_1",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_2",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_3",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_4",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_5",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "SEASON_STORY_audit_child_6",
++      "kind": "system",
++      "trigger": { "event": "season.story.seen", "when": null },
++      "priority": 0,
++      "repeatable": false,
++      "start": "end",
++      "nodes": {
++        "end": { "type": "end" }
++      }
+     }
+   ]
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ec88abd29a..cbac671a70 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -183,7 +183,9 @@ import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScen
+ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
+ import { registerBloodlineNames } from '../utils/PlayerFacingText';
+ import seasonStoryData from '../../../resources/data/season-story-events.json';
++import childAuditStoryData from '../../../resources/data/child-audit-story.json';
+ import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
++import { pickChildAuditStory, type ChildAuditStoryTable } from '../systems/ChildAuditStory';
+ import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
+ import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
+ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+@@ -1361,13 +1363,25 @@ export class GameSession implements AcademyRecordPort {
+         this._seasonStoryTable = table;
+     }
+ 
++    /** 「託付孩子旁聽回來」六張季劇情卡的資料表；總開關在資料檔（enabled，預設關） */
++    private _childAuditStoryTable = childAuditStoryData as ChildAuditStoryTable;
++    public setChildAuditStory(table: ChildAuditStoryTable): void {
++        this._childAuditStoryTable = table;
++    }
++
+     /** 本季還沒看過的一次性季事件小卡（進大廳時補出）；離世、退隱、被擒的武將不算在名冊 */
+     public pendingSeasonStories(): SeasonStoryCard[] {
+         const { currentYear, currentSeason } = this.gameTime;
+         const cards: SeasonStoryCard[] = this._seasonStoriesAt(currentYear, currentSeason);
+         // 冬夜襲打贏後的祖茂託孤：不限季節，看過才收
+         if (this.isReworkSave() && this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) cards.push(FIRST_YEAR_ZUMAO_CARD);
+-        return cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
++        const pending = cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
++        // 旁聽卡：同季已有沒看過的別張劇情卡就讓位，不搶；看過的不算
++        if (pending.length === 0) {
++            const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll());
++            if (audit && !this._storyMeta.seen[seasonStoryId(audit.id)]) pending.push(audit);
++        }
++        return pending;
+     }
+ 
+     /**
+diff --git a/assets/scripts/core/systems/ChildAuditStory.ts b/assets/scripts/core/systems/ChildAuditStory.ts
+new file mode 100644
+index 0000000000..a4c9e1d0e0
+--- /dev/null
++++ b/assets/scripts/core/systems/ChildAuditStory.ts
+@@ -0,0 +1,83 @@
++/**
++ * ChildAuditStory — 「託付孩子旁聽回來」季劇情卡（六張，第 7 年夏～第 8 年秋；純邏輯，不依賴 cc）
++ *
++ * 總開關是 data/child-audit-story.json 的 enabled（獨立於 season-story-events），預設關；關著時不出、不寫任何紀錄。
++ * 出場條件：名冊有託付孩子，且名冊上的實際年齡在 minAge 以上、maxAgeExclusive 以下（不用年份推算）。
++ * 看過沿用 story.trigger → storyMeta.seen（story-config.json 每列一筆 SEASON_STORY_<id>），不加存檔欄位，不給獎勵。
++ * 只給翻譯鍵：文字不寫在資料與這裡；{0}＝孩子名字（generalName）。
++ */
++import { FIRST_YEAR_ENTRUSTED_CHILD } from './FirstYearFlow';
++import type { SeasonStoryCard } from './SeasonStoryEvents';
++
++export const CHILD_AUDIT_STORY_SCHEMA_VERSION = 1;
++
++export interface ChildAuditStoryEvent {
++    readonly id: string;
++    readonly year: number;
++    /** 1 春、2 夏、3 秋、4 冬 */
++    readonly season: number;
++    readonly titleKey: string;
++    readonly bodyKey: string;
++}
++
++export interface ChildAuditStoryTable {
++    readonly schemaVersion: number;
++    /** 總開關 */
++    readonly enabled: boolean;
++    readonly minAge: number;
++    readonly maxAgeExclusive: number;
++    readonly events: readonly ChildAuditStoryEvent[];
++}
++
++/** 名冊上只需要這三欄 */
++export interface ChildAuditRosterEntry {
++    readonly id: string;
++    readonly name?: string;
++    readonly age?: number;
++}
++
++/** 回傳錯誤清單，空陣列代表合格 */
++export function validateChildAuditStory(raw: unknown): string[] {
++    const root = raw as Partial<ChildAuditStoryTable> | null;
++    if (!root || typeof root !== 'object' || !Array.isArray(root.events)) return ['缺 events 陣列'];
++    const errors: string[] = [];
++    if (root.schemaVersion !== CHILD_AUDIT_STORY_SCHEMA_VERSION) errors.push(`schemaVersion 必須是 ${CHILD_AUDIT_STORY_SCHEMA_VERSION}`);
++    if (typeof root.enabled !== 'boolean') errors.push('enabled 必須是布林');
++    if (typeof root.minAge !== 'number' || typeof root.maxAgeExclusive !== 'number' || !(root.minAge < root.maxAgeExclusive)) errors.push('年齡區間不合法');
++    const seen = new Set<string>();
++    root.events.forEach((event, index) => {
++        if (!event || typeof event !== 'object') { errors.push(`events[${index}] 必須是物件`); return; }
++        for (const key of ['id', 'titleKey', 'bodyKey'] as const) {
++            if (typeof event[key] !== 'string' || !event[key]) errors.push(`events[${index}] 缺 ${key}`);
++        }
++        if (seen.has(event.id)) errors.push(`events[${index}] id 重複`);
++        seen.add(event.id);
++        if (!Number.isInteger(event.year) || event.year < 1) errors.push(`events[${index}] year 不合法`);
++        if (![1, 2, 3, 4].includes(event.season)) errors.push(`events[${index}] season 不合法`);
++    });
++    return errors;
++}
++
++/**
++ * 進到 (year, season) 時要出的那一張（沒有就回 null）。
++ * 總開關關著、資料不合格、名冊沒有孩子、年齡不在區間內，都不出。
++ */
++export function pickChildAuditStory(
++    table: ChildAuditStoryTable,
++    year: number,
++    season: number,
++    roster: readonly ChildAuditRosterEntry[],
++): SeasonStoryCard | null {
++    if (table?.enabled !== true || validateChildAuditStory(table).length > 0) return null;
++    const event = table.events.find((row) => row.year === year && row.season === season);
++    if (!event) return null;
++    const child = roster.find((g) => g.id === FIRST_YEAR_ENTRUSTED_CHILD.id);
++    if (!child || typeof child.age !== 'number' || !(child.age >= table.minAge && child.age < table.maxAgeExclusive)) return null;
++    return {
++        ...event,
++        clueId: `AUDIT-${event.id}`,
++        generalIds: [child.id],
++        generalId: child.id,
++        generalName: child.name ?? '',
++    };
++}
+diff --git a/tests/SeasonStoryChildAudit.test.ts b/tests/SeasonStoryChildAudit.test.ts
+new file mode 100644
+index 0000000000..f242f538d5
+--- /dev/null
++++ b/tests/SeasonStoryChildAudit.test.ts
+@@ -0,0 +1,200 @@
++/**
++ * SeasonStoryChildAudit.test.ts — 「託付孩子旁聽回來」季劇情卡（六張，第 7 年夏～第 8 年秋）
++ * 鎖住：資料檔總開關預設關、六列時間正確、只用翻譯鍵（檔內無中文）；旗標關著整段不出也不寫紀錄；
++ * 旗標開著時六張照時間出、每季最多一張；13 歲以下與滿 15 不出、沒有孩子不出（用名冊實際年齡）；
++ * 同季已有沒看過的別張卡就讓位；看過寫進既有 storyMeta、讀檔後不重播、過了那一季不補。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
++import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
++import { pickChildAuditStory, validateChildAuditStory, type ChildAuditStoryTable } from '../assets/scripts/core/systems/ChildAuditStory';
++import { seasonStoryId, type SeasonStoryTable } from '../assets/scripts/core/systems/SeasonStoryEvents';
++import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
++
++const ROOT = join(__dirname, '..');
++const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
++const readJson = (name: string): unknown => JSON.parse(read(`assets/resources/data/${name}.json`));
++const generals = readJson('generals') as GeneralConfig[];
++const shipped = readJson('child-audit-story') as ChildAuditStoryTable;
++const enabled: ChildAuditStoryTable = { ...shipped, enabled: true };
++/** 第 1 年春起算：第 7 年夏＝第 25 季（0 起算），第 8 年秋＝第 30 季 */
++const TO_Y7_SUMMER = 25;
++const SIX_SEASONS = 'audit_child_1@7-2,audit_child_2@7-3,audit_child_3@7-4,audit_child_4@8-1,audit_child_5@8-2,audit_child_6@8-3';
++
++type Inner = { _roster: InMemoryRosterStore; _storyMeta: { seen: Record<string, unknown> } };
++const inner = (session: GameSession): Inner => session as unknown as Inner;
++
++async function newGame(table?: ChildAuditStoryTable, storage = new MemoryStorageAdapter()): Promise<{ session: GameSession; storage: MemoryStorageAdapter }> {
++    const save = new PlayerSaveService(storage);
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(save);
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.99);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('family-config'));
++    if (table) session.setChildAuditStory(table);
++    await session.startNewGameWithStarters(5, generals, {});
++    return { session, storage };
++}
++
++/** 名冊放一位託付孩子（沿用一般武將樣板，只換 id、名字、性別、年齡） */
++function addChild(session: GameSession, age: number): void {
++    const template = generals.find((g) => g.id === 'zhang-fei') as GeneralConfig;
++    const child = { ...template, id: CHILD.id, name: '祖念', gender: '男', age } as GeneralConfig;
++    inner(session)._roster.replaceAll([...session.roster, child]);
++}
++
++function setChildAge(session: GameSession, age: number): void {
++    inner(session)._roster.replaceAll(session.roster.map((g) => (g.id === CHILD.id ? { ...g, age } : g)));
++}
++
++function removeChild(session: GameSession): void {
++    inner(session)._roster.replaceAll(session.roster.filter((g) => g.id !== CHILD.id));
++}
++
++/** 一季一季過：每季先把孩子設成指定年齡，再看大廳會補出哪些卡，然後過季 */
++async function walk(session: GameSession, seasons: number, beforeRead: (s: GameSession) => void): Promise<string> {
++    const shown: string[] = [];
++    for (let i = 0; i < seasons; i++) {
++        const { currentYear: year, currentSeason: season } = session.gameTime;
++        beforeRead(session);
++        for (const card of session.pendingSeasonStories()) shown.push(`${card.id}@${year}-${season}`);
++        await session.advanceSeason();
++    }
++    return shown.join(',');
++}
++
++/** 綁真的本機命令端，讓按掉小卡的 story.trigger 寫進 storyMeta（同 SeasonStoryEvents 的做法） */
++async function markSeen(session: GameSession, storage: MemoryStorageAdapter, storyId: string): Promise<void> {
++    const bundle = createLocalApi(new PlayerSaveService(storage), { now: () => 1_000 });
++    bundle.setStoryAuthority(session.storyAuthority());
++    bundle.setStoryConfig(normalizeStoryConfig(readJson('story-config')));
++    await bundle.api.cmd('story.trigger', { storyId, refId: String(session.gameTime.totalSeasonsElapsed) });
++}
++
++export function createSeasonStoryChildAuditSuite(): TestSuite {
++    const suite = new TestSuite('SeasonStoryChildAudit (託付孩子旁聽回來季卡)');
++
++    suite.test('資料檔合格：總開關預設關、六列時間對、每列都有看過紀錄劇本、檔內只有鍵名沒有中文', () => {
++        assert.equals(0, validateChildAuditStory(shipped).length);
++        assert.equals(false, shipped.enabled);
++        assert.equals(false, (readJson('season-story-events') as SeasonStoryTable).enabled, '不動既有季事件總開關');
++        const times = shipped.events.map((e) => `${e.year}-${e.season}`).join(',');
++        assert.equals('7-2,7-3,7-4,8-1,8-2,8-3', times);
++        assert.equals(13, shipped.minAge);
++        assert.equals(15, shipped.maxAgeExclusive);
++        const stories = (readJson('story-config') as { stories: { id: string }[] }).stories.map((s) => s.id);
++        for (const event of shipped.events) {
++            assert.isTrue(stories.includes(seasonStoryId(event.id)), `缺看過紀錄劇本 ${seasonStoryId(event.id)}`);
++        }
++        shipped.events.forEach((e, i) => {
++            assert.equals(`ui.season_story.audit.${i + 1}.title`, e.titleKey);
++            assert.equals(`ui.season_story.audit.${i + 1}.body`, e.bodyKey);
++        });
++        assert.isFalse(/[\u3400-\u9fff]/.test(read('assets/resources/data/child-audit-story.json').replace(/"_note"[^\n]*\n/, '')), '文字不寫在資料檔');
++    });
++
++    suite.test('旗標關著：整段六季都不出，看過紀錄一筆都不寫', async () => {
++        const { session } = await newGame();
++        addChild(session, 14);
++        const before = Object.keys(inner(session)._storyMeta.seen).length;
++        assert.equals('', await walk(session, TO_Y7_SUMMER + 6, (s) => setChildAge(s, 14)));
++        assert.equals(before, Object.keys(inner(session)._storyMeta.seen).length, '旗標關著不寫任何紀錄');
++    });
++
++    suite.test('旗標開著：六張照時間出，每季最多一張，且只在名冊孩子 13 到未滿 15 歲時', async () => {
++        const { session } = await newGame(enabled);
++        addChild(session, 14);
++        assert.equals(SIX_SEASONS, await walk(session, TO_Y7_SUMMER + 6, (s) => setChildAge(s, 14)));
++    });
++
++    suite.test('年齡看名冊實際值：12.99 不出、15 不出、13 與 14.99 出；沒有孩子不出', async () => {
++        const { session } = await newGame(enabled);
++        addChild(session, 14);
++        await walk(session, TO_Y7_SUMMER, () => undefined); // 走到第 7 年夏
++        const at = (age: number | null): number => {
++            if (age === null) removeChild(session); else setChildAge(session, age);
++            return session.pendingSeasonStories().length;
++        };
++        assert.equals(0, at(12.99));
++        assert.equals(0, at(15));
++        assert.equals(0, at(null), '名冊沒有孩子');
++        addChild(session, 13);
++        assert.equals(1, session.pendingSeasonStories().length, '剛滿 13');
++        setChildAge(session, 14.99);
++        assert.equals(1, session.pendingSeasonStories().length, '未滿 15');
++        // 名冊年齡與年份脫鉤：第 7 年夏就算年齡不對也照名冊判
++        assert.equals(null, pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 15 }]));
++        assert.equals('audit_child_1', pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 13 }])!.id);
++    });
++
++    suite.test('同季已有沒看過的別張季劇情卡就讓位；那張看過後本卡才出', async () => {
++        const { session } = await newGame(enabled);
++        addChild(session, 14);
++        const other = { ...readJson('season-story-events') as SeasonStoryTable, enabled: true, events: [
++            { id: 'other_card', clueId: 'OTHER', year: 7, season: 2, generalIds: [] as string[], titleKey: 'ui.season_story.cl03.title', bodyKey: 'ui.season_story.cl03.body' },
++        ] };
++        session.setSeasonStoryEvents(other);
++        await walk(session, TO_Y7_SUMMER, () => undefined);
++        setChildAge(session, 14);
++        assert.equals('other_card', session.pendingSeasonStories().map((c) => c.id).join(','), '別張先出，本卡讓位');
++        inner(session)._storyMeta = { ...inner(session)._storyMeta, seen: { ...inner(session)._storyMeta.seen, [seasonStoryId('other_card')]: { at: 1, count: 1 } } };
++        assert.equals('audit_child_1', session.pendingSeasonStories().map((c) => c.id).join(','));
++    });
++
++    suite.test('看過不重播：按掉寫進既有 storyMeta，讀檔後同季不再出，過了那一季也不補', async () => {
++        const { session, storage } = await newGame(enabled);
++        addChild(session, 14);
++        await walk(session, TO_Y7_SUMMER, (s) => setChildAge(s, 14));
++        setChildAge(session, 14);
++        assert.equals('audit_child_1', session.pendingSeasonStories().map((c) => c.id).join(','));
++        await markSeen(session, storage, seasonStoryId('audit_child_1'));
++        assert.equals('', session.pendingSeasonStories().map((c) => c.id).join(','), '按掉後同季不再出');
++        await session.save();
++
++        const save = new PlayerSaveService(storage);
++        const reopened = new GameSession(5);
++        reopened.setRosterStore(new InMemoryRosterStore());
++        reopened.setSaveService(save);
++        reopened.setAutoSave(false);
++        reopened.setRandomSource(() => 0.99);
++        reopened.setGeneralTemplates(generals);
++        reopened.configureFamily(readJson('family-config'));
++        reopened.setChildAuditStory(enabled);
++        assert.isTrue(await reopened.load());
++        setChildAge(reopened, 14);
++        assert.equals('', reopened.pendingSeasonStories().map((c) => c.id).join(','), '讀檔後同季不重播');
++        await reopened.advanceSeason();
++        setChildAge(reopened, 14);
++        assert.equals('audit_child_2', reopened.pendingSeasonStories().map((c) => c.id).join(','), '讀檔後照時間往下出');
++    });
++
++    suite.test('卡面：只用翻譯鍵；沒有譯文整張不出；有譯文時 {0} 換成孩子名字', () => {
++        const card = pickChildAuditStory(enabled, 7, 2, [{ id: CHILD.id, name: '祖念', age: 14 }])!;
++        assert.equals(CHILD.id, card.generalId);
++        assert.equals('祖念', card.generalName);
++        assert.equals(null, seasonStoryCardModel(card, (_key, zh) => zh), '沒有譯文不出（不露鍵名、不放中文）');
++        const model = seasonStoryCardModel(card, (key, zh) => zh || (key.endsWith('.title') ? '標題' : '{0}說：……'))!;
++        assert.equals('標題', model.heading);
++        assert.isTrue(model.line.startsWith('祖念說'));
++        assert.equals('audit_child_6', pickChildAuditStory(enabled, 8, 3, [{ id: CHILD.id, name: '祖念', age: 14 }])!.id);
++    });
++
++    suite.test('旗標與條件的小關：關著、年季不對、名冊沒有孩子都回 null', () => {
++        const roster = [{ id: CHILD.id, name: '祖念', age: 14 }];
++        assert.equals(null, pickChildAuditStory(shipped, 7, 2, roster));
++        assert.equals(null, pickChildAuditStory(enabled, 7, 1, roster));
++        assert.equals(null, pickChildAuditStory(enabled, 7, 2, []));
++        assert.equals(null, pickChildAuditStory({ ...enabled, events: [{ ...enabled.events[0], titleKey: '' }] }, 7, 2, roster), '資料不合格整段不出');
++    });
++
++    return suite;
++}
