@@ -59,24 +59,24 @@
     },
     {
       "key": "story.first_year.zumao.line1",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "這孩子才七歲，跟著我活不成。求你，把孩子養大。",
       "screen": "story-card",
-      "maxWidth": 40,
-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
     },
     {
       "key": "story.first_year.zumao.line2",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "紅頭巾你收著。哪天孩子問起我，再拿出來。",
       "screen": "story-card",
-      "maxWidth": 40,
-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
     },
     {
       "key": "story.first_year.zumao.line3",
-      "zhTW": "劇情文字待寫",
+      "zhTW": "追兵我引開。別回頭，也別等我……天亮了，就往前走。",
       "screen": "story-card",
-      "maxWidth": 40,
-      "note": "祖茂台詞，待劇情撰寫；未給字時不顯示"
+      "maxWidth": 60,
+      "note": "祖茂台詞定稿，照原文語氣翻譯"
     }
   ]
 }
