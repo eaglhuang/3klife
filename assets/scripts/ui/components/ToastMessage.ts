@@ -356,7 +356,8 @@ export class ToastMessage extends UIPreviewBuilder {
     // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
     const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT, isAcademyMobileToastOn());
     const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
-    const { x, y } = this._belowPageHeader(root, scale)
+    // 學府手機直拿的位置由版面算好：挪到頁首下方會蓋到立繪的臉
+    const { x, y } = (isAcademyMobileToastOn() ? null : this._belowPageHeader(root, scale))
       ?? { x: o.x, y: level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y };
     const base = this._rootBasePos ?? root.position.clone();
     this._rootBasePos = new Vec3(x, y, base.z);

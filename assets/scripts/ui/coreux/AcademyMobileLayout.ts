@@ -45,7 +45,7 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
-import { COURSE_CARD_H, COURSE_CARD_LIFT, COURSE_CARD_MIN_H, courseCard } from './AcademyCourseCard';
+import { STAT_DEEP, statRow, trainCircle } from './AcademyTrainDock';
 import { statIconStem } from '../core/AcademyIconMap';
 import { splitLessonGain } from './AcademyLessonSplit';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
@@ -57,15 +57,6 @@ const TAP = 68;
 const FONT = 16;
 /** 按鈕字級（設計單位）：360x640 約 16 螢幕像素 */
 const BTN_FONT = 16;
-/** 底部學員狀態卡高（含五維上方的本次預覽列） */
-const PROFILE_H = 130;
-/** 五維格上方本次預覽列的高 */
-const PREVIEW_H = 22;
-/** 預覽的陪練加成數字色 */
-const BONUS_TINT = '#1f6fc4';
-/** 課程卡間距 */
-const CARD_GAP = 4;
-
 /** 課程場地名（語系鍵 ui.academy.mobile.place_<stat>）；場景圖對照見 AcademyMobileArt */
 export const PLACE_NAME: Readonly<Record<AcademyStatKey, string>> = { str: '練武場', lea: '校場', int: '書齋', pol: '議事堂', cha: '樂坊' };
 
@@ -152,30 +143,50 @@ function helpButton(out: UxItem[], r: UxRect): void {
 
 /**
  * 學府手機直式：一般快訊的中心比例（畫面高度比例，由上往下）。
- * 放在五張課程卡那一段的下半：立繪與人物在那裡已被卡片蓋住，快訊不蓋任何看得到的人，也不蓋頂排資訊與功能鈕。
- * 與 academyMobileScreen 同一套幾何（cardsTop），版面一改這裡會跟著動。
+ * 立繪占滿整頁，快訊停在訓練圓鈕那一排：立繪下半身在那裡已被鈕蓋住，不蓋看得到的人；上課與爆發演出時整個暫停。
  */
 export function academyMobileToastTopRatio(width: number, height: number, insets: UxInsets = { top: 0, bottom: 0, left: 0, right: 0 }): number {
     if (!(width > 0) || !(height > 0)) return ACADEMY_MOBILE_TOAST_FALLBACK_RATIO;
     const f = uxFrame(width, height, insets);
-    const { y: sy, h: sh } = f.safe;
-    const actionY = sy + sh - 6 - PROFILE_H - 16 - TAP;
-    const cardsH = courseCardHeight(sh);
-    const designY = actionY - 8 - cardsH + cardsH * TOAST_IN_CARDS;
-    return Math.min(0.9, Math.max(0.05, (designY * f.scale) / height));
+    const circleBottom = f.safe.y + f.safe.h - 4 - BAR_H - 6 - DECIDE_H - 2;
+    return Math.min(0.9, Math.max(0.05, ((circleBottom - CIRCLE_ON / 2) * f.scale) / height));
 }
-/** 無效尺寸時退回的比例（與 ToastPlacement 的學府預設相同） */
+/** 無效尺寸時退回的比例 */
 const ACADEMY_MOBILE_TOAST_FALLBACK_RATIO = 0.25;
 
-/** 快訊中心落在課程卡高度的哪裡（0＝上緣） */
-const TOAST_IN_CARDS = 0.6;
+/** 頂排高（回合卡） */
+const HEAD_ROW_H = 76;
+/** 頂排右側兩顆鈕（？、返回） */
+const TOP_BTN = 52;
+/** 課名紅帶 */
+const RIBBON_W = 236;
+const RIBBON_H = 54;
+/** 五維格高、其上本次預覽列高 */
+const STAT_H = 56;
+const PREVIEW_H = 22;
+/** 訓練圓鈕：沒選、選中、間距；扇形各顆往下沉的量 */
+const CIRCLE = 64;
+const CIRCLE_ON = 80;
+const CIRCLE_GAP = 5;
+const FAN_DROP = [0, 10, 14, 10, 0];
+/** 決定鈕、最下面功能列高 */
+const DECIDE_H = 48;
+const BAR_H = 48;
+/** 陪練直排大頭上下限 */
+const COLUMN_HEAD_MAX = 58;
+const COLUMN_HEAD_MIN = 40;
+/** 失敗率的紅 */
+const RISK = '#c0362c';
 
-/** 頂排下方課名卡的高 */
-const COURSE_HEAD_H = 76;
-
-/** 直拿課程卡高：矮畫面縮到下限，讓立繪仍露得出來 */
-function courseCardHeight(safeH: number): number {
-    return Math.max(COURSE_CARD_MIN_H, Math.min(COURSE_CARD_H, safeH - 620));
+/** 五顆訓練圓鈕扇形排開：置中、下緣對齊 bottom、中間的往下沉，選中的放大（純函式） */
+export function fanCircleRects(count: number, selected: number, center: number, bottom: number): UxRect[] {
+    const sizes = Array.from({ length: count }, (_, i) => (i === selected ? CIRCLE_ON : CIRCLE));
+    let x = center - (sizes.reduce((sum, d) => sum + d, 0) + CIRCLE_GAP * Math.max(0, count - 1)) / 2;
+    return sizes.map((d, i) => {
+        const r = rectOf(x, bottom - Math.max(...FAN_DROP) - d + (FAN_DROP[i] ?? 0), d, d);
+        x += d + CIRCLE_GAP;
+        return r;
+    });
 }
 
 export function academyMobileScreen(
@@ -213,207 +224,177 @@ export function academyMobileScreen(
         return { frame: f, items: out, fx, regions };
     }
 
-    // ── 由下往上排：狀態卡 → 功能鈕 → 課程卡 ──
-    const profileY = sy + sh - 6 - PROFILE_H;
-    const actionY = profileY - 16 - TAP;
-    const cardsH = courseCardHeight(sh);
-    const cardsTop = actionY - 8 - cardsH;
-    /** 台詞、陪練直排、結算卡以上的下界（含選中卡上浮） */
-    const circleTop = cardsTop - COURSE_CARD_LIFT;
+    // ── 由下往上排：功能列 → 決定 → 圓鈕扇形 → 五維格 ──
+    const barY = sy + sh - 4 - BAR_H;
+    const decideY = barY - 6 - DECIDE_H;
+    const circleBottom = decideY - 2;
+    const circleTop = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP);
+    const statsY = circleTop - 26 - STAT_H;
+    const previewY = statsY - PREVIEW_H;
 
-    // ── 頂排：剩餘回合、下一個目標、返回 ──
+    // ── 大立繪占滿整頁（最先畫，四周的資訊壓在它上面） ──
     const top = sy + 4;
-    /** 右上只剩說明鈕；返回（暫離）移到左下 */
-    const backX = sx + sw - PAD - TAP;
-    const turnW = 80;
-    const turnR = rectOf(sx + PAD, top + 6, turnW, TAP - 12);
-    card(out, turnR, false, { ...CARD, radius: 44 });
-    txt(out, T('rounds_left', '剩餘回合'), FONT, SKIN.dim, rectOf(turnR.x + 6, turnR.y + 8, turnW - 12, 20));
-    txt(out, String(mobile.turnsLeft), 26, SKIN.ink, rectOf(turnR.x + 6, turnR.y + 28, turnW - 12, 28));
-    out.push({ k: 'dot', color: SKIN.sky, ...rectOf(turnR.x - 8, turnR.y - 10, 22, 22) });
-    out.push(...glyph('clock', rectOf(turnR.x - 5, turnR.y - 7, 16, 16), SKIN.white));
+    out.push(studentImage(opts.art, mobile, rectOf(sx, top + HEAD_ROW_H, sw, Math.max(1, sy + sh - top - HEAD_ROW_H))));
+
+    // ── 頂排：剩餘回合、目標與精力、？、返回 ──
+    const backX = sx + sw - 6 - TOP_BTN;
+    const helpX = backX - 4 - TOP_BTN;
+    const turnR = rectOf(sx + 6, top, 66, HEAD_ROW_H - 4);
+    card(out, turnR, false, { ...CARD, radius: 24 });
+    out.push({ k: 'box', style: 'tag', paint: flat('#2f8fc0', 14), ...rectOf(turnR.x + 3, turnR.y + 3, turnR.w - 6, 22) });
+    txt(out, T('rounds_left', '剩餘回合'), 14, SKIN.white, rectOf(turnR.x + 4, turnR.y + 4, turnR.w - 8, 20));
+    txt(out, String(mobile.turnsLeft), 30, SKIN.ink, rectOf(turnR.x + 4, turnR.y + 28, turnR.w - 8, 38));
     reg('turn', turnR);
 
-    const goalX = turnR.x + turnW + 6;
-    const goalR = rectOf(goalX, top + 6, sx + sw - PAD - goalX, TAP - 12);
+    const goalR = rectOf(turnR.x + turnR.w + 4, top, helpX - 4 - turnR.x - turnR.w - 4, 48);
     const goalAll = (ex.goalLines ?? []).map((g) => g.text).join('\n');
     const goalFirst = (ex.goalLines ?? [])[0]?.text ?? '';
-    const gw = goalR.w - 16;
-    const fitAll = uxFitText(goalAll, gw, goalR.h - 8, FONT, FONT);
+    const gw = goalR.w - 12;
+    const fitAll = uxFitText(goalAll, gw, goalR.h - 6, 14, 14);
     const two = goalTwoLines(goalFirst);
-    const twoFits = !!two && uxFitText(two, gw, goalR.h - 8, FONT, FONT).fits;
-    const goalText = fitAll.fits ? goalAll : twoFits ? two : sessionClip(goalFirst, FONT, gw * 2 - FONT);
+    const twoFits = !!two && uxFitText(two, gw, goalR.h - 6, 14, 14).fits;
+    const goalText = fitAll.fits ? goalAll : twoFits ? two : sessionClip(goalFirst, 14, gw * 2 - 14);
     if (goalText) {
-        card(out, goalR, false, { ...CARD, radius: 44 });
-        const fit = uxFitText(goalText, gw, goalR.h - 8, FONT, FONT);
-        out.push({ k: 'text', text: goalText, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: goalR.x + 9, y: goalR.y + 4, w: gw, h: goalR.h - 8 });
-        out.push({ k: 'dot', color: SKIN.pink, ...rectOf(goalR.x - 5, goalR.y - 10, 22, 22) });
-        out.push(...glyph('flag', rectOf(goalR.x - 2, goalR.y - 7, 16, 16), SKIN.white));
+        card(out, goalR, false, { ...CARD, radius: 24 });
+        out.push({ k: 'text', text: goalText, size: 14, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: goalR.x + 7, y: goalR.y + 3, w: gw, h: goalR.h - 6 });
     }
     reg('goal', goalR);
-    // ── 所選課卡片（課名、失敗率、預估增加）＋說明鈕 ──
-    const cardY = top + TAP + 8;
-    const cardH = COURSE_HEAD_H;
-    const courseR = rectOf(sx + PAD, cardY, backX - 6 - sx - PAD, cardH);
-    card(out, courseR, true);
-    helpButton(out, rectOf(backX, cardY + 4, TAP, TAP));
-    reg('help', rectOf(backX, cardY + 4, TAP, TAP));
-    if (selCourse && selStat) {
-        const iconR = rectOf(courseR.x + 10, cardY + 14, 48, 48);
-        const iconFrom = out.length;
-        out.push({ k: 'dot', color: SKIN.stat[selStat], ...iconR });
-        out.push(...glyph(selStat, rectOf(iconR.x + 11, iconR.y + 11, 30, 30), SKIN.white));
-        statIcon(out, selStat, iconR);
-        /** 紅帶要墊在圖示底下：記下圖示佔了幾筆 */
-        const ribbonBefore = out.length - iconFrom;
-        // 右欄：預估增加在上、失敗率在下；左邊留給課名帶與場地
-        const gain = `+${selCourse.gain}`;
-        const failLabel = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%`;
-        const fw = Math.ceil(uxTextWidth(failLabel, FONT)) + 10;
-        const colW = Math.max(64, Math.ceil(uxTextWidth(gain, 30)) + 8, fw);
-        const colX = courseR.x + courseR.w - colW - 8;
-        const tx = iconR.x + iconR.w + 10;
-        const textW = colX - tx - 8;
-        // 課名帶（屬性色；武力即分鏡的紅帶）：課名＋學堂等級，下面一行是場地
-        const title = `${selCourse.name} ${T('lv', 'Lv{0}', mobile.facilityLevel ?? 0)}`;
-        const titleSize = fitOneLineSize(title, textW - 8, 21, FONT);
-        const ribbon = rectOf(iconR.x + iconR.w / 2, cardY + 10, tx - iconR.x - iconR.w / 2 + textW, 30);
-        out.splice(out.length - ribbonBefore, 0, { k: 'box', style: 'tag', paint: flat(SKIN.stat[selStat], 16), ...ribbon });
-        txt(out, sessionClip(title, titleSize, textW - 8), titleSize, SKIN.white, rectOf(tx, cardY + 13, textW - 8, 24), { align: 'left' });
-        txt(out, sessionClip(T(`place_${selStat}`, PLACE_NAME[selStat]), FONT, textW), FONT, SKIN.ink, rectOf(tx, cardY + 46, textW, 20), { align: 'left' });
-        const risky = selCourse.failPct >= 10;
-        const failR = rectOf(colX + colW - fw, cardY + 49, fw, 22);
-        out.push({ k: 'box', style: risky ? 'tag' : 'badge', paint: flat(risky ? SKIN.coral : SKIN.sky), ...failR });
-        txt(out, failLabel, FONT, SKIN.white, rectOf(failR.x, failR.y + 1, fw, 20));
-        reg('banner', rectOf(courseR.x, cardY, tx + textW - courseR.x, 44));
-        reg('fail', failR);
-        if (selCourse.gain > 0) {
-            const gainR = rectOf(colX, cardY + (selCourse.burst ? 24 : 12), colW, selCourse.burst ? 24 : 34);
-            txt(out, gain, selCourse.burst ? 24 : 30, SKIN.stat[selStat], gainR, { outline: SKIN.white });
-            reg('gain', gainR);
-        }
-        if (selCourse.burst) {
-            const br = rectOf(colX, cardY + 5, colW, 19);
-            out.push({ k: 'box', style: 'tag', paint: flat(SKIN.gold), ...br });
-            txt(out, T('burst', '蓄勢爆發'), FONT, SKIN.ink, rectOf(br.x, br.y + 1, br.w, 17));
-        }
-    } else {
-        const hint = T('pick_hint', '點選一堂課，再按一次開始上課');
-        const fit = uxFitText(hint, courseR.w - 24, cardH - 18, 16, FONT);
-        out.push({ k: 'text', text: hint, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: courseR.x + 12, y: cardY + 10, w: courseR.w - 24, h: cardH - 16 });
-    }
-    const headerBottom = cardY + cardH + 6;
 
-    // ── 學員大立繪：頭上是心情泡泡與想上的課，往下鋪到狀態卡（下半身被圓鈕蓋住） ──
-    const heroTop = headerBottom + 34;
-    out.push(studentImage(opts.art, mobile, rectOf(sx, heroTop, sw, Math.max(1, profileY + 30 - heroTop))));
-    const midX = sx + sw / 2;
+    const er = rectOf(goalR.x, goalR.y + goalR.h + 4, goalR.w, 20);
+    const ratio = mobile.energyMax > 0 ? Math.max(0, Math.min(1, mobile.energy / mobile.energyMax)) : 0;
+    out.push({ k: 'box', style: 'bar', paint: flat(SKIN.track), ...er });
+    if (ratio > 0) out.push({ k: 'box', style: 'barFill', paint: flat(ratio < 0.35 ? SKIN.gold : '#7fd3c0'), ...rectOf(er.x + 2, er.y + 2, Math.max(er.h - 4, (er.w - 4) * ratio), er.h - 4) });
+    txt(out, `${T('energy', '精力')} ${mobile.energy}/${mobile.energyMax}`, 14, SKIN.ink, rectOf(er.x + 4, er.y + 1, er.w - 8, 18), { outline: SKIN.white });
+    reg('energy', er);
+
+    helpButton(out, rectOf(helpX, top, TOP_BTN, TOP_BTN));
+    reg('help', rectOf(helpX, top, TOP_BTN, TOP_BTN));
+    backButton(out, T('back', '返回'), rectOf(backX, top, TOP_BTN, TOP_BTN));
+    reg('back', rectOf(backX, top, TOP_BTN, TOP_BTN));
     if (ex.mood) {
-        const d = 46;
-        const bx = midX - d / 2 - 4;
-        const by = headerBottom + 2;
-        out.push({ k: 'dot', color: SKIN.shadow, ...rectOf(bx - 1, by + 1, d + 2, d + 4) });
-        out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx, by, d, d) });
-        out.push(...glyph('tail', rectOf(bx + d / 2 - 8, by + d - 4, 16, 10), SKIN.white));
-        out.push({ k: 'dot', color: SKIN.mood[ex.mood.id] ?? SKIN.teal, ...rectOf(bx + 4, by + 4, d - 8, d - 8) });
-        out.push(...glyph(moodFace(ex.mood.id), rectOf(bx + 7, by + 7, d - 14, d - 14), SKIN.white, 0.09));
-        const label = sessionClip(ex.mood.label, FONT, 96);
-        const lw = Math.ceil(uxTextWidth(label, FONT)) + 16;
-        out.push({ k: 'box', style: 'paper', paint: CHIP, ...rectOf(bx - lw - 4, by + 11, lw, 24) });
-        txt(out, label, FONT, SKIN.ink, rectOf(bx - lw - 4, by + 13, lw, 20));
-        reg('mood', rectOf(bx - lw - 4, by, lw + 4 + d, d + 4));
+        const label = sessionClip(ex.mood.label, 14, 70);
+        const w = 34 + Math.ceil(uxTextWidth(label, 14));
+        const chip = rectOf(sx + sw - 6 - w, top + TOP_BTN + 4, w, 22);
+        out.push({ k: 'box', style: 'paper', paint: CHIP, ...chip });
+        out.push({ k: 'dot', color: SKIN.mood[ex.mood.id] ?? SKIN.teal, ...rectOf(chip.x + 3, chip.y + 1, 20, 20) });
+        out.push(...glyph(moodFace(ex.mood.id), rectOf(chip.x + 5, chip.y + 3, 16, 16), SKIN.white, 0.09));
+        txt(out, label, 14, SKIN.ink, rectOf(chip.x + 27, chip.y + 2, chip.w - 30, 18));
+        reg('mood', chip);
     }
-    // 右側陪練（人多時排兩欄）；兩欄時「想上的課」泡泡讓位，課名帶已經寫了同一件事
-    const shownMentors = mobile.mentors.filter((m) => !m.noHead);
-    const headsTop = headerBottom + 14;
-    if (selCourse && selStat && !(panelKind === 'none' && mentorColumns(shownMentors.length, circleTop - 16 - headsTop).cols > 1)) {
-        const bx = midX + 40;
-        const by = headerBottom + 16;
-        out.push({ k: 'box', style: 'paper', paint: CHIP, ...rectOf(bx, by, 62, 42) });
-        out.push(...glyph(selStat, rectOf(bx + 17, by + 7, 28, 28), SKIN.stat[selStat], 0.11));
-        statIcon(out, selStat, rectOf(bx + 15, by + 5, 32, 32));
-        out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx + 2, by + 39, 13, 13) });
-        out.push({ k: 'dot', color: SKIN.white, ...rectOf(bx - 5, by + 52, 8, 8) });
+
+    // ── 課名紅帶（屬性色）：還沒選課就先帶出第一堂 ──
+    const headStat: AcademyStatKey = selStat ?? ((ex.courses[0]?.stat ?? 'str') as AcademyStatKey);
+    const headCourse = course(headStat);
+    const ribbon = rectOf(sx + 6, top + HEAD_ROW_H + 4, RIBBON_W, RIBBON_H);
+    if (headCourse) {
+        out.push({ k: 'box', style: 'tag', paint: flat(STAT_DEEP[headStat], 16), ...ribbon });
+        const iconR = rectOf(ribbon.x + 6, ribbon.y + 8, 38, 38);
+        out.push({ k: 'dot', color: SKIN.white, ...rectOf(iconR.x - 2, iconR.y - 2, 42, 42) });
+        out.push({ k: 'dot', color: SKIN.stat[headStat], ...iconR });
+        out.push(...glyph(headStat, rectOf(iconR.x + 8, iconR.y + 8, 22, 22), SKIN.white, 0.11));
+        statIcon(out, headStat, iconR);
+        const tx = iconR.x + iconR.w + 8;
+        const tw = ribbon.x + ribbon.w - 8 - tx;
+        const title = `${headCourse.name} ${T('lv', 'Lv{0}', mobile.facilityLevel ?? 0)}`;
+        const size = fitOneLineSize(title, tw, 21, 14);
+        txt(out, sessionClip(title, size, tw), size, SKIN.white, rectOf(tx, ribbon.y + 4, tw, 26), { align: 'left' });
+        const place = `${T(`place_${headStat}`, PLACE_NAME[headStat])}　${T('preview_mentor', '教官 +{0}%', headCourse.bonusPct)}`;
+        txt(out, sessionClip(place, 14, tw), 14, SKIN.white, rectOf(tx, ribbon.y + 31, tw, 18), { align: 'left' });
     }
+    reg('banner', ribbon);
+
     // 休息結算（沒有上課前五圍）：學員臉旁彈一個開心的音符
+    const midX = sx + sw / 2;
     if (panelKind === 'confirm' && !opts.settleFrom) {
-        fx.push({ key: `pop:rest:${mobile.turnNo}`, kind: 'pop', ...rectOf(midX + 44, headerBottom + 44, 48, 48), text: '♪', size: 40, color: SKIN.teal });
+        fx.push({ key: `pop:rest:${mobile.turnNo}`, kind: 'pop', ...rectOf(midX + 44, ribbon.y + 70, 48, 48), text: '♪', size: 40, color: SKIN.teal });
     }
-    // 結算卡高度先算好：台詞泡泡與右側陪練都要讓開它
-    const sheetBottom = sy + sh - 4;
+
     const sheet = panelKind === 'confirm';
-    // 增加量已經用圖示跳字顯示，內文同一句「能力 +N」不重複（省下的行數讓字不必縮小）
-    const shownGains = mobile.stats.map((s) => `${s.name} +${s.value - (opts.settleFrom?.find((b) => b.stat === s.stat)?.value ?? s.value)}`);
-    const plan = sheet && panel ? thinSheetPlan(panel.body, shownGains, settledGains(mobile, opts.settleFrom).length, sw - PAD * 2, sheetBottom - headerBottom - 180) : null;
-    const sheetTop = plan ? sheetBottom - plan.h : 0;
-    if (view.dialogue) {
-        const bw = Math.min(150, Math.round(sw * 0.38));
-        const fit = uxFitText(view.dialogue, bw - 20, 84, FONT, FONT);
-        const bh = Math.min(fit.height, 84) + 18;
-        // 靠臉左邊，但不壓到課程圓鈕
-        const by = Math.max(headerBottom + 56, Math.min(sy + sh * 0.36, (sheet ? sheetTop - 8 : circleTop - 50) - bh));
-        out.push({ k: 'box', style: 'paper', paint: { ...CARD, radius: 36 }, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
+    const shownMentors = mobile.mentors.filter((m) => !m.noHead);
+    if (view.dialogue && !sheet) {
+        const bw = 148;
+        const fit = uxFitText(view.dialogue, bw - 20, 84, 14, 14);
+        const bh = Math.min(fit.height, 84) + 16;
+        const by = Math.max(ribbon.y + ribbon.h + 8, Math.min(sy + sh * 0.36, previewY - 8 - bh));
+        out.push({ k: 'box', style: 'paper', paint: { ...CARD, radius: 28 }, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
         out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6, w: bw - 20, h: bh - 12 });
         reg('bubble', rectOf(sx + PAD, by, bw, bh));
     }
+    // 右側一直排教官大頭（分鏡格 1）；結算時不擺在主角旁
+    if (!sheet) columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 10, top + TOP_BTN + 34, previewY - 4, T('full', '滿'));
 
-    // 右側直排陪練 Q 頭：全部會來的陪練
-    columnHeads(out, fx, regions, opts.art, shownMentors, sx + sw - 12, headsTop, sheet ? sheetTop - 6 : circleTop - 16, T('full', '滿'), sheet);
+    // ── 五維＋學識點（選中課那格上方寫本次預覽）──
+    const statR = rectOf(sx + 6, statsY, sw - 12, STAT_H);
+    statRow(out, regions, mobile, panel ? undefined : selCourse, statR, T);
+    if (!selCourse && !sheet) {
+        const hint = T('pick_hint', '點選一堂課，再按一次開始上課');
+        const w = Math.min(statR.w, Math.ceil(uxTextWidth(hint, 14)) + 16);
+        const hr = rectOf(midX - w / 2, previewY, w, 20);
+        out.push({ k: 'box', style: 'paper', paint: CHIP, ...hr });
+        txt(out, sessionClip(hint, 14, w - 10), 14, SKIN.ink, rectOf(hr.x + 5, hr.y + 1, w - 10, 18));
+    }
 
-    // 學員狀態卡：頭像名字、學識點、精力、五圍
-    profileCard(out, regions, opts.art, mobile, selStat, panel ? undefined : selCourse, rectOf(sx + PAD, profileY, sw - PAD * 2, PROFILE_H), T);
-
-    // 確認結算的矮卡會蓋住課程卡與功能鈕：這些不畫也不收點擊（卡片關掉後才回來）
-    // 五張課程卡
-    const cards = sheet ? [] : ex.courses;
-    const cardW = (sw - 16 - CARD_GAP * 4) / Math.max(5, cards.length);
-    cards.forEach((c, i) => {
-        const stat = (c.stat ?? 'str') as AcademyStatKey;
-        const mc = course(stat);
-        const r = rectOf(sx + 8 + i * (cardW + CARD_GAP), cardsTop, cardW, cardsH);
-        courseCard(out, fx, {
-            index: i, name: mc?.name ?? c.label, stat, rect: r, selected: c.selected, enabled: c.enabled, action: c.action,
-            value: mobile.stats.find((s) => s.stat === stat)?.value ?? 0, course: mc, buttonName: `MobileCourse${i}`, T,
-            level: mobile.facilityLevel ?? 0,
-        });
-        reg(`course${i}`, r);
-    });
-
-    // 功能鈕：暫離（左下）、選單、商店、休息、修習（右下）
-    const shopOn = ex.shopEntry.visible;
     if (!sheet) {
-        glossButton(out, { k: 'button', name: 'MobileBack', action: 'leave', style: 'row', paint: BUTTON.blue, label: T('wide_leave', '暫離'), size: 18, x: sx + PAD, y: actionY, w: TAP, h: TAP });
-        reg('back', rectOf(sx + PAD, actionY, TAP, TAP));
-        glossButton(out, { k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', paint: BUTTON.white, label: T('menu', '選單'), size: 18, x: sx + PAD + TAP + 6, y: actionY, w: TAP, h: TAP });
-        reg('menu', rectOf(sx + PAD + TAP + 6, actionY, TAP, TAP));
-        let bx = sx + PAD + (TAP + 6) * 2;
-        if (shopOn) {
-            glossButton(out, { k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BUTTON.blue, label: T('shop', '商店'), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: actionY, w: TAP, h: TAP });
-            reg('shop', rectOf(bx, actionY, TAP, TAP));
-            bx += TAP + 6;
+        // ── 五顆訓練圓鈕扇形排開 ──
+        const at = ex.courses.findIndex((c) => c.selected);
+        const circles = fanCircleRects(ex.courses.length, at, midX, circleBottom);
+        ex.courses.forEach((c, i) => {
+            const mc = course(c.stat ?? 'str');
+            const r = circles[i];
+            trainCircle(out, fx, i, c, mc, r, mobile.facilityLevel ?? 0, T, `MobileCourse${i}`, i === at);
+            reg(`course${i}`, r);
+            const fail = mc?.failPct ?? 0;
+            if (i !== at && fail > 0 && !mc?.blocked) {
+                const tag = rectOf(r.x + 8, r.y - 22, r.w - 16, 20);
+                out.push({ k: 'box', style: 'tag', paint: flat(RISK, 10), ...tag });
+                txt(out, `${fail}%`, 14, SKIN.white, rectOf(tag.x + 1, tag.y + 1, tag.w - 2, 18));
+            }
+        });
+        const on = at >= 0 ? circles[at] : undefined;
+        if (on && selCourse) {
+            const keep = (w: number): number => Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2));
+            const label = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%`;
+            const w = Math.ceil(uxTextWidth(label, 14)) + 14;
+            const tag = rectOf(keep(w), on.y - 22, w, 22);
+            out.push({ k: 'box', style: 'tag', paint: flat(selCourse.failPct >= 10 ? RISK : '#2f8fc0', 11), ...tag });
+            txt(out, label, 14, SKIN.white, rectOf(tag.x + 4, tag.y + 2, tag.w - 8, 18));
+            reg('fail', tag);
+            if (selCourse.burst) {
+                const text = T('burst', '蓄勢爆發');
+                const bw = Math.ceil(uxTextWidth(text, 14)) + 14;
+                const br = rectOf(keep(bw) + (keep(w) < midX ? w + 4 : -w - 4), tag.y + 1, bw, 20);
+                out.push({ k: 'box', style: 'tag', paint: flat(SKIN.gold, 10), ...br });
+                txt(out, text, 14, SKIN.ink, rectOf(br.x + 4, br.y + 1, br.w - 8, 18));
+                reg('burst', br);
+            }
         }
-        const restW = Math.min(104, Math.max(64, (sx + sw - PAD - bx) * 0.42));
-        glossButton(out, { k: 'button', name: 'MobileRest', action: 'rest', style: 'row', paint: BUTTON.gold, label: view.rest.label, size: 20, disabled: !view.rest.enabled, x: bx, y: actionY, w: restW, h: TAP });
-        reg('rest', rectOf(bx, actionY, restW, TAP));
-        bx += restW + 6;
-        const dr = rectOf(bx, actionY, sx + sw - PAD - bx, TAP);
-        if (selCourse && selected) {
-            glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: view.train.label, size: 22, disabled: !view.train.enabled || !!selCourse.blocked, ...dr });
-            reg('decide', dr);
-        } else {
-            // 還沒選課：留一個淡色空位，選了課「決定」就出現在這裡
-            out.push({ k: 'box', style: 'paper', paint: { fill: SKIN.gloss, edge: SKIN.white, line: 6, radius: PILL }, ...dr });
-            out.push(...glyph('check', rectOf(dr.x + dr.w / 2 - 14, dr.y + dr.h / 2 - 14, 28, 28), SKIN.white, 0.14));
-        }
+
+        // 決定（左下）
+        const dr = rectOf(sx + 8, decideY, 132, DECIDE_H);
+        glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('decide', '決定'), size: 22, disabled: !selected || !view.train.enabled || !!selCourse?.blocked, ...dr });
+        reg('decide', dr);
+
+        // 最下面功能列：選單、商店、休息
+        let bx = sx + 6;
+        const add = (name: string, id: string, action: string, label: string, w: number, paint: UxButton['paint'], disabled: boolean, why = ''): void => {
+            const r = rectOf(bx, barY, w, BAR_H);
+            out.push({ k: 'button', name, action, style: 'row', paint, offPaint: BUTTON.off, label, size: 18, ...(why ? { sub: why, subSize: 14 } : {}), disabled, ...r });
+            reg(id, r);
+            bx += w + 6;
+        };
+        add('MobileMenu', 'menu', 'menu', T('menu', '選單'), 80, BUTTON.white, false);
+        if (ex.shopEntry.visible) add('MobileShop', 'shop', 'shop', T('shop', '商店'), 80, BUTTON.white, !ex.shopEntry.enabled);
+        const [restLabel, restWhy] = view.rest.label.split('\n');
+        add('MobileRest', 'rest', 'rest', restLabel, sx + sw - 6 - bx, BUTTON.gold, !view.rest.enabled, restWhy);
     }
 
     // 疊層（確認結算矮卡、選單）開著：底下的按鈕、點圖、區域全部拿掉，只留疊層自己的可點項
     if (panelKind === 'confirm' && panel) {
         stripUnderlying(out, regions);
-        thinSheet(out, fx, regions, panel, mobile, plan!, sheetTop, sx, sw, opts);
+        settleStrip(out, fx, regions, panel, mobile, rectOf(0, 0, f.w, f.h), sx + PAD, sw - PAD * 2, sy + sh - 4, opts);
     } else if (opts.menuOpen) {
         stripUnderlying(out, regions);
-        menuSheet(out, regions, ex, f, sy + sh - 4, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
+        menuSheet(out, regions, ex, f, barY, sx, sw, T('menu', '選單'), T('menu_close', '關閉'));
     }
     return { frame: f, items: out, fx, regions };
 }
@@ -447,101 +428,11 @@ function studentPlate(art: MobileArt, mobile: AcademyMobileData, r: UxRect): UxI
     return paths.length > 0 ? [{ k: 'image', ...imageOf(paths), bright: 1, fit: 'contain', ...r }] : [];
 }
 
-/** 底部學員狀態卡：圓頭像＋名字、學識點、精力條，下排五圍（圓圖示、等第、數值／上限、能力條） */
-function profileCard(out: UxItem[], regions: MobileRegion[], art: MobileArt, mobile: AcademyMobileData, selStat: AcademyStatKey | null, preview: MobileCourse | undefined, r: UxRect, T: (key: string, fallback: string) => string): void {
-    card(out, r, true);
-    const av = rectOf(r.x + 6, r.y - 12, 56, 56);
-    out.push({ k: 'dot', color: SKIN.teal, ...av });
-    out.push({ k: 'dot', color: SKIN.mint, ...rectOf(av.x + 3, av.y + 3, av.w - 6, av.h - 6) });
-    const plate = studentPlate(art, mobile, rectOf(av.x + 8, av.y + 8, av.w - 16, av.h - 16));
-    if (plate.length > 0) out.push(...plate);
-    else txt(out, Array.from(mobile.studentName)[0] ?? '', 24, SKIN.tealDeep, av);
-    const nameX = av.x + av.w + 8;
-    const nameW = Math.min(76, Math.ceil(uxTextWidth(mobile.studentName, 19)) + 4);
-    txt(out, mobile.studentName, 19, SKIN.ink, rectOf(nameX, r.y + 11, nameW, 24), { align: 'left' });
-
-    const knowLabel = T('knowledge', '學識點');
-    const know = String(mobile.knowledge);
-    const labelW = Math.ceil(uxTextWidth(knowLabel, FONT)) + 2;
-    const numW = Math.ceil(uxTextWidth(know, FONT)) + 4;
-    const kr = rectOf(nameX + nameW + 6, r.y + 12, labelW + numW + 16, 22);
-    out.push({ k: 'box', style: 'badge', paint: flat(SKIN.goldPale), ...kr });
-    txt(out, knowLabel, FONT, SKIN.goldDeep, rectOf(kr.x + 6, kr.y + 1, labelW, kr.h - 2));
-    txt(out, know, FONT, SKIN.goldDeep, rectOf(kr.x + 8 + labelW, kr.y + 1, numW, kr.h - 2));
-    regions.push({ name: 'knowledge', rect: kr });
-
-    const er = rectOf(kr.x + kr.w + 6, r.y + 12, r.x + r.w - 10 - (kr.x + kr.w + 6), 22);
-    const ratio = mobile.energyMax > 0 ? Math.max(0, Math.min(1, mobile.energy / mobile.energyMax)) : 0;
-    out.push({ k: 'box', style: 'bar', paint: flat(SKIN.track), ...er });
-    if (ratio > 0) out.push({ k: 'box', style: 'barFill', paint: flat(ratio < 0.35 ? SKIN.gold : SKIN.teal), ...rectOf(er.x + 2, er.y + 2, Math.max(er.h - 4, (er.w - 4) * ratio), er.h - 4) });
-    txt(out, `${T('energy', '精力')} ${mobile.energy}/${mobile.energyMax}`, FONT, SKIN.ink, rectOf(er.x + 4, er.y + 1, er.w - 8, er.h - 2), { outline: SKIN.white });
-    regions.push({ name: 'energy', rect: er });
-
-    const cw = (r.w - 8) / Math.max(1, mobile.stats.length);
-    mobile.stats.forEach((s, i) => {
-        const full = rectOf(r.x + 4 + i * cw, r.y + 44, cw, 58 + PREVIEW_H);
-        const cell = rectOf(full.x, full.y + PREVIEW_H, cw, 58);
-        if (s.stat === selStat) out.push({ k: 'box', style: 'rowOn', paint: flat(SKIN.statPale[s.stat], 28), ...rectOf(full.x + 1, full.y, full.w - 2, full.h) });
-        if (preview && preview.stat === s.stat && preview.gain > 0) previewRow(out, preview, rectOf(full.x + 2, full.y, full.w - 4, PREVIEW_H));
-        // 第一列：屬性圖示＋名稱＋評級字（評級字保留，色用屬性色）；寬度不夠時名稱先縮
-        const iconD = 20;
-        const gradeW = s.grade ? Math.ceil(uxTextWidth(s.grade, FONT)) + 2 : 0;
-        const gap = gradeW ? 2 : 0;
-        const nw = Math.max(0, Math.min(Math.ceil(uxTextWidth(s.name, FONT)), cw - iconD - 3 - gap - gradeW - 2));
-        const rowW = iconD + 3 + nw + gap + gradeW;
-        const hx = cell.x + (cw - rowW) / 2;
-        const iconR = rectOf(hx, cell.y + 2, iconD, iconD);
-        out.push({ k: 'dot', color: SKIN.stat[s.stat], ...iconR });
-        statIcon(out, s.stat, iconR);
-        txt(out, s.name, FONT, SKIN.ink, rectOf(hx + iconD + 3, cell.y + 2, nw + 2, 20), { align: 'left' });
-        if (gradeW) txt(out, s.grade, FONT, SKIN.stat[s.stat], rectOf(hx + iconD + 3 + nw + gap, cell.y + 2, gradeW, 20), { align: 'left' });
-        const value = mobile.statCap > 0 ? `${s.value}/${mobile.statCap}` : String(s.value);
-        txt(out, value, FONT, SKIN.stat[s.stat], rectOf(cell.x + 2, cell.y + 23, cw - 4, 22));
-        const bar = rectOf(cell.x + 6, cell.y + 47, cw - 12, 7);
-        out.push({ k: 'box', style: 'bar', paint: flat(SKIN.track), ...bar });
-        const pct = mobile.statCap > 0 ? Math.max(0, Math.min(1, s.value / mobile.statCap)) : 0;
-        if (pct > 0) out.push({ k: 'box', style: 'barFill', paint: flat(SKIN.stat[s.stat]), ...rectOf(bar.x, bar.y, Math.max(bar.h, bar.w * pct), bar.h) });
-        regions.push({ name: `stat${i}`, rect: full });
-    });
-}
-
-/** 五維格上方的本次預覽：大字是總增加量，藍字是其中陪練帶來的 */
-function previewRow(out: UxItem[], course: MobileCourse, r: UxRect): void {
-    const { total, bonus } = coursePreview(course);
-    const main = `+${total}`;
-    const extra = bonus > 0 ? `+${bonus}` : '';
-    let size = 22;
-    const widthOf = (): number => Math.ceil(uxTextWidth(main, size)) + (extra ? Math.ceil(uxTextWidth(extra, FONT)) + 4 : 0);
-    while (size > FONT && widthOf() > r.w) size--;
-    let x = r.x + Math.max(0, (r.w - widthOf()) / 2);
-    const mw = Math.ceil(uxTextWidth(main, size));
-    txt(out, main, size, SKIN.stat[course.stat], rectOf(x, r.y, mw, r.h), { align: 'left', outline: SKIN.white });
-    x += mw + 4;
-    if (extra) txt(out, extra, FONT, BONUS_TINT, rectOf(x, r.y + 2, Math.ceil(uxTextWidth(extra, FONT)), r.h - 2), { align: 'left', outline: SKIN.white });
-}
-
-/** 陪練大頭的尺寸上下限、頭像下方好感條高、彩圈外擴、欄距 */
-const HEAD_MAX = 72;
-const HEAD_MIN = 34;
-const HEAD_GOOD = 60;
+/** 頭像下方好感條高、彩圈外擴 */
 const GAUGE_H = 18;
 const RING = 5;
-const COL_GAP = 12;
 /** 彩圈的顏色（順時針一圈） */
 const RING_COLORS = ['#ff5a5f', '#ffb020', '#3cc47c', '#2c9fdc', '#8b6bd8', '#f2799c'];
-
-/** 右側陪練排幾欄、頭像多大：一欄放得下夠大的頭就一欄，否則兩欄換大頭 */
-export function mentorColumns(count: number, avail: number): { cols: number; head: number; rows: number } {
-    const fit = (cols: number): { cols: number; head: number; rows: number } => {
-        const rows = Math.max(1, Math.ceil(count / cols));
-        const head = Math.max(HEAD_MIN, Math.min(HEAD_MAX, Math.floor(avail / rows) - GAUGE_H - RING * 2));
-        return { cols, head, rows };
-    };
-    const one = fit(1);
-    if (count <= 1 || one.head >= HEAD_GOOD) return one;
-    const two = fit(2);
-    return two.head > one.head ? two : one;
-}
 
 /** 彩圈：六段不同顏色的弧 */
 function rainbowRing(out: UxItem[], r: UxRect): void {
@@ -588,36 +479,22 @@ export function mentorBadge(
     }
 }
 
-/** 右側陪練大頭：蓄勢中的套彩圈，下方好感條（滿了寫「滿」）與專長章；放不下的標「+N」 */
+/** 右側陪練大頭一直排：蓄勢中的套彩圈，下方好感條（滿了寫「滿」）與專長章；放不下的標「+N」 */
 function columnHeads(
     out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], art: MobileArt, mentors: readonly MobileMentor[],
     rightX: number, top: number, bottom: number, fullText: string,
-    /** 結算卡開著：只留頭像（不畫好感條與彩圈），蓄勢的人也畫靜態頭像 */
-    compact: boolean,
 ): void {
     if (mentors.length === 0) return;
     const avail = Math.max(0, bottom - top);
-    const { cols, head } = mentorColumns(mentors.length, avail);
-    const slot = compact ? head + 8 : head + RING * 2 + GAUGE_H;
-    let rows = Math.min(Math.ceil(mentors.length / cols), Math.floor(avail / slot));
-    let moreH = 0;
-    if (rows * cols < mentors.length) { rows = Math.max(0, Math.min(rows, Math.floor((avail - 20) / slot))); moreH = 20; }
-    const n = Math.min(mentors.length, rows * cols);
-    const step = head + COL_GAP;
-    for (let i = 0; i < n; i++) {
-        const m = mentors[i];
-        // 右欄先放（蓄勢的人排最前面）
-        const x = rightX - head - (i % cols) * step;
-        const y = top + RING + Math.floor(i / cols) * slot;
-        mentorBadge(out, fx, art, m, rectOf(x, y, head, head), `col:${i}:${m.id}`, fullText, compact);
-    }
-    const used = rows * slot;
-    const usedCols = Math.min(cols, n);
-    const left = rightX - head - (usedCols - 1) * step;
-    if (n > 0) regions.push({ name: 'heads', rect: rectOf(left - RING, top, rightX - left + RING, used + moreH) });
-    if (moreH > 0 && n < mentors.length) {
-        txt(out, `+${mentors.length - n}`, FONT, SKIN.ink, rectOf(rightX - head, top + used, head, moreH), { outline: SKIN.white });
-    }
+    const head = Math.max(COLUMN_HEAD_MIN, Math.min(COLUMN_HEAD_MAX, Math.floor(avail / mentors.length) - GAUGE_H - RING));
+    const slot = head + GAUGE_H + RING;
+    let n = Math.min(mentors.length, Math.floor(avail / slot));
+    if (n < mentors.length) n = Math.max(0, Math.min(n, Math.floor((avail - 20) / slot)));
+    const x = rightX - head;
+    for (let i = 0; i < n; i++) mentorBadge(out, fx, art, mentors[i], rectOf(x, top + RING + i * slot, head, head), `col:${i}:${mentors[i].id}`, fullText, false);
+    const moreH = n < mentors.length ? 20 : 0;
+    if (n > 0) regions.push({ name: 'heads', rect: rectOf(x - RING, top, head + RING, n * slot + moreH) });
+    if (moreH > 0) txt(out, `+${mentors.length - n}`, FONT, SKIN.ink, rectOf(x, top + n * slot, head, moreH), { outline: SKIN.white });
 }
 
 // ── 面板：確認結算（矮卡）、事件／祈禱／打斷（大卡，上方是半身立繪） ──
@@ -670,75 +547,6 @@ function eventScreen(out: UxItem[], regions: MobileRegion[], f: UxFrame, mobile:
     regions.push({ name: 'panel', rect: rectOf(dx, dialogY, dw, btnTop + btnsH - dialogY) });
 }
 
-/** 結算卡的字級與各列高（設計單位；360x640 換算後字仍有 16 螢幕像素） */
-const SHEET_FONT = 18;
-const SHEET_RIBBON = 40;
-const SHEET_STATS = 100;
-
-interface SheetPlan { title: string; body: string; bodyH: number; h: number }
-
-/** 內文第一行當卡片標題；卡高跟著內容長，最高到 maxH（再長才縮字） */
-export function sheetPlan(text: string, shown: readonly string[], w: number, maxH: number): SheetPlan {
-    const lines = text.split('\n').filter((line) => shown.indexOf(line.trim()) < 0);
-    const title = lines.length > 1 ? lines[0] : '';
-    // 短行兩兩併在同一列（矮機型才放得下 16 像素的字）
-    const rows: string[] = [];
-    for (const line of lines.slice(title ? 1 : 0)) {
-        const joined = rows.length > 0 ? `${rows[rows.length - 1]}　${line}` : '';
-        if (joined && uxTextWidth(joined, SHEET_FONT) <= w - 32) rows[rows.length - 1] = joined;
-        else rows.push(line);
-    }
-    const body = rows.join('\n');
-    const fixed = 10 + SHEET_RIBBON + 6 + SHEET_STATS + 6 + 8 + TAP + 12;
-    const want = Math.ceil(uxFitText(body, w - 24, 400, SHEET_FONT, SHEET_FONT).height) + 6;
-    const bodyH = Math.max(SHEET_FONT * 2, Math.min(want, maxH - fixed));
-    return { title, body, bodyH, h: fixed + bodyH };
-}
-
-/** 結算卡：名字配頭像＋回合標題、五屬性圖示（增加的跳數字）、其餘紀錄、全寬按鈕 */
-export function confirmSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, plan: SheetPlan, top: number, sx: number, sw: number, opts: AcademyMobileOptions, paint: UxButton['paint'] = BUTTON.green): void {
-    const pad = 12;
-    const x = sx + PAD;
-    const w = sw - PAD * 2;
-    const h = plan.h;
-    card(out, rectOf(x, top, w, h), true, { ...CARD, fill: SKIN.white });
-    out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h, action: 'noop' });
-    const ry = top + 10;
-    const nameW = Math.ceil(uxTextWidth(mobile.studentName, SHEET_FONT)) + 8;
-    const rw = Math.min(w - 20, nameW + SHEET_RIBBON + 20);
-    out.push({ k: 'box', style: 'tag', paint: flat(SKIN.mint), x: x + 10, y: ry, w: rw, h: SHEET_RIBBON });
-    out.push(...studentPlate(opts.art, mobile, rectOf(x + 16, ry + 2, SHEET_RIBBON - 4, SHEET_RIBBON - 4)));
-    txt(out, mobile.studentName, SHEET_FONT, SKIN.tealDeep, rectOf(x + SHEET_RIBBON + 18, ry + 8, nameW, 24), { align: 'left' });
-    const titleX = x + 10 + rw + 8;
-    txt(out, sessionClip(plan.title, SHEET_FONT, x + w - pad - titleX), SHEET_FONT, SKIN.ink, rectOf(titleX, ry + 8, x + w - pad - titleX, 24), { align: 'right' });
-    const statsY = ry + SHEET_RIBBON + 6;
-    const cw = (w - 12) / Math.max(1, mobile.stats.length);
-    mobile.stats.forEach((s, i) => {
-        const cx = x + 6 + i * cw;
-        const mid = cx + cw / 2;
-        const before = opts.settleFrom?.find((b) => b.stat === s.stat)?.value;
-        const gain = before === undefined ? 0 : s.value - before;
-        if (gain > 0) out.push({ k: 'box', style: 'rowOn', paint: flat(SKIN.statPale[s.stat], 28), ...rectOf(cx + 2, statsY, cw - 4, SHEET_STATS) });
-        const iconR = rectOf(mid - 20, statsY + 4, 40, 40);
-        out.push({ k: 'dot', color: SKIN.stat[s.stat], ...iconR });
-        out.push(...glyph(s.stat, rectOf(mid - 12, statsY + 12, 24, 24), SKIN.white, 0.11));
-        statIcon(out, s.stat, iconR);
-        txt(out, s.name, SHEET_FONT, SKIN.ink, rectOf(cx, statsY + 44, cw, 22));
-        txt(out, String(s.value), SHEET_FONT, SKIN.stat[s.stat], rectOf(cx, statsY + 64, cw, gain > 0 ? 18 : 24));
-        if (gain > 0) fx.push({ key: `pop:${s.stat}:${mobile.turnNo}:${gain}`, kind: 'pop', ...rectOf(cx, statsY + 79, cw, 22), text: `+${gain}`, size: 24, color: SKIN.stat[s.stat] });
-    });
-    const bodyY = statsY + SHEET_STATS + 6;
-    const fit = uxFitText(plan.body, w - pad * 2, plan.bodyH, SHEET_FONT, FONT);
-    out.push({ k: 'text', text: plan.body, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y: bodyY, w: w - pad * 2, h: plan.bodyH });
-    const btn = panel.buttons[0];
-    if (btn) {
-        const br = rectOf(x + pad, top + h - 12 - TAP, w - pad * 2, TAP);
-        glossButton(out, { k: 'button', name: 'MobilePanel0', action: btn.action, style: 'gold', paint, mark: 'check', label: sessionClip(btn.label, 22, br.w - 60), size: 22, disabled: !btn.enabled, ...br });
-        regions.push({ name: 'panelBtn0', rect: br });
-    }
-    regions.push({ name: 'panel', rect: rectOf(x, top, w, h) });
-}
-
 /** 這次結算有增加的能力 */
 export function settledGains(mobile: AcademyMobileData, from: readonly { stat: AcademyStatKey; value: number }[] | undefined): { stat: AcademyStatKey; name: string; value: number; gain: number }[] {
     return mobile.stats
@@ -746,63 +554,64 @@ export function settledGains(mobile: AcademyMobileData, from: readonly { stat: A
         .filter((s) => s.gain > 0);
 }
 
-/** 直拿結算細條：標題一行＋每項增加一條＋內文＋下一步 */
-const THIN_ROW = 40;
-const THIN_HEAD = 28;
+/** 結算細條的字級（大字／小字） */
+const STRIP_FONT = 18;
+const STRIP_NOTE = 14;
+const BONUS_TINT = '#1f6fc4';
 
-export function thinSheetPlan(text: string, shown: readonly string[], gainRows: number, w: number, maxH: number): SheetPlan {
-    const base = sheetPlan(text, shown, w, Number.MAX_SAFE_INTEGER);
-    const fixed = 10 + THIN_HEAD + gainRows * THIN_ROW + 4 + 6 + TAP + 10;
-    const want = base.body ? Math.ceil(uxFitText(base.body, w - 24, 400, SHEET_FONT, SHEET_FONT).height) + 4 : 0;
-    const bodyH = Math.max(0, Math.min(want, maxH - fixed));
-    return { title: base.title, body: base.body, bodyH, h: fixed + bodyH };
-}
-
-/** 分鏡的結算細條：「武力 +12（友情加成 +4）」加一條能力條，下面是其餘紀錄與下一步 */
-function thinSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, plan: SheetPlan, top: number, sx: number, sw: number, opts: AcademyMobileOptions): void {
+/**
+ * 分鏡格 3：下方一條細條「武力 +12（友情加成 +4）」＋能力條＋其餘紀錄；不用大卡、不用按鈕，點任何地方就繼續。
+ * bottom 是細條下緣；full 是整個畫面（擋點擊兼「繼續」）。
+ */
+export function settleStrip(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, full: UxRect, x: number, w: number, bottom: number, opts: AcademyMobileOptions): void {
     const pad = 12;
-    const x = sx + PAD;
-    const w = sw - PAD * 2;
-    card(out, rectOf(x, top, w, plan.h), true, { ...CARD, fill: SKIN.white });
-    out.push({ k: 'image', path: '', bright: 1, x, y: top, w, h: plan.h, action: 'noop' });
-    let y = top + 10;
-    const plateW = THIN_HEAD;
-    out.push(...studentPlate(opts.art, mobile, rectOf(x + pad, y, plateW, plateW)));
-    const nameW = Math.min(120, Math.ceil(uxTextWidth(mobile.studentName, SHEET_FONT)) + 4);
-    txt(out, mobile.studentName, SHEET_FONT, SKIN.tealDeep, rectOf(x + pad + plateW + 6, y + 2, nameW, 24), { align: 'left' });
-    const titleX = x + pad + plateW + 6 + nameW + 8;
-    txt(out, sessionClip(plan.title, SHEET_FONT, x + w - pad - titleX), SHEET_FONT, SKIN.ink, rectOf(titleX, y + 2, x + w - pad - titleX, 24), { align: 'right' });
-    y += THIN_HEAD;
-    settledGains(mobile, opts.settleFrom).forEach((s, i) => {
-        const nw = Math.ceil(uxTextWidth(s.name, SHEET_FONT)) + 4;
-        txt(out, s.name, SHEET_FONT, SKIN.ink, rectOf(x + pad, y + 2, nw, 22), { align: 'left' });
-        const num = `+${s.gain}`;
+    const gains = settledGains(mobile, opts.settleFrom);
+    const [main, ...rest] = gains;
+    const shown = mobile.stats.map((s) => `${s.name} +${s.value - (opts.settleFrom?.find((b) => b.stat === s.stat)?.value ?? s.value)}`);
+    const lines = panel.body.split('\n').map((line) => line.trim()).filter((line) => line && shown.indexOf(line) < 0);
+    const title = lines.length > 1 ? lines[0] : '';
+    const note = [...rest.map((s) => `${s.name} +${s.gain}`), ...lines.slice(title ? 1 : 0)].join('　');
+    const inner = w - pad * 2;
+    const noteH = note ? Math.min(Math.ceil(uxFitText(note, inner, 400, STRIP_NOTE, STRIP_NOTE).height) + 4, 84) : 0;
+    const h = 8 + 26 + (main ? 14 : 0) + noteH + 20 + 6;
+    const r = rectOf(x, bottom - h, w, h);
+    out.push({ k: 'image', path: '', bright: 1, ...full, action: panel.buttons[0]?.enabled ? panel.buttons[0].action : 'noop' });
+    card(out, r, true, { ...CARD, fill: SKIN.white });
+    let y = r.y + 8;
+    let tx = x + pad;
+    if (main) {
+        const nw = Math.ceil(uxTextWidth(main.name, STRIP_FONT)) + 4;
+        txt(out, main.name, STRIP_FONT, SKIN.ink, rectOf(tx, y + 1, nw, 24), { align: 'left' });
+        tx += nw + 4;
+        const num = `+${main.gain}`;
         const pw = Math.ceil(uxTextWidth(num, 22)) + 8;
-        fx.push({ key: `pop:${s.stat}:${mobile.turnNo}:${s.gain}`, kind: 'pop', ...rectOf(x + pad + nw + 4, y + 2, pw, 22), text: num, size: 22, color: SKIN.stat[s.stat] });
-        const bonus = i === 0 ? opts.settleBonus ?? 0 : 0;
-        const bx = x + pad + nw + 4 + pw + 6;
-        if (bonus > 0 && bonus <= s.gain) {
+        fx.push({ key: `pop:${main.stat}:${mobile.turnNo}:${main.gain}`, kind: 'pop', ...rectOf(tx, y, pw, 26), text: num, size: 22, color: SKIN.stat[main.stat] });
+        tx += pw + 4;
+        const bonus = opts.settleBonus ?? 0;
+        if (bonus > 0 && bonus <= main.gain) {
             const label = sessionText(opts.lookup, 'ui.academy.mobile.settle_bonus', '（友情加成 +{0}）', bonus);
-            txt(out, sessionClip(label, SHEET_FONT, x + w - pad - bx), SHEET_FONT, BONUS_TINT, rectOf(bx, y + 2, x + w - pad - bx, 24), { align: 'left' });
+            const lw = Math.min(x + w - pad - tx, Math.ceil(uxTextWidth(label, STRIP_NOTE)) + 4);
+            txt(out, sessionClip(label, STRIP_NOTE, lw), STRIP_NOTE, BONUS_TINT, rectOf(tx, y + 2, lw, 22), { align: 'left' });
+            tx += lw + 4;
         }
-        const bar = rectOf(x + pad, y + 28, w - pad * 2, 8);
+    }
+    const titleW = x + w - pad - tx;
+    if (title && titleW > 40) txt(out, sessionClip(title, STRIP_NOTE, titleW), STRIP_NOTE, SKIN.dim, rectOf(tx, y + 2, titleW, 22), { align: 'right' });
+    y += 26;
+    if (main) {
+        const bar = rectOf(x + pad, y + 2, inner, 8);
         out.push({ k: 'box', style: 'bar', paint: flat(SKIN.track), ...bar });
-        const pct = mobile.statCap > 0 ? Math.max(0, Math.min(1, s.value / mobile.statCap)) : 0;
-        if (pct > 0) out.push({ k: 'box', style: 'barFill', paint: flat(SKIN.stat[s.stat]), ...rectOf(bar.x, bar.y, Math.max(bar.h, bar.w * pct), bar.h) });
-        y += THIN_ROW;
-    });
-    y += 4;
-    if (plan.body && plan.bodyH > 0) {
-        const fit = uxFitText(plan.body, w - pad * 2, plan.bodyH, SHEET_FONT, FONT);
-        out.push({ k: 'text', text: plan.body, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: w - pad * 2, h: plan.bodyH });
+        const pct = mobile.statCap > 0 ? Math.max(0, Math.min(1, main.value / mobile.statCap)) : 0;
+        if (pct > 0) out.push({ k: 'box', style: 'barFill', paint: flat(SKIN.stat[main.stat]), ...rectOf(bar.x, bar.y, Math.max(bar.h, bar.w * pct), bar.h) });
+        y += 14;
     }
-    const btn = panel.buttons[0];
-    if (btn) {
-        const br = rectOf(x + pad, top + plan.h - 10 - TAP, w - pad * 2, TAP);
-        glossButton(out, { k: 'button', name: 'MobilePanel0', action: btn.action, style: 'gold', paint: BUTTON.green, mark: 'check', label: sessionClip(btn.label, 22, br.w - 60), size: 22, disabled: !btn.enabled, ...br });
-        regions.push({ name: 'panelBtn0', rect: br });
+    if (note) {
+        const fit = uxFitText(note, inner, noteH, STRIP_NOTE, STRIP_NOTE);
+        out.push({ k: 'text', text: note, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'center', x: x + pad, y, w: inner, h: noteH });
+        y += noteH;
     }
-    regions.push({ name: 'panel', rect: rectOf(x, top, w, plan.h) });
+    txt(out, sessionText(opts.lookup, 'ui.academy.mobile.tap_continue', '點任意處繼續'), STRIP_NOTE, SKIN.tealDeep, rectOf(x + pad, y, inner, 20));
+    regions.push({ name: 'panel', rect: r });
 }
 
 /** 疊層開著時拿掉底下所有可點項（按鈕、帶 action 的圖、點擊區），畫面還看得到但點不到 */

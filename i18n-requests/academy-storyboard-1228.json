@@ -1,0 +1,7 @@
+{
+  "task": "academy-storyboard-1228",
+  "requests": [
+    { "key": "ui.academy.mobile.decide", "zhTW": "決定", "screen": "academy", "maxWidth": 4, "note": "修業選課頁左下的確認鈕（分鏡 1226 格 1）。" },
+    { "key": "ui.academy.mobile.tap_continue", "zhTW": "點任意處繼續", "screen": "academy", "maxWidth": 10, "note": "上課結算細條下方的小字。" }
+  ]
+}

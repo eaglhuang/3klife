@@ -185,12 +185,13 @@ export function createAcademyMobileMenuRest1224Suite(): TestSuite {
         }
     });
 
-    suite.test('結算確認矮卡開著：底下的按鈕、點圖、點擊區都不可點，只剩確認鈕', () => {
+    suite.test('結算細條開著：沒有任何按鈕，只剩整個畫面的「繼續」', () => {
         for (const [dw, dh] of PHONES) {
             const c = phoneCanvas(dw, dh);
             const ex = extra({ panel: { title: '', body: '休息了一回合，精力回復了一些。', buttons: [{ action: 'confirm', label: '收下', enabled: true }] } });
             const s = mainScreen(c.width, c.height, ex, false);
-            assertOnlyOverlayTappable(`結算 ${dw}x${dh}`, s, (n) => n === 'MobilePanel0', 'confirm');
+            assert.equals(0, buttons(s.items).length, `${dw}x${dh} 不該有按鈕`);
+            assert.equals('confirm', s.items.flatMap((i) => (i.k === 'image' && i.action ? [i.action] : [])).join(','), `${dw}x${dh}`);
         }
     });
 
@@ -223,22 +224,6 @@ export function createAcademyMobileMenuRest1224Suite(): TestSuite {
             assert.equals(bs.find((b) => b.name === 'MobileOutingClose')?.action ?? '', 'outingresult', `${tag} 收下動作`);
             assert.equals(bs.find((b) => b.name === 'MobileBack')?.action ?? '', 'outingresult', `${tag} 返回動作`);
             assert.isTrue(bs.some((b) => b.action === 'outinghelp'), `${tag} 要有？`);
-        }
-    });
-
-    suite.test('休息後的結算（確認矮卡）：確認鈕 ≥ 60、字 ≥ 14、矮卡在畫面內，圓鈕與最下排收起', () => {
-        for (const [dw, dh] of PHONES) {
-            const c = phoneCanvas(dw, dh);
-            const ex = extra({ panel: { title: '', body: '休息了一回合，精力回復了一些。', buttons: [{ action: 'confirm', label: '收下', enabled: true }] } });
-            const s = mainScreen(c.width, c.height, ex, false);
-            const k = s.frame.scale * c.scale;
-            const tag = `休息結算 ${dw}x${dh}`;
-            checkButtons(tag, s, k, MIN_TAP, MIN_FONT_BY_WIDTH(dw));
-            checkRegions(tag, s);
-            const confirm = buttons(s.items).find((b) => b.action === 'confirm');
-            assert.isTrue(!!confirm, `${tag} 要有確認鈕`);
-            assert.isTrue(confirm!.h * k >= MIN_TAP, `${tag} 確認鈕太矮`);
-            assert.isFalse(buttons(s.items).some((b) => b.action === 'rest'), `${tag} 結算時不應有休息鈕`);
         }
     });
 
