@@ -1,0 +1,267 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 3622c6feb..1de2b6d33 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -366,7 +366,14 @@
+       "sortieFoodFloor": 40,
+       "storyLeadId": "zhao-yun",
+       "storyMustFight": true,
+-      "protection": { "enemyGeneralHpRatio": 0.2, "turnLimit": 5, "enemyDeployByTurn": [0, 1] },
++      "protection": {
++        "enemyGeneralHpRatio": 0.2,
++        "turnLimit": 5,
++        "enemyDeployByTurn": [3, 3, 3],
++        "playerFortressHp": 90,
++        "initialDeployment": [{ "type": "engineer", "lane": 0 }, { "type": "engineer", "lane": 1 }, { "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 3 }, { "type": "engineer", "lane": 4 }],
++        "initialDeployDepth": 4
++      },
+       "recommendedSlotCount": 1,
+       "name": "黃巾夜襲",
+       "nameKey": "battle.encounter.name.first_year_winter_raid",
+@@ -396,7 +403,13 @@
+       "firstYearStory": true,
+       "sortieFoodFloor": 40,
+       "storyMustFight": true,
+-      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1] },
++      "protection": {
++        "enemyGeneralHpRatio": 0.3,
++        "turnLimit": 10,
++        "enemyDeployByTurn": [3, 3, 3],
++        "playerFortressHp": 200,
++        "initialDeployment": [{ "type": "engineer", "lane": 0 }, { "type": "engineer", "lane": 1 }, { "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 3 }, { "type": "engineer", "lane": 4 }]
++      },
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+       "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index f758627c5..c27d1256b 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -1187,8 +1187,10 @@ export class BattleController {
+    * 回傳實際生成的部隊。
+    */
+   public applyEnemyInitialDeployment(entries: readonly EnemyInitialDeploymentEntry[] | null | undefined): TroopUnit[] {
+-    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this.protectedRules });
+-    const depth = GAME_CONFIG.GRID_DEPTH - 1;
++    // 關卡保護自帶開場敵軍時照它的（第一年劇情關的工兵）；其他情況照舊，教學與保護關不布陣
++    const staged = this.stageProtection?.initialDeployment;
++    const spawns = resolveEnemyInitialDeployment(staged ?? entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: !staged && this.protectedRules });
++    const depth = (staged ? this.stageProtection?.initialDeployDepth : undefined) ?? GAME_CONFIG.GRID_DEPTH - 1;
+     const spawned: TroopUnit[] = [];
+     for (const spawn of spawns) {
+       if (this.state.getCell(spawn.lane, depth)?.occupantId) continue;
+@@ -2686,11 +2688,27 @@ export class BattleController {
+   public configureStageProtection(protection: StageProtection | null): void {
+     this.stageProtection = protection;
+     this.applyTutorialRules();
++    const fortress = protection?.playerFortressHp;
++    if (fortress !== undefined && fortress > 0) {
++      this.state.playerFortressMaxHp = fortress;
++      this.state.playerFortressHp = fortress;
++    }
++  }
++  /** 本場我方城寨是否會被打（守城戰，或關卡保護另設了城寨血量）：畫面要一直顯示血條 */
++  public get playerFortressAtRisk(): boolean {
++    return this.state.siegeDefender === Faction.Player || this.stageProtection?.playerFortressHp !== undefined;
+   }
+   private stageProtection: StageProtection | null = null;
+   /** 本場是否套用穩贏數值規則（教學戰或關卡保護） */
+   public get protectedRules(): boolean { return this._tutorialBattle || this.stageProtection !== null; }
+ 
++  /** 開場敵軍裡有工兵在拆寨（關卡保護指定）：開戰時提示玩家攔住 */
++  public get openingEngineerThreat(): boolean {
++    // 看場上實際有沒有：QA 指定敵兵種時不布陣，就不提示
++    return this.stageProtection?.initialDeployment !== undefined
++      && Array.from(this.state.units.values()).some((u) => u.faction === Faction.Enemy && u.type === TroopType.Engineer && !u.isDead());
++  }
++
+   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
+   private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
+   private allyAidArrived = false;
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 9fd1997da..ab788ad98 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -653,8 +653,8 @@ export class BattleScene extends Component {
+       this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
+       // 第一年兩個劇情關（只有它們帶保護）：畫面寫明守到第幾回合，數字跟著 turnLimit
+       this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null, encounter?.id === FIRST_YEAR_WINTER_RAID_ID);
+-      // 守城戰顯示我方城寨血條（PROG-2-9430）
+-      this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
++      // 守城戰與有城寨血量的劇情關顯示我方城寨血條（PROG-2-9430）
++      this.hud?.setDefenseFortressBarVisible?.(this.ctrl.playerFortressAtRisk, this.ctrl.state.playerFortressMaxHp);
+       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
+       this.hud?.refresh(
+         snap.turn,
+@@ -770,6 +770,11 @@ export class BattleScene extends Component {
+           hint => services().event.emit('first-battle-guide', hint),
+           () => ({ current: this.ctrl!.state.playerGeneral?.currentSp ?? 0, max: this.ctrl!.state.playerGeneral?.maxSp ?? 0 }));
+       }
++      if (this.ctrl?.openingEngineerThreat) {
++        const hint = battleTr('battle.stage.engineer_hint', '工兵在拆寨，先攔住他們！');
++        this.battleLogPanel?.append(hint);
++        this.deployRuntime?.showToast(hint, 5, { surviveOverlay: true });
++      }
+       // 年終守城玩家引導（PROG-2-10019）：進場提示＋部署階段橫幅；未部署的開戰閘門在 TurnFlowManager／BattleUIBridge
+       if (!battleParams.tutorial && this.ctrl?.state.siegeDefender === Faction.Player) {
+         const lookup = withDefenseGuideFallback((key, ...args) => services().i18n.t(key, ...args));
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index 3343d33a1..a894d4bbe 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -151,7 +151,7 @@ export class BattleSceneFlow {
+     hud?.setEnemyName(eg.name);
+     hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
+     // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
+-    hud?.setDefenseFortressBarVisible?.(ctrl.state.siegeDefender === Faction.Player, ctrl.state.playerFortressMaxHp);
++    hud?.setDefenseFortressBarVisible?.(ctrl.playerFortressAtRisk, ctrl.state.playerFortressMaxHp);
+     hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);
+     hud?.refresh(
+       snap.turn,
+@@ -177,6 +177,11 @@ export class BattleSceneFlow {
+       battleLogPanel?.append(tip);
+       deployRuntime?.showToast(tip);
+     }
++    if (ctrl.openingEngineerThreat) {
++      const hint = battleTr('battle.stage.engineer_hint', '工兵在拆寨，先攔住他們！');
++      battleLogPanel?.append(hint);
++      deployRuntime?.showToast(hint, 5);
++    }
+     this.presentSceneGambitFeedback();
+     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
+     // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣推估一次
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index 3a925c764..9f13266ef 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -22,6 +22,12 @@ export interface StageProtection {
+   turnLimit: number;
+   /** 敵方各回合出兵隊數，表外回合不出兵 */
+   enemyDeployByTurn: readonly number[];
++  /** 我方城寨血量（上限一起改）；有給就在野戰顯示城寨血條 */
++  playerFortressHp?: number;
++  /** 開場就在場上的敵軍；只在本保護生效時取代關卡的 enemyInitialDeployment */
++  initialDeployment?: readonly { type: string; lane: number }[];
++  /** 上面那批敵軍站的深度（0＝我方底線）；沒給＝敵方後排 */
++  initialDeployDepth?: number;
+ }
+ 
+ export interface EncounterConfig {
+diff --git a/assets/scripts/ui/components/BattleHUDComposite.ts b/assets/scripts/ui/components/BattleHUDComposite.ts
+index 06498ae14..d577ecc6f 100644
+--- a/assets/scripts/ui/components/BattleHUDComposite.ts
++++ b/assets/scripts/ui/components/BattleHUDComposite.ts
+@@ -340,7 +340,7 @@ export class BattleHUDComposite extends CompositePanel {
+         this._playerGeneralMaxHp = playerMaxHp;
+         this._enemyGeneralMaxHp  = enemyMaxHp;
+         // refresh 只在開場與重新開始時呼叫，此時城寨血量一律回滿（與 BattleState 重設同步）
+-        this.setFortressHp(Faction.Player, FORTRESS_MAX_HP);
++        this.setFortressHp(Faction.Player, this._playerFortressMax());
+         this.setFortressHp(Faction.Enemy,  FORTRESS_MAX_HP);
+         this._setTurn(turn);
+         this._setFood(food, maxFood);
+@@ -930,7 +930,7 @@ export class BattleHUDComposite extends CompositePanel {
+             env: envChipText((key, ...args) => i18n.t(key, ...args), this._envWeather, this._envSeason),
+             stage: this._stageTitleLabel?.string ?? '',
+             hold: this._holdText(),
+-            player: { hp: this._playerFortressHp, max: this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP, general: this._playerFortressLabel?.string ?? '' },
++            player: { hp: this._playerFortressHp, max: this._playerFortressMax(), general: this._playerFortressLabel?.string ?? '' },
+             enemy: { hp: this._enemyFortressHp, max: FORTRESS_MAX_HP, general: this._enemyFortressLabel?.string ?? '' },
+         };
+     }
+@@ -1013,6 +1013,10 @@ export class BattleHUDComposite extends CompositePanel {
+         if (frame) frame.active = shown;
+     }
+ 
++    private _playerFortressMax(): number {
++        return this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP;
++    }
++
+     /** 畫守城血條；掉血時血條輕震一下提醒玩家城寨被打 */
+     private _renderDefenseFortressBar(dropped: boolean): void {
+         if (!this._buildCompleted && !this._rootNode) return;
+@@ -1041,10 +1045,10 @@ export class BattleHUDComposite extends CompositePanel {
+     private _renderFortress(faction: Faction): void {
+         const isPlayer = faction === Faction.Player;
+         const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
+-        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
++        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp, isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP));
+         const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
+         if (label) {
+-            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
++            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP}`;
+         }
+     }
+ 
+diff --git a/i18n-requests/1228-b-stage-engineer.json b/i18n-requests/1228-b-stage-engineer.json
+new file mode 100644
+index 000000000..bd0f3d7ec
+--- /dev/null
++++ b/i18n-requests/1228-b-stage-engineer.json
+@@ -0,0 +1,12 @@
++{
++  "task": "1228-b 第一年劇情關難度：工兵拆寨開場提示",
++  "requests": [
++    {
++      "key": "battle.stage.engineer_hint",
++      "zhTW": "工兵在拆寨，先攔住他們！",
++      "screen": "黃巾關與冬夜襲開戰提示、戰報",
++      "maxWidth": 320,
++      "note": "定稿文字（信 20261227-1830）"
++    }
++  ]
++}
+diff --git a/tests/FirstYearStageProtection.test.ts b/tests/FirstYearStageProtection.test.ts
+index 40ba66715..ba7e31cde 100644
+--- a/tests/FirstYearStageProtection.test.ts
++++ b/tests/FirstYearStageProtection.test.ts
+@@ -85,7 +85,11 @@ function assertProtected(ctrl: BattleController): void {
+     assert.equals(player.maxSp, player.currentSp);
+     assert.equals(tactic.max, tactic.current);
+     assert.equals(10, services().battle.getTurnLimit());
+-    assert.equals(0, [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning').length, '敵方不開場布陣');
++    const foes = [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning');
++    assert.equals('engineer,engineer,engineer,engineer,engineer', foes.map((u) => u.type).join(), '開場是保護指定的五隊工兵');
++    assert.equals(200, ctrl.state.playerFortressHp);
++    assert.equals(200, ctrl.state.playerFortressMaxHp);
++    assert.isTrue(ctrl.playerFortressAtRisk && ctrl.openingEngineerThreat);
+ }
+ 
+ export function createFirstYearStageProtectionSuite(): TestSuite {
+@@ -176,6 +180,8 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+         await withReplay(true, async () => {
+             const { ctrl } = await start('encounter-001');
+             assert.isFalse(ctrl.protectedRules);
++            assert.equals(500, ctrl.state.playerFortressHp);
++            assert.isFalse(ctrl.playerFortressAtRisk || ctrl.openingEngineerThreat);
+         });
+         await withReplay(false, async () => {
+             const { ctrl } = await start(YELLOW_TURBAN);
+diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
+index b147ea574..600d997cd 100644
+--- a/tests/FirstYearWinterRaid.test.ts
++++ b/tests/FirstYearWinterRaid.test.ts
+@@ -203,7 +203,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         assert.equals(0, session.pendingSeasonStories().length);
+     }));
+ 
+-    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍比秋季少', () => withFlag(true, async () => {
++    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍不比秋季多、工兵站中段', () => withFlag(true, async () => {
+         for (const tutorial of [true, false]) {
+             for (let seed = 1; seed <= 5; seed++) {
+                 const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions: ['cai-yan'], tutorial, food: 0, stageId: RAID });
+@@ -213,9 +213,12 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         }
+         const count = (id: string): number => {
+             const e = stages().find((s) => s.id === id)! as any;
+-            return e.enemyInitialDeployment.length + e.protection.enemyDeployByTurn.reduce((a: number, b: number) => a + b, 0);
++            return e.protection.initialDeployment.length + e.protection.enemyDeployByTurn.reduce((a: number, b: number) => a + b, 0);
+         };
+-        assert.isTrue(count(RAID) < count(YELLOW));
++        assert.isTrue(count(RAID) <= count(YELLOW));
++        const raid = stages().find((s) => s.id === RAID)! as any;
++        assert.equals(90, raid.protection.playerFortressHp);
++        assert.equals(4, raid.protection.initialDeployDepth);
+     }));
+ 
+     return suite;
