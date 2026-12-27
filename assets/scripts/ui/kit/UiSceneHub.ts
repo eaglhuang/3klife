@@ -247,7 +247,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         sections.forEach((nodes) => nodes.loading?.());
         for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
         frames.clear();
-        services().resource.releaseByTag(`${owner}|prop`);
+        services().resource.releaseByTag(`${owner}|prop`, { autoReleaseTexture: true });
     });
     draw();
 
@@ -318,7 +318,8 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         // 圖載到才定大小（依圖比例），載不到就不畫
         void services().resource.loadSpriteFrame(prop.path, { tags: [`${owner}|prop`] }).then((frame) => {
-            if (!node.isValid) return;
+            // Destroyed while loading: releaseByTag already ran, so give back this borrow here (PROG-2-12785)
+            if (!node.isValid) { services().resource.releaseSpriteFrame(prop.path, frame, { autoReleaseTexture: true }); return; }
             sprite.spriteFrame = frame;
             const ratio = frame.originalSize.width / Math.max(1, frame.originalSize.height);
             uiPlace(node, { x: at.x, y: at.y + tall / 2, w: tall * ratio, h: tall });
@@ -550,6 +551,7 @@ export function resourceHubArt(pathOf: (artId: string) => string): HubArtPort {
     return {
         acquire: (artId, owner) => services().resource
             .loadSpriteFrame(pathOf(artId), { tags: [tagOf(artId, owner)], preferTextureFallback: true }).catch(() => null),
-        release: (artId, owner) => services().resource.releaseByTag(tagOf(artId, owner)),
+        // 最後一個持有者放掉時才連貼圖一起釋放（其他持有者仍在時 SpriteFrame 不銷毀，貼圖也不動）
+        release: (artId, owner) => services().resource.releaseByTag(tagOf(artId, owner), { autoReleaseTexture: true }),
     };
 }

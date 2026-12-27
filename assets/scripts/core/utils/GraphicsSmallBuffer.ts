@@ -55,7 +55,9 @@ export function installSmallGraphicsBuffers(
     proto.activeSubModel = function (this: any, idx: number): void {
         const device = gfx.deviceManager?.gfxDevice ?? engine.director?.root?.device;
         // 環境和預期不同（沒 model、拿不到裝置）就交回引擎
-        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)) {
+        // getRenderDataList 被改名（引擎屬性混淆）時放不大緩衝，大圖會整段消失：也走引擎原版
+        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)
+            || typeof this.impl?.getRenderDataList !== 'function') {
             originalActivate.call(this, idx);
             return;
         }

@@ -95,13 +95,22 @@ const unmergeable = new WeakSet<sp.SkeletonData>();
 type PageImage = TexImageSource | ArrayBufferView;
 
 /**
- * 取頁圖的 RGBA 像素來源。壓縮貼圖（ASTC 等）的 data 是壓縮資料，不能當 RGBA8888 拷進合併頁，
- * 一律回傳 null，讓呼叫端退回原資料（web-mobile 打包後 ASTC 裝置會走到這裡）。
+ * 讀取一頁的像素來源；讀不到有效像素就回 null（整個骨架退回不合併）。
+ * 壓縮貼圖（ASTC 等）的 data 是壓縮資料，不能當 RGBA8888 拷進合併頁，一律回 null。
+ * 原圖已被釋放時，HTMLImageElement 只是 src 被清空、物件還在，直接拷會得到黑色合併圖，所以先驗 complete／naturalWidth。
  */
 export function imageOf(texture: Texture2D): PageImage | null {
-  const image = texture.image as { data?: unknown; isCompressed?: boolean } | null;
-  if (!image || image.isCompressed) return null;
-  return image.data ? image.data as PageImage : null;
+  const image = texture.image as { data?: unknown; isValid?: boolean; isCompressed?: boolean } | null | undefined;
+  if (!image || image.isValid === false || image.isCompressed) return null;
+  const data = image.data;
+  if (!data) return null;
+  if (typeof HTMLImageElement !== 'undefined' && data instanceof HTMLImageElement) {
+    if (!(data.complete && data.naturalWidth > 0)) return null;
+  }
+  if (typeof ImageBitmap !== 'undefined' && data instanceof ImageBitmap) {
+    if (data.width === 0 || data.height === 0) return null;
+  }
+  return data as PageImage;
 }
 
 function buildMerged(source: sp.SkeletonData): MergedEntry | null {

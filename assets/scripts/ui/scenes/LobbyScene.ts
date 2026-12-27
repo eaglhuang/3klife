@@ -261,7 +261,8 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
-import type { NurtureHubAction } from '../core/NurtureHubModel';
+import { buildOrDiscard } from '../../core/utils/BuildOrDiscard';
+import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
 import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
@@ -2962,7 +2963,7 @@ export class LobbyScene extends Component {
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
         // 培育院整頁蓋住大廳：由共用的大廳子頁機制（FullscreenPageGate.isLobbySubpageOpen，節點名 NurtureHubPage）藏大廳與還原
-        this._nurtureHub = mountNurtureHub(parent, {
+        this._nurtureHub = buildOrDiscard(parent, () => mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
                 const wallet = this._localGachaService.getWalletSnapshot();
@@ -2985,7 +2986,7 @@ export class LobbyScene extends Component {
             dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
-        }, openAt);
+        }, openAt));
         this._bringNodeToFront(this._nurtureHub.node);
     }
 
@@ -9822,7 +9823,7 @@ export class LobbyScene extends Component {
             return;
         }
         if (this._academySessionPage) { this._academySessionPage.render(); return; }
-        this._academySessionPage = openAcademySessionPage(this.node, {
+        this._academySessionPage = buildOrDiscard(this.node, () => openAcademySessionPage(this.node, {
             load: () => academySessionInputOf(flow.sessionReadout),
             lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
             audio: services().audio,
@@ -9832,7 +9833,7 @@ export class LobbyScene extends Component {
             onClosed: () => { this._academySessionPage = null; },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             bringToFront: (node) => this._bringNodeToFront(node),
-        }, true);
+        }, true));
     }
 
     private async _mountPreviewScreenHost(
