@@ -2,9 +2,10 @@
  * SeasonShowEntry — 季末天下演出的入口輔助（PROG-2-12240）。
  *
  * - openSeasonShowOn(panel, input, extra)：給 WorldMapEntry／大廳結算後呼叫；等同 panel.openSeasonShow。
- * - 開發旗標：網址參數 seasonShowDemo=1 → 模組載入 2.5 秒後自動開面板、載入城市資料，用範例資料演一輪（7456 驗收）。
+ * - 開發旗標（只有預覽模式有效）：網址參數 seasonShowDemo=1 → 模組載入 2.5 秒後自動開面板、載入城市資料，用範例資料演一輪（7456 驗收）。
  *   （獨立於 worldMapDemo；不經大廳入口，也不碰 LobbyScene。）
  */
+import { PREVIEW } from 'cc/env';
 import { JsonAsset, director, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import { demoGraded, demoRevealed, demoRumors } from '../../core/world/SeasonShowDemoData';
@@ -24,6 +25,7 @@ export function openSeasonShowOn(
 }
 
 export function seasonShowDemoFlagged(): boolean {
+    if (!PREVIEW) return false;
     try {
         const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
         return /[?&]seasonShowDemo=1(&|$)/.test(search);

@@ -2,7 +2,7 @@
 import { TestSuite, assert } from './TestRunner';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
-import { TALLY_RARITY_BONUS, tallyRarityMultiplier } from '../assets/scripts/core/systems/TallyRarityBonus';
+import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier } from '../assets/scripts/core/systems/TallyRarityBonus';
 import { tallyTroopCostOf } from '../assets/scripts/core/systems/SortieDeploy';
 import { applyTallyRarityBonus, tallyChargeMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
 
@@ -50,6 +50,11 @@ export function createTallyRarityBonusSuite(): TestSuite {
         applyTallyRarityBonus(foot, 'R');
         assert.equals(0.5, foot.tallySpecialty?.physicalDamageTaken);
     }));
+
+    suite.test('戰力評分：關著照舊，打開改用戰場同一組倍率', () => {
+        assert.equals(1.15 * 1.32, ratingTallyMods('SR', 4, 1.15, 1.32));
+        on(() => assert.equals(1.72 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
+    });
 
     return suite;
 }

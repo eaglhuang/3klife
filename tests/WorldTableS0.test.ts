@@ -1,4 +1,5 @@
 /** 天下征戰 S0：開局城主表接顯示。開關關著時各畫面和沒有這個功能一樣；開著時大地圖、大廳小圖、諸侯榜對得起來 */
+import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { campaignBoard, campaignResultScreen } from '../assets/scripts/ui/coreux/CampaignLayout';
 import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import { buildCityHubCityTexts, buildLobbyCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
@@ -27,7 +28,8 @@ function withFlag(run: () => void): void {
     const g = globalThis as { location?: { search?: string } };
     const before = g.location;
     g.location = { search: '?worldTableOn=1' };
-    try { run(); } finally { g.location = before; }
+    setPreviewUrlSwitches(true);
+    try { run(); } finally { setPreviewUrlSwitches(false); g.location = before; }
 }
 
 interface Shot { ownership: unknown; exiled: unknown }

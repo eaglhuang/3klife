@@ -92,7 +92,7 @@ export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
         ctrl.tutorialBattle = setup.tutorial;
         if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
         ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
-        const sortie = resolveBattleSortieInput(pg, 'lobby')!;
+        const sortie = resolveBattleSortieInput(pg, 'lobby', encounter)!;
         ctrl.configureSortie(sortie.input, { preview: sortie.preview });
         ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
         ctrl.sortieLineupIds = [pg.id];
