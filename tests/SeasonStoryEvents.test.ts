@@ -19,6 +19,7 @@ import { FriendshipService } from '../assets/scripts/core/services/FriendshipSer
 import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
+import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -164,7 +165,8 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
     ServiceLoader.getInstance = (() => ({
         session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, seasonGateStageId: () => null },
         event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
-        i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
+        // 假的 tr 只回鍵名，但把參數帶出來，斷言才驗得到「停因有傳進快進提示」
+        i18n: { t: (key: string) => key, tr: (key: string, _zh: string, ...args: string[]) => `[${key}${args.map((a) => `|${a}`).join('')}]` },
     })) as never;
     try {
         const running = scene._onClickFastForward();
@@ -311,6 +313,12 @@ export function createSeasonStoryEventsSuite(): TestSuite {
         assert.equals('story,wrap', stopped.after);
         assert.contains(stopped.toast, '[ui.season_story.fast_forward_reason]');
         assert.equals('none,wrap', (await fastForwardLobby(undefined)).beforeIdle);
+    });
+
+    suite.test('大廳翻譯鍵帶參數、無譯文時：中文後備照樣代入參數，不露鍵名', () => {
+        const i18n = new I18nSystem();
+        assert.equals('快進 3 季，來到第六年：有新的見聞', i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', '3', '第六年', '有新的見聞'));
+        assert.equals('張飛 突破 ★3 → ★4', i18n.tr('ui.lobby.toast.breakthrough', '{0} 突破 ★{1} → ★{2}', '張飛', '3', '4'));
     });
 
     suite.test('大廳結束本季也把小卡排進佇列', () => {

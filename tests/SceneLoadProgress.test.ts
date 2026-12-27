@@ -64,7 +64,7 @@ export function createSceneLoadProgressSuite(): TestSuite {
         const read = (p: string) => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
         assert.contains(read('core/managers/SceneManager.ts'), "SceneLoadProgress.begin('正在準備載入場景')");
         assert.contains(read('ui/scenes/LoadingScene.ts'), 'SceneLoadProgress.report(completedCount, totalCount)');
-        assert.contains(readLobbySceneSources(), "SceneLoadProgress.begin('正在準備大廳', 100)");
+        assert.contains(readLobbySceneSources(), "SceneLoadProgress.begin(services().i18n.tr('ui.lobby.loading.preparing', '正在準備大廳'), 100)");
         assert.contains(readLobbySceneSources(), 'SceneLoadProgress.report(Math.floor(((index + 1) / mounts.length) * 80), 100)');
         const battle = read('battle/views/BattleScene.ts');
         assert.contains(battle, "SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7)");

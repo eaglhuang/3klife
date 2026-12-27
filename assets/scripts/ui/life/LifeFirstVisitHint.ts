@@ -84,7 +84,7 @@ export function loadFirstVisitHint(storage: HintStorage | null, config: FirstVis
 
 export function saveFirstVisitHint(storage: HintStorage | null, state: FirstVisitHintState, config: FirstVisitHintConfig = DEFAULT_FIRST_VISIT_HINT_CONFIG): void {
     if (!storage) return;
-    storage.setItem(config.storageKey, JSON.stringify({ seen: state.seen, step: state.step }));
+    try { storage.setItem(config.storageKey, JSON.stringify({ seen: state.seen, step: state.step })); } catch { /* 只是本機偏好：存不了下次再提示 */ }
 }
 
 /** 錨點相對比例 → 氣泡左下角座標與寬高（父節點內容尺寸 parentW×parentH，錨點 0,0） */

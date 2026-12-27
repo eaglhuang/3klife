@@ -932,14 +932,38 @@ export class UIPreviewBuilder extends Component {
         if (old) { old.removeFromParent(); old.destroy(); }
         const table = await services().resource.loadJson<ScreenBackdropTable>(SCREEN_BACKDROP_TABLE_PATH).catch(() => null);
         const backdrop = resolveScreenBackdrop(table, screenId);
+        const stale = this._pendingBackdrops.get(host);
+        if (stale) { host.off?.(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, stale); this._pendingBackdrops.delete(host); }
         if (!backdrop) return;
+        const load = async (): Promise<void> => this._loadScreenBackdrop(backdrop, host, root, width, height);
+        // 大廳預先掛好但沒打開的畫面先不載背景大圖，第一次看得到時才載
+        if (host.activeInHierarchy === false) {
+            const onShown = (): void => {
+                if (!host.activeInHierarchy) return;
+                host.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
+                this._pendingBackdrops.delete(host);
+                if (root.isValid !== false) void load();
+            };
+            this._pendingBackdrops.set(host, onShown);
+            host.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
+            return;
+        }
         // 全螢幕背景圖的畫面啟用時，底下的畫面不必再渲染（PROG-2-9802）
         if (backdrop.occludeUnderlay) enableUnderlayOcclusion(host);
+        await load();
+    }
+
+    private readonly _pendingBackdrops = new Map<Node, () => void>();
+
+    private async _loadScreenBackdrop(backdrop: NonNullable<ReturnType<typeof resolveScreenBackdrop>>, host: Node,
+                                      root: Node, width: number, height: number): Promise<void> {
         const frame = await services().resource.loadSpriteFrame(backdrop.sprite, { preferTextureFallback: true }).catch(() => null);
         if (!frame) {
             UCUFLogger.warn(LogCategory.UI, `[UIPreviewBuilder] backdrop sprite missing: ${backdrop.sprite}`);
             return;
         }
+        // 延後載入的畫面：圖到了才遮掉底下畫面，避免開頁先露黑
+        if (backdrop.occludeUnderlay) enableUnderlayOcclusion(host);
         const node = new Node('__screenBackdrop');
         node.layer = host.layer;
         const t = node.addComponent(UITransform);

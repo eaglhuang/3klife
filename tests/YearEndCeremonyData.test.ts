@@ -195,6 +195,17 @@ export function createYearEndCeremonyDataSuite(): TestSuite {
         assert.isTrue(session.silverLedger.silverBalance() > silver);
     });
 
+    suite.test('連點：同一年同時按兩次「收下賞賜」只入帳一次', async () => {
+        const { session, gacha, api } = await newBundle();
+        const before = session.silverLedger.silverBalance();
+        const result = resultWithScore(1, 1100);
+        const [a, b] = await Promise.all([claimYearEndRewards(api, result), claimYearEndRewards(api, result)]);
+        assert.isTrue(a.ok && b.ok);
+        assert.equals(before + 1000, session.silverLedger.silverBalance());
+        assert.equals(80, gacha.gems);
+        assert.equals(1, session.rewardAuthority().meta().grants.filter((g) => g.key === 'yearEnd:1:rank').length);
+    });
+
     /** 以同一份存檔重開遊戲（模擬重整頁面），回傳新的 API 與讀回的 session */
     async function reloadBundle(adapter: MemoryStorageAdapter) {
         const loaded = new GameSession(5);

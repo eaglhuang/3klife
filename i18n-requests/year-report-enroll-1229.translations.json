@@ -1,0 +1,9 @@
+{
+  "task": "year-report-enroll-1229",
+  "note": "年報大事一列",
+  "translations": {
+    "zh-CN": { "ui.year_report.row_turning_fifteen": "{0} 明年满 15 岁，可以送去学府" },
+    "en": { "ui.year_report.row_turning_fifteen": "{0} turns 15 next year and can join the Academy" },
+    "ja": { "ui.year_report.row_turning_fifteen": "{0}は来年15歳、学府に入れます" }
+  }
+}

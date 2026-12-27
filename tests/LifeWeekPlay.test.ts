@@ -122,7 +122,7 @@ export function createLifeWeekPlaySuite(): TestSuite {
         assert.equals('lu-su,zhao-yun', Object.values(best({ 'lu-su': 9, 'cai-yan': 5 })).join(), '第二位要同性別');
         assert.equals('cai-yan,huang-yue-ying', Object.values(best({}, ['cai-yan'])).join(), '同分時街上的優先');
         assert.equals('guo-jia,lu-su', Object.values(best({}, [], ['zhao-yun', 'huang-yue-ying', 'cai-yan', 'sun-shang-xiang'])).join());
-        const spring = { ...roster(15), owned: undefined, season: 1, seasonsElapsed: 0 };
+        const spring = { ...roster(15), owned: undefined, season: 1, seasonsElapsed: 4 };
         for (const id of ['opening_roommates_01', 'opening_roommates_02']) {
             const raw = normalizeLifeWeek(read(`assets/resources/data/life-weeks/${id}.json`))!;
             for (const chosen of youths) {
@@ -138,8 +138,9 @@ export function createLifeWeekPlaySuite(): TestSuite {
             const story = resolveLifeWeekCast(raw, 'zhao-yun', 'guo-jia');
             assert.equals(id === 'opening_roommates_01', isLifeWeekOpen(story, spring), '第二則要看過第一則');
             assert.isTrue(isLifeWeekOpen(story, { ...spring, flag: () => true }));
-            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 4 }), '第二年春天不再出現');
-            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, season: 2, seasonsElapsed: 1 }));
+            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 0 }), '第一年春天還不出現');
+            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 8 }), '第三年春天不再出現');
+            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, season: 2, seasonsElapsed: 5 }));
         }
         const story = resolveLifeWeekCast(normalizeLifeWeek(read('assets/resources/data/life-weeks/opening_roommates_01.json'))!, 'zhao-yun', 'guan-yu');
         let play = lifeWeekAct(story, startLifeWeek(), 'pick:together');

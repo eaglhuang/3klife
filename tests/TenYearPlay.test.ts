@@ -1,6 +1,7 @@
 /**
  * TenYearPlay — 從新存檔不開畫面一路玩（預設只跑 firstYearRework 開；TEN_FY_OFF=1 加跑關的那份）。流程與捷徑見 TenYearPlayDriver.ts。
  *
+ * TEN_MAP=1：在子行程內打開大地圖總開關並記來攻（TEN_REL 注入交情、TEN_SEED 換種子）；頻率規則未實作，只印統計、不斷言。
  * 預設只跑 1 年冒煙；TEN_YEAR=1 跑十年並印逐年表（TEN_YEARS 可改年數，例如 20 才看得到親生子嗣上陣）。
  * 驅動放在子行程：它會換掉彈窗、亂數、時鐘與 services 單例，不能污染同一行程的其他套件。
  */
@@ -41,6 +42,10 @@ export function createTenYearPlaySuite(): TestSuite {
         suite.test(`firstYearRework ${fy ? '開' : '關'}：${YEARS} 年走完，每季都能換季`, () => {
             const r = play(fy);
             if (FULL) process.stdout.write(yearTable(r));
+            if (process.env.TEN_MAP === '1') {
+                assert.isTrue(r.map?.on === true, '大地圖總開關沒打開');
+                process.stdout.write(`TEN_MAP 來攻 ${JSON.stringify(r.map.invasions.map((i: any) => `Y${i.y}S${i.s}:${i.kind}:${i.id}`))} 諸侯對玩家宣戰=${r.map.warsOnPlayer}\n`);
+            }
             assert.equals(null, r.stuck, String(r.stuck));
             assert.equals(YEARS * 4, r.seasons.length);
             assert.equals(YEARS + 1, r.reached.currentYear);

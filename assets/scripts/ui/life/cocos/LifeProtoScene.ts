@@ -14,6 +14,7 @@
 import { isRingBlocked } from '../LifeRingGate';
 import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
+import { firstYearOnlyMeetLineText, meetLookupFrom } from '../../../core/dialogue/FirstYearMeetLines';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -6244,7 +6245,9 @@ export class LifeProtoScene extends Component {
         void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
             .then((pick) => {
                 // 第一年略過後本人沒有別句：改用通用招呼
-                const text = pick?.text ?? (isFirstYearLineSkipActive() ? services().i18n.t('story.first_year_meet.fallback') : '');
+                const skipActive = isFirstYearLineSkipActive();
+                const lookup = meetLookupFrom((k) => services().i18n.t(k));
+                const text = firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? pick?.text ?? (skipActive ? services().i18n.t('story.first_year_meet.fallback') : '');
                 if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
             });
     }

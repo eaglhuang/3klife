@@ -1,0 +1,6 @@
+{
+  "task": "v66-save-volatile",
+  "requests": [
+    { "key": "ui.save_volatile.body", "zhTW": "這個環境不會保存進度，關掉遊戲就會重來。", "screen": "save", "maxWidth": 40, "note": "使用者未看過。Shown once on lobby entry when there is no persistent save backend." }
+  ]
+}

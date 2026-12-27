@@ -1,0 +1,873 @@
+{
+  "task": "PROG-hardcoded-lobby-1229a",
+  "requests": [
+    {
+      "key": "ui.lobby.city.commoner",
+      "zhTW": "白身",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.lord",
+      "zhTW": "主將",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.undecided",
+      "zhTW": "未定",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.res.gold",
+      "zhTW": "金",
+      "screen": "大廳資源列（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.res.silver",
+      "zhTW": "銀兩",
+      "screen": "大廳資源列（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.res.gem",
+      "zhTW": "靈玉",
+      "screen": "大廳資源列（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.res.food",
+      "zhTW": "糧草",
+      "screen": "大廳資源列（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.res.troops",
+      "zhTW": "兵",
+      "screen": "大廳資源列（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.population",
+      "zhTW": "人口",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.morale",
+      "zhTW": "民心",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.garrison",
+      "zhTW": "守軍",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.city.wounded_camp",
+      "zhTW": "傷兵營",
+      "screen": "大廳城市資訊面板（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.star_up",
+      "zhTW": "{0} 升至 ★{1}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 11,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.duplicate_card",
+      "zhTW": "{0} 同名卡 +1",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.loading.preparing",
+      "zhTW": "正在準備大廳",
+      "screen": "大廳載入提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.locked_replay",
+      "zhTW": "{0}；本季可重打已通關的關卡",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 23,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.quick_resolve_unavailable",
+      "zhTW": "極速決戰不可用：{0}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 17,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.count_short",
+      "zhTW": "次數不足",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.detail.vitality_merit",
+      "zhTW": "{0} 精力 {1}→{2}，功勳 +{3}{4}",
+      "screen": "大廳行動細節提示（LobbyScene）",
+      "maxWidth": 22,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.detail.ep_gain",
+      "zhTW": "，EP +{0}",
+      "screen": "大廳行動細節提示（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.btn.ok",
+      "zhTW": "知道了",
+      "screen": "大廳按鈕文字（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.btn.later",
+      "zhTW": "稍後再議",
+      "screen": "大廳按鈕文字（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.no_friend_instructor",
+      "zhTW": "目前沒有可借用的好友教官",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 22,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.friend_card_missing",
+      "zhTW": "找不到這位好友教官的支援卡資料",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 26,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.friend_instructor_enter",
+      "zhTW": "{0} ★{1} 將作為第 6 位教官入學",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 25,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.friend_borrow_done",
+      "zhTW": "好友借用完成，結義點數 +{0}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 23,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.op_failed",
+      "zhTW": "操作失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.name.heir",
+      "zhTW": "子嗣",
+      "screen": "大廳名稱後備字（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.domestic_mission",
+      "zhTW": "內政任務失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.revenge_recovered",
+      "zhTW": "復仇取回糧草 {0}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 14,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.nothing_to_recover",
+      "zhTW": "沒有可取回的糧草",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 15,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.beauty_arrived",
+      "zhTW": "紅顏 {0} 前來相會，已加入名冊，可到「武將 → 結緣」配對",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 45,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.state.not_open",
+      "zhTW": "尚未開放",
+      "screen": "大廳狀態字（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.extreme.boss_load_failed",
+      "zhTW": "本週的 BOSS 關卡資料讀取失敗",
+      "screen": "大廳極限挑戰提示（LobbyScene）",
+      "maxWidth": 25,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.extreme.no_attempts",
+      "zhTW": "本週次數已用完，也沒有極限挑戰令",
+      "screen": "大廳極限挑戰提示（LobbyScene）",
+      "maxWidth": 28,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.name.unknown_general",
+      "zhTW": "未知武將",
+      "screen": "大廳名稱後備字（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.no_general_to_view",
+      "zhTW": "目前沒有可查看的武將",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 18,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.sandtable_locked",
+      "zhTW": "官職尚未達沙盤階段，暫時無法進入天下沙盤",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 34,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.marker_blocked",
+      "zhTW": "無法在此領地放置標記",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 18,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.cell_no_mission",
+      "zhTW": "此格目前沒有任務",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 15,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.name.mercenary",
+      "zhTW": "傭兵",
+      "screen": "大廳名稱後備字（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.bond_formed",
+      "zhTW": "良緣締結！{0}已成為主公家眷。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 25,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.dowry_insufficient",
+      "zhTW": "家族銀兩不足，媒婆說她不賒帳",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 25,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.job_change",
+      "zhTW": "轉職失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.bonding",
+      "zhTW": "結緣失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.daughter_path",
+      "zhTW": "女兒擇路失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.proposal_withdrawn",
+      "zhTW": "{0}已不在議親之列，這門提親作罷。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 28,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.reply_proposal",
+      "zhTW": "回覆提親失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.captive",
+      "zhTW": "俘虜處置失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.pool.general",
+      "zhTW": "名將池",
+      "screen": "大廳卡池名稱（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.pool.limited",
+      "zhTW": "限定池",
+      "screen": "大廳卡池名稱（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.pool.mentor",
+      "zhTW": "教官池",
+      "screen": "大廳卡池名稱（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.hongyan_no_fate",
+      "zhTW": "紅顏池不累計天命值，請切到名將池或限定池。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 36,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.gift",
+      "zhTW": "送禮失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.fortune",
+      "zhTW": "名士占卜失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.err.prophecy",
+      "zhTW": "預言子嗣失敗",
+      "screen": "大廳操作失敗提示（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.fast_forward",
+      "zhTW": "快進 {0} 季，來到{1}：{2}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 20,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.general_exp",
+      "zhTW": "武將經驗 +{0}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.hall_report",
+      "zhTW": "大廳任務回報 {0} 件：成功 {1}、失敗 {2}{3}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 33,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.hall_report_gain",
+      "zhTW": "\n入帳 {0}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.invader.nation_army",
+      "zhTW": "{0}大軍",
+      "screen": "大廳來襲提示（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.invader.unknown",
+      "zhTW": "敵軍",
+      "screen": "大廳來襲提示（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.died_suffix",
+      "zhTW": "（{0} 位武將離世）",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 16,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.enter_season",
+      "zhTW": "進入{0}{1}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.advance_failed",
+      "zhTW": "推進季度失敗",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.breakthrough",
+      "zhTW": "{0} 突破 ★{1} → ★{2}",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 16,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.mentor_card_got",
+      "zhTW": "獲得教學投影卡：{0}（學府修業可編入）",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 31,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.summary.rebirth",
+      "zhTW": "{0} 位轉生",
+      "screen": "大廳回報摘要（LobbyScene）",
+      "maxWidth": 10,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.summary.overflow",
+      "zhTW": "{0} 位滿轉溢出",
+      "screen": "大廳回報摘要（LobbyScene）",
+      "maxWidth": 13,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.summary.owned",
+      "zhTW": "{0} 位已持有",
+      "screen": "大廳回報摘要（LobbyScene）",
+      "maxWidth": 11,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.save_failed",
+      "zhTW": "武將存檔失敗，請稍後再試",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 22,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.no_soul_to_lodge",
+      "zhTW": "沒有可寄宿的戰魂",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 15,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.lodge_confirm",
+      "zhTW": "可寄宿：{0}，再點一次確認寄宿第一筆",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 30,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.lodge_ok",
+      "zhTW": "寄宿成功，+{0} TP",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 15,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.btn.back_gacha",
+      "zhTW": "返回轉蛋",
+      "screen": "大廳按鈕文字（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.mercenary.empty",
+      "zhTW": "傭兵池\n\n目前沒有傭兵",
+      "screen": "大廳傭兵池面板（LobbyScene）",
+      "maxWidth": 18,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.mercenary.pool_head",
+      "zhTW": "傭兵池\n\n",
+      "screen": "大廳傭兵池面板（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.mercenary.row",
+      "zhTW": "{0}　{1}\n{2}　結義進度 {3}%",
+      "screen": "大廳傭兵池面板（LobbyScene）",
+      "maxWidth": 21,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.btn.back_hall",
+      "zhTW": "‹ 返回政廳",
+      "screen": "大廳按鈕文字（LobbyScene）",
+      "maxWidth": 10,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.confirm_spend",
+      "zhTW": "{0}，確定？再按一次確定",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 20,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.pool_closed",
+      "zhTW": "這個卡池目前未開放。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 18,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.gacha.detail_title",
+      "zhTW": "{0} 詳情",
+      "screen": "大廳轉蛋相關（LobbyScene）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.rates_load_failed",
+      "zhTW": "機率資料載入失敗。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 17,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.btn.version_codex",
+      "zhTW": "版本圖鑑",
+      "screen": "大廳按鈕文字（LobbyScene）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.single_mode.on",
+      "zhTW": "單機模式：ON",
+      "screen": "大廳單機模式切換（LobbyScene）",
+      "maxWidth": 12,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.single_mode.off",
+      "zhTW": "單機模式：OFF",
+      "screen": "大廳單機模式切換（LobbyScene）",
+      "maxWidth": 13,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.single_mode.toast_on",
+      "zhTW": "單機模式已開啟",
+      "screen": "大廳單機模式切換（LobbyScene）",
+      "maxWidth": 14,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.single_mode.toast_off",
+      "zhTW": "單機模式已關閉",
+      "screen": "大廳單機模式切換（LobbyScene）",
+      "maxWidth": 14,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.gacha.local_ten_header",
+      "zhTW": "本地轉蛋結果 · 十連抽",
+      "screen": "大廳轉蛋相關（LobbyScene）",
+      "maxWidth": 19,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.instructor_codex_failed",
+      "zhTW": "教官圖鑑資料載入失敗。",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 20,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.generalList",
+      "zhTW": "武將名冊",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.mercenary",
+      "zhTW": "傭兵結義",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.bonding",
+      "zhTW": "結緣",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.jobChange",
+      "zhTW": "成人禮",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.spiritCodex",
+      "zhTW": "英靈",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.dojoOverview",
+      "zhTW": "道場總覽",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.honorWall",
+      "zhTW": "榮譽牆",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.battle",
+      "zhTW": "戰場",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.rival",
+      "zhTW": "外交・征伐",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 10,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.floodBattle",
+      "zhTW": "洪戰",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.outing",
+      "zhTW": "出巡",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.domestic",
+      "zhTW": "內政",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.recruitHall",
+      "zhTW": "招賢館",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.hallBoard",
+      "zhTW": "任務牆",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.sandtable",
+      "zhTW": "天下沙盤",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.governorHall",
+      "zhTW": "太守府",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.prison",
+      "zhTW": "監獄",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.gacha",
+      "zhTW": "轉蛋",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.shop",
+      "zhTW": "商店",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.warehouse",
+      "zhTW": "倉庫",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.itemBag",
+      "zhTW": "背包",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.seasonPass",
+      "zhTW": "通行證",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.nurture",
+      "zhTW": "開獎・培育",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 10,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.academy",
+      "zhTW": "學府",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.shrine",
+      "zhTW": "祠堂",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.relationGraph",
+      "zhTW": "關係圖鑑",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 9,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.action.supportCard",
+      "zhTW": "支援卡",
+      "screen": "大廳城市選單子功能名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.category.sortie",
+      "zhTW": "出征",
+      "screen": "大廳城市選單分類名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.category.generals",
+      "zhTW": "武將",
+      "screen": "大廳城市選單分類名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.category.domestic",
+      "zhTW": "內政",
+      "screen": "大廳城市選單分類名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.category.nurture",
+      "zhTW": "培育",
+      "screen": "大廳城市選單分類名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.category.shop",
+      "zhTW": "商城",
+      "screen": "大廳城市選單分類名（LobbyCityHubController）",
+      "maxWidth": 8,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.toast.feature_not_open",
+      "zhTW": "此功能尚未開放",
+      "screen": "大廳提示訊息（LobbyScene）",
+      "maxWidth": 14,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    },
+    {
+      "key": "ui.lobby.loading.hint",
+      "zhTW": "幕府大堂整備中，請稍候……",
+      "screen": "大廳載入提示（LobbyScene）",
+      "maxWidth": 22,
+      "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+    }
+  ]
+}

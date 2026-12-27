@@ -15,7 +15,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
 import { openYearEndPages } from '../../coreux/YearEndPages';
 import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
-import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
+import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, unfinishedCeremonyYear, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
@@ -311,6 +311,23 @@ export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number)
         void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
         return result;
     }, creditYearEndReward);
+}
+
+/**
+ * 典禮開著時被關掉：重開後用存檔裡的年份與分數重算名次，裝回「未看完」狀態並回傳年份（沒有回 0）。
+ * 入帳沿用同一 grantKey；發放紀錄已滿、無法確認有沒有發過時不再送。黑馬獎重啟後無從重算，不在補播內。
+ */
+export function restoreUnfinishedCeremony(ctx: LobbySeasonPanelsContext): number {
+    const session = services().session;
+    const record = session.lastCeremonyRecord;
+    const year = unfinishedCeremonyYear(record, session.gameTime.currentYear, session.honorWallSlice().honorWallRecords.map((item) => item.year));
+    if (!record || year <= 0 || yearEndSettlementOf(session.clanUuid)?.year === year) return 0;
+    const credit = session.canResendYearEndReward(year)
+        ? creditYearEndReward
+        : async () => ({ ok: true, alreadyClaimed: true, silver: 0, gems: 0, silverBalance: null });
+    settleYearEnd(session.clanUuid, year, () => YearEndRankingService.evaluateYearEndRanking(year,
+        [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit);
+    return year;
 }
 
 /** 進大廳時：上一次歲末賞賜沒入帳成功就再送一次 */

@@ -30,14 +30,15 @@ const C_SUB = new Color(190, 200, 220, 255);
 const ROWS_PER_PAGE = 5;
 /** 一筆掛單件數上限＝市集每季需求件數；超過會永遠賣不掉。 */
 const MAX_LOT = marketSeasonUnitCap(parseNpcMarketBuyParams(rawNpcBuy));
-const REASON_ZH: Record<string, string> = {
-    'no-stock': '庫房數量不足',
-    'bad-count': '數量不對',
-    'bad-price': '單價不對',
-    'bad-good': '找不到這個成品',
-    'bad-season': '季數不對',
-    'missing-field': '資料不完整',
-    'no-api': '目前無法上架',
+/** 上架失敗原因 → [i18n 鍵, 中文後備] */
+const REASON_ZH: Record<string, [string, string]> = {
+    'no-stock': ['life.player_list.reason.no_stock', '庫房數量不足'],
+    'bad-count': ['life.player_list.reason.bad_count', '數量不對'],
+    'bad-price': ['life.player_list.reason.bad_price', '單價不對'],
+    'bad-good': ['life.player_list.reason.bad_good', '找不到這個成品'],
+    'bad-season': ['life.player_list.reason.bad_season', '季數不對'],
+    'missing-field': ['life.player_list.reason.missing_field', '資料不完整'],
+    'no-api': ['life.player_list.reason.no_api', '目前無法上架'],
 };
 
 interface GoodRow { goodId: string; count: number; basePrice: number; name: string }
@@ -84,7 +85,7 @@ export class LifePlayerListPanel extends Component {
             const cur = this.qty.get(g.goodId) ?? 1;
             this.qty.set(g.goodId, Math.max(1, Math.min(cur, g.count)));
         }
-        this.emptyLb.string = this.goods.length === 0 ? '庫房裡沒有可上架的成品' : '';
+        this.emptyLb.string = this.goods.length === 0 ? services().i18n.tr('life.player_list.empty', '庫房裡沒有可上架的成品') : '';
         this.statusLb.string = this.statusMsg;
         const left = String(services().session.playerSeasonSellLeft);
         const text = this.t('life.listing_board.season_left', left);
@@ -93,7 +94,7 @@ export class LifePlayerListPanel extends Component {
             const g = this.goods[i];
             this.rowRoots[i].active = g !== undefined;
             if (!g) continue;
-            this.rowLbs[i].string = `${g.name}　單價 ${consignSilverOf(g.basePrice)} 銀兩　庫房 ${g.count}`;
+            this.rowLbs[i].string = services().i18n.tr('life.player_list.row', '{0}　單價 {1} 銀兩　庫房 {2}', g.name, String(consignSilverOf(g.basePrice)), String(g.count));
             this.qtyLbs[i].string = String(this.qty.get(g.goodId) ?? 1);
         }
     }
@@ -112,7 +113,8 @@ export class LifePlayerListPanel extends Component {
         const count = this.qty.get(g.goodId) ?? 1;
         const res = await services().session.listPlayerGoods(g.goodId, count, g.basePrice);
         if (res.ok === false && res.reason === 'busy') return;
-        this.statusMsg = res.ok === true ? `已上架 ${g.name} × ${count}` : (REASON_ZH[(res as { reason: string }).reason] ?? '上架失敗');
+        const [failKey, failZh] = REASON_ZH[(res as { reason: string }).reason] ?? ['life.player_list.fail', '上架失敗'];
+        this.statusMsg = res.ok === true ? services().i18n.tr('life.player_list.listed', '已上架 {0} × {1}', g.name, String(count)) : services().i18n.tr(failKey, failZh);
         await this.refresh();
     }
 
@@ -132,7 +134,7 @@ export class LifePlayerListPanel extends Component {
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         const title = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
-        title.string = '上架成品';
+        title.string = services().i18n.tr('life.player_list.title', '上架成品');
         placeBox(title.node, cw * 0.03, ch * 0.86, cw * 0.44, ch * 0.13);
         this.leftLb = makeLabel(card, 'SeasonLeft', PHONE_MIN_FONT, C_SUB, 'right');
         placeBox(this.leftLb.node, cw * 0.49, ch * 0.86, cw * 0.48, ch * 0.13);
@@ -161,7 +163,7 @@ export class LifePlayerListPanel extends Component {
             const listBtn = makeBox(root, 'List', C_BUY);
             placeBox(listBtn, cw * 0.79, rowH * 0.12, cw * 0.15, rowH * 0.6);
             const listLb = makeLabel(listBtn, 'L', PHONE_MIN_FONT, C_TEXT);
-            listLb.string = '上架';
+            listLb.string = services().i18n.tr('life.player_list.list_btn', '上架');
 
             const idx = i;
             const hit = (name: string, x: number, w: number, onTap: () => void): void => {
@@ -189,7 +191,7 @@ export class LifePlayerListPanel extends Component {
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * 0.01, cw * 0.17, ch * 0.135);
         const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
-        closeLb.string = '關閉';
+        closeLb.string = services().i18n.tr('life.listing_board.close', '關閉');
         tapButton(closeBtn, () => this.close());
     }
 }

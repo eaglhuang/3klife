@@ -1,7 +1,11 @@
+import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
 import { watchBattleSettlement } from '../components/BattleStuckNotice';
+import { LifeWeekEntry } from '../life/cocos/LifeWeekEntry';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+import { buildRematchEncounter, parseRematchId, rematchBaseId, rematchIdFor, type RematchConfig } from '../../core/systems/StageRematch';
 import { outingCandidates } from '../../core/outing/OutingCandidates';
 import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
+import { playerErrorText } from '../core/PlayerErrorText';
 import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
@@ -138,6 +142,7 @@ import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
 import { installSavePausedHint } from '../components/SavePausedHint';
 import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
@@ -223,7 +228,7 @@ import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons 
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
 import { borrowGeneralPortrait, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { PortraitBorrows } from '../core/PortraitBorrows';
-import { borrowInto } from '../core/AvatarBorrows';
+import { borrowInto, dropSpriteBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
@@ -331,6 +336,7 @@ import { oathGiftLine } from '../../core/systems/BloodlineOathGift';
 import { oathMatchmakerBonus, oathMatchmakerLine } from '../../core/systems/MarriageOathMatchmaker';
 import { SeasonEventPopupController } from '../core/SeasonEventPopupController';
 import type { SeasonEventModalHost } from '../core/SeasonEventModalHost';
+import { Year2LetterDesk, year2LetterSurface } from './lobby/Year2LetterDesk';
 import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../core/SeasonChroniclePopupController';
 import { holdDailySubsidyNotice, peekDailySubsidyNotice, releaseDailySubsidyNotice, shouldPresentDailySubsidy } from '../core/DailySubsidyPopupGate';
 import { LineageMilestonePopupController } from '../core/LineageMilestonePopupController';
@@ -360,6 +366,7 @@ import { shouldShowMentorUnlockPrompt } from '../../core/systems/MentorGuidance'
 import { buildPromotionHallGuide, buildRankUnlockPopupView, installOfficerFeatureUnlocks, lobbyActionLock, type LobbyActionLock, lockedActionToast, nextRankPreviewLine, PromotionHallGuide } from '../../core/systems/OfficerFeatureUnlocks';
 import { buildLockReason, lockReasonText } from '../../core/systems/Year1ProgressHint';
 import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
+import { meetLookupFrom } from '../../core/dialogue/FirstYearMeetLines';
 import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
 import { playYouthMeetsBeforeSummer } from '../coreux/FirstYearMeetPage';
 import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
@@ -455,7 +462,7 @@ import { DestinyShopController } from '../core/DestinyShopController';
 import { SupportExchangePage } from '../coreux/SupportExchangePage';
 import { exchangeSupportCard, loadSupportExchange } from '../../core/gacha/SupportExchange';
 import { INSTRUCTOR_CARD_ART_MAP_JSON, type InstructorCardArtEntry } from '../../core/systems/InstructorCardArt';
-import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
+import { dressDestinyShopPortrait, releaseDestinyShopArt } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
 import { comboHandSources, listCombos } from '../../core/systems/ComboRoster';
@@ -638,6 +645,8 @@ function lobbyBlockingScreens(orientation: string): string[] {
 
 /** 多久看一次培育院開出去的功能頁關了沒（秒） */
 const NURTURE_RETURN_TICK = 0.2;
+/** 子選單／分類名稱的翻譯（給 lobbyActionName 用，不依賴建構時的服務） */
+const lobbyNameTr = (key: string, zh: string): string => services().i18n.tr(key, zh);
 
 /** 教學後那句傳令停幾秒 */
 const FIRST_GUIDE_SEC = 6;
@@ -651,6 +660,9 @@ export class LobbyScene extends Component {
     private _lobbyLoadingHint: Node | null = null;
     private _hiddenWatchdog: ReturnType<typeof setTimeout> | undefined;
     private _lobbyEncounters: EncounterConfig[] = [];
+    /** 舊地新戰敵將池；讀不到就沒有這一仗 */
+    private _rematchConfig: RematchConfig | null = null;
+    private _dormWeek: LifeWeekEntry | null = null;
     /** 大廳開戰清單（含戰前編制、快速出戰）：每次讀都依目前存檔濾掉第一年劇情關 */
     private get _encounters(): EncounterConfig[] {
         return visibleStages(this._lobbyEncounters, services().session.isReworkSave());
@@ -1107,8 +1119,8 @@ export class LobbyScene extends Component {
             for (const general of starUpTargetsOf(owned, choices)) {
                 const result = await services().session.addStarUpCard(general.id);
                 if (auto) continue;
-                if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? `${general.name} 升至 ★${result.stars}`));
-                else if (result) this._showToast(`${general.name} 同名卡 +1`);
+                if (result?.raised) void this._recruitLineToast(general.id, 'star_up').then((line) => this._showToast(line ?? services().i18n.tr('ui.lobby.toast.star_up', '{0} 升至 ★{1}', general.name, String(result.stars))));
+                else if (result) this._showToast(services().i18n.tr('ui.lobby.toast.duplicate_card', '{0} 同名卡 +1', general.name));
             }
         } finally {
             const collected = this._starUpBatchBuffer;
@@ -1180,7 +1192,7 @@ export class LobbyScene extends Component {
     }
 
     async start() {
-        SceneLoadProgress.begin('正在準備大廳', 100);
+        SceneLoadProgress.begin(services().i18n.tr('ui.lobby.loading.preparing', '正在準備大廳'), 100);
         // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
         lobbyCoverDeadline.arm();
         try {
@@ -1228,7 +1240,7 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
-        installSavePausedHint(() => { const blocked = services().saveBlocked; if (blocked) this._setLobbyHidden(false); return blocked; }, () => this._savePausedText(), {
+        installSavePausedHint(() => { const blocked = services().saveBlocked; if (blocked) this._setLobbyHidden(false); return blocked || services().session.saveFailing; }, () => services().saveBlocked ? this._savePausedText() : saveFailedHintText(), {
             stale: () => services().saveStaleTab,
             copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
             reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
@@ -1236,6 +1248,7 @@ export class LobbyScene extends Component {
         lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+        warnVolatileSaveOnce(this.node);
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
         // 後掛的面板一律放在最上層，所以每掛一個就把開場面板拉回最上層。舊玩家照原順序。
         const openingFirst = shouldMountOpeningFirst(this._isNewPlayer, services().session.openingPhase);
@@ -1424,13 +1437,15 @@ export class LobbyScene extends Component {
             // 五份設定一起讀（原本一件接一件各一次往返）；後四份讀不到各自用預設，不擋大廳
             const optional = (path: string): Promise<{ raw?: unknown; error?: unknown }> =>
                 services().resource.loadJson<unknown>(path, { tags: ['LobbyScene'] }).then((raw) => ({ raw }), (error: unknown) => ({ error }));
-            const [encounterEnvelope, defenseData, newsData, gazetteData, scheduleData] = await Promise.all([
+            const [encounterEnvelope, defenseData, newsData, gazetteData, scheduleData, rematchData] = await Promise.all([
                 services().resource.loadJson<{ encounters: EncounterConfig[] }>('data/encounters', { tags: ['LobbyScene'] }),
                 optional('data/year-end-defense'),
                 optional('data/season-news-rules'),
                 optional('data/season-gazette-pool'),
                 optional('data/stage-season-schedule'),
+                optional('data/stage-rematch'),
             ]);
+            this._rematchConfig = (rematchData.raw as RematchConfig | undefined) ?? null;
             const allEncounters = encounterEnvelope.encounters ?? [];
             // 守城戰（PROG-2-9425）由年終流程開打，不進大廳開戰清單
             this._lobbyEncounters = allEncounters.filter((e) => !e.extreme && e.battleKind !== 'defense');
@@ -2347,7 +2362,7 @@ export class LobbyScene extends Component {
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
-        if (lockedHint) services().event.emit('SHOW_TOAST', { message: `${lockedHint}；本季可重打已通關的關卡`, duration: 3 });
+        if (lockedHint) services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.locked_replay', '{0}；本季可重打已通關的關卡', lockedHint), duration: 3 });
         // 有關卡且本次還沒確認編制 → 先開編制視窗（PROG-2-11953）；確認後旗標為 true，模式彈窗返回不會重開
         if (this._loadoutGate.needsLoadout(encounter?.id)) {
             this._sortieFromBattleEntry = true;
@@ -2384,7 +2399,7 @@ export class LobbyScene extends Component {
         const pgId = session.resolveLeadGeneralId(encounter.playerGeneralId);
         // 先計次（免費次數或軍令狀）：偵查詢問按了返回的取消不計次；條件不符（換日、道具被用掉）直接不結算
         if (!(await session.spendQuickResolveUse(encounter))) {
-            services().event.emit('SHOW_TOAST', { message: `極速決戰不可用：${session.checkQuickResolve(encounter).reason || '次數不足'}`, duration: 3 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.quick_resolve_unavailable', '極速決戰不可用：{0}', session.checkQuickResolve(encounter).reason || services().i18n.tr('ui.lobby.toast.count_short', '次數不足')), duration: 3 });
             return null;
         }
         const siege = lifespanCommandForBattleKind(encounter.battleKind);
@@ -2415,7 +2430,7 @@ export class LobbyScene extends Component {
             watchBattleSettlement(recording, () => this.node?.isValid ? this.node : null);
             const settlement = await recording;
             const entry = settlement.entries[0];
-            if (entry) details.push(`${player?.name ?? pgId} 精力 ${entry.vitalityBefore}→${entry.vitalityAfter}，功勳 +${entry.meritGained}${entry.epGained > 0 ? `，EP +${entry.epGained}` : ''}`);
+            if (entry) details.push(services().i18n.tr('ui.lobby.detail.vitality_merit', '{0} 精力 {1}→{2}，功勳 +{3}{4}', player?.name ?? pgId, String(entry.vitalityBefore), String(entry.vitalityAfter), String(entry.meritGained), entry.epGained > 0 ? services().i18n.tr('ui.lobby.detail.ep_gain', '，EP +{0}', String(entry.epGained)) : ''));
             details.push(...settlement.awakenings.flatMap(factorAwakeningLines));
             // 戰後獎懲（糧草／黃金／武將經驗／戰利品／兵源回扣／民心）一併列在結算（PROG-2-9149）
             details.push(...settlement.aftermathLines);
@@ -2747,6 +2762,8 @@ export class LobbyScene extends Component {
                     this._academyEventPage.hide();
                 },
             },
+            // 第二年劇情信（data/year2-letters.json 旗標，預設關）
+            letters: new Year2LetterDesk(year2LetterSurface(() => this.node, (node) => this._bringNodeToFront(node))),
             // 重大共鳴：共用領獎畫面（只呈現）
             resonancePage: {
                 show: (input) => this._academyResonance.show(this.node, input, {
@@ -3127,7 +3144,20 @@ export class LobbyScene extends Component {
             return;
         }
 
-        void flow.openFromMenu();
+        void flow.openFromMenu().then(() => this._playDormWeek());
+    }
+
+    /**
+     * 宿舍兩段（第 2 年春）：大街上的徽章要自己點才看得到，學府修業中再播一次保底。
+     * 看過與否、能不能看沿用週劇情自己的旗標和條件，一次只播一則。
+     */
+    private async _playDormWeek(): Promise<void> {
+        if (!services().session.isAcademyActive) return;
+        const entry = (this._dormWeek ??= new LifeWeekEntry());
+        await entry.load();
+        if (!this.isValid || entry.isOpen) return;
+        const week = entry.available(firstYearFlowConfig().youthIds);
+        if (week && week.id.startsWith('opening_roommates_')) entry.open(this.node, week);
     }
 
     /** 改造第二年春天：交情最深的少年主動來找（不記存檔；入學前回大廳重建或換季時會再提） */
@@ -3167,8 +3197,8 @@ export class LobbyScene extends Component {
             markStyle: PROMOTION_MARK_STYLE,
             guideSpeech: speech,
             acceptLabel: guard.actionButtonTextKey === 'ui.academy.empty_guard.btn_go_family' ? i18n.tr(guard.actionButtonTextKey, '回府陪孩子')
-                : guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
-            declineLabel: '稍後再議',
+                : guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : services().i18n.tr('ui.lobby.btn.ok', '知道了'),
+            declineLabel: services().i18n.tr('ui.lobby.btn.later', '稍後再議'),
             actionId: 'academy-empty-guide',
             onAccept: () => {
                 this._guideQueue.dequeue('academy-empty-guide');
@@ -3240,7 +3270,7 @@ export class LobbyScene extends Component {
             ensureLoaded: async () => {
                 if (services().session.npcFriendMentors.length === 0) await services().loadNpcFriendMentors();
             },
-            notifyEmpty: () => services().event.emit('SHOW_TOAST', { message: '目前沒有可借用的好友教官', duration: 2 }),
+            notifyEmpty: () => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_friend_instructor', '目前沒有可借用的好友教官'), duration: 2 }),
         });
         await this._mentorBorrow.mount();
     }
@@ -3312,11 +3342,11 @@ export class LobbyScene extends Component {
         if (!friend || !this._nurtureFlow) return false;
         const card = friendMentorCard(friend, await this._loadSupportCatalog(), this._generals);
         if (!card) {
-            services().event.emit('SHOW_TOAST', { message: '找不到這位好友教官的支援卡資料', duration: 2 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_card_missing', '找不到這位好友教官的支援卡資料'), duration: 2 });
             return false;
         }
         this._nurtureFlow.setBorrowedMentor(friend.friendId, card);
-        services().event.emit('SHOW_TOAST', { message: `${card.name} ★${card.stars ?? 0} 將作為第 6 位教官入學`, duration: 2 });
+        services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_instructor_enter', '{0} ★{1} 將作為第 6 位教官入學', card.name, String(card.stars ?? 0)), duration: 2 });
         this._refreshNurtureFlow();
         return true;
     }
@@ -3329,7 +3359,7 @@ export class LobbyScene extends Component {
             recordId: `borrow-${sessionId}-${friendId}-${Date.now()}`,
         });
         if (result.ok === false) return { ok: false, message: services().i18n.t(`ui.general.mentor.borrow.blocked.${result.blocked}`) };
-        services().event.emit('SHOW_TOAST', { message: `好友借用完成，結義點數 +${result.ownerBondReward}`, duration: 2 });
+        services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.friend_borrow_done', '好友借用完成，結義點數 +{0}', String(result.ownerBondReward)), duration: 2 });
         return { ok: true };
     }
 
@@ -3492,7 +3522,7 @@ export class LobbyScene extends Component {
             openCategory: this._cityHubCategory,
             actionLabels: {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
-                prison: prisonView.dot ? `${lobbyActionName('prison')} ●` : lobbyActionName('prison'),
+                prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
             },
@@ -3606,7 +3636,7 @@ export class LobbyScene extends Component {
             void task()
                 .catch((error) => {
                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 開獎 / 培育動作失敗', error);
-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
+                    services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.op_failed', '操作失敗')), duration: 2.5 });
                 })
                 .finally(() => { this._refreshNurtureFlow(); });
         };
@@ -3658,7 +3688,7 @@ export class LobbyScene extends Component {
             event.on(GAME_SESSION_EVENTS.GeneralUnveiled, (payload?: unknown) => {
                 const unveiled = payload as UnveilingEvent | undefined;
                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
-                const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
+                const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : services().i18n.tr('ui.lobby.name.heir', '子嗣');
                 services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important', lobby: true });
                 this._refreshNurtureFlow();
             }),
@@ -4155,7 +4185,7 @@ export class LobbyScene extends Component {
             },
             onError: (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
-                toast(error instanceof Error ? error.message : '內政任務失敗');
+                toast(playerErrorText(error, services().i18n.tr('ui.lobby.err.domestic_mission', '內政任務失敗')));
             },
             eventLine: () => deps.eventLine?.() ?? null,
             journalPending: () => (deps.journalPending?.() ?? 0) > 0,
@@ -4509,7 +4539,7 @@ export class LobbyScene extends Component {
         const recovered = session.claimRevengeRecovery(pct);
         this._dailyReport = this._dailyReport.withoutRevenge();
         void session.save().catch(() => undefined);
-        this._showToast(recovered > 0 ? `復仇取回糧草 ${recovered}` : '沒有可取回的糧草');
+        this._showToast(recovered > 0 ? services().i18n.tr('ui.lobby.toast.revenge_recovered', '復仇取回糧草 {0}', String(recovered)) : services().i18n.tr('ui.lobby.toast.nothing_to_recover', '沒有可取回的糧草'));
     }
 
     /** 大廳許願祭壇（doc_spec_0002 §E-7，PROG-2-1199）：入口暫放晨報派遣板；許願／加速／領取成功後存檔 */
@@ -4628,7 +4658,7 @@ export class LobbyScene extends Component {
                     onboarding: services().session.onboarding,
                     openingLetter: services().session.openingLetter,
                 }),
-                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important', lobby: true }),
+                notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.beauty_arrived', '紅顏 {0} 前來相會，已加入名冊，可到「武將 → 結緣」配對', name), duration: 4, level: 'important', lobby: true }),
                 notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.opening.starter_academy_hint', '少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。', name), duration: 6, lobby: true }),
                 pickStarterYouth: options => this._pickStarterYouth(options),
                 advanceOpening: event => { this._advanceOpening(event); },
@@ -4869,7 +4899,7 @@ export class LobbyScene extends Component {
         if (!binder) return;
         const status = services().session.extremeTaskStatus(Date.now());
         const enemyId = this._extremeEncounterOf(status.stageId)?.enemyGeneralId;
-        const bossName = this._generals.find((g) => g.id === enemyId)?.name ?? enemyId ?? '尚未開放';
+        const bossName = this._generals.find((g) => g.id === enemyId)?.name ?? enemyId ?? services().i18n.tr('ui.lobby.state.not_open', '尚未開放');
         applyFlowView(binder, extremeTaskFlowView({ freeLeft: status.freeLeft, orders: status.orders, bossName }, this._extremeTaskMessage));
     }
 
@@ -4883,7 +4913,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const encounter = this._extremeEncounterOf(session.extremeTaskStatus(Date.now()).stageId);
         if (!encounter) {
-            this._extremeTaskMessage = '本週的 BOSS 關卡資料讀取失敗';
+            this._extremeTaskMessage = services().i18n.tr('ui.lobby.extreme.boss_load_failed', '本週的 BOSS 關卡資料讀取失敗');
             this._refreshExtremeTask();
             return;
         }
@@ -4891,7 +4921,7 @@ export class LobbyScene extends Component {
         if (this._blockReworkSortie(encounter)) return;
         const started = await session.startExtremeTask(Date.now());
         if (!started.ok) {
-            this._extremeTaskMessage = '本週次數已用完，也沒有極限挑戰令';
+            this._extremeTaskMessage = services().i18n.tr('ui.lobby.extreme.no_attempts', '本週次數已用完，也沒有極限挑戰令');
             this._refreshExtremeTask();
             return;
         }
@@ -4912,7 +4942,7 @@ export class LobbyScene extends Component {
                 return {
                     // 滅亡國殘部顯示舊國（PROG-2-1848），其餘原主尚無正式來源（暫定）；稀有度與實際結義扣點同源（rarityOfTemplate，PROG-2-1153）
                     originalOwnerName: fallenOwnerLabel(services().session.fallenOfficerNationName(state.generalId)),
-                    generalName: general?.name ?? state.generalId ?? '未知武將',
+                    generalName: general?.name ?? state.generalId ?? services().i18n.tr('ui.lobby.name.unknown_general', '未知武將'),
                     rarity: (general ? rarityOfTemplate(general) : undefined) ?? 'R',
                 };
             },
@@ -5061,7 +5091,7 @@ export class LobbyScene extends Component {
         const scene = this;
         this._sortieSetupCtxCache = {
             get generals() { return scene._generals; },
-            get encounters() { return scene._encounters; },
+            get encounters() { const c = scene._currentEncounter(); return c && parseRematchId(c.id) ? [...scene._encounters, c] : scene._encounters; },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get deckSelect() { return scene._deckSelect; },
             get leadSelect() { return scene._leadSelect; },
@@ -5391,7 +5421,7 @@ export class LobbyScene extends Component {
 
     /** 上鎖原因白話提示（PROG-2-11028）：走 lobby.lock.reason* 鍵與參數，不寫死中文 */
     private _showLockReason(action: string, lock: LobbyActionLock): void {
-        const reason = buildLockReason(lobbyActionName(action), lock, services().session.officerState.officerExp);
+        const reason = buildLockReason(lobbyActionName(action, lobbyNameTr), lock, services().session.officerState.officerExp);
         const text = lockReasonText(reason, this._panelT);
         if (text) this._showToast(text);
     }
@@ -5615,7 +5645,7 @@ export class LobbyScene extends Component {
     private async _openRelationGraph(): Promise<void> {
         const generals = ownedLivingGenerals(services().session.roster);
         if (generals.length === 0) {
-            services().event.emit('SHOW_TOAST', { message: '目前沒有可查看的武將', duration: 2 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_general_to_view', '目前沒有可查看的武將'), duration: 2 });
             return;
         }
         if (!services().historicalPairTable()) await services().loadHistoricalPairs();
@@ -5935,6 +5965,7 @@ export class LobbyScene extends Component {
         if (this._redFaceHost) {
             this._redFaceHost.node.active = false;
         }
+        this._dropFramePortraits('redFace', this._redFaceHost, [0, 1, 2, 3, 4].map((i) => `frame${i}Portrait`));
         this._openDaughterRoutePopupIfPending();
         // 俘虜頁先開，提議窗由 _marriageHeld 擋到俘虜頁收起後（PROG-2-12475）
         this._openPrisonerPopupIfPending();
@@ -6219,7 +6250,7 @@ export class LobbyScene extends Component {
         node.parent = this.node;
         node.addComponent(UITransform).setContentSize(LOBBY_LOADING_HINT_SIZE.width, LOBBY_LOADING_HINT_SIZE.height);
         const label = node.addComponent(Label);
-        label.string = LOBBY_LOADING_HINT_TEXT;
+        label.string = services().i18n.tr('ui.lobby.loading.hint', LOBBY_LOADING_HINT_TEXT);
         label.fontSize = LOBBY_LOADING_HINT_FONT_SIZE;
         label.lineHeight = LOBBY_LOADING_HINT_FONT_SIZE + 8;
         label.color = new Color(232, 200, 120, 255);
@@ -6577,7 +6608,7 @@ export class LobbyScene extends Component {
     private _onClickOpenSandtable(): void {
         const session = services().session;
         if (!session.sandtableStage) {
-            services().event.emit('SHOW_TOAST', { message: '官職尚未達沙盤階段，暫時無法進入天下沙盤', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.sandtable_locked', '官職尚未達沙盤階段，暫時無法進入天下沙盤'), duration: 2.5 });
             return;
         }
         const payload: SandtableTerritoryOpenPayload = {
@@ -6594,7 +6625,7 @@ export class LobbyScene extends Component {
     private _placeSandtableMarker(territoryId: string): boolean {
         const placed = services().session.placeSandtableMarker(territoryId);
         if (!placed) {
-            services().event.emit('SHOW_TOAST', { message: '無法在此領地放置標記', duration: 2 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.marker_blocked', '無法在此領地放置標記'), duration: 2 });
             return false;
         }
         this._refreshSeasonHud();
@@ -6755,7 +6786,7 @@ export class LobbyScene extends Component {
     private _onClickHallDetail(index: number): void {
         const task = this._hallBoard?.taskAt(index);
         if (!task) {
-            services().event.emit('SHOW_TOAST', { message: '此格目前沒有任務', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.cell_no_mission', '此格目前沒有任務'), duration: 2.5 });
             return;
         }
         this._openHallDetailById(task.Task_ID);
@@ -7068,7 +7099,7 @@ export class LobbyScene extends Component {
         const session = services().session;
         const profile = session.hallStageProfile(generalId);
         if (!profile) return null;
-        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), isAlive: () => this.isValid }, generalId);
+        seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), lookup: meetLookupFrom((k) => services().i18n.t(k)), isAlive: () => this.isValid }, generalId);
         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
         if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
             return { name: profile.name, text: pickChildLine(this._mindBarkTaps++, generalId === FIRST_YEAR_ENTRUSTED_CHILD.id) };
@@ -7921,7 +7952,7 @@ export class LobbyScene extends Component {
             bringToFront: (node) => this._bringNodeToFront(node),
             onError: (error) => {
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招賢館操作失敗', error);
-                services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
+                services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.op_failed', '操作失敗')), duration: 2.5 });
             },
         });
         this._recruitPage.open();
@@ -7945,6 +7976,12 @@ export class LobbyScene extends Component {
     }
 
     /** 六框全身立繪（PROG-2-1126）：臉高統一、眼睛同高、臉置中；框外裁掉。沒立繪的用剪影頭像。 */
+    /** 關窗時還掉卡框立繪；序號往前推，還在載的那批回來也不會再套上去 */
+    private _dropFramePortraits(prefix: string, host: UIScreenPreviewHost | null | undefined, ids: readonly string[]): void {
+        this._avatarSeq.set(prefix, (this._avatarSeq.get(prefix) ?? 0) + 1);
+        for (const id of ids) dropSpriteBorrow(host?.binder?.getSprite(id));
+    }
+
     private _applyFramePortraits(
         binder: NonNullable<UIScreenPreviewHost['binder']>,
         prefix: string,
@@ -8057,7 +8094,7 @@ export class LobbyScene extends Component {
                 }
                 const mercName = (uid: string): string => {
                     const merc = services().session.mercenaries.mercenaries.find((m) => m.uid === uid);
-                    return this._generals.find((g) => g.id === merc?.generalId)?.name ?? '傭兵';
+                    return this._generals.find((g) => g.id === merc?.generalId)?.name ?? services().i18n.tr('ui.lobby.name.mercenary', '傭兵');
                 };
                 // 試用第 3 日對話（傭兵 §G 日常互動，PROG-2-1771）
                 for (const uid of payload?.mercenaryDayThree ?? []) {
@@ -8123,7 +8160,7 @@ export class LobbyScene extends Component {
                 const res = session.enrollMatchmakerSpouse(pickIndex);
                 if (res.ok) {
                     services().event.emit('SHOW_TOAST', {
-                        message: `良緣締結！${res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''}已成為主公家眷。`,
+                        message: services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''),
                         duration: 3,
                     });
                     this._refreshWalletPreviewState();
@@ -8131,7 +8168,7 @@ export class LobbyScene extends Component {
                     this._showToast(this._householdNoticeText());
                 } else if (res.reason === 'silver-low') {
                     services().event.emit('SHOW_TOAST', {
-                        message: '家族銀兩不足，媒婆說她不賒帳',
+                        message: services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'),
                         duration: 3,
                     });
                 }
@@ -8234,7 +8271,7 @@ export class LobbyScene extends Component {
             await this._jobChange.confirm();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉職失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '轉職失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.job_change', '轉職失敗')), duration: 2.5 });
         } finally {
             this._refreshJobChange();
             this._refreshCharacterDs3JobChange();
@@ -8370,7 +8407,7 @@ export class LobbyScene extends Component {
             }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 結緣失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '結緣失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.bonding', '結緣失敗')), duration: 2.5 });
         } finally {
             this._refreshBondingSetup();
         }
@@ -8466,7 +8503,7 @@ export class LobbyScene extends Component {
             await this._daughterRoute.choose(route);
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 女兒擇路失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '女兒擇路失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.daughter_path', '女兒擇路失敗')), duration: 2.5 });
         } finally {
             this._refreshDaughterRoutePopup();
         }
@@ -8502,7 +8539,7 @@ export class LobbyScene extends Component {
             services().event.on(GAME_SESSION_EVENTS.MarriageProposalVoided, (payload?: unknown) => {
                 if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
                 const text = services().i18n.t('ui.marriage.voided', String(payload ?? ''));
-                this._showToast(text && text !== 'ui.marriage.voided' ? text : `${String(payload ?? '')}已不在議親之列，這門提親作罷。`);
+                this._showToast(text && text !== 'ui.marriage.voided' ? text : services().i18n.tr('ui.lobby.toast.proposal_withdrawn', '{0}已不在議親之列，這門提親作罷。', String(payload ?? '')));
             }),
         );
     }
@@ -8568,7 +8605,7 @@ export class LobbyScene extends Component {
             }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 回覆提親失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '回覆提親失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.reply_proposal', '回覆提親失敗')), duration: 2.5 });
         } finally {
             this._refreshMarriageProposalPopup();
         }
@@ -8665,7 +8702,7 @@ export class LobbyScene extends Component {
                 if (this._prisoner?.getView().enabled[id] === false) return;
                 void Promise.resolve(fn()).catch((error) => {
                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
+                    services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.captive', '俘虜處置失敗')), duration: 2.5 });
                 }).finally(() => {
                     this._refreshPrisonerPopup();
                     // 頓悟要等玩家回答才扣款：回答完再重畫一次黃金
@@ -8876,6 +8913,7 @@ export class LobbyScene extends Component {
         if (sprite?.isValid) sprite.spriteFrame = null;
         this._prisonerArt?.release();
         this._prisonerArt = null;
+        this._dropFramePortraits('prisoner', this._prisonerHost, ['dispPortrait']);
         // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
         this._afterPrisonerClosed();
     }
@@ -8918,7 +8956,11 @@ export class LobbyScene extends Component {
         });
         this._destinyShop = shop;
         this._destinyShopHost = await this._mountPreviewScreenHost('DestinyShopHost', 'destiny-shop-screen', [
-            { buttonId: 'btnCloseDestiny', handler: () => { if (this._destinyShopHost) this._destinyShopHost.node.active = false; } },
+            { buttonId: 'btnCloseDestiny', handler: () => {
+                if (!this._destinyShopHost) return;
+                this._destinyShopHost.node.active = false;
+                if (this._destinyShopHost.binder) releaseDestinyShopArt(this._destinyShopHost.binder);
+            } },
             { buttonId: 'btnPrevDestiny', handler: () => { shop.cycle(-1); this._refreshDestinyShop(); } },
             { buttonId: 'btnNextDestiny', handler: () => { shop.cycle(1); this._refreshDestinyShop(); } },
             { buttonId: 'btnExchangeDestiny', handler: () => {
@@ -8945,9 +8987,9 @@ export class LobbyScene extends Component {
 
     /** 轉蛋輪播序號 → 天命商店池；紅顏池（召喚券）不累計天命值 */
     private _destinyPoolOf(index: number): { poolId: string; title: string } | null {
-        if (index === GACHA_POOL_INDEX.general) return { poolId: GACHA_GENERAL_POOL_ID, title: '名將池' };
-        if (index === GACHA_POOL_INDEX.limited) return { poolId: LIMITED_POOL_ID, title: '限定池' };
-        if (index === GACHA_POOL_INDEX.support) return { poolId: MENTOR_POOL_ID, title: '教官池' };
+        if (index === GACHA_POOL_INDEX.general) return { poolId: GACHA_GENERAL_POOL_ID, title: services().i18n.tr('ui.lobby.pool.general', '名將池') };
+        if (index === GACHA_POOL_INDEX.limited) return { poolId: LIMITED_POOL_ID, title: services().i18n.tr('ui.lobby.pool.limited', '限定池') };
+        if (index === GACHA_POOL_INDEX.support) return { poolId: MENTOR_POOL_ID, title: services().i18n.tr('ui.lobby.pool.mentor', '教官池') };
         return null;
     }
 
@@ -8956,7 +8998,7 @@ export class LobbyScene extends Component {
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
         if (!host || !this._destinyShop) return;
         if (!pool) {
-            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
+            this._showToast(services().i18n.tr('ui.lobby.toast.hongyan_no_fate', '紅顏池不累計天命值，請切到名將池或限定池。'));
             return;
         }
         // 教官池走自己的兌換頁（1228-a）：抽支援卡，不是天命商店的武將
@@ -9116,7 +9158,7 @@ export class LobbyScene extends Component {
             if (giftResult?.ok && giftTargetId) this._thankForGift(giftTargetId);
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 送禮失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '送禮失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.gift', '送禮失敗')), duration: 2.5 });
         } finally {
             this._refreshPrisonerPopup();
         }
@@ -9214,7 +9256,7 @@ export class LobbyScene extends Component {
             await this._oracle.divine();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 名士占卜失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '名士占卜失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.fortune', '名士占卜失敗')), duration: 2.5 });
         } finally {
             this._refreshSageOracle();
         }
@@ -9228,7 +9270,7 @@ export class LobbyScene extends Component {
             await this._oracle.predict();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 預言子嗣失敗', error);
-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '預言子嗣失敗', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.err.prophecy', '預言子嗣失敗')), duration: 2.5 });
         } finally {
             this._refreshSageOracle();
         }
@@ -9360,16 +9402,15 @@ export class LobbyScene extends Component {
                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
                 : FAST_FORWARD_REASON_TEXT[result.reason];
             services().event.emit('SHOW_TOAST', {
-                message: `快進 ${result.seasons} 季，來到${where}：${reason}`,
+                message: services().i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', String(result.seasons), where, reason),
                 duration: 3,
             });
             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
             if (hall.settled > 0) {
                 // Resources go to the reward screen below; only the experience total stays in the toast
-                const gained = hall.generalExp > 0 ? `武將經驗 +${hall.generalExp}` : '';
+                const gained = hall.generalExp > 0 ? services().i18n.tr('ui.lobby.toast.general_exp', '武將經驗 +{0}', String(hall.generalExp)) : '';
                 services().event.emit('SHOW_TOAST', {
-                    message: `大廳任務回報 ${hall.settled} 件：成功 ${hall.succeeded}、失敗 ${hall.settled - hall.succeeded}${gained ? `
-入帳 ${gained}` : ''}`,
+                    message: services().i18n.tr('ui.lobby.toast.hall_report', '大廳任務回報 {0} 件：成功 {1}、失敗 {2}{3}', String(hall.settled), String(hall.succeeded), String(hall.settled - hall.succeeded), gained ? services().i18n.tr('ui.lobby.toast.hall_report_gain', '\n入帳 {0}', gained) : ''),
                     duration: 3.5,
                 });
             }
@@ -9596,6 +9637,7 @@ export class LobbyScene extends Component {
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
         await releaseSaves?.();
+        if (session.saveFailing) showSeasonUnsaved(this.node);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
         this._seasonArrearsAgain = () => (report && config
             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
@@ -9672,7 +9714,7 @@ export class LobbyScene extends Component {
         this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
         this._sortieFromBattleEntry = true;
         services().event.emit('SHOW_TOAST', {
-            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'),
+            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? services().i18n.tr('ui.lobby.invader.nation_army', '{0}大軍', knownInvader.nationName) : services().i18n.tr('ui.lobby.invader.unknown', '敵軍')),
             duration: 4,
         });
         await this._openFirstBattleLoadout();
@@ -9747,6 +9789,8 @@ export class LobbyScene extends Component {
     /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
     private _reopenUnwatchedCeremony(): void {
         const session = services().session;
+        // 上次典禮沒走完就被關掉：先裝回結果（要在補送之前）
+        seasonPanels.restoreUnfinishedCeremony(this._seasonPanelsCtx);
         // 上一次入帳沒成功的話先補送（同一 grantKey 不重複發）
         void seasonPanels.retryYearEndReward(this._seasonPanelsCtx).catch(() => undefined);
         const year = unwatchedCeremonyYear(session.clanUuid);
@@ -9943,9 +9987,9 @@ export class LobbyScene extends Component {
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
             const died = agingEvents.filter((event) => event.type === 'died').length;
-            const suffix = died > 0 ? `（${died} 位武將離世）` : '';
+            const suffix = died > 0 ? services().i18n.tr('ui.lobby.toast.died_suffix', '（{0} 位武將離世）', String(died)) : '';
             services().event.emit('SHOW_TOAST', {
-                message: `進入${seasonText(advance.current)}${suffix}`,
+                message: services().i18n.tr('ui.lobby.toast.enter_season', '進入{0}{1}', seasonText(advance.current), suffix),
                 duration: 2,
             });
             // Show what this season brought before the other popups. With the mission report stack off, mission
@@ -10032,7 +10076,8 @@ export class LobbyScene extends Component {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
             if (this._pendingYearReport) { this._yearReport?.open(this._pendingYearReport); this._pendingYearReport = null; }
             this._seasonFlowPending = false;
-            services().event.emit('SHOW_TOAST', { message: '推進季度失敗', duration: 2 });
+            if (services().session.saveFailing) showSeasonUnsaved(this.node);
+            else services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.toast.advance_failed', '推進季度失敗')), duration: 2 });
         } finally {
             this._advancingSeason = false;
         }
@@ -10057,7 +10102,7 @@ export class LobbyScene extends Component {
                         this._localGachaService.grantCurrency('scorePoints', event.scoreGain);
                         notes.push(overflowToastText(event.name, event.scoreGain));
                     } else {
-                        notes.push(`${event.name} 突破 ★${event.fromStar} → ★${event.toStar}`);
+                        notes.push(services().i18n.tr('ui.lobby.toast.breakthrough', '{0} 突破 ★{1} → ★{2}', event.name, String(event.fromStar), String(event.toStar)));
                     }
                 });
                 services().session.completeGachaMentorDraw(entry.id);
@@ -10080,7 +10125,7 @@ export class LobbyScene extends Component {
             if (results[0]?.poolId === MENTOR_POOL_ID) {
                 const names = results.map((entry) => entry.general.name).join('、');
                 // 升星／積分提示併進同一則，避免被「獲得教官卡」蓋掉（PROG-2-1095）
-                const message = [`獲得教學投影卡：${names}（學府修業可編入）`, ...mentorNotes].join('\n');
+                const message = [services().i18n.tr('ui.lobby.toast.mentor_card_got', '獲得教學投影卡：{0}（學府修業可編入）', names), ...mentorNotes].join('\n');
                 services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 return;
             }
@@ -10090,10 +10135,10 @@ export class LobbyScene extends Component {
             const parts: string[] = [];
             if (rebirths.length > 0) {
                 const overflow = rebirths.filter((entry) => entry.overflow).length;
-                parts.push(`${rebirths.length - overflow} 位轉生`);
-                if (overflow > 0) parts.push(`${overflow} 位滿轉溢出`);
+                parts.push(services().i18n.tr('ui.lobby.summary.rebirth', '{0} 位轉生', String(rebirths.length - overflow)));
+                if (overflow > 0) parts.push(services().i18n.tr('ui.lobby.summary.overflow', '{0} 位滿轉溢出', String(overflow)));
             } else if (duplicates.length > 0) {
-                parts.push(`${duplicates.length} 位已持有`);
+                parts.push(services().i18n.tr('ui.lobby.summary.owned', '{0} 位已持有', String(duplicates.length)));
             }
             if (parts.length > 0) {
                 services().event.emit('SHOW_TOAST', { message: parts.join('，'), duration: 2.2 });
@@ -10103,7 +10148,7 @@ export class LobbyScene extends Component {
             if (rebirths.length > 0) await services().loadUltimateDefinitions();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 抽卡結果寫入名冊 / 存檔失敗', error);
-            services().event.emit('SHOW_TOAST', { message: '武將存檔失敗，請稍後再試', duration: 2.5 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.save_failed', '武將存檔失敗，請稍後再試'), duration: 2.5 });
         }
     }
 
@@ -10670,14 +10715,14 @@ export class LobbyScene extends Component {
         const general = this._characterDs3General;
         const enabled = this._soulInjectCandidates().filter((candidate) => candidate.enabled);
         if (!general || enabled.length === 0) {
-            this._showToast('沒有可寄宿的戰魂');
+            this._showToast(services().i18n.tr('ui.lobby.toast.no_soul_to_lodge', '沒有可寄宿的戰魂'));
             return;
         }
         const first = enabled[0];
         if (this._soulInjectArmedDeadUid !== first.deadUid) {
             this._soulInjectArmedDeadUid = first.deadUid;
             const list = enabled.map((candidate) => `${candidate.deadUid}（+${candidate.tp} TP）`).join('、');
-            this._showToast(`可寄宿：${list}，再點一次確認寄宿第一筆`);
+            this._showToast(services().i18n.tr('ui.lobby.toast.lodge_confirm', '可寄宿：{0}，再點一次確認寄宿第一筆', list));
             return;
         }
         this._soulInjectArmedDeadUid = null;
@@ -10687,7 +10732,7 @@ export class LobbyScene extends Component {
         // cc 設定沒開 strictNullChecks，union 不會依 .ok 收斂
         const failure = result as { ok: false; reason: string };
         const reasonText = result.ok ? '' : services().i18n.t(SOUL_INJECT_REASON_I18N_KEY[failure.reason] ?? 'ui.general.soul_inject.reason.unknown');
-        this._showToast(result.ok ? `寄宿成功，+${(result as { ok: true; amount: number }).amount} TP` : services().i18n.t('ui.general.soul_inject.failed', reasonText));
+        this._showToast(result.ok ? services().i18n.tr('ui.lobby.toast.lodge_ok', '寄宿成功，+{0} TP', String((result as { ok: true; amount: number }).amount)) : services().i18n.t('ui.general.soul_inject.failed', reasonText));
         this._refreshCharacterDs3SoulInject();
     }
 
@@ -10730,7 +10775,7 @@ export class LobbyScene extends Component {
 
     /** 子選單項目的畫面還沒就緒時，至少讓玩家知道不是壞掉（PROG-2-9121） */
     private _showNotOpenYet(): void {
-        this._showToast(this._mountNotice.message((key) => services().i18n.t(key), LOBBY_ACTION_NOT_OPEN_TEXT));
+        this._showToast(this._mountNotice.message((key) => services().i18n.t(key), services().i18n.tr('ui.lobby.toast.feature_not_open', LOBBY_ACTION_NOT_OPEN_TEXT)));
     }
 
     /** 任務詳情流程用的翻譯函式與取字（查不到鍵退回繁中原文） */
@@ -11029,7 +11074,7 @@ export class LobbyScene extends Component {
         if (!returnSize) throw new Error('Mercenary entry requires the gacha return button');
         let entry = host.node.getChildByName('GachaMercenaryEntry');
         if (!entry) {
-            entry = createGachaPlainButton(host.node, 'GachaMercenaryEntry', '傭兵', returnSize.width, returnSize.height);
+            entry = createGachaPlainButton(host.node, 'GachaMercenaryEntry', services().i18n.tr('ui.lobby.name.mercenary', '傭兵'), returnSize.width, returnSize.height);
             const entryWidget = entry.getComponent(Widget)!;
             entryWidget.isAlignLeft = true;
             entryWidget.left = 220;
@@ -11054,7 +11099,7 @@ export class LobbyScene extends Component {
                 label.horizontalAlign = Label.HorizontalAlign.LEFT;
                 label.verticalAlign = Label.VerticalAlign.TOP;
                 label.overflow = Label.Overflow.SHRINK;
-                const back = createGachaPlainButton(panel, 'MercenaryPoolBack', '返回轉蛋', 180, 68);
+                const back = createGachaPlainButton(panel, 'MercenaryPoolBack', services().i18n.tr('ui.lobby.btn.back_gacha', '返回轉蛋'), 180, 68);
                 const backWidget = back.getComponent(Widget)!;
                 backWidget.isAlignRight = true;
                 backWidget.right = 20;
@@ -11063,8 +11108,8 @@ export class LobbyScene extends Component {
             }
             const rows = services().session.mercenaryPoolRows((id) => this._generals.find((g) => g.id === id)?.name);
             const label = panel.getChildByName('MercenaryPoolText')!.getComponent(Label)!;
-            label.string = rows.length === 0 ? '傭兵池\n\n目前沒有傭兵' : '傭兵池\n\n' + rows.map(row =>
-                `${row.displayName}　${row.statusText}\n${row.daysLeftText}　結義進度 ${Math.round(row.bondProgress * 100)}%`).join('\n');
+            label.string = rows.length === 0 ? services().i18n.tr('ui.lobby.mercenary.empty', '傭兵池\n\n目前沒有傭兵') : services().i18n.tr('ui.lobby.mercenary.pool_head', '傭兵池\n\n') + rows.map(row =>
+                services().i18n.tr('ui.lobby.mercenary.row', '{0}　{1}\n{2}　結義進度 {3}%', row.displayName, row.statusText, row.daysLeftText, String(Math.round(row.bondProgress * 100)))).join('\n');
             panel.active = true;
             panel.setSiblingIndex(host.node.children.length - 1);
             this._dressGachaPage(host);
@@ -11104,7 +11149,7 @@ export class LobbyScene extends Component {
         labelTransform.setContentSize(180, height);
         const label = labelNode.getComponent(Label) ?? labelNode.addComponent(Label);
         label.overflow = Label.Overflow.SHRINK;
-        label.string = '‹ 返回政廳';
+        label.string = services().i18n.tr('ui.lobby.btn.back_hall', '‹ 返回政廳');
         label.fontSize = 22;
         label.color = Color.WHITE;
         label.horizontalAlign = Label.HorizontalAlign.CENTER;
@@ -11304,7 +11349,7 @@ export class LobbyScene extends Component {
             const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
             if (spendText) {
                 const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`);
-                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
+                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.confirm_spend', '{0}，確定？再按一次確定', spendText), duration: 5 });
                 if (tap !== 'confirm') return;
             }
             // One paid pull at a time (tap guard)
@@ -11348,14 +11393,14 @@ export class LobbyScene extends Component {
         const api = this._getGachaApi();
         const [pools, wallet] = await Promise.all([api.listPools(), api.getWallet()]);
         const dto = pools.find((entry) => entry.poolId === pool.poolId);
-        if (!dto) { this._showToast('這個卡池目前未開放。'); return; }
+        if (!dto) { this._showToast(services().i18n.tr('ui.lobby.toast.pool_closed', '這個卡池目前未開放。')); return; }
         const rows = buildPoolDetailRows(dto, wallet);
         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
         const tally = view ? await services().api.query<{ tallies?: Array<{ creditEvery: number }> }>('reward.pity', { poolId: pool.poolId }) : null;
         const every = tally && tally.ok === true ? tally.result.tallies?.[0]?.creditEvery : undefined;
         if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args), every));
-        showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
+        showGachaInfoModal(services().i18n.tr('ui.lobby.gacha.detail_title', '{0} 詳情', dto.name), dto.sub, rows);
     }
 
     /** 教官池機率說明頁旗標：預設關（線上教官池還沒接新規則，PROG-2-12618）；網址 ?instructorRatePage=1 才開 */
@@ -11395,7 +11440,7 @@ export class LobbyScene extends Component {
             this._loadDataJson<InstructorGachaRules>('data/instructor-gacha-rules'),
             this._loadDataJson<InstructorCardsFile>('data/instructor-cards'),
         ]);
-        if (!rules || !cards) { this._showToast('機率資料載入失敗。'); return; }
+        if (!rules || !cards) { this._showToast(services().i18n.tr('ui.lobby.toast.rates_load_failed', '機率資料載入失敗。')); return; }
         // 「還差幾抽」只讀新抽卡服務的天井狀態；服務旗標關閉時不顯示這一行（不可用舊教官池的保底計數配 50 抽）
         await this._getInstructorGacha().ensure();
         const page = buildInstructorRatePage(rules, cardsInPool(rules.pool, cards), this._getInstructorGacha().pullsSinceTop(), (key, ...args) => services().i18n.t(key, ...args));
@@ -11777,7 +11822,7 @@ export class LobbyScene extends Component {
      * Unity 對照：等同把 roster item click 統一路由到新版 Character Detail scene/prefab host。
      */
     private async _openGeneralDetailDirect(config: GeneralConfig, navPool: readonly GeneralConfig[] | null = null): Promise<void> {
-        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), isAlive: () => this.isValid }, config.id);
+        seeGeneralFirstMet({ session: services().session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), lookup: meetLookupFrom((k) => services().i18n.t(k)), isAlive: () => this.isValid }, config.id);
         await this._openCharacterFormalPanel(config, navPool);
     }
 
@@ -12010,7 +12055,7 @@ export class LobbyScene extends Component {
         if (hostNode.getChildByName(GALLERY_ENTRY_NODE_NAME)) {
             return;
         }
-        const button = ensureDs3SideAction(hostNode, GALLERY_ENTRY_NODE_NAME, '版本圖鑑', CHARACTER_DS3_SIDE_ACTION_INDEX.gallery);
+        const button = ensureDs3SideAction(hostNode, GALLERY_ENTRY_NODE_NAME, services().i18n.tr('ui.lobby.btn.version_codex', '版本圖鑑'), CHARACTER_DS3_SIDE_ACTION_INDEX.gallery);
         button.node.on(Button.EventType.CLICK, () => this._openGalleryFromDetail(), this);
     }
 
@@ -12030,7 +12075,7 @@ export class LobbyScene extends Component {
         this._refreshTodayThree();
         const owned = ownedLivingGenerals(services().session.roster);
         if (owned.length === 0) {
-            services().event.emit('SHOW_TOAST', { message: '目前沒有可查看的武將', duration: 2 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.no_general_to_view', '目前沒有可查看的武將'), duration: 2 });
             return;
         }
         void services().ui.open(UIID.GeneralList, {
@@ -12299,7 +12344,7 @@ export class LobbyScene extends Component {
 
     private _syncSinglePlayerModeToggleVisual(root: Node, label: Label, background: SolidBackground): void {
         const enabled = this._localGachaService.isSinglePlayerModeEnabled();
-        label.string = enabled ? '單機模式：ON' : '單機模式：OFF';
+        label.string = enabled ? services().i18n.tr('ui.lobby.single_mode.on', '單機模式：ON') : services().i18n.tr('ui.lobby.single_mode.off', '單機模式：OFF');
         label.color = enabled ? new Color(240, 255, 240, 255) : new Color(255, 230, 220, 255);
         background.color = enabled ? new Color(52, 92, 58, 220) : new Color(96, 60, 54, 220);
         root.active = true;
@@ -12317,7 +12362,7 @@ export class LobbyScene extends Component {
         const enabled = this._localGachaService.toggleSinglePlayerModeEnabled();
         this._refreshSinglePlayerModeToggleVisuals();
         services().event.emit('SHOW_TOAST', {
-            message: enabled ? '單機模式已開啟' : '單機模式已關閉',
+            message: enabled ? services().i18n.tr('ui.lobby.single_mode.toast_on', '單機模式已開啟') : services().i18n.tr('ui.lobby.single_mode.toast_off', '單機模式已關閉'),
             duration: 1.6,
         });
     }
@@ -12668,7 +12713,7 @@ export class LobbyScene extends Component {
             getGenerals: () => this._generals,
             // 模板的 faction 是魏／蜀／吳等歷史陣營，不是名冊的持有狀態。
             factionFilter: 'all',
-            tenPullHeaderText: '本地轉蛋結果 · 十連抽',
+            tenPullHeaderText: services().i18n.tr('ui.lobby.gacha.local_ten_header', '本地轉蛋結果 · 十連抽'),
             // 各池呈現（標題、貨幣、再抽方式）讀池設定，所有抽卡走轉蛋系統（PROG-2-9020）
             loadPools: () => this._loadDataJson<GachaConfig[]>('data/gacha-config'),
             onAfterPullSuccess: (results, shown) => {
@@ -12744,7 +12789,7 @@ export class LobbyScene extends Component {
             this._loadDataJson<{ cards: AlbumData['academyCards'] }>('data/academy-support-cards'),
             this._loadDataJson<AlbumData['mentorCards']>('data/mentor-support-cards'),
         ]);
-        if (!cards || !aliases) { this._showToast('教官圖鑑資料載入失敗。'); return; }
+        if (!cards || !aliases) { this._showToast(services().i18n.tr('ui.lobby.toast.instructor_codex_failed', '教官圖鑑資料載入失敗。')); return; }
         const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
         const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
         let rows: AlbumItemRow[] = [];
@@ -13061,9 +13106,30 @@ export class LobbyScene extends Component {
         const pending = stages.find((e) => !cleared.has(e.id)
             && isStageUnlocked(e.id, stages, cleared)
             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
-        const current = pending ?? stages[0];
+        const current = pending ?? this._rematchEncounter(cleared) ?? stages[0];
         services().session.setStoryStage(current);
         return current;
+    }
+
+    /** 本季的舊地新戰；不該出現時回傳 undefined */
+    private _rematchEncounter(cleared: ReadonlySet<string>): EncounterConfig | undefined {
+        if (!this._rematchConfig) return undefined;
+        const session = services().session;
+        const time = session.gameTime;
+        const id = rematchIdFor({
+            config: this._rematchConfig,
+            year: time.currentYear,
+            season: time.currentSeason,
+            totalSeasons: time.totalSeasonsElapsed,
+            cleared,
+            unavailable: new Set([...session.roster.flatMap((g) => [g.id, g.templateId ?? g.id]), ...session.heldPrisonerIds()]),
+        });
+        if (!id) return undefined;
+        const base = this._encounters.find((e) => e.id === rematchBaseId(id));
+        if (!base) return undefined;
+        const translated = services().i18n.t('stage.rematch.name', base.name);
+        const name = translated === 'stage.rematch.name' ? undefined : translated;
+        return buildRematchEncounter(id, this._encounters, this._rematchConfig, name) ?? undefined;
     }
 
     /** 下一關被季節鎖住時的提示（PROG-2-9421）；沒有被季節鎖住的下一關時回傳 null */

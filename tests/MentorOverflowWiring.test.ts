@@ -70,7 +70,7 @@ export function createMentorOverflowWiringSuite(): TestSuite {
         const src = readLobbySceneSources();
         assert.isTrue(src.includes("grantCurrency('scorePoints', event.scoreGain)"));
         assert.isTrue(src.includes('overflowToastText(event.name, event.scoreGain)'));
-        assert.isTrue(src.includes('突破 ★${event.fromStar} → ★${event.toStar}'));
+        assert.isTrue(src.includes("'{0} 突破 ★{1} → ★{2}', event.name, String(event.fromStar), String(event.toStar)"));
     });
 
     return suite;

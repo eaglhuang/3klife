@@ -1,0 +1,6 @@
+{
+  "task": "stage-rematch-1229",
+  "requests": [
+    { "key": "stage.rematch.name", "zhTW": "舊地新戰・{0}", "screen": "lobby", "maxWidth": 24, "note": "{0} 是原關名" }
+  ]
+}
