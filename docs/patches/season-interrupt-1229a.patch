@@ -1,0 +1,166 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 056903fb3..1c426a7e3 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9849,7 +9849,10 @@ export class GameSession implements AcademyRecordPort {
+         this._settleOpenHallAssigns(formatSeasonLabel(advance.previous));
+         this._settleDeaths(deathBaseline, rosterBeforeLifecycle, advance.current.totalSeasonsElapsed);
+         // 退役雙軌（SPI-01）：60 歲可主動榮譽退役；滿 65 歲仍在位的由系統強制轉教官卡
+-        const forcedRetirements = await this._forceRetireOverAge();
++        // 退役本身會存檔：換季做到一半不可落盤（中途關掉會只剩半季），結尾那次一起寫
++        this._midSeason = true;
++        let forcedRetirements: string[];
++        try { forcedRetirements = await this._forceRetireOverAge(); } finally { this._midSeason = false; }
+         this._settleLifeBondBirths(advance.current.totalSeasonsElapsed); // 生活圈結親生子（不靠進街）；存檔併入本次換季結尾那一次
+         // 陣亡或退休的武將不再佔著內政任務格
+         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
+@@ -10590,6 +10593,25 @@ export class GameSession implements AcademyRecordPort {
+      * 欠薪扣少量忠誠；忠誠 ≤ 門檻且仍欠薪時，第一季只警告，之後每季依機率下野（轉蛋名將與主將不離開）。
+      * 同一季只結算一次，重複呼叫回傳 null。傭兵由傭兵維持費負責，退役與陣亡者不領薪。
+      */
++    /** 換季中途（見 advanceSeason）：save() 不落盤 */
++    private _midSeason = false;
++
++    /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
++    public seasonEndUnsettled(): boolean {
++        const total = this._clock.state.totalSeasonsElapsed;
++        const last = this._salaryLedger.lastSettledSeason;
++        return total > 0 && (last === null ? total === 1 : last === total - 1);
++    }
++
++    /** 補跑漏掉的季末步驟，順序同大廳換季；發薪以 lastSettledSeason 防重複。設定讀不到時不補，下次再試 */
++    public async settleMissedSeasonEnd(api: IApiClient | null, config: SeasonPayrollConfig | null): Promise<void> {
++        if (!config || !this.seasonEndUnsettled()) return;
++        await this.planSeasonEndListings();
++        await this.planSeasonEndNpcBuys(api);
++        await this.settleSeasonPayroll(config);
++        this.applySeasonEndGrainDelist(config);
++    }
++
+     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
+         const season = this._clock.state.totalSeasonsElapsed;
+         if (this._salaryLedger.lastSettledSeason === season) return null;
+@@ -12431,6 +12453,7 @@ export class GameSession implements AcademyRecordPort {
+     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
+         const service = via ?? this._requireSave();
+         const snapshot = stampSnapshot(this.createSnapshot());
++        if (this._midSeason) return snapshot;
+         if (this._savesHeld) { this._saveWanted = true; return snapshot; }
+         await service.save(snapshot);
+         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 7e5b55126..9d1e33e5c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -9495,6 +9495,8 @@ export class LobbyScene extends Component {
+         const offWorldReport = services().event.on<SeasonWorldReport>(GAME_SESSION_EVENTS.WorldSeasonReport, (r) => { worldReport = r; });
+         let payload: Awaited<ReturnType<GameSession['advanceSeason']>>;
+         try {
++            // 上一季換季後、季末步驟跑完前被關掉：先補上再往下走
++            if (session.seasonEndUnsettled?.()) await session.settleMissedSeasonEnd(services().api, await this._loadSeasonPayrollConfig());
+             payload = await session.advanceSeason();
+         } finally {
+             offWorldReport();
+diff --git a/tests/SeasonInterrupt.test.ts b/tests/SeasonInterrupt.test.ts
+new file mode 100644
+index 000000000..b8bfd10a3
+--- /dev/null
++++ b/tests/SeasonInterrupt.test.ts
+@@ -0,0 +1,97 @@
++// @spec-source → 換季途中被關掉（來電被回收、記憶體不足重載）：季末步驟不可憑空消失
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { readJson } from './FirstYearSpringStreet.test';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++const config = () => readJson('season-payroll.provisional');
++
++async function setup() {
++    services().initialize();
++    const session = services().session as any;
++    session.setGeneralTemplates(readJson('generals'));
++    session.configureFamily(readJson('family-config'));
++    await session.startNewGameWithStarters(5, readJson('generals'));
++    // session 全套共用、別的套件會換存檔後端：這裡掛自己的，結束還原
++    const previous = session._save;
++    const adapter = new MemoryStorageAdapter() as any;
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(true);
++    await session.save();
++    const writes: any[] = [];
++    const set = adapter.set.bind(adapter);
++    adapter.set = async (key: string, value: any) => {
++        if (key === 'player.save') writes.push(JSON.parse(typeof value === 'string' ? value : JSON.stringify(value)));
++        return set(key, value);
++    };
++    return { session, writes, restore: () => { adapter.set = set; session.setAutoSave(false); session._save = previous; delete session._forceRetireOverAge; } };
++}
++
++const totals = (s: any) => JSON.stringify([s.military?.food, s.economy?.treasury, s.salaryLedger?.lastSettledSeason]);
++
++export function createSeasonInterruptSuite(): TestSuite {
++    const suite = new TestSuite('SeasonInterrupt 換季中途關掉');
++
++    suite.test('換季存檔後就被關掉：重開後補跑季末步驟，結果和沒中斷一樣', async () => {
++        const t = await setup();
++        try {
++            await t.session.advanceSeason();
++            const cut = JSON.parse(JSON.stringify(t.session.createSnapshot()));
++            assert.isTrue(t.session.seasonEndUnsettled());
++            await t.session.settleMissedSeasonEnd(services().api, config());
++            const full = totals(t.session.createSnapshot());
++            await t.session.applySnapshot(cut);
++            assert.isTrue(t.session.seasonEndUnsettled(), '重開讀到的是沒發薪的那一季');
++            await t.session.settleMissedSeasonEnd(services().api, config());
++            assert.equals(full, totals(t.session.createSnapshot()));
++            assert.isFalse(t.session.seasonEndUnsettled());
++            await t.session.settleMissedSeasonEnd(services().api, config());
++            assert.equals(full, totals(t.session.createSnapshot()), '再叫一次不重複發薪、不重複收成');
++        } finally { t.restore(); }
++    });
++
++    suite.test('新局與正常換季完不算漏結；下一季被關掉才算', async () => {
++        const t = await setup();
++        try {
++            assert.isFalse(t.session.seasonEndUnsettled());
++            await t.session.advanceSeason();
++            await t.session.settleSeasonPayroll(config());
++            assert.isFalse(t.session.seasonEndUnsettled());
++            await t.session.advanceSeason();
++            assert.isTrue(t.session.seasonEndUnsettled());
++        } finally { t.restore(); }
++    });
++
++    suite.test('換季途中有人滿齡退役：整季結算完才寫檔', async () => {
++        const t = await setup();
++        try {
++            await t.session.save();
++            // 退役本身不在這裡驗：換成「退役途中要求存檔」
++            let asked = 0;
++            t.session._forceRetireOverAge = async () => { asked += 1; await t.session.save(); return [t.session.roster[1].id]; };
++            t.writes.length = 0;
++            const payload = await t.session.advanceSeason();
++            assert.equals(1, asked);
++            assert.equals(1, payload.forcedRetirements.length);
++            assert.isTrue(t.writes.length >= 1, '有攔到寫入');
++            const final = t.writes[t.writes.length - 1];
++            for (const w of t.writes) {
++                assert.equals(JSON.stringify([final.military, final.rivals]), JSON.stringify([w.military, w.rivals]), '中途的存檔不可只有半季');
++            }
++            t.writes.length = 0;
++            await t.session.save();
++            assert.equals(1, t.writes.length, '換季後存檔恢復正常');
++        } finally { t.restore(); }
++    });
++
++    suite.test('大廳換季前先補上一季漏掉的季末步驟', () => {
++        const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        const body = lobby.slice(lobby.indexOf('private async _advanceSeasonWithSalaries()'));
++        const fill = body.indexOf('settleMissedSeasonEnd(');
++        assert.isTrue(fill > 0 && fill < body.indexOf('await session.advanceSeason()'));
++    });
++
++    return suite;
++}
