@@ -12,6 +12,12 @@ const SEASONS_PER_YEAR = 4;
 
 export const seasonYearOf = (season: number): number => Math.floor(season / SEASONS_PER_YEAR);
 
+/**
+ * 開局交情就 ≤ −20 的諸侯（與 core/systems/RivalNations.ts 的 NATION_DEFS 同步；tests 會核對）。
+ * 其餘諸侯開局交情都 > −20，「得罪」只看 ≤ −20 即可，查不到時當 0。
+ */
+export const OPENING_HOSTILE_RELATION: Readonly<Record<string, number>> = { wei: -30, lvbu: -30, dongzhuo: -30 };
+
 /** 一年最多幾次來攻玩家；0 表示不來 */
 export function playerWarCap(relation: number, allied: boolean): number {
     if (allied || relation > 0) return 0;
@@ -53,7 +59,8 @@ export interface PlayerWarInput {
 export function playerWarQuiet(input: PlayerWarInput): boolean {
     const year = seasonYearOf(input.season);
     if (year !== 1 || input.season % SEASONS_PER_YEAR >= 2) return false;
-    const playerOffended = input.relation <= -20;
+    // 得罪 = 交情 ≤ −20 且比開局更差（開局就 −30 的魏、呂布、董卓不算）
+    const playerOffended = input.relation <= -20 && input.relation < (OPENING_HOSTILE_RELATION[input.lordId] ?? 0);
     const playerStruckFirst = input.wars.some((w) => w.attackerId === PLAYER_LORD_ID && w.defenderId === input.lordId);
     return !playerOffended && !playerStruckFirst;
 }

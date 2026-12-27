@@ -6,7 +6,8 @@ import rulesJson from '../assets/resources/data/lord-brain.v1.json';
 import geo from '../assets/resources/data/world-geo.v1.json';
 import { lordOptions } from '../assets/scripts/shared/lords/LordOptions';
 import type { LordOrder, LordOrderSheet } from '../assets/scripts/shared/lords/LordOrders';
-import { playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf, trimWarRecords } from '../assets/scripts/shared/lords/PlayerWarPace';
+import { OPENING_HOSTILE_RELATION, playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf, trimWarRecords } from '../assets/scripts/shared/lords/PlayerWarPace';
+import { NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
 import { planLordSeason, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
 import { PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
 import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
@@ -102,6 +103,19 @@ export function createPlayerWarPaceSuite(): TestSuite {
         assert.isFalse(open(7, -10, [warAt(6)]), '上一季宣過，這季不來');
         assert.isFalse(open(6, -10, [warAt(6)]), '同一季已宣過，不再來');
         assert.isTrue(open(8, -10, [warAt(6)]), '隔一季可來');
+    });
+
+    suite.test('開局就 −30 的魏、呂布、董卓：玩家沒碰它，第二年春夏不來；真的得罪（低於開局值）才照來', () => {
+        const openAt = (lordId: string, season: number, relation: number): boolean => playerWarOpen({ lordId, season, relation, allied: false, wars: [] });
+        for (const id of ['wei', 'lvbu', 'dongzhuo']) {
+            assert.isFalse(openAt(id, 4, -30), `${id} 開局 -30，玩家沒動，第二年春不來`);
+            assert.isFalse(openAt(id, 5, -30), `${id} 開局 -30，玩家沒動，第二年夏不來`);
+            assert.isTrue(openAt(id, 4, -31), `${id} 低於開局值（玩家得罪），第二年春可來`);
+            assert.isTrue(openAt(id, 6, -30), `${id} 第二年秋起照原規則可來`);
+        }
+        assert.isTrue(open(4, -20), '其他諸侯（開局 > −20）交情 −20 仍視為玩家得罪，春可來');
+        const hostile = NATION_DEFS.filter((n) => n.relation <= -20).map((n) => n.id).sort();
+        assert.equals(Object.keys(OPENING_HOSTILE_RELATION).sort().join(','), hostile.join(','), 'OPENING_HOSTILE_RELATION 須與 NATION_DEFS 開局 ≤ −20 的諸侯同步');
     });
 
     suite.test('次數只數打玩家的仗，別家打別家的不算；推算的上次季與今年次數正確', () => {
