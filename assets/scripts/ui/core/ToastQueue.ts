@@ -17,7 +17,15 @@ export function toastHoldSeconds(requestedSeconds: number, pendingCount: number)
     return pendingCount > 0 ? Math.min(requestedSeconds, QUEUED_MAX_HOLD_SECONDS) : requestedSeconds;
 }
 
-export class ToastQueue<T extends { message: string }> {
+/** keep：大廳要聞，排隊再滿也不丟 */
+type Queued = { message: string; keep?: boolean };
+
+/** 超過上限時丟最舊的非 keep 句；keep 的不佔名額 */
+function trimPending<T extends Queued>(list: T[]): void {
+    while (list.filter((item) => !item.keep).length > MAX_PENDING) list.splice(list.findIndex((item) => !item.keep), 1);
+}
+
+export class ToastQueue<T extends Queued> {
     private _current: T | null = null;
     private _shownAt = 0;
     private _pending: T[] = [];
@@ -34,7 +42,7 @@ export class ToastQueue<T extends { message: string }> {
             || this._pending.some((item) => item.message === toast.message);
         if (duplicated) return false;
         this._pending.push(toast);
-        if (this._pending.length > MAX_PENDING) this._pending.shift();
+        trimPending(this._pending);
         return false;
     }
 
@@ -57,6 +65,15 @@ export class ToastQueue<T extends { message: string }> {
         this._pending = [];
     }
 
+    /** 把符合條件的拿走（含目前這句）；回傳依顯示順序，current 表示拿走的有正在顯示那句 */
+    take(match: (toast: T) => boolean): { taken: T[]; current: boolean } {
+        const current = this._current !== null && match(this._current);
+        const taken = [...(current ? [this._current as T] : []), ...this._pending.filter(match)];
+        this._pending = this._pending.filter((item) => !match(item));
+        if (current) this._current = null;
+        return { taken, current };
+    }
+
     /** 取出目前這句（可能還沒讀完）與排隊中的全部，依顯示順序回傳並清空（PROG-2-9416：回合橫幅期間先收起） */
     drain(): T[] {
         const out = this._current ? [this._current, ...this._pending] : [...this._pending];
@@ -69,12 +86,13 @@ export class ToastQueue<T extends { message: string }> {
  * 回合橫幅期間暫停的提示：把「被收起的（較早）」與「暫停期間新來的」依先後合併，
  * 同一句只留第一次，最多保留 MAX_PENDING 句（丟掉最舊的）。純函式（PROG-2-9416）。
  */
-export function mergeHeldToasts<T extends { message: string }>(earlier: readonly T[], later: readonly T[]): T[] {
+export function mergeHeldToasts<T extends Queued>(earlier: readonly T[], later: readonly T[]): T[] {
     const out: T[] = [];
     for (const toast of [...earlier, ...later]) {
         if (!out.some((item) => item.message === toast.message)) out.push(toast);
     }
-    return out.length > MAX_PENDING ? out.slice(out.length - MAX_PENDING) : out;
+    trimPending(out);
+    return out;
 }
 
 /**

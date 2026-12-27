@@ -6,7 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    holdsLobbyPopups, holdsLobbyToasts, isLobbySubpageOpen,
+    holdsLobbyPopups, isLobbySubpageOpen,
     FULLSCREEN_PAGE_NODE_NAMES, LOBBY_BASE_NODE_NAMES, LOBBY_OVERLAY_NODE_NAMES, LOBBY_PANEL_NODE_NAMES,
     isFullscreenPageNode, isFullscreenPageOpen, isLobbyPanelOpen,
 } from '../assets/scripts/ui/core/FullscreenPageGate';
@@ -115,19 +115,18 @@ export function createLobbySubpageSuite(): TestSuite {
         assert.isFalse(isLobbySubpageOpen(on('LobbyHallHost')));
         assert.isFalse(isLobbySubpageOpen(on('HonorWallHost')));
         assert.isFalse(isLobbySubpageOpen(on('DailyDispatchPage')) || isLobbySubpageOpen(on('EpiphanyCardPage')));
-        assert.isFalse(holdsLobbyToasts([...on('AcademyEnrollHost'), ...on('AcademySessionPage')]), '修業頁自己管提示');
     });
 
-    suite.test('彈窗排隊：子頁一律擋，內政例外；提示只有培育、學府收著', () => {
+    suite.test('彈窗與大廳要聞：子頁一律收著，內政例外；大街算子頁', () => {
         assert.isTrue(holdsLobbyPopups(on('WarehousePage')) && holdsLobbyPopups(on('AcademyEnrollHost')));
         assert.isFalse(holdsLobbyPopups(on('DomesticHost')));
-        assert.isTrue(holdsLobbyToasts(on('NurtureHubPage')) && holdsLobbyToasts(on('AcademyEnrollHost')));
-        assert.isFalse(holdsLobbyToasts(on('WarehousePage')));
+        assert.isTrue(isLobbySubpageOpen(on('StreetLayer')) && holdsLobbyPopups(on('StreetLayer')));
+        assert.isTrue(isLobbyPanelOpen(on('StreetLayer')), '孩子小事等不走佇列的窗也要讓位');
     });
 
     suite.test('大廳接線：藏大廳、排隊、離開場景時放回提示', () => {
         const lobby = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
-        for (const piece of ["ids.push('subpage')", 'this._syncSubpage(children);', "this._holdBanners('subpage', false);"]) assert.isTrue(lobby.includes(piece), piece);
+        for (const piece of ["ids.push('subpage')", 'this._syncSubpage(children);', "this._holdLobbyNews(false);"]) assert.isTrue(lobby.includes(piece), piece);
     });
 
     return suite;
