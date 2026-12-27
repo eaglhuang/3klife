@@ -213,6 +213,7 @@ import { LifeWorkSendPage } from './LifeWorkSendPage';
 import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
+import { throwDuelStageLayout } from '../LifeThrowDuelStageLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
 import { venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { rosterRailLayout } from '../LifeVenueRosterRail';
@@ -4409,14 +4410,27 @@ export class LifeProtoScene extends Component {
 
     /** 掛一個舞台節點跑切磋演出；失敗回 false */
     private startThrowDuelStage(r: DuelResult): boolean {
+        // 版面：舞台尺寸與位置由純函式算（不蓋固定鈕、不出界）；放不下就不演出，只給結果提示
+        const w = this.w;
+        const h = this.h;
+        const p = isPortrait(w, h);
+        const row = layoutBottomRow(w, h, [p ? 0.36 : 0.17, p ? 0.3 : 0.105, workButtonRel(p)]);
+        const find = layoutFindButton(w, h, []);
+        const obstacles = [row.find, ...row.others, { x: find.x, y: find.y, w: find.w, h: find.h }];
+        const pb = DEFAULT_DUEL_CONFIG.playback;
+        const L = throwDuelStageLayout(w, h, obstacles, { standoffH: pb.standoffH, knockbackH: pb.knockbackH, floatRiseH: pb.floatRiseH });
+        if (!L.fits) return false;
         const node = new Node('ThrowDuelStage');
         node.layer = this.node.layer;
-        node.addComponent(UITransform).setContentSize(900, 400);
+        const ui = node.addComponent(UITransform);
+        ui.setContentSize(L.w, L.h);
+        ui.setAnchorPoint(0.5, L.anchorY);
+        node.setPosition(L.x, L.y, 0);
         this.node.addChild(node);
         const anim = new QAnimManager(clipsJson as unknown as QClipLibrary, budgetJson as unknown as QAnimBudget, { tier: 'high' });
         const stage = new DuelStageView(node, anim, DEFAULT_DUEL_CONFIG);
         this.throwDuel = { node, anim, stage };
-        const ok = stage.start(r, { headH: 80, colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)], speed: 1 }, () => this.endThrowDuelStage());
+        const ok = stage.start(r, { headH: L.headH, colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)], speed: 1 }, () => this.endThrowDuelStage());
         if (!ok) { this.endThrowDuelStage(); return false; }
         return true;
     }
