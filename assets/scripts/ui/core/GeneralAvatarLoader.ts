@@ -85,21 +85,45 @@ export function ensureGeneralArtConfig(): Promise<void> {
     return _configReady;
 }
 
-async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | null> {
+async function firstLoadableRef(paths: readonly string[]): Promise<GeneralAvatarRef | null> {
     const res = services().resource;
     for (const p of paths) {
         const frame = await res.loadSpriteFrame(p).catch(() => null);
-        if (frame) return frame;
+        if (frame) return { path: p, frame };
     }
     return null;
 }
 
+async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | null> {
+    return (await firstLoadableRef(paths))?.frame ?? null;
+}
+
+/** 已載入的頭像與其路徑；每次取得即持有一次，歸還時用 releaseGeneralAvatarRef。 */
+export interface GeneralAvatarRef {
+    path: string;
+    frame: SpriteFrame;
+}
+
+/** 頭像（帶持有記錄）：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
+export async function loadGeneralAvatarRef(idOrPortraitKey: string, withPlaceholder = true): Promise<GeneralAvatarRef | null> {
+    await ensureGeneralArtConfig();
+    const ref = await firstLoadableRef(avatarCandidates(idOrPortraitKey));
+    if (ref || !withPlaceholder) return ref;
+    return firstLoadableRef([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+}
+
+/** 歸還 loadGeneralAvatarRef 取得的頭像（與載入成對，只還一次）。 */
+export function releaseGeneralAvatarRef(ref: GeneralAvatarRef): void {
+    try {
+        services().resource.releaseSpriteFrame(ref.path, ref.frame);
+    } catch {
+        /* 服務已拆除 */
+    }
+}
+
 /** 頭像：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
 export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true): Promise<SpriteFrame | null> {
-    await ensureGeneralArtConfig();
-    const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
-    if (frame || !withPlaceholder) return frame;
-    return firstLoadable([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
+    return (await loadGeneralAvatarRef(idOrPortraitKey, withPlaceholder))?.frame ?? null;
 }
 
 /** 自己的 Q 版全身圖（沒有頭像圖時給呼叫端裁臉）；沒有回 null。path 供 faceCropOf 判斷。 */

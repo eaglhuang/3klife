@@ -17,8 +17,9 @@
  * 注意：本檔未替換任何既有畫面；GeneralRingAvatar／GeneralNameTag 維持原樣。
  * 金與金發光在小尺寸的分辨度尚未目視確認。
  */
-import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { loadGeneralAvatarRef, releaseGeneralAvatarRef } from '../core/GeneralAvatarLoader';
+import { AvatarFaceHold } from '../core/AvatarFaceHold';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import {
     AVATAR_FRAME_TABLE,
@@ -89,8 +90,11 @@ export class AvatarFrame {
     private readonly _level: Label;
     private readonly _name: Label;
     private _size = 0;
-    private _seq = 0;
-    private _shownId: string | null = null;
+    /** 頭像持有記帳：換人、收起時歸還，與載入成對 */
+    private readonly _hold = new AvatarFaceHold<SpriteFrame>({
+        load: (id) => loadGeneralAvatarRef(id),
+        release: (ref) => releaseGeneralAvatarRef(ref),
+    });
     private _dim = false;
     private _tap: AvatarFrameTap | null = null;
 
@@ -129,7 +133,6 @@ export class AvatarFrame {
     }
 
     public render(view: Readonly<AvatarFrameView>): void {
-        const seq = ++this._seq;
         const dim = !!view.dim;
         this._dim = dim;
         const nameOn = !!view.name && (view.nameOverlay ?? T.name.defaultOverlay);
@@ -152,16 +155,21 @@ export class AvatarFrame {
         // 頭像
         this._face.color = shade('#ffffff', dim);
         const id = view.generalId;
-        this._mask.active = !!id && id === this._shownId;
-        if (!id || id === this._shownId) return;
-        this._shownId = null;
-        void loadGeneralAvatar(id).then((frame) => {
-            if (!frame || !this.node.isValid || seq !== this._seq) return;
+        if (!id) {
+            this._releaseFace();
+            return;
+        }
+        if (id === this._hold.shownId) {
+            this._mask.active = true;
+            return;
+        }
+        this._releaseFace();
+        this._hold.show(id, (frame) => {
+            if (!this.node.isValid) return;
             this._face.spriteFrame = frame;
             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);
-            this._shownId = id;
             this._mask.active = true;
-        }).catch(() => undefined);
+        });
     }
 
     /**
@@ -180,13 +188,17 @@ export class AvatarFrame {
         this.node.on(Node.EventType.TOUCH_CANCEL, this._onPressCancel, this);
     }
 
-    /** 收起時呼叫：放開頭像與點擊，不影響共用資源 */
+    /** 收起時呼叫：歸還頭像持有、放開點擊；作廢尚未完成的載入（載完即還） */
     public clear(): void {
-        this._seq += 1;
-        this._shownId = null;
+        this._releaseFace();
+        this.setTap(null);
+    }
+
+    /** 歸還目前頭像（換人、清空、收起共用）。 */
+    private _releaseFace(): void {
+        this._hold.drop();
         this._face.spriteFrame = null;
         this._mask.active = false;
-        this.setTap(null);
     }
 
     private _onPressStart(): void {

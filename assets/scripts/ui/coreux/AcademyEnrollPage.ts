@@ -7,7 +7,7 @@
  */
 import { Node } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
-import { loadGeneralAvatar, resolveGachaArtId } from '../core/GeneralAvatarLoader';
+import { loadGeneralAvatarRef, releaseGeneralAvatarRef, resolveGachaArtId } from '../core/GeneralAvatarLoader';
 import { academyEnrollWideScreen } from './AcademyEnrollWideLayout';
 import { academyEnrollMobileScreen, type AcademyEnrollPageData, type EnrollAvatar } from './AcademyEnrollMobileLayout';
 import type { UxFrame, UxItem } from './UxDraw';
@@ -98,7 +98,11 @@ export class AcademyEnrollPage {
             frame.node.setScale(k, k, 1);
             frame.node.setPosition((a.x + a.size / 2 - frameInfo.w / 2) * k, (frameInfo.h / 2 - a.y - a.size / 2) * k, 0);
             void resolveGachaArtId(a.info.generalId).then(async (artId) => {
-                if (!await loadGeneralAvatar(artId, false) || seq !== this._seq || !frame.node.isValid) return;
+                // 只為確認可載入：載到即歸還，畫面持有交給 frame.render（避免每次重繪多一份引用）
+                const probe = await loadGeneralAvatarRef(artId, false);
+                if (!probe) return;
+                releaseGeneralAvatarRef(probe);
+                if (seq !== this._seq || !frame.node.isValid) return;
                 frame.node.active = true;
                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false });
             }).catch(() => undefined);
