@@ -381,6 +381,13 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_Y1_GOAL_FIRST_DEFEND",
+      "kind": "reward",
+      "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }, { "kind": "grain", "amount": 200 }],
+      "sources": ["year1Goal"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_Y1_GOAL_FIRST_RECRUIT",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 100 }],
