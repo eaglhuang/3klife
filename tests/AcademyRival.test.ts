@@ -11,6 +11,7 @@ import {
     resolveRivalExam,
     rivalScoreAtRound,
     rivalStatsAtRound,
+    shapedRivalScore,
 } from '../assets/scripts/core/systems/nurture/AcademyRival';
 import { AcademyRng } from '../assets/scripts/core/systems/nurture/AcademyDeterministicRng';
 import { deriveRngSeed } from '../assets/scripts/shared/foundation/DeterministicRng';
@@ -193,6 +194,42 @@ export function createAcademyRivalSuite(): TestSuite {
         assert.equals('ui.academy.rival.yingchuan.midterm_win', mid.lineKey, '期中不用加料池');
         const draw = resolveRivalExam('ACAD_YINGCHUAN', 10, 'final', rs, () => 0.99)!;
         assert.equals('ui.academy.rival.yingchuan.final_draw', draw.lineKey, '期末平手不用加料池');
+    });
+
+    suite.test('同代曲線旗標關閉：對手分數與現制逐位相同（五校 × 0～36 回合 × 期中期末）', () => {
+        assert.isTrue(ACADEMY_RIVAL_RULES.shapeCurves?.enabled === false, '預設關閉');
+        for (const school of SCHOOLS) {
+            for (let r = 0; r <= 36; r++) {
+                for (const exam of ['midterm', 'final'] as const) {
+                    assert.equals(rivalScoreAtRound(school, r, exam), shapedRivalScore(school, r, exam), `${school} ${r} ${exam}`);
+                }
+            }
+        }
+    });
+
+    suite.test('同代曲線旗標開啟：期中對早熟（+8）、期末兩位取高等於現制單一對手', () => {
+        const cfg = ACADEMY_RIVAL_RULES.shapeCurves!;
+        const prev = cfg.enabled;
+        cfg.enabled = true;
+        try {
+            for (const school of SCHOOLS) {
+                for (let r = 0; r <= 36; r++) {
+                    const base = rivalScoreAtRound(school, r, 'midterm');
+                    assert.equals(base + cfg.early.midtermDelta, shapedRivalScore(school, r, 'midterm'), `${school} ${r} 期中`);
+                    const fin = rivalScoreAtRound(school, r, 'final');
+                    assert.equals(fin, shapedRivalScore(school, r, 'final'), `${school} ${r} 期末`);
+                }
+            }
+        } finally {
+            cfg.enabled = prev;
+        }
+    });
+
+    suite.test('同代曲線偏移三種平均為 0，大器晚成期末不高於穩定', () => {
+        const cfg = ACADEMY_RIVAL_RULES.shapeCurves!;
+        const sum = cfg.early.midtermDelta + cfg.early.finalDelta + cfg.late.midtermDelta + cfg.late.finalDelta;
+        assert.equals(0, sum, '三種（早熟、大器晚成、穩定＝0）偏移總和為 0');
+        assert.isTrue(cfg.late.finalDelta <= 0, '大器晚成期末偏移 ≤ 0');
     });
 
     return suite;

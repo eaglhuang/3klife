@@ -29,11 +29,20 @@ export interface AcademyRivalDef {
     /** 期末對決結果加料台詞（勝、落各 2 句，鍵為 i18n 鍵）；與 lineKeys 的 final_win／final_lose 合併抽選。 */
     finalLinePools?: Record<'win' | 'lose', string[]>;
 }
+/** 同代三種共用成長曲線（旗標關閉時不生效）：早熟＝期中強、期末緩；大器晚成＝期中弱、期末強；穩定＝現有曲線（不另列）。 */
+export interface AcademyRivalShapeCurves {
+    enabled: boolean;
+    /** 早熟：對期中的分數偏移（正＝比現有曲線強） */
+    early: { midtermDelta: number; finalDelta: number };
+    /** 大器晚成：對期中的分數偏移（期末偏移必須 ≤ 0，否則期末兩位取高會變難） */
+    late: { midtermDelta: number; finalDelta: number };
+}
 export interface AcademyRivalRules {
     schemaVersion: number;
     drawMargin: number;
     statCap: number;
     exams: Record<AcademyRivalExam, { scoreBonus: number }>;
+    shapeCurves?: AcademyRivalShapeCurves;
     rivals: Record<string, AcademyRivalDef>;
 }
 
@@ -138,6 +147,18 @@ export function pickRivalRoster(
     return pool.slice(0, ACADEMY_RIVAL_ROSTER_SIZE);
 }
 
+/**
+ * 同代三種曲線的對手分數（旗標關閉＝現有單一對手，與 rivalScoreAtRound 逐位相同）。
+ * 開啟後：期中對早熟曲線；期末對大器晚成與穩定兩位，取較高分（兩位都不高於穩定，期末不變難）。
+ */
+export function shapedRivalScore(schoolId: string, round: number, exam: AcademyRivalExam): number {
+    const base = rivalScoreAtRound(schoolId, round, exam);
+    const cfg = ACADEMY_RIVAL_RULES.shapeCurves;
+    if (!cfg?.enabled) return base;
+    if (exam === 'midterm') return base + cfg.early.midtermDelta;
+    return Math.max(base + cfg.late.finalDelta, base);
+}
+
 /** 玩家分數對勁敵：回傳勝負與台詞鍵；未知學府回傳 null。 */
 export function resolveRivalExam(
     schoolId: string,
@@ -148,7 +169,7 @@ export function resolveRivalExam(
 ): AcademyRivalResult | null {
     const rival = getAcademyRival(schoolId);
     if (!rival) return null;
-    const rivalScore = rivalScoreAtRound(schoolId, round, exam);
+    const rivalScore = shapedRivalScore(schoolId, round, exam);
     const diff = playerScore - rivalScore;
     const margin = ACADEMY_RIVAL_RULES.drawMargin;
     const outcome: AcademyRivalOutcome = Math.abs(diff) <= margin ? 'draw' : diff > 0 ? 'win' : 'lose';

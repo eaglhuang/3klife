@@ -11,6 +11,18 @@
       "scoreBonus": 8
     }
   },
+  "shapeCurves": {
+    "_note": "同代三種曲線旗標（預設關）。開啟後：期中對早熟（+8）、期末對大器晚成（0）與穩定（0）取高。三種偏移加總平均為 0（早熟 +4、大器晚成 −4、穩定 0），期末兩位取高等於現制單一對手。",
+    "enabled": false,
+    "early": {
+      "midtermDelta": 8,
+      "finalDelta": -4
+    },
+    "late": {
+      "midtermDelta": -4,
+      "finalDelta": 0
+    }
+  },
   "rivals": {
     "ACAD_YINGCHUAN": {
       "id": "RIVAL_YINGCHUAN",
