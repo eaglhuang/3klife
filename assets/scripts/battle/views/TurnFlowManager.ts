@@ -719,7 +719,7 @@ export class TurnFlowManager {
       panel = c.duelChallengePanel ?? this._getOrCreateDuelFallback();
       if (!c.duelChallengePanel) panel.node.off('duelAccepted');
       if (!c.duelChallengePanel) panel.node.off('duelRejected');
-      panel.show(request.enemyGeneralName, request.playerGeneralName, request.winPercent / 100, request.initiator, request.declineMoraleCost);
+      panel.show(request.enemyGeneralName, request.playerGeneralName, request.winPercent / 100, request.initiator, request.declineMoraleCost, { player: request.playerGeneralTemplateId, enemy: request.enemyGeneralTemplateId });
     } catch (error) {
       // 絕不替玩家接受（主將可能陣亡），但要讓玩家知道不是自己選的
       UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 單挑彈窗建立失敗，當作避戰', error);
