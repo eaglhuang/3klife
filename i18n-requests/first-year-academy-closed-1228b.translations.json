@@ -1,0 +1,18 @@
+{
+  "task": "first-year-academy-closed-1228b",
+  "note": "Translator-ready zh-CN/en/ja texts for first-year-academy-closed-1228b.json. zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.hub.nurture.academy_next_year": "明年春天开放",
+      "ui.hub.nurture.academy_next_year_line": "明年春天见！"
+    },
+    "en": {
+      "ui.hub.nurture.academy_next_year": "Opens next spring",
+      "ui.hub.nurture.academy_next_year_line": "See you next spring!"
+    },
+    "ja": {
+      "ui.hub.nurture.academy_next_year": "来年の春に開放",
+      "ui.hub.nurture.academy_next_year_line": "来年の春に会おう！"
+    }
+  }
+}
