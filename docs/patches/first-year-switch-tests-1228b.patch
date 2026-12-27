@@ -1,3 +1,13 @@
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index 364154191..daf56f838 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -60,2 +60,5 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+     suite.test('隨包設定預設關；?firstYear=1 只有預覽模式開得了', () => {
++        // 直接讀出貨檔：測試啟動處把 import 到的開關固定成關，守門要看檔案原文。打開開關時這裡一起改
++        const shipped = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/first-year-flow.json'), 'utf8')) as { firstYearRework: boolean };
++        assert.equals(false, shipped.firstYearRework);
+         assert.isFalse(isFirstYearReworkOn());
 diff --git a/tests/register-cc-test-stub.js b/tests/register-cc-test-stub.js
 index ef3529dcb..97b666cb8 100644
 --- a/tests/register-cc-test-stub.js

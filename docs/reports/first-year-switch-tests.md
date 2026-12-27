@@ -1,13 +1,15 @@
 # 打開 firstYearRework 的 124 個紅：分類與處理
 
-底：cloud/stack-1228-b 43dab2596（規則版號 42）。補丁：docs/patches/first-year-switch-tests-1228b.patch。
+底：v2 在 cloud/stack-1228-b a7d55c6ccf。分類數字是在 43dab2596 上量的（規則版號 42）。
+補丁：docs/patches/first-year-switch-tests-1228b.patch（v2）；打開開關那次另套 docs/patches/first-year-flip-1228b.patch（套在 v2 之上）。
 
 ## 結論
-- 直接把 `data/first-year-flow.json` 改 true 跑全測：124 紅（其中 2 個是底版本來就有的）。
-- 補丁只改測試啟動檔 `tests/register-cc-test-stub.js`：讀到這個 JSON 一律當作關；要測新流程的套件照舊自己打開。**斷言一條沒改、正式程式沒動。**
-- 套補丁後，開關開與關兩態全測都只剩那 2 個（版內政策檔檢查、虎符框圖缺檔）。
-- **有一條守門因此失效，要決定**：`FirstYearSixYouths.test.ts`「隨包設定預設關」現在永遠會過（它經 import 讀 JSON），出貨檔改成 true 也不會紅。要保留守門，就改成直接讀檔案斷言關，但那樣開關一打開它就會紅（打開時一起改這條）。我沒改。
-- 注意：這讓舊測試不再跟著出貨預設走。新流程的覆蓋只靠自己打開開關的 FirstYear／Ami 等套件。
+- 直接把 `data/first-year-flow.json` 改 true 跑全測（43dab2596）：124 紅，其中 2 個是當時底版本來就有的。
+- 補丁改 `tests/register-cc-test-stub.js`：讀到這個 JSON 一律當作關；要測新流程的套件照舊自己打開。正式程式沒動。
+- 「隨包設定預設關」守門依隊長決定保留：改成直接讀檔案原文斷言關，不經啟動檔覆蓋。其他斷言沒改。
+- v2 在 a7d55c6ccf：現況（關）與套翻開關補丁（開）全測都是 23612 過、5 敗、4 略過。5 敗兩態相同：缺圖 3（hall-bleed、阿米頭像、虎符框）、武將圖清單過期 1、翻譯分片政策檢查 1。沒有另外跑不套補丁的底版對照；D 線驗收報告在同一頭記到同樣這幾類。
+- 翻開關補丁兩行：設定改 true、守門期望值改 true。
+- 注意：舊測試不再跟著出貨預設走，新流程的覆蓋只靠自己打開開關的套件。
 - `npm run test:ucuf` 不走這個啟動檔，沒跑。
 
 ## 紅的原因（都是舊測試假設舊流程）
