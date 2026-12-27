@@ -170,7 +170,7 @@ import { uiString } from '../kit/UiKitNodes';
 import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
-import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
+import { FIRST_YEAR_ENTRUSTED_CHILD, firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
@@ -230,6 +230,7 @@ import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
+import { settleEntrustedChild } from './lobby/FirstYearEntrust';
 import { LobbyEventModals } from './lobby/LobbyEventModals';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { AUTO_POPUP_CAP, AutoPopupRun, SeasonPopupQueue, YEAR_CHANGE_POPUP_CAP, type AutoPopupStep, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
@@ -1398,6 +1399,10 @@ export class LobbyScene extends Component {
                 services().loadStarterYouthConfig(),
                 services().loadStarterSeedlingConfig()
             ]);
+            // 舊進度補給歲末託付的孩子：等輕提示掛好（下一幀才收得到）與幼苗設定讀完
+            this.scheduleOnce(() => {
+                if (settleEntrustedChild((message) => this._showToast(message)) && services().session.hasSaveService) void services().session.save();
+            }, 0.1);
             
             this._generals = await this._loadGenerals();
             // 武將資料格式檢查（MVP-01）：只警告，不中斷大廳載入
@@ -7045,7 +7050,7 @@ export class LobbyScene extends Component {
         seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), isAlive: () => this.isValid }, generalId);
         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
         if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
-            return { name: profile.name, text: pickChildLine(this._mindBarkTaps++) };
+            return { name: profile.name, text: pickChildLine(this._mindBarkTaps++, generalId === FIRST_YEAR_ENTRUSTED_CHILD.id) };
         }
         // 大廳通用導流隊列（PROG-2-9613）：若有待引導項（晉升、媒人叩門等），掛標記者優先出導流泡泡
         const activeGuide = this._guideQueue.peek();
@@ -7264,6 +7269,7 @@ export class LobbyScene extends Component {
         bringNodeToFront: (node) => this._bringNodeToFront(node),
         holdBanners: (on) => this._holdBanners('eventModals', on),
         isBlocked: () => this._choiceWindowOpen(),
+        toast: (message) => this._showToast(message),
     });
 
     /**
@@ -9500,6 +9506,8 @@ export class LobbyScene extends Component {
         const offWorldReport = services().event.on<SeasonWorldReport>(GAME_SESSION_EVENTS.WorldSeasonReport, (r) => { worldReport = r; });
         let payload: Awaited<ReturnType<GameSession['advanceSeason']>>;
         try {
+            // 上一季換季後、季末步驟跑完前被關掉：先補上再往下走
+            if (session.seasonEndUnsettled?.()) await session.settleMissedSeasonEnd(services().api, await this._loadSeasonPayrollConfig());
             payload = await session.advanceSeason();
         } finally {
             offWorldReport();

@@ -15,6 +15,8 @@ import { zocOverlayCells, type ZocOverlayCell } from '../shared/ZoneOfControl';
 import { resolveBattleSceneDisplayRule, type BattleSceneBaseStyle } from '../shared/BattleSceneMode';
 import { scheduleDeferredMaterialRelease } from '../shared/DeferredMaterialRelease';
 import { VfxAssetRefTracker } from '../shared/VfxAssetRefTracker';
+import { services } from '../../core/managers/ServiceLoader';
+import type { ResourceScope } from '../../core/systems/ResourceScope';
 const { ccclass, property } = _decorator;
 
 /** 地形循環材質的基礎脈動參數（x, amp, z, w）；amp 會依「減少動態」偏好歸 0。 */
@@ -165,17 +167,28 @@ export class BoardRenderer extends Component {
     private unsubReduceMotion: (() => void) | null = null;
     /** 本實例從 resources／vfx_core 取得的 EffectAsset、Texture2D 引用（onDestroy 時 decRef 配對） */
     private readonly vfxRefs = new VfxAssetRefTracker<EffectAsset | Texture2D>();
+    /** 水面大圖（約 16MB）走資源範圍借用，離場整個歸還；水攻才會開 */
+    private waterRes: ResourceScope | null = null;
+    private waterResClosed = false;
 
     onLoad() {
         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
         this.node.layer = Layers.Enum.DEFAULT;
         this.flashQuadMesh = utils.MeshUtils.createMesh(primitives.quad()); // 建立一次後重用
-        this.sceneAssets.push(this.flashQuadMesh);
+        this.ownSceneAsset(this.flashQuadMesh);
         this.loadBoardEffect();
         this.initMaterials();
         this.createBoard('initial-load');
         // 戰鬥中途切換「減少動態」時，已快取的地形材質脈動即時重設
         this.unsubReduceMotion = onReduceMotionChanged((enabled) => this.refreshTerrainPulse(enabled));
+    }
+
+    private sceneDisposed = false;
+
+    /** 離場後才載完的素材建出來就放掉 */
+    private ownSceneAsset(asset: { readonly isValid: boolean; destroy(): unknown }): void {
+        if (!this.sceneDisposed) { this.sceneAssets.push(asset); return; }
+        setTimeout(() => { if (asset.isValid) asset.destroy(); }, 0);
     }
 
     onDestroy(): void {
@@ -197,10 +210,27 @@ export class BoardRenderer extends Component {
         this.boardRoot = null;
         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
         this.ownedCellMaterials.clear();
+        // 水波材質不在 ownedCellMaterials（重建棋盤時要沿用），離場時一起銷毀
+        for (const material of [this.floodRippleFillMaterial, this.floodRippleAccentFillMaterial]) {
+            if (material) this.staleCellMaterials.push(material);
+        }
+        this.floodRippleFillMaterial = null;
+        this.floodRippleAccentFillMaterial = null;
         this.releaseStaleCellMaterials();
+        this.sceneDisposed = true;
         const sceneAssets = this.sceneAssets.splice(0);
         setTimeout(() => { for (const asset of sceneAssets) if (asset.isValid) asset.destroy(); }, 0);
         this.vfxRefs.close();
+        this.releaseWaterTexture();
+    }
+
+    /** 排在材質之後：材質銷毀了才放它引用的貼圖 */
+    private releaseWaterTexture(): void {
+        this.waterResClosed = true;
+        const scope = this.waterRes;
+        this.waterRes = null;
+        if (!scope) return;
+        scheduleDeferredMaterialRelease([{ destroy: () => { scope.dispose(); return true; } }], director, Director.EVENT_AFTER_DRAW);
     }
 
     /** 把待釋放材質交給延後一幀的釋放器（換場、元件銷毀皆適用）。 */
@@ -252,6 +282,9 @@ export class BoardRenderer extends Component {
         this.loadFloodRippleMaterial()
             .then((materials) => {
                 if (!this.node?.isValid || !materials) {
+                    // 載完元件已經走了：沒人會用，直接銷毀
+                    materials?.base.destroy();
+                    materials?.accent.destroy();
                     this.floodRippleLoadRequested = false;
                     return;
                 }
@@ -416,7 +449,7 @@ export class BoardRenderer extends Component {
         accentParams: Vec4,
     ): Material {
         const material = new Material();
-        this.sceneAssets.push(material);
+        this.ownSceneAsset(material);
         material.initialize({ effectAsset, technique });
         if (mainTexture) {
             material.setProperty('mainTexture', mainTexture);
@@ -503,7 +536,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || lineTex;
         const material = new Material();
-        this.sceneAssets.push(material);
+        this.ownSceneAsset(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', lineTex);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -566,7 +599,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || smokeCloudTex || resolvedMain;
         const material = new Material();
-        this.sceneAssets.push(material);
+        this.ownSceneAsset(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -630,7 +663,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || splitTex || resolvedMain;
         const material = new Material();
-        this.sceneAssets.push(material);
+        this.ownSceneAsset(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -694,7 +727,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || circleTex || resolvedMain;
         const material = new Material();
-        this.sceneAssets.push(material);
+        this.ownSceneAsset(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -750,7 +783,7 @@ export class BoardRenderer extends Component {
                     }
                     const fallbackTexture = new Texture2D();
                     fallbackTexture.image = imageAsset;
-                    this.sceneAssets.push(fallbackTexture);
+                    this.ownSceneAsset(fallbackTexture);
                     resolve(fallbackTexture);
                 });
             });
@@ -758,12 +791,11 @@ export class BoardRenderer extends Component {
     }
 
     private loadResourceTexture(texturePath: string): Promise<Texture2D | null> {
+        // 等分包時元件已經走了：不再開新範圍
+        if (this.waterResClosed) return Promise.resolve(null);
+        const scope = this.waterRes ??= services().resource.scope('BoardWater');
         return new Promise((resolve) => {
-            resources.load(`${texturePath}/texture`, Texture2D, (err, texture) => {
-                if (!err && texture) {
-                    resolve(this.vfxRefs.acquire(texture));
-                    return;
-                }
+            const fallback = (): void => {
                 resources.load(texturePath, ImageAsset, (fallbackErr, imageAsset) => {
                     if (fallbackErr || !imageAsset) {
                         resolve(null);
@@ -771,10 +803,11 @@ export class BoardRenderer extends Component {
                     }
                     const fallbackTexture = new Texture2D();
                     fallbackTexture.image = imageAsset;
-                    this.sceneAssets.push(fallbackTexture);
+                    this.ownSceneAsset(fallbackTexture);
                     resolve(fallbackTexture);
                 });
-            });
+            };
+            scope.load<Texture2D>(texturePath, 'texture').then((lease) => resolve(lease?.asset ?? null), fallback);
         });
     }
 
@@ -1108,7 +1141,7 @@ export class BoardRenderer extends Component {
         const offsetZ = (this.rows - 1) * (this.cellSize + this.cellGap) / 2;
 
         const quadMesh = utils.MeshUtils.createMesh(primitives.quad());
-        this.sceneAssets.push(quadMesh);
+        this.ownSceneAsset(quadMesh);
         const fillScale = Math.max(0.01, this.cellSize * 0.98);
 
         for (let x = 0; x < this.cols; x++) {

@@ -340,7 +340,7 @@ import {
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
 import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
 import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
-import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_ENTRUSTED_CHILD, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, childLineKeyFor, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
 import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
 export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
 import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
@@ -1180,6 +1180,8 @@ export class GameSession implements AcademyRecordPort {
     private _battleSerial = 0;
     /** 最近結算過的戰鬥識別碼：擋同一場重複入帳；跟結算一起進存檔，讓中途暫存不能把打完的場再接回來 */
     private _lastBattleClaimId: string | null = null;
+    /** 存檔標記 firstYearRework：認出一次就記住，六少年畢業、名冊變了也不掉回舊流程 */
+    private _firstYearRework = false;
     private _lastBattleSnapshots: BattleSnapshot[] = [];
     /** 動態關係表（KIN-10）：目前只在記憶體中，存檔欄位另卡接線 */
     public readonly dynamicRelations = new DynamicRelationBook();
@@ -1364,6 +1366,27 @@ export class GameSession implements AcademyRecordPort {
         // 冬夜襲打贏後的祖茂託孤：不限季節，看過才收
         if (this.isReworkSave() && this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) cards.push(FIRST_YEAR_ZUMAO_CARD);
         return cards.filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
+    }
+
+    /**
+     * 歲末託付：打贏冬夜襲、祖茂卡看過、家族登記沒有這個孩子 → 入冊（舊進度讀檔後也走這裡補給）。
+     * 以家族登記判斷，孩子日後離隊也不重給。回剛入冊的孩子名字，沒有回 null；存檔由呼叫端做。
+     */
+    public enrollEntrustedChild(names: { male: string; female: string }): string | null {
+        const id = FIRST_YEAR_ENTRUSTED_CHILD.id;
+        if (!this._clearedStageIds.includes(FIRST_YEAR_WINTER_RAID_ID)) return null;
+        if (!this._storyMeta.seen[seasonStoryId(FIRST_YEAR_ZUMAO_CARD.id)]) return null;
+        if (this._family.get(id) || this._roster.getAll().some((g) => g.id === id)) return null;
+        const config = { ...getStarterSeedlingConfig(), childId: id };
+        const now = this._clock.state.totalSeasonsElapsed;
+        // 不給名冊：幼苗產生器才不會拿少年當父親
+        const seedling = buildStarterSeedling([], { config, random: this._random, birthSeason: now - config.age * 4 });
+        const child = { ...seedling, name: seedling.gender === '女' ? names.female : names.male, parentsSummary: FIRST_YEAR_ENTRUSTED_CHILD.parentsSummary };
+        this._roster.replaceAll(normalizeRosterRoles([...this._roster.getAll(), child]));
+        this._family.seedStarterSeedling(id, [], now);
+        this._childLedger = seedChildFavor(this._childLedger, id, config.initialFavor);
+        this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
+        return child.name;
     }
 
     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
@@ -2607,7 +2630,7 @@ export class GameSession implements AcademyRecordPort {
     /** 舊檔對帳：名冊上有少年版標記卻沒家族紀錄者，補登「開局義子特例」（9194 開局少年改為義子） */
     private _reconcileStarterAdoptees(): void {
         // 第一年新流程的六少年只是投靠的孩子，不登記義子
-        if (isSixYouthRoster(this._roster.getAll())) return;
+        if (this._firstYearRework || isSixYouthRoster(this._roster.getAll())) return;
         for (const general of this._roster.getAll()) {
             if ((general as { youth?: unknown }).youth && general.id) this._family.seedStarterAdoptee(general.id, this._clock.state.totalSeasonsElapsed);
         }
@@ -4450,7 +4473,7 @@ export class GameSession implements AcademyRecordPort {
         // 首年目標清單：真正的親子談話一次（y1_first_talk）
         this.recordChildInteraction();
         if (this._autoSave && this._save) void this.save();
-        return { ok: true, result: { childId, topicId: topic.id, lineKey: topic.lineKey, favorDelta: favor - before, favor, interactionCountThisYear: childInteractionCountOf(next, year) } };
+        return { ok: true, result: { childId, topicId: topic.id, lineKey: childLineKeyFor(childId, topic.lineKey), favorDelta: favor - before, favor, interactionCountThisYear: childInteractionCountOf(next, year) } };
     }
 
     /** 幼兒近況（PROG-2-10235）：0～4 歲子嗣、本季摸頭剩餘次數與親子好感 */
@@ -4700,7 +4723,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) void this.save();
         const applied: Record<string, number | boolean> = {};
         for (const [key, value] of Object.entries(effects)) if (typeof value === 'number' || typeof value === 'boolean') applied[key] = value;
-        return { ok: true, result: { childId, eventId, optionId: out.option.id, resultKey: out.resultKey, effects: applied, ...(cost > 0 ? { silverSpent: cost } : {}) } };
+        return { ok: true, result: { childId, eventId, optionId: out.option.id, resultKey: childLineKeyFor(childId, out.resultKey), effects: applied, ...(cost > 0 ? { silverSpent: cost } : {}) } };
     }
 
     private _applyBloodlineStats(childId: string, effects: Parameters<typeof applyBloodlineStatDeltas>[1]): void {
@@ -5422,6 +5445,7 @@ export class GameSession implements AcademyRecordPort {
         this._sandtableUnlockHistory = [];
         this._startingTalisman = null;
         this._lastBattleClaimId = null;
+        this._firstYearRework = false;
         this._governance = [];
         this._autoGovernance = false;
         this._magistrateUid = null;
@@ -5506,8 +5530,13 @@ export class GameSession implements AcademyRecordPort {
     /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
     public isReworkSave(): boolean {
         if (!isFirstYearReworkOn()) return false;
+        if (this._firstYearRework) return true;
         const roster = this._roster.getAll();
-        return roster.length === 0 || isSixYouthRoster(roster);
+        if (roster.length === 0) return true; // 開場中途還看不出來，先不記
+        if (!isSixYouthRoster(roster)) return false;
+        // 標記寫進存檔後不會收回：六位全在且全待入學才記，舊檔碰巧有兩位待入學只當下照新流程判斷
+        this._firstYearRework = firstYearFlowConfig().youthIds.every((id) => roster.some((g) => g.id === id && g.hiddenFlags?.includes('needs-academy')));
+        return true;
     }
 
     /** 阿米登場了沒（唯讀，由通關紀錄推出）：新流程存檔要打贏黃巾劇情關；其餘一律算已登場 */
@@ -9885,7 +9914,10 @@ export class GameSession implements AcademyRecordPort {
         this._settleOpenHallAssigns(formatSeasonLabel(advance.previous));
         this._settleDeaths(deathBaseline, rosterBeforeLifecycle, advance.current.totalSeasonsElapsed);
         // 退役雙軌（SPI-01）：60 歲可主動榮譽退役；滿 65 歲仍在位的由系統強制轉教官卡
-        const forcedRetirements = await this._forceRetireOverAge();
+        // 退役本身會存檔：換季做到一半不可落盤（中途關掉會只剩半季），結尾那次一起寫
+        this._midSeason = true;
+        let forcedRetirements: string[];
+        try { forcedRetirements = await this._forceRetireOverAge(); } finally { this._midSeason = false; }
         this._settleLifeBondBirths(advance.current.totalSeasonsElapsed); // 生活圈結親生子（不靠進街）；存檔併入本次換季結尾那一次
         // 陣亡或退休的武將不再佔著內政任務格
         this._governance = this._governance.filter((a) => roster.some((general) => general.id === a.generalUid && general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard));
@@ -10626,6 +10658,25 @@ export class GameSession implements AcademyRecordPort {
      * 欠薪扣少量忠誠；忠誠 ≤ 門檻且仍欠薪時，第一季只警告，之後每季依機率下野（轉蛋名將與主將不離開）。
      * 同一季只結算一次，重複呼叫回傳 null。傭兵由傭兵維持費負責，退役與陣亡者不領薪。
      */
+    /** 換季中途（見 advanceSeason）：save() 不落盤 */
+    private _midSeason = false;
+
+    /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
+    public seasonEndUnsettled(): boolean {
+        const total = this._clock.state.totalSeasonsElapsed;
+        const last = this._salaryLedger.lastSettledSeason;
+        return total > 0 && (last === null ? total === 1 : last === total - 1);
+    }
+
+    /** 補跑漏掉的季末步驟，順序同大廳換季；發薪以 lastSettledSeason 防重複。設定讀不到時不補，下次再試 */
+    public async settleMissedSeasonEnd(api: IApiClient | null, config: SeasonPayrollConfig | null): Promise<void> {
+        if (!config || !this.seasonEndUnsettled()) return;
+        await this.planSeasonEndListings();
+        await this.planSeasonEndNpcBuys(api);
+        await this.settleSeasonPayroll(config);
+        this.applySeasonEndGrainDelist(config);
+    }
+
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
@@ -12251,8 +12302,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -12284,6 +12335,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._sandtableUnlockHistory.length > 0) fields.sandtableUnlockHistory = [...this._sandtableUnlockHistory];
         if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
         if (this._lastBattleClaimId !== null && battleResumeEnabled()) fields.lastBattleClaimId = this._lastBattleClaimId;
+        this.isReworkSave(); // 順便認一次，存檔時就帶上標記
+        if (this._firstYearRework) fields.firstYearRework = true;
         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
         if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;
         if (!isAmiTutorSaveEmpty(this._amiTutor)) fields.amiTutor = { ...this._amiTutor };
@@ -12472,6 +12525,7 @@ export class GameSession implements AcademyRecordPort {
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         const service = via ?? this._requireSave();
         const snapshot = stampSnapshot(this.createSnapshot());
+        if (this._midSeason) return snapshot;
         if (this._savesHeld) { this._saveWanted = true; return snapshot; }
         await service.save(snapshot);
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
@@ -12541,6 +12595,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
         this._lastBattleClaimId = typeof snapshot.lastBattleClaimId === 'string' ? snapshot.lastBattleClaimId : null;
+        this._firstYearRework = snapshot.firstYearRework === true;
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
         this._settleAcademyVitals();
         this._reconcileStarterAdoptees();

@@ -77,6 +77,8 @@ export class CloudSaveSync {
         const snapshot = { ...(outcome.snapshot as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
         // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
         for (const root of this.heldBackRoots()) {
+            // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
+            if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
         await this._apply(snapshot);

@@ -7,7 +7,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ServiceLoader, services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
-import { configureFirstYearFlow, FIRST_YEAR_ENTRUST_STORY } from '../assets/scripts/core/systems/FirstYearFlow';
+import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { assert, TestSuite } from './TestRunner';
 
@@ -80,8 +80,7 @@ export function createFirstYearNoDefenseSuite(): TestSuite {
             if (season === 4) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'first-year-winter-raid' });
             for (const entry of ENTRIES) assert.equals('passed', await press(entry, true), `${entry} 第 ${season} 季`);
             if (season === 4) {
-                // 歲末託付的掛點走得到，且這時沒有守城擋著
-                same(FIRST_YEAR_ENTRUST_STORY, session.gameTime);
+                // 歲末這時沒有守城擋著
                 assert.equals(0, session.getDeployableGenerals().length, '前提：首年沒人能出戰');
                 const morale = session.cityMorale;
                 assert.isTrue(session.forfeitUndefendedYearEnd() === null);

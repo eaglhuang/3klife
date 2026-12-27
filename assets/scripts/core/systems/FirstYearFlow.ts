@@ -18,14 +18,6 @@ export interface FirstYearFlowConfig {
     martialLeadIds: readonly string[];
 }
 
-/**
- * 第一年歲末託付的劇情鍵位（定案 12/27）：年底最後一夜某位武將臨行前敲門託付 7 歲孩子。
- * 掛在歲末（第 1 年第 4 季）而不是年終守城，首年不打守城也不會跟著消失。目前只留鍵位：文字、觸發與入冊尚未接。
- */
-export const FIRST_YEAR_ENTRUST_STORY = Object.freeze({
-    year: 1, season: 4, titleKey: 'firstYear.entrust.title', bodyKey: 'firstYear.entrust.body',
-});
-
 /** 四季 1～4 的秋 */
 const AUTUMN = 3;
 
@@ -106,6 +98,32 @@ export const FIRST_YEAR_ZUMAO_CARD = {
         '追兵我引開。別回頭，也別等我……天亮了，就往前走。',
     ] as readonly string[],
 };
+
+/**
+ * 祖茂託付的孩子：看過上面那張卡就入冊。名字建檔時寫進存檔，之後換語言不跟著變。
+ * 身世只寫祖茂（不在名冊），不掛到任何少年身上。
+ */
+/** 叫玩家「爹」、寫「父子倆」的句子：祖念／祖晴先不用（稱呼等使用者決定） */
+export const CALLS_PLAYER_FATHER_KEYS: readonly string[] = [
+    'child.talk.line1', 'child.talk.line2', 'child.talk.line3',
+    'bloodline.event.y3.resB', 'bloodline.event.y4.resB',
+];
+
+/** 這個孩子可不可以用這句：不行回空字串（呼叫端就不顯示） */
+export function childLineKeyFor(childId: string, key: string): string {
+    return childId === FIRST_YEAR_ENTRUSTED_CHILD.id && CALLS_PLAYER_FATHER_KEYS.indexOf(key) >= 0 ? '' : key;
+}
+
+export const FIRST_YEAR_ENTRUSTED_CHILD = {
+    id: 'child_first_year_entrusted',
+    parentsSummary: '父：祖茂',
+    maleNameKey: 'firstYear.zumaoChild.name_male',
+    maleNameZh: '祖念',
+    femaleNameKey: 'firstYear.zumaoChild.name_female',
+    femaleNameZh: '祖晴',
+    settledKey: 'firstYear.zumaoChild.settled',
+    settledZh: '{0}住下了',
+} as const;
 
 /** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */
 export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null | undefined): boolean {

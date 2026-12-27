@@ -11,6 +11,7 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { EventModalCoordinator, type EventModalJob } from '../../../core/systems/EventModalCoordinator';
 import type { EventModalKind } from '../../../core/systems/EventModalQueue';
 import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
+import { settleEntrustedChild } from './FirstYearEntrust';
 import { seasonStoryId, type SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { seasonStoryCardModel } from '../../core/SeasonStoryCardModel';
@@ -41,6 +42,7 @@ export interface LobbyEventModalsContext {
     holdBanners?(on: boolean): void;
     /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
     isBlocked?(): boolean;
+    toast?(message: string): void;
 }
 
 export class LobbyEventModals {
@@ -121,6 +123,7 @@ export class LobbyEventModals {
             const { api, session } = services();
             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });
             if (isApiFail(done)) { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', done.reason); return; }
+            settleEntrustedChild((message) => this._ctx.toast?.(message));
             // story.trigger 只改記憶體，接著存檔
             if (session.hasSaveService) await session.save();
         } catch (error) {

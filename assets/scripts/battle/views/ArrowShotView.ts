@@ -100,6 +100,7 @@ export class ArrowShotView {
         const texture = new Texture2D();
         texture.image = image;
         const frame = new SpriteFrame();
+        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
         // 先設 texture 再設 rect，否則 rect 會被重設
         frame.texture = texture;
         frame.rect = new Rect(0, 0, image.width, image.height);

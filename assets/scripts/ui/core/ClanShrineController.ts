@@ -146,7 +146,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
                 await this.refreshChildren();
                 return false;
             }
-            this._lastTalk = { childId: target.id, line: child.t(out.result.lineKey) };
+            this._lastTalk = { childId: target.id, line: out.result.lineKey ? child.t(out.result.lineKey) : '' };
             this._deps.toast(child.t('ui.child.talk.gain', String(out.result.favorDelta)));
             await this.refreshChildren();
             return true;

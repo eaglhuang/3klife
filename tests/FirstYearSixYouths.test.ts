@@ -143,7 +143,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         assert.isTrue(session.isCivilianYear());
     }));
 
-    suite.test('開關開：存讀檔後仍成立；存檔欄位沒有比舊開局多', () => withFlag(true, async () => {
+    suite.test('開關開：存讀檔後仍成立；存檔欄位只比舊開局多一個新版標記', () => withFlag(true, async () => {
         const save = new PlayerSaveService(new MemoryStorageAdapter());
         await makeSession(save).startNewGameWithStarters(5, generals);
         const loaded = makeSession(save);
@@ -158,7 +158,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         const old = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
         await old.startNewGameWithStarters(5, generals);
         const oldKeys = new Set(Object.keys(old.createSnapshot()));
-        same(reworkKeys.filter((k) => !oldKeys.has(k)), []);
+        same(reworkKeys.filter((k) => !oldKeys.has(k)), ['firstYearRework']);
         // 驗收時拿掉網址參數再讀：六少年不會被當成舊檔補登義子
         const off = makeSession(save);
         await off.load();

@@ -27,6 +27,7 @@ import type { SaveSyncOutcome } from "../systems/SyncManager";
 import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
 import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
@@ -451,7 +452,7 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots()));
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });

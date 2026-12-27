@@ -1,0 +1,8 @@
+{
+  "task": "first-year-entrust-1228b",
+  "requests": [
+    { "key": "firstYear.zumaoChild.name_male", "zhTW": "祖念", "screen": "roster", "maxWidth": 4, "note": "祖茂託付的男孩名字（使用者選定）；建檔時寫進存檔" },
+    { "key": "firstYear.zumaoChild.name_female", "zhTW": "祖晴", "screen": "roster", "maxWidth": 4, "note": "祖茂託付的女孩名字（使用者選定）；建檔時寫進存檔" },
+    { "key": "firstYear.zumaoChild.settled", "zhTW": "{0}住下了", "screen": "lobby-toast", "maxWidth": 16, "note": "孩子入冊提示，{0}＝孩子名字（總PM 給的句子）" }
+  ]
+}

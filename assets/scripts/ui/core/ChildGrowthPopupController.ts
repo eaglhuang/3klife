@@ -187,7 +187,7 @@ export class ChildGrowthPopupController<H extends MentorHoldingsHostLike> {
                 await this._advance();
                 return;
             }
-            this._deps.toast(this._deps.t(out.resultKey));
+            if (out.resultKey) this._deps.toast(this._deps.t(out.resultKey));
             await this._advance();
         } finally {
             this._busy = false;

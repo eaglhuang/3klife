@@ -112,6 +112,7 @@ export class SlashShotView {
         const texture = new Texture2D();
         texture.image = image;
         const frame = new SpriteFrame();
+        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
         // 先設 texture 再設 rect，否則 rect 會被重設
         frame.texture = texture;
         const r = spec.rect;

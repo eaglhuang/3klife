@@ -1,0 +1,21 @@
+{
+  "task": "first-year-entrust-1228b",
+  "note": "四語由總PM 定稿（照抄）。zhTW 在 first-year-entrust-1228b.json。日文名讀音：祖念＝そねん、祖晴＝そせい。",
+  "translations": {
+    "zh-CN": {
+      "firstYear.zumaoChild.name_male": "祖念",
+      "firstYear.zumaoChild.name_female": "祖晴",
+      "firstYear.zumaoChild.settled": "{0}住下了"
+    },
+    "en": {
+      "firstYear.zumaoChild.name_male": "Zu Nian",
+      "firstYear.zumaoChild.name_female": "Zu Qing",
+      "firstYear.zumaoChild.settled": "{0} has a home here now."
+    },
+    "ja": {
+      "firstYear.zumaoChild.name_male": "祖念",
+      "firstYear.zumaoChild.name_female": "祖晴",
+      "firstYear.zumaoChild.settled": "{0}、今日からここがおうち。"
+    }
+  }
+}

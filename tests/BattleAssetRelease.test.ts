@@ -17,12 +17,13 @@ export function createBattleAssetReleaseSuite(): TestSuite {
         for (const file of ['battle/views/SlashShotView.ts', 'battle/views/ArrowShotView.ts']) {
             assert.isTrue(read(file).includes('if (this.disposed) return;'), file);
             assert.isTrue(read(file).includes('texture?.destroy();'), file);
+            assert.isTrue(read(file).includes('frame.packable = false;'), file);
         }
     });
 
     suite.test('特效池、棋盤、背景、陰影底在 onDestroy 放掉自建資源', () => {
         assert.isTrue(read('battle/views/effects/BuffGainEffectPool.ts').includes('this.releaseOwned();'));
-        assert.equals(5, read('battle/views/BoardRenderer.ts').split('this.sceneAssets.push(material);').length - 1);
+        assert.equals(5, read('battle/views/BoardRenderer.ts').split('this.ownSceneAsset(material);').length - 1);
         assert.isTrue(read('battle/views/SceneBackground.ts').includes('const meshes = this.ownedMeshes.splice(0);'));
         assert.isTrue(read('ui/components/ShadowBackground.ts').includes('this._releaseShadow();'));
     });

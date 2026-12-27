@@ -48,6 +48,7 @@ import { femaleSourceConceptionMod, type FemaleSource } from '../systems/FemaleS
 import { affinityResolverOf, conceptionModBetween, type HistoricalPairTable } from '../systems/HistoricalPairs';
 import { generateVirtualAncestry, toRegistryEntries } from '../systems/VirtualAncestorGenerator';
 import type { RandomSource } from '../systems/GeneralAging';
+import { FIRST_YEAR_ENTRUSTED_CHILD } from '../systems/FirstYearFlow';
 import { relationEventsForBreeding, RelationEventLedger } from '../systems/RelationEvents';
 import { applyChildBirthBenefit, clanPrestigeBenefitOf, ensurePurpleFactor } from '../systems/MvpLoopController';
 import type { ClanTradition } from '../systems/ClanTradition';
@@ -130,6 +131,7 @@ export class BreedingService {
         for (const general of this._roster.getAll() as BreedingGeneral[]) {
             if (wanted && !wanted.has(general.id)) continue;
             if (general.fatherId || general.motherId) continue;
+            if (general.id === FIRST_YEAR_ENTRUSTED_CHILD.id) continue; // 身世只寫祖茂，不補虛擬父祖
             const parents = this._graph.getParents(general.id);
             if (parents.father || parents.mother) continue;
             const ancestry = generateVirtualAncestry(general, {

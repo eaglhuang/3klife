@@ -94,7 +94,7 @@ function buildCandidates(
     learned: ReadonlySet<string>,
 ): AcademyOpportunityCandidate[] {
     // 奧義／已學身分沿用戰法購買的同一判定（tacticBlockReason），不依呼叫端漏傳的名單
-    const learnedIds = [...learned];
+    const learnedIds = Array.from(learned);
     const secretIds = pool.secretTacticIds;
     // 排序使候選順序與 JSON 書寫順序無關，讓同種子結果只依 id 決定
     return Object.keys(pool.tiers).sort().map((id) => {

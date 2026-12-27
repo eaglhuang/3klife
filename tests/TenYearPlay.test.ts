@@ -1,0 +1,53 @@
+/**
+ * TenYearPlay — 從新存檔不開畫面一路玩（預設只跑 firstYearRework 開；TEN_FY_OFF=1 加跑關的那份）。流程與捷徑見 TenYearPlayDriver.ts。
+ *
+ * 預設只跑 1 年冒煙；TEN_YEAR=1 跑十年並印逐年表（TEN_YEARS 可改年數，例如 20 才看得到親生子嗣上陣）。
+ * 驅動放在子行程：它會換掉彈窗、亂數、時鐘與 services 單例，不能污染同一行程的其他套件。
+ */
+import { execFileSync } from 'child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { assert, TestSuite } from './TestRunner';
+import { yearTable } from './TenYearPlayReport';
+
+const FULL = process.env.TEN_YEAR === '1';
+const YEARS = FULL ? Number(process.env.TEN_YEARS || 10) : 1;
+
+function play(fy: boolean): any {
+    const dir = mkdtempSync(join(tmpdir(), 'ten-year-'));
+    const out = join(dir, 'result.json');
+    try {
+        execFileSync(process.execPath, [
+            '-r', 'ts-node/register/transpile-only',
+            '-r', join(__dirname, 'register-cc-test-stub.js'),
+            '-r', join(__dirname, 'register-tsconfig-test-paths.js'),
+            join(__dirname, 'TenYearPlayDriver.ts'),
+        ], {
+            cwd: join(__dirname, '..'),
+            env: { ...process.env, TS_NODE_PROJECT: join(__dirname, '..', 'tsconfig.test.json'), TEN_FY: fy ? '1' : '0', TEN_YEARS: String(YEARS), TEN_OUT: out, TEN_LOG: '' },
+            stdio: ['ignore', 'ignore', 'pipe'],
+            timeout: 900000,
+        });
+        return JSON.parse(readFileSync(out, 'utf8'));
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+export function createTenYearPlaySuite(): TestSuite {
+    const suite = new TestSuite(`TenYearPlay (新檔玩 ${YEARS} 年)`);
+    for (const fy of process.env.TEN_FY_OFF === '1' ? [true, false] : [true]) {
+        suite.test(`firstYearRework ${fy ? '開' : '關'}：${YEARS} 年走完，每季都能換季`, () => {
+            const r = play(fy);
+            if (FULL) process.stdout.write(yearTable(r));
+            assert.equals(null, r.stuck, String(r.stuck));
+            assert.equals(YEARS * 4, r.seasons.length);
+            assert.equals(YEARS + 1, r.reached.currentYear);
+            assert.equals(0, r.errors.length, r.errors.join(' | '));
+            assert.isTrue(r.seasons.every((s: any) => s.can.length > 0), '每季至少有一件事可做');
+            assert.isTrue(r.saveChecks.length === YEARS && r.saveChecks.every((c: any) => c.loaded), '每年存讀檔成功');
+        });
+    }
+    return suite;
+}
