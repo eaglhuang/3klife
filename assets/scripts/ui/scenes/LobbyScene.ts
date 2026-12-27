@@ -9689,7 +9689,7 @@ export class LobbyScene extends Component {
         const i18n = services().i18n;
         showConfirmModal(this.node, {
             key: 'lordwar.defense',
-            title: i18n.tr('battle.lordwar.title', '{0}軍圍城', war.nationName),
+            title: i18n.tr('battle.lordwar.title', '{0}圍城', war.nationName),
             body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
             buttons: [
                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
