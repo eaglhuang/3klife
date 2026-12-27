@@ -5,9 +5,10 @@
  * 認真單挑輸了記輕傷由呼叫端在結算後寫入（見 LifeThrowSave.recordLightInjury）。
  * 文字鍵由呼叫端用 i18n 取字；這裡只回傳鍵。
  */
-import { checkDuelInvite, duelRemainingOf, duelsThisQuarterOf, type DuelBlockReason, type DuelInviteCheck } from './DuelInvite';
-import { isLightInjured, type LifeThrowSave } from '../throw/LifeThrowSave';
-import type { DuelFighter, DuelMode } from '../../../shared/presentation/duel/DuelTypes';
+import { checkDuelInvite, duelRemainingOf, duelsThisQuarterOf, recordDuel, type DuelBlockReason, type DuelInviteCheck } from './DuelInvite';
+import { simulateDuel, DEFAULT_DUEL_CONFIG } from './DuelSim';
+import { isLightInjured, recordLightInjury, type LifeThrowSave } from '../throw/LifeThrowSave';
+import type { DuelFighter, DuelMode, DuelResult } from '../../../shared/presentation/duel/DuelTypes';
 
 export interface ThrowDuelCheckInput {
     save: LifeThrowSave;
@@ -58,4 +59,38 @@ export function throwDuelFighter(id: string, stats: { str?: number; int?: number
         intellect: stats?.int ?? 50,
         injury: lightInjured ? 'light' : 'none',
     };
+}
+
+export interface ThrowDuelSettleInput {
+    /** 結算前的存檔（呼叫端應先經 checkThrowDuel 過資格） */
+    save: LifeThrowSave;
+    season: number;
+    mode: DuelMode;
+    /** 在演武場／校場／兵營：點到為止不計本季次數（與 checkDuelInvite 同規則） */
+    atArena: boolean;
+    /** 邀約者（丟的人）；id 為真實武將 id */
+    inviter: DuelFighter;
+    /** 被邀者（被丟的人）；id 為真實武將 id，次數記在此人身上 */
+    target: DuelFighter;
+    /** 確定性種子（同種子同過程） */
+    seed: number;
+}
+
+export interface ThrowDuelSettle {
+    /** 結算後的存檔：次數（recordDuel）與認真單挑輸方的輕傷（recordLightInjury）已寫入；不含 commit */
+    save: LifeThrowSave;
+    result: DuelResult;
+}
+
+/**
+ * 丟擲單挑結算（純函式，不扣互動次數）：模擬一場 → 記本季次數 → 認真單挑輸方記輕傷。
+ * 切磋（friendly）的 result.injury 恆為 null，因此不會記傷；點到為止在演武場不計次數。
+ */
+export function settleThrowDuel(input: ThrowDuelSettleInput): ThrowDuelSettle {
+    const result = simulateDuel({ a: input.inviter, b: input.target, mode: input.mode, seed: input.seed }, DEFAULT_DUEL_CONFIG);
+    let save = input.save;
+    const counted = !(input.mode === 'friendly' && input.atArena);
+    if (counted) save = recordDuel(save, input.target.id, input.season);
+    if (result.injury) save = recordLightInjury(save, result.injury.targetId, input.season, DEFAULT_DUEL_CONFIG.injury[result.injury.level].restQuarters);
+    return { save, result };
 }

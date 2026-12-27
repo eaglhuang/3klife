@@ -6,6 +6,8 @@ export const LIFE_DUEL_FALLBACK: Readonly<Record<string, string>> = {
     'life.duel.invite.title': '要單挑嗎？',
     'life.duel.invite.serious': '認真單挑，輸了可能要休息一季。本季還能跟他單挑 {0} 次。',
     'life.duel.invite.friendly': '點到為止，不會受傷。本季還能跟他切磋 {0} 次。',
+    'life.duel.result.a': '{0}勝',
+    'life.duel.result.draw': '平手',
     'life.duel.injury.restHint': '{0}輕傷，休養一季就會好。',
     'life.duel.block.underage': '還不到能單挑的年紀。',
     'life.duel.block.quarterCap': '本季跟他已經單挑夠多次了。',

@@ -53,7 +53,10 @@ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
 import type { ThrowContext, ThrowDrop, ThrowInput, ThrowSubject } from '../../../core/life/throw/LifeThrow';
 import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite } from '../../../core/life/throw/LifeThrowOutcome';
-import { checkThrowDuel, throwDuelRemaining, THROW_DUEL_BLOCK_KEYS } from '../../../core/life/duel/DuelThrowInvite';
+import { checkThrowDuel, settleThrowDuel, throwDuelFighter, throwDuelRemaining, THROW_DUEL_BLOCK_KEYS } from '../../../core/life/duel/DuelThrowInvite';
+import { DEFAULT_DUEL_CONFIG } from '../../../core/life/duel/DuelSim';
+import { DuelStageView } from '../../../shared/presentation/duel/cocos/DuelStageView';
+import type { DuelMode, DuelResult } from '../../../shared/presentation/duel/DuelTypes';
 import { showConfirmModal } from '../../components/ConfirmModal';
 import { LIFE_DUEL_FALLBACK } from './LifeDuelInviteText';
 import { isLightInjured, lifeThrowSaveOf } from '../../../core/life/throw/LifeThrowSave';
@@ -942,6 +945,9 @@ export class LifeProtoScene extends Component {
     private sortAcc = 0;
 
     private actors: Actor[] = [];
+    /** 丟擲單挑演出中的舞台（動畫管理器＋舞台節點），收場後釋放 */
+    private throwDuel: { node: Node; anim: QAnimManager; stage: DuelStageView } | null = null;
+    private pendingThrowDuelResult: { a: Actor; opp: Actor; r: DuelResult } | null = null;
     private pairIds: Array<{ id: number; a: Actor; b: Actor }> = [];
     private sizeW = 0;
     private sizeH = 0;
@@ -4327,9 +4333,80 @@ export class LifeProtoScene extends Component {
             body,
             buttons: [
                 { label: this.tr('ui.cancel', '取消') },
-                { label: this.tr('ui.confirm', '確認'), primary: true, onClick: () => { /* 步驟 B：單挑結算與演出 */ } },
+                { label: this.tr('ui.confirm', '確認'), primary: true, onClick: () => this.confirmThrowDuel(a, opp, realId, oppReal, season, duel.mode, duel.atArena) },
             ],
         });
+    }
+
+    /** 確認單挑：重新過資格 → 結算（存檔先寫）→ 放演出；演出結束顯示結果 */
+    private confirmThrowDuel(a: Actor, opp: Actor, realId: string, oppReal: string, season: number, mode: DuelMode, atArena: boolean): void {
+        if (this.throwDuel || !a.view.root.active || !opp.arrived || !opp.view.root.active) return;
+        const session = services().session;
+        const save = session.lifeThrow;
+        const check = checkThrowDuel({ save, season, mode, atArena, inviterAge: this.ageOfReal(realId), targetId: oppReal, targetAge: this.ageOfReal(oppReal) });
+        if (!check.ok) {
+            const key = THROW_DUEL_BLOCK_KEYS[check.reason ?? 'unavailable'];
+            services().event.emit('SHOW_TOAST', { message: this.tr(key, LIFE_DUEL_FALLBACK[key]), duration: 2.5 });
+            return;
+        }
+        const fighterOf = (id: string) => {
+            const g = session.roster.find((r) => r.id === id);
+            return throwDuelFighter(id, { str: g?.str, int: g?.int }, isLightInjured(save, id, season));
+        };
+        const out = settleThrowDuel({
+            save, season, mode, atArena, inviter: fighterOf(realId), target: fighterOf(oppReal),
+            seed: (season * 100000 + this.slotSeq + 7) >>> 0,
+        });
+        session.commitLifeThrow(lifeThrowSaveOf(out.save, season, dayOfSeq(this.slotSeq)));
+        const r = out.result;
+        if (!this.startThrowDuelStage(r)) { this.showThrowDuelResult(a, opp, r); return; }
+        this.pendingThrowDuelResult = { a, opp, r };
+    }
+
+    /** 掛一個舞台節點跑切磋演出；失敗回 false */
+    private startThrowDuelStage(r: DuelResult): boolean {
+        const node = new Node('ThrowDuelStage');
+        node.layer = this.node.layer;
+        node.addComponent(UITransform).setContentSize(900, 400);
+        this.node.addChild(node);
+        const anim = new QAnimManager(clipsJson as unknown as QClipLibrary, budgetJson as unknown as QAnimBudget, { tier: 'high' });
+        const stage = new DuelStageView(node, anim, DEFAULT_DUEL_CONFIG);
+        this.throwDuel = { node, anim, stage };
+        const ok = stage.start(r, { headH: 80, colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)], speed: 1 }, () => this.endThrowDuelStage());
+        if (!ok) { this.endThrowDuelStage(); return false; }
+        return true;
+    }
+
+    /** 演出收場：釋放舞台節點與動畫管理器，再顯示結果 */
+    private endThrowDuelStage(): void {
+        const td = this.throwDuel;
+        const pending = this.pendingThrowDuelResult;
+        this.throwDuel = null;
+        this.pendingThrowDuelResult = null;
+        if (td) {
+            td.stage.stop();
+            if (td.node.isValid) td.node.destroy();
+        }
+        if (pending) this.showThrowDuelResult(pending.a, pending.opp, pending.r);
+    }
+
+    private tickThrowDuel(dt: number): void {
+        if (!this.throwDuel) return;
+        this.throwDuel.anim.update(dt);
+        this.throwDuel.stage.update(dt);
+    }
+
+    /** 結果提示：勝負（平手）；認真單挑有輸方則附輕傷休養提示（不寫診所等做不到的字） */
+    private showThrowDuelResult(a: Actor, opp: Actor, r: DuelResult): void {
+        const winner = r.winner === 'a' ? a : r.winner === 'b' ? opp : null;
+        const parts: string[] = [winner
+            ? this.tr('life.duel.result.a', LIFE_DUEL_FALLBACK['life.duel.result.a'], this.nameOf(winner.id))
+            : this.tr('life.duel.result.draw', LIFE_DUEL_FALLBACK['life.duel.result.draw'])];
+        if (r.injury) {
+            const loser = r.winner === 'a' ? opp : a;
+            parts.push(this.tr('life.duel.injury.restHint', LIFE_DUEL_FALLBACK['life.duel.injury.restHint'], this.nameOf(loser.id)));
+        }
+        services().event.emit('SHOW_TOAST', { message: parts.join('　'), duration: 3.0 });
     }
 
     /** 丟擲規則用的主體資料（年齡、性別、輕傷）；讀不到的年齡記 0，會被規則當未成年擋下 */
@@ -6563,6 +6640,7 @@ export class LifeProtoScene extends Component {
         this.tickShowEntry(dt);
         this.tickLifeWeek(dt);
         this.tickWorkSend(dt);
+        this.tickThrowDuel(dt);
         this.stepStoryZoom(dt);
         if (this.crowdDirty) this.placePasserby();
         this.civilians?.tick(dt);
@@ -7788,6 +7866,7 @@ export class LifeProtoScene extends Component {
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
         step('residents.destroy', () => this.residents?.destroy());
+        step('throwDuel.end', () => { this.pendingThrowDuelResult = null; this.endThrowDuelStage(); });
         this.residents = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('festivalGame.stop', () => this.festivalGame.stop());
