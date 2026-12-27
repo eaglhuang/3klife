@@ -46,7 +46,7 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
-import { STAT_DEEP, statRow, trainCircle } from './AcademyTrainDock';
+import { APT_TEXT, STAT_DEEP, aptitudeLabel, statRow, trainCircle } from './AcademyTrainDock';
 import { statIconStem } from '../core/AcademyIconMap';
 import { splitLessonGain } from './AcademyLessonSplit';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
@@ -372,6 +372,10 @@ export function academyMobileScreen(
             const mc = course(c.stat ?? 'str');
             const r = circles[i];
             trainCircle(out, fx, i, c, mc, r, mobile.facilityLevel ?? 0, T, `MobileCourse${i}`, i === at);
+            if (mc?.aptitude) {
+                const [key, fallback] = APT_TEXT[mc.aptitude];
+                aptitudeLabel(out, r, sessionText(opts.lookup, key, fallback));
+            }
             reg(`course${i}`, r);
             const fail = mc?.failPct ?? 0;
             if (i !== at && fail > 0 && !mc?.blocked) {

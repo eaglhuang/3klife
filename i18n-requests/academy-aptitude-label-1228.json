@@ -1,0 +1,33 @@
+{
+  "task": "academy-aptitude-label-1228",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.apt_s",
+      "zhTW": "很擅長",
+      "screen": "學府選課（直式圓鈕）",
+      "maxWidth": 6,
+      "note": "適性 S：圓鈕下小標籤，白話"
+    },
+    {
+      "key": "ui.academy.mobile.apt_a",
+      "zhTW": "擅長",
+      "screen": "學府選課（直式圓鈕）",
+      "maxWidth": 4,
+      "note": "適性 A：圓鈕下小標籤，白話"
+    },
+    {
+      "key": "ui.academy.mobile.apt_c",
+      "zhTW": "不太擅長",
+      "screen": "學府選課（直式圓鈕）",
+      "maxWidth": 5,
+      "note": "適性 C：圓鈕下小標籤，白話"
+    },
+    {
+      "key": "ui.academy.mobile.apt_d",
+      "zhTW": "不擅長",
+      "screen": "學府選課（直式圓鈕）",
+      "maxWidth": 4,
+      "note": "適性 D：圓鈕下小標籤，白話"
+    }
+  ]
+}

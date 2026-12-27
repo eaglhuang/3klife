@@ -11,6 +11,7 @@ import { statGradeOf } from './AcademyStageView';
 import { YINGCHUAN_GIMMICK } from '../../core/systems/nurture/YingchuanAcademy';
 import type { AcademyMobileData, MobileCourse, MobileMentor } from '../coreux/AcademyMobileTypes';
 import { ACADEMY_COURSE_CONFIG } from '../../core/systems/nurture/AcademyCourseStation';
+import { readAcademyAptitude } from '../../core/systems/nurture/AcademyAptitude';
 import { catalogCardArtGeneralId, instructorArtGeneralIdOf, isInstructorCardId, isInstructorCatalogCardId, type InstructorCardArtEntry, type InstructorCatalogCardRef } from '../../core/systems/InstructorCardArt';
 import { MENTOR_HEAD_FILE_STEMS } from './AcademyMentorHeadIds';
 import cardArtJson from '../../../resources/data/instructor-card-art-map.json';
@@ -60,6 +61,8 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
     // 能不能選照引擎：同一個 blockingInteraction（訓練與休息會被擋）與結業狀態
     const gimmickBlock = YINGCHUAN_GIMMICK.blockingInteraction?.(s as AcademyStateSnapshot);
     const blocked = s.graduated ? 'GRADUATED' as const : gimmickBlock === 'EVENT' || gimmickBlock === 'DEBATE' ? gimmickBlock : undefined;
+    // 適性只在入學時旗標開啟的局才顯示；舊檔與進行中培育（aptitudeEnabled 非 true）一律不標示
+    const apt = s.aptitudeEnabled === true ? readAcademyAptitude(s.aptitude) : {};
     const courses: MobileCourse[] = ACADEMY_STAT_KEYS.map((stat) => {
         const c = cards.find((x) => x.stat === stat);
         return {
@@ -70,6 +73,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
             ...(c?.energyCost !== undefined ? { energyCost: c.energyCost } : {}),
             bonusPct: c?.bonusPct ?? 0,
             burst: !!c?.rainbow,
+            ...(apt[stat] ? { aptitude: apt[stat] } : {}),
             ...(blocked ? { blocked } : {}),
             mentors: (c?.mentors ?? []).map((m) => ({ ...headRef(m.id), name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
         };

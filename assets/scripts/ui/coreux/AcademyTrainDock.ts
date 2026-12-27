@@ -93,6 +93,19 @@ export function trainCircle(
     if (course) circleHeads(out, fx, course, r);
 }
 
+/** 適性膠囊標籤高；壓在圓鈕下緣（一半在圓內、約 8px 凸出），不另留版面 */
+export const APT_LABEL_H = 16;
+export const APT_TEXT: Readonly<Record<'S' | 'A' | 'B' | 'C' | 'D', readonly [string, string]>> = {
+    S: ['ui.academy.mobile.apt_s', '很擅長'], A: ['ui.academy.mobile.apt_a', '擅長'], B: ['ui.academy.flow.sess.mood.NORMAL', '普通'], C: ['ui.academy.mobile.apt_c', '不太擅長'], D: ['ui.academy.mobile.apt_d', '不擅長'],
+};
+
+/** 圓鈕下緣的適性膠囊（白話文字，不只靠顏色）；text 已查語系。沒有適性就不畫 */
+export function aptitudeLabel(out: UxItem[], r: UxRect, text: string): void {
+    const box = rectOf(r.x + 4, r.y + r.h - 8, r.w - 8, APT_LABEL_H);
+    out.push({ k: 'box', style: 'paper', paint: flat('#ffffffe6', 8), ...box });
+    wideLine(out, text, SMALL, rectOf(box.x + 2, box.y, box.w - 4, box.h), SKIN.ink);
+}
+
 /** 蓄勢中的圓鈕外圈：六色弧（畫在鈕上緣，不影響點擊） */
 function rainbowEdge(out: UxItem[], r: UxRect): void {
     const colors = ['#ff5a5f', '#ffb020', '#3cc47c', '#2c9fdc', '#8b6bd8', '#f2799c'];

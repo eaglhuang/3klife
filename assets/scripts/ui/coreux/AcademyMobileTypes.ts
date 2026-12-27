@@ -100,6 +100,8 @@ export interface MobileCourse {
     bonusPct: number;
     /** 本課有蓄勢爆發 */
     burst: boolean;
+    /** 學生在這一維的適性等級（S～D）；只有入學時適性機制開啟的局才有，舊檔／進行中培育沒有就不畫 */
+    aptitude?: 'S' | 'A' | 'B' | 'C' | 'D';
     mentors: MobileCourseMentor[];
     /** 引擎現在實際擋住訓練的原因（清談／事件未完成、已結業）；沒擋住不給 */
     blocked?: 'DEBATE' | 'EVENT' | 'GRADUATED';
