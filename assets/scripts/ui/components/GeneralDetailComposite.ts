@@ -18,6 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
 import { closeGeneralDetailPortraitScreen, openGeneralDetailPortraitScreen } from '../general-detail/GeneralDetailPortraitWire';
+import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
 
 const { ccclass } = _decorator;
 
@@ -41,6 +42,7 @@ export class GeneralDetailComposite extends CompositePanel {
     }
 
     private _isMounted = false;
+    private _backHandle: UiBackButtonHandle | null = null;
     private _activeTab: TabKey = 'Overview';
     private _currentConfig: GeneralConfig | null = null;
     private readonly _chrome = new GeneralDetailChromePresenter({
@@ -243,6 +245,8 @@ export class GeneralDetailComposite extends CompositePanel {
 
     protected onDestroy(): void {
         closeGeneralDetailPortraitScreen();
+        this._backHandle?.destroy();
+        this._backHandle = null;
         if ((this.node as Node & { isValid?: boolean }).isValid) {
             this.unmount();
         }
@@ -257,9 +261,8 @@ export class GeneralDetailComposite extends CompositePanel {
             return;
         }
 
-        this._bindOptionalClick('TopCloseBtn', () => {
-            this.requestClose();
-        });
+        this._backHandle?.destroy();
+        this._backHandle = mountBackButton(this.node, () => this.requestClose(), 'detail.back');
 
         for (const tab of TAB_ORDER) {
             const bind = OPTIONAL_TABS.has(tab) ? this._bindOptionalClick.bind(this) : this._bindClick.bind(this);

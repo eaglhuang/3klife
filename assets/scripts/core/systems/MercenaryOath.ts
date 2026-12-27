@@ -156,8 +156,8 @@ export interface OathRitualStep {
  * 結義儀式步驟：焚香（有義兄弟時點名）→ 對飲 → 立誓 → 完成。
  * 總長約 6 秒，大廳可點擊略過；略過不影響已寫入的結果。
  */
-export function buildOathRitual(generalName: string, partnerName: string | null, lookup?: OathTextLookup): OathRitualStep[] {
-    return [
+export function buildOathRitual(generalName: string, partnerName: string | null, lookup?: OathTextLookup, withWine = true): OathRitualStep[] {
+    const steps: OathRitualStep[] = [
         {
             text: partnerName
                 ? oathText(lookup, 'ritualIncense', generalName, partnerName)
@@ -168,6 +168,8 @@ export function buildOathRitual(generalName: string, partnerName: string | null,
         { text: oathText(lookup, 'bondedLine', generalName), ms: 1900 },
         { text: oathText(lookup, 'ritualDone', generalName), ms: 1400 },
     ];
+    // 有未成年參與就不演對飲（結義照立）
+    return withWine ? steps : steps.filter((_, i) => i !== 1);
 }
 
 export interface OathPartnerRelation {

@@ -11,7 +11,28 @@ export class HallBackgroundHolder<T> {
     /** 還在載入的下一張 */
     private _pending: BigImageHandle<T> | null = null;
 
+    private _waiters: Array<() => void> = [];
+
     constructor(private readonly _cache: BigImageCache<T>) {}
+
+    /** 目前沒有在載入中的圖時完成（載入畫面等它，回大廳才不閃黑） */
+    ready(): Promise<void> {
+        if (!this._pending) return Promise.resolve();
+        return new Promise((resolve) => this._waiters.push(resolve));
+    }
+
+    /** 放掉畫面上與載入中的圖（離開大廳） */
+    clear(): void {
+        this._pending?.release();
+        this._shown?.release();
+        this._pending = null;
+        this._shown = null;
+        this._wake();
+    }
+
+    private _wake(): void {
+        for (const resolve of this._waiters.splice(0)) resolve();
+    }
 
     show(path: string, done: (asset: T | null) => void): void {
         // 上一次還沒載完就又換圖：取消它
@@ -25,11 +46,12 @@ export class HallBackgroundHolder<T> {
             done(settled.asset);
             if (settled.asset === null) {
                 handle.release(); // 失敗保留上一張（畫面上還是它）
-                return;
+            } else {
+                const previous = this._shown;
+                this._shown = handle;
+                previous?.release();
             }
-            const previous = this._shown;
-            this._shown = handle;
-            previous?.release();
+            if (!this._pending) this._wake();
         };
         handle = this._cache.acquire(path, {
             onFull: (asset) => { settled = { asset }; settle(); },

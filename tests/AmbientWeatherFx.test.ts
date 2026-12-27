@@ -86,10 +86,14 @@ export function createAmbientWeatherFxSuite(): TestSuite {
         assert.inRange(css(rain.size.max), 40, 60.1);
         assert.inRange(rain.lineWidth ?? 0, 6, 8);
         assert.isTrue(rain.alpha.min >= 0.5, 'rain alpha');
-        for (const style of [snow, sakura, maple]) {
+        for (const style of [sakura, maple]) {
             assert.inRange(css(style.size.min * 2), 9.9, 18);
             assert.inRange(css(style.size.max * 2), 10, 18.4);
         }
+        // 雪花另訂：使用者實機嫌大白點太搶眼（12/27），改小改柔
+        assert.inRange(css(snow.size.min * 2), 5.9, 11);
+        assert.inRange(css(snow.size.max * 2), 6, 11);
+        assert.isTrue(snow.alpha.max <= 0.8);
         const layers = spawnAmbientParticles(snow, 30, 1080, 1920, 5);
         const third = (snow.size.max - snow.size.min) / 3;
         for (const p of layers) assert.inRange(p.size, snow.size.min + third * p.tone, snow.size.min + third * (p.tone + 1));

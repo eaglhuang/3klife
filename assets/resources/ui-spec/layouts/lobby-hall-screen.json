@@ -850,22 +850,21 @@
             "children": [
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_73",
-                "_ucufId": "lobby-hall-screen.dock-sortie",
+                "name": "LobbyHallScreen_div_77",
+                "_ucufId": "lobby-hall-screen.dock-shop",
                 "width": 196,
                 "height": 76,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
+                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_62",
+                    "name": "LobbyHallScreen_span_66",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "出征",
-                    "textKey": "ui.hall.btn.expedition",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
+                    "text": "商城",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
                     "width": 196,
                     "height": 76
                   }
@@ -873,22 +872,21 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_74",
-                "_ucufId": "lobby-hall-screen.dock-generals",
+                "name": "LobbyHallScreen_div_76",
+                "_ucufId": "lobby-hall-screen.dock-training",
                 "width": 196,
                 "height": 76,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
+                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_63",
+                    "name": "LobbyHallScreen_span_65",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "武將",
-                    "textKey": "ui.hall.btn.generals",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
+                    "text": "培育",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
                     "width": 196,
                     "height": 76
                   }
@@ -919,21 +917,22 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_76",
-                "_ucufId": "lobby-hall-screen.dock-training",
+                "name": "LobbyHallScreen_div_74",
+                "_ucufId": "lobby-hall-screen.dock-generals",
                 "width": 196,
                 "height": 76,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
+                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_65",
+                    "name": "LobbyHallScreen_span_63",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "培育",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                    "text": "武將",
+                    "textKey": "ui.hall.btn.generals",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
                     "width": 196,
                     "height": 76
                   }
@@ -941,21 +940,22 @@
               },
               {
                 "type": "panel",
-                "name": "LobbyHallScreen_div_77",
-                "_ucufId": "lobby-hall-screen.dock-shop",
+                "name": "LobbyHallScreen_div_73",
+                "_ucufId": "lobby-hall-screen.dock-sortie",
                 "width": 196,
                 "height": 76,
-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
+                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
                 "children": [
                   {
                     "type": "label",
-                    "name": "LobbyHallScreen_span_66",
+                    "name": "LobbyHallScreen_span_62",
                     "widget": {
                       "left": 0,
                       "top": 0
                     },
-                    "text": "商城",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                    "text": "出征",
+                    "textKey": "ui.hall.btn.expedition",
+                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
                     "width": 196,
                     "height": 76
                   }

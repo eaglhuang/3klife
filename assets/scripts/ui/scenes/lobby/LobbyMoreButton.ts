@@ -1,7 +1,7 @@
 // @spec-source → 大廳「更多」整頁（PROG-2-12439）
 /**
  * LobbyMoreButton — 大廳 ☰ 鈕與亮點，橫屏與直屏共用；按下去開「更多」整頁（由 onOpen 決定）。
- * 直屏放在頂列第二排右緣；橫屏放在右下角、換季鈕上方。方向改變時大廳會重載，所以只在建立時看方向。
+ * 直屏放在頂列第一排右緣（日期右邊）；橫屏放在右下角、換季鈕上方。方向改變時大廳會重載，所以只在建立時看方向。
  */
 import { hallMoreButtonSize, type HallLandscapeChromeConfig } from '../../../core/systems/HallLandscapeChrome';
 import { currentScreenCssScale } from '../../core/ReadableText';

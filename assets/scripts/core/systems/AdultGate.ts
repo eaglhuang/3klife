@@ -22,6 +22,14 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
 export const HOUSEHOLD_MINOR_KEY = 'ui.marriage.household_minor';
 export const HOUSEHOLD_MINOR_TEXT = '當家未滿 18 歲，還不能談婚事。';
 
+/** 當家／對方未成年時擋下喝酒、送酒、結緣生子的說明（畫面走 i18n.tr，這裡是內建中文） */
+export const HOUSEHOLD_WINE_KEY = 'ui.adult.household_wine';
+export const HOUSEHOLD_WINE_TEXT = '當家未滿 18 歲，不能碰酒。';
+export const GUEST_WINE_KEY = 'ui.adult.guest_wine';
+export const GUEST_WINE_TEXT = '對方未滿 18 歲，不能喝酒。';
+export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
+export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子';
+
 export function isAdultId(generalId: string): boolean {
     return isAdultAge(actualAgeSource?.(generalId));
 }

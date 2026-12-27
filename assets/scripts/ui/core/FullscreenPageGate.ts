@@ -12,6 +12,7 @@ export const FULLSCREEN_PAGE_NODE_NAMES: ReadonlySet<string> = new Set([
     'DomesticHost',
     'SortieSetupHost',
     'GachaHost',
+    'NurtureFlowHost',
 ]);
 
 /** 全畫面頁開啟時要暫時隱藏的大廳浮層（首年目標面板、榮譽牆全頁與入口；入口名同 LobbyEntryButtons 的 HONOR_WALL_ENTRY_NODE_NAME） */
@@ -56,7 +57,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
     'LobbyLeaderboardComposite', 'LobbyMissionDetailDialogComposite', 'LobbyRankingBoardHost',
     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
     'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen', // 任務榜、詳情、進行中（掛在大廳節點下，全螢幕時首年目標條收起）
-    'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+    'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
     'RankUnlockPopupHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
     'SeasonEventHost', 'SeasonStoryHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
@@ -89,4 +90,36 @@ export function isUxPageNodeName(name: string): boolean {
 /** 任一面板（含全畫面頁）顯示中：首年目標卡要收起、小劇場要延後 */
 export function isLobbyPanelOpen(children: ReadonlyArray<NamedActiveNode>): boolean {
     return children.some((child) => isLobbyPanelNode(child.name) && child.activeInHierarchy);
+}
+
+/*
+ * 大廳子頁：開著時大廳整個藏起（底欄、引導、浮層），新彈窗排隊到回大廳，關掉就還原。
+ * 新頁要用：節點名以 Page／Pages 結尾、掛在大廳節點或 Canvas 下就自動生效；
+ * 其他名字的整頁宿主加進 FULLSCREEN_PAGE_NODE_NAMES。
+ */
+/** 名字以 Page 結尾、其實是蓋在大廳上的窗：日報（當子頁會自己把自己關掉）、頓悟小卡 */
+const PAGE_NAMED_POPUPS: ReadonlySet<string> = new Set(['DailyDispatchPage', 'EpiphanyCardPage']);
+
+export function isLobbySubpageNode(name: string): boolean {
+    return !PAGE_NAMED_POPUPS.has(name) && (FULLSCREEN_PAGE_NODE_NAMES.has(name) || /(Page|Pages)$/.test(name));
+}
+
+export function isLobbySubpageOpen(children: ReadonlyArray<NamedActiveNode>): boolean {
+    return children.some((child) => child.activeInHierarchy && isLobbySubpageNode(child.name));
+}
+
+/** 這些子頁自己會出獎勵與劇情卡（內政快進還會等卡片看完），不擋彈窗 */
+const POPUPS_PASS: ReadonlySet<string> = new Set(['DomesticHost']);
+
+export function holdsLobbyPopups(children: ReadonlyArray<NamedActiveNode>): boolean {
+    return children.some((child) => child.activeInHierarchy && isLobbySubpageNode(child.name) && !POPUPS_PASS.has(child.name));
+}
+
+/** 提示也先收著的子頁（培育、入學）；其他子頁靠提示回報操作結果，照常出 */
+const TOASTS_HELD: ReadonlySet<string> = new Set(['AcademyEnrollHost', 'NurtureFlowHost', 'NurtureHubPage']);
+
+export function holdsLobbyToasts(children: ReadonlyArray<NamedActiveNode>): boolean {
+    // 修業頁自己管提示（演出時收、平常要看得到操作回饋），開著時大廳這邊放手
+    if (children.some((child) => child.activeInHierarchy && child.name === 'AcademySessionPage')) return false;
+    return children.some((child) => child.activeInHierarchy && TOASTS_HELD.has(child.name));
 }
