@@ -50,8 +50,10 @@ import { LobbyHallStageController } from './LobbyHallStageController';
 import type { HallWanderData } from '../../shared/lobby/wanderSupport';
 import { LobbyHallThemeApplier } from './LobbyHallThemeApplier';
 import { LobbyHallThemeNodeView } from './LobbyHallThemeNodeView';
+import { moveBelow } from './SiblingOrder';
 import { findUcufNode } from './UcufNodeLookup';
 import { dressLobbyHall } from './LobbyMaterialSkin';
+import { ackAttackAlert } from '../../core/systems/LobbyAttackAlert';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
@@ -438,10 +440,28 @@ export class LobbyHallScreenBinder {
         }
     }
 
+    private _mapIcon: Node | null = null;
+    private _attackCount: () => number = () => 0;
+
+    /** 「圖」鈕右上角紅點：本季被攻打、還沒點開看過 */
+    refreshMapAlert(): void {
+        if (this._mapIcon?.isValid) setDockBadge(this._mapIcon, this._attackCount());
+    }
+
     /** 直屏：左側直排小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
-    mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
+    mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>, attackCount: () => number = () => 0): void {
         if (peekOrientation() === 'portrait') placePortraitHallTime(this._screenRoot);
-        mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
+        const icons = mountPortraitHudIcons(this._screenRoot, {
+            ...deps,
+            onMap: () => {
+                ackAttackAlert();
+                this.refreshMapAlert();
+                this._worldMap.open();
+            },
+        });
+        this._mapIcon = icons?.getChildByName('Icon1') ?? null;
+        this._attackCount = attackCount;
+        this.refreshMapAlert();
         dressLobbyHall(this._screenRoot);
     }
 
@@ -936,6 +956,8 @@ export class LobbyHallScreenBinder {
             while (index < parent.children.length - 1 && LAYER_NAMES.includes(parent.children[index].name)) index++;
             node.setSiblingIndex(index);
         }
+        // 版面裡頂列排在泡泡之前：移到底欄正下方，雨雪霧閃電與季節粒子才不會蓋住它
+        moveBelow(findUcufNode(this._screenRoot, 'lobby-hall-screen.topbar'), findUcufNode(this._screenRoot, 'lobby-hall-screen.dock'));
     }
 
     private _createFxLayer(config: HallSeasonFxConfig): HallSeasonFxLayer {

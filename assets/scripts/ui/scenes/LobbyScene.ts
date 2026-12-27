@@ -112,6 +112,7 @@ import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces
 import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
+import { ackAttackAlert, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
 import { battleSharedWeather } from '../../core/systems/BattleSharedWeather';
 import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
@@ -2955,6 +2956,7 @@ export class LobbyScene extends Component {
 
     private _openNurtureHub(openAt?: string): void {
         const parent = this._lobbyHallHost?.node.parent ?? this.node;
+        this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
         this._nurtureHub = mountNurtureHub(parent, {
@@ -2971,7 +2973,7 @@ export class LobbyScene extends Component {
                     gold: wallet.gold,
                     gems: wallet.gems,
                     food: session.military.food,
-                    missionCount: peekOrientation() === 'portrait' ? portraitMissionBadgeCount(this._portraitMissionSections()) : 0,
+                    missionCount: portraitMissionBadgeCount(this._portraitMissionSections()),
                     menuDot: this._coreUxWire().hasDot(),
                 };
             },
@@ -7196,7 +7198,7 @@ export class LobbyScene extends Component {
         this._lobbyHall.mountPortraitIcons({
             t: (key) => services().i18n.t(key),
             onWish: () => this._openWishAltar(),
-        });
+        }, () => unseenAttackCount(services().session.clanUuid));
     }
 
     private _rotateGate: RotateToLandscapeOverlay | null = null;
@@ -7515,6 +7517,7 @@ export class LobbyScene extends Component {
         const targets = [
             ...hosts.flatMap((host) => (host?.node?.isValid ? [{ node: host.node, close: () => { host.node.active = false; } }] : [])),
             ...(this._missionScreensRef?.backTargets() ?? []),
+            ...(this._nurtureHub ? [{ node: this._nurtureHub.node, close: () => this._closeNurtureHub() }] : []),
         ];
         for (const target of targets) {
             const node = target.node;
@@ -7717,9 +7720,11 @@ export class LobbyScene extends Component {
                 // 糧草告急（經濟 §G）、囚犯交出傳家寶（道具 §G，PROG-2-1774）
                 if (payload?.foodLowLine) services().event.emit('SHOW_TOAST', { message: payload.foodLowLine, duration: 3 });
                 for (const line of payload?.prisonTreasureLines ?? []) services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+                noteSeasonAttacks(services().session.clanUuid, payload?.rivalBattles?.length ?? 0, this._fastForwarding);
+                this._lobbyHall?.refreshMapAlert();
                 for (const battle of payload?.rivalBattles ?? []) {
                     if (battle.goldReward > 0) gacha.grantCurrency('gold', battle.goldReward);
-                    services().event.emit('SHOW_TOAST', { message: `敵軍來犯！${battle.lines[2]}`, duration: 3 });
+                    services().event.emit('SHOW_TOAST', { message: attackToastText((key, line) => services().i18n.t(key, line), battle.lines[2]), duration: 3 });
                 }
                 const mercName = (uid: string): string => {
                     const merc = services().session.mercenaries.mercenaries.find((m) => m.uid === uid);
@@ -8965,6 +8970,9 @@ export class LobbyScene extends Component {
             return;
         }
         this._fastForwarding = true;
+        // 紅點數字＝這次快轉期間的總來犯場數
+        ackAttackAlert();
+        this._lobbyHall?.refreshMapAlert();
         try {
             const session = services().session;
             const adultIds = (): Set<string> => new Set(session.roster

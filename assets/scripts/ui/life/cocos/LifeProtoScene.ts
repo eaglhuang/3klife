@@ -58,6 +58,7 @@ import { LifeVenueCardHost } from './LifeVenueCardHost';
 import { LIFE_SHOP_SCENE_ZH } from './LifeShopSceneZh';
 import type { DuoLine } from '../LifeDuoLines';
 import { BuildingSignsPanel } from './BuildingSignsPanel';
+import { moveAbove } from '../../core/SiblingOrder';
 import { listenCountsAfter, listenToast, practiceExpHint } from './LifePracticeHint';
 import type { BuildingSignConfig } from '../BuildingSignModel';
 import symbolJson from '../../../../resources/data/q-symbol-groups.json';
@@ -995,6 +996,8 @@ export class LifeProtoScene extends Component {
             lifecycle: this.overlays,
         });
         this.timeTint = new LifeTimeTint(this.worldNode, table);
+        // 店招要在夜色與燈圈之上，夜裡才讀得清楚
+        moveAbove(this.worldNode.getChildByName('BuildingSigns'), this.worldNode.getChildByName('TimeTint'));
 
         // 動畫管理器、Q 頭
         const budget = budgetJson as unknown as QAnimBudget;

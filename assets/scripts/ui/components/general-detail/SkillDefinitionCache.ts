@@ -20,6 +20,8 @@ export function loadTacticDefinitionMap(): Promise<Map<string, CanonicalTacticDe
         tacticDefinitionMapPromise = services().resource
             .loadJson<JsonListEnvelope<CanonicalTacticDefinition>>('data/master/tactic-library', { tags: ['ui', 'general-detail'] })
             .then((json) => buildIdMap(json.data));
+        // 失敗不留快取：下次再讀一次
+        tacticDefinitionMapPromise.catch(() => { tacticDefinitionMapPromise = null; });
     }
     return tacticDefinitionMapPromise;
 }
@@ -29,6 +31,8 @@ export function loadUltimateDefinitionMap(): Promise<Map<string, CanonicalUltima
         ultimateDefinitionMapPromise = services().resource
             .loadJson<JsonListEnvelope<CanonicalUltimateDefinition>>('data/master/ultimate-definitions', { tags: ['ui', 'general-detail'] })
             .then((json) => buildIdMap(json.data));
+        // 失敗不留快取：下次再讀一次
+        ultimateDefinitionMapPromise.catch(() => { ultimateDefinitionMapPromise = null; });
     }
     return ultimateDefinitionMapPromise;
 }
