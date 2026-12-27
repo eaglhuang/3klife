@@ -75,7 +75,8 @@ export function createFirstYearNoDefenseSuite(): TestSuite {
         for (let season = 1; season <= 4; season++) {
             assert.equals(season, session.gameTime.currentSeason);
             assert.isFalse(session.isYearEndDefenseDue());
-            // 冬夜襲打贏才跨年（另有 FirstYearWinterRaid 測擋下的情形）
+            // 秋天黃巾、冬夜襲打贏才往下走（擋下的情形見 FirstYearAutumnGate／FirstYearWinterRaid）
+            if (season === 3) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
             if (season === 4) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'first-year-winter-raid' });
             for (const entry of ENTRIES) assert.equals('passed', await press(entry, true), `${entry} 第 ${season} 季`);
             if (season === 4) {

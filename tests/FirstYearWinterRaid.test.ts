@@ -92,14 +92,15 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         await scene._onClickAdvanceSeason();
         await scene._onClickFastForward();
         assert.equals(2, modals.length);
-        assert.isTrue(modals.every((name) => name.includes('story.winter-raid')), modals.join());
+        assert.isTrue(modals.every((name) => name.includes('story.season-gate')), modals.join());
         assert.equals(1, session.gameTime.currentYear);
         assert.equals(4, session.gameTime.currentSeason);
     }));
 
     suite.test('快轉中途：從秋天推進到冬天就停住', () => withFlag(true, async () => {
         const session = await newGame();
-        await at(session, 1, 3);
+        // 秋天要先打贏黃巾才能進冬天（FirstYearAutumnGate）
+        await at(session, 1, 3, { clearedStageIds: [YELLOW] });
         const result = await fastForwardSeasons(async () => {
             await session.advanceSeason();
             return { unveilings: [], agingEvents: [] };
@@ -109,7 +110,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         assert.equals(1, session.gameTime.currentYear);
     }));
 
-    suite.test('敗後重打：不扣民心、不記通關、趙雲不陣亡；對照秋季敗北照扣', () => withFlag(true, async () => {
+    suite.test('敗後重打：不扣民心、不記通關、趙雲不陣亡；對照其他關敗北照扣', () => withFlag(true, async () => {
         const session = await newGame();
         await at(session, 1, 4);
         const readMorale = (): number => (session as any)._cityEconomy.morale;
@@ -123,8 +124,8 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         assert.isFalse(session.clearedStageIds.includes(RAID));
         assert.isTrue(session.isWinterRaidDue());
         assert.isTrue(session.roster.find((g) => g.id === 'zhao-yun')!.status !== 'dead');
-        const autumn = await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: YELLOW });
-        assert.isTrue(autumn.aftermath!.morale < 0, '其他關敗北仍扣民心');
+        const other = await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: 'encounter-001' });
+        assert.isTrue(other.aftermath!.morale < 0, '其他關敗北仍扣民心');
     }));
 
     suite.test('六少年都累垮：趙雲仍能帶隊迎戰；全員陣亡則不擋換季', () => withFlag(true, async () => {
@@ -133,7 +134,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         const roster = session.roster;
         roster.forEach((g) => { (g as any).vitality = 0; });
         (session as any)._roster.replaceAll(roster);
-        session.setStoryStage(stages().find((e) => e.id === YELLOW));
+        session.setStoryStage(stages().find((e) => e.id === 'encounter-001'));
         assert.isFalse(session.checkSortieDeployable('zhao-yun').eligible);
         session.setStoryStage(stages().find((e) => e.id === RAID));
         assert.isTrue(session.checkSortieDeployable('zhao-yun').eligible);
