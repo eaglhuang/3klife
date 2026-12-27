@@ -1,0 +1,29 @@
+--- a/assets/resources/data/stage-rematch.json
++++ b/assets/resources/data/stage-rematch.json
+@@ -1,3 +1,3 @@
+ {
+-  "note": "舊地新戰：第 4 年冬起六關全破後，每季輪一關換敵將、兵種、天氣。era 是大約活躍年代（西元），只列成年武將。",
++  "note": "舊地新戰：第 4 年冬起六關全破後，每季輪一關換敵將、兵種、天氣。era 是大約活躍年代（西元），未查證（憑一般史事印象）；只列成年武將。",
+   "stages": [
+@@ -8,3 +8,3 @@
+     { "stageId": "theme-canyon-wakou", "weathers": ["FOG", "WINDY", "RAINY"], "enemies": [
+-      { "generalId": "xu-huang", "era": "196–227" }, { "generalId": "guo-huai", "era": "215–255" }, { "generalId": "wang-shuang", "era": "220–228" }, { "generalId": "deng-ai", "era": "250–264" } ] },
++      { "generalId": "xu-huang", "era": "196–227" }, { "generalId": "guo-huai", "era": "215–255" }, { "generalId": "xiahou-yuan", "era": "190–219" } ] },
+     { "stageId": "theme-flood-fancheng", "weathers": ["RAINY", "FOG", "SUNNY"], "enemies": [
+@@ -14,3 +14,3 @@
+     { "stageId": "theme-ambush-bowang", "weathers": ["SUNNY", "WINDY", "FOG"], "enemies": [
+-      { "generalId": "wei-yan", "era": "211–234" }, { "generalId": "huang-zhong", "era": "208–220" }, { "generalId": "jiang-wei", "era": "228–264" }, { "generalId": "ma-chao", "era": "211–222" } ] }
++      { "generalId": "zhao-yun", "era": "192–229" }, { "generalId": "guan-yu", "era": "184–219" }, { "generalId": "zhang-fei", "era": "184–221" }, { "generalId": "huang-zhong", "era": "208–220" }, { "generalId": "wei-yan", "era": "211–234" } ] }
+   ]
+--- a/assets/scripts/battle/views/BattleSceneLoader.ts
++++ b/assets/scripts/battle/views/BattleSceneLoader.ts
+@@ -290,3 +290,8 @@
+       const config = await services().resource.loadJson<RematchConfig>("data/stage-rematch");
+-      return buildRematchEncounter(encounterId, data.encounters, config);
++      // 戰場標題走語系檔；還沒併入就用繁中
++      const base = data.encounters.find(e => e.id === rematchBaseId(encounterId));
++      const baseKey = base?.nameKey ?? `battle.encounter.name.${base?.id}`;
++      const baseName = services().i18n.t(baseKey);
++      const title = services().i18n.t('stage.rematch.name', baseName !== baseKey ? baseName : base?.name ?? '');
++      return buildRematchEncounter(encounterId, data.encounters, config, title !== 'stage.rematch.name' ? title : undefined);
+     }
