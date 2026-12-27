@@ -22,7 +22,9 @@ import { recentEventLines, type CityEventRecord } from '../../core/world/CityRec
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { tr } from './anim/WorldMapI18n';
-import { asWarSource, buildWarPlan, type WarSource } from '../../core/world/WorldWarShow';
+import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
+import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+import { buildWorldTableView } from '../../core/world/CityStartOwners';
 import cityTable from '../../../resources/data/world-city-start-owner.v1.json';
 import { playedWarKeys } from './WorldWarShowLayer';
 import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
@@ -77,8 +79,19 @@ export class WorldMapEntry {
         return panel;
     }
 
-    /** 換季完成後呼叫：本季有戰事（或玩家剛打下城）才開地圖演，演完按掉就回原畫面；沒有就完全不跳。 */
-    playWarShow(): void {
+    /** 快轉中逐季收下、還沒演的事件 */
+    private _heldWar: LordWorldEvent[] = [];
+
+    /**
+     * 換季完成後呼叫：本季有戰事（或玩家剛打下城）才開地圖演，演完按掉就回原畫面；沒有就完全不跳。
+     * collectOnly＝快轉中，只收下這季的事件，停下來再合演一次。
+     */
+    playWarShow(collectOnly = false): void {
+        if (collectOnly) {
+            const now = this._warInput();
+            if (now) this._heldWar = [...now.source.peekLordWorldEvents()];
+            return;
+        }
         const war = this._warInput();
         if (!war || !isSeasonAutoShowOn() || this.isSeasonShowRunning || !hasNews(war.source, war.season)) return;
         const wasOpen = this._panel?.isOpen ?? false;
@@ -90,7 +103,10 @@ export class WorldMapEntry {
         try {
             const session = services().session;
             const source = asWarSource(session);
-            return source ? { source, season: (session as { seasonsElapsed?: number }).seasonsElapsed ?? NaN } : null;
+            if (!source) return null;
+            const season = (session as { seasonsElapsed?: number }).seasonsElapsed ?? NaN;
+            const events = mergeWarEvents(this._heldWar, source.peekLordWorldEvents(), season);
+            return { source: { peekLordWorldEvents: () => events, peekLordWorldWar: (id) => source.peekLordWorldWar(id) }, season };
         } catch {
             return null;
         }
@@ -98,7 +114,9 @@ export class WorldMapEntry {
 
     private _playWar(panel: WorldMapPanel, closeAfter: boolean): void {
         const war = this._warInput();
-        if (war && hasNews(war.source, war.season)) panel.playWarShow(war.source, war.season, closeAfter);
+        if (!war || !hasNews(war.source, war.season)) return;
+        panel.playWarShow(war.source, war.season, closeAfter);
+        this._heldWar = [];
     }
 
     private _openPanel(): WorldMapPanel | null {
@@ -111,6 +129,11 @@ export class WorldMapEntry {
             if (nation) this.applyCityOwnerChange(c.cityId, nation);
         };
         panel.node.setSiblingIndex(parent.children.length - 1);
+        try {
+            panel.setTerritoryBase(buildWorldTableView(services().session.playerHallMapSeat).cityOwner);
+        } catch {
+            // 還沒有對局：地盤照不含玩家根據地的開局表
+        }
         panel.show();
         // 季節只來自 GameClock；每次開啟都重讀（換季後下次開圖即更新），讀不到就不演
         pushClockSeason(panel, () => services().session.gameTime);
@@ -331,7 +354,7 @@ export class WorldMapEntry {
                 }
             }
         }
-        this._panel.setOwnership({ provinceColors, cityOwners });
+        this._panel.setOwnership({ provinceColors, cityOwners, ...(!table && Object.keys(this._cityForced).length > 0 ? { captured: this._cityForced } : {}) });
         this._panel.setExiledLords(this._geo ? exiledLordsOf(this._nationSeats, this._geo.cities, this._cityNationOf(provinceNation, nationColors)) : []);
         this._applyCityEvents();
     }

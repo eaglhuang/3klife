@@ -63,6 +63,20 @@
       "screen": "天下大地圖戰事演出",
       "maxWidth": 100,
       "note": "關閉演出按鈕"
+    },
+    {
+      "key": "world.war.summary",
+      "zhTW": "這幾季攻下 {0} 城",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 280,
+      "note": "快轉跨季總結 {0}城數"
+    },
+    {
+      "key": "world.war.summary.none",
+      "zhTW": "這幾季沒有城池易主",
+      "screen": "天下大地圖戰事演出",
+      "maxWidth": 280,
+      "note": "快轉跨季總結（沒有城易主）"
     }
   ]
 }

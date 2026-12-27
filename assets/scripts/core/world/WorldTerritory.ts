@@ -1,5 +1,5 @@
 /**
- * WorldTerritory — 最近城地盤（純邏輯，不依賴 cc）。每場演出算一次快取，不每幀算。
+ * WorldTerritory — 最近城地盤（純邏輯，不依賴 cc）。天下圖常駐底色：開圖算一次快取、關圖釋放，不每幀算。
  *
  * - 在 320×240 格子上做多起點最短路：每步成本加雜訊，過河、進山加價，
  *   所以邊界是不規則的手繪線、盡量順著山河，沒有圓弧。
@@ -15,8 +15,8 @@ export const TERR_H = 480;
 const GW = TERR_W / 2;
 const GH = TERR_H / 2;
 export const NO_CITY = 255;
-export const FILL_ALPHA = 115; // 45%
-const EDGE_ALPHA = 200;
+export const FILL_ALPHA = 90; // 35%
+const EDGE_ALPHA = 170;
 
 /** 固定種子的值雜訊（-1..1），同一張圖每次一樣 */
 function noise(x: number, y: number, cell: number, seed: number): number {
@@ -44,6 +44,24 @@ function stroke(cost: Uint8Array, pts: readonly Pt[], add: number): void {
             if (x >= 0 && y >= 0 && x < GW && y < GH) cost[y * GW + x] = add;
         }
     }
+}
+
+/** 地盤底色的歸屬：有公開的天下歸屬就照它；沒有（開關關著）照開局城主表，再疊上遊戲裡真的發生的易主 */
+export function territoryOwners(
+    published: Readonly<Record<string, string>> | null | undefined,
+    startTable: Readonly<Record<string, string>>, captured: Readonly<Record<string, string>> = {},
+): Record<string, string> {
+    return published ? { ...published } : { ...startTable, ...captured };
+}
+
+/** world-geo 的河與山區外框（經緯度）→ 0..1 折線，地盤邊界順著它走 */
+export function terrainRidges(json: unknown, project: (lon: number, lat: number) => Pt): Pt[][] {
+    const raw = json as { rivers?: { points: number[][] }[]; terrainZones?: { kind: string; polygon: number[][] }[] };
+    const line = (pts: number[][]): Pt[] => pts.map(([lon, lat]) => project(lon, lat));
+    return [
+        ...(raw.rivers ?? []).map((r) => line(r.points)),
+        ...(raw.terrainZones ?? []).filter((z) => z.kind === 'mountain').map((z) => line(z.polygon.concat([z.polygon[0]]))),
+    ];
 }
 
 export interface TerritoryInput {

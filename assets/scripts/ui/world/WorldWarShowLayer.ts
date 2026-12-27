@@ -3,18 +3,18 @@
  *
  * - 全程在大地圖上：地盤色塊、行軍、煙霧刀光、墨水換色、勝利／失敗、圍城、小字清單。
  * - 挑哪一場、走哪些步驟都在 core/world/WorldWarShow（純邏輯）；這裡只管畫。
- * - 由 WorldMapPanel 持有：點擊轉給 tap()、每幀 update()、關地圖 dispose()（貼圖全部釋放）。
+ * - 地盤底色是面板常駐的那張貼圖；演出只改它的像素，格網也用面板快取的那份。
+ * - 由 WorldMapPanel 持有：點擊轉給 tap()、每幀 update()、關地圖 dispose()（自己載的貼圖全部釋放）。
  */
 import { Color, Graphics, JsonAsset, Label, Node, Sprite, SpriteFrame, Texture2D, UIOpacity, UITransform, Vec3, assetManager, resources } from 'cc';
 import hallEvents from '../../../resources/data/hall-map/hall-map-events.json';
 import {
-    WAR_TEXT, WarTimeline, buildWarPlan, listRows, originCity, ownersBefore, planScenes, planSteps,
+    WAR_TEXT, WarTimeline, buildWarPlan, listRows, ownersBefore, planScenes, planSteps,
     type WarPlan, type WarScene, type WarSource, type WarStep,
 } from '../../core/world/WorldWarShow';
 import {
-    NO_CITY, TERR_H, TERR_W, computeTerritory, inkPixels, paintTerritory, spreadInk, type InkPixels, type Pt, type Rgb,
+    NO_CITY, TERR_H, TERR_W, inkPixels, paintTerritory, spreadInk, type InkPixels, type Pt, type Rgb,
 } from '../../core/world/WorldTerritory';
-import { publishedWorldTable } from '../../core/world/CityStartOwners';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { MaterialPlate } from '../components/MaterialPlate';
@@ -32,10 +32,12 @@ export interface WorldWarHost {
     readonly root: Node;
     readonly mapW: number;
     readonly mapH: number;
-    /** 640×480 陸地遮罩；還沒載好回 null */
-    land(): Uint8Array | null;
-    /** 目前地圖上每城的勢力 id */
-    ownerNations(): Record<string, string>;
+    /** 面板快取的地盤格網（ids[格值]＝城 id）；還沒備好回 null */
+    territory(): { cells: Uint8Array; ids: readonly string[] } | null;
+    /** 目前地盤底色用的每城勢力 id */
+    owners(): Record<string, string>;
+    /** 把演出中的像素畫到地盤底色上 */
+    showTerritory(pixels: Uint8Array): void;
     setOwnerOverride(marks: Record<string, CityOwnerMark> | null): void;
     /** 鏡頭：地圖內容座標置中與倍率 */
     camera(x: number, y: number, zoom: number): void;
@@ -80,21 +82,14 @@ function label(parent: Node, size: number, hex: string, outline = '#2A1C10'): La
     return l;
 }
 
-interface Geo { point(id: string): Pt | null; name(id: string): string | undefined; roads: { from: string; to: string }[]; ids: string[]; ridges: Pt[][] }
+interface Geo { point(id: string): Pt | null; name(id: string): string | undefined; ids: string[] }
 
 function readGeo(json: unknown): Geo {
     const geo = createWorldGeo(json);
-    const raw = json as { rivers?: { points: number[][] }[]; terrainZones?: { kind: string; polygon: number[][] }[] };
-    const line = (pts: number[][]): Pt[] => pts.map(([lon, lat]) => geo.project(lon, lat));
     return {
         point: (id) => geo.cityPoint(id),
         name: (id) => { const c = geo.cityById(id); return c ? cityName(c) : undefined; },
-        roads: geo.roads as unknown as Geo['roads'],
         ids: geo.cities.map((c) => c.id),
-        ridges: [
-            ...(raw.rivers ?? []).map((r) => line(r.points)),
-            ...(raw.terrainZones ?? []).filter((z) => z.kind === 'mountain').map((z) => line(z.polygon.concat([z.polygon[0]]))),
-        ],
     };
 }
 
@@ -104,11 +99,9 @@ export class WorldWarShowLayer {
     private _timeline: WarTimeline | null = null;
     private _owners: Record<string, string> = {};
     private _cells: Uint8Array | null = null;
+    private _cellIds: readonly string[] = [];
     private _pixels: Uint8Array | null = null;
-    private _tex: Texture2D | null = null;
-    private _frame: SpriteFrame | null = null;
     private _ink: InkPixels | null = null;
-    private _terr: Node | null = null;
     private _actors: Node | null = null;
     private _army: Node | null = null;
     private _head: Sprite | null = null;
@@ -169,14 +162,12 @@ export class WorldWarShowLayer {
         if (this._disposed) return;
         this._disposed = true;
         this._host.setOwnerOverride(null);
-        for (const n of [this._terr, this._actors, this._hud]) if (n?.isValid) n.destroy();
-        this._frame?.destroy();
-        this._tex?.destroy();
+        for (const n of [this._actors, this._hud]) if (n?.isValid) n.destroy();
         for (const a of this._assets) { a.frame.destroy(); a.texture.decRef(); }
         this._assets = [];
         this._cells = this._pixels = null;
         this._ink = null;
-        this._terr = this._actors = this._hud = this._stamp = this._army = null;
+        this._actors = this._hud = this._stamp = this._army = null;
         this._smoke = [];
         this._slash = [];
         this._head = null;
@@ -205,9 +196,9 @@ export class WorldWarShowLayer {
 
     private _tryStart(): void {
         const geo = this._geo;
-        const land = this._host.land();
-        if (!geo || !land) return;
-        const current = { ...this._host.ownerNations(), ...(publishedWorldTable()?.cityOwner ?? {}) };
+        const terr = geo && this._host.territory();
+        if (!geo || !terr) return;
+        const current = this._host.owners();
         const plan = buildWarPlan(this._source, {
             lordName: (id) => (id === 'player' ? nationName(id) : isKnownLord(id) ? seasonLordName(id, false) : undefined),
             cityName: (id) => geo.name(id),
@@ -216,9 +207,10 @@ export class WorldWarShowLayer {
         this._plan = plan;
         planScenes(plan).forEach((s) => playedWarKeys.add(s.key));
         this._owners = ownersBefore(current, plan);
-        this._cells = computeTerritory({ cities: geo.ids.map((id) => geo.point(id)!), land, ridges: geo.ridges });
+        this._cells = terr.cells;
+        this._cellIds = terr.ids;
         this._build();
-        this._timeline = new WarTimeline(planSteps(plan, (s) => !!this._origin(s), loadReduceMotionPref()));
+        this._timeline = new WarTimeline(planSteps(plan, loadReduceMotionPref()));
         this._syncOwners();
         this._repaint();
         if (this._timeline.done) this._finish();
@@ -226,17 +218,7 @@ export class WorldWarShowLayer {
 
     private _build(): void {
         const { content, root, mapW, mapH } = this._host;
-        this._terr = node(content, 'war_territory', mapW, mapH);
-        const below = content.getChildByName('province_tint');
-        if (below) this._terr.setSiblingIndex(below.getSiblingIndex() + 1);
         this._pixels = new Uint8Array(TERR_W * TERR_H * 4);
-        this._tex = new Texture2D();
-        this._tex.reset({ width: TERR_W, height: TERR_H, format: Texture2D.PixelFormat.RGBA8888 });
-        this._frame = new SpriteFrame();
-        this._frame.texture = this._tex;
-        const sp = this._terr.addComponent(Sprite);
-        sp.spriteFrame = this._frame;
-        fitSpriteToSize(sp, mapW, mapH);
 
         this._actors = node(content, 'war_actors', mapW, mapH);
         const sprites = (name: string, count: number, size: number): Node[] => Array.from({ length: count }, (_, i) => {
@@ -253,6 +235,19 @@ export class WorldWarShowLayer {
         this._hud = node(root, 'war_hud');
         const s = this._host.cameraState();
         this._cam = { x: s.x, y: s.y, zoom: s.zoom };
+        this._buildSummary();
+    }
+
+    /** 快轉跨季：畫面上方一行總結 */
+    private _buildSummary(): void {
+        const summary = this._plan!.summary;
+        if (!summary) return;
+        const { W, H, upp, top } = this._host.view();
+        const w = Math.min(W - 24 * upp, 300 * upp), h = 40 * upp;
+        const plate = node(this._hud!, 'summary', w, h);
+        plate.setPosition(0, H / 2 - top - 96 * upp, 0);
+        MaterialPlate.attach(plate, { kind: 'sub' });
+        label(plate, 16 * upp, '#FFF8E8').string = summary.captured > 0 ? say(WAR_TEXT.summary, summary.captured) : say(WAR_TEXT.summaryNone);
     }
 
     private _local(p: Pt): { x: number; y: number } {
@@ -260,9 +255,7 @@ export class WorldWarShowLayer {
     }
 
     private _origin(s: WarScene): string | null {
-        const geo = this._geo!;
-        // 出兵城照這一場開打前的歸屬找
-        return originCity(s.cityId, s.attackerId, this._owners, geo.roads, (id) => geo.point(id));
+        return s.fromCityId && this._geo!.point(s.fromCityId) ? s.fromCityId : null;
     }
 
     private _syncOwners(): void {
@@ -274,16 +267,16 @@ export class WorldWarShowLayer {
     }
 
     private _cityColors(): (Rgb | null)[] {
-        return this._geo!.ids.map((id) => {
+        return this._cellIds.map((id) => {
             const hex = COLORS[this._owners[id]];
             return hex ? rgb(hex) : null;
         });
     }
 
     private _repaint(highlight = NO_CITY): void {
-        if (!this._cells || !this._pixels || !this._tex) return;
+        if (!this._cells || !this._pixels) return;
         paintTerritory(this._cells, this._cityColors(), this._pixels, highlight);
-        this._tex.uploadData(this._pixels);
+        this._host.showTerritory(this._pixels);
     }
 
     private _apply(s: WarScene): void {
@@ -304,7 +297,7 @@ export class WorldWarShowLayer {
             const origin = this._origin(s);
             if (s.march && origin) this._buildArmy(s);
         }
-        const idx = geo.ids.indexOf(s.cityId);
+        const idx = this._cellIds.indexOf(s.cityId);
         if (step.phase === 'camera') {
             const c = this._host.cameraState();
             this._cam = { x: c.x, y: c.y, zoom: c.zoom };
@@ -333,6 +326,7 @@ export class WorldWarShowLayer {
         const to = this._local(geo.point(s.cityId)!);
         const originId = this._origin(s);
         const from = originId ? this._local(geo.point(originId)!) : null;
+        if (step.phase === 'summary') return;
         if (step.phase === 'camera') {
             const focus = s.march && from ? from : to;
             const e = ease(u);
@@ -350,9 +344,9 @@ export class WorldWarShowLayer {
                 this._placeArmy(from, to, 0.86 * (1 - ease(u)), 1);
                 this._army!.getComponent(UIOpacity)!.opacity = Math.round(255 * (1 - u * 0.7));
             }
-            if (step.phase === 'ink' && this._ink && this._pixels && this._tex) {
+            if (step.phase === 'ink' && this._ink && this._pixels) {
                 spreadInk(this._pixels, this._ink, rgb(COLORS[s.attackerId] ?? '#777777'), u);
-                this._tex.uploadData(this._pixels);
+                this._host.showTerritory(this._pixels);
             }
         }
     }

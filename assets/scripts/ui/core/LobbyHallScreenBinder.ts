@@ -577,8 +577,8 @@ export class LobbyHallScreenBinder {
     }
 
     /** 換季完成後：諸侯戰事與玩家打下的城在大地圖上演一遍（沒有就不跳） */
-    playWorldWar(): void {
-        this._worldMap.playWarShow();
+    playWorldWar(collectOnly = false): void {
+        this._worldMap.playWarShow(collectOnly);
     }
 
     /** 換季事件的城旁標記（大地圖）；與州色同一時機換 */

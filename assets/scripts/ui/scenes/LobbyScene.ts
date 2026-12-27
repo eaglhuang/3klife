@@ -9165,6 +9165,8 @@ export class LobbyScene extends Component {
             if (wrapOn) this._seasonWrap.show(); else await this._showMissionReportStack(hallCards);
         } finally {
             this._fastForwarding = false;
+            // 快轉期間只收事件，停下來合演一次
+            this._lobbyHall?.playWorldWar();
             this._refreshDomestic();
             this._openSeasonChronicle('season-advance');
             this._syncSeasonEventPopup();
@@ -9336,7 +9338,7 @@ export class LobbyScene extends Component {
             : [];
         session.reportTodayThree({ type: 'advance-season' });
         this._refreshTodayThree();
-        this._lobbyHall?.playWorldWar();
+        this._lobbyHall?.playWorldWar(this._fastForwarding);
         // 季末第 ① 步：武將成品掛單（PROG-2-10897，庫存來源 PROG-2-10901）：依各武將成品庫存規劃並扣貨
         const listingAdded = await session.planSeasonEndListings();
         const listingLines = seasonEndListingLines(listingAdded, (key, ...args) => services().i18n.t(key, ...args));

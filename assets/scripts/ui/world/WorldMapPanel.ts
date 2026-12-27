@@ -1,8 +1,8 @@
 /**
  * WorldMapPanel — 天下大地圖全螢幕疊層（第一期）。
  *
- * - 底圖 hall-map/han13-terrain.png；州色用 han13-mask.png（灰階值 1..13＝han13-provinces.json 的州順序）
- *   在 320×240 的 canvas 上換成半透明勢力色疊層，只產生一張小貼圖（記憶體預算）。
+ * - 底圖 hall-map/han13-terrain.png；上面一層是各勢力的逐城地盤色（core/world/WorldTerritory，640×480 一張貼圖）。
+ *   開圖算一次快取，關圖釋放。陸地遮罩與點州用 han13-labels（灰階值 1..13＝han13-provinces.json 的州順序）。
  * - 縮放（滾輪／雙指）、拖曳平移；點城出資訊卡（名稱、持有者、州）。
  * - 城標與持有者旗：WorldMapCityLayer；事件動畫：WorldMapAnimLayer（army／duel／flag）。
  * - hidden 時 node.active=false，動畫整批停止並還回池。
@@ -57,15 +57,17 @@ import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
 import { exileNotesOf } from '../../core/world/ExiledMarks';
-import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
-import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
+import { decodeLabelsData, growLabels, type LabelsData } from './anim/WorldMapProvinceRaster';
+import { computeTerritory, paintTerritory, terrainRidges, territoryOwners, TERR_H, TERR_W, type Pt } from '../../core/world/WorldTerritory';
+import { createWorldGeo } from '../../core/world/WorldGeo';
+import hallEventsJson from '../../../resources/data/hall-map/hall-map-events.json';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
 import { WorldWarShowLayer, type WorldWarHost } from './WorldWarShowLayer';
 import type { WarSource } from '../../core/world/WorldWarShow';
 import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
-import { worldTableOn } from '../../core/world/CityStartOwners';
+import { buildWorldTableView, publishedWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
 import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
@@ -100,10 +102,8 @@ const MAP_H = 960;
 const OVERLAY_W = 640;
 const OVERLAY_H = 480;
 /** 州色底色（半透明）、州界線、區塊外緣線的透明度；州往外長的像素（約 24 地圖像素） */
-const OVERLAY_FILL_ALPHA = 92;
-const OVERLAY_BORDER_ALPHA = 150;
-const OVERLAY_EDGE_ALPHA = 70;
 const OVERLAY_GROW_PX = 12;
+const NATION_COLORS = (hallEventsJson as unknown as { nationColors: Record<string, string> }).nationColors;
 const ZOOM_MAX = 4;
 /** 最小倍率：橫式鋪滿寬、直式鋪滿高 */
 const ZOOM_MIN = 1;
@@ -216,7 +216,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     public onCityCaptured: ((capture: CityCapture) => void) | null = null;
 
     private _owners = new Map<string, CityOwnerMark>();
-    private _provinceColors: (string | null)[] = PROVINCES.map(() => null);
+    /** 地盤：開局城主、真的易主、城位置與山河；格網開圖算一次、關圖清掉 */
+    private _terrBase: Readonly<Record<string, string>> | null = null;
+    private _terrCaptured: Readonly<Record<string, string>> = {};
+    private _terrGeo: { ids: string[]; cities: Pt[]; ridges: Pt[][] } | null = null;
+    private _terrCells: Uint8Array | null = null;
+    private _terrSig = '';
     private _rawLabels: Uint8Array | null = null;
     /** 擴張後的每像素州序（遮罩載入後算一次，換州色只重上色） */
     private _labels: Uint8Array | null = null;
@@ -425,9 +430,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._show = null;
         this._releaseTerrain();
         this._lordFaces.dispose();
-        this._endOverlayFade();
-        this._overlayTex?.destroy();
-        this._overlayTex = null;
+        this._releaseTerritory();
     }
 
     protected lateUpdate(): void {
@@ -464,6 +467,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._needCenter = true;
         this._requestAssets();
         this._relayout();
+        this._rebuildOverlay();
     }
 
     /** 關閉面板；動畫整批停止並還回池。 */
@@ -478,6 +482,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._seasonFx?.stop();
             this._endOverlayFade();
             this._releaseTerrain();
+            this._releaseTerritory();
             this._cities?.clearFaces();
             this._lordFaces.dispose();
             this._anim?.clear();
@@ -560,19 +565,28 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
      * 換勢力色：provinceColors 為州 id → 色（州色疊層）；cityOwners 為城 id → 旗色與名稱。
      * 未給的州或城維持無色。
      */
-    public setOwnership(opts: { provinceColors?: Record<string, string>; cityOwners?: Record<string, CityOwnerMark> }): void {
-        if (opts.provinceColors) {
-            const next = PROVINCES.map((p) => opts.provinceColors?.[p.id] ?? null);
-            // 易主動態開著時，只有城換主、州色沒變就不重畫（重畫會打斷漸變）
-            const same = this._ownerFx && !!this._overlayTex && next.every((c, i) => c === this._provinceColors[i]);
-            this._provinceColors = next;
-            if (!same) this._rebuildOverlay();
-        }
+    public setOwnership(opts: {
+        provinceColors?: Record<string, string>; cityOwners?: Record<string, CityOwnerMark>;
+        /** 開關關著時真的易主的城（地盤色要疊在開局城主表上） */
+        captured?: Readonly<Record<string, string>>;
+    }): void {
         if (opts.cityOwners) {
             this._owners = new Map(Object.entries(opts.cityOwners));
+            this._terrCaptured = opts.captured ?? {};
             this._pushOwners();
+            this._rebuildOverlay();
             this._tryCenter();
         }
+    }
+
+    /** 沒有天下歸屬時地盤照這份開局城主表（含玩家根據地） */
+    public setTerritoryBase(owners: Readonly<Record<string, string>>): void {
+        this._terrBase = owners;
+        this._rebuildOverlay();
+    }
+
+    private _territoryOwnerIds(): Record<string, string> {
+        return territoryOwners(publishedWorldTable()?.cityOwner, this._terrBase ?? buildWorldTableView('').cityOwner, this._terrCaptured);
     }
 
     private _pushOwners(): void {
@@ -583,11 +597,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     public playWarShow(source: WarSource, season: number, closeAfter: boolean): void {
         if (this._war || !this.node.active || this.isSeasonShowRunning || !this._content) return;
         this._hideCard();
+        this._endOverlayFade();
         this._war = new WorldWarShowLayer(this._warHost(), source, season, () => {
             this._endWarShow();
             if (closeAfter) this.hide();
+            else this._rebuildOverlay();
         });
-        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome, this._overlay?.node]
+        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome]
             .filter((n): n is Node => !!n && n.active);
         this._warHidden.forEach((n) => { n.active = false; });
     }
@@ -607,11 +623,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             root: this.node,
             mapW: MAP_W,
             mapH: MAP_H,
-            land: () => this._rawLabels,
-            ownerNations: () => {
-                const out: Record<string, string> = {};
-                this._owners.forEach((m, city) => { if (m.nationId) out[city] = m.nationId; });
-                return out;
+            territory: () => {
+                this._rebuildOverlay();
+                return this._terrCells && this._overlayTex ? { cells: this._terrCells, ids: this._terrGeo!.ids } : null;
+            },
+            owners: () => this._territoryOwnerIds(),
+            showTerritory: (pixels) => {
+                this._terrSig = '';
+                this._overlayTex?.uploadData(pixels);
             },
             setOwnerOverride: (marks) => {
                 this._warOwners = marks;
@@ -706,21 +725,40 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._rawLabels = raw;
             this._rebuildOverlay();
         });
+        resources.load('data/world-geo.v1', JsonAsset, (err, asset) => {
+            if (err || !asset) return;
+            try {
+                const geo = createWorldGeo(asset.json);
+                this._terrGeo = {
+                    ids: geo.cities.map((c) => c.id), cities: geo.cities.map((c) => geo.cityPoint(c.id)!),
+                    ridges: terrainRidges(asset.json, (lon, lat) => geo.project(lon, lat)),
+                };
+            } catch {
+                return;
+            }
+            this._rebuildOverlay();
+        });
     }
 
-    /** 州序（資料檔）去雜點、各州往外長一圈後，依州色填半透明並描州界線，成一張 RGBA 貼圖。 */
+    /** 備好點州用的州序（去雜點、各州往外長一圈）；地盤色依歸屬畫成一張 RGBA 貼圖，歸屬沒變就不重畫。 */
     private _rebuildOverlay(): void {
-        if (!this._overlay) return;
-        if (!this._labels) {
-            if (!this._rawLabels) return;
-            this._labels = growLabels(this._rawLabels, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
-        }
-        const neutral = hexRgb(NEUTRAL_OWNER_HEX);
-        // 沒有持有者的州用中立色，13 州都有底色
-        const rgbs = this._provinceColors.map((c) => (c ? hexRgb(c) : neutral));
-        const out = paintOverlay(this._labels, OVERLAY_W, OVERLAY_H, rgbs, OVERLAY_FILL_ALPHA, OVERLAY_BORDER_ALPHA, OVERLAY_EDGE_ALPHA);
+        if (!this._overlay || !this._rawLabels) return;
+        if (!this._labels) this._labels = growLabels(this._rawLabels, OVERLAY_W, OVERLAY_H, OVERLAY_GROW_PX);
+        const geo = this._terrGeo;
+        // 演出中像素由演出控制
+        if (!geo || !this.node.active || (this._war && this._overlayTex)) return;
+        const owners = this._territoryOwnerIds();
+        const sig = geo.ids.map((id) => owners[id] ?? '').join();
+        if (sig === this._terrSig && this._overlayTex) return;
+        this._terrSig = sig;
+        this._terrCells ??= computeTerritory({ cities: geo.cities, land: this._rawLabels, ridges: geo.ridges });
+        const out = new Uint8Array(TERR_W * TERR_H * 4);
+        paintTerritory(this._terrCells, geo.ids.map((id) => {
+            const hex = NATION_COLORS[owners[id]];
+            return hex ? hexRgb(hex) : null;
+        }), out);
         const tex = new Texture2D();
-        tex.reset({ width: OVERLAY_W, height: OVERLAY_H, format: Texture2D.PixelFormat.RGBA8888 });
+        tex.reset({ width: TERR_W, height: TERR_H, format: Texture2D.PixelFormat.RGBA8888 });
         tex.uploadData(out);
         const sf = new SpriteFrame();
         sf.texture = tex;
@@ -735,8 +773,20 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         old?.destroy();
     }
 
+    /** 離開地圖：地盤貼圖與格網全部放掉，下次開圖重算 */
+    private _releaseTerritory(): void {
+        this._endOverlayFade();
+        const frame = this._overlay?.isValid ? this._overlay.spriteFrame : null;
+        if (this._overlay?.isValid) this._overlay.spriteFrame = null;
+        if (frame?.isValid) frame.destroy();
+        this._overlayTex?.destroy();
+        this._overlayTex = null;
+        this._terrCells = null;
+        this._terrSig = '';
+    }
+
     /**
-     * 把舊州色留在上面一層淡出。回傳 false＝這張舊圖沒被收下，由呼叫端釋放：
+     * 把舊地盤色留在上面一層淡出。回傳 false＝這張舊圖沒被收下，由呼叫端釋放：
      * 同一刻連續換好幾次（全部略過）時保留最早那張，只漸變一次。
      */
     private _beginOverlayFade(tex: Texture2D, frame: SpriteFrame): boolean {

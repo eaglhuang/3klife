@@ -3,7 +3,9 @@
  *
  * - 資料只透過 WarSource 讀（GameSession.peekLordWorldEvents／peekLordWorldWar，換季完成後讀）。
  *   物件上沒有這兩個方法、或回空（大地圖開關關著）就完全不演。戰報不存檔。
- * - 沒發生的事不演：缺回合、城名、勢力名的那一場整場略過；查不到出兵城就不演行軍。
+ * - 沒發生的事不演：缺回合、城名、勢力名的那一場整場略過。
+ * - 出兵城只認事件或戰事資料上的 fromCityId（雲端之後補），沒有就不演行軍，不猜。
+ * - 快轉累積了好幾季：先前各季不逐場演（顏色直接是新的），出一行總結，再演最近一季最重要那一場。
  * - 宣戰那一季才演行軍；下一季接著打只演交戰，不重演行軍。
  * - 玩家打下的城（不在諸侯事件佇列）：用戰事紀錄 `p{季}-{城}` 查得到，只演換色換旗換名。
  */
@@ -23,6 +25,9 @@ export function asWarSource(obj: unknown): WarSource | null {
 
 export type WarResult = 'captured' | 'failed' | 'siege' | 'march';
 
+/** 出兵城欄位（資料端之後補；現在的型別還沒有） */
+interface HasOrigin { readonly fromCityId?: string }
+
 export interface WarScene {
     readonly key: string;
     readonly season: number;
@@ -41,6 +46,8 @@ export interface WarScene {
     readonly attackerName: string;
     readonly defenderName: string;
     readonly cityName: string;
+    /** 資料上寫明的出兵城；沒有就是 null */
+    readonly fromCityId: string | null;
 }
 
 export interface WarPlan {
@@ -50,6 +57,8 @@ export interface WarPlan {
     readonly main: WarScene | null;
     /** 其餘同時換色、列小字 */
     readonly others: readonly WarScene[];
+    /** 事件跨了好幾季才有：這幾季真的攻下幾城 */
+    readonly summary: { readonly captured: number } | null;
 }
 
 export interface WarNames {
@@ -72,6 +81,12 @@ export function playerCaptures(source: WarSource, cityIds: readonly string[], se
     return out;
 }
 
+/** 快轉中逐季收下的事件併上目前這批（同一筆不重複）；收下的季序比現在還大＝讀了別的檔，丟掉 */
+export function mergeWarEvents(held: readonly LordWorldEvent[], current: readonly LordWorldEvent[], season: number): LordWorldEvent[] {
+    const keep = held.some((e) => e.season > season) ? [] : held;
+    return [...keep, ...current.filter((e) => keep.indexOf(e) < 0)];
+}
+
 const RANK: Record<WarResult, number> = { captured: 3, failed: 2, siege: 1, march: 0 };
 
 /** 挑本次要演的戰事；沒有可演的回 null。seen＝這次開遊戲已經演過的 key。 */
@@ -79,16 +94,12 @@ export function buildWarPlan(
     source: WarSource | null, names: WarNames, cityIds: readonly string[], season: number, seen: ReadonlySet<string> = new Set(),
 ): WarPlan | null {
     if (!source) return null;
-    const groups = new Map<string, LordWorldEvent[]>();
-    for (const e of source.peekLordWorldEvents()) {
-        if (!e.warId || !Number.isFinite(e.season)) continue;
-        const g = groups.get(e.warId);
-        if (g) g.push(e); else groups.set(e.warId, [e]);
-    }
+    const wars = source.peekLordWorldEvents().filter((e) => !!e.warId && Number.isFinite(e.season));
+    const seasons = Array.from(new Set(wars.map((e) => e.season))).sort((a, b) => b - a);
 
     const scene = (
         warId: string, s: number, attackerId: string, defenderId: string | undefined, cityId: string | undefined,
-        rest: Pick<WarScene, 'officerId' | 'result' | 'march' | 'clash' | 'colorOnly' | 'loss'>,
+        rest: Pick<WarScene, 'officerId' | 'result' | 'march' | 'clash' | 'colorOnly' | 'loss'>, from?: string,
     ): WarScene | null => {
         if (!defenderId || !cityId) return null;
         const attackerName = names.lordName(attackerId);
@@ -96,11 +107,12 @@ export function buildWarPlan(
         const cityName = names.cityName(cityId);
         if (!named(attackerName) || !named(defenderName) || !named(cityName)) return null;
         const key = `${warId}|${s}|${rest.result}`;
-        return seen.has(key) ? null : { key, season: s, attackerId, defenderId, cityId, attackerName, defenderName, cityName, ...rest };
+        const fromCityId = from && from !== cityId && named(names.cityName(from)) ? from : null;
+        return seen.has(key) ? null : { key, season: s, attackerId, defenderId, cityId, attackerName, defenderName, cityName, fromCityId, ...rest };
     };
 
     const scenes: WarScene[] = [];
-    groups.forEach((evs, warId) => {
+    const addScene = (evs: LordWorldEvent[], warId: string): void => {
         const has = (kind: LordWorldEvent['kind']): boolean => evs.some((e) => e.kind === kind);
         const end = evs.find((e) => e.kind === 'warEnded');
         const clash = has('battle') || has('stalemate');
@@ -119,9 +131,22 @@ export function buildWarPlan(
         const s = Math.max(...evs.map((e) => e.season));
         const loss = (war?.rounds ?? []).filter((r) => r.season === first.season).reduce((n, r) => n + r.attackerLoss + r.defenderLoss, 0);
         const made = scene(warId, s, first.lordId, first.targetLordId, evs.find((e) => e.cityId)?.cityId,
-            { officerId: war?.officerIds[0] ?? null, result, march, clash, colorOnly: false, loss });
+            { officerId: war?.officerIds[0] ?? null, result, march, clash, colorOnly: false, loss },
+            (evs as readonly (LordWorldEvent & HasOrigin)[]).find((e) => e.fromCityId)?.fromCityId
+                ?? (war as (WorldWar & HasOrigin) | undefined)?.fromCityId);
         if (made) scenes.push(made);
-    });
+    };
+    // 只演最近一季；那一季沒得演（只有議和之類）才往前找
+    for (const latest of seasons) {
+        const groups = new Map<string, LordWorldEvent[]>();
+        for (const e of wars) {
+            if (e.season !== latest) continue;
+            const g = groups.get(e.warId!);
+            if (g) g.push(e); else groups.set(e.warId!, [e]);
+        }
+        groups.forEach(addScene);
+        if (scenes.length > 0) break;
+    }
 
     const captures: WarScene[] = [];
     for (const w of playerCaptures(source, cityIds, season)) {
@@ -134,7 +159,9 @@ export function buildWarPlan(
     // sort 是穩定的：同分照事件原順序
     const main = [...scenes].sort((a, b) => mine(b) - mine(a) || RANK[b.result] - RANK[a.result] || b.loss - a.loss)[0] ?? null;
     if (!main && captures.length === 0) return null;
-    return { captures, main, others: scenes.filter((s) => s !== main) };
+    // 最近一季已經演過（重開地圖）就沒有 main，不再報一次總結
+    const summary = main && seasons.length > 1 ? { captured: wars.filter((e) => e.kind === 'cityCaptured').length } : null;
+    return { captures, main, others: scenes.filter((s) => s !== main), summary };
 }
 
 export function planScenes(plan: WarPlan): WarScene[] {
@@ -149,35 +176,16 @@ export function ownersBefore(current: Readonly<Record<string, string>>, plan: Wa
     return out;
 }
 
-/** 出兵城：和目的城有陸路相連、演出前屬於攻方、直線最近的一座；沒有就回 null（不猜，行軍不演）。 */
-export function originCity(
-    cityId: string, attackerId: string, owners: Readonly<Record<string, string>>,
-    roads: readonly { from: string; to: string; kind?: string }[], point: (id: string) => { x: number; y: number } | null,
-): string | null {
-    const to = point(cityId);
-    if (!to) return null;
-    let best: string | null = null;
-    let bestD = Infinity;
-    for (const r of roads) {
-        const other = r.from === cityId ? r.to : r.to === cityId ? r.from : null;
-        if (!other || owners[other] !== attackerId) continue;
-        const p = point(other);
-        if (!p) continue;
-        const d = Math.hypot(p.x - to.x, p.y - to.y);
-        if (d < bestD) { bestD = d; best = other; }
-    }
-    return best;
-}
-
-export type WarPhase = 'camera' | 'march' | 'clash' | 'flash' | 'ink' | 'stamp' | 'retreat' | 'siege' | 'arrive' | 'settle';
+export type WarPhase = 'summary' | 'camera' | 'march' | 'clash' | 'flash' | 'ink' | 'stamp' | 'retreat' | 'siege' | 'arrive' | 'settle';
 export interface WarStep { readonly phase: WarPhase; readonly sec: number; readonly scene: WarScene }
 
 const PHASE_SEC: Record<WarPhase, number> = {
-    camera: 0.5, march: 1.5, clash: 2.5, flash: 0.3, ink: 0.5, stamp: 1.0, retreat: 0.8, siege: 1.0, arrive: 0.4, settle: 0.4,
+    summary: 1.2, camera: 0.5, march: 1.5, clash: 2.5, flash: 0.3, ink: 0.5, stamp: 1.0, retreat: 0.8, siege: 1.0, arrive: 0.4, settle: 0.4,
 };
 
-/** 一場戰事的步驟。hasOrigin＝查得到出兵城；沒有就不演行軍與退兵。 */
-export function sceneSteps(scene: WarScene, hasOrigin: boolean): WarStep[] {
+/** 一場戰事的步驟。資料沒寫出兵城就不演行軍與退兵。 */
+export function sceneSteps(scene: WarScene): WarStep[] {
+    const hasOrigin = scene.fromCityId !== null;
     const march = scene.march && hasOrigin;
     const phases: WarPhase[] = ['camera'];
     if (march) phases.push('march');
@@ -192,10 +200,13 @@ export function sceneSteps(scene: WarScene, hasOrigin: boolean): WarStep[] {
 }
 
 /** 整輪步驟；減少動態＝沒有步驟，直接呈現結果。 */
-export function planSteps(plan: WarPlan, hasOrigin: (s: WarScene) => boolean, reduceMotion: boolean): WarStep[] {
+export function planSteps(plan: WarPlan, reduceMotion: boolean): WarStep[] {
     if (reduceMotion) return [];
     const full = [...plan.captures, ...(plan.main ? [plan.main] : [])];
-    return full.reduce<WarStep[]>((all, s) => all.concat(sceneSteps(s, hasOrigin(s))), []);
+    const steps = full.reduce<WarStep[]>((all, s) => all.concat(sceneSteps(s)), []);
+    // 有跨季總結：先停一下讓人讀完，再演
+    if (plan.summary && steps.length > 0) steps.unshift({ phase: 'summary', sec: PHASE_SEC.summary, scene: steps[0].scene });
+    return steps;
 }
 
 export const FAST_SPEED = 3;
@@ -252,4 +263,6 @@ export const WAR_TEXT = {
     march: { key: 'world.war.line.march', zhTW: '{0}出兵{1}' },
     more: { key: 'world.war.more', zhTW: '另有 {0} 場' },
     ok: { key: 'world.war.ok', zhTW: '知道了' },
+    summary: { key: 'world.war.summary', zhTW: '這幾季攻下 {0} 城' },
+    summaryNone: { key: 'world.war.summary.none', zhTW: '這幾季沒有城池易主' },
 } as const;

@@ -6,10 +6,10 @@ import { assert, TestSuite } from '../TestRunner';
 import type { LordWorldEvent } from '../../assets/scripts/shared/lords/WorldRules';
 import type { WorldWar } from '../../assets/scripts/shared/lords/WorldTruth';
 import {
-    WarTimeline, asWarSource, buildWarPlan, listRows, originCity, ownersBefore, planSteps, sceneSteps, type WarSource,
+    WarTimeline, asWarSource, buildWarPlan, listRows, mergeWarEvents, ownersBefore, planSteps, sceneSteps, type WarSource,
 } from '../../assets/scripts/core/world/WorldWarShow';
 import {
-    NO_CITY, TERR_H, TERR_W, computeTerritory, inkPixels, paintTerritory, spreadInk,
+    FILL_ALPHA, NO_CITY, TERR_H, TERR_W, computeTerritory, inkPixels, paintTerritory, spreadInk, territoryOwners,
 } from '../../assets/scripts/core/world/WorldTerritory';
 
 const names = {
@@ -26,9 +26,10 @@ function source(events: LordWorldEvent[], wars: Record<string, Partial<WorldWar>
 }
 const captured = (c: string): LordWorldEvent[] => [ev('warDeclared', c), ev('battle', c), ev('cityCaptured', c), ev('warEnded', c, { outcome: 'captured' })];
 const plan = (events: LordWorldEvent[], wars: Record<string, Partial<WorldWar>> = {}) => buildWarPlan(source(events, wars), names, cityIds, 4);
+/** origin：事件上帶出兵城 c7（資料端補上後的樣子） */
 const phases = (events: LordWorldEvent[], origin = true): string => {
-    const p = plan(events)!;
-    return planSteps(p, () => origin, false).map((s) => s.phase).join();
+    const p = plan(origin ? events.map((e) => ({ ...e, fromCityId: 'c7' })) : events)!;
+    return planSteps(p, false).map((s) => s.phase).join();
 };
 
 export function createWorldWarShowSuite(): TestSuite {
@@ -54,9 +55,35 @@ export function createWorldWarShowSuite(): TestSuite {
         assert.equals('camera,march,arrive', phases([ev('warDeclared', 'c1')]));
     });
 
-    suite.test('查不到出兵城：不演行軍與退兵', () => {
+    suite.test('出兵城只認資料上的 fromCityId：沒有就不猜、不演行軍與退兵', () => {
         const events = [ev('warDeclared', 'c1'), ev('battle', 'c1'), ev('warEnded', 'c1', { outcome: 'repelled' })];
         assert.equals('camera,clash,stamp', phases(events, false));
+        assert.isTrue(plan(events)!.main!.fromCityId === null);
+        const war = { 'w-c1': { fromCityId: 'c3', officerIds: [], rounds: [] } as Partial<WorldWar> };
+        assert.equals('c3', plan(events, war)!.main!.fromCityId);
+    });
+
+    suite.test('快轉多季：先前各季只算進總結、顏色不倒推，只演最近一季', () => {
+        const s2 = captured('c3').map((e) => ({ ...e, season: 2 }));
+        const s3 = captured('c2').map((e) => ({ ...e, season: 3 }));
+        const s4 = captured('c1');
+        const held = mergeWarEvents(mergeWarEvents([], s2, 2), s3, 3);
+        const p = plan(mergeWarEvents(held, s4, 4))!;
+        assert.equals('c1', p.main!.cityId);
+        assert.equals(0, p.others.length);
+        assert.equals(3, p.summary!.captured);
+        assert.equals('a', ownersBefore({ c1: 'a', c2: 'a', c3: 'a' }, p).c2);
+        assert.equals('summary,camera,clash,flash,ink,stamp', planSteps(p, false).map((s) => s.phase).join());
+        assert.isTrue(plan(s4)!.summary === null);
+        assert.equals(s4.length, mergeWarEvents(s4, s4, 4).length);
+        assert.equals(0, mergeWarEvents(s4, [], 1).length);
+    });
+
+    suite.test('地盤常駐：有天下歸屬照它，沒有照開局城主表再疊真的易主；底色約三到四成', () => {
+        assert.equals('a', territoryOwners({ c1: 'a' }, { c1: 'b' }, { c1: 'b' }).c1);
+        const off = territoryOwners(null, { c1: 'b', c2: 'b' }, { c2: 'a' });
+        assert.equals('b,a', `${off.c1},${off.c2}`);
+        assert.isTrue(FILL_ALPHA >= 0.3 * 255 && FILL_ALPHA <= 0.4 * 255);
     });
 
     suite.test('無戰事／開關關著／沒有接口：不演', () => {
@@ -92,23 +119,19 @@ export function createWorldWarShowSuite(): TestSuite {
         const p = plan([], { 'p3-c2': war })!;
         assert.equals(1, p.captures.length);
         assert.isTrue(p.main === null);
-        assert.equals('camera,flash,ink,settle', planSteps(p, () => true, false).map((s) => s.phase).join());
+        assert.equals('camera,flash,ink,settle', planSteps(p, false).map((s) => s.phase).join());
     });
 
-    suite.test('演出前城主往回推；出兵城要陸路相鄰且屬攻方', () => {
+    suite.test('演出前城主往回推', () => {
         const p = plan(captured('c1'))!;
         const before = ownersBefore({ c1: 'a', c2: 'a', c3: 'a' }, p);
         assert.equals('b', before.c1);
-        const pts: Record<string, { x: number; y: number }> = { c1: { x: 0, y: 0 }, c2: { x: 0.2, y: 0 }, c3: { x: 0.1, y: 0 } };
-        const roads = [{ from: 'c2', to: 'c1' }];
-        assert.equals('c2', originCity('c1', 'a', before, roads, (id) => pts[id]));
-        assert.isTrue(originCity('c1', 'b', before, roads, (id) => pts[id]) === null);
     });
 
     suite.test('減少動態沒有步驟；點一下加速、再點跳過、最後關閉', () => {
-        const p = plan(captured('c1'))!;
-        assert.equals(0, planSteps(p, () => true, true).length);
-        const t = new WarTimeline(sceneSteps(p.main!, true));
+        const p = plan(captured('c1').map((e) => ({ ...e, fromCityId: 'c7' })))!;
+        assert.equals(0, planSteps(p, true).length);
+        const t = new WarTimeline(sceneSteps(p.main!));
         t.update(0.5);
         assert.equals('march', t.step!.phase);
         assert.equals('faster', t.tap());
@@ -131,7 +154,7 @@ export function createWorldWarShowSuite(): TestSuite {
         const out = new Uint8Array(TERR_W * TERR_H * 4);
         paintTerritory(cells, [red, red], out);
         let strong = 0;
-        for (let x = 300; x < 560; x++) if (out[at(x, 240) * 4 + 3] !== 115) strong++;
+        for (let x = 300; x < 560; x++) if (out[at(x, 240) * 4 + 3] !== FILL_ALPHA) strong++;
         assert.equals(0, strong);
         assert.equals(0, out[at(620, 240) * 4 + 3]);
         const blue = { r: 0, g: 0, b: 200 };

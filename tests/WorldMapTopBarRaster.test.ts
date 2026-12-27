@@ -6,7 +6,7 @@ import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
 import * as fs from 'fs';
 import * as path from 'path';
-import { paintOverlay, decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
+import { decodeLabelsData, despeckleLabels, sampleLabelsNearest, growLabels } from '../assets/scripts/ui/world/anim/WorldMapProvinceRaster';
 
 const overlap = (a: BtnRect, b: BtnRect): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
@@ -173,14 +173,6 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         const seen = new Set<number>();
         for (const v of raw as Uint8Array) seen.add(v);
         for (let k = 1; k <= 13; k++) assert.equals(true, seen.has(k), `州 ${k} 存在`);
-    });
-
-    suite.test('值為 0 的格子上色後完全透明（海與無州處不上色）', () => {
-        const w = 4, h = 1;
-        const lab = new Uint8Array([0, 1, 1, 0]);
-        const out = paintOverlay(lab, w, h, [{ r: 200, g: 100, b: 50 }], 90, 140, 60);
-        for (const i of [0, 3]) assert.equals(0, out[i * 4 + 3], '0 的格子 alpha 應為 0');
-        assert.equals(true, out[1 * 4 + 3] > 0, '州內有上色');
     });
 
     suite.test('畫面程式不再用 canvas 解圖讀州序（無 getImageData／drawImage／han13-mask 讀取）', () => {
