@@ -13,7 +13,7 @@ index 6e986c8e64..ece72e4268 100644
      if (relation !== 'stranger') out.push('ask', 'handshake');
      out.push('smile');
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 1f52d507f2..bdc7fe3001 100644
+index 563fa64a61..886bebe5a1 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -24,7 +24,7 @@
@@ -57,15 +57,33 @@ index 1f52d507f2..bdc7fe3001 100644
          if (!config || config.matchmakerPrice === null) return { open: false, notice: MATCHMAKER_CLOSED_LABEL, remaining: 0, candidates: [] };
          const year = this._clock.state.currentYear;
          const used = this._rosterRead().filter((g) => matchmakerYearOf(g.id) === year).length;
-@@ -2970,6 +2979,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -2957,13 +2966,15 @@ export class GameSession implements AcademyRecordPort {
+         };
+     }
+ 
+-    private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
++    private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants, needsAdultHead = false): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+         if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
+         const a = this._lifeBondPerson(aId);
+         const b = this._lifeBondPerson(bId);
+         if (!a || !b) return { ok: false, reason: 'notInRoster' };
+         const out = step(this._lifeBonds, a, b, this.pairAffinity(aId, bId), this._clock.state.totalSeasonsElapsed);
+         if (!out.ok) return { ok: false, reason: out.reason };
++        // 當家檢查排在守喪等原因之後：其他條件都過了才說未成年
++        if (needsAdultHead && !this.isAdultHousehold()) return { ok: false, reason: 'underage' };
+         this._lifeBonds = out.bonds;
+         if (this._autoSave && this._save) void this.save();
+         return { ok: true };
+@@ -2976,7 +2987,7 @@ export class GameSession implements AcademyRecordPort {
  
      /** 知己結親 */
      public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
-+        if (isLifeBondsEnabled() && !this.isAdultHousehold()) return { ok: false, reason: 'underage' };
-         const out = this._applyLifeBond(aId, bId, marryConfidants);
+-        const out = this._applyLifeBond(aId, bId, marryConfidants);
++        const out = this._applyLifeBond(aId, bId, marryConfidants, true);
          if (out.ok) this._noteLifeOath([aId, bId], 'married');
          return out;
-@@ -10603,7 +10613,10 @@ export class GameSession implements AcademyRecordPort {
+     }
+@@ -10609,7 +10620,10 @@ export class GameSession implements AcademyRecordPort {
          const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
              && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary
              && !this.checkDeployable(g.id).reasons.some((reason) => gone.includes(reason)));
@@ -358,7 +376,7 @@ index 24907c8941..6e2b57b0b5 100644
      const f = uxFrame(width, height, insets);
      const p = f.portrait;
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
-index 4a82670628..771b1bac96 100644
+index 41e837170a..6af13791ad 100644
 --- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 +++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 @@ -11,7 +11,7 @@
@@ -370,7 +388,7 @@ index 4a82670628..771b1bac96 100644
  import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
  import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
  import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
-@@ -293,7 +293,7 @@ import { UxPage } from '../../coreux/UxPage';
+@@ -294,7 +294,7 @@ import { UxPage } from '../../coreux/UxPage';
  import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
  import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
  import { streetChatScreen, type StreetChatView } from '../../coreux/StreetChatLayout';
@@ -379,7 +397,7 @@ index 4a82670628..771b1bac96 100644
  import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
  import {
      classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
-@@ -3062,7 +3062,10 @@ export class LifeProtoScene extends Component {
+@@ -3064,7 +3064,10 @@ export class LifeProtoScene extends Component {
          const c = this.courtship(realId);
          const session = services().session;
          if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
@@ -391,7 +409,7 @@ index 4a82670628..771b1bac96 100644
          if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
          if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
          return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
-@@ -3184,11 +3187,11 @@ export class LifeProtoScene extends Component {
+@@ -3186,11 +3189,11 @@ export class LifeProtoScene extends Component {
          const page: UxPage = new UxPage(this.node, 'WeddingGuest', ({ width, height, insets }) => weddingGuestWindow(width, height, {
              title: this.tr('life.wedding_guest.title', '賓客・{0}', name),
              line: text,
@@ -506,7 +524,7 @@ index 0000000000..d32e97e2c9
 +  ]
 +}
 diff --git a/tests/AdultHousehold.test.ts b/tests/AdultHousehold.test.ts
-index a75113f96b..d9800e9738 100644
+index a75113f96b..fdd1197991 100644
 --- a/tests/AdultHousehold.test.ts
 +++ b/tests/AdultHousehold.test.ts
 @@ -9,7 +9,13 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
@@ -524,7 +542,7 @@ index a75113f96b..d9800e9738 100644
  import { MarriageProposalPopupController } from '../assets/scripts/ui/core/MarriageProposalPopupController';
  import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
  
-@@ -154,5 +160,53 @@ export function createAdultHouseholdSuite(): TestSuite {
+@@ -154,5 +160,60 @@ export function createAdultHouseholdSuite(): TestSuite {
          assert.isTrue(loaded.isSpouse(GIRL), '換季也不解除');
      }));
  
@@ -545,7 +563,14 @@ index a75113f96b..d9800e9738 100644
 +        const session = await newSession();
 +        setLead(session, 15);
 +        setLifeBondsEnabled(true);
-+        try { assert.equals('underage', session.marryLifeConfidants('a', 'b').reason as string); } finally { setLifeBondsEnabled(null); }
++        // 其他條件都過（知己、好感足、成年男女），只剩當家這一關
++        const inner = session as unknown as { _lifeBonds: unknown[]; pairAffinity(a: string, b: string): number };
++        const a = { ...generals.find((g) => g.id === 'zhang-fei')!, id: 'bond-a', gender: '男', age: 25 } as unknown as GeneralConfig;
++        const b = { ...generals.find((g) => g.id === GIRL)!, id: 'bond-b', gender: '女', age: 25 } as unknown as GeneralConfig;
++        session.enrollGenerals([a, b]);
++        inner._lifeBonds = [{ a: 'bond-a', b: 'bond-b', kind: 'confidant', seasonIndex: 0 }];
++        inner.pairAffinity = () => 100;
++        try { assert.equals('underage', session.marryLifeConfidants('bond-a', 'bond-b').reason as string); } finally { setLifeBondsEnabled(null); }
 +    }));
 +
 +    suite.test('敬酒、邀舞、邀酒：當家未成年連鈕和選項都不出現', () => {
@@ -592,6 +617,18 @@ index 5fc17a7e0e..153e47bdcd 100644
          });
      }
  
+diff --git a/tests/LifeBonds.test.ts b/tests/LifeBonds.test.ts
+index 6214c5f53c..300874677d 100644
+--- a/tests/LifeBonds.test.ts
++++ b/tests/LifeBonds.test.ts
+@@ -283,6 +283,7 @@ export function createLifeBondsWidowSuite(): TestSuite {
+         type Priv = { _roster: { getAll(): Array<{ id: string }>; replaceAll(list: unknown[]): void }; _lifeBonds: LifeBond[]; pairAffinity(a: string, b: string): number };
+         const priv = s as unknown as Priv;
+         priv._roster.replaceAll([mk('g_a', '男', 500), mk('g_b', '女', 25), mk('g_c', '男', 25)]);
++        (s as unknown as { _leadGeneralId: string })._leadGeneralId = 'g_c'; // 成年當家
+         priv._lifeBonds = [
+             { a: 'g_a', b: 'g_b', kind: 'married', seasonIndex: 0 },
+             { a: 'g_b', b: 'g_c', kind: 'confidant', seasonIndex: 0 },
 diff --git a/tests/StreetTalkApi.test.ts b/tests/StreetTalkApi.test.ts
 index 6954c4921c..7c69d5cf2a 100644
 --- a/tests/StreetTalkApi.test.ts
