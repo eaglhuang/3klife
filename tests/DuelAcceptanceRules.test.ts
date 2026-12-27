@@ -95,12 +95,12 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         assert.isTrue(ctrl.isDuelChallengeResolved());
     });
 
-    suite.test('代打：主動挑與接叫陣各有門檻（預設都 40%）', () => {
+    suite.test('代打：主動挑 40% 起、接叫陣 60% 起', () => {
         assert.equals('duel', autoDuelReply('player', duelPercent(0.395)));
         assert.equals('decline', autoDuelReply('player', duelPercent(0.394)));
         assert.equals('decline', autoDuelReply('player', duelPercent(Number.NaN)));
-        assert.equals('duel', autoDuelReply('enemy', 40));
-        assert.equals('decline', autoDuelReply('enemy', 39));
+        assert.equals('duel', autoDuelReply('enemy', 60));
+        assert.equals('decline', autoDuelReply('enemy', 59));
     });
 
     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {

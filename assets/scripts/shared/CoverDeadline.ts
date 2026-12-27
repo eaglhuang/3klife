@@ -28,3 +28,15 @@ export const coverDeadline = {
     /** 整頁重來；做不到回 false，呼叫端自己退回原本的重試 */
     retry: (): boolean => { const p = page(); p?.retry(); return !!p; },
 };
+
+/** 大廳自己的蓋幕：LoadingScene 換場成功就解除 scene，大廳掛面板卡住要另外數 */
+const LOBBY_COVER = 'lobby';
+
+export const lobbyCoverDeadline = {
+    arm: (): void => page()?.arm(LOBBY_COVER),
+    done: (): void => page()?.done(LOBBY_COVER),
+    fail: (): void => page()?.fail(LOBBY_COVER),
+    /** 讀檔視窗在等玩家按：暫停；按了接著數 */
+    hold: (): void => page()?.hold(LOBBY_COVER),
+    resume: (): void => page()?.resume(LOBBY_COVER),
+};

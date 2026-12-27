@@ -14,7 +14,7 @@ export const DUEL_CHOICE_RULES = {
     /** 代打主動挑戰敵將的最低勝算（百分比） */
     autoInitiateMinPercent: 40,
     /** 代打接受敵將叫陣的最低勝算（百分比） */
-    autoAcceptMinPercent: 40,
+    autoAcceptMinPercent: 60,
     /** 敵將最早第幾回合叫陣；一場最多一次 */
     enemyCallOutFromTurn: 3,
     /** 敵將自己的勝算（百分比）低於此值不叫陣 */

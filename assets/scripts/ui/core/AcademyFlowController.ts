@@ -126,7 +126,7 @@ import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEv
 import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
 import type { AcademyEventPageAction, AcademyEventPageView } from '../coreux/AcademyEventPageLayout';
 import { academyEventPageViewOf } from './AcademyEventPageModel';
-import { studentChibiOf, studentShadowOf } from '../coreux/AcademyMobileArt';
+import { studentHeadOf, studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import { academyOutingResultNeedsPopup, academyOutingMoodToastKey, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
 import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
@@ -1621,7 +1621,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const artId = child?.portraitKey?.trim() || snap.childId;
         const target = { gender: child?.gender, age: child?.age };
-        return academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentChibiOf(artId, target), studentShadowOf(target));
+        const view = academyEventPageViewOf(snap, this._lookup, this._interruptPick, studentHeroOf(artId, target), studentShadowOf(target));
+        return view ? { ...view, studentName: child?.name ?? '', studentHead: studentHeadOf(artId) } : null;
     }
 
     /** 專用畫面的按鈕：校內事件 opt0／opt1／opt2 直接結算該選項（同 A／B 鈕）；季事件 opt 先點選、confirm 再結算（同打斷彈窗） */

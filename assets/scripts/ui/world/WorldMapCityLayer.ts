@@ -111,7 +111,7 @@ export class WorldMapCityLayer {
     private _exiled: ReadonlySet<string> = new Set();
     /** 流亡標記：原城 id → 流亡君主勢力 id（小頭像用）；畫在原城上 */
     private _exileHeads = new Map<string, string>();
-    private _exileNodes: { node: Node; face: Sprite; label: Label; cityId: string }[] = [];
+    private _exileNodes: { node: Node; face: Sprite; label: Label; cityId: string; nationId: string }[] = [];
     /** 本次畫出的流亡標記方框（點擊判定用） */
     private _exileRects: ExileSpot[] = [];
     private _events: ReadonlySet<string> = new Set();
@@ -215,11 +215,19 @@ export class WorldMapCityLayer {
         for (const slot of this._provinces) {
             if (slot.nationId && !slot.face.spriteFrame) this._applyFace(slot);
         }
+        for (const slot of this._exileNodes) {
+            if (slot.node.active && slot.nationId && !slot.face.spriteFrame) this._applyExileFace(slot);
+        }
     }
 
     /** 頭像貼圖要釋放前先拿掉引用。 */
     public clearFaces(): void {
         for (const slot of this._provinces) slot.face.spriteFrame = null;
+        for (const slot of this._exileNodes) slot.face.spriteFrame = null;
+    }
+
+    private _applyExileFace(slot: { face: Sprite; nationId: string }): void {
+        slot.face.spriteFrame = this._faceSource && slot.nationId ? this._faceSource(slot.nationId, slot.face) : null;
     }
 
     private _applyFace(slot: ProvinceSlot): void {
@@ -705,16 +713,17 @@ export class WorldMapCityLayer {
                 textNode.setPosition(EXILE_PLATE_W / 2 - 18, 0, 0);
                 node.addChild(textNode);
                 this._host.addChild(node);
-                slot = { node, face, label, cityId: '' };
+                slot = { node, face, label, cityId: '', nationId: '' };
                 this._exileNodes.push(slot);
             }
             slot.cityId = p.city.id;
+            slot.nationId = nationId;
             slot.node.active = true;
             const at = this._exileSpot(p, s, placed);
             placed.push(at);
             slot.node.setPosition(at.x, at.y, 0);
             slot.node.setScale(s, s, 1);
-            slot.face.spriteFrame = this._faceSource && nationId ? this._faceSource(nationId, slot.face) : null;
+            this._applyExileFace(slot);
         }
         for (let i = todo.length; i < this._exileNodes.length; i++) this._exileNodes[i].node.active = false;
         this._exileRects = placed;

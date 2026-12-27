@@ -1,0 +1,18 @@
+{
+  "task": "battle-whole-board-1227",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in battle-whole-board-1227.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "battle.settings.wholeboard.off": "Whole Board: Off",
+      "battle.settings.wholeboard.on": "Whole Board: On"
+    },
+    "zh-CN": {
+      "battle.settings.wholeboard.off": "看整盘：关",
+      "battle.settings.wholeboard.on": "看整盘：开"
+    },
+    "ja": {
+      "battle.settings.wholeboard.off": "全体表示：オフ",
+      "battle.settings.wholeboard.on": "全体表示：オン"
+    }
+  }
+}

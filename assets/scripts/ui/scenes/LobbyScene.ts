@@ -3,7 +3,7 @@ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { coverDeadline } from '../../shared/CoverDeadline';
+import { coverDeadline, lobbyCoverDeadline } from '../../shared/CoverDeadline';
 import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
 import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
@@ -98,6 +98,9 @@ import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+import { rivalProposalCard } from '../core/RivalProposalCardModel';
 import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
 import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
 import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
@@ -138,7 +141,6 @@ import { GAME_SESSION_EVENTS, GameSession, type AddGeneralsResult, type ClanPres
 import { buildSageRemarks, remarkRandomOf } from '../../core/systems/SageRemarks';
 import { SAGES } from '../../core/systems/SageDivination';
 import { hallTimeLabelText, seasonDisplayText, seasonStartText } from '../core/SeasonTexts';
-import { SeasonHudController } from '../core/SeasonHudController';
 import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
@@ -206,7 +208,6 @@ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
-import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
@@ -256,6 +257,9 @@ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
 import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
+import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
 import { MentorHoldingsController } from '../core/MentorHoldingsController';
@@ -333,6 +337,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -491,7 +496,7 @@ import { ToastMessage } from '../components/ToastMessage';
 import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
-import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
+import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
@@ -552,7 +557,7 @@ import type { EpiphanyCardView } from '../coreux/EpiphanyCardLayout';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
-import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
+import { anyAcademyHostOpen, hostNeedsScaleFit, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { AcademyReplacePage } from '../coreux/AcademyReplacePage';
 import { AcademyProgressReviewPage } from '../coreux/AcademyProgressReviewPage';
@@ -590,11 +595,14 @@ function lobbyBlockingScreens(orientation: string): string[] {
     return [
         orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
         'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
-        'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
+        'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
         'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
         'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
     ];
 }
+
+/** 多久看一次培育院開出去的功能頁關了沒（秒） */
+const NURTURE_RETURN_TICK = 0.2;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -657,7 +665,6 @@ export class LobbyScene extends Component {
     /** UIID.LobbyMain 的空節點：只當城池層（季節 HUD、城池底欄）的開關，沒有自己的畫面 */
     private _cityLayerNode: Node | null = null;
     private _gachaHost: UIScreenPreviewHost | null = null;
-    private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
     /** 府庫常駐小條（PROG-2-10838） */
     private _treasuryStatus: TreasuryStatusController | null = null;
     private _cityHubHost: UIScreenPreviewHost | null = null;
@@ -1129,6 +1136,8 @@ export class LobbyScene extends Component {
 
     async start() {
         SceneLoadProgress.begin('正在準備大廳', 100);
+        // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
+        lobbyCoverDeadline.arm();
         try {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
@@ -1187,6 +1196,8 @@ export class LobbyScene extends Component {
             void this._loadGenerals().catch(() => undefined);
             await this._mountOpeningPanels();
             if (!this.node?.isValid) return;
+            // 開場已在畫面上、有得按：看劇情的時間不算卡住；大廳到演完還沒好會重新起算
+            if (this._isOpeningInProgress() && !this._destinyWaiting) lobbyCoverDeadline.done();
         }
         this._mountNotice.begin();
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
@@ -1432,6 +1443,7 @@ export class LobbyScene extends Component {
         if (!this._isOpeningInProgress()) this._openLobbyHall();
         this._setLobbyHidden(false);
         SceneLoadProgress.complete();
+        lobbyCoverDeadline.done();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
@@ -1451,6 +1463,7 @@ export class LobbyScene extends Component {
             // 大廳開好前就失敗：不亮出半成品，停在載入頁（失敗字樣＋重新載入鈕）
             clearTimeout(this._hiddenWatchdog);
             SceneLoadProgress.fail();
+            lobbyCoverDeadline.fail();
             UCUFLogger.error(LogCategory.LIFECYCLE, '[LobbyScene] 初始化失敗', error);
         }
     }
@@ -1601,6 +1614,8 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        lobbyCoverDeadline.done();
+        cancelLobbyGuideSpeech();
         clearTimeout(this._hiddenWatchdog);
         SceneLoadProgress.block(false);
         this._outingFlow?.dispose();
@@ -1663,9 +1678,15 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
+    /** 視窗在等玩家按：載入幕倒數暫停，按了接著數 */
+    private _waitingForPlayer<T>(answer: Promise<T>): Promise<T> {
+        lobbyCoverDeadline.hold();
+        return answer.then((value) => { lobbyCoverDeadline.resume(); return value; });
+    }
+
     /** 讀檔逾時：跳出提示，等玩家按「重試」才 resolve */
     private _waitSaveLoadRetry(): Promise<boolean> {
-        return new Promise<boolean>((resolve) => {
+        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key: 'lobby.save-load-timeout',
@@ -1674,7 +1695,7 @@ export class LobbyScene extends Component {
                 buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => { if (!coverDeadline.retry()) resolve(true); } }, // 整頁重來：原本的讀檔請求可能永遠不回
                     { label: this._saveLoadText('ui.save_paused.reload', '重新整理'), onClick: () => { if (!coverDeadline.retry()) resolve(true); } }],
             });
-        });
+        }));
     }
 
     /** 目前的抽池重試視窗名（_keepOpeningOnTop 要把它蓋回最上層） */
@@ -1716,7 +1737,7 @@ export class LobbyScene extends Component {
     private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
         // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
         const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
-        return new Promise((resolve) => {
+        return this._waitingForPlayer(new Promise<'retry' | 'restart'>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key,
@@ -1727,13 +1748,13 @@ export class LobbyScene extends Component {
                     { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
                 ],
             });
-        });
+        }));
     }
 
     /** 重新開始的二次確認 */
     private _confirmAbandonSave(): Promise<boolean> {
         const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
-        return new Promise((resolve) => {
+        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key,
@@ -1744,7 +1765,7 @@ export class LobbyScene extends Component {
                     { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
                 ],
             });
-        });
+        }));
     }
 
     /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
@@ -1994,7 +2015,9 @@ export class LobbyScene extends Component {
                 const session = services().session;
                 const translate = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
                 // 雙卡結算（SPI-12，PROG-2-2084）：大廳換季時陣亡名將的英靈卡與虎符細項接在虎符提示後
-                for (const message of [...session.consumeRivalNotices(), ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
+                // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
+                const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
+                for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
                     services().event.emit('SHOW_TOAST', { message, duration: 3 });
                 }
             }),
@@ -2106,7 +2129,13 @@ export class LobbyScene extends Component {
             nameOf: (id) => session.mindNameOf(id),
             markRead: (id) => session.markMindRequestRead(id),
             resolve: (id, accept) => session.resolveMindRequest(id, accept),
-            bringToFront: (node) => { if (mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) this._bringNodeToFront(node); },
+            bringToFront: (node) => {
+                if (!mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) return;
+                this._bringNodeToFront(node);
+                // 日報開著時入口不可浮在報紙上（會蓋住「派人出去」）
+                const daily = this._coreUx?.openDailyNode();
+                if (daily) this._bringNodeToFront(daily);
+            },
             // 季報紀要（首年前幾季的任務回報、市井奇遇併進信箱，PROG-2-10068）
             digest: () => session.seasonDigest,
             lookup: (key, ...args) => services().i18n.t(key, ...args),
@@ -2889,13 +2918,80 @@ export class LobbyScene extends Component {
         return true;
     }
 
-    /** 第一次送人上學：底列「培育」一下就到入學畫面 */
-    private _openCategoryShortcut(): void {
+    /** 底欄／分類鈕「培育」：第一次送人上學直接到入學畫面，其他開培育院整頁 */
+    private _openNurtureEntry(): void {
         const { session } = services();
+        this._collapseCityHubSubMenu();
         const tokens = session.itemCount(ADMISSION_TOKEN_ID);
-        if (categoryShortcut(this._cityHubCategory, this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+        if (categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
             this._openAcademyFlow();
+            return;
         }
+        this._openNurtureHub();
+    }
+
+    /** 從培育院開功能：記住開之前畫面上有什麼，新開的頁面全關掉後回培育院同一段 */
+    private _enterFromNurtureHub(action: NurtureHubAction): void {
+        this._closeNurtureHub();
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const shown = (): Node[] => [...canvas.children, ...(canvas === this.node ? [] : this.node.children)]
+            .filter((node) => node.isValid && node.activeInHierarchy && node.name !== 'ToastContainer');
+        const before = new Set(shown());
+        const watch = watchHubReturn();
+        const tick = (): void => {
+            const open = services().ui.isOpen(UIID.GeneralList) || shown().some((node) => !before.has(node));
+            const next = watch.step(open, NURTURE_RETURN_TICK);
+            if (next === 'wait') return;
+            this._stopNurtureReturn();
+            if (next === 'reopen') this._openNurtureHub(action);
+        };
+        this._nurtureReturn = tick;
+        this.schedule(tick, NURTURE_RETURN_TICK);
+        this._runCityHubAction(action);
+    }
+
+    private _stopNurtureReturn(): void {
+        if (this._nurtureReturn) this.unschedule(this._nurtureReturn);
+        this._nurtureReturn = null;
+    }
+
+    private _openNurtureHub(openAt?: string): void {
+        const parent = this._lobbyHallHost?.node.parent ?? this.node;
+        this._stopNurtureReturn();
+        this._closeNurtureHub();
+        this._closeSecondaryOverlayHosts();
+        this._nurtureHub = mountNurtureHub(parent, {
+            read: () => {
+                const { session } = services();
+                const wallet = this._localGachaService.getWalletSnapshot();
+                const academy = session.academyRecord;
+                const tier = session.officerState.currentTier;
+                return {
+                    unveilCount: countPendingFate(session.roster),
+                    academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
+                    shrineReady: session.canClaimShrineOffering(Date.now()),
+                    lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
+                    gold: wallet.gold,
+                    gems: wallet.gems,
+                    food: session.military.food,
+                    missionCount: portraitMissionBadgeCount(this._portraitMissionSections()),
+                    menuDot: this._coreUxWire().hasDot(),
+                };
+            },
+            enter: (action) => this._enterFromNurtureHub(action),
+            dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
+            menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
+            back: () => this._closeNurtureHub(),
+        }, openAt);
+        this._holdBanners('nurture-hub', true);
+        this._bringNodeToFront(this._nurtureHub.node);
+    }
+
+    private _closeNurtureHub(): void {
+        if (!this._nurtureHub) return;
+        this._nurtureHub.destroy();
+        this._nurtureHub = null;
+        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -2954,6 +3050,7 @@ export class LobbyScene extends Component {
                     this._openClanShrine();
                 } else if (route === 'matchmaker') {
                     const offer = services().session.matchmakerOffer();
+                    if (!services().session.isAdultHousehold()) this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
                     if (offer.open) {
                         this._enqueueMatchmakerGuide({
                             promptType: 'first-visit',
@@ -3109,7 +3206,7 @@ export class LobbyScene extends Component {
         return { ok: true };
     }
 
-    /** 季度 HUD：以 UCUF JSON（lobby-season-hud-screen）執行期組裝，顯示「第 N 年 M 季」與推進入口 */
+    /** 常駐資源狀態與城池選單刷新（見 lobby/LobbySeasonHud） */
     private async _mountSeasonHud(): Promise<void> { return seasonHud.mountSeasonHud(this._seasonHudCtx); }
 
     /** 存檔從備份還原時提示玩家（PROG-2-1000）：文案走 i18n，事件由 GameSession.load() 發出 */
@@ -3132,9 +3229,10 @@ export class LobbyScene extends Component {
         this._cityHubHost = await this._mountPreviewScreenHost('CityHubHost', 'lobby-city-hub-screen', [
             { buttonId: 'btnCitySwitch', handler: () => this._onCitySwitchTap() },
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
+                this._stopNurtureReturn();
+                if (c.id === 'nurture') { this._openNurtureEntry(); return; }
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
-                this._openCategoryShortcut();
             } })),
             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
                 const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
@@ -3603,7 +3701,6 @@ export class LobbyScene extends Component {
         });
         // 每 15 秒擲一次骰（機率與間隔在 controller），一分鐘內最多一句
         this.schedule(this._tickAvatarTalk, 15);
-        LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
     private _avatarTalkFailed = false;
@@ -4796,6 +4893,7 @@ export class LobbyScene extends Component {
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             enterBattle: () => scene._enterBattle(),
             onClickEnterBattle: () => scene.onClickEnterBattle(),
+            demandSortieMount: () => scene._mountScheduler?.demand('SortieSetup') ?? Promise.resolve(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
             onSortieCancelled: () => { scene._yearEndPrep = null; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
@@ -4814,11 +4912,8 @@ export class LobbyScene extends Component {
         this._seasonHudCtxCache = {
             get node() { return scene.node; },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
-            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
-            onClickAdvanceSeason: () => scene._onClickAdvanceSeason(),
             refreshCityHub: () => scene._refreshCityHub(),
             ensureWidget: (node) => scene._ensureWidget(node),
-            get seasonHud() { return scene._seasonHud; }, set seasonHud(v) { scene._seasonHud = v; },
             get treasuryStatus() { return scene._treasuryStatus; }, set treasuryStatus(v) { scene._treasuryStatus = v; },
             get seasonReportPanel() { return scene._seasonReportPanel; }, set seasonReportPanel(v) { scene._seasonReportPanel = v; },
         };
@@ -4872,6 +4967,7 @@ export class LobbyScene extends Component {
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
             showToast: (message) => scene._showToast(message),
             runCityHubAction: (action) => scene._runCityHubAction(action),
+            openNurtureHub: () => scene._openNurtureHub(),
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             isOpeningInProgress: () => scene._isOpeningInProgress(),
             showLockReason: (action, lock) => scene._showLockReason(action, lock),
@@ -4972,6 +5068,7 @@ export class LobbyScene extends Component {
         const clock = session.gameTime;
         const roll = Math.floor(Math.random() * 100);
         if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
+        if (!session.isAdultHousehold()) { setMessage(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT)); return; }
         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
         let text: string;
@@ -5199,7 +5296,7 @@ export class LobbyScene extends Component {
         if (this._jealousyHost?.node.active) return;
         if (this._windows.hold('jealousy', () => this._maybeTriggerJealousy())) return;
         const spouseId = this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear);
-        if (spouseId) this._openJealousyPopup(spouseId);
+        if (spouseId && services().session.isAdultHousehold()) this._openJealousyPopup(spouseId);
     }
 
     private _jealousyRealState(spouseId: string) {
@@ -5708,17 +5805,29 @@ export class LobbyScene extends Component {
         await this._getOpeningPanels().mountDestiny();
     }
 
+    /** 宿命池要出現前的等待中（只有光字，沒有可按的東西） */
+    private _destinyWaiting = false;
+
+    private _destinyShown(): void {
+        if (!this._destinyWaiting) return;
+        this._destinyWaiting = false;
+        lobbyCoverDeadline.done();
+    }
+
     public openDestinyOpening(): void {
         // 抽籤、結果畫面準備期間先放「宿命降臨」光字，不讓玩家對著黑畫面空等（PROG-2-10064，稽核 B2）
         this._showDestinyPrelude();
-        if (this._openingPanels?.openDestiny()) return;
+        if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
         // 面板沒掛上（例如網路慢、轉蛋設定第一次沒載到）先重掛一次，不要直接跳過新手十連抽（issue #2099）
         void this._mountDestinyOpening()
             .catch(error => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 宿命轉蛋重掛失敗', error); })
             .then(() => {
-                if (this._openingPanels?.openDestiny()) return;
+                if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
                 // 重掛仍開不起來（例如轉蛋設定缺失）：不讓玩家卡在空畫面，照舊顯示大廳（PROG-2-1620）
                 this._openingUnavailable = true;
+                // 開場放不出來、大廳還在掛：回到有上限的等待
+                this._destinyWaiting = false;
+                if (!this._openingUiReady) lobbyCoverDeadline.arm();
                 this._syncOpeningOverlays();
                 this._hideDestinyPrelude();
                 void services().ui.open(UIID.LobbyMain);
@@ -5892,6 +6001,9 @@ export class LobbyScene extends Component {
                 this.openDestinyOpening();
                 return;
             }
+            // 停在「宿命降臨」光字等武將資料：沒有可按的東西，要有上限
+            this._destinyWaiting = true;
+            lobbyCoverDeadline.arm();
             void this._loadGenerals()
                 .then(generals => {
                     if (this._generals.length === 0) this._generals = generals;
@@ -5915,6 +6027,7 @@ export class LobbyScene extends Component {
 
     private _showLobbyLoadingHint(): void {
         if (this._lobbyLoadingHint || this._openingUiReady) return;
+        lobbyCoverDeadline.arm(); // 開場演完大廳還沒好：起算
         const node = new Node('LobbyLoadingHint');
         node.layer = this.node.layer;
         node.parent = this.node;
@@ -6570,14 +6683,16 @@ export class LobbyScene extends Component {
             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
         };
         const dock = (id: LobbyHallDockId): void => {
+            this._stopNurtureReturn();
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
             // 底欄第三格是「任務」（內政收進 ☰），直橫同一套：直接開任務榜，不展開城池子選單
             if (id === 'domestic') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+            if (dockCategory[id] === 'nurture') { this._openNurtureEntry(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
-            this._openCategoryShortcut();
         };
+        this._lobbyDock = dock;
         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
             themeConfig,
             fxConfig,
@@ -6902,7 +7017,7 @@ export class LobbyScene extends Component {
             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0,
             setPulse: on => pulse.setPulse(on),
-            say: () => { showLobbyGuideSpeech(hallRoot, this._year1Panel?.progressLabel?.node.parent ?? null, services().i18n.t('ui.onboarding.sortie_hint'), 6); },
+            say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
             markDone: async () => {
                 try {
                     await services().session.completeSortieHint();
@@ -7043,6 +7158,10 @@ export class LobbyScene extends Component {
     /** 大廳 ☰「更多」整頁（橫直屏共用）：☰ 鈕與接線（PROG-2-12439） */
     private _moreButton: LobbyMoreButton | null = null;
     private _coreUx: LobbyCoreUxWire | null = null;
+    /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
+    private _nurtureHub: NurtureHubHandle | null = null;
+    private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
+    private _nurtureReturn: (() => void) | null = null;
 
     /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {
@@ -7398,6 +7517,7 @@ export class LobbyScene extends Component {
         const targets = [
             ...hosts.flatMap((host) => (host?.node?.isValid ? [{ node: host.node, close: () => { host.node.active = false; } }] : [])),
             ...(this._missionScreensRef?.backTargets() ?? []),
+            ...(this._nurtureHub ? [{ node: this._nurtureHub.node, close: () => this._closeNurtureHub() }] : []),
         ];
         for (const target of targets) {
             const node = target.node;
@@ -7676,6 +7796,8 @@ export class LobbyScene extends Component {
                         duration: 3,
                     });
                     this._refreshWalletPreviewState();
+                } else if (!session.isAdultHousehold()) {
+                    this._showToast(services().i18n.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT));
                 } else if (res.reason === 'silver-low') {
                     services().event.emit('SHOW_TOAST', {
                         message: '家族銀兩不足，媒婆說她不賒帳',
@@ -7694,6 +7816,18 @@ export class LobbyScene extends Component {
     /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交新畫面 */
     public previewRivalDiplomacy(): void {
         this._openRivalDiplomacy();
+    }
+
+    private _offerRivalProposal(notice: string): boolean {
+        if (!notice.endsWith(PROPOSAL_REPLY_HINT)) return false;
+        const pending = pendingRivalProposal(services().session.rivals);
+        if (!pending) return false;
+        this._eventModals.proposal(
+            rivalProposalCard(notice, pending, (key, zhTW) => services().i18n.tr(key, zhTW)),
+            () => pendingRivalProposal(services().session.rivals)?.nationId === pending.nationId,
+            () => { this._openRivalDiplomacy(); },
+        );
+        return true;
     }
 
     private _openRivalDiplomacy(): void {
@@ -9703,7 +9837,7 @@ export class LobbyScene extends Component {
         // 城池主視覺（CityHubHost）整頁透明，吃點擊會蓋住上方 HUD 與底欄推進鈕；只有它的按鈕要收點擊
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }
@@ -9712,13 +9846,12 @@ export class LobbyScene extends Component {
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
         // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
-        const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        const portraitAtMount = peekOrientation() === 'portrait';
         host.landscapeOnly = landscapeOnly;
         const academy = isAcademyHostName(hostName);
         if (academy) host.rebuildWhileReloadDeferred = () => !!this._academySessionPage || anyAcademyHostOpen(this.node.children);
         if (!restored || !host.binder) await host.showScreen(screenId);
-        // 名門求親自己依寬度排版，整頁縮放會讓字小於下限
-        if (scalable && !host.hasPortraitVariant && hostName !== 'MarriageProposalHost') fitLandscapeHost(hostNode);
+        if (hostNeedsScaleFit(hostName, portraitAtMount, tierOf(hostName), host.hasPortraitVariant)) fitLandscapeHost(hostNode);
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
         host.onOrientationRebuilt = () => {
@@ -11070,12 +11203,7 @@ export class LobbyScene extends Component {
                 layer.active = true;
                 this._bringNodeToFront(layer);
                 this._refreshWalletPreviewState();
-                const seasonHudHost = this._seasonHud?.host;
-                if (seasonHudHost) {
-                    seasonHudHost.node.active = true;
-                    this._bringNodeToFront(seasonHudHost.node);
                     this._refreshSeasonHud();
-                }
                 if (this._cityHubHost) {
                     this._cityHubHost.node.active = true;
                     this._bringNodeToFront(this._cityHubHost.node);
@@ -11111,10 +11239,6 @@ export class LobbyScene extends Component {
             },
             hide: () => {
                 layer.active = false;
-                const seasonHudHost = this._seasonHud?.host;
-                if (seasonHudHost) {
-                    seasonHudHost.node.active = false;
-                }
                 if (this._cityHubHost) {
                     this._cityHubCategory = null;
                     this._refreshCityHub(); // 子選單若暫放在大廳上層，收起並搬回

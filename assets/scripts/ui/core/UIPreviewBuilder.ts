@@ -10,6 +10,7 @@
  *
  * Unity 對照：Prefab Variant Builder + EditorWindow 動態生成 UI 的組合
  */
+import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { _decorator, Button, Component, Label, Node, Sprite, UITransform,
          UIOpacity, Color, tween, Font, Widget, Layout, Graphics, view } from 'cc';
 import { UISkinResolver, ResolvedButtonSkin } from './UISkinResolver';
@@ -1056,7 +1057,7 @@ export class UIPreviewBuilder extends Component {
 
         const layout = node.getComponent(Layout);
         if (layout) {
-            layout.updateLayout(true);
+            relayoutIgnoringPlates(layout, true);
         }
     }
 

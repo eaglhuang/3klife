@@ -6,7 +6,7 @@
  * 橫屏收合時，頂列「幕府大廳」牌與資源列之間放得下就把收合條放在那裡（todayThreeDock）。
  * 可按的列高至少 44 css px、字至少 16 css px。座標為設計單位，left／top 從畫布左上角量起。
  */
-import { year1CardFit } from './Year1CardFit';
+import { LANDSCAPE_CARD_LEFT, year1CardFit } from './Year1CardFit';
 
 export interface TodayThreeFitInput {
     canvasWidth: number;
@@ -49,8 +49,6 @@ const DOCK_GAP_CSS = 3;
 const ROW_GAP_CSS = 4;
 /** 橫屏左右各留給小圖示鈕的寬度 */
 const LANDSCAPE_SIDE = 180;
-/** 橫屏右下（季報信箱、出去逛逛）要讓開的寬度 */
-const LANDSCAPE_RIGHT_ZONE = 790;
 /** 版面檔的原值：首年目標牌上緣與高 */
 const YEAR1_TOP = 130;
 const YEAR1_HEIGHT = 92;
@@ -127,11 +125,11 @@ export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
         left = input.canvasWidth - PORTRAIT_RIGHT - width;
         top = YEAR1_PORTRAIT_BOTTOM + 24 + (input.safeTop ?? 0);
     } else {
-        // 置中，寬度隨畫面縮放；不超過畫布左右各留一條
+        // 寬度隨畫面縮放；不超過畫布左右各留一條
         width = Math.min(input.canvasWidth - 2 * LANDSCAPE_SIDE, Math.max(360, Math.ceil(150 / scale), Math.ceil(MIN_OPEN_LANDSCAPE_CSS / scale)));
         padding = 6;
-        // 置中；窄畫面往左讓開右下的信箱
-        left = Math.max(LANDSCAPE_SIDE, Math.min((input.canvasWidth - width) / 2, input.canvasWidth - width - LANDSCAPE_RIGHT_ZONE));
+        // 靠左上，排在首年目標牌下面
+        left = LANDSCAPE_CARD_LEFT;
         const year1 = year1CardFit(null, scale);
         top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
     }

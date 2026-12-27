@@ -15,6 +15,9 @@ import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
 import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
 import type { LordAxis, LordPersonality } from './WorldStageTypes';
 
+/** 提議通知的結尾；大廳認這個結尾改開有按鈕的小卡 */
+export const PROPOSAL_REPLY_HINT = '（請到外交畫面回覆）';
+
 export const RAID_TUNING = Object.freeze({
     intervalSeasons: 6,
     foodRate: 0.1,
@@ -104,7 +107,7 @@ export function resolveRivalPlayerEvents(
         const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
         if (!proposal) return current;
         proposed = true;
-        notices.push(`${formatRivalProposal(current.id, proposal)}（請到外交畫面回覆）`);
+        notices.push(`${formatRivalProposal(current.id, proposal)}${PROPOSAL_REPLY_HINT}`);
         return { ...current, proposal };
     });
 

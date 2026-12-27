@@ -1,0 +1,19 @@
+{
+  "task": "academy-burst-1226",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.burstTotal",
+      "zhTW": "{0}總增益",
+      "screen": "academy-burst",
+      "maxWidth": 14,
+      "note": "學府爆發演出大字下方的小標，{0} 是能力名（武力、智力…，走 ui.stat.*）。"
+    },
+    {
+      "key": "ui.academy.mobile.burstBanner",
+      "zhTW": "大爆發",
+      "screen": "academy-burst",
+      "maxWidth": 10,
+      "note": "五位以上教官同時爆發時大字上方的橫幅。"
+    }
+  ]
+}

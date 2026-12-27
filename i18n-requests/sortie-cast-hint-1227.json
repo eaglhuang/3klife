@@ -1,0 +1,8 @@
+{
+  "task": "sortie-cast-hint-1227",
+  "requests": [
+    { "key": "sortie.castHint.ultimate", "zhTW": "奧義：{0}", "screen": "sortie-setup", "maxWidth": 20, "note": "出征編制頁副將那格下方一行：副將戰前會放的奧義名。{0} 是招式名。" },
+    { "key": "sortie.castHint.tactic", "zhTW": "戰法：{0}", "screen": "sortie-setup", "maxWidth": 20, "note": "出征編制頁副將那格下方一行：副將戰前會放的軍師戰法名。{0} 是戰法名。" },
+    { "key": "sortie.castHint.none", "zhTW": "無可施放招式", "screen": "sortie-setup", "maxWidth": 12, "note": "出征編制頁副將沒有可施放的奧義也沒有軍師戰法時顯示。" }
+  ]
+}

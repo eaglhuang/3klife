@@ -7,7 +7,7 @@ import { backdropSizeFor, landscapeScaleFit, releaseParentWatch } from '../asset
 import { TestSuite } from './TestRunner';
 
 /** 12/16 直式大廳閒置時 Canvas 上的常駐啟用節點；這些一定要標成 portrait，否則一進大廳就被遮罩擋住 */
-const IDLE_ACTIVE = ['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer'];
+const IDLE_ACTIVE = ['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer'];
 
 export function createScreenOrientationTierSuite(): TestSuite {
     const suite = new TestSuite('ScreenOrientationTier');

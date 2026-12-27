@@ -12,7 +12,7 @@
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
 import { isRingBlocked } from '../LifeRingGate';
-import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -3227,6 +3227,9 @@ export class LifeProtoScene extends Component {
 
     private courtshipNote(realId: string): string | undefined {
         const c = this.courtship(realId);
+        const session = services().session;
+        if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
+            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
@@ -3236,6 +3239,7 @@ export class LifeProtoScene extends Component {
     private openProposal(a: Actor, realId: string): void {
         const session = services().session;
         if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
+        if (!session.isAdultHousehold()) return;
         const name = this.nameOf(a.id);
         const file = realId.replace(/-/g, '_');
         this.closeTalk();
@@ -5952,6 +5956,7 @@ export class LifeProtoScene extends Component {
         this.pageReopeners[MARKET_SELL_PANEL] = () => this.openMarketSell();
         const root = newUiNode(MARKET_SELL_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
@@ -5980,6 +5985,7 @@ export class LifeProtoScene extends Component {
             const fresh = newUiNode(ENCOUNTER_PANEL, this.node);
             root = fresh;
             fresh.getComponent(UITransform)!.setContentSize(this.w, this.h);
+            fresh.setPosition(-this.w / 2, -this.h / 2, 0);
             const panel = fresh.addComponent(LifeEncounterPanel);
             panel.build(fresh, {
                 t: this.t,

@@ -4,8 +4,6 @@
  * 含打包版扣掉瀏海安全區後的尺寸（812×375→718×354、892×412→798×391）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { ResolutionPolicy } from 'cc';
 import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
 import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../assets/scripts/core/systems/ToastPlacement';
@@ -64,20 +62,17 @@ function open(ex: AcademySessionExtra) {
     let draw!: (size: object) => Screen;
     let press!: (action: string) => void;
     const acts: string[] = [];
-    const toasts: string[] = [];
     let left = 0;
     const node = { isValid: true, on: () => undefined, destroy: () => undefined, getChildByName: () => null, addChild: () => undefined };
     openAcademySessionPage({} as never, {
         load: () => ({ seasonNo: 2, currentWeek: 1, mentorName: '水鏡先生', dialogue: '胸口熱烘烘的，手腳也輕得像要飛起來，主公，讓我先從槍法開始吧。', canTrain: true, canRest: true, extra: ex }),
         lookup: () => undefined, onAct: (a: string) => { acts.push(a); }, onLeave: () => { left++; },
-        toast: (m: string) => { toasts.push(m); },
     } as never, true, ((_p: unknown, _n: string, d: typeof draw, on: typeof press) => {
         draw = d; press = on;
         return { node, show: () => undefined, render: () => undefined, hide: () => undefined };
     }) as never);
     return {
         acts,
-        toasts,
         left: () => left,
         press: (action: string) => press(action),
         screen: (width: number, height: number, insets = NO_INSET): Screen => draw({ width, height, insets, portrait: height > width }),
@@ -139,7 +134,7 @@ function each(run: (tag: string, width: number, height: number, insets: typeof N
 export function createAcademyWideSession1226Suite(): TestSuite {
     const suite = new TestSuite('AcademyWideSession1226');
 
-    suite.test('橫拿選了課：鈕≥44、字≥12、主鈕唯一且在右下、台詞框與暫離', () => {
+    suite.test('橫拿選了課（分鏡格 1）：鈕≥44、字≥12；返回在右上、五顆圓鈕與決定在右下、大立繪在中間', () => {
         const page = open(extra(0));
         each((tag, w, h, insets, css) => {
             const s = page.screen(w, h, insets);
@@ -147,17 +142,66 @@ export function createAcademyWideSession1226Suite(): TestSuite {
             const glaze = buttons(s).filter((b) => b.paint?.fill === MAIN_GLAZE.fill);
             assert.equals(1, glaze.length, `${tag} 主鈕數`);
             assert.equals('WideTrain', glaze[0].name);
-            assert.isFalse(!!glaze[0].disabled, `${tag} 修習可按`);
-            for (const b of buttons(s)) {
-                assert.isTrue(b.x + b.w <= glaze[0].x + glaze[0].w + 0.5 && b.y <= glaze[0].y + 0.5, `${tag} ${b.name} 比修習更右或更下`);
-            }
-            // 暫離不壓在立繪上；立繪超出下緣（膝上）
-            const hero = s.items.find((i): i is UxImage => i.k === 'image' && i.fit === 'hero')!;
+            assert.isFalse(!!glaze[0].disabled, `${tag} 決定可按`);
+            const safeTop = insets.top / s.frame.scale, safeRight = s.frame.w - insets.right / s.frame.scale;
             const leave = named(s, 'WideLeave');
-            assert.isTrue(leave.x >= hero.x + hero.w - 0.5, `${tag} 暫離壓到立繪`);
-            assert.isTrue(hero.y + hero.h > s.frame.h && hero.h * s.frame.scale * css >= 240, `${tag} 立繪 ${hero.h}`);
+            assert.isTrue(leave.y <= safeTop + 6 && leave.x + leave.w >= safeRight - 10, `${tag} 返回在右上`);
+            const circles = [0, 1, 2, 3, 4].map((i) => named(s, `SessionCourse${i}`));
+            assert.isTrue(circles.every((c) => c.w === c.h && c.x > s.frame.w * 0.45 && c.y > s.frame.h / 2), `${tag} 五顆圓鈕在右下`);
+            assert.isTrue(circles[0].w > circles[1].w, `${tag} 選中的放大`);
+            assert.isTrue(Math.abs(circles[4].x + circles[4].w - (leave.x + leave.w)) < 0.5, `${tag} 圓鈕靠右`);
+            assert.isTrue(glaze[0].y >= circles[0].y + circles[0].h && glaze[0].x < circles[0].x + circles[0].w && glaze[0].x + glaze[0].w > circles[0].x, `${tag} 決定在選中圓鈕下方`);
+            const hero = s.items.find((i): i is UxImage => i.k === 'image' && i.fit === 'hero')!;
+            assert.isTrue(Math.abs(hero.x + hero.w / 2 - s.frame.w / 2) < s.frame.w * 0.1, `${tag} 立繪在中間`);
+            assert.isTrue(hero.y + hero.h > s.frame.h && hero.h * s.frame.scale * css >= 300, `${tag} 立繪 ${hero.h}`);
             assert.isTrue(s.items.some((i) => i.k === 'text' && i.text.includes('胸口熱烘烘')), `${tag} 台詞`);
         });
+    });
+
+    suite.test('橫拿版面各區塊不重疊、不出安全區（含蓄勢、五位教官、有失敗率）', () => {
+        const base = extra(1);
+        const mobile = base.mobile!;
+        const busy = {
+            ...base,
+            mobile: {
+                ...mobile, turnsLeft: 36, knowledge: 9999,
+                stats: mobile.stats.map((x) => ({ ...x, value: 1200 })), statCap: 1200,
+                courses: mobile.courses.map((c, i) => ({ ...c, failPct: 35, burst: i === 1, mentors: [{ id: 'guan-yu', name: '關羽', bonusPct: 10, burst: i === 1 }, { id: 'zhang-fei', name: '張飛', bonusPct: 5, burst: false }] })),
+                mentors: ['guan-yu', 'zhang-fei', 'zhao-yun', 'ma-chao', 'huang-zhong', 'lu-bu'].map((id, i) => ({ id, name: id, bond: i === 0 ? 100 : 40, specialty: 'str' as const, burst: i < 2, stat: 'str' as const })),
+            },
+        };
+        for (const ex of [extra(0), busy, extra(-1)]) {
+            const page = open(ex);
+            each((tag, w, h, insets, css) => {
+                const s = page.screen(w, h, insets);
+                check(tag, s, css);
+                const k = s.frame.scale;
+                const safe = { x: insets.left / k, y: insets.top / k, r: s.frame.w - insets.right / k, b: s.frame.h - insets.bottom / k };
+                const regions = (s as unknown as { regions: { name: string; rect: { x: number; y: number; w: number; h: number } }[] }).regions;
+                assert.isTrue(regions.length >= 20, `${tag} 區塊 ${regions.length}`);
+                for (let a = 0; a < regions.length; a++) {
+                    const p = regions[a].rect;
+                    assert.isTrue(p.x >= safe.x - 0.5 && p.y >= safe.y - 0.5 && p.x + p.w <= safe.r + 0.5 && p.y + p.h <= safe.b + 0.5, `${tag} ${regions[a].name} 出安全區`);
+                    for (let b = a + 1; b < regions.length; b++) {
+                        const q = regions[b].rect;
+                        assert.isFalse(p.x < q.x + q.w - 0.5 && q.x < p.x + p.w - 0.5 && p.y < q.y + q.h - 0.5 && q.y < p.y + p.h - 0.5, `${tag} 重疊 ${regions[a].name}/${regions[b].name}`);
+                    }
+                }
+            });
+        }
+    });
+
+    suite.test('原有資訊都在：失敗率、本次預覽、蓄勢、心情、學識點、五維、教官加成', () => {
+        const base = extra(0);
+        const mobile = base.mobile!;
+        const page = open({ ...base, mobile: { ...mobile, courses: mobile.courses.map((c, i) => ({ ...c, failPct: i === 0 ? 12 : i === 2 ? 30 : 0, burst: i === 0 })) } });
+        const c = canvas(812, 375);
+        const words = page.screen(c.width, c.height).items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
+        for (const want of ['失敗率 12%', '30%', '+19', '蓄勢爆發', '良好', '學識點', '22', '武力', '魅力', '121/500', '精力 78/100', '剩餘回合', '31']) {
+            assert.isTrue(words.includes(want), `缺「${want}」：${words.join('|')}`);
+        }
+        assert.isTrue(words.some((t) => t.includes('教官 +22%')), '教官加成');
+        assert.isTrue(words.some((t) => t.includes('第1週') || t.includes('第 1 週')), `季與週：${words.join('|')}`);
     });
 
     suite.test('主鈕是藍釉：白字對比 ≥4.5，字色同大廳主鈕（premium-kit porcelain.main）', () => {
@@ -245,66 +289,38 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         setAcademyMobileToastOn(false);
     });
 
-    suite.test('心情只剩表情臉時：臉上有 ≥44 的點擊區，點了用提示條寫出心情；字寫得下就不放點擊區', () => {
-        // 三字名會把精力條擠窄，心情字收掉只留臉
-        const base = extra(0);
-        const page = open({ ...base, mobile: { ...base.mobile!, studentName: '夏侯淵' } });
-        const c = canvas(812, 375);
-        const u = 1 / c.css;
-        const tight = page.screen(c.width, c.height, { left: NOTCH.left * u, right: NOTCH.right * u, top: 0, bottom: NOTCH.bottom * u });
-        assert.isFalse(tight.items.some((i) => i.k === 'text' && i.text === '良好'), '窄畫布只剩臉');
-        const taps = tight.items.filter((i): i is UxImage => i.k === 'image' && i.action === 'mood');
-        assert.equals(1, taps.length, '臉上要有點擊區');
-        const k = tight.frame.scale * c.css;
-        assert.isTrue(taps[0].w * k >= 44 && taps[0].h * k >= 44, `點擊區 ${taps[0].w * k}×${taps[0].h * k}`);
-        const face = tight.items.find((i) => i.k === 'dot' && i.w === 24 && i.h === 24)!;
-        assert.isTrue(taps[0].x <= face.x && taps[0].x + taps[0].w >= face.x + face.w, '點擊區蓋住臉');
-        for (const b of buttons(tight)) {
-            const t = taps[0];
-            assert.isFalse(t.x < b.x + b.w - 0.5 && b.x < t.x + t.w - 0.5 && t.y < b.y + b.h - 0.5 && b.y < t.y + t.h - 0.5, `點擊區疊到 ${b.name}`);
-        }
-        page.press('mood');
-        assert.equals('良好', page.toasts.join(','));
-        assert.equals('', page.acts.join(','), '看心情不是修業動作');
-
-        const roomy = page.screen(canvas(718, 354).width, canvas(718, 354).height);
-        assert.isTrue(roomy.items.some((i) => i.k === 'text' && i.text === '良好'), '寬畫布寫得下');
-        assert.isFalse(actions(roomy).includes('mood'));
-        // 選單開著時底下點不到
-        page.press('menu');
-        assert.isFalse(actions(page.screen(c.width, c.height, { left: NOTCH.left * u, right: NOTCH.right * u, top: 0, bottom: NOTCH.bottom * u })).includes('mood'));
-        // 正式大廳有接提示條
-        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
-        assert.isTrue(/toast: \(message\) => \{ services\(\)\.event\.emit\('SHOW_TOAST', \{ message,/.test(lobby), 'LobbyScene 沒接 toast');
-    });
-
-    suite.test('上課演出橫拿：人物在左、成果卡與按鈕在右，課名卡下不重疊、不出界；直拿數值不變', () => {
+    suite.test('上課演出橫拿（分鏡格 2）：人物在左、友情彈字與成果卡在右、左下加速右下跳過；直拿單人身高不變', () => {
         each((tag, W, H, inset, css) => {
             for (const mentors of [0, 1, 3]) {
                 const barH = 176;
-                const lay = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH, btnW: 150, btnH: 68, mentors });
+                const lay = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH, btnW: 150, btnH: 68, mentors, headroom: 170 });
                 const u = lay.u;
                 const titleBottom = H / 2 - inset.top - (8 + 72) * u;
                 assert.isTrue(68 * u * css >= 44 && 16 * u * css >= 12, `${tag} 鈕或字太小`);
                 assert.isTrue(lay.barY + (barH / 2) * u <= titleBottom, `${tag} 成果卡蓋到課名卡`);
-                assert.isTrue(lay.groundY + lay.studentH <= titleBottom, `${tag} 學員頭頂進到課名卡`);
+                assert.isTrue(lay.groundY + lay.actors[0].h <= titleBottom, `${tag} 學員頭頂進到課名卡`);
                 assert.isTrue(lay.groundY >= -H / 2 + inset.bottom, `${tag} 腳出界`);
                 assert.isTrue(lay.barX + 185 * u <= W / 2 - inset.right, `${tag} 成果卡出界`);
-                const rightmost = Math.max(lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)) * W - W / 2;
+                const rightmost = Math.max(...lay.actors.map((a) => a.x));
                 assert.isTrue(lay.barX - 185 * u >= rightmost + 30 * u, `${tag} 成果卡蓋到人物`);
                 assert.isTrue(lay.btnY + 34 * u <= lay.barY - (barH / 2) * u, `${tag} 按鈕疊到成果卡`);
-                assert.isTrue(lay.skipX - lay.speedX >= 150 * u && lay.speedX - 75 * u >= 0, `${tag} 兩顆鈕重疊`);
-                assert.isTrue([lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)].every((x) => x < 0.5), `${tag} 人物應在左半`);
+                assert.isTrue(lay.speedX < 0 && lay.skipX > 0 && lay.skipX - lay.speedX >= 150 * u, `${tag} 加速在左下、跳過在右下`);
+                assert.isTrue(lay.skipX + 75 * u <= W / 2 - inset.right, `${tag} 跳過鈕出界`);
+                assert.isTrue(lay.groundY >= lay.btnY + 34 * u, `${tag} 人物踩到按鈕`);
+                assert.isTrue(lay.friend!.x === lay.barX && lay.friend!.y > lay.barY + (barH / 2) * u, `${tag} 友情彈字應在成果卡上方`);
+                // 實際結算細條高 64：彈字要在課名卡之下
+                const thin = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH: 64, btnW: 150, btnH: 68, mentors, headroom: 170 });
+                assert.isTrue(thin.friend!.y < titleBottom, `${tag} 友情彈字進到課名卡`);
+                assert.isTrue(lay.actors.length === mentors + 1 && lay.actors.every((a) => a.x < 0), `${tag} 人物應在左半`);
                 assert.isTrue(lay.speedX - 75 * u >= -W / 2 + inset.left, `${tag} 加速鈕出界`);
             }
         });
-        const tall = lessonStageLayout(1080, 2337, NO_INSET, { barW: (v) => Math.min(v - 20, 370), barH: 144, btnW: 150, btnH: 68, mentors: 2 });
+        const tall = lessonStageLayout(1080, 2337, NO_INSET, { barW: (v) => Math.min(v - 20, 370), barH: 144, btnW: 150, btnH: 68, mentors: 0, headroom: 170 });
         const u = 1080 / 390;
         assert.equals(u, tall.u);
         assert.equals(0, tall.barX);
-        assert.equals(2337 * 0.42, tall.studentH);
+        assert.equals(2337 * 0.42, tall.actors[0].h);
         assert.equals(-540 + 87 * u, tall.speedX);
-        assert.equals(1080 * 0.46, tall.arcR);
     });
 
     return suite;

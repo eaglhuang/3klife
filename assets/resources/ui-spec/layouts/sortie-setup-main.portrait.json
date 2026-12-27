@@ -266,7 +266,7 @@
                   "top": 370
                 },
                 "width": 290,
-                "height": 330,
+                "height": 290,
                 "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
@@ -278,7 +278,7 @@
                       "top": 0
                     },
                     "width": 290,
-                    "height": 330,
+                    "height": 290,
                     "children": []
                   }
                 ]
@@ -289,7 +289,7 @@
                 "id": "strategistName",
                 "widget": {
                   "left": 28,
-                  "top": 704
+                  "top": 664
                 },
                 "width": 290,
                 "height": 56,
@@ -303,13 +303,27 @@
                 "id": "strategistEffect",
                 "widget": {
                   "left": 28,
-                  "top": 762
+                  "top": 722
                 },
                 "width": 290,
                 "height": 48,
                 "text": "",
                 "styleSlot": "sortie.label.meta",
                 "fontSize": 36
+              },
+              {
+                "type": "label",
+                "name": "StrategistSkillHint",
+                "id": "strategistSkillHint",
+                "widget": {
+                  "left": 28,
+                  "top": 772
+                },
+                "width": 290,
+                "height": 44,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 26
               },
               {
                 "type": "label",
@@ -334,7 +348,7 @@
                   "top": 370
                 },
                 "width": 290,
-                "height": 330,
+                "height": 290,
                 "skinSlot": "sortie.button.tertiary",
                 "children": [
                   {
@@ -346,7 +360,7 @@
                       "top": 0
                     },
                     "width": 290,
-                    "height": 330,
+                    "height": 290,
                     "children": []
                   }
                 ]
@@ -357,7 +371,7 @@
                 "id": "deputyName",
                 "widget": {
                   "left": 762,
-                  "top": 704
+                  "top": 664
                 },
                 "width": 290,
                 "height": 56,
@@ -371,13 +385,27 @@
                 "id": "deputyEffect",
                 "widget": {
                   "left": 838,
-                  "top": 762
+                  "top": 722
                 },
                 "width": 214,
                 "height": 48,
                 "text": "",
                 "styleSlot": "sortie.label.meta",
                 "fontSize": 36
+              },
+              {
+                "type": "label",
+                "name": "DeputySkillHint",
+                "id": "deputySkillHint",
+                "widget": {
+                  "left": 762,
+                  "top": 772
+                },
+                "width": 290,
+                "height": 44,
+                "text": "",
+                "styleSlot": "sortie.label.meta",
+                "fontSize": 26
               },
               {
                 "type": "label",

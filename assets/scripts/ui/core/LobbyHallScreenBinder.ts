@@ -12,6 +12,7 @@
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
+import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
@@ -20,7 +21,7 @@ import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
+import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
 import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
@@ -58,7 +59,7 @@ import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
-import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
+import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
 
 /** 底部導覽列比按鈕多出的高度（版面原本 84 對 76） */
 const DOCK_ROW_PAD = 8;
@@ -206,7 +207,6 @@ export class LobbyHallScreenBinder {
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
         this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
-        this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
             // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開，所以歸屬照樣要更新
@@ -236,6 +236,12 @@ export class LobbyHallScreenBinder {
         if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
         const scale = hallBgLandscapeScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
+        this._fitNightTint(size.width, size.height);
+    }
+
+    /** 夜色層沒有版面尺寸，寬螢幕蓋不滿左右：給它整個可視範圍 */
+    private _fitNightTint(width: number, height: number): void {
+        findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')?.getComponent(UITransform)?.setContentSize(width, height);
     }
 
     /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
@@ -278,7 +284,7 @@ export class LobbyHallScreenBinder {
         const design = view.getDesignResolutionSize();
         const scale = cssPerDesignUnit(frame.width, frame.height, design.width, design.height);
         const chrome = resolveHallLandscapeChrome(cfg, scale);
-        setHallStreetChrome(chrome.streetScale, chrome.sideInset);
+        setHallStreetChrome(chrome.streetScale, hallStreetRightInset(cfg, scale, chrome.sideInset));
         setHallHonorGap(cfg.honorWallGap);
         // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
         setHallStreetBottom(resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * design.height));
@@ -317,8 +323,20 @@ export class LobbyHallScreenBinder {
         }
         for (const node of touched) node.getComponent(Widget)?.updateAlignment();
         for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
-        for (const node of touched) node.getComponent(Layout)?.updateLayout();
-        for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
+        for (const node of touched) relayoutIgnoringPlates(node.getComponent(Layout));
+        for (const node of touched) relayoutIgnoringPlates(node.parent?.getComponent(Layout));
+        this._stackNameplate(specs);
+    }
+
+    /** 矮螢幕名牌兩行自己排上下（引擎 Layout 事後重排靠不住，實拍兩行疊在一起） */
+    private _stackNameplate(specs: ReturnType<typeof resolveHallLandscapeText>): void {
+        const rows = ['LobbyHallScreen_div_6', 'LobbyHallScreen_div_7'].map((name) => ({ node: this._findDescendantByName(this._screenRoot, name), height: specs.find((x) => x.name === name)?.height }));
+        const [first, second] = rows;
+        if (!first.node || !second.node || !first.height || !second.height) return;
+        const layout = first.node.parent?.getComponent(Layout);
+        if (layout) layout.enabled = false;
+        first.node.setPosition(first.node.position.x, second.height / 2, 0);
+        second.node.setPosition(second.node.position.x, -first.height / 2, 0);
     }
 
     private _applyLandscapeSides(chrome: Readonly<HallLandscapeChrome>): void {
@@ -354,7 +372,7 @@ export class LobbyHallScreenBinder {
                 label.lineHeight = Math.round(Math.max(label.lineHeight, label.fontSize + 4));
             }
         }
-        dock.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(dock.getComponent(Layout));
         dock.getComponent(Widget)?.updateAlignment();
     }
 
@@ -432,10 +450,11 @@ export class LobbyHallScreenBinder {
         applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
-            if (peekOrientation() === 'portrait' && view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
+            if (view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
                 applyField('LobbyHallScreen_div_6', view.portraitLeadName);
                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
-                this._stackPortraitNameplate();
+                // 橫拿的兩行排法在 _stackNameplate（版面是置中錨點，不能套直屏的左上錨點）
+                if (peekOrientation() === 'portrait') this._stackPortraitNameplate();
             } else {
                 if (view.factionName !== undefined) applyField('LobbyHallScreen_div_6', view.factionName);
                 applyField('LobbyHallScreen_div_7', view.officerSubtitle);
@@ -469,7 +488,8 @@ export class LobbyHallScreenBinder {
         const portrait = peekOrientation() === 'portrait';
         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
-        const circle = portrait ? ensurePortraitAvatarSprite(this._screenRoot) : null;
+        const circle = ensurePortraitAvatarSprite(this._screenRoot);
+        if (circle && !portrait) fitLandscapeAvatar(this._screenRoot);
         if (circle && node) node.active = false;
         const sprite = circle ?? node?.getComponent(Sprite);
         if (!sprite) return;
@@ -487,9 +507,8 @@ export class LobbyHallScreenBinder {
         if (this._leadAvatarId === null) return;
         this._leadAvatarId = null;
         const portrait = peekOrientation() === 'portrait';
-        const sprite = portrait
-            ? ensurePortraitAvatarSprite(this._screenRoot)
-            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+        const sprite = ensurePortraitAvatarSprite(this._screenRoot)
+            ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
         if (sprite) sprite.spriteFrame = null;
         unbindAvatarTalk(sprite?.node);
     }
@@ -641,7 +660,7 @@ export class LobbyHallScreenBinder {
         const node = new Node('HallWeatherFx');
         node.layer = this._screenRoot.layer;
         node.addComponent(UITransform);
-        this._insertAfterSandbox(node);
+        this._insertAfterAnchor(node);
         return node.addComponent(AmbientWeatherLayer);
     }
 
@@ -993,7 +1012,7 @@ export class LobbyHallScreenBinder {
         node.layer = this._screenRoot.layer;
         const rootSize = this._screenRoot.getComponent(UITransform);
         node.addComponent(UITransform).setContentSize(rootSize?.width ?? input.layout.canvas.width, rootSize?.height ?? input.layout.canvas.height);
-        this._insertAfterSandbox(node);
+        this._insertAfterAnchor(node);
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
@@ -1035,10 +1054,10 @@ export class LobbyHallScreenBinder {
         return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
     }
 
-    /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */
-    private _insertAfterSandbox(node: Node): void {
-        const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox-group');
-        const parent = sandbox?.parent ?? this._screenRoot;
+    /** 放在對話泡泡後面（場景元素之上、頂欄之外的面板與底欄之下）；找不到時掛在根節點 */
+    private _insertAfterAnchor(node: Node): void {
+        const anchor = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
+        const parent = anchor?.parent ?? this._screenRoot;
         // 大廳畫面會跨場景保留（換季、戰鬥回來都沿用同一個 host）：舊場景留下的同名人群／粒子層還掛在樹上，
         // 它的點擊回呼綁著已銷毀的 LobbyScene（欄位被引擎清成 null，點小人會拋 reading 'peek'，PROG-2-9994），
         // 還會讓小人疊成好幾份。建新層之前先把同名舊層摘掉。
@@ -1047,9 +1066,9 @@ export class LobbyHallScreenBinder {
             stale.destroy();
         }
         parent.addChild(node);
-        if (sandbox && sandbox.parent) {
-            // 人群、粒子依建立順序排在沙盤之後：後建者在上
-            let index = sandbox.getSiblingIndex() + 1;
+        if (anchor && anchor.parent) {
+            // 人群、粒子依建立順序排在泡泡之後：後建者在上
+            let index = anchor.getSiblingIndex() + 1;
             while (index < parent.children.length - 1 && LAYER_NAMES.includes(parent.children[index].name)) index++;
             node.setSiblingIndex(index);
         }
@@ -1062,7 +1081,7 @@ export class LobbyHallScreenBinder {
         const transform = node.addComponent(UITransform);
         transform.setContentSize(rootSize?.width ?? config.canvas.width, rootSize?.height ?? config.canvas.height);
         // 粒子在人群之上、頂欄與面板之下
-        this._insertAfterSandbox(node);
+        this._insertAfterAnchor(node);
         const layer = node.addComponent(HallSeasonFxLayer);
         layer.configure(config);
         return layer;

@@ -128,8 +128,15 @@ export class TurnFlowManager {
     if (this.bridge.blockIfDefenseUndeployed?.('end_turn')) return;
     // 場上沒有任何存活我方單位：不推進，明確提示請先部署（自動代打時不擋，避免卡住自動流程）
     const units = c.ctrl.state?.units;
-    // 沒派兵上場一律用紅字提醒：手動被擋時、自動代打（不擋回合）時都提示場上沒有我方單位
-    const notDeployedRed = (): void => c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', color: new Color(255, 70, 60, 255), transient: true });
+    // 沒派兵上場：手動被擋時改亮「把兵卡拖到綠色格子」同款常駐提示條（不用紅字）；自動代打時維持一般白字提示
+    const notDeployedRed = (): void => {
+      if (this.bridge.isAutoPlayActive) {
+        c.deployRuntime?.showToast(services().i18n.tr('ui.battle.end_turn.not_deployed_red', '還沒派兵上場！'), 3, { placement: 'center', transient: true });
+        return;
+      }
+      this._needDeployHintShown = true;
+      c.deployRuntime?.setNeedDeployHintVisible?.(true);
+    };
     if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) notDeployedRed();
     if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
       notDeployedRed();
@@ -701,7 +708,12 @@ export class TurnFlowManager {
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onDuelReply(request, reply); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => {
+        if (!this._duelDecisionPending || !this.scene.isValid) return;
+        // 停頓期間玩家關掉代打＝接手：不照代打打下去，改問玩家
+        if (!this.bridge.isAutoPlayActive) { this._showDuelChallengePanel(request); return; }
+        void this._onDuelReply(request, reply);
+      }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 

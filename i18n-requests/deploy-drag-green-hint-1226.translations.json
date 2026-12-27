@@ -1,0 +1,15 @@
+{
+  "task": "deploy-drag-green-hint-1226",
+  "note": "Translator-ready texts for deploy-drag-green-hint-1226.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "battle.deploy.hint.drag_to_green": "把兵卡拖到绿色格子"
+    },
+    "en": {
+      "battle.deploy.hint.drag_to_green": "Drag a unit card onto a green tile"
+    },
+    "ja": {
+      "battle.deploy.hint.drag_to_green": "兵カードを緑色のマスにドラッグ"
+    }
+  }
+}

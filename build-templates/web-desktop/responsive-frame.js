@@ -60,6 +60,9 @@
     function applyFrameInsets(browserWindow, insets) {
         const root = browserWindow.document && browserWindow.document.documentElement;
         if (!root || !root.style || !root.style.setProperty) return;
+        // 左右也要寫：位置（CSS）與引擎寬度必須同一個來源，外頭殘留的舊值會讓畫布右移被切
+        root.style.setProperty('--sai-left', insets.left + 'px');
+        root.style.setProperty('--sai-right', insets.right + 'px');
         root.style.setProperty('--sai-top', insets.top + 'px');
         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
     }

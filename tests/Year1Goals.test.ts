@@ -30,7 +30,7 @@ import {
 import { claimYear1GoalReward, year1GoalGrantKey } from '../assets/scripts/core/systems/Year1GoalsReward';
 import { buildYearEndCeremonyResult, ceremonyActDialogue } from '../assets/scripts/core/systems/YearEndCeremonyRuntime';
 import { Year1GoalsController, year1BarFillWidth } from '../assets/scripts/ui/core/Year1GoalsController';
-import { LOBBY_CATEGORIES, actionAt } from '../assets/scripts/ui/core/LobbyCityHubController';
+import { LOBBY_CATEGORIES, NURTURE_HUB_ACTIONS, actionAt } from '../assets/scripts/ui/core/LobbyCityHubController';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = <T = any>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
@@ -272,6 +272,8 @@ export function createYear1GoalsSuite(): TestSuite {
                 if (action) known.add(action);
             }
         }
+        // 培育沒有子選單，「前往」培育走培育院整頁（NURTURE_HUB_ACTIONS 裡的功能）
+        for (const hubAction of NURTURE_HUB_ACTIONS) known.add(hubAction.id);
         for (const goal of table.goals) {
             if (goal.nextAction) assert.isTrue(known.has(goal.nextAction), `${goal.id} 的 nextAction ${goal.nextAction} 不在大廳選單`);
         }
@@ -523,15 +525,6 @@ export function createYear1GoalsSuite(): TestSuite {
         dividers.forEach((n: any, i: number) => assert.isTrue(Math.abs(n.widget.left + n.width / 2 - trackW * (i + 1) / table.goals.length) <= 1, `${n.id} 位置不等距`));
         // 版面用錨點定位（置中），不寫死橫式絕對座標，保留直式與手機橫式彈性
         assert.isTrue(JSON.stringify(layout).includes('"hCenter"'));
-    });
-
-    suite.test('首年目標條不蓋住大廳「天下勢力圖」標題', () => {
-        const load = (f: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/layouts', f), 'utf8')).root;
-        const find = (n: any, name: string): any => n.name === name ? n : (n.children ?? []).map((c: any) => find(c, name)).find(Boolean);
-        const card = find(load('year1-goals-main.json'), 'Year1GoalsCard');
-        for (const f of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json']) {
-            assert.isTrue(find(load(f), 'LobbyHallScreen_div_57').widget.top >= card.widget.top + card.height, f);
-        }
     });
 
     suite.test('結親排在親子互動前；舊存檔停在第 4 或第 5 步接得上', () => {

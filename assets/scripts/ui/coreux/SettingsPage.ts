@@ -22,6 +22,8 @@ export interface SettingsHost {
     /** 現在真正生效的開關值 */
     toggles: () => SettingsToggles;
     toggle: (key: SettingsToggle) => void;
+    /** 目前語言與換語言（宿主記住後重新載入）；不給就不畫語言切換 */
+    language?: { current: () => string; choose: (code: string) => void };
     restartInfo: () => Promise<SaveRestartInfoResult>;
     /** 執行重新開始或還原，過程訊息用 onStatus 回報；回傳 false 表示失敗、可以再試 */
     runRestart: (kind: SettingsRestartKind, onStatus: (text: string) => void) => Promise<boolean>;
@@ -87,6 +89,14 @@ export class SettingsPage {
         if (action.startsWith('toggle:')) {
             this._host.toggle(action.slice(7) as SettingsToggle);
             this._refresh();
+            return;
+        }
+        if (action.startsWith('lang:')) {
+            const code = action.slice(5);
+            const language = this._host.language;
+            if (!language || code === language.current()) return;
+            this._busy = true; // 等重新載入，不再收點擊
+            language.choose(code);
             return;
         }
         switch (action) {
@@ -172,7 +182,7 @@ export class SettingsPage {
         const step = this._step;
         if (step === 'main') {
             const version = `${t('dev.tool.settings.version')} ${this._host.version}`;
-            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version }, t, insets);
+            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version, locale: this._host.language?.current() }, t, insets);
         }
         if (step === 'backup') {
             return settingsBackupScreen(width, height, { back: this._first === 'backup' ? home : t('ui.settings.back'), canImport: !!this._host.importSave, status: this._status }, t, insets);
