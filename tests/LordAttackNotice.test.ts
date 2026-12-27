@@ -108,5 +108,25 @@ export function createLordAttackNoticeSuite(): TestSuite {
         assert.equals(true, src.includes('this._askLordDefense(() => this._pumpAutoPopups())'));
     });
 
+    suite.test('信箱待辦「去看看」：換季自動跳窗的每一種都有動作，事情辦完就清掉待辦', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const body = (name: string): string => {
+            const start = src.indexOf(`private ${name}(`);
+            assert.isTrue(start >= 0, `找不到 ${name}`);
+            const next = src.indexOf('\n    private ', start + 10);
+            return src.slice(start, next < 0 ? undefined : next);
+        };
+        const runBody = body('_runAutoPopups');
+        const kinds = [...runBody.matchAll(/id: '(\w+)', decision/g)].map((m) => m[1]);
+        assert.isTrue(kinds.length >= 7, '自動跳窗種類清單讀取失敗');
+        const waiting = body('_waitingOpen');
+        const opening = body('_openWaiting');
+        for (const kind of kinds) {
+            assert.isTrue(waiting.includes(`case '${kind}':`), `_waitingOpen 漏接 ${kind}`);
+            assert.isTrue(opening.includes(`case '${kind}':`), `_openWaiting 漏接 ${kind}`);
+        }
+        assert.isTrue(opening.includes('dismissSeasonDigest(noteId)'), '辦完或過期的待辦沒清掉');
+    });
+
     return suite;
 }

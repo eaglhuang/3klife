@@ -9936,13 +9936,22 @@ export class LobbyScene extends Component {
             case 'lineage': return Boolean(session.pendingLineageMilestone);
             case 'childGrowth': return Boolean(this._childGrowthPopup);
             case 'jealousy': return this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null;
+            case 'lordAttack': return this._lordDefenseDue();
+            case 'yearEnd': return this._pendingCeremonyYear > 0;
             default: return false;
         }
     }
 
     private _openWaiting(noteId: string): void {
-        if (!this._waitingOpen(noteId)) return;
+        if (!this._waitingOpen(noteId)) {
+            // 事情已辦完或過期：待辦清掉，不留一則按了沒反應的「去看看」
+            services().session.dismissSeasonDigest(noteId);
+            this._mindPanel?.refresh();
+            return;
+        }
         switch (noteId.split('-')[1]) {
+            case 'lordAttack': this._askLordDefense(() => undefined); break;
+            case 'yearEnd': this._openYearEndCeremony(); break;
             case 'marriage': this._openMarriageProposalPopupIfPending(); break;
             case 'daughter': this._openDaughterRoutePopupIfPending(); break;
             case 'lineage': this._syncLineagePopup(); break;
