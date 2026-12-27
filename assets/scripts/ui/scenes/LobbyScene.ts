@@ -2961,9 +2961,7 @@ export class LobbyScene extends Component {
         this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
-        // 培育院整頁要蓋住大廳：大廳節點先藏起來（重畫或置頂也不會露出底欄與頂欄），關閉時還原
-        const hall = this._lobbyHallHost?.node;
-        if (hall?.active) { hall.active = false; this._nurtureHallHidden = hall; }
+        // 培育院整頁蓋住大廳：由共用的大廳子頁機制（FullscreenPageGate.isLobbySubpageOpen，節點名 NurtureHubPage）藏大廳與還原
         this._nurtureHub = mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
@@ -2992,10 +2990,6 @@ export class LobbyScene extends Component {
     }
 
     private _closeNurtureHub(): void {
-        if (this._nurtureHallHidden) {
-            if (this._nurtureHallHidden.isValid) this._nurtureHallHidden.active = true;
-            this._nurtureHallHidden = null;
-        }
         if (!this._nurtureHub) return;
         this._nurtureHub.destroy();
         this._nurtureHub = null;
@@ -7183,7 +7177,6 @@ export class LobbyScene extends Component {
     /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
     private _nurtureHub: NurtureHubHandle | null = null;
     /** 培育院開著時被藏起來的大廳節點；關閉時還原 */
-    private _nurtureHallHidden: Node | null = null;
     private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
     private _nurtureReturn: (() => void) | null = null;
 
