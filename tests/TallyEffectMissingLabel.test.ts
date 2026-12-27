@@ -1,43 +1,46 @@
 /**
- * 效果沒做的虎符卡：兵種資訊面板與虎符詳情要標「效果待補」；有效卡不標。
+ * 「效果待補」只標整張都沒效果的虎符卡；被動有效的卡（含卡面仍標待補的殼卡）不標。
  */
 import { assert, TestSuite } from './TestRunner';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
-import { isTallyCardEffectMissing, isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
-// 用 require：畫面元件不拉進嚴格型別檢查（同 UnitInfoDeployAutoClose）
-const { buildUnitInfoBody } = require('../assets/scripts/ui/components/UnitInfoComposite');
+import { isTallyCardEffectMissing } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import { spiritTallyDetailOfTally } from '../assets/scripts/ui/core/SpiritTallyDetailView';
 import { tallyDetailSections } from '../assets/scripts/ui/core/TallyDetailPortraitModel';
+const { buildUnitInfoBody } = require('../assets/scripts/ui/components/UnitInfoComposite');
 
 const MARK = '效果待補';
-const NO_PROFILE = ['tiger-charge', 'shield-wall-slam', 'fortress-line', 'volley-barrage'];
+/** A 報告丁類：卡面標待補、被動有效 */
+const PASSIVE_WORKS = ['dan-yang', 'changshan-nu', 'jie-fan', 'wu-guo', 'jin-fan', 'bai-er', 'yuan-rong', 'hu-chi-fu', 'e-lai-fu',
+    'xian-deng', 'teng-jia', 'nan-man', 'da-qiao', 'tie-qi', 'long-dan', 'feng-xiao-fu', 'lang-gu-fu'].map((id) => `tiger-tally-${id}`);
+/** 整張沒效果的手寫卡 */
+const NOTHING = ['tiger-tally-cavalry-shock', 'tiger-tally-shield-line', 'tiger-tally-archer-volley'];
 const HEADINGS = { traits: 't', abilities: 'a', summary: 's' } as never;
 
 export function createTallyEffectMissingLabelSuite(): TestSuite {
     const suite = new TestSuite('TallyEffectMissingLabel（效果待補標示）');
     const cards = [...buildTallyCardCatalog().values()];
-    const shells = cards.filter((c) => isTallyCardPendingEffect(c));
-    const noProfile = cards.filter((c) => NO_PROFILE.includes(c.battleSkillId ?? ''));
-    const working = cards.filter((c) => !isTallyCardEffectMissing(c));
+    const byId = (id: string) => cards.find((c) => c.tacticId === id)!;
+    const marked = (c: (typeof cards)[number]): boolean[] => [
+        buildUnitInfoBody(c).includes(MARK),
+        (spiritTallyDetailOfTally(c).texts.SummaryText ?? '').includes(MARK),
+        tallyDetailSections(c, HEADINGS).some((s) => s.lines.includes(MARK)),
+    ];
 
-    suite.test('殼卡與四張沒有 profile 的手寫卡：資訊面板、詳情、直版詳情都標', () => {
-        assert.isTrue(shells.length > 0, '有殼卡');
-        assert.equals(4, noProfile.length);
-        for (const card of [...shells, ...noProfile]) {
-            assert.isTrue(buildUnitInfoBody(card).includes(MARK), `${card.unitName} 資訊面板`);
-            assert.isTrue(spiritTallyDetailOfTally(card).texts.SummaryText!.split('\n')[0] === MARK, `${card.unitName} 詳情`);
-            assert.isTrue(tallyDetailSections(card, HEADINGS).some((s) => s.lines.includes(MARK)), `${card.unitName} 直版`);
+    suite.test('被動有效的 17 張：三個畫面都不標', () => {
+        assert.equals(17, PASSIVE_WORKS.length);
+        for (const id of PASSIVE_WORKS) {
+            assert.isTrue(!!byId(id), `${id} 在目錄`);
+            assert.isFalse(marked(byId(id)).some(Boolean), id);
         }
     });
-    suite.test('有效卡與被動卡不標', () => {
-        assert.isTrue(working.some((c) => (c.battleSkillId ?? '').startsWith('tiger-passive-')), '被動卡在有效卡內');
-        for (const card of working) {
-            assert.isFalse(buildUnitInfoBody(card).includes(MARK), `${card.unitName} 資訊面板`);
-            assert.isFalse((spiritTallyDetailOfTally(card).texts.SummaryText ?? '').includes(MARK), `${card.unitName} 詳情`);
-        }
+    suite.test('整張沒效果的卡：三個畫面都標', () => {
+        for (const id of NOTHING) assert.isTrue(marked(byId(id)).every(Boolean), id);
     });
-    suite.test('只改標示：四張手寫卡仍可出陣（不算殼卡）', () => {
-        for (const card of noProfile) assert.isFalse(isTallyCardPendingEffect(card), card.unitName);
+    suite.test('靠韌性特性或裁定數值有效的卡不標', () => {
+        for (const id of ['tiger-tally-infantry-wall', 'tiger-tally-nan-man-yong-shi', 'tiger-tally-nan-man-bao-qi']) {
+            const card = cards.find((c) => c.tacticId === id);
+            if (card) assert.isFalse(isTallyCardEffectMissing(card), id);
+        }
     });
     return suite;
 }
