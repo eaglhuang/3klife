@@ -1,22 +1,24 @@
-diff --git a/tests/InvasionFrequency.ts b/tests/InvasionFrequency.ts
+diff --git a/tests/InvasionFrequency.test.ts b/tests/InvasionFrequency.test.ts
 new file mode 100644
-index 0000000000..b2dc0cff54
+index 0000000000..e1d53dc17c
 --- /dev/null
-+++ b/tests/InvasionFrequency.ts
++++ b/tests/InvasionFrequency.test.ts
 @@ -0,0 +1,73 @@
 +/**
-+ * InvasionFrequency — 諸侯來攻頻率量測（總PM 20261228-0010 第 3 項）。只量不改；照 GameSession._tickRivals 的順序呼叫純函式。
-+ * 交情是測試注入：每季結算前把所有勢力交情改成指定值。atWar=false 只看交情；atWar=true 模擬已宣戰（打過征伐後的狀態，現行程式沒有解除的路）。
-+ * 諸侯決策層對玩家的宣戰另見 report：WorldLordSeason 把 playerRelation 固定 0，永遠不宣戰。
++ * InvasionFrequency — 諸侯來攻頻率（總PM 20261228-0010）。走真的 GameSession._tickRivals，規則寫在哪一層都量得到。
++ * 交情是測試注入（每季結算前把所有勢力改成指定值），掠奪與年終守城不在這裡算（等總PM 裁）。
++ * 預設只跑冒煙；INVASION_ASSERT=1 才斷言規則：-20 以下一年最多 2 次、-19～0 最多 1 次、大於 0 不來、第一年不來、不連兩季。
 + */
-+import { advanceRivalSeason, applyEraShift, autoResolveBattle, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
-+import { resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
++import { TestSuite, assert } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 +
-+export const RELATIONS = [-100, -60, -40, -39, -20, -19, -10, 0, 1, 30, 80];
-+const SQUAD = [1, 2, 3].map((i) => ({ name: 'g' + i, str: 70, int: 60, lea: 70 }));
++const ASSERT = process.env.INVASION_ASSERT === '1';
++const SEEDS = ASSERT ? Number(process.env.INVASION_SEEDS || 50) : 1;
++const YEARS = ASSERT ? 10 : 2;
++const RELATIONS = ASSERT ? [-100, -60, -40, -21, -20, -19, -10, 0, 5, 30, 80] : [-60];
 +
-+/** 規則上限：-20 以下一年 2 次、-19～0 一年 1 次、大於 0 不來 */
-+export const yearCap = (rel: number): number => (rel <= -20 ? 2 : rel <= 0 ? 1 : 0);
++const yearCap = (rel: number): number => (rel <= -20 ? 2 : rel <= 0 ? 1 : 0);
 +
 +function seeded(seed: number): () => number {
 +    let a = seed >>> 0;
@@ -28,57 +30,55 @@ index 0000000000..b2dc0cff54
 +    };
 +}
 +
-+export interface FrequencyRow {
-+    rel: number; atWar: boolean; troops: number; perYear: number; maxYear: number; overCapYears: number; years: number;
-+    year1: number; backToBack: number; raids: number;
-+}
++interface Row { maxYear: number; year1: number; backToBack: number; total: number }
 +
-+export function measureInvasions(rel: number, atWar: boolean, troops: number, seeds = 200, years = 10): FrequencyRow {
-+    const row: FrequencyRow = { rel, atWar, troops, perYear: 0, maxYear: 0, overCapYears: 0, years: seeds * years, year1: 0, backToBack: 0, raids: 0 };
-+    let total = 0;
-+    for (let seed = 1; seed <= seeds; seed++) {
-+        const random = seeded(seed * 7919);
-+        let world = createRivalWorld();
++function measure(rel: number, atWar: boolean): Row {
++    const row: Row = { maxYear: 0, year1: 0, backToBack: 0, total: 0 };
++    for (let seed = 1; seed <= SEEDS; seed++) {
++        const session = new GameSession() as any;
++        session.setRandomSource(seeded(seed * 7919));
++        session._rivals = createRivalWorld();
 +        let prev = false;
 +        let inYear = 0;
-+        for (let season = 0; season < years * 4; season++) {
-+            world = { nations: world.nations.map((n) => ({ ...n, relation: rel, atWar })) };
-+            const player = { troops, food: 2000, gold: 0, territories: 1 };
-+            const tick = advanceRivalSeason(world, random, player);
-+            world = tick.world;
-+            for (const e of tick.events) world = autoResolveBattle(world, e.nationId, SQUAD, random).world;
-+            world = applyEraShift(world, season, 1);
-+            const after = resolveRivalPlayerEvents(world, season, { troops, food: 2000 }, random);
-+            world = after.world;
-+            if (after.foodLost > 0 || after.troopsLost > 0) row.raids++;
-+            const n = tick.events.length;
-+            total += n;
++        for (let season = 0; season < YEARS * 4; season++) {
++            session._clock.advanceSeason();
++            const world = session._rivals as RivalWorld;
++            session._rivals = { ...world, nations: world.nations.map((n) => ({ ...n, relation: rel, atWar })) };
++            session._military = { ...session._military, cityTroops: 3000, food: 2000 };
++            const n = (session._tickRivals() as unknown[]).length;
++            row.total += n;
 +            inYear += n;
-+            if (season < 4) row.year1 += n;
++            if (session.gameTime.currentYear === 1) row.year1 += n;
 +            if (n > 0 && prev) row.backToBack++;
++            if (n > 1) row.backToBack++; // 同一季兩家一起來也算連著打
 +            prev = n > 0;
-+            if (season % 4 === 3) {
++            if (session.gameTime.currentSeason === 4 || season === YEARS * 4 - 1) {
 +                row.maxYear = Math.max(row.maxYear, inYear);
-+                if (inYear > yearCap(rel)) row.overCapYears++;
 +                inYear = 0;
 +            }
 +        }
 +    }
-+    row.perYear = Math.round((total / row.years) * 100) / 100;
 +    return row;
 +}
 +
-+export function invasionTable(seeds = 200, years = 10): string {
-+    const out = [`來攻量測 ${seeds} 種子 × ${years} 年（交情注入）`, '交情 交戰中 兵力 | 次/年 最多/年 超上限年% 第一年次/局 連兩季次/局 掠奪次/局'];
-+    for (const troops of [1500, 5400]) for (const atWar of [false, true]) for (const rel of RELATIONS) {
-+        const r = measureInvasions(rel, atWar, troops, seeds, years);
-+        const per = (n: number) => (n / seeds).toFixed(2);
-+        out.push(`${rel} ${atWar ? 'Y' : 'N'} ${troops} | ${r.perYear} ${r.maxYear} ${Math.round((r.overCapYears / r.years) * 100)}% ${per(r.year1)} ${per(r.backToBack)} ${per(r.raids)}`);
++export function createInvasionFrequencySuite(): TestSuite {
++    const suite = new TestSuite('InvasionFrequency（來攻頻率）');
++    for (const atWar of [false, true]) {
++        for (const rel of RELATIONS) {
++            suite.test(`交情 ${rel}${atWar ? '、交戰中' : ''}${ASSERT ? `：一年最多 ${yearCap(rel)} 次` : '（冒煙）'}`, () => {
++                const r = measure(rel, atWar);
++                if (!ASSERT) { assert.isTrue(r.total >= 0); return; }
++                const seen = `單年最多 ${r.maxYear}、第一年 ${r.year1}、連兩季 ${r.backToBack}、共 ${r.total}`;
++                assert.isTrue(r.maxYear <= yearCap(rel), seen);
++                assert.equals(0, r.year1, seen);
++                assert.equals(0, r.backToBack, seen);
++            });
++        }
 +    }
-+    return out.join('\n') + '\n';
++    return suite;
 +}
 diff --git a/tests/TenYearPlay.test.ts b/tests/TenYearPlay.test.ts
-index d5b1f9fb4b..70c54dacf3 100644
+index d5b1f9fb4b..e5f83969fb 100644
 --- a/tests/TenYearPlay.test.ts
 +++ b/tests/TenYearPlay.test.ts
 @@ -1,6 +1,7 @@
@@ -89,22 +89,13 @@ index d5b1f9fb4b..70c54dacf3 100644
   * 預設只跑 1 年冒煙；TEN_YEAR=1 跑十年並印逐年表（TEN_YEARS 可改年數，例如 20 才看得到親生子嗣上陣）。
   * 驅動放在子行程：它會換掉彈窗、亂數、時鐘與 services 單例，不能污染同一行程的其他套件。
   */
-@@ -10,6 +11,7 @@ import { tmpdir } from 'os';
- import { join } from 'path';
- import { assert, TestSuite } from './TestRunner';
- import { yearTable } from './TenYearPlayReport';
-+import { invasionTable } from './InvasionFrequency';
- 
- const FULL = process.env.TEN_YEAR === '1';
- const YEARS = FULL ? Number(process.env.TEN_YEARS || 10) : 1;
-@@ -41,6 +43,11 @@ export function createTenYearPlaySuite(): TestSuite {
+@@ -41,6 +42,10 @@ export function createTenYearPlaySuite(): TestSuite {
          suite.test(`firstYearRework ${fy ? '開' : '關'}：${YEARS} 年走完，每季都能換季`, () => {
              const r = play(fy);
              if (FULL) process.stdout.write(yearTable(r));
 +            if (process.env.TEN_MAP === '1') {
 +                assert.isTrue(r.map?.on === true, '大地圖總開關沒打開');
 +                process.stdout.write(`TEN_MAP 來攻 ${JSON.stringify(r.map.invasions.map((i: any) => `Y${i.y}S${i.s}:${i.kind}:${i.id}`))} 諸侯對玩家宣戰=${r.map.warsOnPlayer}\n`);
-+                process.stdout.write(invasionTable());
 +            }
              assert.equals(null, r.stuck, String(r.stuck));
              assert.equals(YEARS * 4, r.seasons.length);

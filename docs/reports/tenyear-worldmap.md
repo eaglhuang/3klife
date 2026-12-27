@@ -36,3 +36,7 @@
 ## 改動（未 commit）
 - `tests/TenYearPlayDriver.ts`、`tests/TenYearPlay.test.ts`（預設行為不變；頻率只印不斷言）、新增 `tests/InvasionFrequency.ts`。
 - 跑法：`TEN_YEAR=1 TEN_MAP=1`。原始資料在本資料夾 `runs.txt`、`stats.txt`、`rel*_s*.json`。
+
+## 可斷言版（tests/InvasionFrequency.test.ts）
+走真的 GameSession._tickRivals，本機規則寫在哪一層都量得到。預設冒煙；`INVASION_ASSERT=1`（50 種子×10 年）才斷言。掠奪與年終守城不算（等總PM 裁）。現行 1c751e7f6d：22 條裡 14 過、8 紅（−20 以下與交戰中的 −19 超過上限、連兩季）。
+跑法：`INVASION_ASSERT=1` 執行測試套件 InvasionFrequency。
