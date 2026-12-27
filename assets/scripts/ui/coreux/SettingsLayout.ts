@@ -6,6 +6,7 @@
 import type { SaveBrief } from '../../core/services/PlayerSaveService';
 import { savedAtLabel } from '../../core/services/SaveRestartText';
 import type { SettingsT, SettingsTextKey } from './SettingsText';
+import { LOCALE_CHOICES } from '../../core/systems/LocalePref';
 import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export const SETTINGS_BG = 'life/scenes/gov_hall';
@@ -21,6 +22,8 @@ export interface SettingsMainView {
     backup: SaveBrief | null;
     /** 版本那一行；連點時後面接提示 */
     version: string;
+    /** 目前語言；給了才畫語言切換 */
+    locale?: string;
 }
 export interface SettingsBackupView { back: string; canImport: boolean; status: string }
 export interface SettingsConfirmView {
@@ -92,16 +95,20 @@ export function settingsMainScreen(width: number, height: number, v: SettingsMai
             ],
         },
     ];
+    // 直屏矮機多一排語言鈕時收緊框線與間距，列高才夠按
+    const tight = p && !!v.locale && h < 740;
     const pad = p ? 12 : 28;
-    const gap = p ? 8 : 22;
+    const gap = p ? (tight ? 3 : 8) : 22;
     const inX = p ? 10 : 24;
-    const padTop = p ? 6 : 14;
-    const padBottom = p ? 9 : 22;
-    const titleH = p ? 25 : 54;
-    const rowGap = p ? 6 : 14;
+    const padTop = p ? (tight ? 2 : 6) : 14;
+    const padBottom = p ? (tight ? 3 : 9) : 22;
+    const titleH = p ? (tight ? 20 : 25) : 54;
+    const rowGap = p ? (tight ? 3 : 6) : 14;
     const verH = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
     const verY = y + h - (p ? 8 : 16) - verH;
-    const room = verY - (p ? 8 : 20) - top;
+    // 語言切換：橫屏和版本同一排（左），直屏在版本上面另起一排
+    const langY = v.locale && p ? verY - verH - 6 : verY;
+    const room = langY - (p ? 8 : 20) - top;
     const frameH = padTop + titleH + padBottom;
     const count = groups.reduce((n, g) => n + g.rows.length, 0);
     const rowH = p
@@ -117,8 +124,22 @@ export function settingsMainScreen(width: number, height: number, v: SettingsMai
         g.rows.forEach((row, i) => drawRow(f, out, { x: gx + inX, y: gy + padTop + titleH + i * (rowH + rowGap), w: gw - inX * 2, h: rowH }, row, t));
         if (p) gy += gh + gap; else gx += gw + gap;
     }
-    const verW = p ? 320 : 760;
-    out.push({ k: 'button', name: 'Version', action: 'version', style: 'rowDone', label: v.version, size: p ? UX_MIN.portrait.font : UX_MIN.landscape.font, x: x + (w - verW) / 2, y: verY, w: verW, h: verH });
+    const size = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
+    let verW = p ? 320 : 760;
+    let verX = x + (w - verW) / 2;
+    if (v.locale) {
+        const lg = p ? 4 : 8;
+        const lw = p ? (w - pad * 2 - lg * 3) / 4 : 170;
+        LOCALE_CHOICES.forEach(([code, label], i) => {
+            out.push({ k: 'button', name: `Lang_${code}`, action: `lang:${code}`, style: code === v.locale ? 'gold' : 'dark', label, size, x: x + pad + i * (lw + lg), y: langY, w: lw, h: verH });
+        });
+        if (!p) {
+            const left = x + pad + 4 * lw + 3 * lg + 16;
+            verW = Math.min(760, x + w - pad - left);
+            verX = x + w - pad - verW;
+        }
+    }
+    out.push({ k: 'button', name: 'Version', action: 'version', style: 'rowDone', label: v.version, size, x: verX, y: verY, w: verW, h: verH });
     return { frame: f, items: out };
 }
 
