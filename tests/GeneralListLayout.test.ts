@@ -41,20 +41,11 @@ export function createGeneralListLayoutSuite(): TestSuite {
         assert.equals(134, generalListTops(true, true).header);
     });
 
-    suite.test('直屏返回鈕貼右上，且不與標題重疊', () => {
+    suite.test('直屏名冊版面不含 BtnBack（返回鈕由共用元件貼右上）', () => {
         const file = path.resolve(__dirname, '../assets/resources/ui-spec/layouts/general-list-main.portrait.json');
         const spec = JSON.parse(fs.readFileSync(file, 'utf8')) as { root: SpecNode };
-        const back = findNode(spec.root, 'BtnBack');
-        const title = findNode(spec.root, 'Title');
-        assert.isTrue(!!back && !!title);
-        assert.equals(24, back!.widget?.top);
-        assert.equals(24, back!.widget?.right);
-        assert.isTrue(back!.widget?.left === undefined, '返回鈕不再靠左');
-        // 412 css 寬手機、設計寬 1080：44 css 高 ≈ 115 設計單位
-        assert.isTrue((back!.height ?? 0) >= 44 * 1080 / 412, '鈕高 ≥ 44 css');
-        const backLeft = 1080 - (back!.widget?.right ?? 0) - (back!.width ?? 0);
-        const titleRight = (title!.widget?.left ?? 0) + (title!.width ?? 0);
-        assert.isTrue(titleRight <= backLeft, `title right ${titleRight} back left ${backLeft}`);
+        assert.isTrue(!findNode(spec.root, 'BtnBack'), 'BtnBack 應已移除');
+        assert.isTrue(!!findNode(spec.root, 'Title'));
     });
 
     return suite;

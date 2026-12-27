@@ -1,12 +1,13 @@
 // @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
 /**
  * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
- * 左下返回、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
+ * 右上返回（共用返回鈕，UiBackButton）、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
 import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from './UiButton';
+import { mountBackButton, type UiBackButtonHandle } from './UiBackButton';
 import {
     hubAnchorOf, hubArtPlan, hubCurrent, hubHasBadge, hubHitBox, hubJump, hubLength, hubLock, hubPoint, hubRestore, hubSlots,
     type HubAnchor, type HubOrientation, type HubSlot,
@@ -22,7 +23,6 @@ import { mountUiLoading } from './UiStatus';
 import { coverCrop } from './UiTallyLogic';
 
 const T = {
-    back: { key: 'ui.kit.back', zhTW: '返回' },
     quick: { key: 'ui.hub.quick', zhTW: '速往' },
     fold: { key: 'ui.hub.fold', zhTW: '收起' },
     loading: { key: 'ui.hub.loading', zhTW: '場景載入中' },
@@ -31,7 +31,8 @@ const JUMP_SECONDS = 0.35;
 const BUBBLE_SECONDS = 4;
 /** 段與段之間的淡出高度與層數 */
 const FADE_CSS = 40;
-const FADE_STEPS = 8;
+/** 一格約 1 css px：透明度逐級很細，接縫不再有一條條亮紋 */
+const FADE_STEPS = 40;
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
@@ -43,7 +44,7 @@ const SIGN_FONT = 'fonts/notoserif_tc/notoserif_tc';
 const PIP_ON = new Color(70, 160, 190, 255);
 const PIP_OFF = new Color(200, 208, 206, 255);
 const SIGN_SIZE = 22;
-/** 返回、速往方鈕的邊長（css px） */
+/** 速往方鈕的邊長（css px）；返回鈕見 UiBackButton */
 const SQUARE = 56;
 /** 左右各讓出方鈕寬＋邊距 */
 const SIDE_KEEP = SQUARE + 20;
@@ -52,7 +53,8 @@ interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() 
 
 let ownerSeq = 0;
 
-export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onEvent: (event: HubEvent) => void): HubHandle {
+/** backHost：返回鈕掛的節點（預設＝據點自己）；要蓋在上層暗幕之上時由畫面指定 */
+export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onEvent: (event: HubEvent) => void, backHost?: Node): HubHandle {
     const owner = `uikit.hub.${++ownerSeq}`;
     const root = uiNode(parent, 'UiSceneHub');
     root.addComponent(BlockInputEvents);
@@ -68,7 +70,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let current = -1;
     let announced: string | null = null;
     let viewLengthDrawn = 0;
-    let back: SquareButton | null = null;
+    let back: UiBackButtonHandle | null = null;
     let quick: SquareButton | null = null;
     let sheet: { node: Node; close: () => void } | null = null;
     /** 場景圖代號 → 圖；undefined＝載入中，null＝載不到 */
@@ -218,12 +220,11 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
 
         const low = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.gap + SQUARE / 2);
         const edge = px(12);
-        back?.node.destroy();
+        back?.destroy();
         quick?.node.destroy();
-        // 速往開著先只關速往；否則回上一頁
-        back = mountSquare(root, 'hub.back', 'back', T.back, false, () => { if (sheet) sheet.close(); else emit({ type: 'back' }); });
-        back.node.setPosition(-host.width / 2 + insets.left + edge + px(SQUARE) / 2, low, 0);
-        quick = mountSquare(root, 'hub.quick', 'quick', T.quick, view.sections.some(hubHasBadge), openQuick);
+        // 返回固定右上角；速往開著先只關速往，否則回上一頁
+        back = mountBackButton(backHost ?? root, () => { if (sheet) sheet.close(); else emit({ type: 'back' }); });
+        quick = mountSquare(root, 'hub.quick', T.quick, view.sections.some(hubHasBadge), openQuick);
         quick.node.setPosition(host.width / 2 - insets.right - edge - px(SQUARE) / 2, low, 0);
         quick.node.active = view.sections.length > 1;
 
@@ -329,7 +330,7 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     for (const person of section.people ?? []) {
         const at = hubPoint(person.at[side], width, height);
         const tall = Math.max(px(UI_KIT.touch), person.height * height);
-        // 左右兩欄留給浮在上面的「返回／速往」方鈕
+        // 左右兩欄留給浮在上面的方鈕（返回在右上、速往在右下）
         const aside = Math.max(0, width / 2 - px(SIDE_KEEP) - tall * 0.3);
         at.x = Math.max(-aside, Math.min(aside, at.x));
         const spot = uiNode(root, `Person:${person.id}`);
@@ -414,7 +415,7 @@ function buildEntrance(root: Node, section: HubSection, entrance: HubEntrance, w
     }
     const material = uiMaterial(node);
     if (entrance.pips) drawPips(sign, entrance.pips, -h / 2 + px(14));
-    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips'] });
+    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips', 'Ropes'] });
     // 掛牌用兩條細繩吊著（畫在牌子上緣往上）
     const ropes = uiNode(sign, 'Ropes').addComponent(Graphics);
     ropes.strokeColor = ROPE;
@@ -465,8 +466,8 @@ function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
 
 interface SquareButton { node: Node; set(text: UiText): void }
 
-/** 方鈕：上面畫圖示、下面文字（返回是左箭頭，速往是上下箭頭） */
-function mountSquare(root: Node, id: string, icon: 'back' | 'quick', text: UiText, dot: boolean, tap: () => void): SquareButton {
+/** 方鈕：上面畫上下箭頭、下面文字（速往） */
+function mountSquare(root: Node, id: string, text: UiText, dot: boolean, tap: () => void): SquareButton {
     const px = uiPx;
     const size = px(SQUARE);
     // 節點名與共用按鈕同一套，引導紅框找得到
@@ -476,19 +477,11 @@ function mountSquare(root: Node, id: string, icon: 'back' | 'quick', text: UiTex
     const material = uiMaterial(root);
     const art = uiNode(node, 'Icon').addComponent(Graphics);
     art.fillColor = art.strokeColor = new Color(23, 68, 90, 255);
-    if (icon === 'back') {
-        art.lineWidth = px(4);
-        art.moveTo(px(5), px(21));
-        art.lineTo(-px(5), px(12));
-        art.lineTo(px(5), px(3));
-        art.stroke();
-    } else {
-        for (const [from, tip] of [[14, 22], [10, 2]]) {
-            art.moveTo(-px(7), px(from));
-            art.lineTo(0, px(tip));
-            art.lineTo(px(7), px(from));
-            art.fill();
-        }
+    for (const [from, tip] of [[14, 22], [10, 2]]) {
+        art.moveTo(-px(7), px(from));
+        art.lineTo(0, px(tip));
+        art.lineTo(px(7), px(from));
+        art.fill();
     }
     const label = uiLabel(node, 'Text');
     const set = (next: UiText): void => {

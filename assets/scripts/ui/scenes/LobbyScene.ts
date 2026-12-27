@@ -261,7 +261,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
-import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+import type { NurtureHubAction } from '../core/NurtureHubModel';
 import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
@@ -2959,6 +2959,9 @@ export class LobbyScene extends Component {
         this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
+        // 培育院整頁要蓋住大廳：大廳節點先藏起來（重畫或置頂也不會露出底欄與頂欄），關閉時還原
+        const hall = this._lobbyHallHost?.node;
+        if (hall?.active) { hall.active = false; this._nurtureHallHidden = hall; }
         this._nurtureHub = mountNurtureHub(parent, {
             read: () => {
                 const { session } = services();
@@ -2966,7 +2969,8 @@ export class LobbyScene extends Component {
                 const academy = session.academyRecord;
                 const tier = session.officerState.currentTier;
                 return {
-                    unveilCount: countPendingFate(session.roster),
+                    // 與大廳開獎紅點同一來源（待選宿命名單）；舊寫法只數名冊，會漏掉
+                    unveilCount: services().unveiling.getPendingFate().length,
                     academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
                     shrineReady: session.canClaimShrineOffering(Date.now()),
                     lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
@@ -2987,6 +2991,10 @@ export class LobbyScene extends Component {
     }
 
     private _closeNurtureHub(): void {
+        if (this._nurtureHallHidden) {
+            if (this._nurtureHallHidden.isValid) this._nurtureHallHidden.active = true;
+            this._nurtureHallHidden = null;
+        }
         if (!this._nurtureHub) return;
         this._nurtureHub.destroy();
         this._nurtureHub = null;
@@ -7164,6 +7172,8 @@ export class LobbyScene extends Component {
     private _coreUx: LobbyCoreUxWire | null = null;
     /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
     private _nurtureHub: NurtureHubHandle | null = null;
+    /** 培育院開著時被藏起來的大廳節點；關閉時還原 */
+    private _nurtureHallHidden: Node | null = null;
     private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
     private _nurtureReturn: (() => void) | null = null;
 

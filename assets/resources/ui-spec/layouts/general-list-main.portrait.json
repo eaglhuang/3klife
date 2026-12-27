@@ -457,22 +457,6 @@
             ]
           }
         ]
-      },
-      {
-        "type": "button",
-        "name": "BtnBack",
-        "widget": {
-          "top": 24,
-          "right": 24
-        },
-        "width": 204,
-        "height": 122,
-        "zIndex": 40,
-        "skinSlot": "general.button.bg",
-        "styleSlot": "general.label.button",
-        "textKey": "ui.back",
-        "onClick": "onClickBack",
-        "fontSize": 40
       }
     ]
   },
