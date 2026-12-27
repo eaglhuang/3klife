@@ -2842,7 +2842,10 @@ export class BattleUIBridge {
     const sortie = previewSortie ? null : fieldSortie;
     // 主戰場UI規格書 §4.2：結算一律顯示本場擊殺數與回合數（PROG-2-1871）
     const recap = formatPerformance(performance, services().battle.getSnapshot().turn, this._lineTranslate);
-    const details = fieldSortie ? [...formatSortieSummary(fieldSortie, this._lineTranslate), recap] : [recap];
+    // 第一年擋換季的劇情關輸了不扣兵源糧草（GameSession.recordBattle），不列消耗明細
+    const freeRetry = services().session.isFreeRetryStoryLoss(this.ctx.encounterId ?? undefined, result);
+    const details = freeRetry ? [this._lineTranslate('battle.log.season_gate_free_retry', '這一仗輸了不扣任何東西，可以馬上再打'), recap]
+      : fieldSortie ? [...formatSortieSummary(fieldSortie, this._lineTranslate), recap] : [recap];
     // 戰後結算視窗的關卡回收摘要（關卡設計 §I-2，PROG-2-1857）；平手照常入帳
     details.push(...salvageSummaryLines(this.ctx.ctrl?.state.stageSalvage, result !== 'enemy-win'));
     for (const line of details) this.appendLog(line);

@@ -69,6 +69,19 @@ export const FIRST_YEAR_WINTER_RAID_ID = 'first-year-winter-raid';
 /** 四季 1～4 的冬 */
 const WINTER = 4;
 
+/** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關） */
+export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
+
+/**
+ * 這一季要先打贏哪一關才能往下走（新流程存檔、第一年）：秋＝黃巾城郊、冬＝夜襲；不用擋回 null。
+ * 只看通關紀錄，不加存檔欄位；「有沒有人能上陣」由 GameSession.seasonGateStageId 再判。
+ */
+export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): string | null {
+    if (!reworkSave || year !== 1) return null;
+    const id = season === AUTUMN ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
+    return id && !new Set(cleared).has(id) ? id : null;
+}
+
 /** 夜襲還沒打贏：新流程存檔、第一年冬。打贏前不能跨年 */
 export function firstYearWinterRaidDue(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): boolean {
     return reworkSave && year === 1 && season === WINTER && !new Set(cleared).has(FIRST_YEAR_WINTER_RAID_ID);
