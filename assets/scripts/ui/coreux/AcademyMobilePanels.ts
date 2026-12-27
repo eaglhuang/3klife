@@ -180,7 +180,7 @@ function handScreen(
             bright: 1, fit: 'hero', miss: { k: 'text', text: s.name, size: HAND_FONT, color: 'ink', tint: SKIN.ink, bold: true, align: 'center', valign: 'middle', ...r }, ...r,
         });
         out.push({ k: 'box', style: 'paper', paint: CHIP, x: r.x + 6, y: r.y + r.h - 32, w: r.w - 12, h: 28 });
-        out.push({ k: 'text', text: sessionClip(s.name, 16, r.w - 24), size: 16, color: 'ink', tint: SKIN.ink, bold: true, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + r.h - 32, w: r.w - 12, h: 28 });
+        out.push({ k: 'text', text: sessionClip(s.name, 18, r.w - 24), size: 18, color: 'ink', tint: SKIN.ink, bold: true, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + r.h - 32, w: r.w - 12, h: 28 });
     }
 
     cards.forEach((card, i) => {
@@ -200,8 +200,8 @@ function handScreen(
         regions.push({ name: `MobileCard${i}`, rect: r });
         const tint = card.enabled ? SKIN.ink : SKIN.offText;
         out.push({ k: 'text', text: name ?? '', size: HAND_FONT, color: 'ink', tint, bold: true, wrap: true, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 4, w: r.w - 12, h: 46 });
-        out.push({ k: 'text', text: rest.join(' '), size: 16, color: 'ink', tint: card.enabled ? SKIN.goldDeep : SKIN.offText, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 52, w: r.w - 12, h: 20 });
-        out.push({ k: 'text', text: kindLine, size: 16, color: 'ink', tint: kind && card.enabled ? kind.color : tint, bold: picked, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 72, w: r.w - 12, h: 20 });
+        out.push({ k: 'text', text: rest.join(' '), size: HAND_FONT, color: 'ink', tint: card.enabled ? SKIN.goldDeep : SKIN.offText, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 52, w: r.w - 12, h: 20 });
+        out.push({ k: 'text', text: kindLine, size: HAND_FONT, color: 'ink', tint: kind && card.enabled ? kind.color : tint, bold: picked, align: 'center', valign: 'middle', x: r.x + 6, y: r.y + 72, w: r.w - 12, h: 20 });
         if (picked) out.push({ k: 'box', style: 'paper', paint: flat('#c8922a'), x: r.x + r.w * 0.2, y: r.y + r.h - 7, w: r.w * 0.6, h: 4 });
     });
     return { frame: f, items: out, fx: [], regions };
