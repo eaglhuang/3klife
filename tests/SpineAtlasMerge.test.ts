@@ -3,7 +3,7 @@
  * 重點：region 的 bounds 要依所在頁平移、其他屬性原樣保留、不支援的格式回傳 null（呼叫端退回原資料）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { isSpineAtlasMergeEnabled, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
+import { acquireMergedSkeleton, isSpineAtlasMergeEnabled, mergedSkeletonCount, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
 
 const ATLAS = [
   'a.png', 'size: 512,512', 'filter: Linear,Linear', 'pma: false',
@@ -43,6 +43,29 @@ export function createSpineAtlasMergeSuite(): TestSuite {
     assert.isTrue(mergeAtlasText(ATLAS, PAGES, 512) === null, '合併後超過單邊上限');
     assert.isTrue(mergeAtlasText(ATLAS, [{ name: 'x.png', width: 512, height: 512 }, { name: 'y.png', width: 512, height: 512 }]) === null, '頁名對不上');
     assert.isTrue(mergeAtlasText(ATLAS, [PAGES[0]]) === null, '單頁不合併');
+  });
+
+  suite.test('來源圖被釋放（src 清空、未 complete）時不合併：回傳原資料、不建新貼圖', () => {
+    class FakeImageElement { complete = false; naturalWidth = 0; }
+    const g = globalThis as unknown as { HTMLImageElement?: unknown };
+    const prev = g.HTMLImageElement;
+    g.HTMLImageElement = FakeImageElement;
+    setSpineAtlasMergeEnabled(true);
+    try {
+      const page = (w: number, h: number) => ({ width: w, height: h, image: { isValid: true, data: new FakeImageElement() } });
+      const source = {
+        name: 'fake-cavalry', skeletonJson: {}, atlasText: ATLAS, scale: 1, _uuid: 'fake-cavalry-uuid',
+        textureNames: ['a.png', 'b.png', 'c.png'],
+        textures: [page(512, 512), page(512, 512), page(256, 512)],
+      } as unknown as Parameters<typeof acquireMergedSkeleton>[0];
+      const before = mergedSkeletonCount();
+      const got = acquireMergedSkeleton(source);
+      assert.isTrue(got === source, '讀不到像素就回原資料');
+      assert.equals(before, mergedSkeletonCount(), '不該建立合併版');
+    } finally {
+      g.HTMLImageElement = prev;
+      setSpineAtlasMergeEnabled(null);
+    }
   });
 
   suite.test('開關：手動設定優先，null 回到預設（測試環境非瀏覽器＝關）', () => {
