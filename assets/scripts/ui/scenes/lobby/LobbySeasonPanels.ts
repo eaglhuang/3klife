@@ -3,7 +3,8 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { assetManager, AudioClip, Label, Node, tween } from 'cc';
+import { assetManager, AudioClip, Label, Node, Tween, tween, Vec3 } from 'cc';
+import { findUcufNode } from '../../core/UcufNodeLookup';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
@@ -157,10 +158,35 @@ export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
     if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
 }
 
-/** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
+/** 直拿、橫拿的推進鈕位置不同：不寫方位，讓那顆鈕亮幾秒 */
+const SEASON_HINT_SEC = 4;
+const SEASON_PULSE_HALF_SEC = 0.4;
+const seasonHintTimer = {};
+let pulsing: Node | null = null;
+
+/** 按鈕本身放大縮小：它帶橫向 Layout，多掛一層光暈子節點會把字擠開 */
+function pointAtAdvanceButton(ctx: LobbySeasonPanelsContext): void {
+    const stop = (): void => {
+        Tween.stopAllByTarget(seasonHintTimer);
+        if (!pulsing?.isValid) return;
+        Tween.stopAllByTarget(pulsing);
+        pulsing.setScale(1, 1, 1);
+    };
+    stop();
+    pulsing = findUcufNode(ctx.node, 'lobby-hall-screen.back') as Node | null;
+    if (!pulsing) return;
+    const grow = tween<Node>().to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1.1, 1.1, 1) }).to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1, 1, 1) });
+    tween(pulsing).repeatForever(grow).start();
+    tween(seasonHintTimer).delay(SEASON_HINT_SEC).call(stop).start();
+}
+
+/** 小卡項目點擊：推進一季只指出按鈕（不替玩家代按）；其餘跳到對應大廳功能 */
 export function onTodayThreeItem(ctx: LobbySeasonPanelsContext, target: string): void {
     if (target === 'season') {
-        ctx.showToast(ctx.panelT('todayThree.hint.season'));
+        const key = 'todayThree.hint.season_here';
+        const text = ctx.panelT(key);
+        ctx.showToast(text === key ? '點亮起來的「推進一季」就能到下一季。' : text);
+        pointAtAdvanceButton(ctx);
         return;
     }
     const action = target as LobbyActionId;

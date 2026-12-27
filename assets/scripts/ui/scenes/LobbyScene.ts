@@ -40,7 +40,7 @@ import { dressOnboardingCard, moveOnboardingCardClear } from '../core/Onboarding
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
 import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
-import { ONBOARDING_SEGMENTS } from '../../core/systems/OnboardingTutorial';
+import { onboardingCardStep } from '../core/OnboardingFlowController';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
@@ -99,6 +99,7 @@ import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { watchSkyDay } from '../life/SkyDayWatch';
 import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
+import { fullBleedSide } from '../core/FullBleedInsets';
 import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
 import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
 import { FriendshipService } from '../../core/services/FriendshipService';
@@ -4502,8 +4503,8 @@ export class LobbyScene extends Component {
     private _focusTutorialTarget(): void {
         const host = this._openingPanels?.onboardingHost;
         if (!host?.node.isValid || !host.node.active) return;
-        // 教學只出一張卡（最後一段的文字），框也指最後一段的入口
-        const actionId = onboardingActionIdAt(ONBOARDING_SEGMENTS.length - 1);
+        // 教學只出一張卡，框指同一段的入口（一般模式＝出征）
+        const actionId = onboardingActionIdAt(onboardingCardStep(services().session.isReworkSave()));
         const hall = this._lobbyHallHost?.node ?? null;
         const targets = actionId ? resolveTutorialTargets(actionId, {
             hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
@@ -6684,7 +6685,7 @@ export class LobbyScene extends Component {
         };
         const dock = (id: LobbyHallDockId): void => {
             this._stopNurtureReturn();
-            if (id === 'sortie') void this._sortieHint?.complete();
+            if (id === 'sortie') this._completeSortieHintOnTap();
             this._lobbyHall?.hideBubble();
             // 底欄第三格是「任務」（內政收進 ☰），直橫同一套：直接開任務榜，不展開城池子選單
             if (id === 'domestic') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
@@ -7009,13 +7010,25 @@ export class LobbyScene extends Component {
     }
 
     /** 教學結束後出征鈕脈動＋史小境一句提示；脈動節點掛在大廳底欄出征鈕下，重用不重建（PROG-2-10067） */
+    /** 第一年新流程：目前這一關沒有人能出戰 */
+    private _reworkSortieBarredNow(): boolean {
+        return services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null;
+    }
+
+    /** 點底欄「出征」：打得了才算看過提示，否則秋季黃巾關出現時還要提示 */
+    private _completeSortieHintOnTap(): void {
+        if (!this._reworkSortieBarredNow()) void this._sortieHint?.complete();
+    }
+
     private _createSortieHint(hallRoot: Node): SortieHintController {
         const pulse = new SortieHintPulseView(() => findUcufNode(hallRoot, 'lobby-hall-screen.dock-sortie') as Node | null);
         return new SortieHintController({
             onboarding: () => services().session.onboarding,
             clearedStageCount: () => services().session.clearedStageIds.length,
             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
-            hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0,
+            // 新流程按出征會被擋的季節也不提示
+            hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0
+                && !this._reworkSortieBarredNow(),
             setPulse: on => pulse.setPulse(on),
             say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
             markDone: async () => {
@@ -10595,7 +10608,7 @@ export class LobbyScene extends Component {
                 panel.getComponent(Button)!.destroy();
                 const widget = panel.getComponent(Widget)!;
                 widget.isAlignLeft = true;
-                widget.left = 24;
+                widget.left = 24 + fullBleedSide();
                 widget.top = 90;
                 const body = panel.getChildByName('Label')!;
                 body.name = 'MercenaryPoolText';
@@ -10639,7 +10652,7 @@ export class LobbyScene extends Component {
         widget.isAlignLeft = false;
         widget.isAlignRight = true;
         widget.isAlignTop = true;
-        widget.right = 24;
+        widget.right = 24 + fullBleedSide();
         widget.top = 24;
         widget.alignMode = Widget.AlignMode.ALWAYS;
         const background = node.getComponent(SolidBackground) ?? node.addComponent(SolidBackground);
@@ -12580,13 +12593,20 @@ export class LobbyScene extends Component {
         services().scene.switchScene(SceneName.Battle, params);
     }
 
+    /** 新流程存檔這一關沒有人能出戰：回帶隊者 id；能打或其他存檔回 null */
+    private _reworkBarredLead(encounter: EncounterConfig | undefined): string | null {
+        const session = services().session;
+        session.setStoryStage(encounter);
+        if (!session.isReworkSave()) return null;
+        const leadId = session.resolveLeadGeneralId(encounter?.playerGeneralId ?? '');
+        return session.isReworkSortieBarred(leadId) ? leadId : null;
+    }
+
     /** 第一年新流程：這一關沒有人能出戰就不開打，提示原因並回 true；其他存檔一律 false */
     private _blockReworkSortie(encounter: EncounterConfig | undefined): boolean {
         const session = services().session;
-        session.setStoryStage(encounter);
-        if (!session.isReworkSave()) return false;
-        const leadId = session.resolveLeadGeneralId(encounter?.playerGeneralId ?? '');
-        if (!session.isReworkSortieBarred(leadId)) return false;
+        const leadId = this._reworkBarredLead(encounter);
+        if (leadId === null) return false;
         const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
             ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
             : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');

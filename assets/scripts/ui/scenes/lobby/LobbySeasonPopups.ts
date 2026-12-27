@@ -20,7 +20,7 @@ import { canShowSeasonChronicle, SeasonChroniclePopupController } from '../../co
 import { chronicleCardHeightFor } from '../../core/SeasonChronicleLayout';
 import { peekOrientation } from '../../core/OrientationManager';
 import { SeasonPassController } from '../../core/SeasonPassController';
-import { digestText, SEASON_DIGEST_TEXTS } from '../../components/mind/SeasonDigestView';
+import { digestText, SEASON_DIGEST_TOASTS } from '../../components/mind/SeasonDigestView';
 import type { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
@@ -183,7 +183,7 @@ export function fileSeasonDigest(ctx: LobbySeasonPopupsContext, missionReport: {
     if (session.fileSeasonDigest(notes) === 0) return;
     void session.save().catch(() => undefined);
     ctx.mindPanel?.refresh();
-    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), SEASON_DIGEST_TEXTS.toast), duration: 4 });
+    services().event.emit('SHOW_TOAST', { message: digestText((key, ...args) => services().i18n.t(key, ...args), (missionReport?.settled ? SEASON_DIGEST_TOASTS.withMission : SEASON_DIGEST_TOASTS.report)), duration: 4 });
 }
 
 /** 季度通行證面板（ECO-13 Mock，PROG-2-2197） */
