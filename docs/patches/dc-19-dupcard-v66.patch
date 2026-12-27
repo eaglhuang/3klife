@@ -1,0 +1,383 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 47209eb80..7f72781da 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -40,6 +40,7 @@ import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier }
+ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
++import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+@@ -1179,6 +1180,15 @@ function withVitalityRestored<R extends ReturnType<typeof settleBattle>>(settlem
+     };
+ }
+ 
++/** 抽卡重複卡的預設入帳（見 GameSession.reserveDuplicateCards） */
++export interface DuplicateReservation {
++    /** 入帳前的升星進度與轉數（彈窗與提示照原樣顯示） */
++    /** 不在這筆裡回 undefined */
++    progressOf(id: string): { stars: number; cards: number; need: number } | null | undefined;
++    rebirthCountOf(id: string): number | undefined;
++    revert(): void;
++}
++
+ /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
+ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
+ 
+@@ -9465,6 +9475,72 @@ export class GameSession implements AcademyRecordPort {
+         return templateCardStarUpProgress(target.bloodlineUltimate?.stageCap ?? 1, target.starUpCards ?? 0);
+     }
+ 
++    /**
++     * 抽到已持有的武將：扣款那一筆就先入帳預設結果（能升星的記一張同名卡、滿星的復生，同第一年規則），
++     * 玩家還沒選就關頁也不會什麼都沒有。選好後先 revert 再照選擇做，兩邊不會都拿到。
++     */
++    public reserveDuplicateCards(owned: readonly GeneralConfig[]): DuplicateReservation {
++        const progress = new Map<string, { stars: number; cards: number; need: number } | null>();
++        const rebirthCounts = new Map<string, number>();
++        for (const general of owned) {
++            progress.set(general.id, this.starUpProgress(general.id));
++            rebirthCounts.set(general.id, this._roster.getAll().find((g) => g.id === general.id)?.rebirthCount ?? 1);
++        }
++        // 庫存已滿門檻但還沒結算的，先換算成星級再決定這張放不放得下
++        const settled = (id: string) => {
++            const now = progress.get(id) ?? null;
++            if (!now) return null;
++            let { stars, cards } = now;
++            for (let p = templateCardStarUpProgress(stars, cards); p && cards >= p.need; p = templateCardStarUpProgress(stars, cards)) {
++                stars += 1;
++                cards -= p.need;
++            }
++            return templateCardStarUpProgress(stars, cards);
++        };
++        const undos: Array<() => void> = [];
++        const routes = autoDuplicateRoutes(owned, settled);
++        owned.forEach((general, index) => {
++            if (routes[index].route === 'starUp') {
++                this._shiftStarUpCards(general.id, 1);
++                undos.push(() => this._shiftStarUpCards(general.id, -1));
++                return;
++            }
++            const before = this._roster.getAll().find((g) => g.id === general.id);
++            const bondBefore = this._bondPoints;
++            this.enrollGenerals([general], { rebirthOnDuplicate: true, fromGacha: true });
++            const bondGained = this._bondPoints - bondBefore;
++            undos.push(() => {
++                // 只還原復生動到的欄位，中間別處改過的其他欄位留著
++                if (before) this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === before.id
++                    ? { ...g, rebirthCount: before.rebirthCount, ultimateSlots: before.ultimateSlots, tacticSlots: before.tacticSlots, tacticExp: before.tacticExp } : g)));
++                this._bondPoints = clampBondPoints(this._bondPoints - bondGained);
++            });
++        });
++        return {
++            progressOf: (id) => progress.get(id),
++            rebirthCountOf: (id) => rebirthCounts.get(id),
++            revert: () => { for (const undo of undos.splice(0).reverse()) undo(); },
++        };
++    }
++
++    private _shiftStarUpCards(generalId: string, delta: number): void {
++        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? { ...g, starUpCards: Math.max(0, (g.starUpCards ?? 0) + delta) } : g)));
++    }
++
++    /** 讀檔：上次沒選完就關掉的同名卡，集滿的直接升星 */
++    private _settleStarUpStock(): void {
++        const roster = this._roster.getAll();
++        const next = roster.map((general) => {
++            let current = general;
++            for (;;) {
++                const p = templateCardStarUpProgress(current.bloodlineUltimate?.stageCap ?? 1, current.starUpCards ?? 0);
++                if (!p || p.cards < p.need) return current;
++                current = { ...raiseBloodlineUltimateCap(current, p.stars + 1), starUpCards: p.cards - p.need };
++            }
++        });
++        if (next.some((g, i) => g !== roster[i])) this._roster.replaceAll(next);
++    }
++
+     /** 投入一張同名卡升星（PROG-2-2194）；集滿就提高星級並廣播上限提升。無法升星回 null。 */
+     public async addStarUpCard(generalId: string): Promise<{ stars: number; cards: number; raised: boolean } | null> {
+         const progress = this.starUpProgress(generalId);
+@@ -12804,6 +12880,7 @@ export class GameSession implements AcademyRecordPort {
+             }
+             this._streetEnergyRuntime = {};
+             await this.applySnapshot(snapshot);
++            this._settleStarUpStock();
+             if (save.lastLoadRecoveredFromBackup()) {
+                 this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+             }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 8ff5c3f2d..05212e9c2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,5 @@
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
++import type { DuplicateReservation } from '../../core/managers/GameSession';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { coalesceSave } from '../../core/systems/CoalesceSave';
+ import { watchBattleSettlement } from '../components/BattleStuckNotice';
+@@ -1082,17 +1083,42 @@ export class LobbyScene extends Component {
+     /** 升星頁是從招募結果頁點開的：關掉要回結果頁，不回大廳 */
+     private _starUpFromGacha = false;
+ 
++    private _gachaDuplicateReservation: DuplicateReservation | null = null;
++    private _deferredInfusionShows: Array<() => Promise<void>> | null = null;
++    private _pendingDuplicateReservations: Array<{ count: number; reservation: DuplicateReservation }> = [];
++
++    /** 一次抽卡可能拆兩份扣款（券＋靈玉）：取屬於這次結果的那幾筆；更早沒結果的維持預設入帳 */
++    private _takeDuplicateReservation(duplicateCount: number): DuplicateReservation | null {
++        const parts: DuplicateReservation[] = [];
++        const pending = this._pendingDuplicateReservations.splice(0);
++        for (let left = duplicateCount; left > 0 && pending.length > 0; ) {
++            const last = pending.pop()!;
++            parts.unshift(last.reservation);
++            left -= last.count;
++        }
++        if (parts.length === 0) return null;
++        return {
++            progressOf: (id) => parts.map((p) => p.progressOf(id)).find((v) => v !== undefined) ?? null,
++            rebirthCountOf: (id) => parts.map((p) => p.rebirthCountOf(id)).find((v) => v !== undefined),
++            revert: () => { for (const part of [...parts].reverse()) part.revert(); },
++        };
++    }
++
+     private _enrollGachaGenerals(generals: GeneralConfig[]): AddGeneralsResult {
+         const ownedIds = services().session.duplicatePopupOwnedIds();
+         const { owned, rest } = splitOwnedDuplicates(generals, ownedIds);
+         this._gachaOwnedDuplicates = owned;
+-        return services().session.enrollGenerals(rest, { rebirthOnDuplicate: true, fromGacha: true });
++        const result = services().session.enrollGenerals(rest, { rebirthOnDuplicate: true, fromGacha: true });
++        this._gachaDuplicateReservation = owned.length > 0 ? services().session.reserveDuplicateCards(owned) : null;
++        return result;
+     }
+ 
+     /** DUP-05: ask rebirth / infusion for owned duplicates, then merge rebirths into the enroll result. */
+     private async _routeGachaOwnedDuplicates(shown: Promise<void>): Promise<void> {
+         const owned = this._gachaOwnedDuplicates;
+         this._gachaOwnedDuplicates = [];
++        const reservation = this._gachaDuplicateReservation;
++        this._gachaDuplicateReservation = null;
+         if (owned.length === 0) return;
+         const cards = new Map<string, SpiritCard | null>();
+         for (const general of owned) {
+@@ -1100,18 +1126,26 @@ export class LobbyScene extends Component {
+         }
+         // 第一年不問：能升星就升星，滿星走復生，最後一行字告知；第二年起才開三選一
+         const session = services().session;
+-        const auto = starUpAutoOpens(session.currentYear) ? null : autoDuplicateRoutes(owned, (id) => session.starUpProgress(id));
+-        const starsBefore = new Map(owned.map((general) => [general.id, session.starUpProgress(general.id)?.stars ?? null]));
++        const progressBefore = (id: string) => reservation ? reservation.progressOf(id) ?? null : session.starUpProgress(id);
++        const auto = starUpAutoOpens(session.currentYear) ? null : autoDuplicateRoutes(owned, progressBefore);
++        const starsBefore = new Map(owned.map((general) => [general.id, progressBefore(general.id)?.stars ?? null]));
+         if (!auto) await shown; // 三選一等結果頁出來才開
+         const choices = auto ?? await this.askDuplicatePullRoutes(owned.map((general) => ({
+             id: general.id,
+             name: general.name,
+             infusionAvailable: cards.get(general.id) !== null,
+-            starUp: services().session.starUpProgress(general.id),
++            starUp: progressBefore(general.id),
+             ...(general.title ? { title: general.title } : {}),
+             rarity: general.rarityTier === 'legendary' || general.rarityTier === 'mythic' ? 'SSR' : general.rarityTier === 'epic' ? 'SR' : 'R',
+-            rebirthCount: services().session.roster.find((owned) => owned.id === general.id)?.rebirthCount ?? 1,
++            rebirthCount: reservation?.rebirthCountOf(general.id) ?? services().session.roster.find((owned) => owned.id === general.id)?.rebirthCount ?? 1,
+         })));
++        // 收回預設、照選擇入帳寫在同一筆
++        const release = session.holdActionSaves();
++        const infusions: Array<() => Promise<void>> = [];
++        this._deferredInfusionShows = infusions;
++        let batch: StarUpBatchSummary | null = null;
++        try {
++        reservation?.revert();
+         const rebirth = await services().session.addGenerals(rebirthTargetsOf(owned, choices), { rebirthOnDuplicate: true, fromGacha: true });
+         const base = this._gachaEnrollResult ?? { added: [], duplicates: [], rebirths: [], bondPointsGained: 0 };
+         this._gachaEnrollResult = {
+@@ -1129,9 +1163,8 @@ export class LobbyScene extends Component {
+                 else if (result) this._showToast(services().i18n.tr('ui.lobby.toast.duplicate_card', '{0} 同名卡 +1', general.name));
+             }
+         } finally {
+-            const collected = this._starUpBatchBuffer;
++            batch = summarizeStarUpBatch(this._starUpBatchBuffer ?? []);
+             this._starUpBatchBuffer = null;
+-            await this._presentStarUpBatch(summarizeStarUpBatch(collected ?? []));
+         }
+         if (auto) {
+             this._gachaFlowCoordinator?.setResultNotice(autoDuplicateNotice(auto, (id) => owned.find((general) => general.id === id)?.name ?? id,
+@@ -1141,6 +1174,12 @@ export class LobbyScene extends Component {
+             const card = cards.get(general.id);
+             if (card) await this.openBloodlineInfusionResult(card, DUPLICATE_INFUSION_VALUE, general.id);
+         }
++        } finally {
++            this._deferredInfusionShows = null;
++            await release();
++            await this._presentStarUpBatch(batch);
++        }
++        for (const show of infusions) await show();
+     }
+ 
+     /** Spirit card equipped in the general's destiny slot (provisional: record Bound_General_UID is the card uid). */
+@@ -11728,7 +11767,10 @@ export class LobbyScene extends Component {
+     public async openBloodlineInfusionResult(card: SpiritCard, duplicateCardValue: number, generalId?: string): Promise<boolean> {
+         const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId, (key, zhTW) => services().i18n.tr(key, zhTW));
+         if (!texts) return false;
+-        await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
++        const show = () => this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
++        // 重複卡分流壓著存檔時，先灌注、放行後才開結果頁
++        if (this._deferredInfusionShows) this._deferredInfusionShows.push(show);
++        else await show();
+         return true;
+     }
+ 
+@@ -12495,6 +12537,7 @@ export class LobbyScene extends Component {
+                     resolveSupportCard: (id) => findSupportCard(loader.supportCardsConfig(), id),
+                     holdActionSaves: () => loader.session.holdActionSaves(),
+                     afterPull: (info) => {
++                        if (info.duplicates.length > 0) this._pendingDuplicateReservations.push({ count: info.duplicates.length, reservation: loader.session.reserveDuplicateCards(info.duplicates) });
+                         this._localGachaService.recordExternalPull(info.poolId, info.currency as 'gems' | 'bronze', info.cost, info.results);
+                         loader.session.queueGachaMentorDraw({ drawn: info.results.map((r) => r.general), time: { ...loader.session.gameTime }, poolId: info.poolId });
+                         this._saveGachaState();
+@@ -12584,6 +12627,7 @@ export class LobbyScene extends Component {
+      */
+     private _onGachaRewardPulled(outcome: RewardGachaPullOutcome): void {
+         this._gachaOwnedDuplicates = outcome.duplicates;
++        this._gachaDuplicateReservation = this._takeDuplicateReservation(outcome.duplicates.length);
+         this._gachaEnrollResult = { added: outcome.added, duplicates: [], rebirths: [], bondPointsGained: 0 };
+     }
+ 
+diff --git a/tests/DuplicateReserve.test.ts b/tests/DuplicateReserve.test.ts
+new file mode 100644
+index 000000000..58d29e990
+--- /dev/null
++++ b/tests/DuplicateReserve.test.ts
+@@ -0,0 +1,131 @@
++/** 重複卡預設入帳：選了照選擇（和原本一樣）、沒選就關頁也拿得到、不會兩邊都拿。 */
++import * as fs from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { openGame, tick, readData, withFreshSingletons, CostCtx } from './CostCrashRig';
++
++const req = (p: string): any => require(`../assets/scripts/${p}`);
++const services = () => req('core/managers/ServiceLoader').services();
++const settle = async () => { for (let i = 0; i < 20; i++) await tick(); };
++type Choose = 'mix' | 'default' | 'close';
++
++async function lobby(c: CostCtx): Promise<any> {
++    const l = services();
++    l.session = c.session;
++    l.createSaveStorageAdapter = () => c.adapter;
++    l.bindSaveStorage();
++    await c.session.load();
++    l.resource.loadJson = async (p: string) => JSON.parse(fs.readFileSync(`assets/resources/${p}.json`, 'utf8'));
++    const { LobbyScene } = req('ui/scenes/LobbyScene');
++    const scene: any = new LobbyScene();
++    const { GachaWalletPort } = req('core/api/localserver/GachaWalletPort');
++    l.bindWalletAuthority(new GachaWalletPort(scene._localGachaService));
++    return scene;
++}
++
++/** 畫面掛載改成只收按鈕處理器 */
++function fullRoster(): any[] {
++    const all = readData('generals');
++    // 三分之一滿五星、三分之一差一張升星
++    return (Array.isArray(all) ? all : all.generals).map((g: any, i: number) => ({
++        ...g,
++        ...(i % 3 === 0 ? { bloodlineUltimate: { ...(g.bloodlineUltimate ?? {}), stageCap: 5 } } : {}),
++        ...(i % 3 === 1 ? { bloodlineUltimate: { ...(g.bloodlineUltimate ?? {}), stageCap: 3 }, starUpCards: 1 } : {}),
++    }));
++}
++
++/** 名冊、結義點、保底與錢包的摘要（戰法是抽到時亂數配的，不比） */
++export function stateOf(c: CostCtx): string {
++    return JSON.stringify({
++        cards: c.session.roster.filter((g: any) => (g.starUpCards ?? 0) > 0 || (g.rebirthCount ?? 1) > 1 || (g.bloodlineUltimate?.stageCap ?? 1) > 1)
++            .map((g: any) => `${g.id}:${g.bloodlineUltimate?.stageCap ?? 1}/${g.starUpCards ?? 0}/${g.rebirthCount ?? 1}`).sort(),
++        size: c.session.roster.length,
++        bond: c.session.bondPoints,
++        wallet: c.gacha.getWalletSnapshot(),
++        pity: c.session.rewardAuthority().meta().pity,
++    });
++}
++
++async function start(year: number): Promise<CostCtx> {
++    const c = await openGame(null, fullRoster());
++    c.gacha.grantCurrency('gems', 100000);
++    c.gacha.grantCurrency('gold', 100000);
++    Object.defineProperty(c.session, 'currentYear', { get: () => year, configurable: true });
++    await c.session.save();
++    await tick();
++    return c;
++}
++
++/** 走大廳本體抽一次；回傳做完（或彈窗開著就關頁）後，重開讀到的那局 */
++export async function pull(c: CostCtx, run: string, count: number, choose: Choose, year = 3): Promise<CostCtx> {
++    const scene = await lobby(c);
++    services().localApi.setRewardHooks?.({ entropy: () => '00'.repeat(32) });
++    const all = readData('generals');
++    scene._generals = Array.isArray(all) ? all : all.generals;
++    await scene._loadGachaMainPools();
++    scene._showToast = () => {};
++    scene._recruitLineToast = async () => null;
++    scene._presentStarUpBatch = async () => {};
++    scene._spiritCardForInfusion = async () => null;
++    let reached: () => void = () => {};
++    const popup = new Promise<void>((done) => { reached = done; });
++    scene.askDuplicatePullRoutes = async (cards: any[]) => {
++        reached();
++        if (choose === 'close') return new Promise(() => {});
++        return cards.map((card, i) => {
++            const starUp = card.starUp !== null && (choose === 'default' || i % 2 === 0);
++            return { id: card.id, route: starUp ? 'starUp' : 'rebirth' };
++        });
++    };
++    const random = Math.random;
++    let n = 0;
++    Math.random = () => ((n += 0.137) % 1);
++    c.session.setRandomSource(Math.random);
++    try {
++        const done = scene[run](count).then(() => settle()).then(() => scene._routeGachaOwnedDuplicates(Promise.resolve()));
++        await (choose === 'close' ? Promise.race([popup, done]) : done);
++        await settle();
++    } finally { Math.random = random; }
++    const again = await openGame(await c.adapter.image());
++    Object.defineProperty(again.session, 'currentYear', { get: () => year, configurable: true });
++    return again;
++}
++
++export async function scenarios(): Promise<Record<string, string>> {
++    const out: Record<string, string> = {};
++    for (const [label, run, count] of [['名將十連', '_runLocalGacha', 10], ['紅顏十連', '_runBeautySummon', 10], ['黃金召喚', '_runGoldSummon', 1]] as const) {
++        out[`${label}／自己選`] = stateOf(await pull(await start(3), run, count, 'mix'));
++        out[`${label}／照預設選`] = stateOf(await pull(await start(3), run, count, 'default'));
++        out[`${label}／彈窗中關頁`] = stateOf(await pull(await start(3), run, count, 'close'));
++        const closed = await pull(await start(3), run, count, 'close');
++        out[`${label}／關頁重開再抽`] = stateOf(await pull(closed, run, count, 'mix'));
++        const chosen = await pull(await start(3), run, count, 'default');
++        out[`${label}／選完重開再抽`] = stateOf(await pull(chosen, run, count, 'mix'));
++    }
++    // 紅顏十連券只夠 3 抽：拆成靈玉 7＋券 3 兩次扣款
++    const split = async () => {
++        const c = await start(3);
++        c.gacha.spendCurrency('tickets', c.gacha.getCurrencyAmount('tickets') - 3);
++        await c.session.save();
++        await tick();
++        return c;
++    };
++    out['券拆兩份／自己選'] = stateOf(await pull(await split(), '_runBeautySummon', 10, 'mix'));
++    out['券拆兩份／照預設選'] = stateOf(await pull(await split(), '_runBeautySummon', 10, 'default'));
++    out['券拆兩份／彈窗中關頁'] = stateOf(await pull(await split(), '_runBeautySummon', 10, 'close'));
++    out['名將十連／第一年自動'] = stateOf(await pull(await start(1), '_runLocalGacha', 10, 'mix', 1));
++    return out;
++}
++
++export function createDuplicateReserveSuite(): TestSuite {
++    const suite = new TestSuite('DuplicateReserve 重複卡預設入帳');
++    suite.test('關頁拿得到預設結果，且不重複拿', () => withFreshSingletons(async () => {
++        const out = await scenarios();
++        for (const label of ['名將十連', '紅顏十連', '黃金召喚']) {
++            // 關頁＝照預設選；重開再抽也等於先選預設再抽
++            assert.equals(out[`${label}／照預設選`], out[`${label}／彈窗中關頁`], `${label} 關頁`);
++            assert.equals(out[`${label}／選完重開再抽`], out[`${label}／關頁重開再抽`], `${label} 再抽`);
++        }
++        assert.equals(out['券拆兩份／照預設選'], out['券拆兩份／彈窗中關頁'], '券拆兩份 關頁');
++    }));
++    return suite;
++}
