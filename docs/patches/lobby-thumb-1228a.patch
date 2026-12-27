@@ -1,0 +1,444 @@
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+index f24592a96..43d75ee7d 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+@@ -850,22 +850,21 @@
+             "children": [
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_73",
+-                "_ucufId": "lobby-hall-screen.dock-sortie",
++                "name": "LobbyHallScreen_div_77",
++                "_ucufId": "lobby-hall-screen.dock-shop",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_62",
++                    "name": "LobbyHallScreen_span_66",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "出征",
+-                    "textKey": "ui.hall.btn.expedition",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
++                    "text": "商城",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -873,22 +872,21 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_74",
+-                "_ucufId": "lobby-hall-screen.dock-generals",
++                "name": "LobbyHallScreen_div_76",
++                "_ucufId": "lobby-hall-screen.dock-training",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_63",
++                    "name": "LobbyHallScreen_span_65",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "武將",
+-                    "textKey": "ui.hall.btn.generals",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
++                    "text": "培育",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -919,21 +917,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_76",
+-                "_ucufId": "lobby-hall-screen.dock-training",
++                "name": "LobbyHallScreen_div_74",
++                "_ucufId": "lobby-hall-screen.dock-generals",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_65",
++                    "name": "LobbyHallScreen_span_63",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "培育",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
++                    "text": "武將",
++                    "textKey": "ui.hall.btn.generals",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -941,21 +940,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_77",
+-                "_ucufId": "lobby-hall-screen.dock-shop",
++                "name": "LobbyHallScreen_div_73",
++                "_ucufId": "lobby-hall-screen.dock-sortie",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_66",
++                    "name": "LobbyHallScreen_span_62",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "商城",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
++                    "text": "出征",
++                    "textKey": "ui.hall.btn.expedition",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
+                     "width": 196,
+                     "height": 76
+                   }
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+index f24592a96..43d75ee7d 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+@@ -850,22 +850,21 @@
+             "children": [
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_73",
+-                "_ucufId": "lobby-hall-screen.dock-sortie",
++                "name": "LobbyHallScreen_div_77",
++                "_ucufId": "lobby-hall-screen.dock-shop",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_62",
++                    "name": "LobbyHallScreen_span_66",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "出征",
+-                    "textKey": "ui.hall.btn.expedition",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
++                    "text": "商城",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -873,22 +872,21 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_74",
+-                "_ucufId": "lobby-hall-screen.dock-generals",
++                "name": "LobbyHallScreen_div_76",
++                "_ucufId": "lobby-hall-screen.dock-training",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_63",
++                    "name": "LobbyHallScreen_span_65",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "武將",
+-                    "textKey": "ui.hall.btn.generals",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
++                    "text": "培育",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -919,21 +917,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_76",
+-                "_ucufId": "lobby-hall-screen.dock-training",
++                "name": "LobbyHallScreen_div_74",
++                "_ucufId": "lobby-hall-screen.dock-generals",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_76",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_74",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_65",
++                    "name": "LobbyHallScreen_span_63",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "培育",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
++                    "text": "武將",
++                    "textKey": "ui.hall.btn.generals",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
+                     "width": 196,
+                     "height": 76
+                   }
+@@ -941,21 +940,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_77",
+-                "_ucufId": "lobby-hall-screen.dock-shop",
++                "name": "LobbyHallScreen_div_73",
++                "_ucufId": "lobby-hall-screen.dock-sortie",
+                 "width": 196,
+                 "height": 76,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_77",
++                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_73",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_66",
++                    "name": "LobbyHallScreen_span_62",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "商城",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
++                    "text": "出征",
++                    "textKey": "ui.hall.btn.expedition",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
+                     "width": 196,
+                     "height": 76
+                   }
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index f8431dbad..ea158f976 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -906,22 +906,21 @@
+             "children": [
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_73",
+-                "_ucufId": "lobby-hall-screen.dock-sortie",
++                "name": "LobbyHallScreen_div_77",
++                "_ucufId": "lobby-hall-screen.dock-shop",
+                 "width": 198,
+                 "height": 116,
+                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_62",
++                    "name": "LobbyHallScreen_span_66",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "出征",
+-                    "textKey": "ui.hall.btn.expedition",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
++                    "text": "商城",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 204,
+                     "height": 116,
+                     "fontSize": 38
+@@ -930,22 +929,21 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_74",
+-                "_ucufId": "lobby-hall-screen.dock-generals",
++                "name": "LobbyHallScreen_div_76",
++                "_ucufId": "lobby-hall-screen.dock-training",
+                 "width": 198,
+                 "height": 116,
+                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_63",
++                    "name": "LobbyHallScreen_span_65",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "武將",
+-                    "textKey": "ui.hall.btn.generals",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
++                    "text": "培育",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 204,
+                     "height": 116,
+                     "fontSize": 38
+@@ -978,21 +976,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_76",
+-                "_ucufId": "lobby-hall-screen.dock-training",
++                "name": "LobbyHallScreen_div_74",
++                "_ucufId": "lobby-hall-screen.dock-generals",
+                 "width": 198,
+                 "height": 116,
+                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_65",
++                    "name": "LobbyHallScreen_span_63",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "培育",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
++                    "text": "武將",
++                    "textKey": "ui.hall.btn.generals",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_63",
+                     "width": 204,
+                     "height": 116,
+                     "fontSize": 38
+@@ -1001,21 +1000,22 @@
+               },
+               {
+                 "type": "panel",
+-                "name": "LobbyHallScreen_div_77",
+-                "_ucufId": "lobby-hall-screen.dock-shop",
++                "name": "LobbyHallScreen_div_73",
++                "_ucufId": "lobby-hall-screen.dock-sortie",
+                 "width": 198,
+                 "height": 116,
+                 "skinSlot": "auto.lobby-hall-screen.portrait.dock",
+                 "children": [
+                   {
+                     "type": "label",
+-                    "name": "LobbyHallScreen_span_66",
++                    "name": "LobbyHallScreen_span_62",
+                     "widget": {
+                       "left": 0,
+                       "top": 0
+                     },
+-                    "text": "商城",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
++                    "text": "出征",
++                    "textKey": "ui.hall.btn.expedition",
++                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_62",
+                     "width": 204,
+                     "height": 116,
+                     "fontSize": 38
+@@ -1048,7 +1048,7 @@
+               }
+             ],
+             "widget": {
+-              "left": 20,
++              "right": 20,
+               "bottom": 166
+             }
+           }
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 226e5e549..ecea41d44 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -75,7 +75,8 @@ const MAP_SKIP_BTN_GAP = 20;
+ 
+ export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
+ 
+-export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
++/** 底欄由左到右：出征放最右（右手拇指）；版面檔的子節點順序要跟這裡一致 */
++export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['shop', 'training', 'domestic', 'generals', 'sortie'];
+ 
+ /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
+ export const STAGE_TICK_SEC = 5;
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index f3ebba687..029efd6b1 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -142,13 +142,16 @@ export class LifeStreetEntryButton extends Component {
+         root.getComponent(UITransform)!.setContentSize(btnW(), btnH());
+         // 右下角、推進一季鈕正上方：右緣 2%、下緣 11%（百分比，隨畫面伸縮）
+         const w = root.addComponent(Widget);
+-        w.isAlignRight = true;
++        // 直屏在左下（右下留給推進一季）；橫屏仍在右下、推進一季上方
++        w.isAlignLeft = isPortrait();
++        w.isAlignRight = !isPortrait();
+         w.isAlignBottom = true;
++        w.isAbsoluteLeft = isPortrait();
+         w.isAbsoluteRight = isPortrait();
+         w.isAbsoluteBottom = isPortrait();
+-        // 橫屏：右緣 2%、下緣 11.5%；直屏：右緣 20px、與推進一季（下緣 166px、高 120）同一排
++        // 橫屏：右緣 2%、下緣 11.5%；直屏：左緣 20px、與推進一季（下緣 166px、高 120）同一排
+         // 直屏可視高度隨手機長寬比變動（不是固定 1920），要用與版面「推進一季」相同的絕對距離才會同高同底線
+-        w.right = isPortrait() ? 20 : 0.02;
++        if (isPortrait()) w.left = 20; else w.right = 0.02;
+         w.bottom = isPortrait() ? 166 : 0.115;
+         w.alignMode = Widget.AlignMode.ALWAYS;
+         w.updateAlignment();
+@@ -211,10 +214,12 @@ export class LifeStreetEntryButton extends Component {
+     private restorePortraitPlacement(): void {
+         if (this.node.scale.x !== 1) this.node.setScale(1, 1, 1);
+         const w = this.node.getComponent(Widget);
+-        if (!w || (w.isAbsoluteRight && w.right === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
+-        w.isAbsoluteRight = true;
++        if (!w || (w.isAlignLeft && !w.isAlignRight && w.left === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
++        w.isAlignRight = false;
++        w.isAlignLeft = true;
++        w.isAbsoluteLeft = true;
+         w.isAbsoluteBottom = true;
+-        w.right = 20;
++        w.left = 20;
+         w.bottom = 166;
+         w.updateAlignment();
+     }
+diff --git a/tests/LobbyHallLayout.test.ts b/tests/LobbyHallLayout.test.ts
+index 549cf9b02..adaf3019d 100644
+--- a/tests/LobbyHallLayout.test.ts
++++ b/tests/LobbyHallLayout.test.ts
+@@ -89,6 +89,20 @@ export function createLobbyHallLayoutSuite(): TestSuite {
+         for (const id of ['dock']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+     });
+ 
++    suite.test('拇指區：三份版面底欄順序＝清單（出征最右）；直屏推進一季靠右', () => {
++        // 只讀原始碼：直接引入綁定器會把整套畫面拉進型別檢查
++        const binder = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/core/LobbyHallScreenBinder.ts'), 'utf8');
++        const ids = ['shop', 'training', 'domestic', 'generals', 'sortie'];
++        assert.isTrue(binder.includes(`LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = [${ids.map((id) => `'${id}'`).join(', ')}];`));
++        for (const file of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json', 'lobby-hall-screen.layout.portrait.json']) {
++            const dock = findById(load(file), 'lobby-hall-screen.dock')!;
++            assert.equals(ids.map((id) => `lobby-hall-screen.dock-${id}`).join(), dock.children!.map((c) => c._ucufId).join());
++        }
++        const back = findById(load('lobby-hall-screen.layout.portrait.json'), 'lobby-hall-screen.back')!.widget!;
++        assert.equals(20, back.right);
++        assert.equals(undefined, back.left);
++    });
++
+     suite.test('.json 與 .layout.json 內容一致', () => {
+         assert.equals(JSON.stringify(root), JSON.stringify(load('lobby-hall-screen.layout.json')));
+     });
