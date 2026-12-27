@@ -81,8 +81,10 @@ export class OutingSession {
         private readonly placeName: string,
         saveSeed: string,
         private readonly difficulty: string = 'NORMAL',
+        /** 當家與出巡者都成年才給敬酒、邀舞這類選項 */
+        adultSocial: boolean = false,
     ) {
-        this.pool = withRegionCards(basePool, placeName);
+        this.pool = withRegionCards(basePool, placeName, adultSocial);
         const region = regionIdOf(placeName);
         this.run = { ...startRun(task.id, saveSeed, task.family, task.distance), ...(region ? { region } : {}) };
     }

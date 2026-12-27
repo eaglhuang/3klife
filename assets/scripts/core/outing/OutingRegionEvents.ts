@@ -31,6 +31,8 @@ export interface RegionOptionSpec {
     /** 選項文字保底（具體動作短句） */
     label: string;
     reward: RegionReward;
+    /** 喝酒、邀舞：只給成年人 */
+    adultOnly?: boolean;
     success: RegionOutcome;
     fail: RegionOutcome;
 }
@@ -314,7 +316,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                     { key: 'A', stat: '武力', label: '下場與壯漢角力', reward: '大',
                         success: { dir: '好', reason: '穩穩贏下比試，全場敬服' },
                         fail: { dir: '壞', reason: '咬牙撐太久最後當場癱倒認輸' } },
-                    { key: 'B', stat: '魅力', label: '敬酒笑著邀共舞', reward: '中',
+                    { key: 'B', stat: '魅力', label: '敬酒笑著邀共舞', reward: '中', adultOnly: true,
                         success: { dir: '好', reason: '輸得乾脆又大方敬酒，反而最受歡迎' },
                         fail: { dir: '普通', reason: '握手言和各自回去吃肉' } },
                 ] },
@@ -463,7 +465,7 @@ export function regionIdOf(placeName: string): string | undefined {
 }
 
 /** 目的地的地區事件卡（沒有對應地區回空陣列）。 */
-export function regionCardsFor(placeName: string): OutingCard[] {
+export function regionCardsFor(placeName: string, adultSocial = true): OutingCard[] {
     const region = OUTING_REGIONS.find(r => r.placeName === placeName);
     if (!region) return [];
     return region.events.map((e): OutingCard => ({
@@ -476,7 +478,7 @@ export function regionCardsFor(placeName: string): OutingCard[] {
         desc: e.desc,
         titleKey: regionTextKey(region.regionId, e.id, 'title'),
         descKey: regionTextKey(region.regionId, e.id, 'desc'),
-        options: e.options.map(o => ({
+        options: e.options.filter(o => adultSocial || !o.adultOnly).map(o => ({
             key: o.key,
             label: o.label,
             labelKey: regionTextKey(region.regionId, e.id, `opt_${o.key}`),
@@ -532,8 +534,8 @@ export function regionOutcomeOf(cardId: string, optionKey: string, success: bool
 }
 
 /** 出巡卡池併入目的地的地區事件；沒有地區事件時原樣回傳 */
-export function withRegionCards(pool: OutingCardPool, placeName: string): OutingCardPool {
-    const extra = regionCardsFor(placeName);
+export function withRegionCards(pool: OutingCardPool, placeName: string, adultSocial = true): OutingCardPool {
+    const extra = regionCardsFor(placeName, adultSocial);
     if (extra.length === 0) return pool;
     return new OutingCardPool([...pool.cards, ...extra]);
 }

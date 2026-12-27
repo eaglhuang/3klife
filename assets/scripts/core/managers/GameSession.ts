@@ -24,7 +24,7 @@
  */
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
-import { HOUSEHOLD_MINOR_TEXT, isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -1144,6 +1144,7 @@ type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: bool
 export class GameSession implements AcademyRecordPort {
     /** 掛上 AdultGate 的實際年齡來源（欄位初始化即執行） */
     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
+    private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
 
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -2390,6 +2391,14 @@ export class GameSession implements AcademyRecordPort {
         return head !== null && this.isAdultGeneral(head);
     }
 
+    /** 當家不能談婚事時給玩家看的句子：只有帶隊主將真的未成年（或年齡不明）才講「未滿 18」 */
+    public householdMarriageNotice(): { key: string; text: string } {
+        const head = this._leadGeneralId;
+        return head !== null && !this.isAdultGeneral(head)
+            ? { key: HOUSEHOLD_MINOR_KEY, text: HOUSEHOLD_MINOR_TEXT }
+            : { key: HOUSEHOLD_UNSET_KEY, text: HOUSEHOLD_UNSET_TEXT };
+    }
+
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
@@ -2526,7 +2535,7 @@ export class GameSession implements AcademyRecordPort {
     /** 媒人說親本年狀態：價格未定＝尚未開放；開放後每年最多 matchmakerPerYear 位，三位候選為固定種子 */
     public matchmakerOffer(): { open: boolean; notice: string; remaining: number; candidates: MatchmakerCandidate[] } {
         const config = this._familyConfig;
-        if (!this.isAdultHousehold()) return { open: false, notice: HOUSEHOLD_MINOR_TEXT, remaining: 0, candidates: [] };
+        if (!this.isAdultHousehold()) return { open: false, notice: this.householdMarriageNotice().text, remaining: 0, candidates: [] };
         if (!config || config.matchmakerPrice === null) return { open: false, notice: MATCHMAKER_CLOSED_LABEL, remaining: 0, candidates: [] };
         const year = this._clock.state.currentYear;
         const used = this._rosterRead().filter((g) => matchmakerYearOf(g.id) === year).length;
@@ -2998,13 +3007,15 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
-    private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+    private _applyLifeBond(aId: string, bId: string, step: typeof becomeConfidants, needsAdultHead = false): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
         if (!isLifeBondsEnabled()) return { ok: false, reason: 'disabled' };
         const a = this._lifeBondPerson(aId);
         const b = this._lifeBondPerson(bId);
         if (!a || !b) return { ok: false, reason: 'notInRoster' };
         const out = step(this._lifeBonds, a, b, this.pairAffinity(aId, bId), this._clock.state.totalSeasonsElapsed);
         if (!out.ok) return { ok: false, reason: out.reason };
+        // 當家檢查排在守喪等原因之後：其他條件都過了才說未成年
+        if (needsAdultHead && !this.isAdultHousehold()) return { ok: false, reason: 'underage' };
         this._lifeBonds = out.bonds;
         if (this._autoSave && this._save) void this.save();
         return { ok: true };
@@ -3017,7 +3028,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 知己結親 */
     public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
-        const out = this._applyLifeBond(aId, bId, marryConfidants);
+        const out = this._applyLifeBond(aId, bId, marryConfidants, true);
         if (out.ok) this._noteLifeOath([aId, bId], 'married');
         return out;
     }
@@ -10699,7 +10710,10 @@ export class GameSession implements AcademyRecordPort {
         const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
             && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary
             && !this.checkDeployable(g.id).reasons.some((reason) => gone.includes(reason)));
-        return pickStartingLead(around.filter((g) => this.checkDeployable(g.id).eligible)) ?? pickStartingLead(around);
+        // 成年人優先（暫時走不開也算）；沒有成年人才輪到少年
+        const adults = around.filter((g) => isAdultAge(g.age));
+        const eligible = (list: readonly GeneralConfig[]): GeneralConfig[] => list.filter((g) => this.checkDeployable(g.id).eligible);
+        return pickStartingLead(eligible(adults)) ?? pickStartingLead(adults) ?? pickStartingLead(eligible(around)) ?? pickStartingLead(around);
     }
 
     /**
