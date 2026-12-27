@@ -40,8 +40,12 @@ export function installCssTouchTarget(node: Node, css: number): void {
     installMinTouchTarget(node, css);
 }
 
-/** 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。 */
-export function installMinTouchTarget(node: Node, css?: number): void {
+/**
+ * 掛在可點按鈕節點上（建構時呼叫一次）。相鄰的其他按鈕會限制擴張到中線。
+ * min 是直式的設計單位下限（版面 JSON 的 touchMin）；只讓「同層」按鈕，所以放大超過預設值
+ * 要逐鈕開啟，並由 tests/TouchTargetPages.test.ts 證明不搶到別的按鈕。
+ */
+export function installMinTouchTarget(node: Node, css?: number, min?: number): void {
     const transform = hitTransformOf(node);
     if (!transform || typeof transform.hitTest !== 'function') return;
     const base = transform.hitTest.bind(transform);
@@ -58,7 +62,7 @@ export function installMinTouchTarget(node: Node, css?: number): void {
             const t = hitTransformOf(sib);
             if (t) neighbors.push(worldRect(sib, t));
         }
-        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : undefined);
+        const pad = computeTouchPadding(own, computeTouchRoom(own, neighbors), css ? css / currentScreenCssScale() : min);
         const padX = pad.left + pad.right;
         const padY = pad.top + pad.bottom;
         if (padX <= 0 && padY <= 0) return false;

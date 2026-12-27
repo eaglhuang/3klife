@@ -44,13 +44,13 @@
     },
     "bonding.button.bg": {
       "kind": "color-rect",
-      "color": "lifeTeal",
+      "color": "lifeTealDeep",
       "alpha": 255,
       "cornerRadius": 24
     },
     "bonding.button.confirm.bg": {
       "kind": "color-rect",
-      "color": "lifeCoral",
+      "color": "#B5452F",
       "alpha": 255,
       "cornerRadius": 40
     },
@@ -171,7 +171,7 @@
     },
     "bonding.button.back.bg": {
       "kind": "color-rect",
-      "color": "lifeBlue",
+      "color": "#1B6F9E",
       "alpha": 255,
       "cornerRadius": 75
     }

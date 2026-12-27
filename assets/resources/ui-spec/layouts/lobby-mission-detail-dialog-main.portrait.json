@@ -159,6 +159,7 @@
               {
                 "type": "button",
                 "name": "BtnClose",
+                "touchMin": 122,
                 "id": "btnClose",
                 "width": 88,
                 "height": 88,
@@ -406,6 +407,7 @@
                       {
                         "type": "button",
                         "name": "GeneralSelectButton",
+                        "touchMin": 122,
                         "id": "generalSelectButton",
                         "width": "100%",
                         "height": 88,
@@ -819,6 +821,7 @@
                   {
                     "type": "button",
                     "name": "BtnScout",
+                    "touchMin": 122,
                     "id": "btnScout",
                     "width": "24%",
                     "height": 88,
@@ -860,6 +863,7 @@
                   {
                     "type": "button",
                     "name": "BtnWait",
+                    "touchMin": 122,
                     "id": "btnWait",
                     "width": "24%",
                     "height": 88,
@@ -901,6 +905,7 @@
                   {
                     "type": "button",
                     "name": "BtnExecute",
+                    "touchMin": 122,
                     "id": "btnExecute",
                     "width": "24%",
                     "height": 88,
@@ -942,6 +947,7 @@
                   {
                     "type": "button",
                     "name": "BtnAssign",
+                    "touchMin": 122,
                     "id": "btnAssign",
                     "width": "24%",
                     "height": 88,

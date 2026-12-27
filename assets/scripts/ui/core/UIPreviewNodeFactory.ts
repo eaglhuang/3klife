@@ -157,7 +157,7 @@ export class UIPreviewNodeFactory {
         const button = node.getComponent(Button) || node.addComponent(Button);
         button.target = node;
         await this._buildButtonVisuals(node, spec, button);
-        installMinTouchTarget(node);
+        installMinTouchTarget(node, undefined, spec.touchMin);
     }
 
     /**
