@@ -1,8 +1,8 @@
 diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
-index 3622c6feb..1de2b6d33 100644
+index 3622c6feb..25e5375ab 100644
 --- a/assets/resources/data/encounters.json
 +++ b/assets/resources/data/encounters.json
-@@ -366,7 +366,14 @@
+@@ -366,7 +366,16 @@
        "sortieFoodFloor": 40,
        "storyLeadId": "zhao-yun",
        "storyMustFight": true,
@@ -12,13 +12,15 @@ index 3622c6feb..1de2b6d33 100644
 +        "turnLimit": 5,
 +        "enemyDeployByTurn": [3, 3, 3],
 +        "playerFortressHp": 90,
++        "playerFortressHpPerLoss": 30,
++        "playerFortressHpCap": 150,
 +        "initialDeployment": [{ "type": "engineer", "lane": 0 }, { "type": "engineer", "lane": 1 }, { "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 3 }, { "type": "engineer", "lane": 4 }],
 +        "initialDeployDepth": 4
 +      },
        "recommendedSlotCount": 1,
        "name": "黃巾夜襲",
        "nameKey": "battle.encounter.name.first_year_winter_raid",
-@@ -396,7 +403,13 @@
+@@ -396,7 +405,13 @@
        "firstYearStory": true,
        "sortieFoodFloor": 40,
        "storyMustFight": true,
@@ -79,9 +81,18 @@ index f758627c5..c27d1256b 100644
    private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
    private allyAidArrived = false;
 diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
-index 9fd1997da..ab788ad98 100644
+index 9fd1997da..9ddd0ecdc 100644
 --- a/assets/scripts/battle/views/BattleScene.ts
 +++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -394,7 +394,7 @@ export class BattleScene extends Component {
+       this.ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
+       this.ctrl.tutorialBattle = battleParams.tutorial === true;
+       // 第一年黃巾關（含重打）的穩贏數值；不動 tutorial，教學提示不會跟著出現
+-      this.ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
++      this.ctrl.configureStageProtection(services().session.stageProtectionFor(encounter));
+       // 試用傭兵當主將：戰敗必定安全撤退，不可被擒（PROG-2-9393）
+       this.ctrl.captureExemptFactions.clear();
+       const pgConfig = await loadGeneralConfig(pgId);
 @@ -653,8 +653,8 @@ export class BattleScene extends Component {
        this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
        // 第一年兩個劇情關（只有它們帶保護）：畫面寫明守到第幾回合，數字跟著 turnLimit
@@ -106,10 +117,27 @@ index 9fd1997da..ab788ad98 100644
        if (!battleParams.tutorial && this.ctrl?.state.siegeDefender === Faction.Player) {
          const lookup = withDefenseGuideFallback((key, ...args) => services().i18n.t(key, ...args));
 diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
-index 3343d33a1..a894d4bbe 100644
+index 3343d33a1..7960cc3f5 100644
 --- a/assets/scripts/battle/views/BattleSceneFlow.ts
 +++ b/assets/scripts/battle/views/BattleSceneFlow.ts
-@@ -151,7 +151,7 @@ export class BattleSceneFlow {
+@@ -6,7 +6,6 @@ import { playTurnBannerOn } from './TurnBannerPresenter';
+ import { Faction, TroopType } from '../../core/config/Constants';
+ import { resolveRematchGeneralIds } from '../../shared/BattleRematchParams';
+ import { services } from '../../core/managers/ServiceLoader';
+-import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
+ import type { BattleController } from '../controllers/BattleController';
+@@ -106,7 +105,7 @@ export class BattleSceneFlow {
+     // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
+     ctrl.applyBasicTroopRules();
+     // 第一年黃巾關保護：敵方布陣與出征帳本之前套用
+-    ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
++    ctrl.configureStageProtection(services().session.stageProtectionFor(encounter));
+     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
+     if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
+     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
+@@ -151,7 +150,7 @@ export class BattleSceneFlow {
      hud?.setEnemyName(eg.name);
      hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
      // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
@@ -118,7 +146,7 @@ index 3343d33a1..a894d4bbe 100644
      hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);
      hud?.refresh(
        snap.turn,
-@@ -177,6 +177,11 @@ export class BattleSceneFlow {
+@@ -177,6 +176,11 @@ export class BattleSceneFlow {
        battleLogPanel?.append(tip);
        deployRuntime?.showToast(tip);
      }
@@ -130,16 +158,72 @@ index 3343d33a1..a894d4bbe 100644
      this.presentSceneGambitFeedback();
      this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
      // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣推估一次
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f8e3821a0..14ab48a78 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -338,7 +338,7 @@ import {
+ import type { NurtureAwakeningHooks } from '../services/NurtureService';
+ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+ import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+-import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
++import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+ import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
+ export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
+ import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
+@@ -11217,6 +11217,18 @@ export class GameSession implements AcademyRecordPort {
+             && !this._clearedStageIds.includes(stageId);
+     }
+ 
++    /**
++     * 本場開戰要套的關卡保護（含「輸過加厚城寨」）。敗場不另存：數本季的戰敗日誌；
++     * 擋換季的劇情關沒打贏過不了季，所以本季敗場就是這一關的重打次數。
++     */
++    public stageProtectionFor<P extends { playerFortressHp?: number; playerFortressHpPerLoss?: number; playerFortressHpCap?: number }>(
++        stage: { firstYearStory?: boolean; protection?: P } | null | undefined,
++    ): P | null {
++        const now = seasonJournalTimestamp(this._clock.state);
++        const losses = this._journal.entries.filter((e) => e.entryId.startsWith('BATTLE_LOSE-') && e.timestamp === now).length;
++        return protectionAfterLosses(firstYearStageProtection(stage, this.isReworkSave()), losses);
++    }
++
+     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
+     private _deployOptions(): DeployOptions {
+         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index 29547b9c5..9896ef16a 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -134,6 +134,15 @@ export function firstYearStageProtection<P>(
+     return reworkSave && isFirstYearStoryStage(stage) ? stage?.protection ?? null : null;
+ }
+ 
++/** 輸過就把城寨加厚：base＋每敗加值×敗場，不超過上限；沒設這兩欄的保護原樣回傳 */
++export function protectionAfterLosses<P extends { playerFortressHp?: number; playerFortressHpPerLoss?: number; playerFortressHpCap?: number }>(
++    protection: P | null, losses: number,
++): P | null {
++    const { playerFortressHp: base, playerFortressHpPerLoss: step, playerFortressHpCap: cap } = protection ?? {};
++    if (!protection || base === undefined || !step || cap === undefined || losses <= 0) return protection;
++    return { ...protection, playerFortressHp: Math.min(cap, base + step * Math.floor(losses)) };
++}
++
+ /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
+ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
+     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
 diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
-index 3a925c764..9f13266ef 100644
+index 3a925c764..8c203ed55 100644
 --- a/assets/scripts/shared/BattleEntryParams.ts
 +++ b/assets/scripts/shared/BattleEntryParams.ts
-@@ -22,6 +22,12 @@ export interface StageProtection {
+@@ -22,6 +22,16 @@ export interface StageProtection {
    turnLimit: number;
    /** 敵方各回合出兵隊數，表外回合不出兵 */
    enemyDeployByTurn: readonly number[];
 +  /** 我方城寨血量（上限一起改）；有給就在野戰顯示城寨血條 */
 +  playerFortressHp?: number;
++  /** 本季這一關每輸一次，下次城寨多幾點（要和 playerFortressHpCap 一起給） */
++  playerFortressHpPerLoss?: number;
++  /** 加到這裡為止 */
++  playerFortressHpCap?: number;
 +  /** 開場就在場上的敵軍；只在本保護生效時取代關卡的 enemyInitialDeployment */
 +  initialDeployment?: readonly { type: string; lane: number }[];
 +  /** 上面那批敵軍站的深度（0＝我方底線）；沒給＝敵方後排 */
@@ -212,7 +296,7 @@ index 000000000..bd0f3d7ec
 +  ]
 +}
 diff --git a/tests/FirstYearStageProtection.test.ts b/tests/FirstYearStageProtection.test.ts
-index 40ba66715..ba7e31cde 100644
+index 40ba66715..b5f86b476 100644
 --- a/tests/FirstYearStageProtection.test.ts
 +++ b/tests/FirstYearStageProtection.test.ts
 @@ -85,7 +85,11 @@ function assertProtected(ctrl: BattleController): void {
@@ -237,20 +321,46 @@ index 40ba66715..ba7e31cde 100644
          });
          await withReplay(false, async () => {
              const { ctrl } = await start(YELLOW_TURBAN);
+@@ -212,7 +218,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+     }));
+ 
+     suite.test('接線：戰場首戰、編制畫面、極速決戰都走同一判定', () => {
+-        assert.isTrue(read('assets/scripts/battle/views/BattleScene.ts').includes('configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()))'));
++        for (const file of ['BattleScene', 'BattleSceneFlow']) assert.isTrue(read(`assets/scripts/battle/views/${file}.ts`).includes('configureStageProtection(services().session.stageProtectionFor(encounter))'), file);
+         assert.isTrue(read('assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts').includes('stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter()'));
+         assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('firstYearStageProtection(encounter, session.isReworkSave()) !== null);'));
+     });
 diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
-index b147ea574..600d997cd 100644
+index b147ea574..00e1e7fee 100644
 --- a/tests/FirstYearWinterRaid.test.ts
 +++ b/tests/FirstYearWinterRaid.test.ts
-@@ -203,7 +203,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+@@ -203,7 +203,24 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
          assert.equals(0, session.pendingSeasonStories().length);
      }));
  
 -    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍比秋季少', () => withFlag(true, async () => {
++    suite.test('夜襲每輸一次寨血 +30、最多 150；不加存檔欄位，讀檔後照算', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 4);
++        const raid = stages().find((s) => s.id === RAID)! as any;
++        const yellow = stages().find((s) => s.id === YELLOW)! as any;
++        const hp = (): number => session.stageProtectionFor<any>(raid)!.playerFortressHp;
++        assert.equals(90, hp());
++        for (const want of [120, 150, 150]) {
++            await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: RAID });
++            assert.equals(want, hp());
++        }
++        assert.equals(200, session.stageProtectionFor<any>(yellow)!.playerFortressHp);
++        const snapshot = JSON.parse(JSON.stringify(session.createSnapshot()));
++        await session.applySnapshot(snapshot);
++        assert.equals(150, hp());
++    }));
++
 +    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍不比秋季多、工兵站中段', () => withFlag(true, async () => {
          for (const tutorial of [true, false]) {
              for (let seed = 1; seed <= 5; seed++) {
                  const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions: ['cai-yan'], tutorial, food: 0, stageId: RAID });
-@@ -213,9 +213,12 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+@@ -213,9 +230,12 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
          }
          const count = (id: string): number => {
              const e = stages().find((s) => s.id === id)! as any;
