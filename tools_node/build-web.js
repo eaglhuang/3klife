@@ -105,6 +105,12 @@ function main() {
         return 2;
     }
 
+    const pending = require('./check-pending-text.js').findPendingText(projectRoot);
+    if (pending.length > 0) {
+        pending.forEach((hit) => console.error(`[build-web] 待寫：${hit.file} ${hit.key}`));
+        console.error('[build-web] 仍有「待寫」文字，停止建置（清單：npm run check:pending-text）');
+        return 1;
+    }
     const outDir = path.join(projectRoot, 'build', outputName);
     const result = spawnSync(found, commandArgs, { stdio: 'inherit', cwd: projectRoot });
 

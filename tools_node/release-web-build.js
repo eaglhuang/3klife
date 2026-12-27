@@ -139,6 +139,14 @@ function installPackages(ctx) {
   ok('npm ci 完成');
 }
 
+/** 任何翻譯或內建中文還是「待寫」就不建置；用本腳本旁的檢查程式掃工作樹 */
+function runPendingTextGate(ctx) {
+  const logFile = path.join(ctx.logDir, 'pending-text.log');
+  const code = runLogged('node', [path.join(__dirname, 'check-pending-text.js'), '--root', ctx.worktree], ctx.worktree, logFile, false);
+  if (code !== 0) fail(`待寫文字檢查失敗（exit=${code}），詳見 ${logFile}`);
+  ok('待寫文字檢查通過');
+}
+
 /** 出包必跑的流程測試；紅了就不建置 */
 function runReleaseGate(ctx) {
   const logFile = path.join(ctx.logDir, 'release-gate.log');
@@ -276,6 +284,7 @@ function printPlan(ctx) {
   dry(`建工作樹：git -C ${ctx.mainRepo} worktree add --detach ${path.join(ctx.worktreeRoot, `web-build-${ctx.tag}`)} ${ctx.sha}`);
   dry('npm ci --prefer-offline（工作樹內）');
   dry('檢查工作樹套件連結：node tools_node/check-worktree-links.js');
+  dry('待寫文字檢查：node tools_node/check-pending-text.js --root <工作樹>');
   dry('出包必跑測試：npm run test:release');
   dry(`複製 Spine：${path.join(ctx.mainRepo, 'assets\\resources\\spine')} → 工作樹（只複製，不連結）`);
   dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=web-desktop;...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
@@ -310,6 +319,7 @@ async function main() {
     addWorktree(ctx);
     installPackages(ctx);
     checkWorktreeLinks(ctx);
+    runPendingTextGate(ctx);
     runReleaseGate(ctx);
     copySpine(ctx);
     const exited = startCocos(ctx);
