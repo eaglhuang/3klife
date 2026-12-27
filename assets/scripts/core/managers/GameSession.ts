@@ -5304,6 +5304,8 @@ export class GameSession implements AcademyRecordPort {
         this._mainlineNurtureClearedOnce = false;
         this._firstBattleCleared = false;
         this._firstBattleTicketGranted = false;
+        // 戰鬥序號不存檔；留著會讓新檔被當成打過仗而補發首戰連線券
+        this._battleSerial = 0;
         this._yearEndDefenseYear = 0;
         this._yearEndDefenseResult = null;
         this._openingRedFaceShown = false;
