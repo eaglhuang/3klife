@@ -2130,10 +2130,11 @@ export class BattleUIBridge {
     if (!state || this._defenseGateOpen) return false;
     let troops = 0;
     state.units.forEach(u => { if (u.faction === Faction.Player && u.currentHp > 0) troops += 1; });
-    const blocked = isDefenseDeployBlocked(state.siegeDefender === Faction.Player, troops, this.autoPlay.active);
+    const rawBlocked = isDefenseDeployBlocked(state.siegeDefender === Faction.Player, troops, this.autoPlay.active);
     // 部署過一次就放行到本場結束：中途部隊全滅不能卡死自動代打與回合推進
-    if (!blocked) this._defenseGateOpen = true;
-    return blocked;
+    if (!rawBlocked) this._defenseGateOpen = true;
+    // 現在派不出兵、主將也出不了陣時不擋（只是暫時出不了，不開放閘門）
+    return rawBlocked && (this.ctx.ctrl?.canStillPlayerAct() ?? true);
   }
 
   /** 被閘門擋下時跳四語警告；回傳 true 表示已擋下 */

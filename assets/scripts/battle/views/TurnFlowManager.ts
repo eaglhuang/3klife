@@ -137,8 +137,9 @@ export class TurnFlowManager {
       this._needDeployHintShown = true;
       c.deployRuntime?.setNeedDeployHintVisible?.(true);
     };
-    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) notDeployedRed();
-    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player)) {
+    // 沒兵且現在派不出任何兵、主將也出不了陣：不擋，放行推進（否則卡死）
+    if (this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player) && c.ctrl.canStillPlayerAct()) notDeployedRed();
+    if (!this.bridge.isAutoPlayActive && units && endTurnNeedsDeploy(units.values(), Faction.Player) && c.ctrl.canStillPlayerAct()) {
       notDeployedRed();
       // 被擋下時兵種卡列輕閃，讓玩家一眼看到該往哪裡部署（PROG-2-10812）
       c.battleScenePanel?.flashTroopCards?.();
