@@ -1,0 +1,169 @@
+diff --git a/assets/scripts/ui/components/MaterialPlate.ts b/assets/scripts/ui/components/MaterialPlate.ts
+index 8fe1ede15..83f0b4112 100644
+--- a/assets/scripts/ui/components/MaterialPlate.ts
++++ b/assets/scripts/ui/components/MaterialPlate.ts
+@@ -5,6 +5,7 @@
+  * Until the art is loaded, or when it is missing, the node keeps its old look.
+  * Usage: setMaterialScope(screenRoot, 'porcelain'); MaterialPlate.attach(node, { kind: 'main' });
+  */
++import { guardPlateLayout } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Color, Component, Graphics, Label, Layout, Node, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
+ import {
+     isBoardKind, layoutMaterialSprite, MaterialBoardKind, materialBoardSkin, MaterialKind, MaterialState, materialInk, materialRim, resolveMaterialScope,
+@@ -170,6 +171,8 @@ export class MaterialPlate extends Component {
+     /** Hides the old skin: own sprite/graphics, skin layers without text, the detached CSS shadow. */
+     private _strip(node: Node): void {
+         const layout = node.getComponent(Layout);
++        // 停用的版面之後可能被重新啟用或直接呼叫 updateLayout：先讓它自己略過底板
++        guardPlateLayout(layout);
+         if (layout?.enabled) {
+             // The plate must not take part in a layout; the content is already placed.
+             layout.updateLayout();
+diff --git a/assets/scripts/ui/components/PlateRow.ts b/assets/scripts/ui/components/PlateRow.ts
+index b8a8ebcaa..1d7d2aa47 100644
+--- a/assets/scripts/ui/components/PlateRow.ts
++++ b/assets/scripts/ui/components/PlateRow.ts
+@@ -5,6 +5,7 @@
+  * Usage: PlateRow.attach(row, { kind: 'plate', solid: ['Sortie'] }).
+  */
+ import { _decorator, Color, Component, Graphics, Layout, Node, UITransform } from 'cc';
++import { guardPlateLayout } from '../core/PlateSafeLayout';
+ import { plateRowLayout, type PlateRowItem } from '../core/MaterialPlateLogic';
+ import { currentScreenCssScale } from '../core/ReadableText';
+ import { MATERIAL_BOARD_NODE, MATERIAL_PLATE_NODE, MaterialPlate, type PlateKind } from './MaterialPlate';
+@@ -117,9 +118,9 @@ export class PlateRow extends Component {
+ 
+     private _ensurePlate(parent: Node): Node {
+         if (this._plate?.isValid) return this._plate;
+-        // 底板掛在父節點上：父節點若有版面，先照沒有底板的樣子排好再停用
++        // 底板掛在父節點上：讓父版面自己略過它；包不了才照沒有底板的樣子排好再停用
+         const host = parent.getComponent(Layout);
+-        if (host?.enabled) {
++        if (!guardPlateLayout(host) && host?.enabled) {
+             host.updateLayout();
+             host.enabled = false;
+         }
+diff --git a/assets/scripts/ui/core/PlateSafeLayout.ts b/assets/scripts/ui/core/PlateSafeLayout.ts
+index 6a56b08e8..00d1089a5 100644
+--- a/assets/scripts/ui/core/PlateSafeLayout.ts
++++ b/assets/scripts/ui/core/PlateSafeLayout.ts
+@@ -4,20 +4,69 @@
+  * 被算進去，後面的字就整段往右推（橫拿大廳「推進一季」、名牌、資源列）。
+  */
+ import type { Layout, Node } from 'cc';
++import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
+ 
+ const DECOR = /^(MaterialPlate|MaterialBoard|Dividers)$|_PlateRow$|_baseSkin$/;
+ 
+ /** 裝飾底板（不該占版面的格子） */
+ export const isPlateDecor = (name: string): boolean => DECOR.test(name);
+ 
+-/** 排一次版面；有底板時排的當下先藏起來，排完還原並讓版面停用（不然引擎下一幀又把底板算進去） */
++/** 引擎 Layout 收集子節點用的內部成員（公開版 3.8 實查有；引擎改名就走退回做法） */
++interface LayoutInternals {
++    _checkUsefulObj?: () => void;
++    _usefulLayoutObj?: { node: Node }[];
++    _childrenDirty?: boolean;
++    _layoutDirty?: boolean;
++    __plateGuarded?: boolean;
++}
++
++let warned = false;
++
++/**
++ * 讓版面自己不把底板算一格：包住它收集子節點的方法，收完濾掉底板。包過之後直接 updateLayout、
++ * 重新啟用、引擎自動排都一樣。回傳 false 代表引擎沒有這個方法，呼叫端要改用停用版面的做法。
++ */
++export function guardPlateLayout(layout: Layout | null | undefined): boolean {
++    if (!layout) return false;
++    const inner = layout as unknown as LayoutInternals;
++    if (inner.__plateGuarded) return true;
++    const collect = inner._checkUsefulObj;
++    if (typeof collect !== 'function') {
++        if (!warned) {
++            warned = true;
++            UCUFLogger.warn(LogCategory.UI, '[PlateSafeLayout] Layout 沒有 _checkUsefulObj，改用停用版面的做法');
++        }
++        return false;
++    }
++    inner._checkUsefulObj = function (this: LayoutInternals): void {
++        collect.call(this);
++        const list = this._usefulLayoutObj;
++        if (!list) return;
++        const items = list.filter((t) => !isPlateDecor(t.node.name));
++        list.length = 0;
++        list.push(...items);
++    };
++    inner.__plateGuarded = true;
++    inner._childrenDirty = true;
++    // 停用中的版面（大廳凍結的自製分配）不弄髒，免得下一次一般呼叫蓋掉它
++    if (layout.enabled) inner._layoutDirty = true;
++    return true;
++}
++
++/** 排一次版面。包不了引擎方法時：有底板就排的當下先藏起來，排完還原並讓版面停用 */
+ export function relayoutIgnoringPlates(layout: Layout | null | undefined, force?: boolean): void {
+     if (!layout) return;
+     const decor: Node[] = ((layout as Layout & { node?: Node }).node?.children ?? []).filter((child: Node) => isPlateDecor(child.name));
++    const guarded = guardPlateLayout(layout);
+     if (!decor.length) {
+         layout.updateLayout(force);
+         return;
+     }
++    if (guarded) {
++        // 停用中的版面收不到髒標記，要強制排
++        layout.updateLayout(true);
++        return;
++    }
+     const shown = decor.filter((child) => child.active);
+     for (const child of shown) child.active = false;
+     // 停用的版面收不到髒標記：不強制的話轉向或改尺寸後再排等於沒做
+diff --git a/tests/HallPlateSafeLayout.test.ts b/tests/HallPlateSafeLayout.test.ts
+index e07fc4d6b..e6432ba64 100644
+--- a/tests/HallPlateSafeLayout.test.ts
++++ b/tests/HallPlateSafeLayout.test.ts
+@@ -2,7 +2,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+-import { isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
++import { guardPlateLayout, isPlateDecor, relayoutIgnoringPlates } from '../assets/scripts/ui/core/PlateSafeLayout';
+ 
+ interface Item { name: string; active: boolean; width: number; x: number }
+ 
+@@ -51,6 +51,35 @@ export function createHallPlateSafeLayoutSuite(): TestSuite {
+         assert.contains(read('assets/scripts/ui/core/UIPreviewLayoutBuilder.ts'), "child.name.startsWith('skinLayer_') || isPlateDecor(child.name)) return false;");
+     });
+ 
++    suite.test('元件自己守住：直接 updateLayout、重新啟用、底板重建都不占格', () => {
++        // 照公開版引擎：_childrenDirty 時才用 _checkUsefulObj 重收啟用中的子節點
++        const children = [item('MaterialPlate', 174.8), item('span_5', 80)];
++        const layout = {
++            enabled: true, _childrenDirty: false, _layoutDirty: false, _usefulLayoutObj: [] as { node: Item }[],
++            node: { children },
++            _checkUsefulObj(): void { this._usefulLayoutObj.length = 0; for (const node of this.node.children) if (node.active) this._usefulLayoutObj.push({ node }); },
++            updateLayout(): void {
++                if (this._childrenDirty) { this._checkUsefulObj(); this._childrenDirty = false; }
++                let x = 0;
++                for (const t of this._usefulLayoutObj) { t.node.x = x; x += t.node.width; }
++            },
++        };
++        const guard = () => guardPlateLayout(layout as unknown as Parameters<typeof guardPlateLayout>[0]);
++        assert.isTrue(guard());
++        const wrapped = layout._checkUsefulObj;
++        assert.isTrue(guard());
++        assert.isTrue(wrapped === layout._checkUsefulObj, '同一版面只包一次');
++        layout.updateLayout();
++        assert.equals(0, children[1].x);
++        children[0] = item('MaterialPlate', 174.8);
++        layout.enabled = false; layout.enabled = true; layout._childrenDirty = true;
++        children[1].x = -1;
++        layout.updateLayout();
++        assert.equals(0, children[1].x);
++        run(layout as unknown as ReturnType<typeof horizontal>);
++        assert.isTrue(layout.enabled, '守得住就不停用版面');
++    });
++
+     suite.test('沒有底板的版面照舊，不停用', () => {
+         const plain = horizontal(0, [item('a', 10), item('b', 10)]);
+         run(plain);
