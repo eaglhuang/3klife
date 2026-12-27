@@ -1,0 +1,155 @@
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 3405b67b8..920920228 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -27,6 +27,7 @@ import type { ThemeService } from '../core/ThemeService';
+ import { enforceTouchMinDesign } from '../core/TouchTargetMin';
+ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+ import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
++import { veilBeneath } from '../core/DrawVeil';
+ import { VictoryResultComposite } from './VictoryResultComposite';
+ import { applyAvatarKeepRatio } from './AvatarContain';
+ import { classicCardZoom, pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
+@@ -373,10 +374,12 @@ export class ResultPopupComposite extends CompositePanel {
+      * 節點停用（收窗或離開戰場）才釋放，被壓下的提示在收窗後補播。
+      */
+     protected onDisable(): void {
++        this._restoreBattle();
+         battleOverlayArbiter().release('result');
+     }
+ 
+     public async show(result: BattleResult): Promise<void> {
++        this._restoreBattle();
+         battleOverlayArbiter().claimOpen('result');
+         // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
+         // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
+@@ -428,7 +431,9 @@ export class ResultPopupComposite extends CompositePanel {
+         this._writeDetails(this._details.markShown());
+         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
+         opacity.opacity = this._reduceMotion ? 255 : 0;
+-        if (!this._reduceMotion) tween(opacity).to(0.3, { opacity: 255 }).start();
++        // 窗完全不透明後底下的戰場才停畫；淡入中還看得到
++        if (this._reduceMotion) this._veilBattle();
++        else tween(opacity).to(0.3, { opacity: 255 }).call(() => this._veilBattle()).start();
+         this._playRowReveal();
+     }
+ 
+@@ -567,7 +572,20 @@ export class ResultPopupComposite extends CompositePanel {
+         }, celebrate).then(() => panel.setReplayAllowed(this._replayAllowed));
+     }
+ 
++    private _unveil: (() => void) | null = null;
++
++    private _veilBattle(): void {
++        if (!this._visible || this._unveil || !this.node?.isValid) return;
++        this._unveil = veilBeneath(this.node);
++    }
++
++    private _restoreBattle(): void {
++        this._unveil?.();
++        this._unveil = null;
++    }
++
+     public hide(): void {
++        this._restoreBattle();
+         this._newPage?.close();
+         this._details.reset();
+         this._relief = null;
+diff --git a/assets/scripts/ui/core/DrawVeil.ts b/assets/scripts/ui/core/DrawVeil.ts
+index ce2e5ade5..7f7edd319 100644
+--- a/assets/scripts/ui/core/DrawVeil.ts
++++ b/assets/scripts/ui/core/DrawVeil.ts
+@@ -2,13 +2,40 @@
+  * DrawVeil — 被完全蓋住的節點只停繪製、不停邏輯。
+  * 用 UIOpacity=0：引擎合批時整棵子樹跳過；不觸發 onDisable／onEnable，訂閱、計時、動畫照舊。
+  */
+-import { Node, UIOpacity } from 'cc';
++import { Camera, Node, UIOpacity } from 'cc';
+ 
+ export function setNodeDrawn(node: Node, drawn: boolean): void {
+     const veil = node.getComponent(UIOpacity) ?? (drawn ? null : node.addComponent(UIOpacity));
+     if (veil) veil.opacity = drawn ? 255 : 0;
+ }
+ 
++/**
++ * 不透明的滿版窗蓋住整個戰場時：窗底下的 2D 子節點停畫，窗所在畫布以外的相機不畫任何層（仍照常清畫面）。
++ * 回傳還原函式；蓋住期間被別處改過的值不覆寫。
++ */
++export function veilBeneath(popup: Node): () => void {
++    const canvas = popup.parent;
++    if (!canvas) return () => undefined;
++    const veils: Array<[UIOpacity, number]> = [];
++    for (const node of canvas.children) {
++        if (node === popup) break;
++        if (!node.active || node.getComponent(Camera)) continue;
++        const veil = node.getComponent(UIOpacity) ?? node.addComponent(UIOpacity);
++        veils.push([veil, veil.opacity]);
++        veil.opacity = 0;
++    }
++    const cameras: Array<[Camera, number]> = [];
++    for (const camera of popup.scene?.getComponentsInChildren(Camera) ?? []) {
++        if (camera.node.isChildOf(canvas)) continue;
++        cameras.push([camera, camera.visibility]);
++        camera.visibility = 0;
++    }
++    return () => {
++        for (const [veil, opacity] of veils) if (veil.isValid !== false && veil.opacity === 0) veil.opacity = opacity;
++        for (const [camera, visibility] of cameras) if (camera.isValid !== false && camera.visibility === 0) camera.visibility = visibility;
++    };
++}
++
+ export interface CoverProbe {
+     /** 整頁子頁開著 */
+     subpage: boolean;
+diff --git a/tests/ResultVeilBeneath.test.ts b/tests/ResultVeilBeneath.test.ts
+new file mode 100644
+index 000000000..67c5559d7
+--- /dev/null
++++ b/tests/ResultVeilBeneath.test.ts
+@@ -0,0 +1,46 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 結算窗蓋住時戰場停畫、收窗恢復（假引擎：不代表真 Cocos 繪製次數） */
++export function createResultVeilBeneathSuite(): TestSuite {
++    const suite = new TestSuite('ResultVeilBeneath');
++
++    function node(active = true, opacity?: number, camera = false) {
++        let veil: { opacity: number } | null = opacity === undefined ? null : { opacity };
++        let cam = false;
++        return {
++            active,
++            getComponent: (type: { name?: string }) => (type?.name === 'Camera' ? (camera ? {} : null) : veil),
++            addComponent: () => (veil = { opacity: 255 }),
++            get opacity() { return veil?.opacity ?? 255; },
++            set opacity(v: number) { if (veil) veil.opacity = v; else cam = !cam; },
++        };
++    }
++
++    suite.test('窗底下停畫、相機不畫層；還原回原值，窗上面與停用的不動', () => {
++        const { veilBeneath } = require('../assets/scripts/ui/core/DrawVeil');
++        const hud = node(), shade = node(true, 128), off = node(false), lens = node(true, undefined, true), popup = node() as any, toast = node();
++        popup.parent = { children: [hud, shade, off, lens, popup, toast] };
++        const world = { visibility: 7, node: { isChildOf: () => false } };
++        const uiCam = { visibility: 3, node: { isChildOf: () => true } };
++        popup.scene = { getComponentsInChildren: () => [world, uiCam] };
++        const restore = veilBeneath(popup);
++        assert.equals([hud, shade, off, lens, toast].map((n) => n.opacity).join(), '0,0,255,255,255');
++        assert.equals([world.visibility, uiCam.visibility].join(), '0,3');
++        restore();
++        assert.equals([hud.opacity, shade.opacity].join(), '255,128');
++        assert.equals(world.visibility, 7);
++    });
++
++    suite.test('蓋住期間別處改過的值不覆寫', () => {
++        const { veilBeneath } = require('../assets/scripts/ui/core/DrawVeil');
++        const hud = node(), popup = node() as any;
++        popup.parent = { children: [hud, popup] };
++        popup.scene = null;
++        const restore = veilBeneath(popup);
++        hud.opacity = 90;
++        restore();
++        assert.equals(hud.opacity, 90);
++    });
++
++    return suite;
++}
