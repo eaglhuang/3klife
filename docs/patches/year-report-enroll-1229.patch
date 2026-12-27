@@ -1,0 +1,70 @@
+diff --git a/assets/scripts/core/systems/YearReport.ts b/assets/scripts/core/systems/YearReport.ts
+index e9a118117..0e476652c 100644
+--- a/assets/scripts/core/systems/YearReport.ts
++++ b/assets/scripts/core/systems/YearReport.ts
+@@ -30,2 +30,4 @@ export interface YearReport {
+     readonly graduates?: readonly { readonly generalId: string; readonly grade: string }[];
++    /** 第二年起：明年滿 15 歲、可送學府的孩子（不寫進存檔） */
++    readonly turningFifteen?: readonly string[];
+ }
+@@ -179,4 +181,4 @@ export function yearHighlights(
+     journal: readonly { readonly entryId: string; readonly timestamp: string }[],
+-    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean }[],
+-): Pick<YearReport, 'battlesWon' | 'graduates'> {
++    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean; readonly age?: number; readonly status?: string }[],
++): Pick<YearReport, 'battlesWon' | 'graduates' | 'turningFifteen'> {
+     if (year < 2) return {};
+@@ -192,3 +194,5 @@ export function yearHighlights(
+     });
+-    return { battlesWon, graduates };
++    const turningFifteen = people.filter((p) => (p.age ?? 0) >= 14 && (p.age ?? 0) < 15
++        && !p.graduationRating && (p.status ?? '').toLowerCase() !== 'dead').map((p) => p.id);
++    return { battlesWon, graduates, turningFifteen };
+ }
+@@ -202,2 +206,5 @@ export function buildYearReportRows(report: YearReport, nameOf: (generalId: stri
+     }
++    for (const id of report.turningFifteen ?? []) {
++        rows.push({ personId: id, key: 'ui.year_report.row_turning_fifteen', zhTW: '{0} 明年滿 15 歲，可以送去學府', args: [nameOf(id)] });
++    }
+     const people = report.people ?? [];
+diff --git a/i18n-requests/year-report-enroll-1229.json b/i18n-requests/year-report-enroll-1229.json
+new file mode 100644
+index 000000000..ba161d598
+--- /dev/null
++++ b/i18n-requests/year-report-enroll-1229.json
+@@ -0,0 +1,6 @@
++{
++  "task": "year-report-enroll-1229",
++  "requests": [
++    { "key": "ui.year_report.row_turning_fifteen", "zhTW": "{0} 明年滿 15 歲，可以送去學府", "screen": "year-report", "maxWidth": 36, "note": "{0} 是孩子名字" }
++  ]
++}
+diff --git a/i18n-requests/year-report-enroll-1229.translations.json b/i18n-requests/year-report-enroll-1229.translations.json
+new file mode 100644
+index 000000000..f9acc49c3
+--- /dev/null
++++ b/i18n-requests/year-report-enroll-1229.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "year-report-enroll-1229",
++  "note": "年報大事一列",
++  "translations": {
++    "zh-CN": { "ui.year_report.row_turning_fifteen": "{0} 明年满 15 岁，可以送去学府" },
++    "en": { "ui.year_report.row_turning_fifteen": "{0} turns 15 next year and can join the Academy" },
++    "ja": { "ui.year_report.row_turning_fifteen": "{0}は来年15歳、学府に入れます" }
++  }
++}
+diff --git a/tests/YearReport.test.ts b/tests/YearReport.test.ts
+index e667c6a1d..7365f435d 100644
+--- a/tests/YearReport.test.ts
++++ b/tests/YearReport.test.ts
+@@ -77,2 +77,9 @@ export function createYearReportSuite(): TestSuite {
+ 
++    suite.test('第二年起：明年滿 15 歲的孩子列一列，已結業、已歿、其他年齡不列', () => {
++        const people = [{ id: 'kid', age: 14.75 }, { id: 'small', age: 13.75 }, { id: 'grown', age: 15 },
++            { id: 'done', age: 14.25, graduationRating: 'A' }, { id: 'gone', age: 14.5, status: 'dead' }];
++        assert.equals('kid', require('../assets/scripts/core/systems/YearReport').yearHighlights(2, 7, [], people).turningFifteen.join());
++        assert.equals(undefined, require('../assets/scripts/core/systems/YearReport').yearHighlights(1, 3, [], people).turningFifteen);
++    });
++
+     return suite;
