@@ -2,7 +2,7 @@
  * CivilianNpcView.ts — 市井 Q 頭彈跳＋底盤元件（P23-N04，包23 M2）
  *
  * 純邏輯與 cc 元件放同一檔，純函式（彈跳縮放、底盤樣式）可在 ts-node 直接測：
- *  - 彈跳：只用縮放補間（落地壓扁、起跳拉長），重用 shared/presentation/anim/curves.ts 的
+ *  - 彈跳：只用等比縮放補間（落地略小、起跳略大，永遠是正圓），重用 shared/presentation/anim/curves.ts 的
  *    `anticipate` scale 曲線；不做逐幀、不另寫第二套彈跳。
  *  - 底盤依身分分色：史實武將＝五階稀有度色（沿用 DS3_RARITY_PILL_BG）；
  *    設施主理人＝木紋／青銅底＋職業小圖示（單色字形）；路人＝素色半透明。
@@ -125,7 +125,9 @@ export function civilianScaleAt(elapsed: number): readonly [number, number] {
         ctx,
         out,
     );
-    return [out.a, out.b];
+    // 大頭是正圓：只取高度那一路、幅度減半，寬高一起縮放（不壓扁、不拉長）
+    const s = 1 + (out.b - 1) * 0.5;
+    return [s, s];
 }
 
 function toColor(rgb: UIRgb, alpha: number): Color {

@@ -25,12 +25,15 @@ const RARITIES: readonly GeneralDetailRarityTier[] = ['common', 'rare', 'epic', 
 export function createCivilianNpcViewSuite(): TestSuite {
     const suite = new TestSuite('CivilianNpcView (市井 Q 頭彈跳與底盤 P23-N04)');
 
-    suite.test('彈跳：起點為 1:1，預備段到達壓扁與拉長的極值', () => {
-        const [sx0, sy0] = civilianScaleAt(0);
-        assert.isTrue(Math.abs(sx0 - 1) < 1e-9 && Math.abs(sy0 - 1) < 1e-9, '起點應為 1:1');
-        const [sxPre, syPre] = civilianScaleAt(CIVILIAN_BOUNCE.preSec);
-        assert.isTrue(Math.abs(sxPre - CIVILIAN_BOUNCE.pre[0]) < 1e-6, `預備段 x 應為 ${CIVILIAN_BOUNCE.pre[0]}，實際 ${sxPre}`);
-        assert.isTrue(Math.abs(syPre - CIVILIAN_BOUNCE.pre[1]) < 1e-6, `預備段 y 應為 ${CIVILIAN_BOUNCE.pre[1]}，實際 ${syPre}`);
+    suite.test('彈跳：起點為 1:1，任何相位寬高同倍率（大頭不變橢圓）', () => {
+        assert.equals(1, civilianScaleAt(0)[0]);
+        let min = 1;
+        for (let t = 0; t < CIVILIAN_BOUNCE.cycleSec * 2; t += 0.005) {
+            const [sx, sy] = civilianScaleAt(t);
+            assert.equals(sx, sy, `t=${t.toFixed(3)}`);
+            min = Math.min(min, sx);
+        }
+        assert.isTrue(min < 0.97, '要看得出彈跳');
     });
 
     suite.test('彈跳：只做縮放，x／y 全程落在合理區間（無逐幀資料、不超出 0.8～1.25）', () => {
