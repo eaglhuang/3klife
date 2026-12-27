@@ -4763,6 +4763,7 @@ export class LobbyScene extends Component {
             ? Promise.resolve(this._destinyPoolHost)
             : this._mountPreviewScreenHost('DestinyPoolHost', GACHA_PULL_RESULT_SCREEN_ID, [], false))
             .then(host => {
+                if (this._openingFlow && !this._isOpeningInProgress()) { host.node.destroy(); return host; }
                 this._destinyPoolHost = host;
                 rebuildOnRotate(host, () => { void this._openingPanels?.redrawDestiny().then(() => this._keepOpeningOnTop()); });
                 return host;
@@ -6120,10 +6121,13 @@ export class LobbyScene extends Component {
         const panels = introPanelsFor(services().session.isReworkSave(), (key, zh) => i18n.tr(key, zh));
         this._intro = new OpeningIntroController(panels, { texts: panels.map((panel) => panel.text), skipLabel: i18n.t('ui.opening.intro.skip') });
         this._openingFlow = createNewPlayerOpeningFlow();
-        this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
-            { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
-        ], false);
-        this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
+        // 開場已看完的存檔不掛長卷（沒有未完成的幕）
+        if (this._isNewPlayer || services().session.openingPhase !== null) {
+            this._introHost = await this._mountPreviewScreenHost('OpeningIntroHost', 'opening-intro-screen', [
+                { buttonId: 'btnIntroNext', handler: () => { this._onClickIntroNext(); } },
+            ], false);
+            this._rebuildOpeningHost(this._introHost, () => { this._refreshIntro(); });
+        }
         if (this._isNewPlayer) {
             this._openingFlow.start();
             this._recordOpeningPhase();
@@ -6143,6 +6147,7 @@ export class LobbyScene extends Component {
         this._onOpeningPhaseAdvanced();
         // 開場最後一幕結束才把大廳打開（PROG-2-1620）
         // 開場優先掛載（PROG-2-2223）時大廳可能還沒掛完：先顯示整備提示，交給 start() 掛完後開大廳
+        if (wasInProgress && !this._isOpeningInProgress()) this._disposeOpeningHosts();
         if (wasInProgress && !this._isOpeningInProgress() && !this._openingUiReady) {
             this._showLobbyLoadingHint();
         } else if (wasInProgress && !this._isOpeningInProgress()) {
@@ -6155,6 +6160,18 @@ export class LobbyScene extends Component {
         } else {
             this._refreshPopupAvailability();
         }
+    }
+
+    /** 開場只播一次：結束就拆掉開場專用畫面，節點銷毀時借的立繪跟著歸還 */
+    private _disposeOpeningHosts(): void {
+        this.unschedule(this._tickIntro);
+        this._introTickScheduled = false;
+        if (this._showcaseHost) this._releaseShowcaseArt();
+        for (const host of [this._introHost, this._showcaseHost, this._destinyPoolHost, this._youthPickHost]) {
+            if (host?.node?.isValid) host.node.destroy();
+        }
+        this._introHost = this._showcaseHost = this._destinyPoolHost = this._youthPickHost = null;
+        this._destinyPoolHostLoad = null;
     }
 
     /** 新玩家開場是否還在某一幕（intro／destiny／showcase）；大廳主畫面在此期間不顯示 */
@@ -6218,6 +6235,7 @@ export class LobbyScene extends Component {
                 if (!needsOriginPick(services().session.playerOriginId)) { show(); return; }
                 if (this._originPick?.isOpen) return;
                 this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
+                    this._originPick?.node?.destroy();
                     this._originPick = null;
                     show();
                 }, message => this._showToast(message));
