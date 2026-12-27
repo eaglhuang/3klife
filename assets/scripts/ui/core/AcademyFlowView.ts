@@ -3,7 +3,7 @@
  * AcademyFlowView — 學府入學／修業兩個畫面的文字與顯示狀態（純邏輯，不依賴 cc）
  *
  * 輸入是控制器整理好的 ViewModel，輸出是 FlowView（texts / actives / enabled / fills），
- * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
+ * key 對應 academy-enroll-main.json 的節點 id（修業畫面沒有版面檔，id 是新修業頁轉接用的欄位代號），
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, ACADEMY_YEAR_TURNS, academyPhaseOf, academyYearOf, AcademyControlMode, AcademyId, type AcademyInterruptKind, type AcademyStateSnapshot, type AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';

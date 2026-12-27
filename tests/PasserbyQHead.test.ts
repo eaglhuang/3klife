@@ -1,5 +1,5 @@
 /**
- * PasserbyQHead.test.ts — 路人職業 → Q 頭素材對照（16:30 派工）
+ * PasserbyQHead.test.ts — 路人職業 → Q 頭素材對照（8 種全部上街）
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -11,16 +11,16 @@ const NPC_DIR = path.join(__dirname, '..', 'assets', 'resources', 'life', 'stree
 export function createPasserbyQHeadSuite(): TestSuite {
     const suite = new TestSuite('PasserbyQHead（路人 Q 頭對照；16:30）');
 
-    suite.test('對照表照派工：6 組，songstress／drunkard 不接', () => {
+    suite.test('對照表：8 組，songstress／drunkard 也接上', () => {
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.street_vendor, 'street_peddler');
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.teahouse_keeper, 'teahouse_owner');
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.blacksmith, 'blacksmith');
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.student, 'scholar');
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.herb_shop, 'apothecary_apprentice');
         assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.patrol_soldier, 'yamen_constable');
-        assert.equals(Object.keys(PASSERBY_QHEAD_BY_OCCUPATION).length, 6);
-        assert.isTrue(!Object.values(PASSERBY_QHEAD_BY_OCCUPATION).includes('songstress'));
-        assert.isTrue(!Object.values(PASSERBY_QHEAD_BY_OCCUPATION).includes('drunkard'));
+        assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.drunkard, 'drunkard');
+        assert.equals(PASSERBY_QHEAD_BY_OCCUPATION.songstress, 'songstress');
+        assert.equals(Object.keys(PASSERBY_QHEAD_BY_OCCUPATION).length, 8);
     });
 
     suite.test('沒有對應的職業回傳 null（維持圓牌字）', () => {

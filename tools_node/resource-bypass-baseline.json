@@ -148,12 +148,8 @@
     "assets/scripts/ui/components/portrait/PortraitSoftMask.ts": {
       "L1": 1
     },
-    "assets/scripts/ui/core/AcademyStageHost.ts": {
+    "assets/scripts/ui/coreux/AcademySessionSfx.ts": {
       "L2": 2
-    },
-    "assets/scripts/ui/core/AcademyStagePanel.ts": {
-      "R1": 1,
-      "R2": 1
     },
     "assets/scripts/ui/core/BattleTouchEnlargeApplier.ts": {
       "L1": 1

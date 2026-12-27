@@ -43,3 +43,76 @@ export function placeBubble(speakerX: number, headY: number, w: number, h: numbe
     const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
     return { x, y, tipX, tipY: headY - 8 };
 }
+
+/** 擺不下時依序縮小的倍率 */
+const CLEAR_SCALES = [1, 0.85, 0.72] as const;
+
+/**
+ * 不蓋住 crowd（街坊、狗）的落點：往旁邊或往上挪，再不行就縮小；都擺不下回 null（那一則先不顯示）。
+ * 上方擺不下換到腳下（給了 below 時）；不蓋到自己的臉。沒有 crowd 時同 placeBubble。
+ */
+export function placeBubbleClear(
+    speakerX: number, headY: number, w: number, h: number, view: BubbleView,
+    others: readonly BubbleRect[], crowd: readonly BubbleRect[],
+    /** 說話者下方可放的上緣：上方擺不下時換到腳下 */
+    below?: number,
+): (BubblePlacement & { scale: number }) | null {
+    if (!crowd.length) return { ...placeBubble(speakerX, headY, w, h, view, others), scale: 1 };
+    for (const scale of CLEAR_SCALES) {
+        const bw = w * scale;
+        const bh = h * scale;
+        const clampX = (v: number): number => Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN - bw, v));
+        const clampY = (v: number): number => Math.max(view.b + BUBBLE_MARGIN, Math.min(view.t - BUBBLE_MARGIN - bh, v));
+        const floor = Math.min(headY, clampY(headY));
+        const xs = [speakerX - bw / 2, speakerX - bw * 1.1, speakerX + bw * 0.1];
+        const ys = [headY];
+        crowd.forEach((c) => { xs.push(c.x - bw - STACK_GAP, c.x + c.w + STACK_GAP); ys.push(c.y + c.h + STACK_GAP); });
+        others.forEach((o) => ys.push(o.y + o.h + STACK_GAP));
+        let best: { x: number; y: number; cost: number } | null = null;
+        for (const rawX of xs) {
+            const x = clampX(rawX);
+            // 離說話者太遠，尾巴指不到
+            if (speakerX < x - bw * 0.25 || speakerX > x + bw * 1.25) continue;
+            for (const rawY of below === undefined ? ys : ys.concat(below - bh)) {
+                const y = clampY(rawY);
+                if (y < floor && !(below !== undefined && y <= below - bh)) continue;
+                const box = { x, y, w: bw, h: bh };
+                if (crowd.some((c) => box.x < c.x + c.w && c.x < box.x + box.w && box.y < c.y + c.h && c.y < box.y + box.h)) continue;
+                if (others.some((o) => bubbleConflict(box, o))) continue;
+                // 腳下是最後手段
+                const cost = Math.abs(x + bw / 2 - speakerX) + Math.abs(y - headY) + (y < floor ? 1e6 : 0);
+                if (!best || cost < best.cost) best = { x, y, cost };
+            }
+        }
+        if (best) {
+            const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
+            const under = below !== undefined && best.y <= below - bh && best.y < floor;
+            return { x: best.x, y: best.y, tipX, tipY: under ? below + STACK_GAP : headY - 8, scale };
+        }
+    }
+    return null;
+}
+
+/**
+ * 頭像右上角的小泡泡（有故事／有戲）：先貼右上角，會蓋到別人的臉或固定介面、超出畫面才換左上、正上、兩側、下方。
+ * (cx, cy, r)＝說話者的頭（圓心與半徑）；回傳泡泡左下角。全都擺不下就用右上角夾回畫面內。
+ */
+export function placeCornerBadge(
+    cx: number, cy: number, r: number, w: number, h: number, view: BubbleView, avoid: readonly BubbleRect[],
+): { x: number; y: number } {
+    // 圓周 45 度角：貼著頭但不蓋臉
+    const c = r * Math.SQRT1_2;
+    const spots = [
+        { x: cx + c, y: cy + c },
+        { x: cx - c - w, y: cy + c },
+        { x: cx - w / 2, y: cy + r },
+        { x: cx + r, y: cy - h / 2 },
+        { x: cx - r - w, y: cy - h / 2 },
+        { x: cx + c, y: cy - c - h },
+        { x: cx - c - w, y: cy - c - h },
+    ];
+    const ok = spots.find((p) => p.x >= view.l && p.x + w <= view.r && p.y >= view.b && p.y + h <= view.t
+        && !avoid.some((a) => p.x < a.x + a.w && a.x < p.x + w && p.y < a.y + a.h && a.y < p.y + h));
+    if (ok) return ok;
+    return { x: Math.max(view.l, Math.min(view.r - w, spots[0].x)), y: Math.max(view.b, Math.min(view.t - h, spots[0].y)) };
+}

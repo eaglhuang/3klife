@@ -110,14 +110,14 @@ export function createLifeVenueClosedShopSuite(): TestSuite {
         P.checkClosedAfterSlot.call(self);
         assert.isTrue(self.closedPending, '夜間在打烊的店內要記下');
 
-        // 開著說話頁：不回大街
-        self.talk = {};
+        // 開著送禮列：不回大街
+        self.streetGift = {};
         P.tickClosedLeave.call(self, 5);
         assert.isFalse(!!calls.enterScene, '面板開著不中斷');
         assert.isTrue(self.closedPending, '仍待回');
 
         // 面板關了：先顯示打烊提示，倒數 1.5 秒後回大街
-        self.talk = null;
+        self.streetGift = null;
         P.tickClosedLeave.call(self, 0.1);
         assert.equals(CLOSED_KEY, self.sceneLineLabel.string, '先提示打烊');
         assert.isFalse(!!calls.enterScene, '倒數中還不回');

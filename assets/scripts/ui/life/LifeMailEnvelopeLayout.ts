@@ -45,8 +45,11 @@ export function layoutMailEnvelope(w: number, h: number, find: Rect, avoid: read
     const x = find.x + find.w - size.w;
     const y0 = find.y + find.h + gap;
     const maxRows = Math.max(1, Math.floor((h / 2 - margin - y0) / (size.h + gap)) + 1);
-    for (let r = 0; r < maxRows; r++) {
-        const cand: Rect = { x, y: y0 + r * (size.h + gap), w: size.w, h: size.h };
+    const ys = Array.from({ length: maxRows }, (_, r) => y0 + r * (size.h + gap));
+    // 直式往下靠：緊貼在擋路物（橫條）上緣，不照整格跳，右欄才不會頂到人物帶
+    if (size.portrait) for (const a of avoid) if (a.y + a.h + gap > y0) ys.push(a.y + a.h + gap);
+    for (const y of ys.sort((a, b) => a - b)) {
+        const cand: Rect = { x, y, w: size.w, h: size.h };
         if (cand.y + cand.h > h / 2 - margin) break;
         let hit = false;
         for (let i = 0; i < avoid.length; i++) {

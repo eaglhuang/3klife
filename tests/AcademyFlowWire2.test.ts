@@ -8,6 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { sessionClickers } from './AcademySessionClickers';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
 import { ACADEMY_FLOW_PENDING_ZH_TW, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
 import { ACADEMY_SUPPORT_FORMATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademySupportFormationView';
@@ -107,7 +108,8 @@ async function harness(opts: Opts = {}) {
     let tokens = opts.tokens ?? 3;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { reg(b); return enroll; },
-        mountSessionHost: async (b) => { reg(b); return session; },
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         ...(opts.summer ? { mountSummerEventHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return summerEvent; } } : {}),
         ...(opts.review ? { mountProgressReviewHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return review; } } : {}),
         ...(opts.reviewPage ? { reviewPage: { render: (v: AcademyFlowViewState, p: () => void) => { page.view = v; page.press = p; }, hide: () => { page.view = null; } } } : {}),
@@ -148,6 +150,7 @@ async function harness(opts: Opts = {}) {
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
+    Object.assign(clickers, sessionClickers(ctrl));
     await ctrl.openEnroll();
     return { ctrl, page, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen, toasts };
 }

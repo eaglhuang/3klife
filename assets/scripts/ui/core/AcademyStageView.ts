@@ -3,7 +3,7 @@
  * AcademyStageView — 修業主畫面「舞台」的 ViewModel（純邏輯，不依賴 cc）
  *
  * 把快照與引擎給的課程卡整理成畫面要的資料：倒數目標、心情、五維評級、五張課程卡（教官、好感、
- * 預估增益、失敗率、彩圈）、操作提示與訓練演出劇本。AcademyStagePanel／AcademyTrainFxLayer 照單繪製。
+ * 預估增益、失敗率、彩圈）、操作提示與訓練演出劇本。修業頁經 AcademySessionExtra 取用；訓練演出劇本由 AcademyTrainFxLayer 照單繪製。
  * 門檻值一律讀引擎現有設定，本檔不自訂遊戲規則；評級字母分段只供顯示（暫定）。
  *
  * Unity 對照：像 Presenter 產出的 ViewModel，MonoBehaviour 只負責畫。
@@ -309,8 +309,20 @@ export interface TrainFxScript {
     skipText: string;
 }
 
-/** 演出用到的音效（audio bundle 的 clip 名），畫面開啟時預載 */
-export const ACADEMY_FX_SOUNDS: readonly string[] = ['ult_c_burst', 'tactic_heal_sparkle', 'buff', 'hurt'];
+/** 訓練結果對應的音效（audio bundle 的 clip 名）與音量；修業頁播放（AcademySessionSfx），演出劇本也引用 */
+export const ACADEMY_TRAIN_SFX: Readonly<Record<TrainFxTier, { sounds: readonly string[]; volume: number }>> = {
+    rainbow: { sounds: ['ult_c_burst', 'tactic_heal_sparkle'], volume: 1 },
+    normal: { sounds: ['buff'], volume: 0.7 },
+    fail: { sounds: ['hurt'], volume: 0.7 },
+};
+
+/** 演出用到的音效，畫面開啟時預載 */
+export const ACADEMY_FX_SOUNDS: readonly string[] = Object.values(ACADEMY_TRAIN_SFX).flatMap((s) => s.sounds);
+
+/** 失敗優先，其次彩圈（友情訓練大成功），其餘一般成功 */
+export function trainFxTierOf(fx: Readonly<Pick<IAcademyTrainFx, 'failed' | 'rainbow'>>): TrainFxTier {
+    return fx.failed ? 'fail' : fx.rainbow ? 'rainbow' : 'normal';
+}
 
 export function trainFxScript(
     fx: Readonly<IAcademyTrainFx>,
@@ -321,7 +333,7 @@ export function trainFxScript(
     reward = '',
 ): TrainFxScript {
     const t = stageTextOf(lookup);
-    const tier: TrainFxTier = fx.failed ? 'fail' : fx.rainbow ? 'rainbow' : 'normal';
+    const tier = trainFxTierOf(fx);
     const notes = fx.bondChanges.filter((c) => c.unlockedRainbow).map((c) => t(`${K}fx.unlock`, mentorNames[c.id] ?? c.id));
     if (fx.setback && !fx.failed) notes.push(t(`${K}fx.setback`));
     const multi = fx.rainbowCount > 1;
@@ -329,9 +341,9 @@ export function trainFxScript(
         : tier === 'normal' ? t(`${K}fx.success`)
             : t(multi ? `${K}fx.double_rainbow` : `${K}fx.rainbow`);
     const base = {
-        rainbow: { durationSec: 2.4, sparks: multi ? 72 : 52, rays: 18, rings: 3, shakePx: multi ? 26 : 18, sounds: ['ult_c_burst', 'tactic_heal_sparkle'] },
-        normal: { durationSec: 0.9, sparks: 12, rays: 0, rings: 1, shakePx: 0, sounds: ['buff'] },
-        fail: { durationSec: 1.2, sparks: 10, rays: 0, rings: 0, shakePx: 9, sounds: ['hurt'] },
+        rainbow: { durationSec: 2.4, sparks: multi ? 72 : 52, rays: 18, rings: 3, shakePx: multi ? 26 : 18, sounds: ACADEMY_TRAIN_SFX.rainbow.sounds },
+        normal: { durationSec: 0.9, sparks: 12, rays: 0, rings: 1, shakePx: 0, sounds: ACADEMY_TRAIN_SFX.normal.sounds },
+        fail: { durationSec: 1.2, sparks: 10, rays: 0, rings: 0, shakePx: 9, sounds: ACADEMY_TRAIN_SFX.fail.sounds },
     }[tier];
     return {
         tier, ...base, title, notes, reward,

@@ -37,11 +37,12 @@ export function splitChoiceLabel(label: string): { title: string; note: string }
 
 const textHeight = (text: string, size: number, width: number): number => (text ? Math.ceil(uxLineCount(text, size, width) * size * UX_LINE) : 0);
 
-/** 依按鈕寬度量出每顆的高度；有 effect 欄位時維持左標題、右效果兩欄 */
-export function eventChoiceBlocks(buttons: readonly SessionPanelButton[], width: number): EventChoiceBlock[] {
+/** 依按鈕寬度量出每顆的高度；有 effect 欄位時維持左標題、右效果兩欄；stacked（橫拿矮畫面）改成效果併成一段放標題下 */
+export function eventChoiceBlocks(buttons: readonly SessionPanelButton[], width: number, stacked = false): EventChoiceBlock[] {
     return buttons.map((b) => {
-        const effect = b.effect ?? '';
-        const { title, note } = effect ? { title: b.label, note: '' } : splitChoiceLabel(b.label);
+        const under = stacked && !!b.effect;
+        const effect = under ? '' : b.effect ?? '';
+        const { title, note } = under ? { title: b.label, note: b.effect!.split('\n').join('、') } : effect ? { title: b.label, note: '' } : splitChoiceLabel(b.label);
         const titleW = effect ? Math.round(width * 0.6) : width - PAD_X * 2;
         const titleH = textHeight(title, TITLE_SIZE, titleW);
         const noteH = textHeight(note, NOTE_SIZE, width - PAD_X * 2);

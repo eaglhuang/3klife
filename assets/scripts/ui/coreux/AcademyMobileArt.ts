@@ -5,13 +5,15 @@
  * 規則全部重用既有函式，不在這裡複製：
  * - 場景：sceneArtPath（core/life/LifeSceneArt）
  * - 課程圖示：academyIconCandidates（ui/core/AcademyIconMap），先用 training，再用 stat
- * - 學員大立繪：bustCandidates → resolveGeneralPortraitResources（與 AcademyStageHost 同順序）
+ * - 學員大立繪：bustCandidates → resolveGeneralPortraitResources（人物代號優先、缺圖退回備援）
  * - Q 頭：qheadCandidates → avatarCandidates → 未知頭像（與 AvatarTalkHead／GeneralAvatarLoader 同順序）
  * - Q 版全身：sprites/generals/chibi/<file>_chibi，只列 CHIBI_GENERAL_IDS 內有檔的武將
  *
  * 學員是未成年角色：只用逐張看過、衣著完整端莊的本人立繪（MODEST_STUDENT_PORTRAIT_IDS），不加任何其他風格的立繪路徑。
  */
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
+import { isFemale } from '../../core/systems/BreedingSystem';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import {
     avatarCandidates,
     avatarPlaceholderPath,
@@ -72,7 +74,7 @@ export type StudentGender = 'f' | 'm';
 export type StudentStage = 'child' | 'teen';
 
 export function studentGenderOf(gender?: string | null): StudentGender {
-    return gender === '女' || gender === 'f' || gender === 'female' ? 'f' : 'm';
+    return isFemale({ gender: gender ?? '' } as GeneralConfig) ? 'f' : 'm';
 }
 
 export function studentStageOf(age?: number | null): StudentStage {

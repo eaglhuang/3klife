@@ -74,7 +74,7 @@ import {
 } from '../../core/systems/nurture/AcademyGuideSteps';
 import { ACADEMY_ONBOARDING_CONFIG, createNewOnboardingDone, markOnboardingStepDone, isOnboardingHintExpired, pickOnboardingHint, skipOnboarding, type AcademyOnboardingHint } from '../../core/systems/nurture/AcademyOnboardingGuide';
 import { eatCanteenDish } from '../../core/systems/nurture/AcademyCanteenWire';
-import { amiRecapOf } from '../../core/systems/nurture/AcademyAmiRecap';
+import { amiRecapOf, hasAmiArrived } from '../../core/systems/nurture/AcademyAmiRecap';
 import { termThemeName, termThemeOpening } from '../../core/systems/nurture/AcademyTermTheme';
 import { trainBreakthroughStatLines } from '../../core/systems/nurture/AcademyTrainBreakthrough';
 import { rivalResultOf, type AcademyRivalResult } from '../../core/systems/nurture/AcademyRival';
@@ -99,7 +99,6 @@ import {
     type AcademyFlowTextLookup,
     type AcademyFlowViewState,
     type AcademySessionMode,
-    academyHintLineText,
     academyShopViewModel,
     academySummerSelectModel,
     type AcademySettleSummary,
@@ -110,7 +109,7 @@ import {
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
 import { getAcademyCourseCards, getAcademyLastTrainFx, type IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
-import { stageModel, type StageInput } from './AcademyStageView';
+import { stageModel } from './AcademyStageView';
 import { academySessionExtraOf } from './AcademySessionExtra';
 import { academyMobileDataOf, mentorArtIdOf } from './AcademyMobileData';
 import type { AcademyRivalPageInput } from '../coreux/AcademyRivalLayout';
@@ -255,22 +254,14 @@ export interface AcademyChildLike {
     academyGraduateHistory?: unknown;
 }
 
-/** 修業舞台（PROG-2-11272）：課程卡繪製與訓練演出；實作在 AcademyStageHost */
-export interface AcademyStagePort<H> {
-    render(host: H, input: StageInput): void;
-    playTrain(host: H, fx: IAcademyTrainFx, before: Readonly<AcademyStateSnapshot['stats']>, after: Readonly<AcademyStateSnapshot['stats']>, mentorNames: Readonly<Record<string, string>>, reward?: string): void;
-    stop(): void;
-}
-
 export interface AcademyFlowDeps<H extends AcademyHostLike> {
-    /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
-    stage?: AcademyStagePort<H>;
     /** 第一次送人上學：入學不開支援編組、第一堂課點一下就練（沒接視為否） */
     firstAdmission?(): boolean;
     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
     onSessionClosed?(): void;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
-    mountSessionHost(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 修業畫面重畫（開啟與每次動作後）；大廳開或重畫 coreux 修業頁，操作走 sessionAction */
+    renderSession(view: AcademyFlowViewState): void;
     apply(host: H, view: AcademyFlowViewState): void;
     bringToFront(host: H): void;
     lookup(): AcademyFlowTextLookup;
@@ -354,7 +345,7 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
      * 女神祈禱演出（第 18、36 回合）：宿主用 AcademyGoddessPrayerFx.play(result, { sprint: plan.playOptions.sprint, onFinish })播放。
      * 演出結束必須呼叫 onFinish，結果面板才會出現；沒接這個依賴時，直接顯示結果面板。
      */
-    playPrayerFx?(host: H, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
+    playPrayerFx?(plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
     /** 進度評量面板宿主（#3922）：第 6、12、24、30 回合結束確認後跳出；沒掛宿主就不顯示 */
     mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 進度評量整頁版（大廳用這個，不掛舊宿主）；press＝按下確定 */
@@ -475,7 +466,8 @@ async function presentRivalPage(
 
 export class AcademyFlowController<H extends AcademyHostLike> {
     private _enrollHost: H | null = null;
-    private _sessionHost: H | null = null;
+    /** mount() 完成前不畫修業頁 */
+    private _mounted = false;
     private readonly _manager: AcademyAntiSLManager;
     /** 防 SL 管理器的同步快取；權威端是 api（save.read／save.write） */
     private readonly _store = new AcademyRecordCache();
@@ -613,10 +605,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return this._enrollHost;
     }
 
-    public get sessionHost(): H | null {
-        return this._sessionHost;
-    }
-
     public async mount(): Promise<void> {
         const enrollBindings: AcademyButtonBinding[] = [
             { buttonId: 'btnAcEnrollBack', handler: () => this.closeAll() },
@@ -628,36 +616,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcEnrollShop', handler: () => this.openShopFromEnroll() },
             ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcAcademy${i}`, handler: () => this.pickAcademy(i) })),
             ...Array.from({ length: 4 }, (_, i) => ({ buttonId: `btnAcMentor${i}`, handler: () => { void this.cycleMentor(i); } })),
-        ];
-        const sessionBindings: AcademyButtonBinding[] = [
-            { buttonId: 'btnAcLeave', handler: () => { void this.leave(); } },
-            { buttonId: 'btnAcMode', handler: () => { void this.cycleSessionMode(); } },
-            { buttonId: 'btnAcRest', handler: () => { void this.act({ actionType: 'REST' }); } },
-            { buttonId: 'btnAcSummerCamp', handler: () => this.openSummerSelect() },
-            { buttonId: 'summerCampSelectClose', handler: () => this.closeSummerSelect() },
-            ...Array.from({ length: ACADEMY_SUMMER_CAMP_SELECT_SLOTS }, (_, i) => ({ buttonId: `summerCampItemPick${i}`, handler: () => { void this.pickSummerPolicy(i); } })),
-            { buttonId: 'btnAcShop', handler: () => this.openShop() },
-            ...['shopClose', 'shopTabTactic', 'shopTabFacility', 'shopTabSpend', 'shopPagePrev', 'shopPageNext'].map((id) => ({ buttonId: id, handler: () => this.tapShop(id) })),
-            { buttonId: 'btnAcLedger', handler: () => this.toggleLedger() },
-            { buttonId: 'btnAcCanteen', handler: () => { void this.eatCanteen(); } },
-            { buttonId: 'btnAcLedgerClose', handler: () => this.toggleLedger(false) },
-            { buttonId: 'btnAcOuting', handler: () => this.openOuting() },
-            { buttonId: 'outingMenuClose', handler: () => this.closeOuting() },
-            ...Array.from({ length: ACADEMY_OUTING_MENU_SLOTS }, (_, i) => ({ buttonId: `outingItem${i}`, handler: () => { void this.pickOuting(i); } })),
-            { buttonId: 'btnAcPrayerOk', handler: () => { void this.dismissPrayer(); } },
-            { buttonId: 'btnAcConfirm', handler: () => { void this._confirmByPlayer(); } },
-            { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
-            { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
-            { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
-            { buttonId: 'btnAcDecline', handler: () => { void this.tapDecline(); } },
-            { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
-            { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
-            { buttonId: 'btnAcEventC', handler: () => { void this.pickEventOption('C'); } },
-            { buttonId: 'btnAcGuideOk', handler: () => { void this.dismissGuide(false); } },
-            { buttonId: 'btnAcGuideReplay', handler: () => { void this.replayGuide(); } },
-            { buttonId: 'btnAcGuideSkip', handler: () => { void this.requestSkipGuide(); } },
-            ...ACADEMY_STAT_KEYS.map((key) => ({ buttonId: `btnAcTrain_${key}`, handler: () => { void this.tapCourse(key); } })),
-            ...Array.from({ length: 5 }, (_, i) => ({ buttonId: `btnAcCard${i}`, handler: () => { void this.pickCard(i); } })),
         ];
         const interruptBindings: AcademyButtonBinding[] = [
             ...Array.from({ length: ACADEMY_INTERRUPT_OPTION_SLOTS }, (_, i) => ({ buttonId: `interruptOption${i}`, handler: () => this.selectInterruptOption(i) })),
@@ -682,7 +640,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         await this._hydrate();
         this._enrollBindings = enrollBindings;
         this._enrollHost = await this._deps.mountEnrollHost(enrollBindings);
-        this._sessionHost = await this._deps.mountSessionHost(sessionBindings);
         if (this._deps.mountInterruptHost) this._interruptHost = await this._deps.mountInterruptHost(interruptBindings);
         if (this._deps.mountEventHost) this._eventHost = await this._deps.mountEventHost([
             ...ACADEMY_EVENT_BUTTONS.map((b) => ({ buttonId: b.buttonId, handler: () => { void this.pickEventPopup(b.index); } })),
@@ -693,6 +650,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._deps.mountSupportFormationHost) this._formationHost = await this._deps.mountSupportFormationHost(formationBindings);
         if (this._deps.mountTacticReplaceHost) this._replaceHost = await this._deps.mountTacticReplaceHost(replaceBindings);
         if (this._deps.mountSummerEventHost) this._summerEventHost = await this._deps.mountSummerEventHost([{ buttonId: 'summerEventConfirm', handler: () => this.closeSummerEvent() }]);
+        this._mounted = true;
         this.closeAll();
     }
 
@@ -732,7 +690,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._summerSelectOpen = false;
         this._shop = null;
         if (this._enrollHost) this._enrollHost.node.active = false;
-        if (this._sessionHost) this._sessionHost.node.active = false;
         if (this._interruptHost) this._interruptHost.node.active = false;
         this._reviewOpen = false;
         this._pendingReviewTurn = null;
@@ -749,19 +706,23 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._eventPageShown = false;
         this._eventPageFailed = false;
         this._selected = null;
-        this._deps.stage?.stop();
     }
 
-    /** 課程鈕：有舞台時第一下選取看預估、第二下才訓練；沒有舞台時直接訓練 */
+    /** 課程鈕：第一下選取看預估、第二下才訓練（第一次入學的第一堂課點一下就練） */
     public async tapCourse(stat: AcademyStatKey): Promise<void> {
-        const firstLesson = this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
-        if (this._deps.stage && !firstLesson && this._selected !== stat) {
+        const firstLesson = this._tapTrains();
+        if (!firstLesson && this._selected !== stat) {
             if (this._busy || this._mode !== 'idle') return;
             this._selected = stat;
             this._refreshSession();
             return;
         }
         await this.act({ actionType: 'TRAIN', targetStat: stat });
+    }
+
+    /** 第一次入學的第一堂：點一下課就訓練（修業頁要靠這個旗標排上課演出） */
+    private _tapTrains(): boolean {
+        return this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
     }
 
     // ── 入學 ────────────────────────────────────────────
@@ -803,7 +764,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public async openEnroll(): Promise<void> {
         const host = this._enrollHost;
         if (!host) return;
-        if (this._sessionHost) this._sessionHost.node.active = false;
         this._notice = '';
         this._soonPicked = null;
         this._hintFirstTurn = {};
@@ -812,7 +772,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         host.node.active = true;
         this._deps.bringToFront(host);
         this._refreshEnroll();
-        if (!this._enrollHintShown) {
+        if (!this._enrollHintShown && hasAmiArrived()) {
             this._enrollHintShown = true;
             this._deps.toast(this._t('enroll.ami_hint'));
         }
@@ -1203,8 +1163,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 進入（或回到）修業畫面：未確認的結算由 recover() 帶回，進度停在同一回合 */
     public async openSession(): Promise<void> {
-        const host = this._sessionHost;
-        if (!host) return;
+        if (!this._mounted) return;
         const record = this._store.read();
         if (!record) { this._deps.toast(this._t('lobby.resume_toast')); return; }
         this._busy = true;
@@ -1234,8 +1193,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         if (this._enrollHost) this._enrollHost.node.active = false;
         this._sessionOpen = true;
-        host.node.active = true;
-        this._deps.bringToFront(host);
         // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
         const level = record.committed.facilityLevel ?? 0;
         const levelUp = this._facilityLevelSeen !== null && level > this._facilityLevelSeen;
@@ -1694,7 +1651,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     private _refreshSession(): void {
         const snap = this._snapshot();
-        if (!this._sessionHost || !snap) return;
+        if (!this._mounted || !snap) return;
         const child = this._deps.roster().find((g) => g.id === snap.childId);
         const onboardHint = this._onboardingHint(snap);
         const view = sessionView({
@@ -1717,16 +1674,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             view.actives.btnAcDeclineConfirm = true;
         }
         // 新頁（coreux）要的內容跟舊畫面同一份 view 算出，apply 之前先備好，頁面重畫時直接讀
-        this._sessionExtra = academySessionExtraOf({
+        this._sessionExtra = { tapTrains: this._tapTrains(), ...academySessionExtraOf({
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
-        });
-        this._deps.apply(this._sessionHost, view);
-        this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
+        }) };
+        this._deps.renderSession(view);
         // 修業頁重畫後，決定視窗仍要蓋在上面
         this._renderDrawGuard();
     }
@@ -1746,7 +1702,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._markOnboardingForAction(action, this._onboardingHint(before.committed));
         this._busy = true;
         this._line = '';
-        let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
         // 外出、療養沒有結算卡：考試回合的比試頁在這一步做完後直接演
         let rivalAfterStep: AcademyRivalResult | null = null;
         try {
@@ -1800,12 +1755,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._interruptPick = null;
             this._selected = null;
-            if (this._deps.stage && action.actionType === 'TRAIN') {
-                const fx = getAcademyLastTrainFx(next);
-                const names: Record<string, string> = {};
-                for (const card of getAcademyCourseCards(before.committed)) for (const m of card.mentors) names[m.id] = m.name;
-                if (fx) trained = { fx, after: next, names };
-            }
             this._reportInheritDraws(before.committed, next);
             this._reportTermTheme(before.committed, next);
             this._reportMidtermResult(action, before.committed, next);
@@ -1841,7 +1790,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
             this._startPrayerIfNew(before.committed, next);
             if (action.actionType === 'TRAIN' || action.actionType === 'REST') {
-                const recap = amiRecapOf(before.committed.currentTurn, next.stats);
+                const recap = hasAmiArrived() ? amiRecapOf(before.committed.currentTurn, next.stats) : null;
                 if (recap) this._deps.toast(this._t('ami_recap', academyTextOf(this._lookup, `ui.academy.ceremony.stat.${recap.topStat}`), recap.turnsToMidterm));
             }
             const lineEvent = this._lineEventOf(action, before.committed, next);
@@ -1862,10 +1811,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             }
         }
         this._afterStep();
-        if (trained && this._sessionHost) {
-            const reward = this._trainRewardText(before.committed, trained.after);
-            this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
-        }
         return true;
     }
 
@@ -2102,14 +2047,6 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     /** 訓練演出的獲得跳字：學識點增量與新師承提示 */
-    private _trainRewardText(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>): string {
-        const { pointsBefore, pointsAfter, hintsGained } = academySettlePointsFields(prev, next);
-        return [
-            pointsAfter > pointsBefore ? this._t('points_gain', pointsAfter - pointsBefore) : '',
-            academyHintLineText(this._lookup, hintsGained, (id) => this._deps.tacticName?.(id)),
-        ].filter(Boolean).join('　');
-    }
-
     private _afterStep(): void {
         this._maybeOpenTacticReplace();
         this._maybePromptSummerCamp();
@@ -2175,11 +2112,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const view = buildAcademyGoddessPrayerView(result, { midtermMissed: isAcademyMidtermMissed(next) });
         const plan = buildPrayerFxPlan(view, { priorRingCircles });
         const play = this._deps.playPrayerFx;
-        const host = this._sessionHost;
         this._clearPrayerTimer();
-        const state = { view, plan, panel: !play || !host };
+        const state = { view, plan, panel: !play };
         this._prayer = state;
-        if (!play || !host) return;
+        if (!play) return;
         // 演出結束、演出拋例外、逾時三條路都走同一個顯示面板；重複呼叫只生效一次
         const reveal = (): void => {
             if (this._prayer !== state || state.panel) return;
@@ -2190,7 +2126,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const timeoutMs = this._deps.prayerFxTimeoutMs ?? (view.totalSec + PRAYER_FX_TIMEOUT_MARGIN_SEC) * 1000;
         this._prayerTimer = setTimeout(reveal, timeoutMs);
         try {
-            play(host, plan, resultForFx(result, plan), reveal);
+            play(plan, resultForFx(result, plan), reveal);
         } catch {
             reveal();
         }
@@ -3039,14 +2975,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             lineText: this._line, shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
-        return academySessionExtraOf({
+        return { tapTrains: this._tapTrains(), ...academySessionExtraOf({
             view,
             stage: stageModel({ snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode }, this._lookup),
             mode: this._mode,
             trainDeltas: this._mode === 'settling' ? this._trainDeltas : [],
             outingResult: this._outingResultView(),
             mobile: academyMobileDataOf({ snapshot: snap, cards: getAcademyCourseCards(snap), studentName: child?.name ?? snap.childId, studentPortraitKey: child?.portraitKey, studentGender: child?.gender, studentAge: child?.age, lookup: this._lookup }),
-        });
+        }) };
     }
 
     /**
@@ -3100,7 +3036,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         // 教官候選只在開入學畫面時載入；快進不經過該畫面，入學前要先載入（否則會因沒有教官被擋）
         if (!this._deps.isActive()) await this._loadMentors();
         if (!this._deps.isActive() && !(await this.enroll({ qa: true }))) return { completedTurns: 0, steps: 0, stoppedBy: 'no-record' };
-        if (!this._sessionHost?.node.active) await this.openSession();
+        if (!this._sessionOpen) await this.openSession();
         this._qaRunning = true;
         const result = await fastForwardAcademy({
             snapshot: () => this._snapshot(),

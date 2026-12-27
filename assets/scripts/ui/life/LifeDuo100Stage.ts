@@ -71,6 +71,16 @@ export function duo100Facts(bond: 'family' | 'oath' | 'mentor' | null, record: n
     return { base, affinity: record, interacted: story || bond === 'mentor' };
 }
 
+/** 橫拿選項頁左半的立繪框：旁白框上方、左半邊；直拿或放不下回 null */
+export function duo100FigureRect(w: number, h: number, caption: Rect): Rect | null {
+    if (h > w) return null;
+    const u = unitOf(w, h);
+    const margin = 12 * u;
+    const y = caption.y + caption.h + 8 * u;
+    const height = h / 2 - margin - y;
+    return height >= 80 * u ? { x: -w / 2 + margin, y, w: w / 2 - 2 * margin, h: height } : null;
+}
+
 export interface Duo100ChoiceLayout { buttons: [Rect, Rect]; caption: Rect; font: number; fits: boolean }
 
 /** 兩顆大按鈕（直拿上下疊、橫拿左右並排）與上方的情境旁白框；放在找人鈕之上，避開 avoid。maxLen＝兩句中較長的字數 */

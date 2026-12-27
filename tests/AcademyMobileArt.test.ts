@@ -87,6 +87,9 @@ export function createAcademyMobileArtSuite(): TestSuite {
         assert.equals('m', studentGenderOf(null));
         assert.equals('m', studentGenderOf(undefined));
         assert.equals('f', studentGenderOf('女'));
+        assert.equals('f', studentGenderOf('F'));
+        assert.equals('f', studentGenderOf(' female '));
+        assert.equals('m', studentGenderOf('M'));
         assert.equals('teen', studentStageOf(null));
         assert.equals('teen', studentStageOf(0));
         assert.equals('child', studentStageOf(14));

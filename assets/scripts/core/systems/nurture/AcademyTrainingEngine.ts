@@ -1035,6 +1035,15 @@ function rollTrainHint(state: AcademyStateSnapshot, target: AcademyStatKey, ment
     }
 }
 
+/** 本次訓練裡教官帶來的點數（實際增益減掉同一狀態沒有教官的增益）；只留在記憶體，不進存檔 */
+let lastMentorGain: { turn: number; stat: AcademyStatKey; gain: number; mentorGain: number } | null = null;
+
+/** 這筆訓練結果的教官增益；對不上（重開遊戲、別筆結果）回 null */
+export function academyMentorGainOf(fx: Pick<IAcademyTrainFx, 'turn' | 'stat' | 'gain'> | null | undefined): number | null {
+    const last = lastMentorGain;
+    return fx && last && last.turn === fx.turn && last.stat === fx.stat && last.gain === fx.gain ? last.mentorGain : null;
+}
+
 function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): AcademyTrainOutcome {
     const baseEnergyCost = rollEnergyRange(ACADEMY_GROWTH_RULES.energy.trainCost, rng, 'train-energy');
     // 站位與失敗率都取行動當下的狀態（Gimmick 與好感結算之前），才會和課程卡預覽一致
@@ -1047,6 +1056,10 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
     const failed = !guaranteedRainbow && failRate > 0 && rng.chance(Math.round(failRate * FAILURE_RATE_DENOMINATOR), FAILURE_RATE_DENOMINATOR, 'train-failure');
     // 失敗＝零增益，但精力照常扣（規格 §4）
     const parts = trainGainParts(state, target, bonusPct);
+    // 同一狀態拿掉教官再算一次（機制倍率照舊）；要在屬性加上去之前算，屬性上限才一致
+    const statsBefore = { ...state.stats };
+    const alone = trainGainParts(state, target, trainBonusPct(state, result.statBonusPct, 0));
+    let aloneRaw = alone.gain;
     const gain = failed ? 0 : addAcademyStatCapped(state.stats, target, parts.gain);
     // 屬性上限截掉挑戰加成（適性封頂已標記者優先保留 'aptitude'）
     const challengeCapped: 'aptitude' | 'stat' | null = failed ? null : parts.challengeCapped
@@ -1078,7 +1091,8 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
         if (roll.triggered) {
             // 多個加成只取最大、不相乘：頓悟的倍率只吃不含教官／彩圈加成的基礎收益，
             // 最後取「彩圈加成後的收益」與「頓悟加倍後的收益」較大者
-            const plain = trainSuccessGain(state, target, trainBonusPct(state, result.statBonusPct, 0));
+            const plain = alone.gain;
+            aloneRaw = Math.min(Math.max(plain, applyBreakthroughGrowth(plain, roll)), alone.ceiling);
             // 頓悟加倍後也要過總倍率封頂（以實際訓練的 baseGain 為基準）
             const boosted = Math.min(Math.max(gain, applyBreakthroughGrowth(plain, roll)), parts.ceiling);
             const extraGain = addAcademyStatCapped(state.stats, target, boosted - gain);
@@ -1087,6 +1101,10 @@ function applyTrain(state: AcademyStateSnapshot, target: AcademyStatKey, rng: ID
             totalGain = gain + extraGain;
         }
     }
+    lastMentorGain = failed ? null : {
+        turn: state.currentTurn, stat: target, gain: totalGain,
+        mentorGain: Math.max(0, totalGain - addAcademyStatCapped(statsBefore, target, aloneRaw)),
+    };
     const fx: IAcademyTrainFx = {
         turn: state.currentTurn,
         stat: target,

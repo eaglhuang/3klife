@@ -33,17 +33,17 @@ export class LifeStreetTopBar {
 
     public constructor(parent: Node, onBack: () => void) {
         this.root = newUiNode('LifeStreetTopBar', parent);
-        this.bg = makeBox(this.root, 'Bg', new Color(48, 34, 24, 245));
+        this.bg = makeBox(this.root, 'Bg', new Color(248, 250, 248, 245));
         // 整條吃掉點擊，下面的招牌不會被隔著點到
         this.bg.on(Node.EventType.TOUCH_END, () => undefined);
-        this.edge = makeBox(this.root, 'Edge', new Color(150, 115, 60, 255));
-        this.backBorder = makeBox(this.root, 'BackBorder', new Color(170, 132, 72, 255));
-        this.backBtn = makeBox(this.root, 'StreetBackToLobby', new Color(78, 54, 38, 255));
+        this.edge = makeBox(this.root, 'Edge', new Color(190, 154, 90, 255));
+        this.backBorder = makeBox(this.root, 'BackBorder', new Color(190, 154, 90, 255));
+        this.backBtn = makeBox(this.root, 'StreetBackToLobby', new Color(248, 250, 248, 255));
         this.backBtn.on(Node.EventType.TOUCH_END, onBack);
-        this.back = makeLabel(this.backBtn, 'Text', 34, new Color(255, 240, 210, 255));
-        this.title = makeLabel(this.root, 'Title', 44, new Color(255, 244, 214, 255), 'left');
-        this.subtitle = makeLabel(this.root, 'Subtitle', 26, new Color(225, 205, 170, 255), 'left');
-        this.money = makeLabel(this.root, 'Money', 34, new Color(255, 228, 160, 255), 'right');
+        this.back = makeLabel(this.backBtn, 'Text', 34, new Color(23, 68, 90, 255));
+        this.title = makeLabel(this.root, 'Title', 44, new Color(23, 68, 90, 255), 'left');
+        this.subtitle = makeLabel(this.root, 'Subtitle', 26, new Color(84, 110, 124, 255), 'left');
+        this.money = makeLabel(this.root, 'Money', 34, new Color(122, 86, 24, 255), 'right');
     }
 
     public layout(w: number, h: number): void {
@@ -53,7 +53,7 @@ export class LifeStreetTopBar {
         const top = h / 2;
         const left = -w / 2;
         placeBox(this.bg, left, top - bh, w, bh);
-        placeBox(this.edge, left, top - bh - 4, w, 4);
+        placeBox(this.edge, left, top - bh - 2, w, 2);
         const btnH = bh * 0.8;
         // 回上一頁鈕：先縮字（≥12 CSS px）再加寬，左右內距各 ≥ 8 CSS px；標題隨按鈕右緣右移
         const unit = Math.max(1, Math.min(w, h)) / 390;
@@ -61,7 +61,7 @@ export class LifeStreetTopBar {
         const btnW = back.btnW;
         const bx = left + w * 0.015;
         const by = top - bh * 0.9;
-        placeBox(this.backBorder, bx - 3, by - 3, btnW + 6, btnH + 6);
+        placeBox(this.backBorder, bx - 2, by - 2, btnW + 4, btnH + 4);
         placeBox(this.backBtn, bx, by, btnW, btnH);
         this.fit(this.back, 0, 0, btnW, btnH, back.size);
         const col = topBarTextColumns(w, h, bx + btnW - left);

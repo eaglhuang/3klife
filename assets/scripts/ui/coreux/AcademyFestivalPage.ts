@@ -3,7 +3,7 @@
  * AcademyFestivalPage — 直式時演一次風華祭排名賽：登場 → 四回合分數滾動 → 8 人名次 → 前三名頒獎舞台（進場後循環待機，點任何地方即收起）。
  *
  * 呼叫入口：AcademyFlowController 在第 31 回合按確認時或事後補演時（看完回 true，流程才發獎）。
- * 本頁只顯示算好的結果，不發獎、不寫存檔。從舞台收起會呼叫 input.onStageReward；其他收法由流程開統一領獎畫面。開場就是橫屏、旗標關、resultOnly：簡單結果頁。演到一半轉橫屏停在原段落，只重排版面。
+ * 本頁只顯示算好的結果，不發獎、不寫存檔。從舞台收起會呼叫 input.onStageReward；其他收法由流程開統一領獎畫面。開場就是橫屏、旗標關、resultOnly：簡單結果頁。演到一半轉橫屏停在原段落，改用橫拿版面。
  * show 的 Promise：看完（或跳過到名次後收起）＝true；中途被收掉（關畫面、節點銷毀）＝false。
  *
  * Unity 對照：結算前插播的過場 Panel，用 coroutine 等它關閉。
@@ -14,7 +14,6 @@ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { ACADEMY_FESTIVAL_STAGE_MS, academyFestivalHasStage } from './AcademyFestivalStageLayout';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
-import { uxPortraitColumn } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 
 /** 完整演出的獨立開關：關掉只剩簡單結果頁 */
@@ -84,7 +83,7 @@ export class AcademyFestivalPage {
             if (simple) releaseStageArt();
             return simple
                 ? academyFestivalResultScreen(s.width, s.height, input, texts, s.insets)
-                : uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyFestivalScreen(width, height, input, phase, progress, texts, insets, idle));
+                : academyFestivalScreen(s.width, s.height, input, phase, progress, texts, s.insets, idle);
         };
         const page = this._factory(parent, draw, (action) => {
             if (this._close !== close) return;
