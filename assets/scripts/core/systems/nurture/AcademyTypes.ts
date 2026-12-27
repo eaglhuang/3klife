@@ -350,7 +350,8 @@ export function isAcademyChronicleDescKey(description: string | undefined): bool
 
 /** 學府修業即時快照（落盤存檔結構，§4；pendingInterrupt 之後為引擎擴充欄位） */
 export interface AcademyStateSnapshot {
-    schemaVersion: 1;
+    /** 存檔版本：1＝舊（單一學府勁敵）；2＝同代宿敵（每屆 3 位、usedRivalIds；PROG-2 宿敵擴充，12/27 裁定） */
+    schemaVersion: 1 | 2;
     clanUuid: string;
     childId: string;
     academyId: AcademyId;
@@ -411,6 +412,10 @@ export interface AcademyStateSnapshot {
     outingChainPending?: string;
     /** 本局勁敵勝場所在回合（期中、期末各最多一筆；成就計數用）；缺值為空，舊存檔視為 0 勝 */
     rivalWinTurns?: number[];
+    /** 同代宿敵（schema v2）：遇過的宿敵 id，一經入學永久寫入、之後不再出現；缺值為空 */
+    usedRivalIds?: string[];
+    /** 本屆同代宿敵（schema v2）：最多 3 位的人物 id；缺值為無。舊 v1 進行中存檔＝原本那位學府勁敵，不重抽 */
+    rivalRoster?: string[];
     /** 本局食堂吃過的季節（成就計數用，去重）；缺值為空 */
     canteenSeasonsEaten?: string[];
     /** 本局頓悟（突破）次數；缺值為 0。尚無寫入者時維持 0，功能接線時由該功能累加 */

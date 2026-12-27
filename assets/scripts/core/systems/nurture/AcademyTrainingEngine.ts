@@ -235,7 +235,7 @@ function inheritRngFor(state: AcademyStateSnapshot, eventKey: number, fallback: 
 export function createAcademySnapshot(admission: AcademyAdmission, gimmick?: IAcademyGimmickHandler): AcademyStateSnapshot {
     const seed = deriveAcademyRootSeed(admission.worldSeed, admission.clanUuid, admission.childId, admission.academyId, admission.admissionTurn);
     return {
-        schemaVersion: 1,
+        schemaVersion: 2,
         academyScheduleVersion: ACADEMY_SCHEDULE_VERSION,
         clanUuid: admission.clanUuid,
         childId: admission.childId,

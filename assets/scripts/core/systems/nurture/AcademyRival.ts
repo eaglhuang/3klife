@@ -98,6 +98,46 @@ export function pickRivalLineKey(
     return candidates[idx];
 }
 
+/** 每屆同代宿敵人數上限（12/20 定案：每屆 3 位）。 */
+export const ACADEMY_RIVAL_ROSTER_SIZE = 3;
+/** 同代篩選的年紀差上限（±2 歲）。 */
+export const ACADEMY_RIVAL_AGE_WINDOW = 2;
+
+/** 同代宿敵候選人：id 與年紀（人選資料由呼叫端提供；純邏輯不讀武將表）。 */
+export interface AcademyRivalCandidate {
+    id: string;
+    age: number;
+}
+
+/**
+ * 抽本屆同代宿敵：年紀差在 ±2 歲內、未遇過（usedRivalIds）、同 id 去重；打亂後取至多 3 位。
+ * 候選不足 3 位就有幾位用幾位；0 位回空陣列（畫面不顯示）。childAge 缺值（舊檔）視為無法篩選，回空陣列。
+ * rng 必須由呼叫端注入（防 SL；不提供預設值）。
+ */
+export function pickRivalRoster(
+    candidates: readonly AcademyRivalCandidate[],
+    childAge: number | undefined,
+    usedRivalIds: readonly string[],
+    rng: () => number,
+): string[] {
+    if (childAge === undefined || !Number.isFinite(childAge)) return [];
+    const used = new Set(usedRivalIds);
+    const seen = new Set<string>();
+    const pool: string[] = [];
+    for (const c of candidates) {
+        if (!c || typeof c.id !== 'string' || c.id.length === 0 || !Number.isFinite(c.age)) continue;
+        if (Math.abs(c.age - childAge) > ACADEMY_RIVAL_AGE_WINDOW) continue;
+        if (used.has(c.id) || seen.has(c.id)) continue;
+        seen.add(c.id);
+        pool.push(c.id);
+    }
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.min(i, Math.max(0, Math.floor(rng() * (i + 1))));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, ACADEMY_RIVAL_ROSTER_SIZE);
+}
+
 /** 玩家分數對勁敵：回傳勝負與台詞鍵；未知學府回傳 null。 */
 export function resolveRivalExam(
     schoolId: string,

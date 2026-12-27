@@ -16,6 +16,7 @@ import type { AcademyActionPayload, AcademyChronicle, AcademyStateSnapshot } fro
 import type { AcademySaveRecord, IAcademySaveStore } from '../systems/nurture/AcademyAntiSLManager';
 import { ACADEMY_COMING_OF_AGE_TURN, ACADEMY_MIDTERM_TURN, ACADEMY_SCHEDULE_VERSION, ACADEMY_TOTAL_TURNS, ACADEMY_YEARS, ACADEMY_YEAR_TURNS, chronicleKindOf } from '../systems/nurture/AcademyTypes';
 import type { AcademyGoddessPrayerResult } from '../systems/nurture/AcademyGoddessPrayer';
+import { ACADEMY_RIVAL_ROSTER_SIZE, getAcademyRival } from '../systems/nurture/AcademyRival';
 import type { GameTimeState } from '../systems/GameClock';
 import { decodeLearnedSet } from '../systems/nurture/AcademyLearnedSetCodec';
 import { readQuickLearnTrait } from '../systems/nurture/AcademyQuickLearnTrait';
@@ -66,7 +67,7 @@ function isFiniteNumber(value: unknown): value is number {
 export function isValidAcademySnapshot(value: unknown): value is AcademyStateSnapshot {
     const s = value as Partial<AcademyStateSnapshot> | null;
     if (!s || typeof s !== 'object') return false;
-    if (s.schemaVersion !== 1) return false;
+    if (s.schemaVersion !== 1 && s.schemaVersion !== 2) return false;
     if (typeof s.childId !== 'string' || s.childId.length === 0) return false;
     if (typeof s.clanUuid !== 'string' || typeof s.academyId !== 'string' || typeof s.prngSeedHex !== 'string') return false;
     if (!Number.isInteger(s.currentTurn) || s.currentTurn! < 1 || s.currentTurn! > ACADEMY_TOTAL_TURNS) return false;
@@ -208,6 +209,45 @@ function migrateAcademySchedule<T extends AcademyStateSnapshot>(state: T & Recor
     state.academyScheduleVersion = ACADEMY_SCHEDULE_VERSION;
 }
 
+/** 學府快照現行版號（schema v2：同代宿敵 usedRivalIds、rivalRoster）。 */
+export const ACADEMY_SNAPSHOT_SCHEMA_VERSION = 2;
+
+/** 讀成 id 清單：只留非空字串、去重、保留順序、截到 max 筆；非陣列回空陣列。 */
+function readRivalIdList(raw: unknown, max: number): string[] {
+    if (!Array.isArray(raw)) return [];
+    const out: string[] = [];
+    for (const id of raw) {
+        if (typeof id === 'string' && id.trim().length > 0 && !out.includes(id)) out.push(id);
+    }
+    return out.slice(0, max);
+}
+
+/**
+ * schema v1 → v2 轉換（12/27 裁定）。冪等：已是 v2 只正規化兩個宿敵欄位。
+ * - 只動 schemaVersion、usedRivalIds、rivalRoster 三項；其餘玩家資料（能力、編年、rivalWinTurns…）原樣保留。
+ * - 舊檔進行中（未結業）：名冊＝原本那位學府勁敵（getAcademyRival），並寫入 usedRivalIds，不在半途重抽。
+ * - 舊檔已結業或學府未知：名冊為空、usedRivalIds 為空。
+ * - 轉換在讀取時做、不先落盤；中斷只會留下「部分快照已轉」的狀態，重讀時逐份再轉，結果一致、不重複。
+ */
+export function migrateAcademySnapshotToV2<T extends AcademyStateSnapshot>(snapshot: T): T {
+    const state = snapshot as T & { usedRivalIds?: unknown; rivalRoster?: unknown };
+    if (state.schemaVersion === 1) {
+        const legacy = !state.graduated && typeof state.academyId === 'string' ? getAcademyRival(state.academyId) : null;
+        const used = readRivalIdList(state.usedRivalIds, Number.MAX_SAFE_INTEGER);
+        if (!Array.isArray(state.rivalRoster)) {
+            state.rivalRoster = legacy ? [legacy.id] : [];
+        }
+        if (legacy && !used.includes(legacy.id)) used.push(legacy.id);
+        state.usedRivalIds = used;
+        state.schemaVersion = ACADEMY_SNAPSHOT_SCHEMA_VERSION;
+    }
+    if (state.schemaVersion === ACADEMY_SNAPSHOT_SCHEMA_VERSION) {
+        state.usedRivalIds = readRivalIdList(state.usedRivalIds, Number.MAX_SAFE_INTEGER);
+        state.rivalRoster = readRivalIdList(state.rivalRoster, ACADEMY_RIVAL_ROSTER_SIZE);
+    }
+    return snapshot;
+}
+
 /**
  * 學府 P2 新欄位的存檔正規化（PROG-2-11044）。
  * 例外（PROG-2 snapinit）：injury／yearTrainByStat／yearRingByStat 缺值補預設（無傷、空統計），讓 #3744 掛接在舊檔中途也能啟動；其餘舊檔缺欄一律不補值：缺的欄位不寫回快照，讀取端自行採預設（無加成、未覺醒、空紀錄、空帳本），不補發點數。
@@ -215,6 +255,7 @@ function migrateAcademySchedule<T extends AcademyStateSnapshot>(state: T & Recor
  */
 export function normalizeAcademySnapshotP2<T extends AcademyStateSnapshot>(snapshot: T): T {
     const state = snapshot as T & Record<string, unknown>;
+    migrateAcademySnapshotToV2(snapshot);
     migrateAcademySchedule(state);
     // 舊檔沒有入學旗標：舊檔是在適性關閉時玩的，補成 false，之後旗標開了也不改變進行中的舊局
     if (typeof state.aptitudeEnabled !== 'boolean') state.aptitudeEnabled = false;
