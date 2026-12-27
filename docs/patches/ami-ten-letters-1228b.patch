@@ -1,0 +1,548 @@
+diff --git a/assets/scripts/ui/core/AmiLetterBagGate.ts b/assets/scripts/ui/core/AmiLetterBagGate.ts
+index 9e62f172f..65474eb5f 100644
+--- a/assets/scripts/ui/core/AmiLetterBagGate.ts
++++ b/assets/scripts/ui/core/AmiLetterBagGate.ts
+@@ -1,22 +1,24 @@
+ /**
+- * AmiLetterBagGate — 阿米名帖演出「什麼時候出現」（純函式）。
+- * 目前一律關閉。開關、存檔與第一年時點、哪些池算武將池，都改這個檔；呼叫點與畫面不用動。
+- * Unity 對照：像一個 static 的 feature flag 判斷。
++ * AmiLetterBagGate — 阿米十封名帖「什麼時候出現」與資料接口（純函式）。
++ * 抽到誰、入冊、只發一次都在 GameSession；這裡只問「有沒有還沒看完的十封」。接口還沒接上時一律沒有。
++ * Unity 對照：像畫面層拿到的一個唯讀介面。
+  */
+-export type AmiBagMode = 'first' | 'bag';
+-
+-export interface AmiBagContext {
+-    readonly poolId: string;
+-    readonly isDestiny: boolean;
+-    readonly drawCount: number;
++export interface AmiTenLetter {
++    readonly id: string;
++    readonly name: string;
++    readonly rarity: string;
++    readonly stars: number;
++    readonly isNew: boolean;
+ }
+ 
+-/** 'first'＝阿米跌倒、名帖灑地（打贏黃巾當天傍晚）；'bag'＝之後從信袋抽一封或倒出十封；null＝照原樣 */
+-export function amiBagModeFor(_ctx: AmiBagContext): AmiBagMode | null {
+-    return null;
++export interface AmiLetterSource {
++    /** 打贏黃巾後、還沒看完演出時回十封；否則 null。可重複呼叫、內容固定 */
++    pendingAmiLetters?(): readonly AmiTenLetter[] | null;
++    /** 看完或略過後呼叫；之後 pending 回 null */
++    finishAmiLetters?(): Promise<void>;
+ }
+ 
+-/** 按「先放著」之後要做的事；回 null 就不出現這顆鈕。第一次十連要等流程端接上才有地方可回 */
+-export function amiBagLaterFor(mode: AmiBagMode, back: (() => void) | null): (() => void) | null {
+-    return mode === 'bag' ? back : null;
++export function amiTenLettersPending(source: AmiLetterSource): readonly AmiTenLetter[] | null {
++    const letters = source.pendingAmiLetters?.() ?? null;
++    return letters && letters.length > 0 ? letters : null;
+ }
+diff --git a/assets/scripts/ui/core/AmiLetterBagModel.ts b/assets/scripts/ui/core/AmiLetterBagModel.ts
+index 50023927a..efb5629f0 100644
+--- a/assets/scripts/ui/core/AmiLetterBagModel.ts
++++ b/assets/scripts/ui/core/AmiLetterBagModel.ts
+@@ -8,8 +8,8 @@ export interface AmiLetter {
+     readonly rarity: string;
+ }
+ 
+-/** 'later'＝先放著；其餘（看完、略過、畫面被收掉）都接著看原本的結果頁 */
+-export type AmiBagEnd = 'results' | 'later';
++/** 'all'＝全部打開（接著翻牌演出）；'results'＝看完或略過；'gone'＝畫面被收掉，下次再演 */
++export type AmiBagEnd = 'results' | 'all' | 'gone';
+ 
+ export class AmiLetterBagModel {
+     private readonly _opened = new Set<number>();
+@@ -28,23 +28,22 @@ export class AmiLetterBagModel {
+ }
+ 
+ /**
+- * 在原本的結果頁前面插一段演出。
+- * 先放行入帳（settle）再演：演到一半關掉遊戲，重複卡也已經記上。演出出錯照樣看結果。
++ * 信袋 → 十張總覽 → 收下。只有玩家在總覽按了確認才記「看完」；
++ * 中途關遊戲或畫面被收掉都不記，下次進大廳用同一份名單再演。信袋畫面出錯就直接看總覽。
+  */
+-export async function runAmiBag(steps: {
+-    settle: () => void;
+-    show: () => Promise<AmiBagEnd>;
+-    present: () => Promise<void>;
+-    later: () => void;
++export async function runAmiTenLetters(steps: {
++    bag: () => Promise<AmiBagEnd>;
++    /** replay＝要不要演翻牌；回傳玩家是否按了確認 */
++    overview: (replay: boolean) => Promise<boolean>;
++    finish: () => Promise<void>;
+     failed?: (error: unknown) => void;
+ }): Promise<void> {
+-    steps.settle();
+     let end: AmiBagEnd = 'results';
+     try {
+-        end = await steps.show();
++        end = await steps.bag();
+     } catch (error) {
+         steps.failed?.(error);
+     }
+-    if (end === 'later') { steps.later(); return; }
+-    await steps.present();
++    if (end === 'gone') return;
++    if (await steps.overview(end === 'all')) await steps.finish();
+ }
+diff --git a/assets/scripts/ui/core/GachaFlowCoordinator.ts b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+index 6e7492a1d..d8921649c 100644
+--- a/assets/scripts/ui/core/GachaFlowCoordinator.ts
++++ b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+@@ -25,9 +25,6 @@ import {
+     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
+     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
+ } from './GachaResultRanking';
+-import { amiBagLaterFor, amiBagModeFor, type AmiBagContext } from './AmiLetterBagGate';
+-import { runAmiBag } from './AmiLetterBagModel';
+-import { showAmiLetterBag } from '../coreux/AmiLetterBag';
+ import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
+ import { dressLayoutButton, drawHeroRays, drawRoyalBackdrop, openTenConfirm, playReveal } from './GachaTenPortraitFx';
+ import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
+@@ -209,8 +206,8 @@ export class GachaFlowCoordinator {
+             const newIds = this._options.newIdsOf?.(outcome.results) ?? null;
+             try {
+                 this._notifyPullSuccess(outcome.results, shown);
+-                await this._behindAmiBag({ poolId: outcome.poolId, isDestiny: false, drawCount: outcome.drawCount }, outcome.results,
+-                    markShown, () => this._presentOutcome(outcome, retry, newIds));
++                markShown();
++                await this._presentOutcome(outcome, retry, newIds);
+             } finally {
+                 markShown();
+             }
+@@ -406,29 +403,7 @@ export class GachaFlowCoordinator {
+                 repull: labels.repull,
+             } : undefined,
+         });
+-        // 第一次的跌倒只演一次；之後重轉直接看結果
+-        if (pool.resets > 0 || this._amiFirstShown) { await render(); return; }
+-        await this._behindAmiBag({ poolId: DESTINY_POOL_ID, isDestiny: true, drawCount: results.length }, results, () => undefined, render, host);
+-    }
+-
+-    private _amiFirstShown = false;
+-
+-    /** 阿米名帖：開關沒開就直接 present。只蓋在結果前面，不碰抽到誰與順序 */
+-    private async _behindAmiBag(
+-        ctx: AmiBagContext, results: readonly LocalGachaResultEntry[], settle: () => void, present: () => Promise<void>, shownOn?: UIScreenPreviewHost,
+-    ): Promise<void> {
+-        const mode = amiBagModeFor(ctx);
+-        const host = shownOn ?? this._options.getHost();
+-        if (!mode || !host) { await present(); return; }
+-        if (mode === 'first') this._amiFirstShown = true;
+-        const later = amiBagLaterFor(mode, this._options.onBackToGacha ? () => { void this._options.onBackToGacha?.(); } : null);
+-        const letters = results.map((entry) => ({ id: entry.general.id, name: entry.general.name, rarity: this._toPullResultRarityLabel(commercialDisplayTier(entry)) }));
+-        await runAmiBag({
+-            settle, present,
+-            show: () => { host.node.active = true; return showAmiLetterBag(host.node, mode, letters, later !== null); },
+-            later: () => later?.(),
+-            failed: (error) => UCUFLogger.warn(LogCategory.DATA, '[GachaFlowCoordinator] ami letter bag failed', error),
+-        });
++        await render();
+     }
+ 
+     private async _renderPullResult(
+diff --git a/assets/scripts/ui/coreux/AmiLetterBag.ts b/assets/scripts/ui/coreux/AmiLetterBag.ts
+index 2e46e8473..961f82aaf 100644
+--- a/assets/scripts/ui/coreux/AmiLetterBag.ts
++++ b/assets/scripts/ui/coreux/AmiLetterBag.ts
+@@ -1,5 +1,5 @@
+ /**
+- * AmiLetterBag — 阿米名帖的畫面：封著的名帖逐封點開，看完或略過就回原本的招募結果。
++ * AmiLetterBag — 阿米十封名帖的畫面：封著的名帖逐封點開或一次全開，最後用十連翻牌的總覽收下。
+  * 外框、按鈕、卡片底都用共用元件；阿米的圖還沒到，先用人形輪廓。直拿兩欄；橫拿阿米放左欄、名帖五欄。
+  */
+ import { Color, Graphics, Node } from 'cc';
+@@ -8,8 +8,9 @@ import { MaterialPlate } from '../components/MaterialPlate';
+ import { mountUiButton } from '../kit/UiButton';
+ import { mountUiPopup } from '../kit/UiPopup';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiWrite } from '../kit/UiKitNodes';
+-import { AmiLetterBagModel, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
+-import type { AmiBagMode } from '../core/AmiLetterBagGate';
++import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd, type AmiLetter } from '../core/AmiLetterBagModel';
++import type { AmiTenLetter } from '../core/AmiLetterBagGate';
++import { mountTenPull, type TenPullView } from '../kit/UiTenPull';
+ import { services } from '../../core/managers/ServiceLoader';
+ 
+ const FONT = 18;
+@@ -35,7 +36,7 @@ function text(parent: Node, value: string, x: number, y: number, w: number, h: n
+     uiInk(label, uiMaterial(parent), bold);
+ }
+ 
+-export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly AmiLetter[], canLater: boolean): Promise<AmiBagEnd> {
++function showAmiLetterBag(host: Node, letters: readonly AmiLetter[], onScreen: (node: Node) => void): Promise<AmiBagEnd> {
+     const model = new AmiLetterBagModel(letters);
+     return new Promise<AmiBagEnd>((resolve) => {
+         let body: Node | null = null;
+@@ -47,20 +48,21 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
+             resolve(result);
+         };
+         const buttons = () => [
+-            ...(canLater && !model.done ? [{ id: 'ami.later' as const, role: 'secondary' as const, text: { key: 'ui.ami_bag.later', zhTW: '先放著' } }] : []),
++            ...(!model.done ? [{ id: 'ami.all' as const, role: 'secondary' as const, text: { key: 'ui.ami_bag.all', zhTW: '全部打開' } }] : []),
+             { id: 'ami.next' as const, role: 'primary' as const, text: model.done ? { key: 'ui.ami_bag.see', zhTW: '看結果' } : { key: 'ui.ami_bag.skip', zhTW: '略過' } },
+         ];
+         const view = () => ({
+             key: 'ami_bag', size: 'full' as const,
+-            title: mode === 'first' ? { key: 'ui.ami_bag.title_first', zhTW: '名帖灑了一地' } : { key: 'ui.ami_bag.title', zhTW: '阿米的信袋' },
++            title: { key: 'ui.ami_bag.title_first', zhTW: '名帖灑了一地' },
+             buttons: buttons(), close: { corner: true, mask: false },
+         });
+         const popup = mountUiPopup(host, view(), (event) => {
+             if (event.type === 'relayout') draw(event.width, event.height);
+             else if (event.type === 'close') end('results');
+-            else if (event.type === 'press') end(event.id === 'ami.later' ? 'later' : 'results');
++            else if (event.type === 'press') end(event.id === 'ami.all' ? 'all' : 'results');
+         });
+-        popup.node.once(Node.EventType.NODE_DESTROYED, () => { if (!ended) { ended = true; resolve('results'); } });
++        onScreen(popup.node);
++        popup.node.once(Node.EventType.NODE_DESTROYED, () => { if (!ended) { ended = true; resolve('gone'); } });
+         let width = 0;
+         let height = 0;
+         function draw(w: number, h: number): void {
+@@ -73,7 +75,8 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
+             const side = wide ? uiPx(150) : 0;
+             const head = wide ? 0 : uiPx(64);
+             const shape = uiPx(56);
+-            const hint = model.done ? t('done', '都看完了') : mode === 'first' ? t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。') : t('hint', '點一下名帖打開。');
++            // 阿米的台詞留鍵位（ui.ami_bag.ami_line）：有譯文才顯示，沒有就用旁白
++            const hint = model.done ? t('done', '都看完了') : t('ami_line', '') || t('hint_first', '阿米跌了一跤，名帖灑滿地。一封一封點開看看。');
+             if (wide) {
+                 silhouette(body, -w / 2 + side / 2, h / 2 - shape / 2, shape);
+                 text(body, hint, -w / 2 + side / 2, -shape / 2, side - uiPx(8), h - shape, true);
+@@ -120,3 +123,51 @@ export function showAmiLetterBag(host: Node, mode: AmiBagMode, letters: readonly
+         if (first.width > 0) draw(first.width, first.height);
+     });
+ }
++
++/** 十張總覽（沿用十連翻牌）：按下確認回 true；畫面被收掉回 false */
++function showOverview(host: Node, letters: readonly AmiTenLetter[], replay: boolean, onScreen: (node: Node) => void): Promise<boolean> {
++    const view: TenPullView = {
++        title: services().i18n.tr('ui.ami_bag.title_first', '名帖灑了一地'),
++        sub: services().i18n.tr('ui.ami_bag.joined', '十位都進了名冊'),
++        cards: letters.map((letter) => ({
++            id: letter.id, name: letter.name, title: '', rarity: letter.rarity, stars: letter.stars,
++            badge: letter.isNew ? 'new' as const : 'dup' as const,
++            badgeLabel: services().i18n.tr(letter.isNew ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup', letter.isNew ? '新' : '重複'),
++            line: '', os: '',
++        })),
++        back: null, again: null, notice: '', noticeButton: '',
++        keep: services().i18n.tr('ui.ami_bag.keep', '收下'),
++    };
++    return new Promise<boolean>((resolve) => {
++        let done = false;
++        const settle = (kept: boolean): void => {
++            if (done) return;
++            done = true;
++            resolve(kept);
++        };
++        const page = mountTenPull(host, view, {
++            onKeep: () => { settle(true); page.destroy(); },
++            onLobby: () => undefined, onAgain: () => undefined, onStarUp: () => undefined,
++            onHero: () => undefined, onSettled: () => undefined,
++        }, replay);
++        onScreen(page.node);
++        page.node.once(Node.EventType.NODE_DESTROYED, () => settle(false));
++    });
++}
++
++/** 整段演出，做成大廳彈窗佇列的一件工作 */
++export function amiTenLettersJob(
++    host: () => Node, letters: readonly AmiTenLetter[], finish: () => Promise<void>, failed: (error: unknown) => void,
++): { present(): Promise<void>; isShowing(): boolean; cancel(): void } {
++    let screen: Node | null = null;
++    const onScreen = (node: Node): void => { screen = node; };
++    return {
++        present: () => runAmiTenLetters({
++            bag: () => showAmiLetterBag(host(), letters, onScreen),
++            overview: (replay) => showOverview(host(), letters, replay, onScreen),
++            finish, failed,
++        }),
++        isShowing: () => screen?.isValid === true && screen.activeInHierarchy,
++        cancel: () => { if (screen?.isValid) screen.destroy(); },
++    };
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b9696c48f..804569c65 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -46,6 +46,8 @@ import { SortieHintController } from '../core/SortieHintController';
+ import { SortieHintPulseView } from '../core/SortieHintPulseView';
+ import { findUcufNode } from '../core/UcufNodeLookup';
+ import { seasonPlateCard } from '../core/SeasonPlateCardModel';
++import { amiTenLettersPending, type AmiLetterSource } from '../core/AmiLetterBagGate';
++import { amiTenLettersJob } from '../coreux/AmiLetterBag';
+ import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
+ import { nationDef } from '../../core/systems/RivalNations';
+ import type { SkinSlot } from '../core/UISpecTypes';
+@@ -1237,6 +1239,7 @@ export class LobbyScene extends Component {
+             () => this._mountDaughterRoutePopup(),
+             () => this._mountMarriageProposalPopup(),
+             () => this._mountPrisonerPopup(),
++            async () => { this._offerAmiTenLetters(); },
+         ];
+         // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
+         // 大廳預先掛載數從 10 月的 6 個長到 60 多個，全部擋在載入遮罩前會讓進大廳越來越慢。
+@@ -7160,6 +7163,18 @@ export class LobbyScene extends Component {
+         await this._missionScreens.showReport(lines);
+     }
+ 
++    /** 打贏黃巾後阿米灑十封名帖（抽取與入冊在 GameSession；接口沒接上時什麼都不做） */
++    private _offerAmiTenLetters(): void {
++        const source = services().session as unknown as AmiLetterSource;
++        const letters = amiTenLettersPending(source);
++        if (!letters) return;
++        this._eventModals.amiTenLetters(amiTenLettersJob(
++            () => this.node, letters,
++            async () => { await source.finishAmiLetters?.(); this._refreshLobbyHallTopbar(); },
++            (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] ami ten letters failed', error); },
++        ));
++    }
++
+     /** 季節牌（大廳左上「幕府大廳」牌）點開本季效果與趕路倒數 */
+     private _bindSeasonPlate(hall: Node): void {
+         const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 63bce830a..533e71861 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -160,6 +160,16 @@ export class LobbyEventModals {
+         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+     }
+ 
++    /** 阿米十封名帖：排在同一條佇列；一次只排一件 */
++    private _amiQueued = false;
++
++    public amiTenLetters(job: EventModalJob): void {
++        if (this._disposed || this._amiQueued) return;
++        this._amiQueued = true;
++        const present = job.present.bind(job);
++        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job: { ...job, present: () => present().finally(() => { this._amiQueued = false; }) } });
++    }
++
+     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
+     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
+         const surface = new EventModalView(() => this._ctx.node(), {
+diff --git a/i18n-requests/ami-letter-bag-1228a.json b/i18n-requests/ami-letter-bag-1228a.json
+index 410e00f10..fafeffff2 100644
+--- a/i18n-requests/ami-letter-bag-1228a.json
++++ b/i18n-requests/ami-letter-bag-1228a.json
+@@ -8,13 +8,6 @@
+       "maxWidth": 24,
+       "note": "阿米名帖演出。"
+     },
+-    {
+-      "key": "ui.ami_bag.title",
+-      "zhTW": "阿米的信袋",
+-      "screen": "ami-letter-bag",
+-      "maxWidth": 20,
+-      "note": "阿米名帖演出。"
+-    },
+     {
+       "key": "ui.ami_bag.hint_first",
+       "zhTW": "阿米跌了一跤，名帖灑滿地。一封一封點開看看。",
+@@ -22,13 +15,6 @@
+       "maxWidth": 60,
+       "note": "阿米名帖演出。"
+     },
+-    {
+-      "key": "ui.ami_bag.hint",
+-      "zhTW": "點一下名帖打開。",
+-      "screen": "ami-letter-bag",
+-      "maxWidth": 40,
+-      "note": "阿米名帖演出。"
+-    },
+     {
+       "key": "ui.ami_bag.done",
+       "zhTW": "都看完了",
+@@ -43,13 +29,6 @@
+       "maxWidth": 12,
+       "note": "阿米名帖演出。"
+     },
+-    {
+-      "key": "ui.ami_bag.later",
+-      "zhTW": "先放著",
+-      "screen": "ami-letter-bag",
+-      "maxWidth": 8,
+-      "note": "阿米名帖演出。"
+-    },
+     {
+       "key": "ui.ami_bag.skip",
+       "zhTW": "略過",
+@@ -65,4 +44,4 @@
+       "note": "阿米名帖演出。"
+     }
+   ]
+-}
++}
+\ No newline at end of file
+diff --git a/i18n-requests/ami-letter-bag-1228a.translations.json b/i18n-requests/ami-letter-bag-1228a.translations.json
+index 157f73f60..46ee8ed55 100644
+--- a/i18n-requests/ami-letter-bag-1228a.translations.json
++++ b/i18n-requests/ami-letter-bag-1228a.translations.json
+@@ -4,36 +4,27 @@
+   "translations": {
+     "en": {
+       "ui.ami_bag.title_first": "Letters everywhere",
+-      "ui.ami_bag.title": "Ami's mail bag",
+       "ui.ami_bag.hint_first": "Ami tripped and the letters scattered. Open them one by one.",
+-      "ui.ami_bag.hint": "Tap a letter to open it.",
+       "ui.ami_bag.done": "All opened",
+       "ui.ami_bag.sealed": "Sealed",
+-      "ui.ami_bag.later": "Later",
+       "ui.ami_bag.skip": "Skip",
+       "ui.ami_bag.see": "See results"
+     },
+     "zh-CN": {
+       "ui.ami_bag.title_first": "名帖洒了一地",
+-      "ui.ami_bag.title": "阿米的信袋",
+       "ui.ami_bag.hint_first": "阿米摔了一跤，名帖洒满地。一封一封点开看看。",
+-      "ui.ami_bag.hint": "点一下名帖打开。",
+       "ui.ami_bag.done": "都看完了",
+       "ui.ami_bag.sealed": "名帖（封）",
+-      "ui.ami_bag.later": "先放着",
+       "ui.ami_bag.skip": "略过",
+       "ui.ami_bag.see": "看结果"
+     },
+     "ja": {
+       "ui.ami_bag.title_first": "名刺が散らばった",
+-      "ui.ami_bag.title": "阿米の郵便袋",
+       "ui.ami_bag.hint_first": "阿米が転んで名刺が散らばった。一通ずつ開いてみよう。",
+-      "ui.ami_bag.hint": "名刺をタップして開こう。",
+       "ui.ami_bag.done": "すべて開いた",
+       "ui.ami_bag.sealed": "封のまま",
+-      "ui.ami_bag.later": "あとで",
+       "ui.ami_bag.skip": "スキップ",
+       "ui.ami_bag.see": "結果を見る"
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/i18n-requests/ami-ten-letters-1228b.json b/i18n-requests/ami-ten-letters-1228b.json
+new file mode 100644
+index 000000000..fd7fbc718
+--- /dev/null
++++ b/i18n-requests/ami-ten-letters-1228b.json
+@@ -0,0 +1,26 @@
++{
++  "task": "ami-ten-letters-1228b",
++  "requests": [
++    {
++      "key": "ui.ami_bag.all",
++      "zhTW": "全部打開",
++      "screen": "ami_bag",
++      "maxWidth": 8,
++      "note": "信袋鈕"
++    },
++    {
++      "key": "ui.ami_bag.keep",
++      "zhTW": "收下",
++      "screen": "ami_bag",
++      "maxWidth": 6,
++      "note": "十張總覽的確認鈕"
++    },
++    {
++      "key": "ui.ami_bag.joined",
++      "zhTW": "十位都進了名冊",
++      "screen": "ami_bag",
++      "maxWidth": 18,
++      "note": "十張總覽副標"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/AmiLetterBag.test.ts b/tests/AmiLetterBag.test.ts
+index 2db947bf8..dd6c4a142 100644
+--- a/tests/AmiLetterBag.test.ts
++++ b/tests/AmiLetterBag.test.ts
+@@ -1,51 +1,32 @@
+-// 阿米名帖：略過或逐封點開，抽到的結果與順序完全相同；先入帳再演；開關預設關
++// 阿米十封名帖：逐封開、全開、略過拿到的是同一份名單；只有按了確認才算看完；接口沒接上時什麼都不做
+ import { TestSuite, assert } from './TestRunner';
+-import { AmiLetterBagModel, runAmiBag, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
+-import { amiBagLaterFor, amiBagModeFor } from '../assets/scripts/ui/core/AmiLetterBagGate';
++import { AmiLetterBagModel, runAmiTenLetters, type AmiBagEnd } from '../assets/scripts/ui/core/AmiLetterBagModel';
++import { amiTenLettersPending, type AmiTenLetter } from '../assets/scripts/ui/core/AmiLetterBagGate';
+ 
+-const RESULTS = Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i % 7}`, name: `示意${i}`, rarity: 'R' }));
+-Object.freeze(RESULTS);
++const RESULTS: readonly AmiTenLetter[] = Object.freeze(Array.from({ length: 10 }, (_, i) => Object.freeze({ id: `g${i}`, name: `示意${i}`, rarity: 'R', stars: 2, isNew: true })));
+ 
+-/** 跑一次演出，回傳發生過的事與結果頁拿到的名單 */
+-async function play(end: AmiBagEnd, act: (model: AmiLetterBagModel) => void, broken = false): Promise<string[]> {
++async function play(end: AmiBagEnd, kept = true, broken = false): Promise<string> {
+     const log: string[] = [];
+-    await runAmiBag({
+-        settle: () => log.push('settle'),
+-        show: async () => {
+-            log.push('show');
+-            if (broken) throw new Error('x');
+-            act(new AmiLetterBagModel(RESULTS));
+-            return end;
+-        },
+-        present: async () => { log.push(`present:${RESULTS.map((r) => r.id).join(',')}`); },
+-        later: () => log.push('later'),
++    await runAmiTenLetters({
++        bag: async () => { if (broken) throw new Error('x'); return end; },
++        overview: async (replay) => { log.push(replay ? '翻牌' : '總覽'); return kept; },
++        finish: async () => { log.push('看完'); },
+     });
+-    return log;
++    return log.join(',');
+ }
+ 
+ export function createAmiLetterBagSuite(): TestSuite {
+     const suite = new TestSuite('AmiLetterBag');
+ 
+-    suite.test('略過、逐封點開、倒著點開：結果頁拿到的名單與順序一樣', async () => {
+-        const skip = await play('results', () => undefined);
+-        const each = await play('results', (m) => m.letters.forEach((_, i) => m.open(i)));
+-        const back = await play('results', (m) => m.letters.map((_, i) => 9 - i).forEach((i) => m.open(i)));
+-        assert.equals(skip.join('|'), each.join('|'));
+-        assert.equals(skip.join('|'), back.join('|'));
+-        assert.equals('present:g0,g1,g2,g3,g4,g5,g6,g0,g1,g2', skip[2]);
++    suite.test('全開接翻牌；看完或略過直接總覽；按確認才記看完', async () => {
++        assert.equals('翻牌,看完', await play('all'));
++        assert.equals('總覽,看完', await play('results'));
++        assert.equals('總覽,看完', await play('results', true, true));
+     });
+ 
+-    suite.test('先入帳再演；演出壞掉或中途停住都不影響入帳', async () => {
+-        const log = await play('results', () => undefined, true);
+-        assert.equals('settle,show', log.slice(0, 2).join());
+-        assert.isTrue(log[2].startsWith('present:'));
+-        let settled = false;
+-        void runAmiBag({ settle: () => { settled = true; }, show: () => new Promise<AmiBagEnd>(() => undefined), present: async () => undefined, later: () => undefined });
+-        assert.isTrue(settled);
+-    });
+-
+-    suite.test('先放著不開結果頁', async () => {
+-        assert.equals('settle,show,later', (await play('later', () => undefined)).join());
++    suite.test('中途關掉（畫面被收）不記看完，下次再演', async () => {
++        assert.equals('', await play('gone'));
++        assert.equals('總覽', await play('results', false));
+     });
+ 
+     suite.test('逐封打開：重複點與越界不算', () => {
+@@ -57,10 +38,11 @@ export function createAmiLetterBagSuite(): TestSuite {
+         assert.isFalse(m.done);
+     });
+ 
+-    suite.test('預設關閉；第一次十連沒接流程前不給「先放著」', () => {
+-        for (const isDestiny of [true, false]) assert.equals(null, amiBagModeFor({ poolId: 'hero-pool', isDestiny, drawCount: 10 }));
+-        assert.equals(null, amiBagLaterFor('first', () => undefined));
+-        assert.isTrue(amiBagLaterFor('bag', () => undefined) !== null);
++    suite.test('接口沒接上、沒有待領、空名單都不出畫面；有十封就原樣給', () => {
++        assert.equals(null, amiTenLettersPending({}));
++        assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => null }));
++        assert.equals(null, amiTenLettersPending({ pendingAmiLetters: () => [] }));
++        assert.equals(RESULTS, amiTenLettersPending({ pendingAmiLetters: () => RESULTS }));
+     });
+ 
+     return suite;
