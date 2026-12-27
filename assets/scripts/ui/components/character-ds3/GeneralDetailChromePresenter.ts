@@ -22,6 +22,7 @@ import { CharacterDs3OverviewChild } from './CharacterDs3OverviewChild';
 import { Button, Color, Label, Node, Sprite, UIOpacity, UITransform } from 'cc';
 import type { GeneralConfig, GeneralDetailDefaultTab, GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
 import { services } from '../../../core/managers/ServiceLoader';
+import { fmtTr } from '../general-detail/GeneralDetailFormatters';
 import { branchShortcutVisible } from '../../../core/systems/FamilyOverviewHotspot';
 import { loadFirstAvailableArtCandidate } from '../../../core/systems/GeneralArtPaths';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
@@ -437,8 +438,8 @@ export class GeneralDetailChromePresenter {
         }
 
         const hint = spiritFamilyState.activeBranchUid
-            ? `已形成世家分支，可前往英靈陳列室管理（${spiritFamilyState.activeBranchUid}）。`
-            : '已形成世家分支，可前往英靈陳列室管理。';
+            ? fmtTr('ui.general.family.branch_hint_uid', '已形成世家分支，可前往英靈陳列室管理（{0}）。', spiritFamilyState.activeBranchUid)
+            : fmtTr('ui.general.family.branch_hint', '已形成世家分支，可前往英靈陳列室管理。');
         this.setOptionalLabel(`${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyHint`, hint);
         this.setOptionalLabel(
             `${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyEntryButton/SpiritFamilyEntryLabel`,
@@ -479,7 +480,7 @@ export class GeneralDetailChromePresenter {
         return {
             hasFamilyBranch: rawState?.hasFamilyBranch ?? activeBranchUid.length > 0,
             activeBranchUid: activeBranchUid.length > 0 ? activeBranchUid : null,
-            entryLabel: rawState?.entryLabel?.trim() || '查看世家',
+            entryLabel: rawState?.entryLabel?.trim() || fmtTr('ui.general.family.entry', '查看世家'),
         };
     }
 

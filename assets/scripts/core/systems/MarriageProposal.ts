@@ -14,6 +14,7 @@ import type { ClanTier } from './ClanTier';
 import { getClanLineageRules } from './ClanTradition';
 import { allianceGiftBonus, isCenturyAlliance, lifetimeQualifiedOf, type FamilySynergyLedger } from './FamilySynergy';
 import { matchRumorLine, sameSurnameNote } from './MatchRumor';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import { isYuedanCandidate } from './YuedanReview';
 
 const HEIRLOOM_MAX_LEVEL = 2;
@@ -179,28 +180,30 @@ export function buildSuitorGeneral(proposal: MarriageProposal): GeneralConfig {
 }
 
 /** showAlliance：世交字樣 G3 起才解鎖（總綱 M_stage 表），預設顯示 */
-export function marriageProposalLine(proposal: MarriageProposal, showAlliance = true): string {
-    return `${showAlliance && proposal.centuryAlliance ? '百年世交' : ''}${proposal.family}氏遣媒人攜重禮上門，願以${proposal.suitor.name}與${proposal.targetName}結親。`;
+export function marriageProposalLine(proposal: MarriageProposal, showAlliance = true, tr: ZhTr = zhOnly): string {
+    const alliance = showAlliance && proposal.centuryAlliance ? tr('ui.marriage.line.century_alliance', '百年世交') : '';
+    return tr('ui.marriage.line.proposal', '{0}{1}氏遣媒人攜重禮上門，願以{2}與{3}結親。', alliance, proposal.family, proposal.suitor.name, proposal.targetName);
 }
 
-export function marriageGiftLine(proposal: MarriageProposal, showAlliance = true, showClanBonus = false): string {
+export function marriageGiftLine(proposal: MarriageProposal, showAlliance = true, showClanBonus = false, tr: ZhTr = zhOnly): string {
     const alliance = proposal.allianceBonusGold ?? 0;
     const clanBonus = proposal.giftGold - alliance - PROFILE_BY_TIER[2].giftGold;
-    const allianceNote = showAlliance && alliance ? `（世交加禮 +${alliance}）` : '';
-    const clanNote = showClanBonus && clanBonus > 0 ? `（高門加成 +${clanBonus}）` : '';
-    return `聘禮：黃金 ${proposal.giftGold}${allianceNote}${clanNote}`;
+    const allianceNote = showAlliance && alliance ? tr('ui.marriage.gift.alliance_note', '（世交加禮 +{0}）', String(alliance)) : '';
+    const clanNote = showClanBonus && clanBonus > 0 ? tr('ui.marriage.gift.clan_note', '（高門加成 +{0}）', String(clanBonus)) : '';
+    return tr('ui.marriage.gift.line', '聘禮：黃金 {0}{1}{2}', String(proposal.giftGold), allianceNote, clanNote);
 }
 
 /** 只用鄉評公開的資訊（G4 §F-2 Layer 1） */
-export function marriageSuitorLine(proposal: MarriageProposal): string {
+export function marriageSuitorLine(proposal: MarriageProposal, tr: ZhTr = zhOnly): string {
     const { suitor, targetName } = proposal;
     const surname = sameSurnameNote(suitor.name, targetName);
-    return [`${suitor.name}，${suitor.age} 歲`, matchRumorLine(suitor), ...(surname ? [surname] : [])].join('｜');
+    return [tr('ui.marriage.suitor.brief', '{0}，{1} 歲', suitor.name, String(suitor.age)), matchRumorLine(suitor), ...(surname ? [surname] : [])].join('｜');
 }
 
 /** 女方嫁入、男方入贅 */
-export function marriageAcceptLabel(proposal: MarriageProposal): string {
-    return `應允：${proposal.suitor.name}${proposal.suitor.gender === '女' ? '嫁入' : '入贅'}我門`;
+export function marriageAcceptLabel(proposal: MarriageProposal, tr: ZhTr = zhOnly): string {
+    const how = proposal.suitor.gender === '女' ? tr('ui.marriage.accept.marry_in', '嫁入') : tr('ui.marriage.accept.live_in', '入贅');
+    return tr('ui.marriage.accept.label', '應允：{0}{1}我門', proposal.suitor.name, how);
 }
 
 const isStat = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);

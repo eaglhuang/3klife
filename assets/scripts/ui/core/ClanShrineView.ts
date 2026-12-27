@@ -7,6 +7,7 @@
  */
 import { CLAN_PRESTIGE_THRESHOLDS, CLAN_PRESTIGE_TIER_NAMES } from '../../core/systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../../core/systems/MvpLoopController';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export interface ClanShrineViewInput {
     prestige: number;
@@ -27,39 +28,42 @@ export interface ClanShrineView {
 
 export const CLAN_SHRINE_CLAIM_BUTTON_ID = 'btnClaimShrine';
 
-function tierNameOf(tier: number): string {
+/** 階層稱號（鍵 ui.shrine.tier.1～5；缺鍵時用核心表的繁中） */
+function tierNameOf(tier: number, tr: ZhTr): string {
     const i = Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, Math.floor(tier))) - 1;
-    return CLAN_PRESTIGE_TIER_NAMES[i];
+    return tr(`ui.shrine.tier.${i + 1}`, CLAN_PRESTIGE_TIER_NAMES[i]);
 }
 
 /** 該階福祉逐項說明；高階含低階的起點與精力上限，沒有加成的階回「尚無福祉」 */
-export function clanShrineBenefitLines(tier: number): string[] {
+export function clanShrineBenefitLines(tier: number, tr: ZhTr = zhOnly): string[] {
     const b = clanPrestigeBenefitOf(tier);
     const lines: string[] = [];
-    if (b.statBonusPct > 0) lines.push(`子嗣五維 +${b.statBonusPct}%`);
-    if (b.startRank > 0) lines.push(`子嗣起始將階 ${b.startRank}`);
-    if (b.academyVitalityMax !== null) lines.push(`學府精力上限 ${b.academyVitalityMax}`);
-    if (b.guaranteedPurpleFactor) lines.push('子嗣保證紫因子');
-    if (b.extraMentorSlot) lines.push('教官欄位 +1');
-    if (b.dailyShrinePill) lines.push('每日祠堂供奉');
-    return lines.length > 0 ? lines : ['尚無福祉'];
+    if (b.statBonusPct > 0) lines.push(tr('ui.shrine.benefit.stat_bonus', '子嗣五維 +{0}%', String(b.statBonusPct)));
+    if (b.startRank > 0) lines.push(tr('ui.shrine.benefit.start_rank', '子嗣起始將階 {0}', String(b.startRank)));
+    if (b.academyVitalityMax !== null) lines.push(tr('ui.shrine.benefit.vitality_max', '學府精力上限 {0}', String(b.academyVitalityMax)));
+    if (b.guaranteedPurpleFactor) lines.push(tr('ui.shrine.benefit.purple_factor', '子嗣保證紫因子'));
+    if (b.extraMentorSlot) lines.push(tr('ui.shrine.benefit.mentor_slot', '教官欄位 +1'));
+    if (b.dailyShrinePill) lines.push(tr('ui.shrine.benefit.daily_pill', '每日祠堂供奉'));
+    return lines.length > 0 ? lines : [tr('ui.shrine.benefit.none', '尚無福祉')];
 }
 
-export function clanShrineView(input: Readonly<ClanShrineViewInput>): ClanShrineView {
+export function clanShrineView(input: Readonly<ClanShrineViewInput>, tr: ZhTr = zhOnly): ClanShrineView {
     const prestige = Number.isFinite(input.prestige) ? Math.max(0, Math.floor(input.prestige)) : 0;
     const tier = Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, Math.floor(input.tier)));
     const next = CLAN_PRESTIGE_THRESHOLDS[tier];
     const benefit = clanPrestigeBenefitOf(tier);
     const claimLabel = input.canClaim
-        ? `領取供奉（補元散 ×${input.offeringPills}）`
-        : benefit.dailyShrinePill ? '今日供奉已領取' : '聲望達 Lv.5 解鎖每日供奉';
+        ? tr('ui.shrine.claim.ready', '領取供奉（補元散 ×{0}）', String(input.offeringPills))
+        : benefit.dailyShrinePill ? tr('ui.shrine.claim.done', '今日供奉已領取') : tr('ui.shrine.claim.locked', '聲望達 Lv.5 解鎖每日供奉');
     return {
         texts: {
-            shrineTitle: '祠堂',
-            shrinePrestige: `家族聲望 ${prestige}`,
-            shrineTier: `Lv.${tier}　${tierNameOf(tier)}`,
-            shrineProgress: next === undefined ? '已達最高階' : `距 Lv.${tier + 1}「${tierNameOf(tier + 1)}」還差 ${Math.max(0, next - prestige)}`,
-            shrineBenefits: `目前福祉\n${clanShrineBenefitLines(tier).join('、')}`,
+            shrineTitle: tr('ui.hub.nurture.shrine', '祠堂'),
+            shrinePrestige: tr('ui.shrine.prestige', '家族聲望 {0}', String(prestige)),
+            shrineTier: tr('ui.shrine.tier_line', 'Lv.{0}　{1}', String(tier), tierNameOf(tier, tr)),
+            shrineProgress: next === undefined
+                ? tr('ui.shrine.progress.max', '已達最高階')
+                : tr('ui.shrine.progress.next', '距 Lv.{0}「{1}」還差 {2}', String(tier + 1), tierNameOf(tier + 1, tr), String(Math.max(0, next - prestige))),
+            shrineBenefits: `${tr('ui.shrine.benefit.head', '目前福祉')}\n${clanShrineBenefitLines(tier, tr).join(tr('battle.log.list_sep', '、'))}`,
             shrineClaimLabel: claimLabel,
         },
         actives: {},

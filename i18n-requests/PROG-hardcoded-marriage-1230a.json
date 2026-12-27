@@ -1,0 +1,145 @@
+{
+  "task": "PROG-hardcoded-marriage-1230a",
+  "requests": [
+    {
+      "key": "ui.marriage.line.century_alliance",
+      "zhTW": "百年世交",
+      "screen": "marriage_proposal",
+      "maxWidth": 12.0,
+      "note": "提親信上的世交字樣（G3 起才顯示）。"
+    },
+    {
+      "key": "ui.marriage.line.proposal",
+      "zhTW": "{0}{1}氏遣媒人攜重禮上門，願以{2}與{3}結親。",
+      "screen": "marriage_proposal",
+      "maxWidth": 39.0,
+      "note": "提親主句；{0}＝世交字樣（可能為空），{1}＝提親家族，{2}＝求親者名，{3}＝我方武將名。"
+    },
+    {
+      "key": "ui.marriage.gift.alliance_note",
+      "zhTW": "（世交加禮 +{0}）",
+      "screen": "marriage_proposal",
+      "maxWidth": 12.0,
+      "note": "聘禮行的世交加禮；{0}＝加禮金額。"
+    },
+    {
+      "key": "ui.marriage.gift.clan_note",
+      "zhTW": "（高門加成 +{0}）",
+      "screen": "marriage_proposal",
+      "maxWidth": 14.0,
+      "note": "聘禮行的高門加成；{0}＝加成金額。"
+    },
+    {
+      "key": "ui.marriage.gift.line",
+      "zhTW": "聘禮：黃金 {0}{1}{2}",
+      "screen": "marriage_proposal",
+      "maxWidth": 14.0,
+      "note": "聘禮行；{0}＝聘禮黃金，{1}＝世交加禮（可能為空），{2}＝高門加成（可能為空）。"
+    },
+    {
+      "key": "ui.marriage.suitor.brief",
+      "zhTW": "{0}，{1} 歲",
+      "screen": "marriage_proposal",
+      "maxWidth": 7.0,
+      "note": "求親者一行（鄉評公開資訊）；{0}＝名字，{1}＝年齡。"
+    },
+    {
+      "key": "ui.marriage.accept.marry_in",
+      "zhTW": "嫁入",
+      "screen": "marriage_proposal",
+      "maxWidth": 6.0,
+      "note": "應允鈕句中：女方嫁入（填入下面的句子）。"
+    },
+    {
+      "key": "ui.marriage.accept.live_in",
+      "zhTW": "入贅",
+      "screen": "marriage_proposal",
+      "maxWidth": 14.0,
+      "note": "應允鈕句中：男方入贅（填入下面的句子）。"
+    },
+    {
+      "key": "ui.marriage.accept.label",
+      "zhTW": "應允：{0}{1}我門",
+      "screen": "marriage_proposal",
+      "maxWidth": 17.0,
+      "note": "應允鈕字；{0}＝求親者名，{1}＝嫁入或入贅。"
+    },
+    {
+      "key": "ui.marriage.notice.accept",
+      "zhTW": "{0} 入我門下，收下聘禮黃金 {1}。",
+      "screen": "marriage_proposal",
+      "maxWidth": 35.0,
+      "note": "應允後的結果提示；{0}＝求親者名，{1}＝收下的聘禮黃金。"
+    },
+    {
+      "key": "ui.marriage.notice.decline",
+      "zhTW": "已婉拒{0}氏的提親。",
+      "screen": "marriage_proposal",
+      "maxWidth": 23.0,
+      "note": "婉拒後的結果提示；{0}＝提親家族。"
+    },
+    {
+      "key": "ui.marriage.mp.title",
+      "zhTW": "名門求親",
+      "screen": "marriage_proposal",
+      "maxWidth": 14.0,
+      "note": "求親彈窗標題。"
+    },
+    {
+      "key": "ui.marriage.mp.later",
+      "zhTW": "稍後",
+      "screen": "marriage_proposal",
+      "maxWidth": 5.0,
+      "note": "求親彈窗關閉鈕（有提親未決時）：下次再問。"
+    },
+    {
+      "key": "ui.marriage.mp.empty",
+      "zhTW": "目前沒有上門提親的名門。",
+      "screen": "marriage_proposal",
+      "maxWidth": 26.0,
+      "note": "求親彈窗的空狀態字。"
+    },
+    {
+      "key": "ui.marriage.mp.accept",
+      "zhTW": "應允",
+      "screen": "marriage_proposal",
+      "maxWidth": 5.0,
+      "note": "求親按鈕：應允（沒有提親時的預設字）。"
+    },
+    {
+      "key": "ui.marriage.mp.decline",
+      "zhTW": "婉拒",
+      "screen": "marriage_proposal",
+      "maxWidth": 6.0,
+      "note": "求親按鈕：婉拒。"
+    },
+    {
+      "key": "ui.marriage.mp.probe_route",
+      "zhTW": "細查維度：{0}",
+      "screen": "marriage_proposal",
+      "maxWidth": 11.0,
+      "note": "細查維度切換鈕；{0}＝目前維度名。"
+    },
+    {
+      "key": "ui.marriage.mp.probed",
+      "zhTW": "已細查",
+      "screen": "marriage_proposal",
+      "maxWidth": 6.0,
+      "note": "細查鈕：已細查過。"
+    },
+    {
+      "key": "ui.marriage.mp.probe",
+      "zhTW": "細查（{0} 券）",
+      "screen": "marriage_proposal",
+      "maxWidth": 11.0,
+      "note": "細查鈕；{0}＝所需券數。"
+    },
+    {
+      "key": "ui.marriage.mp.stat_tail",
+      "zhTW": "｜求籤令 ×{0}",
+      "screen": "marriage_proposal",
+      "maxWidth": 11.0,
+      "note": "細查列尾端的求籤令數量；{0}＝持有數。"
+    }
+  ]
+}

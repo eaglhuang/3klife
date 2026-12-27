@@ -12,6 +12,13 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
 import { CLAN_PRESTIGE_TIER_NAMES } from '../../core/systems/GenerationalLegacy';
 import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
 import { clanShrineView, type ClanShrineView } from './ClanShrineView';
+import { services } from '../../core/managers/ServiceLoader';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+
+/** 取翻譯；服務未就緒或缺鍵時用繁中原文（插入 {0} 參數）。 */
+const liveZhTr: ZhTr = (key, zhTW, ...args) => {
+    try { return services().i18n.tr(key, zhTW, ...args); } catch { return zhOnly(key, zhTW, ...args); }
+};
 import { childTalkView, CHILD_NEXT_BUTTON_ID, CHILD_TALK_BUTTON_ID, clampChildIndex, type ChildTalkTranslate } from './ChildTalkView';
 import { infantPatReplyLine } from '../../core/systems/BloodlineInfantCare';
 import { prenatalBlessingDoneLine } from '../../core/systems/MarriagePrenatalBlessing';
@@ -95,7 +102,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
             tier: this._deps.tier(),
             canClaim: this._deps.canClaim(this._deps.now()),
             offeringPills: this._deps.offeringPills,
-        });
+        }, liveZhTr);
         const child = this._deps.child;
         if (!child) {
             this._deps.apply(this._host, base);
@@ -193,7 +200,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
     /** 領今天的供奉；不符資格時只提示 */
     public async claim(): Promise<number> {
         const got = await this._deps.claim(this._deps.now());
-        this._deps.toast(got > 0 ? `祠堂供奉：獲得補元散 ×${got}` : '今天沒有可領的祠堂供奉');
+        this._deps.toast(got > 0 ? liveZhTr('ui.shrine.toast.claimed', '祠堂供奉：獲得補元散 ×{0}', String(got)) : liveZhTr('ui.shrine.toast.none', '今天沒有可領的祠堂供奉'));
         this.refresh();
         return got;
     }
@@ -202,7 +209,7 @@ export class ClanShrineController<H extends MentorHoldingsHostLike> {
     public onPrestigeChanged(payload: { tier: number; tierUp: boolean }): void {
         if (payload.tierUp) {
             const name = CLAN_PRESTIGE_TIER_NAMES[Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, payload.tier)) - 1];
-            this._deps.toast(`祠堂升階：Lv.${payload.tier}「${name}」`);
+            this._deps.toast(liveZhTr('ui.shrine.toast.tier_up', '祠堂升階：Lv.{0}「{1}」', String(payload.tier), liveZhTr(`ui.shrine.tier.${Math.min(CLAN_PRESTIGE_TIER_NAMES.length, Math.max(1, payload.tier))}`, name)));
         }
         if (this._host?.node.active) this.refresh();
     }

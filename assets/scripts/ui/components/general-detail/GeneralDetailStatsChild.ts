@@ -12,7 +12,7 @@ import { SolidBackground } from '../../components/SolidBackground';
 import type { UISkinResolver } from '../../core/UISkinResolver';
 import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig, GeneralStatsConfig } from '../../../core/models/GeneralUnit';
-import { resolveStat } from './GeneralDetailFormatters';
+import { fmtTr, resolveStat } from './GeneralDetailFormatters';
 import { isLukVisible } from '../../../core/systems/LuckVisibility';
 import { lukHiddenText, withLuckFallback } from '../../core/LuckTexts';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
@@ -191,7 +191,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
             layers: [
                 {
                     values,
-                    label: '資質',
+                    label: fmtTr('STAT_LAYER_TALENT', '資質'),
                     color: this._tokenColor('accent.jade.crest'),
                     opacity: this._metrics.radarFillOpacity,
                 },
@@ -369,7 +369,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
 
         // 沒有評級資料就不顯示（不給假的 A）
         this._set(this._lTotalRankBadge, rank);
-        this._set(this._lTotalRankText, rank ? '良才美質' : '');
+        this._set(this._lTotalRankText, rank ? fmtTr('ui.general.stats.rank_text', '良才美質') : '');
     }
 
     private _setLabel(label: Label, text: string, colorHex?: string): void {

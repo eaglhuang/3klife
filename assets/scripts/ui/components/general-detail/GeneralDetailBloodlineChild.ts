@@ -14,7 +14,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
 import type { UISkinResolver } from '../../core/UISkinResolver';
 import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
-import { mask, formatGene } from './GeneralDetailFormatters';
+import { fmtTr, mask, formatGene } from './GeneralDetailFormatters';
 import { hiddenFactorLine } from '../../core/HiddenFactorText';
 import { FactorMaskPresenter } from '../../../core/systems/FactorMaskState';
 import { openLineageCardGacha } from '../lineage/LineageCardDrawOpener';
@@ -183,8 +183,8 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         const plan = spiritSlotActions(view.state);
 
         const valueText = view.state.occupied
-            ? (view.state.isMain ? '已裝配（主卡）' : '已裝配')
-            : '未裝配';
+            ? (view.state.isMain ? fmtTr('ui.general.ux.spirit_main', '已裝配（主卡）') : fmtTr('ui.general.ux.spirit_on', '已裝配'))
+            : fmtTr('ui.general.ux.spirit_none', '未裝配');
         this._set(this._lSpiritSlotValue, valueText);
 
         const buttonNames: Record<SpiritSlotAction, string> = {
@@ -302,7 +302,7 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         if (picker) picker.active = pick !== null;
         if (!pick) return;
 
-        this._set(this._label(this.hostNode, `BloodlineStage/SpiritPicker/SpiritPickTitle`), pick.mode === 'insert' ? '插入英靈卡' : '替換英靈卡');
+        this._set(this._label(this.hostNode, `BloodlineStage/SpiritPicker/SpiritPickTitle`), pick.mode === 'insert' ? fmtTr('ui.general.bloodline.pick_insert', '插入英靈卡') : fmtTr('ui.general.bloodline.pick_replace', '替換英靈卡'));
         const empty = this.hostNode.getChildByPath(`${base}/SpiritPickEmpty`);
         if (empty) empty.active = pick.rows.length === 0;
         const view = spiritPickerPage(pick.rows, pick.page);

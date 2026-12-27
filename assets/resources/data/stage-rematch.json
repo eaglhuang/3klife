@@ -3,6 +3,7 @@
   "overrides": {
     "15": { "enemy": "guan-yu" },
     "16": { "weather": "FOG" },
+    "17": { "weather": "WINDY" },
     "20": { "enemy": "zhang-fei" },
     "22": { "enemy": "zhang-liao" },
     "24": { "enemy": "guan-yu" },
@@ -10,7 +11,8 @@
     "27": { "enemy": "xu-huang" },
     "29": { "troops": ["cavalry"] },
     "30": { "enemy": "zhang-fei" },
-    "35": { "weather": "WINDY" },
+    "34": { "troops": ["cavalry", "infantry", "archer"] },
+    "35": { "weather": "WINDY", "troops": ["archer", "pikeman", "cavalry"] },
     "36": { "weather": "FOG" },
     "37": { "enemy": "guan-yu" },
     "38": { "enemy": "zhang-fei" }

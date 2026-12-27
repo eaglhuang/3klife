@@ -18,6 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
+import { fmtTr } from './general-detail/GeneralDetailFormatters';
 import { CompositePanel } from '../core/CompositePanel';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
@@ -168,6 +169,15 @@ const RETIRE_PORTRAIT = { cols: 3, cellW: 320, cellH: 122, gap: 12, font: 34, no
 const RETIRE_LANDSCAPE = { cols: 6, cellW: 280, cellH: 122, gap: 12, font: 38, notice: 96 } as const;
 /** 沒有共用圖示的數值前面加一個字 */
 const PORTRAIT_STAT_PREFIX: Record<string, string> = { Str: '武', Int: '智', Lea: '統', Pol: '政', Cha: '魅', Luk: '運' };
+/** 同上前綴的翻譯鍵（沿用詳情頁既有縮寫鍵；運沒有既有鍵，新增 ui.roster.stat_short.luk） */
+const PORTRAIT_STAT_PREFIX_KEY: Record<string, string> = {
+    Str: 'ui.general.ux.stat_short_str', Int: 'ui.general.ux.stat_short_int', Lea: 'ui.general.ux.stat_short_lea',
+    Pol: 'ui.general.ux.stat_short_pol', Cha: 'ui.general.ux.stat_short_cha', Luk: 'ui.general.overview.stat.luk',
+};
+/** 欄頭非五維欄的翻譯鍵（五維欄仍走 ui.nurture.stat.*） */
+const COL_HEADER_KEYS: Partial<Record<SortKey, string>> = {
+    name: 'ui.roster.col.name', gender: 'ui.general.ux.id_gender', age: 'ui.general.age', troop: 'ui.roster.col.troop', faction: 'ui.general.faction',
+};
 /** 卡片與排序鈕共用寶藍琉璃金材質 */
 const ROSTER_MATERIAL = 'titan';
 const CHIP_GAP = 8;
@@ -521,11 +531,11 @@ export class GeneralListComposite extends CompositePanel {
                     this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, x);
                     return;
                 }
-                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
+                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${fmtTr(PORTRAIT_STAT_PREFIX_KEY[name], PORTRAIT_STAT_PREFIX[name])} ${val}` : String(val);
             };
             set('Name',    g.name ?? '—');
             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
-            set('Age',     `${age} 歲`);
+            set('Age',     fmtTr('ui.general.ux.age_fmt', '{0} 歲', String(age)));
             // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
             set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
             set('Level', rankLevelLabel(g.generalRank ?? 0, key => services().i18n.t(key)));
@@ -787,7 +797,8 @@ export class GeneralListComposite extends CompositePanel {
             if (!lbl)  continue;
             const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
             // 五維欄頭走鍵（版面檔寫的是繁中）
-            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
+            const colKey = COL_HEADER_KEYS[sortKey];
+            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : colKey ? fmtTr(colKey, fromLayout) : fromLayout;
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
             } else {
@@ -987,17 +998,17 @@ export class GeneralListComposite extends CompositePanel {
             layout.resizeMode = Layout.ResizeMode.NONE;
             layout.spacingX = 10;
             this._addToolbarLabel(controls, 'RetirementTarget', 200, 48, 0, 0, '', 19, HorizontalTextAlignment.LEFT);
-            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, '下一位', () => {
+            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, fmtTr('ui.roster.retire.next', '下一位'), () => {
                 this._retirementFlow.selectNext(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, '媒介：無', () => {
+            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, fmtTr('ui.roster.retire.catalyst_none', '媒介：無'), () => {
                 this._retirementFlow.selectNextCatalystChild(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, '接收：無', () => {
+            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, fmtTr('ui.roster.retire.heir_none', '接收：無'), () => {
                 this._retirementFlow.selectNextHeirChild(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, '退役轉教官', () => { void this._retireSelected(); });
-            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, '取消', () => {
+            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, fmtTr('ui.roster.retire.start', '退役轉教官'), () => { void this._retireSelected(); });
+            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, fmtTr('ui.cancel', '取消'), () => {
                 this._retirementFlow.cancel(); this._refreshRetirementToolbar();
             });
             const notice = this._addToolbarLabel(toolbar, 'RetirementNotice', 940, 44, 0, 0, '', 17, HorizontalTextAlignment.LEFT);
@@ -1086,18 +1097,18 @@ export class GeneralListComposite extends CompositePanel {
         if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
         const controls = toolbar.getChildByName('RetirementControls');
         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
-        if (targetLabel) targetLabel.string = target ? `可退役：${target.name}（${typeof target.age === 'number' ? Math.floor(target.age) : target.age} 歲）` : '自有名冊沒有可退役的武將（65 歲起）';
+        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（65 歲起）');
         const notice = toolbar.getChildByName('RetirementNotice')?.getComponent(Label);
         if (notice) notice.string = flow.notice;
         const confirm = controls?.getChildByName('RetirementConfirm');
         const confirmLabel = confirm?.getComponent(Label);
-        if (confirmLabel) confirmLabel.string = flow.busy ? '退役中…' : flow.confirming ? '確認退役' : '退役轉教官';
+        if (confirmLabel) confirmLabel.string = flow.busy ? fmtTr('ui.roster.retire.busy', '退役中…') : flow.confirming ? fmtTr('ui.roster.retire.confirm', '確認退役') : fmtTr('ui.roster.retire.start', '退役轉教官');
         const catalyst = flow.catalystChild;
         const catalystLabel = controls?.getChildByName('RetirementCatalyst')?.getComponent(Label);
-        if (catalystLabel) catalystLabel.string = catalyst ? `媒介：${catalyst.name}` : '媒介：無';
+        if (catalystLabel) catalystLabel.string = catalyst ? fmtTr('ui.roster.retire.catalyst', '媒介：{0}', String(catalyst.name)) : fmtTr('ui.roster.retire.catalyst_none', '媒介：無');
         const heir = flow.heirChild;
         const heirLabel = controls?.getChildByName('RetirementHeir')?.getComponent(Label);
-        if (heirLabel) heirLabel.string = heir ? `接收：${heir.name}` : '接收：無';
+        if (heirLabel) heirLabel.string = heir ? fmtTr('ui.roster.retire.heir', '接收：{0}', String(heir.name)) : fmtTr('ui.roster.retire.heir_none', '接收：無');
         for (const name of ['RetirementNext', 'RetirementCatalyst', 'RetirementHeir', 'RetirementConfirm', 'RetirementCancel']) {
             const button = controls?.getChildByName(name)?.getComponent(Button);
             if (button) {
@@ -1620,6 +1631,11 @@ export class GeneralListComposite extends CompositePanel {
             SIEGE:    '攻城', NAVY:     '水軍', CHARIOT:  '戰車',
             ENGINEER: '工兵',
         };
+        const TROOP_KEY: Record<string, string> = {
+            CAVALRY: 'ui.general.ux.apt_troop_cavalry', INFANTRY: 'ui.general.ux.apt_troop_infantry', ARCHER: 'ui.general.ux.apt_troop_archer',
+            SIEGE: 'ui.deployForm.unit.SIEGE', NAVY: 'ui.general.ux.apt_troop_navy', CHARIOT: 'ui.roster.troop.chariot',
+            ENGINEER: 'battle.troop.engineer',
+        };
         let bestKey = '';
         let bestRank = -1;
         for (const [tKey, grade] of Object.entries(apt)) {
@@ -1627,7 +1643,7 @@ export class GeneralListComposite extends CompositePanel {
             if (rank > bestRank) { bestRank = rank; bestKey = tKey; }
         }
         if (!bestKey) return '—';
-        const zh    = TROOP_ZH[bestKey] ?? bestKey;
+        const zh    = TROOP_ZH[bestKey] ? fmtTr(TROOP_KEY[bestKey], TROOP_ZH[bestKey]) : bestKey;
         const grade = apt[bestKey];
         return `${zh} ${grade}`;
     }
