@@ -1,0 +1,818 @@
+diff --git a/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts
+index a1a58585d2..e70600961f 100644
+--- a/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts
++++ b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts
+@@ -13,6 +13,7 @@ import { STREET_SEASONS, type StreetEnvironment, type StreetKinship, type Street
+ export interface StreetTalkSessionView {
+     readonly familyHost: { readonly service: { members(): ReadonlyArray<{ personId: string; kind: string }> } };
+     isAdultGeneral(generalId: string): boolean;
++    isAdultHousehold(): boolean;
+ }
+ 
+ export function createStreetRelationSource(
+@@ -21,7 +22,7 @@ export function createStreetRelationSource(
+     return (generalId) => {
+         const member = session.familyHost.service.members().find((m) => m.personId === generalId);
+         const kinship: StreetKinship = member?.kind === 'spouse' ? 'spouse' : member?.kind === 'biological' || member?.kind === 'adopted' ? 'child' : null;
+-        return { friendship: friendshipOf(generalId), kinship, adult: session.isAdultGeneral(generalId) };
++        return { friendship: friendshipOf(generalId), kinship, adult: session.isAdultHousehold() && session.isAdultGeneral(generalId) };
+     };
+ }
+ 
+diff --git a/assets/scripts/core/dialogue/StreetTalkService.ts b/assets/scripts/core/dialogue/StreetTalkService.ts
+index 5eb2c88ed5..6e986c8e64 100644
+--- a/assets/scripts/core/dialogue/StreetTalkService.ts
++++ b/assets/scripts/core/dialogue/StreetTalkService.ts
+@@ -54,7 +54,7 @@ export interface StreetRelationFacts {
+     /** 玩家與此人的交情（−100～100） */
+     friendship: number;
+     kinship: StreetKinship;
+-    /** AdultGate：未滿 18 或年齡不明＝false */
++    /** AdultGate：對方與當家（玩家）都滿 18 才是 true；年齡不明＝false */
+     adult: boolean;
+ }
+ 
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 214871e66d..721c6c57dd 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1837,7 +1837,7 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     private async _runWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
+-        if (!this.isAdultGeneral(hostId) || !this.isAdultGeneral(guestId)) return { ok: false, reason: 'underage' };
++        if (!this.isAdultHousehold() || !this.isAdultGeneral(hostId) || !this.isAdultGeneral(guestId)) return { ok: false, reason: 'underage' };
+         const service = FriendshipService.getInstance();
+         const severed = this._swornState.severedPairs.includes(hostId < guestId ? hostId + '|' + guestId : guestId + '|' + hostId);
+         const result = holdBanquet(this._inventory, wineId, hostId, guestId, service.getPair(hostId, guestId), severed, this._oathConfig);
+@@ -1962,6 +1962,8 @@ export class GameSession implements AcademyRecordPort {
+         // 付款方案（點數或名酒，Q42 路線由 oath-config.json 決定）；稀有度不明時交給名冊計算回報 unknown-rarity
+         const plan = this.bondPaymentPlan(template);
+         if (!allowWine && plan?.ok && plan.path === 'wine') return { ok: false, reason: 'insufficient-points', pointsSpent: 0 };
++        // 名酒結義要喝酒：當家、對方都要成年（點數結義不受限）
++        if (plan && plan.ok && plan.path === 'wine' && this.wineRefusal(mercenary.generalId ?? '')) return { ok: false, reason: 'underage', pointsSpent: 0 };
+         const payment = plan && plan.ok && plan.path === 'wine' ? { path: 'wine' as const, available: true }
+             : plan && !plan.ok && plan.reason === 'insufficient-wine' ? { path: 'wine' as const, available: false }
+                 : undefined;
+@@ -2951,10 +2953,10 @@ export class GameSession implements AcademyRecordPort {
+         return out;
+     }
+ 
+-    /** 在名冊、未陣亡、未退役（教官卡）才算在世可生子 */
++    /** 在名冊、未陣亡、未退役（教官卡）且成年才算可生子（雙親其中一位是當家也一樣） */
+     private _lifeBondActive(generalId: string): boolean {
+         const g = this._rosterRead().find((it) => it.id === generalId);
+-        return !!g && g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard;
++        return !!g && g.status !== 'dead' && !(g as { isMentorCard?: boolean }).isMentorCard && this.isAdultGeneral(generalId);
+     }
+ 
+     private _lastLifeBondBirths: LifeBirth[] = [];
+@@ -3366,6 +3368,19 @@ export class GameSession implements AcademyRecordPort {
+         return this._femaleSystem.giftAffection[uid] ?? 0;
+     }
+ 
++    /** 這位能不能讓當家請他喝酒／送他酒：'household'＝當家未成年、'guest'＝對方未成年、null＝可以 */
++    public wineRefusal(generalId: string): 'household' | 'guest' | null {
++        if (!this.isAdultHousehold()) return 'household';
++        return this.isAdultGeneral(generalId) ? null : 'guest';
++    }
++
++    /** 這件作品是酒而送不得的原因；不是酒或可以送回 null */
++    public wineGiftRefusal(generalId: string, workUid: string): 'household' | 'guest' | null {
++        const work = this._lifeWorks.work(workUid);
++        if (!work || !giftTagsOfSkills(work.makers.map((m) => m.skillId)).includes(WINE_GIFT_TAG)) return null;
++        return this.wineRefusal(generalId);
++    }
++
+     /**
+      * 把生活作品送給武將（送人）：好感增量依品質、對口、愛好算（見 GiftWorkAffection）；作品從帳本移出。
+      * 傳家寶或找不到作品回 null。reactionTag 是作品第一個送禮 tag，給反應台詞用（沒有 tag 就不說）。
+@@ -3375,8 +3390,8 @@ export class GameSession implements AcademyRecordPort {
+         if (!work || work.heirloom) return null;
+         const makerSkills = work.makers.map((m) => m.skillId);
+         const tags = giftTagsOfSkills(makerSkills);
+-        // 含酒的作品不能送未成年（作品留在帳本）
+-        if (tags.includes(WINE_GIFT_TAG) && !this.isAdultGeneral(generalId)) return null;
++        // 含酒的作品：當家或對方未成年都不能送（作品留在帳本）
++        if (tags.includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
+         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
+         this._lifeWorks.take(workUid);
+         // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 8c23773215..9bcb8cde28 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -196,6 +196,7 @@ export class ServiceLoader {
+     private historicalPairs: HistoricalPairTable | undefined;
+     /** 結緣（PROG-2-0045）：名冊與血統圖接線，亂數與季度取自 session */
+     public readonly breeding = new BreedingService(this.rosterStore, BloodlineGraph.getInstance(), {
++        isAdultHousehold: () => this.session.isAdultHousehold(),
+         random: this.session.randomSource,
+         currentSeason: () => this.session.gameTime.totalSeasonsElapsed,
+         seasonConceptionMod: () => seasonModifiersOf(this.session.gameTime.currentSeason).conceptionMultiplier,
+diff --git a/assets/scripts/core/services/BreedingService.ts b/assets/scripts/core/services/BreedingService.ts
+index e63bc2fed9..c3d3225f38 100644
+--- a/assets/scripts/core/services/BreedingService.ts
++++ b/assets/scripts/core/services/BreedingService.ts
+@@ -57,6 +57,8 @@ const PROBE_ANCESTOR_GENERATIONS = 3;
+ const COUSIN_MIN_DISTANCE = 2;
+ 
+ export interface BreedingServiceOptions {
++    /** 當家是否成年（GameSession.isAdultHousehold）；回 false 時不能結緣生子 */
++    isAdultHousehold?: () => boolean;
+     random?: RandomSource;
+     dictionary?: FactorDictionary;
+     /** 執行期才載入的因子字典（優先於 dictionary） */
+@@ -222,7 +224,9 @@ export class BreedingService {
+ 
+     checkEligibility(fatherId: string, motherId: string): BreedingEligibility {
+         const { father, mother } = this._findPair(fatherId, motherId);
+-        return checkBreedingEligibility(father, mother, this._graph);
++        const eligibility = checkBreedingEligibility(father, mother, this._graph);
++        if (this._options.isAdultHousehold?.() !== false) return eligibility;
++        return { ...eligibility, ok: false, reasons: ['household-underage', ...eligibility.reasons] };
+     }
+ 
+     /** 結緣介面的 EP 預估（不改資料、不擲骰） */
+@@ -274,6 +278,11 @@ export class BreedingService {
+         // 要在 onBreedPerformed 清掉道具標記之前讀
+         const itemConceptionMod = this._options.itemConceptionMod?.();
+ 
++        // 當家未成年：不擲骰、不扣精力、不清道具
++        if (this._options.isAdultHousehold?.() === false) {
++            return { outcome: 'blocked', reasons: ['household-underage'], conceptionRate: 0, breedingMode: mode ?? 'Standard', father, mother };
++        }
++
+         const result = breed({
+             father,
+             mother,
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 9b9db70370..5613b4d8b9 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -22,6 +22,14 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
+ export const HOUSEHOLD_MINOR_KEY = 'ui.marriage.household_minor';
+ export const HOUSEHOLD_MINOR_TEXT = '當家未滿 18 歲，還不能談婚事。';
+ 
++/** 當家／對方未成年時擋下喝酒、送酒、結緣生子的說明（畫面走 i18n.tr，這裡是內建中文） */
++export const HOUSEHOLD_WINE_KEY = 'ui.adult.household_wine';
++export const HOUSEHOLD_WINE_TEXT = '當家未滿 18 歲，不能碰酒。';
++export const GUEST_WINE_KEY = 'ui.adult.guest_wine';
++export const GUEST_WINE_TEXT = '對方未滿 18 歲，不能喝酒。';
++export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
++export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子';
++
+ export function isAdultId(generalId: string): boolean {
+     return isAdultAge(actualAgeSource?.(generalId));
+ }
+diff --git a/assets/scripts/core/systems/BreedingSystem.ts b/assets/scripts/core/systems/BreedingSystem.ts
+index fd87bcdbb8..be19be61f9 100644
+--- a/assets/scripts/core/systems/BreedingSystem.ts
++++ b/assets/scripts/core/systems/BreedingSystem.ts
+@@ -143,6 +143,7 @@ export type BreedingBlockReason =
+     | 'same-general'
+     | 'father-not-male'
+     | 'mother-not-female'
++    | 'household-underage'
+     | 'father-underage'
+     | 'mother-underage'
+     | 'father-dead'
+diff --git a/assets/scripts/core/systems/MercenaryOath.ts b/assets/scripts/core/systems/MercenaryOath.ts
+index 568f1d404f..996864518d 100644
+--- a/assets/scripts/core/systems/MercenaryOath.ts
++++ b/assets/scripts/core/systems/MercenaryOath.ts
+@@ -156,8 +156,8 @@ export interface OathRitualStep {
+  * 結義儀式步驟：焚香（有義兄弟時點名）→ 對飲 → 立誓 → 完成。
+  * 總長約 6 秒，大廳可點擊略過；略過不影響已寫入的結果。
+  */
+-export function buildOathRitual(generalName: string, partnerName: string | null, lookup?: OathTextLookup): OathRitualStep[] {
+-    return [
++export function buildOathRitual(generalName: string, partnerName: string | null, lookup?: OathTextLookup, withWine = true): OathRitualStep[] {
++    const steps: OathRitualStep[] = [
+         {
+             text: partnerName
+                 ? oathText(lookup, 'ritualIncense', generalName, partnerName)
+@@ -168,6 +168,8 @@ export function buildOathRitual(generalName: string, partnerName: string | null,
+         { text: oathText(lookup, 'bondedLine', generalName), ms: 1900 },
+         { text: oathText(lookup, 'ritualDone', generalName), ms: 1400 },
+     ];
++    // 有未成年參與就不演對飲（結義照立）
++    return withWine ? steps : steps.filter((_, i) => i !== 1);
+ }
+ 
+ export interface OathPartnerRelation {
+diff --git a/assets/scripts/core/systems/MercenaryRoster.ts b/assets/scripts/core/systems/MercenaryRoster.ts
+index 14b6d44c34..f1e6af3bba 100644
+--- a/assets/scripts/core/systems/MercenaryRoster.ts
++++ b/assets/scripts/core/systems/MercenaryRoster.ts
+@@ -15,7 +15,7 @@ import { BondRarity, BondRejectReason, BondStats, bondToPermanent } from './Merc
+ import { PoolCooldown, startCooldownAfterBond } from './MercenaryDeparture';
+ import { applyGrowthSnapshot, freezeGrowthSnapshot } from './MercenaryGrowthSnapshot';
+ 
+-export type RosterBondRejectReason = 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason | 'busy';
++export type RosterBondRejectReason = 'underage' | 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason | 'busy';
+ 
+ export interface RosterBondResult {
+     ok: boolean;
+diff --git a/assets/scripts/ui/core/BondingSetupController.ts b/assets/scripts/ui/core/BondingSetupController.ts
+index 6ab1a1e72b..f5fb3434df 100644
+--- a/assets/scripts/ui/core/BondingSetupController.ts
++++ b/assets/scripts/ui/core/BondingSetupController.ts
+@@ -66,12 +66,14 @@ import {
+     EP_BASE,
+     epGradeLetter,
+ } from '../../core/systems/BreedingSystem';
++import { HOUSEHOLD_BREED_KEY, HOUSEHOLD_BREED_TEXT } from '../../core/systems/AdultGate';
+ import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
+ 
+ export const BLOCK_REASON_TEXT: Record<BreedingBlockReason, string> = {
+     'same-general': '父母不可為同一人',
+     'father-not-male': '父方需為男性',
+     'mother-not-female': '母方需為女性',
++    'household-underage': HOUSEHOLD_BREED_TEXT,
+     'father-underage': `父方未滿 ${BREEDING_MIN_AGE} 歲`,
+     'mother-underage': `母方未滿 ${BREEDING_MIN_AGE} 歲`,
+     'father-dead': '父方已離世',
+@@ -186,6 +188,12 @@ export class BondingSetupController {
+ 
+     constructor(private readonly _deps: BondingSetupDeps) {}
+ 
++    private _blockText(reason: BreedingBlockReason): string {
++        if (reason !== 'household-underage') return BLOCK_REASON_TEXT[reason];
++        const found = this._deps.text?.(HOUSEHOLD_BREED_KEY);
++        return found && found !== HOUSEHOLD_BREED_KEY ? found : HOUSEHOLD_BREED_TEXT;
++    }
++
+     private _t(key: string, ...args: string[]): string {
+         return (this._deps.text ?? fallbackBreedText)(key, ...args);
+     }
+@@ -353,7 +361,7 @@ export class BondingSetupController {
+         const heritage = this._selectedHeritage();
+         const result = this._deps.breeding.breed(fatherId, motherId, undefined, canPay ? compact?.id : undefined, heritage?.id);
+         if (result.outcome === 'blocked') {
+-            this._notice = `無法結緣：${result.reasons.map((r) => BLOCK_REASON_TEXT[r]).join('、')}`;
++            this._notice = `無法結緣：${result.reasons.map((r) => this._blockText(r)).join('、')}`;
+             return result;
+         }
+         const fatherLifespan = this._deps.spendLifespan?.(fatherId, 'breeding');
+@@ -582,7 +590,7 @@ export class BondingSetupController {
+             : `無法結緣：${eligibility.reasons.map((r) => (
+                 r === 'mother-pregnant'
+                     ? this._t('ui.breed.preg_wait_hint', mother.name, String(mother.pregnancySeasonsLeft ?? 0))
+-                    : BLOCK_REASON_TEXT[r]
++                    : this._blockText(r)
+             )).join('、')}`;
+         const inbred = isSameBloodline(father, mother);
+         texts.inbreedingLabel = eligibility.commonAncestorDistance !== null
+diff --git a/assets/scripts/ui/core/MercenaryPanelController.ts b/assets/scripts/ui/core/MercenaryPanelController.ts
+index f9393297da..dc9e81c14b 100644
+--- a/assets/scripts/ui/core/MercenaryPanelController.ts
++++ b/assets/scripts/ui/core/MercenaryPanelController.ts
+@@ -44,6 +44,8 @@ export interface MercenaryPanelDeps {
+     bondPoints: () => number;
+     /** 結義：回傳是否成功；失敗時由畫面提示。 */
+     bond: (uid: string, allowWine: boolean) => Promise<boolean>;
++    /** 名酒付款前：當家或對方未成年時回原因文字（不跳確認、不扣酒） */
++    wineRefusal?: (generalId: string) => string | null;
+     /** 付款方案與名酒顯示名；未提供時只看結義點數 */
+     payment?: (state: Readonly<MercenaryState>) => { plan: BondPayPlan | null; wineName: string };
+     /** 名酒付款前的確認窗：true＝確認 */
+@@ -168,6 +170,8 @@ export class MercenaryPanelController {
+         }
+         // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
+         if (this._bonding) return null;
++        const refusal = view.wine ? this._deps.wineRefusal?.(state.generalId ?? '') ?? null : null;
++        if (refusal) { this._notice = refusal; return null; }
+         this._bonding = true;
+         try {
+             if (view.wine && !(await this._deps.confirmWine?.(view.wine.confirmText))) return null;
+diff --git a/assets/scripts/ui/core/OathHallController.ts b/assets/scripts/ui/core/OathHallController.ts
+index 0ea02936bf..fa31de1b9b 100644
+--- a/assets/scripts/ui/core/OathHallController.ts
++++ b/assets/scripts/ui/core/OathHallController.ts
+@@ -8,6 +8,7 @@
+  *   - 割袍斷義：主將與第一位同伴（須同盟）斷義，好感鎖死、互為宿敵
+  * 規則在 SwornPact／WineBanquet／GameSession，這裡只負責選取、可按與否與文案。文字走 i18n（oathHall.*），缺字用 zh-TW 預設。
+  */
++import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+ import { WINE_IDS, type OathConfig, type WineId } from '../../core/systems/OathConfig';
+ import { activePactOf, isSeveredPair, nemesesOf, type SwornState } from '../../core/systems/SwornPact';
+ import type { BanquetResult } from '../../core/systems/WineBanquet';
+@@ -129,6 +130,11 @@ export class OathHallController {
+         return oathHallText(this.deps.lookup, key, ...args);
+     }
+ 
++    private adultText(key: string, zhTW: string): string {
++        const found = this.deps.lookup?.(key);
++        return found && found !== key ? found : zhTW;
++    }
++
+     private rows(): OathHallCandidate[] {
+         const lead = this.deps.lead();
+         return this.deps.candidates().filter((c) => c.id !== lead).slice(0, OATH_HALL_MAX_ROWS);
+@@ -216,6 +222,13 @@ export class OathHallController {
+         if (!guest) { this.say(this.t('noteNeedPartner')); return false; }
+         const wine = this.currentWine();
+         if (this._busy) return false;
++        // 喝酒：主將（當家）與同伴都要成年；確認與扣酒之前就擋
++        const household = !this.deps.isAdult(lead);
++        if (household || !this.deps.isAdult(guest)) {
++            this._gate.cancel();
++            this.say(this.adultText(household ? HOUSEHOLD_WINE_KEY : GUEST_WINE_KEY, household ? HOUSEHOLD_WINE_TEXT : GUEST_WINE_TEXT));
++            return false;
++        }
+         if (this.deps.affinity(lead, guest) >= 100) { this._gate.cancel(); this.say(this.t('noteBanquetFull')); return false; }
+         // 會扣酒的才要確認；缺酒、已割袍直接讓規則回原因
+         if (this.wineCount(wine) > 0 && !isSeveredPair(this.deps.sworn(), lead, guest)) {
+diff --git a/assets/scripts/ui/life/LifeGiftSettle.ts b/assets/scripts/ui/life/LifeGiftSettle.ts
+index 84e28a50de..45aa3d64b1 100644
+--- a/assets/scripts/ui/life/LifeGiftSettle.ts
++++ b/assets/scripts/ui/life/LifeGiftSettle.ts
+@@ -15,11 +15,13 @@ export interface LifeGiftPort {
+     gift: (generalId: string, workUid: string) => Promise<{ delta: number; level: number | string; reactionTag: string | null } | null>;
+     reaction: (generalId: string, tag: GiftTag, level: any) => Promise<string | null>;
+     t: (key: string, ...args: string[]) => string;
++    /** 送不成時要講的原因（如含酒作品遇到未成年）；沒有回 null */
++    refusal?: (generalId: string, workUid: string) => string | null;
+ }
+ 
+ export async function settleLifeGift(port: LifeGiftPort, generalId: string, workUid: string): Promise<LifeGiftResult> {
+     const res = await port.gift(generalId, workUid);
+-    if (!res) return { ok: false, delta: 0, line: port.t('ui.gift.failed') };
++    if (!res) return { ok: false, delta: 0, line: port.refusal?.(generalId, workUid) ?? port.t('ui.gift.failed') };
+     let line: string | null = null;
+     if (res.reactionTag && (GIFT_TAGS as readonly string[]).includes(res.reactionTag)) {
+         line = await port.reaction(generalId, res.reactionTag as GiftTag, res.level);
+diff --git a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+index cd1a22692d..2c61482b8c 100644
+--- a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
++++ b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+@@ -14,12 +14,20 @@ import { pickGiftPracticeSkill } from '../StreetGiftPractice';
+ import { dressTalkButtons } from './LifeStreetStory';
+ import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
+ import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
++import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../../core/systems/AdultGate';
+ import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+ import generalsJson from '../../../../resources/data/generals.json';
+ import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
+ 
+ export const LIFE_GIFT_WINDOW_NAME = 'LifeGiftWindow';
+ 
++/** 含酒作品因年齡送不得時的說明；其他情況回 null */
++export function wineGiftRefusalText(generalId: string, workUid: string): string | null {
++    const why = services().session.wineGiftRefusal(generalId, workUid);
++    if (!why) return null;
++    return why === 'household' ? services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : services().i18n.tr(GUEST_WINE_KEY, GUEST_WINE_TEXT);
++}
++
+ export interface LifeGiftWindowOptions {
+     /** 收禮武將的真實 id（roster 的 id） */
+     generalId: string;
+@@ -95,6 +103,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+     };
+     const send = onceGiftSender({
+         gift: (id, uid) => services().session.giftLifeWork(id, uid),
++        refusal: wineGiftRefusalText,
+         reaction: async (id, tag, level) => {
+             const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
+             await source.ensureTag(tag);
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 22ace001c8..404db74194 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -33,7 +33,7 @@ import {
+     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
+ } from '../LifeStreetPortrait';
+ import { LifeStreetStory } from './LifeStreetStory';
+-import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
++import { openLifeGiftWindow, wineGiftRefusalText, type LifeGiftWindow } from './LifeGiftWindow';
+ import { pickGiftPracticeSkill } from '../StreetGiftPractice';
+ import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+ import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
+@@ -2558,6 +2558,7 @@ export class LifeProtoScene extends Component {
+             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
+             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
+             gift: (id, uid) => services().session.giftLifeWork(id, uid),
++            refusal: wineGiftRefusalText,
+             onSell: () => this.openMarketSell(),
+             onClose: () => undefined,
+         });
+diff --git a/assets/scripts/ui/life/cocos/LifeWorksPanel.ts b/assets/scripts/ui/life/cocos/LifeWorksPanel.ts
+index dff14826e9..c30ad7d129 100644
+--- a/assets/scripts/ui/life/cocos/LifeWorksPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeWorksPanel.ts
+@@ -26,6 +26,7 @@ export interface WorksHost {
+     /** 可以收禮的人（遊戲武將 id） */
+     people: () => WorksPerson[];
+     gift: (generalId: string, workUid: string) => Promise<{ delta: number } | null>;
++    refusal?: (generalId: string, workUid: string) => string | null;
+     onSell: () => void;
+     onClose: () => void;
+ }
+@@ -181,7 +182,7 @@ export class LifeWorksPanel extends LifePageBase {
+         const res = await this.host.gift(who.id, work.uid);
+         this.note = res
+             ? this.tr('life.works.page.sent', '{0}收下了「{1}」，交情 +{2}', who.name, work.name, String(res.delta))
+-            : this.host.t('ui.gift.failed');
++            : this.host.refusal?.(who.id, work.uid) ?? this.host.t('ui.gift.failed');
+         this.topRow = 0;
+         this.picked = '';
+         this.render();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 7dc3e68c5a..b58638b100 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -337,7 +337,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
+ import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
+ import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
+ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+-import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT } from '../../core/systems/AdultGate';
++import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+ import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
+@@ -4783,6 +4783,11 @@ export class LobbyScene extends Component {
+             hireFemale: () => this._hireMercenaryFrom(services().session.femalePoolStatus(this._generals, Date.now()).ids),
+             lookup: (key, ...args) => services().i18n.t(key, ...args),
+             swornPartnerName: (state) => this._swornPartnerNameOf(state.generalId),
++            wineRefusal: (generalId) => {
++                const why = services().session.wineRefusal(generalId);
++                if (!why) return null;
++                return why === 'household' ? services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : services().i18n.tr(GUEST_WINE_KEY, GUEST_WINE_TEXT);
++            },
+         });
+         const rowBindings = Array.from({ length: MERC_PANEL_MAX_ROWS }, (_, i) => ({
+             buttonId: `btnMercRow${i}`,
+@@ -5534,7 +5539,7 @@ export class LobbyScene extends Component {
+             } else if (name) {
+                 // 結果已寫入名冊與存檔；儀式只是演出，可點擊略過（PROG-2-10201）
+                 this._refreshMercenaryPanel();
+-                await this._playOathRitual(name, this._swornPartnerNameOf(generalId));
++                await this._playOathRitual(name, this._swornPartnerNameOf(generalId), !!generalId && !services().session.wineRefusal(generalId));
+                 services().event.emit('SHOW_TOAST', { message: this._oathText('bondedLine', name), duration: 3 });
+             }
+         } catch (error) {
+@@ -5616,8 +5621,8 @@ export class LobbyScene extends Component {
+         });
+     }
+ 
+-    private async _playOathRitual(generalName: string, partnerName: string | null): Promise<void> {
+-        const steps: OathRitualStep[] = buildOathRitual(generalName, partnerName, (k, ...a) => services().i18n.t(k, ...a));
++    private async _playOathRitual(generalName: string, partnerName: string | null, withWine: boolean): Promise<void> {
++        const steps: OathRitualStep[] = buildOathRitual(generalName, partnerName, (k, ...a) => services().i18n.t(k, ...a), withWine);
+         await this._playRitualSteps(this._oathText('ritualTitle'), steps);
+     }
+ 
+diff --git a/i18n-requests/PROG-adult-paths.json b/i18n-requests/PROG-adult-paths.json
+new file mode 100644
+index 0000000000..faf555412f
+--- /dev/null
++++ b/i18n-requests/PROG-adult-paths.json
+@@ -0,0 +1,26 @@
++{
++  "task": "PROG-adult-paths",
++  "requests": [
++    {
++      "key": "ui.adult.household_wine",
++      "zhTW": "當家未滿 18 歲，不能碰酒。",
++      "screen": "結義堂提示、傭兵名酒結義提示、送酒結果",
++      "maxWidth": 14,
++      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
++    },
++    {
++      "key": "ui.adult.guest_wine",
++      "zhTW": "對方未滿 18 歲，不能喝酒。",
++      "screen": "結義堂提示、傭兵名酒結義提示、送酒結果",
++      "maxWidth": 14,
++      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
++    },
++    {
++      "key": "ui.adult.household_breed",
++      "zhTW": "當家未滿 18 歲，還不能結緣生子",
++      "screen": "結緣畫面資格列與結果提示",
++      "maxWidth": 18,
++      "note": "當家＝帶隊主將；未成年或年齡不明時出現"
++    }
++  ]
++}
+diff --git a/tests/AdultPaths.test.ts b/tests/AdultPaths.test.ts
+new file mode 100644
+index 0000000000..5fc17a7e0e
+--- /dev/null
++++ b/tests/AdultPaths.test.ts
+@@ -0,0 +1,254 @@
++/** 當家未成年（或年齡不明）：宴飲、送酒、名酒結義、結緣生子、生活圈生子、大街情愛動作都要擋，成年照舊 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { MercenaryState } from '../assets/scripts/core/systems/MercenaryBond';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { BreedingService } from '../assets/scripts/core/services/BreedingService';
++import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { BondingSetupController } from '../assets/scripts/ui/core/BondingSetupController';
++import { OathHallController } from '../assets/scripts/ui/core/OathHallController';
++import { MercenaryPanelController } from '../assets/scripts/ui/core/MercenaryPanelController';
++import { DEFAULT_OATH_CONFIG } from '../assets/scripts/core/systems/OathConfig';
++import { buildOathRitual } from '../assets/scripts/core/systems/MercenaryOath';
++import { createStreetRelationSource } from '../assets/scripts/core/dialogue/StreetTalkGameAdapter';
++import { streetActionsOf, streetGiftAllowed } from '../assets/scripts/core/dialogue/StreetTalkService';
++import { settleLifeGift } from '../assets/scripts/ui/life/LifeGiftSettle';
++import { setLifeBondsEnabled, LIFE_BONDS_CONFIG, type LifeBond } from '../assets/scripts/core/life/LifeBonds';
++import { GUEST_WINE_TEXT, HOUSEHOLD_BREED_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../assets/scripts/core/systems/AdultGate';
++import { slowSaveRig } from './helpers/slowSaveRig';
++import worksData from '../assets/resources/data/life-skill-works.json';
++
++const WINE_ITEM = 'ITEM_WINE_DUKANG';
++const person = (id: string, gender: '男' | '女', age: number | undefined): GeneralConfig => ({
++    id, name: id, faction: 'shu', gender, age, hp: 1000, vitality: 100, maxVitality: 100,
++    str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40,
++} as unknown as GeneralConfig);
++
++/** 當家年齡：數字／undefined＝名冊缺年齡；null＝沒有主將。名冊另有成年男女各一、少年一 */
++function setHead(session: GameSession, age: number | undefined | null): void {
++    const inner = session as unknown as { _leadGeneralId: string | null; _roster: { replaceAll(r: GeneralConfig[]): void } };
++    inner._roster.replaceAll([person('head', '男', age ?? 30), person('man', '男', 30), person('woman', '女', 30), person('kid', '女', 15)]
++        .map((g) => (g.id === 'head' && age === undefined ? { ...g, age: undefined } as GeneralConfig : g)));
++    inner._leadGeneralId = age === null ? null : 'head';
++}
++
++function newSession(age: number | undefined | null): GameSession {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    setHead(session, age);
++    return session;
++}
++
++const HEADS: ReadonlyArray<readonly [string, number | undefined | null, boolean]> = [
++    ['17 歲', 17, false], ['年齡不明', undefined, false], ['沒有主將', null, false], ['18 歲', 18, true],
++];
++
++const wineSkill = (): string => {
++    const skills = (worksData as unknown as { skills: Record<string, unknown> }).skills;
++    return Object.keys(skills).find((k) => JSON.stringify(skills[k]).includes('tag_wine')) as string;
++};
++
++function stubWork(session: GameSession, skillId: string): { taken: number } {
++    const seen = { taken: 0 };
++    (session as unknown as { _lifeWorks: unknown })._lifeWorks = {
++        work: () => ({ uid: 'w', heirloom: false, quality: 1, recipeId: 'r', makers: [{ skillId }] }),
++        take: () => { seen.taken += 1; },
++    };
++    return seen;
++}
++
++export function createAdultPathsSuite(): TestSuite {
++    const suite = new TestSuite('AdultPaths（當家年齡：喝酒、生子、大街）');
++
++    for (const [label, age, ok] of HEADS) {
++        suite.test(`當家${label}：宴飲（主人不是當家也一樣）`, async () => {
++            const session = newSession(age);
++            const out = await session.holdWineBanquet('no-wine-here', 'man', 'woman');
++            assert.equals(ok, !(out.ok === false && out.reason === 'underage'), label);
++        });
++
++        suite.test(`當家${label}：送含酒作品；不含酒照送`, async () => {
++            const session = newSession(age);
++            const seen = stubWork(session, wineSkill());
++            assert.equals(ok, (await session.giftLifeWork('woman', 'w')) !== null);
++            assert.equals(ok ? 1 : 0, seen.taken, '送不成作品留著');
++            assert.equals(ok ? null : 'household', session.wineGiftRefusal('woman', 'w'));
++            const plain = stubWork(session, 'no-such-skill');
++            assert.isTrue((await session.giftLifeWork('woman', 'w')) !== null, '一般作品不受影響');
++            assert.equals(1, plain.taken);
++            assert.equals(null, session.wineGiftRefusal('woman', 'w'));
++        });
++
++        suite.test(`當家${label}：大街夫妻專屬動作與酒禮`, () => {
++            const session = newSession(age);
++            const facts = createStreetRelationSource({
++                familyHost: { service: { members: () => [{ personId: 'woman', kind: 'spouse' }] } },
++                isAdultGeneral: (id) => session.isAdultGeneral(id),
++                isAdultHousehold: () => session.isAdultHousehold(),
++            }, () => 80)('woman');
++            assert.equals(ok, streetActionsOf(facts).includes('special'));
++            assert.equals(ok, streetGiftAllowed(facts, { tag: 'tag_wine' }));
++            assert.isTrue(streetActionsOf(facts).includes('talk') && streetActionsOf(facts).includes('hug'), '友誼動作照舊');
++        });
++    }
++
++    suite.test('對方未成年：原因是對方', () => {
++        const session = newSession(30);
++        assert.equals('guest', session.wineRefusal('kid'));
++        assert.equals(null, session.wineRefusal('woman'));
++    });
++
++    suite.test('名酒結義：當家未成年不扣酒、不改傭兵；點數結義照舊', async () => {
++        const template = { id: 'h-wine', name: '名酒客', gender: '男', age: 30, rarityTier: 'epic', str: 70, int: 60, hp: 100 } as unknown as GeneralConfig;
++        for (const [label, age, ok] of HEADS) {
++            for (const points of [0, 9999]) {
++                const rig = slowSaveRig();
++                rig.session.startNewGame(7);
++                await rig.api.cmd('item.grant', { itemId: WINE_ITEM, qty: 2, source: 'REWARD' });
++                setHead(rig.session, age);
++                rig.session.setGeneralTemplates([template]);
++                const merc: MercenaryState = { uid: 'merc-1', daysLeft: 0, bond: 6, affection: 60, status: 'Trial', generalId: template.id };
++                const s = rig.session as any;
++                s._mercenaries = { ...s._mercenaries, mercenaries: [merc] };
++                s._bondPoints = points;
++                let prompts = 0;
++                const panel = new MercenaryPanelController({
++                    mercenaries: () => rig.session.mercenaries.mercenaries,
++                    info: () => ({ originalOwnerName: '舊主', generalName: template.name!, rarity: 'SSR' }),
++                    bondPoints: () => rig.session.bondPoints,
++                    payment: () => ({ plan: rig.session.bondPaymentPlan(template), wineName: '杜康佳釀' }),
++                    confirmWine: async () => { prompts += 1; return true; },
++                    wineRefusal: (id) => rig.session.wineRefusal(id),
++                    bond: async (uid, allowWine) => (await rig.session.bondMercenaryToRoster(uid, template, allowWine)).ok,
++                });
++                const wine = points === 0;
++                const done = !wine || ok;
++                if (wine && !ok) {
++                    const direct = await rig.session.bondMercenaryToRoster('merc-1', template, true);
++                    assert.equals('underage', direct.reason, label);
++                }
++                assert.equals(done ? true : null, await panel.bondSelected(), `${label} ${points}`);
++                assert.equals(wine && ok ? 1 : 0, prompts, '未成年不跳酒的確認窗');
++                assert.equals(wine && ok ? 0 : 2, rig.session.itemCount(WINE_ITEM), `${label} 酒`);
++                assert.equals(done ? 'Bonded' : 'Trial', rig.session.mercenaries.mercenaries[0].status);
++            }
++        }
++    });
++
++    suite.test('結義儀式：不給酒時拿掉對飲，其他照演', () => {
++        const all = buildOathRitual('甲', '乙').map((x) => x.text);
++        const dry = buildOathRitual('甲', '乙', undefined, false).map((x) => x.text);
++        assert.equals(4, all.length);
++        assert.equals([all[0], all[2], all[3]].join('|'), dry.join('|'));
++        assert.isFalse(dry.join('').includes('酒'));
++    });
++
++    suite.test('結義堂：未成年在確認與扣酒前就說原因', async () => {
++        for (const [minor, expected] of [['head', HOUSEHOLD_WINE_TEXT], ['b', GUEST_WINE_TEXT], ['', '']] as const) {
++            let drinks = 0;
++            let now = 0;
++            const hall = new OathHallController({
++                now: () => (now += 900), lead: () => 'head', nameOf: (id) => id, candidates: () => [{ id: 'b', name: 'b' }],
++                affinity: () => 0, sworn: () => ({ pacts: [], severedPairs: [] }), config: () => DEFAULT_OATH_CONFIG,
++                itemCount: () => 3, isAdult: (id) => id !== minor,
++                formPact: async () => ({ ok: false, reason: 'member-count' }) as never,
++                sever: async () => ({ ok: false, reason: 'not-sworn' }) as never,
++                banquet: async (wine) => { drinks += 1; return { ok: true, wineId: wine, itemId: 'x', affinityGain: 1, affinityAfter: 1 }; },
++            });
++            hall.select(0);
++            await hall.banquet();
++            if (expected) assert.equals(expected, hall.lastNotice);
++            await hall.banquet();
++            assert.equals(expected ? 0 : 1, drinks, minor);
++        }
++    });
++
++    suite.test('結緣生子：當家未成年擋下，精力、名冊、道具標記不動', () => {
++        for (const [label, age, ok] of HEADS) {
++            const session = newSession(age);
++            const roster = new InMemoryRosterStore([person('dad', '男', 30), person('mom', '女', 30)]);
++            let armedCleared = 0;
++            const service = new BreedingService(roster, new BloodlineGraph(), {
++                random: () => 0.01, isAdultHousehold: () => session.isAdultHousehold(), onBreedPerformed: () => { armedCleared += 1; },
++            });
++            const before = JSON.stringify(roster.getAll());
++            assert.equals(ok, service.checkEligibility('dad', 'mom').ok, label);
++            const out = service.breed('dad', 'mom');
++            assert.equals(ok, out.outcome !== 'blocked', label);
++            assert.equals(ok ? 1 : 0, armedCleared);
++            if (!ok) assert.equals(before, JSON.stringify(roster.getAll()), `${label} 名冊不變`);
++        }
++    });
++
++    suite.test('結緣畫面顯示原因；遊戲服務有接上當家判定', async () => {
++        const roster = new InMemoryRosterStore([person('dad', '男', 30), person('mom', '女', 30)]);
++        const service = new BreedingService(roster, new BloodlineGraph(), { random: () => 0.01, isAdultHousehold: () => false });
++        const flow = new BondingSetupController({ roster, breeding: service, persist: async () => assert.isTrue(false, '不可存檔'), spendLifespan: () => { throw new Error('不可扣壽命'); } });
++        const result = await flow.confirm();
++        assert.equals('blocked', result.outcome);
++        assert.isTrue((flow as unknown as { _notice: string })._notice.includes(HOUSEHOLD_BREED_TEXT));
++
++        const loader = services();
++        const real = loader.session.isAdultHousehold;
++        const options = (loader.breeding as unknown as { _options: { isAdultHousehold?: () => boolean } })._options;
++        try {
++            loader.session.isAdultHousehold = () => false;
++            assert.equals(false, options.isAdultHousehold?.());
++            loader.session.isAdultHousehold = () => true;
++            assert.equals(true, options.isAdultHousehold?.());
++        } finally { loader.session.isAdultHousehold = real; }
++    });
++
++    suite.test('生活圈生子：雙親含未成年或年齡不明的當家不生，成年照生', () => {
++        setLifeBondsEnabled(true);
++        try {
++            for (const [label, age, ok] of HEADS) {
++                if (age === null) continue; // 生子看雙親本人，與有沒有選主將無關
++                const session = newSession(age);
++                const priv = session as unknown as { _lifeBonds: LifeBond[]; _settleLifeBondBirths(n: number): void };
++                priv._lifeBonds = [{ a: 'head', b: 'woman', kind: 'married', seasonIndex: 0 }];
++                const due = LIFE_BONDS_CONFIG.firstChildMinSeasonsMarried;
++                priv._settleLifeBondBirths(due);
++                assert.equals(ok ? 1 : 0, session.lifeDojoCandidates().length, label);
++            }
++        } finally { setLifeBondsEnabled(null); }
++    });
++
++    suite.test('送酒失敗的畫面原因走翻譯表', async () => {
++        const i18n = services().i18n as any;
++        const session = newSession(15);
++        stubWork(session, wineSkill());
++        const port = {
++            gift: (id: string, uid: string) => session.giftLifeWork(id, uid),
++            reaction: async () => null,
++            t: (k: string) => k,
++            refusal: (id: string, uid: string) => (session.wineGiftRefusal(id, uid) ? i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : null),
++        };
++        assert.equals(HOUSEHOLD_WINE_TEXT, (await settleLifeGift(port, 'woman', 'w')).line);
++        const saved = new Map(i18n.cache);
++        try {
++            i18n.cache.set(i18n.currentLocale, { strings: { [HOUSEHOLD_WINE_KEY]: '翻譯句' } });
++            assert.equals('翻譯句', (await settleLifeGift(port, 'woman', 'w')).line);
++        } finally {
++            i18n.cache.clear();
++            saved.forEach((v, k) => i18n.cache.set(k, v));
++        }
++    });
++
++    suite.test('畫面接線：送禮窗、作品頁、傭兵結義都帶原因', () => {
++        const read = (rel: string): string => readFileSync(join(__dirname, '..', 'assets/scripts', rel), 'utf8');
++        assert.isTrue(read('ui/life/cocos/LifeGiftWindow.ts').includes('refusal: wineGiftRefusalText'));
++        assert.isTrue(read('ui/life/cocos/LifeProtoScene.ts').includes('refusal: wineGiftRefusalText'));
++        assert.isTrue(read('ui/life/cocos/LifeWorksPanel.ts').includes('this.host.refusal?.('));
++        assert.isTrue(read('ui/scenes/LobbyScene.ts').includes('wineRefusal: (generalId)'));
++    });
++
++    return suite;
++}
+diff --git a/tests/MercenaryWineBond.test.ts b/tests/MercenaryWineBond.test.ts
+index 60aebc6868..8330570f19 100644
+--- a/tests/MercenaryWineBond.test.ts
++++ b/tests/MercenaryWineBond.test.ts
+@@ -14,6 +14,10 @@ async function setup(points: number, bottles: number, answer = true) {
+     if (bottles > 0) await rig.api.cmd('item.grant', { itemId: WINE, qty: bottles, source: 'REWARD' });
+     const merc: MercenaryState = { uid: 'merc-1', daysLeft: 0, bond: 6, affection: 60, status: 'Trial', generalId: template.id };
+     const s = rig.session as any;
++    // 名酒結義要有成年當家、對方年齡明確
++    rig.session.setGeneralTemplates([{ ...template, age: 30 }]);
++    s._roster.replaceAll([{ ...template, id: 'head', age: 30 }]);
++    s._leadGeneralId = 'head';
+     s._mercenaries = { ...s._mercenaries, mercenaries: [merc] };
+     s._bondPoints = points;
+     const prompts: string[] = [];
+diff --git a/tests/SlowSaveDoubleTapBond.test.ts b/tests/SlowSaveDoubleTapBond.test.ts
+index e3c49a353f..81e195b5ac 100644
+--- a/tests/SlowSaveDoubleTapBond.test.ts
++++ b/tests/SlowSaveDoubleTapBond.test.ts
+@@ -19,6 +19,10 @@ async function rig(wine: number) {
+         upkeep: [{ uid: 'merc-1', status: 'Active', unpaidDays: 0, frozenDaysLeft: 0 }],
+         cooldowns: [],
+     });
++    // 名酒結義要有成年當家、對方年齡明確
++    // 當家不放進名冊（這裡在數名冊人數），年齡由模板取
++    r.session.setGeneralTemplates([{ ...template, age: 30 }, { ...template, id: 'head', age: 30 }]);
++    (r.session as unknown as { _leadGeneralId: string })._leadGeneralId = 'head';
+     return r;
+ }
+ 
+diff --git a/tests/StreetTalkApi.test.ts b/tests/StreetTalkApi.test.ts
+index 4ce8dd8b3f..6954c4921c 100644
+--- a/tests/StreetTalkApi.test.ts
++++ b/tests/StreetTalkApi.test.ts
+@@ -72,7 +72,7 @@ export function createStreetTalkApiSuite(): TestSuite {
+         assert.isFalse(streetActionsOf(facts({ kinship: 'spouse', adult: false })).includes('special'));
+         const relationOf = createStreetRelationSource({
+             familyHost: { service: { members: () => [{ personId: 'kid', kind: 'biological' }, { personId: 'wife', kind: 'spouse' }] } },
+-            isAdultGeneral: (id) => id === 'wife',
++            isAdultHousehold: () => true, isAdultGeneral: (id) => id === 'wife',
+         }, () => 0);
+         same(relationOf('kid').kinship, 'child');
+         assert.isFalse(relationOf('kid').adult);
+@@ -143,7 +143,7 @@ export function createStreetTalkApiSuite(): TestSuite {
+     suite.test('家臣之子不算自己的孩子', () => {
+         const relationOf = createStreetRelationSource({
+             familyHost: { service: { members: () => [{ personId: 'r', kind: 'retainerChild' }, { personId: 'a', kind: 'adopted' }] } },
+-            isAdultGeneral: () => false,
++            isAdultHousehold: () => true, isAdultGeneral: () => false,
+         }, () => 0);
+         same(relationOf('r').kinship, null);
+         same(relationOf('a').kinship, 'child');
+@@ -420,7 +420,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+             gameTime: { totalSeasonsElapsed: 1, currentSeason: 1 },
+             familyHost: { service: { members: () => [{ personId: 'zhang-fei', kind: 'spouse', name: secrets[1] }] } },
+             mindMoodOf: () => 'NORMAL',
+-            isAdultGeneral: () => true,
++            isAdultHousehold: () => true, isAdultGeneral: () => true,
+         };
+         const friendship = () => ({ get: () => 45, getPair: () => 0 }) as unknown as FriendshipService;
+         await withFakeXhr('ok', async (wire) => {
