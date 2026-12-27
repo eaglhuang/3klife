@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { venueListButtonRect, venueListSheet, venueSpotCeiling } from '../assets/scripts/ui/life/LifeVenueSpotLayout';
+import { venueListButtonRect, venueMenuSheet, venueSpotCeiling, VENUE_MENU_MAX_H_RATIO, VENUE_MENU_MAX_W_RATIO } from '../assets/scripts/ui/life/LifeVenueSpotLayout';
 import { layoutBottomRow, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
 import { workButtonRel } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
@@ -65,29 +65,70 @@ export function createLifeVenueSpotLayoutSuite(): TestSuite {
         assert.isTrue(!rectsOverlap(r, card));
     });
 
-    suite.test('清單面板貼底滿寬、項目不少、列高至少 48 CSS px、不互疊、高度剛好', () => {
-        const u = W / 390;
-        for (const n of [1, 3, 4, 5, 6]) {
-            const L = venueListSheet(W, H, n);
-            assert.equals(W, L.panel.w);
-            assert.equals(-H / 2, L.panel.y);
-            assert.equals(n, L.items.length);
-            const all = [L.title, ...L.items, L.close];
-            all.forEach((r, i) => {
-                assert.isTrue(r.y >= L.panel.y && r.y + r.h <= L.panel.y + L.panel.h + 1e-6 && r.x >= -W / 2 && r.x + r.w <= W / 2 + 1e-6, '出面板');
-                assert.isTrue(!all.some((o, j) => j !== i && rectsOverlap(r, o)), '互疊');
-            });
-            assert.isTrue([...L.items, L.close].every((r) => r.h >= 48 * u), '太矮');
-            assert.isTrue(L.title.y - Math.max(...L.items.map((r) => r.y + r.h)) <= 12 * u, '中段有空白');
+    suite.test('小面板貼圓鈕上方展開：右緣對齊圓鈕、不壓圓鈕、不出畫面（直拿 1 項與 8 項）', () => {
+        for (const [w, h] of [[390, 844], [780, 1688]]) {
+            const u = Math.min(w, h) / 390;
+            const d = 68 * u;
+            const anchor: Rect = { x: w / 2 - 12 * u - d, y: -h / 2 + 150 * u, w: d, h: d };
+            for (const n of [1, 8]) {
+                const S = venueMenuSheet(w, h, n, anchor);
+                assert.isTrue(S.panel.w <= w * VENUE_MENU_MAX_W_RATIO.portrait + 1e-6, `${w}x${h} ${n} 項：超過直拿 70% 寬`);
+                assert.isTrue(S.panel.h <= h * VENUE_MENU_MAX_H_RATIO + 1e-6, `${w}x${h} ${n} 項：超過 50% 高`);
+                assert.isTrue(S.panel.y >= anchor.y + anchor.h, `${w}x${h} ${n} 項：蓋到圓鈕`);
+                assert.isTrue(Math.abs(S.panel.x + S.panel.w - (anchor.x + anchor.w)) < 1e-6, `${w}x${h} ${n} 項：沒貼右緣`);
+                assert.isTrue(S.panel.x >= -w / 2 && S.panel.x + S.panel.w <= w / 2 && S.panel.y + S.panel.h <= h / 2, `${w}x${h} ${n} 項：出畫面`);
+                assert.isTrue(!rectsOverlap(S.panel, anchor), `${w}x${h} ${n} 項：面板與圓鈕相疊`);
+            }
         }
     });
 
-    suite.test('橫拿清單也在畫面內、字 18 放得下；橫拿店內走同一套清單', () => {
-        for (const n of [1, 3, 5, 6]) {
-            const L = venueListSheet(844, 390, n);
-            assert.isTrue(L.panel.y + L.panel.h <= 195 && L.items.every((r) => r.h >= 48 && r.w > 18 * 8), '橫拿出畫面');
+    suite.test('標題在面板內頂端、水平置中，高度算入標題（直拿 0／1／8 項、橫拿）', () => {
+        for (const [w, h] of [[390, 844], [844, 390], [780, 1688]]) {
+            const u = Math.min(w, h) / 390;
+            const d = 68 * u;
+            const anchor: Rect = { x: w / 2 - 12 * u - d, y: -h / 2 + 150 * u, w: d, h: d };
+            for (const n of [0, 1, 8]) {
+                const S = venueMenuSheet(w, h, n, anchor);
+                const inside = S.title.x >= S.panel.x && S.title.x + S.title.w <= S.panel.x + S.panel.w
+                    && S.title.y >= S.panel.y && S.title.y + S.title.h <= S.panel.y + S.panel.h;
+                assert.isTrue(inside, `${w}x${h} ${n} 項：標題跑出面板`);
+                assert.isTrue(Math.abs((S.title.x + S.title.w / 2) - (S.panel.x + S.panel.w / 2)) < 1e-6, `${w}x${h} ${n} 項：標題沒置中`);
+                assert.isTrue(S.panel.y + S.panel.h - (S.title.y + S.title.h) <= 10 * u + 1e-6, `${w}x${h} ${n} 項：標題不在頂端`);
+                assert.isTrue(S.view.y >= S.panel.y && S.view.y + S.view.h <= S.title.y + 1e-6, `${w}x${h} ${n} 項：可視窗壓到標題`);
+            }
         }
+    });
+    suite.test('每項高 56 CSS px、項目在可視窗內、不互疊；1 項不捲、8 項直拿超過一半才捲', () => {
+        const one = venueMenuSheet(390, 844, 1, { x: 100, y: -400, w: 68, h: 68 });
+        assert.isTrue(!one.scrollable && one.items.length === 1, '1 項不該捲');
+        assert.isTrue(Math.abs(one.items[0].h - 56) < 1e-6, '1 項列高不是 56');
+        assert.isTrue(one.items.every((r) => r.y >= one.view.y - 1e-6 && r.y + r.h <= one.view.y + one.view.h + 1e-6), '1 項出可視窗');
+
+        const eight = venueMenuSheet(390, 844, 8, { x: 100, y: -400, w: 68, h: 68 });
+        assert.equals(8, eight.items.length);
+        assert.isTrue(eight.scrollable, '直拿 8 項應捲動（超過畫面一半）');
+        assert.isTrue(eight.items.every((r) => Math.abs(r.h - 56) < 1e-6), '8 項列高不是 56');
+        const all = [eight.title, eight.view];
+        assert.isTrue(!rectsOverlap(all[0], all[1]), '標題與可視窗相疊');
+        assert.isTrue(eight.items.every((r) => r.x === eight.view.x && r.w === eight.view.w), '項目寬度不是可視窗寬');
+    });
+
+    suite.test('橫拿：寬不超過畫面 35%、高不超過 50%；8 項要捲；1 項不捲', () => {
+        const anchor: Rect = { x: 844 / 2 - 12 - 68, y: -390 / 2 + 60, w: 68, h: 68 };
+        const one = venueMenuSheet(844, 390, 1, anchor);
+        assert.isTrue(one.panel.w <= 844 * VENUE_MENU_MAX_W_RATIO.landscape + 1e-6, '橫拿超過 35% 寬');
+        assert.isTrue(!one.scrollable, '橫拿 1 項不該捲');
+        const eight = venueMenuSheet(844, 390, 8, anchor);
+        assert.isTrue(eight.panel.h <= 390 * VENUE_MENU_MAX_H_RATIO + 1e-6, '橫拿超過 50% 高');
+        assert.isTrue(eight.scrollable, '橫拿 8 項應捲動');
+        assert.isTrue(!rectsOverlap(eight.panel, anchor), '橫拿面板與圓鈕相疊');
         assert.isTrue(/if \(this\.isShopInterior\(\)\) this\.keepSpotsInList\(\);/.test(SRC));
+    });
+
+    suite.test('舊的整寬大「關閉」鈕與整屏壓暗已拿掉', () => {
+        const body = SRC.slice(SRC.indexOf('private openSpotList'), SRC.indexOf('private hideSpotList'));
+        assert.isTrue(!/name\s*===?\s*'Close'|'Close'/.test(body), '還有 Close 鈕');
+        assert.isTrue(!/new Color\(0, 0, 0, 120\)/.test(body), '還有整屏壓暗');
     });
 
     suite.test('打工鈕在底列、不與任何鈕相疊；直拿進店會重排', () => {

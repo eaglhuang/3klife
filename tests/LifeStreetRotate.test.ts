@@ -98,10 +98,11 @@ export function createLifeStreetRotateSuite(): TestSuite {
         assert.equals(first, JSON.stringify([overlays(844, 390), streetRects(844, 390, 6)]));
     });
 
-    suite.test('路人頭像直徑 48 CSS px，直橫相同', () => {
-        assert.equals(48, passerbyDiameter(844, 390));
-        assert.equals(48, passerbyDiameter(390, 844));
-        assert.equals(96, passerbyDiameter(1688, 780));
+    suite.test('路人頭像直徑：直橫皆跟著武將大頭，略小', () => {
+        for (const [w, h] of [[390, 844], [844, 390], [1688, 780]]) {
+            const rel = passerbyDiameter(w, h) / bigHeadSize(h);
+            assert.isTrue(rel > 0.9 && rel < 1, `${w}x${h} 比例 ${rel}`);
+        }
     });
 
     return suite;

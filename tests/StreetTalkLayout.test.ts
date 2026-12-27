@@ -6,7 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { pickGiftPracticeSkill } from '../assets/scripts/ui/life/StreetGiftPractice';
 import { countUpText } from '../assets/scripts/ui/components/PremiumResultPopupSkin';
-import { streetGiftScreen, streetTalkScreen, talkPlateOf, type StreetGiftView, type StreetTalkView } from '../assets/scripts/ui/coreux/StreetTalkLayout';
+import { streetGiftScreen, talkPlateOf, type StreetGiftView } from '../assets/scripts/ui/coreux/StreetTalkLayout';
 import type { UxButton, UxFrame, UxImage, UxItem, UxRect } from '../assets/scripts/ui/coreux/UxDraw';
 
 const SCREENS: ReadonlyArray<[number, number]> = [[375, 812], [390, 844], [360, 800], [844, 390]];
@@ -28,24 +28,7 @@ function check(frame: UxFrame, items: UxItem[], extra: UxRect[], where: string):
 }
 
 export function createStreetTalkLayoutSuite(): TestSuite {
-    const suite = new TestSuite('StreetTalkLayout（聊天頁與送禮窗）');
-    const people = ['甲', '乙', '丙', '丁', '戊', '己'].map((name, i) => ({ id: `p${i}`, headId: `p${i}`, name }));
-    const talk: StreetTalkView = { bg: 'bg', place: '街', people, speakerId: 'p0', line: '句'.repeat(40), actions: ['a', 'b', 'c', 'd'], backLabel: '返', note: '注 0' };
-
-    suite.test('聊天頁 3 顆回話鈕：按鈕與找人格不重疊，立繪不被對話框與按鈕蓋住', () => {
-        for (const [w, h] of SCREENS) {
-            const { frame, items, find } = streetTalkScreen(w, h, talk);
-            check(frame, items, [find], `${w}x${h}`);
-            const art = items.find((i): i is UxImage => i.k === 'image' && !!i.portrait)!.portrait!;
-            const dialog = items.find((i) => i.k === 'box' && i.style === 'panel')!;
-            assert.isTrue(art.h * frame.scale >= (h > w ? 200 : 180), `${w}x${h} 立繪高 ${art.h * frame.scale}`);
-            assert.isTrue(!hit(art, dialog), `${w}x${h} 對話框蓋立繪`);
-            for (const b of items) if (b.k === 'button') assert.isTrue(!hit(art, b) && !hit(dialog, b), `${w}x${h} ${b.name}`);
-            const back = items.find((i): i is UxButton => i.k === 'button' && i.action === 'leave')!;
-            const main = items.find((i): i is UxButton => i.k === 'button' && i.action === 'action:0')!;
-            assert.isTrue(back.x < frame.w / 4 && main.x + main.w > frame.w * 0.9 && back.y === main.y, `${w}x${h} 返回左下、閒聊右下`);
-        }
-    });
+    const suite = new TestSuite('StreetTalkLayout（送禮窗）');
 
     suite.test('送禮窗：不重疊；沒選時送出停用但可按；選中有外框與勾；空狀態給主鈕', () => {
         const base: StreetGiftView = { toLabel: '給', name: '甲', headId: 'p0', works: Array.from({ length: 30 }, (_, i) => ({ uid: `u${i}`, label: `w${i}` })), selected: null, page: 0, reason: '因', listLabel: '作', emptyLabel: '無', makeLabel: '做', sendLabel: '送', backLabel: '返' };

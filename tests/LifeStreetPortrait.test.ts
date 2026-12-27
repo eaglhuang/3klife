@@ -1,5 +1,5 @@
 import { TestSuite, assert } from './TestRunner';
-import { clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from '../assets/scripts/ui/life/LifeStreetPortrait';
+import { clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, portraitStreetArt, PORTRAIT_STREET_ART, portraitStreetWidth, shopsOffRight, squeezeToWalkBand, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from '../assets/scripts/ui/life/LifeStreetPortrait';
 import signsJson from '../assets/resources/data/life-building-signs.json';
 
 export function createLifeStreetPortraitSuite(): TestSuite {
@@ -41,6 +41,11 @@ export function createLifeStreetPortraitSuite(): TestSuite {
         const lowest = Math.min(...signsJson.storefronts.signs.map((s) => s.y - s.h / 2));
         assert.isTrue(LANDSCAPE_WALK_TOP + 0.12 <= lowest + 1e-9);
         assert.isTrue(LANDSCAPE_WALK_BOTTOM < LANDSCAPE_WALK_TOP);
+    });
+
+    suite.test('直式底圖只有秋季換圖，其他季節不變', () => {
+        assert.equals('life/scenes/mkt_street_p_autumn/spriteFrame', portraitStreetArt('autumn'));
+        for (const s of ['spring', 'summer', 'winter']) assert.equals(PORTRAIT_STREET_ART, portraitStreetArt(s));
     });
 
     return suite;
