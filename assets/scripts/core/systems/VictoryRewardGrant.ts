@@ -25,11 +25,6 @@ export interface VictoryGrant {
 /** 入帳後的畫面資料；capped 為被上限截掉的貨幣 id */
 export interface GrantedRewards { rewards: VictoryRewards; capped: ReadonlySet<string> }
 
-/** 每場固定的戰利品種子（開戰時抽一次） */
-export function newBattleRewardSeed(random: () => number = Math.random): number {
-    return Math.floor(random() * 0xffffffff) + 1;
-}
-
 /** 戰損率＝損兵 ÷ 出兵；沒有出征帳本回 undefined（第 2 星不可得），沒派兵視為 0 */
 export function lostTroopsRateOf(sortie: { lostTroops: number; returnedTroops: number } | null | undefined): number | undefined {
     if (!sortie) return undefined;

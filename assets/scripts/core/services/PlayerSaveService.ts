@@ -347,6 +347,8 @@ export interface PlayerSaveSnapshot {
     sandtableUnlockHistory?: SandtableStageId[];
     /** 英靈夢回教學戰產出的初始虎符（OPEN-13）：只在教學戰完成後寫入一次；舊檔沒有時為空；版號不升 */
     startingTalisman?: StartingSpiritTalisman;
+    /** 最近結算過的戰鬥編號（戰鬥中途暫存）：結算過才寫入；舊檔沒有時為空；版號不升 */
+    lastBattleClaimId?: string;
     /** 世家系統解鎖旗標（PM 暫定）：第一位子嗣誕生後寫入；只寫 true；舊檔沒有時為未解鎖 */
     familySystemUnlocked?: boolean;
     /** 結緣媒人首次紅娘叩門完成旗標（PROG-2-9613）：開場教學後首次換季完成後寫入，讀檔不重複 */
@@ -822,7 +824,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, territoryUpgradePending: true, farewellLetters: true,
     loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
-    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, familySystemUnlocked: true,
+    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, familySystemUnlocked: true,
     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
@@ -1033,6 +1035,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.offlineInteractionLog !== undefined ? { offlineInteractionLog: normalizeOfflineInteractionLog(snapshot.offlineInteractionLog) } : {}),
         ...(snapshot.sandtableUnlockHistory !== undefined ? { sandtableUnlockHistory: normalizeUnlockHistory(snapshot.sandtableUnlockHistory) } : {}),
         ...(normalizeStartingTalisman(snapshot.startingTalisman) !== null ? { startingTalisman: normalizeStartingTalisman(snapshot.startingTalisman)! } : {}),
+        ...(typeof snapshot.lastBattleClaimId === 'string' ? { lastBattleClaimId: snapshot.lastBattleClaimId } : {}),
         ...(snapshot.familySystemUnlocked === true ? { familySystemUnlocked: true } : {}),
         ...(snapshot.matchmakerFirstVisitDone === true ? { matchmakerFirstVisitDone: true } : {}),
         ...(snapshot.amiTutor !== undefined && !isAmiTutorSaveEmpty(normalizeAmiTutorSave(snapshot.amiTutor)) ? { amiTutor: normalizeAmiTutorSave(snapshot.amiTutor) } : {}),

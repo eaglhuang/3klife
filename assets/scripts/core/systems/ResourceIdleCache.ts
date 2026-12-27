@@ -18,6 +18,17 @@ export interface MemoryBudget {
     idleEntries: number;
     /** 閒置多久就放；在載入、歸還與 sweep() 時檢查，沒有計時器 */
     idleMs: number;
+    /** 分類上限（使用中＋閒置＋外部快取）；超過時只擠掉該類閒置的。不給就不分類限制 */
+    categoryBytes?: Partial<Record<MemCategory, number>>;
+}
+
+/** texture＝顯示用貼圖；image＝解碼後留著的原圖；audio；other＝資料、字型等 */
+export type MemCategory = 'texture' | 'image' | 'audio' | 'other';
+export const MEM_CATEGORIES: readonly MemCategory[] = ['texture', 'image', 'audio', 'other'];
+
+export function categoryOf(kind: ResKind): MemCategory {
+    if (kind === 'image' || kind === 'audio') return kind;
+    return kind === 'json' || kind === 'font' || kind === 'effect' || kind === 'material' ? 'other' : 'texture';
 }
 
 export type MemoryTier = 'mobile' | 'desktop';
@@ -26,7 +37,11 @@ const MB = 1024 * 1024;
 
 /** 起始值，尚未用實機量測校正 */
 export const MEMORY_BUDGETS: Readonly<Record<MemoryTier, Readonly<MemoryBudget>>> = {
-    mobile: { totalBytes: 128 * MB, idleBytes: 32 * MB, idleEntries: 48, idleMs: 60_000 },
+    // 規格「記憶體與貼圖」2026-12-27 暫定：顯示貼圖 120、其中可留快取 40、解碼原圖 15、音訊 20
+    mobile: {
+        totalBytes: 155 * MB, idleBytes: 40 * MB, idleEntries: 48, idleMs: 60_000,
+        categoryBytes: { texture: 120 * MB, image: 15 * MB, audio: 20 * MB },
+    },
     desktop: { totalBytes: 512 * MB, idleBytes: 128 * MB, idleEntries: 200, idleMs: 300_000 },
 };
 
@@ -43,9 +58,26 @@ const NOMINAL_BYTES: Readonly<Record<ResKind, number>> = {
 /** 解碼後的聲音：44.1 kHz、雙聲道、每點 4 bytes */
 const AUDIO_BYTES_PER_SECOND = 44100 * 2 * 4;
 
+/** 一張圖佔多少：ASTC 依區塊算（每塊 16 bytes），其他一律當 RGBA。formats＝引擎的 Texture2D.PixelFormat（名稱對數值） */
+export function textureBytes(image: any, formats?: Record<string, unknown> | null): number {
+    const w = Number(image?.width ?? 0), h = Number(image?.height ?? 0);
+    if (!(w > 0 && h > 0)) return 0;
+    const format = image.getPixelFormat?.() ?? image.format;
+    if (formats && format !== undefined) {
+        const name = Object.keys(formats).find((k) => formats[k] === format && /ASTC_\d+x\d+/.test(k));
+        const block = name?.match(/ASTC_(\d+)x(\d+)/);
+        if (block) return Math.ceil(w / Number(block[1])) * Math.ceil(h / Number(block[2])) * 16;
+    }
+    return w * h * 4;
+}
+
+let pixelFormats: Record<string, unknown> | null = null;
+/** 接引擎時給一次（本檔不依賴 cc）；沒給就都當未壓縮，只會早一點淘汰 */
+export function setPixelFormats(formats: Record<string, unknown> | null): void { pixelFormats = formats; }
+
 function addPixels(units: MeasuredUnits, image: any): void {
-    // 一律當未壓縮的 RGBA；壓縮貼圖會高估，結果只是早一點淘汰
-    if (image?.width > 0 && image?.height > 0) units.set(image, image.width * image.height * 4);
+    const bytes = textureBytes(image, pixelFormats);
+    if (bytes > 0) units.set(image, bytes);
 }
 
 function addFrame(units: MeasuredUnits, frame: any): void {
@@ -141,6 +173,11 @@ export class ResourceIdleCache implements ResourceBackend {
     private readonly idle = new Map<string, Held>();
     private readonly all = new Meter();
     private readonly used = new Meter();
+    private readonly byCategory = new Map<MemCategory, Meter>(MEM_CATEGORIES.map((c) => [c, new Meter()]));
+    /** 使用中與閒置的每一份（查某筆借用佔多少） */
+    private readonly live = new Map<string, Held>();
+    /** 不經本快取的佔用（BigImage 等），算進分類上限 */
+    private externalBytes: (category: MemCategory) => number = () => 0;
     private usedEntries = 0;
     private hits = 0;
     private misses = 0;
@@ -183,6 +220,8 @@ export class ResourceIdleCache implements ResourceBackend {
         units.forEach((bytes, unit) => { units.set(unit, this.all.sizeOf(unit) ?? bytes); });
         const held: Held = { key, req, loaded, units, idleSince: 0 };
         this.all.add(units);
+        this.byCategory.get(categoryOf(req.kind))!.add(units);
+        this.live.set(key, held);
         const lent = this.lend(held);
         this.sweep();
         return lent;
@@ -234,6 +273,8 @@ export class ResourceIdleCache implements ResourceBackend {
     /** 還給引擎；呼叫前必須已不在閒置區，也沒有人在用 */
     private giveUp(held: Held): void {
         this.all.remove(held.units);
+        this.byCategory.get(categoryOf(held.req.kind))!.remove(held.units);
+        if (this.live.get(held.key) === held) this.live.delete(held.key);
         try { held.loaded.dispose(); } catch (e) { console.warn('[ResourceIdleCache] dispose failed', held.req.path, e); }
     }
 
@@ -246,9 +287,37 @@ export class ResourceIdleCache implements ResourceBackend {
 
     private idleBytes(): number { return this.all.bytes - this.used.bytes; }
 
+    public setExternalBytes(read: (category: MemCategory) => number): void { this.externalBytes = read; }
+
+    /** 這個分類目前佔多少（含外部快取） */
+    public bytesIn(category: MemCategory): number { return this.byCategory.get(category)!.bytes + this.externalBytes(category); }
+
+    /** 某一筆借用估算佔多少；查不到回 0 */
+    public bytesOf(bundle: string, kind: ResKind, path: string): number {
+        const held = this.live.get(keyOf({ bundle, kind, path, dir: false })) ?? this.live.get(keyOf({ bundle, kind, path, dir: true }));
+        let size = 0;
+        held?.units.forEach((bytes) => { size += bytes; });
+        return size;
+    }
+
+    /** 某一類的閒置全放（切畫面時放掉解碼原圖） */
+    public trimCategory(category: MemCategory, maxBytes = 0): void {
+        for (const [key, held] of Array.from(this.idle)) {
+            if (maxBytes > 0 && this.bytesIn(category) <= maxBytes) return;
+            if (categoryOf(held.req.kind) !== category) continue;
+            this.idle.delete(key);
+            this.evictions++;
+            this.giveUp(held);
+        }
+    }
+
     /** 依預算與時限淘汰；可由定時器或切場景時呼叫 */
     public sweep(): void {
         const b = this.budget;
+        MEM_CATEGORIES.forEach((category) => {
+            const cap = b.categoryBytes?.[category];
+            if (cap !== undefined && this.bytesIn(category) > cap) this.trimCategory(category, cap);
+        });
         const now = this.now();
         while (this.idle.size > 0) {
             const oldest = this.idle.values().next().value as Held;
@@ -264,9 +333,9 @@ export class ResourceIdleCache implements ResourceBackend {
     }
 
     public setBudget(budget: Partial<MemoryBudget>): void {
-        const next = { ...this.budget };
-        (Object.keys(budget) as Array<keyof MemoryBudget>).forEach((k) => { next[k] = budget[k] ?? next[k]; });
-        this.budget = next;
+        const next: Record<string, unknown> = { ...this.budget };
+        Object.entries(budget).forEach(([k, v]) => { if (v !== undefined) next[k] = v; });
+        this.budget = next as unknown as MemoryBudget;
         this.sweep();
     }
 
