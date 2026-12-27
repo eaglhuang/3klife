@@ -1,0 +1,133 @@
+diff --git a/assets/scripts/battle/views/BattleResumeSession.ts b/assets/scripts/battle/views/BattleResumeSession.ts
+index 8f403b1bb..632996528 100644
+--- a/assets/scripts/battle/views/BattleResumeSession.ts
++++ b/assets/scripts/battle/views/BattleResumeSession.ts
+@@ -72,7 +72,8 @@ function hasUnfinishedBattle(): boolean {
+ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
+     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
+         const storage = firstSightStorage();
+-        if (!battleResumeEnabled() || heldUnsaved()) return null;
++        // 落後的分頁不可動暫存：那是另一個分頁的
++        if (!battleResumeEnabled() || services().saveStaleTab || heldUnsaved()) return null;
+         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
+         if (read.status === 'none') return null;
+         if (read.status === 'ok') return read.snapshot;
+@@ -90,6 +91,7 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
+     return {
+         check: async () => {
+             pending = null;
++            if (battleResumeEnabled()) await services().checkStaleTab();
+             // 上一場結好沒寫成功：先補寫，寫成了暫存自然當已結清掉
+             await services().session.flushBattleClaim?.().catch(() => undefined);
+             if (replayFailed) { replayFailed = false; return { kind: 'rejected', reason: 'mismatch' }; }
+@@ -129,6 +131,12 @@ export class BattleResumeRecorder {
+         if (!rematch) pending = null;
+         this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
+         if (!this.eligible) return;
++        // 另一個分頁已有較新進度：不接手、不清暫存，回大廳看提示
++        if (services().saveStaleTab) {
++            this.refused = true;
++            this.eligible = false;
++            return;
++        }
+         // 正常出征前大廳一定先問過；這時還有沒打完的場，代表本頁停在舊大廳
+         if (!this.resuming && !rematch && hasUnfinishedBattle()) {
+             this.refused = true;
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index ca339b7cb..f4654cde5 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -332,6 +332,8 @@ export class BattleScene extends Component {
+       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
+       this.sceneContext.lordWarId = battleParams.lordWarId;
+       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
++      // 先比一次版本：落後的分頁不可清掉或接手另一個分頁的暫存
++      if (battleResumeEnabled()) await services().checkStaleTab();
+       const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
+       this._resume = resume;
+       // 接著打：重播在載入遮罩底下做，寫明在等什麼
+@@ -1197,6 +1199,7 @@ export class BattleScene extends Component {
+   private async restartBattle(): Promise<boolean> {
+     if (this.battleUIBridge?.blockIfTakenOver()) return false;
+     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
++    if (battleResumeEnabled()) await services().checkStaleTab();
+     this._resume?.settle();
+     const resume = this._battleParams ? new BattleResumeRecorder(this._battleParams, this._isBattleCaptureMode(), true) : null;
+     // 新紀錄器建立時就拿走分頁鎖：同時換上，載入中或載入失敗才不會被判成另一分頁接手
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 53d940529..b879c4bd6 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -544,6 +544,12 @@ export class ServiceLoader {
+     }
+ 
+     /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
++    /** 現在比一次版本戳：另一個分頁是否已有較新的進度 */
++    public async checkStaleTab(): Promise<boolean> {
++        await this.saveService?.writable();
++        return this.saveStaleTab;
++    }
++
+     public get saveStaleTab(): boolean {
+         return this.saveService?.staleTab ?? false;
+     }
+diff --git a/tests/SaveMultiTab.test.ts b/tests/SaveMultiTab.test.ts
+index cfb8e9c4e..a4eb99fa2 100644
+--- a/tests/SaveMultiTab.test.ts
++++ b/tests/SaveMultiTab.test.ts
+@@ -9,6 +9,11 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { IndexedDbAdapter } from '../assets/scripts/core/storage/IndexedDbAdapter';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import type { DataStorageAdapter } from '../assets/scripts/core/storage/DataStorageAdapter';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { BATTLE_RESUME_KEY, BATTLE_RESUME_VERSION } from '../assets/scripts/core/systems/BattleResume';
++import { RULE_VER } from '../assets/scripts/shared/api/RuleVersion';
++import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
++import { BattleResumeRecorder, lobbyBattleResumeCore } from '../assets/scripts/battle/views/BattleResumeSession';
+ 
+ /** 一個分頁＝一套自己的存檔服務／本機 API／session，共用同一個儲存 */
+ function openTab(db: DataStorageAdapter) {
+@@ -209,5 +214,43 @@ export function createSaveMultiTabSuite(): TestSuite {
+         assert.equals(2, idb.rows.get('player.save.rev'));
+     });
+ 
++    suite.test('落後分頁不可清掉或接手另一個分頁的戰鬥暫存（大廳檢查與開戰）', async () => {
++        const { old, fresh } = await twoTabs();
++        await fresh.session.save();
++        const g = globalThis as { localStorage?: unknown };
++        const had = Object.getOwnPropertyDescriptor(g, 'localStorage');
++        const data = new Map<string, string>();
++        Object.defineProperty(g, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
++        services().initialize();
++        const loader = services() as any;
++        const previous = loader.saveService;
++        loader.saveService = old.service; // 這一頁＝落後的那個
++        setBattleResumeOverride(true);
++        try {
++            const held = JSON.stringify({ v: BATTLE_RESUME_VERSION, battleId: 'battle-7', ruleVer: RULE_VER, savedAt: Date.now(), saveKey: '另一個分頁的進度', entry: {}, setup: { rng: 1, rewardSeed: 7, digest: 'x' }, ops: [], digest: 'x', turn: 3 });
++            data.set(BATTLE_RESUME_KEY, held);
++            data.set(`${BATTLE_RESUME_KEY}.owner`, 'other-tab');
++            assert.isFalse(services().saveStaleTab, '還沒比對前不知道自己落後');
++            assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
++            assert.isTrue(services().saveStaleTab);
++            new BattleResumeRecorder({}, false);
++            new BattleResumeRecorder({}, false, true);
++            assert.equals(held, data.get(BATTLE_RESUME_KEY), '暫存原封不動');
++            assert.equals('other-tab', data.get(`${BATTLE_RESUME_KEY}.owner`), '沒有搶走');
++        } finally {
++            setBattleResumeOverride(null);
++            loader.saveService = previous;
++            if (had) Object.defineProperty(g, 'localStorage', had); else delete g.localStorage;
++        }
++    });
++
++    suite.test('開戰與再戰前都先比版本', () => {
++        const scene = require('fs').readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8') as string;
++        const parts = scene.split('new BattleResumeRecorder(');
++        assert.equals(3, parts.length);
++        assert.isTrue(parts[0].slice(-400).includes('checkStaleTab()'));
++        assert.isTrue(parts[1].slice(-400).includes('checkStaleTab()'));
++    });
++
+     return suite;
+ }
