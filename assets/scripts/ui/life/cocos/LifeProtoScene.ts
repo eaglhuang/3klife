@@ -2179,7 +2179,13 @@ export class LifeProtoScene extends Component {
             placeBox(btn, r.x, r.y, r.w, r.h);
             label.fontSize = Math.round(r.h * 0.33);
             label.lineHeight = Math.round(r.h * 0.4);
-            fitLabel(label, r.w, r.h, 6);
+            const pad = btn === this.btnWorks ? Math.round(r.w * 0.12) : 6;
+            if (btn === this.btnWorks) {
+                // 字寬照字數估（半形算 0.55 字），左右留內距，不貼框
+                const chars = Array.from(label.string).reduce((s, c) => s + (c.charCodeAt(0) < 128 ? 0.55 : 1), 0);
+                label.fontSize = Math.min(label.fontSize, Math.floor((r.w - pad * 2) / Math.max(1, chars)));
+            }
+            fitLabel(label, r.w, r.h, pad);
         });
     }
 
