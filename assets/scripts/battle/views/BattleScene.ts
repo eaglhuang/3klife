@@ -1,4 +1,5 @@
 import { appendLogTr } from './BattleLogAppend';
+import { firstYearStageProtection } from '../../core/systems/FirstYearFlow';
 import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
 import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
@@ -384,6 +385,8 @@ export class BattleScene extends Component {
       // 夜襲視野（PROG-2-2132）：只看關卡主題；軍事任務觸發的夜襲戰法是我方優勢，不限視野
       this.ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
       this.ctrl.tutorialBattle = battleParams.tutorial === true;
+      // 第一年黃巾關（含重打）的穩贏數值；不動 tutorial，教學提示不會跟著出現
+      this.ctrl.configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()));
       // 試用傭兵當主將：戰敗必定安全撤退，不可被擒（PROG-2-9393）
       this.ctrl.captureExemptFactions.clear();
       const pgConfig = await loadGeneralConfig(pgId);
