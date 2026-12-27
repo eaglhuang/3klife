@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -33,7 +33,7 @@ import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
 import { LifeStreetStory } from './LifeStreetStory';
-import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
+import { openLifeGiftWindow, wineGiftRefusalText, type LifeGiftWindow } from './LifeGiftWindow';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -2563,6 +2563,7 @@ export class LifeProtoScene extends Component {
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
             gift: (id, uid) => services().session.giftLifeWork(id, uid),
+            refusal: wineGiftRefusalText,
             onSell: () => this.openMarketSell(),
             onClose: () => undefined,
         });
@@ -3058,6 +3059,9 @@ export class LifeProtoScene extends Component {
 
     private courtshipNote(realId: string): string | undefined {
         const c = this.courtship(realId);
+        const session = services().session;
+        if (c.status === 'none' && !session.isAdultHousehold() && session.isAdultGeneral(realId)
+            && session.roster.some((g) => g.id === realId && g.gender === '女')) return this.tr(HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT);
         if (c.status === 'building') return this.tr('life.marriage.missing', '還差 {0} 就可以提親', String(c.missing));
         if (c.status === 'ready') return this.tr('life.marriage.ready', '交情夠了，可以提親');
         return c.status === 'married' ? this.tr('life.marriage.married', '你的家人') : undefined;
@@ -3067,6 +3071,7 @@ export class LifeProtoScene extends Component {
     private openProposal(a: Actor, realId: string): void {
         const session = services().session;
         if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
+        if (!session.isAdultHousehold()) return;
         const name = this.nameOf(a.id);
         const file = realId.replace(/-/g, '_');
         this.closeTalk();

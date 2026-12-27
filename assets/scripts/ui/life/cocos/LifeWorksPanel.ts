@@ -26,6 +26,7 @@ export interface WorksHost {
     /** 可以收禮的人（遊戲武將 id） */
     people: () => WorksPerson[];
     gift: (generalId: string, workUid: string) => Promise<{ delta: number } | null>;
+    refusal?: (generalId: string, workUid: string) => string | null;
     onSell: () => void;
     onClose: () => void;
 }
@@ -181,7 +182,7 @@ export class LifeWorksPanel extends LifePageBase {
         const res = await this.host.gift(who.id, work.uid);
         this.note = res
             ? this.tr('life.works.page.sent', '{0}收下了「{1}」，交情 +{2}', who.name, work.name, String(res.delta))
-            : this.host.t('ui.gift.failed');
+            : this.host.refusal?.(who.id, work.uid) ?? this.host.t('ui.gift.failed');
         this.topRow = 0;
         this.picked = '';
         this.render();
