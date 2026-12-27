@@ -168,10 +168,15 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
  * Cocos 端傳入 resource.loadJson；測試端傳入 fs 讀檔。
  */
 export async function loadMissionDataBundle(loadJson: (path: string) => Promise<unknown>) {
-    const [balance, themes, boards, index, cards] = await Promise.all([
-        loadJson('data/mission-balance'), loadJson('data/mission-themes'), loadJson('data/mission-boards'), loadJson('data/mission-index'),
+    // 任務板規則讀不到（重試後仍失敗）：給空板（牆上沒有任何規則），其餘任務資料照常；呼叫端看 boardsDegraded 決定不存檔
+    const [balance, themes, boardsRaw, index, cards] = await Promise.all([
+        loadJson('data/mission-balance'), loadJson('data/mission-themes'),
+        loadJson('data/mission-boards').then((v) => ({ v, ok: true }), () => ({ v: EMPTY_MISSION_BOARDS_RAW, ok: false })),
+        loadJson('data/mission-index'),
         loadJson('data/mission-cards').catch(() => null),
     ]);
+    const boards = boardsRaw.v;
+    const boardsDegraded = !boardsRaw.ok;
     const entries = isObj(index) && Array.isArray(index.defs) ? index.defs : [];
     const paths = entries.filter(isObj).map(e => String(e.path));
     // 合併檔一次拿完（tools_node/build-mission-bundle.js）；沒有或缺哪一筆就照舊逐檔讀
@@ -180,5 +185,15 @@ export async function loadMissionDataBundle(loadJson: (path: string) => Promise<
     const loaded = await Promise.all(paths.map(p => merged[p] ?? loadJson(`data/${p.replace(/\.json$/, '')}`).catch(() => null)));
     const defsByPath: Record<string, unknown> = {};
     paths.forEach((p, i) => { defsByPath[p] = loaded[i]; });
-    return buildMissionDataBundle({ balance, themes, boards, index, cards, defsByPath });
+    const built = buildMissionDataBundle({ balance, themes, boards, index, cards, defsByPath });
+    return { ...built, boardsDegraded };
 }
+
+/** 任務板規則讀不到時的安全空值：沒有牆、沒有覆寫、權重全 0（與 mission-boards.json 結構相同） */
+const EMPTY_MISSION_BOARDS_RAW = {
+    walls: {},
+    rankRelativeWeights: { top: 0, minusOne: 0, minusTwoOrLower: 0 },
+    difficultyWeights: Object.fromEntries(MISSION_DIFFICULTIES.map((d) => [d, 0])),
+    themeWeights: {},
+    overrides: [],
+};

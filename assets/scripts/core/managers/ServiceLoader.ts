@@ -980,8 +980,12 @@ export class ServiceLoader {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] 通用任務資料載入或驗證失敗:', loaded.issues);
             return null;
         }
+        if (loaded.boardsDegraded) {
+            UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] mission-boards.json 重試後仍載入失敗，任務板規則用空值；本次不存檔');
+        }
         const generated = this.session.bindMissionData(loaded.bundle, wallet);
-        if (generated) {
+        // 板子是空值時新產生的任務不寫回存檔，避免把空板存成玩家的進度
+        if (generated && !loaded.boardsDegraded) {
             this.session.save().catch((error: unknown) => UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] 任務初次產生後存檔失敗', error));
         }
         return this.session.missionService;

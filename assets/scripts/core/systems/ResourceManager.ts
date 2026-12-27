@@ -137,6 +137,19 @@ export class ResourceManager {
     resources.preload(paths, JsonAsset, done);
   }
 
+  /** loadJson retry delays: 400ms before retry 1, 1200ms before retry 2 */
+  private static readonly JSON_RETRY_DELAYS_MS: readonly number[] = [400, 1200];
+
+  /**
+   * Only retry when the path exists in the resource table (likely a network failure).
+   * Missing from the table (optional file): no retry, rethrow the original error.
+   * No getInfoWithPath support: treat as present (same as ResourceLegacyBackend.has).
+   */
+  private isJsonInTable(path: string): boolean {
+    if (typeof resources.getInfoWithPath !== 'function') return true;
+    return !!resources.getInfoWithPath(path, JsonAsset);
+  }
+
   public loadJson<T = any>(path: string, options?: LoadOptions): Promise<T> {
     this.tagAsset(path, options?.tags);
     const cached = this.jsonCache.get(path);
@@ -147,19 +160,29 @@ export class ResourceManager {
     const inflight = this.jsonInflight.get(path);
     if (inflight) return inflight as Promise<T>;
 
+    // Retry on failure; the retry loop lives inside jsonInflight so concurrent callers share one round.
     const job = new Promise<T>((resolve, reject) => {
-      resources.load(path, JsonAsset, (error, asset) => {
-        this.jsonInflight.delete(path);
-        if (error || !asset) {
-          reject(error || new Error(`load json failed: ${path}`));
-          return;
-        }
+      const attempt = (retryIndex: number): void => {
+        resources.load(path, JsonAsset, (error, asset) => {
+          if (error || !asset) {
+            const delay = ResourceManager.JSON_RETRY_DELAYS_MS[retryIndex];
+            if (delay !== undefined && this.isJsonInTable(path)) {
+              setTimeout(() => attempt(retryIndex + 1), delay);
+              return;
+            }
+            this.jsonInflight.delete(path);
+            reject(error || new Error(`load json failed: ${path}`));
+            return;
+          }
+          this.jsonInflight.delete(path);
 
-        asset.addRef();
-        this.jsonCache.set(path, asset);
-        this.memoryManager?.notifyLoaded(path, 'resources', 'JsonAsset');
-        resolve(asset.json as T);
-      });
+          asset.addRef();
+          this.jsonCache.set(path, asset);
+          this.memoryManager?.notifyLoaded(path, 'resources', 'JsonAsset');
+          resolve(asset.json as T);
+        });
+      };
+      attempt(0);
     });
     if (!this.jsonCache.has(path)) this.jsonInflight.set(path, job);
     return job;
