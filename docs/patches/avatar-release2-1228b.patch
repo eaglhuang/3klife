@@ -1,0 +1,114 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeDuo100Player.ts b/assets/scripts/ui/life/cocos/LifeDuo100Player.ts
+index 3e7b6dd7e..b2b860e71 100644
+--- a/assets/scripts/ui/life/cocos/LifeDuo100Player.ts
++++ b/assets/scripts/ui/life/cocos/LifeDuo100Player.ts
+@@ -7,7 +7,8 @@ import type { Duo100Item } from '../../../core/life/LifeDuo100';
+ import { MaterialPlate } from '../../components/MaterialPlate';
+ import { setMaterialScope } from '../../core/MaterialPlateLogic';
+ import { mountUiButton } from '../../kit/UiButton';
+-import { loadGeneralBust, loadGeneralPortrait, loadSharedAncestorIcon } from '../../core/GeneralAvatarLoader';
++import { borrowGeneralBust, borrowGeneralPortrait, borrowSharedAncestorIcon } from '../../core/GeneralAvatarLoader';
++import { borrowInto } from '../../core/AvatarBorrows';
+ import type { CityEmote } from '../LifeCityQHeadModel';
+ import { duo100FigureRect, duo100PoseAt, layoutDuo100Choice } from '../LifeDuo100Stage';
+ import { REST_POSE } from '../LifeMiniModel';
+@@ -171,7 +172,8 @@ export class LifeDuo100Player {
+     /** 半身像 → 立繪 → 共用剪影；不接點擊，點它等同點旁邊略過 */
+     private async showFigure(root: Node, r: { x: number; y: number; w: number; h: number }): Promise<void> {
+         const id = this.o.figureId;
+-        const frame = (await loadGeneralBust(id)) ?? (await loadGeneralPortrait(id)) ?? (await loadSharedAncestorIcon(id));
++        // 借在面板根節點上：收面板（銷毀）就還
++        const frame = await borrowInto(root, async () => (await borrowGeneralBust(id)) ?? (await borrowGeneralPortrait(id)) ?? (await borrowSharedAncestorIcon(id)));
+         if (!frame || !root.isValid) return;
+         const node = newUiNode('LifeDuoFigure', root);
+         const sprite = node.addComponent(Sprite);
+diff --git a/assets/scripts/ui/world/WorldWarShowLayer.ts b/assets/scripts/ui/world/WorldWarShowLayer.ts
+index e4858f1e4..1b70e3af7 100644
+--- a/assets/scripts/ui/world/WorldWarShowLayer.ts
++++ b/assets/scripts/ui/world/WorldWarShowLayer.ts
+@@ -22,7 +22,8 @@ import { services } from '../../core/managers/ServiceLoader';
+ import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
+ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+ import { MaterialPlate } from '../components/MaterialPlate';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { mountUiButton } from '../kit/UiButton';
+ import { nationName } from './anim/WorldMapNationNames';
+ import { cityName } from './anim/WorldMapCityNames';
+@@ -381,6 +382,9 @@ export class WorldWarShowLayer {
+     /** 步騎一隊＋攻方旗；有主將才放頭像 */
+     private _buildArmy(s: WarScene): void {
+         const army = this._army!;
++        // removeAllChildren 不會銷毀節點：上一位主將的頭像要在這裡還
++        const oldHead = this._head?.node;
++        if (oldHead?.isValid) { this._head!.spriteFrame = null; dropBorrow(oldHead); }
+         army.removeAllChildren();
+         army.active = true;
+         (army.getComponent(UIOpacity) ?? army.addComponent(UIOpacity)).opacity = 255;
+@@ -423,7 +427,8 @@ export class WorldWarShowLayer {
+         head.setPosition(-13, 30, 0);
+         const sp = head.addComponent(Sprite);
+         this._head = sp;
+-        void loadGeneralAvatar(s.officerId, false).then((frame) => {
++        const officerId = s.officerId;
++        void borrowInto(head, () => borrowGeneralAvatar(officerId, false)).then((frame) => {
+             if (!frame || this._disposed || this._head !== sp || !sp.isValid) return;
+             sp.spriteFrame = frame;
+             fitSpriteToSize(sp, 22, 22);
+diff --git a/tests/AvatarRelease.test.ts b/tests/AvatarRelease.test.ts
+index 5f7d014ee..315fc9e33 100644
+--- a/tests/AvatarRelease.test.ts
++++ b/tests/AvatarRelease.test.ts
+@@ -2,12 +2,13 @@
+  * AvatarRelease.test.ts — 武將頭像一張一張載、離開就還。
+  * 用真的 ResourceManager（只把 cc 的 resources.load 換成假資產），量它的持有數。
+  */
+-import { resources, ScrollView, Sprite, UITransform } from 'cc';
++import { Node, resources, ScrollView, Sprite, UITransform } from 'cc';
+ import { assert, TestSuite } from './TestRunner';
+ import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
+ import { ResourceManager } from '../assets/scripts/core/systems/ResourceManager';
+ // require：靜態 import 會把清單畫面拉進 tsc，既有的 cc 型別宣告缺項會跟著報錯
+ const { GeneralListComposite } = require('../assets/scripts/ui/components/GeneralListComposite');
++const { WorldWarShowLayer } = require('../assets/scripts/ui/world/WorldWarShowLayer');
+ import { GeneralQuickViewComposite } from '../assets/scripts/ui/components/GeneralQuickViewComposite';
+ 
+ interface FakeAsset { path: string; refs: number; addRef(): void; decRef(): void }
+@@ -134,6 +135,36 @@ const ids = (n: number): string[] => Array.from({ length: n }, (_, i) => `gen-${
+ export function createAvatarReleaseSuite(): TestSuite {
+     const suite = new TestSuite('AvatarRelease（武將頭像離開就還）');
+ 
++    suite.test('大地圖戰事演出：換下一隊就還上一位主將的頭像，整層銷毀歸零', () => withWorld(async (world) => {
++        // cc 替身的節點少了建圖用的幾支，這裡只補本測試走到的部分
++        const proto = Node.prototype as unknown as Record<string, unknown>;
++        const saved = ['addChild', 'removeAllChildren', 'setPosition', 'setScale', 'isValid'].map((key) => [key, Object.getOwnPropertyDescriptor(proto, key)] as const);
++        type Tree = { children: Tree[]; parent: Tree | null };
++        proto.addChild = function (this: Tree, child: Tree) { child.parent = this; this.children.push(child); };
++        // 和引擎一樣只摘下、不銷毀
++        proto.removeAllChildren = function (this: Tree) { this.children.splice(0).forEach((c) => { c.parent = null; }); };
++        proto.setPosition = proto.setPosition ?? (() => undefined);
++        proto.setScale = proto.setScale ?? (() => undefined);
++        proto.isValid = true;
++        const army = new Node('army');
++        const layer = Object.create(WorldWarShowLayer.prototype) as Record<string, unknown> & { _buildArmy(s: unknown): void };
++        layer._army = army;
++        layer._head = null;
++        layer._disposed = false;
++        layer._buildArmy({ attackerId: 'a', officerId: 'gen-1' });
++        await settle();
++        assert.equals(1, world.holders());
++        layer._buildArmy({ attackerId: 'a', officerId: 'gen-2' });
++        await settle();
++        assert.equals(1, world.holders());
++        layer._buildArmy({ attackerId: 'a', officerId: null });
++        await settle();
++        assert.equals(0, world.holders());
++        assert.equals(0, world.engineRefs());
++        // 原本沒有的要刪掉，留一個 undefined 會蓋掉別的測試自己補的方法
++        saved.forEach(([key, own]) => { if (own) Object.defineProperty(proto, key, own); else delete proto[key]; });
++    }));
++
+     suite.test('清單捲到底再捲回頂：借用數回到起點，看得到的圖仍有效', () => withWorld(async (world) => {
+         const list = makeList(ids(40));
+         list.scrollTo(0);
