@@ -2,7 +2,7 @@
   "version": 1,
   "doc": "全遊戲同一份天氣（core/systems/WorldWeather.ts）。氣候區×季（1 春～4 冬）的相對權重；史地常識估值，可調。夜晚是時辰不是天氣，不列。spellDays＝同一種天氣持續幾天。",
   "spellDays": 3,
-  "battleUsesSharedWeather": false,
+  "battleUsesSharedWeather": true,
   "defaultZone": "central",
   "zones": {
     "north": {

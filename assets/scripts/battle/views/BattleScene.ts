@@ -643,6 +643,8 @@ export class BattleScene extends Component {
       // 敵方軍師小 chip（規格 §2.1 3a）：關卡有指定敵方軍師才顯示
       const enemyStrategist = encounter?.enemyStrategistId ? await loadGeneralConfig(encounter.enemyStrategistId) : null;
       this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
+      // 第一年黃巾關（只有這一關帶保護）：畫面寫明撐過回合數也算守住
+      this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null);
       // 守城戰顯示我方城寨血條（PROG-2-9430）
       this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
       this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);

@@ -165,12 +165,13 @@ export class DeltaPatchBuilder {
             const childPath = `${path}/${i}`;
             if (i >= base.length) {
                 patches.push({ op: 'add', path: childPath, value: current[i] });
-            } else if (i >= current.length) {
-                // 從尾端移除（倒序索引避免 off-by-one）
-                patches.push({ op: 'remove', path: childPath });
-            } else {
+            } else if (i < current.length) {
                 DeltaPatchBuilder._diff(base[i], current[i], childPath, patches);
             }
+        }
+        // 從尾端移除：patch 依序套用，索引必須由大到小，否則前一筆 splice 後其餘位移
+        for (let i = base.length - 1; i >= current.length; i--) {
+            patches.push({ op: 'remove', path: `${path}/${i}` });
         }
     }
 
