@@ -7,6 +7,7 @@
  * 不負責：節點與版面（Year1GoalsPanel / UCUF）、事件偵測（GameSession.reportYear1Goal）。
  * 領獎有兩層防重：存檔 claimed 清單 + reward.claim 的 grantKey；失敗不標記，下次結算會重試。
  */
+import { firstYearSeasonFocus } from './FirstYearSeasonFocus';
 import {
     buildYear1GoalsView,
     getYear1GoalTable,
@@ -38,6 +39,8 @@ export interface Year1GoalsPorts {
     t: Year1Translate;
     toast: (message: string) => void;
     table?: Year1GoalTable;
+    /** 第一年新流程回傳目前季節（1～4），卡片改講「這一季的正事」；其他回 null */
+    focusSeason?: () => number | null;
 }
 
 /** 進度條要顯示的內容 */
@@ -66,7 +69,11 @@ export class Year1GoalsController {
 
     public getView(): Year1GoalsPanelView {
         const { session, t } = this._ports;
-        const view = buildYear1GoalsView(this._table, session.year1Goals, session.currentYear);
+        const built = buildYear1GoalsView(this._table, session.year1Goals, session.currentYear);
+        const season = this._ports.focusSeason?.() ?? null;
+        const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season);
+        // 本季沒事可做：照原本順序預告下一件
+        const view = focus ? { ...built, next: focus } : built;
         const allDone = view.completedCount >= view.total;
         // 文字與進度條用同一個數字：正在做第幾步（不再混用「已完成幾項」，PROG-2-12386）
         const hint = buildYear1ProgressHint(this._table, view);
@@ -87,7 +94,9 @@ export class Year1GoalsController {
         return {
             visible: view.visible,
             progressText: hint.key === 'year1.hint.step'
-                ? t('year1.panel.step', String(hint.step), String(hint.total))
+                ? !focus
+                    ? t('year1.panel.step', String(hint.step), String(hint.total))
+                    : pending('year1.first.season_step', '這一季的正事　第 {0}／{1} 步').replace('{0}', String(hint.step)).replace('{1}', String(hint.total))
                 : t(hint.key === 'year1.hint.wrapup' ? 'year1.hint.wrapup' : 'year1.hint.done'),
             ratio: hint.total > 0 ? hint.step / hint.total : 0,
             hintText,
