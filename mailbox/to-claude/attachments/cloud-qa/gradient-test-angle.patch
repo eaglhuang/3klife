@@ -1,0 +1,15 @@
+diff --git a/tests/GradientNativeRaster.test.ts b/tests/GradientNativeRaster.test.ts
+index 486dde5f4..bf7b8f550 100644
+--- a/tests/GradientNativeRaster.test.ts
++++ b/tests/GradientNativeRaster.test.ts
+@@ -178,8 +178,9 @@ export function createGradientNativeRasterSuite(): TestSuite {
+         assert.isTrue(err <= 2, `平均誤差 ${err.toFixed(3)} 需 ≤2`);
+     });
+ 
++    // 直向＋圓角改走窄貼圖（_slimLayout），不經原生 canvas；這裡用斜向才測得到原生路徑
+     suite.test('線性漸層（含透明度、圓角、邊框）：平均誤差 ≤2/255', () => {
+-        const err = compareNativeVsLoop(g => g.setLinearGradient(180, [
++        const err = compareNativeVsLoop(g => g.setLinearGradient(135, [
+             { color: new Color(255, 255, 255, 230), offset: 0 }, { color: new Color(30, 20, 10, 40), offset: 1 },
+         ], { cornerRadius: 24, borderWidth: 3, borderColor: new Color(212, 175, 55, 255) }));
+         assert.isTrue(err <= 2, `平均誤差 ${err.toFixed(3)} 需 ≤2`);
