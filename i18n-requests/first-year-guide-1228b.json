@@ -9,11 +9,11 @@
       "note": "第 5 步但還沒有孩子，前往鈕改開結親"
     },
     {
-      "key": "year1.goal.top3_sprint.how",
-      "zhTW": "推進到年底就會結算",
+      "key": "year1.goal.top3_sprint.line",
+      "zhTW": "{0}，推進到年底就會結算",
       "screen": "大廳首年目標卡",
-      "maxWidth": 10,
-      "note": "接在第 6 步目標後面，逗號連接"
+      "maxWidth": 14,
+      "note": "第 6 步整句；{0}＝目標文字（已去掉句尾括號）。取代 year1.goal.top3_sprint.how"
     }
   ]
 }
