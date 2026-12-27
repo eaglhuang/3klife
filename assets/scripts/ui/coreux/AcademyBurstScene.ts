@@ -281,7 +281,7 @@ function setText(t: TextPair, value: string): void {
 
 const STAT_ZH: Record<string, string> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力' };
 
-export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: BurstPlan, ui: BurstUi, onEnd: (end: BurstEnd) => void): LessonSceneHandle {
+export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: BurstPlan, ui: BurstUi, onEnd: (end: BurstEnd) => void, startSpeed: number = 1): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : 720;
     const H = parentUi && parentUi.height > 0 ? parentUi.height : 1280;
@@ -296,6 +296,8 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     let alive = true;
     let ended = false;
     const clock = new LessonClock(() => { end(false); }, cfg.dur * 1000);
+    // 快轉開關：開演時就是 2 倍速（演出中的加速鈕照舊可切換）
+    clock.setSpeed(startSpeed);
 
     // 鏡頭＝整個頁面（蓋層是它的子節點，一起晃）；結束時復位
     const baseX = parent.position?.x ?? 0;

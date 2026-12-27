@@ -67,6 +67,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
             name: nameOf(stat),
             gain: c?.gainPreview ?? 0,
             failPct: c?.failRatePct ?? 0,
+            ...(c?.energyCost !== undefined ? { energyCost: c.energyCost } : {}),
             bonusPct: c?.bonusPct ?? 0,
             burst: !!c?.rainbow,
             ...(blocked ? { blocked } : {}),

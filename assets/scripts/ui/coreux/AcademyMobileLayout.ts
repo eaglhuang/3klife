@@ -11,7 +11,7 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
-import { courseRoster, mentorRingLit } from './AcademyMobileTypes';
+import { academyLessonPrefs, courseRoster, mentorRingLit } from './AcademyMobileTypes';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
 
 /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
@@ -150,7 +150,8 @@ function dockRows(f: UxFrame): { barY: number; decideY: number; circleBottom: nu
     const barY = f.safe.y + f.safe.h - 4 - BAR_H;
     const decideY = barY - 6 - DECIDE_H;
     const circleBottom = decideY - 2;
-    const statsY = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP) - 26 - STAT_H;
+    // 選中課上方的失敗率＋精力兩行標籤（FAIL2_H）要放在五維格上方，留足空間不蓋到數值格
+    const statsY = circleBottom - CIRCLE_ON - Math.max(...FAN_DROP) - FAIL2_ROOM - STAT_H;
     return { barY, decideY, circleBottom, statsY, previewY: statsY - PREVIEW_H };
 }
 
@@ -190,6 +191,11 @@ const CIRCLE = 64;
 const CIRCLE_ON = 80;
 const CIRCLE_GAP = 5;
 const FAN_DROP = [0, 10, 14, 10, 0];
+/** 選中課的失敗率＋精力兩行標籤高，與它上方要留的空間（五維格上緣往上讓出） */
+const FAIL2_H = 34;
+const FAIL2_ROOM = 42;
+/** 決定列上的兩顆小開關（精簡版、快轉）：寬、高 */
+const TOGGLE_W = 100;
 /** 決定鈕、最下面功能列高 */
 const DECIDE_H = 48;
 const BAR_H = 48;
@@ -378,10 +384,16 @@ export function academyMobileScreen(
         if (on && selCourse) {
             const keep = (w: number): number => Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2));
             const label = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%`;
-            const w = Math.ceil(uxTextWidth(label, 14)) + 14;
-            const tag = rectOf(keep(w), on.y - 22, w, 22);
+            // 引擎有給精力預覽就分兩行：失敗率在上、精力 −y 在下（y 取引擎的消耗上限）
+            const energy = selCourse.energyCost !== undefined ? `${T('energy', '精力')} −${selCourse.energyCost}` : '';
+            const w = Math.ceil(Math.max(uxTextWidth(label, 14), energy ? uxTextWidth(energy, 14) : 0)) + 14;
+            const th = energy ? FAIL2_H : 22;
+            const tag = rectOf(keep(w), on.y - th, w, th);
             out.push({ k: 'box', style: 'tag', paint: flat(selCourse.failPct >= 10 ? RISK : '#2f8fc0', 11), ...tag });
-            txt(out, label, 14, SKIN.white, rectOf(tag.x + 4, tag.y + 2, tag.w - 8, 18));
+            if (energy) {
+                txt(out, label, 14, SKIN.white, rectOf(tag.x + 4, tag.y + 1, tag.w - 8, 16));
+                txt(out, energy, 14, SKIN.white, rectOf(tag.x + 4, tag.y + 17, tag.w - 8, 16));
+            } else txt(out, label, 14, SKIN.white, rectOf(tag.x + 4, tag.y + 2, tag.w - 8, 18));
             reg('fail', tag);
             if (selCourse.burst) {
                 const text = T('burst', '蓄勢爆發');
@@ -397,11 +409,25 @@ export function academyMobileScreen(
         if (on && selCourse && !selCourse.blocked) {
             const hint = T('tap_again', '再點開始');
             const w = Math.ceil(uxTextWidth(hint, 14)) + 14;
-            const hr = rectOf(Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2)), circleBottom + 8, w, 22);
+            // 決定列兩端是開關，「再點開始」放在決定列正中
+            const hr = rectOf(midX - w / 2, decideY + (DECIDE_H - 22) / 2, w, 22);
             out.push({ k: 'box', style: 'tag', paint: flat(SKIN.gold, 11), ...hr });
             txt(out, hint, 14, SKIN.ink, rectOf(hr.x + 4, hr.y + 2, hr.w - 8, 18));
             reg('tapAgain', hr);
         }
+
+        // 決定列兩端的小開關：精簡版（左）、快轉（右）；填色＋勾勾表示開
+        const toggle = (name: string, action: string, label: string, on: boolean, x: number): void => {
+            const r = rectOf(x, decideY, TOGGLE_W, DECIDE_H);
+            const paint: UxButton['paint'] = on ? { fill: SKIN.tealDeep, edge: SKIN.white, line: 3, radius: PILL, text: SKIN.white } : { fill: SKIN.white, edge: SKIN.tealDeep, line: 3, radius: PILL, text: SKIN.ink };
+            out.push({ k: 'button', name, action, style: 'row', paint, label, size: 14, ...r });
+            reg(action.replace(':', '_'), r);
+            const box = rectOf(r.x + 8, r.y + (r.h - 16) / 2, 16, 16);
+            out.push({ k: 'box', style: 'paper', paint: { fill: SKIN.white, edge: SKIN.tealDeep, line: 2, radius: 4 }, ...box });
+            if (on) out.push({ k: 'shape', color: SKIN.tealDeep, paths: [[0.18, 0.52, 0.42, 0.76, 0.84, 0.26]], stroke: 3, ...box });
+        };
+        toggle('MobileBrief', 'toggle:brief', T('brief_toggle', '精簡版'), academyLessonPrefs.brief, sx + 6);
+        toggle('MobileFast', 'toggle:fast', T('fast_toggle', '快轉'), academyLessonPrefs.fast, sx + sw - 6 - TOGGLE_W);
 
         // 最下面功能列：選單、商店、休息，右下角固定大「開始上課」
         let bx = sx + 6;

@@ -41,6 +41,8 @@ export interface IAcademyCourseCard {
     bonusPct: number;
     /** 失敗率（百分比 0～100，整數） */
     failRatePct: number;
+    /** 訓練精力消耗的預覽（引擎 previewAcademyTrain，取區間上限） */
+    energyCost?: number;
     rainbow: boolean;
     rainbowCount: number;
     /** 同格協同加成（百分點，已含在 bonusPct） */
@@ -87,6 +89,7 @@ export function getAcademyCourseCards(state: Readonly<AcademyStateSnapshot>): IA
             gainPreview: preview.gain,
             bonusPct: station.bonusPct,
             failRatePct: Math.round(preview.failRate * 100),
+            energyCost: preview.energyCost,
             rainbow: station.rainbowCount > 0,
             rainbowCount: station.rainbowCount,
             synergyPct: station.synergyPct,

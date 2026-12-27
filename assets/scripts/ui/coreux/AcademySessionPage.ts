@@ -13,7 +13,7 @@
  */
 import { startTapTooSoon } from './AcademyTrainDock';
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
-import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
+import { ACADEMY_MOBILE_UI_ON, academyLessonPrefs, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
 import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
@@ -232,7 +232,7 @@ export function openAcademySessionPage(
         };
         lessonPortrait = portraitNow;
         quietToasts(true);
-        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { quietToasts(false); if (!inDraw) page.render(); });
+        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done, { fast: academyLessonPrefs.fast, brief: academyLessonPrefs.brief }), () => { quietToasts(false); if (!inDraw) page.render(); });
     };
 
     /** 取消進行中的結算動畫：作廢代數、停 tween、清飄字；之後舊回呼都不再動畫面 */
@@ -419,6 +419,13 @@ export function openAcademySessionPage(
         }
         // 說明面板開著時，其他按鈕不動作（畫面上也有遮罩）
         if (helpOpen) return;
+        // 選課畫面的兩顆開關（只記在記憶體）：精簡版、快轉
+        if (action === 'toggle:fast' || action === 'toggle:brief') {
+            const key = action === 'toggle:fast' ? 'fast' : 'brief';
+            academyLessonPrefs[key] = !academyLessonPrefs[key];
+            page.render();
+            return;
+        }
         // 上課演出播放中：只有返回有反應（演出自己有跳過鈕）
         if (flow.lessonActive && action !== 'leave') return;
         if (action === 'menu') { menuOpen = !menuOpen; page.render(); return; }

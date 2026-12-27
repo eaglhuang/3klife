@@ -947,10 +947,11 @@ function applyInjuryAndSummerCamp(state: Readonly<AcademyStateSnapshot>, target:
 }
 
 /** 課程卡預覽：成功時實際加到的點數與失敗率（不改快照、不消耗引擎亂數） */
-export function previewAcademyTrain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, courseBonusPct: number): { gain: number; failRate: number } {
+export function previewAcademyTrain(state: Readonly<AcademyStateSnapshot>, target: AcademyStatKey, courseBonusPct: number): { gain: number; failRate: number; energyCost: number } {
     const bonusPct = trainBonusPct(state, NEUTRAL_PCT, courseBonusPct);
     const gain = addAcademyStatCapped({ ...state.stats }, target, trainSuccessGain(state, target, bonusPct));
-    return { gain, failRate: trainFailRate(state) };
+    // 精力消耗是擲骰區間，預覽取上限（最壞情況，不會比實際多扣）
+    return { gain, failRate: trainFailRate(state), energyCost: ACADEMY_GROWTH_RULES.energy.trainCost.max };
 }
 
 /** 同格彩圈教官中有人第一次亮（記入 rainbowResonanceDoneIds），回傳 true */

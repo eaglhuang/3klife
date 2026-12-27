@@ -84,6 +84,9 @@ export interface MobileCourseMentor {
     noHead?: boolean;
 }
 
+/** 選課畫面兩顆開關（只記在記憶體，不進存檔）：快轉＝上課演出 2 倍速；精簡版＝只播結算飄字 */
+export const academyLessonPrefs = { fast: false, brief: false };
+
 /** 一堂課的預估 */
 export interface MobileCourse {
     stat: AcademyStatKey;
@@ -92,6 +95,8 @@ export interface MobileCourse {
     /** 成功時預估增加（已含陪練加成與上限） */
     gain: number;
     failPct: number;
+    /** 訓練精力消耗的預覽（取區間上限）；引擎沒給就不畫第二行 */
+    energyCost?: number;
     bonusPct: number;
     /** 本課有蓄勢爆發 */
     burst: boolean;

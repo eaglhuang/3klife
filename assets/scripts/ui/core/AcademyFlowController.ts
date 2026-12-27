@@ -360,6 +360,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     supportFormationPage?(host: H, data: FormationPageData, press: (buttonId: string) => void): void;
     /** 直式手機版入學畫面：每次入學畫面更新時帶資料來源（切語言時重取）與按鈕分派（action＝按鈕 id） */
     enrollPage?(host: H, data: () => AcademyEnrollPageData, press: (buttonId: string) => void): void;
+    /** 離開入學畫面（回大廳、進上課）時呼叫：直式手機版入學頁歸還頭像與圖；再進入學頁會重新顯示 */
+    enrollPageHide?(): void;
     /** 編組畫面的輸入（自有支援卡、可借好友、借用帳本與規則）；回 null 代表這位子嗣不走編組 */
     supportFormationInput?(childId: string, own: readonly AcademySupportOwnCandidate[]): AcademySupportFormationInput | null;
     /** 編組確定後呼叫（含借用格），入學之前；宿主在這裡登記借用 */
@@ -699,6 +701,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._summerSelectOpen = false;
         this._shop = null;
         if (this._enrollHost) this._enrollHost.node.active = false;
+        this._deps.enrollPageHide?.();
         if (this._interruptHost) this._interruptHost.node.active = false;
         this._reviewOpen = false;
         this._pendingReviewTurn = null;
@@ -1201,6 +1204,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._busy = false;
         }
         if (this._enrollHost) this._enrollHost.node.active = false;
+        this._deps.enrollPageHide?.();
         this._sessionOpen = true;
         // 升學堂發生在別的畫面（學堂設施）；回到修業畫面時發現等級變高才說台詞
         const level = record.committed.facilityLevel ?? 0;

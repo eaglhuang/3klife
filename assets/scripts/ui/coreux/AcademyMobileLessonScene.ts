@@ -214,16 +214,21 @@ const BURST_UI: BurstUi = {
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/** 上課演出的開關：fast＝2 倍速；brief＝精簡版（不播爆發與上課場景，只播結算飄字與結算列） */
+export interface LessonPrefs { fast?: boolean; brief?: boolean }
+
 /** 上課演出：有爆發就先播爆發（跳過＝整段略過），再接上課場景；onDone 只呼叫一次，dispose 後不回呼 */
-export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void): LessonSceneHandle {
-    const plan = burstPlanOf(input);
-    if (!plan) return openLessonStage(parent, input, onDone, 1);
+export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void, prefs: LessonPrefs = {}): LessonSceneHandle {
+    const speed = prefs.fast ? 2 : 1;
+    const brief = !!prefs.brief;
+    const plan = brief ? null : burstPlanOf(input);
+    if (!plan) return openLessonStage(parent, input, onDone, speed, brief);
     let lesson: LessonSceneHandle | null = null;
     let closed = false;
     const burst = openAcademyBurst(parent, input, plan, BURST_UI, (end) => {
         if (closed) return;
-        if (end.skipped) { closed = true; onDone(); } else lesson = openLessonStage(parent, input, onDone, end.speed);
-    });
+        if (end.skipped) { closed = true; onDone(); } else lesson = openLessonStage(parent, input, onDone, end.speed, false);
+    }, speed);
     return {
         skip(): void {
             if (closed) return;
@@ -237,7 +242,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     };
 }
 
-function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => void, speed: number): LessonSceneHandle {
+function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => void, speed: number, brief: boolean): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : DEFAULT_W;
     const H = parentUi && parentUi.height > 0 ? parentUi.height : DEFAULT_H;
@@ -779,6 +784,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         if (!root.isValid) { cleanup(); onDone(); return; }
         tween(rootOp).to(0.2, { opacity: 0 }).call(() => { cleanup(); onDone(); }).start();
     }
+    // 精簡版：不畫背景、角色、課名卡與泡泡，只留飄字與結算列（點任意處繼續）
+    if (brief) { bg.active = false; stage.active = false; titleNode.active = false; bubbles.active = false; }
     render();
 
     return {
