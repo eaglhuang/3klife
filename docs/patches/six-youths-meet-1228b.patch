@@ -1,0 +1,245 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 563fa64a6..9eb3cd28a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6940,3 +6940,4 @@ export class GameSession implements AcademyRecordPort {
+     public get firstMeetGeneralIds(): readonly string[] {
+-        return [...this._firstMeetGeneralIds];
++        // 第一年的六少年改由大街相遇對話（FirstYearMeet）講同一句初見台詞，一般初見提示跳過他們
++        return this.isCivilianYear() ? [...this._firstMeetGeneralIds, ...firstYearFlowConfig().youthIds] : [...this._firstMeetGeneralIds];
+     }
+diff --git a/assets/scripts/core/systems/FirstYearMeet.ts b/assets/scripts/core/systems/FirstYearMeet.ts
+new file mode 100644
+index 000000000..4cb210ca5
+--- /dev/null
++++ b/assets/scripts/core/systems/FirstYearMeet.ts
+@@ -0,0 +1,44 @@
++/**
++ * FirstYearMeet — 第一年春天在大街上認識六少年（純邏輯，不依賴 cc）。
++ *
++ * - 只給新流程存檔的第一年：每次進大街取下一位還沒認識的少年，交情 +10，每人一次。
++ * - 春天（第 1 季）要推進前還有人沒認識，一次補完，六人一定都遇得到。
++ * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
++ */
++import { firstYearFlowConfig } from './FirstYearFlow';
++
++export const STREET_MEET_PREFIX = 'street:';
++export const STREET_MEET_FRIENDSHIP = 10;
++
++export interface YouthMeetSession {
++    isCivilianYear(): boolean;
++    readonly gameTime: { currentSeason: number };
++    readonly roster: ReadonlyArray<{ id: string; name?: string }>;
++    readonly firstMeetGeneralIds: readonly string[];
++    markGeneralFirstMet(generalId: string): Promise<boolean>;
++}
++
++/** 還沒在街上認識、而且在名冊裡的少年（照入冊順序）；不是新流程第一年回空陣列 */
++export function pendingStreetYouths(session: YouthMeetSession): string[] {
++    if (!session.isCivilianYear()) return [];
++    const met = session.firstMeetGeneralIds;
++    const owned = session.roster.map((g) => g.id);
++    return firstYearFlowConfig().youthIds.filter((id) => owned.indexOf(id) >= 0 && met.indexOf(STREET_MEET_PREFIX + id) < 0);
++}
++
++/** 春天結束前（即將推進第 1 季）要補完的人 */
++export function youthsDueBeforeSummer(session: YouthMeetSession): string[] {
++    return session.gameTime.currentSeason === 1 ? pendingStreetYouths(session) : [];
++}
++
++/** 記下認識並加交情；同一人第二次呼叫不再加。交情要先加，接著的存檔才帶得到 */
++export async function claimYouthMeet(
++    session: YouthMeetSession, addFriendship: (generalId: string, delta: number) => void, generalId: string,
++): Promise<boolean> {
++    if (pendingStreetYouths(session).indexOf(generalId) < 0) return false;
++    addFriendship(generalId, STREET_MEET_FRIENDSHIP);
++    // 一般初見也記下：第二年起不會再對他講一次初見台詞
++    await session.markGeneralFirstMet(generalId);
++    await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    return true;
++}
+diff --git a/assets/scripts/ui/coreux/FirstYearMeetPage.ts b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+new file mode 100644
+index 000000000..478eab975
+--- /dev/null
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -0,0 +1,60 @@
++/**
++ * FirstYearMeetPage — 六少年相遇對話（沿用店內劇情版面：背景、半身大頭、名牌、一顆回話鈕）。
++ * 沒有大街全身圖的人也出得來（大頭用半身像或立繪）。
++ */
++import { Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
++import { FriendshipService } from '../../core/services/FriendshipService';
++import { STREET_MEET_FRIENDSHIP, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../../core/systems/FirstYearMeet';
++import { figureStoryScreen } from './FigureStoryLayout';
++import { UxPage } from './UxPage';
++
++const PAGE_NAME = 'FirstYearMeet';
++
++function tr(key: string, fallback: string, ...args: Array<string | number>): string {
++    const text = services().i18n.t(key, ...args);
++    return text && text !== key ? text : fallback;
++}
++
++/** 放一位的相遇對話；玩家按掉才 resolve */
++async function playMeet(parent: Node, generalId: string, title: string): Promise<void> {
++    const s = services();
++    const pick = await loadRecruitLine(s.dialogue.recruitLineSource(() => s.i18n.currentLocale), generalId, 'first_meet_protagonist');
++    if (!parent.isValid || parent.getChildByName(PAGE_NAME)) return;
++    const claimed = await claimYouthMeet(s.session, (id, delta) => { FriendshipService.getInstance().add(id, delta, 'first-year-street'); }, generalId);
++    if (!claimed || !parent.isValid) return;
++    const name = s.session.roster.find((g) => g.id === generalId)?.name ?? generalId;
++    await new Promise<void>((resolve) => {
++        const page = new UxPage(parent, PAGE_NAME, ({ width, height, insets, portrait }) => figureStoryScreen(width, height, {
++            bg: portrait ? 'life/scenes/mkt_street_p' : 'life/scenes/mkt_street',
++            shopName: title,
++            people: [{ id: generalId, headId: generalId, name }],
++            speakerId: generalId,
++            line: pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
++            actions: [tr('story.first_year_meet.ok', '很高興認識你')],
++            leaveLabel: tr('life.shop_roster.leave', '離開'),
++            note: tr('story.first_year_meet.note', '交情 +10', STREET_MEET_FRIENDSHIP),
++        }, insets), (action) => {
++            if (action.startsWith('who:')) return;
++            page.hide();
++            page.node.destroy();
++            resolve();
++        });
++        page.show();
++        page.render();
++    });
++}
++
++/** 進大街時：有下一位還沒認識的少年就跳相遇對話（一次一位） */
++export async function playStreetYouthMeet(street: Node): Promise<void> {
++    const next = pendingStreetYouths(services().session)[0];
++    if (next) await playMeet(street, next, tr('story.first_year_meet.title', '大街相遇'));
++}
++
++/** 推進春季前：還沒認識的少年一位接一位補完 */
++export async function playYouthMeetsBeforeSummer(parent: Node): Promise<void> {
++    for (const id of youthsDueBeforeSummer(services().session)) {
++        await playMeet(parent, id, tr('story.first_year_meet.spring_title', '春末相遇'));
++    }
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index 27de0bd7f..3bb51b3ec 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -29,2 +29,3 @@ import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
+ import { LifeProtoScene } from './LifeProtoScene';
++import { playStreetYouthMeet } from '../../coreux/FirstYearMeetPage';
+ import { openBondCeremonyQaOnce } from './BondCeremonyView';
+@@ -417,2 +418,3 @@ export class LifeStreetEntryButton extends Component {
+             );
++            void playStreetYouthMeet(layer);
+         } catch (err) {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index daebab037..443b47080 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -348,2 +348,3 @@ import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
+ import { seeGeneralFirstMet } from '../../core/dialogue/FirstMeetLobby';
++import { playYouthMeetsBeforeSummer } from '../coreux/FirstYearMeetPage';
+ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineService';
+@@ -9067,2 +9068,3 @@ export class LobbyScene extends Component {
+         try {
++            await playYouthMeetsBeforeSummer(this.node);
+             const session = services().session;
+@@ -9597,2 +9599,4 @@ export class LobbyScene extends Component {
+         try {
++            // 第一年春天要結束了：還沒在大街認識的少年先補完
++            await playYouthMeetsBeforeSummer(this.node);
+             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
+diff --git a/i18n-requests/six-youths-meet-1228b.json b/i18n-requests/six-youths-meet-1228b.json
+new file mode 100644
+index 000000000..bbae02544
+--- /dev/null
++++ b/i18n-requests/six-youths-meet-1228b.json
+@@ -0,0 +1,10 @@
++{
++  "task": "six-youths-meet-1228b",
++  "requests": [
++    { "key": "story.first_year_meet.title", "zhTW": "大街相遇", "screen": "street", "maxWidth": 8, "note": "六少年相遇對話標題" },
++    { "key": "story.first_year_meet.spring_title", "zhTW": "春末相遇", "screen": "lobby", "maxWidth": 8, "note": "春天推進前補認識的標題" },
++    { "key": "story.first_year_meet.ok", "zhTW": "很高興認識你", "screen": "street", "maxWidth": 10, "note": "相遇對話回話鈕" },
++    { "key": "story.first_year_meet.note", "zhTW": "交情 +{0}", "screen": "street", "maxWidth": 8, "note": "名牌旁小字" },
++    { "key": "story.first_year_meet.fallback", "zhTW": "初次見面，請多指教。", "screen": "street", "maxWidth": 16, "note": "取不到初見台詞時" }
++  ]
++}
+diff --git a/tests/FirstYearMeet.test.ts b/tests/FirstYearMeet.test.ts
+new file mode 100644
+index 000000000..c030d51c5
+--- /dev/null
++++ b/tests/FirstYearMeet.test.ts
+@@ -0,0 +1,68 @@
++import { TestSuite, assert } from './TestRunner';
++import { STREET_MEET_PREFIX, YouthMeetSession, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../assets/scripts/core/systems/FirstYearMeet';
++import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
++
++function fake(civilian = true, season = 1) {
++    const met: string[] = [];
++    const added: Array<[string, number]> = [];
++    const session: YouthMeetSession = {
++        isCivilianYear: () => civilian,
++        gameTime: { currentSeason: season },
++        roster: firstYearFlowConfig().youthIds.map((id) => ({ id })),
++        get firstMeetGeneralIds() { return met; },
++        markGeneralFirstMet: async (id: string) => { if (met.indexOf(id) >= 0) return false; met.push(id); return true; },
++    };
++    const add = (id: string, delta: number): void => { added.push([id, delta]); };
++    return { session, met, added, add };
++}
++
++export function createFirstYearMeetSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearMeet');
++    const youths = firstYearFlowConfig().youthIds;
++
++    suite.test('每次一位、照順序、交情 +10、每人一次，記 street:<id>', async () => {
++        const f = fake();
++        for (let i = 0; i < youths.length; i++) {
++            const next = pendingStreetYouths(f.session)[0];
++            assert.equals(next, youths[i]);
++            assert.isTrue(await claimYouthMeet(f.session, f.add, next));
++            assert.isTrue(!(await claimYouthMeet(f.session, f.add, next)));
++        }
++        assert.equals(pendingStreetYouths(f.session).length, 0);
++        assert.equals(f.added.length, 6);
++        assert.isTrue(f.added.every(([, d]) => d === 10));
++        assert.isTrue(youths.every((id) => f.met.indexOf(id) >= 0 && f.met.indexOf(STREET_MEET_PREFIX + id) >= 0));
++    });
++
++    suite.test('只記過一般初見不算街上認識', () => {
++        const f = fake();
++        f.met.push(youths[0]);
++        assert.equals(pendingStreetYouths(f.session)[0], youths[0]);
++    });
++
++    suite.test('非新流程第一年沒有相遇；春季推進前補完，其他季不補', async () => {
++        assert.equals(pendingStreetYouths(fake(false).session).length, 0);
++        const spring = fake();
++        await claimYouthMeet(spring.session, spring.add, youths[0]);
++        assert.equals(youthsDueBeforeSummer(spring.session).length, 5);
++        assert.equals(youthsDueBeforeSummer(fake(true, 2).session).length, 0);
++        assert.equals(pendingStreetYouths(fake(true, 2).session).length, 6);
++    });
++
++    suite.test('接線：進大街放一位、推進季度前補完、一般初見第一年跳過六少年', () => {
++        assert.isTrue(read('scripts/ui/life/cocos/LifeStreetEntry.ts').includes('void playStreetYouthMeet(layer);'));
++        const lobby = read('scripts/ui/scenes/LobbyScene.ts');
++        const at = lobby.indexOf('await playYouthMeetsBeforeSummer(this.node);');
++        assert.isTrue(at > 0 && at < lobby.indexOf('await this._advanceSeasonWithSalaries();', at));
++        const fast = lobby.indexOf('this._fastForwarding = true;');
++        const meet = lobby.indexOf('await playYouthMeetsBeforeSummer(this.node);', fast);
++        assert.isTrue(fast > 0 && meet > fast && meet < lobby.indexOf('await this._advanceSeasonWithSalaries();', fast));
++        assert.isTrue(read('scripts/core/managers/GameSession.ts').includes('[...this._firstMeetGeneralIds, ...firstYearFlowConfig().youthIds]'));
++    });
++
++    return suite;
++}
