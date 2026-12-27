@@ -10,11 +10,17 @@
  * Unity 對照：像 ViewModel 把 PlayerRank 算成 UI 要的字串與 fillAmount，
  * View 只負責顯示。
  */
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import type { OfficerState } from './OfficerState';
 import { OFFICER_TIER_MAX, OFFICER_TIER_EXP_THRESHOLDS } from './OfficerState';
 
 /** 顯示用階位名稱（F-2）；資料檔未載入時的備援，與 officer-tiers.json 的 title 一致 */
 export const OFFICER_TIER_TITLES: readonly string[] = ['鄉里義士', '縣府佐官', '郡守', '州牧', '霸府重臣'];
+
+/** 階位名稱走鍵 ui.officer.tier_N.title；zhName 是資料檔（或備援）的繁中名 */
+export function officerRankName(tier: number, zhName: string, tr: ZhTr): string {
+    return tr(`ui.officer.tier_${tier}.title`, zhName);
+}
 
 export interface OfficerDisplayRow {
     tier: number;
@@ -33,15 +39,17 @@ export interface OfficerDisplay {
 }
 
 /** 組大廳官職區塊的顯示資料；rows 為資料檔列，未載入時用備援名稱。 */
-export function officerDisplayOf(state: OfficerState, rows: readonly OfficerDisplayRow[] | null = null): OfficerDisplay {
+export function officerDisplayOf(state: OfficerState, rows: readonly OfficerDisplayRow[] | null = null, tr: ZhTr = zhOnly): OfficerDisplay {
     const tier = state.currentTier;
-    const rankName = rows?.find((row) => row.tier === tier)?.title ?? OFFICER_TIER_TITLES[tier - 1] ?? '';
+    const zhName = rows?.find((row) => row.tier === tier)?.title ?? OFFICER_TIER_TITLES[tier - 1] ?? '';
+    const rankName = zhName ? officerRankName(tier, zhName, tr) : '';
+    const sectionTitle = tr('ui.general.ux.id_title', '官職');
     const exp = state.officerExp;
     if (tier >= OFFICER_TIER_MAX) {
-        return { sectionTitle: '官職', rankName, expLabel: `官職經驗：${exp}/MAX`, progress: 1 };
+        return { sectionTitle, rankName, expLabel: tr('ui.officer.exp_line', '官職經驗：{0}/{1}', String(exp), 'MAX'), progress: 1 };
     }
     const floor = OFFICER_TIER_EXP_THRESHOLDS[tier] ?? 0;
     const next = OFFICER_TIER_EXP_THRESHOLDS[tier + 1];
     const progress = Math.min(1, Math.max(0, (exp - floor) / (next - floor)));
-    return { sectionTitle: '官職', rankName, expLabel: `官職經驗：${exp}/${next}`, progress };
+    return { sectionTitle, rankName, expLabel: tr('ui.officer.exp_line', '官職經驗：{0}/{1}', String(exp), String(next)), progress };
 }

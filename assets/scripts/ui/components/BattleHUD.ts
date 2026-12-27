@@ -73,6 +73,7 @@ export class BattleHUD extends UIPreviewBuilder {
 
     async onLoad(): Promise<void> {
         await this._initialize();
+        if (!this.isValid) return;
 
         // 確保 ServiceLoader 已初始化
         services().initialize(this.node);
@@ -98,6 +99,7 @@ export class BattleHUD extends UIPreviewBuilder {
             }
             UCUFLogger.info(LogCategory.UI, '[BattleHUD] _initialize: 開始 buildScreen');
             await this.buildScreen(fullScreen.layout, fullScreen.skin, i18n);
+            if (!this.isValid) return;
             UCUFLogger.info(LogCategory.UI, '[BattleHUD] _initialize: buildScreen 完成');
             this._initialized = true;
             this._replayPendingRefresh();
@@ -105,6 +107,7 @@ export class BattleHUD extends UIPreviewBuilder {
         } catch (e) {
             UCUFLogger.error(LogCategory.UI, '[BattleHUD] _initialize: 規格載入或建構失敗，退回白模', e);
             UCUFLogger.error(LogCategory.UI, '[BattleHUD] _initialize: 錯誤堆疊 →', (e as Error)?.stack ?? e);
+            if (!this.isValid) return;
             this._initialized = true;
             this._flushReadyWaiters(false);
         }

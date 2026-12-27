@@ -394,7 +394,7 @@ export class BattleHUDComposite extends CompositePanel {
     public async playTacticFlash(view: TacticFlashView, timing: TacticFlashTiming): Promise<void> {
         const generalId = this._battleArt.getGeneralId(view.side);
         const portrait = generalId ? await this._battleArt.loadTacticFlash(generalId) : null;
-        if (!this.node.isValid) return;
+        if (!this.node?.isValid) return;
         const host = this.node.parent?.isValid ? this.node.parent : this.node;
         host.getChildByName(TACTIC_FLASH_NODE)?.destroy();
         await playTacticFlash(host, portrait, view, timing);
