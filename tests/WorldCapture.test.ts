@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
-import { backfillWorldCities, captureForPlayer, captureTargetCity, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
+import { backfillWorldCities, captureForPlayer, captureTargetCity, markFallenByCities, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
 import { lordBucketKey, lordSheetSeed } from '../assets/scripts/shared/lords/LordStamp';
 
 export function createWorldCaptureSuite(): TestSuite {
@@ -24,6 +24,18 @@ export function createWorldCaptureSuite(): TestSuite {
             assert.isTrue(!!war && war.attackerId === 'player' && war.defenderId === 'wei');
         }
         assert.isTrue(captureForPlayer(world, saved, 'sili', 99, 'wei').cityId === undefined);
+    });
+
+    suite.test('最後一座城被玩家打下：勢力表判滅亡；還有城的不動', () => {
+        const world = createRivalWorld();
+        let saved = {} as ReturnType<typeof captureForPlayer>['saved'];
+        const total = Object.values(backfillWorldCities('sili', world.nations)).filter((c) => c.ownerId === 'wei').length;
+        for (let i = 1; i < total; i++) saved = captureForPlayer(world, saved, 'sili', i, 'wei').saved;
+        assert.isTrue(markFallenByCities(world, saved) === world);
+        saved = captureForPlayer(world, saved, 'sili', total, 'wei').saved;
+        assert.isTrue(markFallenByCities(world, { worldWars: saved.worldWars }) === world);
+        const wei = markFallenByCities(world, saved).nations.find((n) => n.id === 'wei')!;
+        assert.isTrue(wei.fallen === true && wei.territories === 0 && wei.troops === 0);
     });
 
     suite.test('挑城：相鄰玩家的優先', () => {
