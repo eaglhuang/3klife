@@ -1,0 +1,212 @@
+/* eslint-disable */
+/**
+ * 十年回歸量測（兩版共用同一支；差異僅在 repo 根目錄，由 __dirname 自動定位）。
+ *
+ * 底層是 tests/TenYearPlayDriver.ts（遊戲真流程的十年自動玩）。本檔在子行程裡先建好 services 單例，
+ * 再設定出身（setPlayerOriginId）與固定的家族識別（諸侯決策種子來自 clanUuid，故固定 _npcPlayerId 與 _seeded），
+ * 然後呼叫 driver 的 playTenYears()。驅動本身不改。
+ *
+ * 用法（在 repo 根目錄）：
+ *   node -r ts-node/register/transpile-only -r tests/register-cc-test-stub.js -r tests/register-tsconfig-test-paths.js \
+ *        tools_node/cloud-sim/ten-year-regression.ts run --out <結果.json>
+ *   node -r ts-node/register/transpile-only ... tools_node/cloud-sim/ten-year-regression.ts summarize <A.json> <B.json>
+ *
+ * run：4 出身 × 10 種子 × 10 年；每組一個子行程（RG_CHILD=1），同時最多 2 個。
+ * 固定項：TEN_FY=1（firstYearRework 開，同 TenYearPlay.test.ts 預設）、TEN_SEED=1..10、家族識別 npcPlayerIdFromSeed(424200+seed)。
+ * worldTableOn 不強制：沿用各版資料檔預設（fe7aeec738 與套補丁後的 v66 皆為 true），結果檔會記下實際值；RG_WORLD=on|off 只供對照實驗。
+ */
+import { spawn } from 'child_process';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs';
+import { join, resolve, dirname } from 'path';
+
+const ROOT = resolve(__dirname, '..', '..');
+const ORIGINS = ['gentry', 'merchant', 'soldier', 'monk'];
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const YEARS = 10;
+const CONCURRENCY = 2;
+const FIXED_CLAN_BASE = 424200;
+
+// ───────────────────────── 子行程：跑一組 ─────────────────────────
+async function runChild(): Promise<void> {
+    const origin = String(process.env.RG_ORIGIN);
+    const seed = Number(process.env.RG_SEED);
+    const outFile = String(process.env.RG_OUT_FILE);
+    const clanSeed = FIXED_CLAN_BASE + seed;
+    const write = (o: any) => { writeFileSync(outFile, JSON.stringify(o)); };
+
+    // 先載入 driver（它會在模組載入時把 Math.random 換成 TEN_SEED 的亂數、Date 換成固定時鐘）
+    const driver = require('../../tests/TenYearPlayDriver');
+    // RG_WORLD=on|off：對照實驗才用（in-process 改表，不改檔）；預設 default = 沿用各版資料檔
+    const WORLD = process.env.RG_WORLD || 'default';
+    if (WORLD !== 'default') require('../../assets/resources/data/world-city-start-owner.v1.json').worldTableOn = WORLD === 'on';
+    const { services } = require('../../assets/scripts/core/managers/ServiceLoader');
+    const { npcPlayerIdFromSeed, createNpcMemory } = require('../../assets/scripts/core/systems/NpcMemoryReadModel');
+    const { SeededRandom } = require('../../assets/scripts/core/systems/SeededRandom');
+    const CityStart = require('../../assets/scripts/core/world/CityStartOwners');
+
+    const sess: any = services().session;
+    sess.setPlayerOriginId(origin);
+    sess._npcPlayerId = npcPlayerIdFromSeed(clanSeed);
+    sess._npcMemory = createNpcMemory(sess._npcPlayerId);
+    sess._seeded = new SeededRandom(clanSeed);
+    // driver 的戰鬥亂數種子是固定計數（1000 起），不隨 TEN_SEED 變；這裡把每個亂數來源與本組種子的第二串亂數相加取小數部分，
+    // 讓 10 個種子的戰鬥結果確實不同，且同一種子兩版逐次抽到的值相同（只依呼叫次序，不依版本）。
+    let mixState = (clanSeed * 2654435761) >>> 0;
+    const mix = (): number => {
+        mixState = (mixState + 0x6d2b79f5) >>> 0;
+        let t = Math.imul(mixState ^ (mixState >>> 15), 1 | mixState);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const origSetRandom = sess.setRandomSource.bind(sess);
+    sess.setRandomSource = (g: () => number) => origSetRandom(() => (g() + mix()) % 1);
+
+    let r: any;
+    try {
+        r = await driver.playTenYears();
+    } catch (e: any) {
+        write({ origin, seed, crashed: String(e?.stack ?? e).slice(0, 800) });
+        process.exit(0);
+    }
+    let cities: number | null = null;
+    try { cities = CityStart.playerCityIds(sess.playerHallMapSeat).length; } catch { cities = null; }
+    const worldTableOn = CityStart.worldTableOn();
+    write({ origin, seed, clanSeed, forcedWorld: WORLD, worldTableOn, cities, result: r });
+    process.exit(0);
+}
+
+// ───────────────────────── 主行程：排程 ─────────────────────────
+function childArgs(): string[] {
+    return [
+        '-r', 'ts-node/register/transpile-only',
+        '-r', join(ROOT, 'tests', 'register-cc-test-stub.js'),
+        '-r', join(ROOT, 'tests', 'register-tsconfig-test-paths.js'),
+        __filename,
+    ];
+}
+
+function runOne(origin: string, seed: number, outFile: string): Promise<void> {
+    return new Promise((res) => {
+        const p = spawn(process.execPath, childArgs(), {
+            cwd: ROOT,
+            env: {
+                ...process.env,
+                TS_NODE_PROJECT: join(ROOT, 'tsconfig.test.json'),
+                RG_CHILD: '1', RG_ORIGIN: origin, RG_SEED: String(seed), RG_OUT_FILE: outFile,
+                TEN_FY: '1', TEN_YEARS: String(YEARS), TEN_SEED: String(seed), TEN_LOG: '', TEN_OUT: '',
+            },
+            stdio: ['ignore', 'ignore', 'pipe'],
+        });
+        let err = '';
+        p.stderr.on('data', (d) => { if (err.length < 4000) err += String(d); });
+        const killer = setTimeout(() => p.kill('SIGKILL'), 1800000);
+        p.on('close', (code) => {
+            clearTimeout(killer);
+            if (!existsSync(outFile)) writeFileSync(outFile, JSON.stringify({ origin, seed, crashed: `子行程無結果 code=${code} ${err.slice(-600)}` }));
+            res();
+        });
+    });
+}
+
+async function runAll(outPath: string): Promise<void> {
+    const dir = join(dirname(outPath), '.ten-regression-parts');
+    mkdirSync(dir, { recursive: true });
+    const jobs: [string, number][] = [];
+    for (const o of ORIGINS) for (const s of SEEDS) jobs.push([o, s]);
+    const parts: any[] = [];
+    let next = 0;
+    const worker = async () => {
+        while (next < jobs.length) {
+            const [o, s] = jobs[next++];
+            const f = join(dir, `${o}-${s}.json`);
+            if (existsSync(f)) rmSync(f);
+            const t0 = Date.now();
+            await runOne(o, s, f);
+            const j = JSON.parse(readFileSync(f, 'utf8'));
+            parts.push(j);
+            process.stderr.write(`[${parts.length}/${jobs.length}] ${o} seed${s} ${((Date.now() - t0) / 1000).toFixed(0)}s ${j.crashed ? 'CRASH' : 'ok'}\n`);
+        }
+    };
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    parts.sort((a, b) => ORIGINS.indexOf(a.origin) - ORIGINS.indexOf(b.origin) || a.seed - b.seed);
+    writeFileSync(outPath, JSON.stringify({ meta: { origins: ORIGINS, seeds: SEEDS, years: YEARS, root: ROOT }, runs: parts.map(metricsOf), raw: parts }));
+    process.stderr.write(`寫入 ${outPath}\n`);
+}
+
+// ───────────────────────── 指標 ─────────────────────────
+// 定義（每組一年 10 年、每季一筆 seasons）：
+//  銀末值：第 10 年最後一季結束時的銀。
+//  銀淨收入：Σ 每季（季末銀 − 季初銀），即十年總變化（含支出）。
+//  糧淨收入：Σ 每季（季末糧 − 季初糧）。
+//  兵力末值：最後一季結束時的 cityTroops。
+//  城數末值：結束時 playerCityIds（依 playerHallMapSeat）的數量；worldTableOn 關時為表內數量，見 worldTableOn 欄。
+//  被圍次數：出現年終守城（戰役 id 含 defense）的次數。
+//  破產次數：季末銀 < 0 的季數。
+//  負糧次數：季末糧 < 0 的季數。
+//  卡死次數：驅動回報 stuck（換季沒前進、單季 90 秒無回應、例外）為 1，否則 0；子行程崩潰也計 1。
+//  名次：未量（驅動沒跑年終典禮，AnnualRankingManager.evaluateYearEnd 需 RankingContext，本量測未接）。
+function metricsOf(part: any): any {
+    if (part.crashed) return { origin: part.origin, seed: part.seed, crashed: true, stuck: 1 };
+    const r = part.result;
+    const seasons: any[] = r.seasons ?? [];
+    let silverNet = 0, foodNet = 0, sieges = 0, bankrupt = 0, negFood = 0;
+    for (const s of seasons) {
+        if (!s.start || !s.end) continue;
+        silverNet += s.end.silver - s.start.silver;
+        foodNet += s.end.food - s.start.food;
+        if (s.end.silver < 0) bankrupt++;
+        if (s.end.food < 0) negFood++;
+        sieges += (s.battles ?? []).filter((b: any) => /defense/.test(b.id)).length;
+    }
+    const last = seasons[seasons.length - 1];
+    return {
+        origin: part.origin, seed: part.seed, worldTableOn: part.worldTableOn, reachedYear: r.reached?.currentYear,
+        silverEnd: last?.end?.silver ?? null, silverNet, foodNet,
+        troopsEnd: last?.end?.troops ?? null, citiesEnd: part.cities,
+        rank: null, sieges, bankrupt, negFood,
+        stuck: r.stuck ? 1 : 0, stuckWhy: r.stuck ?? null, errors: (r.errors ?? []).length,
+    };
+}
+
+const AVG_KEYS = ['silverEnd', 'silverNet', 'foodNet', 'troopsEnd', 'citiesEnd', 'sieges', 'bankrupt', 'negFood', 'stuck'];
+function avg(xs: number[]): number { const v = xs.filter((x) => typeof x === 'number' && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }
+
+function summarize(runs: any[]): any {
+    const out: any = {};
+    const groups: Record<string, any[]> = {};
+    for (const r of runs) (groups[r.origin] ??= []).push(r);
+    for (const o of Object.keys(groups)) out[o] = Object.fromEntries(AVG_KEYS.map((k) => [k, avg(groups[o].map((r) => r[k]))]));
+    out.ALL = Object.fromEntries(AVG_KEYS.map((k) => [k, avg(runs.map((r) => r[k]))]));
+    return out;
+}
+
+function summarizeFiles(a: string, b: string): void {
+    const A = JSON.parse(readFileSync(a, 'utf8'));
+    const B = JSON.parse(readFileSync(b, 'utf8'));
+    const sa = summarize(A.runs), sb = summarize(B.runs);
+    const rows: string[] = [];
+    rows.push('出身\t指標\tA\tB\tΔ%');
+    for (const o of [...ORIGINS, 'ALL']) for (const k of AVG_KEYS) {
+        const x = sa[o][k], y = sb[o][k];
+        const d = x ? ((y - x) / Math.abs(x)) * 100 : NaN;
+        rows.push(`${o}\t${k}\t${x.toFixed(1)}\t${y.toFixed(1)}\t${isFinite(d) ? d.toFixed(1) : 'n/a'}`);
+    }
+    process.stdout.write(rows.join('\n') + '\n');
+}
+
+// ───────────────────────── 入口 ─────────────────────────
+if (process.env.RG_CHILD === '1') {
+    runChild();
+} else {
+    const [cmd, ...rest] = process.argv.slice(2);
+    if (cmd === 'run') {
+        const i = rest.indexOf('--out');
+        if (i < 0 || !rest[i + 1]) { process.stderr.write('用法：run --out <結果.json>\n'); process.exit(2); }
+        runAll(resolve(rest[i + 1])).then(() => process.exit(0));
+    } else if (cmd === 'summarize') {
+        summarizeFiles(resolve(rest[0]), resolve(rest[1]));
+    } else {
+        process.stderr.write('用法：run --out <結果.json> | summarize <A.json> <B.json>\n');
+        process.exit(2);
+    }
+}
