@@ -60,7 +60,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
     suite.test('隨包設定預設關；?firstYear=1 只有預覽模式開得了', () => {
         // 直接讀出貨檔：測試啟動處把 import 到的開關固定成關，守門要看檔案原文。打開開關時這裡一起改
         const shipped = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/first-year-flow.json'), 'utf8')) as { firstYearRework: boolean };
-        assert.equals(false, shipped.firstYearRework);
+        assert.equals(true, shipped.firstYearRework);
         assert.isFalse(isFirstYearReworkOn());
         assert.isTrue(resolveFirstYearPreview(true, '?a=1&firstYear=1'));
         assert.isFalse(resolveFirstYearPreview(true, '?firstYear=0'));

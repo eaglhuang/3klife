@@ -1,5 +1,5 @@
 {
-  "firstYearRework": false,
+  "firstYearRework": true,
   "youthIds": ["zhao-yun", "huang-yue-ying", "guo-jia", "cai-yan", "lu-su", "sun-shang-xiang"],
   "leadId": "zhao-yun",
   "martialLeadIds": ["zhao-yun", "sun-shang-xiang"],
