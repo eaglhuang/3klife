@@ -1,0 +1,47 @@
+diff --git a/tests/SceneEnableSmoke.test.ts b/tests/SceneEnableSmoke.test.ts
+index 4453ab0ba..c4537d7cc 100644
+--- a/tests/SceneEnableSmoke.test.ts
++++ b/tests/SceneEnableSmoke.test.ts
+@@ -4,3 +4,3 @@
+  * 大廳 start 走完、面板掛載不可失敗。守不到：戰場 start 停在 ensureHUD（HUD 元件要場景檔）。
+- * 學府與其他沒跑到的檔，沒 import 的名字由 MissingNameGuard 守。
++ * 學府：從大廳入口開到入學畫面（三位可入學的假少年）；學期中各畫面沒走到，沒 import 的名字由 MissingNameGuard 守。
+  */
+@@ -27,3 +27,3 @@ export function createSceneEnableSmokeSuite(): TestSuite {
+         assert.equals('', bad.join('\n').slice(0, 600), '拋錯的場景');
+-        for (const need of ['ok LobbyScene onEnable', 'ok LobbyScene start', 'ok BattleScene start', 'ok openStreet', 'ok lineBlocked']) {
++        for (const need of ['ok LobbyScene onEnable', 'ok LobbyScene start', 'ok BattleScene start', 'ok openStreet', 'ok lineBlocked', 'academy opened hosts=AcademyEnrollHost']) {
+             assert.equals(true, lines().some((l) => l.startsWith(need)), need);
+diff --git a/tests/scene-smoke/run.ts b/tests/scene-smoke/run.ts
+index 501c5bb06..27f51ec3b 100644
+--- a/tests/scene-smoke/run.ts
++++ b/tests/scene-smoke/run.ts
+@@ -7,2 +7,3 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     cc.Enum = (o: any) => o;
++    cc.assetManager.getBundle = () => null; cc.assetManager.loadBundle = (_n: any, cb: any) => cb?.(null, { load: (...a: any[]) => a.reverse().find((f) => typeof f === 'function')?.(null, null) });
+     cc.gfx = new Proxy({}, { get: () => new Proxy({}, { get: () => 0 }) });
+@@ -98,2 +99,24 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+             }
++            if (name === 'LobbyScene') {
++                // 學府：走大廳真的入口
++                try {
++                    await new Promise((r) => setTimeout(r, 4000));
++                    const L: any = c;
++                    console.log('academy flow=' + !!L._academyFlow + ' enrollHost=' + !!L._academyFlow?.enrollHost);
++                    const toast = L._showToast, no = L._showNotOpenYet, empty = L._enqueueAcademyEmptyGuide;
++                    L._showToast = (t: string) => console.log('academy toast ' + t);
++                    L._showNotOpenYet = () => console.log('academy notOpenYet');
++                    L._enqueueAcademyEmptyGuide = (g: any) => console.log('academy emptyGuide ' + JSON.stringify(g).slice(0, 200));
++                    // 給三位可入學年紀的少年，才走得到入學畫面
++                    const gs = JSON.parse(require('fs').readFileSync('assets/resources/data/generals.json', 'utf8'));
++                    const kids = (Array.isArray(gs) ? gs : gs.generals ?? Object.values(gs)).slice(0, 3).map((g: any) => ({ ...g, UID: g.id, age: 16, currentAge: 16, ageYears: 16, alive: true, status: 'active' }));
++                    Object.defineProperty(services().session, 'roster', { configurable: true, get: () => kids });
++                    services().session.breedingBirthRecords = () => kids.map((k: any) => ({ child: { UID: k.id } }));
++                    const flow = L._academyFlow, real = flow.openFromMenu.bind(flow);
++                    flow.openFromMenu = async () => { try { const r = await real(); console.log('academy openFromMenu done ' + JSON.stringify(r ?? null).slice(0, 80)); } catch (e: any) { console.log('ERR academy openFromMenu', e.name, e.message, String(e.stack).split('\n').filter((l) => l.includes('assets')).slice(0, 4).join(' | ')); } };
++                    L._openAcademyFlow();
++                    await new Promise((r) => setTimeout(r, 3000));
++                    console.log('academy opened hosts=' + L.node.children.filter((h: any) => h.active && /Academy|Enroll|Nurture|Support/.test(h.name)).map((h: any) => h.name).join(','));
++                } catch (e: any) { console.log('ERR academy', e.name, e.message, String(e.stack).split('\n').filter((l) => l.includes('assets')).slice(0, 4).join(' | ')); }
++            }
+         } catch (e: any) { console.log('LOAD ERR', name, e.message, String(e.stack).split('\n').slice(1, 4).join(' | ')); }
