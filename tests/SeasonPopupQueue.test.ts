@@ -212,6 +212,20 @@ export function createSeasonPopupQueueSuite(): TestSuite {
         assert.equals('lordAttack', normal.opened.join());
     });
 
+    suite.test('換年 4 窗已滿：守城提示 last 不開窗、不記已看，進信箱且待守仍在', () => {
+        const lordOpened: string[] = [];
+        const f = fake([['a', true, true], ['b', true, true], ['c', true, true], ['d', true, true], ['lordAttack', true, true]]);
+        f.steps[4].last = true;
+        f.steps[4].open = () => { lordOpened.push('lordAttack'); };
+        let overflow: string[] = [];
+        const run = new AutoPopupRun(f.steps, YEAR_CHANGE_POPUP_CAP, 0, (ids) => { overflow = ids; });
+        for (let i = 0; i < 8; i++) { run.pump(false); f.up.clear(); }
+        assert.equals(4, f.opened.length);
+        assert.equals(0, lordOpened.length, '滿窗時守城提示不開，也就不會呼叫 markLordAttackNoticeSeen');
+        assert.equals('lordAttack', overflow.join());
+        assert.isTrue(run.done);
+    });
+
     suite.test('沒有真事時不通知信箱', () => {
         const f = fake([['a', true, false], ['b', true, false]]);
         let calls = 0;
