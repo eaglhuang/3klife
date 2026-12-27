@@ -510,7 +510,7 @@ function recallGarrisons(d: Draft, rules: LordRules): void {
 }
 
 /** 打到玩家城的仗：玩家戰場打完交回雙方戰損；攻方戰損按出兵比例分給盟軍 */
-export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: boolean, attackerLoss: number, rules: LordRules, defenderLoss = 0): { state: WorldState; events: LordWorldEvent[] } {
+export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: boolean, attackerLoss: number, rules: LordRules, defenderLoss = 0, keepCity = false): { state: WorldState; events: LordWorldEvent[] } {
     const d = draftOf(s);
     const events: LordWorldEvent[] = [];
     const w = d.worldWars.find((q) => q.warId === warId);
@@ -531,6 +531,8 @@ export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: bo
         w.rounds = [...w.rounds, { season: d.season, attackerLoss: lost, defenderLoss: Math.max(0, roundHalfUp(defenderLoss)) }].slice(-WORLD_LIMITS.maxRounds);
         events.push({ season: d.season, kind: 'battle', lordId: w.attackerId, targetLordId: PLAYER_LORD_ID, cityId: w.cityId, warId });
         if (playerWon) endWar(d, w, 'repelled', events, rules);
+        // 守方保城（使用者 12/27：守城戰輸了不丟城）：攻方掠完收兵
+        else if (keepCity) endWar(d, w, 'withdrawn', events, rules);
         else capture(d, w, events, rules);
     }
     return { state: d as WorldState, events };

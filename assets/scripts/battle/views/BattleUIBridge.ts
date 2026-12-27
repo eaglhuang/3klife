@@ -10,6 +10,9 @@
  *             + UIEventHandler (純事件轉接，無業務邏輯)
  */
 
+import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
+import { showConfirmModal } from '../../ui/components/ConfirmModal';
+import { lordDefenseLines } from '../../core/systems/LordWarDefense';
 import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
 import { SKILL_PUSH_REASON } from '../shared/HeldPush';
@@ -234,6 +237,8 @@ export interface BattleSceneContext {
   encounterStage?:   QuickResolveStage | null;
   /** 教學戰的傳說英靈（OPEN-13）；沒有時為 null */
   teachingSpirit:    TeachingSpiritInput | null;
+  /** 天下戰事守城戰的戰事代號 */
+  lordWarId?:        string;
   isAdvancingTurn:   boolean;
   isDuelPanelActive: boolean;
   /** 奧義 cut-in 演出中（含載入）；回合推進與安全解鎖計時都要等它（PROG-2-9352），由 Bridge 保證一定會放掉 */
@@ -820,6 +825,8 @@ export class BattleUIBridge {
       if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);
       externalHandlers.onReplay();
     });
+    // 再戰要等上一場寫完存檔（戰鬥接續開著時）：結算窗按鈕按下先問這裡
+    if (c.resultPopup) (c.resultPopup as { replayGate?: () => Promise<boolean> | null }).replayGate = () => this.replayGate();
     // 阿米免費重打（PROG-2-10322）：先確認券可用、戰場載入成功，才正式用券並存檔；
     // 用券被拒不走一般重打，載入失敗券不動，快速連點只開始一次（AmiFreeRetryRunner）
     const amiRunner = new AmiFreeRetryRunner({
@@ -2655,6 +2662,12 @@ export class BattleUIBridge {
    * 本場勝利獎勵，開戰種子固定、一場只算一次；入帳與畫面都用這一份。非勝利、撤退、極速決戰回 null（走戰後獎懲預設值）。
    * 必須在 highlights.reset() 之前呼叫（首功取自戰報重點）。
    */
+  /** 敵軍折損比例＝擊破隊數／（擊破＋場上還活著的敵隊） */
+  private _enemyLossRatio(kills: number): number {
+    const alive = Array.from(this.ctx.ctrl?.state.units.values() ?? []).filter((u) => u.faction === Faction.Enemy && !u.isDead()).length;
+    return kills + alive > 0 ? kills / (kills + alive) : 0;
+  }
+
   private _computeVictoryRewards(result: string, cause: string | undefined, sortie: SortieSummary | null): VictoryRewards | null {
     if (result !== 'player-win' || cause === 'auto') return null;
     try {
@@ -2870,6 +2883,52 @@ export class BattleUIBridge {
    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
    */
+  /** 上一場入帳還沒寫完的那一筆；null＝沒有要等的 */
+  private _landing: Promise<void> | null = null;
+  /** 再戰最多等這麼久（毫秒）；要比 GameSession.battleSaveHoldMs 長 */
+  public replayWaitMs = 8000;
+
+  /**
+   * 再戰／免費重打之前呼叫：null＝不用等（照舊同步往下走）。
+   * 否則開等待窗擋住按鈕，回 true 才可清暫存重開；逾時回 false 並留說明窗，暫存不動。
+   */
+  public replayGate(): Promise<boolean> | null {
+    const landing = this._landing;
+    if (!landing || !battleResumeEnabled()) return null;
+    const close = this._openReplayNotice('waiting');
+    return new Promise<boolean>((resolve) => {
+      let done = false;
+      const finish = (landed: boolean): void => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        close();
+        if (!landed) this._openReplayNotice('timeout');
+        resolve(landed);
+      };
+      const timer = setTimeout(() => finish(false), this.replayWaitMs);
+      void landing.then(() => finish(true));
+    });
+  }
+
+  private _openReplayNotice(kind: 'waiting' | 'timeout'): () => void {
+    const node = this.ctx.resultPopup?.node;
+    const host = node?.parent ?? node;
+    if (!host?.isValid) return () => undefined;
+    const waiting = kind === 'waiting';
+    const key = `battle.replay-${kind}.${++this._replayNotices}`;
+    showConfirmModal(host, {
+      touch: true,
+      key,
+      title: hlTranslate('ui.save', '儲存'),
+      body: waiting ? hlTranslate('ui.battle_resume.saving', '正在記下上一場戰果，請稍候…') : hlTranslate('ui.battle_resume.failed', '剛才沒有成功，請再試一次。'),
+      buttons: waiting ? [] : [{ label: hlTranslate('ui.close', '關閉'), primary: true }],
+    });
+    // 轉向會重建同名視窗，收的時候依名字找
+    return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
+  }
+  private _replayNotices = 0;
+
   /**
    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
    * 否則大廳會一直問要不要接回；有入帳的那條等 recordBattle 完成才清。
@@ -2927,12 +2986,18 @@ export class BattleUIBridge {
     const inBattleFame = inBattleFameGain > 0 ? { [pgId]: inBattleFameGain } : undefined;
     // encounterEnemyGeneralId：敵方君主（這一場的敵主將），被擒處置用他的數值（PROG-2-9140）
     // 守城戰（PROG-2-9425）：守方是玩家時，勝利另加民心、失敗走守城戰敗；我方主將倒下視為武將全滅（大敗）
-    const defense = this.ctx.ctrl?.state.siegeDefender === Faction.Player
+    // 天下戰事守城戰：戰場照守城打，結算不算年終守城
+    const lordWarId = this.ctx.lordWarId;
+    const lordWar = lordWarId && this.ctx.ctrl ? {
+      warId: lordWarId, enemyLossRatio: this._enemyLossRatio(performance.kills ?? 0),
+      foodLossRatio: this.ctx.ctrl.defenseBattle.lordWarFoodLossRatio, foodLossMax: this.ctx.ctrl.defenseBattle.lordWarFoodLossMax,
+    } : undefined;
+    const defense = !lordWar && this.ctx.ctrl?.state.siegeDefender === Faction.Player
       ? { moraleOnVictory: this.ctx.ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: pgUnit?.isDead() ?? false, defeatMoraleDelta: this.ctx.ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: this.ctx.ctrl.defenseBattle.routPopulationLossRatio }
       : null;
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense };
+    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar };
     // 另一個分頁已接走這一場：本頁不入帳（含盟軍結算）
     const settled = this.onBattleSettling?.();
     if (settled === false) {
@@ -2945,14 +3010,22 @@ export class BattleUIBridge {
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
     // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
-    if (allyRef && this.ctx.ctrl) {
+    const settleAlly = (): void => {
+      if (!allyRef || !this.ctx.ctrl) return;
       const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
       const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
       this.appendLog(allyAidSettleLine);
       details.push(allyAidSettleLine);
-    }
+    };
+    // 盟軍結算自己會存檔：戰鬥接續開著時排到入帳開始之後，併進同一次落盤（否則接回重結算會套兩次）
+    const holdAlly = battleResumeEnabled();
+    if (!holdAlly) settleAlly();
     const recording = services().session.recordBattle([pgId], result, battleOptions);
     onRecording();
+    const landing = recording.then(() => undefined, () => undefined);
+    this._landing = landing;
+    void landing.then(() => { if (this._landing === landing) this._landing = null; });
+    if (holdAlly) settleAlly();
     void recording.then((settlement) => {
       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
       settled?.();
@@ -2983,7 +3056,7 @@ export class BattleUIBridge {
         this.ctx.resultPopup?.appendDetails?.([ticketLine]);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
-      const aftermathLines = settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? []);
+      const aftermathLines = [...(settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? [])), ...lordDefenseLines(settlement.lordDefense, this._lineTranslate)];
       for (const line of aftermathLines) this.appendLog(line);
       if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）

@@ -184,9 +184,9 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
 /** 諸侯打玩家城的結果：改天下資料與勢力表；事件（warId、cityId、outcome、season）和換季那份同一種 */
 export function defendForPlayer(
     world: RivalWorld, saved: WorldSaveFields, seat: string, season: number,
-    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0,
+    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0, keepCity = false,
 ): WorldLordSeasonResult {
-    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss);
+    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss, keepCity);
     if (events.length === 0) return { world, saved, events };
     return {
         world: withLords(world, state),

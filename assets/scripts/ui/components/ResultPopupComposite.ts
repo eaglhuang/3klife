@@ -1130,14 +1130,31 @@ export class ResultPopupComposite extends CompositePanel {
         this.node.emit('back');
     }
 
+    /** 戰場接的：回 null＝不用等；回 Promise＝上一場還在寫存檔，true 才往下走 */
+    public replayGate: (() => Promise<boolean> | null) | null = null;
+    private _replayWaiting = false;
+
+    private _afterReplayGate(go: () => void): void {
+        if (this._replayWaiting) return;
+        const wait = this.replayGate?.() ?? null;
+        if (!wait) { go(); return; }
+        this._replayWaiting = true;
+        void wait.then((ok) => {
+            this._replayWaiting = false;
+            if (ok && this.node?.isValid) go();
+        });
+    }
+
     private _onClickReplay(): void {
-        this.hide();
-        this.node.emit('replay');
+        this._afterReplayGate(() => {
+            this.hide();
+            this.node.emit('replay');
+        });
     }
 
     /** 阿米免費重打（PROG-2-10322）：由戰場橋接層消耗免費重打券後再戰 */
     private _onClickAmiRetry(): void {
         // 不先關窗：橋接層確認券可用且戰場載入成功後才呼叫 done(true)；失敗就留著窗讓玩家再按
-        this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); });
+        this._afterReplayGate(() => { this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); }); });
     }
 }

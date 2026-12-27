@@ -158,6 +158,8 @@ export class BoardRenderer extends Component {
     private lastRenderedState: BattleState | null = null;
     private ownedCellMaterials: Set<Material> = new Set();
     private staleCellMaterials: Material[] = [];
+    /** 場景特效材質（只建一次）與備援貼圖、自建網格：onDestroy 時釋放 */
+    private sceneAssets: Array<{ readonly isValid: boolean; destroy(): unknown }> = [];
     private hasLoggedFloodRenderStateDebug: boolean = false;
     /** 「減少動態」偏好變更的取消訂閱函式（onDestroy 時呼叫） */
     private unsubReduceMotion: (() => void) | null = null;
@@ -168,6 +170,7 @@ export class BoardRenderer extends Component {
         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
         this.node.layer = Layers.Enum.DEFAULT;
         this.flashQuadMesh = utils.MeshUtils.createMesh(primitives.quad()); // 建立一次後重用
+        this.sceneAssets.push(this.flashQuadMesh);
         this.loadBoardEffect();
         this.initMaterials();
         this.createBoard('initial-load');
@@ -195,6 +198,8 @@ export class BoardRenderer extends Component {
         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
         this.ownedCellMaterials.clear();
         this.releaseStaleCellMaterials();
+        const sceneAssets = this.sceneAssets.splice(0);
+        setTimeout(() => { for (const asset of sceneAssets) if (asset.isValid) asset.destroy(); }, 0);
         this.vfxRefs.close();
     }
 
@@ -411,6 +416,7 @@ export class BoardRenderer extends Component {
         accentParams: Vec4,
     ): Material {
         const material = new Material();
+        this.sceneAssets.push(material);
         material.initialize({ effectAsset, technique });
         if (mainTexture) {
             material.setProperty('mainTexture', mainTexture);
@@ -497,6 +503,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || lineTex;
         const material = new Material();
+        this.sceneAssets.push(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', lineTex);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -559,6 +566,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || smokeCloudTex || resolvedMain;
         const material = new Material();
+        this.sceneAssets.push(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -622,6 +630,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || splitTex || resolvedMain;
         const material = new Material();
+        this.sceneAssets.push(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -685,6 +694,7 @@ export class BoardRenderer extends Component {
 
         const resolvedNoise = noiseTex || circleTex || resolvedMain;
         const material = new Material();
+        this.sceneAssets.push(material);
         material.initialize({ effectAsset, technique: 0 });
         material.setProperty('mainTexture', resolvedMain);
         material.setProperty('noiseTexture', resolvedNoise);
@@ -740,6 +750,7 @@ export class BoardRenderer extends Component {
                     }
                     const fallbackTexture = new Texture2D();
                     fallbackTexture.image = imageAsset;
+                    this.sceneAssets.push(fallbackTexture);
                     resolve(fallbackTexture);
                 });
             });
@@ -760,6 +771,7 @@ export class BoardRenderer extends Component {
                     }
                     const fallbackTexture = new Texture2D();
                     fallbackTexture.image = imageAsset;
+                    this.sceneAssets.push(fallbackTexture);
                     resolve(fallbackTexture);
                 });
             });
@@ -1096,6 +1108,7 @@ export class BoardRenderer extends Component {
         const offsetZ = (this.rows - 1) * (this.cellSize + this.cellGap) / 2;
 
         const quadMesh = utils.MeshUtils.createMesh(primitives.quad());
+        this.sceneAssets.push(quadMesh);
         const fillScale = Math.max(0.01, this.cellSize * 0.98);
 
         for (let x = 0; x < this.cols; x++) {

@@ -9,6 +9,7 @@
  * 暫定：細節句庫、重要度、紀錄上限待企劃定版；互動不改親密度或數值（不取代正式結算）。
  * Unity 對照：像從關係表挑一組角色、套 Localization 模板產生 Timeline Log 項目。
  */
+import { isLineBlockedFor } from './AdultGate';
 import type { DynamicRelation, DynamicRelationType } from './KinRelation';
 import type { JournalEntryInput } from './JournalLog';
 import { canStartOfflineInteraction, offlineInteractionKey, recordOfflineInteraction } from './OfflineInteractionTrigger';
@@ -90,7 +91,9 @@ export function pickOfflineInteraction(
     const best = Math.max(...scores);
     const top = open.filter((_, i) => scores[i] === best);
     const chosen = top[Math.min(top.length - 1, Math.floor(random() * top.length))];
-    const details = OFFLINE_INTERACTION_DETAILS[chosen.type];
+    // 年齡閘：任一方未滿 18 就不挑喝酒的細節句
+    const details = OFFLINE_INTERACTION_DETAILS[chosen.type]
+        .filter((text) => !isLineBlockedFor(chosen.a.id, text) && !isLineBlockedFor(chosen.b.id, text));
     const detail = details[Math.min(details.length - 1, Math.floor(random() * details.length))];
     const key = offlineInteractionKey(windowId, chosen.a.id, chosen.b.id);
     limiter?.claim(windowId, chosen.a.id, scoreOf(chosen));

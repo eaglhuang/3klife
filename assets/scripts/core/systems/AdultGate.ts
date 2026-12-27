@@ -9,6 +9,7 @@ import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/rules/AgeGate';
 import marksData from '../../../resources/data/minor-line-marks.json';
 import teaJson from '../../../resources/data/minor-tea-lines.json';
 import { isFirstYearSkippedLine } from './FirstYearLineSkip';
+import { isLoopSkippedLine } from './LoopLineSkip';
 
 export { ADULT_ONLY_AGE, isAdultAge };
 /** 含酒的生活作品送禮標籤 */
@@ -88,6 +89,8 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
  */
 export function isLineBlockedFor(generalId: string, text: string | null | undefined, source?: string): boolean {
     if (!text) return false;
+    // 每天同一時辰的句子：所有存檔都略過
+    if (isLoopSkippedLine(text)) return true;
     // 第一年新流程略過的句子（不看年齡、不看來源）
     if (isFirstYearSkippedLine(text)) return true;
     if (HOUSEHOLD_INVITE_LINES.has(text.trim()) && householdAdultSource?.() === false) return true;
@@ -105,6 +108,7 @@ export function teaLineFor(text: string): string | null {
  * 酒、曖昧、婚嫁句都不講
  */
 export function isNpcLineBlocked(text: string, occupation?: string, listenerId?: string): boolean {
+    if (isLoopSkippedLine(text)) return true;
     return (householdAdultSource?.() !== true || (listenerId !== undefined && !isAdultId(listenerId)))
         && (occupation === DRUNK_OCCUPATION || NPC_SILENT.has(text.trim()) || isMarkedLine(text));
 }

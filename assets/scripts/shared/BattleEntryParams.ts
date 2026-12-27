@@ -126,6 +126,9 @@ export interface IBattleEntryParams {
   /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
   defenderSiegeTurns?: number;
 
+  /** 天下戰事守城戰的戰事代號；有值時結算走 LordWarDefense，不算年終守城 */
+  lordWarId?: string;
+
   /** 遭遇戰 ID（對應 encounters.json） */
   encounterId: string;
 

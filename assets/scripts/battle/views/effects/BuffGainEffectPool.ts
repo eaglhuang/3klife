@@ -177,6 +177,23 @@ export class BuffGainEffectPool extends Component {
         this.cameraNode = cameraNode;
     }
 
+    /** 本池自己 new 的材質與備援貼圖（bundle 載到的貼圖不在此列） */
+    private readonly ownedMaterials: Material[] = [];
+    private readonly ownedTextures: Texture2D[] = [];
+    private disposed = false;
+
+    onDestroy(): void {
+        this.disposed = true;
+        this.releaseOwned();
+    }
+
+    /** 節點幀末才真的銷毀：延到下一個 tick 再放 */
+    private releaseOwned(): void {
+        const assets = [...this.ownedMaterials.splice(0), ...this.ownedTextures.splice(0), ...(this.quadMesh ? [this.quadMesh] : [])];
+        this.quadMesh = null;
+        setTimeout(() => { for (const asset of assets) if (asset.isValid) asset.destroy(); }, 0);
+    }
+
     async initialize(config: BuffEffectConfig): Promise<void> {
         this.config = config;
         this.quadMesh = utils.MeshUtils.createMesh(primitives.quad());
@@ -211,6 +228,7 @@ export class BuffGainEffectPool extends Component {
         this.mainGlowMaterial = mainGlowMat;
         this.arrowMaterial = arrowMat;
         this.arrowGlowMaterial = arrowGlowMat;
+        if (this.disposed) { this.releaseOwned(); return; }
         this.sparkMaterial = sparkMat ?? this.createSparkMaterial(config.arrowColor ?? config.mainColor ?? new Color(255, 255, 255, 220));
         this.effectPrefab = prefab;
         this.particleProfiles = particleProfiles;
@@ -630,6 +648,7 @@ export class BuffGainEffectPool extends Component {
 
     private createSparkMaterial(color: Color): Material {
         const mat = new Material();
+        this.ownedMaterials.push(mat);
         if (!this.vfxEffectAsset) {
             return mat;
         }
@@ -851,6 +870,7 @@ export class BuffGainEffectPool extends Component {
             }
 
             const mat = new Material();
+            this.ownedMaterials.push(mat);
             mat.initialize({
                 effectAsset: this.vfxEffectAsset,
                 technique,
@@ -878,6 +898,7 @@ export class BuffGainEffectPool extends Component {
                             }
                             const fallbackTex = new Texture2D();
                             fallbackTex.image = img;
+                            this.ownedTextures.push(fallbackTex);
                             mat.setProperty('mainTexture', fallbackTex);
                             resolve(mat);
                         });

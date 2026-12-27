@@ -2569,15 +2569,16 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
-  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
+  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
   private releaseOwnedMaterials(): void {
     this.blobShadowMaterials.disposeAll();
     this.factionRingMaterials.forEach(mat => mat.destroy());
     this.factionRingMaterials.clear();
     this.raftMaterial?.destroy();
     this.raftMaterial = null;
+    for (const mesh of [this.cubeMesh, this.discMesh, this.ringMesh]) mesh?.destroy();
   }
 
   /** 登記一組接地陰影：記下靜止尺寸，之後依 root 離地高度縮放（武將另外淡化）。同 key 重登會先釋放舊的。 */

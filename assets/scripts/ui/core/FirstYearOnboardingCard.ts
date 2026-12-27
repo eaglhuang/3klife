@@ -14,7 +14,7 @@ export function firstYearOnboardingView(view: FlowViewState, t: (key: string, fa
         texts: {
             ...view.texts,
             tutorialText: t('ui.onboarding.first_year.text', '春夏先在街坊住下來。'),
-            tutorialAction: t('ui.onboarding.first_year.action', '右下「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
+            tutorialAction: t('ui.onboarding.first_year.action_street', '點「出去逛逛」進大街：先找門活路、認識六位少年；換季後打工練手藝。秋天黃巾才會來。'),
             tutorialPointer: `▲ ${t('ui.onboarding.first_year.label', '出去逛逛')}`,
         },
     };

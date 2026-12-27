@@ -6,6 +6,7 @@
  *
  * Unity 對照：ViewModel，畫面（View）只負責畫和回報點擊。
  */
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 import type { MissionBlock, MissionStatKey } from '../../core/mission/MissionTypes';
 import type { IMissionService, MissionCardView } from '../../core/mission/service/IMissionService';
 import type { MissionTr } from '../core/HallDetailActionStates';
@@ -161,12 +162,17 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
         const who = PERSONALITIES.includes(type) ? type : PERSONALITIES[0];
         const level = missionLineLevel(r);
         const theme = LINE_THEMES.includes(d.theme) ? d.theme : 'domestic';
-        if (level !== 'weak') return { line: T(`mission.line.${theme}.${level}.${who}.1`), recommendId: null };
+        // 年齡閘：主題句講到酒、情書而說話者未滿 18，改用內政的同級同性格句
+        const themed = (...args: string[]): string => {
+            const line = T(`mission.line.${theme}.${level}.${who}.1`, ...args);
+            return isLineBlockedFor(r.id, line) ? T(`mission.line.domestic.${level}.${who}.1`, ...args) : line;
+        };
+        if (level !== 'weak') return { line: themed(), recommendId: null };
         const other = recommendForMission(rows, r.id);
         if (!other) return { line: T(`domestic.line.alone.${who}.1`), recommendId: null };
         const stats = ctx.statsOf(other.id) ?? {};
         const top = statKeys(weights).sort((a, b) => (stats[b] ?? 0) - (stats[a] ?? 0))[0];
-        return { line: T(`mission.line.${theme}.weak.${who}.1`, other.name, T(REASON[top] ?? REASON.pol)), recommendId: other.id };
+        return { line: themed(other.name, T(REASON[top] ?? REASON.pol)), recommendId: other.id };
     };
     const speech: MissionSpeech | null = row ? {
         rank: row.volunteer && !active ? T('ui.mission.ux.volunteer') : rank(row),

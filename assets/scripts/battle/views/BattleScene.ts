@@ -330,6 +330,7 @@ export class BattleScene extends Component {
       this.currentEncounterId = battleParams.encounterId;
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
+      this.sceneContext.lordWarId = battleParams.lordWarId;
       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
       const resume = new BattleResumeRecorder(battleParams, isBattleCaptureMode);
       this._resume = resume;
