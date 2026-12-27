@@ -11,6 +11,7 @@ import { BadgeBatchLayers } from "./BadgeBatchLayers";
 import { OwnerComponentCache } from "./OwnerComponentCache";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
 import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
+import { BATTLE_DISC_FRAME, BATTLE_PLATE_FRAME, BATTLE_PLATE_RING_FRAME, BATTLE_RING_FRAME, paintBoxSprite, peekBattleBoxFrame } from "../../ui/components/BattleBoxSprite";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
 import { troopTypeGlyph } from "../../shared/TallyCardContract";
@@ -3471,6 +3472,14 @@ export class UnitRenderer extends Component {
       bgNode.setPosition(0, bgCenterY, 0);
       const bgTf = bgNode.addComponent(UITransform);
       bgTf.setContentSize(bw, bh);
+      // 徽章底：圖集九宮格（底板＋外圈＋內線，都在 battle-atlas）；圖沒載到時退回 Graphics
+      const plateFill = peekBattleBoxFrame(BATTLE_PLATE_FRAME);
+      const plateRing = peekBattleBoxFrame(BATTLE_PLATE_RING_FRAME);
+      const platePainted = !!plateFill && !!plateRing
+        && paintBoxSprite(bgNode, 'PlateFill', plateFill, BADGE_FILL, bw, bh, 0, 0, true, 0)
+        && paintBoxSprite(bgNode, 'PlateRing', plateRing, side.ring, bw, bh, 0, 0, true, 1)
+        && paintBoxSprite(bgNode, 'PlateInner', plateRing, side.inner, bw - 8, bh - 8, 0, 0, true, 2);
+      if (!platePainted) {
       const bgGraphics = bgNode.addComponent(Graphics);
       // 徽章底：深色底＋金圈外框＋內側淡金細線（PROG-2-9705）
       bgGraphics.fillColor = BADGE_FILL;
@@ -3484,6 +3493,7 @@ export class UnitRenderer extends Component {
       bgGraphics.strokeColor = side.inner;
       bgGraphics.roundRect(-bw / 2 + 4, -bh / 2 + 4, bw - 8, bh - 8, 7);
       bgGraphics.stroke();
+      }
     }
 
     const segmentHeight = height;
@@ -3529,6 +3539,13 @@ export class UnitRenderer extends Component {
       const typeSeg = typeLabel.node.parent!;
       typeSeg.insertChild(discNode, 0);
       discNode.addComponent(UITransform).setContentSize(segmentHeight + 8, segmentHeight + 8);
+      // 兵種圓盤：圖集白圓（染 side.disc）＋白圓環（染 side.ring）；圖沒載到時退回 Graphics
+      const discFrame = peekBattleBoxFrame(BATTLE_DISC_FRAME);
+      const ringFrame = peekBattleBoxFrame(BATTLE_RING_FRAME);
+      const discPainted = !!discFrame && !!ringFrame
+        && paintBoxSprite(discNode, 'DiscFill', discFrame, side.disc, discR * 2, discR * 2, 0, 0, true, 0)
+        && paintBoxSprite(discNode, 'DiscRing', ringFrame, side.ring, discR * 2, discR * 2, 0, 0, true, 1);
+      if (!discPainted) {
       const disc = discNode.addComponent(Graphics);
       disc.fillColor = side.disc;
       disc.circle(0, 0, discR);
@@ -3537,6 +3554,7 @@ export class UnitRenderer extends Component {
       disc.strokeColor = side.ring;
       disc.circle(0, 0, discR);
       disc.stroke();
+      }
     }
 
     const hpLabel = this.createBadgeSegment(

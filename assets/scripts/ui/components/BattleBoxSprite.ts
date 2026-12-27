@@ -68,3 +68,15 @@ export function paintBoxSprite(
     node.active = true;
     return true;
 }
+
+/** 戰鬥圖集（ui/battle-atlas）內的白色基底圖，全部由 Sprite.color 染色；與其他戰場 UI 同圖集才能合批。 */
+export const BATTLE_PX_FRAME = 'ui/battle-atlas/battle_px_white';
+export const BATTLE_DISC_FRAME = 'ui/battle-atlas/battle_disc_white';
+export const BATTLE_RING_FRAME = 'ui/battle-atlas/battle_ring_white';
+export const BATTLE_PLATE_FRAME = 'ui/battle-atlas/battle_plate_white_9s';
+export const BATTLE_PLATE_RING_FRAME = 'ui/battle-atlas/battle_plate_ring_9s';
+
+/** 直接載入一張戰場圖集圖（失敗回 null，呼叫端退回舊做法）。 */
+export function loadBattleBoxFrame(path: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(path).then((f) => f ?? null).catch(() => null);
+}
