@@ -1,6 +1,6 @@
 // @spec-source → 學府缺口稽核 A7（結業串接：典禮 → 成績單）；學府手機版（使用者裁定 2026-12-23）；派工 2026-12-24
 /**
- * AcademyGradSeqLayout — 結業典禮與成績單的直式手機版面（純 TS，不依賴 cc）。
+ * AcademyGradSeqLayout — 結業典禮與成績單的直式與橫拿手機版面（純 TS，不依賴 cc）。
  *
  * 數值與文字直接取 AcademyCeremonyScreen／AcademyReportCardScreen 組好的 FlowView，本檔只排版。
  * 典禮：右上固定「跳過」，下方一顆大的繼續鈕（動作 next）。成績單：沒有按鈕，點畫面任何地方＝next 進下一步（右上仍有跳過）。
@@ -10,6 +10,7 @@
 import type { AcademyFlowTextLookup, AcademyFlowViewState } from '../core/AcademyFlowView';
 import { gradKey, gradTextOf } from '../core/AcademyGradScreenText';
 import { uxBackdrop, uxFitText, uxFrame, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+import { academyWideFrame } from './AcademyWidePageLayout';
 
 export const ACADEMY_GRAD_SEQ_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [gradKey('skip')]: '跳過',
@@ -54,6 +55,7 @@ function textOf(lookup: AcademyFlowTextLookup, key: string): string {
 export function academyGradSeqScreen(
     width: number, height: number, input: AcademyGradSeqInput, lookup: AcademyFlowTextLookup, insets: UxInsets = ZERO,
 ): { frame: UxFrame; items: UxItem[] } {
+    if (width > height) return wideGradSeq(width, height, input, lookup, insets);
     const f = uxFrame(width, height, insets);
     const out: UxItem[] = uxBackdrop(f, BG, 0.42);
     const { x, y, w, h } = f.safe;
@@ -153,6 +155,96 @@ export function academyGradSeqScreen(
             out.push({ k: 'box', style: 'tag', x: tx, y: cy, w: tw, h: TAG_H });
             out.push({ k: 'text', text: s, size: fs(14), color: 'cream', bold: true, align: 'center', x: tx + 3, y: cy + 9, w: tw - 6, h: 22 });
         });
+    }
+    return { frame: f, items: out };
+}
+
+/** 橫拿（邏輯高 375）：左立繪與評級章；右上標題與跳過；中間兩欄（數值／師長評語或標籤）；典禮右下繼續鈕 */
+function wideGradSeq(width: number, height: number, input: AcademyGradSeqInput, lookup: AcademyFlowTextLookup, insets: UxInsets): { frame: UxFrame; items: UxItem[] } {
+    const f = academyWideFrame(width, height, insets);
+    const out: UxItem[] = uxBackdrop(f, BG, 0.42);
+    const { x, y, w, h } = f.safe;
+    const ceremony = input.stage === 'ceremony';
+    const texts = input.view.texts;
+    const t = (name: string): string => texts[name] ?? '';
+    const EDGE = 6;
+    const btnH = 50;
+    const bottom = y + h - EDGE;
+    const lx = x + EDGE;
+    const heroW = Math.round(w * 0.24);
+    const rx = lx + heroW + GAP;
+    const rw = x + w - EDGE - rx;
+
+    if (!ceremony) out.push({ k: 'image', path: '', bright: 1, x: 0, y: 0, w: f.w, h: f.h, action: 'next' });
+    out.push({ k: 'image', path: '', bright: 1, x: lx, y: y + EDGE, w: heroW, h: h - EDGE * 2, portrait: { id: input.heroId, x: lx, y: y + EDGE, w: heroW, h: h - EDGE * 2 } });
+    const stamp = 64;
+    out.push({ k: 'box', style: 'stickHead', x: lx, y: y + EDGE, w: stamp, h: stamp });
+    out.push({ k: 'text', text: input.grade, size: 34, color: 'cream', bold: true, align: 'center', x: lx, y: y + EDGE + 8, w: stamp, h: 48 });
+
+    const skip = textOf(lookup, gradKey('skip'));
+    const skipW = Math.max(100, Math.ceil(uxTextWidth(skip, 16) * 1.5 + 24));
+    out.push({ k: 'button', name: 'GradSeqSkip', action: 'skip', style: 'dark', label: skip, size: 16, x: rx + rw - skipW, y: y + EDGE, w: skipW, h: btnH });
+    const title = gradTextOf(lookup, ceremony ? 'ui.academy.ceremony.title' : gradKey('report.title'));
+    out.push({ k: 'text', text: title, size: 22, color: 'cream', bold: true, x: rx, y: y + EDGE, w: rw - skipW - GAP, h: 28 });
+    out.push({ k: 'text', text: input.heroName, size: 16, color: 'dim', x: rx, y: y + EDGE + 28, w: rw - skipW - GAP, h: 22 });
+
+    const cardY = y + EDGE + btnH + 6;
+    const cardBottom = ceremony ? bottom - btnH - 6 : bottom;
+    out.push({ k: 'box', style: 'paper', x: rx, y: cardY, w: rw, h: cardBottom - cardY });
+    if (ceremony) out.push({ k: 'button', name: 'GradSeqNext', action: 'next', style: 'gold', label: t('ceremonyNextLabel'), size: 20, x: rx + rw - 240, y: bottom - btnH, w: 240, h: btnH });
+
+    const colW = (rw - 24 - GAP) / 2;
+    const ax = rx + 12;
+    const bx = ax + colW + GAP;
+    const innerTop = cardY + 8;
+    const innerH = cardBottom - 8 - innerTop;
+    /** 一段多行字：放不下縮到 14（≈14.6 css px） */
+    const block = (text: string, size: number, color: 'ink' | 'red', tx: number, ty: number, maxH: number, bold: boolean): number => {
+        const fit = uxFitText(text, colW, maxH, size, 14);
+        out.push({ k: 'text', text, size: fit.size, color, bold, wrap: true, valign: 'top', align: 'center', x: tx, y: ty, w: colW, h: fit.height });
+        return fit.height;
+    };
+
+    // 左欄：總評與五維
+    const prefix = ceremony ? 'ceremony' : 'report';
+    const stats: { label: string; value: string; fill: number }[] = [];
+    for (let i = 0; t(`${prefix}StatName${i}`); i++) {
+        stats.push({ label: t(`${prefix}StatName${i}`), value: t(`${prefix}StatValue${i}`), fill: input.view.fills?.[`${prefix}StatFill${i}`] ?? 0 });
+    }
+    const head = (ceremony ? [t('ceremonySummary'), t('ceremonyHonor')] : [t('reportScore'), t('reportTotal'), t('reportSeasons'), t('reportPenalty')]).filter((s) => s !== '');
+    let cy = innerTop;
+    if (head.length) cy += block(head.join('\n'), 16, 'ink', ax, cy, innerH - 6 - stats.length * STAT_ROW, true) + 6;
+    const labelW = 72;
+    const valueW = 44;
+    stats.forEach((s) => {
+        out.push({ k: 'text', text: s.label, size: 16, color: 'ink', x: ax, y: cy, w: labelW, h: 20 });
+        const barX = ax + labelW + 8;
+        const barW = colW - labelW - valueW - 16;
+        out.push({ k: 'box', style: 'bar', x: barX, y: cy + 5, w: barW, h: 10 });
+        out.push({ k: 'box', style: 'barFill', x: barX, y: cy + 5, w: barW * Math.max(0, Math.min(1, s.fill)), h: 10 });
+        out.push({ k: 'text', text: s.value, size: 16, color: 'ink', align: 'right', x: ax + colW - valueW, y: cy, w: valueW, h: 20 });
+        cy += STAT_ROW;
+    });
+
+    // 右欄：典禮＝結業感言與各行；成績單＝路線標籤
+    let ry = innerTop;
+    if (ceremony && t('ceremonySectionTitle')) {
+        out.push({ k: 'text', text: t('ceremonySectionTitle'), size: 16, color: 'red', bold: true, x: bx, y: ry, w: colW - 108, h: 22 });
+        out.push({ k: 'text', text: t('ceremonyStepInfo'), size: 14, color: 'ink', align: 'right', x: bx + colW - 100, y: ry, w: 100, h: 22 });
+        ry += 24;
+        const lines: string[] = [];
+        for (let i = 0; i < 6; i++) if (t(`ceremonyLine${i}`)) lines.push(t(`ceremonyLine${i}`));
+        const left = innerTop + innerH - ry;
+        ry += block(t('ceremonySectionNote'), 16, 'ink', bx, ry, lines.length ? Math.min(70, left) : left, false) + 4;
+        if (lines.length) block(lines.join('\n'), 16, 'ink', bx, ry, innerTop + innerH - ry, false);
+    }
+    for (let i = 0; !ceremony && i < 3; i++) {
+        const raw = t(`reportTag${i}`);
+        if (!raw) continue;
+        const label = TAG_KEYS[raw] ? textOf(lookup, TAG_KEYS[raw]) : raw;
+        out.push({ k: 'box', style: 'tag', x: bx + colW / 2 - 90, y: ry, w: 180, h: TAG_H });
+        out.push({ k: 'text', text: label, size: 16, color: 'cream', bold: true, align: 'center', x: bx + colW / 2 - 86, y: ry + 9, w: 172, h: 22 });
+        ry += TAG_H + 8;
     }
     return { frame: f, items: out };
 }

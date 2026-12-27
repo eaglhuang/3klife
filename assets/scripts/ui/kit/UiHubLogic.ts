@@ -15,25 +15,31 @@ const MIN_ASPECT = 0.3;
 /** 培育院據點頁的版面固定值（比例以場景圖左上角為原點；尺寸是 css px） */
 export const NURTURE_HUB_LAYOUT = {
     portraitWidth: 375,
-    /** 直拿一段的高；第一段上面、最後一段下面再多留一塊給標題列與底列 */
+    /** 每段固定高（含銜接，不另外加高） */
     sectionHeight: 312,
+    /** 直拿：第一段上面留白、最後一段下面留地面 */
     pad: 96,
-    landscapeAspect: 1.05,
+    /** 橫拿：段寬 340、整條高＝螢幕高（設計值 375），段寬 ÷ 375 */
+    landscapeWidth: 340,
+    landscapeCross: 375,
+    landscapeAspect: 340 / 375,
     /** 段內位置（312 高裡的 px） */
     signY: 80,
     feetY: 276,
     personHeight: 104,
+    /** 籤筒等道具高度（312 高裡的 px） */
+    propHeight: 56,
     hit: { x: 0.1, y: 0.15, width: 0.8, height: 0.75 },
-    /** 一人站左邊；兩人一左一右 */
-    solo: [0.3],
-    duo: [0.24, 0.74],
+    /** 一人站中間；兩人左右對稱 */
+    solo: [0.5],
+    duo: [0.34, 0.66],
     top: { height: 36, gap: 4, edge: 12, title: 76, resource: 72, menu: 44 },
     dock: { height: 48, gap: 6, edge: 8, maxWidth: 440 },
 } as const;
 
-/** 直拿每段滿寬（cross＝寬）、橫拿每段滿高（cross＝高），另一邊依圖比例 */
-export function hubSlots(sections: readonly HubSection[], cross: number, side: HubOrientation): HubSlot[] {
-    let top = 0;
+/** 直拿每段滿寬（cross＝寬）、橫拿每段滿高（cross＝高），另一邊依圖比例；lead 是第一段前面的留白 */
+export function hubSlots(sections: readonly HubSection[], cross: number, side: HubOrientation, lead = 0): HubSlot[] {
+    let top = lead;
     return sections.map((section) => {
         const aspect = Math.max(MIN_ASPECT, section.art[side].aspect);
         const height = side === 'portrait' ? cross / aspect : cross * aspect;
@@ -43,7 +49,8 @@ export function hubSlots(sections: readonly HubSection[], cross: number, side: H
     });
 }
 
-export const hubLength = (slots: readonly HubSlot[]): number => slots.reduce((sum, slot) => sum + slot.height, 0);
+/** 整條長度＝最後一段下緣＋尾端留白（tail） */
+export const hubLength = (slots: readonly HubSlot[], tail = 0): number => (slots.length > 0 ? slots[slots.length - 1].top + slots[slots.length - 1].height + tail : 0);
 
 /** 可視範圍中線落在哪一段 */
 export function hubCurrent(slots: readonly HubSlot[], offset: number, viewHeight: number): number {
@@ -66,22 +73,22 @@ export function hubAnchorOf(slots: readonly HubSlot[], offset: number, viewHeigh
     return slot ? { section: slot.id, ratio: (offset + viewHeight / 2 - slot.top) / slot.height } : null;
 }
 
-const clampOffset = (offset: number, slots: readonly HubSlot[], viewHeight: number): number =>
-    Math.max(0, Math.min(Math.max(0, hubLength(slots) - viewHeight), offset));
+const clampOffset = (offset: number, slots: readonly HubSlot[], viewHeight: number, tail: number): number =>
+    Math.max(0, Math.min(Math.max(0, hubLength(slots, tail) - viewHeight), offset));
 
 /** 資料更新或轉向後回到同一個地方；那段不見了就停在原順位最近的一段 */
-export function hubRestore(slots: readonly HubSlot[], viewHeight: number, anchor: HubAnchor, oldIds: readonly string[]): number {
+export function hubRestore(slots: readonly HubSlot[], viewHeight: number, anchor: HubAnchor, oldIds: readonly string[], tail = 0): number {
     const same = slots.find((slot) => slot.id === anchor.section);
     const slot = same ?? slots[Math.min(slots.length - 1, Math.max(0, oldIds.indexOf(anchor.section)))];
     if (!slot) return 0;
-    return clampOffset(slot.top + slot.height * (same ? anchor.ratio : 0.5) - viewHeight / 2, slots, viewHeight);
+    return clampOffset(slot.top + slot.height * (same ? anchor.ratio : 0.5) - viewHeight / 2, slots, viewHeight, tail);
 }
 
 /** 跳到某段：段的上緣對齊畫面上緣（留出安全區）；給了點就把那個點放到畫面中間 */
-export function hubJump(slots: readonly HubSlot[], index: number, viewHeight: number, safeTop: number, focusY?: number): number {
+export function hubJump(slots: readonly HubSlot[], index: number, viewHeight: number, safeTop: number, focusY?: number, tail = 0): number {
     const slot = slots[index];
     const wanted = focusY === undefined ? slot.top - safeTop : slot.top + slot.height * focusY - viewHeight / 2;
-    return clampOffset(wanted, slots, viewHeight);
+    return clampOffset(wanted, slots, viewHeight, tail);
 }
 
 /** 以段中心為原點、y 向上；不足 44 css px 的往外補，並留在段內 */

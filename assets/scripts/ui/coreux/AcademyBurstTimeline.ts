@@ -211,7 +211,9 @@ export function burstHeadAt(cfg: BurstConfig, stage: BurstStage, i: number, t: n
         y = at.y;
         r = R * 1.2 * lerp(1, 0.55, u);
         rot = -u * 540;
-        for (let j = 0; j < 9; j++) trail.push(path(clamp01(u - 0.55 + (0.55 * j) / 8)));
+        // 橫拿的星星軌跡要從出發點一路連到大頭（分鏡格 3）
+        const [n, span] = stage.wide ? [14, 1] : [9, 0.55];
+        for (let j = 0; j < n; j++) trail.push(path(clamp01(u - span + (span * j) / (n - 1))));
     }
     return { visible: t < b + cfg.fly, x, y, r, rot, sx, sy, shaking, flying, k, trail };
 }
