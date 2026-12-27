@@ -333,7 +333,6 @@ function paintVitalityRingSprites(ringNode: Node, ratio: number, arcColor: Color
   arc.type = Sprite.Type.FILLED;
   arc.fillType = Sprite.FillType.RADIAL;
   arc.fillStart = 0;
-  arc.fillClockwise = true;
   arc.fillRange = Math.max(0, Math.min(1, ratio));
   arc.node.active = ratio > 0;
   return true;

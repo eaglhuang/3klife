@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-undeclared-identifiers.js — 守門：assets/scripts 全檔型別檢查，TS2304／TS2552（找不到名稱）必須是 0。
+ * check-undeclared-identifiers.js — 守門：assets/scripts 全檔型別檢查，TS2304（找不到名稱）、TS2552（找不到名稱，近似）、TS2393（重複實作）、TS2300（重複宣告）必須是 0。
  *
  * 為什麼：tsconfig.test.json 只看 tests/ 與被測試 import 到的檔，大廳、大街等場景檔沒有人檢查，
  * 缺 import 的錯誤（如 installLeftoverCheck、realGeneralKeyOf）就會溜進整包。
@@ -50,13 +50,13 @@ function main() {
     } finally {
         fs.rmSync(cfgPath, { force: true });
     }
-    const bad = out.split(/\r?\n/).filter((l) => /error TS(2304|2552):/.test(l));
+    const bad = out.split(/\r?\n/).filter((l) => /error TS(2304|2552|2393|2300):/.test(l));
     if (bad.length) {
-        console.log(`[undeclared] 找不到名稱（TS2304／TS2552）共 ${bad.length} 筆，必須是 0：`);
+        console.log(`[undeclared] 找不到名稱或重複宣告（TS2304/TS2552/TS2393/TS2300）共 ${bad.length} 筆，必須是 0：`);
         bad.forEach((l) => console.log('  ' + l));
         return 1;
     }
-    console.log('[undeclared] TS2304／TS2552 = 0 ✓（cc 宣告：' + fwd(path.relative(ROOT, decl) || decl) + '）');
+    console.log('[undeclared] TS2304/TS2552/TS2393/TS2300 = 0 ✓（cc 宣告：' + fwd(path.relative(ROOT, decl) || decl) + '）');
     return 0;
 }
 

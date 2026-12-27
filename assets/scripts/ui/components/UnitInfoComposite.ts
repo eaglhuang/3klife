@@ -67,9 +67,9 @@ function unitInfoKey(data: TallyCardData): string {
  * 兵種資訊面板的內文：數值兩行、特性、特殊能力、說明，全部放在同一段會自動換行的文字裡。
  * 以前每個數值各佔一列小字，面板要很高才放得下，會蓋到棋盤（PROG-2-9390）。
  */
-export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args: unknown[]) => string): string {
+export function buildUnitInfoBody(data: TallyCardData, t?: (key: string, ...args: (string | number)[]) => string): string {
     // 沒給翻譯函式（單元測試）時用繁中預設字；實際面板一律走 i18n 四語系
-    const tr = (key: string, fallback: string, ...args: unknown[]): string => (t ? t(key, ...args) : fallback);
+    const tr = (key: string, fallback: string, ...args: (string | number)[]): string => (t ? t(key, ...args) : fallback);
     const lines: string[] = [
         tr('battle.unitinfo.stats1', `攻擊 ${data.atk}　防禦 ${data.def}　生命 ${data.hp}`, data.atk, data.def, data.hp),
         tr('battle.unitinfo.stats2', `速度 ${data.spd}　糧草 ${data.cost}`, data.spd, data.cost),

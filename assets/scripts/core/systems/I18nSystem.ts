@@ -53,8 +53,8 @@ interface LocaleAssets {
  *   字型：resources/fonts/locale/{locale}/{role}.ttf
  */
 /** 把 {0}、{1} 換成參數；同一佔位可重複出現，沒給參數的保留原樣 */
-export function fillI18nArgs(template: string, args: readonly string[]): string {
-    return template.replace(/\{(\d+)\}/g, (match, index: string) => args[Number(index)] ?? match);
+export function fillI18nArgs(template: string, args: readonly (string | number)[]): string {
+    return template.replace(/\{(\d+)\}/g, (match, index: string) => String(args[Number(index)] ?? match));
 }
 
 export class I18nSystem {
@@ -134,7 +134,7 @@ export class I18nSystem {
      *   t("ui.result.victory")           → "勝利"
      *   t("ui.damage.receive", "100")    → "受到 100 點傷害"
      */
-    t(key: string, ...args: string[]): string {
+    t(key: string, ...args: (string | number)[]): string {
         const alias = firstYearAlias(key);
         if (alias) return this.tr(alias[0], alias[1], ...args);
         // doc_spec_0342 §4.2：目標語系缺條目時依 zh-TW → zh-CN 回退（只查已載入的語系），最後回傳 key
@@ -148,7 +148,7 @@ export class I18nSystem {
      * 新 key 的 zhTW 來自翻譯申請檔（i18n-requests）；缺字只記一次警告，方便翻譯管理員補譯。
      * 既有 t(key) 契約不變（缺字回傳 key，呼叫端依此判斷）。
      */
-    tr(key: string, zhTWSource: string, ...args: string[]): string {
+    tr(key: string, zhTWSource: string, ...args: (string | number)[]): string {
         const alias = firstYearAlias(key);
         if (alias) return this.tr(alias[0], alias[1], ...args);
         const tableOf = (locale: string) => this.cache.get(locale as LocaleCode)?.strings;
@@ -161,7 +161,7 @@ export class I18nSystem {
     }
 
     /** t／tr 的共同出口：展開 {@key} 引用（例：新手引導官代號，改名只改一處）、填參數 */
-    private compose(str: string, args: readonly string[]): string {
+    private compose(str: string, args: readonly (string | number)[]): string {
         let blocked = false;
         const resolved = str.replace(/\{@([\w.-]+)\}/g, (_m, ref: string) => {
             const text = this.t(ref);
