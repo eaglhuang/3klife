@@ -22,7 +22,12 @@ export const SEASON_DIGEST_TEXTS = Object.freeze({
     unread: { key: 'ui.season_digest.unread', fallback: '新' },
     mailboxTitle: { key: 'ui.season_digest.mailbox_title', fallback: '季報信箱' },
     mailboxEntry: { key: 'ui.season_digest.mailbox_entry', fallback: '季報信箱' },
-    toast: { key: 'ui.season_digest.toast', fallback: '任務回報先收進右下角「季報信箱」了，不急著看，報表不會跑。' },
+});
+
+/** 收進信箱時的一句提示（走 i18n-requests/first-10min-fix-1228b.json；缺譯時退回中文原文） */
+export const SEASON_DIGEST_TOASTS = Object.freeze({
+    report: { key: 'ui.season_digest.toast_report', fallback: '本季戰報收在「季報信箱」了，不急著看。' },
+    withMission: { key: 'ui.season_digest.toast_report_mission', fallback: '本季戰報和任務回報收在「季報信箱」了，不急著看。' },
 });
 
 /** 翻譯管理員補入四語系前的新文案（走 i18n-requests/post-battle-quiet-gate-1216.json；缺譯時退回中文原文） */
