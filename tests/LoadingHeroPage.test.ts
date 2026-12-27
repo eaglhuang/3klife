@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { asAdults } from './AdultFixture';
 import { LOADING_HERO, loadingClamp, loadingHasText, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
 import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 
@@ -52,5 +53,5 @@ export function createLoadingHeroPageSuite(): TestSuite {
         }
     });
 
-    return suite;
+    return asAdults(suite); // 這組測台詞內容，年齡另見 MinorLineGate.test
 }
