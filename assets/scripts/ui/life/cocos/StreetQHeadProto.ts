@@ -100,6 +100,7 @@ import duoJson from '../../../../resources/data/life-duo-lines.json';
 import { LIFE_DUO_LINES_ZH } from './LifeDuoLinesZh';
 import type { DuoLine } from '../LifeDuoLines';
 import type { AutoActorView, AutoInteractKind, AutoLineProvider, AutoRun, DuoLineProvider } from '../StreetAutoInteractModel';
+import { isLineBlockedFor } from '../../../core/systems/AdultGate';
 
 const { ccclass } = _decorator;
 
@@ -1160,7 +1161,12 @@ export class StreetQHeadProto extends Component {
         const line = pickSoloLine(charPopupJson.soloLines as SoloLine[], this.popupSeed, this.popupLastId);
         if (!line) return '';
         this.popupLastId = line.id;
-        return this.lineText(line);
+        const text = this.lineText(line);
+        return this.popupActor && this.lineBlocked(this.popupActor, text) ? '' : text;
+    }
+
+    private lineBlocked(a: Actor, text: string): boolean {
+        return isLineBlockedFor(realGeneralKeyOf(a.cast.id), text);
     }
 
     /** 打招呼：武將換一句生活台詞（同一人不重複上一句） */
@@ -1194,7 +1200,8 @@ export class StreetQHeadProto extends Component {
         const r = pickSoloLine(act.replies, this.popupSeed, this.popupLastId);
         if (!r) return;
         this.popupLastId = r.id;
-        this.popupLine!.string = this.tOr(r.key, r.zh);
+        const reply = this.tOr(r.key, r.zh);
+        this.popupLine!.string = this.lineBlocked(this.popupActor, reply) ? this.nextLine() : reply;
     }
 
     /** 看看他在做什麼：顯示所在店面，並把名字泡泡拉出來 */
@@ -1509,7 +1516,8 @@ export class StreetQHeadProto extends Component {
             const low = this.needBook.lowest(a.cast.id, this.needCfg);
             if (low) out.push({ id: `need:${a.cast.id}`, actor: a, text: this.needCfg.icons[low.need], kind: 'praise' });
         }
-        return orderByBubblePriority(out.filter((b) => b.actor.inside <= 0)).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
+        // 街上所有泡泡的年齡閘（台詞、抓放、稱讚、同伴閒聊都經過這裡）
+        return orderByBubblePriority(out.filter((b) => b.actor.inside <= 0 && !this.lineBlocked(b.actor, b.text))).slice(0, Math.min(BUBBLE_POOL, this.cfg.bubble.maxShown));
     }
 
     private feetAnchor(a: Actor): { x: number; y: number } {

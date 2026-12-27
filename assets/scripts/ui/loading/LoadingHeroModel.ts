@@ -5,6 +5,8 @@
  * 尺寸單位 css px。
  */
 
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
+
 export const LOADING_HERO = { name: 28, text: 18, line: 26, pad: 14, gap: 8, bar: 10 } as const;
 
 /** 還沒定案、先藏起來的詞：小提示與生平含有任何一個就不用 */
@@ -20,8 +22,8 @@ export interface LoadingHeroText {
 export function loadingHeroText(
     general: { id: string; name?: string; title?: string; historicalQuip?: string }, lines: Readonly<Record<string, string>>,
 ): LoadingHeroText {
-    const line = lines[general.id];
-    const bio = general.historicalQuip?.trim() ?? '';
+    const line = isLineBlockedFor(general.id, lines[general.id]) ? '' : lines[general.id];
+    const bio = isLineBlockedFor(general.id, general.historicalQuip) ? '' : general.historicalQuip?.trim() ?? '';
     return {
         name: general.name ?? general.id,
         title: (general.title ?? '').replace(/[【】]/g, '').trim(),
