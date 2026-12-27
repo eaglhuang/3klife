@@ -1,0 +1,98 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9ddcd37f8..e3038d88c 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -3866,6 +3866,7 @@ export class LifeProtoScene extends Component {
+     private onAvatarTap(id: string): void {
+         const a = this.actors.find((x) => x.id === id);
+         if (!a || this.streetGift || this.marriagePage || this.streetEncounter?.busy) return;
++        if (this.ringAct) { this.ringAct.skip(); return; } // 和點街景一樣：演出中點頭像先收尾
+         if (this.isShopInterior()) this.onVenueFigureTap(id); else this.onPersonTapped(a);
+     }
+ 
+@@ -6339,6 +6340,7 @@ export class LifeProtoScene extends Component {
+             this.h = cs.height;
+             this.streetActs.stopAll();
+             this.closeSpotList?.();
++            if (this.streetGift) this.closeStreetGift(); // 送禮列按舊尺寸排的，轉向直接收起（沒開就別動停步狀態）
+             this.relayout();
+             this.reseatActors();
+             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
+diff --git a/assets/scripts/ui/life/cocos/LifeRingAct.ts b/assets/scripts/ui/life/cocos/LifeRingAct.ts
+index c93272381..18c1ffefd 100644
+--- a/assets/scripts/ui/life/cocos/LifeRingAct.ts
++++ b/assets/scripts/ui/life/cocos/LifeRingAct.ts
+@@ -95,8 +95,12 @@ export interface RingActOptions {
+     onDone: () => void;
+ }
+ 
++/** 正在播的那一段：一次只播一段 */
++let playing: (() => void) | null = null;
++
+ /** 玩家對武將 */
+ export function playRingAct(o: RingActOptions): RingActHandle {
++    playing?.(); // 上一段還在就直接收掉（不補它的收尾），免得兩段疊在一起、第一段收不掉
+     const root = uiNode(o.parent, 'LifeRingAct');
+     root.setPosition(o.x, o.y, 0);
+     const s = 24 * o.unit;
+@@ -140,6 +144,7 @@ export function playRingAct(o: RingActOptions): RingActHandle {
+     const timer = { t: 0 };
+     const close = (): void => {
+         done = true;
++        if (playing === close) playing = null;
+         Tween.stopAllByTarget(timer);
+         if (root.isValid) root.destroy();
+     };
+@@ -149,6 +154,7 @@ export function playRingAct(o: RingActOptions): RingActHandle {
+         o.onDone();
+     };
+     tween(timer).delay(MEET_SEC + HOLD_SEC).call(finish).start();
++    playing = close;
+     return { root, skip: finish, close };
+ }
+ 
+diff --git a/tests/StreetRingFix.test.ts b/tests/StreetRingFix.test.ts
+new file mode 100644
+index 000000000..8ac9ca78d
+--- /dev/null
++++ b/tests/StreetRingFix.test.ts
+@@ -0,0 +1,39 @@
++// @spec-source → 1228-b 驗收建議 2、3：大街演出一次一段；送禮列轉向收起
++import { assert, TestSuite } from './TestRunner';
++import { Graphics, Node } from 'cc';
++import { playRingAct } from '../assets/scripts/ui/life/cocos/LifeRingAct';
++
++export function createStreetRingFixSuite(): TestSuite {
++    const suite = new TestSuite('大街環形選單修正');
++    const act = (parent: Node, onDone: () => void) => playRingAct({ parent, x: 0, y: 0, unit: 1, action: 'talk', onDone });
++
++    suite.test('第二段開播，第一段直接收掉且不補收尾；收尾只跑一次', () => {
++        // 別的測試可能換掉過 Graphics 假件，補上畫線常數
++        const g = Graphics as any;
++        g.LineCap ??= { BUTT: 0, ROUND: 1, SQUARE: 2 };
++        g.LineJoin ??= { BEVEL: 0, ROUND: 1, MITER: 2 };
++        const parent = new Node('street');
++        let first = 0, second = 0;
++        const a = act(parent, () => { first++; });
++        // 假節點沒有銷毀：掛上去看第一段有沒有被收
++        let destroyed = 0;
++        Object.assign(a.root, { isValid: true, destroy: () => { destroyed++; } });
++        const b = act(parent, () => { second++; });
++        assert.equals(1, destroyed);
++        // 假 tween 一開播就收尾，這裡只看收掉之後再點不會重複收尾
++        const before = `${first},${second}`;
++        a.skip();
++        b.skip();
++        b.skip();
++        assert.equals(before, `${first},${second}`);
++    });
++
++    suite.test('大街接線：演出中點頭像先收尾；轉向收送禮列', () => {
++        const src = require('fs').readFileSync('assets/scripts/ui/life/cocos/LifeProtoScene.ts', 'utf8') as string;
++        const tap = src.slice(src.indexOf('private onAvatarTap('), src.indexOf('private isShopInterior('));
++        assert.isTrue(tap.includes('if (this.ringAct) { this.ringAct.skip(); return; }'));
++        assert.isTrue(/this\.closeSpotList\?\.\(\);\s*if \(this\.streetGift\) this\.closeStreetGift\(\);[^\n]*\s*this\.relayout\(\);/.test(src));
++    });
++
++    return suite;
++}
