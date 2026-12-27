@@ -22,6 +22,18 @@ export function lifeIdOfGeneral(generalId: string, presentLifeIds: readonly stri
     return presentLifeIds.find((id) => sameGeneralId(id, generalId));
 }
 
+/**
+ * 在城名單排序：已標記（首訪要找／有故事／有戲）或有事找你（待回應請求）的人並排最前，其餘照原順序。
+ * requesterIds 是名冊 id；realIdOf 把街上生活 id 換成名冊 id。
+ */
+export function orderCityPeople<T extends { id: string; index: number }>(
+    actors: readonly T[], markedLifeIds: readonly string[], requesterIds: readonly string[], realIdOf: (lifeId: string) => string,
+): { actor: T; mark: boolean }[] {
+    return actors
+        .map((actor) => ({ actor, mark: markedLifeIds.indexOf(actor.id) >= 0 || requesterIds.some((r) => sameGeneralId(r, realIdOf(actor.id))) }))
+        .sort((x, y) => Number(y.mark) - Number(x.mark) || x.actor.index - y.actor.index);
+}
+
 /** 頭上標記：功能旗標關閉時一律不顯示 */
 export function visibleBondBadge(bondsEnabled: boolean, badge: string | undefined): string | undefined {
     return bondsEnabled && badge ? badge : undefined;

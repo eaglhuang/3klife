@@ -140,7 +140,9 @@
             releaseBleed(root);
             return;
         }
-        if (root && root.getAttribute('data-season') !== state.season) {
+        const dir = state.dir || 'hall-bleed/';
+        const key = dir + state.season;
+        if (root && root.getAttribute('data-season') !== key) {
             releaseBleed(root);
             root = null;
         }
@@ -148,13 +150,13 @@
         if (!root) {
             root = doc.createElement('div');
             root.id = BLEED_ID;
-            root.setAttribute('data-season', state.season);
+            root.setAttribute('data-season', key);
             root.setAttribute('aria-hidden', 'true');
             root.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none';
             boxes.forEach(function (box) {
                 const img = doc.createElement('img');
                 img.alt = '';
-                img.src = 'hall-bleed/' + state.season + '-' + box.part + '.jpg';
+                img.src = dir + state.season + '-' + box.part + '.jpg';
                 root.appendChild(img);
             });
             root.appendChild(doc.createElement('div'));

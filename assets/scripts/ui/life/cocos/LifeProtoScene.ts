@@ -15,7 +15,7 @@ import { isRingBlocked } from '../LifeRingGate';
 import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
-import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, Tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -100,6 +100,8 @@ import { defaultStatesFromRoster } from '../../../core/life/LifeSceneChooser';
 import { DEFAULT_SCHEDULE_PROVIDER } from '../../../core/life/LifeScheduleProvider';
 import type { ScheduleProvider } from '../../../core/life/LifeScheduleProvider';
 import { services } from '../../../core/managers/ServiceLoader';
+import { sendHallBleed, streetBleedState } from '../../core/HallBleed';
+import { peekOrientation } from '../../core/OrientationManager';
 import { STREET_PAIR_MENU_EVENT, buildPairMenuPayload } from '../StreetPairMenuEvents';
 import { LifeStreetSocialHost } from './LifeStreetSocialHost';
 import { LifeStoryHost } from './LifeStoryHost';
@@ -122,7 +124,7 @@ import { LIFE_WHY_FALLBACK_ZH } from './LifeWhyFallbackZh';
 import { seasonKeyOf } from '../../../core/life/LifeSkillPracticeQuota';
 import { isWorkVenue, workBlockKey, workButtonRel, workButtonText, workUsesMiniGame, workEnterText, playButtonKey, workRewardExtra } from '../LifeWorkButtonPlan';
 import { openWorkMiniGame } from '../work/WorkMiniGame';
-import { isSocialBlocked } from '../LifeStreetSocialModel';
+import { isSocialBlocked, orderCityPeople } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
@@ -245,6 +247,7 @@ import { bestRelation, profileEventPublic, profileEvents, relationReasonKey, wor
 import { findSentence } from './LifeFindSentence';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LifeCityMapPanel } from './LifeCityMapPanel';
+import { PageNodePool } from '../../core/PageNodePool';
 import { StreetWeather, mapWeatherEffects, mapWeatherRains, mountStreetWeather, pinToScreen } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
 import { FESTIVAL_ACTS, festivalDecor, lifeFestivalOf } from '../LifeFestival';
@@ -326,6 +329,9 @@ import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.js
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
+/** 表情符號節點池上限（同時冒出的表情數；超過就收掉最早的一個再借） */
+const GESTURE_POOL_MAX = 16;
+
 function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
     const file = lifeBankExchangeJson as { enabled: boolean; venues: Record<string, Record<string, never>> };
     if (!file.enabled) return null;
@@ -627,6 +633,8 @@ export class LifeProtoScene extends Component {
     private viewSnapSec = 0;
     /** 頭上的小動作與表情符號（道別、生活感） */
     private gestures: Record<string, { clip: string | null; left: number; node: Node; habit: boolean }> = Object.create(null);
+    /** 表情節點有上限的重用池（還池不 destroy；離開大街才銷毀閒置） */
+    private readonly gesturePool = new PageNodePool(() => newUiNode('LifeGesture', null), GESTURE_POOL_MAX);
     private readonly habits = createHabitState();
     /** 日常動作（吃、買、下棋、練武、結伴、招手） */
     private readonly dailyActs = new LifeDailyActsRunner();
@@ -664,6 +672,8 @@ export class LifeProtoScene extends Component {
     } | null = null;
     /** 街上目前畫出的天氣粒子；沒畫天氣層時是空的 */
     private streetWeatherFx: readonly AmbientKind[] = [];
+    /** 上一幀天氣層的 key（變了才重算粒子與街上行為用的天氣） */
+    private streetWeatherKey = '';
     private weatherClock = 0;
     private weatherWait = MINI_WEATHER_GAP_SEC;
     private readonly weatherLastAt: Record<string, number> = Object.create(null);
@@ -2349,7 +2359,7 @@ export class LifeProtoScene extends Component {
         return this.opts.visit?.phase === 'searching';
     }
 
-    /** 找人鈕點開的名單：有故事／有戲／首訪要找的人排最前並標記 */
+    /** 找人鈕點開的名單：有故事／有戲／有事找你／首訪要找的人排最前並標記 */
     private openCityPeople(): void {
         if (this.node.getChildByName('LifeCityPeople')) return;
         this.pageReopeners['LifeCityPeople'] = () => this.openCityPeople();
@@ -2360,10 +2370,11 @@ export class LifeProtoScene extends Component {
         for (const a of this.actors) {
             if (cast.indexOf(this.realIdOfActor(a.id)) >= 0 || (this.showBadge?.isValid && this.showBadge.parent === a.view.root)) marked.push(a.id);
         }
-        const rank = (a: Actor): number => (marked.indexOf(a.id) >= 0 ? 0 : 1);
-        const people = this.cityActors().sort((x, y) => rank(x) - rank(y) || x.index - y.index).map((a) => {
+        // 有事找你＝信箱裡還沒回應的武將請求
+        const asking = services().session.mindMailbox().filter((r) => r.status === 'PENDING').map((r) => r.generalId);
+        const people = orderCityPeople(this.cityActors(), marked, asking, (id) => this.realIdOfActor(id)).map(({ actor: a, mark }) => {
             const hp = this.headPickOf(a.id);
-            return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark: rank(a) === 0 };
+            return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark };
         });
         new LifeCityPeopleList(this.node, {
             w: this.w, h: this.h, people,
@@ -2844,13 +2855,12 @@ export class LifeProtoScene extends Component {
     private syncStreetWeather(): void {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
-        if (!show) this.streetWeatherFx = [];
         const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${this.w}|${this.h}` : '';
-        const node = this.streetWeather.sync(show, key, () => {
-            // 粒子與街上行為用同一份結果
-            this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
-            return mountStreetWeather(this.worldNode, this.streetWeatherFx, this.w, this.h);
-        });
+        // 粒子與街上行為用同一份結果；只在 key 變了（含重新顯示）時重算
+        if (!show) this.streetWeatherFx = [];
+        else if (key !== this.streetWeatherKey) this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
+        this.streetWeatherKey = key;
+        const node = this.streetWeather.sync(show, key, () => mountStreetWeather(this.worldNode, this.streetWeatherFx, this.w, this.h));
         if (node) pinToScreen(node, this.worldNode);
     }
 
@@ -3241,6 +3251,8 @@ export class LifeProtoScene extends Component {
     /** 第二層版面：彈跳大頭與商店街長街（lifeStreetStyle.bigHead） */
     private readonly bigHeads = new Map<string, LifeStreetBigHead>();
     private longArt: LifeStreetLongArt | null = null;
+    /** 大街是否正送出長街邊底圖（離開時要還原成收掉） */
+    private streetBleedOn = false;
 
     /** 點人：停步、（街上點人時）轉向點擊處、跳一下；greetSec 秒後由 stepGreet 恢復行程 */
     private greetActor(a: Actor, tapX?: number): void {
@@ -4503,6 +4515,7 @@ export class LifeProtoScene extends Component {
     private applyGround(): void {
         const season = seasonOfQuarter(this.viewQuarter());
         this.longArt?.setSeason(season); // 長街底圖跟著換季
+        this.syncStreetBleed();
         this.tint.setBase(this.groundBox, hexToColor(this.cfg.ground[season]));
     }
 
@@ -5144,6 +5157,7 @@ export class LifeProtoScene extends Component {
         });
         this.signs?.relayout(ww, h, portrait);
         this.longArt?.relayout(ww, h);
+        this.syncStreetBleed();
         // 店名牌定位後才知道進街要下移多少
         if (widened) { this.camY = this.entryCamera(camK); this.placeWorld(); }
         this.crowdDirty = true; // 店名牌剛換位置，街坊下一幀照新位置重排
@@ -6719,10 +6733,19 @@ export class LifeProtoScene extends Component {
 
     private startGesture(a: Actor, clip: string | null, emote: CityEmote, sec: number, habit = false): void {
         this.endGesture(a.id);
+        // 借滿：收掉最早的一個表情再借
+        if (this.gesturePool.liveCount >= GESTURE_POOL_MAX) {
+            const oldest = Object.keys(this.gestures)[0];
+            if (oldest) this.endGesture(oldest);
+        }
+        const node = this.gesturePool.acquire(a.view.root);
+        // 重用的節點：透明度與畫的圖回到預設
+        const fade = node.getComponent(UIOpacity);
+        if (fade) fade.opacity = 255;
+        node.getComponent(Graphics)?.clear();
         const r = Math.max(10, this.layout.headH * 0.35);
-        const node = newUiNode('LifeGesture', a.view.root);
         node.setPosition(0, this.bodyH(a) + r * 1.2, 0);
-        paintCityEmote(node.addComponent(Graphics), emote, r);
+        paintCityEmote(node.getComponent(Graphics) ?? node.addComponent(Graphics), emote, r);
         this.gestures[a.id] = { clip, left: sec, node, habit };
     }
 
@@ -6730,7 +6753,14 @@ export class LifeProtoScene extends Component {
         const g = this.gestures[id];
         if (!g) return;
         delete this.gestures[id];
-        if (g.node.isValid) g.node.destroy();
+        if (this.gesturePool.owns(g.node)) this.gesturePool.release(g.node);
+        else if (g.node.isValid) g.node.destroy();
+    }
+
+    /** 離開大街：表情全收掉，節點銷毀 */
+    private clearGestures(): void {
+        Object.keys(this.gestures).forEach((id) => this.endGesture(id));
+        this.gesturePool.clear();
     }
 
     private stepGestures(dt: number): void {
@@ -7504,6 +7534,7 @@ export class LifeProtoScene extends Component {
     private applySceneArt(sceneId: string): void {
         const token = ++this.artToken;
         this.longArt?.setVisible(sceneId === STREET_SCENE_ID);
+        this.syncStreetBleed();
         if (this.longArt && sceneId === STREET_SCENE_ID) { this.clearSceneArt(); this.setArtVisible(true); return; }
         const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
@@ -7522,6 +7553,25 @@ export class LifeProtoScene extends Component {
             this.artSprite.spriteFrame = frame;
             this.setArtVisible(true);
         });
+    }
+
+    /** 直拿且長街看得到時，邊底圖用同一支 sendHallBleed 接到上下安全區；否則還原（收掉） */
+    private syncStreetBleed(): void {
+        const art = this.longArt?.art;
+        const size = art?.getComponent(UITransform)?.contentSize;
+        if (!this.isValid || !art || !size || !art.activeInHierarchy || peekOrientation() !== 'portrait') { this.releaseStreetBleed(); return; }
+        const season = services().session.gameTime.currentSeason;
+        const state = streetBleedState(view.getVisibleSize(), { width: size.width, height: size.height, y: art.position.y }, season);
+        if (!state) { this.releaseStreetBleed(); return; }
+        this.streetBleedOn = true;
+        sendHallBleed(state);
+    }
+
+    /** 離開大街（或不再顯示長街）：只在自己送過時才收掉，不動別人的設定 */
+    private releaseStreetBleed(): void {
+        if (!this.streetBleedOn) return;
+        this.streetBleedOn = false;
+        sendHallBleed(null);
     }
 
     private clearSceneArt(): void {
@@ -7563,7 +7613,9 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('streetBleed', () => this.releaseStreetBleed());
         step('bubbleView.clear', () => setBubbleView(null));
+        step('gesture.clear', () => this.clearGestures());
         step('findBtn.destroy', () => this.findBtn?.destroy());
         step('lifeWeek.close', () => this.lifeWeek.close());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailUi = null; });

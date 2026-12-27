@@ -4,7 +4,7 @@
  * 街上 overlay 開著時由 StreetQHeadProto 畫，這裡不重複畫（見 StreetBubbleEvents.shouldDrawFallbackBubble）。
  * 同一武將新泡泡取代舊的；LIFE_HEAD_BUBBLE_SEC 秒後移除。找不到節點時不畫（呼叫端已有 toast）。
  */
-import { Color, EventTouch, Graphics, Label, Node, sys, Tween, tween, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, sys, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -197,6 +197,7 @@ export function showLifeHeadBubble(
     lb.fontSize = font;
     lb.overflow = Label.Overflow.SHRINK;
     lb.lineHeight = lay.lineH;
+    lb.color = TEXT;
     lb.string = lay.lines.join('\n');
     fitLabel(lb, lay.w, lay.h, PAD_X);
     lb.enableWrapText = true;

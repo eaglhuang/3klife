@@ -117,3 +117,12 @@ const POPUPS_PASS: ReadonlySet<string> = new Set(['DomesticHost']);
 export function holdsLobbyPopups(children: ReadonlyArray<NamedActiveNode>): boolean {
     return children.some((child) => child.activeInHierarchy && isLobbySubpageNode(child.name) && !POPUPS_PASS.has(child.name));
 }
+
+/** 提示也先收著的子頁（培育、入學）；其他子頁靠提示回報操作結果，照常出 */
+const TOASTS_HELD: ReadonlySet<string> = new Set(['AcademyEnrollHost', 'NurtureFlowHost', 'NurtureHubPage']);
+
+export function holdsLobbyToasts(children: ReadonlyArray<NamedActiveNode>): boolean {
+    // 修業頁自己管提示（演出時收、平常要看得到操作回饋），開著時大廳這邊放手
+    if (children.some((child) => child.activeInHierarchy && child.name === 'AcademySessionPage')) return false;
+    return children.some((child) => child.activeInHierarchy && TOASTS_HELD.has(child.name));
+}
