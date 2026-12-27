@@ -64,6 +64,34 @@
 
 B1（含 B1a 實機確認）→ 前置節點池 → A1（連 A6、A7）→ A3 → A2、A4 → B3～B6 → 其餘。
 
+## C. 學府補讀（底 `cloud/stack-1228-b` 48fb73563）
+
+整檔讀：AcademyMobileFx、AcademyMobileLessonScene、AcademyFestivalPage、AcademyRivalPage、AcademyFestivalReward、AcademyResonanceReward、AcademyGoddessPrayerFxAdapter。其餘 Academy 檔（合計約 2.8 萬行）只做關鍵字掃描、讀可疑段落，**沒有逐行讀完**。
+
+### C-A 反覆建節點
+
+| # | 嚴重度 | 檔案:行 | 每次節點 | 頻率 | 接法 |
+|---|---|---|---|---|---|
+| C1 | 高 | `ui/coreux/AcademyMobileLessonScene.ts:236-611`（銷毀 `:751-761`） | 整個上課蓋層，推測約 100～180 | 每次修習 | 場景保留重用；退一步只把角色 rig 與數字池化 |
+| C2 | 高 | `AcademyMobileFx.ts:206-281`（LessonActRig） | 每角色約 7～15 | 手機版每次上課 | `QActorPool`；重用前 `g.clear()` |
+| C3 | 中 | `AcademyBurstScene.ts:311-400`（銷毀 `:707`） | 推測約 30～45 | 有彩圈教官那次 | 場景保留重用或大頭、數字進池 |
+| C4 | 中 | `AcademyMobileFx.ts:109-131,133-169` | 1～2（含一個新 UxPainter） | 結算、休息、錨點改變 | `QActorPool`；歸還停 tween、復位、`painter.clear()` |
+| C5 | 中低 | `AcademySessionPage.ts:230-245`（清除 `:170-173`） | 1～5 | 非手機版每次修習 | `QActorPool` |
+| C6 | 低（推測沒掛上） | `ui/core/AcademyAchievementChildPanel.ts:88-100` | 每列 1 | 重畫 | `removeAllChildren` 沒 destroy，**舊節點留在記憶體**；改 `destroyAllChildren` |
+
+不用改：`AcademyTrainFxLayer`、教官格、`AcademyGoddessPrayerFx` 是固定節點重用。
+
+### C-B 貼圖借了沒還
+
+| # | 嚴重度 | 位置 | 大小 | 修法 |
+|---|---|---|---|---|
+| C7 | 中高 | 圖還沒載完就離開：`AcademyMobileLessonScene.ts:250-262`、`AcademyBurstScene.ts:312-318`，根因在 `core/systems/ResourceManager.ts:434-453` | 場景圖最大約 3.5MB | 載完時若該 tag 的借用已撤銷就直接放掉（一次修好所有呼叫端） |
+| C8 | 中 | `UxPage.ts:19-30` 被直接 `destroy` 時不呼叫 `painter.clear()`（`AcademyEnrollPage.ts:57`、`FormationPage.ts:54`、`ProgressReviewPage.ts:26`、`ReplacePage.ts:24`） | 依頁面 | `UxPage` 加 `NODE_DESTROYED` 時 `clear()`（需實測銷毀順序） |
+| C9 | 中 | `LobbyScene.ts:2630`→`AcademyStageHost.ts:60-75` 載圖沒 tag | 半身像每張最大 2.2MB，上限粗估 79MB | 給 tag、`onDestroy` 時 `releaseByTag` |
+| C10 | 低 | `UxPainter.ts:502` 圖示沒 tag | 上限約 4.5MB | 加 tag 或視為常駐 |
+
+建議順序：C7、C8 → C1、C2 → 其餘。
+
 ## 沒涵蓋
 
-`ui/coreux/` 學府畫面的節點建立沒查；其餘 Academy 畫面只搜尋、沒逐檔讀；`GeneralAvatarLoader` 快取是不是刻意常駐沒判定。
+學府多數檔案沒逐行讀（見上）；非 Academy 檔名的血脈／培育畫面沒查；`GeneralAvatarLoader` 快取是不是刻意常駐沒判定。
