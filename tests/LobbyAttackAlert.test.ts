@@ -55,6 +55,17 @@ export function createLobbyAttackAlertSuite(): TestSuite {
         assert.isFalse(bar.includes('setTimeout') || bar.includes('tween'), '不自動消失');
     });
 
+    suite.test('快轉不清掉未讀：開始快轉與快轉中平安的季都保留', () => {
+        noteSeasonAttacks('a', lines(2));
+        for (const count of [0, 1, 0]) noteSeasonAttacks('a', lines(count), true);
+        assert.equals(3, unseenAttackCount('a'));
+        assert.equals(3, attackNoticeLines('a').length);
+        const lobby = read('ui/scenes/LobbyScene.ts');
+        const start = lobby.indexOf('this._fastForwarding = true;');
+        const head = lobby.slice(start, lobby.indexOf('try {', start));
+        assert.isFalse(head.includes('ackAttackAlert') || head.includes('dismissAttackNotice'));
+    });
+
     suite.test('翻譯鍵沒進主檔時用內建中文', () => {
         assert.equals('敵軍來犯！守住了', attackToastText((key) => key, '守住了'));
         assert.equals('Raid! x', attackToastText((_key, line) => `Raid! ${line}`, 'x'));
@@ -64,7 +75,6 @@ export function createLobbyAttackAlertSuite(): TestSuite {
         const lobby = read('ui/scenes/LobbyScene.ts');
         const binder = read('ui/core/LobbyHallScreenBinder.ts');
         assert.isTrue(lobby.includes('noteSeasonAttacks(services().session.clanUuid, attackLines, this._fastForwarding);'));
-        assert.isTrue(lobby.includes('this._fastForwarding = true;\n        // 紅點數字＝這次快轉期間的總來犯場數\n        ackAttackAlert();'));
         assert.isTrue(binder.includes('ackAttackAlert();\n                this.refreshMapAlert();\n                this._worldMap.open();'));
         assert.isTrue(binder.includes('setDockBadge(this._mapIcon, this._attackCount());'));
     });
