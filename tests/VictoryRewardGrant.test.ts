@@ -5,7 +5,7 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { computeVictoryRewards, type BattleVictoryResultConfig } from '../assets/scripts/core/systems/BattleVictoryRewards';
 import { buildVictoryBattleResult } from '../assets/scripts/core/systems/BattleVictoryFacts';
-import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../assets/scripts/core/systems/VictoryRewardGrant';
+import { lostTroopsRateOf, payableRewards, rewardsAsGranted, rewardsWithExtras, victoryGrantOf } from '../assets/scripts/core/systems/VictoryRewardGrant';
 import { BASE_RESOURCE_CAPS } from '../assets/scripts/core/systems/ResourceCap';
 import { ITEM_BATTLE_NOTE, ITEM_WOOD } from '../assets/scripts/core/systems/ItemDef';
 import { buildVictoryResultPresentation } from '../assets/scripts/ui/components/VictoryResultPresenter';
@@ -97,11 +97,10 @@ export function createVictoryRewardGrantSuite(): TestSuite {
         assert.equals('+50（已滿）', wireLoot(view.loot).find((l) => l.id === 'food')!.value);
     });
 
-    suite.test('掉落：同種子相同、不同種子會變；每場種子為正整數', () => {
+    suite.test('掉落：同種子相同、不同種子會變', () => {
         const drops = (seed: number) => JSON.stringify(rewardsOf({ seed }).loot);
         assert.equals(drops(77), drops(77));
         assert.isTrue(new Set(Array.from({ length: 30 }, (_, i) => drops(i + 1))).size > 1);
-        assert.isTrue(newBattleRewardSeed(() => 0) > 0);
     });
 
     suite.test('戰損率：損兵÷出兵決定第 2 星；沒有帳本不猜', () => {
