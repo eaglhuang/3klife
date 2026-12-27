@@ -1,0 +1,242 @@
+diff --git a/tests/CostCrashRig.ts b/tests/CostCrashRig.ts
+new file mode 100644
+index 000000000..5c223c00c
+--- /dev/null
++++ b/tests/CostCrashRig.ts
+@@ -0,0 +1,162 @@
++/**
++ * CostCrashRig — 「任一個寫檔點被關掉」的表格架子。
++ * 一種扣款寫一列 CostRow；架子記下每次寫檔後磁碟的樣子，逐點重開比對，再重做一次。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { LocalGachaService } from '../assets/scripts/core/services/LocalGachaService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { coalesceSave } from '../assets/scripts/core/systems/CoalesceSave';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++export const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
++export const readData = (name: string): any => JSON.parse(fs.readFileSync(`assets/resources/data/${name}.json`, 'utf8'));
++
++/** 每次寫檔完就拍一張整個儲存的照片（一次 setIfMatches 在 IndexedDB 是同一筆交易） */
++class RecordingAdapter extends MemoryStorageAdapter {
++    readonly images: [string, unknown][][] = [];
++    private readonly _keys = new Set<string>();
++    private _inBatch = false;
++    recording = false;
++
++    async set<T>(key: string, value: T): Promise<void> {
++        this._keys.add(key);
++        await super.set(key, value);
++        if (!this._inBatch) await this._shoot();
++    }
++
++    async setIfMatches(...args: any[]): Promise<boolean> {
++        this._inBatch = true;
++        let ok = false;
++        try { ok = await (MemoryStorageAdapter.prototype as any).setIfMatches.apply(this, args); } finally { this._inBatch = false; }
++        if (ok) await this._shoot();
++        return ok;
++    }
++
++    async image(): Promise<[string, unknown][]> {
++        const out: [string, unknown][] = [];
++        for (const key of this._keys) {
++            const value = await this.get(key);
++            if (value !== null) out.push([key, value]);
++        }
++        return out;
++    }
++
++    async restore(image: [string, unknown][]): Promise<void> {
++        for (const [key, value] of image) { this._keys.add(key); await super.set(key, value); }
++    }
++
++    private async _shoot(): Promise<void> {
++        if (this.recording) this.images.push(await this.image());
++    }
++}
++
++export interface CostCtx {
++    session: GameSession;
++    /** 大廳同款錢包：扣款寫回後併寫存檔 */
++    gacha: LocalGachaService;
++    gold: { gold: () => number; spendGold: (n: number) => boolean; grantGold: (n: number) => void };
++    adapter: RecordingAdapter;
++}
++
++export async function openGame(image: [string, unknown][] | null, roster: GeneralConfig[] = []): Promise<CostCtx> {
++    const adapter = new RecordingAdapter();
++    if (image) await adapter.restore(image);
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore(image ? [] : roster));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(false);
++    session.configureFamily(readData('family-config'));
++    if (image) await session.load();
++    session.setAutoSave(true);
++    const save = coalesceSave(() => { void session.save(); });
++    const gacha = new LocalGachaService({
++        readPity: () => session.gachaPityBook,
++        writePity: (book) => { session.setGachaPityBook(book); save(); },
++        readWallet: () => session.gachaWalletSave,
++        writeWallet: (wallet) => { session.setGachaWalletSave(wallet); save(); },
++        revision: () => session.gachaRevision,
++    });
++    const gold = {
++        gold: () => gacha.getCurrencyAmount('gold'),
++        spendGold: (n: number) => gacha.spendCurrency('gold', n),
++        grantGold: (n: number) => { gacha.grantCurrency('gold', n); },
++    };
++    return { session, gacha, gold, adapter };
++}
++
++export interface CostRow {
++    name: string;
++    roster?: GeneralConfig[];
++    /** 備料：錢、道具、前置狀態 */
++    arrange(ctx: CostCtx): unknown;
++    /** 玩家按下去那一下（走真正的入口） */
++    act(ctx: CostCtx): unknown;
++    /** 付出的那一邊（銀兩、金、券…） */
++    cost(ctx: CostCtx): number;
++    /** 拿到的那一邊（任何可比對的值） */
++    effect(ctx: CostCtx): unknown;
++}
++
++const look = (row: CostRow, ctx: CostCtx) => JSON.stringify({ cost: row.cost(ctx), effect: row.effect(ctx) });
++
++/** 回傳寫檔次數；有半套或重做多扣／多拿就丟錯 */
++export async function crashTest(row: CostRow): Promise<number> {
++    const first = await openGame(null, row.roster ?? []);
++    await row.arrange(first);
++    await first.session.save();
++    await tick();
++    const base = await first.adapter.image();
++    const before = await openGame(base);
++    const was = look(row, before);
++    const run = await openGame(base);
++    assert.equals(was, look(row, run), `${row.name}：備料重開後要一樣`);
++    run.adapter.recording = true;
++    await row.act(run);
++    await tick(); await tick();
++    const done = look(row, run);
++    assert.isTrue(done !== was, `${row.name}：動作沒生效（備料不足？）${done}`);
++    assert.isTrue(run.adapter.images.length > 0, `${row.name}：沒有寫檔`);
++    const points = [base, ...run.adapter.images];
++    for (let n = 0; n < points.length; n++) {
++        const again = await openGame(points[n]);
++        const seen = look(row, again);
++        assert.isTrue(seen === was || seen === done, `${row.name}：第 ${n} 個寫檔點半套 ${seen}（前 ${was}／後 ${done}）`);
++        // 重做一次：沒做過的要做得出一樣的結果；做過的再按一次，扣款和拿到的要一起動或都不動
++        await row.act(again);
++        await tick(); await tick();
++        const redo = look(row, again);
++        if (seen === was) {
++            assert.equals(done, redo, `${row.name}：第 ${n} 點重做結果不同`);
++        } else {
++            const [a, b] = [JSON.parse(seen), JSON.parse(redo)];
++            assert.equals(a.cost === b.cost, JSON.stringify(a.effect) === JSON.stringify(b.effect), `${row.name}：第 ${n} 點重做只動一邊 ${seen} → ${redo}`);
++        }
++    }
++    assert.equals(done, look(row, await openGame(points[points.length - 1])), `${row.name}：最後一筆要是完成版`);
++    return run.adapter.images.length;
++}
++
++/** 有些列要把全域單例指到測試局：每列給全新的，跑完放回原本的，不污染後面的測試 */
++export async function withFreshSingletons(run: () => Promise<unknown>): Promise<void> {
++    const loader = ServiceLoader as unknown as { instance: unknown };
++    const friends = FriendshipService as unknown as { _instance: unknown };
++    const kept = [loader.instance, friends._instance];
++    loader.instance = null;
++    friends._instance = null;
++    try {
++        await run();
++    } finally {
++        [loader.instance, friends._instance] = kept;
++    }
++}
++
++export function costSuite(title: string, rows: CostRow[]): TestSuite {
++    const suite = new TestSuite(title);
++    for (const row of rows) suite.test(row.name, async () => { await withFreshSingletons(() => crashTest(row)); });
++    return suite;
++}
+diff --git a/tests/DupCardClosed.test.ts b/tests/DupCardClosed.test.ts
+new file mode 100644
+index 000000000..d5001de11
+--- /dev/null
++++ b/tests/DupCardClosed.test.ts
+@@ -0,0 +1,68 @@
++/** 重現：第二年起抽到已有的人，三選一彈窗開著時關頁，靈玉已扣、重複卡沒有入帳。 */
++import { TestSuite, assert } from './TestRunner';
++import { openGame, tick, readData, CostCtx } from './CostCrashRig';
++
++const req = (p: string): any => require(`../assets/scripts/${p}`);
++const services = () => req('core/managers/ServiceLoader').services();
++const settle = async () => { for (let i = 0; i < 20; i++) await tick(); };
++
++async function lobby(c: CostCtx): Promise<any> {
++    const l = services();
++    l.session = c.session;
++    l.createSaveStorageAdapter = () => c.adapter;
++    l.bindSaveStorage();
++    await c.session.load();
++    l.resource.loadJson = async (p: string) => JSON.parse(fs.readFileSync(`assets/resources/${p}.json`, 'utf8'));
++    const { LobbyScene } = req('ui/scenes/LobbyScene');
++    const scene: any = new LobbyScene();
++    const { GachaWalletPort } = req('core/api/localserver/GachaWalletPort');
++    l.bindWalletAuthority(new GachaWalletPort(scene._localGachaService));
++    return scene;
++}
++
++/** 畫面掛載改成只收按鈕處理器 */
++const total = (c: CostCtx) => c.session.roster.reduce((n: number, g: any) => n + (g.bloodlineUltimate?.stageCap ?? 1) * 100 + (g.starUpCards ?? 0) + (g.rebirthCount ?? 0) * 100000, 0);
++
++export function createDupCardClosedSuite(): TestSuite {
++    const suite = new TestSuite('DupCardClosed 重複卡彈窗中關頁');
++    suite.test('靈玉已扣、重複卡沒入帳（現況）', async () => {
++        const all = readData('generals');
++        const roster = (Array.isArray(all) ? all : all.generals).map((g: any) => ({ ...g }));
++        const c = await openGame(null, roster);
++        c.gacha.grantCurrency('gems', 100000);
++        await c.session.save();
++        await tick();
++        const wallet = JSON.stringify(c.gacha.getWalletSnapshot());
++        const scene = await lobby(c);
++        services().localApi.setRewardHooks?.({ entropy: () => '00'.repeat(32) });
++        scene._generals = roster;
++        await scene._loadGachaMainPools();
++        scene._showToast = () => {};
++        scene._spiritCardForInfusion = async () => null;
++        let asked = 0;
++        let reached: () => void = () => {};
++        const popup = new Promise<void>((done) => { reached = done; });
++        scene.askDuplicatePullRoutes = () => { asked += 1; reached(); return new Promise(() => {}); };
++        // 第三年：重複卡走三選一（不自動升星）
++        Object.defineProperty(c.session, 'currentYear', { get: () => 3, configurable: true });
++        const before = total(c);
++        const random = Math.random;
++        let n = 0;
++        Math.random = () => ((n += 0.137) % 1);
++        c.session.setRandomSource(Math.random);
++        try {
++            const run = scene._runLocalGacha(1).then(() => scene._routeGachaOwnedDuplicates(Promise.resolve()));
++            await Promise.race([popup, run, new Promise((done) => setTimeout(done, 60000))]);
++            await settle();
++        } finally { Math.random = random; }
++        assert.equals(1, asked, '要停在三選一');
++        const again = await openGame(await c.adapter.image());
++        const left = JSON.stringify(again.gacha.getWalletSnapshot());
++        const grants = again.session.rewardAuthority().meta().grants;
++        const record = grants.filter((g: any) => JSON.stringify(g.result).indexOf('DUPLICATE') >= 0).length;
++        console.log('DUPROW', JSON.stringify({ walletBefore: wallet, walletAfter: left, cardsBefore: before, cardsAfter: total(again), bond: again.session.bondPoints, record }));
++        assert.isTrue(left !== wallet, '抽卡已扣款');
++        assert.equals(before, total(again), '重複卡沒有任何入帳');
++    });
++    return suite;
++}
