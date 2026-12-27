@@ -81,5 +81,20 @@ export function createSpineSharedAtlasSuite(): TestSuite {
     assert.equals(null, builder.packSlots([{ w: 200, h: 10 }], 120));
   });
 
+  suite.test('按需載入：場上只用第一張兵種的遭遇，不需要第二張圖集', () => {
+    const builder = require('../tools_node/build-soldier-spine-sheets.js') as {
+      splitGroups: (s: Array<{ name: string }>) => Array<Array<{ name: string }>>;
+    };
+    const usage = require('../tools_node/soldier-troop-usage.js') as { artsOfEncounter: (e: unknown) => string[] };
+    const encounters = (require('../assets/resources/data/encounters.json') as { encounters: Array<{ id: string; enemyInitialDeployment: unknown }> }).encounters;
+    const needsSecond = (arts: string[]) => builder.splitGroups(arts.map(a => ({ name: `soldier_${a}_red` })))[1].length > 0;
+    // 第一張只裝基礎四兵種：遭遇表中只出現這些兵種的關卡，不得觸發第二張
+    assert.isTrue(!needsSecond(['bow', 'infantry']), '長板坡突圍不需第二張');
+    assert.isTrue(!needsSecond(['engineer', 'infantry', 'shield']), '年終守城・初不需第二張');
+    assert.isTrue(needsSecond(['spear', 'infantry']), '含槍兵才需第二張');
+    const firstOnly = encounters.filter(e => !needsSecond(usage.artsOfEncounter(e)));
+    assert.isTrue(firstOnly.length >= 5, `遭遇表中至少 5 關只需第一張（實際 ${firstOnly.length}）`);
+  });
+
   return suite;
 }
