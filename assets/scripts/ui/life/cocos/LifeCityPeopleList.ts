@@ -1,12 +1,10 @@
 /**
  * LifeCityPeopleList — 找人鈕點開的在城名單：頭像＋名字、兩欄、可上下滑、右上關閉、點人回呼
  *
- * 頭像走 GeneralArt 一張一張載，借到的圖掛在自己的資源範圍，關掉就歸還（不做圖集）。
+ * 頭像走 GeneralArtView 一張一張載，節點銷毀就歸還（不做圖集）。
  */
-import { Color, EventTouch, Graphics, Mask, Node, Sprite, UITransform } from 'cc';
-import { services } from '../../../core/managers/ServiceLoader';
-import type { ResourceScope } from '../../../core/systems/ResourceScope';
-import { GeneralArt } from '../../core/GeneralArt';
+import { Color, EventTouch, Graphics, Mask, Node, UITransform } from 'cc';
+import { GeneralArtView } from '../../components/GeneralArtView';
 import { uiPress } from '../../kit/UiKitNodes';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 
@@ -33,7 +31,7 @@ const DRAG_SLOP = 12;
 
 export class LifeCityPeopleList {
     public readonly root: Node;
-    private readonly res: ResourceScope = services().resource.scope('LifeCityPeople');
+    private closed = false;
 
     public constructor(parent: Node, private readonly view: CityPeopleView) {
         const { w, h, people } = view;
@@ -88,9 +86,8 @@ export class LifeCityPeopleList {
             const r = 2.5 * u;
             placeBox(makeBox(ring, 'FaceBg', FACE_BG), r, r, size - r * 2, size - r * 2);
             this.label(ring, p.name.slice(0, 1), 0, 0, size, size, 18 * u, INK);
-            const face = makeBox(ring, 'Face', WHITE);
+            const face = newUiNode('Face', ring);
             placeBox(face, r, r, size - r * 2, size - r * 2);
-            face.active = false;
             faces.push({ node: face, artId: p.artId });
             const d = 17 * u;
             const tag = p.badge ?? (p.mark ? '!' : '');
@@ -125,26 +122,19 @@ export class LifeCityPeopleList {
     }
 
     public close(): void {
-        if (this.res.disposed) return;
-        this.res.dispose();
+        if (this.closed) return;
+        this.closed = true;
         // 先停用：回呼裡判斷開著的頁面時不再算它
         this.root.active = false;
         this.root.destroy();
         this.view.onClose();
     }
 
+    /** 一張一張載；關掉後節點銷毀，GeneralArtView 自己歸還 */
     private async loadFaces(faces: readonly { node: Node; artId: string }[]): Promise<void> {
-        for (let i = 0; i < faces.length; i++) {
-            const result = await GeneralArt.load(faces[i].artId, 'avatar');
-            const gone = this.res.disposed || !this.root.isValid;
-            this.res.defer(() => GeneralArt.release(result));
-            if (gone) return;
-            const face = faces[i].node;
-            if (!result.frame || result.isPlaceholder || !face.isValid) continue;
-            const sprite = face.getComponent(Sprite)!;
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-            sprite.spriteFrame = result.frame;
-            face.active = true;
+        for (const face of faces) {
+            if (this.closed || !face.node.isValid) return;
+            await face.node.addComponent(GeneralArtView).show(face.artId, 'avatar');
         }
     }
 
