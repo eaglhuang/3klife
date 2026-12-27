@@ -1,4 +1,5 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import type { StageProtection } from '../../shared/BattleEntryParams';
 import { leadMoraleFloor, scaleByLead } from '../../core/systems/BasicTroopRules';
 import { BASIC_COST, BASIC_DEPLOY_PER_TURN, BASIC_TROOP_FLAGS, setMatchDeployCost, type BasicTroopRuleFlags } from '../../core/systems/BasicTroopRules';
 import { ascensionOf, awardBattleFame, type BattleAscendedEvent } from "../runtime/BattleAscensionRuntime";
@@ -259,7 +260,7 @@ export class BattleController {
     kinLevelBetween: (unitIdA, unitIdB) => this.kinLevelBetweenUnits(unitIdA, unitIdB),
     refreshKinAura: () => this.refreshKinAura(),
     getUltimateSpecialRule: (ultimateId) => findUltimateSpecialRule(ultimateId),
-    isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this._tutorialBattle,
+    isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this.protectedRules,
     onTroopDefeated: (defeated) => this.awardTroopDefeatFame(defeated.unitId, defeated.faction),
     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
     getEnemyGeneralUnitId: () => this.enemyGeneralUnitId,
@@ -273,8 +274,10 @@ export class BattleController {
   private readonly duelFlow = new BattleGeneralDuelFlow({
     state: this.state,
     onUnitKilled: (unit, killer, svc) => this.combatResolver.onUnitKilled(unit, killer, svc),
-    isEnemyForcedToAcceptDuel: () => this._tutorialBattle && GAME_CONFIG.tutorialEnemyAlwaysAcceptsDuel,
-    getDuelHpFloorRatio: () => this._tutorialBattle ? GAME_CONFIG.tutorialDuelHpFloorRatio : 0,
+    isEnemyForcedToAcceptDuel: () => this.protectedRules && GAME_CONFIG.tutorialEnemyAlwaysAcceptsDuel,
+    getDuelHpFloorRatio: () => this.protectedRules ? GAME_CONFIG.tutorialDuelHpFloorRatio : 0,
+    // 只有保護、不是教學戰：單挑照血量下限打，但戰果事件不標成教學（戰後結算照常）
+    isProtectionOnly: () => !this._tutorialBattle && this.stageProtection !== null,
     isCaptureExempt: (faction) => this.captureExemptFactions.has(faction),
     onDuelWon: (winner) => { this.awardBattleFame(winner, [BattleFameSource.DUEL_VICTORY]); },
   });
@@ -284,7 +287,7 @@ export class BattleController {
       combatResolver: this.combatResolver,
       getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
       getEnemyGeneralUnitId: () => this.enemyGeneralUnitId,
-      getTacticConditions: (tacticId) => (this._tutorialBattle && GAME_CONFIG.tutorialIgnoreTacticConditions)
+      getTacticConditions: (tacticId) => (this.protectedRules && GAME_CONFIG.tutorialIgnoreTacticConditions)
         ? undefined
         : this.tacticDefinitionMap.get(tacticId)?.tcond as TacticCondition[] | undefined,
       getUltimateVitalityCostPct: (ultimateId) => findUltimateVitalityCostPct(ultimateId),
@@ -367,7 +370,7 @@ export class BattleController {
   private basicTroopFlags: BasicTroopRuleFlags = { deployCost: false, leadStats: false };
   private basicTroopApplied = false;
   private get basicTroopRules(): BasicTroopRuleFlags {
-    return this._tutorialBattle ? { deployCost: false, leadStats: false } : this.basicTroopFlags;
+    return this.protectedRules ? { deployCost: false, leadStats: false } : this.basicTroopFlags;
   }
 
   /** 正式對局開始時呼叫：要在 initBattle 之後、敵軍開場布陣與 configureSortie 之前 */
@@ -1061,7 +1064,7 @@ export class BattleController {
       const ultimate = buildUltimateSkills(general)[0];
       // 委任代打同敵方：SP 滿還要過奧義判斷（IQ 比例門檻＋家族審批），不符合就留著 SP 不放（PROG-2-9723）
       // 教學戰旁路（PROG-2-10074）：首戰 SP 滿就放，不過 IQ／敵方隊數判斷，讓新手首戰一定看到放招
-      const shouldCast = !!ultimate && (this._tutorialBattle || (!!this.delegateQuality && this.shouldFactionCastUltimate(
+      const shouldCast = !!ultimate && (this.protectedRules || (!!this.delegateQuality && this.shouldFactionCastUltimate(
         Faction.Player,
         general,
         this.delegateUltimateIq(this.delegateQuality),
@@ -1184,7 +1187,7 @@ export class BattleController {
    * 回傳實際生成的部隊。
    */
   public applyEnemyInitialDeployment(entries: readonly EnemyInitialDeploymentEntry[] | null | undefined): TroopUnit[] {
-    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this._tutorialBattle });
+    const spawns = resolveEnemyInitialDeployment(entries, { lanes: GAME_CONFIG.GRID_LANES, tutorialBattle: this.protectedRules });
     const depth = GAME_CONFIG.GRID_DEPTH - 1;
     const spawned: TroopUnit[] = [];
     for (const spawn of spawns) {
@@ -1200,7 +1203,7 @@ export class BattleController {
    * 教學戰維持教學規則；上限不是正整數就不動。HUD 會顯示「第 N/上限 回合」。
    */
   public configureEncounterTurnLimit(limit: number | undefined, rule: TimeUpRule | undefined): void {
-    if (this._tutorialBattle) return;
+    if (this.protectedRules) return;
     if (typeof limit !== 'number' || !Number.isInteger(limit) || limit <= 0) return;
     const outcome: TimeUpRule = isTimeUpRule(rule) ? rule : 'enemy-win';
     services().battle.configureTurnLimit(limit, outcome, { judgement: this.timeUpJudgement, showLimit: true });
@@ -1298,10 +1301,10 @@ export class BattleController {
   public configureSortie(input: CreateSortieInput, options: { preview?: boolean } = {}): SortieState {
     this.previewSortie = options.preview === true;
     // 主將自帶的戰法一定要付得起：上限不夠就墊高到該戰法的成本
-    const sortieInput = this._tutorialBattle ? { ...input, tutorialPoolMin: GAME_CONFIG.tutorialSortiePoolMin } : input;
+    const sortieInput = this.protectedRules ? { ...input, tutorialPoolMin: GAME_CONFIG.tutorialSortiePoolMin } : input;
     this.sortie = ensureTacticCapCovers(createSortieState(sortieInput), getTacticTpCost(this.resolveSeedTacticId({})));
     // 教學戰開場計謀點給滿，第一回合就放得出計謀（PROG-2-9326）；要在墊高上限之後補，才補得到墊高後的上限
-    if (this._tutorialBattle && GAME_CONFIG.tutorialStartTacticFull) this.sortie = { ...this.sortie, tacticCurrent: this.sortie.tacticMax };
+    if (this.protectedRules && GAME_CONFIG.tutorialStartTacticFull) this.sortie = { ...this.sortie, tacticCurrent: this.sortie.tacticMax };
     // 池子 = 玩家上限 + 保留線，開場滿點：扣掉保留的 20 後可用量與玩家上限相同
     const enemyTpMax = BASE_TACTIC_CAP + BattleController.ENEMY_TACTIC_TP_RESERVE;
     this.enemyTacticPoints = { current: enemyTpMax, max: enemyTpMax };
@@ -2042,7 +2045,7 @@ export class BattleController {
    * 敵軍仍在自己的回合當場決定，可能臨時改手。教學戰與戰鬥結束後不推估，回傳 null。
    */
   public publishEnemyIntent(): readonly number[] | null {
-    if (this._tutorialBattle || this.flowStateMachine.isFinished()) return null;
+    if (this.protectedRules || this.flowStateMachine.isFinished()) return null;
     const turn = services().battle.getSnapshot().turn;
     let seed = turn;
     const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
@@ -2243,6 +2246,7 @@ export class BattleController {
           turn: services().battle.getSnapshot().turn,
           difficultyBonus: this.state.aiDifficultyBonus,
           tutorialBattle: this.tutorialBattle,
+          protection: this.stageProtection,
           leakHintedLanes: this.leakHintedLanes,
           defenseEngineerReinforce: this.state.siegeDefender === Faction.Player ? defenseReinforceAllowance(this.defenseBattleConfig, this.state.defenseEngineersReinforced) : 0,
           random: () => services().session.randomSource(),
@@ -2675,6 +2679,18 @@ export class BattleController {
   }
   private _tutorialBattle = false;
 
+  /**
+   * 關卡保護（第一年黃巾關）：只套教學戰的數值規則，不開 tutorialBattle，所以沒有教學文字、引導與結算副作用。
+   * 開戰後、敵方布陣與出征帳本之前設定；沒有保護的場次傳 null。
+   */
+  public configureStageProtection(protection: StageProtection | null): void {
+    this.stageProtection = protection;
+    this.applyTutorialRules();
+  }
+  private stageProtection: StageProtection | null = null;
+  /** 本場是否套用穩贏數值規則（教學戰或關卡保護） */
+  public get protectedRules(): boolean { return this._tutorialBattle || this.stageProtection !== null; }
+
   /** 盟軍援軍設定（PROG-2-12167）：第 2 回合自動到場；null 代表本場沒有援軍 */
   private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
   private allyAidArrived = false;
@@ -2772,18 +2788,18 @@ export class BattleController {
   /** 開戰會把回合上限重設回預設值，所以開戰後與旗標變更時都要重新套用（含「再戰一次」） */
   private applyTutorialRules(): void {
     setMatchDeployCost(this.basicTroopApplied ? this.basicTroopRules.deployCost : null);
-    this.turnManager.playerDeployLimit = this._tutorialBattle ? GAME_CONFIG.tutorialPlayerDeployPerTurn
+    this.turnManager.playerDeployLimit = this.protectedRules ? GAME_CONFIG.tutorialPlayerDeployPerTurn
       : this.basicTroopFlags.deployCost ? BASIC_DEPLOY_PER_TURN : GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN;
-    if (!this._tutorialBattle) return;
+    if (!this.protectedRules) return;
     // 教學戰不強制判負（PROG-2-2215 方案 b）：回合用盡算敵軍退兵、玩家獲勝
-    services().battle.configureTurnLimit(GAME_CONFIG.TUTORIAL_TURN_LIMIT, 'player-win');
+    services().battle.configureTurnLimit(this.stageProtection?.turnLimit ?? GAME_CONFIG.TUTORIAL_TURN_LIMIT, 'player-win');
     // 讓新玩家第一場就能放招、能真的打贏（PROG-2-9321）：每場只套一次，以敵主將物件為記號
     const { playerGeneral, enemyGeneral } = this.state;
     if (!playerGeneral || !enemyGeneral || this.tutorialHandicapFor === enemyGeneral) return;
     this.tutorialHandicapFor = enemyGeneral;
     if (GAME_CONFIG.tutorialStartSpFull) playerGeneral.currentSp = playerGeneral.maxSp;
     // maxHp 是唯讀欄位，教學戰是唯一需要改它的地方：連上限一起降，血條才會顯示滿格而不是半條
-    const hp = Math.max(1, Math.round(enemyGeneral.maxHp * GAME_CONFIG.tutorialEnemyGeneralHpRatio));
+    const hp = Math.max(1, Math.round(enemyGeneral.maxHp * (this.stageProtection?.enemyGeneralHpRatio ?? GAME_CONFIG.tutorialEnemyGeneralHpRatio)));
     (enemyGeneral as { maxHp: number }).maxHp = hp;
     enemyGeneral.currentHp = Math.min(enemyGeneral.currentHp, hp);
   }
@@ -3013,7 +3029,7 @@ export class BattleController {
    */
   public isGeneralFacingEnemyGeneral(faction: Faction): boolean {
     // 教學戰：我方主將棋子走到設定的那一排就算到位，不必走到敵陣最後一排（PROG-2-9331）
-    if (this._tutorialBattle && faction === Faction.Player) {
+    if (this.protectedRules && faction === Faction.Player) {
       return this.duelFlow.hasPlayerGeneralReachedRow(GAME_CONFIG.tutorialDuelInviteRow);
     }
     return this.duelFlow.isGeneralFacingEnemyGeneral(faction);

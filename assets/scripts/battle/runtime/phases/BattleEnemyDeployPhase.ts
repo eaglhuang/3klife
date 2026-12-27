@@ -26,6 +26,8 @@ export interface BattleEnemyDeployPhaseContext {
   readonly difficultyBonus: number;
   /** 明確教學戰鬥才套有限波次；一般戰鬥維持原公式與 Boss 親衛隊。 */
   readonly tutorialBattle?: boolean;
+  /** 關卡保護：出兵照它的波次表、迎面出兵；不出教學提示 */
+  readonly protection?: { readonly enemyDeployByTurn: readonly number[] } | null;
   spawnEnemyUnit(type: TroopType, lane: number, depth: number, unitName?: string): void;
   isCellMovementBlocked(lane: number, depth: number): boolean;
   /** 戰報提示（親衛隊現身）；測試替身可不實作 */
@@ -45,18 +47,20 @@ export interface BattleEnemyDeployPhaseContext {
 export function executeBattleEnemyDeployPhase(context: BattleEnemyDeployPhaseContext): void {
   // 教學限定：出兵數照 GAME_CONFIG.tutorialEnemyDeployByTurn 的波次表，表外的回合不再補兵。
   // 不改兵種數值、主將、基地血量或一般戰鬥難度公式。
-  const deployCount = context.tutorialBattle
-    ? (GAME_CONFIG.tutorialEnemyDeployByTurn[context.turn - 1] ?? 0)
+  const scripted = !!context.tutorialBattle || !!context.protection;
+  const waves = context.protection?.enemyDeployByTurn ?? GAME_CONFIG.tutorialEnemyDeployByTurn;
+  const deployCount = scripted
+    ? (waves[context.turn - 1] ?? 0)
     : getAIDeployCount({ difficultyBonus: context.difficultyBonus }, context.turn);
-  const meetPlayerLane = !!context.tutorialBattle && GAME_CONFIG.tutorialEnemyMeetsPlayerLane;
+  const meetPlayerLane = scripted && GAME_CONFIG.tutorialEnemyMeetsPlayerLane;
   // 教學戰的波次表就是劇本：出兵數不再被敵軍糧草卡住，否則表上寫 8 隊實際只出得了 6 隊（PROG-2-9346）
-  const deployBudget = context.tutorialBattle ? Number.POSITIVE_INFINITY : context.turnManager.enemyFood;
+  const deployBudget = scripted ? Number.POSITIVE_INFINITY : context.turnManager.enemyFood;
   const decisions = context.enemyAi.decideDeploy(context.state, deployBudget, deployCount, { meetPlayerLane });
   const spawnedLanes: number[] = [];
   const deployDepth = GAME_CONFIG.GRID_DEPTH - 1;
   // 奧義限增援（江東帝業）：本回合最多一隊，親衛隊與守城補兵也先停
-  const limited = !context.tutorialBattle && !!context.state.ougi?.reinforceLimit.has(Faction.Enemy);
-  if (!context.tutorialBattle && !limited) summonBossGuard(context, deployDepth);
+  const limited = !scripted && !!context.state.ougi?.reinforceLimit.has(Faction.Enemy);
+  if (!scripted && !limited) summonBossGuard(context, deployDepth);
 
   for (const decision of decisions) {
     if (limited && spawnedLanes.length >= 1) break;

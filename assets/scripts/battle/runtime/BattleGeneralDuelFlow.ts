@@ -65,6 +65,8 @@ export interface BattleGeneralDuelFlowContext {
    * 回 0 或沒給＝一般戰鬥，照舊打到一方倒下。
    */
   getDuelHpFloorRatio?: () => number;
+  /** 本場是關卡保護而非教學戰：有血量下限，但戰果事件不標成教學 */
+  isProtectionOnly?: () => boolean;
   /** 單挑分出勝負後通知（戰中升階入帳名聲用，PROG-2-9394）；教學戰不呼叫 */
   onDuelWon?: (winner: Faction) => void;
   /** 這個陣營的主將不可被擒（試用傭兵，戰敗必定安全撤退）；沒給視為可被擒（PROG-2-9393） */
@@ -569,7 +571,9 @@ export class BattleGeneralDuelFlow {
    * 敗方負傷逃走：主將生命歸 1、全軍兵力減半、當回合不可被攻擊；教學戰不套敗方代價（使用者 2026-11-17 裁決）。
    * 敗方被斬：戰鬥由 checkVictory 直接結束，這裡只發事件。
    */
-  private applyDuelOutcome(winner: Faction, actingFaction: Faction, tutorial: boolean, svc: ReturnType<typeof services>): void {
+  private applyDuelOutcome(winner: Faction, actingFaction: Faction, noFlee: boolean, svc: ReturnType<typeof services>): void {
+    // noFlee＝有血量下限（不敗逃、不被擒）；tutorial 只給真的教學戰，戰後結算與名聲靠它分辨
+    const tutorial = noFlee && !(this.context.isProtectionOnly?.() ?? false);
     const loser = winner === Faction.Player ? Faction.Enemy : Faction.Player;
     const loserGeneral = this.context.state.getGeneral(loser);
     if (!loserGeneral) return;
@@ -584,7 +588,7 @@ export class BattleGeneralDuelFlow {
       remainingTurns: duelVictoryBuffTurns(DUEL_WINNER_BUFF_TURNS, winner === actingFaction),
     });
 
-    const fled = !killed && !tutorial;
+    const fled = !killed && !noFlee;
     const winnerGeneral = this.context.state.getGeneral(winner);
     // 敗逃要過脫逃判定（使用者 2026-11-17 裁決 Q1 甲，PROG-2-9393）：沒逃掉就被擒，主將離場、該方戰敗
     const captureExempt = this.context.isCaptureExempt?.(loser) === true;
