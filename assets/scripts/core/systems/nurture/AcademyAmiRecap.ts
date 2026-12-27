@@ -26,3 +26,12 @@ export function amiRecapOf(finishedTurn: number, stats: Readonly<Record<AcademyS
     for (const key of ACADEMY_STAT_KEYS) if ((stats[key] ?? 0) > (stats[top] ?? 0)) top = key;
     return { topStat: top, turnsToMidterm: midterm - finishedTurn };
 }
+
+/** 阿米登場查詢的唯一接點：共用查詢接上前沒有來源 */
+let amiArrivalQuery: (() => boolean) | null = null;
+export function setAmiArrivalQuery(query: (() => boolean) | null): void { amiArrivalQuery = query; }
+
+/** 阿米登場了沒；沒接、查詢丟錯或回的不是 true 一律當沒登場（提示都不出） */
+export function hasAmiArrived(): boolean {
+    try { return amiArrivalQuery?.() === true; } catch { return false; }
+}
