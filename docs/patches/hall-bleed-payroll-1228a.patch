@@ -1,0 +1,48 @@
+From 8a0811a2e785f9b9482f4574debd2eeb9d6e8a69 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 06:01:42 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E8=96=AA=E9=A4=89=E8=B3=9E?=
+ =?UTF-8?q?=E8=B3=9C=E9=9D=A2=E6=9D=BF=E9=96=8B=E8=91=97=E6=99=82=E6=94=B6?=
+ =?UTF-8?q?=E6=8E=89=E4=B8=8A=E4=B8=8B=E8=83=8C=E6=99=AF=E6=A2=9D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/core/HallBleed.ts | 2 +-
+ tests/HallBleedPopups.test.ts       | 4 ++++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/assets/scripts/ui/core/HallBleed.ts b/assets/scripts/ui/core/HallBleed.ts
+index 24d576569..32c1ebe14 100644
+--- a/assets/scripts/ui/core/HallBleed.ts
++++ b/assets/scripts/ui/core/HallBleed.ts
+@@ -34,7 +34,7 @@ export function hallBleedState(
+ }
+ 
+ /** 不在大廳節點下、或不算整頁，但會蓋住大廳的畫面：開著時背景層要收掉 */
+-const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen', 'SeasonNewsPopup', 'DomesticOutcomeView']);
++const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen', 'SeasonNewsPopup', 'DomesticOutcomeView', 'PayrollGiftPanel']);
+ 
+ export function coversHallBleed(name: string): boolean {
+     return COVERING_NODES.has(name) || name.startsWith('UiPopup:') || name.startsWith('UiConfirm');
+diff --git a/tests/HallBleedPopups.test.ts b/tests/HallBleedPopups.test.ts
+index e9ab2204f..d052f7562 100644
+--- a/tests/HallBleedPopups.test.ts
++++ b/tests/HallBleedPopups.test.ts
+@@ -11,6 +11,10 @@ export function createHallBleedPopupsSuite(): TestSuite {
+         assert.isTrue(coversHallBleed('DomesticOutcomeView'));
+     });
+ 
++    suite.test('薪餉賞賜面板開著時也收', () => {
++        assert.isTrue(coversHallBleed('PayrollGiftPanel'));
++    });
++
+     suite.test('諸侯來訪面板開著時也收', () => {
+         const scene = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+         assert.contains(scene, 'panelOpen || this._lordInteractionHost?.panelVisible === true ||');
+-- 
+2.43.0
+
