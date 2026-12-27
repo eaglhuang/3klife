@@ -1,11 +1,16 @@
 /** 日常動作持物圖示：每人一個節點，圖換了才重建；path 為 null 就清掉。 */
 import { Color, Graphics, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { newUiNode } from './LifeUiKit';
 
 export class LifeDailyActIcons {
     private items: Record<string, { node: Node; path: string }> = Object.create(null);
+
+    /** 持物圖示借的圖；clear() 時歸還 */
+    private res: ResourceScope | null = null;
 
     public sync(id: string, parent: Node, path: string | null, x: number, y: number, size: number): void {
         let item = this.items[id];
@@ -16,8 +21,11 @@ export class LifeDailyActIcons {
             const sprite = node.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             item = this.items[id] = { node, path };
+            const res = this.res ??= services().resource.scope('LifeHoldIcon');
             resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => {
-                if (err || !frame || !node.isValid) return;
+                if (err || !frame) return;
+                res.hold(frame);
+                if (!node.isValid) return;
                 sprite.spriteFrame = frame;
             });
         }
@@ -64,5 +72,7 @@ export class LifeDailyActIcons {
     public clear(): void {
         for (const id of Object.keys(this.items)) this.remove(id);
         for (const id of Object.keys(this.thoughts)) this.removeThought(id);
+        this.res?.dispose();
+        this.res = null;
     }
 }
