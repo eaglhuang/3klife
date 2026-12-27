@@ -1,0 +1,351 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c4ea85b13..a6244c524 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10707,6 +10707,11 @@ export class GameSession implements AcademyRecordPort {
+         return () => this._releaseSaves(false, hold);
+     }
+ 
++    /** 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的 */
++    public holdActionSaves(): () => Promise<void> {
++        return this._savesHeld ? async () => undefined : this.holdSeasonSaves();
++    }
++
+     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
+     public seasonEndUnsettled(): boolean {
+         const total = this._clock.state.totalSeasonsElapsed;
+diff --git a/assets/scripts/core/systems/SavesHeld.ts b/assets/scripts/core/systems/SavesHeld.ts
+new file mode 100644
+index 000000000..6f4a448ec
+--- /dev/null
++++ b/assets/scripts/core/systems/SavesHeld.ts
+@@ -0,0 +1,11 @@
++/** 扣款和效果中間有等待或中途存檔時，整段壓住存檔，做完只寫一次（中途關掉就整段沒發生）。 */
++export interface SaveHoldHost { holdActionSaves?(): () => Promise<void> }
++
++export async function withSavesHeld<T>(host: object, run: () => T | Promise<T>): Promise<T> {
++    const release = (host as SaveHoldHost).holdActionSaves?.();
++    try {
++        return await run();
++    } finally {
++        await release?.();
++    }
++}
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 05f5ca8ae..7c7ea1138 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -12,6 +12,7 @@
+  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
+  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { rosterFactionDisplayName } from './FactionDisplay';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+@@ -151,9 +152,13 @@ export class PrisonerDisposalController {
+         if (this._phase !== 'choose' || !current || !this._selected) return null;
+         const decision = this._selected;
+         if (!this._optionState(current, decision).enabled) return null;
+-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++        // 效果和扣款寫在同一筆
++        const resolution = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!resolution) return null;
+-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+         const line = powResultLine(resolution);
+         if (resolution.ok) {
+             this._phase = 'result';
+@@ -196,10 +201,13 @@ export class PrisonerDisposalController {
+     private async _gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current || this._phase !== 'choose') return null;
+-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++        const result = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!result) return null;
+         if (result.ok) {
+-            this._deps.wallet.spendGold(result.goldSpent);
+             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+             this._speech = result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
+diff --git a/assets/scripts/ui/core/PrisonerEpiphanyAsk.ts b/assets/scripts/ui/core/PrisonerEpiphanyAsk.ts
+index 8762ff669..46d5f54a3 100644
+--- a/assets/scripts/ui/core/PrisonerEpiphanyAsk.ts
++++ b/assets/scripts/ui/core/PrisonerEpiphanyAsk.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 放走敵將頓悟（LVL-13，PROG-2-1996）改成先問再扣（PROG-2-12450）
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ /**
+  * PrisonerEpiphanyAsk — 放走俘虜後若有頓悟機會，先跳小卡問；按「學」才扣黃金、執行頓悟。純 TS。
+  * 金額與條件不變（ReleaseEpiphany）；存檔格式不變。
+@@ -16,8 +17,13 @@ export async function settleEpiphanyOffer(deps: EpiphanyAskDeps, offer: { cost:
+     if (!offer || !deps.askEpiphany || !deps.session.acceptReleaseEpiphany) return false;
+     const gold = deps.wallet.gold();
+     if (!(await deps.askEpiphany({ cost: offer.cost, gold }))) return false;
+-    const result = await deps.session.acceptReleaseEpiphany(gold);
+-    if (!result || result.suppliesSpent <= 0) { deps.onEpiphanyNothing?.(); return false; }
+-    deps.wallet.spendGold(result.suppliesSpent);
+-    return true;
++    // 學到和扣款寫在同一筆（問玩家的那段不壓存檔）
++    const learned = await withSavesHeld(deps.session, async () => {
++        const result = await deps.session.acceptReleaseEpiphany!(gold);
++        if (!result || result.suppliesSpent <= 0) return false;
++        deps.wallet.spendGold(result.suppliesSpent);
++        return true;
++    });
++    if (!learned) deps.onEpiphanyNothing?.();
++    return learned;
+ }
+diff --git a/assets/scripts/ui/core/PrisonerPopupController.ts b/assets/scripts/ui/core/PrisonerPopupController.ts
+index d0cd41348..769cf836f 100644
+--- a/assets/scripts/ui/core/PrisonerPopupController.ts
++++ b/assets/scripts/ui/core/PrisonerPopupController.ts
+@@ -13,6 +13,7 @@
+  *
+  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
+  */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+@@ -91,9 +92,13 @@ export class PrisonerPopupController {
+     async decide(decision: PowDecision): Promise<PowResolution | null> {
+         const current = this._resolve();
+         if (!current) return null;
+-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++        // 效果和扣款寫在同一筆
++        const resolution = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
++            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!resolution) return null;
+-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
+         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
+         this._notice = powResultLine(resolution);
+         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
+@@ -104,10 +109,13 @@ export class PrisonerPopupController {
+     async gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current) return null;
+-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++        const result = await withSavesHeld(this._deps.session, async () => {
++            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
++            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
++            return done;
++        });
+         if (!result) return null;
+         if (result.ok) {
+-            this._deps.wallet.spendGold(result.goldSpent);
+             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+             this._notice = result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
+diff --git a/tests/EpiphanyChargeSave.test.ts b/tests/EpiphanyChargeSave.test.ts
+new file mode 100644
+index 000000000..ebcb1dfc3
+--- /dev/null
++++ b/tests/EpiphanyChargeSave.test.ts
+@@ -0,0 +1,23 @@
++/**
++ * EpiphanyChargeSave.test.ts — 任一筆寫檔都當「就在這裡被關掉」：不可只有扣款或只有效果。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { allOrNothing, rig, tick } from './SaveHoldRig';
++import { settleEpiphanyOffer } from '../assets/scripts/ui/core/PrisonerEpiphanyAsk';
++export function createEpiphanyChargeSaveSuite(): TestSuite {
++    const suite = new TestSuite('EpiphanyChargeSave');
++
++    suite.test('學到和扣款同一筆；問玩家時照常存', async () => {
++        const t = await rig();
++        await settleEpiphanyOffer({
++            session: { holdActionSaves: t.hold, acceptReleaseEpiphany: async () => { await t.effect(); return { suppliesSpent: 500 }; } } as any,
++            wallet: t.wallet,
++            askEpiphany: async () => { await t.session.save(); assert.equals(1, t.written.length); t.written.length = 0; return true; },
++        }, { cost: 500 });
++        await tick();
++        allOrNothing(t.written, t.before, t.point());
++    });
++
++    return suite;
++}
+diff --git a/tests/PrisonerChargeSave.test.ts b/tests/PrisonerChargeSave.test.ts
+new file mode 100644
+index 000000000..fd567359c
+--- /dev/null
++++ b/tests/PrisonerChargeSave.test.ts
+@@ -0,0 +1,51 @@
++/**
++ * PrisonerChargeSave.test.ts — 任一筆寫檔都當「就在這裡被關掉」：不可只有扣款或只有效果。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { allOrNothing, rig, tick } from './SaveHoldRig';
++import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
++import { PrisonerPopupController } from '../assets/scripts/ui/core/PrisonerPopupController';
++const prison = (t: Awaited<ReturnType<typeof rig>>, spent: number) => ({
++    holdActionSaves: t.hold,
++    prison: { pending: [], prisoners: [], released: [] },
++    military: { food: 0 },
++    resolvePrisoner: async () => { await t.effect(); return { ok: true, goldSpent: spent, reasons: [], record: { targetUid: 'u', targetName: 'n' }, targetName: 'n' }; },
++    giftPrisoner: async () => { await t.effect(); return { ok: true, goldSpent: spent, affectionGained: 1 }; },
++    acceptReleaseEpiphany: async () => { await t.effect(); return { suppliesSpent: spent }; },
++});
++
++export function createPrisonerChargeSaveSuite(): TestSuite {
++    const suite = new TestSuite('PrisonerChargeSave');
++
++    for (const [name, run] of [
++        ['處置頁：處置', async (c: any) => { c._phase = 'choose'; c._selected = 'RELEASE'; await c._confirm(); }],
++        ['處置頁：送禮', async (c: any) => { c._phase = 'choose'; await c._gift(); }],
++    ] as const) {
++        suite.test(name, async () => {
++            const t = await rig();
++            const c = new PrisonerDisposalController({ session: prison(t, 30), wallet: t.wallet } as any) as any;
++            c._resolve = () => ({ record: { targetUid: 'u', targetName: 'n' } });
++            c._optionState = () => ({ enabled: true });
++            await run(c);
++            await tick();
++            allOrNothing(t.written, t.before, t.point());
++        });
++    }
++
++    for (const [name, run] of [
++        ['彈窗：處置', (c: any) => c.decide('RELEASE')],
++        ['彈窗：送禮', (c: any) => c.gift()],
++    ] as const) {
++        suite.test(name, async () => {
++            const t = await rig();
++            const c = new PrisonerPopupController({ session: prison(t, 30), wallet: t.wallet } as any) as any;
++            c._resolve = () => ({ record: { targetUid: 'u', targetName: 'n' } });
++            await run(c);
++            await tick();
++            allOrNothing(t.written, t.before, t.point());
++        });
++    }
++
++    return suite;
++}
+diff --git a/tests/SaveHoldRig.ts b/tests/SaveHoldRig.ts
+new file mode 100644
+index 000000000..12b66ce35
+--- /dev/null
++++ b/tests/SaveHoldRig.ts
+@@ -0,0 +1,46 @@
++/** 存檔中斷測試的共用架子：記下每一次寫檔當下的錢和貨。 */
++import * as fs from 'fs';
++import { assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { coalesceSave } from '../assets/scripts/core/systems/CoalesceSave';
++import { itemCount, ITEM_JOB_CHANGE_ORDER } from '../assets/scripts/core/systems/PlayerInventory';
++
++export const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
++export interface Point { silver: number; gold: number; items: number }
++
++export async function rig() {
++    const written: Point[] = [];
++    const service = new PlayerSaveService(new MemoryStorageAdapter());
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(service);
++    session.setAutoSave(false);
++    session.configureFamily(JSON.parse(fs.readFileSync('assets/resources/data/family-config.json', 'utf8')));
++    session.silverLedger.creditSilver(1000);
++    const gold = { amount: 1000 };
++    const point = (): Point => ({
++        silver: session.silverLedger.silverBalance(), gold: gold.amount,
++        items: itemCount(session.inventory, ITEM_JOB_CHANGE_ORDER),
++    });
++    const original = service.save.bind(service);
++    service.save = async (snapshot, rev) => { written.push(point()); await original(snapshot, rev); };
++    session.setAutoSave(true);
++    await session.save();
++    const saveSoon = coalesceSave(() => { void session.save(); });
++    const wallet = { gold: () => gold.amount, spendGold: (n: number) => { gold.amount -= n; saveSoon(); return true; } };
++    const effect = () => session.addItem(ITEM_JOB_CHANGE_ORDER, 1, 'SHOP');
++    const before = point();
++    written.length = 0;
++    return { session, written, wallet, effect, before, point, hold: () => session.holdActionSaves() };
++}
++
++export function allOrNothing(written: Point[], before: Point, after: Point): void {
++    assert.isTrue(written.length > 0, '有寫檔');
++    for (const w of written) {
++        const s = JSON.stringify(w);
++        assert.isTrue(s === JSON.stringify(before) || s === JSON.stringify(after), `半套：${s}`);
++    }
++    assert.equals(JSON.stringify(after), JSON.stringify(written[written.length - 1]));
++}
+diff --git a/tests/SavesHeld.test.ts b/tests/SavesHeld.test.ts
+new file mode 100644
+index 000000000..f7c6c7741
+--- /dev/null
++++ b/tests/SavesHeld.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * SavesHeld.test.ts — 任一筆寫檔都當「就在這裡被關掉」：不可只有扣款或只有效果。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { allOrNothing, rig, tick } from './SaveHoldRig';
++import { withSavesHeld } from '../assets/scripts/core/systems/SavesHeld';
++export function createSavesHeldSuite(): TestSuite {
++    const suite = new TestSuite('SavesHeld');
++
++    suite.test('壓住期間中途有人存檔：只寫完整的那一筆', async () => {
++        const t = await rig();
++        await withSavesHeld(t.session, async () => { await t.effect(); t.wallet.spendGold(50); await tick(); });
++        await tick();
++        allOrNothing(t.written, t.before, t.point());
++    });
++
++    suite.test('換季正壓著時，單一動作不提早放行', async () => {
++        const t = await rig();
++        const season = t.session.holdSeasonSaves();
++        await withSavesHeld(t.session, () => t.effect());
++        assert.equals(0, t.written.length);
++        await season();
++        assert.equals(1, t.written.length);
++    });
++
++
++    suite.test('外層換季壓著時做俘虜送禮：放行前一筆都不寫', async () => {
++        const t = await rig();
++        const season = t.session.holdSeasonSaves();
++        await withSavesHeld(t.session, async () => { await t.effect(); t.wallet.spendGold(30); });
++        await tick();
++        assert.equals(0, t.written.length);
++        await season();
++        assert.equals(1, t.written.length);
++    });
++
++    suite.test('裡面丟例外：外層仍壓著', async () => {
++        const t = await rig();
++        const season = t.session.holdSeasonSaves();
++        let thrown = false;
++        await withSavesHeld(t.session, async () => { throw new Error('x'); }).catch(() => { thrown = true; });
++        assert.isTrue(thrown);
++        await t.session.save();
++        assert.equals(0, t.written.length);
++        await season();
++        assert.equals(1, t.written.length);
++    });
++
++    suite.test('沒有外層：丟例外也照樣放行，之後存得進去', async () => {
++        const t = await rig();
++        await withSavesHeld(t.session, async () => { throw new Error('x'); }).catch(() => undefined);
++        await t.session.save();
++        assert.equals(1, t.written.length);
++    });
++
++    return suite;
++}
