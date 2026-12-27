@@ -170,6 +170,7 @@ import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
 import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
 import { playRingAct, type RingActHandle } from './LifeRingAct';
 import { openRingReply } from './LifeRingReply';
+import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
 import { RING_MAX, ringZoomedHeads, type RingActionId, ringFixedRects } from '../LifeRingMenuModel';
@@ -1470,7 +1471,11 @@ export class LifeProtoScene extends Component {
             // 實心木牌：半透明色塊在淺色底圖上看不清字
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
             if (PRACTICE_SPOT_ICON) {
-                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, cb as never));
+                const art = this.streetArt();
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, (err, frame) => {
+                    if (!err && frame) art.hold(frame);
+                    cb(err, frame);
+                }));
             }
             const label = makeLabel(node, 'Text', 22, new Color(255, 240, 190, 255));
             label.string = this.t(spot.labelKey);
@@ -3502,6 +3507,13 @@ export class LifeProtoScene extends Component {
     }
 
     /** 拆掉全部走路格圖（離場或場景銷毀前）；節點已銷毀時只放掉記錄 */
+    private artScope: ResourceScope | null = null;
+
+    /** 大街直接 resources.load 的圖掛在這裡，onDestroy 時一起歸還 */
+    private streetArt(): ResourceScope {
+        return this.artScope ??= services().resource.scope('LifeStreet');
+    }
+
     private clearWalkFigures(): void {
         const all = Array.from(this.walkFigures.values());
         this.walkFigures.clear();
@@ -3513,8 +3525,10 @@ export class LifeProtoScene extends Component {
         if (!a.figure) return;
         const headPath = this.isBigHeadStreet() ? bigHeadPathOf(this.realIdOfActor(a.id)) : null;
         const path = headPath ?? a.figure;
+        const art = this.streetArt();
         resources.load(path, Texture2D, (err, tex) => {
             if (err || !tex) return;
+            art.hold(tex); // 離開大街時歸還；載入途中已離開（範圍已關）也會讓它可被釋放
             if (!this.isValid || !a.view.root.isValid) return;
             // 載入途中已離開大街，或已掛過：不重複 addRef
             if (!this.figureLoaded.has(a.id) || this.actorTex.has(a.id)) return;
@@ -7450,6 +7464,7 @@ export class LifeProtoScene extends Component {
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('streetActs.stopAll', () => this.streetActs.stopAll());
         step('dailyActIcons.clear', () => this.dailyActIcons.clear());
+        step('streetArt.dispose', () => this.streetArt().dispose());
         step('ring.close', () => this.closeRing());
         step('walkFigures.clear', () => this.clearWalkFigures());
         step('walkSheets.release', () => releaseWalkSheetTextures());
