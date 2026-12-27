@@ -66,12 +66,14 @@ import {
     EP_BASE,
     epGradeLetter,
 } from '../../core/systems/BreedingSystem';
+import { HOUSEHOLD_BREED_KEY, HOUSEHOLD_BREED_TEXT } from '../../core/systems/AdultGate';
 import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
 
 export const BLOCK_REASON_TEXT: Record<BreedingBlockReason, string> = {
     'same-general': '父母不可為同一人',
     'father-not-male': '父方需為男性',
     'mother-not-female': '母方需為女性',
+    'household-underage': HOUSEHOLD_BREED_TEXT,
     'father-underage': `父方未滿 ${BREEDING_MIN_AGE} 歲`,
     'mother-underage': `母方未滿 ${BREEDING_MIN_AGE} 歲`,
     'father-dead': '父方已離世',
@@ -185,6 +187,12 @@ export class BondingSetupController {
     private _slotPick: { kind: HeritageSlotKind; id: string } | null = null;
 
     constructor(private readonly _deps: BondingSetupDeps) {}
+
+    private _blockText(reason: BreedingBlockReason): string {
+        if (reason !== 'household-underage') return BLOCK_REASON_TEXT[reason];
+        const found = this._deps.text?.(HOUSEHOLD_BREED_KEY);
+        return found && found !== HOUSEHOLD_BREED_KEY ? found : HOUSEHOLD_BREED_TEXT;
+    }
 
     private _t(key: string, ...args: string[]): string {
         return (this._deps.text ?? fallbackBreedText)(key, ...args);
@@ -353,7 +361,7 @@ export class BondingSetupController {
         const heritage = this._selectedHeritage();
         const result = this._deps.breeding.breed(fatherId, motherId, undefined, canPay ? compact?.id : undefined, heritage?.id);
         if (result.outcome === 'blocked') {
-            this._notice = `無法結緣：${result.reasons.map((r) => BLOCK_REASON_TEXT[r]).join('、')}`;
+            this._notice = `無法結緣：${result.reasons.map((r) => this._blockText(r)).join('、')}`;
             return result;
         }
         const fatherLifespan = this._deps.spendLifespan?.(fatherId, 'breeding');
@@ -582,7 +590,7 @@ export class BondingSetupController {
             : `無法結緣：${eligibility.reasons.map((r) => (
                 r === 'mother-pregnant'
                     ? this._t('ui.breed.preg_wait_hint', mother.name, String(mother.pregnancySeasonsLeft ?? 0))
-                    : BLOCK_REASON_TEXT[r]
+                    : this._blockText(r)
             )).join('、')}`;
         const inbred = isSameBloodline(father, mother);
         texts.inbreedingLabel = eligibility.commonAncestorDistance !== null
