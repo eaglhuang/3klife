@@ -1,0 +1,74 @@
+diff --git a/tests/SceneEnableSmoke.test.ts b/tests/SceneEnableSmoke.test.ts
+index 8a87a9c1e..4453ab0ba 100644
+--- a/tests/SceneEnableSmoke.test.ts
++++ b/tests/SceneEnableSmoke.test.ts
+@@ -3,3 +3,4 @@
+  * 守得到：各場景 onLoad／onEnable／start 直接拋出的錯、執行到的段落裡任何 ReferenceError。
+- * 守不到（假引擎缺件，跑到一半停）：大廳 start 停在 _createGeneralListController、戰場 start 停在 ensureDeployPanelRuntime。
++ * 大廳 start 走完、面板掛載不可失敗。守不到：戰場 start 停在 ensureHUD（HUD 元件要場景檔）。
++ * 學府與其他沒跑到的檔，沒 import 的名字由 MissingNameGuard 守。
+  */
+@@ -31,2 +32,7 @@ export function createSceneEnableSmokeSuite(): TestSuite {
+ 
++    suite.test('大廳初始化與面板掛載沒有失敗', () => {
++        const bad = lines().filter((l) => /初始化失敗.*LobbyScene|LobbyScene\] 初始化失敗|面板掛載失敗/.test(l));
++        assert.equals('', bad.join('\n').slice(0, 600), '大廳');
++    });
++
+     suite.test('跑到的段落沒有 ReferenceError（indexedDB 除外：假引擎本來就沒有）', () => {
+diff --git a/tests/scene-smoke/run.ts b/tests/scene-smoke/run.ts
+index 060be76f1..501c5bb06 100644
+--- a/tests/scene-smoke/run.ts
++++ b/tests/scene-smoke/run.ts
+@@ -7,2 +7,7 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     cc.Enum = (o: any) => o;
++    cc.gfx = new Proxy({}, { get: () => new Proxy({}, { get: () => 0 }) });
++    const add = cc.Node.prototype.addComponent;
++    cc.Node.prototype.addComponent = function (this: any, t: any) { if (typeof t !== 'string') return add.call(this, t); const K = { [t]: class extends cc.Component {} }[t]; return add.call(this, K); };
++    const byType = cc.Node.prototype.getComponent;
++    cc.Node.prototype.getComponent = function (this: any, t: any) { return typeof t === 'string' ? [...this._components.values()].find((x: any) => x.constructor.name === t) ?? null : byType.call(this, t); };
+     cc.Button.EventType = { CLICK: 'click' };
+@@ -38,2 +43,4 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     const N = cc.Node.prototype;
++    cc.Layout.prototype.updateLayout = () => {};
++    Object.defineProperty(cc.Sprite.prototype, 'color', { value: new cc.Color(), writable: true, configurable: true });
+     const def = (o: any, k: string, v: any) => { if (!(k in o)) o[k] = v; };
+@@ -47,3 +54,3 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     const root = new cc.Node('SceneRoot');
+-    cc.director = { getScene: () => root, on() {}, off() {}, once() {}, loadScene() { return true; }, preloadScene() {}, addPersistRootNode() {}, isPersistRootNode: () => false, getTotalFrames: () => 1, getDeltaTime: () => 0.016, getScheduler: () => ({ schedule() {}, unschedule() {} }), root: null };
++    cc.director = { getScene: () => root, on() {}, off() {}, once(_e: any, cb: any, t: any) { setTimeout(() => cb?.call(t), 0); }, loadScene() { return true; }, preloadScene() {}, addPersistRootNode() {}, isPersistRootNode: () => false, getTotalFrames: () => 1, getDeltaTime: () => 0.016, getScheduler: () => ({ schedule() {}, unschedule() {} }), root: null };
+     cc.view.getCanvasSize = () => ({ width: 1920, height: 1080 }); cc.view.getDevicePixelRatio = () => 1;
+@@ -55,3 +62,4 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     const C0 = cc.Component.prototype;
+-    for (const k of ['schedule', 'scheduleOnce', 'unschedule', 'unscheduleAllCallbacks']) def(C0, k, () => {});
++    for (const k of ['schedule', 'unschedule', 'unscheduleAllCallbacks']) def(C0, k, () => {});
++    def(C0, 'scheduleOnce', (cb: any) => setTimeout(cb, 0));
+     def(C0, 'getComponent', function (this: any, t: any) { return this.node?.getComponent(t); }); def(C0, 'addComponent', function (this: any, t: any) { return this.node.addComponent(t); });
+@@ -61,2 +69,17 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+     try { services().initialize(); services().resource.loadJson = async (p: string) => { const f = require('path').join('assets/resources', p + '.json'); return require('fs').existsSync(f) ? JSON.parse(require('fs').readFileSync(f, 'utf8')) : null; }; } catch (e: any) { console.log('ERR services', e.message); }
++    // 場景檔裡拖好的綁定，假引擎沒有：照原始碼的 @property 宣告補一個掛同型元件的子節點
++    const autoBind = (c: any, rel: string, node: any) => {
++        const fs = require('fs'), p = require('path');
++        const src = fs.readFileSync('assets/scripts/' + rel + '.ts', 'utf8');
++        const load = (cls: string) => { const m = src.match(new RegExp('import\\s+(?:type\\s+)?\\{[^}]*\\b' + cls + '\\b[^}]*\\}\\s+from\\s+[\'"](\\.[^\'"]+)[\'"]')); return m ? require('../../' + p.join('assets/scripts', p.dirname(rel), m[1]))[cls] : undefined; };
++        for (const m of src.matchAll(/@property\((?:\{\s*type:\s*)?([A-Z]\w*)[^\n]*\)\s*\n?\s*(?:public |private |protected )?(\w+)!?\??\s*:\s*([\w]+)/g)) {
++            const [, dec, field, decl] = m;
++            if (c[field]) continue;
++            const child = new cc.Node(field); child.parent = node; child.addComponent(cc.UITransform);
++            const want = field === 'deployHost' ? 'DeployComposite' : dec === 'Node' ? null : dec;
++            const K = want ? (load(want) ?? (field === 'deployHost' ? require('../../assets/scripts/ui/components/DeployComposite')[want] : cc[want])) : null;
++            const comp = K ? child.addComponent(K) : null;
++            c[field] = decl === 'Node' ? child : comp;
++        }
++    };
+     for (const [name, path] of [['LobbyScene', 'ui/scenes/LobbyScene'], ['BattleScene', 'battle/views/BattleScene'], ['LoadingScene', 'ui/scenes/LoadingScene'], ['LifeProtoScene', 'ui/life/cocos/LifeProtoScene']] as const) {
+@@ -64,4 +87,8 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+             const C = require('../../assets/scripts/' + path)[name];
+-            const scene = new cc.Node('Scene'); const node = new cc.Node('Canvas'); node.parent = scene;
++            const scene = new cc.Node('Scene'); const node = new cc.Node('Canvas'); node.parent = scene; node.scene = scene; scene.getComponentInChildren = () => null;
+             const c = node.addComponent(C);
++            if (name === 'BattleScene') for (const child of new Set([...require('fs').readFileSync('assets/scripts/battle/views/BattleUIInitializer.ts', 'utf8').matchAll(/canvas\??\.getChildByName\(["'](\w+)["']\)/g)].map((m: any) => m[1]))) { const n = new cc.Node(child); n.parent = node; n.addComponent(cc.UITransform); }
++            // 場景檔裡擺好的具名子節點
++            for (const child of new Set([...require('fs').readFileSync('assets/scripts/' + path + '.ts', 'utf8').matchAll(/this\.node\.getChildByName\('(\w+)'\)/g)].map((m: any) => m[1]))) { const n = new cc.Node(child); n.parent = node; n.addComponent(cc.UITransform); }
++            autoBind(c, path, node);
+             for (const m of ['onLoad', 'onEnable', 'start']) {
