@@ -205,7 +205,8 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
 import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
-import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowGeneralPortrait, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { PortraitBorrows } from '../core/PortraitBorrows';
 import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
 import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
@@ -860,6 +861,8 @@ export class LobbyScene extends Component {
     private _introTickScheduled = false;
     private _showcase: InitialShowcaseController | null = null;
     private _showcaseHost: UIScreenPreviewHost | null = null;
+    /** 名將亮相借的六張立繪，離開亮相頁就還 */
+    private readonly _showcaseArt = new PortraitBorrows(borrowGeneralPortrait);
     private _openingFlow: OpeningFlowController | null = null;
     private _jobChange: JobChangeController | null = null;
     private _domestic: DomesticScreenBinder | null = null;
@@ -1640,6 +1643,7 @@ export class LobbyScene extends Component {
         this._eventModals.dispose();
         // 在子頁裡離開大廳：提示不能一直收著
         this._holdBanners('subpage', false);
+        this._showcaseArt.releaseAll();
         this._rewardScreen?.destroy();
         this._rewardScreen = null;
         this._seasonNewsPopup.dispose();
@@ -6111,7 +6115,7 @@ export class LobbyScene extends Component {
             buttonLabel: services().i18n.t('ui.opening.showcase.btn'),
         });
         // 六位名將的立繪先預載，亮相一頁同時要畫六張（PROG-2-2236）
-        for (const entry of INITIAL_SHOWCASE_ENTRIES) void loadGeneralPortrait(entry.generalId);
+        for (const entry of INITIAL_SHOWCASE_ENTRIES) void this._showcaseArt.load(entry.generalId);
         // 宿命池結果畫面趁亮相時間先建好，揭曉時不再黑畫面空等（PROG-2-10064）
         void this._ensureDestinyPoolHost().catch(error => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 宿命池結果畫面預載失敗', error); });
         if (!this._showcaseHost) {
@@ -6134,7 +6138,22 @@ export class LobbyScene extends Component {
         if (this._showcaseHost) {
             this._showcaseHost.node.active = false;
         }
+        this._releaseShowcaseArt();
         this._advanceOpening({ type: SHOWCASE_DONE_EVENT });
+    }
+
+    private _releaseShowcaseArt(): void {
+        // 還沒載完的那幾格作廢，畫面上的引用先拿掉再還圖
+        this._avatarSeq.set('showcase', (this._avatarSeq.get('showcase') ?? 0) + 1);
+        const binder = this._showcaseHost?.node?.isValid ? this._showcaseHost.binder : null;
+        for (let i = 0; i < (this._showcase?.entries.length ?? 0); i++) {
+            const sprite = binder?.getSprite(`showcasePortrait${i}`);
+            if (sprite?.isValid) { sprite.spriteFrame = null; sprite.enabled = false; }
+            this._portraitSwap.clear(`showcase:${i}`);
+        }
+        this._showcaseArt.releaseAll();
+        // 隱藏的亮相頁轉向時也會重建重畫：清掉資料才不會又借回來
+        this._showcase = null;
     }
 
     private _refreshShowcase(): void {
@@ -6145,7 +6164,8 @@ export class LobbyScene extends Component {
         applyFlowView(binder, this._showcase.getFlowView());
         // 六位名將立繪（UI-2-0160）：臉部標記對齊，框外裁掉；沒立繪時退回剪影頭像
         this._applyFramePortraits(binder, 'showcase', this._showcase.entries.map(entry => entry.generalId),
-            i => [`showcasePortraitMask${i}`, `showcasePortrait${i}`], SHOWCASE_ROW_PORTRAIT_SPEC);
+            i => [`showcasePortraitMask${i}`, `showcasePortrait${i}`], SHOWCASE_ROW_PORTRAIT_SPEC, false, false,
+            (key) => this._showcaseArt.load(key));
     }
 
     private _onClickIntroNext(): void {
@@ -7644,6 +7664,7 @@ export class LobbyScene extends Component {
         spec: PortraitFrameSpec = PORTRAIT_FRAME_SPEC,
         fillSilhouette = false,
         alignBody = false,
+        loadPortrait: (key: string) => Promise<SpriteFrame | null> = loadGeneralPortrait,
     ): void {
         const seq = (this._avatarSeq.get(prefix) ?? 0) + 1;
         this._avatarSeq.set(prefix, seq);
@@ -7662,7 +7683,7 @@ export class LobbyScene extends Component {
             }
             void (async () => {
                 const id = key.replace(/_portrait$/, '').replace(/_/g, '-');
-                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadGeneralPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
+                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
                 const bounds = alignBody ? mergeBodyCenters(headBounds, bodyCenters) : headBounds;
                 const frame = portrait ?? await loadGeneralAvatar(key);
                 if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
