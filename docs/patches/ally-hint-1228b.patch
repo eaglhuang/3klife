@@ -1,0 +1,99 @@
+diff --git a/assets/scripts/ui/coreux/DiplomacyModel.ts b/assets/scripts/ui/coreux/DiplomacyModel.ts
+index 93c7d2dfc..756eed3f6 100644
+--- a/assets/scripts/ui/coreux/DiplomacyModel.ts
++++ b/assets/scripts/ui/coreux/DiplomacyModel.ts
+@@ -66,2 +66,9 @@ export function allianceBlock(world: RivalWorld, id: string, season: number): Ri
+ 
++/** 第二年起開外交頁時提一句：現在就能求盟的國家裡邦交最高的那一個；沒有回 null */
++export function allyHintNation(world: RivalWorld, season: number): string | null {
++    if (season < 4) return null;
++    const open = world.nations.filter((n) => !allianceBlock(world, n.id, season));
++    return open.sort((a, b) => b.relation - a.relation)[0]?.id ?? null;
++}
++
+ export type DiplomacyPick = 'gift' | 'alliance';
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 00a8ea56f..0bd33048b 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -11,3 +11,3 @@ import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+ import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
+-import { answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
++import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+ import { scrollTo, signed, type RivalLeader } from './RivalBoard';
+@@ -57,3 +57,4 @@ export class DiplomacyPage {
+         this._wanted = null;
+-        this._note = '';
++        const hint = allyHintNation(this._host.world(), this._host.season());
++        this._note = hint ? this._t('ui.rival.ux.ally_hint', this._host.leader(hint).name) : '';
+         this._allied = null;
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 9139eeb3a..ccdd0cade 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -4,2 +4,7 @@ import { uxText, type UxLookup, type UxT } from './UxText';
+ 
++/** 主翻譯檔還沒併入的鍵（名稱帶 PENDING，缺鍵掃描才認得是後備字） */
++const RIVAL_PENDING_TEXT = {
++    'ui.rival.ux.ally_hint': '可以求盟、交情最好的是{0}。',
++};
++
+ export const RIVAL_TEXT = {
+@@ -11,2 +16,3 @@ export const RIVAL_TEXT = {
+     'ui.rival.ux.diplomacy_sub': '上下滑，選要找誰',
++    ...RIVAL_PENDING_TEXT,
+     'ui.rival.ux.info': '兵 {0}　領地 {1} 塊',
+diff --git a/i18n-requests/ally-hint-1228b.json b/i18n-requests/ally-hint-1228b.json
+new file mode 100644
+index 000000000..94bcc0b04
+--- /dev/null
++++ b/i18n-requests/ally-hint-1228b.json
+@@ -0,0 +1,6 @@
++{
++  "task": "ally-hint-1228b",
++  "requests": [
++    { "key": "ui.rival.ux.ally_hint", "zhTW": "可以求盟、交情最好的是{0}。", "screen": "rival", "maxWidth": 20, "note": "第二年起打開外交頁的提示；{0}＝君主名" }
++  ]
++}
+diff --git a/i18n-requests/ally-hint-1228b.translations.json b/i18n-requests/ally-hint-1228b.translations.json
+new file mode 100644
+index 000000000..cf97d79ba
+--- /dev/null
++++ b/i18n-requests/ally-hint-1228b.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "ally-hint-1228b",
++  "note": "外交頁求盟提示",
++  "translations": {
++    "zh-CN": { "ui.rival.ux.ally_hint": "可以求盟、交情最好的是{0}。" },
++    "en": { "ui.rival.ux.ally_hint": "Friendliest ruler open to an alliance: {0}." },
++    "ja": { "ui.rival.ux.ally_hint": "同盟を持ちかけられる中で一番親しいのは{0}。" }
++  }
++}
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index e5290cf35..0feb7dd58 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -6,3 +6,3 @@ import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProp
+ import { allianceLine, alliedScene, diplomacyBoard, envoyScene, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+-import { allianceBlock, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
++import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
+ import { scrollTo } from '../assets/scripts/ui/coreux/RivalBoard';
+@@ -148,2 +148,12 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+ 
++    suite.test('第二年起提示可求盟、交情最高的國；第一年與沒人達標不提', () => {
++        const w: RivalWorld = { nations: createRivalWorld().nations.map((n) => ({ ...n, relation: n.id === 'wu' ? 80 : n.id === 'shu' ? 60 : 0 })) };
++        assert.equals(null, allyHintNation(w, 3));
++        const got = allyHintNation(w, 4);
++        assert.isTrue(!!got);
++        assert.equals('wu', got);
++        assert.equals(null, allianceBlock(w, 'shu', 4));
++        assert.equals(null, allyHintNation({ nations: w.nations.map((n) => ({ ...n, relation: 0 })) }, 4));
++    });
++
+     suite.test('翻譯申請檔與備援表同值', () => {
+@@ -154,2 +164,4 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
++        const later = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/ally-hint-1228b.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
++        for (const r of later) want.set(r.key, r.zhTW);
+         for (const [key, text] of Object.entries(RIVAL_TEXT)) assert.equals(text, want.get(key) ?? known[key], key);

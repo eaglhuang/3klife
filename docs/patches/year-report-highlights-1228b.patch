@@ -1,0 +1,130 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 056903fb3..8e6eea36d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -81,3 +81,3 @@ import { academyScoreOfGrades, type YearEndScoreInput } from '../systems/YearEnd
+ import { normalizeLastCeremonyScore, normalizeYearSilverIncome, type CeremonyContext, type LastCeremonyScore } from '../systems/YearEndCeremonyRuntime';
+-import { buildYearReport, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
++import { buildYearReport, yearHighlights, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
+ import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally';
+@@ -9919,2 +9919,3 @@ export class GameSession implements AcademyRecordPort {
+             yearReport = buildYearReport(advance.previous.currentYear, this._yearAgingEvents, unwed.map((general) => general.name || general.id), this._yearEndDefenseResult, unwed.map((general) => general.id));
++            yearReport = { ...yearReport, ...yearHighlights(advance.previous.currentYear, advance.previous.totalSeasonsElapsed, this._journal.entries, this._roster.getAll() as readonly { id: string; graduationRating?: string; graduatedSeason?: number }[]) };
+             this._yearAgingEvents = [];
+diff --git a/assets/scripts/core/systems/YearReport.ts b/assets/scripts/core/systems/YearReport.ts
+index f9b5a220c..e9a118117 100644
+--- a/assets/scripts/core/systems/YearReport.ts
++++ b/assets/scripts/core/systems/YearReport.ts
+@@ -10,2 +10,4 @@
+  */
++import { awaitsAcademy } from './BattleRoster';
++import type { GeneralConfig } from '../models/GeneralUnit';
+ import type { AgingEvent, AgingEventType } from './GeneralAging';
+@@ -24,2 +26,6 @@ export interface YearReport {
+     readonly people?: readonly YearReportPerson[];
++    /** 第二年起：今年打贏幾場（由戰事日誌現算，不寫進存檔） */
++    readonly battlesWon?: number;
++    /** 第二年起：今年學府結業的人與評級（同樣不寫進存檔） */
++    readonly graduates?: readonly { readonly generalId: string; readonly grade: string }[];
+ }
+@@ -164,2 +170,27 @@ export interface YearReportRow {
+ 
++/**
++ * 第二年起年報多列「今年勝仗」「學府結業評級」。兩者都從已存檔的資料現算：
++ * 戰事日誌的 BATTLE_WIN 條目（時間戳開頭是年份；出征與敵襲的自動結算不算）、武將身上的 graduatedSeason。
++ * yearLastSeason＝今年最後一季的累計季號（結算前的 totalSeasonsElapsed）。
++ */
++export function yearHighlights(
++    year: number,
++    yearLastSeason: number,
++    journal: readonly { readonly entryId: string; readonly timestamp: string }[],
++    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean }[],
++): Pick<YearReport, 'battlesWon' | 'graduates'> {
++    if (year < 2) return {};
++    const prefix = `${String(year).padStart(4, '0')}-`;
++    const battlesWon = journal.filter((entry) => entry.entryId.startsWith('BATTLE_WIN-') && entry.timestamp.startsWith(prefix)).length;
++    const graduates = people.flatMap((person) => {
++        const season = person.graduatedSeason;
++        if (!person.graduationRating || typeof season !== 'number') return [];
++        // 只做完培育、還在等學府結業的人身上也有評級與季號，不算學府結業
++        if (awaitsAcademy(person as unknown as GeneralConfig)) return [];
++        if (season <= yearLastSeason - SEASONS_PER_YEAR || season > yearLastSeason) return [];
++        return [{ generalId: person.id, grade: person.graduationRating }];
++    });
++    return { battlesWon, graduates };
++}
++
+ /** 值為 0 的項目整列不出現；回空陣列代表這一年風平浪靜 */
+@@ -167,2 +198,6 @@ export function buildYearReportRows(report: YearReport, nameOf: (generalId: stri
+     const rows: YearReportRow[] = [];
++    if (report.battlesWon) rows.push({ icon: 'shield', key: 'ui.year_report.row_wins', zhTW: '今年親自出戰打贏 {0} 場', args: [String(report.battlesWon)] });
++    for (const grad of report.graduates ?? []) {
++        rows.push({ personId: grad.generalId, key: 'ui.year_report.row_graduate', zhTW: '{0} 學府結業，評級 {1}', args: [nameOf(grad.generalId), grad.grade] });
++    }
+     const people = report.people ?? [];
+diff --git a/i18n-requests/year-report-highlights-1228b.json b/i18n-requests/year-report-highlights-1228b.json
+new file mode 100644
+index 000000000..ff5642aaa
+--- /dev/null
++++ b/i18n-requests/year-report-highlights-1228b.json
+@@ -0,0 +1,7 @@
++{
++  "task": "year-report-highlights-1228b",
++  "requests": [
++    { "key": "ui.year_report.row_wins", "zhTW": "今年親自出戰打贏 {0} 場", "screen": "歲末年報", "maxWidth": 16, "note": "第二年起的年報列；{0}＝今年玩家親自出戰的勝仗場數（不含自動結算）" },
++    { "key": "ui.year_report.row_graduate", "zhTW": "{0} 學府結業，評級 {1}", "screen": "歲末年報", "maxWidth": 16, "note": "{0}＝姓名、{1}＝評級代號（S/A/B…）" }
++  ]
++}
+diff --git a/i18n-requests/year-report-highlights-1228b.translations.json b/i18n-requests/year-report-highlights-1228b.translations.json
+new file mode 100644
+index 000000000..f40671d9d
+--- /dev/null
++++ b/i18n-requests/year-report-highlights-1228b.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "year-report-highlights-1228b",
++  "note": "歲末年報第二年起的兩列",
++  "translations": {
++    "zh-CN": { "ui.year_report.row_wins": "今年亲自出战打赢 {0} 场", "ui.year_report.row_graduate": "{0} 学府结业，评级 {1}" },
++    "en": { "ui.year_report.row_wins": "Battles you led and won: {0}", "ui.year_report.row_graduate": "{0} graduated: grade {1}" },
++    "ja": { "ui.year_report.row_wins": "今年の出陣勝利：{0}", "ui.year_report.row_graduate": "{0} 学府卒業、評価 {1}" }
++  }
++}
+diff --git a/tests/YearReportHighlights.test.ts b/tests/YearReportHighlights.test.ts
+new file mode 100644
+index 000000000..f3aa6a014
+--- /dev/null
++++ b/tests/YearReportHighlights.test.ts
+@@ -0,0 +1,32 @@
++import { TestSuite, assert } from './TestRunner';
++import { buildYearReport, buildYearReportRows, yearHighlights } from '../assets/scripts/core/systems/YearReport';
++
++export function createYearReportHighlightsSuite(): TestSuite {
++    const suite = new TestSuite('YearReportHighlights');
++    const win = (seq: number, year: string) => ({ entryId: `BATTLE_WIN-${seq}`, timestamp: `${year}-02-01T00:00:00` });
++    const journal = [win(1, '0001'), win(2, '0002'), win(3, '0002'), { entryId: 'BATTLE_LOSE-4', timestamp: '0002-03-01T00:00:00' }];
++    const people = [
++        { id: 'a', graduationRating: 'A', graduatedSeason: 4 },
++        { id: 'b', graduationRating: 'B', graduatedSeason: 3 },
++        { id: 'c', graduationRating: 'S', graduatedSeason: 8 },
++        { id: 'd' },
++        { id: 'e', graduationRating: 'B', graduatedSeason: 5, hiddenFlags: ['needs-academy'] },
++    ];
++
++    suite.test('第一年不加行', () => {
++        assert.equals(Object.keys(yearHighlights(1, 3, journal, people)).length, 0);
++    });
++    suite.test('第二年只算當年勝仗與當年結業', () => {
++        const got = yearHighlights(2, 7, journal, people);
++        assert.equals(got.battlesWon, 2);
++        assert.equals(got.graduates!.map((g) => g.generalId).join(), 'a');
++    });
++    suite.test('有資料才出列', () => {
++        const base = buildYearReport(2, []);
++        assert.equals(buildYearReportRows({ ...base, battlesWon: 0, graduates: [] }, (id) => id).length, 0);
++        const rows = buildYearReportRows({ ...base, ...yearHighlights(2, 7, journal, people) }, (id) => `名${id}`);
++        assert.equals(rows.map((r) => r.key).join(), 'ui.year_report.row_wins,ui.year_report.row_graduate');
++        assert.equals(rows[1].args.join(), '名a,A');
++    });
++    return suite;
++}
