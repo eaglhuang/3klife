@@ -12,6 +12,7 @@
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
+import { relayoutIgnoringPlates } from './PlateSafeLayout';
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
@@ -235,6 +236,12 @@ export class LobbyHallScreenBinder {
         if (peekOrientation() === 'portrait') return; // 直屏等主題決定用哪張圖後再擺（_fitPortrait）
         const scale = hallBgLandscapeScale(size.width, size.height);
         bg.setScale(scale, scale, 1);
+        this._fitNightTint(size.width, size.height);
+    }
+
+    /** 夜色層沒有版面尺寸，寬螢幕蓋不滿左右：給它整個可視範圍 */
+    private _fitNightTint(width: number, height: number): void {
+        findUcufNode(this._screenRoot, 'lobby-hall-screen.night-tint')?.getComponent(UITransform)?.setContentSize(width, height);
     }
 
     /** 直屏：整張背景等比放大裁切（不拉寬變形），停掉版面的四邊貼齊改由程式給尺寸；人群跟著下移 */
@@ -316,8 +323,8 @@ export class LobbyHallScreenBinder {
         }
         for (const node of touched) node.getComponent(Widget)?.updateAlignment();
         for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
-        for (const node of touched) node.getComponent(Layout)?.updateLayout();
-        for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
+        for (const node of touched) relayoutIgnoringPlates(node.getComponent(Layout));
+        for (const node of touched) relayoutIgnoringPlates(node.parent?.getComponent(Layout));
         this._stackNameplate(specs);
     }
 
@@ -365,7 +372,7 @@ export class LobbyHallScreenBinder {
                 label.lineHeight = Math.round(Math.max(label.lineHeight, label.fontSize + 4));
             }
         }
-        dock.getComponent(Layout)?.updateLayout();
+        relayoutIgnoringPlates(dock.getComponent(Layout));
         dock.getComponent(Widget)?.updateAlignment();
     }
 
