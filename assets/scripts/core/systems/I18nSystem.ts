@@ -1,6 +1,7 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString } from './LocaleFallback';
 import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
+import { loadLocalePref } from './LocalePref';
 // @spec-source → 見 docs/cross-reference-index.md
 import { Font, JsonAsset, resources } from "cc";
 
@@ -55,7 +56,7 @@ export function fillI18nArgs(template: string, args: readonly string[]): string 
 }
 
 export class I18nSystem {
-    private _locale: LocaleCode = 'zh-TW';
+    private _locale: LocaleCode = loadLocalePref();
     private cache = new Map<LocaleCode, LocaleAssets>();
     private changeHandlers: Array<(locale: LocaleCode) => void> = [];
 
@@ -95,7 +96,10 @@ export class I18nSystem {
             this.unloadFonts(prev);
         }
 
-        this.changeHandlers.forEach(h => h(locale));
+        // 一個訂閱者壞掉不能讓其他畫面停在舊語言；記下堆疊好追
+        this.changeHandlers.slice().forEach(h => {
+            try { h(locale); } catch (error) { UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 語系重畫失敗：${(error as Error)?.stack ?? error}`); }
+        });
     }
 
     /** 目前語系的字串是否已載入（未載入時 t(key) 只會回傳 key） */
