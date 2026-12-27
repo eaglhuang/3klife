@@ -18,6 +18,7 @@ import { IndexedDbAdapter } from '../storage/IndexedDbAdapter';
 import { DataStorageAdapter } from '../storage/DataStorageAdapter';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { NEW_SAVE_ROOTS, expandDeferredRoots, patchRoot, rejectedRootFromMessage, splitByRoots, withDeferredRoots } from './SyncDeltaDefer';
+import { unknownServerRoots } from './SyncServerRoots';
 
 interface SyncLocalMeta {
     currentSeq: number;
@@ -572,9 +573,11 @@ export class SyncManager {
 
     /** 拿掉被留住的頂層欄位（不改原物件）；沒有要拿的就原物件回傳 */
     private withoutHeldBack<T extends object>(save: T, held: readonly string[]): T {
-        if (held.length === 0) return save;
+        // 另外拿掉伺服器（v64）不認得的頂層欄位；本機存檔不動
+        const drop = [...held, ...unknownServerRoots(save)];
+        if (drop.length === 0) return save;
         const out: Record<string, unknown> = { ...(save as Record<string, unknown>) };
-        for (const root of held) delete out[root];
+        for (const root of drop) delete out[root];
         return out as T;
     }
 
@@ -607,12 +610,10 @@ export class SyncManager {
             // 功能旗標關閉的欄位：只留本機，不進 patch，也不補送；記入待補送，旗標開啟後再送
             const held = this.heldBackRoots();
             const fullCurrent = currentSave;
-            if (held.length > 0) {
-                for (const r of held) if ((fullCurrent as Record<string, unknown>)[r] !== undefined) this.deferredRoots.add(r);
-                baseSave = this.withoutHeldBack(baseSave, held);
-                currentSave = this.withoutHeldBack(currentSave, held);
-            }
-            const activeDeferred = new Set(Array.from(this.deferredRoots).filter((r) => !held.includes(r)));
+            for (const r of held) if ((fullCurrent as Record<string, unknown>)[r] !== undefined) this.deferredRoots.add(r);
+            baseSave = this.withoutHeldBack(baseSave, held);
+            currentSave = this.withoutHeldBack(currentSave, held);
+            const activeDeferred = new Set(Array.from(this.deferredRoots).filter((r) => !held.includes(r) && unknownServerRoots({ [r]: true }).length === 0));
             let patches = withDeferredRoots(
                 DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], activeDeferred, fullCurrent,
             );

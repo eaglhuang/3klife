@@ -10,6 +10,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { SYNC_PATCH_ROOT_KEYS, validateSyncFullSaveKeys, validateSyncPatchPaths } from '../server/schema/sync06-patch-whitelist';
 import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/FirstYearSaveHeldBack';
+import { unknownServerRoots } from '../assets/scripts/core/systems/SyncServerRoots';
 import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
@@ -36,7 +37,9 @@ export function createServerSchemaSync06Suite(): TestSuite {
 
     suite.test('白名單與客戶端 PlayerSaveSnapshot 頂層欄位完全相同', () => {
         // 暫緩上傳的欄位還沒進伺服器白名單；白名單加了它，清單要一起清掉
-        const client = clientSnapshotKeys().filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)).sort();
+        // 客戶端送出前會濾掉 v64 伺服器不認得、且目前白名單也沒有的欄位（worldCityOwners，SyncServerRoots）
+        const client = clientSnapshotKeys().filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)
+            && !(unknownServerRoots({ [k]: true }).length > 0 && !SYNC_PATCH_ROOT_KEYS.includes(k))).sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         assert.equals(client.length, whitelist.length, '欄位數量不同：請同步 sync06-patch-whitelist.ts');
         assert.equals(client.join(','), whitelist.join(','), '欄位內容不同：請同步 sync06-patch-whitelist.ts');

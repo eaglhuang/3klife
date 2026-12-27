@@ -321,13 +321,11 @@ export function createSyncConflictPullSuite(): TestSuite {
             assert.equals(before, JSON.stringify(player().Save_Snapshot), '被拒絕的 delta 不得改動存檔');
             assert.equals(baseHash, player().Last_Sync_Hash, '被拒絕的 delta 不得移動錨點');
 
-            // 衝突情境：本機把 evilField 加進存檔，重套在本機成功，但再送出時被伺服器白名單擋下
+            // 衝突情境：本機把 evilField 加進存檔。客戶端送出前已依 v64 白名單濾掉它，不再因此 400，伺服器存檔不被改寫
             player().Last_Sync_Hash = OTHER_DEVICE_ANCHOR;
             const outcome = await sync.syncDelta({ discoveryLevel: 5 }, { discoveryLevel: 5, evilField: 1 });
-            assert.equals('server-wins', outcome.status);
-            assert.isTrue((outcome as { reason: string }).reason.indexOf('HTTP 400') >= 0, '原因應記錄伺服器回 400');
-            assert.equals(before, JSON.stringify(player().Save_Snapshot), '伺服器存檔仍是原本的');
-            assert.equals(OTHER_DEVICE_ANCHOR, sync.getAnchorHash());
+            assert.isTrue(outcome.status !== 'server-wins', '未支援欄位已在客戶端濾掉，不應因它觸發伺服器版本取代');
+            assert.isTrue(JSON.stringify(player().Save_Snapshot).indexOf('evilField') < 0, '伺服器存檔不得出現未支援欄位');
         } finally {
             await stopRig();
         }
