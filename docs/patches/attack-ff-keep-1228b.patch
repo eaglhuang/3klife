@@ -1,0 +1,47 @@
+diff --git a/assets/scripts/core/systems/LobbyAttackAlert.ts b/assets/scripts/core/systems/LobbyAttackAlert.ts
+index ee63806cc..56a1c3712 100644
+--- a/assets/scripts/core/systems/LobbyAttackAlert.ts
++++ b/assets/scripts/core/systems/LobbyAttackAlert.ts
+@@ -9,3 +9,3 @@ let notice: { readonly clanId: string; readonly lines: readonly string[] } | nul
+ 
+-/** lines＝這一季每場來犯一句；accumulate＝快轉中：接在已記的後面（快轉開始時呼叫端先清掉） */
++/** lines＝這一季每場來犯一句；accumulate＝快轉中：接在還沒看的後面，一律不清掉 */
+ export function noteSeasonAttacks(clanId: string, lines: readonly string[], accumulate = false): void {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 88a8b04fa..5517dc2f8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -115,3 +115,3 @@ import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, first
+ import { Weather } from '../../shared/CommonEnums';
+-import { ackAttackAlert, attackNoticeLines, attackToastText, dismissAttackNotice, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
++import { attackNoticeLines, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
+ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
+@@ -8987,6 +8987,2 @@ export class LobbyScene extends Component {
+         this._fastForwarding = true;
+-        // 紅點數字＝這次快轉期間的總來犯場數
+-        ackAttackAlert();
+-        dismissAttackNotice();
+-        this._lobbyHall?.refreshMapAlert();
+         try {
+diff --git a/tests/LobbyAttackAlert.test.ts b/tests/LobbyAttackAlert.test.ts
+index 34e3d977b..84df2809d 100644
+--- a/tests/LobbyAttackAlert.test.ts
++++ b/tests/LobbyAttackAlert.test.ts
+@@ -57,2 +57,13 @@ export function createLobbyAttackAlertSuite(): TestSuite {
+ 
++    suite.test('快轉不清掉未讀：開始快轉與快轉中平安的季都保留', () => {
++        noteSeasonAttacks('a', lines(2));
++        for (const count of [0, 1, 0]) noteSeasonAttacks('a', lines(count), true);
++        assert.equals(3, unseenAttackCount('a'));
++        assert.equals(3, attackNoticeLines('a').length);
++        const lobby = read('ui/scenes/LobbyScene.ts');
++        const start = lobby.indexOf('this._fastForwarding = true;');
++        const head = lobby.slice(start, lobby.indexOf('try {', start));
++        assert.isFalse(head.includes('ackAttackAlert') || head.includes('dismissAttackNotice'));
++    });
++
+     suite.test('翻譯鍵沒進主檔時用內建中文', () => {
+@@ -66,3 +77,2 @@ export function createLobbyAttackAlertSuite(): TestSuite {
+         assert.isTrue(lobby.includes('noteSeasonAttacks(services().session.clanUuid, attackLines, this._fastForwarding);'));
+-        assert.isTrue(lobby.includes('this._fastForwarding = true;\n        // 紅點數字＝這次快轉期間的總來犯場數\n        ackAttackAlert();'));
+         assert.isTrue(binder.includes('ackAttackAlert();\n                this.refreshMapAlert();\n                this._worldMap.open();'));

@@ -1,0 +1,94 @@
+diff --git a/tests/CityProfile.test.ts b/tests/CityProfile.test.ts
+index 2b0f6af9b..76c4c0473 100644
+--- a/tests/CityProfile.test.ts
++++ b/tests/CityProfile.test.ts
+@@ -59,3 +59,3 @@ export function createCityProfileSuite(): TestSuite {
+ 
+-    suite.test('相鄰未回指（非雙向）與指向未知城市被拒', () => {
++    suite.test('城市檔不可自己寫相鄰（只有道路表一份）', () => {
+         const f = cloneFile();
+@@ -65,4 +65,3 @@ export function createCityProfileSuite(): TestSuite {
+         if (result.ok) return;
+-        assert.isTrue(result.errors.some((e) => e.includes('未知城市')));
+-        assert.isTrue(result.errors.some((e) => e.includes('未回指')));
++        assert.isTrue(result.errors.some((e) => e.includes('相鄰只寫在')));
+     });
+diff --git a/tests/CityRoadsSingleSource.test.ts b/tests/CityRoadsSingleSource.test.ts
+new file mode 100644
+index 000000000..794291041
+--- /dev/null
++++ b/tests/CityRoadsSingleSource.test.ts
+@@ -0,0 +1,50 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
++import { createWorldGeo } from '../assets/scripts/core/world/WorldGeo';
++import { TestSuite, assert } from './TestRunner';
++
++const read = (name: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data', name), 'utf8'));
++const key = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
++
++export function createCityRoadsSingleSourceSuite(): TestSuite {
++    const suite = new TestSuite('CityRoadsSingleSource');
++    const geo = createWorldGeo(read('world-geo.v1.json'));
++    const parsed = parseCityProfileFile(read('city-profiles.provisional.json'));
++
++    suite.test('99 條、不重複、城市檔沒有第二份', () => {
++        assert.equals(99, geo.roads.length);
++        assert.equals(99, new Set(geo.roads.map((r) => key(r.from, r.to))).size);
++        assert.isFalse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/city-profiles.provisional.json'), 'utf8').includes('"adjacency"'));
++    });
++
++    suite.test('相鄰雙向對稱，且和地圖畫路是同一份', () => {
++        assert.isTrue(parsed.ok);
++        if (!parsed.ok) return;
++        const byId = new Map(parsed.cities.map((c) => [c.cityId, c.adjacency]));
++        const pairs = new Set<string>();
++        for (const c of parsed.cities) {
++            for (const n of c.adjacency) {
++                assert.isTrue((byId.get(n) ?? []).includes(c.cityId), `${c.cityId}-${n}`);
++                pairs.add(key(c.cityId, n));
++            }
++        }
++        assert.equals(99, pairs.size);
++        for (const r of geo.roads) assert.isTrue(pairs.has(key(r.from, r.to)), r.id);
++    });
++
++    suite.test('61 城全部連通', () => {
++        assert.equals(61, geo.cities.length);
++        for (const c of geo.cities) assert.isTrue(geo.findPath('luoyang', c.id) !== null, c.id);
++    });
++
++    suite.test('裁決指定的關隘與渡口有路型', () => {
++        const kind = new Map(geo.roads.map((r) => [key(r.from, r.to), r.kind]));
++        for (const [a, b] of [['jinyang', 'zhongshan'], ['changzi', 'ye']]) assert.equals('pass', kind.get(key(a, b)), `${a}-${b}`);
++        for (const [a, b] of [['guangling', 'xiapi'], ['jianye', 'shouchun'], ['henei', 'hulao'], ['hongnong', 'pingyang'], ['linzi', 'nanpi'], ['dongping', 'julu']]) {
++            assert.equals('ferry', kind.get(key(a, b)), `${a}-${b}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/world/WorldGeo.test.ts b/tests/world/WorldGeo.test.ts
+index 2cedbcf62..2f3ee098b 100644
+--- a/tests/world/WorldGeo.test.ts
++++ b/tests/world/WorldGeo.test.ts
+@@ -55,3 +55,3 @@ export function createWorldGeoSuite(): TestSuite {
+ 
+-    suite.test('真實資料每城至少連兩條道路，全圖連通', () => {
++    suite.test('真實資料每城至少連一條道路，全圖連通', () => {
+         const geo = loadRealGeo();
+@@ -59,3 +59,3 @@ export function createWorldGeoSuite(): TestSuite {
+             const deg = geo.roads.filter((r) => r.from === c.id || r.to === c.id).length;
+-            assert.greaterOrEqual(2, deg, `${c.id} 連線數不足`);
++            assert.greaterOrEqual(1, deg, `${c.id} 連線數不足`);
+         }
+diff --git a/tools_node/check-world-geo.js b/tools_node/check-world-geo.js
+index af4657563..869696f99 100644
+--- a/tools_node/check-world-geo.js
++++ b/tools_node/check-world-geo.js
+@@ -128,3 +128,3 @@ function main() {
+     for (const id of cityIds) {
+-        if (adj.get(id).length < 2) err(`city ${id}`, `連線數 ${adj.get(id).length} < 2`);
++        if (adj.get(id).length < 1) err(`city ${id}`, '沒有任何道路');
+     }

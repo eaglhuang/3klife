@@ -1,0 +1,14 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 6053598a1..1610924b2 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -861,3 +861,3 @@
+       "terrainSkin": "loess_north",
+-      "specialties": ["good_farming", "good_pottery"],
++      "specialties": ["good_farming", "good_pottery", "good_cooking_brew"],
+       "priceOffset": { "arms": 0.98, "food": 0.88 },
+@@ -875,3 +875,3 @@
+       "terrainSkin": "loess_north",
+-      "specialties": ["good_farming", "good_smithing"],
++      "specialties": ["good_farming", "good_smithing", "good_cooking_brew"],
+       "priceOffset": { "arms": 0.93, "food": 0.89 },
