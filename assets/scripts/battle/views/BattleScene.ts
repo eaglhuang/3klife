@@ -376,7 +376,8 @@ export class BattleScene extends Component {
       this.ctrl.bindRelationEvents(`battle:${this.currentEncounterId}`, services().session.relationEvents);
       // 守城戰（PROG-2-9425）：攻城戰法的守方換成玩家，護城河與城牆加成鏡像到我方
       this.ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
-      if (this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!), duration: 3 });
+      // 這時戰場提示條還沒開始接收，先記著，訂閱事件後再顯示
+      const siegeMoraleLine = this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0 ? battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!) : '';
       this.ctrl.initBattle(
         pg,
         eg,
@@ -749,6 +750,7 @@ export class BattleScene extends Component {
         onBack: () => this._onBackToLobby(),
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });
+      if (siegeMoraleLine) services().event.emit('SHOW_TOAST', { message: siegeMoraleLine, duration: 3 });
       this.refreshBattleViews();
       let autoPlayPref = false;
       // 首戰預設倍速（PROG-2-10072）：訂閱事件後才設，離場時 unsubscribeEvents 會還原為 x1

@@ -788,6 +788,8 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.TroopCounterLine,        (line: string) => { this.appendLog(troopCounterLineLabel(line, hlTranslate)); }),
       svc.event.on(EVENT_NAMES.AptitudeDialogue,        this._onAptitudeDialogue.bind(this)),
       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),
+      // 大廳那條 SHOW_TOAST 在戰場沒有人接：轉到戰場的提示條，否則「接著打上一場」「守軍被圍」等看不到
+      svc.event.on('SHOW_TOAST',                        (e: { message?: string; duration?: number }) => this._onShowToast({ text: e?.message ?? '', duration: e?.duration, surviveOverlay: true })),
       svc.event.on('first-battle-guide-open',           (open: boolean) => this._onTutorialCardOpen(!!open)),
       // 工兵攻城（PROG-2-1868）：堡壘血量原本只在除錯面板看得到，受損時寫進戰報
       svc.event.on(EVENT_NAMES.FortressDamaged,         this._onFortressDamaged.bind(this)),
