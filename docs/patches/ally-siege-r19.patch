@@ -1,0 +1,113 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 3807e05f55..cf0029ea58 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -606,7 +606,7 @@ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityO
+ import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+-import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
++import { backfillWorldCities, captureForPlayer, defendForPlayer, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+ import { applyFalseIntel } from '../systems/FalseIntelService';
+@@ -6574,6 +6574,8 @@ export class GameSession implements AcademyRecordPort {
+     /** 外交指令或出征結算後寫回勢力狀態並存檔 */
+     public async setRivals(world: RivalWorld): Promise<void> {
+         this._rivals = this._applyCityFalls(normalizeRivalWorld(world));
++        // 剛結盟的諸侯撤掉圍城
++        if (worldTableOn()) this._worldSave = endWarsWithAllies(this._worldSave, this._rivals.nations, this._clock.state.totalSeasonsElapsed);
+         this._releaseStaleHomeWars();
+         if (this._save) {
+             await this.save();
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 325a3ed8b8..19e2ffef86 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -140,6 +140,20 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
+     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
+ }
+ 
++/** 和玩家結盟的諸侯停止攻打玩家：進行中的仗以和議收場，出征武將歸隊；沒有要改的就原樣回傳 */
++export function endWarsWithAllies(saved: WorldSaveFields, nations: readonly NationState[], season: number): WorldSaveFields {
++    const allies = new Set<string>(nations.filter((n) => n.allied === true && !n.fallen).map((n) => n.id));
++    const stops = (w: WorldWar): boolean => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && allies.has(w.attackerId);
++    const wars = saved.worldWars ?? [];
++    if (!wars.some(stops)) return saved;
++    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
++    for (const w of wars) if (stops(w)) for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
++    return {
++        ...saved, worldOfficers,
++        worldWars: wars.map((w): WorldWar => (stops(w) ? { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: 'peace' } : w)),
++    };
++}
++
+ /** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
+ export function syncWorldTerritories(world: RivalWorld, saved: WorldSaveFields, seat: string): RivalWorld {
+     const count = new Map<string, number>();
+diff --git a/tests/AllySiege.test.ts b/tests/AllySiege.test.ts
+new file mode 100644
+index 0000000000..0ad90c73cd
+--- /dev/null
++++ b/tests/AllySiege.test.ts
+@@ -0,0 +1,36 @@
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { endWarsWithAllies } from '../assets/scripts/core/world/WorldLordSeason';
++import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
++import { assert, TestSuite } from './TestRunner';
++
++const war = (attackerId: string, defenderId: string): WorldWar => ({ warId: `${attackerId}-${defenderId}`, attackerId, defenderId, cityId: 'c', startSeason: 1, attackerTroops: 100, officerIds: ['o'], allies: [], rounds: [] });
++
++export function createAllySiegeSuite(): TestSuite {
++    const suite = new TestSuite('AllySiege');
++
++    suite.test('結盟的諸侯撤圍；諸侯之間的仗和沒結盟的照打', () => {
++        const nations = createRivalWorld().nations.map((n) => ({ ...n, allied: n.id === 'wei' }));
++        const saved = { worldWars: [war('wei', 'player'), war('wei', 'shu'), war('wu', 'player')], worldOfficers: { o: { status: 'marching' as const } } };
++        const out = endWarsWithAllies(saved, nations, 5);
++        assert.equals('peace,,', (out.worldWars ?? []).map((w) => w.outcome ?? '').join());
++        assert.isTrue(endWarsWithAllies(out, nations, 6) === out);
++    });
++
++    suite.test('外交結盟寫回時就撤圍，守城提示不再指向盟友', async () => {
++        setWorldTableOnForTest(true);
++        try {
++            const session = new GameSession();
++            session.setAutoSave(false);
++            await session.setRivals(createRivalWorld());
++            const inner = session as unknown as { _worldSave: { worldWars?: WorldWar[] } };
++            inner._worldSave = { ...inner._worldSave, worldWars: [war('wei', 'player')] };
++            await session.setRivals({ nations: session.rivals.nations.map((n) => ({ ...n, allied: n.id === 'wei', atWar: false })) });
++            assert.equals('peace', inner._worldSave.worldWars![0].outcome);
++            assert.isTrue(session.pendingLordDefense() === null);
++        } finally { setWorldTableOnForTest(null); }
++    });
++
++    return suite;
++}
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index bf07ae50ea..b3721696c1 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -193,6 +193,10 @@ export function createRivalGrowthSuite(): TestSuite {
+     });
+ 
+     suite.test('天下大事接進換季：開關關著一直是空的', async () => {
++        // 換季裡有用到 Math.random 的地方：固定種子，結果才穩定
++        const random = Math.random;
++        let seed = 7;
++        Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+         const was = (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates;
+         (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = ['wei'];
+         try {
+@@ -207,7 +211,7 @@ export function createRivalGrowthSuite(): TestSuite {
+                     assert.isTrue(search ? rises > 0 : rises === 0, `${search} ${rises}`);
+                 });
+             }
+-        } finally { (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = was; }
++        } finally { (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = was; Math.random = random; }
+     });
+ 
+     return suite;
