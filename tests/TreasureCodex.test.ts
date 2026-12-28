@@ -166,7 +166,8 @@ export function createTreasureCodexSuite(): TestSuite {
         } finally {
             paint.render = old.render;
             paint.clear = old.clear;
-            widget.updateAlignment = old.align;
+            // 原本沒有就刪掉，別留一個 undefined 影響後面的測試
+            if (old.align) widget.updateAlignment = old.align; else delete widget.updateAlignment;
         }
     }));
 
