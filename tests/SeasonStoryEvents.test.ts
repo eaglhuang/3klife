@@ -153,6 +153,7 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
         _epiphanyPending: () => false, _blockedByAcademy: () => false, _isYearEndDefenseDue: () => false,
         _advanceSeasonWithSalaries: async () => ({ unveilings: [], agingEvents: storyEvents ? [] : [{ type: 'died' }], storyEvents, advance: { current: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 } } }),
         _collectSeasonWrap: () => undefined,
+        _seasonReportOf: () => ({}), _fileFastForwardSheets: () => undefined,
         _eventModals: {
             story: (cards: unknown) => { log.push(cards ? 'story' : 'none'); },
             reward: () => undefined,
