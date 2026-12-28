@@ -822,7 +822,8 @@
           "id": "seg.hyy.add.status.03",
           "tone": "calm",
           "text": "這季雨水多，屋簷下的瓦片換了好幾片。",
-          "needs": "none"
+          "needs": "none",
+          "season": "summer"
         },
         {
           "id": "seg.hyy.cold.status.add01",
@@ -3373,7 +3374,7 @@
           "id": "seg.hyy.cls.cl3",
           "tone": "tender",
           "text": "外頭風大，回府記得先喝口熱湯，有空來院裡坐坐。{tea}",
-          "season": "any",
+          "season": "autumn",
           "trustRange": [
             80,
             100
@@ -6583,7 +6584,7 @@
           "id": "seg.ssx.cls.05",
           "tone": "warm",
           "text": "這幾天風大，出門多加件外衣，別著涼了。{sweat}",
-          "season": "any",
+          "season": "autumn",
           "trustRange": [
             30,
             100
@@ -6833,7 +6834,7 @@
           "id": "seg.ssx.cls.f3",
           "tone": "warm",
           "text": "這幾天風大，出門加件外衣別吹感冒啦！{sweat}",
-          "season": "any",
+          "season": "winter",
           "trustRange": [
             50,
             80
@@ -6958,7 +6959,7 @@
           "tone": "calm",
           "text": "天冷，記得添件衣裳，身子要緊。",
           "attitude": "normal",
-          "season": "any",
+          "season": "winter",
           "trustRange": [
             0,
             100
@@ -7022,7 +7023,7 @@
           "tone": "calm",
           "text": "天冷風大，記得多添件衣，有空就來找我坐坐。",
           "attitude": "close",
-          "season": "any",
+          "season": "winter",
           "trustRange": [
             0,
             100
@@ -10184,7 +10185,7 @@
       {
         "id": "letter.hyy.cold.02",
         "attitude": "cold",
-        "bodyZh": "近來秋雨多，木頭容易受潮變形，我把全副心思都放在晾料與畫圖上。你的近況我大略知道了，既各有各的忙處，便各自安好，這封信不必急著回覆。"
+        "bodyZh": "近來木頭容易受潮變形，我把全副心思都放在晾料與畫圖上。你的近況我大略知道了，既各有各的忙處，便各自安好，這封信不必急著回覆。"
       },
       {
         "id": "letter.hyy.cold.03",
@@ -10199,7 +10200,7 @@
       {
         "id": "letter.hyy.cold.05",
         "attitude": "cold",
-        "bodyZh": "天色轉寒，屋裡點著炭盆倒也清靜。我把去年留下的工巧雜記又重新謄了一遍，覺得安靜做點實事比什麼都踏實。信短意盡，祝你一切順遂。"
+        "bodyZh": "工坊裡靜靜的倒也清靜。我把去年留下的工巧雜記又重新謄了一遍，覺得安靜做點實事比什麼都踏實。信短意盡，祝你一切順遂。"
       },
       {
         "id": "letter.hyy.cold.06",
@@ -10244,7 +10245,7 @@
       {
         "id": "letter.ssx.cold.04",
         "attitude": "cold",
-        "bodyZh": "天涼了，我在院裡練雙環熱身，沒工夫出門逛大街。你的近況我知道了，不用急著回這封信。"
+        "bodyZh": "我在院裡練雙環熱身，沒工夫出門逛大街。你的近況我知道了，不用急著回這封信。"
       },
       {
         "id": "letter.ssx.cold.05",
@@ -10426,7 +10427,7 @@
         "既然你說沒事，我就信了，不過你真有事，別硬撐著。",
         "好，你說沒事，我便當沒事。水車還得轉，我先去忙了。",
         "嗯，你這樣講，我心裡倒也踏實些，我們各自安好。",
-        "你既這樣講，我就不再多問，只是晚上記得添件衣裳。",
+        "你既這樣講，我就不再多問，只是晚上記得早點歇著。",
         "哼，你嘴上說沒事，信裡的字卻寫得急，我看得出來。"
       ],
       "大致有數就先動手": [

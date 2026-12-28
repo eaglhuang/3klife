@@ -21,6 +21,23 @@ const SEASON_PHRASES = {
 };
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 
+/**
+ * 天氣字（總PM 第 2 點）：冷、熱、雪、雨季、盛夏、風大。只能在列出的季節說，其餘季節不選。
+ * 同表見 RedLetterComposer.ts SEASON_SENSITIVE（兩處要一起改）。
+ */
+const SEASON_SENSITIVE = [
+    { re: /天冷|好冷|冷風|天寒|寒意|添衣|添件衣|加件外衣|多加件|保暖/, allowed: ['spring', 'autumn', 'winter'], label: '冷' },
+    { re: /天熱|好熱|太熱|熱死|悶熱|乘涼|夏天天熱/, allowed: ['summer'], label: '熱' },
+    { re: /下雪|飄雪|積雪|雪地|雪花/, allowed: ['winter'], label: '雪' },
+    { re: /雨季|梅雨|雨水多/, allowed: ['spring', 'summer'], label: '雨季' },
+    { re: /風大|風很大|風太大/, allowed: ['spring', 'autumn', 'winter'], label: '風大' },
+];
+
+/** 天氣字：回傳文字裡違反本季的天氣字（[{ label }]） */
+function weatherWrongIn(text, season) {
+    return SEASON_SENSITIVE.filter((r) => r.re.test(text) && r.allowed.indexOf(season) < 0).map((r) => ({ season: r.label, phrase: r.label }));
+}
+
 /** 找出文字裡的季節詞：回傳 [{ season, phrase }] */
 function seasonPhrasesIn(text) {
     const found = [];
@@ -38,7 +55,7 @@ function seasonPhrasesIn(text) {
  */
 function checkTextForSeason(text, season, seasonWords) {
     const rendered = text.split('{seasonWord}').join(seasonWords[season] || '');
-    return seasonPhrasesIn(rendered).filter((f) => f.season !== season);
+    return seasonPhrasesIn(rendered).filter((f) => f.season !== season).concat(weatherWrongIn(rendered, season));
 }
 
 /**
@@ -84,4 +101,4 @@ function checkSeasonWords(content) {
     return { errors };
 }
 
-module.exports = { SEASON_PHRASES, seasonPhrasesIn, checkTextForSeason, checkSeasonWords };
+module.exports = { SEASON_PHRASES, SEASON_SENSITIVE, seasonPhrasesIn, weatherWrongIn, checkTextForSeason, checkSeasonWords };
