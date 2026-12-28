@@ -20,6 +20,10 @@
  *   coldViolation    冷淡信超過 2 段、或出現提問段／回法段
  *   attOpenClose     非冷淡主線缺態度開頭或結尾
  *   postponed        冷淡主線順延次數（不是錯誤，列數字）
+ *   claimUnbound     句子提到「玩家上封信內容」（CLAIM 字樣）卻沒有真實綁定。真實綁定有兩種：
+ *                    (1) 該段含實際對應的往事佔位（usedEvents 的 fill）；
+ *                    (2) 該段含「上一封實選回法」的反應句（history.choice 有記錄、react 未用完），且反應句以外的字句不含 CLAIM 字樣。
+ *                    未選的回法反應句不算綁定（另由 unboundReply 與反向測試擋）。
  *
  * 用法：node tools_node/red-letter-web/audit.js
  */
@@ -47,6 +51,17 @@ const RECENT_N = 8;
 const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
 /** 黃月英不可用的詞（孫尚香專用） */
 const BAN_YUEYING = /哈哈|咱們/;
+
+/**
+ * 上一封實選回法的反應句（同 RedLetterComposer.ts previousAnswer＋reactLineFor）。
+ * 只看 history.choice 有記錄的上一封；網頁存的 react 優先，react 為 null 表示該回法反應句已用完（回 null，不算綁定）。
+ */
+function boundReactOf(prevH) {
+    if (!prevH || prevH.choice === undefined) return null;
+    if (prevH.react === null) return null;
+    if (typeof prevH.react === 'string') return prevH.react || null;
+    return (prevH.allReacts && prevH.allReacts[prevH.choice]) || null;
+}
 
 function lcg(seed) {
     let s = seed >>> 0;
@@ -170,10 +185,15 @@ function run(total, seqFor, label, withAtt) {
             if (n + 1 > 2) c.memoryOver2++;
         }
         // 佔位句不可進信（重大事件／習慣段池不在網頁用，略過）
+        // 上一封實選回法（與 composer previousAnswer／reactLineFor 同規則）：history.choice 有值才算；react 為 null＝用完，視為沒有
+        const boundReact = boundReactOf(prevH);
         for (const ln of res.lines) {
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
             const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
-            if (ln.slot !== 'memory' && ln.slot !== 'major' && !boundToEvent && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
+            // 綁定回法：句子若是上一封實選回法的反應句，該段內的「你說的」等字樣才算有綁定；其餘字句仍照舊判定
+            const rest = boundReact ? ln.text.split(boundReact).join('') : ln.text;
+            const boundToReply = !!boundReact && ln.text.indexOf(boundReact) >= 0;
+            if (ln.slot !== 'memory' && ln.slot !== 'major' && !boundToEvent && !(boundToReply && !CLAIM.test(rest)) && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
         }
         if (negative && res.attitude !== expected) c.negDropMiss++;
         if (res.attitude === 'cold' && res.mode === 'main' && res.lines.length > 2) c.coldViolation++;
