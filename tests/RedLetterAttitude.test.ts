@@ -29,6 +29,7 @@ import {
 } from '../assets/scripts/core/systems/RedLetterComposer';
 import type { RedLetterEntry, RedLetterInteraction } from '../assets/scripts/core/systems/RedLetterLogic';
 import type { RedLetterSegmentEntry } from '../assets/scripts/core/systems/RedLetterComposer';
+import { GENERIC_MAJOR_LINES } from '../assets/scripts/core/systems/RedLetterComposer';
 
 const build = require('../tools_node/red-letter-web/build.js') as { readContent: () => unknown };
 const CONTENT = build.readContent() as unknown as RedLetterContent;
@@ -218,7 +219,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isTrue(r.mentioned, '算作提到');
     });
 
-    suite.test('重大事件真實內容仍佔位：不提、不出佔位字、不出空白段', () => {
+    suite.test('重大事件專屬句仍佔位：改用通用事實句（第 8 點），不出佔位字、不出空白段', () => {
         const pending = pendingMajorEvent([{ kind: 'school-grad', day: 90 }], 100, []);
         const r = composeRedLetter({
             content: CONTENT,
@@ -229,9 +230,48 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
             major: pending,
         });
-        assert.equals(null, r.majorKey, '佔位句不進信，不記 key');
+        assert.equals(pending!.key, r.majorKey, '通用事實句也算提到，記 key');
+        assert.isTrue(r.text.indexOf(GENERIC_MAJOR_LINES['school-grad']) >= 0, '信中有通用事實句');
         assert.isTrue(r.text.indexOf('待 Antigravity') < 0, '佔位字樣不外露');
         assert.isTrue(r.lines.every((l) => l.text.trim().length > 0), '無空白段');
+    });
+
+    suite.test('過世那封：通用句、不出貼圖、不出玩笑與邀約', () => {
+        const pending = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
+        for (let seed = 1; seed <= 20; seed++) {
+            const r = composeRedLetter({
+                content: CONTENT,
+                situation: { ...situationOf('huang_yueying', 9, []), mood: 'high' },
+                history: [],
+                recent: [],
+                rng: makeRedLetterRng(seed),
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                major: pending,
+            });
+            assert.isTrue(r.text.indexOf(GENERIC_MAJOR_LINES.funeral) >= 0, `seed ${seed} 應有過世通用句`);
+            assert.isFalse(/\{(smile|wink|sweat|think|sparkle|tea)\}/.test(r.text), `seed ${seed} 過世信不附貼圖代號`);
+            assert.isFalse(/邀|來玩|一起|改天|下次/.test(r.text), `seed ${seed} 過世信不邀約`);
+        }
+    });
+
+    suite.test('心情沒有值：不選有心情色彩（lively）的句子', () => {
+        const lively = new Set<string>();
+        for (const pool of Object.values(CONTENT.segments.people.huang_yueying)) {
+            for (const seg of pool as RedLetterSegmentEntry[]) if (seg.tone === 'lively') lively.add(seg.id);
+        }
+        assert.isTrue(lively.size > 0, '池子內要有 lively 句，測試才有意義');
+        for (let seed = 1; seed <= 30; seed++) {
+            const sit = { ...situationOf('huang_yueying', 9, []), mood: undefined as unknown as RedLetterSituation['mood'] };
+            const r = composeRedLetter({
+                content: CONTENT,
+                situation: sit,
+                history: [],
+                recent: [],
+                rng: makeRedLetterRng(seed),
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+            });
+            for (const l of r.lines) assert.isFalse(lively.has(l.segId), `seed ${seed} 心情缺值不應選 lively 句 ${l.segId}`);
+        }
     });
 
     suite.test('玩家常做的事：近 30 天同種 ≥3 次才算；不足或太舊不算', () => {

@@ -42,12 +42,15 @@ export type RedLetterAttitudeMood = 'high' | 'normal' | 'low';
 
 export const MAJOR_EVENT_KINDS = [
     'battle-win',
+    'battle-loss',
     'city-lost',
     'promotion',
     'wedding',
+    'birth',
     'funeral',
     'school-enter',
     'school-grad',
+    'other',
 ] as const;
 export type RedLetterMajorKind = (typeof MAJOR_EVENT_KINDS)[number];
 

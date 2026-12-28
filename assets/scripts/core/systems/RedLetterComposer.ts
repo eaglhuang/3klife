@@ -228,6 +228,44 @@ function moodConflict(text: string, mood: RedLetterMood): boolean {
     return false;
 }
 
+/** 心情沒有值（未傳、非 high／normal／low）：不選有心情色彩的句子（語氣 lively，或句中有心情字眼） */
+function moodNeutralOk(s: { text: string; tone: RedLetterTone }, mood: RedLetterMood | null | undefined): boolean {
+    if (mood === 'high' || mood === 'normal' || mood === 'low') return true;
+    return s.tone !== 'lively' && !MOOD_HIGH_BAD_RE.test(s.text) && !MOOD_LOW_BAD_RE.test(s.text);
+}
+
+/** 第 8 點：通用事實句（不分人物；有 Antigravity 專屬句就優先用專屬句） */
+export const GENERIC_MAJOR_LINES: Record<RedLetterMajorKind, string> = {
+    'school-enter': '聽說你那邊有人進學府了。',
+    'school-grad': '聽說有人從學府結業了。',
+    'battle-win': '城裡都在傳，你打了勝仗。',
+    'battle-loss': '前線的事我聽說了，人平安就好。',
+    'wedding': '聽說府上辦了喜事。',
+    'birth': '聽說府上添了孩子。',
+    'promotion': '聽說你又升了一階。',
+    'funeral': '那件事我聽說了，你要保重。',
+    'city-lost': '城的事，我聽到消息了。',
+    'other': '這陣子你那邊出了不少事吧。',
+};
+
+/** 過世、敗仗那封：不可出現玩笑、貼圖或邀約 */
+const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss']);
+const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
+
+/** 重大事件候選：本人專屬（已live）；沒有就用通用事實句 */
+function majorCandidates(pool: readonly RedLetterSegmentEntry[], kind: RedLetterMajorKind): RedLetterSegmentEntry[] {
+    const own = pool.filter((s) => s.major === kind && isLive(s));
+    if (own.length > 0) return own;
+    return [{ id: `major.generic.${kind}`, tone: 'calm', text: GENERIC_MAJOR_LINES[kind], major: kind }];
+}
+
+/** 過世、敗仗：拿掉表情代號（不附貼圖），並去掉邀約句 */
+function scrubNoJoke<T extends { slot: string; text: string }>(lines: readonly T[]): T[] {
+    return lines
+        .map((l) => ({ ...l, text: l.text.replace(EMO_TOKEN_RE, '') }))
+        .filter((l) => l.slot === 'major' || !INVITE_RE.test(l.text));
+}
+
 /** 取第一句（含句末標點）；沒有標點就整段 */
 function firstSentence(text: string): string {
     const m = /^[^。！？]*[。！？]/.exec(text.trim());
@@ -572,15 +610,12 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     }
     // 重大事件（未提過才有）：主線也要提到，放在開頭之後
     let majorKey: string | null = null;
-    if (plan && level !== 'cold' && input.major && extrasPool) {
-        // 佔位句不進信：無可用段就略過本封重大事件（不拋錯、不顯示佔位）
-        const cands = extrasPool.major.filter((s) => s.major === input.major!.kind && isLive(s));
-        if (cands.length > 0) {
-            const seg = pick(cands, input.rng);
-            mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
-            segIds.push(seg.id);
-            majorKey = input.major.key;
-        }
+    if (plan && level !== 'cold' && input.major) {
+        // 專屬句（佔位不進信）沒有就用通用事實句（第 8 點）
+        const seg = pick(majorCandidates(extrasPool?.major ?? [], input.major.kind), input.rng);
+        mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
+        segIds.push(seg.id);
+        majorKey = input.major.key;
     }
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
@@ -631,7 +666,9 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
             orderedMain = [mainReply, ...orderedMain];
         }
     }
-    const cappedMain = capEmojiLines(orderedMain.map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
+    const mainNoJoke = majorKey !== null && !!input.major && MAJOR_NO_JOKE.has(input.major.kind);
+    const scrubbedMain = mainNoJoke ? scrubNoJoke(orderedMain) : orderedMain;
+    const cappedMain = capEmojiLines(scrubbedMain.map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
     const text = cappedMain.map((l) => l.text).join('\n');
     return {
         personId: situation.personId,
@@ -738,8 +775,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     for (const step of steps) {
         if (step === 'major') {
             // 佔位句不進信；近 RECENT_WINDOW 封內用過的不重挑（無新句就略過，不回頭重複）
-            const cands = extras.major.filter((s) => s.major === major!.kind && isLive(s));
-            const fresh = cands.filter((s) => !recentIds.has(s.id));
+            const cands = majorCandidates(extras.major, major!.kind);
+            const fresh = cands.filter((s) => s.id.startsWith('major.generic.') || !recentIds.has(s.id));
             if (fresh.length > 0) {
                 const seg = pick(fresh, rng);
                 picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；四季內優先）` });
@@ -797,6 +834,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (s.noWhenMajor && seasonalMajor) return false;
             if (isRomanceLine(s.text) && !ROMANCE_LINES_ENABLED) return false;
             if (moodConflict(s.text, situation.mood)) return false;
+            if (!moodNeutralOk(s, situation.mood)) return false;
             if (recentIds.has(s.id)) return false;
             if (topicBlocked(s.text) && !(slot === 'status' && pendingUnmentioned)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
@@ -813,6 +851,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
+            && moodNeutralOk(o, situation.mood)
             && canFollowTone(content, tone, o));
         let cands = pool.filter(baseOk);
         if (slot === 'reply' && picks.length === 0) cands = cands.filter((s) => openAfter(s.tone));
@@ -876,7 +915,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     if (mustReply && replyAt > oAt + 1) picks.splice(oAt + 1, 0, ...picks.splice(replyAt, 1));
     const topicText = choiceTextFor(content, situation.personId, prev);
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
-    const lines: RedLetterComposedLine[] = picks.map((p) => {
+    const noJoke = majorPicked !== null && MAJOR_NO_JOKE.has(majorPicked.kind);
+    const keptPicks = noJoke ? picks.filter((p) => p.slot === 'major' || (p.seg.tone !== 'lively' && p.seg.tone !== 'dry')) : picks;
+    const lines: RedLetterComposedLine[] = keptPicks.map((p) => {
         let text = p.seg.text;
         if (text.includes('{seasonWord}')) text = text.split('{seasonWord}').join(content.segments.seasonWords[situation.season]);
         if (memoryEvent) {
@@ -893,7 +934,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
     });
 
-    const cappedLines = capEmojiLines(lines.filter((l) => l.text.trim() !== '').map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
+    const scrubbedLines = noJoke ? scrubNoJoke(lines) : lines;
+    const cappedLines = capEmojiLines(scrubbedLines.filter((l) => l.text.trim() !== '').map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
     return {
         personId: situation.personId,
         seq: situation.seq,
