@@ -49,52 +49,8 @@ index 00473e2d05..65a93e2bb4 100644
        "exp": 2,
        "playerExp": 4,
        "cap": 12,
-diff --git a/assets/scripts/core/api/localserver/AcademyHostCommands.ts b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
-index 8f70c4542c..04f7b73629 100644
---- a/assets/scripts/core/api/localserver/AcademyHostCommands.ts
-+++ b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
-@@ -15,7 +15,7 @@ import type {
- import { ApiError } from '../../../shared/api/ApiErrors';
- import { GameAcademySaveStore, type AcademyRecordPort, type PersistedAcademyRecord } from '../../services/GameAcademySaveStore';
- import type { AcademySaveRecord } from '../../systems/nurture/AcademyAntiSLManager';
--import type { AcademyStateSnapshot } from '../../systems/nurture/AcademyTypes';
-+import type { AcademyActionPayload, AcademyStateSnapshot } from '../../systems/nurture/AcademyTypes';
- import type { AcademyGraduationWireResult } from '../../systems/nurture/AcademyGraduationWire';
- import { AcademyStepRejected, applyAcademyStep, assertAcademyStepArgs, type AcademyStepArgs } from '../../systems/nurture/AcademyStepRule';
- import type { SessionSaveService } from './ApiSaveGateway';
-@@ -36,6 +36,20 @@ export interface AcademyHost {
-      * io＝處理器專用出口（戰法授予、連線券直呼處理器，落盤走 save.full 直呼），理由同 persist 的 via。
-      */
-     graduate?(generalId: string, snapshot: Readonly<AcademyStateSnapshot>, io: AcademyGraduateIo): Promise<AcademyGraduationWireResult | null>;
-+    /** 一堂課（TRAIN 且回合前進）已落盤：宿主記城市經驗（?cityTribute=1）；沒接就不記 */
-+    lessonCompleted?(lesson: AcademyLessonCompleted): void;
-+}
-+
-+/** 一堂課完成的紀錄：子嗣與剛完成的回合（同一堂課的識別，宿主據此去重） */
-+export interface AcademyLessonCompleted {
-+    childId: string;
-+    completedTurn: number;
-+}
-+
-+/** 這一步是不是完成一堂課：只有 TRAIN（上課）且回合真的前進才算；其他動作、沒前進都回 null */
-+export function lessonCompletedOf(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, action: AcademyActionPayload): AcademyLessonCompleted | null {
-+    if (action.actionType !== 'TRAIN' || after.currentTurn <= before.currentTurn) return null;
-+    return { childId: before.childId, completedTurn: before.currentTurn };
- }
- 
- /** 結業處理器給宿主的出口：invoke 直呼本機處理器（失敗拋 ApiError），save 走 save.full 直呼 */
-@@ -117,6 +131,9 @@ export function registerAcademyHostCommands(adapter: LocalApiAdapter, getHost: (
-             store.restore(previous);
-             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
-         }
-+        // 城市經驗：一堂課真的完成（已落盤）才通知宿主一次；同一堂的去重在宿主（GameSession）
-+        const lesson = lessonCompletedOf(previous.committed, next.committed, stepArgs.action);
-+        if (lesson) host.lessonCompleted?.(lesson);
-         const result: AcademyStepCmdResult = { record: store.read() };
-         return { result, events: [{ evt: 'save.rev' }] };
-     });
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 39905a8cee..c21b160d36 100644
+index 39905a8cee..a07418597a 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -1320,6 +1320,8 @@ export class GameSession implements AcademyRecordPort {
@@ -123,15 +79,7 @@ index 39905a8cee..c21b160d36 100644
          const childId = isAcademyRecordActive(record) ? record!.committed.childId : null;
          // 連線券來源（SUP-11）：過了學期評核（第 12、24 回合）各領一份；冪等鍵含回合，重複寫紀錄不會重領
          if (childId && record) void this._claimSupportTickets(termTicketClaims(childId, record.committed.currentTurn));
-@@ -3621,6 +3626,7 @@ export class GameSession implements AcademyRecordPort {
-             persist: async (via) => { if (this.hasSaveService) await this.save(via); },
-             clanUuid: () => this.clanUuid,
-             graduate: (generalId, snapshot, io) => this.graduateFromAcademyVia(generalId, snapshot, io),
-+            lessonCompleted: (lesson) => this.recordAcademyLesson(lesson.childId, lesson.completedTurn),
-         };
-     }
- 
-@@ -11727,6 +11733,18 @@ export class GameSession implements AcademyRecordPort {
+@@ -11727,6 +11732,18 @@ export class GameSession implements AcademyRecordPort {
          this.commitCityDev(r.state, r.counters, undefined);
      }
  
@@ -150,7 +98,7 @@ index 39905a8cee..c21b160d36 100644
      /** 季末（settleSeasonPayroll 內，只入一次）：沒有玩家的城當地累積經驗，經驗夠的敵方城自動升一階 */
      private cityDevSeasonEnd(season: number): void {
          if (!cityTributeFlagged()) return;
-@@ -11817,7 +11835,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -11817,7 +11834,8 @@ export class GameSession implements AcademyRecordPort {
                  return { ok: false, reason: 'busy', city: held.cityId, post: heldPost?.id ?? held.postId };
              }
              const city = this.officerPostCities().find((c) => c.cityId === cityId);
@@ -280,16 +228,73 @@ index 481aba1ddf..bf4731bf91 100644
   * 取法：依 openAt 由小到大、同級依列表順序取前 N 個；列表順序保留。殘破 1＝太守、小 4、中 7、大 10、都 16。
   */
  export function officialPostsOfScale(scale: CityScale): OfficialPostDef[] {
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index de581dc24b..bff2435426 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -354,6 +354,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
+     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
+     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
++    /** 一堂課（TRAIN 且回合前進）權威端落盤後呼叫一次；沒接就不通知（城市經驗「上課」用） */
++    onLessonCompleted?(lesson: AcademyLessonCompleted): void;
+     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
+     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
+     /** 重大共鳴用共用領獎畫面：回 null＝顯示不了（退回打斷彈窗）；resolve true＝玩家收起，false＝被系統關掉 */
+@@ -1843,6 +1845,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+                 this._refreshSession();
+                 return false;
+             }
++            const lesson = academyLessonCompletedOf(before.committed, next, action);
++            if (lesson) this._deps.onLessonCompleted?.(lesson);
+             for (const step of stepped.bondSteps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
+             this._notice = '';
+             this._picked = [];
+@@ -3206,6 +3210,21 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+ }
+ 
+ /** 教官好感合計：動作前後比較，上升＝師恩（外出相遇、校內事件） */
++/** 一堂課完成：子嗣＋完成後的已完成回合數（同一堂的去重鍵） */
++export interface AcademyLessonCompleted {
++    readonly childId: string;
++    readonly completedTurn: number;
++}
++
++/** 這一步是不是完成一堂課：TRAIN 且回合前進才算；其餘回 null */
++export function academyLessonCompletedOf(
++    before: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, action: { readonly actionType: string },
++): AcademyLessonCompleted | null {
++    if (action.actionType !== 'TRAIN') return null;
++    if (completedTurnsOf(next) <= completedTurnsOf(before)) return null;
++    return { childId: next.childId, completedTurn: completedTurnsOf(next) };
++}
++
+ function bondTotalOf(snap: Readonly<AcademyStateSnapshot>): number {
+     return Object.values(snap.schoolMentorBond ?? {}).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 443570f25c..90aa13f7a3 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2857,6 +2857,8 @@ export class LobbyScene extends Component {
+                 return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
+             },
+             lastGraduate: () => session.lastAcademyGraduate,
++            // 上課完成記城市經驗（?cityTribute=1 才記；GameSession 內去重）
++            onLessonCompleted: (lesson) => { session.recordAcademyLesson(lesson.childId, lesson.completedTurn); },
+             // 十歲歷練入學加成（?trialPath=1 才接；沒開時 makeTrialEnrollHooks 回 undefined，流程不變）
+             trialEnroll: this._trialEnrollHooks(),
+             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
 diff --git a/tests/CityAcademyLesson.test.ts b/tests/CityAcademyLesson.test.ts
 new file mode 100644
-index 0000000000..b87540d186
+index 0000000000..eefb88f3d9
 --- /dev/null
 +++ b/tests/CityAcademyLesson.test.ts
 @@ -0,0 +1,94 @@
 +/**
 + * CityAcademyLesson — 城市經驗「上課」（academy_class）的紀錄點（?cityTribute=1）。
-+ * 一堂課（TRAIN 且回合前進）落盤後記一次；同一堂（子嗣＋回合）重複通知只記一次（去重在 GameSession，記憶體）。
-+ * 旗標關閉不記、快照不含 cityDev。
++ * 一堂課（TRAIN 且回合前進）落盤後，AcademyFlowController 通知宿主，宿主呼叫 GameSession.recordAcademyLesson；
++ * 同一堂（子嗣＋回合）重複通知只記一次（去重在 GameSession，記憶體）。旗標關閉不記、快照不含 cityDev。
 + */
 +import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 +import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -297,9 +302,9 @@ index 0000000000..b87540d186
 +import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 +import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 +import type { CityDevCounters } from '../assets/scripts/core/systems/CityDevelopment';
-+import { lessonCompletedOf } from '../assets/scripts/core/api/localserver/AcademyHostCommands';
 +import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 +import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { academyLessonCompletedOf } from '../assets/scripts/ui/core/AcademyFlowController';
 +import { assert, TestSuite } from './TestRunner';
 +
 +async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
@@ -332,7 +337,7 @@ index 0000000000..b87540d186
 +    return Object.keys(used).filter((k) => k.endsWith(`|general|${personId}|academy_class`)).reduce((n, k) => n + used[k], 0);
 +}
 +
-+/** 只有 committed 的 currentTurn／childId 有用到；其餘欄位以型別斷言略過 */
++/** 只有 currentTurn／childId 有用到；其餘欄位以型別斷言略過 */
 +function snapOf(childId: string, currentTurn: number) {
 +    return { childId, currentTurn, graduated: false } as never;
 +}
@@ -344,7 +349,7 @@ index 0000000000..b87540d186
 +        await withFlag(true, async () => {
 +            const s = await wiredSessionWith(['lead', 'b']);
 +            assert.equals(0, lessonRecords(s, 'b'), '開始為 0');
-+            s.academyHost.lessonCompleted?.({ childId: 'b', completedTurn: 3 });
++            s.recordAcademyLesson('b', 3);
 +            assert.equals(1, lessonRecords(s, 'b'), '一堂課 +1 筆');
 +        });
 +    });
@@ -352,10 +357,10 @@ index 0000000000..b87540d186
 +    suite.test('同一堂課重複通知 → 仍只 +1（去重在 GameSession 記憶體；玩家主將上課也走同一條）', async () => {
 +        await withFlag(true, async () => {
 +            const s = await wiredSessionWith(['lead', 'b']);
-+            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 5 });
-+            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 5 });
++            s.recordAcademyLesson('lead', 5);
++            s.recordAcademyLesson('lead', 5);
 +            assert.equals(1, lessonRecords(s, 'lead'), '同回合重複通知只記一次');
-+            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 6 });
++            s.recordAcademyLesson('lead', 6);
 +            assert.equals(2, lessonRecords(s, 'lead'), '下一回合是另一堂，照記');
 +        });
 +    });
@@ -363,19 +368,19 @@ index 0000000000..b87540d186
 +    suite.test('旗標關閉 → 不記（0 筆），快照沒有 cityDev 欄位', async () => {
 +        await withFlag(false, async () => {
 +            const s = await wiredSessionWith(['lead', 'b']);
-+            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 1 });
-+            s.academyHost.lessonCompleted?.({ childId: 'b', completedTurn: 1 });
++            s.recordAcademyLesson('lead', 1);
++            s.recordAcademyLesson('b', 1);
 +            assert.equals(0, lessonRecords(s, 'lead') + lessonRecords(s, 'b'), '旗標關：0 筆');
 +            assert.equals(false, Object.prototype.hasOwnProperty.call(s.createSnapshot(new Date(0)), 'cityDev'), '沒有 cityDev 欄位');
 +        });
 +    });
 +
-+    suite.test('沒有完成 → 0：非上課動作（REST）、上課但回合沒前進，都不算', () => {
++    suite.test('沒有完成 → 0：非上課動作（REST）、上課但回合沒前進，都不算（controller 判斷的純函式）', () => {
 +        const before = snapOf('lead', 4);
-+        assert.equals(null, lessonCompletedOf(before, snapOf('lead', 5), { actionType: 'REST' }), '休息不是上課');
-+        assert.equals(null, lessonCompletedOf(before, snapOf('lead', 4), { actionType: 'TRAIN', targetStat: 'str' }), '回合沒前進不算');
-+        const done = lessonCompletedOf(before, snapOf('lead', 5), { actionType: 'TRAIN', targetStat: 'str' });
-+        assert.isTrue(done !== null && done.childId === 'lead' && done.completedTurn === 4, '上課且回合前進：子嗣＋剛完成的回合');
++        assert.equals(null, academyLessonCompletedOf(before, snapOf('lead', 5), { actionType: 'REST' }), '休息不是上課');
++        assert.equals(null, academyLessonCompletedOf(before, snapOf('lead', 4), { actionType: 'TRAIN' }), '回合沒前進不算');
++        const done = academyLessonCompletedOf(before, snapOf('lead', 5), { actionType: 'TRAIN' });
++        assert.isTrue(done !== null && done.childId === 'lead' && done.completedTurn === 4, '上課且回合前進：子嗣＋完成後的已完成回合數');
 +    });
 +
 +    return suite;
