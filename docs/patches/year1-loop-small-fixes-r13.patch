@@ -1,0 +1,207 @@
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 38d2b2013..0656f80e4 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -208,6 +208,8 @@ export interface NurtureFlowDeps {
+     persist?: () => Promise<unknown>;
+     /** 培育回合的壽命消耗（1 月）；正式環境接 GameSession.spendLifespan */
+     spendLifespan?: (generalId: string, command: 'nurture') => { events: readonly { type: string }[] } | null;
++    /** 空頁說明的情境版（如第一年）；回 null 用一般那句 */
++    emptyHint?: () => string | null;
+     /** 開獎與大器晚成文案（ui.breed.*）；正式環境接 i18n.t，未提供時用 zh-TW 預設文案 */
+     text?: BreedTextLookup;
+     /** 精力歸 0 時的劇本提示（PROG-2-0732）；正式環境接 SHOW_TOAST，未提供時不顯示 */
+@@ -686,7 +688,7 @@ export class NurtureFlowController {
+             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
+             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
+             flowNotice: this._notice,
+-            flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
++            flowEmptyHint: this._deps.emptyHint?.() ?? this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
+         };
+         const actives: Record<string, boolean> = {
+             fatePanel: false,
+diff --git a/assets/scripts/ui/outing/OutingFlow.ts b/assets/scripts/ui/outing/OutingFlow.ts
+index 9cbfaa12b..6f22206a2 100644
+--- a/assets/scripts/ui/outing/OutingFlow.ts
++++ b/assets/scripts/ui/outing/OutingFlow.ts
+@@ -145,6 +145,10 @@ export class OutingFlow {
+     /** 名冊有人但這趟一個都派不出去時，換一句說法 */
+     public setHasOwnGenerals(value: boolean): void { this._hasOwnGenerals = value; }
+ 
++    private _waitingForAdults = false;
++    /** 第一年新流程、名冊只有少年：空板改說何時能出巡 */
++    public setWaitingForAdults(value: boolean): void { this._waitingForAdults = value; }
++
+     /** 這趟任務的盲盒本季是否已領（大廳查主存檔的發放紀錄）；沒給就不標示 */
+     public setBoxClaimed(check: (seed: string) => boolean): void { this._boxClaimed = check; }
+ 
+@@ -230,9 +234,11 @@ export class OutingFlow {
+         this._last = () => this._showBoard();
+         this._syncAmbient();
+         if (this._roster.length === 0) {
+-            this._panel.show(t('ui.outing.title', '出巡'), this._hasOwnGenerals
+-                    ? t('ui.outing.board.none_free', '現在沒有能派的武將')
+-                    : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
++            this._panel.show(t('ui.outing.title', '出巡'), this._waitingForAdults
++                    ? t('ui.outing.board.none_free_first_year', '少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。')
++                    : this._hasOwnGenerals
++                        ? t('ui.outing.board.none_free', '現在沒有能派的武將')
++                        : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
+             return;
+         }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 99f59bde3..3bc898ec7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -526,7 +526,7 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
+ import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
+ import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
+ import { AmiLetterDeferred } from '../core/AmiLetterDeferred';
+-import { firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
++import { FIRST_YEAR_MOMENT_POPUP_PREFIX, firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
+ import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
+ import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+ import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
+@@ -3071,6 +3071,8 @@ export class LobbyScene extends Component {
+             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
+             { save: (p) => { outingTabGuard.hold(); saveInflight(outingInflightStore(), { season, ...p }); }, clear: () => { clearInflight(outingInflightStore()); outingTabGuard.release(); } });
+         this._outingFlow.setHasOwnGenerals(owned.length > 0);
++        this._outingFlow.setWaitingForAdults(session.isCivilianYear() && !session.hasMetAmi()
++            && owned.every((g) => firstYearFlowConfig().youthIds.includes(g.id)));
+         this._outingFlow.setBoxClaimed((seed) => services().session.hasOutingBoxGrant(seed));
+         this._outingFlow.setBoxStore(outingInflightStore());
+         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
+@@ -3698,6 +3700,9 @@ export class LobbyScene extends Component {
+         }
+         const flow = new NurtureFlowController({
+             roster: { getAll: () => services().session.roster },
++            emptyHint: () => (services().session.isCivilianYear()
++                ? services().i18n.tr('ui.nurture.flow_empty_first_year', '這裡培育的是自家生的子嗣，現在沒有可培育的。身邊的少年第 2 年春起到「學府」念書。')
++                : null),
+             unveiling: services().unveiling,
+             nurture: services().nurture,
+             familyStudy: services().nurture,
+@@ -7507,6 +7512,8 @@ export class LobbyScene extends Component {
+         if (this._seasonWrap.isOpen) ids.push('seasonWrap');
+         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
+         if (this._coreUx?.openDailyNode()) ids.push('daily');
++        // 第一年時刻卡（歲末盤點等）開著：日報等自動窗排在它後面，不蓋上去
++        if (this.node.children.some((c) => c.name.startsWith(FIRST_YEAR_MOMENT_POPUP_PREFIX))) ids.push('firstYearMoment');
+         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
+         if (!this._eventModals.isIdle()) ids.push('modals');
+         if (holdsLobbyPopups(this._overlayChildren())) ids.push('subpage');
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+index 1e5699f6b..807c8dd31 100644
+--- a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -8,6 +8,9 @@ import {
+     type FirstYearFacts, type FirstYearMomentId,
+ } from '../../core/FirstYearMoments';
+ 
++/** 時刻卡節點名前綴（UiPopup:＋下面 uiConfirm 的 key） */
++export const FIRST_YEAR_MOMENT_POPUP_PREFIX = 'UiPopup:confirm:firstYearMoment:';
++
+ /** 不是改造流程存檔回 null：其他欄位一律不讀 */
+ function facts(): FirstYearFacts | null {
+     const { session } = services();
+diff --git a/i18n-requests/year1-loop-small-fixes.json b/i18n-requests/year1-loop-small-fixes.json
+new file mode 100644
+index 000000000..6c246b354
+--- /dev/null
++++ b/i18n-requests/year1-loop-small-fixes.json
+@@ -0,0 +1,7 @@
++{
++  "task": "year1-loop-small-fixes",
++  "requests": [
++    { "key": "ui.outing.board.none_free_first_year", "zhTW": "少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。", "screen": "lobby", "maxWidth": 400, "note": "第一年新流程、打退黃巾前開出巡的空板說明" },
++    { "key": "ui.nurture.flow_empty_first_year", "zhTW": "這裡培育的是自家生的子嗣，現在沒有可培育的。身邊的少年第 2 年春起到「學府」念書。", "screen": "nurture", "maxWidth": 42, "note": "第一年培育頁空狀態" }
++  ]
++}
+diff --git a/tests/FirstYearLoopSmallFixes.test.ts b/tests/FirstYearLoopSmallFixes.test.ts
+new file mode 100644
+index 000000000..dd557949f
+--- /dev/null
++++ b/tests/FirstYearLoopSmallFixes.test.ts
+@@ -0,0 +1,81 @@
++/* eslint-disable @typescript-eslint/no-explicit-any */
++/**
++ * FirstYearLoopSmallFixes — 走查斷點小修：
++ * 出巡、培育兩個空頁的第一年說明；歲末盤點等時刻卡開著時，日報排在後面。
++ */
++import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
++import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
++import { OutingFlow } from '../assets/scripts/ui/outing/OutingFlow';
++import { assert, TestSuite } from './TestRunner';
++
++/** 只跑日報開窗這條路：真的 _openDailyReportIfPending／_openWindowIds／LobbyWindowQueue，其餘欄位給空的 */
++function lobbyWithDaily(): { scene: any; opened: string[] } {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const scene: any = Object.create(LobbyScene.prototype);
++    const opened: string[] = [];
++    Object.assign(scene, {
++        node: { isValid: true, children: [], scene: null },
++        _dailyReport: {},
++        _isNewPlayer: false,
++        _isOpeningInProgress: () => false,
++        _eventModals: { isIdle: () => true },
++        _seasonWrap: { isOpen: false },
++        _overlayChildren: () => [],
++        _coreUxWire: () => ({ openDaily: () => { opened.push('daily'); return true; } }),
++    });
++    scene._windows = new LobbyWindowQueue(() => scene._openWindowIds());
++    return { scene, opened };
++}
++
++export function createFirstYearLoopSmallFixesSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearLoopSmallFixes');
++
++    suite.test('歲末盤點卡開著：日報不開；卡收掉後補開一次', () => {
++        const { scene, opened } = lobbyWithDaily();
++        const card = { name: 'UiPopup:confirm:firstYearMoment:yearEnd', active: true };
++        scene.node.children = [card];
++        scene._openDailyReportIfPending();
++        scene._windows.flush();
++        assert.equals(0, opened.length, '卡開著時日報要排隊');
++        assert.isTrue(scene._windows.isWaiting('daily'));
++        scene.node.children = [];
++        scene._windows.flush();
++        scene._windows.flush();
++        assert.equals('daily', opened.join(','));
++    });
++
++    suite.test('沒有時刻卡：日報照舊直接開', () => {
++        const { scene, opened } = lobbyWithDaily();
++        scene._openDailyReportIfPending();
++        assert.equals('daily', opened.join(','));
++    });
++
++    suite.test('出巡空板：只有少年時說何時能出巡，否則照舊', () => {
++        const body = (waiting: boolean): string => {
++            let text = '';
++            const flow: any = Object.create(OutingFlow.prototype);
++            Object.assign(flow, {
++                _roster: [], _hasOwnGenerals: true, _syncAmbient: () => undefined,
++                _panel: { show: (_title: string, shown: string) => { text = shown; } },
++            });
++            flow.setWaitingForAdults(waiting);
++            flow._showBoard();
++            return text;
++        };
++        assert.isTrue(body(true).includes('秋天'), body(true));
++        assert.equals('現在沒有能派的武將', body(false));
++    });
++
++    suite.test('培育空頁：有第一年說明就用它，沒有照舊', () => {
++        const hint = (emptyHint?: () => string | null): string => new NurtureFlowController({
++            roster: { getAll: () => [] },
++            nurture: { getSession: () => undefined },
++            emptyHint,
++        } as any).getView().texts.flowEmptyHint;
++        assert.equals('第一年說明', hint(() => '第一年說明'));
++        assert.isTrue(hint(() => null).startsWith('目前沒有需要處理的子嗣'));
++        assert.isTrue(hint().startsWith('目前沒有需要處理的子嗣'));
++    });
++
++    return suite;
++}
