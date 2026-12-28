@@ -22,6 +22,7 @@ import {
 } from '../assets/scripts/core/systems/RedLetterAttitude';
 import {
     composeRedLetter,
+    closeTierFirst,
     majorCandidates,
     makeRedLetterRng,
     type RedLetterComposeInput,
@@ -225,7 +226,8 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     });
 
     suite.test('重大事件專屬句仍佔位：改用通用事實句（第 8 點），不出佔位字、不出空白段', () => {
-        const pending = pendingMajorEvent([{ kind: 'school-grad', day: 90 }], 100, []);
+        // 黃月英 funeral 親近層無可用句（warm 皆佔位、無 close／friendly 句），故退通用句
+        const pending = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
         const r = composeRedLetter({
             content: CONTENT,
             situation: situationOf('huang_yueying', 9, []),
@@ -236,7 +238,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             major: pending,
         });
         assert.equals(pending!.key, r.majorKey, '通用事實句也算提到，記 key');
-        assert.isTrue(r.text.indexOf(GENERIC_MAJOR_LINES['school-grad']) >= 0, '信中有通用事實句');
+        assert.isTrue(r.text.indexOf(GENERIC_MAJOR_LINES['funeral']) >= 0, '信中有通用事實句');
         assert.isTrue(r.text.indexOf('待 Antigravity') < 0, '佔位字樣不外露');
         assert.isTrue(r.lines.every((l) => l.text.trim().length > 0), '無空白段');
     });
@@ -531,7 +533,8 @@ export function createRedLetterAttitudeSuite(): TestSuite {
 
     suite.test('重大事件句池：有專屬句先用專屬句；沒有專屬句的人物／事件用通用句備援', () => {
         const pendingOwn = pendingMajorEvent([{ kind: 'school-enter', day: 90 }], 100, []);
-        const pendingGen = pendingMajorEvent([{ kind: 'wedding', day: 90 }], 100, []);
+        // 親近層無句的大事（funeral）才會退通用句；wedding、promotion 等黃月英有 friendly 句，依新順序會先用 friendly
+        const pendingGen = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
         for (let seed = 1; seed <= 20; seed++) {
             const rOwn = composeRedLetter({
                 content: CONTENT,
@@ -555,7 +558,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
                 major: pendingGen,
             });
-            assert.isTrue(rGen.text.indexOf(GENERIC_MAJOR_LINES.wedding) >= 0, `seed ${seed}: 無專屬句時用通用句`);
+            assert.isTrue(rGen.text.indexOf(GENERIC_MAJOR_LINES.funeral) >= 0, `seed ${seed}: 無專屬句時用通用句`);
             assert.isTrue(rGen.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 通用句備援不外露佔位`);
         }
     });
@@ -597,6 +600,87 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('親近取句順序：自己的池 → warm（無標籤）→ friendly → 通用句；佔位句不算', () => {
+        const own = { id: 'o', tone: 'calm', text: 'OWN句', major: 'wedding', attitude: 'close' } as RedLetterSegmentEntry;
+        const warm = { id: 'w', tone: 'warm', text: 'WARM句', major: 'wedding' } as RedLetterSegmentEntry;
+        const any = { id: 'a', tone: 'warm', text: 'ANY句', major: 'wedding', attitude: 'any' } as RedLetterSegmentEntry;
+        const fr = { id: 'f', tone: 'warm', text: 'FR句', major: 'wedding', attitude: 'friendly' } as RedLetterSegmentEntry;
+        const cold = { id: 'c', tone: 'calm', text: 'COLD句', major: 'wedding', attitude: 'cold' } as RedLetterSegmentEntry;
+        const ph = { id: 'p', tone: 'calm', text: '待 Antigravity 補', major: 'wedding', attitude: 'close' } as RedLetterSegmentEntry;
+        assert.equals('o', majorCandidates([warm, fr, own], 'wedding', 'close')[0].id, '有自己的親近池先用自己的');
+        assert.equals(1, majorCandidates([warm, fr, own, cold], 'wedding', 'close').length, '自己的池有句時只回自己的層');
+        assert.equals('w', majorCandidates([warm, fr, cold], 'wedding', 'close')[0].id, '沒有自己的池用 warm');
+        assert.equals('a', majorCandidates([any, fr], 'wedding', 'close')[0].id, 'any 算 warm 層');
+        assert.equals('f', majorCandidates([fr, cold], 'wedding', 'close')[0].id, '只剩 friendly 用 friendly');
+        assert.equals('major.generic.wedding', majorCandidates([cold, ph], 'wedding', 'close')[0].id, '沒有可用層（佔位句不算）退通用句');
+        assert.equals('major.generic.wedding', majorCandidates([], 'wedding', 'close')[0].id, '全空用通用句');
+        const tiers = closeTierFirst([fr, warm, own]).map((s) => s.id).join(',');
+        assert.equals('o', tiers, 'closeTierFirst 只留第一層');
+        assert.equals('w,a', closeTierFirst([fr, warm, any]).map((s) => s.id).join(','), 'warm 層含無標籤與 any');
+        assert.equals(0, closeTierFirst([cold]).length, '冷淡句不進親近層');
+    });
+
+    suite.test('親近取句（真實資料）：每個人物每種大事依序取層（自己→warm→friendly→通用），不取到佔位句', () => {
+        const kinds = ['school-enter', 'school-grad', 'battle-win', 'wedding', 'city-lost', 'promotion', 'funeral'] as const;
+        for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+            const pool = CONTENT.segments.extras?.[pid]?.major ?? [];
+            for (const kind of kinds) {
+                const live = pool.filter((s) => s.major === kind && s.text.indexOf('待 Antigravity') < 0);
+                const own = live.filter((s) => s.attitude === 'close');
+                const warm = live.filter((s) => !s.attitude || s.attitude === 'any');
+                const fr = live.filter((s) => s.attitude === 'friendly');
+                const want = (own.length ? own : warm.length ? warm : fr).map((s) => s.id).join(',');
+                const got = majorCandidates(pool, kind, 'close');
+                if (own.length + warm.length + fr.length === 0) {
+                    assert.equals('major.generic.' + kind, got[0].id, `${pid} ${kind} 親近無句用通用句`);
+                } else {
+                    assert.equals(want, got.map((s) => s.id).join(','), `${pid} ${kind} 親近取層順序`);
+                }
+                for (const s of got) assert.isTrue(s.text.indexOf('待 Antigravity') < 0, `${pid} ${kind} 不取到佔位句`);
+            }
+        }
+    });
+
+    suite.test('親近 600 種子：信裡不出現佔位字；大事句只來自親近池、warm、friendly 或通用句', () => {
+        const closeAtt = computeAttitude(attInput({ friendship: 100, trust: 100, mood: 'high', lastInteractionDay: 100 }));
+        assert.equals('close', closeAtt.level, '測試輸入應為親近');
+        const kinds: RedLetterMajorKind[] = ['school-enter', 'school-grad', 'battle-win', 'wedding', 'city-lost', 'promotion', 'funeral'];
+        const allowed = new Set<string>(Object.values(GENERIC_MAJOR_LINES));
+        for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+            for (const s of CONTENT.segments.extras?.[pid]?.major ?? []) {
+                if (s.text.indexOf('待 Antigravity') >= 0) continue;
+                if (s.attitude === undefined || s.attitude === 'any' || s.attitude === 'close' || s.attitude === 'friendly') allowed.add(s.text);
+            }
+        }
+        let placeholderHits = 0;
+        let badMajor = 0;
+        let majorHits = 0;
+        for (let seed = 1; seed <= 600; seed++) {
+            const kind = kinds[seed % kinds.length];
+            for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+                const pending = pendingMajorEvent([{ kind, day: 90 }], 100, []);
+                const r = composeRedLetter({
+                    content: CONTENT,
+                    situation: situationOf(pid, 9, []),
+                    history: [],
+                    recent: [],
+                    rng: makeRedLetterRng(seed),
+                    attitude: closeAtt,
+                    major: pending,
+                });
+                if (r.text.indexOf('待 Antigravity') >= 0) placeholderHits++;
+                for (const l of r.lines) {
+                    if (l.slot !== 'major') continue;
+                    majorHits++;
+                    if (!allowed.has(l.text)) badMajor++;
+                }
+            }
+        }
+        assert.equals(0, placeholderHits, '親近信不得出現佔位字');
+        assert.equals(0, badMajor, '親近大事句只來自允許的層或通用句');
+        assert.isTrue(majorHits > 0, '親近信應實際有大事句');
     });
 
     suite.test('普通、冷淡 600 種子：warm（無標籤）句出現 0 次；普通信的重大事件句都來自普通句池或通用句', () => {

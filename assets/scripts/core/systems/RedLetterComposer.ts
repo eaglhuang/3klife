@@ -277,13 +277,32 @@ const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
  * level 為 null（舊行為）沿用無標籤句。
  */
 export function majorCandidates(pool: readonly RedLetterSegmentEntry[], kind: RedLetterMajorKind, level: RedLetterAttitudeLevel | null = null): RedLetterSegmentEntry[] {
+    const generic: RedLetterSegmentEntry[] = [{ id: `major.generic.${kind}`, tone: 'calm', text: GENERIC_MAJOR_LINES[kind], major: kind }];
+    if (level === 'close') {
+        // 親近：自己的池 → 原本的無標籤（warm）句 → friendly → 通用句；佔位句已由 isLive 擋掉
+        const live = pool.filter((s) => s.major === kind && isLive(s));
+        const tiered = closeTierFirst(live);
+        return tiered.length > 0 ? tiered : generic;
+    }
     const attOk = (s: RedLetterSegmentEntry): boolean => {
         if (level === 'cold' || level === 'friendly' || level === 'normal') return s.attitude === level;
         return !s.attitude || s.attitude === 'any';
     };
     const own = pool.filter((s) => s.major === kind && isLive(s) && attOk(s));
     if (own.length > 0) return own;
-    return [{ id: `major.generic.${kind}`, tone: 'calm', text: GENERIC_MAJOR_LINES[kind], major: kind }];
+    return generic;
+}
+
+/**
+ * 親近取句順序：自己的池（attitude==="close"）→ 原本的 warm 句（無標籤或 any）→ friendly → 不在此回傳（呼叫端退通用句或報空）。
+ * 只回傳第一個非空的那一層；全部為空回傳空陣列。
+ */
+export function closeTierFirst<T extends RedLetterSegmentEntry>(cands: readonly T[]): T[] {
+    const own = cands.filter((s) => s.attitude === 'close');
+    if (own.length > 0) return own;
+    const warm = cands.filter((s) => !s.attitude || s.attitude === 'any');
+    if (warm.length > 0) return warm;
+    return cands.filter((s) => s.attitude === 'friendly');
 }
 
 /** 過世、敗仗：拿掉表情代號（不附貼圖），並去掉邀約句 */
@@ -855,7 +874,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     for (const step of steps) {
         if (step === 'major') {
             // 佔位句不進信；近 RECENT_WINDOW 封內用過的不重挑（無新句就略過，不回頭重複）
-            const cands = majorCandidates(extras.major, major!.kind, attLevel);
+            // 親近：近期用過的句先剔除再依 closeTierFirst 取層，避免自己的池全被擋時跳過 warm／friendly 而直接退通用句
+            const majorPool = attLevel === 'close' ? extras.major.filter((s) => !recentIds.has(s.id)) : extras.major;
+            const cands = majorCandidates(majorPool, major!.kind, attLevel);
             const fresh = cands.filter((s) => s.id.startsWith('major.generic.') || !recentIds.has(s.id));
             if (fresh.length > 0) {
                 const seg = pick(fresh, rng);
@@ -958,6 +979,11 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
         }
 
+        // 親近：先取自己的池，沒有才退 warm（無標籤）、再退 friendly（順序見 closeTierFirst）
+        if (plan && attLevel === 'close') {
+            const tiered = closeTierFirst(cands);
+            if (tiered.length > 0) cands = tiered;
+        }
         const seg = pick(cands, rng);
         let reason: string;
         if (slot === 'memory') {
