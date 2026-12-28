@@ -1,0 +1,472 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index 342a5fe5cf..b4dda77e44 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -773,6 +773,12 @@
+       "source": "提案"
+     }
+   ],
++  "scout": {
++    "_note": "暫定（打探他家城，不能打探自己的城）：每城每季最多幾次；每次花黃金（走 GameSession 黃金錢包的 spend）；打探過的城看到詳細數值，沒打探過的只看粗略",
++    "perCitySeason": 3,
++    "goldCost": 50,
++    "source": "提案"
++  },
+   "dominantRule": "城無玩家選擇時（敵方自動升級、legacy 大城預設類型）取主產業值最高的類型；同值依列表順序",
+   "pacingNote": "目標：治所中城 第 2～3 年、大城 第 5～6 年、都城 第 8～10 年。由 sim 驅動驗證，本檔不含模擬結果。"
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 3486ec7e99..57fd6bc637 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,12 +32,12 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+-import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
++import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
++import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+ import { mountOn, mountPersonId } from '../systems/mount/MountData';
+ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
++import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+ import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+@@ -8376,12 +8376,34 @@ export class GameSession implements AcademyRecordPort {
+         this._cityOwnedSeen = owned;
+     }
+ 
+-    /** 同季打探（?cityTribute=1，只給玩家的城）：次數加一，換季時由季結算清掉；回傳目前次數 */
+-    public recordCityScout(cityId: string): number {
+-        if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return 0;
++    /** 打探不能做的理由（沒有就是 null）：旗標關、不是城、自己的城、本季次數已滿；不看黃金 */
++    private cityScoutRefusal(cityId: string): string | null {
++        if (!cityTributeFlagged()) return 'city.scout.off';
++        if (!cityTributeCatalog(this.cityTributeHome()).has(cityId)) return 'city.scout.unknown';
++        if (this._playerCityList().includes(cityId)) return 'city.scout.own';
++        if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
++        return null;
++    }
++
++    /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次，同時記住「打探過」 */
++    public recordCityScout(cityId: string): CityScoutResult {
++        const refusal = this.cityScoutRefusal(cityId);
++        if (refusal) return { ok: false, reasonKey: refusal };
+         const r = countScout(this._saveExtra.cityExtra ?? {}, cityId);
+         this._saveExtra = { ...this._saveExtra, cityExtra: r.extra };
+-        return r.count;
++        return { ok: true, count: r.count };
++    }
++
++    /**
++     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：先查理由，再從黃金錢包扣 goldCost（同一個 spend 入口），最後才記次數。
++     * 黃金不足或沒有錢包回 city.scout.gold；扣款失敗不記次數。
++     */
++    public scoutCity(cityId: string): CityScoutResult {
++        const refusal = this.cityScoutRefusal(cityId);
++        if (refusal) return { ok: false, reasonKey: refusal };
++        const wallet = this._missionWallet;
++        if (!wallet || !wallet.spend(CITY_SCOUT_TUNING.goldCost)) return { ok: false, reasonKey: 'city.scout.gold' };
++        return this.recordCityScout(cityId);
+     }
+ 
+     /** 本季這座城已打探幾次（換季後為 0） */
+@@ -12059,6 +12081,7 @@ export class GameSession implements AcademyRecordPort {
+             cityId,
+             cityName: cityId,
+             owned,
++            scouted: isScouted(this._saveExtra.cityExtra, cityId),
+             scale: entry.scale,
+             largeType: entry.largeType,
+             items: cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint) as Partial<Record<CityItemId, number>>,
+@@ -12112,6 +12135,7 @@ export class GameSession implements AcademyRecordPort {
+             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
+             cityExpView: (cityId) => this.cityExpView(cityId),
+             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
++            scoutCity: (cityId) => this.scoutCity(cityId),
+         };
+     }
+ 
+diff --git a/assets/scripts/core/storage/SaveExtraFields.ts b/assets/scripts/core/storage/SaveExtraFields.ts
+index 93a5e49d57..4df32fdbea 100644
+--- a/assets/scripts/core/storage/SaveExtraFields.ts
++++ b/assets/scripts/core/storage/SaveExtraFields.ts
+@@ -66,7 +66,7 @@ export interface CityRecord {
+     growth?: number[];
+     /** 玩家自己的城：[金, 糧]（換季比較） */
+     stock?: [number, number];
+-    /** 同季打探次數 */
++    /** 打探過（有這個鍵就算打探過，跨季記住）；數值是本季次數，換季歸 0 但保留 */
+     scouts?: number;
+ }
+ export type CityExtra = Record<string, CityRecord>;
+@@ -191,7 +191,7 @@ export function cityExtraOf(raw: unknown): CityExtra | undefined {
+         if (Array.isArray(row.p) && row.p.length === 2 && isInt(row.p[0], 0, SAVE_EXTRA_LIMITS.stockMax) && isInt(row.p[1], 0, SAVE_EXTRA_LIMITS.stockMax)) {
+             rec.stock = [row.p[0], row.p[1]];
+         }
+-        if (isInt(row.s, 1, SAVE_EXTRA_LIMITS.scoutMax)) rec.scouts = row.s;
++        if (isInt(row.s, 0, SAVE_EXTRA_LIMITS.scoutMax)) rec.scouts = row.s;
+         if (Object.keys(rec).length > 0) out[city] = rec;
+     }
+     return Object.keys(out).length > 0 ? out : undefined;
+@@ -224,7 +224,7 @@ export function cityExtraWrite(extra: CityExtra): CityExtraDisk | undefined {
+         if (rec.stock && isInt(rec.stock[0], 0, SAVE_EXTRA_LIMITS.stockMax) && isInt(rec.stock[1], 0, SAVE_EXTRA_LIMITS.stockMax)) {
+             d.p = [rec.stock[0], rec.stock[1]];
+         }
+-        if (isInt(rec.scouts, 1, SAVE_EXTRA_LIMITS.scoutMax)) d.s = rec.scouts;
++        if (isInt(rec.scouts, 0, SAVE_EXTRA_LIMITS.scoutMax)) d.s = rec.scouts;
+         if (Object.keys(d).length > 0) out[city] = d;
+     }
+     return Object.keys(out).length > 0 ? out : undefined;
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index 859bacc81c..deb5ac2489 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -29,6 +29,8 @@ export interface CityStatusView {
+     readonly cityId: string;
+     readonly cityName: string;
+     readonly owned: boolean;
++    /** full：玩家的城或打探過的城（數值精確、年收入與任官數照給）；rough：其他城沒打探過（數值取 25 的倍數、年收入 0、任官數 0） */
++    readonly detail: 'full' | 'rough';
+     readonly scale: { readonly id: CityScale; readonly label: string };
+     /** 只有大城、都城有值 */
+     readonly largeType: { readonly id: CityLargeType; readonly label: string } | null;
+@@ -128,7 +130,7 @@ export type CityUpgradeResult =
+     | { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null }
+     | { readonly ok: false; readonly reason: string };
+ 
+-/** 畫面唯一的入口（之後由 GameSession 提供）。cityId 不存在時 View 回 null */
++/** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */
+ export interface CityScreenApi {
+     cityStatusView(cityId: string): CityStatusView | null;
+     officerPostsView(cityId: string): OfficerPostsView | null;
+@@ -141,4 +143,9 @@ export interface CityScreenApi {
+     cityExpView(cityId: string): CityExpView | null;
+     /** 玩家按下才升；不自動、不降級 */
+     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
++    /** 打探他家的城（不能打探自己的城）；成功回本季第幾次。reasonKey：city.scout.off／unknown／own／limit／gold */
++    scoutCity(cityId: string): CityScoutResult;
+ }
++
++/** 打探結果（暫定規則見 city-exp.provisional.json 的 scout） */
++export type CityScoutResult = { readonly ok: true; readonly count: number } | { readonly ok: false; readonly reasonKey: string };
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index dbccfc6e58..f7001d56cb 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -110,6 +110,13 @@ export interface NpcLocalsScale {
+ 
+ export const CITY_DEV_TUNING = data as unknown as CityDevFile;
+ 
++/** 打探（暫定，city-exp.provisional.json 的 scout 區塊）：每城每季次數上限、每次黃金 */
++export interface CityScoutTuning {
++    readonly perCitySeason: number;
++    readonly goldCost: number;
++}
++export const CITY_SCOUT_TUNING: CityScoutTuning = (data as unknown as { scout: CityScoutTuning }).scout;
++
+ const SCALE_ORDER: readonly CityScale[] = ['ruined', 'small', 'middle', 'large', 'capital'];
+ const LARGE_TYPE_ORDER: readonly CityLargeType[] = ['commerce', 'industry', 'farm', 'fishery', 'culture', 'garrison'];
+ const MAX_EXP = 999999;
+diff --git a/assets/scripts/core/systems/CityExtraSave.ts b/assets/scripts/core/systems/CityExtraSave.ts
+index fc233ec673..cda789def4 100644
+--- a/assets/scripts/core/systems/CityExtraSave.ts
++++ b/assets/scripts/core/systems/CityExtraSave.ts
+@@ -5,7 +5,7 @@
+  * - o（官職任命）：只存真的任命；武將死亡、退隱、被俘、離開天下後由 liveAppointments 清掉；城易主時 clearLostCityAppointments 清掉。
+  * - g（十項成長）：季結算用 CityItemGrowth 純函式算；存值為十分之一點、相對該城起始值；易主與改為都城都保留。
+  * - p（上季金糧）：只給玩家自己的城；換季時覆寫，季報的「上季」欄讀 p（lastSeasonFromStock），不重算。
+- * - s（同季打探次數）：換季清掉。
++ * - s（打探：有鍵＝打探過，跨季記住；數值＝本季次數）：換季歸 0、保留鍵。
+  *
+  * 旗標關閉時不產生也不改動 cityExtra；存檔裡原本有的原樣寫回。
+  */
+@@ -173,17 +173,22 @@ export function lastSeasonFromStock(outlook: CityTributeOutlook, extra: CityExtr
+     };
+ }
+ 
+-/** 季結算：換季清掉所有城的打探次數 */
++/** 季結算：換季把所有城的本季打探次數歸 0，但保留「打探過」的記號（有 s 鍵就算打探過，跨季記住） */
+ export function clearScouts(extra: CityExtra): CityExtra {
+     const out: CityExtra = {};
+     for (const cityId of Object.keys(extra)) {
+         const rec: CityRecord = { ...extra[cityId] };
+-        delete rec.scouts;
++        if (rec.scouts !== undefined) rec.scouts = 0;
+         if (Object.keys(rec).length > 0) out[cityId] = rec;
+     }
+     return out;
+ }
+ 
++/** 這座城打探過沒有（跨季記住；換季歸 0 後仍算打探過） */
++export function isScouted(extra: CityExtra | undefined, cityId: string): boolean {
++    return extra?.[cityId]?.scouts !== undefined;
++}
++
+ /** 同季打探加一次（上限 SAVE_EXTRA_LIMITS.scoutMax）；回傳新的城記錄與該城目前次數 */
+ export function countScout(extra: CityExtra, cityId: string): { extra: CityExtra; count: number } {
+     const cur = extra[cityId]?.scouts ?? 0;
+diff --git a/assets/scripts/core/systems/CityScreenViews.ts b/assets/scripts/core/systems/CityScreenViews.ts
+index 5df6fb24f3..b4d9e9766b 100644
+--- a/assets/scripts/core/systems/CityScreenViews.ts
++++ b/assets/scripts/core/systems/CityScreenViews.ts
+@@ -16,6 +16,8 @@ export interface CityStatusInput {
+     readonly cityId: string;
+     readonly cityName: string;
+     readonly owned: boolean;
++    /** 打探過（跨季記住）；非玩家的城沒打探過就只給粗略view */
++    readonly scouted: boolean;
+     readonly scale: CityScale;
+     readonly largeType: CityLargeType | null;
+     readonly items: Readonly<Partial<Record<CityItemId, number>>>;
+@@ -24,22 +26,31 @@ export interface CityStatusInput {
+     readonly open: number;
+ }
+ 
+-/** 城況頁：規模、大城類型、十項數值（0～100）、年收入、官職佔位 */
++/** 粗略view的數值級距（10 點一格，取最近的 25 的倍數：0／25／50／75／100） */
++export const CITY_ROUGH_BAND = 25;
++
++/**
++ * 城況頁：規模、大城類型、十項數值（0～100）、年收入、官職佔位。
++ * 玩家的城、或打探過的城：詳細（detail:'full'）。其他城沒打探過：粗略（detail:'rough'）——
++ * 十項數值取最近的 25 的倍數、年收入為 0、已任官職數為 0（開放官職數照算，規模看得到）。
++ */
+ export function buildCityStatusView(input: CityStatusInput, tr: ZhTr = zhOnly): CityStatusView {
+     const large = input.largeType ? largeTypeDefOf(input.largeType) : null;
++    const full = input.owned || input.scouted;
++    const band = (v: number): number => Math.round(v / CITY_ROUGH_BAND) * CITY_ROUGH_BAND;
+     return {
+         cityId: input.cityId,
+         cityName: input.cityName,
+         owned: input.owned,
++        detail: full ? 'full' : 'rough',
+         scale: { id: input.scale, label: tr(`ui.city.scale.${input.scale}`, scaleNameOf(input.scale)) },
+         largeType: input.largeType && large ? { id: input.largeType, label: tr(`ui.city.large_type.${input.largeType}`, large.label) } : null,
+-        items: CITY_VIEW_ITEM_ORDER.map((id): CityItemValue => ({
+-            id,
+-            label: tr(`ui.city.item.${id}`, CITY_DEV_ITEM_LABEL[id]),
+-            value: Math.max(0, Math.min(100, Math.round(input.items[id] ?? 0))),
+-        })),
+-        yearly: { gold: input.yearly.gold, grain: input.yearly.grain },
+-        officers: { filled: input.filled, open: input.open },
++        items: CITY_VIEW_ITEM_ORDER.map((id): CityItemValue => {
++            const raw = Math.max(0, Math.min(100, Math.round(input.items[id] ?? 0)));
++            return { id, label: tr(`ui.city.item.${id}`, CITY_DEV_ITEM_LABEL[id]), value: full ? raw : band(raw) };
++        }),
++        yearly: full ? { gold: input.yearly.gold, grain: input.yearly.grain } : { gold: 0, grain: 0 },
++        officers: { filled: full ? input.filled : 0, open: input.open },
+     };
+ }
+ 
+diff --git a/docs/city-interface.md b/docs/city-interface.md
+new file mode 100644
+index 0000000000..c2b3a0f900
+--- /dev/null
++++ b/docs/city-interface.md
+@@ -0,0 +1,45 @@
++# 城市畫面介面（?cityTribute=1）
++
++唯一的城市介面文件。型別在 `assets/scripts/core/systems/CityContract.ts`，實作在 `GameSession.cityScreen`（`assets/scripts/core/managers/GameSession.ts`）。旗標關閉時全部回 null／拒絕。
++打探的設計脈絡見 `docs/design/scout-entry-spec-1228.md`（該檔的「沒有 CityScreenApi 方法」等句已過時，以本檔為準）。
++
++## CityScreenApi
++
++| 方法 | 回傳 | 說明 |
++|---|---|---|
++| `cityStatusView(cityId)` | `CityStatusView \| null` | 城況；`detail` 標明 full／rough（見下） |
++| `officerPostsView(cityId)` | `OfficerPostsView \| null` | 官職頁 |
++| `officerCandidates(cityId, postId)` | `OfficerCandidateView[]` | 任命候選人 |
++| `setOfficerAppointment(cityId, postId, generalId, move?)` | `{ok}` 或 `{ok:false, reason}` | 任命／拿下 |
++| `autoAppointOfficersRealm()` | `number` | 全境自動任命，回傳換格數 |
++| `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城） |
++| `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升 |
++| `scoutCity(cityId)` | `CityScoutResult` | 打探他家的城（見下） |
++
++`CityScoutResult` = `{ok:true, count}`（本季第幾次）或 `{ok:false, reasonKey}`。
++
++## 城況：full 與 rough
++
++`buildCityStatusView`（`CityScreenViews.ts`）決定：玩家的城或打探過的城給 **full**（數值精確、年收入與已任官數照給）；其他沒打探過的城給 **rough**。
++
++rough 顯示：規模、大城類型、開放官職數；十項數值取最近的 25 的倍數（0／25／50／75／100）；年收入為 0；已任官數為 0。
++
++「打探過」= 城記錄的 `s` 鍵存在（跨季記住，換季只把次數歸 0）。
++
++## 打探規則（暫定）
++
++數值在 `assets/resources/data/city-exp.provisional.json` 的 `scout` 區塊（暫定）：每城每季 3 次、每次 50 黃金。
++
++- 不能打探自己的城：`city.scout.own`。
++- 其他 reasonKey：`city.scout.off`（旗標關）、`city.scout.unknown`（不是城）、`city.scout.limit`（本季已滿）、`city.scout.gold`（黃金不足或沒有錢包）。
++- 順序：先查理由（不扣錢），再從黃金錢包 `spend`（與 `GameSession` 的任務錢包同一入口），最後才記次數；扣款失敗不記次數。
++- 不加城市經驗、不改金糧。
++- 沒有接入「打聽情報」（IntelService）：那套是買下一季某國的動向預演，以國為單位、用白銀，和本功能（看城的數值、以城為單位、用黃金）不同。
++
++## 存檔
++
++只用既有欄位 `cityExtra[城].s`（`SaveExtraFields.ts`，0～99）。讀寫都接受 0。換季 `clearScouts` 把次數歸 0、保留鍵。不新增存檔欄位、不改 SAVE_VERSION。
++
++## 按鈕
++
++目前沒有接上任何畫面。諸侯榜（LordsBoard）只有每位諸侯的城數，沒有逐城列表；外交頁沒有城列表。大地圖組（ui/world）若要在他家的城上放「打探」按鈕，呼叫 `session.cityScreen.scoutCity(cityId)` 即可。
+diff --git a/docs/design/scout-entry-spec-1228.md b/docs/design/scout-entry-spec-1228.md
+index 0955837fff..9f2b72cd9e 100644
+--- a/docs/design/scout-entry-spec-1228.md
++++ b/docs/design/scout-entry-spec-1228.md
+@@ -1,5 +1,7 @@
+ # 打探入口規格（1228）
+ 
++> 更新（本次）：介面與規則以 `docs/city-interface.md` 為準；`scoutCity` 已在 CityScreenApi，限他家的城，費用與次數見該檔。下文「不在 CityScreenApi」「費用沒定義」為舊狀態。
++
+ 狀態：規格；本次沒有改任何 ui/world 檔，也沒有新增 CityScreenApi 方法。依據：a3dc1db14b＋1644 裁決基底。
+ 
+ ## 一、可用的函式（既有）
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 7f6cf506b0..f69c3d4982 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -8,7 +8,9 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+-import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
++import { cityTributeCatalog, cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
++import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
++import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
+ import {
+     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
+     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
+@@ -803,6 +805,43 @@ export function createCityDevelopmentSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('打探（scoutCity）：不能打探自己的城；他家的城每季 3 次、每次 50 金；金不足不記；換季歸 0 但記得打探過', async () => {
++        await withFlag(true, async () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const mine = s.officerPostCities()[0]?.cityId ?? '';
++            assert.equals('city.scout.own', (api.scoutCity(mine) as { reasonKey: string }).reasonKey, '自己的城：拒絕（reason 鍵）');
++            const owned = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
++            const other = Array.from(cityTributeCatalog(s.cityTributeHome()).keys()).find((id) => !owned.includes(id)) ?? '';
++            assert.isTrue(other !== '', '有別家的城');
++            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '沒打探過：粗略');
++            let gold = 10;
++            const wallet = { gold: () => gold, spend: (n: number) => { if (gold < n) return false; gold -= n; return true; }, grant: (n: number) => { gold += n; } };
++            (s as unknown as { _missionWallet: unknown })._missionWallet = wallet;
++            assert.equals('city.scout.gold', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '黃金不足：拒絕且不記次數');
++            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '拒絕後仍是粗略');
++            gold = 300;
++            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '第一次打探成功');
++            assert.equals(250, gold, '扣 50 金');
++            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '第一次打探後看到詳細');
++            assert.equals(2, (api.scoutCity(other) as { count: number }).count, '第二次');
++            assert.equals(3, (api.scoutCity(other) as { count: number }).count, '第三次');
++            assert.equals('city.scout.limit', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '本季第四次：已達上限');
++            assert.equals(150, gold, '第四次不扣錢（三次共扣 150）');
++            const sess = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
++            sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
++            assert.equals(0, s.cityScoutCount(other), '換季：本季次數歸 0');
++            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '換季後仍記得打探過（詳細）');
++            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '換季後再打探從 1 起算');
++        });
++        await withFlag(false, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            assert.equals('city.scout.off', (s.cityScreen.scoutCity('x') as { reasonKey: string }).reasonKey, '旗標關：拒絕');
++        });
++    });
++
+     suite.test('CityScreenApi（GameSession.cityScreen）：城況、官職、任命、自動任命、城市經驗、升級；旗標關閉全部為 null／拒絕', async () => {
+         await withFlag(true, async () => {
+             const s = makeSession(new MemoryStorageAdapter());
+diff --git a/tests/CityExtraSave.test.ts b/tests/CityExtraSave.test.ts
+index c293a55b84..9b7a89dd01 100644
+--- a/tests/CityExtraSave.test.ts
++++ b/tests/CityExtraSave.test.ts
+@@ -9,7 +9,8 @@ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { CITY_GROWTH_ITEMS, OFFICER_POST_ORDER, SAVE_EXTRA_LIMITS, cityExtraOf, cityExtraWrite, saveExtraFieldsOf, saveExtraWriteFields, type CityExtra, type SaveExtraFields } from '../assets/scripts/core/storage/SaveExtraFields';
+-import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
++import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
++import { buildCityStatusView } from '../assets/scripts/core/systems/CityScreenViews';
+ import { OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
+ import type { CityTributeCity, CityTributeOutlook, CityTributeSeason } from '../assets/scripts/core/systems/CityTribute';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -120,7 +121,8 @@ export function createCityExtraSaveSuite(): TestSuite {
+         const once = putSeasonStock(extra0, emptyOutlook(7, rows as never).actual, [CAPITAL.cityId]);
+         assert.equals(json([111, 222]), json(once[CAPITAL.cityId].stock), 'p 覆寫為本季實收');
+         const cleared = clearScouts(once);
+-        assert.isFalse('scouts' in (cleared[CAPITAL.cityId] ?? {}), '換季 s 清掉');
++        assert.equals(0, cleared[CAPITAL.cityId].scouts, '換季 s 歸 0');
++        assert.isTrue(isScouted(cleared, CAPITAL.cityId), '換季後仍記得打探過（鍵保留）');
+         const counted = countScout(cleared, CAPITAL.cityId);
+         assert.equals(1, counted.count, '同季第一次打探');
+         assert.equals(2, countScout(counted.extra, CAPITAL.cityId).count, '同季第二次打探');
+@@ -162,7 +164,8 @@ export function createCityExtraSaveSuite(): TestSuite {
+         assert.equals(json(lastSeasonFromStock(outlook, settled).lastSeason), json(lastSeasonFromStock(outlook, loaded).lastSeason), '上季金糧一致');
+         assert.equals(canon(settled[CAPITAL.cityId].growth), canon(loaded[CAPITAL.cityId].growth), '成長一致');
+         assert.equals(111, lastSeasonFromStock(outlook, loaded).lastSeason.rows[0].gold, '上季金讀 p（111，不重算成 10）');
+-        assert.isFalse('scouts' in loaded[CAPITAL.cityId], '換季清掉的打探不因讀檔回來');
++        assert.equals(0, loaded[CAPITAL.cityId].scouts, '換季歸 0 的打探讀檔回來仍是 0（不是舊次數）');
++        assert.isTrue(isScouted(loaded, CAPITAL.cityId), '打探過的記號讀檔回來仍在');
+         assert.equals(canon(settled), canon(saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: loaded })))).cityExtra), '第三次讀寫仍一致');
+     });
+ 
+@@ -246,5 +249,51 @@ export function createCityExtraSaveSuite(): TestSuite {
+         assert.inRange(size, 1, 8192, `61 城 100 人：${size} bytes`);
+     });
+ 
++    suite.test('打探記住（跨季）：換季歸 0 但保留鍵；存讀往返一致；沒打探過的城沒有鍵', () => {
++        const ids = Array.from({ length: 5 }, (_, i) => `c${String(i).padStart(2, '0')}`);
++        const scouted: CityExtra = Object.fromEntries(ids.map((id, i) => [id, { scouts: i % 4 }]));
++        const cleared = clearScouts(scouted);
++        assert.equals(canon(Object.fromEntries(ids.map((id) => [id, { scouts: 0 }]))), canon(cleared), '換季：次數全歸 0、鍵全保留');
++        assert.isTrue(ids.every((id) => isScouted(cleared, id)), '換季後全部仍算打探過');
++        assert.isFalse(isScouted(cleared, 'never'), '沒打探過的城不算');
++        assert.isFalse(isScouted(undefined, 'never'), '沒有城記錄也不算');
++        const disk = saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: cleared })))).cityExtra!;
++        assert.equals(canon(cleared), canon(disk), '存讀往返：0 寫得出、讀得回');
++        assert.equals(canon(disk), canon(saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: disk })))).cityExtra), '再存一次一致');
++        assert.equals(1, countScout(disk, ids[0]).count, '換季後同城第一次打探 = 1（本季次數從 0 起算）');
++    });
++
++    suite.test('大小：61 城全部打探過（次數 0～3，換季前後）在 8KB 內，往返不變', () => {
++        const names = Array.from({ length: 61 }, (_, i) => `city_${String(i).padStart(2, '0')}`);
++        const extra: CityExtra = Object.fromEntries(names.map((id, i) => [id, { scouts: i % 4, growth: CITY_GROWTH_ITEMS.map(() => 100) }]));
++        const before = bytes(saveExtraWriteFields({ cityExtra: extra }));
++        const after = bytes(saveExtraWriteFields({ cityExtra: clearScouts(extra) }));
++        assert.inRange(before, 1, 8192, `61 城全部打探過：${before} bytes`);
++        assert.inRange(after, 1, 8192, `61 城換季後：${after} bytes`);
++        const disk = saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: clearScouts(extra) })))).cityExtra!;
++        assert.equals(61, Object.keys(disk).length, '61 城都讀得回');
++        assert.isTrue(names.every((id) => isScouted(disk, id)), '61 城都還是打探過');
++    });
++
++    suite.test('粗略 view：非玩家且沒打探的城只給 25 的倍數、年收入與任官數為 0；玩家的城與打探過的城給完整', () => {
++        const input = { cityId: 'x', cityName: 'x', scale: 'small' as const, largeType: null, items: { security: 48, commerce: 70 }, yearly: { gold: 300, grain: 400 }, filled: 2, open: 4 };
++        const itemOf = (v: ReturnType<typeof buildCityStatusView>, id: string): number => v.items.find((i) => i.id === id)?.value ?? -1;
++        const rough = buildCityStatusView({ ...input, owned: false, scouted: false });
++        assert.equals('rough', rough.detail, '非玩家沒打探：粗略');
++        assert.equals(50, itemOf(rough, 'security'), '48 取最近 25 的倍數 = 50');
++        assert.equals(75, itemOf(rough, 'commerce'), '70 取最近 25 的倍數 = 75');
++        assert.equals(0, rough.yearly.gold + rough.yearly.grain, '粗略：年收入 0');
++        assert.equals(0, rough.officers.filled, '粗略：已任官數 0');
++        assert.equals(4, rough.officers.open, '粗略：開放官職數照給（規模看得到）');
++        const owned = buildCityStatusView({ ...input, owned: true, scouted: false });
++        assert.equals('full', owned.detail, '玩家的城：完整');
++        assert.equals(48, itemOf(owned, 'security'), '玩家的城：精確值');
++        assert.equals(300, owned.yearly.gold, '玩家的城：年收入照給');
++        const scouted = buildCityStatusView({ ...input, owned: false, scouted: true });
++        assert.equals('full', scouted.detail, '打探過：完整');
++        assert.equals(48, itemOf(scouted, 'security'), '打探過：精確值');
++        assert.equals(2, scouted.officers.filled, '打探過：已任官數照給');
++    });
++
+     return suite;
+ }
