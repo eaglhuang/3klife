@@ -188,7 +188,12 @@ export function createSaveExtraFieldsSuite(): TestSuite {
         const f = world(3, 4, 2, 2);
         await session.applySnapshot({ ...base, ...JSON.parse(json(saveExtraWriteFields(f))) } as typeof base);
         const again = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
-        for (const k of SAVE_EXTRA_KEYS) assert.isTrue(k in again, `讀後再存應保留 ${k}`);
+        // 城記錄只在 ?cityTribute=1 時寫（旗標關閉不寫城鍵，見 CityExtraSave.test）；其餘欄位照舊原樣寫回
+        for (const k of SAVE_EXTRA_KEYS) {
+            if (k === 'cityExtra') continue;
+            assert.isTrue(k in again, `讀後再存應保留 ${k}`);
+        }
+        assert.isFalse('cityExtra' in again, '旗標關閉不寫 cityExtra');
     });
 
     suite.test('送伺服器：欄位都不在 v64 白名單內（不送）', () => {

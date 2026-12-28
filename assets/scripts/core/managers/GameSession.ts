@@ -33,6 +33,7 @@ import { isUnified, unificationSummary, type UnificationSummary } from '../syste
 import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
 import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields } from '../storage/SaveExtraFields';
+import { appointmentsOfCityExtra, cityExtraForSave, cityExtraSaveGate, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
@@ -5794,6 +5795,7 @@ export class GameSession implements AcademyRecordPort {
         this._officerState = initialOfficerState();
         this._officerTrial = null;
         this._officerAppointments = {};
+        this._cityOwnedSeen = null;
         this._paidFeatureQuota = EMPTY_PAID_FEATURE_QUOTA;
         this._sandtableMarkerTerritories = [];
         this._sandtableUnlockHistory = [];
@@ -8343,6 +8345,37 @@ export class GameSession implements AcademyRecordPort {
     private _cityDevRaw: string | null = null;
     /** v66 底座：讀進來的選填欄位原樣保留，存檔時寫回（玩法尚未接入，不清進度）；沒有資料為空物件 */
     private _saveExtra: SaveExtraFields = {};
+    /** 上次看到的玩家城（易主偵測用；null＝還沒看過，第一次只記下不清） */
+    private _cityOwnedSeen: Set<string> | null = null;
+
+    /** 存檔用的選填欄位：旗標關閉不寫城鍵；開啟時城的任命以目前任命表（已清理）為準 */
+    private saveExtraForSnapshot(): SaveExtraFields {
+        if (!cityTributeFlagged()) return cityExtraSaveGate(this._saveExtra, false);
+        // 沒有武將資料（尚未載入）時不改寫任命，免得把有效任命誤清
+        if (this._roster.getAll().length === 0) return this._saveExtra;
+        return { ...this._saveExtra, cityExtra: cityExtraForSave(this._saveExtra.cityExtra ?? {}, this.officerAppointments) };
+    }
+
+    /** 易主偵測（?cityTribute=1）：上次看到是玩家的、現在不是了，任命清掉；成長與金糧保留 */
+    private syncCityOwnership(): void {
+        if (!cityTributeFlagged()) return;
+        const owned = new Set(this._playerCityList());
+        if (this._cityOwnedSeen !== null) this._officerAppointments = clearLostCityAppointments(this._officerAppointments, owned, this._cityOwnedSeen);
+        this._cityOwnedSeen = owned;
+    }
+
+    /** 同季打探（?cityTribute=1，只給玩家的城）：次數加一，換季時由季結算清掉；回傳目前次數 */
+    public recordCityScout(cityId: string): number {
+        if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return 0;
+        const r = countScout(this._saveExtra.cityExtra ?? {}, cityId);
+        this._saveExtra = { ...this._saveExtra, cityExtra: r.extra };
+        return r.count;
+    }
+
+    /** 本季這座城已打探幾次（換季後為 0） */
+    public cityScoutCount(cityId: string): number {
+        return this._saveExtra.cityExtra?.[cityId]?.scouts ?? 0;
+    }
 
     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
@@ -11803,14 +11836,16 @@ export class GameSession implements AcademyRecordPort {
 
     /** 玩家的城（官職任命與各城上繳用的同一份；沒開或還沒有城回空陣列） */
     public officerPostCities(): OfficerPostCity[] {
+        this.syncCityOwnership();
         const catalog = cityTributeCatalog(this.cityTributeHome());
         return this._playerCityList().map((id) => this.withDevScale(cityTributeCityOf(id, catalog)));
     }
 
-    /** ?cityTribute=1 時把城市規模放進城（官職開放數依規模）；旗標關閉原樣回傳 */
+    /** ?cityTribute=1 時把城市規模與存的產業成長放進城（官職開放數依規模）；旗標關閉原樣回傳 */
     private withDevScale(city: CityTributeCity): OfficerPostCity {
         if (!cityTributeFlagged()) return city;
-        return { ...city, devScale: cityDevEntryOf(this._cityDev, city.cityId, this.cityDevFallbackOf(city.cityId)).scale };
+        const grown = grownCity(city, this._saveExtra.cityExtra?.[city.cityId]?.growth);
+        return { ...grown, devScale: cityDevEntryOf(this._cityDev, city.cityId, this.cityDevFallbackOf(city.cityId)).scale };
     }
 
     /** 全部武將的任命資料（只讀）：不能任職的原因來自死亡、關押與世界紀錄（worldOfficers：出征、受傷、出使） */
@@ -11953,15 +11988,22 @@ export class GameSession implements AcademyRecordPort {
             const catalog = cityTributeCatalog(this.cityTributeHome());
             const plainCities = this._playerCityList().map((id) => this.withDevScale(cityTributeCityOf(id, catalog)));
             // 官職任命：先清掉失效的任命（城丟了、武將不能任職），再把乘數放進各城；沒有任命時乘數皆 1
+            this.syncCityOwnership();
             const generals = this.officerPostGenerals();
             this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
             const cities = applyOfficerMulToCities(plainCities, this._officerAppointments, generals);
-            const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
+            // 季報的「上季」讀城記錄的 p（上季實收），不重算；沒有 p 的城照舊重算
+            const outlook = lastSeasonFromStock(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)), this._saveExtra.cityExtra ?? {});
             const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
             this._military = { ...this._military, food: this._military.food + due.food };
             tribute = due;
             // 只讀快照（不存檔）：各城總表與季報的數字就是這一刻入帳的那一份
             this._cityTributeSnapshot = { season, outlook, line: due };
+            // 城記錄換季（只在旗標開啟時；同一季只會走到這裡一次，見 settleSeasonPayroll 開頭的 lastSettledSeason）
+            const owned = this._playerCityList();
+            let extra = putSeasonStock(this._saveExtra.cityExtra ?? {}, outlook.actual, owned);
+            extra = settleCityGrowthSeason(extra, catalog, owned, this._officerAppointments, generals);
+            this._saveExtra = { ...this._saveExtra, cityExtra: clearScouts(extra) };
         }
         this.cityDevSeasonEnd(season);
         const mercenaryIds = new Set<string>();
@@ -13840,7 +13882,7 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
-            ...saveExtraWriteFields(this._saveExtra),
+            ...saveExtraWriteFields(this.saveExtraForSnapshot()),
             ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
@@ -14308,6 +14350,9 @@ export class GameSession implements AcademyRecordPort {
         this._officerAppointments = {};
         this._sandtableMarkerTerritories = normalizeSandtableMarkerTerritories(snapshot.sandtableMarkerTerritories);
         this.restoreLifespanState(snapshot);
+        // 城記錄（cityExtra）讀進來後，任命表由 o 還原；易主偵測從讀檔後的第一次查詢開始
+        this._officerAppointments = appointmentsOfCityExtra(this._saveExtra.cityExtra);
+        this._cityOwnedSeen = null;
         this._gachaMentorJournal = normalizeGachaMentorJournal(snapshot.gachaMentorJournal);
         this._hallAssignLog = normalizeHallAssignLog(snapshot.hallAssignLog);
         // 任務存檔：v2 直接還原；舊檔（hallMissions／hallIntel／hallWaitSeasons）等資料綁定時遷移；都沒有就是新局（PROG-2-9148）
