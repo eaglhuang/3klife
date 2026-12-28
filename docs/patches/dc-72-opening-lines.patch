@@ -1,0 +1,637 @@
+diff --git a/assets/resources/data/opening-story-lines.json b/assets/resources/data/opening-story-lines.json
+new file mode 100644
+index 0000000000..34ffa72f1a
+--- /dev/null
++++ b/assets/resources/data/opening-story-lines.json
+@@ -0,0 +1,51 @@
++{
++  "_note": "台詞原文出自 planning/antigravity《前十分鐘分鏡與紅顏六同學文案_v1》，一字不改；改字請改來源文件",
++  "lines": {
++    "story.opening.huang-yue-ying.rescued.1": "{主角稱呼}，你早來三息，我這組機關絆馬索就能省下兩根麻繩了——不過，算你救場及時。",
++    "story.opening.huang-yue-ying.rescued.2": "那幾個賊兵剛才被我絆得人仰馬翻，帳我都記著呢，今天這份人情算我欠你的。",
++    "story.opening.huang-yue-ying.invite.1": "城裡打鐵鋪借了我半張工作台，我正打算做個省力的小機關，好幫街坊省點搬運工夫。",
++    "story.opening.huang-yue-ying.invite.2.m": "{主角稱呼}，我看你手腳比帳房先生俐落多了，陪我去生活圈打鐵鋪搭把手吧？",
++    "story.opening.huang-yue-ying.invite.2.f": "{主角稱呼}，陪我去打鐵鋪敲敲打打嘛！反正你也不愛待在屋裡發呆，我順便教你怎麼算鐵料才不會被坑。",
++    "story.opening.huang-yue-ying.together.1": "這枚鐵齒得對準卡槽再敲，差一分就會卡死——嗯，你這一下居然比我算的還準。",
++    "story.opening.huang-yue-ying.together.2": "按這個成本算，做十組小機關省下的人力，夠整條街多開三家鋪子了，划算得很。",
++    "story.opening.huang-yue-ying.together.3.m": "別一直盯著火星看，幫我按住這根木軸，最後一道栓子鎖上就完工了。",
++    "story.opening.huang-yue-ying.together.3.f": "喂，你袖口沾到一點炭灰啦！沒事，我臉上大概也有，待會兒我們一起去井邊洗掉，誰也別笑誰。",
++    "story.opening.huang-yue-ying.upgrade.1": "你看，我就說把基礎工具和帳目理順，這座城很快就會大變樣，現在信了吧？",
++    "story.opening.huang-yue-ying.letter.body.m": "{主角稱呼}，先說清楚，這封信不是客套，是記帳。今日你在村口{rescueAction}，省了我拆絆馬索的力氣；後來陪我在打鐵鋪{lifeActivity}，手藝居然沒拖後腿。方才看見{cityUpgradeLook}，我算了算，這座城有你這個同伴真是賺到了。下回新機關畫好圖，第一個叫你來看。",
++    "story.opening.huang-yue-ying.letter.body.f": "{主角稱呼}，我剛合上帳本就忍不住寫信給你！今日你在村口{rescueAction}，帥得我差點忘了拉機關；後來陪我{lifeActivity}，還一起吐槽鐵料太貴，太懂我了！看見{cityUpgradeLook}我真開心，有你這個好姊妹互相撐腰，什麼都不怕，改天再一起做新玩意！",
++    "story.opening.cai-yan.rescued.1": "我方才先領著村裡的孩童躲進後院地窖，再抱琴坐在巷口把賊兵引開，幸好{主角稱呼}及時趕到。",
++    "story.opening.cai-yan.rescued.2": "孩子們都平平安安的，琴也沒磕著，這份解圍之恩，文姬一直記在心裡。",
++    "story.opening.cai-yan.invite.1": "剛才急著引開賊兵，琴弦略微走音了，城裡學堂旁的茶樓很安靜，正好能調音歇息。",
++    "story.opening.cai-yan.invite.2.m": "{主角稱呼}，若你此刻不忙，可願陪我去生活圈坐一會兒，聽我彈一曲定定神？",
++    "story.opening.cai-yan.invite.2.f": "{主角稱呼}，剛才嚇得我手心都涼了，你陪我去茶樓坐一下好不好？我彈新曲給你聽，順便說悄悄話。",
++    "story.opening.cai-yan.together.1": "這根弦擰緊半圈音色就清亮了，你聽，是不是比方才柔和許多？",
++    "story.opening.cai-yan.together.2": "茶樓外頭的街坊聽見琴聲都慢下腳步笑了，大家總算不再提心吊膽。",
++    "story.opening.cai-yan.together.3.m": "謝謝你願意安靜聽我彈完這一段，有你在旁，連曲子都覺得特別穩妥。",
++    "story.opening.cai-yan.together.3.f": "剛才明明心跳得好快，還得裝作鎮定彈琴呢……還好有你聽我說這些，你可不許笑我膽小喔。",
++    "story.opening.cai-yan.upgrade.1": "你看長街燈火一盞盞亮起來，連風裡的聲音都變得安穩又熱鬧了。",
++    "story.opening.cai-yan.letter.body.m": "{主角稱呼}，今日多虧你在村口{rescueAction}，孩子們和我都平安回到城裡。後來在生活圈陪我{lifeActivity}，整個人安靜下來，心裡格外踏實。方才在窗邊看見{cityUpgradeLook}，高興得忍不住提筆寫信給你。能有你這樣可靠的朋友並肩，真好，下回再為你彈新曲。",
++    "story.opening.cai-yan.letter.body.f": "{主角稱呼}，我把琴收進匣子就立刻寫信給你啦！今日虧你在村口{rescueAction}，替我撐住了場面；後來又乖乖陪我{lifeActivity}，聽我小聲抱怨剛才有多緊張。方才望見{cityUpgradeLook}，心裡暖呼呼的。有你這個貼心姊妹在身邊真好，下次我們再一起去茶樓吃點心聽琴吧！",
++    "story.opening.sun-shang-xiang.rescued.1": "哈哈，{主角稱呼}你來得太巧了！我箭壺早就射空了，正打算拿弓背跟這幫黃巾硬拚，護著身後鄉親呢！",
++    "story.opening.sun-shang-xiang.rescued.2": "有你一衝進來把場面穩住，這群賊寇連咱們衣角都摸不到，夠痛快！",
++    "story.opening.sun-shang-xiang.invite.1": "剛才拉弓拉得肚子咕嚕叫，聽說城裡市集新開了糖炒栗子和蜜餞攤，旁邊還有片能練箭的小空地！",
++    "story.opening.sun-shang-xiang.invite.2.m": "{主角稱呼}，走啦走啦，跟我去生活圈買零嘴順便比比箭法，你可不准推辭！",
++    "story.opening.sun-shang-xiang.invite.2.f": "{主角稱呼}，快跟我去市集掃貨買零嘴！剛才累死啦，咱們姊妹倆今天非把整條街的好吃的都試一遍不可！",
++    "story.opening.sun-shang-xiang.together.1": "這包桂花糖酥脆得掉渣！給，分你一半，吃飽了拉弓才更有勁！",
++    "story.opening.sun-shang-xiang.together.2": "看我這箭——正中草靶紅心！旁邊圍觀的小孩都在拍手呢！",
++    "story.opening.sun-shang-xiang.together.3.m": "哈哈，你這一下射得不錯嘛！再練兩回，說不定真能追上我喔！",
++    "story.opening.sun-shang-xiang.together.3.f": "哈哈，剛才那幾個賊兵要是看到咱們一邊啃糖餅一邊練箭，肯定氣得跳腳！還是跟你一起逛街最痛快！",
++    "story.opening.sun-shang-xiang.upgrade.1": "哇！你快看這城一下子氣派這麼多，咱們今天又打賊又逛街，太值了！",
++    "story.opening.sun-shang-xiang.letter.body.m": "哈哈，{主角稱呼}，我邊啃蜜餞邊寫信給你！今日你在村口{rescueAction}，打得實在太過癮了！後來在生活圈跟我一起{lifeActivity}，你居然一點也沒輸我，真夠意思！親眼看著{cityUpgradeLook}，我差點高興得跳起來。你這朋友我交定了，明天咱們再去校場練箭！",
++    "story.opening.sun-shang-xiang.letter.body.f": "哈哈，{主角稱呼}，我剛把市集買的糖餅收好就寫信給你啦！今日你在村口{rescueAction}，咱們配合得天衣無縫！後來陪我{lifeActivity}，還一起搶最後一包蜜餞，笑得我肚子都痛了！看著{cityUpgradeLook}，真覺得咱們姊妹倆太厲害啦，明天繼續一起逛市集撐場子！",
++    "story.opening.upgrade.zhao-yun.cheer": "城牆修固、燈火重明，這座城總算真正站穩腳跟了！",
++    "story.opening.upgrade.zhao-yun.tease": "{主角稱呼}，才半天工夫就把城裡帶得這麼熱鬧，看來以後我得多練槍才跟得上你啊。",
++    "story.opening.upgrade.guo-jia.cheer": "喔！這城變得比我算的還要快、還要亮堂，真有意思！",
++    "story.opening.upgrade.guo-jia.tease": "{主角稱呼}，打完仗立刻就有人約你逛生活圈，這份好人緣可比兵法難學多了喔！",
++    "story.opening.upgrade.lu-su.cheer": "太好了！看大夥兒安居樂業、市集重開，比什麼都讓人高興！",
++    "story.opening.upgrade.lu-su.tease": "{主角稱呼}真是能幹，才來第一天就讓全城上下服氣，我這份茶水錢請得太值了！",
++    "story.opening.rescueAction": "衝散黃巾前鋒",
++    "story.opening.lifeActivity.smithing": "在打鐵鋪把小機關裝好",
++    "story.opening.lifeActivity.music_tea": "在茶樓把斷弦修好聽了一曲",
++    "story.opening.cityUpgradeLook": "街口掛起新燈籠、市集一下子熱鬧起來"
++  }
++}
+\ No newline at end of file
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index aa0dbeb42a..657c73ec17 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -62,7 +62,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
+ import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
+-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, type OpeningEvent } from '../systems/OpeningStory';
++import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+@@ -12444,6 +12444,7 @@ export class GameSession implements AcademyRecordPort {
+         const seen = (id: string): boolean => !!this._storyMeta.seen[id];
+         return nextOpeningEvent(this._npcPlayerId, {
+             seen,
++            female: this._roster.getAll().find((g) => g.id === this._leadGeneralId)?.gender === '女',
+             activityDone: seen(openingSeenId('activity')),
+             townUpgraded: seen(openingSeenId('activity')),
+             nextActionDayReached: seen(openingSeenId('nextday')),
+@@ -12462,28 +12463,34 @@ export class GameSession implements AcademyRecordPort {
+         const seen = (id: string): boolean => !!this._storyMeta.seen[id];
+         if (seen(openingSeenId('upgrade'))) this._setStorySeen(openingSeenId('nextday'));
+         else if (skillId && seen(openingSeenId('invite')) && openingActivitiesOf(openingHeroineOf(this._npcPlayerId)).includes(skillId)) {
+-            this._setStorySeen(openingSeenId('activity'));
++            this._setStorySeen(openingSeenId('activity'), skillId);
+         }
+     }
+ 
+-    private _setStorySeen(seenId: string): boolean {
++    private _setStorySeen(seenId: string, choice: string | null = null): boolean {
+         if (this._storyMeta.seen[seenId]) return false;
+-        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice: null } } };
++        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice } } };
+         return true;
+     }
+ 
+-    /** 開場故事的事件做成季事件小卡（沿用現有彈窗）；台詞還沒安排，後備字是佔位 */
++    /** 開場故事的事件做成季事件小卡（沿用現有彈窗）；沒給原文的句子顯示佔位字 */
+     private _openingStoryCards(year: number, season: number): SeasonStoryCard[] {
+         const event = this.nextOpeningStoryEvent();
+         if (!event) return [];
+-        const name = this._roster.getAll().find((g) => g.id === event.heroineId)?.name ?? '';
+-        const holder = (key: string): string => `【待台詞 ${key.replace('story.opening.', '')}】`;
+-        const keys = event.lineKeys.length > 0 ? event.lineKeys : [`story.opening.${event.heroineId}.upgrade`];
+-        const last = keys[keys.length - 1];
++        const nameOf = (id: string): string => this._roster.getAll().find((g) => g.id === id)?.name ?? '';
++        const keys = event.lineKeys;
++        const zh = keys.map(openingLineZh);
++        // 多人說話的步驟才標名字；信不標
++        const speakers = event.step === 'upgrade'
++            ? keys.map((key) => nameOf(event.companionIds.find((id) => key.startsWith(`story.opening.upgrade.${id}.`)) ?? event.heroineId))
++            : [];
++        const activity = this._storyMeta.seen[openingSeenId('activity')]?.choice ?? '';
++        const last = keys.length - 1;
+         return [{
+             id: event.seenId, clueId: '', year, season, generalIds: [], generalId: '',
+-            standInName: name, titleKey: `story.opening.${event.heroineId}.title`,
+-            bodyKey: last, bodyZh: holder(last), lineKeys: keys.slice(0, -1), lineZh: keys.slice(0, -1).map(holder),
++            standInName: nameOf(event.heroineId), titleKey: `story.opening.${event.heroineId}.title`,
++            bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
++            vars: openingLineVars(activity),
+         }];
+     }
+ 
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+index fe616968d4..8933373489 100644
+--- a/assets/scripts/core/systems/OpeningStory.ts
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -4,11 +4,12 @@
+  * 這裡只決定「現在該演哪一步」與要用哪些翻譯鍵；台詞不寫在程式裡。六人約 15 歲，只有友情。
+  */
+ import data from '../../../resources/data/opening-story.json';
++import script from '../../../resources/data/opening-story-lines.json';
+ import { previewSearch } from './PreviewUrl';
+ 
+ export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
+ 
+-export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'upgrade' | 'letter';
++export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'upgrade' | 'letter';
+ 
+ export interface OpeningFacts {
+     readonly clearedStageIds: readonly string[];
+@@ -24,6 +25,8 @@ export interface OpeningFacts {
+     readonly nextActionDayReached: boolean;
+     /** 在名冊且在世的 id */
+     readonly presentIds: readonly string[];
++    /** 主角（帶隊者）是女性：邀約、一起做事、來信用姊妹淘版 */
++    readonly female?: boolean;
+ }
+ 
+ export interface OpeningEvent {
+@@ -48,6 +51,22 @@ export function openingHeroineOf(playerId: string): string {
+     return data.heroines[h % data.heroines.length].id;
+ }
+ 
++const LINES = script.lines as Readonly<Record<string, string>>;
++
++/** 台詞原文；還沒給的顯示佔位字 */
++export const openingLineZh = (key: string): string => LINES[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
++
++/** 台詞裡的變數；稱呼還沒有來源，先用「主公」 */
++export function openingLineVars(activitySkillId: string): Record<string, string> {
++    const activity = `story.opening.lifeActivity.${activitySkillId}`;
++    return {
++        主角稱呼: '主公',
++        rescueAction: openingLineZh('story.opening.rescueAction'),
++        lifeActivity: openingLineZh(activity),
++        cityUpgradeLook: openingLineZh('story.opening.cityUpgradeLook'),
++    };
++}
++
+ export function openingActivitiesOf(heroineId: string): readonly string[] {
+     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
+ }
+@@ -63,23 +82,27 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
+     const companionIds = data.companions.filter((id) => facts.presentIds.includes(id));
+     const event = (step: OpeningStep, seenId: string, lineKeys: string[]): OpeningEvent => ({ step, seenId, heroineId, lineKeys, companionIds });
+     const won = facts.clearedStageIds.includes(OPENING_STORY_STAGE_ID);
++    const p = `story.opening.${heroineId}`;
++    const g = facts.female ? 'f' : 'm';
+     // 獲救與自己脫身共用一個 seen 鍵：只會發生其中一個
+     if (!facts.seen(openingSeenId('rescue'))) {
+-        if (won) return event('rescued', openingSeenId('rescue'), keys(heroineId, 'rescued', 3));
+-        if (facts.lostOpeningBattle) return event('escaped', openingSeenId('rescue'), keys(heroineId, 'escaped', 3));
++        if (won) return event('rescued', openingSeenId('rescue'), keys(heroineId, 'rescued', 2));
++        // 脫身版文案還沒給：先一句佔位
++        if (facts.lostOpeningBattle) return event('escaped', openingSeenId('rescue'), keys(heroineId, 'escaped', 1));
+         return null;
+     }
+-    if (!facts.seen(openingSeenId('invite'))) return event('invite', openingSeenId('invite'), keys(heroineId, 'invite', 2));
+-    if (!facts.activityDone || !facts.townUpgraded) return null;
++    if (!facts.seen(openingSeenId('invite'))) return event('invite', openingSeenId('invite'), [`${p}.invite.1`, `${p}.invite.2.${g}`]);
++    if (!facts.activityDone) return null;
++    if (!facts.seen(openingSeenId('together'))) {
++        return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
++    }
++    if (!facts.townUpgraded) return null;
+     if (!facts.seen(openingSeenId('upgrade'))) {
+-        return event('upgrade', openingSeenId('upgrade'), companionIds.map((id) => `story.opening.upgrade.${id}`));
++        const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
++        const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);
++        return event('upgrade', openingSeenId('upgrade'), [`${p}.upgrade.1`, ...cheers, ...teases]);
+     }
+     if (!facts.nextActionDayReached || facts.seen(openingSeenId('letter'))) return null;
+-    // 信只提真的發生過的事：打贏或脫身擇一，再加做過的活動與升城
+-    return event('letter', openingSeenId('letter'), [
+-        `story.opening.${heroineId}.letter.hello`,
+-        `story.opening.${heroineId}.letter.${won ? 'rescued' : 'escaped'}`,
+-        `story.opening.${heroineId}.letter.activity`,
+-        `story.opening.${heroineId}.letter.town`,
+-    ]);
++    // 原文寫的是「你在村口解圍」，打輸脫身不能用：另一封還沒給，先佔位
++    return event('letter', openingSeenId('letter'), [won ? `${p}.letter.body.${g}` : `${p}.letter.escaped`]);
+ }
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+index 424178bccd..6271e98cb8 100644
+--- a/assets/scripts/core/systems/SeasonStoryEvents.ts
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -52,6 +52,10 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
+     readonly lineKeys?: readonly string[];
+     /** 台詞的中文後備，順序同 lineKeys */
+     readonly lineZh?: readonly string[];
++    /** 台詞裡的 {名稱} 代換 */
++    readonly vars?: Readonly<Record<string, string>>;
++    /** 每句前面的說話者（順序同 lineKeys，最後多一格給 bodyKey）；空字串不加 */
++    readonly speakers?: readonly string[];
+ }
+ 
+ /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index c46f02d7d3..dddd728e2b 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -20,7 +20,12 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
+         const name = tr(card.titleKey, card.standInName);
+         const said = (card.lineKeys ?? []).map((key, i) => tr(key, card.lineZh?.[i] ?? ''));
+         // 先聽他開口、旁白收尾：旁白說他走了，之後不能再接台詞
+-        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].filter((text) => text !== '').join('\n');
++        const fill = (text: string, i: number): string => {
++            if (text === '') return '';
++            const done = Object.keys(card.vars ?? {}).reduce((out, key) => out.split(`{${key}}`).join(card.vars![key]), text);
++            return card.speakers?.[i] ? `${card.speakers[i]}：${done}` : done;
++        };
++        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].map(fill).filter((text) => text !== '').join('\n');
+         if (!name || !line) return null;
+         return {
+             generalId: '',
+diff --git a/i18n-requests/dc-72-opening-lines.json b/i18n-requests/dc-72-opening-lines.json
+new file mode 100644
+index 0000000000..3b2c87738b
+--- /dev/null
++++ b/i18n-requests/dc-72-opening-lines.json
+@@ -0,0 +1,327 @@
++{
++  "task": "dc-72-opening-lines",
++  "requests": [
++    {
++      "key": "story.opening.huang-yue-ying.rescued.1",
++      "zhTW": "{主角稱呼}，你早來三息，我這組機關絆馬索就能省下兩根麻繩了——不過，算你救場及時。",
++      "screen": "story_card",
++      "maxWidth": 42,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.rescued.2",
++      "zhTW": "那幾個賊兵剛才被我絆得人仰馬翻，帳我都記著呢，今天這份人情算我欠你的。",
++      "screen": "story_card",
++      "maxWidth": 35,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.invite.1",
++      "zhTW": "城裡打鐵鋪借了我半張工作台，我正打算做個省力的小機關，好幫街坊省點搬運工夫。",
++      "screen": "story_card",
++      "maxWidth": 38,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.invite.2.m",
++      "zhTW": "{主角稱呼}，我看你手腳比帳房先生俐落多了，陪我去生活圈打鐵鋪搭把手吧？",
++      "screen": "story_card",
++      "maxWidth": 36,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.invite.2.f",
++      "zhTW": "{主角稱呼}，陪我去打鐵鋪敲敲打打嘛！反正你也不愛待在屋裡發呆，我順便教你怎麼算鐵料才不會被坑。",
++      "screen": "story_card",
++      "maxWidth": 48,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.together.1",
++      "zhTW": "這枚鐵齒得對準卡槽再敲，差一分就會卡死——嗯，你這一下居然比我算的還準。",
++      "screen": "story_card",
++      "maxWidth": 36,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.together.2",
++      "zhTW": "按這個成本算，做十組小機關省下的人力，夠整條街多開三家鋪子了，划算得很。",
++      "screen": "story_card",
++      "maxWidth": 36,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.together.3.m",
++      "zhTW": "別一直盯著火星看，幫我按住這根木軸，最後一道栓子鎖上就完工了。",
++      "screen": "story_card",
++      "maxWidth": 31,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.together.3.f",
++      "zhTW": "喂，你袖口沾到一點炭灰啦！沒事，我臉上大概也有，待會兒我們一起去井邊洗掉，誰也別笑誰。",
++      "screen": "story_card",
++      "maxWidth": 43,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.upgrade.1",
++      "zhTW": "你看，我就說把基礎工具和帳目理順，這座城很快就會大變樣，現在信了吧？",
++      "screen": "story_card",
++      "maxWidth": 34,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.letter.body.m",
++      "zhTW": "{主角稱呼}，先說清楚，這封信不是客套，是記帳。今日你在村口{rescueAction}，省了我拆絆馬索的力氣；後來陪我在打鐵鋪{lifeActivity}，手藝居然沒拖後腿。方才看見{cityUpgradeLook}，我算了算，這座城有你這個同伴真是賺到了。下回新機關畫好圖，第一個叫你來看。",
++      "screen": "story_card",
++      "maxWidth": 147,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.huang-yue-ying.letter.body.f",
++      "zhTW": "{主角稱呼}，我剛合上帳本就忍不住寫信給你！今日你在村口{rescueAction}，帥得我差點忘了拉機關；後來陪我{lifeActivity}，還一起吐槽鐵料太貴，太懂我了！看見{cityUpgradeLook}我真開心，有你這個好姊妹互相撐腰，什麼都不怕，改天再一起做新玩意！",
++      "screen": "story_card",
++      "maxWidth": 140,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.rescued.1",
++      "zhTW": "我方才先領著村裡的孩童躲進後院地窖，再抱琴坐在巷口把賊兵引開，幸好{主角稱呼}及時趕到。",
++      "screen": "story_card",
++      "maxWidth": 44,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.rescued.2",
++      "zhTW": "孩子們都平平安安的，琴也沒磕著，這份解圍之恩，文姬一直記在心裡。",
++      "screen": "story_card",
++      "maxWidth": 32,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.invite.1",
++      "zhTW": "剛才急著引開賊兵，琴弦略微走音了，城裡學堂旁的茶樓很安靜，正好能調音歇息。",
++      "screen": "story_card",
++      "maxWidth": 37,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.invite.2.m",
++      "zhTW": "{主角稱呼}，若你此刻不忙，可願陪我去生活圈坐一會兒，聽我彈一曲定定神？",
++      "screen": "story_card",
++      "maxWidth": 36,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.invite.2.f",
++      "zhTW": "{主角稱呼}，剛才嚇得我手心都涼了，你陪我去茶樓坐一下好不好？我彈新曲給你聽，順便說悄悄話。",
++      "screen": "story_card",
++      "maxWidth": 46,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.together.1",
++      "zhTW": "這根弦擰緊半圈音色就清亮了，你聽，是不是比方才柔和許多？",
++      "screen": "story_card",
++      "maxWidth": 28,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.together.2",
++      "zhTW": "茶樓外頭的街坊聽見琴聲都慢下腳步笑了，大家總算不再提心吊膽。",
++      "screen": "story_card",
++      "maxWidth": 30,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.together.3.m",
++      "zhTW": "謝謝你願意安靜聽我彈完這一段，有你在旁，連曲子都覺得特別穩妥。",
++      "screen": "story_card",
++      "maxWidth": 31,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.together.3.f",
++      "zhTW": "剛才明明心跳得好快，還得裝作鎮定彈琴呢……還好有你聽我說這些，你可不許笑我膽小喔。",
++      "screen": "story_card",
++      "maxWidth": 41,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.upgrade.1",
++      "zhTW": "你看長街燈火一盞盞亮起來，連風裡的聲音都變得安穩又熱鬧了。",
++      "screen": "story_card",
++      "maxWidth": 29,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.letter.body.m",
++      "zhTW": "{主角稱呼}，今日多虧你在村口{rescueAction}，孩子們和我都平安回到城裡。後來在生活圈陪我{lifeActivity}，整個人安靜下來，心裡格外踏實。方才在窗邊看見{cityUpgradeLook}，高興得忍不住提筆寫信給你。能有你這樣可靠的朋友並肩，真好，下回再為你彈新曲。",
++      "screen": "story_card",
++      "maxWidth": 144,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cai-yan.letter.body.f",
++      "zhTW": "{主角稱呼}，我把琴收進匣子就立刻寫信給你啦！今日虧你在村口{rescueAction}，替我撐住了場面；後來又乖乖陪我{lifeActivity}，聽我小聲抱怨剛才有多緊張。方才望見{cityUpgradeLook}，心裡暖呼呼的。有你這個貼心姊妹在身邊真好，下次我們再一起去茶樓吃點心聽琴吧！",
++      "screen": "story_card",
++      "maxWidth": 148,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.rescued.1",
++      "zhTW": "哈哈，{主角稱呼}你來得太巧了！我箭壺早就射空了，正打算拿弓背跟這幫黃巾硬拚，護著身後鄉親呢！",
++      "screen": "story_card",
++      "maxWidth": 47,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.rescued.2",
++      "zhTW": "有你一衝進來把場面穩住，這群賊寇連咱們衣角都摸不到，夠痛快！",
++      "screen": "story_card",
++      "maxWidth": 30,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.invite.1",
++      "zhTW": "剛才拉弓拉得肚子咕嚕叫，聽說城裡市集新開了糖炒栗子和蜜餞攤，旁邊還有片能練箭的小空地！",
++      "screen": "story_card",
++      "maxWidth": 43,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.invite.2.m",
++      "zhTW": "{主角稱呼}，走啦走啦，跟我去生活圈買零嘴順便比比箭法，你可不准推辭！",
++      "screen": "story_card",
++      "maxWidth": 35,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.invite.2.f",
++      "zhTW": "{主角稱呼}，快跟我去市集掃貨買零嘴！剛才累死啦，咱們姊妹倆今天非把整條街的好吃的都試一遍不可！",
++      "screen": "story_card",
++      "maxWidth": 48,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.together.1",
++      "zhTW": "這包桂花糖酥脆得掉渣！給，分你一半，吃飽了拉弓才更有勁！",
++      "screen": "story_card",
++      "maxWidth": 28,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.together.2",
++      "zhTW": "看我這箭——正中草靶紅心！旁邊圍觀的小孩都在拍手呢！",
++      "screen": "story_card",
++      "maxWidth": 26,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.together.3.m",
++      "zhTW": "哈哈，你這一下射得不錯嘛！再練兩回，說不定真能追上我喔！",
++      "screen": "story_card",
++      "maxWidth": 28,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.together.3.f",
++      "zhTW": "哈哈，剛才那幾個賊兵要是看到咱們一邊啃糖餅一邊練箭，肯定氣得跳腳！還是跟你一起逛街最痛快！",
++      "screen": "story_card",
++      "maxWidth": 45,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.upgrade.1",
++      "zhTW": "哇！你快看這城一下子氣派這麼多，咱們今天又打賊又逛街，太值了！",
++      "screen": "story_card",
++      "maxWidth": 31,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.letter.body.m",
++      "zhTW": "哈哈，{主角稱呼}，我邊啃蜜餞邊寫信給你！今日你在村口{rescueAction}，打得實在太過癮了！後來在生活圈跟我一起{lifeActivity}，你居然一點也沒輸我，真夠意思！親眼看著{cityUpgradeLook}，我差點高興得跳起來。你這朋友我交定了，明天咱們再去校場練箭！",
++      "screen": "story_card",
++      "maxWidth": 143,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.sun-shang-xiang.letter.body.f",
++      "zhTW": "哈哈，{主角稱呼}，我剛把市集買的糖餅收好就寫信給你啦！今日你在村口{rescueAction}，咱們配合得天衣無縫！後來陪我{lifeActivity}，還一起搶最後一包蜜餞，笑得我肚子都痛了！看著{cityUpgradeLook}，真覺得咱們姊妹倆太厲害啦，明天繼續一起逛市集撐場子！",
++      "screen": "story_card",
++      "maxWidth": 144,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.zhao-yun.cheer",
++      "zhTW": "城牆修固、燈火重明，這座城總算真正站穩腳跟了！",
++      "screen": "story_card",
++      "maxWidth": 23,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.zhao-yun.tease",
++      "zhTW": "{主角稱呼}，才半天工夫就把城裡帶得這麼熱鬧，看來以後我得多練槍才跟得上你啊。",
++      "screen": "story_card",
++      "maxWidth": 39,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.guo-jia.cheer",
++      "zhTW": "喔！這城變得比我算的還要快、還要亮堂，真有意思！",
++      "screen": "story_card",
++      "maxWidth": 24,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.guo-jia.tease",
++      "zhTW": "{主角稱呼}，打完仗立刻就有人約你逛生活圈，這份好人緣可比兵法難學多了喔！",
++      "screen": "story_card",
++      "maxWidth": 37,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.lu-su.cheer",
++      "zhTW": "太好了！看大夥兒安居樂業、市集重開，比什麼都讓人高興！",
++      "screen": "story_card",
++      "maxWidth": 27,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.upgrade.lu-su.tease",
++      "zhTW": "{主角稱呼}真是能幹，才來第一天就讓全城上下服氣，我這份茶水錢請得太值了！",
++      "screen": "story_card",
++      "maxWidth": 37,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.rescueAction",
++      "zhTW": "衝散黃巾前鋒",
++      "screen": "story_card",
++      "maxWidth": 6,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.lifeActivity.smithing",
++      "zhTW": "在打鐵鋪把小機關裝好",
++      "screen": "story_card",
++      "maxWidth": 10,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.lifeActivity.music_tea",
++      "zhTW": "在茶樓把斷弦修好聽了一曲",
++      "screen": "story_card",
++      "maxWidth": 12,
++      "note": "開場故事台詞原文，一字不改"
++    },
++    {
++      "key": "story.opening.cityUpgradeLook",
++      "zhTW": "街口掛起新燈籠、市集一下子熱鬧起來",
++      "screen": "story_card",
++      "maxWidth": 17,
++      "note": "開場故事台詞原文，一字不改"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+index b74f763c80..3c80a5716d 100644
+--- a/tests/OpeningStory.test.ts
++++ b/tests/OpeningStory.test.ts
+@@ -8,6 +8,7 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
++import script from '../assets/resources/data/opening-story-lines.json';
+ import generals from '../assets/resources/data/generals.json';
+ import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
+ 
+@@ -67,9 +68,9 @@ export function createOpeningStorySuite(): TestSuite {
+     suite.test('打贏是獲救、打輸是脫身，之後都走完；信跟著寫；隊友只列在場的', () => {
+         const win = walk(true);
+         const lose = walk(false);
+-        assert.equals('rescued,invite,upgrade,letter', win.steps.join());
+-        assert.equals('escaped,invite,upgrade,letter', lose.steps.join());
+-        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.rescued')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
++        assert.equals('rescued,invite,together,upgrade,letter', win.steps.join());
++        assert.equals('escaped,invite,together,upgrade,letter', lose.steps.join());
++        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.body.m')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
+         assert.isTrue(lose.letter.some((k) => k.endsWith('.letter.escaped')));
+     });
+ 
+@@ -97,16 +98,29 @@ export function createOpeningStorySuite(): TestSuite {
+             const skill = openingActivitiesOf(id)[0];
+             const practice = { game: 'timing', outcome: 'success', bonusRatio: 0, exp: 10 };
+             assert.isTrue(session.applyLifeSkillPractice('zhao-yun', skill, practice as never).ok);
++            const together = session.pendingSeasonStories()[0];
++            assert.equals('OPENING_together', together.id);
++            await session.markOpeningStorySeen(together.id);
+             const upgrade = session.nextOpeningStoryEvent()!;
+             assert.equals('upgrade', upgrade.step);
+             assert.equals(3, upgrade.companionIds.length);
++            const said = seasonStoryCardModel(session.pendingSeasonStories()[0], (_k, zh) => zh)!.line;
++            assert.isTrue(said.includes('趙雲：') && said.includes('城牆修固') && !said.includes('{'), said);
+             await session.markOpeningStorySeen(upgrade.seenId);
+             assert.equals(null, session.nextOpeningStoryEvent());
+             assert.isTrue(session.applyLifeSkillPractice('lu-su', 'farming', practice as never).ok);
+-            assert.equals('letter', session.nextOpeningStoryEvent()!.step);
++            (session as unknown as { _clearedStageIds: string[] })._clearedStageIds.push('yellow-turban-outskirts');
++            const letter = seasonStoryCardModel(session.pendingSeasonStories()[0], (_k, zh) => zh)!.line;
++            assert.isTrue(!letter.includes('{') && letter.includes('主公'), letter);
+         });
+         await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
+     });
+ 
++    suite.test('台詞表：六人都有、不含酒字', () => {
++        const lines = Object.entries(script.lines as Record<string, string>);
++        for (const id of ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang', 'zhao-yun', 'guo-jia', 'lu-su']) assert.isTrue(lines.some(([k]) => k.includes(id)), id);
++        assert.equals('', lines.filter(([, v]) => v.includes('酒')).map(([k]) => k).join());
++    });
++
+     return suite;
+ }
