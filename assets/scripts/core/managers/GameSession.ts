@@ -8545,7 +8545,7 @@ export class GameSession implements AcademyRecordPort {
             food: Math.max(this._military.food, Math.min(this._military.foodCap, this._military.food + bonus.grain_per_season)),
             cityTroopsCap: Math.floor(troopCapOfLevel(this._territoryLevel) * (1 + bonus.recruit_pct / 100)),
         };
-        this._fame = Math.max(this._fame, Math.min(BASE_RESOURCE_CAPS.fame, this._fame + bonus.fame_per_season));
+        if (bonus.fame_per_season > 0) this.creditFame(bonus.fame_per_season);
     }
 
     /** 季結時套用待生效的升級（GOV-08）。 */
