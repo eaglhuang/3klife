@@ -1,0 +1,676 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 8f3a3d3a3b..ee25de4aa3 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -30,7 +30,7 @@ import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
+ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
++import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot } from '../systems/CityTribute';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+@@ -11337,6 +11337,14 @@ export class GameSession implements AcademyRecordPort {
+         }
+     }
+ 
++    /** 最近一次季末入帳的各城上繳（?cityTribute=1 才有；只在記憶體，不存檔） */
++    private _cityTributeSnapshot: CityTributeSnapshot | null = null;
++
++    /** 各城收益總表用：最近一次季末的各城上繳（唯讀；沒開或還沒結算過回 null） */
++    public get cityTributeSnapshot(): CityTributeSnapshot | null {
++        return this._cityTributeSnapshot;
++    }
++
+     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
+         const season = this._clock.state.totalSeasonsElapsed;
+         if (this._salaryLedger.lastSettledSeason === season) return null;
+@@ -11355,9 +11363,12 @@ export class GameSession implements AcademyRecordPort {
+         if (cityTributeFlagged() && worldTableOn()) {
+             const catalog = cityTributeCatalog(this.playerHallMapSeat);
+             const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+-            const due = cityTributeLineOf(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)).actual, this._military.food, this._military.foodCap);
++            const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
++            const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
+             this._military = { ...this._military, food: this._military.food + due.food };
+             tribute = due;
++            // 只讀快照（不存檔）：各城總表與季報的數字就是這一刻入帳的那一份
++            this._cityTributeSnapshot = { season, outlook, line: due };
+         }
+         const mercenaryIds = new Set<string>();
+         for (const merc of this._mercenaries.mercenaries) {
+diff --git a/assets/scripts/core/systems/CityTribute.ts b/assets/scripts/core/systems/CityTribute.ts
+index 373172e10f..20611d2166 100644
+--- a/assets/scripts/core/systems/CityTribute.ts
++++ b/assets/scripts/core/systems/CityTribute.ts
+@@ -253,6 +253,13 @@ export function cityTributeOutlookOf(cities: readonly CityTributeCity[], wars: r
+     };
+ }
+ 
++/** 季末入帳時的快照（各城總表用）：本季實收、上季、下季預估，加上實際入庫的那一行 */
++export interface CityTributeSnapshot {
++    readonly season: number;
++    readonly outlook: CityTributeOutlook;
++    readonly line: CityTributeLine;
++}
++
+ export type TributeArrow = 'up' | 'down' | 'flat';
+ 
+ export interface CityTributeDelta {
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+new file mode 100644
+index 0000000000..69150704ec
+--- /dev/null
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -0,0 +1,111 @@
++// @spec-source → docs/ui-ux/spec-1227b.md 第二節（popup 外框）
++/**
++ * CityTributePage — 各城收益總表（?cityTribute=1）：季報「各城上繳」那一行點開。
++ * 外框、關閉（右上）、捲動都用 kit；數字來自季末入帳快照，這裡只排版。
++ */
++import { Node } from 'cc';
++import type { CityTributeSnapshot } from '../../core/systems/CityTribute';
++import { cityZhFallback } from '../../core/world/CityZhNames';
++import worldGeo from '../../../resources/data/world-geo.v1.json';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import type { UiBox } from '../kit/UiKitLogic';
++import { cityTributeDiffText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
++
++const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
++
++/** 城名：和大地圖同一套（tr(nameKey, 中文預設)） */
++export function cityTributeNameOf(tr: CityTributeTr): (cityId: string) => string {
++    return (cityId) => tr(NAME_KEYS.get(cityId) ?? cityId, cityZhFallback(cityId));
++}
++
++/** 內容區左上角座標 → kit 的中心座標 */
++function centered(w: number, h: number, box: CityTributeBox): UiBox {
++    return { x: -w / 2 + box.left + box.w / 2, y: h / 2 - box.top - box.h / 2, w: box.w, h: box.h };
++}
++
++function label(host: Node, name: string, value: string, box: UiBox, font: number, bold: boolean, wrap = false): void {
++    const l = uiLabel(host, name);
++    uiWrite(l, value, box, font, wrap);
++    uiInk(l, uiMaterial(host), bold);
++}
++
++/** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
++export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr): UiPopupHandle {
++    const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
++    const flat = tr('ui.city_tribute_table.flat', '持平');
++    const words = {
++        city: tr('ui.city_tribute_table.col_city', '城'),
++        gold: tr('ui.city_tribute_table.col_gold', '黃金'),
++        grain: tr('ui.city_tribute_table.col_grain', '軍糧'),
++        soldiers: tr('ui.city_tribute_table.col_soldiers', '可招兵（僅供參考）'),
++        total: tr('ui.city_tribute_table.total', '合計'),
++        empty: tr('ui.city_tribute_table.empty', '本季沒有城上繳'),
++    };
++    let body: Node | null = null;
++    let w = 0;
++    let h = 0;
++
++    const drawRow = (host: Node, row: CityTributeTableRow, L: CityTributeTableLayout, rw: number, rh: number): void => {
++        const at = (b: CityTributeBox): UiBox => centered(rw, rh, b);
++        label(host, 'Name', row.name, at({ left: L.cols.name.left, top: 4, w: L.cols.name.w, h: 20 }), L.font.name, true);
++        label(host, 'Gold', String(row.gold), at({ left: L.cols.gold.left, top: 4, w: L.cols.gold.w, h: 20 }), L.font.num, true);
++        label(host, 'Grain', String(row.grain), at({ left: L.cols.grain.left, top: 4, w: L.cols.grain.w, h: 20 }), L.font.num, true);
++        label(host, 'Soldiers', String(row.soldiers), at({ left: L.cols.soldiers.left, top: 4, w: L.cols.soldiers.w, h: 20 }), L.font.num, false);
++        label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at({ left: L.cols.gold.left, top: L.diffTop, w: L.cols.gold.w, h: 16 }), L.font.sub, false);
++        label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at({ left: L.cols.grain.left, top: L.diffTop, w: L.cols.grain.w, h: 16 }), L.font.sub, false);
++        if (row.reasons.length > 0) label(host, 'Reason', row.reasons.join('；'), at(L.reasonBox), L.font.sub, false, true);
++    };
++
++    const draw = (): void => {
++        if (!body || w <= 0) return;
++        body.destroyAllChildren();
++        const L = cityTributeTableLayout(w, h);
++        const rw = L.list.w;
++        // 欄位座標是相對內距（左右各 margin）的左邊；頂端是內容區的頂端
++        const inner = (left: number, top: number, bw: number, bh: number): UiBox => centered(w, h, { left: left + L.margin, top, w: bw, h: bh });
++        const head = uiNode(body, 'ColumnHead');
++        label(head, 'HeadCity', words.city, inner(L.cols.name.left, 0, L.cols.name.w, L.columnHead.h), L.font.head, true);
++        label(head, 'HeadGold', words.gold, inner(L.cols.gold.left, 0, L.cols.gold.w, L.columnHead.h), L.font.head, true);
++        label(head, 'HeadGrain', words.grain, inner(L.cols.grain.left, 0, L.cols.grain.w, L.columnHead.h), L.font.head, true);
++        label(head, 'HeadSoldiers', words.soldiers, inner(L.cols.soldiers.left, 0, L.cols.soldiers.w, L.columnHead.h), L.font.head, false, true);
++
++        const list = uiScroll(body, 'Rows');
++        // 列數多時內容比可視區高：列從內容頂端往下排（內容中心在原點）
++        const contentH = Math.max(L.list.h, model.rows.length * L.rowHeight);
++        uiScrollSize(list, centered(w, h, L.list), model.rows.length * L.rowHeight);
++        if (model.rows.length === 0) label(list.content, 'Empty', words.empty, centered(rw, L.list.h, { left: 0, top: 0, w: rw, h: 24 }), L.font.name, false);
++        model.rows.forEach((row, i) => {
++            const node = uiNode(list.content, `Row_${row.cityId}`);
++            uiPlace(node, { x: 0, y: contentH / 2 - i * L.rowHeight - L.rowHeight / 2, w: rw, h: L.rowHeight });
++            drawRow(node, row, L, rw, L.rowHeight);
++        });
++
++        const total = uiNode(body, 'Total');
++        const t = model.total;
++        const top = L.total.top + 4;
++        label(total, 'TotalLabel', words.total, inner(L.cols.name.left, top, L.cols.name.w, 20), L.font.name, true);
++        label(total, 'TotalGold', String(t.gold), inner(L.cols.gold.left, top, L.cols.gold.w, 20), L.font.num, true);
++        label(total, 'TotalGrain', String(t.grain), inner(L.cols.grain.left, top, L.cols.grain.w, 20), L.font.num, true);
++        label(total, 'TotalSoldiers', String(t.soldiers), inner(L.cols.soldiers.left, top, L.cols.soldiers.w, 20), L.font.num, false);
++        label(total, 'TotalGoldDiff', cityTributeDiffText(t.goldArrow, t.goldDiff, flat), inner(L.cols.gold.left, top + 20, L.cols.gold.w, 16), L.font.sub, false);
++        label(total, 'TotalGrainDiff', cityTributeDiffText(t.grainArrow, t.grainDiff, flat), inner(L.cols.grain.left, top + 20, L.cols.grain.w, 16), L.font.sub, false);
++
++        const footer = uiNode(body, 'Footer');
++        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: L.footer.w, h: fh });
++        label(footer, 'Forecast', model.forecastLine, fb(L.footer.top, 30), L.font.sub, false, true);
++        if (model.lostLine) label(footer, 'Lost', model.lostLine, fb(L.footer.top + 32, 16), L.font.sub, false, true);
++    };
++
++    const popup = mountUiPopup(parent, {
++        key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
++        close: { corner: true, mask: false }, back: false,
++    }, (event) => {
++        if (event.type === 'close') { popup.destroy(); return; }
++        if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
++    });
++    body = uiNode(popup.content, 'CityTributeBody');
++    ({ width: w, height: h } = popup.contentSize());
++    draw();
++    return popup;
++}
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+new file mode 100644
+index 0000000000..5d3d3d2371
+--- /dev/null
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -0,0 +1,157 @@
++/**
++ * CityTributeTableModel — 各城收益總表的資料與版面（純 TS，不依賴 cc）。
++ * 數字全部來自季末入帳的快照（GameSession.cityTributeSnapshot），這裡只排序、加總、配字，不重算公式。
++ * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
++ */
++import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
++
++export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => string;
++
++export interface CityTributeTableRow {
++    readonly cityId: string;
++    readonly name: string;
++    readonly gold: number;
++    readonly goldDiff: number;
++    readonly goldArrow: TributeArrow;
++    readonly grain: number;
++    readonly grainDiff: number;
++    readonly grainArrow: TributeArrow;
++    /** 可招兵：只供參考，不直接加兵 */
++    readonly soldiers: number;
++    readonly besieged: boolean;
++    /** 減免原因的說明行（已翻譯） */
++    readonly reasons: readonly string[];
++}
++
++export interface CityTributeTableTotal {
++    readonly cities: number;
++    readonly besieged: number;
++    readonly gold: number;
++    readonly goldDiff: number;
++    readonly goldArrow: TributeArrow;
++    readonly grain: number;
++    readonly grainDiff: number;
++    readonly grainArrow: TributeArrow;
++    readonly soldiers: number;
++}
++
++export interface CityTributeTableModel {
++    readonly rows: readonly CityTributeTableRow[];
++    readonly total: CityTributeTableTotal;
++    /** 下季預估一行（「若無天災」） */
++    readonly forecastLine: string;
++    /** 上季有、本季已失守的城數（不在表內；上季合計含它們） */
++    readonly lostCities: number;
++    readonly lostLine: string | null;
++}
++
++/** 排序：黃金多的在前，同黃金看軍糧，再同看城 id（穩定） */
++function byIncome(a: CityTributeTableRow, b: CityTributeTableRow): number {
++    if (a.gold !== b.gold) return b.gold - a.gold;
++    if (a.grain !== b.grain) return b.grain - a.grain;
++    return a.cityId < b.cityId ? -1 : a.cityId > b.cityId ? 1 : 0;
++}
++
++export function cityTributeTableModel(outlook: CityTributeOutlook, nameOf: (cityId: string) => string, tr: CityTributeTr): CityTributeTableModel {
++    const last = new Map<string, CityTributeRow>(outlook.lastSeason.rows.map((r) => [r.cityId, r] as const));
++    const rows = outlook.actual.rows.map((r): CityTributeTableRow => {
++        const prev = last.get(r.cityId);
++        const g = cityTributeDeltaOf(r.gold, prev?.gold ?? 0);
++        const n = cityTributeDeltaOf(r.grain, prev?.grain ?? 0);
++        return {
++            cityId: r.cityId, name: nameOf(r.cityId),
++            gold: r.gold, goldDiff: g.diff, goldArrow: g.arrow,
++            grain: r.grain, grainDiff: n.diff, grainArrow: n.arrow,
++            soldiers: r.soldiers, besieged: r.besieged,
++            reasons: r.reasons.map((reason) => cityTributeReasonLine(reason, tr)),
++        };
++    }).sort(byIncome);
++    const gold = rows.reduce((s, r) => s + r.gold, 0);
++    const grain = rows.reduce((s, r) => s + r.grain, 0);
++    const goldDiff = gold - outlook.lastSeason.gold;
++    const grainDiff = grain - outlook.lastSeason.grain;
++    const actualIds = new Set(outlook.actual.rows.map((r) => r.cityId));
++    const lostCities = outlook.lastSeason.rows.filter((r) => !actualIds.has(r.cityId)).length;
++    return {
++        rows,
++        total: {
++            cities: outlook.actual.cities, besieged: outlook.actual.besieged,
++            gold, goldDiff, goldArrow: cityTributeDeltaOf(gold, outlook.lastSeason.gold).arrow,
++            grain, grainDiff, grainArrow: cityTributeDeltaOf(grain, outlook.lastSeason.grain).arrow,
++            soldiers: rows.reduce((s, r) => s + r.soldiers, 0),
++        },
++        forecastLine: cityTributeForecastLine(outlook.forecast, tr),
++        lostCities,
++        lostLine: lostCities > 0 ? tr('ui.city_tribute_table.lost', '上季有 {0} 座城本季已失守，不列入本表（上季合計仍含它們）', String(lostCities)) : null,
++    };
++}
++
++/** 差額的一行字：▲ +3 / ▼ -2 / 持平 */
++export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText: string): string {
++    if (arrow === 'flat') return flatText;
++    return arrow === 'up' ? `▲ +${diff}` : `▼ ${diff}`;
++}
++
++/* ───────── 版面（css px，原點在內容區左上）─────────
++ * 直版與橫版用同一套堆疊：欄位標題 → 捲動列表 → 合計 → 下季預估。橫版可見列數較少。
++ * 字級最小 12 css px。這裡只算數字，沒有在真機上看過。 */
++
++export interface CityTributeBox { readonly left: number; readonly top: number; readonly w: number; readonly h: number }
++
++export interface CityTributeTableLayout {
++    readonly portrait: boolean;
++    readonly font: { readonly head: number; readonly name: number; readonly num: number; readonly sub: number };
++    readonly margin: number;
++    readonly columnHead: CityTributeBox;
++    readonly list: CityTributeBox;
++    readonly total: CityTributeBox;
++    readonly footer: CityTributeBox;
++    /** 列內欄位（相對列的左上角）：名、黃金、軍糧、可招兵 */
++    readonly cols: { readonly name: CityTributeBox; readonly gold: CityTributeBox; readonly grain: CityTributeBox; readonly soldiers: CityTributeBox };
++    /** 列內差額行與減免原因行（相對列的左上角） */
++    readonly diffTop: number;
++    readonly reasonBox: CityTributeBox;
++    readonly rowHeight: number;
++    readonly visibleRows: number;
++}
++
++export const CITY_TRIBUTE_TABLE_FONT_MIN = 12;
++const MARGIN = 8;
++const HEAD_H = 30;
++const TOTAL_H = 44;
++const FOOTER_H = 52;
++const GAP = 4;
++const ROW_H = 70;
++
++export function cityTributeTableLayout(width: number, height: number): CityTributeTableLayout {
++    const w = Math.max(0, width);
++    const h = Math.max(0, height);
++    const inner = Math.max(0, w - MARGIN * 2);
++    const nameW = Math.floor(inner * 0.34);
++    const goldW = Math.floor(inner * 0.22);
++    const grainW = Math.floor(inner * 0.22);
++    const soldierW = inner - nameW - goldW - grainW;
++    const totalTop = Math.max(HEAD_H, h - FOOTER_H - TOTAL_H);
++    const listTop = HEAD_H;
++    const listH = Math.max(0, totalTop - GAP - listTop);
++    const box = (left: number, top: number, bw: number, bh: number): CityTributeBox => ({ left, top, w: bw, h: bh });
++    return {
++        portrait: h >= w,
++        font: { head: 12, name: 14, num: 14, sub: 12 },
++        margin: MARGIN,
++        columnHead: box(MARGIN, 0, inner, HEAD_H),
++        list: box(MARGIN, listTop, inner, listH),
++        total: box(MARGIN, totalTop, inner, TOTAL_H),
++        footer: box(MARGIN, h - FOOTER_H, inner, FOOTER_H),
++        cols: {
++            name: box(0, 0, nameW, ROW_H),
++            gold: box(nameW, 0, goldW, ROW_H),
++            grain: box(nameW + goldW, 0, grainW, ROW_H),
++            soldiers: box(nameW + goldW + grainW, 0, soldierW, ROW_H),
++        },
++        diffTop: 24,
++        reasonBox: box(0, 40, inner, ROW_H - 40),
++        rowHeight: ROW_H,
++        visibleRows: Math.floor(listH / ROW_H),
++    };
++}
+diff --git a/assets/scripts/ui/components/SeasonReportComposite.ts b/assets/scripts/ui/components/SeasonReportComposite.ts
+index eda9763e7b..3fa721d772 100644
+--- a/assets/scripts/ui/components/SeasonReportComposite.ts
++++ b/assets/scripts/ui/components/SeasonReportComposite.ts
+@@ -11,7 +11,8 @@ import { bindPopupEscape } from '../core/PopupEscape';
+ import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
+-import { seasonReportReading } from '../reading/SeasonReportReading';
++import { CITY_TRIBUTE_ACTION, seasonReportReading } from '../reading/SeasonReportReading';
++import { openCityTributeTable } from '../city-tribute/CityTributePage';
+ import type { SeasonReportSection } from '../../core/systems/SeasonReportSections';
+ import type { QuarterlyBattleReportRow } from '../../core/systems/RetireReviewCopy';
+ 
+@@ -30,6 +31,8 @@ export interface SeasonReportOpenPayload {
+     sections?: readonly SeasonReportSection[];
+     /** 結緣名單最多列幾位（首年前幾季精簡，PROG-2-10068）；沒給用預設 */
+     bondRowLimit?: number;
++    /** 「各城上繳」那一行的原文；點了開各城收益總表（?cityTribute=1 才有） */
++    cityTributeLine?: string;
+     onRequestClose?: () => void;
+ }
+ 
+@@ -59,7 +62,7 @@ export class SeasonReportComposite extends Component {
+             data: () => seasonReportReading(this._payload, {
+                 back: i18n.tr('ui.kit.back', '返回'), hall: i18n.tr('ui.season_report.hall', '大廳任務'), bond: i18n.tr('ui.season_report.bond', '結緣名單'),
+             }, (name) => session.roster.find((g) => g.name === name)?.id, (key, ...args) => i18n.t(key, ...args)),
+-            onAction: () => this._close(),
++            onAction: (action) => (action === CITY_TRIBUTE_ACTION ? this._openCityTribute() : this._close()),
+         });
+     }
+ 
+@@ -86,6 +89,15 @@ export class SeasonReportComposite extends Component {
+         widget.left = widget.right = widget.top = widget.bottom = 0;
+     }
+ 
++    /** 季報的各城上繳行：開總表（快照沒有就不動作）；總表蓋在季報上面，關掉回到季報 */
++    private _openCityTribute(): void {
++        const snapshot = services().session.cityTributeSnapshot;
++        const host = this.node.parent;
++        if (!snapshot || !host) return;
++        const i18n = services().i18n;
++        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args));
++    }
++
+     private _close(): void {
+         if (this.onRequestClose) {
+             this.onRequestClose();
+diff --git a/assets/scripts/ui/reading/ReadingPage.ts b/assets/scripts/ui/reading/ReadingPage.ts
+index 4acfa9ca56..4e9c787638 100644
+--- a/assets/scripts/ui/reading/ReadingPage.ts
++++ b/assets/scripts/ui/reading/ReadingPage.ts
+@@ -71,8 +71,17 @@ export function mountReadingPage(parent: Node, options: ReadingPageOptions): Rea
+             const x = pad / 2;
+             const blockTop = (fit.nameHeight + fit.textHeight) / 2;
+             if (row.name) text(node, 'Name', row.name, { x, y: blockTop - fit.nameHeight / 2, w: fit.textWidth, h: fit.nameHeight }, READING.name, true, true);
+-            text(node, 'Text', fit.text, { x, y: blockTop - fit.nameHeight - fit.textHeight / 2, w: fit.textWidth, h: fit.textHeight },
+-                row.kind === 'heading' ? READING.name : READING.text, row.kind === 'heading', true);
++            if (row.action) {
++                // 可點的列：整列是一顆次要鈕，點了送出 action（例如季報的各城上繳 → 各城收益總表）
++                const tap = mountUiButton(node, { id: 'reading.row', role: 'secondary', text: { literal: fit.text } }, (event) => {
++                    if (event.type === 'press') options.onAction(row.action!);
++                });
++                tap.node.name = 'RowTap';
++                tap.place(0, 0, w, fit.height);
++            } else {
++                text(node, 'Text', fit.text, { x, y: blockTop - fit.nameHeight - fit.textHeight / 2, w: fit.textWidth, h: fit.textHeight },
++                    row.kind === 'heading' ? READING.name : READING.text, row.kind === 'heading', true);
++            }
+             const next = rows[i + 1];
+             if (next && row.kind !== 'heading' && next.kind !== 'heading') {
+                 const line = uiNode(node, 'Line').addComponent(Graphics);
+diff --git a/assets/scripts/ui/reading/ReadingPageModel.ts b/assets/scripts/ui/reading/ReadingPageModel.ts
+index 375b83d49b..66005e2cc8 100644
+--- a/assets/scripts/ui/reading/ReadingPageModel.ts
++++ b/assets/scripts/ui/reading/ReadingPageModel.ts
+@@ -13,6 +13,8 @@ export interface ReadingRow {
+     readonly head?: string;
+     readonly name?: string;
+     readonly text: string;
++    /** 有值時整列可點，點了送出這個 action（沒有就是純文字） */
++    readonly action?: string;
+ }
+ 
+ export interface ReadingColumn { readonly id: string; readonly label: string; readonly rows: readonly ReadingRow[] }
+diff --git a/assets/scripts/ui/reading/SeasonReportReading.ts b/assets/scripts/ui/reading/SeasonReportReading.ts
+index abdbe7a44b..501f6a0eff 100644
+--- a/assets/scripts/ui/reading/SeasonReportReading.ts
++++ b/assets/scripts/ui/reading/SeasonReportReading.ts
+@@ -12,8 +12,13 @@ export interface SeasonReportReadingInput {
+     readonly rankPreviewLine?: string;
+     readonly sections?: readonly SeasonReportSection[];
+     readonly bondRowLimit?: number;
++    /** 季報「各城上繳」那一行的原文（點了開各城收益總表）；沒有就不可點 */
++    readonly cityTributeLine?: string;
+ }
+ 
++/** 點各城上繳那一行送出的 action（SeasonReportComposite 認這個字串） */
++export const CITY_TRIBUTE_ACTION = 'cityTribute';
++
+ export interface SeasonReportReadingWords { readonly back: string; readonly hall: string; readonly bond: string }
+ 
+ /** idOf：姓名 → 武將 id（拿得到才放頭像） */
+@@ -30,7 +35,7 @@ export function seasonReportReading(
+             const name = section.id === 'voices' && at > 0 && at <= 8 ? line.slice(0, at) : '';
+             rows.push(name
+                 ? { id: `${section.id}${i}`, head: idOf(name), name, text: line.slice(at + 1) }
+-                : { id: `${section.id}${i}`, text: line });
++                : { id: `${section.id}${i}`, text: line, ...(input.cityTributeLine !== undefined && line === input.cityTributeLine ? { action: CITY_TRIBUTE_ACTION } : {}) });
+         });
+     }
+     const hall = input.hallMissionLines ?? [];
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 8b8641dcc9..e65b568a6c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -10534,6 +10534,8 @@ export class LobbyScene extends Component {
+                 reports: quarterlyReports ?? [],
+                 hallMissionLines: hallLines,
+                 sections: seasonReportSections ?? [],
++                // 各城上繳那一行的原文（?cityTribute=1 才有）：季報點它開各城收益總表
++                cityTributeLine: cityTributeReportLines(services().session.cityTributeSnapshot?.line, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))[0],
+                 rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
+                 bondRowLimit: flow.bondRowLimit,
+                 onRequestClose: () => undefined,
+diff --git a/i18n-requests/1228-c-city-tribute-table.json b/i18n-requests/1228-c-city-tribute-table.json
+new file mode 100644
+index 0000000000..f1709dacb2
+--- /dev/null
++++ b/i18n-requests/1228-c-city-tribute-table.json
+@@ -0,0 +1,68 @@
++{
++  "task": "1228-c-city-tribute-table",
++  "requests": [
++    {
++      "key": "ui.city_tribute_table.title",
++      "zhTW": "各城收益總表",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城收益總表：彈窗標題（?cityTribute=1 才出現，季報「各城上繳」那一行點開）"
++    },
++    {
++      "key": "ui.city_tribute_table.col_city",
++      "zhTW": "城",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "各城收益總表：城名欄標題"
++    },
++    {
++      "key": "ui.city_tribute_table.col_gold",
++      "zhTW": "黃金",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "各城收益總表：府庫黃金欄標題"
++    },
++    {
++      "key": "ui.city_tribute_table.col_grain",
++      "zhTW": "軍糧",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "各城收益總表：軍糧欄標題"
++    },
++    {
++      "key": "ui.city_tribute_table.col_soldiers",
++      "zhTW": "可招兵（僅供參考）",
++      "screen": "lobby",
++      "maxWidth": 120,
++      "note": "各城收益總表：可招兵欄標題；數字只供參考，不直接加兵"
++    },
++    {
++      "key": "ui.city_tribute_table.total",
++      "zhTW": "合計",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "各城收益總表：合計列"
++    },
++    {
++      "key": "ui.city_tribute_table.flat",
++      "zhTW": "持平",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "各城收益總表：與上季相同時的差額字"
++    },
++    {
++      "key": "ui.city_tribute_table.empty",
++      "zhTW": "本季沒有城上繳",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城收益總表：沒有任何城時的空狀態"
++    },
++    {
++      "key": "ui.city_tribute_table.lost",
++      "zhTW": "上季有 {0} 座城本季已失守，不列入本表（上季合計仍含它們）",
++      "screen": "lobby",
++      "maxWidth": 360,
++      "note": "各城收益總表：上季有、本季已失守的城數說明"
++    }
++  ]
++}
+diff --git a/tests/CityTributeTable.test.ts b/tests/CityTributeTable.test.ts
+new file mode 100644
+index 0000000000..08811bb892
+--- /dev/null
++++ b/tests/CityTributeTable.test.ts
+@@ -0,0 +1,131 @@
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { cityTributeCatalog, cityTributeCityOf, cityTributeReportLines, type CityTributeOutlook, type CityTributeSeason } from '../assets/scripts/core/systems/CityTribute';
++import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, CITY_TRIBUTE_TABLE_FONT_MIN } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import { seasonReportReading, CITY_TRIBUTE_ACTION } from '../assets/scripts/ui/reading/SeasonReportReading';
++import payroll from '../assets/resources/data/season-payroll.provisional.json';
++import { assert, TestSuite } from './TestRunner';
++
++const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
++const config = payroll as unknown as SeasonPayrollConfig;
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    setWorldTableOnForTest(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
++}
++
++/** 給玩家 n 座城（直接寫城表；只為了測總表） */
++async function sessionWithCities(n: number): Promise<GameSession> {
++    const session = new GameSession();
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    await session.advanceSeason();
++    const save = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown } })._worldSave;
++    const ids = Object.keys(save.worldCities);
++    ids.forEach((id, i) => { save.worldCities[id].ownerId = i < n ? 'player' : 'wei'; });
++    save.worldWars = [];
++    return session;
++}
++
++const season = (over: Partial<CityTributeSeason>): CityTributeSeason => ({ season: 1, seasonOfYear: 1, rows: [], cities: 0, besieged: 0, gold: 0, grain: 0, soldiers: 0, ...over });
++const row = (cityId: string, gold: number, grain: number, soldiers: number, reasons: CityTributeSeason['rows'][number]['reasons'] = []) => ({ cityId, gold, grain, soldiers, besieged: false, reasons });
++
++function syntheticOutlook(): CityTributeOutlook {
++    const actual = season({
++        rows: [row('b', 10, 5, 2), row('a', 30, 1, 1, ['farFromSeat']), row('c', 10, 9, 0), { cityId: 'd', gold: 0, grain: 0, soldiers: 0, besieged: true, reasons: ['besieged'] }],
++        cities: 3, besieged: 1, gold: 50, grain: 15, soldiers: 3,
++    });
++    const last = season({ season: 0, seasonOfYear: 4, rows: [row('a', 20, 1, 1), row('b', 10, 5, 2), row('z', 4, 2, 0)], cities: 3, gold: 34, grain: 8, soldiers: 3 });
++    return { actual, lastSeason: last, forecast: season({ season: 2, seasonOfYear: 2, gold: 12, grain: 7 }) };
++}
++
++const names = (id: string) => `城${id}`;
++
++export function createCityTributeTableSuite(): TestSuite {
++    const suite = new TestSuite('各城收益總表');
++
++    suite.test('版面：直版 390×844 與橫版 844×390 都排得下，字級不小於 12', () => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const L = cityTributeTableLayout(w, h);
++            const boxes = [L.columnHead, L.list, L.total, L.footer];
++            for (const b of boxes) {
++                assert.isTrue(b.left >= 0 && b.top >= 0 && b.left + b.w <= w && b.top + b.h <= h, `${w}x${h} 出界`);
++            }
++            assert.isTrue(L.columnHead.top + L.columnHead.h <= L.list.top, `${w}x${h} 標題壓到列表`);
++            assert.isTrue(L.list.top + L.list.h <= L.total.top, `${w}x${h} 列表壓到合計`);
++            assert.isTrue(L.total.top + L.total.h <= L.footer.top, `${w}x${h} 合計壓到預估`);
++            const cols = [L.cols.name, L.cols.gold, L.cols.grain, L.cols.soldiers];
++            assert.equals(L.list.w, cols.reduce((s, c) => s + c.w, 0));
++            assert.isTrue(L.visibleRows >= 3, `${w}x${h} 可見列太少`);
++            for (const f of Object.values(L.font)) assert.isTrue(f >= CITY_TRIBUTE_TABLE_FONT_MIN, `${w}x${h} 字太小`);
++        }
++    });
++
++    suite.test('版面：列多時可捲動（列表高度固定，列數不影響版面）', () => {
++        const a = cityTributeTableLayout(390, 844);
++        assert.equals(a.list.h, cityTributeTableLayout(390, 844).list.h);
++        assert.isTrue(cityTributeTableLayout(844, 390).visibleRows < a.visibleRows);
++    });
++
++    suite.test('模型：依黃金排序，合計 = 各列加總，差額與箭頭', () => {
++        const m = cityTributeTableModel(syntheticOutlook(), names, tr);
++        assert.equals('a,c,b,d', m.rows.map((r) => r.cityId).join());
++        assert.equals(50, m.total.gold);
++        assert.equals(15, m.total.grain);
++        assert.equals(3, m.total.soldiers);
++        assert.equals(m.rows.reduce((s, r) => s + r.gold, 0), m.total.gold);
++        assert.equals(16, m.total.goldDiff);
++        assert.equals('up', m.total.goldArrow);
++        const a = m.rows[0];
++        assert.equals(10, a.goldDiff);
++        assert.equals('up', a.goldArrow);
++        assert.equals('▼ -4', cityTributeDiffText('down', -4, '持平'));
++        assert.equals('持平', cityTributeDiffText('flat', 0, '持平'));
++        assert.equals(1, m.lostCities);
++        assert.isTrue(m.lostLine !== null && m.lostLine.includes('1 座城'));
++        assert.isTrue(m.rows[3].besieged);
++        assert.isTrue(m.rows[0].reasons.length === 1 && m.rows[0].reasons[0].includes('離治所遠'));
++        assert.isTrue(m.forecastLine.includes('若無天災'));
++    });
++
++    suite.test('入帳快照：總表與季末實收一致（開著）；沒開沒有快照', () => withFlag(true, async () => {
++        const session = await sessionWithCities(10);
++        const report = (await session.settleSeasonPayroll(config))!;
++        const snap = session.cityTributeSnapshot!;
++        assert.isTrue(snap !== null);
++        assert.equals(`${report.cityTribute!.gold}|${snap.outlook.actual.grain}`, `${snap.line.gold}|${snap.line.food + (snap.line.grainOverflow ?? 0)}`);
++        const m = cityTributeTableModel(snap.outlook, names, tr);
++        assert.equals(report.cityTribute!.gold, m.total.gold);
++        assert.equals(snap.outlook.actual.grain, m.total.grain);
++        assert.equals(m.rows.length, report.cityTribute!.cities);
++        const catalog = cityTributeCatalog(session.playerHallMapSeat);
++        const worldCities = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string }> } })._worldSave.worldCities;
++        const mine = Object.keys(worldCities).filter((id) => worldCities[id].ownerId === 'player').map((id) => cityTributeCityOf(id, catalog));
++        assert.equals(mine.length, m.rows.length);
++        const line = cityTributeReportLines(snap.line, tr)[0];
++        assert.equals(line, cityTributeReportLines(report.cityTribute, tr)[0]);
++        const reading = seasonReportReading({ seasonLabel: 'x', reports: [], sections: [{ id: 'actions', title: '本季行動', lines: [line] }], cityTributeLine: line }, { back: '返回', hall: '', bond: '' }, () => undefined);
++        const tapped = reading.columns[0].rows.find((r) => r.text === line);
++        assert.equals(CITY_TRIBUTE_ACTION, tapped?.action ?? '');
++        assert.equals(null, await session.settleSeasonPayroll(config));
++        assert.isTrue(session.cityTributeSnapshot === snap);
++    }));
++
++    suite.test('沒開：沒有快照，季報那一行不可點', () => withFlag(false, async () => {
++        const session = await sessionWithCities(10);
++        await session.settleSeasonPayroll(config);
++        assert.equals(null, session.cityTributeSnapshot);
++        const reading = seasonReportReading({ seasonLabel: 'x', reports: [], sections: [{ id: 'actions', title: '本季行動', lines: ['各城上繳'] }] }, { back: '返回', hall: '', bond: '' }, () => undefined);
++        assert.equals('', reading.columns[0].rows.map((r) => r.action ?? '').join(''));
++    }));
++
++    return suite;
++}
