@@ -290,7 +290,6 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     suite.test('沒有習慣或沒有提起時，信裡沒有習慣段', () => {
         const r = composeWith('huang_yueying', 9, ['work'], {
             attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
-            habit: null,
         }, 3);
         assert.isTrue(r.segIds.every((id) => id.indexOf('att.habit.') !== 0), '無習慣段');
         assert.equals(null, r.habitKind, 'habitKind 為 null');
