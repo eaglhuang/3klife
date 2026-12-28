@@ -4,7 +4,8 @@
   "limits": {
     "maxYearlyNetSilver": 300,
     "maxFriendshipPerEvent": 8,
-    "maxParentChildPerEvent": 3
+    "maxParentChildPerEvent": 3,
+    "maxEventsPerSeason": 2
   },
   "yearlyMaxSilverCheck": {
     "5": 240,
@@ -64,7 +65,8 @@
       ],
       "memoryNote": "馬市老闆從此見你就多抓一把嫩草給你的坐騎。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y5-SP-02",
@@ -102,7 +104,8 @@
       ],
       "memoryNote": "茶館櫃檯上貼著你題的那句品茶評語。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-SP-03",
@@ -140,7 +143,8 @@
       ],
       "memoryNote": "算盤珠子從此被撥得油亮，擺在書桌最順手處。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-SU-01",
@@ -190,7 +194,8 @@
       ],
       "memoryNote": "涼棚竹架上刻著本坊幾家贊助人的姓氏。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y5-SU-02",
@@ -228,7 +233,8 @@
       ],
       "memoryNote": "下季再見時他會笑著說那幾頁筆記幫了大忙。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-SU-03",
@@ -266,7 +272,8 @@
       ],
       "memoryNote": "水碗裡那條小指南魚一直擺在窗台邊。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-AU-01",
@@ -316,7 +323,8 @@
       ],
       "memoryNote": "城東老兵冬天回送一雙手編草鞋。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y5-AU-02",
@@ -354,7 +362,8 @@
       ],
       "memoryNote": "茶館小二記住你們那盤棋，秋天常拿來考客人。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-AU-03",
@@ -392,7 +401,8 @@
       ],
       "memoryNote": "門框上又多刻了一道比去年高半寸的身高記號。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-WI-01",
@@ -443,7 +453,8 @@
       ],
       "memoryNote": "陽光透過新糊的窗紙照進屋裡，整個冬天都特別亮堂。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y5-WI-02",
@@ -481,7 +492,8 @@
       ],
       "memoryNote": "鐵匠鋪學徒說那天爐火旺得差點把房頂雪都融了。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y5-WI-03",
@@ -519,7 +531,8 @@
       ],
       "memoryNote": "炭窯老伯往後每年冬天都先留兩筐好炭給你。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-SP-01",
@@ -568,7 +581,8 @@
       ],
       "memoryNote": "回家時衣袖沾著淡淡杏花香，夾在書頁裡當書籤。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y6-SP-02",
@@ -606,7 +620,8 @@
       ],
       "memoryNote": "他臨走把標過記號的舊驛路圖送給你留念。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-SP-03",
@@ -644,7 +659,8 @@
       ],
       "memoryNote": "布莊掌櫃稱讚你眼光準，之後買布常給小優惠。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-SU-01",
@@ -694,7 +710,8 @@
       ],
       "memoryNote": "客廳鋪上那張清涼竹蓆，整個盛夏午睡特別香。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y6-SU-02",
@@ -732,7 +749,8 @@
       ],
       "memoryNote": "他練完後把槍桿擦得雪亮，約定秋天再切磋。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-SU-03",
@@ -770,7 +788,8 @@
       ],
       "memoryNote": "夏夜院角草叢裡常閃著幾點螢火。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-AU-01",
@@ -820,7 +839,8 @@
       ],
       "memoryNote": "荀彧留下一句端莊批語，被你壓在書桌鎮紙下。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y6-AU-02",
@@ -858,7 +878,8 @@
       ],
       "memoryNote": "雨停後里正在堤邊石碑記下熱心坊鄰的名字。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-AU-03",
@@ -896,7 +917,8 @@
       ],
       "memoryNote": "桂花糕雖有點歪，卻是家裡最香的一頓點心。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-WI-01",
@@ -945,7 +967,8 @@
       ],
       "memoryNote": "那把沾過麵粉的小擀麵杖從此專歸孩子使用。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y6-WI-02",
@@ -983,7 +1006,8 @@
       ],
       "memoryNote": "他還書時在扉頁夾了一片乾燥的楓葉書籤。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y6-WI-03",
@@ -1021,7 +1045,8 @@
       ],
       "memoryNote": "掌櫃開春送來一罐自家壓榨的新菜籽油。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-SP-01",
@@ -1071,7 +1096,8 @@
       ],
       "memoryNote": "院角那塊大青石鎖從此成了練力氣的固定道具。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y7-SP-02",
@@ -1109,7 +1135,8 @@
       ],
       "memoryNote": "藥農夏天進城時多送你一把驅蚊艾草。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-SP-03",
@@ -1147,7 +1174,8 @@
       ],
       "memoryNote": "這棵小桃樹在第 9～10 年開出第一茬粉花。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-SU-01",
@@ -1197,7 +1225,8 @@
       ],
       "memoryNote": "孩子在山路撿回一塊光滑鵝卵石擺在書案上。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y7-SU-02",
@@ -1235,7 +1264,8 @@
       ],
       "memoryNote": "涼亭石桌上留著他隨手畫的幾筆山水草圖。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-SU-03",
@@ -1271,7 +1301,8 @@
       ],
       "memoryNote": "院裡竹竿上曬了一排銀亮小魚乾，香飄半條巷。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-AU-01",
@@ -1321,7 +1352,8 @@
       ],
       "memoryNote": "書院門房從此認得你，往後經過都會笑著點頭。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y7-AU-02",
@@ -1359,7 +1391,8 @@
       ],
       "memoryNote": "他誇你幹活俐落，臨走送你一截結實麻繩。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-AU-03",
@@ -1396,7 +1429,8 @@
       ],
       "memoryNote": "舊木劍被擦拭乾淨，端端正正掛上木架。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-WI-01",
@@ -1446,7 +1480,8 @@
       ],
       "memoryNote": "臘八粥的甜香味成了往後每年冬天的固定記憶。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y7-WI-02",
@@ -1484,7 +1519,8 @@
       ],
       "memoryNote": "他臨走只留一句「凡事留三分餘地」，讓人回味許久。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y7-WI-03",
@@ -1522,7 +1558,8 @@
       ],
       "memoryNote": "桌角留著一張寫滿小目標的紙條，一路收著到入學前。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-SP-01",
@@ -1572,7 +1609,8 @@
       ],
       "memoryNote": "演練場邊留著他用樹枝畫的半幅八卦陣圖。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y8-SP-02",
@@ -1609,7 +1647,8 @@
       ],
       "memoryNote": "茶商隔年春天還記得你的字跡，寄來新茶樣品。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-SP-03",
@@ -1647,7 +1686,8 @@
       ],
       "memoryNote": "剪下的嫩桃枝插在屋裡瓷瓶中，開了半個月。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-SU-01",
@@ -1697,7 +1737,8 @@
       ],
       "memoryNote": "修好的城磚邊刻著這年夏天的年份記號。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y8-SU-02",
@@ -1735,7 +1776,8 @@
       ],
       "memoryNote": "他笑說跟你聊天比聽說書還舒心。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-SU-03",
@@ -1773,7 +1815,8 @@
       ],
       "memoryNote": "書桌邊那盞新燈籠一直陪到入學前。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-AU-01",
@@ -1823,7 +1866,8 @@
       ],
       "memoryNote": "守城衛兵往後見你進出城門都會特別敬禮。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y8-AU-02",
@@ -1861,7 +1905,8 @@
       ],
       "memoryNote": "冬天穿上的新棉袍特別暖和輕便。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-AU-03",
@@ -1899,7 +1944,8 @@
       ],
       "memoryNote": "紅頭巾被仔細收進木匣，準備日後帶進學府。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-WI-01",
@@ -1949,7 +1995,8 @@
       ],
       "memoryNote": "書箱角貼著你親手寫的姓名小籤。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y8-WI-02",
@@ -1987,7 +2034,8 @@
       ],
       "memoryNote": "他話不多，但隔季託人送來一根結實新馬鞭。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y8-WI-03",
@@ -2025,7 +2073,8 @@
       ],
       "memoryNote": "後院柴堆整齊靠牆，整個寒冬不愁取暖。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-SP-01",
@@ -2074,7 +2123,8 @@
       ],
       "memoryNote": "學府前院那棵開滿花的梅樹，成了往後每次來探望的地標。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y9-SP-02",
@@ -2112,7 +2162,8 @@
       ],
       "memoryNote": "書鋪老闆笑道「每年開學都靠你救場」。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-SP-03",
@@ -2149,7 +2200,8 @@
       ],
       "memoryNote": "他開出的三本書單被你夾在書架第一格。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-SU-01",
@@ -2199,7 +2251,8 @@
       ],
       "memoryNote": "桌上多了一把編工精細的小竹扇。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y9-SU-02",
@@ -2236,7 +2289,8 @@
       ],
       "memoryNote": "船工們夏天見你經過河岸都會遠遠揮手。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-SU-03",
@@ -2274,7 +2328,8 @@
       ],
       "memoryNote": "那封第一號家書被妥善收在書案抽屜裡。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-AU-01",
@@ -2324,7 +2379,8 @@
       ],
       "memoryNote": "他讚許本城帳目清楚，臨走拱手致謝。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y9-AU-02",
@@ -2361,7 +2417,8 @@
       ],
       "memoryNote": "滿屋子淡淡的菊花與草藥清香。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-AU-03",
@@ -2399,7 +2456,8 @@
       ],
       "memoryNote": "雖然湯頭淡了一點，卻是你今年吃過最暖的一碗麵。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-WI-01",
@@ -2449,7 +2507,8 @@
       ],
       "memoryNote": "炭火旁留著幾張畫滿山川箭頭的草紙。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y9-WI-02",
@@ -2487,7 +2546,8 @@
       ],
       "memoryNote": "老店掌櫃們見你像見自家親戚一樣熟稔。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y9-WI-03",
@@ -2523,7 +2583,8 @@
       ],
       "memoryNote": "那串溫熱的銅鑰匙在燈火下泛著光。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-SP-01",
@@ -2572,7 +2633,8 @@
       ],
       "memoryNote": "當年院裡那棵小桃樹，今年春天正好第一次盛開。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y10-SP-02",
@@ -2610,7 +2672,8 @@
       ],
       "memoryNote": "新兵隊列走過大街時整齊有力。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-SP-03",
@@ -2647,7 +2710,8 @@
       ],
       "memoryNote": "庭院柱腳當年那道淺槍印，如今摸起來都圓潤了。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-SU-01",
@@ -2697,7 +2761,8 @@
       ],
       "memoryNote": "滿場喝采聲在夏日晴空下迴盪許久。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y10-SU-02",
@@ -2734,7 +2799,8 @@
       ],
       "memoryNote": "老將撫鬚一笑，說這座城這些年真沒白經營。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-SU-03",
@@ -2772,7 +2838,8 @@
       ],
       "memoryNote": "他把巡防路上畫的一張小地形圖遞給你收藏。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-AU-01",
@@ -2821,7 +2888,8 @@
       ],
       "memoryNote": "老店掌櫃們一路出來打招呼，滿街都是熟面孔。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y10-AU-02",
@@ -2859,7 +2927,8 @@
       ],
       "memoryNote": "倉門貼上滿滿的大紅封條，今年特別踏實。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-AU-03",
@@ -2895,7 +2964,8 @@
       ],
       "memoryNote": "那張貼在門後的舊字帖邊角已微微捲起，卻依然清晰。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-WI-01",
@@ -2945,7 +3015,8 @@
       ],
       "memoryNote": "整條大街燈火通明，每一家店門前都掛著暖紅燈籠。",
       "durationNote": "3 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y10-WI-02",
@@ -2982,7 +3053,8 @@
       ],
       "memoryNote": "一句「明年也請多指教」，替十年生活圈畫下溫暖句點。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y10-WI-03",
@@ -3019,7 +3091,9 @@
       ],
       "memoryNote": "木匣合上時，十年四季的每個小畫面都在心裡閃過一遍。",
       "durationNote": "1 分鐘",
-      "firstVersionArt": "existing_event_dialog_and_scene"
+      "firstVersionArt": "existing_event_dialog_and_scene",
+      "seasonSlot": "minor_pool_pick_1"
     }
-  ]
+  ],
+  "seasonDrawPolicy": "1 major + pick 1 of 2 minor (max 2 concurrent events per season)"
 }

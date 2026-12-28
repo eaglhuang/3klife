@@ -4,7 +4,8 @@
   "limits": {
     "maxYearlyNetSilver": 300,
     "maxFriendshipPerEvent": 8,
-    "maxParentChildPerEvent": 3
+    "maxParentChildPerEvent": 3,
+    "maxEventsPerSeason": 2
   },
   "yearlyMaxSilverCheck": {
     "3": 290,
@@ -64,7 +65,8 @@
       "memoryFlag": "flag_y3_sp_chess_board",
       "memoryNote": "茶館掌櫃把殘局記在牆邊木板上，夏天逛茶館時觸發一句回訪提示。",
       "existingArt": "現有大街／茶館底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "棋局特寫圖（第一版不畫，用現有事件框替代）。"
+      "missingArtFirstVersion": "棋局特寫圖（第一版不畫，用現有事件框替代）。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y3-SP-02",
@@ -106,7 +108,8 @@
       "memoryFlag": null,
       "memoryNote": "若選 B，`Y3-SP-03` 旁白會直接點出「正是剛做的那把楠木劍」。",
       "existingArt": "現有大街春季底圖、現有事件框、工匠頭像。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-SP-03",
@@ -148,7 +151,8 @@
       "memoryFlag": null,
       "memoryNote": "**跨季回訪**——夏初街坊串門時若 `flag_y3_sp_pot_mended = true`，會指著補好的花盆誇手巧。",
       "existingArt": "現有庭院春季底圖、現有事件框、孩子／街坊頭像。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-SU-01",
@@ -203,7 +207,8 @@
       "memoryFlag": "flag_y3_su_dragonboat_flag",
       "memoryNote": "賽後巷口掛起一面本坊小彩旗，整個夏天大街閒聊皆可能提及。",
       "existingArt": "現有大街夏季底圖、現有事件框、既有街坊頭像。",
-      "missingArtFirstVersion": "龍舟賽插圖（第一版不畫，用現有事件框替代）。"
+      "missingArtFirstVersion": "龍舟賽插圖（第一版不畫，用現有事件框替代）。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y3-SU-02",
@@ -245,7 +250,8 @@
       "memoryFlag": "flag_y3_su_red_cloth",
       "memoryNote": "染坊老闆秋天會回送一小塊試染紅布當桌巾。",
       "existingArt": "現有大街夏季底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-SU-03",
@@ -287,7 +293,8 @@
       "memoryFlag": "flag_y3_su_storyteller",
       "memoryNote": "說書人記住你們，秋天開新書時會先主動打招呼。",
       "existingArt": "現有府邸／茶館底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-AU-01",
@@ -341,7 +348,8 @@
       "memoryFlag": "flag_y3_au_farm_books",
       "memoryNote": "若選 B，冬天路過大街時鄉塾學童會整齊向你行禮。",
       "existingArt": "現有大街／書鋪底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y3-AU-02",
@@ -383,7 +391,8 @@
       "memoryFlag": null,
       "memoryNote": "餅鋪老闆臨走多塞兩個烤焦卻最香的邊角餅給你。",
       "existingArt": "現有大街秋季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-AU-03",
@@ -425,7 +434,8 @@
       "memoryFlag": "flag_y3_au_sparrow",
       "memoryNote": "隔年開春那隻麻雀常飛回院裡啄米粒（第 4 年春閒聊回訪）。",
       "existingArt": "現有庭院秋季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-WI-01",
@@ -481,7 +491,8 @@
       "memoryFlag": "flag_y3_wi_small_tongs",
       "memoryNote": "炭盆邊從此多放了一把小火鉗，冬天每天都用得到。",
       "existingArt": "現有府邸冬季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y3-WI-02",
@@ -524,7 +535,8 @@
       "memoryFlag": "flag_y3_wi_zhangliao_road",
       "memoryNote": "隔季他託商隊捎回一小包北方乾果道謝。",
       "existingArt": "現有大街冬季底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y3-WI-03",
@@ -566,7 +578,8 @@
       "memoryFlag": "flag_y3_wi_farm_tools",
       "memoryNote": "選 A 者來年開春，佃農會把第一擔新菜先送到你家廚房。",
       "existingArt": "現有大街／鐵匠鋪底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-SP-01",
@@ -622,7 +635,8 @@
       "memoryFlag": "flag_y4_sp_little_boss",
       "memoryNote": "三家掌櫃往後在大街閒聊見到孩子都會喊一聲「小東家」。",
       "existingArt": "現有大街春季底圖、現有事件框、孩子／掌櫃頭像。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y4-SP-02",
@@ -664,7 +678,8 @@
       "memoryFlag": "flag_y4_sp_tailor_favor",
       "memoryNote": "若選 B，之後府邸閒聊會提起繡娘替家裡免費補過舊簾子。",
       "existingArt": "現有大街春季底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-SP-03",
@@ -706,7 +721,8 @@
       "memoryFlag": "flag_y4_sp_canal_repaired",
       "memoryNote": "夏天漲水時大街旁白會提起這段新渠穩穩保住了城外稻田。",
       "existingArt": "現有大街春季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-SU-01",
@@ -761,7 +777,8 @@
       "memoryFlag": "flag_y4_su_arrow_post",
       "memoryNote": "校場木樁留著一記深箭孔，秋天路過還能看見。",
       "existingArt": "現有校場／軍營底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "騎射比試插圖（第一版不畫，用現有事件框替代）。"
+      "missingArtFirstVersion": "騎射比試插圖（第一版不畫，用現有事件框替代）。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y4-SU-02",
@@ -803,7 +820,8 @@
       "memoryFlag": null,
       "memoryNote": "攤主雨停後送你兩根曬得最香的乾筍。",
       "existingArt": "現有大街夏季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-SU-03",
@@ -846,7 +864,8 @@
       "memoryFlag": "flag_y4_su_bamboo_chair",
       "memoryNote": "屋簷下從此多放了一把小竹椅，往後夏天常一起坐。",
       "existingArt": "現有府邸底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-AU-01",
@@ -901,7 +920,8 @@
       "memoryFlag": "flag_y4_au_price_book",
       "memoryNote": "老掌櫃留下一本各地物價小冊子給你當參考。",
       "existingArt": "現有大街秋季底圖、現有事件框。",
-      "missingArtFirstVersion": "交流市特寫圖（第一版不畫，用現有事件框替代）。"
+      "missingArtFirstVersion": "交流市特寫圖（第一版不畫，用現有事件框替代）。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y4-AU-02",
@@ -943,7 +963,8 @@
       "memoryFlag": null,
       "memoryNote": "糧行掌櫃見你照這套方法算帳，之後進糧行會誇你內行。",
       "existingArt": "現有大街秋季底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-AU-03",
@@ -985,7 +1006,8 @@
       "memoryFlag": "flag_y4_au_calligraphy_door",
       "memoryNote": "那張工整字帖被貼在書房門後，冬天還能看到。",
       "existingArt": "現有書鋪／府邸底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-WI-01",
@@ -1041,7 +1063,8 @@
       "memoryFlag": null,
       "memoryNote": "客棧老闆記住那桌熱茶配羊肉，隔年冬天還當招牌賣。",
       "existingArt": "現有大街／客棧底圖、現有事件框、武將立繪。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "major_fixed"
     },
     {
       "id": "Y4-WI-02",
@@ -1083,7 +1106,8 @@
       "memoryFlag": null,
       "memoryNote": "老秀才多寫一張小「福」字塞給你貼在米缸上。",
       "existingArt": "現有大街冬季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     },
     {
       "id": "Y4-WI-03",
@@ -1125,7 +1149,9 @@
       "memoryFlag": "flag_y4_wi_hand_warmer",
       "memoryNote": "來年早春出門時，事件旁白偶爾會提起這雙暖手套。",
       "existingArt": "現有府邸冬季底圖、現有事件框。",
-      "missingArtFirstVersion": "無。"
+      "missingArtFirstVersion": "無。",
+      "seasonSlot": "minor_pool_pick_1"
     }
-  ]
+  ],
+  "seasonDrawPolicy": "1 major + pick 1 of 2 minor (max 2 concurrent events per season)"
 }
