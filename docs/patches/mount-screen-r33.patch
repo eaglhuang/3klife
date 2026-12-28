@@ -1,0 +1,609 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f6e283a183..f9d8f91475 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -33,7 +33,7 @@ import { isUnified, unificationSummary, type UnificationSummary } from '../syste
+ import type { WorldState } from '../../shared/lords/WorldState';
+ import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+ import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+-import { mountOn, mountPersonId } from '../systems/mount/MountData';
++import { mountDefOf, mountOn, mountPersonId } from '../systems/mount/MountData';
+ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+@@ -8394,10 +8394,26 @@ export class GameSession implements AcademyRecordPort {
+         const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
+         this._mountUnknown = loaded?.rest ?? [];
+         this._mountOwnRiders = new Set();
+-        setMountState(loaded?.state ?? null);
++        setMountState(loaded ? this._stableDepartedRiders(loaded.state) : null);
+         this._syncMounts();
+     }
+ 
++    /**
++     * 開關關著期間離隊的人：存檔裡的騎乘者在名冊裡找不到可用的人，馬回馬廄。
++     * 仍是開局持有人的不動（分不出是敵將還是走掉的自家人）。名冊沒讀到時整個不動。
++     */
++    private _stableDepartedRiders(state: MountState): MountState {
++        if (this._roster.getAll().length === 0) return state;
++        const gone = new Set<string>();
++        for (const row of state.list) {
++            const who = mountPersonId(row.h);
++            const opening = mountDefOf(row.k)?.openingHolder;
++            if (who === STABLE_HOLDER || (opening && mountPersonId(opening) === who)) continue;
++            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g))) gone.add(who);
++        }
++        return stableMountsOf(state, gone);
++    }
++
+     /** ?mount=1：目前的馬廄；開關關著回 null */
+     public get mountState(): MountState | null {
+         this._syncMounts();
+diff --git a/assets/scripts/core/systems/mount/MountSlotView.ts b/assets/scripts/core/systems/mount/MountSlotView.ts
+new file mode 100644
+index 0000000000..74d4f95c52
+--- /dev/null
++++ b/assets/scripts/core/systems/mount/MountSlotView.ts
+@@ -0,0 +1,63 @@
++/**
++ * MountSlotView — 武將詳情「裝備」分頁坐騎欄要顯示什麼（純邏輯，不依賴 cc）。
++ *
++ * Unity 對照：給坐騎欄 UI 用的唯讀 ViewModel。
++ */
++import type { GeneralConfig } from '../../models/GeneralUnit';
++import { isGeneralDead } from '../GeneralAging';
++import { isCaptive } from '../GeneralCaptivity';
++import { mountDefOf, mountPersonId, type MountDef } from './MountData';
++import { STABLE_HOLDER, type MountRow, type MountState } from './MountStable';
++
++export interface MountSlotSession {
++    readonly mountState: MountState | null;
++    readonly roster: readonly GeneralConfig[];
++}
++
++export interface MountChoice {
++    rowId: string;
++    def: MountDef;
++    /** 正騎著這匹的自家人；在馬廄為 null */
++    riderName: string | null;
++}
++
++export interface MountSlot {
++    /** 配馬時用的人物 id（和戰場查詢同一個：templateId 優先） */
++    personId: string;
++    /** 自家可用的武將才能配／換／回廄 */
++    own: boolean;
++    /** 現在騎的那匹；holder 是存檔裡記的持有人 id */
++    current: { def: MountDef; holder: string } | null;
++    /** 可選的馬：馬廄的排前面，再來是其他自家人身上的 */
++    choices: MountChoice[];
++}
++
++/** 開關關著回 null */
++export function buildMountSlot(session: MountSlotSession, detail: { id: string; templateId?: string | null }): MountSlot | null {
++    const state = session.mountState;
++    if (!state) return null;
++    const usable = session.roster.filter((g) => !isGeneralDead(g) && !isCaptive(g));
++    const personId = detail.templateId || detail.id;
++    const who = mountPersonId(personId);
++    const nameOf = (holder: string): string | null => {
++        const key = mountPersonId(holder);
++        return usable.find((g) => mountPersonId(g.templateId || g.id) === key || mountPersonId(g.id) === key)?.name ?? null;
++    };
++    const own = usable.some((g) => g.id === detail.id);
++    const mine = (row: MountRow): boolean => mountPersonId(row.h) === who;
++    const row = state.list.find(mine);
++    const def = row ? mountDefOf(row.k) : undefined;
++    const choices: MountChoice[] = [];
++    if (own) {
++        for (const other of state.list) {
++            const otherDef = mountDefOf(other.k);
++            if (!otherDef || mine(other)) continue;
++            const stabled = other.h === STABLE_HOLDER;
++            const riderName = stabled ? null : nameOf(other.h);
++            // 敵將、他府的馬不能動
++            if (stabled || riderName !== null) choices.push({ rowId: other.id, def: otherDef, riderName });
++        }
++        choices.sort((a, b) => Number(a.riderName !== null) - Number(b.riderName !== null));
++    }
++    return { personId, own, current: row && def ? { def, holder: row.h } : null, choices };
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index e493290e40..7e056d9857 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -39,6 +39,8 @@ import { SKIN, type SkinImage } from './GeneralDetailSkin';
+ import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
+ import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+ import { TallySlotPanel } from './TallySlotPanel';
++import { MOUNT_SLOT_CSS, MountSlotPanel } from './MountSlotPanel';
++import { mountOn } from '../../core/systems/mount/MountData';
+ import { meritBadgeTexts, MeritBadgeTag } from './MeritBadgeTag';
+ import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
+ import { uiPx } from '../kit/UiKitNodes';
+@@ -204,6 +206,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+     /** 裝備頁的虎符區塊（直拿在最上面、橫拿在左欄） */
+     private _tallyHost: Node | null = null;
+     private _tallyPanel: TallySlotPanel | null = null;
++    private _mountHost: Node | null = null;
++    private _mountPanel: MountSlotPanel | null = null;
+     private _context: (() => GeneralDetailContext | null) | null = null;
+     private _handlers: GeneralDetailHandlers | null = null;
+     private _page: GeneralDetailPage = 'stats';
+@@ -335,6 +339,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._watchFocus(false);
+         this.detachEmbed();
+         this._hideTallySlot();
++        this._hideMountSlot();
+         this._popup = null;
+         // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
+         this._panelShown = true;
+@@ -403,6 +408,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
+         // 換人或換頁：挑到一半的清單收掉
+         this._tallyPanel?.closeOverlays();
++        this._mountPanel?.closeOverlays();
+         this.refresh();
+         if (prev !== page) this._handlers?.onPageChange(page, prev);
+     }
+@@ -443,6 +449,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         for (const icon of this._icons) icon.sprite.node.active = false;
+         this._embedScroll.active = this._page === 'gear';
+         if (this._tallyHost) this._tallyHost.active = false;
++        if (this._mountHost && this._page !== 'gear') this._hideMountSlot();
+         this._art(this._sky, 'bg', { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
+         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
+         this._images.forEach((sprite) => { sprite.node.active = false; });
+@@ -1626,13 +1633,41 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+             : { ...area, x: area.x + taken + gap, w: area.w - taken - gap };
+     }
+ 
++    /** 坐騎欄（?mount=1）占裝備區最上面一條；關著時不建節點、範圍原樣 */
++    private _placeMountSlot(area: PickerRect): PickerRect {
++        const general = this._context?.()?.general;
++        if (!general || !mountOn()) return area;
++        const host = this._mountHost ??= this._child('MountHost', this.node);
++        const gap = 8;
++        const { scale, w, h } = this._layout;
++        const taken = Math.min(area.h, Math.ceil(uiPx(MOUNT_SLOT_CSS) / scale));
++        host.active = true;
++        host.getComponent(UITransform)!.setContentSize(area.w * scale, taken * scale);
++        host.setPosition((area.x + area.w / 2 - w / 2) * scale, (h / 2 - area.y - taken / 2) * scale, 0);
++        this._mountPanel ??= new MountSlotPanel(host, {
++            detail: () => this._context?.()?.general ?? null,
++            overlay: this.node,
++            onChanged: () => { this.refresh(); },
++        });
++        if (!this._mountPanel.render(host)) {
++            host.active = false;
++            return area;
++        }
++        return { ...area, y: area.y + taken + gap, h: area.h - taken - gap };
++    }
++
++    private _hideMountSlot(): void {
++        this._mountPanel?.release();
++        if (this._mountHost) this._mountHost.active = false;
++    }
++
+     private _hideTallySlot(): void {
+         this._tallyPanel?.closeOverlays();
+         if (this._tallyHost) this._tallyHost.active = false;
+     }
+ 
+     private _fitEmbed(L: GeneralDetailLayout): void {
+-        const r = this._placeTallySlot(embedRect(L), L.portrait);
++        const r = this._placeMountSlot(this._placeTallySlot(embedRect(L), L.portrait));
+         this._embedScroll.active = true;
+         this._place(this._embedScroll, r);
+         this._embedView.setPosition(0, 0, 0);
+diff --git a/assets/scripts/ui/general-detail/MountSlotPanel.ts b/assets/scripts/ui/general-detail/MountSlotPanel.ts
+new file mode 100644
+index 0000000000..9476c8bb6c
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/MountSlotPanel.ts
+@@ -0,0 +1,237 @@
++// @spec-source → docs/cloud-drivers/mount-design.md 第 4 節
++/** MountSlotPanel — 武將詳情「裝備」分頁的坐騎欄與選馬清單（?mount=1）。要顯示什麼在 MountSlotView。 */
++import { Node, Sprite, SpriteFrame, UITransform } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
++import type { MountDef } from '../../core/systems/mount/MountData';
++import { buildMountSlot, type MountChoice, type MountSlot } from '../../core/systems/mount/MountSlotView';
++import { MaterialPlate } from '../components/MaterialPlate';
++import { setMaterialScope } from '../core/MaterialPlateLogic';
++import { mountUiButton } from '../kit/UiButton';
++import { uiHostSize, uiInk, uiLabel, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
++
++/** 坐騎欄高度（css px） */
++export const MOUNT_SLOT_CSS = 60;
++
++export const MOUNT_SLOT_UI = {
++    title: { key: 'ui.mount.slot_title', zhTW: '坐騎' },
++    none: { key: 'ui.mount.none', zhTW: '未配坐騎' },
++    pick: { key: 'ui.mount.pick', zhTW: '選馬' },
++    change: { key: 'ui.mount.change', zhTW: '換馬' },
++    stable: { key: 'ui.mount.to_stable', zhTW: '回廄' },
++    pickTitle: { key: 'ui.mount.pick_title', zhTW: '馬廄' },
++    empty: { key: 'ui.mount.empty', zhTW: '馬廄裡沒有可配的馬' },
++    inStable: { key: 'ui.mount.in_stable', zhTW: '在馬廄' },
++    ridden: (name: string): UiText => ({ key: 'ui.mount.ridden_by', zhTW: '{0} 騎著', args: [name] }),
++    assign: { key: 'ui.mount.assign', zhTW: '配上' },
++    confirmTitle: { key: 'ui.mount.confirm_title', zhTW: '換手' },
++    confirmBody: (rider: string, mount: string): UiText => ({ key: 'ui.mount.confirm_body', zhTW: '{0} 正騎著{1}，要換給這位嗎？', args: [rider, mount] }),
++    confirmYes: { key: 'ui.mount.confirm_yes', zhTW: '換給這位' },
++    confirmNo: { key: 'ui.mount.confirm_no', zhTW: '先不要' },
++} as const;
++
++const mountName = (def: MountDef): UiText => ({ key: def.nameKey, zhTW: def.name });
++
++export interface MountSlotPanelOptions {
++    detail(): { id: string; templateId?: string | null } | null;
++    /** 彈窗掛載處（整個畫面大小的節點） */
++    overlay: Node;
++    onChanged(): void;
++}
++
++/** 一批馬圖的借用：關掉時先拿掉畫面引用再整批歸還 */
++class MountArt {
++    private _scope: ResourceScope | null = null;
++    private readonly _sprites: Sprite[] = [];
++
++    /** 沒圖的馬不建節點，回 false */
++    show(parent: Node, def: MountDef, x: number, y: number, size: number): boolean {
++        if (!def.artKey) return false;
++        const node = uiNode(parent, 'MountIcon');
++        const sprite = node.addComponent(Sprite);
++        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        uiPlace(node, { x, y, w: size, h: size });
++        this._sprites.push(sprite);
++        const scope = this._scope ??= services().resource.scope('MountSlot');
++        void scope.load<SpriteFrame>(`sprites/items/${def.artKey}`, 'sprite').then((lease) => {
++            if (!lease || scope.disposed || !node.isValid) return;
++            sprite.spriteFrame = lease.asset;
++            node.getComponent(UITransform)?.setContentSize(size, size);
++        }).catch(() => { /* 缺圖只顯示名字 */ });
++        return true;
++    }
++
++    release(): void {
++        for (const sprite of this._sprites.splice(0)) if (sprite.isValid) sprite.spriteFrame = null;
++        this._scope?.dispose();
++        this._scope = null;
++    }
++}
++
++export class MountSlotPanel {
++    private readonly _root: Node;
++    private _body: Node | null = null;
++    private _picker: UiPopupHandle | null = null;
++    private readonly _art = new MountArt();
++    private readonly _pickArt = new MountArt();
++    private _busy = false;
++
++    constructor(host: Node, private readonly _options: MountSlotPanelOptions) {
++        this._root = uiNode(host, 'MountSlotPanel');
++        setMaterialScope(this._root, 'titan');
++        // 換場景時節點直接被銷毀，借的圖也要還
++        this._root.once(Node.EventType.NODE_DESTROYED, () => { this._art.release(); this._pickArt.release(); });
++    }
++
++    /** 依 host 目前大小重畫；回傳 false 代表沒有可顯示的內容 */
++    public render(host: Node): boolean {
++        this._clear();
++        const slot = this._slot();
++        this._root.active = !!slot;
++        if (!slot) return false;
++        const { width, height } = uiHostSize(host);
++        uiPlace(this._root, { x: 0, y: 0, w: width, h: height });
++        const body = this._body = uiNode(this._root, 'Body');
++        uiPlace(body, { x: 0, y: 0, w: width, h: height });
++        MaterialPlate.attach(body, { kind: 'panel', material: 'titan' });
++
++        const pad = uiPx(8);
++        let left = -width / 2 + pad;
++        const titleW = uiPx(40);
++        this._write(body, 'Title', MOUNT_SLOT_UI.title, left + titleW / 2, 0, titleW, height, 14, true);
++        left += titleW + pad;
++
++        const buttons: Array<{ id: `${string}.${string}`; role: 'primary' | 'secondary'; text: UiText; press: () => void }> = [];
++        if (slot.own) {
++            buttons.push({ id: 'mountSlot.pick', role: 'primary', text: slot.current ? MOUNT_SLOT_UI.change : MOUNT_SLOT_UI.pick, press: () => this._openPicker() });
++            if (slot.current) buttons.push({ id: 'mountSlot.stable', role: 'secondary', text: MOUNT_SLOT_UI.stable, press: () => void this._toStable() });
++        }
++        const buttonW = uiPx(68);
++        const buttonsW = buttons.length * (buttonW + pad);
++        buttons.forEach((item, i) => {
++            const button = mountUiButton(body, { id: item.id, role: item.role, text: item.text }, (event) => { if (event.type === 'press') item.press(); });
++            button.place(width / 2 - buttonsW + buttonW / 2 + i * (buttonW + pad), 0, buttonW, uiPx(44));
++        });
++
++        const icon = uiPx(40);
++        if (slot.current && this._art.show(body, slot.current.def, left + icon / 2, 0, icon)) left += icon + pad;
++        const room = Math.max(1, width / 2 - buttonsW - pad - left);
++        this._write(body, 'Name', slot.current ? mountName(slot.current.def) : MOUNT_SLOT_UI.none, left + room / 2, 0, room, height, 16, true);
++        return true;
++    }
++
++    /** 關掉選馬清單（換人、離開分頁、關畫面） */
++    public closeOverlays(): void {
++        const picker = this._picker;
++        this._picker = null;
++        this._pickArt.release();
++        picker?.destroy();
++    }
++
++    /** 整欄收掉並還圖 */
++    public release(): void {
++        this.closeOverlays();
++        this._clear();
++    }
++
++    private _clear(): void {
++        this._art.release();
++        this._body?.destroy();
++        this._body = null;
++    }
++
++    private _slot(): MountSlot | null {
++        const detail = this._options.detail();
++        return detail ? buildMountSlot(services().session, detail) : null;
++    }
++
++    private _write(parent: Node, name: string, text: UiText, x: number, y: number, w: number, h: number, font: number, bold: boolean): void {
++        const label = uiLabel(parent, name);
++        uiWrite(label, uiString(text), { x, y, w, h }, font, true);
++        uiInk(label, 'titan', bold);
++    }
++
++    private _openPicker(): void {
++        this.closeOverlays();
++        let body: Node | null = null;
++        const popup: UiPopupHandle = mountUiPopup(this._options.overlay, {
++            key: 'mountSlot.pick', size: 'full', title: MOUNT_SLOT_UI.pickTitle, close: { corner: true, mask: true }, back: false,
++        }, (event) => {
++            if (event.type === 'close') this.closeOverlays();
++            else if (event.type === 'relayout') draw(event.width, event.height);
++        });
++        this._picker = popup;
++        const draw = (width: number, height: number): void => {
++            const slot = this._slot();
++            if (!slot || width <= 0) return;
++            this._pickArt.release();
++            body?.destroy();
++            body = uiNode(popup.content, 'Body');
++            setMaterialScope(body, 'titan');
++            if (!slot.choices.length) {
++                this._write(body, 'Empty', MOUNT_SLOT_UI.empty, 0, 0, width, uiPx(44), 15, false);
++                return;
++            }
++            const list = uiScroll(body, 'List');
++            const rows = uiNode(list.content, 'Rows');
++            const rowH = uiPx(52);
++            const gap = uiPx(8);
++            const icon = uiPx(40);
++            const buttonW = uiPx(72);
++            slot.choices.forEach((choice, i) => {
++                const y = -i * (rowH + gap) - rowH / 2;
++                this._pickArt.show(rows, choice.def, -width / 2 + icon / 2, y, icon);
++                // 沒圖的列也留同樣的位置，名字才對齊
++                const left = -width / 2 + icon + gap;
++                const room = Math.max(1, width - icon - buttonW - gap * 2);
++                this._write(rows, 'Name', mountName(choice.def), left + room / 2, y + rowH / 4, room, rowH / 2, 15, true);
++                this._write(rows, 'Where', choice.riderName === null ? MOUNT_SLOT_UI.inStable : MOUNT_SLOT_UI.ridden(choice.riderName), left + room / 2, y - rowH / 4, room, rowH / 2, 12, false);
++                const button = mountUiButton(rows, { id: `mountSlot.assign${i}`, role: 'primary', text: MOUNT_SLOT_UI.assign }, (event) => {
++                    if (event.type === 'press') void this._assign(choice);
++                });
++                button.place(width / 2 - buttonW / 2, y, buttonW, uiPx(44));
++            });
++            uiScrollSize(list, { x: 0, y: 0, w: width, h: height }, slot.choices.length * (rowH + gap));
++        };
++        const size = popup.contentSize();
++        draw(size.width, size.height);
++    }
++
++    private async _assign(choice: MountChoice): Promise<void> {
++        const slot = this._slot();
++        if (!slot?.own || this._busy) return;
++        this._busy = true;
++        try {
++            let result = await services().session.assignMountTo(choice.rowId, slot.personId);
++            if (result && !result.ok && result.reason === 'needs_confirm') {
++                const answer = await uiConfirm(this._options.overlay, {
++                    key: 'mountSlot.swap', title: MOUNT_SLOT_UI.confirmTitle,
++                    body: MOUNT_SLOT_UI.confirmBody(choice.riderName ?? '', uiString(mountName(choice.def))),
++                    confirm: MOUNT_SLOT_UI.confirmYes, cancel: MOUNT_SLOT_UI.confirmNo,
++                });
++                // 等回答時換了人或關了清單：不動
++                if (answer !== 'confirm' || !this._picker || this._slot()?.personId !== slot.personId) return;
++                result = await services().session.assignMountTo(choice.rowId, slot.personId, true);
++            }
++            if (!result?.ok) return;
++            this.closeOverlays();
++            this._options.onChanged();
++        } finally {
++            this._busy = false;
++        }
++    }
++
++    private async _toStable(): Promise<void> {
++        const current = this._slot()?.current;
++        if (!current || this._busy) return;
++        this._busy = true;
++        try {
++            await services().session.unassignMountOf(current.holder);
++            this._options.onChanged();
++        } finally {
++            this._busy = false;
++        }
++    }
++}
+diff --git a/i18n-requests/mount-screen.json b/i18n-requests/mount-screen.json
+new file mode 100644
+index 0000000000..5461fd7b6f
+--- /dev/null
++++ b/i18n-requests/mount-screen.json
+@@ -0,0 +1,103 @@
++{
++ "task": "mount-screen",
++ "requests": [
++  {
++   "key": "ui.mount.slot_title",
++   "zhTW": "坐騎",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.none",
++   "zhTW": "未配坐騎",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.pick",
++   "zhTW": "選馬",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.change",
++   "zhTW": "換馬",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.to_stable",
++   "zhTW": "回廄",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.pick_title",
++   "zhTW": "馬廄",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.empty",
++   "zhTW": "馬廄裡沒有可配的馬",
++   "screen": "general-detail",
++   "maxWidth": 24,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.in_stable",
++   "zhTW": "在馬廄",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.ridden_by",
++   "zhTW": "{0} 騎著",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.assign",
++   "zhTW": "配上",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.confirm_title",
++   "zhTW": "換手",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.confirm_body",
++   "zhTW": "{0} 正騎著{1}，要換給這位嗎？",
++   "screen": "general-detail",
++   "maxWidth": 24,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.confirm_yes",
++   "zhTW": "換給這位",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  },
++  {
++   "key": "ui.mount.confirm_no",
++   "zhTW": "先不要",
++   "screen": "general-detail",
++   "maxWidth": 10,
++   "note": "坐騎欄（?mount=1）"
++  }
++ ]
++}
+diff --git a/tests/MountSave.test.ts b/tests/MountSave.test.ts
+index 6ee0095b72..d0d160513f 100644
+--- a/tests/MountSave.test.ts
++++ b/tests/MountSave.test.ts
+@@ -7,6 +7,7 @@ import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { buildMountSlot } from '../assets/scripts/core/systems/mount/MountSlotView';
+ import { saveExtraWriteFields } from '../assets/scripts/core/storage/SaveExtraFields';
+ import {
+     acceptMount, mountRecordsOf, mountStateOfRecords, openingMountState, riddenMountOf, rollMountOffer, setMountState,
+@@ -84,6 +85,45 @@ export function createMountSaveSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('開關關著期間離隊的人，再開讀檔時馬回廄；開局持有人的不動', async () => {
++        const storage = memory();
++        await withSearch('?mount=1', async () => {
++            const { s } = await open(storage, false);
++            assert.isTrue(await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) }));
++            await s.assignMountTo('h:city:a', 'guan-yu');
++        });
++        await withSearch('', async () => {
++            const { s, store } = await open(storage, true);
++            store.replaceAll(s.roster.filter((g) => g.id !== 'guan-yu'));
++            await s.save();
++        });
++        await withSearch('?mount=1', async () => {
++            const { s } = await open(storage, true);
++            assert.equals(STABLE_HOLDER, s.mountState!.list.find((r) => r.id === 'h:city:a')!.h);
++            assert.equals('mount_chitu', riddenMountOf(s.mountState!, 'lu-bu')!.k);
++        });
++    });
++
++    suite.test('坐騎欄：自家可選馬廄與自家人的馬，敵將的不列；別人只看名字', async () => {
++        await withSearch('?mount=1', async () => {
++            const { s } = await open(memory(), false);
++            await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) });
++            await s.acceptMountOffer({ row: row('h:city:b', 'common_2', STABLE_HOLDER, 6) });
++            await s.assignMountTo('h:city:b', 'guan-yu');
++            const slot = buildMountSlot(s, { id: 'zhang-fei' })!;
++            assert.equals('h:city:a,h:city:b', slot.choices.map((c) => c.rowId).join());
++            assert.equals(',guan-yu', slot.choices.map((c) => c.riderName ?? '').join());
++            assert.equals(null, slot.current);
++            assert.equals('common_2', buildMountSlot(s, { id: 'guan-yu' })!.current!.def.k);
++            const foe = buildMountSlot(s, { id: 'lu-bu' })!;
++            assert.equals('false,mount_chitu,0', `${foe.own},${foe.current!.def.k},${foe.choices.length}`);
++        });
++        await withSearch('', async () => {
++            const { s } = await open(memory(), false);
++            assert.equals(null, buildMountSlot(s, { id: 'zhang-fei' }));
++        });
++    });
++
+     suite.test('開關關著：不寫鍵；檔裡原有的欄位原樣帶回', async () => {
+         await withSearch('', async () => {
+             const storage = memory();
