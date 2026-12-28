@@ -108,6 +108,36 @@ export function createSortieResumeV65Suite(): TestSuite {
         assert.equals(1, toasts.length);
     }));
 
+    suite.test('進場前寫入後當掉：計數不歸零，第 3 次開遊戲不再自動進場', () => withStorage(async (data, toasts) => {
+        playTurn(setupBattle().ctrl);
+        const id = JSON.parse(data.get(BATTLE_RESUME_KEY)!).battleId;
+        assert.equals('entered', await gateUnfinishedBattle(() => undefined));
+        assert.equals(`${id}|1`, data.get(`${BATTLE_RESUME_KEY}.attempt`));
+        assert.equals('entered', await gateUnfinishedBattle(() => undefined));
+        assert.equals(`${id}|2`, data.get(`${BATTLE_RESUME_KEY}.attempt`));
+        assert.equals('held', await gateUnfinishedBattle(() => { throw new Error('第 3 次不應再進戰場'); }));
+        assert.equals('', data.get(BATTLE_RESUME_KEY) ?? '');
+        assert.equals(1, toasts.length);
+    }));
+
+    suite.test('進場成功（畫面掛好）後計數歸零，之後的當掉重新計', () => withStorage(async (data) => {
+        playTurn(setupBattle().ctrl);
+        const enterOk = (): void => {
+            const rec = new BattleResumeRecorder(ENTRY, false);
+            const ctrl = new BattleController();
+            ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
+            ctrl.publishEnemyIntent();
+            assert.isTrue(rec.ready(ctrl, 1234));
+        };
+        assert.equals('entered', await gateUnfinishedBattle(() => undefined));
+        assert.isTrue((data.get(`${BATTLE_RESUME_KEY}.attempt`) ?? '') !== '');
+        assert.equals('entered', await gateUnfinishedBattle(() => enterOk()));
+        assert.equals('', data.get(`${BATTLE_RESUME_KEY}.attempt`) ?? '');
+        assert.equals('entered', await gateUnfinishedBattle(() => undefined));
+        assert.equals('entered', await gateUnfinishedBattle(() => undefined));
+        assert.equals('held', await gateUnfinishedBattle(() => { throw new Error('第 3 次當掉後不應再進戰場'); }));
+    }));
+
     suite.test('補存成功：只補寫一次、照常出戰、不重複領獎（不再進戰場）', () => withStorage(async (data) => {
         playTurn(setupBattle().ctrl);
         const snap = JSON.parse(data.get(BATTLE_RESUME_KEY)!);
