@@ -1,0 +1,128 @@
+diff --git a/assets/resources/data/opening-story.json b/assets/resources/data/opening-story.json
+index deaa2354f4..28c9d87bf4 100644
+--- a/assets/resources/data/opening-story.json
++++ b/assets/resources/data/opening-story.json
+@@ -2,7 +2,7 @@
+   "_note": "開場故事（?openingStory=1，預設關）。六人約 15 歲：只有友情。台詞由總PM 安排，程式只放鍵。",
+   "heroines": [
+     { "id": "huang-yue-ying", "activities": ["smithing"] },
+-    { "id": "cai-yan", "activities": ["calligraphy", "music_tea"] },
++    { "id": "cai-yan", "activities": ["music_tea", "calligraphy"] },
+     { "id": "sun-shang-xiang", "activities": ["hunting", "street_stall"] }
+   ],
+   "companions": ["zhao-yun", "guo-jia", "lu-su"]
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 657c73ec17..0d4053f846 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12491,6 +12491,7 @@ export class GameSession implements AcademyRecordPort {
+             standInName: nameOf(event.heroineId), titleKey: `story.opening.${event.heroineId}.title`,
+             bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
+             vars: openingLineVars(activity),
++            ...(event.step === 'invite' ? { goSkillId: openingActivitiesOf(event.heroineId)[0] } : {}),
+         }];
+     }
+ 
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+index 6271e98cb8..30ce9769ed 100644
+--- a/assets/scripts/core/systems/SeasonStoryEvents.ts
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -56,6 +56,8 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
+     readonly vars?: Readonly<Record<string, string>>;
+     /** 每句前面的說話者（順序同 lineKeys，最後多一格給 bodyKey）；空字串不加 */
+     readonly speakers?: readonly string[];
++    /** 有值就多一顆「前往」：開這項生活技能 */
++    readonly goSkillId?: string;
+ }
+ 
+ /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index dddd728e2b..5cbdffc61c 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -32,8 +32,10 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
+             standInName: name,
+             heading: name,
+             line,
+-            options: [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
+-            textOnly: 1,
++            options: card.goSkillId
++                ? [option(tr('year1.panel.go', '前往')), option(tr('ui.season_digest.btn_ack', '知道了'))]
++                : [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
++            textOnly: card.goSkillId ? 2 : 1,
+         };
+     }
+     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b6a18c60f0..b8786db7fc 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -623,6 +623,9 @@ import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from
+ import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
+ import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
+ import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
++import { LifeSkillPracticePanel } from '../life/cocos/LifeSkillPracticePanel';
++import { PROTAGONIST_PRACTICE_ID } from '../../core/life/LifeSkills';
++import { findSkillPlay } from '../../core/life/skillplay/SkillPlayRegistry';
+ import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
+ import { characterJournalPeekText } from '../core/CharacterJournalPeek';
+ import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
+@@ -7735,8 +7738,17 @@ export class LobbyScene extends Component {
+         holdBanners: (on) => { if (!on) this._sortieHint?.refresh(); this._holdBanners('eventModals', on); },
+         isBlocked: () => this._choiceWindowOpen(),
+         toast: (message) => this._showToast(message),
++        openPractice: (skillId) => this._openStoryPractice(skillId),
+     });
+ 
++    /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
++    private _openStoryPractice(skillId: string): void {
++        const panel = LifeSkillPracticePanel.open(this.node, (key, ...args) => services().i18n.t(key, ...args), () => {
++            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories());
++        }, { generalId: PROTAGONIST_PRACTICE_ID, game: findSkillPlay(skillId)?.def.expGame ?? 'timing', skillId, storage: null });
++        this._bringNodeToFront(panel.node);
++    }
++
+     /**
+      * 現在開著的窗。有任何一個開著，事件彈窗佇列（領獎、內政成果、季事件）與自動開的窗都先排隊。
+      * 這些窗的按鈕不等佇列裡的畫面，所以窗內操作發的獎勵關窗後就出，不會互卡。
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 1e82239a23..6b7441a6d4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -43,6 +43,8 @@ export interface LobbyEventModalsContext {
+     /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
+     isBlocked?(): boolean;
+     toast?(message: string): void;
++    /** 開某項生活技能的練習（開場故事的邀約） */
++    openPractice?(skillId: string): void;
+ }
+ 
+ export class LobbyEventModals {
+@@ -106,7 +108,11 @@ export class LobbyEventModals {
+                     if (!model) return Promise.resolve();
+                     return surface.show(model).then((picked) => {
+                         // null＝換場、清佇列時被收掉，不算看過
+-                        if (picked !== null) void this._recordStorySeen(card);
++                        if (picked === null) return;
++                        const recorded = this._recordStorySeen(card);
++                        const skill = card.goSkillId;
++                        if (skill && picked === 0) void recorded.then(() => { if (!this._disposed) this._ctx.openPractice?.(skill); });
++                        else void recorded;
+                     });
+                 },
+                 isShowing: () => surface.active,
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+index 3c80a5716d..1bfb8527dc 100644
+--- a/tests/OpeningStory.test.ts
++++ b/tests/OpeningStory.test.ts
+@@ -92,7 +92,9 @@ export function createOpeningStorySuite(): TestSuite {
+             assert.isFalse(session.checkSortieDeployable(id).reasons.includes('abducted'));
+             const card = session.pendingSeasonStories()[0];
+             assert.equals('OPENING_invite', card.id);
+-            assert.isTrue(!!seasonStoryCardModel(card, (_k, zh) => zh), '佔位字也要能開卡');
++            const model = seasonStoryCardModel(card, (_k, zh) => zh)!;
++            assert.equals('前往,知道了', model.options.map((o) => o.title).join());
++            assert.equals(openingActivitiesOf(id)[0], card.goSkillId);
+             await session.markOpeningStorySeen(card.id);
+             assert.equals(null, session.nextOpeningStoryEvent());
+             const skill = openingActivitiesOf(id)[0];
