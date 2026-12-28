@@ -1,0 +1,103 @@
+{
+ "task": "mount-screen",
+ "requests": [
+  {
+   "key": "ui.mount.slot_title",
+   "zhTW": "坐騎",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.none",
+   "zhTW": "未配坐騎",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.pick",
+   "zhTW": "選馬",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.change",
+   "zhTW": "換馬",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.to_stable",
+   "zhTW": "回廄",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.pick_title",
+   "zhTW": "馬廄",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.empty",
+   "zhTW": "馬廄裡沒有可配的馬",
+   "screen": "general-detail",
+   "maxWidth": 24,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.in_stable",
+   "zhTW": "在馬廄",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.ridden_by",
+   "zhTW": "{0} 騎著",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.assign",
+   "zhTW": "配上",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.confirm_title",
+   "zhTW": "換手",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.confirm_body",
+   "zhTW": "{0} 正騎著{1}，要換給這位嗎？",
+   "screen": "general-detail",
+   "maxWidth": 24,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.confirm_yes",
+   "zhTW": "換給這位",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  },
+  {
+   "key": "ui.mount.confirm_no",
+   "zhTW": "先不要",
+   "screen": "general-detail",
+   "maxWidth": 10,
+   "note": "坐騎欄（?mount=1）"
+  }
+ ]
+}

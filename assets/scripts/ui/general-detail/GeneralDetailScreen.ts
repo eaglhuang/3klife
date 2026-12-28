@@ -39,6 +39,8 @@ import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
 import { TallySlotPanel } from './TallySlotPanel';
+import { MOUNT_SLOT_CSS, MountSlotPanel } from './MountSlotPanel';
+import { mountOn } from '../../core/systems/mount/MountData';
 import { meritBadgeTexts, MeritBadgeTag } from './MeritBadgeTag';
 import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
 import { uiPx } from '../kit/UiKitNodes';
@@ -204,6 +206,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 裝備頁的虎符區塊（直拿在最上面、橫拿在左欄） */
     private _tallyHost: Node | null = null;
     private _tallyPanel: TallySlotPanel | null = null;
+    private _mountHost: Node | null = null;
+    private _mountPanel: MountSlotPanel | null = null;
     private _context: (() => GeneralDetailContext | null) | null = null;
     private _handlers: GeneralDetailHandlers | null = null;
     private _page: GeneralDetailPage = 'stats';
@@ -335,6 +339,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._watchFocus(false);
         this.detachEmbed();
         this._hideTallySlot();
+        this._hideMountSlot();
         this._popup = null;
         // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
         this._panelShown = true;
@@ -403,6 +408,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
         // 換人或換頁：挑到一半的清單收掉
         this._tallyPanel?.closeOverlays();
+        this._mountPanel?.closeOverlays();
         this.refresh();
         if (prev !== page) this._handlers?.onPageChange(page, prev);
     }
@@ -443,6 +449,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         for (const icon of this._icons) icon.sprite.node.active = false;
         this._embedScroll.active = this._page === 'gear';
         if (this._tallyHost) this._tallyHost.active = false;
+        if (this._mountHost && this._page !== 'gear') this._hideMountSlot();
         this._art(this._sky, 'bg', { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
         this._images.forEach((sprite) => { sprite.node.active = false; });
@@ -1626,13 +1633,41 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             : { ...area, x: area.x + taken + gap, w: area.w - taken - gap };
     }
 
+    /** 坐騎欄（?mount=1）占裝備區最上面一條；關著時不建節點、範圍原樣 */
+    private _placeMountSlot(area: PickerRect): PickerRect {
+        const general = this._context?.()?.general;
+        if (!general || !mountOn()) return area;
+        const host = this._mountHost ??= this._child('MountHost', this.node);
+        const gap = 8;
+        const { scale, w, h } = this._layout;
+        const taken = Math.min(area.h, Math.ceil(uiPx(MOUNT_SLOT_CSS) / scale));
+        host.active = true;
+        host.getComponent(UITransform)!.setContentSize(area.w * scale, taken * scale);
+        host.setPosition((area.x + area.w / 2 - w / 2) * scale, (h / 2 - area.y - taken / 2) * scale, 0);
+        this._mountPanel ??= new MountSlotPanel(host, {
+            detail: () => this._context?.()?.general ?? null,
+            overlay: this.node,
+            onChanged: () => { this.refresh(); },
+        });
+        if (!this._mountPanel.render(host)) {
+            host.active = false;
+            return area;
+        }
+        return { ...area, y: area.y + taken + gap, h: area.h - taken - gap };
+    }
+
+    private _hideMountSlot(): void {
+        this._mountPanel?.release();
+        if (this._mountHost) this._mountHost.active = false;
+    }
+
     private _hideTallySlot(): void {
         this._tallyPanel?.closeOverlays();
         if (this._tallyHost) this._tallyHost.active = false;
     }
 
     private _fitEmbed(L: GeneralDetailLayout): void {
-        const r = this._placeTallySlot(embedRect(L), L.portrait);
+        const r = this._placeMountSlot(this._placeTallySlot(embedRect(L), L.portrait));
         this._embedScroll.active = true;
         this._place(this._embedScroll, r);
         this._embedView.setPosition(0, 0, 0);

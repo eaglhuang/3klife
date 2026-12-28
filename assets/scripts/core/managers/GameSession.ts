@@ -35,7 +35,7 @@ import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
 import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
-import { mountOn, mountPersonId } from '../systems/mount/MountData';
+import { mountDefOf, mountOn, mountPersonId } from '../systems/mount/MountData';
 import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
@@ -8489,8 +8489,24 @@ export class GameSession implements AcademyRecordPort {
         const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
         this._mountUnknown = loaded?.rest ?? [];
         this._mountOwnRiders = new Set();
-        setMountState(loaded?.state ?? null);
+        setMountState(loaded ? this._stableDepartedRiders(loaded.state) : null);
         this._syncMounts();
+    }
+
+    /**
+     * 開關關著期間離隊的人：存檔裡的騎乘者在名冊裡找不到可用的人，馬回馬廄。
+     * 仍是開局持有人的不動（分不出是敵將還是走掉的自家人）。名冊沒讀到時整個不動。
+     */
+    private _stableDepartedRiders(state: MountState): MountState {
+        if (this._roster.getAll().length === 0) return state;
+        const gone = new Set<string>();
+        for (const row of state.list) {
+            const who = mountPersonId(row.h);
+            const opening = mountDefOf(row.k)?.openingHolder;
+            if (who === STABLE_HOLDER || (opening && mountPersonId(opening) === who)) continue;
+            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g))) gone.add(who);
+        }
+        return stableMountsOf(state, gone);
     }
 
     /** ?mount=1：目前的馬廄；開關關著回 null */

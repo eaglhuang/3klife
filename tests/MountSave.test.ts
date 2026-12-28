@@ -7,6 +7,7 @@ import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import { buildMountSlot } from '../assets/scripts/core/systems/mount/MountSlotView';
 import { saveExtraWriteFields } from '../assets/scripts/core/storage/SaveExtraFields';
 import {
     acceptMount, mountRecordsOf, mountStateOfRecords, openingMountState, riddenMountOf, rollMountOffer, setMountState,
@@ -81,6 +82,45 @@ export function createMountSaveSuite(): TestSuite {
                 assert.equals(how === 'dead', back.s.isSaveExtraPersonDead('guan_yu'));
                 assert.equals('mount_chitu', riddenMountOf(back.s.mountState!, 'lu-bu')!.k, '敵將的馬不動');
             }
+        });
+    });
+
+    suite.test('開關關著期間離隊的人，再開讀檔時馬回廄；開局持有人的不動', async () => {
+        const storage = memory();
+        await withSearch('?mount=1', async () => {
+            const { s } = await open(storage, false);
+            assert.isTrue(await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) }));
+            await s.assignMountTo('h:city:a', 'guan-yu');
+        });
+        await withSearch('', async () => {
+            const { s, store } = await open(storage, true);
+            store.replaceAll(s.roster.filter((g) => g.id !== 'guan-yu'));
+            await s.save();
+        });
+        await withSearch('?mount=1', async () => {
+            const { s } = await open(storage, true);
+            assert.equals(STABLE_HOLDER, s.mountState!.list.find((r) => r.id === 'h:city:a')!.h);
+            assert.equals('mount_chitu', riddenMountOf(s.mountState!, 'lu-bu')!.k);
+        });
+    });
+
+    suite.test('坐騎欄：自家可選馬廄與自家人的馬，敵將的不列；別人只看名字', async () => {
+        await withSearch('?mount=1', async () => {
+            const { s } = await open(memory(), false);
+            await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) });
+            await s.acceptMountOffer({ row: row('h:city:b', 'common_2', STABLE_HOLDER, 6) });
+            await s.assignMountTo('h:city:b', 'guan-yu');
+            const slot = buildMountSlot(s, { id: 'zhang-fei' })!;
+            assert.equals('h:city:a,h:city:b', slot.choices.map((c) => c.rowId).join());
+            assert.equals(',guan-yu', slot.choices.map((c) => c.riderName ?? '').join());
+            assert.equals(null, slot.current);
+            assert.equals('common_2', buildMountSlot(s, { id: 'guan-yu' })!.current!.def.k);
+            const foe = buildMountSlot(s, { id: 'lu-bu' })!;
+            assert.equals('false,mount_chitu,0', `${foe.own},${foe.current!.def.k},${foe.choices.length}`);
+        });
+        await withSearch('', async () => {
+            const { s } = await open(memory(), false);
+            assert.equals(null, buildMountSlot(s, { id: 'zhang-fei' }));
         });
     });
 
