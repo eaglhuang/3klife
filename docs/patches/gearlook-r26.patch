@@ -1,0 +1,401 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 676dfb92e6..3960915a90 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -153,6 +153,7 @@ import { attackStyleFor } from '../shared/AttackStyle';
+ import { planUnitAttack } from '../shared/TroopAttackRuntime';
+ import type { AttackPlan } from '../shared/TroopAttackProfile';
+ import { generalWeaponOf } from './AttackVfxPlayer';
++import { playerShownWeapon } from './GeneralWeaponBadge';
+ import { battleSkillSourceLabel, buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../shared/BattleSkillPresentation';
+ import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
+ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+@@ -1706,7 +1707,8 @@ export class BattleUIBridge {
+     const faction = attackerId === ctrl?.playerGeneralUnitId ? Faction.Player : attackerId === ctrl?.enemyGeneralUnitId ? Faction.Enemy : null;
+     if (faction === null) return null;
+     const g = state.getGeneral(faction);
+-    return g ? generalWeaponOf({ id: g.id, role: g.role ?? undefined, troopAptitude: g.troopAptitude }) : null;
++    const weapon = faction === Faction.Player && g ? playerShownWeapon(g.id)?.weapon : null;
++    return g ? generalWeaponOf({ id: g.id, role: g.role ?? undefined, troopAptitude: g.troopAptitude, ...(weapon ? { weapon } : {}) }) : null;
+   }
+ 
+   /** 攻擊音效鍵：主將化身依武器選，小兵依兵種選 */
+diff --git a/assets/scripts/battle/views/GeneralWeaponBadge.ts b/assets/scripts/battle/views/GeneralWeaponBadge.ts
+new file mode 100644
+index 0000000000..460aacff6b
+--- /dev/null
++++ b/assets/scripts/battle/views/GeneralWeaponBadge.ts
+@@ -0,0 +1,42 @@
++/**
++ * GeneralWeaponBadge — ?gearLook=1：我方主將名牌旁掛身上那件兵器的圖。開關關著時不建任何節點。
++ *
++ * Unity 對照：名牌 Prefab 上動態掛一個 Image child。
++ */
++import { Node, Sprite, UITransform } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { gearLookOn, shownWeaponOf, type WeaponLook } from '../../core/systems/GearLook';
++
++const BADGE_NODE = 'GearWeaponBadge';
++const BADGE_SIZE = 44;
++const wanted = new WeakMap<Node, string>();
++
++/** 我方武將身上的兵器；開關關著或沒裝備回 null */
++export function playerShownWeapon(generalId: string): WeaponLook | null {
++    return gearLookOn() ? shownWeaponOf(services().session.inventoryRecords, generalId) : null;
++}
++
++export function syncGeneralWeaponBadge(host: Node, generalId: string | undefined, x: number): void {
++    if (!gearLookOn()) return;
++    const path = (generalId && playerShownWeapon(generalId)?.icon) || '';
++    if (wanted.get(host) === path) return;
++    wanted.set(host, path);
++    const old = host.getChildByName(BADGE_NODE);
++    if (old) old.active = false;
++    if (!path) return;
++    void services().resource.loadSpriteFrame(path, { tags: ['battle'] }).then((frame) => {
++        if (!host.isValid || wanted.get(host) !== path) return;
++        let node = host.getChildByName(BADGE_NODE);
++        if (!node) {
++            node = new Node(BADGE_NODE);
++            node.layer = host.layer;
++            host.addChild(node);
++            node.addComponent(UITransform);
++            node.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
++        }
++        node.getComponent(UITransform)!.setContentSize(BADGE_SIZE, BADGE_SIZE);
++        node.setPosition(x, 0, 0);
++        node.getComponent(Sprite)!.spriteFrame = frame;
++        node.active = true;
++    }).catch(() => { if (wanted.get(host) === path) wanted.delete(host); });
++}
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 03762d328e..1b28665d90 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -70,6 +70,7 @@ import { BoardRenderer } from "./BoardRenderer";
+ import { ArrowShotView } from "./ArrowShotView";
+ import { SlashShotView } from "./SlashShotView";
+ import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
++import { playerShownWeapon, syncGeneralWeaponBadge } from "./GeneralWeaponBadge";
+ import { attackVfxFor } from "../shared/AttackVfxMapping";
+ import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
+ import { planUnitAttack } from "../shared/TroopAttackRuntime";
+@@ -352,6 +353,8 @@ const CAST_REACT_MERGE_SEC = 0.15;
+ const hitSparkDir = (defenderFaction: Faction): number => (defenderFaction === Faction.Enemy ? 1 : -1);
+ /** 武將名牌徽章尺寸（createGeneralView 的 buildBadge 參數；避讓計算共用） */
+ const GENERAL_PLATE_WIDTH = 186;
++/** ?gearLook=1 兵器圖掛在主將名牌左邊 */
++const GENERAL_WEAPON_BADGE_X = -(GENERAL_PLATE_WIDTH / 2 + 24);
+ const GENERAL_PLATE_HEIGHT = 40;
+ 
+ /**
+@@ -2236,6 +2239,7 @@ export class UnitRenderer extends Component {
+     if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
+     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
+     view.labelOpacity.opacity = 255;
++    if (faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, general.id, GENERAL_WEAPON_BADGE_X);
+     const label = this.projectClampedGeneralLabel(view);
+ 
+     // Spine 2D 武將站在標籤下方；載入完成後隱藏 3D 模型
+@@ -2485,7 +2489,10 @@ export class UnitRenderer extends Component {
+ 
+   private generalVfxInfo(faction: Faction): GeneralVfxInfo | undefined {
+     const g = this.latestState?.getGeneral(faction) as unknown as GeneralVfxInfo | undefined;
+-    return g ? { id: g.id, role: g.role, element: g.element, troopAptitude: g.troopAptitude } : undefined;
++    if (!g) return undefined;
++    // ?gearLook=1：我方武將身上有武器就照那件演出；沒有就維持原本的兵器
++    const weapon = faction === Faction.Player ? playerShownWeapon(g.id)?.weapon : null;
++    return { id: g.id, role: g.role, element: g.element, troopAptitude: g.troopAptitude, ...(weapon ? { weapon } : {}) };
+   }
+ 
+   /** 試作／QA：以指定武將 id 在場上兩位武將之間播一次攻擊（施法）特效，不動戰鬥狀態 */
+@@ -3057,6 +3064,7 @@ export class UnitRenderer extends Component {
+     if (isGeneral) this.flashHpLabelOnDrop(view, Math.max(0, shownHp));
+     view.troopType = unit.type;
+     view.labelOpacity.opacity = 255;
++    if (isGeneral && unit.faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, this.latestState?.getGeneral(unit.faction)?.id, GENERAL_WEAPON_BADGE_X);
+     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
+     if (view.hpState) view.hpChip = hpChipOnChange(view.hpChip ?? null, view.hpState.ratio, hpState.ratio);
+     view.hpState = hpState;
+diff --git a/assets/scripts/core/systems/GearAcquisition.ts b/assets/scripts/core/systems/GearAcquisition.ts
+index be5fc730e0..aa67fb8a89 100644
+--- a/assets/scripts/core/systems/GearAcquisition.ts
++++ b/assets/scripts/core/systems/GearAcquisition.ts
+@@ -18,6 +18,7 @@ import { countGeneralBagSlots } from './BagDomain';
+ import { battleSeedOf } from './BattleResume';
+ import type { EquipQuality } from './EquipmentBonus';
+ import { GEAR_DEFINITIONS } from './GearDefinitions';
++import { gearLookAllowsDrop, gearLookOn } from './GearLook';
+ import type { InventoryRecord } from './InventoryProjection';
+ import { SeededRandom } from './SeededRandom';
+ import { storeIntoWarehouse } from './WarehouseCapacity';
+@@ -40,6 +41,8 @@ export interface GearGrantInput {
+     records: readonly InventoryRecord[];
+     /** 掉落排除的格位（WEAPON／ARMOR／ACCESSORY／MOUNT／TOME／TREASURE）；不給就讀資料檔 */
+     excludedSlots?: readonly string[];
++    /** 兵器看得見模式（?gearLook=1）：沒圖的武器與穿不上的進階欄不進掉落池；不給就看網址 */
++    gearLook?: boolean;
+     /** 倉庫擴容次數 */
+     expansions: number;
+     /** 取得季（累計季數），供倉庫「取得時間」排序 */
+@@ -97,12 +100,13 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
+ 
+     const rule = rules[source];
+     const excluded: readonly string[] = input.excludedSlots ?? tuningJson.excludedSlots;
++    const look = input.gearLook ?? gearLookOn();
+     const random = new SeededRandom(battleSeedOf(seed, source, grantKey));
+     if (random.next() * 100 >= rule.chancePercent) return { ok: false, reason: 'NO_DROP' };
+     const rolled: InventoryRecord[] = [];
+     while (rolled.length < count) {
+         const rarity = pickRarity(rule.rarityWeights, random.next());
+-        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !excluded.includes(def.slot) && !rolled.some((r) => r.Gear_ID === def.id));
++        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !excluded.includes(def.slot) && (!look || gearLookAllowsDrop(def)) && !rolled.some((r) => r.Gear_ID === def.id));
+         if (pool.length === 0) return { ok: false, reason: 'NO_DROP' };
+         const def = pool[Math.floor(random.next() * pool.length)];
+         rolled.push({
+diff --git a/assets/scripts/core/systems/GearDefinitions.ts b/assets/scripts/core/systems/GearDefinitions.ts
+index 2bb2e0a6d0..00fa1ef35e 100644
+--- a/assets/scripts/core/systems/GearDefinitions.ts
++++ b/assets/scripts/core/systems/GearDefinitions.ts
+@@ -30,6 +30,10 @@ export interface GearDefinition {
+     /** 穿戴所需將階 0～5 */
+     requiredRank: number;
+     provisional: true;
++    /** 只有武器有：sprites/items/ 下已存在的圖檔名；沒有圖就不填 */
++    artKey?: string;
++    /** 只有武器有：戰場攻擊演出用的武器模板鍵（attack-vfx.json generalTemplates） */
++    weaponKind?: string;
+ }
+ 
+ /** 暫定品項的出處標記 */
+@@ -46,6 +50,14 @@ const PLACEHOLDER_SLOT_NAMES: Readonly<Record<EquipSlot, string>> = Object.freez
+ 
+ type ProvisionalRow = [key: string, name: string, slot: EquipSlot, rarity: EquipQuality, requiredRank: number, stats: Partial<Record<EquipStatKey, number>>];
+ 
++/** 武器的圖鍵與演出模板（?gearLook=1 用；圖鍵同時供 gearIconPath） */
++const WEAPON_LOOKS: Readonly<Record<string, { artKey?: string; weaponKind: string }>> = Object.freeze({
++    RING_POMMEL_SABER: { artKey: 'gear_ring_saber', weaponKind: 'blade' },
++    STEEL_SPEAR: { artKey: 'gear_refined_steel_spear', weaponKind: 'spear' },
++    TWIN_SWORDS: { artKey: 'gear_male_female_swords', weaponKind: 'sword' },
++    GREEN_DRAGON_GLAIVE: { weaponKind: 'blade' },
++});
++
+ /** 暫定（11/06 裁決）品項 */
+ const PROVISIONAL_ROWS: readonly ProvisionalRow[] = [
+     ['RING_POMMEL_SABER', '環首刀', 'WEAPON', 'N', 0, { str: 4, int: 1 }],
+@@ -94,6 +106,7 @@ export const GEAR_DEFINITIONS: readonly GearDefinition[] = Object.freeze([
+         stats: Object.freeze(stats),
+         requiredRank,
+         provisional: true,
++        ...(slot === 'WEAPON' ? WEAPON_LOOKS[key] : {}),
+     })),
+ ]);
+ 
+diff --git a/assets/scripts/core/systems/GearLook.ts b/assets/scripts/core/systems/GearLook.ts
+new file mode 100644
+index 0000000000..f29a325daa
+--- /dev/null
++++ b/assets/scripts/core/systems/GearLook.ts
+@@ -0,0 +1,47 @@
++/**
++ * GearLook — 「裝備的兵器看得見」開關（純邏輯，不依賴 cc）。預覽版加 ?gearLook=1 才開，預設關。
++ *
++ * - 身上那件兵器是什麼樣子，只由這裡決定：戰場（圖、攻擊演出、音效）與武將寶頁都查它。
++ * - 開著時掉落池不放沒有圖的武器，也不放目前穿不上的名馬、古書、秘寶。
++ * - 不改存檔、不改戰鬥數值。
++ *
++ * Unity 對照：一個查「目前手上武器 Prefab」的 Resolver，加一個掉落表過濾器。
++ */
++import { gearDefinitionOf, type GearDefinition } from './GearDefinitions';
++import { deriveGeneralBackpack, gearIdOfUid } from './GeneralBackpackView';
++import type { InventoryRecord } from './InventoryProjection';
++import { previewSearch } from './PreviewUrl';
++
++export function gearLookOn(search: string = previewSearch()): boolean {
++    return /[?&]gearLook=1(&|$)/.test(search);
++}
++
++export interface WeaponLook {
++    gearId: string;
++    /** resources 路徑；沒有圖為 null */
++    icon: string | null;
++    /** 攻擊演出的武器模板鍵；占位品項為 null（沿用原本的兵器） */
++    weapon: string | null;
++}
++
++/** 一件武器裝備的樣子；不是武器或查不到定義回 null */
++export function weaponLookOfGear(gearId: string | null | undefined): WeaponLook | null {
++    const def = gearDefinitionOf(gearId);
++    if (!def || def.slot !== 'WEAPON') return null;
++    return { gearId: def.id, icon: def.artKey ? `sprites/items/${def.artKey}` : null, weapon: def.weaponKind ?? null };
++}
++
++/** 武將現在該顯示身上哪件兵器；回 null 就是用原本的兵器（開關關著一律 null） */
++export function shownWeaponOf(records: readonly InventoryRecord[], generalId: string, on: boolean = gearLookOn()): WeaponLook | null {
++    if (!on) return null;
++    const uid = deriveGeneralBackpack(records, generalId).equipped.WEAPON;
++    return uid ? weaponLookOfGear(gearIdOfUid(records, uid)) : null;
++}
++
++const UNWEARABLE_SLOTS: ReadonlySet<string> = new Set(['MOUNT', 'TOME', 'TREASURE']);
++
++/** 開關開著時，這件能不能進掉落池 */
++export function gearLookAllowsDrop(def: Readonly<GearDefinition>): boolean {
++    if (UNWEARABLE_SLOTS.has(def.slot)) return false;
++    return def.slot !== 'WEAPON' || !!def.artKey;
++}
+diff --git a/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts b/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
+index 95c045e903..6817121b67 100644
+--- a/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
++++ b/assets/scripts/ui/components/character-ds3/EquipBindPathPolicy.ts
+@@ -11,6 +11,7 @@
+ import { EQUIP_SLOTS } from '../../../core/systems/GeneralBackpack';
+ import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
+ import { gearIconPath } from '../../core/ItemIconArt';
++import { weaponLookOfGear } from '../../../core/systems/GearLook';
+ 
+ export const EQUIP_GEAR_NODE_PREFIX = 'EquipSlot_';
+ export const EQUIP_HEIRLOOM_NODE = 'HeirloomCard';
+@@ -42,7 +43,9 @@ export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undef
+         const name = view.state === 'LOCKED' ? LOCKED_GEAR_NAME
+             : view.state === 'EMPTY' ? '空'
+                 : view.equippedName ?? '已裝備';
+-        return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? gearIconPath(view.equippedGearId) : null };
++        // 武器格和戰場走同一個來源（GearLook.weaponLookOfGear）
++        const icon = view.slot === 'WEAPON' ? weaponLookOfGear(view.equippedGearId)?.icon ?? null : gearIconPath(view.equippedGearId);
++        return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? icon : null };
+     });
+ }
+ 
+diff --git a/assets/scripts/ui/core/ItemIconArt.ts b/assets/scripts/ui/core/ItemIconArt.ts
+index 64f1a1fb2e..c7a439b433 100644
+--- a/assets/scripts/ui/core/ItemIconArt.ts
++++ b/assets/scripts/ui/core/ItemIconArt.ts
+@@ -3,6 +3,8 @@
+  * 圖在 assets/resources/sprites/items/（Codex PR #4705 八張＋PR #4758 十二張，256x256）；
+  * 沒有圖的回 null；背包與倉庫在圖的位置改寫名字，寶頁維持原本的字。
+  */
++import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
++
+ const ART: Readonly<Record<string, string>> = Object.freeze({
+     ITEM_ADMISSION_TOKEN: 'item_admission_token',
+     ITEM_FERTILITY: 'item_fertility',
+@@ -34,12 +36,9 @@ export function itemIconPath(itemId: string): string | null {
+ 
+ /**
+  * 裝備定義 id → 圖檔（GearDefinitions 的 24 件）。
+- * 還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽。
++ * 武器的圖鍵寫在 GearDefinitions 的 artKey，其他槽位寫在下表。還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽。
+  */
+ const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
+-    GEAR_WEAPON_RING_POMMEL_SABER: 'gear_ring_saber',
+-    GEAR_WEAPON_STEEL_SPEAR: 'gear_refined_steel_spear',
+-    GEAR_WEAPON_TWIN_SWORDS: 'gear_male_female_swords',
+     GEAR_ARMOR_LEATHER_ARMOR: 'gear_leather_armor',
+     GEAR_ARMOR_IRON_LAMELLAR: 'gear_iron_lamellar',
+     GEAR_ARMOR_BRIGHT_PLATE: 'gear_mingguang_armor',
+@@ -61,6 +60,6 @@ const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
+ 
+ /** 裝備圖的 resources 路徑；沒有圖或沒有 id 回 null */
+ export function gearIconPath(gearId: string | null | undefined): string | null {
+-    const name = gearId ? GEAR_ART[gearId] : undefined;
++    const name = gearId ? gearDefinitionOf(gearId)?.artKey ?? GEAR_ART[gearId] : undefined;
+     return name ? `sprites/items/${name}` : null;
+ }
+diff --git a/tests/GearLook.test.ts b/tests/GearLook.test.ts
+new file mode 100644
+index 0000000000..540d30e31b
+--- /dev/null
++++ b/tests/GearLook.test.ts
+@@ -0,0 +1,91 @@
++/**
++ * GearLook.test.ts — ?gearLook=1：身上兵器的唯一來源、掉落池過濾、開關關著時不變。
++ */
++import { existsSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { gearLookAllowsDrop, gearLookOn, shownWeaponOf, weaponLookOfGear } from '../assets/scripts/core/systems/GearLook';
++import { GEAR_SOURCE_RULES, proposeGearChoices, rollGearGrant, type GearGrantInput } from '../assets/scripts/core/systems/GearAcquisition';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++import { gearIconPath } from '../assets/scripts/ui/core/ItemIconArt';
++import { buildDs3EquipCards } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
++
++const root = join(__dirname, '..');
++const templates = JSON.parse(readFileSync(join(root, 'assets/resources/data/attack-vfx.json'), 'utf8')).generalTemplates as Record<string, unknown>;
++
++const held = (gearId: string, general: string | null): InventoryRecord => ({
++    Inventory_ID: `i-${gearId}`, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1,
++    Quality: 'N', Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {},
++    Gear_ID: gearId, equippedBy: general, slotId: general ? 'WEAPON' : null,
++});
++
++const input = (key: string, gearLook?: boolean): GearGrantInput => ({
++    source: 'battle', grantKey: key, seed: 7, records: [], expansions: 0, season: 1, ...(gearLook === undefined ? {} : { gearLook }),
++});
++
++const rulesFor = (rarity: 'N' | 'R' | 'SR' | 'SSR') => ({ ...GEAR_SOURCE_RULES, battle: { ...GEAR_SOURCE_RULES.battle, chancePercent: 100, rarityWeights: { [rarity]: 1 } } });
++
++export function createGearLookSuite(): TestSuite {
++    const suite = new TestSuite('裝備兵器看得見');
++
++    suite.test('開關只認 gearLook=1，沒帶參數是關', () => {
++        assert.isTrue(gearLookOn('?a=1&gearLook=1'));
++        assert.isFalse(gearLookOn(''));
++        assert.isFalse(gearLookOn('?gearLook=10'));
++        assert.isFalse(gearLookOn());
++    });
++
++    suite.test('武器圖鍵都指到真的存在的圖與 meta，模板鍵都認得', () => {
++        for (const def of GEAR_DEFINITIONS) {
++            if (def.artKey) {
++                const file = join(root, `assets/resources/sprites/items/${def.artKey}.png`);
++                assert.isTrue(existsSync(file) && existsSync(`${file}.meta`), def.id);
++                assert.equals(`sprites/items/${def.artKey}`, gearIconPath(def.id));
++            }
++            if (def.weaponKind) assert.isTrue(def.weaponKind in templates, def.id);
++        }
++        assert.equals(null, gearIconPath('GEAR_WEAPON_GREEN_DRAGON_GLAIVE'));
++    });
++
++    suite.test('顯示的兵器以身上那件為準；沒裝備、別人身上、開關關著都用原本的', () => {
++        const records = [held('GEAR_WEAPON_STEEL_SPEAR', 'guan-yu'), held('GEAR_WEAPON_TWIN_SWORDS', null)];
++        const look = shownWeaponOf(records, 'guan-yu', true);
++        assert.equals('spear', look?.weapon);
++        assert.equals('sprites/items/gear_refined_steel_spear', look?.icon);
++        assert.equals(null, shownWeaponOf(records, 'liu-bei', true));
++        assert.equals(null, shownWeaponOf(records, 'guan-yu', false));
++        const glaive = weaponLookOfGear('GEAR_WEAPON_GREEN_DRAGON_GLAIVE');
++        assert.equals(null, glaive?.icon);
++        assert.equals('blade', glaive?.weapon);
++        const [card] = buildDs3EquipCards([{ slot: 'WEAPON', row: 0, col: 0, state: 'EQUIPPED', equippedGearId: 'GEAR_WEAPON_STEEL_SPEAR' }]);
++        assert.equals(look?.icon, card.icon);
++    });
++
++    suite.test('開著時掉落池沒有無圖武器與名馬、古書、秘寶', () => {
++        for (const rarity of ['N', 'R', 'SR', 'SSR'] as const) {
++            for (let i = 0; i < 80; i++) {
++                const got = rollGearGrant(input(`k${rarity}${i}`, true), rulesFor(rarity));
++                assert.isTrue(got.ok, rarity);
++                if (!got.ok) continue;
++                const def = GEAR_DEFINITIONS.find((d) => d.id === got.record.Gear_ID)!;
++                assert.isTrue(gearLookAllowsDrop(def), def.id);
++            }
++        }
++        const two = proposeGearChoices(input('two', true), rulesFor('SSR'), { pickOneOfTwo: true, overflowWhenFull: true });
++        assert.isTrue(two.ok);
++    });
++
++    suite.test('關著時掉落和沒這個開關一樣；過濾後池子空了就不掉、不出錯', () => {
++        for (let i = 0; i < 80; i++) {
++            const plain = rollGearGrant(input(`p${i}`), rulesFor('SSR'));
++            const off = rollGearGrant(input(`p${i}`, false), rulesFor('SSR'));
++            assert.equals(JSON.stringify(plain), JSON.stringify(off));
++        }
++        const empty = rollGearGrant({ ...input('e', true), excludedSlots: ['ARMOR', 'ACCESSORY'] }, rulesFor('SSR'));
++        assert.isFalse(empty.ok);
++        if (!empty.ok) assert.equals('NO_DROP', empty.reason);
++    });
++
++    return suite;
++}
