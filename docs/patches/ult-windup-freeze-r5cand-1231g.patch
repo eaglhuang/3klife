@@ -1,0 +1,175 @@
+diff --git a/assets/scripts/battle/shared/UltFreezeGate.ts b/assets/scripts/battle/shared/UltFreezeGate.ts
+new file mode 100644
+index 0000000000..cc35161fad
+--- /dev/null
++++ b/assets/scripts/battle/shared/UltFreezeGate.ts
+@@ -0,0 +1,40 @@
++/**
++ * UltFreezeGate — 奧義前搖「凍結其他單位」的決策（純邏輯，不依賴 cc）。
++ *
++ * 使用者裁決（12/18）：凍結其他單位只在奧義採用；普通大招只做前搖橫移，不凍結。
++ * 這裡只回答「這次施放要不要凍結、凍結哪些單位」，不決定畫面怎麼演。
++ * 不改戰鬥規則：不判斷傷害、不改行動順序，只給演出層一個名單。
++ *
++ * 開關預設關（ULT_FREEZE_SWITCH.enabled）；關閉時永遠回空名單，行為與現況相同。
++ */
++
++export const ULT_FREEZE_SWITCH = { enabled: false };
++
++/** 施放種類：只有奧義會凍結，普通大招與一般攻擊不會。 */
++export type CastKind = 'normal' | 'ultimate';
++
++/** 是否凍結其他單位（僅奧義且開關開啟）。 */
++export function shouldFreezeOthers(kind: CastKind, enabled: boolean = ULT_FREEZE_SWITCH.enabled): boolean {
++    return enabled && kind === 'ultimate';
++}
++
++/**
++ * 取得要凍結的單位 ID 名單：施放者以外的所有單位。
++ * 不應凍結時回空陣列；ID 順序保持輸入順序，且不重複。
++ */
++export function frozenUnitIds(
++    allUnitIds: readonly string[],
++    casterId: string,
++    kind: CastKind,
++    enabled: boolean = ULT_FREEZE_SWITCH.enabled,
++): string[] {
++    if (!shouldFreezeOthers(kind, enabled)) return [];
++    const seen = new Set<string>();
++    const out: string[] = [];
++    for (const id of allUnitIds) {
++        if (id === casterId || seen.has(id)) continue;
++        seen.add(id);
++        out.push(id);
++    }
++    return out;
++}
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 438b89ecc8..f2247a79d2 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -153,6 +153,7 @@ import { battleSkillSourceLabel, buildBattleSkillUsedMessage, getBattleSkillPres
+ import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
+ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+ import { planSkillCast } from '../shared/SkillCastPresentation';
++import { frozenUnitIds } from '../shared/UltFreezeGate';
+ import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+ import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
+ import { SkillNameBanner } from './SkillNameBanner';
+@@ -1827,6 +1828,10 @@ export class BattleUIBridge {
+         this.ctx.isUltCutinActive = true;
+         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
+           // 特寫到落地震波之間藏起整排介面，震波結束後淡回；中途丟錯也一定還原
++          // 奧義前搖凍結其他單位（UltFreezeGate）：只奧義、開關關時名單為空，行為與原本相同
++          const unitIds: string[] = this.ctx.ctrl ? Array.from(this.ctx.ctrl.state.units.keys()) : [];
++          const frozen = frozenUnitIds(unitIds, generalId ?? '', 'ultimate');
++          if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds(frozen);
+           try {
+             this.hudVeil.hide(parent);
+             this.ctx.unitRenderer?.clearCastWords?.();
+@@ -1840,9 +1845,8 @@ export class BattleUIBridge {
+             // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
+             this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
+             this.hudVeil.show();
++            if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds([]);
+           }
+-          // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
+-          await this._playUltReleaseBeat();
+           this._presentGeneralSkillUsed(data);
+           await this._playUltBurstHits(data.faction, skillId);
+         }, true, data.castBatchId);
+diff --git a/assets/scripts/battle/views/SpineGeneralOverlay.ts b/assets/scripts/battle/views/SpineGeneralOverlay.ts
+index c4aad9c9ef..c03137aa67 100644
+--- a/assets/scripts/battle/views/SpineGeneralOverlay.ts
++++ b/assets/scripts/battle/views/SpineGeneralOverlay.ts
+@@ -206,6 +206,8 @@ const sharedMissingClipLogger = new MissingClipLogger(m => UCUFLogger.warn(LogCa
+ /** 武將與兵種共用的 Cocos/Spine 薄接層；素材路徑與動作皆由設定提供。 */
+ export class SpineUnitOverlay {
+   private readonly entries = new Map<string, Entry>();
++  /** 奧義前搖凍結名單（UltFreezeGate）：名單內單位的骨骼動畫不前進，只影響演出，不改規則 */
++  private frozenIds: ReadonlySet<string> = new Set<string>();
+   /** 兄弟索引排序緩衝與上一幀順序（PROG-2-10155）：順序沒變就不重排，也不每幀配置新陣列／物件 */
+   private readonly sortPool: Array<{ node: Node; y: number }> = [];
+   private readonly sortItems: Array<{ node: Node; y: number }> = [];
+@@ -392,9 +394,10 @@ export class SpineUnitOverlay {
+       if (frozen) entry.freeze = Math.max(0, entry.freeze - dt);
+       if (!controlled?.includes(id)) {
+         if (entry.volley && !frozen) this.advanceVolley(entry, dt);
+-        const state = entry.core.step(frozen ? 0 : dt);
++        const ultFrozen = this.frozenIds.has(id);
++        const state = entry.core.step(frozen || ultFrozen ? 0 : dt);
+         this.apply(entry, state);
+-        this.emitFootfalls(id, entry, state, dt);
++        if (!ultFrozen) this.emitFootfalls(id, entry, state, dt);
+         if (landingPrev !== null) this.emitLandings(id, entry, state, landingPrev);
+       }
+     }
+@@ -439,6 +442,11 @@ export class SpineUnitOverlay {
+     }
+   }
+ 
++  /** 設定奧義前搖的凍結名單（空陣列即解除）。名單內單位的骨骼動畫暫停，其餘不受影響。 */
++  public setFrozenIds(ids: readonly string[]): void {
++    this.frozenIds = ids.length > 0 ? new Set(ids) : new Set<string>();
++  }
++
+   /** 指定要永遠壓在單位底下的地面層容器（PROG-2-9708） */
+   public setGroundNodes(provider: () => ReadonlyArray<Node | null>): void {
+     this.groundNodes = provider;
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index aff9ce44ef..eab999a6b6 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -3025,6 +3025,11 @@ export class UnitRenderer extends Component {
+   /** 佇列清空或治療要讓玩家看血條時：放掉所有淡出計數，名牌馬上開始淡回 */
+   public releaseNameplateFade(): void { this.plateFadeAlive()?.releaseNow(); }
+   /** 瞄準中的可選目標（單位 id 或 general:<faction>）；名牌規則見 nameplateShown */
++  /** 奧義前搖凍結名單：名單內單位的骨骼動畫暫停（空陣列即解除）。只影響演出。 */
++  public setUltFreezeIds(ids: readonly string[]): void {
++    this.spineUnits.setFrozenIds(ids);
++  }
++
+   public setPlateFocus(ids: readonly string[]): void {
+     this.plateFocus.clear();
+     for (const id of ids) this.plateFocus.add(id);
+diff --git a/tests/UltFreezeGate.test.ts b/tests/UltFreezeGate.test.ts
+new file mode 100644
+index 0000000000..120f926481
+--- /dev/null
++++ b/tests/UltFreezeGate.test.ts
+@@ -0,0 +1,35 @@
++import { assert, TestSuite } from './TestRunner';
++import { ULT_FREEZE_SWITCH, frozenUnitIds, shouldFreezeOthers } from '../assets/scripts/battle/shared/UltFreezeGate';
++
++export function createUltFreezeGateSuite(): TestSuite {
++    const suite = new TestSuite('UltFreezeGate（奧義前搖凍結其他單位）');
++
++    suite.test('開關預設關', () => {
++        assert.equals(ULT_FREEZE_SWITCH.enabled, false);
++    });
++
++    suite.test('只有奧義且開關開啟才凍結', () => {
++        assert.isTrue(shouldFreezeOthers('ultimate', true));
++        assert.isFalse(shouldFreezeOthers('normal', true));
++        assert.isFalse(shouldFreezeOthers('ultimate', false));
++    });
++
++    suite.test('普通大招不凍結，名單為空', () => {
++        assert.equals(frozenUnitIds(['a', 'b', 'c'], 'a', 'normal', true).length, 0);
++    });
++
++    suite.test('奧義凍結施放者以外的單位，保持順序', () => {
++        const ids = frozenUnitIds(['a', 'b', 'c', 'd'], 'b', 'ultimate', true);
++        assert.equals(ids.join(','), 'a,c,d');
++    });
++
++    suite.test('開關關閉時名單為空', () => {
++        assert.equals(frozenUnitIds(['a', 'b'], 'a', 'ultimate', false).length, 0);
++    });
++
++    suite.test('重複 ID 只出現一次', () => {
++        assert.equals(frozenUnitIds(['a', 'b', 'b', 'c'], 'a', 'ultimate', true).join(','), 'b,c');
++    });
++
++    return suite;
++}

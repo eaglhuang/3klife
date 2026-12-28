@@ -1,0 +1,238 @@
+diff --git a/assets/scripts/core/economy/PayrollStatusView.ts b/assets/scripts/core/economy/PayrollStatusView.ts
+index 19a1e5164a..9d654a51c6 100644
+--- a/assets/scripts/core/economy/PayrollStatusView.ts
++++ b/assets/scripts/core/economy/PayrollStatusView.ts
+@@ -88,7 +88,7 @@ export interface ArrearsBadgeView {
+ }
+ 
+ /**
+- * 個人欠薪徽章。快離職判定：仍欠薪且（上一季已警告，或忠誠 ≤ departLoyaltyThreshold）。
++ * 個人欠薪徽章。快離職判定：仍欠薪且（上一季已警告，或忠誠 ≤ departLoyaltyThreshold）；快離職即使未達欠薪門檻也顯示。
+  * 轉蛋名將與主將不會下野，但仍照常顯示欠薪。
+  */
+ export function arrearsBadgeView(
+@@ -97,8 +97,9 @@ export function arrearsBadgeView(
+     params: PayrollStatusUiParams,
+ ): ArrearsBadgeView {
+     const arrears = Math.max(0, Math.floor(person.arrears));
+-    const visible = arrears >= params.badgeMinArrears;
+     const danger = arrears > 0 && (person.warned || person.loyalty <= config.departLoyaltyThreshold);
++    // 快離職一律顯示紅字，不受 badgeMinArrears 門檻限制。
++    const visible = arrears >= params.badgeMinArrears || danger;
+     return { visible, tone: danger ? 'danger' : 'owed', arrears };
+ }
+ 
+@@ -149,3 +150,17 @@ function rosterArrearsSummaryView(
+ export function treasuryBarVisible(view: TreasurySummaryView | null, detailLines: readonly string[]): boolean {
+     return view !== null || detailLines.length > 0;
+ }
++
++/** 名冊與詳情共用：只為需要顯示徽章的武將產生 view（沒欠薪或未達門檻者不進 Map，畫面就不佔位）。 */
++export function buildArrearsBadgeViews(
++    payees: readonly { id: string; arrears: number; warned: boolean; loyalty: number }[],
++    config: SeasonPayrollConfig,
++    params: PayrollStatusUiParams,
++): Map<string, ArrearsBadgeView> {
++    const out = new Map<string, ArrearsBadgeView>();
++    for (const p of payees) {
++        const view = arrearsBadgeView(p, config, params);
++        if (view.visible) out.set(p.id, view);
++    }
++    return out;
++}
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index d980886527..67d7e1995b 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -1,4 +1,4 @@
+-import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity } from 'cc';
++import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity, UITransform } from 'cc';
+ import { CompositePanel } from '../core/CompositePanel';
+ import type { UITemplateBinder } from '../core/UITemplateBinder';
+ import type { ChildPanelBase } from '../core/ChildPanelBase';
+@@ -19,9 +19,22 @@ import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer
+ import { UIVariantRouter } from '../core/UIVariantRouter';
+ import { closeGeneralDetailPortraitScreen, openGeneralDetailPortraitScreen } from '../general-detail/GeneralDetailPortraitWire';
+ import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
++import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
+ 
+ const { ccclass } = _decorator;
+ 
++/** 詳情頁的姓名節點：舊版為 HeaderRow/NameTitleColumn/NameTitleRow/NameLabel，DS3 為 OverviewName。 */
++function findNameLabelNode(root: Node): Node | null {
++    const stack: Node[] = [root];
++    while (stack.length > 0) {
++        const node = stack.pop()!;
++        if (node.name === 'OverviewName') return node;
++        if (node.name === 'NameLabel' && node.parent?.name === 'NameTitleRow') return node;
++        stack.push(...node.children);
++    }
++    return null;
++}
++
+ type UnifiedOverviewContentState = GeneralDetailOverviewContentState;
+ 
+ const DS3_CONTENT_SLOT_CANDIDATES = ['ContentSlot', 'CharacterDs3Main_div_8', 'CharacterDs3Main_div_6'] as const;
+@@ -163,6 +176,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             if (!this.isValid) return;
+             this._applyDs3PortraitChrome(overview);
+             (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
++            await this._refreshArrearsBadge(config.id);
+             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] DS3 show complete', {
+                 generalId: config.id,
+                 nodeActive: this.node.active,
+@@ -184,6 +198,7 @@ export class GeneralDetailComposite extends CompositePanel {
+         });
+         await this._switchToTab(entryTab);
+         (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
++        await this._refreshArrearsBadge(config.id);
+ 
+         // 確保 GeneralDetailRoot 的 UIOpacity 為完全不透明
+         // playEnterTransition 在 Editor Preview 中 tween 可能不執行，導致 opacity 停在 0
+@@ -212,6 +227,14 @@ export class GeneralDetailComposite extends CompositePanel {
+         this.node.active = false;
+     }
+ 
++    /** 姓名旁的欠薪／快離職徽章（PROG-2-10838）；找不到姓名節點就略過。 */
++    private async _refreshArrearsBadge(generalId: string): Promise<void> {
++        const nameLabel = findNameLabelNode(this.node);
++        if (!nameLabel) return;
++        const view = (await currentArrearsBadgeViews()).get(generalId);
++        attachArrearsBadgeBesideName(nameLabel, view, nameLabel.getComponent(UITransform)?.height ?? 40);
++    }
++
+     public requestClose(): void {
+         if (this.onRequestCloseIntercept?.()) {
+             return;
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 2620057e76..fb8db460b7 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -35,6 +35,7 @@ import {
+ } from '../core/GeneralListLayout';
+ import { setMaterialScope } from '../core/MaterialPlateLogic';
+ import { markWidePage } from '../core/SelfRedrawingScreens';
++import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
+ import { UITemplateBinder } from '../core/UITemplateBinder';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { RetirementFlowController } from '../core/RetirementFlowController';
+@@ -500,6 +501,8 @@ export class GeneralListComposite extends CompositePanel {
+     /** 清空並重新填入列表 */
+     private async _repopulate(): Promise<void> {
+         const sorted = this._sortedList();
++        // 欠薪／快離職徽章只掛在需要的列（沒事的列不建節點）
++        const badgeViews = await currentArrearsBadgeViews();
+         this._renderedRowsByGeneralId.clear();
+         this._avatarRows = [];
+         const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
+@@ -551,6 +554,8 @@ export class GeneralListComposite extends CompositePanel {
+             set('Faction', rosterFactionDisplayName(g.faction));
+             this._renderedRowsByGeneralId.set(g.id, row);
+             this._avatarRows.push({ row, generalId: g.id, requested: false });
++            const nameNode = row.getChildByName('Name');
++            if (nameNode) attachArrearsBadgeBesideName(nameNode, badgeViews.get(g.id), row.getComponent(UITransform)?.height ?? 40);
+ 
+             const button = row.getComponent(Button) ?? row.addComponent(Button);
+             button.transition = Button.Transition.NONE;
+diff --git a/assets/scripts/ui/core/ArrearsBadgeController.ts b/assets/scripts/ui/core/ArrearsBadgeController.ts
+new file mode 100644
+index 0000000000..f701a4e509
+--- /dev/null
++++ b/assets/scripts/ui/core/ArrearsBadgeController.ts
+@@ -0,0 +1,57 @@
++/**
++ * ArrearsBadgeController — 武將名冊與詳情的欠薪徽章連線層（PROG-2-10838）。
++ *
++ * 門檻與發薪參數只讀 JSON（data/payroll-status-ui、data/season-payroll）；讀取失敗就整個不掛徽章，不靜默補值。
++ * 判定在 core/economy/PayrollStatusView（buildArrearsBadgeViews），這裡只取資料與掛到節點上。
++ */
++import { UITransform, type Node } from 'cc';
++import { buildArrearsBadgeViews, parsePayrollStatusUiParams, type ArrearsBadgeView, type PayrollStatusUiParams } from '../../core/economy/PayrollStatusView';
++import { parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
++import { services } from '../../core/managers/ServiceLoader';
++import { SalaryArrearsBadge } from '../components/SalaryArrearsBadge';
++
++interface BadgeParams {
++    config: SeasonPayrollConfig;
++    params: PayrollStatusUiParams;
++}
++
++let cached: BadgeParams | null | undefined;
++
++/** 讀一次 JSON 並快取；失敗回 null（之後不再重試，避免每列都讀檔）。 */
++export async function loadArrearsBadgeParams(): Promise<BadgeParams | null> {
++    if (cached !== undefined) return cached;
++    try {
++        const config = parseSeasonPayrollConfig(await services().resource.loadJson<unknown>('data/season-payroll.provisional'));
++        const params = parsePayrollStatusUiParams(await services().resource.loadJson<unknown>('data/payroll-status-ui.provisional'));
++        cached = config && params ? { config, params } : null;
++    } catch {
++        cached = null;
++    }
++    return cached;
++}
++
++/** 目前所有需要顯示徽章的武將（id → view）；參數未就緒時回傳空 Map。 */
++export async function currentArrearsBadgeViews(): Promise<Map<string, ArrearsBadgeView>> {
++    const loaded = await loadArrearsBadgeParams();
++    if (!loaded) return new Map();
++    return buildArrearsBadgeViews(services().session.payrollPayees, loaded.config, loaded.params);
++}
++
++/**
++ * 把徽章掛在姓名節點下、接在姓名右側，高度不超過 maxHeight（等比縮小）。
++ * view 為 null 或不需顯示時，若先前有掛過就隱藏；從未掛過則不建節點（沒事不佔位）。
++ */
++export function attachArrearsBadgeBesideName(nameNode: Node, view: ArrearsBadgeView | null | undefined, maxHeight: number): void {
++    if (!view && !nameNode.getChildByName('SalaryArrearsBadge')) return;
++    const badge = SalaryArrearsBadge.create(nameNode);
++    badge.setView(view ?? null);
++    if (!view) return;
++    const nameTf = nameNode.getComponent(UITransform);
++    const nameWidth = nameTf?.width ?? 0;
++    const nameAnchorX = nameTf?.anchorX ?? 0.5;
++    const badgeTf = badge.node.getComponent(UITransform);
++    const scale = Math.min(1, (maxHeight * 0.6) / (badgeTf?.height || 30));
++    badge.node.setScale(scale, scale, 1);
++    const halfBadge = ((badgeTf?.width ?? 124) * scale) / 2;
++    badge.node.setPosition(nameWidth * (1 - nameAnchorX) + 4 + halfBadge, 0, 0);
++}
+diff --git a/tests/PayrollStatusView.test.ts b/tests/PayrollStatusView.test.ts
+index 4da796ce18..602f49184c 100644
+--- a/tests/PayrollStatusView.test.ts
++++ b/tests/PayrollStatusView.test.ts
+@@ -8,6 +8,7 @@
+ import { assert, TestSuite } from './TestRunner';
+ import {
+     arrearsBadgeView,
++    buildArrearsBadgeViews,
+     buildTreasurySummary,
+     parsePayrollStatusUiParams,
+     rosterArrearsBadgeView,
+@@ -90,6 +91,26 @@ export function createPayrollStatusViewSuite(): TestSuite {
+         assert.equals(false, hidden.visible);
+     });
+ 
++    suite.test('快離職即使未達欠薪門檻也顯示紅字', () => {
++        const strict: PayrollStatusUiParams = { lowTreasurySeasons: 2, badgeMinArrears: 3 };
++        const danger = arrearsBadgeView({ arrears: 1, warned: true, loyalty: 50 }, CONFIG, strict);
++        assert.equals(true, danger.visible);
++        assert.equals('danger', danger.tone);
++    });
++
++    suite.test('名冊徽章 map：只收需要顯示的武將，沒事的不進 map', () => {
++        const payees = [
++            { id: 'a', arrears: 0, warned: false, loyalty: 50 },
++            { id: 'b', arrears: 2, warned: false, loyalty: 50 },
++            { id: 'c', arrears: 1, warned: true, loyalty: 40 },
++        ];
++        const map = buildArrearsBadgeViews(payees, CONFIG, PARAMS);
++        assert.equals(false, map.has('a'));
++        assert.equals('owed', map.get('b')?.tone ?? '');
++        assert.equals('danger', map.get('c')?.tone ?? '');
++        assert.equals(2, map.size);
++    });
++
+     suite.test('參數 JSON：缺欄位或非法值明確回 null', () => {
+         assert.equals(null, parsePayrollStatusUiParams({ lowTreasurySeasons: 2 }));
+         assert.equals(null, parsePayrollStatusUiParams({ lowTreasurySeasons: -1, badgeMinArrears: 1 }));
