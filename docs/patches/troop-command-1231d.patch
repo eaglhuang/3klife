@@ -1,0 +1,215 @@
+diff --git a/assets/resources/data/troop-command.provisional.json b/assets/resources/data/troop-command.provisional.json
+index 731a8b0be7..07a8b21afb 100644
+--- a/assets/resources/data/troop-command.provisional.json
++++ b/assets/resources/data/troop-command.provisional.json
+@@ -7,6 +7,14 @@
+         "quality": { "UR": 1, "SSR": 0.75, "SR": 0.5, "R": 0.25 }
+     },
+     "rank": { "min": 1, "max": 10 },
++    "historical": {
++        "academy": {
++            "defaultStrength": 0.35,
++            "status": "provisional",
++            "source": "舊底版 r13 學府結業 180 局（三種練法各 60）；評等 C152 B15 A6 S7（scratchpad/academy-grad-run-1231b.txt 評等列加總）。平均＝(152×0.25＋15×0.5＋6×0.75＋7×1)/180≈0.317；預設 0.35＝平均＋一點。舊底版量、暫定，待新底版重量。",
++            "gradeCounts": { "S": 7, "A": 6, "B": 15, "C": 152 }
++        }
++    },
+     "tallyMaxStar": 5,
+     "sources": {
+         "academy": { "coef": 0, "cap": 0.05 },
+diff --git a/assets/scripts/battle/shared/TroopCommandInputs.ts b/assets/scripts/battle/shared/TroopCommandInputs.ts
+index d36fc78c9a..dd11b6123a 100644
+--- a/assets/scripts/battle/shared/TroopCommandInputs.ts
++++ b/assets/scripts/battle/shared/TroopCommandInputs.ts
+@@ -94,6 +94,7 @@ export function troopCommandInputOfGeneral(general: TroopCommandGeneralView | nu
+         stamina: Number.isFinite(maxVitality) && maxVitality > 0 && Number.isFinite(vitality) ? (100 * vitality) / maxVitality : 0,
+         // 大廳端來源：有值才帶入，缺值不設（強度 0）
+         ...(lobby.academyGrade !== undefined ? { academyGrade: lobby.academyGrade } : {}),
++        ...(lobby.academyStrength !== undefined ? { academyStrength: lobby.academyStrength } : {}),
+         ...(lobby.equipGain !== undefined ? { equipGain: lobby.equipGain } : {}),
+         ...(lobby.meritCount !== undefined ? { meritCount: lobby.meritCount } : {}),
+     };
+diff --git a/assets/scripts/battle/views/BattleSceneLoader.ts b/assets/scripts/battle/views/BattleSceneLoader.ts
+index 131051db66..cc731c2dca 100644
+--- a/assets/scripts/battle/views/BattleSceneLoader.ts
++++ b/assets/scripts/battle/views/BattleSceneLoader.ts
+@@ -4,6 +4,7 @@
+ // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
+ // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
+ 
++import { withTroopCommandLobby } from '../../core/systems/TroopCommandLobbyInput';
+ import { buildRematchEncounter, parseRematchId, rematchBaseId, type RematchConfig } from '../../core/systems/StageRematch';
+ import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+@@ -472,7 +473,8 @@ async function createGeneralUnit(id: string, faction: Faction, enemyScale?: Enem
+       const scaled = faction === Faction.Enemy && enemyScale
+         ? scaleAiEnemyConfig(cfg, enemyScale.difficulty, enemyScale.chapter)
+         : cfg;
+-      return new GeneralUnit({ ...scaled, faction });
++      // 統軍輸入（1231d）：敵將與內建武將不經名冊，同一套大廳輸入（歷史武將有學府強度）
++      return new GeneralUnit(withTroopCommandLobby({ ...scaled, faction }));
+     }
+   } catch {
+     // 靜默失敗，使用預設值
+diff --git a/assets/scripts/core/systems/TroopCommandBonus.ts b/assets/scripts/core/systems/TroopCommandBonus.ts
+index 678fa343cf..c3da1bcf3b 100644
+--- a/assets/scripts/core/systems/TroopCommandBonus.ts
++++ b/assets/scripts/core/systems/TroopCommandBonus.ts
+@@ -73,6 +73,8 @@ export interface TroopCommandConfig {
+     /** 虎符星級上限（強度 = star / tallyMaxStar） */
+     tallyMaxStar: number;
+     sources: Record<TroopCommandSourceId, TroopCommandSourceConfig>;
++    /** 歷史武將（非學府學生）的學府強度；舊底版量測、暫定（1231d） */
++    historical?: { academy?: { defaultStrength?: number; status?: string; source?: string; gradeCounts?: Record<string, number> } };
+ }
+ 
+ export type SixStatKey = 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol';
+@@ -81,6 +83,8 @@ export type SixStatKey = 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol';
+ export interface TroopCommandInput {
+     /** 學府評級：S/A/B/C */
+     academyGrade?: string | null;
++    /** 學府強度（0～1）：沒有評級時使用，例如歷史武將（1231d）；有評級就以評級為準 */
++    academyStrength?: number | null;
+     /** 六圍原始值（預期 0～100） */
+     stats?: Partial<Record<SixStatKey, number | null>> | null;
+     /** 裝備增量總和：由 equipmentGainOf(applyEquipBonuses 的結果) 算出 */
+@@ -180,8 +184,10 @@ export function normalizeSource(
+ ): number {
+     const norm = config.sources?.[id]?.norm;
+     switch (id) {
+-        case 'academy':
+-            return lookupStrength(config.tables.grade, input.academyGrade);
++        case 'academy': {
++            if (input.academyGrade !== undefined && input.academyGrade !== null) return lookupStrength(config.tables.grade, input.academyGrade);
++            return typeof input.academyStrength === 'number' && Number.isFinite(input.academyStrength) ? clamp01(input.academyStrength) : 0;
++        }
+         case 'aptitude':
+             return lookupStrength(config.tables.grade, input.aptitude);
+         case 'stats': {
+diff --git a/assets/scripts/core/systems/TroopCommandLobbyInput.ts b/assets/scripts/core/systems/TroopCommandLobbyInput.ts
+index 148327611f..af2618eccc 100644
+--- a/assets/scripts/core/systems/TroopCommandLobbyInput.ts
++++ b/assets/scripts/core/systems/TroopCommandLobbyInput.ts
+@@ -13,10 +13,13 @@ import { gearIdOfUid, deriveGeneralBackpack } from './GeneralBackpackView';
+ import type { InventoryRecord } from './InventoryProjection';
+ import { BATTLE_MILESTONES } from './BattleRecordStats';
+ import { readGraduateHistory } from './nurture/AcademyHouseLearning';
++import { TROOP_COMMAND_CONFIG } from './TroopCommandBonus';
+ 
+ export interface TroopCommandLobbyInput {
+     /** 學府評級（最近一次結業）：S／A／B／C；沒有結業紀錄時不設 */
+     academyGrade?: string;
++    /** 歷史武將（isHistorical 為真、沒有學府評級）的學府強度；預設值在 troop-command.provisional.json 的 historical（1231d） */
++    academyStrength?: number;
+     /** 裝備增量總和（已穿戴的一般裝備，定義表上各屬性數值加總）；沒有穿戴時為 0 */
+     equipGain?: number;
+     /** 戰功稱號數（已達成且認得的里程碑數） */
+@@ -28,6 +31,8 @@ export interface TroopCommandLobbyGeneralView {
+     id: string;
+     academyGraduateHistory?: unknown;
+     battleRecord?: { milestones?: readonly string[] };
++    /** 史實武將標記（generals.json 的 isHistorical === true）；子嗣與未標記者不算歷史武將 */
++    isHistorical?: boolean;
+ }
+ 
+ /** 最近一次結業的評級；紀錄缺欄位或舊存檔沒有紀錄時回傳 undefined（不猜）。 */
+@@ -61,12 +66,29 @@ export function meritCountOf(general: TroopCommandLobbyGeneralView): number {
+     return BATTLE_MILESTONES.filter((m) => ids.indexOf(m.id) >= 0).length;
+ }
+ 
+-/** 大廳端組統軍輸入：只帶取得到資料的欄位。 */
++/**
++ * 歷史武將的學府強度（1231d）：歷史武將不能入學，沒有評級時視同舊底版量測的學府強度（平均＋一點，暫定）。
++ * 判斷欄位：武將的 isHistorical === true（generals.json 史實武將標 true；子嗣沒有此欄位，故為 0）。
++ */
++export function historicalAcademyStrengthOf(general: TroopCommandLobbyGeneralView): number | undefined {
++    if (general.isHistorical !== true) return undefined;
++    const value = TROOP_COMMAND_CONFIG.historical?.academy?.defaultStrength;
++    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
++}
++
++/** 大廳端組統軍輸入：只帶取得到資料的欄位。學府評級優先；沒有評級且為歷史武將時用歷史強度。 */
+ export function troopCommandLobbyInputOf(general: TroopCommandLobbyGeneralView, records: readonly InventoryRecord[]): TroopCommandLobbyInput {
+     const grade = academyGradeOfHistory(general.academyGraduateHistory);
++    const historical = grade === undefined ? historicalAcademyStrengthOf(general) : undefined;
+     return {
+         ...(grade !== undefined ? { academyGrade: grade } : {}),
++        ...(historical !== undefined ? { academyStrength: historical } : {}),
+         equipGain: equipGainOfGeneral(records, general.id),
+         meritCount: meritCountOf(general),
+     };
+ }
++
++/** 不經名冊的武將（敵將、內建武將）掛上同一套大廳輸入；沒有名冊資料的來源為 0。 */
++export function withTroopCommandLobby<T extends TroopCommandLobbyGeneralView>(config: T): T & { troopInput: TroopCommandLobbyInput } {
++    return { ...config, troopInput: troopCommandLobbyInputOf(config, []) };
++}
+diff --git a/tests/TroopCommandBattle.test.ts b/tests/TroopCommandBattle.test.ts
+index 0ee5884c76..14bb30a55f 100644
+--- a/tests/TroopCommandBattle.test.ts
++++ b/tests/TroopCommandBattle.test.ts
+@@ -28,6 +28,8 @@ import {
+ } from '../assets/scripts/battle/shared/TroopCommandInputs';
+ import {
+     academyGradeOfHistory,
++    historicalAcademyStrengthOf,
++    withTroopCommandLobby,
+     equipGainOfGeneral,
+     meritCountOf,
+     troopCommandLobbyInputOf,
+@@ -311,5 +313,55 @@ export function createTroopCommandBattleSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('歷史武將（非學府學生）學府強度＝預設值，高於畢業生平均（依資料檔的評等分布與強度表算）', () => {
++        const hist = TROOP_COMMAND_CONFIG.historical?.academy;
++        const counts = hist?.gradeCounts ?? {};
++        const total = Object.values(counts).reduce((a, b) => a + b, 0);
++        const weighted = Object.keys(counts).reduce((acc, g) => acc + counts[g] * (TROOP_COMMAND_CONFIG.tables.grade[g] ?? 0), 0);
++        const average = weighted / total;
++        assert.equals(180, total, '樣本 180 局');
++        assert.equals(true, Math.abs(average - 0.3167) < 0.001, `畢業生平均 ${average}`);
++        const strength = historicalAcademyStrengthOf({ id: 'cao-cao', isHistorical: true }) ?? -1;
++        assert.equals(hist?.defaultStrength, strength, '歷史武將取資料檔預設值');
++        assert.equals(true, strength > average && strength <= 1, `歷史 ${strength} > 平均 ${average}`);
++    });
++
++    suite.test('子嗣未入學（非史實、沒有結業紀錄）學府強度為 0；有評級的學生以評級為準', () => {
++        const kid = troopCommandLobbyInputOf({ id: 'kid' }, []);
++        assert.equals(false, 'academyStrength' in kid, '子嗣不帶學府強度');
++        const rec = { cohort: 1, academyId: 'yingchuan', grade: 'C', titleId: null, factors: [], mentorBonds: {} };
++        const graduate = troopCommandLobbyInputOf({ id: 'g', isHistorical: true, academyGraduateHistory: [rec] }, []);
++        assert.equals('C', graduate.academyGrade, '有評級以評級為準');
++        assert.equals(false, 'academyStrength' in graduate, '有評級不再套歷史強度');
++        const view = (troopInput: unknown) => ({ str: 0, int: 0, lea: 0, luk: 0, cha: 0, pol: 0, troopInput }) as Parameters<typeof troopCommandInputOfGeneral>[0];
++        assert.equals(0, normalizeSource('academy', troopCommandInputOfGeneral(view(kid))), '子嗣強度 0');
++        assert.equals(1, calculateTroopCommandMultiplier(troopCommandInputOfGeneral(view(kid)), coefOn(['academy'], 1)).multiplier, '子嗣乘數 1');
++    });
++
++    suite.test('歷史強度生效：係數>0 時，歷史武將出陣的小兵攻擊改變', () => {
++        const base = firstInfantryAttack(false, null, {});
++        const got = firstInfantryAttack(true, coefOn(['academy'], 0.5), { troopInput: { academyStrength: historicalAcademyStrengthOf({ id: 'h', isHistorical: true }) } });
++        assert.equals(true, got !== null && base !== null && got > base, `歷史強度應改變攻擊（基準 ${base}，實際 ${got}）`);
++    });
++
++    suite.test('敵將同規則：敵將沒有名冊結業紀錄，歷史敵將也吃到學府強度，與我方歷史主將乘數相同', () => {
++        setTroopCommandOverride(true);
++        setTroopCommandConfigOverride(coefOn(['academy'], 0.5));
++        try {
++            services().initialize();
++            const ctrl = new BattleController();
++            const hero = withTroopCommandLobby({ id: 'lu-bu', isHistorical: true });
++            const foe = withTroopCommandLobby({ id: 'cao-cao', isHistorical: true });
++            ctrl.initBattle(general('p', Faction.Player, { troopInput: hero.troopInput }), general('e', Faction.Enemy, { troopInput: foe.troopInput }));
++            const mp = ctrl.troopCommandMultiplierOf(Faction.Player);
++            const me = ctrl.troopCommandMultiplierOf(Faction.Enemy);
++            assert.equals(true, me > 1, `敵將有值（乘數 ${me}）`);
++            assert.equals(mp, me, '敵我同規則');
++        } finally {
++            setTroopCommandOverride(null);
++            setTroopCommandConfigOverride(null);
++        }
++    });
++
+     return suite;
+ }
