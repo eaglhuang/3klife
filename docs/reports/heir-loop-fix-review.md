@@ -9,3 +9,8 @@
 5. .loadfail 在空間不足時會被 _dropOldestCopy 刪掉；_preserveRaw 讀不到附屬鍵會略過、隨後照刪→可永久丟卡。建議 abandon 不刪傳承鍵。
 6. 備份變大，空間不足時回 BACKUP_FAILED/RESTORE_FAILED，不刪資料。匯出不含傳承鍵：放棄後匯入舊匯出檔拿不回卡（匯出缺漏屬既有）。
 7. ②：培育只靠結緣/轉生載母表，大廳開機走 loadSkills，修法有效；ServiceLoader:170 註解已過時。
+## fix2-r13.patch（只含傳承鍵；培育奧義另已併入疊層，可分開套；取代 fix-r13 的存檔部分）
+原則：傳承鍵只搬不刪；丟棄前併入 player.save.lineage-archive（不上傳、無讀回畫面，玩家目前拿不回歸檔內容）。
+歸檔寫失敗：放棄時卡留在現行鍵；重開／還原回失敗、不清除；空間不足只剝掉副本的非傳承內容。
+修前紅：fix-r13 上 6 項紅、fix2 全綠；寫備份失敗、舊備份缺鍵兩項修前本就綠（防回歸）。
+r18(1330590caa)：fix2-r18.patch＋restart-confirm.patch（可單套，文案依賴 fix2）全套 24960 過 0 紅 5 略。舊子集 1 紅＝I18nPermission「版內政策檔…」，未設 I18N_BASE_REF 時基底亦紅。歸檔只增不清。

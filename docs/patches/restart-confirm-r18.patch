@@ -1,0 +1,164 @@
+diff --git a/assets/scripts/core/services/SaveRestartText.ts b/assets/scripts/core/services/SaveRestartText.ts
+index 6911806e71..96477835cd 100644
+--- a/assets/scripts/core/services/SaveRestartText.ts
++++ b/assets/scripts/core/services/SaveRestartText.ts
+@@ -13,6 +13,7 @@ export const SAVE_RESTART_FALLBACK: Readonly<Record<string, string>> = {
+     'ui.cancel': '取消', // 既有鍵，重用
+     'save.io.close': '關閉', // 既有鍵，重用
+     'save.restart.confirm.ok': '確定重新開始',
++    'save.restart.again.body': '目前這局會留一份備份，取代原本那份。\n教官卡、英靈卡不帶進新局，按「還原上一局」可一起換回。\n更早備份裡的卡收在這台裝置，目前沒有畫面可以讀回。',
+     'save.restart.working': '備份中，請稍候…',
+     'save.restart.done': '已備份並清除舊進度，即將重新開始…',
+     'save.restart.fail.NO_SAVE': '目前沒有進度，不需要重新開始。',
+diff --git a/assets/scripts/ui/coreux/SettingsPage.ts b/assets/scripts/ui/coreux/SettingsPage.ts
+index 35fa253291..3da303bf6b 100644
+--- a/assets/scripts/ui/coreux/SettingsPage.ts
++++ b/assets/scripts/ui/coreux/SettingsPage.ts
+@@ -25,6 +25,8 @@ export interface SettingsHost {
+     /** 目前語言與換語言（宿主記住後重新載入）；不給就不畫語言切換 */
+     language?: { current: () => string; choose: (code: string) => void };
+     restartInfo: () => Promise<SaveRestartInfoResult>;
++    /** 重新開始的第二次確認（寫清楚卡片去哪）；回 false 表示取消 */
++    confirmRestartAgain: () => Promise<boolean>;
+     /** 執行重新開始或還原，過程訊息用 onStatus 回報；回傳 false 表示失敗、可以再試 */
+     runRestart: (kind: SettingsRestartKind, onStatus: (text: string) => void) => Promise<boolean>;
+     exportSave: () => Promise<string>;
+@@ -165,6 +167,14 @@ export class SettingsPage {
+             return;
+         }
+         this._busy = true;
++        if (kind === 'restart') {
++            this._refresh();
++            if (!(await this._host.confirmRestartAgain().catch(() => false))) {
++                this._busy = false;
++                this._refresh();
++                return;
++            }
++        }
+         // 成功後遊戲會重新載入，按鈕維持不能按
+         this._busy = await this._host.runRestart(kind, (text) => { this._status = text; this._refresh(); });
+         this._refresh();
+diff --git a/assets/scripts/ui/dev/SaveRestartDialogs.ts b/assets/scripts/ui/dev/SaveRestartDialogs.ts
+index 2fa91499b0..fd90b0b702 100644
+--- a/assets/scripts/ui/dev/SaveRestartDialogs.ts
++++ b/assets/scripts/ui/dev/SaveRestartDialogs.ts
+@@ -6,7 +6,7 @@
+  * 重新開始＝備份驗過才清舊檔；還原＝目前這局與備份對調。成功後重新載入遊戲。
+  * 備份、清除、對調的規則都在 PlayerSaveService。
+  */
+-import { game } from 'cc';
++import { game, type Node } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { PlayerRosterService } from '../../core/services/PlayerRosterService';
+ import { isApiFail } from '../../shared/api/ApiProtocol';
+@@ -14,6 +14,7 @@ import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
+ import { reloadApp, runRestartJob } from '../../core/services/SaveRestartRunner';
+ import { planAfterReload } from '../../core/services/SaveReloadFailPrompt';
+ import { SAVE_RESTART_FALLBACK, failureKey } from '../../core/services/SaveRestartText';
++import { uiConfirm } from '../kit/UiPopup';
+ import { showSaveReloadFailOverlay } from './SaveReloadFailOverlay';
+ 
+ function t(key: string): string {
+@@ -30,6 +31,17 @@ export async function restartInfo(): Promise<SaveRestartInfoResult> {
+     return { current: null, backup: null };
+ }
+ 
++/** 重新開始的第二次確認：共用確認彈窗，危險樣式（取消是主鈕） */
++export async function confirmRestartAgain(parent: Node): Promise<boolean> {
++    const text = (key: string) => ({ key, zhTW: SAVE_RESTART_FALLBACK[key] });
++    const answer = await uiConfirm(parent, {
++        key: 'save.restart.again', tone: 'danger',
++        title: text('save.restart.confirm.title'), body: text('save.restart.again.body'),
++        confirm: text('save.restart.confirm.ok'), cancel: text('ui.cancel'),
++    });
++    return answer === 'confirm';
++}
++
+ export type RestartKind = 'restart' | 'restore';
+ 
+ /** 玩家按下確定後執行；訊息用 onStatus 回報，成功回 true 並在 0.6 秒後重新載入遊戲，失敗回 false */
+diff --git a/assets/scripts/ui/dev/SettingsAboutModal.ts b/assets/scripts/ui/dev/SettingsAboutModal.ts
+index 3c1334e6e3..1e06dfbb1a 100644
+--- a/assets/scripts/ui/dev/SettingsAboutModal.ts
++++ b/assets/scripts/ui/dev/SettingsAboutModal.ts
+@@ -18,7 +18,7 @@ import { SettingsPage } from '../coreux/SettingsPage';
+ import { settingsText } from '../coreux/SettingsText';
+ import type { UxLookup } from '../coreux/UxText';
+ import { installDevToolOverlay } from './DevToolOverlay';
+-import { restartInfo, runRestartAndReload } from './SaveRestartDialogs';
++import { confirmRestartAgain, restartInfo, runRestartAndReload } from './SaveRestartDialogs';
+ 
+ export interface SettingsAboutOptions {
+     /** 從標題開：返回鈕寫「回標題」，並可匯入存檔（遊戲進行中匯入會被自動存檔蓋掉） */
+@@ -60,6 +60,7 @@ export function showSettingsAbout(parent: Node, options: SettingsAboutOptions =
+             },
+         },
+         restartInfo,
++        confirmRestartAgain: () => confirmRestartAgain(parent),
+         runRestart: runRestartAndReload,
+         exportSave: () => exportSaveToFile(port),
+         importSave: options.fromTitle ? () => importSaveFromFile(port) : undefined,
+diff --git a/i18n-requests/PROG-2-12361-restart-confirm.json b/i18n-requests/PROG-2-12361-restart-confirm.json
+new file mode 100644
+index 0000000000..d64699448f
+--- /dev/null
++++ b/i18n-requests/PROG-2-12361-restart-confirm.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-2-12361",
++  "requests": [
++    {
++      "key": "save.restart.again.body",
++      "zhTW": "目前這局會留一份備份，取代原本那份。\n教官卡、英靈卡不帶進新局，按「還原上一局」可一起換回。\n更早備份裡的卡收在這台裝置，目前沒有畫面可以讀回。",
++      "screen": "title-settings",
++      "maxWidth": 80,
++      "note": "重新開始第二次確認彈窗的說明；依賴傳承卡「只搬不刪」的修正。白話，不出現「AI」「系統」。"
++    }
++  ]
++}
+diff --git a/tests/CoreUxSettings.test.ts b/tests/CoreUxSettings.test.ts
+index f04eeefe37..bca8f4c320 100644
+--- a/tests/CoreUxSettings.test.ts
++++ b/tests/CoreUxSettings.test.ts
+@@ -78,10 +78,12 @@ export function createCoreUxSettingsSuite(): TestSuite {
+         // eslint-disable-next-line @typescript-eslint/no-require-imports
+         const { SettingsPage } = require('../assets/scripts/ui/coreux/SettingsPage') as { SettingsPage: { prototype: object } };
+         const calls: string[] = [];
++        let sure = false;
+         let finish: (ok: boolean) => void = () => undefined;
+         const host = {
+             version: '0', toggles: () => ON, toggle: (key: string) => { calls.push(key); },
+             restartInfo: () => Promise.resolve({ current: brief(1, 1, 6), backup: BACKUP }),
++            confirmRestartAgain: () => Promise.resolve(sure),
+             runRestart: (kind: string, onStatus: (text: string) => void): Promise<boolean> => { calls.push(kind); onStatus('進行中'); return new Promise<boolean>((resolve) => { finish = resolve; }); },
+             exportSave: () => Promise.resolve('ok'), importSave: () => new Promise(() => undefined), onClosed: () => { calls.push('closed'); },
+         };
+@@ -98,8 +100,15 @@ export function createCoreUxSettingsSuite(): TestSuite {
+         page._act('restart');
+         await settle();
+         assert.equals('restart', page._step);
++        // 第二次確認按取消：不執行，留在確認頁
++        page._act('ok');
++        await settle();
++        assert.equals('bgm', calls.join());
++        assert.equals('restart:false', `${page._step}:${page._busy}`);
++        sure = true;
+         page._act('ok');
+         page._act('ok');
++        await settle();
+         page._act('back');
+         assert.equals('restart:true:進行中', `${page._step}:${page._busy}:${page._status}`);
+         finish(false);
+diff --git a/tests/page-open-close-leak.test.ts b/tests/page-open-close-leak.test.ts
+index 25b5631984..1b85bf61b0 100644
+--- a/tests/page-open-close-leak.test.ts
++++ b/tests/page-open-close-leak.test.ts
+@@ -160,7 +160,7 @@ export function createPageOpenCloseLeakSuite(): TestSuite {
+ 
+     leakTest('設定', (parent) => {
+         const { SettingsPage } = require('../assets/scripts/ui/coreux/SettingsPage');
+-        const page = new SettingsPage(parent, { version: '0', toggles: () => ({}), toggle: () => undefined, restartInfo: () => Promise.resolve({ canRestart: false, canRestore: false }), runRestart: async () => false, exportSave: async () => '' });
++        const page = new SettingsPage(parent, { version: '0', toggles: () => ({}), toggle: () => undefined, restartInfo: () => Promise.resolve({ canRestart: false, canRestore: false }), confirmRestartAgain: async () => false, runRestart: async () => false, exportSave: async () => '' });
+         return { open: () => page.open(), close: () => page.close() };
+     });
+ 
