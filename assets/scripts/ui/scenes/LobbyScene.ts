@@ -348,9 +348,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
-import { battleResumeCore, registerBattleResumeCore, runBattleResumeFlow } from '../core/BattleResumePort';
-import { lobbyBattleResumeCore } from '../../battle/views/BattleResumeSession';
-import { battleResumeView } from '../core/BattleResumePrompt';
+import { gateUnfinishedBattle } from '../../battle/views/BattleResumeSession';
 import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
@@ -1489,8 +1487,7 @@ export class LobbyScene extends Component {
         this._startLobbyWire();
         this._bindYearEndReward();
         void this._fillVacantLead();
-        if (battleResumeEnabled()) registerBattleResumeCore(lobbyBattleResumeCore((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams)));
-        this._battleResumePending = !!battleResumeCore();
+        this._battleResumePending = battleResumeEnabled();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
@@ -4898,6 +4895,7 @@ export class LobbyScene extends Component {
     }
 
     private async _onClickExtremeChallenge(): Promise<void> {
+        if (await this._yieldToUnfinishedBattle()) return;
         const session = services().session;
         const encounter = this._extremeEncounterOf(session.extremeTaskStatus(Date.now()).stageId);
         if (!encounter) {
@@ -7572,9 +7570,14 @@ export class LobbyScene extends Component {
         if (!this._battleResumePending) this._openingPanels?.refreshOpeningLetter();
     }
 
+    /** 有沒打完的戰鬥就直接接著打，不跳詢問；true＝本次出戰到此為止（已進戰場或留在大廳） */
+    private async _yieldToUnfinishedBattle(): Promise<boolean> {
+        if (!battleResumeEnabled()) return false;
+        return (await gateUnfinishedBattle((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams))) !== 'free';
+    }
+
     private async _askBattleResume(): Promise<void> {
-        const core = battleResumeCore();
-        if (core && await runBattleResumeFlow(core, battleResumeView(this.node)) === 'left') return; // 進戰場中：別的窗不要跳
+        if (await this._yieldToUnfinishedBattle()) return; // 進戰場中：別的窗不要跳
         if (!this.node?.isValid) return;
         this._battleResumePending = false;
         this._openingPanels?.refreshOpeningLetter();
@@ -9754,6 +9757,7 @@ export class LobbyScene extends Component {
 
     /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
     private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
+        if (await this._yieldToUnfinishedBattle()) return;
         const lordWarId = this._lordWarPrep;
         this._yearEndPrep = null;
         this._lordWarPrep = null;
@@ -13047,6 +13051,7 @@ export class LobbyScene extends Component {
     }
 
     private async _startBattle(battleTactic?: BattleTactic): Promise<void> {
+        if (await this._yieldToUnfinishedBattle()) return;
         if (this._yearEndPrep) {
             await this._launchYearEndDefense(this._yearEndPrep);
             return;

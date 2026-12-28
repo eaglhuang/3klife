@@ -63,10 +63,87 @@ function heldUnsaved(): boolean {
     try { return JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.battleId === session.lastBattleClaimId; } catch { return false; }
 }
 
-/** 本機有沒有一場還沒打完、可以接的暫存（和大廳詢問同一套判斷） */
-function hasUnfinishedBattle(): boolean {
-    if (heldUnsaved()) return true; // 開新戰會蓋掉唯一的備份
-    return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId).status === 'ok';
+/** 大廳出戰、大廳開機、戰場接續共用的判斷結果 */
+export type UnfinishedBattle =
+    | { kind: 'none' }
+    | { kind: 'resume'; snapshot: BattleResumeSnapshot }
+    | { kind: 'save-first' }
+    | { kind: 'rejected'; reason: BattleResumeRejectReason };
+
+/** free＝沒有要接的場，照常出戰；entered＝已進那一場；held＝留在大廳（已用提示說明） */
+export type UnfinishedGate = 'free' | 'entered' | 'held';
+
+const SAVE_FIRST_TOAST = { key: 'ui.battle_resume.save_first', fallback: '上一場戰果還沒寫進存檔，請稍後再試' };
+const GAVE_UP_TOAST = { key: 'ui.battle_resume.gave_up', fallback: '上一場戰鬥連續開不起來，已收掉' };
+const CONTINUED_TOAST = { key: 'ui.battle_resume.continued', fallback: '接著打上一場' };
+
+/** 同一場連續開不起來幾次就收掉 */
+const ATTEMPT_LIMIT = 2;
+const ATTEMPT_KEY = `${BATTLE_RESUME_KEY}.attempt`;
+
+function readAttempt(battleId: string): number {
+    try {
+        const [id, n] = (firstSightStorage()?.getItem(ATTEMPT_KEY) ?? '').split('|');
+        return id === battleId ? Number(n) || 0 : 0;
+    } catch { return 0; }
+}
+
+function writeAttempt(battleId: string, n: number): void {
+    try { firstSightStorage()?.setItem(ATTEMPT_KEY, `${battleId}|${n}`); } catch { /* 本機儲存不可用 */ }
+}
+
+/** 接著打成功（重播完、畫面掛好）才呼叫：次數歸零 */
+export function clearAttempt(): void {
+    try { firstSightStorage()?.setItem(ATTEMPT_KEY, ''); } catch { /* 本機儲存不可用 */ }
+}
+
+/** 要接這一場先記一次；已經開不起來 ATTEMPT_LIMIT 次就收掉，回 false */
+function takeAttempt(battleId: string): boolean {
+    const tries = readAttempt(battleId);
+    if (tries >= ATTEMPT_LIMIT) {
+        clearBattleResume(firstSightStorage());
+        clearAttempt();
+        return false;
+    }
+    writeAttempt(battleId, tries + 1);
+    return true;
+}
+
+/** 本機有沒有一場還沒打完、可以接的暫存：大廳與戰場只用這一個判斷 */
+export function unfinishedBattle(now: number = Date.now()): UnfinishedBattle {
+    if (!battleResumeEnabled()) return { kind: 'none' };
+    if (heldUnsaved()) return { kind: 'save-first' };
+    const storage = firstSightStorage();
+    const read = readBattleResume(storage, now, RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
+    if (read.status === 'none') return { kind: 'none' };
+    if (read.status === 'ok') return { kind: 'resume', snapshot: read.snapshot };
+    clearBattleResume(storage);
+    return read.reason === 'settled' ? { kind: 'none' } : { kind: 'rejected', reason: read.reason };
+}
+
+function toast(t: { key: string; fallback: string }): void {
+    try { services().event.emit('SHOW_TOAST', { message: services().i18n.tr(t.key, t.fallback), duration: 3 }); } catch { /* 提示出不來不影響流程 */ }
+}
+
+/** 出戰前（大廳出戰、開機）與戰場接續都呼叫這裡；不扣任何出戰成本 */
+export async function gateUnfinishedBattle(enterBattle: (entry: unknown) => void, now: () => number = Date.now): Promise<UnfinishedGate> {
+    if (replayFailed) {
+        replayFailed = false;
+        toast({ key: 'ui.battle_resume.replay_failed', fallback: '上一場戰鬥重播對不上，已收掉' });
+        return 'free';
+    }
+    let state = unfinishedBattle(now());
+    if (state.kind === 'save-first') {
+        await services().session.flushBattleClaim?.().catch(() => undefined);
+        state = unfinishedBattle(now());
+        if (state.kind === 'save-first') { toast(SAVE_FIRST_TOAST); return 'held'; }
+    }
+    if (state.kind === 'none') return 'free';
+    if (state.kind === 'rejected') { toast({ key: 'ui.battle_resume.discarded', fallback: '上一場未完成的戰鬥已收掉' }); return 'free'; }
+    if (!takeAttempt(state.snapshot.battleId)) { toast(GAVE_UP_TOAST); return 'held'; }
+    pending = { snapshot: state.snapshot, mode: 'resume' };
+    enterBattle(state.snapshot.entry);
+    return 'entered';
 }
 
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
@@ -122,6 +199,16 @@ export class BattleResumeRecorder {
     private gone = false;
     /** 別的分頁有一場沒打完：這一頁不可開新戰（暫存與分頁鎖都不動） */
     private refused = false;
+    private refusedToast: { key: string; fallback: string } | null = null;
+
+    /** 接不了時要說的一句話（戰場端失敗後用） */
+    public get refusedMessage(): { key: string; fallback: string } | null { return this.refusedToast; }
+
+    private refuse(t: { key: string; fallback: string }): void {
+        this.refused = true;
+        this.refusedToast = t;
+        this.eligible = false;
+    }
 
     /** 在開戰準備用到亂數與折扣之前建立；接著打時把它們撥回當時 */
     constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
@@ -129,11 +216,13 @@ export class BattleResumeRecorder {
         if (!rematch) pending = null;
         this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
-        // 正常出征前大廳一定先問過；這時還有沒打完的場，代表本頁停在舊大廳
-        if (!this.resuming && !rematch && hasUnfinishedBattle()) {
-            this.refused = true;
-            this.eligible = false;
-            return;
+        if (!this.resuming && !rematch) {
+            const state = unfinishedBattle();
+            if (state.kind === 'save-first') { this.refuse(SAVE_FIRST_TOAST); return; }
+            if (state.kind === 'resume') {
+                if (!takeAttempt(state.snapshot.battleId)) { this.refuse(GAVE_UP_TOAST); return; }
+                this.resuming = { snapshot: state.snapshot, mode: 'resume' };
+            }
         }
         writeOwner(this.token);
         this.claimed = true;
@@ -212,6 +301,7 @@ export class BattleResumeRecorder {
             this.settle();
             return false;
         }
+        if (resumed) clearAttempt();
         // 重播中就結算掉了（settle 已被呼叫）：不再掛紀錄器
         if (!this.eligible) return true;
         const journal: BattleJournal = new BattleJournal(ctrl, random, () => {

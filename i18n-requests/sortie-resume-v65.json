@@ -1,0 +1,10 @@
+{
+  "task": "sortie-resume-v65",
+  "requests": [
+    { "key": "ui.battle_resume.continued", "zhTW": "接著打上一場", "zhCN": "接着打上一场", "en": "Continuing the last battle", "ja": "前回の戦いを続けます", "screen": "battle", "maxWidth": 220, "note": "出戰時有未打完的戰鬥，直接進那一場；進場後自動消失" },
+    { "key": "ui.battle_resume.save_first", "zhTW": "上一場戰果還沒寫進存檔，請稍後再試", "zhCN": "上一场战果还没写进存档，请稍后再试", "en": "The last battle result is not saved yet. Please try again shortly.", "ja": "前回の戦果がまだ保存されていません。少し待ってから再度お試しください。", "screen": "lobby", "maxWidth": 400, "note": "結算還沒寫進存檔，補存失敗；不開新的一場" },
+    { "key": "ui.battle_resume.gave_up", "zhTW": "上一場戰鬥連續開不起來，已收掉", "zhCN": "上一场战斗连续打不开，已收掉", "en": "The last battle could not be reopened, so it was closed.", "ja": "前回の戦いを何度開いても再開できなかったため、閉じました。", "screen": "lobby", "maxWidth": 400, "note": "同一場連續 2 次開不起來，收掉並回大廳" },
+    { "key": "ui.battle_resume.replay_failed", "zhTW": "上一場戰鬥重播對不上，已收掉", "zhCN": "上一场战斗重播对不上，已收掉", "en": "The last battle could not be replayed, so it was closed.", "ja": "前回の戦いを再現できなかったため、閉じました。", "screen": "lobby", "maxWidth": 400, "note": "重播對不上，收掉那一場" },
+    { "key": "ui.battle_resume.discarded", "zhTW": "上一場未完成的戰鬥已收掉", "zhCN": "上一场未完成的战斗已收掉", "en": "The unfinished last battle was closed.", "ja": "前回の未完了の戦いは閉じられました。", "screen": "lobby", "maxWidth": 400, "note": "暫存讀不出或已過期，收掉" }
+  ]
+}

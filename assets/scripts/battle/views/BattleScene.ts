@@ -828,9 +828,12 @@ export class BattleScene extends Component {
       if (resume.resuming) await this.battleUIBridge!.featsReady();
       if (!resume.ready(this.ctrl, this.battleUIBridge!.battleRewardSeed)) {
         coverDeadline.done();
+        const refusedToast = resume.refusedMessage;
+        if (refusedToast) services().event.emit('SHOW_TOAST', { message: services().i18n.tr(refusedToast.key, refusedToast.fallback), duration: 3 });
         services().scene.switchScene(SceneName.Lobby); // 大廳會說明接不回來的原因
         return;
       }
+      if (resume.resuming) services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.battle_resume.continued', '接著打上一場'), duration: 3 });
       // 跨場記住的自動代打掛好紀錄器後才開，代打的回合才記得到
       if (battleResumeEnabled() && autoPlayPref && !resume.resuming) services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
 
