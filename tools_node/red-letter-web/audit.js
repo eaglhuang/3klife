@@ -327,7 +327,9 @@ function run(total, seqFor, label, withAtt) {
             // 提及：還沒提滿 2 次的事件必須提；冷淡只需提到造成冷淡的那件事（提滿就不算漏）
             const histCount = (k) => history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
             const negs = events.filter((k) => k === 'neglect' || k === 'quarrel');
-            const pendingEv0 = res.attitude === 'cold' ? (negative ? negs : []) : events;
+            // 總PM 12/29 裁定④：冷淡的喪事、失城信只要「大事＋收尾」；冷落、吵架那句允許省略（人家家裡出事時不翻舊帳）
+            const coldQuietMajor = res.attitude === 'cold' && !!res.majorKey && !!major && (major.kind === 'funeral' || major.kind === 'city-lost');
+            const pendingEv0 = res.attitude === 'cold' ? (negative && !coldQuietMajor ? negs : []) : events;
             const pendingEv = res.majorKey && major ? pendingEv0.filter((k) => !core.isSameClassAsMajor(major.kind, k)) : pendingEv0;
             // 未提過的事件（histCount=0）；池裡沒有任何往事句的記為缺句，不算 mentionMiss
             const pendingAll = pendingEv.filter((k) => histCount(k) === 0);
