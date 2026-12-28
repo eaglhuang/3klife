@@ -3,7 +3,7 @@
  * No save access, no side effects, no display text. Thresholds live in resources/data/life-bond-stages.json.
  * The input types are the contract for later save wiring.
  */
-import { isAtLeast } from '../../shared/rules/AgeGate';
+import { ADULT_ONLY_AGE, isAtLeast } from '../../shared/rules/AgeGate';
 import stageData from '../../../resources/data/life-bond-stages.json';
 import { isKnownKinPair } from './LifeBonds';
 
@@ -111,7 +111,7 @@ export interface BondStagesConfig {
     romance: BondStageRule[];
 }
 
-export const BOND_STAGES_CONFIG: BondStagesConfig = stageData as BondStagesConfig;
+export const BOND_STAGES_CONFIG: BondStagesConfig = { ...(stageData as Omit<BondStagesConfig, 'romanceMinAge'>), romanceMinAge: ADULT_ONLY_AGE };
 
 function blockReason(f: BondStageFacts, next: number, cfg: BondStagesConfig): BondBlockReason | null {
     const { a, b } = f;

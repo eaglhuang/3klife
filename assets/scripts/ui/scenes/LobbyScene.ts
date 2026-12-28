@@ -258,6 +258,7 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
 import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
 import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
 import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
+import { JOB_CHANGE_MIN_AGE } from '../../core/systems/JobChange';
 import { borrowGeneralPortrait, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { PortraitBorrows } from '../core/PortraitBorrows';
 import { borrowInto, dropSpriteBorrow } from '../core/AvatarBorrows';
@@ -9855,7 +9856,7 @@ export class LobbyScene extends Component {
             if (met === false) return;
             const session = services().session;
             const adultIds = (): Set<string> => new Set(session.roster
-                .filter((g) => g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
+                .filter((g) => g.status !== 'dead' && (g.age ?? 0) >= JOB_CHANGE_MIN_AGE)
                 .map((g) => g.id));
             let adults = adultIds();
             const hall = { settled: 0, succeeded: 0, grain: 0, gold: 0, silver: 0, generalExp: 0 };

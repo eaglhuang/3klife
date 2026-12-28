@@ -96,7 +96,7 @@ export function createBondingSetupSuite(): TestSuite {
         assert.equals('母方：無人可選', view.texts.motherName);
     });
 
-    suite.test('只列出存活、滿 20 歲、未轉教官的武將；上一位 / 下一位循環切換', () => {
+    suite.test('只列出存活、滿 18 歲、未轉教官的武將；上一位 / 下一位循環切換', () => {
         const { flow } = makeRig([
             general('a', '男'),
             general('kid', '男', { age: 12 }),

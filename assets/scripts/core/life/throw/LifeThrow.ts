@@ -6,6 +6,7 @@
  * 不負責：拖曳手勢、拋物線動畫、冒泡文字（只回 i18n key）、友好度／心情／銀兩落地（呼叫端依 effects 寫入）、
  *         單挑模擬（效果 duel 只是邀約，交給 DuelInvite.checkDuelInvite／startDuel）、結緣資格（match 只是相親請求，仍走 BRD-01 檢驗）。
  */
+import { ADULT_ONLY_AGE } from '../../../shared/rules/AgeGate';
 import throwJson from '../../../../resources/data/life-throw-events.json';
 
 export type ThrowGender = 'm' | 'f';
@@ -99,7 +100,9 @@ export interface ThrowConfig {
     events: ThrowEventDef[];
 }
 
-export const DEFAULT_THROW_CONFIG: ThrowConfig = throwJson as unknown as ThrowConfig;
+const THROW_DATA = throwJson as unknown as ThrowConfig;
+/** 戀愛年齡不放資料檔，一律讀共用門檻 */
+export const DEFAULT_THROW_CONFIG: ThrowConfig = { ...THROW_DATA, limits: { ...THROW_DATA.limits, romanceMinAge: ADULT_ONLY_AGE } };
 
 // ───────────────────────── 能否抓起 ─────────────────────────
 

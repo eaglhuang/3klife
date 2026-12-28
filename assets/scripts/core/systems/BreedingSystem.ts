@@ -56,6 +56,7 @@ import { applyFateInheritance } from './LuckFateInheritance';
 import { applyBloodlineMutation } from './LuckBloodlineMutation';
 import { PINK_TERRAIN_FACTOR_KEYS } from './BattleAptitude';
 import { inheritChildAptitudes } from './ChildAptitudeInheritance';
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 import { evaluateMarriageVitality, type MarriageVitalityResult } from './MarriageVitality';
 import { applyClanTraditionSeed, getClanLineageRules, type ClanTradition } from './ClanTradition';
 import { inheritCareerMarks } from './nurture/AcademyInheritAndMarks';
@@ -70,7 +71,8 @@ export const DEFAULT_BREEDING_RULES: Readonly<BreedingRulesConfig> = {
     pregnancyLockSeasons: 2,
 };
 
-export const BREEDING_MIN_AGE = 20;
+/** 提親、婚配、結緣同一條門檻：滿 18（使用者 2026-12-28 裁定，取代 20）。數字只在 AgeGate 改 */
+export const BREEDING_MIN_AGE = ADULT_ONLY_AGE;
 export const FATHER_VIGOR_COST = 50;
 export const MOTHER_VIGOR_COST = 100;
 /** 2026-11-20 裁決（PROG-2-9180）：受孕後待產 2 季（原 4 季，對應 breeding-rules.json） */

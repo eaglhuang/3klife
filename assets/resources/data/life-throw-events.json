@@ -87,7 +87,6 @@
     "romancePerDay": 3,
     "duelPerDay": 2,
     "matchPerSeason": 6,
-    "romanceMinAge": 20,
     "elderAge": 60,
     "elderGap": 20,
     "hostileFriendship": -30,

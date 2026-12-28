@@ -281,11 +281,11 @@ export function createBreedingSuite(): TestSuite {
         assert.equals(6, lifetimeBreedingCap(makeGeneral('a', '男', { maxVitality: 120, breedingCapBonus: 3 })));
     });
 
-    suite.test('資格：未滿 20、精力不足、同性、待產、已達上限、教官卡、死亡都擋下', () => {
+    suite.test('資格：未滿 18、精力不足、同性、待產、已達上限、教官卡、死亡都擋下', () => {
         const ok = checkBreedingEligibility(makeGeneral('f', '男'), makeGeneral('m', '女'));
         assert.isTrue(ok.ok);
         const bad = checkBreedingEligibility(
-            makeGeneral('f', '女', { age: 19, vitality: 40, isMentorCard: true }),
+            makeGeneral('f', '女', { age: 17, vitality: 40, isMentorCard: true }),
             makeGeneral('m', '女', { vitality: 99, pregnancySeasonsLeft: 2, breedingCount: 4, status: 'dead' }),
         );
         for (const reason of ['father-not-male', 'father-underage', 'father-low-vigor', 'father-mentor-card', 'mother-low-vigor', 'mother-pregnant', 'mother-breeding-cap', 'mother-dead']) {

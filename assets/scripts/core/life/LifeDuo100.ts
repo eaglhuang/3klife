@@ -9,6 +9,7 @@
  * - 以季序與武將 id 決定性挑選；同樣輸入永遠得到同一則。
  */
 import type { GeneralConfig } from '../models/GeneralUnit';
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 import { isGeneralDead } from '../systems/GeneralAging';
 import { hashSeed } from './LifeSeedRng';
 
@@ -16,7 +17,7 @@ export type Duo100Relation = 'stranger' | 'acquaintance' | 'friend' | 'rival' | 
 /** 由呼叫端給的基礎關係（不含「認識」；認識由好感／互動紀錄推得） */
 export type Duo100BaseRelation = 'stranger' | 'friend' | 'rival' | 'spouse' | 'sworn' | 'family';
 
-export const DUO100_ROMANCE_MIN_AGE = 18;
+export const DUO100_ROMANCE_MIN_AGE = ADULT_ONLY_AGE;
 export const DUO100_PLAY_MIN_AGE = 16;
 
 export interface Duo100Choice { textKey: string; resultKey: string; affinity: number }

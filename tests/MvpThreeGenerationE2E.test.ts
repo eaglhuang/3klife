@@ -78,6 +78,8 @@ export function createMvpThreeGenerationE2ESuite(): TestSuite {
 
         // ── 祖輩退役成教官卡，帶第三代培育畢業 ──
         // 年滿 65 歲由系統強制轉教官卡（SPI-01 退役雙軌，PROG-2-1994）
+        // 婚配門檻改滿 18 後，第二代成婚時祖輩還差兩年，先過季等到退役
+        await advanceUntil(w, () => (find(w, 'grandpa')?.age ?? 0) >= 65, 16);
         assert.isTrue((find(w, 'grandpa')?.age ?? 0) >= 65, '祖輩年滿 65');
         assert.isTrue((find(w, 'grandpa') as { isMentorCard?: boolean } | undefined)?.isMentorCard === true, '祖輩已被系統強制轉教官卡');
         const mentors = await w.legacy.getMentorCards();
