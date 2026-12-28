@@ -8,6 +8,9 @@ import { isLineBlockedFor, setActualAgeSource } from '../assets/scripts/core/sys
 import { DEFAULT_THROW_CONFIG as THROW, classifyPersonZone } from '../assets/scripts/core/life/throw/LifeThrow';
 import { BOND_STAGES_CONFIG, evaluateBondStage, type BondStageFacts } from '../assets/scripts/core/life/LifeBondStages';
 import { becomeConfidants, LIFE_BONDS_CONFIG, marryConfidants, type LifeBondPerson } from '../assets/scripts/core/life/LifeBonds';
+import {
+    DUO100_ROMANCE_MIN_AGE, pickDuo100, type Duo100Item, type Duo100PairFacts, type Duo100Person,
+} from '../assets/scripts/core/life/LifeDuo100';
 import { assert, TestSuite } from './TestRunner';
 
 /** 17 未成年、18 成年、undefined 年齡不明 */
@@ -89,6 +92,24 @@ export function createRomanceMinAge18Suite(): TestSuite {
 
     suite.test('提親（名門上門、當家判定）走同一個主閘 isAdultAge；17 與年齡不明不放行', () => {
         for (const [label, age, adult] of AGES) assert.equals(adult, isAdultAge(age), label);
+    });
+
+    suite.test('入口五：小互動 100 感情類（romance）；17 與年齡不明不挑中，18 可挑中', () => {
+        const item: Duo100Item = {
+            id: 'romance_probe', place: 'mkt_street', period: null, rel: 'stranger', romance: true,
+            gestureA: 'yield', gestureB: 'yield',
+            choices: [{ textKey: 'k1', resultKey: 'k2', affinity: 1 }, { textKey: 'k3', resultKey: 'k4', affinity: 0 }],
+        };
+        assert.equals(18, DUO100_ROMANCE_MIN_AGE);
+        const stranger = (): Duo100PairFacts => ({ base: 'stranger', affinity: null, interacted: false });
+        for (const [label, age, adult] of AGES) {
+            const people: Duo100Person[] = [
+                { id: 'p_a', age: age ?? null, student: false, dead: false },
+                { id: 'p_b', age: 25, student: false, dead: false },
+            ];
+            const pick = pickDuo100([item], 'mkt_street', null, 0, people, stranger);
+            assert.equals(adult, pick !== null, `${label} 感情類挑選`);
+        }
     });
 
     return suite;
