@@ -244,7 +244,8 @@ function run(total, seqFor, label, withAtt) {
         if (withAtt) {
             if (!res.attitude || res.attitudeReasons.length === 0) c.attMissing++;
             const prefix = PERSON_PREFIX[pid];
-            if (res.segIds.some((id) => id.indexOf(prefix) < 0 && id.indexOf('main.') !== 0 && id.indexOf('att.main.') !== 0)) c.personaMismatch++;
+            // major.generic.* 是「不分人物」的通用事實句（第 8 點），不算別人的段落
+            if (res.segIds.some((id) => id.indexOf(prefix) < 0 && id.indexOf('main.') !== 0 && id.indexOf('att.main.') !== 0 && id.indexOf('major.generic.') !== 0)) c.personaMismatch++;
             if (res.majorKey) c.majorUsed++;
             if (res.attitude === 'cold' && res.lines.some((l) => l.slot === 'question' || l.slot === 'reply')) c.coldViolation++;
             if (res.habitKind) c.habitUsed++;
@@ -264,9 +265,11 @@ function run(total, seqFor, label, withAtt) {
             const pendingEv = res.attitude === 'cold' ? (negative ? negs : []) : events;
             // 未提過的事件（histCount=0）；池裡沒有任何往事句的記為缺句，不算 mentionMiss
             const pendingAll = pendingEv.filter((k) => histCount(k) === 0);
-            const hasSentence = (k) => content.segments.people[pid].memory.some((s) => s.event === k && s.text.indexOf(PLACEHOLDER) < 0 && (res.attitude !== 'cold' || s.attitude === 'cold'));
+            // 喪事、敗仗那封只收安靜句（composer quietOkForNoJoke，既有規則）：沒有安靜的往事句同樣記為缺句（gapNoSentence），不算 mentionMiss
+            const quiet = !!res.majorKey && !!major && core.isQuietMajorKind(major.kind);
+            const hasSentence = (k) => content.segments.people[pid].memory.some((s) => s.event === k && s.text.indexOf(PLACEHOLDER) < 0 && (res.attitude !== 'cold' || s.attitude === 'cold') && (!quiet || core.quietOkForNoJoke(s)));
             const pending = pendingAll.filter((k) => hasSentence(k));
-            if (pendingAll.length > pending.length) c.gapNoSentence++;
+            if (pendingAll.length > pending.length) { c.gapNoSentence++; if (process.env.AUDIT_DEBUG) process.stderr.write(`GAPMEM ${label} ${pid} att=${res.attitude} quiet=${quiet} missing=${pendingAll.filter((k) => !hasSentence(k))}\n`); }
             if (pending.length > 0 && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
             if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
         }
@@ -291,7 +294,10 @@ function run(total, seqFor, label, withAtt) {
             // 日常信：非冷淡要開頭、近況、結尾俱全、3～5 段；冷淡 1～2 段（開頭必有）
             const slotsHave = (k) => res.lines.some((l) => l.slot === k);
             if (withAtt && res.attitude === 'cold') {
-                if (res.lines.length < 1 || res.lines.length > 2 || !slotsHave('open')) c.emptySegment++;
+                // 總PM 12/29 裁定①：大事當開頭、不另寫開場（冷淡信同；喪事敗仗的冷淡信只有大事段一段）
+                if (res.lines.length < 1 || res.lines.length > 2 || !(slotsHave('open') || slotsHave('major'))) c.emptySegment++;
+                // 只剩大事一段時仍要有兩句以上（總PM-C3：冷淡信至少兩句）
+                else if (res.lines.length === 1 && !slotsHave('open') && (res.lines[0].text.match(/[。！？]/g) || []).length < 2) c.emptySegment++;
             } else if (res.lines.length < 3 || res.lines.length > 5 || !(slotsHave('open') || slotsHave('major')) || !(slotsHave('status') || slotsHave('recent')) || !slotsHave('close')) {
                 // 總PM 12/29 裁定：大事段可當開頭（①）；近況段或最近互動段至少一個（②）。此為規格變更，非放寬。
                 c.emptySegment++;
