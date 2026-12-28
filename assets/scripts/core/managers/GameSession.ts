@@ -356,7 +356,7 @@ import { countGeneralBagSlots } from '../systems/BagDomain';
 import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
 import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
 import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
-import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
+import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyGoneReason, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
 import type { TallyChangeResult } from '../systems/TallySlotController';
 import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
 import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
@@ -4263,9 +4263,20 @@ export class GameSession implements AcademyRecordPort {
         await this._autoSaveAfterTallyChange();
     }
 
-    /** 把君主持有的虎符裝到武將身上；武將不在名冊、虎符不存在、已被持有或武將已有虎符時回傳失敗 */
+    /** 已故、被俘、已退役的武將不能再裝虎符（卸下不受限）；可裝回 null */
+    private _tallyGoneReason(generalId: string): TallyGoneReason | null {
+        const general = this._rosterRead().find((g) => g.id === generalId);
+        if (!general) return null;
+        if (isGeneralDead(general)) return 'sortie.block.dead';
+        if (isCaptive(general)) return 'sortie.block.captive';
+        return (general as { isMentorCard?: boolean }).isMentorCard ? 'sortie.block.retiredMentor' : null;
+    }
+
+    /** 把君主持有的虎符裝到武將身上；武將不在名冊、已離隊、虎符不存在、已被持有或武將已有虎符時回傳失敗 */
     public async equipTally(cardUid: string, generalId: string): Promise<TallyHoldingsResult | null> {
         if (!this._rosterRead().some((g) => g.id === generalId)) return null;
+        const gone = this._tallyGoneReason(generalId);
+        if (gone !== null) return { ok: false, reason: gone, state: this._tallyHoldings };
         const card = this._tallyCards[cardUid];
         const result = equipTally(this._tallyHoldings, cardUid, generalId);
         const committed = await this._commitTallyResult(result);
@@ -4334,6 +4345,7 @@ export class GameSession implements AcademyRecordPort {
         const oldUid = tallyOfGeneral(this._tallyHoldings, generalId);
         const next = cardUid === null ? null : this._tallyCards[cardUid];
         if (cardUid === null ? oldUid === null : !next) return invalid;
+        if (cardUid !== null && this._tallyGoneReason(generalId) !== null) return invalid;
         let holdings = this._tallyHoldings;
         if (oldUid !== null) holdings = unequipTally(holdings, oldUid).state;
         if (cardUid !== null) {

@@ -18,7 +18,10 @@ export interface TallyHoldings {
     readonly holders: Readonly<Record<string, TallyHolder>>;
 }
 
-export type TallyHoldingsFailReason = 'UNKNOWN_TALLY' | 'ALREADY_HELD' | 'NOT_HELD' | 'GENERAL_HAS_TALLY';
+export type TallyHoldingsFailReason = 'UNKNOWN_TALLY' | 'ALREADY_HELD' | 'NOT_HELD' | 'GENERAL_HAS_TALLY' | TallyGoneReason;
+
+/** 武將已離隊而裝不上；值沿用出陣阻擋的語系鍵 */
+export type TallyGoneReason = 'sortie.block.dead' | 'sortie.block.captive' | 'sortie.block.retiredMentor';
 
 export type TallyHoldingsResult =
     | { ok: true; state: TallyHoldings }

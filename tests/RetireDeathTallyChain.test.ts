@@ -50,7 +50,9 @@ export function createRetireDeathTallyChainSuite(): TestSuite {
         // 舊存檔：已退役的人名下還掛著虎符
         await a.retireGeneral('old');
         a.consumeTallyNotices();
-        await a.equipTally('t2', 'old');
+        // 現在裝不上了，直接擺出舊資料再存檔
+        (a as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings = { holders: { ...a.tallyHoldings, t2: 'old' } };
+        await a.save();
         const b = createSession(adapter, []);
         assert.isTrue(await b.load());
         assert.equals(null, b.tallyOf('old'));
