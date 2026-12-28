@@ -1,0 +1,41 @@
+{
+  "schema": "red-letter-layout.v1",
+  "draftNote": "草稿：數值待美術與 PM 定稿；網頁與 Cocos 畫面都讀這份。",
+  "design": { "widthPx": 414, "heightPx": 896, "orientation": "portrait" },
+  "colors": {
+    "pageBg": "#FBF4F6",
+    "handkerchiefBg": "#F8EEF1",
+    "paperHer": "#F6D7E0",
+    "paperMine": "#F5F0E1",
+    "ink": "#4A3B40",
+    "inkMuted": "#9C8A90",
+    "accent": "#D98BA3",
+    "rule": "#E7CBD4",
+    "buttonFill": "#E9B8C7",
+    "buttonInk": "#4A3B40"
+  },
+  "spacing": {
+    "page": 16,
+    "section": 12,
+    "paragraph": 10,
+    "letterInner": 22,
+    "buttonGap": 10
+  },
+  "type": {
+    "bodyPx": 17,
+    "bodyLineHeight": 1.9,
+    "titlePx": 20,
+    "smallPx": 13,
+    "fontFamily": "\"KaiTi\", \"STKaiti\", \"楷體\", \"DFKai-SB\", serif"
+  },
+  "paperStretch": {
+    "mode": "SLICED",
+    "sliceInsetPx": { "left": 48, "right": 48, "top": 56, "bottom": 56 },
+    "note": "信箋底圖一律可拉伸（9-slice），長短信不變形；Cocos 用 SLICED，網頁用 border-image。"
+  },
+  "envelope": { "widthRatio": 0.86, "heightPx": 120, "radiusPx": 8 },
+  "button": { "minHeightPx": 44, "radiusPx": 22 },
+  "emoji": { "sizePx": 18, "fallback": "hand-drawn-circle" },
+  "statusPanel": { "collapsedHeightPx": 48 },
+  "envelopeDeckPx": 0
+}

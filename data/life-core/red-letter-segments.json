@@ -1,0 +1,734 @@
+{
+  "schema": "red-letter-segments.v1",
+  "draftNote": "全部為草稿，待 PM 審；日常拼湊段落由 Antigravity 補完。每段每人至少 4 個。",
+  "slots": [
+    "open",
+    "status",
+    "memory",
+    "reply",
+    "question",
+    "close"
+  ],
+  "tones": [
+    "calm",
+    "warm",
+    "lively",
+    "dry",
+    "tender"
+  ],
+  "toneCompat": {
+    "calm": [
+      "calm",
+      "warm",
+      "dry",
+      "tender"
+    ],
+    "warm": [
+      "calm",
+      "warm",
+      "lively",
+      "dry",
+      "tender"
+    ],
+    "lively": [
+      "lively",
+      "warm"
+    ],
+    "dry": [
+      "dry",
+      "calm",
+      "warm"
+    ],
+    "tender": [
+      "tender",
+      "calm",
+      "warm"
+    ]
+  },
+  "seasonWords": {
+    "spring": "春寒",
+    "summer": "暑氣",
+    "autumn": "秋風",
+    "winter": "冬寒"
+  },
+  "trust": {
+    "base": 40,
+    "min": 0,
+    "max": 100,
+    "tenderMin": 55,
+    "choiceDelta": {
+      "a": 3,
+      "b": 1,
+      "c": 2
+    },
+    "draftNote": "草稿：回法 a/b/c 的信任加減為暫定值，待 PM 審"
+  },
+  "events": {
+    "work": {
+      "label": "前陣子替你跑的那趟差事",
+      "fill": "城西的差事",
+      "tone": "warm"
+    },
+    "gift": {
+      "label": "前陣子你送我的那份小禮",
+      "fill": "那份小禮",
+      "tone": "warm"
+    },
+    "battle": {
+      "label": "前陣子城外打的那一仗",
+      "fill": "城外那一仗",
+      "tone": "lively"
+    },
+    "festival": {
+      "label": "前幾天過節那晚的熱鬧",
+      "fill": "過節那晚",
+      "tone": "lively"
+    },
+    "neglect": {
+      "label": "這陣子你都沒來找我",
+      "fill": "你沒來找我",
+      "tone": "dry"
+    },
+    "quarrel": {
+      "label": "我們為了件小事拌的那句嘴",
+      "fill": "拌嘴那件事",
+      "tone": "dry"
+    }
+  },
+  "noPrevLine": {
+    "huang_yueying": "上封信你還沒回，我就先接著寫下去。",
+    "sun_shangxiang": "上一封你沒回也沒關係，我先接著說。"
+  },
+  "genericChoices": {
+    "huang_yueying": [
+      {
+        "id": "a",
+        "choiceZh": "先照你說的，慢慢來。",
+        "reactZh": "好，那我就不急，把帳目理順再說。"
+      },
+      {
+        "id": "b",
+        "choiceZh": "想到就做，你幫我把把關。",
+        "reactZh": "你這性子我知道，只是別把自己繃太緊。"
+      },
+      {
+        "id": "c",
+        "choiceZh": "你那頭的事，你先說說看。",
+        "reactZh": "我這邊不過是老樣子，改天再細說。"
+      }
+    ],
+    "sun_shangxiang": [
+      {
+        "id": "a",
+        "choiceZh": "嗯，我照你說的先歇歇。",
+        "reactZh": "這就對了！別老跟自己較勁。"
+      },
+      {
+        "id": "b",
+        "choiceZh": "走，我們一起去試試！",
+        "reactZh": "哈，就知道你閒不住，這回算你一個！"
+      },
+      {
+        "id": "c",
+        "choiceZh": "你最近吃了什麼好東西？",
+        "reactZh": "我最近栗子吃太多，牙都酸了，哈哈。"
+      }
+    ]
+  },
+  "people": {
+    "huang_yueying": {
+      "open": [
+        {
+          "id": "huang_yueying.open.1",
+          "tone": "calm",
+          "text": "近來天氣轉涼，院裡那架水車我又拆開擦了一遍。"
+        },
+        {
+          "id": "huang_yueying.open.2",
+          "tone": "dry",
+          "text": "這封信寫得不長，你別嫌我話少，帳本還攤在桌上。"
+        },
+        {
+          "id": "huang_yueying.open.3",
+          "tone": "calm",
+          "text": "今早醒來，窗外的霧還沒散，我便坐下來給你寫幾句。"
+        },
+        {
+          "id": "huang_yueying.open.4",
+          "tone": "tender",
+          "text": "許久沒提筆，寫起來倒有些生疏，你且當我是慢慢想。"
+        },
+        {
+          "id": "huang_yueying.open.5",
+          "tone": "calm",
+          "text": "今兒個天放晴，院子裡的麻雀也喧鬧起來。"
+        },
+        {
+          "id": "huang_yueying.open.6",
+          "tone": "warm",
+          "text": "這封信想寫得短些，怕耽誤你正事。"
+        }
+      ],
+      "status": [
+        {
+          "id": "huang_yueying.status.1",
+          "tone": "calm",
+          "text": "{seasonWord}一到，木料都潮，我只好守著火爐慢慢烘。"
+        },
+        {
+          "id": "huang_yueying.status.2",
+          "tone": "dry",
+          "text": "最近接了幾單活，手上的圖紙堆了三尺高，總算理出個頭緒。"
+        },
+        {
+          "id": "huang_yueying.status.3",
+          "tone": "calm",
+          "text": "{seasonWord}的晚風涼颼颼的，我把舊燈籠的骨架又換了一遍。"
+        },
+        {
+          "id": "huang_yueying.status.4",
+          "tone": "warm",
+          "text": "城裡這陣子人多，我偶爾去街口買木料，倒也熱鬧。"
+        },
+        {
+          "id": "huang_yueying.status.5",
+          "tone": "calm",
+          "text": "{seasonWord}裡手腳最易凍僵，我這幾日都在練穩手。"
+        },
+        {
+          "id": "huang_yueying.status.6",
+          "tone": "warm",
+          "text": "最近常和木匠師傅聊天，他教了我幾個省事的榫法。"
+        }
+      ],
+      "memory": [
+        {
+          "id": "huang_yueying.memory.none.1",
+          "needs": "none",
+          "tone": "calm",
+          "text": "這陣子沒什麼特別的事，日子照常過就是。"
+        },
+        {
+          "id": "huang_yueying.memory.none.2",
+          "needs": "none",
+          "tone": "warm",
+          "text": "平平淡淡的日子，我反倒覺得踏實。"
+        },
+        {
+          "id": "huang_yueying.memory.none.3",
+          "needs": "none",
+          "tone": "calm",
+          "text": "沒有值得大書特書的事，只是常想起你。"
+        },
+        {
+          "id": "huang_yueying.memory.none.4",
+          "needs": "none",
+          "tone": "dry",
+          "text": "沒什麼好說的，帳目理得清楚，心裡也舒坦。"
+        },
+        {
+          "id": "huang_yueying.memory.event.1",
+          "needs": "event",
+          "tone": "warm",
+          "text": "{memoryLabel}，我一直記著。"
+        },
+        {
+          "id": "huang_yueying.memory.event.2",
+          "needs": "event",
+          "tone": "lively",
+          "text": "想起{memoryLabel}，我就忍不住想笑。"
+        },
+        {
+          "id": "huang_yueying.memory.event.3",
+          "needs": "event",
+          "tone": "dry",
+          "text": "{memoryLabel}那件事，我還沒全忘。"
+        },
+        {
+          "id": "huang_yueying.memory.event.4",
+          "needs": "event",
+          "tone": "calm",
+          "text": "{memoryLabel}，到現在想起來仍覺妥當。"
+        },
+        {
+          "id": "huang_yueying.memory.none.9",
+          "tone": "warm",
+          "text": "有些小事說不上來，但過得還算安穩。",
+          "needs": "none"
+        },
+        {
+          "id": "huang_yueying.memory.none.10",
+          "tone": "calm",
+          "text": "沒什麼大事，就是一直在改同一張圖。",
+          "needs": "none"
+        },
+        {
+          "id": "huang_yueying.memory.event.11",
+          "tone": "warm",
+          "text": "{memoryLabel}，我沒有忘。",
+          "needs": "event"
+        },
+        {
+          "id": "huang_yueying.memory.event.12",
+          "tone": "calm",
+          "text": "說來{memoryLabel}，也算是一段好時光。",
+          "needs": "event"
+        }
+      ],
+      "reply": [
+        {
+          "id": "huang_yueying.reply.prev.1",
+          "needs": "prev",
+          "tone": "calm",
+          "text": "{prevReplyLine} 你這話我記下了，照著想想倒也有道理。"
+        },
+        {
+          "id": "huang_yueying.reply.prev.2",
+          "needs": "prev",
+          "tone": "dry",
+          "text": "{prevReplyLine} 聽你這麼說，我把手上那張草圖又改了一處。"
+        },
+        {
+          "id": "huang_yueying.reply.prev.3",
+          "needs": "prev",
+          "tone": "warm",
+          "text": "{prevReplyLine} 讀到這句，我先笑了一下，才接著往下寫。"
+        },
+        {
+          "id": "huang_yueying.reply.prev.4",
+          "needs": "prev",
+          "tone": "calm",
+          "text": "{prevReplyLine} 這回的答覆，我看了兩遍。"
+        },
+        {
+          "id": "huang_yueying.reply.none.1",
+          "needs": "none",
+          "tone": "calm",
+          "text": "上一封信你沒來得及回，我就先接著寫。"
+        },
+        {
+          "id": "huang_yueying.reply.none.2",
+          "needs": "none",
+          "tone": "dry",
+          "text": "沒有回音也無妨，我手上的事還多著。"
+        },
+        {
+          "id": "huang_yueying.reply.none.3",
+          "needs": "none",
+          "tone": "calm",
+          "text": "上回的話題擱著，今日換個新的。"
+        },
+        {
+          "id": "huang_yueying.reply.none.4",
+          "needs": "none",
+          "tone": "warm",
+          "text": "你若忙，回信慢些也不打緊。"
+        },
+        {
+          "id": "huang_yueying.reply.prev.9",
+          "tone": "calm",
+          "text": "{prevReplyLine} 你這麼一說，我倒想起小時候的一樁事。",
+          "needs": "prev"
+        },
+        {
+          "id": "huang_yueying.reply.prev.10",
+          "tone": "warm",
+          "text": "{prevReplyLine} 你說得有理，我便不再逞強了。",
+          "needs": "prev"
+        },
+        {
+          "id": "huang_yueying.reply.none.11",
+          "tone": "calm",
+          "text": "信若晚了些，也請別見怪。",
+          "needs": "none"
+        },
+        {
+          "id": "huang_yueying.reply.none.12",
+          "tone": "dry",
+          "text": "你未回也不妨，我把話先寫完。",
+          "needs": "none"
+        },
+        {
+          "id": "huang_yueying.reply.prev.13",
+          "tone": "calm",
+          "text": "{prevReplyLine} 這話說到我心裡去了，我抄進本子裡。",
+          "needs": "prev"
+        },
+        {
+          "id": "huang_yueying.reply.prev.14",
+          "tone": "dry",
+          "text": "{prevReplyLine} 嗯，這答案倒省了我兩夜的猶豫。",
+          "needs": "prev"
+        }
+      ],
+      "question": [
+        {
+          "id": "huang_yueying.question.1",
+          "tone": "calm",
+          "text": "你那頭近來如何，有沒有什麼費神的事？"
+        },
+        {
+          "id": "huang_yueying.question.2",
+          "tone": "dry",
+          "text": "你說說，若遇到一件差一點就成的事，你會怎麼辦？"
+        },
+        {
+          "id": "huang_yueying.question.3",
+          "tone": "warm",
+          "text": "這陣子你身子可好？別只顧著跑。"
+        },
+        {
+          "id": "huang_yueying.question.4",
+          "tone": "calm",
+          "text": "改天若得空，要不要來院裡看看水車轉起來的樣子？"
+        },
+        {
+          "id": "huang_yueying.question.5",
+          "tone": "warm",
+          "text": "近來天涼，你手上的凍瘡可好些了？"
+        },
+        {
+          "id": "huang_yueying.question.6",
+          "tone": "calm",
+          "text": "你平常若想靜一靜，都去哪裡？"
+        },
+        {
+          "id": "huang_yueying.question.7",
+          "tone": "dry",
+          "text": "你覺得一件事做到幾分才算夠好？"
+        }
+      ],
+      "close": [
+        {
+          "id": "huang_yueying.close.1",
+          "tone": "calm",
+          "text": "就寫到這裡，你自己多保重。"
+        },
+        {
+          "id": "huang_yueying.close.2",
+          "tone": "warm",
+          "text": "信寫完了，茶也涼了，你且忙你的去。"
+        },
+        {
+          "id": "huang_yueying.close.3",
+          "tone": "tender",
+          "text": "等你回信，我不急。"
+        },
+        {
+          "id": "huang_yueying.close.4",
+          "tone": "calm",
+          "text": "先這樣，改日再聊。"
+        },
+        {
+          "id": "huang_yueying.close.5",
+          "tone": "calm",
+          "text": "就此擱筆，你自便。"
+        },
+        {
+          "id": "huang_yueying.close.6",
+          "tone": "warm",
+          "text": "願你諸事順遂，我們改日再說。"
+        }
+      ]
+    },
+    "sun_shangxiang": {
+      "open": [
+        {
+          "id": "sun_shangxiang.open.1",
+          "tone": "lively",
+          "text": "今天一早就跑去校場，射完一輪箭手臂還在發痠！"
+        },
+        {
+          "id": "sun_shangxiang.open.2",
+          "tone": "lively",
+          "text": "你猜我剛從哪兒回來？滿身都是糖炒栗子的香味。"
+        },
+        {
+          "id": "sun_shangxiang.open.3",
+          "tone": "warm",
+          "text": "好久沒寫信了，手都有點生，你可別笑我字歪。"
+        },
+        {
+          "id": "sun_shangxiang.open.4",
+          "tone": "tender",
+          "text": "想到你，就先提筆寫這封，別嫌我囉嗦。"
+        },
+        {
+          "id": "sun_shangxiang.open.5",
+          "tone": "warm",
+          "text": "前幾天一直沒顧上寫信，今天總算坐下來了。"
+        },
+        {
+          "id": "sun_shangxiang.open.6",
+          "tone": "tender",
+          "text": "想你了，就寫這麼一封，別笑我。"
+        }
+      ],
+      "status": [
+        {
+          "id": "sun_shangxiang.status.1",
+          "tone": "lively",
+          "text": "{seasonWord}一來，校場的風又乾又硬，我射起箭來更痛快。"
+        },
+        {
+          "id": "sun_shangxiang.status.2",
+          "tone": "lively",
+          "text": "最近家裡盯得緊，我只能偷偷溜出去透口氣。"
+        },
+        {
+          "id": "sun_shangxiang.status.3",
+          "tone": "warm",
+          "text": "城裡的點心攤子換了新花樣，我每次路過都要多看兩眼。"
+        },
+        {
+          "id": "sun_shangxiang.status.4",
+          "tone": "warm",
+          "text": "這陣子練得累，晚上倒頭就睡，連夢都沒做幾個。"
+        },
+        {
+          "id": "sun_shangxiang.status.5",
+          "tone": "lively",
+          "text": "校場新添了幾個靶子，我一早就去試了個痛快。"
+        },
+        {
+          "id": "sun_shangxiang.status.6",
+          "tone": "warm",
+          "text": "城裡的小巷子又翻修了，我常繞著走，看看新鮮事。"
+        }
+      ],
+      "memory": [
+        {
+          "id": "sun_shangxiang.memory.none.1",
+          "needs": "none",
+          "tone": "lively",
+          "text": "這陣子沒什麼大事，每天照常練弓吃零嘴。"
+        },
+        {
+          "id": "sun_shangxiang.memory.none.2",
+          "needs": "none",
+          "tone": "warm",
+          "text": "平平無奇的一陣子，倒也過得自在。"
+        },
+        {
+          "id": "sun_shangxiang.memory.none.3",
+          "needs": "none",
+          "tone": "lively",
+          "text": "沒發生什麼稀奇事，就是想找你說說話。"
+        },
+        {
+          "id": "sun_shangxiang.memory.none.4",
+          "needs": "none",
+          "tone": "warm",
+          "text": "沒什麼特別的，日子過得挺順。"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.1",
+          "needs": "event",
+          "tone": "warm",
+          "text": "{memoryLabel}，我一直記著。"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.2",
+          "needs": "event",
+          "tone": "lively",
+          "text": "想起{memoryLabel}，我就忍不住想笑！"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.3",
+          "needs": "event",
+          "tone": "dry",
+          "text": "{memoryLabel}那件事，我還沒全忘。"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.4",
+          "needs": "event",
+          "tone": "warm",
+          "text": "{memoryLabel}，回想起來還挺痛快。"
+        },
+        {
+          "id": "sun_shangxiang.memory.none.9",
+          "tone": "lively",
+          "text": "沒什麼好說的，就是練完箭想找你鬥嘴。",
+          "needs": "none"
+        },
+        {
+          "id": "sun_shangxiang.memory.none.10",
+          "tone": "warm",
+          "text": "日子平靜，我倒也挺喜歡這樣的安穩。",
+          "needs": "none"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.11",
+          "tone": "warm",
+          "text": "{memoryLabel}，我可是一直記在心裡。",
+          "needs": "event"
+        },
+        {
+          "id": "sun_shangxiang.memory.event.12",
+          "tone": "dry",
+          "text": "{memoryLabel}，這事我心裡還有點不痛快。",
+          "needs": "event"
+        }
+      ],
+      "reply": [
+        {
+          "id": "sun_shangxiang.reply.prev.1",
+          "needs": "prev",
+          "tone": "lively",
+          "text": "{prevReplyLine} 哈，你這話我愛聽，我立刻就想再回你一句。"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.2",
+          "needs": "prev",
+          "tone": "warm",
+          "text": "{prevReplyLine} 看完你的回信，我心裡暖洋洋的。"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.3",
+          "needs": "prev",
+          "tone": "lively",
+          "text": "{prevReplyLine} 好！我照這個法子試了一回，還真有用。"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.4",
+          "needs": "prev",
+          "tone": "warm",
+          "text": "{prevReplyLine} 你說的我都記在心上了。"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.1",
+          "needs": "none",
+          "tone": "lively",
+          "text": "上一封你還沒回，沒關係，我先接著說。"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.2",
+          "needs": "none",
+          "tone": "warm",
+          "text": "沒收到你的回信也不打緊，我自己先說個痛快。"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.3",
+          "needs": "none",
+          "tone": "lively",
+          "text": "上回的事先擱一邊，今天我有新鮮事！"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.4",
+          "needs": "none",
+          "tone": "warm",
+          "text": "你忙你的，我寫我的，咱們慢慢聊。"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.9",
+          "tone": "lively",
+          "text": "{prevReplyLine} 哈哈，就知道你會這麼說！",
+          "needs": "prev"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.10",
+          "tone": "warm",
+          "text": "{prevReplyLine} 讀到這裡，我嘴角都翹起來了。",
+          "needs": "prev"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.11",
+          "tone": "lively",
+          "text": "你那邊沒回，我就自顧自地說個不停！",
+          "needs": "none"
+        },
+        {
+          "id": "sun_shangxiang.reply.none.12",
+          "tone": "warm",
+          "text": "不急著回，忙完了再說也行。",
+          "needs": "none"
+        },
+        {
+          "id": "sun_shangxiang.reply.prev.13",
+          "tone": "warm",
+          "text": "{prevReplyLine} 這回我可真記下了，不跟你耍嘴皮子。",
+          "needs": "prev"
+        }
+      ],
+      "question": [
+        {
+          "id": "sun_shangxiang.question.1",
+          "tone": "lively",
+          "text": "你最近有空沒？別又被誰拉去當苦力啦！"
+        },
+        {
+          "id": "sun_shangxiang.question.2",
+          "tone": "lively",
+          "text": "要不要哪天一起去校場比一比？輸的請吃栗子！"
+        },
+        {
+          "id": "sun_shangxiang.question.3",
+          "tone": "warm",
+          "text": "你最近吃得好不好？別光顧著忙。"
+        },
+        {
+          "id": "sun_shangxiang.question.4",
+          "tone": "lively",
+          "text": "你說，要是讓你挑一樣零嘴，你會選什麼？"
+        },
+        {
+          "id": "sun_shangxiang.question.5",
+          "tone": "warm",
+          "text": "最近睡得可好？別又熬夜練弓。"
+        },
+        {
+          "id": "sun_shangxiang.question.6",
+          "tone": "lively",
+          "text": "你最喜歡城裡哪家的點心？快說！"
+        },
+        {
+          "id": "sun_shangxiang.question.7",
+          "tone": "warm",
+          "text": "近來天涼，你可得多添件衣裳。"
+        },
+        {
+          "id": "sun_shangxiang.question.8",
+          "tone": "warm",
+          "text": "改天若得空，陪我去城外走走，好不好？"
+        },
+        {
+          "id": "sun_shangxiang.question.9",
+          "tone": "lively",
+          "text": "晚上想不想一起吃栗子？我請客！"
+        }
+      ],
+      "close": [
+        {
+          "id": "sun_shangxiang.close.1",
+          "tone": "lively",
+          "text": "就寫到這兒，下次見面再細說！"
+        },
+        {
+          "id": "sun_shangxiang.close.2",
+          "tone": "warm",
+          "text": "信寫完了，我去找點心吃，你也別餓著。"
+        },
+        {
+          "id": "sun_shangxiang.close.3",
+          "tone": "tender",
+          "text": "等你回信，我每天都會去門口看看。"
+        },
+        {
+          "id": "sun_shangxiang.close.4",
+          "tone": "lively",
+          "text": "先這樣啦，回頭見！"
+        },
+        {
+          "id": "sun_shangxiang.close.5",
+          "tone": "lively",
+          "text": "就這些啦，改天再聊！"
+        },
+        {
+          "id": "sun_shangxiang.close.6",
+          "tone": "warm",
+          "text": "願你萬事順心，咱們下回見。"
+        }
+      ]
+    }
+  }
+}

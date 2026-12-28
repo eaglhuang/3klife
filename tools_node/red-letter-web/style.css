@@ -1,0 +1,88 @@
+/* 紅顏書信試玩網頁：手機直屏、淡雅素粉手帕底、楷體感字。數值全部來自 data/life-core/red-letter-layout.json（build.js 注入 :root 變數）。 */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--page-bg); color: var(--ink); }
+body {
+  font-family: var(--font);
+  font-size: var(--body-px);
+  line-height: var(--body-lh);
+  -webkit-text-size-adjust: 100%;
+}
+#app { min-height: 100vh; display: flex; justify-content: center; background: var(--hk-bg); }
+.wrap {
+  width: 100%;
+  max-width: var(--design-w);
+  padding: var(--sp-page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-section);
+}
+h1 { font-size: var(--title-px); margin: 0; font-weight: 600; letter-spacing: .08em; }
+.top { display: flex; align-items: baseline; justify-content: space-between; }
+.muted { color: var(--ink-muted); font-size: var(--small-px); }
+.hint { color: var(--ink-muted); font-size: var(--small-px); margin: 4px 0; }
+.note { text-align: center; color: var(--ink-muted); font-size: var(--small-px); margin: 4px 0; }
+.foot { text-align: center; margin-top: 12px; }
+
+.panel { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; }
+.panel summary { cursor: pointer; font-weight: 600; min-height: 36px; line-height: 36px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.field { display: flex; flex-direction: column; font-size: var(--small-px); gap: 2px; }
+.field input, .field select, .panel select, .panel input[type=number] {
+  font: inherit; font-size: 15px; min-height: 36px; border: 1px solid var(--rule); border-radius: 8px; padding: 2px 6px; background: #fff;
+}
+.field input[type=range] { min-height: 28px; padding: 0; }
+.events { border: 1px dashed var(--rule); border-radius: 8px; margin: 8px 0; padding: 6px 8px; }
+.events legend { font-size: var(--small-px); color: var(--ink-muted); }
+.chk { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; min-height: 32px; font-size: var(--small-px); }
+
+.tabs { display: flex; gap: 8px; }
+.tab {
+  flex: 1; min-height: var(--btn-min-h); border-radius: var(--btn-radius); border: 1px solid var(--rule);
+  background: #fff; color: var(--ink); font: inherit;
+}
+.tab.on { background: var(--btn-fill); }
+
+.mailbox { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.envelope {
+  flex: 0 0 auto; width: var(--env-w); min-width: 96px; min-height: var(--env-h);
+  border-radius: 8px; border: 1px solid var(--accent); background: linear-gradient(135deg, #fff 0%, var(--paper-her) 100%);
+  color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.envelope.opened { background: #fff; }
+.envelope .tag { font-size: var(--small-px); color: var(--ink-muted); }
+
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-btn-gap); }
+.btn {
+  flex: 1 1 auto; min-height: var(--btn-min-h); padding: 8px 14px; border-radius: var(--btn-radius);
+  border: 1px solid var(--accent); background: var(--btn-fill); color: var(--btn-ink); font: inherit; font-size: 15px;
+}
+.btn.ghost { background: #fff; }
+.btn:disabled { opacity: .45; }
+.btn.choice { display: block; width: 100%; text-align: left; background: #fff; }
+
+.paper {
+  border-radius: 10px;
+  padding: var(--sp-letter);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+.paper.her { background: var(--paper-her); }
+.paper.mine { background: var(--paper-mine); }
+.paper p { margin: 0 0 var(--sp-paragraph); }
+.letter-head { font-size: var(--small-px); color: var(--ink-muted); margin-bottom: 8px; }
+
+.letter { display: flex; flex-direction: column; gap: 8px; }
+.choices { display: flex; flex-direction: column; gap: var(--sp-btn-gap); }
+.bubble { border-radius: 12px; padding: 8px 12px; font-size: 15px; max-width: 88%; }
+.bubble.mine { align-self: flex-end; background: var(--paper-mine); }
+.bubble.her { align-self: flex-start; background: #fff; border: 1px solid var(--rule); }
+
+.why { font-size: var(--small-px); }
+.why summary { cursor: pointer; color: var(--ink-muted); min-height: 32px; line-height: 32px; }
+.why ol { padding-left: 1.2em; margin: 4px 0; }
+.preview { display: flex; flex-direction: column; gap: 6px; border: 1px dashed var(--accent); border-radius: 12px; padding: 8px; }
+
+.thread { display: flex; flex-direction: column; gap: 14px; }
+
+.emo { display: inline-flex; vertical-align: -3px; color: var(--ink); margin: 0 1px; }
+.emo svg { display: block; }
