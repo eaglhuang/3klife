@@ -1,0 +1,30 @@
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyCoreUxModel.ts b/assets/scripts/ui/scenes/lobby/LobbyCoreUxModel.ts
+index ca92f1ccc6..7d9adb52a3 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyCoreUxModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyCoreUxModel.ts
+@@ -67,7 +67,9 @@ export function lordsSourceOf(session: LordsSession, nameOf: (id: string) => str
+         world: session.rivals, rulerIds: session.rivalRulerIds, nameOf: find,
+         me: {
+             id, name: find(id) ?? '', troops: session.military.cityTroops,
+-            generalCount: roster.filter((g) => g.status !== 'dead').length, territories: session.territories.length,
++            generalCount: roster.filter((g) => g.status !== 'dead').length,
++            // 大地圖開著時諸侯的領地數就是城數，您也照同一把尺，排名才比得起來（只影響這張榜）
++            territories: table ? table.cityCount.player ?? 0 : session.territories.length,
+         },
+     };
+ }
+diff --git a/tests/LobbyCoreUxWire.test.ts b/tests/LobbyCoreUxWire.test.ts
+index 189a9182c0..3ef3dd4f21 100644
+--- a/tests/LobbyCoreUxWire.test.ts
++++ b/tests/LobbyCoreUxWire.test.ts
+@@ -66,7 +66,9 @@ export function createLobbyCoreUxWireSuite(): TestSuite {
+     suite.test('諸侯榜用真的兵力、武將數、領地，玩家只出現一次', () => {
+         const { session } = setup();
+         const src = lordsSourceOf(session, () => undefined);
+-        assert.equals(`${session.military.cityTroops}|2|${session.territories.length}`, `${src.me.troops}|${src.me.generalCount}|${src.me.territories}`);
++        // 大地圖開著：領地數＝城數（和諸侯同一把尺）
++        assert.isTrue(src.me.territories > session.territories.length, '前提：城數和根據地清單不同');
++        assert.equals(`${session.military.cityTroops}|2|${src.cityCounts!.player}`, `${src.me.troops}|${src.me.generalCount}|${src.me.territories}`);
+         const rows = lordsBoardView(src, lordsBoardText()).rows;
+         assert.equals(1, rows.filter((r) => r.me).length);
+         assert.equals(session.rivals.nations.filter((n) => !n.fallen).length + 1, rows.length);
