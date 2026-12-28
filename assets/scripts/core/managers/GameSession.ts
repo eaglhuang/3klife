@@ -8446,13 +8446,13 @@ export class GameSession implements AcademyRecordPort {
         const listed = powFourFlagged() ? this._saveExtra.livingInstructors : undefined;
         if (!listed) return [];
         const alive = this._roster.getAll();
-        return listed.filter((id) => alive.some((g) => g.id === id && !isGeneralDead(g)));
+        return listed.filter((id) => alive.some((g) => g.id === id && !isGeneralDead(g) && !(g as { isMentorCard?: boolean }).isMentorCard));
     }
 
     /** 能不能改當教官：開關開、在名冊、成年（年齡不明不行）、活著、不在牢裡、還不是教官、不是帶隊主將 */
     public canBecomeLivingInstructor(id: string): boolean {
         const general = this._roster.getAll().find((g) => g.id === id);
-        return powFourFlagged() && !!general && id !== this._leadGeneralId && !this.isLivingInstructor(id)
+        return powFourFlagged() && !!general && !(general as { isMentorCard?: boolean }).isMentorCard && id !== this._leadGeneralId && !this.isLivingInstructor(id)
             && canBecomeLiveTutor(general as LiveTutorSubject, this.actualAgeOf(id));
     }
 
@@ -12673,6 +12673,7 @@ export class GameSession implements AcademyRecordPort {
         }
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
+        this._pruneLivingInstructors();
         // 退隱當下卸任太守、縣令、官職與出征支援，存檔前就清掉
         const vacated = this._governance.filter((a) => a.generalUid === generalId);
         this._vacateGonePosts();

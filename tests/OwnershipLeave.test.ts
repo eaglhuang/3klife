@@ -100,5 +100,20 @@ export function createOwnershipLeaveSuite(): TestSuite {
         } finally { setPreviewUrlSwitches(false); host.location = old; }
     });
 
+    suite.test('活教官退役：只剩教官卡，不再另列活教官', async () => {
+        const s = build(66);
+        s.setAutoSave(false);
+        const host = globalThis as { location?: { search?: string } };
+        const old = host.location;
+        host.location = { search: '?powFour=1' };
+        setPreviewUrlSwitches(true);
+        try {
+            assert.isTrue(await s.makeLivingInstructor('cao'));
+            await s.retireGeneral('cao');
+            assert.equals(0, s.livingInstructorCards().length);
+            assert.isFalse(s.canBecomeLivingInstructor('cao'));
+        } finally { setPreviewUrlSwitches(false); host.location = old; }
+    });
+
     return suite;
 }
