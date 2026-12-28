@@ -21,3 +21,13 @@ export function shouldRecordTofuInviteDone(input: TofuCompletionInput): boolean 
     if (input.route !== 'shop' && input.route !== 'street_tofu') return false;
     return true;
 }
+
+/** 殘留進店路線清除（PM 裁定）：路線有值、街道曾開過、且現在已關 → 清。載入中（還沒開過）不清；進店豆腐做完前不清。 */
+export function shouldClearInviteRoute(input: { routeSet: boolean; streetOpenedSinceSet: boolean; streetOpenNow: boolean }): boolean {
+    return input.routeSet && input.streetOpenedSinceSet && !input.streetOpenNow;
+}
+
+/** 街道曾開過旗標：設路線時歸 false；之後街道開過就記 true */
+export function nextStreetOpenedSinceSet(prev: boolean, streetOpenNow: boolean): boolean {
+    return prev || streetOpenNow;
+}

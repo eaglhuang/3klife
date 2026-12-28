@@ -66,7 +66,7 @@ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifePro
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
 import { INVITE_DONE_SEEN_ID, OPENING_STORY_STAGE_ID, inviteDoneFromSeen, letterReadSeenId, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingLetterFlagged, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
-import { shouldRecordTofuInviteDone, type InviteRoute } from '../systems/OpeningTofuCompletion';
+import { nextStreetOpenedSinceSet, shouldRecordTofuInviteDone, type InviteRoute } from '../systems/OpeningTofuCompletion';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -3039,7 +3039,15 @@ export class GameSession implements AcademyRecordPort {
 
     /** 邀約路線（進店／街道豆腐）：大廳按前往時由 OpeningInviteCard 設定；預設 none，不寫入存檔 */
     private _openingInviteRoute: InviteRoute = 'none';
-    public setOpeningInviteRoute(route: InviteRoute): void { this._openingInviteRoute = route; }
+    public setOpeningInviteRoute(route: InviteRoute): void { this._openingInviteRoute = route; this._openingStreetOpenedSinceSet = false; }
+    /** 街道曾開過（自設路線後）；大廳同步用，不寫存檔 */
+    private _openingStreetOpenedSinceSet = false;
+    public openingInviteRouteSet(): boolean { return this._openingInviteRoute !== 'none'; }
+    public openingStreetOpenedSinceSet(): boolean { return this._openingStreetOpenedSinceSet; }
+    /** 大廳同步每次呼叫：記下街道有沒有開過（只升不降） */
+    public observeOpeningStreetOpen(streetOpenNow: boolean): void { this._openingStreetOpenedSinceSet = nextStreetOpenedSinceSet(this._openingStreetOpenedSinceSet, streetOpenNow); }
+    /** 清殘留進店／街道路線（離開街道且沒做完時由大廳同步呼叫） */
+    public clearOpeningInviteRoute(): void { this._openingInviteRoute = 'none'; this._openingStreetOpenedSinceSet = false; }
 
     /** 第一封信旗標開：進店或街道路線的豆腐結算成功後才寫邀約完成；任何錯誤都吞掉，不影響結算 */
     private runOpeningTofuHook(skillId: string): void {

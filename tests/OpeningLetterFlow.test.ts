@@ -8,7 +8,7 @@ import {
     openingLetterFlagged, openingSeenId, inviteVisibleFromStory,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { LETTER_REPLY_OPTIONS, LETTER_REPLY_RESPONSE, letterReplyResponseOf } from '../assets/scripts/core/systems/OpeningLetter';
-import { shouldRecordTofuInviteDone } from '../assets/scripts/core/systems/OpeningTofuCompletion';
+import { nextStreetOpenedSinceSet, shouldClearInviteRoute, shouldRecordTofuInviteDone } from '../assets/scripts/core/systems/OpeningTofuCompletion';
 
 const PID = 'player-letter-1';
 const UPGRADE_ID = openingSeenId('upgrade');
@@ -159,6 +159,33 @@ export function createOpeningLetterFlowSuite(): TestSuite {
         assert.isTrue(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'street_tofu' }), '旗標開＋街道豆腐 → 記');
         assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'skip' }), '跳過路線 → 不記');
         assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'none' }), '預設 none → 不記');
+    });
+
+    suite.test('(p) 載入中不清：路線已設、街道還沒開過、現在也沒開 → 不清', () => {
+        assert.isFalse(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: false, streetOpenNow: false }), '載入中（沒開過）→ 不清');
+        assert.isFalse(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: true, streetOpenNow: true }), '街道開著 → 不清');
+        assert.isFalse(shouldClearInviteRoute({ routeSet: false, streetOpenedSinceSet: true, streetOpenNow: false }), '沒有路線 → 不清');
+    });
+
+    suite.test('(q) 進店沒做豆腐就離開：開過又關 → 清路線；清後豆腐不記、邀約還在', () => {
+        let opened = false;
+        opened = nextStreetOpenedSinceSet(opened, false); // 載入中
+        assert.isFalse(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: opened, streetOpenNow: false }), '載入中 → 還不清');
+        opened = nextStreetOpenedSinceSet(opened, true); // 街道開了
+        assert.isFalse(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: opened, streetOpenNow: true }), '街道開著 → 不清');
+        opened = nextStreetOpenedSinceSet(opened, false); // 離開街道、沒做完
+        assert.isTrue(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: opened, streetOpenNow: false }), '開過又關 → 清');
+        const routeAfterClear = 'none' as const;
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: routeAfterClear }), '清後豆腐不記');
+        assert.isTrue(inviteVisibleFromStory({}, false), '清後邀約還在');
+    });
+
+    suite.test('(r) 做完離開仍算完成：邀約已完成 → 路線清除不改變完成狀態', () => {
+        const done = seenWith(INVITE_DONE_SEEN_ID);
+        assert.isFalse(inviteVisibleFromStory(done, false), '已完成 → 邀約不再出現');
+        assert.isTrue(shouldClearInviteRoute({ routeSet: true, streetOpenedSinceSet: true, streetOpenNow: false }), '路線仍會被清');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: true, route: 'none' }), '清後再做豆腐 → 不重記');
+        assert.isFalse(inviteVisibleFromStory(done, false), '清路線後完成狀態不變');
     });
 
     return suite;

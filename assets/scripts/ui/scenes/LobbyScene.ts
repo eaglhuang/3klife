@@ -478,6 +478,7 @@ import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
 import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
 import { letterHintVisible, letterLineFor, nextAfterInviteClosed, nextAfterLobbySync, openingLetterFlagged } from '../../core/systems/OpeningStory';
+import { shouldClearInviteRoute } from '../../core/systems/OpeningTofuCompletion';
 import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
 import { openOpeningLetterHintCard, relayoutOpeningLetterHintCard } from '../life/cocos/OpeningLetterHintCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
@@ -7782,6 +7783,7 @@ export class LobbyScene extends Component {
 
     /** 開場邀約小卡（PROG-2-12792）：旗標開、進到「邀約」那一步、還沒關過才掛；掛上後只重排，不重建 */
     private _syncOpeningInvite(): void {
+        this._syncOpeningInviteRoute();
         if (!openingStoryFlagged()) return;
         this._syncPlaceholderUpgrade();
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
@@ -7800,6 +7802,15 @@ export class LobbyScene extends Component {
             inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID),
             () => { this._inviteNode = null; this._afterInviteClosed(); },
         );
+    }
+
+    /** 殘留進店路線清除（PM 裁定）：街道曾開又關、且沒做完豆腐 → 清路線。街道還在載入（沒開過）不清；旗標關不跑 */
+    private _syncOpeningInviteRoute(): void {
+        if (!openingLetterFlagged()) return;
+        const s = services().session;
+        const streetOpenNow = this._overlayChildren().some((c) => c.activeInHierarchy && c.name === STREET_LAYER_NODE);
+        s.observeOpeningStreetOpen(streetOpenNow);
+        if (shouldClearInviteRoute({ routeSet: s.openingInviteRouteSet(), streetOpenedSinceSet: s.openingStreetOpenedSinceSet(), streetOpenNow })) s.clearOpeningInviteRoute();
     }
 
     /** 開場邀約小卡的根節點；跳過、關閉或完成時由卡片清回 null（卡已 destroy，_openWindowIds 就不再佔格） */
