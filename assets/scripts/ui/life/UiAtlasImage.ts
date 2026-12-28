@@ -3,7 +3,7 @@
  *
  * 規則：
  * - 各頁開關為 false 時，行為與原本 resources.load(path, SpriteFrame) 完全相同（直接走散圖）。
- *   大街：UI_ATLAS_STREET_ENABLED；武將詳情：UI_ATLAS_GENERAL_DETAIL_ENABLED。
+ *   大街：UI_ATLAS_STREET_ENABLED；武將詳情：UI_ATLAS_GENERAL_DETAIL_ENABLED；大廳：UI_ATLAS_LOBBY_ENABLED。
  * - 開關為 true：先查該頁索引；命中就從圖集切出子矩形；未命中退回散圖（經 ResourceManager）。
  * - RECORD_FALLBACK 為 true 時，大街退回散圖的圖名存進 streetFallbackNames() 回傳的陣列（不用 console）。
  * - 退回散圖一律經 ResourceManager（各頁 tag，離開該頁一併釋放）；呼叫端可傳自己的 fallback。
@@ -22,17 +22,24 @@ import {
     GENERAL_DETAIL_ATLAS_DIR,
     GENERAL_DETAIL_ATLAS_TAG,
 } from './GeneralDetailAtlasIndex';
+import {
+    LOBBY_ATLAS_DIR,
+    LOBBY_ATLAS_TAG,
+} from './LobbyAtlasIndex';
 import streetAtlasJson from '../../../resources/ui-atlas/street/street_atlas.json';
 import generalDetailAtlasJson from '../../../resources/ui-atlas/general-detail/general_detail_atlas.json';
+import lobbyAtlasJson from '../../../resources/ui-atlas/lobby/lobby_atlas.json';
 
 /** 大街總開關：預設關閉。 */
 export const UI_ATLAS_STREET_ENABLED = false;
 /** 武將詳情總開關：預設關閉。關閉時畫面與改動前相同（直接走散圖）。 */
 export const UI_ATLAS_GENERAL_DETAIL_ENABLED = false;
+/** 大廳總開關：預設關閉。大廳圖集常駐，離開大廳不釋放。 */
+export const UI_ATLAS_LOBBY_ENABLED = false;
 /** 組字串取圖時記錄退回散圖的圖名。預設關閉。 */
 export const RECORD_FALLBACK = false;
 
-export type UiAtlasPage = 'street' | 'general-detail';
+export type UiAtlasPage = 'street' | 'general-detail' | 'lobby';
 type FrameCb = (err: unknown, frame: SpriteFrame | null) => void;
 type FrameFallback = (path: string, cb: FrameCb) => void;
 
@@ -58,6 +65,13 @@ const PAGES: Record<UiAtlasPage, PageConfig> = {
         manifest: generalDetailAtlasJson as unknown as StreetAtlasManifest,
         dir: GENERAL_DETAIL_ATLAS_DIR,
         tag: GENERAL_DETAIL_ATLAS_TAG,
+    },
+    lobby: {
+        enabled: () => UI_ATLAS_LOBBY_ENABLED,
+        record: () => false,
+        manifest: lobbyAtlasJson as unknown as StreetAtlasManifest,
+        dir: LOBBY_ATLAS_DIR,
+        tag: LOBBY_ATLAS_TAG,
     },
 };
 
