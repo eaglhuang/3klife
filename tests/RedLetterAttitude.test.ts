@@ -21,6 +21,7 @@ import {
 } from '../assets/scripts/core/systems/RedLetterAttitude';
 import {
     composeRedLetter,
+    majorCandidates,
     makeRedLetterRng,
     type RedLetterComposeInput,
     type RedLetterComposeResult,
@@ -28,6 +29,7 @@ import {
     type RedLetterEventKind,
     type RedLetterSituation,
 } from '../assets/scripts/core/systems/RedLetterComposer';
+import { canRomance, ROMANCE_MIN_AGE } from '../assets/scripts/core/systems/RedLetterLogic';
 import type { RedLetterEntry, RedLetterInteraction } from '../assets/scripts/core/systems/RedLetterLogic';
 import type { RedLetterSegmentEntry } from '../assets/scripts/core/systems/RedLetterComposer';
 import { GENERIC_MAJOR_LINES } from '../assets/scripts/core/systems/RedLetterComposer';
@@ -555,6 +557,69 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             assert.isTrue(rGen.text.indexOf(GENERIC_MAJOR_LINES.wedding) >= 0, `seed ${seed}: 無專屬句時用通用句`);
             assert.isTrue(rGen.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 通用句備援不外露佔位`);
         }
+    });
+
+    suite.test('態度句池：冷淡只拿 cold 句，絕不拿 warm（無標籤）句；缺 cold 時用通用句', () => {
+        const warm = { id: 'w', tone: 'warm', text: 'WARM句', major: 'wedding' } as RedLetterSegmentEntry;
+        const cold = { id: 'c', tone: 'calm', text: 'COLD句', major: 'wedding', attitude: 'cold' } as RedLetterSegmentEntry;
+        const onlyWarm = majorCandidates([warm], 'wedding', 'cold');
+        assert.equals(1, onlyWarm.length, '只有 warm 時冷淡應退通用句');
+        assert.equals('major.generic.wedding', onlyWarm[0].id, '冷淡缺句用通用句');
+        assert.equals(GENERIC_MAJOR_LINES.wedding, onlyWarm[0].text, '通用句文字');
+        const withCold = majorCandidates([warm, cold], 'wedding', 'cold');
+        assert.equals(1, withCold.length, '冷淡有 cold 句時只回 cold');
+        assert.equals('c', withCold[0].id, '冷淡只拿 cold');
+    });
+
+    suite.test('態度句池：友好只拿 friendly 句，缺則通用句；普通沿用無標籤句', () => {
+        const warm = { id: 'w', tone: 'warm', text: 'WARM句', major: 'promotion' } as RedLetterSegmentEntry;
+        const fr = { id: 'f', tone: 'warm', text: 'FR句', major: 'promotion', attitude: 'friendly' } as RedLetterSegmentEntry;
+        const cold = { id: 'c', tone: 'calm', text: 'COLD句', major: 'promotion', attitude: 'cold' } as RedLetterSegmentEntry;
+        assert.equals('major.generic.promotion', majorCandidates([warm], 'promotion', 'friendly')[0].id, '友好缺句用通用句');
+        assert.equals('f', majorCandidates([warm, fr, cold], 'promotion', 'friendly')[0].id, '友好只拿 friendly');
+        assert.equals('w', majorCandidates([warm, fr, cold], 'promotion', 'normal')[0].id, '普通只拿無標籤句');
+    });
+
+    suite.test('態度句池（真實資料）：冷淡與友好在每個人物每種大事都不拿到無標籤句', () => {
+        const kinds = ['school-enter', 'school-grad', 'battle-win', 'wedding', 'city-lost', 'promotion', 'funeral'] as const;
+        for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+            const pool = CONTENT.segments.extras?.[pid]?.major ?? [];
+            for (const kind of kinds) {
+                for (const lv of ['cold', 'friendly'] as const) {
+                    const got = majorCandidates(pool, kind, lv);
+                    assert.isTrue(got.length > 0, `${pid} ${kind} ${lv} 應有句（專屬或通用）`);
+                    for (const s of got) {
+                        assert.isTrue(s.attitude === lv || s.id.startsWith('major.generic.'), `${pid} ${kind} ${lv} 不應拿到 ${s.id}`);
+                    }
+                }
+            }
+        }
+    });
+
+    suite.test('大事句綁定：匯入的態度句都有大事編號（1～14）與大事種類，且不含大括號', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+            const att = (CONTENT.segments.extras?.[pid]?.major ?? []).filter((s) => !!s.attitude);
+            for (const s of att) {
+                const rank = (s as unknown as { majorRank?: number }).majorRank;
+                assert.isTrue(typeof rank === 'number' && rank >= 1 && rank <= 14, `${s.id} 需有大事編號`);
+                assert.isTrue(!!s.major, `${s.id} 需有大事種類`);
+                assert.isFalse(/[{}]/.test(s.text), `${s.id} 不得含大括號`);
+            }
+        }
+    });
+
+    suite.test('愛慕句：年齡不明或未滿 18 不出；只存放於 romanceLinesAge18Plus，不進任何槽位', () => {
+        assert.isFalse(canRomance(null), '年齡不明不出');
+        assert.isFalse(canRomance(undefined), '年齡未傳不出');
+        assert.isFalse(canRomance(ROMANCE_MIN_AGE - 1), '未滿程式門檻不出（愛慕門檻沿用 canRomance／ROMANCE_MIN_AGE）');
+        assert.isTrue(canRomance(ROMANCE_MIN_AGE), '達門檻可');
+        const romance = (CONTENT.segments as unknown as { romanceLinesAge18Plus?: Record<string, Array<{ minAge: number; text: string }>> }).romanceLinesAge18Plus;
+        assert.isTrue(!!romance, '愛慕句檔需存在');
+        const all = [...(romance?.huang_yueying ?? []), ...(romance?.sun_shangxiang ?? [])];
+        assert.equals(4, all.length, '愛慕句應為 4 句');
+        for (const r of all) assert.equals(18, r.minAge, '每句需標滿 18 歲');
+        const pools = JSON.stringify(CONTENT.segments.extras) + JSON.stringify(CONTENT.segments.people);
+        for (const r of all) assert.isFalse(pools.indexOf(r.text) >= 0, '愛慕句不得出現在一般句池');
     });
 
     return suite;

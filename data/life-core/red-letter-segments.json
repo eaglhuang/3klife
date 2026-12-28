@@ -6485,6 +6485,466 @@
             "dry",
             "tender"
           ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.friendly.1",
+          "tone": "warm",
+          "text": "你進學府了？有空我帶你去工坊看看，順便教你怎麼算齒輪咬合。",
+          "major": "school-enter",
+          "majorRank": 1,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.friendly.2",
+          "tone": "warm",
+          "text": "聽說你入學了，課業要是卡在算數或器械上，直接來找我就行。",
+          "major": "school-enter",
+          "majorRank": 1,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.cold.1",
+          "tone": "calm",
+          "text": "入學啊，嗯。我正在調一組滑輪軸心，先不聊了。",
+          "major": "school-enter",
+          "majorRank": 1,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.cold.2",
+          "tone": "calm",
+          "text": "知道了，祝你順遂。我桌上的木榫還沒刨平，先忙去了。",
+          "major": "school-enter",
+          "majorRank": 1,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.battle-win.friendly.1",
+          "tone": "warm",
+          "text": "打勝仗了？太好了，你這趟平安回來，我正好有新畫的機關圖想給你看。",
+          "major": "battle-win",
+          "majorRank": 2,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.battle-win.friendly.2",
+          "tone": "warm",
+          "text": "聽說你凱旋了，這回調度真俐落，我留了套新刨好的木尺要當賀禮。",
+          "major": "battle-win",
+          "majorRank": 2,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.battle-win.cold.2",
+          "tone": "calm",
+          "text": "勝仗消息我聽說了。工坊剛進一批硬木，我得去驗料，先這樣。",
+          "major": "battle-win",
+          "majorRank": 2,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.friendly.2",
+          "tone": "warm",
+          "text": "大喜的日子真替你高興，我順手做了對精巧木鎖當賀禮，祝你們安穩。",
+          "major": "wedding",
+          "majorRank": 3,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.cold.1",
+          "tone": "calm",
+          "text": "成婚了啊，恭喜。我還有張農具圖紙沒畫完，先告辭了。",
+          "major": "wedding",
+          "majorRank": 3,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.cold.2",
+          "tone": "calm",
+          "text": "聽說你有喜事，祝安好。桌上的榫卯正對到一半，先忙去了。",
+          "major": "wedding",
+          "majorRank": 3,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.friendly.1",
+          "tone": "warm",
+          "text": "聽說城池失守了，你人沒事就好，城牆和器械都能重造，別硬扛著。",
+          "major": "city-lost",
+          "majorRank": 5,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.cold.1",
+          "tone": "calm",
+          "text": "失城的事我聽說了，保重。我手邊的城防木模還得重修，先忙了。",
+          "major": "city-lost",
+          "majorRank": 5,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.cold.2",
+          "tone": "calm",
+          "text": "知道了，節制些別太急。工坊的帳冊還沒核完，先寫到這。",
+          "major": "city-lost",
+          "majorRank": 5,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.cold.1",
+          "tone": "calm",
+          "text": "聽說府上有喪事，請節哀。我先回去整理工坊器具，不打擾你了。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.cold.2",
+          "tone": "calm",
+          "text": "節哀順變，保重身子。手邊還有幾張木圖要收尾，先告辭。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.friendly.1",
+          "tone": "warm",
+          "text": "恭喜升官！你的本事總算被看見了，不過事兒變多，記得把帳目理順別累著。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.friendly.2",
+          "tone": "warm",
+          "text": "聽說你高升了，真為你高興，我順手算了套省事的辦公木架，改天送你。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.cold.1",
+          "tone": "calm",
+          "text": "升官了啊，恭喜。我正在校準一組銅齒輪，先不聊了。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.cold.2",
+          "tone": "calm",
+          "text": "知道了，祝新任順遂。工坊的木料剛送到，我先去清點。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.friendly.1",
+          "tone": "warm",
+          "text": "恭喜學府結業！你這段日子學到的本事，正好可以拿來跟我一起試新機關。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.friendly.2",
+          "tone": "warm",
+          "text": "終於畢業了，真替你開心！往後時間寬裕些，記得常來工坊串門子。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.cold.1",
+          "tone": "calm",
+          "text": "畢業了啊，恭喜。我桌上的滑輪組剛拆開，先忙去了。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.cold.2",
+          "tone": "calm",
+          "text": "知道了，挺好。木工坊還等著我核對尺寸，先不聊了。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
         }
       ],
       "habit": [
@@ -6875,6 +7335,466 @@
           "tone": "warm",
           "text": "【待 Antigravity 補：重大事件・school-grad・sun_shangxiang】",
           "major": "school-grad",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.friendly.1",
+          "tone": "warm",
+          "text": "哇，聽說你成親啦！恭喜恭喜，往後府裡熱鬧了可別忘了找我切磋箭法！",
+          "major": "wedding",
+          "majorRank": 4,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.cold.1",
+          "tone": "calm",
+          "text": "成親啦，恭喜。我剛換了新弓弦要去試箭，先不聊了。",
+          "major": "wedding",
+          "majorRank": 4,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.cold.2",
+          "tone": "calm",
+          "text": "知道了，祝你順心。馬廄那邊還等著餵馬，我先走一步。",
+          "major": "wedding",
+          "majorRank": 4,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.friendly.1",
+          "tone": "warm",
+          "text": "哈哈，恭喜升官！我就知道你本事大，快說說新差事有沒有騎馬出巡的機會？",
+          "major": "promotion",
+          "majorRank": 6,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.cold.1",
+          "tone": "calm",
+          "text": "升官了啊，恭喜。我正打算去練騎射，先不說了。",
+          "major": "promotion",
+          "majorRank": 6,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.cold.2",
+          "tone": "calm",
+          "text": "知道了，恭喜高升。我的箭羽還沒修整完，先這樣。",
+          "major": "promotion",
+          "majorRank": 6,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.friendly.1",
+          "tone": "warm",
+          "text": "聽說丟了城，你別垂頭喪氣！只要人馬還在，養好力氣咱們一起打回來！",
+          "major": "city-lost",
+          "majorRank": 7,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.friendly.2",
+          "tone": "warm",
+          "text": "失城算什麼，誰還沒吃過虧？你先歇口氣，等整頓好我陪你再去練兵！",
+          "major": "city-lost",
+          "majorRank": 7,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.cold.1",
+          "tone": "calm",
+          "text": "失城了啊，你先保重。我還得去校場看馬匹操練，先忙了。",
+          "major": "city-lost",
+          "majorRank": 7,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.cold.2",
+          "tone": "calm",
+          "text": "聽說了，別太氣餒。我手邊的護腕鬆了要重綁，先這樣。",
+          "major": "city-lost",
+          "majorRank": 7,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.friendly.1",
+          "tone": "warm",
+          "text": "聽說你要進學府啦？裡頭的射箭場寬不寬敞，你去過沒有？",
+          "major": "school-enter",
+          "majorRank": 8,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.friendly.2",
+          "tone": "warm",
+          "text": "你入學了？太好了，讀書之餘別忘了找我去演武場比試比試！",
+          "major": "school-enter",
+          "majorRank": 8,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.cold.1",
+          "tone": "calm",
+          "text": "入學啊，嗯。我還有幾支箭要整理，先這樣。",
+          "major": "school-enter",
+          "majorRank": 8,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.cold.2",
+          "tone": "calm",
+          "text": "知道了，加油。馬兒在院裡等著遛圈，我先去了。",
+          "major": "school-enter",
+          "majorRank": 8,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.friendly.1",
+          "tone": "warm",
+          "text": "聽說府上有喪事，心裡真不好受，你別一個人硬撐著，有需要隨時喊我。",
+          "major": "funeral",
+          "majorRank": 11,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.cold.1",
+          "tone": "calm",
+          "text": "聽說府上有喪事，請節哀。我先回院裡擦拭長弓，不打擾你了。",
+          "major": "funeral",
+          "majorRank": 11,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.cold.2",
+          "tone": "calm",
+          "text": "節哀順變，多保重。馬廄那邊還有雜務要看，先這樣。",
+          "major": "funeral",
+          "majorRank": 11,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.battle-win.friendly.1",
+          "tone": "warm",
+          "text": "哈哈，聽說你打勝仗了！太痛快了，快回城跟我說說陣前過不過癮！",
+          "major": "battle-win",
+          "majorRank": 13,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.battle-win.friendly.2",
+          "tone": "warm",
+          "text": "打贏啦！我就知道你不會輸，等你安頓好咱們去校場射箭慶功！",
+          "major": "battle-win",
+          "majorRank": 13,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.battle-win.cold.2",
+          "tone": "calm",
+          "text": "聽說贏了，挺好。我還有箭靶要修補，先忙去了。",
+          "major": "battle-win",
+          "majorRank": 13,
+          "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.friendly.1",
+          "tone": "warm",
+          "text": "恭喜畢業啦！終於不用天天悶在學堂裡，快出來跟我騎馬射箭透透氣！",
+          "major": "school-grad",
+          "majorRank": 14,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.friendly.2",
+          "tone": "warm",
+          "text": "聽說你結業了，真替你高興！咱們快比比看你這段時間身手進步多少！",
+          "major": "school-grad",
+          "majorRank": 14,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.cold.2",
+          "tone": "calm",
+          "text": "知道了，挺好。我還要替愛馬刷毛，先走一步。",
+          "major": "school-grad",
+          "majorRank": 14,
+          "attitude": "cold",
           "season": "any",
           "trustRange": [
             0,
@@ -7758,5 +8678,33 @@
         "那我負責背著栗子跟水囊走前頭，你慢慢跟上來賞景就行！{sparkle}"
       ]
     }
+  },
+  "romanceLinesAge18Plus": {
+    "gate": "both-parties-age-18-plus; unknown age never shown; ROMANCE_LINES_ENABLED stays false",
+    "applicableEvent": "婚事",
+    "huang_yueying": [
+      {
+        "id": "rom.hyy.wedding.1",
+        "minAge": 18,
+        "text": "若你願意，往後的日子我想跟你一起慢慢對上。"
+      },
+      {
+        "id": "rom.hyy.wedding.2",
+        "minAge": 18,
+        "text": "你若真心，我就把這份榫頭，一處一處扣給你看。"
+      }
+    ],
+    "sun_shangxiang": [
+      {
+        "id": "rom.ssx.wedding.1",
+        "minAge": 18,
+        "text": "若你願意，往後的路我想和你一起騎下去。"
+      },
+      {
+        "id": "rom.ssx.wedding.2",
+        "minAge": 18,
+        "text": "你若真心，就別再只說不做，陪我跑一趟。"
+      }
+    ]
   }
 }

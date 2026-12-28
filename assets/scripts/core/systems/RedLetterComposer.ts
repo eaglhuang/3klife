@@ -270,9 +270,17 @@ export const GENERIC_MAJOR_LINES: Record<RedLetterMajorKind, string> = {
 const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss']);
 const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
 
-/** 重大事件候選：本人專屬（已live）；沒有就用通用事實句 */
-function majorCandidates(pool: readonly RedLetterSegmentEntry[], kind: RedLetterMajorKind): RedLetterSegmentEntry[] {
-    const own = pool.filter((s) => s.major === kind && isLive(s));
+/**
+ * 重大事件候選：本人專屬（已live）；沒有就用通用事實句。
+ * 態度分流（態度句池擴充）：冷淡只用 attitude==="cold"；友好只用 attitude==="friendly"（缺則通用句）；
+ * 其餘態度沿用無標籤的既有句（warm）。冷淡的人絕不拿到 warm 句。
+ */
+export function majorCandidates(pool: readonly RedLetterSegmentEntry[], kind: RedLetterMajorKind, level: RedLetterAttitudeLevel | null = null): RedLetterSegmentEntry[] {
+    const attOk = (s: RedLetterSegmentEntry): boolean => {
+        if (level === 'cold' || level === 'friendly') return s.attitude === level;
+        return !s.attitude || s.attitude === 'any';
+    };
+    const own = pool.filter((s) => s.major === kind && isLive(s) && attOk(s));
     if (own.length > 0) return own;
     return [{ id: `major.generic.${kind}`, tone: 'calm', text: GENERIC_MAJOR_LINES[kind], major: kind }];
 }
@@ -630,7 +638,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     let majorKey: string | null = null;
     if (plan && level !== 'cold' && input.major) {
         // 專屬句（佔位不進信）沒有就用通用事實句（第 8 點）
-        const seg = pick(majorCandidates(extrasPool?.major ?? [], input.major.kind), input.rng);
+        const seg = pick(majorCandidates(extrasPool?.major ?? [], input.major.kind, level), input.rng);
         mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
         segIds.push(seg.id);
         majorKey = input.major.key;
@@ -846,7 +854,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     for (const step of steps) {
         if (step === 'major') {
             // 佔位句不進信；近 RECENT_WINDOW 封內用過的不重挑（無新句就略過，不回頭重複）
-            const cands = majorCandidates(extras.major, major!.kind);
+            const cands = majorCandidates(extras.major, major!.kind, attLevel);
             const fresh = cands.filter((s) => s.id.startsWith('major.generic.') || !recentIds.has(s.id));
             if (fresh.length > 0) {
                 const seg = pick(fresh, rng);
