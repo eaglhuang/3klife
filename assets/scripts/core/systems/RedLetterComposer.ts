@@ -351,25 +351,17 @@ function firstSentence(text: string): string {
     return m ? m[0] : text.trim();
 }
 
-/** 上一封實選的回法原文（網頁／主線皆可）；沒有則 null */
+/**
+ * 上一封實選的回法原文；沒有則 null（整句不放）。
+ * 拼信不退回舊查表（genericChoices／CHOICE_IDS 已移除）：遊戲端無 choiceZh 紀錄時回 null。
+ * 網頁示範版若紀錄帶 choiceZh（history.choiceZh）仍以它為準。
+ */
 function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
+    void content; void personId;
     if (!prev || prev.choice === undefined) return null;
-    // 上一封實選的回法原文若已存在紀錄（網頁 history.choiceZh）就以它為準：拼信的選項來自該題自己的 choices，
-    // 不可用 id 去查 genericChoices（會引用到別的選項原文，總PM 12/29 ④(b)：引號內必為玩家實選的那句）
     const savedChoice = (prev as RedLetterEntry & { choiceZh?: string }).choiceZh;
     if (typeof savedChoice === 'string' && savedChoice) return savedChoice;
-    const id = CHOICE_IDS[prev.choice];
-    if (!id) return null;
-    const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed' };
-    const fromMain = prevExt.mode !== undefined ? prevExt.mode === 'main' : prev.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX;
-    if (fromMain) {
-        const ch = findCharacter(content, personId);
-        const letter = ch?.letters.find((l) => l.letterNo === prev.seq);
-        const c = letter?.choices.find((x) => x.id === id);
-        if (c) return c.choiceZh;
-    }
-    const g = content.segments.genericChoices[personId]?.find((x) => x.id === id);
-    return g ? g.choiceZh : null;
+    return null;
 }
 
 /**
@@ -581,12 +573,11 @@ function memoryCountOf(history: readonly RedLetterEntry[], k: RedLetterEventKind
     return n;
 }
 
-/** 上一封的回法對應的反應句；主線與拼信共用同一份 choices（主線取 sample，拼信取 genericChoices） */
+/** 上一封的回法對應的反應句；只讀主線原文的 choices（拼信不查舊表，沒有即回 ''） */
 function reactLineFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
     if (!prev || prev.choice === undefined) return null;
     const id = CHOICE_IDS[prev.choice];
     if (!id) return null;
-    // 上一封若是拼信（網頁主線與日常交錯），回法對應的是 genericChoices，不是主線原文的選項
     const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed'; react?: string | null };
     // 網頁試玩會把上一封實際選的回法反應存進 history.react，優先用它
     // react 為 null：該回法的反應句已用完（同一人不重複），回傳 ''＝本封省略回應句
@@ -600,8 +591,8 @@ function reactLineFor(content: RedLetterContent, personId: string, prev: RedLett
         const choice = letter?.choices.find((c) => c.id === id);
         if (choice) return choice.reactZh;
     }
-    const generic = content.segments.genericChoices[personId]?.find((c) => c.id === id);
-    return generic ? generic.reactZh : null;
+    // 拼信不退回 genericChoices 舊表：遊戲端沒有反應句紀錄即整句不放（回 ''）
+    return '';
 }
 
 /** 綁不到實際事件（未勾或已提滿）時，整句含該佔位的句子一併刪掉，不留「上回「」」這種殘句 */
