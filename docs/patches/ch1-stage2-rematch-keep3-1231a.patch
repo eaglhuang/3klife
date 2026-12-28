@@ -1,0 +1,55 @@
+diff --git a/assets/resources/data/stage-rematch.json b/assets/resources/data/stage-rematch.json
+index 4a695fedaf..b549b3ba85 100644
+--- a/assets/resources/data/stage-rematch.json
++++ b/assets/resources/data/stage-rematch.json
+@@ -21,7 +21,8 @@
+     { "stageId": "encounter-001", "weathers": ["SUNNY", "RAINY", "FOG"], "enemies": [
+       { "generalId": "dong-zhuo", "era": "184–192" }, { "generalId": "yan-liang", "era": "190–200" }, { "generalId": "wen-chou", "era": "190–200" }, { "generalId": "yuan-shao", "era": "189–202" } ] },
+     { "stageId": "encounter-002", "weathers": ["SUNNY", "WINDY", "RAINY"], "enemies": [
+-      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "xiahou-yuan", "era": "190–219" }, { "generalId": "li-dian", "era": "200–216" } ] },
++      { "generalId": "cao-ren", "era": "190–223" }, { "generalId": "xiahou-dun", "era": "190–220" }, { "generalId": "xiahou-yuan", "era": "190–219" }, { "generalId": "li-dian", "era": "200–216" } ],
++      "deployment": [{ "type": "archer", "lane": 0 }, { "type": "infantry", "lane": 2 }, { "type": "archer", "lane": 4 }] },
+     { "stageId": "theme-canyon-wakou", "weathers": ["FOG", "WINDY", "RAINY"], "enemies": [
+       { "generalId": "xu-huang", "era": "196–227" }, { "generalId": "guo-huai", "era": "215–255" }, { "generalId": "xiahou-yuan", "era": "190–219" } ] },
+     { "stageId": "theme-flood-fancheng", "weathers": ["RAINY", "FOG", "SUNNY"], "enemies": [
+diff --git a/assets/scripts/core/systems/StageRematch.ts b/assets/scripts/core/systems/StageRematch.ts
+index 2ac9907105..7f6f4f90c7 100644
+--- a/assets/scripts/core/systems/StageRematch.ts
++++ b/assets/scripts/core/systems/StageRematch.ts
+@@ -8,6 +8,8 @@ export interface RematchStageConfig {
+     stageId: string;
+     weathers: string[];
+     enemies: { generalId: string; era: string }[];
++    /** 重打用的槽位與人數；沒寫則照原關現行部署。原關部署改過、重打要維持舊人數時在這裡指定 */
++    deployment?: readonly Deploy[];
+ }
+ 
+ export interface RematchConfig {
+@@ -73,7 +75,7 @@ export function buildRematchEncounter<T extends RematchBase>(id: string, encount
+         id,
+         name: name ?? REMATCH_PENDING_TEXT['stage.rematch.name'].replace('{0}', base.name),
+         enemyGeneralId: parsed.enemyGeneralId,
+-        enemyInitialDeployment: (base.enemyInitialDeployment ?? []).map((d, i) => ({ ...d, type: troops[i % troops.length] })),
++        enemyInitialDeployment: (stage.deployment ?? base.enemyInitialDeployment ?? []).map((d, i) => ({ ...d, type: troops[i % troops.length] })),
+         weather: override?.weather ?? stage.weathers[Math.floor(parsed.season / 6) % stage.weathers.length],
+     };
+     // 不進連環破、不抓原關的俘虜、不沿用原關的語系關名與逐回合天氣
+diff --git a/tests/StageRematch.test.ts b/tests/StageRematch.test.ts
+index bf91148937..e7bd4f568b 100644
+--- a/tests/StageRematch.test.ts
++++ b/tests/StageRematch.test.ts
+@@ -71,5 +71,14 @@ export function createStageRematchSuite(): TestSuite {
+         assert.isTrue(cavalry.enemyInitialDeployment!.every((d) => d.type === 'cavalry'));
+     });
+ 
++    suite.test('長板坡重打維持 3 隊（0、2、4 路），不跟原關現行部署的 1 隊騎兵走；其他關照原關部署', () => {
++        const long = buildRematchEncounter('rematch~36~encounter-002~cao-ren', encounters, config)!;
++        assert.equals('0,2,4', long.enemyInitialDeployment!.map((d) => d.lane).join());
++        assert.equals('pikeman,shield,archer', long.enemyInitialDeployment!.map((d) => d.type).join());
++        const other = buildRematchEncounter('rematch~36~theme-ambush-bowang~zhao-yun', encounters, config)!;
++        const base = encounters.find((e) => e.id === 'theme-ambush-bowang')!;
++        assert.equals(base.enemyInitialDeployment!.map((d) => d.lane).join(), other.enemyInitialDeployment!.map((d) => d.lane).join());
++    });
++
+     return suite;
+ }
