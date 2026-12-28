@@ -38,6 +38,11 @@ import { qheadCast } from './LifeCityQHeadLayer';
 import { showLifeHeadBubble } from './LifeHeadBubble';
 import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+import { DuelSparPanel } from './DuelSparPanel';
+import { PREVIEW } from 'cc/env';
+import { deployableCandidates, sparCandidateNow, sparTranslate } from './DuelSparLaunch';
+import { qDuelEnabled, runSparFlow, sparWriteBack, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
+import { services } from '../../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { theaterBadge } from './LifeTheaterBadge';
@@ -135,6 +140,7 @@ export class LifeCityMapPanel extends Component {
     private camZone = '';
     private market: LifeMarketMapView | null = null;
     private radial: LifeRadialMenuHost | null = null;
+    private sparPanel: DuelSparPanel | null = null;
     private card: Node | null = null;
     private peopleSig = '';
     private peopleClock = 0;
@@ -159,6 +165,7 @@ export class LifeCityMapPanel extends Component {
     }
 
     protected onDestroy(): void {
+        this.disposeSpar();
         this.radial?.close();
         this.releaseArt();
         this.artRefs.releaseAll();
@@ -189,6 +196,7 @@ export class LifeCityMapPanel extends Component {
 
     /** 關閉（與右上「關閉」鈕同一段邏輯：拆節點並通知外面） */
     public close(): void {
+        this.disposeSpar();
         this.onClose();
     }
 
@@ -550,11 +558,56 @@ export class LifeCityMapPanel extends Component {
             onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
             onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
             perform: (id) => { this.market?.pokePerson(id); },
+            onDuelSpar: qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? (id) => this.startSpar(layer, id) : undefined,
             say: (id, text) => {
                 const head = this.market?.personRoot(id);
                 if (head && !isLineBlockedFor(layer.realIdOf(id), text)) showLifeHeadBubble(head.root, id, text, head.tall + 4);
             },
         });
+    }
+
+    /** ?qduel=1：圓形選單「切磋」→單挑流程。回傳 false＝無法開（對手不在名冊或沒有可派武將），由選單退回原本的切磋。 */
+    private startSpar(layer: CityLayerHost, lifeId: string): boolean {
+        const s = services().session;
+        const oppReal = layer.realIdOf(lifeId);
+        const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
+        if (!oppSrc) return false;
+        const own = deployableCandidates().filter((c) => c.general.id !== oppReal);
+        if (own.length === 0) return false;
+        const opp = sparCandidateNow(oppSrc);
+        const t = sparTranslate;
+        if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
+        const panel = this.sparPanel;
+        let seed = 0;
+        void runSparFlow({
+            view: panel.view(),
+            runner: panel.runner,
+            own,
+            opp,
+            quota: { consume: () => s.consumeDuelInteraction() },
+            quarter: s.currentSeasonIndex,
+            atArena: false,
+            affinityOf: (ownId) => s.pairAffinity(ownId, oppReal),
+            seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
+            t,
+            onCompleted: (ownId) => s.recordCityActivity(null, 'general', 'sparring', ownId, ownId === s.leadGeneralId),
+        }).then(async (o) => {
+            // 寫回：好感走既有 applyFriendshipAction（含每季上限）；輕傷走任務服務的受傷期（同 requestId 冪等）
+            const wb = sparWriteBack(o);
+            if (!wb.friendship && !wb.injure) return;
+            if (wb.friendship) s.applyFriendshipAction('life_auto_greet', oppReal);
+            if (wb.injure) {
+                await s.missionService?.injureGeneral({ requestId: `duel:${seed}:${s.currentSeasonIndex}`, generalId: wb.injure.generalId, seasons: wb.injure.seasons });
+            }
+            if (s.hasSaveService) await s.save();
+        }).catch(() => undefined);
+        return true;
+    }
+
+    /** 離開大街或銷毀：放掉切磋的彈窗與演出，流程以 null 結束。 */
+    private disposeSpar(): void {
+        this.sparPanel?.destroy();
+        this.sparPanel = null;
     }
 
     /** 浮在畫面上的標籤：左上地名與時辰、右上圓形返回鈕；有錢數就排在第二列 */

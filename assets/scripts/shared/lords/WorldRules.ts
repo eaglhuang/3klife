@@ -350,7 +350,11 @@ function check(order: LordOrder, option: LordOption | undefined, used: Set<strin
     return order.amount !== undefined && Number.isInteger(order.amount) && order.amount > 0 && order.amount <= (option.maxAmount ?? 0);
 }
 
-export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet[], map: WorldMapDef, rules: LordRules, seed: number): LordSeasonResult {
+export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet[], map: WorldMapDef, rules: LordRules, seed: number,
+    /** 個別諸侯用不同規則驗令（坐大中的霸主）；不給＝全員同一套 */
+    rulesFor?: (lordId: string) => LordRules,
+    /** 打玩家的圍城滿期時要不要丟城；不給＝一律收兵 */
+    playerLoses?: (war: WorldWar, state: WorldState) => boolean): LordSeasonResult {
     const random = seasonRandom(seed, input.season);
     const d = draftOf(input);
     const state = d as WorldState;
@@ -365,7 +369,7 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
     }
     for (const lordId of turnOrder(Array.from(byLord.keys()), random)) {
         // 排前面的可能已經把這一家滅了
-        if (!d.lords[lordId].fallen) applySheet(d, byLord.get(lordId)!, map, rules, besieged, events, results);
+        if (!d.lords[lordId].fallen) applySheet(d, byLord.get(lordId)!, map, rulesFor?.(lordId) ?? rules, besieged, events, results);
     }
 
     // 出兵城在開打前定下：這時各城的主人還是宣戰當下的樣子
@@ -377,7 +381,11 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
 
     for (const w of d.worldWars) {
         if (!isActiveWar(w)) continue;
-        if (d.season - w.startSeason >= rules.exec.maxWarSeasons) { endWar(d, w, 'withdrawn', events, rules); continue; }
+        if (d.season - w.startSeason >= rules.exec.maxWarSeasons) {
+            if (w.defenderId === PLAYER_LORD_ID && playerLoses?.(w, state)) capture(d, w, events, rules);
+            else endWar(d, w, 'withdrawn', events, rules);
+            continue;
+        }
         if (w.defenderId === PLAYER_LORD_ID) continue;
         // 城中途換了主人（別的仗或玩家打下）就收兵
         if (d.worldCities[w.cityId]?.ownerId !== w.defenderId) { endWar(d, w, 'withdrawn', events, rules); continue; }
@@ -446,16 +454,17 @@ const seasonRandom = (seed: number, season: number): (() => number) => seededRan
  * 同步的本機腦用：照本季出手順序一家一家想，後面的看得到前面佔掉了什麼，不會搶同一件事被退。
  * 交回的命令單再用同一個 seed 丟給 runLordSeason。遠端腦同時作答，撞到的仍由執行層退回。
  */
-export function planLordSeason(input: WorldState, decide: (s: WorldState, lordId: string) => LordOrderSheet, map: WorldMapDef, rules: LordRules, seed: number): LordOrderSheet[] {
+export function planLordSeason(input: WorldState, decide: (s: WorldState, lordId: string) => LordOrderSheet, map: WorldMapDef, rules: LordRules, seed: number,
+    rulesFor?: (lordId: string) => LordRules): LordOrderSheet[] {
     const d = draftOf(input);
     const ids = Object.values(d.lords).filter((l) => !l.fallen).map((l) => l.id);
     return turnOrder(ids, seasonRandom(seed, input.season)).map((lordId) => {
-        const situation = buildLordSituation(d as WorldState, lordId, map, rules);
+        const situation = buildLordSituation(d as WorldState, lordId, map, rulesFor?.(lordId) ?? rules);
         const sheet: LordOrderSheet = {
             ...decide(d as WorldState, lordId),
             stamp: { situationHash: lordHash(JSON.stringify(situation)), situationVersion: situation.version, rulesVersion: RULE_VER, seed: lordSheetSeed(seed, input.season, lordId) },
         };
-        applySheet(d, sheet, map, rules, new Set<string>(), [], []);
+        applySheet(d, sheet, map, rulesFor?.(lordId) ?? rules, new Set<string>(), [], []);
         return sheet;
     });
 }

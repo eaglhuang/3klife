@@ -66,7 +66,9 @@ export function createLobbyCoreUxWireSuite(): TestSuite {
     suite.test('諸侯榜用真的兵力、武將數、領地，玩家只出現一次', () => {
         const { session } = setup();
         const src = lordsSourceOf(session, () => undefined);
-        assert.equals(`${session.military.cityTroops}|2|${session.territories.length}`, `${src.me.troops}|${src.me.generalCount}|${src.me.territories}`);
+        // 大地圖開著：領地數＝城數（和諸侯同一把尺）
+        assert.isTrue(src.me.territories > session.territories.length, '前提：城數和根據地清單不同');
+        assert.equals(`${session.military.cityTroops}|2|${src.cityCounts!.player}`, `${src.me.troops}|${src.me.generalCount}|${src.me.territories}`);
         const rows = lordsBoardView(src, lordsBoardText()).rows;
         assert.equals(1, rows.filter((r) => r.me).length);
         assert.equals(session.rivals.nations.filter((n) => !n.fallen).length + 1, rows.length);

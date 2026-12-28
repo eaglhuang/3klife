@@ -1,5 +1,6 @@
 {
-  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。",
+  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。captureChancePercent 是親自指揮打贏後抓到敵將的機率（戰場上已經生擒的敵主將照抓，不擲）。",
+  "captureChancePercent": 40,
   "enemyGeneralCapture": {
     "field": false,
     "siege": false,

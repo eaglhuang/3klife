@@ -1,0 +1,26 @@
+{
+  "task": "dc-76-spring-turban",
+  "requests": [
+    {
+      "key": "story.opening.gate.body",
+      "zhTW": "打贏城郊這一仗，才能進入下一季。輸了不扣任何東西，可以馬上再打。",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "?openingStory=1"
+    },
+    {
+      "key": "story.opening.gate.fast_forward",
+      "zhTW": "城郊黃巾還沒打贏，打贏才能進入下一季",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "?openingStory=1"
+    },
+    {
+      "key": "ui.opening.outing_wait",
+      "zhTW": "少年們還小，派不出去。打退城郊黃巾、有大人來投靠後，就能出巡。",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "?openingStory=1"
+    }
+  ]
+}

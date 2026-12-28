@@ -52,6 +52,8 @@ export interface BagView {
     detail: BagDetail | null;
     pick: BagPickView | null;
     confirm: BagConfirmView | null;
+    /** 寶物頁籤上的圖鑑入口文字；沒有就不留位置 */
+    codex?: string;
 }
 
 export function bagTab(rows: readonly ItemBagRow[], tab: number): ItemBagRow[] {

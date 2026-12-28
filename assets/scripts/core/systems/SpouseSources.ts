@@ -77,6 +77,7 @@ export interface MatchmakerCandidate {
     name: string;
     ep: number;
     hint: string;
+    age?: number;
 }
 
 /** 某年的三位候選（固定種子：同一年同一位序永遠同一人，重開遊戲、重新整理都不會變） */
@@ -85,7 +86,7 @@ export function matchmakerCandidates(year: number, config: FamilyConfigV1): Matc
     for (let i = 0; i < MATCHMAKER_CANDIDATES; i++) {
         const g: GeneralConfig = buildGeneratedSpouse({ slot: matchmakerSlot(year, i), epRange: config.generatedSpouseEp });
         const ep = g.ep ?? 0;
-        out.push({ index: i, generalId: g.id, name: g.name, ep, hint: FAMILY_HINTS[(ep + i) % FAMILY_HINTS.length] });
+        out.push({ index: i, generalId: g.id, name: g.name, age: g.age, ep, hint: FAMILY_HINTS[(ep + i) % FAMILY_HINTS.length] });
     }
     return out;
 }

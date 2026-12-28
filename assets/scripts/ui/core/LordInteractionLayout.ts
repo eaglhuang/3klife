@@ -47,7 +47,8 @@ export function lordPanelLayout(host: UiSize, insets: UiInsets, cssScale: number
     };
 }
 
-const FLOAT_CSS = { w: 240, h: 30, gap: 4, rise: 40, edge: 8 } as const;
+/** w holds the longest line of the four languages at the smallest text size (tests/LordFloatWidth) */
+const FLOAT_CSS = { w: 270, h: 30, gap: 4, rise: 40, edge: 8 } as const;
 
 export interface LordFloats { tags: UiBox[]; /** They took the place of the choices, which are done with by then */ row: boolean }
 
@@ -65,9 +66,22 @@ export function lordFloats(host: UiSize, insets: UiInsets, cssScale: number, box
     }
     // Choices one above the other: one tag in the place of each
     if (buttons.length > 1 && buttons[0].y !== buttons[1].y && count <= buttons.length) {
-        return { row: true, tags: index.map((i) => ({ ...buttons[i], h: px(h) })) };
+        const wide = Math.min(px(w), host.width - insets.left - insets.right - px(edge * 2));
+        return { row: true, tags: index.map((i) => ({ ...buttons[i], w: Math.max(buttons[i].w, wide), h: px(h) })) };
     }
     const y = buttons.length > 0 ? buttons[0].y : speech.y;
-    const each = (speech.w - (count - 1) * px(edge)) / Math.max(1, count);
-    return { row: true, tags: index.map((i) => ({ x: speech.x - speech.w / 2 + each / 2 + i * (each + px(edge)), y, w: each, h: px(h) })) };
+    // Side by side across the screen, not only the window; more rows upwards when they do not fit
+    const room = host.width - insets.left - insets.right - px(edge * 2);
+    const cols = Math.max(1, Math.min(count, Math.floor((room + px(edge)) / px(w + edge))));
+    const each = Math.min(px(w), (room - (cols - 1) * px(edge)) / cols);
+    const rows = Math.ceil(count / cols);
+    return {
+        row: true,
+        tags: index.map((i) => {
+            const r = Math.floor(i / cols);
+            const inRow = r < rows - 1 ? cols : count - cols * (rows - 1);
+            const left = speech.x - (inRow * each + (inRow - 1) * px(edge)) / 2;
+            return { x: left + each / 2 + (i - r * cols) * (each + px(edge)), y: y + (rows - 1 - r) * px(h + gap), w: each, h: px(h) };
+        }),
+    };
 }

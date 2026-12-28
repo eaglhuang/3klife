@@ -128,5 +128,16 @@ export function createNurtureLegendaryMentoringSuite(): TestSuite {
         assert.isFalse(flow.getView().enabled['btnLegendaryMentor'] ?? true);
     });
 
+    suite.test('沒有任何英靈卡時按選卡要講原因', async () => {
+        const roster = new InMemoryRosterStore([unveiledChild('alpha')]);
+        const nurture = new NurtureService(roster, { random: seeded(7), currentSeason: () => 3, currentMode: () => GameTimeMode.Nurture, requireNurtureMode: true });
+        const flow = new NurtureFlowController({
+            roster, unveiling: new UnveilingService(roster, seeded(3)), nurture,
+            loadMentorCards: async () => [], persist: async () => undefined,
+        } as unknown as ConstructorParameters<typeof NurtureFlowController>[0]);
+        await flow.cycleLegendaryCard();
+        assert.isTrue(JSON.stringify(flow.getView()).includes('目前沒有可選的英靈卡'), '畫面沒有任何提示');
+    });
+
     return suite;
 }

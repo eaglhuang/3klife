@@ -12,6 +12,8 @@
   "dodgeCap": 0.15,
   "dodgeDiffFull": 60,
   "perGeneralQuarterCap": 3,
+  "sparFriendlyInjuryChance": 0.1,
+  "sparFriendlyInjuryNote": "總PM 1228-0820 裁定：友好單挑輸方 10% 機率輕傷（休息一季），子女與未成年免。係數可調。",
   "acceptRateLightInjuredDelta": -0.2,
   "acceptRateArenaDelta": 0.2,
   "injury": {

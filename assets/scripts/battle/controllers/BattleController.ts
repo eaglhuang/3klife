@@ -54,6 +54,9 @@ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
 import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
 import { siegeMoralePenalty } from '../shared/SiegeMorale';
 import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
+import { calculateTroopCommandMultiplier } from '../../core/systems/TroopCommandBonus';
+import { troopCommandConfig, troopCommandOn } from '../../core/config/TroopCommandSwitch';
+import { troopCommandInputOfGeneral } from '../shared/TroopCommandInputs';
 import { applyMoraleFloor } from '../shared/Morale';
 import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
 import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type SummonSpec } from '../shared/SummonRule';
@@ -221,6 +224,7 @@ export class BattleController {
   });
   private readonly unitSpawner = new BattleUnitSpawner({
     getLeadGeneral: (faction) => (this.basicTroopRules.leadStats ? this.state.getGeneral(faction) : null),
+    getTroopCommandMultiplier: (faction) => this.troopCommandMultiplierOf(faction),
     state: this.state,
     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
     consumeTileBuff: (unit) => this.tileBuffLifecycleManager.consumeTileBuff(unit),
@@ -499,6 +503,18 @@ export class BattleController {
   }
 
   /**
+   * 統軍乘數（1231b）：開關關、沒有該方主將時為 1。只讀主將資料，不改狀態，不用亂數。
+   * 手動部署、代打、自動代打都經 tryDeployTroop → spawnUnit，所以共用這一個乘數。
+   * 勢力戰接口：目前沒有勢力戰的主將來源，之後由 getGeneral 的對應來源提供。
+   */
+  public troopCommandMultiplierOf(faction: Faction): number {
+    if (!troopCommandOn()) return 1;
+    const general = this.state.getGeneral(faction);
+    if (!general) return 1;
+    return calculateTroopCommandMultiplier(troopCommandInputOfGeneral(general), troopCommandConfig()).multiplier;
+  }
+
+  /**
    * 重算「兄弟齊心」光環旗標（doc_spec_1358 §2.2 ②）：身邊切比雪夫距離 ≤ 3 格有我方義兄弟部隊者，攻防 +25%、暴擊 +15%。
    * 旗標是布林，同名只算一次；只寫旗標、不配置新物件，部署／回合開始／每次出手前才重算。
    */
@@ -687,7 +703,7 @@ export class BattleController {
       }
     }
 
-    const unit = this.unitSpawner.spawnUnit(type, Faction.Player, lane, deployDepth, unitName, { militia: options.militia });
+    const unit = this.unitSpawner.spawnUnit(type, Faction.Player, lane, deployDepth, unitName, { militia: options.militia, commanded: true });
     // 部隊帶上主將的因子資料（genes 已由 buildBattleConfig 展開進戰場武將），供因子戰法與地形規則讀取
     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
@@ -736,7 +752,7 @@ export class BattleController {
   }
 
   private deployDefenseGuardInfantry(lane: number, unitName?: string): DeployOutcome {
-    const unit = this.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, lane, 0, unitName, {});
+    const unit = this.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, lane, 0, unitName, { commanded: true });
     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
     this.turnManager.notePlayerDeployment();
@@ -1227,7 +1243,7 @@ export class BattleController {
     for (const spawn of spawns) {
       if (this.state.getCell(spawn.lane, depth)?.occupantId) continue;
       if (this.combatResolver.isCellMovementBlocked(spawn.lane, depth)) continue;
-      spawned.push(this.unitSpawner.spawnUnit(spawn.type, Faction.Enemy, spawn.lane, depth));
+      spawned.push(this.unitSpawner.spawnUnit(spawn.type, Faction.Enemy, spawn.lane, depth, undefined, { commanded: true }));
     }
     return spawned;
   }
@@ -2286,7 +2302,7 @@ export class BattleController {
           random: () => services().session.randomSource(),
           spawnEnemyUnit: (type, lane, depth, unitName) => {
             const native = unitName === undefined ? this.takeEnemyNativeTally(type) : null;
-            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName);
+            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName, { commanded: true });
             if (native) this.bindEnemyNativeTally(unit, native.tacticId);
             this.turnManager.markUnitDeployed(unit.id);
             return unit;

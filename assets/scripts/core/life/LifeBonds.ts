@@ -8,7 +8,7 @@
  * 門檻在 resources/data/life-bonds.json（初版數值）。
  * 玩家自己的姻緣（LifeMarriage／家眷名冊）是另一條線，本檔不碰。
  */
-import { isAtLeast } from '../../shared/rules/AgeGate';
+import { ADULT_ONLY_AGE, isAtLeast } from '../../shared/rules/AgeGate';
 import lifeBondsData from '../../../resources/data/life-bonds.json';
 import lifeBondsKinData from '../../../resources/data/life-bonds-kin.json';
 
@@ -56,7 +56,7 @@ export interface LifeBondsConfig {
     bondsEnabled?: boolean;
 }
 
-export const LIFE_BONDS_CONFIG: LifeBondsConfig = lifeBondsData as LifeBondsConfig;
+export const LIFE_BONDS_CONFIG: LifeBondsConfig = { ...(lifeBondsData as Omit<LifeBondsConfig, 'marriageMinAge'>), marriageMinAge: ADULT_ONLY_AGE };
 
 /** 兩個選填存檔欄位（頂層鍵名）；旗標關閉時只留本機、不上傳 */
 export const LIFE_BONDS_SAVE_ROOTS: readonly string[] = ['lifeBonds', 'lifeChildren'];

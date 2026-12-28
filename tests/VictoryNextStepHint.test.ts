@@ -50,9 +50,9 @@ function normalLoss(over: Partial<DefeatStats> = {}): DefeatStats {
 export function createVictoryNextStepHintSuite(): TestSuite {
     const suite = new TestSuite('VictoryNextStepHint (首戰下一步建議 PROG-2-11580)');
 
-    suite.test('非首戰一律回 null', () => {
-        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false })) === null, '非首戰應為 null');
-        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false, outcome: 'loss', retreated: true })) === null, '非首戰撤退也應為 null');
+    suite.test('非首戰的勝利、平手回 null', () => {
+        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false })) === null, '非首戰勝利應為 null');
+        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false, outcome: 'draw' })) === null, '非首戰平手應為 null');
     });
 
     suite.test('首戰撤退（判定戰敗）給撤退建議，優先於一般戰敗', () => {
@@ -155,15 +155,27 @@ export function createVictoryNextStepHintSuite(): TestSuite {
         }
     });
 
-    suite.test('戰敗敗因建議優先於首戰通用戰敗句；沒有診斷時首戰退回通用句、非首戰不給', () => {
+    suite.test('戰敗敗因建議優先於首戰通用戰敗句；沒有診斷時首戰、非首戰都給通用句', () => {
         const withCause = nextStepFactsFromDefeat([{ id: 'under-deploy' }], { isFirstBattle: true, retreated: false });
         assert.equals(resolveNextStepHint(withCause), 'result.nextStep.defeat.underDeploy', '首戰有敗因應給敗因建議');
         const noDiag = nextStepFactsFromDefeat([], { isFirstBattle: true, retreated: false });
         assert.equals(resolveNextStepHint(noDiag), 'result.nextStep.loss', '首戰無診斷應退回通用戰敗句');
         const noDiagLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: false });
-        assert.isTrue(resolveNextStepHint(noDiagLater) === null, '非首戰無診斷不給建議');
+        assert.equals(resolveNextStepHint(noDiagLater), 'result.nextStep.loss', '非首戰極速決戰打輸給通用戰敗句');
         const retreatLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: true });
-        assert.isTrue(resolveNextStepHint(retreatLater) === null, '非首戰撤退不給建議');
+        assert.equals(resolveNextStepHint(retreatLater), 'result.nextStep.loss', '非首戰主動撤退給通用戰敗句');
+    });
+
+    suite.test('戰場結算：主動撤退、極速決戰打輸沒有敗因，走通用戰敗句', () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
+        const bridge = Object.create(BattleUIBridge.prototype);
+        for (const data of [{ result: 'enemy-win', retreated: true }, { result: 'enemy-win', cause: 'auto' }]) {
+            const diagnosis = bridge._diagnoseDefeat(data);
+            assert.equals(diagnosis.length, 0);
+            const next = nextStepFactsFromDefeat(diagnosis, { isFirstBattle: false, retreated: data.retreated === true });
+            assert.equals(resolveNextStepHint(next), 'result.nextStep.loss');
+        }
     });
 
     suite.test('敗因建議只在戰敗成立：勝利帶敗因欄位不會命中', () => {

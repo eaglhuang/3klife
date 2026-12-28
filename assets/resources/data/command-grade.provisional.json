@@ -1,0 +1,8 @@
+{
+  "schema": "command-grade.v1",
+  "note": "暫定。minScore 是 BattlePowerRating 分數下限，低於 E 的下限為 F；換評分來源時要重訂。",
+  "minScore": { "UR": 500, "SSS": 420, "SS": 360, "S": 310, "A": 265, "B": 230, "C": 200, "D": 175, "E": 140 },
+  "statHigh": 80,
+  "statLow": 40,
+  "statNeutral": 60
+}

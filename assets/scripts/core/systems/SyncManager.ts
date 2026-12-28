@@ -720,6 +720,13 @@ export class SyncManager {
     }
 
     /** empty＝伺服器答了但沒有這份存檔（snapshot 為 null 或 404）；failed＝連不上、其他錯誤、回應格式不對 */
+    private isRetiredGame: (gameId: string) => Promise<boolean> = async () => false;
+
+    /** 手機記下「重新開始換掉的遊戲編號」後，雲端還是那一局時不接回、也不在它上面套本機差異 */
+    public setRetiredGameCheck(check: (gameId: string) => Promise<boolean>): void {
+        this.isRetiredGame = check;
+    }
+
     private async pullForSync(): Promise<PulledSave | 'empty' | 'failed'> {
         if (!this.isServerConfigured()) return 'failed';
         try {
@@ -744,6 +751,11 @@ export class SyncManager {
             if (!body?.success || typeof body.anchorHash !== 'string' || !body.anchorHash
                 || snapshot === null || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
                 UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest returned an invalid payload');
+                return 'failed';
+            }
+            const gameId = (snapshot as { npcPlayerId?: unknown }).npcPlayerId;
+            if (typeof gameId === 'string' && await this.isRetiredGame(gameId)) {
+                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] cloud save is a restarted game, kept local');
                 return 'failed';
             }
             return { snapshot: snapshot as object, anchorHash: body.anchorHash };

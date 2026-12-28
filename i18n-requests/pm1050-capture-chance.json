@@ -1,0 +1,12 @@
+{
+  "task": "pm1050-capture-chance",
+  "requests": [
+    {
+      "key": "battle.pow.escaped",
+      "zhTW": "敵將脫身走了，這一仗沒抓到人",
+      "screen": "戰鬥結算／戰報",
+      "note": "親自指揮打贏但沒抓到敵將",
+      "maxWidth": 20
+    }
+  ]
+}

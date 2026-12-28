@@ -8,10 +8,10 @@ const general = (id, extra = {}) => ({ id, name: id, age: 65, ...extra });
 const stepClock = () => { let at = 0; return () => (at += 1000); };
 
 test('only living retirement-age owned generals are candidates', () => {
-    const roster = [general('eligible'), general('young', { age: 64 }),
+    const roster = [general('eligible'), general('young', { age: 59.75 }), general('sixty', { age: 60 }),
         general('dead', { status: 'DEAD' }), general('mentor', { isMentorCard: true })];
     const flow = new RetirementFlowController({ now: stepClock(), roster: () => roster, retireGeneral: async () => {} });
-    assert.equal(flow.candidates().map(g => g.id).join(','), 'eligible');
+    assert.equal(flow.candidates().map(g => g.id).join(','), 'eligible,sixty');
 });
 test('first press confirms; second delegates once and reflects retirement', async () => {
     const roster = [general('one')];

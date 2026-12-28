@@ -7,12 +7,23 @@
  */
 import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { foodGrainRateFor } from '../../core/economy/FoodGrainRecord';
+import { consignSilverOf } from '../../core/economy/PlayerMarketListing';
 import {
     DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, refundConsumedItems, resolveFoodDispositions,
 } from '../../core/economy/LifeProductStock';
 
-/** 功能開關：預設關，入口不出現 */
-export const LIFE_GRANARY_ENABLED: boolean = false;
+/** 功能開關：使用者裁定預設開 */
+export const LIFE_GRANARY_ENABLED: boolean = true;
+
+/** 本季換糧額度（GameSession 提供，記在存檔既有的生活技能每季次數表） */
+export interface GranaryQuotaHost {
+    /** 本季還可換得的糧 */
+    granaryGrainLeft(): number;
+    /** 記一筆本季已換糧量；負數為退回 */
+    addGranaryGrain(delta: number): void;
+    /** 換成功後留一筆武將日誌（每季一筆） */
+    noteGranaryExchange?(grain: number): void;
+}
 
 export interface GranaryApiPort {
     cmd<T>(name: string, args: unknown): Promise<{ ok: boolean; result?: T; errorCode?: string }>;
@@ -23,6 +34,8 @@ export interface GranaryStore {
     cap: number;
     /** 目前季序 1～4（春夏秋冬） */
     season: number;
+    /** 本季還可換得的糧 */
+    seasonLeft: number;
 }
 
 export interface GranaryRowView {
@@ -31,8 +44,10 @@ export interface GranaryRowView {
     zhName: string;
     count: number;
     rate: number;
-    /** 糧倉剩餘空間內最多可換幾件（不超過持有） */
+    /** 糧倉剩餘空間與本季額度內最多可換幾件（不超過持有） */
     maxCount: number;
+    /** 看市集上架的單價（銀兩／件，與上架面板同一算法）；有人買才拿得到 */
+    listSilver: number;
 }
 
 export function granaryMaxCount(count: number, rate: number, food: number, cap: number): number {
@@ -52,7 +67,8 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
         if (count <= 0) continue;
         rows.push({
             goodId: good.id, itemId, zhName: good.name?.['zh-TW'] ?? itemId, count, rate,
-            maxCount: granaryMaxCount(count, rate, store.food, store.cap),
+            maxCount: granaryMaxCount(count, rate, store.food, Math.min(store.cap, store.food + store.seasonLeft)),
+            listSilver: consignSilverOf(good.basePrice),
         });
     }
     return rows;
@@ -60,31 +76,39 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
 
 export type GranaryExchangeResult =
     | { ok: true; exchanged: number; grain: number }
-    | { ok: false; reason: 'bad-amount' | 'no-room' | 'consume-failed' | 'grant-failed' };
+    | { ok: false; reason: 'bad-amount' | 'no-room' | 'season-cap' | 'consume-failed' | 'grant-failed' };
 
 /**
  * 先扣成品、再入糧；入糧失敗就把成品退回。放不下時整筆不做，不讓玩家白扣。
- * host（GameSession）有 holdActionSaves 時整段壓住存檔，扣和給落在同一筆寫檔。
+ * 超過本季額度整筆不做。host（GameSession）有 holdActionSaves 時整段壓住存檔，扣、給、記額度落在同一筆寫檔。
  */
 export async function exchangeGranaryFood(
     api: GranaryApiPort,
     store: GranaryStore,
     row: Pick<GranaryRowView, 'itemId' | 'rate'>,
     count: number,
-    host: object = {},
+    host: GranaryQuotaHost,
 ): Promise<GranaryExchangeResult> {
     if (!Number.isInteger(count) || count <= 0) return { ok: false, reason: 'bad-amount' };
     const grain = count * row.rate;
     if (grain > store.cap - store.food) return { ok: false, reason: 'no-room' };
     return withSavesHeld(host, async (): Promise<GranaryExchangeResult> => {
+        if (grain > host.granaryGrainLeft()) return { ok: false, reason: 'season-cap' };
+        // 先佔額度再扣貨：同時兩筆呼叫也不會超過上限；任一步失敗就退回
+        host.addGranaryGrain(grain);
         const consumed = await api.cmd('item.consume', { itemId: row.itemId, qty: count, sink: 'GRANARY_FOOD_TO_GRAIN' });
-        if (!consumed.ok) return { ok: false, reason: 'consume-failed' };
+        if (!consumed.ok) {
+            host.addGranaryGrain(-grain);
+            return { ok: false, reason: 'consume-failed' };
+        }
         const granted = await api.cmd('grain.grant', { amount: grain, reason: 'granary-exchange' });
         if (!granted.ok) {
+            host.addGranaryGrain(-grain);
             const lost = await refundConsumedItems(api, [{ itemId: row.itemId, count }], 'granary-exchange');
             if (lost.length > 0) console.warn('[LifeGranary] refund failed, items not restored: ' + JSON.stringify(lost));
             return { ok: false, reason: 'grant-failed' };
         }
+        host.noteGranaryExchange?.(grain);
         return { ok: true, exchanged: count, grain };
     });
 }

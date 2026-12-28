@@ -1,7 +1,7 @@
 // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
 /** IntelShopPopups — 選檔位 → 確認花費 → 看下一季動向。彈窗與按鈕全用 ui/kit。 */
 import type { Label, Node } from 'cc';
-import { intelText } from '../../core/systems/IntelService';
+import { intelText, rumorEnemyFactorOf } from '../../core/systems/IntelService';
 import type { NationState } from '../../core/systems/RivalNations';
 import { uiConfirm, mountUiPopup } from '../kit/UiPopup';
 import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
@@ -105,6 +105,15 @@ function pickNext(parent: Node, title: UiText, body: UiText, actions: readonly I
     });
 }
 
+/** 放假消息前的說明：花費與兩種下場的倍率都從資料檔帶入 */
+export function falseIntelBody(leaderName: string): UiText {
+    return {
+        key: 'ui.intel.false_body_factor',
+        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。',
+        args: [String(FALSE_INTEL_TUNING.cost), leaderName, String(rumorEnemyFactorOf(true)), String(rumorEnemyFactorOf(false))],
+    };
+}
+
 /** 情報內容；可以直接去備戰、外交，或放假消息 */
 async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTarget, body: UiText, shortcuts?: IntelShortcuts): Promise<void> {
     const actions = resultActions(shortcuts, canPlant(port, target.nations, target.nationId));
@@ -114,7 +123,7 @@ async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTa
     if (next !== 'intel.rumor_false') return;
     const sure = await uiConfirm(parent, {
         key: 'intel.false', title: { key: 'ui.intel.false_open', zhTW: '放假消息' },
-        body: { key: 'ui.intel.false_body', zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事就落空。', args: [String(FALSE_INTEL_TUNING.cost), target.leaderName] },
+        body: falseIntelBody(target.leaderName),
         confirm: { key: 'ui.intel.false_yes', zhTW: '放出去' }, cancel: { key: 'ui.kit.back', zhTW: '返回' },
     });
     if (sure !== 'confirm') return;

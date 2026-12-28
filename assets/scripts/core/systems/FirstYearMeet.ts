@@ -5,6 +5,7 @@
  * - 春天（第 1 季）要推進前還有人沒認識，一次補完，六人一定都遇得到。
  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
  */
+import { isAbducted } from './OpeningStory';
 import { firstYearFlowConfig } from './FirstYearFlow';
 import { withSavesHeld } from './SavesHeld';
 
@@ -24,7 +25,7 @@ export function pendingStreetYouths(session: YouthMeetSession): string[] {
     if (!session.isCivilianYear()) return [];
     const met = session.firstMeetGeneralIds;
     const owned = session.roster.map((g) => g.id);
-    return firstYearFlowConfig().youthIds.filter((id) => owned.indexOf(id) >= 0 && met.indexOf(STREET_MEET_PREFIX + id) < 0);
+    return firstYearFlowConfig().youthIds.filter((id) => !isAbducted(id) && owned.indexOf(id) >= 0 && met.indexOf(STREET_MEET_PREFIX + id) < 0);
 }
 
 /** 春天結束前（即將推進第 1 季）要補完的人 */

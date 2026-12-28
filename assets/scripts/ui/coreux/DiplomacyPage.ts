@@ -137,7 +137,7 @@ export class DiplomacyPage {
                 break;
             case 'intel':
                 featureIntroOpened('intel');
-                void this._run(() => this._askAround());
+                void this._run(() => this._askAround(), false);
                 return;
             case 'main':
                 void this._run(() => value === 'alliance' ? this._alliance() : this._gift());
@@ -147,12 +147,13 @@ export class DiplomacyPage {
     }
 
     /** 存檔完成前不收第二次點擊，免得同一份禮扣兩次錢 */
-    private async _run(step: () => Promise<void>): Promise<void> {
+    private async _run(step: () => Promise<void>, saves = true): Promise<void> {
         this._busy = true;
         try {
             await step();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[DiplomacyPage] 外交沒做成', error);
+            if (saves) this._note = uiString({ key: 'ui.save.retry_failed', zhTW: '存檔沒有成功，之後自動存檔時會再試一次' });
         } finally {
             this._busy = false;
             if (this.isOpen) this._page.render();

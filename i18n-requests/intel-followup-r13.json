@@ -1,0 +1,27 @@
+{
+  "task": "intel-followup-r13",
+  "note": "情報對照實情（預設關）",
+  "requests": [
+    {
+      "key": "ui.intel.came",
+      "zhTW": "果然，{0}出兵打來了。",
+      "screen": "lobby",
+      "maxWidth": 24,
+      "note": "換季提示與季報"
+    },
+    {
+      "key": "ui.intel.preempted",
+      "zhTW": "{0}原本要打過來，被你搶先一擊，沒能出兵。",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "換季提示與季報"
+    },
+    {
+      "key": "ui.intel.stayed",
+      "zhTW": "{0}原本有意出兵，這一季按兵不動。",
+      "screen": "lobby",
+      "maxWidth": 36,
+      "note": "換季提示與季報"
+    }
+  ]
+}

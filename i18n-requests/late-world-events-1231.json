@@ -1,0 +1,502 @@
+{
+  "task": "preview-lateWorldEvents-1231",
+  "requests": [
+    {
+      "key": "world.event.late_canal_cost_share.headline",
+      "zhTW": "鄰州要修一段水渠，來信請主公出錢出力，說成了大家都有田種。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_canal_cost_share.choice.share_cost",
+      "zhTW": "出資分攤修渠的銀兩",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_canal_cost_share.choice.send_workers",
+      "zhTW": "派出民夫，自備口糧",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_canal_cost_share.choice.decline",
+      "zhTW": "婉拒，說自家田也缺水",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_scholar_exchange.headline",
+      "zhTW": "鄰國來信，問能否互派學者，各自講學、交換抄本。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_scholar_exchange.choice.send_scholars",
+      "zhTW": "派學者前往講學",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_scholar_exchange.choice.exchange_books",
+      "zhTW": "只交換抄本，不派人",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_scholar_exchange.choice.decline",
+      "zhTW": "推說學府人手不足",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grain_for_silver.headline",
+      "zhTW": "鄰國缺糧，使者說願以銀換糧，價錢比市集便宜一成。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_grain_for_silver.choice.buy_grain",
+      "zhTW": "用銀子換一批糧",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grain_for_silver.choice.sell_grain",
+      "zhTW": "把餘糧賣給對方",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grain_for_silver.choice.ignore",
+      "zhTW": "不理會這樁買賣",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_plague_medicine.headline",
+      "zhTW": "疫病順著商路北上，鄰州的藥鋪先告急，大夫說要盡快備藥。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_plague_medicine.choice.send_medicine",
+      "zhTW": "送出藥材，救急為先",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_plague_medicine.choice.send_silver",
+      "zhTW": "出銀請大夫過去看診",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_plague_medicine.choice.keep_stock",
+      "zhTW": "藥材留著自家用",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_bandit_intel_swap.headline",
+      "zhTW": "鄰國探子捎來口信，願拿山匪去向換主公手上一份糧道圖。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_bandit_intel_swap.choice.trade_map",
+      "zhTW": "交換情報，互通有無",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_bandit_intel_swap.choice.sell_info",
+      "zhTW": "把情報賣個好價錢",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_bandit_intel_swap.choice.ignore",
+      "zhTW": "不予理會，由他去",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_border_market.headline",
+      "zhTW": "邊境要開一場互市，兩邊商賈都想來擺攤，請主公定章程。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_border_market.choice.join_market",
+      "zhTW": "派官吏同開，拿存糧做本",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_border_market.choice.levy_tax",
+      "zhTW": "只管收稅，不多過問",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_border_market.choice.close_market",
+      "zhTW": "封市，不許私下交易",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_copied_scrolls.headline",
+      "zhTW": "鄰國送來一套手抄兵書殘卷，附信說願互換抄寫。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_copied_scrolls.choice.return_copy",
+      "zhTW": "回贈一套抄本",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_copied_scrolls.choice.accept_gift",
+      "zhTW": "收下，回信致謝",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_copied_scrolls.choice.refuse_gift",
+      "zhTW": "原物退回，婉言推辭",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_granary_audit.headline",
+      "zhTW": "鄰國來使說要到糧倉看一看，順便查查帳目，語氣很客氣。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_granary_audit.choice.open_ledger",
+      "zhTW": "開帳冊，請他過目",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_granary_audit.choice.show_part",
+      "zhTW": "只讓他看一半帳",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_granary_audit.choice.refuse_audit",
+      "zhTW": "謝絕入內，說糧倉重地",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_refugee_crossing.headline",
+      "zhTW": "鄰境流民越過界河，衣衫破舊，請求在此暫住。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_refugee_crossing.choice.settle",
+      "zhTW": "安置屯田，供給口糧",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_refugee_crossing.choice.return_home",
+      "zhTW": "給些路費，遣回原地",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_flood_labor_offer.headline",
+      "zhTW": "大水漫過河堤，鄰國願派工匠來幫忙築堤，只求糧食稍作回報。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_flood_labor_offer.choice.accept_help",
+      "zhTW": "收下援手，出糧謝之",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_flood_labor_offer.choice.pay_wages",
+      "zhTW": "出銀子雇工修堤",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_flood_labor_offer.choice.decline_help",
+      "zhTW": "婉謝，自家修築",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_rumor_spread.headline",
+      "zhTW": "市井傳言某處鬧饑荒，源頭似乎指向鄰國的商隊。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_rumor_spread.choice.expose",
+      "zhTW": "查明來源，當眾澄清",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_rumor_spread.choice.quiet_fix",
+      "zhTW": "暗中派人收拾殘局",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_rumor_spread.choice.ignore",
+      "zhTW": "不理會，任其自己散去",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_envoy_peace_terms.headline",
+      "zhTW": "鄰國遣使求和，願止息邊境摩擦，但要主公認下彼此界線。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_envoy_peace_terms.choice.sign_peace",
+      "zhTW": "簽下和約，贈糧為禮",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_envoy_peace_terms.choice.demand_tribute",
+      "zhTW": "要對方納貢，才肯議和",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_envoy_peace_terms.choice.refuse_talks",
+      "zhTW": "拒絕議和，繼續對峙",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grateful_gift.headline",
+      "zhTW": "鄰國送來一對玉璧，附信說感念舊日的情分，請主公笑納。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_followup_grateful_gift.choice.return_gift",
+      "zhTW": "回贈一份厚禮",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grateful_gift.choice.keep_gift",
+      "zhTW": "只收下，不回禮",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grateful_gift.choice.decline_gift",
+      "zhTW": "婉拒，原物退回",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grudge_petition.headline",
+      "zhTW": "鄰境百姓因舊事心懷怨氣，遞來訴狀，要主公給個說法。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_followup_grudge_petition.choice.compensate",
+      "zhTW": "賠償受害人家的損失",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grudge_petition.choice.punish_officials",
+      "zhTW": "查辦相關官吏，以正視聽",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_grudge_petition.choice.ignore_petition",
+      "zhTW": "不予理會，打發回去",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_renew_alliance.headline",
+      "zhTW": "鄰國說舊情猶在，願再續前盟，但要主公先表個態。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_followup_renew_alliance.choice.renew",
+      "zhTW": "重新結盟，贈糧為誠",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_renew_alliance.choice.delay_reply",
+      "zhTW": "暫不回覆，再觀望",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_renew_alliance.choice.refuse_renew",
+      "zhTW": "婉言謝絕，不再結盟",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_cold_shoulder.headline",
+      "zhTW": "鄰國使者站在台階下，不肯上前，只留下一封冷淡的回函。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_followup_cold_shoulder.choice.visit_envoy",
+      "zhTW": "親自登門，備禮致歉",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_cold_shoulder.choice.write_back",
+      "zhTW": "回一封客氣的信",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_followup_cold_shoulder.choice.ignore_envoy",
+      "zhTW": "不理會，任其離去",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grand_survey_request.headline",
+      "zhTW": "天下將定，各國都想要一本新的地志，來信請主公派人同修。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 8～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_grand_survey_request.choice.send_surveyors",
+      "zhTW": "派人同修地志，出錢出力",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grand_survey_request.choice.refuse_survey",
+      "zhTW": "婉拒，不插手地志",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_grand_survey_request.choice.share_maps",
+      "zhTW": "借出舊圖，附上一批糧秣",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_last_contest_levy.headline",
+      "zhTW": "諸侯都在最後一場爭衡，請主公撥兵助陣，或先守住自家邊界。",
+      "screen": "world_event",
+      "maxWidth": 40,
+      "note": "天下邸報一行；暫定，第 8～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
+    },
+    {
+      "key": "world.event.late_last_contest_levy.choice.send_troops",
+      "zhTW": "撥出一支兵馬助陣",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_last_contest_levy.choice.hold_border",
+      "zhTW": "按兵不動，固守邊界",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    },
+    {
+      "key": "world.event.late_last_contest_levy.choice.send_grain",
+      "zhTW": "不出兵，改運糧草過去",
+      "screen": "world_event",
+      "maxWidth": 16,
+      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
+    }
+  ]
+}

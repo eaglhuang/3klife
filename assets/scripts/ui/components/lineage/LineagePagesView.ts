@@ -31,6 +31,9 @@ import { dojoCandidateLines, dojoCandidateRowsFromSession, paintDojoCandidates }
 import { LifeFindButton, type LifeFindButtonHandle } from '../../life/cocos/LifeFindButton';
 import { findButtonSize, unitOf } from '../../life/LifeFindButtonLayout';
 import { isLineageDojoPageShown } from '../general-detail/DetailFindButtonRule';
+import { PREVIEW } from 'cc/env';
+import { qDuelEnabled } from '../../../core/life/duel/DuelSparFlow';
+import { startDojoSpar, disposeDojoSpar, sparTranslate } from '../../life/cocos/DuelSparLaunch';
 import {
     addLineageNode, dressLineageTitan, drawLineageFrame, formatLineageText, LINEAGE_TITAN_TEXT, lineageLabel, paintLineageCard, paintLineageTreePage,
     type LineageTextTranslator,
@@ -460,6 +463,10 @@ function drawLifeBack(body: Node, cx: number, areaW: number, bodyH: number): voi
     g.fill();
 }
 
+function visitFailedText(): string {
+    return services().i18n.tr('lineage.dojo.visit.failed', '這次沒拜訪成，再試一次');
+}
+
 /** 拜訪目前詳情頁的道場；成功後更新次數，失敗（次數用完、找不到）則重新讀摘要 */
 function visitCurrentDojo(root: Node): void {
     const current = STATES.get(root);
@@ -479,13 +486,13 @@ function visitCurrentDojo(root: Node): void {
             requested.visitNotice = formatLineageText({ key: 'lineage.dojo.visit.done', params: { left: String(left) } }, translate);
         } else {
             requested.summary = null;
-            requested.visitNotice = null;
+            requested.visitNotice = visitFailedText();
         }
         render(root);
     }).catch(() => {
         if (STATES.get(root)?.browse !== requested) return;
         requested.summary = null;
-        requested.visitNotice = null;
+        requested.visitNotice = visitFailedText();
         render(root);
     });
 }
@@ -553,10 +560,17 @@ function render(root: Node): void {
         current.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
         render(root);
     });
-    const backButton = ensureButton(root, 'PageBack', () => STATES.get(root)?.content.onBack?.());
+    const backButton = ensureButton(root, 'PageBack', () => {
+        disposeDojoSpar(root);
+        STATES.get(root)?.content.onBack?.();
+    });
     const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.dojoPort && !state.browse;
     const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
     const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
+    // 找人切磋：?qduel=1＋PREVIEW 才開（預設關）；只在道場頁顯示
+    const sparNode = ensureButton(root, 'DojoSpar', () => { void startDojoSpar(root); });
+    const sparShown = qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) && isLineageDojoPageShown(state.tab, !!state.browse);
+    sparNode.active = sparShown;
     browseButton.active = showBrowse;
     drawNode.active = drawEntry.visible;
     backButton.active = !!state.content.onBack;
@@ -575,6 +589,12 @@ function render(root: Node): void {
     if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
     // 抽傳承卡在「看其他道場」左邊，避免重疊
     if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
+    // 找人切磋：橫拿放在抽傳承卡左邊，直拿放在頁尾上一列（三顆已佔滿頁尾）
+    if (sparShown) {
+        const sparLabel = sparTranslate('life.qduel.dojo.button');
+        if (portrait) paintButton(sparNode, sparLabel, 0, footerY + metrics.footerButtonH + 12, buttonW, metrics.footerButtonH, false);
+        else paintButton(sparNode, sparLabel, drawX - buttonW - 16, footerY, buttonW, metrics.footerButtonH, false);
+    }
 
     // 門第文字：直拿讓出找人鈕、同一列靠左；橫拿放在返回和抽傳承卡之間
     let clanX = 0;
@@ -613,6 +633,19 @@ function paintFindButton(root: Node, state: PagesState, shown: boolean, width: n
     handle.toFront();
 }
 
+/** 宿主上已畫好的分頁直接切到「看其他道場」（大廳道場總覽用）；還沒畫過回 false */
+export function openLineageDojoBrowse(host: Node): boolean {
+    const root = host.getChildByName(LINEAGE_PAGES_NODE_NAME);
+    const state = root ? STATES.get(root) : undefined;
+    if (!root || !state || !DOJO_BROWSE_ENABLED || !state.content.dojoPort) return false;
+    state.tab = 'house';
+    state.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
+    render(root);
+    return true;
+}
+
+const SPAR_HOOKED = new WeakSet<Node>();
+
 /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
 export function paintLineagePages(host: Node, content: LineagePagesContent): Node {
     const hostTransform = host.getComponent(UITransform);
@@ -627,6 +660,11 @@ export function paintLineagePages(host: Node, content: LineagePagesContent): Nod
         childPage: samePerson ? prev.childPage : 0,
         browse: samePerson ? prev?.browse ?? null : null,
     });
+    if (!SPAR_HOOKED.has(root)) {
+        // 頁面銷毀時放掉道場切磋的面板（等待中的選將流程以 null 結束）
+        SPAR_HOOKED.add(root);
+        root.once(Node.EventType.NODE_DESTROYED, () => disposeDojoSpar(root));
+    }
     if (isNew) {
         host.on(Node.EventType.SIZE_CHANGED, () => {
             const size = host.getComponent(UITransform);

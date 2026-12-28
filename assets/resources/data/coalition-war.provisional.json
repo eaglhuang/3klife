@@ -1,0 +1,9 @@
+{
+  "schema": "coalition-war.v1",
+  "provisional": true,
+  "_comment": "反制聯盟 A 案草稿（尚未接線，待裁）：聯盟期間提高對玩家宣戰機會、成員彼此停戰。數值暫定。",
+  "extraWarsPerYear": 1,
+  "minWarsPerYear": 1,
+  "maxAttackersPerSeason": 2,
+  "memberTruce": true
+}

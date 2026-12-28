@@ -13,6 +13,8 @@ import {
 import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
 import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
 import { dropGearPageSkin, syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
+import { uiString } from '../kit/UiKitNodes';
+import { gearBindOn } from '../../core/systems/GearBind';
 import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
@@ -436,6 +438,11 @@ export class GeneralDetailComposite extends CompositePanel {
             unequip: (generalUid, slotId) => services().session.unequipGear(generalUid, slotId),
             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
             decompose: (gearUid) => services().session.decomposeGear(gearUid),
+            translate: (key, zh) => services().i18n.tr(key, zh),
+            bound: () => gearBindOn(),
+            text: (key, zhTW, ...args) => uiString({ key, zhTW, args }),
+            refundOf: (gearUid) => services().session.gearRefundOf(gearUid),
+            paySilver: (amount) => { void services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }); },
         });
     }
 

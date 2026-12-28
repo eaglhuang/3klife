@@ -1,0 +1,16 @@
+{
+  "schema": "era-rescue.v1",
+  "provisional": true,
+  "_comment": "天下大亂（解救玩家）與群雄反霸。反霸已接（只在 ?rivalGrowth=1）；洗牌仍是草稿。數值暫定。",
+  "dominanceRatio": 0.9,
+  "collapseSeasons": 4,
+  "hegemonKeepRatio": 0.3,
+  "antiHegemonRatio": 0.5,
+  "allianceAttacks": false,
+  "allianceTroopRatio": 1,
+  "allianceWarsPerSeason": 2,
+  "shuffleTruceSeasons": 4,
+  "reviveTroopsPerCity": 1500,
+  "reviveFood": 10000,
+  "allianceSeasons": 4
+}

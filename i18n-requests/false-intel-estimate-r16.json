@@ -1,0 +1,27 @@
+{
+  "task": "false-intel-estimate-r16",
+  "note": "假消息出征倍率說明與敵方兵力估算（預設關）",
+  "requests": [
+    {
+      "key": "ui.rival.ux.sortie_enemy",
+      "zhTW": "敵方有效兵力約 {0}",
+      "screen": "campaign",
+      "maxWidth": 20,
+      "note": "出征確認窗"
+    },
+    {
+      "key": "ui.rival.ux.sortie_enemy_rumor",
+      "zhTW": "敵方有效兵力約 {0}（假消息 ×{1}）",
+      "screen": "campaign",
+      "maxWidth": 30,
+      "note": "出征確認窗"
+    },
+    {
+      "key": "ui.intel.false_body_factor",
+      "zhTW": "花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。",
+      "screen": "diplomacy",
+      "maxWidth": 70,
+      "note": "放假消息確認窗內文（取代 ui.intel.false_body）"
+    }
+  ]
+}

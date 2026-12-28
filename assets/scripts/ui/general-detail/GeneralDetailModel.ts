@@ -26,9 +26,9 @@ import type { DynamicRelation } from '../../core/systems/KinRelation';
 import { buildRelationGraph } from '../../core/systems/RelationGraph';
 import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
 import { withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
-import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
+import { ultimateProgressOfGeneral } from '../../core/systems/UltimateProgress';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
-import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
+import { buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
 import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
 import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
@@ -110,7 +110,7 @@ const gameText = (ctx: GeneralDetailContext, key: string | undefined): string =>
 const grouped = (value: number): string => Math.floor(value).toLocaleString('en-US');
 
 /** 和 GameSession.awakenBloodlineUltimate 同一個來源，畫面寫夠了就一定點得亮 */
-const progressOf = (general: GeneralConfig) => ultimateProgressOf(ultimateProgressFromBattleRecord(battleRecordOf(general)));
+const progressOf = (general: GeneralConfig) => ultimateProgressOfGeneral(general);
 
 export function buildHead(ctx: GeneralDetailContext): HeadView {
     const who = buildGeneralDetailIdentity(ctx.general, null);

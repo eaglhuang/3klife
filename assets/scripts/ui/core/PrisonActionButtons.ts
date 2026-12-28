@@ -15,6 +15,8 @@ export interface PrisonActionButtonsOptions {
     onRecruit: (row: number) => void;
     onRelease: (row: number) => void;
     onRansom: (row: number) => void;
+    /** ?powFour=1 才會顯示第四顆 */
+    onBehead?: (row: number) => void;
 }
 
 export interface PrisonActionButtons {
@@ -25,6 +27,7 @@ interface RowButtons {
     readonly recruit: Node;
     readonly release: Node;
     readonly ransom: Node;
+    readonly behead: Node | null;
 }
 
 function cloneButton(template: Node, name: string, onClick: () => void): Node {
@@ -51,14 +54,16 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
         const release = cloneButton(visit, `btnPrisonRelease${i}`, () => opts.onRelease(i));
         const ransom = cloneButton(visit, `btnPrisonRansom${i}`, () => opts.onRansom(i));
         const base = visit.position.clone();
-        for (const n of [recruit, release, ransom]) {
+        const behead = opts.onBehead ? cloneButton(visit, `btnPrisonBehead${i}`, () => opts.onBehead?.(i)) : null;
+        for (const n of behead ? [recruit, release, ransom, behead] : [recruit, release, ransom]) {
             visit.parent.addChild(n);
             n.active = false;
         }
         recruit.setPosition(new Vec3(base.x - step, base.y, base.z));
         release.setPosition(new Vec3(base.x - step * 2, base.y, base.z));
         ransom.setPosition(new Vec3(base.x - step * 3, base.y, base.z));
-        return { recruit, release, ransom };
+        behead?.setPosition(new Vec3(base.x - step * 4, base.y, base.z));
+        return { recruit, release, ransom, behead };
     });
 
     // the button's own caption is a direct child; a premium plate adds its own empty Label deeper down
@@ -83,6 +88,11 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
                 if (!row) return;
                 const visible = view.actives[`prisonRow${i}`] === true;
                 for (const n of [row.recruit, row.release, row.ransom]) n.active = visible;
+                const behead = view.texts[`prisonBeheadLabel${i}`];
+                if (row.behead) {
+                    row.behead.active = visible && behead !== undefined;
+                    if (behead !== undefined) { setLabel(row.behead, behead); paint(row.behead, view.enabled[`btnPrisonBehead${i}`] === true); }
+                }
                 if (!visible) return;
                 setLabel(row.recruit, view.texts[`prisonRecruitLabel${i}`] ?? '');
                 setLabel(row.release, view.texts[`prisonReleaseLabel${i}`] ?? '');

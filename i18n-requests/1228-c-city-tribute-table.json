@@ -1,0 +1,68 @@
+{
+  "task": "1228-c-city-tribute-table",
+  "requests": [
+    {
+      "key": "ui.city_tribute_table.title",
+      "zhTW": "各城收益總表",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城收益總表：彈窗標題（?cityTribute=1 才出現，季報「各城上繳」那一行點開）"
+    },
+    {
+      "key": "ui.city_tribute_table.col_city",
+      "zhTW": "城",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "各城收益總表：城名欄標題"
+    },
+    {
+      "key": "ui.city_tribute_table.col_gold",
+      "zhTW": "黃金",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "各城收益總表：府庫黃金欄標題"
+    },
+    {
+      "key": "ui.city_tribute_table.col_grain",
+      "zhTW": "軍糧",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "各城收益總表：軍糧欄標題"
+    },
+    {
+      "key": "ui.city_tribute_table.col_soldiers",
+      "zhTW": "可招兵（僅供參考）",
+      "screen": "lobby",
+      "maxWidth": 120,
+      "note": "各城收益總表：可招兵欄標題；數字只供參考，不直接加兵"
+    },
+    {
+      "key": "ui.city_tribute_table.total",
+      "zhTW": "合計",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "各城收益總表：合計列"
+    },
+    {
+      "key": "ui.city_tribute_table.flat",
+      "zhTW": "持平",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "各城收益總表：與上季相同時的差額字"
+    },
+    {
+      "key": "ui.city_tribute_table.empty",
+      "zhTW": "本季沒有城上繳",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城收益總表：沒有任何城時的空狀態"
+    },
+    {
+      "key": "ui.city_tribute_table.lost",
+      "zhTW": "上季有 {0} 座城本季已失守，不列入本表（上季合計仍含它們）",
+      "screen": "lobby",
+      "maxWidth": 360,
+      "note": "各城收益總表：上季有、本季已失守的城數說明"
+    }
+  ]
+}

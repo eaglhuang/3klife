@@ -359,7 +359,9 @@ export class BattleLogComposite extends CompositePanel {
     }
 
     private _onSettingClick(): void {
-        void this._ensureSettings().show();
+        void this._ensureSettings().show().catch(() => {
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('battle.hud.settings_load_failed') });
+        });
         services().event.emit(EVENT_NAMES.ShowSettingsRequested);
         UCUFLogger.info(LogCategory.UI, '[BattleLogComposite] ShowSettings requested');
     }

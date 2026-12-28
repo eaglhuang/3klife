@@ -6,6 +6,7 @@
  */
 import type { Node } from 'cc';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+import { uiString } from '../kit/UiKitNodes';
 import { campaignBoard, campaignResultScreen } from './CampaignLayout';
 import { activeCampaign, goToWar, sortie, sortieBlock, warBlock, type CampaignDeps, type CampaignPick, type CampaignResult } from './CampaignModel';
 import { rivalNation } from './DiplomacyModel';
@@ -21,6 +22,9 @@ export interface CampaignHost extends CampaignDeps {
     leader: (nationId: string) => RivalLeader;
     /** 這一頁關掉後打開外交，停在同一位諸侯 */
     openDiplomacy: (nationId: string) => void;
+    /** 親自指揮：可不可以、按下去開編制（沒開成回 false）。沒給＝只有自動結算 */
+    canCommand?: (nationId: string) => boolean;
+    command?: (nationId: string) => Promise<boolean>;
     lookup?: UxLookup;
     /** 天下征戰開局表開著時的各勢力城數 */
     cityCounts?: () => Readonly<Record<string, number>> | undefined;
@@ -80,7 +84,9 @@ export class CampaignPage {
         }
         const board = campaignBoard(width, height, {
             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
-            squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note,
+            squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note, briefing: host.briefing?.(this._selected),
+            enemyFactor: host.enemyFactor?.(this._selected),
+            command: this._confirming && host.canCommand?.(this._selected) === true,
         }, t, insets);
         // 確認窗開著時，後面的頭像列不能捲
         this._drag.setArea(this._confirming ? null : board.list, board.frame.scale);
@@ -98,10 +104,14 @@ export class CampaignPage {
         const [kind, value] = action.split(':');
         if (this._confirming) {
             // 確認窗開著時，後面的按鈕不算數
-            if (kind !== 'yes' && kind !== 'no') return;
-            if (kind === 'yes' && this._now() - this._confirmOpenedAt < CAMPAIGN_CONFIRM_DELAY_MS) return;
+            if (kind !== 'yes' && kind !== 'no' && kind !== 'alt') return;
+            if (kind !== 'no' && this._now() - this._confirmOpenedAt < CAMPAIGN_CONFIRM_DELAY_MS) return;
             const pick = this._pick();
             this._confirming = false;
+            if (kind === 'alt' && pick === 'sortie') {
+                void this._run(() => this._command());
+                return;
+            }
             if (kind === 'yes' && pick) {
                 void this._run(() => pick === 'war' ? this._war() : this._sortie());
                 return;
@@ -135,6 +145,7 @@ export class CampaignPage {
             await step();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[CampaignPage] 征伐沒做成', error);
+            this._note = uiString({ key: 'ui.save.retry_failed', zhTW: '存檔沒有成功，之後自動存檔時會再試一次' });
         } finally {
             this._busy = false;
             if (this.isOpen) this._page.render();
@@ -145,6 +156,12 @@ export class CampaignPage {
         this._result = await sortie(this._host, this._selected);
         this._wanted = null;
         this._note = '';
+    }
+
+    private async _command(): Promise<void> {
+        const opened = await this._host.command?.(this._selected);
+        this._wanted = null;
+        this._note = opened === false ? this._t('ui.rival.ux.sortie_command_none') : '';
     }
 
     private async _war(): Promise<void> {

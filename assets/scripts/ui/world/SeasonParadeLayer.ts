@@ -1122,13 +1122,15 @@ export class SeasonParadeLayer {
         }
         if (blocks.length === 0) label(box, t('season_show.parade.quiet'), 14, 0, y, INK);
         const by = -boxH / 2 + 26;
-        this._button(box, 'replay', 'season_show.parade.replay', -60, by, 96, () => {
-            if (parade.steps.length > 0) {
+        // 沒有任何一步可演（只有清單）就不放「重看」，免得按了沒反應
+        const replayable = parade.steps.length > 0;
+        if (replayable) {
+            this._button(box, 'replay', 'season_show.parade.replay', -60, by, 96, () => {
                 this._listing = false;
                 this._enterStep(0);
-            }
-        });
-        this._button(box, 'done', 'season_show.parade.done', 60, by, 96, () => {
+            });
+        }
+        this._button(box, 'done', 'season_show.parade.done', replayable ? 60 : 0, by, 96, () => {
             this.stop();
             this._host.resetView();
             this._host.done();

@@ -1,0 +1,18 @@
+{
+  "task": "academy-lobby-tip-1228",
+  "note": "大廳學府提醒",
+  "translations": {
+    "zh-CN": {
+      "ui.academy.lobby_tip.rest": "精力偏低，回去记得先休息。",
+      "ui.academy.lobby_tip.hall": "建议到知识商店把学堂升到 {0} 级。"
+    },
+    "en": {
+      "ui.academy.lobby_tip.rest": "Energy is low. Rest first when you return.",
+      "ui.academy.lobby_tip.hall": "Tip: raise the hall to Lv.{0} in the Knowledge Shop."
+    },
+    "ja": {
+      "ui.academy.lobby_tip.rest": "体力が少なめです。戻ったらまず休みましょう。",
+      "ui.academy.lobby_tip.hall": "知識商店で学堂を{0}級に上げるのがおすすめです。"
+    }
+  }
+}

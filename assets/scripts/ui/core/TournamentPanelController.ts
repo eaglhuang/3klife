@@ -25,6 +25,9 @@ import { STAT_LABELS } from './NurtureFlowController';
 import {
     tournamentBossIntelLine, tournamentMatchStartLine, tournamentOpeningLine, tournamentPrepHintLine, tournamentSeasonEndLine, tournamentSeriesHeadline,
 } from '../../core/systems/TournamentScripts';
+import {
+    buildTournamentPrepHints, daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentLineupTroopNote, tournamentPrepCardLine, type PrepTranslate,
+} from '../../core/systems/TournamentPrepHints';
 
 /** 月度場景賽規則用到的兵種碼（generals troopAptitude）與戰法標籤中文；暫定，待企劃定版（PROG-2-1717） */
 export const MONTHLY_TROOP_LABEL: Record<string, string> = {
@@ -88,6 +91,10 @@ export interface TournamentPanelDeps {
     /** 月度場景賽參戰與歷史（PROG-2-1754）；未提供時「場景賽」鈕停用 */
     playMonthly?: (nowMs: number) => MonthlyScenarioPlayResult;
     monthlyHistory?: () => readonly MonthlyScenarioHistoryEntry[];
+    /** i18n 翻譯（PROG-2-10096）；未提供時用 zhTW 原文 */
+    tr?: PrepTranslate;
+    /** 武將的兵種適性（generals troopAptitude）；有提供時比賽後多一行本隊兵種是否命中推薦（PROG-2-10096） */
+    generalAptitude?: (generalId: string) => Readonly<Record<string, string>> | undefined;
 }
 
 export const MONTHLY_PLAY_REASON_LABEL: Record<MonthlyScenarioPlayReason, string> = {
@@ -105,16 +112,26 @@ export interface TournamentPanelFlowView {
 export interface TournamentSeasonCardLines {
     season: string;
     venue: string;
+    /** 培育期推薦（先練這些）／競賽期收合（這屆主打）；空字串不顯示 */
+    prep: string;
     team: string;
 }
 
 export function tournamentSeasonCardLines(
     status: TournamentStatus,
     generalName: (generalId: string) => string | undefined,
+    tr: PrepTranslate = identityPrepTranslate,
 ): TournamentSeasonCardLines {
+    // 培育期只說距競賽期幾天（不再顯示整季剩餘），競賽期顯示還剩幾天（PROG-2-10096 L.3）
+    const phaseText = status.phase === 'PREPARATION'
+        ? `培育期｜${tr('tournament.card.prepSubtitle', '快開打了！還有 {0} 天進入競賽期', String(daysUntilCompetition(status.dayInSeason)))}`
+        : status.phase === 'COMPETITION'
+            ? `競賽期｜${tr('tournament.card.compSubtitle', '開打啦！還剩 {0} 天', String(status.daysLeft))}`
+            : `${TOURNAMENT_PHASE_LABEL[status.phase]}｜剩 ${status.daysLeft} 日`;
     return {
-        season: `第 ${status.seasonIndex} 屆【${status.venue.cupName}】｜${TOURNAMENT_PHASE_LABEL[status.phase]}｜剩 ${status.daysLeft} 日`,
+        season: `第 ${status.seasonIndex} 屆【${status.venue.cupName}】｜${phaseText}`,
         venue: `地形：${TERRAIN_LABEL[status.venue.terrain]}、天氣：${WEATHER_LABEL[status.venue.weather]}`,
+        prep: tournamentPrepCardLine(status, TOURNAMENT_PREP_TABLE, tr),
         team: status.team
             ? `出戰：${status.team.generals.map((id) => generalName(id) ?? id).join('、')}（戰力 ${status.team.totalPower}）`
             : '尚未報名（競賽期首次參戰自動報名）',
@@ -166,8 +183,19 @@ export class TournamentPanelController {
             if (headline) lines.push(headline);
         }
         lines.push(seriesText(played.result));
+        const troopNote = this._lineupTroopNote(status);
+        if (troopNote) lines.push(troopNote);
         this._message = lines.join('\n');
         return true;
+    }
+
+    /** 比賽後一行：本隊有沒有用到本屆推薦兵種，與下次調整；沒接適性來源時不顯示 */
+    private _lineupTroopNote(status: Readonly<TournamentStatus>): string {
+        const lookup = this._deps.generalAptitude;
+        if (!lookup) return '';
+        const codes = buildTournamentPrepHints(status.venue, TOURNAMENT_PREP_TABLE).troops.map((p) => p.id);
+        const aptitudes = (status.team?.generals ?? []).map((id) => lookup(id));
+        return tournamentLineupTroopNote(codes, aptitudes, this._deps.tr ?? identityPrepTranslate);
     }
 
     /** 打一場月度場景賽（PROG-2-1754）：顯示得分、本月最佳與出戰名單；成功回 true */
@@ -208,7 +236,8 @@ export class TournamentPanelController {
             : status.entriesLeftToday === 0
                 ? '今日參戰次數已用完'
                 : `今日剩 ${status.entriesLeftToday} 次（${freeLeft > 0 ? `免費 ${freeLeft} 次` : `每次 ${cfg.extraEntryCost} 金`}）`;
-        const card = tournamentSeasonCardLines(status, this._deps.generalName);
+        const tr = this._deps.tr ?? identityPrepTranslate;
+        const card = tournamentSeasonCardLines(status, this._deps.generalName, tr);
         const bossLine = `賽季 BOSS：${status.venue.boss.name}（弱點：${status.venue.boss.weaknessTags.map((t) => TOURNAMENT_BOSS_TAG_LABEL[t]).join('、')}）`;
         const monthKey = monthKeyOf(nowMs);
         const monthlyBest = this._deps.monthlyHistory?.().find((h) => h.monthKey === monthKey)?.score ?? null;
@@ -222,18 +251,22 @@ export class TournamentPanelController {
                 trnMonthlyLabel: `${monthlyScenarioLine(nowMs)}${monthlyBest === null ? '' : `｜本月最佳 ${monthlyBest}`}`,
                 trnRankLabel: `積分 ${status.points}｜${TOURNAMENT_TIER_LABEL[status.tier]}`,
                 trnEntriesLabel: entries,
+                trnPrepLabel: card.prep,
                 trnTeamLabel: card.team,
                 trnRewardLabel: `賽季獎勵：${pending.length > 0 ? rewardsText(pending) : '無待領取'}`,
                 trnResultLabel: this._message,
                 btnRegisterLabel: status.team ? '重新報名' : '報名',
                 btnPlayLabel: competing && status.entriesLeftToday > 0 && freeLeft === 0 ? `參戰（${cfg.extraEntryCost} 金）` : '參戰',
+                btnPrepareLabel: tr('tournament.card.btnPrepare', '去培育'),
                 btnClaimLabel: '領獎',
                 btnMonthlyLabel: '場景賽',
                 btnCloseLabel: '關閉',
             },
-            actives: { trnResultLabel: this._message !== '' },
+            // 培育期：不出現參戰鈕，改出現「去培育」；競賽期反過來（PROG-2-10096 L.3）
+            actives: { trnResultLabel: this._message !== '', trnPrepLabel: card.prep !== '', btnPlay: competing, btnPrepare: status.phase === 'PREPARATION' },
             enabled: {
                 btnRegister: status.phase !== 'ENDED',
+                btnPrepare: true,
                 btnPlay: competing && status.entriesLeftToday > 0,
                 btnClaim: pending.length > 0,
                 btnMonthly: !!this._deps.playMonthly && monthlyScenarioOf(new Date(nowMs).getMonth() + 1) !== null,

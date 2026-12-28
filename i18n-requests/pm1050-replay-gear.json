@@ -1,0 +1,12 @@
+{
+  "task": "pm1050-replay-gear",
+  "requests": [
+    {
+      "key": "ui.gear_pick.season_keep",
+      "zhTW": "重打舊關撿到的裝備，下一季才能分解",
+      "screen": "武將裝備選取窗",
+      "note": "按分解被擋下時的提示",
+      "maxWidth": 20
+    }
+  ]
+}

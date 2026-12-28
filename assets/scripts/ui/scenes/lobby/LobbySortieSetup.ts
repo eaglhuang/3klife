@@ -42,6 +42,9 @@ import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { explainTactic, explainUltimate } from '../../../battle/shared/SkillExplainBuilder';
 import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
+import { commandDeckOf, commandEnemyUnknownText, commandRatingEnabled, commandRows, commandShownTroop, createCommandRatingView, type CommandRatingViewHandle } from '../../components/CommandRatingPanel';
+import type { CommandTroop } from '../../../core/systems/CommandRatingSource';
+import { troopCommandConfig, troopCommandOn } from '../../../core/config/TroopCommandSwitch';
 import { openTallyOverview } from '../../components/TigerTallyComposite';
 import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
 
@@ -372,6 +375,8 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
     refreshPickSheet(ctx);
     namePick?.refresh();
     if (deckSheet?.isOpen) refreshDeckSheet(ctx);
+    // 要在外觀套用之前：四維列讓出位置後才排圖示
+    if (commandRatingEnabled()) refreshCommandRating(ctx);
     dressSortieLook(ctx);
     void refreshExplainCard(ctx);
 }
@@ -425,6 +430,44 @@ function closeSheets(): void {
     moreMenu?.close();
     deckSheet?.close();
     stopUndoOffer();
+    commandView?.close();
+}
+
+/** 統兵評價（預覽版 ?commandRating=1）：小牌在主將四維旁，敵將沒有打探資料所以顯示「？」 */
+let commandView: CommandRatingViewHandle | null = null;
+let commandPicked: CommandTroop | null = null;
+let commandDeckKey = '';
+
+export function refreshCommandRating(ctx: LobbySortieSetupContext): void {
+    const binder = ctx.sortieHost?.binder;
+    const sortie = ctx.sortie;
+    const stats = binder?.getNode('sortieLeadStats');
+    if (!binder || !sortie) return;
+    const sub = binder.getLabel('sortieEncounterSub');
+    if (sub && ctx.currentEncounter()?.enemyGeneralId) {
+        sub.string = [sub.string, commandEnemyUnknownText()].filter(Boolean).join('　');
+    }
+    if (!stats) return;
+    commandView ??= createCommandRatingView((from) => canvasOf(from) ?? from, (troop) => { commandPicked = troop; refreshSortieSetup(ctx); });
+    const general = sortie.commander();
+    if (!general) { commandView.show(stats, null); return; }
+    const session = services().session;
+    const ids = sortie.deckSlotCells().flatMap((cell) => (cell ? [cell.cardId] : []));
+    // 換了虎符就回到跟著卡組走
+    if (ids.join() !== commandDeckKey) { commandDeckKey = ids.join(); commandPicked = null; }
+    const faces = tallyFaceOf(ids);
+    const deck = commandDeckOf(ids.flatMap((id) => faces.get(id) ?? []), session.tallyCards);
+    const encounter = ctx.currentEncounter();
+    const strategist = session.getSortieSupportSummary(general.id).strategist;
+    const rows = commandRows(general, deck, {
+        strategist: strategist ? { int: strategist.int ?? strategist.stats?.int ?? 0, pol: strategist.pol ?? strategist.stats?.pol ?? 0 } : null,
+        terrain: mainTerrainOf(encounter?.terrain),
+        weather: encounter ? ctx.encounterWeather(encounter) : null,
+        // 統軍加成：開關、權重表、武將輸入都和戰場共用（?troopCommand=1）
+        troopCommand: troopCommandOn() ? troopCommandConfig() : null,
+        battleConfig: troopCommandOn() ? session.getBattleConfig(general.id, general.faction) : null,
+    });
+    commandView.show(stats, { name: general.name, rows, current: commandShownTroop(rows, commandPicked, deck) });
 }
 
 function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void {
@@ -604,7 +647,8 @@ function explainedGeneralId(ctx: LobbySortieSetupContext): string | null {
 }
 
 function generalById(ctx: LobbySortieSetupContext, id: string): GeneralConfig | undefined {
-    return (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
+    const found = (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
+    return found ? services().session.withHeirArt?.(found) ?? found : undefined;
 }
 
 async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {

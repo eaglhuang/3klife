@@ -1,0 +1,68 @@
+{
+  "task": "大地圖出征親自指揮",
+  "requests": [
+    {
+      "key": "ui.rival.ux.sortie_delegate",
+      "zhTW": "交給部下",
+      "screen": "征伐出發確認窗",
+      "note": "按鈕：自動結算",
+      "maxWidth": 6
+    },
+    {
+      "key": "ui.rival.ux.sortie_command",
+      "zhTW": "親自指揮",
+      "screen": "征伐出發確認窗",
+      "note": "按鈕：進戰場自己打",
+      "maxWidth": 6
+    },
+    {
+      "key": "ui.rival.ux.sortie_command_win_chance",
+      "zhTW": "親自打贏：占城，也有機會抓到敵將。",
+      "screen": "征伐出發確認窗",
+      "note": "一行說明",
+      "maxWidth": 22
+    },
+    {
+      "key": "ui.rival.ux.sortie_command_lose",
+      "zhTW": "親自打輸：主將可能被擒。撤退也算一次。",
+      "screen": "征伐出發確認窗",
+      "note": "一行說明",
+      "maxWidth": 22
+    },
+    {
+      "key": "ui.rival.ux.sortie_command_none",
+      "zhTW": "現在不能親自指揮，請交給部下。",
+      "screen": "征伐",
+      "note": "不能親自指揮時的提示",
+      "maxWidth": 22
+    },
+    {
+      "key": "battle.personal_sortie.name",
+      "zhTW": "{0}之戰",
+      "screen": "編制頁／戰場標題",
+      "note": "{0}＝城名",
+      "maxWidth": 10
+    },
+    {
+      "key": "settle.personal_sortie.captured",
+      "zhTW": "攻下{0}",
+      "screen": "戰鬥結算",
+      "note": "{0}＝城名",
+      "maxWidth": 14
+    },
+    {
+      "key": "settle.personal_sortie.failed",
+      "zhTW": "這次沒有攻下城池",
+      "screen": "戰鬥結算",
+      "note": "打輸、平手或撤退",
+      "maxWidth": 20
+    },
+    {
+      "key": "settle.personal_sortie.stale",
+      "zhTW": "天下已經變了，這一仗不影響城池，也不算出征次數",
+      "screen": "戰鬥結算",
+      "note": "開戰後那座城已換主人（少見）",
+      "maxWidth": 30
+    }
+  ]
+}

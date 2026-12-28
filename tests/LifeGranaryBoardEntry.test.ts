@@ -14,7 +14,7 @@ export function createLifeGranaryBoardEntrySuite(): TestSuite {
         const on = ids(true);
         assert.equals(on.indexOf('market_sell') + 1, on.indexOf('granary'));
         assert.equals(on.indexOf('granary') + 1, on.indexOf('listing_board'));
-        assert.equals(-1, ids().indexOf('granary'));
+        assert.equals(-1, ids(false).indexOf('granary'));
     });
 
     suite.test('玩家大街底部四顆鈕不重疊、不出畫面', () => {

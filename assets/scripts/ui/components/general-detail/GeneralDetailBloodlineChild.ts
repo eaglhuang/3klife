@@ -211,6 +211,10 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
         });
         this._bindSpiritSlotClick('SlotInsertButton', generalId, () => this._openSpiritPicker(generalId, 'insert'));
         this._bindSpiritSlotClick('SlotReplaceButton', generalId, () => this._openSpiritPicker(generalId, 'replace'));
+        // 英靈卡詳情頁還沒做：按了要說一聲
+        this._bindSpiritSlotClick('SlotDetailButton', generalId, () => services().event.emit('SHOW_TOAST', {
+            message: services().i18n.tr('ui.hub.nurture.coming', '敬請期待'), duration: 2,
+        }));
     }
 
     /** 綁定命槽按鈕點擊；動作成功與否都重畫命槽狀態（PROG-2-1284）。 */

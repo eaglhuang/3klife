@@ -9,6 +9,7 @@
  *
  * Unity 對照：像把 PlayerPrefs 匯出成帶 hash 的檔案，匯入時先驗 hash 與版本才覆蓋。
  */
+import { resumeBackgroundSave, suspendBackgroundSave } from './SaveGuard';
 import type { SaveFullResult, SaveLoadResult } from '../../shared/api/ApiCommands';
 import type { IApiClient } from '../../shared/api/IApiClient';
 import {
@@ -115,7 +116,9 @@ export async function exportSave(port: SaveExportPort): Promise<string | null> {
 export async function importSave(port: SaveExportPort, text: unknown): Promise<SaveImportResult> {
     const decoded = decodeSaveExport(text);
     if (!decoded.ok) return decoded;
-    await port.save(decoded.snapshot);
+    // 匯入成功後記憶體是舊的，重新讀檔前不可讓切背景把它寫回去
+    suspendBackgroundSave();
+    await port.save(decoded.snapshot).catch((error) => { resumeBackgroundSave(); throw error; });
     return decoded;
 }
 

@@ -1,0 +1,33 @@
+{
+  "task": "intel-loop-r13",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.rumor.exposed": "{0}识破了你的假消息，如今严阵以待。",
+      "ui.rumor.foiled": "{0}信了假消息，原本冲着你的{1}扑空。",
+      "ui.rumor.fooled": "{0}信了假消息，防备松了。",
+      "ui.rumor.attack": "来犯",
+      "ui.campaign.intel": "探子：{0}",
+      "ui.campaign.rumor_believed": "他们信了假消息，防备松了。",
+      "ui.campaign.rumor_exposed": "他们识破假消息，严阵以待。"
+    },
+    "en": {
+      "ui.rumor.exposed": "{0} saw through your rumor and is on guard.",
+      "ui.rumor.foiled": "{0} believed the rumor; the {1} aimed at you came to nothing.",
+      "ui.rumor.fooled": "{0} believed the rumor and lowered its guard.",
+      "ui.rumor.attack": "attack",
+      "ui.campaign.intel": "Spies: {0}",
+      "ui.campaign.rumor_believed": "They believed the rumor; their guard is down.",
+      "ui.campaign.rumor_exposed": "They saw through the rumor and stand ready."
+    },
+    "ja": {
+      "ui.rumor.exposed": "{0}は流言を見破り、警戒しています。",
+      "ui.rumor.foiled": "{0}は流言を信じ、{1}は空振りです。",
+      "ui.rumor.fooled": "{0}は流言を信じ、油断しています。",
+      "ui.rumor.attack": "侵攻",
+      "ui.campaign.intel": "密偵：{0}",
+      "ui.campaign.rumor_believed": "流言を信じ、油断しています。",
+      "ui.campaign.rumor_exposed": "流言を見破り、待ち構えています。"
+    }
+  }
+}

@@ -5,6 +5,7 @@
  * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
  * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
  */
+import { openingStoryFlagged } from './OpeningStory';
 import { FIRST_YEAR_STORY_STAGE_ID, firstYearFlowConfig } from './FirstYearFlow';
 import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
 
@@ -32,7 +33,9 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
         return goal;
     };
     const added = (id: string, bundle: string, silver: number) => ({ id, reward: { silver, bundleId: `BUNDLE_Y1_GOAL_${bundle}` } });
-    const autumn = season >= AUTUMN;
+    // 開場故事開著時黃巾關春天就到
+    const opens = openingStoryFlagged() ? 1 : AUTUMN;
+    const autumn = season >= opens;
     const settle = of('y1_first_talk');
     const work = of('y1_first_affairs');
     const battle = of('y1_first_battle');
@@ -56,12 +59,12 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'), actionKey: 'year1.first.friend.action_v2',
         },
         {
-            ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+            ...battle, order: 5, season: opens, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
             // 第一年沒有子嗣、用不到補元散，祈風令改給軍糧
             reward: { ...battle.reward, bundleId: 'BUNDLE_Y1_GOAL_FIRST_DEFEND' },
             ...keys('defend'), nameKey: 'year1.first.defend.name_v2', actionKey: autumn ? 'year1.first.defend.sortie_v2' : 'year1.first.defend.wait',
         },
-        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
+        { ...letters, order: 6, season: opens, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
             nextAction: autumn ? 'letters' : undefined, ...keys('letters') },
         {
             ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },

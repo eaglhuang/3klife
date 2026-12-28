@@ -37,6 +37,8 @@ export interface LifeRadialMenuDeps {
     onFile?: (lifeId: string) => void;
     /** 一起吃飯／切磋的動作演出 */
     perform: (lifeId: string, act: 'eat' | 'spar') => void;
+    /** 有給且回 true＝切磋改走單挑流程（?qduel=1）；回 false（無法開）就退回原本的好感＋動畫 */
+    onDuelSpar?: (lifeId: string) => boolean;
     say: (lifeId: string, text: string) => void;
     /** 點到選單以外：自己處理掉回 true（例如直接換人）；沒給或回 false 就只關選單 */
     onOutside?: (e: EventTouch) => boolean;
@@ -132,6 +134,7 @@ export class LifeRadialMenuHost {
         if (lifeId === null) return;
         if (id === 'gift') { this.openGift(); return; }
         this.close();
+        if (id === 'spar' && this.o.onDuelSpar?.(lifeId)) return;
         if (id === 'chat') this.o.onChat(lifeId);
         else if (id === 'file') this.o.onFile?.(lifeId);
         else if (id === 'eat' || id === 'spar') this.doPair(lifeId, id);

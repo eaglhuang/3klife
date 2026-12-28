@@ -9,9 +9,9 @@
  * - 以季序與武將 id 決定性挑選；同樣輸入永遠得到同一則。
  */
 import type { GeneralConfig } from '../models/GeneralUnit';
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 import { isGeneralDead } from '../systems/GeneralAging';
 import { hashSeed } from './LifeSeedRng';
-import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 
 export type Duo100Relation = 'stranger' | 'acquaintance' | 'friend' | 'rival' | 'spouse' | 'sworn' | 'family';
 /** 由呼叫端給的基礎關係（不含「認識」；認識由好感／互動紀錄推得） */

@@ -1,0 +1,103 @@
+{
+  "task": "1228-c-city-tribute",
+  "requests": [
+    {
+      "key": "ui.payroll.city_besieged_reason",
+      "zhTW": "被圍，本季不上繳",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：被圍的城一行原因（?cityTribute=1 才出現）"
+    },
+    {
+      "key": "ui.payroll.city_recent_capture_reason",
+      "zhTW": "兩季內易主，只收一半",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：本季或上季才打下的城的原因"
+    },
+    {
+      "key": "ui.payroll.city_no_governor_reason",
+      "zhTW": "由當地官吏代管，收成普通",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_forecast",
+      "zhTW": "下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}",
+      "screen": "lobby",
+      "maxWidth": 360,
+      "note": "各城上繳：下季預估（含季名；預估假設沒有天災與新戰事）"
+    },
+    {
+      "key": "ui.payroll.city_grain_overflow",
+      "zhTW": "糧倉已滿，{0} 糧溢出未入庫",
+      "screen": "lobby",
+      "maxWidth": 300,
+      "note": "各城上繳：糧倉上限溢出的糧"
+    },
+    {
+      "key": "ui.payroll.city_commerce_reason",
+      "zhTW": "商業興盛",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_fertile_reason",
+      "zhTW": "土地肥沃",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_populous_reason",
+      "zhTW": "人口眾多",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_built_reason",
+      "zhTW": "建設完善",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_sparse_reason",
+      "zhTW": "人丁稀少",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_barren_reason",
+      "zhTW": "土地貧瘠",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_fishery_reason",
+      "zhTW": "漁獲豐富",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_herds_reason",
+      "zhTW": "畜獵興旺",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    },
+    {
+      "key": "ui.payroll.city_unsafe_reason",
+      "zhTW": "治安不穩，收入打折",
+      "screen": "lobby",
+      "maxWidth": 200,
+      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
+    }
+  ]
+}

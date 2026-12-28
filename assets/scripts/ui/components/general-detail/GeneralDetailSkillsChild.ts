@@ -13,7 +13,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
 import type { UISkinResolver } from '../../core/UISkinResolver';
 import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
-import { ultimateProgressOf, type UltimateProgressSource } from '../../../core/systems/UltimateProgress';
+import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
 import { ultimateActionView } from '../../core/UltimateActionView';
 import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
 import {
@@ -117,7 +117,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
             isDescendant: false,
             lineageSealRule: false,
         });
-        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOf(cfg as UltimateProgressSource), (key) => this.t(key), starUp);
+        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOfGeneral(cfg), (key) => this.t(key), starUp);
         this._set(this._lUltimateAction, action.summary);
         this._set(this._lUltimateAwaken, action.awakenLabel);
         this._set(this._lUltimateRaise, action.raiseLabel);

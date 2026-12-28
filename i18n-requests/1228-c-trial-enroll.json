@@ -1,0 +1,12 @@
+{
+  "task": "十歲歷練入學加成提示（?trialPath=1）：入學成功時的 toast",
+  "requests": [
+    {
+      "key": "ui.academy.flow.enroll.trial_bonus",
+      "zhTW": "因為歷練，{0}起始 +{1}",
+      "screen": "學府入學成功 toast（接在「進入學府」提示後面）",
+      "maxWidth": 24,
+      "note": "{0} 是孩子名字，{1} 是五維起始加成合計；只在 ?trialPath=1 且孩子有歷練獎勵時出現"
+    }
+  ]
+}

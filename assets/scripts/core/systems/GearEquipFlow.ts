@@ -25,7 +25,11 @@ export type GearEquipRejectReason =
     /** 呼叫端判定此裝備不能放進該格 */
     | 'NOT_EQUIPABLE'
     /** 目標格尚未解鎖（進階欄目前只有有裝備時才算解鎖） */
-    | 'SLOT_LOCKED';
+    | 'SLOT_LOCKED'
+    /** 裝備穿上就卸不下來（?gearBind=1） */
+    | 'BOUND'
+    /** 身上那件鎖定中，換裝會分解它，所以不換（?gearBind=1） */
+    | 'OLD_LOCKED';
 
 export type GearEquipResult =
     | { ok: true; records: InventoryRecord[] }

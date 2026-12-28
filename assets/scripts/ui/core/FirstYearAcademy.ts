@@ -3,6 +3,7 @@
  *
  * 交情＝主公與該武將的友好度（FriendshipService，本來就存檔）；交情最深的主動來找、入學名單排最前。
  */
+import { isAbducted } from '../../core/systems/OpeningStory';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { awaitsAcademy } from '../../core/systems/BattleRoster';
 import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
@@ -19,14 +20,19 @@ export interface FirstYearVisitSessionPort {
     readonly roster: readonly GeneralConfig[];
 }
 
-/** 開放那年春天主動來找的少年：還沒念學府的六少年裡交情最深者（同分照名單順序）；其他時候回 null */
-export function firstYearYouthVisitor(session: FirstYearVisitSessionPort, friendshipOf: (id: string) => number): GeneralConfig | null {
+/** 開放那年春天可以主動來找的少年：還沒念學府的六少年（照名單順序）；其他時候回空陣列 */
+export function firstYearYouthCandidates(session: FirstYearVisitSessionPort): GeneralConfig[] {
     const { currentYear, currentSeason } = session.gameTime;
-    if (!session.isReworkSave() || currentYear !== OPEN_YEAR || currentSeason !== SPRING || session.isAcademyActive) return null;
+    if (!session.isReworkSave() || currentYear !== OPEN_YEAR || currentSeason !== SPRING || session.isAcademyActive) return [];
     const minAge = academyEnrollRules().minEnrollAge;
-    const waiting = firstYearFlowConfig().youthIds.flatMap((id) => {
-        const g = session.roster.find((m) => m.id === id) as (GeneralConfig & { captivity?: unknown }) | undefined;
-        return g && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
+    const roster = session.roster;
+    return firstYearFlowConfig().youthIds.flatMap((id) => {
+        const g = roster.find((m) => m.id === id) as (GeneralConfig & { captivity?: unknown }) | undefined;
+        return g && !isAbducted(id) && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
     });
-    return waiting.sort((a, b) => friendshipOf(b.id) - friendshipOf(a.id))[0] ?? null;
+}
+
+/** 主動來找的那一位：候選裡交情最深者（同分照名單順序）；沒有回 null */
+export function firstYearYouthVisitor(session: FirstYearVisitSessionPort, friendshipOf: (id: string) => number): GeneralConfig | null {
+    return firstYearYouthCandidates(session).sort((a, b) => friendshipOf(b.id) - friendshipOf(a.id))[0] ?? null;
 }

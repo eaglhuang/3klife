@@ -28,6 +28,9 @@ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
 /** 伺服器不認得、只存本機的天下欄位（與 WORLD_SAVE_KEYS 同步）＋城主字串；只能從同一份存檔補回 */
 const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+    'intelBought', 'falseIntel',
+    'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+    'cityDev',
 ]);
 
 const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
@@ -88,6 +91,7 @@ export class CloudSaveSync {
         for (const root of this.heldBackRoots()) {
             // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
             if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+            if (WORLD_OWNED_ROOTS.has(root) && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
         // 伺服器（v64）不認得的欄位（例如 worldCityOwners）送不上去，伺服器版本必然沒有：本機有就補回，不蓋掉本機城主

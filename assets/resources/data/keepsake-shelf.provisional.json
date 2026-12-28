@@ -1,0 +1,13 @@
+{
+  "_status": "暫定：7 件清單與名稱、取得方式、來歷句待企劃定稿。取得條件在 shared/collection/KeepsakeShelfData.ts 的 CONDITIONS，換件要兩處一起改。不發獎勵、不含加成、不進戰鬥。",
+  "themeId": "keepsake_shelf",
+  "items": [
+    { "id": "sworn_book", "nameKey": "ui.keepsake.sworn_book.name", "nameZh": "金蘭譜", "howKey": "ui.keepsake.sworn_book.how", "howZh": "有人結義", "storyKey": "ui.keepsake.sworn_book.story", "storyZh": "結義那日留下的一卷盟書，墨跡還新。" },
+    { "id": "first_win", "nameKey": "ui.keepsake.first_win.name", "nameZh": "首捷戰旗", "howKey": "ui.keepsake.first_win.how", "howZh": "打一場勝仗", "storyKey": "ui.keepsake.first_win.story", "storyZh": "第一場勝仗後，旗角還沾著塵土。" },
+    { "id": "graduate_cap", "nameKey": "ui.keepsake.graduate_cap.name", "nameZh": "結業冠帶", "howKey": "ui.keepsake.graduate_cap.how", "howZh": "第一次結業", "storyKey": "ui.keepsake.graduate_cap.story", "storyZh": "結業那天的冠帶，仍整齊疊著。" },
+    { "id": "top_list", "nameKey": "ui.keepsake.top_list.name", "nameZh": "甲等榜文", "howKey": "ui.keepsake.top_list.how", "howZh": "結業拿甲以上", "storyKey": "ui.keepsake.top_list.story", "storyZh": "榜文貼出那天，街口圍了不少人。" },
+    { "id": "village_tag", "nameKey": "ui.keepsake.village_tag.name", "nameZh": "里正木牌", "howKey": "ui.keepsake.village_tag.how", "howZh": "第一次出巡", "storyKey": "ui.keepsake.village_tag.story", "storyZh": "出巡回來，里正遞過一塊木牌，說是留個記號。" },
+    { "id": "apron", "nameKey": "ui.keepsake.apron.name", "nameZh": "粗布圍裙", "howKey": "ui.keepsake.apron.how", "howZh": "第一次打工", "storyKey": "ui.keepsake.apron.story", "storyZh": "打完一天工，圍裙上還沾著米糠。" },
+    { "id": "first_coin", "nameKey": "ui.keepsake.first_coin.name", "nameZh": "第一枚市錢", "howKey": "ui.keepsake.first_coin.how", "howZh": "第一次市集買賣", "storyKey": "ui.keepsake.first_coin.story", "storyZh": "攤主找零時，遞來的是一枚有缺口的舊錢。" }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "rival-growth.v1",
+  "provisional": true,
+  "_comment": "諸侯坐大（?rivalGrowth=1）。growth＝各家每季兵糧隨城數成長；tendency＝霸主傾向，candidates 空白＝不指定任何人（要不要指定、指定誰由使用者定）。數值暫定。",
+  "growth": { "troopsPerCity": 400, "troopsPerCitySquared": 0, "foodPerCity": 300, "maxTroops": 200000, "capRatio": 0.65 },
+  "tendency": {
+    "candidates": [],
+    "drawEachGame": false,
+    "strength": "",
+    "pick": "seed",
+    "startSeason": 8,
+    "troopsPerCity": 600,
+    "troopsFlat": 3000,
+    "maxTroops": 200000,
+    "warsPerSeason": 2,
+    "maxWars": 8,
+    "capRatio": 0.65
+  },
+  "strengths": {
+    "weak": { "troopsPerCity": 300, "troopsFlat": 1000, "warsPerSeason": 1, "maxWars": 4, "capRatio": 0.55 },
+    "medium": { "troopsPerCity": 600, "troopsFlat": 3000, "warsPerSeason": 2, "maxWars": 8, "capRatio": 0.65 },
+    "strong": { "troopsPerCity": 1200, "troopsFlat": 8000, "warsPerSeason": 3, "maxWars": 12, "capRatio": 0.75 }
+  },
+  "newsThresholds": [0.25, 0.4, 0.5, 0.6],
+  "eraShift": {
+    "_comment": "天下大亂門檻（不受 ?rivalGrowth=1 限制）：最強諸侯占城比例 domainRatio 以上、連續 consecutiveSeasons 季，於年度評估時重排。連續季數只記在記憶體，讀檔後重算。",
+    "domainRatio": 0.9,
+    "consecutiveSeasons": 1
+  },
+  "keepLastCity": true,
+  "keepHomeCity": true
+}

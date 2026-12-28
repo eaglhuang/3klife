@@ -58,6 +58,12 @@ export function createGameSessionFavoriteHallSuite(): TestSuite {
         assert.equals(3, byId.size);
     });
 
+    suite.test('陣亡的人（含斬首入冊的敵將）不上大廳', async () => {
+        const session = await sessionWith(['a']);
+        await session.addGenerals([{ ...general('foe'), status: 'dead' } as GeneralConfig]);
+        assert.equals('a', session.hallCandidates().map((c) => c.id).join());
+    });
+
     suite.test('存檔讀回：收藏與指派跨存檔保留', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = await sessionWith(['a', 'b'], adapter);

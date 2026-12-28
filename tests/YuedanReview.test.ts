@@ -14,10 +14,10 @@ const dictionary = buildFactorDictionary([
 export function createYuedanReviewSuite(): TestSuite {
     const suite = new TestSuite('YuedanReview');
 
-    suite.test('適齡未婚才入選：已故、未滿 20 歲、教官卡、有親傳紀錄都不算', () => {
+    suite.test('適齡未婚才入選：已故、未滿 18 歲、教官卡、有親傳紀錄都不算', () => {
         assert.isTrue(isYuedanCandidate(general('a', 50)));
         assert.isFalse(isYuedanCandidate(general('a', 50, { status: 'dead' })));
-        assert.isFalse(isYuedanCandidate(general('a', 50, { age: 19 })));
+        assert.isFalse(isYuedanCandidate(general('a', 50, { age: 17 })));
         assert.isFalse(isYuedanCandidate(general('a', 50, { isMentorCard: true })));
         assert.isFalse(isYuedanCandidate(general('a', 50, { breedingCount: 1 })));
     });

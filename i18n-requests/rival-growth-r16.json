@@ -1,0 +1,62 @@
+{
+  "task": "rival-growth-r16",
+  "note": "圍城倒數與失守（預設關）",
+  "requests": [
+    {
+      "key": "ui.siege.report",
+      "zhTW": "{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城",
+      "screen": "lobby",
+      "maxWidth": 52,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.card",
+      "zhTW": "圍城中（{0}）：還剩 {1} 季，不應戰會丟城",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.lost_report",
+      "zhTW": "{0}被{1}拿下；可到征伐奪回",
+      "screen": "lobby",
+      "maxWidth": 36,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.lost_card",
+      "zhTW": "本季被{0}拿下；可到征伐奪回",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.map_title",
+      "zhTW": "{0}城被圍・剩{1}季",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.lost_title",
+      "zhTW": "城池失守",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.retake",
+      "zhTW": "去奪回",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    },
+    {
+      "key": "ui.siege.ok",
+      "zhTW": "知道了",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "季報、城卡、大地圖、失守彈窗"
+    }
+  ]
+}

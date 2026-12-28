@@ -1,0 +1,34 @@
+{
+  "task": "dc-49-matchmaker-dialog",
+  "requests": [
+    {
+      "key": "ui.matchmaker.info",
+      "zhTW": "聘禮 {0} 銀兩　現有 {1}　今年還能說 {2} 次",
+      "screen": "lobby",
+      "maxWidth": 28,
+      "note": "媒人說親彈窗"
+    },
+    {
+      "key": "ui.matchmaker.used",
+      "zhTW": "今年的說親名額已用完，明年請早",
+      "screen": "lobby",
+      "maxWidth": 15,
+      "note": "媒人說親彈窗"
+    },
+    {
+      "key": "ui.matchmaker.full",
+      "zhTW": "家中眷屬已滿，這回沒能成親",
+      "screen": "lobby",
+      "maxWidth": 13,
+      "note": "媒人說親彈窗"
+    },
+    {
+      "key": "ui.matchmaker.confirm",
+      "zhTW": "迎娶這位",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "媒人說親彈窗"
+    },
+    { "key": "ui.matchmaker.none", "zhTW": "這回沒有合適的人選，改日再來", "screen": "lobby", "maxWidth": 15, "note": "媒人沒有合適人選時的提示" }
+  ]
+}

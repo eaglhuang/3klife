@@ -1,0 +1,19 @@
+{
+  "task": "dc-66-result-details",
+  "requests": [
+    {
+      "key": "ui.bresult.btn.details",
+      "zhTW": "明細",
+      "screen": "battle_result",
+      "maxWidth": 4,
+      "note": "戰果頁按鈕，點開看結算明細"
+    },
+    {
+      "key": "ui.bresult.details.title",
+      "zhTW": "這場的明細",
+      "screen": "battle_result",
+      "maxWidth": 8,
+      "note": "明細頁標題"
+    }
+  ]
+}

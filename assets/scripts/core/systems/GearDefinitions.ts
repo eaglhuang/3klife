@@ -30,6 +30,10 @@ export interface GearDefinition {
     /** 穿戴所需將階 0～5 */
     requiredRank: number;
     provisional: true;
+    /** 只有武器有：sprites/items/ 下已存在的圖檔名；沒有圖就不填 */
+    artKey?: string;
+    /** 只有武器有：戰場攻擊演出用的武器模板鍵（attack-vfx.json generalTemplates） */
+    weaponKind?: string;
 }
 
 /** 暫定品項的出處標記 */
@@ -45,6 +49,14 @@ const PLACEHOLDER_SLOT_NAMES: Readonly<Record<EquipSlot, string>> = Object.freez
 });
 
 type ProvisionalRow = [key: string, name: string, slot: EquipSlot, rarity: EquipQuality, requiredRank: number, stats: Partial<Record<EquipStatKey, number>>];
+
+/** 武器的圖鍵與演出模板（?gearLook=1 用；圖鍵同時供 gearIconPath） */
+const WEAPON_LOOKS: Readonly<Record<string, { artKey?: string; weaponKind: string }>> = Object.freeze({
+    RING_POMMEL_SABER: { artKey: 'gear_ring_saber', weaponKind: 'blade' },
+    STEEL_SPEAR: { artKey: 'gear_refined_steel_spear', weaponKind: 'spear' },
+    TWIN_SWORDS: { artKey: 'gear_male_female_swords', weaponKind: 'sword' },
+    GREEN_DRAGON_GLAIVE: { weaponKind: 'blade' },
+});
 
 /** 暫定（11/06 裁決）品項 */
 const PROVISIONAL_ROWS: readonly ProvisionalRow[] = [
@@ -94,6 +106,7 @@ export const GEAR_DEFINITIONS: readonly GearDefinition[] = Object.freeze([
         stats: Object.freeze(stats),
         requiredRank,
         provisional: true,
+        ...(slot === 'WEAPON' ? WEAPON_LOOKS[key] : {}),
     })),
 ]);
 

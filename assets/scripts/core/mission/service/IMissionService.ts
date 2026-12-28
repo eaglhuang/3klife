@@ -18,7 +18,7 @@ export type MissionErrorCode =
 
 export interface MissionShortage { resource: 'grain' | 'troops' | 'gold' | 'silver' | 'energy'; need: number; have: number }
 
-export type MissionEventKind = 'recon' | 'wait' | 'dispatch' | 'settled' | 'spawned' | 'expired';
+export type MissionEventKind = 'recon' | 'wait' | 'dispatch' | 'settled' | 'spawned' | 'expired' | 'injure';
 export interface MissionEvent { kind: MissionEventKind; missionId: string; text: string }
 
 export type MissionResult<T> =
@@ -141,6 +141,8 @@ export interface IMissionService {
     recon(cmd: ReconCommand): Promise<MissionResult<ReconResult>>;
     wait(cmd: WaitCommand): Promise<MissionResult<WaitResult>>;
     dispatch(cmd: DispatchCommand): Promise<MissionResult<DispatchResult>>;
+    /** 切磋輕重傷（QLIFE-01 6.4.1）：寫進既有 generalStates.injuredUntil，沿用受傷不可派遣與到期清除；不新增欄位 */
+    injureGeneral(cmd: { requestId: string; baseRevision?: number; generalId: string; seasons?: number }): Promise<MissionResult<{ injuredUntil: number }>>;
     advanceSeason(cmd: AdvanceSeasonCommand): Promise<MissionResult<SeasonSettlementView>>;
 
     // 同步

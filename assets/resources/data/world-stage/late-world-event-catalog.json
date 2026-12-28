@@ -1,0 +1,1611 @@
+{
+  "_comment": "預覽版（?lateWorldEvents=1 才併入）：第 7～10 年才出現的天下大勢事件，共 18 件（12 件基本事件＋4 件後續，後續依關係區間觸發；第 8 年起另加 2 件，季 28、32 起）；數值與權重皆為暫定，待數值企劃定案。季序號 0＝第一年春，故第 7 年春＝24、第 10 年冬＝39。minSeason／maxSeason 只由 LateWorldEvents.ts 讀取；其餘欄位與 world-event-catalog.json 同格式。效果只用既有 role／stat，數值落在主目錄既有範圍內。文字 key 的繁中後備字見 WorldEventPendingText.ts 與 i18n-requests/late-world-events-1231.json（暫定）。",
+  "schemaVersion": 1,
+  "previewOnly": true,
+  "events": [
+    {
+      "id": "late_canal_cost_share",
+      "kind": "domestic",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -30,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "ambition": 0.5,
+        "caution": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_canal_cost_share.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "share_cost",
+          "labelKey": "world.event.late_canal_cost_share.choice.share_cost",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 10
+            }
+          ]
+        },
+        {
+          "id": "send_workers",
+          "labelKey": "world.event.late_canal_cost_share.choice.send_workers",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "labelKey": "world.event.late_canal_cost_share.choice.decline",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 40
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_scholar_exchange",
+      "kind": "summit",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "honor": 0.6,
+        "charm": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_scholar_exchange.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "send_scholars",
+          "labelKey": "world.event.late_scholar_exchange.choice.send_scholars",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "exchange_books",
+          "labelKey": "world.event.late_scholar_exchange.choice.exchange_books",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -20
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "labelKey": "world.event.late_scholar_exchange.choice.decline",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_grain_for_silver",
+      "kind": "trade",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -10,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "greed": 0.6,
+        "cunning": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_grain_for_silver.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "buy_grain",
+          "labelKey": "world.event.late_grain_for_silver.choice.buy_grain",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -120
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 150
+            }
+          ]
+        },
+        {
+          "id": "sell_grain",
+          "labelKey": "world.event.late_grain_for_silver.choice.sell_grain",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -120
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 200
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "labelKey": "world.event.late_grain_for_silver.choice.ignore",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_plague_medicine",
+      "kind": "disaster",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "caution": 0.5,
+        "honor": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_plague_medicine.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "send_medicine",
+          "labelKey": "world.event.late_plague_medicine.choice.send_medicine",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -80
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 10
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "send_silver",
+          "labelKey": "world.event.late_plague_medicine.choice.send_silver",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            }
+          ]
+        },
+        {
+          "id": "keep_stock",
+          "labelKey": "world.event.late_plague_medicine.choice.keep_stock",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -5
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_bandit_intel_swap",
+      "kind": "intel",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -10,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "cunning": 0.7,
+        "caution": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_bandit_intel_swap.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "trade_map",
+          "labelKey": "world.event.late_bandit_intel_swap.choice.trade_map",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -30
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "sell_info",
+          "labelKey": "world.event.late_bandit_intel_swap.choice.sell_info",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "labelKey": "world.event.late_bandit_intel_swap.choice.ignore",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -1
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_border_market",
+      "kind": "trade",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "greed": 0.8,
+        "honor": -0.2
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_border_market.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "join_market",
+          "labelKey": "world.event.late_border_market.choice.join_market",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 150
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 5
+            }
+          ]
+        },
+        {
+          "id": "levy_tax",
+          "labelKey": "world.event.late_border_market.choice.levy_tax",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 250
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            }
+          ]
+        },
+        {
+          "id": "close_market",
+          "labelKey": "world.event.late_border_market.choice.close_market",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 60
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_copied_scrolls",
+      "kind": "gift",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -10,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "honor": 0.5,
+        "charm": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_copied_scrolls.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "return_copy",
+          "labelKey": "world.event.late_copied_scrolls.choice.return_copy",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 8
+            }
+          ]
+        },
+        {
+          "id": "accept_gift",
+          "labelKey": "world.event.late_copied_scrolls.choice.accept_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -20
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "refuse_gift",
+          "labelKey": "world.event.late_copied_scrolls.choice.refuse_gift",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_granary_audit",
+      "kind": "domestic",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -40,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "cunning": 0.5,
+        "caution": 0.5
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_granary_audit.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "open_ledger",
+          "labelKey": "world.event.late_granary_audit.choice.open_ledger",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -40
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -1
+            }
+          ]
+        },
+        {
+          "id": "show_part",
+          "labelKey": "world.event.late_granary_audit.choice.show_part",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 20
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -1
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "refuse_audit",
+          "labelKey": "world.event.late_granary_audit.choice.refuse_audit",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -8
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_refugee_crossing",
+      "kind": "unrest",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -30,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "honor": 0.5,
+        "greed": -0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_refugee_crossing.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "settle",
+          "labelKey": "world.event.late_refugee_crossing.choice.settle",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -200
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 3
+            }
+          ]
+        },
+        {
+          "id": "return_home",
+          "labelKey": "world.event.late_refugee_crossing.choice.return_home",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -3
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 50
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_flood_labor_offer",
+      "kind": "disaster",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "summer",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 10,
+      "personalityCoef": {
+        "honor": 0.4,
+        "caution": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_flood_labor_offer.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "accept_help",
+          "labelKey": "world.event.late_flood_labor_offer.choice.accept_help",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -120
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "pay_wages",
+          "labelKey": "world.event.late_flood_labor_offer.choice.pay_wages",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -120
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 1
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "decline_help",
+          "labelKey": "world.event.late_flood_labor_offer.choice.decline_help",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 60
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_rumor_spread",
+      "kind": "scheme",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "cunning": 0.8,
+        "aggression": 0.3,
+        "honor": -0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_rumor_spread.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "expose",
+          "labelKey": "world.event.late_rumor_spread.choice.expose",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 20
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "quiet_fix",
+          "labelKey": "world.event.late_rumor_spread.choice.quiet_fix",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -80
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 2
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "labelKey": "world.event.late_rumor_spread.choice.ignore",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 40
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_envoy_peace_terms",
+      "kind": "diplomacy",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -40,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 9,
+      "personalityCoef": {
+        "honor": 0.6,
+        "aggression": -0.3,
+        "ambition": -0.2
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_envoy_peace_terms.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "sign_peace",
+          "labelKey": "world.event.late_envoy_peace_terms.choice.sign_peace",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 8
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -60
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "demand_tribute",
+          "labelKey": "world.event.late_envoy_peace_terms.choice.demand_tribute",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -8
+            }
+          ]
+        },
+        {
+          "id": "refuse_talks",
+          "labelKey": "world.event.late_envoy_peace_terms.choice.refuse_talks",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -10
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_followup_grateful_gift",
+      "kind": "gift",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          25,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "honor": 0.5,
+        "charm": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_followup_grateful_gift.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "return_gift",
+          "labelKey": "world.event.late_followup_grateful_gift.choice.return_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -40
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 5
+            }
+          ]
+        },
+        {
+          "id": "keep_gift",
+          "labelKey": "world.event.late_followup_grateful_gift.choice.keep_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": 30
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "decline_gift",
+          "labelKey": "world.event.late_followup_grateful_gift.choice.decline_gift",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 30
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_followup_grudge_petition",
+      "kind": "unrest",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          -100,
+          -25
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "honor": 0.5,
+        "greed": -0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_followup_grudge_petition.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "compensate",
+          "labelKey": "world.event.late_followup_grudge_petition.choice.compensate",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -120
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 8
+            }
+          ]
+        },
+        {
+          "id": "punish_officials",
+          "labelKey": "world.event.late_followup_grudge_petition.choice.punish_officials",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 3
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -40
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": -1
+            }
+          ]
+        },
+        {
+          "id": "ignore_petition",
+          "labelKey": "world.event.late_followup_grudge_petition.choice.ignore_petition",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -5
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_followup_renew_alliance",
+      "kind": "diplomacy",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "autumn",
+          "winter"
+        ],
+        "strength": "any",
+        "relation": [
+          20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "honor": 0.6,
+        "ambition": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_followup_renew_alliance.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "renew",
+          "labelKey": "world.event.late_followup_renew_alliance.choice.renew",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -80
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "delay_reply",
+          "labelKey": "world.event.late_followup_renew_alliance.choice.delay_reply",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -2
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 20
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "id": "refuse_renew",
+          "labelKey": "world.event.late_followup_renew_alliance.choice.refuse_renew",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -8
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_followup_cold_shoulder",
+      "kind": "summit",
+      "minSeason": 24,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -60,
+          -10
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 12,
+      "personalityCoef": {
+        "honor": 0.4,
+        "caution": 0.4
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_followup_cold_shoulder.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "visit_envoy",
+          "labelKey": "world.event.late_followup_cold_shoulder.choice.visit_envoy",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            }
+          ]
+        },
+        {
+          "id": "write_back",
+          "labelKey": "world.event.late_followup_cold_shoulder.choice.write_back",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 1
+            },
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -30
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": -1
+            }
+          ]
+        },
+        {
+          "id": "ignore_envoy",
+          "labelKey": "world.event.late_followup_cold_shoulder.choice.ignore_envoy",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -3
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 20
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_grand_survey_request",
+      "kind": "domestic",
+      "minSeason": 28,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "autumn"
+        ],
+        "strength": "any",
+        "relation": [
+          -20,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 8,
+      "personalityCoef": {
+        "ambition": 0.4,
+        "caution": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_grand_survey_request.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "send_surveyors",
+          "labelKey": "world.event.late_grand_survey_request.choice.send_surveyors",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": -100
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 8
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "refuse_survey",
+          "labelKey": "world.event.late_grand_survey_request.choice.refuse_survey",
+          "effects": [
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -6
+            },
+            {
+              "role": "player",
+              "stat": "money",
+              "delta": 40
+            }
+          ]
+        },
+        {
+          "id": "share_maps",
+          "labelKey": "world.event.late_grand_survey_request.choice.share_maps",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -60
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 4
+            },
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_last_contest_levy",
+      "kind": "domestic",
+      "minSeason": 32,
+      "maxSeason": 39,
+      "trigger": {
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "strength": "any",
+        "relation": [
+          -40,
+          100
+        ],
+        "needsTarget": false
+      },
+      "baseWeight": 7,
+      "personalityCoef": {
+        "ambition": 0.4,
+        "caution": 0.3
+      },
+      "effects": [],
+      "headlineKey": "world.event.late_last_contest_levy.headline",
+      "involvesPlayer": true,
+      "declaration": false,
+      "harassment": false,
+      "playerChoices": [
+        {
+          "id": "send_troops",
+          "labelKey": "world.event.late_last_contest_levy.choice.send_troops",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "troops",
+              "delta": -50
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 10
+            },
+            {
+              "role": "player",
+              "stat": "prestige",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "hold_border",
+          "labelKey": "world.event.late_last_contest_levy.choice.hold_border",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "morale",
+              "delta": 2
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": -4
+            }
+          ]
+        },
+        {
+          "id": "send_grain",
+          "labelKey": "world.event.late_last_contest_levy.choice.send_grain",
+          "effects": [
+            {
+              "role": "player",
+              "stat": "grain",
+              "delta": -150
+            },
+            {
+              "role": "actor",
+              "stat": "relation",
+              "delta": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

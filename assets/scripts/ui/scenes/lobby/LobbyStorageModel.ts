@@ -5,9 +5,14 @@
  * 擴容扣的是大廳錢包的靈玉（與大廳上方數字同一個），成功才發擴容道具。
  */
 import type { Node } from 'cc';
+import { PREVIEW } from 'cc/env';
+import { KEEPSAKE_SHELF_ID } from '../../../shared/collection/KeepsakeShelfData';
 import { WAREHOUSE_EXPANSION_ITEM, type GameSession } from '../../../core/managers/GameSession';
 import { ITEM_LONGEVITY_PILL } from '../../../core/systems/ItemDef';
 import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
+import { buildGearCodex, buildGoodsCodex } from '../../../core/systems/CodexCollections';
+import { keepsakeFactsOf } from '../../coreux/KeepsakeShelf';
+import { buildTreasureCodex, treasureCodexEnabled } from '../../../core/systems/TreasureCodex';
 import { isWishReady } from '../../../core/systems/WishPool';
 import { isAcademyClosedThisYear } from '../../core/FirstYearAcademyGate';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
@@ -64,6 +69,17 @@ export function bagHostOf(ctx: LobbyStorageContext): LobbyBagHost {
         wishReady: () => wishReadyCount(ctx.session(), ctx.now()),
         openWish: () => ctx.openWish(),
         openShop: () => ctx.openShop(),
+        ...(treasureCodexEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)
+            ? {
+                treasureCodex: () => buildTreasureCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory),
+                codexExtras: () => ({
+                    keepsake: keepsakeFactsOf(ctx.session()),
+                    collected: ctx.session().collectionAuthority().state().unlocked[KEEPSAKE_SHELF_ID] ?? [],
+                    gear: buildGearCodex(ctx.session().inventoryRecords),
+                    goods: buildGoodsCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory),
+                }),
+            }
+            : {}),
         academyNextYear: () => isAcademyClosedThisYear(ctx.session()),
         lookup: ctx.lookup,
         bringToFront: (node) => ctx.bringToFront(node),

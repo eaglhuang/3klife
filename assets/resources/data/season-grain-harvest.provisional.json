@@ -4,5 +4,41 @@
   "spring": 25,
   "summer": 35,
   "autumn": 80,
-  "winter": 10
+  "winter": 10,
+  "cityTribute": {
+    "note": "各城每季上繳（?cityTribute=1 才生效）；起始值在 city-attributes.provisional.json。全部係數暫定。官員、天災、盜匪、商隊、教育、騎兵加成尚未實裝（乘 1）。",
+    "commerceTaskBoost": 10,
+    "constructionPerHallLevel": 8,
+    "seasonGold": {
+      "spring": 6,
+      "autumn": 3
+    },
+    "commerceTaxPerPoint": 0.25,
+    "seasonGrain": {
+      "spring": 1,
+      "summer": 0.5,
+      "autumn": 5,
+      "winter": 0.5
+    },
+    "soldiersPerWan": 80,
+    "smithingSoldierMul": 1.2,
+    "recentCaptureMul": 0.5,
+    "noGovernorMul": 1,
+    "peoplePerPoint": 3000,
+    "sideGrainWeight": 0.2,
+    "sideGoldWeight": 0.25,
+    "securityFullAt": 60,
+    "securityFloor": 0.4,
+    "tierWeights": {
+      "population": 0.4,
+      "construction": 0.3,
+      "commerce": 0.3
+    },
+    "tierThresholds": [
+      35,
+      50,
+      65,
+      80
+    ]
+  }
 }

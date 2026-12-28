@@ -1,0 +1,1512 @@
+{
+  "version": 1,
+  "provisional": true,
+  "specRefs": {
+    "board": "§6.1–6.3",
+    "dice": "§6.3",
+    "cells": "§6.2",
+    "attrTiers": "§6.5",
+    "treasures": "§6.5、§7.4",
+    "trial": "§6.5 試煉格",
+    "grades": "§6.5 終點",
+    "controlItems": "§6.4",
+    "seed": "§4.4",
+    "routes": "§5.2–5.3",
+    "specialties": "§5.5"
+  },
+  "notes": [
+    "provisional: true 表示所有數值為暫定，需由企劃／試玩確認。",
+    "分岔段格（forks[].risky/safe.cells）：規格 §6.1 說險路 3 格、穩路 5 格，但 §6.2 的 22 個中間格未計入分岔段格；本表將分岔段格視為額外格，不計入 24 格。",
+    "盤面排列：規格要求每張盤面手工排好，本表四路使用同一排列作為占位，待企劃手排。",
+    "岔路落點：兩個岔路格分別位於第 2 彎（第 8 格）與第 3 彎（第 15 格）。",
+    "分岔段格類型（險路：事件、寶物、屬性；穩路：屬性、風景、屬性、事件、屬性）為本版自訂，規格未指定。",
+    "終點三選一的屬性加點 5／7／10 為本版自訂（規格只寫「+5~+10」，選項文案與數值由設定補完）。",
+    "試煉格用該路主屬性（主五維第一項，隊長暫定，待送裁）；成功率 = clamp(105 + 五維, 105, 255) / 300，即 0.35 + 五維 ÷ 300。",
+    "機緣格得控籤符機率暫用 §16 的 5%（§6.5 寫 25%，待送裁；多出的 20% 併入再走一次）。得哪一種未指定，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再走一次（本版自訂）。",
+    "險路的屬性格以 riskyTierWeights 抽檔；險路事件的「搏」失敗機率 +10%（規格寫在險路段落，本版理解為僅限險路上的事件格）。",
+    "事件格「搏」的「各 15% 額外抽一件寶物」本版解釋為：搏的結果之外另有一次獨立 15% 寶物判定。",
+    "專長標籤：規格要求每格帶專長標籤，但未給各格標籤；本版在獲得屬性時於該路兩個專長中隨機擇一。",
+    "寶物稀有度 1~4 對應 凡、良、精、珍（規格 §6.5、§7.4）。",
+    "不在本表範圍：心願路線、抓周與學府、信物槽兌現、存檔欄位、事件接線與畫面。"
+  ],
+  "board": {
+    "cellsPerPath": 24,
+    "bends": 4,
+    "cellsPerBend": 6,
+    "maxTurns": 10,
+    "die": {
+      "faces": 6
+    },
+    "fork": {
+      "riskyLength": 3,
+      "safeLength": 5,
+      "riskyEventGambleLoseShiftPct": 10
+    },
+    "cellTypes": [
+      "start",
+      "attr",
+      "event",
+      "treasure",
+      "trial",
+      "noble",
+      "chance",
+      "fork",
+      "scenery",
+      "end"
+    ],
+    "middleCounts": {
+      "attr": 7,
+      "event": 5,
+      "treasure": 3,
+      "trial": 1,
+      "noble": 1,
+      "chance": 2,
+      "fork": 2,
+      "scenery": 1
+    }
+  },
+  "controlItems": {
+    "maxPerTrip": 3,
+    "items": [
+      {
+        "id": "ITEM_DICE_FIX",
+        "name": "定籤符",
+        "kind": "fix",
+        "zhTW": "本回合指定走幾步（1~6）"
+      },
+      {
+        "id": "ITEM_DICE_DOUBLE",
+        "name": "雙籤符",
+        "kind": "double",
+        "zhTW": "本回合抽兩支籤取較大的步數"
+      },
+      {
+        "id": "ITEM_DICE_STEADY",
+        "name": "穩步符",
+        "kind": "d3",
+        "zhTW": "本回合改抽 1~3 步的籤"
+      }
+    ],
+    "chanceGrantPool": [
+      "ITEM_DICE_FIX",
+      "ITEM_DICE_DOUBLE",
+      "ITEM_DICE_STEADY"
+    ]
+  },
+  "attrTiers": [
+    {
+      "id": "common",
+      "name": "凡",
+      "points": 2,
+      "weight": 60
+    },
+    {
+      "id": "good",
+      "name": "良",
+      "points": 4,
+      "weight": 28
+    },
+    {
+      "id": "fine",
+      "name": "精",
+      "points": 8,
+      "weight": 10
+    },
+    {
+      "id": "peerless",
+      "name": "絕",
+      "points": 15,
+      "weight": 2
+    }
+  ],
+  "riskyTierWeights": [
+    45,
+    30,
+    20,
+    5
+  ],
+  "treasureRarity": [
+    {
+      "rarity": 1,
+      "name": "凡",
+      "weight": 60
+    },
+    {
+      "rarity": 2,
+      "name": "良",
+      "weight": 28
+    },
+    {
+      "rarity": 3,
+      "name": "精",
+      "weight": 10
+    },
+    {
+      "rarity": 4,
+      "name": "珍",
+      "weight": 2
+    }
+  ],
+  "chance": {
+    "rerollWeight": 80,
+    "controlItemWeight": 5,
+    "refundWeight": 15,
+    "refundPerTripMax": 1
+  },
+  "trial": {
+    "baseNumerator": 105,
+    "denominator": 300,
+    "minNumerator": 105,
+    "maxNumerator": 255,
+    "statDivisorNote": "成功率 = clamp(105 + 五維, 105, 255) / 300",
+    "successPoints": 6,
+    "failPoints": 1,
+    "successTreasureChancePct": 25
+  },
+  "noble": {
+    "mismatchPoints": 5
+  },
+  "event": {
+    "steadyPoints": 3,
+    "gambleWinWeight": 50,
+    "gambleLoseWeight": 50,
+    "gambleWinPoints": 7,
+    "gambleLosePoints": 1,
+    "gambleExtraTreasureChancePct": 15,
+    "riskyLoseWeight": 60,
+    "riskyWinWeight": 40,
+    "crossRouteChancePct": 10,
+    "crossRoutePoints": 2
+  },
+  "grades": [
+    {
+      "id": "S",
+      "name": "絕",
+      "min": 45,
+      "routeTitle": true
+    },
+    {
+      "id": "A",
+      "name": "精",
+      "min": 35
+    },
+    {
+      "id": "B",
+      "name": "良",
+      "min": 25
+    },
+    {
+      "id": "C",
+      "name": "凡",
+      "min": 0
+    }
+  ],
+  "specialty": {
+    "names": {
+      "spear": "槍術",
+      "archery": "騎射",
+      "rally": "號召",
+      "benevolence": "仁德",
+      "study": "治學",
+      "calc": "算術",
+      "teach": "傳道",
+      "rite": "禮樂"
+    },
+    "stat": {
+      "spear": "str",
+      "archery": "lea",
+      "rally": "cha",
+      "benevolence": "pol",
+      "study": "int",
+      "calc": "pol",
+      "teach": "int",
+      "rite": "cha"
+    },
+    "gainNumerator": 1,
+    "gainDenominator": 2,
+    "cap": 20
+  },
+  "statNames": {
+    "str": "武力",
+    "int": "智力",
+    "lea": "統率",
+    "cha": "魅力",
+    "pol": "政治"
+  },
+  "routeNames": {
+    "martial": "後山鍛鍊",
+    "leader": "國內遊玩",
+    "civil": "聘請家教",
+    "mentor": "宮廷禮教"
+  },
+  "paths": {
+    "martial": {
+      "name": "後山鍛鍊",
+      "themeCopy": "後山打熬筋骨、遇老兵獵戶、與野獸周旋",
+      "careerAttrTitle": "後山小虎",
+      "mainStats": [
+        "str",
+        "lea"
+      ],
+      "specialties": [
+        "spear",
+        "archery"
+      ],
+      "academyRecommend": "YOUZHOU",
+      "cells": [
+        "start",
+        "attr",
+        "event",
+        "attr",
+        "treasure",
+        "attr",
+        "chance",
+        "attr",
+        "fork",
+        "event",
+        "attr",
+        "scenery",
+        "treasure",
+        "attr",
+        "event",
+        "fork",
+        "chance",
+        "trial",
+        "event",
+        "treasure",
+        "noble",
+        "event",
+        "attr",
+        "end"
+      ],
+      "forks": [
+        {
+          "atCell": 8,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        },
+        {
+          "atCell": 15,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "martial_e01",
+          "title": "老兵傳槍",
+          "prompt": "老兵要教你一招槍式，要你當場練一遍。",
+          "steady": {
+            "label": "照著老兵的步法慢慢練。"
+          },
+          "gamble": {
+            "label": "請他多演示一遍，爭取更多心得。"
+          }
+        },
+        {
+          "id": "martial_e02",
+          "title": "林間腳印",
+          "prompt": "山道上有新鮮的野獸腳印。",
+          "steady": {
+            "label": "繞道走，記下路線。"
+          },
+          "gamble": {
+            "label": "循跡追上去看看。"
+          }
+        },
+        {
+          "id": "martial_e03",
+          "title": "獵戶的射箭課",
+          "prompt": "獵戶願意教你射箭。",
+          "steady": {
+            "label": "從靶心練起。"
+          },
+          "gamble": {
+            "label": "挑戰射遠的高難度靶。"
+          }
+        },
+        {
+          "id": "martial_e04",
+          "title": "山澗渡河",
+          "prompt": "溪水湍急，沒有橋。",
+          "steady": {
+            "label": "找淺處慢慢走過去。"
+          },
+          "gamble": {
+            "label": "直接跳石過河。"
+          }
+        },
+        {
+          "id": "martial_e05",
+          "title": "村中較力",
+          "prompt": "村裡的少年找你比力氣。",
+          "steady": {
+            "label": "點到為止。"
+          },
+          "gamble": {
+            "label": "全力以赴。"
+          }
+        },
+        {
+          "id": "martial_e06",
+          "title": "夜宿山神廟",
+          "prompt": "夜裡聽見廟裡有聲響。",
+          "steady": {
+            "label": "原地守夜到天亮。"
+          },
+          "gamble": {
+            "label": "提燈進去查看。"
+          }
+        },
+        {
+          "id": "martial_e07",
+          "title": "老婆婆的柴",
+          "prompt": "老婆婆背的柴太重，請你幫忙。",
+          "steady": {
+            "label": "幫她把柴送到家門口。"
+          },
+          "gamble": {
+            "label": "幫她把柴挑到山下市集，路更遠。"
+          }
+        },
+        {
+          "id": "martial_e08",
+          "title": "呼吸的功夫",
+          "prompt": "老兵說呼吸是練武的根本。",
+          "steady": {
+            "label": "照本練一個時辰。"
+          },
+          "gamble": {
+            "label": "一口氣練到力竭。"
+          }
+        },
+        {
+          "id": "martial_e09",
+          "title": "獵人陷阱",
+          "prompt": "獵人的陷阱擺在小路上。",
+          "steady": {
+            "label": "小心拆除。"
+          },
+          "gamble": {
+            "label": "試著把它改成自己的練習靶。"
+          }
+        },
+        {
+          "id": "martial_e10",
+          "title": "山雨將至",
+          "prompt": "雲色變黑，山風轉涼。",
+          "steady": {
+            "label": "提前下山。"
+          },
+          "gamble": {
+            "label": "冒雨再練一趟。"
+          }
+        },
+        {
+          "id": "martial_e11",
+          "title": "受傷的小狗",
+          "prompt": "路邊一隻小狗受了傷。",
+          "steady": {
+            "label": "先包紮，再送回村裡。"
+          },
+          "gamble": {
+            "label": "抱著它走遠路去找獸醫。"
+          }
+        },
+        {
+          "id": "martial_e12",
+          "title": "與師兄過招",
+          "prompt": "村裡的大孩子想跟你較量。",
+          "steady": {
+            "label": "認真守勢，穩住步伐。"
+          },
+          "gamble": {
+            "label": "主動出手，搶攻為先。"
+          }
+        }
+      ],
+      "treasures": [
+        {
+          "id": "T_MA_01",
+          "name": "磨亮的木劍",
+          "rarity": 1,
+          "effects": {
+            "str": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_MA_02",
+          "name": "草編護腕",
+          "rarity": 1,
+          "effects": {
+            "lea": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_MA_03",
+          "name": "獵戶短弓",
+          "rarity": 2,
+          "effects": {
+            "str": 2,
+            "lea": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_MA_04",
+          "name": "老兵的舊皮囊",
+          "rarity": 2,
+          "effects": {
+            "str": 3,
+            "lea": 1
+          },
+          "flags": []
+        },
+        {
+          "id": "T_MA_05",
+          "name": "虎牙墜",
+          "rarity": 3,
+          "effects": {
+            "str": 4,
+            "lea": 2
+          },
+          "flags": [
+            "TRIAL_VETERAN"
+          ]
+        },
+        {
+          "id": "T_MA_06",
+          "name": "山君令箭",
+          "rarity": 3,
+          "effects": {
+            "str": 2,
+            "lea": 4
+          },
+          "flags": []
+        },
+        {
+          "id": "T_MA_07",
+          "name": "老兵祖傳槍譜",
+          "rarity": 4,
+          "effects": {
+            "str": 6,
+            "lea": 4
+          },
+          "flags": [
+            "TRIAL_VETERAN"
+          ]
+        },
+        {
+          "id": "T_MA_08",
+          "name": "破陣小旗",
+          "rarity": 4,
+          "effects": {
+            "str": 4,
+            "lea": 6
+          },
+          "flags": []
+        }
+      ],
+      "ending": {
+        "prompt": "十歲大事件：三選一方針",
+        "options": [
+          {
+            "label": "穩扎馬步，打好根基",
+            "points": 5
+          },
+          {
+            "label": "帶隊巡山，練兵護鄉",
+            "points": 7
+          },
+          {
+            "label": "獨闖深山，試探猛虎",
+            "points": 10
+          }
+        ]
+      }
+    },
+    "leader": {
+      "name": "國內遊玩",
+      "themeCopy": "遊歷市集鄉野，結交同齡孩子，調解糾紛，體察民情",
+      "careerAttrTitle": "市井領袖",
+      "mainStats": [
+        "cha",
+        "lea"
+      ],
+      "specialties": [
+        "rally",
+        "benevolence"
+      ],
+      "academyRecommend": "LUOYANG",
+      "cells": [
+        "start",
+        "attr",
+        "event",
+        "attr",
+        "treasure",
+        "attr",
+        "chance",
+        "attr",
+        "fork",
+        "event",
+        "attr",
+        "scenery",
+        "treasure",
+        "attr",
+        "event",
+        "fork",
+        "chance",
+        "trial",
+        "event",
+        "treasure",
+        "noble",
+        "event",
+        "attr",
+        "end"
+      ],
+      "forks": [
+        {
+          "atCell": 8,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        },
+        {
+          "atCell": 15,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "leader_e01",
+          "title": "義結金蘭",
+          "prompt": "幾個同齡孩子想結為兄弟姊妹。",
+          "steady": {
+            "label": "約定好一起玩、互相照應。"
+          },
+          "gamble": {
+            "label": "當場辦一個小小的結義儀式。"
+          }
+        },
+        {
+          "id": "leader_e02",
+          "title": "村童爭執",
+          "prompt": "兩個孩子為了一顆石子吵起來。",
+          "steady": {
+            "label": "分開兩人，各自聽他說完。"
+          },
+          "gamble": {
+            "label": "請兩人當場比一場，由大家決勝負。"
+          }
+        },
+        {
+          "id": "leader_e03",
+          "title": "市集小販",
+          "prompt": "小販問你要不要幫忙招攬客人。",
+          "steady": {
+            "label": "照實介紹貨色。"
+          },
+          "gamble": {
+            "label": "編一句熱鬧的口號吆喝。"
+          }
+        },
+        {
+          "id": "leader_e04",
+          "title": "分糧給流民",
+          "prompt": "流民排隊領粥，隊伍很長。",
+          "steady": {
+            "label": "按順序發，一人一碗。"
+          },
+          "gamble": {
+            "label": "多留一份給最餓的老人。"
+          }
+        },
+        {
+          "id": "leader_e05",
+          "title": "借出輿圖",
+          "prompt": "有人想借你的地方輿圖。",
+          "steady": {
+            "label": "借出去，並寫下借還的紀錄。"
+          },
+          "gamble": {
+            "label": "要對方拿一件小物來交換。"
+          }
+        },
+        {
+          "id": "leader_e06",
+          "title": "鄉老的棋局",
+          "prompt": "鄉老說要用棋局決定誰先走。",
+          "steady": {
+            "label": "客氣地下一盤。"
+          },
+          "gamble": {
+            "label": "應下比試的約定，全力以赴。"
+          }
+        },
+        {
+          "id": "leader_e07",
+          "title": "走失的孩子",
+          "prompt": "一個小孩在集市走丟了。",
+          "steady": {
+            "label": "沿路大聲呼喊尋找。"
+          },
+          "gamble": {
+            "label": "爬上坡頂，從高處找人。"
+          }
+        },
+        {
+          "id": "leader_e08",
+          "title": "井水之爭",
+          "prompt": "兩家人為了井水吵起來。",
+          "steady": {
+            "label": "請里正出面調解。"
+          },
+          "gamble": {
+            "label": "親自上前說和。"
+          }
+        },
+        {
+          "id": "leader_e09",
+          "title": "祭典舞獅",
+          "prompt": "村裡要搭舞獅，缺人手。",
+          "steady": {
+            "label": "當助手扛鼓扛旗。"
+          },
+          "gamble": {
+            "label": "自告奮勇上台舞獅頭。"
+          }
+        },
+        {
+          "id": "leader_e10",
+          "title": "說書人的請託",
+          "prompt": "說書人請你講一段自己的見聞。",
+          "steady": {
+            "label": "講你真正看到的事。"
+          },
+          "gamble": {
+            "label": "編一段英雄故事，讓大家聽得入迷。"
+          }
+        },
+        {
+          "id": "leader_e11",
+          "title": "富家子的邀約",
+          "prompt": "富家子邀你去他家玩。",
+          "steady": {
+            "label": "婉拒，回去練功。"
+          },
+          "gamble": {
+            "label": "應邀去看看他家的收藏。"
+          }
+        },
+        {
+          "id": "leader_e12",
+          "title": "失竊的雞",
+          "prompt": "村民丟了一隻雞，大家正在找。",
+          "steady": {
+            "label": "幫忙一起找。"
+          },
+          "gamble": {
+            "label": "假裝設局，引賊現身。"
+          }
+        }
+      ],
+      "treasures": [
+        {
+          "id": "T_LE_01",
+          "name": "草結同心結",
+          "rarity": 1,
+          "effects": {
+            "cha": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_LE_02",
+          "name": "孩童木哨",
+          "rarity": 1,
+          "effects": {
+            "lea": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_LE_03",
+          "name": "村童義旗",
+          "rarity": 2,
+          "effects": {
+            "cha": 2,
+            "lea": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_LE_04",
+          "name": "市集輿圖",
+          "rarity": 2,
+          "effects": {
+            "cha": 3,
+            "lea": 1
+          },
+          "flags": []
+        },
+        {
+          "id": "T_LE_05",
+          "name": "流民所贈布囊",
+          "rarity": 3,
+          "effects": {
+            "cha": 4,
+            "lea": 2
+          },
+          "flags": [
+            "TRIAL_FRIENDS"
+          ]
+        },
+        {
+          "id": "T_LE_06",
+          "name": "鄉老的拐杖",
+          "rarity": 3,
+          "effects": {
+            "cha": 3,
+            "lea": 3
+          },
+          "flags": []
+        },
+        {
+          "id": "T_LE_07",
+          "name": "金蘭佩",
+          "rarity": 4,
+          "effects": {
+            "cha": 6,
+            "lea": 4
+          },
+          "flags": [
+            "TRIAL_FRIENDS"
+          ]
+        },
+        {
+          "id": "T_LE_08",
+          "name": "萬民傘",
+          "rarity": 4,
+          "effects": {
+            "cha": 5,
+            "lea": 5
+          },
+          "flags": []
+        }
+      ],
+      "ending": {
+        "prompt": "十歲大事件：三選一方針",
+        "options": [
+          {
+            "label": "設粥棚，安定鄉里",
+            "points": 5
+          },
+          {
+            "label": "組織村童結盟",
+            "points": 7
+          },
+          {
+            "label": "巡遊州郡，揚名四方",
+            "points": 10
+          }
+        ]
+      }
+    },
+    "civil": {
+      "name": "聘請家教",
+      "themeCopy": "名師登門，抄書、辯經、算學",
+      "careerAttrTitle": "神童",
+      "mainStats": [
+        "int",
+        "pol"
+      ],
+      "specialties": [
+        "study",
+        "calc"
+      ],
+      "academyRecommend": "YINGCHUAN",
+      "cells": [
+        "start",
+        "attr",
+        "event",
+        "attr",
+        "treasure",
+        "attr",
+        "chance",
+        "attr",
+        "fork",
+        "event",
+        "attr",
+        "scenery",
+        "treasure",
+        "attr",
+        "event",
+        "fork",
+        "chance",
+        "trial",
+        "event",
+        "treasure",
+        "noble",
+        "event",
+        "attr",
+        "end"
+      ],
+      "forks": [
+        {
+          "atCell": 8,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        },
+        {
+          "atCell": 15,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "civil_e01",
+          "title": "名師試講",
+          "prompt": "先生出題考你，要你講解給同窗聽。",
+          "steady": {
+            "label": "照課本的意思答。"
+          },
+          "gamble": {
+            "label": "答出題外的解法。"
+          }
+        },
+        {
+          "id": "civil_e02",
+          "title": "抄書作業",
+          "prompt": "先生要你抄寫三卷經書。",
+          "steady": {
+            "label": "工整地抄完。"
+          },
+          "gamble": {
+            "label": "邊抄邊寫上批註。"
+          }
+        },
+        {
+          "id": "civil_e03",
+          "title": "辯經",
+          "prompt": "同窗提出一個難題。",
+          "steady": {
+            "label": "先聽完，再慢慢回應。"
+          },
+          "gamble": {
+            "label": "當場反駁，據理力爭。"
+          }
+        },
+        {
+          "id": "civil_e04",
+          "title": "算術難題",
+          "prompt": "算籌上有一道悖題，怎麼算都對不上。",
+          "steady": {
+            "label": "用舊法慢慢算。"
+          },
+          "gamble": {
+            "label": "試著用新的算法。"
+          }
+        },
+        {
+          "id": "civil_e05",
+          "title": "藏書閣借書",
+          "prompt": "管理員只准你借一冊。",
+          "steady": {
+            "label": "借最基礎的一冊。"
+          },
+          "gamble": {
+            "label": "借一本難度很高的孤本。"
+          }
+        },
+        {
+          "id": "civil_e06",
+          "title": "墨汁污了竹簡",
+          "prompt": "竹簡被墨汁弄髒了一角。",
+          "steady": {
+            "label": "小心擦掉，重新抄寫。"
+          },
+          "gamble": {
+            "label": "順著墨痕補成一幅小字畫。"
+          }
+        },
+        {
+          "id": "civil_e07",
+          "title": "治國策問",
+          "prompt": "先生出了一道治國的策問題。",
+          "steady": {
+            "label": "照書上的說法寫。"
+          },
+          "gamble": {
+            "label": "寫出自己的看法。"
+          }
+        },
+        {
+          "id": "civil_e08",
+          "title": "同窗借筆",
+          "prompt": "同窗借了筆，遲遲不還。",
+          "steady": {
+            "label": "提醒他一次。"
+          },
+          "gamble": {
+            "label": "直接換一支新筆給他。"
+          }
+        },
+        {
+          "id": "civil_e09",
+          "title": "古文通譯",
+          "prompt": "有一段古文很難懂。",
+          "steady": {
+            "label": "查閱註解，一字一字對照。"
+          },
+          "gamble": {
+            "label": "憑語感硬譯，再回頭核對。"
+          }
+        },
+        {
+          "id": "civil_e10",
+          "title": "大雪留宿",
+          "prompt": "大雪封住了門，出不去。",
+          "steady": {
+            "label": "留在書房讀書。"
+          },
+          "gamble": {
+            "label": "冒雪去拜訪另一位先生。"
+          }
+        },
+        {
+          "id": "civil_e11",
+          "title": "家書來信",
+          "prompt": "家中來信，問你近況如何。",
+          "steady": {
+            "label": "如實回報最近的功課。"
+          },
+          "gamble": {
+            "label": "寫一封長信，把所學都寫進去。"
+          }
+        },
+        {
+          "id": "civil_e12",
+          "title": "夜讀燈火",
+          "prompt": "燈油不多了。",
+          "steady": {
+            "label": "早點睡覺。"
+          },
+          "gamble": {
+            "label": "多點一盞燈，再讀一會兒。"
+          }
+        }
+      ],
+      "treasures": [
+        {
+          "id": "T_CI_01",
+          "name": "竹簡殘卷",
+          "rarity": 1,
+          "effects": {
+            "int": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_CI_02",
+          "name": "舊算籌",
+          "rarity": 1,
+          "effects": {
+            "pol": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_CI_03",
+          "name": "文房四寶",
+          "rarity": 2,
+          "effects": {
+            "int": 2,
+            "pol": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_CI_04",
+          "name": "家學筆記",
+          "rarity": 2,
+          "effects": {
+            "int": 3,
+            "pol": 1
+          },
+          "flags": []
+        },
+        {
+          "id": "T_CI_05",
+          "name": "名師手批經卷",
+          "rarity": 3,
+          "effects": {
+            "int": 4,
+            "pol": 2
+          },
+          "flags": [
+            "TRIAL_MASTER_TEACHER"
+          ]
+        },
+        {
+          "id": "T_CI_06",
+          "name": "藏書閣通行牌",
+          "rarity": 3,
+          "effects": {
+            "int": 3,
+            "pol": 3
+          },
+          "flags": []
+        },
+        {
+          "id": "T_CI_07",
+          "name": "孤本兵書",
+          "rarity": 4,
+          "effects": {
+            "int": 6,
+            "pol": 4
+          },
+          "flags": [
+            "TRIAL_MASTER_TEACHER"
+          ]
+        },
+        {
+          "id": "T_CI_08",
+          "name": "玉衡硯",
+          "rarity": 4,
+          "effects": {
+            "int": 5,
+            "pol": 5
+          },
+          "flags": []
+        }
+      ],
+      "ending": {
+        "prompt": "十歲大事件：三選一方針",
+        "options": [
+          {
+            "label": "按部就班，溫習功課",
+            "points": 5
+          },
+          {
+            "label": "參加縣試，與同齡人比試",
+            "points": 7
+          },
+          {
+            "label": "抄錄孤本，撰寫策論",
+            "points": 10
+          }
+        ]
+      }
+    },
+    "mentor": {
+      "name": "宮廷禮教",
+      "themeCopy": "在宮廷學禮儀、旁聽太傅授課、嘗試教弟妹",
+      "careerAttrTitle": "小太傅",
+      "mainStats": [
+        "int",
+        "cha"
+      ],
+      "specialties": [
+        "teach",
+        "rite"
+      ],
+      "academyRecommend": "YINGCHUAN",
+      "cells": [
+        "start",
+        "attr",
+        "event",
+        "attr",
+        "treasure",
+        "attr",
+        "chance",
+        "attr",
+        "fork",
+        "event",
+        "attr",
+        "scenery",
+        "treasure",
+        "attr",
+        "event",
+        "fork",
+        "chance",
+        "trial",
+        "event",
+        "treasure",
+        "noble",
+        "event",
+        "attr",
+        "end"
+      ],
+      "forks": [
+        {
+          "atCell": 8,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        },
+        {
+          "atCell": 15,
+          "risky": {
+            "cells": [
+              "event",
+              "treasure",
+              "attr"
+            ]
+          },
+          "safe": {
+            "cells": [
+              "attr",
+              "scenery",
+              "attr",
+              "event",
+              "attr"
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "mentor_e01",
+          "title": "太傅問答",
+          "prompt": "太傅問你禮與法有何分別。",
+          "steady": {
+            "label": "照課本回答。"
+          },
+          "gamble": {
+            "label": "說出自己的理解。"
+          }
+        },
+        {
+          "id": "mentor_e02",
+          "title": "禮樂排演",
+          "prompt": "排演禮樂需要一個人領頭。",
+          "steady": {
+            "label": "安靜跟著節拍走。"
+          },
+          "gamble": {
+            "label": "主動站出來領舞。"
+          }
+        },
+        {
+          "id": "mentor_e03",
+          "title": "教弟妹讀書",
+          "prompt": "弟妹不肯背書，哭鬧起來。",
+          "steady": {
+            "label": "耐心陪他們讀。"
+          },
+          "gamble": {
+            "label": "用唱的方式教他們。"
+          }
+        },
+        {
+          "id": "mentor_e04",
+          "title": "宮門禮儀",
+          "prompt": "進宮要行三禮，規矩繁多。",
+          "steady": {
+            "label": "照規矩一步一步行禮。"
+          },
+          "gamble": {
+            "label": "為求快速，略作簡化。"
+          }
+        },
+        {
+          "id": "mentor_e05",
+          "title": "御前奏對",
+          "prompt": "身邊的內侍問你話。",
+          "steady": {
+            "label": "答得周全完整。"
+          },
+          "gamble": {
+            "label": "答得簡潔有力。"
+          }
+        },
+        {
+          "id": "mentor_e06",
+          "title": "抄寫禮單",
+          "prompt": "老宮人請你替他抄寫禮單。",
+          "steady": {
+            "label": "一字不差地抄。"
+          },
+          "gamble": {
+            "label": "順手整理成冊。"
+          }
+        },
+        {
+          "id": "mentor_e07",
+          "title": "禮器保養",
+          "prompt": "宮中禮器需要定期擦拭保養。",
+          "steady": {
+            "label": "照規程擦拭。"
+          },
+          "gamble": {
+            "label": "嘗試自製一種新的擦拭法。"
+          }
+        },
+        {
+          "id": "mentor_e08",
+          "title": "太傅的考校",
+          "prompt": "太傅臨時考你經文。",
+          "steady": {
+            "label": "按部就班地答。"
+          },
+          "gamble": {
+            "label": "引經據典地答。"
+          }
+        },
+        {
+          "id": "mentor_e09",
+          "title": "席位之爭",
+          "prompt": "兩位年長學子為了座次爭執不下。",
+          "steady": {
+            "label": "請太傅裁決。"
+          },
+          "gamble": {
+            "label": "自己出言調停。"
+          }
+        },
+        {
+          "id": "mentor_e10",
+          "title": "雅集的邀約",
+          "prompt": "宮中雅集邀你獻藝。",
+          "steady": {
+            "label": "獻上拿手的曲目。"
+          },
+          "gamble": {
+            "label": "即席寫一首新曲。"
+          }
+        },
+        {
+          "id": "mentor_e11",
+          "title": "有人壞了規矩",
+          "prompt": "有人想繞過禮數，省去繁文縟節。",
+          "steady": {
+            "label": "依規矩勸阻。"
+          },
+          "gamble": {
+            "label": "當場點出其錯處。"
+          }
+        },
+        {
+          "id": "mentor_e12",
+          "title": "書庫舊禮書",
+          "prompt": "你在書庫找到一本舊禮書，字跡已經模糊。",
+          "steady": {
+            "label": "謄抄下來。"
+          },
+          "gamble": {
+            "label": "帶回去仔細研讀。"
+          }
+        }
+      ],
+      "treasures": [
+        {
+          "id": "T_ME_01",
+          "name": "小戒尺",
+          "rarity": 1,
+          "effects": {
+            "int": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_ME_02",
+          "name": "禮樂小譜",
+          "rarity": 1,
+          "effects": {
+            "cha": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_ME_03",
+          "name": "太傅講義",
+          "rarity": 2,
+          "effects": {
+            "int": 2,
+            "cha": 2
+          },
+          "flags": []
+        },
+        {
+          "id": "T_ME_04",
+          "name": "學童蒙書",
+          "rarity": 2,
+          "effects": {
+            "int": 3,
+            "cha": 1
+          },
+          "flags": []
+        },
+        {
+          "id": "T_ME_05",
+          "name": "宮廷禮器",
+          "rarity": 3,
+          "effects": {
+            "int": 3,
+            "cha": 3
+          },
+          "flags": [],
+          "extra": {
+            "mentorAffinity": 5
+          }
+        },
+        {
+          "id": "T_ME_06",
+          "name": "太傅令牌",
+          "rarity": 3,
+          "effects": {
+            "int": 4,
+            "cha": 2
+          },
+          "flags": [],
+          "extra": {
+            "mentorAffinity": 5
+          }
+        },
+        {
+          "id": "T_ME_07",
+          "name": "祖傳教鞭",
+          "rarity": 4,
+          "effects": {
+            "int": 5,
+            "cha": 5
+          },
+          "flags": [],
+          "extra": {
+            "mentorAffinity": 10
+          }
+        },
+        {
+          "id": "T_ME_08",
+          "name": "皇家啟蒙匣",
+          "rarity": 4,
+          "effects": {
+            "int": 6,
+            "cha": 4
+          },
+          "flags": [],
+          "extra": {
+            "awakenBiasPct": 10
+          }
+        }
+      ],
+      "ending": {
+        "prompt": "十歲大事件：三選一方針",
+        "options": [
+          {
+            "label": "恭謹侍禮，依規行事",
+            "points": 5
+          },
+          {
+            "label": "襄助太傅講學",
+            "points": 7
+          },
+          {
+            "label": "獨撰禮論，呈上御前",
+            "points": 10
+          }
+        ]
+      }
+    }
+  }
+}

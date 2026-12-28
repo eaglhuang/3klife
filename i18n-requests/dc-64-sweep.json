@@ -1,0 +1,12 @@
+{
+  "task": "dc-64-sweep",
+  "requests": [
+    {
+      "key": "ui.yearbook.title_year",
+      "zhTW": "第 {0} 年歲末冊",
+      "screen": "year-wrap",
+      "maxWidth": 14,
+      "note": "{0} 遊戲年份；取代帶頁碼的 ui.yearbook.title"
+    }
+  ]
+}

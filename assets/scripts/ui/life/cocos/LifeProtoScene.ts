@@ -1299,14 +1299,19 @@ export class LifeProtoScene extends Component {
             actions: data.actions,
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
-        const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => {
-            if (action === 'leave') {
-                page.hide();
-                page.node.destroy();
-            }
-        });
+        const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => this.onShopEntryAction(action, page));
         page.show();
         page.render();
+    }
+
+    /** 店舖進入頁的按鈕：離開就關頁；其他行動玩法還沒做，給一句提示 */
+    private onShopEntryAction(action: string, page: Pick<UxPage, 'hide' | 'node'>): void {
+        if (action === 'leave') {
+            page.hide();
+            page.node.destroy();
+            return;
+        }
+        services().event.emit('SHOW_TOAST', { message: this.tr('life.street_shop.closed', '尚未開張'), duration: 2 });
     }
 
     private openShopRoster(venueId: string): void {
@@ -2301,7 +2306,8 @@ export class LifeProtoScene extends Component {
 
     /** 給大廳入口用（LifeStreetEntry）：場景建好且沒有進行中的流程才開找人頁 */
     public openFindPerson(): boolean {
-        if (!this.built || !this.opts.visit || this.findBlocked()) return false;
+        if (!this.built || !this.opts.visit) return false;
+        if (this.findBlocked()) { this.tellFindBusy(); return false; }
         this.closeFindStack();
         this.openFind();
         return true;
@@ -2309,10 +2315,16 @@ export class LifeProtoScene extends Component {
 
     /** 給別組呼叫（大廳走 openStreetLifeProfile）：正式武將 id（如 zhang-fei）開人生檔案 */
     public openLifeProfile(generalId: string): boolean {
-        if (!this.built || this.findBlocked()) return false;
+        if (!this.built) return false;
+        if (this.findBlocked()) { this.tellFindBusy(); return false; }
         this.closeFindStack();
         this.openProfile(this.lifeIdOf(generalId));
         return true;
+    }
+
+    /** 大廳要找人／看人生檔案，但街上手邊的事還沒做完：說一聲，免得人到了大街卻什麼都沒開 */
+    private tellFindBusy(): void {
+        services().event.emit('SHOW_TOAST', { message: this.tr('life.find.busy', '手邊的事做完，才能找人'), duration: 2.5 });
     }
 
     private openProfile(lifeId: string): void {
@@ -4030,8 +4042,9 @@ export class LifeProtoScene extends Component {
             const reason = (r as { reason?: string }).reason;
             const msg = reason === 'poor'
                 ? this.tr('life.shop.consume.poor', '錢不夠。')
-                : reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。') : null;
-            if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
+                : reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。')
+                : this.tr('life.shop.consume.failed', '這次沒付成，再試一次。');
+            services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
             return;
         }
         if (st) st.mood = r.newMood;
@@ -6152,7 +6165,7 @@ export class LifeProtoScene extends Component {
         }
         // 先入帳；只有真的加到經驗才扣該季次數（失敗不扣）
         const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
-        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp }, 'storytelling');
         const hint = practiceExpHint(out, tr);
         const after = listenCountsAfter(soFar, hint);
         if (after !== soFar) services().session.recordLifeStreetVisit(season, a.id, `listen:${venueId}`, after);
@@ -6194,7 +6207,7 @@ export class LifeProtoScene extends Component {
         const st = actorId ? this.states.find((s) => s.generalId === actorId) : undefined;
         if (st && reward.mood !== 0) st.mood = clampMood((st.mood ?? 0) + reward.mood);
         if (generalId && reward.exp > 0) {
-            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp });
+            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp }, 'cooking_brew');
         }
         this.refreshWalletHud();
         services().event.emit('SHOW_TOAST', {
@@ -6266,7 +6279,7 @@ export class LifeProtoScene extends Component {
             practice: async (gid, skillId, exp) => session.applyLifeSkillPractice(gid, skillId, {
                 // 帳本只讀 exp（skillId 另外傳入），game 欄位僅為型別相容
                 game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp,
-            }),
+            }, 'street_stall'),
             claim: async (bundleId, grantKey, sourceRef) => {
                 const r = await claimShopReward(api, bundleId, grantKey, sourceRef);
                 if (r.ok) await session.save();

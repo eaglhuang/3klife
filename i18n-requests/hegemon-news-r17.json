@@ -1,0 +1,48 @@
+{
+  "task": "hegemon-news-r17",
+  "note": "霸主天下大事（預設關）",
+  "requests": [
+    {
+      "key": "ui.hegemon.rise",
+      "zhTW": "天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "季報與接壤提醒"
+    },
+    {
+      "key": "ui.hegemon.rise_far",
+      "zhTW": "天下大事：{0}已占天下 {1}% 的城",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "季報與接壤提醒"
+    },
+    {
+      "key": "ui.hegemon.border",
+      "zhTW": "{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友",
+      "screen": "lobby",
+      "maxWidth": 56,
+      "note": "季報與接壤提醒"
+    },
+    {
+      "key": "ui.hegemon.destroyed",
+      "zhTW": "{0}被{1}所滅",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "季報與接壤提醒"
+    },
+    {
+      "key": "ui.hegemon.border_title",
+      "zhTW": "強鄰壓境",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "季報與接壤提醒"
+    },
+    {
+      "key": "ui.hegemon.go",
+      "zhTW": "去打探・結盟",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "季報與接壤提醒"
+    }
+  ]
+}

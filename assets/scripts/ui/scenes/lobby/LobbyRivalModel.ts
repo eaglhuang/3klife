@@ -6,9 +6,8 @@
  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
  */
 import { services } from '../../../core/managers/ServiceLoader';
-import { INTEL_PURCHASE_CANDIDATE } from '../../../core/systems/IntelService';
 import { intelEchoes } from '../../../core/systems/IntelEcho';
-import { candidatePriceFlagged, intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
+import { intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
 import { PREVIEW } from 'cc/env';
 import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
 import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
@@ -18,6 +17,7 @@ import type { Node } from 'cc';
 import type { GameSession } from '../../../core/managers/GameSession';
 import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
 import { nationDef } from '../../../core/systems/RivalNations';
+import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
 import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
 import { territoryUpgradeOf } from './LobbyRivalUpgrade';
 import type { CampaignDeps } from '../../coreux/CampaignModel';
@@ -39,6 +39,8 @@ export interface LobbyRivalContext {
     grantGold(amount: number): void;
     random(): number;
     openDomestic(): void;
+    /** 親自指揮出征：開編制準備進戰場；開不成回 false */
+    commandSortie?(nationId: string): Promise<boolean>;
     /** 頁面關掉後：刷新上方資源與城池選單 */
     refresh(): void;
 }
@@ -57,6 +59,8 @@ export interface DiplomacyHost extends DiplomacyDeps {
     onClosed?: () => void;
 }
 export interface CampaignHost extends CampaignDeps {
+    canCommand?: (nationId: string) => boolean;
+    command?: (nationId: string) => Promise<boolean>;
     leader: (nationId: string) => RivalLeader;
     openDiplomacy: (nationId: string) => void;
     lookup?: UxLookup;
@@ -83,11 +87,11 @@ export function rivalLeaderOf(session: LeaderSession, nameOf: (id: string) => st
 }
 
 /** 玩家國力：與勢力興衰同一條公式，不算已故武將 */
-export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'>): number {
+export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'> & { readonly playerDomainCount?: number }): number {
     return nationPowerScore({
         troops: session.military.cityTroops,
         generalCount: session.roster.filter((g) => g.status !== 'dead').length,
-        territories: session.territories.length,
+        territories: session.playerDomainCount ?? session.territories.length,
         fame: 0,
     });
 }
@@ -118,11 +122,23 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
     };
 }
 
+/** 出征前提醒：本季打聽到的那一句、假消息的下場 */
+export function campaignBriefing(session: Pick<GameSession, 'intelMemo' | 'nextSeasonIndex' | 'rumorAftermathOf'>, nationId: string,
+    tr: (key: string, zhTW: string, ...args: string[]) => string = (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)): string[] {
+    const heard = session.intelMemo.get(`${session.nextSeasonIndex}|${nationId}`)?.own.slice(1) ?? [];
+    const believed = session.rumorAftermathOf(nationId);
+    // 畫面只有一行：假消息的下場（影響這次出征）排前面
+    return [
+        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed', '他們信了假消息，防備鬆了。') : tr('ui.campaign.rumor_exposed', '他們識破假消息，嚴陣以待。')]),
+        ...(heard.length ? [tr('ui.campaign.intel', '探子：{0}', heard.join('、'))] : []),
+    ];
+}
+
 function intelPortOf(s: () => GameSession): IntelShopPort {
     return {
-        ...(candidatePriceFlagged() ? { purchase: INTEL_PURCHASE_CANDIDATE } : {}),
         tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
         bought: s().intelMemo,
+        hold: () => s().holdActionSaves(),
         ...(falseIntelFlagged() ? { falseIntel: { unlocks: () => s().missionService?.getSnapshot().unlocks ?? [], planted: s().falseIntel, random: Math.random } } : {}),
         silver: async () => {
             const r = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
@@ -131,6 +147,7 @@ function intelPortOf(s: () => GameSession): IntelShopPort {
         pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
         save: () => s().worldStageSave,
         nextSeason: () => s().nextSeasonIndex,
+        raiders: () => s().previewLordRaiders(),
         locale: () => services().i18n.locale,
     };
 }
@@ -142,6 +159,8 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
         cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
         setWorld: (world) => s().setRivals(world),
         squad: () => s().rivalBattleSquadWithIds(),
+        ...(falseIntelFlagged() ? { enemyFactor: (nationId: string) => s().rumorEnemyFactor(nationId) } : {}),
+        ...(intelForecastFlagged() ? { briefing: (nationId: string) => campaignBriefing(s(), nationId) } : {}),
         gold: () => ctx.gold(),
         grantGold: (amount) => { ctx.grantGold(amount); },
         random: () => ctx.random(),
@@ -150,6 +169,10 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
         recordBattle: (squad, nationId, battle) => { s().recordRivalCampaign(squad, nationId, battle); },
         // 宣戰：配偶母國牽掛（心情、忠誠下降並擋出征）與季事件，與舊外交畫面同一組動作
         recordWar: (nationId, message) => { s().beginHomeWar(nationId); s().recordRivalDiplomacy('war', nationId, message); },
+        ...(personalSortieFlagged() && ctx.commandSortie ? {
+            canCommand: (nationId: string) => s().planPersonalSortie(nationId) !== null,
+            command: (nationId: string) => ctx.commandSortie!(nationId),
+        } : {}),
         leader: (nationId) => rivalLeaderOf(s(), ctx.nameOf, nationId),
         openDiplomacy,
         lookup: ctx.lookup,

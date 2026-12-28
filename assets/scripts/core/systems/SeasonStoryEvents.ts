@@ -52,6 +52,14 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly lineKeys?: readonly string[];
     /** 台詞的中文後備，順序同 lineKeys */
     readonly lineZh?: readonly string[];
+    /** 台詞裡的 {名稱} 代換 */
+    readonly vars?: Readonly<Record<string, string>>;
+    /** 每句前面的說話者（順序同 lineKeys，最後多一格給 bodyKey）；空字串不加 */
+    readonly speakers?: readonly string[];
+    /** 有值就多一顆「前往」：開這項生活技能 */
+    readonly goSkillId?: string;
+    /** 有值就多一顆「升級」：把這座城升一階 */
+    readonly goUpgradeCityId?: string;
 }
 
 /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */

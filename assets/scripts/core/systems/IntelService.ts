@@ -18,16 +18,16 @@ import zhCN from '../../../resources/i18n/parts/INTEL.zh-CN.json';
 import en from '../../../resources/i18n/parts/INTEL.en.json';
 import ja from '../../../resources/i18n/parts/INTEL.ja.json';
 
-/** presence＝只回答下一季有沒有動靜（候選檔位用） */
+/** presence＝只回答下一季有沒有動靜 */
 export type IntelDetail = 'presence' | 'direction' | 'kinds' | 'targets';
 export type IntelDirection = 'hostile' | 'friendly' | 'neutral' | 'quiet' | 'moving' | 'unknown';
 
 export interface IntelTier {
     readonly id: string;
     readonly cost: number;
-    /** 0～1；低於 1 的檔位會有固定的「說不準」結果 */
+    /** 0～1：方向說得準的比例 */
     readonly accuracy: number;
-    /** 「有沒有動靜」的可信度；有給的檔位才走分欄判定（accuracy 只管方向） */
+    /** 0～1：「有沒有動靜」說得準的比例；低於 1 會有固定的「說不準」結果 */
     readonly presenceAccuracy?: number;
     readonly detail: IntelDetail;
     readonly nameKey: string;
@@ -70,7 +70,7 @@ export interface IntelReport {
     /** false＝這次探子說不準，細節全部不給 */
     readonly reliable: boolean;
     readonly direction: IntelDirection;
-    /** detail 為 kinds 以上才有：對玩家的行動種類 */
+    /** detail 為 targets 才有：對玩家的行動種類 */
     readonly kinds?: readonly WorldActionKind[];
     /** detail 為 targets 才有：該國下一季全部對外行動（含對象） */
     readonly actions?: readonly IntelAction[];
@@ -90,6 +90,8 @@ export interface IntelPreviewInput {
     readonly nationNames?: Readonly<Record<string, string>>;
     readonly save: WorldStageSave;
     readonly data?: WorldStageData;
+    /** 下一季會向玩家宣戰的諸侯（GameSession.previewLordRaiders） */
+    readonly raiders?: ReadonlySet<string>;
 }
 
 export const INTEL_PLAYER_ID = 'player';
@@ -152,13 +154,17 @@ export function loadIntelPurchase(): IntelPurchaseData {
 
 /** 下一季的預演事件（只讀：不改輸入、不套效果、不動 RNG 流以外的狀態）；種子與 GameSession 的季結算一致（未傳種子 = 0） */
 export function previewNextSeason(input: IntelPreviewInput): readonly WorldEventInput[] {
-    return directWorldStage({
+    const events: readonly WorldEventInput[] = directWorldStage({
         season: input.nextSeason,
         nations: input.nations,
         ...(input.nationNames ? { nationNames: input.nationNames } : {}),
         save: input.save,
         ...(input.data ? { data: input.data } : {}),
     }).events;
+    // 諸侯 AI 要宣戰的也算「下一季的動作」；天下大勢已經有同一件就不重複
+    const declaring = Array.from(input.raiders ?? []).filter((id) => !events.some((e) => e.nationId === id && e.kind === 'war' && e.targetNationId === INTEL_PLAYER_ID));
+    return declaring.length === 0 ? events : events.concat(declaring.map((nationId): WorldEventInput => (
+        { season: input.nextSeason, kind: 'war', source: 'ai', nationId, targetNationId: INTEL_PLAYER_ID, message: '' })));
 }
 
 /** 固定的「說不準」判定：同季同國同檔每次結果相同，重買不會洗出新結果 */
@@ -171,13 +177,14 @@ function fnv1a(text: string): number {
     return h >>> 0;
 }
 
+/** 固定的「說不準」判定（舊檔位，沒有 presenceAccuracy 時用）：同季同國同檔每次相同 */
 export function isIntelMisread(season: number, nationId: string, tier: IntelTier): boolean {
     if (tier.accuracy >= 1) return false;
     const bucket = fnv1a(`${season}|${nationId}|${tier.id}`) % 10000;
     return bucket >= Math.round(tier.accuracy * 10000);
 }
 
-/** 分欄檔位共用同一顆骰（不含檔位）：可信度高的檔位一定涵蓋低的，高級不會輸低級 */
+/** 各檔位共用同一顆骰（不含檔位）：可信度高的一定涵蓋低的，高級不會輸低級 */
 function sharedRoll(season: number, nationId: string, field: 'presence' | 'direction', accuracy: number): boolean {
     return fnv1a(`${season}|${nationId}|${field}`) % 10000 < Math.round(accuracy * 10000);
 }
@@ -237,6 +244,14 @@ export const INTEL_PURCHASE_CANDIDATE: IntelPurchaseData = {
         { id: 'spy', cost: 120, accuracy: 1, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
     ],
 };
+
+/** 假消息的可調數值（intel-purchase.json 的 rumor；暫定） */
+export const RUMOR_TUNING: Readonly<{ cost: number; believeChance: number; believedEnemyFactor: number; exposedEnemyFactor: number }> = intelJson.rumor;
+
+/** 假消息下場換成出征時的敵方戰力倍率；沒放過（undefined）＝1。出征前估算、按鈕說明、實際結算都讀這一個 */
+export function rumorEnemyFactorOf(believed: boolean | undefined): number {
+    return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
+}
 
 /** 給 UI 用的檔位清單（已依價格排序） */
 export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {

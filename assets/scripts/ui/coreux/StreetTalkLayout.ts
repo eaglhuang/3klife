@@ -46,6 +46,8 @@ export interface StreetGiftView {
     page: number;
     /** 按停用的送出後顯示的原因；沒有就不寫 */
     reason?: string;
+    /** 看得出來的喜好；沒有就不寫 */
+    hint?: string;
     listLabel: string;
     emptyLabel: string;
     makeLabel: string;
@@ -70,8 +72,11 @@ export function streetGiftScreen(width: number, height: number, view: StreetGift
         { k: 'head', id: view.headId, square: true, x: colX, y: sheet.y + 8, w: headH, h: headH },
         { k: 'text', text: `${view.toLabel} ${view.name}`, size: p ? 20 : 40, bold: true, color: 'ink', x: colX + headH + 12, y: sheet.y + 8, w: colW - headH - 12, h: headH },
     ];
-    const top = sheet.y + headH + 16;
     const reasonH = p ? 30 : 56;
+    // 喜好提示佔名字下方一段（直式留兩行）
+    const hintH = view.hint ? reasonH * (p ? 2 : 1) : 0;
+    if (view.hint) items.push({ k: 'text', text: view.hint, size, color: 'ink', align: 'center', x: colX, y: sheet.y + headH + 12, w: colW, h: hintH });
+    const top = sheet.y + headH + 16 + hintH;
     const bottom = row.back.y - 8 - reasonH;
     if (!view.works.length) {
         items.push({ k: 'text', text: view.emptyLabel, size, color: 'ink', align: 'center', x: colX, y: top + 20, w: colW, h: s.bottom });

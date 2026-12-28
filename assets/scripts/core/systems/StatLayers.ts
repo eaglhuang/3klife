@@ -18,6 +18,7 @@
  *
  * Unity 對照：像一個靜態的 StatConverter，ScriptableObject 裡的原始值不動，讀的人一律經過它。
  */
+import { mergeAcademyRaw, statMergeFlagged } from './StatMerge';
 import type { GeneralConfig } from '../models/GeneralUnit';
 
 /** 學府實力值 → 戰鬥值的除數；名將百分制 → 畫面實力值的乘數 */
@@ -149,14 +150,25 @@ function rawPercentStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number
     return Math.max(root - APTITUDE_FLOOR_SLACK, value);
 }
 
+/** ?statMerge=1：培育／學府結業生遺傳給下一代的是出生天賦；沒開、不是結業生、沒有天賦紀錄回 undefined */
+export function birthTalentOf(general: object, key: LayeredStatKey): number | undefined {
+    if (!statMergeFlagged() || statLayerOf(general) === 'percent') return undefined;
+    const layer = loose(general).dualLayerStats?.[key];
+    const innate = num(layer?.current) ?? num(layer?.base);
+    return innate === undefined ? undefined : Math.min(BATTLE_STAT_CAP, innate);
+}
+
 /**
  * 戰鬥值（百分制尺度）。multiplier 是巔峰期倍率（只有舊培育的實力層會用到）。
  * percent 層在上限以內原樣回傳，名將結果與換算前完全相同。
  */
 export function battleStatOf(general: object, key: LayeredStatKey, multiplier = 1): number | undefined {
     const layer = statLayerOf(general);
-    const raw = rawBattleStat(loose(general), key, layer);
+    let raw = rawBattleStat(loose(general), key, layer);
     if (raw === undefined) return undefined;
+    if (layer === 'nurture' && loose(general).academyGradSettled === true && statMergeFlagged()) {
+        raw = mergeAcademyRaw(raw, storedOf(loose(general), key), POWER_PER_BATTLE_STAT);
+    }
     const scaled = layer === 'academy' || (layer === 'nurture' && num(loose(general).prowess?.[key]) !== undefined);
     // 先截頂再乘巔峰倍率，超過上限的武將過峰後一樣會下降
     const value = scaled ? Math.round(Math.min(BATTLE_STAT_CAP, raw) * multiplier) : raw;

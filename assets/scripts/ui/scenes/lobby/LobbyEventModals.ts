@@ -43,6 +43,10 @@ export interface LobbyEventModalsContext {
     /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
     isBlocked?(): boolean;
     toast?(message: string): void;
+    /** 開某項生活技能的練習（開場故事的邀約） */
+    openPractice?(skillId: string): void;
+    /** 升根據地（開場故事） */
+    upgradeCity?(cityId: string): void;
 }
 
 export class LobbyEventModals {
@@ -106,7 +110,15 @@ export class LobbyEventModals {
                     if (!model) return Promise.resolve();
                     return surface.show(model).then((picked) => {
                         // null＝換場、清佇列時被收掉，不算看過
-                        if (picked !== null) void this._recordStorySeen(card);
+                        if (picked === null) return;
+                        const recorded = this._recordStorySeen(card);
+                        const go = card.goSkillId ?? card.goUpgradeCityId;
+                        if (!go || picked !== 0) { void recorded; return; }
+                        void recorded.then(() => {
+                            if (this._disposed) return;
+                            if (card.goSkillId) this._ctx.openPractice?.(go);
+                            else this._ctx.upgradeCity?.(go);
+                        });
                     });
                 },
                 isShowing: () => surface.active,
@@ -119,6 +131,14 @@ export class LobbyEventModals {
     /** 看過紀錄走 story.trigger（既有 storyMeta）；失敗只記 log，下次進大廳同一季會再出 */
     private async _recordStorySeen(card: SeasonStoryCard): Promise<void> {
         try {
+            // 開場故事不在劇本表裡，直接記看過
+            if (card.id.startsWith('OPENING_')) {
+                const { session } = services();
+                await session.markOpeningStorySeen(card.id);
+                // 故事接著走（例如一起做完事就提醒升城）；同一張不重出
+                this.story(session.pendingSeasonStories().filter((next) => next.id.startsWith('OPENING_') && next.id !== card.id));
+                return;
+            }
             await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
             const { api, session } = services();
             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });

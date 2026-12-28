@@ -1,6 +1,5 @@
 {
   "_note": "Bond stage thresholds (sworn / romance, five stages each). Draft values. A route is met when every requirement is met; a stage is met when friendship and any one route are met.",
-  "romanceMinAge": 18,
   "otherLineLockStage": 2,
   "sworn": [
     { "stage": 1, "minFriendship": 0, "routes": [[

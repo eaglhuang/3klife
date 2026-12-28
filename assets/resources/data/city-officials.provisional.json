@@ -1,0 +1,34 @@
+{
+  "schema": "city-officials.v1",
+  "provisional": true,
+  "note": "暫定資料（企劃定案前可逐條調整）。每城 16 個官職，依都市等階（cityTributeTierOf，1～5）開放：小城（1 級）4 個、中城（2 級）7 個、大城（3～4 級）10 個、都城（5 級）16 個。每職看兩項能力，能力值取 generals.json 的欄位（str 武力、lea 統率、int 智力、pol 政治、cha 魅力）。gameSetting 為 true 的職位（田曹、市掾、文學掾、都尉）是遊戲設定，未查到直接原文，描述不得當成史實。",
+  "numbers": {
+    "fitFloor": 40,
+    "fitSpan": 40,
+    "incomeWeight": 0.45,
+    "localClerkFit": 0,
+    "_fitNote": "適合度 = clamp((兩項能力平均 − fitFloor) ÷ fitSpan, 0, 1)；當地官吏適合度 0。城的金／糧乘數 = 1 + incomeWeight × 該城開放的金（糧）職位適合度平均。"
+  },
+  "itemGrowth": {
+    "status": "尚未實裝",
+    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100（僅為公式文字，未接入季結算）"
+  },
+  "posts": [
+    { "id": "taishou", "name": "太守", "branch": "civil", "items": ["population", "construction"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "一郡之長，綜理政務。" },
+    { "id": "junchen", "name": "郡丞", "branch": "civil", "items": ["construction", "commerce"], "abilities": ["int", "cha"], "openAt": 3, "gameSetting": false, "desc": "太守之副，協助處理郡務。" },
+    { "id": "gongcao", "name": "功曹", "branch": "civil", "items": ["education", "security"], "abilities": ["pol", "int"], "openAt": 2, "gameSetting": false, "desc": "郡府掌選用與考核的屬官。" },
+    { "id": "hucao", "name": "戶曹", "branch": "civil", "items": ["population", "soil"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "掌戶口與賦役。" },
+    { "id": "cangcao", "name": "倉曹", "branch": "civil", "items": ["soil", "catering"], "abilities": ["int", "cha"], "openAt": 2, "gameSetting": false, "desc": "掌倉廩糧儲。" },
+    { "id": "jincao", "name": "金曹", "branch": "civil", "items": ["commerce", "tool"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "掌錢貨與財務。" },
+    { "id": "tieguan", "name": "鐵官", "branch": "civil", "items": ["tool", "construction"], "abilities": ["pol", "int"], "openAt": 5, "gameSetting": false, "desc": "掌鐵器等官營工坊。" },
+    { "id": "shuiguan", "name": "水官", "branch": "civil", "items": ["fishing", "soil"], "abilities": ["int", "cha"], "openAt": 5, "gameSetting": false, "desc": "掌水利與水產。" },
+    { "id": "tiancao", "name": "田曹", "branch": "civil", "items": ["soil", "herding"], "abilities": ["pol", "cha"], "openAt": 3, "gameSetting": true, "desc": "遊戲設定：掌田畝與農務。未查到直接原文此職，非史實。" },
+    { "id": "shiyuan", "name": "市掾", "branch": "civil", "items": ["catering", "fishing"], "abilities": ["int", "cha"], "openAt": 3, "gameSetting": true, "desc": "遊戲設定：掌市集與商販。未查到直接原文此職，非史實。" },
+    { "id": "wenxueyuan", "name": "文學掾", "branch": "civil", "items": ["education", "population"], "abilities": ["pol", "int"], "openAt": 5, "gameSetting": true, "desc": "遊戲設定：掌教化與學務。未查到直接原文此職，非史實。" },
+    { "id": "dushu", "name": "都尉", "branch": "military", "items": ["security", "herding"], "abilities": ["str", "lea"], "openAt": 1, "gameSetting": true, "desc": "遊戲設定：內郡都尉，統領本郡兵馬。未查到直接原文內郡都尉之設，非史實。" },
+    { "id": "bingcao", "name": "兵曹", "branch": "military", "items": ["security", "population"], "abilities": ["lea", "str"], "openAt": 5, "gameSetting": false, "desc": "掌兵員與兵役。" },
+    { "id": "zeicao", "name": "賊曹", "branch": "military", "items": ["security", "commerce"], "abilities": ["str", "int"], "openAt": 5, "gameSetting": false, "desc": "掌緝捕盜賊。" },
+    { "id": "duyou", "name": "督郵", "branch": "military", "items": ["security", "construction"], "abilities": ["lea", "cha"], "openAt": 2, "gameSetting": false, "desc": "巡察屬縣、督察官吏。" },
+    { "id": "weicao", "name": "尉曹", "branch": "military", "items": ["construction", "herding"], "abilities": ["lea", "pol"], "openAt": 5, "gameSetting": false, "desc": "掌營舍與軍需。" }
+  ]
+}

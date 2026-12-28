@@ -359,6 +359,20 @@ export class OfflineMissionService implements IMissionService {
         });
     }
 
+    /** 切磋輕重傷：寫進既有 generalStates.injuredUntil（與 generalState 效果同一欄位），同人取較晚的到期季。 */
+    public injureGeneral(cmd: { requestId: string; baseRevision?: number; generalId: string; seasons?: number }): Promise<MissionResult<{ injuredUntil: number }>> {
+        return this._guard(cmd, () => {
+            if (!cmd.generalId) return fail<{ injuredUntil: number }>('NO_EXECUTOR');
+            const season = this._host.season();
+            const seasons = Math.max(1, Math.floor(cmd.seasons ?? 1));
+            const states = (this._snap.generalStates ??= {});
+            const st = (states[cmd.generalId] ??= {});
+            st.injuredUntil = Math.max(st.injuredUntil ?? 0, season + seasons);
+            this._touch('injure');
+            return this._ok<{ injuredUntil: number }>({ injuredUntil: st.injuredUntil }, [], []);
+        });
+    }
+
     // ───────────────────────── 換季 ─────────────────────────
 
     /** 換季：到期結算 → 過期 → 延後連鎖 → 補板（呼叫時宿主的季已經是新季） */

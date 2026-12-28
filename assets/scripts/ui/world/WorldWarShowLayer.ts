@@ -57,6 +57,8 @@ const SMOKE_PATH = 'textures/smoke/mep_smoke_puff/texture';
 const SLASH_PATH = 'textures/trails/tex_trail_slash_curved/texture';
 const PUFFS = 14;
 const FOCUS_ZOOM = 2;
+/** 等素材超過這麼久還沒開演，點一下就能離開 */
+const START_GIVE_UP_SEC = 3;
 
 const memorySeen = new Map<string, string>();
 /** 演過的記在本機（不是存檔欄位）；取不到本機儲存就只記這次開遊戲 */
@@ -130,6 +132,8 @@ export class WorldWarShowLayer {
     private _scene: WarScene | null = null;
     private _cam = { x: 0, y: 0, zoom: 1 };
     private _clock = 0;
+    /** 還沒開演就一直等的秒數（素材沒到時給玩家脫身） */
+    private _waited = 0;
     private _finished = false;
     private _expanded = false;
     private _disposed = false;
@@ -149,7 +153,7 @@ export class WorldWarShowLayer {
 
     update(dt: number): void {
         if (this._disposed) return;
-        if (!this._plan) { this._tryStart(); return; }
+        if (!this._plan) { this._waited += dt; this._tryStart(); return; }
         this._clock += dt;
         const timeline = this._timeline!;
         if (!this._finished) {
@@ -169,7 +173,11 @@ export class WorldWarShowLayer {
 
     /** 點一下加速、再點全部跳過、看完再點關閉 */
     tap(): void {
-        if (!this._timeline) return;
+        // 素材讀不到時演出永遠開不了、按鈕又都收起來了：等夠久之後點一下就離開
+        if (!this._timeline) {
+            if (this._waited >= START_GIVE_UP_SEC) this._onClose();
+            return;
+        }
         const r = this._timeline.tap();
         if (r === 'skip') this._finish();
         else if (r === 'close') this._onClose();

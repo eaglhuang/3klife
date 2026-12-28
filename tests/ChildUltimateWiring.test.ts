@@ -4,7 +4,10 @@
  * 鎖住：訓練回合會依父方奧義與子嗣綠色因子擲覺醒，成功後名冊上的子嗣多出一筆繼承奧義（level 1、Source_Parent_UID）；
  * 沒有綠色因子對應、或只做休息時不覺醒；沒提供 childUltimate 選項時完全不擲骰；覺醒結果經 JSON 往返後保留。
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
 import { NurtureService } from '../assets/scripts/core/services/NurtureService';
 import { NURTURE_TOTAL_ROUNDS, type NurtureSession } from '../assets/scripts/core/systems/NurtureSystem';
 import { chooseFate, unveilGeneral, type UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
@@ -96,6 +99,22 @@ export function createChildUltimateWiringSuite(): TestSuite {
     suite.test('沒提供 childUltimate 選項時完全不擲骰，名冊不變', () => {
         const kid = runTraining([father(), greenChild()], { childUltimate: false });
         assert.isTrue(kid.inheritedUltimates === undefined);
+    });
+
+    return suite;
+}
+
+export function createChildUltimateBootLoadSuite(): TestSuite {
+    const suite = new TestSuite('ChildUltimateBootLoad（開遊戲就要載到奧義母表）');
+
+    suite.test('loadSkills（大廳開機必呼叫）之後，培育的家傳奧義覺醒讀得到母表，不必先開過結緣畫面', async () => {
+        const loader = Object.create(ServiceLoader.prototype) as any;
+        loader.resource = { loadJson: async (p: string) => JSON.parse(readFileSync(join(__dirname, '../assets/resources', `${p}.json`), 'utf8')) };
+        loader.action = { registerSkills: () => {} };
+        loader.ultimateDefinitions = [];
+        loader.ultimateNames = new Map();
+        await loader.loadSkills();
+        assert.isTrue(loader.ultimateDefinitions.length > 0);
     });
 
     return suite;

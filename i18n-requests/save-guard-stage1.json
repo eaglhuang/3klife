@@ -1,0 +1,6 @@
+{
+  "task": "save-guard-stage1",
+  "requests": [
+    { "key": "ui.save_guard.evict_body", "zhTW": "長時間沒開遊戲，瀏覽器可能會清掉進度。\n建議偶爾匯出一份存檔留著。", "screen": "大廳提醒彈窗", "maxWidth": 40, "note": "只在 saveGuard 開關且永久儲存未核准時出現一次" }
+  ]
+}

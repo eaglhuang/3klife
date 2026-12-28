@@ -30,6 +30,8 @@ export const DEFAULT_TROOP_STATS: Record<TroopType, TroopStats> = {
 export interface SpawnUnitOptions {
   /** 普通小兵：攻防為基礎的 40% */
   militia?: boolean;
+  /** 統軍加成（1231b）：走指揮的小兵（手動、代打、自動、保底券、敵方布陣）才乘統軍乘數；召喚物、友軍支援、QA 不乘 */
+  commanded?: boolean;
 }
 
 export interface BattleUnitSpawnerContext {
@@ -38,6 +40,8 @@ export interface BattleUnitSpawnerContext {
   consumeTileBuff(unit: TroopUnit): void;
   /** 本場開了統率士氣才回傳該方主將；不給或回 null＝不套 */
   getLeadGeneral?(faction: Faction): { lea: number; str: number; int: number } | null | undefined;
+  /** 統軍乘數（1231b）：開關關或取不到主將時為 1。不給＝1。 */
+  getTroopCommandMultiplier?(faction: Faction): number;
 }
 
 /** 負責建立並初始化 TroopUnit（兵種生成、懲罰/加成套用、Tile Buff 消耗）*/
@@ -62,6 +66,13 @@ export class BattleUnitSpawner {
     const lead = this.context.getLeadGeneral?.(faction);
     if (lead) {
       stats = { ...stats, hp: scaleByLead(stats.hp, lead.lea), attack: scaleByLead(stats.attack, lead.lea), defense: scaleByLead(stats.defense, lead.lea) };
+    }
+    // 統軍加成（1231b）：唯一接點，乘在小兵攻防上；乘數為 1 時完全不動數值（逐位元相同）
+    if (options.commanded) {
+      const multiplier = this.context.getTroopCommandMultiplier?.(faction) ?? 1;
+      if (multiplier !== 1) {
+        stats = { ...stats, attack: Math.floor(stats.attack * multiplier), defense: Math.floor(stats.defense * multiplier) };
+      }
     }
     const unit  = new TroopUnit(`${faction}-${type}-${++this.serial}`, type, faction, stats, unitName);
     unit.moveTo(lane, depth);

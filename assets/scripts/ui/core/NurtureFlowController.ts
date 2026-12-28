@@ -81,6 +81,7 @@ import { getTacticTpCost } from '../../core/systems/SortieDeploy';
 import { learnTpCost } from '../../core/systems/FactorTacticLinkage';
 import { hasMatchingGreenFactor, tacticLearnThreshold, type TacticLearnBlock, type TacticLearnCheck } from '../../core/systems/TacticLearning';
 import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
+import { aptitudeMatchesPrepTroops } from '../../core/systems/TournamentPrepHints';
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
@@ -208,6 +209,8 @@ export interface NurtureFlowDeps {
     persist?: () => Promise<unknown>;
     /** 培育回合的壽命消耗（1 月）；正式環境接 GameSession.spendLifespan */
     spendLifespan?: (generalId: string, command: 'nurture') => { events: readonly { type: string }[] } | null;
+    /** 空頁說明的情境版（如第一年）；回 null 用一般那句 */
+    emptyHint?: () => string | null;
     /** 開獎與大器晚成文案（ui.breed.*）；正式環境接 i18n.t，未提供時用 zh-TW 預設文案 */
     text?: BreedTextLookup;
     /** 精力歸 0 時的劇本提示（PROG-2-0732）；正式環境接 SHOW_TOAST，未提供時不顯示 */
@@ -240,6 +243,7 @@ export interface NurtureFlowDeps {
 /** 入學至少帶的教官數（使用者裁定 2026-10-26；上限為自有 5＋好友借用 1） */
 export const MIN_ENROLL_MENTORS = 1;
 const NO_MENTOR_HINT = '至少需帶 1 位教官才能入學，請先在下方編成教官';
+const NO_LEGENDARY_CARD_HINT = '目前沒有可選的英靈卡（取得教官卡後才能傳道）';
 
 /** 學戰法失敗的提示 */
 const TACTIC_LEARN_BLOCK_TEXT: Record<TacticLearnBlock, string> = {
@@ -285,6 +289,8 @@ export class NurtureFlowController {
     private _deckCandidates: MentorCard[] = [];
     /** 戰法列目前指到的戰法（本場靈感戰法清單的索引） */
     private _tacticIndex = 0;
+    /** 名將挑戰賽「去培育」進來時的本屆推薦兵種；空陣列＝原本順序、不標記（PROG-2-10096） */
+    private _prepCodes: readonly string[] = [];
 
     constructor(private readonly _deps: NurtureFlowDeps) {}
 
@@ -316,7 +322,18 @@ export class NurtureFlowController {
             const reported = roster.find((g) => g.id === this._report!.childId);
             if (reported && !list.some((g) => g.id === reported.id)) list.push(reported);
         }
-        return list;
+        if (this._prepCodes.length === 0) return list;
+        // 本屆推薦的排前面，其餘保持原順序
+        return [...list.filter((g) => this._isPrepMatch(g)), ...list.filter((g) => !this._isPrepMatch(g))];
+    }
+
+    /** 名將挑戰賽「去培育」進來時設定本屆推薦兵種；傳 null 或空陣列即恢復原順序、不標記 */
+    setPrepRecommend(troopCodes: readonly string[] | null): void {
+        this._prepCodes = troopCodes ?? [];
+    }
+
+    private _isPrepMatch(child: UnveilingGeneral): boolean {
+        return aptitudeMatchesPrepTroops(child.troopAptitude, this._prepCodes);
     }
 
     select(childId: string): void {
@@ -451,6 +468,8 @@ export class NurtureFlowController {
     /** 英靈卡選擇列：循環 無 → 第 1 張 → … → 無（暫定：卡片清單先用教官卡來源） */
     async cycleLegendaryCard(): Promise<void> {
         this._legendaryCards = await this._deps.loadMentorCards();
+        // 沒有卡可選時按了畫面不會變，至少講原因
+        if (this._legendaryCards.length === 0) this._notice = NO_LEGENDARY_CARD_HINT;
         const index = this._legendaryCards.findIndex((c) => c.uid === this._legendaryCardUid);
         this._legendaryCardUid = index + 1 < this._legendaryCards.length ? this._legendaryCards[index + 1].uid : null;
     }
@@ -682,11 +701,12 @@ export class NurtureFlowController {
         const child = this._resolveSelected();
         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
 
+        const prepMark = child && this._isPrepMatch(child) ? `　${this._tr('tournament.prep.mark', '本屆推薦')}` : '';
         const texts: Record<string, string> = {
             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
-            flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
+            flowPager: (list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0') + prepMark,
             flowNotice: this._notice,
-            flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
+            flowEmptyHint: this._deps.emptyHint?.() ?? this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
         };
         const actives: Record<string, boolean> = {
             fatePanel: false,
@@ -780,7 +800,7 @@ export class NurtureFlowController {
             const lookup = this._deps.text ?? fallbackBreedText;
             Object.assign(texts, buildDeckTexts(this.deck, this._deckCandidates, lookup, this._ancestorUids()));
             if (guestOnly) texts.deckHint = `家中沒有教官，由客卿名儒（水鏡先生）任教${showGuide ? '；也可以點「去教官池抽教官」' : ''}`;
-            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
+            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 60 歲起退役轉教官';
             for (let i = 0; i < MENTOR_DECK_SIZE; i++) enabled[`btnDeckSlot${i}`] = this._deckCandidates.length > 0;
             Object.assign(texts, buildSlotTexts(child, null, lookup));
             return { mode: 'start', childId: child.id, texts, actives, enabled };
@@ -971,7 +991,7 @@ function buildDeckTexts(deck: MentorDeck, candidates: readonly MentorCard[], t: 
     }
     texts.deckHint = candidates.length > 0
         ? `教官編成 ${filled} / ${MENTOR_DECK_SIZE}：點格子輪換（可用教官 ${candidates.length} 位）`
-        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 65 歲退役轉教官';
+        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 60 歲起退役轉教官';
     return texts;
 }
 

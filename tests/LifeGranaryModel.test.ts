@@ -23,7 +23,8 @@ function world(stock: Record<string, number>, food: number, cap: number, grantFa
             return { ok: res.ok };
         },
     };
-    return { api, state, stock, store: () => ({ food: state.food, cap, season: 1 }) };
+    const host = { left: 120, granaryGrainLeft: () => host.left, addGranaryGrain: (d: number) => { host.left -= d; } };
+    return { api, state, stock, host, store: () => ({ food: state.food, cap, season: 1, seasonLeft: host.left }) };
 }
 
 const FISH = 'ITEM_GOOD_FISHING';
@@ -31,7 +32,7 @@ const FISH = 'ITEM_GOOD_FISHING';
 export function createLifeGranaryModelSuite(): TestSuite {
     const suite = new TestSuite('LifeGranaryModel (PROG-2-11945)');
 
-    suite.test('開關預設關', () => { assert.isFalse(LIFE_GRANARY_ENABLED); });
+    suite.test('開關預設開', () => { assert.isTrue(LIFE_GRANARY_ENABLED); });
 
     suite.test('最多可換受持有量與剩餘空間限制', () => {
         assert.equals(5, granaryMaxCount(5, 10, 0, 1000));
@@ -44,24 +45,26 @@ export function createLifeGranaryModelSuite(): TestSuite {
         const rows = await loadGranaryRows(w.api, w.store());
         assert.equals(FISH, rows.map((r) => r.itemId).join());
         assert.equals(foodGrainRateFor('good_fishing', 1), rows[0].rate);
+        assert.isTrue(rows[0].listSilver > 0, '上架單價要顯示');
     });
 
     suite.test('兌換：扣成品、經 grain.grant 入府庫；放不下整筆不做', async () => {
         const w = world({ [FISH]: 3 }, 0, 25);
-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
+        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
         assert.isTrue(out.ok);
         assert.equals(20, w.state.food);
         assert.equals(1, w.stock[FISH]);
-        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1);
+        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1, w.host);
         assert.isFalse(full.ok);
         assert.equals(1, w.stock[FISH]);
     });
 
     suite.test('入糧失敗：成品退回', async () => {
         const w = world({ [FISH]: 3 }, 0, 1000, true);
-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
+        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
         assert.isFalse(out.ok);
         assert.equals(3, w.stock[FISH]);
+        assert.equals(120, w.host.left);
     });
 
     return suite;

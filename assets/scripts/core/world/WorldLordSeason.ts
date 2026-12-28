@@ -5,6 +5,8 @@
  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
  * Unity 對照：一個無狀態的 SeasonSystem。
  */
+import { allianceWarView, turnAgainstHegemon, antiHegemonPlan, applyAntiHegemon, ERA_RESCUE_TUNING } from '../systems/EraRescue';
+import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
 import rulesJson from '../../../resources/data/lord-brain.v1.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
 import rostersJson from '../../../resources/data/rival-rosters.json';
@@ -27,7 +29,7 @@ const ROSTERS = rostersJson.nations as unknown as Record<string, { generals: rea
 /** 舊存檔第一次補守軍：總兵的十分之六平均分到各城（平衡數值，待企劃或使用者定） */
 const BACKFILL_GARRISON_TENTHS = 6;
 
-const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
+export const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
 
 /** 沒有 worldCities 的存檔：照開局表發城，守軍從各家總兵分出（總兵不變） */
 export function backfillWorldCities(seat: string, nations: readonly NationState[]): Record<string, WorldCity> {
@@ -95,24 +97,38 @@ function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: 
 }
 
 export interface WorldLordSeasonResult {
+    /** 本季新組成反霸聯盟時，被針對的那一家 */
+    readonly antiHegemonId?: string;
     readonly world: RivalWorld;
     readonly saved: WorldSaveFields;
     readonly events: readonly LordWorldEvent[];
 }
 
 /** 玩家打下一塊領地時改哪一座城：和玩家的城相鄰者優先，其次照城 id；那家沒有城回 undefined */
-export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string): string | undefined {
+export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string, prefer: readonly string[] = []): string | undefined {
     const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
     const theirs = Object.keys(cities).filter((id) => cities[id].ownerId === nationId).sort();
+    const wanted = prefer.find((id) => cities[id]?.ownerId === nationId);
+    if (wanted !== undefined) return wanted;
     return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
+}
+
+/** 城的級別與玩家打過去走的路（親自指揮出征的地形用） */
+export function sortieGroundOf(cities: Readonly<Record<string, WorldCity>>, cityId: string): { tier?: string; road?: string } {
+    const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
+    const near = geo.roads.filter((r) => r.from === cityId || r.to === cityId);
+    const road = near.find((r) => mine(r.from === cityId ? r.to : r.from)) ?? near[0];
+    return { tier: geo.cities.find((c) => c.id === cityId)?.tier, road: road?.kind };
 }
 
 /** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */
 export function captureForPlayer(
     world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, nationId: string, officerIds: readonly string[] = [],
+    /** 先打這些城（被拿走的城要奪回） */
+    prefer: readonly string[] = [],
 ): { saved: WorldSaveFields; cityId?: string } {
     const before = stateOf(world.nations, saved, seat, season);
-    const cityId = captureTargetCity(before.worldCities, nationId);
+    const cityId = captureTargetCity(before.worldCities, nationId, prefer);
     if (cityId === undefined) return { saved };
     const { state } = resolvePlayerAttack(before, cityId, true, 0, RULES);
     const war: WorldWar = {
@@ -133,6 +149,28 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
     for (const c of cities) beaten.delete(c.ownerId);
     if (!world.nations.some((n) => !n.fallen && beaten.has(n.id))) return world;
     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
+}
+
+/**
+ * 和玩家結盟的諸侯停止攻打玩家；沒有要改的就原樣回傳。
+ * 主攻是盟友：整場以和議收場，出征武將歸隊。助攻是盟友：只有那一家撤兵，其他國照打。
+ */
+export function endWarsWithAllies(saved: WorldSaveFields, nations: readonly NationState[], season: number): WorldSaveFields {
+    const allies = new Set<string>(nations.filter((n) => n.allied === true && !n.fallen).map((n) => n.id));
+    const onPlayer = (w: WorldWar): boolean => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID;
+    const stops = (w: WorldWar): boolean => onPlayer(w) && allies.has(w.attackerId);
+    const helps = (a: WorldWar['allies'][number]): boolean => a.side === 'attacker' && allies.has(a.lordId);
+    const wars = saved.worldWars ?? [];
+    if (!wars.some((w) => stops(w) || (onPlayer(w) && w.allies.some(helps)))) return saved;
+    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
+    for (const w of wars) if (stops(w)) for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
+    return {
+        ...saved, worldOfficers,
+        worldWars: wars.map((w): WorldWar => {
+            if (stops(w)) return { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: 'peace' };
+            return onPlayer(w) ? { ...w, allies: w.allies.filter((a) => !helps(a)) } : w;
+        }),
+    };
 }
 
 /** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
@@ -163,12 +201,43 @@ function withLords(world: RivalWorld, state: WorldState): RivalWorld {
     return { ...world, nations };
 }
 
-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
-    const before = stateOf(world.nations, saved, seat, season);
+export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = '',
+    /** 這一季不會向玩家宣戰的諸侯（上了假消息當）；真的壓下一道宣戰才記進 held */
+    holdBack?: { lords: ReadonlySet<string>; held: Set<string> },
+    /** 諸侯坐大（?rivalGrowth=1）；不給＝照舊 */
+    surge?: (state: WorldState) => RivalSurge,
+    /** 放著不應戰會丟城（?rivalGrowth=1）；不給＝滿期收兵 */
+    playerLoses?: (war: WorldWar, state: WorldState) => boolean,
+    /** 群雄反霸（?rivalGrowth=1）：一家占城過門檻時，其他諸侯結盟 */
+    antiHegemon = false): WorldLordSeasonResult {
+    const raw = stateOf(world.nations, saved, seat, season);
+    const boost = surge?.(raw);
+    let before = boost?.state ?? raw;
     const seed = worldSeed(saveKey, season);
-    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+    const league = antiHegemon && ERA_RESCUE_TUNING.allianceAttacks
+        ? antiHegemonPlan(before.worldCities, Object.values(before.lords), [], () => 0) : undefined;
+    const members = new Set(league?.members ?? []);
+    if (league) before = turnAgainstHegemon(before, league);
+    const leagueRules: LordRules = { ...RULES, war: { ...RULES.war, minTroopRatio: RULES.war.minTroopRatio * (ERA_RESCUE_TUNING.allianceTroopRatio ?? 1) } };
+    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : members.has(id) ? leagueRules : RULES);
+    const sheets = planLordSeason(before, (now, id) => {
+        const rules = rulesFor(id);
+        const seen = league && members.has(id) ? allianceWarView(now, league, id) : now;
+        const sheet = decideLordOrders(buildLordSituation(seen, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : members.has(id) ? ERA_RESCUE_TUNING.allianceWarsPerSeason ?? 1 : 1);
+        if (!holdBack?.lords.has(id)) return sheet;
+        const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
+        if (orders.length === sheet.orders.length) return sheet;
+        holdBack.held.add(id);
+        return { ...sheet, orders };
+    }, MAP, RULES, seed, rulesFor);
+    const ran = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
+    const { events } = ran;
+    // 流亡武將投靠要走招攬流程，這裡不提人選
+    const plan = antiHegemon ? antiHegemonPlan(ran.state.worldCities, Object.values(ran.state.lords), [], () => 0) : undefined;
+    const joined = plan ? applyAntiHegemon(ran.state, plan) : undefined;
+    const state = joined?.state ?? ran.state;
     return {
+        ...(plan && joined?.formed ? { antiHegemonId: plan.hegemonId } : {}),
         world: withLords(world, state),
         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
         saved: normalizeWorldSaveFields({

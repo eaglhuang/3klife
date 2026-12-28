@@ -20,15 +20,16 @@ const run = (mode?: 'write' | 'hide') => new LordInteractionController({}, () =>
 const choose = (mode?: 'write' | 'hide') => { const c = run(mode); c.enqueue([event]); return c.choose('fight')!; };
 
 export function createLordFixSuite(): TestSuite {
-    const suite = new TestSuite('LordFix（諸侯來訪寫回修正候選）');
+    const suite = new TestSuite('LordFix（諸侯來訪寫回）');
 
-    suite.test('預設關：行為與現行相同', () => {
-        assert.isTrue(lordFixMode(false, '?lordFix=write') === undefined && lordFixMode(true, '') === undefined);
+    suite.test('正式版一律 write；只有預覽版能用 hide 對照', () => {
+        assert.equals('write', lordFixMode(false, ''));
+        assert.equals('write', lordFixMode(false, '?lordFix=hide'));
+        assert.equals('write', lordFixMode(true, ''));
         assert.equals('hide', lordFixMode(true, '?lordFix=hide'));
-        assert.equals('-1,-9,-3', choose().nationDelta.map((e) => e.delta).join());
     });
 
-    suite.test('預設與 hide：玩家兵力、名望、民心不寫入；write 才寫', () => {
+    suite.test('hide：玩家兵力、名望、民心不寫入；write 才寫', () => {
         const total = (mode?: 'write' | 'hide'): string => {
             const got: string[] = [];
             const session = {
@@ -58,6 +59,14 @@ export function createLordFixSuite(): TestSuite {
         const hide = choose('hide');
         assert.equals('{}', JSON.stringify(hide.playerDelta));
         assert.equals('與孫權關係 −9,換季時已生效：與孫權關係 −1', hide.lines.map((l) => l.text).join());
+    });
+    suite.test('清單預覽和按下後的飄字是同一組', () => {
+        for (const mode of [undefined, 'write', 'hide'] as const) {
+            const c = run(mode);
+            c.enqueue([event]);
+            const preview = c.linesFor(event, c.options[0]).map((l) => l.text).join();
+            assert.equals(preview, c.choose('fight')!.lines.map((l) => l.text).join());
+        }
     });
     return suite;
 }

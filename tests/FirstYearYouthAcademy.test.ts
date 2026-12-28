@@ -4,7 +4,7 @@
  * 走真的大廳方法（掛學府 → 培育入口 → 守衛）＋真的學府控制器、GameSession、LocalApi；
  * 第一年不開放、第二年春天開放（走真換季）。只替換畫面宿主（測試環境沒有節點樹）與 JSON 讀檔。開關關、或舊流程存檔時照舊只收子嗣。
  */
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
@@ -116,6 +116,25 @@ async function toSecondSpring(session: any): Promise<void> {
     assert.equals('2-1', `${session.gameTime.currentYear}-${session.gameTime.currentSeason}`);
 }
 
+/** 大廳小人圖照倉庫裡實際有的檔案判定（測試假引擎查不到資源） */
+async function withHallArt(body: () => Promise<void>): Promise<void> {
+    const res = require('cc').resources;
+    const real = res.getInfoWithPath;
+    res.getInfoWithPath = (path: string) => (existsSync(join(__dirname, '..', 'assets/resources', `${path.replace(/\/texture$/, '')}.png`)) ? {} : null);
+    try { await body(); } finally {
+        res.getInfoWithPath = real;
+        FriendshipService.getInstance().loadSnapshot();
+    }
+}
+
+const visitCard = (scene: any): any => scene._guideQueue.getAll().find((x: any) => x.id === 'first-year-youth-visit');
+
+function setAge(session: any, id: string, age: number): void {
+    const roster = session.roster;
+    roster.find((g: any) => g.id === id).age = age;
+    session._roster.replaceAll(roster);
+}
+
 export function createFirstYearYouthAcademySuite(): TestSuite {
     const suite = new TestSuite('FirstYearYouthAcademy');
 
@@ -138,7 +157,8 @@ export function createFirstYearYouthAcademySuite(): TestSuite {
     }));
 
     suite.test('第二年春天：手上有入學令，交情最深的少年主動來找、排在名單第一', () => run(true, async (r) => {
-        FriendshipService.getInstance().add('lu-su', 30, 'test');
+        // 用 loadSnapshot 給定值：add() 受每季上限（20），蓋不過趙雲第一年兩場劇情戰累積的交情
+        FriendshipService.getInstance().loadSnapshot({ 'lu-su': 60 });
         try {
             await toSecondSpring(r.session);
             assert.equals(3, r.session.itemCount(ADMISSION_TOKEN_ID), '走真換季的入學令（每季 1、上限 3）');
@@ -152,6 +172,67 @@ export function createFirstYearYouthAcademySuite(): TestSuite {
             FriendshipService.getInstance().loadSnapshot();
         }
     }));
+
+    suite.test('主動來訪：「！」掛在來訪者本人頭上；他上不了場時卡仍點得到', () => run(true, (r) => withHallArt(async () => {
+        r.scene.isValid = true;
+        FriendshipService.getInstance().loadSnapshot({ 'cai-yan': 60 });
+        await toSecondSpring(r.session);
+        for (let i = 0; i < 5; i++) {
+            r.scene._hallWalkerState = null;
+            r.scene._guideQueue.setAnchorGeneralId('zhao-yun');
+            const cast = r.scene._buildHallCast(null);
+            assert.isTrue(cast.generals.some((g: any) => g.id === 'cai-yan'), cast.generals.map((g: any) => g.id).join());
+            assert.equals('cai-yan', [...cast.markStyleById.keys()].join());
+        }
+        assert.isTrue(r.scene._onHallActorTap('cai-yan').text.includes('主動來找你'));
+
+        // 魯肅沒有大廳小人圖：不能上場，卡由在場的人轉告
+        FriendshipService.getInstance().loadSnapshot({ 'lu-su': 60 });
+        r.scene._offerFirstYearYouthVisit();
+        r.scene._hallWalkerState = null;
+        const cast = r.scene._buildHallCast(null);
+        assert.isFalse(cast.generals.some((g: any) => g.id === 'lu-su'));
+        const [relay] = [...cast.markStyleById.keys()] as string[];
+        assert.isTrue(!!relay, '要有人掛標記');
+        assert.isTrue(!!r.scene._onHallActorTap(relay).volunteer);
+    })));
+
+    suite.test('主動來訪：沒按掉的卡過季就撤，別的導引項目不動', () => run(true, async (r) => {
+        await toSecondSpring(r.session);
+        assert.isTrue(!!visitCard(r.scene));
+        r.scene._guideQueue.enqueue({ id: 'other-guide', priority: 'matchmaker', markStyle: 'promotion', guideSpeech: 'x', acceptLabel: 'a', declineLabel: 'b', actionId: 'other' });
+        await r.session.advanceSeason();
+        await settle();
+        assert.equals(2, r.session.gameTime.currentSeason);
+        assert.isFalse(!!visitCard(r.scene), '夏天不該還掛著春天的卡');
+        assert.equals('other-guide', r.scene._guideQueue.getAll().map((x: any) => x.id).join());
+    }));
+
+    suite.test('主動來訪：季中從別的入口入學，卡就撤掉', () => run(true, async (r) => {
+        r.scene.isValid = true;
+        await toSecondSpring(r.session);
+        await r.open();
+        assert.isTrue(await r.scene._academyFlow.enroll(), r.toasts.join('|'));
+        assert.equals(null, r.scene._liveYouthVisitorId());
+        assert.isFalse(!!visitCard(r.scene));
+    }));
+
+    suite.test('主動來訪：15 歲少年掛標記點得到導引卡；卡收掉後照舊只講孩童短句', () => run(true, (r) => withHallArt(async () => {
+        r.scene.isValid = true;
+        FriendshipService.getInstance().loadSnapshot({ 'cai-yan': 60 });
+        await toSecondSpring(r.session);
+        setAge(r.session, 'cai-yan', 15);
+        setAge(r.session, 'zhao-yun', 15);
+        r.scene._buildHallCast(null);
+        const other = r.scene._onHallActorTap('zhao-yun');
+        assert.isFalse(!!other.volunteer, '沒掛標記的 15 歲少年不接卡');
+        const tapped = r.scene._onHallActorTap('cai-yan');
+        assert.isTrue(tapped.text.includes('主動來找你'), tapped.text);
+        tapped.volunteer.onDecline();
+        const after = r.scene._onHallActorTap('cai-yan');
+        assert.isFalse(!!after.volunteer);
+        assert.isFalse(after.text.includes('主動來找你'), after.text);
+    })));
 
     suite.test('改造存檔：大廳培育 → 入學頁，六位少年都選得到，入學扣一張入學令', () => run(true, async (r) => {
         await toSecondSpring(r.session);

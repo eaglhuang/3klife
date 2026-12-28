@@ -50,6 +50,17 @@ export function createBattleNoticeWiringSuite(): TestSuite {
         assert.isTrue(!logs.includes('奧義蓄力中，SP 不足'));
     });
 
+    suite.test('SHOW_TOAST（大廳那條）：戰場上也要看得到，離場後不再接收', () => {
+        const { bridge, toasts } = wiredBridge();
+        services().event.emit('SHOW_TOAST', { message: '接著打上一場', duration: 3 });
+        services().event.emit('SHOW_TOAST', { message: '' });
+        bridge.unsubscribeEvents();
+        services().event.emit('SHOW_TOAST', { message: '離場後' });
+        assert.equals(1, toasts.length);
+        assert.equals('接著打上一場', toasts[0].text);
+        assert.equals(3, toasts[0].duration);
+    });
+
     suite.test('解除訂閱後不再接收；空字串不顯示', () => {
         const { bridge, toasts } = wiredBridge();
         services().event.emit(EVENT_NAMES.ShowToast, { text: '' });

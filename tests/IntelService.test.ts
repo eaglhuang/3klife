@@ -62,8 +62,8 @@ export function createIntelServiceSuite(): TestSuite {
         let threw = false;
         try {
             normalizeIntelPurchase({ currency: 'silver', tiers: [
-                { id: 'a', cost: 200, accuracy: 0.5, detail: 'direction', nameKey: 'intel.tier.rumor' },
-                { id: 'b', cost: 100, accuracy: 0.9, detail: 'kinds', nameKey: 'intel.tier.scout' },
+                { id: 'a', cost: 200, accuracy: 0.5, presenceAccuracy: 1, detail: 'direction', nameKey: 'intel.tier.rumor' },
+                { id: 'b', cost: 100, accuracy: 0.9, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.scout' },
             ] });
         } catch {
             threw = true;
@@ -123,23 +123,22 @@ export function createIntelServiceSuite(): TestSuite {
     });
 
     suite.test('說不準時細節全部不給', () => {
-        const rumor: IntelTier = { id: 'x', cost: 1, accuracy: 0, detail: 'direction', nameKey: 'k' };
-        const events = [fakeEvent('wei', 'war', 'player')];
-        const r = buildIntelReport(events, 'wei', 9, rumor);
+        const never: IntelTier = { id: 'x', cost: 1, accuracy: 1, presenceAccuracy: 0, detail: 'targets', nameKey: 'k' };
+        const r = buildIntelReport([fakeEvent('wei', 'war', 'player')], 'wei', 9, never);
         assert.isFalse(r.reliable);
         assert.equals('unknown', r.direction);
         assert.isTrue(r.kinds === undefined && r.actions === undefined, '不給細節');
     });
 
     suite.test('方向：對玩家敵意＞友好＞中立；沒動作為 quiet', () => {
-        const exact: IntelTier = { id: 'e', cost: 1, accuracy: 1, detail: 'direction', nameKey: 'k' };
+        const exact: IntelTier = { id: 'e', cost: 1, accuracy: 1, presenceAccuracy: 1, detail: 'direction', nameKey: 'k' };
         assert.equals('hostile', buildIntelReport([fakeEvent('wei', 'gift', 'player'), fakeEvent('wei', 'war', 'player')], 'wei', 1, exact).direction);
         assert.equals('friendly', buildIntelReport([fakeEvent('wei', 'gift', 'player')], 'wei', 1, exact).direction);
         assert.equals('neutral', buildIntelReport([fakeEvent('wei', 'trade', 'wu')], 'wei', 1, exact).direction);
         assert.equals('quiet', buildIntelReport([fakeEvent('shu', 'war', 'player')], 'wei', 1, exact).direction);
     });
 
-    suite.test('檔位層級：rumor 只給方向；scout 給對玩家的種類；spy 給全部對外行動與對象', () => {
+    suite.test('檔位層級：rumor 只答有動靜；scout 只給方向；spy 給全部對外行動與對象', () => {
         const events = [fakeEvent('wei', 'war', 'player'), fakeEvent('wei', 'trade', 'wu')];
         const rumor = buildIntelReport(events, 'wei', 1, { ...tierOf('rumor'), accuracy: 1 });
         assert.isTrue(rumor.kinds === undefined && rumor.actions === undefined, 'rumor 無細節');

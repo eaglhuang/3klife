@@ -14,6 +14,7 @@ import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_NAMES } from '../../core/config/Constants';
+import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
 import type { GeneralQuickViewData } from './GeneralQuickViewTexts';
 import { generalQuickViewTexts } from './GeneralQuickViewTexts';
 import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
@@ -31,6 +32,7 @@ export class GeneralQuickViewComposite extends CompositePanel {
     private _templateBinder: UITemplateBinder | null = null;
     private _data: GeneralQuickViewData | null = null;
     private _mounting = false;
+    private _loadFailed = false;
     private _portraitSeq = 0;
     private readonly _unsubs: Array<() => void> = [];
 
@@ -38,12 +40,28 @@ export class GeneralQuickViewComposite extends CompositePanel {
         if (this._mounting) return;
         this._mounting = true;
         this._unsubs.push(services().event.on(EVENT_NAMES.ShowGeneralQuickView, (data) => this.show(data as GeneralQuickViewData)));
-        await this.mount(SCREEN_ID);
+        await this._mountView();
+    }
+
+    private async _mountView(): Promise<void> {
+        this._loadFailed = false;
+        try {
+            await this.mount(SCREEN_ID);
+        } catch (error) {
+            this._loadFailed = true;
+            UCUFLogger.warn(LogCategory.UI, '[GeneralQuickViewComposite] 快覽小窗載入失敗', error);
+        }
     }
 
     /** 填入資料並顯示；畫面還沒建好時先記著，建好後補上 */
     public show(data: GeneralQuickViewData): void {
         this._data = data;
+        // 上次沒載起來：講一聲並重載，載好會自己顯示
+        if (this._loadFailed) {
+            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.tr('battle.quickview.load_failed', '武將資料載入失敗，重新載入中') });
+            void this._mountView();
+            return;
+        }
         this._apply();
         void this._loadPortrait(data.generalId);
     }

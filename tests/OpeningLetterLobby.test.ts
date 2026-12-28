@@ -82,6 +82,8 @@ export function createOpeningLetterLobbySuite(): TestSuite {
         await panels.closeOpeningLetter();
         assert.isFalse(host.node.active);
         assert.isTrue(session.openingLetter.seen);
+        // 關閉時不等存檔寫完；讓背景存檔跑完再用另一個服務讀
+        await new Promise((resolve) => setTimeout(resolve, 0));
 
         const restored = await makeSession(adapter);
         assert.isTrue(await restored.load());

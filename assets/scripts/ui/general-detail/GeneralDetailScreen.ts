@@ -39,6 +39,7 @@ import { SKIN, type SkinImage } from './GeneralDetailSkin';
 import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
 import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
 import { TallySlotPanel } from './TallySlotPanel';
+import { meritBadgeTexts, MeritBadgeTag } from './MeritBadgeTag';
 import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
 import { uiPx } from '../kit/UiKitNodes';
 import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
@@ -211,6 +212,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 英靈卡選卡面板（插入或替換）；開著時血統頁改畫選卡 */
     private _spiritPick: { generalId: string; mode: 'insert' | 'replace'; rows: SpiritPickerRow[]; page: number; selected: string | null } | null = null;
     private _popup: Popup | null = null;
+    private readonly _meritBadge = new MeritBadgeTag();
     /** 各清單看到第幾頁 */
     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
     private _busy = false;
@@ -510,6 +512,24 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         }
         this._renderPopup(L, ctx, t);
         if (!this._popup && tall) this._renderBubble(L, ctx, t);
+        this._renderMeritBadge(L, ctx, hero, tall, inner);
+    }
+
+    /** 名字旁的戰功小牌（?meritBadge=1）；升星、星階頁和開小視窗時不放 */
+    private _renderMeritBadge(L: GeneralDetailLayout, ctx: GeneralDetailContext, hero: boolean, tall: boolean, inner: boolean): void {
+        const texts = inner || this._popup ? null : meritBadgeTexts(ctx.general, (key) => ctx.lookup?.(key) ?? key);
+        if (!texts) { this._meritBadge.hide(); return; }
+        let r: PickerRect;
+        if (hero) {
+            const u = HERO_UNIT;
+            r = { x: (L.w - 780) / 2 + 120 * u, y: 470 * u + L.h - 892 * u, w: 150 * u, h: 44 * u };
+        } else if (tall) {
+            const banner = tallRects(L).banner;
+            r = { x: banner.x + banner.w + 8, y: banner.y + 156, w: 210, h: 80 };
+        } else {
+            r = { x: L.title.x + 220, y: L.title.y, w: 300, h: 80 };
+        }
+        this._meritBadge.show(this._root, texts, { x: r.x + r.w / 2 - L.w / 2, y: L.h / 2 - r.y - r.h / 2, w: r.w, h: r.h });
     }
 
     /** 直屏技能、生活技能、關係：立繪占滿，東西貼左右兩邊和下方 */

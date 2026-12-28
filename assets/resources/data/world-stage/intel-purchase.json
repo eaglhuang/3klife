@@ -1,7 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "$note": "情報購買檔位（PROG-2-11359）。cost＝銀兩；accuracy＝準確度（0～1）；presenceAccuracy＝有沒有動靜的可信度（有給就走分欄判定）；detail＝能看到的內容：presence 只答有沒有動靜、direction 看敵友方向、targets 看對象與時機。說不準＝固定結果（同季同國同檔每次相同），但仍要付錢。tiers＝v66 新價（25／60／120 兩，同一季可跳級補差額），只在 intelOn 開著時生效；baselineTiers＝pkg/1230-a 基準（50／150／400），intelOn 關著時用。",
   "currency": "silver",
+  "rumor": {
+    "$note": "假消息（暫定值，之後整體重算）。cost＝銀兩；believeChance＝對方信的機率；believed／exposedEnemyFactor＝下一場出征敵方戰力倍率（信了鬆懈、識破戒備）。",
+    "cost": 200, "believeChance": 0.5, "believedEnemyFactor": 0.8, "exposedEnemyFactor": 1.15
+  },
   "tiers": [
     { "id": "rumor", "cost": 25, "accuracy": 0, "presenceAccuracy": 0.95, "detail": "presence", "nameKey": "intel.tier.rumor" },
     { "id": "scout", "cost": 60, "accuracy": 0.9, "presenceAccuracy": 0.95, "detail": "direction", "nameKey": "intel.tier.scout" },

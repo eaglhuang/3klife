@@ -1,0 +1,159 @@
+{
+  "task": "dc-45-year-wrap",
+  "requests": [
+    {
+      "key": "ui.yearbook.title",
+      "zhTW": "第 {0} 年歲末冊（{1}／{2}）",
+      "screen": "lobby",
+      "maxWidth": 19,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.battle",
+      "zhTW": "這一年的戰事",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.school",
+      "zhTW": "學府裡的孩子",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.family",
+      "zhTW": "府裡的人",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.calm",
+      "zhTW": "這一年風平浪靜，沒什麼好記的。",
+      "screen": "lobby",
+      "maxWidth": 15,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.purse",
+      "zhTW": "歲末盤點",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.income",
+      "zhTW": "本季入庫：黃金 +{0}、糧草 +{1}、兵力 +{2}",
+      "screen": "lobby",
+      "maxWidth": 28,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.mission",
+      "zhTW": "大廳任務：辦成 {0} 件、沒辦成 {1} 件",
+      "screen": "lobby",
+      "maxWidth": 23,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.lookback",
+      "zhTW": "回頭看",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.lookback.done",
+      "zhTW": "去年立的志向「{0}」，今年做到了。",
+      "screen": "lobby",
+      "maxWidth": 18,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.lookback.missed",
+      "zhTW": "去年立的志向「{0}」，今年還沒做到。",
+      "screen": "lobby",
+      "maxWidth": 19,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.next",
+      "zhTW": "明年想做什麼？",
+      "screen": "lobby",
+      "maxWidth": 7,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.resolve.war",
+      "zhTW": "打出名聲",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.resolve.school",
+      "zhTW": "栽培後進",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.resolve.home",
+      "zhTW": "添丁旺家",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.reply.war",
+      "zhTW": "記下了：明年打贏一場才算數。",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.reply.school",
+      "zhTW": "記下了：明年要有人從學府結業。",
+      "screen": "lobby",
+      "maxWidth": 15,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.reply.home",
+      "zhTW": "記下了：明年盼府裡添丁。",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.prev_page",
+      "zhTW": "上一頁",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.next_page",
+      "zhTW": "翻下一頁",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.close",
+      "zhTW": "闔上冊子",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    },
+    {
+      "key": "ui.yearbook.toast",
+      "zhTW": "新年志向：{0}",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換年年度結算冊；大括號是年份、頁次、數量或志向名稱"
+    }
+  ]
+}

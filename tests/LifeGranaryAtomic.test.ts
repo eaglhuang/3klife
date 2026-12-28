@@ -44,7 +44,7 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
             if (name === 'item.consume') await session.save();
             return res;
         } };
-        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1 }, { itemId: FISH, rate: 10 }, 2, session);
+        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1, seasonLeft: 120 }, { itemId: FISH, rate: 10 }, 2, session);
         assert.isTrue(out.ok, JSON.stringify(out));
         await session.save();
         await settle();
@@ -52,10 +52,69 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
         for (const s of written) {
             const fish = (s.inventory ?? {})[FISH] ?? 0;
             assert.equals(fish === 3 ? 0 : 20, s.military.food, `成品 ${fish}、糧 ${s.military.food}`);
+            assert.equals(s.military.food, s.lifeSkills?.__practiceQuota?.counts?.granaryGrain ?? 0, '額度與糧要同一筆寫檔');
         }
         const last = written[written.length - 1];
         assert.equals(1, last.inventory[FISH]);
         assert.equals(20, last.military.food);
+    });
+
+    suite.test('每季上限：超量整筆拒絕不扣貨；重開仍有效；換季重置', async () => {
+        const storage = new MemoryStorageAdapter();
+        const open = async () => {
+            const store = new PlayerSaveService(storage);
+            const bundle = createLocalApi(store, { now: () => 1_000 });
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            session.setSaveService(new ApiSaveGateway(bundle.api, store));
+            session.setAutoSave(false);
+            bundle.setItemConfig(normalizeItemConfig(read('assets/resources/data/item-config.json')));
+            bundle.setItemAuthority(session.itemAuthority());
+            bundle.setGrainHost({ creditMilitaryFood: (amount) => session.creditMilitaryFood(amount) });
+            return { session, bundle };
+        };
+        const trade = (w: Awaited<ReturnType<typeof open>>, count: number) => exchangeGranaryFood(
+            w.bundle.api as any,
+            { food: w.session.military.food, cap: 100_000, season: 1, seasonLeft: w.session.granaryGrainLeft() },
+            { itemId: FISH, rate: 10 }, count, w.session);
+        const fish = async (w: Awaited<ReturnType<typeof open>>) =>
+            (await w.bundle.api.cmd<{ count: number }>('item.count' as never, { itemId: FISH } as never) as any).result.count;
+
+        const a = await open();
+        const added = await a.bundle.api.cmd('item.grant', { itemId: FISH, qty: 30, source: 'DROP' });
+        assert.isTrue(added.ok, JSON.stringify(added));
+        (a.session as any)._military = { ...a.session.military, food: 0, foodCap: 100_000 };
+        assert.equals(120, a.session.granaryGrainLeft());
+        (a.session as any)._economy = { treasury: { gold: 50, grain: 0 }, personalGold: { 'zhao-yun': 7 } };
+        const money = () => JSON.stringify((a.session.createSnapshot(new Date(0)) as any).economy);
+        const before = money();
+        const over = await trade(a, 13);
+        assert.equals('season-cap', over.ok ? 'ok' : over.reason);
+        assert.equals(30, await fish(a));
+        assert.isTrue((await trade(a, 10)).ok);
+        assert.isTrue(before.indexOf('50') > 0, '要真的有府庫金可比');
+        assert.equals(before, money(), '換糧不動金銀');
+        assert.equals(100, a.session.military.food);
+        assert.equals(20, await fish(a));
+        await a.session.save();
+        await settle();
+
+        const b = await open();
+        assert.isTrue(await b.session.load(), '讀檔失敗');
+        assert.equals(20, b.session.granaryGrainLeft());
+        const notes = b.session.queryJournal({}).filter((e) => e.summaryKey === 'life.granary.journal');
+        assert.equals('100', notes.map((e) => e.summaryArgs?.[0]).join(), '重開後日誌要在');
+        const again = await trade(b, 3);
+        assert.equals('season-cap', again.ok ? 'ok' : again.reason);
+        assert.equals(20, await fish(b));
+        assert.isTrue((await trade(b, 2)).ok);
+        assert.equals(0, b.session.granaryGrainLeft());
+
+        const t = b.session.gameTime;
+        (b.session as any)._clock.restore({ ...t, currentSeason: t.currentSeason % 4 + 1 });
+        assert.equals(120, b.session.granaryGrainLeft());
+        assert.isTrue((await trade(b, 12)).ok);
+        assert.equals(6, await fish(b));
     });
 
     return suite;

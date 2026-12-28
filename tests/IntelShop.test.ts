@@ -3,9 +3,9 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
-import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase, addsIntel, buyIntel } from '../assets/scripts/core/systems/IntelService';
+import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase, loadIntelPurchase, addsIntel, buyIntel } from '../assets/scripts/core/systems/IntelService';
 import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
-import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, candidatePriceFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
 import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
 import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
@@ -30,7 +30,7 @@ function port(silver: number) {
 /** 找一家每升一級都多得到東西的勢力 */
 function richNation(p: IntelShopPort, all: Readonly<Record<string, string>>): string {
     const at = (id: string, tierId: string) => {
-        const r = buyIntel({ nationId: id, tierId, wallet: { spend: () => true }, nextSeason: p.nextSeason(), nations, nationNames: all, save: p.save(), purchase: INTEL_PURCHASE_CANDIDATE });
+        const r = buyIntel({ nationId: id, tierId, wallet: { spend: () => true }, nextSeason: p.nextSeason(), nations, nationNames: all, save: p.save() });
         if (!r.ok) throw new Error(r.reason);
         return r.report;
     };
@@ -103,23 +103,19 @@ export function createIntelShopSuite(): TestSuite {
     });
 
     suite.test('候選檔位：預設關；25 只答有無動靜、120 有件數', async () => {
-        assert.isFalse(candidatePriceFlagged(false, '?intelPrice=v2'));
-        assert.isFalse(candidatePriceFlagged(true, ''));
-        assert.equals('25,60,120', INTEL_PURCHASE_CANDIDATE.tiers.map((x) => x.cost).join());
+        assert.equals('25,60,120', loadIntelPurchase().tiers.map((x) => x.cost).join());
         const events = [{ nationId: 'wu', kind: 'war', targetNationId: 'player', season: 5 }] as never;
-        const cheap = buildIntelReport(events, 'wu', 5, INTEL_PURCHASE_CANDIDATE.tiers[0]);
+        const cheap = buildIntelReport(events, 'wu', 5, loadIntelPurchase().tiers[0]);
         assert.equals('moving', cheap.direction);
         assert.isTrue(cheap.kinds === undefined && cheap.actions === undefined);
-        assert.equals('quiet', buildIntelReport(events, 'shu', 5, INTEL_PURCHASE_CANDIDATE.tiers[0]).direction);
+        assert.equals('quiet', buildIntelReport(events, 'shu', 5, loadIntelPurchase().tiers[0]).direction);
         const p = port(1000);
-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
         await purchaseIntel(p.value, nations, names, 'wu', 'spy');
         assert.equals('120', p.paid.join());
     });
 
     suite.test('補差額升級：25→60 付 35、60→120 付 60；舊內容保留；低檔免費重看', async () => {
         const p = port(1000);
-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
         p.value.nextSeason = () => 7;
         const id = richNation(p.value, names);
         const first = await purchaseIntel(p.value, nations, names, id, 'rumor');
@@ -134,7 +130,7 @@ export function createIntelShopSuite(): TestSuite {
 
     suite.test('直接買 60 沒中方向：只收 25、記成便宜級、說明原因；中了照收 60', async () => {
         const directionAt = (season: number, id: string) => {
-            const r = buyIntel({ nationId: id, tierId: 'scout', wallet: { spend: () => true }, nextSeason: season, nations, nationNames: names, save: normalizeWorldStageSave(undefined), purchase: INTEL_PURCHASE_CANDIDATE });
+            const r = buyIntel({ nationId: id, tierId: 'scout', wallet: { spend: () => true }, nextSeason: season, nations, nationNames: names, save: normalizeWorldStageSave(undefined) });
             return r.ok ? r.report : undefined;
         };
         const find = (match: (d: string) => boolean): [number, string] => {
@@ -147,7 +143,6 @@ export function createIntelShopSuite(): TestSuite {
         for (const [match, paid, tierId] of [[(d: string) => d === 'moving', '25', 'rumor'], [(d: string) => d !== 'moving' && d !== 'quiet', '60', 'scout']] as const) {
             const [season, id] = find(match);
             const p = port(1000);
-            p.value.purchase = INTEL_PURCHASE_CANDIDATE;
             p.value.nextSeason = () => season;
             const r = await purchaseIntel(p.value, nations, names, id, 'scout');
             assert.equals(paid, p.paid.join());
@@ -171,7 +166,6 @@ export function createIntelShopSuite(): TestSuite {
 
     suite.test('連點只扣一次；餘額不足不扣、舊內容不變', async () => {
         const p = port(30);
-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
         const id = richNation(p.value, names);
         let release = () => {};
         const pay = p.value.pay;
@@ -190,10 +184,10 @@ export function createIntelShopSuite(): TestSuite {
     });
 
     suite.test('高級不輸低級：同季同國，低檔說得準的高檔一定也準；候選檔位通過遞增檢查', () => {
-        normalizeIntelPurchase(INTEL_PURCHASE_CANDIDATE);
+        normalizeIntelPurchase(loadIntelPurchase());
         const events = nations.map((n) => ({ nationId: n.id, kind: 'war', targetNationId: 'player', season: 1 })) as never;
         for (let season = 1; season <= 200; season++) for (const n of nations) {
-            const [low, mid, high] = INTEL_PURCHASE_CANDIDATE.tiers.map((t) => buildIntelReport(events, n.id, season, t));
+            const [low, mid, high] = loadIntelPurchase().tiers.map((t) => buildIntelReport(events, n.id, season, t));
             if (low.reliable) assert.isTrue(mid.reliable && mid.direction !== 'quiet');
             if (mid.reliable) assert.isTrue(high.reliable);
             if (mid.direction === 'hostile') assert.equals('hostile', high.direction);

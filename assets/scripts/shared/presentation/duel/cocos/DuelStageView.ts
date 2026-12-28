@@ -10,7 +10,7 @@
  * 備註：血條目前用 Graphics 畫（等 q-common 圖集有血條 Sliced 圖再換 Sprite fillRange，規格 4.4）。
  * Unity 對照：相當於 DuelPlayableBehaviour 的 ProcessFrame 把數值寫回 Transform／UI。
  */
-import { Color, Graphics, Label, LabelOutline, Node, UIOpacity, UITransform } from 'cc';
+import { Color, Graphics, Label, LabelOutline, Node, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import type { DuelConfig, DuelResult, DuelSide } from '../DuelTypes';
 import type { QAnimManager } from '../../anim/QAnimManager';
 import { INVALID_HANDLE, type ActorHandle } from '../../anim/types';
@@ -81,6 +81,10 @@ export interface DuelStageOptions {
     colors: [Color, Color];
     /** 切磋速度倍率（1＝規格時間） */
     speed?: number;
+    /** 每側的頭像（有給就用真頭像；沒給用彩色方塊） */
+    avatars?: Partial<Record<DuelSide, SpriteFrame>>;
+    /** 沒有頭像的一側改畫圓形徽章＋這個字（姓氏），不畫方塊 */
+    badges?: Partial<Record<DuelSide, string>>;
 }
 
 export class DuelStageView {
@@ -123,7 +127,16 @@ export class DuelStageView {
             }
             view.seed = side === 'a' ? 11 : 29;
             view.focusDistance = 0;
-            view.setup(color, opts.headH);
+            const avatar = opts.avatars?.[side];
+            const badge = opts.badges?.[side];
+            if (avatar) {
+                view.setup(color, opts.headH);
+                view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
+            } else if (badge) {
+                view.setBadge(color, opts.headH, badge);
+            } else {
+                view.setup(color, opts.headH);
+            }
             view.root.active = true;
             view.root.setPosition(-dir * half, 0, 0);
             addChildInherit(this.root, view.root);

@@ -1,0 +1,6 @@
+{
+  "task": "dc-59-dojo-buttons",
+  "requests": [
+    { "key": "lineage.dojo.visit.failed", "zhTW": "這次沒拜訪成，再試一次", "screen": "lineage_dojo", "maxWidth": 14, "note": "拜訪道場沒成功" }
+  ]
+}

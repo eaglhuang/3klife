@@ -50,7 +50,7 @@ import { buildBigHeadViewButton, setBigHeadViewButtonText } from './BigHeadViewB
 import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, setRuntimeEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
@@ -333,6 +333,7 @@ export class BattleScene extends Component {
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
       this.sceneContext.lordWarId = battleParams.lordWarId;
+      this.sceneContext.personalSortie = battleParams.runtimeEncounter?.personalSortie;
       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
       // 先比一次版本：落後的分頁不可清掉或接手另一個分頁的暫存
       if (battleResumeEnabled()) await services().checkStaleTab();
@@ -377,7 +378,8 @@ export class BattleScene extends Component {
       this.ctrl.bindRelationEvents(`battle:${this.currentEncounterId}`, services().session.relationEvents);
       // 守城戰（PROG-2-9425）：攻城戰法的守方換成玩家，護城河與城牆加成鏡像到我方
       this.ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
-      if (this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!), duration: 3 });
+      // 這時戰場提示條還沒開始接收，先記著，訂閱事件後再顯示
+      const siegeMoraleLine = this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0 ? battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!) : '';
       this.ctrl.initBattle(
         pg,
         eg,
@@ -751,6 +753,7 @@ export class BattleScene extends Component {
         onBack: () => this._onBackToLobby(),
         onAutoPlayStarted: () => this.turnFlowManager?.scheduleAutoPlayEndTurn(),
       });
+      if (siegeMoraleLine) services().event.emit('SHOW_TOAST', { message: siegeMoraleLine, duration: 3 });
       this.refreshBattleViews();
       let autoPlayPref = false;
       // 首戰預設倍速（PROG-2-10072）：訂閱事件後才設，離場時 unsubscribeEvents 會還原為 x1
@@ -1174,7 +1177,9 @@ export class BattleScene extends Component {
     try {
       const sceneData = services().scene.getTargetScene()?.data;
       if (sceneData && typeof sceneData === 'object' && 'entrySource' in sceneData) {
-        return sceneData as IBattleEntryParams;
+        const params = sceneData as IBattleEntryParams;
+        setRuntimeEncounter(params.runtimeEncounter);
+        return params;
       }
     } catch {
       // SceneManager 可能尚未初始化（preview 直接 loadScene 場景時）
@@ -1225,9 +1230,11 @@ export class BattleScene extends Component {
     services().scene.switchScene(this._battleParams?.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
   }
 
-  private onReplay(): void {
-    if (!battleResumeEnabled()) { this.sceneFlow?.onReplay(); return; }
-    void this.restartBattle();
+  /** 回傳開戰結果：失敗由橋接層接手提示 */
+  private onReplay(): Promise<boolean> | undefined {
+    if (this.sceneContext?.personalSortie) return undefined; // 一次出征只打一場
+    if (!battleResumeEnabled()) return this.sceneFlow?.restartBattle();
+    return this.restartBattle();
   }
 
   private presentSceneGambitFeedback(): void {
@@ -1245,6 +1252,7 @@ export class BattleScene extends Component {
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
   private async restartBattle(): Promise<boolean> {
+    if (this.sceneContext?.personalSortie) return false;
     if (this.battleUIBridge?.blockIfTakenOver()) return false;
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
     if (battleResumeEnabled()) await services().checkStaleTab();

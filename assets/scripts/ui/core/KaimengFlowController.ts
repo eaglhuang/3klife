@@ -28,6 +28,7 @@ import {
     type KaimengPreview,
 } from '../../core/services/KaimengRiteService';
 import { performKaimengWithFamilyArt } from '../../core/services/KaimengRiteWithArt';
+import { noteEventCues } from '../../core/dialogue/GeneralLineService';
 import {
     ACADEMY_OBSERVER_ID_PREFIX,
     KAIMENG_OBSERVER_ENABLED,
@@ -453,6 +454,8 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
             }
             await this._deps.persist();
             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));
+            // 收徒：孩子拜入的那位師父開口（?eventLines=1）
+            noteEventCues(() => [{ kind: 'apprentice', speakers: [(chosenSide === 'A' ? input.mentorA : input.mentorB).id] }]);
             this._deps.onPerformed?.(child.childId);
             this.close();
         } finally {

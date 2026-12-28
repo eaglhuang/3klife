@@ -1,0 +1,19 @@
+{
+  "task": "dc-71-opening-story",
+  "requests": [
+    {
+      "key": "sortie.block.abducted",
+      "zhTW": "被賊寇擄走",
+      "screen": "sortie",
+      "maxWidth": 8,
+      "note": "?openingStory=1：第一戰前還沒救回的那位"
+    },
+    {
+      "key": "sortie.block.abducted.fix",
+      "zhTW": "打贏黃巾，把人救回來",
+      "screen": "sortie",
+      "maxWidth": 20,
+      "note": "?openingStory=1"
+    }
+  ]
+}

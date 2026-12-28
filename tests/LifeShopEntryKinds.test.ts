@@ -121,12 +121,12 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
     suite.test('雜貨鋪真實資料：有人與沒人的入口順序、分頁內容', () => {
         const person = itemsOf('mkt_grocery', true).items!.map((i) => i.id);
         const empty = itemsOf('mkt_grocery', false).items!.map((i) => i.id);
-        assert.equals('play,market_sell,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
-        assert.equals('play,market_sell,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
+        assert.equals('play,market_sell,granary,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
+        assert.equals('play,market_sell,granary,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
         const pPages = shopEntryPages(itemsOf('mkt_grocery', true).items!).map((pg) => pg.map((i) => person[i]));
         const ePages = shopEntryPages(itemsOf('mkt_grocery', false).items!).map((pg) => pg.map((i) => empty[i]));
-        assert.equals('play,look,market_sell,listing_board|consume,spot:trading,spot:snacks,spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
-        assert.equals('play,look,market_sell,listing_board|spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
+        assert.equals('play,look,market_sell,granary|listing_board,consume,spot:trading,spot:snacks|spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
+        assert.equals('play,look,market_sell,granary|listing_board,spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
     });
 
     suite.test('雜貨鋪分頁：每頁最多 4 顆、所有入口都到得了、換頁循環回第一頁', () => {

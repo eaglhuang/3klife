@@ -56,10 +56,11 @@ import { applyFateInheritance } from './LuckFateInheritance';
 import { applyBloodlineMutation } from './LuckBloodlineMutation';
 import { PINK_TERRAIN_FACTOR_KEYS } from './BattleAptitude';
 import { inheritChildAptitudes } from './ChildAptitudeInheritance';
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 import { evaluateMarriageVitality, type MarriageVitalityResult } from './MarriageVitality';
 import { applyClanTraditionSeed, getClanLineageRules, type ClanTradition } from './ClanTradition';
 import { inheritCareerMarks } from './nurture/AcademyInheritAndMarks';
-import { percentStatOf, type LayeredStatKey } from './StatLayers';
+import { birthTalentOf, percentStatOf, type LayeredStatKey } from './StatLayers';
 
 export interface BreedingRulesConfig {
     /** 受孕後母方待產凍結季數（2026-11-20 裁決：2 季） */
@@ -70,7 +71,8 @@ export const DEFAULT_BREEDING_RULES: Readonly<BreedingRulesConfig> = {
     pregnancyLockSeasons: 2,
 };
 
-export const BREEDING_MIN_AGE = 20;
+/** 提親、婚配、結緣同一條門檻：滿 18（使用者 2026-12-28 裁定，取代 20）。數字只在 AgeGate 改 */
+export const BREEDING_MIN_AGE = ADULT_ONLY_AGE;
 export const FATHER_VIGOR_COST = 50;
 export const MOTHER_VIGOR_COST = 100;
 /** 2026-11-20 裁決（PROG-2-9180）：受孕後待產 2 季（原 4 季，對應 breeding-rules.json） */
@@ -192,7 +194,7 @@ export function baseStatTotalOf(father: GeneralConfig, mother: GeneralConfig): n
 
 export function statOf(general: GeneralConfig, key: keyof GeneralStatsConfig): number {
     // 遺傳一律用百分制戰鬥值（畢業生＝實力 ÷ 3.02、上限 120）；運氣不分層
-    if (key !== 'luk') return percentStatOf(general, key as LayeredStatKey) ?? 50;
+    if (key !== 'luk') return birthTalentOf(general, key as LayeredStatKey) ?? percentStatOf(general, key as LayeredStatKey) ?? 50;
     const top = (general as unknown as Record<string, unknown>)[key];
     if (typeof top === 'number') return top;
     return general.stats?.[key] ?? 50;

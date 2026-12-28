@@ -3,6 +3,8 @@
 // 事件型別先照 world-stage 共用合約（WorldStageTypes）的欄位抄一份；A 的型別合併後可改為 import。
 
 import { lordEffectLines, planLordEffects, type LordFixMode, type LordTr } from './LordFixRules';
+import { beautyShowText } from '../../core/systems/BeautyShowContest';
+import { worldEventText } from '../../core/systems/WorldStageDirector';
 
 /** 季度事件種類（共用合約） */
 export type LordInteractionKind = 'trade' | 'gift' | 'diplomacy' | 'summit' | 'war' | 'scheme' | 'intel' | 'assassination' | 'marriage' | 'beauty_show' | 'disaster' | 'unrest' | 'barbarian' | 'domestic';
@@ -137,6 +139,16 @@ export function choiceTone(choice: Pick<InteractionChoice, 'effects'>): 'accept'
 }
 
 export const WORLD_STAGE_TITLE_KEY_PREFIX = 'worldStage.interaction.title.';
+
+/**
+ * 面板文字的繁中後備：天下事件、美女大會的字在各自的字串檔，不一定收進翻譯表；「知道了」是缺選項時補的那顆。
+ * 查不到回 key 本身。
+ */
+export function lordTextFallback(key: string, locale: string = 'zh-TW'): string {
+    if (key === 'worldStage.choice.ack') return '知道了';
+    const event = worldEventText(key, locale);
+    return event !== key ? event : beautyShowText(key, locale);
+}
 
 /** 選項至少 2、至多 3 個；缺選項時只給一個「知道了」（不改變任何數值）。 */
 export function normalizeChoices(event: Pick<LordInteractionEvent, 'playerChoices'>): InteractionChoice[] {
@@ -282,6 +294,12 @@ export class LordInteractionController {
         return this.current ? normalizeChoices(this.current) : [];
     }
 
+    /** 某件事按某個選項時要顯示的效果行（清單預覽與按下後的飄字共用） */
+    linesFor(event: LordInteractionEvent, choice: InteractionChoice): FloatLine[] {
+        if (this.fix) return lordEffectLines(planLordEffects(this.fix.mode, event.effects ?? [], choice.effects), this.nameOf, this.fix.tr);
+        return describeEffects([...(event.effects ?? []), ...choice.effects], this.nameOf);
+    }
+
     choose(choiceId: string): ChoiceResult | null {
         const choice = this.options.find((c) => c.id === choiceId);
         const current = this.current;
@@ -295,7 +313,7 @@ export class LordInteractionController {
             table: this.table,
             playerDelta: playerDeltaOf(effects),
             nationDelta: effects.filter((e) => e.factionId !== 'player' && e.delta !== 0),
-            lines: plan && this.fix ? lordEffectLines(plan, this.nameOf, this.fix.tr) : describeEffects(effects, this.nameOf),
+            lines: this.linesFor(current, choice),
             reaction,
             next: this.queue.advance(),
         };

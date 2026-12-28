@@ -1,0 +1,129 @@
+// @spec-source → docs/ui-ux/spec-1227b.md 第二節（popup 外框）
+/**
+ * CityTributePage — 各城收益總表（?cityTribute=1）：季報「各城上繳」那一行點開。
+ * 外框、關閉（右上）、捲動都用 kit；數字來自季末入帳快照，這裡只排版。
+ */
+import { Node } from 'cc';
+import type { CityTributeSnapshot } from '../../core/systems/CityTribute';
+import { cityZhFallback } from '../../core/world/CityZhNames';
+import worldGeo from '../../../resources/data/world-geo.v1.json';
+import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
+import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+import { mountUiButton } from '../kit/UiButton';
+import type { UiBox } from '../kit/UiKitLogic';
+import { cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+
+const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
+
+/** 城名：和大地圖同一套（tr(nameKey, 中文預設)） */
+export function cityTributeNameOf(tr: CityTributeTr): (cityId: string) => string {
+    return (cityId) => tr(NAME_KEYS.get(cityId) ?? cityId, cityZhFallback(cityId));
+}
+
+/** 內容區左上角座標 → kit 的中心座標 */
+function centered(w: number, h: number, box: CityTributeBox): UiBox {
+    return { x: -w / 2 + box.left + box.w / 2, y: h / 2 - box.top - box.h / 2, w: box.w, h: box.h };
+}
+
+function label(host: Node, name: string, value: string, box: UiBox, font: number, bold: boolean, wrap = false): void {
+    const l = uiLabel(host, name);
+    uiWrite(l, value, box, font, wrap);
+    uiInk(l, uiMaterial(host), bold);
+}
+
+/** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
+export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr): UiPopupHandle {
+    const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
+    const flat = tr('ui.city_tribute_table.flat', '持平');
+    const words = {
+        city: tr('ui.city_tribute_table.col_city', '城'),
+        gold: tr('ui.city_tribute_table.col_gold', '黃金'),
+        grain: tr('ui.city_tribute_table.col_grain', '軍糧'),
+        soldiers: tr('ui.city_tribute_table.col_soldiers', '可招兵（僅供參考）'),
+        total: tr('ui.city_tribute_table.total', '合計'),
+        empty: tr('ui.city_tribute_table.empty', '本季沒有城上繳'),
+    };
+    let body: Node | null = null;
+    let w = 0;
+    let h = 0;
+    /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
+    let expandedId: string | null = null;
+
+    const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
+        const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
+        const C = L.cells;
+        label(host, 'Name', row.name, at(C.name), L.font.name, true);
+        label(host, 'Gold', String(row.gold), at(C.gold.number), L.font.num, true);
+        label(host, 'Grain', String(row.grain), at(C.grain.number), L.font.num, true);
+        label(host, 'Soldiers', String(row.soldiers), at(C.soldiers), L.font.num, false);
+        label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at(C.gold.diff), L.font.sub, false);
+        label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at(C.grain.diff), L.font.sub, false);
+        // 展開：全文接在列的下半（整列寬，換行）；折疊：原因欄，截了就可點開
+        if (slot.expanded && slot.band) label(host, 'ReasonFull', cityTributeReasonText(row), at(slot.band), L.font.sub, false, true);
+        else if (slot.collapsedText) label(host, 'Reason', slot.collapsedText, at(C.reason), L.font.sub, false, !L.inline);
+    };
+
+    const draw = (): void => {
+        if (!body || w <= 0) return;
+        body.destroyAllChildren();
+        const L = cityTributeTableLayout(w, h);
+        const rw = L.list.w;
+        // 欄位座標是相對內距（左右各 margin）的左邊；頂端是內容區的頂端
+        const inner = (left: number, top: number, bw: number, bh: number): UiBox => centered(w, h, { left: left + L.margin, top, w: bw, h: bh });
+        const head = uiNode(body, 'ColumnHead');
+        label(head, 'HeadCity', words.city, inner(L.cols.name.left, 0, L.cols.name.w, L.columnHead.h), L.font.head, true);
+        label(head, 'HeadGold', words.gold, inner(L.cols.gold.left, 0, L.cols.gold.w, L.columnHead.h), L.font.head, true);
+        label(head, 'HeadGrain', words.grain, inner(L.cols.grain.left, 0, L.cols.grain.w, L.columnHead.h), L.font.head, true);
+        label(head, 'HeadSoldiers', words.soldiers, inner(L.cols.soldiers.left, 0, L.cols.soldiers.w, L.columnHead.h), L.font.head, false, true);
+
+        const list = uiScroll(body, 'Rows');
+        // 列高可能不同（展開的那列變高）：內容高 = 各列加總，列從內容頂端往下排（內容中心在原點）
+        const { slots, contentH: rowsH } = cityTributeRowSlots(model.rows, L, expandedId);
+        const contentH = Math.max(L.list.h, rowsH);
+        uiScrollSize(list, centered(w, h, L.list), rowsH);
+        if (model.rows.length === 0) label(list.content, 'Empty', words.empty, centered(rw, L.list.h, { left: 0, top: 0, w: rw, h: 24 }), L.font.name, false);
+        model.rows.forEach((row, i) => {
+            const slot = slots[i];
+            const node = uiNode(list.content, `Row_${row.cityId}`);
+            uiPlace(node, { x: 0, y: contentH / 2 - slot.top - slot.h / 2, w: rw, h: slot.h });
+            if (slot.expandable) {
+                // 整列是一顆按鈕（先掛，文字疊在上面）；點一下展開，再點收回
+                const tap = mountUiButton(node, { id: 'city_tribute.row', role: 'tertiary', selected: slot.expanded, text: { literal: '' } }, (event) => {
+                    if (event.type !== 'press') return;
+                    expandedId = cityTributeToggleRow(expandedId, row.cityId, model.rows, L);
+                    draw();
+                });
+                tap.node.name = 'RowTap';
+                tap.place(0, 0, rw, slot.h);
+            }
+            drawRow(node, row, slot, L, rw);
+        });
+
+        const total = uiNode(body, 'Total');
+        const t = model.total;
+        const top = L.total.top + 4;
+        label(total, 'TotalLabel', words.total, inner(L.cols.name.left, top, L.cols.name.w, 20), L.font.name, true);
+        label(total, 'TotalGold', String(t.gold), inner(L.cols.gold.left, top, L.cols.gold.w, 20), L.font.num, true);
+        label(total, 'TotalGrain', String(t.grain), inner(L.cols.grain.left, top, L.cols.grain.w, 20), L.font.num, true);
+        label(total, 'TotalSoldiers', String(t.soldiers), inner(L.cols.soldiers.left, top, L.cols.soldiers.w, 20), L.font.num, false);
+        label(total, 'TotalGoldDiff', cityTributeDiffText(t.goldArrow, t.goldDiff, flat), inner(L.cols.gold.left, top + 20, L.cols.gold.w, 16), L.font.sub, false);
+        label(total, 'TotalGrainDiff', cityTributeDiffText(t.grainArrow, t.grainDiff, flat), inner(L.cols.grain.left, top + 20, L.cols.grain.w, 16), L.font.sub, false);
+
+        const footer = uiNode(body, 'Footer');
+        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: L.footer.w, h: fh });
+        label(footer, 'Forecast', model.forecastLine, fb(L.footer.top, 30), L.font.sub, false, true);
+        if (model.lostLine) label(footer, 'Lost', model.lostLine, fb(L.footer.top + 32, 16), L.font.sub, false, true);
+    };
+
+    const popup = mountUiPopup(parent, {
+        key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
+        close: { corner: true, mask: false }, back: false,
+    }, (event) => {
+        if (event.type === 'close') { popup.destroy(); return; }
+        if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
+    });
+    body = uiNode(popup.content, 'CityTributeBody');
+    ({ width: w, height: h } = popup.contentSize());
+    draw();
+    return popup;
+}

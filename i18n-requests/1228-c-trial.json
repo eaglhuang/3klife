@@ -1,0 +1,628 @@
+{
+  "task": "十歲歷練預覽畫面（?trialPath=1）：選路、抽籤走步、盤面、岔路、事件、終點、效果回饋與結果",
+  "requests": [
+    {
+      "key": "ui.tenYearTrial.title",
+      "zhTW": "子嗣十歲歷練",
+      "screen": "十歲歷練彈窗標題",
+      "maxWidth": 12,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.already",
+      "zhTW": "本場已歷練過，每名孩子每場遊戲只能一趟。",
+      "screen": "十歲歷練：已歷練過",
+      "maxWidth": 30,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.pick_route",
+      "zhTW": "選一條路線",
+      "screen": "十歲歷練：選路",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.turn",
+      "zhTW": "第 {0} 回合",
+      "screen": "十歲歷練：抽籤走步",
+      "maxWidth": 10,
+      "note": "{0} 為回合數"
+    },
+    {
+      "key": "ui.tenYearTrial.cell",
+      "zhTW": "目前在",
+      "screen": "十歲歷練：抽籤走步",
+      "maxWidth": 4,
+      "note": "後接格子種類名"
+    },
+    {
+      "key": "ui.tenYearTrial.roll_hint",
+      "zhTW": "每回合抽一支籤，依籤上的步數前進。",
+      "screen": "十歲歷練：抽籤走步",
+      "maxWidth": 30,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll",
+      "zhTW": "抽籤走步",
+      "screen": "十歲歷練：抽籤鈕",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fix_steps",
+      "zhTW": "定籤：走 {0} 步",
+      "screen": "十歲歷練：控籤符選步數",
+      "maxWidth": 12,
+      "note": "{0} 為步數"
+    },
+    {
+      "key": "ui.tenYearTrial.back",
+      "zhTW": "返回",
+      "screen": "十歲歷練：控籤符選步數",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.board",
+      "zhTW": "盤面（由起點往終點）",
+      "screen": "十歲歷練：盤面列表",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fork",
+      "zhTW": "岔路口：險路 3 格、事件搏失敗率較高；穩路 5 格、較穩。兩條路在下一主線格合流。",
+      "screen": "十歲歷練：岔路",
+      "maxWidth": 40,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.risky",
+      "zhTW": "險路（3 格）",
+      "screen": "十歲歷練：岔路",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.safe",
+      "zhTW": "穩路（5 格）",
+      "screen": "十歲歷練：岔路",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.grade",
+      "zhTW": "評級",
+      "screen": "十歲歷練：結果標題",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.treasures",
+      "zhTW": "寶物",
+      "screen": "十歲歷練：結果",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.none",
+      "zhTW": "無",
+      "screen": "十歲歷練：結果",
+      "maxWidth": 2,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.scope",
+      "zhTW": "本次開遊戲有效，尚未寫入存檔。",
+      "screen": "十歲歷練：結果",
+      "maxWidth": 30,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.close",
+      "zhTW": "收下並關閉",
+      "screen": "十歲歷練：結果關閉鈕",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.start_fail",
+      "zhTW": "無法開始，請稍後再試。",
+      "screen": "十歲歷練：開始失敗",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.blocked",
+      "zhTW": "現在不能這樣做。",
+      "screen": "十歲歷練：動作被擋",
+      "maxWidth": 12,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.draft",
+      "zhTW": "（文案未定）",
+      "screen": "TenYearTrialPage",
+      "maxWidth": 10,
+      "note": "占位文案標示"
+    },
+    {
+      "key": "ui.tenYearTrial.route.martial",
+      "zhTW": "後山鍛鍊",
+      "screen": "十歲歷練：選路",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.route.leader",
+      "zhTW": "國內遊玩",
+      "screen": "十歲歷練：選路",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.route.civil",
+      "zhTW": "聘請家教",
+      "screen": "十歲歷練：選路",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.route.mentor",
+      "zhTW": "宮廷禮教",
+      "screen": "十歲歷練：選路",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.start",
+      "zhTW": "起點",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.attr",
+      "zhTW": "屬性格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.event",
+      "zhTW": "事件格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.treasure",
+      "zhTW": "寶物格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.trial",
+      "zhTW": "試煉格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.noble",
+      "zhTW": "貴人格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.chance",
+      "zhTW": "機緣格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.fork",
+      "zhTW": "岔路口",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.scenery",
+      "zhTW": "風景格",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.cell.end",
+      "zhTW": "終點",
+      "screen": "十歲歷練：格子名",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.start",
+      "zhTW": "起",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.attr",
+      "zhTW": "屬",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.event",
+      "zhTW": "事",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.treasure",
+      "zhTW": "寶",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.trial",
+      "zhTW": "試",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.noble",
+      "zhTW": "貴",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.chance",
+      "zhTW": "機",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.fork",
+      "zhTW": "岔",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.scenery",
+      "zhTW": "景",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.icon.end",
+      "zhTW": "終",
+      "screen": "十歲歷練：盤面格圖示",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat.str",
+      "zhTW": "武力",
+      "screen": "十歲歷練：五維",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat.int",
+      "zhTW": "智力",
+      "screen": "十歲歷練：五維",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat.lea",
+      "zhTW": "統率",
+      "screen": "十歲歷練：五維",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat.cha",
+      "zhTW": "魅力",
+      "screen": "十歲歷練：五維",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat.pol",
+      "zhTW": "政治",
+      "screen": "十歲歷練：五維",
+      "maxWidth": 4,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.stat_unreadable",
+      "zhTW": "讀不到子嗣的五維數值，暫時不能開始。",
+      "screen": "十歲歷練：開始失敗",
+      "maxWidth": 24,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.board_legend",
+      "zhTW": "險路紅、穩路藍，已走過的格子變暗，目前位置有白框。",
+      "screen": "十歲歷練：盤面說明",
+      "maxWidth": 30,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.move",
+      "zhTW": "抽到 {0} 步，停在{1}",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 16,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.end",
+      "zhTW": "抽到 {0} 步，已到終點",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.limit",
+      "zhTW": "已到第 {0} 回合，直接前往終點",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 18,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.hint_event",
+      "zhTW": "請選擇事件的處理方式。",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.hint_fork",
+      "zhTW": "請選險路或穩路。",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.hint_end",
+      "zhTW": "請選終點方針。",
+      "screen": "十歲歷練：抽籤結果",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.line",
+      "zhTW": "{0}，結果{1}",
+      "screen": "十歲歷練：效果串接",
+      "maxWidth": 6,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.attr",
+      "zhTW": "{0} +{1} 點",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.specialty",
+      "zhTW": "專長{0} +{1} 點",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.treasure",
+      "zhTW": "得到{0}",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.flag",
+      "zhTW": "獲得學府旗標",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.control",
+      "zhTW": "得到{0}",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.refund",
+      "zhTW": "得到回補券",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 8,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.bonus",
+      "zhTW": "機緣：多抽一次",
+      "screen": "十歲歷練：效果",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.trial_ok",
+      "zhTW": "試煉成功率 {0}%，過了",
+      "screen": "十歲歷練：試煉結果",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.trial_fail",
+      "zhTW": "試煉成功率 {0}%，沒過",
+      "screen": "十歲歷練：試煉結果",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.steady",
+      "zhTW": "事件穩取",
+      "screen": "十歲歷練：事件結果",
+      "maxWidth": 6,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.gamble_win",
+      "zhTW": "事件搏成功",
+      "screen": "十歲歷練：事件結果",
+      "maxWidth": 6,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.gamble_lose",
+      "zhTW": "事件搏失敗",
+      "screen": "十歲歷練：事件結果",
+      "maxWidth": 6,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.ending",
+      "zhTW": "終點：{0}，評級 {1}",
+      "screen": "十歲歷練：終點結果",
+      "maxWidth": 16,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fork.taken_risky",
+      "zhTW": "走入險路（{0} 格）",
+      "screen": "十歲歷練：岔路結果",
+      "maxWidth": 12,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fork.taken_safe",
+      "zhTW": "走入穩路（{0} 格）",
+      "screen": "十歲歷練：岔路結果",
+      "maxWidth": 12,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fork.opt_risky",
+      "zhTW": "險路（{0} 格）：事件搏失敗 {1}%",
+      "screen": "十歲歷練：岔路選項",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.fork.opt_safe",
+      "zhTW": "穩路（{0} 格）：事件搏失敗 {1}%",
+      "screen": "十歲歷練：岔路選項",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.event.opt_steady",
+      "zhTW": "穩（+{0}）",
+      "screen": "十歲歷練：事件選項",
+      "maxWidth": 10,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.event.opt_gamble",
+      "zhTW": "搏（{0}% +{1}，{2}% +{3}）",
+      "screen": "十歲歷練：事件選項",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.event.risky_note",
+      "zhTW": "險路上的事件，搏的失敗機率是 {0}%。",
+      "screen": "十歲歷練：事件說明",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.event.treasure_note",
+      "zhTW": "搏另有 {0}% 機率得寶物。",
+      "screen": "十歲歷練：事件說明",
+      "maxWidth": 16,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.event.cross_note",
+      "zhTW": "每次事件有 {0}% 機率讓另一路 +{1}。",
+      "screen": "十歲歷練：事件說明",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.ending.opt",
+      "zhTW": "{0}（+{1} 點）",
+      "screen": "十歲歷練：終點選項",
+      "maxWidth": 18,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.head",
+      "zhTW": "{0}（{1} 歲）的歷練",
+      "screen": "十歲歷練：標題",
+      "maxWidth": 16,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.posline",
+      "zhTW": "{0}　目前在：{1}",
+      "screen": "十歲歷練：位置",
+      "maxWidth": 16,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.result_line",
+      "zhTW": "{0}：{1}　{2}為{3}",
+      "screen": "十歲歷練：結果標題",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.kv",
+      "zhTW": "{0}為{1}",
+      "screen": "十歲歷練：結果",
+      "maxWidth": 14,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.list_sep",
+      "zhTW": "及",
+      "screen": "十歲歷練：列表分隔",
+      "maxWidth": 1,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.item_label",
+      "zhTW": "{0}（剩{1}）：{2}",
+      "screen": "十歲歷練：控籤符按鈕",
+      "maxWidth": 20,
+      "note": "十歲歷練畫面文字"
+    },
+    {
+      "key": "ui.tenYearTrial.roll_range",
+      "zhTW": "抽籤走步（1～{0} 步）",
+      "screen": "十歲歷練：抽籤鈕",
+      "maxWidth": 12,
+      "note": "十歲歷練畫面文字"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "task": "dc-57-battle-buttons",
+  "requests": [
+    { "key": "battle.restart.failed_title", "zhTW": "重新開戰失敗", "screen": "battle", "maxWidth": 320, "note": "結算頁按再打一場／免費重打，新的一場開不起來時的視窗標題" },
+    { "key": "battle.autoplay.skip_need_auto", "zhTW": "開著代打才能跳過演出", "screen": "battle", "maxWidth": 400, "note": "沒開代打時按灰色的「跳過演出」鈕" },
+    { "key": "battle.quickview.load_failed", "zhTW": "武將資料載入失敗，重新載入中", "screen": "battle", "maxWidth": 400, "note": "點頭像時快覽小窗沒載起來" }
+  ]
+}

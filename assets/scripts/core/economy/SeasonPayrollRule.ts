@@ -485,6 +485,8 @@ export interface SeasonPayrollReport {
     taxGold: number;
     paidGold: number;
     paidGrain: number;
+    /** 各城上繳（?cityTribute=1；只在當下顯示，不存檔） */
+    cityTribute?: { cities: number; besieged: number; food: number; gold: number; soldiers?: number; grainOverflow?: number };
     /** 發薪後府庫黃金餘額。 */
     treasuryGold: number;
     /** 發薪後軍糧（府庫糧草）餘額。 */

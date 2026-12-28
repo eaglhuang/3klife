@@ -70,6 +70,7 @@ import { BoardRenderer } from "./BoardRenderer";
 import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
+import { playerShownWeapon, syncGeneralWeaponBadge } from "./GeneralWeaponBadge";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
 import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
 import { planUnitAttack } from "../shared/TroopAttackRuntime";
@@ -352,6 +353,8 @@ const CAST_REACT_MERGE_SEC = 0.15;
 const hitSparkDir = (defenderFaction: Faction): number => (defenderFaction === Faction.Enemy ? 1 : -1);
 /** 武將名牌徽章尺寸（createGeneralView 的 buildBadge 參數；避讓計算共用） */
 const GENERAL_PLATE_WIDTH = 186;
+/** ?gearLook=1 兵器圖掛在主將名牌左邊 */
+const GENERAL_WEAPON_BADGE_X = -(GENERAL_PLATE_WIDTH / 2 + 24);
 const GENERAL_PLATE_HEIGHT = 40;
 
 /**
@@ -2236,6 +2239,7 @@ export class UnitRenderer extends Component {
     if (view.nameLabel && view.nameLabel.string !== generalShownName) view.nameLabel.string = generalShownName;
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
+    if (faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, general.id, GENERAL_WEAPON_BADGE_X);
     const label = this.projectClampedGeneralLabel(view);
 
     // Spine 2D 武將站在標籤下方；載入完成後隱藏 3D 模型
@@ -2485,7 +2489,10 @@ export class UnitRenderer extends Component {
 
   private generalVfxInfo(faction: Faction): GeneralVfxInfo | undefined {
     const g = this.latestState?.getGeneral(faction) as unknown as GeneralVfxInfo | undefined;
-    return g ? { id: g.id, role: g.role, element: g.element, troopAptitude: g.troopAptitude } : undefined;
+    if (!g) return undefined;
+    // ?gearLook=1：我方武將身上有武器就照那件演出；沒有就維持原本的兵器
+    const weapon = faction === Faction.Player ? playerShownWeapon(g.id)?.weapon : null;
+    return { id: g.id, role: g.role, element: g.element, troopAptitude: g.troopAptitude, ...(weapon ? { weapon } : {}) };
   }
 
   /** 試作／QA：以指定武將 id 在場上兩位武將之間播一次攻擊（施法）特效，不動戰鬥狀態 */
@@ -3057,6 +3064,7 @@ export class UnitRenderer extends Component {
     if (isGeneral) this.flashHpLabelOnDrop(view, Math.max(0, shownHp));
     view.troopType = unit.type;
     view.labelOpacity.opacity = 255;
+    if (isGeneral && unit.faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, this.latestState?.getGeneral(unit.faction)?.id, GENERAL_WEAPON_BADGE_X);
     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
     if (view.hpState) view.hpChip = hpChipOnChange(view.hpChip ?? null, view.hpState.ratio, hpState.ratio);
     view.hpState = hpState;

@@ -1,0 +1,19 @@
+{
+  "task": "俘虜繳獲裝備（?prisonerGear=1，預覽版）",
+  "requests": [
+    {
+      "key": "ui.prisoner_gear.got",
+      "zhTW": "繳獲俘虜的裝備：{0}，已收進倉庫。",
+      "screen": "抓到俘虜時的提示",
+      "maxWidth": 24,
+      "note": "{0} 是裝備名稱"
+    },
+    {
+      "key": "ui.prisoner_gear.full",
+      "zhTW": "繳獲俘虜的裝備：{0}，倉庫滿了照樣收下。",
+      "screen": "抓到俘虜時的提示",
+      "maxWidth": 26,
+      "note": "{0} 是裝備名稱；倉庫已滿仍收下"
+    }
+  ]
+}

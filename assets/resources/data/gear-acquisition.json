@@ -1,0 +1,12 @@
+{
+  "provisional": true,
+  "note": "一般裝備取得規則。打仗掉落已接線（預覽版 ?gearDrop=1，固定二選一＋倉庫滿超收，不看 modes）；其他來源尚未接。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
+  "replayDropsPerSeason": 3,
+  "modes": { "provisional": true, "pickOneOfTwo": false, "overflowWhenFull": false },
+  "excludedSlots": [],
+  "sources": {
+    "battle": { "sourceType": "WarConquest", "chancePercent": 25, "rarityWeights": { "N": 80, "R": 20 } },
+    "advancedTask": { "sourceType": "TASK", "chancePercent": 100, "rarityWeights": { "SR": 100 } },
+    "prisoner": { "sourceType": "Prisoner", "chancePercent": 5, "rarityWeights": { "SR": 100 } }
+  }
+}

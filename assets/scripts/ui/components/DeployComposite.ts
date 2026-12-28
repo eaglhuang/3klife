@@ -9,6 +9,7 @@
  * Unity 對照：等同 MonoBehaviour 完整搬進 CompositePanel 容器，spec 已覆蓋全部 UI 節點。
  */
 import { battleTr } from '../../core/managers/BattleTr';
+import { tallyUnitDisplayName } from '../../battle/shared/BattleLogLabel';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
   deployHowToFix,
@@ -179,6 +180,12 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const key = `battle.troop.${type}`;
     const text = services().i18n.t(key);
     return text === key ? this.toTroopDisplayName(type as TroopType) : text;
+  }
+
+  /** 只用在顯示：虎符部隊名（目錄裡是繁中原名）走譯文。selectedUnitName 要保留原名（出兵與取圖用原名查） */
+  private tallyNameText(unitName: string | undefined): string {
+    const name = unitName?.trim() ?? '';
+    return name === '' ? '' : tallyUnitDisplayName(name, battleTr);
   }
 
   /** 點了派不出去的卡：開「缺多少、從哪扣、怎麼補」說明面板（doc_spec_1341 §5.2） */
@@ -549,7 +556,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const ghostLabel = this.ghostNode.getChildByName('GhostLabel')?.getComponent(Label);
     if (ghostLabel) ghostLabel.string = this._deploysPlain()
       ? services().i18n.t('battle.deploy.plain.name', this.troopName(type))
-      : this.selectedUnitName || this.toTroopDisplayName(type);
+      : this.tallyNameText(this.selectedUnitName) || this.toTroopDisplayName(type);
     this.ghostNode.setSiblingIndex(canvas.children.length - 1);
     this.ghostNode.active = true;
     Tween.stopAllByTarget(this.ghostNode);

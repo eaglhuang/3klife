@@ -1,0 +1,21 @@
+{
+  "task": "dc-76-spring-turban",
+  "note": "開場故事黃巾提前",
+  "translations": {
+    "zh-CN": {
+      "story.opening.gate.body": "打赢城郊这一仗，才能进入下一季。输了不扣任何东西，可以马上再打。",
+      "story.opening.gate.fast_forward": "城郊黄巾还没打赢，打赢才能进入下一季",
+      "ui.opening.outing_wait": "少年们还小，派不出去。打退城郊黄巾、有大人来投靠后，就能出巡。"
+    },
+    "en": {
+      "story.opening.gate.body": "Win the battle outside town to move on to the next season. Losing costs nothing and you can retry at once.",
+      "story.opening.gate.fast_forward": "Beat the Yellow Turbans outside town before the next season",
+      "ui.opening.outing_wait": "The youngsters are too young to send out. Patrols open once the Yellow Turbans are beaten and adults join you."
+    },
+    "ja": {
+      "story.opening.gate.body": "町外れの戦いに勝てば次の季節へ進めます。負けても何も失わず、すぐ再挑戦できます。",
+      "story.opening.gate.fast_forward": "町外れの黄巾を倒すと次の季節へ進めます",
+      "ui.opening.outing_wait": "子供たちはまだ出せません。黄巾を退け、大人が仲間になれば巡回できます。"
+    }
+  }
+}

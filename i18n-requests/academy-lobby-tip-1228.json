@@ -1,0 +1,19 @@
+{
+  "task": "academy-lobby-tip-1228",
+  "requests": [
+    {
+      "key": "ui.academy.lobby_tip.rest",
+      "zhTW": "精力偏低，回去記得先休息。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "學府修業中且精力低才出現"
+    },
+    {
+      "key": "ui.academy.lobby_tip.hall",
+      "zhTW": "建議到知識商店把學堂升到 {0} 級。",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "{0} 是下一級學堂等級"
+    }
+  ]
+}

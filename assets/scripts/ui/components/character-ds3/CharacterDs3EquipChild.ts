@@ -10,6 +10,7 @@ import { Button, Node, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
+import { uiString } from '../../kit/UiKitNodes';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
 import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
@@ -17,8 +18,12 @@ import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/He
 import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
 import { SKIN } from '../../general-detail/GeneralDetailSkin';
 import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
-import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
+import { GearSlotPickController, type GearSlotPickFlowView, type GearSwapPlan } from '../../core/GearSlotPickController';
 import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
+import { uiConfirm } from '../../kit/UiPopup';
+import { GEAR_SCREEN_TEXT, GearPickPopupView, screenRootOf } from './GearPickPopupView';
+import { GEAR_BIND_TEXT, gearBindOn, gearRefundText, type GearBindTextKey } from '../../../core/systems/GearBind';
+import { gearDropOn } from '../../coreux/GearDropChoice';
 
 
 /** 道具列只有第一格接資料；評價區目前沒有資料來源，都先不顯示 */
@@ -29,7 +34,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
     private static readonly ROOT_PATH = 'ContentSlot';
     private _gearPick: GearSlotPickController | null = null;
     private _gearPickChanged: (() => void) | null = null;
-    private _gearPickView: GearPickPanelView | null = null;
+    private _gearPickView: GearPickPanelView | GearPickPopupView | null = null;
+    /** 目前資料裡未解鎖的格 */
+    private _lockedSlots = new Set<EquipSlot>();
+    /** 舊面板掛在哪個節點上；內容重建後要重掛 */
+    private _gearPickHost: Node | null = null;
     /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
     private _slotTaps: Map<EquipSlot, () => void> | null = null;
     /** 已經跟著大小變化重擺圖示的名字節點 */
@@ -63,19 +72,34 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
 
     private _openGearPick(slot: EquipSlot): void {
         if (!this._gearPick) return;
-        // 一般裝備還沒有取得來源：沒東西可選就只提示，不開選取面板
-        if (!this._gearPick.hasGearFor(slot)) {
-            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.mount.notOpen', '此功能尚未開放'), duration: 2 });
+        // 打仗掉落開著（?gearDrop=1）裝備就算開放
+        const open = gearDropOn();
+        if (open && this._lockedSlots.has(slot)) {
+            this._toast('ui.gear_screen.locked_slot', GEAR_SCREEN_TEXT['ui.gear_screen.locked_slot']);
             return;
         }
-        this._gearPick.open(slot);
+        // 一般裝備還沒有取得來源：沒東西可選就只提示，不開選取面板
+        if (!open && !this._gearPick.hasGearFor(slot)) {
+            this._toast('ui.lobby.mount.notOpen', '此功能尚未開放');
+            return;
+        }
+        const noGear = gearBindOn()
+            ? services().i18n.tr('ui.gear_bind.no_gear', GEAR_BIND_TEXT['ui.gear_bind.no_gear'])
+            : services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']);
+        this._gearPick.open(slot, open ? noGear : '');
         this._renderGearPick();
+    }
+
+    private _toast(key: string, zhTW: string): void {
+        services().event.emit('SHOW_TOAST', { message: services().i18n.tr(key, zhTW), duration: 2 });
     }
 
     private _onGearPickClick(kind: GearPickClick, index: number): void {
         const controller = this._gearPick;
         if (!controller) return;
         let changed = false;
+        const plan = kind === 'pick' ? controller.swapPlan(index) : null;
+        if (plan) { void this._confirmSwap(controller, index, plan); return; }
         if (kind === 'pick') changed = controller.choose(index)?.ok === true;
         else if (kind === 'unequip') changed = controller.unequip()?.ok === true;
         else if (kind === 'manage') controller.toggleManage();
@@ -86,10 +110,32 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
         if (changed) this._gearPickChanged?.();
     }
 
+    /** 換裝會分解舊的：先問（?gearBind=1） */
+    private async _confirmSwap(controller: GearSlotPickController, index: number, plan: GearSwapPlan): Promise<void> {
+        const text = (key: GearBindTextKey, ...args: string[]) => ({ key, zhTW: GEAR_BIND_TEXT[key], args });
+        const refund = gearRefundText(plan.refund, (key, ...args) => uiString(text(key, ...args)));
+        const answer = await uiConfirm(screenRootOf(this.hostNode), {
+            key: 'general.gearSwap', tone: 'danger', title: text('ui.gear_bind.confirm_title'),
+            body: text('ui.gear_bind.confirm_body', plan.newName, plan.oldName, refund),
+            confirm: text('ui.gear_bind.confirm_yes'), cancel: text('ui.gear_bind.confirm_no'),
+        });
+        if (answer !== 'confirm' || controller !== this._gearPick) return;
+        const changed = controller.choose(index, plan)?.ok === true;
+        this._renderGearPick();
+        if (!changed) return;
+        services().event.emit('SHOW_TOAST', { message: controller.swappedText(plan), duration: 2 });
+        this._gearPickChanged?.();
+    }
+
     private _renderGearPick(): void {
         if (!this._gearPick) return;
-        if (!this._gearPickView) {
-            this._gearPickView = new GearPickPanelView(this.hostNode, (kind, index) => this._onGearPickClick(kind, index));
+        // 換武將後內容節點重建，舊面板跟著被拆掉：掛不在原處就重做
+        const lost = this._gearPickHost !== null && (this._gearPickHost !== this.hostNode || this.hostNode.getChildByName('gearPickPanel') === null);
+        if (!this._gearPickView || (this._gearPickView instanceof GearPickPanelView && lost)) {
+            const click = (kind: GearPickClick, index: number): void => this._onGearPickClick(kind, index);
+            const popup = gearDropOn();
+            this._gearPickView = popup ? new GearPickPopupView(this.hostNode, click) : new GearPickPanelView(this.hostNode, click);
+            this._gearPickHost = popup ? null : this.hostNode;
         }
         const view: GearSlotPickFlowView = this._gearPick.getFlowView();
         this._gearPickView.render(view);
@@ -108,12 +154,13 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
 
     private _applyEquipCards(slots: readonly GearSlotView[]): void {
         const cards = buildDs3EquipCards(slots);
+        this._lockedSlots = new Set(slots.filter((s) => s.state === 'LOCKED').map((s) => s.slot));
         EQUIP_SLOTS.forEach((slot, i) => {
             const card = cards[i];
             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
             this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
-            const soon = slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
+            const soon = !gearDropOn() && slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
             this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, soon ? services().i18n.tr('ui.academy.ux.deck_locked_slot', '尚未開放') : card?.name ?? '');
             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
             this._setLabelText(`EquipRarity_${slot}`, '');
@@ -164,5 +211,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
         return null;
     }
 
-    public override onUnmount(): void { /* no-op */ }
+    public override onUnmount(): void {
+        if (this._gearPickView instanceof GearPickPopupView) this._gearPickView.destroy();
+    }
 }

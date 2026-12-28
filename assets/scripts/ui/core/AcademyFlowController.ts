@@ -40,6 +40,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
 import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
 import { tr } from '../world/anim/WorldMapI18n';
 import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
+import { applyTrialEnrollBonus, type TrialEnrollBonus, type TrialEnrollHooks } from '../../core/systems/TenYearTrialEnrollBonus';
 import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
 import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
 import {
@@ -339,6 +340,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
      * 查傳承者的邏輯在呼叫端，這裡只吃結果。
      */
     childOrigin?(childId: string): string | null;
+    /** 十歲歷練入學加成（?trialPath=1 才有；沒接就沒有加成，流程與原來相同） */
+    trialEnroll?: TrialEnrollHooks;
     /** 孩子雙親已學的戰法 id（傳承提示用）；缺值＝沒有傳承提示 */
     parentTactics?(childId: string): readonly string[];
     /** 上一屆學府結業摘要（屆次傳承）；沒接或沒有就不加成 */
@@ -365,6 +368,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 一堂課（TRAIN 且回合前進）權威端落盤後呼叫一次；沒接就不通知（城市經驗「上課」用） */
+    onLessonCompleted?(lesson: AcademyLessonCompleted): void;
     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
     /** 重大共鳴用共用領獎畫面：回 null＝顯示不了（退回打斷彈窗）；resolve true＝玩家收起，false＝被系統關掉 */
@@ -738,11 +743,17 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         // 讀完就收掉「讀取中」，不讓它停在畫面上
         this._deps.hideToast?.();
         // 先生空位告示：開關關閉時不讀教官卡、_refreshReplacement 直接返回，不推算、不跳
-        await this._loadReplacementCards();
-        this._refreshReplacement();
-        if (this._deps.isActive()) await this.openSession();
-        else await this.openEnroll();
-        this._showReplacement();
+        try {
+            await this._loadReplacementCards();
+            this._refreshReplacement();
+            if (this._deps.isActive()) await this.openSession();
+            else await this.openEnroll();
+            this._showReplacement();
+        } catch (err) {
+            // 教官卡讀不到、畫面開到一半出錯：一樣要說一聲
+            console.warn('[AcademyFlow] 開學府畫面失敗', err);
+            this._deps.toast(this._t('sess.err.generic'));
+        }
     }
 
     /** 學府先生空位推算（開關開著才走）：同一回合只推算一次；推算後有待補就交給告示流程 */
@@ -1128,7 +1139,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const blockNotice = governing ? this._t('enroll.err.governor')
             : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
             : blockReason === 'no_token' ? this._t('enroll.need_token_next_season')
-            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
+            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor')
+            : child && elig.blocked ? this._t('enroll.err.failed', this._blockReasonText(child)) : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
@@ -1226,7 +1238,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._worldSeed = await this._deps.api.issueSeed();
             // 先開學府任務（占用由任務框架登記，孩子忙碌時在這裡被擋下）；落盤失敗再撤回
             const qid = await this._deps.api.acceptTask(child.id, `academy:enroll:${child.id}:${this._deps.admissionTurn()}:${Date.now().toString(36)}`);
-            const snapshot = this._buildSnapshot(child, cards);
+            const trial = this._deps.trialEnroll?.bonusFor(child.id) ?? null;
+            const snapshot = this._buildSnapshot(child, cards, trial);
             this._manager.begin(snapshot);
             // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
             const fresh = this._store.read();
@@ -1239,6 +1252,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             try {
                 await this._deps.api.saveRecord(this._store.read());
                 committed = true;
+                // 落盤成功才兌現歷練加成：失敗的入學不消耗（見 enroll 的 catch / 落盤失敗分支）
+                if (trial) this._deps.trialEnroll?.consume(child.id);
                 await release?.();
                 this._qid = qid;
             } catch {
@@ -1257,7 +1272,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
             if (welcome) { this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body); this._lineSpeaker = 'ami'; }
-            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
+            const doneText = this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN));
+            this._deps.toast(trial && trial.total > 0 ? `${doneText}；${this._t('enroll.trial_bonus', child.name, trial.total)}` : doneText, 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
             this._deps.onChanged?.();
@@ -1321,14 +1337,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._refreshEnroll();
     }
 
-    private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[]): AcademyStateSnapshot {
+    private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[], trial: TrialEnrollBonus | null = null): AcademyStateSnapshot {
         const childOrigin = this._deps.childOrigin?.(child.id) ?? null;
         const originTalent = applyOriginTalent({ str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 }, childOrigin);
         const admission: AcademyAdmission = {
             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
             // 出身天賦（#4238）：開局五維套用出身加減；出身依傳承專家裁決（見 deps.childOrigin），取不到就沒有天賦
-            initialStats: originTalent.stats,
+            initialStats: trial ? applyTrialEnrollBonus(originTalent.stats, trial) : originTalent.stats,
             childOrigin: childOrigin,
             // 校內事件（PROG-2-11179）：入學年齡；出身為 null 時孤兒向事件不抽
             childAge: Math.floor(child.age ?? 0),
@@ -1995,6 +2011,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._refreshSession();
                 return false;
             }
+            const lesson = academyLessonCompletedOf(before.committed, next, action);
+            if (lesson) this._deps.onLessonCompleted?.(lesson);
             for (const step of stepped.bondSteps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
             this._notice = '';
             this._picked = [];
@@ -3358,6 +3376,21 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 }
 
 /** 教官好感合計：動作前後比較，上升＝師恩（外出相遇、校內事件） */
+/** 一堂課完成：子嗣＋完成後的已完成回合數（同一堂的去重鍵） */
+export interface AcademyLessonCompleted {
+    readonly childId: string;
+    readonly completedTurn: number;
+}
+
+/** 這一步是不是完成一堂課：TRAIN 且回合前進才算；其餘回 null */
+export function academyLessonCompletedOf(
+    before: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, action: { readonly actionType: string },
+): AcademyLessonCompleted | null {
+    if (action.actionType !== 'TRAIN') return null;
+    if (completedTurnsOf(next) <= completedTurnsOf(before)) return null;
+    return { childId: next.childId, completedTurn: completedTurnsOf(next) };
+}
+
 function bondTotalOf(snap: Readonly<AcademyStateSnapshot>): number {
     return Object.values(snap.schoolMentorBond ?? {}).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
 }

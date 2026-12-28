@@ -1,8 +1,8 @@
 // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
-/** IntelPurchaseModel — 打聽消息的流程（純 TS）。預設關；價格只用 intel-purchase.json（暫定值，待數值企劃確認）。 */
+/** IntelPurchaseModel — 打聽消息的流程（純 TS）。入口預設關；價格只用 intel-purchase.json。 */
 import { PREVIEW } from 'cc/env';
 import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
-import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+import { addsIntel, buyIntel, intelText, listIntelTiers, RUMOR_TUNING, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
 import type { NationState } from '../../core/systems/RivalNations';
 import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
 
@@ -13,8 +13,8 @@ export function intelForecastFlagged(preview: boolean = PREVIEW, search?: string
     return /[?&]intelForecast=1(&|$)/.test(query);
 }
 
-/** 假消息：花費與成功率都是暫定值，待數值企劃裁定；改這裡即可 */
-export const FALSE_INTEL_TUNING = { cost: 200, believeChance: 0.5 };
+/** 假消息：花費與成功率在 intel-purchase.json（暫定） */
+export const FALSE_INTEL_TUNING = RUMOR_TUNING;
 
 /** 要先有打聽情報的預覽旗標，再加 ?falseIntel=1 */
 export function falseIntelFlagged(preview: boolean = PREVIEW, search?: string): boolean {
@@ -28,13 +28,6 @@ export interface FalseIntelPort {
     unlocks: () => readonly string[];
     planted: Map<string, FalseIntelResult>;
     random: () => number;
-}
-
-/** 預覽建置且網址帶 ?intelPrice=v2 才用候選檔位 */
-export function candidatePriceFlagged(preview: boolean = PREVIEW, search?: string): boolean {
-    if (!preview) return false;
-    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    return /[?&]intelPrice=v2(&|$)/.test(query);
 }
 
 /** 情報呼應（內政提醒、外交標記）：預覽建置且網址帶 ?intelEcho=1 */
@@ -51,6 +44,8 @@ export interface IntelShopPort {
     tr: (key: string, zhTW: string, ...args: string[]) => string;
     /** 本季打聽過的內容（鍵「季|勢力」） */
     bought: Map<string, IntelMemo>;
+    /** 扣款到記帳之間壓住存檔，放行時一次寫入；沒給就不壓 */
+    hold?: () => () => Promise<void>;
     /** 沒給就沒有假消息 */
     falseIntel?: FalseIntelPort;
     /** 目前銀兩 */
@@ -58,6 +53,8 @@ export interface IntelShopPort {
     /** 扣銀兩；不足回 false */
     pay: (amount: number) => Promise<boolean>;
     save: () => WorldStageSave;
+    /** 下一季會向玩家宣戰的諸侯；沒給＝只看天下大勢 */
+    raiders?: () => ReadonlySet<string>;
     /** 下一季序號 */
     nextSeason: () => number;
     locale: () => string;
@@ -113,10 +110,15 @@ export function canPlant(port: IntelShopPort, nations: readonly NationState[], n
 
 export async function plantRumor(port: IntelShopPort, nations: readonly NationState[], nationId: string): Promise<'ok' | 'no_silver' | 'unavailable'> {
     if (!canPlant(port, nations, nationId)) return 'unavailable';
-    if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
-    const result = plant(port, nations, nationId, port.falseIntel!.random);
-    if (result) port.falseIntel!.planted.set(nationId, result);
-    return 'ok';
+    const release = port.hold?.();
+    try {
+        if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
+        const result = plant(port, nations, nationId, port.falseIntel!.random);
+        if (result) port.falseIntel!.planted.set(nationId, result);
+        return 'ok';
+    } finally {
+        await release?.();
+    }
 }
 
 export interface IntelShortcuts {
@@ -147,7 +149,7 @@ export async function purchaseIntel(
     // 買過更高或同一檔：免費重看
     if (memo && (!offer || offer.due <= 0)) return { ok: true, lines: memo.lines };
     const result = buyIntel({
-        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), purchase: port.purchase,
+        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), purchase: port.purchase, ...(port.raiders ? { raiders: port.raiders() } : {}),
     });
     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
     // 補差額卻沒有比已知多就不收錢
@@ -167,6 +169,7 @@ export async function purchaseIntel(
     paying.set(port.bought, busy);
     if (busy.has(key)) return { ok: false, reason: 'unavailable' };
     busy.add(key);
+    const release = port.hold?.();
     try {
         if (!(await port.pay(due))) return { ok: false, reason: 'no_silver' };
         const own = reportLines(port, report, tier, names);
@@ -178,10 +181,11 @@ export async function purchaseIntel(
         return { ok: true, lines };
     } finally {
         busy.delete(key);
+        await release?.();
     }
 }
 
-/** 資料檔檔位用 intelLines；候選檔位多「有動靜」與件數兩句 */
+/** intelLines 之外多「有動靜」與件數兩句 */
 function reportLines(port: IntelShopPort, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
     if (report.direction === 'moving') {
         return [intelText('intel.season', port.locale()).replace('{season}', String(report.season)), port.tr('ui.intel.dir_moving', '下一季會有動靜')];

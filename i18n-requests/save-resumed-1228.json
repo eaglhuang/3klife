@@ -1,0 +1,40 @@
+{
+  "task": "save-resumed-1228",
+  "requests": [
+    {
+      "key": "ui.save_resumed.toast",
+      "zhTW": "已接回第 {0} 年{1}季的進度",
+      "screen": "大廳提示",
+      "maxWidth": 20,
+      "note": "接回雲端進度時；{0}＝年、{1}＝季"
+    },
+    {
+      "key": "ui.save_resumed.season_1",
+      "zhTW": "春",
+      "screen": "大廳提示",
+      "maxWidth": 20,
+      "note": "接回雲端進度時；{0}＝年、{1}＝季"
+    },
+    {
+      "key": "ui.save_resumed.season_2",
+      "zhTW": "夏",
+      "screen": "大廳提示",
+      "maxWidth": 20,
+      "note": "接回雲端進度時；{0}＝年、{1}＝季"
+    },
+    {
+      "key": "ui.save_resumed.season_3",
+      "zhTW": "秋",
+      "screen": "大廳提示",
+      "maxWidth": 20,
+      "note": "接回雲端進度時；{0}＝年、{1}＝季"
+    },
+    {
+      "key": "ui.save_resumed.season_4",
+      "zhTW": "冬",
+      "screen": "大廳提示",
+      "maxWidth": 20,
+      "note": "接回雲端進度時；{0}＝年、{1}＝季"
+    }
+  ]
+}

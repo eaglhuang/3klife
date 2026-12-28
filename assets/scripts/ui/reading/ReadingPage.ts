@@ -71,8 +71,17 @@ export function mountReadingPage(parent: Node, options: ReadingPageOptions): Rea
             const x = pad / 2;
             const blockTop = (fit.nameHeight + fit.textHeight) / 2;
             if (row.name) text(node, 'Name', row.name, { x, y: blockTop - fit.nameHeight / 2, w: fit.textWidth, h: fit.nameHeight }, READING.name, true, true);
-            text(node, 'Text', fit.text, { x, y: blockTop - fit.nameHeight - fit.textHeight / 2, w: fit.textWidth, h: fit.textHeight },
-                row.kind === 'heading' ? READING.name : READING.text, row.kind === 'heading', true);
+            if (row.action) {
+                // 可點的列：整列是一顆次要鈕，點了送出 action（例如季報的各城上繳 → 各城收益總表）
+                const tap = mountUiButton(node, { id: 'reading.row', role: 'secondary', text: { literal: fit.text } }, (event) => {
+                    if (event.type === 'press') options.onAction(row.action!);
+                });
+                tap.node.name = 'RowTap';
+                tap.place(0, 0, w, fit.height);
+            } else {
+                text(node, 'Text', fit.text, { x, y: blockTop - fit.nameHeight - fit.textHeight / 2, w: fit.textWidth, h: fit.textHeight },
+                    row.kind === 'heading' ? READING.name : READING.text, row.kind === 'heading', true);
+            }
             const next = rows[i + 1];
             if (next && row.kind !== 'heading' && next.kind !== 'heading') {
                 const line = uiNode(node, 'Line').addComponent(Graphics);
