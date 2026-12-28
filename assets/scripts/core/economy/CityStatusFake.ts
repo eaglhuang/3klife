@@ -6,9 +6,12 @@
  * 這裡的函式都是純函式，不載入引擎，給顯示層與測試共用。
  */
 
-export type CityTier = 'small' | 'mid' | 'large' | 'capital';
-/** 升級階段：小城→中城、中城→大城、大城→都城；都城為 max */
-export type UpgradeStage = 'toMid' | 'toLarge' | 'toCapital' | 'max';
+/** 規模五階：殘破小鎮 → 小城 → 中城 → 大城 → 都城（由低到高） */
+export type CityTier = 'ruin' | 'small' | 'mid' | 'large' | 'capital';
+/** 規模由低到高的順序 */
+export const TIER_ORDER: readonly CityTier[] = ['ruin', 'small', 'mid', 'large', 'capital'];
+/** 升級階段：殘破小鎮→小城、小城→中城、中城→大城、大城→都城；都城為 max */
+export type UpgradeStage = 'toSmall' | 'toMid' | 'toLarge' | 'toCapital' | 'max';
 export type StatKey =
     | 'livelihood' | 'construction' | 'order'
     | 'fertility' | 'fishing' | 'livestock'
@@ -30,7 +33,7 @@ export const STAT_LABEL_ZH: Record<StatKey, string> = {
     fertility: '土地肥沃', fishing: '漁業', livestock: '畜牧打獵',
     commerce: '商業', dining: '餐飲', tools: '工具產業',
 };
-export const TIER_NAME_ZH: Record<CityTier, string> = { small: '小城', mid: '中城', large: '大城', capital: '都城' };
+export const TIER_NAME_ZH: Record<CityTier, string> = { ruin: '殘破小鎮', small: '小城', mid: '中城', large: '大城', capital: '都城' };
 /** 治安低於此值時升級暫停 */
 export const ORDER_PAUSE_BELOW = 30;
 
@@ -79,6 +82,12 @@ export interface CityStatusFake {
 }
 
 const STAGE_RULES: Record<Exclude<UpgradeStage, 'max'>, CityStatusStage> = {
+    // 暫定數值（示意）：殘破小鎮→小城的經驗與花費尚未定案，之後由雲端／策劃給值（TODO(cloud-calc)）
+    toSmall: {
+        stage: 'toSmall', target: 'small', expNeed: 40, conditions: [],
+        costSilver: 300, costGrain: 100,
+        afterKey: 'city.status.after.toSmall', afterZh: '多開 3 個官位',
+    },
     toMid: {
         stage: 'toMid', target: 'mid', expNeed: 100, conditions: [],
         costSilver: 800, costGrain: 300,
@@ -100,6 +109,7 @@ const STAGE_RULES: Record<Exclude<UpgradeStage, 'max'>, CityStatusStage> = {
 
 /** 城的規模 → 升級階段（純函式） */
 export function stageOf(tier: CityTier): UpgradeStage {
+    if (tier === 'ruin') return 'toSmall';
     if (tier === 'small') return 'toMid';
     if (tier === 'mid') return 'toLarge';
     if (tier === 'large') return 'toCapital';
