@@ -3338,6 +3338,8 @@ export class LobbyScene extends Component {
         const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_home_desc'
             ? i18n.tr(guard.messageKey, '孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪他們吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
             : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
+        // 導流卡要點到掛「！」的武將才看得到：按下學府的當下先把原因說出來，不讓按鈕看起來沒反應
+        services().event.emit('SHOW_TOAST', { message: speech, duration: 4 });
         const route = guard.actionRedirectRoute;
         this._guideQueue.enqueue({
             id: 'academy-empty-guide',
@@ -3354,15 +3356,7 @@ export class LobbyScene extends Component {
                 if (route === 'shrine') {
                     this._openClanShrine();
                 } else if (route === 'matchmaker') {
-                    const offer = services().session.matchmakerOffer();
-                    if (!services().session.isAdultHousehold()) this._showToast(this._householdNoticeText());
-                    if (offer.open) {
-                        this._enqueueMatchmakerGuide({
-                            promptType: 'first-visit',
-                            candidates: offer.candidates,
-                            remaining: offer.remaining,
-                        });
-                    }
+                    this._openMatchmakerDialog({ promptType: 'first-visit' });
                 }
             },
             onDecline: () => {
@@ -3981,6 +3975,7 @@ export class LobbyScene extends Component {
     public openMentorCardDetail(card: MentorCardData, title: string): void {
         const host = this._mentorCardHost;
         if (!host) {
+            this._showNotOpenYet();
             return;
         }
         this._mentorCardDetail.open(card, title);
@@ -4447,6 +4442,7 @@ export class LobbyScene extends Component {
     public openGeneralJournal(generalId?: string): void {
         const host = this._generalJournalHost;
         if (!host || !this._generalJournal) {
+            this._showNotOpenYet();
             return;
         }
         if (generalId) this._generalJournal.select(generalId);
@@ -4749,6 +4745,7 @@ export class LobbyScene extends Component {
     }
 
     private _openWishAltar(): void {
+        if (!this._wishOffer.wishAltarHost) { this._showNotOpenYet(); return; }
         this._wishOffer.openWishAltar();
     }
 
@@ -4760,6 +4757,7 @@ export class LobbyScene extends Component {
     private _openTournament(): void {
         const host = this._tournamentHost;
         if (!host || !this._tournament) {
+            this._showNotOpenYet();
             return;
         }
         this._tournament.reset();
@@ -4788,6 +4786,7 @@ export class LobbyScene extends Component {
     private _openBattleReview(): void {
         const host = this._battleReviewHost;
         if (!host || !this._battleReview) {
+            this._showNotOpenYet();
             return;
         }
         this._battleReview.reset();
@@ -4815,6 +4814,7 @@ export class LobbyScene extends Component {
     private _openJournalHub(): void {
         const host = this._journalHubHost;
         if (!host || !this._journalHub) {
+            this._showNotOpenYet();
             return;
         }
         // 遊戲中到期的派遣也在開板時結算發獎（PROG-2-1182）
@@ -7343,7 +7343,9 @@ export class LobbyScene extends Component {
         // 閒置武將季初舉手（QLIFE-04）：本季還沒回覆的人優先上場並掛「！」；技能與場景名稱走 i18n
         session.idleNameResolver = (kind, id) => services().i18n.t(`life.${kind}.${id}`);
         const idleIds = new Set(session.idleProposalIds());
-        const volunteerIds = owned.filter(c => !c.assigned && (volunteerOf?.(c.id) || idleIds.has(c.id))).map(c => c.id);
+        // 孩童點下去只講孩童閒聊（見 _onHallActorTap），不給他掛點了沒有按鈕的「！」
+        const isChild = (id: string): boolean => isChildSpeaker(session.roster.find((g) => g.id === id)?.age);
+        const volunteerIds = owned.filter(c => !c.assigned && !isChild(c.id) && (volunteerOf?.(c.id) || idleIds.has(c.id))).map(c => c.id);
         const plan = planHallWalkers({
             state: this._hallWalkerState,
             nowSec: Date.now() / 1000,
@@ -7365,18 +7367,21 @@ export class LobbyScene extends Component {
         const markStyleById = new Map<string, string>();
         // PROG-2-9610 / PROG-2-9613：大廳通用導流（晉升、媒人叩門等），挑一位在場走動的武將頭頂掛大金色「！」；
         // 已選的人還在場就沿用（輪替不換人，玩家看到的標記與點到的泡泡才是同一位）
-        if (this._guideQueue.hasPending && generals.length > 0) {
+        // 少年來訪卡例外：來訪者本人點下去就是那張卡（見 _onHallActorTap 的 visitCard），照樣可以掛
+        const visitCard = this._guideQueue.peek()?.id === 'first-year-youth-visit';
+        const speakers = generals.filter((g) => !isChild(g.id) || (visitCard && g.id === visitorId));
+        if (this._guideQueue.hasPending && speakers.length > 0) {
             // 「！」掛在來訪者本人頭上；他上不了場（沒有圖、人不在城裡）才由在場的人代為轉告
-            if (visitorId && generals.some((g) => g.id === visitorId)) this._guideQueue.setAnchorGeneralId(visitorId);
-            const anchorId = this._guideQueue.bindAnchorGeneral(generals);
+            if (visitorId && speakers.some((g) => g.id === visitorId)) this._guideQueue.setAnchorGeneralId(visitorId);
+            const anchorId = this._guideQueue.bindAnchorGeneral(speakers);
             if (anchorId) {
                 this._promotionGuideGeneralId = anchorId;
                 taskMarks.add(anchorId);
                 markStyleById.set(anchorId, this._guideQueue.peek()?.markStyle ?? PROMOTION_MARK_STYLE);
             }
-        } else if (this._pendingPromotionGuide && generals.length > 0) {
-            const kept = generals.find(g => g.id === this._promotionGuideGeneralId);
-            this._promotionGuideGeneralId = (kept ?? generals[0]).id;
+        } else if (this._pendingPromotionGuide && speakers.length > 0) {
+            const kept = speakers.find(g => g.id === this._promotionGuideGeneralId);
+            this._promotionGuideGeneralId = (kept ?? speakers[0]).id;
             taskMarks.add(this._promotionGuideGeneralId);
             markStyleById.set(this._promotionGuideGeneralId, PROMOTION_MARK_STYLE);
         }
@@ -8457,7 +8462,7 @@ export class LobbyScene extends Component {
         this._lobbyHall?.refreshStage(Date.now() / 1000);
     }
 
-    private _openMatchmakerDialog(notice: MatchmakerOfferNotice): void {
+    private _openMatchmakerDialog(notice: Pick<MatchmakerOfferNotice, 'promptType'>): void {
         const session = services().session;
         // 用當下的狀態開窗：通知排隊期間名額、家主都可能變了
         const offer = session.matchmakerOffer();
@@ -9330,7 +9335,7 @@ export class LobbyScene extends Component {
     private async _openDestinyShop(): Promise<void> {
         const host = this._destinyShopHost;
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
-        if (!host || !this._destinyShop) return;
+        if (!host || !this._destinyShop) { this._showNotOpenYet(); return; }
         if (!pool) {
             this._showToast(services().i18n.tr('ui.lobby.toast.hongyan_no_fate', '紅顏池不累計天命值，請切到名將池或限定池。'));
             return;
@@ -9575,6 +9580,7 @@ export class LobbyScene extends Component {
     private _openSageOracle(preferredTargetId: string | null, couple: OracleCouple | null = null): void {
         const host = this._oracleHost;
         if (!host || !this._oracle) {
+            this._showNotOpenYet();
             return;
         }
         this._oracle.open(preferredTargetId, couple);

@@ -168,7 +168,8 @@ export class LobbyCodexPanels {
     }
 
     openUltimateCodex(): void {
-        this._ultimateCodex?.open();
+        if (!this._ultimateCodex) { this.ctx.showNotOpenYet(); return; }
+        this._ultimateCodex.open();
     }
 
     closeUltimateCodex(): void {

@@ -160,7 +160,7 @@ export class LobbyRecordsPanels {
 
     openHonorWall(): void {
         const host = this.honorWallHost;
-        if (!host) return;
+        if (!host) { this.ctx.showNotOpenYet(); return; }
         // session 沒有 saveSnapshot()（舊寫法一點榮譽牆就丟例外、畫面沒反應）：直接取榮譽牆切片與目前年份
         const session = services().session;
         const slice = migrateHonorWallSaveSlice(session.honorWallSlice());
