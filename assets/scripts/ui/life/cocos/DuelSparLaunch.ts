@@ -126,6 +126,7 @@ export function startDojoSpar(parent: Node): Promise<void> {
                 affinityOf: (ownId) => s.pairAffinity(ownId, oppId),
                 seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
                 t,
+                onCompleted: (ownId) => s.recordCityActivity(null, 'general', 'sparring', ownId, ownId === s.leadGeneralId),
             });
             // 寫回與大街入口相同：好感走 applyFriendshipAction（每季上限），輕傷走任務服務（同 requestId 冪等）
             const wb = sparWriteBack(o);

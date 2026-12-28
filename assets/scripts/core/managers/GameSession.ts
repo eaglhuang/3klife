@@ -2147,6 +2147,8 @@ export class GameSession implements AcademyRecordPort {
         if (!result.ok) return result;
         if (!await this._consumeViaItemApi(result.itemId, 1, 'OATH_BANQUET')) return { ok: false, reason: 'no-wine' };
         service.addPair(hostId, guestId, result.affinityGain, 'wine-banquet');
+        // 城市經驗（?cityTribute=1）：只在宴飲真的完成（扣酒、加好感）後記；旗標關閉時 recordCityActivity 不記
+        this.recordCityActivity(null, 'general', 'banquet', hostId, hostId === this._leadGeneralId);
         if (this._autoSave && this._save) await this.save();
         return result;
     }
@@ -8331,7 +8333,7 @@ export class GameSession implements AcademyRecordPort {
     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
         this._cityDev = state;
         this._cityDevCounters = counters;
-        this._cityDevRaw = raw === undefined ? encodeCityDevFull(state, counters) : raw;
+        this._cityDevRaw = raw === undefined ? encodeCityDevFull(state, counters, homeCityId(this.playerHallMapSeat)) : raw;
     }
     /** 季內行動累計（季報用，PROG-2-9155）；只放記憶體，換季後清空，讀檔後從空白重新累計 */
     private _seasonActivity: SeasonActivityLog = emptySeasonActivity();
@@ -13822,7 +13824,7 @@ export class GameSession implements AcademyRecordPort {
         fields.cityEconomy = { ...this._cityEconomy };
         // 旗標開：寫目前的城資料與同季計數器；旗標關：有存過 cityDev 的存檔原樣寫回，沒有的不寫欄位（位元組相同）
         if (cityTributeFlagged()) {
-            this._cityDevRaw = encodeCityDevFull(this._cityDev, this._cityDevCounters);
+            this._cityDevRaw = encodeCityDevFull(this._cityDev, this._cityDevCounters, homeCityId(this.playerHallMapSeat));
             fields.cityDev = this._cityDevRaw;
         } else if (this._cityDevRaw !== null) {
             fields.cityDev = this._cityDevRaw;

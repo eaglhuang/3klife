@@ -73,6 +73,8 @@ export interface SparFlowDeps {
     affinityOf: (ownId: string) => number;
     seedFor: () => number;
     t: (key: string, ...args: string[]) => string;
+    /** 切磋真的完成（有對戰結果、未被取消或重設）時呼叫一次，帶己方武將 id；拒絕、被擋、取消都不呼叫 */
+    onCompleted?: (ownId: string) => void;
 }
 
 /** 名冊武將的最小欄位（GeneralConfig 結構相容）。 */
@@ -162,7 +164,9 @@ export async function runSparFlow(d: SparFlowDeps): Promise<SparSettleOutcome | 
         await new Promise<void>((resolve) => d.view.playStage(outcome, pair, resolve));
         if (!d.runner.isCurrent(g)) return null;
         await d.view.showText(sparResultText(outcome, own, d.opp, d.t));
-        return d.runner.isCurrent(g) ? outcome : null;
+        const current = d.runner.isCurrent(g);
+        if (current && outcome.result) d.onCompleted?.(own.general.id);
+        return current ? outcome : null;
     } finally {
         d.runner.end(g);
     }

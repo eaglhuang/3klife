@@ -11,11 +11,16 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
 import {
     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
-    enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
+    enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
     type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn,
 } from '../assets/scripts/core/systems/CityDevelopment';
 import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
+import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
+import { resetSparSettlements } from '../assets/scripts/core/life/duel/DuelSpar';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import type { CityActorKind } from '../assets/scripts/core/systems/CityContract';
+import cityExpData from '../assets/resources/data/city-exp.provisional.json';
 import { assert, TestSuite } from './TestRunner';
 
 function withFlagSync(on: boolean, run: () => void): void {
@@ -32,6 +37,18 @@ const FALLBACK_RUINED: CityDevEntry = { scale: 'ruined', exp: 0, largeType: null
 
 const ACT = (cityId: string, activityId: string, season: number, byPlayer = true, personId = 'player', actor: 'general' | 'citizen' | 'merchant' | 'locals' = 'general') =>
     ({ cityId, actor, activityId, personId, byPlayer, season });
+
+async function wiredSessionWith(ids: string[]): Promise<GameSession> {
+    FriendshipService.resetInstance();
+    const session = new GameSession(3);
+    session.setRosterStore(new InMemoryRosterStore(ids.map((id) => gen(id))));
+    const store = new PlayerSaveService(new MemoryStorageAdapter());
+    const bundle = createLocalApi(store, { now: () => 1_000 });
+    bundle.setItemAuthority(session.itemAuthority());
+    session.setItemApi(bundle.api);
+    await session.setLeadGeneral(ids[0]);
+    return session;
+}
 
 function gen(id: string): GeneralConfig {
     return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
@@ -95,6 +112,35 @@ const cityIdsOf = (n: number): string[] => Array.from({ length: n }, (_, i) => `
 const ALL_ACT_IDS = ACTS.map((a) => a.id);
 const NON_LOCAL_IDS = ACTS.filter((a) => a.actor !== 'locals').map((a) => a.id);
 const LOCAL_IDS = ACTS.filter((a) => a.actor === 'locals').map((a) => a.id);
+/** 玩家根據地（測試用城 id）；計數器只寫這座城 */
+const HOME_ID = 'city0_x';
+const homeKeysOf = (used: Readonly<Record<string, number>>): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (const k of Object.keys(used)) if (k.startsWith(`${HOME_ID}|`)) out[k] = used[k];
+    return out;
+};
+/** 正常季：根據地三人做非當地活動（每人一次）；其他城當地三項（locals）累積 */
+function normalHome(n: number): { state: CityDevState; counters: CityDevCounters } {
+    const base = runSeason(n, cityIdsOf(n), LOCAL_IDS, ['locals']);
+    return runSeason(n, [HOME_ID], NON_LOCAL_IDS, ['gen_1', 'gen_22', 'player'], base);
+}
+/** 極端季：根據地所有活動×三人×滿次數（repeatMul 長度）；其他城當地累積 */
+function extremeHome(n: number): { state: CityDevState; counters: CityDevCounters } {
+    const base = runSeason(n, cityIdsOf(n), LOCAL_IDS, ['locals']);
+    let st = base.state;
+    let c = base.counters;
+    for (const a of ACTS) {
+        const ps = a.actor === 'locals' ? ['locals'] : ['gen_1', 'gen_22', 'player'];
+        const reps = a.actor === 'locals' ? 1 : a.repeatMul.length;
+        for (const p of ps) {
+            for (let i = 0; i < reps; i++) {
+                const r = recordActivity(st, c, { cityId: HOME_ID, actor: a.actor, activityId: a.id, personId: p, byPlayer: p === 'player', season: 12 }, FALLBACK_LARGE);
+                st = r.state; c = r.counters;
+            }
+        }
+    }
+    return { state: st, counters: c };
+}
 
 export function createCityDevelopmentSuite(): TestSuite {
     const suite = new TestSuite('CityDevelopment (城市規模與經驗)');
@@ -313,7 +359,7 @@ export function createCityDevelopmentSuite(): TestSuite {
     suite.test('同季計數器進存檔字串：舊格式仍可解碼（計數器空）；新格式的城資料與舊解碼一致', () => {
         const state: CityDevState = { alpha: { scale: 'middle', exp: 40, largeType: null } };
         const old = encodeCityDev(state);
-        assert.equals(old, encodeCityDevFull(state, emptyCityDevCounters()), '沒有計數器時位元組不變');
+        assert.equals(old, encodeCityDevFull(state, emptyCityDevCounters(), 'alpha'), '沒有計數器時位元組不變');
         const d0 = decodeCityDevFull(old);
         assert.equals(40, d0.state.alpha.exp);
         assert.equals(0, Object.keys(d0.counters.used).length);
@@ -323,7 +369,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const r = recordActivity(st, counters, ACT('alpha', 'dom_farming', 7, true, p), FALLBACK_RUINED);
             st = r.state; counters = r.counters;
         }
-        const raw = encodeCityDevFull(st, counters);
+        const raw = encodeCityDevFull(st, counters, 'alpha');
         assert.isTrue(raw.indexOf('@7') >= 0, '計數器段以 @季 開頭');
         assert.equals(JSON.stringify(decodeCityDev(raw)), JSON.stringify(decodeCityDev(encodeCityDev(st))), '舊解碼只看城資料');
         const back = decodeCityDevFull(raw);
@@ -333,7 +379,7 @@ export function createCityDevelopmentSuite(): TestSuite {
 
     suite.test('同季計數器跨讀檔保留：同季再做仍遞減、上限不重置；換季後丟掉', () => {
         const base = recordActivity({}, emptyCityDevCounters(), ACT('c1', 'dom_farming', 5), FALLBACK_RUINED);
-        const raw = encodeCityDevFull(base.state, base.counters);
+        const raw = encodeCityDevFull(base.state, base.counters, 'c1');
         const back = decodeCityDevFull(raw);
         const again = recordActivity(back.state, back.counters, ACT('c1', 'dom_farming', 5), FALLBACK_RUINED);
         assert.equals(4, again.gained, '第二次同人同季減半（8→4），不因讀檔重給');
@@ -343,7 +389,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const r = recordActivity(acc.state, acc.counters, ACT('cap', 'dom_farming', 9, true, p), FALLBACK_RUINED);
             return { state: r.state, counters: r.counters };
         }, { state: {} as CityDevState, counters: emptyCityDevCounters() });
-        const capRaw = decodeCityDevFull(encodeCityDevFull(capBase.state, capBase.counters));
+        const capRaw = decodeCityDevFull(encodeCityDevFull(capBase.state, capBase.counters, 'cap'));
         const fourth = recordActivity(capRaw.state, capRaw.counters, ACT('cap', 'dom_farming', 9, true, 'd'), FALLBACK_RUINED);
         assert.equals(0, fourth.gained, '本季上限 24 跨讀檔仍算：前三人已 24，第四人得 0');
     });
@@ -388,33 +434,30 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
-    suite.test('存檔長度（含計數器）：34 城與 61 城；正常季（每城當地三項＋玩家三人在兩城）、重季（每城每項一人）、極端季（每城所有活動×三人）', () => {
+    suite.test('存檔長度（含計數器，只寫根據地）：34 城與 61 城；正常季、極端季（根據地所有活動×三人×滿次數）；極端季根據地計數器全部保留', () => {
         const bytes = (x: string) => new TextEncoder().encode(x).length;
-        // 正常季：每城當地三項；玩家三人在兩城做非當地活動
-        const normal = (n: number) => runSeason(n, ['city0_x', 'city1_x'], NON_LOCAL_IDS, ['gen_1', 'gen_22', 'player'], runSeason(n, cityIdsOf(n), LOCAL_IDS, ['locals']));
-        const heavy = (n: number) => runSeason(n, cityIdsOf(n), NON_LOCAL_IDS, ['player']);
-        const extreme = (n: number) => runSeason(n, cityIdsOf(n), ALL_ACT_IDS, ['gen_1', 'gen_22', 'player']);
         const rows: string[] = [];
         for (const n of [34, 61]) {
-            for (const [label, run] of [['normal', normal], ['heavy', heavy], ['extreme', extreme]] as const) {
+            for (const [label, run] of [['normal', normalHome], ['extreme', extremeHome]] as const) {
                 const r = run(n);
-                const full = encodeCityDevFull(r.state, r.counters);
-                rows.push(`${n} cities ${label}: city-only ${encodeCityDev(r.state).length} / with counters ${full.length} chars (${bytes(full)} utf8)`);
+                const full = encodeCityDevFull(r.state, r.counters, HOME_ID);
+                const back = decodeCityDevFull(full);
+                const homeOnly = homeKeysOf(r.counters.used);
+                rows.push(`${n} cities ${label}: city-only ${encodeCityDev(r.state).length} / with home counters ${full.length} chars (${bytes(full)} utf8), home counter keys ${Object.keys(homeOnly).length}`);
                 assert.isTrue(full.length <= CITY_DEV_MAX_CHARS, `${n} 城 ${label} 超過上限`);
-                assert.equals(n, Object.keys(decodeCityDevFull(full).state).length, `${n} 城 ${label} 城資料保留`);
+                assert.equals(n, Object.keys(back.state).length, `${n} 城 ${label} 城資料保留`);
+                assert.equals(JSON.stringify(decodeCityDev(encodeCityDev(r.state))), JSON.stringify(back.state), `${n} 城 ${label} 城資料與只寫城段一致`);
+                assert.equals(sortedJson(homeOnly), sortedJson(back.counters.used), `${n} 城 ${label} 根據地計數器讀回完全一致（不丟）`);
             }
         }
-        console.log('  cityDev bytes (cap 8192):\n    ' + rows.join('\n    '));
-        const e61 = extreme(61);
-        const raw = encodeCityDevFull(e61.state, e61.counters);
-        const back = decodeCityDevFull(raw);
-        assert.equals(JSON.stringify(decodeCityDev(encodeCityDev(e61.state))), JSON.stringify(back.state), '極端季：城資料與只寫城段的解碼完全一致');
-        assert.isTrue(Object.keys(back.counters.used).length < Object.keys(e61.counters.used).length, '極端季超過上限時確實丟了部分計數器（未超過則這條要改）');
+        console.log('  cityDev bytes (cap 8192; home counters only):\n    ' + rows.join('\n    '));
     });
 
-    suite.test('超過上限：整段超長時只丟計數器，61 城每城的規模、經驗、大城類型全保留', () => {
-        const r = runSeason(61, cityIdsOf(61), ALL_ACT_IDS, ['gen_1', 'gen_22', 'player']);
-        const raw = encodeCityDevFull(r.state, r.counters);
+    suite.test('超過上限：根據地計數器多到超過 8192 時只丟後面的群；61 城每城的規模、經驗、大城類型全保留', () => {
+        // 100 人各做一輪非當地活動：根據地計數器會超過上限
+        const persons = Array.from({ length: 100 }, (_, i) => `p${String(i).padStart(3, '0')}`);
+        const r = runSeason(61, [HOME_ID], NON_LOCAL_IDS, persons, runSeason(61, cityIdsOf(61), LOCAL_IDS, ['locals']));
+        const raw = encodeCityDevFull(r.state, r.counters, HOME_ID);
         assert.isTrue(raw.length <= CITY_DEV_MAX_CHARS, '不超過 8192');
         const back = decodeCityDevFull(raw);
         for (const id of Object.keys(r.state)) {
@@ -425,8 +468,10 @@ export function createCityDevelopmentSuite(): TestSuite {
             assert.equals(want.exp, got.exp, `${id} 經驗`);
             assert.equals(want.largeType, got.largeType, `${id} 大城類型`);
         }
+        const homeOnly = homeKeysOf(r.counters.used);
+        assert.isTrue(Object.keys(back.counters.used).length < Object.keys(homeOnly).length, '確實超過上限而丟了計數器（否則這條要改）');
         for (const k of Object.keys(back.counters.used)) {
-            assert.equals(r.counters.used[k], back.counters.used[k], `計數器 ${k} 值不變（只丟、不改）`);
+            assert.equals(homeOnly[k], back.counters.used[k], `計數器 ${k} 值不變（只丟、不改）`);
         }
     });
 
@@ -437,6 +482,169 @@ export function createCityDevelopmentSuite(): TestSuite {
             .reduce((sum, a) => sum + a.cap, 0);
         console.log(`  per-season cap total ${total}; domestic+population+tax ${share} (${((share / total) * 100).toFixed(1)}%)`);
         assert.isTrue(share * 100 <= total * 30, `占比 ${share}/${total} 超過 30%`);
+    });
+
+    suite.test('單項季上限：不超過全城每季上限總和的 itemSeasonCapShare（值讀自資料檔）；所有活動一律同規則；實際打滿也不超過', () => {
+        const file = cityExpData as unknown as { itemSeasonCapShare: number };
+        assert.equals(file.itemSeasonCapShare, CITY_DEV_TUNING.itemSeasonCapShare, '值讀自資料檔');
+        assert.isTrue(file.itemSeasonCapShare > 0 && file.itemSeasonCapShare <= 1, '比例在 (0,1]');
+        const acts = CITY_DEV_TUNING.activities;
+        const total = acts.reduce((sum, a) => sum + a.cap, 0);
+        const limit = Math.floor(total * file.itemSeasonCapShare + 1e-9);
+        const maxCap = Math.max(...acts.map((a) => a.cap));
+        console.log(`  item season cap: share ${file.itemSeasonCapShare} x total ${total} = ${limit}; largest activity cap ${maxCap} (binding: ${maxCap > limit ? 'yes' : 'no'})`);
+        for (const a of acts) {
+            assert.isTrue(seasonCapOfActivity(a) <= limit, `${a.id} 有效上限超過 ${limit}`);
+            assert.isTrue(seasonCapOfActivity(a) <= a.cap, `${a.id} 有效上限不高於自己的 cap`);
+            // 實際打滿：12 人＋玩家，各做滿次數；單項一季得到的經驗不超過 limit
+            let st: CityDevState = {};
+            let c = emptyCityDevCounters();
+            let got = 0;
+            const ps = a.actor === 'locals' ? ['locals'] : ['player', ...Array.from({ length: 12 }, (_, i) => `q${i}`)];
+            for (const p of ps) {
+                for (let rep = 0; rep < 3; rep++) {
+                    const r = recordActivity(st, c, { cityId: HOME_ID, actor: a.actor, activityId: a.id, personId: p, byPlayer: p === 'player', season: 12 }, FALLBACK_LARGE);
+                    st = r.state; c = r.counters;
+                    got += r.gained;
+                }
+            }
+            assert.isTrue(got <= limit, `${a.id} 一季得 ${got} 超過 ${limit}`);
+            assert.isTrue(got <= a.cap, `${a.id} 一季得 ${got} 超過自己的 cap ${a.cap}`);
+        }
+        const toy = [{ ...acts[0], id: 'big', cap: 60 }, { ...acts[0], id: 'x', cap: 20 }, { ...acts[0], id: 'y', cap: 20 }];
+        assert.equals(20, seasonCapOfActivity(toy[0], toy, 0.2), '總和 100 × 0.2 = 20，大項壓到 20');
+        assert.equals(20, seasonCapOfActivity(toy[1], toy, 0.2), '小項不變');
+        assert.equals(60, seasonCapOfActivity(toy[0], toy, 1), '比例 1 不收緊');
+    });
+
+    suite.test('活動編號：每項有固定整數 code、互不相同、已知項目的編號釘死；刪一項的副本讀寫，其餘計數器意義不變', () => {
+        const acts = CITY_DEV_TUNING.activities;
+        const codes = acts.map((a) => a.code);
+        assert.isTrue(codes.every((c) => Number.isInteger(c) && c > 0), '編號是正整數');
+        assert.equals(codes.length, new Set(codes).size, '編號不重複');
+        const codeOf = (id: string) => acts.find((a) => a.id === id)?.code;
+        assert.equals(23, codeOf('trading'), '買賣編號釘死');
+        assert.equals(24, codeOf('banquet'), '宴飲編號釘死');
+        assert.equals(32, codeOf('locals_pop'), '最後一項編號釘死');
+        // 整個表的計數器：兩城、每城每項兩人
+        const full = acts.filter((a) => a.cap > 0).map((a) => a.id);
+        let st: CityDevState = {};
+        let c = emptyCityDevCounters();
+        for (const cityId of ['city0_x', 'city1_x']) {
+            for (const a of full) {
+                const actor = actorOfAct(a);
+                for (const p of actor === 'locals' ? ['locals'] : ['gen_1', 'player']) {
+                    const r = recordActivity(st, c, { cityId, actor, activityId: a, personId: p, byPlayer: p === 'player', season: 12 }, FALLBACK_LARGE);
+                    st = r.state; c = r.counters;
+                }
+            }
+        }
+        // 副本：拿掉 banquet（它之前的編號不動、之後的也不動）
+        const copy = { ...CITY_DEV_TUNING, activities: acts.filter((a) => a.id !== 'banquet') };
+        const raw = encodeCityDevFull(st, c, HOME_ID, copy.activities);
+        const back = decodeCityDevFull(raw).counters;
+        const want = Object.keys(c.used).filter((k) => k.startsWith(`${HOME_ID}|`) && !k.includes('|banquet')).sort();
+        const got = Object.keys(back.used).sort();
+        assert.equals(JSON.stringify(want.map((k) => [k, c.used[k]])), JSON.stringify(got.map((k) => [k, back.used[k]])), '拿掉一項後，其餘計數器寫入與讀回一致');
+        assert.isTrue(got.every((k) => !k.includes('|banquet')), '被拿掉的項目不會被讀成別的活動');
+        // 同一份字串用完整表讀，也只是少了 banquet
+        const fullBack = decodeCityDevFull(encodeCityDevFull(st, c, HOME_ID)).counters;
+        assert.equals(Object.keys(c.used).filter((k) => k.startsWith(`${HOME_ID}|`)).length, Object.keys(fullBack.used).length, '完整表往返：根據地計數器數量不變');
+    });
+
+    suite.test('計數器存檔：城 id 每城只寫一次（正常季）；群以活動編號指稱', () => {
+        // 正常季（同上一則測試的定義）：每城當地三項；兩城有玩家三人做非當地活動
+        const r = normalHome(34);
+        const full = encodeCityDevFull(r.state, r.counters, HOME_ID);
+        assert.isTrue(full.length < 4000, '正常季不靠丟群');
+        assert.equals(1, full.split('~').length - 1, '計數器段只有根據地一個城段');
+        assert.equals(1, full.split(`~${HOME_ID}`).length - 1, 'city0_x 只出現一次');
+        assert.equals(-1, full.indexOf('~city1_x'), '其他城不寫計數器');
+        assert.equals(34, Object.keys(decodeCityDev(full)).length, '城資料完整');
+    });
+
+    suite.test('買賣占比（實測）：典型玩家與 NPC 多的城，一季買賣經驗占全季經驗的比例；單城買賣上限占全季上限總和', () => {
+        const acts = CITY_DEV_TUNING.activities;
+        const totalCap = acts.reduce((sum, a) => sum + a.cap, 0);
+        const tradingCap = acts.find((a) => a.id === 'trading')!.cap;
+        const run = (seq: readonly [string, string][]) => {
+            let st: CityDevState = {};
+            let c = emptyCityDevCounters();
+            const gained: Record<string, number> = {};
+            for (const [id, p] of seq) {
+                const actor = actorOfAct(id);
+                const r = recordActivity(st, c, { cityId: 'home', actor, activityId: id, personId: p, byPlayer: p === 'player', season: 12 }, FALLBACK_LARGE);
+                st = r.state; c = r.counters;
+                gained[id] = (gained[id] ?? 0) + r.gained;
+            }
+            const total = Object.values(gained).reduce((x, y) => x + y, 0);
+            return { trading: gained.trading ?? 0, total };
+        };
+        // 典型玩家：一季內打鐵、打獵、茶、釣魚、打工各一次，買賣三次（同人遞減）
+        const player = run([['smithing', 'player'], ['hunting', 'player'], ['music_tea', 'player'], ['fishing', 'player'], ['work', 'player'], ['trading', 'player'], ['trading', 'player'], ['trading', 'player']]);
+        // NPC 多：六位商人各買賣一次，另有六位武將各打一次鐵
+        const npcSeq: [string, string][] = [];
+        for (let i = 0; i < 6; i++) npcSeq.push(['trading', `m${i}`], ['smithing', `g${i}`]);
+        const npc = run(npcSeq);
+        const pShare = player.trading / player.total;
+        const nShare = npc.trading / npc.total;
+        console.log(`  trading share: typical player ${player.trading}/${player.total} = ${(pShare * 100).toFixed(1)}%; NPC-heavy city ${npc.trading}/${npc.total} = ${(nShare * 100).toFixed(1)}%; trading cap ${tradingCap} / all-activity cap ${totalCap} = ${((tradingCap / totalCap) * 100).toFixed(1)}%`);
+        assert.isTrue(tradingCap * 100 <= 30 * totalCap, '買賣單項上限不超過全季上限總和的 30%（未超過，不加季上限）');
+    });
+
+    suite.test('宴飲記一次（旗標開，真的完成）；失敗（沒酒、未成年）與旗標關閉都不記', async () => {
+        FriendshipService.resetInstance();
+        // 只數「城×活動」的上限計數（兩段的鍵），不數個人鍵
+        const counted = (s: GameSession) => Object.keys((s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used).filter((k) => k.endsWith('|banquet') && k.split('|').length === 2).length;
+        await withFlag(true, async () => {
+            const s = await wiredSessionWith(['lead', 'b']);
+            await s.addItem('ITEM_WINE_GREEN_PLUM', 2);
+            assert.equals(0, counted(s), '尚未宴飲');
+            assert.isTrue((await s.holdWineBanquet('GREEN_PLUM', 'lead', 'b')).ok, '完成宴飲');
+            assert.equals(1, counted(s), '完成的宴飲記一次');
+            assert.equals(false, (await s.holdWineBanquet('NOPE', 'lead', 'b')).ok, '沒有這種酒');
+            assert.equals(1, counted(s), '失敗的宴飲不記');
+        });
+        await withFlag(false, async () => {
+            const s = await wiredSessionWith(['lead', 'b']);
+            await s.addItem('ITEM_WINE_GREEN_PLUM', 1);
+            assert.isTrue((await s.holdWineBanquet('GREEN_PLUM', 'lead', 'b')).ok);
+            assert.equals(0, counted(s), '旗標關閉不記');
+        });
+    });
+
+    suite.test('切磋記一次：只有完成的切磋（有結果）；拒絕、被擋、取消、重複結算都不記；旗標關閉不記', async () => {
+        const fakeView = (mode: 'serious' | null): SparFlowView => ({
+            pickMode: async () => mode,
+            pickOwn: async () => 'guanyu',
+            playStage: (_o, _p, done) => done(),
+            showText: async () => undefined,
+        });
+        const deps = (view: SparFlowView, runner: SparFlowRunner, calls: string[]): SparFlowDeps => ({
+            view, runner,
+            own: [{ name: '關羽', general: { id: 'guanyu', force: 97, intellect: 75 } }],
+            opp: { name: '呂布', general: { id: 'lvbu', force: 99, intellect: 20 } },
+            quota: { consume: () => 'free' as const },
+            quarter: 3, atArena: false, affinityOf: () => 100, seedFor: () => 4242,
+            t: (key: string) => key,
+            onCompleted: (ownId) => { calls.push(ownId); },
+        });
+        resetSparSettlements();
+        const calls: string[] = [];
+        const first = await runSparFlow(deps(fakeView('serious'), new SparFlowRunner(), calls));
+        assert.isTrue(first !== null && first.started && first.result !== null, '完成');
+        assert.equals('guanyu', calls.join(','), '完成的切磋記一次（己方武將）');
+        await runSparFlow(deps(fakeView('serious'), new SparFlowRunner(), calls));
+        assert.equals(1, calls.length, '同一 seed 的重複結算被擋，不再記');
+        await runSparFlow(deps(fakeView(null), new SparFlowRunner(), calls));
+        assert.equals(1, calls.length, '取消不記');
+        resetSparSettlements();
+        const flagOff = await withFlag(false, async () => {
+            const s = await wiredSessionWith(['lead', 'b']);
+            s.recordCityActivity(null, 'general', 'sparring', 'lead', true);
+            return Object.keys((s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used).length;
+        });
+        assert.equals(0, flagOff, '旗標關閉：切磋不記');
     });
 
     suite.test('生活圈活動：開場三種（打鐵、茶、打獵）都有紀錄點且可得經驗；無紀錄點的四種不接線；技能 id 對照與落點', () => {

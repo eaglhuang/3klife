@@ -31,6 +31,8 @@
     "large": 10,
     "capital": 16
   },
+  "itemSeasonCapShare": 0.2,
+  "itemSeasonCapNote": "單一活動的每季經驗上限不得超過『全城每季上限總和（所有活動 cap 相加）』的此比例（暫定；所有活動一律同規則，不特別處理買賣）。目前各活動 cap 都遠低於此值，此上限尚未實際生效。",
   "steps": [
     {
       "from": "ruined",
@@ -72,6 +74,7 @@
   "activities": [
     {
       "id": "dom_farming",
+      "code": 1,
       "actor": "general",
       "label": "內政・農耕",
       "source": "DomesticTasks.ts:22 farming",
@@ -87,6 +90,7 @@
     },
     {
       "id": "dom_commerce",
+      "code": 2,
       "actor": "general",
       "label": "內政・商業",
       "source": "DomesticTasks.ts:22 commerce",
@@ -102,6 +106,7 @@
     },
     {
       "id": "dom_diplomacy",
+      "code": 3,
       "actor": "general",
       "label": "內政・外交",
       "source": "DomesticTasks.ts:22 diplomacy",
@@ -117,6 +122,7 @@
     },
     {
       "id": "dom_arms",
+      "code": 4,
       "actor": "general",
       "label": "內政・軍備",
       "source": "DomesticTasks.ts:22 arms",
@@ -132,6 +138,7 @@
     },
     {
       "id": "dom_scouting",
+      "code": 5,
       "actor": "general",
       "label": "內政・偵查",
       "source": "DomesticTasks.ts:22 scouting",
@@ -147,6 +154,7 @@
     },
     {
       "id": "fishing",
+      "code": 6,
       "actor": "general",
       "label": "釣魚",
       "source": "inventory: fishing",
@@ -162,6 +170,7 @@
     },
     {
       "id": "smithing",
+      "code": 7,
       "actor": "general",
       "label": "打鐵",
       "source": "inventory: smithing（開場）",
@@ -177,6 +186,7 @@
     },
     {
       "id": "hunting",
+      "code": 8,
       "actor": "general",
       "label": "打獵",
       "source": "inventory: hunting（開場）",
@@ -192,6 +202,7 @@
     },
     {
       "id": "music_tea",
+      "code": 9,
       "actor": "general",
       "label": "茶",
       "source": "inventory: music_tea（茶樓開場）",
@@ -207,6 +218,7 @@
     },
     {
       "id": "ferrying",
+      "code": 10,
       "actor": "general",
       "label": "擺渡",
       "source": "inventory: ferrying",
@@ -222,6 +234,7 @@
     },
     {
       "id": "herbal",
+      "code": 11,
       "actor": "general",
       "label": "採藥",
       "source": "inventory: herbal",
@@ -237,6 +250,7 @@
     },
     {
       "id": "tea_roast",
+      "code": 12,
       "actor": "general",
       "label": "烘茶",
       "source": "inventory: tea_roast",
@@ -252,6 +266,7 @@
     },
     {
       "id": "weaving",
+      "code": 13,
       "actor": "general",
       "label": "織",
       "source": "inventory: weaving",
@@ -267,6 +282,7 @@
     },
     {
       "id": "pottery",
+      "code": 14,
       "actor": "general",
       "label": "陶",
       "source": "inventory: pottery",
@@ -282,6 +298,7 @@
     },
     {
       "id": "carpentry",
+      "code": 15,
       "actor": "general",
       "label": "木工",
       "source": "inventory: carpentry",
@@ -297,6 +314,7 @@
     },
     {
       "id": "wrestling",
+      "code": 16,
       "actor": "general",
       "label": "比武（摔角類技能）",
       "source": "inventory: wrestling",
@@ -312,6 +330,7 @@
     },
     {
       "id": "life_skill",
+      "code": 17,
       "actor": "general",
       "label": "其他生活技能（未逐一列出的 46 種）",
       "source": "inventory: 其餘技能共用 GameSession.ts:3002",
@@ -327,6 +346,7 @@
     },
     {
       "id": "cooking_brew",
+      "code": 18,
       "actor": "general",
       "label": "烹飪",
       "source": "inventory: cooking_brew",
@@ -342,6 +362,7 @@
     },
     {
       "id": "storytelling",
+      "code": 19,
       "actor": "general",
       "label": "說書",
       "source": "inventory: storytelling",
@@ -357,6 +378,7 @@
     },
     {
       "id": "street_stall",
+      "code": 20,
       "actor": "general",
       "label": "擺攤",
       "source": "inventory: street_stall",
@@ -372,6 +394,7 @@
     },
     {
       "id": "work",
+      "code": 21,
       "actor": "general",
       "label": "打工",
       "source": "inventory: work",
@@ -387,6 +410,7 @@
     },
     {
       "id": "outing",
+      "code": 22,
       "actor": "general",
       "label": "巡城（出巡）",
       "source": "inventory: outing",
@@ -402,6 +426,7 @@
     },
     {
       "id": "trading",
+      "code": 23,
       "actor": "merchant",
       "label": "買賣",
       "source": "inventory: trading",
@@ -417,13 +442,14 @@
     },
     {
       "id": "banquet",
+      "code": 24,
       "actor": "general",
-      "label": "宴飲（只加好感，無生活經驗）",
+      "label": "宴飲",
       "source": "inventory: banquet",
-      "recordPoint": "GameSession.ts:2145（不接經驗）",
-      "exp": 0,
-      "playerExp": 0,
-      "cap": 0,
+      "recordPoint": "GameSession.ts _runWineBanquet（addPair 之後，只在完成時）",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
       "repeatMul": [
         1,
         0.5,
@@ -432,13 +458,14 @@
     },
     {
       "id": "sparring",
+      "code": 25,
       "actor": "general",
-      "label": "切磋（目前無經驗）",
+      "label": "切磋",
       "source": "inventory: sparring",
-      "recordPoint": "DuelSparLaunch.ts:131（不接經驗）",
-      "exp": 0,
-      "playerExp": 0,
-      "cap": 0,
+      "recordPoint": "DuelSparFlow.ts runSparFlow（只在完成的切磋結果）",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
       "repeatMul": [
         1,
         0.5,
@@ -447,6 +474,7 @@
     },
     {
       "id": "shop_open",
+      "code": 26,
       "actor": "merchant",
       "label": "開店",
       "source": "inventory: shop_open（無紀錄點）",
@@ -462,6 +490,7 @@
     },
     {
       "id": "academy_class",
+      "code": 27,
       "actor": "general",
       "label": "上課（學府）",
       "source": "inventory: academy_class（無紀錄點）",
@@ -477,6 +506,7 @@
     },
     {
       "id": "academy",
+      "code": 28,
       "actor": "general",
       "label": "學堂",
       "source": "inventory: academy（無紀錄點）",
@@ -492,6 +522,7 @@
     },
     {
       "id": "mishap_duel",
+      "code": 29,
       "actor": "general",
       "label": "比武（武將間小劇場）",
       "source": "inventory: mishap_duel（無紀錄點）",
@@ -507,6 +538,7 @@
     },
     {
       "id": "pop_growth",
+      "code": 30,
       "actor": "citizen",
       "label": "季末人口成長",
       "source": "CityEconomy.ts:83 advancePopulation（GameSession.ts:10415）",
@@ -520,6 +552,7 @@
     },
     {
       "id": "locals_tax",
+      "code": 31,
       "actor": "locals",
       "label": "當地季末上繳",
       "source": "CityTribute.ts:228 cityTributeRowOf",
@@ -533,6 +566,7 @@
     },
     {
       "id": "locals_pop",
+      "code": 32,
       "actor": "locals",
       "label": "當地人口成長",
       "source": "CityEconomy.ts:83 advancePopulation",

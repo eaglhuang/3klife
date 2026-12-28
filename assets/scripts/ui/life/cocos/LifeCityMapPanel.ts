@@ -590,6 +590,7 @@ export class LifeCityMapPanel extends Component {
             affinityOf: (ownId) => s.pairAffinity(ownId, oppReal),
             seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
             t,
+            onCompleted: (ownId) => s.recordCityActivity(null, 'general', 'sparring', ownId, ownId === s.leadGeneralId),
         }).then(async (o) => {
             // 寫回：好感走既有 applyFriendshipAction（含每季上限）；輕傷走任務服務的受傷期（同 requestId 冪等）
             const wb = sparWriteBack(o);

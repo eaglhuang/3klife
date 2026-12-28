@@ -61,6 +61,8 @@ interface StepDef {
 
 interface ActivityDef {
     readonly id: string;
+    /** 存檔用的固定編號（寫在資料裡，永不由陣列順序推）；增刪活動不得改動既有編號 */
+    readonly code: number;
     readonly actor: CityActorKind;
     readonly label: string;
     readonly source: string;
@@ -89,6 +91,8 @@ interface CityDevFile {
     readonly tierToScale: Readonly<Record<string, CityScale>>;
     readonly legacyPopulation: { readonly ruinedBelow: number; readonly middleAt: number; readonly largeAt: number; readonly capitalAt: number };
     readonly postCountByScale: Readonly<Record<CityScale, number>>;
+    /** 單一活動每季經驗上限 ≤ 全城每季上限總和 × 此比例（見 seasonCapOfActivity） */
+    readonly itemSeasonCapShare: number;
     readonly steps: readonly StepDef[];
     readonly activities: readonly ActivityDef[];
     readonly largeTypes: readonly LargeTypeDef[];
@@ -190,6 +194,16 @@ export function emptyCityDevCounters(season: number = -1): CityDevCounters {
     return { season, used: {} };
 }
 
+/**
+ * 單一活動在一季內的經驗上限：不超過「全部活動的 cap 總和 × share」（向下取整），也不超過它自己的 cap。
+ * 所有活動一律同規則（不特別處理買賣）。share 缺值或非有限數時視為 1（不額外收緊）。
+ */
+export function seasonCapOfActivity(act: ActivityDef, acts: readonly ActivityDef[] = CITY_DEV_TUNING.activities, share: number = CITY_DEV_TUNING.itemSeasonCapShare): number {
+    const total = acts.reduce((sum, a) => sum + a.cap, 0);
+    const s = Number.isFinite(share) ? Math.max(0, Math.min(1, share)) : 1;
+    return Math.min(act.cap, Math.floor(total * s + 1e-9));
+}
+
 function withEntry(state: CityDevState, cityId: string, entry: CityDevEntry): CityDevState {
     const out: Record<string, CityDevEntry> = {};
     for (const k of Object.keys(state)) out[k] = state[k];
@@ -211,7 +225,7 @@ export function recordActivity(state: CityDevState, counters: CityDevCounters, i
     const times = fresh.used[personKey] ?? 0;
     const mul = times < act.repeatMul.length ? act.repeatMul[times] : 0;
     const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul + 1e-9);
-    const capLeft = Math.max(0, act.cap - (fresh.used[capKey] ?? 0));
+    const capLeft = Math.max(0, seasonCapOfActivity(act) - (fresh.used[capKey] ?? 0));
     const gained = Math.max(0, Math.min(raw, capLeft));
     const used: Record<string, number> = {};
     for (const k of Object.keys(fresh.used)) used[k] = fresh.used[k];
@@ -396,12 +410,13 @@ export function encodeCityDev(state: CityDevState): string {
 
 /**
  * 同季計數器的存檔段（以 `@` 開頭，舊版解碼時因不是城格式而略過）：
- * `@<季>/<人表>/<群>~<群>…`；人表是本段用到的人名（逗號分隔、轉義後）；每群是 `城.活動序=本季已計經驗`，
- * 後接 `+人序:次數`（同人遞減用）。整群丟棄（不會只剩一半），超過預算時從後面的群開始丟。
+ * `@<季>/<人表>/<城>~<城>…`；人表是本段用到的人名（轉義後、逗號分隔）；每城是 `~城id` 後接若干群，
+ * 每群是 `.活動編號=本季已計經驗`，後接 `+人序:次數`（同人遞減用）。城 id 只寫一次。
+ * 活動編號是資料裡的 code（固定），不是陣列位置。整群丟棄（不會只剩一半），超過預算時從後面的群開始丟。
  */
 const COUNTER_SEG = '@';
 const COUNTER_PERSON_MAX = 40;
-const COUNTER_GROUP_RE = /^([a-z][a-z0-9_]{0,31})\.(\d{1,2})=(\d{1,6})((?:\+\d{1,3}:\d{1,3})*)$/;
+const COUNTER_GROUP_RE = /^(\d{1,3})=(\d{1,6})((?:\+\d{1,3}:\d{1,3})*)$/;
 
 function counterTok(s: string): string {
     return encodeURIComponent(s).replace(/[.~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -412,39 +427,45 @@ function counterTokBack(s: string): string | null {
     try { return decodeURIComponent(s); } catch { return null; }
 }
 
-/** 計數器段；budget 是可用字數上限（超過就丟後面的群） */
-function encodeCounters(counters: CityDevCounters, budget: number): string {
+type CounterGroup = { readonly cityId: string; readonly act: ActivityDef; cap: number; people: { id: string; n: number }[] };
+
+/** 計數器段（只含 homeId 這座城）；budget 是可用字數上限（超過就丟後面的群）。acts 是活動表 */
+function encodeCounters(counters: CityDevCounters, budget: number, acts: readonly ActivityDef[], homeId: string): string {
     if (!Number.isInteger(counters.season) || counters.season < 0) return '';
-    const actIndex = new Map(CITY_DEV_TUNING.activities.map((a, i) => [a.id, i] as const));
-    const groups = new Map<string, { cityId: string; ai: number; cap: number; people: { id: string; n: number }[] }>();
+    const byId = new Map(acts.map((a) => [a.id, a] as const));
+    const groups = new Map<string, CounterGroup>();
     for (const key of Object.keys(counters.used)) {
         const n = counters.used[key];
         if (!Number.isInteger(n) || n <= 0 || n > MAX_EXP) continue;
         const f = key.split('|');
         const cityId = f[0];
-        const actId = f[f.length - 1];
-        const ai = actIndex.get(actId);
-        if (ai === undefined || !CITY_ID_RE.test(cityId)) continue;
-        const gk = `${cityId}.${ai}`;
+        const act = byId.get(f[f.length - 1]);
+        if (!act || cityId !== homeId || !CITY_ID_RE.test(cityId)) continue;
+        const gk = `${cityId}|${act.id}`;
         let g = groups.get(gk);
-        if (!g) { g = { cityId, ai, cap: 0, people: [] }; groups.set(gk, g); }
+        if (!g) { g = { cityId, act, cap: 0, people: [] }; groups.set(gk, g); }
         if (f.length === 2) { g.cap = n; continue; }
         const person = f.slice(2, f.length - 1).join('|');
         if (person.length > COUNTER_PERSON_MAX || n > 999) continue;
         g.people.push({ id: person, n });
     }
-    const list = Array.from(groups.values()).filter((g) => g.cap > 0).sort((a, b) => (a.cityId + a.ai).localeCompare(b.cityId + b.ai));
-    const build = (gs: typeof list): string => {
+    const list = Array.from(groups.values())
+        .filter((g) => g.cap > 0)
+        .sort((a, b) => (a.cityId === b.cityId ? a.act.code - b.act.code : a.cityId < b.cityId ? -1 : 1));
+    const build = (gs: readonly CounterGroup[]): string => {
         const persons: string[] = [];
         const idx = new Map<string, number>();
-        const body = gs.map((g) => {
+        let body = '';
+        let curCity: string | null = null;
+        for (const g of gs) {
+            if (g.cityId !== curCity) { body += `~${g.cityId}`; curCity = g.cityId; }
             const pieces = g.people.map((pp) => {
                 let i = idx.get(pp.id);
                 if (i === undefined) { i = persons.length; idx.set(pp.id, i); persons.push(pp.id); }
                 return `+${i}:${pp.n}`;
             });
-            return `~${g.cityId}.${g.ai}=${g.cap}${pieces.join('')}`;
-        }).join('');
+            body += `.${g.act.code}=${g.cap}${pieces.join('')}`;
+        }
         return `${COUNTER_SEG}${counters.season}/${persons.map(counterTok).join(',')}/${body}`;
     };
     let kept = list;
@@ -453,45 +474,54 @@ function encodeCounters(counters: CityDevCounters, budget: number): string {
     return kept.length === 0 ? '' : seg;
 }
 
-function decodeCounters(seg: string): CityDevCounters {
+function decodeCounters(seg: string, acts: readonly ActivityDef[]): CityDevCounters {
     const f = seg.split('/');
     const m = /^@(\d{1,7})$/.exec(f[0] ?? '');
     if (!m || f.length < 3) return emptyCityDevCounters();
     const persons = f[1] === '' ? [] : f[1].split(',').map(counterTokBack);
     if (persons.some((x) => x === null)) return emptyCityDevCounters();
+    const byCode = new Map(acts.map((a) => [a.code, a] as const));
     const used: Record<string, number> = {};
-    for (const grp of f.slice(2).join('/').split('~')) {
-        if (grp === '') continue;
-        const g = COUNTER_GROUP_RE.exec(grp);
-        if (!g) continue;
-        const act = CITY_DEV_TUNING.activities[Number(g[2])];
-        if (!act) continue;
-        used[`${g[1]}|${act.id}`] = parseInt(g[3], 10);
-        for (const piece of g[4].split('+').slice(1)) {
-            const [pi, times] = piece.split(':');
-            const person = persons[Number(pi)];
-            if (person === undefined || person === null || Number(pi) >= persons.length) continue;
-            used[`${g[1]}|${act.actor}|${person}|${act.id}`] = parseInt(times, 10);
+    for (const city of f.slice(2).join('/').split('~')) {
+        if (city === '') continue;
+        const [cityId, ...grps] = city.split('.');
+        if (!CITY_ID_RE.test(cityId)) continue;
+        for (const grp of grps) {
+            const g = COUNTER_GROUP_RE.exec(grp);
+            if (!g) continue;
+            const act = byCode.get(Number(g[1]));
+            if (!act) continue;
+            used[`${cityId}|${act.id}`] = parseInt(g[2], 10);
+            for (const piece of g[3].split('+').slice(1)) {
+                const [pi, times] = piece.split(':');
+                const person = persons[Number(pi)];
+                if (person === undefined || person === null) continue;
+                used[`${cityId}|${act.actor}|${person}|${act.id}`] = parseInt(times, 10);
+            }
         }
     }
     return { season: parseInt(m[1], 10), used };
 }
 
-/** 存檔字串（城資料＋同季計數器）：城段如 encodeCityDev；有計數器時多一段 `@<季>~…` */
-export function encodeCityDevFull(state: CityDevState, counters: CityDevCounters): string {
+/**
+ * 存檔字串（城資料＋同季計數器）：城段如 encodeCityDev；有計數器時多一段 `@<季>…`。
+ * 計數器只寫玩家根據地（homeId）的：其他城的經驗只在季末一次算完（cityDevSeasonEnd），不需要跨讀檔的計數器。
+ * acts 預設為資料活動表
+ */
+export function encodeCityDevFull(state: CityDevState, counters: CityDevCounters, homeId: string, acts: readonly ActivityDef[] = CITY_DEV_TUNING.activities): string {
     const body = encodeCityDev(state);
     const budget = CITY_DEV_MAX_CHARS - body.length - (body === '' ? 0 : 1);
-    const seg = encodeCounters(counters, budget);
+    const seg = encodeCounters(counters, budget, acts, homeId);
     if (seg === '') return body;
     return body === '' ? seg : `${body};${seg}`;
 }
 
-/** 讀存檔字串（城資料＋同季計數器）；舊格式（沒有 `@` 段）計數器為空 */
-export function decodeCityDevFull(raw: unknown): { readonly state: CityDevState; readonly counters: CityDevCounters } {
+/** 讀存檔字串（城資料＋同季計數器）；舊格式（沒有 `@` 段）計數器為空。acts 預設為資料活動表 */
+export function decodeCityDevFull(raw: unknown, acts: readonly ActivityDef[] = CITY_DEV_TUNING.activities): { readonly state: CityDevState; readonly counters: CityDevCounters } {
     const state = decodeCityDev(raw);
     if (typeof raw !== 'string' || raw.length > CITY_DEV_MAX_CHARS) return { state, counters: emptyCityDevCounters() };
     const seg = raw.split(';').find((p) => p.startsWith(COUNTER_SEG));
-    return { state, counters: seg === undefined ? emptyCityDevCounters() : decodeCounters(seg) };
+    return { state, counters: seg === undefined ? emptyCityDevCounters() : decodeCounters(seg, acts) };
 }
 
 /** 讀存檔字串：缺欄、型別不對、超長、格式壞的都當預設（不丟整份存檔；壞的那一筆丟掉） */
