@@ -1,0 +1,1204 @@
+diff --git a/assets/scripts/battle/shared/BattleJournal.ts b/assets/scripts/battle/shared/BattleJournal.ts
+index beba97094c0d83314a0c6c59dad5488f99c16c23..13cf460830705e33acc1c6a821a2bec786d2136c 100644
+--- a/assets/scripts/battle/shared/BattleJournal.ts
++++ b/assets/scripts/battle/shared/BattleJournal.ts
+@@ -53,6 +53,8 @@ export function battleStateDigest(ctrl: BattleController, random: BattleRandomPo
+     return sha256Hex(stableStringify(JSON.parse(JSON.stringify({
+         units, p: general(ctrl.state.playerGeneral), e: general(ctrl.state.enemyGeneral),
+         fortress: [ctrl.state.playerFortressHp, ctrl.state.enemyFortressHp], turn: snap.turn, food: snap.playerFood,
++        // 關卡回合上限換版：開戰準備就判對不上，不能重播到一半才超限結算
++        limit: services().battle.getTurnLimit(),
+         weather: ctrl.state.weather, sortie: ctrl.getSortieState(), rng: random.read(),
+         deploy: ctrl.getPlayerDeployProgress(), delegate: ctrl.isDelegateEnabled(), duel: ctrl.pendingDuelChoice()?.id ?? null,
+         tactic: [ctrl.getPlayerTacticPointState().current ?? null, ctrl.getEnemyTacticPoints()],
+diff --git a/assets/scripts/battle/views/BattleResumeSession.ts b/assets/scripts/battle/views/BattleResumeSession.ts
+index b89f17c540b8c0946d44ff8b4c315c7cc2bc41b7..7772884bdfb367b98c249efb09c2fffc182b3581 100644
+--- a/assets/scripts/battle/views/BattleResumeSession.ts
++++ b/assets/scripts/battle/views/BattleResumeSession.ts
+@@ -132,6 +132,8 @@ export async function gateUnfinishedBattle(enterBattle: (entry: unknown) => void
+         toast({ key: 'ui.battle_resume.replay_failed', fallback: '上一場戰鬥重播對不上，已收掉' });
+         return 'free';
+     }
++    // 落後的分頁指紋一定不合，不可拿它丟別頁的暫存或開新戰；擋畫面彈窗會自己出現
++    if (battleResumeEnabled() && await services().checkStaleTab()) return 'held';
+     let state = unfinishedBattle(now());
+     if (state.kind === 'save-first') {
+         await services().session.flushBattleClaim?.().catch(() => undefined);
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index aeca938d036214fe3a0f599716e737c259793027..c118d7b93387c8e5b1cc97a1dbe981dde43d8b29 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -2984,7 +2984,6 @@ export class BattleUIBridge {
+       this.appendLog(hlTranslate('battle.log.special_actions', '戰場特定動作：{0}', actions.map(specialActionDisplayName).join('、')));
+     }
+     const specialActions = actions.length > 0 ? { [pgId]: actions } : undefined;
+-    if (result === 'player-win' && sortie) this._captureEnemyGeneral();
+     const stageId = this.ctx.encounterId ?? undefined;
+     const deployedTallyIds = this.ctx.ctrl?.deployedTallyIds ?? [];
+     // 戰鬥結束時主將的精力（已扣奧義成本）是結算的基準，戰後再扣 30（PM 裁定，2026-10-14）
+@@ -3018,6 +3017,8 @@ export class BattleUIBridge {
+       this.ctx.deployRuntime?.showToast(taken, 5);
+       return [taken];
+     }
++    // 抓敵將會自己存檔：確認本頁可以結算才抓
++    if (result === 'player-win' && sortie) this._captureEnemyGeneral();
+     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
+     const allyRef = this.ctx.ctrl?.getAllyAidRef();
+     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
+diff --git a/assets/scripts/core/dialogue/LordLineService.ts b/assets/scripts/core/dialogue/LordLineService.ts
+index 808ffdc4b7d61fd9e74ab7a5668a814d058a0ba6..baeb681cf26b22a2e054e7e3e9ca13f215fa56e0 100644
+--- a/assets/scripts/core/dialogue/LordLineService.ts
++++ b/assets/scripts/core/dialogue/LordLineService.ts
+@@ -1,4 +1,4 @@
+-import { isLineBlockedFor } from '../systems/AdultGate';
++import { isHouseholdMinor, isLineBlockedFor, mentionsBrew } from '../systems/AdultGate';
+ // @spec-source → 天下大勢諸侯來訪（PROG-2-11255）；諸侯台詞檔延遲載入（照 LobbyLineService 寫法）
+ /**
+  * LordLineService — 諸侯來訪面板的台詞（開場／選好選項的反應／選壞選項的反應）。
+@@ -87,7 +87,7 @@ export class LordLineService {
+         if (!file) return null;
+         const specific = file.lords?.[lordId]?.[kind];
+         // 諸侯開口同一道年齡閘（句庫鍵 cao_cao＝名冊 cao-cao）
+-        const allowed = (raw: unknown): string[] => usableLines(raw).filter((line) => !isLineBlockedFor(lordId.replace(/_/g, '-'), line));
++        const allowed = (raw: unknown): string[] => usableLines(raw).filter((line) => !isLineBlockedFor(lordId.replace(/_/g, '-'), line) && !(isHouseholdMinor() && mentionsBrew(line)));
+         const pool = allowed(specific?.[phase]);
+         const lines = pool.length > 0 ? pool : allowed(file.generic?.[phase]);
+         if (lines.length === 0) return null;
+diff --git a/assets/scripts/core/life/work/LifeWorkDesk.ts b/assets/scripts/core/life/work/LifeWorkDesk.ts
+index b9e3c4d1f120b39d12603fee89ac602812cf54e2..be4dce6c2717950866051172626d2bd4f26143de 100644
+--- a/assets/scripts/core/life/work/LifeWorkDesk.ts
++++ b/assets/scripts/core/life/work/LifeWorkDesk.ts
+@@ -26,6 +26,8 @@ export interface LifeWorkDeskPort {
+     readonly commit: (generalId: string, skillId: string, exp: number, quota: PracticeQuotaState) => void;
+     /** 行會雜差（第一年）：silver 回 null＝不開放；pay 付家族銀兩 */
+     readonly errand?: { readonly silver: () => number | null; readonly pay: (silver: number) => boolean };
++    /** 壓住存檔到回傳的函式被呼叫：工錢和次數要落在同一筆 */
++    readonly hold?: () => () => Promise<void>;
+ }
+ 
+ export interface LifeWorkRequest {
+@@ -108,13 +110,19 @@ export class LifeWorkDesk {
+         const id = req.worker.generalId;
+         if (!result) return { ok: false, reason: 'no_job' };
+         const silver = req.venueId === GUILD_VENUE_ID ? this.errandSilver() : null;
+-        const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
+-        if (!paid) return { ok: false, reason: 'closed' };
+-        let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
+-        // 雜差整隊每季一次：另記一筆店的次數
+-        if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
+-        this.port.commit(id, result.skillId, result.exp, quota);
+-        return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
++        // 工錢和次數寫同一筆：分開落盤時中途關掉，雜差銀兩可以再領
++        const release = this.port.hold?.();
++        try {
++            const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
++            if (!paid) return { ok: false, reason: 'closed' };
++            let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
++            // 雜差整隊每季一次：另記一筆店的次數
++            if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
++            this.port.commit(id, result.skillId, result.exp, quota);
++            return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
++        } finally {
++            void release?.();
++        }
+     }
+ }
+ 
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 5afcf4d55ceb9942cf71849de4f8a3aac7c50e7b..ab63647fb78a3b8c19e7b559cf678ee8c6bf5c6e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7705,7 +7705,7 @@ export class GameSession implements AcademyRecordPort {
+         // 限時道具：登入切日時回收已過期的物件庫列（PROG-2-1364）
+         this.sweepExpiredInventory(epochMs);
+         // 三國日報：當天第一次登入依前 24h 行為紀錄生成（PROG-2-1170）
+-        this._dailyNews = refreshDailyNews(this._dailyNews, this._playerLogs, this._roster.getAll().map((g) => ({ name: g.name })), epochMs, this._random);
++        this._dailyNews = refreshDailyNews(this._dailyNews, this._playerLogs, this._roster.getAll().map((g) => ({ name: g.name, adult: this.isAdultGeneral(g.id) })), epochMs, this._random);
+         // 七天歷程（RET-12）：依登入日與事實寫入觸發點日誌；每個觸發點只寫一次
+         const journey = advanceSevenDayJourney(this._sevenDayJourney, today, {
+             DAILY_NEWS: this._dailyNews.lastGeneratedDay !== null,
+@@ -10731,6 +10731,13 @@ export class GameSession implements AcademyRecordPort {
+         return () => this._releaseSaves(false, hold);
+     }
+ 
++    /** 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的 */
++    public holdActionSaves(): () => Promise<void> {
++        if (this._savesHeld) return async () => undefined;
++        const release = this.holdSeasonSaves();
++        return () => release().catch((error) => console.warn('[GameSession] 存檔失敗', error));
++    }
++
+     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
+     public seasonEndUnsettled(): boolean {
+         const total = this._clock.state.totalSeasonsElapsed;
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 602af2b65bd113355f206276661e31dd47acd183..61d9794c9b25a1deab36e7f797c8df8461b93a25 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -45,6 +45,7 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
+ import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
+ import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
+ import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
++import { holdSavesOnRewardCommands } from "../systems/SavesHeld";
+ import { CommandOutbox } from "../api/outbox/CommandOutbox";
+ import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
+ import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
+@@ -546,6 +547,12 @@ export class ServiceLoader {
+     }
+ 
+     /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
++    /** 先比一次版本戳再回答本分頁是否落後（saveStaleTab 要等比過才會是 true） */
++    public async checkStaleTab(): Promise<boolean> {
++        await this.saveService?.writable();
++        return this.saveStaleTab;
++    }
++
+     public get saveStaleTab(): boolean {
+         return this.saveService?.staleTab ?? false;
+     }
+@@ -580,6 +587,8 @@ export class ServiceLoader {
+             tierContext: rewardTierContext(() => this.effectiveReward),
+             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
+         });
++        // 領獎：入帳和「已領」紀錄同一筆存檔
++        holdSavesOnRewardCommands(this.localApi.api, () => this.session);
+         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+         this.localApi.setSaveRestartHost(saveService);
+         this.localApi.setWallet(this.routedWallet());
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 09cff0b558eefe752b534a28334041bfd9d9b9cf..929706294009e5caa0c5a83ea39e282239dbf1aa 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -83,6 +83,11 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
+     householdAdultSource = source;
+ }
+ 
++/** 當家未滿 18 或年齡不明（沒掛來源時不判） */
++export function isHouseholdMinor(): boolean {
++    return householdAdultSource?.() === false;
++}
++
+ /**
+  * 這句台詞能不能讓這位角色講；年齡不明一律當未成年。
+  * source：表裡 exemptSources 列的來源（收到酒的婉拒句）不擋。
+diff --git a/assets/scripts/core/systems/DailyNewsEngine.ts b/assets/scripts/core/systems/DailyNewsEngine.ts
+index c53a3b79e9be1a479985fe67e0660bf835378394..7a9008b9804256e06808c4b411b4b26158f0495f 100644
+--- a/assets/scripts/core/systems/DailyNewsEngine.ts
++++ b/assets/scripts/core/systems/DailyNewsEngine.ts
+@@ -14,6 +14,7 @@
+  * Unity 對照：像登入時跑一次的 static 事件生成器，吃 Log 清單與亂數，回傳日報資料，不改輸入。
+  */
+ 
++import { mentionsBrew } from './AdultGate';
+ import { newsLineText } from './NewsEmotionFace';
+ import type { RandomSource } from './GeneralAging';
+ import { loginDayOf } from './LoginStreak';
+@@ -67,6 +68,8 @@ export interface PlayerLogEntry {
+ 
+ export interface DailyNewsGeneral {
+     name: string;
++    /** 滿 18 才是 true；沒帶＝年齡不明，不選酒類句子 */
++    adult?: boolean;
+ }
+ 
+ export const NEWS_TRIGGER_TABLE: Readonly<Record<PlayerLogType, readonly DailyNewsType[]>> = {
+@@ -181,6 +184,15 @@ function pick<T>(list: readonly T[], random: RandomSource): T {
+     return list[Math.min(list.length - 1, Math.floor(random() * list.length))];
+ }
+ 
++/** 這位能收到的採買物：未成年與年齡不明拿掉酒 */
++function shoppingItemsFor(general: DailyNewsGeneral): readonly string[] {
++    return general.adult === true ? SHOPPING_ITEMS : SHOPPING_ITEMS.filter((item) => !mentionsBrew(item));
++}
++
++function isBrewTemplate(t: NewsTemplate): boolean {
++    return mentionsBrew(newsTemplateText(t.id, 'ACTION') + newsTemplateText(t.id, 'RESULT'));
++}
++
+ function intBetween(min: number, max: number, random: RandomSource): number {
+     return min + Math.min(max - min, Math.floor(random() * (max - min + 1)));
+ }
+@@ -247,7 +259,7 @@ export function buildNarrative(
+             return keyedNarrative(name, emotion, 'GOSSIP', [other], []);
+         }
+         case 'SHOPPING':
+-            return { character: name, emotion, action: '去市場淘寶', result: `帶回了${pick(SHOPPING_ITEMS, random)}。` };
++            return { character: name, emotion, action: '去市場淘寶', result: `帶回了${pick(shoppingItemsFor(general), random)}。` };
+         case 'COMFORT':
+         default:
+             return { character: name, emotion, action: '主動來營帳探望主公', result: '勝敗乃兵家常事，明日再戰。' };
+@@ -286,7 +298,7 @@ function buildPoolNarrative(
+             actionArgs = [others.length > 0 ? pick(others, random).name : '營中眾將'];
+             break;
+         case 'SHOPPING':
+-            resultArgs = [pick(SHOPPING_ITEMS, random)];
++            resultArgs = [pick(shoppingItemsFor(general), random)];
+             break;
+         default:
+             break;
+@@ -337,10 +349,11 @@ export function generateDailyNews(
+         const others = generals.filter((g) => g !== general);
+         // 復仇的百分比在這裡擲一次，文字與取回共用（RET-05）；只有復仇條目會多消耗一次亂數，其他條目不變
+         const pct = type === 'REVENGE' ? rollRevengePct(random) : undefined;
+-        const template = templates && ctx ? pickNewsTemplate(templates, type, ctx, random, recentIds) : null;
++        const allowed = general.adult === true ? templates : templates?.filter((t) => !isBrewTemplate(t));
++        const template = allowed && ctx ? pickNewsTemplate(allowed, type, ctx, random, recentIds) : null;
+         let item: DailyNewsItem;
+         if (template) {
+-            item = { type, ...buildPoolNarrative(template, type, general, others, lostResource, random, pct) };
++            item = { type, ...buildPoolNarrative(template, type, general, isBrewTemplate(template) ? others.filter((g) => g.adult === true) : others, lostResource, random, pct) };
+             recentIds.push(template.id);
+         } else {
+             item = { type, ...buildNarrative(type, general, others, lostResource, random, pct) };
+diff --git a/assets/scripts/core/systems/FirstYearMeet.ts b/assets/scripts/core/systems/FirstYearMeet.ts
+index 4cb210ca5924e620e307e9b338f0f50f5158acfb..48bd2b57421d62588e1ca6c00cb83e68f12dad4f 100644
+--- a/assets/scripts/core/systems/FirstYearMeet.ts
++++ b/assets/scripts/core/systems/FirstYearMeet.ts
+@@ -6,6 +6,7 @@
+  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
+  */
+ import { firstYearFlowConfig } from './FirstYearFlow';
++import { withSavesHeld } from './SavesHeld';
+ 
+ export const STREET_MEET_PREFIX = 'street:';
+ export const STREET_MEET_FRIENDSHIP = 10;
+@@ -36,9 +37,12 @@ export async function claimYouthMeet(
+     session: YouthMeetSession, addFriendship: (generalId: string, delta: number) => void, generalId: string,
+ ): Promise<boolean> {
+     if (pendingStreetYouths(session).indexOf(generalId) < 0) return false;
+-    addFriendship(generalId, STREET_MEET_FRIENDSHIP);
+-    // 一般初見也記下：第二年起不會再對他講一次初見台詞
+-    await session.markGeneralFirstMet(generalId);
+-    await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    // 好感和兩個記號寫同一筆：分開落盤時中途關掉，會留下「加了好感、沒記 street:」而再領一次
++    await withSavesHeld(session, async () => {
++        addFriendship(generalId, STREET_MEET_FRIENDSHIP);
++        // 一般初見也記下：第二年起不會再對他講一次初見台詞
++        await session.markGeneralFirstMet(generalId);
++        await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    });
+     return true;
+ }
+diff --git a/assets/scripts/core/systems/SavesHeld.ts b/assets/scripts/core/systems/SavesHeld.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec84aa3fb47ee5e59276dc4d4e7920fbc3281561
+--- /dev/null
++++ b/assets/scripts/core/systems/SavesHeld.ts
+@@ -0,0 +1,37 @@
++/** 扣款和效果中間有等待或中途存檔時，整段壓住存檔，做完只寫一次（中途關掉就整段沒發生）。 */
++export interface SaveHoldHost { holdActionSaves?(): () => Promise<void> }
++
++export async function withSavesHeld<T>(host: object, run: () => T | Promise<T>): Promise<T> {
++    const release = (host as SaveHoldHost).holdActionSaves?.();
++    try {
++        return await run();
++    } finally {
++        await release?.();
++    }
++}
++
++/**
++ * 領獎命令（reward.claim／reward.roll）執行期間壓住存檔：銀兩道具入帳和「已領」紀錄落在同一筆。
++ * 在呼叫端包（不改 localserver 規則檔）。同時有多筆時，最後一筆做完才放行。
++ */
++export function holdSavesOnRewardCommands(
++    api: { cmd<T = unknown>(name: string, args: unknown, opts?: any): Promise<T | any> },
++    host: () => SaveHoldHost,
++): void {
++    const cmd = api.cmd.bind(api);
++    let running = 0;
++    let release: (() => Promise<void>) | undefined;
++    api.cmd = (async (name: string, args: unknown, opts?: any) => {
++        if (name !== 'reward.claim' && name !== 'reward.roll') return cmd(name, args, opts);
++        if (running++ === 0) release = host().holdActionSaves?.();
++        try {
++            return await cmd(name, args, opts);
++        } finally {
++            if (--running === 0) {
++                const done = release;
++                release = undefined;
++                await done?.();
++            }
++        }
++    }) as typeof api.cmd;
++}
+diff --git a/assets/scripts/core/systems/YearEndCeremonyCrowd.ts b/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
+index 347624e82efbc260715a982a61515b56722c87c2..96af8fb1261b3f7e18cea156ab8384fca862078a 100644
+--- a/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
++++ b/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
+@@ -1,3 +1,4 @@
++import { isAdultId, isLineBlockedFor, mentionsBrew } from './AdultGate';
+ // @spec-source → PROG-2-10106 年末典禮觀禮武將（Antigravity ceremony-crowd 資料驅動化；純邏輯不依賴 cc）
+ /**
+  * YearEndCeremonyCrowd — 年末典禮「觀禮武將」名單與熱鬧台詞挑選（純邏輯）
+@@ -131,6 +132,12 @@ export function resolveCrowdVoiceLine(t: (key: string, ...args: string[]) => str
+     return t(key, selfOf({ gender: member.gender === 'F' ? '女' : '男', type: member.type, age: member.age }, k => t(k)), ...extra);
+ }
+ 
++/** 年齡閘擋下時改用的現有無酒句 */
++export function safeCrowdLine(line: string, lineKey: string, generalId: string, resolve: (key: string) => string): string {
++    if (!isLineBlockedFor(generalId, line) && !(mentionsBrew(line) && !isAdultId(generalId))) return line;
++    return resolve(lineKey.startsWith('ui.ceremony.crowd_oath_congrats.') ? 'ui.ceremony.crowd_oath_congrats.3' : 'ui.ceremony.crowd.win.2');
++}
++
+ const DEFAULT_NEAR_PODIUM_RANKS: readonly number[] = [4, 5];
+ const DEFAULT_NEAR_PODIUM_MAX_DELTA = 250;
+ 
+diff --git a/assets/scripts/ui/components/YearEndCeremonyPanel.ts b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+index c85f16c94127555069a3f181641331b67ab3fecb..68d6e861e8e387aaff8c60802af746329c73a5cd 100644
+--- a/assets/scripts/ui/components/YearEndCeremonyPanel.ts
++++ b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+@@ -25,7 +25,7 @@ import {
+ } from '../../core/systems/YearEndCeremonyPodium';
+ import { selfOf } from '../../core/mind/SpeakerVoice';
+ import { CeremonyPodiumView } from './CeremonyPodiumView';
+-import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
++import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, safeCrowdLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
+ import { CEREMONY_RIBBON_COUNT, planRelay, planRibbons, relayTriggerRank, type RelayKind, type RelayStep } from '../../core/systems/CeremonyHype';
+ import { CeremonyRibbonPool } from './CeremonyRibbonPool';
+ import type { ThemeService } from '../core/ThemeService';
+@@ -608,9 +608,10 @@ export class YearEndCeremonyPanel extends Component {
+         const label = this.crowdLineLabel;
+         if (!label) return;
+         label.horizontalAlign = HorizontalTextAlignment.LEFT;
+-        const line = resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
++        const voice = (voiceKey: string) => resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
+             ? ceremonyText(this._result?.year, 'crowdWin3', key, (k, ...a) => this._t(k, ...a), ...args)
+-            : this._t(key, ...args)), lineKey, speaker, ...extraArgs);
++            : this._t(key, ...args)), voiceKey, speaker, ...extraArgs);
++        const line = safeCrowdLine(voice(lineKey), lineKey, speaker.generalId, voice);
+         label.string = this._t('ui.ceremony.crowd.say', speaker.name, line);
+         if (this._nameTagStyle) applyGeneralNameTag(label.node, speaker.generalId, speaker.name, this._nameTagStyle);
+     }
+diff --git a/assets/scripts/ui/core/FirstYearMoments.ts b/assets/scripts/ui/core/FirstYearMoments.ts
+index 551080231a780056d55b9e3b5ad6664d1e0e6531..d2314a06b02535fdf1617d09b810f93ac7ee29c1 100644
+--- a/assets/scripts/ui/core/FirstYearMoments.ts
++++ b/assets/scripts/ui/core/FirstYearMoments.ts
+@@ -68,6 +68,8 @@ export interface FirstYearMomentPorts {
+     creditFame(amount: number): number;
+     excludeFromYearSilverIncome(amount: number): void;
+     save(): Promise<void>;
++    /** 壓住存檔到回傳的函式被呼叫：發獎和「不計年收入」要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ /** 領這一刻的獎勵；回 true＝第一次領到，要演出。已領過或失敗回 false（失敗下次再試） */
+@@ -76,6 +78,7 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+     // 名聲先入帳：獎勵指令存發放紀錄時一起落盤，不會有「紀錄存了、名聲沒存」；沒領成就退回
+     const fame = moment.fame > 0 ? ports.creditFame(moment.fame) : 0;
+     let first = false;
++    const release = ports.holdActionSaves?.();
+     try {
+         const res = await ports.api.cmd<RewardGrantResult>('reward.claim', {
+             bundleId: moment.bundleId,
+@@ -83,12 +86,14 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+             source: { kind: 'firstYearMoment', ref: id },
+         });
+         first = !isApiFail(res) && !res.result.replayed;
++        if (first) ports.excludeFromYearSilverIncome(moment.silver);
+     } catch { /* 下次再試 */ }
+     if (!first) {
+         if (fame > 0) ports.creditFame(-fame);
++        await release?.();
+         return false;
+     }
+-    ports.excludeFromYearSilverIncome(moment.silver);
++    await release?.();
+     // 錢已入帳：存檔失敗也照演，之後的自動存檔會再寫
+     try { await ports.save(); } catch { /* 略 */ }
+     return true;
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index ff2d2372d3a64156854301f7e89abc355390689d..6132166830a09a983f038120f76c838a4d5c1fde 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -448,17 +448,9 @@ export class SortieSetupController {
+         return this._reasonLines.length > 0 ? this._reasonLines.join('\n') : null;
+     }
+ 
+-    /** 出戰閘門：按鈕可按與按下後的檢查共用這一個判斷（有主將且 deck 非空） */
+-    canConfirmSortie(): boolean {
+-        return this.commander() !== null && this._deps.session.deck.length > 0;
+-    }
+-
+     getView(): SortieSetupView {
+         const t = (key: string, ...args: string[]) => this._t(key, ...args);
+         const commander = this.commander();
+-        // 有主將但沒有虎符（deck 空）：出戰鈕灰掉，原因放在通知列（沒有通知時才顯示）
+-        const noTally = commander !== null && !this.canConfirmSortie() ? this._tr('sortie.noTally', '還沒有虎符，先去培育院抽幾張吧') : '';
+-        const notice = this._notice || noTally;
+         const texts: Record<string, string> = {
+             sortieTitle: t('sortie.title'),
+             closeSortieLabel: t('common.back'),
+@@ -475,7 +467,7 @@ export class SortieSetupController {
+             deputyEffect: this._tr('sortie.pick.empty.deputy', '可加軍糧'),
+             sortieSummary: '',
+             sortiePredict: '',
+-            sortieNotice: notice,
++            sortieNotice: this._notice,
+             sortieEncounter: this._encounterText(),
+             sortieEncounterSub: '',
+             sortieWeather: this._weatherText(),
+@@ -492,8 +484,8 @@ export class SortieSetupController {
+             btnRecommend: false,
+             sortieEmptyHint: commander === null,
+             // 預判與通知共用同一塊：有通知就先看通知
+-            sortiePredict: notice === '',
+-            sortieNotice: notice !== '',
++            sortiePredict: this._notice === '',
++            sortieNotice: this._notice !== '',
+         };
+         const enabled: Record<string, boolean> = {
+             btnCloseSortie: true,
+@@ -501,7 +493,7 @@ export class SortieSetupController {
+             btnPickDeck: true,
+             btnBestLineup: true,
+             btnUndoBestLineup: this._bestUndo !== null,
+-            btnConfirmSortie: this.canConfirmSortie(),
++            btnConfirmSortie: commander !== null,
+         };
+         const locked = { btnBestLineup: !this._canBestLineup() };
+         if (!commander) {
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 5381cf85afae64764194d1bd3982514944f04818..cc9b9f997569244447c8b977cf0756daeb3907a8 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -34,6 +34,8 @@ export interface Year1GoalsSessionPort {
+     markYear1GoalClaimed(goalId: string): Promise<void>;
+     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
+     excludeFromYearSilverIncome(amount: number): void;
++    /** 壓住存檔到回傳的函式被呼叫：發獎、記已領、不計年收入要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ export interface Year1GoalsPorts {
+@@ -176,10 +178,16 @@ export class Year1GoalsController {
+ 
+     private async _claimOne(goal: Year1GoalDef, kind: Year1RewardKind): Promise<number> {
+         const { session, claim, toast } = this._ports;
+-        const outcome = await claim(goal, kind);
+-        if (!outcome.ok) return 0;
+-        await session.markYear1GoalClaimed(goal.id);
+-        if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++        const release = session.holdActionSaves?.();
++        let outcome: Year1ClaimOutcome;
++        try {
++            outcome = await claim(goal, kind);
++            if (!outcome.ok) return 0;
++            if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++            await session.markYear1GoalClaimed(goal.id);
++        } finally {
++            await release?.();
++        }
+         if (!outcome.replayed) toast(this._toastText(goal, kind, outcome.silver));
+         return outcome.silver;
+     }
+diff --git a/assets/scripts/ui/life/LifeGrabDrop.ts b/assets/scripts/ui/life/LifeGrabDrop.ts
+index cd54f17c59e9c3422ade2986fda541177aea6670..0470c9c4812b1160c398f70b86669bc952f6b12e 100644
+--- a/assets/scripts/ui/life/LifeGrabDrop.ts
++++ b/assets/scripts/ui/life/LifeGrabDrop.ts
+@@ -20,7 +20,17 @@ export interface GrabDropConfig {
+ }
+ 
+ /** 未成年拖不進去的店 */
+-export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern'];
++export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern', 'mkt_gamble'];
++
++/** 賭坊裡的台詞不給未成年（含年齡不明）講 */
++export function gambleLineBarred(sceneId: string, minor: boolean): boolean {
++    return minor && sceneId === 'mkt_gamble';
++}
++
++/** 排班排進賭坊的未成年（或年齡不明）改去 fallback */
++export function scheduledSceneFor<T extends string | undefined>(sceneId: T, minor: boolean, fallback: string): T | string {
++    return minor && sceneId === 'mkt_gamble' ? fallback : sceneId;
++}
+ 
+ export interface GrabSource {
+     id: string;
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1261505e7f609caf1f73e3a4ed386be575a85eb6..e98b4c255870f11200f67ed194521ea9f64a3305 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -320,6 +320,7 @@ import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
+ import {
+     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
+     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
++    gambleLineBarred, scheduledSceneFor,
+ } from '../LifeGrabDrop';
+ import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
+ import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
+@@ -1679,8 +1680,9 @@ export class LifeProtoScene extends Component {
+     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
+     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
+         if (this.goneHome.has(id) && venueCommands.venueOf(id) === null && !this.duty.on.has(id)) return PILOT_HOME_SCENE;
+-        return venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
++        const scene = venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
+             ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
++        return scheduledSceneFor(scene, !isAdultId(this.realIdOfActor(id)), STREET_SCENE_ID);
+     }
+ 
+     private duty: DutyBoard = EMPTY_DUTY;
+@@ -5653,6 +5655,7 @@ export class LifeProtoScene extends Component {
+             isBusy: (realId) => this.workAwayOf(realId),
+             quota: () => services().session.lifeWorkQuota,
+             commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
++            hold: () => services().session.holdActionSaves(),
+             errand: { silver: () => this.errandSilver(), pay: (silver) => { services().wallet.credit('silver', silver); this.refreshWalletHud(); return true; } },
+         });
+         return this.workDeskCache;
+@@ -6944,6 +6947,7 @@ export class LifeProtoScene extends Component {
+         // 載入中就離店：載完立刻放掉
+         void svc.ensure().then(() => { if (this.pairTalk?.svc !== svc) svc.releaseAll(); });
+         const people = (this.venueFigures?.shownIds() ?? []).map((id) => ({ actorId: id, realId: this.realIdOfActor(id) }));
++        if (people.some((p) => gambleLineBarred(this.practiceSceneId, !isAdultId(p.realId)))) return null;
+         const got = pickPairLines(people, svc, Math.random, this.pairLastId);
+         if (got) this.pairLastId = got.lineId;
+         return got?.lines ?? null;
+@@ -6962,6 +6966,7 @@ export class LifeProtoScene extends Component {
+             speakerOf: (generalId) => this.actors.find((a) => a.arrived && a.sceneId === this.practiceSceneId && this.realIdOfActor(a.id) === generalId
+                 && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
+             lineOf: (actorId, generalId) => {
++                if (gambleLineBarred(this.practiceSceneId, !isAdultId(generalId))) return null;
+                 const text = sceneLineText({
+                     sceneId: this.practiceSceneId,
+                     personality: personalityFrom(this.rosterPersonalityOf(actorId)),
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+index 2858d719d9d98770491d44d373ace3dbc697ca21..1e5699f6bfe842ea5aa183583d60860ce5032d71 100644
+--- a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -29,6 +29,7 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
+         creditFame: (amount) => session.creditFame(amount),
+         excludeFromYearSilverIncome: (amount) => session.excludeFromYearSilverIncome(amount),
+         save: async () => { if (session.hasSaveService) await session.save(); },
++        holdActionSaves: () => session.holdActionSaves(),
+     }, id);
+     if (!first || !parent.isValid) return;
+     lobbyPopupBudget.force(id);
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index ad128b7fe4ad3ee668975288ecff53580a136702..ce20da1eb4c99cb68dca8c33516a6be7d13e7509 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -230,6 +230,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
+         isAdultHousehold: () => services().session.isAdultHousehold(),
+         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
+         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
++        holdActionSaves: () => services().session.holdActionSaves(),
+     };
+     ctx.year1Goals = new Year1GoalsController({
+         session: sessionPort,
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index 89b1c03e62eb1a93338c2e0e1b72c49f7fb6fee9..11c44c9cd6e28f7d661b0037f0c91cac9a6bd613 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -311,11 +311,6 @@ export async function openFirstBattleLoadout(ctx: LobbySortieSetupContext): Prom
+  * 大廳「出征編組」入口開的視窗不帶旗標，確認只關窗、不進戰場（規格 §7.2-4）。
+  */
+ export function confirmSortieSetup(ctx: LobbySortieSetupContext): void {
+-    // 同一閘門：沒有可出戰的卡組（deck 空）不關窗、不進戰場，提示已在通知列
+-    if (ctx.sortie && !ctx.sortie.canConfirmSortie()) {
+-        refreshSortieSetup(ctx);
+-        return;
+-    }
+     closeSortieSetup(ctx);
+     if (!ctx.sortieFromBattleEntry) return;
+     ctx.sortieFromBattleEntry = false;
+diff --git a/i18n-requests/PROG-sortie-confirm-v65.json b/i18n-requests/PROG-sortie-confirm-v65.json
+deleted file mode 100644
+index 14cf71444b7d5ad8bcd887fd1de8961a052abbbf..0000000000000000000000000000000000000000
+--- a/i18n-requests/PROG-sortie-confirm-v65.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "task": "PROG-sortie-confirm-v65",
+-  "requests": [
+-    { "key": "sortie.noTally", "zhTW": "還沒有虎符，先去培育院抽幾張吧", "screen": "lobby", "maxWidth": 400, "note": "編制頁有主將但 deck 為空（一鍵編成後無卡）：出戰鈕灰掉，通知列顯示此句；引導去培育院抽虎符" }
+-  ]
+-}
+diff --git a/i18n-requests/PROG-sortie-confirm-v65.translations.json b/i18n-requests/PROG-sortie-confirm-v65.translations.json
+deleted file mode 100644
+index 970e0fd4baadd764a60fde910585520e2d3fbc7a..0000000000000000000000000000000000000000
+--- a/i18n-requests/PROG-sortie-confirm-v65.translations.json
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "task": "PROG-sortie-confirm-v65",
+-  "note": "Translator-ready texts for PROG-sortie-confirm-v65.json. Keys must match requests; zhTW stays in the request file.",
+-  "translations": {
+-    "en": {
+-      "sortie.noTally": "No tally yet. Train a few at the Nurture Hall first."
+-    },
+-    "zh-CN": {
+-      "sortie.noTally": "还没有虎符，先去培育院抽几张吧。"
+-    },
+-    "ja": {
+-      "sortie.noTally": "まだ虎符がありません。まずは育成院で何枚か引いてきましょう。"
+-    }
+-  }
+-}
+diff --git a/tests/BattleResumeVf.test.ts b/tests/BattleResumeVf.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..caebee12c9508929c9da8035e0b28509c155497c
+--- /dev/null
++++ b/tests/BattleResumeVf.test.ts
+@@ -0,0 +1,99 @@
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
++import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { BattleResumeRecorder, gateUnfinishedBattle } from '../assets/scripts/battle/views/BattleResumeSession';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
++
++const ENTRY = { entrySource: 'lobby', playerGeneralId: 'p', encounterId: 'x' };
++const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 3000, maxSp: 100, initialSp: 100, str: 70, int: 80, lea: 80 });
++
++async function withStorage(run: (data: Map<string, string>) => unknown): Promise<void> {
++    const holder = globalThis as unknown as { localStorage?: unknown };
++    const had = Object.getOwnPropertyDescriptor(holder, 'localStorage');
++    const data = new Map<string, string>();
++    Object.defineProperty(holder, 'localStorage', { configurable: true, value: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } } });
++    setBattleResumeOverride(true);
++    try { await run(data); } finally {
++        setBattleResumeOverride(null);
++        if (had) Object.defineProperty(holder, 'localStorage', had); else delete holder.localStorage;
++    }
++}
++
++function build(limit: number) {
++    services().initialize();
++    const s = services().session as any;
++    s.setRandomSource(() => s._seeded.next());
++    const recorder = new BattleResumeRecorder(ENTRY, false);
++    const ctrl = new BattleController();
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    ctrl.configureEncounterTurnLimit(limit, 'enemy-win' as any);
++    ctrl.publishEnemyIntent();
++    return { ctrl, recorder };
++}
++
++const turn = (c: BattleController) => { c.tryDeployTroop(TroopType.Cavalry, 1); c.resolvePlayerTurn(); c.resolveEnemyTurn(); c.finalizeEnemyTurn(); c.advanceTurn(); };
++
++export function createBattleResumeVfSuite(): TestSuite {
++    const suite = new TestSuite('BattleResumeVf');
++
++    suite.test('換版調低回合上限：不重播、不在接續途中判出勝負', () => withStorage(async () => {
++        const a = build(10); a.recorder.ready(a.ctrl, 1234); turn(a.ctrl); turn(a.ctrl); turn(a.ctrl);
++        await gateUnfinishedBattle(() => undefined);
++        const b = build(2);
++        let ended = 0;
++        const off = services().event.on('battle-ended', () => { ended += 1; });
++        const ok = b.recorder.ready(b.ctrl, 1234);
++        off();
++        await gateUnfinishedBattle(() => undefined); // 消化「重播對不上」旗標
++        assert.isFalse(ok);
++        assert.equals(0, ended);
++    }));
++
++    suite.test('落後的分頁按出戰：留在大廳，不清新分頁的暫存', () => withStorage(async (data) => {
++        const db = new MemoryStorageAdapter();
++        const open = () => {
++            const service = new PlayerSaveService(db);
++            const session = new GameSession(5);
++            session.setSaveService(new ApiSaveGateway(createLocalApi(service).api, service));
++            session.setAutoSave(false);
++            return { service, session };
++        };
++        const old = open(); await old.session.load(); await old.session.save();
++        const fresh = open(); await fresh.session.load(); await fresh.session.save();
++        const a = build(10); a.recorder.ready(a.ctrl, 1234);
++        const held = JSON.stringify({ ...JSON.parse(data.get(BATTLE_RESUME_KEY)!), saveKey: '新分頁的進度' });
++        data.set(BATTLE_RESUME_KEY, held);
++        const holder = services() as any;
++        const before = holder.saveService;
++        holder.saveService = old.service;
++        try {
++            assert.equals('held', await gateUnfinishedBattle(() => undefined));
++            assert.equals(held, data.get(BATTLE_RESUME_KEY));
++        } finally { holder.saveService = before; a.recorder.settle(); }
++    }));
++
++    suite.test('被接手的分頁打贏：不抓敵將', () => {
++        services().initialize();
++        const ctrl = new BattleController();
++        ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++        ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food: 1000 });
++        const ctx = createBattleSceneContext(); ctx.ctrl = ctrl; ctx.pg = ctrl.state.playerGeneral; ctx.eg = ctrl.state.enemyGeneral;
++        const bridge = new BattleUIBridge(ctx, {});
++        bridge.onBattleSettling = () => false;
++        let captured = 0;
++        bridge['_captureEnemyGeneral'] = () => { captured += 1; };
++        bridge['_settleRosterBattle']('player-win');
++        assert.equals(0, captured);
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearMeet.test.ts b/tests/FirstYearMeet.test.ts
+index c030d51c5fb6953be7ba5237f4f2cc2e77dd42a3..1b385e33f8221d1303afae09c6e51e97a35e221e 100644
+--- a/tests/FirstYearMeet.test.ts
++++ b/tests/FirstYearMeet.test.ts
+@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
+ import { STREET_MEET_PREFIX, YouthMeetSession, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../assets/scripts/core/systems/FirstYearMeet';
+ import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+ 
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++
+ const fs = require('fs') as typeof import('fs');
+ const path = require('path') as typeof import('path');
+ const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
+@@ -38,6 +43,30 @@ export function createFirstYearMeetSuite(): TestSuite {
+         assert.isTrue(youths.every((id) => f.met.indexOf(id) >= 0 && f.met.indexOf(STREET_MEET_PREFIX + id) >= 0));
+     });
+ 
++    suite.test('落盤的每一筆：好感與 street:<id> 同進同出（中途關掉不會再領一次）', async () => {
++        await withFlag(true, async () => {
++            const friendship = FriendshipService.getInstance();
++            const before = friendship.exportSnapshot();
++            try {
++                friendship.loadSnapshot(undefined);
++                const session = await newGame();
++                const saved: any[] = [];
++                const service = new PlayerSaveService(new MemoryStorageAdapter());
++                const write = service.save.bind(service);
++                service.save = async (snapshot) => { saved.push(JSON.parse(JSON.stringify(snapshot))); return write(snapshot); };
++                session.setSaveService(service);
++                session.setAutoSave(true);
++                const id = pendingStreetYouths(session)[0];
++                assert.isTrue(!!id, '沒有待認識的少年');
++                assert.isTrue(await claimYouthMeet(session, (who, delta) => { friendship.add(who, delta, 'test'); }, id));
++                assert.isTrue(saved.length > 0, '沒有落盤');
++                for (const s of saved) {
++                    assert.equals((s.friendships?.[id] ?? 0) === 10, (s.firstMeetGeneralIds ?? []).indexOf(STREET_MEET_PREFIX + id) >= 0);
++                }
++            } finally { friendship.loadSnapshot(before); }
++        });
++    });
++
+     suite.test('只記過一般初見不算街上認識', () => {
+         const f = fake();
+         f.met.push(youths[0]);
+diff --git a/tests/FirstYearMoments.test.ts b/tests/FirstYearMoments.test.ts
+index c60b445581712d30d01968343286080aa6bd595a..1b7ef1677e7afee0bb2bd9a6fc63f5f8c2ab0663 100644
+--- a/tests/FirstYearMoments.test.ts
++++ b/tests/FirstYearMoments.test.ts
+@@ -50,6 +50,20 @@ export function createFirstYearMomentsSuite(): TestSuite {
+         assert.isTrue(!isFirstYearYearEndCardDue(facts(4, [], false)));
+     });
+ 
++    suite.test('關遊戲也不半套：任何一筆寫檔都不會有「賞賜已領、年收入還沒扣回」', async () => {
++        const writes: string[] = [];
++        let granted = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${granted}:${income}`); };
++        await claimFirstYearMoment({
++            api: { cmd: (async () => { granted = true; income += FIRST_YEAR_MOMENTS.yearEnd.silver; persist(); return { ok: true, result: { replayed: false, plan: [] } }; }) as never },
++            creditFame: (n) => n,
++            excludeFromYearSilverIncome: (n) => { income -= n; },
++            save: async () => persist(),
++            holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++        }, 'yearEnd');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('只領一次：名聲、不計年收入、存檔都只做一次；失敗下次再試', async () => {
+         const log: string[] = [];
+         const p = ports(log);
+diff --git a/tests/MinorCeremonyWine.test.ts b/tests/MinorCeremonyWine.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..26a020176bebf76bd00421b7c924ac15447b2458
+--- /dev/null
++++ b/tests/MinorCeremonyWine.test.ts
+@@ -0,0 +1,19 @@
++import { TestSuite, assert } from './TestRunner';
++import { safeCrowdLine } from '../assets/scripts/core/systems/YearEndCeremonyCrowd';
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++const zh = require('../assets/resources/i18n/zh-TW.json');
++
++export function createMinorCeremonyWineSuite(): TestSuite {
++    const suite = new TestSuite('MinorCeremonyWine');
++    const t = (key: string): string => key.split('.').reduce((o: any, k) => o?.[k], zh) ?? zh[key];
++    suite.test('歲末觀禮：未成年與年齡不明換成無酒句', () => {
++        setActualAgeSource((id) => (id === 'adult' ? 30 : id === 'kid' ? 15 : undefined));
++        for (const key of ['ui.ceremony.crowd.win.3', 'ui.ceremony.crowd_oath_congrats.1', 'ui.ceremony.crowd_oath_congrats.2']) {
++            assert.isTrue(/酒/.test(t(key)), key);
++            for (const id of ['kid', 'unknown']) assert.isFalse(/酒/.test(safeCrowdLine(t(key), key, id, t)), key);
++            assert.equals(t(key), safeCrowdLine(t(key), key, 'adult', t));
++        }
++        setActualAgeSource(null);
++    });
++    return suite;
++}
+diff --git a/tests/MinorGambleHouse.test.ts b/tests/MinorGambleHouse.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b85d38fedad03e97d899a0934339fc3e26d4764
+--- /dev/null
++++ b/tests/MinorGambleHouse.test.ts
+@@ -0,0 +1,15 @@
++import { TestSuite, assert } from './TestRunner';
++import { ADULT_ONLY_VENUES, gambleLineBarred, scheduledSceneFor } from '../assets/scripts/ui/life/LifeGrabDrop';
++
++export function createMinorGambleHouseSuite(): TestSuite {
++    const suite = new TestSuite('MinorGambleHouse');
++    suite.test('賭坊擋未成年：拖入、排班、台詞', () => {
++        assert.isTrue(ADULT_ONLY_VENUES.includes('mkt_gamble'));
++        assert.equals('street', scheduledSceneFor('mkt_gamble', true, 'street'));
++        assert.equals('mkt_gamble', scheduledSceneFor('mkt_gamble', false, 'street'));
++        assert.isTrue(gambleLineBarred('mkt_gamble', true));
++        assert.isFalse(gambleLineBarred('mkt_gamble', false));
++        assert.isFalse(gambleLineBarred('mkt_tea', true));
++    });
++    return suite;
++}
+diff --git a/tests/MinorLordWine.test.ts b/tests/MinorLordWine.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8de56685cd7aadd799c5d66bc3d5d702b94f37d0
+--- /dev/null
++++ b/tests/MinorLordWine.test.ts
+@@ -0,0 +1,25 @@
++import { TestSuite, assert } from './TestRunner';
++import { LordLineService } from '../assets/scripts/core/dialogue/LordLineService';
++import { setActualAgeSource, setHouseholdAdultSource } from '../assets/scripts/core/systems/AdultGate';
++const zh = require('../assets/resources/data/dialogue/lord-lines/zh-TW.json');
++
++export function createMinorLordWineSuite(): TestSuite {
++    const suite = new TestSuite('MinorLordWine');
++    suite.test('諸侯來訪：未成年當家聽不到酒句', async () => {
++        setActualAgeSource(() => 40);
++        setHouseholdAdultSource(() => false);
++        let i = 0;
++        const svc = new LordLineService({ loader: { load: async () => zh, release: () => {} }, locale: () => 'zh-TW', random: () => (i++ % 97) / 97 });
++        await svc.ensure();
++        for (const [lord, kinds] of Object.entries<any>(zh.lords)) {
++            for (const kind of Object.keys(kinds)) {
++                for (const phase of ['opening', 'accept', 'reject'] as const) {
++                    for (let n = 0; n < 12; n++) assert.isFalse(/酒/.test(svc.pick(lord, kind, phase) ?? ''), `${lord}/${kind}/${phase}`);
++                }
++            }
++        }
++        setActualAgeSource(null);
++        setHouseholdAdultSource(null);
++    });
++    return suite;
++}
+diff --git a/tests/MinorNewsWine.test.ts b/tests/MinorNewsWine.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..39877ecd3718103c69bc7cb5e5127bf7f0a6be0d
+--- /dev/null
++++ b/tests/MinorNewsWine.test.ts
+@@ -0,0 +1,19 @@
++import { TestSuite, assert } from './TestRunner';
++import { generateDailyNews, type PlayerLogEntry } from '../assets/scripts/core/systems/DailyNewsEngine';
++import { NEWS_POOL } from '../assets/scripts/core/systems/DailyNewsPool';
++
++export function createMinorNewsWineSuite(): TestSuite {
++    const suite = new TestSuite('MinorNewsWine');
++    suite.test('未成年與年齡不明的日報不出酒', () => {
++        const logs: PlayerLogEntry[] = (['BATTLE_WIN', 'RESOURCE_LOW', 'GACHA_FAIL', 'IDLE_LONG'] as const).map((type) => ({ type, at: 1000 }));
++        let seed = 7;
++        const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
++        for (const season of ['spring', 'autumn'] as const) {
++            for (let i = 0; i < 600; i++) {
++                const news = generateDailyNews(logs, [{ name: '甲', adult: false }, { name: '乙' }], 2000, random, i % 2 ? { pool: NEWS_POOL, season } : {});
++                for (const n of news) assert.isFalse(/酒/.test(n.action + n.result), n.action + n.result);
++            }
++        }
++    });
++    return suite;
++}
+diff --git a/tests/RewardSaveAtomic.test.ts b/tests/RewardSaveAtomic.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e6ddd1ba2e563b1bb86fe4c09116102625b5a0f
+--- /dev/null
++++ b/tests/RewardSaveAtomic.test.ts
+@@ -0,0 +1,117 @@
++/** 「先存銀兩、後記已領」類半套：任何一筆寫檔，銀兩和已領記號都要同進同出。 */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { LifeWorkDesk } from '../assets/scripts/core/life/work/LifeWorkDesk';
++import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
++import { holdSavesOnRewardCommands } from '../assets/scripts/core/systems/SavesHeld';
++
++const fs = require('fs') as typeof import('fs');
++const read = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
++const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
++
++async function rig() {
++    const storage = new MemoryStorageAdapter();
++    const store = new PlayerSaveService(storage);
++    const written: any[] = [];
++    const disk = { broken: false };
++    const save = store.save.bind(store);
++    store.save = async (snapshot, rev) => {
++        if (disk.broken) throw new Error('disk full');
++        written.push(JSON.parse(JSON.stringify(snapshot)));
++        return save(snapshot, rev);
++    };
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    session.setAutoSave(false);
++    session.configureFamily(read('assets/resources/data/family-config.json'));
++    bundle.setWallet(new SilverRoutedWallet(null, session.silverLedger));
++    bundle.setRewardAuthority(session.rewardAuthority());
++    const raw = read('assets/resources/data/reward-config.json');
++    raw.bundles.push({
++        id: 'test_silver', kind: 'reward', sources: [], presentation: { type: 'instant', args: {}, skippable: true },
++        effects: [{ kind: 'currency', id: 'silver', amount: 50 }],
++    });
++    bundle.setRewardConfig(normalizeRewardConfig(raw));
++    holdSavesOnRewardCommands(bundle.api, () => session);
++    session.setAutoSave(true);
++    await session.save();
++    written.length = 0;
++    const silver = () => session.silverLedger.silverBalance();
++    const claim = (key: string) => bundle.api.cmd<any>('reward.claim', { bundleId: 'test_silver', grantKey: key, source: { kind: 'test' } });
++    return { session, written, disk, silver, claim };
++}
++
++const granted = (s: any, key: string): boolean => JSON.stringify(s.rewardMeta ?? {}).includes(`"${key}"`);
++
++export function createRewardSaveAtomicSuite(): TestSuite {
++    const suite = new TestSuite('RewardSaveAtomic');
++
++    suite.test('reward.claim：每一筆寫檔的銀兩和發放紀錄同進同出', async () => {
++        const r = await rig();
++        const before = r.silver();
++        for (const res of await Promise.all([r.claim('k1'), r.claim('k2')])) assert.isTrue(res.ok, JSON.stringify(res));
++        await settle();
++        assert.isTrue(r.silver() === before + 100, '沒入帳');
++        assert.isTrue(r.written.length > 0, '沒寫檔');
++        for (const s of r.written) {
++            const n = ['k1', 'k2'].filter((k) => granted(s, k)).length;
++            assert.equals(before + 50 * n, s.familyState.silver);
++        }
++        assert.equals(before + 100, r.written[r.written.length - 1].familyState.silver);
++    });
++
++    suite.test('寫檔失敗：不留「有紀錄沒給錢」，之後存成功兩者一起在', async () => {
++        const r = await rig();
++        const before = r.silver();
++        r.disk.broken = true;
++        await r.claim('k1');
++        await settle();
++        assert.equals(0, r.written.length);
++        r.disk.broken = false;
++        await r.session.save();
++        const last = r.written[r.written.length - 1];
++        assert.isTrue(granted(last, 'k1'));
++        assert.equals(before + 50, last.familyState.silver);
++    });
++
++    suite.test('行會雜差：工錢和季次數同一筆寫檔；寫檔失敗也不半套', async () => {
++        for (const broken of [false, true]) {
++            const r = await rig();
++            const before = r.silver();
++            const desk = new LifeWorkDesk({
++                purse: new LifePurse({ read: () => r.session.economySlice, commit: (next) => r.session.commitEconomySlice(next) }),
++                rng: () => 0.5,
++                isBusy: () => false,
++                quota: () => r.session.lifeWorkQuota,
++                commit: (g, sk, exp, q) => r.session.commitLifeWork(g, sk, exp, q),
++                errand: { silver: () => 15, pay: (n) => { r.session.silverLedger.creditSilver(n); return true; } },
++                hold: () => r.session.holdActionSaves(),
++            });
++            r.disk.broken = broken;
++            const out = desk.work({ venueId: 'mkt_guild', worker: { generalId: 'zhang-fei', levelOf: () => 1 }, seasonKey: '1-1', energy: 'fine' } as never);
++            assert.isTrue(out.ok, JSON.stringify(out));
++            await settle();
++            if (broken) { r.disk.broken = false; await r.session.save(); }
++            assert.isTrue(r.written.length > 0, '沒寫檔');
++            for (const s of r.written) {
++                assert.equals(before + 15, s.familyState.silver);
++                assert.isTrue(JSON.stringify(s.lifeSkills ?? {}).includes('__workQuota'), '銀兩落盤了、次數沒有');
++            }
++        }
++    });
++
++    suite.test('接線：遊戲的 api 與打工台都有包', () => {
++        assert.isTrue(fs.readFileSync('assets/scripts/core/managers/ServiceLoader.ts', 'utf8').includes('holdSavesOnRewardCommands(this.localApi.api, () => this.session);'));
++        assert.isTrue(fs.readFileSync('assets/scripts/ui/life/cocos/LifeProtoScene.ts', 'utf8').includes('hold: () => services().session.holdActionSaves(),'));
++    });
++
++    return suite;
++}
+diff --git a/tests/SortieConfirmNoDeck.test.ts b/tests/SortieConfirmNoDeck.test.ts
+deleted file mode 100644
+index 7458083142364eb1dca9bc9ae1dc9aed49def3cf..0000000000000000000000000000000000000000
+--- a/tests/SortieConfirmNoDeck.test.ts
++++ /dev/null
+@@ -1,70 +0,0 @@
+-/**
+- * SortieConfirmNoDeck.test.ts — 空 deck（沒有虎符卡組）時出戰鈕灰、提示出現、按下也不進戰場（無畫面）
+- */
+-import * as fs from 'fs';
+-import * as path from 'path';
+-import { assert, TestSuite } from './TestRunner';
+-import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+-import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+-import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+-import { SortieLoadoutGate } from '../assets/scripts/shared/BattleEntryParams';
+-import { confirmSortieSetup, type LobbySortieSetupContext } from '../assets/scripts/ui/scenes/lobby/LobbySortieSetup';
+-import { zhTwLookup } from './SortieZhTwLookup';
+-
+-const ROOT = path.resolve(__dirname, '..');
+-const TALLY_HINT = '還沒有虎符，先去培育院抽幾張吧';
+-const LEAD = 'zhang-fei';
+-
+-function readGenerals(): GeneralConfig[] {
+-    return JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', 'generals.json'), 'utf8')) as GeneralConfig[];
+-}
+-
+-async function sessionWithLead(): Promise<GameSession> {
+-    const generals = readGenerals().filter((g) => g.id === LEAD);
+-    const session = new GameSession(5);
+-    session.setRosterStore(new InMemoryRosterStore(generals));
+-    assert.isTrue(await session.setLeadGeneral(LEAD), '測試前提：主將可設定');
+-    assert.equals(0, session.deck.length, '測試前提：deck 為空');
+-    return session;
+-}
+-
+-export function createSortieConfirmNoDeckSuite(): TestSuite {
+-    const suite = new TestSuite('SortieConfirmNoDeck');
+-
+-    suite.test('空 deck 有主將：出戰鈕灰、通知列出現虎符提示', async () => {
+-        const session = await sessionWithLead();
+-        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() } as unknown as ConstructorParameters<typeof SortieSetupController>[0]);
+-        const view = ctrl.getView();
+-        assert.isTrue(view.commanderId === LEAD, `主將應為 ${LEAD}`);
+-        assert.isFalse(view.enabled.btnConfirmSortie === true, '空 deck 時出戰鈕應灰掉');
+-        assert.isFalse(ctrl.canConfirmSortie(), '閘門判斷應為不可出');
+-        assert.equals(TALLY_HINT, view.texts.sortieNotice, '通知列應顯示虎符提示');
+-        assert.isTrue(view.actives.sortieNotice === true, '通知列應可見');
+-    });
+-
+-    suite.test('空 deck 按出戰：不關窗、不進戰場，旗標保留', async () => {
+-        const session = await sessionWithLead();
+-        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup() } as unknown as ConstructorParameters<typeof SortieSetupController>[0]);
+-        let enters = 0;
+-        const ctx = {
+-            sessionEventUnsubscribers: [],
+-            deckSelect: null,
+-            leadSelect: null,
+-            comboRoster: null,
+-            sortieHost: null,
+-            sortie: ctrl,
+-            loadoutGate: new SortieLoadoutGate(),
+-            currentEncounter: () => undefined,
+-            enterBattle: async () => { enters += 1; },
+-            onClickEnterBattle: () => { enters += 1; },
+-            sortieFromBattleEntry: true,
+-            onSortieCancelled: () => undefined,
+-        } as unknown as LobbySortieSetupContext;
+-        confirmSortieSetup(ctx);
+-        assert.equals(0, enters, '空 deck 不應進戰場');
+-        assert.isTrue(ctx.sortieFromBattleEntry, '被擋下時旗標應保留，補卡後可再按');
+-        assert.equals(TALLY_HINT, ctrl.getView().texts.sortieNotice);
+-    });
+-
+-    return suite;
+-}
+diff --git a/tests/V64WorldSaveSortie.test.ts b/tests/V64WorldSaveSortie.test.ts
+index 08e0b0d014b4af6f8fd5d54e0a477f5117caf69c..a75253493b782640c23a481da747c05ffd39e7a3 100644
+--- a/tests/V64WorldSaveSortie.test.ts
++++ b/tests/V64WorldSaveSortie.test.ts
+@@ -3,7 +3,7 @@
+  * (a) 不被判成新首年流程；(b) 可出戰名單；(c) 主將可出戰；
+  * (d) 空 deck 出戰要有可顯示的原因（目前若靜默，此測試失敗，不放寬斷言）；
+  * (e) 一鍵最佳陣容補上 deck 後出戰能進戰場。
+- * 存檔來源：環境變數 V64_SAVE_DIR，預設為 scratchpad\saves（不在 repo 內）。
++ * 存檔來源：環境變數 V64_SAVE_DIR，預設為 tests/fixtures/v64-saves。
+  */
+ import * as fs from 'fs';
+ import * as path from 'path';
+@@ -15,7 +15,6 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { configureFirstYearFlow, isFirstYearReworkOn } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+ import { SortieLoadoutGate } from '../assets/scripts/shared/BattleEntryParams';
+-import { confirmSortieSetup, type LobbySortieSetupContext } from '../assets/scripts/ui/scenes/lobby/LobbySortieSetup';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { TROOP_COUNTER_MAP } from '../assets/scripts/core/config/Constants';
+ import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
+@@ -23,8 +22,13 @@ import { buildAiTallyPool } from '../assets/scripts/core/systems/AiTallyPool';
+ import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
+ import { zhTwLookup } from './SortieZhTwLookup';
+ 
++/** 出戰畫面用 require 載入：直接 import 會把整串畫面檔拉進測試的型別檢查 */
++type LobbySortieSetupContext = Record<string, unknown>;
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { confirmSortieSetup } = require('../assets/scripts/ui/scenes/lobby/LobbySortieSetup') as { confirmSortieSetup(ctx: LobbySortieSetupContext): void };
++
+ const ROOT = path.join(__dirname, '..');
+-const SAVE_DIR = process.env.V64_SAVE_DIR ?? 'C:/Users/User/AppData/Local/Temp/claude/24b210bbfa013a93/5cac8c74-9409-4f46-88fd-83a78d8475ba/scratchpad/saves';
++const SAVE_DIR = process.env.V64_SAVE_DIR ?? path.join(ROOT, 'tests', 'fixtures', 'v64-saves');
+ const SAVES = ['world-v64-y1-summer.json', 'world-v64-y3-spring.json'] as const;
+ const EXPECTED_SORTIE = ['gan-ning', 'sun-ce', 'wei-yan', 'xiahou-dun', 'zhang-fei', 'zhang-he', 'zhao-yun'];
+ const COMMANDER = 'zhang-fei';
+@@ -117,19 +121,12 @@ export function createV64WorldSaveSortieSuite(): TestSuite {
+             assert.equals(JSON.stringify(EXPECTED_SORTIE), JSON.stringify(strip), `底列可出戰：${strip.join(',')}`);
+         }));
+ 
+-        suite.test(`[${tag}] (c) 主將 zhang-fei 可出戰，有卡組時出戰鈕可按`, () => withFlag(true, async () => {
++        suite.test(`[${tag}] (c) 主將 zhang-fei 可出戰，出戰鈕可按`, () => withFlag(true, async () => {
+             const session = await loadV64(file);
+             assert.equals(COMMANDER, session.leadGeneralId ?? '');
+             const check = session.checkSortieDeployable(COMMANDER);
+             assert.isTrue(check.eligible, `不可出戰原因：${check.reasons.join(',')}`);
+-            // 出戰鈕的閘門要求 deck 非空（空 deck 見 (d)）；直接補卡組，不走一鍵最佳（它會換主將）
+-            const granted = buildAiTallyPool(buildTallyCardCatalog()).slice(0, 4);
+-            await session.registerTallyCards(granted);
+-            const ids = granted.map((c) => c.templateId);
+-            await session.setDeck(ids, Array.from(buildTallyCardCatalog().keys()));
+-            assert.isTrue(session.deck.length > 0, '測試前提：deck 非空');
+-            const ctrl = controllerFor(session);
+-            const view = ctrl.getView();
++            const view = controllerFor(session).getView();
+             assert.equals(COMMANDER, view.commanderId ?? '');
+             assert.isTrue(view.enabled.btnConfirmSortie === true, '出戰鈕應可按');
+         }));
+diff --git a/tests/Year1Goals.test.ts b/tests/Year1Goals.test.ts
+index 174690b4c9309f417eb845d7f50ec70a55420910..8220e38a5dff246875935e4e46d63588a873210f 100644
+--- a/tests/Year1Goals.test.ts
++++ b/tests/Year1Goals.test.ts
+@@ -541,6 +541,26 @@ export function createYear1GoalsSuite(): TestSuite {
+         assert.equals('y1_first_talk:5', at([...three, 'y1_first_spouse']));
+     });
+ 
++    suite.test('領目標獎勵時關遊戲：任何一筆寫檔都不會有「已入帳、年收入沒扣回」', async () => {
++        const writes: string[] = [];
++        let paid = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${paid}:${income}`); };
++        const controller = new Year1GoalsController({
++            session: {
++                year1Goals: normalizeYear1GoalsState({ completed: ['y1_first_battle'] }),
++                currentYear: 1,
++                markYear1GoalClaimed: async () => persist(),
++                excludeFromYearSilverIncome: (n) => { income -= n; },
++                holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++            },
++            claim: async () => { paid = true; income += 25; persist(); return { ok: true, silver: 25, replayed: true } as never; },
++            t: (key) => key,
++            toast: () => undefined,
++        });
++        await (controller as any)._claimOne({ id: 'y1_first_battle' }, 'goal');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('沒有子嗣時親子互動的前往改帶去結親，有子嗣才開培育', () => {
+         const nextOf = (hasNurtureChild: boolean) => new Year1GoalsController({
+             session: {
