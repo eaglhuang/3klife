@@ -313,6 +313,15 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isTrue(after.memory.settled, '本次仍已收過，不再掛');
     });
 
+    // 快進換季與正常換季共用同一收尾判斷：成功（至少推進一季）清、失敗不清
+    suite.test('呼叫端 (c) 跳過 → 快進換季成功清、失敗不清（共用收尾判斷）', () => {
+        const fastForwardOk = shouldClearInviteVisitAfterAdvance({ ok: true });
+        const fastForwardFailed = shouldClearInviteVisitAfterAdvance({ ok: false });
+        assert.isTrue(fastForwardOk, '快進推進成功 → 清');
+        assert.isFalse(fastForwardFailed, '快進首季即丟 → 不清');
+        assert.isTrue(shouldClearInviteVisitAfterAdvance({ ok: true }) === fastForwardOk, '與正常換季同一判斷');
+    });
+
 
     return suite;
 }

@@ -9930,6 +9930,8 @@ export class LobbyScene extends Component {
                 return grew;
             }, FAST_FORWARD_MAX_SEASONS, () => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());
             this._fileFastForwardSheets(skipped);
+            // 快進至少推進一季才算換季成功；首季就丟（reason error、seasons 0）不清
+            this.onSeasonAdvanceSucceeded(result.seasons > 0);
             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
             const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
             const reason = gate
@@ -10145,6 +10147,11 @@ export class LobbyScene extends Component {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數讀取失敗，本季略過發薪', error);
             return null;
         }
+    }
+
+    /** 換季推進成功的共用收尾：清本次邀約記憶（跳過旗標）。正常換季與快進換季都只走這裡 */
+    private onSeasonAdvanceSucceeded(ok: boolean): void {
+        if (shouldClearInviteVisitAfterAdvance({ ok })) resetOpeningInviteVisit();
     }
 
     /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
@@ -10651,7 +10658,7 @@ export class LobbyScene extends Component {
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
             // 換季成功才清邀約跳過記憶（不在按鈕按下時清）；推進丟錯到不了這行。payload 無 ok 欄，成功即傳 ok: true
-            if (shouldClearInviteVisitAfterAdvance({ ok: true })) resetOpeningInviteVisit();
+            this.onSeasonAdvanceSucceeded(true);
             const died = agingEvents.filter((event) => event.type === 'died').length;
             const suffix = died > 0 ? services().i18n.tr('ui.lobby.toast.died_suffix', '（{0} 位武將離世）', String(died)) : '';
             services().event.emit('SHOW_TOAST', {
