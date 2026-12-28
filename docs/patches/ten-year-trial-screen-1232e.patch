@@ -1,0 +1,773 @@
+diff --git a/assets/resources/data/ten-year-trial.json b/assets/resources/data/ten-year-trial.json
+index 08f481d44e..c2306ba296 100644
+--- a/assets/resources/data/ten-year-trial.json
++++ b/assets/resources/data/ten-year-trial.json
+@@ -22,7 +22,7 @@
+     "分岔段格類型（險路：事件、寶物、屬性；穩路：屬性、風景、屬性、事件、屬性）為本版自訂，規格未指定。",
+     "終點三選一的屬性加點 5／7／10 為本版自訂（規格只寫「+5~+10」，選項文案與數值由設定補完）。",
+     "試煉格以主五維中較高者判定（規格寫「對應五維」未指明）；成功率 = clamp(105 + 五維, 105, 255) / 300，即 0.35 + 五維 ÷ 300。",
+-    "機緣格「得 1 張控骰符」未指定是哪一種，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再擲一次（本版自訂）。",
++    "機緣格「得 1 張控籤符」未指定是哪一種，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再走一次（本版自訂）。",
+     "險路的屬性格以 riskyTierWeights 抽檔；險路事件的「搏」失敗機率 +10%（規格寫在險路段落，本版理解為僅限險路上的事件格）。",
+     "事件格「搏」的「各 15% 額外抽一件寶物」本版解釋為：搏的結果之外另有一次獨立 15% 寶物判定。",
+     "專長標籤：規格要求每格帶專長標籤，但未給各格標籤；本版在獲得屬性時於該路兩個專長中隨機擇一。",
+@@ -70,21 +70,21 @@
+     "items": [
+       {
+         "id": "ITEM_DICE_FIX",
+-        "name": "定骰符",
++        "name": "定籤符",
+         "kind": "fix",
+-        "zhTW": "本回合指定點數 1~6"
++        "zhTW": "本回合指定走幾步（1~6）"
+       },
+       {
+         "id": "ITEM_DICE_DOUBLE",
+-        "name": "雙骰符",
++        "name": "雙籤符",
+         "kind": "double",
+-        "zhTW": "本回合擲兩顆取較大"
++        "zhTW": "本回合抽兩支籤取較大的步數"
+       },
+       {
+         "id": "ITEM_DICE_STEADY",
+         "name": "穩步符",
+         "kind": "d3",
+-        "zhTW": "本回合改擲 d3（1~3）"
++        "zhTW": "本回合改抽 1~3 步的籤"
+       }
+     ],
+     "chanceGrantPool": [
+@@ -698,7 +698,7 @@
+             "label": "客氣地下一盤。"
+           },
+           "gamble": {
+-            "label": "應下賭注，全力以赴。"
++            "label": "應下比試的約定，全力以赴。"
+           }
+         },
+         {
+diff --git a/assets/scripts/core/systems/TenYearTrialFlow.ts b/assets/scripts/core/systems/TenYearTrialFlow.ts
+new file mode 100644
+index 0000000000..4e494b8590
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialFlow.ts
+@@ -0,0 +1,189 @@
++/**
++ * TenYearTrialFlow — 十歲歷練的「一趟流程」與獎勵帳本（純邏輯，不依賴 cc、不寫存檔）。
++ *
++ * - TenYearTrialRun 包住引擎：選路 → 抽籤走步 → 岔路／事件 → 終點 → 結算；每個動作都先檢查階段，重複點擊只會得到 wrong-phase。
++ * - 獎勵只在「結算完成」時經 onFinish 送出一次；關閉或中途離開不會送出。
++ * - TrialRewardLedger 記錄「每名孩子每場遊戲一趟」與「已送出獎勵」，只存在記憶體（本場遊戲有效，不新增存檔欄位）。
++ * - 開關：URL 參數 ?trialPath=1 才啟用，預設關閉。
++ */
++import {
++    createTrial, takeTurn, chooseFork, resolveEvent, resolveEnding,
++    TrialActionResult, TrialBranch, TrialState,
++} from './TenYearTrialEngine';
++import { TenYearTrialConfig, TrialRouteId, TrialStat } from './TenYearTrialConfig';
++
++/** 十歲歷練的入口 URL 參數（預設關閉） */
++export const TRIAL_PREVIEW_QUERY = 'trialPath';
++/** 觸發年齡（整歲） */
++export const TRIAL_AGE = 10;
++
++export function isTenYearTrialPreviewOn(search: string | null | undefined): boolean {
++    if (!search) return false;
++    try {
++        return new URLSearchParams(search).get(TRIAL_PREVIEW_QUERY) === '1';
++    } catch {
++        return false;
++    }
++}
++
++export function isTrialAge(age: number): boolean {
++    return Number.isInteger(age) && age === TRIAL_AGE;
++}
++
++/** 本場遊戲的獎勵結算摘要（純資料；寫入存檔的部分還沒有既有命令，見回報） */
++export interface TrialRewardSummary {
++    childId: string;
++    path: TrialRouteId;
++    grade: string;
++    routeTitle: boolean;
++    attr: Record<TrialRouteId, number>;
++    specialties: Record<string, number>;
++    treasures: string[];
++    flags: string[];
++    childStats: Record<TrialStat, number>;
++}
++
++/** 記憶體帳本：一名孩子一趟；已送出的獎勵只記一次 */
++export class TrialRewardLedger {
++    private readonly _claimed = new Set<string>();
++    private readonly _granted: TrialRewardSummary[] = [];
++
++    /** 佔用本趟名額；同一孩子第二次回傳 false（不論上一趟是否完成） */
++    public claim(childId: string): boolean {
++        if (this._claimed.has(childId)) return false;
++        this._claimed.add(childId);
++        return true;
++    }
++
++    public isClaimed(childId: string): boolean {
++        return this._claimed.has(childId);
++    }
++
++    /** 送出獎勵一次；同一孩子重複送出回傳 false */
++    public grant(summary: TrialRewardSummary): boolean {
++        if (this._granted.some((g) => g.childId === summary.childId)) return false;
++        this._granted.push(summary);
++        return true;
++    }
++
++    public get grants(): readonly TrialRewardSummary[] {
++        return this._granted;
++    }
++}
++
++export function summarizeTrial(state: TrialState, childId: string): TrialRewardSummary {
++    return {
++        childId,
++        path: state.path,
++        grade: state.grade ?? '',
++        routeTitle: state.routeTitle !== null,
++        attr: { ...state.attr },
++        specialties: { ...state.specialties },
++        treasures: state.treasures.slice(),
++        flags: state.flags.slice(),
++        childStats: { ...state.childStats },
++    };
++}
++
++export interface TrialRunInput {
++    path: TrialRouteId;
++    seedHex: string;
++    childStats: Record<TrialStat, number>;
++    birthGiftRoute?: TrialRouteId | null;
++    startItems?: Partial<Record<string, number>>;
++}
++
++export type TrialRunStart = { ok: true } | { ok: false; reason: string };
++
++export class TenYearTrialRun {
++    private _state: TrialState | null = null;
++    private _closed = false;
++    private _finished = false;
++    private _busy = false;
++    private readonly _config: TenYearTrialConfig;
++    private readonly _childId: string;
++    private readonly _ledger: TrialRewardLedger;
++    private readonly _onFinish: (summary: TrialRewardSummary) => void;
++
++    constructor(ledger: TrialRewardLedger, config: TenYearTrialConfig, childId: string, onFinish: (summary: TrialRewardSummary) => void) {
++        this._ledger = ledger;
++        this._config = config;
++        this._childId = childId;
++        this._onFinish = onFinish;
++    }
++
++    public get state(): TrialState | null {
++        return this._state;
++    }
++
++    public get isClosed(): boolean {
++        return this._closed;
++    }
++
++    public get isFinished(): boolean {
++        return this._finished;
++    }
++
++    /** 選路並開始；同一孩子只能開一趟（ledger.claim） */
++    public start(input: TrialRunInput): TrialRunStart {
++        if (this._closed) return { ok: false, reason: 'closed' };
++        if (this._state) return { ok: false, reason: 'already-started' };
++        const r = createTrial(this._config, {
++            path: input.path,
++            seedHex: input.seedHex,
++            childStats: input.childStats,
++            birthGiftRoute: input.birthGiftRoute ?? null,
++            startItems: input.startItems,
++        });
++        if (!r.ok) return { ok: false, reason: r.reason };
++        if (!this._ledger.claim(this._childId)) return { ok: false, reason: 'already-claimed' };
++        this._state = r.state;
++        return { ok: true };
++    }
++
++    /** 抽籤走一步（可帶控籤符）；只在 roll 階段有效 */
++    public roll(opts: { item?: string; fixValue?: number } = {}): TrialActionResult {
++        return this._apply((s) => takeTurn(this._config, s, opts));
++    }
++
++    public chooseFork(branch: TrialBranch): TrialActionResult {
++        return this._apply((s) => chooseFork(this._config, s, branch));
++    }
++
++    public chooseEvent(choice: 'steady' | 'gamble'): TrialActionResult {
++        return this._apply((s) => resolveEvent(this._config, s, choice));
++    }
++
++    public chooseEnding(optionIndex: number): TrialActionResult {
++        const r = this._apply((s) => resolveEnding(this._config, s, optionIndex));
++        if (r.ok && r.state.phase === 'done') this._finish(r.state);
++        return r;
++    }
++
++    /** 關閉：中途離開不結算、不送獎勵；名額仍保留（同一孩子本場不再重來） */
++    public close(): void {
++        this._closed = true;
++        this._state = null;
++    }
++
++    private _apply(step: (s: TrialState) => TrialActionResult): TrialActionResult {
++        const none = { ok: false, reason: 'not-running', state: this._state as TrialState };
++        if (this._closed || this._finished || !this._state || this._busy) return none;
++        this._busy = true;
++        try {
++            const r = step(this._state);
++            if (r.ok) this._state = r.state;
++            return r;
++        } finally {
++            this._busy = false;
++        }
++    }
++
++    private _finish(state: TrialState): void {
++        if (this._finished || this._closed) return;
++        this._finished = true;
++        const summary = summarizeTrial(state, this._childId);
++        if (this._ledger.grant(summary)) this._onFinish(summary);
++    }
++}
++
+diff --git a/assets/scripts/ui/core/TenYearTrialPage.ts b/assets/scripts/ui/core/TenYearTrialPage.ts
+new file mode 100644
+index 0000000000..8698239ecb
+--- /dev/null
++++ b/assets/scripts/ui/core/TenYearTrialPage.ts
+@@ -0,0 +1,259 @@
++// @spec-source → 子嗣十歲歷練四路大富翁規格書 §5（選路）、§6（盤面與控籤）、§7（產出）；預覽入口 ?trialPath=1
++/**
++ * TenYearTrialPage — 十歲歷練的畫面（只在 ?trialPath=1 開啟）。
++ *
++ * 流程：選路 → 抽籤走步（盤面列表＋控籤符）→ 岔路／事件二選一 → 終點三選一 → 結果。
++ * 所有規則都在 TenYearTrialRun（純邏輯）；這裡只負責排版與把按鈕點擊轉成動作。
++ * 獎勵目前只存在記憶體（本次開遊戲有效），不寫存檔、不呼叫任何權威命令。
++ * 關閉時 destroy 整個彈窗；盤面列每次重畫都用同一個 Rows 節點清空重建，不額外累積節點。
++ */
++import { Node } from 'cc';
++import {
++    TenYearTrialConfig, TrialRouteId, TrialStat, TRIAL_ROUTE_IDS, TRIAL_STATS,
++} from '../../core/systems/TenYearTrialConfig';
++import type { TrialState, TrialActionResult } from '../../core/systems/TenYearTrialEngine';
++import { TenYearTrialRun, TrialRewardLedger } from '../../core/systems/TenYearTrialFlow';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { uiLabel, uiInk, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite, type UiScroll } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++
++export interface TenYearTrialChild {
++    id: string;
++    name: string;
++    age: number;
++}
++
++export interface TenYearTrialPageDeps {
++    config: TenYearTrialConfig;
++    ledger: TrialRewardLedger;
++    child: TenYearTrialChild;
++    /** deriveTrialSeed 的結果 */
++    seedHex: string;
++    childStats: Record<TrialStat, number>;
++    /** 文案：key 查不到時用 zh（zhTW fallback） */
++    t: (key: string, zh: string) => string;
++    /** 彈窗關閉（不論是否跑完）後通知宿主 */
++    onClosed: () => void;
++}
++
++export interface TenYearTrialPageHandle {
++    readonly popup: UiPopupHandle;
++    readonly run: TenYearTrialRun;
++    /** 釋放彈窗與所有按鈕；可重複呼叫 */
++    destroy(): void;
++}
++
++const FIX_CHOICES = [1, 3, 6];
++
++function lit(text: string): UiText {
++    return { literal: text };
++}
++
++export function mountTenYearTrialPage(parent: Node, deps: TenYearTrialPageDeps): TenYearTrialPageHandle {
++    const { config, child } = deps;
++    const t = deps.t;
++    const run = new TenYearTrialRun(deps.ledger, config, child.id, () => { /* 結算由畫面讀 state.grade，獎勵只進記憶體帳本 */ });
++    const buttons: UiButtonHandle[] = [];
++    let destroyed = false;
++    let width = 0;
++    let height = 0;
++    let list: UiScroll | null = null;
++    let rows: Node | null = null;
++    let fixMode = false;
++    let message = '';
++
++    const button = (host: Node, id: string, role: 'primary' | 'secondary' | 'tertiary', label: string, y: number, onPress: () => void): void => {
++        const h = uiPx(48);
++        const handle = mountUiButton(host, { id: `tenYearTrial.${id}`, role, text: lit(label) }, (event) => {
++            if (event.type === 'press') onPress();
++        });
++        handle.place(0, y, width * 0.9, h);
++        buttons.push(handle);
++    };
++
++    const text = (host: Node, name: string, value: string, y: number, h: number, font: number, bold: boolean): void => {
++        const label = uiLabel(host, name);
++        uiWrite(label, value, { x: 0, y: y - h / 2, w: width * 0.92, h }, font, true);
++        uiInk(label, uiMaterial(host), bold);
++    };
++
++    const pathName = (id: TrialRouteId): string => config.paths[id].name;
++
++    const cellTitle = (type: string): string => {
++        const names: Record<string, string> = {
++            attr: '屬性格', event: '事件格', treasure: '寶物格', trial: '試煉格', noble: '貴人格',
++            chance: '機緣格', fork: '岔路口', scenery: '風景格', start: '起點', end: '終點',
++        };
++        return names[type] ?? type;
++    };
++
++    const draw = (): void => {
++        if (destroyed || !rows || !list) return;
++        for (const b of buttons.splice(0)) b.destroy();
++        rows.destroyAllChildren();
++        const host = rows;
++        let used = 0;
++        const row = (h: number): number => {
++            const y = -used - h / 2;
++            used += h + uiPx(8);
++            return y;
++        };
++        text(host, 'Title', `${child.name}（${child.age} 歲）的歷練`, row(uiPx(32)), uiPx(32), 20, true);
++        if (message) text(host, 'Message', message, row(uiPx(36)), uiPx(36), 16, false);
++
++        const st: TrialState | null = run.state;
++        if (!st) {
++            if (deps.ledger.isClaimed(child.id) || run.isFinished) {
++                text(host, 'Note', t('ui.tenYearTrial.already', '本場已歷練過，每名孩子每場遊戲只能一趟。'), row(uiPx(40)), uiPx(40), 16, false);
++            } else {
++                text(host, 'Pick', t('ui.tenYearTrial.pick_route', '選一條路線'), row(uiPx(32)), uiPx(32), 18, true);
++                for (const id of TRIAL_ROUTE_IDS) {
++                    button(host, `route.${id}`, 'secondary', pathName(id), row(uiPx(48)), () => onPickRoute(id));
++                }
++            }
++        } else if (st.phase === 'roll') {
++            const cell = st.track[st.pos];
++            const turnText = t('ui.tenYearTrial.turn', '第 {0} 回合').replace('{0}', String(st.turn));
++            text(host, 'Pos', `${turnText}　${t('ui.tenYearTrial.cell', '目前在')}：${cellTitle(cell.type)}`, row(uiPx(32)), uiPx(32), 16, true);
++            text(host, 'Hint', t('ui.tenYearTrial.roll_hint', '每回合抽一支籤，依籤上的步數前進。'), row(uiPx(32)), uiPx(32), 14, false);
++            if (fixMode) {
++                for (const n of FIX_CHOICES) {
++                    const y = row(uiPx(48));
++                    button(host, `fix.${n}`, 'secondary', t('ui.tenYearTrial.fix_steps', '定籤：走 {0} 步').replace('{0}', String(n)), y, () => { fixMode = false; onRoll({ item: 'ITEM_DICE_FIX', fixValue: n }); });
++                }
++                const y = row(uiPx(48));
++                button(host, 'fix.back', 'tertiary', t('ui.tenYearTrial.back', '返回'), y, () => { fixMode = false; draw(); });
++            } else {
++                const y = row(uiPx(56));
++                button(host, 'roll', 'primary', t('ui.tenYearTrial.roll', '抽籤走步'), y, () => onRoll({}));
++                for (const item of config.controlItems.items) {
++                    const n = st.controlStock[item.id] || 0;
++                    if (n < 1 || st.controlUsed >= config.controlItems.maxPerTrip) continue;
++                    const yi = row(uiPx(48));
++                    const label = `${item.name}（${n}）：${item.zhTW}`;
++                    button(host, `item.${item.id}`, 'secondary', label, yi, () => {
++                        if (item.kind === 'fix') { fixMode = true; draw(); } else onRoll({ item: item.id });
++                    });
++                }
++            }
++            renderBoard(host, st, row);
++        } else if (st.phase === 'fork') {
++            text(host, 'Fork', t('ui.tenYearTrial.fork', '岔路口：走險路（高報酬、有風險）或穩路（穩定）。'), row(uiPx(40)), uiPx(40), 16, true);
++            const y1 = row(uiPx(48));
++            button(host, 'fork.risky', 'secondary', t('ui.tenYearTrial.risky', '險路（3 格）'), y1, () => onFork('risky'));
++            const y2 = row(uiPx(48));
++            button(host, 'fork.safe', 'secondary', t('ui.tenYearTrial.safe', '穩路（5 格）'), y2, () => onFork('safe'));
++            renderBoard(host, st, row);
++        } else if (st.phase === 'event') {
++            const ev = config.paths[st.path].events.find((e) => e.id === st.pendingEventId);
++            if (ev) {
++                text(host, 'EventTitle', ev.title, row(uiPx(32)), uiPx(32), 20, true);
++                text(host, 'EventPrompt', ev.prompt, row(uiPx(40)), uiPx(40), 16, false);
++                const y1 = row(uiPx(48));
++                button(host, 'event.steady', 'secondary', ev.steady.label, y1, () => onEvent('steady'));
++                const y2 = row(uiPx(48));
++                button(host, 'event.gamble', 'secondary', ev.gamble.label, y2, () => onEvent('gamble'));
++            }
++        } else if (st.phase === 'ending') {
++            const e = config.paths[st.path].ending;
++            text(host, 'EndPrompt', e.prompt, row(uiPx(40)), uiPx(40), 16, true);
++            e.options.forEach((opt, i) => {
++                const y = row(uiPx(48));
++                button(host, `ending.${i}`, 'secondary', opt.label, y, () => onEnding(i));
++            });
++        } else if (st.phase === 'done') {
++            renderResult(host, st, row);
++        }
++        uiScrollSize(list, { x: 0, y: 0, w: width, h: height }, used);
++    };
++
++    const renderBoard = (host: Node, st: TrialState, row: (h: number) => number): void => {
++        const h = uiPx(22);
++        text(host, 'BoardTitle', t('ui.tenYearTrial.board', '盤面（由起點往終點）'), row(uiPx(28)), uiPx(28), 16, true);
++        const lines: string[] = [];
++        st.track.forEach((c, i) => {
++            const mark = i === st.pos ? '▶ ' : '　';
++            const br = c.branch ? `（${c.branch === 'risky' ? '險' : '穩'}）` : '';
++            lines.push(`${mark}${i}　${cellTitle(c.type)}${br}`);
++        });
++        // 盤面每格一列；超出的列由捲動區處理
++        for (const line of lines) text(host, 'Cell', line, row(h), h, 14, false);
++    };
++
++    const renderResult = (host: Node, st: TrialState, row: (h: number) => number): void => {
++        text(host, 'Result', `${child.name}：${pathName(st.path)}　${t('ui.tenYearTrial.grade', '評級')} ${st.grade ?? ''}`, row(uiPx(36)), uiPx(36), 20, true);
++        if (st.routeTitle) text(host, 'RouteTitle', config.paths[st.path].careerAttrTitle, row(uiPx(32)), uiPx(32), 16, true);
++        for (const id of TRIAL_ROUTE_IDS) {
++            text(host, `Attr_${id}`, `${config.routeNames[id]}：${st.attr[id]}`, row(uiPx(26)), uiPx(26), 16, id === st.path);
++        }
++        for (const s of TRIAL_STATS) {
++            text(host, `Stat_${s}`, `${config.statNames[s]}：${st.childStats[s]}`, row(uiPx(24)), uiPx(24), 14, false);
++        }
++        for (const key of Object.keys(st.specialties)) {
++            if (st.specialties[key] <= 0) continue;
++            text(host, `Sp_${key}`, `${config.specialty.names[key]}：${st.specialties[key]}`, row(uiPx(24)), uiPx(24), 14, false);
++        }
++        const names = st.treasures.map((id) => {
++            for (const p of TRIAL_ROUTE_IDS) {
++                const hit = config.paths[p].treasures.find((tr) => tr.id === id);
++                if (hit) return hit.name;
++            }
++            return id;
++        });
++        text(host, 'Treasures', `${t('ui.tenYearTrial.treasures', '寶物')}：${names.length ? names.join('、') : t('ui.tenYearTrial.none', '無')}`, row(uiPx(40)), uiPx(40), 16, false);
++        text(host, 'Scope', t('ui.tenYearTrial.scope', '本次開遊戲有效，尚未寫入存檔。'), row(uiPx(32)), uiPx(32), 16, true);
++        const y = row(uiPx(48));
++        button(host, 'close_done', 'primary', t('ui.tenYearTrial.close', '收下並關閉'), y, () => close());
++    };
++
++    const onPickRoute = (id: TrialRouteId): void => {
++        const r = run.start({ path: id, seedHex: deps.seedHex, childStats: deps.childStats });
++        message = r.ok ? '' : t('ui.tenYearTrial.start_fail', '無法開始，請稍後再試。');
++        draw();
++    };
++
++    const applyStep = (r: TrialActionResult): void => {
++        message = r.ok ? '' : t('ui.tenYearTrial.blocked', '現在不能這樣做。');
++        draw();
++    };
++    const onRoll = (opts: { item?: string; fixValue?: number }): void => applyStep(run.roll(opts));
++    const onFork = (b: 'risky' | 'safe'): void => applyStep(run.chooseFork(b));
++    const onEvent = (c: 'steady' | 'gamble'): void => applyStep(run.chooseEvent(c));
++    const onEnding = (i: number): void => applyStep(run.chooseEnding(i));
++
++    const close = (): void => {
++        if (destroyed) return;
++        run.close();
++        destroy();
++        deps.onClosed();
++    };
++
++    const popup = mountUiPopup(parent, {
++        key: 'tenYearTrial', size: 'full', title: lit(t('ui.tenYearTrial.title', '子嗣十歲歷練')),
++        close: { corner: true, mask: false }, back: false,
++    }, (event) => {
++        if (event.type === 'close') { close(); return; }
++        if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
++    });
++    ({ width, height } = popup.contentSize());
++    list = uiScroll(popup.content, 'TenYearTrialScroll');
++    rows = uiNode(list.content, 'Rows');
++    draw();
++
++    function destroy(): void {
++        if (destroyed) return;
++        destroyed = true;
++        for (const b of buttons.splice(0)) b.destroy();
++        rows?.destroyAllChildren();
++        popup.destroy();
++        list = null;
++        rows = null;
++    }
++
++    return {
++        popup,
++        run,
++        destroy,
++    };
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ba24c5c51b..fa5ca4ad29 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -332,6 +332,10 @@ import { buildAcademyEmptyGuardViewState, sessionAcademyCandidateAges, type Acad
+ import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
+ import { ClanShrineController } from '../core/ClanShrineController';
+ import { ChildGrowthPopupController, growthParentId, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
++import { isTenYearTrialPreviewOn, isTrialAge, TrialRewardLedger } from '../../core/systems/TenYearTrialFlow';
++import { loadTrialConfig, deriveTrialSeed } from '../../core/systems/TenYearTrialConfig';
++import trialConfigJson from '../../../resources/data/ten-year-trial.json';
++import { mountTenYearTrialPage, type TenYearTrialPageHandle } from '../core/TenYearTrialPage';
+ import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
+ import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+ import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyGrowthEventsResult, FamilyResolveGrowthEventResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
+@@ -777,6 +781,9 @@ export class LobbyScene extends Component {
+     private _seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null = null;
+     /** 換年待決的孩子成長小事彈窗（PROG-2-10070） */
+     private _childGrowthPopup: ChildGrowthPopupController<UIScreenPreviewHost> | null = null;
++    /** 十歲歷練（?trialPath=1 預覽）：一趟記憶體帳本與目前開著的頁 */
++    private readonly _trialLedger = new TrialRewardLedger();
++    private _trialPage: TenYearTrialPageHandle | null = null;
+     private _lineagePopup: LineageMilestonePopupController<UIScreenPreviewHost> | null = null;
+     private _quickSortiePopup: QuickSortiePopupController<UIScreenPreviewHost> | null = null;
+     private _seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null = null;
+@@ -1343,6 +1350,7 @@ export class LobbyScene extends Component {
+             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
+             { id: 'JealousyPopup', run: () => this._mountJealousyPopup() },
+             { id: 'ChildGrowthPopup', run: () => this._mountChildGrowthPopup() },
++            { id: 'TenYearTrialPreview', run: () => this._mountTenYearTrialPreview() },
+             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
+             { id: 'JobChange', run: () => this._mountJobChange() },
+             { id: 'Domestic', run: () => this._mountDomestic() },
+@@ -5364,6 +5372,28 @@ export class LobbyScene extends Component {
+         host.node.active = false;
+     }
+ 
++    /** 十歲歷練預覽：只有 ?trialPath=1 才會做事；找第一名 10 歲且本場還沒歷練的孩子開頁 */
++    private async _mountTenYearTrialPreview(): Promise<void> {
++        if (!isTenYearTrialPreviewOn(typeof location === 'undefined' ? null : location.search)) return;
++        if (this._trialPage) return;
++        const loaded = loadTrialConfig(trialConfigJson);
++        if (!loaded.ok) return;
++        const res = await services().api.query<FamilyChildLedgerResult>('family.childLedger', {});
++        if (isApiFail(res) || !this.isValid) return;
++        const child = res.result.children.find((c) => isTrialAge(c.age) && !this._trialLedger.isClaimed(c.id));
++        if (!child) return;
++        // 世界種子與季節目前沒有既有出口：預覽用固定值，之後要接正式種子時只改這兩行
++        this._trialPage = mountTenYearTrialPage(this.node, {
++            config: loaded.config,
++            ledger: this._trialLedger,
++            child: { id: child.id, name: child.name, age: child.age },
++            seedHex: deriveTrialSeed('trial-preview-world-seed', services().session.clanUuid, child.id, 0),
++            childStats: { str: 0, int: 0, lea: 0, cha: 0, pol: 0 },
++            t: (key, zh) => lobbyNameTr(key, zh),
++            onClosed: () => { this._trialPage = null; },
++        });
++    }
++
+     /** 孩子成長小事可不可以彈：開場、教學、信件結束，季報、典禮、吃醋與季度推進都沒在進行，且沒有開著其他整頁或彈窗（例如出征編制） */
+     private _canShowChildGrowthPopup(): boolean {
+         const session = services().session;
+diff --git a/i18n-requests/1228-c-trial.json b/i18n-requests/1228-c-trial.json
+new file mode 100644
+index 0000000000..d46fd80502
+--- /dev/null
++++ b/i18n-requests/1228-c-trial.json
+@@ -0,0 +1,25 @@
++{
++  "task": "十歲歷練預覽畫面（?trialPath=1）：選路、抽籤走步、岔路、事件、終點與結果",
++  "requests": [
++    { "key": "ui.tenYearTrial.title", "zhTW": "子嗣十歲歷練", "screen": "十歲歷練彈窗標題", "maxWidth": 12, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.already", "zhTW": "本場已歷練過，每名孩子每場遊戲只能一趟。", "screen": "十歲歷練：已歷練過", "maxWidth": 30, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.pick_route", "zhTW": "選一條路線", "screen": "十歲歷練：選路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.turn", "zhTW": "第 {0} 回合", "screen": "十歲歷練：抽籤走步", "maxWidth": 10, "note": "{0} 為回合數" },
++    { "key": "ui.tenYearTrial.cell", "zhTW": "目前在", "screen": "十歲歷練：抽籤走步", "maxWidth": 4, "note": "後接格子種類名" },
++    { "key": "ui.tenYearTrial.roll_hint", "zhTW": "每回合抽一支籤，依籤上的步數前進。", "screen": "十歲歷練：抽籤走步", "maxWidth": 30, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.roll", "zhTW": "抽籤走步", "screen": "十歲歷練：抽籤鈕", "maxWidth": 8, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.fix_steps", "zhTW": "定籤：走 {0} 步", "screen": "十歲歷練：控籤符選步數", "maxWidth": 12, "note": "{0} 為步數" },
++    { "key": "ui.tenYearTrial.back", "zhTW": "返回", "screen": "十歲歷練：控籤符選步數", "maxWidth": 4, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.board", "zhTW": "盤面（由起點往終點）", "screen": "十歲歷練：盤面列表", "maxWidth": 14, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.fork", "zhTW": "岔路口：走險路（高報酬、有風險）或穩路（穩定）。", "screen": "十歲歷練：岔路", "maxWidth": 36, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.risky", "zhTW": "險路（3 格）", "screen": "十歲歷練：岔路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.safe", "zhTW": "穩路（5 格）", "screen": "十歲歷練：岔路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.grade", "zhTW": "評級", "screen": "十歲歷練：結果標題", "maxWidth": 4, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.treasures", "zhTW": "寶物", "screen": "十歲歷練：結果", "maxWidth": 4, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.none", "zhTW": "無", "screen": "十歲歷練：結果", "maxWidth": 2, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.scope", "zhTW": "本次開遊戲有效，尚未寫入存檔。", "screen": "十歲歷練：結果", "maxWidth": 30, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.close", "zhTW": "收下並關閉", "screen": "十歲歷練：結果關閉鈕", "maxWidth": 8, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.start_fail", "zhTW": "無法開始，請稍後再試。", "screen": "十歲歷練：開始失敗", "maxWidth": 20, "note": "十歲歷練畫面文字" },
++    { "key": "ui.tenYearTrial.blocked", "zhTW": "現在不能這樣做。", "screen": "十歲歷練：動作被擋", "maxWidth": 12, "note": "十歲歷練畫面文字" }
++  ]
++}
+diff --git a/tests/TenYearTrialFlow.test.ts b/tests/TenYearTrialFlow.test.ts
+new file mode 100644
+index 0000000000..74af86e50e
+--- /dev/null
++++ b/tests/TenYearTrialFlow.test.ts
+@@ -0,0 +1,142 @@
++/**
++ * TenYearTrialFlow.test.ts — 十歲歷練的流程與獎勵帳本（規格 §4.4、§7）
++ *
++ * 涵蓋：?trialPath=1 才開（預設關）、完整跑完只送一次獎勵、連按兩次不重複送、
++ * 中途關閉不送獎勵且不能續跑、同一孩子一趟、獎勵不超過引擎上限。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { loadTrialConfig, deriveTrialSeed, TenYearTrialConfig, TrialRouteId } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import {
++    isTenYearTrialPreviewOn, isTrialAge, TrialRewardLedger, TenYearTrialRun, TrialRewardSummary,
++} from '../assets/scripts/core/systems/TenYearTrialFlow';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++
++function loadConfig(): TenYearTrialConfig {
++    const r = loadTrialConfig(rawConfig);
++    if (!r.ok) throw new Error('ten-year-trial.json 驗證失敗: ' + r.errors.join('; '));
++    return r.config;
++}
++
++const CHILD = { str: 60, int: 40, lea: 50, cha: 30, pol: 20 };
++
++function seedFor(childId: string): string {
++    return deriveTrialSeed('world-seed-test', 'clan-uuid-test', childId, 1);
++}
++
++/** 固定策略玩到底：岔路走穩路、事件選穩、終點選第 1 項；最多 600 步保險 */
++function playOut(run: TenYearTrialRun): void {
++    let guard = 0;
++    while (!run.isFinished && !run.isClosed && guard < 600) {
++        guard += 1;
++        const st = run.state;
++        if (!st) return;
++        if (st.phase === 'roll') run.roll();
++        else if (st.phase === 'fork') run.chooseFork('safe');
++        else if (st.phase === 'event') run.chooseEvent('steady');
++        else if (st.phase === 'ending') run.chooseEnding(0);
++        else return;
++    }
++}
++
++function newRun(ledger: TrialRewardLedger, cfg: TenYearTrialConfig, childId: string, path: TrialRouteId, grants: TrialRewardSummary[]): TenYearTrialRun {
++    const run = new TenYearTrialRun(ledger, cfg, childId, (s) => { grants.push(s); });
++    const r = run.start({ path, seedHex: seedFor(childId), childStats: CHILD });
++    if (!r.ok) throw new Error('start failed: ' + r.reason);
++    return run;
++}
++
++export function createTenYearTrialFlowSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialFlow');
++
++    suite.test('預設關閉：沒有 ?trialPath=1 就不開；只有 1 才開', () => {
++        assert.isFalse(isTenYearTrialPreviewOn(''), 'empty search must be off');
++        assert.isFalse(isTenYearTrialPreviewOn(null), 'null search must be off');
++        assert.isFalse(isTenYearTrialPreviewOn('?trialPath=0'), '0 must be off');
++        assert.isFalse(isTenYearTrialPreviewOn('?rosterChips=1'), 'other flags must not turn it on');
++        assert.isTrue(isTenYearTrialPreviewOn('?trialPath=1'), '1 must be on');
++        assert.isTrue(isTrialAge(10), 'age 10 triggers');
++        assert.isFalse(isTrialAge(9), 'age 9 does not trigger');
++        assert.isFalse(isTrialAge(11), 'age 11 does not trigger');
++    });
++
++    suite.test('完整跑完只送出一次獎勵，獎勵數值不超過引擎上限', () => {
++        const cfg = loadConfig();
++        const ledger = new TrialRewardLedger();
++        const grants: TrialRewardSummary[] = [];
++        const run = newRun(ledger, cfg, 'child-full', 'martial', grants);
++        playOut(run);
++        assert.isTrue(run.isFinished, 'run should finish');
++        assert.equals(1, grants.length, 'reward callback must fire exactly once');
++        assert.equals(1, ledger.grants.length, 'ledger must record exactly one grant');
++        const g = grants[0];
++        for (const k of Object.keys(g.attr)) {
++            assert.inRange((g.attr as Record<string, number>)[k], 0, 100, 'attr cap 100');
++        }
++        for (const k of Object.keys(g.specialties)) {
++            assert.inRange(g.specialties[k], 0, cfg.specialty.cap, 'specialty cap');
++        }
++        assert.isTrue(g.grade !== '', 'grade must be set');
++    });
++
++    suite.test('連按兩次結算不會重複送獎勵，也不能再走', () => {
++        const cfg = loadConfig();
++        const ledger = new TrialRewardLedger();
++        const grants: TrialRewardSummary[] = [];
++        const run = newRun(ledger, cfg, 'child-double', 'civil', grants);
++        playOut(run);
++        assert.isTrue(run.isFinished, 'run should finish');
++        const again = run.chooseEnding(0);
++        assert.isFalse(again.ok, 'second ending tap must be rejected');
++        const roll = run.roll();
++        assert.isFalse(roll.ok, 'no rolls after finish');
++        assert.equals(1, grants.length, 'double tap must not double-grant');
++        assert.equals(1, ledger.grants.length, 'ledger still one grant');
++    });
++
++    suite.test('中途關閉：不送獎勵，之後不能續跑，同一孩子本場不能重來', () => {
++        const cfg = loadConfig();
++        const ledger = new TrialRewardLedger();
++        const grants: TrialRewardSummary[] = [];
++        const run = newRun(ledger, cfg, 'child-close', 'leader', grants);
++        run.roll();
++        run.close();
++        assert.isTrue(run.isClosed, 'closed');
++        assert.equals(null, run.state, 'state released on close');
++        assert.isFalse(run.roll().ok, 'no roll after close');
++        assert.isFalse(run.chooseEnding(0).ok, 'no ending after close');
++        assert.equals(0, grants.length, 'closing mid-run grants nothing');
++        assert.equals(0, ledger.grants.length, 'ledger has no grant');
++        const retry = new TenYearTrialRun(ledger, cfg, 'child-close', () => { grants.push({} as TrialRewardSummary); });
++        const r = retry.start({ path: 'mentor', seedHex: seedFor('child-close'), childStats: CHILD });
++        assert.isFalse(r.ok, 'same child cannot start again this session');
++        assert.equals(0, grants.length, 'retry grants nothing');
++    });
++
++    suite.test('同一孩子一趟；不同孩子各一趟互不影響', () => {
++        const cfg = loadConfig();
++        const ledger = new TrialRewardLedger();
++        assert.isTrue(ledger.claim('a'), 'first claim');
++        assert.isFalse(ledger.claim('a'), 'second claim rejected');
++        assert.isTrue(ledger.claim('b'), 'other child claim ok');
++        assert.isTrue(ledger.isClaimed('a'), 'a claimed');
++        const grants: TrialRewardSummary[] = [];
++        for (let i = 0; i < 20; i++) {
++            const run = new TenYearTrialRun(ledger, cfg, 'loop-' + i, () => { grants.push({} as TrialRewardSummary); });
++            const r = run.start({ path: 'civil', seedHex: seedFor('loop-' + i), childStats: CHILD });
++            assert.isTrue(r.ok, 'fresh child can start');
++            run.close();
++        }
++        assert.equals(0, grants.length, 'open and close 20 times grants nothing');
++    });
++
++    suite.test('無效的起始輸入（壞種子）不佔用名額', () => {
++        const cfg = loadConfig();
++        const ledger = new TrialRewardLedger();
++        const run = new TenYearTrialRun(ledger, cfg, 'child-bad', () => undefined);
++        const r = run.start({ path: 'martial', seedHex: 'not-hex', childStats: CHILD });
++        assert.isFalse(r.ok, 'bad seed must fail');
++        assert.isFalse(ledger.isClaimed('child-bad'), 'bad start must not use up the child\'s trial');
++    });
++
++    return suite;
++}
+diff --git a/tests/TenYearTrialPage.test.ts b/tests/TenYearTrialPage.test.ts
+new file mode 100644
+index 0000000000..2bd94b53b8
+--- /dev/null
++++ b/tests/TenYearTrialPage.test.ts
+@@ -0,0 +1,17 @@
++/**
++ * TenYearTrialPage.test.ts — 十歲歷練畫面開關 20 次後節點數回到原值（釋放資源）
++ *
++ * 目前標為 skip：測試環境的 cc 節點樁缺 setSiblingIndex、setAnchorPoint、destroyAllChildren 等介面，
++ * 在測試內逐一補樁會一路補到整個 kit，成本不划算。真正的節點釋放要在編輯器或瀏覽器實機驗證。
++ * 流程與獎勵的一致性已由 TenYearTrialFlow.test.ts 覆蓋。
++ */
++import { TestSuite } from './TestRunner';
++import { mountTenYearTrialPage } from '../assets/scripts/ui/core/TenYearTrialPage';
++
++export function createTenYearTrialPageSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialPage');
++    suite.skip('開關 20 次：節點數回到原值（需實機 cc 環境）', () => {
++        void mountTenYearTrialPage;
++    });
++    return suite;
++}
