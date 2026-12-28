@@ -1,0 +1,467 @@
+{
+  "schema": "city-exp.v1",
+  "provisional": true,
+  "note": "城市經驗與規模升級（全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。",
+  "scaleNames": {
+    "ruined": "殘破小鎮",
+    "small": "小城",
+    "middle": "中城",
+    "large": "大城",
+    "capital": "都城"
+  },
+  "tierToScale": {
+    "1": "small",
+    "2": "middle",
+    "3": "large",
+    "4": "large",
+    "5": "capital"
+  },
+  "legacyPopulation": {
+    "_note": "舊存檔沒有 cityDev 時，治所規模依當下人口一次推定（之後以 cityDev 為準，不再推）",
+    "ruinedBelow": 40000,
+    "middleAt": 100000,
+    "largeAt": 150000,
+    "capitalAt": 220000
+  },
+  "postCountByScale": {
+    "_note": "各規模開放的官職數（暫定）；本檔只提供給升級顯示，不改 officialPostsOfCity",
+    "ruined": 1,
+    "small": 4,
+    "middle": 7,
+    "large": 10,
+    "capital": 16
+  },
+  "steps": [
+    {
+      "from": "ruined",
+      "to": "small",
+      "exp": 30,
+      "largeType": false,
+      "primaryMin": 0,
+      "secondaryMin": 0,
+      "note": "首城前幾次活動即可達成（約 4 次玩家親自內政或出巡）"
+    },
+    {
+      "from": "small",
+      "to": "middle",
+      "exp": 270,
+      "largeType": false,
+      "primaryMin": 0,
+      "secondaryMin": 0,
+      "note": "只看經驗"
+    },
+    {
+      "from": "middle",
+      "to": "large",
+      "exp": 700,
+      "largeType": true,
+      "primaryMin": 0,
+      "secondaryMin": 0,
+      "note": "經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
+    },
+    {
+      "from": "large",
+      "to": "capital",
+      "exp": 1400,
+      "largeType": false,
+      "primaryMin": 80,
+      "secondaryMin": 60,
+      "note": "經驗加上類型主產業（較高）與另一項產業"
+    }
+  ],
+  "activities": [
+    {
+      "id": "dom_farming",
+      "actor": "general",
+      "label": "內政・農耕",
+      "source": "DomesticTasks.ts:22 farming",
+      "exp": 4,
+      "playerExp": 8,
+      "cap": 24,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "dom_commerce",
+      "actor": "general",
+      "label": "內政・商業",
+      "source": "DomesticTasks.ts:22 commerce",
+      "exp": 4,
+      "playerExp": 8,
+      "cap": 24,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "dom_diplomacy",
+      "actor": "general",
+      "label": "內政・外交",
+      "source": "DomesticTasks.ts:22 diplomacy",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "dom_arms",
+      "actor": "general",
+      "label": "內政・軍備",
+      "source": "DomesticTasks.ts:22 arms",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "dom_scouting",
+      "actor": "general",
+      "label": "內政・偵查",
+      "source": "DomesticTasks.ts:22 scouting",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "outing_general",
+      "actor": "general",
+      "label": "武將出巡",
+      "source": "LobbyScene.ts:3193 commitOutingMorale（出巡結果）",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "season_product",
+      "actor": "general",
+      "label": "武將季末成品",
+      "source": "GeneralProductSeason.ts:75 planGeneralSeasonProducts",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1
+      ]
+    },
+    {
+      "id": "outing_morale",
+      "actor": "citizen",
+      "label": "出巡民心",
+      "source": "CityEconomy.ts:131 applyOutingMoraleToEconomy",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "pop_growth",
+      "actor": "citizen",
+      "label": "季末人口成長",
+      "source": "CityEconomy.ts:83 advancePopulation（GameSession.ts:10415）",
+      "exp": 2,
+      "playerExp": 2,
+      "cap": 8,
+      "repeatMul": [
+        1
+      ]
+    },
+    {
+      "id": "market_sale",
+      "actor": "merchant",
+      "label": "市集售出",
+      "source": "GameSession.ts:1579 settleBoardListings",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "caravan_trade",
+      "actor": "merchant",
+      "label": "商隊互市",
+      "source": "GameSession.ts:6692 tradeWithRival",
+      "exp": 4,
+      "playerExp": 8,
+      "cap": 16,
+      "repeatMul": [
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "life_market",
+      "actor": "merchant",
+      "label": "生活圈市場買賣",
+      "source": "LifeMarketRunner.ts runLifeMarketSlot；GeneralTradeDecision.ts",
+      "exp": 1,
+      "playerExp": 2,
+      "cap": 6,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "locals_tax",
+      "actor": "locals",
+      "label": "當地季末上繳",
+      "source": "CityTribute.ts:228 cityTributeRowOf",
+      "exp": 2,
+      "playerExp": 2,
+      "cap": 8,
+      "repeatMul": [
+        1
+      ]
+    },
+    {
+      "id": "locals_pop",
+      "actor": "locals",
+      "label": "當地人口成長",
+      "source": "CityEconomy.ts:83 advancePopulation",
+      "exp": 2,
+      "playerExp": 2,
+      "cap": 8,
+      "repeatMul": [
+        1
+      ]
+    },
+    {
+      "id": "locals_admin",
+      "actor": "locals",
+      "label": "當地官吏代管",
+      "source": "OfficerPostSuggest.ts localClerkFit（OFFICIAL_NUMBERS）",
+      "exp": 2,
+      "playerExp": 2,
+      "cap": 8,
+      "repeatMul": [
+        1
+      ]
+    }
+  ],
+  "largeTypes": [
+    {
+      "id": "commerce",
+      "label": "商業",
+      "primary": "commerce",
+      "secondary": "catering",
+      "middleMin": 60,
+      "products": [
+        {
+          "id": "good_trading",
+          "name": "商路契書"
+        },
+        {
+          "id": "good_street_stall",
+          "name": "市集貨箱"
+        },
+        {
+          "id": "good_appraisal",
+          "name": "鑑寶放大鏡"
+        }
+      ],
+      "effects": [
+        {
+          "id": "salePrice",
+          "text": "市集售價提高（數值另訂）"
+        },
+        {
+          "id": "caravan",
+          "text": "商隊互市的收益與可派次數增加（數值另訂）"
+        }
+      ],
+      "source": "使用者指定"
+    },
+    {
+      "id": "industry",
+      "label": "工業",
+      "primary": "tool",
+      "secondary": "construction",
+      "middleMin": 60,
+      "products": [
+        {
+          "id": "good_rope",
+          "name": "結實麻繩"
+        },
+        {
+          "id": "good_carpentry",
+          "name": "軍用木件"
+        },
+        {
+          "id": "good_pottery",
+          "name": "精陶酒甕"
+        }
+      ],
+      "effects": [
+        {
+          "id": "processed",
+          "text": "產出加工品（繩索、木件、陶器），同樣原料換成加工品"
+        },
+        {
+          "id": "unlock",
+          "text": "解鎖一項工坊建造（內容另訂）"
+        }
+      ],
+      "source": "使用者指定"
+    },
+    {
+      "id": "farm",
+      "label": "農業",
+      "primary": "soil",
+      "secondary": "population",
+      "middleMin": 65,
+      "products": [
+        {
+          "id": "good_farming",
+          "name": "時蔬糧包"
+        },
+        {
+          "id": "good_pickling",
+          "name": "軍用醃菜"
+        },
+        {
+          "id": "good_beekeeping",
+          "name": "純淨蜂蜜"
+        }
+      ],
+      "effects": [
+        {
+          "id": "grain",
+          "text": "糧草產出提高（文字，數值另訂）"
+        },
+        {
+          "id": "storage",
+          "text": "糧倉上限提高（文字，數值另訂）"
+        }
+      ],
+      "source": "提案"
+    },
+    {
+      "id": "fishery",
+      "label": "漁業",
+      "primary": "fishing",
+      "secondary": "catering",
+      "middleMin": 50,
+      "products": [
+        {
+          "id": "good_fishing",
+          "name": "鮮魚肉"
+        },
+        {
+          "id": "good_tofu",
+          "name": "鮮製豆腐"
+        },
+        {
+          "id": "good_noodles",
+          "name": "手工乾麵"
+        }
+      ],
+      "effects": [
+        {
+          "id": "grain",
+          "text": "漁獲併入糧草的比重提高（文字）"
+        },
+        {
+          "id": "fleet",
+          "text": "可設漁船（文字，數值另訂）"
+        }
+      ],
+      "source": "提案"
+    },
+    {
+      "id": "culture",
+      "label": "文教",
+      "primary": "education",
+      "secondary": "commerce",
+      "middleMin": 60,
+      "products": [
+        {
+          "id": "good_poetry",
+          "name": "詩賦卷軸"
+        },
+        {
+          "id": "good_painting",
+          "name": "丹青畫軸"
+        },
+        {
+          "id": "good_singing",
+          "name": "曲譜抄本"
+        }
+      ],
+      "effects": [
+        {
+          "id": "education",
+          "text": "文士與學府的收益提高（文字）"
+        },
+        {
+          "id": "prestige",
+          "text": "名聲與民心的來源增加（文字）"
+        }
+      ],
+      "source": "提案"
+    },
+    {
+      "id": "garrison",
+      "label": "駐軍",
+      "primary": "security",
+      "secondary": "construction",
+      "middleMin": 55,
+      "products": [
+        {
+          "id": "good_archery",
+          "name": "精製羽箭"
+        },
+        {
+          "id": "good_spear_drill",
+          "name": "長槍槍頭"
+        },
+        {
+          "id": "good_drumming",
+          "name": "軍陣戰鼓"
+        }
+      ],
+      "effects": [
+        {
+          "id": "soldiers",
+          "text": "可招兵數提高（文字，數值另訂）"
+        },
+        {
+          "id": "safety",
+          "text": "治安穩定，盜匪風險降低（文字）"
+        }
+      ],
+      "source": "提案"
+    }
+  ],
+  "dominantRule": "城無玩家選擇時（敵方自動升級、legacy 大城預設類型）取主產業值最高的類型；同值依列表順序",
+  "pacingNote": "目標：治所中城 第 2～3 年、大城 第 5～6 年、都城 第 8～10 年。由 sim 驅動驗證，本檔不含模擬結果。"
+}

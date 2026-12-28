@@ -230,3 +230,30 @@ export function appointmentCount(appointments: OfficerAppointments): number {
 export function cityAppointmentCount(appointments: OfficerAppointments, cityId: string): number {
     return Object.keys(appointments[cityId] ?? {}).length;
 }
+
+/** 任命或拿下的結果；擋下時 reason 可直接顯示 */
+export type OfficerChangeResult = { readonly ok: true } | { readonly ok: false; readonly reason: string };
+
+/** 此人已任他職（move 為 false）：附他現在的城與官職 */
+export type OfficerBusyResult = { readonly ok: false; readonly reason: 'busy'; readonly city: string; readonly post: string };
+
+/** 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下 */
+export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerChangeResult {
+    if (!city) return { ok: false, reason: '這座城不在你手上' };
+    const post = officialPostsOfCity(city, tuning).find((p) => p.id === postId);
+    if (!post) return { ok: false, reason: '這座城還沒開放這個官職' };
+    const row = officerPickerRows(city, post, Array.from(generals.values()), appointments, tuning).find((r) => r.generalId === generalId);
+    if (!row) return { ok: false, reason: '找不到這位武將' };
+    return row.disabled ? { ok: false, reason: row.reason ?? OFFICER_UNAVAILABLE.other } : { ok: true };
+}
+
+/** 兩份任命表之間，任職者不同的格數 */
+export function appointmentChanges(before: OfficerAppointments, after: OfficerAppointments): number {
+    let n = 0;
+    for (const c of Object.keys({ ...before, ...after })) {
+        for (const p of Object.keys({ ...before[c], ...after[c] })) {
+            if (before[c]?.[p] !== after[c]?.[p]) n++;
+        }
+    }
+    return n;
+}

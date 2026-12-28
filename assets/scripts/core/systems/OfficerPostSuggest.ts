@@ -11,6 +11,8 @@
  *   乘數經 CityTributeCity.goldOfficerMul／grainOfficerMul 進入 cityTributeRowOf（缺省 1，既有行為不變）。
  * - 不接 GameSession、不加存檔欄位；任命是呼叫端的執行期資料。
  */
+import type { CityScale } from './CityContract';
+import { postCountOfScale } from './CityDevelopment';
 import officials from '../../../resources/data/city-officials.provisional.json';
 import { cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
 import { zhOnly, type ZhTr } from '../../shared/ZhTr';
@@ -69,6 +71,8 @@ export interface OfficerPostGeneral {
 /** 城：CityTributeCity 加上顯示名（可省） */
 export interface OfficerPostCity extends CityTributeCity {
     readonly name?: string;
+    /** ?cityTribute=1 才有：城市規模（官職開放數依規模，見 officialPostsOfScale） */
+    readonly devScale?: CityScale;
 }
 
 /** 一座城的一個官職：派了人或由當地官吏代管 */
@@ -99,8 +103,19 @@ export function officialPostsOpenAt(grade: number): OfficialPostDef[] {
 }
 
 /** 城的開放官職（等階由 cityTributeTierOf 算） */
-export function officialPostsOfCity(city: CityTributeCity, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialPostDef[] {
+export function officialPostsOfCity(city: CityTributeCity & { readonly devScale?: CityScale }, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialPostDef[] {
+    if (city.devScale !== undefined) return officialPostsOfScale(city.devScale);
     return officialPostsOpenAt(cityTributeTierOf(city, tuning));
+}
+
+/**
+ * ?cityTribute=1 的玩家城：開放數依城市規模（CityDevelopment postCountByScale，暫定）。
+ * 取法：依 openAt 由小到大、同級依列表順序取前 N 個；列表順序保留。殘破 1＝太守、小 4、中 7、大 10、都 16。
+ */
+export function officialPostsOfScale(scale: CityScale): OfficialPostDef[] {
+    const order = OFFICIAL_POSTS.map((p, i) => ({ p, i })).sort((a, b) => a.p.openAt - b.p.openAt || a.i - b.i).map((x) => x.p.id);
+    const allowed = new Set(order.slice(0, postCountOfScale(scale)));
+    return OFFICIAL_POSTS.filter((p) => allowed.has(p.id));
 }
 
 export function officialPostIsGold(post: OfficialPostDef): boolean {

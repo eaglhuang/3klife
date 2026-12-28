@@ -129,8 +129,10 @@ export interface CityScreenApi {
     officerPostsView(cityId: string): OfficerPostsView | null;
     officerCandidates(cityId: string, postId: string): readonly OfficerCandidateView[];
     /** generalId 為 null 表示拿下 */
-    setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void;
-    autoAppointOfficersRealm(): void;
+    /** move 為 false 且此人已任他職：回 { ok:false, reason:'busy', city, post }；move 為 true 時從舊職拿下再任 */
+    setOfficerAppointment(cityId: string, postId: string, generalId: string | null, move?: boolean): { readonly ok: true } | { readonly ok: false; readonly reason: string; readonly city?: string; readonly post?: string };
+    /** 回傳任職者換了幾格 */
+    autoAppointOfficersRealm(): number;
     cityExpView(cityId: string): CityExpView | null;
     /** 玩家按下才升；不自動、不降級 */
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;

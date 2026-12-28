@@ -1,0 +1,159 @@
+{
+  "task": "1228-c-city-views",
+  "requests": [
+    {
+      "key": "ui.city.scale.ruined",
+      "zhTW": "殘破小鎮",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況／城市經驗：規模名（暫定）"
+    },
+    {
+      "key": "ui.city.scale.small",
+      "zhTW": "小城",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況／城市經驗：規模名（暫定）"
+    },
+    {
+      "key": "ui.city.scale.middle",
+      "zhTW": "中城",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況／城市經驗：規模名（暫定）"
+    },
+    {
+      "key": "ui.city.scale.large",
+      "zhTW": "大城",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況／城市經驗：規模名（暫定）"
+    },
+    {
+      "key": "ui.city.scale.capital",
+      "zhTW": "都城",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況／城市經驗：規模名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.commerce",
+      "zhTW": "商業",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.industry",
+      "zhTW": "工業",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.farm",
+      "zhTW": "農業",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.fishery",
+      "zhTW": "漁業",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.culture",
+      "zhTW": "文教",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.large_type.garrison",
+      "zhTW": "駐軍",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "城況：大城類型名（暫定）"
+    },
+    {
+      "key": "ui.city.item.security",
+      "zhTW": "治安",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.commerce",
+      "zhTW": "商業",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.construction",
+      "zhTW": "建設",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.education",
+      "zhTW": "教化",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.population",
+      "zhTW": "人口",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.soil",
+      "zhTW": "土地",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.tool",
+      "zhTW": "工具",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.fishing",
+      "zhTW": "漁業",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.catering",
+      "zhTW": "餐飲",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.city.item.herding",
+      "zhTW": "畜牧",
+      "screen": "city",
+      "maxWidth": 6,
+      "note": "城況：十項數值名"
+    },
+    {
+      "key": "ui.officer.blocked.other",
+      "zhTW": "不可任職",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "官職選人表：不能選的通用原因"
+    }
+  ]
+}

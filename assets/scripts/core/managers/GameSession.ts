@@ -31,9 +31,12 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
-import { appointOfficer, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPostGeneralOf, removeOfficer, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
-import type { OfficerAppointments, OfficerPostCity, OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
@@ -5795,6 +5798,7 @@ export class GameSession implements AcademyRecordPort {
         this._magistrateUid = null;
         this._territoryLevel = 1;
         this._cityEconomy = { population: INITIAL_POPULATION, morale: INITIAL_MORALE };
+        this.commitCityDev({}, emptyCityDevCounters(), null);
         this._pendingTerritoryLevel = null;
         this._territories = defaultKeepTerritories();
         this._journal = createEmptyJournal();
@@ -8312,6 +8316,19 @@ export class GameSession implements AcademyRecordPort {
     private _territoryLevel = 1;
     /** 太守府的人口與民心（PROG-2-9138）：獨立存檔值，民心不再由名聲換算 */
     private _cityEconomy: CityEconomyState = { population: INITIAL_POPULATION, morale: INITIAL_MORALE };
+    /** 城市規模與經驗（只寫有動過的城；未接入活動與季結算，見 CityDevelopment.ts） */
+    private _cityDev: CityDevState = {};
+    /** 同季計數器（只在記憶體的部分會編進 cityDev 字串的 `@` 段；換季即失效） */
+    private _cityDevCounters: CityDevCounters = emptyCityDevCounters();
+    /** 最近一次讀到或寫出的 cityDev 字串；旗標關閉時原樣寫回（沒有存過 cityDev 的存檔為 null，不寫欄位） */
+    private _cityDevRaw: string | null = null;
+
+    /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
+    private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
+        this._cityDev = state;
+        this._cityDevCounters = counters;
+        this._cityDevRaw = raw === undefined ? encodeCityDevFull(state, counters) : raw;
+    }
     /** 季內行動累計（季報用，PROG-2-9155）；只放記憶體，換季後清空，讀檔後從空白重新累計 */
     private _seasonActivity: SeasonActivityLog = emptySeasonActivity();
     /** 上一次季結後的人口民心基準（季報算變化用）；沒有時以本次換季開頭的數值為基準，不存檔 */
@@ -11685,6 +11702,60 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 治所吃得到的太守府現有狀態（各城上繳用；全是既有存檔欄位） */
+    /** 一城的預設城資料：首城（玩家根據地）殘破，其他城依歷史 tier（只在 ?cityTribute=1 用） */
+    private cityDevFallbackOf(cityId: string): CityDevEntry {
+        if (cityId === homeCityId(this.playerHallMapSeat)) return { scale: 'ruined', exp: 0, largeType: null };
+        const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+        return defaultCityDevEntry(city, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint), false);
+    }
+
+    /**
+     * 記一次真正完成的活動（只在 ?cityTribute=1；旗標關閉不記）。cityId 為 null＝玩家根據地的生活圈。
+     * 沒有玩家的城不在這裡記，由季末 cityDevSeasonEnd 當地累積。
+     */
+    private recordCityActivity(cityId: string | null, actor: CityActorKind, activityId: string, personId: string, byPlayer: boolean): void {
+        if (!cityTributeFlagged()) return;
+        const id = cityId ?? homeCityId(this.playerHallMapSeat);
+        const r = recordActivity(this._cityDev, this._cityDevCounters, { cityId: id, actor, activityId, personId, byPlayer, season: this._clock.state.totalSeasonsElapsed }, this.cityDevFallbackOf(id));
+        this.commitCityDev(r.state, r.counters, undefined);
+    }
+
+    /** 季末（settleSeasonPayroll 內，只入一次）：沒有玩家的城當地累積經驗，經驗夠的敵方城自動升一階 */
+    private cityDevSeasonEnd(season: number): void {
+        if (!cityTributeFlagged()) return;
+        const catalog = cityTributeCatalog(this.cityTributeHome());
+        const mine = new Set(this._playerCityList());
+        let state = this._cityDev;
+        let counters = this._cityDevCounters;
+        for (const [cityId, city] of catalog) {
+            if (mine.has(cityId)) continue;
+            const fallback = this.cityDevFallbackOf(cityId);
+            const grown = localsSeasonGrowth(state, counters, cityId, season, fallback);
+            state = grown.state;
+            counters = grown.counters;
+            state = enemyAutoUpgrade(state, cityId, fallback, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)).state;
+        }
+        this.commitCityDev(state, counters, undefined);
+    }
+
+    /** 城市經驗頁（CityScreenApi.cityExpView）：只有玩家的城；上一季來源表尚未記錄，回空陣列 */
+    public cityExpView(cityId: string): CityExpView | null {
+        if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return null;
+        const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        return buildCityExpView(cityId, cityId, cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
+    }
+
+    /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕 */
+    public applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult {
+        if (!cityTributeFlagged()) return { ok: false, reason: '未開放' };
+        if (!this._playerCityList().includes(cityId)) return { ok: false, reason: '不是玩家的城' };
+        const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+        const out = applyCityDevUpgrade(this._cityDev, cityId, this.cityDevFallbackOf(cityId), cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint), largeType);
+        this.commitCityDev(out.state, this._cityDevCounters, undefined);
+        return out.result;
+    }
+
     public cityTributeHome(): CityTributeHome {
         return {
             cityId: homeCityId(this.playerHallMapSeat), territoryLevel: this._territoryLevel,
@@ -11699,7 +11770,13 @@ export class GameSession implements AcademyRecordPort {
     /** 玩家的城（官職任命與各城上繳用的同一份；沒開或還沒有城回空陣列） */
     public officerPostCities(): OfficerPostCity[] {
         const catalog = cityTributeCatalog(this.cityTributeHome());
-        return this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+        return this._playerCityList().map((id) => this.withDevScale(cityTributeCityOf(id, catalog)));
+    }
+
+    /** ?cityTribute=1 時把城市規模放進城（官職開放數依規模）；旗標關閉原樣回傳 */
+    private withDevScale(city: CityTributeCity): OfficerPostCity {
+        if (!cityTributeFlagged()) return city;
+        return { ...city, devScale: cityDevEntryOf(this._cityDev, city.cityId, this.cityDevFallbackOf(city.cityId)).scale };
     }
 
     /** 全部武將的任命資料（只讀）：不能任職的原因來自死亡、關押與世界紀錄（worldOfficers：出征、受傷、出使） */
@@ -11719,15 +11796,101 @@ export class GameSession implements AcademyRecordPort {
         return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
     }
 
-    /** 任命（或換人）一格；generalId 為 null ＝ 拿下，回到當地官吏。一人一職由 appointOfficer 處理 */
-    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void {
+    /**
+     * 任命（或換人）一格；generalId 為 null ＝ 拿下，回到當地官吏。一人一職由 appointOfficer 處理。
+     * 此人已任他職：move 為 false 時回 busy（附他現在的城與官職）；move 為 true 時從舊職拿下再任到這裡。
+     */
+    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null, move: boolean = false): OfficerChangeResult | OfficerBusyResult {
         const live = this.officerAppointments;
+        if (generalId !== null) {
+            const held = appointmentOfGeneral(live, generalId);
+            if (held && (held.cityId !== cityId || held.postId !== postId) && !move) {
+                const heldCity = this.officerPostCities().find((c) => c.cityId === held.cityId);
+                const heldPost = heldCity ? officialPostsOfCity(heldCity).find((p) => p.id === held.postId) : undefined;
+                return { ok: false, reason: 'busy', city: held.cityId, post: heldPost?.id ?? held.postId };
+            }
+            const city = this.officerPostCities().find((c) => c.cityId === cityId);
+            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live);
+            if (!check.ok) return check;
+        }
         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
+        return { ok: true };
+    }
+
+    /** 城況頁（?cityTribute=1）：只讀，不存檔 */
+    public cityStatusViewOf(cityId: string): CityStatusView | null {
+        if (!cityTributeFlagged()) return null;
+        const catalog = cityTributeCatalog(this.cityTributeHome());
+        if (!catalog.has(cityId)) return null;
+        const owned = this._playerCityList().includes(cityId);
+        const city = this.withDevScale(cityTributeCityOf(cityId, catalog));
+        const entry = cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId));
+        const income = this.officerCityIncome(cityId);
+        return buildCityStatusView({
+            cityId,
+            cityName: cityId,
+            owned,
+            scale: entry.scale,
+            largeType: entry.largeType,
+            items: cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint) as Partial<Record<CityItemId, number>>,
+            yearly: income ? income.after : { gold: 0, grain: 0 },
+            filled: Object.keys(this.officerAppointments[cityId] ?? {}).length,
+            open: officialPostsOfCity(city).length,
+        });
+    }
+
+    /** 官職頁（?cityTribute=1）：開放官職依城的規模；現任、年收入 */
+    public officerPostsViewOf(cityId: string): OfficerPostsView | null {
+        if (!cityTributeFlagged()) return null;
+        const catalog = cityTributeCatalog(this.cityTributeHome());
+        if (!catalog.has(cityId)) return null;
+        const city = this.withDevScale(cityTributeCityOf(cityId, catalog));
+        const generals = this.officerPostGenerals();
+        const here = this.officerAppointments[cityId] ?? {};
+        const income = this.officerCityIncome(cityId);
+        return buildOfficerPostsView({
+            cityId,
+            posts: officialPostsOfCity(city),
+            holderOf: (postId) => {
+                const gid = here[postId];
+                const g = gid === undefined ? undefined : generals.get(gid);
+                const post = officialPostsOfCity(city).find((p) => p.id === postId);
+                if (!g || !post) return null;
+                return { generalId: g.id, name: g.name, fitPercent: Math.round(officialFitOf(post, g.stats) * 100) };
+            },
+            cityOrder: this._playerCityList(),
+            yearly: income ? income.after : { gold: 0, grain: 0 },
+            yearlyAllClerks: income ? income.before : { gold: 0, grain: 0 },
+        });
+    }
+
+    /** 任命選人表（?cityTribute=1） */
+    public officerCandidatesOf(cityId: string, postId: string): OfficerCandidateView[] {
+        if (!cityTributeFlagged()) return [];
+        const city = this.officerPostCities().find((c) => c.cityId === cityId);
+        const post = city ? officialPostsOfCity(city).find((p) => p.id === postId) : undefined;
+        if (!city || !post) return [];
+        return officerCandidateViews(officerPickerRows(city, post, Array.from(this.officerPostGenerals().values()), this.officerAppointments));
+    }
+
+    /** 畫面用的入口（CityScreenApi）：全部轉給上面既有的方法，不另存狀態 */
+    public get cityScreen(): CityScreenApi {
+        return {
+            cityStatusView: (cityId) => this.cityStatusViewOf(cityId),
+            officerPostsView: (cityId) => this.officerPostsViewOf(cityId),
+            officerCandidates: (cityId, postId) => this.officerCandidatesOf(cityId, postId),
+            setOfficerAppointment: (cityId, postId, generalId) => this.setOfficerAppointment(cityId, postId, generalId),
+            autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
+            cityExpView: (cityId) => this.cityExpView(cityId),
+            applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
+        };
     }
 
     /** 全境自動任命（一人一職） */
-    public autoAppointOfficersRealm(): void {
+    public autoAppointOfficersRealm(): number {
+        const before = this.officerAppointments;
         this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
+        return appointmentChanges(before, this._officerAppointments);
     }
 
     /** 某城的收入（之前＝沒任命、之後＝目前任命；年數字，不計戰事） */
@@ -11753,7 +11916,7 @@ export class GameSession implements AcademyRecordPort {
         let tribute: CityTributeLine | undefined;
         if (cityTributeFlagged() && worldTableOn()) {
             const catalog = cityTributeCatalog(this.cityTributeHome());
-            const plainCities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+            const plainCities = this._playerCityList().map((id) => this.withDevScale(cityTributeCityOf(id, catalog)));
             // 官職任命：先清掉失效的任命（城丟了、武將不能任職），再把乘數放進各城；沒有任命時乘數皆 1
             const generals = this.officerPostGenerals();
             this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
@@ -11765,6 +11928,7 @@ export class GameSession implements AcademyRecordPort {
             // 只讀快照（不存檔）：各城總表與季報的數字就是這一刻入帳的那一份
             this._cityTributeSnapshot = { season, outlook, line: due };
         }
+        this.cityDevSeasonEnd(season);
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {
             mercenaryIds.add(merc.uid);
@@ -13631,11 +13795,25 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
-        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+    /** 舊存檔（沒有 cityDev）：治所規模依當下人口推定一次（CityDevelopment.legacyCityDevEntry） */
+    private legacyCityDevState(): CityDevState {
+        const home = homeCityId(this.playerHallMapSeat);
+        const city = cityTributeCityOf(home, cityTributeCatalog(this.cityTributeHome()));
+        return { [home]: legacyCityDevEntry(this._cityEconomy.population, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)) };
+    }
+
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
+        // 旗標開：寫目前的城資料與同季計數器；旗標關：有存過 cityDev 的存檔原樣寫回，沒有的不寫欄位（位元組相同）
+        if (cityTributeFlagged()) {
+            this._cityDevRaw = encodeCityDevFull(this._cityDev, this._cityDevCounters);
+            fields.cityDev = this._cityDevRaw;
+        } else if (this._cityDevRaw !== null) {
+            fields.cityDev = this._cityDevRaw;
+        }
         if (this._pendingTerritoryLevel !== null) fields.territoryUpgradePending = this._pendingTerritoryLevel;
         if (this._governance.length > 0) fields.governanceAssignments = this.governanceAssignments;
         if (this._autoGovernance) fields.autoGovernance = true;
@@ -13715,6 +13893,12 @@ export class GameSession implements AcademyRecordPort {
         this._territoryLevel = normalizeTerritoryLevel(snapshot.territoryLevel);
         // 舊檔沒有人口、民心：民心補 60，人口用舊算法（80000 + 1500 × 季數）的當下值
         this._cityEconomy = normalizeCityEconomy(snapshot.cityEconomy, INITIAL_POPULATION + 1500 * Math.max(0, this._clock.state.totalSeasonsElapsed));
+        if (snapshot.cityDev !== undefined) {
+            const full = decodeCityDevFull(snapshot.cityDev);
+            this.commitCityDev(full.state, full.counters, typeof snapshot.cityDev === 'string' ? snapshot.cityDev : null);
+        } else {
+            this.commitCityDev(this.legacyCityDevState(), emptyCityDevCounters(), null);
+        }
         this._pendingTerritoryLevel = normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) ?? null;
         this._farewellLetters = normalizeFarewellLetters(snapshot.farewellLetters);
         this._loginStreak = normalizeLoginStreak(snapshot.loginStreak);
