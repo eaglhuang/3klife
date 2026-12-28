@@ -1587,7 +1587,7 @@
               {
                 "id": "b",
                 "choiceKey": "seg.hyy.q.c3.choice.b",
-                "choiceZh": "沒太注意",
+                "choiceZh": "茶葉行情我沒多留心",
                 "reactKey": "seg.hyy.q.c3.react.b",
                 "reactZh": "各有各的過法，倒也無妨。"
               }
@@ -1623,9 +1623,9 @@
               {
                 "id": "b",
                 "choiceKey": "seg.hyy.q.c4.choice.b",
-                "choiceZh": "先照舊，省事",
+                "choiceZh": "先沿用舊法修補即可",
                 "reactKey": "seg.hyy.q.c4.react.b",
-                "reactZh": "行，省事確實最省力。"
+                "reactZh": "行，照舊確實最省力。"
               }
             ]
           },
@@ -1832,16 +1832,16 @@
               {
                 "id": "a",
                 "choiceKey": "seg.hyy.q.f2.choice.a",
-                "choiceZh": "茶館的桂花酥",
+                "choiceZh": "茶館的清甜綠豆糕",
                 "reactKey": "seg.hyy.q.f2.react.a",
                 "reactZh": "我也愛那個，不膩口，配清茶剛好。"
               },
               {
                 "id": "b",
                 "choiceKey": "seg.hyy.q.f2.choice.b",
-                "choiceZh": "早點攤的熱燒餅",
+                "choiceZh": "茶館的椒鹽芝麻酥",
                 "reactKey": "seg.hyy.q.f2.react.b",
-                "reactZh": "剛出爐最香，下次我也早起去排。"
+                "reactZh": "剛出爐最香，下次我也早起去買。"
               }
             ]
           },
@@ -5022,7 +5022,7 @@
                 "choiceKey": "seg.ssx.q.c2.choice.b",
                 "choiceZh": "那我簡短報個平安",
                 "reactKey": "seg.ssx.q.c2.react.b",
-                "reactZh": "好，省事。"
+                "reactZh": "行，那我先去練箭了。"
               }
             ]
           },
@@ -5188,7 +5188,7 @@
               {
                 "id": "a",
                 "choiceKey": "seg.ssx.q.n3.choice.a",
-                "choiceZh": "笑著路過省事",
+                "choiceZh": "笑著走開，懶得理他",
                 "reactKey": "seg.ssx.q.n3.react.a",
                 "reactZh": "你脾氣真好，要是我八成想約他比三箭。"
               },
