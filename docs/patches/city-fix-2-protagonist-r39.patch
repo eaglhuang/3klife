@@ -1,0 +1,46 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 4a1569747a..25d0cd8add 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -276,7 +276,7 @@ import {
+ } from '../life/LifeStorySave';
+ import type { LifeHappening } from '../life/LifeHappening';
+ import { OccupancyService } from '../../shared/occupancy/OccupancyService';
+-import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
++import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef, PROTAGONIST_PRACTICE_ID } from '../life/LifeSkills';
+ import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
+ import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
+ import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
+@@ -3045,7 +3045,7 @@ export class GameSession implements AcademyRecordPort {
+         this._practiceQuota = quota.state;
+         // 城市經驗（只在 ?cityTribute=1）：玩家的根據地；cityActivity 由呼叫端明講（烹飪、說書、擺攤），否則依 skill id
+         const life = lifeCityActivityOf(skillId, cityActivity);
+-        this.recordCityActivity(null, life.actor, life.activityId, generalId, generalId === this._leadGeneralId);
++        this.recordCityActivity(null, life.actor, life.activityId, generalId, generalId === this._leadGeneralId || generalId === PROTAGONIST_PRACTICE_ID);
+         this.reportYear1Goal({ type: 'learn-skill' });
+         if (result.outcome !== 'fail') this._reportFirstYearCraft();
+         this._noteOpeningAction(result.outcome === 'fail' ? null : skillId);
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 3f3a418ed7..0e9c02a20e 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -985,5 +985,19 @@ export function createCityDevelopmentSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('接線：主角親自練習（PROTAGONIST_PRACTICE_ID）按親自做計城市經驗，幫手仍按幫手', async () => {
++        const gain = async (id: string) => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(9);
++            assert.isTrue(s.applyLifeSkillPractice(id, 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 5 }).ok, '練習成功');
++            return Object.values((s as unknown as { _cityDev: CityDevState })._cityDev)[0].exp;
++        };
++        const act = CITY_DEV_TUNING.activities.find((a) => a.id === 'smithing')!;
++        await withFlag(true, async () => {
++            assert.equals(act.playerExp, await gain('protagonist'), '主角親自');
++            assert.equals(act.exp, await gain('gen_life_x'), '幫手');
++        });
++    });
++
+     return suite;
+ }
