@@ -1,0 +1,35 @@
+{
+  "_說明": "大頭裁切的臉座標（像素，原圖座標）。可手調後重跑 node tools_node/bighead-crop.js --all。faceCx＝框水平中心；eyeX/eyeY＝眼睛中心；chinY＝臉皮下緣（鬍鬚下方不算）；faceW＝臉寬（膚色部分，眼線高度）。來源為 origin/art-review/codex 的乾淨底圖（全身，577×1250）。",
+  "rules": {
+    "faceW": 0.575,
+    "eye": 0.525,
+    "chinMax": 0.95,
+    "size": 256
+  },
+  "generals": {
+    "lu_bu": {
+      "src": "origin/art-review/codex:待審/動畫母稿/呂布_乾淨底圖_v2.png",
+      "faceCx": 340, "eyeX": 362, "eyeY": 495, "chinY": 578, "faceW": 160
+    },
+    "guan_yu": {
+      "src": "origin/art-review/codex:待審/動畫母稿/關羽_乾淨底圖_v2.png",
+      "faceCx": 362, "eyeX": 390, "eyeY": 405, "chinY": 500, "faceW": 220
+    },
+    "ma_chao": {
+      "src": "origin/art-review/codex:待審/動畫母稿/馬超_乾淨底圖_v3.png",
+      "faceCx": 389, "eyeX": 426, "eyeY": 492, "chinY": 578, "faceW": 163
+    },
+    "zhao_yun": {
+      "src": "origin/art-review/codex:待審/動畫母稿/趙雲_乾淨底圖_v1.png",
+      "faceCx": 380, "eyeX": 402, "eyeY": 625, "chinY": 710, "faceW": 170
+    },
+    "dian_wei": {
+      "src": "origin/art-review/codex:待審/動畫母稿/典韋_乾淨底圖_v1.png",
+      "faceCx": 330, "eyeX": 355, "eyeY": 370, "chinY": 420, "faceW": 160
+    },
+    "zhang_fei": {
+      "src": "origin/art-review/codex:待審/動畫母稿/張飛_乾淨底圖_v1.png",
+      "faceCx": 375, "eyeX": 407, "eyeY": 338, "chinY": 420, "faceW": 150
+    }
+  }
+}

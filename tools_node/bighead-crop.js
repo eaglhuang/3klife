@@ -1,33 +1,46 @@
 'use strict';
-// 大頭裁切（通用）：從武將 Q 版全身圖裁出頭部，輸出正方形 PNG。
-// 規則（每位武將相同，不逐張手調）：
-//   1. 頭部帶 = 圖的上方 band 比例（預設 0.45）；top 為帶的起點比例（預設 0）。
-//   2. 帶內不透明像素（alpha >= 16）的水平中位數 = cx（中位數不受細長武器拉偏）。
-//   3. 正方形邊長 = min(帶高, 圖寬)；水平位置以 cx 為中心，夾在圖內（不補透明）。
-//   4. 超取樣雙線性縮放到 size×size（預設 256），色彩以 premultiplied alpha 平均。
-// 邊緣檢查：正方形上方 zone 比例（預設 0.5，即頭部區）的左、右邊若不是圖的邊界，且該段不透明像素比例 > edgeTol（預設 0.01），
-//   標為「不乾淨」（頭或武器被切）。底邊是肩線，預期會切，不計入。
+// 大頭裁切（以臉為準）：每位武將在 tools_node/bighead-faces.json 定一筆臉座標，裁切框由臉決定。
+// 框規則（rules，可在 JSON 內調）：
+//   1. 臉寬 faceW 佔方框邊長 55～60%（預設 0.575）。
+//   2. 眼睛中心 eyeY 落在方框高度 50～55%（預設 0.525，從上緣量）。
+//   3. 下巴 chinY 必須露出：落在眼睛下方，且不超過方框高度 95%（預設上限 0.95）。
+//      下巴取「臉皮下緣」（鬍鬚下方的鬚線不算）；有長鬚的武將鬍尾超出框是預期內。
+//   4. 框水平中心 = faceCx；框超出來源圖時夾回圖內（會標 clamped）。
+//   5. 來源：src 為 "git 參考:路徑"（例 origin/art-review/codex:待審/…png，唯讀 git show）或本機檔案路徑。
+//   6. 超取樣雙線性縮放到 size×size（預設 256），色彩以 premultiplied alpha 平均。
+//   7. 殘影清理（縮放後）：alpha < alphaFloor（預設 24）清零；去背邊緣往內縮 erode 像素（預設 2）。
+// 邊緣檢查：眼睛以上的區段，左右邊界若有不透明像素，標為「不乾淨」（髮飾或武器被切）。
 // 用法：
-//   node tools_node/bighead-crop.js <武將id或圖檔路徑> [--out 檔案] [--size 256] [--band 0.45] [--top 0]
-//   node tools_node/bighead-crop.js --batch id1,id2,... --out-dir 目錄 [--sheet 預覽.png] [--size 256] [--band 0.45]
-// 武將 id 以底線或連字號皆可，預設讀 assets/resources/sprites/generals/chibi/<id>_chibi.png。
+//   node tools_node/bighead-crop.js <武將id> [--out 檔案] [--size 256]
+//   node tools_node/bighead-crop.js --all --out-dir 目錄 [--sheet 預覽.png] [--bg 43,43,43]
 // 只用 pngjs（已在 package.json 內）。
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { PNG } = require('pngjs');
 
-const DEFAULTS = { size: 256, band: 0.45, top: 0, zone: 0.5, edgeTol: 0.01 };
+const REPO_ROOT = path.join(__dirname, '..');
+const FACES_JSON = path.join(__dirname, 'bighead-faces.json');
 const ALPHA_MIN = 16;
-const CHIBI_DIR = path.join(__dirname, '..', 'assets', 'resources', 'sprites', 'generals', 'chibi');
 
-function resolveSource(arg) {
-    if (/[\\/]/.test(arg) || /\.png$/i.test(arg)) return path.resolve(arg);
-    return path.join(CHIBI_DIR, arg.replace(/-/g, '_') + '_chibi.png');
+function loadFaces(file) {
+    return JSON.parse(fs.readFileSync(file || FACES_JSON, 'utf8'));
 }
 
-function readPng(file) {
-    return PNG.sync.read(fs.readFileSync(file));
+// 來源讀取：git 參考形式（ref:path）走 git show（唯讀，不切分支）；其餘為檔案路徑。
+function readSourceBuffer(src) {
+    if (/^[A-Za-z]:[\\/]/.test(src) || !src.includes(':')) {
+        return fs.readFileSync(path.resolve(src));
+    }
+    const idx = src.indexOf(':');
+    const ref = src.slice(0, idx);
+    const rel = src.slice(idx + 1);
+    return execFileSync('git', ['-C', REPO_ROOT, 'show', `${ref}:${rel}`], { maxBuffer: 1 << 27 });
+}
+
+function readPngFromSource(src) {
+    return PNG.sync.read(readSourceBuffer(src));
 }
 
 function writePng(png, file) {
@@ -35,33 +48,81 @@ function writePng(png, file) {
     fs.writeFileSync(file, PNG.sync.write(png));
 }
 
-function cropHead(png, opts) {
-    const o = Object.assign({}, DEFAULTS, opts || {});
+// 依臉座標算裁切框（純幾何，不讀圖；測試可直接用）。
+function planBox(face, W, H, rules) {
+    const r = Object.assign({ faceW: 0.575, eye: 0.525, chinMax: 0.95 }, rules || {});
+    const side = Math.round(face.faceW / r.faceW);
+    let x0 = Math.round(face.faceCx - side / 2);
+    let y0 = Math.round(face.eyeY - r.eye * side);
+    const clamped = { x: false, y: false };
+    if (x0 < 0 || x0 + side > W) { x0 = Math.max(0, Math.min(W - side, x0)); clamped.x = true; }
+    if (y0 < 0 || y0 + side > H) { y0 = Math.max(0, Math.min(H - side, y0)); clamped.y = true; }
+    return {
+        x0,
+        y0,
+        side,
+        clamped,
+        faceRatio: face.faceW / side,
+        eyeRatio: (face.eyeY - y0) / side,
+        chinRatio: (face.chinY - y0) / side,
+        chinMax: r.chinMax,
+    };
+}
+
+// 殘影清理：alpha 低於門檻清零，再把去背邊緣往內縮 erode 像素；無 alpha 的像素顏色歸零。
+function cleanEdges(png, opts) {
+    const o = Object.assign({ alphaFloor: 24, erode: 2 }, opts || {});
     const W = png.width;
     const H = png.height;
     const d = png.data;
+    let cleared = 0;
+    for (let i = 3; i < d.length; i += 4) {
+        if (d[i] > 0 && d[i] < o.alphaFloor) { d[i] = 0; cleared++; }
+    }
+    let eroded = 0;
+    for (let k = 0; k < o.erode; k++) {
+        const kill = [];
+        for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+                const j = (y * W + x) * 4;
+                if (d[j + 3] === 0) continue;
+                const edge =
+                    x === 0 || y === 0 || x === W - 1 || y === H - 1 ||
+                    d[j - 4 + 3] === 0 || d[j + 4 + 3] === 0 ||
+                    d[j - W * 4 + 3] === 0 || d[j + W * 4 + 3] === 0;
+                if (edge) kill.push(j);
+            }
+        }
+        for (const j of kill) { d[j + 3] = 0; eroded++; }
+    }
+    for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) { d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; }
+    }
+    return { cleared, eroded };
+}
+
+// 半透明殘留比例：有 alpha 的像素中，alpha < 128 的比例。
+function semiRatio(png) {
+    let semi = 0;
+    let any = 0;
+    const d = png.data;
+    for (let i = 3; i < d.length; i += 4) {
+        if (d[i] > 0) { any++; if (d[i] < 128) semi++; }
+    }
+    return any ? semi / any : 0;
+}
+
+function cropHead(png, face, opts) {
+    const o = Object.assign({ size: 256, rules: {}, alphaFloor: 24, erode: 2 }, opts || {});
+    const W = png.width;
+    const H = png.height;
+    const d = png.data;
+    const plan = planBox(face, W, H, o.rules);
+    const { x0, y0, side } = plan;
     const alphaAt = (x, y) => d[(y * W + x) * 4 + 3];
 
-    const bandTop = Math.round(o.top * H);
-    const bandBot = Math.min(H, bandTop + Math.round(o.band * H));
-    const bandH = bandBot - bandTop;
-
-    const xs = [];
-    for (let y = bandTop; y < bandBot; y++) {
-        for (let x = 0; x < W; x++) {
-            if (alphaAt(x, y) >= ALPHA_MIN) xs.push(x);
-        }
-    }
-    if (xs.length === 0) throw new Error('頭部帶內沒有不透明像素（檢查 band / top 參數）');
-    xs.sort((p, q) => p - q);
-
-    const side = Math.min(bandH, W);
-    const cx = xs[Math.floor(xs.length / 2)] + 0.5;
-    let x0 = Math.round(cx - side / 2);
-    x0 = Math.max(0, Math.min(W - side, x0));
-    const y0 = bandTop;
-
-    const zoneH = Math.max(1, Math.round(o.zone * side));
+    // 不乾淨檢查：眼睛以上的區段，左右邊界若有不透明像素（髮飾或武器被切）
+    const zoneH = Math.max(1, Math.round(face.eyeY - y0));
     const colRatio = (x) => {
         let n = 0;
         for (let y = y0; y < y0 + zoneH; y++) if (alphaAt(x, y) >= ALPHA_MIN) n++;
@@ -70,9 +131,8 @@ function cropHead(png, opts) {
     const edge = {};
     if (x0 > 0) edge.left = colRatio(x0);
     if (x0 + side < W) edge.right = colRatio(x0 + side - 1);
-    const dirty = Object.keys(edge).filter((k) => edge[k] > o.edgeTol);
+    const dirty = Object.keys(edge).filter((k) => edge[k] > 0.01);
 
-    // 取樣：以像素中心對齊，超取樣 k×k，premultiplied 平均
     const lo = x0;
     const hiX = x0 + side - 1;
     const loY = y0;
@@ -117,29 +177,32 @@ function cropHead(png, opts) {
                     sr += p[0]; sg += p[1]; sb += p[2]; sa += p[3];
                 }
             }
-            const n = k * k;
-            const a = sa / n;
             const j = (dy * size + dx) * 4;
             if (sa > 0) {
                 out.data[j] = Math.round(sr / sa);
                 out.data[j + 1] = Math.round(sg / sa);
                 out.data[j + 2] = Math.round(sb / sa);
             }
-            out.data[j + 3] = Math.round(a);
+            out.data[j + 3] = Math.round(sa / (k * k));
         }
     }
+    const semiBefore = semiRatio(out);
+    const clean = cleanEdges(out, { alphaFloor: o.alphaFloor, erode: o.erode });
+    const semiAfter = semiRatio(out);
 
     return {
         png: out,
-        box: { x0, y0, side, srcW: W, srcH: H, bandTop, bandBot, cx: Math.round(cx) },
-        clamped: x0 !== Math.round(cx - side / 2),
+        box: { x0, y0, side, srcW: W, srcH: H },
+        plan,
+        clean,
+        semi: { before: semiBefore, after: semiAfter },
         edge,
         dirty,
         edgeClean: dirty.length === 0,
     };
 }
 
-// 5×7 點陣字（只給預覽標籤用）：每列 5 字元，列以 | 分隔，# 為點。
+// 5×7 點陣字（只給預覽標籤用）
 const GLYPHS = {
     a: '.....|.....|.###.|....#|.####|#...#|.####',
     b: '#....|#....|####.|#...#|#...#|#...#|####.',
@@ -181,6 +244,15 @@ const GLYPHS = {
     '-': '.....|.....|.....|.###.|.....|.....|.....',
 };
 
+function setPx(png, x, y, color) {
+    if (x < 0 || y < 0 || x >= png.width || y >= png.height) return;
+    const j = (y * png.width + x) * 4;
+    png.data[j] = color[0];
+    png.data[j + 1] = color[1];
+    png.data[j + 2] = color[2];
+    png.data[j + 3] = 255;
+}
+
 function drawText(png, x, y, text, scale, color) {
     let cx = x;
     for (const ch of text) {
@@ -202,26 +274,17 @@ function drawText(png, x, y, text, scale, color) {
     }
 }
 
-function setPx(png, x, y, color) {
-    if (x < 0 || y < 0 || x >= png.width || y >= png.height) return;
-    const j = (y * png.width + x) * 4;
-    png.data[j] = color[0];
-    png.data[j + 1] = color[1];
-    png.data[j + 2] = color[2];
-    png.data[j + 3] = 255;
-}
-
-// items: [{ id, png, dirty }]；背景用深灰，讓透明邊緣看得見；不乾淨的格子加紅框。
+// items: [{ id, png, dirty }]；bg 預設深灰；不乾淨的格子加紅框。
 function buildSheet(items, opts) {
-    const o = Object.assign({ cell: 256, label: 28, gap: 8, scale: 2 }, opts || {});
+    const o = Object.assign({ cell: 256, label: 28, gap: 8, scale: 2, bg: [43, 43, 43] }, opts || {});
     const n = items.length;
     const W = n * o.cell + (n + 1) * o.gap;
     const H = o.cell + o.label + 2 * o.gap;
     const sheet = new PNG({ width: W, height: H });
     for (let i = 0; i < sheet.data.length; i += 4) {
-        sheet.data[i] = 43;
-        sheet.data[i + 1] = 43;
-        sheet.data[i + 2] = 43;
+        sheet.data[i] = o.bg[0];
+        sheet.data[i + 1] = o.bg[1];
+        sheet.data[i + 2] = o.bg[2];
         sheet.data[i + 3] = 255;
     }
     items.forEach((it, idx) => {
@@ -243,7 +306,7 @@ function buildSheet(items, opts) {
             for (let t = 0; t < 4; t++) {
                 for (let x = ox - 4; x < ox + o.cell + 4; x++) {
                     setPx(sheet, x, oy - 4 + t, red);
-                    setPx(sheet, x, oy + o.cell + 0 + t, red);
+                    setPx(sheet, x, oy + o.cell + t, red);
                 }
                 for (let y = oy - 4; y < oy + o.cell + 4; y++) {
                     setPx(sheet, ox - 4 + t, y, red);
@@ -261,6 +324,7 @@ function parseArgs(argv) {
     const pos = [];
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
+        if (a === '--all') { flags.all = true; continue; }
         if (a.startsWith('--')) {
             flags[a.slice(2)] = argv[i + 1];
             i++;
@@ -271,61 +335,57 @@ function parseArgs(argv) {
     return { flags, pos };
 }
 
-function optsFrom(flags) {
-    return {
-        size: flags.size ? Number(flags.size) : DEFAULTS.size,
-        band: flags.band ? Number(flags.band) : DEFAULTS.band,
-        top: flags.top ? Number(flags.top) : DEFAULTS.top,
-        zone: flags.zone ? Number(flags.zone) : DEFAULTS.zone,
-        edgeTol: flags['edge-tol'] ? Number(flags['edge-tol']) : DEFAULTS.edgeTol,
-    };
-}
-
-function idOf(arg) {
-    return path.basename(arg).replace(/_chibi\.png$/i, '').replace(/\.png$/i, '').replace(/-/g, '_');
-}
-
 function describe(id, r, out) {
-    const b = r.box;
+    const p = r.plan;
     const flag = r.edgeClean ? '乾淨' : '不乾淨(' + r.dirty.join(',') + ')';
-    return `${id}\tsrc=${b.srcW}x${b.srcH}\tband=${b.bandTop}-${b.bandBot}\tcx=${b.cx}\tx0=${b.x0}${r.clamped ? '(夾)' : ''}\tside=${b.side}\t${flag}\t→ ${out || ''}`;
+    const cl = p.clamped.x || p.clamped.y ? '(夾)' : '';
+    return `${id}\tbox=${p.x0},${p.y0},${p.side}${cl}\tface=${p.faceRatio.toFixed(3)}\teye=${p.eyeRatio.toFixed(3)}\tchin=${p.chinRatio.toFixed(3)}\tsemi=${r.semi.before.toFixed(4)}->${r.semi.after.toFixed(4)}\t${flag}\t→ ${out || ''}`;
+}
+
+function runOne(face, rules, size, out) {
+    const src = readPngFromSource(face.src);
+    const r = cropHead(src, face, { size, rules });
+    if (out) writePng(r.png, out);
+    return r;
 }
 
 function main(argv) {
     const { flags, pos } = parseArgs(argv);
-    const o = optsFrom(flags);
-    if (flags.batch) {
-        const ids = String(flags.batch).split(',').map((s) => s.trim()).filter(Boolean);
+    const cfg = loadFaces();
+    const rules = cfg.rules || {};
+    const size = flags.size ? Number(flags.size) : (cfg.rules && cfg.rules.size) || 256;
+    if (flags.all) {
         const outDir = flags['out-dir'];
-        if (!outDir) throw new Error('--batch 需要 --out-dir');
+        if (!outDir) throw new Error('--all 需要 --out-dir');
         const items = [];
-        for (const id of ids) {
-            const src = resolveSource(id);
-            const r = cropHead(readPng(src), o);
-            const file = path.join(outDir, `${idOf(id)}-head-${o.size}.png`);
-            writePng(r.png, file);
-            items.push({ id: idOf(id), png: r.png, dirty: !r.edgeClean });
-            console.log(describe(idOf(id), r, file));
+        for (const id of Object.keys(cfg.generals)) {
+            const out = path.join(outDir, `${id}-head-${size}.png`);
+            const r = runOne(cfg.generals[id], rules, size, out);
+            items.push({ id, png: r.png, dirty: !r.edgeClean });
+            console.log(describe(id, r, out));
         }
         if (flags.sheet) {
-            writePng(buildSheet(items), flags.sheet);
+            const bg = flags.bg ? flags.bg.split(',').map(Number) : [43, 43, 43];
+            writePng(buildSheet(items, { bg }), flags.sheet);
             console.log('sheet → ' + flags.sheet);
         }
         return;
     }
     if (pos.length < 1) {
-        console.error('用法：node tools_node/bighead-crop.js <武將id或圖檔> [--out 檔案] [--size 256] [--band 0.45] [--top 0]');
+        console.error('用法：node tools_node/bighead-crop.js <武將id> [--out 檔案] | --all --out-dir 目錄 [--sheet 檔案]');
         process.exitCode = 2;
         return;
     }
-    const src = resolveSource(pos[0]);
-    const r = cropHead(readPng(src), o);
-    const out = flags.out || path.resolve(`${idOf(pos[0])}-head-${o.size}.png`);
-    writePng(r.png, out);
-    console.log(describe(idOf(pos[0]), r, out));
+    const id = pos[0];
+    const face = cfg.generals[id];
+    if (!face) throw new Error(`bighead-faces.json 沒有 ${id}`);
+    const out = flags.out || path.resolve(`${id}-head-${size}.png`);
+    console.log(describe(id, runOne(face, rules, size, out), out));
 }
 
-module.exports = { DEFAULTS, resolveSource, readPng, writePng, cropHead, buildSheet, idOf };
+module.exports = {
+    loadFaces, readSourceBuffer, readPngFromSource, writePng, planBox, cropHead, cleanEdges, semiRatio, buildSheet, FACES_JSON,
+};
 
 if (require.main === module) {
     try {
