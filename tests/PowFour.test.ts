@@ -149,5 +149,20 @@ export function createPowFourSuite(): TestSuite {
         assert.equals(1, session.prison.pending.length);
     }));
 
+    suite.test('斬首敵將不歸檔、不出英靈卡與虎符', () => withFlag(async (session) => {
+        const archived: string[] = [];
+        session.setLifecycle({ archiveFallen: async (_r: unknown, ids: string[]) => { archived.push(...ids); } } as never);
+        const famed = person('foe', 30, { characterCategory: 'famed', templateId: 'foe' });
+        session.setGeneralTemplates([famed]);
+        await session.capturePrisoner(famed, undefined);
+        const tallies = Object.keys(session.tallyCards).length;
+        const rows = session.inventoryRecords.length;
+        assert.isTrue((await session.resolvePrisoner('foe', 'behead'))!.executed === true);
+        assert.equals(0, archived.length);
+        assert.equals(tallies, Object.keys(session.tallyCards).length);
+        assert.equals(rows, session.inventoryRecords.length);
+        assert.equals(0, session.consumeDualCardSettlements().length);
+    }));
+
     return suite;
 }

@@ -106,10 +106,11 @@ export function createGearBindSuite(): TestSuite {
         assert.equals(before, bamboo(off));
     });
 
-    suite.test('退還依稀有度：N 不退、R 退材料、SR/SSR 材料加銀兩；手動分解同表', async () => {
+    suite.test('退還依稀有度：N 不退、R 以上退材料、只有最高級另退少量銀兩；手動分解同表', async () => {
         assert.equals(0, gearBindRefundOf('N').material + gearBindRefundOf('N').silver + gearBindRefundOf('UNSET').material);
         assert.isTrue(gearBindRefundOf('R').material > 0 && gearBindRefundOf('R').silver === 0);
-        for (const q of ['SR', 'SSR']) assert.isTrue(gearBindRefundOf(q).material > 0 && gearBindRefundOf(q).silver > 0);
+        assert.isTrue(gearBindRefundOf('SR').material > 0 && gearBindRefundOf('SR').silver === 0);
+        assert.isTrue(gearBindRefundOf('SSR').material > 0 && gearBindRefundOf('SSR').silver > 0);
         for (const rarity of ['N', 'R', 'SR']) {
             const session = sessionWith([gear('old', rarity, { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R'), gear('spare', rarity)]);
             await withBind(() => {
@@ -127,7 +128,7 @@ export function createGearBindSuite(): TestSuite {
         const paid: number[] = [];
         const records = [gear('old', 'SR', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R')];
         const pick = new GearSlotPickController({
-            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => gearBindRefundOf('SR'),
+            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => ({ material: 4, silver: 50 }),
             paySilver: (n: number) => paid.push(n), equip: () => ({ ok: true, records: [] }),
             decompose: () => ({ ok: true, material: { itemId: 'x', amount: 4 } }),
         } as never);
@@ -140,7 +141,7 @@ export function createGearBindSuite(): TestSuite {
         pick.toggleManage();
         pick.choose(0);
         pick.decomposeSelected();
-        assert.equals(`${gearBindRefundOf('SR').silver},${gearBindRefundOf('SR').silver}`, paid.join());
+        assert.equals('50,50', paid.join());
     });
 
     suite.test('舊的鎖定：不換、不分解、講原因', async () => {

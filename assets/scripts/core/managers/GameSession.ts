@@ -6503,7 +6503,7 @@ export class GameSession implements AcademyRecordPort {
         return { line: `${captive.name} 已斬首。`, gearLines };
     }
 
-    /** 斬首結算：離開俘虜清單、標陣亡入冊走死亡歸檔、名聲與邦交下降、親友結仇。最後存一次檔 */
+    /** 斬首結算：離開俘虜清單、標陣亡入冊、名聲與邦交下降、親友結仇。最後存一次檔 */
     private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
         const general = target as GeneralConfig;
         const season = this._clock.state.totalSeasonsElapsed;
@@ -6526,9 +6526,8 @@ export class GameSession implements AcademyRecordPort {
         // F 線裝備掉落（?gearBind=1）；沒有這支就沒有掉落
         const gear = (this as unknown as { grantSlainGeneralGear?(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' }): string[] })
             .grantSlainGeneralGear?.({ generalId: targetUid, nationId: factionId ?? '', season, fame: (general as { fame?: number }).fame ?? 0, cause: 'beheaded' }) ?? [];
-        const before = this._roster.getAll().slice();
+        // 斬首敵將不走死亡歸檔：不出英靈卡、虎符，只拿上面的裝備
         this.enrollGenerals([{ ...general, status: GENERAL_STATUS_DEAD }]);
-        await this._archiveBattleDeaths(before, this._roster.getAll().slice());
         const nation = factionId ? this._rivals.nations.find((n) => n.id === factionId) : undefined;
         if (nation) {
             this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: Math.max(-100, n.relation - POW_FOUR_TUNING.beheadRelationLoss) } : n)) };

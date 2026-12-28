@@ -1,10 +1,10 @@
 {
   "provisional": true,
-  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解划算；material 是竹簡件數，silver 是家族銀兩。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
+  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解划算；material 是竹簡件數，silver 是家族銀兩。銀兩不得高於取得成本；只有最高級 SSR 退少量（暫定 100，目前沒有取得來源），其餘 0。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
   "refund": {
     "N": { "material": 0, "silver": 0 },
     "R": { "material": 2, "silver": 0 },
-    "SR": { "material": 4, "silver": 50 },
+    "SR": { "material": 4, "silver": 0 },
     "SSR": { "material": 8, "silver": 100 }
   }
 }
