@@ -40,7 +40,8 @@ export interface RedLetterGameSource {
     /** 基礎信任（尚無來源時回 null，用 content 的預設） */
     trustBase(personId: string): number | null;
     season(): RedLetterSeason;
-    mood(personId: string): RedLetterMood;
+    /** 心情；沒有來源（人物不在名冊）回 null，buildSituationFromGame 不組情況＝不寄 */
+    mood(personId: string): RedLetterMood | null;
     /** 互動紀錄（work／gift／battle／festival）；neglect／quarrel 尚無來源 */
     interactions(personId: string): readonly RedLetterInteraction[];
     /** 年齡；沒有年齡資料回 null（由 resolveAgeForRomance 處理，30 不特別對待） */
@@ -96,13 +97,15 @@ export function buildSituationFromGame(
     enabled: boolean = RED_LETTER_BRIDGE_ENABLED,
 ): RedLetterSituation | null {
     if (!enabled) return null;
+    const mood = src.mood(personId);
+    if (mood === null) return null;
     return {
         personId,
         seq,
         season: src.season(),
         friendship: src.friendship(personId),
         trust: src.trustBase(personId) ?? content.segments.trust.base,
-        mood: src.mood(personId),
+        mood,
         events: eventsFromInteractions(personId, src.interactions(personId)),
         playerAge: src.playerAge(),
         personAge: src.age(personId),
