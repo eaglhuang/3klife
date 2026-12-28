@@ -1,0 +1,777 @@
+diff --git a/assets/scripts/core/systems/CodexCollections.ts b/assets/scripts/core/systems/CodexCollections.ts
+new file mode 100644
+index 0000000000..6bcf7afd17
+--- /dev/null
++++ b/assets/scripts/core/systems/CodexCollections.ts
+@@ -0,0 +1,73 @@
++// @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）：加收裝備與名產分頁
++/**
++ * CodexCollections — 圖鑑「裝備」「名產」分頁的檢視模型（純邏輯，不依賴 cc）。
++ *
++ * - 裝備：GearDefinitions 的品項（不含占位）；只有目前持有（物件庫列），沒有「曾取得」紀錄，程式裡也沒有發放管道。
++ * - 名產：城市資料列為特產／稀有特產的成品；持有或取得紀錄有過就算取得。
++ * - 取得管道只由資料推得出的才給：生活圈練習（入口對照表已接線且開放、成功與打平都有產出）。
++ */
++import rawCities from '../../../resources/data/city-profiles.provisional.json';
++import rawEntries from '../../../resources/data/life-skill-entry-map.json';
++import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../economy/LifeProductStock';
++import { GEAR_DEFINITIONS } from './GearDefinitions';
++import type { ItemAcquisitionRecord } from './ItemAcquisitionLog';
++import { itemCount, type PlayerInventory } from './PlayerInventory';
++
++export interface GearCodexEntry {
++    id: string;
++    nameKey: string;
++    name: string;
++    owned: number;
++}
++
++export interface GoodsCodexEntry {
++    itemId: string;
++    name: string;
++    obtained: boolean;
++    totalAcquired: number;
++    owned: number;
++    cities: readonly { id: string; name: string }[];
++    /** 可由生活圈練習取得時的技能與每次件數；查不到為 null */
++    practice: { skillId: string; count: number } | null;
++}
++
++export function buildGearCodex(records: readonly { Gear_ID?: string | null; Quantity: number }[]): GearCodexEntry[] {
++    return GEAR_DEFINITIONS.filter((def) => def.rarity !== 'UNSET').map((def) => ({
++        id: def.id,
++        nameKey: def.nameKey,
++        name: def.name,
++        owned: records.filter((r) => r.Gear_ID === def.id).reduce((sum, r) => sum + r.Quantity, 0),
++    }));
++}
++
++interface CityRow { cityId: string; name: string; specialties: string[]; rareSpecialty?: string }
++
++function practiceOf(skillId: string): GoodsCodexEntry['practice'] {
++    const open = (rawEntries.entries as { skillId: string; wired: boolean; spotStatus: string }[])
++        .some((e) => e.skillId === skillId && e.wired && e.spotStatus === 'open');
++    const { success, draw } = DEFAULT_PRODUCT_STOCK_CONFIG.yieldByOutcome;
++    return open && success > 0 && success === draw ? { skillId, count: success } : null;
++}
++
++export function buildGoodsCodex(log: readonly ItemAcquisitionRecord[], inventory: PlayerInventory): GoodsCodexEntry[] {
++    const cities = rawCities.cities as CityRow[];
++    const made = new Map<string, { id: string; name: string }[]>();
++    for (const city of cities) {
++        for (const goodId of [...city.specialties, ...(city.rareSpecialty ? [city.rareSpecialty] : [])]) {
++            const list = made.get(goodId) ?? [];
++            list.push({ id: city.cityId, name: city.name });
++            made.set(goodId, list);
++        }
++    }
++    return Array.from(made.entries()).flatMap(([goodId, origin]): GoodsCodexEntry[] => {
++        const good = DEFAULT_LIFE_GOODS.get(goodId);
++        if (!good) return [];
++        const itemId = productItemIdOf(goodId);
++        const totalAcquired = log.filter((r) => r.itemId === itemId).reduce((sum, r) => sum + r.amount, 0);
++        const owned = itemCount(inventory, itemId);
++        return [{
++            itemId, name: good.name?.['zh-TW'] ?? goodId, obtained: totalAcquired > 0 || owned > 0,
++            totalAcquired, owned, cities: origin, practice: practiceOf(good.skillId),
++        }];
++    });
++}
+diff --git a/assets/scripts/ui/coreux/BagFlow.ts b/assets/scripts/ui/coreux/BagFlow.ts
+index 2803d12f01..fbcace162c 100644
+--- a/assets/scripts/ui/coreux/BagFlow.ts
++++ b/assets/scripts/ui/coreux/BagFlow.ts
+@@ -9,6 +9,7 @@ import type { ItemUseResult } from '../../core/systems/ItemUseFlow';
+ import { LONGEVITY_PILL_YEARS } from '../../core/systems/LongevityPill';
+ import { itemCount, type PlayerInventory } from '../../core/systems/PlayerInventory';
+ import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
++import type { CodexExtras } from './CodexTabsText';
+ import { treasureCodexEntryLabel } from './TreasureCodexText';
+ import { bagScreen, BAG_PICK_PER_PAGE, bagPerPage, type UxScreen } from './BagLayout';
+ import { BAG_TABS, BAG_USABLE_ITEMS, bagDetail, bagTab, bagTabLabels, bagTile, type BagGeneral, type BagView } from './BagModel';
+@@ -29,6 +30,8 @@ export interface BagFlowHost {
+     openShop: () => void;
+     /** 寶物圖鑑（預覽開關開著才給）；沒給就沒有入口 */
+     treasureCodex?: () => TreasureCodexView;
++    /** 圖鑑的信物、裝備、名產分頁資料；和寶物圖鑑同一個預覽開關 */
++    codexExtras?: () => CodexExtras;
+     /** 第一年學府還沒開：入學令說明多一句 */
+     academyNextYear?: () => boolean;
+     lookup?: UxLookup;
+diff --git a/assets/scripts/ui/coreux/BagPage.ts b/assets/scripts/ui/coreux/BagPage.ts
+index b4cb498144..fda309dcc2 100644
+--- a/assets/scripts/ui/coreux/BagPage.ts
++++ b/assets/scripts/ui/coreux/BagPage.ts
+@@ -67,7 +67,7 @@ export class BagPage {
+         if (this._codexButton?.node.isValid) this._codexButton.update(view);
+         else this._codexButton = mountUiButton(this.node, view, (event) => {
+             const codex = event.type === 'press' ? this._host.treasureCodex?.() : undefined;
+-            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup);
++            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup, this._host.codexExtras?.());
+         });
+         this._codexButton.node.active = true;
+         const s = frame.scale;
+diff --git a/assets/scripts/ui/coreux/CodexTabsLayout.ts b/assets/scripts/ui/coreux/CodexTabsLayout.ts
+new file mode 100644
+index 0000000000..27777878a4
+--- /dev/null
++++ b/assets/scripts/ui/coreux/CodexTabsLayout.ts
+@@ -0,0 +1,98 @@
++// @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）：分頁與翻頁版面
++/**
++ * CodexTabsLayout — 圖鑑彈窗內容區的版面（純 TS）：分頁鈕、翻頁鈕、內文欄位，內容超過高度就分頁。
++ * 座標以內容區中心為原點、y 向上，單位是設計單位；unit＝1 css px 有幾個設計單位。
++ */
++import { uxTextWidth } from './UxDraw';
++
++export interface CodexBox { x: number; y: number; w: number; h: number }
++
++export interface CodexLayout {
++    tabs: CodexBox[];
++    prev: CodexBox;
++    label: CodexBox;
++    next: CodexBox;
++    columns: CodexBox[];
++    fontCss: number;
++    lineHeight: number;
++    /** 每頁各欄的文字；行已先斷好 */
++    pages: string[][];
++    /** 翻頁時用的頁碼（超出範圍已夾回） */
++    page: number;
++}
++
++const FONT = 17;
++const TAP = 44;
++const GAP = 8;
++/** 內容區寬到這個 css px 就把分頁與翻頁排同一列、內文分兩欄 */
++const WIDE = 600;
++
++/** 斷行：中日韓逐字斷，拉丁字盡量在空白處斷 */
++export function codexWrap(text: string, size: number, width: number): string[] {
++    const usable = Math.max(size, width - size * 0.6);
++    return text.split('\n').flatMap((line) => {
++        const out: string[] = [];
++        let now = '';
++        for (const ch of line) {
++            if (now && uxTextWidth(now + ch, size) > usable) {
++                const space = ch.charCodeAt(0) < 0x2e80 ? now.lastIndexOf(' ') : -1;
++                out.push(space > 0 ? now.slice(0, space) : now);
++                now = space > 0 ? now.slice(space + 1) : '';
++            }
++            now += ch;
++        }
++        out.push(now);
++        return out;
++    });
++}
++
++/** 一段盡量不拆開；比一整欄還高才拆 */
++function paginate(blocks: readonly string[][], perColumn: number, columns: number): string[][] {
++    const cols: string[][] = [[]];
++    for (const block of blocks) {
++        let now = cols[cols.length - 1];
++        const gap = now.length > 0 ? 1 : 0;
++        if (now.length + gap + block.length > perColumn && now.length > 0) cols.push(now = []);
++        else if (gap) now.push('');
++        for (const line of block) {
++            if (now.length >= perColumn) cols.push(now = []);
++            now.push(line);
++        }
++    }
++    const pages: string[][] = [];
++    for (let i = 0; i < cols.length; i += columns) pages.push(cols.slice(i, i + columns).map((c) => c.join('\n')));
++    return pages;
++}
++
++export function codexLayout(width: number, height: number, unit: number, tabCount: number, blocks: readonly string[], page = 0): CodexLayout {
++    const px = (v: number): number => v * unit;
++    const wide = width >= px(WIDE);
++    const gap = px(GAP);
++    const tap = px(TAP);
++    const top = height / 2;
++    const left = -width / 2;
++    const pagerW = px(72);
++    const labelW = px(56);
++    const pagerTotal = pagerW * 2 + labelW;
++    const tabsW = wide ? width - pagerTotal - gap * 2 : width;
++    const tabW = (tabsW - gap * (tabCount - 1)) / tabCount;
++    const tabs = Array.from({ length: tabCount }, (_, i) => ({ x: left + tabW / 2 + i * (tabW + gap), y: top - tap / 2, w: tabW, h: tap }));
++    const pagerY = wide ? top - tap / 2 : -height / 2 + tap / 2;
++    const pagerX = wide ? width / 2 - pagerTotal : -pagerTotal / 2;
++    const textTop = top - tap - gap;
++    const textBottom = wide ? -height / 2 : -height / 2 + tap + gap;
++    const textH = Math.max(0, textTop - textBottom);
++    const count = wide ? 2 : 1;
++    const colW = (width - gap * 2 * (count - 1)) / count;
++    const columns = Array.from({ length: count }, (_, i) => ({ x: left + colW / 2 + i * (colW + gap * 2), y: textBottom + textH / 2, w: colW, h: textH }));
++    const size = Math.ceil(px(FONT));
++    const lineHeight = Math.ceil(size * 1.3);
++    const pages = paginate(blocks.map((b) => codexWrap(b, size, colW)), Math.max(1, Math.floor(textH / lineHeight)), count);
++    return {
++        tabs, columns, pages, fontCss: FONT, lineHeight,
++        prev: { x: pagerX + pagerW / 2, y: pagerY, w: pagerW, h: tap },
++        label: { x: pagerX + pagerW + labelW / 2, y: pagerY, w: labelW, h: tap },
++        next: { x: pagerX + pagerW + labelW + pagerW / 2, y: pagerY, w: pagerW, h: tap },
++        page: Math.max(0, Math.min(pages.length - 1, page)),
++    };
++}
+diff --git a/assets/scripts/ui/coreux/CodexTabsText.ts b/assets/scripts/ui/coreux/CodexTabsText.ts
+new file mode 100644
+index 0000000000..8271ea65c0
+--- /dev/null
++++ b/assets/scripts/ui/coreux/CodexTabsText.ts
+@@ -0,0 +1,102 @@
++// @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）：信物、裝備、名產分頁
++/** CodexTabsText — 圖鑑四個分頁的文字（純 TS）；新字在 i18n-requests/dc-55-codex-tabs.json。 */
++import type { GearCodexEntry, GoodsCodexEntry } from '../../core/systems/CodexCollections';
++import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
++import { keepsakeShelfText, SHELF, type KeepsakeFacts } from './KeepsakeShelf';
++import { TREASURE_CODEX_ZH, treasureCodexText } from './TreasureCodexText';
++import { uxText, type UxLookup } from './UxText';
++
++export const CODEX_TABS_ZH = {
++    'ui.bag.tab.treasure': '寶物',
++    'ui.codexTabs.keepsake': '信物',
++    'ui.general.ux.tab_gear': '裝備',
++    'ui.codexTabs.goods': '名產',
++    'ui.codexTabs.title': '{0}圖鑑（{1}／{2}）',
++    'ui.bag.prev': '上一頁',
++    'ui.bag.next': '下一頁',
++    'ui.codexTabs.gear.got': '◆ {0}：手上有 {1} 件',
++    'ui.codexTabs.gear.none': '◇ {0}：目前沒有',
++    'ui.codexTabs.gear.note': '這一頁只看目前持有的裝備，沒有「曾經拿過」的紀錄。',
++    'ui.codexTabs.goods.none': '◇ {0}：手上沒有，也沒有取得紀錄',
++    'ui.codexTabs.goods.origin': '產地：{0}',
++    'ui.codexTabs.goods.more': '{0}等 {1} 城',
++    'ui.codexTabs.goods.practice': '取得方式：到生活圈練「{0}」，成功或打平得 {1} 件。',
++    'ui.codexTabs.goods.market': '市集看板有人掛賣時，也能用銀兩買。',
++} as const;
++
++/** 產地最多列幾城 */
++const CITY_LIMIT = 4;
++
++export interface CodexExtras {
++    keepsake: KeepsakeFacts;
++    gear: readonly GearCodexEntry[];
++    goods: readonly GoodsCodexEntry[];
++}
++
++export interface CodexTab {
++    id: 'treasure' | 'keepsake' | 'gear' | 'goods';
++    label: string;
++    title: string;
++    /** 一筆一段，段內用換行 */
++    blocks: string[];
++}
++
++export function codexTabs(codex: TreasureCodexView, extras: CodexExtras, lookup?: UxLookup): CodexTab[] {
++    const t = uxText(CODEX_TABS_ZH, lookup);
++    /** 查得到翻譯才用，否則回空字串 */
++    const found = (key: string): string => {
++        const value = lookup?.(key);
++        return value && value !== key ? value : '';
++    };
++    const title = (label: string, got: number, total: number): string => t('ui.codexTabs.title', label, String(got), String(total));
++
++    const treasure = treasureCodexText(codex, lookup);
++
++    const keepsake = keepsakeShelfText(extras.keepsake, lookup);
++    const keepsakeLabel = t('ui.codexTabs.keepsake');
++    const keepsakeGot = SHELF.filter((item) => item.owned(extras.keepsake)).length;
++
++    const gearLabel = t('ui.general.ux.tab_gear');
++    // 同一欄位（武器、防具…）的品項排成一段
++    const bySlot = new Map<string, string[]>();
++    for (const entry of extras.gear) {
++        const name = found(entry.nameKey) || entry.name;
++        const slot = entry.id.split('_')[1];
++        const line = entry.owned > 0 ? t('ui.codexTabs.gear.got', name, String(entry.owned)) : t('ui.codexTabs.gear.none', name);
++        bySlot.set(slot, [...(bySlot.get(slot) ?? []), line]);
++    }
++    const gear = Array.from(bySlot.values(), (lines) => lines.join('\n'));
++
++    const goodsLabel = t('ui.codexTabs.goods');
++    const own = uxText(TREASURE_CODEX_ZH, lookup);
++    const goods = extras.goods.map((entry) => {
++        const name = found(`item.name.${entry.itemId}`) || entry.name;
++        const lines = [entry.obtained ? own('ui.treasureCodex.got', name, String(entry.owned)) : t('ui.codexTabs.goods.none', name)];
++        if (entry.totalAcquired > 0) lines.push(own('ui.treasureCodex.times', String(entry.totalAcquired)));
++        const names = entry.cities.slice(0, CITY_LIMIT)
++            .map((city) => found(`ui.cityHub.name.${city.id}`) || found(`world.city.${city.id}`) || city.name).join('、');
++        lines.push(t('ui.codexTabs.goods.origin', entry.cities.length > CITY_LIMIT ? t('ui.codexTabs.goods.more', names, String(entry.cities.length)) : names));
++        if (!entry.obtained) {
++            const skill = entry.practice ? found(`life.skill.${entry.practice.skillId}`) : '';
++            if (entry.practice && skill) lines.push(t('ui.codexTabs.goods.practice', skill, String(entry.practice.count)));
++            lines.push(t('ui.codexTabs.goods.market'));
++        }
++        return lines.join('\n');
++    });
++
++    const tabs: CodexTab[] = [
++        { id: 'treasure', label: t('ui.bag.tab.treasure'), title: treasure.title, blocks: treasure.body.split('\n\n') },
++        {
++            id: 'keepsake', label: keepsakeLabel, title: title(keepsakeLabel, keepsakeGot, SHELF.length),
++            // 收藏庫的內文最後一行是「試看版」說明
++            blocks: keepsake.body.split('\n'),
++        },
++        {
++            id: 'gear', label: gearLabel, title: title(gearLabel, extras.gear.filter((e) => e.owned > 0).length, extras.gear.length),
++            blocks: [t('ui.codexTabs.gear.note'), ...gear],
++        },
++        { id: 'goods', label: goodsLabel, title: title(goodsLabel, extras.goods.filter((e) => e.obtained).length, extras.goods.length), blocks: goods },
++    ];
++    return tabs;
++}
++
+diff --git a/assets/scripts/ui/coreux/KeepsakeShelf.ts b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+index c58aa63479..4a35ed27f9 100644
+--- a/assets/scripts/ui/coreux/KeepsakeShelf.ts
++++ b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+@@ -9,6 +9,8 @@ import { mountUiPopup } from '../kit/UiPopup';
+ import { mountUiButton } from '../kit/UiButton';
+ import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
+ import { uxText, type UxLookup } from './UxText';
++import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
++import type { GameSession } from '../../core/managers/GameSession';
+ 
+ export interface KeepsakeFacts {
+     readonly anyWin: boolean;
+@@ -21,6 +23,19 @@ export interface KeepsakeFacts {
+     readonly traded: boolean;
+ }
+ 
++/** 從目前紀錄現算（大廳收藏庫與圖鑑信物頁共用） */
++export function keepsakeFactsOf(session: GameSession): KeepsakeFacts {
++    return {
++        anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
++        sworn: session.swornState().pacts.length > 0,
++        grade: session.lastAcademyGraduate?.grade ?? null,
++        outing: session.hasOutingRecord,
++        worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
++        traded: session.groceryMarket.log.length > 0
++            || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
++    };
++}
++
+ /** 缺料表（docs/reports/keepsake-gaps.md ④）的 7 件單次事件；半數／集滿先不顯示 */
+ export const SHELF: readonly { readonly id: string; readonly owned: (f: KeepsakeFacts) => boolean }[] = [
+     { id: 'sworn_book', owned: (f) => f.sworn },
+diff --git a/assets/scripts/ui/coreux/TreasureCodexPopup.ts b/assets/scripts/ui/coreux/TreasureCodexPopup.ts
+index 7826e6856c..f543b7b623 100644
+--- a/assets/scripts/ui/coreux/TreasureCodexPopup.ts
++++ b/assets/scripts/ui/coreux/TreasureCodexPopup.ts
+@@ -1,34 +1,102 @@
+ // @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）
+-/** TreasureCodexPopup — 寶物圖鑑彈窗（ui/kit）；內容在 TreasureCodexText。 */
+-import type { Node } from 'cc';
++/** TreasureCodexPopup — 圖鑑彈窗（ui/kit）：寶物、信物、裝備、名產四頁；內容在 TreasureCodexText／CodexTabsText。 */
++import { Label, type Node } from 'cc';
+ import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+-import { uiInk, uiLabel, uiMaterial, uiNode, uiWrite } from '../kit/UiKitNodes';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
++import type { UiButtonId, UiPopupView } from '../kit/UiKitTypes';
++import { codexLayout, type CodexBox } from './CodexTabsLayout';
++import { CODEX_TABS_ZH, codexTabs, type CodexExtras, type CodexTab } from './CodexTabsText';
+ import { TREASURE_CODEX_ZH, treasureCodexText } from './TreasureCodexText';
+ import { uxText, type UxLookup } from './UxText';
+ 
+-export function openTreasureCodex(host: Node, codex: TreasureCodexView, lookup?: UxLookup): UiPopupHandle {
++/** 沒給 extras 就只有寶物一頁（沒有分頁鈕） */
++export function openTreasureCodex(host: Node, codex: TreasureCodexView, lookup?: UxLookup, extras?: CodexExtras): UiPopupHandle {
+     const t = uxText(TREASURE_CODEX_ZH, lookup);
++    const tt = uxText(CODEX_TABS_ZH, lookup);
+     const text = treasureCodexText(codex, lookup);
++    const tabs: CodexTab[] | null = extras ? codexTabs(codex, extras, lookup) : null;
++    let current = 0;
++    let page = 0;
+     let body: Node | null = null;
+-    const popup = mountUiPopup(host, {
+-        key: 'treasure_codex', size: 'full', title: { literal: text.title },
++    let bar: Node | null = null;
++    let tabButtons: UiButtonHandle[] = [];
++    let pager: [UiButtonHandle, UiButtonHandle] | null = null;
++    const view = (): UiPopupView => ({
++        key: 'treasure_codex', size: 'full', title: { literal: tabs ? tabs[current].title : text.title },
+         buttons: [{ id: 'treasure_codex.close', role: 'primary', text: { literal: t('common.close') } }],
+         close: { corner: true, mask: false },
+-    }, (event) => {
++        // 分頁版橫拿高度很少，返回鍵和「關閉」重複，省一列給內容
++        ...(tabs ? { back: false } : {}),
++    });
++    const popup = mountUiPopup(host, view(), (event) => {
+         if (event.type === 'relayout') draw(event.width, event.height);
+         else if (event.type === 'close' || (event.type === 'press' && event.id === 'treasure_codex.close')) popup.destroy();
+     });
+     function draw(width: number, height: number): void {
+         body?.destroy();
+         body = uiNode(popup.content, 'Body');
++        if (tabs) { drawTabs(width, height); return; }
+         const label = uiLabel(body, 'Text');
+         uiWrite(label, text.body, { x: 0, y: 0, w: width, h: height }, 17, true);
+         uiInk(label, uiMaterial(popup.node), false);
+     }
++    function redraw(): void {
++        const size = popup.contentSize();
++        draw(size.width, size.height);
++    }
++    function drawTabs(width: number, height: number): void {
++        const all = tabs!;
++        const layout = codexLayout(width, height, uiPx(1), all.length, all[current].blocks, page);
++        page = layout.page;
++        layout.pages[page].forEach((words, i) => {
++            const label = uiLabel(body!, `Text${i}`);
++            label.verticalAlign = Label.VerticalAlign.TOP;
++            uiWrite(label, words, layout.columns[i], layout.fontCss, true);
++            label.lineHeight = layout.lineHeight;
++            uiInk(label, uiMaterial(popup.node), false);
++        });
++        const many = layout.pages.length > 1;
++        if (many) {
++            const count = uiLabel(body!, 'Page');
++            uiWrite(count, `${page + 1}／${layout.pages.length}`, layout.label, 15);
++            uiInk(count, uiMaterial(popup.node), false);
++        }
++        // 按鈕只掛一次，翻頁時換狀態與位置
++        if (!bar) {
++            bar = uiNode(popup.content, 'Bar');
++            tabButtons = all.map((tab, i) => mountUiButton(bar!, { id: `codex.tab.${tab.id}`, role: 'secondary', text: { literal: tab.label } }, (event) => {
++                if (event.type !== 'press' || current === i) return;
++                current = i;
++                page = 0;
++                popup.update(view());
++                redraw();
++            }));
++            const turn = (step: number, id: UiButtonId, word: string): UiButtonHandle => mountUiButton(bar!, { id, role: 'tertiary', text: { literal: word } }, (event) => {
++                if (event.type !== 'press') return;
++                page += step;
++                redraw();
++            });
++            pager = [turn(-1, 'codex.prev', tt('ui.bag.prev')), turn(1, 'codex.next', tt('ui.bag.next'))];
++        }
++        const place = (button: UiButtonHandle, box: CodexBox): void => button.place(box.x, box.y, box.w, box.h);
++        tabButtons.forEach((button, i) => {
++            button.update({ id: `codex.tab.${all[i].id}`, role: 'secondary', text: { literal: all[i].label }, selected: i === current });
++            place(button, layout.tabs[i]);
++        });
++        const edges = [page <= 0, page >= layout.pages.length - 1];
++        pager!.forEach((button, i) => {
++            button.node.active = many;
++            button.update({
++                id: i ? 'codex.next' : 'codex.prev', role: 'tertiary', text: { literal: tt(i ? 'ui.bag.next' : 'ui.bag.prev') },
++                ...(edges[i] ? { state: { kind: 'disabled' as const, reason: { literal: '' } } } : {}),
++            });
++            place(button, i ? layout.next : layout.prev);
++        });
++    }
+     // 同鍵已開著時拿到原本那個，內容不重掛
+     if (popup.content.getChildByName('Body')) return popup;
+-    const size = popup.contentSize();
+-    draw(size.width, size.height);
++    redraw();
+     return popup;
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3c87b41db0..172cd124d8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -120,9 +120,8 @@ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
+ import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
+-import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
++import { keepsakeFactsOf, keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+ import { lastYearResolution, openYearWrapBook, yearWrapEnabled, type YearWrapBookView } from '../coreux/YearWrapBook';
+-import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+ import { rivalProposalCard } from '../core/RivalProposalCardModel';
+@@ -4625,18 +4624,7 @@ export class LobbyScene extends Component {
+     /** ?keepsake=1（僅預覽版）：大廳的信物收藏入口（只讀） */
+     private _mountKeepsakeEntry(hall: Node): void {
+         if (!keepsakeShelfEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
+-        mountKeepsakeEntry(hall, this.node, () => {
+-            const session = services().session;
+-            return {
+-                anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
+-                sworn: session.swornState().pacts.length > 0,
+-                grade: session.lastAcademyGraduate?.grade ?? null,
+-                outing: session.hasOutingRecord,
+-                worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
+-                traded: session.groceryMarket.log.length > 0
+-                    || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
+-            };
+-        }, (key, ...args) => services().i18n.t(key, ...args));
++        mountKeepsakeEntry(hall, this.node, () => keepsakeFactsOf(services().session), (key, ...args) => services().i18n.t(key, ...args));
+     }
+ 
+     /** 開場商品：有別的窗開著就排隊 */
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts b/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
+index ad804cd972..fc61b2ad38 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
+@@ -9,6 +9,8 @@ import { PREVIEW } from 'cc/env';
+ import { WAREHOUSE_EXPANSION_ITEM, type GameSession } from '../../../core/managers/GameSession';
+ import { ITEM_LONGEVITY_PILL } from '../../../core/systems/ItemDef';
+ import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
++import { buildGearCodex, buildGoodsCodex } from '../../../core/systems/CodexCollections';
++import { keepsakeFactsOf } from '../../coreux/KeepsakeShelf';
+ import { buildTreasureCodex, treasureCodexEnabled } from '../../../core/systems/TreasureCodex';
+ import { isWishReady } from '../../../core/systems/WishPool';
+ import { isAcademyClosedThisYear } from '../../core/FirstYearAcademyGate';
+@@ -67,7 +69,14 @@ export function bagHostOf(ctx: LobbyStorageContext): LobbyBagHost {
+         openWish: () => ctx.openWish(),
+         openShop: () => ctx.openShop(),
+         ...(treasureCodexEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)
+-            ? { treasureCodex: () => buildTreasureCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory) }
++            ? {
++                treasureCodex: () => buildTreasureCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory),
++                codexExtras: () => ({
++                    keepsake: keepsakeFactsOf(ctx.session()),
++                    gear: buildGearCodex(ctx.session().inventoryRecords),
++                    goods: buildGoodsCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory),
++                }),
++            }
+             : {}),
+         academyNextYear: () => isAcademyClosedThisYear(ctx.session()),
+         lookup: ctx.lookup,
+diff --git a/i18n-requests/dc-55-codex-tabs.json b/i18n-requests/dc-55-codex-tabs.json
+new file mode 100644
+index 0000000000..9e40ca95d8
+--- /dev/null
++++ b/i18n-requests/dc-55-codex-tabs.json
+@@ -0,0 +1,82 @@
++{
++  "task": "dc-55 寶物圖鑑加信物、裝備、名產分頁（預覽版開關 ?treasureCodex=1，預設關）",
++  "requests": [
++    {
++      "key": "ui.codexTabs.keepsake",
++      "zhTW": "信物",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 4,
++      "note": "分頁鈕"
++    },
++    {
++      "key": "ui.codexTabs.goods",
++      "zhTW": "名產",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 4,
++      "note": "分頁鈕"
++    },
++    {
++      "key": "ui.codexTabs.title",
++      "zhTW": "{0}圖鑑（{1}／{2}）",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 14,
++      "note": "彈窗標題；{0}＝分頁名、{1}＝已得、{2}＝總數"
++    },
++    {
++      "key": "ui.codexTabs.gear.got",
++      "zhTW": "◆ {0}：手上有 {1} 件",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 20,
++      "note": "裝備持有"
++    },
++    {
++      "key": "ui.codexTabs.gear.none",
++      "zhTW": "◇ {0}：目前沒有",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 20,
++      "note": "裝備未持有"
++    },
++    {
++      "key": "ui.codexTabs.gear.note",
++      "zhTW": "這一頁只看目前持有的裝備，沒有「曾經拿過」的紀錄。",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 40,
++      "note": "裝備頁說明"
++    },
++    {
++      "key": "ui.codexTabs.goods.none",
++      "zhTW": "◇ {0}：手上沒有，也沒有取得紀錄",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 24,
++      "note": "名產未得"
++    },
++    {
++      "key": "ui.codexTabs.goods.origin",
++      "zhTW": "產地：{0}",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 30,
++      "note": "名產產地"
++    },
++    {
++      "key": "ui.codexTabs.goods.more",
++      "zhTW": "{0}等 {1} 城",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 30,
++      "note": "產地太多時；{0}＝前幾城、{1}＝總城數"
++    },
++    {
++      "key": "ui.codexTabs.goods.practice",
++      "zhTW": "取得方式：到生活圈練「{0}」，成功或打平得 {1} 件。",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 40,
++      "note": "名產取得方式；{0}＝技能名"
++    },
++    {
++      "key": "ui.codexTabs.goods.market",
++      "zhTW": "市集看板有人掛賣時，也能用銀兩買。",
++      "screen": "背包圖鑑分頁（預覽版開關 ?treasureCodex=1）",
++      "maxWidth": 30,
++      "note": "名產取得方式"
++    }
++  ]
++}
+diff --git a/tests/CodexTabs.test.ts b/tests/CodexTabs.test.ts
+new file mode 100644
+index 0000000000..96c38fb142
+--- /dev/null
++++ b/tests/CodexTabs.test.ts
+@@ -0,0 +1,145 @@
++/**
++ * CodexTabs.test.ts — 寶物圖鑑的信物、裝備、名產分頁（BAG-08）
++ *
++ * 鎖住：三頁的亮燈只讀現有紀錄；取得方式查得到才寫；直橫手機內容不超框、放不下就翻頁；
++ * 開關沒開時大廳不給分頁資料。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { Label, Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { buildGearCodex, buildGoodsCodex } from '../assets/scripts/core/systems/CodexCollections';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { buildTreasureCodex } from '../assets/scripts/core/systems/TreasureCodex';
++import { productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import { codexLayout, type CodexBox } from '../assets/scripts/ui/coreux/CodexTabsLayout';
++import { CODEX_TABS_ZH, codexTabs, type CodexExtras } from '../assets/scripts/ui/coreux/CodexTabsText';
++import { keepsakeFactsOf } from '../assets/scripts/ui/coreux/KeepsakeShelf';
++import { openTreasureCodex } from '../assets/scripts/ui/coreux/TreasureCodexPopup';
++import { uxTextWidth } from '../assets/scripts/ui/coreux/UxDraw';
++import { uiPopupLayout } from '../assets/scripts/ui/kit/UiKitLogic';
++import { bagHostOf, type LobbyStorageContext } from '../assets/scripts/ui/scenes/lobby/LobbyStorageModel';
++import { withNodes } from './UiKit.test';
++
++const json = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
++const ZH: Record<string, string> = json('assets/resources/i18n/zh-TW.json');
++const lookup = (key: string, ...args: string[]) => (ZH[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
++
++const NO_FACTS = { anyWin: false, sworn: false, grade: null, outing: false, worked: false, traded: false };
++const emptyExtras = (): CodexExtras => ({ keepsake: NO_FACTS, gear: buildGearCodex([]), goods: buildGoodsCodex([], {}) });
++const tabsOf = (extras: CodexExtras) => codexTabs(buildTreasureCodex([], {}), extras, lookup);
++const tabOf = (extras: CodexExtras, id: string) => tabsOf(extras).find((t) => t.id === id)!;
++
++export function createCodexTabsSuite(): TestSuite {
++    const suite = new TestSuite('CodexTabs (圖鑑分頁 BAG-08)');
++
++    suite.test('四個分頁：寶物、信物 7、裝備 24、名產（城市特產）', () => {
++        const extras = emptyExtras();
++        assert.equals('寶物,信物,裝備,名產', tabsOf(extras).map((t) => t.label).join());
++        assert.equals('信物圖鑑（0／7）', tabOf(extras, 'keepsake').title);
++        assert.equals('裝備圖鑑（0／24）', tabOf(extras, 'gear').title);
++        assert.equals(`名產圖鑑（0／${extras.goods.length}）`, tabOf(extras, 'goods').title);
++        assert.isTrue(extras.goods.length >= 16);
++    });
++
++    suite.test('信物：沒拿到寫出條件，符合紀錄就亮', () => {
++        const text = tabOf(emptyExtras(), 'keepsake').blocks.join('\n');
++        assert.isTrue(text.includes('未得 ◇ 金蘭譜：有人結義'));
++        const got = tabOf({ ...emptyExtras(), keepsake: { ...NO_FACTS, sworn: true } }, 'keepsake');
++        assert.equals('信物圖鑑（1／7）', got.title);
++        assert.equals(false, keepsakeFactsOf(new GameSession(1)).sworn);
++    });
++
++    suite.test('裝備：只看目前持有，占位品項不列，沒有管道就不寫取得方式', () => {
++        const gear = buildGearCodex([{ Gear_ID: 'GEAR_WEAPON_STEEL_SPEAR', Quantity: 1 }, { Gear_ID: 'GEAR_WEAPON_STEEL_SPEAR', Quantity: 1 }, { Gear_ID: null, Quantity: 1 }]);
++        assert.equals(GEAR_DEFINITIONS.filter((d) => d.rarity !== 'UNSET').length, gear.length);
++        const text = tabOf({ ...emptyExtras(), gear }, 'gear').blocks.join('\n');
++        assert.isTrue(text.includes('◆ 百鍊鋼槍：手上有 2 件'));
++        assert.isTrue(text.includes('◇ 環首刀：目前沒有'));
++        assert.isFalse(text.includes('取得方式'));
++    });
++
++    suite.test('名產：持有或紀錄有過就亮；沒拿到寫練習與市集看板', () => {
++        const id = productItemIdOf('good_smithing');
++        const before = tabOf(emptyExtras(), 'goods').blocks[0];
++        assert.isTrue(before.startsWith('◇ 精鐵軍械'), before);
++        assert.isTrue(before.includes('產地：洛陽') && before.includes('練「鍛造」，成功或打平得 1 件') && before.includes('市集看板'), before);
++        const used = buildGoodsCodex([{ itemId: id, amount: 2, source: 'EVENT' }], {});
++        const after = tabOf({ ...emptyExtras(), goods: used }, 'goods').blocks[0];
++        assert.isTrue(after.startsWith('◆ 精鐵軍械：手上有 0 個\n紀錄內取得過 2 個'), after);
++        assert.isFalse(after.includes('取得方式'));
++        assert.isTrue(buildGoodsCodex([], { [id]: 3 })[0].obtained);
++    });
++
++    suite.test('直橫手機：分頁鈕、翻頁鈕、內文都在框內不重疊，每一行都排得進去', () => {
++        const extras: CodexExtras = { keepsake: NO_FACTS, gear: buildGearCodex([]), goods: buildGoodsCodex([], {}) };
++        const view = { key: 'x', size: 'full', title: { literal: 't' }, buttons: [{ id: 'x.close', role: 'primary', text: { literal: 'c' } }], close: { corner: true, mask: false }, back: false } as const;
++        for (const [w, h] of [[390, 844], [844, 390], [360, 800], [667, 375]]) {
++            const box = uiPopupLayout({ width: w, height: h }, { left: 0, right: 0, top: 0, bottom: 0 }, 1, { ...view, buttons: [...view.buttons] }).content;
++            for (const tab of codexTabs(buildTreasureCodex([], {}), extras, lookup)) {
++                const at = `${w}x${h} ${tab.id}`;
++                const first = codexLayout(box.w, box.h, 1, 4, tab.blocks);
++                const fixed: CodexBox[] = [...first.tabs, first.prev, first.label, first.next, ...first.columns];
++                for (const r of fixed) {
++                    assert.isTrue(Math.abs(r.x) + r.w / 2 <= box.w / 2 + 0.5 && Math.abs(r.y) + r.h / 2 <= box.h / 2 + 0.5, `${at} 出框`);
++                }
++                fixed.forEach((a, i) => fixed.slice(i + 1).forEach((b) => assert.isFalse(
++                    Math.abs(a.x - b.x) < (a.w + b.w) / 2 - 1 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 - 1, `${at} 重疊`)));
++                for (const b of [...first.tabs, first.prev, first.next]) assert.isTrue(b.w >= 44 && b.h >= 44, `${at} 按鈕太小`);
++                let shown = '';
++                for (let p = 0; p < first.pages.length; p++) {
++                    first.pages[p].forEach((words, i) => {
++                        const lines = words.split('\n');
++                        assert.isTrue(lines.length * first.lineHeight <= first.columns[i].h, `${at} 第 ${p + 1} 頁超高`);
++                        for (const line of lines) assert.isTrue(uxTextWidth(line, 17) <= first.columns[i].w, `${at} 超寬 ${line}`);
++                        shown += words;
++                    });
++                }
++                const strip = (s: string) => s.replace(/\s/g, '');
++                assert.equals(strip(tab.blocks.join('')), strip(shown), `${at} 有字漏掉`);
++                if (tab.id === 'goods') assert.isTrue(first.pages.length > 1, `${at} 名產應翻頁`);
++                assert.equals(first.pages.length - 1, codexLayout(box.w, box.h, 1, 4, tab.blocks, 99).page);
++            }
++        }
++    });
++
++    suite.test('彈窗：按分頁換內容、下一頁翻頁、關掉一起收', () => withNodes(() => {
++        const host = new Node('root');
++        host.addComponent(UITransform).setContentSize(390, 844);
++        const popup = openTreasureCodex(host, buildTreasureCodex([], {}), lookup, emptyExtras());
++        const find = (node: Node, name: string): Node | null => node.name === name && node.isValid ? node
++            : node.children.reduce<Node | null>((hit, c) => hit ?? find(c, name), null);
++        const tap = (name: string) => {
++            const node = find(popup.node, `UiButton:${name}`)!;
++            node.emit(Node.EventType.TOUCH_START);
++            node.emit(Node.EventType.TOUCH_END);
++        };
++        const body = () => find(popup.node, 'Text0')!.getComponent(Label)!.string;
++        assert.isTrue(body().includes('傳家寶物'));
++        tap('codex.tab.goods');
++        assert.isTrue(find(popup.node, 'Title')!.getComponent(Label)!.string.startsWith('名產圖鑑'));
++        const first = body();
++        tap('codex.prev');
++        assert.equals(first, body());
++        tap('codex.next');
++        assert.isFalse(first === body());
++        tap('codex.tab.keepsake');
++        assert.isTrue(body().includes('金蘭譜'));
++        popup.destroy();
++        assert.isFalse(popup.node.isValid);
++    }));
++
++    suite.test('大廳：沒開旗標不給分頁資料', () => {
++        const session = new GameSession(1);
++        const host = bagHostOf({ session: () => session, lookup } as unknown as LobbyStorageContext);
++        assert.isTrue(host.codexExtras === undefined);
++    });
++
++    suite.test('翻譯申請檔與備援表同值', () => {
++        const asked = new Map<string, string>(json('i18n-requests/dc-55-codex-tabs.json').requests.map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW]));
++        for (const [key, text] of Object.entries(CODEX_TABS_ZH)) assert.equals(text, asked.get(key) ?? ZH[key], key);
++    });
++
++    return suite;
++}
