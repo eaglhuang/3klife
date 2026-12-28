@@ -10,6 +10,7 @@ import {
     FINE_TONE_MAP,
     hasRecentInteraction,
     isKnownTone,
+    lastInteractionOf,
     majorEventKey,
     pendingMajorEvent,
     playerHabit,
@@ -469,6 +470,59 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.equals(null, r.attitude, '無態度');
         assert.equals(null, r.plan, '無話題計畫');
         assert.isFalse(r.postponed, '不順延');
+    });
+
+    // ───── 最近互動一句（總PM 裁定 1）：送禮／出戰／差事／過節；30 天內「前些日子」、更久「之前」；冷淡不用 ─────
+    const FRIENDLY = computeAttitude(attInput({ friendship: 100, trust: 50, lastInteractionDay: 95, today: 100 }));
+    const recentOf = (kind: 'gift' | 'battle' | 'work' | 'festival', ago: number) => composeWith(
+        'sun_shangxiang', 8, [], { attitude: FRIENDLY, lastInteraction: { kind, ago } }, 11,
+    ).text;
+
+    suite.test('最近互動：送禮（30 天內）說「前些日子收到你的東西，我收著呢。」', () => {
+        assert.isTrue(recentOf('gift', 5).indexOf('前些日子收到你的東西，我收著呢。') >= 0, '送禮 30 天內');
+    });
+
+    suite.test('最近互動：出戰（30 天內）說「上回跟你一起出戰，路上的事我還記得。」', () => {
+        assert.isTrue(recentOf('battle', 5).indexOf('上回跟你一起出戰，路上的事我還記得。') >= 0, '出戰 30 天內');
+    });
+
+    suite.test('最近互動：差事（30 天內）說「上回那件差事，多虧有你一起。」', () => {
+        assert.isTrue(recentOf('work', 5).indexOf('上回那件差事，多虧有你一起。') >= 0, '差事 30 天內');
+    });
+
+    suite.test('最近互動：過節（30 天內）說「上回過節有你在，熱鬧多了。」', () => {
+        assert.isTrue(recentOf('festival', 5).indexOf('上回過節有你在，熱鬧多了。') >= 0, '過節 30 天內');
+    });
+
+    suite.test('最近互動：30 天以上（四季內）送禮句的「前些日子」改為「之前」，其餘字不動', () => {
+        const far = recentOf('gift', 31);
+        assert.isTrue(far.indexOf('之前收到你的東西，我收著呢。') >= 0, '31 天改為之前');
+        assert.isFalse(far.indexOf('前些日子') >= 0, '31 天不說前些日子');
+        assert.isTrue(recentOf('gift', 30).indexOf('前些日子收到你的東西') >= 0, '剛好 30 天仍說前些日子');
+        assert.isTrue(recentOf('battle', 60).indexOf('上回跟你一起出戰，路上的事我還記得。') >= 0, '出戰 60 天句不變');
+    });
+
+    suite.test('最近互動：超過四季（360 天）不說；冷淡不說', () => {
+        assert.isFalse(recentOf('gift', 361).indexOf('收著呢') >= 0, '超過四季不說');
+        const COLD = coldAtt0();
+        const cold = composeWith('sun_shangxiang', 8, [], { attitude: COLD, lastInteraction: { kind: 'gift', ago: 5 } }, 11).text;
+        assert.isFalse(cold.indexOf('收著呢') >= 0, '冷淡不用送禮句');
+        assert.isFalse(cold.indexOf('上回跟你一起出戰') >= 0, '冷淡不用出戰句');
+    });
+
+    suite.test('最近互動：取日期最近的一筆（lastInteractionOf）', () => {
+        const ints: RedLetterInteraction[] = [
+            { personId: 'sun_shangxiang', kind: 'gift', day: 40 },
+            { personId: 'sun_shangxiang', kind: 'battle', day: 90 },
+            { personId: 'sun_shangxiang', kind: 'work', day: 70 },
+        ];
+        assert.equals('battle', lastInteractionOf(ints, 100)?.kind, '最近的是出戰（第 90 日）');
+        assert.equals(null, lastInteractionOf([], 100), '沒有紀錄為 null');
+    });
+
+    suite.test('貼圖名單：輸出沒有名單外的大括號（與 audit 同規則）', () => {
+        const res = composeWith('huang_yueying', 9, ['work', 'gift'], { attitude: FRIENDLY, lastInteraction: { kind: 'work', ago: 3 } }, 5);
+        assert.isFalse(/\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/.test(res.text), '名單外大括號不得出現');
     });
 
     return suite;

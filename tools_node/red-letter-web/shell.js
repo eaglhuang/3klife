@@ -129,11 +129,23 @@
   }
 
   // 態度：交情、信任、心情、最近互動（勾了一起打工等即視為今天附近有互動）、冷落或吵架強制冷淡
-  function attitudeOf(pid) {
+  // 互動紀錄（情境勾選的正向事件，視為 5 天前發生）
+  function interactionsOf(pid) {
     var st = S.settings[pid];
     var kind = null;
     st.events.forEach(function (e) { if (kind === null && POS_EVENTS.indexOf(e) >= 0) kind = e; });
-    var ints = kind ? [{ personId: pid, kind: kind, day: TODAY - 5 }] : [];
+    return kind ? [{ personId: pid, kind: kind, day: TODAY - 5 }] : [];
+  }
+
+  // 最近一次互動（取日期最近的一筆）→ 信中「最近互動」固定句用
+  function lastInteractionFor(pid) {
+    var last = CORE.attitude.lastInteractionOf(interactionsOf(pid), TODAY);
+    return last ? { kind: last.kind, ago: TODAY - last.day } : null;
+  }
+
+  function attitudeOf(pid) {
+    var st = S.settings[pid];
+    var ints = interactionsOf(pid);
     return CORE.attitude.computeAttitude({
       friendship: st.friendship,
       trust: st.trust,
@@ -155,6 +167,7 @@
       rng: rng,
       mode: modeOf(seq),
       attitude: attitudeOf(pid),
+      lastInteraction: lastInteractionFor(pid),
       hasRecentInteraction: hasPositive(pid)
     });
   }

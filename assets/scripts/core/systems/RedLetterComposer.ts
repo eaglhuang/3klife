@@ -14,6 +14,7 @@
 import {
     allowedRedLetterKinds,
     RED_LETTER_MIN_BOND,
+    RED_LETTER_WINDOW_DAYS,
     type RedLetterEntry,
     type RedLetterKind,
 } from './RedLetterLogic';
@@ -22,7 +23,6 @@ import {
     topicPlanFor,
     type RedLetterAttitudeLevel,
     type RedLetterAttitudeResult,
-    type RedLetterHabit,
     type RedLetterMajorKind,
     type RedLetterPendingMajor,
     type RedLetterTopicPlan,
@@ -147,8 +147,9 @@ export interface RedLetterComposeInput {
     mode?: 'main' | 'composed';
     /** 態度第二版：由 RedLetterAttitude.computeAttitude 算出；不傳則走舊行為 */
     attitude?: RedLetterAttitudeResult;
-    /** 玩家常做的事（playerHabit 算出；沒有習慣為 null） */
-    habit?: RedLetterHabit | null;
+    /** 最近一次互動的種類與距今天數（lastInteractionOf 取日期最近的一筆；沒有為 null）。
+     *  態度非冷淡且在四季內時，信裡接一句「最近互動」固定句（依種類；30 天內說「前些日子」，更久說「之前」） */
+    lastInteraction?: { kind: RedLetterInteractionKind; ago: number } | null;
     /** 待提的重大事件（pendingMajorEvent 算出；沒有為 null） */
     major?: RedLetterPendingMajor | null;
     /** 近四季有互動（hasRecentInteraction）：有就至少提到一段 */
@@ -156,7 +157,7 @@ export interface RedLetterComposeInput {
 }
 
 export interface RedLetterComposedLine {
-    slot: RedLetterSlot | 'body' | 'major' | 'habit' | 'attitude-open' | 'attitude-close';
+    slot: RedLetterSlot | 'body' | 'major' | 'recent' | 'attitude-open' | 'attitude-close';
     segId: string;
     text: string;
     /** 「為什麼選這段」的白話說明（給「看這封怎麼拼的」用） */
@@ -188,7 +189,7 @@ export interface RedLetterComposeResult {
     postponed: boolean;
     /** 重大事件：本封提到的 key（kind@day）；沒提為 null */
     majorKey: string | null;
-    /** 玩家常做的事：本封提到的種類；沒提為 null */
+    /** 玩家常做的事：已停用（佔位句整組不輸出），恆為 null */
     habitKind: RedLetterInteractionKind | null;
     /** 本封是否提到任一件往事／重大事件／習慣（近四季有互動時必須為 true） */
     mentioned: boolean;
@@ -701,10 +702,30 @@ interface Pick {
     reason: string;
 }
 
-/** 玩家常做的事：有習慣時每封擲骰提起的機率 */
-const HABIT_PICK_CHANCE = 0.5;
+/** 最近互動固定句（總PM 裁定，不改字）；30 天內用「前些日子」，更久把「前些日子」換成「之前」 */
+const RECENT_INTERACTION_LINES: Record<RedLetterInteractionKind, string> = {
+    gift: '前些日子收到你的東西，我收著呢。',
+    battle: '上回跟你一起出戰，路上的事我還記得。',
+    work: '上回那件差事，多虧有你一起。',
+    festival: '上回過節有你在，熱鬧多了。',
+};
+/** 最近互動固定句的語氣（標準語氣 warm） */
+const RECENT_LINE_TONE: RedLetterTone = 'warm';
+/** 「前些日子」的界線（天） */
+const RECENT_NEAR_DAYS = 30;
 
-type ComposeStep = RedLetterSlot | 'major' | 'habit';
+/** 最近互動固定句：冷淡不用；超過四季不用；沒有紀錄不用 */
+export function recentInteractionLine(
+    last: { kind: RedLetterInteractionKind; ago: number } | null | undefined,
+): { text: string; near: boolean } | null {
+    if (!last || last.ago < 0 || last.ago > RED_LETTER_WINDOW_DAYS) return null;
+    const near = last.ago <= RECENT_NEAR_DAYS;
+    const base = RECENT_INTERACTION_LINES[last.kind];
+    if (!base) return null;
+    return { text: near ? base : base.split('前些日子').join('之前'), near };
+}
+
+type ComposeStep = RedLetterSlot | 'major' | 'recent';
 
 function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResult {
     const { content, situation, history, recent, rng } = input;
@@ -748,14 +769,14 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const major = plan ? (input.major ?? null) : null;
     // 「當季有大事」只看 90 天內（noWhenMajor 段據此判斷）
     const seasonalMajor = major && (major.ageDays ?? 0) <= MAJOR_THIS_SEASON_DAYS ? major : null;
-    const habit = plan && attLevel !== 'cold' ? (input.habit ?? null) : null;
+    const recentLine = plan && attLevel !== 'cold' ? recentInteractionLine(input.lastInteraction) : null;
 
     let steps: ComposeStep[];
     if (plan && attLevel === 'cold') {
         // 冷淡：只講自己的事、不提問、不回法；至少兩句（一句疏遠的開頭、一句自己有興趣的事）
         steps = ['open', major ? 'major' : 'status', ...(!major && memoryEvent ? (['memory'] as const) : [])];
     } else if (plan) {
-        steps = ['open', ...(major ? (['major'] as const) : []), 'status', ...(habit ? (['habit'] as const) : []),
+        steps = ['open', ...(major ? (['major'] as const) : []), 'status', ...(recentLine ? (['recent'] as const) : []),
             'memory', 'reply', 'question', 'close'];
     } else {
         steps = [...SLOT_ORDER];
@@ -766,7 +787,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const picks: Pick[] = [];
     let memoryDropped = false;
     let majorPicked: RedLetterPendingMajor | null = null;
-    let habitPicked: RedLetterHabit | null = null;
+    let recentPicked = false;
     let toneFallback = 0;
     let prevTone: RedLetterTone | null = null;
     const cap = plan ? plan.maxParagraphs : 4;
@@ -784,14 +805,14 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             }
             continue;
         }
-        if (step === 'habit') {
-            if (rng() >= HABIT_PICK_CHANCE) continue;
-            const cands = extras.habit.filter((s) => s.habit === habit!.kind && isLive(s));
-            const fresh = cands.filter((s) => !recentIds.has(s.id));
-            if (fresh.length > 0) {
-                const seg = pick(fresh, rng);
-                picks.push({ slot: 'habit', seg, reason: `玩家常做的事=${habit!.kind}（近 30 天 ${habit!.count} 次）` });
-                habitPicked = habit;
+        if (step === 'recent') {
+            // 固定句不進語氣鏈的挑選（句子與語氣已定）；近 RECENT_WINDOW 封內用過就不重放
+            const id = `recent.${input.lastInteraction!.kind}.${recentLine!.near ? 'near' : 'far'}`;
+            if (!recentIds.has(id)) {
+                const seg: RedLetterSegmentEntry = { id, tone: RECENT_LINE_TONE, text: recentLine!.text };
+                picks.push({ slot: 'recent', seg, reason: `最近互動=${input.lastInteraction!.kind}（${recentLine!.near ? '30 天內' : '30 天以上、四季內'}）` });
+                recentPicked = true;
+                prevTone = RECENT_LINE_TONE;
             }
             continue;
         }
@@ -954,8 +975,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         plan,
         postponed: false,
         majorKey: majorPicked ? majorPicked.key : null,
-        habitKind: habitPicked ? habitPicked.kind : null,
-        mentioned: memoryEvent !== null || majorPicked !== null || habitPicked !== null,
+        habitKind: null,
+        mentioned: memoryEvent !== null || majorPicked !== null || recentPicked,
     };
 }
 

@@ -212,6 +212,22 @@ export function lastInteractionDayOf(interactions: readonly RedLetterInteraction
     return last;
 }
 
+/**
+ * 最近一次互動（種類＋遊戲日）：取日期最近的一筆（同日取先出現者）；沒有為 null。
+ * 信中「最近互動」一句以此為準（不加新欄位，直接用情境互動紀錄）。
+ */
+export function lastInteractionOf(
+    interactions: readonly RedLetterInteraction[],
+    today: number,
+): { kind: RedLetterInteractionKind; day: number } | null {
+    let last: { kind: RedLetterInteractionKind; day: number } | null = null;
+    for (const it of interactions) {
+        if (it.day > today) continue;
+        if (last === null || it.day > last.day) last = { kind: it.kind, day: it.day };
+    }
+    return last;
+}
+
 // ───────── 重大事件 ─────────
 
 /** 重大事件的鍵（用於「提過就不再重提」記錄） */

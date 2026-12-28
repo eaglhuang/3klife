@@ -155,7 +155,8 @@ function run(total, seqFor, label, withAtt) {
                 friendship: situation.friendship, trust: situation.trust, mood: situation.mood,
                 lastInteractionDay: att.lastInteractionDayOf(ints, today), today, recentNegative: negative,
             });
-            extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent };
+            const lastI = att.lastInteractionOf(ints, today);
+            extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent, lastInteraction: lastI ? { kind: lastI.kind, ago: today - lastI.day } : null };
             extra.negative = negative;
             // 冷落或吵架：態度應比不冷落的基準低一級（最多到冷淡）
             const baseAtt = att.computeAttitude({ friendship: situation.friendship, trust: situation.trust, mood: situation.mood, lastInteractionDay: att.lastInteractionDayOf(ints, today), today });
