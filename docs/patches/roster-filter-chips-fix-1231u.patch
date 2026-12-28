@@ -1,0 +1,327 @@
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index e9091ab825..cc37df0eb6 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -50,10 +50,12 @@ import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/
+ import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
+ import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
+ import {
+-    ROSTER_CHIP_FILTER_DEFAULT_ON, ROSTER_CHIP_ROW_HEIGHT, filterRosterByChip, rosterChipCounts, rosterFactsOf,
++    ROSTER_CHIP_FILTER_DEFAULT_ON, ROSTER_CHIP_ROW_HEIGHT, filterRosterByChip, rosterChipCounts, rosterChipGrid, rosterFactsOf,
+     type RosterChipFacts, type RosterChipId, type RosterPayrollRules,
+ } from '../core/GeneralRosterFilter';
+ import { loadRosterPayrollRules, mountRosterChipRow, type RosterChipRowHandle } from './GeneralRosterChipRow';
++import { previewSearch } from '../../core/systems/PreviewUrl';
++import { currentScreenCssScale } from '../core/ReadableText';
+ 
+ /** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
+ function rankLevelLabel(rank: number, t: (key: string) => string): string {
+@@ -186,6 +188,7 @@ const COL_HEADER_KEYS: Partial<Record<SortKey, string>> = {
+ /** 卡片與排序鈕共用寶藍琉璃金材質 */
+ const ROSTER_MATERIAL = 'titan';
+ const CHIP_GAP = 8;
++const ROSTER_CHIP_IDS_COUNT = 5;
+ const CHIP_INK = new Color(255, 241, 200, 255);
+ const CHIP_INK_ON = new Color(61, 38, 6, 255);
+ const ROW_STATS: readonly string[] = ['Str', 'Int', 'Lea', 'Pol', 'Cha', 'Luk'];
+@@ -223,7 +226,8 @@ export class GeneralListComposite extends CompositePanel {
+     });
+     private _filterMode: GeneralFilterMode = 'all';
+     /** 篩選鈕列旗標；關閉時不建篩選列、不改版面，行為與原本相同 */
+-    public chipFilterEnabled = ROSTER_CHIP_FILTER_DEFAULT_ON;
++    /** 預覽網址 ?rosterChips=1 才打開篩選列（公開版讀到的是空字串，維持關閉） */
++    public chipFilterEnabled = ROSTER_CHIP_FILTER_DEFAULT_ON || /[?&]rosterChips=1(&|$)/.test(previewSearch());
+     private _rosterChip: RosterChipId = 'all';
+     private _rosterChipRow: RosterChipRowHandle | null = null;
+     private _rosterPayroll: RosterPayrollRules | null = null;
+@@ -969,7 +973,16 @@ export class GeneralListComposite extends CompositePanel {
+     /** 篩選列開啟時，欄頭列與名冊往下讓出一段；關閉時原樣回傳 */
+     private _chipShiftedTops<T extends { header: number; list: number }>(tops: T): T {
+         if (!this.chipFilterEnabled) return tops;
+-        return { ...tops, header: tops.header + ROSTER_CHIP_ROW_HEIGHT, list: tops.list + ROSTER_CHIP_ROW_HEIGHT };
++        const shift = this._rosterChipShift();
++        return { ...tops, header: tops.header + shift, list: tops.list + shift };
++    }
++
++    /** 篩選列整列高（設計單位）：依列寬與目前縮放，單排或兩排；取不到列寬時用單排高 */
++    private _rosterChipShift(): number {
++        const listPanel = this.node.getChildByPath(this._mainPath(LIST_PANEL_REL_PATH));
++        const width = listPanel?.getComponent(UITransform)?.width ?? 0;
++        if (width <= 0) return ROSTER_CHIP_ROW_HEIGHT;
++        return rosterChipGrid(width, ROSTER_CHIP_IDS_COUNT, currentScreenCssScale()).height;
+     }
+ 
+     /** 篩選鈕列：旗標關閉時不建立；開啟時建一次，之後只刷新計數與選取 */
+diff --git a/assets/scripts/ui/components/GeneralRosterChipRow.ts b/assets/scripts/ui/components/GeneralRosterChipRow.ts
+index d7ca5c0065..8146a3e4df 100644
+--- a/assets/scripts/ui/components/GeneralRosterChipRow.ts
++++ b/assets/scripts/ui/components/GeneralRosterChipRow.ts
+@@ -12,9 +12,10 @@ import { parsePayrollStatusUiParams } from '../../core/economy/PayrollStatusView
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+ import { uiLabel, uiWrite } from '../kit/UiKitNodes';
+ import { UI_KIT } from '../kit/UiKitLogic';
++import { currentScreenCssScale } from '../core/ReadableText';
+ import type { UiButtonView, UiText } from '../kit/UiKitTypes';
+ import {
+-    ROSTER_CHIP_GAP, ROSTER_CHIP_IDS, ROSTER_CHIP_ROW_HEIGHT, rosterChipSlots,
++    ROSTER_CHIP_GAP, ROSTER_CHIP_IDS, rosterChipGrid,
+     type RosterChipId, type RosterPayrollRules,
+ } from '../core/GeneralRosterFilter';
+ 
+@@ -23,7 +24,7 @@ const EMPTY_NAME = 'RosterFilterEmpty';
+ const LABEL_KEYS: Record<RosterChipId, { key: string; zhTW: string }> = {
+     all: { key: 'ui.general.roster_filter.all', zhTW: '全部' },
+     sortie: { key: 'ui.general.roster_filter.sortie', zhTW: '可出戰' },
+-    academyOrMission: { key: 'ui.general.roster_filter.academy_or_mission', zhTW: '學府中或有任務' },
++    academyOrMission: { key: 'ui.general.roster_filter.academy_or_mission', zhTW: '忙碌中' },
+     arrearsOrLeaving: { key: 'ui.general.roster_filter.arrears_or_leaving', zhTW: '欠薪或快離職' },
+     emptyTally: { key: 'ui.general.roster_filter.empty_tally', zhTW: '有空格沒裝虎符' },
+ };
+@@ -81,12 +82,13 @@ export function mountRosterChipRow(listPanel: Node, onSelect: (chip: RosterChipI
+         const v = view;
+         widget.top = v.top;
+         widget.updateAlignment();
+-        row.getComponent(UITransform)?.setContentSize(v.width, ROSTER_CHIP_ROW_HEIGHT);
+-        const slots = rosterChipSlots(v.width, ROSTER_CHIP_IDS.length, ROSTER_CHIP_GAP);
++        const grid = rosterChipGrid(v.width, ROSTER_CHIP_IDS.length, currentScreenCssScale(), ROSTER_CHIP_GAP);
++        row.getComponent(UITransform)?.setContentSize(v.width, grid.height);
+         ROSTER_CHIP_IDS.forEach((chip, i) => {
+             const handle = buttons.get(chip);
+             if (!handle) return;
+-            handle.place(slots[i].x, 0, slots[i].width, ROSTER_CHIP_ROW_HEIGHT);
++            const slot = grid.slots[i];
++            handle.place(slot.x, slot.y, slot.width, grid.chipHeight);
+             handle.update(buttonView(chip, v));
+         });
+         emptyWidget.top = v.listTop + 24;
+diff --git a/assets/scripts/ui/core/GeneralRosterFilter.ts b/assets/scripts/ui/core/GeneralRosterFilter.ts
+index eec868e292..f95f11446b 100644
+--- a/assets/scripts/ui/core/GeneralRosterFilter.ts
++++ b/assets/scripts/ui/core/GeneralRosterFilter.ts
+@@ -3,7 +3,8 @@
+  *
+  * 每一鈕的判定都借用既有函式，這裡不另寫規則：
+  * - 可出戰：GameSession.checkSortieDeployable（GameSession.ts:11474）
+- * - 學府中或有任務：GameSession.isAcademyStudent（:3403）、occupiedGeneralIds（:3410）、hallBusyGeneralIds（:8610）
++ * - 忙碌中（原「學府中或有任務」）：GameSession.isAcademyStudent（:3403）、occupancyHost.service.query（:3398，讀全部占用：
++ *   學府、任務、太守府、派遣、傭兵、待產；歷練 expedition 讀取器尚回空陣列，所以目前不會命中）
+  * - 欠薪或快離職：arrearsBadgeView（core/economy/PayrollStatusView.ts:94），沿用個人欠薪徽章的 visible
+  * - 有空格沒裝虎符：equippedTalismanSlot（core/systems/TalismanSlotView.ts:18）回 EMPTY
+  *
+@@ -13,6 +14,7 @@ import type { SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
+ import { arrearsBadgeView, type PayrollStatusUiParams } from '../../core/economy/PayrollStatusView';
+ import type { InventoryViews } from '../../core/systems/InventoryProjection';
+ import { equippedTalismanSlot } from '../../core/systems/TalismanSlotView';
++import { estimateTextWidth } from './PremiumKitLogic';
+ 
+ /** 篩選列預設旗標；false 時名冊完全不走這條路徑 */
+ export const ROSTER_CHIP_FILTER_DEFAULT_ON = false;
+@@ -20,6 +22,12 @@ export const ROSTER_CHIP_FILTER_DEFAULT_ON = false;
+ /** 篩選列高度（設計單位）；開啟時欄頭列與名冊各往下讓出這一段 */
+ export const ROSTER_CHIP_ROW_HEIGHT = 96;
+ export const ROSTER_CHIP_GAP = 8;
++/** kit 的按鈕最小觸控高（css px）與字級下限（css px），與 ui/kit/UiKitLogic 的 UI_KIT 同值 */
++const KIT_TOUCH_CSS = 44;
++const KIT_MIN_FONT_CSS = 12;
++const KIT_BUTTON_PAD_CSS = 24;
++/** 最長的篩選鈕文字（人數取兩位）；單排時要能在字級下限下放進一行 */
++export const ROSTER_CHIP_LONGEST_TEXT = '有空格沒裝虎符 12';
+ 
+ export type RosterChipId = 'all' | 'sortie' | 'academyOrMission' | 'arrearsOrLeaving' | 'emptyTally';
+ 
+@@ -41,6 +49,8 @@ export interface RosterFactsSource {
+     hallBusyGeneralIds(): readonly string[];
+     readonly payrollPayees: readonly { id: string; arrears: number; warned: boolean; loyalty: number }[];
+     readonly inventoryViews: InventoryViews;
++    /** 有的話讀全部占用（GameSession.occupancyHost.service.query，唯讀）；沒有就只看上面兩組 */
++    readonly occupancyHost?: { service: { query(personId: string): readonly { kind: string }[] } };
+ }
+ 
+ /** 欠薪判定所需的設定（season-payroll 與 payroll-status-ui 兩份 JSON） */
+@@ -92,12 +102,14 @@ export function rosterChipCounts<T extends { id: string }>(
+ export function rosterFactsOf(source: RosterFactsSource, rules: RosterPayrollRules | null): (generalId: string) => RosterChipFacts {
+     const academyBusy = source.occupiedGeneralIds();
+     const missionBusy = new Set(source.hallBusyGeneralIds());
++    const occupancy = source.occupancyHost?.service;
+     const payees = new Map(source.payrollPayees.map((p) => [p.id, p] as const));
+     return (generalId: string): RosterChipFacts => {
+         const payee = payees.get(generalId);
++        const busyElsewhere = occupancy ? occupancy.query(generalId).length > 0 : false;
+         return {
+             sortieEligible: source.checkSortieDeployable(generalId).eligible,
+-            academyOrMission: source.isAcademyStudent(generalId) || academyBusy.has(generalId) || missionBusy.has(generalId),
++            academyOrMission: source.isAcademyStudent(generalId) || academyBusy.has(generalId) || missionBusy.has(generalId) || busyElsewhere,
+             payrollBadge: !!payee && !!rules && arrearsBadgeView(payee, rules.config, rules.params).visible,
+             tallySlotEmpty: equippedTalismanSlot(source.inventoryViews, generalId).state === 'EMPTY',
+         };
+@@ -111,3 +123,38 @@ export function rosterChipSlots(rowWidth: number, count: number, gap = ROSTER_CH
+     const left = -rowWidth / 2 + width / 2;
+     return Array.from({ length: count }, (_, i) => ({ x: left + i * (width + gap), width }));
+ }
++
++/**
++ * 篩選列的排法（設計單位）：kit 的按鈕最矮 44 css，字級不低於 12 css。
++ * 單排時每顆鈕的文字（扣掉 kit 內距）若放不進一行最長字串，改兩排（每排約一半）。
++ * height 是整列高，呼叫端用它設列高與名冊讓出的高度。
++ */
++export interface RosterChipGrid {
++    readonly rows: number;
++    readonly chipHeight: number;
++    readonly height: number;
++    readonly slots: readonly { x: number; y: number; width: number }[];
++}
++
++export function rosterChipGrid(rowWidth: number, count: number, cssScale: number, gap = ROSTER_CHIP_GAP): RosterChipGrid {
++    const css = Math.max(0.01, cssScale);
++    const chipHeight = Math.max(ROSTER_CHIP_ROW_HEIGHT, KIT_TOUCH_CSS / css);
++    const minFont = Math.ceil(KIT_MIN_FONT_CSS / css);
++    const oneRowWidth = (rowWidth - gap * (count - 1)) / Math.max(1, count);
++    const fitsOneLine = oneRowWidth - KIT_BUTTON_PAD_CSS / css >= estimateTextWidth(ROSTER_CHIP_LONGEST_TEXT, minFont);
++    const rows = count <= 0 ? 0 : fitsOneLine ? 1 : 2;
++    const perRow = rows === 0 ? 0 : Math.ceil(count / rows);
++    const height = rows === 0 ? 0 : rows * chipHeight + (rows - 1) * gap;
++    const slots: { x: number; y: number; width: number }[] = [];
++    for (let r = 0; r < rows; r++) {
++        // 每顆同寬（以整排的排數算），不足一排的那排置中
++        const inRow = Math.min(perRow, count - r * perRow);
++        const width = Math.max(0, (rowWidth - gap * (perRow - 1)) / perRow);
++        const span = inRow * width + (inRow - 1) * gap;
++        const y = height / 2 - chipHeight / 2 - r * (chipHeight + gap);
++        for (let c = 0; c < inRow; c++) {
++            slots.push({ x: -span / 2 + width / 2 + c * (width + gap), y, width });
++        }
++    }
++    return { rows, chipHeight, height, slots };
++}
+diff --git a/i18n-requests/1228-c-roster-filter.json b/i18n-requests/1228-c-roster-filter.json
+index f85dc945f8..dc2b880853 100644
+--- a/i18n-requests/1228-c-roster-filter.json
++++ b/i18n-requests/1228-c-roster-filter.json
+@@ -17,10 +17,10 @@
+     },
+     {
+       "key": "ui.general.roster_filter.academy_or_mission",
+-      "zhTW": "學府中或有任務",
++      "zhTW": "忙碌中",
+       "screen": "武將名冊（上方篩選鈕）",
+-      "note": "篩選鈕：正在學府修業或在大廳任務中的武將",
+-      "maxWidth": 8
++      "note": "篩選鈕：正在學府修業、大廳任務、太守府、派遣、傭兵或待產的武將（歷練尚未實作，不計入）",
++      "maxWidth": 6
+     },
+     {
+       "key": "ui.general.roster_filter.arrears_or_leaving",
+diff --git a/tests/GeneralRosterChipFilter.test.ts b/tests/GeneralRosterChipFilter.test.ts
+index 7b48c68754..a5610cf3a8 100644
+--- a/tests/GeneralRosterChipFilter.test.ts
++++ b/tests/GeneralRosterChipFilter.test.ts
+@@ -38,6 +38,7 @@ function ccForRoster(): any {
+         { _decorator: { ccclass: deco, property: () => () => undefined, requireComponent: () => (t: unknown) => t, executeInEditMode: deco } },
+         { Widget, Sprite, Layout, ScrollView, ScrollBar, Mask: cc.Mask ?? Mask },
+         { resources: { load: (...args: any[]) => { args[args.length - 1](new Error('測試環境不載資源')); }, get: () => null } },
++        { assetManager: { loadAny: (...args: any[]) => { args[args.length - 1](new Error('測試環境不載資源')); } } },
+     );
+ }
+ 
+diff --git a/tests/GeneralRosterChipGridBounds.test.ts b/tests/GeneralRosterChipGridBounds.test.ts
+new file mode 100644
+index 0000000000..4d0cb945bc
+--- /dev/null
++++ b/tests/GeneralRosterChipGridBounds.test.ts
+@@ -0,0 +1,96 @@
++/**
++ * GeneralRosterChipGridBounds — 名冊篩選鈕列的盒子出框檢查（390×844 直拿、844×390 橫拿）。
++ *
++ * 幾何全用 kit 的同一套數字：UI_KIT（44 css 觸控高、12 css 字級下限、24 css 內距），
++ * 縮放用 PHONES／phoneCanvas（同 OrientationManager 的 PORTRAIT_DESIGN＋pickResolutionPolicy），
++ * 橫拿用 LANDSCAPE_DESIGN（1920×1080）。列寬取畫布整寬（名冊 ListPanel 的實際寬度未在此量測，見報告）。
++ */
++import { ROSTER_CHIP_IDS, ROSTER_CHIP_ROW_HEIGHT, rosterChipGrid } from '../assets/scripts/ui/core/GeneralRosterFilter';
++import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
++import { LANDSCAPE_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
++import { UI_KIT } from '../assets/scripts/ui/kit/UiKitLogic';
++import { TestSuite, assert } from './TestRunner';
++import { phoneCanvas } from './helpers/PortraitPhoneScale';
++
++const LONGEST = '有空格沒裝虎符 12';
++
++/** 橫拿：FIXED_HEIGHT，1 設計單位＝螢幕高／1080 */
++function landscapeCanvas(screenW: number, screenH: number): { scale: number; width: number } {
++    const scale = Math.min(screenW / LANDSCAPE_DESIGN.width, screenH / LANDSCAPE_DESIGN.height);
++    return { scale, width: screenW / scale };
++}
++
++/** 依 kit 規則算一顆鈕的文字：字級、是否換行、換行後的高度是否放得下按鈕 */
++function captionFits(chipW: number, chipH: number, scale: number): { font: number; lines: number; fits: boolean } {
++    const css = scale;
++    const minFont = Math.ceil(UI_KIT.tagFont / css);
++    const captionW = Math.max(1, chipW - 24 / css);
++    const unit = estimateTextWidth(LONGEST, 1);
++    const oneLine = unit * minFont <= captionW;
++    const lines = oneLine ? 1 : Math.ceil(unit * minFont / captionW);
++    const lineH = Math.ceil(minFont * 1.3);
++    const captionH = chipH - 6 / css;
++    return { font: minFont, lines, fits: lines * lineH <= captionH };
++}
++
++function contained(box: { x: number; y: number; width: number }, h: number, rowW: number, rowH: number): boolean {
++    const left = -rowW / 2;
++    const right = rowW / 2;
++    const top = rowH / 2;
++    const bottom = -rowH / 2;
++    const half = box.width / 2;
++    return box.x - half >= left - 0.01 && box.x + half <= right + 0.01 && box.y + h / 2 <= top + 0.01 && box.y - h / 2 >= bottom - 0.01;
++}
++
++export function createGeneralRosterChipGridBoundsSuite(): TestSuite {
++    const suite = new TestSuite('GeneralRosterChipGridBounds');
++    const count = ROSTER_CHIP_IDS.length;
++
++    suite.test('390×844 直拿：五顆鈕在字級下限下放不進一排，改兩排，每顆在列內', () => {
++        const c = phoneCanvas(390, 844);
++        const grid = rosterChipGrid(c.width, count, c.scale);
++        assert.equals(2, grid.rows);
++        assert.equals(count, grid.slots.length);
++        for (let i = 0; i < count; i++) {
++            assert.isTrue(contained(grid.slots[i], grid.chipHeight, c.width, grid.height), `chip ${i} 出框`);
++        }
++        // 兩排之間不重疊
++        const rowTops = new Set(grid.slots.map((s) => s.y));
++        assert.equals(2, rowTops.size);
++    });
++
++    suite.test('390×844 直拿：兩排後每顆鈕的文字在字級下限內放得下按鈕（不溢出）', () => {
++        const c = phoneCanvas(390, 844);
++        const grid = rosterChipGrid(c.width, count, c.scale);
++        const cap = captionFits(grid.slots[0].width, grid.chipHeight, c.scale);
++        assert.isTrue(cap.fits, `font ${cap.font} lines ${cap.lines} 放不下`);
++    });
++
++    suite.test('390×844 直拿：單排會溢出（證明必須改兩排）', () => {
++        const c = phoneCanvas(390, 844);
++        const one = rosterChipGrid(c.width, count, c.scale);
++        const oneRowW = (c.width - 8 * (count - 1)) / count;
++        const cap = captionFits(oneRowW, one.chipHeight, c.scale);
++        assert.isFalse(cap.fits, '單排文字應該放不下，若放得下就不需要兩排');
++    });
++
++    suite.test('844×390 橫拿：五顆鈕單排，每顆在列內且文字放得下', () => {
++        const c = landscapeCanvas(844, 390);
++        const grid = rosterChipGrid(c.width, count, c.scale);
++        assert.equals(1, grid.rows);
++        for (let i = 0; i < count; i++) {
++            assert.isTrue(contained(grid.slots[i], grid.chipHeight, c.width, grid.height), `chip ${i} 出框`);
++        }
++        assert.isTrue(captionFits(grid.slots[0].width, grid.chipHeight, c.scale).fits);
++    });
++
++    suite.test('鈕高不低於 kit 觸控高（44 css），列高隨之加高', () => {
++        const c = phoneCanvas(390, 844);
++        const grid = rosterChipGrid(c.width, count, c.scale);
++        assert.isTrue(grid.chipHeight >= UI_KIT.touch / c.scale - 0.01);
++        assert.isTrue(grid.chipHeight >= ROSTER_CHIP_ROW_HEIGHT);
++        assert.equals(grid.rows * grid.chipHeight + (grid.rows - 1) * 8, grid.height);
++    });
++
++    return suite;
++}
