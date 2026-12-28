@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index bbd54e01f7..892689e9e9 100644
+index bbd54e01f7..843a8ec04b 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -705,6 +705,10 @@ const FIRST_GUIDE_SEC = 6;
@@ -27,7 +27,7 @@ index bbd54e01f7..892689e9e9 100644
                  }
 +                // 快轉的每一季也要留季報（上繳、坐大、圍城倒數、欠薪），不然查不回來；沒有小報。停下來才一起寄
 +                const season = payload.advance.current.totalSeasonsElapsed;
-+                skipped.push({ season, arrears: this._seasonArrears, report: this._seasonReportOf(payload.advance, payload, planSeasonAdvanceFlow(season).bondRowLimit) });
++                skipped.push({ season, arrears: this._seasonArrears, report: this._seasonReportOf(payload.advance, payload, planSeasonAdvanceFlow(season)) });
                  this._collectSeasonWrap(payload, null);
                  return payload;
              }, () => {
@@ -51,7 +51,7 @@ index bbd54e01f7..892689e9e9 100644
 +            hallMissionReport?: { lines?: SeasonReportOpenPayload['hallMissionLines'] } | null;
 +            seasonReportSections?: SeasonReportOpenPayload['sections'];
 +        },
-+        bondRowLimit: SeasonReportOpenPayload['bondRowLimit'],
++        limits: Pick<SeasonReportOpenPayload, 'bondRowLimit'>,
 +    ): SeasonReportOpenPayload {
 +        return {
 +            seasonLabel: seasonText(advance.current),
@@ -61,7 +61,7 @@ index bbd54e01f7..892689e9e9 100644
 +            // 各城上繳那一行的原文（?cityTribute=1 才有）：季報點它開各城收益總表
 +            cityTributeLine: cityTributeReportLines(services().session.cityTributeSnapshot?.line, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))[0],
 +            rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
-+            bondRowLimit,
++            bondRowLimit: limits.bondRowLimit,
 +            onRequestClose: () => undefined,
 +        };
 +    }
@@ -105,14 +105,14 @@ index bbd54e01f7..892689e9e9 100644
 -                onRequestClose: () => undefined,
 -            }, this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
 +            this._fileSeasonSheets(advance.current.totalSeasonsElapsed,
-+                this._seasonReportOf(advance, { quarterlyReports, hallMissionReport, seasonReportSections }, flow.bondRowLimit),
++                this._seasonReportOf(advance, { quarterlyReports, hallMissionReport, seasonReportSections }, { bondRowLimit: flow.bondRowLimit }),
 +                this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
              this._collectSeasonWrap({ advance, seasonIncome, hallMissionReport, quarterlyReports, yearReport: this._pendingYearReport ?? undefined }, this._seasonNewsView, newsBefore);
              // 收入畫面（或合一頁）、諸侯來訪、性格事件也算進自動跳窗上限
              const frontShown = (wrapOn ? Number(this._seasonWrap.hasPage) : incomeNotice || missionNotice ? 1 : 0) + (this._lordInteractionHost?.hasPending() === true ? 1 : 0) + (services().session.pendingSeasonEvent ? 1 : 0);
 diff --git a/tests/FastForwardSeasonMail.test.ts b/tests/FastForwardSeasonMail.test.ts
 new file mode 100644
-index 0000000000..abdf3e0764
+index 0000000000..866aca6c30
 --- /dev/null
 +++ b/tests/FastForwardSeasonMail.test.ts
 @@ -0,0 +1,45 @@
@@ -142,7 +142,7 @@ index 0000000000..abdf3e0764
 +            };
 +            const sheet = (season: number, arrears: string[]) => ({
 +                season, arrears,
-+                report: { seasonLabel: `第${season}季`, reports: [], hallMissionLines: [], sections: [{ kind: 'actions', title: '本季行動', lines: [`各城上繳 ${season}`] }], onRequestClose: () => undefined },
++                report: { seasonLabel: `第${season}季`, reports: [], hallMissionLines: [], sections: [{ id: 'actions', title: '本季行動', lines: [`各城上繳 ${season}`] }], onRequestClose: () => undefined },
 +            });
 +            const sheets = [1, 2, 3, 4, 5, 6].map((n) => sheet(n, n === 5 ? ['欠薪提醒'] : []));
 +            scene._fileFastForwardSheets(sheets);
