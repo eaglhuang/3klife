@@ -9709,7 +9709,8 @@ export class GameSession implements AcademyRecordPort {
     public hallCandidates(): HallCandidate[] {
         const favorites = new Set(this._favoriteGeneralIds);
         const assigned = new Set(Object.values(this._hallAssignments));
-        const grown = this._roster.getAll().filter((g) => canWalkHall(g.age));
+        // 陣亡的人還留在名冊（斬首的敵將也是），不上大廳
+        const grown = this._roster.getAll().filter((g) => canWalkHall(g.age) && !isGeneralDead(g));
         let present = grown.filter((g) => !this._whereaboutsOfMember(g.id, g).away);
         if (present.length === 0) {
             const free = grown.filter((g) => !(g as { captivity?: unknown }).captivity);
