@@ -1,0 +1,414 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6a0c339fda..5f1f91066c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10940,11 +10940,19 @@ export class GameSession implements AcademyRecordPort {
+         return () => this._releaseSaves(false, hold).catch((error) => console.warn('[GameSession] 季末存檔失敗', error));
+     }
+ 
+-    /** 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的 */
+-    public holdActionSaves(): () => Promise<void> {
+-        return this._savesHeld ? async () => undefined : this.holdSeasonSaves();
++    /**
++     * 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的。
++     * passCommandWrites：命令處理器自己的寫入（save 的 via）照常寫——它就是那一筆完整的存檔，寫失敗也要回報。
++     */
++    public holdActionSaves(opts: { passCommandWrites?: boolean } = {}): () => Promise<void> {
++        if (this._savesHeld) return async () => undefined;
++        const release = this.holdSeasonSaves();
++        if (opts.passCommandWrites) this._viaPassHold = this._saveHoldSeq;
++        return release;
+     }
+ 
++    private _viaPassHold = -1;
++
+     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
+     public seasonEndUnsettled(): boolean {
+         const total = this._clock.state.totalSeasonsElapsed;
+@@ -10967,6 +10975,15 @@ export class GameSession implements AcademyRecordPort {
+         } finally { await release(); }
+     }
+ 
++    /** 讀檔進大廳、玩家還不能行動時補跑漏掉的季末步驟；任何失敗只記警告，下次換季前仍會再補 */
++    public async catchUpSeasonEndOnLoad(api: IApiClient | null, loadConfig: () => Promise<SeasonPayrollConfig | null>): Promise<void> {
++        try {
++            if (this.seasonEndUnsettled()) await this.settleMissedSeasonEnd(api, await loadConfig());
++        } catch (error) {
++            console.warn('[GameSession] 讀檔補跑季末步驟失敗', error);
++        }
++    }
++
+     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
+         const season = this._clock.state.totalSeasonsElapsed;
+         if (this._salaryLedger.lastSettledSeason === season) return null;
+@@ -12882,7 +12899,8 @@ export class GameSession implements AcademyRecordPort {
+     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
+         const service = via ?? this._requireSave();
+         const snapshot = stampSnapshot(this.createSnapshot());
+-        if (this._savesHeld || this._openBattles.size > 0) { this._saveWanted = true; return snapshot; }
++        const held = this._savesHeld && !(via && this._viaPassHold === this._saveHoldSeq);
++        if (held || this._openBattles.size > 0) { this._saveWanted = true; return snapshot; }
+         try {
+             await service.save(snapshot);
+         } catch (error) {
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 437fb17a97..67072e08bc 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -312,6 +312,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     consumeToken(): boolean | Promise<boolean>;
+     /** 退回剛扣的 1 張（落盤失敗時用） */
+     refundToken(): void | Promise<void>;
++    /** 壓住其他來源的存檔到回傳的函式被呼叫；save.write 照常寫，扣令、任務、修業紀錄在那一筆一起落盤 */
++    holdActionSaves?(opts: { passCommandWrites: boolean }): () => Promise<void>;
+     clanUuid(): string;
+     clanPrestigeTier(): number;
+     /**
+@@ -1043,6 +1045,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
+         this._busy = true;
+         let tokenTaken = false;
++        // 紀錄已落盤＝入學成立，之後的錯誤不得退令（否則有紀錄卻沒扣令）
++        let committed = false;
++        // 扣令→開任務→寫紀錄之間別處要求的存檔先壓住
++        const release = this._deps.holdActionSaves?.({ passCommandWrites: true });
+         try {
+             if (!opts.qa) {
+                 if (!(await this._deps.consumeToken())) { this._failEnroll(this._t('enroll.err.no_token')); return false; }
+@@ -1063,6 +1069,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             }
+             try {
+                 await this._deps.api.saveRecord(this._store.read());
++                committed = true;
++                await release?.();
+                 this._qid = qid;
+             } catch {
+                 this._store.replace(null);
+@@ -1085,11 +1093,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
+             this._deps.onChanged?.();
+         } catch (err) {
+-            this._store.replace(null);
+-            if (tokenTaken) await this._deps.refundToken();
+-            this._failEnroll(this._failText(err, 'enroll.err.failed'));
+-            return false;
++            if (!committed) {
++                this._store.replace(null);
++                if (tokenTaken) await this._deps.refundToken();
++                this._failEnroll(this._failText(err, 'enroll.err.failed'));
++                return false;
++            }
++            console.warn('[AcademyFlow] 入學已成立，後續畫面處理失敗', err);
+         } finally {
++            await release?.();
+             this._busy = false;
+         }
+         await this.openSession();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2822ac1236..0b97ab22a1 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1305,6 +1305,7 @@ export class LobbyScene extends Component {
+         });
+         lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
+         this._isNewPlayer = !(await this._loadPlayerSave());
++        if (!this._isNewPlayer) await this._catchUpSeasonEnd();
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+         warnVolatileSaveOnce(this.node);
+         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
+@@ -1992,6 +1993,14 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
++    /** 上次換季後、季末步驟跑完前被關掉：大廳還沒開、玩家不能行動時先補上（年終典禮的補看在面板掛完後，排在這之後） */
++    private async _catchUpSeasonEnd(): Promise<void> {
++        await services().session.catchUpSeasonEndOnLoad(services().api, () => withTimeout((async () => {
++            await services().loadBloodlineRuleTables(); // 物品表與占用規則要先載好，掛單與採購才扣得到貨
++            return this._loadSeasonPayrollConfig();
++        })(), SESSION_LOAD_TIMEOUT_MS, 'season-end.config'));
++    }
++
+     private _applyLoadedSave(loaded: boolean): boolean {
+         UCUFLogger.info(LogCategory.DATA, loaded ? '[LobbyScene] 已讀取玩家存檔' : '[LobbyScene] 沒有玩家存檔，從新局開始');
+         // 登入（連續登入 PROG-2-0987、三國日報 PROG-2-1170、離線互動 PROG-2-1193）：讀檔後記一次，當天第一次登入會生成日報
+@@ -2804,6 +2813,7 @@ export class LobbyScene extends Component {
+             openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
+             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
+             refundToken: async () => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
++            holdActionSaves: (opts) => session.holdActionSaves(opts),
+             clanUuid: () => session.clanUuid,
+             clanPrestigeTier: () => session.clanPrestigeTier,
+             admissionTurn: () => session.gameTime.totalSeasonsElapsed,
+diff --git a/tests/AcademyEnrollAtomic.test.ts b/tests/AcademyEnrollAtomic.test.ts
+new file mode 100644
+index 0000000000..df593771a5
+--- /dev/null
++++ b/tests/AcademyEnrollAtomic.test.ts
+@@ -0,0 +1,143 @@
++// @spec-source → 入學途中關遊戲：「扣了入學令」和「有修業紀錄」要同進同退
++/** 做法：扣令後、寫紀錄前插一次別處的存檔，記下每一筆寫檔，逐筆當成「就在這裡被關掉」來讀。 */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { sessionAcademyRig } from './AcademyApiRig';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
++import { AcademyFlowController, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
++import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
++import { ADMISSION_TOKEN_ID } from '../assets/scripts/shared/item/ItemConfig';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const CHILD = { id: 'kid', name: '少主', age: 16, gender: 'M', fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30, vitality: 100, maxVitality: 100 } as unknown as GeneralConfig;
++
++interface Host { node: { active: boolean } }
++interface Disk { tokens: number; record: boolean }
++
++async function rig(opts: { hold?: boolean; failWrite?: boolean; throwAfterSave?: boolean } = {}) {
++    const store = new PlayerSaveService(new MemoryStorageAdapter());
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const roster = new InMemoryRosterStore([{ ...CHILD }]);
++    const session = new GameSession();
++    session.setRosterStore(roster);
++    const disk: Disk[] = [];
++    const snapshots: PlayerSaveSnapshot[] = [];
++    const original = store.save.bind(store);
++    store.save = async (snapshot, rev) => {
++        await original(snapshot, rev);
++        snapshots.push(JSON.parse(JSON.stringify(snapshot)));
++        const s = snapshot as unknown as { inventory?: Record<string, number>; academy?: unknown };
++        disk.push({ tokens: s.inventory?.[ADMISSION_TOKEN_ID] ?? 0, record: !!s.academy });
++    };
++    session.setSaveService(store);
++    session.setRandomSource(() => 0.4);
++    bundle.setWallet({ balance: () => 0, spend: () => true, credit: () => undefined } as unknown as WalletAuthority);
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    const academy = sessionAcademyRig(session, bundle);
++    await bundle.api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 2, source: 'SYSTEM' });
++    await session.save();
++    disk.length = 0;
++    snapshots.length = 0;
++
++    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/academy-support-cards.json'), 'utf8'));
++    const card = supportCardAsMentorCard(raw.cards.find((c: { cardId: string }) => c.cardId === 'SUP_SIMA_HUI'), 0);
++    const api = academy.api;
++    const accept = api.acceptTask.bind(api);
++    // 扣令之後、紀錄寫入之前，別的地方剛好要求存檔
++    api.acceptTask = async (childId, key) => {
++        const qid = await accept(childId, key);
++        await session.save();
++        academy.fail.on = !!opts.failWrite;
++        return qid;
++    };
++    const deps: AcademyFlowDeps<Host> = {
++        mountEnrollHost: async () => ({ node: { active: true } }),
++        renderSession: () => undefined,
++        apply: () => undefined,
++        bringToFront: () => undefined,
++        lookup: () => (key: string) => key,
++        toast: () => undefined,
++        roster: () => session.roster as never,
++        nurtureBlockReasons: () => [],
++        loadMentorCards: async () => [card],
++        lockedMentorIds: () => [],
++        tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
++        consumeToken: async () => !isApiFail(await bundle.api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
++        refundToken: async () => { await bundle.api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
++        holdActionSaves: opts.hold === false ? undefined : (o) => session.holdActionSaves(o),
++        clanUuid: () => session.clanUuid,
++        clanPrestigeTier: () => 0,
++        admissionTurn: () => 0,
++        api,
++        isActive: () => session.isAcademyActive,
++        onChanged: () => { if (opts.throwAfterSave) throw new Error('ui'); },
++    };
++    const ctrl = new AcademyFlowController<Host>(deps);
++    await ctrl.mount();
++    await ctrl.openFromMenu();
++    let rosterWrites = 0;
++    const replace = roster.replaceAll.bind(roster);
++    roster.replaceAll = (g) => { rosterWrites += 1; replace(g); };
++    return { session, ctrl, disk, snapshots, rosterWrites: () => rosterWrites };
++}
++
++/** 半套＝「沒扣令卻有紀錄」或「扣了令卻沒紀錄」 */
++const halves = (disk: Disk[]): string => JSON.stringify(disk.filter((d) => (d.tokens === 2) === d.record));
++
++export function createAcademyEnrollAtomicSuite(): TestSuite {
++    const suite = new TestSuite('AcademyEnrollAtomic 入學扣令與修業紀錄同一筆落盤');
++
++    suite.test('重現（不壓存檔）：中途那筆＝令少 1、無紀錄；讀回後重按再扣一次', async () => {
++        const r = await rig({ hold: false });
++        assert.isTrue(await r.ctrl.enroll());
++        assert.equals(1, r.disk[0].tokens);
++        assert.isFalse(r.disk[0].record);
++        const store = new PlayerSaveService(new MemoryStorageAdapter());
++        await store.save(r.snapshots[0]);
++        const again = new GameSession();
++        again.setRosterStore(new InMemoryRosterStore([{ ...CHILD }]));
++        again.setSaveService(store);
++        await again.load();
++        assert.isFalse(again.isAcademyActive);
++        const bundle = createLocalApi(store, { now: () => 2_000 });
++        bundle.setItemAuthority(again.itemAuthority());
++        await bundle.api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' });
++        assert.equals(0, again.itemCount(ADMISSION_TOKEN_ID));
++    });
++
++    suite.test('任何一筆寫檔都不是半套；入學不寫名冊', async () => {
++        const r = await rig();
++        assert.isTrue(await r.ctrl.enroll());
++        assert.isTrue(r.disk.length > 0);
++        assert.equals('[]', halves(r.disk));
++        assert.equals(0, r.rosterWrites());
++        assert.equals(1, r.disk[r.disk.length - 1].tokens);
++    });
++
++    suite.test('寫紀錄失敗：照樣回報失敗、令退回、磁碟沒有半套；放開後照常存檔', async () => {
++        const r = await rig({ failWrite: true });
++        assert.isFalse(await r.ctrl.enroll());
++        assert.equals('[]', halves(r.disk));
++        assert.equals(2, r.session.itemCount(ADMISSION_TOKEN_ID));
++        const before = r.disk.length;
++        await r.session.save();
++        assert.equals(before + 1, r.disk.length);
++    });
++
++    suite.test('紀錄落盤後畫面出錯：不退令（不會有紀錄卻沒扣令）', async () => {
++        const r = await rig({ throwAfterSave: true });
++        assert.isTrue(await r.ctrl.enroll());
++        await r.session.save();
++        assert.equals('[]', halves(r.disk));
++        assert.equals(1, r.session.itemCount(ADMISSION_TOKEN_ID));
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonEndLoadCatchUp.test.ts b/tests/SeasonEndLoadCatchUp.test.ts
+new file mode 100644
+index 0000000000..aa3f65a6fe
+--- /dev/null
++++ b/tests/SeasonEndLoadCatchUp.test.ts
+@@ -0,0 +1,118 @@
++// @spec-source → 換季後被關掉：讀檔進大廳就補跑季末步驟
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { readJson } from './FirstYearSpringStreet.test';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { parseSeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++
++const config = async () => parseSeasonPayrollConfig(readJson('season-payroll.provisional'));
++
++async function setup() {
++    services().initialize();
++    const session = services().session as any;
++    session.setGeneralTemplates(readJson('generals'));
++    session.configureFamily(readJson('family-config'));
++    await session.startNewGameWithStarters(5, readJson('generals'));
++    const previous = session._save;
++    const adapter = new MemoryStorageAdapter() as any;
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(true);
++    await session.save();
++    let writes = 0;
++    const set = adapter.set.bind(adapter);
++    adapter.set = async (key: string, value: any) => { if (key === 'player.save') writes += 1; return set(key, value); };
++    return { session, writes: () => writes, restore: () => { adapter.set = set; session.setAutoSave(false); session._save = previous; } };
++}
++
++/** 發薪、收成、府庫、成交 */
++const books = (s: any): string => {
++    const snap = s.createSnapshot();
++    return JSON.stringify([snap.military?.food, snap.economy, snap.salaryLedger, (snap.marketListings ?? []).filter((l: any) => l.settledAt !== null).map((l: any) => l.id)]);
++};
++const ceremony = (s: any): string => JSON.stringify([s.gameTime, s.lastCeremonyRecord, s.lastCeremonyYear, s.honorWallSlice()]);
++
++/** 換季落盤後被關掉，市集上有玩家這邊的貨可讓 NPC 買 */
++async function cutAfterAdvance(session: any): Promise<string> {
++    await session.advanceSeason();
++    await session.planSeasonEndListings();
++    const seller = session.roster[1].id;
++    const base = session._marketListings[0];
++    session._marketListings = [...session._marketListings, ...Array.from({ length: 30 }, (_, i) => (
++        { ...base, id: `probe-${i}`, sellerId: seller, count: 1, unitPriceGold: 5, settledAt: null }))];
++    await session.save();
++    return seller;
++}
++
++export function createSeasonEndLoadCatchUpSuite(): TestSuite {
++    const suite = new TestSuite('SeasonEndLoadCatchUp 讀檔進大廳補跑季末');
++
++    suite.test('補一次就落盤；重開兩次、之後按換季都不重複發薪或重複買賣；典禮資料不動', async () => {
++        const t = await setup();
++        try {
++            const seller = await cutAfterAdvance(t.session);
++            await t.session.load();
++            assert.isTrue(t.session.seasonEndUnsettled());
++            const before = ceremony(t.session);
++            await t.session.catchUpSeasonEndOnLoad(services().api, config);
++            assert.isFalse(t.session.seasonEndUnsettled());
++            assert.equals(before, ceremony(t.session));
++            const paid = books(t.session);
++            assert.isTrue(t.session.createSnapshot().marketListings.some((l: any) => l.sellerId === seller && l.settledAt !== null), '有買到');
++            for (let i = 0; i < 2; i += 1) {
++                await t.session.load();
++                assert.isFalse(t.session.seasonEndUnsettled(), '補的結果有寫進磁碟');
++                await t.session.catchUpSeasonEndOnLoad(services().api, config);
++                assert.equals(paid, books(t.session));
++            }
++            // 大廳按換季時同一道補跑
++            if (t.session.seasonEndUnsettled()) await t.session.settleMissedSeasonEnd(services().api, await config());
++            await t.session.settleMissedSeasonEnd(services().api, await config());
++            assert.equals(paid, books(t.session));
++        } finally { t.restore(); }
++    });
++
++    suite.test('沒漏的一般讀檔：不讀設定、不寫檔、不動帳', async () => {
++        const t = await setup();
++        try {
++            await t.session.load();
++            const paid = books(t.session);
++            const writes = t.writes();
++            let asked = 0;
++            await t.session.catchUpSeasonEndOnLoad(services().api, async () => { asked += 1; return config(); });
++            assert.equals(0, asked);
++            assert.equals(writes, t.writes());
++            assert.equals(paid, books(t.session));
++        } finally { t.restore(); }
++    });
++
++    suite.test('補跑丟例外：不往外丟、存檔沒被壓住，下次仍會補', async () => {
++        const t = await setup();
++        try {
++            await t.session.advanceSeason();
++            await t.session.catchUpSeasonEndOnLoad(services().api, async () => { throw new Error('設定讀不到'); });
++            const original = t.session.settleSeasonPayroll;
++            t.session.settleSeasonPayroll = async () => { throw new Error('boom'); };
++            try { await t.session.catchUpSeasonEndOnLoad(services().api, config); } finally { t.session.settleSeasonPayroll = original; }
++            assert.isTrue(t.session.seasonEndUnsettled());
++            const writes = t.writes();
++            await t.session.save();
++            assert.equals(writes + 1, t.writes());
++            await t.session.settleMissedSeasonEnd(services().api, await config());
++            assert.isFalse(t.session.seasonEndUnsettled());
++        } finally { t.restore(); }
++    });
++
++    suite.test('大廳接線（原始碼）：讀檔後、大廳打開與典禮補看之前', () => {
++        const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        const start = lobby.slice(lobby.indexOf('    async start()'), lobby.indexOf('private async _runDeferredMounts()'));
++        const load = start.indexOf('await this._loadPlayerSave()');
++        const catchUp = start.indexOf('await this._catchUpSeasonEnd()');
++        assert.isTrue(load > 0 && catchUp > load);
++        assert.isTrue(catchUp < start.indexOf('await mount()') && catchUp < start.indexOf('this._openLobbyHall()') && catchUp < start.indexOf('void this._runDeferredMounts()'));
++        assert.isTrue(lobby.indexOf('catchUpSeasonEndOnLoad(services().api') > 0);
++    });
++
++    return suite;
++}
