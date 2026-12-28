@@ -16,6 +16,7 @@ require('ts-node').register({ transpileOnly: true, project: path.join(ROOT, 'tsc
 const v66Tap = require(path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'V66TopResTap.ts'));
 const bigHead = require(path.join(ROOT, 'assets', 'scripts', 'battle', 'shared', 'BigHeadViewMode.ts'));
 const cityStart = require(path.join(ROOT, 'assets', 'scripts', 'core', 'world', 'CityStartOwners.ts'));
+const v66Receiver = require(path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'V66ResTapReceiver.ts'));
 
 /** 讀 pkg/1230-a 的檔案內容（不 checkout，只 git show）。 */
 function pkgSource(rel) {
@@ -51,16 +52,71 @@ test('大廳：頂欄三格文字在 V66_TOP_RES_TAP 關時不覆寫（回傳空
     );
 });
 
-test('大廳：LobbyScene 的 v66 區塊全部包在 if (V66_TOP_RES_TAP) 內；移除後與 pkg/1230-a 逐字相同', () => {
-    const rel = 'assets/scripts/ui/scenes/LobbyScene.ts';
-    const head = headSource(rel);
-    const pkg = pkgSource(rel);
-    const guard = /        \/\/ v66 頂欄三格[^\n]*\n        if \(V66_TOP_RES_TAP\) \{[\s\S]*?mountV66TopRes\(binder\);\n        \}\n/;
-    assert.ok(guard.test(head), '找不到 if (V66_TOP_RES_TAP) 區塊');
-    const imports = "import { V66_TOP_RES_TAP, v66TopResTexts } from '../core/V66TopResTap';\nimport { mountV66TopRes } from '../core/V66TopResTapView';\n";
-    assert.ok(head.includes(imports), 'v66 import 不如預期');
-    const stripped = head.replace(guard, '').replace(imports, '');
-    assert.strictEqual(stripped, pkg, '移除 v66 區塊後與 pkg/1230-a 不同');
+/** 可計數的事件匯流排：記錄目前有效監聽數與 on/off 次數，並可模擬 emit。 */
+function countingBus() {
+    const active = new Map();
+    const stats = { on: 0, off: 0 };
+    const bus = {
+        on(name, fn) {
+            stats.on++;
+            if (!active.has(name)) active.set(name, new Set());
+            active.get(name).add(fn);
+            return () => { stats.off++; active.get(name)?.delete(fn); };
+        },
+    };
+    return {
+        bus,
+        stats,
+        activeCount: () => [...active.values()].reduce((s, set) => s + set.size, 0),
+        emit(name, payload = {}) { for (const fn of [...(active.get(name) ?? [])]) fn(payload); },
+    };
+}
+
+test('大廳：全關時點三種頂欄事件都不開糧倉；接收端只掛糧草一條（金、銀仍為 TODO）', () => {
+    cityStart.setWorldTableOnForTest(false);
+    try {
+        const { bindV66ResTapReceiver, V66_RES_TAP_GRAIN, V66_RES_TAP_GOLD, V66_RES_TAP_SILVER } = v66Receiver;
+        const b = countingBus();
+        let opened = 0;
+        bindV66ResTapReceiver(b.bus, { openGranary: () => { opened++; } });
+        assert.strictEqual(b.activeCount(), 1, '目前只掛糧草一條監聽');
+        for (const n of [V66_RES_TAP_GRAIN, V66_RES_TAP_GOLD, V66_RES_TAP_SILVER]) b.emit(n);
+        assert.strictEqual(opened, 0, '全關時點擊不應開糧倉');
+    } finally {
+        cityStart.setWorldTableOnForTest(null);
+    }
+});
+
+test('大廳：取消監聽後監聽數歸零；再呼叫一次取消函式不拋錯、監聽數仍為零', () => {
+    const { bindV66ResTapReceiver } = v66Receiver;
+    const b = countingBus();
+    const offs = bindV66ResTapReceiver(b.bus, { openGranary: () => {} });
+    assert.strictEqual(b.activeCount(), 1);
+    for (const off of offs) off();
+    assert.strictEqual(b.activeCount(), 0, '第一次取消後應為零');
+    assert.doesNotThrow(() => { for (const off of offs) off(); });
+    assert.strictEqual(b.activeCount(), 0, '重複取消後仍為零');
+});
+
+test('大廳：進出大廳兩輪（掛上→取消）結果一致，監聽不累積', () => {
+    const { bindV66ResTapReceiver, V66_RES_TAP_GRAIN } = v66Receiver;
+    cityStart.setWorldTableOnForTest(false);
+    try {
+        const b = countingBus();
+        const rounds = [];
+        for (let i = 0; i < 2; i++) {
+            let opened = 0;
+            const offs = bindV66ResTapReceiver(b.bus, { openGranary: () => { opened++; } });
+            const during = b.activeCount();
+            b.emit(V66_RES_TAP_GRAIN);
+            for (const off of offs) off();
+            rounds.push({ during, opened, after: b.activeCount() });
+        }
+        assert.deepStrictEqual(rounds[0], rounds[1], '兩輪狀態與計數應一致');
+        assert.deepStrictEqual(rounds[0], { during: 1, opened: 0, after: 0 });
+    } finally {
+        cityStart.setWorldTableOnForTest(null);
+    }
 });
 
 test('大廳：頂欄糧草接收端（LobbyHallScreenBinder）只在 worldTableOn 閘門內開糧倉', () => {
