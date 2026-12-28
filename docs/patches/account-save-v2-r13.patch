@@ -1,0 +1,531 @@
+diff --git a/assets/scripts/core/storage/LoginSaveGate.ts b/assets/scripts/core/storage/LoginSaveGate.ts
+new file mode 100644
+index 0000000000..7d6ee45541
+--- /dev/null
++++ b/assets/scripts/core/storage/LoginSaveGate.ts
+@@ -0,0 +1,76 @@
++/**
++ * LoginSaveGate — 啟動或換帳號時「能不能進遊戲、要做什麼」（純函式，不接呼叫端）。
++ * 依 20261228-1612 v2：沒有無帳號狀態；連不上就用上次帳號繼續玩，不顯示重試；
++ * 只有「換帳號登入且從未在這台玩過」需要等。「誰比較新」交給 SaveAutoResolve.resolveSaves。
++ */
++
++/** 詢問「這個帳號有沒有進度」的結果；只有前兩種算明確答覆 */
++export type LoginServerReply = 'has-progress' | 'no-progress' | 'offline' | 'timeout' | 'error' | 'malformed';
++
++export interface LoginLocalState {
++    /** 這次要用的帳號：none＝首次啟動還沒有帳號編號；last＝上次遊玩的；switch＝玩家換帳號登入（含找回帳號） */
++    target: 'none' | 'last' | 'switch';
++    /** 這台有目標帳號讀得出來的進度 */
++    accountPlayed: boolean;
++    /** 這台有不屬於目標帳號的進度（舊版沒帳號的存檔、自動帳號、別的帳號） */
++    otherProgress: boolean;
++}
++
++export type LoginGateAction =
++    /** 產生帳號編號與本機金鑰（離線也可） */
++    | 'create-account'
++    /** 接回帳號最新進度 */
++    | 'resume'
++    /** 這個帳號沒有可用進度，開新局 */
++    | 'start-new'
++    /** 照玩本機這個帳號的進度 */
++    | 'play-local'
++    /** 等伺服器；玩家可取消、回上次帳號 */
++    | 'wait';
++
++export interface LoginGateResult {
++    action: LoginGateAction;
++    canStartNew: boolean;
++    /** 本機這份可否排入待送匣（收件不等於升正式版） */
++    mayUpload: boolean;
++    /** 接回前要用 SaveAutoResolve 比本機與雲端哪份新 */
++    compareWithLocal: boolean;
++    /** 動手前先備份本機別的進度（讀回驗證成功才可覆蓋） */
++    backupFirst: boolean;
++    /** 把本機舊進度綁到新建帳號，不開空白新局 */
++    bindLocal: boolean;
++    canCancel: boolean;
++    /** 規則沒講、待裁的情況 */
++    undecided: 'last-account-no-save' | 'switch-to-empty-account' | null;
++}
++
++function result(action: LoginGateAction, extra: Partial<LoginGateResult> = {}): LoginGateResult {
++    return {
++        action, canStartNew: false, mayUpload: false, compareWithLocal: false,
++        backupFirst: false, bindLocal: false, canCancel: false, undecided: null, ...extra,
++    };
++}
++
++export function resolveLoginGate(reply: LoginServerReply, local: LoginLocalState): LoginGateResult {
++    if (local.target === 'none') {
++        return result('create-account', { canStartNew: !local.otherProgress, mayUpload: true, bindLocal: local.otherProgress });
++    }
++    // 不認得的回覆值一律當沒有答覆
++    const answered = reply === 'has-progress' || reply === 'no-progress';
++    if (local.accountPlayed) {
++        return reply === 'has-progress'
++            ? result('resume', { compareWithLocal: true })
++            : result('play-local', { mayUpload: true });
++    }
++    const backupFirst = local.otherProgress;
++    if (!answered) {
++        if (local.target === 'switch') return result('wait', { canCancel: true });
++        // 上次帳號卻讀不到進度：照規則不擋人，但沒確認雲端前不上傳，免得空白局擠掉雲端版本
++        return result('start-new', { canStartNew: true, backupFirst, undecided: 'last-account-no-save' });
++    }
++    if (reply === 'has-progress') return result('resume', { backupFirst });
++    return result('start-new', {
++        canStartNew: true, mayUpload: true, backupFirst,
++        undecided: local.target === 'switch' ? 'switch-to-empty-account' : null,
++    });
++}
+diff --git a/assets/scripts/core/storage/PendingSaveOutbox.ts b/assets/scripts/core/storage/PendingSaveOutbox.ts
+new file mode 100644
+index 0000000000..e946d9c924
+--- /dev/null
++++ b/assets/scripts/core/storage/PendingSaveOutbox.ts
+@@ -0,0 +1,35 @@
++/**
++ * PendingSaveOutbox — 本機待送匣（純函式，不接呼叫端；20261228-1612 v2 第 3 點）。
++ * 每個帳號只留最新一份完整快照；沒收到「收到」前一直留著，可用同一流水號重送。
++ */
++
++export type SaveUploadTrigger = 'season-change' | 'battle-end' | 'gacha' | 'background' | 'network-restored';
++
++export interface PendingSave {
++    accountId: string;
++    /** 存檔流水號（快照欄位待裁） */
++    seq: number;
++    /** 序列化後的完整快照 */
++    payload: string;
++}
++
++export type PendingSaveQueue = Readonly<Record<string, PendingSave>>;
++
++/**
++ * 五種時機走同一條規則；trigger 只供呼叫端記錄。
++ * @param receivedSeq 這個帳號伺服器已回「收到」的最大流水號
++ */
++export function queuePending(queue: PendingSaveQueue, _trigger: SaveUploadTrigger, next: PendingSave, receivedSeq: number): PendingSaveQueue {
++    const current = queue[next.accountId];
++    if (next.seq <= receivedSeq || (current && next.seq <= current.seq)) return queue;
++    return { ...queue, [next.accountId]: next };
++}
++
++/** 收到回覆：只刪流水號不大於回覆值的那份（傳送途中排入的新版要留著） */
++export function ackPending(queue: PendingSaveQueue, accountId: string, seq: number): PendingSaveQueue {
++    const current = queue[accountId];
++    if (!current || current.seq > seq) return queue;
++    const rest: Record<string, PendingSave> = { ...queue };
++    delete rest[accountId];
++    return rest;
++}
+diff --git a/assets/scripts/core/storage/SaveAutoResolve.ts b/assets/scripts/core/storage/SaveAutoResolve.ts
+new file mode 100644
+index 0000000000..af00a95d1a
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveAutoResolve.ts
+@@ -0,0 +1,97 @@
++/**
++ * SaveAutoResolve — 手機存檔與雲端存檔誰蓋誰的判斷（純函式，不接呼叫端）。
++ * 規則：同帳號手機進度≥雲端用手機；雲端較大自動接回並備份手機；不二選一。
++ * 沒有無帳號狀態（20261228-1612 v2）：呼叫端一定帶帳號編號。
++ * 進度：同一條遊戲先比流水號，再比年、季；不看手機時鐘（摘要裡沒有時間欄位）。
++ * 規則沒講清楚的情況一律回 hold（兩份都不覆蓋）。
++ */
++
++/** 本機備份上限 */
++export const SAVE_BACKUP_LIMIT = 3;
++
++export interface SaveSummary {
++    accountId: string;
++    /** 遊戲編號 */
++    gameId: string | null;
++    /** 存檔流水號；舊檔沒有為 null */
++    seq: number | null;
++    year: number;
++    season: number;
++    /** 讀得完整且有武將名冊 */
++    complete: boolean;
++    /** 裝置自動開出、玩家還沒玩過的新局（只對手機那份有意義） */
++    pristine?: boolean;
++}
++
++export type SaveSide = 'local' | 'cloud';
++
++export type SaveDecisionReason =
++    | 'other-account' | 'nothing' | 'no-cloud' | 'fresh-device' | 'other-game'
++    | 'unknown-game' | 'incomplete' | 'local-ahead' | 'cloud-ahead' | 'seq-season-conflict';
++
++export interface SaveDecision {
++    action: 'use-local' | 'adopt-cloud' | 'skip-compare' | 'hold';
++    reason: SaveDecisionReason;
++    /** 覆蓋前要先備份的那一份；備份寫不成就不可覆蓋 */
++    backup: SaveSide | null;
++    /** 接回雲端時的一行提示 */
++    notice: { year: number; season: number } | null;
++}
++
++function decision(action: SaveDecision['action'], reason: SaveDecisionReason, backup: SaveSide | null = null,
++    notice: SaveDecision['notice'] = null): SaveDecision {
++    return { action, reason, backup, notice };
++}
++
++function adopt(cloud: SaveSummary, reason: SaveDecisionReason, hasLocal: boolean): SaveDecision {
++    if (!cloud.complete) return decision('hold', 'incomplete');
++    return decision('adopt-cloud', reason, hasLocal ? 'local' : null, { year: cloud.year, season: cloud.season });
++}
++
++function upload(local: SaveSummary, reason: SaveDecisionReason, backup: SaveSide | null): SaveDecision {
++    if (!local.complete) return decision('hold', 'incomplete');
++    return decision('use-local', reason, backup);
++}
++
++/**
++ * @param cloudChangedSinceSync 上次同步後雲端是否被寫過（同步錨點比對）；不知道給 null，當作寫過
++ */
++export function resolveSaves(local: SaveSummary | null, cloud: SaveSummary | null, accountId: string,
++    cloudChangedSinceSync: boolean | null = null): SaveDecision {
++    if ([local, cloud].some((s) => s !== null && s.accountId !== accountId)) return decision('skip-compare', 'other-account');
++    if (!cloud) return local ? upload(local, 'no-cloud', null) : decision('hold', 'nothing');
++    if (!local) return adopt(cloud, 'fresh-device', false);
++    if (local.pristine) return adopt(cloud, 'fresh-device', true);
++    if (!local.gameId || !cloud.gameId) return decision('hold', 'unknown-game');
++    // 同帳號不提供重新開始：不同遊戲編號一律用帳號的雲端
++    if (local.gameId !== cloud.gameId) return adopt(cloud, 'other-game', true);
++    const bySeason = Math.sign(local.year - cloud.year) || Math.sign(local.season - cloud.season);
++    const bySeq = local.seq !== null && cloud.seq !== null ? Math.sign(local.seq - cloud.seq) : 0;
++    // 流水號與年季指向相反（例如空轉很多次存檔、另一台多玩幾年）：照哪個都可能讓玩家倒退，待裁前不覆蓋
++    if (bySeq * bySeason < 0) return decision('hold', 'seq-season-conflict');
++    if ((bySeq || bySeason) < 0) return adopt(cloud, 'cloud-ahead', true);
++    return upload(local, 'local-ahead', cloudChangedSinceSync === false ? null : 'cloud');
++}
++
++/** 兩步上傳走到哪：沒收到回覆／已進收件匣／驗證通過／驗證沒過 */
++export type UploadStage = 'not-received' | 'received' | 'verified' | 'rejected';
++
++export interface UploadOutcome {
++    /** 待送匣要不要留著重送 */
++    keepPending: boolean;
++    /** 雲端正式版是否更新 */
++    officialUpdated: boolean;
++    /** 手機一律照玩、不倒退 */
++    keepLocal: true;
++    /** 沒通過時要記下的原因 */
++    failureReason: string | null;
++}
++
++export function afterUpload(stage: UploadStage, reason = 'unknown'): UploadOutcome {
++    return {
++        keepPending: stage !== 'received' && stage !== 'verified' && stage !== 'rejected',
++        officialUpdated: stage === 'verified',
++        keepLocal: true,
++        failureReason: stage === 'rejected' ? reason : null,
++    };
++}
+diff --git a/assets/scripts/core/storage/SaveSlotPair.ts b/assets/scripts/core/storage/SaveSlotPair.ts
+new file mode 100644
+index 0000000000..870bff30c1
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveSlotPair.ts
+@@ -0,0 +1,52 @@
++/**
++ * SaveSlotPair — 本機存兩份輪流寫＋檢查碼（純函式，不接呼叫端；20261228-1612 v2 第 4 點）。
++ * 一次只寫一格，且絕不寫在唯一的好檔上；檢查碼只防寫壞，不是防改檔。
++ */
++import { saveChecksum } from '../services/PlayerSaveExport';
++
++export interface SaveSlotRecord {
++    /** 寫入代數，大的較新 */
++    gen: number;
++    checksum: string;
++    payload: string;
++}
++
++/** 兩格的原始內容（讀出什麼放什麼，可能是壞的） */
++export interface SaveSlots {
++    a: unknown;
++    b: unknown;
++}
++
++export type SaveSlotName = keyof SaveSlots;
++
++export interface SaveSlotPick {
++    /** both-bad＝有寫過但兩格都壞，不可當成新玩家 */
++    state: 'ok' | 'empty' | 'both-bad';
++    slot: SaveSlotName | null;
++    record: SaveSlotRecord | null;
++}
++
++export function makeSlot(gen: number, payload: string): SaveSlotRecord {
++    return { gen, checksum: saveChecksum(`${gen}:${payload}`), payload };
++}
++
++function readSlot(raw: unknown): SaveSlotRecord | null {
++    const r = raw as Partial<SaveSlotRecord> | null | undefined;
++    if (!r || typeof r.gen !== 'number' || typeof r.payload !== 'string') return null;
++    return saveChecksum(`${r.gen}:${r.payload}`) === r.checksum ? (r as SaveSlotRecord) : null;
++}
++
++export function pickSlot(slots: SaveSlots): SaveSlotPick {
++    const a = readSlot(slots.a);
++    const b = readSlot(slots.b);
++    if (a && (!b || a.gen >= b.gen)) return { state: 'ok', slot: 'a', record: a };
++    if (b) return { state: 'ok', slot: 'b', record: b };
++    const written = [slots.a, slots.b].some((raw) => raw !== null && raw !== undefined);
++    return { state: written ? 'both-bad' : 'empty', slot: null, record: null };
++}
++
++/** 下一次該寫哪一格、寫什麼 */
++export function planSlotWrite(slots: SaveSlots, payload: string): { slot: SaveSlotName; record: SaveSlotRecord } {
++    const best = pickSlot(slots);
++    return { slot: best.slot === 'a' ? 'b' : 'a', record: makeSlot((best.record?.gen ?? 0) + 1, payload) };
++}
+diff --git a/tests/LoginSaveGate.test.ts b/tests/LoginSaveGate.test.ts
+new file mode 100644
+index 0000000000..88b3e82e2a
+--- /dev/null
++++ b/tests/LoginSaveGate.test.ts
+@@ -0,0 +1,65 @@
++/** LoginSaveGate — 啟動／換帳號後能不能進遊戲（20261228-1612 v2） */
++import { assert, TestSuite } from './TestRunner';
++import { resolveLoginGate, type LoginLocalState, type LoginServerReply } from '../assets/scripts/core/storage/LoginSaveGate';
++
++const local = (o: Partial<LoginLocalState> = {}): LoginLocalState => ({ target: 'last', accountPlayed: false, otherProgress: false, ...o });
++const run = (r: LoginServerReply, o: Partial<LoginLocalState> = {}) => {
++    const g = resolveLoginGate(r, local(o));
++    return [g.action, g.canStartNew && 'new', g.mayUpload && 'up', g.compareWithLocal && 'cmp', g.backupFirst && 'bak', g.bindLocal && 'bind', g.undecided]
++        .filter(Boolean).join('/');
++};
++
++const REPLIES: LoginServerReply[] = ['has-progress', 'no-progress', 'offline', 'timeout', 'error', 'malformed'];
++const NONE_ACCOUNT = 'create-account/new/up';
++const LEGACY = 'create-account/up/bind';
++const PLAY = Array(4).fill('play-local/up');
++const WAIT = ['wait', 'wait', 'wait', 'wait'];
++const NOSAVE = 'start-new/new/last-account-no-save';
++const NOSAVE_BAK = 'start-new/new/bak/last-account-no-save';
++/** 欄位順序：target、accountPlayed、otherProgress；值依 REPLIES 順序 */
++const TABLE: Record<string, string[]> = {
++    'none/0/0': Array(6).fill(NONE_ACCOUNT),
++    'none/0/1': Array(6).fill(LEGACY),
++    'none/1/0': Array(6).fill(NONE_ACCOUNT),
++    'none/1/1': Array(6).fill(LEGACY),
++    'last/0/0': ['resume', 'start-new/new/up', NOSAVE, NOSAVE, NOSAVE, NOSAVE],
++    'last/0/1': ['resume/bak', 'start-new/new/up/bak', NOSAVE_BAK, NOSAVE_BAK, NOSAVE_BAK, NOSAVE_BAK],
++    'last/1/0': ['resume/cmp', 'play-local/up', ...PLAY],
++    'last/1/1': ['resume/cmp', 'play-local/up', ...PLAY],
++    'switch/0/0': ['resume', 'start-new/new/up/switch-to-empty-account', ...WAIT],
++    'switch/0/1': ['resume/bak', 'start-new/new/up/bak/switch-to-empty-account', ...WAIT],
++    'switch/1/0': ['resume/cmp', 'play-local/up', ...PLAY],
++    'switch/1/1': ['resume/cmp', 'play-local/up', ...PLAY],
++};
++
++export function createLoginSaveGateSuite(): TestSuite {
++    const suite = new TestSuite('LoginSaveGate (啟動能不能進遊戲)');
++
++    suite.test('連不上：用上次帳號繼續玩，沒有「請重試」', () => {
++        for (const r of ['offline', 'timeout', 'error', 'malformed', '???'] as LoginServerReply[]) {
++            assert.equals('play-local/up', run(r, { accountPlayed: true }));
++        }
++    });
++    suite.test('首次啟動離線也自動建帳號編號；舊版本機檔綁上去不開新局', () => {
++        assert.equals(NONE_ACCOUNT, run('offline', { target: 'none' }));
++        assert.equals(LEGACY, run('offline', { target: 'none', otherProgress: true }));
++    });
++    suite.test('只有換帳號且沒在這台玩過才要等；可取消回上次帳號', () => {
++        assert.equals('wait', run('offline', { target: 'switch' }));
++        assert.equals(true, resolveLoginGate('offline', local({ target: 'switch' })).canCancel);
++        assert.equals('play-local/up', run('offline', { target: 'switch', accountPlayed: true }));
++    });
++    suite.test('同帳號登入新裝置：先接回雲端；本機別帳號進度先備份', () => {
++        assert.equals('resume', run('has-progress', { target: 'switch' }));
++        assert.equals('resume/bak', run('has-progress', { target: 'switch', otherProgress: true }));
++    });
++    suite.test('全部組合：6 種回覆 × 12 種本機狀態', () => {
++        for (const key of Object.keys(TABLE)) {
++            const [target, played, other] = key.split('/');
++            REPLIES.forEach((r, i) => assert.equals(TABLE[key][i],
++                run(r, { target: target as LoginLocalState['target'], accountPlayed: played === '1', otherProgress: other === '1' }), `${key} ${r}`));
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/PendingSaveOutbox.test.ts b/tests/PendingSaveOutbox.test.ts
+new file mode 100644
+index 0000000000..ddcb2026e7
+--- /dev/null
++++ b/tests/PendingSaveOutbox.test.ts
+@@ -0,0 +1,39 @@
++/** PendingSaveOutbox — 本機待送匣 */
++import { assert, TestSuite } from './TestRunner';
++import { ackPending, queuePending, type PendingSaveQueue } from '../assets/scripts/core/storage/PendingSaveOutbox';
++
++const item = (seq: number, accountId = 'a', payload = `p${seq}`) => ({ accountId, seq, payload });
++const show = (q: PendingSaveQueue) => Object.keys(q).sort().map((k) => `${k}:${q[k].seq}:${q[k].payload}`).join(',');
++
++export function createPendingSaveOutboxSuite(): TestSuite {
++    const suite = new TestSuite('PendingSaveOutbox (待送匣)');
++
++    suite.test('五種時機都排入；離線只留最新一份', () => {
++        let q: PendingSaveQueue = {};
++        const triggers = ['season-change', 'battle-end', 'gacha', 'background', 'network-restored'] as const;
++        triggers.forEach((t, i) => { q = queuePending(q, t, item(i + 1), 0); });
++        assert.equals('a:5:p5', show(q));
++    });
++    suite.test('已收到的流水號不再排；舊的與同號不蓋掉現有', () => {
++        assert.equals('', show(queuePending({}, 'background', item(7), 7)));
++        const q = queuePending({}, 'gacha', item(9), 0);
++        assert.equals('a:9:p9', show(queuePending(q, 'background', item(8), 0)));
++        assert.equals('a:9:p9', show(queuePending(q, 'background', item(9, 'a', 'x'), 0)));
++    });
++    suite.test('送 5 途中排入 6：收到 5 不可刪掉 6', () => {
++        const q = queuePending(queuePending({}, 'battle-end', item(5), 0), 'gacha', item(6), 0);
++        assert.equals('a:6:p6', show(ackPending(q, 'a', 5)));
++        assert.equals('', show(ackPending(q, 'a', 6)));
++    });
++    suite.test('換帳號不擠掉另一帳號還沒送出的那份', () => {
++        const q = queuePending(queuePending({}, 'background', item(3), 0), 'background', item(1, 'b'), 0);
++        assert.equals('a:3:p3,b:1:p1', show(q));
++        assert.equals('b:1:p1', show(ackPending(q, 'a', 3)));
++    });
++    suite.test('上傳到一半斷線（沒回覆）：原樣留著可重送', () => {
++        const q = queuePending({}, 'season-change', item(4), 0);
++        assert.equals('a:4:p4', show(q));
++        assert.equals('a:4:p4', show(queuePending(q, 'network-restored', item(4), 0)));
++    });
++    return suite;
++}
+diff --git a/tests/SaveAutoResolve.test.ts b/tests/SaveAutoResolve.test.ts
+new file mode 100644
+index 0000000000..cf42988f8a
+--- /dev/null
++++ b/tests/SaveAutoResolve.test.ts
+@@ -0,0 +1,75 @@
++/** SaveAutoResolve — 手機／雲端存檔自動判斷 */
++import { assert, TestSuite } from './TestRunner';
++import { afterUpload, resolveSaves, type SaveSummary } from '../assets/scripts/core/storage/SaveAutoResolve';
++
++const base: SaveSummary = { accountId: 'a', gameId: 'g1', seq: 100, year: 2, season: 1, complete: true };
++const s = (o: Partial<SaveSummary> = {}): SaveSummary => ({ ...base, ...o });
++const run = (l: SaveSummary | null, c: SaveSummary | null, changed: boolean | null = null, acc = 'a') => {
++    const d = resolveSaves(l, c, acc, changed);
++    return `${d.action}/${d.reason}/${d.backup}`;
++};
++
++export function createSaveAutoResolveSuite(): TestSuite {
++    const suite = new TestSuite('SaveAutoResolve (存檔自動判斷)');
++
++    suite.test('離線玩三季後上線：用手機，雲端沒人動過就不必備份', () => {
++        assert.equals('use-local/local-ahead/null', run(s({ seq: 160, season: 4 }), s(), false));
++    });
++    suite.test('重灌後登入：沒有本機檔或只有沒玩過的新局（空名冊）都接回', () => {
++        const fresh = s({ gameId: 'g9', seq: 1, year: 1, complete: false, pristine: true });
++        assert.equals('adopt-cloud/fresh-device/local', run(fresh, s()));
++        assert.equals('adopt-cloud/fresh-device/null', run(null, s()));
++        assert.equals(2, resolveSaves(fresh, s(), 'a').notice?.year);
++    });
++    suite.test('兩台輪流：落後的那台接回；離線分岔時丟的那份要備份', () => {
++        assert.equals('adopt-cloud/cloud-ahead/local', run(s(), s({ seq: 150, season: 3 }), true));
++        assert.equals('use-local/local-ahead/cloud', run(s({ seq: 170, season: 3 }), s({ seq: 150, season: 3 }), true));
++        assert.equals('use-local/local-ahead/cloud', run(s(), s(), null));
++    });
++    suite.test('同帳號不同遊戲編號：用雲端、本機備份（沒有重新開始）', () => {
++        assert.equals('adopt-cloud/other-game/local', run(s({ gameId: 'g3', seq: 999, year: 9 }), s()));
++        const old = { ...s({ gameId: 'g2', seq: 2, year: 1 }), replacedGameIds: ['g1'] } as SaveSummary;
++        assert.equals('adopt-cloud/other-game/local', run(old, s()));
++        assert.equals(2, resolveSaves(old, s(), 'a').notice?.year);
++    });
++    suite.test('不同遊戲編號：雲端不完整不覆蓋；不同帳號不比對', () => {
++        assert.equals('hold/incomplete/null', run(s({ gameId: 'g3' }), s({ complete: false })));
++        assert.equals('skip-compare/other-account/null', run(s({ gameId: 'g3' }), s({ accountId: 'b' })));
++    });
++    suite.test('兩步上傳：收到才可清待送；驗證過才算正式版；沒過手機不倒退', () => {
++        const show = (r: ReturnType<typeof afterUpload>) => `${r.keepPending}/${r.officialUpdated}/${r.keepLocal}/${r.failureReason}`;
++        assert.equals('true/false/true/null', show(afterUpload('not-received')));
++        assert.equals('false/false/true/null', show(afterUpload('received')));
++        assert.equals('false/true/true/null', show(afterUpload('verified')));
++        assert.equals('false/false/true/HTTP 400', show(afterUpload('rejected', 'HTTP 400')));
++        assert.equals('true/false/true/null', show(afterUpload('???' as 'received')));
++    });
++    suite.test('差 5 秒與調時鐘不影響結果', () => {
++        const at = (o: Partial<SaveSummary>, savedAt: number) => ({ ...s(o), savedAt }) as SaveSummary;
++        for (const t of [0, 5_000, -5_000, 86_400_000_000]) {
++            assert.equals('adopt-cloud/cloud-ahead/local', run(at({}, 1_000_000 + t), at({ seq: 101 }, 1_000_000), true));
++        }
++    });
++    suite.test('不同帳號不比對（沒有無帳號狀態）', () => {
++        assert.equals('skip-compare/other-account/null', run(s(), s({ accountId: 'b', year: 9 })));
++        assert.equals('skip-compare/other-account/null', run(s({ accountId: 'b' }), null));
++        assert.equals('skip-compare/other-account/null', run(s(), s(), null, ''));
++    });
++    suite.test('空名冊／讀不完整不可覆蓋任何一份', () => {
++        const bad = { complete: false };
++        assert.equals('hold/incomplete/null', run(s({ ...bad, seq: 999 }), s()));
++        assert.equals('hold/incomplete/null', run(s(), s({ ...bad, seq: 999 })));
++        assert.equals('hold/incomplete/null', run(s(bad), null));
++        assert.equals('hold/incomplete/null', run(null, s(bad)));
++    });
++    suite.test('舊檔沒流水號比年季；缺遊戲編號不覆蓋', () => {
++        assert.equals('adopt-cloud/cloud-ahead/local', run(s({ seq: null }), s({ season: 2 })));
++        assert.equals('use-local/local-ahead/cloud', run(s({ seq: null }), s({ seq: null })));
++        assert.equals('hold/unknown-game/null', run(s({ gameId: null }), s()));
++    });
++    suite.test('流水號與年季相反：兩份都不覆蓋（待裁）', () => {
++        assert.equals('hold/seq-season-conflict/null', run(s({ seq: 500 }), s({ seq: 200, year: 5 }), false));
++        assert.equals('hold/seq-season-conflict/null', run(s({ seq: 200, year: 5 }), s({ seq: 500 }), true));
++    });
++    return suite;
++}
+diff --git a/tests/SaveSlotPair.test.ts b/tests/SaveSlotPair.test.ts
+new file mode 100644
+index 0000000000..d43d97091e
+--- /dev/null
++++ b/tests/SaveSlotPair.test.ts
+@@ -0,0 +1,44 @@
++/** SaveSlotPair — 本機雙份輪流寫＋檢查碼 */
++import { assert, TestSuite } from './TestRunner';
++import { makeSlot, pickSlot, planSlotWrite, type SaveSlots } from '../assets/scripts/core/storage/SaveSlotPair';
++
++const write = (s: SaveSlots, payload: string): SaveSlots => {
++    const w = planSlotWrite(s, payload);
++    return { ...s, [w.slot]: w.record };
++};
++const show = (s: SaveSlots) => { const p = pickSlot(s); return `${p.state}/${p.slot}/${p.record?.payload ?? null}`; };
++
++export function createSaveSlotPairSuite(): TestSuite {
++    const suite = new TestSuite('SaveSlotPair (雙份輪流)');
++
++    suite.test('輪流寫，讀最新的好檔', () => {
++        const one = write({ a: null, b: null }, 'v1');
++        const two = write(one, 'v2');
++        const three = write(two, 'v3');
++        assert.equals('ok/a/v1', show(one));
++        assert.equals('ok/b/v2', show(two));
++        assert.equals('ok/a/v3', show(three));
++        assert.equals('v2', three.b && (three.b as { payload: string }).payload);
++    });
++    suite.test('寫一半判壞，用另一份；下一次寫壞的那格', () => {
++        const good = write(write({ a: null, b: null }, '{"v":1}'), '{"v":2}');
++        const full = makeSlot(3, '{"v":3}');
++        const halves: unknown[] = [
++            { ...full, payload: full.payload.slice(0, 3) },
++            { gen: 3, payload: full.payload },
++            { gen: 3 },
++            JSON.stringify(full).slice(0, 10),
++            { ...full, gen: 99 },
++        ];
++        for (const half of halves) {
++            const broken = { ...good, a: half };
++            assert.equals('ok/b/{"v":2}', show(broken), JSON.stringify(half));
++            assert.equals('a', planSlotWrite(broken, 'next').slot);
++        }
++    });
++    suite.test('兩份都壞與全新不同：壞掉不可當新玩家', () => {
++        assert.equals('empty/null/null', show({ a: null, b: undefined }));
++        assert.equals('both-bad/null/null', show({ a: 'x', b: null }));
++    });
++    return suite;
++}
