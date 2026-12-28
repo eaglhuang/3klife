@@ -1,0 +1,86 @@
+From 8280c1cc080237fe67521b77299aeac3cce6c706 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:32:37 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lord):=20=E6=9C=AA=E6=88=90=E5=B9=B4?=
+ =?UTF-8?q?=E7=95=B6=E5=AE=B6=E7=9A=84=E8=AB=B8=E4=BE=AF=E4=BE=86=E8=A8=AA?=
+ =?UTF-8?q?=E4=B8=8D=E9=81=B8=E9=85=92=E5=8F=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../scripts/core/dialogue/LordLineService.ts  |  4 +--
+ assets/scripts/core/systems/AdultGate.ts      |  5 ++++
+ tests/MinorLordWine.test.ts                   | 25 +++++++++++++++++++
+ 3 files changed, 32 insertions(+), 2 deletions(-)
+ create mode 100644 tests/MinorLordWine.test.ts
+
+diff --git a/assets/scripts/core/dialogue/LordLineService.ts b/assets/scripts/core/dialogue/LordLineService.ts
+index 808ffdc4b7..baeb681cf2 100644
+--- a/assets/scripts/core/dialogue/LordLineService.ts
++++ b/assets/scripts/core/dialogue/LordLineService.ts
+@@ -1,4 +1,4 @@
+-import { isLineBlockedFor } from '../systems/AdultGate';
++import { isHouseholdMinor, isLineBlockedFor, mentionsBrew } from '../systems/AdultGate';
+ // @spec-source → 天下大勢諸侯來訪（PROG-2-11255）；諸侯台詞檔延遲載入（照 LobbyLineService 寫法）
+ /**
+  * LordLineService — 諸侯來訪面板的台詞（開場／選好選項的反應／選壞選項的反應）。
+@@ -87,7 +87,7 @@ export class LordLineService {
+         if (!file) return null;
+         const specific = file.lords?.[lordId]?.[kind];
+         // 諸侯開口同一道年齡閘（句庫鍵 cao_cao＝名冊 cao-cao）
+-        const allowed = (raw: unknown): string[] => usableLines(raw).filter((line) => !isLineBlockedFor(lordId.replace(/_/g, '-'), line));
++        const allowed = (raw: unknown): string[] => usableLines(raw).filter((line) => !isLineBlockedFor(lordId.replace(/_/g, '-'), line) && !(isHouseholdMinor() && mentionsBrew(line)));
+         const pool = allowed(specific?.[phase]);
+         const lines = pool.length > 0 ? pool : allowed(file.generic?.[phase]);
+         if (lines.length === 0) return null;
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 09cff0b558..9297062940 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -83,6 +83,11 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
+     householdAdultSource = source;
+ }
+ 
++/** 當家未滿 18 或年齡不明（沒掛來源時不判） */
++export function isHouseholdMinor(): boolean {
++    return householdAdultSource?.() === false;
++}
++
+ /**
+  * 這句台詞能不能讓這位角色講；年齡不明一律當未成年。
+  * source：表裡 exemptSources 列的來源（收到酒的婉拒句）不擋。
+diff --git a/tests/MinorLordWine.test.ts b/tests/MinorLordWine.test.ts
+new file mode 100644
+index 0000000000..8de56685cd
+--- /dev/null
++++ b/tests/MinorLordWine.test.ts
+@@ -0,0 +1,25 @@
++import { TestSuite, assert } from './TestRunner';
++import { LordLineService } from '../assets/scripts/core/dialogue/LordLineService';
++import { setActualAgeSource, setHouseholdAdultSource } from '../assets/scripts/core/systems/AdultGate';
++const zh = require('../assets/resources/data/dialogue/lord-lines/zh-TW.json');
++
++export function createMinorLordWineSuite(): TestSuite {
++    const suite = new TestSuite('MinorLordWine');
++    suite.test('諸侯來訪：未成年當家聽不到酒句', async () => {
++        setActualAgeSource(() => 40);
++        setHouseholdAdultSource(() => false);
++        let i = 0;
++        const svc = new LordLineService({ loader: { load: async () => zh, release: () => {} }, locale: () => 'zh-TW', random: () => (i++ % 97) / 97 });
++        await svc.ensure();
++        for (const [lord, kinds] of Object.entries<any>(zh.lords)) {
++            for (const kind of Object.keys(kinds)) {
++                for (const phase of ['opening', 'accept', 'reject'] as const) {
++                    for (let n = 0; n < 12; n++) assert.isFalse(/酒/.test(svc.pick(lord, kind, phase) ?? ''), `${lord}/${kind}/${phase}`);
++                }
++            }
++        }
++        setActualAgeSource(null);
++        setHouseholdAdultSource(null);
++    });
++    return suite;
++}
+-- 
+2.43.0
+

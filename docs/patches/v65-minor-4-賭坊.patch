@@ -1,0 +1,104 @@
+From b296091125b7f139eb85777b91dbbca9303a189d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:33:58 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E8=B3=AD=E5=9D=8A=E6=93=8B?=
+ =?UTF-8?q?=E6=9C=AA=E6=88=90=E5=B9=B4=E8=88=87=E5=B9=B4=E9=BD=A1=E4=B8=8D?=
+ =?UTF-8?q?=E6=98=8E=EF=BC=88=E6=8B=96=E5=85=A5=E3=80=81=E6=8E=92=E7=8F=AD?=
+ =?UTF-8?q?=E3=80=81=E5=8F=B0=E8=A9=9E=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ assets/scripts/ui/life/LifeGrabDrop.ts         | 12 +++++++++++-
+ assets/scripts/ui/life/cocos/LifeProtoScene.ts |  6 +++++-
+ tests/MinorGambleHouse.test.ts                 | 15 +++++++++++++++
+ 3 files changed, 31 insertions(+), 2 deletions(-)
+ create mode 100644 tests/MinorGambleHouse.test.ts
+
+diff --git a/assets/scripts/ui/life/LifeGrabDrop.ts b/assets/scripts/ui/life/LifeGrabDrop.ts
+index cd54f17c59..0470c9c481 100644
+--- a/assets/scripts/ui/life/LifeGrabDrop.ts
++++ b/assets/scripts/ui/life/LifeGrabDrop.ts
+@@ -20,7 +20,17 @@ export interface GrabDropConfig {
+ }
+ 
+ /** 未成年拖不進去的店 */
+-export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern'];
++export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern', 'mkt_gamble'];
++
++/** 賭坊裡的台詞不給未成年（含年齡不明）講 */
++export function gambleLineBarred(sceneId: string, minor: boolean): boolean {
++    return minor && sceneId === 'mkt_gamble';
++}
++
++/** 排班排進賭坊的未成年（或年齡不明）改去 fallback */
++export function scheduledSceneFor<T extends string | undefined>(sceneId: T, minor: boolean, fallback: string): T | string {
++    return minor && sceneId === 'mkt_gamble' ? fallback : sceneId;
++}
+ 
+ export interface GrabSource {
+     id: string;
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1261505e7f..d72a17799e 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -320,6 +320,7 @@ import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
+ import {
+     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
+     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
++    gambleLineBarred, scheduledSceneFor,
+ } from '../LifeGrabDrop';
+ import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
+ import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
+@@ -1679,8 +1680,9 @@ export class LifeProtoScene extends Component {
+     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
+     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
+         if (this.goneHome.has(id) && venueCommands.venueOf(id) === null && !this.duty.on.has(id)) return PILOT_HOME_SCENE;
+-        return venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
++        const scene = venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
+             ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
++        return scheduledSceneFor(scene, !isAdultId(this.realIdOfActor(id)), STREET_SCENE_ID);
+     }
+ 
+     private duty: DutyBoard = EMPTY_DUTY;
+@@ -6944,6 +6946,7 @@ export class LifeProtoScene extends Component {
+         // 載入中就離店：載完立刻放掉
+         void svc.ensure().then(() => { if (this.pairTalk?.svc !== svc) svc.releaseAll(); });
+         const people = (this.venueFigures?.shownIds() ?? []).map((id) => ({ actorId: id, realId: this.realIdOfActor(id) }));
++        if (people.some((p) => gambleLineBarred(this.practiceSceneId, !isAdultId(p.realId)))) return null;
+         const got = pickPairLines(people, svc, Math.random, this.pairLastId);
+         if (got) this.pairLastId = got.lineId;
+         return got?.lines ?? null;
+@@ -6962,6 +6965,7 @@ export class LifeProtoScene extends Component {
+             speakerOf: (generalId) => this.actors.find((a) => a.arrived && a.sceneId === this.practiceSceneId && this.realIdOfActor(a.id) === generalId
+                 && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
+             lineOf: (actorId, generalId) => {
++                if (gambleLineBarred(this.practiceSceneId, !isAdultId(generalId))) return null;
+                 const text = sceneLineText({
+                     sceneId: this.practiceSceneId,
+                     personality: personalityFrom(this.rosterPersonalityOf(actorId)),
+diff --git a/tests/MinorGambleHouse.test.ts b/tests/MinorGambleHouse.test.ts
+new file mode 100644
+index 0000000000..9b85d38fed
+--- /dev/null
++++ b/tests/MinorGambleHouse.test.ts
+@@ -0,0 +1,15 @@
++import { TestSuite, assert } from './TestRunner';
++import { ADULT_ONLY_VENUES, gambleLineBarred, scheduledSceneFor } from '../assets/scripts/ui/life/LifeGrabDrop';
++
++export function createMinorGambleHouseSuite(): TestSuite {
++    const suite = new TestSuite('MinorGambleHouse');
++    suite.test('賭坊擋未成年：拖入、排班、台詞', () => {
++        assert.isTrue(ADULT_ONLY_VENUES.includes('mkt_gamble'));
++        assert.equals('street', scheduledSceneFor('mkt_gamble', true, 'street'));
++        assert.equals('mkt_gamble', scheduledSceneFor('mkt_gamble', false, 'street'));
++        assert.isTrue(gambleLineBarred('mkt_gamble', true));
++        assert.isFalse(gambleLineBarred('mkt_gamble', false));
++        assert.isFalse(gambleLineBarred('mkt_tea', true));
++    });
++    return suite;
++}
+-- 
+2.43.0
+

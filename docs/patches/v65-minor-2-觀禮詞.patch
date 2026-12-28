@@ -1,0 +1,92 @@
+From f8780953f7a3021844b6b8e3173ee2bf4987f2fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:32:32 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ceremony):=20=E6=AD=B2=E6=9C=AB=E8=A7=80?=
+ =?UTF-8?q?=E7=A6=AE=E8=A9=9E=E9=81=8E=E5=B9=B4=E9=BD=A1=E9=96=98?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .../core/systems/YearEndCeremonyCrowd.ts      |  7 +++++++
+ .../ui/components/YearEndCeremonyPanel.ts     |  7 ++++---
+ tests/MinorCeremonyWine.test.ts               | 19 +++++++++++++++++++
+ 3 files changed, 30 insertions(+), 3 deletions(-)
+ create mode 100644 tests/MinorCeremonyWine.test.ts
+
+diff --git a/assets/scripts/core/systems/YearEndCeremonyCrowd.ts b/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
+index 347624e82e..96af8fb126 100644
+--- a/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
++++ b/assets/scripts/core/systems/YearEndCeremonyCrowd.ts
+@@ -1,3 +1,4 @@
++import { isAdultId, isLineBlockedFor, mentionsBrew } from './AdultGate';
+ // @spec-source → PROG-2-10106 年末典禮觀禮武將（Antigravity ceremony-crowd 資料驅動化；純邏輯不依賴 cc）
+ /**
+  * YearEndCeremonyCrowd — 年末典禮「觀禮武將」名單與熱鬧台詞挑選（純邏輯）
+@@ -131,6 +132,12 @@ export function resolveCrowdVoiceLine(t: (key: string, ...args: string[]) => str
+     return t(key, selfOf({ gender: member.gender === 'F' ? '女' : '男', type: member.type, age: member.age }, k => t(k)), ...extra);
+ }
+ 
++/** 年齡閘擋下時改用的現有無酒句 */
++export function safeCrowdLine(line: string, lineKey: string, generalId: string, resolve: (key: string) => string): string {
++    if (!isLineBlockedFor(generalId, line) && !(mentionsBrew(line) && !isAdultId(generalId))) return line;
++    return resolve(lineKey.startsWith('ui.ceremony.crowd_oath_congrats.') ? 'ui.ceremony.crowd_oath_congrats.3' : 'ui.ceremony.crowd.win.2');
++}
++
+ const DEFAULT_NEAR_PODIUM_RANKS: readonly number[] = [4, 5];
+ const DEFAULT_NEAR_PODIUM_MAX_DELTA = 250;
+ 
+diff --git a/assets/scripts/ui/components/YearEndCeremonyPanel.ts b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+index c85f16c941..68d6e861e8 100644
+--- a/assets/scripts/ui/components/YearEndCeremonyPanel.ts
++++ b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+@@ -25,7 +25,7 @@ import {
+ } from '../../core/systems/YearEndCeremonyPodium';
+ import { selfOf } from '../../core/mind/SpeakerVoice';
+ import { CeremonyPodiumView } from './CeremonyPodiumView';
+-import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
++import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, safeCrowdLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
+ import { CEREMONY_RIBBON_COUNT, planRelay, planRibbons, relayTriggerRank, type RelayKind, type RelayStep } from '../../core/systems/CeremonyHype';
+ import { CeremonyRibbonPool } from './CeremonyRibbonPool';
+ import type { ThemeService } from '../core/ThemeService';
+@@ -608,9 +608,10 @@ export class YearEndCeremonyPanel extends Component {
+         const label = this.crowdLineLabel;
+         if (!label) return;
+         label.horizontalAlign = HorizontalTextAlignment.LEFT;
+-        const line = resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
++        const voice = (voiceKey: string) => resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
+             ? ceremonyText(this._result?.year, 'crowdWin3', key, (k, ...a) => this._t(k, ...a), ...args)
+-            : this._t(key, ...args)), lineKey, speaker, ...extraArgs);
++            : this._t(key, ...args)), voiceKey, speaker, ...extraArgs);
++        const line = safeCrowdLine(voice(lineKey), lineKey, speaker.generalId, voice);
+         label.string = this._t('ui.ceremony.crowd.say', speaker.name, line);
+         if (this._nameTagStyle) applyGeneralNameTag(label.node, speaker.generalId, speaker.name, this._nameTagStyle);
+     }
+diff --git a/tests/MinorCeremonyWine.test.ts b/tests/MinorCeremonyWine.test.ts
+new file mode 100644
+index 0000000000..26a020176b
+--- /dev/null
++++ b/tests/MinorCeremonyWine.test.ts
+@@ -0,0 +1,19 @@
++import { TestSuite, assert } from './TestRunner';
++import { safeCrowdLine } from '../assets/scripts/core/systems/YearEndCeremonyCrowd';
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++const zh = require('../assets/resources/i18n/zh-TW.json');
++
++export function createMinorCeremonyWineSuite(): TestSuite {
++    const suite = new TestSuite('MinorCeremonyWine');
++    const t = (key: string): string => key.split('.').reduce((o: any, k) => o?.[k], zh) ?? zh[key];
++    suite.test('歲末觀禮：未成年與年齡不明換成無酒句', () => {
++        setActualAgeSource((id) => (id === 'adult' ? 30 : id === 'kid' ? 15 : undefined));
++        for (const key of ['ui.ceremony.crowd.win.3', 'ui.ceremony.crowd_oath_congrats.1', 'ui.ceremony.crowd_oath_congrats.2']) {
++            assert.isTrue(/酒/.test(t(key)), key);
++            for (const id of ['kid', 'unknown']) assert.isFalse(/酒/.test(safeCrowdLine(t(key), key, id, t)), key);
++            assert.equals(t(key), safeCrowdLine(t(key), key, 'adult', t));
++        }
++        setActualAgeSource(null);
++    });
++    return suite;
++}
+-- 
+2.43.0
+
