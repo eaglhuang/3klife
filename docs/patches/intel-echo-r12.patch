@@ -1,0 +1,286 @@
+diff --git a/assets/scripts/core/systems/IntelEcho.ts b/assets/scripts/core/systems/IntelEcho.ts
+new file mode 100644
+index 0000000000..7a9f9df79d
+--- /dev/null
++++ b/assets/scripts/core/systems/IntelEcho.ts
+@@ -0,0 +1,17 @@
++/**
++ * IntelEcho — 打聽到的情報在別的畫面呼應（純邏輯，只讀本季買過的內容，不改任何數值）。
++ * 只用玩家已經知道的事：說得準、且方向是「衝著你」或「想交好」的才標。
++ */
++import type { IntelMemo } from './IntelService';
++
++export type IntelEchoTone = 'hostile' | 'friendly';
++
++/** 鍵＝勢力 id；只看下一季（鍵「季|勢力」） */
++export function intelEchoes(memo: ReadonlyMap<string, IntelMemo>, nextSeason: number): Record<string, IntelEchoTone> {
++    const out: Record<string, IntelEchoTone> = {};
++    for (const [key, { report }] of Array.from(memo.entries())) {
++        if (key !== `${nextSeason}|${report.nationId}` || !report.reliable) continue;
++        if (report.direction === 'hostile' || report.direction === 'friendly') out[report.nationId] = report.direction;
++    }
++    return out;
++}
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 0861569a5b..60be0c6124 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -35,6 +35,8 @@ export interface DiplomacyHost extends DiplomacyDeps {
+     intel?: IntelShopPort;
+     /** 情報結果的「準備防守」 */
+     prepareDefense?: () => void;
++    /** 打聽到的動向：標在勢力頭像上 */
++    echoes?: () => Readonly<Record<string, 'hostile' | 'friendly'>>;
+ }
+ 
+ export class DiplomacyPage {
+@@ -90,12 +92,19 @@ export class DiplomacyPage {
+         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
+         const board = diplomacyBoard(width, height, {
+             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
+-            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, intel: host.intel ? uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' }) : undefined,
++            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), intel: host.intel ? uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' }) : undefined,
+         }, t, insets);
+         this._drag.setArea(board.list, board.frame.scale);
+         return board;
+     }
+ 
++    private _marks(): Record<string, string> | undefined {
++        const echoes = this._host.echoes?.();
++        if (!echoes) return undefined;
++        return Object.fromEntries(Object.entries(echoes).map(([id, tone]) => [id, uiString(tone === 'hostile'
++            ? { key: 'ui.intel.mark_hostile', zhTW: '有敵意' } : { key: 'ui.intel.mark_friendly', zhTW: '想交好' })]));
++    }
++
+     private _act(action: string): void {
+         if (this._busy || this._drag.dragged) return;
+         const [kind, value] = action.split(':');
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index e1149f290f..c08444a1a3 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -37,6 +37,13 @@ export function candidatePriceFlagged(preview: boolean = PREVIEW, search?: strin
+     return /[?&]intelPrice=v2(&|$)/.test(query);
+ }
+ 
++/** 情報呼應（內政提醒、外交標記）：預覽建置且網址帶 ?intelEcho=1 */
++export function intelEchoFlagged(preview: boolean = PREVIEW, search?: string): boolean {
++    if (!preview) return false;
++    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    return /[?&]intelEcho=1(&|$)/.test(query);
++}
++
+ export interface IntelShopPort {
+     /** 給了就用候選檔位；沒給用資料檔 */
+     purchase?: IntelPurchaseData;
+diff --git a/assets/scripts/ui/coreux/RivalBoard.ts b/assets/scripts/ui/coreux/RivalBoard.ts
+index d2b6de3441..2c57c85002 100644
+--- a/assets/scripts/ui/coreux/RivalBoard.ts
++++ b/assets/scripts/ui/coreux/RivalBoard.ts
+@@ -29,6 +29,8 @@ export interface RivalBoardState {
+     /** 頭像列第一排是第幾排 */
+     scroll: number;
+     gold: number;
++    /** 頭像格上方的小標（情報呼應）；鍵＝勢力 id */
++    marks?: Readonly<Record<string, string>>;
+ }
+ 
+ /** 頭像列在哪裡、一排多高、最多能捲到第幾排，給拖曳用（邏輯尺寸） */
+@@ -81,6 +83,7 @@ function drawList(p: boolean, out: UxItem[], r: UxRect, s: RivalBoardState): Riv
+         out.push(
+             { k: 'button', name: `BtnRival_${nation.id}`, action: `nation:${nation.id}`, style: on ? 'rowOn' : 'row', x, y, w: cellW, h: cellH },
+             { k: 'head', id: leader.id, faded: !!nation.fallen, x: x + (cellW - head) / 2, y: top, w: head, h: head },
++            ...(s.marks?.[nation.id] ? [{ k: 'text' as const, text: s.marks[nation.id], size: p ? 13 : 29, color: 'hi' as const, bold: true, align: 'center' as const, x: x + 2, y, w: cellW - 4, h: p ? 16 : 34 }] : []),
+             { k: 'text', text: leader.name, size: p ? 13 : 29, color: 'cream', bold: on, align: 'center', x: x + 2, y: top + head, w: cellW - 4, h: nameH },
+         );
+     });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9277a8d1f0..5e528eb3d4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,6 @@
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
++import { intelEchoes } from '../../core/systems/IntelEcho';
++import { intelEchoFlagged } from '../coreux/IntelPurchaseModel';
+ import { mentorReactionEnabled } from '../core/AcademyMentorReaction';
+ import type { DuplicateReservation } from '../../core/managers/GameSession';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+@@ -4272,7 +4274,7 @@ export class LobbyScene extends Component {
+                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
+                 toast(playerErrorText(error, services().i18n.tr('ui.lobby.err.domestic_mission', '內政任務失敗')));
+             },
+-            eventLine: () => deps.eventLine?.() ?? null,
++            eventLine: () => deps.eventLine?.() ?? this._intelWarningLine(),
+             journalPending: () => (deps.journalPending?.() ?? 0) > 0,
+         });
+         const attach = () => { if (host.binder) ui.attach(host.node, host.binder); };
+@@ -8365,6 +8367,15 @@ export class LobbyScene extends Component {
+         return this._rivalWire;
+     }
+ 
++    /** 打聽到下一季有人衝著你來：內政畫面的提醒行（?intelEcho=1） */
++    private _intelWarningLine(): string | null {
++        if (!intelEchoFlagged()) return null;
++        const session = services().session;
++        const names = Object.entries(intelEchoes(session.intelMemo, session.nextSeasonIndex))
++            .filter(([, tone]) => tone === 'hostile').map(([id]) => nationDef(id)?.name ?? id);
++        return names.length ? services().i18n.tr('ui.intel.echo_domestic', '探子回報：{0}下一季衝著你來', names.join('、')) : null;
++    }
++
+     private _openDomestic(): void {
+         const host = this._domesticHost;
+         if (!host) {
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 8437cbe6bc..97834554b7 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -7,7 +7,8 @@
+  */
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { INTEL_PURCHASE_CANDIDATE } from '../../../core/systems/IntelService';
+-import { candidatePriceFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
++import { intelEchoes } from '../../../core/systems/IntelEcho';
++import { candidatePriceFlagged, intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
+ import { PREVIEW } from 'cc/env';
+ import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
+ import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
+@@ -47,6 +48,7 @@ export interface DiplomacyHost extends DiplomacyDeps {
+     intel?: IntelShopPort;
+     /** 情報結果的「準備防守」：開內政畫面 */
+     prepareDefense?: () => void;
++    echoes?: () => Readonly<Record<string, 'hostile' | 'friendly'>>;
+     leader: (nationId: string) => RivalLeader;
+     openCampaign: (nationId: string) => void;
+     lookup?: UxLookup;
+@@ -111,6 +113,7 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+         lookup: ctx.lookup,
+         bringToFront: (node) => ctx.bringToFront(node),
+         onClosed: () => ctx.refresh(),
++        ...(intelEchoFlagged() ? { echoes: () => intelEchoes(s().intelMemo, s().nextSeasonIndex) } : {}),
+         ...(intelForecastFlagged() ? { intel: intelPortOf(s), prepareDefense: () => ctx.openDomestic() } : {}),
+     };
+ }
+diff --git a/i18n-requests/intel-shop-1228.json b/i18n-requests/intel-shop-1228.json
+index 421cb21490..de99f03270 100644
+--- a/i18n-requests/intel-shop-1228.json
++++ b/i18n-requests/intel-shop-1228.json
+@@ -162,6 +162,27 @@
+       "screen": "diplomacy",
+       "maxWidth": 30,
+       "note": "補差額沒結果"
++    },
++    {
++      "key": "ui.intel.mark_hostile",
++      "zhTW": "有敵意",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "外交頁勢力標記"
++    },
++    {
++      "key": "ui.intel.mark_friendly",
++      "zhTW": "想交好",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "外交頁勢力標記"
++    },
++    {
++      "key": "ui.intel.echo_domestic",
++      "zhTW": "探子回報：{0}下一季衝著你來",
++      "screen": "diplomacy",
++      "maxWidth": 30,
++      "note": "內政頁提醒行"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/i18n-requests/intel-shop-1228.translations.json b/i18n-requests/intel-shop-1228.translations.json
+index 7b4856e62f..f76941261f 100644
+--- a/i18n-requests/intel-shop-1228.translations.json
++++ b/i18n-requests/intel-shop-1228.translations.json
+@@ -25,7 +25,10 @@
+       "ui.intel.tier_upgrade": "{0} 补 {1}",
+       "ui.intel.upgraded": "探子回报更详细的消息",
+       "ui.intel.earlier": "先前听到的：",
+-      "ui.intel.nothing_new": "探子没打听到更多，这次不收钱。"
++      "ui.intel.nothing_new": "探子没打听到更多，这次不收钱。",
++      "ui.intel.mark_hostile": "有敌意",
++      "ui.intel.mark_friendly": "想交好",
++      "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来"
+     },
+     "en": {
+       "ui.rival.ux.intel": "Ask around",
+@@ -50,7 +53,10 @@
+       "ui.intel.tier_upgrade": "{0} +{1}",
+       "ui.intel.upgraded": "A fuller report arrives.",
+       "ui.intel.earlier": "Heard earlier:",
+-      "ui.intel.nothing_new": "Nothing more found. No charge."
++      "ui.intel.nothing_new": "Nothing more found. No charge.",
++      "ui.intel.mark_hostile": "Hostile",
++      "ui.intel.mark_friendly": "Friendly",
++      "ui.intel.echo_domestic": "Scouts: {0} moves on you"
+     },
+     "ja": {
+       "ui.rival.ux.intel": "聞き込み",
+@@ -75,7 +81,10 @@
+       "ui.intel.tier_upgrade": "{0} 追加{1}",
+       "ui.intel.upgraded": "より詳しい報せが届いた",
+       "ui.intel.earlier": "前に聞いた話：",
+-      "ui.intel.nothing_new": "新しい話はなし。代金は不要。"
++      "ui.intel.nothing_new": "新しい話はなし。代金は不要。",
++      "ui.intel.mark_hostile": "敵意あり",
++      "ui.intel.mark_friendly": "友好的",
++      "ui.intel.echo_domestic": "密偵：{0}が狙っている"
+     }
+   }
+ }
+\ No newline at end of file
+diff --git a/tests/IntelEcho.test.ts b/tests/IntelEcho.test.ts
+new file mode 100644
+index 0000000000..ebd231e07a
+--- /dev/null
++++ b/tests/IntelEcho.test.ts
+@@ -0,0 +1,44 @@
++/**
++ * 情報呼應：只標說得準的敵意／交好、只看下一季；預設關；標記不讓外交頁版面出錯。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { intelEchoes } from '../assets/scripts/core/systems/IntelEcho';
++import type { IntelDirection, IntelMemo } from '../assets/scripts/core/systems/IntelService';
++import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
++import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
++import { intelEchoFlagged } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
++
++const memo = (nationId: string, direction: IntelDirection, reliable = true, season = 5): [string, IntelMemo] =>
++    [`${season}|${nationId}`, { tierId: 'spy', own: [], lines: [], report: { nationId, season, tierId: 'spy', reliable, direction } }];
++
++export function createIntelEchoSuite(): TestSuite {
++    const suite = new TestSuite('IntelEcho（情報呼應）');
++
++    suite.test('只標說得準的敵意與交好；過季、說不準、只知有動靜都不標', () => {
++        const map = new Map([memo('wu', 'hostile'), memo('shu', 'friendly'), memo('a', 'moving'), memo('b', 'hostile', false), memo('c', 'hostile', true, 4), memo('d', 'quiet')]);
++        assert.equals('{"wu":"hostile","shu":"friendly"}', JSON.stringify(intelEchoes(map, 5)));
++        assert.equals(0, Object.keys(intelEchoes(map, 6)).length);
++    });
++
++    suite.test('預設關', () => {
++        assert.isFalse(intelEchoFlagged(false, '?intelEcho=1'));
++        assert.isFalse(intelEchoFlagged(true, '?intelForecast=1'));
++        assert.isTrue(intelEchoFlagged(true, '?intelEcho=1'));
++    });
++
++    suite.test('外交頁：有標記時各尺寸版面檢查', () => {
++        const nations = createRivalWorld().nations;
++        const marks = Object.fromEntries(nations.map((n) => [n.id, '有敵意']));
++        const state = { nations, leader: (id: string) => ({ id: NATION_DEFS.find((d) => d.id === id)!.leaderId, name: '孫權' }), selected: 'wu', scroll: 0, gold: 3200, season: 4, wanted: null, note: '', marks };
++        const bad: string[] = [];
++        for (const size of UX_TEST_SIZES) {
++            const board = diplomacyBoard(size.w, size.h, state, rivalText(), size.insets);
++            assert.isTrue(board.items.some((d) => d.k === 'text' && d.text === '有敵意'));
++            bad.push(...checkUxScreen(size, board.frame, board.items));
++        }
++        assert.equals('', bad.join('\n'));
++    });
++    return suite;
++}

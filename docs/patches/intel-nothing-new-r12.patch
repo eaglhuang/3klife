@@ -1,0 +1,131 @@
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index 05f19fede0..7d72cff87e 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -42,6 +42,19 @@ export interface IntelMemo {
+     readonly tierId: string;
+     readonly own: readonly string[];
+     readonly lines: readonly string[];
++    readonly report: IntelReport;
++}
++
++/** 新結果有沒有比已知多：只看內容，同一句話或同樣「沒動靜」不算 */
++export function addsIntel(known: IntelReport, next: IntelReport): boolean {
++    if (!next.reliable) return false;
++    if (!known.reliable) return true;
++    const sig = (list?: readonly string[]): string => (list ?? []).slice().sort().join();
++    const acts = (r: IntelReport): string => sig(r.actions?.map((a) => `${a.kind}>${a.targetNationId ?? ''}`));
++    if (next.actions?.length && acts(next) !== acts(known)) return true;
++    if (next.kinds?.length && sig(next.kinds) !== sig(known.kinds)) return true;
++    if (next.direction === known.direction) return false;
++    return next.direction !== 'moving' || known.direction === 'quiet';
+ }
+ 
+ export interface IntelAction {
+@@ -213,7 +226,7 @@ export const INTEL_PURCHASE_CANDIDATE: IntelPurchaseData = {
+     currency: 'silver',
+     tiers: [
+         { id: 'rumor', cost: 25, accuracy: 0, presenceAccuracy: 0.95, detail: 'presence', nameKey: 'intel.tier.rumor' },
+-        { id: 'scout', cost: 60, accuracy: 0.85, presenceAccuracy: 0.95, detail: 'direction', nameKey: 'intel.tier.scout' },
++        { id: 'scout', cost: 60, accuracy: 0.9, presenceAccuracy: 0.95, detail: 'direction', nameKey: 'intel.tier.scout' },
+         { id: 'spy', cost: 120, accuracy: 1, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
+     ],
+ };
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 9d00280efc..e1149f290f 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -2,7 +2,7 @@
+ /** IntelPurchaseModel — 打聽消息的流程（純 TS）。預設關；價格只用 intel-purchase.json（暫定值，待數值企劃確認）。 */
+ import { PREVIEW } from 'cc/env';
+ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
+-import { buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
++import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+ 
+@@ -143,8 +143,8 @@ export async function purchaseIntel(
+         nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), purchase: port.purchase,
+     });
+     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
+-    // 補差額卻什麼都沒打聽到就不收錢
+-    if (memo && !result.report.reliable) return { ok: false, reason: 'nothing_new' };
++    // 補差額卻沒有比已知多就不收錢
++    if (memo && !addsIntel(memo.report, result.report)) return { ok: false, reason: 'nothing_new' };
+     const busy = paying.get(port.bought) ?? new Set<string>();
+     paying.set(port.bought, busy);
+     if (busy.has(key)) return { ok: false, reason: 'unavailable' };
+@@ -156,7 +156,7 @@ export async function purchaseIntel(
+             port.tr('ui.intel.upgraded', '探子回報更詳細的消息'), ...own,
+             port.tr('ui.intel.earlier', '先前聽到的：'), ...memo.own.slice(1),
+         ] : own;
+-        port.bought.set(key, { tierId, own, lines });
++        port.bought.set(key, { tierId, own, lines, report: result.report });
+         return { ok: true, lines };
+     } finally {
+         busy.delete(key);
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index b665896f4e..ce3af8b2a1 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -3,7 +3,7 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
+-import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase } from '../assets/scripts/core/systems/IntelService';
++import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase, addsIntel, buyIntel } from '../assets/scripts/core/systems/IntelService';
+ import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
+ import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, candidatePriceFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+ import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+@@ -27,9 +27,14 @@ function port(silver: number) {
+     return { value, paid };
+ }
+ 
+-/** 找一家這一季低檔說得準的勢力 */
+-function reliableNation(season: number, accuracy: number, all: Readonly<Record<string, string>>): string {
+-    return Object.keys(all).find((id) => buildIntelReport([], id, season, { ...INTEL_PURCHASE_CANDIDATE.tiers[0], presenceAccuracy: accuracy }).reliable)!;
++/** 找一家每升一級都多得到東西的勢力 */
++function richNation(p: IntelShopPort, all: Readonly<Record<string, string>>): string {
++    const at = (id: string, tierId: string) => {
++        const r = buyIntel({ nationId: id, tierId, wallet: { spend: () => true }, nextSeason: p.nextSeason(), nations, nationNames: all, save: p.save(), purchase: INTEL_PURCHASE_CANDIDATE });
++        if (!r.ok) throw new Error(r.reason);
++        return r.report;
++    };
++    return Object.keys(all).find((id) => at(id, 'rumor').reliable && addsIntel(at(id, 'rumor'), at(id, 'scout')) && addsIntel(at(id, 'scout'), at(id, 'spy')))!;
+ }
+ 
+ export function createIntelShopSuite(): TestSuite {
+@@ -115,7 +120,7 @@ export function createIntelShopSuite(): TestSuite {
+         const p = port(1000);
+         p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+         p.value.nextSeason = () => 7;
+-        const id = reliableNation(7, 0.95, names);
++        const id = richNation(p.value, names);
+         const first = await purchaseIntel(p.value, nations, names, id, 'rumor');
+         assert.equals('0,35,95', intelOffers(p.value, id).map((o) => o.due).join());
+         await purchaseIntel(p.value, nations, names, id, 'scout');
+@@ -126,10 +131,23 @@ export function createIntelShopSuite(): TestSuite {
+         assert.isTrue(top.ok && first.ok && top.lines.includes('探子回報更詳細的消息') && top.lines.includes('先前聽到的：'));
+     });
+ 
++    suite.test('沒有比已知多就不收錢：同樣有動靜、同樣沒動靜；多了方向或對象才收', () => {
++        const base = { nationId: 'a', season: 1, tierId: 'x', reliable: true };
++        const moving = { ...base, direction: 'moving' as const };
++        const quiet = { ...base, direction: 'quiet' as const };
++        assert.isFalse(addsIntel(moving, moving));
++        assert.isFalse(addsIntel(quiet, { ...quiet, kinds: [], actions: [] }));
++        assert.isFalse(addsIntel({ ...base, direction: 'hostile' as const }, moving));
++        assert.isFalse(addsIntel(moving, { ...moving, reliable: false, direction: 'unknown' as const }));
++        assert.isTrue(addsIntel(moving, { ...base, direction: 'hostile' as const }));
++        assert.isTrue(addsIntel(moving, { ...moving, actions: [{ kind: 'war' as const }] }));
++        assert.isTrue(addsIntel(quiet, moving));
++    });
++
+     suite.test('連點只扣一次；餘額不足不扣、舊內容不變', async () => {
+         const p = port(30);
+         p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+-        const id = reliableNation(5, 0.95, names);
++        const id = richNation(p.value, names);
+         let release = () => {};
+         const pay = p.value.pay;
+         p.value.pay = (n) => new Promise<void>((r) => { release = r; }).then(() => pay(n));
