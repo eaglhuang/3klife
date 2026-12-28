@@ -6,9 +6,9 @@
  * - 開關為 true：先查 StreetAtlasIndex；命中就從大街圖集切出子矩形；未命中退回散圖（經 ResourceManager）。
  * - RECORD_FALLBACK 為 true 時，退回散圖的圖名存進 streetFallbackNames() 回傳的陣列（不用 console）。
  *   取得清單：打開旗標、進大街跑一輪，再由開發面板或除錯程式呼叫 streetFallbackNames()。
- * - 退回散圖一律用呼叫端原本的 loader（見 loadStreetSpriteFrame 的 fallback），確保開關關閉時等價。
+ * - 退回散圖一律經 ResourceManager（標籤 STREET_ATLAS_TAG，離開大街一併釋放）；呼叫端可傳自己的 fallback。
  */
-import { Rect, resources, Size, SpriteFrame } from 'cc';
+import { Rect, Size, SpriteFrame } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import {
     STREET_ATLAS_DIR,
@@ -45,7 +45,10 @@ export function loadStreetSpriteFrame(
     resPath: string,
     cb: (err: unknown, frame: SpriteFrame | null) => void,
     fallback: (path: string, cb: (err: unknown, frame: SpriteFrame | null) => void) => void =
-        (p, done) => resources.load(p, SpriteFrame, (err, f) => done(err, f ?? null)),
+        (p, done) => services().resource.loadSpriteFrame(p, { tags: [STREET_ATLAS_TAG] }).then(
+            (f) => done(null, f),
+            (e: unknown) => done(e, null),
+        ),
 ): void {
     if (!UI_ATLAS_STREET_ENABLED && !RECORD_FALLBACK) { fallback(resPath, cb); return; }
     const route = streetAtlasRouteOf(MANIFEST, resPath);

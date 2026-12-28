@@ -11,6 +11,8 @@
 import { outsiderIds } from './LifeCityAbsent';
 import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget, Sprite } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import { loadStreetSpriteFrame } from '../UiAtlasImage';
+import { STREET_ATLAS_TAG } from '../StreetAtlasIndex';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
 import { TASK_LABEL } from '../../../core/systems/DomesticPresenter';
@@ -239,9 +241,15 @@ export class LifeStreetEntryButton extends Component {
         const sprite = art.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         placeBox(art, 6, (btnH() - ICON) / 2, ICON, ICON);
-        void services().resource.loadSpriteFrame('life/market_map/inn', { preferTextureFallback: true })
-            .then((frame) => { if (frame && sprite.isValid) sprite.spriteFrame = frame; })
-            .catch(() => undefined);
+        // 大街底圖：先走統一取圖；退回散圖保留原本的 preferTextureFallback 與標籤
+        loadStreetSpriteFrame('life/market_map/inn', (err, frame) => {
+            if (!err && frame && sprite.isValid) sprite.spriteFrame = frame;
+        }, (p, done) => {
+            services().resource.loadSpriteFrame(p, { preferTextureFallback: true, tags: [STREET_ATLAS_TAG] }).then(
+                (f) => done(null, f),
+                (e: unknown) => done(e, null),
+            );
+        });
         return icon;
     }
 

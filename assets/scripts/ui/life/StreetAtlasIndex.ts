@@ -3,7 +3,7 @@
  *
  * 資料來源：assets/resources/ui-atlas/street/street_atlas.json（由 tools_node/gen-street-atlas.js 產生）。
  * 用法：呼叫端仍用原散圖路徑查詢；命中就從圖集切出，未命中照舊載入散圖。
- * 離開大街：releaseStreetAtlas() 以 STREET_ATLAS_TAG 釋放借用，預設不銷毀，帶 autoReleaseTexture。
+ * 離開大街：releaseStreetAtlas() 以 STREET_ATLAS_TAG 釋放借用，預設不銷毀（不帶 autoReleaseTexture）。
  */
 
 export const STREET_ATLAS_TAG = 'ui-atlas:street';
@@ -71,6 +71,6 @@ export function recordStreetFallback(list: string[], resPath: string, enabled: b
 }
 
 /** 離開大街：釋放本標籤借用的圖集貼圖。不銷毀（destroy 需明確要求，本函式不做）。 */
-export function releaseStreetAtlas(res: { releaseByTag(tag: string, opts?: { autoReleaseTexture?: boolean }): void }): void {
-    res.releaseByTag(STREET_ATLAS_TAG, { autoReleaseTexture: true });
+export function releaseStreetAtlas(res: { releaseByTag(tag: string): void }): void {
+    res.releaseByTag(STREET_ATLAS_TAG);
 }

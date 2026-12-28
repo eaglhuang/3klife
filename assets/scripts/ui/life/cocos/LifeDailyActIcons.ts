@@ -1,10 +1,11 @@
 /** 日常動作持物圖示：每人一個節點，圖換了才重建；path 為 null 就清掉。 */
-import { Color, Graphics, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { Color, Graphics, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { newUiNode } from './LifeUiKit';
+import { loadStreetSpriteFrame } from '../UiAtlasImage';
 
 export class LifeDailyActIcons {
     private items: Record<string, { node: Node; path: string }> = Object.create(null);
@@ -22,7 +23,7 @@ export class LifeDailyActIcons {
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             item = this.items[id] = { node, path };
             const res = this.res ??= services().resource.scope('LifeHoldIcon');
-            resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => {
+            loadStreetSpriteFrame(`${path}/spriteFrame`, (err, frame) => {
                 if (err || !frame) return;
                 res.hold(frame);
                 if (!node.isValid) return;

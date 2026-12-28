@@ -83,13 +83,13 @@ export function createStreetAtlasSuite(): TestSuite {
         }
     });
 
-    suite.test('離開大街：releaseByTag 帶大街標籤與 autoReleaseTexture，且不銷毀', () => {
+    suite.test('離開大街：releaseByTag 只帶大街標籤，不帶 autoReleaseTexture（預設不銷毀）', () => {
         const calls: Array<{ tag: string; opts: unknown }> = [];
         const fake = { releaseByTag: (tag: string, opts?: unknown) => { calls.push({ tag, opts }); } };
         releaseStreetAtlas(fake);
         assert.equals(calls.length, 1, '應呼叫一次 releaseByTag');
         assert.equals(calls[0].tag, STREET_ATLAS_TAG, '標籤應為大街圖集標籤');
-        assert.equals(JSON.stringify(calls[0].opts), JSON.stringify({ autoReleaseTexture: true }), '應只帶 autoReleaseTexture');
+        assert.equals(calls[0].opts === undefined, true, '不應帶 opts');
     });
 
     return suite;

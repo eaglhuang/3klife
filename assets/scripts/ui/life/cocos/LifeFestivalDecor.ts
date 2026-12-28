@@ -2,6 +2,7 @@
  * LifeFestivalDecor — 節慶街景布置（現有燈籠、旗、攤位圖；圖沒載到就不畫，不用色塊頂替）
  */
 import { Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { loadStreetSpriteFrame } from '../UiAtlasImage';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import type { FestivalArt, FestivalDecorItem } from '../LifeFestival';
 import { LANTERN_RIDDLE_ART } from './LifeRiddleArt';
@@ -58,7 +59,7 @@ export class LifeFestivalDecor {
 
     private load(path: string, done: (frame: SpriteFrame) => void): void {
         if (!path.endsWith('/texture')) {
-            resources.load(path, SpriteFrame, (err, frame) => { if (!err && frame) done(frame); });
+            loadStreetSpriteFrame(path, (err, frame) => { if (!err && frame) done(frame); });
             return;
         }
         resources.load(path, Texture2D, (err, tex) => {
