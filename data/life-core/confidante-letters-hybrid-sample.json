@@ -1,0 +1,2088 @@
+{
+  "schema": "confidante-letters-hybrid.v1",
+  "note": "紅顏書信混合結構樣本（黃月英、孫尚香）：每人主線前 3 封整封手寫（表情從第 3 封起）＋ 日常信 6 段自由拼接（每段 8 句、15～40 字、含季節/心情/信任區間/事件/語氣/銜接標籤）。表情一律用代號，往事僅用事件欄位代入，朋友口吻不寫愛慕。",
+  "structure": {
+    "mainLineTotalPerCharacter": 5,
+    "mainLineDeliveredInSample": 3,
+    "dailySegmentOrder": [
+      "opening",
+      "recent",
+      "memory",
+      "replyPrev",
+      "question",
+      "closing"
+    ],
+    "memoryEventTypes": [
+      "work",
+      "gift",
+      "battle_win",
+      "battle_lose",
+      "festival",
+      "neglected",
+      "quarrel"
+    ]
+  },
+  "emojiTokens": [
+    "{smile}",
+    "{wink}",
+    "{sweat}",
+    "{think}",
+    "{sparkle}",
+    "{tea}"
+  ],
+  "contextVars": [
+    "{lastWork}",
+    "{lastGift}",
+    "{lastBattle}",
+    "{lastFestival}",
+    "{prevReplyLine}"
+  ],
+  "characters": [
+    {
+      "characterId": "huang_yueying",
+      "nameZh": "黃月英",
+      "toneProfile": "冷靜溫潤、愛折騰機關圖紙與算帳、略帶冷幽默（朋友口吻）",
+      "mainLetters": [
+        {
+          "letterNo": 1,
+          "emojiCount": 0,
+          "bodyKey": "letter.huang_yueying.01.body",
+          "bodyZh": "聽說你前陣子剛忙完「{lastWork}」，這幾日總算能喘口氣了吧？我這頭剛把院裡那架舊水車修好，木齒輪總算不再半夜吱呀作響。對了，你忙完這陣子，接下來打算先歇兩天，還是又往大街上跑？",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.huang_yueying.01.choice.a",
+              "choiceZh": "先歇兩天補眠",
+              "reactKey": "letter.huang_yueying.01.react.a",
+              "reactZh": "看來你比我懂分寸，我前天熬夜畫圖，差點把墨汁當茶喝。"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.huang_yueying.01.choice.b",
+              "choiceZh": "已經在盤算下一件事",
+              "reactKey": "letter.huang_yueying.01.react.b",
+              "reactZh": "我就猜你閒不住，不過帳本跟身子一樣，繃太緊都會斷。"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.huang_yueying.01.choice.c",
+              "choiceZh": "反問妳水車修得怎樣",
+              "reactKey": "letter.huang_yueying.01.react.c",
+              "reactZh": "多謝掛心，水車轉得比去年快了兩成，就是院子裡多了三隻來喝水的麻雀。"
+            }
+          ]
+        },
+        {
+          "letterNo": 2,
+          "emojiCount": 0,
+          "bodyKey": "letter.huang_yueying.02.body",
+          "bodyZh": "{prevReplyLine} 最近我想做一盞擋風的提燈，試了三種竹骨弧度，風一大火苗還是愛晃。有時真覺得，東西越想做得精巧，越容易卡在最後一寸。換作是你，遇到這種差一點就成的事，會硬熬過去，還是乾脆先放一邊？",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.huang_yueying.02.choice.a",
+              "choiceZh": "先放一邊，隔天再看",
+              "reactKey": "letter.huang_yueying.02.react.a",
+              "reactZh": "照你的法子放了一晚，今早一看，原來是竹片削厚了半釐，真省事。"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.huang_yueying.02.choice.b",
+              "choiceZh": "趁手感還在，一次改完",
+              "reactKey": "letter.huang_yueying.02.react.b",
+              "reactZh": "我照你說的咬牙改到半夜，燈是成了，就是今早起來眼皮直跳。"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.huang_yueying.02.choice.c",
+              "choiceZh": "找人一起看，旁觀者清",
+              "reactKey": "letter.huang_yueying.02.react.c",
+              "reactZh": "你說得對，我拿給木匠師傅看了一眼，他兩句話就點破了。"
+            }
+          ]
+        },
+        {
+          "letterNo": 3,
+          "emojiCount": 1,
+          "bodyKey": "letter.huang_yueying.03.body",
+          "bodyZh": "{prevReplyLine} 前陣子收到你的「{lastGift}」，我擺在書案左角，天天看得到。說起來，你挑東西一向挺準的，既不浮誇又實用。難不成你出門逛街前，都會先在心裡列一張清單，還是全憑當下眼緣？{smile}",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.huang_yueying.03.choice.a",
+              "choiceZh": "真的會先想好再買",
+              "reactKey": "letter.huang_yueying.03.react.a",
+              "reactZh": "難怪，跟你打交道特別省心，不像有些客人連自己要什麼都不知道。{smile}"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.huang_yueying.03.choice.b",
+              "choiceZh": "路過順眼就拿了",
+              "reactKey": "letter.huang_yueying.03.react.b",
+              "reactZh": "隨手挑都能挑得這麼合用，你這眼緣可比我的尺還準。{wink}"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.huang_yueying.03.choice.c",
+              "choiceZh": "猜妳平常會用得上",
+              "reactKey": "letter.huang_yueying.03.react.c",
+              "reactZh": "被你猜中了，我昨天還真用上了，算你眼光厲害。{smile}"
+            }
+          ]
+        }
+      ],
+      "dailySegments": {
+        "opening": [
+          {
+            "id": "seg.hyy.open.01",
+            "textZh": "早起推開窗，春風把桌角的草圖吹翻了兩頁，順手提筆問你一聲安。",
+            "season": "spring",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.02",
+            "textZh": "窗外蟬鳴吵得連算盤珠子都快聽不清了，你那頭還算涼快嗎？",
+            "season": "summer",
+            "mood": "playful",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.03",
+            "textZh": "秋涼後屋裡特別適合點燈畫圖，忽然想起好幾天沒收到你的消息了。",
+            "season": "autumn",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.04",
+            "textZh": "今早炭盆燒得正暖，我一邊烤手一邊把上回沒說完的話寫給你。",
+            "season": "winter",
+            "mood": "warm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.05",
+            "textZh": "剛把滿桌木屑掃乾淨，趁著茶還熱，先給你寫張短箋報個平安。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.06",
+            "textZh": "今天算帳居然一文都沒對錯，心情難得大好，第一個就想到給你寫信。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.07",
+            "textZh": "外頭下起細雨，屋簷滴水滴滴答答的，倒很適合安靜寫兩行字。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.hyy.open.08",
+            "textZh": "這兩天腦袋轉得太快，決定停下來歇半個時辰，順便寫信煩你一下。{smile}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "start"
+            ]
+          }
+        ],
+        "recent": [
+          {
+            "id": "seg.hyy.rec.01",
+            "textZh": "這季我在改一架省力水車，齒輪咬合總算順了，就是雙手沾滿松香。",
+            "season": "spring",
+            "mood": "focused",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "dry_humor"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.02",
+            "textZh": "前幾天幫木匠鋪校對一把曲尺，順手畫了張摺疊小凳的圖樣留給他們。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.03",
+            "textZh": "我試著做了盞不會被風吹滅的竹骨燈，目前只燒焦了兩張宣紙。{sweat}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "playful",
+              "dry_humor",
+              "gentle"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.04",
+            "textZh": "夏天天熱，我折騰出一個靠水流帶動的小風扇，吹起來居然還真涼快。",
+            "season": "summer",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "dry_humor",
+              "playful",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.05",
+            "textZh": "這陣子幫城裡糧行理了一遍舊帳，發現用分欄記法能省下一半工夫。",
+            "season": "autumn",
+            "mood": "focused",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "gentle",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.06",
+            "textZh": "冬天手容易僵，我改了個帶銅蓋的暖手小炭籠，畫圖時放桌邊剛好。",
+            "season": "winter",
+            "mood": "warm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.07",
+            "textZh": "昨天拆開一隻舊木鳥想看看裡頭的彈簧，結果裝回去多出兩根木釘。",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "playful",
+              "dry_humor",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rec.08",
+            "textZh": "剛抄完半卷工巧雜記，順手在頁邊補了三條自己試出來的小訣竅。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "gentle",
+              "calm"
+            ]
+          }
+        ],
+        "memory": [
+          {
+            "id": "seg.hyy.mem.01",
+            "textZh": "聽說你剛忙完「{lastWork}」，手腳這麼俐落，難怪掌櫃們都愛找你幫忙。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": "work",
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.02",
+            "textZh": "你上次送的「{lastGift}」我一直擺在書案左角，每次抬頭都能看到。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "gift",
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "dry_humor"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.03",
+            "textZh": "捷報傳回城裡時我正好在磨墨，聽說「{lastBattle}」大勝，真替你高興。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "battle_win",
+            "tone": "warm",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.04",
+            "textZh": "聽聞「{lastBattle}」不太順手，勝負本是常事，先把傷與精神養好最要緊。",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "battle_lose",
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.05",
+            "textZh": "上回「{lastFestival}」街上燈火很亮，我站在廊下看了一會兒，挺難得的。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "festival",
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.06",
+            "textZh": "算算日子你可有好一陣子沒音訊了，再不寫信，我都要懷疑你搬家了。",
+            "season": "any",
+            "mood": "teasing",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": "neglected",
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "calm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.07",
+            "textZh": "前幾日咱們拌了兩句嘴，回頭想想其實是我太較真，這碗茶算我賠禮。",
+            "season": "any",
+            "mood": "sincere",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": "quarrel",
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle"
+            ]
+          },
+          {
+            "id": "seg.hyy.mem.08",
+            "textZh": "上回「{lastWork}」留下的那點小問題，我順手畫了張簡圖，改天給你參考。",
+            "season": "any",
+            "mood": "helpful",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": "work",
+            "tone": "calm",
+            "canFollowTones": [
+              "calm",
+              "dry_humor",
+              "gentle"
+            ]
+          }
+        ],
+        "replyPrev": [
+          {
+            "id": "seg.hyy.rep.01",
+            "textZh": "你上封信的回法挺務實的，我照著試了一遍，果然少走了不少彎路。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.02",
+            "textZh": "看你上回那句玩笑話，我差點把剛泡好的茶噴在圖紙上，真有你的。",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "playful",
+              "gentle"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.03",
+            "textZh": "上封信你勸我別熬夜，我這兩天真的乖乖早睡了，眼皮總算不跳了。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.04",
+            "textZh": "沒想到你也跟我想的一樣，看來咱們看事情的脾氣還真有點合拍。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              25,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "gentle",
+              "warm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.05",
+            "textZh": "你上回說得那麼雲淡風輕，害我反倒不好意思繼續替那件小事發愁了。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "dry_humor"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.06",
+            "textZh": "我把你上封信裡提的點子記在本子上了，改天動手做個小樣給你看。",
+            "season": "any",
+            "mood": "focused",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.07",
+            "textZh": "你上回那句安慰很管用，比喝三碗苦藥湯還讓人心裡踏實許多。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              25,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.hyy.rep.08",
+            "textZh": "行吧，上封信算你說贏了，下次我一定先打好草稿再跟你爭道理。{wink}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "playful"
+            ]
+          }
+        ],
+        "question": [
+          {
+            "id": "seg.hyy.q.01",
+            "textZh": "說起來，你平常理帳或辦事時，是先列清單還是想到哪做到哪？",
+            "season": "any",
+            "mood": "curious",
+            "trustRange": [
+              0,
+              40
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "dry_humor"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.01.choice.a",
+                "choiceZh": "先列清單才安心",
+                "reactKey": "seg.hyy.q.01.react.a",
+                "reactZh": "難怪你做事這麼有條理，改天借我看看你的記法。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.01.choice.b",
+                "choiceZh": "大致有數就先動手",
+                "reactKey": "seg.hyy.q.01.react.b",
+                "reactZh": "行動派也不錯，至少不會像我一樣在草圖上磨半天。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.02",
+            "textZh": "如果給你半天完全沒事的空檔，你會窩在家睡覺還是出門逛大街？",
+            "season": "any",
+            "mood": "relaxed",
+            "trustRange": [
+              0,
+              60
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "calm",
+              "playful"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.02.choice.a",
+                "choiceZh": "在家喝茶補眠",
+                "reactKey": "seg.hyy.q.02.react.a",
+                "reactZh": "跟我一樣，安安靜靜最能養回精神。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.02.choice.b",
+                "choiceZh": "去大街轉轉買點心",
+                "reactKey": "seg.hyy.q.02.react.b",
+                "reactZh": "那記得幫我看看點心鋪今天有沒有出新口味。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.03",
+            "textZh": "我打算做個能自動提醒倒茶的小木偶，你覺得會太荒唐嗎？{think}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "playful",
+              "calm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.03.choice.a",
+                "choiceZh": "一點也不，做好借我看",
+                "reactKey": "seg.hyy.q.03.react.a",
+                "reactZh": "一言為定，第一個成品就擺在你茶桌上試用。{smile}"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.03.choice.b",
+                "choiceZh": "會不會把茶倒到桌上",
+                "reactKey": "seg.hyy.q.03.react.b",
+                "reactZh": "……你這提醒很及時，我立刻多加一塊防滑木墊。{sweat}"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.04",
+            "textZh": "你覺得一件好工具，是耐用最要緊，還是看起來順眼最要緊？",
+            "season": "any",
+            "mood": "curious",
+            "trustRange": [
+              0,
+              80
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "calm",
+              "gentle"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.04.choice.a",
+                "choiceZh": "耐用最要緊",
+                "reactKey": "seg.hyy.q.04.react.a",
+                "reactZh": "果然是懂行人，華而不實的東西最耽誤工夫。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.04.choice.b",
+                "choiceZh": "耐用又順眼最好",
+                "reactKey": "seg.hyy.q.04.react.b",
+                "reactZh": "要求挺高啊，不過我喜歡這個標準。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.05",
+            "textZh": "這座城裡哪家店的茶點最合你胃口？改天我順路也去買一包。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "warm",
+              "playful"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.05.choice.a",
+                "choiceZh": "茶館的桂花酥",
+                "reactKey": "seg.hyy.q.05.react.a",
+                "reactZh": "我也愛那個，不膩口，配清茶剛好。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.05.choice.b",
+                "choiceZh": "早點攤的熱燒餅",
+                "reactKey": "seg.hyy.q.05.react.b",
+                "reactZh": "剛出爐的最香，下次我也早起去排一回。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.06",
+            "textZh": "遇到實在算不平的一筆小糊塗帳，你會查到底還是乾脆認了？",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "calm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.06.choice.a",
+                "choiceZh": "查到底，差一文都不行",
+                "reactKey": "seg.hyy.q.06.react.a",
+                "reactZh": "哈哈，跟我一模一樣，不查清楚晚上睡不著。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.06.choice.b",
+                "choiceZh": "小錢就算了，省心",
+                "reactKey": "seg.hyy.q.06.react.b",
+                "reactZh": "你這份灑脫我真該學學，省得老跟自己較勁。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.07",
+            "textZh": "你有沒有哪件舊東西明明用舊了，卻一直捨不得換新的？",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.07.choice.a",
+                "choiceZh": "有一件，用順手了",
+                "reactKey": "seg.hyy.q.07.react.a",
+                "reactZh": "順手的東西像老朋友，確實換不掉。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.07.choice.b",
+                "choiceZh": "壞了就修，修不好才換",
+                "reactKey": "seg.hyy.q.07.react.b",
+                "reactZh": "這話聽著真舒服，改天有壞掉的東西拿來我幫你修。"
+              }
+            ]
+          },
+          {
+            "id": "seg.hyy.q.08",
+            "textZh": "如果下回咱們一起去茶館坐半個時辰，你想聽我聊機關還是聊街坊趣聞？{smile}",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              40,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "gentle",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.hyy.q.08.choice.a",
+                "choiceZh": "聊機關，聽妳講很有趣",
+                "reactKey": "seg.hyy.q.08.react.a",
+                "reactZh": "那我先把圖紙收齊，保證這次講慢一點。{wink}"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.hyy.q.08.choice.b",
+                "choiceZh": "聊街坊趣聞，輕鬆點",
+                "reactKey": "seg.hyy.q.08.react.b",
+                "reactZh": "好，我這幾天留心多聽兩段茶館八卦存著。{smile}"
+              }
+            ]
+          }
+        ],
+        "closing": [
+          {
+            "id": "seg.hyy.cls.01",
+            "textZh": "信就寫到這兒，忙歸忙，記得按時吃飯，別把胃餓壞了。",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.02",
+            "textZh": "墨快乾了，等你得空再回我幾句就行，不急。",
+            "season": "any",
+            "mood": "calm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "calm",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "dry_humor"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.03",
+            "textZh": "先去把爐上的水壺提下來，下回見面再慢慢聊。{tea}",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "gentle",
+              "warm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.04",
+            "textZh": "天色不早，早點歇著吧，熬夜這件事有我一個人就夠了。{sweat}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "playful",
+              "gentle"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.05",
+            "textZh": "這封字寫得稍微急了點，能看懂就行，保重身子。{smile}",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "gentle",
+            "canFollowTones": [
+              "calm",
+              "gentle",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.06",
+            "textZh": "院裡麻雀又飛來啄米了，我先去轟牠們，回頭見。",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "dry_humor",
+              "calm"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.07",
+            "textZh": "願你這幾日事事順手，茶永遠是熱的，帳永遠是平的。{sparkle}",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              40,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "gentle",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.hyy.cls.08",
+            "textZh": "回信記得字寫大一點，省得我對著油燈瞇眼睛。{wink}",
+            "season": "any",
+            "mood": "teasing",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "dry_humor",
+            "canFollowTones": [
+              "dry_humor",
+              "playful"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "characterId": "sun_shangxiang",
+      "nameZh": "孫尚香",
+      "toneProfile": "爽朗直率、愛練弓與吃零嘴、俏皮活潑（朋友口吻）",
+      "mainLetters": [
+        {
+          "letterNo": 1,
+          "emojiCount": 0,
+          "bodyKey": "letter.sun_shangxiang.01.body",
+          "bodyZh": "聽說你剛把「{lastWork}」搞定了？不錯嘛，手腳挺俐落的！我今天在校場射完三十箭，順路買了兩包糖炒栗子，一邊剝一邊想起好久沒找你聊兩句了。你這兩天有空嗎，還是又被誰拉去當苦力了？",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.sun_shangxiang.01.choice.a",
+              "choiceZh": "剛忙完，正想喘口氣",
+              "reactKey": "letter.sun_shangxiang.01.react.a",
+              "reactZh": "那就對了！人又不是鐵打的，該歇就歇，別老繃著。"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.sun_shangxiang.01.choice.b",
+              "choiceZh": "正閒著，隨時有空",
+              "reactKey": "letter.sun_shangxiang.01.react.b",
+              "reactZh": "早說嘛！早知道剛才就把另一包栗子直接拎去你院子了。"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.sun_shangxiang.01.choice.c",
+              "choiceZh": "妳三十箭中了幾箭？",
+              "reactKey": "letter.sun_shangxiang.01.react.c",
+              "reactZh": "二十八箭正中紅心，剩兩箭是風太歪，不算我的！"
+            }
+          ]
+        },
+        {
+          "letterNo": 2,
+          "emojiCount": 0,
+          "bodyKey": "letter.sun_shangxiang.02.body",
+          "bodyZh": "{prevReplyLine} 跟你說件氣人的事，我前幾天試一把新弓，拉到一半弓弦差點彈到手背，師傅還笑我太心急。我就覺得，練武哪有不磕不碰的？換作是你，遇到老是卡住的新東西，會硬拚到底，還是乖乖聽師傅的慢慢來？",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.sun_shangxiang.02.choice.a",
+              "choiceZh": "先聽師傅的，穩紮穩打",
+              "reactKey": "letter.sun_shangxiang.02.react.a",
+              "reactZh": "行吧，連你都這麼說，我這回就先忍兩天，照規矩練基本功。"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.sun_shangxiang.02.choice.b",
+              "choiceZh": "多試幾次，總會摸出門道",
+              "reactKey": "letter.sun_shangxiang.02.react.b",
+              "reactZh": "哈哈，我就知道你懂我！多拉幾回手自然就記住了。"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.sun_shangxiang.02.choice.c",
+              "choiceZh": "先吃點甜的消消氣再練",
+              "reactKey": "letter.sun_shangxiang.02.react.c",
+              "reactZh": "這法子好！我立刻去買了塊桂花糕，吃完果然順手多了。"
+            }
+          ]
+        },
+        {
+          "letterNo": 3,
+          "emojiCount": 1,
+          "bodyKey": "letter.sun_shangxiang.03.body",
+          "bodyZh": "{prevReplyLine} 對了，你上次送的「{lastGift}」我超喜歡，回府就拿去跟侍女炫耀了一圈！老實說，你平常看著挺斯文的，挑起東西來倒是很合我胃口。你該不會偷偷打聽過我喜歡什麼吧？{wink}",
+          "choices": [
+            {
+              "id": "a",
+              "choiceKey": "letter.sun_shangxiang.03.choice.a",
+              "choiceZh": "確實有稍微留心過",
+              "reactKey": "letter.sun_shangxiang.03.react.a",
+              "reactZh": "哇，原來你這麼細心！那下次換我給你挑個厲害的回禮。{sparkle}"
+            },
+            {
+              "id": "b",
+              "choiceKey": "letter.sun_shangxiang.03.choice.b",
+              "choiceZh": "瞎蒙的，碰巧合妳心意",
+              "reactKey": "letter.sun_shangxiang.03.react.b",
+              "reactZh": "少來，哪有瞎蒙還蒙得這麼準的，我才不信！{wink}"
+            },
+            {
+              "id": "c",
+              "choiceKey": "letter.sun_shangxiang.03.choice.c",
+              "choiceZh": "看妳平常的樣子就猜得到",
+              "reactKey": "letter.sun_shangxiang.03.react.c",
+              "reactZh": "有那麼好猜嗎？算了，好懂總比藏著掖著痛快！{smile}"
+            }
+          ]
+        }
+      ],
+      "dailySegments": {
+        "opening": [
+          {
+            "id": "seg.ssx.open.01",
+            "textZh": "春風一吹就坐不住啦，剛在校場跑完兩圈，立刻寫信找你聊聊！",
+            "season": "spring",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.02",
+            "textZh": "這太陽毒得連馬都不想動，我啃著冰瓜想到你，你那邊沒中暑吧？",
+            "season": "summer",
+            "mood": "playful",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.03",
+            "textZh": "秋高氣爽最適合拉弓了！剛射完一壺箭，趁手還熱給你寫幾句。",
+            "season": "autumn",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.04",
+            "textZh": "外頭冷得直跺腳，我抱著熱栗子窩在廊下，順手給你寫張信暖暖手。",
+            "season": "winter",
+            "mood": "warm",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.05",
+            "textZh": "好久沒聽你講城裡新鮮事了，我今天偷溜出書房，先給你報個到！",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.06",
+            "textZh": "剛把師傅交代的箭數全射完，心情爽快得很，來找你聊兩句解悶！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.07",
+            "textZh": "今天府裡安靜得快長草了，再不找個朋友說話，我就要去跟石獅子聊了。",
+            "season": "any",
+            "mood": "bored",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "start"
+            ]
+          },
+          {
+            "id": "seg.ssx.open.08",
+            "textZh": "猜猜我剛買到什麼好零嘴？先不告訴你，看完這封信再說！{wink}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "start"
+            ]
+          }
+        ],
+        "recent": [
+          {
+            "id": "seg.ssx.rec.01",
+            "textZh": "這季我換了張硬兩分的新弓，前三天拉得手臂發酸，今天總算聽話了！",
+            "season": "spring",
+            "mood": "proud",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.02",
+            "textZh": "昨天跟府裡護衛比試輕功跳矮牆，我贏了半個身位，他臉都紅了。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.03",
+            "textZh": "我哥又想叫我學繡花，我繡了隻鴨子出來，侍女硬說像個大饅頭。{sweat}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.04",
+            "textZh": "盛夏校場太曬，我改成清晨五更天去練箭，順便還能搶到第一鍋熱包子！",
+            "season": "summer",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.05",
+            "textZh": "最近迷上在馬背上回身射靶，雖然差點把草帽甩飛，但真的超痛快。",
+            "season": "autumn",
+            "mood": "excited",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.06",
+            "textZh": "冬天馬蹄容易滑，我只好在院裡練雙環，把屋簷積雪都震下來一排。",
+            "season": "winter",
+            "mood": "playful",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "warm",
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.07",
+            "textZh": "前天去街口新開的點心攤試吃糖酥，一口氣買了三包，回府全分完了。",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rec.08",
+            "textZh": "剛幫馬廄裡那匹小紅馬刷完毛，牠高興得差點把我袖子啃出個洞。",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          }
+        ],
+        "memory": [
+          {
+            "id": "seg.ssx.mem.01",
+            "textZh": "聽說你剛把「{lastWork}」一口氣做完了？可以啊，動作比我射箭還快！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": "work",
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.02",
+            "textZh": "你上次送的「{lastGift}」我超喜歡，天天帶在身邊，眼光真不錯！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "gift",
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.03",
+            "textZh": "聽說「{lastBattle}」打得漂亮極了！早知道我也跟著去城樓幫你敲鼓助威！",
+            "season": "any",
+            "mood": "excited",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "battle_win",
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.04",
+            "textZh": "聽說「{lastBattle}」吃了點虧，別放在心上！練武打仗哪有不摔跤的，下回贏回來！",
+            "season": "any",
+            "mood": "encouraging",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "battle_lose",
+            "tone": "warm",
+            "canFollowTones": [
+              "lively",
+              "warm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.05",
+            "textZh": "上回「{lastFestival}」街上可真熱鬧，我戴著斗笠混在人群裡看了半天雜耍！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": "festival",
+            "tone": "playful",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.06",
+            "textZh": "喂，你都多久沒理我啦？再不回信，下次見面我要罰你請吃兩包栗子！",
+            "season": "any",
+            "mood": "teasing",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": "neglected",
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.07",
+            "textZh": "上回跟你吵那兩句其實我早就氣消了，我這脾氣來得快去得也快，別介意啊！",
+            "season": "any",
+            "mood": "sincere",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": "quarrel",
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.mem.08",
+            "textZh": "上次你忙「{lastWork}」時看起來累壞了，這陣子記得多吃兩碗飯補回來！",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": "work",
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively",
+              "playful"
+            ]
+          }
+        ],
+        "replyPrev": [
+          {
+            "id": "seg.ssx.rep.01",
+            "textZh": "你上封信那句話太對我胃口了，我就喜歡跟爽快人聊天！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.02",
+            "textZh": "上回你居然敢笑我毛躁，行，這筆帳我記在小本本上了，等著瞧！",
+            "season": "any",
+            "mood": "teasing",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.03",
+            "textZh": "照你上封信說的歇了一天再練弓，手感居然真的變順了，算你厲害！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.04",
+            "textZh": "看你上回回得那麼認真，害我都忍不住坐直了身子多讀了兩遍。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.05",
+            "textZh": "哈哈，我就知道你會選那個答案，咱們這默契可不是隨便來的！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              25,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.06",
+            "textZh": "你上封信誇得我都有點不好意思了，下次我一定表現得更帥給你看！",
+            "season": "any",
+            "mood": "proud",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.07",
+            "textZh": "上回聽完你的建議心裡痛快多了，果然有事就該找朋友直接說開。",
+            "season": "any",
+            "mood": "warm",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.rep.08",
+            "textZh": "好啦好啦，上封信算你過關，這回我再出個更有意思的考考你！{wink}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively"
+            ]
+          }
+        ],
+        "question": [
+          {
+            "id": "seg.ssx.q.01",
+            "textZh": "問你喔，如果明天突然放你一天大假，你最想拉我去城裡玩什麼？",
+            "season": "any",
+            "mood": "excited",
+            "trustRange": [
+              0,
+              60
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.01.choice.a",
+                "choiceZh": "去校場看妳射箭",
+                "reactKey": "seg.ssx.q.01.react.a",
+                "reactZh": "太棒了！那我一定挑最難的移動靶露一手給你瞧！"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.01.choice.b",
+                "choiceZh": "從街頭吃到街尾",
+                "reactKey": "seg.ssx.q.01.react.b",
+                "reactZh": "這提議一百分！我早就鎖定好三家點心攤了！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.02",
+            "textZh": "甜的桂花糕跟鹹的肉燒餅，你只能選一樣當下午茶，你選哪個？",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.02.choice.a",
+                "choiceZh": "甜的桂花糕",
+                "reactKey": "seg.ssx.q.02.react.a",
+                "reactZh": "有眼光！配熱茶吃簡直停不下來！"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.02.choice.b",
+                "choiceZh": "鹹的肉燒餅",
+                "reactKey": "seg.ssx.q.02.react.b",
+                "reactZh": "管飽又香，看來你跟我一樣是實在派！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.03",
+            "textZh": "你覺得我這匹小紅馬取名叫「追風」好，還是叫「大栗子」好？{wink}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.03.choice.a",
+                "choiceZh": "追風，聽起來很威風",
+                "reactKey": "seg.ssx.q.03.react.a",
+                "reactZh": "沒錯！騎出去氣勢直接先贏一半！{sparkle}"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.03.choice.b",
+                "choiceZh": "大栗子，聽著挺可愛",
+                "reactKey": "seg.ssx.q.03.react.b",
+                "reactZh": "哈哈，牠毛色真的像糖炒栗子，叫大栗子好像也不錯！{smile}"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.04",
+            "textZh": "遇到有人在街上吹牛說自己天下第一，你會拆穿他還是笑著路過？",
+            "season": "any",
+            "mood": "curious",
+            "trustRange": [
+              10,
+              80
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.04.choice.a",
+                "choiceZh": "笑著路過，省得麻煩",
+                "reactKey": "seg.ssx.q.04.react.a",
+                "reactZh": "你脾氣真好，要是我八成會忍不住約他比三箭。"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.04.choice.b",
+                "choiceZh": "當場出個小題目考考他",
+                "reactKey": "seg.ssx.q.04.react.b",
+                "reactZh": "哈哈，這招高明，既解氣又不會真的打起來！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.05",
+            "textZh": "你平常心情悶的時候，都靠什麼法子讓自己快點高興起來？",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              15,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.05.choice.a",
+                "choiceZh": "吃頓熱呼呼的好飯",
+                "reactKey": "seg.ssx.q.05.react.a",
+                "reactZh": "沒錯！沒什麼煩惱是一碗熱湯麵解決不了的！"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.05.choice.b",
+                "choiceZh": "出門吹風走一圈",
+                "reactKey": "seg.ssx.q.05.react.b",
+                "reactZh": "下次心情悶就喊我，我陪你去城外騎馬吹風！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.06",
+            "textZh": "如果我哪天偷偷溜出府找你切磋兩招，你敢不敢接招？",
+            "season": "any",
+            "mood": "lively",
+            "trustRange": [
+              20,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.06.choice.a",
+                "choiceZh": "隨時奉陪，別留手",
+                "reactKey": "seg.ssx.q.06.react.a",
+                "reactZh": "夠豪氣！那說好了，用木兵器點到為止！"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.06.choice.b",
+                "choiceZh": "先讓妳三招，我怕輸太快",
+                "reactKey": "seg.ssx.q.06.react.b",
+                "reactZh": "少裝弱，你身手我又不是沒見過！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.07",
+            "textZh": "你覺得學一樣新本事，天分比較重要，還是肯天天練比較重要？",
+            "season": "any",
+            "mood": "curious",
+            "trustRange": [
+              10,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.07.choice.a",
+                "choiceZh": "肯天天練最實在",
+                "reactKey": "seg.ssx.q.07.react.a",
+                "reactZh": "說得對，我箭法也是一箭一箭磨出來的！"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.07.choice.b",
+                "choiceZh": "兩個都有一點最省力",
+                "reactKey": "seg.ssx.q.07.react.b",
+                "reactZh": "哈哈，你這回答挺聰明，兩邊都不得罪！"
+              }
+            ]
+          },
+          {
+            "id": "seg.ssx.q.08",
+            "textZh": "下回我寫信時在紙角多畫幾個怪表情，你猜不猜得出我在笑還是生氣？{sparkle}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              40,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively",
+              "warm"
+            ],
+            "choices": [
+              {
+                "id": "a",
+                "choiceKey": "seg.ssx.q.08.choice.a",
+                "choiceZh": "肯定猜得出來",
+                "reactKey": "seg.ssx.q.08.react.a",
+                "reactZh": "那下回我畫個超難的考考你！{wink}"
+              },
+              {
+                "id": "b",
+                "choiceKey": "seg.ssx.q.08.choice.b",
+                "choiceZh": "猜錯了算妳請吃糖",
+                "reactKey": "seg.ssx.q.08.react.b",
+                "reactZh": "成交！不過你猜對的話我也請你吃栗子！{smile}"
+              }
+            ]
+          }
+        ],
+        "closing": [
+          {
+            "id": "seg.ssx.cls.01",
+            "textZh": "不說啦，師傅在院外喊我收箭了，記得快點回信喔！",
+            "season": "any",
+            "mood": "lively",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.02",
+            "textZh": "手上的栗子快涼了，我先開吃啦，下回大街上見！",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "lively",
+              "playful",
+              "warm"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.03",
+            "textZh": "忙完記得多伸伸懶腰，別把自己累垮了，回頭見！{smile}",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "lively",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.04",
+            "textZh": "字寫得有點飛，應該看得懂吧？看不懂見面我唸給你聽！{wink}",
+            "season": "any",
+            "mood": "playful",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.05",
+            "textZh": "這幾天風大，出門多加件外衣，別像我上次一樣吹到流鼻水。{sweat}",
+            "season": "any",
+            "mood": "caring",
+            "trustRange": [
+              30,
+              100
+            ],
+            "event": null,
+            "tone": "warm",
+            "canFollowTones": [
+              "warm",
+              "playful",
+              "lively"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.06",
+            "textZh": "先去給小紅馬加草料了，等你回信來跟我報近況喔！",
+            "season": "any",
+            "mood": "lively",
+            "trustRange": [
+              0,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "warm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.07",
+            "textZh": "祝你這幾天吃得香、睡得好、事事順心痛快！{sparkle}",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              40,
+              100
+            ],
+            "event": null,
+            "tone": "lively",
+            "canFollowTones": [
+              "lively",
+              "warm",
+              "playful"
+            ]
+          },
+          {
+            "id": "seg.ssx.cls.08",
+            "textZh": "好了，再寫紙就要滿出來了，下回見面再聊個夠！{wink}",
+            "season": "any",
+            "mood": "happy",
+            "trustRange": [
+              35,
+              100
+            ],
+            "event": null,
+            "tone": "playful",
+            "canFollowTones": [
+              "playful",
+              "lively",
+              "warm"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
