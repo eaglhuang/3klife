@@ -75,3 +75,28 @@ export function firstYearOpeningLetterBody(body: string, ending: string): string
     const paragraphs = splitLetterParagraphs(body);
     return [...paragraphs.slice(0, -1), ending].join('\n\n');
 }
+
+/**
+ * 讀信頁「回一句」選項（占位，文字待模擬市民定稿）。
+ * 本輪只定義常數與純函式，不寫存檔、不接流程。
+ */
+export interface LetterReplyOption { id: string; label: string }
+
+/** 占位：兩個選項的按鈕文字 */
+export const LETTER_REPLY_OPTIONS: readonly LetterReplyOption[] = [
+    { id: 'reply_a', label: '占位：回覆一' },
+    { id: 'reply_b', label: '占位：回覆二' },
+];
+
+/** 占位：每個選項選後顯示的一行回應（定稿前請勿當正式文案） */
+export const LETTER_REPLY_RESPONSE: Readonly<Record<string, string>> = Object.freeze({
+    reply_a: '占位：回覆一的一行回應。',
+    reply_b: '占位：回覆二的一行回應。',
+});
+
+/** 選項 id 對應的回應行；未知 id、undefined 一律回 null。 */
+export function letterReplyResponseOf(choiceId: string | undefined): string | null {
+    if (choiceId === undefined) return null;
+    if (!Object.prototype.hasOwnProperty.call(LETTER_REPLY_RESPONSE, choiceId)) return null;
+    return LETTER_REPLY_RESPONSE[choiceId];
+}
