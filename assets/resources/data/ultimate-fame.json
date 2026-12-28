@@ -1,0 +1,5 @@
+{
+  "provisional": true,
+  "note": "?fameUltimate=1 時，武將名聲先除以這個數再和勝場取高者；1＝不打折。數字愈大，高階奧義愈慢開。",
+  "generalFameDivisor": 1
+}

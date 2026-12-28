@@ -3,7 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { fameUltimateFlagged } from '../assets/scripts/core/systems/FameUltimateFlag';
-import { ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
+import { ultimateFameFromGeneralFame, ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
 import { checkNextStage, ULTIMATE_STAGE_RULES } from '../assets/scripts/core/systems/BloodlineTransmissionUltimate';
 
 export function createFameUltimateSuite(): TestSuite {
@@ -35,6 +35,13 @@ export function createFameUltimateSuite(): TestSuite {
         const before = checkNextStage({ stageCap: 5, stageCurrent: 1 }, ultimateProgressOfGeneral(general(120, 30), false));
         const after = checkNextStage({ stageCap: 5, stageCurrent: 1 }, ultimateProgressOfGeneral(general(120, 30), true));
         assert.equals(JSON.stringify(before), JSON.stringify(after));
+    });
+
+    suite.test('除數：預設 1，可調大，不合法當 1', () => {
+        assert.equals(900, ultimateFameFromGeneralFame(900));
+        assert.equals(300, ultimateFameFromGeneralFame(900, 3));
+        assert.equals(900, ultimateFameFromGeneralFame(900, 0));
+        assert.equals(900, ultimateFameFromGeneralFame(900, Number.NaN));
     });
 
     suite.test('門檻數字沒動', () => {
