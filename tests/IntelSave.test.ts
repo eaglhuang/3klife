@@ -40,6 +40,7 @@ export function createIntelSaveSuite(): TestSuite {
         assert.equals(true, again.falseIntel.get('wu')?.believed);
         await again.advanceSeason();
         assert.equals(0, again.intelMemo.size + again.falseIntel.size);
+        await again.advanceSeason(); // 假消息的結果再留一季給出征用
         const later = again.createSnapshot(new Date(0));
         assert.isTrue(later.intelBought === undefined && later.falseIntel === undefined);
     });

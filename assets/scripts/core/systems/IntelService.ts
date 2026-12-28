@@ -207,6 +207,9 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
     return { ok: true, cost: tier.cost, report: buildIntelReport(events, input.nationId, input.nextSeason, tier) };
 }
 
+/** 假消息的可調數值（intel-purchase.json 的 rumor；暫定） */
+export const RUMOR_TUNING: Readonly<{ cost: number; believeChance: number; believedEnemyFactor: number; exposedEnemyFactor: number }> = intelJson.rumor;
+
 /** 給 UI 用的檔位清單（已依價格排序） */
 export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
     return purchase.tiers;

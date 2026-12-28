@@ -419,12 +419,14 @@ export function autoResolveBattle(
     id: string,
     generals: readonly BattleGeneral[],
     random: () => number,
+    /** 敵方戰力倍率（假消息讓對方鬆懈或戒備）；不給＝1 */
+    enemyFactor = 1,
 ): AutoBattleResult {
     const nation = findNation(world, id);
     const name = nationDef(id)?.name ?? id;
     const power = generals.reduce((sum, g) => sum + generalPower(g), 0);
     const playerStrength = Math.round(power * TROOPS_PER_POWER * (0.8 + random() * 0.4));
-    const enemyStrength = Math.round(nation.troops * (0.8 + random() * 0.4));
+    const enemyStrength = Math.round(nation.troops * enemyFactor * (0.8 + random() * 0.4));
     const win = generals.length > 0 && playerStrength > enemyStrength;
     const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
     const territoryGained = win && nation.territories > 0;

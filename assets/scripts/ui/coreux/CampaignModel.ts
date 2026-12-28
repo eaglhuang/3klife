@@ -27,6 +27,10 @@ export interface CampaignDeps {
     recordBattle: (squad: readonly BattleGeneral[], nationId: string, battle: AutoBattleResult) => void;
     /** 宣戰後的守城季與季事件；在存檔之前呼叫 */
     recordWar: (nationId: string, message: string) => void;
+    /** 出征時敵方戰力倍率；沒給＝1 */
+    enemyFactor?: (nationId: string) => number;
+    /** 出征前想提醒的事（打聽到的情報、假消息下場）；沒給＝不多寫 */
+    briefing?: (nationId: string) => readonly string[];
 }
 
 export type CampaignPick = 'sortie' | 'war';
@@ -67,7 +71,7 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
     const squad = d.squad();
     if (!before || sortieBlock(before, squad.length, d.sortiesLeft())) return null;
     const fighters = squad.map(({ name, str, int, lea }) => ({ name, str, int, lea }));
-    const first = autoResolveBattle(world, nationId, fighters, d.random);
+    const first = autoResolveBattle(world, nationId, fighters, d.random, d.enemyFactor?.(nationId) ?? 1);
     // 開戰才算一次：走到這裡就是出征；取消、被擋、宣戰都不會進來
     const season = d.season?.();
     const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, nationId, season) };

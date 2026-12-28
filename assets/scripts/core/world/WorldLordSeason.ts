@@ -163,10 +163,19 @@ function withLords(world: RivalWorld, state: WorldState): RivalWorld {
     return { ...world, nations };
 }
 
-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
+export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = '',
+    /** 這一季不會向玩家宣戰的諸侯（上了假消息當）；真的壓下一道宣戰才記進 held */
+    holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): WorldLordSeasonResult {
     const before = stateOf(world.nations, saved, seat, season);
     const seed = worldSeed(saveKey, season);
-    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
+    const sheets = planLordSeason(before, (now, id) => {
+        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES);
+        if (!holdBack?.lords.has(id)) return sheet;
+        const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
+        if (orders.length === sheet.orders.length) return sheet;
+        holdBack.held.add(id);
+        return { ...sheet, orders };
+    }, MAP, RULES, seed);
     const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
     return {
         world: withLords(world, state),

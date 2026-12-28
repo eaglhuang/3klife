@@ -1,0 +1,55 @@
+{
+  "task": "intel-loop-r13",
+  "note": "情報循環（預設關）",
+  "requests": [
+    {
+      "key": "ui.rumor.exposed",
+      "zhTW": "{0}識破了你的假消息，如今嚴陣以待。",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.rumor.foiled",
+      "zhTW": "{0}信了假消息，原本衝著你的{1}撲空。",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.rumor.fooled",
+      "zhTW": "{0}信了假消息，防備鬆了。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.rumor.attack",
+      "zhTW": "來犯",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.campaign.intel",
+      "zhTW": "探子：{0}",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.campaign.rumor_believed",
+      "zhTW": "他們信了假消息，防備鬆了。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "假消息下場與出征提醒"
+    },
+    {
+      "key": "ui.campaign.rumor_exposed",
+      "zhTW": "他們識破假消息，嚴陣以待。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "假消息下場與出征提醒"
+    }
+  ]
+}

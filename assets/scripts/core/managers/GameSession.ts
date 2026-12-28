@@ -22,6 +22,8 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import type { RumorOutcome } from '../systems/RumorOutcome';
+import { RUMOR_TUNING } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
 import {
     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
@@ -6412,6 +6414,28 @@ export class GameSession implements AcademyRecordPort {
     /** 本季打聽過的情報（鍵「季|勢力」），存檔 intelBought；同季同勢力再看不扣款 */
     public readonly intelMemo = new Map<string, IntelMemo>();
 
+    /** 本季已見分曉的假消息（鍵勢力 id）：影響本季第一場出征；和 falseIntel 存在同一欄，用季序號區分 */
+    private readonly _rumorAftermath = new Map<string, PlantedIntel>();
+    private _rumorOutcomes: RumorOutcome[] = [];
+
+    /** 取走換季時見分曉的假消息（大廳顯示一次） */
+    public consumeRumorOutcomes(): RumorOutcome[] {
+        const list = this._rumorOutcomes;
+        this._rumorOutcomes = [];
+        return list;
+    }
+
+    /** 本季對這一家放過假消息的結果；沒有回 undefined */
+    public rumorAftermathOf(nationId: string): boolean | undefined {
+        return this._rumorAftermath.get(nationId)?.believed;
+    }
+
+    /** 出征時敵方戰力倍率（暫定值在 intel-purchase.json） */
+    public rumorEnemyFactor(nationId: string): number {
+        const believed = this.rumorAftermathOf(nationId);
+        return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
+    }
+
     /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
     public readonly falseIntel = new Map<string, PlantedIntel>();
 
@@ -6618,7 +6642,12 @@ export class GameSession implements AcademyRecordPort {
         const worldInputs: WorldEventInput[] = [];
         const season = this._clock.state.totalSeasonsElapsed;
         // 大地圖開著：舊來攻（RivalNations 擲骰）不出戰，只走新路（playerWarOpen 守次數）；關著維持舊行為
-        const rivalEvents = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
+        // 上了假消息當的勢力，這一季的來犯撲空
+        const fooled = (id: string): boolean => this.falseIntel.get(id)?.believed === true && this.falseIntel.get(id)?.season === season;
+        const due = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
+        const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
+        const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
+        this._rumorAftermath.clear();
         for (const event of rivalEvents) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
             this.beginHomeWar(event.nationId);
@@ -6633,7 +6662,10 @@ export class GameSession implements AcademyRecordPort {
         }
         this._pushWorldEvents(worldInputs);
         world = this._applyCityFalls(world);
-        if (worldTableOn()) world = this._tickWorldLords(world);
+        if (worldTableOn()) {
+            const lords = new Set(Array.from(this.falseIntel.keys()).filter(fooled));
+            world = this._tickWorldLords(world, { lords, held: foiledAttacks });
+        }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
         this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
         if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
@@ -6642,7 +6674,7 @@ export class GameSession implements AcademyRecordPort {
         this._releaseStaleHomeWars();
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
-        this._runWorldStage();
+        this._runWorldStage(foiledAttacks);
         // 大地圖聽這個事件取走事件總線重畫城旁標記：要等本季天下大勢入列後才發，否則標記晚一季
         if (rivalEvents.length > 0) {
             const payload: RivalSeasonEventsPayload = {
@@ -6764,9 +6796,9 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
-    private _tickWorldLords(world: RivalWorld): RivalWorld {
+    private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
         const warsBefore = this._worldSave.worldWars ?? [];
-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
+        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
         // 日誌一行：本季新來攻玩家城的諸侯
@@ -6916,6 +6948,7 @@ export class GameSession implements AcademyRecordPort {
     public recordRivalCampaign(squad: readonly unknown[], nationId: string, battle: AutoBattleResult): OfflineBattleSnapshot {
         const clock = this._clock.state;
         this.endHomeWar(nationId);
+        this._rumorAftermath.delete(nationId); // 假消息只影響一場
         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
         const targetTerritories = this.rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
         const cityId = this._captureCity(nationId, battle);
@@ -12727,7 +12760,7 @@ export class GameSession implements AcademyRecordPort {
             rivals: this._rivals,
             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
             ...(this.intelMemo.size > 0 ? { intelBought: Array.from(this.intelMemo.values()) } : {}),
-            ...(this.falseIntel.size > 0 ? { falseIntel: Array.from(this.falseIntel.values()) } : {}),
+            ...(this.falseIntel.size + this._rumorAftermath.size > 0 ? { falseIntel: [...Array.from(this.falseIntel.values()), ...Array.from(this._rumorAftermath.values())] } : {}),
             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
             ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
@@ -13368,13 +13401,26 @@ export class GameSession implements AcademyRecordPort {
         this.falseIntel.clear();
         for (const memo of normalizeIntelBought(snapshot.intelBought, next)) this.intelMemo.set(intelKey(next, memo.report.nationId), memo);
         for (const planted of normalizeFalseIntel(snapshot.falseIntel, next)) this.falseIntel.set(planted.nationId, planted);
+        this._rumorAftermath.clear();
+        this._rumorOutcomes = [];
+        for (const done of normalizeFalseIntel(snapshot.falseIntel, next - 1)) this._rumorAftermath.set(done.nationId, done);
     }
 
     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
-    private _runWorldStage(): void {
+    private _runWorldStage(foiledAttacks: ReadonlySet<string> = new Set()): void {
         const season = this._clock.state.totalSeasonsElapsed;
+        const foiled = new Map<string, string[]>();
         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
-        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce(applyFalseIntel, events) } : {}) });
+        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce((list, planted) => {
+                const kept = applyFalseIntel(list, planted);
+                if (planted.believed) foiled.set(planted.nationId, list.filter((e) => !kept.includes(e)).map((e) => e.kind));
+                return kept;
+            }, events) } : {}) });
+        for (const planted of Array.from(this.falseIntel.values())) {
+            if (planted.season !== season) continue;
+            this._rumorAftermath.set(planted.nationId, planted);
+            this._rumorOutcomes.push({ nationId: planted.nationId, believed: planted.believed, foiled: [...(foiledAttacks.has(planted.nationId) ? ['attack'] : []), ...(foiled.get(planted.nationId) ?? [])] });
+        }
         this.falseIntel.clear();
         this.intelMemo.clear();
         // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）

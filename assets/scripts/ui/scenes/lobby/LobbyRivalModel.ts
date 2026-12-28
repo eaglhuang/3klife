@@ -117,6 +117,18 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
     };
 }
 
+/** 出征前提醒：本季打聽到的那一句、假消息的下場 */
+export function campaignBriefing(session: Pick<GameSession, 'intelMemo' | 'nextSeasonIndex' | 'rumorAftermathOf'>, nationId: string,
+    tr: (key: string, zhTW: string, ...args: string[]) => string = (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)): string[] {
+    const heard = session.intelMemo.get(`${session.nextSeasonIndex}|${nationId}`)?.own.slice(1) ?? [];
+    const believed = session.rumorAftermathOf(nationId);
+    // 畫面只有一行：假消息的下場（影響這次出征）排前面
+    return [
+        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed', '他們信了假消息，防備鬆了。') : tr('ui.campaign.rumor_exposed', '他們識破假消息，嚴陣以待。')]),
+        ...(heard.length ? [tr('ui.campaign.intel', '探子：{0}', heard.join('、'))] : []),
+    ];
+}
+
 function intelPortOf(s: () => GameSession): IntelShopPort {
     return {
         tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
@@ -141,6 +153,8 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
         cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
         setWorld: (world) => s().setRivals(world),
         squad: () => s().rivalBattleSquadWithIds(),
+        ...(falseIntelFlagged() ? { enemyFactor: (nationId: string) => s().rumorEnemyFactor(nationId) } : {}),
+        ...(intelForecastFlagged() ? { briefing: (nationId: string) => campaignBriefing(s(), nationId) } : {}),
         gold: () => ctx.gold(),
         grantGold: (amount) => { ctx.grantGold(amount); },
         random: () => ctx.random(),

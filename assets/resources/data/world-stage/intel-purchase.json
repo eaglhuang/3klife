@@ -2,6 +2,10 @@
   "version": 2,
   "$note": "情報購買檔位（PROG-2-11359；25／60／120 為 2026-12-28 裁定）。cost＝銀兩；presenceAccuracy＝「下一季有沒有動靜」說得準的比例；accuracy＝方向說得準的比例；detail＝presence 只答有無動靜、direction 給方向、targets 給對象與件數。同季同國結果固定，重買不會洗出新結果。",
   "currency": "silver",
+  "rumor": {
+    "$note": "假消息（暫定值，之後整體重算）。cost＝銀兩；believeChance＝對方信的機率；believed／exposedEnemyFactor＝下一場出征敵方戰力倍率（信了鬆懈、識破戒備）。",
+    "cost": 200, "believeChance": 0.5, "believedEnemyFactor": 0.8, "exposedEnemyFactor": 1.15
+  },
   "tiers": [
     { "id": "rumor", "cost": 25, "accuracy": 0, "presenceAccuracy": 0.95, "detail": "presence", "nameKey": "intel.tier.rumor" },
     { "id": "scout", "cost": 60, "accuracy": 0.9, "presenceAccuracy": 0.95, "detail": "direction", "nameKey": "intel.tier.scout" },

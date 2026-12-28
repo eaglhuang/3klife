@@ -1,3 +1,4 @@
+import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
 import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
 import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
 import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
@@ -2216,7 +2217,8 @@ export class LobbyScene extends Component {
                 // 雙卡結算（SPI-12，PROG-2-2084）：大廳換季時陣亡名將的英靈卡與虎符細項接在虎符提示後
                 // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
                 const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
-                for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
+                const rumors = session.consumeRumorOutcomes().map((o) => rumorOutcomeLine(o, nationDef(o.nationId)?.name ?? o.nationId, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args), services().i18n.locale));
+                for (const message of [...rumors, ...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
                     services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
                 }
             }),

@@ -2,7 +2,7 @@
 /** IntelPurchaseModel — 打聽消息的流程（純 TS）。入口預設關；價格只用 intel-purchase.json。 */
 import { PREVIEW } from 'cc/env';
 import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
-import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+import { addsIntel, buyIntel, intelText, listIntelTiers, RUMOR_TUNING, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
 import type { NationState } from '../../core/systems/RivalNations';
 import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
 
@@ -13,8 +13,8 @@ export function intelForecastFlagged(preview: boolean = PREVIEW, search?: string
     return /[?&]intelForecast=1(&|$)/.test(query);
 }
 
-/** 假消息：花費與成功率都是暫定值，待數值企劃裁定；改這裡即可 */
-export const FALSE_INTEL_TUNING = { cost: 200, believeChance: 0.5 };
+/** 假消息：花費與成功率在 intel-purchase.json（暫定） */
+export const FALSE_INTEL_TUNING = RUMOR_TUNING;
 
 /** 要先有打聽情報的預覽旗標，再加 ?falseIntel=1 */
 export function falseIntelFlagged(preview: boolean = PREVIEW, search?: string): boolean {

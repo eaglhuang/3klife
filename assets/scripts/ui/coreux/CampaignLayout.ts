@@ -16,6 +16,8 @@ export interface CampaignBoardState extends RivalBoardState {
     wanted: CampaignPick | null;
     confirming: boolean;
     note: string;
+    /** 征伐畫面的提醒（打聽到的情報、假消息下場）；有的話取代剩餘次數那行 */
+    briefing?: readonly string[];
 }
 
 /** 一排頭像置中，最多三位；names 為 false 時只畫頭像 */
@@ -45,7 +47,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
     drawRivalActions(board.frame, board.items, board.body, [
         { name: 'BtnPickSortie', action: 'pick:sortie', label: t('ui.rival.ux.sortie'), sub: t(land ? 'ui.rival.ux.sortie_sub' : 'ui.rival.ux.sortie_sub_gold'), block: fight, on: pick === 'sortie' },
         { name: 'BtnPickWar', action: 'pick:war', label: t('ui.rival.ux.war'), sub: t('ui.rival.ux.war_sub', signed(WAR_RELATION)), block: war, on: pick === 'war' },
-    ], s.note || (s.left !== null && s.left > 0 ? t('ui.rival.ux.sortie_left', String(s.left)) : ''), main, t);
+    ], s.note || (s.briefing?.length ? s.briefing[0] : '') || (s.left !== null && s.left > 0 ? t('ui.rival.ux.sortie_left', String(s.left)) : ''), main, t);
     if (!s.confirming || !pick) return board;
 
     const ally = nation.allied ? [t('ui.rival.ux.lose_ally')] : [];
