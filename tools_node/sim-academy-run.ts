@@ -88,7 +88,7 @@ export interface SimRow {
     total: number; ratingScore: number; grade: string; gradeAfterAlloc: string;
     midtermMet: boolean; mood: number; moodAvg: number; injuries: number;
     events: number; seasonEvents: number; schoolEvents: number; gambleEvents: number; clubEvents: number; summerEvents: number; hiddenEvents: number; secretEvents: number;
-    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number; moodJumps: number; injuries: number;
+    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number; moodJumps: number; injuries: number; injuredRests: number;
     camp: string; festivalRank: number; rivalWins: number; allocPoints: number; allocUsed: number;
 }
 
@@ -255,7 +255,7 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         ? defs.map((d) => ({ cardId: d.generalId, bondKey: d.generalId })) : [];
     const start = statsCopy(s.stats);
 
-    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0, moodJumps: 0, injuries: 0 };
+    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0, moodJumps: 0, injuries: 0, injuredRests: 0 };
     /** 只統計：單次狀態變化心情跳動超過 20 點就計 1 次；由未受傷變成受傷就計 1 次受傷（不影響結果） */
     const noteMood = (prev: AcademyStateSnapshot, next: AcademyStateSnapshot): void => {
         if (Math.abs(clampMood(next.mood) - clampMood(prev.mood)) > 20) n.moodJumps++;
@@ -335,12 +335,14 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
             catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
         }
         if (s.energy < opt.recuperate) {
-            try { step({ actionType: 'RECUPERATE' }); n.recuperates++; continue; }
+            const hurtRecup = isInjured(readAcademyInjury(s.injury));
+            try { step({ actionType: 'RECUPERATE' }); n.recuperates++; if (hurtRecup) n.injuredRests++; continue; }
             catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
         }
         const action = chooseAction(s, policy, opt, rand, recent);
+        const hurtBefore = isInjured(readAcademyInjury(s.injury));
         step(action);
-        if (action.actionType === 'REST') { n.rests++; recent.length = 0; }
+        if (action.actionType === 'REST') { n.rests++; recent.length = 0; if (hurtBefore) n.injuredRests++; }
         else {
             n.trains++;
             if (s.lastTrainFx?.failed) n.failures++;
@@ -394,7 +396,7 @@ export function summarize(rows: readonly SimRow[]): Record<string, unknown> {
         for (const r of rs) grades[r.grade]++;
         const metrics: Record<string, unknown> = {};
         for (const k of ACADEMY_STAT_KEYS) metrics[k] = distribution(rs.map((r) => r.final[k]));
-        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'trains', 'rainbows', 'allocPoints', 'rests', 'moodJumps', 'injuries'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
+        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'trains', 'rainbows', 'allocPoints', 'rests', 'moodJumps', 'injuries', 'injuredRests'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
         out[policy] = {
             runs: rs.length, grades, midtermMetRate: rs.filter((r) => r.midtermMet).length / rs.length,
             /** 至少受傷一次的局比例 */
