@@ -55,6 +55,11 @@ function mountIcon(chip: Node, kind: V66ResKind): void {
     );
 }
 
+/** 離開大廳時還掉 mountIcon 借的 v66-flow 圖集（只 releaseByTag，不 destroy 共用圖）（PROG-2-12786）。 */
+export function releaseV66TopResAtlas(): void {
+    try { services().resource.releaseByTag(V66_FLOW_ATLAS_TAG); } catch { /* 服務已拆除就略過 */ }
+}
+
 /** 掛上三格的圖示、點擊範圍與點擊事件；同一節點只掛一次。 */
 export function mountV66TopRes(binder: NodeBinder): void {
     for (const kind of KINDS) {

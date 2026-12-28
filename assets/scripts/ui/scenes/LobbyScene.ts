@@ -559,7 +559,7 @@ import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { installCssTouchTarget } from '../core/TouchTargetHitArea';
 import { V66_TOP_RES_TAP, v66TopResTexts } from '../core/V66TopResTap';
-import { mountV66TopRes } from '../core/V66TopResTapView';
+import { mountV66TopRes, releaseV66TopResAtlas } from '../core/V66TopResTapView';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
@@ -1805,6 +1805,7 @@ export class LobbyScene extends Component {
         this._lobbyHall?.stopStageTicking();
         // v66 頂欄資源點擊監聽（PROG-2-12786）：離開大廳即取消，避免事件重複累積
         this._lobbyHall?.releaseV66ResTap();
+        releaseV66TopResAtlas();
         this._lobbyHall = null;
         this._offSkyWatch?.();
         this._offSkyWatch = null;
