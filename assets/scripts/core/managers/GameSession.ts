@@ -12277,8 +12277,13 @@ export class GameSession implements AcademyRecordPort {
     public cityExpView(cityId: string): CityExpView | null {
         if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return null;
         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
-        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        const items = this.cityUpgradeItemsOf(city);
         return buildCityExpView(cityId, cityZhFallback(cityId), cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
+    }
+
+    /** 升級條件與經驗頁吃的產業值：和城況同一份（含任官累積的成長） */
+    private cityUpgradeItemsOf(city: CityTributeCity): ReturnType<typeof cityItemsOf> {
+        return cityItemsOf(this.withDevScale(city), CITY_TRIBUTE_TUNING.peoplePerPoint);
     }
 
     /** 一城的升級前後數字（既有計算：規模、官職數、人口、本季金糧）；只讀 */
@@ -12294,7 +12299,7 @@ export class GameSession implements AcademyRecordPort {
         if (!this._playerCityList().includes(cityId)) return { ok: false, code: 'not_player_city', currentTier: null, nextTier: null, conditions: [] };
         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
         const entry = cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId));
-        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        const items = this.cityUpgradeItemsOf(city);
         const currentTier = { id: entry.scale, name: scaleNameOf(entry.scale) };
         const next = nextScaleOf(entry.scale);
         if (!next) return { ok: false, code: 'max_tier', currentTier, nextTier: null, conditions: [] };
@@ -12312,7 +12317,7 @@ export class GameSession implements AcademyRecordPort {
         if (!this._playerCityList().includes(cityId)) return { ok: false, success: false, code: 'not_player_city', reason: '不是玩家的城' };
         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
         const fallback = this.cityDevFallbackOf(cityId);
-        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        const items = this.cityUpgradeItemsOf(city);
         const entryBefore = cityDevEntryOf(this._cityDev, cityId, fallback);
         const before = this.cityUpgradeSnapshotOf(cityId, entryBefore.scale);
         const gains = buildCityExpView(cityId, cityZhFallback(cityId), entryBefore, items, [], largeType).gains;

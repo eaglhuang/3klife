@@ -210,5 +210,24 @@ export function createCityUpgradeInterfaceSuite(): TestSuite {
         });
     });
 
+    suite.test('升級條件的產業值與城況同一份（含任官累積的成長）：城況達標就能升', async () => {
+        await withFlag(true, () => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(5);
+            const api = s.cityScreen;
+            const home = s.officerPostCities()[0]?.cityId ?? '';
+            setCityDev(s, home, { scale: 'middle', exp: 700, largeType: null });
+            const extra = s as unknown as { _saveExtra: { cityExtra?: Record<string, { growth?: number[] }> } };
+            extra._saveExtra = { ...extra._saveExtra, cityExtra: { [home]: { growth: new Array(10).fill(1000) } } };
+            const shown = api.cityStatusView(home)?.items.find((i) => i.id === 'commerce')?.value ?? -1;
+            assert.isTrue(shown >= 60, `城況商業 ${shown} 已達商業大城門檻`);
+            const row = api.cityUpgradeCheck(home, 'commerce').conditions.find((c) => c.code === 'commerce');
+            assert.equals(shown, Math.min(100, Math.round(row?.current ?? -1)), '升級條件現值＝城況數值');
+            const option = api.cityExpView(home)?.largeTypeOptions.find((o) => o.id === 'commerce');
+            assert.equals(true, option?.selectable ?? false, '經驗頁類型可選');
+            assert.equals(true, api.applyCityUpgrade(home, 'commerce').ok, '升得上去');
+        });
+    });
+
     return suite;
 }
