@@ -1,0 +1,12 @@
+{
+  "task": "PROG-1644-faction-player-wording",
+  "requests": [
+    {
+      "key": "ui.general.overview.faction.ours",
+      "zhTW": "我軍",
+      "screen": "general-detail",
+      "maxWidth": 4,
+      "note": "武將人物總覽／陣營欄：己方陣營顯示名，改用新鍵，原鍵 ui.general.overview.faction.player（蜀漢）保留給其他用途。主檔未改，待翻譯管理接手。"
+    }
+  ]
+}

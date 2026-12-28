@@ -260,7 +260,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.isTrue(ok.result.ok);
         assert.equals('large', (ok.state.c).scale);
         assert.equals('commerce', (ok.state.c).largeType as string);
-        assert.equals(0, (ok.state.c).exp);
+        assert.equals(700 - 660, (ok.state.c).exp, '中→大扣 660（中玩法門檻），剩下的留著');
         const large: CityDevState = { c: { scale: 'large', exp: 1400, largeType: 'culture' } };
         assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 79 }).result as { reason: string }).reason);
         const cap = applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 80, commerce: 60 });
@@ -665,7 +665,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const a = find(id);
             assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
         }
-        for (const id of ['shop_open', 'mishap_duel']) {
+        for (const id of ['mishap_duel']) {
             assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
         }
         assert.isTrue(find('academy') !== undefined && find('academy')?.recordPoint !== null && find('academy')?.recordPoint !== undefined, 'academy 學府結業已接線');

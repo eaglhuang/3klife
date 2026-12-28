@@ -1,7 +1,7 @@
 {
   "schema": "city-exp.v1",
   "provisional": true,
-  "note": "城市經驗與規模升級（除殘破小鎮官職數 1 已定案外，全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。開店（shop_open）、上課（academy_class）、學堂（academy）的 exp／playerExp／cap 皆為暫定數字；學堂已於學府結業接線，開店與上課尚無紀錄點（見各活動 recordNote）。",
+  "note": "城市經驗與規模升級（除殘破小鎮官職數 1 已定案外，全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。中城→大城 660、大城→都城 1200 為中玩法的暫定值（依主將裁決）。上課（academy_class）、學堂（academy）的 exp／playerExp／cap 皆為暫定數字；學堂已於學府結業接線，上課尚無紀錄點（見 recordNote）。開店（shop_open）已自活動表移除（代號 26 留空，其餘代號不變）。",
   "scaleNames": {
     "ruined": "殘破小鎮",
     "small": "小城",
@@ -55,20 +55,20 @@
     {
       "from": "middle",
       "to": "large",
-      "exp": 700,
+      "exp": 660,
       "largeType": true,
       "primaryMin": 0,
       "secondaryMin": 0,
-      "note": "經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
+      "note": "中玩法暫定值 660（原 700）。經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
     },
     {
       "from": "large",
       "to": "capital",
-      "exp": 1400,
+      "exp": 1200,
       "largeType": false,
       "primaryMin": 80,
       "secondaryMin": 60,
-      "note": "經驗加上類型主產業（較高）與另一項產業"
+      "note": "中玩法暫定值 1200（原 1400）。經驗加上類型主產業（較高）與另一項產業"
     }
   ],
   "activities": [
@@ -465,23 +465,6 @@
       "recordPoint": "DuelSparFlow.ts runSparFlow（只在完成的切磋結果）",
       "exp": 2,
       "playerExp": 4,
-      "cap": 12,
-      "repeatMul": [
-        1,
-        0.5,
-        0.25
-      ]
-    },
-    {
-      "id": "shop_open",
-      "code": 26,
-      "actor": "merchant",
-      "label": "開店",
-      "source": "inventory: shop_open（無紀錄點）",
-      "recordPoint": null,
-      "recordNote": "目前沒有紀錄：程式裡沒有『開店』完成事件（LifeShopNameModel.ts:61 註明尚無開店狀態；店面只有『尚未開張』提示）。數值 3/6/12 暫定，待有開店流程再接線",
-      "exp": 3,
-      "playerExp": 6,
       "cap": 12,
       "repeatMul": [
         1,

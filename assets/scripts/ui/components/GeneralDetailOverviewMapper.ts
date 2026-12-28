@@ -174,6 +174,7 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
     'ui.general.overview.awakening': '覺醒',
     'ui.general.overview.bloodline': '血脈',
     'ui.general.overview.faction.player': '蜀漢',
+    'ui.general.overview.faction.ours': '我軍',
     'ui.general.overview.faction.neutral': '在野',
     'ui.general.overview.role.Combat': '先鋒',
     'ui.general.overview.role.Support': '支援',
@@ -271,7 +272,7 @@ const STORY_SLOT_FALLBACK: Record<GeneralDetailStorySlot, (config: GeneralConfig
 };
 
 const FACTION_DISPLAY: Record<string, string> = {
-    player: 'ui.general.overview.faction.player',
+    player: 'ui.general.overview.faction.ours',
     enemy: 'ui.general.overview.faction.neutral',
     neutral: 'ui.general.overview.faction.neutral',
 };
