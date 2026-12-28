@@ -526,6 +526,37 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isFalse(/\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/.test(res.text), '名單外大括號不得出現');
     });
 
+    suite.test('重大事件句池：有專屬句先用專屬句；沒有專屬句的人物／事件用通用句備援', () => {
+        const own = '聽說你進學府了，裡頭典籍和器具不少，正好能學點真本事。';
+        const pendingOwn = pendingMajorEvent([{ kind: 'school-enter', day: 90 }], 100, []);
+        const pendingGen = pendingMajorEvent([{ kind: 'wedding', day: 90 }], 100, []);
+        for (let seed = 1; seed <= 20; seed++) {
+            const rOwn = composeRedLetter({
+                content: CONTENT,
+                situation: situationOf('huang_yueying', 9, []),
+                history: [],
+                recent: [],
+                rng: makeRedLetterRng(seed),
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                major: pendingOwn,
+            });
+            assert.isTrue(rOwn.text.indexOf(own) >= 0, `seed ${seed}: 專屬句優先`);
+            assert.isTrue(rOwn.text.indexOf(GENERIC_MAJOR_LINES['school-enter']) < 0, `seed ${seed}: 有專屬句時不用通用句`);
+            assert.isTrue(rOwn.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 不外露佔位`);
+            const rGen = composeRedLetter({
+                content: CONTENT,
+                situation: situationOf('huang_yueying', 9, []),
+                history: [],
+                recent: [],
+                rng: makeRedLetterRng(seed),
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                major: pendingGen,
+            });
+            assert.isTrue(rGen.text.indexOf(GENERIC_MAJOR_LINES.wedding) >= 0, `seed ${seed}: 無專屬句時用通用句`);
+            assert.isTrue(rGen.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 通用句備援不外露佔位`);
+        }
+    });
+
     return suite;
 }
 

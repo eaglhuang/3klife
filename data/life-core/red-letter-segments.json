@@ -6237,7 +6237,7 @@
         {
           "id": "att.major.hyy.battle-win.1",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・battle-win・huang_yueying】",
+          "text": "聽聞你打了勝仗，軍心穩住之後，城裡的工坊也能安心開工了。",
           "major": "battle-win",
           "season": "any",
           "trustRange": [
@@ -6255,7 +6255,7 @@
         {
           "id": "att.major.hyy.battle-win.2",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・battle-win・huang_yueying】",
+          "text": "凱旋歸來是件好事，記得把軍械損耗點清楚，方便下次補給。",
           "major": "battle-win",
           "season": "any",
           "trustRange": [
@@ -6417,7 +6417,7 @@
         {
           "id": "att.major.hyy.school-enter.1",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・school-enter・huang_yueying】",
+          "text": "聽說你進學府了，裡頭典籍和器具不少，正好能學點真本事。",
           "major": "school-enter",
           "season": "any",
           "trustRange": [
@@ -6675,7 +6675,7 @@
         {
           "id": "att.major.ssx.city-lost.1",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・city-lost・sun_shangxiang】",
+          "text": "聽聞失城的消息，這陣子辛苦了，先把兵馬和士氣穩住要緊。",
           "major": "city-lost",
           "season": "any",
           "trustRange": [
@@ -6819,7 +6819,7 @@
         {
           "id": "att.major.ssx.school-enter.1",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・school-enter・sun_shangxiang】",
+          "text": "聽說你進學府讀書了，多學點兵法武藝，往後肯定用得上。",
           "major": "school-enter",
           "season": "any",
           "trustRange": [
@@ -6837,7 +6837,7 @@
         {
           "id": "att.major.ssx.school-enter.2",
           "tone": "warm",
-          "text": "【待 Antigravity 補：重大事件・school-enter・sun_shangxiang】",
+          "text": "入學是件好事，把文武底子都練紮實，以後出門更神氣。",
           "major": "school-enter",
           "season": "any",
           "trustRange": [
