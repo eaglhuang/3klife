@@ -1,0 +1,100 @@
+diff --git a/assets/scripts/battle/shared/BattleLogLabel.ts b/assets/scripts/battle/shared/BattleLogLabel.ts
+index a2cb701faa..460808eeeb 100644
+--- a/assets/scripts/battle/shared/BattleLogLabel.ts
++++ b/assets/scripts/battle/shared/BattleLogLabel.ts
+@@ -52,6 +52,12 @@ export const TALLY_UNIT_NAME_KEYS: Readonly<Record<string, string>> = {
+   '虎豹騎': 'battle.tally_unit.hu_bao_qi',
+ };
+ 
++/** 虎符卡／部署卡上的部隊名（如「虎豹騎」）：有譯名鍵走譯文，沒有就原樣回傳 */
++export function tallyUnitDisplayName(name: string, tr: BattleLabelTranslate = identityTranslate): string {
++  const key = TALLY_UNIT_NAME_KEYS[name];
++  return key ? tr(key, name) : name;
++}
++
+ /** 戰報單位名：兵種原名、空白或虎符部隊名都走譯文；其餘（武將名）原樣回傳 */
+ export function battleUnitLabel(type: TroopType, rawName: string | undefined, tr: BattleLabelTranslate = identityTranslate): string {
+   const name = (rawName ?? '').trim();
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index 43b71de948..a7864c4ae1 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -9,6 +9,7 @@
+  * Unity 對照：等同 MonoBehaviour 完整搬進 CompositePanel 容器，spec 已覆蓋全部 UI 節點。
+  */
+ import { battleTr } from '../../core/managers/BattleTr';
++import { tallyUnitDisplayName } from '../../battle/shared/BattleLogLabel';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import {
+   deployHowToFix,
+@@ -181,6 +182,12 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     return text === key ? this.toTroopDisplayName(type as TroopType) : text;
+   }
+ 
++  /** 只用在顯示：虎符部隊名（目錄裡是繁中原名）走譯文。selectedUnitName 要保留原名（出兵與取圖用原名查） */
++  private tallyNameText(unitName: string | undefined): string {
++    const name = unitName?.trim() ?? '';
++    return name === '' ? '' : tallyUnitDisplayName(name, battleTr);
++  }
++
+   /** 點了派不出去的卡：開「缺多少、從哪扣、怎麼補」說明面板（doc_spec_1341 §5.2） */
+   private openShortSheet(index: number, data: TallyCardData): void {
+     const host = this.node.parent;
+@@ -549,7 +556,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     const ghostLabel = this.ghostNode.getChildByName('GhostLabel')?.getComponent(Label);
+     if (ghostLabel) ghostLabel.string = this._deploysPlain()
+       ? services().i18n.t('battle.deploy.plain.name', this.troopName(type))
+-      : this.selectedUnitName || this.toTroopDisplayName(type);
++      : this.tallyNameText(this.selectedUnitName) || this.toTroopDisplayName(type);
+     this.ghostNode.setSiblingIndex(canvas.children.length - 1);
+     this.ghostNode.active = true;
+     Tween.stopAllByTarget(this.ghostNode);
+diff --git a/tests/TallyUnitDisplayName.test.ts b/tests/TallyUnitDisplayName.test.ts
+new file mode 100644
+index 0000000000..12979de933
+--- /dev/null
++++ b/tests/TallyUnitDisplayName.test.ts
+@@ -0,0 +1,43 @@
++// PROG-2-9973：部署卡選中後顯示的虎符部隊名走 battle.tally_unit.* 譯文（en 載入真實 en.json 驗證）
++import * as fs from 'fs';
++import * as path from 'path';
++import { tallyUnitDisplayName, TALLY_UNIT_NAME_KEYS } from '../assets/scripts/battle/shared/BattleLogLabel';
++import { TestSuite, assert } from './TestRunner';
++
++function loadEnglish(): Record<string, string> {
++    const file = path.join(__dirname, '..', 'assets', 'resources', 'i18n', 'en.json');
++    return JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, string>;
++}
++
++export function createTallyUnitDisplayNameSuite(): TestSuite {
++    const suite = new TestSuite('TallyUnitDisplayName');
++
++    suite.test('四個目錄部隊名都有對應的 battle.tally_unit 鍵', () => {
++        for (const name of ['虎豹騎', '陷陣營', '大戟士', '連弩手']) {
++            assert.isTrue(!!TALLY_UNIT_NAME_KEYS[name], `缺鍵：${name}`);
++        }
++    });
++
++    suite.test('en 語系下部隊名顯示英文譯名，不露出繁中', () => {
++        const en = loadEnglish();
++        const tr = (key: string, zh: string): string => en[key] ?? zh;
++        const expected: Record<string, string> = {
++            '虎豹騎': 'Tiger-Leopard Cavalry',
++            '陷陣營': 'Breakthrough Corps',
++            '大戟士': 'Great Halberdiers',
++            '連弩手': 'Repeating Crossbowmen',
++        };
++        for (const [zh, english] of Object.entries(expected)) {
++            const shown = tallyUnitDisplayName(zh, tr);
++            assert.isTrue(shown === english, `${zh} 應顯示 ${english}，實際 ${shown}`);
++            assert.isTrue(!/[\u4e00-\u9fff]/.test(shown), `${zh} 仍含中文：${shown}`);
++        }
++    });
++
++    suite.test('沒有譯名鍵的名字原樣回傳（武將名等）', () => {
++        const tr = (_key: string, zh: string): string => `T:${zh}`;
++        assert.isTrue(tallyUnitDisplayName('呂布', tr) === '呂布');
++    });
++
++    return suite;
++}

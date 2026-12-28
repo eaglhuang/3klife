@@ -1,0 +1,822 @@
+diff --git a/assets/resources/data/tournament-prep-hints.json b/assets/resources/data/tournament-prep-hints.json
+new file mode 100644
+index 0000000000..bfc5682a2f
+--- /dev/null
++++ b/assets/resources/data/tournament-prep-hints.json
+@@ -0,0 +1,38 @@
++{
++  "_note": "名將挑戰賽培育期推薦數值（PM 暫定，規格 doc_spec_1336 L.4 / doc_spec_1337 L.5）。改這裡即改卡片推薦結果。",
++  "version": 1,
++  "maxTroops": 2,
++  "maxGeneralTypes": 1,
++  "troopCodes": ["CAVALRY", "INFANTRY", "SHIELD", "PIKE", "ARCHER", "SIEGE", "NAVY"],
++  "terrain": {
++    "plain": { "CAVALRY": 2, "INFANTRY": 1 },
++    "river": { "NAVY": 3, "ARCHER": 2 },
++    "mountain": { "PIKE": 2, "INFANTRY": 1, "ARCHER": 1 },
++    "fortress": { "SHIELD": 2, "SIEGE": 1, "ARCHER": 1 },
++    "desert": { "CAVALRY": 1, "ARCHER": 1 },
++    "forest": { "INFANTRY": 2, "ARCHER": 1 }
++  },
++  "weather": {
++    "RAINY": { "SHIELD": 1 },
++    "FOG": { "INFANTRY": 1 },
++    "WINDY": { "ARCHER": 1 },
++    "NIGHT": { "INFANTRY": 1 },
++    "THUNDER": { "SHIELD": 1 }
++  },
++  "bossTag": {
++    "RANGED": { "ARCHER": 1 },
++    "FIRE": { "type:fire_strategist": 2 },
++    "SLOW": { "type:control_speed": 2 },
++    "ANTI_CONTROL": { "type:anti_control": 2 },
++    "ANTI_CAVALRY": { "PIKE": 2, "type:cavalry_hunter": 1 }
++  },
++  "ruleBonus": { "minMultiplier": 1.5, "bonus": 2, "penaltyBelow": 1, "penalty": -2 },
++  "ruleTagTarget": { "FIRE": "type:fire_strategist", "CAVALRY": "CAVALRY", "RANGED": "ARCHER" },
++  "generalTypes": {
++    "fire_strategist": { "labelKey": "tournament.prep.type.fire_strategist", "label": "火攻謀士", "skillTags": ["FIRE"] },
++    "control_speed": { "labelKey": "tournament.prep.type.control_speed", "label": "控速型", "skillTags": ["SLOW"] },
++    "anti_control": { "labelKey": "tournament.prep.type.anti_control", "label": "抗控型", "skillTags": ["ANTI_CONTROL"] },
++    "cavalry_hunter": { "labelKey": "tournament.prep.type.cavalry_hunter", "label": "剋騎型", "skillTags": ["ANTI_CAVALRY"] },
++    "archer_general": { "labelKey": "tournament.prep.type.archer_general", "label": "弓將", "troopAptitude": ["ARCHER"] }
++  }
++}
+diff --git a/assets/resources/ui-spec/layouts/tournament-main.json b/assets/resources/ui-spec/layouts/tournament-main.json
+index 528531e7e0..cb0dc563a8 100644
+--- a/assets/resources/ui-spec/layouts/tournament-main.json
++++ b/assets/resources/ui-spec/layouts/tournament-main.json
+@@ -60,6 +60,15 @@
+             "text": "地形：水域、天氣：大風",
+             "styleSlot": "trn.label.body"
+           },
++          {
++            "type": "label",
++            "name": "TrnPrepLabel",
++            "id": "trnPrepLabel",
++            "width": 944,
++            "height": 40,
++            "text": "",
++            "styleSlot": "trn.label.body"
++          },
+           {
+             "type": "label",
+             "name": "TrnBossLabel",
+@@ -176,6 +185,29 @@
+                   "vCenter": true
+                 }
+               },
++              {
++                "type": "button",
++                "name": "BtnPrepare",
++                "id": "btnPrepare",
++                "width": 176,
++                "height": 64,
++                "skinSlot": "trn.button.bg",
++                "children": [
++                  {
++                    "type": "label",
++                    "name": "BtnPrepareLabel",
++                    "id": "btnPrepareLabel",
++                    "width": 176,
++                    "height": 40,
++                    "text": "去培育",
++                    "styleSlot": "trn.label.body"
++                  }
++                ],
++                "widget": {
++                  "left": 192,
++                  "vCenter": true
++                }
++              },
+               {
+                 "type": "button",
+                 "name": "BtnMonthly",
+diff --git a/assets/scripts/core/systems/TournamentPrepHints.ts b/assets/scripts/core/systems/TournamentPrepHints.ts
+new file mode 100644
+index 0000000000..0d757a8abe
+--- /dev/null
++++ b/assets/scripts/core/systems/TournamentPrepHints.ts
+@@ -0,0 +1,193 @@
++// @spec-source → 名將挑戰賽賽季卡培育期準備指引規格書（一）L.3、L.4；（二）L.5、L.9（PROG-2-10096，數值暫定）
++/**
++ * TournamentPrepHints — 名將挑戰賽培育期推薦：地形、天氣、BOSS 弱點、杯賽特殊規則 → 兵種（前 2）與武將類型（前 1）（純邏輯，不依賴 cc）。
++ *
++ * 分數 = 地形 + 天氣 + BOSS 弱點 + 特殊規則；同分依資料檔順序；分數 ≤ 0 不推薦。
++ * 數值全在 assets/resources/data/tournament-prep-hints.json，JSON 格式不對時回傳 null，卡片就不顯示推薦區（不報錯）。
++ *
++ * Unity 對照：像一張 ScriptableObject 權重表，加總後取前幾名。
++ */
++import type { TournamentStatus, TournamentVenue } from './TournamentLocal';
++import { TOURNAMENT_BOSS_TAG_LABEL } from './TournamentLocal';
++import { TOURNAMENT_PREPARATION_DAYS } from './TournamentSeason';
++import prepHintsJson from '../../../resources/data/tournament-prep-hints.json';
++
++/** i18n 翻譯函式：key、zhTW 原文、{0}{1}… 參數（與 I18nSystem.tr 同形） */
++export type PrepTranslate = (key: string, zhTW: string, ...args: string[]) => string;
++
++export const identityPrepTranslate: PrepTranslate = (_key, zhTW, ...args) =>
++    args.reduce((text, arg, i) => text.split(`{${i}}`).join(arg), zhTW);
++
++export interface TournamentPrepGeneralType {
++    labelKey: string;
++    label: string;
++    skillTags?: readonly string[];
++    troopAptitude?: readonly string[];
++}
++
++export interface TournamentPrepTable {
++    version: number;
++    maxTroops: number;
++    maxGeneralTypes: number;
++    troopCodes: readonly string[];
++    terrain: Readonly<Record<string, Readonly<Record<string, number>>>>;
++    weather: Readonly<Record<string, Readonly<Record<string, number>>>>;
++    bossTag: Readonly<Record<string, Readonly<Record<string, number>>>>;
++    ruleBonus: { minMultiplier: number; bonus: number; penaltyBelow: number; penalty: number };
++    ruleTagTarget: Readonly<Record<string, string>>;
++    generalTypes: Readonly<Record<string, TournamentPrepGeneralType>>;
++}
++
++/** 一筆推薦：id 為兵種代碼或武將類型 id；reason 為貢獻最大的來源（如 terrain.river），供 i18n 查「因為…」 */
++export interface TournamentPrepPick {
++    id: string;
++    score: number;
++    reason: string;
++}
++
++export interface TournamentPrepHints {
++    troops: TournamentPrepPick[];
++    generalTypes: TournamentPrepPick[];
++}
++
++const TYPE_PREFIX = 'type:';
++
++/** 兵種代碼 → 中文（沿用 AptitudeView 名稱；i18n 缺鍵時的原文） */
++const TROOP_ZH: Readonly<Record<string, string>> = {
++    CAVALRY: '騎兵', INFANTRY: '步兵', SHIELD: '盾兵', PIKE: '長槍兵', ARCHER: '弓兵', SIEGE: '攻城', NAVY: '水軍',
++};
++
++/** 推薦來源 → 「因為…」原文（i18n 缺鍵時的原文） */
++const BECAUSE_ZH: Readonly<Record<string, string>> = {
++    'terrain.plain': '平原地形', 'terrain.river': '水域地形', 'terrain.mountain': '山地地形',
++    'terrain.fortress': '關隘地形', 'terrain.desert': '沙漠地形', 'terrain.forest': '林地地形',
++    'weather.rainy': '雨天', 'weather.fog': '大霧', 'weather.windy': '大風', 'weather.night': '夜戰', 'weather.thunder': '雷暴',
++    'boss.fire': `BOSS 弱點${TOURNAMENT_BOSS_TAG_LABEL.FIRE}`,
++    'boss.slow': `BOSS 弱點${TOURNAMENT_BOSS_TAG_LABEL.SLOW}`,
++    'boss.anti_control': `BOSS 弱點${TOURNAMENT_BOSS_TAG_LABEL.ANTI_CONTROL}`,
++    'boss.anti_cavalry': `BOSS 弱點${TOURNAMENT_BOSS_TAG_LABEL.ANTI_CAVALRY}`,
++    'boss.ranged': `BOSS 弱點${TOURNAMENT_BOSS_TAG_LABEL.RANGED}`,
++    'rule.fire': '本屆特殊規則加成', 'rule.cavalry': '本屆特殊規則加成',
++};
++
++/** 驗證 JSON 形狀；不對就回 null（卡片不顯示推薦區） */
++export function parseTournamentPrepTable(raw: unknown): TournamentPrepTable | null {
++    if (!raw || typeof raw !== 'object') return null;
++    const d = raw as Record<string, unknown>;
++    const isNumMap = (v: unknown): boolean => !!v && typeof v === 'object' && Object.values(v as object).every((n) => typeof n === 'number' && Number.isFinite(n));
++    const isNumMapMap = (v: unknown): boolean => !!v && typeof v === 'object' && Object.values(v as object).every(isNumMap);
++    const rb = d.ruleBonus as Record<string, unknown> | undefined;
++    if (typeof d.version !== 'number' || typeof d.maxTroops !== 'number' || typeof d.maxGeneralTypes !== 'number') return null;
++    if (!Array.isArray(d.troopCodes) || !d.troopCodes.every((c) => typeof c === 'string')) return null;
++    if (!isNumMapMap(d.terrain) || !isNumMapMap(d.weather) || !isNumMapMap(d.bossTag)) return null;
++    if (!rb || ['minMultiplier', 'bonus', 'penaltyBelow', 'penalty'].some((k) => typeof rb[k] !== 'number')) return null;
++    if (!d.ruleTagTarget || typeof d.ruleTagTarget !== 'object' || !Object.values(d.ruleTagTarget as object).every((v) => typeof v === 'string')) return null;
++    if (!d.generalTypes || typeof d.generalTypes !== 'object') return null;
++    for (const t of Object.values(d.generalTypes as object)) {
++        const row = t as Record<string, unknown>;
++        if (typeof row?.labelKey !== 'string' || typeof row?.label !== 'string') return null;
++    }
++    return d as unknown as TournamentPrepTable;
++}
++
++/** 資料檔解析結果；JSON 壞掉時為 null */
++export const TOURNAMENT_PREP_TABLE: TournamentPrepTable | null = parseTournamentPrepTable(prepHintsJson);
++
++interface Candidate { id: string; score: number; bestPoints: number; reason: string }
++
++function addPoints(map: Map<string, Candidate>, id: string, points: number, source: string): void {
++    const c = map.get(id) ?? { id, score: 0, bestPoints: 0, reason: '' };
++    c.score += points;
++    if (points > c.bestPoints) {
++        c.bestPoints = points;
++        c.reason = source;
++    }
++    map.set(id, c);
++}
++
++/** 依杯賽場地算培育期推薦；table 為 null 時回空推薦 */
++export function buildTournamentPrepHints(venue: Readonly<TournamentVenue>, table: TournamentPrepTable | null = TOURNAMENT_PREP_TABLE): TournamentPrepHints {
++    const empty: TournamentPrepHints = { troops: [], generalTypes: [] };
++    if (!table) return empty;
++    const map = new Map<string, Candidate>();
++    for (const [id, pts] of Object.entries(table.terrain[venue.terrain] ?? {})) addPoints(map, id, pts, `terrain.${venue.terrain}`);
++    for (const [id, pts] of Object.entries(table.weather[venue.weather] ?? {})) addPoints(map, id, pts, `weather.${venue.weather.toLowerCase()}`);
++    for (const tag of venue.boss.weaknessTags) {
++        for (const [id, pts] of Object.entries(table.bossTag[tag] ?? {})) addPoints(map, id, pts, `boss.${tag.toLowerCase()}`);
++    }
++    for (const [tag, mult] of Object.entries(venue.specialRule?.tagMultipliers ?? {})) {
++        const target = table.ruleTagTarget[tag];
++        if (!target) continue;
++        const source = `rule.${tag.toLowerCase()}`;
++        if (mult >= table.ruleBonus.minMultiplier) addPoints(map, target, table.ruleBonus.bonus, source);
++        else if (mult < table.ruleBonus.penaltyBelow) addPoints(map, target, table.ruleBonus.penalty, source);
++    }
++
++    const typeOrder = Object.keys(table.generalTypes);
++    const troopRank = (id: string): number => { const i = table.troopCodes.indexOf(id); return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
++    const typeRank = (id: string): number => { const i = typeOrder.indexOf(id); return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
++    const pick = (c: Candidate): TournamentPrepPick => ({ id: c.id, score: c.score, reason: c.reason });
++
++    const all = Array.from(map.values()).filter((c) => c.score > 0);
++    const troops = all
++        .filter((c) => !c.id.startsWith(TYPE_PREFIX))
++        .sort((a, b) => b.score - a.score || troopRank(a.id) - troopRank(b.id))
++        .slice(0, table.maxTroops)
++        .map(pick);
++    const generalTypes = all
++        .filter((c) => c.id.startsWith(TYPE_PREFIX) && table.generalTypes[c.id.slice(TYPE_PREFIX.length)])
++        .map((c) => ({ ...c, id: c.id.slice(TYPE_PREFIX.length) }))
++        .sort((a, b) => b.score - a.score || typeRank(a.id) - typeRank(b.id))
++        .slice(0, table.maxGeneralTypes)
++        .map(pick);
++    return { troops, generalTypes };
++}
++
++function troopLabel(code: string, tr: PrepTranslate): string {
++    return tr(`tournament.prep.troop.${code.toLowerCase()}`, TROOP_ZH[code] ?? code);
++}
++
++function typeLabel(id: string, table: TournamentPrepTable, tr: PrepTranslate): string {
++    const t = table.generalTypes[id];
++    return t ? tr(t.labelKey, t.label) : id;
++}
++
++function becauseText(reason: string, tr: PrepTranslate): string {
++    const zh = BECAUSE_ZH[reason];
++    return zh ? tr(`tournament.prep.because.${reason}`, zh) : '';
++}
++
++/** 培育期推薦一句：`先練這些：弓兵（水域地形）、水軍（水域地形）；火攻謀士（BOSS 弱點火攻）`；沒有推薦回空字串 */
++export function tournamentPrepRecommendText(hints: TournamentPrepHints, table: TournamentPrepTable | null, tr: PrepTranslate = identityPrepTranslate): string {
++    if (!table) return '';
++    const withReason = (label: string, pick: TournamentPrepPick): string => {
++        const because = becauseText(pick.reason, tr);
++        return because ? `${label}（${because}）` : label;
++    };
++    const troopPart = hints.troops.map((p) => withReason(troopLabel(p.id, tr), p)).join('、');
++    const typePart = hints.generalTypes.map((p) => withReason(typeLabel(p.id, table, tr), p)).join('、');
++    if (!troopPart && !typePart) return '';
++    const body = [troopPart, typePart].filter((s) => s !== '').join('；');
++    return `${tr('tournament.card.recommend', '先練這些：')}${body}`;
++}
++
++/** 競賽期收合的一行：`這屆主打：弓兵、水軍`；沒有兵種推薦回空字串 */
++export function tournamentCompetitionFocusText(hints: TournamentPrepHints, tr: PrepTranslate = identityPrepTranslate): string {
++    if (hints.troops.length === 0) return '';
++    const names = hints.troops.map((p) => troopLabel(p.id, tr)).join('、');
++    return tr('tournament.card.recommendShort', '這屆主打：{0}', names);
++}
++
++/** 卡片推薦區的文字：培育期看推薦，競賽期收合成一行，結束後不顯示 */
++export function tournamentPrepCardLine(status: Readonly<TournamentStatus>, table: TournamentPrepTable | null = TOURNAMENT_PREP_TABLE, tr: PrepTranslate = identityPrepTranslate): string {
++    if (status.phase === 'ENDED') return '';
++    const hints = buildTournamentPrepHints(status.venue, table);
++    return status.phase === 'PREPARATION'
++        ? tournamentPrepRecommendText(hints, table, tr)
++        : tournamentCompetitionFocusText(hints, tr);
++}
++
++/** 培育期「還有 N 天進入競賽期」的 N（7 − 第幾日），不小於 0 */
++export function daysUntilCompetition(dayInSeason: number): number {
++    return Math.max(0, TOURNAMENT_PREPARATION_DAYS - Math.floor(dayInSeason));
++}
+diff --git a/assets/scripts/ui/core/TournamentPanelController.ts b/assets/scripts/ui/core/TournamentPanelController.ts
+index 1c8742ffc4..8d77ad1e53 100644
+--- a/assets/scripts/ui/core/TournamentPanelController.ts
++++ b/assets/scripts/ui/core/TournamentPanelController.ts
+@@ -25,6 +25,9 @@ import { STAT_LABELS } from './NurtureFlowController';
+ import {
+     tournamentBossIntelLine, tournamentMatchStartLine, tournamentOpeningLine, tournamentPrepHintLine, tournamentSeasonEndLine, tournamentSeriesHeadline,
+ } from '../../core/systems/TournamentScripts';
++import {
++    daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentPrepCardLine, type PrepTranslate,
++} from '../../core/systems/TournamentPrepHints';
+ 
+ /** 月度場景賽規則用到的兵種碼（generals troopAptitude）與戰法標籤中文；暫定，待企劃定版（PROG-2-1717） */
+ export const MONTHLY_TROOP_LABEL: Record<string, string> = {
+@@ -88,6 +91,8 @@ export interface TournamentPanelDeps {
+     /** 月度場景賽參戰與歷史（PROG-2-1754）；未提供時「場景賽」鈕停用 */
+     playMonthly?: (nowMs: number) => MonthlyScenarioPlayResult;
+     monthlyHistory?: () => readonly MonthlyScenarioHistoryEntry[];
++    /** i18n 翻譯（PROG-2-10096）；未提供時用 zhTW 原文 */
++    tr?: PrepTranslate;
+ }
+ 
+ export const MONTHLY_PLAY_REASON_LABEL: Record<MonthlyScenarioPlayReason, string> = {
+@@ -105,16 +110,26 @@ export interface TournamentPanelFlowView {
+ export interface TournamentSeasonCardLines {
+     season: string;
+     venue: string;
++    /** 培育期推薦（先練這些）／競賽期收合（這屆主打）；空字串不顯示 */
++    prep: string;
+     team: string;
+ }
+ 
+ export function tournamentSeasonCardLines(
+     status: TournamentStatus,
+     generalName: (generalId: string) => string | undefined,
++    tr: PrepTranslate = identityPrepTranslate,
+ ): TournamentSeasonCardLines {
++    // 培育期只說距競賽期幾天（不再顯示整季剩餘），競賽期顯示還剩幾天（PROG-2-10096 L.3）
++    const phaseText = status.phase === 'PREPARATION'
++        ? `培育期｜${tr('tournament.card.prepSubtitle', '快開打了！還有 {0} 天進入競賽期', String(daysUntilCompetition(status.dayInSeason)))}`
++        : status.phase === 'COMPETITION'
++            ? `競賽期｜${tr('tournament.card.compSubtitle', '開打啦！還剩 {0} 天', String(status.daysLeft))}`
++            : `${TOURNAMENT_PHASE_LABEL[status.phase]}｜剩 ${status.daysLeft} 日`;
+     return {
+-        season: `第 ${status.seasonIndex} 屆【${status.venue.cupName}】｜${TOURNAMENT_PHASE_LABEL[status.phase]}｜剩 ${status.daysLeft} 日`,
++        season: `第 ${status.seasonIndex} 屆【${status.venue.cupName}】｜${phaseText}`,
+         venue: `地形：${TERRAIN_LABEL[status.venue.terrain]}、天氣：${WEATHER_LABEL[status.venue.weather]}`,
++        prep: tournamentPrepCardLine(status, TOURNAMENT_PREP_TABLE, tr),
+         team: status.team
+             ? `出戰：${status.team.generals.map((id) => generalName(id) ?? id).join('、')}（戰力 ${status.team.totalPower}）`
+             : '尚未報名（競賽期首次參戰自動報名）',
+@@ -208,7 +223,8 @@ export class TournamentPanelController {
+             : status.entriesLeftToday === 0
+                 ? '今日參戰次數已用完'
+                 : `今日剩 ${status.entriesLeftToday} 次（${freeLeft > 0 ? `免費 ${freeLeft} 次` : `每次 ${cfg.extraEntryCost} 金`}）`;
+-        const card = tournamentSeasonCardLines(status, this._deps.generalName);
++        const tr = this._deps.tr ?? identityPrepTranslate;
++        const card = tournamentSeasonCardLines(status, this._deps.generalName, tr);
+         const bossLine = `賽季 BOSS：${status.venue.boss.name}（弱點：${status.venue.boss.weaknessTags.map((t) => TOURNAMENT_BOSS_TAG_LABEL[t]).join('、')}）`;
+         const monthKey = monthKeyOf(nowMs);
+         const monthlyBest = this._deps.monthlyHistory?.().find((h) => h.monthKey === monthKey)?.score ?? null;
+@@ -222,18 +238,22 @@ export class TournamentPanelController {
+                 trnMonthlyLabel: `${monthlyScenarioLine(nowMs)}${monthlyBest === null ? '' : `｜本月最佳 ${monthlyBest}`}`,
+                 trnRankLabel: `積分 ${status.points}｜${TOURNAMENT_TIER_LABEL[status.tier]}`,
+                 trnEntriesLabel: entries,
++                trnPrepLabel: card.prep,
+                 trnTeamLabel: card.team,
+                 trnRewardLabel: `賽季獎勵：${pending.length > 0 ? rewardsText(pending) : '無待領取'}`,
+                 trnResultLabel: this._message,
+                 btnRegisterLabel: status.team ? '重新報名' : '報名',
+                 btnPlayLabel: competing && status.entriesLeftToday > 0 && freeLeft === 0 ? `參戰（${cfg.extraEntryCost} 金）` : '參戰',
++                btnPrepareLabel: tr('tournament.card.btnPrepare', '去培育'),
+                 btnClaimLabel: '領獎',
+                 btnMonthlyLabel: '場景賽',
+                 btnCloseLabel: '關閉',
+             },
+-            actives: { trnResultLabel: this._message !== '' },
++            // 培育期：不出現參戰鈕，改出現「去培育」；競賽期反過來（PROG-2-10096 L.3）
++            actives: { trnResultLabel: this._message !== '', trnPrepLabel: card.prep !== '', btnPlay: competing, btnPrepare: status.phase === 'PREPARATION' },
+             enabled: {
+                 btnRegister: status.phase !== 'ENDED',
++                btnPrepare: true,
+                 btnPlay: competing && status.entriesLeftToday > 0,
+                 btnClaim: pending.length > 0,
+                 btnMonthly: !!this._deps.playMonthly && monthlyScenarioOf(new Date(nowMs).getMonth() + 1) !== null,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2343dd2a33..7edd752512 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4346,6 +4346,7 @@ export class LobbyScene extends Component {
+             },
+             playMonthly: (nowMs) => services().session.playMonthlyScenario(nowMs),
+             monthlyHistory: () => services().session.monthlyScenarioHistory,
++            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+         });
+         this._tournament = tournament;
+         const afterAction = (ok: boolean): void => {
+@@ -4356,6 +4357,7 @@ export class LobbyScene extends Component {
+             { buttonId: 'btnClose', handler: () => { this._closeJournalHubChild(this._tournamentHost); } },
+             { buttonId: 'btnRegister', handler: () => { afterAction(tournament.register()); } },
+             { buttonId: 'btnPlay', handler: () => { afterAction(tournament.play()); } },
++            { buttonId: 'btnPrepare', handler: () => { this._tournamentGoPrepare(); } },
+             { buttonId: 'btnClaim', handler: () => { afterAction(tournament.claim()); } },
+             { buttonId: 'btnMonthly', handler: () => { afterAction(tournament.playMonthly()); } },
+         ]);
+@@ -4587,6 +4589,12 @@ export class LobbyScene extends Component {
+         this._refreshTournament();
+     }
+ 
++    /** 名將挑戰賽卡培育期「去培育」：關掉彈窗，直接開培育院（培育分類沒有子選單，點了就是這頁）（PROG-2-10096） */
++    private _tournamentGoPrepare(): void {
++        if (this._tournamentHost) this._tournamentHost.node.active = false;
++        this._runCityHubAction('nurture');
++    }
++
+     private _refreshTournament(): void {
+         const binder = this._tournamentHost?.binder;
+         if (!binder || !this._tournament) {
+@@ -6673,7 +6681,7 @@ export class LobbyScene extends Component {
+             markerTerritories: session.sandtableMarkerTerritories,
+             nameOf: (territoryId: string) => services().i18n.t(`territory.${territoryId}.name`),
+             onPlace: (territoryId: string) => this._placeSandtableMarker(territoryId),
+-            seasonCard: tournamentSeasonCardLines(session.tournamentStatus(Date.now()), (id) => this._generals.find((g) => g.id === id)?.name),
++            seasonCard: tournamentSeasonCardLines(session.tournamentStatus(Date.now()), (id) => this._generals.find((g) => g.id === id)?.name, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)),
+         };
+         void services().ui.open(UIID.SandtableTerritory, payload);
+     }
+diff --git a/i18n-requests/1228-c-tournament-prep.json b/i18n-requests/1228-c-tournament-prep.json
+new file mode 100644
+index 0000000000..d77655ae29
+--- /dev/null
++++ b/i18n-requests/1228-c-tournament-prep.json
+@@ -0,0 +1,250 @@
++{
++  "task": "PROG-2-10096 名將挑戰賽卡片培育期推薦",
++  "requests": [
++    {
++      "key": "tournament.card.prepSubtitle",
++      "zhTW": "快開打了！還有 {0} 天進入競賽期",
++      "screen": "賽季卡（挑戰賽彈窗／天下沙盤側卡）",
++      "maxWidth": 24,
++      "note": "賽季卡培育期副標，{0}＝天數"
++    },
++    {
++      "key": "tournament.card.compSubtitle",
++      "zhTW": "開打啦！還剩 {0} 天",
++      "screen": "賽季卡（挑戰賽彈窗／天下沙盤側卡）",
++      "maxWidth": 16,
++      "note": "賽季卡競賽期副標，{0}＝剩餘天數"
++    },
++    {
++      "key": "tournament.card.recommend",
++      "zhTW": "先練這些：",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "培育期推薦區小標"
++    },
++    {
++      "key": "tournament.card.recommendShort",
++      "zhTW": "這屆主打：{0}",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 20,
++      "note": "競賽期收合成一行，{0}＝兵種名"
++    },
++    {
++      "key": "tournament.card.btnPrepare",
++      "zhTW": "去培育",
++      "screen": "賽季卡按鈕",
++      "maxWidth": 6,
++      "note": "培育期主按鈕，點了開培育院"
++    },
++    {
++      "key": "tournament.prep.troop.cavalry",
++      "zhTW": "騎兵",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.infantry",
++      "zhTW": "步兵",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.shield",
++      "zhTW": "盾兵",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.pike",
++      "zhTW": "長槍兵",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.archer",
++      "zhTW": "弓兵",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.siege",
++      "zhTW": "攻城",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.troop.navy",
++      "zhTW": "水軍",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 6,
++      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
++    },
++    {
++      "key": "tournament.prep.type.fire_strategist",
++      "zhTW": "火攻謀士",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "推薦武將類型名"
++    },
++    {
++      "key": "tournament.prep.type.control_speed",
++      "zhTW": "控速型",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "推薦武將類型名"
++    },
++    {
++      "key": "tournament.prep.type.anti_control",
++      "zhTW": "抗控型",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "推薦武將類型名"
++    },
++    {
++      "key": "tournament.prep.type.cavalry_hunter",
++      "zhTW": "剋騎型",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "推薦武將類型名"
++    },
++    {
++      "key": "tournament.prep.type.archer_general",
++      "zhTW": "弓將",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 8,
++      "note": "推薦武將類型名"
++    },
++    {
++      "key": "tournament.prep.because.terrain.plain",
++      "zhTW": "平原地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.terrain.river",
++      "zhTW": "水域地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.terrain.mountain",
++      "zhTW": "山地地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.terrain.fortress",
++      "zhTW": "關隘地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.terrain.desert",
++      "zhTW": "沙漠地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.terrain.forest",
++      "zhTW": "林地地形",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.weather.rainy",
++      "zhTW": "雨天",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.weather.fog",
++      "zhTW": "大霧",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.weather.windy",
++      "zhTW": "大風",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.weather.night",
++      "zhTW": "夜戰",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.weather.thunder",
++      "zhTW": "雷暴",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.boss.fire",
++      "zhTW": "BOSS 弱點火攻",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.boss.slow",
++      "zhTW": "BOSS 弱點緩速",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.boss.anti_control",
++      "zhTW": "BOSS 弱點抗控",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.boss.anti_cavalry",
++      "zhTW": "BOSS 弱點剋騎",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.boss.ranged",
++      "zhTW": "BOSS 弱點遠射",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.rule.fire",
++      "zhTW": "本屆特殊規則加成",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    },
++    {
++      "key": "tournament.prep.because.rule.cavalry",
++      "zhTW": "本屆特殊規則加成",
++      "screen": "賽季卡推薦區",
++      "maxWidth": 12,
++      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
++    }
++  ]
++}
+diff --git a/tests/TournamentPanelController.test.ts b/tests/TournamentPanelController.test.ts
+index 2cb23978e7..a0a0880fe8 100644
+--- a/tests/TournamentPanelController.test.ts
++++ b/tests/TournamentPanelController.test.ts
+@@ -42,7 +42,7 @@ export function createTournamentPanelControllerSuite(): TestSuite {
+     suite.test('培育期：顯示季與相位，參戰鈕停用，報名後顯示陣容', () => {
+         const { panel } = setup(0);
+         let view = panel.getFlowView();
+-        assert.equals('第 1 屆【赤壁盃】｜培育期｜剩 14 日', view.texts.trnSeasonLabel);
++        assert.equals('第 1 屆【赤壁盃】｜培育期｜快開打了！還有 7 天進入競賽期', view.texts.trnSeasonLabel);
+         assert.equals('地形：水域、天氣：大風', view.texts.trnVenueLabel);
+         assert.equals('賽季 BOSS：連環戰船（弱點：火攻、遠射）', view.texts.trnBossLabel);
+         assert.equals('積分 0｜青銅', view.texts.trnRankLabel);
+@@ -126,7 +126,7 @@ export function createTournamentPanelControllerSuite(): TestSuite {
+         session.enrollGenerals([hero('x', '甲', 90)]);
+         const names: Record<string, string> = { x: '甲' };
+         let card = tournamentSeasonCardLines(session.tournamentStatus(0), (id) => names[id]);
+-        assert.equals('第 1 屆【赤壁盃】｜培育期｜剩 14 日', card.season);
++        assert.equals('第 1 屆【赤壁盃】｜培育期｜快開打了！還有 7 天進入競賽期', card.season);
+         assert.equals('地形：水域、天氣：大風', card.venue);
+         assert.equals('尚未報名（競賽期首次參戰自動報名）', card.team);
+         assert.isTrue(session.registerTournament(0).ok);
+diff --git a/tests/TournamentPrepHints.test.ts b/tests/TournamentPrepHints.test.ts
+new file mode 100644
+index 0000000000..a56e065c30
+--- /dev/null
++++ b/tests/TournamentPrepHints.test.ts
+@@ -0,0 +1,118 @@
++/**
++ * TournamentPrepHints.test.ts — 名將挑戰賽培育期推薦（PROG-2-10096）：算例、資料驅動、壞檔降級、卡片兩態與去培育鈕。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { createTournamentState, tournamentStatus, tournamentVenueOf, TOURNAMENT_DAY_MS } from '../assets/scripts/core/systems/TournamentLocal';
++import {
++    buildTournamentPrepHints, parseTournamentPrepTable, tournamentPrepCardLine, tournamentPrepRecommendText, TOURNAMENT_PREP_TABLE, type TournamentPrepTable,
++} from '../assets/scripts/core/systems/TournamentPrepHints';
++import { TournamentPanelController, tournamentSeasonCardLines } from '../assets/scripts/ui/core/TournamentPanelController';
++
++const D = TOURNAMENT_DAY_MS;
++
++function hero(id: string, name: string, str: number): GeneralConfig {
++    return { id, name, faction: 'shu', hp: 1000, str, int: 60, lea: 60, pol: 60, cha: 60 } as unknown as GeneralConfig;
++}
++
++function cloneTable(): TournamentPrepTable {
++    if (!TOURNAMENT_PREP_TABLE) throw new Error('prep table missing');
++    return JSON.parse(JSON.stringify(TOURNAMENT_PREP_TABLE)) as TournamentPrepTable;
++}
++
++export function createTournamentPrepHintsSuite(): TestSuite {
++    const suite = new TestSuite('TournamentPrepHints');
++
++    suite.test('資料檔可解析，且有 5 種武將類型與 7 種兵種', () => {
++        assert.isTrue(TOURNAMENT_PREP_TABLE !== null, '資料檔應解析成功');
++        assert.equals(2, TOURNAMENT_PREP_TABLE?.maxTroops ?? -1);
++        assert.equals(1, TOURNAMENT_PREP_TABLE?.maxGeneralTypes ?? -1);
++        assert.equals(5, Object.keys(TOURNAMENT_PREP_TABLE?.generalTypes ?? {}).length);
++        assert.equals(7, TOURNAMENT_PREP_TABLE?.troopCodes.length ?? -1);
++    });
++
++    suite.test('算例：赤壁盃（水域＋大風＋火攻×2）→ 弓兵 4、水軍 3；火攻謀士 4', () => {
++        const hints = buildTournamentPrepHints(tournamentVenueOf(1));
++        assert.equals('ARCHER,NAVY', hints.troops.map((p) => p.id).join(','));
++        assert.equals('4,3', hints.troops.map((p) => p.score).join(','));
++        assert.equals('fire_strategist', hints.generalTypes[0]?.id ?? '');
++        assert.equals(4, hints.generalTypes[0]?.score ?? -1);
++    });
++
++    suite.test('算例：官渡盃（平原＋晴＋騎兵規則×1.8）→ 騎兵、長槍兵；火攻謀士', () => {
++        const hints = buildTournamentPrepHints(tournamentVenueOf(3));
++        assert.equals('CAVALRY,PIKE', hints.troops.map((p) => p.id).join(','));
++        assert.equals('fire_strategist', hints.generalTypes[0]?.id ?? '');
++    });
++
++    suite.test('夷陵盃弓兵射程減半（×0.5）→ 弓兵扣分、不推薦', () => {
++        const hints = buildTournamentPrepHints(tournamentVenueOf(7));
++        assert.isFalse(hints.troops.some((p) => p.id === 'ARCHER'), '弓兵不應被推薦');
++    });
++
++    suite.test('資料驅動：改 JSON 權重即改推薦結果（河道海軍權重歸零後水軍不再推薦）', () => {
++        const table = cloneTable();
++        (table.terrain as Record<string, Record<string, number>>).river = { ARCHER: 2 };
++        const hints = buildTournamentPrepHints(tournamentVenueOf(1), table);
++        assert.isFalse(hints.troops.some((p) => p.id === 'NAVY'), '水軍不應被推薦');
++        assert.equals('ARCHER', hints.troops[0]?.id ?? '');
++    });
++
++    suite.test('壞檔降級：格式錯回 null，推薦區為空字串，不丟例外', () => {
++        assert.equals(null, parseTournamentPrepTable({ version: 1 }));
++        assert.equals(null, parseTournamentPrepTable(null));
++        const empty = buildTournamentPrepHints(tournamentVenueOf(1), null);
++        assert.equals(0, empty.troops.length + empty.generalTypes.length);
++        assert.equals('', tournamentPrepRecommendText(empty, null));
++        assert.equals('', tournamentPrepCardLine(tournamentStatus(createTournamentState(0), 0), null));
++    });
++
++    suite.test('培育期推薦一句：兵種（理由）、類型（理由），用全形分號分段', () => {
++        const table = TOURNAMENT_PREP_TABLE;
++        const text = tournamentPrepRecommendText(buildTournamentPrepHints(tournamentVenueOf(1), table), table);
++        assert.equals('先練這些：弓兵（水域地形）、水軍（水域地形）；火攻謀士（BOSS 弱點火攻）', text);
++    });
++
++    suite.test('卡片兩態：培育期推薦區展開、競賽期收合成一行、結束後不顯示', () => {
++        const state = createTournamentState(0);
++        const prep = tournamentStatus(state, 0);
++        assert.equals('先練這些：弓兵（水域地形）、水軍（水域地形）；火攻謀士（BOSS 弱點火攻）', tournamentPrepCardLine(prep));
++        const comp = tournamentStatus(state, 8 * D);
++        assert.equals('這屆主打：弓兵、水軍', tournamentPrepCardLine(comp));
++        const ended = tournamentStatus(state, 14 * D);
++        assert.equals('', tournamentPrepCardLine(ended));
++    });
++
++    suite.test('賽季卡文字：培育期說還有幾天進入競賽期、競賽期說還剩幾天（不再用整季剩餘）', () => {
++        const state = createTournamentState(0);
++        const prep = tournamentSeasonCardLines(tournamentStatus(state, 2 * D), () => undefined);
++        assert.equals('第 1 屆【赤壁盃】｜培育期｜快開打了！還有 5 天進入競賽期', prep.season);
++        const comp = tournamentSeasonCardLines(tournamentStatus(state, 8 * D), () => undefined);
++        assert.equals('第 1 屆【赤壁盃】｜競賽期｜開打啦！還剩 6 天', comp.season);
++        assert.equals('這屆主打：弓兵、水軍', comp.prep);
++    });
++
++    suite.test('彈窗按鈕：培育期顯示去培育、隱藏參戰；競賽期反過來', () => {
++        const session = new GameSession(1);
++        session.enrollGenerals([hero('x', '甲', 90)]);
++        const panel = new TournamentPanelController({
++            now: () => 0,
++            status: (nowMs) => session.tournamentStatus(nowMs),
++            register: (nowMs) => session.registerTournament(nowMs),
++            play: (nowMs) => session.playTournament(nowMs, () => false),
++            generalName: () => '甲',
++            pendingRewards: () => [],
++            claimRewards: () => [],
++        });
++        const prep = panel.getFlowView();
++        assert.equals('去培育', prep.texts.btnPrepareLabel);
++        assert.isTrue(prep.actives.btnPrepare);
++        assert.isFalse(prep.actives.btnPlay);
++        assert.isTrue(prep.enabled.btnPrepare);
++        assert.isTrue(prep.actives.trnPrepLabel);
++        assert.contains(prep.texts.trnPrepLabel, '先練這些');
++    });
++
++    return suite;
++}
