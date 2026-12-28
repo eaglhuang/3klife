@@ -29,6 +29,7 @@ import {
     type UpgradeChecklist,
 } from '../../core/economy/CityStatusFake';
 import { officialsView, type OfficialCell } from '../../core/economy/CityOfficialsFake';
+import { playUpgradeAnimation } from './CityUpgradeAnimation';
 import { tr } from '../world/anim/WorldMapI18n';
 
 const W = 390;
@@ -304,7 +305,7 @@ export class CityStatusPanel {
         const cy = -H / 2 + THUMB_H / 2;
         const state = upgradeButton(this.city);
         if (state === 'upgrade') {
-            makeButton(this.root, tr('city.status.upgrade', '升為大城'), 0, cy, INNER_W, BTN_H, COLOR_BTN, () => this.handlers.onUpgrade?.());
+            makeButton(this.root, tr('city.status.upgrade', '升為大城'), 0, cy, INNER_W, BTN_H, COLOR_BTN, () => this.onUpgradeTap());
         } else if (state === 'max') {
             this.text(cy, tr('city.status.max', '已是最高規模'), FONT_TITLE, COLOR_SUB, INNER_W, 'c');
         } else if (state === 'paused') {
@@ -376,6 +377,13 @@ export class CityStatusPanel {
             makeLabel(box, tr('city.officials.open_later', '後開放'), 0, top - 104, 'c', FONT_OFFICIAL_NAME, COLOR_SUB, CELL_W);
             makeLabel(box, cell.attrs, 0, top - 128, 'c', FONT_ATTR, COLOR_SUB, CELL_W);
         }
+    }
+
+    /** 升級鈕：先呼叫升級動畫接口（本輪 stub，立即完成），完成後才回報玩家的升級 */
+    private onUpgradeTap(): void {
+        const rule = stageRule(this.city.tier);
+        if (!rule || !rule.target) return;
+        void playUpgradeAnimation(this.city.tier, rule.target).then(() => this.handlers.onUpgrade?.());
     }
 
     /** 官員頁拇指區：「全部自動任命」大鈕與「返回」 */
