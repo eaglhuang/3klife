@@ -39,6 +39,7 @@ import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
+import { replacementFactOfBlocks, type ReplacementGeneralFact } from '../../core/systems/nurture/AcademyReplacementCandidateSource';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { academyTraitDisplayName } from '../core/AcademyChronicleText';
@@ -321,6 +322,9 @@ import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { AcademyResonanceReward } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { AcademyReplacementNoticeHost, ACADEMY_REPLACEMENT_NOTICE_HOST_NAME } from '../core/AcademyReplacementNoticeHost';
+import { mountAcademyReplacementNoticeSurface } from '../core/AcademyReplacementNoticeMount';
+import { academyReplacementStorageOf, isAcademyMentorNoticeUrlOn } from '../core/AcademyReplacementRound';
 import { OutingFlow } from '../outing/OutingFlow';
 import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
@@ -2698,6 +2702,24 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
+    /** 學府先生告示宿主控制：程式建宿主（不用預製體），告示排進大廳彈窗佇列；建立失敗不跳、不佔名額 */
+    private _academyNoticeCtl: AcademyReplacementNoticeHost | null = null;
+    private _academyNotice(): AcademyReplacementNoticeHost {
+        if (!this._academyNoticeCtl) {
+            this._academyNoticeCtl = new AcademyReplacementNoticeHost({
+                mount: () => {
+                    const surface = mountAcademyReplacementNoticeSurface(this.node, (key, fallback, params) => this._academyText(key, fallback).replace(/\{(\w+)\}/g, (whole, name: string) => (params && params[name] !== undefined ? String(params[name]) : whole)));
+                    const hostNode = this.node.getChildByName(ACADEMY_REPLACEMENT_NOTICE_HOST_NAME);
+                    if (hostNode) this._bringNodeToFront(hostNode);
+                    return surface;
+                },
+                enqueue: (job) => this._eventModals.academyNotice(job),
+                onError: (error) => { console.warn('[LobbyScene] 學府先生告示失敗', error); },
+            });
+        }
+        return this._academyNoticeCtl;
+    }
+
     /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
     private _blockedByAcademy(): boolean {
         if (!services().session.isAcademyActive) return false;
@@ -2828,6 +2850,22 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
+            // 學府先生空位告示：開關走網址參數 ?academyMentorNotice=1（預設關，關著時 storage 為 null，整條路徑不走）
+            replacementNotice: {
+                storage: academyReplacementStorageOf(sys.localStorage, isAcademyMentorNoticeUrlOn(typeof location !== 'undefined' ? location.search : '')),
+                show: (view, press) => this._academyNotice().show(view, press),
+                hide: () => this._academyNotice().hide(),
+                generalStatusOf: (id) => {
+                    const general = session.roster.find((g) => g.id === id);
+                    return general ? { status: general.status } : null;
+                },
+                // 人選來源的名冊事實（陣亡、出征、趕路、任務中等）：一次彙整，不逐個重算
+                candidateGeneralFacts: () => {
+                    const facts = new Map<string, ReplacementGeneralFact>();
+                    for (const f of session.missionGeneralFacts()) facts.set(f.id, replacementFactOfBlocks(f.block));
+                    return facts;
+                },
+            },
             lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
@@ -3621,7 +3659,8 @@ export class LobbyScene extends Component {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
                 prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
-                academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
+                // 學府先生空位紅點：只有延期中的空位才亮（開關關閉恆不亮）
+                academy: (session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府')) + (this._academyFlow?.replacementBadge ? ' ●' : ''),
             },
             categoryBadges: {
                 ...(session.isAcademyActive ? { nurture: ' ●' } : {}),

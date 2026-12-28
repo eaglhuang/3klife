@@ -13,6 +13,10 @@ import type { UxButton, UxRect, UxText } from '../assets/scripts/ui/coreux/UxDra
 import { createKnowledgeLedger, earnKnowledge } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { buildAcademyGradResultView } from '../assets/scripts/ui/coreux/AcademyGradResultModel';
+import { academyProctorTextOf } from '../assets/scripts/ui/core/AcademyGraduationController';
+import { academyGradeOf, academyRatingScore, type AcademyGrade, type AcademyGraduationResult } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
+import type { AcademyStatKey } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
 const GENERAL = { id: 'da-qiao', name: '大喬', str: 40, lea: 55, int: 88, pol: 70, cha: 92 } as unknown as GeneralConfig;
 const RECAP = '這一年學得最多的是智略。\n期中考一次過關。\n全年沒有生病。\n勁敵被你比下去了。\n師恩很深。\n\n總評：穩紮穩打的一年。';
@@ -44,6 +48,21 @@ async function openController() {
 }
 
 const buttonsOf = (v: AcademyGradView, w: number, h: number): UxButton[] => academyGradScreen(w, h, v).items.filter((i): i is UxButton => i.k === 'button');
+
+/** 找一組五維（同值）讓評級落在指定等級；找不到就丟錯，讓測試直接失敗 */
+function statsAtGrade(grade: AcademyGrade): Record<AcademyStatKey, number> {
+    for (let v = 0; v <= 400; v++) {
+        const s = { str: v, lea: v, int: v, pol: v, cha: v } as Record<AcademyStatKey, number>;
+        if (academyGradeOf(s, 0) === grade) return s;
+    }
+    throw new Error(`找不到 ${grade} 級的五維`);
+}
+
+/** 結算畫面的 view（直接走 model，評級輸入用同一組五維） */
+function viewAt(grade: AcademyGrade, stats: Record<AcademyStatKey, number>) {
+    const result = { general: GENERAL, grade, statTotal: 0, newTactics: [], traits: [] } as unknown as AcademyGraduationResult;
+    return buildAcademyGradResultView(result, { academyGradTitle: '學府結業', academyGradGrade: `評級 ${grade}` }, {}, undefined, { stats, deduction: 0 });
+}
 
 function overlap(a: UxRect, b: UxRect): boolean {
     return Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
@@ -118,7 +137,7 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
                 assert.isTrue(gold.x + gold.w >= s.frame.safe.x + s.frame.safe.w - 12 && gold.y + gold.h >= s.frame.safe.y + s.frame.safe.h - 12);
             }
         }
-        assert.equals('GradClose,GradRecap,GradShop', buttonsOf(v, 1080, 1920).map((b) => b.name).filter((n) => n !== 'GradBack').sort().join(','));
+        assert.equals('GradClose,GradPractice,GradRecap,GradShop', buttonsOf(v, 1080, 1920).map((b) => b.name).filter((n) => n !== 'GradBack').sort().join(','));
     });
 
     suite.test('生活模擬風：文字很長時給「看全部」與翻頁，按鈕 ≥ 60px、字 ≥ 14px，不出界', async () => {
@@ -145,7 +164,69 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
     suite.test('橫屏版面也帶結算資料：回顧、買戰法、收下', async () => {
         const v = (await openController()).page()!;
         const names = buttonsOf(v, 1600, 816).map((b) => b.name);
-        assert.equals('GradBack,GradRecap,GradShop,GradClose', names.join(','));
+        assert.equals('GradBack,GradRecap,GradShop,GradPractice,GradClose', names.join(','));
+    });
+
+    suite.test('評級進度從本級起點算：C 從 0、B 從 574、A 從 609；差距數字與評級分同源', () => {
+        for (const [grade, from, to, next] of [['C', '0', '574', 'B'], ['B', '574', '609', 'A'], ['A', '609', '641', 'S']] as const) {
+            const stats = statsAtGrade(grade);
+            const p = viewAt(grade, stats).progress!;
+            assert.isTrue(p.kind === 'bar', `${grade} 應畫進度條`);
+            if (p.kind !== 'bar') continue;
+            const score = academyRatingScore(stats, 0);
+            assert.equals(from, p.from);
+            assert.equals(to, p.to);
+            assert.isTrue(Math.abs(p.ratio - (score - Number(from)) / (Number(to) - Number(from))) < 1e-9, `${grade} 進度比例錯`);
+            assert.isTrue(p.caption.includes(`再 ${Number(to) - score} 分升 ${next}`), `${grade} 差距文字：${p.caption}`);
+        }
+    });
+
+    suite.test('S 不畫條，寫「已達最高」', () => {
+        const p = viewAt('S', statsAtGrade('S')).progress!;
+        assert.isTrue(p.kind === 'max');
+        assert.equals('已達最高', p.caption);
+    });
+
+    suite.test('五維最低的一項標出來，建議「可以多練〈項目名〉」（用「武力」不用「武藝」）', () => {
+        const v = viewAt('B', statsAtGrade('B'));
+        const weak = v.stats.filter((s) => s.weakest);
+        assert.equals(1, weak.length);
+        assert.equals('武力', weak[0].label);
+        assert.equals('可以多練武力', v.practiceHint);
+    });
+
+    suite.test('「？」評級說明含門檻、期中後果、失敗仍扣精力、過了得什麼、期末加點、C 仍結業', () => {
+        const rules = viewAt('B', statsAtGrade('B')).result!.rules!;
+        const text = rules.lines.join('\n');
+        for (const part of ['S ≥ 641', 'A ≥ 609', 'B ≥ 574', '精力 -20', '心情 -10', '評級 -30', '失敗的訓練仍扣精力', '五維 +5', '1 點換 1 屬性', '單項上限 30', '評級 C 也能結業']) {
+            assert.isTrue(text.includes(part), `說明缺：${part}`);
+        }
+    });
+
+    suite.test('監考一行：有文字才給、畫在頁面上；沒有師恩教官就不給，且不改評級分', () => {
+        const stats = statsAtGrade('B');
+        const before = academyRatingScore(stats, 0);
+        const withProctor = { ...viewAt('B', stats), proctor: '監考：測試先生' };
+        assert.equals('監考：測試先生', withProctor.proctor);
+        assert.equals(before, academyRatingScore(stats, 0));
+        const c = phoneCanvas(PHONES[0][0], PHONES[0][1]);
+        const words = academyGradScreen(c.width, c.height, withProctor).items.map((i) => (i.k === 'text' ? i.text : '')).join('|');
+        assert.isTrue(words.includes('監考：測試先生'), '畫面缺監考一行');
+        const noGratitude = { general: { ...GENERAL, academyTeacherGratitude: undefined }, grade: 'B' } as unknown as AcademyGraduationResult;
+        assert.equals('', academyProctorTextOf(noGratitude, (k) => k));
+        const unknownTeacher = { general: { ...GENERAL, academyTeacherGratitude: { mentorId: 'no-such-teacher', bond: 50 } }, grade: 'B' } as unknown as AcademyGraduationResult;
+        assert.equals('', academyProctorTextOf(unknownTeacher, (k) => k));
+    });
+
+    suite.test('全頁不出現「第 36 回合」與英文屬性代號（str、lea、int、pol、cha）', () => {
+        const v = viewAt('B', statsAtGrade('B'));
+        const c = phoneCanvas(PHONES[0][0], PHONES[0][1]);
+        for (const panel of [undefined, 'detail', 'recap', 'shop', 'rules'] as const) {
+            const s = academyGradScreen(c.width, c.height, { ...v, result: { ...v.result!, panel } });
+            const words = s.items.map((i) => (i.k === 'text' ? i.text : i.k === 'button' ? i.label ?? '' : '')).join('|');
+            assert.isFalse(words.includes('第 36 回合'), `出現第 36 回合 ${panel}`);
+            assert.isFalse(/\b(str|lea|int|pol|cha)\b/.test(words), `出現英文代號 ${panel}`);
+        }
     });
 
     return suite;

@@ -1,0 +1,13 @@
+{
+  "task": "academy-replacement-notice-1230",
+  "requests": [
+    { "key": "ui.academy.replacement_notice.title", "zhTW": "先生的位子空出來了", "screen": "academy-replacement-notice", "maxWidth": 40, "note": "上方一句話；只說位子空了，不寫原因（不寫老死、去世、退役）" },
+    { "key": "ui.academy.replacement_notice.caption.steady_looks", "zhTW": "容貌如昔", "screen": "academy-replacement-notice", "maxWidth": 10, "note": "轉蛋教官卡小字；不寫說明" },
+    { "key": "ui.academy.replacement_notice.age.unknown_age", "zhTW": "年歲不詳", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "轉蛋教官卡年齡欄；不顯示數字、不留白" },
+    { "key": "ui.academy.replacement_notice.age.years", "zhTW": "{n} 歲", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "退役教官年齡欄；{n} 是年紀" },
+    { "key": "ui.academy.replacement_notice.btn.pick", "zhTW": "請這位來", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "每張人選卡上的按鈕" },
+    { "key": "ui.academy.replacement_notice.btn.substitute", "zhTW": "先請代課", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "下方主按鈕；沒有人選時唯一的按鈕" },
+    { "key": "ui.academy.replacement_notice.btn.defer", "zhTW": "晚點再說", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "下方小字連結" },
+    { "key": "ui.academy.replacement_notice.hint.substitute", "zhTW": "可讓武將退役來教，或從轉蛋取得教官卡", "screen": "academy-replacement-notice", "maxWidth": 36, "note": "沒有人選時的代課提示；不提會不會老" }
+  ]
+}

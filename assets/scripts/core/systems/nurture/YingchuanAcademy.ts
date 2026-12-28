@@ -37,6 +37,7 @@ import {
     academyChronicleTitleKey,
     type AcademyChronicleDescName,
 } from './AcademyTypes';
+import { computeMentorVacancies } from './AcademyMentorVacancy';
 
 export enum EssayCardCategory {
     SKY = 'SKY',
@@ -341,6 +342,97 @@ export function assignYingchuanMentors(state: AcademyStateSnapshot, mentors: rea
     const g = yingchuanStateOf(next);
     g.mentors = mentors.map((m) => ({ ...m, bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, m.initialBond ?? 0)), epiphanyDone: false }));
     return next;
+}
+
+/** 單人聘任的依賴（由呼叫端注入；本檔不讀全域狀態） */
+export interface YingchuanSeatHireDeps {
+    /** 武將是否仍在目前名冊（死亡者回 false，其餘狀態視為在名冊內） */
+    isInRoster(generalId: string): boolean;
+    /** 是否被俘 */
+    isCaptive(generalId: string): boolean;
+    /** 是否出征中 */
+    isOnExpedition(generalId: string): boolean;
+    /** 是否被借調（丙1 的 lockedMentorIds） */
+    isBorrowed(generalId: string): boolean;
+    /** 是否已在別處任教 */
+    isTeaching(generalId: string): boolean;
+}
+
+export type YingchuanSeatHireReason =
+    | 'SEAT_OUT_OF_RANGE'
+    | 'SEAT_NOT_VACANT'
+    | 'SEAT_GAP'
+    | 'INVALID_CANDIDATE'
+    | 'ALREADY_SEATED'
+    | 'NOT_IN_ROSTER'
+    | 'CAPTIVE'
+    | 'ON_EXPEDITION'
+    | 'BORROWED'
+    | 'ALREADY_TEACHING';
+
+export type YingchuanSeatHireResult =
+    | { ok: true; state: AcademyStateSnapshot; seat: number }
+    | { ok: false; reason: YingchuanSeatHireReason };
+
+/**
+ * 單人聘任先生（丙1b）：只補一個「真的空著」的先生座位（AcademyMentorVacancy 判定為空）。
+ * - 位子不空、位子不存在、人選不合格 → 回失敗，什麼都不改（輸入快照不動）。
+ * - 人選於函式內再驗一次：已在座、不在名冊、被俘、出征、借調、已任教 → 回失敗。
+ * - 只替換 mentors[seat]；不動回合、步驟、已上課程、成績、其他先生羈絆（不回算）。
+ * - 費用：沿用現有聘任規則，現有聘任（assignYingchuanMentors）不收費，本函式也不收費。
+ * - 重複呼叫：第二次時該位子已有人（不空）→ 回 SEAT_NOT_VACANT，因此只生效一次。
+ * - 純函式：不落盤；寫入正式存檔由呼叫端走既有 save.write。
+ */
+/** 轉蛋教官卡人選：先生定義（generalId 為卡的先生鍵）加上卡片代號 cardId；寫入座位時 uid 為 mentor-supcard-<cardId> */
+export type YingchuanSupportCardSeatCandidate = YingchuanMentorDef & { cardId: string };
+
+/** 教官卡先生 uid 前綴（與 SupportCardMentorBridge 同值；AcademyMentorVacancy 見此前綴不列空位） */
+const SUPPORT_CARD_MENTOR_UID_PREFIX = 'mentor-supcard-';
+
+export function assignSingleMentorSeat(
+    state: AcademyStateSnapshot,
+    seat: number,
+    candidate: YingchuanMentorDef | YingchuanSupportCardSeatCandidate,
+    deps: YingchuanSeatHireDeps,
+): YingchuanSeatHireResult {
+    const fail = (reason: YingchuanSeatHireReason): YingchuanSeatHireResult => ({ ok: false, reason });
+    const mentors = (yingchuanStateOf(state).mentors ?? []) as readonly (YingchuanMentorSlot | null | undefined)[];
+    const slots = state.mentorSlots ?? YINGCHUAN_MENTOR_SLOTS;
+    if (!Array.isArray(mentors) || !Number.isInteger(seat) || seat < 0 || seat >= slots) return fail('SEAT_OUT_OF_RANGE');
+    if (!candidate || typeof candidate.generalId !== 'string' || candidate.generalId === '') return fail('INVALID_CANDIDATE');
+    // 陣列尾端未滿的空槽（陣列無該索引、索引 < 座位上限）視為空位；只能依序補，中間跳格會留下洞，擋下
+    if (seat > mentors.length) return fail('SEAT_GAP');
+    if (seat < mentors.length && computeMentorVacancies(mentors, deps.isInRoster).indexOf(seat) < 0) return fail('SEAT_NOT_VACANT');
+    const id = candidate.generalId;
+    const cardId = 'cardId' in candidate && typeof candidate.cardId === 'string' && candidate.cardId !== '' ? candidate.cardId : null;
+    if (mentors.some((m) => !!m && (m.generalId === id || (cardId !== null && (m as { uid?: unknown }).uid === SUPPORT_CARD_MENTOR_UID_PREFIX + cardId)))) return fail('ALREADY_SEATED');
+    if (cardId !== null) {
+        // 教官卡不列名冊（卡片不是武將）；但已在支援席位（supportCards）或已任教者擋下
+        const onStation = ((state.gimmickStatePayload as { supportCards?: unknown }).supportCards as { cardId?: unknown }[] | undefined ?? [])
+            .some((c) => !!c && c.cardId === cardId);
+        if (onStation || deps.isTeaching(cardId)) return fail('ALREADY_TEACHING');
+        if (deps.isCaptive(cardId)) return fail('CAPTIVE');
+        if (deps.isOnExpedition(cardId)) return fail('ON_EXPEDITION');
+        if (deps.isBorrowed(cardId)) return fail('BORROWED');
+    } else {
+        if (!deps.isInRoster(id)) return fail('NOT_IN_ROSTER');
+        if (deps.isCaptive(id)) return fail('CAPTIVE');
+        if (deps.isOnExpedition(id)) return fail('ON_EXPEDITION');
+        if (deps.isBorrowed(id)) return fail('BORROWED');
+        if (deps.isTeaching(id)) return fail('ALREADY_TEACHING');
+    }
+
+    const next = JSON.parse(JSON.stringify(state)) as AcademyStateSnapshot;
+    const g = yingchuanStateOf(next);
+    const { cardId: _cardId, ...def } = candidate as YingchuanSupportCardSeatCandidate;
+    const slot: YingchuanMentorSlot = {
+        ...def,
+        ...(cardId !== null ? { uid: SUPPORT_CARD_MENTOR_UID_PREFIX + cardId } : {}),
+        bond: Math.min(YINGCHUAN_BOND_MAX, Math.max(0, candidate.initialBond ?? 0)),
+        epiphanyDone: false,
+    } as YingchuanMentorSlot;
+    g.mentors[seat] = slot;
+    return { ok: true, state: next, seat };
 }
 
 function eventAt(turn: number): YingchuanEventDef | undefined {

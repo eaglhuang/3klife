@@ -180,6 +180,12 @@ export class LobbyEventModals {
         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job: { ...job, present: () => present().finally(() => { this._amiQueued = false; }) } });
     }
 
+    /** 學府先生空位告示：排進同一條大廳彈窗佇列（一次一則、受 isBlocked 擋）；收起或取消時佇列歸還名額 */
+    public academyNotice(job: EventModalJob): Promise<void> {
+        if (this._disposed) return Promise.resolve();
+        return this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+    }
+
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
         const surface = new EventModalView(() => this._ctx.node(), {

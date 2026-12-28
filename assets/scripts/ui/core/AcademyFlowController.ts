@@ -59,11 +59,13 @@ import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/Acad
 import { ACADEMY_MOOD_STAGES, moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
+    assignSingleMentorSeat,
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
     YINGCHUAN_MENTOR_CATALOG,
     yingchuanStateOf,
     type YingchuanMentorDef,
+    type YingchuanSeatHireDeps,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
 import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
@@ -145,6 +147,18 @@ import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/Aca
 import { pickAcademySummerEvent, type AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
 import { buildAcademySummerEventPopupModel, academySummerEventPopupView, confirmAcademySummerEventPopup } from './AcademySummerEventPopupView';
 import { applyAcademySummerEvent } from './AcademyFlowWiring';
+import type { AcademyReplacementFlowState } from '../../core/systems/nurture/AcademyReplacementFlow';
+import { applyNoticeButton, buildAcademyReplacementNoticeView, isAcademyReplacementNoticeOpen, type NoticeButton } from './AcademyReplacementNoticeModel';
+import {
+    academyReplacementBadgeOf,
+    commitAcademyReplacementDeferrals,
+    isGeneralInRosterForVacancy,
+    readAcademyReplacementNoticeEnabledIn,
+    runAcademyReplacementRound,
+    type AcademyReplacementNoticeDeps,
+} from './AcademyReplacementRound';
+import { buildAcademyReplacementCandidates, type ReplacementGeneralFact } from '../../core/systems/nurture/AcademyReplacementCandidateSource';
+import type { ReplacementCandidateInput } from '../../core/systems/nurture/AcademyReplacementTeacher';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
 import { dispatchKnowledgeShopTap, type KnowledgeShopBuyPayload, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
@@ -406,6 +420,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     kidQuote?: AcademyFlowKidQuoteDeps;
     /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
     prayerFxTimeoutMs?: number;
+    /** 學府先生空位告示（開關預設關，開關與延期表走本機儲存）；沒接＝整條路徑不走、紅點不亮 */
+    replacementNotice?: AcademyReplacementNoticeDeps;
 }
 
 /** 童言觸發所需的收藏資料與出口（宿主接 CollectionCommands 的 collection.unlock） */
@@ -611,6 +627,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _formationBindings: readonly AcademyButtonBinding[] = [];
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
     private _replaceHost: H | null = null;
+    /** 學府先生空位告示的流程狀態（開關開著才有；同一回合只推算一次靠 state.round 判斷） */
+    private _replacement: AcademyReplacementFlowState | null = null;
     private _summerEventHost: H | null = null;
     private _summerEventOpen = false;
     private _replace: AcademyTacticReplaceController | null = null;
@@ -719,12 +737,160 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         // 讀完就收掉「讀取中」，不讓它停在畫面上
         this._deps.hideToast?.();
+        // 先生空位告示：開關關閉時不讀教官卡、_refreshReplacement 直接返回，不推算、不跳
+        await this._loadReplacementCards();
+        this._refreshReplacement();
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
+        this._showReplacement();
+    }
+
+    /** 學府先生空位推算（開關開著才走）：同一回合只推算一次；推算後有待補就交給告示流程 */
+    private _refreshReplacement(): void {
+        const dep = this._deps.replacementNotice;
+        const snap = this._snapshot();
+        if (!dep || !snap || snap.graduated) return;
+        // 開關關著：不組人選、不推算（與現在完全相同）
+        if (!readAcademyReplacementNoticeEnabledIn(dep.storage)) return;
+        const res = runAcademyReplacementRound({
+            storage: dep.storage,
+            turn: snap.currentTurn,
+            mentors: (snap.gimmickStatePayload as { mentors?: unknown }).mentors,
+            isGeneralInRoster: (id) => isGeneralInRosterForVacancy(dep.generalStatusOf(id)),
+            candidates: this._replacementCandidates(snap),
+            prev: this._replacement,
+        });
+        if (!res.ran) return;
+        this._replacement = res.state;
+        this._deps.onChanged?.();
+    }
+
+    /** 告示開著時才讀一次教官卡（人選來源）；失敗就沿用舊的快取，不擋進學府 */
+    private async _loadReplacementCards(): Promise<void> {
+        const dep = this._deps.replacementNotice;
+        if (!dep || !readAcademyReplacementNoticeEnabledIn(dep.storage)) return;
+        try {
+            this._mentorArchive = await this._deps.loadMentorCards();
+        } catch (err) {
+            console.warn('[AcademyFlow] 讀取教官卡失敗（先生空位人選）', err);
+        }
+    }
+
+    /** 人選來源：轉蛋教官卡與退役教官，排除已任教、借調中、陣亡與不可請來的武將（規則見 AcademyReplacementCandidateSource） */
+    private _replacementCandidates(snap: Readonly<AcademyStateSnapshot>): ReplacementCandidateInput[] {
+        const dep = this._deps.replacementNotice;
+        if (!dep) return [];
+        const child = this._currentChild();
+        const facts: ReadonlyMap<string, ReplacementGeneralFact> = dep.candidateGeneralFacts?.() ?? new Map<string, ReplacementGeneralFact>();
+        return buildAcademyReplacementCandidates({
+            cards: this._mentorArchive.map((c) => ({
+                uid: c.uid,
+                sourceGeneralId: c.sourceGeneralId,
+                source: c.source,
+                retiredAge: c.retiredAge,
+                specialty: c.generalSnapshot ? topTwoLegacyStats(c.generalSnapshot)[0] : '',
+            })),
+            seats: (snap.gimmickStatePayload as { mentors?: unknown }).mentors,
+            lockedUids: this._deps.lockedMentorIds(child?.id),
+            generalFactOf: (id) => facts.get(id),
+        });
+    }
+
+    /** 進學府頁時跳告示一張；戰鬥、打斷、劇情中不跳（只在修業閒置時跳） */
+    private _showReplacement(): void {
+        const dep = this._deps.replacementNotice;
+        const state = this._replacement;
+        const snap = this._snapshot();
+        if (!dep?.show || !state || !snap) return;
+        if (this._mode !== 'idle' || snap.pendingInterrupt) return;
+        if (!isAcademyReplacementNoticeOpen(state)) return;
+        const view = buildAcademyReplacementNoticeView(state, '');
+        if (!view) return;
+        dep.show(view, (button) => this._pressReplacement(button));
+    }
+
+    /** 告示按鈕：請人（PICK）／先請代課（SUBSTITUTE）／晚點再說（DEFER）；延期表寫回本機後收起 */
+    private _pressReplacement(button: NoticeButton): void {
+        const dep = this._deps.replacementNotice;
+        if (!dep || !this._replacement) return;
+        if (button.action === 'PICK') { void this._pickReplacement(button); return; }
+        this._replacement = applyNoticeButton(this._replacement, button);
+        commitAcademyReplacementDeferrals(dep.storage, this._replacement);
+        dep.hide?.();
+        this._deps.onChanged?.();
+    }
+
+    /**
+     * 「請這位來」：先用 assignSingleMentorSeat 補進真的空位（人選函式內再驗，不回算）。
+     * 失敗＝中性提示、不改任何狀態；成功＝流程記為已補、延期表寫回本機、存檔（save.write）；存檔失敗就還原。
+     */
+    private async _pickReplacement(button: NoticeButton): Promise<void> {
+        const dep = this._deps.replacementNotice;
+        const state = this._replacement;
+        const record = this._store.read();
+        if (!dep || !state || !state.pending || !record || this._busy || this._mode !== 'idle') return;
+        // 流程不接受（已處理、或人選不在告示上）→ 不動
+        const replacement = applyNoticeButton(state, button);
+        if (replacement === state) return;
+
+        const snap = record.committed as AcademyStateSnapshot;
+        const mentors = yingchuanStateOf(snap).mentors ?? [];
+        const departed = state.pending.departedTeacherId;
+        const seat = mentors.findIndex((m) => !!m && m.generalId === departed);
+        const card = this._mentorArchive.find((c) => c.uid === button.teacherId);
+        const fail = (): void => { this._deps.toast(this._t('sess.err.action')); };
+        if (seat < 0 || !card) { fail(); return; }
+
+        const def = this._mentorDef(card, this._mentorArchive.indexOf(card), this._ancestors);
+        const cardId = card.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX) ? card.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length) : null;
+        const candidate = cardId !== null ? { ...def, cardId } : def;
+        // 人選來源的名冊事實：來源武將陣亡、被囚、出征、任務中等一律擋（與人選清單同一規則，從嚴）
+        const facts = dep.candidateGeneralFacts?.() ?? new Map<string, ReplacementGeneralFact>();
+        const sourceFact = facts.get(card.sourceGeneralId);
+        const unavailable = sourceFact !== undefined && (sourceFact.dead || sourceFact.unavailable);
+        const locked = new Set(this._deps.lockedMentorIds(this._currentChild()?.id));
+        const hireDeps: YingchuanSeatHireDeps = {
+            isInRoster: (id) => isGeneralInRosterForVacancy(dep.generalStatusOf(id)),
+            isCaptive: () => unavailable,
+            isOnExpedition: () => unavailable,
+            isBorrowed: (id) => locked.has(id) || locked.has(card.uid),
+            isTeaching: (id) => mentors.some((m) => {
+                if (!m) return false;
+                const uid = (m as { uid?: unknown }).uid;
+                return m.generalId === id || uid === id || uid === SUPPORT_MENTOR_UID_PREFIX + id;
+            }),
+        };
+
+        const res = assignSingleMentorSeat(snap, seat, candidate, hireDeps);
+        if (!res.ok) { fail(); return; }
+
+        this._busy = true;
+        this._store.replace({ ...record, committed: res.state });
+        try {
+            await this._persist();
+        } catch {
+            this._store.replace(record);
+            this._deps.toast(this._t('sess.err.save'));
+            return;
+        } finally {
+            this._busy = false;
+        }
+        this._replacement = replacement;
+        commitAcademyReplacementDeferrals(dep.storage, replacement);
+        dep.hide?.();
+        this._refreshSession();
+        this._deps.onChanged?.();
+    }
+
+    /** 大廳學府入口紅點：開關關閉恆為 false；開著時只有延期中的空位才亮 */
+    public get replacementBadge(): boolean {
+        const dep = this._deps.replacementNotice;
+        return dep ? academyReplacementBadgeOf(this._replacement, dep.storage) : false;
     }
 
     public closeAll(): void {
         this._sessionOpen = false;
+        this._deps.replacementNotice?.hide?.();
         this._deps.letters?.close();
         this._outingResult = null;
         this._deps.onSessionClosed?.();

@@ -12,7 +12,8 @@
  * - 典禮文字：結業有走結算入口時，用 buildGraduationCeremonyModel 組出祈禱、評級、師恩、因子逐段文字。
  * 宿主沒給 shop 時完全不顯示買戰法區。
  */
-import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
+import { academyGradeOf, midtermMissRatingDeduction, type AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
+import type { AcademyGradRating } from '../coreux/AcademyGradResultModel';
 import type { AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
 import { buildAcademyGradResultView } from '../coreux/AcademyGradResultModel';
 import type { AcademyGradView } from '../coreux/AcademyGradLayout';
@@ -36,6 +37,21 @@ import {
     type AcademyGraduationViewDeps,
 } from './AcademyGraduationView';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+import { readTeacherGratitude } from '../../core/systems/nurture/AcademyTeacherGratitude';
+import { academyFestivalNameOf } from '../coreux/AcademyFestivalLayout';
+
+/**
+ * 監考一行的教官名：取結業師恩教官（羈絆最高者；目前沒有「教最多次」的計數）。
+ * 查不到名字或沒有師恩就回空字串，畫面不畫這一行；只是演出，不影響分數。
+ */
+export function academyProctorTextOf(result: Readonly<AcademyGraduationResult>, lookup: (key: string) => string): string {
+    const gratitude = readTeacherGratitude(result.general.academyTeacherGratitude);
+    if (!gratitude) return '';
+    const name = academyFestivalNameOf(gratitude.mentorId, '') || academyFestivalNameOf(gratitude.mentorId.replace(/_/g, '-'), '');
+    if (!name) return '';
+    const template = lookup('academy.grad.proctor');
+    return (template && template !== 'academy.grad.proctor' ? template : '監考：{0}').replace('{0}', name);
+}
 
 /** 結業後買戰法的宿主接口；不注入就不顯示買戰法區 */
 export interface AcademyGraduationShopDeps {
@@ -63,6 +79,22 @@ export interface AcademyGraduationDeps<H extends MentorHoldingsHostLike> {
     mobilePage?(view: AcademyGradView | null, press: (action: string) => void): void;
 }
 
+/**
+ * 評級輸入：用結業實際評級的快照（有結算快照就用它，與 settle 同一份）算分與等級；
+ * 等級對不上 result.grade、或快照缺五維，回 null（不畫進度）。
+ */
+function ratingInputOf(result: Readonly<AcademyGraduationWireResult>, snapshot: Readonly<AcademyStateSnapshot>): AcademyGradRating | null {
+    try {
+        const source = result.snapshot ?? snapshot;
+        const deduction = midtermMissRatingDeduction(source.midtermMissed);
+        if (!source.stats) return null;
+        if (academyGradeOf(source.stats, deduction) !== result.grade) return null;
+        return { stats: source.stats, deduction };
+    } catch {
+        return null;
+    }
+}
+
 export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _host: H | null = null;
     private _generalId = '';
@@ -74,6 +106,8 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _buying = false;
     private _open = false;
     private _result: AcademyGraduationWireResult | null = null;
+    /** 評級輸入（五維＋期中扣分）：與結業等級同一份快照算出；對不上就不給，畫面不畫進度 */
+    private _rating: AcademyGradRating | null = null;
     /** 目前寫進彈窗的字與顯示狀態；手機版結業頁用同一份 */
     private _texts: Record<string, string> = {};
     private _actives: Record<string, boolean> = {};
@@ -111,10 +145,12 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     public refreshPage(): void {
         if (!this._deps.mobilePage) return;
         const view = this._open && this._result
-            ? buildAcademyGradResultView(this._result, this._texts, this._actives, this._deps.view().lookup)
+            ? buildAcademyGradResultView(this._result, this._texts, this._actives, this._deps.view().lookup, this._rating)
             : null;
         this._deps.mobilePage(view, (action) => {
             if (action === 'close') { this.setOpen(false); return; }
+            // 「回去練習」：去向還沒定（見派工），目前不做事
+            if (action === 'practice') return;
             const buy = /^buy:(\d+)$/.exec(action);
             if (buy) void this.buyRow(Number(buy[1]));
         });
@@ -150,9 +186,12 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const view = this._deps.view();
         const generalName = view.generalName ?? result.general.name;
         this._result = result;
+        this._rating = ratingInputOf(result, snapshot);
         this._texts = {};
         this._actives = {};
         this._setTexts({ ...academyGraduationTexts(result, { ...view, generalName }) });
+        const proctor = academyProctorTextOf(result, view.lookup ?? ((key: string) => key));
+        if (proctor) this._setTexts({ academyGradProctor: proctor });
         this._showCeremony(result, snapshot);
         this._startShop(generalId, result, snapshot);
         this.setOpen(true);
