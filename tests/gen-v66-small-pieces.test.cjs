@@ -9,22 +9,22 @@ const { PNG } = require('pngjs');
 
 const tool = require('../tools_node/gen-v66-small-pieces.js');
 
-test('共 29 件、名稱唯一、每件 2 倍尺寸渲染', () => {
-    assert.strictEqual(tool.PIECES.length, 29);
-    assert.strictEqual(new Set(tool.PIECES.map((p) => p.name)).size, 29);
+test('共 30 件（25 件＋占位 5）、名稱唯一、每件 2 倍尺寸渲染', () => {
+    assert.strictEqual(tool.PIECES.length, 30);
+    assert.strictEqual(new Set(tool.PIECES.map((p) => p.name)).size, 30);
     for (const p of tool.PIECES) {
         const r = tool.renderPiece(p);
-        assert.strictEqual(r.W, p.w * 2);
-        assert.strictEqual(r.H, p.h * 2);
+        assert.strictEqual(r.W, p.w * 2 + 4, '2 倍 + 外擴 2px 兩側');
+        assert.strictEqual(r.H, p.h * 2 + 4);
         assert.strictEqual(r.buf.length, r.W * r.H * 4);
     }
 });
 
 test('MaxRects：全部裝入 1024，無重疊（含 PAD），不越界', () => {
-    const items = tool.PIECES.map((p) => ({ rel: p.name, w: p.w * 2, h: p.h * 2 }));
+    const items = tool.PIECES.map((p) => { const r = tool.renderPiece(p); return { rel: p.name, w: r.W, h: r.H }; });
     const r = tool.packSingle(items, tool.SIZE);
     assert.deepStrictEqual(r.failed, []);
-    assert.strictEqual(r.placed.length, 29);
+    assert.strictEqual(r.placed.length, 30);
     for (const a of r.placed) {
         assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= tool.SIZE && a.y + a.h <= tool.SIZE, a.rel);
         for (const b of r.placed) {
@@ -47,13 +47,15 @@ test('run 產出圖集、json 與 meta（乾跑不寫檔）', () => {
         assert.strictEqual(fs.readdirSync(tmp).length, 0);
         assert.strictEqual(tool.run(['--out', tmp]), 0);
         const png = PNG.sync.read(fs.readFileSync(path.join(tmp, 'v66_flow_atlas_1.png')));
-        assert.strictEqual(png.width, 1024);
-        assert.strictEqual(png.height, 1024);
+        assert.strictEqual(png.width, tool.SIZE);
+        assert.strictEqual(png.height, tool.SIZE);
         const meta = JSON.parse(fs.readFileSync(path.join(tmp, 'v66_flow_atlas_1.png.meta'), 'utf8'));
         assert.strictEqual(meta.userData.compressSettings ? meta.userData.compressSettings.presetId : null, 'astc6x6-alpha');
         const man = JSON.parse(fs.readFileSync(path.join(tmp, 'v66_flow_atlas.json'), 'utf8'));
-        assert.strictEqual(Object.keys(man.frames).length, 29);
-        assert.deepStrictEqual(man.frames.reconnect_capsule.insets, [36, 36, 36, 36]);
+        assert.strictEqual(Object.keys(man.frames).length, 30);
+        assert.deepStrictEqual(man.frames.reconnect_capsule.insets, [38, 38, 0, 0]);
+        assert.deepStrictEqual(man.frames.popup_card.insets, [106, 106, 106, 106]);
+        assert.strictEqual(man.frames.ph_siege.placeholder, true);
         assert.strictEqual(man.frames.dot_red.insets, undefined);
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });

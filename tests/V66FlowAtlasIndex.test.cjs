@@ -22,7 +22,7 @@ test('命中小件：回傳圖集檔名與 manifest 相同的矩形', () => {
         w: manifest.frames.reconnect_capsule.w,
         h: manifest.frames.reconnect_capsule.h,
     });
-    assert.deepStrictEqual(f.insets, [36, 36, 36, 36]);
+    assert.deepStrictEqual(f.insets, [38, 38, 0, 0]);
 });
 
 test('查無小件回傳 null（不拋錯、不取到原型屬性）', () => {
@@ -30,9 +30,9 @@ test('查無小件回傳 null（不拋錯、不取到原型屬性）', () => {
     assert.strictEqual(idx.v66FlowFrameOf('toString'), null);
 });
 
-test('29 件全數可取，且子矩形在 1024 圖集內', () => {
+test('30 件全數可取，且子矩形在 1024 圖集內', () => {
     const names = Object.keys(manifest.frames);
-    assert.strictEqual(names.length, 29);
+    assert.strictEqual(names.length, 30);
     for (const n of names) {
         const f = idx.v66FlowFrameOf(n);
         assert.ok(f, n);
@@ -41,7 +41,7 @@ test('29 件全數可取，且子矩形在 1024 圖集內', () => {
 });
 
 test('圖集路徑與 tag 常數', () => {
-    const f = idx.v66FlowFrameOf('star');
+    const f = idx.v66FlowFrameOf('card_bg');
     assert.strictEqual(idx.v66FlowSheetPath(f), 'ui-atlas/v66-flow/v66_flow_atlas_1');
     assert.strictEqual(idx.V66_FLOW_ATLAS_TAG, 'ui-atlas:v66-flow');
 });
