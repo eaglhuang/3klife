@@ -33,7 +33,7 @@ import { coalesceSave } from '../systems/CoalesceSave';
 import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
-import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, hasAdultOnlyGiftTag, isAdultAge, setActualAgeSource, setHouseholdAdultSource } from '../systems/AdultGate';
 import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
 import { setFirstYearSaveSource } from '../systems/FirstYearText';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
@@ -1596,7 +1596,7 @@ export class GameSession implements AcademyRecordPort {
         const work = this._lifeWorks.work(workUid);
         if (!work || work.heirloom) return null;
         const skills = work.makers.map((m) => m.skillId);
-        if (giftTagsOfSkills(skills).includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
+        if (hasAdultOnlyGiftTag(giftTagsOfSkills(skills)) && this.wineRefusal(generalId)) return null;
         const wanted = this._giftWorkTotal(generalId, work).delta;
         return { wanted, willAdd: Math.min(wanted, this.seasonFriendshipRoom(generalId)) };
     }
@@ -2586,6 +2586,13 @@ export class GameSession implements AcademyRecordPort {
     public actualAgeOf(generalId: string): number | undefined {
         const own = this._roster.getAll().find((g) => g.id === generalId);
         return own ? own.age : this._generalTemplates.find((g) => g.id === generalId)?.age;
+    }
+
+    /** 女性武將（送禮說明用「她」）；查不到當男性 */
+    public isFemaleGeneral(generalId: string): boolean {
+        const own = this._roster.getAll().find((g) => g.id === generalId);
+        const g = own ?? this._generalTemplates.find((t) => t.id === generalId);
+        return g?.gender === '女' || g?.gender === 'female';
     }
 
     /** 能不能碰戀愛／喝酒內容（AdultGate：未滿 18 或年齡不明都是否） */
@@ -3693,7 +3700,7 @@ export class GameSession implements AcademyRecordPort {
     /** 這件作品是酒而送不得的原因；不是酒或可以送回 null */
     public wineGiftRefusal(generalId: string, workUid: string): 'household' | 'guest' | null {
         const work = this._lifeWorks.work(workUid);
-        if (!work || !giftTagsOfSkills(work.makers.map((m) => m.skillId)).includes(WINE_GIFT_TAG)) return null;
+        if (!work || !hasAdultOnlyGiftTag(giftTagsOfSkills(work.makers.map((m) => m.skillId)))) return null;
         return this.wineRefusal(generalId);
     }
 
@@ -3707,7 +3714,7 @@ export class GameSession implements AcademyRecordPort {
         const makerSkills = work.makers.map((m) => m.skillId);
         const tags = giftTagsOfSkills(makerSkills);
         // 含酒的作品：當家或對方未成年都不能送（作品留在帳本）
-        if (tags.includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
+        if (hasAdultOnlyGiftTag(tags) && this.wineRefusal(generalId)) return null;
         // 本季好感已滿：不扣作品
         if (this.seasonFriendshipRoom(generalId) === 0) { this._noticeSeasonFull(generalId); return null; }
         const { result, renew, delta: wanted } = this._giftWorkTotal(generalId, work);

@@ -4,5 +4,7 @@
   "ui.gift.panel.empty": "No works to give right now.",
   "ui.gift.panel.close": "Close",
   "ui.gift.result": "Affection +{0}.",
-  "ui.gift.failed": "This work can't be given right now."
+  "ui.gift.failed": "This work can't be given right now.",
+  "ui.gift.unfit_him": "This gift isn't suitable for him.",
+  "ui.gift.unfit_her": "This gift isn't suitable for her."
 }

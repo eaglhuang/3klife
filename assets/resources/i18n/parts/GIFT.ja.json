@@ -4,5 +4,7 @@
   "ui.gift.panel.empty": "今は渡せる作品がありません。",
   "ui.gift.panel.close": "閉じる",
   "ui.gift.result": "好感度 +{0}。",
-  "ui.gift.failed": "この作品は今は渡せません。"
+  "ui.gift.failed": "この作品は今は渡せません。",
+  "ui.gift.unfit_him": "この贈り物は彼には向かない。",
+  "ui.gift.unfit_her": "この贈り物は彼女には向かない。"
 }

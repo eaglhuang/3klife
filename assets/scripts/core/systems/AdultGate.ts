@@ -14,6 +14,26 @@ import { isLoopSkippedLine } from './LoopLineSkip';
 export { ADULT_ONLY_AGE, isAdultAge };
 /** 含酒的生活作品送禮標籤 */
 export const WINE_GIFT_TAG = 'tag_wine';
+/** 賭具的送禮標籤：比照酒，未成年與年齡不明不能送 */
+export const GAMBLING_GIFT_TAG = 'tag_gambling';
+/** 送了會擋未成年與年齡不明的禮物標籤（酒、賭具） */
+export const ADULT_ONLY_GIFT_TAGS: readonly string[] = [WINE_GIFT_TAG, GAMBLING_GIFT_TAG];
+
+/** 這組送禮標籤裡有沒有成年限定的（酒、賭具） */
+export function hasAdultOnlyGiftTag(tags: readonly string[]): boolean {
+    return tags.some((t) => ADULT_ONLY_GIFT_TAGS.includes(t));
+}
+
+/** 送禮閘純判定：含酒或賭具，且收禮者年齡不明或未滿 ADULT_ONLY_AGE 就擋 */
+export function isAdultOnlyGiftBlocked(tags: readonly string[], age: number | undefined): boolean {
+    return hasAdultOnlyGiftTag(tags) && !isAdultAge(age);
+}
+
+/** 送酒、送賭具給未成年或年齡不明的說明（依性別用「他」或「她」） */
+export const GIFT_UNFIT_HIM_KEY = 'ui.gift.unfit_him';
+export const GIFT_UNFIT_HIM_TEXT = '這份禮不適合送給他';
+export const GIFT_UNFIT_HER_KEY = 'ui.gift.unfit_her';
+export const GIFT_UNFIT_HER_TEXT = '這份禮不適合送給她';
 
 let actualAgeSource: ((generalId: string) => number | undefined) | null = null;
 

@@ -18,7 +18,7 @@ import type { UxItem } from '../../coreux/UxDraw';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../../core/systems/AdultGate';
+import { GIFT_UNFIT_HER_KEY, GIFT_UNFIT_HER_TEXT, GIFT_UNFIT_HIM_KEY, GIFT_UNFIT_HIM_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../../core/systems/AdultGate';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import generalsJson from '../../../../resources/data/generals.json';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -29,7 +29,9 @@ export const LIFE_GIFT_WINDOW_NAME = 'LifeGiftWindow';
 export function wineGiftRefusalText(generalId: string, workUid: string): string | null {
     const why = services().session.wineGiftRefusal(generalId, workUid);
     if (!why) return null;
-    return why === 'household' ? services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT) : services().i18n.tr(GUEST_WINE_KEY, GUEST_WINE_TEXT);
+    if (why === 'household') return services().i18n.tr(HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT);
+    const her = services().session.isFemaleGeneral(generalId);
+    return services().i18n.tr(her ? GIFT_UNFIT_HER_KEY : GIFT_UNFIT_HIM_KEY, her ? GIFT_UNFIT_HER_TEXT : GIFT_UNFIT_HIM_TEXT);
 }
 
 export interface LifeGiftWindowOptions {

@@ -4,5 +4,7 @@
   "ui.gift.panel.empty": "目前沒有可以送的作品。",
   "ui.gift.panel.close": "關閉",
   "ui.gift.result": "好感 +{0}。",
-  "ui.gift.failed": "這件作品現在送不出去。"
+  "ui.gift.failed": "這件作品現在送不出去。",
+  "ui.gift.unfit_him": "這份禮不適合送給他",
+  "ui.gift.unfit_her": "這份禮不適合送給她"
 }
