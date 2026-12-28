@@ -27,7 +27,7 @@ export function createAcademyGrowthRulesBoundarySuite(): TestSuite {
         assert.equals('VERY_LOW', moodTierOf(0).id);
     });
 
-    suite.test('心情上限 100：clampMood 為 100，收益 ×1.16（絕好調），分段為絕好調', () => {
+    suite.test('心情上限 100：clampMood 為 100，收益 ×1.16（絕佳），分段為絕佳', () => {
         const max = ACADEMY_GROWTH_RULES.mood.max;
         assert.equals(max, clampMood(max));
         assert.equals(116, moodGainPct(max));

@@ -39,7 +39,7 @@ export function createAcademyCampusEventSuite(): TestSuite {
         assert.equals(29, settleSchoolEvent(byId('acad_02'), 'pol', ctx({ stats: { str: 50, lea: 50, int: 50, pol: 30, cha: 50 } })).stats.pol, '壞結果 -1');
     });
 
-    suite.test('絕好調時指定事件必定成功', () => {
+    suite.test('絕佳時指定事件必定成功', () => {
         const weak = { str: 30, lea: 50, int: 60, pol: 50, cha: 40 };
         assert.isTrue(settleSchoolEvent(byId('acad_19'), 'str', ctx({ stats: weak, mood: 90 })).succeeded === true);
         assert.isTrue(settleSchoolEvent(byId('acad_19'), 'str', ctx({ stats: weak, mood: 45 })).succeeded === false);

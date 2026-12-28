@@ -201,12 +201,12 @@ export function createAcademyPrayerBoundarySuite(): TestSuite {
 
     // ---- 五、數值門檻邊界 ----
 
-    suite.test('心情門檻：正好 80 為絕好調 ×1.2、79 為好調 ×1.1、0 為絕不調 ×0.8', () => {
+    suite.test('心情門檻：正好 80 為絕佳 ×1.2、79 為好調 ×1.1、0 為絕不調 ×0.8', () => {
         const at = (mood: number) => must(computeGoddessPrayer(blankInput({ mood })));
-        assert.equals('BEST', at(80).moodTierId, '80 應為絕好調');
+        assert.equals('BEST', at(80).moodTierId, '80 應為絕佳');
         assert.equals('GOOD', at(79).moodTierId, '79 應為好調');
         assert.equals('WORST', at(0).moodTierId, '0 應為絕不調');
-        assert.equals(1.2, at(80).perStat.str.moodMul, '絕好調倍率');
+        assert.equals(1.2, at(80).perStat.str.moodMul, '絕佳倍率');
     });
 
     suite.test('心情缺值用設定初始值（60 → 好調）', () => {

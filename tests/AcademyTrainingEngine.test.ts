@@ -460,7 +460,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(JSON.stringify(replay), JSON.stringify(resolveAcademyAction(createAcademySnapshot({ ...ADMISSION, initialEnergy: 0 }), { actionType: 'TRAIN', targetStat: 'str' })));
     });
 
-    suite.test('心情分段：絕好調 ×1.16、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
+    suite.test('心情分段：絕佳 ×1.16、好調 ×1.10、普通 ×1.00、不調 ×0.92、絕不調 ×0.85；入學預設 60', () => {
         assert.equals(116, moodGainPct(80));
         assert.equals(110, moodGainPct(60));
         assert.equals(100, moodGainPct(30));
@@ -587,7 +587,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals(32, seasonEventDrawTurn(3));
     });
 
-    suite.test('心情分段邊界（moodTierOf）：0 絕不調、10 不調、30 普通、60 好調、80 絕好調；小數無條件捨去，越界夾回', () => {
+    suite.test('心情分段邊界（moodTierOf）：0 絕不調、10 不調、30 普通、60 好調、80 絕佳；小數無條件捨去，越界夾回', () => {
         assert.equals('VERY_LOW', moodTierOf(0).id);
         assert.equals('VERY_LOW', moodTierOf(9).id);
         assert.equals('LOW', moodTierOf(10).id);
@@ -603,7 +603,7 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         assert.equals('VERY_LOW', moodTierOf(-5).id);
         assert.equals('EXCELLENT', moodTierOf(150).id);
         assert.equals('GOOD', moodTierOf(undefined).id);
-        assert.equals('絕好調', moodTierOf(80).label);
+        assert.equals('絕佳', moodTierOf(80).label);
     });
 
     suite.test('季序邊界（seasonIndexOf）：每季 9 回合，1～9 為第 0 季，28～36 為第 3 季', () => {
