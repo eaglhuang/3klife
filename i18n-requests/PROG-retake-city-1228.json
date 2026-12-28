@@ -1,0 +1,6 @@
+{
+  "task": "retake-city",
+  "requests": [
+    { "key": "ui.rival.ux.won_retake", "zhTW": "奪回了{0}", "screen": "征伐結果頁大標（打贏且拿回失城）", "maxWidth": 24, "note": "{0}＝城名" }
+  ]
+}

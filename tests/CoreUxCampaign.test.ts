@@ -67,6 +67,17 @@ export function createCoreUxCampaignSuite(): TestSuite {
         assert.isTrue(ask(1.15).includes('敵方有效兵力約 10,350（假消息 ×1.15）'), ask(1.15));
     });
 
+    suite.test('奪回失城：結果頁寫拿回哪座城；沒奪回照舊', async () => {
+        const run = async (takes: boolean) => {
+            let lost = [{ id: 'jiangling', name: '江陵' }];
+            const d = deps(world(), { lostCities: () => lost, recordBattle: () => { if (takes) lost = []; } });
+            return words(campaignResultScreen(1920, 1080, (await sortie(d, 'wei'))!, leader('wei'), t).items);
+        };
+        const back = await run(true);
+        assert.isTrue(back.includes('奪回了江陵') && !back.includes('擊退敵軍'), back);
+        assert.isFalse((await run(false)).includes('奪回了'));
+    });
+
     suite.test('出征：黃金入帳、先寫戰報再存檔，結果與實際存檔一致', async () => {
         const d = deps(world('wei', { relation: -30 }));
         const r = (await sortie(d, 'wei'))!;

@@ -106,6 +106,8 @@ export const REACTION_HOLD_SECONDS = 1.2;
 export class LordInteractionFlow {
     private readonly controller: LordInteractionController;
     private active = false;
+    /** 剛選完、台詞與飄字還在播：按鈕還在畫面上，再按不能算到下一件頭上 */
+    private holding = false;
 
     constructor(private readonly deps: LordInteractionFlowDeps) {
         this.controller = new LordInteractionController(
@@ -148,15 +150,18 @@ export class LordInteractionFlow {
 
     /** 玩家點了某個選項。 */
     public choose(choiceId: string): boolean {
+        if (this.holding) return false;
         const chosen = this.controller.current;
         const result = this.controller.choose(choiceId);
         if (!result) return false;
         this.deps.applyPlayerDelta(result.playerDelta);
         for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
         if (chosen) this.deps.onChosen?.(chosen.id);
+        this.holding = true;
         this.deps.view.showReaction(result.reaction);
         this.deps.view.showFloatLines(result.lines);
         this.deps.schedule(() => {
+            this.holding = false;
             if (result.next) this.showCurrent();
             else this.finish();
         }, REACTION_HOLD_SECONDS);

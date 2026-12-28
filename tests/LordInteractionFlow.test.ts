@@ -179,6 +179,18 @@ export function createLordInteractionFlowSuite(): TestSuite {
         assert.equals(2, h.deltas.length);
     });
 
+    suite.test('停留期間連按不算數：下一件沒看到不能先被回掉', () => {
+        const h = harness();
+        h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), tradeEvent()] });
+        h.choose('decline');
+        h.choose('buy');
+        assert.equals(1, h.deltas.length);
+        assert.equals(1, h.flow.remaining);
+        h.runScheduled();
+        h.choose('decline');
+        assert.equals(2, h.deltas.length);
+    });
+
     suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
         const h = harness();
         h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });

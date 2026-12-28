@@ -18,6 +18,7 @@ import type { GameSession } from '../../../core/managers/GameSession';
 import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
 import { nationDef } from '../../../core/systems/RivalNations';
 import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
+import { siegeCityName } from '../../../core/systems/SiegeText';
 import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
 import { territoryUpgradeOf } from './LobbyRivalUpgrade';
 import type { CampaignDeps } from '../../coreux/CampaignModel';
@@ -166,6 +167,7 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
         random: () => ctx.random(),
         season: () => seasonOf(s()),
         sortiesLeft: () => campaignSortiesLeft(s().rivals, seasonOf(s())),
+        lostCities: (nationId) => s().citiesToRetake(nationId).map((id) => ({ id, name: siegeCityName(id, (key, zh) => { const found = ctx.lookup?.(key); return found && found !== key ? found : zh; }) })),
         recordBattle: (squad, nationId, battle) => { s().recordRivalCampaign(squad, nationId, battle); },
         // 宣戰：配偶母國牽掛（心情、忠誠下降並擋出征）與季事件，與舊外交畫面同一組動作
         recordWar: (nationId, message) => { s().beginHomeWar(nationId); s().recordRivalDiplomacy('war', nationId, message); },

@@ -31,6 +31,8 @@ export interface CampaignDeps {
     enemyFactor?: (nationId: string) => number;
     /** 出征前想提醒的事（打聽到的情報、假消息下場）；沒給＝不多寫 */
     briefing?: (nationId: string) => readonly string[];
+    /** 被這一家拿走、還沒奪回的城（名稱已翻好）；沒給＝結果頁不寫奪回 */
+    lostCities?: (nationId: string) => readonly { id: string; name: string }[];
 }
 
 export type CampaignPick = 'sortie' | 'war';
@@ -40,6 +42,8 @@ export interface CampaignResult {
     squad: readonly CampaignGeneral[];
     /** 錢包實際多了多少 */
     gold: number;
+    /** 這一仗奪回的城名 */
+    retaken?: string;
     troops: CampaignChange; territories: CampaignChange; relation: CampaignChange;
 }
 
@@ -74,15 +78,19 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
     const first = autoResolveBattle(world, nationId, fighters, d.random, d.enemyFactor?.(nationId) ?? 1);
     // 開戰才算一次：走到這裡就是出征；取消、被擋、宣戰都不會進來
     const season = d.season?.();
+    const lost = d.lostCities?.(nationId) ?? [];
     const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, nationId, season) };
     const purse = d.gold();
     if (battle.goldReward > 0) d.grantGold(battle.goldReward);
     const gold = d.gold() - purse;
     d.recordBattle(fighters, nationId, battle);
+    // recordBattle 已經改好城主：原本丟的城不在清單裡了，就是這一仗奪回的
+    const still = new Set((d.lostCities?.(nationId) ?? []).map((c) => c.id));
+    const retaken = lost.find((c) => !still.has(c.id))?.name;
     await d.setWorld(battle.world);
     const after = rivalNation(battle.world, nationId)!;
     return {
-        nationId, win: battle.win, land: battle.territoryGained, squad, gold,
+        nationId, win: battle.win, land: battle.territoryGained, squad, gold, ...(retaken ? { retaken } : {}),
         troops: { before: before.troops, after: after.troops },
         territories: { before: before.territories, after: after.territories },
         relation: { before: before.relation, after: after.relation },

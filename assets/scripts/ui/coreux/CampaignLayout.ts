@@ -110,7 +110,7 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
     drawSquad(p, out, { x, y, w: inner, h: headH }, v.squad, false);
     y += headH + gap;
     const head = v.win ? (v.land ? 'ui.rival.ux.won_repel' : 'ui.rival.ux.won_gold') : 'ui.rival.ux.lost_head';
-    out.push({ k: 'text', text: t(head), size: p ? 24 : 52, color: 'hi', bold: true, align: 'center', x, y, w: inner, h: titleH });
+    out.push({ k: 'text', text: v.retaken ? t('ui.rival.ux.won_retake', v.retaken) : t(head), size: p ? 24 : 52, color: 'hi', bold: true, align: 'center', x, y, w: inner, h: titleH });
     y += titleH + gap / 2;
     rows.forEach((row) => {
         const line = { y, h: rowH - 2 };

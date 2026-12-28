@@ -7088,7 +7088,7 @@ export class GameSession implements AcademyRecordPort {
             this._cityOwnerCode = owned.owners;
             return owned.cityId;
         }
-        const lost = aimed !== undefined ? [aimed] : this._citiesToRetake(nationId);
+        const lost = aimed !== undefined ? [aimed] : this.citiesToRetake(nationId);
         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
@@ -7096,7 +7096,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 被那一家拿走、出征時優先奪回的城（?rivalGrowth=1） */
-    private _citiesToRetake(nationId: string): readonly string[] {
+    public citiesToRetake(nationId: string): readonly string[] {
         return rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
     }
 
@@ -7118,7 +7118,7 @@ export class GameSession implements AcademyRecordPort {
         const leadId = this.getDeployableGenerals()[0]?.id;
         if (!leadId) return null;
         const cities = this._sortieCities();
-        const cityId = captureTargetCity(cities, nationId, worldTableOn() ? this._citiesToRetake(nationId) : []);
+        const cityId = captureTargetCity(cities, nationId, worldTableOn() ? this.citiesToRetake(nationId) : []);
         if (cityId === undefined) return null;
         const roster = officerIdsOf(nation);
         const away = new Set([...Object.keys(this._worldSave.worldOfficers ?? {}), ...Array.from(this._permanentlyOwnedGeneralIds()), ...Array.from(this.heldPrisonerIds())]);

@@ -12,6 +12,7 @@ const RIVAL_PENDING_TEXT = {
     'ui.rival.ux.sortie_command_win_chance': '親自打贏：占城，也有機會抓到敵將。',
     'ui.rival.ux.sortie_command_lose': '親自打輸：主將可能被擒。撤退也算一次。',
     'ui.rival.ux.sortie_command_none': '現在不能親自指揮，請交給部下。',
+    'ui.rival.ux.won_retake': '奪回了{0}',
 };
 
 export const RIVAL_TEXT = {
