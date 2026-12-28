@@ -5,6 +5,12 @@
  * 事件名照其定義在此重寫一份。合入後應改為 import 同一組常數，避免字串飄移。
  *
  * 開關：worldTableOn()（與糧倉入口同一把）。關著時收到事件也不動作，行為與改動前相同。
+ * 兩個開關的關係（頂欄糧草可點 = 兩者同時開）：
+ *   1. V66_TOP_RES_TAP（V66TopResTap.ts，預設 false）：只有它為 true 時，LobbyScene 才掛頂欄三格與點擊範圍，
+ *      所以關著時根本不會發出 V66_RES_TAP_GRAIN 事件。
+ *   2. worldTableOn()（糧倉入口）：本接收端的 enabled 閘門，關著時即使收到事件也不開糧倉。
+ *   兩者都開，糧草才會開糧倉；任一關著，糧草都不可點、行為與改動前相同。本檔不另外 import V66_TOP_RES_TAP，
+ *   以免破壞既有測試對 worldTableOn 單獨開關的預期。
  * 金（GOLD）、銀兩（SILVER）本輪只留 TODO，等天下總表做好再接。
  */
 import { worldTableOn } from '../../core/world/CityStartOwners';
