@@ -18,6 +18,8 @@ import { TestSuite, assert } from './TestRunner';
 const SEED = '0123456789abcdef'.repeat(4);
 const OTHER_SEED = 'fedcba9876543210'.repeat(4);
 const VIEWS: readonly BattleViewMode[] = ['front', 'angled'];
+/** 多回合比對的回合上限（打滿即停；分出勝負也提前停） */
+const MAX_TURNS = 12;
 
 /** 按一下視角（開關開、非演出中）：只改畫面狀態，不碰結算 */
 function pressViewButton(mode: BattleViewMode): BattleViewMode {
@@ -105,15 +107,22 @@ function controllerBattle(view: BattleViewMode, seed: string): Record<string, un
     ctrl.state.addUnit(createTroop('e-1', Faction.Enemy, 0, 5));
     ctrl.state.addUnit(createTroop('e-2', Faction.Enemy, 2, 5));
     // 每回合的正確呼叫順序：advanceTurn 之後必須接 finalizeAdvanceTurn（否則回合數不推進）
+    // 結束條件：打滿 MAX_TURNS 回合，或分出勝負（result 已定，之後不再推進，不補記錄）
     const trace: Record<string, unknown>[] = [];
-    for (let i = 0; i < 12; i++) {
+    let result: string = 'ongoing';
+    for (let i = 0; i < MAX_TURNS && result === 'ongoing'; i++) {
         ctrl.advanceTurn();
-        const result = ctrl.finalizeAdvanceTurn();
+        result = ctrl.finalizeAdvanceTurn();
         trace.push(turnRecord(ctrl, playerGeneral, enemyGeneral, draws, result));
     }
     const last = trace[trace.length - 1];
     return {
         turn: last.turn,
+        endTurn: last.turn,
+        result,
+        turnsPlayed: trace.length,
+        playerTroops: aliveTroops(ctrl, Faction.Player),
+        enemyTroops: aliveTroops(ctrl, Faction.Enemy),
         units: last.units,
         playerGeneralHp: last.playerGeneralHp,
         enemyGeneralHp: last.enemyGeneralHp,
@@ -123,6 +132,12 @@ function controllerBattle(view: BattleViewMode, seed: string): Record<string, un
         trace,
         _viewAfterPress: mode, // 只記錄，不參與比對
     };
+}
+
+/** 場上還活著的兵（不含主將）數 */
+function aliveTroops(ctrl: BattleController, faction: Faction): number {
+    return Array.from(ctrl.state.units.values())
+        .filter((u) => u.faction === faction && !u.isDead()).length;
 }
 
 /** 回傳兩段逐回合紀錄第一個不同的回合索引（0 起算），全部相同回 -1 */
@@ -165,24 +180,38 @@ export function createBigHeadViewSettlementSuite(): TestSuite {
     suite.test('BattleController 多回合戰鬥：同一種子，正面大頭與斜角的兵力、主將血、精力、回合數逐欄相同', () => {
         const [front, angled] = VIEWS.map((v) => controllerBattle(v, SEED));
         assert.equals(settlementFields(angled), settlementFields(front));
-        assert.isTrue(Number(front.turn) >= 12, '應已推進 12 回合：' + JSON.stringify(front));
+        assert.isTrue(front.result !== 'ongoing' || front.turnsPlayed === MAX_TURNS, '應打滿 12 回合或已分出勝負：' + JSON.stringify(front));
     });
 
-    suite.test('BattleController 多回合戰鬥 × 20 組種子：每組 12 回合逐回合比對（兵力、主將血、精力、回合、抽樣次數）兩視角全部一致', () => {
+    suite.test('BattleController 多回合戰鬥 × 20 組種子：每組打滿 12 回合或分出勝負為止；兩視角的結束回合、勝負、兵數與逐回合紀錄全部一致；打滿 12 回合的組數 ≥ 10', () => {
         const report: string[] = [];
+        const distribution: string[] = [];
+        let fullTwelve = 0;
+        let decided = 0;
         for (const seed of seedList(20)) {
             const front = controllerBattle('front', seed);
             const angled = controllerBattle('angled', seed);
-            const frontTrace = front.trace as unknown[];
-            const angledTrace = angled.trace as unknown[];
-            if (frontTrace.length !== 12 || angledTrace.length !== 12) {
-                report.push(`${seed.slice(0, 4)}: 紀錄長度 ${frontTrace.length}/${angledTrace.length}`);
-                continue;
+            const label = seed.slice(0, 4);
+            const mismatch: string[] = [];
+            for (const key of ['endTurn', 'result', 'turnsPlayed', 'playerTroops', 'enemyTroops'] as const) {
+                if (JSON.stringify(front[key]) !== JSON.stringify(angled[key])) {
+                    mismatch.push(`${key} ${String(front[key])}/${String(angled[key])}`);
+                }
             }
-            const d = firstDivergentTurn(frontTrace, angledTrace);
-            if (d >= 0) report.push(`${seed.slice(0, 4)}: 第 ${d + 1} 回合不同`);
+            const d = firstDivergentTurn(front.trace as unknown[], angled.trace as unknown[]);
+            if (d >= 0) mismatch.push(`第 ${d + 1} 回合不同`);
+            if (mismatch.length > 0) report.push(`${label}: ${mismatch.join('、')}`);
+
+            const isFull = front.result === 'ongoing' && front.turnsPlayed === MAX_TURNS;
+            if (isFull) fullTwelve += 1;
+            else decided += 1;
+            distribution.push(`${label}:${isFull ? '滿12' : String(front.result) + '@' + String(front.endTurn)}`);
         }
-        assert.isTrue(report.length === 0, '不一致的種子：' + report.join('；'));
+        assert.isTrue(report.length === 0, '兩視角不一致的種子：' + report.join('；'));
+        assert.isTrue(
+            fullTwelve >= 10,
+            `打滿 12 回合的組數 ${fullTwelve}（分勝負 ${decided}），應 ≥ 10；分布：${distribution.join(' ')}`,
+        );
     });
 
     suite.test('BattleController：戰鬥確實有結算（至少一方兵力或主將血有減少）', () => {
