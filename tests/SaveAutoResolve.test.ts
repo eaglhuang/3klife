@@ -2,8 +2,9 @@
 import { assert, TestSuite } from './TestRunner';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
-import { afterVerify, noteRestart, noteRestore, resolveSaves, summarizeSave, type SaveDecision } from '../assets/scripts/core/storage/SaveAutoResolve';
+import { afterVerify, mergeAccountRetired, noteRestart, noteRestore, resolveSaves, summarizeSave, type SaveDecision } from '../assets/scripts/core/storage/SaveAutoResolve';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { SyncManager } from '../assets/scripts/core/systems/SyncManager';
 
 /** 一支手機：season＝第幾季（0 起算） */
 function phone(gameId: string) {
@@ -103,6 +104,117 @@ export function createSaveAutoResolveSuite(): TestSuite {
             assert.equals('use-local', d.action, d.reason);
             assert.equals('cloud', d.backup);
         }
+    });
+
+    suite.test('重新開始／還原：手機記下換掉的編號；雲端是那一局就不接回', async () => {
+        const store = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(store);
+        const template = new GameSession(1).createSnapshot();
+        const save = (id: string, s = service) => s.save({ ...template, npcPlayerId: id });
+        await save('old');
+        assert.isTrue((await service.restartWithBackup()).ok);
+        const next = new PlayerSaveService(store);
+        assert.isTrue(await next.isRetiredGame('old'));
+        await save('new', next);
+        const sync = new SyncManager();
+        sync.setServerUrl('http://sync.test');
+        sync.setRetiredGameCheck((id) => next.isRetiredGame(id));
+        const original = globalThis.fetch;
+        let cloudId = 'old';
+        globalThis.fetch = (async () => new Response(JSON.stringify({ success: true, anchorHash: 'h', snapshot: { npcPlayerId: cloudId } }))) as typeof fetch;
+        try {
+            assert.equals(null, await sync.pullLatest());
+            cloudId = 'elsewhere';
+            assert.isTrue((await sync.pullLatest()) !== null, '沒標作廢的照比年季');
+            assert.isTrue((await next.restoreFromRestartBackup()).ok);
+            cloudId = 'old';
+            assert.isTrue((await sync.pullLatest()) !== null, '還原後撤銷');
+            assert.equals('new/old', `${(await next.retiredRecord()).retired.join()}/${(await next.retiredRecord()).revived.join()}`);
+        } finally { globalThis.fetch = original; }
+    });
+
+    suite.test('作廢紀錄寫不進去：重新開始／還原回失敗、什麼都不動；目前這局不算作廢', async () => {
+        const store = new MemoryStorageAdapter();
+        const set = store.set.bind(store);
+        let broken = false;
+        store.set = async <T>(key: string, value: T): Promise<void> => {
+            if (broken && key === 'player.save.retired') throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+            await set(key, value);
+        };
+        const template = new GameSession(1).createSnapshot();
+        const open = () => new PlayerSaveService(store);
+        const save = (id: string) => open().save({ ...template, npcPlayerId: id });
+        await save('g1');
+        broken = true;
+        assert.equals(false, (await open().restartWithBackup()).ok);
+        assert.equals('g1', (await open().load())?.npcPlayerId);
+        broken = false;
+        assert.equals(true, (await open().restartWithBackup()).ok);
+        await save('g2');
+        broken = true;
+        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
+        assert.equals('g2', (await open().load())?.npcPlayerId);
+        assert.equals(false, await open().isRetiredGame('g2'));
+        broken = false;
+        // 只有最後那筆撤銷寫不進去：還原回的局仍拉得到雲端
+        let writes = 0;
+        store.set = async <T>(key: string, value: T): Promise<void> => {
+            if (key === 'player.save.retired' && ++writes > 1) throw new Error('full');
+            await set(key, value);
+        };
+        assert.equals(true, (await open().restoreFromRestartBackup()).ok);
+        assert.equals(false, await open().isRetiredGame('g1'));
+        assert.equals(true, await open().isRetiredGame('g2'));
+    });
+
+    suite.test('重新開始／還原／放棄寫到一半失敗：撤銷作廢紀錄；撤銷寫不進也不列目前這局', async () => {
+        const store = new MemoryStorageAdapter();
+        const set = store.set.bind(store);
+        const remove = store.delete.bind(store);
+        let badSet = (_key: string): boolean => false;
+        let badDelete = (_key: string): boolean => false;
+        store.set = async <T>(key: string, value: T): Promise<void> => { if (badSet(key)) throw new Error('full'); await set(key, value); };
+        store.delete = async (key: string): Promise<void> => { if (badDelete(key)) throw new Error('io'); await remove(key); };
+        const template = new GameSession(1).createSnapshot();
+        const open = () => new PlayerSaveService(store);
+        const save = (id: string) => open().save({ ...template, npcPlayerId: id });
+        const stored = async () => ((await store.get<{ retired: string[] }>('player.save.retired'))?.retired ?? []).join();
+        await save('g1');
+        badSet = (key) => key === 'player.save.restart';
+        assert.equals(false, (await open().restartWithBackup()).ok);
+        assert.equals('', await stored(), '寫備份失敗');
+        badSet = () => false;
+        badDelete = (key) => key === 'player.save.bak';
+        assert.equals(false, (await open().restartWithBackup()).ok);
+        assert.equals('', await stored(), '清除失敗');
+        assert.equals(false, await open().abandonUnreadableSave());
+        assert.equals('', await stored(), '放棄失敗');
+        badDelete = () => false;
+        assert.equals(true, (await open().restartWithBackup()).ok);
+        await save('g2');
+        badSet = (key) => key === 'player.save.swap';
+        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
+        assert.equals('g1', await stored(), '還原失敗');
+        // 連撤銷都寫不進去：紀錄殘留 g2，但送出的清單與判斷都不含目前這局
+        let writes = 0;
+        badSet = (key) => key === 'player.save.swap' || (key === 'player.save.retired' && ++writes > 1);
+        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
+        assert.equals('g1,g2', await stored());
+        assert.equals('g1', (await open().retiredRecord()).retired.join());
+        assert.equals(false, await open().isRetiredGame('g2'));
+    });
+
+    suite.test('伺服器帳號紀錄（設計）：驗證通過才併手機紀錄；還原的編號移出', () => {
+        const phoneRecord = { retired: ['new'], revived: ['old'] };
+        assert.equals('old', mergeAccountRetired(['old'], phoneRecord, false).join());
+        assert.equals('new', mergeAccountRetired(['old'], phoneRecord, true).join());
+    });
+
+    suite.test('不同編號且沒標作廢：第幾年第幾季新的為準', async () => {
+        const early = await phone('g1').play(2);
+        const late = await phone('g2').play(9);
+        assert.equals('adopt-cloud/cloud-ahead/local', show(run(early, late)));
+        assert.equals('use-local/local-ahead/cloud', show(run(late, early)));
     });
 
     return suite;

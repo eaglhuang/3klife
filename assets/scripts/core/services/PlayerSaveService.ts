@@ -183,6 +183,7 @@ import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
 import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
+import { noteRestart, noteRestore, type RetiredRecord } from '../storage/SaveAutoResolve';
 import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -233,6 +234,8 @@ function lineageItems(value: unknown): unknown[] {
     return Array.isArray(value) ? value : [value];
 }
 
+/** 重新開始換掉的遊戲編號紀錄（鍵名 player.save.retired）：本機自己的紀錄，不進快照 */
+export const PLAYER_SAVE_RETIRED_SUFFIX = '.retired';
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
 export const PLAYER_SAVE_SCHEMA_VERSION = 1;
 
@@ -1766,6 +1769,9 @@ export class PlayerSaveService {
             await this._ensureReady();
             if (!(await this._preserveRaw())) return false;
             const before = await this._captureRaw();
+            const abandoned = (before.get(this._key) as { npcPlayerId?: unknown } | null)?.npcPlayerId;
+            const undo = typeof abandoned === 'string' && abandoned ? await this._retireBeforeLeaving(abandoned) : async () => undefined;
+            if (!undo) return false;
             this._abandoned = true;
             try {
                 // 主檔與備份最後清：前面任何一步失敗，舊局都還讀得到
@@ -1783,6 +1789,7 @@ export class PlayerSaveService {
                 await this._restoreRaw(before);
                 this._halfCleared = !(await this._matchesRaw(before));
                 this._abandoned = this._halfCleared;
+                await undo();
                 return false;
             }
             this._halfCleared = false;
@@ -1876,6 +1883,64 @@ export class PlayerSaveService {
         await this._adapter.delete(this._key);
         // 清掉的這局留下的本機卡標上來源，免得下一局帶走（清完才寫，空間已空出）
         if (stored) await this._claimCards(stored.npcPlayerId);
+    }
+
+    private get _retiredKey(): string {
+        return `${this._key}${PLAYER_SAVE_RETIRED_SUFFIX}`;
+    }
+
+    /**
+     * 本機記的「已換掉／還原回來」遊戲編號；重新開始與清檔都不清這一鍵。
+     * 目前手機上這一局永遠不列在 retired（要送伺服器的清單也用這裡）。
+     */
+    public async retiredRecord(): Promise<RetiredRecord> {
+        await this._ensureReady();
+        const raw = await this._adapter.get<Partial<RetiredRecord>>(this._retiredKey);
+        const held = await this._storedGameId();
+        const retired = Array.isArray(raw?.retired) ? raw.retired.filter((id) => id !== held) : [];
+        return { retired, revived: Array.isArray(raw?.revived) ? raw.revived : [] };
+    }
+
+    /** 這個編號的雲端檔是不是已被重新開始換掉（不可拿來蓋手機） */
+    public async isRetiredGame(gameId: string): Promise<boolean> {
+        return (await this.retiredRecord()).retired.includes(gameId);
+    }
+
+    private async _storedGameId(): Promise<unknown> {
+        const held = (await this._adapter.get<{ npcPlayerId?: unknown }>(this._key)) ?? (await this._adapter.get<{ npcPlayerId?: unknown }>(this._backupKey));
+        return held?.npcPlayerId;
+    }
+
+    /**
+     * 換掉 gameId 之前先記作廢。記不下回 null；回傳的撤銷函式給後續步驟失敗時用：
+     * 手機上仍是這一局才寫回原紀錄，寫回失敗也無妨（目前這局本來就不算作廢）。
+     */
+    private async _retireBeforeLeaving(gameId: string): Promise<(() => Promise<void>) | null> {
+        const before = await this._adapter.get<unknown>(this._retiredKey);
+        if (!(await this._noteRetired((record) => noteRestart(record, gameId)))) return null;
+        return async () => {
+            try {
+                if ((await this._storedGameId()) !== gameId) return;
+                if (before === null || before === undefined) await this._adapter.delete(this._retiredKey);
+                else await this._adapter.set(this._retiredKey, before);
+            } catch (error) {
+                console.warn('[PlayerSaveService] 作廢紀錄沒撤銷', error);
+            }
+        };
+    }
+
+    /** 寫不進去先讓出雙份槽再試；仍失敗回 false，呼叫端在動任何資料前就要停手 */
+    private async _noteRetired(change: (record: RetiredRecord) => RetiredRecord): Promise<boolean> {
+        for (;;) {
+            try {
+                await this._adapter.set(this._retiredKey, change(await this.retiredRecord()));
+                return true;
+            } catch (error) {
+                if (isQuotaError(error) && await this._freeSlots()) continue;
+                console.warn('[PlayerSaveService] 換掉的遊戲編號沒記下', error);
+                return false;
+            }
+        }
     }
 
     private async _claimCards(gameId: unknown): Promise<void> {
@@ -1976,19 +2041,27 @@ export class PlayerSaveService {
         // 整局備份可用空間要和沒有卡片副本時一樣
         await this._releaseHeirCopies(false);
         if (await this._holdsOnlyCopy()) return { ok: false, reason: 'BACKUP_FAILED' };
+        const retired = snapshot.npcPlayerId;
+        const undo = retired ? await this._retireBeforeLeaving(retired) : async () => undefined;
+        if (!undo) return { ok: false, reason: 'BACKUP_FAILED' };
         let env: RestartEnvelope;
         try {
             env = await this._captureEnvelope(snapshot, now, roster);
         } catch {
+            await undo();
             return { ok: false, reason: 'BACKUP_FAILED' };
         }
-        if (!(await this._writeVerified(this._restartKey, env))) return { ok: false, reason: 'BACKUP_FAILED' };
+        if (!(await this._writeVerified(this._restartKey, env))) {
+            await undo();
+            return { ok: false, reason: 'BACKUP_FAILED' };
+        }
         try {
             await this.clear();
             // 傳承鍵可直接刪：剛剛寫入並讀回驗過的備份裡有同一份
             for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
             try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
         } catch {
+            await undo();
             return { ok: false, reason: 'CLEAR_FAILED' };
         }
         this._replaced = true;
@@ -2024,20 +2097,27 @@ export class PlayerSaveService {
         } catch {
             current = null;
         }
+        const left = current?.npcPlayerId ?? (typeof replaced?.npcPlayerId === 'string' ? replaced.npcPlayerId : null);
+        const undo = left && left !== backup.snapshot.npcPlayerId ? await this._retireBeforeLeaving(left) : async () => undefined;
+        if (!undo) return { ok: false, reason: 'RESTORE_FAILED' };
+        const failed = async (): Promise<SaveRestartResult> => {
+            await undo();
+            return { ok: false, reason: 'RESTORE_FAILED' };
+        };
         let swapEnv: RestartEnvelope | null = null;
         let before: Map<string, unknown> | null = null;
         if (current) {
             try {
                 swapEnv = await this._captureEnvelope(current, now, currentRoster);
             } catch {
-                return { ok: false, reason: 'RESTORE_FAILED' };
+                return failed();
             }
-            if (!(await this._writeVerified(this._swapKey, swapEnv))) return { ok: false, reason: 'RESTORE_FAILED' };
+            if (!(await this._writeVerified(this._swapKey, swapEnv))) return failed();
         } else {
             try {
                 before = await this._captureRaw();
             } catch {
-                return { ok: false, reason: 'RESTORE_FAILED' };
+                return failed();
             }
         }
         try {
@@ -2045,18 +2125,21 @@ export class PlayerSaveService {
         } catch {
             if (before) await this._restoreRaw(before);
             else await this._rollbackRestore(swapEnv, backup);
-            return { ok: false, reason: 'RESTORE_FAILED' };
+            return failed();
         }
         if (swapEnv) {
             // 備份槽要換成原本這局才算完成；寫不進去就換回原本這局，不能只把它留在沒人讀的中繼鍵
             if (!(await this._writeVerified(this._restartKey, swapEnv))) {
                 await this._rollbackRestore(swapEnv, backup);
-                return { ok: false, reason: 'RESTORE_FAILED' };
+                return failed();
             }
             try { await this._dropSwap(); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
         // 槽裡還是還原前那局，留著之後可能被誤認成目前進度
         try { await this._dropSlots(); } catch { /* 版本戳已不同，平常不會採用 */ }
+        const restored = backup.snapshot.npcPlayerId;
+        // 這筆寫不進也無妨：目前手機上這一局永遠不算作廢
+        if (restored) await this._noteRetired((record) => noteRestore(record, restored, left));
         this._replaced = true;
         return { ok: true };
     }

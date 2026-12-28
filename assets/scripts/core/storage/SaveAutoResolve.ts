@@ -38,6 +38,15 @@ export function noteRestore(record: RetiredRecord, restoredId: string, replacedI
     return replacedId && replacedId !== restoredId ? noteRestart(next, replacedId) : next;
 }
 
+/**
+ * 伺服器帳號紀錄（只有設計與測試，未部署）：手機上傳時附上自己的紀錄，上傳驗證通過才合併。
+ * 之後伺服器對 retired 內編號的推送應拒收、拉取時回報 retired，讓另一台裝置不把舊局推回。
+ */
+export function mergeAccountRetired(account: readonly string[], phone: RetiredRecord, verified: boolean): string[] {
+    if (!verified) return [...account];
+    return Array.from(new Set(account.concat(phone.retired))).filter((id) => !phone.revived.includes(id));
+}
+
 export interface SummarizableSave extends SaveCarryFields {
     savedAt: string;
     npcPlayerId?: string;

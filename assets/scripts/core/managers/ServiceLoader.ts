@@ -620,6 +620,7 @@ export class ServiceLoader {
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
         const saveService = new PlayerSaveService(storageAdapter, undefined, this.saveGuard);
+        this.sync.setRetiredGameCheck((gameId) => saveService.isRetiredGame(gameId));
         this.saveService = saveService;
         // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
         PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
