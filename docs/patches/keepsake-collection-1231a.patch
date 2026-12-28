@@ -1,0 +1,678 @@
+diff --git a/assets/resources/data/keepsake-shelf.provisional.json b/assets/resources/data/keepsake-shelf.provisional.json
+new file mode 100644
+index 0000000000..d9b7cb7d25
+--- /dev/null
++++ b/assets/resources/data/keepsake-shelf.provisional.json
+@@ -0,0 +1,13 @@
++{
++  "_status": "暫定：7 件清單與名稱、取得方式、來歷句待企劃定稿。取得條件在 shared/collection/KeepsakeShelfData.ts 的 CONDITIONS，換件要兩處一起改。不發獎勵、不含加成、不進戰鬥。",
++  "themeId": "keepsake_shelf",
++  "items": [
++    { "id": "sworn_book", "nameKey": "ui.keepsake.sworn_book.name", "nameZh": "金蘭譜", "howKey": "ui.keepsake.sworn_book.how", "howZh": "有人結義", "storyKey": "ui.keepsake.sworn_book.story", "storyZh": "結義那日留下的一卷盟書，墨跡還新。" },
++    { "id": "first_win", "nameKey": "ui.keepsake.first_win.name", "nameZh": "首捷戰旗", "howKey": "ui.keepsake.first_win.how", "howZh": "打一場勝仗", "storyKey": "ui.keepsake.first_win.story", "storyZh": "第一場勝仗後，旗角還沾著塵土。" },
++    { "id": "graduate_cap", "nameKey": "ui.keepsake.graduate_cap.name", "nameZh": "結業冠帶", "howKey": "ui.keepsake.graduate_cap.how", "howZh": "第一次結業", "storyKey": "ui.keepsake.graduate_cap.story", "storyZh": "結業那天的冠帶，仍整齊疊著。" },
++    { "id": "top_list", "nameKey": "ui.keepsake.top_list.name", "nameZh": "甲等榜文", "howKey": "ui.keepsake.top_list.how", "howZh": "結業拿甲以上", "storyKey": "ui.keepsake.top_list.story", "storyZh": "榜文貼出那天，街口圍了不少人。" },
++    { "id": "village_tag", "nameKey": "ui.keepsake.village_tag.name", "nameZh": "里正木牌", "howKey": "ui.keepsake.village_tag.how", "howZh": "第一次出巡", "storyKey": "ui.keepsake.village_tag.story", "storyZh": "出巡回來，里正遞過一塊木牌，說是留個記號。" },
++    { "id": "apron", "nameKey": "ui.keepsake.apron.name", "nameZh": "粗布圍裙", "howKey": "ui.keepsake.apron.how", "howZh": "第一次打工", "storyKey": "ui.keepsake.apron.story", "storyZh": "打完一天工，圍裙上還沾著米糠。" },
++    { "id": "first_coin", "nameKey": "ui.keepsake.first_coin.name", "nameZh": "第一枚市錢", "howKey": "ui.keepsake.first_coin.how", "howZh": "第一次市集買賣", "storyKey": "ui.keepsake.first_coin.story", "storyZh": "攤主找零時，遞來的是一枚有缺口的舊錢。" }
++  ]
++}
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 75b2dbc992..a8fa928acd 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -3,7 +3,7 @@ import "./ImageMemoryPolicy";
+ import { connectAmiPresence } from '../systems/AmiPresence';
+ import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
+ import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
+-import { DEV } from 'cc/env';
++import { DEV, PREVIEW } from 'cc/env';
+ import { setTacticFallbackHost } from '../systems/TacticFallbackName';
+ import { synergyTutorBonusOf } from '../systems/FamilySynergy';
+ import { Node, sys } from "cc";
+@@ -101,6 +101,7 @@ import { ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules, type AcademyEnr
+ import { ACADEMY_WHIMSY_JSON, academyWhimsyConfig, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
+ import { buildAcademyWhimsyCollectionDef } from "../../shared/collection/AcademyWhimsyCollection";
+ import { buildAcademyAchievementCollectionDefs } from "../systems/nurture/AcademyAchievementSettle";
++import { keepsakeShelfCollectionDefs, keepsakeShelfEnabled } from "../../shared/collection/KeepsakeShelfData";
+ import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
+ import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
+ import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
+@@ -123,6 +124,11 @@ import { DEFAULT_SUPPORT_RULES, normalizeSupportRules, SUPPORT_RULES_JSON, withS
+ import { ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks, type AcademyInheritMarksConfig } from "../systems/nurture/AcademyInheritAndMarks";
+ 
+ export class ServiceLoader {
++    /** 信物收藏庫的收藏分類：只有預覽旗標（?keepsake=1）開著才掛上，關著時收藏設定與原來相同 */
++    private keepsakeShelfDefs() {
++        return keepsakeShelfEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? keepsakeShelfCollectionDefs() : [];
++    }
++
+     private static instance: ServiceLoader | null = null;
+ 
+     public readonly event = new EventSystem();
+@@ -882,7 +888,7 @@ export class ServiceLoader {
+             }
+         };
+         // 學府成就的兩個全域分類不靠外部檔，先掛上；童言圖鑑載入後會連同它們一起重設
+-        this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: buildAcademyAchievementCollectionDefs() });
++        this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [...buildAcademyAchievementCollectionDefs(), ...this.keepsakeShelfDefs()] });
+         await Promise.all([
+             loadSafe<Partial<ChildAptitudeRulesConfig>>(CHILD_APTITUDE_RULES_JSON, configureChildAptitudeRules),
+             loadSafe<Partial<FamilyCompatibilityRulesConfig>>(FAMILY_COMPATIBILITY_RULES_JSON, configureFamilyCompatibilityRules),
+@@ -896,7 +902,7 @@ export class ServiceLoader {
+                 configureAcademyWhimsy(raw);
+                 // 童言圖鑑掛上收藏框架（collection.unlock 要查得到分類與條目）
+                 const cfg = academyWhimsyConfig();
+-                this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [buildAcademyWhimsyCollectionDef(cfg.collectionId, cfg.entries), ...buildAcademyAchievementCollectionDefs()] });
++                this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [buildAcademyWhimsyCollectionDef(cfg.collectionId, cfg.entries), ...buildAcademyAchievementCollectionDefs(), ...this.keepsakeShelfDefs()] });
+             }),
+             loadSafe<Partial<TroopLossRulesConfig>>(TROOP_LOSS_RULES_JSON, configureTroopLossRules),
+             loadSafe<unknown>(STORY_CONFIG_JSON, (raw) => { this.storyConfig = normalizeStoryConfig(raw); this.localApi?.setStoryConfig(this.storyConfig); configureAcademyStories(this.storyConfig); }),
+diff --git a/assets/scripts/shared/collection/KeepsakeShelfData.ts b/assets/scripts/shared/collection/KeepsakeShelfData.ts
+new file mode 100644
+index 0000000000..46eeedbf0c
+--- /dev/null
++++ b/assets/scripts/shared/collection/KeepsakeShelfData.ts
+@@ -0,0 +1,82 @@
++// @spec-source → 羈絆收藏懷念館總規格（1226）第二部收藏庫（規格檔不在本倉）；7 件清單與名稱為暫定（resources/data/keepsake-shelf.provisional.json）
++/**
++ * KeepsakeShelfData — 信物收藏庫（7 件）的純資料與規則（不 import cc）。
++ *
++ * - 清單只有一份：resources/data/keepsake-shelf.provisional.json（id、名稱、取得方式、來歷句）。
++ * - 取得條件（CONDITIONS）照現有紀錄現算；一旦寫進收藏（collectionState.unlocked）就不收回。
++ * - 寫入走既有 COL 框架（collection.unlock）；不新增存檔欄位，不發獎勵、加成為 0、不進戰鬥。
++ * - 旗標（預覽＋?keepsake=1）由呼叫端傳入；本檔不讀網址。
++ */
++import shelfJson from '../../../resources/data/keepsake-shelf.provisional.json';
++import { type CollectionDefV1, type CollectionStateV1 } from './CollectionRules';
++import { buildKeepsakeCollections, planKeepsakeUnlocks, type KeepsakeThemeDef, type KeepsakeUnlockWrite } from './KeepsakeCollection';
++
++/** 只有預覽建置（呼叫端傳入）且網址帶 keepsake=1 才開；其餘一律關 */
++export function keepsakeShelfEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]keepsake=1(&|#|$)/.test(search);
++}
++
++export interface KeepsakeFacts {
++    readonly anyWin: boolean;
++    /** 結過義（含後來割袍的） */
++    readonly sworn: boolean;
++    /** 最近一次結業的評級；沒結業過是 null */
++    readonly grade: string | null;
++    readonly outing: boolean;
++    readonly worked: boolean;
++    readonly traded: boolean;
++}
++
++export const KEEPSAKE_SHELF_ID = 'keepsake_shelf';
++
++interface RawItem { id: string; nameKey: string; nameZh: string; howKey: string; howZh: string; storyKey: string; storyZh: string }
++export interface KeepsakeShelfItem extends RawItem { readonly owned: (f: KeepsakeFacts) => boolean }
++
++/** 取得條件（與清單的 id 一一對應；缺條件的件數由測試擋下） */
++const CONDITIONS: Readonly<Record<string, (f: KeepsakeFacts) => boolean>> = {
++    sworn_book: (f) => f.sworn,
++    first_win: (f) => f.anyWin,
++    graduate_cap: (f) => f.grade !== null,
++    top_list: (f) => f.grade === 'S' || f.grade === 'A',
++    village_tag: (f) => f.outing,
++    apron: (f) => f.worked,
++    first_coin: (f) => f.traded,
++};
++
++const RAW = shelfJson as unknown as { themeId: string; items: RawItem[] };
++
++/** 7 件（順序照資料檔）；條件找不到的件一律視為未得 */
++export const SHELF: readonly KeepsakeShelfItem[] = RAW.items.map((i) => ({ ...i, owned: CONDITIONS[i.id] ?? (() => false) }));
++
++export function ownedNow(facts: KeepsakeFacts): string[] {
++    return SHELF.filter((item) => item.owned(facts)).map((item) => item.id);
++}
++
++/** 收藏框架的一本主冊（entry 的 unlockOn 就是件的 id；沒有階梯獎勵） */
++export function keepsakeShelfTheme(): KeepsakeThemeDef {
++    return {
++        themeId: KEEPSAKE_SHELF_ID,
++        entries: SHELF.map((i) => ({ entryId: i.id, rarity: 'common', unlockOn: i.id })),
++        halfRewardId: '',
++        fullRewardId: '',
++        fullBonuses: [],
++    };
++}
++
++/** 併入 CollectionPorts.config 的分類（旗標關時呼叫端不要併） */
++export function keepsakeShelfCollectionDefs(): CollectionDefV1[] {
++    return buildKeepsakeCollections([keepsakeShelfTheme()]);
++}
++
++/** 現有紀錄推得出、但收藏裡還沒有的件，要交給 collection.unlock（已收的不重寫；不會收回） */
++export function planShelfSync(facts: KeepsakeFacts, collectedIds: readonly string[]): KeepsakeUnlockWrite[] {
++    const state: CollectionStateV1 = { unlocked: { [KEEPSAKE_SHELF_ID]: [...collectedIds] }, claimed: {} };
++    const writes: KeepsakeUnlockWrite[] = [];
++    for (const id of ownedNow(facts)) writes.push(...planKeepsakeUnlocks([keepsakeShelfTheme()], state, id));
++    return writes;
++}
++
++/** 顯示用：收藏裡的件 ∪ 現有紀錄推得出的件（拿過的件即使紀錄變了也留著） */
++export function shownIds(facts: KeepsakeFacts, collectedIds: readonly string[] = []): Set<string> {
++    return new Set([...collectedIds, ...ownedNow(facts)]);
++}
+diff --git a/assets/scripts/ui/coreux/KeepsakeShelf.ts b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+index c58aa63479..6fdb4bf17b 100644
+--- a/assets/scripts/ui/coreux/KeepsakeShelf.ts
++++ b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+@@ -1,82 +1,110 @@
++// @spec-source → 羈絆收藏懷念館總規格（1226）第二部收藏庫（規格檔不在本倉）；dc-44 信物收藏第一版（預覽）
+ /**
+- * KeepsakeShelf — 信物收藏庫第一版的 7 件（預覽版 ?keepsake=1，預設關）。
++ * KeepsakeShelf — 信物收藏庫（7 件）的大廳入口與彈窗（預覽版 ?keepsake=1，預設關）。
+  *
+- * 只讀現有資料現算，不寫存檔。因此人不在、盟約沒了會變回未得；「不收回」「重新開始保留」要等存放方式裁定。
+- * 哪 7 件是暫定（規格 1226 第二部裡現有資料推得出的），換件改 SHELF 即可。
++ * - 清單與名稱在 resources/data/keepsake-shelf.provisional.json（暫定），取得條件在 shared/collection/KeepsakeShelfData.ts。
++ * - 收藏寫入既有 COL 框架（collectionState，不新增欄位）；拿過的件不收回；舊存檔第一次進大廳依現有紀錄補記。
++ * - 只顯示：不發獎勵、不給加成、不進戰鬥。「擺一件到大廳」「點開看當時的事」需要存檔欄位，尚未做。
+  */
+ import { Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { isApiFail } from '../../shared/api/ApiProtocol';
++import {
++    KEEPSAKE_SHELF_ID, SHELF, keepsakeShelfEnabled, planShelfSync, shownIds,
++    type KeepsakeFacts,
++} from '../../shared/collection/KeepsakeShelfData';
+ import { mountUiPopup } from '../kit/UiPopup';
+ import { mountUiButton } from '../kit/UiButton';
+ import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
++import { showUiToast } from '../kit/UiStatus';
+ import { uxText, type UxLookup } from './UxText';
+ 
+-export interface KeepsakeFacts {
+-    readonly anyWin: boolean;
+-    /** 結過義（含後來割袍的） */
+-    readonly sworn: boolean;
+-    /** 最近一次結業的評級；沒結業過是 null */
+-    readonly grade: string | null;
+-    readonly outing: boolean;
+-    readonly worked: boolean;
+-    readonly traded: boolean;
+-}
+-
+-/** 缺料表（docs/reports/keepsake-gaps.md ④）的 7 件單次事件；半數／集滿先不顯示 */
+-export const SHELF: readonly { readonly id: string; readonly owned: (f: KeepsakeFacts) => boolean }[] = [
+-    { id: 'sworn_book', owned: (f) => f.sworn },
+-    { id: 'first_win', owned: (f) => f.anyWin },
+-    { id: 'graduate_cap', owned: (f) => f.grade !== null },
+-    { id: 'top_list', owned: (f) => f.grade === 'S' || f.grade === 'A' },
+-    { id: 'village_tag', owned: (f) => f.outing },
+-    { id: 'apron', owned: (f) => f.worked },
+-    { id: 'first_coin', owned: (f) => f.traded },
+-];
+-
+-export function keepsakeShelfEnabled(preview: boolean, search = ''): boolean {
+-    return preview && /[?&]keepsake=1(&|$)/.test(search);
+-}
++export { keepsakeShelfEnabled, SHELF };
++export type { KeepsakeFacts };
+ 
+-export const KEEPSAKE_ZH: Readonly<Record<string, string>> = {
++/** 介面用的繁中後備（清單的名稱與取得方式另由資料檔提供，見 shelfZh） */
++const CHROME_ZH: Readonly<Record<string, string>> = {
+     'ui.keepsake.title': '信物收藏（{0}／{1}）',
+-    'ui.keepsake.note': '試看版：照目前的紀錄顯示，還不會保存。',
++    'ui.keepsake.note': '只顯示；收藏不影響遊戲。',
+     'ui.keepsake.ok': '收好了',
+     'ui.keepsake.entry': '收藏 {0}/{1}',
+     'ui.keepsake.owned': '已得 ◆ {0}',
+     'ui.keepsake.locked': '未得 ◇ {0}：{1}',
+-    'ui.keepsake.sworn_book.name': '金蘭譜',
+-    'ui.keepsake.sworn_book.how': '有人結義',
+-    'ui.keepsake.first_win.name': '首捷戰旗',
+-    'ui.keepsake.first_win.how': '打一場勝仗',
+-    'ui.keepsake.graduate_cap.name': '結業冠帶',
+-    'ui.keepsake.graduate_cap.how': '第一次結業',
+-    'ui.keepsake.top_list.name': '甲等榜文',
+-    'ui.keepsake.top_list.how': '結業拿甲以上',
+-    'ui.keepsake.village_tag.name': '里正木牌',
+-    'ui.keepsake.village_tag.how': '第一次出巡',
+-    'ui.keepsake.apron.name': '粗布圍裙',
+-    'ui.keepsake.apron.how': '第一次打工',
+-    'ui.keepsake.first_coin.name': '第一枚市錢',
+-    'ui.keepsake.first_coin.how': '第一次市集買賣',
++    'ui.keepsake.unlocked_toast': '收錄信物：{0}',
+ };
+ 
+-export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup): { title: string; body: string } {
+-    const t = uxText(KEEPSAKE_ZH, lookup);
+-    const lines = SHELF.map((item) => {
+-        const name = t(`ui.keepsake.${item.id}.name`);
+-        return item.owned(facts) ? t('ui.keepsake.owned', name) : t('ui.keepsake.locked', name, t(`ui.keepsake.${item.id}.how`));
+-    });
+-    const got = SHELF.filter((item) => item.owned(facts)).length;
+-    return { title: t('ui.keepsake.title', String(got), String(SHELF.length)), body: [...lines, t('ui.keepsake.note')].join('\n') };
++const shelfZh = (): Record<string, string> => {
++    const out: Record<string, string> = {};
++    for (const item of SHELF) {
++        out[item.nameKey] = item.nameZh;
++        out[item.howKey] = item.howZh;
++        out[item.storyKey] = item.storyZh;
++    }
++    return out;
++};
++
++const TABLE: Readonly<Record<string, string>> = { ...CHROME_ZH, ...shelfZh() };
++
++/** 收藏讀寫（大廳用）：查收藏、補記現有紀錄、新件跳提示；回傳目前收藏的件 */
++export interface KeepsakeStore {
++    sync(facts: KeepsakeFacts): Promise<{ collected: string[]; added: string[] }>;
++}
++
++export function liveKeepsakeStore(): KeepsakeStore {
++    return {
++        async sync(facts) {
++            const api = services().api;
++            const res = await api.query<{ entries: { entryId: string; unlocked: boolean }[] }>('collection.get', { collectionId: KEEPSAKE_SHELF_ID });
++            const collected = isApiFail(res) ? [] : res.result.entries.filter((e) => e.unlocked).map((e) => e.entryId);
++            const added: string[] = [];
++            for (const write of planShelfSync(facts, collected)) {
++                try {
++                    const r = await api.cmd('collection.unlock', { ...write });
++                    if (!isApiFail(r) && (r.result as { added?: boolean }).added) added.push(write.entryId);
++                } catch (err) {
++                    console.warn('[KeepsakeShelf] 收錄失敗', err);
++                }
++            }
++            const t = uxText(TABLE);
++            for (const id of added) {
++                const item = SHELF.find((s) => s.id === id);
++                if (item) showUiToast({ text: { literal: t('ui.keepsake.unlocked_toast', t(item.nameKey)) }, tone: 'success', keepIfCovered: true });
++            }
++            return { collected: [...collected, ...added], added };
++        },
++    };
+ }
+ 
+-/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；每次打開都照當下紀錄重算 */
+-export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup): void {
++/** 文字：收藏的件（含拿過的）＝已得，其餘未得；已得的件附來歷句 */
++export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup, collectedIds: readonly string[] = []): { title: string; body: string } {
++    const t = uxText(TABLE, lookup);
++    const shown = shownIds(facts, collectedIds);
++    const lines: string[] = [];
++    for (const item of SHELF) {
++        const name = t(item.nameKey);
++        if (shown.has(item.id)) lines.push(t('ui.keepsake.owned', name), '　' + t(item.storyKey));
++        else lines.push(t('ui.keepsake.locked', name, t(item.howKey)));
++    }
++    lines.push(t('ui.keepsake.note'));
++    return { title: t('ui.keepsake.title', String(shown.size), String(SHELF.length)), body: lines.join('\n') };
++}
++
++/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；件數照收藏＋現有紀錄；有 store 時開的同時補記 */
++export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup, store?: KeepsakeStore): void {
+     if (hall.getChildByName('KeepsakeEntry')) return;
+-    const t = uxText(KEEPSAKE_ZH, lookup);
++    const t = uxText(TABLE, lookup);
+     const root = uiNode(hall, 'KeepsakeEntry');
+-    const got = (): number => { const now = facts(); return SHELF.filter((item) => item.owned(now)).length; };
+-    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: t('ui.keepsake.entry', String(got()), String(SHELF.length)) } },
+-        (event) => { if (event.type === 'press') openKeepsakeShelf(popupParent, facts(), lookup); });
++    let collected: string[] = [];
++    const label = (): string => t('ui.keepsake.entry', String(shownIds(facts(), collected).size), String(SHELF.length));
++    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: label() } },
++        (event) => {
++            if (event.type !== 'press') return;
++            if (!store) { openKeepsakeShelf(popupParent, facts(), lookup, collected); return; }
++            void store.sync(facts()).then((r) => { collected = r.collected; button.update({ id: 'lobby.keepsake', role: 'secondary', text: { literal: label() } }); openKeepsakeShelf(popupParent, facts(), lookup, collected); });
++        });
++    if (store) {
++        void store.sync(facts()).then((r) => { collected = r.collected; button.update({ id: 'lobby.keepsake', role: 'secondary', text: { literal: label() } }); });
++    }
+     const draw = (): void => {
+         const size = uiHostSize(hall);
+         if (size.width <= 0) return;
+@@ -87,9 +115,9 @@ export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => K
+     draw();
+ }
+ 
+-export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup): void {
+-    const t = uxText(KEEPSAKE_ZH, lookup);
+-    const view = keepsakeShelfText(facts, lookup);
++export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup, collectedIds: readonly string[] = []): void {
++    const t = uxText(TABLE, lookup);
++    const view = keepsakeShelfText(facts, lookup, collectedIds);
+     let body: Node | null = null;
+     const popup = mountUiPopup(host, {
+         key: 'keepsake_shelf', size: 'full', title: { literal: view.title },
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 370b196693..61d0928503 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -119,7 +119,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
+-import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
++import { keepsakeShelfEnabled, liveKeepsakeStore, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+ import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+@@ -4606,7 +4606,7 @@ export class LobbyScene extends Component {
+                 traded: session.groceryMarket.log.length > 0
+                     || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
+             };
+-        }, (key, ...args) => services().i18n.t(key, ...args));
++        }, (key, ...args) => services().i18n.t(key, ...args), liveKeepsakeStore());
+     }
+ 
+     /** 開場商品：有別的窗開著就排隊 */
+diff --git a/i18n-requests/dc-44-keepsake-shelf.json b/i18n-requests/dc-44-keepsake-shelf.json
+index bf4a94067b..94b7125e40 100644
+--- a/i18n-requests/dc-44-keepsake-shelf.json
++++ b/i18n-requests/dc-44-keepsake-shelf.json
+@@ -1,145 +1,202 @@
+ {
+   "task": "dc-44-keepsake-shelf",
++  "note": "信物收藏庫 7 件（暫定）；與 resources/data/keepsake-shelf.provisional.json 同步",
+   "requests": [
+     {
+       "key": "ui.keepsake.title",
+       "zhTW": "信物收藏（{0}／{1}）",
+       "screen": "lobby",
+       "maxWidth": 17,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.note",
+-      "zhTW": "試看版：照目前的紀錄顯示，還不會保存。",
++      "zhTW": "只顯示；收藏不影響遊戲。",
+       "screen": "lobby",
+-      "maxWidth": 23,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "maxWidth": 16,
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.ok",
+       "zhTW": "收好了",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.entry",
+       "zhTW": "收藏 {0}/{1}",
+       "screen": "lobby",
+       "maxWidth": 14,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.owned",
+       "zhTW": "已得 ◆ {0}",
+       "screen": "lobby",
+       "maxWidth": 12,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.locked",
+       "zhTW": "未得 ◇ {0}：{1}",
+       "screen": "lobby",
+       "maxWidth": 16,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
++    },
++    {
++      "key": "ui.keepsake.unlocked_toast",
++      "zhTW": "收錄信物：{0}",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "信物收藏（預覽，7 件暫定）：彈窗、入口與提示"
+     },
+     {
+       "key": "ui.keepsake.sworn_book.name",
+       "zhTW": "金蘭譜",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.sworn_book.how",
+       "zhTW": "有人結義",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.sworn_book.story",
++      "zhTW": "結義那日留下的一卷盟書，墨跡還新。",
++      "screen": "lobby",
++      "maxWidth": 21,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.first_win.name",
+       "zhTW": "首捷戰旗",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.first_win.how",
+       "zhTW": "打一場勝仗",
+       "screen": "lobby",
+       "maxWidth": 9,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.first_win.story",
++      "zhTW": "第一場勝仗後，旗角還沾著塵土。",
++      "screen": "lobby",
++      "maxWidth": 19,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.graduate_cap.name",
+       "zhTW": "結業冠帶",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.graduate_cap.how",
+       "zhTW": "第一次結業",
+       "screen": "lobby",
+       "maxWidth": 9,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.graduate_cap.story",
++      "zhTW": "結業那天的冠帶，仍整齊疊著。",
++      "screen": "lobby",
++      "maxWidth": 18,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.top_list.name",
+       "zhTW": "甲等榜文",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.top_list.how",
+       "zhTW": "結業拿甲以上",
+       "screen": "lobby",
+       "maxWidth": 10,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.top_list.story",
++      "zhTW": "榜文貼出那天，街口圍了不少人。",
++      "screen": "lobby",
++      "maxWidth": 19,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.village_tag.name",
+       "zhTW": "里正木牌",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.village_tag.how",
+       "zhTW": "第一次出巡",
+       "screen": "lobby",
+       "maxWidth": 9,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.village_tag.story",
++      "zhTW": "出巡回來，里正遞過一塊木牌，說是留個記號。",
++      "screen": "lobby",
++      "maxWidth": 25,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.apron.name",
+       "zhTW": "粗布圍裙",
+       "screen": "lobby",
+       "maxWidth": 8,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.apron.how",
+       "zhTW": "第一次打工",
+       "screen": "lobby",
+       "maxWidth": 9,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.apron.story",
++      "zhTW": "打完一天工，圍裙上還沾著米糠。",
++      "screen": "lobby",
++      "maxWidth": 19,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     },
+     {
+       "key": "ui.keepsake.first_coin.name",
+       "zhTW": "第一枚市錢",
+       "screen": "lobby",
+       "maxWidth": 9,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：件名（暫定）"
+     },
+     {
+       "key": "ui.keepsake.first_coin.how",
+       "zhTW": "第一次市集買賣",
+       "screen": "lobby",
+       "maxWidth": 11,
+-      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++      "note": "信物收藏：取得方式（暫定）"
++    },
++    {
++      "key": "ui.keepsake.first_coin.story",
++      "zhTW": "攤主找零時，遞來的是一枚有缺口的舊錢。",
++      "screen": "lobby",
++      "maxWidth": 23,
++      "note": "信物收藏：來歷句（暫定，不寫武將台詞）"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/tests/KeepsakeShelfData.test.ts b/tests/KeepsakeShelfData.test.ts
+new file mode 100644
+index 0000000000..b75e940e0b
+--- /dev/null
++++ b/tests/KeepsakeShelfData.test.ts
+@@ -0,0 +1,75 @@
++/** KeepsakeShelfData — 信物收藏庫 7 件：資料與文案一致、補記與不收回、經 COL 指令往返（不碰 cc） */
++import { TestSuite, assert } from './TestRunner';
++import { LocalApiAdapter } from '../assets/scripts/core/api/localserver/LocalApiAdapter';
++import { registerCollectionCommands, type CollectionAuthority } from '../assets/scripts/core/api/localserver/CollectionCommands';
++import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
++import { EMPTY_COLLECTION_STATE, type CollectionStateV1 } from '../assets/scripts/shared/collection/CollectionRules';
++import {
++    KEEPSAKE_SHELF_ID, SHELF, keepsakeShelfCollectionDefs, ownedNow, planShelfSync, shownIds, type KeepsakeFacts,
++} from '../assets/scripts/shared/collection/KeepsakeShelfData';
++import requestJson from '../i18n-requests/dc-44-keepsake-shelf.json';
++import shelfJson from '../assets/resources/data/keepsake-shelf.provisional.json';
++
++const NONE: KeepsakeFacts = { anyWin: false, sworn: false, grade: null, outing: false, worked: false, traded: false };
++const ALL: KeepsakeFacts = { anyWin: true, sworn: true, grade: 'S', outing: true, worked: true, traded: true };
++
++export function createKeepsakeShelfDataSuite(): TestSuite {
++    const suite = new TestSuite('KeepsakeShelfData (信物收藏 7 件的資料與補記)');
++
++    suite.test('清單只有 7 件，且每件都有取得條件（全部成立時 7 件全得）', () => {
++        assert.equals(SHELF.length, 7);
++        assert.equals(ownedNow(ALL).length, 7);
++        assert.equals(ownedNow(NONE).length, 0);
++        assert.equals((shelfJson as { items: unknown[] }).items.length, 7);
++    });
++
++    suite.test('文案：申請檔每個件名、取得方式、來歷句都有且與資料檔的繁中一致', () => {
++        const reqs = (requestJson as { requests: { key: string; zhTW: string }[] }).requests;
++        for (const it of (shelfJson as { items: { nameKey: string; nameZh: string; howKey: string; howZh: string; storyKey: string; storyZh: string }[] }).items) {
++            for (const [k, v] of [[it.nameKey, it.nameZh], [it.howKey, it.howZh], [it.storyKey, it.storyZh]]) {
++                const hit = reqs.find((r) => r.key === k);
++                assert.equals(hit ? hit.zhTW : '', v, k);
++            }
++        }
++    });
++
++    suite.test('補記：舊存檔第一次進大廳，現有紀錄推得出的件照寫；已在收藏的不重寫', () => {
++        assert.equals(planShelfSync(ALL, []).length, 7);
++        assert.equals(planShelfSync(ALL, SHELF.map((s) => s.id)).length, 0);
++        assert.equals(planShelfSync(NONE, []).length, 0);
++    });
++
++    suite.test('不收回：收藏裡拿過的件，紀錄變了仍顯示為已得，也不會被移除', () => {
++        const shown = shownIds(NONE, ['first_win']);
++        assert.isTrue(shown.has('first_win'));
++        assert.equals(shown.size, 1);
++        assert.equals(planShelfSync(NONE, ['first_win']).length, 0);
++    });
++
++    suite.test('分類定義：單一主冊、7 個條目、沒有獎勵階梯', () => {
++        const defs = keepsakeShelfCollectionDefs();
++        assert.equals(defs.length, 1);
++        assert.equals(defs[0].collectionId, KEEPSAKE_SHELF_ID);
++        assert.equals(defs[0].entries.length, 7);
++        assert.isTrue(defs[0].tiers.every((t) => t.rewardId === ''));
++    });
++
++    suite.test('往返：補記寫進既有 COL 收藏，讀回 7 件；再補記冪等', async () => {
++        let state: CollectionStateV1 = EMPTY_COLLECTION_STATE;
++        const authority: CollectionAuthority = { state: () => state, setState: (s) => { state = s; } };
++        const adapter = new LocalApiAdapter({ now: () => 1 });
++        registerCollectionCommands(adapter, () => ({ authority, config: { schema: 'collection-def.v1', collections: keepsakeShelfCollectionDefs() } }));
++        for (const w of planShelfSync(ALL, [])) {
++            const r = await adapter.cmd('collection.unlock', { ...w });
++            assert.isTrue(!isApiFail(r));
++        }
++        const got = await adapter.query('collection.get', { collectionId: KEEPSAKE_SHELF_ID });
++        assert.isTrue(!isApiFail(got));
++        const entries = (got as unknown as { result: { entries: { entryId: string; unlocked: boolean }[] } }).result.entries;
++        assert.equals(entries.filter((e) => e.unlocked).length, 7);
++        const collected = entries.filter((e) => e.unlocked).map((e) => e.entryId);
++        assert.equals(planShelfSync(NONE, collected).length, 0);
++    });
++
++    return suite;
++}
