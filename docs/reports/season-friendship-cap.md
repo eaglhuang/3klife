@@ -105,3 +105,13 @@
 - 翻譯鍵：`i18n-requests/season-friendship-cap.json`。
 
 測試：全套 24327 過、4 略過；bypass／selfdraw／tsc 0。改了 8 支既有測試的前置（原本一次送 100 好感），新增接線測試 3 個。沒有實機跑遊戲，提示條與確認窗的畫面沒看過。
+
+---
+
+## 和春季事件帳本合併（dc-27，疊在 dc-26 上）
+對象：`feat/life-next-1224`（看到的是 `953d8b278`）的 `SpringFriendshipSeasonLedger`。只剩一本帳，用 `session.seasonFriendshipLedger()`，提供同名同參數的 `gainedThisSeason`／`allowedGain`／`record`。
+- **不重複記的做法**：記帳只在總入口 `FriendshipService.add`／`giftFemale` 做；`record()` 故意不做事。`allowedGain()` 只夾值，砍到時跳「本季已滿」。
+- 合併時要改：`springFriendshipLedger()` 回傳 `this.seasonFriendshipLedger()`，它和 `applySpringStreetOutcome` 參數的型別改成 `SeasonFriendshipLedger`（`SeasonFriendshipCap.ts`），刪掉舊類別。
+- 他們的測試要改：`Y2SpringGiftsSave` 用 `setSeasonSource`／`record(HOST_ID, 16)` 造前置，新帳本沒有前者、後者不記帳；改成 `FriendshipService.getInstance().add(HOST_ID, 16, …)`。預期值隨之變（交情會是 20 而不是 4）。
+- 語意差別：舊帳只算加分合計；新帳是淨額（同季扣分會讓出空間）。
+- 測試：春季事件 15 → 送禮只加 5、帳上 20（不重複）。全套 24328 過、4 略過；三項 0。沒有和他們的分支實際合併跑過。

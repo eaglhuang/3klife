@@ -1,0 +1,74 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 71af9869c..6359bacbe 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -24,7 +24,7 @@
+  */
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+-    recordSeasonDelta, seasonGainRoom, type SeasonFriendshipNet,
++    recordSeasonDelta, seasonGainRoom, seasonNetOf, type SeasonFriendshipLedger, type SeasonFriendshipNet,
+ } from '../systems/SeasonFriendshipCap';
+ import { emptyLifeStreetDay, isEmptyLifeStreetDay, lifeStreetDayOf, normalizeLifeStreetDay, withStreetVisit, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { withSavesHeld } from '../systems/SavesHeld';
+@@ -1573,6 +1573,15 @@ export class GameSession implements AcademyRecordPort {
+         this._emit(GAME_SESSION_EVENTS.SeasonFriendshipFull, { generalId });
+     }
+ 
++    /** 本季好感帳（全部來源合計）；要把交情先夾住再入帳的呼叫端用這個 */
++    public seasonFriendshipLedger(): SeasonFriendshipLedger {
++        return {
++            gainedThisSeason: (id) => seasonNetOf(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, id),
++            allowedGain: (id, delta) => this._allowSeasonFriendship(id, delta, 'ledger'),
++            record: () => undefined,
++        };
++    }
++
+     /** 本季還能加多少好感 */
+     public seasonFriendshipRoom(generalId: string): number {
+         return seasonGainRoom(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, generalId);
+diff --git a/assets/scripts/core/systems/SeasonFriendshipCap.ts b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+index fbf7589a8..a4c343077 100644
+--- a/assets/scripts/core/systems/SeasonFriendshipCap.ts
++++ b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+@@ -62,3 +62,15 @@ export function normalizeSeasonFriendshipNet(raw: unknown): SeasonFriendshipNet
+ export function isEmptySeasonFriendshipNet(state: SeasonFriendshipNet): boolean {
+     return Object.keys(state.net).length === 0;
+ }
++
++/**
++ * 給「自己先夾值再入帳」的呼叫端用（春季小事 applySpringStreetOutcome）：與 SpringFriendshipSeasonLedger 同名三方法。
++ * 記帳只在總入口（FriendshipService.add／giftFemale）做一次，所以這裡的 record 不做事——呼叫端照舊呼叫即可，不會重複記。
++ */
++export interface SeasonFriendshipLedger {
++    /** 本季淨增加 */
++    gainedThisSeason(generalId: string): number;
++    /** 這次最多還能給多少（負值原樣回傳）；被砍到時會跳「本季已滿」提示 */
++    allowedGain(generalId: string, delta: number): number;
++    record(generalId: string, delta: number): void;
++}
+diff --git a/tests/SeasonFriendshipCapWiring.test.ts b/tests/SeasonFriendshipCapWiring.test.ts
+index e2178cd1c..0a9aead0f 100644
+--- a/tests/SeasonFriendshipCapWiring.test.ts
++++ b/tests/SeasonFriendshipCapWiring.test.ts
+@@ -18,6 +18,20 @@ export function createSeasonFriendshipCapWiringSuite(): TestSuite {
+         assert.equals(3, s.seasonFriendshipRoom('g1'));
+     }));
+ 
++    suite.test('春季事件拿 15 再送禮只能再加 5；帳只記一次', () => withFreshSingletons(async () => {
++        const s = new GameSession();
++        const ledger = s.seasonFriendshipLedger();
++        // applySpringStreetOutcome 的呼叫順序：先夾、入帳（走總入口）、再 record
++        const allowed = ledger.allowedGain('g4', 15);
++        add('g4', allowed, 'street-event');
++        ledger.record('g4', allowed);
++        assert.equals(15, ledger.gainedThisSeason('g4'));
++        assert.equals(5, s.giftFemale('g4', 12));
++        assert.equals(20, ledger.gainedThisSeason('g4'));
++        assert.equals(0, ledger.allowedGain('g4', 6));
++        assert.equals(-3, ledger.allowedGain('g4', -3));
++    }));
++
+     suite.test('劇情例外：不受限也不占額度', () => withFreshSingletons(async () => {
+         const s = new GameSession();
+         add('g2', 20);
