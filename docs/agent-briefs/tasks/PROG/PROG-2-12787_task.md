@@ -7,10 +7,12 @@ phase: M0
 created: 2026-12-28
 created_by_agent: ClaudeCode_claude-haiku-5-5
 owner: ClaudeCode_claude-haiku-5-5
-status: todo
+status: in-progress
+started_at: 2026-12-28T20:36:18+08:00
+started_by_agent: ClaudeCode_claude-haiku-5-5
 type: implementation
 depends: []
-notes: "2026-12-28 | 狀態: 待辦 | 驗證: pending | 變更: 先釋放讓路給 12788 | 阻塞: 無"
+notes: "2026-12-28 | 狀態: 待辦 | 驗證: pending | 變更: 先釋放讓路給 12788 | 阻塞: 無\n2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開始動工（開關關） | 阻塞: 無"
 ---
 # [PROG-2-12787] v66 存檔狀態列、備份頁、帳號頁
 
@@ -21,7 +23,7 @@ notes: "2026-12-28 | 狀態: 待辦 | 驗證: pending | 變更: 先釋放讓路�
 | 優先級 | P1 |
 | 開單時間 | 2026-12-28 |
 | 負責 Agent | ClaudeCode_claude-haiku-5-5 |
-| 狀態 | todo |
+| 狀態 | in-progress |
 | 完成度 | 0% |
 | 完成時間 | — |
 | 關聯卡號 | — |
@@ -55,3 +57,4 @@ notes: "2026-12-28 | 狀態: 待辦 | 驗證: pending | 變更: 先釋放讓路�
 ## 備註
 - 2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡 | 阻塞: 無
 - 2026-12-28 | 狀態: 待辦 | 驗證: pending | 變更: 先釋放讓路給 12788 | 阻塞: 無
+- 2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開始動工（開關關） | 阻塞: 無
