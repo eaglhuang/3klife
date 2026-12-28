@@ -1,0 +1,879 @@
+diff --git a/assets/resources/data/season-grain-harvest.provisional.json b/assets/resources/data/season-grain-harvest.provisional.json
+index f24d1f9686..a4d84978d1 100644
+--- a/assets/resources/data/season-grain-harvest.provisional.json
++++ b/assets/resources/data/season-grain-harvest.provisional.json
+@@ -5,5 +5,249 @@
+   "summer": 35,
+   "autumn": 80,
+   "winter": 10,
+-  "cityTribute": { "note": "各城每季上繳（?cityTribute=1 才生效）；暫定", "grainPerCity": 1, "grainCap": 30, "goldPerCity": 4, "goldCap": 60 }
++  "cityTribute": {
++    "note": "各城每季上繳（?cityTribute=1 才生效）；每城自己算（城級、首都、特產、地形、被圍、易主、太守）。暫定，待 PM 裁決。沒有人口、民心、太守資料的城一律乘 1。 季別權重（seasonGold／seasonGrain）暫定：春收黃金稅最多、秋收軍糧最多；夏冬只有小額商稅。 治所三城（擴張順序前三座）全額，其餘城金、糧乘 farGoldMul／farGrainMul（每季至少 1）。scaleByTier 是沒有人口民心資料時的顯示用「規模值」。",
++    "defaultPreset": "B",
++    "presets": {
++      "A": {
++        "label": "暫定 A（34 城約 1.5 倍開局三城）",
++        "gold": {
++          "famous": 40,
++          "mid": 24,
++          "pass": 18,
++          "port": 18,
++          "small": 12
++        },
++        "grain": {
++          "famous": 24,
++          "mid": 16,
++          "pass": 12,
++          "port": 12,
++          "small": 9
++        },
++        "soldiers": {
++          "famous": 1200,
++          "mid": 600,
++          "small": 300,
++          "pass": 400,
++          "port": 500
++        },
++        "capitalMul": 1.2,
++        "specialtyGoldMul": 1.1,
++        "farmingGrainMul": 1.2,
++        "smithingSoldierMul": 1.2,
++        "terrainMul": {
++          "river_delta": 1.1,
++          "river_plain": 1.05,
++          "loess_north": 1,
++          "coastal_plain": 1,
++          "southern_hills": 0.95,
++          "basin_green": 1.05,
++          "mountain_valley": 0.9,
++          "tropical_jungle": 0.9,
++          "tropical_coast": 0.95,
++          "frontier_north": 0.85,
++          "steppe_grass": 0.8,
++          "desert_loess": 0.8
++        },
++        "recentCaptureMul": 0.5,
++        "noGovernorMul": 1,
++        "seasonGold": {
++          "spring": 2.0,
++          "summer": 0.5,
++          "autumn": 1.0,
++          "winter": 0.5
++        },
++        "seasonGrain": {
++          "spring": 0.5,
++          "summer": 0.25,
++          "autumn": 2.5,
++          "winter": 0.25
++        },
++        "farGoldMul": 0.052,
++        "farGrainMul": 0
++      },
++      "B": {
++        "label": "暫定 B（34 城約 2 倍開局三城）",
++        "gold": {
++          "famous": 40,
++          "mid": 24,
++          "pass": 18,
++          "port": 18,
++          "small": 12
++        },
++        "grain": {
++          "famous": 24,
++          "mid": 16,
++          "pass": 12,
++          "port": 12,
++          "small": 9
++        },
++        "soldiers": {
++          "famous": 1600,
++          "mid": 900,
++          "small": 450,
++          "pass": 600,
++          "port": 750
++        },
++        "capitalMul": 1.2,
++        "specialtyGoldMul": 1.1,
++        "farmingGrainMul": 1.2,
++        "smithingSoldierMul": 1.2,
++        "terrainMul": {
++          "river_delta": 1.1,
++          "river_plain": 1.05,
++          "loess_north": 1,
++          "coastal_plain": 1,
++          "southern_hills": 0.95,
++          "basin_green": 1.05,
++          "mountain_valley": 0.9,
++          "tropical_jungle": 0.9,
++          "tropical_coast": 0.95,
++          "frontier_north": 0.85,
++          "steppe_grass": 0.8,
++          "desert_loess": 0.8
++        },
++        "recentCaptureMul": 0.5,
++        "noGovernorMul": 1,
++        "seasonGold": {
++          "spring": 2.0,
++          "summer": 0.5,
++          "autumn": 1.0,
++          "winter": 0.5
++        },
++        "seasonGrain": {
++          "spring": 0.5,
++          "summer": 0.25,
++          "autumn": 2.5,
++          "winter": 0.25
++        },
++        "farGoldMul": 0.118,
++        "farGrainMul": 0.083
++      },
++      "C": {
++        "label": "暫定 C（34 城約 2.5 倍開局三城）",
++        "gold": {
++          "famous": 40,
++          "mid": 24,
++          "pass": 18,
++          "port": 18,
++          "small": 12
++        },
++        "grain": {
++          "famous": 24,
++          "mid": 16,
++          "pass": 12,
++          "port": 12,
++          "small": 9
++        },
++        "soldiers": {
++          "famous": 2000,
++          "mid": 1200,
++          "small": 600,
++          "pass": 800,
++          "port": 1000
++        },
++        "capitalMul": 1.2,
++        "specialtyGoldMul": 1.1,
++        "farmingGrainMul": 1.2,
++        "smithingSoldierMul": 1.2,
++        "terrainMul": {
++          "river_delta": 1.1,
++          "river_plain": 1.05,
++          "loess_north": 1,
++          "coastal_plain": 1,
++          "southern_hills": 0.95,
++          "basin_green": 1.05,
++          "mountain_valley": 0.9,
++          "tropical_jungle": 0.9,
++          "tropical_coast": 0.95,
++          "frontier_north": 0.85,
++          "steppe_grass": 0.8,
++          "desert_loess": 0.8
++        },
++        "recentCaptureMul": 0.5,
++        "noGovernorMul": 1,
++        "seasonGold": {
++          "spring": 2.0,
++          "summer": 0.5,
++          "autumn": 1.0,
++          "winter": 0.5
++        },
++        "seasonGrain": {
++          "spring": 0.5,
++          "summer": 0.25,
++          "autumn": 2.5,
++          "winter": 0.25
++        },
++        "farGoldMul": 0.181,
++        "farGrainMul": 0.151
++      },
++      "D": {
++        "label": "暫定 D（34 城約 3.5 倍，小城較有感）",
++        "gold": {
++          "famous": 40,
++          "mid": 24,
++          "pass": 18,
++          "port": 18,
++          "small": 12
++        },
++        "grain": {
++          "famous": 24,
++          "mid": 16,
++          "pass": 12,
++          "port": 12,
++          "small": 9
++        },
++        "soldiers": {
++          "famous": 1600,
++          "mid": 900,
++          "small": 450,
++          "pass": 600,
++          "port": 750
++        },
++        "capitalMul": 1.2,
++        "specialtyGoldMul": 1.1,
++        "farmingGrainMul": 1.2,
++        "smithingSoldierMul": 1.2,
++        "terrainMul": {
++          "river_delta": 1.1,
++          "river_plain": 1.05,
++          "loess_north": 1,
++          "coastal_plain": 1,
++          "southern_hills": 0.95,
++          "basin_green": 1.05,
++          "mountain_valley": 0.9,
++          "tropical_jungle": 0.9,
++          "tropical_coast": 0.95,
++          "frontier_north": 0.85,
++          "steppe_grass": 0.8,
++          "desert_loess": 0.8
++        },
++        "recentCaptureMul": 0.5,
++        "noGovernorMul": 1,
++        "seasonGold": {
++          "spring": 2.0,
++          "summer": 0.5,
++          "autumn": 1.0,
++          "winter": 0.5
++        },
++        "seasonGrain": {
++          "spring": 0.5,
++          "summer": 0.25,
++          "autumn": 2.5,
++          "winter": 0.25
++        },
++        "farGoldMul": 0.296,
++        "farGrainMul": 0.28
++      }
++    },
++    "scaleByTier": {
++      "famous": 100,
++      "mid": 60,
++      "pass": 40,
++      "port": 45,
++      "small": 30
++    }
++  }
+ }
+diff --git a/assets/scripts/core/economy/SeasonPayrollRule.ts b/assets/scripts/core/economy/SeasonPayrollRule.ts
+index a9dc18f8f3..1ea166258e 100644
+--- a/assets/scripts/core/economy/SeasonPayrollRule.ts
++++ b/assets/scripts/core/economy/SeasonPayrollRule.ts
+@@ -486,7 +486,7 @@ export interface SeasonPayrollReport {
+     paidGold: number;
+     paidGrain: number;
+     /** 各城上繳（?cityTribute=1；只在當下顯示，不存檔） */
+-    cityTribute?: { cities: number; besieged: number; food: number; gold: number };
++    cityTribute?: { cities: number; besieged: number; food: number; gold: number; soldiers?: number; grainOverflow?: number };
+     /** 發薪後府庫黃金餘額。 */
+     treasuryGold: number;
+     /** 發薪後軍糧（府庫糧草）餘額。 */
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 13601d28b7..d2aca2b0e0 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,7 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
+-import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
++import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+@@ -11298,10 +11298,11 @@ export class GameSession implements AcademyRecordPort {
+         // 季末第 ①c 步：各城上繳（?cityTribute=1）。和收成一樣跟著 lastSettledSeason 只入一次
+         let tribute: CityTributeLine | undefined;
+         if (cityTributeFlagged() && worldTableOn()) {
+-            const due = cityTributeOf(this._playerCityList(), this._worldSave.worldWars ?? []);
+-            const added = Math.max(0, Math.min(this._military.foodCap, this._military.food + due.food) - this._military.food);
+-            this._military = { ...this._military, food: this._military.food + added };
+-            tribute = { ...due, food: added };
++            const catalog = cityTributeCatalog(this.playerHallMapSeat);
++            const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
++            const due = cityTributeLineOf(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)).actual, this._military.food, this._military.foodCap);
++            this._military = { ...this._military, food: this._military.food + due.food };
++            tribute = due;
+         }
+         const mercenaryIds = new Set<string>();
+         for (const merc of this._mercenaries.mercenaries) {
+diff --git a/assets/scripts/core/systems/CityTribute.ts b/assets/scripts/core/systems/CityTribute.ts
+index 364bcffc75..373172e10f 100644
+--- a/assets/scripts/core/systems/CityTribute.ts
++++ b/assets/scripts/core/systems/CityTribute.ts
+@@ -1,47 +1,323 @@
+ /**
+- * CityTribute — 各城每季上繳（純函式）。只有預覽版網址帶 ?cityTribute=1 才生效；數值在 season-grain-harvest.provisional.json（暫定）。
+- * 被圍的城那一季不上繳。
++ * CityTribute — 各城每季上繳（純函式）。只有預覽版網址帶 ?cityTribute=1 才生效；數值在 season-grain-harvest.provisional.json 的 cityTribute（暫定）。
++ *
++ * 每城各算各的：城級（garrison tier）、首都、特產、地形；被圍那一季不上繳；開局後才打下來的城兩季內少收；沒有太守的城少收。
++ * 人口、民心、太守都沒有逐城資料，缺的一律乘 1（見 CITY_TRIBUTE_MISSING）。
++ * 同一支函式算三件事：本季實收、上季（比較用）、下季預估；總表 = 各城加總 = 府庫實際入帳（糧倉滿時溢出的糧不入庫，另列）。
+  */
+ import data from '../../../resources/data/season-grain-harvest.provisional.json';
++import cityProfiles from '../../../resources/data/city-profiles.provisional.json';
++import cityGarrison from '../../../resources/data/city-garrison-grain.provisional.json';
++import worldGeo from '../../../resources/data/world-geo.v1.json';
++import { startCityOwners } from '../world/WorldCityOwnerCode';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import { previewSearch } from './PreviewUrl';
+ 
+-export const CITY_TRIBUTE_TUNING = data.cityTribute;
++/** 逐城資料沒有的欄位（列給企劃看；計算時一律乘 1） */
++export const CITY_TRIBUTE_MISSING: readonly string[] = ['人口（只有太守府一份，無逐城值）', '民心（同上）', '太守（只有太守府一份，無逐城值；hasGovernor 未給時乘 1）'];
++
++export interface CityTributePreset {
++    readonly label: string;
++    readonly gold: Readonly<Record<string, number>>;
++    readonly grain: Readonly<Record<string, number>>;
++    readonly soldiers: Readonly<Record<string, number>>;
++    readonly capitalMul: number;
++    readonly specialtyGoldMul: number;
++    readonly farmingGrainMul: number;
++    readonly smithingSoldierMul: number;
++    readonly terrainMul: Readonly<Record<string, number>>;
++    /** 兩季內易主（本季或上一季打下來）乘數 */
++    readonly recentCaptureMul: number;
++    /** 沒有太守（hasGovernor === false）乘數（1＝由當地官吏代管，收成普通） */
++    readonly noGovernorMul: number;
++    /** 治所三城以外的城：金、糧折減（兵不折）；每季至少 1，所以每多一城總數一定上升 */
++    readonly farGoldMul: number;
++    readonly farGrainMul: number;
++    /** 季別權重（暫定）：春收黃金稅最多、秋收軍糧最多；夏冬只有小額商稅 */
++    readonly seasonGold: Readonly<Record<string, number>>;
++    readonly seasonGrain: Readonly<Record<string, number>>;
++}
++
++/** 季序 1～4 → 季名（與 GameClock.currentSeason 相同：1 春、2 夏、3 秋、4 冬） */
++export const CITY_TRIBUTE_SEASON_NAMES: readonly string[] = ['spring', 'summer', 'autumn', 'winter'];
++const SEASON_ZH: readonly string[] = ['春', '夏', '秋', '冬'];
++
++/** 下一季（季序 1～4，跨年回到 1） */
++export function nextSeasonOfYear(seasonOfYear: number): number {
++    return (((seasonOfYear % 4) + 4) % 4) + 1;
++}
++
++/** 上一季（季序 1～4，跨年回到 4） */
++export function previousSeasonOfYear(seasonOfYear: number): number {
++    return (((seasonOfYear - 2) % 4) + 4) % 4 + 1;
++}
++
++export interface CityTributeTuning {
++    readonly note: string;
++    readonly defaultPreset: string;
++    readonly presets: Readonly<Record<string, CityTributePreset>>;
++}
++
++export const CITY_TRIBUTE_TUNING = data.cityTribute as unknown as CityTributeTuning;
++
++/** 全額上繳的城數（治所三城＝擴張順序前三座） */
++export const CITY_TRIBUTE_HOME_COUNT = 3;
++
++/** 擴張順序：開局自己的城在前，其餘照離最近一座開局城的距離由近到遠（world-geo 經緯度） */
++export function cityTributeExpansionOrder(seat: string): string[] {
++    const owners = startCityOwners(seat);
++    const geo = worldGeo.cities.map((c) => ({ id: c.id, lon: c.lon, lat: c.lat }));
++    const start = geo.filter((c) => owners[c.id] === 'player');
++    const distance = (c: { lon: number; lat: number }): number => start.reduce((best, s) => Math.min(best,
++        Math.hypot((c.lon - s.lon) * Math.cos((s.lat * Math.PI) / 180), c.lat - s.lat)), Number.POSITIVE_INFINITY);
++    const rest = geo.filter((c) => owners[c.id] !== 'player').map((c) => ({ id: c.id, d: distance(c) }));
++    rest.sort((a, b) => a.d - b.d || (a.id < b.id ? -1 : 1));
++    return start.map((c) => c.id).concat(rest.map((c) => c.id));
++}
++
++/** 「規模值」：逐城沒有人口、民心資料，先用城級×地形×特產推一個固定值，只供顯示（暫定） */
++export function cityTributeScaleOf(city: CityTributeCity, preset: CityTributePreset = cityTributePreset()): number {
++    const base = (data.cityTribute as unknown as { scaleByTier: Record<string, number> }).scaleByTier;
++    return Math.round((base[city.tier] ?? base.small) * (preset.terrainMul[city.terrainSkin] ?? 1) * (1 + 0.1 * city.specialties.length));
++}
++
++export function cityTributePreset(name: string = CITY_TRIBUTE_TUNING.defaultPreset, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): CityTributePreset {
++    return tuning.presets[name] ?? tuning.presets[tuning.defaultPreset];
++}
+ 
+ export function cityTributeFlagged(search: string = previewSearch()): boolean {
+     return /[?&]cityTribute=1(&|$)/.test(search);
+ }
+ 
+-export interface CityTributeLine {
++/** 算一城要的欄位（逐城資料；hasGovernor 沒有資料時不給） */
++export interface CityTributeCity {
++    readonly cityId: string;
++    readonly tier: string;
++    readonly capital: boolean;
++    readonly specialties: readonly string[];
++    readonly terrainSkin: string;
++    readonly hasGovernor?: boolean;
++    /** 不在治所三城內：金、糧上繳折減 */
++    readonly far?: boolean;
++}
++
++/** 城 id → 逐城資料（來自 city-profiles 與 city-garrison-grain）；查不到的城給保守的小城預設 */
++export function cityTributeCatalog(seat?: string): Map<string, CityTributeCity> {
++    const home = seat === undefined ? null : new Set<string>(cityTributeExpansionOrder(seat).slice(0, CITY_TRIBUTE_HOME_COUNT));
++    const garrison = new Map<string, { tier: string; capital: boolean }>();
++    for (const g of cityGarrison.cities) garrison.set(g.cityId, { tier: g.tier, capital: g.capital === true });
++    const out = new Map<string, CityTributeCity>();
++    for (const c of cityProfiles.cities) {
++        const g = garrison.get(c.cityId);
++        out.set(c.cityId, { cityId: c.cityId, tier: g?.tier ?? 'small', capital: g?.capital ?? false, specialties: c.specialties, terrainSkin: c.terrainSkin, far: home !== null && !home.has(c.cityId) });
++    }
++    return out;
++}
++
++export function cityTributeCityOf(cityId: string, catalog: ReadonlyMap<string, CityTributeCity> = cityTributeCatalog()): CityTributeCity {
++    return catalog.get(cityId) ?? { cityId, tier: 'small', capital: false, specialties: [], terrainSkin: '' };
++}
++
++export type CityTributeReason = 'besieged' | 'recentCapture' | 'noGovernor' | 'farFromSeat';
++
++export interface CityTributeRow {
++    readonly cityId: string;
++    readonly gold: number;
++    readonly grain: number;
++    readonly soldiers: number;
++    readonly besieged: boolean;
++    /** 此季有效的減免原因（被圍時只有 besieged） */
++    readonly reasons: readonly CityTributeReason[];
++}
++
++export interface CityTributeSeason {
++    /** 戰事用的季序（絕對季數；GameSession 傳入 totalSeasonsElapsed） */
++    readonly season: number;
++    /** 這一季在一年中的季序 1～4（1 春、2 夏、3 秋、4 冬）；決定季別權重 */
++    readonly seasonOfYear: number;
++    readonly rows: readonly CityTributeRow[];
+     /** 有上繳的城數 */
+     readonly cities: number;
+     /** 被圍沒上繳的城數 */
+     readonly besieged: number;
+-    readonly food: number;
+     readonly gold: number;
++    readonly grain: number;
++    readonly soldiers: number;
++}
++
++/** 這一季這城是否被圍：玩家是守方、仍在進行（或本季才結束的戰事還沒結）、已開打 */
++function isBesieged(w: WorldWar, cityId: string, season: number): boolean {
++    if (w.defenderId !== PLAYER_LORD_ID || w.cityId !== cityId || w.startSeason > season) return false;
++    return w.outcome === undefined || (w.endSeason ?? w.startSeason) > season;
++}
++
++/** 玩家打下這城的季（最近一次）；沒有則 null */
++function playerCaptureSeasonOf(wars: readonly WorldWar[], cityId: string, season: number): number | null {
++    let best: number | null = null;
++    for (const w of wars) {
++        if (w.attackerId !== PLAYER_LORD_ID || w.outcome !== 'captured' || w.cityId !== cityId) continue;
++        const k = w.endSeason ?? w.startSeason;
++        if (k <= season && (best === null || k > best)) best = k;
++    }
++    return best;
++}
++
++function scaled(base: number, factors: readonly number[]): number {
++    let v = base;
++    for (const f of factors) v *= f;
++    return Math.floor(v + 1e-9);
++}
++
++/** 遠城運送折減：至少 1，避免打下城卻一點也不增加 */
++function hauled(value: number, mul: number | null): number {
++    return mul === null ? value : Math.max(1, Math.floor(value * mul + 1e-9));
+ }
+ 
+-export function cityTributeOf(playerCityIds: readonly string[], wars: readonly WorldWar[], tuning = CITY_TRIBUTE_TUNING): CityTributeLine {
+-    const under = new Set(wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID).map((w) => w.cityId));
+-    const cities = playerCityIds.filter((id) => !under.has(id)).length;
++/** 一城這一季的上繳（純函式；不看存檔） */
++export function cityTributeRowOf(city: CityTributeCity, wars: readonly WorldWar[], season: number, preset: CityTributePreset, seasonOfYear: number = defaultSeasonOfYear(season)): CityTributeRow {
++    if (wars.some((w) => isBesieged(w, city.cityId, season))) {
++        return { cityId: city.cityId, gold: 0, grain: 0, soldiers: 0, besieged: true, reasons: ['besieged'] };
++    }
++    const reasons: CityTributeReason[] = [];
++    const capture = playerCaptureSeasonOf(wars, city.cityId, season);
++    const recent = capture !== null && season - capture < 2;
++    if (recent) reasons.push('recentCapture');
++    if (city.hasGovernor === false) reasons.push('noGovernor');
++    if (city.far) reasons.push('farFromSeat');
++    const terrain = preset.terrainMul[city.terrainSkin] ?? 1;
++    const cap = city.capital ? preset.capitalMul : 1;
++    const hasSpec = city.specialties.length > 0;
++    const farming = city.specialties.indexOf('good_farming') >= 0;
++    const smithing = city.specialties.indexOf('good_smithing') >= 0;
++    const shared = [cap, terrain, recent ? preset.recentCaptureMul : 1, city.hasGovernor === false ? preset.noGovernorMul : 1];
++    const name = CITY_TRIBUTE_SEASON_NAMES[seasonOfYear - 1] ?? 'spring';
+     return {
+-        cities, besieged: playerCityIds.length - cities,
+-        food: Math.min(tuning.grainCap, cities * tuning.grainPerCity),
+-        gold: Math.min(tuning.goldCap, cities * tuning.goldPerCity),
++        cityId: city.cityId,
++        gold: hauled(scaled(preset.gold[city.tier] ?? 0, [...shared, hasSpec ? preset.specialtyGoldMul : 1, preset.seasonGold[name] ?? 1]), city.far ? preset.farGoldMul : null),
++        grain: hauled(scaled(preset.grain[city.tier] ?? 0, [...shared, farming ? preset.farmingGrainMul : 1, preset.seasonGrain[name] ?? 1]), city.far ? preset.farGrainMul : null),
++        soldiers: scaled(preset.soldiers[city.tier] ?? 0, [...shared, smithing ? preset.smithingSoldierMul : 1]),
++        besieged: false,
++        reasons,
+     };
+ }
+ 
+-/** 這一季玩家出征打下城的那幾家（搶先得手：他們本季不向玩家宣戰） */
++/** 沒有明講季序時：絕對季數 0 為春（與 GameClock 初始狀態一致） */
++export function defaultSeasonOfYear(season: number): number {
++    return (((season % 4) + 4) % 4) + 1;
++}
++
++/** 某季全部城的上繳（實收或預估的同一支計算） */
++export function cityTributeSeasonOf(cities: readonly CityTributeCity[], wars: readonly WorldWar[], season: number, preset: CityTributePreset = cityTributePreset(), seasonOfYear: number = defaultSeasonOfYear(season)): CityTributeSeason {
++    const rows = cities.map((c) => cityTributeRowOf(c, wars, season, preset, seasonOfYear));
++    const paying = rows.filter((r) => !r.besieged);
++    return {
++        season,
++        seasonOfYear,
++        rows,
++        cities: paying.length,
++        besieged: rows.length - paying.length,
++        gold: rows.reduce((s, r) => s + r.gold, 0),
++        grain: rows.reduce((s, r) => s + r.grain, 0),
++        soldiers: rows.reduce((s, r) => s + r.soldiers, 0),
++    };
++}
++
++/**
++ * 上季的城表：目前的城，去掉本季才打下的，加回本季才失守的（只能從戰事紀錄還原；
++ * 其他事件造成的易主還原不了，比較值會有誤差，見報告）。
++ */
++export function cityTributePreviousCities(cities: readonly CityTributeCity[], wars: readonly WorldWar[], season: number, catalog: ReadonlyMap<string, CityTributeCity>): CityTributeCity[] {
++    const ids = new Set<string>(cities.map((c) => c.cityId));
++    for (const w of wars) {
++        if (w.outcome !== 'captured' || (w.endSeason ?? w.startSeason) !== season) continue;
++        if (w.attackerId === PLAYER_LORD_ID) ids.delete(w.cityId);
++        if (w.defenderId === PLAYER_LORD_ID) ids.add(w.cityId);
++    }
++    const byId = new Map<string, CityTributeCity>(cities.map((c) => [c.cityId, c]));
++    return Array.from(ids).map((id) => byId.get(id) ?? cityTributeCityOf(id, catalog));
++}
++
++export interface CityTributeOutlook {
++    readonly actual: CityTributeSeason;
++    readonly lastSeason: CityTributeSeason;
++    readonly forecast: CityTributeSeason;
++}
++
++/** 本季實收、上季、下季預估（預估假設沒有新的戰事與易主） */
++export function cityTributeOutlookOf(cities: readonly CityTributeCity[], wars: readonly WorldWar[], season: number, preset: CityTributePreset = cityTributePreset(), catalog: ReadonlyMap<string, CityTributeCity> = cityTributeCatalog(), seasonOfYear: number = defaultSeasonOfYear(season)): CityTributeOutlook {
++    return {
++        actual: cityTributeSeasonOf(cities, wars, season, preset, seasonOfYear),
++        lastSeason: cityTributeSeasonOf(cityTributePreviousCities(cities, wars, season, catalog), wars, season - 1, preset, previousSeasonOfYear(seasonOfYear)),
++        forecast: cityTributeSeasonOf(cities, wars, season + 1, preset, nextSeasonOfYear(seasonOfYear)),
++    };
++}
++
++export type TributeArrow = 'up' | 'down' | 'flat';
++
++export interface CityTributeDelta {
++    readonly value: number;
++    readonly diff: number;
++    readonly arrow: TributeArrow;
++}
++
++/** 比較一個數值與上季：箭頭與差額 */
++export function cityTributeDeltaOf(now: number, last: number): CityTributeDelta {
++    const diff = now - last;
++    return { value: now, diff, arrow: diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat' };
++}
++
++/** 季報與領地頁共用的「實收」行數：金、糧、可招兵 */
++export interface CityTributeLine {
++    /** 有上繳的城數 */
++    readonly cities: number;
++    /** 被圍沒上繳的城數 */
++    readonly besieged: number;
++    /** 實際入糧倉的糧（扣掉糧倉溢出） */
++    readonly food: number;
++    readonly gold: number;
++    /** 可招兵（只顯示，不直接加兵） */
++    readonly soldiers?: number;
++    /** 糧倉滿溢出、沒入庫的糧 */
++    readonly grainOverflow?: number;
++}
++
++/** 這一季入府庫的上繳（扣糧倉上限）；糧倉滿時溢出的糧列在 grainOverflow */
++export function cityTributeLineOf(season: CityTributeSeason, food: number, foodCap: number): CityTributeLine {
++    const added = Math.max(0, Math.min(foodCap, food + season.grain) - food);
++    return { cities: season.cities, besieged: season.besieged, food: added, gold: season.gold, soldiers: season.soldiers, grainOverflow: season.grain - added };
++}
++
++/** 玩家出征打下城的那幾家（搶先得手：他們本季不向玩家宣戰） */
+ export function preemptedLords(wars: readonly WorldWar[], season: number): string[] {
+     return wars.filter((w) => w.attackerId === PLAYER_LORD_ID && w.outcome === 'captured' && w.startSeason === season).map((w) => w.defenderId);
+ }
+ 
++const REASON_TEXT: Readonly<Record<CityTributeReason, [string, string]>> = {
++    besieged: ['ui.payroll.city_besieged_reason', '被圍，本季不上繳'],
++    recentCapture: ['ui.payroll.city_recent_capture_reason', '兩季內易主，只收一半'],
++    noGovernor: ['ui.payroll.city_no_governor_reason', '由當地官吏代管，收成普通'],
++    farFromSeat: ['ui.payroll.city_far_reason', '離治所遠，運送耗去大半'],
++};
++
++/** 減免原因的一行說明（zhTW） */
++export function cityTributeReasonLine(reason: CityTributeReason, tr: (key: string, zhTW: string, ...args: string[]) => string): string {
++    const [key, zh] = REASON_TEXT[reason];
++    return tr(key, zh);
++}
++
+ /** 季報「本季行動」的上繳行；沒開或沒有城回空 */
+ export function cityTributeReportLines(tribute: CityTributeLine | undefined, tr: (key: string, zhTW: string, ...args: string[]) => string): string[] {
+     if (!tribute || (tribute.cities === 0 && tribute.besieged === 0)) return [];
+     return [
+         tr('ui.payroll.city_tribute', '各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}', String(tribute.cities), String(tribute.food), String(tribute.gold)),
+         ...(tribute.besieged > 0 ? [tr('ui.payroll.city_besieged', '{0} 座城被圍，本季沒有上繳', String(tribute.besieged))] : []),
++        ...(tribute.grainOverflow && tribute.grainOverflow > 0 ? [tr('ui.payroll.city_grain_overflow', '糧倉已滿，{0} 糧溢出未入庫', String(tribute.grainOverflow))] : []),
+     ];
+ }
++
++/** 下季預估的一行（含季名；預估假設沒有天災、沒有新的戰事與易主）；zhTW 為「若無天災」 */
++export function cityTributeForecastLine(forecast: CityTributeSeason, tr: (key: string, zhTW: string, ...args: string[]) => string): string {
++    const zh = SEASON_ZH[forecast.seasonOfYear - 1] ?? '';
++    return tr('ui.payroll.city_forecast', '下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}', zh, String(forecast.grain), String(forecast.gold));
++}
+diff --git a/i18n-requests/1228-c-city-tribute.json b/i18n-requests/1228-c-city-tribute.json
+new file mode 100644
+index 0000000000..92beb32060
+--- /dev/null
++++ b/i18n-requests/1228-c-city-tribute.json
+@@ -0,0 +1,47 @@
++{
++  "task": "1228-c-city-tribute",
++  "requests": [
++    {
++      "key": "ui.payroll.city_besieged_reason",
++      "zhTW": "被圍，本季不上繳",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城上繳：被圍的城一行原因（?cityTribute=1 才出現）"
++    },
++    {
++      "key": "ui.payroll.city_recent_capture_reason",
++      "zhTW": "兩季內易主，只收一半",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城上繳：本季或上季才打下的城的原因"
++    },
++    {
++      "key": "ui.payroll.city_no_governor_reason",
++      "zhTW": "由當地官吏代管，收成普通",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城上繳：沒有太守的城的原因；不是懲罰，乘數 1（目前無逐城太守資料，暫不會出現）"
++    },
++    {
++      "key": "ui.payroll.city_forecast",
++      "zhTW": "下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}",
++      "screen": "lobby",
++      "maxWidth": 360,
++      "note": "各城上繳：下季預估（含季名；預估假設沒有天災與新戰事）"
++    },
++    {
++      "key": "ui.payroll.city_grain_overflow",
++      "zhTW": "糧倉已滿，{0} 糧溢出未入庫",
++      "screen": "lobby",
++      "maxWidth": 300,
++      "note": "各城上繳：糧倉上限溢出的糧"
++    },
++    {
++      "key": "ui.payroll.city_far_reason",
++      "zhTW": "離治所遠，運送耗去大半",
++      "screen": "lobby",
++      "maxWidth": 200,
++      "note": "各城上繳：被圍的城一行原因（?cityTribute=1 才出現）"
++    }
++  ]
++}
+diff --git a/tests/CityTribute.test.ts b/tests/CityTribute.test.ts
+index 088339c3dc..a3dc7888e5 100644
+--- a/tests/CityTribute.test.ts
++++ b/tests/CityTribute.test.ts
+@@ -1,6 +1,7 @@
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+-import { CITY_TRIBUTE_TUNING, cityTributeFlagged, cityTributeReportLines, cityTributeOf, preemptedLords } from '../assets/scripts/core/systems/CityTribute';
++import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeForecastLine, cityTributeLineOf, cityTributeOutlookOf, cityTributeReasonLine, cityTributeReportLines, cityTributeSeasonOf, preemptedLords, cityTributePreset, defaultSeasonOfYear, nextSeasonOfYear, previousSeasonOfYear, cityTributeExpansionOrder, CITY_TRIBUTE_TUNING } from '../assets/scripts/core/systems/CityTribute';
++import seats from '../assets/resources/data/hall-map/player-origin-seats.json';
+ import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+@@ -39,14 +40,70 @@ async function sessionWithCities(n: number): Promise<GameSession> {
+ export function createCityTributeSuite(): TestSuite {
+     const suite = new TestSuite('CityTribute');
+ 
+-    suite.test('每城固定量、有上限；被圍的城不算', () => {
+-        const ids = Array.from({ length: 34 }, (_v, i) => `c${i}`);
+-        const t = CITY_TRIBUTE_TUNING;
+-        assert.equals(`${t.grainCap}|${t.goldCap}`, `${cityTributeOf(ids, []).food}|${cityTributeOf(ids, []).gold}`);
+-        const three = cityTributeOf(['a', 'henei', 'c'], [war({})]);
+-        assert.equals(`2|1|${2 * t.grainPerCity}|${2 * t.goldPerCity}`, `${three.cities}|${three.besieged}|${three.food}|${three.gold}`);
+-        assert.equals(3, cityTributeOf(['a', 'henei', 'c'], [war({ outcome: 'withdrawn' })]).cities);
+-        assert.isTrue(t.grainCap < 120, '低於食物換糧的每季上限');
++    suite.test('每城各算各的；被圍的城不算；工具量與城數無上限', () => {
++        const catalog = cityTributeCatalog();
++        const ids = Array.from(catalog.keys()).slice(0, 34);
++        const cities = ids.map((id) => cityTributeCityOf(id, catalog));
++        const p = cityTributePreset('B');
++        const all = cityTributeSeasonOf(cities, [], 5, p);
++        const rowGold = all.rows.reduce((s, r) => s + r.gold, 0);
++        assert.equals(`34|${rowGold}`, `${all.cities}|${all.gold}`);
++        assert.isTrue(new Set(all.rows.map((r) => r.gold)).size > 3, '各城不一樣');
++        const ten = cityTributeSeasonOf(cities.slice(0, 10), [], 5, p).gold;
++        const twenty = cityTributeSeasonOf(cities.slice(0, 20), [], 5, p).gold;
++        assert.isTrue(ten < twenty && twenty < all.gold, '20 城到 34 城還會長');
++        const under = cityTributeSeasonOf(cities.slice(0, 3), [war({ cityId: cities[1].cityId })], 5, p);
++        assert.equals(`2|1|0`, `${under.cities}|${under.besieged}|${under.rows[1].gold + under.rows[1].grain + under.rows[1].soldiers}`);
++        assert.equals('besieged', under.rows[1].reasons.join());
++    });
++
++    suite.test('減免各有一行原因；兩季內易主只收一半；沒有太守少收', () => {
++        const luoyang = cityTributeCityOf('luoyang');
++        const p = cityTributePreset('B');
++        const full = cityTributeSeasonOf([luoyang], [], 5, p).gold;
++        const recent = cityTributeSeasonOf([luoyang], [war({ attackerId: 'player', defenderId: 'wei', cityId: 'luoyang', startSeason: 4, endSeason: 4, outcome: 'captured' })], 5, p);
++        assert.equals(`recentCapture|${Math.floor(full * p.recentCaptureMul)}`, `${recent.rows[0].reasons.join()}|${recent.rows[0].gold}`);
++        const old = cityTributeSeasonOf([luoyang], [war({ attackerId: 'player', defenderId: 'wei', cityId: 'luoyang', startSeason: 2, endSeason: 2, outcome: 'captured' })], 5, p);
++        assert.equals(full, old.rows[0].gold);
++        const noGov = cityTributeSeasonOf([{ ...luoyang, hasGovernor: false }], [], 5, p);
++        assert.equals(`noGovernor|${Math.floor(full * p.noGovernorMul)}`, `${noGov.rows[0].reasons.join()}|${noGov.rows[0].gold}`);
++        const tr2 = (_k: string, zh: string) => zh;
++        assert.equals(2, cityTributeReportLines({ cities: 0, besieged: 1, food: 0, gold: 0 }, tr2).length);
++    });
++
++    suite.test('實收、上季、下季預估：沒有意外時預估等於下一季實收', () => {
++        const catalog = cityTributeCatalog();
++        const cities = Array.from(catalog.keys()).slice(0, 12).map((id) => cityTributeCityOf(id, catalog));
++        const wars = [war({ cityId: cities[2].cityId, startSeason: 3 })];
++        const outlook = cityTributeOutlookOf(cities, wars, 5);
++        const nextActual = cityTributeSeasonOf(cities, wars, 6);
++        assert.equals(JSON.stringify(outlook.forecast.rows), JSON.stringify(nextActual.rows));
++        assert.equals(`${outlook.forecast.gold}|${outlook.forecast.grain}`, `${nextActual.gold}|${nextActual.grain}`);
++    });
++
++    suite.test('上季比較：本季才打下的城上季不算；本季才失守的城上季算', () => {
++        const catalog = cityTributeCatalog();
++        const base = Array.from(catalog.keys()).slice(0, 4).map((id) => cityTributeCityOf(id, catalog));
++        const lost = cityTributeCityOf('chen', catalog);
++        const won = base[3];
++        const wars = [
++            war({ attackerId: 'player', defenderId: 'wei', cityId: won.cityId, startSeason: 5, endSeason: 5, outcome: 'captured' }),
++            war({ attackerId: 'wei', defenderId: 'player', cityId: lost.cityId, startSeason: 5, endSeason: 5, outcome: 'captured' }),
++        ];
++        const now = base.concat([]);
++        const outlook = cityTributeOutlookOf(now, wars, 5, cityTributePreset('B'), catalog);
++        const lastIds = outlook.lastSeason.rows.map((r) => r.cityId);
++        assert.isTrue(lastIds.indexOf(won.cityId) < 0, '本季才打下的不在上季');
++        assert.isTrue(lastIds.indexOf(lost.cityId) >= 0, '本季才失守的在上季');
++    });
++
++    suite.test('糧倉滿：溢出的糧不入庫，但仍列出；入庫＋溢出＝各城加總', () => {
++        const catalog = cityTributeCatalog();
++        const cities = Array.from(catalog.keys()).slice(0, 10).map((id) => cityTributeCityOf(id, catalog));
++        const season = cityTributeSeasonOf(cities, [], 0);
++        const line = cityTributeLineOf(season, 100, 100 + 5);
++        assert.equals(`5|${season.grain - 5}|${season.gold}`, `${line.food}|${line.grainOverflow}|${line.gold}`);
++        assert.equals(season.grain, line.food + (line.grainOverflow ?? 0));
+     });
+ 
+     suite.test('開關關著：不上繳、領地數照舊、季報沒有那一行', () => withFlag(false, async () => {
+@@ -62,7 +119,11 @@ export function createCityTributeSuite(): TestSuite {
+         const session = await sessionWithCities(10);
+         const food = session.military.food;
+         const report = (await session.settleSeasonPayroll(config))!;
+-        assert.equals(`10|${10 * CITY_TRIBUTE_TUNING.goldPerCity}`, `${report.cityTribute!.cities}|${report.cityTribute!.gold}`);
++        const catalog = cityTributeCatalog(session.playerHallMapSeat);
++        const worldCities = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string }> } })._worldSave.worldCities;
++        const mine = Object.keys(worldCities).filter((id) => worldCities[id].ownerId === 'player').map((id) => cityTributeCityOf(id, catalog));
++        const expect = cityTributeSeasonOf(mine, [], 0);
++        assert.equals(`10|${expect.gold}`, `${report.cityTribute!.cities}|${report.cityTribute!.gold}`);
+         assert.isTrue(session.military.food >= food + report.cityTribute!.food - report.paidGrain);
+         const after = JSON.stringify([session.military.food, report.treasuryGold]);
+         assert.equals(null, await session.settleSeasonPayroll(config));
+@@ -101,5 +162,83 @@ export function createCityTributeSuite(): TestSuite {
+         assert.isTrue(!session.peekLordWorldEvents().some((e) => e.kind === 'warDeclared' && e.lordId === raider && e.targetLordId === 'player'), '換季');
+     }));
+ 
++
++    suite.test('季序：1 春、2 夏、3 秋、4 冬；跨年回到春', () => {
++        assert.equals('1,2,3,4,1', [0, 1, 2, 3, 4].map((k) => defaultSeasonOfYear(k)).join());
++        assert.equals('2,3,4,1', [1, 2, 3, 4].map((s) => nextSeasonOfYear(s)).join());
++        assert.equals('4,1,2,3', [1, 2, 3, 4].map((s) => previousSeasonOfYear(s)).join());
++    });
++
++    suite.test('預估＝下一季實收（四季邊界與跨年都對）；上季用上一季的權重', () => {
++        const catalog = cityTributeCatalog();
++        const cities = Array.from(catalog.keys()).slice(0, 14).map((id) => cityTributeCityOf(id, catalog));
++        const wars = [war({ cityId: cities[2].cityId, startSeason: 3 })];
++        const p = cityTributePreset('B');
++        for (let s = 1; s <= 4; s++) {
++            const k = 6 + s;
++            const outlook = cityTributeOutlookOf(cities, wars, k, p, catalog, s);
++            const nextActual = cityTributeSeasonOf(cities, wars, k + 1, p, nextSeasonOfYear(s));
++            assert.equals(JSON.stringify(nextActual.rows), JSON.stringify(outlook.forecast.rows));
++            assert.equals(nextSeasonOfYear(s), outlook.forecast.seasonOfYear);
++            assert.equals(previousSeasonOfYear(s), outlook.lastSeason.seasonOfYear);
++            const prevActual = cityTributeSeasonOf(cities, wars, k - 1, p, previousSeasonOfYear(s));
++            assert.equals(`${prevActual.gold}|${prevActual.grain}`, `${outlook.lastSeason.gold}|${outlook.lastSeason.grain}`);
++        }
++    });
++
++    suite.test('季別權重：春收黃金稅最多、秋收軍糧最多；夏冬只有小額', () => {
++        const catalog = cityTributeCatalog();
++        const cities = Array.from(catalog.keys()).slice(0, 34).map((id) => cityTributeCityOf(id, catalog));
++        const p = cityTributePreset('B');
++        const by = (s: number) => cityTributeSeasonOf(cities, [], 0, p, s);
++        const [spring, summer, autumn, winter] = [1, 2, 3, 4].map(by);
++        assert.isTrue(spring.gold > autumn.gold && autumn.gold > summer.gold && summer.gold === winter.gold, '黃金：春 > 秋 > 夏＝冬');
++        assert.isTrue(autumn.grain > spring.grain && spring.grain > summer.grain && summer.grain === winter.grain, '軍糧：秋 > 春 > 夏＝冬');
++    });
++
++    suite.test('每個起始州：總數每多一城都上升，下季預估＝實收；34 城金約為治所三城 2 倍（中位數）', () => {
++        const preset = cityTributePreset('B');
++        const ratios: number[] = [];
++        for (const seat of Array.from(new Set<string>(Object.values(seats.origins)))) {
++            const catalog = cityTributeCatalog(seat);
++            const order = cityTributeExpansionOrder(seat).map((id) => cityTributeCityOf(id, catalog));
++            const annual = (n: number) => [1, 2, 3, 4].reduce((sum, s) => sum + cityTributeSeasonOf(order.slice(0, n), [], 100, preset, s).gold, 0);
++            for (let s = 1; s <= 4; s++) {
++                let gold = 0; let grain = 0;
++                for (let n = 1; n <= 34; n++) {
++                    const row = cityTributeSeasonOf(order.slice(0, n), [], 100, preset, s);
++                    assert.isTrue(row.gold > gold && row.grain > grain, `${seat} 季${s} 第${n}城總數沒有上升`);
++                    gold = row.gold; grain = row.grain;
++                }
++                const outlook = cityTributeOutlookOf(order.slice(0, 10), [], 100, preset, catalog, s);
++                const next = cityTributeSeasonOf(order.slice(0, 10), [], 101, preset, nextSeasonOfYear(s));
++                assert.equals(`${next.gold}|${next.grain}`, `${outlook.forecast.gold}|${outlook.forecast.grain}`);
++            }
++            assert.isTrue(!order[0].far && !order[2].far && order[3].far === true, `${seat} 前三城全額`);
++            ratios.push(annual(34) / annual(3));
++        }
++        ratios.sort((x, y) => x - y);
++        const median = (ratios[5] + ratios[6]) / 2;
++        assert.isTrue(median > 1.85 && median < 2.15, `中位數 ${median.toFixed(2)}`);
++    });
++
++    suite.test('遠城有一行白話原因；沒有太守改為乘數 1，不再是懲罰', () => {
++        const catalog = cityTributeCatalog('jing');
++        const far = cityTributeCityOf(cityTributeExpansionOrder('jing')[10], catalog);
++        const row = cityTributeSeasonOf([far], [], 100, cityTributePreset('B'), 1).rows[0];
++        assert.equals('farFromSeat', row.reasons.join());
++        assert.equals('離治所遠，運送耗去大半', cityTributeReasonLine('farFromSeat', (_k: string, zh: string) => zh));
++        for (const name of Object.keys(CITY_TRIBUTE_TUNING.presets)) assert.equals(1, cityTributePreset(name).noGovernorMul);
++        assert.equals('由當地官吏代管，收成普通', cityTributeReasonLine('noGovernor', (_k: string, zh: string) => zh));
++    });
++
++    suite.test('下季預估那一行帶季名與「若無天災」', () => {
++        const catalog = cityTributeCatalog();
++        const cities = Array.from(catalog.keys()).slice(0, 5).map((id) => cityTributeCityOf(id, catalog));
++        const outlook = cityTributeOutlookOf(cities, [], 7, undefined, catalog, 3);
++        const text = cityTributeForecastLine(outlook.forecast, (key: string, zh: string, ...a: string[]) => `${key}|${a.reduce((x, v, i) => x.replace(`{${i}}`, v), zh)}`);
++        assert.isTrue(text.startsWith('ui.payroll.city_forecast|下季（冬）若無天災'), text);
++    });
++
+     return suite;
+ }
