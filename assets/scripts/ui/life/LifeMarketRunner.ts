@@ -6,6 +6,7 @@
  *   - runLifeSkillUpPraise：練習後技能升階時，路人可能稱讚一句；回傳台詞或 null。
  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
  */
+import { isAbducted } from '../../core/systems/OpeningStory';
 import { cityTributeFlagged } from '../../core/systems/CityTribute';
 import { CONSIGN_SOLD_ZH } from './cocos/LifeSilverZh';
 import { services } from '../../core/managers/ServiceLoader';
@@ -62,7 +63,7 @@ function genderOf(raw: string | undefined): StreetPraiseGender {
 }
 
 function passersby(): StreetPraisePasserby[] {
-    return services().session.roster.map((g) => ({
+    return services().session.roster.filter((g) => !isAbducted(g.id)).map((g) => ({
         generalId: g.id,
         personality: personalityOf(g.personality?.type),
         gender: genderOf(g.gender),

@@ -7,6 +7,7 @@
  */
 import flowData from '../../../resources/data/first-year-flow.json';
 import { NEEDS_ACADEMY_FLAG } from './BattleRoster';
+import { openingStoryFlagged } from './OpeningStory';
 
 export interface FirstYearFlowConfig {
     firstYearRework: boolean;
@@ -69,10 +70,11 @@ export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
 /**
  * 這一季要先打贏哪一關才能往下走（新流程存檔、第一年）：秋＝黃巾城郊、冬＝夜襲；不用擋回 null。
  * 只看通關紀錄，不加存檔欄位；「有沒有人能上陣」由 GameSession.seasonGateStageId 再判。
+ * early（開場故事開著）：黃巾關提前到春天，打贏前春、夏、秋都不能往下走；打贏後秋天不再擋。
  */
-export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): string | null {
+export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[], early: boolean = openingStoryFlagged()): string | null {
     if (!reworkSave || year !== 1) return null;
-    const id = season === AUTUMN ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
+    const id = season === AUTUMN || (early && season < AUTUMN) ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
     return id && !new Set(cleared).has(id) ? id : null;
 }
 
@@ -185,14 +187,14 @@ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: re
  * 冬夜襲（FIRST_YEAR_WINTER_RAID_ID）只在第一年冬、還沒打贏時出現，而且只回它；其他時候一律挑不到。
  */
 export function firstYearCurrentStages<T extends { id: string; firstYearStory?: boolean }>(
-    all: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
+    all: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>, early: boolean = openingStoryFlagged(),
 ): readonly T[] {
     const raid = all.find((stage) => stage.id === FIRST_YEAR_WINTER_RAID_ID);
     if (raid && firstYearWinterRaidDue(reworkSave, year, season, cleared)) return [raid];
     const stages = raid ? all.filter((stage) => stage !== raid) : all;
     const story = reworkSave ? stages.find((stage) => isFirstYearStoryStage(stage) && !cleared.has(stage.id)) : undefined;
     if (!story) return stages;
-    return year === 1 && season < AUTUMN ? stages.filter((stage) => stage !== story) : [story];
+    return year === 1 && season < AUTUMN && !early ? stages.filter((stage) => stage !== story) : [story];
 }
 
 /** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */

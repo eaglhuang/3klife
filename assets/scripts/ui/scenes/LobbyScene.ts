@@ -1,4 +1,5 @@
 import { hegemonNewsLines } from '../../core/systems/HegemonNews';
+import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory';
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { openUnification } from '../coreux/UnificationPage';
@@ -7426,7 +7427,7 @@ export class LobbyScene extends Component {
         if (!this.isValid) return { generals: [], taskMarkIds: new Set<string>() };
         const session = services().session;
         // 沒有骨架也沒有 Q 版全身圖的武將不排進大廳（PROG-2-12770）；不改 hallCandidates，收藏與指派照舊
-        const owned = filterStageable(session.hallCandidates().map(c => ({
+        const owned = filterStageable(session.hallCandidates().filter((c) => !isAbducted(c.id)).map(c => ({
             id: c.id,
             favorite: c.favorite,
             assigned: c.assigned,
@@ -7659,7 +7660,7 @@ export class LobbyScene extends Component {
     private _reworkSortieBarredNow(): boolean {
         // 第一年秋季前不叫人按出征：就算招到成年武將、打得了一般關卡也一樣
         const { session } = services();
-        if (session.isCivilianYear() && session.gameTime.currentSeason < 3) return true;
+        if (!openingStoryFlagged() && session.isCivilianYear() && session.gameTime.currentSeason < 3) return true;
         return services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null;
     }
 
@@ -9914,7 +9915,9 @@ export class LobbyScene extends Component {
             const reason = gate
                 ? gate === FIRST_YEAR_WINTER_RAID_ID
                     ? services().i18n.tr('story.first_year.winter_raid.fast_forward_v2', '黃巾夜襲還沒打，打贏才能跨年')
-                    : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
+                    : session.gameTime.currentSeason < 3
+                        ? services().i18n.tr('story.opening.gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入下一季')
+                        : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
                 : result.reason === 'story'
                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
                 : FAST_FORWARD_REASON_TEXT[result.reason];
@@ -10221,7 +10224,9 @@ export class LobbyScene extends Component {
                 : i18n.tr('story.first_year.autumn_gate.title_v2', '黃巾還在城郊'),
             body: raid
                 ? i18n.tr('story.first_year.winter_raid.due.body_v2', '黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
-                : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
+                : services().session.gameTime.currentSeason < 3
+                    ? i18n.tr('story.opening.gate.body', '打贏城郊這一仗，才能進入下一季。輸了不扣任何東西，可以馬上再打。')
+                    : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
             buttons: [
                 { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },
                 { label: i18n.tr('story.first_year.winter_raid.due.later', '先回大廳') },
@@ -13774,7 +13779,7 @@ export class LobbyScene extends Component {
     private _blockFirstYearSortieEntry(encounter: EncounterConfig | undefined): boolean {
         // 只有第一年春、夏（尚未開放出征）才說「秋天才來鬧事」；其他時候交給 _blockReworkSortie 講真正原因
         const { currentYear, currentSeason } = services().session.gameTime;
-        if (currentYear !== 1 || currentSeason >= 3) return this._blockReworkSortie(encounter);
+        if (currentYear !== 1 || currentSeason >= 3 || openingStoryFlagged()) return this._blockReworkSortie(encounter);
         const leadId = this._reworkBarredLead(encounter);
         if (leadId === null) return false;
         const underage = services().session.checkSortieDeployable(leadId).reasons.includes('underage');

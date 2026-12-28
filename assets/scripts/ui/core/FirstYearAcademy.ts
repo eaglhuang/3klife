@@ -3,6 +3,7 @@
  *
  * 交情＝主公與該武將的友好度（FriendshipService，本來就存檔）；交情最深的主動來找、入學名單排最前。
  */
+import { isAbducted } from '../../core/systems/OpeningStory';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { awaitsAcademy } from '../../core/systems/BattleRoster';
 import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
@@ -27,7 +28,7 @@ export function firstYearYouthCandidates(session: FirstYearVisitSessionPort): Ge
     const roster = session.roster;
     return firstYearFlowConfig().youthIds.flatMap((id) => {
         const g = roster.find((m) => m.id === id) as (GeneralConfig & { captivity?: unknown }) | undefined;
-        return g && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
+        return g && !isAbducted(id) && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
     });
 }
 

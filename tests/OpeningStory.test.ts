@@ -1,4 +1,7 @@
 // @spec-source → 開場故事：女主角固定、打贏打輸都接得下去、信只寫發生過的事、預設關
+import { firstYearCurrentStages, firstYearSeasonGateStageId, FIRST_YEAR_STORY_STAGE_ID, FIRST_YEAR_WINTER_RAID_ID } from '../assets/scripts/core/systems/FirstYearFlow';
+import { pendingStreetYouths } from '../assets/scripts/core/systems/FirstYearMeet';
+import { isAbducted } from '../assets/scripts/core/systems/OpeningStory';
 import { TestSuite, assert } from './TestRunner';
 import { nextOpeningEvent, openingHeroineOf, openingStoryFlagged, openingActivitiesOf, type OpeningFacts } from '../assets/scripts/core/systems/OpeningStory';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -178,6 +181,31 @@ export function createOpeningStorySuite(): TestSuite {
         (session as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
         assert.equals(0, session.cityExpView(home)!.exp.have);
     }, '&cityTribute=1'));
+
+    suite.test('黃巾提前到春天：打贏前擋換季、關卡只出這一關；打贏後秋天不重打、冬天夜襲照舊', () => {
+        const S = FIRST_YEAR_STORY_STAGE_ID, none = new Set<string>(), won = new Set<string>([S]);
+        const stages = [{ id: 'a' }, { id: S, firstYearStory: true }];
+        for (const season of [1, 2, 3]) {
+            assert.equals(S, firstYearSeasonGateStageId(true, 1, season, none, true));
+            assert.equals(1, firstYearCurrentStages(stages, true, 1, season, none, true).length);
+            assert.equals(null, firstYearSeasonGateStageId(true, 1, season, won, true));
+        }
+        assert.equals(null, firstYearSeasonGateStageId(true, 1, 1, none, false));
+        assert.equals(null, firstYearSeasonGateStageId(true, 2, 1, none, true));
+        assert.equals(FIRST_YEAR_WINTER_RAID_ID, firstYearSeasonGateStageId(true, 1, 4, won, true));
+    });
+
+    suite.test('春天快轉停下，打贏後可換季；被擄走的人不上街、不在初見名單', () => withFlag(true, async (session) => {
+        assert.equals(FIRST_YEAR_STORY_STAGE_ID, session.seasonGateStageId());
+        assert.isTrue(await session.advanceSeason().then(() => false, () => true), "沒打贏不能換季");
+        const gone = session.openingAbductedId()!;
+        assert.isTrue(!!gone && isAbducted(gone) && session.roster.some((g) => g.id === gone), 'A' + gone);
+        assert.equals(-1, pendingStreetYouths(session).indexOf(gone));
+        (session as unknown as { _clearedStageIds: string[] })._clearedStageIds.push(FIRST_YEAR_STORY_STAGE_ID);
+        assert.equals(null, session.seasonGateStageId());
+        assert.isTrue(!isAbducted(gone) && pendingStreetYouths(session).indexOf(gone) >= 0, 'B' + isAbducted(gone) + pendingStreetYouths(session) + session.firstMeetGeneralIds);
+        await session.advanceSeason();
+    }));
 
     suite.test('台詞表：六人都有、不含酒字', () => {
         const lines = Object.entries(script.lines as Record<string, string>);

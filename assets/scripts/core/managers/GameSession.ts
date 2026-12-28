@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, setAbductedSource, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -1258,6 +1258,7 @@ export class GameSession implements AcademyRecordPort {
     private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
     private readonly _firstYearSkipHook = setFirstYearLineSkipSource(() => this.isCivilianYear());
     private readonly _firstYearSaveHook = setFirstYearSaveSource(() => this.isReworkSave());
+    private readonly _abductedHook = setAbductedSource(() => this.openingAbductedId());
 
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */

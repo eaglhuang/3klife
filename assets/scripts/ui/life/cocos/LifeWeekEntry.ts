@@ -3,6 +3,7 @@
  * LifeWeekEntry — 一週劇情在大街的入口與整頁播放（薄接線：規則在 core/life，版面在 ui/coreux）。
  * 一次看完；中途離開從頭看。看到結局就記旗標（story.trigger → 既有 storyMeta），不加存檔欄位。
  */
+import { isAbducted } from '../../../core/systems/OpeningStory';
 import { Node } from 'cc';
 import {
     isLifeWeekDynamic, lifeWeekSayFile, lifeWeekSays, lifeWeekBestPair, resolveLifeWeekCast, lifeWeekSayText, normalizeLifeWeek,
@@ -162,6 +163,7 @@ export class LifeWeekEntry {
             seasonsElapsed: session.gameTime.totalSeasonsElapsed,
             owned: story.length ? undefined : (id) => !!find(id),
             available: (id) => {
+                if (isAbducted(id)) return false;
                 if (story.indexOf(id) >= 0) return this._usable(id);
                 const g = find(id);
                 // 牢裡的俘虜不能當街上的友人

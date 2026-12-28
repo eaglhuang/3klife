@@ -42,6 +42,15 @@ export interface OpeningEvent {
     readonly companionIds: readonly string[];
 }
 
+let abductedSource: () => string | null = () => null;
+
+/** GameSession 建立時掛上；街上、對話挑人處用 isAbducted 排除被擄走的那位（名冊不動） */
+export function setAbductedSource(source: () => string | null): void {
+    abductedSource = source;
+}
+
+export const isAbducted = (id: string): boolean => abductedSource() === id;
+
 export function openingStoryFlagged(search: string = previewSearch()): boolean {
     return /[?&]openingStory=1(&|$)/.test(search);
 }

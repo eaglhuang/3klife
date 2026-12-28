@@ -8,6 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
+import { isAbducted } from '../../../core/systems/OpeningStory';
 import { outsiderIds } from './LifeCityAbsent';
 import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget, Sprite } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -349,10 +350,13 @@ export class LifeStreetEntryButton extends Component {
         this.node.active = false;
         const s = services();
         try {
-            const owned = ownedLivingGenerals(s.session.roster).map(toReal);
+            const owned = ownedLivingGenerals(s.session.roster).filter((g) => !isAbducted(g.id)).map(toReal);
             // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
             // 別國諸侯與麾下、大牢俘虜不在城裡：抽人前先拿掉，名額由在野與本地的人補上
             const outsiders = outsiderIds();
+            // 被擄走的那位也不能以訪客身分出現
+            const abducted = s.session.openingAbductedId();
+            if (abducted) outsiders.add(abducted);
             const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
                 owned.map((g) => g.id).concat(Array.from(outsiders)), s.session.gameTime.totalSeasonsElapsed);
             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
