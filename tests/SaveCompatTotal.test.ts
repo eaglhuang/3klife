@@ -269,8 +269,8 @@ export function createSaveCompatTotalSuite(): TestSuite {
 
     suite.test('交叉檢查：sync06 白名單 = PlayerSaveSnapshot 頂層欄位；讀回端有處理的欄位都在白名單內', () => {
         // 暫緩上傳的欄位還沒進伺服器白名單
-        // worldCityOwners 是天下六欄的一員，延後上傳（SyncDeltaDefer.SAVE_ROOT_GROUPS），白名單還沒收
-        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners').sort();
+        // worldCityOwners：伺服器白名單已收（PROG-2-12719）；客戶端何時開始上傳由大地圖組的 SyncDeltaDefer 決定
+        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k)).sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         const onlyIface = iface.filter((k) => !whitelist.includes(k));
         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
