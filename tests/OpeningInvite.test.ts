@@ -7,8 +7,21 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { TofuInstance, TOFU_GREEN, TOFU_OPENING_LINE_KEY } from '../assets/scripts/core/life/skillplay/games/TofuPlay';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
+import data from '../assets/resources/data/opening-story.json';
+import {
+    INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteModelOf, inviteOutcomeOf,
+    invitePopupOpen, openingHeroineOf, openingLineZh, type InviteInput, type OpeningFacts,
+} from '../assets/scripts/core/systems/OpeningStory';
 
 const DT = 0.02;
+
+// ── 開場邀約小卡（OpeningStory 純邏輯）──
+const INVITE_PID = 'player-invite-1';
+const WIN_FACTS: Pick<OpeningFacts, 'clearedStageIds' | 'lostOpeningBattle'> = { clearedStageIds: [OPENING_STORY_STAGE_ID], lostOpeningBattle: false };
+const LOSE_FACTS: Pick<OpeningFacts, 'clearedStageIds' | 'lostOpeningBattle'> = { clearedStageIds: [], lostOpeningBattle: true };
+function inviteInput(over: Partial<InviteInput> = {}): InviteInput {
+    return { flagOn: true, playerId: INVITE_PID, outcome: 'rescued', completed: false, dismissed: false, ...over };
+}
 
 function part(inst: SkillPlayInstance, id: string): PartState {
     return inst.view().parts.find((p) => p.id === id)!;
@@ -72,6 +85,80 @@ export function createOpeningInviteSuite(): TestSuite {
     suite.test('開場版台詞鍵在中文備援表有正確文字（缺漏即失敗）', () => {
         const zh = withPlayFallback((k) => k)(TOFU_OPENING_LINE_KEY);
         assert.equals('哎呀，水太多，快變成豆花了！', zh, '台詞鍵備援中文');
+    });
+
+    suite.test('邀約：獲救 → shown，女主角固定、avatarMode 為 name、只用中性台詞鍵', () => {
+        const m = inviteModelOf(inviteInput({ outcome: inviteOutcomeOf(WIN_FACTS) }));
+        assert.equals('shown', m.state, '獲救後邀約出現');
+        assert.equals(openingHeroineOf(INVITE_PID), m.heroineId, '女主角同存檔同一位');
+        assert.equals('name', m.avatarMode, '未成年：顯示名字');
+        const p = `story.opening.${m.heroineId}`;
+        assert.equals(JSON.stringify([`${p}.invite.1`, `${p}.invite.2.m`]), JSON.stringify(m.lineKeys), '獲救用既有邀約台詞（中性版）');
+        assert.isFalse(m.lineKeys.some((k) => k.endsWith('.f')), '不用 .f');
+    });
+
+    suite.test('邀約：脫身 → shown，走脫身版鍵，不含「救」字', () => {
+        const m = inviteModelOf(inviteInput({ outcome: inviteOutcomeOf(LOSE_FACTS) }));
+        assert.equals<string | null>('escaped', m.outcome, '脫身結果');
+        assert.equals('shown', m.state, '脫身後邀約也出現');
+        assert.isFalse(m.lineKeys.some((k) => k.endsWith('.invite.1') || k.endsWith('.invite.2.m')), '不用獲救版鍵');
+        assert.isFalse(m.lineKeys.some((k) => openingLineZh(k).includes('救')), '脫身版不含「救」');
+    });
+
+    suite.test('邀約：黃巾關還沒分勝負 → hidden，正事清單不能前往', () => {
+        const m = inviteModelOf(inviteInput({ outcome: inviteOutcomeOf({ clearedStageIds: [], lostOpeningBattle: false }) }));
+        assert.equals('hidden', m.state, '還沒到邀約步');
+        assert.isFalse(canGoFromTaskList(m), '沒有邀約就不能前往');
+    });
+
+    suite.test('邀約 invitePopupOpen：只有 shown 且節點有效且在層級中才佔格', () => {
+        assert.isTrue(invitePopupOpen('shown', true, true), '三條件齊全才佔格');
+        assert.isFalse(invitePopupOpen('shown', false, true), '節點失效不佔格');
+        assert.isFalse(invitePopupOpen('shown', true, false), '不在層級中不佔格');
+        assert.isFalse(invitePopupOpen('gone', true, true), '已關閉不佔格');
+        assert.isFalse(invitePopupOpen('hidden', true, true), '未出現不佔格');
+    });
+
+    suite.test('邀約 前往：完成前可從正事清單前往，goInvite 回場所並變 completed', () => {
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued' }));
+        assert.isTrue(canGoFromTaskList(m), '完成前可前往');
+        const r = goInvite(m);
+        assert.equals(INVITE_VENUE_ID[m.heroineId], r.venueId, '場所 id 依女主角');
+        assert.isTrue(r.model.completed, '完成旗標為真');
+        assert.equals('gone', r.model.state, '完成後卡片不再出現');
+        assert.isFalse(canGoFromTaskList(r.model), '完成後正事清單不能再前往');
+        assert.equals<string | null>(null, goInvite(r.model).venueId, '重複前往不再開場所');
+    });
+
+    suite.test('邀約：關掉卡片後為 gone，但正事清單仍可前往', () => {
+        const m = inviteModelOf(inviteInput({ dismissed: true }));
+        assert.equals('gone', m.state, '關閉後卡片 gone');
+        assert.isTrue(canGoFromTaskList(m), '關閉不影響正事清單前往');
+    });
+
+    suite.test('邀約 場所對照：三位女主角依序為鐵匠舖、茶館、小吃攤', () => {
+        const map = data.heroines.map((h) => `${h.id}=${INVITE_VENUE_ID[h.id]}`).join(',');
+        assert.equals('huang-yue-ying=mkt_smithy,cai-yan=mkt_teahouse,sun-shang-xiang=mkt_snack', map, '場所 id 對照');
+    });
+
+    suite.test('邀約 中途離開再回來：同樣輸入得到同樣狀態（不靠新存檔欄位）', () => {
+        const input = inviteInput({ outcome: 'escaped' });
+        assert.equals(JSON.stringify(inviteModelOf(input)), JSON.stringify(inviteModelOf(input)), '同輸入同結果');
+        assert.equals('shown', inviteModelOf(input).state, '未完成 → 再顯示');
+    });
+
+    suite.test('邀約 重開遊戲：同一 playerId 同一位女主角；完成後不再出現', () => {
+        const a = inviteModelOf(inviteInput({ outcome: 'rescued', completed: true }));
+        const b = inviteModelOf(inviteInput({ outcome: 'rescued', completed: true }));
+        assert.equals(a.heroineId, b.heroineId, '同 playerId 同女主角');
+        assert.equals(openingHeroineOf(INVITE_PID), b.heroineId, '與 openingHeroineOf 一致');
+        assert.equals('gone', b.state, '已完成不再出現');
+    });
+
+    suite.test('邀約 旗標關：hidden，正事清單也不出現前往', () => {
+        const m = inviteModelOf(inviteInput({ flagOn: false, outcome: 'rescued' }));
+        assert.equals('hidden', m.state, '旗標關無邀約');
+        assert.isFalse(canGoFromTaskList(m), '旗標關不能前往');
     });
 
     return suite;

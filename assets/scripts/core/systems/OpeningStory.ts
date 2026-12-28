@@ -106,3 +106,94 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
     // 原文寫的是「你在村口解圍」，打輸脫身不能用：另一封還沒給，先佔位
     return event('letter', openingSeenId('letter'), [won ? `${p}.letter.body.${g}` : `${p}.letter.escaped`]);
 }
+
+// ── 開場邀約小卡（PROG-2-12792）：純邏輯，不 import cc；不加存檔欄位 ──
+
+export type InviteOutcome = 'rescued' | 'escaped';
+export type InviteCardState = 'hidden' | 'shown' | 'gone';
+
+/** 「前往」的場所 id（life-city-map.xuchang.json）。mkt_snack 目前 status=preparing，待確認。 */
+export const INVITE_VENUE_ID: Readonly<Record<string, string>> = {
+    'huang-yue-ying': 'mkt_smithy', // 鐵匠舖（smithing）
+    'cai-yan': 'mkt_teahouse', // 茶館
+    'sun-shang-xiang': 'mkt_snack', // 小吃攤（零嘴）
+};
+/** 找不到對照時的佔位，不會靜默用別的場所 */
+export const INVITE_VENUE_TODO = 'TODO_INVITE_VENUE';
+
+export interface InviteInput {
+    /** openingStory 旗標（呼叫端傳 openingStoryFlagged()） */
+    readonly flagOn: boolean;
+    readonly playerId: string;
+    /** null = 黃巾關還沒分勝負，邀約步還沒到 */
+    readonly outcome: InviteOutcome | null;
+    /** 邀約活動做完了（呼叫端用既有 facts.activityDone 推得） */
+    readonly completed: boolean;
+    /** 本次遊戲中按了關閉（不存檔；重開後會再出現） */
+    readonly dismissed: boolean;
+}
+
+export interface InviteModel {
+    readonly heroineId: string;
+    readonly outcome: InviteOutcome | null;
+    /** 獲救：既有 invite.1 / invite.2.m；脫身：脫身版鍵（文案未給，佔位）。一律中性版，不用 .f */
+    readonly lineKeys: readonly string[];
+    /** 女主角都是未成年：UI 顯示名字文字，不用立繪 */
+    readonly avatarMode: 'name';
+    readonly venueId: string;
+    readonly state: InviteCardState;
+    readonly completed: boolean;
+}
+
+/** 勝負來源沿用 OpeningFacts；還沒分勝負回 null */
+export function inviteOutcomeOf(facts: Pick<OpeningFacts, 'clearedStageIds' | 'lostOpeningBattle'>): InviteOutcome | null {
+    if (facts.clearedStageIds.includes(OPENING_STORY_STAGE_ID)) return 'rescued';
+    return facts.lostOpeningBattle ? 'escaped' : null;
+}
+
+function inviteLineKeys(heroineId: string, outcome: InviteOutcome): string[] {
+    const p = `story.opening.${heroineId}`;
+    return outcome === 'rescued'
+        ? [`${p}.invite.1`, `${p}.invite.2.m`]
+        : [`${p}.inviteEscaped.1`, `${p}.inviteEscaped.2.m`];
+}
+
+/**
+ * 邀約小卡的完整狀態。只吃呼叫端已有的輸入，重開與中途回來得到同一結果。
+ * 旗標關或還沒到邀約步 → hidden；已完成或已關閉 → gone；其餘 → shown。
+ */
+export function inviteModelOf(input: InviteInput): InviteModel {
+    const heroineId = openingHeroineOf(input.playerId);
+    const outcome = input.outcome;
+    const state: InviteCardState = !input.flagOn || outcome === null
+        ? 'hidden'
+        : input.completed || input.dismissed ? 'gone' : 'shown';
+    return {
+        heroineId,
+        outcome,
+        lineKeys: outcome === null ? [] : inviteLineKeys(heroineId, outcome),
+        avatarMode: 'name',
+        venueId: INVITE_VENUE_ID[heroineId] ?? INVITE_VENUE_TODO,
+        state,
+        completed: input.completed,
+    };
+}
+
+/** 正事清單的「前往」：邀約已出現（非 hidden）且還沒完成就能按；關掉卡片不影響 */
+export function canGoFromTaskList(model: Pick<InviteModel, 'state' | 'completed'>): boolean {
+    return model.state !== 'hidden' && !model.completed;
+}
+
+/** 按「前往」：回傳完成狀態與要開的場所；不能前往時 venueId 為 null */
+export function goInvite(model: InviteModel): { readonly model: InviteModel; readonly venueId: string | null } {
+    if (!canGoFromTaskList(model)) return { model, venueId: null };
+    return { model: { ...model, state: 'gone', completed: true }, venueId: model.venueId };
+}
+
+/**
+ * 邀約小卡是否佔用大廳視窗格。LobbyScene 之後的 _openWindowIds 用這個判斷。
+ * lobbyPopupBudget 不在這裡計算，之後另議，本函式不碰它。
+ */
+export function invitePopupOpen(state: InviteCardState, nodeValid: boolean, activeInHierarchy: boolean): boolean {
+    return state === 'shown' && nodeValid && activeInHierarchy;
+}
