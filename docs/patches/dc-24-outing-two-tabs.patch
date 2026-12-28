@@ -1,0 +1,194 @@
+diff --git a/assets/scripts/core/outing/OutingTabLock.ts b/assets/scripts/core/outing/OutingTabLock.ts
+new file mode 100644
+index 000000000..ce8238c0a
+--- /dev/null
++++ b/assets/scripts/core/outing/OutingTabLock.ts
+@@ -0,0 +1,53 @@
++/**
++ * OutingTabLock — 「出巡進行中」的跨分頁鎖（Web Locks）。
++ *
++ * 出巡快照放在本機儲存，第二個分頁開大廳會把它當成「上次強制關遊戲」結算掉（獎勵 ×0.7、盲盒沒了），
++ * 而第一個分頁其實還在玩。出巡中的分頁持有這把鎖；別的分頁看到鎖就不讀檔、不存檔，只提示。
++ * 分頁關閉或重新整理時瀏覽器自動放鎖，原本的「強制關閉後自動撤退結算」不受影響。
++ * 沒有 Web Locks 的環境（舊瀏覽器、原生包）照舊行為。
++ */
++export const OUTING_TAB_LOCK = '3klife.outing';
++
++export interface TabLockManager {
++    request(name: string, callback: () => Promise<void>): Promise<unknown>;
++    query(): Promise<{ held?: readonly { name?: string }[] }>;
++}
++
++function browserLocks(): TabLockManager | null {
++    return (globalThis as { navigator?: { locks?: TabLockManager } }).navigator?.locks ?? null;
++}
++
++export class OutingTabGuard {
++    private _release: (() => void) | null = null;
++    /** 本分頁被別頁的出巡擋下（畫面用；重新整理才解除） */
++    public blocked = false;
++
++    public constructor(private readonly _locks: () => TabLockManager | null = browserLocks) {}
++
++    /** 本分頁開始持有（重複呼叫沒事） */
++    public hold(): void {
++        const locks = this._locks();
++        if (!locks || this._release) return;
++        const gate = new Promise<void>((resolve) => { this._release = resolve; });
++        void Promise.resolve(locks.request(OUTING_TAB_LOCK, () => gate)).catch(() => undefined);
++    }
++
++    public release(): void {
++        this._release?.();
++        this._release = null;
++    }
++
++    /** 別的分頁是否正在出巡；查不到一律當沒有 */
++    public async heldElsewhere(): Promise<boolean> {
++        const locks = this._locks();
++        if (!locks || this._release) return false;
++        try {
++            const state = await locks.query();
++            return (state.held ?? []).some((lock) => lock.name === OUTING_TAB_LOCK);
++        } catch {
++            return false;
++        }
++    }
++}
++
++export const outingTabGuard = new OutingTabGuard();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2822ac123..465452cfc 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -321,6 +321,7 @@ import { outingRewardPlan, type OutingRewardPlan } from '../../core/outing/Outin
+ import { seasonWorkReportLines } from '../../core/life/work/SeasonWorkReport';
+ import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+ import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
++import { outingTabGuard } from '../../core/outing/OutingTabLock';
+ import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
+ import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
+ import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
+@@ -1299,11 +1300,16 @@ export class LobbyScene extends Component {
+         }
+ 
+         installSavePausedHint(() => { const blocked = services().saveBlocked; if (blocked) this._setLobbyHidden(false); return blocked || services().session.saveFailing; }, () => services().saveBlocked ? this._savePausedText() : saveFailedHintText(), {
+-            stale: () => services().saveStaleTab,
+-            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
++            stale: () => outingTabGuard.blocked || services().saveStaleTab,
++            copy: () => ({ body: outingTabGuard.blocked
++                ? this._saveLoadText('ui.save_paused.other_tab_outing', '另一個分頁正在出巡，請回那一頁走完，再重新整理')
++                : this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
+             reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+         });
+         lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
++        // 別的分頁出巡到一半：本頁不讀檔、不存檔（否則會替它結算撤退，它自己也存不回去）
++        outingTabGuard.blocked = await outingTabGuard.heldElsewhere();
++        if (outingTabGuard.blocked || !this.node?.isValid) return;
+         this._isNewPlayer = !(await this._loadPlayerSave());
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+         warnVolatileSaveOnce(this.node);
+@@ -3016,6 +3022,7 @@ export class LobbyScene extends Component {
+             return;
+         }
+         clearInflight(outingInflightStore());
++        outingTabGuard.release();
+     }
+ 
+     /** 開盲盒入帳：獎勵套件在 reward-config 裡，重開遊戲直接進大廳時可能還沒載入，先載再入帳（載過就直接回） */
+@@ -3037,14 +3044,14 @@ export class LobbyScene extends Component {
+         const boxKeys = new Set<string>();
+         this._outingNoticePending = null;
+         this._outingPlan = { amounts: {}, moraleDrop: 0, hasReward: false, eventMorale: 0 };
+-        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; }, (r) => this._applyOutingResult(season, r, boxKeys.size),
++        this._outingFlow = new OutingFlow(this.node, roster, 'lobby', 'season' + season, () => { this._outingFlow = null; outingTabGuard.release(); }, (r) => this._applyOutingResult(season, r, boxKeys.size),
+             // 滿分盲盒真的入帳（reward.claim，冪等鍵含出巡種子）；顯示的就是入帳的
+             (box, seed, actorId) => this._claimOutingBox(box, seed, actorId).then((n) => {
+                 if (n !== null && n > 0) boxKeys.add(`${seed}|${actorId}|${box.type}`);
+                 return n;
+             }),
+             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
+-            { save: (p) => saveInflight(outingInflightStore(), { season, ...p }), clear: () => clearInflight(outingInflightStore()) });
++            { save: (p) => { outingTabGuard.hold(); saveInflight(outingInflightStore(), { season, ...p }); }, clear: () => { clearInflight(outingInflightStore()); outingTabGuard.release(); } });
+         this._outingFlow.setHasOwnGenerals(owned.length > 0);
+         this._outingFlow.setBoxClaimed((seed) => services().session.hasOutingBoxGrant(seed));
+         this._outingFlow.setBoxStore(outingInflightStore());
+diff --git a/i18n-requests/outing-two-tabs.json b/i18n-requests/outing-two-tabs.json
+new file mode 100644
+index 000000000..5a3fed54e
+--- /dev/null
++++ b/i18n-requests/outing-two-tabs.json
+@@ -0,0 +1,12 @@
++{
++  "task": "outing-two-tabs",
++  "requests": [
++    {
++      "key": "ui.save_paused.other_tab_outing",
++      "zhTW": "另一個分頁正在出巡，請回那一頁走完，再重新整理",
++      "screen": "save_paused",
++      "maxWidth": 26,
++      "note": "出巡中開第二個分頁時的全畫面提示"
++    }
++  ]
++}
+diff --git a/tests/OutingTabLock.test.ts b/tests/OutingTabLock.test.ts
+new file mode 100644
+index 000000000..19c238e76
+--- /dev/null
++++ b/tests/OutingTabLock.test.ts
+@@ -0,0 +1,55 @@
++import * as fs from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { OutingTabGuard, type TabLockManager } from '../assets/scripts/core/outing/OutingTabLock';
++import { peekInflight, saveInflight, type InflightStore } from '../assets/scripts/core/outing/OutingInflight';
++
++/** 兩個分頁共用的鎖管理器（只做本測試需要的部分） */
++function sharedLocks(): TabLockManager {
++    const held = new Set<string>();
++    return {
++        request: (name, callback) => { held.add(name); return callback().then(() => { held.delete(name); }); },
++        query: async () => ({ held: [...held].map((name) => ({ name })) }),
++    };
++}
++
++function sharedStore(): InflightStore {
++    const map = new Map<string, string>();
++    return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, removeItem: (k) => { map.delete(k); } };
++}
++
++export function createOutingTabLockSuite(): TestSuite {
++    const suite = new TestSuite('OutingTabLock 出巡中開第二個分頁');
++
++    suite.test('重現：A 出巡中，B 讀得到 A 的進行中快照（舊流程會直接結算它）', () => {
++        const store = sharedStore();
++        saveInflight(store, { season: 2, runId: 'r', stages: 3, wins: 1, rewardMult: 1 });
++        assert.equals('r', peekInflight(store)?.runId);
++    });
++
++    suite.test('A 持鎖時 B 知道要停手；A 自己不會被自己擋', async () => {
++        const locks = sharedLocks();
++        const a = new OutingTabGuard(() => locks);
++        const b = new OutingTabGuard(() => locks);
++        a.hold();
++        a.hold();
++        assert.equals(true, await b.heldElsewhere());
++        assert.equals(false, await a.heldElsewhere());
++        a.release();
++        await new Promise((r) => setTimeout(r, 0));
++        assert.equals(false, await b.heldElsewhere());
++    });
++
++    suite.test('沒有 Web Locks：照舊（不擋）', async () => {
++        const g = new OutingTabGuard(() => null);
++        g.hold();
++        assert.equals(false, await g.heldElsewhere());
++    });
++
++    suite.test('大廳在讀檔之前就檢查', () => {
++        const src = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        const check = src.indexOf('outingTabGuard.heldElsewhere()');
++        assert.isTrue(check > 0 && check < src.indexOf('await this._loadPlayerSave()'));
++    });
++
++    return suite;
++}
