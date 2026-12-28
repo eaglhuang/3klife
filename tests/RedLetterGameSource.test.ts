@@ -158,18 +158,6 @@ export function createRedLetterGameSourceSuite(): TestSuite {
         assert.isTrue(out === null || !/對打|比武|切磋|比試/.test(out.text), '不寫成兩人對打');
     });
 
-    suite.test('聊天接上：這一季說「這一季常跟你聊」，上一季說「上一季常跟你聊」，更久不寫', () => {
-        const now = fakeSession({ ...FULL_P, total: 10, season: 3, chat: { season: 3, count: 2, last: 10 } });
-        const outNow = composeRedLetterFromSession(now, CONTENT, 'sun_shangxiang', 8, [], [], makeRedLetterRng(3), true);
-        assert.isTrue(outNow !== null && outNow.text.indexOf('這一季常跟你聊') >= 0, '本季說這一季');
-        const prev = fakeSession({ ...FULL_P, total: 11, season: 4, chat: { season: 10, count: 2, last: 10 } });
-        const outPrev = composeRedLetterFromSession(prev, CONTENT, 'sun_shangxiang', 8, [], [], makeRedLetterRng(3), true);
-        assert.isTrue(outPrev !== null && outPrev.text.indexOf('上一季常跟你聊') >= 0, '上一季說上一季');
-        const old = fakeSession({ ...FULL_P, total: 13, season: 2, chat: { season: 10, count: 2, last: 10 } });
-        const outOld = composeRedLetterFromSession(old, CONTENT, 'sun_shangxiang', 8, [], [], makeRedLetterRng(3), true);
-        assert.isTrue(outOld !== null && outOld.text.indexOf('常跟你聊') < 0, '超過一季不寫聊天句');
-    });
-
     suite.test('無紀錄類別擋住：沒有送禮、陪練、聊天紀錄，段落與句子都不出現（逛街、喝茶、相遇、節日、工作、探望亦不產生）', () => {
         const session = fakeSession({ ...FULL_P, total: 10, season: 3, deeds: [{ kind: 'visit', season: 10, minute: 1 }] });
         const src = redLetterGameSourceOf(session);

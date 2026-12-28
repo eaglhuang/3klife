@@ -42,7 +42,7 @@ export interface RedLetterGameSource {
     season(): RedLetterSeason;
     /** 心情；沒有來源（人物不在名冊）回 null，buildSituationFromGame 不組情況＝不寄 */
     mood(personId: string): RedLetterMood | null;
-    /** 互動紀錄（work／gift／battle／festival／practice／chat）；neglect／quarrel 尚無來源 */
+    /** 互動紀錄（work／gift／battle／festival／practice）；neglect／quarrel 尚無來源；聊天不接 */
     interactions(personId: string): readonly RedLetterInteraction[];
     /** 年齡；沒有年齡資料回 null（由 resolveAgeForRomance 處理，30 不特別對待） */
     age(personId: string): number | null;
@@ -74,7 +74,7 @@ export function majorForLetter(
     return pendingMajorEvent(events, today, [], MAJOR_WINDOW_SEASONS);
 }
 
-/** 能當往事的互動種類（有往事段池）；practice／chat 只進「最近互動」句，不進往事 */
+/** 能當往事的互動種類（有往事段池）；practice 只進「最近互動」句，不進往事 */
 const MEMORY_KINDS: ReadonlySet<string> = new Set<string>(['work', 'gift', 'battle', 'festival']);
 
 /** 互動紀錄 → 往事種類（去重、保持出現順序） */
