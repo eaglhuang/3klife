@@ -1,0 +1,15 @@
+{
+  "task": "rumor-lapsed-r16",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.intel.rumor_lapsed": "时机过了，{0}重新戒备。"
+    },
+    "en": {
+      "ui.intel.rumor_lapsed": "The moment passed; {0} is on guard again."
+    },
+    "ja": {
+      "ui.intel.rumor_lapsed": "好機は去り、{0}は再び警戒を固めました。"
+    }
+  }
+}

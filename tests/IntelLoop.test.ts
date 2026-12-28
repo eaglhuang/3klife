@@ -186,6 +186,27 @@ function pinSili(session: GameSession): void {
         assert.isTrue(intelFollowup('hostile', false, true) === undefined);
     });
 
+    suite.test('信了假消息但整季沒出征：下一季交代過期；出征用掉就不提', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            for (const sortied of [false, true]) {
+                const session = new GameSession();
+                session.setAutoSave(false);
+                await session.setRivals(createRivalWorld());
+                session.setRandomSource(() => 0.5);
+                session.falseIntel.set('wei', { nationId: 'wei', season: session.nextSeasonIndex, believed: true });
+                await session.advanceSeason();
+                assert.isTrue(session.rumorAftermathOf('wei') === true, '前提：信了');
+                session.consumeRumorOutcomes();
+                if (sortied) session.recordRivalCampaign([], 'wei', { win: false, world: session.rivals, playerStrength: 0, enemyStrength: 1, enemyLosses: 0, goldReward: 0, territoryGained: false, lines: [] });
+                await session.advanceSeason();
+                const lapsed = session.consumeRumorOutcomes().filter((o) => o.followup === 'lapsed');
+                assert.equals(sortied ? 0 : 1, lapsed.length);
+                if (!sortied) assert.equals('時機過了，曹操重新戒備。', rumorOutcomeLine(lapsed[0], '曹操', tr, 'zh-TW'));
+            }
+        } finally { setWorldTableOnForTest(null); }
+    });
+
     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
         assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));

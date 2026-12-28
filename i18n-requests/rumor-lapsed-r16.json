@@ -1,0 +1,13 @@
+{
+  "task": "rumor-lapsed-r16",
+  "note": "假消息沒用上的後話（預設關）",
+  "requests": [
+    {
+      "key": "ui.intel.rumor_lapsed",
+      "zhTW": "時機過了，{0}重新戒備。",
+      "screen": "lobby",
+      "maxWidth": 26,
+      "note": "換季提示與季報"
+    }
+  ]
+}

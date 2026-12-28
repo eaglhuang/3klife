@@ -6706,8 +6706,10 @@ export class GameSession implements AcademyRecordPort {
         const due = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
         const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
         const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
+        // 上一季對方信了、您整季沒出征：交代一句，這筆錢有下文
+        const lapsed = Array.from(this._rumorAftermath.values()).filter((p) => p.believed);
         this._rumorAftermath.clear();
-        this._rumorOutcomes = [];
+        this._rumorOutcomes = lapsed.map((p): RumorOutcome => ({ nationId: p.nationId, believed: true, foiled: [], followup: 'lapsed' }));
         for (const event of rivalEvents) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
             this.beginHomeWar(event.nationId);
