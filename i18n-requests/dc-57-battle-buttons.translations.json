@@ -1,0 +1,21 @@
+{
+  "task": "dc-57-battle-buttons",
+  "note": "Translator-ready texts for dc-57-battle-buttons.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "battle.restart.failed_title": "Couldn't Restart Battle",
+      "battle.autoplay.skip_need_auto": "Turn on auto-play to skip animations",
+      "battle.quickview.load_failed": "Couldn't load the officer info. Reloading."
+    },
+    "zh-CN": {
+      "battle.restart.failed_title": "重新开战失败",
+      "battle.autoplay.skip_need_auto": "开着代打才能跳过演出",
+      "battle.quickview.load_failed": "武将资料载入失败，重新载入中"
+    },
+    "ja": {
+      "battle.restart.failed_title": "再戦を開始できません",
+      "battle.autoplay.skip_need_auto": "演出を飛ばすには代打ちをオンにしてください",
+      "battle.quickview.load_failed": "武将データを読み込めません。再読み込み中です"
+    }
+  }
+}

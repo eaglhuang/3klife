@@ -8,6 +8,7 @@ import { isAcademyRecordActive, type AcademyRecordPort, type PersistedAcademyRec
 import { GameClock } from '../assets/scripts/core/systems/GameClock';
 import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
 import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
+import type { TrialEnrollHooks } from '../assets/scripts/core/systems/TenYearTrialEnrollBonus';
 
 class FakePort implements AcademyRecordPort {
     record: PersistedAcademyRecord | null = null;
@@ -19,7 +20,7 @@ class FakePort implements AcademyRecordPort {
 export interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
 const newHost = (): FakeHost => ({ node: { active: false }, last: null });
 
-export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage?: boolean } = {}) {
+export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage?: boolean; trialEnroll?: TrialEnrollHooks; roster?: AcademyChildLike[] } = {}) {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
@@ -27,7 +28,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage
     const replace = newHost();
     const toasts: string[] = [];
     const page: { texts: Record<string, string>; actives: Record<string, boolean>; press: ((action: string) => void) | null } = { texts: {}, actives: {}, press: null };
-    const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
+    const roster: AcademyChildLike[] = opts.roster ?? [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
     const card = supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
     let tokens = 3;
@@ -55,6 +56,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage
         admissionTurn: () => 0,
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
+        trialEnroll: opts.trialEnroll,
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();

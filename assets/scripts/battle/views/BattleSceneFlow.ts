@@ -61,10 +61,6 @@ export interface BattleSceneFlowContext {
 export class BattleSceneFlow {
   constructor(private readonly ctx: BattleSceneFlowContext) {}
 
-  public onReplay(): void {
-    void this.restartBattle();
-  }
-
   /** 重新開戰；回傳是否真的開戰（沒有戰場控制器時回 false，阿米免費重打靠它決定用不用券） */
   public async restartBattle(): Promise<boolean> {
     const ctrl = this.ctx.getCtrl();

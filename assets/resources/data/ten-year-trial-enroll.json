@@ -1,0 +1,18 @@
+{
+  "provisional": true,
+  "_note": "十歲歷練 → 15 歲入學的起始加成換算（規格 §8.2）。數值以規格為準；規格沒給的換算值標 provisional，需企劃／試玩確認。",
+  "_spec": {
+    "careerToStat": "規格 §8.2：路線主屬性每 1 點職業屬性換 +0.3 五維",
+    "perStatCap": "規格 §8.2：每項上限 +20（只限職業屬性換算部分，評級加成不計入）",
+    "gradeBonus": "規格 §8.2：絕 +3、精 +2、良 +1、凡 0，加在兩條主五維上",
+    "statCap": "規格 §8.2：學府單項 500、總和 2000，套用後再檢查（與 clampAcademyStats 同值）",
+    "mainStats": "規格 §5.3：主五維取自 ten-year-trial.json 的 paths[route].mainStats"
+  },
+  "careerToStat": { "numerator": 3, "denominator": 10 },
+  "perStatCap": 20,
+  "mainSplit": { "numerator": 1, "denominator": 2, "provisional": true, "_note": "規格只說「分給該路兩條主五維」未給比例，暫定平分" },
+  "rounding": { "mode": "floor", "provisional": true, "_note": "規格只說「取整」未定方向，暫定無條件捨去" },
+  "gradeBonus": { "S": 3, "A": 2, "B": 1, "C": 0 },
+  "statCap": 500,
+  "totalCap": 2000
+}

@@ -361,6 +361,8 @@ import { readTrialStatsFrom } from '../../core/systems/TenYearTrialFeedback';
 import { previewSearch } from '../../core/systems/PreviewUrl';
 import { loadTrialConfig, deriveTrialSeed } from '../../core/systems/TenYearTrialConfig';
 import trialConfigJson from '../../../resources/data/ten-year-trial.json';
+import trialEnrollDataJson from '../../../resources/data/ten-year-trial-enroll.json';
+import { makeTrialEnrollHooks, type TrialEnrollBonusData, type TrialEnrollHooks } from '../../core/systems/TenYearTrialEnrollBonus';
 import { mountTenYearTrialPage, type TenYearTrialPageHandle } from '../core/TenYearTrialPage';
 import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
 import { BloodlineGraph } from '../../core/services/BloodlineGraph';
@@ -2826,6 +2828,8 @@ export class LobbyScene extends Component {
                 return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
             },
             lastGraduate: () => session.lastAcademyGraduate,
+            // 十歲歷練入學加成（?trialPath=1 才接；沒開時 makeTrialEnrollHooks 回 undefined，流程不變）
+            trialEnroll: this._trialEnrollHooks(),
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
             // 藍白風入學畫面（直、橫各一套；旗標關時維持原版）
@@ -5556,6 +5560,13 @@ export class LobbyScene extends Component {
         this._jealousyHost = host;
         this._jealousyPanel = panel;
         host.node.active = false;
+    }
+
+    /** 十歲歷練入學加成接線：讀設定與換算表，帳本是本場記憶體的 _trialLedger */
+    private _trialEnrollHooks(): TrialEnrollHooks | undefined {
+        const loaded = loadTrialConfig(trialConfigJson);
+        if (!loaded.ok) return undefined;
+        return makeTrialEnrollHooks({ search: previewSearch(), ledger: this._trialLedger, config: loaded.config, data: trialEnrollDataJson as TrialEnrollBonusData });
     }
 
     /** 十歲歷練預覽：只有預覽開關（previewSearch，公開版為空字串）且 ?trialPath=1 才會做事；找第一名 10 歲且本場還沒歷練的孩子開頁 */

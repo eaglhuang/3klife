@@ -292,6 +292,7 @@ export interface AcademyFlowViewState {
  * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.flow.enroll.trial_bonus': '因為歷練，{0}起始 +{1}',
     'ui.academy.ledger.source.festival': '風華祭',
     'ui.academy.flow.enroll.err.governor': '正任內政主事，卸下後才能入學',
     'ui.academy.flow.sess.rest_energy_only': '心情普通時只回體力',

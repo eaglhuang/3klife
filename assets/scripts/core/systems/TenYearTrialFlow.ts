@@ -69,6 +69,21 @@ export class TrialRewardLedger {
     public get grants(): readonly TrialRewardSummary[] {
         return this._granted;
     }
+
+    private readonly _enrollUsed = new Set<string>();
+
+    /** 入學用：已送出獎勵且尚未兌現入學加成的摘要；只看不改 */
+    public peekEnrollBonus(childId: string): TrialRewardSummary | null {
+        if (this._enrollUsed.has(childId)) return null;
+        return this._granted.find((g) => g.childId === childId) ?? null;
+    }
+
+    /** 入學落盤成功後才呼叫；同一孩子只回傳 true 一次 */
+    public consumeEnrollBonus(childId: string): boolean {
+        if (this._enrollUsed.has(childId) || !this._granted.some((g) => g.childId === childId)) return false;
+        this._enrollUsed.add(childId);
+        return true;
+    }
 }
 
 export function summarizeTrial(state: TrialState, childId: string): TrialRewardSummary {

@@ -1182,9 +1182,10 @@ export class BattleScene extends Component {
     services().scene.switchScene(this._battleParams?.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
   }
 
-  private onReplay(): void {
-    if (!battleResumeEnabled()) { this.sceneFlow?.onReplay(); return; }
-    void this.restartBattle();
+  /** 回傳開戰結果：失敗由橋接層接手提示 */
+  private onReplay(): Promise<boolean> | undefined {
+    if (!battleResumeEnabled()) return this.sceneFlow?.restartBattle();
+    return this.restartBattle();
   }
 
   private presentSceneGambitFeedback(): void {

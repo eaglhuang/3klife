@@ -691,7 +691,7 @@ export class BattleUIBridge {
     onTactics:      () => void;
     onGeneralDuelRequest: () => void;
     onBoardPlacement?: (screenX: number, screenY: number) => void;
-    onReplay:       () => void;
+    onReplay:       () => void | Promise<unknown>;
     /** 可等待的重新開戰（阿米免費重打用：載入成功才算開始，失敗會 reject） */
     onReplayAsync?: () => Promise<boolean>;
     onBack?:        () => void;
@@ -831,7 +831,11 @@ export class BattleUIBridge {
       const advice = this._defeatAdvice;
       this._defeatAdvice = null;
       if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);
-      externalHandlers.onReplay();
+      // 結算窗已經收掉：新的一場開不起來時要講原因並給出口，不能停在打完的戰場上
+      void Promise.resolve(externalHandlers.onReplay()).catch((error) => {
+        UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 再打一場失敗', error);
+        this._showRestartFailed(hlTranslate('ui.result.back_to_lobby', '返回首頁'), externalHandlers.onBack);
+      });
     });
     // 再戰要等上一場寫完存檔（戰鬥接續開著時）：結算窗按鈕按下先問這裡
     if (c.resultPopup) (c.resultPopup as { replayGate?: () => Promise<boolean> | null }).replayGate = () => this.replayGate();
@@ -853,6 +857,8 @@ export class BattleUIBridge {
     bindNodeEvent(c.resultPopup?.node, 'amiRetry', (done?: (started: boolean) => void) => {
       void amiRunner.run().then((outcome) => {
         if (outcome !== 'started') UCUFLogger.warn(LogCategory.BATTLE, `[BattleUIBridge] 阿米免費重打未開始：${outcome}`);
+        // 結算窗留著，但按了要有回應；busy 是上一下還在載入，不重複講
+        if (outcome !== 'started' && outcome !== 'busy') this._showRestartFailed(hlTranslate('ui.close', '關閉'));
         done?.(outcome === 'started');
       });
     });
@@ -2186,7 +2192,12 @@ export class BattleUIBridge {
   private _onAutoBattleSkip(): void {
     const c = this.ctx;
     const state = c.ctrl?.state;
-    if (!state || state.battleEndAnnounced || !this.autoPlay.active) return;
+    if (!state || state.battleEndAnnounced) return;
+    // 沒開代打時這顆是灰的：按下去要說明為什麼沒作用
+    if (!this.autoPlay.active) {
+      c.deployRuntime?.showToast(hlTranslate('battle.autoplay.skip_need_auto', '開著代打才能跳過演出'));
+      return;
+    }
     // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
     const qaSkip = isQaSkipBattleRequested((globalThis as any)?.window?.location?.search);
     const gate = this._quickResolveGate();
@@ -2949,6 +2960,19 @@ export class BattleUIBridge {
     return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
   }
   private _replayNotices = 0;
+
+  private _showRestartFailed(button: string, onClick?: () => void): void {
+    const node = this.ctx.resultPopup?.node;
+    const host = node?.parent ?? node;
+    if (!host?.isValid) { onClick?.(); return; }
+    showConfirmModal(host, {
+      touch: true,
+      key: `battle.restart-failed.${++this._replayNotices}`,
+      title: hlTranslate('battle.restart.failed_title', '重新開戰失敗'),
+      body: hlTranslate('ui.battle_resume.failed', '剛才沒有成功，請再試一次。'),
+      buttons: [{ label: button, primary: true, onClick }],
+    });
+  }
   public stuckNoticeMs = BATTLE_STUCK_MS;
 
   /**
@@ -3201,7 +3225,11 @@ export class BattleUIBridge {
 
   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {
     this._hideTileBuffInfo();
-    if (!this.ctx.ctrl || this.ctx.isAdvancingTurn) return;
+    if (!this.ctx.ctrl) return;
+    if (this.ctx.isAdvancingTurn) {
+      this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.skill.flow_locked', services().i18n.t('ui.ultimate.label')), 1.8);
+      return;
+    }
     const skillId = data.skillId ?? null;
     if (!skillId) {
       this.ctx.deployRuntime?.showToast(services().i18n.t('ui.ultimate.unassigned_toast'), 1.5);
