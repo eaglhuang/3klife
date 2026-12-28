@@ -11,11 +11,11 @@
   "mainStatMul": 1.5,
   "moodInitial": 60,
   "moodTiers": [
-    { "id": "BEST", "label": "絕好調", "minMood": 80, "mul": 1.2 },
-    { "id": "GOOD", "label": "好調", "minMood": 60, "mul": 1.1 },
+    { "id": "BEST", "label": "絕佳", "minMood": 80, "mul": 1.2 },
+    { "id": "GOOD", "label": "良好", "minMood": 60, "mul": 1.1 },
     { "id": "NORMAL", "label": "普通", "minMood": 30, "mul": 1.0 },
-    { "id": "BAD", "label": "不調", "minMood": 10, "mul": 0.9 },
-    { "id": "WORST", "label": "絕不調", "minMood": 0, "mul": 0.8 }
+    { "id": "BAD", "label": "低落", "minMood": 10, "mul": 0.9 },
+    { "id": "WORST", "label": "極低", "minMood": 0, "mul": 0.8 }
   ],
   "mentor": {
     "minBond": 30,

@@ -29,11 +29,12 @@ export interface MoodNotice {
 }
 
 /**
- * 待機台詞是否取「低落」一句：心情分段 id 與 MOOD_NOTICE_LOW_TIER_ID（'LOW'，大寫）比對。
+ * 待機台詞是否取「低落」一句：低落（LOW）與極低（VERY_LOW）都取低落台詞。
+ * 極低沒有專屬台詞，所以範圍與提示條相同（MOOD_NOTICE_TIER_IDS）。
  * 分段 id 是大寫（academy-growth-rules.json），不可用小寫 'low' 比。
  */
 export function isMoodLowTier(mood: number | undefined): boolean {
-    return moodTierOf(mood).id === MOOD_NOTICE_LOW_TIER_ID;
+    return MOOD_NOTICE_TIER_IDS.indexOf(moodTierOf(mood).id) >= 0;
 }
 
 /**

@@ -72,8 +72,8 @@ export function createAcademyMoodSuite(): TestSuite {
     suite.test('段位與既有五檔（academy-growth-rules）一致', () => {
         const ids = ['VERY_LOW', 'LOW', 'NORMAL', 'GOOD', 'EXCELLENT'];
         for (let m = 0; m <= ACADEMY_GROWTH_RULES.mood.max; m++) assert.equals(ids[moodStageOf(m)], moodTierOf(m).id, `心情 ${m}`);
-        assert.equals('極差', moodStageLabel(0), '標籤');
-        assert.equals('極好', moodStageLabel(4), '標籤');
+        assert.equals('極低', moodStageLabel(0), '標籤');
+        assert.equals('絕佳', moodStageLabel(4), '標籤');
     });
 
     suite.test('成功率修正 -20/-10/0/+10/+20', () => {

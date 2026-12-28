@@ -36,6 +36,11 @@ export function createAcademyMoodNoticeSuite(): TestSuite {
         assert.isFalse(isMoodLowTier(undefined), '缺值視為初始值 60，不取低落台詞');
     });
 
+    suite.test('極低（VERY_LOW，0～9）沒有專屬台詞，取低落台詞', () => {
+        assert.isTrue(isMoodLowTier(0), '極低下界 0 取低落台詞');
+        assert.isTrue(isMoodLowTier(9), '極低上界 9 取低落台詞');
+    });
+
     suite.test('低落時收益倍率讀取分段值', () => {
         const n = moodNotice(0, 5);
         assert.isTrue(n.show, '低落顯示');

@@ -1,0 +1,8 @@
+{
+  "task": "academy-mood-copy-1229",
+  "requests": [
+    { "key": "ui.academy.flow.sess.mood.VERY_LOW", "zhTW": "極低", "screen": "academy-session", "maxWidth": 6, "note": "心情段名統一（五段：絕佳／良好／普通／低落／極低）；原譯「絕不調」改為「極低」。內部 id 不變" },
+    { "key": "ui.academy.moodhint.text", "zhTW": "心情低落，外出可回復", "screen": "academy-session", "maxWidth": 18, "note": "心情低落提示條：只提示，不強制休息；原文「心情差，訓練容易失敗，建議外出散心」改掉。合併時必須同步改 AcademyMoodHintBar.ts 的 ACADEMY_MOOD_HINT_FALLBACK_ZH_TW（測試會對照 zh-TW.json）" },
+    { "key": "ui.academy.flow.sess.rest_energy_only", "zhTW": "心情普通時，休息只回精力", "screen": "academy-session", "maxWidth": 18, "note": "休息說明（修業頁休息鈕第二行）；原文「心情普通時只回體力」改掉，休息不改變心情" }
+  ]
+}

@@ -70,6 +70,7 @@ export function moodStageOf(mood: number | undefined): AcademyMoodStage {
     return 0;
 }
 
+/** 段名顯示（五段統一：絕佳／良好／普通／低落／極低；內部 stage 編號不變） */
 export function moodStageLabel(stage: AcademyMoodStage): string {
     return ACADEMY_MOOD_STAGE_RULES.stageLabels[stage];
 }
