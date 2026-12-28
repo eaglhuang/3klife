@@ -47,6 +47,10 @@
   var EMO_SPLIT = /(\{(?:smile|wink|sweat|think|sparkle|tea)\})/;
   var KAI_ONLY = '"KaiTi", "STKaiti", "DFKai-SB", "楷體"';
 
+  var TODAY = 100;
+  var POS_EVENTS = ['work', 'gift', 'battle', 'festival'];
+  function ASSET(file) { return (window.RED_LETTER_ASSETS || {})[file] || ''; }
+
   var BASE_SETTING = { seq: 1, season: 'spring', friendship: 50, trust: 40, mood: 'normal', events: [], playerAge: null, personAge: null };
 
   function freshState() {
@@ -57,7 +61,7 @@
       gain[p.id] = 0;
     });
     return {
-      ui: { person: PERSONS[0].id, openSeq: null, toolsOpen: false, scrollTo: null },
+      ui: { person: PERSONS[0].id, openSeq: null, toolsOpen: true, scrollTo: null },
       settings: settings,
       boxes: boxes,
       gain: gain,
@@ -109,10 +113,30 @@
 
   function historyOf(pid) {
     return S.boxes[pid].letters.map(function (l) {
-      var e = { seq: l.seq, choice: l.choice, mode: l.result.mode };
+      var e = { seq: l.seq, choice: l.choice, mode: l.result.mode, usedEvents: l.result.usedEvents.slice() };
       // 上一封實際選的回法，其反應句會接在下一封開頭（只出現一次）
       if (l.choice !== undefined) e.react = l.result.choices[l.choice].reactZh;
       return e;
+    });
+  }
+
+  function hasPositive(pid) {
+    return S.settings[pid].events.some(function (e) { return POS_EVENTS.indexOf(e) >= 0; });
+  }
+
+  // 態度：交情、信任、心情、最近互動（勾了一起打工等即視為今天附近有互動）、冷落或吵架強制冷淡
+  function attitudeOf(pid) {
+    var st = S.settings[pid];
+    var kind = null;
+    st.events.forEach(function (e) { if (kind === null && POS_EVENTS.indexOf(e) >= 0) kind = e; });
+    var ints = kind ? [{ personId: pid, kind: kind, day: TODAY - 5 }] : [];
+    return CORE.attitude.computeAttitude({
+      friendship: st.friendship,
+      trust: st.trust,
+      mood: st.mood,
+      lastInteractionDay: CORE.attitude.lastInteractionDayOf(ints, TODAY),
+      today: TODAY,
+      recentNegative: st.events.indexOf('neglect') >= 0 || st.events.indexOf('quarrel') >= 0
     });
   }
 
@@ -123,9 +147,11 @@
       content: { sample: D.sample, segments: D.segments },
       situation: situationFor(pid, seq),
       history: historyOf(pid),
-      recent: box.letters.map(function (l) { return l.result.segIds; }).slice(-4),
+      recent: box.letters.map(function (l) { return l.result.segIds; }).slice(-8),
       rng: rng,
-      mode: modeOf(seq)
+      mode: modeOf(seq),
+      attitude: attitudeOf(pid),
+      hasRecentInteraction: hasPositive(pid)
     });
   }
 
@@ -190,7 +216,13 @@
     var l = find(pid, seq);
     if (!l || l.choice !== undefined) return;
     l.choice = idx;
-    S.log.push(personOf(pid).name + ' 第 ' + seq + ' 封 你回了「' + l.result.choices[idx].choiceZh + '」');
+    var ch = l.result.choices[idx];
+    if (typeof ch.friendDelta === 'number') {
+      var st = S.settings[pid];
+      st.friendship = Math.max(0, Math.min(100, st.friendship + ch.friendDelta));
+    }
+    S.log.push(personOf(pid).name + ' 第 ' + seq + ' 封 你回了「' + ch.choiceZh + '」' +
+      (typeof ch.friendDelta === 'number' ? '（交情 ' + (ch.friendDelta >= 0 ? '+' : '') + ch.friendDelta + '）' : ''));
     render();
   }
 
@@ -345,7 +377,7 @@
     if (file) {
       var img = document.createElement('img');
       img.className = 'emo-img';
-      img.src = 'assets/' + encodeURIComponent(file);
+      img.src = ASSET(file);
       img.alt = name;
       img.onerror = function () { emoSvgInto(span, name); };
       span.appendChild(img);
@@ -488,7 +520,7 @@
     if (S.ui.openSeq === null) return null;
     var l = find(S.ui.person, S.ui.openSeq);
     if (!l) return null;
-    return whyBlock(l.result, '第 ' + l.seq + ' 封的拼法（試玩工具）');
+    return whyBlock(l.result, '第 ' + l.seq + ' 封的拼法（試玩工具）' + (l.result.mode === 'main' ? '・主線・固定' : ''));
   }
 
   function toolsBar() {
@@ -523,7 +555,7 @@
     var res = l.result;
     var art = ART.people && ART.people[pid];
     var sender = personOf(pid).name;
-    var label = sender + '　第 ' + l.seq + ' 封' + (res.mode === 'main' ? '（主線・固定）' : '');
+    var label = sender + '　第 ' + l.seq + ' 封';
     var textKids = [h('div', { cls: 'letter-head' }, [label])].concat(paragraphs(res.text));
     var stk = null;
     if (art && art.stickers) {
@@ -532,14 +564,14 @@
         personAge: S.settings[pid].personAge, canRomance: LOGIC.canRomance
       });
     }
-    if (stk) textKids.push(h('div', { cls: 'stk' }, [h('img', { src: 'assets/' + encodeURIComponent(stk.file), alt: stk.key, title: stk.key })]));
+    if (stk) textKids.push(h('div', { cls: 'stk' }, [h('img', { src: ASSET(stk.file), alt: stk.key, title: stk.key })]));
 
     var paper;
     if (art) {
       paper = h('div', { cls: 'paper-art' }, [
-        h('img', { cls: 'pa-top', src: 'assets/' + encodeURIComponent(art.top), alt: '' }),
+        h('img', { cls: 'pa-top', src: ASSET(art.top), alt: '' }),
         h('div', { cls: 'pa-mid' }, textKids),
-        h('img', { cls: 'pa-bot', src: 'assets/' + encodeURIComponent(art.bottom), alt: '' })
+        h('img', { cls: 'pa-bot', src: ASSET(art.bottom), alt: '' })
       ]);
     } else {
       paper = h('div', { cls: 'paper her' }, textKids);
@@ -570,7 +602,7 @@
     return h('div', { cls: 'mailbox' }, box.letters.map(function (l) {
       var cls = 'envelope' + (l.opened ? ' opened' : ' folded') + (l.choice !== undefined ? ' answered' : '');
       var kids = [];
-      if (art) kids.push(h('img', { cls: 'env', src: 'assets/' + encodeURIComponent(ART.envelopeFile), alt: '' }));
+      if (art) kids.push(h('img', { cls: 'env', src: ASSET(ART.envelopeFile), alt: '' }));
       kids.push('第 ' + l.seq + ' 封');
       kids.push(h('span', { cls: 'tag' }, [l.choice !== undefined ? '已回' : (l.opened ? '已讀' : '未拆')]));
       return h('button', { cls: cls, on: { click: function () { actionOpen(pid, l.seq); } } }, kids);
@@ -620,7 +652,6 @@
       })),
       envelopeRow(),
       h('div', { cls: 'thread' }, threadView()),
-      h('footer', { cls: 'foot muted' }, ['離線試玩；內容為草稿，待 PM 審。']),
       h('button', { cls: 'btn pass-fixed', disabled: !canPass, on: { click: actionPassSeason } }, [passLabel])
     ]);
     app.innerHTML = '';

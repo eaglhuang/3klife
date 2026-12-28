@@ -27,12 +27,51 @@ const CORE_DIR = path.join(ROOT, 'assets', 'scripts', 'core', 'systems');
 const DATA_DIR = path.join(ROOT, 'data', 'life-core');
 const WEB_DIR = __dirname;
 const DEFAULT_OUT = path.join(ROOT, 'artifacts', 'red-letter-web', 'index.html');
+/** 圖片來源：assets 為原檔；embed 為壓縮後的 webp（同名、副檔名換 .webp，有就優先用） */
+const ASSET_DIR = path.join(ROOT, 'artifacts', 'red-letter-web', 'assets');
+const EMBED_DIR = path.join(ROOT, 'artifacts', 'red-letter-web', 'embed');
+/** 單檔上限（位元組）：離線單檔要能丟給人直接開 */
+const MAX_HTML_BYTES = 3 * 1024 * 1024;
 
 /** 內嵌進網頁的核心模組（順序無關；由 require 解析） */
-const CORE_MODULES = ['RedLetterLogic', 'RedLetterComposer'];
+const CORE_MODULES = ['RedLetterLogic', 'RedLetterAttitude', 'RedLetterComposer'];
 
 function readJson(file) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+/** 把一張圖轉成 data URI（有壓縮版就用 webp） */
+function dataUriOf(file) {
+    const webp = path.join(EMBED_DIR, file.replace(/\.png$/i, '.webp'));
+    if (fs.existsSync(webp)) return 'data:image/webp;base64,' + fs.readFileSync(webp).toString('base64');
+    const p = path.join(ASSET_DIR, file);
+    if (!fs.existsSync(p)) throw new Error(`red-letter-web: missing asset ${file}`);
+    return 'data:image/png;base64,' + fs.readFileSync(p).toString('base64');
+}
+
+/** 信箋、信封、表情、貼圖全部內嵌；回傳 { 檔名: dataURI } */
+function collectAssets(layout) {
+    const art = layout.letterArt;
+    const names = new Set([art.envelopeFile]);
+    for (const pid of Object.keys(art.people)) {
+        const p = art.people[pid];
+        for (const k of ['top', 'middle', 'bottom', 'mine']) if (p[k]) names.add(p[k]);
+    }
+    for (const f of Object.values(art.emojiFiles || {})) names.add(f);
+    for (const f of Object.values(art.stickerFiles || {})) names.add(f);
+    const map = {};
+    for (const n of names) map[n] = dataUriOf(n);
+    return map;
+}
+
+/** 單檔自檢：不能有指向外部的 src／url，且不超過大小上限 */
+function assertSelfContained(html) {
+    const bad = html.match(/\bsrc\s*=\s*["'](?!data:)[^"']*/gi) || [];
+    const badUrl = html.match(/url\(\s*(?!["\']?data:)[^)]*\)/gi) || [];
+    if (bad.length || badUrl.length) throw new Error(`red-letter-web: 有外部檔參照 ${bad.length + badUrl.length} 處：${[...bad, ...badUrl].slice(0, 3).join(' | ').slice(0, 300)}`);
+    const bytes = Buffer.byteLength(html, 'utf8');
+    if (bytes > MAX_HTML_BYTES) throw new Error(`red-letter-web: 單檔 ${bytes} 位元組，超過 ${MAX_HTML_BYTES}`);
+    return bytes;
 }
 
 function readContent() {
@@ -75,6 +114,7 @@ function buildCoreBundle() {
         ...defs,
         'globalThis.RedLetterCore = {',
         '  logic: __load("RedLetterLogic"),',
+        '  attitude: __load("RedLetterAttitude"),',
         '  composer: __load("RedLetterComposer")',
         '};',
         '})();',
@@ -102,6 +142,7 @@ function buildHtml() {
     const stickers = fs.readFileSync(path.join(WEB_DIR, 'stickers.js'), 'utf8');
     const shell = fs.readFileSync(path.join(WEB_DIR, 'shell.js'), 'utf8');
     const L = content.layout;
+    const assetMap = collectAssets(L);
     const cssVars = [
         `--page-bg:${L.colors.pageBg}`,
         `--hk-bg:${L.colors.handkerchiefBg}`,
@@ -132,11 +173,11 @@ function buildHtml() {
     ];
     // 信箋三段圖（乙 梅枝落瓣）：中段 repeat-y 縱向拉長；圖放在 assets/ 下（artifacts，不 commit）
     const art = L.letterArt.people.huang_yueying;
-    cssVars.push(`--art-mid:url("assets/${art.middle}")`);
-    cssVars.push(`--art-mine:url("assets/${art.mine}")`);
-    cssVars.push(`--env-img:url("assets/${L.letterArt.envelopeFile}")`);
+    cssVars.push(`--art-mid:url("${assetMap[art.middle]}")`);
+    cssVars.push(`--art-mine:url("${assetMap[art.mine]}")`);
+    cssVars.push(`--env-img:url("${assetMap[L.letterArt.envelopeFile]}")`);
 
-    return [
+    const html = [
         '<!doctype html>',
         '<html lang="zh-Hant">',
         '<head>',
@@ -149,6 +190,7 @@ function buildHtml() {
         '<body>',
         '<div id="app"></div>',
         `<script>window.RED_LETTER_DATA=${scriptJson(content)};</script>`,
+        `<script>window.RED_LETTER_ASSETS=${scriptJson(assetMap)};</script>`,
         `<script>${bundle}</script>`,
         `<script>${stickers}</script>`,
         `<script>${shell}</script>`,
@@ -156,6 +198,8 @@ function buildHtml() {
         '</html>',
         '',
     ].join('\n');
+    assertSelfContained(html);
+    return html;
 }
 
 function main(argv) {
@@ -166,7 +210,7 @@ function main(argv) {
     process.stdout.write(`written: ${out}\n`);
 }
 
-module.exports = { ROOT, readContent, buildCoreBundle, evalCoreBundle, buildHtml, DEFAULT_OUT };
+module.exports = { ROOT, readContent, buildCoreBundle, evalCoreBundle, buildHtml, assertSelfContained, DEFAULT_OUT };
 
 if (require.main === module) {
     main(process.argv.slice(2));

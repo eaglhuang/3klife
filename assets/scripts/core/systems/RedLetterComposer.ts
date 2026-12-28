@@ -17,6 +17,16 @@ import {
     type RedLetterEntry,
     type RedLetterKind,
 } from './RedLetterLogic';
+import {
+    topicPlanFor,
+    type RedLetterAttitudeLevel,
+    type RedLetterAttitudeResult,
+    type RedLetterHabit,
+    type RedLetterMajorKind,
+    type RedLetterPendingMajor,
+    type RedLetterTopicPlan,
+} from './RedLetterAttitude';
+import type { RedLetterInteractionKind } from './RedLetterLogic';
 
 // ───────── 型別 ─────────
 
@@ -60,12 +70,37 @@ export interface RedLetterSegmentEntry {
     event?: RedLetterEventKind;
     /** question 槽：此段自帶的回法（沒有則用人物通用回法） */
     choices?: RedLetterChoiceText[];
+    /** 態度第二版：此段只用於該態度（沒有則任一態度皆可；冷淡只用 attitude==='cold' 的段） */
+    attitude?: RedLetterAttitudeLevel | 'any';
+    /** 重大事件段（extras.major）：對應的事件種類 */
+    major?: RedLetterMajorKind;
+    /** 玩家常做的事段（extras.habit）：對應的互動種類 */
+    habit?: RedLetterInteractionKind;
+}
+
+/** 態度第二版的額外段落池（句子由 Antigravity 補；目前為佔位） */
+export interface RedLetterExtrasPool {
+    major: RedLetterSegmentEntry[];
+    habit: RedLetterSegmentEntry[];
+}
+
+/** 態度第二版：主線的開頭／結尾（依態度；冷淡主線順延，不用此項） */
+export interface RedLetterMainAttitudeLines {
+    open: string;
+    close: string;
 }
 
 export interface RedLetterChoiceText {
     id: RedLetterChoiceId;
     choiceZh: string;
     reactZh: string;
+    /** 交情加減（沒有就不動）；目前只有「無提問」的回法有 */
+    friendDelta?: number;
+}
+
+/** 佔位句（待 Antigravity 補）：不進信，也不算可用段 */
+function isLive(s: { text: string }): boolean {
+    return s.text.indexOf('待 Antigravity 補') < 0;
 }
 
 export interface RedLetterContent {
@@ -87,7 +122,12 @@ export interface RedLetterContent {
         events: Record<RedLetterEventKind, { label: string; fill: string; tone: RedLetterTone }>;
         noPrevLine: Record<string, string>;
         genericChoices: Record<string, RedLetterChoiceText[]>;
+        /** 無提問的信：回法對應她的近況（關心／打趣／簡短），可影響交情 */
+        statusChoices?: Record<string, RedLetterChoiceText[]>;
         people: Record<string, Record<RedLetterSlot, RedLetterSegmentEntry[]>>;
+        /** 態度第二版（可缺；缺則走舊行為） */
+        extras?: Record<string, RedLetterExtrasPool>;
+        mainAttitude?: Record<string, Partial<Record<RedLetterAttitudeLevel, RedLetterMainAttitudeLines>>>;
     };
 }
 
@@ -100,10 +140,18 @@ export interface RedLetterComposeInput {
     rng: () => number;
     /** 網頁試玩用：強制走主線或拼信（遊戲不傳，維持依第幾封決定） */
     mode?: 'main' | 'composed';
+    /** 態度第二版：由 RedLetterAttitude.computeAttitude 算出；不傳則走舊行為 */
+    attitude?: RedLetterAttitudeResult;
+    /** 玩家常做的事（playerHabit 算出；沒有習慣為 null） */
+    habit?: RedLetterHabit | null;
+    /** 待提的重大事件（pendingMajorEvent 算出；沒有為 null） */
+    major?: RedLetterPendingMajor | null;
+    /** 近兩季有互動（hasRecentInteraction）：有就至少提到一段 */
+    hasRecentInteraction?: boolean;
 }
 
 export interface RedLetterComposedLine {
-    slot: RedLetterSlot | 'body';
+    slot: RedLetterSlot | 'body' | 'major' | 'habit' | 'attitude-open' | 'attitude-close';
     segId: string;
     text: string;
     /** 「為什麼選這段」的白話說明（給「看這封怎麼拼的」用） */
@@ -127,12 +175,26 @@ export interface RedLetterComposeResult {
     /** 統計：放寬近期不重複、tone 放寬（不應發生，發生即要審） */
     recentRelaxed: number;
     toneFallback: number;
+    /** 態度第二版：本封的態度與話題計畫（舊行為為 null） */
+    attitude: RedLetterAttitudeLevel | null;
+    attitudeReasons: string[];
+    plan: RedLetterTopicPlan | null;
+    /** 主線順延（冷淡時不寄主線；text 為空，呼叫端不推進序號） */
+    postponed: boolean;
+    /** 重大事件：本封提到的 key（kind@day）；沒提為 null */
+    majorKey: string | null;
+    /** 玩家常做的事：本封提到的種類；沒提為 null */
+    habitKind: RedLetterInteractionKind | null;
+    /** 本封是否提到任一件往事／重大事件／習慣（近兩季有互動時必須為 true） */
+    mentioned: boolean;
 }
 
 // ───────── 常數 ─────────
 
 export const RED_LETTER_COMPOSE_MAIN_LINE_MAX = 6;
-const RECENT_WINDOW = 4;
+const RECENT_WINDOW = 8;
+/** 同一件往事在整條往來裡最多提幾封 */
+const MEMORY_MAX_LETTERS = 2;
 /** 日常信可省略的段（開頭、近況、結尾必有） */
 const OPTIONAL_SLOTS: readonly RedLetterSlot[] = ['memory', 'reply', 'question'];
 const EVENT_PICK_CHANCE = 0.6;
@@ -187,13 +249,22 @@ export function computeRedLetterTrust(
     return clamp(Math.round(v), t.min, t.max);
 }
 
-/** 上一封已回答的 choice（seq 小於本封、最大者）；沒有則 null */
+/** 上一封（seq-1）已回答的 choice；沒回或沒有上一封則 null（回應只接上一封，不往前追，避免同一句重複） */
 function previousAnswer(history: readonly RedLetterEntry[], seq: number): RedLetterEntry | null {
-    let best: RedLetterEntry | null = null;
     for (const e of history) {
-        if (e.seq < seq && e.choice !== undefined && (best === null || e.seq > best.seq)) best = e;
+        if (e.seq === seq - 1 && e.choice !== undefined) return e;
     }
-    return best;
+    return null;
+}
+
+/** 歷來信中提過某往事的封數（網頁紀錄以 usedEvents 記） */
+function memoryCountOf(history: readonly RedLetterEntry[], k: RedLetterEventKind): number {
+    let n = 0;
+    for (const e of history) {
+        const used = (e as RedLetterEntry & { usedEvents?: RedLetterEventKind[] }).usedEvents;
+        if (used && used.indexOf(k) >= 0) n++;
+    }
+    return n;
 }
 
 /** 上一封的回法對應的反應句；主線與拼信共用同一份 choices（主線取 sample，拼信取 genericChoices） */
@@ -225,6 +296,8 @@ function fillPrev(text: string, prevLine: string): string {
 
 function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     const { content, situation, history } = input;
+    // 冷淡：第 1 封也要看得出來，走冷淡拼法（1～2 段、不提問、不回法），標為主線
+    if (String(input.attitude?.level) === 'cold') return { ...composeSixSegments({ ...input, mode: undefined }), mode: 'main' };
     const ch = findCharacter(content, situation.personId);
     const letter = ch?.letters.find((l) => l.letterNo === situation.seq);
     if (!ch || !letter) throw new Error(`red-letter: no main line for ${situation.personId} #${situation.seq}`);
@@ -262,35 +335,98 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     body = fillPrev(body, prevLine);
 
     const trust = computeRedLetterTrust(situation.trust, history, content);
+    const level = input.attitude?.level ?? null;
+    const plan = input.attitude ? topicPlanFor(input.attitude.level) : null;
+    const people = content.segments.people[situation.personId];
+    const extrasPool = content.segments.extras?.[situation.personId];
+    const mainLines: RedLetterComposedLine[] = [];
+    const segIds: string[] = [];
+    // 態度第二版：主線依態度加開頭（佔位句，待 Antigravity 補）
+    const attLinesRaw = level && level !== 'cold' ? content.segments.mainAttitude?.[situation.personId]?.[level] : undefined;
+    const attLines = attLinesRaw && isLive({ text: attLinesRaw.open }) && isLive({ text: attLinesRaw.close }) ? attLinesRaw : undefined;
+    if (attLines) {
+        mainLines.push({ slot: 'attitude-open', segId: `att.main.${situation.personId}.${level}.open`, text: attLines.open, reason: `態度 ${level} 的主線開頭` });
+        segIds.push(`att.main.${situation.personId}.${level}.open`);
+    }
+    // 重大事件（未提過才有）：主線也要提到，放在開頭之後
+    let majorKey: string | null = null;
+    if (plan && level !== 'cold' && input.major && extrasPool) {
+        const cands = extrasPool.major.filter((s) => s.major === input.major!.kind);
+        if (cands.length === 0) throw new Error(`red-letter: no major-event line for ${input.major.kind}`);
+        const seg = pick(cands, input.rng);
+        mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
+        segIds.push(seg.id);
+        majorKey = input.major.key;
+    }
+    mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
+    segIds.push(`main.${situation.personId}.${situation.seq}`);
+    // 近兩季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
+    if (plan && level !== 'cold' && situation.events.length > 0 && usedEvents.length === 0 && people) {
+        const ev = pick(situation.events, input.rng);
+        const cands = people.memory.filter((s) => s.needs === 'event' && s.event === ev && isLive(s));
+        if (cands.length > 0) {
+            const seg = pick(cands, input.rng);
+            let mtext = seg.text;
+            mtext = mtext.split('{lastWork}').join(content.segments.events[ev].fill);
+            mtext = mtext.split('{lastGift}').join(content.segments.events[ev].fill);
+            mtext = mtext.split('{lastBattle}').join(content.segments.events[ev].fill);
+            mtext = mtext.split('{lastFestival}').join(content.segments.events[ev].fill);
+            mtext = mtext.split('{memoryLabel}').join(content.segments.events[ev].label);
+            mainLines.push({ slot: 'memory', segId: seg.id, text: mtext, reason: `往事=${ev}（已勾；主線原文未提，補一段）` });
+            segIds.push(seg.id);
+            usedEvents.push(ev);
+        }
+    }
+    // 態度第二版：主線結尾
+    if (attLines) {
+        mainLines.push({ slot: 'attitude-close', segId: `att.main.${situation.personId}.${level}.close`, text: attLines.close, reason: `態度 ${level} 的主線結尾` });
+        segIds.push(`att.main.${situation.personId}.${level}.close`);
+    }
+    const text = mainLines.map((l) => l.text).join('\n');
     return {
         personId: situation.personId,
         seq: situation.seq,
         mode: 'main',
-        lines: [{ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason }],
-        text: body,
+        lines: mainLines,
+        text,
         usedEvents,
-        segIds: [`main.${situation.personId}.${situation.seq}`],
+        segIds,
         choices: letter.choices.map((c) => ({ id: c.id, choiceZh: c.choiceZh, reactZh: c.reactZh })),
         trust,
         kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
         recentRelaxed: 0,
         toneFallback: 0,
+        attitude: level,
+        attitudeReasons: input.attitude?.reasons ?? [],
+        plan: level ? topicPlanFor(level) : null,
+        postponed: false,
+        majorKey,
+        habitKind: null,
+        mentioned: usedEvents.length > 0,
     };
 }
 
 // ───────── 六段拼信（第 7 封起） ─────────
 
 interface Pick {
-    slot: RedLetterSlot;
+    slot: RedLetterComposedLine['slot'];
     seg: RedLetterSegmentEntry;
     reason: string;
 }
+
+/** 玩家常做的事：有習慣時每封擲骰提起的機率 */
+const HABIT_PICK_CHANCE = 0.5;
+
+type ComposeStep = RedLetterSlot | 'major' | 'habit';
 
 function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResult {
     const { content, situation, history, recent, rng } = input;
     const people = content.segments.people[situation.personId];
     if (!people) throw new Error(`red-letter: no segment pool for ${situation.personId}`);
 
+    const attLevel = input.attitude?.level ?? null;
+    const plan = input.attitude ? topicPlanFor(input.attitude.level) : null;
+    const extras = content.segments.extras?.[situation.personId] ?? { major: [], habit: [] };
     const trust = computeRedLetterTrust(situation.trust, history, content);
     const prev = previousAnswer(history, situation.seq);
     const prevLine = reactLineFor(content, situation.personId, prev);
@@ -300,28 +436,84 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const eventTone = (k: RedLetterEventKind): RedLetterTone => content.segments.events[k].tone;
     const tenderMin = content.segments.trust.tenderMin;
 
-    // 往事：有勾才有機會挑；挑到哪一件就只用那一件
+    // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近兩季有互動要提到）
+    // 往事：同一件最多提 MEMORY_MAX_LETTERS 封；冷淡只挑有冷淡往事段的
+    const coldMemoryOk = (k: RedLetterEventKind): boolean =>
+        people.memory.some((s) => s.attitude === 'cold' && s.event === k && isLive(s));
+    const memEvents = situation.events.filter((k) =>
+        memoryCountOf(history, k) < MEMORY_MAX_LETTERS && (!(plan && attLevel === 'cold') || coldMemoryOk(k)));
     let memoryEvent: RedLetterEventKind | null = null;
-    if (situation.events.length > 0 && rng() < EVENT_PICK_CHANCE) {
-        memoryEvent = pick(situation.events, rng);
+    if (memEvents.length > 0) {
+        const roll = plan ? true : rng() < EVENT_PICK_CHANCE;
+        if (roll) memoryEvent = pick(memEvents, rng);
+    }
+    // 重大事件（態度第二版；沒有 pendingMajor 就不提）與習慣（僅非冷淡）
+    const major = plan ? (input.major ?? null) : null;
+    const habit = plan && attLevel !== 'cold' ? (input.habit ?? null) : null;
+
+    let steps: ComposeStep[];
+    if (plan && attLevel === 'cold') {
+        // 冷淡：只講自己的事、不提問、不回法；1～2 段
+        steps = ['open', major ? 'major' : memoryEvent ? 'memory' : 'status'];
+    } else if (plan) {
+        steps = ['open', ...(major ? (['major'] as const) : []), 'status', ...(habit ? (['habit'] as const) : []),
+            'memory', 'reply', 'question', 'close'];
+    } else {
+        steps = [...SLOT_ORDER];
     }
 
     const picks: Pick[] = [];
     let memoryDropped = false;
+    let majorPicked: RedLetterPendingMajor | null = null;
+    let habitPicked: RedLetterHabit | null = null;
     let toneFallback = 0;
     let prevTone: RedLetterTone | null = null;
+    const cap = plan ? plan.maxParagraphs : 4;
+    const hasClose = steps.indexOf('close') >= 0;
 
-    for (const slot of SLOT_ORDER) {
-        const pool = people[slot] ?? [];
+    for (const step of steps) {
+        if (step === 'major') {
+            const cands = extras.major.filter((s) => s.major === major!.kind);
+            if (cands.length === 0) throw new Error(`red-letter: no major-event line for ${major!.kind}`);
+            const fresh = cands.filter((s) => !recentIds.has(s.id));
+            const seg = pick(fresh.length > 0 ? fresh : cands, rng);
+            picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；兩季內優先）` });
+            majorPicked = major;
+            continue;
+        }
+        if (step === 'habit') {
+            if (rng() >= HABIT_PICK_CHANCE) continue;
+            const cands = extras.habit.filter((s) => s.habit === habit!.kind);
+            if (cands.length > 0) {
+                const fresh = cands.filter((s) => !recentIds.has(s.id));
+                const seg = pick(fresh.length > 0 ? fresh : cands, rng);
+                picks.push({ slot: 'habit', seg, reason: `玩家常做的事=${habit!.kind}（近 30 天 ${habit!.count} 次）` });
+                habitPicked = habit;
+            }
+            continue;
+        }
+
+        const slot = step;
+        const pool = (people[slot] ?? []).filter(isLive);
         const optional = OPTIONAL_SLOTS.indexOf(slot) >= 0;
-        // 整封 3～5 段：前四段已有（開頭、近況、往事、回應）時，提問段省略，相鄰語氣仍逐段檢查
-        if (slot === 'question' && picks.length >= 4) continue;
+        // 舊行為：提問段在前四段已有時省略（網頁舊版）
+        if (!plan && slot === 'question' && picks.length >= 4) continue;
+        // 態度第二版：提問依態度機率；段數上限（保留一格給結尾）
+        if (plan && slot === 'question' && (!plan.allowQuestion || rng() >= plan.questionChance)) continue;
+        if (plan && optional && picks.length >= cap - (hasClose ? 1 : 0)) continue;
+
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
             if (slot === 'memory') {
                 return memoryEvent ? s.needs === 'event' && (!s.event || s.event === memoryEvent) : s.needs === 'none';
             }
             if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : false;
             return true;
+        };
+        // 態度段：冷淡只用 cold 段；其餘態度可用無標籤段與同態度段；舊行為不用任何態度段
+        const attOk = (s: RedLetterSegmentEntry): boolean => {
+            if (!plan) return !s.attitude;
+            if (attLevel === 'cold') return s.attitude === 'cold';
+            return !s.attitude || s.attitude === attLevel || s.attitude === 'any';
         };
         // 季節與信任區間（網頁日常段落才有；舊資料沒有這兩欄就不限）
         const seasonOk = (s: RedLetterSegmentEntry): boolean => !s.season || s.season === 'any' || s.season === situation.season;
@@ -332,6 +524,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         };
         // 同一人最近 RECENT_WINDOW 封內不重複用同一段（硬規則，不放寬）
         const baseOk = (s: RedLetterSegmentEntry): boolean => {
+            if (!attOk(s)) return false;
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
             if (recentIds.has(s.id)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
@@ -369,11 +562,15 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     }
 
     // 問題段若自帶回法（網頁日常段落），回法以它為準；否則用人物的通用回法
+    // 沒提問：回法對應她的近況（statusChoices），不用通用的提問回法
     const questionPick = picks.find((p) => p.slot === 'question');
-    const choices = questionPick?.seg.choices
-        ?? content.segments.genericChoices[situation.personId]
-        ?? people.question.find((s) => s.choices)?.choices
-        ?? [];
+    const statusChoices = content.segments.statusChoices?.[situation.personId] ?? [];
+    const choices = questionPick
+        ? questionPick.seg.choices
+            ?? content.segments.genericChoices[situation.personId]
+            ?? people.question.find((s) => s.choices)?.choices
+            ?? []
+        : statusChoices.length > 0 ? statusChoices : (content.segments.genericChoices[situation.personId] ?? []);
 
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
     const lines: RedLetterComposedLine[] = picks.map((p) => {
@@ -405,6 +602,13 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
         recentRelaxed: 0,
         toneFallback,
+        attitude: attLevel,
+        attitudeReasons: input.attitude?.reasons ?? [],
+        plan,
+        postponed: false,
+        majorKey: majorPicked ? majorPicked.key : null,
+        habitKind: habitPicked ? habitPicked.kind : null,
+        mentioned: memoryEvent !== null || majorPicked !== null || habitPicked !== null,
     };
 }
 

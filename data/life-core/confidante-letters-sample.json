@@ -52,7 +52,7 @@
           ],
           "alternateOpening": {
             "altWhen": "no-work",
-            "bodyZh": "這幾日天氣轉涼，我這頭剛把院裡那架舊水車修好，木齒輪總算不再半夜吱呀作響。對了，你這陣子打算先歇兩天，還是又往大街上跑？",
+            "bodyZh": "這幾日天色忽陰忽晴，我這頭剛把院裡那架舊水車修好，木齒輪總算不再半夜吱呀作響。對了，你這陣子打算先歇兩天，還是又往大街上跑？",
             "draftNote": "草稿，待 PM 審"
           }
         },
@@ -181,7 +181,7 @@
           "letterNo": 6,
           "emojiCount": 2,
           "bodyKey": "letter.huang_yueying.06.body",
-          "bodyZh": "{prevReplyLine} 昨晚做了個挺怪的夢，夢見自己在一間沒有窗的屋子裡，牆上的齒輪一格一格自己轉，轉到最後吐出一片紅葉，上頭寫著我沒讀過的字。{think} 醒來覺得真荒唐，你平常會記住這種莫名其妙的夢嗎？{sparkle}",
+          "bodyZh": "{prevReplyLine} 昨晚做了個挺怪的夢，夢見自己在一間沒有窗的屋子裡，牆上的齒輪一格一格自己轉，轉到最後吐出一頁紙，上頭寫著我沒讀過的字。{think} 醒來覺得真荒唐，你平常會記住這種莫名其妙的夢嗎？{sparkle}",
           "choices": [
             {
               "id": "a",
@@ -274,7 +274,7 @@
               "choiceKey": "letter.sun_shangxiang.02.choice.c",
               "choiceZh": "先吃點甜的消消氣再練",
               "reactKey": "letter.sun_shangxiang.02.react.c",
-              "reactZh": "這法子好！我立刻去買了塊桂花糕，吃完果然順手多了。"
+              "reactZh": "這法子好！我立刻去買了塊芝麻糕，吃完果然順手多了。"
             }
           ],
           "fixNote": "原檔已是「跟你說」，無需改動（核對過）"

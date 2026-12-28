@@ -2,7 +2,7 @@
 /**
  * red-letter-web/audit.js — 自動檢查：拼 500 封（六段拼湊）＋ 500 次主線，輸出數字
  *
- * 檢查項目：
+ * 檢查項目（舊）：
  *   ghostMemory      往事憑空出現（信中出現未勾往事的字句，或 usedEvents 不是已勾的子集）
  *   toneConflict     相鄰段 tone 不相容
  *   duplicateInLetter 同一封信內同一段落 id 出現兩次
@@ -10,6 +10,16 @@
  *   emptySegment     空段（段落文字為空或段數不是 6）
  *   leftoverPlaceholder 留有未替換的佔位符（emoji 代號除外）
  *   recentRelaxed／toneFallback 放寬次數（應為 0）
+ *
+ * 檢查項目（態度第二版，withAtt 時啟用；三條硬檢查＋附加）：
+ *   attMissing       每封都要有態度與原因（res.attitude 為 null 即失敗）
+ *   personaMismatch  每封的段落都屬於該人（個性由該人段落池承接）
+ *   mentionMiss      近兩季有互動（hasRecentInteraction）時，至少一段要提到
+ *   majorMissed      有待提重大事件卻沒提
+ *   ghostMajor／ghostHabit 沒發生的重大事件／習慣出現在信裡
+ *   coldViolation    冷淡信超過 2 段、或出現提問段／回法段
+ *   attOpenClose     非冷淡主線缺態度開頭或結尾
+ *   postponed        冷淡主線順延次數（不是錯誤，列數字）
  *
  * 用法：node tools_node/red-letter-web/audit.js
  */
@@ -20,10 +30,17 @@ const seasonCheck = require('./season-check.js');
 
 const SLOTS = ['open', 'status', 'memory', 'reply', 'question', 'close'];
 const EVENTS = ['work', 'gift', 'battle', 'festival', 'neglect', 'quarrel'];
+const INTERACTION_KINDS = ['work', 'gift', 'battle', 'festival'];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const MOODS = ['high', 'normal', 'low'];
+const MAJORS = ['battle-win', 'city-lost', 'promotion', 'wedding', 'funeral', 'school-enter', 'school-grad'];
 const PERSONS = ['huang_yueying', 'sun_shangxiang'];
+const PERSON_PREFIX = { huang_yueying: 'hyy', sun_shangxiang: 'ssx' };
 const LEFTOVER = /\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
+/** 提到「玩家上封信內容」的句子：只准出現在綁定實際回法的反應句，其餘一律視為捏造 */
+const CLAIM = /上封|上回|上次|上一封|你說|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
+const PLACEHOLDER = '待 Antigravity 補';
+const RECENT_N = 8;
 
 function lcg(seed) {
     let s = seed >>> 0;
@@ -33,9 +50,11 @@ function lcg(seed) {
     };
 }
 
-function run(total, seqFor, label) {
+function run(total, seqFor, label, withAtt) {
     const content = build.readContent();
-    const core = build.evalCoreBundle(build.buildCoreBundle()).composer;
+    const bundle = build.evalCoreBundle(build.buildCoreBundle());
+    const core = bundle.composer;
+    const att = bundle.attitude;
     const r = lcg(label === 'composed' ? 500500 : 600600);
     const segs = content.segments;
     const toneOf = {};
@@ -48,6 +67,10 @@ function run(total, seqFor, label) {
         letters: 0, ghostMemory: 0, toneConflict: 0, duplicateInLetter: 0, repeatWithinWindow: 0,
         emptySegment: 0, leftoverPlaceholder: 0, recentRelaxed: 0, toneFallback: 0, seasonMismatch: 0,
         mainLineLetters: 0, altOpeningUsed: 0, memoryUsed: 0, memoryNone: 0, skipped: 0,
+        attMissing: 0, personaMismatch: 0, mentionMiss: 0, majorMissed: 0, ghostMajor: 0, ghostHabit: 0,
+        coldViolation: 0, coldLetters: 0, attOpenClose: 0, postponed: 0, majorUsed: 0, habitUsed: 0,
+        claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, coldMiss: 0, placeholderShown: 0, mainAttPending: 0,
+        replyWithoutPrev: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -68,12 +91,61 @@ function run(total, seqFor, label) {
             playerAge: r() < 0.5 ? null : 25,
             personAge: r() < 0.5 ? null : 25,
         };
+        // 態度第二版：互動紀錄、態度、習慣、待提重大事件（今天＝第 100 日）
+        let extra = {};
+        let major = null;
+        let habit = null;
+        let hasRecent = false;
+        if (withAtt) {
+            const ints = [];
+            for (let k = 0; k < 10; k++) {
+                if (r() < 0.5) ints.push({ personId: pid, kind: INTERACTION_KINDS[Math.floor(r() * 4)], day: 100 - Math.floor(r() * 60) });
+            }
+            const today = 100;
+            const attRes = att.computeAttitude({
+                friendship: situation.friendship,
+                trust: situation.trust,
+                mood: situation.mood,
+                lastInteractionDay: att.lastInteractionDayOf(ints, today),
+                today,
+            });
+            habit = att.playerHabit(ints, today);
+            const majors = r() < 0.25 ? [{ kind: MAJORS[Math.floor(r() * MAJORS.length)], day: 100 - Math.floor(r() * 200) }] : [];
+            major = att.pendingMajorEvent(majors, today, []);
+            hasRecent = events.some((e) => INTERACTION_KINDS.indexOf(e) >= 0);
+            const negative = events.indexOf('neglect') >= 0 || events.indexOf('quarrel') >= 0;
+            const attNeg = att.computeAttitude({
+                friendship: situation.friendship, trust: situation.trust, mood: situation.mood,
+                lastInteractionDay: att.lastInteractionDayOf(ints, today), today, recentNegative: negative,
+            });
+            extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent };
+            extra.negative = negative;
+        }
         const history = st.history.filter((h) => h.seq < seq);
+        const negative = !!extra.negative;
+        delete extra.negative;
         let res;
         try { res = core.composeRedLetter({
-            content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17),
+            content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17), ...extra,
         }); } catch (e) { c.skipped++; continue; }
         c.letters++;
+        // 回應只接上一封（seq-1）的回法，且每個回法的反應句全信只能出現一次
+        for (const h of history) {
+            if (h.seq < seq - 1 && h.react && res.text.indexOf(h.react) >= 0) c.reactRepeat++;
+        }
+        if (res.mode === 'composed' && res.segIds.some((id) => id.indexOf('reply') >= 0) && !history.some((h) => h.seq === seq - 1 && h.choice !== undefined)) c.replyWithoutPrev++;
+        // 同一件往事最多提 2 封
+        for (const k of res.usedEvents) {
+            const n = history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
+            if (n + 1 > 2) c.memoryOver2++;
+        }
+        // 佔位句不可進信（重大事件／習慣段池不在網頁用，略過）
+        for (const ln of res.lines) {
+            if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
+            if (ln.slot !== 'memory' && ln.slot !== 'major' && CLAIM.test(ln.text)) c.claimUnbound++;
+        }
+        if (negative && res.attitude !== 'cold') c.coldMiss++;
+        if (negative && res.mode === 'main' && res.lines.length > 2) c.coldViolation++;
 
         for (const used of res.usedEvents) {
             if (events.indexOf(used) < 0) c.ghostMemory++;
@@ -88,23 +160,57 @@ function run(total, seqFor, label) {
         c.recentRelaxed += res.recentRelaxed;
         c.toneFallback += res.toneFallback;
 
+        if (withAtt) {
+            if (!res.attitude || res.attitudeReasons.length === 0) c.attMissing++;
+            const prefix = PERSON_PREFIX[pid];
+            if (res.segIds.some((id) => id.indexOf(prefix) < 0 && id.indexOf('main.') !== 0 && id.indexOf('att.main.') !== 0)) c.personaMismatch++;
+            if (res.majorKey) c.majorUsed++;
+            if (res.attitude === 'cold' && res.lines.some((l) => l.slot === 'question' || l.slot === 'reply')) c.coldViolation++;
+            if (res.habitKind) c.habitUsed++;
+            if (res.majorKey && (!major || res.majorKey !== major.key)) c.ghostMajor++;
+            if (res.segIds.some((id) => id.indexOf('att.major.') === 0) && !res.majorKey) c.ghostMajor++;
+            if (res.habitKind && (!habit || res.habitKind !== habit.kind)) c.ghostHabit++;
+            if (res.segIds.some((id) => id.indexOf('att.habit.') === 0) && !res.habitKind) c.ghostHabit++;
+            if (major && !res.majorKey && !res.postponed) c.majorMissed++;
+            if (hasRecent && !res.mentioned && !res.postponed) c.mentionMiss++;
+            if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
+        }
+
         if (res.mode === 'main') {
             c.mainLineLetters++;
-            if (res.lines[0].reason.indexOf('替代開頭') >= 0) c.altOpeningUsed++;
-            if (res.text.trim().length === 0) c.emptySegment++;
+            if (withAtt && res.postponed) {
+                c.postponed++;
+            } else {
+                if (res.lines[0] && res.lines[0].reason.indexOf('替代開頭') >= 0) c.altOpeningUsed++;
+                if (res.text.trim().length === 0) c.emptySegment++;
+                if (withAtt && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').includes(PLACEHOLDER)) {
+                    if (!res.lines.some((l) => l.slot === 'attitude-open')) c.attOpenClose++;
+                    if (!res.lines.some((l) => l.slot === 'attitude-close')) c.attOpenClose++;
+                }
+            }
         } else {
-            // 日常信：開頭、近況、結尾必有；整封 3～5 段；沒有空段
+            if (withAtt && res.attitude === 'cold') {
+                c.coldLetters++;
+                if (res.lines.length > 2 || res.lines.some((l) => l.slot === 'question' || l.slot === 'reply')) c.coldViolation++;
+            }
+            // 日常信：非冷淡要開頭、近況、結尾俱全、3～5 段；冷淡 1～2 段（開頭必有）
             const slotsHave = (k) => res.lines.some((l) => l.slot === k);
-            if (res.lines.length < 3 || res.lines.length > 5 || !slotsHave('open') || !slotsHave('status') || !slotsHave('close')) c.emptySegment++;
+            if (withAtt && res.attitude === 'cold') {
+                if (res.lines.length < 1 || res.lines.length > 2 || !slotsHave('open')) c.emptySegment++;
+            } else if (res.lines.length < 3 || res.lines.length > 5 || !slotsHave('open') || !slotsHave('status') || !slotsHave('close')) {
+                c.emptySegment++;
+            }
             let prevTone = null;
             const seen = new Set();
             for (const line of res.lines) {
                 if (line.text.trim().length === 0) c.emptySegment++;
                 if (seen.has(line.segId)) c.duplicateInLetter++;
                 seen.add(line.segId);
-                for (const prevSeg of st.recent.slice(-4)) {
+                for (const prevSeg of st.recent.slice(-RECENT_N)) {
                     if (prevSeg.indexOf(line.segId) >= 0) { c.repeatWithinWindow++; if (process.env.AUDIT_DEBUG) process.stderr.write(`repeat ${line.segId} ${pid} seq=${seq} prev=${JSON.stringify(st.recent.slice(-2))} sit=${JSON.stringify(events)}\n`); }
                 }
+                // 重大事件／習慣段不進語氣鏈（composer 也不以它們接語氣）
+                if (line.segId.indexOf('att.major.') === 0 || line.segId.indexOf('att.habit.') === 0) continue;
                 const segX = toneOf[line.segId];
                 const tone = segX ? segX.tone : undefined;
                 // 網頁日常段落自帶 canFollowTones；舊資料用 toneCompat
@@ -116,22 +222,29 @@ function run(total, seqFor, label) {
             else c.memoryNone++;
         }
 
-        st.history.push({ seq, choice: Math.floor(r() * 3) });
+        const choice = Math.floor(r() * 3);
+        const chosen = res.choices[choice];
+        st.history.push({ seq, choice, react: chosen ? chosen.reactZh : undefined, usedEvents: res.usedEvents.slice(), mode: res.mode });
         st.recent.push(res.segIds);
-        if (st.recent.length > 4) st.recent.shift();
+        if (st.recent.length > RECENT_N) st.recent.shift();
     }
     return c;
 }
 
 function main() {
-    const composed = run(500, (r, n) => 7 + n, 'composed');
-    const main = run(500, (r) => 1 + Math.floor(r() * 6), 'main');
-    const out = { composed500: composed, mainLine500: main };
+    const composed = run(500, (r, n) => 7 + n, 'composed', true);
+    const composedLegacy = run(500, (r, n) => 7 + n, 'composed', false);
+    const mainLine = run(500, (r) => 1 + Math.floor(r() * 6), 'main', true);
+    const out = { composed500: composed, composedLegacy500: composedLegacy, mainLine500: mainLine };
     const seasonStatic = seasonCheck.checkSeasonWords(build.readContent()).errors.length;
     out.seasonStaticErrors = seasonStatic;
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
-    const bad = seasonStatic > 0 || [composed, main].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
-        || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch);
+    const hard = ['attMissing', 'personaMismatch', 'mentionMiss', 'majorMissed', 'ghostMajor', 'ghostHabit', 'coldViolation', 'attOpenClose',
+        'claimUnbound', 'reactRepeat', 'memoryOver2', 'coldMiss', 'placeholderShown', 'replyWithoutPrev'];
+    const bad = seasonStatic > 0
+        || [composedLegacy, composed, mainLine].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
+            || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
+        || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0));
     process.exit(bad ? 1 : 0);
 }
 

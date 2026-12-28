@@ -180,7 +180,7 @@
         {
           "id": "seg.hyy.open.04",
           "tone": "gentle",
-          "text": "今早炭盆燒得正暖，我一邊烤手一邊把上回沒說完的話寫給你。",
+          "text": "今早炭盆燒得正暖，我一邊烤手一邊慢慢寫這封給你。",
           "season": "winter",
           "trustRange": [
             0,
@@ -240,6 +240,108 @@
           ],
           "canFollowTones": [
             "start"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.open.01",
+          "tone": "calm",
+          "text": "信寫得短些，你別介意，這陣子心裡有點事。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.open.02",
+          "tone": "calm",
+          "text": "沒什麼特別的事，就是把這封信寄出去而已。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.open.03",
+          "tone": "calm",
+          "text": "今天照常過日子，你那邊的事，我就不多問了。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.open.04",
+          "tone": "calm",
+          "text": "收到你的消息，我看過了，回得簡單些。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.add.open.01",
+          "tone": "calm",
+          "text": "近來天涼得快，我在屋裡燙了壺茶，就寫信給你。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.add.open.02",
+          "tone": "calm",
+          "text": "今日天晴，我把晾了好幾天的紙拿出來曬，想起你來。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.add.open.03",
+          "tone": "calm",
+          "text": "這幾天工坊裡的木香很重，寫字都覺得鼻子發癢。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.cold.open.add01",
+          "tone": "calm",
+          "text": "這封寫得簡單，你別多想。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.open.add02",
+          "tone": "calm",
+          "text": "最近我不太愛說話，信寫短些，請別見怪。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ]
         }
       ],
@@ -359,6 +461,108 @@
           "canFollowTones": [
             "gentle",
             "calm"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.status.01",
+          "tone": "calm",
+          "text": "這季我還是埋頭在工坊裡，水車修好了，別的沒什麼好說。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.status.02",
+          "tone": "calm",
+          "text": "家裡的事照舊，該做的做完我就歇著。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.status.03",
+          "tone": "calm",
+          "text": "前幾天的草圖又改了幾回，還沒定稿。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.status.04",
+          "tone": "calm",
+          "text": "天氣變了，屋裡的燈照舊點到很晚，沒什麼新鮮事。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.add.status.01",
+          "tone": "calm",
+          "text": "前陣子接了一樁修鐘錶的活，零件小得嚇人，眼睛都花了。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.add.status.02",
+          "tone": "calm",
+          "text": "我在畫一張新的織機圖，線軸的位置總是不順。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.add.status.03",
+          "tone": "calm",
+          "text": "這季雨水多，屋簷下的瓦片換了好幾片。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.hyy.cold.status.add01",
+          "tone": "calm",
+          "text": "今天的工事做完了，我就回屋歇著，沒別的。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.status.add02",
+          "tone": "calm",
+          "text": "草圖一直沒有定下來，我也懶得細說。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ]
         }
       ],
@@ -496,13 +700,361 @@
           ],
           "needs": "event",
           "event": "work"
+        },
+        {
+          "id": "att.mem.hyy.work.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.work.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.gift.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.gift.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.battle.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.battle.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.festival.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.festival.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.neglect.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "neglect",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.neglect.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "neglect",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.quarrel.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
+          "needs": "event",
+          "event": "quarrel",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.hyy.quarrel.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
+          "needs": "event",
+          "event": "quarrel",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "seg.hyy.cold.memory.neglect.01",
+          "tone": "dry",
+          "text": "你這陣子都沒來找我，我也就不多等了，日子照過就是。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.neglect.02",
+          "tone": "dry",
+          "text": "前些日子你沒來，我起初還留了位子，後來就不惦記了。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.quarrel.01",
+          "tone": "dry",
+          "text": "上回拌嘴的事我還記著，心裡有點悶，先不多說了。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.quarrel.02",
+          "tone": "dry",
+          "text": "我們為了那件小事鬧了一場，到現在還沒完全消氣。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
         }
       ],
       "reply": [
         {
           "id": "seg.hyy.rep.01",
           "tone": "calm",
-          "text": "你上封信的回法挺務實的，我照著試了一遍，果然少走了不少彎路。",
+          "text": "收到你的回話，我這頭的事鬆快了些。",
           "season": "any",
           "trustRange": [
             0,
@@ -518,7 +1070,7 @@
         {
           "id": "seg.hyy.rep.02",
           "tone": "dry_humor",
-          "text": "看你上回那句玩笑話，我差點把剛泡好的茶噴在圖紙上，真有你的。",
+          "text": "這樣的話，我心裡就踏實多了。",
           "season": "any",
           "trustRange": [
             20,
@@ -534,7 +1086,7 @@
         {
           "id": "seg.hyy.rep.03",
           "tone": "gentle",
-          "text": "上封信你勸我別熬夜，我這兩天真的乖乖早睡了，眼皮總算不跳了。",
+          "text": "你的回話我看完了，正好對上我手邊的事。",
           "season": "any",
           "trustRange": [
             15,
@@ -549,7 +1101,7 @@
         {
           "id": "seg.hyy.rep.04",
           "tone": "warm",
-          "text": "沒想到你也跟我想的一樣，看來咱們看事情的脾氣還真有點合拍。",
+          "text": "咱們想事情的路子還真有點像，這點我挺高興。",
           "season": "any",
           "trustRange": [
             25,
@@ -565,7 +1117,7 @@
         {
           "id": "seg.hyy.rep.05",
           "tone": "gentle",
-          "text": "你上回說得那麼雲淡風輕，害我反倒不好意思繼續替那件小事發愁了。",
+          "text": "看完回話，我先把手上的草稿收起來歇一歇。",
           "season": "any",
           "trustRange": [
             10,
@@ -581,7 +1133,7 @@
         {
           "id": "seg.hyy.rep.06",
           "tone": "calm",
-          "text": "我把你上封信裡提的點子記在本子上了，改天動手做個小樣給你看。",
+          "text": "有你這樣回我，我寫起信來也輕快些。",
           "season": "any",
           "trustRange": [
             20,
@@ -597,7 +1149,7 @@
         {
           "id": "seg.hyy.rep.07",
           "tone": "gentle",
-          "text": "你上回那句安慰很管用，比喝三碗苦藥湯還讓人心裡踏實許多。",
+          "text": "回得這麼乾脆，倒讓我不好意思再繞彎子了。",
           "season": "any",
           "trustRange": [
             25,
@@ -612,7 +1164,7 @@
         {
           "id": "seg.hyy.rep.08",
           "tone": "dry_humor",
-          "text": "行吧，上封信算你說贏了，下次我一定先打好草稿再跟你爭道理。{wink}",
+          "text": "就這麼定了，下回見面再細談。",
           "season": "any",
           "trustRange": [
             35,
@@ -622,6 +1174,18 @@
             "dry_humor",
             "playful"
           ],
+          "needs": "prev"
+        },
+        {
+          "id": "seg.hyy.add.rep.01",
+          "tone": "warm",
+          "text": "這回的話我聽進去了，很有用。",
+          "needs": "prev"
+        },
+        {
+          "id": "seg.hyy.add.rep.02",
+          "tone": "warm",
+          "text": "回得實在，我照著想了一遍，心裡舒坦。",
           "needs": "prev"
         }
       ],
@@ -959,6 +1523,16 @@
             "dry_humor",
             "playful"
           ]
+        },
+        {
+          "id": "seg.hyy.close.09",
+          "tone": "warm",
+          "text": "這封不長，你看完就放下，不必急著回我。"
+        },
+        {
+          "id": "seg.hyy.close.10",
+          "tone": "warm",
+          "text": "今天就寫到這兒，你忙你的，得空再說。"
         }
       ]
     },
@@ -1066,6 +1640,108 @@
           ],
           "canFollowTones": [
             "start"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.open.01",
+          "tone": "calm",
+          "text": "今天不太想多說話，信就寫這幾句。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.open.02",
+          "tone": "calm",
+          "text": "我這頭沒什麼好玩的事，你別等我的長信了。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.open.03",
+          "tone": "calm",
+          "text": "最近心裡不太痛快，信寫短些，你別放在心上。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.open.04",
+          "tone": "calm",
+          "text": "寄這封只是跟你報個平安，其他的就不多講了。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.add.open.01",
+          "tone": "calm",
+          "text": "天亮就醒了，在院子裡練了一早上腿力，現在還發抖。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.add.open.02",
+          "tone": "calm",
+          "text": "今日風不大，正好拿來試新做的箭羽，寫信找你閒聊！",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.add.open.03",
+          "tone": "calm",
+          "text": "剛吃完午飯，肚子還脹著，就想起你來了。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.cold.open.add01",
+          "tone": "calm",
+          "text": "今天沒什麼勁，信寫短些，你見諒。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.open.add02",
+          "tone": "calm",
+          "text": "這幾天心情懶懶的，寫不出什麼長話。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ]
         }
       ],
@@ -1187,6 +1863,108 @@
             "playful",
             "warm"
           ]
+        },
+        {
+          "id": "seg.ssx.cold.status.01",
+          "tone": "calm",
+          "text": "這幾天照常練弓，手上的繭都磨厚了，沒什麼好講的。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.status.02",
+          "tone": "calm",
+          "text": "府裡的事一樣，我都照做，只是沒了勁兒。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.status.03",
+          "tone": "calm",
+          "text": "前幾天吃了不少栗子，就這樣，沒什麼特別的。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.status.04",
+          "tone": "calm",
+          "text": "我把硬弓掛回牆上了，這季沒怎麼去校場。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.add.status.01",
+          "tone": "calm",
+          "text": "我新學了一招回身射靶，雖然射偏了兩支，還是很帶勁！",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.add.status.02",
+          "tone": "calm",
+          "text": "府裡的小廚房做了鹹豆花，我偷偷嘗了一碗，好吃得很。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.add.status.03",
+          "tone": "calm",
+          "text": "昨兒跟護衛去山腳跑了一圈，腿都快跑斷了，今天還能爬起來算我厲害。",
+          "needs": "none"
+        },
+        {
+          "id": "seg.ssx.cold.status.add01",
+          "tone": "calm",
+          "text": "校場上的事照做，我也沒多想，就這樣。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.status.add02",
+          "tone": "calm",
+          "text": "箭矢收進箭囊了，這季懶得去比。",
+          "needs": "none",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
         }
       ],
       "memory": [
@@ -1294,7 +2072,7 @@
         {
           "id": "seg.ssx.mem.07",
           "tone": "warm",
-          "text": "上回跟你吵那兩句其實我早就氣消了，我這脾氣來得快去得也快，別介意啊！",
+          "text": "跟你鬧過那一場，其實我早就氣消了，我這脾氣來得快去得也快，別介意啊！",
           "season": "any",
           "trustRange": [
             20,
@@ -1323,13 +2101,361 @@
           ],
           "needs": "event",
           "event": "work"
+        },
+        {
+          "id": "att.mem.ssx.work.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.work.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.gift.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.gift.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.battle.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.battle.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.festival.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.festival.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.neglect.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "neglect",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.neglect.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "neglect",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.quarrel.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
+          "needs": "event",
+          "event": "quarrel",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "att.mem.ssx.quarrel.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
+          "needs": "event",
+          "event": "quarrel",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender",
+            "gentle",
+            "playful",
+            "dry_humor",
+            "start"
+          ],
+          "attitude": "any"
+        },
+        {
+          "id": "seg.ssx.cold.memory.neglect.01",
+          "tone": "dry",
+          "text": "你這陣子都沒來找我，我不跟你計較，就是心裡有點空。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.neglect.02",
+          "tone": "dry",
+          "text": "前些日子你沒來校場，我等了好幾回，後來就不等了。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.quarrel.01",
+          "tone": "dry",
+          "text": "上回那場拌嘴我還沒消氣，你別指望我先開口。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.quarrel.02",
+          "tone": "dry",
+          "text": "我們為了件小事吵了一架，到現在心裡還悶著。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
         }
       ],
       "reply": [
         {
           "id": "seg.ssx.rep.01",
           "tone": "lively",
-          "text": "你上封信那句話太對我胃口了，我就喜歡跟爽快人聊天！",
+          "text": "哈哈，這樣回我，我可喜歡了，咱們聊得來！",
           "season": "any",
           "trustRange": [
             0,
@@ -1345,7 +2471,7 @@
         {
           "id": "seg.ssx.rep.02",
           "tone": "playful",
-          "text": "上回你居然敢笑我毛躁，行，這筆帳我記在小本本上了，等著瞧！",
+          "text": "這回你可說到我心坎裡了，痛快！",
           "season": "any",
           "trustRange": [
             20,
@@ -1360,7 +2486,7 @@
         {
           "id": "seg.ssx.rep.03",
           "tone": "warm",
-          "text": "照你上封信說的歇了一天再練弓，手感居然真的變順了，算你厲害！",
+          "text": "聽你這麼一說，我心裡鬆快多了！",
           "season": "any",
           "trustRange": [
             15,
@@ -1375,7 +2501,7 @@
         {
           "id": "seg.ssx.rep.04",
           "tone": "warm",
-          "text": "看你上回回得那麼認真，害我都忍不住坐直了身子多讀了兩遍。",
+          "text": "回得這麼認真，我都忍不住坐直了身子多看兩遍。",
           "season": "any",
           "trustRange": [
             15,
@@ -1391,7 +2517,7 @@
         {
           "id": "seg.ssx.rep.05",
           "tone": "lively",
-          "text": "哈哈，我就知道你會選那個答案，咱們這默契可不是隨便來的！",
+          "text": "哈哈，我就知道你會這麼回，咱們這默契可不是隨便來的！",
           "season": "any",
           "trustRange": [
             25,
@@ -1406,7 +2532,7 @@
         {
           "id": "seg.ssx.rep.06",
           "tone": "playful",
-          "text": "你上封信誇得我都有點不好意思了，下次我一定表現得更帥給你看！",
+          "text": "這下我都有點不好意思了，下回我一定表現得更帥給你看！",
           "season": "any",
           "trustRange": [
             20,
@@ -1422,7 +2548,7 @@
         {
           "id": "seg.ssx.rep.07",
           "tone": "warm",
-          "text": "上回聽完你的建議心裡痛快多了，果然有事就該找朋友直接說開。",
+          "text": "這麼一回，我心裡痛快多了，有事就該直接說開。",
           "season": "any",
           "trustRange": [
             20,
@@ -1437,7 +2563,7 @@
         {
           "id": "seg.ssx.rep.08",
           "tone": "playful",
-          "text": "好啦好啦，上封信算你過關，這回我再出個更有意思的考考你！{wink}",
+          "text": "好啦好啦，這回我再出個更有意思的考考你！{wink}",
           "season": "any",
           "trustRange": [
             35,
@@ -1447,6 +2573,18 @@
             "playful",
             "lively"
           ],
+          "needs": "prev"
+        },
+        {
+          "id": "seg.ssx.add.rep.01",
+          "tone": "warm",
+          "text": "哈哈，這樣回我，我心裡就樂了！",
+          "needs": "prev"
+        },
+        {
+          "id": "seg.ssx.add.rep.02",
+          "tone": "warm",
+          "text": "你這回答啊，讓我想到一件好玩的事，等下回講給你聽。",
           "needs": "prev"
         }
       ],
@@ -1783,8 +2921,897 @@
             "lively",
             "warm"
           ]
+        },
+        {
+          "id": "seg.ssx.close.09",
+          "tone": "warm",
+          "text": "信寫完啦，我去練箭了，你也早點歇著！"
+        },
+        {
+          "id": "seg.ssx.close.10",
+          "tone": "warm",
+          "text": "就這樣啦，下回見，可別偷懶！"
         }
       ]
     }
+  },
+  "extras": {
+    "huang_yueying": {
+      "major": [
+        {
+          "id": "att.major.hyy.battle-win.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・battle-win・huang_yueying】",
+          "major": "battle-win",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.battle-win.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・battle-win・huang_yueying】",
+          "major": "battle-win",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・city-lost・huang_yueying】",
+          "major": "city-lost",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・city-lost・huang_yueying】",
+          "major": "city-lost",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・promotion・huang_yueying】",
+          "major": "promotion",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・promotion・huang_yueying】",
+          "major": "promotion",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・wedding・huang_yueying】",
+          "major": "wedding",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・wedding・huang_yueying】",
+          "major": "wedding",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・funeral・huang_yueying】",
+          "major": "funeral",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・funeral・huang_yueying】",
+          "major": "funeral",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-enter・huang_yueying】",
+          "major": "school-enter",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-enter.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-enter・huang_yueying】",
+          "major": "school-enter",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-grad・huang_yueying】",
+          "major": "school-grad",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-grad・huang_yueying】",
+          "major": "school-grad",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        }
+      ],
+      "habit": [
+        {
+          "id": "att.habit.hyy.work.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・work・huang_yueying】",
+          "habit": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.work.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・work・huang_yueying】",
+          "habit": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.battle.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・battle・huang_yueying】",
+          "habit": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.battle.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・battle・huang_yueying】",
+          "habit": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.gift.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・gift・huang_yueying】",
+          "habit": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.gift.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・gift・huang_yueying】",
+          "habit": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.festival.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・festival・huang_yueying】",
+          "habit": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.hyy.festival.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・festival・huang_yueying】",
+          "habit": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        }
+      ]
+    },
+    "sun_shangxiang": {
+      "major": [
+        {
+          "id": "att.major.ssx.battle-win.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・battle-win・sun_shangxiang】",
+          "major": "battle-win",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.battle-win.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・battle-win・sun_shangxiang】",
+          "major": "battle-win",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・city-lost・sun_shangxiang】",
+          "major": "city-lost",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・city-lost・sun_shangxiang】",
+          "major": "city-lost",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・promotion・sun_shangxiang】",
+          "major": "promotion",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・promotion・sun_shangxiang】",
+          "major": "promotion",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・wedding・sun_shangxiang】",
+          "major": "wedding",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・wedding・sun_shangxiang】",
+          "major": "wedding",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・funeral・sun_shangxiang】",
+          "major": "funeral",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・funeral・sun_shangxiang】",
+          "major": "funeral",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-enter・sun_shangxiang】",
+          "major": "school-enter",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-enter.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-enter・sun_shangxiang】",
+          "major": "school-enter",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-grad・sun_shangxiang】",
+          "major": "school-grad",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：重大事件・school-grad・sun_shangxiang】",
+          "major": "school-grad",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        }
+      ],
+      "habit": [
+        {
+          "id": "att.habit.ssx.work.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・work・sun_shangxiang】",
+          "habit": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.work.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・work・sun_shangxiang】",
+          "habit": "work",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.battle.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・battle・sun_shangxiang】",
+          "habit": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.battle.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・battle・sun_shangxiang】",
+          "habit": "battle",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.gift.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・gift・sun_shangxiang】",
+          "habit": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.gift.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・gift・sun_shangxiang】",
+          "habit": "gift",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.festival.1",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・festival・sun_shangxiang】",
+          "habit": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.habit.ssx.festival.2",
+          "tone": "warm",
+          "text": "【待 Antigravity 補：玩家常做的事・festival・sun_shangxiang】",
+          "habit": "festival",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        }
+      ]
+    }
+  },
+  "mainAttitude": {
+    "huang_yueying": {
+      "normal": {
+        "open": "【待 Antigravity 補：主線開頭・normal・huang_yueying】",
+        "close": "【待 Antigravity 補：主線結尾・normal・huang_yueying】"
+      },
+      "friendly": {
+        "open": "【待 Antigravity 補：主線開頭・friendly・huang_yueying】",
+        "close": "【待 Antigravity 補：主線結尾・friendly・huang_yueying】"
+      },
+      "close": {
+        "open": "【待 Antigravity 補：主線開頭・close・huang_yueying】",
+        "close": "【待 Antigravity 補：主線結尾・close・huang_yueying】"
+      }
+    },
+    "sun_shangxiang": {
+      "normal": {
+        "open": "【待 Antigravity 補：主線開頭・normal・sun_shangxiang】",
+        "close": "【待 Antigravity 補：主線結尾・normal・sun_shangxiang】"
+      },
+      "friendly": {
+        "open": "【待 Antigravity 補：主線開頭・friendly・sun_shangxiang】",
+        "close": "【待 Antigravity 補：主線結尾・friendly・sun_shangxiang】"
+      },
+      "close": {
+        "open": "【待 Antigravity 補：主線開頭・close・sun_shangxiang】",
+        "close": "【待 Antigravity 補：主線結尾・close・sun_shangxiang】"
+      }
+    }
+  },
+  "attitudeDraftNote": "態度第二版：冷淡段（attitude=cold）、重大事件段（extras.major）、習慣段（extras.habit）、主線態度開頭結尾（mainAttitude）皆為佔位，待 Antigravity 補句。",
+  "statusChoices": {
+    "huang_yueying": [
+      {
+        "id": "a",
+        "choiceZh": "辛苦了，記得按時吃飯歇息。",
+        "reactZh": "謝謝你惦記，我會照顧好自己的。",
+        "friendDelta": 3
+      },
+      {
+        "id": "b",
+        "choiceZh": "哈，你這樣忙，是不是把自己當成水車了？",
+        "reactZh": "你少拿我打趣，等我忙完看我怎麼罰你。",
+        "friendDelta": 1
+      },
+      {
+        "id": "c",
+        "choiceZh": "知道了，你忙你的。",
+        "reactZh": "嗯，那我先不多寫，你也別累著。",
+        "friendDelta": -1
+      }
+    ],
+    "sun_shangxiang": [
+      {
+        "id": "a",
+        "choiceZh": "辛苦啦，記得多喝點水，別練到脫力。",
+        "reactZh": "哈，知道啦，你也別老惦記我！",
+        "friendDelta": 3
+      },
+      {
+        "id": "b",
+        "choiceZh": "喲，這是又跟誰比輸了吧？",
+        "reactZh": "哼，才不是輸！下回咱們再比一場，看誰先喊停！",
+        "friendDelta": 1
+      },
+      {
+        "id": "c",
+        "choiceZh": "嗯，知道了。",
+        "reactZh": "知道就好，我先去忙啦。",
+        "friendDelta": -1
+      }
+    ]
   }
 }

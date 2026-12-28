@@ -1,0 +1,240 @@
+/**
+ * RedLetterAttitude — 紅顏書信態度第二版測試
+ * 涵蓋：態度四級分界、冷淡不提問、冷淡主線順延、重大事件兩季內優先與不重提、
+ * 沒發生的事不出現、玩家常做的事門檻、近兩季有互動時至少提到一段。
+ * 單檔執行：npx ts-node --transpile-only --project tsconfig.test.json tests/RedLetterAttitude.test.ts
+ */
+import { assert, TestSuite } from './TestRunner';
+import {
+    computeAttitude,
+    hasRecentInteraction,
+    majorEventKey,
+    pendingMajorEvent,
+    playerHabit,
+    topicPlanFor,
+    type RedLetterAttitudeInput,
+} from '../assets/scripts/core/systems/RedLetterAttitude';
+import {
+    composeRedLetter,
+    makeRedLetterRng,
+    type RedLetterComposeInput,
+    type RedLetterComposeResult,
+    type RedLetterContent,
+    type RedLetterEventKind,
+    type RedLetterSituation,
+} from '../assets/scripts/core/systems/RedLetterComposer';
+import type { RedLetterEntry, RedLetterInteraction } from '../assets/scripts/core/systems/RedLetterLogic';
+
+const build = require('../tools_node/red-letter-web/build.js') as { readContent: () => unknown };
+const CONTENT = build.readContent() as unknown as RedLetterContent;
+const EVENTS: RedLetterEventKind[] = ['work', 'gift', 'battle', 'festival', 'neglect', 'quarrel'];
+
+function attInput(over: Partial<RedLetterAttitudeInput>): RedLetterAttitudeInput {
+    return { friendship: 0, trust: 0, mood: 'normal', lastInteractionDay: null, today: 100, ...over };
+}
+
+function situationOf(personId: string, seq: number, events: RedLetterEventKind[]): RedLetterSituation {
+    return {
+        personId,
+        seq,
+        season: 'autumn',
+        friendship: 60,
+        trust: 50,
+        mood: 'normal',
+        events,
+        playerAge: 25,
+        personAge: 25,
+    };
+}
+
+function composeWith(
+    personId: string,
+    seq: number,
+    events: RedLetterEventKind[],
+    extra: Partial<RedLetterComposeInput>,
+    rngSeed: number,
+): RedLetterComposeResult {
+    return composeRedLetter({
+        content: CONTENT,
+        situation: situationOf(personId, seq, events),
+        history: [] as RedLetterEntry[],
+        recent: [],
+        rng: makeRedLetterRng(rngSeed),
+        ...extra,
+    });
+}
+
+export function createRedLetterAttitudeSuite(): TestSuite {
+    const suite = new TestSuite('RedLetterAttitude');
+
+    suite.test('態度四級分界：69 冷淡、70 普通（交情 ×0.5）', () => {
+        assert.equals('cold', computeAttitude(attInput({ friendship: 69 })).level);
+        assert.equals('normal', computeAttitude(attInput({ friendship: 70 })).level);
+    });
+
+    suite.test('態度四級分界：普通 → 友好 → 親近', () => {
+        // 交情 100（50）＋ 信任 50（10）＝ 60 → 友好；信任 49 → 59.8 → 普通
+        assert.equals('friendly', computeAttitude(attInput({ friendship: 100, trust: 50 })).level);
+        assert.equals('normal', computeAttitude(attInput({ friendship: 100, trust: 49 })).level);
+        // 交情 100＋信任 100（20）＝ 70；加上 7 天內互動（+30）＝ 100 → 親近；沒有互動 → 友好
+        assert.equals('close', computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 })).level);
+        assert.equals('friendly', computeAttitude(attInput({ friendship: 100, trust: 100 })).level);
+    });
+
+    suite.test('心情低落會把態度往下拉，原因會寫出來', () => {
+        const low = computeAttitude(attInput({ friendship: 80, trust: 50, mood: 'low', lastInteractionDay: 99 }));
+        const normal = computeAttitude(attInput({ friendship: 80, trust: 50, mood: 'normal', lastInteractionDay: 99 }));
+        assert.isTrue(low.score < normal.score, '低落分數較低');
+        assert.isTrue(low.reasons.some((r) => r.indexOf('低落') >= 0), '原因列出心情');
+    });
+
+    suite.test('話題計畫：冷淡 ≤2 段、不提問、可能不回；親近以你為主並會關心', () => {
+        const cold = topicPlanFor('cold');
+        assert.isTrue(cold.maxParagraphs <= 2, '冷淡至多 2 段');
+        assert.isFalse(cold.allowQuestion, '冷淡不提問');
+        assert.isTrue(cold.mayNoReply, '冷淡可能不回');
+        assert.equals(1, cold.selfShare, '冷淡只講自己');
+        const close = topicPlanFor('close');
+        assert.isTrue(close.selfShare < 0.5, '親近以你為主');
+        assert.isTrue(close.caresFirst, '親近會主動關心');
+    });
+
+    suite.test('冷淡信：整封不提問、不回法段、至多 2 段（多種子）', () => {
+        for (let seed = 1; seed <= 40; seed++) {
+            const r = composeWith('huang_yueying', 9, ['work', 'battle'], {
+                attitude: computeAttitude(attInput({ friendship: 10, trust: 10 })),
+            }, seed);
+            assert.isTrue(r.lines.length <= 2, `seed ${seed}: 段數 ${r.lines.length}`);
+            assert.isTrue(r.lines.every((l) => l.slot !== 'question' && l.slot !== 'reply'), `seed ${seed}: 不提問也不接回法`);
+        }
+    });
+
+    suite.test('冷淡主線順延：不產生信文、序號不推進（postponed）', () => {
+        const r = composeRedLetter({
+            content: CONTENT,
+            situation: situationOf('huang_yueying', 2, []),
+            history: [],
+            recent: [],
+            rng: makeRedLetterRng(1),
+            attitude: computeAttitude(attInput({ friendship: 5 })),
+        });
+        assert.isTrue(r.postponed, '冷淡主線順延');
+        assert.equals('', r.text, '無信文');
+    });
+
+    suite.test('主線非冷淡：依態度加開頭與結尾（佔位句）', () => {
+        const r = composeRedLetter({
+            content: CONTENT,
+            situation: situationOf('sun_shangxiang', 1, []),
+            history: [],
+            recent: [],
+            rng: makeRedLetterRng(1),
+            attitude: computeAttitude(attInput({ friendship: 90, trust: 50 })),
+        });
+        assert.isFalse(r.postponed, '非冷淡不順延');
+        assert.equals('attitude-open', r.lines[0].slot, '有態度開頭');
+        assert.equals('attitude-close', r.lines[r.lines.length - 1].slot, '有態度結尾');
+    });
+
+    suite.test('重大事件：兩季內優先、取最近者、提過就不再重提', () => {
+        const events = [
+            { kind: 'battle-win' as const, day: 80 },
+            { kind: 'promotion' as const, day: 95 },
+        ];
+        const p = pendingMajorEvent(events, 100, []);
+        assert.equals('promotion', p!.kind, '取最近一件');
+        const after = pendingMajorEvent(events, 100, [majorEventKey(events[1])]);
+        assert.equals('battle-win', after!.kind, '提過的不再提，改取另一件');
+        assert.isTrue(pendingMajorEvent(events, 100, events.map(majorEventKey)) === null, '全部提過則無');
+    });
+
+    suite.test('重大事件超過兩季（180 天）不提；未來事件不提', () => {
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 1 }], 200, []) === null, '超過 180 天');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 180 }], 100, []) === null, '未來事件');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 20 }], 200, []) !== null, '180 天內');
+    });
+
+    suite.test('沒發生的重大事件不會出現在信裡', () => {
+        for (let seed = 1; seed <= 30; seed++) {
+            const r = composeWith('sun_shangxiang', 9, [], {
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                major: null,
+            }, seed);
+            assert.isTrue(r.segIds.every((id) => id.indexOf('att.major.') !== 0), `seed ${seed}: 無重大事件段`);
+            assert.equals(null, r.majorKey, `seed ${seed}: majorKey 為 null`);
+        }
+    });
+
+    suite.test('重大事件有發生時，信裡提到且記下 key', () => {
+        const pending = pendingMajorEvent([{ kind: 'school-grad', day: 90 }], 100, []);
+        const r = composeWith('huang_yueying', 9, [], {
+            attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+            major: pending,
+        }, 5);
+        assert.equals(pending!.key, r.majorKey, 'majorKey 回傳');
+        assert.isTrue(r.segIds.some((id) => id.indexOf('att.major.') === 0), '信中有重大事件段');
+        assert.isTrue(r.mentioned, '算作提到');
+    });
+
+    suite.test('玩家常做的事：近 30 天同種 ≥3 次才算；不足或太舊不算', () => {
+        const mk = (kind: RedLetterInteraction['kind'], day: number): RedLetterInteraction => ({ personId: 'x', kind, day });
+        const three = [mk('work', 90), mk('work', 95), mk('work', 99)];
+        assert.equals('work', playerHabit(three, 100)!.kind, '3 次即成習慣');
+        assert.isTrue(playerHabit(three.slice(1), 100) === null, '2 次不算');
+        assert.isTrue(playerHabit([mk('work', 10), mk('work', 11), mk('work', 12)], 100) === null, '太舊不算');
+    });
+
+    suite.test('沒有習慣或沒有提起時，信裡沒有習慣段', () => {
+        const r = composeWith('huang_yueying', 9, ['work'], {
+            attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+            habit: null,
+        }, 3);
+        assert.isTrue(r.segIds.every((id) => id.indexOf('att.habit.') !== 0), '無習慣段');
+        assert.equals(null, r.habitKind, 'habitKind 為 null');
+    });
+
+    suite.test('未勾的往事不出現（態度版，多種子）', () => {
+        for (let seed = 1; seed <= 30; seed++) {
+            const r = composeWith('huang_yueying', 9, ['work'], {
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+            }, seed);
+            for (const ev of EVENTS) {
+                if (ev === 'work') continue;
+                assert.notContains(r.text, CONTENT.segments.events[ev].label, `seed ${seed}: 不得出現 ${ev}`);
+            }
+        }
+    });
+
+    suite.test('近兩季有互動：態度版每封至少提到一段（多種子）', () => {
+        assert.isTrue(hasRecentInteraction([{ personId: 'x', kind: 'gift', day: 50 }], 100), '兩季內有互動');
+        for (let seed = 1; seed <= 30; seed++) {
+            for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+                const r = composeWith(pid, 9, ['battle'], {
+                    attitude: computeAttitude(attInput({ friendship: 40, trust: 40, lastInteractionDay: 99 })),
+                    hasRecentInteraction: true,
+                }, seed);
+                assert.isTrue(r.mentioned, `seed ${seed} ${pid}: 應提到`);
+            }
+        }
+    });
+
+    suite.test('舊行為（不傳 attitude）結果不帶態度欄位', () => {
+        const r = composeWith('huang_yueying', 9, ['work'], {}, 7);
+        assert.equals(null, r.attitude, '無態度');
+        assert.equals(null, r.plan, '無話題計畫');
+        assert.isFalse(r.postponed, '不順延');
+    });
+
+    return suite;
+}
+
+if (require.main === module) {
+    createRedLetterAttitudeSuite()
+        .run()
+        .then((results) => {
+            const failed = results.filter((r) => !r.passed);
+            for (const f of failed) process.stdout.write(`FAIL ${f.caseName}: ${f.error ?? ''}\n`);
+            process.stdout.write(`RedLetterAttitude: ${results.length - failed.length}/${results.length} passed\n`);
+            process.exit(failed.length === 0 ? 0 : 1);
+        });
+}
