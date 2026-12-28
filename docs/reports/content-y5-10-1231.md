@@ -32,7 +32,7 @@
 | 件 | 2 | 3 | 3 | 0 | 2 | 3 |
 
 - 第 8 年是空的，第 5、9 年偏少。
-- 原遊戲每年本來有幾件新鮮事正在重算（先前統計漏了天下大勢事件），見 feature-density-1231.md；合計是否到 4 件等該數字。
+- 原遊戲本來的新鮮事（含天下大勢事件，同類前 2 次，不含學府；feature-density-1231.md）：Y5 6.0、Y6 5.8、Y7 6.6、Y8 1.3、Y9 3.0、Y10 1.3。缺口集中在第 8～10 年，新內容應優先排在這三年。
 
 ## 四、可立即開工（小、不動存檔、戰鬥、價格）
 1. 旁聽託付孩子：child-audit-story.json 改 enabled、tests/SeasonStoryChildAudit.test.ts:87 改斷言、ui.season_story.audit.* 併正式翻譯檔（目前只在 i18n-requests/PROG-story-lines-1229b.json）。
