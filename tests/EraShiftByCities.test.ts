@@ -1,5 +1,5 @@
 import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
-import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
+import { activeEraShiftTuning, applyEraShiftByCities, setEraChaos, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
 import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
@@ -47,6 +47,22 @@ export function createEraShiftByCitiesSuite(): TestSuite {
         assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, two).reshuffled);
         assert.isTrue(applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', first.streak, two).reshuffled);
         assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, { domainRatio: 0.99, consecutiveSeasons: 1 }).reshuffled);
+    });
+
+    suite.test('天下大亂開關：預設關照舊九成；開了六成且只在年底大亂', () => {
+        const total = Object.keys(base()).length;
+        const six = table('wu', Math.ceil(total * 0.6), 'shu');
+        const under = table('wu', Math.ceil(total * 0.6) - 1, 'player');
+        assert.equals(0.9, activeEraShiftTuning().domainRatio);
+        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
+        try {
+            setEraChaos(true);
+            assert.equals(0.6, activeEraShiftTuning().domainRatio);
+            for (let q = 1; q < 4; q++) assert.isTrue(!applyEraShiftByCities(nations({}), SEASON + q, 1, six, 'sili').reshuffled, `第 ${q} 季`);
+            assert.isTrue(applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
+            assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, under, 'sili').reshuffled);
+        } finally { setEraChaos(null); }
+        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
     });
 
     suite.test('沒有城表：照舊規則', () => {
