@@ -11,6 +11,7 @@
  */
 
 import { gearDropOn, openGearDropChoice } from '../../ui/coreux/GearDropChoice';
+import { prisonerGearOn, showPrisonerGearNotices } from '../../ui/coreux/PrisonerGearNotice';
 import { parseRematchId } from '../../core/systems/StageRematch';
 import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
 import { showConfirmModal } from '../../ui/components/ConfirmModal';
@@ -3063,7 +3064,7 @@ export class BattleUIBridge {
       : null;
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}),
+    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}), ...(prisonerGearOn() ? { prisonerGear: true } : {}),
       ...(this.ctx.personalSortie ? { personalSortie: { ...this.ctx.personalSortie, withdrawn: this._lastEndedPayload?.retreated === true } } : {}) };
     // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
     if (relieved) {
@@ -3109,6 +3110,7 @@ export class BattleUIBridge {
       this._refreshVictoryView(victoryRewards, settlement);
       this._gearOffer = settlement.gearOffer ?? null;
       this._presentGearOffer();
+      this._tellPrisonerGear();
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
       for (const line of captureLines) this.appendLog(line);
@@ -3186,12 +3188,13 @@ export class BattleUIBridge {
         }
         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
           const config = await loadGeneralConfig(id);
-          return config ? services().session.capturePrisoner(config) : null;
+          return config ? services().session.capturePrisoner(config, undefined, prisonerGearOn()) : null;
         });
       })
       .then((captured) => captured?.result ?? null)
       .then((record) => {
         if (!record) return;
+        this._tellPrisonerGear();
         // 四選項文字在 View 層依語系組裝（核心 powOptionLabels 只有繁中）
         const opts = record.options;
         const labels = [
@@ -3205,6 +3208,11 @@ export class BattleUIBridge {
       .catch((error) => {
         UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜敵將失敗', error);
       });
+  }
+
+  /** 抓到人繳獲裝備：跳一句提示並寫進戰報（?prisonerGear=1） */
+  private _tellPrisonerGear(): void {
+    for (const line of showPrisonerGearNotices(services().session.consumePrisonerGearNotices())) this.appendLog(line);
   }
 
   private _settleBlockedCapture(candidateIds: readonly string[]): void {

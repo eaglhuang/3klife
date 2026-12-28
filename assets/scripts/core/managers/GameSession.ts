@@ -330,6 +330,7 @@ import { withCareerEp } from '../systems/CareerEp';
 import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
 import { battleSeedOf } from '../systems/BattleResume';
 import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
+import { grantPrisonerGear, type PrisonerGearNotice } from '../systems/PrisonerGear';
 import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
 import type { VictoryGrant } from '../systems/VictoryRewardGrant';
 import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
@@ -1028,6 +1029,8 @@ export interface RecordBattleOptions {
     personalSortie?: PersonalSortieBattle;
     /** 勝仗掉裝備（?gearDrop=1，畫面層判斷後帶入）；沒帶就完全不擲 */
     gearDrop?: boolean;
+    /** 抓到人繳獲裝備（?prisonerGear=1，畫面層判斷後帶入） */
+    prisonerGear?: boolean;
 }
 
 export interface GeneralRankPromotedPayload {
@@ -5785,6 +5788,7 @@ export class GameSession implements AcademyRecordPort {
         this._military = { ...STARTER_MILITARY };
         this._yearAgingEvents = [];
         this._prison = createPrisonState<GeneralConfig>();
+        this._prisonerGearNotices = [];
         this._fame = 0;
         this._scorePoints = 0;
         this._autoNurtureTickets = 0;
@@ -6102,7 +6106,7 @@ export class GameSession implements AcademyRecordPort {
         return card.unitName;
     }
 
-    public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
+    public async capturePrisoner(target: GeneralConfig, tallyId?: string, prisonerGear = false): Promise<PowRecord | null> {
         const taken = new Set([
             ...this._roster.getAll().map((g) => g.id),
             ...this._prison.pending.map((p) => p.record.targetUid),
@@ -6123,6 +6127,7 @@ export class GameSession implements AcademyRecordPort {
         });
         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
+        if (prisonerGear) this._grantPrisonerGear(target.id);
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -12162,6 +12167,32 @@ export class GameSession implements AcademyRecordPort {
         return { candidates: granted.pending.candidates, overflow: granted.pending.overflow };
     }
 
+    /** 抓到人繳獲、畫面還沒講給玩家聽的裝備；不存檔 */
+    private _prisonerGearNotices: PrisonerGearNotice[] = [];
+
+    public consumePrisonerGearNotices(): PrisonerGearNotice[] {
+        return this._prisonerGearNotices.splice(0);
+    }
+
+    /** 只改記憶體；存檔併入呼叫端那一次 */
+    private _grantPrisonerGear(personId: string): void {
+        const granted = grantPrisonerGear(this._inventoryRecords, {
+            personId, saveId: this.clanUuid, expansions: this.warehouseExpansions,
+            season: this._clock.state.totalSeasonsElapsed, releasedIds: this._prison.released.map((p) => p.targetUid),
+        });
+        if (!granted) return;
+        this._inventoryRecords = granted.records;
+        this._prisonerGearNotices.push(granted.notice);
+    }
+
+    /** 勝仗裡生擒的敵將（單挑擒、力竭被擒）。呼叫端要先過「這一場只結算一次」的判斷 */
+    private _grantCapturedEnemyGear(result: BattleResult, options: RecordBattleOptions): void {
+        if (!options.prisonerGear || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
+        for (const c of options.generalCaptures ?? []) {
+            if (c.capturedFaction !== Faction.Player && !c.tutorial) this._grantPrisonerGear(c.capturedTemplateId ?? c.capturedGeneralId);
+        }
+    }
+
     /** 二選一改拿第二件：只能換一次；第一件已被動過就不換 */
     public claimBattleGearSecond(): boolean {
         const pending = this._pendingBattleGear;
@@ -12413,6 +12444,7 @@ export class GameSession implements AcademyRecordPort {
             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
             const earlyGearOffer = this._grantBattleGear(result, options);
+            this._grantCapturedEnemyGear(result, options);
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(earlySortie ? { personalSortie: earlySortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}), ...(earlyGearOffer ? { gearOffer: earlyGearOffer } : {}) };
@@ -12520,6 +12552,7 @@ export class GameSession implements AcademyRecordPort {
         await this._archiveBattleDeaths(beforeRoster, roster);
         const gearOffer = this._grantBattleGear(result, options);
         if (gearOffer) record.gearOffer = gearOffer;
+        this._grantCapturedEnemyGear(result, options);
         await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
