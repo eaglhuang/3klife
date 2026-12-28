@@ -6,9 +6,11 @@
  *   - 名聲與事蹟的正式來源尚未定案，這版讀武將上的同名可選欄位；缺欄位或不合法時一律當 0。
  *   - 讀取只做防呆，不累計計數；計數由呼叫端寫入。
  *   - PROG-2-0741：名聲與事蹟改由名冊戰績推算（ultimateProgressFromBattleRecord），對應同樣暫定。
+ *   - ?fameUltimate=1（預設關）：名聲取「勝場」與武將名聲 generalFame 較高者；事蹟算法不變。
  */
 import type { UltimateProgressInput } from './BloodlineTransmissionUltimate';
 import type { BattleRecordLike } from './BattleRecordStats';
+import { fameUltimateFlagged } from './FameUltimateFlag';
 
 /** 可讀取進度的來源欄位（都是可選） */
 export interface UltimateProgressSource {
@@ -52,8 +54,11 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
 /**
  * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
  * 沒有戰績（或戰績不是物件）時全部為 0。
+ * useGeneralFame 打開時名聲取勝場與 generalFame 較高者，原本點得亮的階不會變成點不亮。
  */
-export function ultimateProgressOfGeneral(general: object | null | undefined): UltimateProgressInput {
-    const raw = (general as { battleRecord?: unknown } | null | undefined)?.battleRecord;
-    return ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
+export function ultimateProgressOfGeneral(general: object | null | undefined, useGeneralFame: boolean = fameUltimateFlagged()): UltimateProgressInput {
+    const source = general as { battleRecord?: unknown; generalFame?: number } | null | undefined;
+    const raw = source?.battleRecord;
+    const progress = ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
+    return useGeneralFame ? { ...progress, fame: Math.max(progress.fame, nonNegativeCount(source?.generalFame)) } : progress;
 }

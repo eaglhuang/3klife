@@ -1,0 +1,13 @@
+{
+  "doc": "戰功稱號加成（開關 ?meritBadge=1）：每個里程碑加的帶兵上限百分比與總上限。數值暫定。",
+  "provisional": true,
+  "maxCommandCapacityPct": 8,
+  "commandCapacityPct": {
+    "KILL_100": 1,
+    "KILL_1000": 2,
+    "KILL_10000": 3,
+    "UNDEFEATED_50": 2,
+    "GUARDIAN_WALL": 2,
+    "ASURA": 2
+  }
+}

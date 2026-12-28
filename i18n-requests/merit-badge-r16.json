@@ -1,0 +1,19 @@
+{
+  "task": "merit-badge-r16",
+  "requests": [
+    {
+      "key": "ui.merit_badge.more",
+      "zhTW": "{0} 等{1}項",
+      "screen": "general_detail",
+      "maxWidth": 10,
+      "note": "名字旁戰功小牌：{0} 稱號名、{1} 稱號數"
+    },
+    {
+      "key": "ui.merit_badge.detail",
+      "zhTW": "{0}｜戰功帶兵加成 +{1}%",
+      "screen": "general_detail",
+      "maxWidth": 30,
+      "note": "點戰功小牌的提示：{0} 稱號清單、{1} 百分比"
+    }
+  ]
+}
