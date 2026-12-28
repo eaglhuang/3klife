@@ -54,6 +54,12 @@ export const ACADEMY_MOOD_STAGE_RULES: AcademyMoodStageRules = moodJson as unkno
 /** 功能開關：預設開啟（true）；關閉時整套五段心情、相遇候選、每回合起伏都不作用，行為與 v13 相同 */
 export const ACADEMY_MOOD_STAGES: { enabled: boolean } = { enabled: true };
 
+/**
+ * 量測對照開關（預設關）：開啟時『以段加減』改為加減固定點數（每段 stepPoints 點，0～100），
+ * 只在 shiftMoodStages 內生效；關閉時完全沿用五段，行為與舊版相同。數值不進存檔。
+ */
+export const ACADEMY_MOOD_POINTS: { enabled: boolean; stepPoints: number } = { enabled: false, stepPoints: 12 };
+
 const TOP_STAGE = 4;
 
 function clampStage(n: number): AcademyMoodStage {
@@ -108,6 +114,7 @@ export function shiftMoodStages(mood: number | undefined, deltaStages: number): 
     const r = ACADEMY_MOOD_STAGE_RULES;
     const cur = moodStageOf(mood);
     const base = typeof mood === 'number' && Number.isFinite(mood) ? mood : r.stageAnchorMood[cur];
+    if (ACADEMY_MOOD_POINTS.enabled) return Math.max(0, Math.min(100, base + deltaStages * ACADEMY_MOOD_POINTS.stepPoints));
     const target = clampStage(cur + deltaStages);
     if (target === cur) return base;
     return r.stageAnchorMood[target];
