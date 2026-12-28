@@ -32,9 +32,10 @@ const { clampMorale, MORALE_DELTA, INITIAL_MORALE } = CE;
 const FOOD_SHORT: number = SD.TALLY_SHORTAGE_FOOD_THRESHOLD;
 
 // ---- 既有規則（遊戲已有）----
-const MORALE_ON_LOSS = -3;        // BattleAftermath.ts:41；trace 顯示一季最多扣一次
+const MORALE_ON_LOSS = -3;        // BattleAftermath.ts:41；每場敗仗各扣一次（recordBattle 每場都走 _applyBattleAftermath，GameSession.ts:12008）
+const SPARED_LOSS_IDS = new Set(['first-year-winter-raid']); // GameSession.ts:11911 spareRaid（重做存檔）：這場敗仗不扣民心
 const MORALE_ON_DEFENSE_WIN = 2;  // defense-battle.json moraleOnVictory
-const DEF_LOSS = Number(process.env.DEF_LOSS || 0); // 年終守城敗的民心：基底 defenseDefeat=−3 但 driver 只在部分季扣（未查明）；預設 0，−3 為敏感度
+const DEF_LOSS = Number(process.env.DEF_LOSS || MORALE_DELTA.defenseDefeat); // 年終守城敗：GameSession.ts:12167 走守城結算，扣 defenseDefeat=−3（與一般敗仗分開、可疊加）
 const GARRISON_LOW = 1500;        // 假設：守軍低於此數 = 出征掏空守軍（開局 3000 的一半）
 const REVOLT_SLOPE = 0.02;        // 假設：roll 版，民心每低於門檻 1 點，民變機率 +2%
 const REVOLT_MORALE_HIT = -10;    // 假設：民變後果民心 −10（人口 −3% 未追蹤）
@@ -108,17 +109,12 @@ function run(g: Group | null, t: Traj, pf: boolean[], seed: number): RunOut {
     let morale = INITIAL_MORALE; let revolts = 0; let firstYear: number | null = null; let early = false; let cool = 0; let below = 0; let presses = 0;
     for (let i = 0; i < S.length; i++) {
         const cur = S[i];
-        const prevFood = i === 0 ? cur.end.food : S[i - 1].end.food;
-        const lost = cur.battles.some((b) => b.result === 'enemy-win');
-        if (i > 0) {
-            if (prevFood < FOOD_SHORT) morale = clampMorale(morale + MORALE_DELTA.foodShortage);
-            else if (g === null) morale = clampMorale(morale + MORALE_DELTA.foodEnough);
-            else if (pf[i]) morale = clampMorale(morale + g.recov);
-            else morale = clampMorale(morale + (g.offFood ?? 0));
-            if (lost) morale = clampMorale(morale + MORALE_ON_LOSS);
-            if (cur.done.some((d) => d.startsWith('年終守城:') && d.endsWith(':勝'))) morale = clampMorale(morale + MORALE_ON_DEFENSE_WIN);
-            if (cur.done.some((d) => d.startsWith('年終守城:') && d.endsWith(':敗'))) morale = clampMorale(morale + (g?.defLoss ?? DEF_LOSS));
-        }
+        morale = battleMorale(cur, morale, g?.defLoss ?? DEF_LOSS);
+        // 季末糧足／糧荒：糧草用季初值（與基準檢查同口徑）；提案只改糧足那一項
+        if (cur.start.food < FOOD_SHORT) morale = clampMorale(morale + MORALE_DELTA.foodShortage);
+        else if (g === null) morale = clampMorale(morale + MORALE_DELTA.foodEnough);
+        else if (pf[i]) morale = clampMorale(morale + g.recov);
+        else morale = clampMorale(morale + (g.offFood ?? 0));
         if (g !== null) {
             if (i > 0 && cur.end.troops < GARRISON_LOW) morale = clampMorale(morale + g.garr);
             cool = Math.max(0, cool - 1);
@@ -149,6 +145,18 @@ function run(g: Group | null, t: Traj, pf: boolean[], seed: number): RunOut {
     return { revolts, firstYear, earlyRevolt: early, presses };
 }
 
+/** 季內戰鬥民心（與 driver 同順序）：一般敗仗每場 −3（SPARED_LOSS_IDS 除外）；年終守城勝 +2、敗 DEF_LOSS。 */
+function battleMorale(cur: Season, morale: number, defLoss: number): number {
+    for (const b of cur.battles) {
+        const isDef = /defense/.test(b.id);
+        if (isDef) {
+            if (b.result === 'enemy-win') morale = clampMorale(morale + defLoss);
+            else if (b.result === 'player-win') morale = clampMorale(morale + MORALE_ON_DEFENSE_WIN);
+        } else if (b.result === 'enemy-win' && !SPARED_LOSS_IDS.has(b.id)) morale = clampMorale(morale + MORALE_ON_LOSS);
+    }
+    return morale;
+}
+
 function rng(seed: number): () => number {
     let a = seed >>> 0;
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -166,18 +174,13 @@ for (const t of trajs) {
 }
 
 // ---- 1. 基準檢查：現行規則重算民心 vs driver ----
+// 順序與 driver 相同：季內戰鬥（每場敗 −3、守城勝 +2、守城敗 DEF_LOSS）→ 季末糧足／糧荒。糧草用季初值（見下方說明）。
 let maxDiff = 0;
 for (const t of trajs) {
     const S = t.seasons; let morale = INITIAL_MORALE;
-    S.forEach((cur, i) => {
-        const prevFood = i === 0 ? cur.end.food : S[i - 1].end.food;
-        if (i > 0) {
-            if (prevFood < FOOD_SHORT) morale = clampMorale(morale + MORALE_DELTA.foodShortage);
-            else morale = clampMorale(morale + MORALE_DELTA.foodEnough);
-            if (cur.battles.some((b) => b.result === 'enemy-win')) morale = clampMorale(morale + MORALE_ON_LOSS);
-            if (cur.done.some((d) => d.startsWith('年終守城:') && d.endsWith(':勝'))) morale = clampMorale(morale + MORALE_ON_DEFENSE_WIN);
-            if (cur.done.some((d) => d.startsWith('年終守城:') && d.endsWith(':敗'))) morale = clampMorale(morale + DEF_LOSS);
-        }
+    S.forEach((cur) => {
+        morale = battleMorale(cur, morale, DEF_LOSS);
+        morale = clampMorale(morale + (cur.start.food < FOOD_SHORT ? MORALE_DELTA.foodShortage : MORALE_DELTA.foodEnough));
         maxDiff = Math.max(maxDiff, Math.abs(morale - cur.end.morale));
     });
 }
