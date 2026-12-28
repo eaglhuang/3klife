@@ -3,7 +3,7 @@ import "./ImageMemoryPolicy";
 import { connectAmiPresence } from '../systems/AmiPresence';
 import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
-import { DEV } from 'cc/env';
+import { DEV, PREVIEW } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
 import { Node, sys } from "cc";
@@ -102,6 +102,7 @@ import { ACADEMY_ENROLL_RULES_JSON, configureAcademyEnrollRules, type AcademyEnr
 import { ACADEMY_WHIMSY_JSON, academyWhimsyConfig, configureAcademyWhimsy } from "../systems/nurture/AcademyWhimsy";
 import { buildAcademyWhimsyCollectionDef } from "../../shared/collection/AcademyWhimsyCollection";
 import { buildAcademyAchievementCollectionDefs } from "../systems/nurture/AcademyAchievementSettle";
+import { keepsakeShelfCollectionDefs, keepsakeShelfEnabled } from "../../shared/collection/KeepsakeShelfData";
 import { createAcademyQuestAdapter } from "../../shared/quest/AcademyQuest";
 import { DEFAULT_QUEST_CONFIG, normalizeQuestConfig } from "../../shared/quest/QuestConfig";
 import { FAMILY_CONFIG_JSON } from "../../shared/family/FamilyConfig";
@@ -124,6 +125,11 @@ import { DEFAULT_SUPPORT_RULES, normalizeSupportRules, SUPPORT_RULES_JSON, withS
 import { ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks, type AcademyInheritMarksConfig } from "../systems/nurture/AcademyInheritAndMarks";
 
 export class ServiceLoader {
+    /** 信物收藏庫的收藏分類：只有預覽旗標（?keepsake=1）開著才掛上，關著時收藏設定與原來相同 */
+    private keepsakeShelfDefs() {
+        return keepsakeShelfEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? keepsakeShelfCollectionDefs() : [];
+    }
+
     private static instance: ServiceLoader | null = null;
 
     public readonly event = new EventSystem();
@@ -883,7 +889,7 @@ export class ServiceLoader {
             }
         };
         // 學府成就的兩個全域分類不靠外部檔，先掛上；童言圖鑑載入後會連同它們一起重設
-        this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: buildAcademyAchievementCollectionDefs() });
+        this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [...buildAcademyAchievementCollectionDefs(), ...this.keepsakeShelfDefs()] });
         await Promise.all([
             loadSafe<Partial<ChildAptitudeRulesConfig>>(CHILD_APTITUDE_RULES_JSON, configureChildAptitudeRules),
             loadSafe<Partial<FamilyCompatibilityRulesConfig>>(FAMILY_COMPATIBILITY_RULES_JSON, configureFamilyCompatibilityRules),
@@ -897,7 +903,7 @@ export class ServiceLoader {
                 configureAcademyWhimsy(raw);
                 // 童言圖鑑掛上收藏框架（collection.unlock 要查得到分類與條目）
                 const cfg = academyWhimsyConfig();
-                this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [buildAcademyWhimsyCollectionDef(cfg.collectionId, cfg.entries), ...buildAcademyAchievementCollectionDefs()] });
+                this.localApi?.setCollectionConfig({ schema: 'collection-def.v1', collections: [buildAcademyWhimsyCollectionDef(cfg.collectionId, cfg.entries), ...buildAcademyAchievementCollectionDefs(), ...this.keepsakeShelfDefs()] });
             }),
             loadSafe<Partial<TroopLossRulesConfig>>(TROOP_LOSS_RULES_JSON, configureTroopLossRules),
             loadSafe<unknown>(STORY_CONFIG_JSON, (raw) => { this.storyConfig = normalizeStoryConfig(raw); this.localApi?.setStoryConfig(this.storyConfig); configureAcademyStories(this.storyConfig); }),

@@ -1,82 +1,116 @@
+// @spec-source → 羈絆收藏懷念館總規格（1226）第二部收藏庫（規格檔不在本倉）；dc-44 信物收藏第一版（預覽）
 /**
- * KeepsakeShelf — 信物收藏庫第一版的 7 件（預覽版 ?keepsake=1，預設關）。
+ * KeepsakeShelf — 信物收藏庫（7 件）的大廳入口與彈窗（預覽版 ?keepsake=1，預設關）。
  *
- * 只讀現有資料現算，不寫存檔。因此人不在、盟約沒了會變回未得；「不收回」「重新開始保留」要等存放方式裁定。
- * 哪 7 件是暫定（規格 1226 第二部裡現有資料推得出的），換件改 SHELF 即可。
+ * - 清單與名稱在 resources/data/keepsake-shelf.provisional.json（暫定），取得條件在 shared/collection/KeepsakeShelfData.ts。
+ * - 收藏寫入既有 COL 框架（collectionState，不新增欄位）；拿過的件不收回；舊存檔第一次進大廳依現有紀錄補記。
+ * - 只顯示：不發獎勵、不給加成、不進戰鬥。「擺一件到大廳」「點開看當時的事」需要存檔欄位，尚未做。
  */
 import { Node } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
+import { isApiFail } from '../../shared/api/ApiProtocol';
+import {
+    KEEPSAKE_SHELF_ID, SHELF, keepsakeShelfEnabled, planShelfSync, shownIds,
+    type KeepsakeFacts,
+} from '../../shared/collection/KeepsakeShelfData';
 import { mountUiPopup } from '../kit/UiPopup';
 import { mountUiButton } from '../kit/UiButton';
 import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
+import { showUiToast } from '../kit/UiStatus';
 import { uxText, type UxLookup } from './UxText';
 
-export interface KeepsakeFacts {
-    readonly anyWin: boolean;
-    /** 結過義（含後來割袍的） */
-    readonly sworn: boolean;
-    /** 最近一次結業的評級；沒結業過是 null */
-    readonly grade: string | null;
-    readonly outing: boolean;
-    readonly worked: boolean;
-    readonly traded: boolean;
-}
+export { keepsakeShelfEnabled, SHELF };
+export type { KeepsakeFacts };
 
-/** 缺料表（docs/reports/keepsake-gaps.md ④）的 7 件單次事件；半數／集滿先不顯示 */
-export const SHELF: readonly { readonly id: string; readonly owned: (f: KeepsakeFacts) => boolean }[] = [
-    { id: 'sworn_book', owned: (f) => f.sworn },
-    { id: 'first_win', owned: (f) => f.anyWin },
-    { id: 'graduate_cap', owned: (f) => f.grade !== null },
-    { id: 'top_list', owned: (f) => f.grade === 'S' || f.grade === 'A' },
-    { id: 'village_tag', owned: (f) => f.outing },
-    { id: 'apron', owned: (f) => f.worked },
-    { id: 'first_coin', owned: (f) => f.traded },
-];
-
-export function keepsakeShelfEnabled(preview: boolean, search = ''): boolean {
-    return preview && /[?&]keepsake=1(&|$)/.test(search);
-}
-
-export const KEEPSAKE_ZH: Readonly<Record<string, string>> = {
+/** 介面用的繁中後備（清單的名稱與取得方式另由資料檔提供，見 shelfZh） */
+const CHROME_ZH: Readonly<Record<string, string>> = {
     'ui.keepsake.title': '信物收藏（{0}／{1}）',
-    'ui.keepsake.note': '試看版：照目前的紀錄顯示，還不會保存。',
+    'ui.keepsake.note': '只顯示；收藏不影響遊戲。',
     'ui.keepsake.ok': '收好了',
     'ui.keepsake.entry': '收藏 {0}/{1}',
     'ui.keepsake.owned': '已得 ◆ {0}',
     'ui.keepsake.locked': '未得 ◇ {0}：{1}',
-    'ui.keepsake.sworn_book.name': '金蘭譜',
-    'ui.keepsake.sworn_book.how': '有人結義',
-    'ui.keepsake.first_win.name': '首捷戰旗',
-    'ui.keepsake.first_win.how': '打一場勝仗',
-    'ui.keepsake.graduate_cap.name': '結業冠帶',
-    'ui.keepsake.graduate_cap.how': '第一次結業',
-    'ui.keepsake.top_list.name': '甲等榜文',
-    'ui.keepsake.top_list.how': '結業拿甲以上',
-    'ui.keepsake.village_tag.name': '里正木牌',
-    'ui.keepsake.village_tag.how': '第一次出巡',
-    'ui.keepsake.apron.name': '粗布圍裙',
-    'ui.keepsake.apron.how': '第一次打工',
-    'ui.keepsake.first_coin.name': '第一枚市錢',
-    'ui.keepsake.first_coin.how': '第一次市集買賣',
+    'ui.keepsake.unlocked_toast': '收錄信物：{0}',
 };
 
-export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup): { title: string; body: string } {
-    const t = uxText(KEEPSAKE_ZH, lookup);
-    const lines = SHELF.map((item) => {
-        const name = t(`ui.keepsake.${item.id}.name`);
-        return item.owned(facts) ? t('ui.keepsake.owned', name) : t('ui.keepsake.locked', name, t(`ui.keepsake.${item.id}.how`));
-    });
-    const got = SHELF.filter((item) => item.owned(facts)).length;
-    return { title: t('ui.keepsake.title', String(got), String(SHELF.length)), body: [...lines, t('ui.keepsake.note')].join('\n') };
+const shelfZh = (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const item of SHELF) {
+        out[item.nameKey] = item.nameZh;
+        out[item.howKey] = item.howZh;
+        out[item.storyKey] = item.storyZh;
+    }
+    return out;
+};
+
+const TABLE: Readonly<Record<string, string>> = { ...CHROME_ZH, ...shelfZh() };
+
+/** 收藏讀寫（大廳用）：查收藏、補記現有紀錄、新件跳提示；回傳目前收藏的件 */
+export interface KeepsakeStore {
+    sync(facts: KeepsakeFacts): Promise<{ collected: string[]; added: string[] }>;
 }
 
-/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；每次打開都照當下紀錄重算 */
-export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup): void {
+export function liveKeepsakeStore(): KeepsakeStore {
+    return {
+        async sync(facts) {
+            const api = services().api;
+            const res = await api.query<{ entries: { entryId: string; unlocked: boolean }[] }>('collection.get', { collectionId: KEEPSAKE_SHELF_ID });
+            const collected = isApiFail(res) ? [] : res.result.entries.filter((e) => e.unlocked).map((e) => e.entryId);
+            const added: string[] = [];
+            for (const write of planShelfSync(facts, collected)) {
+                try {
+                    const r = await api.cmd('collection.unlock', { ...write });
+                    if (!isApiFail(r) && (r.result as { added?: boolean }).added) added.push(write.entryId);
+                } catch (err) {
+                    console.warn('[KeepsakeShelf] 收錄失敗', err);
+                }
+            }
+            const t = uxText(TABLE);
+            // 舊存檔第一次會一口氣補好幾件：合成一則提示
+            const names = SHELF.filter((s) => added.includes(s.id)).map((s) => t(s.nameKey));
+            if (names.length > 0) showUiToast({ text: { literal: t('ui.keepsake.unlocked_toast', names.join('、')) }, tone: 'success', keepIfCovered: true });
+            return { collected: [...collected, ...added], added };
+        },
+    };
+}
+
+/** 文字：收藏的件（含拿過的）＝已得，其餘未得；已得的件附來歷句 */
+export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup, collectedIds: readonly string[] = []): { title: string; body: string } {
+    const t = uxText(TABLE, lookup);
+    const shown = shownIds(facts, collectedIds);
+    const lines: string[] = [];
+    for (const item of SHELF) {
+        const name = t(item.nameKey);
+        if (shown.has(item.id)) lines.push(t('ui.keepsake.owned', name), '　' + t(item.storyKey));
+        else lines.push(t('ui.keepsake.locked', name, t(item.howKey)));
+    }
+    lines.push(t('ui.keepsake.note'));
+    return { title: t('ui.keepsake.title', String(shown.size), String(SHELF.length)), body: lines.join('\n') };
+}
+
+/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；件數照收藏＋現有紀錄；有 store 時開的同時補記 */
+export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup, store?: KeepsakeStore): void {
     if (hall.getChildByName('KeepsakeEntry')) return;
-    const t = uxText(KEEPSAKE_ZH, lookup);
+    const t = uxText(TABLE, lookup);
     const root = uiNode(hall, 'KeepsakeEntry');
-    const got = (): number => { const now = facts(); return SHELF.filter((item) => item.owned(now)).length; };
-    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: t('ui.keepsake.entry', String(got()), String(SHELF.length)) } },
-        (event) => { if (event.type === 'press') openKeepsakeShelf(popupParent, facts(), lookup); });
+    let collected: string[] = [];
+    const label = (): string => t('ui.keepsake.entry', String(shownIds(facts(), collected).size), String(SHELF.length));
+    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: label() } },
+        (event) => {
+            if (event.type !== 'press') return;
+            if (!store) { openKeepsakeShelf(popupParent, facts(), lookup, collected); return; }
+            void pull().then(() => { if (root.isValid && popupParent.isValid) openKeepsakeShelf(popupParent, facts(), lookup, collected); });
+        });
+    // 等回應時大廳可能已關；讀不到收藏就照現有紀錄顯示
+    const pull = async (): Promise<void> => {
+        try {
+            collected = (await store!.sync(facts())).collected;
+        } catch (err) {
+            console.warn('[KeepsakeShelf] 讀取收藏失敗', err);
+        }
+        if (root.isValid) button.update({ id: 'lobby.keepsake', role: 'secondary', text: { literal: label() } });
+    };
+    if (store) void pull();
     const draw = (): void => {
         const size = uiHostSize(hall);
         if (size.width <= 0) return;
@@ -87,9 +121,9 @@ export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => K
     draw();
 }
 
-export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup): void {
-    const t = uxText(KEEPSAKE_ZH, lookup);
-    const view = keepsakeShelfText(facts, lookup);
+export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup, collectedIds: readonly string[] = []): void {
+    const t = uxText(TABLE, lookup);
+    const view = keepsakeShelfText(facts, lookup, collectedIds);
     let body: Node | null = null;
     const popup = mountUiPopup(host, {
         key: 'keepsake_shelf', size: 'full', title: { literal: view.title },

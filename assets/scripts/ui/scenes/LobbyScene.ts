@@ -122,7 +122,7 @@ import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { watchSkyDay } from '../life/SkyDayWatch';
 import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
-import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+import { keepsakeShelfEnabled, liveKeepsakeStore, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
 import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
 import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
 import { pendingRivalProposal } from '../../core/systems/RivalProposals';
@@ -4645,7 +4645,7 @@ export class LobbyScene extends Component {
                 traded: session.groceryMarket.log.length > 0
                     || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
             };
-        }, (key, ...args) => services().i18n.t(key, ...args));
+        }, (key, ...args) => services().i18n.t(key, ...args), liveKeepsakeStore());
     }
 
     /** 開場商品：有別的窗開著就排隊 */
