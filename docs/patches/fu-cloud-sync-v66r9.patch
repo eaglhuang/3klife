@@ -1,0 +1,213 @@
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index b2face7b7b..96c341ed52 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -72,6 +72,8 @@ function findCollisions(value: unknown): Map<string, string> {
+     const out = new Map<string, string>();
+     for (const text of all) {
+         if (!hasOld(text) || Object.prototype.hasOwnProperty.call(VALUE_MAP, text)) continue;
++        // 只避開代號撞號；顯示文字（傅肜→傅彤）撞到同字串是正常的，不可加尾碼
++        if (!text.includes(FROM) && !text.includes('FU_SHOU')) continue;
+         // 整段就是舊 id 的（指向這位武將）本來就該併；只有物件自己的編號要避開
+         if (text.split(/(\||#|__|:)/).includes(FROM)) continue;
+         const next = plainRename(text);
+diff --git a/assets/scripts/core/systems/SyncManager.ts b/assets/scripts/core/systems/SyncManager.ts
+index bb49a725f2..79f7f9591b 100644
+--- a/assets/scripts/core/systems/SyncManager.ts
++++ b/assets/scripts/core/systems/SyncManager.ts
+@@ -1,4 +1,5 @@
+ import { sys } from 'cc';
++import { migrateFuMerge } from '../storage/FuMergeMigration';
+ import { EventSystem } from './EventSystem';
+ import { NetworkService, EVENT_NETWORK_ONLINE } from './NetworkService';
+ import type {
+@@ -555,6 +556,8 @@ export class SyncManager {
+ 
+     /** 舊伺服器不認得、先留在本機待補送的頂層存檔欄位（例如 stable）；伺服器支援後會在下一次 delta 補送 */
+     private deferredRoots = new Set<string>();
++    /** 本次執行已確認雲端沒有傅肜舊資料，不必再拉 */
++    private fuCloudClean = false;
+ 
+     /** 測試與除錯用：目前待補送的頂層欄位 */
+     public getDeferredRoots(): string[] { return Array.from(this.deferredRoots); }
+@@ -618,6 +621,26 @@ export class SyncManager {
+             let patches = withDeferredRoots(
+                 DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], activeDeferred, fullCurrent,
+             );
++            // 傅肜併傅彤：雲端還是併前的檔時，只送本機差異會把兩人混在一起（下次讀檔重複相加）→ 雲端那份一起併
++            if (!this.fuCloudClean && /fu-tong|FU_TONG/.test(JSON.stringify(currentSave))) {
++                const pulled = await this.pullLatest();
++                if (!pulled) {
++                    this._enqueueDeltaPatch(baseSave, currentSave);
++                    return { status: 'failed' };
++                }
++                const healed = migrateFuMerge(pulled.snapshot as Record<string, unknown>);
++                if (healed === pulled.snapshot) this.fuCloudClean = true;
++                // 錨點不同（別的裝置寫過）：照常送出吃 409，由衝突處理併
++                else if (pulled.anchorHash === this.anchorHash) {
++                    const { DeltaPatchBuilder: builder } = await import('../services/DeltaPatchBuilder');
++                    try {
++                        patches = builder.build(pulled.snapshot, builder.applyStrict(healed, patches)) as SyncJsonPatch[];
++                    } catch (e) {
++                        this.deltaPatchQueue = [];
++                        return this.announceConflictOutcome({ status: 'server-wins', snapshot: pulled.snapshot, reason: `reapply failed: ${String((e as Error)?.message ?? e)}` });
++                    }
++                }
++            }
+             const sentCount = this.actionRecords.length;
+             let response = await this.postDelta(patches);
+ 
+@@ -751,7 +774,8 @@ export class SyncManager {
+         const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
+         let merged: object;
+         try {
+-            merged = DeltaPatchBuilder.applyStrict(pulled.snapshot, patches);
++            // 雲端若是併傅肜前的檔，先併再套本機差異
++            merged = DeltaPatchBuilder.applyStrict(migrateFuMerge(pulled.snapshot as Record<string, unknown>), patches);
+         } catch (e) {
+             return serverWins(`reapply failed: ${String((e as Error)?.message ?? e)}`);
+         }
+diff --git a/tests/FuMergeCloudSync.test.ts b/tests/FuMergeCloudSync.test.ts
+new file mode 100644
+index 0000000000..8f9f84166b
+--- /dev/null
++++ b/tests/FuMergeCloudSync.test.ts
+@@ -0,0 +1,138 @@
++/** 傅肜併傅彤 × 雲端同步：真的 SyncManager／CloudSaveSync／同步伺服器（記憶體、127.0.0.1） */
++import { sys } from 'cc';
++import { TestSuite, assert } from './TestRunner';
++import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED, SaveSyncOutcome } from '../assets/scripts/core/systems/SyncManager';
++import { NetworkService } from '../assets/scripts/core/systems/NetworkService';
++import { EventSystem } from '../assets/scripts/core/systems/EventSystem';
++import { CloudSaveSync } from '../assets/scripts/core/managers/CloudSaveSync';
++import { migrateFuMerge } from '../assets/scripts/core/storage/FuMergeMigration';
++import { unknownServerRoots } from '../assets/scripts/core/systems/SyncServerRoots';
++import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
++
++const realFetch: typeof fetch = (globalThis as any).fetch;
++type Save = Record<string, any>;
++const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
++
++export const SAMPLE: Save = {
++    discoveryLevel: 1,
++    roster: [{ id: 'fu-shou', str: 72 }, { id: 'fu-tong', str: 74 }, { id: 'guan-yu', str: 97 }],
++    economy: { treasury: { gold: 5, grain: 0 }, personalGold: { 'fu-shou': 300, 'fu-tong': 500 } },
++    soulFragments: { 'fu-shou': { fromTemplateId: 'GEN_SHU_FU_SHOU', bloodlineId: 'BL_SHU_FU_SHOU', tp: 7 }, 'fu-tong': { fromTemplateId: 'GEN_SHU_FU_TONG', bloodlineId: 'BL_SHU_FU_TONG', tp: 5 } },
++    friendships: { 'fu-shou': 40, 'fu-tong': 55 },
++};
++
++/** 玩家之後的進度：傅彤多賺 10 私銀、碎片 +1 */
++function play(save: Save): Save {
++    const next = copy(save);
++    next.economy.personalGold['fu-tong'] += 10;
++    next.soulFragments['fu-tong'].tp += 1;
++    return next;
++}
++
++export type Scenario = 'cloudOld' | 'cloudOld409' | 'cloudOldOffline' | 'cloudMerged409' | 'bothMerged409' | 'serverWins' | 'bakRestore';
++export const SCENARIOS: Scenario[] = ['cloudOld', 'cloudOld409', 'cloudOldOffline', 'cloudMerged409', 'bothMerged409', 'serverWins', 'bakRestore'];
++
++export async function runScenario(name: Scenario, old: Save): Promise<string[]> {
++    const store: PlayerStore = createDefaultPlayerStore();
++    const player = store.PLAYER_TEST_01;
++    let server: { close(cb: () => void): void } | null = null;
++    const app = createSyncApp(store, { log: () => undefined });
++    const port = await new Promise<number>((r) => { const l = app.listen(0, '127.0.0.1', () => r((l.address() as any).port)); server = l; });
++    const oldFetch = (globalThis as any).fetch;
++    (globalThis as any).fetch = realFetch;
++    (sys as any).getNetworkType = () => sys.NetworkType.LAN;
++    sys.localStorage.clear();
++    const events = new EventSystem(); const net = new NetworkService(); const sync = new SyncManager();
++    net.setup(events); sync.setServerUrl(`http://127.0.0.1:${port}`); sync.setup(events, net);
++    await sync.whenHydrated();
++    let local: Save = {};
++    const cloud = new CloudSaveSync(sync, { applySnapshot: async (s: any) => { await new Promise((r) => setTimeout(r, 20)); local = copy(s); } }, () => undefined);
++    const pending: Promise<void>[] = [];
++    events.on(EVENT_SAVE_CONFLICT_RESOLVED, (o: SaveSyncOutcome) => { pending.push(cloud.onConflictResolved(o)); });
++    const save = async (s: Save): Promise<void> => { local = s; await cloud.onSaved(copy(s) as any); await Promise.all(pending.splice(0)); };
++    const load = (raw: Save): void => { local = migrateFuMerge(copy(raw)) as Save; cloud.onLoaded(copy(local) as any); };
++    /** 別的裝置改了伺服器：錨點跟著換 */
++    const otherDevice = (next: Save): void => { player.Save_Snapshot = copy(next); player.Last_Sync_Hash = 'OTHER'; };
++    const problems: string[] = [];
++    try {
++        // 舊版程式上傳過的雲端檔（伺服器不收的欄位本來就不在）
++        const uploaded = copy(old);
++        for (const root of unknownServerRoots(uploaded)) delete uploaded[root];
++        player.Save_Snapshot = uploaded;
++        const merged = migrateFuMerge(copy(old)) as Save;
++        let gold = merged.economy.personalGold['fu-tong'];
++        let tp = merged.soulFragments['fu-tong'].tp;
++        const progress = (): Promise<void> => { gold += 10; tp += 1; return save(play(local)); };
++
++        if (name === 'cloudOld') { load(old); await progress(); }
++        if (name === 'cloudOld409') { load(old); otherDevice({ ...(player.Save_Snapshot as Save), discoveryLevel: 9 }); await progress(); }
++        if (name === 'cloudOldOffline') {
++            load(old);
++            (net as any)._isOnline = false; await progress(); // 合併後離線，重開遊戲
++            (net as any)._isOnline = true; load(local); await progress();
++        }
++        if (name === 'cloudMerged409') { otherDevice({ ...(migrateFuMerge(copy(player.Save_Snapshot as Save)) as Save), discoveryLevel: 9 }); load(old); await progress(); }
++        if (name === 'bothMerged409') {
++            load(old); await progress();
++            otherDevice({ ...(player.Save_Snapshot as Save), discoveryLevel: 9 });
++            await progress();
++        }
++        if (name === 'serverWins') {
++            load(old);
++            const s = copy(player.Save_Snapshot as Save); s.roster = s.roster.slice(0, 1).concat(s.roster.filter((g: Save) => String(g.id).startsWith('fu-')).slice(0, 2));
++            s.roster = (old.roster as Save[]).filter((g) => String(g.id).startsWith('fu-'));
++            otherDevice(s);
++            const next = copy(local); next.roster[next.roster.length - 1].str += 1;
++            await save(next);                    // 重套失敗→伺服器版
++            gold = merged.economy.personalGold['fu-tong']; tp = merged.soulFragments['fu-tong'].tp;
++            await progress();
++        }
++        if (name === 'bakRestore') {
++            load(old); await progress();
++            load(old);                            // 主檔壞了，退回併前的 .bak
++            gold = merged.economy.personalGold['fu-tong']; tp = merged.soulFragments['fu-tong'].tp;
++            await progress();
++        }
++
++        const check = (label: string, s: Save): void => {
++            const text = JSON.stringify({ ...s, commandOutbox: undefined });
++            if (/fu-shou|FU_SHOU/.test(text)) problems.push(`${label} 帶回 fu-shou：${Object.keys(s).filter((k) => k !== 'commandOutbox' && /fu-shou|FU_SHOU/.test(JSON.stringify(s[k]))).join(',')}`);
++            const g = s.economy?.personalGold?.['fu-tong']; const t = s.soulFragments?.['fu-tong']?.tp;
++            if (g !== gold) problems.push(`${label} 私銀 ${g} 應 ${gold}`);
++            if (t !== tp) problems.push(`${label} 碎片 ${t} 應 ${tp}`);
++            const ids = (s.roster ?? []).filter((x: Save) => x.id === 'fu-tong').length;
++            if (ids !== 1) problems.push(`${label} 傅彤 ${ids} 人`);
++            for (const root of ['inventoryRecords', 'lordSum', 'lordDeeds']) {
++                if (JSON.stringify(s[root]) !== JSON.stringify(merged[root])) problems.push(`${label} ${root} 與併後不同`);
++            }
++        };
++        check('雲端', player.Save_Snapshot as Save);
++        check('本機', local);
++        if (/409/.test(name) && (player.Save_Snapshot as Save).discoveryLevel !== 9) problems.push('另一裝置的進度被蓋掉');
++        const before = JSON.stringify(player.Save_Snapshot);
++        const beforeLocal = JSON.stringify(local);
++        await save(copy(local));
++        load(local); await save(copy(local));
++        if (JSON.stringify(player.Save_Snapshot) !== before) problems.push('再同步雲端又變');
++        if (JSON.stringify(local) !== beforeLocal) problems.push('再同步本機又變');
++    } finally {
++        (globalThis as any).fetch = oldFetch;
++        await new Promise<void>((r) => server!.close(() => r()));
++        await sync.flushLocalState();
++    }
++    return problems;
++}
++
++export function createFuMergeCloudSyncSuite(): TestSuite {
++    const suite = new TestSuite('FuMergeCloudSync (傅肜併傅彤 × 雲端同步)');
++    suite.test('顯示名傅肜併後不加尾碼', () => {
++        const out = migrateFuMerge({ journalEntries: [{ name: '傅肜' }, { name: '傅彤' }] }) as Save;
++        assert.equals('[{"name":"傅彤"},{"name":"傅彤"}]', JSON.stringify(out.journalEntries));
++    });
++    for (const name of SCENARIOS) {
++        suite.test(name, async () => {
++            assert.equals('', (await runScenario(name, SAMPLE)).join('；'));
++        });
++    }
++    return suite;
++}
