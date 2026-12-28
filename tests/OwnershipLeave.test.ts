@@ -74,5 +74,14 @@ export function createOwnershipLeaveSuite(): TestSuite {
         assertVacated(s);
     });
 
+    suite.test('退役：卸任，且不能再任縣令、不在官職人選', async () => {
+        const s = build(66);
+        s.setAutoSave(false);
+        await s.retireGeneral('cao');
+        assertVacated(s);
+        assert.isFalse(s.setMagistrate('cao'));
+        assert.isFalse(s.officerPostGenerals().has('cao'));
+    });
+
     return suite;
 }

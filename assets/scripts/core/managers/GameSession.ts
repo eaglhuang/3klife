@@ -9256,7 +9256,7 @@ export class GameSession implements AcademyRecordPort {
             return true;
         }
         const general = this._roster.getAll().find((g) => g.id === uid);
-        if (!general || general.status === 'dead' || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })
+        if (!general || general.status === 'dead' || (general as { isMentorCard?: boolean }).isMentorCard || !isDescendant(general as GeneralConfig & { fatherId?: string; motherId?: string })
             || isUnderOfficeAge(general.age)) return false;
         this._magistrateUid = uid;
         return true;
@@ -12194,6 +12194,7 @@ export class GameSession implements AcademyRecordPort {
         const world = this._worldSave.worldOfficers ?? {};
         const out = new Map<string, OfficerPostGeneral>();
         for (const g of this._roster.getAll()) {
+            if ((g as { isMentorCard?: boolean }).isMentorCard) continue;
             const stats = { str: g.str ?? g.stats?.str ?? 0, int: g.int ?? g.stats?.int ?? 0, lea: g.lea ?? g.stats?.lea ?? 0, pol: g.pol ?? g.stats?.pol ?? 0, cha: g.cha ?? g.stats?.cha ?? 0 };
             const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, stats };
             out.set(g.id, officerPostGeneralOf(input, Object.prototype.hasOwnProperty.call(world, g.id) ? world[g.id] : null));
@@ -12649,9 +12650,9 @@ export class GameSession implements AcademyRecordPort {
         }
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
-        // 退隱當下卸任太守，存檔前就清掉
-        const vacated = this._governance.filter((a) => a.generalUid === generalId).map((a) => a.task);
-        for (const task of vacated) this.unassignGovernor(task as DomesticTaskId);
+        // 退隱當下卸任太守、縣令、官職與出征支援，存檔前就清掉
+        const vacated = this._governance.filter((a) => a.generalUid === generalId);
+        this._vacateGonePosts();
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
         const reason = result.card.mentorRoute?.reason;
