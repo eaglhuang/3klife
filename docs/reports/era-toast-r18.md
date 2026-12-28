@@ -8,3 +8,5 @@
 - 沒重排時本來就沒清盟約與交情，沒有改。
 
 測試：相關 7 套件綠、型別 0；全套沒跑、沒實看。
+
+已套 unification-r18 時，改用 `era-toast-after-unification-r18.patch`（順序：no-wipe → unification → 本檔）；三份連套 7 套件綠、型別 0。
