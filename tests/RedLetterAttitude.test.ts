@@ -80,6 +80,10 @@ function composeWith(
     });
 }
 
+function coldAtt0() {
+    return computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null }));
+}
+
 export function createRedLetterAttitudeSuite(): TestSuite {
     const suite = new TestSuite('RedLetterAttitude');
 
@@ -341,6 +345,73 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             assert.isFalse(withMajor.lines.some((l) => l.segId === SENT_ID), `seed ${seed}: 有大事時不應選此句`);
         }
         assert.isTrue(pickedWithout > 0, `無大事時應可選到此句（200 種子中選到 ${pickedWithout} 次）`);
+    });
+
+    suite.test('總PM-A：「當季有大事」以 90 天為界；90～360 天的大事不擋「沒什麼特別的事」', () => {
+        const SENT_ID = 'seg.hyy.cold.open.02';
+        const coldAtt = computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null }));
+        const old = { kind: 'battle-win' as const, day: 50, key: majorEventKey({ kind: 'battle-win', day: 50 }), ageDays: 200 };
+        const recent = { ...old, ageDays: 30 };
+        let pickedWithOld = 0;
+        for (let seed = 1; seed <= 200; seed++) {
+            const r = composeWith('huang_yueying', 9, ['work'], { attitude: coldAtt, major: old }, seed);
+            if (r.lines.some((l) => l.segId === SENT_ID)) pickedWithOld++;
+            const rr = composeWith('huang_yueying', 9, ['work'], { attitude: coldAtt, major: recent }, seed);
+            assert.isFalse(rr.lines.some((l) => l.segId === SENT_ID), `seed ${seed}: 90 天內有大事時不應選此句`);
+        }
+        assert.isTrue(pickedWithOld > 0, `90～360 天的大事不應擋此句（200 種子中選到 ${pickedWithOld} 次）`);
+    });
+
+    suite.test('總PM-B：愛慕句全部關著（ROMANCE_LINES_ENABLED=false），任何態度、種子都不被選', () => {
+        const friendly = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
+        const prev = [{ seq: 8, choice: 0, mode: 'composed' }] as unknown as RedLetterEntry[];
+        for (let seed = 1; seed <= 200; seed++) {
+            for (const att of [friendly, coldAtt0()]) {
+                const r = composeWith('sun_shangxiang', 9, ['gift', 'work'], { attitude: att, history: prev, major: null }, seed);
+                assert.isFalse(/眼光真不錯|多看兩遍|更帥給你看/.test(r.text), `seed ${seed}: 愛慕句不應出現`);
+            }
+        }
+    });
+
+    suite.test('總PM-C4：心情對不上不選（心情好不寫懶懶的；心情低落不寫歡樂）', () => {
+        const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
+        for (let seed = 1; seed <= 200; seed++) {
+            const hi = composeWith('huang_yueying', 9, ['work'], { attitude: att, situation: { ...situationOf('huang_yueying', 9, ['work']), mood: 'high' } }, seed);
+            assert.isFalse(/懶懶|不太愛說話|不愛說話/.test(hi.text), `seed ${seed}: 心情好不應寫懶懶的`);
+            const lo = composeWith('huang_yueying', 9, ['work'], { attitude: att, situation: { ...situationOf('huang_yueying', 9, ['work']), mood: 'low' } }, seed);
+            assert.isFalse(/大好|歡樂|哈哈|開心|高興/.test(lo.text), `seed ${seed}: 心情低落不應寫歡樂`);
+        }
+    });
+
+    suite.test('總PM-C1/C2：順序 open → reply；reply 只一句且點出上次實選的話題；沒有上次回信就不出現', () => {
+        const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
+        const prev = [{ seq: 8, choice: 0, mode: 'composed' }] as unknown as RedLetterEntry[];
+        let withReply = 0;
+        for (let seed = 1; seed <= 200; seed++) {
+            const r = composeWith('huang_yueying', 9, ['work'], { attitude: att, history: prev }, seed);
+            const idx = r.lines.findIndex((l) => l.slot === 'reply');
+            if (idx >= 0) {
+                withReply++;
+                assert.equals('open', r.lines[0].slot, `seed ${seed}: 第一段必須是 open`);
+                assert.equals(1, idx, `seed ${seed}: reply 必須緊接 open`);
+                const sentences = r.lines[idx].text.split(/[。！？]/).filter((x) => x.trim() !== '');
+                assert.equals(1, sentences.length, `seed ${seed}: reply 只一句`);
+                assert.isTrue(/^(你之前回我「|說到你挑的那一條，)/.test(r.lines[idx].text), `seed ${seed}: reply 點出上次話題`);
+            }
+            const none = composeWith('huang_yueying', 9, ['work'], { attitude: att, history: [] }, seed);
+            assert.isFalse(none.lines.some((l) => l.slot === 'reply'), `seed ${seed}: 沒有上次回信不出現 reply`);
+        }
+        assert.isTrue(withReply > 0, '應有種子產生 reply');
+    });
+
+    suite.test('總PM-5：輸出沒有殘留佔位大括號（表情代號除外）', () => {
+        const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
+        const prev = [{ seq: 8, choice: 0, mode: 'composed' }] as unknown as RedLetterEntry[];
+        for (let seed = 1; seed <= 120; seed++) {
+            const r = composeWith('sun_shangxiang', 9, ['battle', 'work', 'gift'], { attitude: att, history: prev }, seed);
+            const left = r.text.replace(/\{(smile|wink|sweat|think|sparkle|tea)\}/g, '').match(/\{[^}]*\}/g);
+            assert.isTrue(left === null, `seed ${seed}: 殘留 ${left}`);
+        }
     });
 
     suite.test('舊行為（不傳 attitude）結果不帶態度欄位', () => {

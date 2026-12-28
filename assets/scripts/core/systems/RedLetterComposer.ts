@@ -209,6 +209,71 @@ const SLOT_ORDER: readonly RedLetterSlot[] = ['open', 'status', 'memory', 'reply
 const EMOJI_FROM_SEQ = 3;
 const EMOJI_MAX_PER_LETTER = 2;
 const EMO_TOKEN_RE = /\{(smile|wink|sweat|think|sparkle|tea)\}/g;
+/** 「當季有大事」：發生後 90 天內才算當季（「沒什麼特別的事」等句不選）；90～360 天只用「前陣子」「今年」說法 */
+export const MAJOR_THIS_SEASON_DAYS = 90;
+/** 愛慕句開關（總PM裁定）：沒有可靠的性別與年齡前一律關閉，愛慕句都不被選 */
+export const ROMANCE_LINES_ENABLED = false;
+const ROMANCE_LINE_RE = /眼光真不錯|多看兩遍|更帥給你看/;
+/** 心情對不上：心情好不寫懶懶的、不愛說話；心情低落不寫歡樂 */
+const MOOD_HIGH_BAD_RE = /懶懶|不太愛說話|不愛說話/;
+const MOOD_LOW_BAD_RE = /大好|歡樂|哈哈|開心|高興/;
+
+function isRomanceLine(text: string): boolean {
+    return ROMANCE_LINE_RE.test(text);
+}
+
+function moodConflict(text: string, mood: RedLetterMood): boolean {
+    if (mood === 'high') return MOOD_HIGH_BAD_RE.test(text);
+    if (mood === 'low') return MOOD_LOW_BAD_RE.test(text);
+    return false;
+}
+
+/** 取第一句（含句末標點）；沒有標點就整段 */
+function firstSentence(text: string): string {
+    const m = /^[^。！？]*[。！？]/.exec(text.trim());
+    return m ? m[0] : text.trim();
+}
+
+/** 上一封實選的回法原文（網頁／主線皆可）；沒有則 null */
+function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
+    if (!prev || prev.choice === undefined) return null;
+    const id = CHOICE_IDS[prev.choice];
+    if (!id) return null;
+    const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed' };
+    const fromMain = prevExt.mode !== undefined ? prevExt.mode === 'main' : prev.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX;
+    if (fromMain) {
+        const ch = findCharacter(content, personId);
+        const letter = ch?.letters.find((l) => l.letterNo === prev.seq);
+        const c = letter?.choices.find((x) => x.id === id);
+        if (c) return c.choiceZh;
+    }
+    const g = content.segments.genericChoices[personId]?.find((x) => x.id === id);
+    return g ? g.choiceZh : null;
+}
+
+/**
+ * 回應句（reply 槽）：只用一句，點出玩家上次選的話題（引用實選的回法原文），再接她的反應。
+ * 沒有真實的上次回信（prevLine 為空）就不出現。
+ */
+function replyOneLine(prevLine: string, topic: string | null): string {
+    if (!prevLine) return '';
+    const reaction = firstSentence(prevLine);
+    if (!topic) return reaction;
+    const t = topic.replace(/[。！？]+$/, '');
+    // 引用的回法若含「你說的」等字樣，會被當成未綁定的說法；改用不含這些字的引子（仍指向上次實選）
+    const lead = /上封|上回|上次|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/.test(t)
+        ? '說到你挑的那一條，'
+        : `你之前回我「${t}」，`;
+    return `${lead}${reaction}`;
+}
+
+/** reply 槽放在 open 之後（信首第一句之後），沒有 open 則放最前 */
+function placeReplyAfterOpen<T extends string>(steps: readonly T[]): T[] {
+    const rest = steps.filter((x) => x !== ('reply' as T));
+    const at = rest.indexOf('open' as T);
+    rest.splice(at + 1, 0, 'reply' as T);
+    return rest;
+}
 /** 季節詞（與 tools_node/red-letter-web/season-check.js 同表）：日常拼信不得出現非本季的季節詞，含「再拼一封」 */
 const SEASON_PHRASE_TABLE: Record<RedLetterSeason, readonly string[]> = {
     spring: ['春寒', '春天', '春日', '春風', '春雨', '春暖', '開春', '春意', '春光', '初春', '暮春', '踏青', '桃花', '新芽'],
@@ -544,10 +609,29 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
         segIds.push(`att.main.${situation.personId}.${level}.close`);
     }
     // 第六輪：接上一封的回法一定放在信首（主線原文沒有回應位時補一行）
-    const headLine: RedLetterComposedLine[] = rawReact && !hadPrevPh
-        ? [{ slot: "reply", segId: `reply.main.${situation.personId}.${situation.seq}`, text: rawReact, reason: "接上一封的回法（主線原文沒有回應位）" }]
-        : [];
-    const cappedMain = capEmojiLines([...headLine, ...mainLines].map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
+    // 回法放在開頭（open）之後：有態度開頭就接在它後面；否則把原文第一句當開頭，回法接在第一句後
+    const mainReplyText = rawReact && !hadPrevPh ? replyOneLine(rawReact, choiceTextFor(content, situation.personId, prev)) : '';
+    const mainReply: RedLetterComposedLine | null = mainReplyText
+        ? { slot: "reply", segId: `reply.main.${situation.personId}.${situation.seq}`, text: mainReplyText, reason: "接上一封的回法（放在開頭之後，只留一句）" }
+        : null;
+    let orderedMain: RedLetterComposedLine[] = [...mainLines];
+    if (mainReply) {
+        const aoIdx = orderedMain.findIndex((l) => l.slot === 'attitude-open');
+        const bIdx = orderedMain.findIndex((l) => l.slot === 'body');
+        if (aoIdx >= 0) {
+            orderedMain.splice(aoIdx + 1, 0, mainReply);
+        } else if (bIdx >= 0) {
+            const bodyLine = orderedMain[bIdx];
+            const first = firstSentence(bodyLine.text);
+            const rest = bodyLine.text.trim().slice(first.length).trim();
+            const pieces: RedLetterComposedLine[] = [{ ...bodyLine, text: first }, mainReply];
+            if (rest) pieces.push({ ...bodyLine, text: rest, reason: bodyLine.reason });
+            orderedMain.splice(bIdx, 1, ...pieces);
+        } else {
+            orderedMain = [mainReply, ...orderedMain];
+        }
+    }
+    const cappedMain = capEmojiLines(orderedMain.map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
     const text = cappedMain.map((l) => l.text).join('\n');
     return {
         personId: situation.personId,
@@ -625,6 +709,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     }
     // 重大事件（態度第二版；沒有 pendingMajor 就不提）與習慣（僅非冷淡）
     const major = plan ? (input.major ?? null) : null;
+    // 「當季有大事」只看 90 天內（noWhenMajor 段據此判斷）
+    const seasonalMajor = major && (major.ageDays ?? 0) <= MAJOR_THIS_SEASON_DAYS ? major : null;
     const habit = plan && attLevel !== 'cold' ? (input.habit ?? null) : null;
 
     let steps: ComposeStep[];
@@ -638,7 +724,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         steps = [...SLOT_ORDER];
     }
     // 回法放信首（輸出順序），語氣鏈也照輸出順序算：先挑回法，之後各段才接得上（audit toneConflict）
-    if (mustReply && steps.indexOf('reply') > 0) steps = ['reply', ...steps.filter((s) => s !== 'reply')];
+    if (mustReply && steps.indexOf('reply') >= 0) steps = placeReplyAfterOpen(steps);
 
     const picks: Pick[] = [];
     let memoryDropped = false;
@@ -708,7 +794,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         const baseOk = (s: RedLetterSegmentEntry): boolean => {
             if (!attOk(s)) return false;
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
-            if (s.noWhenMajor && major) return false;
+            if (s.noWhenMajor && seasonalMajor) return false;
+            if (isRomanceLine(s.text) && !ROMANCE_LINES_ENABLED) return false;
+            if (moodConflict(s.text, situation.mood)) return false;
             if (recentIds.has(s.id)) return false;
             if (topicBlocked(s.text) && !(slot === 'status' && pendingUnmentioned)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
@@ -722,7 +810,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 回法在信首：信首之後的開頭段要接得上回法的語氣，否則這句回法不放（避免整封拼不出開頭）
         // 與開頭段的 baseOk 同條件（態度、季節、信任、近用、話題、語氣），只差語氣鏈接的是回法語氣
         const openAfter = (tone: RedLetterTone): boolean => people.open.some((o) => isLive(o) && attOk(o) && seasonOk(o) && trustOk(o)
-            && !(o.noWhenMajor && major) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
+            && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
             && canFollowTone(content, tone, o));
@@ -780,10 +868,13 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     // 接上一封的回法：一定放在信首；池子用完就只放回法句本身
     if (mustReply && !picks.some((p) => p.slot === 'reply')) {
-        picks.unshift({ slot: 'reply', seg: { id: `reply.bare.${situation.personId}.${situation.seq}`, tone: 'calm', text: '{prevReplyLine}' }, reason: '接上一封的回法（回應句池用完，只放回法）' });
+        const oAt0 = picks.findIndex((p) => p.slot === 'open');
+        picks.splice(oAt0 + 1, 0, { slot: 'reply', seg: { id: `reply.bare.${situation.personId}.${situation.seq}`, tone: 'calm', text: '{prevReplyLine}' }, reason: '接上一封的回法（回應句池用完，只放回法）' });
     }
+    const oAt = picks.findIndex((p) => p.slot === 'open');
     const replyAt = picks.findIndex((p) => p.slot === 'reply');
-    if (mustReply && replyAt > 0) picks.unshift(...picks.splice(replyAt, 1));
+    if (mustReply && replyAt > oAt + 1) picks.splice(oAt + 1, 0, ...picks.splice(replyAt, 1));
+    const topicText = choiceTextFor(content, situation.personId, prev);
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
     const lines: RedLetterComposedLine[] = picks.map((p) => {
         let text = p.seg.text;
@@ -793,9 +884,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             for (const ph of ['{lastWork}', '{lastGift}', '{lastBattle}', '{lastFestival}']) text = text.split(ph).join(fill);
             if (text.includes('{memoryLabel}')) text = text.split('{memoryLabel}').join(content.segments.events[memoryEvent].label);
         }
-        // 上一封的反應：有佔位就填；沒有佔位（網頁日常段落）就接在本段最前面，只出現這一次
-        if (p.slot === 'reply' && prevLine && !p.seg.text.includes('{prevReplyLine}')) {
-            text = `${prevLine} ${text}`;
+        // 回應句：只留一句，點出上次選的話題（總PM：reply 每封一句）
+        if (p.slot === 'reply') {
+            return { slot: p.slot, segId: p.seg.id, text: replyOneLine(prevLine ?? '', topicText), reason: p.reason };
         }
         // 回應句用完（prevLine 為空字串）：含佔位的句子整句省略，整段變空就不放
         text = prevLine === '' ? dropSentencesWith(text, '{prevReplyLine}') : fillPrev(text, prevLine ?? noPrev);

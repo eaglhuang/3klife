@@ -106,6 +106,8 @@ export interface RedLetterPendingMajor {
     day: number;
     /** 已提過記錄用的鍵：kind@day */
     key: string;
+    /** 距今天數（today - day）；「當季有大事」以 90 天為界，90～360 天只用「前陣子」「今年」說法 */
+    ageDays?: number;
 }
 
 // ───────── 態度等級 ─────────
@@ -231,7 +233,7 @@ export function pendingMajorEvent(
         if (done.has(majorEventKey(ev))) continue;
         if (best === null || ev.day > best.day) best = ev;
     }
-    return best ? { kind: best.kind, day: best.day, key: majorEventKey(best) } : null;
+    return best ? { kind: best.kind, day: best.day, key: majorEventKey(best), ageDays: today - best.day } : null;
 }
 
 /** 近四季內是否有互動（「近四季有互動就至少提到一段」的判定用） */
