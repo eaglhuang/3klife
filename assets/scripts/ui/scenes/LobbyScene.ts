@@ -97,6 +97,7 @@ import { missionContextOf } from '../mission/MissionContext';
 import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
 import { hallMapEventsOf, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import type { HallMapSourceEvent } from '../../core/systems/HallMapEventMapper';
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
@@ -7253,7 +7254,7 @@ export class LobbyScene extends Component {
             // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）
             this._lobbyHall?.refreshCityEvents(hallMapEventsOf(services().session.peekWorldEvents(), config));
             // 有他國來犯才有 RivalSeasonEvents；沒來犯的季度靠天下大勢季報補畫
-            const feed = createSeasonMarkerFeed({
+            const feed = createSeasonMarkerFeed<HallMapSourceEvent>({
                 season: () => services().session.gameTime.totalSeasonsElapsed,
                 drain: () => services().session.drainWorldEvents(),
                 refresh: (events) => {
@@ -7263,7 +7264,7 @@ export class LobbyScene extends Component {
             });
             this._sessionEventUnsubscribers.push(
                 services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
-                    feed((payload as RivalSeasonEventsPayload | undefined)?.events as Parameters<typeof feed>[0]);
+                    feed((payload as RivalSeasonEventsPayload | undefined)?.events);
                 }),
                 services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, () => { feed(); }),
             );
