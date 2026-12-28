@@ -3,6 +3,7 @@
   "lines": {
     "story.opening.huang-yue-ying.rescued.1": "{主角稱呼}，你早來三息，我這組機關絆馬索就能省下兩根麻繩了——不過，算你救場及時。",
     "story.opening.huang-yue-ying.rescued.2": "那幾個賊兵剛才被我絆得人仰馬翻，帳我都記著呢，今天這份人情算我欠你的。",
+    "story.opening.huang-yue-ying.escaped.1": "我趁亂拆了門栓溜出來的。別垂頭喪氣，下回我們準贏。走，先陪我去做塊豆腐。",
     "story.opening.huang-yue-ying.invite.1": "城裡打鐵鋪借了我半張工作台，我正打算做個省力的小機關，好幫街坊省點搬運工夫。",
     "story.opening.huang-yue-ying.invite.2.m": "{主角稱呼}，我看你手腳比帳房先生俐落多了，陪我去生活圈打鐵鋪搭把手吧？",
     "story.opening.huang-yue-ying.invite.2.f": "{主角稱呼}，陪我去打鐵鋪敲敲打打嘛！反正你也不愛待在屋裡發呆，我順便教你怎麼算鐵料才不會被坑。",
@@ -15,6 +16,7 @@
     "story.opening.huang-yue-ying.letter.body.f": "{主角稱呼}，我剛合上帳本就忍不住寫信給你！今日你在村口{rescueAction}，帥得我差點忘了拉機關；後來陪我{lifeActivity}，還一起吐槽鐵料太貴，太懂我了！看見{cityUpgradeLook}我真開心，有你這個好姊妹互相撐腰，什麼都不怕，改天再一起做新玩意！",
     "story.opening.cai-yan.rescued.1": "我方才先領著村裡的孩童躲進後院地窖，再抱琴坐在巷口把賊兵引開，幸好{主角稱呼}及時趕到。",
     "story.opening.cai-yan.rescued.2": "孩子們都平平安安的，琴也沒磕著，這份解圍之恩，文姬一直記在心裡。",
+    "story.opening.cai-yan.escaped.1": "我沒事，已經平安回來了。勝負下回再說，先陪我去做塊豆腐，好嗎？",
     "story.opening.cai-yan.invite.1": "剛才急著引開賊兵，琴弦略微走音了，城裡學堂旁的茶樓很安靜，正好能調音歇息。",
     "story.opening.cai-yan.invite.2.m": "{主角稱呼}，若你此刻不忙，可願陪我去生活圈坐一會兒，聽我彈一曲定定神？",
     "story.opening.cai-yan.invite.2.f": "{主角稱呼}，剛才嚇得我手心都涼了，你陪我去茶樓坐一下好不好？我彈新曲給你聽，順便說悄悄話。",
@@ -27,6 +29,7 @@
     "story.opening.cai-yan.letter.body.f": "{主角稱呼}，我把琴收進匣子就立刻寫信給你啦！今日虧你在村口{rescueAction}，替我撐住了場面；後來又乖乖陪我{lifeActivity}，聽我小聲抱怨剛才有多緊張。方才望見{cityUpgradeLook}，心裡暖呼呼的。有你這個貼心姊妹在身邊真好，下次我們再一起去茶樓吃點心聽琴吧！",
     "story.opening.sun-shang-xiang.rescued.1": "哈哈，{主角稱呼}你來得太巧了！我箭壺早就射空了，正打算拿弓背跟這幫黃巾硬拚，護著身後鄉親呢！",
     "story.opening.sun-shang-xiang.rescued.2": "有你一衝進來把場面穩住，這群賊寇連咱們衣角都摸不到，夠痛快！",
+    "story.opening.sun-shang-xiang.escaped.1": "哼，那幾個賊還關不住我！下回一定贏。肚子餓了，陪我做豆腐去！",
     "story.opening.sun-shang-xiang.invite.1": "剛才拉弓拉得肚子咕嚕叫，聽說城裡市集新開了糖炒栗子和蜜餞攤，旁邊還有片能練箭的小空地！",
     "story.opening.sun-shang-xiang.invite.2.m": "{主角稱呼}，走啦走啦，跟我去生活圈買零嘴順便比比箭法，你可不准推辭！",
     "story.opening.sun-shang-xiang.invite.2.f": "{主角稱呼}，快跟我去市集掃貨買零嘴！剛才累死啦，咱們姊妹倆今天非把整條街的好吃的都試一遍不可！",

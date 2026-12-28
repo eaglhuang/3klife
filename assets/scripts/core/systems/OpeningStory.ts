@@ -112,14 +112,8 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
 export type InviteOutcome = 'rescued' | 'escaped';
 export type InviteCardState = 'hidden' | 'shown' | 'gone';
 
-/** 「前往」的場所 id（life-city-map.xuchang.json）。mkt_snack 目前 status=preparing，待確認。 */
-export const INVITE_VENUE_ID: Readonly<Record<string, string>> = {
-    'huang-yue-ying': 'mkt_smithy', // 鐵匠舖（smithing）
-    'cai-yan': 'mkt_teahouse', // 茶館
-    'sun-shang-xiang': 'mkt_snack', // 小吃攤（零嘴）
-};
-/** 找不到對照時的佔位，不會靜默用別的場所 */
-export const INVITE_VENUE_TODO = 'TODO_INVITE_VENUE';
+/** 「前往」的場所 id（單一來源）：能玩豆腐的雜貨舖（life-city-map.xuchang.json，skills 含 tofu）。三位女主角都去這裡。 */
+export const INVITE_VENUE_ID = 'mkt_grocery';
 
 export interface InviteInput {
     /** openingStory 旗標（呼叫端傳 openingStoryFlagged()） */
@@ -131,16 +125,19 @@ export interface InviteInput {
     readonly completed: boolean;
     /** 本次遊戲中按了關閉（不存檔；重開後會再出現） */
     readonly dismissed: boolean;
+    /** 現在開著、且能玩豆腐的場所 id（呼叫端由 life-city-map 篩 status=open 且 skills 含 tofu）。空 = 沒有可去的店 */
+    readonly openTofuVenueIds?: readonly string[];
 }
 
 export interface InviteModel {
     readonly heroineId: string;
     readonly outcome: InviteOutcome | null;
-    /** 獲救：既有 invite.1 / invite.2.m；脫身：脫身版鍵（文案未給，佔位）。一律中性版，不用 .f */
+    /** 獲救：既有 invite.1 / invite.2.m；脫身：單一句 escaped.1。一律中性版，不用 .f */
     readonly lineKeys: readonly string[];
     /** 女主角都是未成年：UI 顯示名字文字，不用立繪 */
     readonly avatarMode: 'name';
-    readonly venueId: string;
+    /** 要去的場所；沒有開著的豆腐店時為 null（不顯示前往） */
+    readonly venueId: string | null;
     readonly state: InviteCardState;
     readonly completed: boolean;
 }
@@ -153,35 +150,41 @@ export function inviteOutcomeOf(facts: Pick<OpeningFacts, 'clearedStageIds' | 'l
 
 function inviteLineKeys(heroineId: string, outcome: InviteOutcome): string[] {
     const p = `story.opening.${heroineId}`;
-    return outcome === 'rescued'
-        ? [`${p}.invite.1`, `${p}.invite.2.m`]
-        : [`${p}.inviteEscaped.1`, `${p}.inviteEscaped.2.m`];
+    return outcome === 'rescued' ? [`${p}.invite.1`, `${p}.invite.2.m`] : [`${p}.escaped.1`];
+}
+
+/** 場所：固定的雜貨舖優先，開著的話；否則退到任一家開著的豆腐店；都沒有回 null */
+export function inviteVenueOf(openTofuVenueIds: readonly string[]): string | null {
+    if (openTofuVenueIds.includes(INVITE_VENUE_ID)) return INVITE_VENUE_ID;
+    return openTofuVenueIds[0] ?? null;
 }
 
 /**
  * 邀約小卡的完整狀態。只吃呼叫端已有的輸入，重開與中途回來得到同一結果。
- * 旗標關或還沒到邀約步 → hidden；已完成或已關閉 → gone；其餘 → shown。
+ * 旗標關或還沒到邀約步 → hidden；沒有可去的店 → gone（不擋步驟，也不給前往）；
+ * 已完成或已關閉 → gone；其餘 → shown。
  */
 export function inviteModelOf(input: InviteInput): InviteModel {
     const heroineId = openingHeroineOf(input.playerId);
     const outcome = input.outcome;
+    const venueId = inviteVenueOf(input.openTofuVenueIds ?? []);
     const state: InviteCardState = !input.flagOn || outcome === null
         ? 'hidden'
-        : input.completed || input.dismissed ? 'gone' : 'shown';
+        : input.completed || input.dismissed || venueId === null ? 'gone' : 'shown';
     return {
         heroineId,
         outcome,
         lineKeys: outcome === null ? [] : inviteLineKeys(heroineId, outcome),
         avatarMode: 'name',
-        venueId: INVITE_VENUE_ID[heroineId] ?? INVITE_VENUE_TODO,
+        venueId,
         state,
         completed: input.completed,
     };
 }
 
-/** 正事清單的「前往」：邀約已出現（非 hidden）且還沒完成就能按；關掉卡片不影響 */
-export function canGoFromTaskList(model: Pick<InviteModel, 'state' | 'completed'>): boolean {
-    return model.state !== 'hidden' && !model.completed;
+/** 正事清單的「前往」：邀約已出現（非 hidden）、還沒完成、且有場所就能按；關掉卡片不影響 */
+export function canGoFromTaskList(model: Pick<InviteModel, 'state' | 'completed' | 'venueId'>): boolean {
+    return model.state !== 'hidden' && !model.completed && model.venueId !== null;
 }
 
 /** 按「前往」：回傳完成狀態與要開的場所；不能前往時 venueId 為 null */

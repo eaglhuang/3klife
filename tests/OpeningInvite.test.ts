@@ -7,7 +7,6 @@ import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { TofuInstance, TOFU_GREEN, TOFU_OPENING_LINE_KEY } from '../assets/scripts/core/life/skillplay/games/TofuPlay';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
-import data from '../assets/resources/data/opening-story.json';
 import {
     INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteModelOf, inviteOutcomeOf,
     invitePopupOpen, openingHeroineOf, openingLineZh, type InviteInput, type OpeningFacts,
@@ -20,7 +19,7 @@ const INVITE_PID = 'player-invite-1';
 const WIN_FACTS: Pick<OpeningFacts, 'clearedStageIds' | 'lostOpeningBattle'> = { clearedStageIds: [OPENING_STORY_STAGE_ID], lostOpeningBattle: false };
 const LOSE_FACTS: Pick<OpeningFacts, 'clearedStageIds' | 'lostOpeningBattle'> = { clearedStageIds: [], lostOpeningBattle: true };
 function inviteInput(over: Partial<InviteInput> = {}): InviteInput {
-    return { flagOn: true, playerId: INVITE_PID, outcome: 'rescued', completed: false, dismissed: false, ...over };
+    return { flagOn: true, playerId: INVITE_PID, outcome: 'rescued', completed: false, dismissed: false, openTofuVenueIds: [INVITE_VENUE_ID], ...over };
 }
 
 function part(inst: SkillPlayInstance, id: string): PartState {
@@ -123,7 +122,7 @@ export function createOpeningInviteSuite(): TestSuite {
         const m = inviteModelOf(inviteInput({ outcome: 'rescued' }));
         assert.isTrue(canGoFromTaskList(m), '完成前可前往');
         const r = goInvite(m);
-        assert.equals(INVITE_VENUE_ID[m.heroineId], r.venueId, '場所 id 依女主角');
+        assert.equals(INVITE_VENUE_ID, r.venueId, '場所 id 為單一來源');
         assert.isTrue(r.model.completed, '完成旗標為真');
         assert.equals('gone', r.model.state, '完成後卡片不再出現');
         assert.isFalse(canGoFromTaskList(r.model), '完成後正事清單不能再前往');
@@ -136,9 +135,20 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isTrue(canGoFromTaskList(m), '關閉不影響正事清單前往');
     });
 
-    suite.test('邀約 場所對照：三位女主角依序為鐵匠舖、茶館、小吃攤', () => {
-        const map = data.heroines.map((h) => `${h.id}=${INVITE_VENUE_ID[h.id]}`).join(',');
-        assert.equals('huang-yue-ying=mkt_smithy,cai-yan=mkt_teahouse,sun-shang-xiang=mkt_snack', map, '場所 id 對照');
+    suite.test('邀約 場所：單一來源為雜貨舖（能玩豆腐），不依人物分店', () => {
+        assert.equals('mkt_grocery', INVITE_VENUE_ID, '場所 id 單一來源');
+        const venues = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map((pid) => inviteModelOf(inviteInput({ playerId: pid })).venueId);
+        assert.isTrue(venues.every((v) => v === 'mkt_grocery'), '不依人物分店，全部同一家');
+    });
+
+    suite.test('邀約 場所：雜貨舖沒開就退到另一家開著的豆腐店；都沒有 → gone 且不能前往', () => {
+        const fallback = inviteModelOf(inviteInput({ openTofuVenueIds: ['mkt_other'] }));
+        assert.equals<string | null>('mkt_other', fallback.venueId, '退到任一家開著的豆腐店');
+        assert.isTrue(canGoFromTaskList(fallback), '有替代店可前往');
+        const none = inviteModelOf(inviteInput({ openTofuVenueIds: [] }));
+        assert.equals<string | null>(null, none.venueId, '沒有開著的豆腐店');
+        assert.equals('gone', none.state, '沒有場所不顯示卡片，步驟不擋');
+        assert.isFalse(canGoFromTaskList(none), '沒有場所不能前往');
     });
 
     suite.test('邀約 中途離開再回來：同樣輸入得到同樣狀態（不靠新存檔欄位）', () => {
