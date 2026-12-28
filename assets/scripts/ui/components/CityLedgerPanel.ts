@@ -30,6 +30,9 @@ import {
 } from '../../core/economy/CityLedgerFake';
 import { tr } from '../world/anim/WorldMapI18n';
 
+/** ScrollView.EventType.SCROLLING 的值（測試替身沒有這個列舉，直接用字串，行為相同） */
+const SCROLLING_EVENT = 'scrolling';
+
 const W = 390;
 const H = 844;
 const TOP_H = 150;
@@ -179,7 +182,7 @@ export class CityLedgerPanel {
         this.content = makeNode(listNode, 'Content', 0, VIEW_H / 2, W, 0);
         this.content.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
         this.scroll.content = this.content;
-        this.scroll.node.on(ScrollView.EventType.SCROLLING, () => this.relayout());
+        this.scroll.node.on(SCROLLING_EVENT, () => this.relayout());
 
         // 節點池：可見列數＋緩衝，不隨城數增加（34 城以上靠捲動重用）
         const count = ledgerPoolSize(this.snapshot.rows.length, VIEW_H, LEDGER_CITY_ROW_H);
