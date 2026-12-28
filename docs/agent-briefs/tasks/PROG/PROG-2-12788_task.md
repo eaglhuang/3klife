@@ -7,12 +7,12 @@ phase: M0
 created: 2026-12-28
 created_by_agent: ClaudeCode_claude-haiku-5-5
 owner: ClaudeCode_claude-haiku-5-5
-status: in-progress
+status: in-review
 started_at: 2026-12-28T19:56:32+08:00
 started_by_agent: ClaudeCode_claude-haiku-5-5
 type: implementation
 depends: []
-notes: "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並上鎖 | 阻塞: 無；少女名單 3 位（董白、曹華、唐姬）；規則：玩家子女與學府孩子未滿 18 歲一律花版"
+notes: "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並上鎖 | 阻塞: 無；少女名單 3 位（董白、曹華、唐姬）；規則：玩家子女與學府孩子未滿 18 歲一律花版\n2026-12-28 | 狀態: 代碼完成待實機驗收 | 驗證: 未實機（Cocos 內未播放） | 變更: 表情表、時間線、View、接線（開關關） | 阻塞: 實機截圖待驗收"
 ---
 # [PROG-2-12788] v66 結拜演出（含武將表情資料表）
 
@@ -23,7 +23,7 @@ notes: "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並�
 | 優先級 | P1 |
 | 開單時間 | 2026-12-28 |
 | 負責 Agent | ClaudeCode_claude-haiku-5-5 |
-| 狀態 | in-progress |
+| 狀態 | in-review |
 | 完成度 | 0% |
 | 完成時間 | — |
 | 關聯卡號 | — |
@@ -53,3 +53,4 @@ notes: "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並�
 
 ## 備註
 - 2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並上鎖 | 阻塞: 無；少女名單 3 位（董白、曹華、唐姬）；規則：玩家子女與學府孩子未滿 18 歲一律花版
+- 2026-12-28 | 狀態: 代碼完成待實機驗收 | 驗證: 未實機（Cocos 內未播放） | 變更: 表情表、時間線、View、接線（開關關） | 阻塞: 實機截圖待驗收
