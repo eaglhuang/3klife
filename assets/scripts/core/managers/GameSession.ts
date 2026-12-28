@@ -12608,7 +12608,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
     private _pickReplacementLead(goneId: string): GeneralConfig | null {
-        const gone = ['dead', 'captive', 'retired-mentor', 'underage', 'not-graduated'];
+        const gone = ['dead', 'captive', 'retired-mentor', 'underage', 'not-graduated', 'instructor'];
         const mercenaries = new Set(this._mercenaries.mercenaries.map((m) => m.uid));
         const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
             && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary

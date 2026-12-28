@@ -115,5 +115,18 @@ export function createOwnershipLeaveSuite(): TestSuite {
         } finally { setPreviewUrlSwitches(false); host.location = old; }
     });
 
+    suite.test('主將離場：活教官不接任主將', async () => {
+        const s = build();
+        const host = globalThis as { location?: { search?: string } };
+        const old = host.location;
+        host.location = { search: '?powFour=1' };
+        setPreviewUrlSwitches(true);
+        try {
+            assert.isTrue(await s.makeLivingInstructor('cao'));
+            await s.recordBattle(['zhao'], 'enemy-win', { battleClaimId: 'b2', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'zhao', winnerGeneralId: 'x', killed: true }] });
+            assert.equals(null, s.leadGeneralId);
+        } finally { setPreviewUrlSwitches(false); host.location = old; }
+    });
+
     return suite;
 }
