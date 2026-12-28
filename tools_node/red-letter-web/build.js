@@ -242,7 +242,7 @@ function main(argv) {
     process.stdout.write(`written: ${out}\n`);
 }
 
-module.exports = { ROOT, readContent, buildCoreBundle, evalCoreBundle, buildHtml, assertSelfContained, DEFAULT_OUT };
+module.exports = { ROOT, readContent, buildCoreBundle, evalCoreBundle, buildHtml, assertSelfContained, assertImportable, DEFAULT_OUT };
 
 if (require.main === module) {
     main(process.argv.slice(2));
