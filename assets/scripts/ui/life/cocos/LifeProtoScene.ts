@@ -188,6 +188,8 @@ import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
 import { swornEntryState, swornEntryVisible, swornRiteLines, swornRosterRows } from '../LifeSwornModel';
+import { SWORN_FUNNY_CEREMONY_ENABLED } from '../SwornCeremonyStage';
+import { SwornFunnyCeremonyView } from './SwornFunnyCeremonyView';
 import { uiConfirm, type UiPopupHandle } from '../../kit/UiPopup';
 import { SWORN_ZH } from './LifeSwornZh';
 import { RING_MAX, ringZoomedHeads, type RingActionId, ringFixedRects } from '../LifeRingMenuModel';
@@ -3240,6 +3242,16 @@ export class LifeProtoScene extends Component {
         const session = services().session;
         const lead = session.leadGeneralId;
         if (!lead || !swornEntryVisible(lead, generalId, isAdultId)) return;
+        if (SWORN_FUNNY_CEREMONY_ENABLED) {
+            // 搞笑演出：開關開時先演，演完（或略過）才續接原流程；開關關時整段不執行
+            await new Promise<void>((done) => {
+                const node = newUiNode('SwornFunnyCeremony', this.node);
+                const view = node.addComponent(SwornFunnyCeremonyView);
+                // TODO: playerChildUnder18 尚無來源，暫給 false（花版／裙版判斷待確認）
+                view.play([lead, generalId], false, () => { if (node.isValid) node.destroy(); done(); });
+            });
+            if (!this.isValid) return;
+        }
         const t = (key: string, ...args: string[]): string => args.reduce((s, v, i) => s.split(`{${i}}`).join(v), this.tr(key, SWORN_ZH[key]));
         const nameOf = (id: string): string => this.nameOf(id);
         const hint = swornEntryState({
