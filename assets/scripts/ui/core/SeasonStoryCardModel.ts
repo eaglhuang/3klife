@@ -32,10 +32,10 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
             standInName: name,
             heading: name,
             line,
-            options: card.goSkillId
-                ? [option(tr('year1.panel.go', '前往')), option(tr('ui.season_digest.btn_ack', '知道了'))]
+            options: card.goSkillId || card.goUpgradeCityId
+                ? [option(card.goSkillId ? tr('year1.panel.go', '前往') : tr('ui.opening.upgrade_btn', '升級')), option(tr('ui.season_digest.btn_ack', '知道了'))]
                 : [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
-            textOnly: card.goSkillId ? 2 : 1,
+            textOnly: card.goSkillId || card.goUpgradeCityId ? 2 : 1,
         };
     }
     const choices = card.optionAKey && card.optionBKey ? 2 : 1;

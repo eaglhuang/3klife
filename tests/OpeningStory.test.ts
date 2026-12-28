@@ -9,13 +9,15 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
 import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
 import script from '../assets/resources/data/opening-story-lines.json';
+import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
 import generals from '../assets/resources/data/generals.json';
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
 
-async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>): Promise<void> {
+async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>, extra = ''): Promise<void> {
     const host = globalThis as { location?: { search?: string } };
     const old = host.location;
-    host.location = { search: on ? '?openingStory=1&firstYear=1' : '' };
+    host.location = { search: on ? `?openingStory=1&firstYear=1${extra}` : '' };
     setPreviewUrlSwitches(true);
     setFirstYearPreview(true);
     try {
@@ -117,6 +119,28 @@ export function createOpeningStorySuite(): TestSuite {
         });
         await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
     });
+
+    suite.test('開城市系統：經驗不夠不升；夠了出升級鈕，按了才升級、接升級卡', () => withFlag(true, async (session) => {
+        await session.setRivals(createRivalWorld());
+        for (const id of ['OPENING_rescue', 'OPENING_invite', 'OPENING_activity', 'OPENING_together']) await session.markOpeningStorySeen(id);
+        const home = homeCityId(session.playerHallMapSeat);
+        assert.isTrue(!!session.cityExpView(home), '根據地要看得到城市經驗');
+        assert.equals(null, session.nextOpeningStoryEvent());
+        let done = 0;
+        for (let season = 0; season < 12 && !session.cityExpView(home)!.canUpgrade; season++) {
+            for (const skill of ['smithing', 'music_tea', 'hunting', 'farming', 'fishing', 'cooking_brew', 'weaving', 'pottery', 'carpentry', 'trading']) {
+                for (const who of ['protagonist', 'zhao-yun', 'lu-su', 'guo-jia']) session.recordCityActivity(null, 'general', skill, who, true);
+                done++;
+            }
+            if (!session.cityExpView(home)!.canUpgrade) await session.advanceSeason();
+        }
+        assert.isTrue(session.cityExpView(home)!.canUpgrade, `做了 ${done} 輪仍不能升：${JSON.stringify(session.cityExpView(home)!.exp)}`);
+        const card = session.pendingSeasonStories()[0];
+        assert.equals('OPENING_ready', card.id);
+        assert.equals('升級,知道了', seasonStoryCardModel(card, (_k, zh) => zh)!.options.map((o) => o.title).join());
+        assert.isTrue(session.applyCityUpgrade(card.goUpgradeCityId!).ok);
+        assert.equals('upgrade', session.nextOpeningStoryEvent()!.step);
+    }, '&cityTribute=1'));
 
     suite.test('台詞表：六人都有、不含酒字', () => {
         const lines = Object.entries(script.lines as Record<string, string>);

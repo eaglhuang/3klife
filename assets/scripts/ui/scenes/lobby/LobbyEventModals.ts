@@ -45,6 +45,8 @@ export interface LobbyEventModalsContext {
     toast?(message: string): void;
     /** 開某項生活技能的練習（開場故事的邀約） */
     openPractice?(skillId: string): void;
+    /** 升根據地（開場故事） */
+    upgradeCity?(cityId: string): void;
 }
 
 export class LobbyEventModals {
@@ -110,9 +112,13 @@ export class LobbyEventModals {
                         // null＝換場、清佇列時被收掉，不算看過
                         if (picked === null) return;
                         const recorded = this._recordStorySeen(card);
-                        const skill = card.goSkillId;
-                        if (skill && picked === 0) void recorded.then(() => { if (!this._disposed) this._ctx.openPractice?.(skill); });
-                        else void recorded;
+                        const go = card.goSkillId ?? card.goUpgradeCityId;
+                        if (!go || picked !== 0) { void recorded; return; }
+                        void recorded.then(() => {
+                            if (this._disposed) return;
+                            if (card.goSkillId) this._ctx.openPractice?.(go);
+                            else this._ctx.upgradeCity?.(go);
+                        });
                     });
                 },
                 isShowing: () => surface.active,

@@ -1,0 +1,18 @@
+{
+  "task": "dc-74-opening-upgrade",
+  "note": "開場故事升城",
+  "translations": {
+    "zh-CN": {
+      "ui.opening.town_ready": "城市经验满了，可以升成小城",
+      "ui.opening.upgrade_btn": "升级"
+    },
+    "en": {
+      "ui.opening.town_ready": "The town has enough experience to grow",
+      "ui.opening.upgrade_btn": "Upgrade"
+    },
+    "ja": {
+      "ui.opening.town_ready": "町の経験がたまりました。小城にできます",
+      "ui.opening.upgrade_btn": "昇格"
+    }
+  }
+}

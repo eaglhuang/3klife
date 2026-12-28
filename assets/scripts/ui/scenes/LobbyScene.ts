@@ -7742,7 +7742,16 @@ export class LobbyScene extends Component {
         isBlocked: () => this._choiceWindowOpen(),
         toast: (message) => this._showToast(message),
         openPractice: (skillId) => this._openStoryPractice(skillId),
+        upgradeCity: (cityId) => { void this._upgradeStoryCity(cityId); },
     });
+
+    /** 劇情卡的「升級」：升完存檔，接著出升級那張卡 */
+    private async _upgradeStoryCity(cityId: string): Promise<void> {
+        const session = services().session;
+        if (!session.applyCityUpgrade(cityId).ok) return;
+        if (session.hasSaveService) await session.save();
+        if (this.node?.isValid) this._eventModals.story(session.pendingSeasonStories());
+    }
 
     /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
     private _openStoryPractice(skillId: string): void {

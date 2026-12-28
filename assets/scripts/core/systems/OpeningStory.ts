@@ -9,7 +9,7 @@ import { previewSearch } from './PreviewUrl';
 
 export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
 
-export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'upgrade' | 'letter';
+export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'ready' | 'upgrade' | 'letter';
 
 export interface OpeningFacts {
     readonly clearedStageIds: readonly string[];
@@ -21,6 +21,8 @@ export interface OpeningFacts {
     readonly activityDone: boolean;
     /** 小鎮已升小城（C 線接上前由呼叫端給假資料） */
     readonly townUpgraded: boolean;
+    /** 城市經驗夠了、還沒按升級 */
+    readonly townReady?: boolean;
     /** 升級那天之後已經過了至少一個行動日 */
     readonly nextActionDayReached: boolean;
     /** 在名冊且在世的 id */
@@ -53,8 +55,11 @@ export function openingHeroineOf(playerId: string): string {
 
 const LINES = script.lines as Readonly<Record<string, string>>;
 
+/** 介面字（不是台詞） */
+const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城' };
+
 /** 台詞原文；還沒給的顯示佔位字 */
-export const openingLineZh = (key: string): string => LINES[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
+export const openingLineZh = (key: string): string => LINES[key] ?? UI_TEXT[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
 
 /** 台詞裡的變數；稱呼還沒有來源，先用「主公」 */
 export function openingLineVars(activitySkillId: string): Record<string, string> {
@@ -71,7 +76,7 @@ export function openingActivitiesOf(heroineId: string): readonly string[] {
     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
 }
 
-export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday'): string => `OPENING_${step}`;
+export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready'): string => `OPENING_${step}`;
 
 const keys = (heroineId: string, part: string, count: number): string[] =>
     Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);
@@ -96,7 +101,8 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
     if (!facts.seen(openingSeenId('together'))) {
         return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
     }
-    if (!facts.townUpgraded) return null;
+    // 經驗夠了才提醒按升級；不記看過，沒按下次進大廳再出
+    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready']) : null;
     if (!facts.seen(openingSeenId('upgrade'))) {
         const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
         const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);

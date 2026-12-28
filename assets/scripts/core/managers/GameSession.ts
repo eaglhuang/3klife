@@ -12624,7 +12624,7 @@ export class GameSession implements AcademyRecordPort {
             seen,
             female: this._roster.getAll().find((g) => g.id === this._leadGeneralId)?.gender === '女',
             activityDone: seen(openingSeenId('activity')),
-            townUpgraded: seen(openingSeenId('activity')),
+            ...this._openingTown(seen(openingSeenId('activity'))),
             nextActionDayReached: seen(openingSeenId('nextday')),
             clearedStageIds: this._clearedStageIds,
             // 劇情關沒打贏過不了季：本季的敗場就是這一關
@@ -12633,6 +12633,13 @@ export class GameSession implements AcademyRecordPort {
                 && this._journal.entries.some((e) => e.entryId.startsWith('BATTLE_LOSE-') && e.timestamp === now),
             presentIds: this._roster.getAll().filter((g) => g.status !== 'dead').map((g) => g.id),
         });
+    }
+
+    /** 小鎮升級了沒：?cityTribute=1 看根據地的城市規模；沒開城市系統就以做完活動當作升級 */
+    private _openingTown(activityDone: boolean): { townUpgraded: boolean; townReady: boolean } {
+        if (!cityTributeFlagged()) return { townUpgraded: activityDone, townReady: false };
+        const view = this.cityExpView(homeCityId(this.playerHallMapSeat));
+        return { townUpgraded: !!view && view.currentTier.id !== 'ruined', townReady: !!view && view.currentTier.id === 'ruined' && view.canUpgrade };
     }
 
     /** 做了一件事（生活練習或換季）：記活動完成，或升級之後的下一個行動日 */
@@ -12670,6 +12677,7 @@ export class GameSession implements AcademyRecordPort {
             bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
             vars: openingLineVars(activity),
             ...(event.step === 'invite' ? { goSkillId: openingActivitiesOf(event.heroineId)[0] } : {}),
+            ...(event.step === 'ready' ? { goUpgradeCityId: homeCityId(this.playerHallMapSeat) } : {}),
         }];
     }
 

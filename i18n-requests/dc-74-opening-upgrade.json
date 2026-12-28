@@ -1,0 +1,19 @@
+{
+  "task": "dc-74-opening-upgrade",
+  "requests": [
+    {
+      "key": "ui.opening.town_ready",
+      "zhTW": "城市經驗滿了，可以升成小城",
+      "screen": "story_card",
+      "maxWidth": 20,
+      "note": "?openingStory=1&cityTribute=1"
+    },
+    {
+      "key": "ui.opening.upgrade_btn",
+      "zhTW": "升級",
+      "screen": "story_card",
+      "maxWidth": 6,
+      "note": "開場故事升城按鈕"
+    }
+  ]
+}
