@@ -244,13 +244,16 @@ export const TEACHER_POST_REASON = '活教官只能任文學掾';
 /**
  * 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下。
  * isTeacher：是否為活教官（預設沒有任何人是；目前沒有教官資料）。活教官只能任文學掾。
+ * move：從他職調來（借調），檢查時當他沒有舊職；真正拿下舊職由 appointOfficer 做。其他擋下條件照舊。
  */
-export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false): OfficerChangeResult {
+export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false, move: boolean = false): OfficerChangeResult {
     if (!city) return { ok: false, reason: '這座城不在你手上' };
     const post = officialPostsOfCity(city, tuning).find((p) => p.id === postId);
     if (!post) return { ok: false, reason: '這座城還沒開放這個官職' };
     if (isTeacher(generalId) && postId !== TEACHER_POST_ID) return { ok: false, reason: TEACHER_POST_REASON };
-    const row = officerPickerRows(city, post, Array.from(generals.values()), appointments, tuning).find((r) => r.generalId === generalId);
+    const held = move ? appointmentOfGeneral(appointments, generalId) : null;
+    const seen = held ? removeOfficer(appointments, held.cityId, held.postId) : appointments;
+    const row = officerPickerRows(city, post, Array.from(generals.values()), seen, tuning).find((r) => r.generalId === generalId);
     if (!row) return { ok: false, reason: '找不到這位武將' };
     return row.disabled ? { ok: false, reason: row.reason ?? OFFICER_UNAVAILABLE.other } : { ok: true };
 }

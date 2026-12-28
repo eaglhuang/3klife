@@ -9,10 +9,12 @@ import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/G
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { captiveCandidateIds, parseCaptureChance, rollCapture } from '../assets/scripts/core/systems/EncounterCaptive';
-import { buildPersonalSortieEncounter, personalSortieFlagged } from '../assets/scripts/core/systems/PersonalSortie';
+import { buildPersonalSortieEncounter, personalSortieFlagged, personalSortieLines } from '../assets/scripts/core/systems/PersonalSortie';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { campaignSortiesUsed, recordCampaignSortie } from '../assets/scripts/core/systems/RivalCampaignQuota';
 import { autoResolveBattle, NATION_DEFS, normalizeRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+import { cityZhFallback } from '../assets/scripts/core/world/CityZhNames';
+import { PLAYER_LORD_ID } from '../assets/scripts/core/world/WorldEventContract';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams';
 import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
@@ -121,6 +123,23 @@ export function createPersonalSortieSuite(): TestSuite {
             assert.equals(JSON.stringify(want), JSON.stringify(other.rivals));
         });
     });
+
+    suite.test('奪回失城：結算寫「奪回了{城名}」；打敵方本來的城仍寫「攻下」', () => withFlag('?personalSortie=1&rivalGrowth=1', async () => {
+        const zh = (_k: string, text: string, ...args: (string | number)[]) => args.reduce<string>((out, v, i) => out.replace(`{${i}}`, String(v)), text);
+        setWorldTableOnForTest(true); // 失城只記在大地圖的城表裡
+        try {
+            for (const retake of [true, false]) {
+                const { s } = await newSession();
+                await s.setRivals({ ...s.rivals, nations: s.rivals.nations.map((n) => ({ ...n, troops: 10 })) });
+                const cityId = plan(s).personalSortie!.cityId;
+                const inner = s as any;
+                if (retake) inner._worldSave = { ...inner._worldSave, worldCities: inner._sortieCities(), worldWars: [{ cityId, attackerId: 'wei', defenderId: PLAYER_LORD_ID, outcome: 'captured', endSeason: 0 }] };
+                const r = (await fight(s, plan(s), 'player-win')).personalSortie!;
+                assert.equals(cityId, r.cityId);
+                assert.equals(`${retake ? '奪回了' : '攻下'}${cityZhFallback(cityId)}`, personalSortieLines(r, zh)[0]);
+            }
+        } finally { setWorldTableOnForTest(null); }
+    }));
 
     suite.test('交給部下：打贏也不抓俘虜', async () => {
         const { s } = await newSession();

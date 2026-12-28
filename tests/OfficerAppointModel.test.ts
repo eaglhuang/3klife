@@ -5,7 +5,7 @@
  * 選人表排序與停用；全部自動任命；一城的年黃金／年軍糧「之前 → 之後」；
  * 季末入帳用任命乘數（表＝實收）；沒有任命與旗標關閉時與原來一致；版面大小與觸控目標。
  */
-import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
@@ -27,6 +27,8 @@ import {
     type OfficerRosterInput,
 } from '../assets/scripts/core/systems/OfficerAppointModel';
 import { officialPostsOfCity, officialIncomeMulOf, OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
+import generalsJson from '../assets/resources/data/generals.json';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { assert, TestSuite } from './TestRunner';
 
 const config = payroll as unknown as SeasonPayrollConfig;
@@ -184,6 +186,26 @@ export function createOfficerAppointModelSuite(): TestSuite {
         assert.equals(boosted.gold, boosted.table, '有任命時表＝實收');
         assert.isTrue(boosted.gold >= plain.gold, '任命不會讓黃金減少');
     });
+
+    suite.test('借調：兩城兩將，經 cityScreen 帶 move=true 從他城調來並清掉原職；沒帶照舊擋下', () => withFlag(true, async () => {
+        const s = await sessionWithCities(2);
+        s.setRosterStore(new InMemoryRosterStore(['zhang-fei', 'guan-yu'].map((id) => ({ ...(generalsJson as unknown as GeneralConfig[]).find((g) => g.id === id)!, faction: 'player' } as unknown as GeneralConfig))));
+        const [a, b] = s.officerPostCities().map((c) => c.cityId);
+        const api = s.cityScreen;
+        assert.isTrue(api.setOfficerAppointment(a, 'taishou', 'zhang-fei').ok);
+        assert.isTrue(api.setOfficerAppointment(b, 'taishou', 'guan-yu').ok);
+
+        const target = s.officerPostCities().find((c) => c.cityId === b)!;
+        const check = (move?: boolean) => officerChangeCheck(target, 'taishou', 'zhang-fei', s.officerPostGenerals(), s.officerAppointments, CITY_TRIBUTE_TUNING, () => false, move);
+        assert.equals('已任他城', (check() as { reason: string }).reason);
+        assert.isTrue(check(true).ok);
+        assert.equals('busy', (api.setOfficerAppointment(b, 'taishou', 'zhang-fei') as { reason: string }).reason);
+        assert.equals('zhang-fei', s.officerAppointments[a].taishou, '沒帶 move：原職不動');
+
+        assert.isTrue(api.setOfficerAppointment(b, 'taishou', 'zhang-fei', true).ok, '借調成功');
+        assert.equals('zhang-fei', s.officerAppointments[b].taishou);
+        assert.equals(undefined, s.officerAppointments[a]?.taishou, '原職清掉');
+    }));
 
     suite.test('活教官只能任文學掾：注入的教官判定擋下其他官職（附原因）；文學掾可任；預設沒有教官', () => {
         const c = { ...city('A'), devScale: 'capital' } as OfficerPostCity;

@@ -7167,6 +7167,7 @@ export class GameSession implements AcademyRecordPort {
         const season = this._clock.state.totalSeasonsElapsed;
         const done = applyPersonalSortie(world, sortie, outcome, season);
         this.endHomeWar(nationId);
+        const lost = this.citiesToRetake(nationId); // 占城前先記下丟掉的城
         // 假消息只改自動結算的敵方兵力，親自指揮吃不到：不在這裡用掉，留給本季的自動出征
         const captured = this._captureCity(nationId, done, cityId);
         const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: done.goldReward, territoryGained: done.territoryGained, lines: [] };
@@ -7174,7 +7175,7 @@ export class GameSession implements AcademyRecordPort {
         this._rivals = this._applyCityFalls(normalizeRivalWorld(done.world));
         this._releaseStaleHomeWars();
         // 出征黃金併在這一場的戰後黃金一起發（_applyBattleAftermath），和場次編號同一次落盤
-        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}), ...(done.goldReward > 0 ? { gold: done.goldReward } : {}) };
+        return { outcome, ...(captured !== undefined ? { cityId: captured, ...(lost.includes(captured) ? { retaken: true } : {}) } : {}), ...(done.goldReward > 0 ? { gold: done.goldReward } : {}) };
     }
 
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
@@ -12188,7 +12189,7 @@ export class GameSession implements AcademyRecordPort {
             }
             const city = this.officerPostCities().find((c) => c.cityId === cityId);
             // 活教官只能任文學掾
-            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id));
+            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id), move);
             if (!check.ok) return check;
         }
         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
@@ -12258,7 +12259,7 @@ export class GameSession implements AcademyRecordPort {
             cityStatusView: (cityId) => this.cityStatusViewOf(cityId),
             officerPostsView: (cityId) => this.officerPostsViewOf(cityId),
             officerCandidates: (cityId, postId) => this.officerCandidatesOf(cityId, postId),
-            setOfficerAppointment: (cityId, postId, generalId) => this.setOfficerAppointment(cityId, postId, generalId),
+            setOfficerAppointment: (cityId, postId, generalId, move) => this.setOfficerAppointment(cityId, postId, generalId, move),
             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
             cityExpView: (cityId) => this.cityExpView(cityId),
             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),

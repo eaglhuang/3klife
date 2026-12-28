@@ -88,6 +88,8 @@ export interface PersonalSortieResult {
     readonly outcome: PersonalSortieOutcome;
     /** 拿下的城 */
     readonly cityId?: string;
+    /** 拿下的城原本是玩家丟的 */
+    readonly retaken?: boolean;
     /** 開戰後那座城已不歸那一家（或那一家沒了）：天下不變、次數不扣 */
     readonly stale?: true;
     /** 打贏另給的出征黃金，和自動結算同一筆數字 */
@@ -118,6 +120,10 @@ export function personalSortieLines(r: PersonalSortieResult | undefined, t: (key
     if (!r) return [];
     if (r.stale) return [t('settle.personal_sortie.stale', '天下已經變了，這一仗不影響城池，也不算出征次數')];
     const gold = r.gold ? [t('settle.personal_sortie.gold', '出征黃金 +{0}', r.gold)] : [];
-    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId))), ...gold];
+    if (r.cityId) {
+        const name = t(`world.city.${r.cityId}`, cityZhFallback(r.cityId));
+        // 奪回失城和自動出征的結果頁用同一個鍵
+        return [r.retaken ? t('ui.rival.ux.won_retake', '奪回了{0}', name) : t('settle.personal_sortie.captured', '攻下{0}', name), ...gold];
+    }
     return [t('settle.personal_sortie.failed', '這次沒有攻下城池'), ...gold];
 }
