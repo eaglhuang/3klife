@@ -28,8 +28,8 @@ function parseEffect(text) {
     ['friendship', /交情(?:\([^)]*\))?\\s*?([+-]\\d+)?/g],
     ['parentChild', /親子\\s*?([+-]\\d+)?/g],
   ];
-  // 去掉括號內的「無子改...」避免混入主效果
-  const mainText = text.replace(/（無子[^）]*）/g, '');
+  // 去掉反引號與括號內的「無子改...」避免混入主效果
+  const mainText = text.replace(/`/g, '').replace(/（無子[^）]*）/g, '');
   for (const [key, re] of patterns) {
     let sum = 0;
     let found = false;
