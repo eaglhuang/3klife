@@ -152,7 +152,7 @@
           "letterNo": 5,
           "emojiCount": 2,
           "bodyKey": "letter.huang_yueying.05.body",
-          "bodyZh": "{prevReplyLine} 昨日木匠鋪學徒說我講解圖紙太快，他聽完一頭霧水，我才發現自己一聊到機關就容易忘記別人跟不上。{sweat} 既然咱們熟了，你老實說，你覺得我平常最明顯的小毛病是什麼？不許說客套話。{wink}",
+          "bodyZh": "{prevReplyLine} 昨日木匠鋪學徒說我講解圖紙太快，他聽完一頭霧水，我才發現自己一聊到機關就容易忘記別人跟不上。{sweat} 既然我們熟了，你老實說，你覺得我平常最明顯的小毛病是什麼？不許說客套話。{wink}",
           "choices": [
             {
               "id": "a",
@@ -166,7 +166,7 @@
               "choiceKey": "letter.huang_yueying.05.choice.b",
               "choiceZh": "講道理太冷靜，像在算帳",
               "reactKey": "letter.huang_yueying.05.react.b",
-              "reactZh": "哈哈，原來在你眼裡我這麼像帳房先生？下次我試著說得活潑點。{wink}"
+              "reactZh": "原來在你眼裡我這麼像帳房先生？下次我試著說得活潑點。{wink}"
             },
             {
               "id": "c",
@@ -283,7 +283,7 @@
           "letterNo": 3,
           "emojiCount": 1,
           "bodyKey": "letter.sun_shangxiang.03.body",
-          "bodyZh": "{prevReplyLine} 對了，你上次送的「{lastGift}」我超喜歡，回府就拿去跟侍女炫耀了一圈！老實說，你平常看著挺斯文的，挑起東西來倒是很合我胃口。你該不會偷偷打聽過我喜歡什麼吧？{wink}",
+          "bodyZh": "{prevReplyLine} 對了，你上次送的「{lastGift}」我很喜歡，回府就拿去跟侍女炫耀了一圈！老實說，你平常看著挺斯文的，挑起東西來倒是很合我胃口。你該不會偷偷打聽過我喜歡什麼吧？{wink}",
           "choices": [
             {
               "id": "a",

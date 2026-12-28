@@ -41,6 +41,10 @@ const LEFTOVER = /\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 const CLAIM = /上封|上回|上次|上一封|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
 const PLACEHOLDER = '待 Antigravity 補';
 const RECENT_N = 8;
+/** 熱絡句（同 RedLetterComposer.ts HOT_RE） */
+const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
+/** 黃月英不可用的詞（孫尚香專用） */
+const BAN_YUEYING = /哈哈|咱們/;
 
 function lcg(seed) {
     let s = seed >>> 0;
@@ -70,7 +74,8 @@ function run(total, seqFor, label, withAtt) {
         attMissing: 0, personaMismatch: 0, mentionMiss: 0, majorMissed: 0, ghostMajor: 0, ghostHabit: 0,
         coldViolation: 0, coldLetters: 0, attOpenClose: 0, postponed: 0, majorUsed: 0, habitUsed: 0,
         claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, negDropMiss: 0, placeholderShown: 0, mainAttPending: 0,
-        replyWithoutPrev: 0,
+        replyWithoutPrev: 0, toneTableMiss: 0,
+        sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -133,8 +138,25 @@ function run(total, seqFor, label, withAtt) {
         let res;
         try { res = core.composeRedLetter({
             content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17), ...extra,
-        }); } catch (e) { c.skipped++; continue; }
+        }); } catch (e) { c.skipped++; if (process.env.AUDIT_DEBUG && c.skipped <= 3) process.stderr.write(`SKIP ${label} ${pid} ${String(e && e.message).slice(0, 160)}\n`); continue; }
         c.letters++;
+        // 五項稽核（書信試玩第七輪）
+        // (a) 同一事件代號 12 封內重講
+        for (const k of res.usedEvents) {
+            if (history.some((h) => h.seq >= seq - 12 && h.usedEvents && h.usedEvents.indexOf(k) >= 0)) c.sameEventRetold12++;
+        }
+        // (b) 熱絡句（同 RedLetterComposer.ts HOT_RE）只准友好／親近；普通與冷淡信不得出現
+        if ((res.attitude === 'normal' || res.attitude === 'cold') && res.lines.some((l) => HOT_RE.test(l.text))) { c.heatMisplaced++; if (process.env.AUDIT_DEBUG) process.stderr.write(`HOT ${label} ${pid} ${res.attitude} ${res.lines.filter((l) => HOT_RE.test(l.text)).map((l) => l.segId + ':' + l.text.slice(0, 70)).join(' | ')}\n`); }
+        // (c) 兩人禁用詞：「哈哈」「咱們」只給孫尚香，黃月英信與黃月英回法一律不可用
+        const allOut = res.text + ' ' + res.choices.map((x) => x.reactZh || '').join(' ');
+        if (pid === 'huang_yueying' && BAN_YUEYING.test(allOut)) { c.banWord++; if (process.env.AUDIT_DEBUG) process.stderr.write(`BAN ${label} ${res.mode} ${res.segIds.join(',')} ${allOut.slice(0, 120)}\n`); }
+        // (d) 句號後多餘空格
+        if (/。[ \u3000]+\S/.test(res.text)) c.spaceAfterPeriod++;
+        // (e) 沒說過的話：上一封之外（非上一封所選）的回法句不得出現在本封
+        const prevH = history.find((h) => h.seq === seq - 1);
+        if (prevH && prevH.allReacts) {
+            prevH.allReacts.forEach((t, idx) => { if (idx !== prevH.choice && t && res.text.indexOf(t) >= 0) c.unboundReply++; });
+        }
         // 回應只接上一封（seq-1）的回法，且每個回法的反應句全信只能出現一次
         for (const h of history) {
             if (h.seq < seq - 1 && h.react && res.text.indexOf(h.react) >= 0) c.reactRepeat++;
@@ -226,7 +248,12 @@ function run(total, seqFor, label, withAtt) {
                 const segX = toneOf[line.segId];
                 const tone = segX ? segX.tone : undefined;
                 // 網頁日常段落自帶 canFollowTones；舊資料用 toneCompat
-                const okTone = !prevTone || !tone || (segX.canFollowTones ? segX.canFollowTones.indexOf(prevTone) >= 0 : segs.toneCompat[prevTone].indexOf(tone) >= 0);
+                // prevTone 不在 toneCompat 表內（段落語氣與表不一致）：不崩，計數 toneTableMiss，且視為不相容（同 composer toneOk）
+                let okTone;
+                if (!prevTone || !tone) okTone = true;
+                else if (segX.canFollowTones) okTone = segX.canFollowTones.indexOf(prevTone) >= 0;
+                else if (!Array.isArray(segs.toneCompat[prevTone])) { c.toneTableMiss++; okTone = false; }
+                else okTone = segs.toneCompat[prevTone].indexOf(tone) >= 0;
                 if (!okTone) c.toneConflict++;
                 prevTone = tone || prevTone;
             }
@@ -245,7 +272,7 @@ function run(total, seqFor, label, withAtt) {
             const fresh = pool.filter((x) => !used.has(x));
             react = fresh.length ? fresh[Math.floor(r() * fresh.length)] : null;
         }
-        st.history.push({ seq, choice, react, usedEvents: res.usedEvents.slice(), mode: res.mode });
+        st.history.push({ seq, choice, react, usedEvents: res.usedEvents.slice(), mode: res.mode, allReacts: res.choices.map((x) => x.reactZh) });
         st.recent.push(res.segIds);
         if (st.recent.length > RECENT_N) st.recent.shift();
     }
@@ -265,7 +292,9 @@ function main() {
     const bad = seasonStatic > 0
         || [composedLegacy, composed, mainLine].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
-        || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0));
+        || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0))
+        || [composedLegacy, composed, mainLine].some((x) => x.toneTableMiss > 0)
+        || [composed, mainLine].some((x) => ['sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
     process.exit(bad ? 1 : 0);
 }
 
