@@ -1,0 +1,25 @@
+{
+  "task": "red-letters-v66-B",
+  "requests": [
+    { "key": "ui.red_letter.mail.title", "zhTW": "紅顏來信（佔位）", "screen": "mailbox", "maxWidth": 300, "note": "信箱列表標題，佔位字" },
+    { "key": "ui.red_letter.mail.empty", "zhTW": "還沒有人寄信來（佔位）", "screen": "mailbox", "maxWidth": 600, "note": "信箱無信時的空狀態，佔位字" },
+    { "key": "ui.red_letter.mail.back", "zhTW": "返回（佔位）", "screen": "mailbox", "maxWidth": 160, "note": "信箱返回按鈕，佔位字" },
+    { "key": "ui.red_letter.thread.back", "zhTW": "返回（佔位）", "screen": "thread", "maxWidth": 160, "note": "往來頁返回按鈕，佔位字" },
+    { "key": "ui.red_letter.thread.reply", "zhTW": "回信（佔位）", "screen": "thread", "maxWidth": 200, "note": "往來頁右下回信按鈕，佔位字" },
+    { "key": "ui.red_letter.thread.sealed", "zhTW": "絲帶信箋：點開展開（佔位）", "screen": "thread", "maxWidth": 500, "note": "摺好的信封提示，佔位字" },
+    { "key": "ui.red_letter.thread.body_placeholder", "zhTW": "（佔位：信件本文由 Antigravity 撰寫後接入）", "screen": "thread", "maxWidth": 560, "note": "信件本文未接入時的佔位字，台詞不由工程寫" },
+    { "key": "ui.red_letter.compose.title", "zhTW": "寫信（佔位）", "screen": "compose", "maxWidth": 300, "note": "寫信頁標題，佔位字" },
+    { "key": "ui.red_letter.compose.back", "zhTW": "返回（佔位）", "screen": "compose", "maxWidth": 160, "note": "寫信頁返回按鈕，佔位字" },
+    { "key": "ui.red_letter.compose.send", "zhTW": "寄出（佔位）", "screen": "compose", "maxWidth": 200, "note": "寫信頁右下寄出按鈕，佔位字" },
+    { "key": "ui.red_letter.compose.no_options", "zhTW": "寫法選項數量不足，暫不能寄（佔位）", "screen": "compose", "maxWidth": 600, "note": "寫法少於 2 種時的提示，佔位字" },
+    { "key": "ui.red_letter.compose.preview_placeholder", "zhTW": "（佔位：請先選一種寫法，寄出前會在這裡預覽）", "screen": "compose", "maxWidth": 560, "note": "尚未選寫法時的預覽佔位字" },
+    { "key": "ui.red_letter.compose.topic.1", "zhTW": "題材一（佔位）", "screen": "compose", "maxWidth": 200, "note": "題材選項佔位，定稿由 Antigravity 提供" },
+    { "key": "ui.red_letter.compose.topic.2", "zhTW": "題材二（佔位）", "screen": "compose", "maxWidth": 200, "note": "題材選項佔位，定稿由 Antigravity 提供" },
+    { "key": "ui.red_letter.compose.topic.3", "zhTW": "題材三（佔位）", "screen": "compose", "maxWidth": 200, "note": "題材選項佔位，定稿由 Antigravity 提供" },
+    { "key": "ui.red_letter.compose.tone.1", "zhTW": "語氣一（佔位）", "screen": "compose", "maxWidth": 200, "note": "語氣選項佔位，定稿由 Antigravity 提供" },
+    { "key": "ui.red_letter.compose.tone.2", "zhTW": "語氣二（佔位）", "screen": "compose", "maxWidth": 200, "note": "語氣選項佔位，定稿由 Antigravity 提供" },
+    { "key": "ui.red_letter.compose.option.1", "zhTW": "寫法一（佔位）", "screen": "compose", "maxWidth": 560, "note": "寫法選項一，佔位字，台詞由 Antigravity 寫" },
+    { "key": "ui.red_letter.compose.option.2", "zhTW": "寫法二（佔位）", "screen": "compose", "maxWidth": 560, "note": "寫法選項二，佔位字，台詞由 Antigravity 寫" },
+    { "key": "ui.red_letter.compose.option.3", "zhTW": "寫法三（佔位）", "screen": "compose", "maxWidth": 560, "note": "寫法選項三，佔位字，台詞由 Antigravity 寫" }
+  ]
+}
