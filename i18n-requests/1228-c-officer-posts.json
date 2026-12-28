@@ -1,0 +1,54 @@
+{
+  "task": "1228-c-officer-posts",
+  "requests": [
+    {
+      "key": "ui.officer_post.name.governor",
+      "zhTW": "太守",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城池主官（太守）的職位名稱，與階位名「郡守」「州牧」不同。"
+    },
+    {
+      "key": "ui.officer_post.name.assistant",
+      "zhTW": "郡丞",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "太守的副手（郡丞）職位名稱。"
+    },
+    {
+      "key": "ui.officer_post.name.commander",
+      "zhTW": "都尉",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城池軍務主官（都尉）職位名稱。"
+    },
+    {
+      "key": "ui.officer_post.reason.governor",
+      "zhTW": "{0}的內政產出（農耕、商務）在可派武將中最高，適合擔任{1}太守。",
+      "screen": "officer_post_suggest",
+      "maxWidth": 40,
+      "note": "建議太守人選的一句說明；{0} 為武將名，{1} 為城名。語氣平實，說明依據。"
+    },
+    {
+      "key": "ui.officer_post.reason.assistant",
+      "zhTW": "{0}的外交與偵查產出在可派武將中最高，適合擔任{1}郡丞，協助政務。",
+      "screen": "officer_post_suggest",
+      "maxWidth": 40,
+      "note": "建議郡丞人選的一句說明；{0} 為武將名，{1} 為城名。"
+    },
+    {
+      "key": "ui.officer_post.reason.commander",
+      "zhTW": "{0}的軍備產出在可派武將中最高，適合擔任{1}都尉，統領兵馬。",
+      "screen": "officer_post_suggest",
+      "maxWidth": 40,
+      "note": "建議都尉人選的一句說明；{0} 為武將名，{1} 為城名。"
+    },
+    {
+      "key": "ui.officer_post.empty.none",
+      "zhTW": "{0}{1}暫缺：沒有可派且尚未任職的武將。",
+      "screen": "officer_post_suggest",
+      "maxWidth": 30,
+      "note": "職位留空時的說明；{0} 為城名，{1} 為職位名（太守／郡丞／都尉）。"
+    }
+  ]
+}
