@@ -6,7 +6,7 @@
 實測｜缺 deck：記憶體半清（名冊已換 13 人、名冊鏡像同步變），存檔被拒、磁碟完好、重開回 R27。故既有機制已擋「半清落檔」。
 實測｜snapshot:null、404：pull 回 null→本機不動。重開遊戲只讀本機檔。
 推論｜pullLatest 只在 SyncManager 內用、syncFull 遊戲內無呼叫端（搜尋所得）。
-實測(搜尋)｜同步位址預設空字串，倉庫內無 setServerUrl 呼叫端或設定檔開啟；單機預設走不到。有非預設入口，已知另案。屬「開雲端存檔前必修」。
+實測(搜尋)｜同步位址預設空字串，倉庫內無 setServerUrl 呼叫端或設定檔開啟；單機預設走不到。屬「開雲端存檔前必修」。
 ## 補丁（只改 CloudSaveSync＋新測；不依賴 fix4）
 fix5-r11.patch：不含 fix4，實測 fix5→fix4 可疊。fix5-v65.patch：v65 底。
 做法：{}、本機有而雲端缺 schemaVersion/savedAt/gameTime/roster/deck、名冊空、cityEconomy 空、另一局且季數較少→不套用、回報衝突；缺 cityEconomy 鍵且同局→沿用本機。
