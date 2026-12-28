@@ -1,0 +1,683 @@
+diff --git a/assets/resources/data/ten-year-trial-enroll.json b/assets/resources/data/ten-year-trial-enroll.json
+new file mode 100644
+index 0000000000..a4c64af607
+--- /dev/null
++++ b/assets/resources/data/ten-year-trial-enroll.json
+@@ -0,0 +1,18 @@
++{
++  "provisional": true,
++  "_note": "十歲歷練 → 15 歲入學的起始加成換算（規格 §8.2）。數值以規格為準；規格沒給的換算值標 provisional，需企劃／試玩確認。",
++  "_spec": {
++    "careerToStat": "規格 §8.2：路線主屬性每 1 點職業屬性換 +0.3 五維",
++    "perStatCap": "規格 §8.2：每項上限 +20（只限職業屬性換算部分，評級加成不計入）",
++    "gradeBonus": "規格 §8.2：絕 +3、精 +2、良 +1、凡 0，加在兩條主五維上",
++    "statCap": "規格 §8.2：學府單項 500、總和 2000，套用後再檢查（與 clampAcademyStats 同值）",
++    "mainStats": "規格 §5.3：主五維取自 ten-year-trial.json 的 paths[route].mainStats"
++  },
++  "careerToStat": { "numerator": 3, "denominator": 10 },
++  "perStatCap": 20,
++  "mainSplit": { "numerator": 1, "denominator": 2, "provisional": true, "_note": "規格只說「分給該路兩條主五維」未給比例，暫定平分" },
++  "rounding": { "mode": "floor", "provisional": true, "_note": "規格只說「取整」未定方向，暫定無條件捨去" },
++  "gradeBonus": { "S": 3, "A": 2, "B": 1, "C": 0 },
++  "statCap": 500,
++  "totalCap": 2000
++}
+diff --git a/assets/scripts/core/systems/TenYearTrialEnrollBonus.ts b/assets/scripts/core/systems/TenYearTrialEnrollBonus.ts
+new file mode 100644
+index 0000000000..45c4853610
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialEnrollBonus.ts
+@@ -0,0 +1,89 @@
++/**
++ * TenYearTrialEnrollBonus — 十歲歷練 → 15 歲學府入學的起始加成（規格 §8.2，純邏輯，不依賴 cc、不寫存檔）。
++ *
++ * - 換算值來自 assets/resources/data/ten-year-trial-enroll.json（標 provisional 的項目需企劃確認）。
++ * - 職業屬性換成五維：路線主屬性每 1 點 ×0.3，平分給該路兩條主五維（主五維取自 ten-year-trial.json），每項上限 +20，取整。
++ * - 評級加成（絕 +3、精 +2、良 +1、凡 0）加在兩條主五維上，不計入上限 +20。
++ * - 學府單項 500、總和 2000 的上限沿用 createAcademySnapshot 內既有的 clampAcademyStats。
++ * - 一名孩子只兌現一次：帳本 peek 只看還沒消耗的獎勵，consume 由入學落盤成功後才呼叫（見 AcademyFlowController.enroll）。
++ * - 開關：沒開 ?trialPath=1 時 makeTrialEnrollHooks 回傳 undefined，學府流程完全不變。
++ */
++import { TenYearTrialConfig, TrialRouteId, TrialStat, TRIAL_STATS } from './TenYearTrialConfig';
++import { TrialRewardLedger, TrialRewardSummary, isTenYearTrialPreviewOn } from './TenYearTrialFlow';
++
++export interface TrialEnrollBonusData {
++    provisional: boolean;
++    careerToStat: { numerator: number; denominator: number };
++    perStatCap: number;
++    mainSplit: { numerator: number; denominator: number };
++    rounding: { mode: 'floor' };
++    gradeBonus: Record<string, number>;
++    statCap: number;
++    totalCap: number;
++}
++
++export interface TrialEnrollBonus {
++    childId: string;
++    route: TrialRouteId;
++    grade: string;
++    /** 各五維加成（非主五維為 0） */
++    stats: Record<TrialStat, number>;
++    /** 五維加成合計（顯示「起始 +X」用） */
++    total: number;
++    /** 學府單項上限（套用時逐項夾住） */
++    statCap: number;
++}
++
++function zeroStats(): Record<TrialStat, number> {
++    return { str: 0, int: 0, lea: 0, cha: 0, pol: 0 };
++}
++
++/** 依 §8.2 換算一趟歷練的起始加成；路線分數為 0 時回傳全 0（總和 0） */
++export function computeTrialEnrollBonus(config: TenYearTrialConfig, summary: TrialRewardSummary, data: TrialEnrollBonusData): TrialEnrollBonus {
++    const route = summary.path;
++    const [a, b] = config.paths[route].mainStats;
++    const points = Math.max(0, Math.floor(summary.attr[route] ?? 0));
++    const perStatRaw = Math.floor(
++        (points * data.careerToStat.numerator * data.mainSplit.numerator)
++        / (data.careerToStat.denominator * data.mainSplit.denominator),
++    );
++    const conversion = Math.min(data.perStatCap, perStatRaw);
++    const grade = summary.grade ?? '';
++    const gradeAdd = data.gradeBonus[grade] ?? 0;
++    const stats = zeroStats();
++    stats[a] = conversion + gradeAdd;
++    stats[b] = conversion + gradeAdd;
++    const total = TRIAL_STATS.reduce((sum, s) => sum + stats[s], 0);
++    return { childId: summary.childId, route, grade, stats, total, statCap: data.statCap };
++}
++
++/** 把加成加進學府起始五維（逐項上限 statCap；總和 2000 由 clampAcademyStats 接手） */
++export function applyTrialEnrollBonus<T extends Record<TrialStat, number>>(base: T, bonus: TrialEnrollBonus): T {
++    const out = { ...base };
++    for (const s of TRIAL_STATS) out[s] = Math.min(bonus.statCap, base[s] + bonus.stats[s]);
++    return out;
++}
++
++export interface TrialEnrollHooks {
++    /** 這名孩子還沒消耗的歷練獎勵換算結果；沒有或已消耗回 null */
++    bonusFor(childId: string): TrialEnrollBonus | null;
++    /** 入學落盤成功後呼叫：標記已兌現，之後同一孩子不再套用 */
++    consume(childId: string): void;
++}
++
++/** 接線工廠：沒開 ?trialPath=1 回傳 undefined（學府流程完全不走這條路） */
++export function makeTrialEnrollHooks(opts: {
++    search: string | null | undefined;
++    ledger: TrialRewardLedger;
++    config: TenYearTrialConfig;
++    data: TrialEnrollBonusData;
++}): TrialEnrollHooks | undefined {
++    if (!isTenYearTrialPreviewOn(opts.search)) return undefined;
++    return {
++        bonusFor: (childId) => {
++            const summary = opts.ledger.peekEnrollBonus(childId);
++            return summary ? computeTrialEnrollBonus(opts.config, summary, opts.data) : null;
++        },
++        consume: (childId) => { opts.ledger.consumeEnrollBonus(childId); },
++    };
++}
+diff --git a/assets/scripts/core/systems/TenYearTrialFlow.ts b/assets/scripts/core/systems/TenYearTrialFlow.ts
+index 4e494b8590..e0e6d67b99 100644
+--- a/assets/scripts/core/systems/TenYearTrialFlow.ts
++++ b/assets/scripts/core/systems/TenYearTrialFlow.ts
+@@ -69,6 +69,21 @@ export class TrialRewardLedger {
+     public get grants(): readonly TrialRewardSummary[] {
+         return this._granted;
+     }
++
++    private readonly _enrollUsed = new Set<string>();
++
++    /** 入學用：已送出獎勵且尚未兌現入學加成的摘要；只看不改 */
++    public peekEnrollBonus(childId: string): TrialRewardSummary | null {
++        if (this._enrollUsed.has(childId)) return null;
++        return this._granted.find((g) => g.childId === childId) ?? null;
++    }
++
++    /** 入學落盤成功後才呼叫；同一孩子只回傳 true 一次 */
++    public consumeEnrollBonus(childId: string): boolean {
++        if (this._enrollUsed.has(childId) || !this._granted.some((g) => g.childId === childId)) return false;
++        this._enrollUsed.add(childId);
++        return true;
++    }
+ }
+ 
+ export function summarizeTrial(state: TrialState, childId: string): TrialRewardSummary {
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index eba89b16a1..7bb7e2f99f 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -39,6 +39,7 @@ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyC
+ import { SECRET_ROUTE_CONFIG } from '../../core/systems/nurture/AcademySecretRoutes';
+ import { tr } from '../world/anim/WorldMapI18n';
+ import { applyOriginTalent } from '../../core/systems/nurture/AcademyOriginTalent';
++import { applyTrialEnrollBonus, type TrialEnrollBonus, type TrialEnrollHooks } from '../../core/systems/TenYearTrialEnrollBonus';
+ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
+ import { academyEnrollRules, checkEnrollAge, enrollBlockReason, shouldRecommendAncestor } from '../../core/systems/nurture/AcademyEnrollRules';
+ import {
+@@ -316,6 +317,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+      * 查傳承者的邏輯在呼叫端，這裡只吃結果。
+      */
+     childOrigin?(childId: string): string | null;
++    /** 十歲歷練入學加成（?trialPath=1 才有；沒接就沒有加成，流程與原來相同） */
++    trialEnroll?: TrialEnrollHooks;
+     /** 孩子雙親已學的戰法 id（傳承提示用）；缺值＝沒有傳承提示 */
+     parentTactics?(childId: string): readonly string[];
+     /** 上一屆學府結業摘要（屆次傳承）；沒接或沒有就不加成 */
+@@ -1042,7 +1045,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._worldSeed = await this._deps.api.issueSeed();
+             // 先開學府任務（占用由任務框架登記，孩子忙碌時在這裡被擋下）；落盤失敗再撤回
+             const qid = await this._deps.api.acceptTask(child.id, `academy:enroll:${child.id}:${this._deps.admissionTurn()}:${Date.now().toString(36)}`);
+-            const snapshot = this._buildSnapshot(child, cards);
++            const trial = this._deps.trialEnroll?.bonusFor(child.id) ?? null;
++            const snapshot = this._buildSnapshot(child, cards, trial);
+             this._manager.begin(snapshot);
+             // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
+             const fresh = this._store.read();
+@@ -1055,6 +1059,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             try {
+                 await this._deps.api.saveRecord(this._store.read());
+                 this._qid = qid;
++                // 落盤成功才兌現歷練加成：失敗的入學不消耗（見 enroll 的 catch / 落盤失敗分支）
++                if (trial) this._deps.trialEnroll?.consume(child.id);
+             } catch {
+                 this._store.replace(null);
+                 try { await this._deps.api.abandonTask(qid); } catch { /* 任務殘留由下次入學前的 syncTask 對齊 */ }
+@@ -1071,7 +1077,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._line = '';
+             await this._sayLine({ kind: 'enroll' });
+             if (welcome) this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body);
+-            this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
++            const doneText = this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN));
++            this._deps.toast(trial && trial.total > 0 ? `${doneText}；${this._t('enroll.trial_bonus', child.name, trial.total)}` : doneText, 1.5);
+             const enrolled = this._snapshot();
+             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
+             this._deps.onChanged?.();
+@@ -1131,14 +1138,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         this._refreshEnroll();
+     }
+ 
+-    private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[]): AcademyStateSnapshot {
++    private _buildSnapshot(child: AcademyChildLike, cards: readonly MentorCard[], trial: TrialEnrollBonus | null = null): AcademyStateSnapshot {
+         const childOrigin = this._deps.childOrigin?.(child.id) ?? null;
+         const originTalent = applyOriginTalent({ str: child.str ?? 0, lea: child.lea ?? 0, int: child.int ?? 0, pol: child.pol ?? 0, cha: child.cha ?? 0 }, childOrigin);
+         const admission: AcademyAdmission = {
+             worldSeed: this._worldSeed, clanUuid: this._deps.clanUuid(), childId: child.id, academyId: AcademyId.YINGCHUAN,
+             admissionTurn: this._deps.admissionTurn(), controlMode: this._controlMode,
+             // 出身天賦（#4238）：開局五維套用出身加減；出身依傳承專家裁決（見 deps.childOrigin），取不到就沒有天賦
+-            initialStats: originTalent.stats,
++            initialStats: trial ? applyTrialEnrollBonus(originTalent.stats, trial) : originTalent.stats,
+             childOrigin: childOrigin,
+             // 校內事件（PROG-2-11179）：入學年齡；出身為 null 時孤兒向事件不抽
+             childAge: Math.floor(child.age ?? 0),
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index 21a32a256f..4593511a38 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -292,6 +292,7 @@ export interface AcademyFlowViewState {
+  * 不放進 ACADEMY_FLOW_FALLBACK_ZH_TW，避免語系對照測試要求四語系先有鍵。
+  */
+ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
++    'ui.academy.flow.enroll.trial_bonus': '因為歷練，{0}起始 +{1}',
+     'ui.academy.ledger.source.festival': '風華祭',
+     'ui.academy.flow.enroll.err.governor': '正任內政主事，卸下後才能入學',
+     'ui.academy.flow.sess.rest_energy_only': '心情普通時只回體力',
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c8b42d7f11..bb2d943e5a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -337,6 +337,8 @@ import { readTrialStatsFrom } from '../../core/systems/TenYearTrialFeedback';
+ import { previewSearch } from '../../core/systems/PreviewUrl';
+ import { loadTrialConfig, deriveTrialSeed } from '../../core/systems/TenYearTrialConfig';
+ import trialConfigJson from '../../../resources/data/ten-year-trial.json';
++import trialEnrollDataJson from '../../../resources/data/ten-year-trial-enroll.json';
++import { makeTrialEnrollHooks, type TrialEnrollBonusData, type TrialEnrollHooks } from '../../core/systems/TenYearTrialEnrollBonus';
+ import { mountTenYearTrialPage, type TenYearTrialPageHandle } from '../core/TenYearTrialPage';
+ import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
+ import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+@@ -2703,6 +2705,8 @@ export class LobbyScene extends Component {
+                 return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
+             },
+             lastGraduate: () => session.lastAcademyGraduate,
++            // 十歲歷練入學加成（?trialPath=1 才接；沒開時 makeTrialEnrollHooks 回 undefined，流程不變）
++            trialEnroll: this._trialEnrollHooks(),
+             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',
+             mountEnrollHost: (bindings) => this._mountPreviewScreenHost('AcademyEnrollHost', 'academy-enroll-screen', bindings),
+             // 藍白風入學畫面（直、橫各一套；旗標關時維持原版）
+@@ -5374,6 +5378,13 @@ export class LobbyScene extends Component {
+         host.node.active = false;
+     }
+ 
++    /** 十歲歷練入學加成接線：讀設定與換算表，帳本是本場記憶體的 _trialLedger */
++    private _trialEnrollHooks(): TrialEnrollHooks | undefined {
++        const loaded = loadTrialConfig(trialConfigJson);
++        if (!loaded.ok) return undefined;
++        return makeTrialEnrollHooks({ search: previewSearch(), ledger: this._trialLedger, config: loaded.config, data: trialEnrollDataJson as TrialEnrollBonusData });
++    }
++
+     /** 十歲歷練預覽：只有預覽開關（previewSearch，公開版為空字串）且 ?trialPath=1 才會做事；找第一名 10 歲且本場還沒歷練的孩子開頁 */
+     private async _mountTenYearTrialPreview(): Promise<void> {
+         if (!isTenYearTrialPreviewOn(previewSearch())) return;
+diff --git a/i18n-requests/1228-c-trial-enroll.json b/i18n-requests/1228-c-trial-enroll.json
+new file mode 100644
+index 0000000000..f1c14c5980
+--- /dev/null
++++ b/i18n-requests/1228-c-trial-enroll.json
+@@ -0,0 +1,12 @@
++{
++  "task": "十歲歷練入學加成提示（?trialPath=1）：入學成功時的 toast",
++  "requests": [
++    {
++      "key": "ui.academy.flow.enroll.trial_bonus",
++      "zhTW": "因為歷練，{0}起始 +{1}",
++      "screen": "學府入學成功 toast（接在「進入學府」提示後面）",
++      "maxWidth": 24,
++      "note": "{0} 是孩子名字，{1} 是五維起始加成合計；只在 ?trialPath=1 且孩子有歷練獎勵時出現"
++    }
++  ]
++}
+diff --git a/tests/AcademyFlowBugRig.ts b/tests/AcademyFlowBugRig.ts
+index a65e67d897..cb7f836c68 100644
+--- a/tests/AcademyFlowBugRig.ts
++++ b/tests/AcademyFlowBugRig.ts
+@@ -8,6 +8,7 @@ import { isAcademyRecordActive, type AcademyRecordPort, type PersistedAcademyRec
+ import { GameClock } from '../assets/scripts/core/systems/GameClock';
+ import { supportCardAsMentorCard } from '../assets/scripts/core/systems/SupportCardMentorBridge';
+ import type { SupportCardV1 } from '../assets/scripts/shared/support/SupportCardConfig';
++import type { TrialEnrollHooks } from '../assets/scripts/core/systems/TenYearTrialEnrollBonus';
+ 
+ class FakePort implements AcademyRecordPort {
+     record: PersistedAcademyRecord | null = null;
+@@ -19,7 +20,7 @@ class FakePort implements AcademyRecordPort {
+ export interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
+ const newHost = (): FakeHost => ({ node: { active: false }, last: null });
+ 
+-export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage?: boolean } = {}) {
++export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage?: boolean; trialEnroll?: TrialEnrollHooks; roster?: AcademyChildLike[] } = {}) {
+     const port = new FakePort();
+     const rig = standaloneAcademyRig(port);
+     const enroll = newHost();
+@@ -27,7 +28,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage
+     const replace = newHost();
+     const toasts: string[] = [];
+     const page: { texts: Record<string, string>; actives: Record<string, boolean>; press: ((action: string) => void) | null } = { texts: {}, actives: {}, press: null };
+-    const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
++    const roster: AcademyChildLike[] = opts.roster ?? [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
+     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
+     const card = supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
+     let tokens = 3;
+@@ -55,6 +56,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage
+         admissionTurn: () => 0,
+         api: rig.api,
+         isActive: () => isAcademyRecordActive(port.record),
++        trialEnroll: opts.trialEnroll,
+     };
+     const ctrl = new AcademyFlowController<FakeHost>(deps);
+     await ctrl.mount();
+diff --git a/tests/AcademyTrialEnrollBonus.test.ts b/tests/AcademyTrialEnrollBonus.test.ts
+new file mode 100644
+index 0000000000..f8776db6fe
+--- /dev/null
++++ b/tests/AcademyTrialEnrollBonus.test.ts
+@@ -0,0 +1,193 @@
++/**
++ * AcademyTrialEnrollBonus.test.ts — 十歲歷練的起始加成接進學府入學流程（AcademyFlowController.enroll）
++ *
++ * 用真實的 AcademyFlowController（AcademyFlowBugRig 接線）；假的是：記錄存檔 port、API（rig.api）、
++ * 畫面宿主、Toast、教官卡與扣令。歷練本體是真的 TenYearTrialRun 跑到結算。
++ *
++ * 涵蓋規格要求的情境：只兌現一次、重複點擊、入學失敗後重試（不消耗）、存檔失敗（不消耗）、
++ * 取消後再入學（不消耗）、重新入學（已入學不能再入學）、關閉開關時與原來完全相同。
++ * 延後入學與旁聽在程式中沒有對應流程，見回報，不在此測。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { academyFlowBugRig, type AcademyFlowBugRig } from './AcademyFlowBugRig';
++import { loadTrialConfig, deriveTrialSeed, TenYearTrialConfig } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import { TenYearTrialRun, TrialRewardLedger, TrialRewardSummary } from '../assets/scripts/core/systems/TenYearTrialFlow';
++import { makeTrialEnrollHooks, type TrialEnrollBonusData, type TrialEnrollHooks } from '../assets/scripts/core/systems/TenYearTrialEnrollBonus';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++import rawEnroll from '../assets/resources/data/ten-year-trial-enroll.json';
++
++const CHILD_STATS = { str: 60, int: 40, lea: 50, cha: 30, pol: 20 };
++const DATA = rawEnroll as unknown as TrialEnrollBonusData;
++
++function loadConfig(): TenYearTrialConfig {
++    const r = loadTrialConfig(rawConfig);
++    if (!r.ok) throw new Error('ten-year-trial.json 驗證失敗: ' + r.errors.join('; '));
++    return r.config;
++}
++
++interface SnapHost { _snapshot(): { stats: Record<string, number> } | null; _deps: { api: { saveRecord: (r: unknown) => Promise<void>; acceptTask: (c: string, k: string) => Promise<string> } } }
++
++function statsOf(h: AcademyFlowBugRig): Record<string, number> {
++    const snap = (h.ctrl as unknown as SnapHost)._snapshot();
++    assert.isTrue(snap !== null, '入學後應有修業快照');
++    return { ...snap!.stats };
++}
++
++/** 直接用固定策略把一趟歷練跑到結算，獎勵進 ledger（與畫面同一條 TenYearTrialRun 路徑） */
++function runTrialToEnd(ledger: TrialRewardLedger, cfg: TenYearTrialConfig, childId: string): TrialRewardSummary[] {
++    const grants: TrialRewardSummary[] = [];
++    const run = new TenYearTrialRun(ledger, cfg, childId, (s) => { grants.push(s); });
++    const seed = deriveTrialSeed('world-seed-test', 'clan-uuid-test', childId, 1);
++    const started = run.start({ path: 'martial', seedHex: seed, childStats: CHILD_STATS });
++    assert.isTrue(started.ok, started.ok ? '' : started.reason);
++    let guard = 0;
++    while (!run.isFinished && guard < 600) {
++        guard += 1;
++        const st = run.state;
++        if (!st) break;
++        if (st.phase === 'roll') run.roll();
++        else if (st.phase === 'fork') run.chooseFork('safe');
++        else if (st.phase === 'event') run.chooseEvent('steady');
++        else if (st.phase === 'ending') run.chooseEnding(0);
++        else break;
++    }
++    assert.isTrue(run.isFinished, '歷練應跑到結算');
++    return grants;
++}
++
++/** 計數版掛鉤：包住真正的 hooks，記下 consume 次數 */
++function countingHooks(ledger: TrialRewardLedger, cfg: TenYearTrialConfig): TrialEnrollHooks & { consumes: number } {
++    const real = makeTrialEnrollHooks({ search: '?trialPath=1', ledger, config: cfg, data: DATA });
++    assert.isTrue(real !== undefined);
++    const out = {
++        consumes: 0,
++        bonusFor: (id: string) => real!.bonusFor(id),
++        consume: (id: string) => { out.consumes += 1; real!.consume(id); },
++    };
++    return out;
++}
++
++export function createAcademyTrialEnrollBonusSuite(): TestSuite {
++    const suite = new TestSuite('AcademyTrialEnrollBonus（十歲歷練 → 學府入學起始加成）');
++    const cfg = loadConfig();
++
++    suite.test('端到端：十歲歷練跑完 → 入學 → 起始五維比沒歷練時多出加成，且提示「因為歷練，少主起始 +X」', async () => {
++        const baseline = await academyFlowBugRig();
++        assert.isTrue(await baseline.ctrl.enroll(), '沒歷練的基準入學應成功');
++        const plain = statsOf(baseline);
++
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const expected = makeTrialEnrollHooks({ search: '?trialPath=1', ledger, config: cfg, data: DATA })!.bonusFor('c1')!;
++        assert.isTrue(expected.total > 0, '前提：武將路歷練應有加成');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        assert.isTrue(await h.ctrl.enroll(), '有歷練的入學應成功');
++        const boosted = statsOf(h);
++        assert.equals(boosted.str - plain.str, expected.stats.str, '武力應多出換算值');
++        assert.equals(boosted.lea - plain.lea, expected.stats.lea, '統率應多出換算值');
++        assert.equals(boosted.int, plain.int);
++        assert.equals(boosted.pol, plain.pol);
++        assert.equals(boosted.cha, plain.cha);
++        assert.isTrue(h.toasts.some((m) => m.indexOf(`因為歷練，少主起始 +${expected.total}`) >= 0), h.toasts.join(' | '));
++    });
++
++    suite.test('只兌現一次：入學成功後消耗；重新入學（已在修業中）被擋，加成不再給', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        assert.isTrue(await h.ctrl.enroll());
++        assert.equals(hooks.consumes, 1);
++        assert.isTrue(ledger.peekEnrollBonus('c1') === null, '入學後不再可兌現');
++        assert.isFalse(await h.ctrl.enroll(), '已在修業中不能再入學（重新入學）');
++        assert.equals(hooks.consumes, 1, '重新入學不再消耗');
++    });
++
++    suite.test('重複點擊／連點兩次：只有一次入學成功，只消耗一次', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        const results = await Promise.all([h.ctrl.enroll(), h.ctrl.enroll()]);
++        assert.equals(results.filter((r) => r).length, 1, '兩次點擊只能成功一次');
++        assert.equals(hooks.consumes, 1);
++    });
++
++    suite.test('入學失敗（人被占用）後重試：失敗不消耗，重試成功才兌現', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        const api = (h.ctrl as unknown as SnapHost)._deps.api;
++        const realAccept = api.acceptTask;
++        api.acceptTask = async () => { throw new Error('E330 x 已被 dispatch（j1）占用，不能指派 academy'); };
++        const tokensBefore = h.toasts.length;
++        assert.isFalse(await h.ctrl.enroll());
++        assert.equals(hooks.consumes, 0, '失敗不消耗');
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null, '失敗後獎勵仍在');
++        api.acceptTask = realAccept;
++        assert.isTrue(await h.ctrl.enroll(), '重試應成功');
++        assert.equals(hooks.consumes, 1);
++        assert.isTrue(h.toasts.length > tokensBefore);
++    });
++
++    suite.test('存檔失敗後重試：落盤沒成功就不消耗，重試成功才兌現', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        const api = (h.ctrl as unknown as SnapHost)._deps.api;
++        const realSave = api.saveRecord;
++        api.saveRecord = async () => { throw new Error('save down'); };
++        assert.isFalse(await h.ctrl.enroll());
++        assert.equals(hooks.consumes, 0, '存檔失敗不消耗');
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null);
++        api.saveRecord = realSave;
++        assert.isTrue(await h.ctrl.enroll());
++        assert.equals(hooks.consumes, 1);
++    });
++
++    suite.test('取消（關閉入學頁）不會消耗；之後再入學才兌現', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        h.ctrl.closeAll();
++        assert.equals(hooks.consumes, 0, '取消不消耗');
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null, '取消後獎勵仍可用');
++        await h.ctrl.openEnroll();
++        assert.isTrue(await h.ctrl.enroll());
++        assert.equals(hooks.consumes, 1);
++    });
++
++    suite.test('延後入學與旁聽：程式沒有對應流程，沒有額外消耗點（以 enroll 次數驗證）', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const hooks = countingHooks(ledger, cfg);
++        const h = await academyFlowBugRig({ trialEnroll: hooks });
++        // 只有 enroll() 會呼叫 consume；開頁、關頁、重開都不應消耗
++        await h.ctrl.openEnroll();
++        h.ctrl.closeAll();
++        await h.ctrl.openEnroll();
++        assert.equals(hooks.consumes, 0);
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null);
++    });
++
++    suite.test('開關關閉（沒有 ?trialPath=1）：完全不接線，入學快照與沒有歷練時相同', async () => {
++        const ledger = new TrialRewardLedger();
++        runTrialToEnd(ledger, cfg, 'c1');
++        const off = makeTrialEnrollHooks({ search: '', ledger, config: cfg, data: DATA });
++        assert.isTrue(off === undefined, '關閉時沒有掛鉤');
++        const a = await academyFlowBugRig();
++        const b = await academyFlowBugRig({ trialEnroll: off });
++        assert.isTrue(await a.ctrl.enroll());
++        assert.isTrue(await b.ctrl.enroll());
++        assert.equals(JSON.stringify(statsOf(a)), JSON.stringify(statsOf(b)), '關閉時兩邊起始五維完全相同');
++        assert.equals(ledger.grants.length, 1, '關閉時帳本仍只是記錄，沒有被消耗');
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null);
++        assert.isFalse(b.toasts.some((m) => m.indexOf('因為歷練') >= 0), '關閉時不出提示');
++    });
++
++    return suite;
++}
+diff --git a/tests/TenYearTrialEnrollBonus.test.ts b/tests/TenYearTrialEnrollBonus.test.ts
+new file mode 100644
+index 0000000000..a984f5878d
+--- /dev/null
++++ b/tests/TenYearTrialEnrollBonus.test.ts
+@@ -0,0 +1,162 @@
++/**
++ * TenYearTrialEnrollBonus.test.ts — 十歲歷練 → 學府入學起始加成（規格 §8.2）
++ *
++ * 涵蓋：換算（×0.3、平分兩條主五維、每項上限 +20、評級加成不計上限）、
++ * 帳本 peek／consume 只兌現一次、?trialPath=1 關閉時不接線、
++ * 以真實歷練跑到結算後的獎勵換算。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { loadTrialConfig, deriveTrialSeed, TenYearTrialConfig, TrialRouteId } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import { TenYearTrialRun, TrialRewardLedger, TrialRewardSummary } from '../assets/scripts/core/systems/TenYearTrialFlow';
++import {
++    applyTrialEnrollBonus, computeTrialEnrollBonus, makeTrialEnrollHooks, TrialEnrollBonusData,
++} from '../assets/scripts/core/systems/TenYearTrialEnrollBonus';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++import rawEnroll from '../assets/resources/data/ten-year-trial-enroll.json';
++
++function loadConfig(): TenYearTrialConfig {
++    const r = loadTrialConfig(rawConfig);
++    if (!r.ok) throw new Error('ten-year-trial.json 驗證失敗: ' + r.errors.join('; '));
++    return r.config;
++}
++
++const DATA = rawEnroll as unknown as TrialEnrollBonusData;
++const CHILD = { str: 60, int: 40, lea: 50, cha: 30, pol: 20 };
++
++function summary(path: TrialRouteId, points: number, grade: string, childId = 'c1'): TrialRewardSummary {
++    const attr: Record<TrialRouteId, number> = { martial: 0, leader: 0, civil: 0, mentor: 0 };
++    attr[path] = points;
++    return {
++        childId, path, grade, routeTitle: false, attr,
++        specialties: {}, treasures: [], flags: [],
++        childStats: { ...CHILD },
++    };
++}
++
++export function createTenYearTrialEnrollBonusSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialEnrollBonus（十歲歷練 → 入學起始加成）');
++    const cfg = loadConfig();
++
++    suite.test('換算：武將路 ×0.3 平分武力、統率；評級加成另加在兩條主五維', () => {
++        // 100 × 0.3 = 30，平分兩條 = 每條 15；評級絕 +3 → 每條 18
++        const b = computeTrialEnrollBonus(cfg, summary('martial', 100, 'S'), DATA);
++        assert.equals(b.stats.str, 18);
++        assert.equals(b.stats.lea, 18);
++        assert.equals(b.stats.int, 0);
++        assert.equals(b.stats.pol, 0);
++        assert.equals(b.stats.cha, 0);
++        assert.equals(b.total, 36);
++        assert.equals(b.route, 'martial');
++    });
++
++    suite.test('換算：文官路落在智力、政治；領袖路落在魅力、統率', () => {
++        const civil = computeTrialEnrollBonus(cfg, summary('civil', 100, 'C'), DATA);
++        assert.equals(civil.stats.int, 15);
++        assert.equals(civil.stats.pol, 15);
++        assert.equals(civil.stats.str, 0);
++        const leader = computeTrialEnrollBonus(cfg, summary('leader', 100, 'B'), DATA);
++        assert.equals(leader.stats.cha, 16);
++        assert.equals(leader.stats.lea, 16);
++    });
++
++    suite.test('上限：職業屬性換算每項最多 +20，評級加成不計入上限', () => {
++        // 200 × 0.3 = 60，平分 = 30，被夾成 20；絕 +3 後 23
++        const b = computeTrialEnrollBonus(cfg, summary('martial', 200, 'S'), DATA);
++        assert.equals(b.stats.str, 23);
++        assert.equals(b.stats.lea, 23);
++        assert.equals(DATA.perStatCap, 20);
++    });
++
++    suite.test('取整：小數一律無條件捨去（provisional）', () => {
++        // 33 × 0.15 = 4.95 → 4
++        const b = computeTrialEnrollBonus(cfg, summary('mentor', 33, 'C'), DATA);
++        assert.equals(b.stats.int, 4);
++        assert.equals(b.stats.cha, 4);
++    });
++
++    suite.test('零分與凡級：沒有加成', () => {
++        const zero = computeTrialEnrollBonus(cfg, summary('martial', 0, ''), DATA);
++        assert.equals(zero.total, 0);
++        const plain = computeTrialEnrollBonus(cfg, summary('martial', 5, 'C'), DATA);
++        assert.equals(plain.stats.str, 0);
++    });
++
++    suite.test('套用：加在起始五維上，單項不超過 500', () => {
++        const base = { str: 495, int: 10, lea: 10, cha: 10, pol: 10 };
++        const b = computeTrialEnrollBonus(cfg, summary('martial', 200, 'S'), DATA);
++        const out = applyTrialEnrollBonus(base, b);
++        assert.equals(out.str, 500);
++        assert.equals(out.lea, 33);
++        assert.equals(out.int, 10);
++    });
++
++    suite.test('換算數據檔標記 provisional，且只有規格給的數值照規格', () => {
++        assert.isTrue(DATA.provisional);
++        assert.equals(DATA.careerToStat.numerator / DATA.careerToStat.denominator, 0.3);
++        assert.equals(DATA.perStatCap, 20);
++        assert.equals(DATA.gradeBonus.S, 3);
++        assert.equals(DATA.gradeBonus.A, 2);
++        assert.equals(DATA.gradeBonus.B, 1);
++        assert.equals(DATA.gradeBonus.C, 0);
++        assert.equals(DATA.statCap, 500);
++        assert.equals(DATA.totalCap, 2000);
++    });
++
++    suite.test('帳本：沒有獎勵時 peek 為空；送出後可 peek；consume 只成功一次', () => {
++        const ledger = new TrialRewardLedger();
++        assert.isTrue(ledger.peekEnrollBonus('c1') === null);
++        assert.isFalse(ledger.consumeEnrollBonus('c1'), '沒有獎勵不能消耗');
++        assert.isTrue(ledger.grant(summary('martial', 50, 'A', 'c1')));
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null);
++        assert.isTrue(ledger.peekEnrollBonus('c1') !== null, 'peek 不改狀態');
++        assert.isTrue(ledger.consumeEnrollBonus('c1'));
++        assert.isFalse(ledger.consumeEnrollBonus('c1'), '第二次消耗失敗');
++        assert.isTrue(ledger.peekEnrollBonus('c1') === null, '消耗後 peek 為空');
++        assert.equals(ledger.grants.length, 1, '結算紀錄本身不被刪');
++    });
++
++    suite.test('開關：沒開 ?trialPath=1 時不接線（回傳 undefined）；開了才回傳掛鉤', () => {
++        const ledger = new TrialRewardLedger();
++        ledger.grant(summary('martial', 100, 'S', 'c1'));
++        const opts = { ledger, config: cfg, data: DATA };
++        assert.isTrue(makeTrialEnrollHooks({ ...opts, search: '' }) === undefined);
++        assert.isTrue(makeTrialEnrollHooks({ ...opts, search: '?trialPath=0' }) === undefined);
++        assert.isTrue(makeTrialEnrollHooks({ ...opts, search: null }) === undefined);
++        const hooks = makeTrialEnrollHooks({ ...opts, search: '?trialPath=1' });
++        assert.isTrue(hooks !== undefined);
++        assert.equals(hooks!.bonusFor('c1')!.total, 36);
++        assert.isTrue(hooks!.bonusFor('c2') === null);
++        hooks!.consume('c1');
++        assert.isTrue(hooks!.bonusFor('c1') === null, '消耗後不再給');
++    });
++
++    suite.test('端到端（資料層）：真實歷練跑到結算 → 帳本 → 入學加成數字', () => {
++        const seed = deriveTrialSeed('world-seed-test', 'clan-uuid-test', 'child-e2e', 1);
++        const ledger = new TrialRewardLedger();
++        const grants: TrialRewardSummary[] = [];
++        const run = new TenYearTrialRun(ledger, cfg, 'child-e2e', (s) => { grants.push(s); });
++        const started = run.start({ path: 'martial', seedHex: seed, childStats: CHILD });
++        assert.isTrue(started.ok, started.ok ? '' : started.reason);
++        let guard = 0;
++        while (!run.isFinished && guard < 600) {
++            guard += 1;
++            const st = run.state;
++            if (!st) break;
++            if (st.phase === 'roll') run.roll();
++            else if (st.phase === 'fork') run.chooseFork('safe');
++            else if (st.phase === 'event') run.chooseEvent('steady');
++            else if (st.phase === 'ending') run.chooseEnding(0);
++            else break;
++        }
++        assert.isTrue(run.isFinished, '歷練應跑完');
++        assert.equals(grants.length, 1);
++        const hooks = makeTrialEnrollHooks({ search: '?trialPath=1', ledger, config: cfg, data: DATA });
++        const bonus = hooks!.bonusFor('child-e2e');
++        assert.isTrue(bonus !== null, '跑完的歷練應有入學加成');
++        assert.equals(bonus!.route, 'martial');
++        assert.equals(bonus!.stats.str, bonus!.stats.lea, '武將路兩條主五維等量');
++        assert.isTrue(bonus!.total >= 0);
++    });
++
++    return suite;
++}
