@@ -15,6 +15,9 @@ import { settleEntrustedChild } from './FirstYearEntrust';
 import { seasonStoryId, type SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { seasonStoryCardModel } from '../../core/SeasonStoryCardModel';
+import type { CityUpgradePrompt } from '../../../core/systems/CityDevelopment';
+import { askCityUpgradeConfirm, cityTributeNameKey, cityTributeNameOf, openCityTributeTable } from '../../city-tribute/CityTributePage';
+import { cityUpgradeConfirmPress, cityUpgradePromptCard } from '../../city-tribute/CityTributeTableModel';
 import { UCUFLogger, LogCategory } from '../../core/UCUFLogger';
 import { UISkinResolver } from '../../core/UISkinResolver';
 import type { OutcomeCue } from '../../core/DomesticOutcomePlayback';
@@ -107,10 +110,13 @@ export class LobbyEventModals {
                 present: () => {
                     // 排隊期間可能換語系，輪到時重取
                     const model = seasonStoryCardModel(card, tr);
-                    if (!model) return Promise.resolve();
+                    const upgradeId = card.goUpgradeCityId;
+                    // 升級提示同一城同一階只出一次（大廳小卡提示過，這張就不再出）
+                    if (!model || (upgradeId && services().session.cityUpgradePromptSeen(upgradeId))) return Promise.resolve();
                     return surface.show(model).then((picked) => {
                         // null＝換場、清佇列時被收掉，不算看過
                         if (picked === null) return;
+                        if (upgradeId) services().session.markCityUpgradePrompted(upgradeId);
                         const recorded = this._recordStorySeen(card);
                         const go = card.goSkillId ?? card.goUpgradeCityId;
                         if (!go || picked !== 0) { void recorded; return; }
@@ -126,6 +132,75 @@ export class LobbyEventModals {
             };
             void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
         }
+    }
+
+    /** 大廳「可以升級」小卡（?cityTribute=1）：同一張小卡、同一條佇列；確認框或總表關掉前不放下一個窗 */
+    public cityUpgrade(offer: CityUpgradePrompt): void {
+        if (this._disposed) return;
+        const tr = (key: string, zhTW: string, ...args: string[]): string => services().i18n.tr(key, zhTW, ...args);
+        const nameKey = cityTributeNameKey(offer.cityId);
+        const card = cityUpgradePromptCard(offer, cityTributeNameOf(tr)(offer.cityId), nameKey);
+        const surface = new EventModalView(() => this._ctx.node(), {
+            rootName: 'SeasonStoryHost',
+            optionNames: ['btnStoryOptionA', 'btnStoryOptionB'],
+            skins: new UISkinResolver(),
+            raise: (root) => this._ctx.bringNodeToFront(root),
+        });
+        let following = false;
+        const job: EventModalJob = {
+            present: () => {
+                const { session } = services();
+                const model = seasonStoryCardModel(card, tr);
+                // 排隊期間已升級或已提示過就不出
+                if (!model || session.cityUpgradePrompt()?.cityId !== offer.cityId) return Promise.resolve();
+                return surface.show(model).then(async (picked) => {
+                    // null＝換場時被收掉，不算提示過
+                    if (picked === null) return;
+                    session.markCityUpgradePrompted(offer.cityId);
+                    if (picked !== 0 || this._disposed) return;
+                    following = true;
+                    try { await this._upgradeFromPrompt(offer); } finally { following = false; }
+                });
+            },
+            isShowing: () => surface.active || following,
+            cancel: () => { surface.dismiss(); },
+        };
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+    }
+
+    /** 走現有升級確認（確認框 → 壓存檔 → 升級 → 存一次）；要選大城類型的步驟開各城收益總表讓玩家選 */
+    private async _upgradeFromPrompt(offer: CityUpgradePrompt): Promise<void> {
+        const { session } = services();
+        const tr = (key: string, zhTW: string, ...args: string[]): string => services().i18n.tr(key, zhTW, ...args);
+        const node = this._ctx.node();
+        const host = node.scene?.getComponentInChildren(Canvas)?.node ?? node;
+        const save = async (): Promise<void> => { if (session.hasSaveService) await session.save(); };
+        const view = session.cityExpView(offer.cityId);
+        if (!view) return;
+        if (offer.chooseType) {
+            await new Promise<void>((resolve) => {
+                openCityTributeTable(host, session.cityTributeTableSnapshot(offer.cityId), tr, {
+                    hold: () => session.holdActionSaves(),
+                    autoAppoint: () => session.autoAppointOfficersRealm(),
+                    toast: (message) => this._ctx.toast?.(message),
+                    closed: resolve,
+                    upgrade: { view: (id) => session.cityExpView(id), apply: (id, t) => session.applyCityUpgrade(id, t), save },
+                });
+            });
+            return;
+        }
+        const result = await cityUpgradeConfirmPress({
+            hold: () => session.holdActionSaves(),
+            apply: (id, t) => session.applyCityUpgrade(id, t),
+            save,
+            confirm: () => askCityUpgradeConfirm(host, view, undefined, tr),
+        }, offer.cityId);
+        if (!result || this._disposed) return;
+        if (!result.ok) { if ('reason' in result) this._ctx.toast?.(result.reason); return; }
+        const posts = view.gains.find((g) => g.id === 'officers')?.to ?? '';
+        this._ctx.toast?.(tr('ui.city_upgrade.done_posts', '{0}升為{1}，官職格開到 {2} 格', cityTributeNameOf(tr)(offer.cityId), offer.nextTier.name, String(posts)));
+        // 開場故事接著走升級那張卡
+        this.story(session.pendingSeasonStories().filter((next) => next.id.startsWith('OPENING_')));
     }
 
     /** 看過紀錄走 story.trigger（既有 storyMeta）；失敗只記 log，下次進大廳同一季會再出 */

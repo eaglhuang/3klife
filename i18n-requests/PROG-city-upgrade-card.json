@@ -1,0 +1,12 @@
+{
+  "task": "PROG-city-upgrade-card",
+  "requests": [
+    {
+      "key": "ui.city_upgrade.ready_card",
+      "zhTW": "{city}可以升成{tier}了",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "大廳「可以升級」小卡（非升小城的階段）；{city} 城名；{tier} 升級後規模名。佔位符照抄。"
+    }
+  ]
+}

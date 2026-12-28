@@ -33,7 +33,7 @@ import { v66On } from '../systems/V66Switches';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, grantPlayerSeasonExp, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, type CityUpgradePrompt, grantPlayerSeasonExp, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING, CITY_DEV_TUNING } from '../systems/CityDevelopment';
 import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
@@ -5732,6 +5732,7 @@ export class GameSession implements AcademyRecordPort {
         this._unknownSaveFields = {};
         this._worldSave = {};
         this._eraStreak = 0;
+        this._cityUpgradePrompted.clear();
         this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
@@ -12326,6 +12327,47 @@ export class GameSession implements AcademyRecordPort {
         return { ok: check.ok, code, currentTier, nextTier, conditions, gains };
     }
 
+    /** 大廳「可以升級」小卡：提示過的「城:目前階」，只記在記憶體（不進存檔） */
+    private readonly _cityUpgradePrompted = new Set<string>();
+
+    private cityUpgradePromptKey(cityId: string): string {
+        return `${cityId}:${this.cityExpView(cityId)?.currentTier.id ?? ''}`;
+    }
+
+    public cityUpgradePromptSeen(cityId: string): boolean {
+        return this._cityUpgradePrompted.has(this.cityUpgradePromptKey(cityId));
+    }
+
+    public markCityUpgradePrompted(cityId: string): void {
+        this._cityUpgradePrompted.add(this.cityUpgradePromptKey(cityId));
+    }
+
+    /** 現在該提示升級的一座城（根據地優先）；沒有、提示過或旗標關回 null。chooseType＝要先選大城類型 */
+    public cityUpgradePrompt(): CityUpgradePrompt | null {
+        if (!cityTributeFlagged()) return null;
+        const home = homeCityId(this.playerHallMapSeat);
+        for (const cityId of [...this._playerCityList()].sort((a, b) => Number(b === home) - Number(a === home))) {
+            if (this.cityUpgradePromptSeen(cityId)) continue;
+            const check = this.cityUpgradeCheck(cityId);
+            const chooseType = check.code === 'large_type_not_chosen'
+                && CITY_DEV_TUNING.largeTypes.some((t) => this.cityUpgradeCheck(cityId, t.id).ok);
+            if ((check.ok || chooseType) && check.nextTier) return { cityId, nextTier: check.nextTier, chooseType };
+        }
+        return null;
+    }
+
+    /** 從大廳開各城收益總表用：有含這座城的季末快照就用它；讀檔後還沒換季時照現況算一份（只讀、不入帳） */
+    public cityTributeTableSnapshot(cityId: string): CityTributeSnapshot {
+        const kept = this._cityTributeSnapshot;
+        if (kept?.outlook.actual.rows.some((r) => r.cityId === cityId)) return kept;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const catalog = cityTributeCatalog(this.cityTributeHome());
+        const plain = this._playerCityList().map((id) => this.withDevScale(cityTributeCityOf(id, catalog)));
+        const cities = applyOfficerMulToCities(plain, this._officerAppointments, this.officerPostGenerals());
+        const outlook = lastSeasonFromStock(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, this._clock.state.currentSeason), this._saveExtra.cityExtra ?? {});
+        return { season, outlook, line: cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap) };
+    }
+
     /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕。前後數字各算一次；費用目前不收費 */
     public applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult {
         if (!cityTributeFlagged()) return { ok: false, success: false, code: 'flag_off', reason: '未開放' };
@@ -15003,6 +15045,7 @@ export class GameSession implements AcademyRecordPort {
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._worldSave = normalizeWorldSaveFields(snapshot);
         this._eraStreak = 0;
+        this._cityUpgradePrompted.clear();
         this._lordWorldEvents = [];
         // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
         this._worldEvents = createWorldEventQueue();

@@ -19,6 +19,9 @@ import { scaleNameOf } from '../../core/systems/CityDevelopment';
 const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
 
 /** 城名：和大地圖同一套（tr(nameKey, 中文預設)） */
+/** 城名的翻譯鍵；沒有就用城 id */
+export const cityTributeNameKey = (cityId: string): string => NAME_KEYS.get(cityId) ?? cityId;
+
 export function cityTributeNameOf(tr: CityTributeTr): (cityId: string) => string {
     return (cityId) => tr(NAME_KEYS.get(cityId) ?? cityId, cityZhFallback(cityId));
 }
@@ -41,6 +44,8 @@ function label(host: Node, name: string, value: string, box: UiBox, font: number
 export interface CityTributeTableActions {
     hold(): () => Promise<void>;
     autoAppoint(): number;
+    /** 總表關掉時（大廳小卡的彈窗佇列等它） */
+    closed?(): void;
     toast(message: string): void;
     /** 升級（?cityTribute=1 才給）：經驗頁只讀、升級走 applyCityUpgrade；save 在壓住期間呼叫，放行時寫一次 */
     upgrade?: {
@@ -53,35 +58,9 @@ export interface CityTributeTableActions {
 const AUTO_APPOINT_W = 132;
 const AUTO_APPOINT_H = 44;
 
-/** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
-export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
-    const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
-    const flat = tr('ui.city_tribute_table.flat', '持平');
-    const words = {
-        city: tr('ui.city_tribute_table.col_city', '城'),
-        gold: tr('ui.city_tribute_table.col_gold', '黃金'),
-        grain: tr('ui.city_tribute_table.col_grain', '軍糧'),
-        soldiers: tr('ui.city_tribute_table.col_soldiers', '可招兵（僅供參考）'),
-        total: tr('ui.city_tribute_table.total', '合計'),
-        empty: tr('ui.city_tribute_table.empty', '本季沒有城上繳'),
-    };
-    let body: Node | null = null;
-    let w = 0;
-    let h = 0;
-    /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
-    let expandedId: string | null = null;
-    let open = true;
-    /** 大城步驟玩家點的類型（每城一個；沒點就用第一個可選的） */
-    const picks: Record<string, CityLargeType> = {};
-    const chosenOf = (cityId: string): CityLargeType | null => picks[cityId] ?? null;
-    const viewOf = (cityId: string): CityExpView | null => actions?.upgrade?.view(cityId) ?? null;
-    /** 升級提示區（只有自己的城有經驗頁；沒有就沒有提示） */
-    const hintOf = (cityId: string, L: CityTributeTableLayout) => {
-        const view = viewOf(cityId);
-        return view ? cityUpgradeHint(view, chosenOf(cityId), cityTributeBandWidth(L), L.font.sub, tr) : null;
-    };
-    /** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
-    const askConfirm = (view: CityExpView, largeType?: CityLargeType): Promise<boolean> => new Promise<boolean>((resolve) => {
+/** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
+export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
         let settled = false;
         let confirmPopup: UiPopupHandle | null = null;
         const message = cityUpgradeConfirmText(view, largeType, tr);
@@ -112,7 +91,37 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         textHost = uiNode(confirmPopup.content, 'UpgradeConfirmBody');
         const size = confirmPopup.contentSize();
         drawConfirmText(size.width, size.height);
+
     });
+}
+
+/** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
+export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
+    const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
+    const flat = tr('ui.city_tribute_table.flat', '持平');
+    const words = {
+        city: tr('ui.city_tribute_table.col_city', '城'),
+        gold: tr('ui.city_tribute_table.col_gold', '黃金'),
+        grain: tr('ui.city_tribute_table.col_grain', '軍糧'),
+        soldiers: tr('ui.city_tribute_table.col_soldiers', '可招兵（僅供參考）'),
+        total: tr('ui.city_tribute_table.total', '合計'),
+        empty: tr('ui.city_tribute_table.empty', '本季沒有城上繳'),
+    };
+    let body: Node | null = null;
+    let w = 0;
+    let h = 0;
+    /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
+    let expandedId: string | null = null;
+    let open = true;
+    /** 大城步驟玩家點的類型（每城一個；沒點就用第一個可選的） */
+    const picks: Record<string, CityLargeType> = {};
+    const chosenOf = (cityId: string): CityLargeType | null => picks[cityId] ?? null;
+    const viewOf = (cityId: string): CityExpView | null => actions?.upgrade?.view(cityId) ?? null;
+    /** 升級提示區（只有自己的城有經驗頁；沒有就沒有提示） */
+    const hintOf = (cityId: string, L: CityTributeTableLayout) => {
+        const view = viewOf(cityId);
+        return view ? cityUpgradeHint(view, chosenOf(cityId), cityTributeBandWidth(L), L.font.sub, tr) : null;
+    };
     /** 升級鈕：先確認 → 壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
     const press = (cityId: string, largeType?: CityLargeType): void => {
         const upgrade = actions?.upgrade;
@@ -123,7 +132,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
             hold: () => actions.hold(),
             apply: (id, t) => upgrade.apply(id, t),
             save: () => upgrade.save(),
-            confirm: () => askConfirm(view, largeType),
+            confirm: () => askCityUpgradeConfirm(parent, view, largeType, tr),
         }, cityId, largeType).then((r) => {
             if (!open || r === null) return;
             if (r.ok) {
@@ -264,7 +273,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
         close: { corner: true, mask: false }, back: false,
     }, (event) => {
-        if (event.type === 'close') { open = false; popup.destroy(); return; }
+        if (event.type === 'close') { open = false; popup.destroy(); actions?.closed?.(); return; }
         if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
     });
     body = uiNode(popup.content, 'CityTributeBody');

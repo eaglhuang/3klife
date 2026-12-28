@@ -3,6 +3,9 @@
  * 數字全部來自季末入帳的快照（GameSession.cityTributeSnapshot），這裡只排序、加總、配字，不重算公式。
  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
  */
+import { openingLineZh } from '../../core/systems/OpeningStory';
+import type { CityUpgradePrompt } from '../../core/systems/CityDevelopment';
+import type { SeasonStoryCard } from '../../core/systems/SeasonStoryEvents';
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
 import type { CityExpView, CityLargeType, CityScoutResult, CityScoutText, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
@@ -541,3 +544,16 @@ export async function cityUpgradeConfirmPress(deps: CityUpgradeConfirmDeps, city
     if (!(await deps.confirm())) return null;
     return cityUpgradePress(deps, cityId, largeType);
 }
+
+/** 大廳「可以升級」小卡：沿用開場故事的季事件小卡。升小城用那張卡原本的兩句，其他階用「{city}可以升成{tier}了」 */
+export function cityUpgradePromptCard(offer: CityUpgradePrompt, cityName: string, nameKey: string): SeasonStoryCard {
+    const town = offer.nextTier.id === 'small';
+    const first = town ? 'ui.opening.town_ready' : 'ui.city_upgrade.ready_card';
+    return {
+        id: `CITY_UPGRADE_${offer.cityId}`, clueId: '', year: 0, season: 0, generalIds: [], generalId: '',
+        standInName: cityName, titleKey: nameKey, lineKeys: [first], lineZh: [town ? openingLineZh(first) : '{city}可以升成{tier}了'],
+        bodyKey: 'ui.opening.town_ready_gain', bodyZh: openingLineZh('ui.opening.town_ready_gain'),
+        vars: { city: cityName, tier: offer.nextTier.name }, goUpgradeCityId: offer.cityId,
+    };
+}
+

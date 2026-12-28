@@ -645,3 +645,11 @@ export function decodeCityDev(raw: unknown): CityDevState {
 }
 
 export { ITEM_LABEL as CITY_DEV_ITEM_LABEL, SCALE_ORDER as CITY_DEV_SCALE_ORDER, LARGE_TYPE_ORDER as CITY_DEV_LARGE_TYPE_ORDER };
+
+/** 大廳「可以升級」小卡要的資料（GameSession.cityUpgradePrompt） */
+export interface CityUpgradePrompt {
+    readonly cityId: string;
+    readonly nextTier: { readonly id: string; readonly name: string };
+    /** 這一步要先選大城類型 */
+    readonly chooseType: boolean;
+}

@@ -1523,6 +1523,7 @@ export class LobbyScene extends Component {
         // 看小卡前關掉遊戲（或換場、轉向重載）：同一季還沒看過的補出
         this._noteStories(services().session.pendingSeasonStories());
         this._eventModals.story(services().session.pendingSeasonStories());
+        this._offerCityUpgrade();
         this._bindSaveRecoveryToast();
         void this._applyGachaMentorJournal();
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
@@ -7782,6 +7783,16 @@ export class LobbyScene extends Component {
         if (!session.applyCityUpgrade(cityId).ok) return;
         if (session.hasSaveService) await session.save();
         if (this.node?.isValid) this._eventModals.story(session.pendingSeasonStories());
+    }
+
+    /** 回大廳時城市可以升級（?cityTribute=1）就跳小卡；別的窗開著先排隊，之後由浮層巡檢補出 */
+    private _offerCityUpgrade(): void {
+        if (!this.node?.isValid || !cityTributeFlagged()) return;
+        if (!services().session.cityUpgradePrompt()) return;
+        const busy = this._entryPopupsBusy() || !this._openingUiReady || this._isOpeningInProgress() || !isHallIdle(this._activeCanvasHostNames());
+        if (this._windows.hold('cityUpgrade', () => this._offerCityUpgrade(), busy)) return;
+        const offer = services().session.cityUpgradePrompt();
+        if (offer) this._eventModals.cityUpgrade(offer);
     }
 
     /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
