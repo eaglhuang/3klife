@@ -1,0 +1,127 @@
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index c08444a1a3..60dd39af99 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -152,18 +152,29 @@ export async function purchaseIntel(
+     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
+     // 補差額卻沒有比已知多就不收錢
+     if (memo && !addsIntel(memo.report, result.report)) return { ok: false, reason: 'nothing_new' };
++    // 直接買中級但方向沒打聽到：拿到的和便宜級一樣，只收便宜級的價、記成便宜級
++    let { tier, due } = offer;
++    let report = result.report;
++    let note = '';
++    const cheap = listIntelTiers(port.purchase).find((t) => t.detail === 'presence');
++    if (!memo && cheap && tier.detail === 'direction' && report.direction === 'moving') {
++        tier = cheap;
++        due = cheap.cost;
++        report = { ...report, tierId: cheap.id };
++        note = port.tr('ui.intel.mid_downgrade', '方向沒打聽到，只收 {0} 銀兩。', String(due));
++    }
+     const busy = paying.get(port.bought) ?? new Set<string>();
+     paying.set(port.bought, busy);
+     if (busy.has(key)) return { ok: false, reason: 'unavailable' };
+     busy.add(key);
+     try {
+-        if (!(await port.pay(offer.due))) return { ok: false, reason: 'no_silver' };
+-        const own = reportLines(port, result.report, offer.tier, names);
++        if (!(await port.pay(due))) return { ok: false, reason: 'no_silver' };
++        const own = reportLines(port, report, tier, names);
+         const lines = memo ? [
+             port.tr('ui.intel.upgraded', '探子回報更詳細的消息'), ...own,
+             port.tr('ui.intel.earlier', '先前聽到的：'), ...memo.own.slice(1),
+-        ] : own;
+-        port.bought.set(key, { tierId, own, lines, report: result.report });
++        ] : note ? [...own, note] : own;
++        port.bought.set(key, { tierId: tier.id, own, lines, report });
+         return { ok: true, lines };
+     } finally {
+         busy.delete(key);
+diff --git a/i18n-requests/intel-shop-1228.json b/i18n-requests/intel-shop-1228.json
+index de99f03270..b40b2579de 100644
+--- a/i18n-requests/intel-shop-1228.json
++++ b/i18n-requests/intel-shop-1228.json
+@@ -183,6 +183,13 @@
+       "screen": "diplomacy",
+       "maxWidth": 30,
+       "note": "內政頁提醒行"
++    },
++    {
++      "key": "ui.intel.mid_downgrade",
++      "zhTW": "方向沒打聽到，只收 {0} 銀兩。",
++      "screen": "diplomacy",
++      "maxWidth": 26,
++      "note": "中級沒中方向的說明"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/i18n-requests/intel-shop-1228.translations.json b/i18n-requests/intel-shop-1228.translations.json
+index f76941261f..0160c6527c 100644
+--- a/i18n-requests/intel-shop-1228.translations.json
++++ b/i18n-requests/intel-shop-1228.translations.json
+@@ -28,7 +28,8 @@
+       "ui.intel.nothing_new": "探子没打听到更多，这次不收钱。",
+       "ui.intel.mark_hostile": "有敌意",
+       "ui.intel.mark_friendly": "想交好",
+-      "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来"
++      "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来",
++      "ui.intel.mid_downgrade": "方向没打听到，只收 {0} 银两。"
+     },
+     "en": {
+       "ui.rival.ux.intel": "Ask around",
+@@ -56,7 +57,8 @@
+       "ui.intel.nothing_new": "Nothing more found. No charge.",
+       "ui.intel.mark_hostile": "Hostile",
+       "ui.intel.mark_friendly": "Friendly",
+-      "ui.intel.echo_domestic": "Scouts: {0} moves on you"
++      "ui.intel.echo_domestic": "Scouts: {0} moves on you",
++      "ui.intel.mid_downgrade": "No direction learned. Charged {0}."
+     },
+     "ja": {
+       "ui.rival.ux.intel": "聞き込み",
+@@ -84,7 +86,8 @@
+       "ui.intel.nothing_new": "新しい話はなし。代金は不要。",
+       "ui.intel.mark_hostile": "敵意あり",
+       "ui.intel.mark_friendly": "友好的",
+-      "ui.intel.echo_domestic": "密偵：{0}が狙っている"
++      "ui.intel.echo_domestic": "密偵：{0}が狙っている",
++      "ui.intel.mid_downgrade": "方向は掴めず。代金は{0}のみ。"
+     }
+   }
+ }
+\ No newline at end of file
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index ce3af8b2a1..c1ec8dd65d 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -131,6 +131,30 @@ export function createIntelShopSuite(): TestSuite {
+         assert.isTrue(top.ok && first.ok && top.lines.includes('探子回報更詳細的消息') && top.lines.includes('先前聽到的：'));
+     });
+ 
++    suite.test('直接買 60 沒中方向：只收 25、記成便宜級、說明原因；中了照收 60', async () => {
++        const directionAt = (season: number, id: string) => {
++            const r = buyIntel({ nationId: id, tierId: 'scout', wallet: { spend: () => true }, nextSeason: season, nations, nationNames: names, save: normalizeWorldStageSave(undefined), purchase: INTEL_PURCHASE_CANDIDATE });
++            return r.ok ? r.report : undefined;
++        };
++        const find = (match: (d: string) => boolean): [number, string] => {
++            for (let season = 1; season <= 60; season++) for (const id of Object.keys(names)) {
++                const r = directionAt(season, id);
++                if (r?.reliable && match(r.direction)) return [season, id];
++            }
++            throw new Error('找不到樣本');
++        };
++        for (const [match, paid, tierId] of [[(d: string) => d === 'moving', '25', 'rumor'], [(d: string) => d !== 'moving' && d !== 'quiet', '60', 'scout']] as const) {
++            const [season, id] = find(match);
++            const p = port(1000);
++            p.value.purchase = INTEL_PURCHASE_CANDIDATE;
++            p.value.nextSeason = () => season;
++            const r = await purchaseIntel(p.value, nations, names, id, 'scout');
++            assert.equals(paid, p.paid.join());
++            assert.equals(tierId, p.value.bought.get(`${season}|${id}`)!.tierId);
++            assert.equals(tierId === 'rumor', r.ok && r.lines.includes('方向沒打聽到，只收 25 銀兩。'));
++        }
++    });
++
+     suite.test('沒有比已知多就不收錢：同樣有動靜、同樣沒動靜；多了方向或對象才收', () => {
+         const base = { nationId: 'a', season: 1, tierId: 'x', reliable: true };
+         const moving = { ...base, direction: 'moving' as const };
