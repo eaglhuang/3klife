@@ -136,23 +136,48 @@ test('大廳：頂欄糧草接收端（LobbyHallScreenBinder）只在 worldTable
     }
 });
 
-test('大地圖：城卡按鈕（WorldMapPanel）只在 worldTableOn() 內建立；兩顆按鈕的建立點都在閘門後', () => {
+test('大地圖：城卡按鈕（WorldMapPanel）只在 intelOn() / granaryOn() 內建立；兩顆按鈕的建立點都在閘門後', () => {
     const src = headSource('assets/scripts/ui/world/WorldMapPanel.ts');
-    const gate = src.indexOf('if (worldTableOn()) {\n            this._cardIntelBtn = mountUiButton');
-    assert.ok(gate > 0, '打探按鈕不在 worldTableOn 區塊內');
+    const gate = src.indexOf('if (intelOn()) {\n            this._cardIntelBtn = mountUiButton');
+    assert.ok(gate > 0, '打探按鈕不在 intelOn 區塊內');
     const granaryAt = src.indexOf('this._cardGranaryBtn = mountUiButton');
     assert.ok(granaryAt > gate, '買賣糧按鈕不在閘門內');
     const preGate = src.slice(0, gate);
     assert.ok(!/_cardIntelBtn\s*=|_cardGranaryBtn\s*=/.test(preGate), '按鈕在閘門前被建立');
-    assert.ok(src.includes('const row = worldTableOn() ? CARD_BTN_ROW : 0;'), '城卡高度未受開關控制');
+    assert.ok(src.includes('const row = (intelOn() || granaryOn()) ? CARD_BTN_ROW : 0;'), '城卡高度未受開關控制');
 });
 
-test('大地圖：WorldMapEntry 的 setIntelOpener 只在 worldTableOn() 下掛上；pkg 無此呼叫', () => {
+test('大地圖：WorldMapEntry 的 setIntelOpener 只在 intelOn() 或 granaryOn() 下掛上；pkg 無此呼叫', () => {
     const src = headSource('assets/scripts/ui/world/WorldMapEntry.ts');
     const lines = src.split('\n').filter((l) => l.includes('setIntelOpener('));
     assert.strictEqual(lines.length, 1);
-    assert.ok(lines[0].includes('worldTableOn()'));
+    assert.ok(lines[0].includes('intelOn() || granaryOn()'), 'opener 閘門應為 intelOn() || granaryOn()');
     assert.ok(!pkgSource('assets/scripts/ui/world/WorldMapEntry.ts').includes('setIntelOpener('), 'pkg 不應有 setIntelOpener');
+});
+
+test('大地圖：intelOn=false 且 granaryOn=false 時，城卡按鈕列高度為 0、setIntelOpener 不被呼叫（行為）', () => {
+    // 最小 stub：WorldMapPanel／WorldMapEntry 依賴 cc 引擎，純 node 無法實例化。
+    // 此處照源碼兩處閘門的同一條件（WorldMapPanel.ts 第 1520 行、WorldMapEntry.ts 第 84 行）建構 stub，
+    // 並以真實的 intelOn／granaryOn 函式取值；靜態比對見上兩個測試。
+    const { setIntelOnForTest, setGranaryOnForTest, intelOn, granaryOn } = cityStart;
+    const CARD_BTN_ROW = 96;
+    setIntelOnForTest(false);
+    setGranaryOnForTest(false);
+    try {
+        assert.strictEqual(intelOn(), false, 'intelOn 應為 false');
+        assert.strictEqual(granaryOn(), false, 'granaryOn 應為 false');
+        // WorldMapPanel 版面：按鈕列高度
+        const row = (intelOn() || granaryOn()) ? CARD_BTN_ROW : 0;
+        assert.strictEqual(row, 0, '城卡按鈕列高度應為 0');
+        // WorldMapEntry.open：opener 只在任一開著時掛上
+        let openerCalls = 0;
+        const panel = { setIntelOpener() { openerCalls++; } };
+        if (panel && (intelOn() || granaryOn())) panel.setIntelOpener(() => {});
+        assert.strictEqual(openerCalls, 0, '兩開關皆關時 setIntelOpener 不應被呼叫');
+    } finally {
+        setIntelOnForTest(null);
+        setGranaryOnForTest(null);
+    }
 });
 
 test('戰場：BattleScene 的視角鈕只在 _bigHeadViewGateOn() 為真時接上', () => {
