@@ -12948,6 +12948,14 @@ export class GameSession implements AcademyRecordPort {
         return this._autoSave && this._save ? this._savedClaimId : this._lastBattleClaimId;
     }
 
+    /**
+     * 接續暫存能不能用：沒有存檔服務、或最近一次寫檔失敗，就不存接續檔、不顯示「接續」，
+     * 戰鬥照一般流程結算（PROG-2-12795：不可發獎勵後只在記憶體記 lastBattleClaimId）
+     */
+    public get battleResumeSaveable(): boolean {
+        return this._autoSave && this._save !== null && !this._saveFailing;
+    }
+
     /** 上一場結好了但還沒寫進存檔 */
     public get battleClaimUnsaved(): boolean {
         return battleResumeEnabled() && this.savedBattleClaimId !== this._lastBattleClaimId;
