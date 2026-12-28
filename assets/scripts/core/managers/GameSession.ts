@@ -2374,6 +2374,8 @@ export class GameSession implements AcademyRecordPort {
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
         // 屆次傳承：留下這一屆的評級、師恩等級與最高羈絆教官，下一屆入學時換成起跑加成（旗標預設關）
         this._lastAcademyGraduate = academyLastGraduateOf(generalId, plan);
+        // 城市經驗（?cityTribute=1）：學府修業真的結業（本屆紀錄存在且已結業）才記一次；沒有進行中的修業不記
+        if (ownsRecord) this.recordCityActivity(null, 'general', 'academy', generalId, generalId === this._leadGeneralId);
         if (ownsRecord) this._setAcademyRecord(null);
         if (this._autoSave && this._save) {
             await this.save(io?.save);

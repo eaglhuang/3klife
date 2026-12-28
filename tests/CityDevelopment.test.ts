@@ -665,13 +665,41 @@ export function createCityDevelopmentSuite(): TestSuite {
             const a = find(id);
             assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
         }
-        for (const id of ['shop_open', 'academy_class', 'academy', 'mishap_duel']) {
+        for (const id of ['shop_open', 'academy_class', 'mishap_duel']) {
             assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
         }
+        assert.isTrue(find('academy') !== undefined && find('academy')?.recordPoint !== null && find('academy')?.recordPoint !== undefined, 'academy 學府結業已接線');
         assert.equals('smithing', lifeCityActivityOf('smithing').activityId);
         assert.equals('life_skill', lifeCityActivityOf('no_such_skill').activityId, '不認得的技能落到 life_skill');
         assert.equals('cooking_brew', lifeCityActivityOf('cooking', 'cooking_brew').activityId, '明講的活動優先');
         assert.equals('merchant', lifeCityActivityOf('x', 'trading').actor);
+    });
+
+    suite.test('學堂結業記一次（旗標開，修業真的結業）；沒有進行中的修業不記；旗標關閉不記、快照沒有 cityDev', async () => {
+        FriendshipService.resetInstance();
+        const counted = (s: GameSession) => Object.keys((s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used).filter((k) => k.endsWith('|academy') && k.split('|').length === 2).length;
+        const graduatedRecord = () => ({
+            committed: { graduated: true, childId: 'lead', stats: { str: 210, lea: 180, int: 150, pol: 120, cha: 140 }, learnedTactics: [], learnedTraits: [] },
+            before: null, action: null, frozenGameTime: { totalSeasonsElapsed: 12 }, onboardingDone: [], borrowLedger: {},
+        });
+        await withFlag(true, async () => {
+            const s = await wiredSessionWith(['lead', 'b']);
+            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '沒有修業紀錄也能結業（名冊照寫）');
+            assert.equals(0, counted(s), '沒有進行中的修業：不記（沒有完成）');
+            (s as unknown as { _academyRecord: unknown })._academyRecord = graduatedRecord();
+            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '完成結業');
+            assert.equals(1, counted(s), '結業的學堂記一次');
+            assert.equals(false, (s as unknown as { isAcademyActive: boolean }).isAcademyActive, '結業後紀錄已清');
+            await s.graduateFromAcademy('lead', graduatedRecord().committed as never);
+            assert.equals(1, counted(s), '紀錄已清，再結業不記');
+        });
+        await withFlag(false, async () => {
+            const s = await wiredSessionWith(['lead', 'b']);
+            (s as unknown as { _academyRecord: unknown })._academyRecord = graduatedRecord();
+            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '旗標關閉：結業照常');
+            assert.equals(0, counted(s), '旗標關閉不記');
+            assert.equals(false, Object.prototype.hasOwnProperty.call(s.createSnapshot(new Date(0)), 'cityDev'), '旗標關：快照沒有 cityDev 欄位');
+        });
     });
 
     suite.test('首城殘破、首年典型行動四季內達到小城（玩家按下升級）；官職開放數依規模，旗標關閉不變', async () => {
