@@ -1,5 +1,6 @@
 {
-  "sheetSize": 1024,
+  "sheetWidth": 1024,
+  "sheetHeight": 512,
   "pad": 2,
   "group": "v66-flow",
   "scale": 2,
@@ -8,9 +9,10 @@
   "sheets": [
     {
       "file": "v66_flow_atlas_1.png",
-      "size": 1024,
-      "images": 30,
-      "usedPct": 29.6
+      "width": 1024,
+      "height": 512,
+      "images": 33,
+      "usedPct": 69.1
     }
   ],
   "frames": {
@@ -29,8 +31,8 @@
     },
     "popup_card": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 230,
-      "y": 0,
+      "x": 0,
+      "y": 230,
       "w": 228,
       "h": 228,
       "insets": [
@@ -42,7 +44,7 @@
     },
     "save_card_gold": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 460,
+      "x": 230,
       "y": 0,
       "w": 228,
       "h": 228,
@@ -55,15 +57,15 @@
     },
     "dash_frame": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 690,
-      "y": 0,
+      "x": 230,
+      "y": 230,
       "w": 244,
       "h": 124
     },
     "grade_frame_b": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 690,
-      "y": 126,
+      "x": 230,
+      "y": 356,
       "w": 132,
       "h": 132,
       "insets": [
@@ -75,8 +77,8 @@
     },
     "input_box": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 824,
-      "y": 126,
+      "x": 364,
+      "y": 356,
       "w": 132,
       "h": 132,
       "insets": [
@@ -86,10 +88,34 @@
         58
       ]
     },
+    "res_gold": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 460,
+      "y": 0,
+      "w": 132,
+      "h": 132,
+      "placeholder": true
+    },
+    "res_grain": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 476,
+      "y": 134,
+      "w": 132,
+      "h": 132,
+      "placeholder": true
+    },
+    "res_silver": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 594,
+      "y": 0,
+      "w": 132,
+      "h": 132,
+      "placeholder": true
+    },
     "tab_bg": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 0,
-      "y": 230,
+      "x": 498,
+      "y": 268,
       "w": 132,
       "h": 132,
       "insets": [
@@ -101,8 +127,8 @@
     },
     "value_box": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 134,
-      "y": 230,
+      "x": 610,
+      "y": 134,
       "w": 132,
       "h": 132,
       "insets": [
@@ -114,8 +140,8 @@
     },
     "reconnect_capsule": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 268,
-      "y": 230,
+      "x": 498,
+      "y": 402,
       "w": 92,
       "h": 76,
       "insets": [
@@ -127,15 +153,15 @@
     },
     "r_badge": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 958,
-      "y": 0,
+      "x": 592,
+      "y": 402,
       "w": 60,
       "h": 60
     },
     "spec_tag": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 936,
-      "y": 62,
+      "x": 728,
+      "y": 0,
       "w": 68,
       "h": 52,
       "insets": [
@@ -147,67 +173,67 @@
     },
     "cloud": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 362,
-      "y": 230,
+      "x": 592,
+      "y": 464,
       "w": 68,
       "h": 44
     },
     "count_badge": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 958,
-      "y": 116,
+      "x": 728,
+      "y": 54,
       "w": 52,
       "h": 52
     },
     "help_icon": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 958,
-      "y": 170,
+      "x": 632,
+      "y": 268,
       "w": 52,
       "h": 52
     },
     "ph_disaster": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 958,
-      "y": 224,
+      "x": 632,
+      "y": 322,
       "w": 52,
       "h": 52,
       "placeholder": true
     },
     "ph_harvest": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 432,
-      "y": 230,
+      "x": 654,
+      "y": 376,
       "w": 52,
       "h": 52,
       "placeholder": true
     },
     "ph_siege": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 362,
-      "y": 276,
+      "x": 662,
+      "y": 430,
       "w": 52,
       "h": 52,
       "placeholder": true
     },
     "spin_ring": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 268,
-      "y": 308,
+      "x": 686,
+      "y": 268,
       "w": 52,
       "h": 52
     },
     "warn_ring": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 486,
-      "y": 230,
+      "x": 686,
+      "y": 322,
       "w": 52,
       "h": 52
     },
     "lowest_tag": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 540,
-      "y": 230,
+      "x": 0,
+      "y": 460,
       "w": 60,
       "h": 44,
       "insets": [
@@ -219,8 +245,8 @@
     },
     "new_tag": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 602,
-      "y": 230,
+      "x": 62,
+      "y": 460,
       "w": 60,
       "h": 44,
       "insets": [
@@ -232,15 +258,15 @@
     },
     "check_badge": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 664,
-      "y": 260,
+      "x": 124,
+      "y": 460,
       "w": 44,
       "h": 44
     },
     "bar_fill": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 540,
-      "y": 276,
+      "x": 170,
+      "y": 460,
       "w": 48,
       "h": 32,
       "insets": [
@@ -252,8 +278,8 @@
     },
     "bar_track": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 590,
-      "y": 276,
+      "x": 708,
+      "y": 376,
       "w": 48,
       "h": 32,
       "insets": [
@@ -265,8 +291,8 @@
     },
     "info_bar_fill": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 416,
-      "y": 284,
+      "x": 716,
+      "y": 410,
       "w": 48,
       "h": 32,
       "insets": [
@@ -278,8 +304,8 @@
     },
     "info_bar_track": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 466,
-      "y": 284,
+      "x": 716,
+      "y": 444,
       "w": 48,
       "h": 32,
       "insets": [
@@ -291,31 +317,31 @@
     },
     "check_mark": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 322,
-      "y": 308,
+      "x": 740,
+      "y": 268,
       "w": 36,
       "h": 36
     },
     "ph_arrow_down": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 710,
-      "y": 260,
+      "x": 740,
+      "y": 306,
       "w": 36,
       "h": 36,
       "placeholder": true
     },
     "ph_arrow_up": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 748,
-      "y": 260,
+      "x": 758,
+      "y": 344,
       "w": 36,
       "h": 36,
       "placeholder": true
     },
     "dot_red": {
       "sheet": "v66_flow_atlas_1.png",
-      "x": 786,
-      "y": 260,
+      "x": 498,
+      "y": 480,
       "w": 28,
       "h": 28
     }

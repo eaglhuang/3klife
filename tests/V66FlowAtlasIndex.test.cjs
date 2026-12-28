@@ -30,13 +30,13 @@ test('查無小件回傳 null（不拋錯、不取到原型屬性）', () => {
     assert.strictEqual(idx.v66FlowFrameOf('toString'), null);
 });
 
-test('30 件全數可取，且子矩形在 1024 圖集內', () => {
+test('33 件全數可取，且子矩形在 1024 圖集內', () => {
     const names = Object.keys(manifest.frames);
-    assert.strictEqual(names.length, 30);
+    assert.strictEqual(names.length, 33);
     for (const n of names) {
         const f = idx.v66FlowFrameOf(n);
         assert.ok(f, n);
-        assert.ok(f.x >= 0 && f.y >= 0 && f.x + f.w <= manifest.sheetSize && f.y + f.h <= manifest.sheetSize, n);
+        assert.ok(f.x >= 0 && f.y >= 0 && f.x + f.w <= manifest.sheetWidth && f.y + f.h <= manifest.sheetHeight, n);
     }
 });
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * gen-v66-small-pieces.js — v66 小件（29→25 件＋占位 5 件）程式產生＋512 圖集（PROG-2-12785）。
+ * gen-v66-small-pieces.js — v66 小件（29→25 件＋占位 5 件）程式產生＋1024×512 圖集（PROG-2-12785）。
  *
  * 不手繪：圓角框、進度條、標籤、虛線框、圓點等，依設計色票用向量描出（3×3 超取樣抗鋸齒）。
  * 尺寸：輸出為 2 倍（design px × 2）。
@@ -29,7 +29,8 @@ const { applyToMeta } = require('./street-atlas-astc.js');
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_OUT = 'assets/resources/ui-atlas/v66-flow';
 const PREFIX = 'v66_flow_atlas';
-const SIZE = 1024;
+const SHEET_W = 1024;
+const SHEET_H = 512;
 const SS = 3; // 超取樣 3×3
 const K = 2; // 輸出倍率
 const BLEED = 2; // 外擴像素（輸出）
@@ -51,6 +52,9 @@ const C = {
     white: [0xff, 0xff, 0xff],
     cream: [0xf5, 0xec, 0xd6],
     goldDeep: [0xb8, 0x86, 0x2b],
+    grainBlock: [0xd8, 0xc0, 0x8a], // 糧草占位
+    goldBlock: [0xe8, 0xc8, 0x79], // 金占位
+    silverBlock: [0xb9, 0xa7, 0x7e], // 銀兩占位
 };
 
 // ---- 形狀判定（座標為設計 px，浮點） ----
@@ -226,6 +230,10 @@ const PIECES = [
         circle(8, 9, 2.2), circle(16, 9, 2.2), circle(12, 5, 2.2),
         circle(8, 14, 2.2), circle(16, 14, 2.2),
     ), C.goldDeep), null, { placeholder: true }),
+    // 頂欄資源圖示占位（64×64 色塊，圖到了直接換；名稱即 json frames 的 key）
+    P('res_grain', 64, 64, (d) => paint(d, 128, 128, roundRect(0, 0, 64, 64, 8), C.grainBlock), null, { placeholder: true }),
+    P('res_gold', 64, 64, (d) => paint(d, 128, 128, roundRect(0, 0, 64, 64, 8), C.goldBlock), null, { placeholder: true }),
+    P('res_silver', 64, 64, (d) => paint(d, 128, 128, roundRect(0, 0, 64, 64, 8), C.silverBlock), null, { placeholder: true }),
 ];
 
 /** 外擴：alpha 為 0 的像素，若 2px 內有不透明像素，RGB 取最近者；alpha 不變。 */
@@ -283,8 +291,8 @@ function insetsOf(p) {
  * ui-atlas-plan.js 的 shelf 裝箱在 77% 使用率時會分成兩張，故此處另用 MaxRects。
  * 只裝一張；裝不下回傳 failed（不自動加大）。
  */
-function packSingle(items, size) {
-    let free = [{ x: 0, y: 0, w: size, h: size }];
+function packSingle(items, sheetW, sheetH) {
+    let free = [{ x: 0, y: 0, w: sheetW, h: sheetH }];
     const placed = [];
     const failed = [];
     const order = [...items].sort((a, b) => b.w * b.h - a.w * a.h || a.rel.localeCompare(b.rel));
@@ -328,19 +336,19 @@ function run(argv) {
 
     const rendered = PIECES.map((p) => ({ p, ...renderPiece(p) }));
     const items = rendered.map((r) => ({ rel: r.p.name, w: r.W, h: r.H }));
-    const packed = packSingle(items, SIZE);
+    const packed = packSingle(items, SHEET_W, SHEET_H);
     if (packed.failed.length) {
-        console.error(`圖集 ${SIZE}×${SIZE} 裝不下：${packed.failed.join(', ')}`);
+        console.error(`圖集 ${SHEET_W}×${SHEET_H} 裝不下：${packed.failed.join(', ')}`);
         return 1;
     }
 
     const byName = Object.fromEntries(rendered.map((r) => [r.p.name, r]));
-    const canvas = Buffer.alloc(SIZE * SIZE * 4);
+    const canvas = Buffer.alloc(SHEET_W * SHEET_H * 4);
     const frames = {};
     for (const pl of packed.placed) {
         const r = byName[pl.rel];
         for (let y = 0; y < r.H; y++) {
-            r.buf.copy(canvas, ((pl.y + y) * SIZE + pl.x) * 4, y * r.W * 4, (y + 1) * r.W * 4);
+            r.buf.copy(canvas, ((pl.y + y) * SHEET_W + pl.x) * 4, y * r.W * 4, (y + 1) * r.W * 4);
         }
         const f = { sheet: `${PREFIX}_1.png`, x: pl.x, y: pl.y, w: r.W, h: r.H };
         const ins = insetsOf(r.p);
@@ -351,13 +359,13 @@ function run(argv) {
 
     const used = Object.values(frames);
     const px = used.reduce((s, f) => s + f.w * f.h, 0);
-    const usedPct = +((px / (SIZE * SIZE)) * 100).toFixed(1);
-    console.log(`v66 小件：${PIECES.length} 件（占位 ${PIECES.filter((p) => p.placeholder).length}），1 張圖集，${SIZE}×${SIZE}，使用率 ${usedPct}%`);
+    const usedPct = +((px / (SHEET_W * SHEET_H)) * 100).toFixed(1);
+    console.log(`v66 小件：${PIECES.length} 件（占位 ${PIECES.filter((p) => p.placeholder).length}），1 張圖集，${SHEET_W}×${SHEET_H}，使用率 ${usedPct}%`);
     if (dry) return 0;
 
     fs.mkdirSync(outDir, { recursive: true });
     const name = `${PREFIX}_1.png`;
-    const png = new PNG({ width: SIZE, height: SIZE });
+    const png = new PNG({ width: SHEET_W, height: SHEET_H });
     canvas.copy(png.data);
     const buf = PNG.sync.write(png);
     fs.writeFileSync(path.join(outDir, name), buf);
@@ -368,8 +376,8 @@ function run(argv) {
     fs.writeFileSync(pngMetaPath, JSON.stringify(meta, null, 2) + '\n');
 
     const manifest = {
-        sheetSize: SIZE, pad: PAD, group: 'v66-flow', scale: K, bleed: BLEED, stretch: STRETCH,
-        sheets: [{ file: name, size: SIZE, images: used.length, usedPct }],
+        sheetWidth: SHEET_W, sheetHeight: SHEET_H, pad: PAD, group: 'v66-flow', scale: K, bleed: BLEED, stretch: STRETCH,
+        sheets: [{ file: name, width: SHEET_W, height: SHEET_H, images: used.length, usedPct }],
         frames,
     };
     fs.writeFileSync(path.join(outDir, `${PREFIX}.json`), JSON.stringify(manifest, null, 2) + '\n');
@@ -387,7 +395,7 @@ function run(argv) {
     return 0;
 }
 
-module.exports = { PIECES, renderPiece, packSingle, run, insetsOf, SIZE, STRETCH, BLEED };
+module.exports = { PIECES, renderPiece, packSingle, run, insetsOf, SHEET_W, SHEET_H, STRETCH, BLEED };
 
 if (require.main === module) {
     process.exitCode = run(process.argv);
