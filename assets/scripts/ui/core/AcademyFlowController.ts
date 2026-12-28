@@ -722,8 +722,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         // 讀完就收掉「讀取中」，不讓它停在畫面上
         this._deps.hideToast?.();
-        if (this._deps.isActive()) await this.openSession();
-        else await this.openEnroll();
+        try {
+            if (this._deps.isActive()) await this.openSession();
+            else await this.openEnroll();
+        } catch (err) {
+            // 教官卡讀不到、畫面開到一半出錯：一樣要說一聲
+            console.warn('[AcademyFlow] 開學府畫面失敗', err);
+            this._deps.toast(this._t('sess.err.generic'));
+        }
     }
 
     public closeAll(): void {
@@ -965,7 +971,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const blockNotice = governing ? this._t('enroll.err.governor')
             : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
             : blockReason === 'no_token' ? this._t('enroll.need_token_next_season')
-            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
+            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor')
+            : child && elig.blocked ? this._t('enroll.err.failed', this._blockReasonText(child)) : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };

@@ -3303,7 +3303,8 @@ export class LobbyScene extends Component {
         const minEnrollAge = academyEnrollRules().minEnrollAge;
         const guard = buildAcademyEmptyGuardViewState({ candidateAges, minEnrollAge });
 
-        if (!guard.canOpenEnrollView) {
+        // 修業中一定回得去：候選名單沒收到這位學員時，不能改導去找子嗣
+        if (!guard.canOpenEnrollView && !session.isAcademyActive) {
             this._enqueueAcademyEmptyGuide(guard);
             return;
         }

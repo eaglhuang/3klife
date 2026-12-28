@@ -1,0 +1,215 @@
+{
+  "task": "dc-61-command-rating",
+  "requests": [
+    {
+      "key": "ui.command_rating.chip",
+      "zhTW": "統{0} {1}",
+      "screen": "sortie-setup",
+      "maxWidth": 6,
+      "note": "{0} 兵種簡稱，{1} 等級字母（不翻）；小牌"
+    },
+    {
+      "key": "ui.command_rating.short.engineer",
+      "zhTW": "械",
+      "screen": "sortie-setup",
+      "maxWidth": 2,
+      "note": "工兵簡稱"
+    },
+    {
+      "key": "ui.command_rating.enemy_unknown",
+      "zhTW": "統兵 ？",
+      "screen": "sortie-setup",
+      "maxWidth": 6,
+      "note": "敵將未打探"
+    },
+    {
+      "key": "ui.command_rating.title",
+      "zhTW": "{0}的統兵評價",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "{0} 武將名"
+    },
+    {
+      "key": "ui.command_rating.why",
+      "zhTW": "為什麼是這個評價（{0}）",
+      "screen": "sortie-setup",
+      "maxWidth": 20,
+      "note": "{0} 小牌文字"
+    },
+    {
+      "key": "ui.command_rating.even",
+      "zhTW": "沒有特別加分或扣分",
+      "screen": "sortie-setup",
+      "maxWidth": 16,
+      "note": "沒有任何原因可列"
+    },
+    {
+      "key": "ui.command_rating.with_tally",
+      "zhTW": "搭配虎符：{0}",
+      "screen": "sortie-setup",
+      "maxWidth": 16,
+      "note": "{0} 虎符部隊名"
+    },
+    {
+      "key": "ui.command_rating.no_tally",
+      "zhTW": "卡組沒有這個兵種的虎符",
+      "screen": "sortie-setup",
+      "maxWidth": 18,
+      "note": "目前兵種沒帶虎符"
+    },
+    {
+      "key": "ui.command_rating.reason.aptitude_top",
+      "zhTW": "{0}適性極佳",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因；{0} 兵種名"
+    },
+    {
+      "key": "ui.command_rating.reason.aptitude_good",
+      "zhTW": "{0}適性佳",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因；{0} 兵種名"
+    },
+    {
+      "key": "ui.command_rating.reason.aptitude_poor",
+      "zhTW": "{0}適性不佳",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因；{0} 兵種名"
+    },
+    {
+      "key": "ui.command_rating.reason.str_high",
+      "zhTW": "武力出眾",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.str_low",
+      "zhTW": "武力偏弱",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.int_high",
+      "zhTW": "智力出眾",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.int_low",
+      "zhTW": "智力偏弱",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.lea_high",
+      "zhTW": "統率出眾",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.lea_low",
+      "zhTW": "統率偏弱",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.age_peak",
+      "zhTW": "正值盛年",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.age_young",
+      "zhTW": "年紀尚輕",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.age_old",
+      "zhTW": "年事已高",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.tally",
+      "zhTW": "虎符助陣",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.tally_resonance",
+      "zhTW": "虎符相合",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.tally_fit",
+      "zhTW": "虎符搭配得宜",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.tally_unfit",
+      "zhTW": "虎符不合地形",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.strategist",
+      "zhTW": "參謀官相助",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.terrain_good",
+      "zhTW": "熟悉這裡的地形",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.terrain_bad",
+      "zhTW": "不熟這裡的地形",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.weather_good",
+      "zhTW": "擅長這種天氣",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.weather_bad",
+      "zhTW": "不擅長這種天氣",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    },
+    {
+      "key": "ui.command_rating.reason.reincarnation",
+      "zhTW": "轉生歷練",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分或扣分原因"
+    }
+  ]
+}

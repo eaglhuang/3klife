@@ -159,8 +159,8 @@ export function academyEnrollWideScreen(width: number, height: number, data: Aca
     // ── 控制模式／課程偏向 ──
     const modeY = mentorY + MENTOR_H + GAP;
     const bias = !!actives.btnAcEnrollBias;
-    /** 缺入學令：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
-    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
+    /** 缺入學令或入學鈕按不下去：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
+    const tokenNote = data.vm.needToken || !enabled.btnAcEnrollConfirm ? t.acEnrollNotice ?? '' : '';
     const helpW = 56;
     const modeX = tokenNote ? rx + helpW + GAP : rx;
     const rowW = rx + rw - modeX;
