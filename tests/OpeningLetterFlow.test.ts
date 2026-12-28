@@ -4,7 +4,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import {
-    INVITE_DONE_SEEN_ID, letterHintVisible, letterLineFor, letterReadSeenId, nextAfterInviteClosed, openingHeroineOf,
+    INVITE_DONE_SEEN_ID, letterHintVisible, letterLineFor, letterReadSeenId, nextAfterInviteClosed, nextAfterLobbySync, openingHeroineOf,
     openingLetterFlagged, openingSeenId, inviteVisibleFromStory,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { LETTER_REPLY_OPTIONS, LETTER_REPLY_RESPONSE, letterReplyResponseOf } from '../assets/scripts/core/systems/OpeningLetter';
@@ -23,25 +23,37 @@ export function createOpeningLetterFlowSuite(): TestSuite {
         assert.isFalse(letterHintVisible(seen, false, false, true), '旗標關 → 提示不出現');
         assert.isTrue(nextAfterInviteClosed(seenWith(INVITE_DONE_SEEN_ID), false) === 'none', '旗標關（完成）→ none');
         assert.isTrue(nextAfterInviteClosed({}, false, true) === 'none', '旗標關（跳過）→ none');
+        assert.isTrue(nextAfterLobbySync(seenWith(INVITE_DONE_SEEN_ID), false) === 'none', '旗標關（大廳同步）→ none');
     });
 
-    suite.test('(b) 邀約完成、旗標開 → 占位升級；寫入後 OPENING_upgrade 存在且不重跑', () => {
-        const seen = seenWith(INVITE_DONE_SEEN_ID);
-        assert.isTrue(nextAfterInviteClosed(seen, true) === 'placeholder_upgrade', '完成 → placeholder_upgrade');
-        const after = { ...seen, [UPGRADE_ID]: rec };
+    suite.test('(b) 前往（進街）卡收掉 → 不寫升級；豆腐完成（inviteDone）後大廳同步才寫，寫入後不重跑', () => {
+        const entered: Record<string, unknown> = {};
+        assert.isTrue(nextAfterInviteClosed(entered, true, false) === 'none', '前往收卡（非跳過）→ 不寫升級');
+        const done = seenWith(INVITE_DONE_SEEN_ID);
+        assert.isTrue(nextAfterLobbySync(done, true) === 'placeholder_upgrade', '大廳同步：inviteDone 有、upgrade 無 → placeholder_upgrade');
+        const after = { ...done, [UPGRADE_ID]: rec };
         assert.isTrue(after[UPGRADE_ID] !== undefined, '寫入後 OPENING_upgrade 存在');
-        assert.isTrue(nextAfterInviteClosed(after, true) === 'none', '已升級 → 不再跑');
+        assert.isTrue(nextAfterLobbySync(after, true) === 'none', '已升級 → 不再跑');
     });
 
-    suite.test('(c) 邀約跳過（只在記憶裡）、旗標開 → 占位升級照跑（不需要豆腐完成）', () => {
+    suite.test('(c) 邀約在大廳跳過（只在記憶裡）、旗標開 → 卡收掉即寫占位升級（不需要豆腐完成）', () => {
         const seen: Record<string, unknown> = {};
         assert.isTrue(inviteVisibleFromStory(seen, true), '跳過但未完成：邀約仍可再掛（直到升級）');
         assert.isTrue(nextAfterInviteClosed(seen, true, true) === 'placeholder_upgrade', '跳過 → placeholder_upgrade');
         assert.isFalse(seen[INVITE_DONE_SEEN_ID] !== undefined, '跳過不寫完成鍵');
+        assert.isTrue(nextAfterInviteClosed({ [UPGRADE_ID]: rec }, true, true) === 'none', '已升級 → 不重寫');
     });
 
     suite.test('(c2) 只是關掉卡、沒完成也沒跳過 → 不跑占位升級', () => {
         assert.isTrue(nextAfterInviteClosed({}, true, false) === 'none', '純關閉 → none');
+        assert.isTrue(nextAfterLobbySync({}, true) === 'none', '大廳同步：沒完成 → none');
+    });
+
+    suite.test('(c3) 前往後中途離開→重進：未完成、未跳過 → 邀約還在、升級不存在、大廳同步不寫升級', () => {
+        const seen: Record<string, unknown> = {};
+        assert.isTrue(inviteVisibleFromStory(seen, false), '重進 → 邀約還在');
+        assert.isTrue(seen[UPGRADE_ID] === undefined, '升級不存在');
+        assert.isTrue(nextAfterLobbySync(seen, true) === 'none', '大廳同步不寫升級');
     });
 
     suite.test('(d) 已升級、未讀信、大廳清空、能操作 → 提示可見', () => {

@@ -307,14 +307,23 @@ export function openingLetterFlagged(search: string = previewSearch()): boolean 
 export const letterReadSeenId = 'OPENING_letterRead';
 
 /**
- * 邀約收掉之後要不要跑「占位城市升級」（寫 OPENING_upgrade）。
+ * 占位城市升級（寫 OPENING_upgrade）——路徑 2a：邀約在大廳被跳過，卡收掉時直接寫。
  * 占位：真正的城市升級全屏之後由天下大地圖接；這裡只給 seen 鍵。
- * 條件：旗標開、還沒升級過、邀約已完成（seen 有 inviteDone）或已跳過（skipped，只在記憶裡）。
+ * 前往（進街）不走這裡：只有 skipped 為真才回 placeholder_upgrade。
  */
 export function nextAfterInviteClosed(seen: Record<string, unknown> | undefined, flagOn: boolean, skipped: boolean = false): 'placeholder_upgrade' | 'none' {
+    if (!flagOn || !skipped) return 'none';
+    return seen?.[openingSeenId('upgrade')] !== undefined ? 'none' : 'placeholder_upgrade';
+}
+
+/**
+ * 占位城市升級——路徑 2b：大廳同步時，邀約已完成（seen 有 inviteDone）且還沒升級 → 寫 OPENING_upgrade。
+ * 只在大廳判斷（呼叫端需確認街道層沒開），不在進街時寫。
+ */
+export function nextAfterLobbySync(seen: Record<string, unknown> | undefined, flagOn: boolean): 'placeholder_upgrade' | 'none' {
     if (!flagOn) return 'none';
     if (seen?.[openingSeenId('upgrade')] !== undefined) return 'none';
-    return inviteDoneFromSeen(seen) || skipped ? 'placeholder_upgrade' : 'none';
+    return inviteDoneFromSeen(seen) ? 'placeholder_upgrade' : 'none';
 }
 
 /**

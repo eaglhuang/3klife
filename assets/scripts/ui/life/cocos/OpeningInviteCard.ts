@@ -9,7 +9,7 @@
  */
 import { Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import { dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
@@ -93,7 +93,7 @@ function whenStreetReady(canvas: Node, done: (scene: LifeProtoScene) => void, tr
 }
 
 /** 開場版豆腐：蓋一層暗幕，玩法區照 LifeSkillPlayView 的版面，每幀 tick，結束即拆 */
-function startOpeningTofu(canvas: Node): void {
+function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
     const cui = canvas.getComponent(UITransform);
     if (!cui) return;
     const overlay = newUiNode('OpeningTofuPlay', canvas);
@@ -105,6 +105,8 @@ function startOpeningTofu(canvas: Node): void {
     const finish = (): void => {
         director.getScheduler().unschedule(tick, overlay);
         if (overlay.isValid) overlay.destroy();
+        // 開場信件旗標開時：豆腐玩完才記邀約完成（onFinish 只在旗標開時傳入）
+        onFinish?.();
     };
     const view = new LifeSkillPlayView(overlay, TOFU_RECT, TOFU_OPENING_ENTRY, t, Math.random, finish);
     const tick = (dt: number): void => {
@@ -120,12 +122,13 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     if (venueId === null) return;
     const entry = planNow();
     if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
-    // 進得去才記完成（進不去卡留著，不寫存檔）
-    void services().session.markOpeningInviteDone();
+    // 進得去才記完成（進不去卡留著，不寫存檔）。第一封信旗標開＋豆腐：改到豆腐玩完才記（中途離開→邀約還在）
+    const deferDone = entry.kind === 'street_tofu' && openingLetterFlagged();
+    if (!deferDone) void services().session.markOpeningInviteDone();
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {
         if (entry.kind === 'shop') scene.openVenueForOpening(entry.venueId);
-        else startOpeningTofu(canvas);
+        else startOpeningTofu(canvas, deferDone ? () => { void services().session.markOpeningInviteDone(); } : undefined);
         settle(card, model, onGone, false);
     });
 }

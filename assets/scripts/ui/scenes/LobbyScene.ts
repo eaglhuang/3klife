@@ -477,7 +477,7 @@ import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
 import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
-import { letterHintVisible, letterLineFor, nextAfterInviteClosed, openingLetterFlagged } from '../../core/systems/OpeningStory';
+import { letterHintVisible, letterLineFor, nextAfterInviteClosed, nextAfterLobbySync, openingLetterFlagged } from '../../core/systems/OpeningStory';
 import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
 import { openOpeningLetterHintCard, relayoutOpeningLetterHintCard } from '../life/cocos/OpeningLetterHintCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
@@ -7783,6 +7783,7 @@ export class LobbyScene extends Component {
     /** 開場邀約小卡（PROG-2-12792）：旗標開、進到「邀約」那一步、還沒關過才掛；掛上後只重排，不重建 */
     private _syncOpeningInvite(): void {
         if (!openingStoryFlagged()) return;
+        this._syncPlaceholderUpgrade();
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
         const s = services().session;
         const visit = openingInviteVisit();
@@ -7804,7 +7805,16 @@ export class LobbyScene extends Component {
     /** 開場邀約小卡的根節點；跳過、關閉或完成時由卡片清回 null（卡已 destroy，_openWindowIds 就不再佔格） */
     private _inviteNode: Node | null = null;
 
-    /** 邀約收掉（完成或跳過）之後：旗標開才跑。占位城市升級：只寫 OPENING_upgrade，真的城市升級全屏之後由天下大地圖接 */
+    /** 占位城市升級（路徑 2b）：大廳同步時，邀約已完成（OPENING_inviteDone）且還沒升級 → 寫 OPENING_upgrade。街道層開著時不寫（只在回大廳） */
+    private _syncPlaceholderUpgrade(): void {
+        if (!openingLetterFlagged()) return;
+        if (this._overlayChildren().some((c) => c.activeInHierarchy && c.name === STREET_LAYER_NODE)) return;
+        const s = services().session;
+        // 占位：只寫 seen 鍵，沒有升級全屏；之後換成天下大地圖的城市升級
+        if (nextAfterLobbySync(s.openingSeenDict(), true) === 'placeholder_upgrade') void s.markOpeningStorySeen(openingSeenId('upgrade'));
+    }
+
+    /** 占位城市升級（路徑 2a）：邀約在大廳被跳過、卡收掉之後寫；前往（進街）不寫。旗標開才跑 */
     private _afterInviteClosed(): void {
         if (!openingLetterFlagged()) return;
         const s = services().session;
