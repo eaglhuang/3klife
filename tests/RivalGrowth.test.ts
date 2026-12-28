@@ -5,7 +5,7 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { ERA_SHIFT_DOMAIN_RATIO } from '../assets/scripts/core/systems/RivalRiseFall';
 import { cityCanFall, lostCitiesTo, seasonsUntilFall } from '../assets/scripts/core/systems/PlayerSiegeLoss';
-import { cityTributeOf } from '../assets/scripts/core/systems/CityTribute';
+import { cityTributeCityOf, cityTributeSeasonOf } from '../assets/scripts/core/systems/CityTribute';
 import { homeCityId, playerCityIds } from '../assets/scripts/core/world/CityStartOwners';
 import { siegeCardLines, siegeMapTitle, siegeReportLines } from '../assets/scripts/core/systems/SiegeText';
 import { hegemonNews, hegemonNewsLines } from '../assets/scripts/core/systems/HegemonNews';
@@ -132,7 +132,8 @@ export function createRivalGrowthSuite(): TestSuite {
             assert.isTrue(!inner._playerCityList().includes(target), '城單不含它');
             assert.equals(before - 1, inner._playerCityList().length);
             assert.isTrue(!playerCityIds(session.playerHallMapSeat).includes(target), '大廳城主表');
-            assert.isTrue(!cityTributeOf(inner._playerCityList(), []).cities.toString().includes('NaN'));
+            const income = cityTributeSeasonOf(inner._playerCityList().map((id) => cityTributeCityOf(id)), [], 0);
+            assert.isTrue([income.gold, income.grain, income.soldiers].every((n) => Number.isFinite(n)));
             assert.equals(target, lostCitiesTo(session.peekLordWorldWars(), inner._worldSave.worldCities, 'wei')[0]);
             assert.isTrue(session.pendingLordDefense()?.cityId !== target);
             session.recordRivalCampaign([], 'wei', { win: true, world: session.rivals, playerStrength: 1, enemyStrength: 0, enemyLosses: 0, goldReward: 0, territoryGained: true, lines: [] });

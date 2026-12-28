@@ -31,7 +31,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
+import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
@@ -11467,10 +11467,11 @@ export class GameSession implements AcademyRecordPort {
         // 季末第 ①c 步：各城上繳（?cityTribute=1）。和收成一樣跟著 lastSettledSeason 只入一次
         let tribute: CityTributeLine | undefined;
         if (cityTributeFlagged() && worldTableOn()) {
-            const due = cityTributeOf(this._playerCityList(), this._worldSave.worldWars ?? []);
-            const added = Math.max(0, Math.min(this._military.foodCap, this._military.food + due.food) - this._military.food);
-            this._military = { ...this._military, food: this._military.food + added };
-            tribute = { ...due, food: added };
+            const catalog = cityTributeCatalog(this.playerHallMapSeat);
+            const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+            const due = cityTributeLineOf(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)).actual, this._military.food, this._military.foodCap);
+            this._military = { ...this._military, food: this._military.food + due.food };
+            tribute = due;
         }
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {

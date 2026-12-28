@@ -5,5 +5,249 @@
   "summer": 35,
   "autumn": 80,
   "winter": 10,
-  "cityTribute": { "note": "各城每季上繳（?cityTribute=1 才生效）；暫定", "grainPerCity": 1, "grainCap": 30, "goldPerCity": 4, "goldCap": 60 }
+  "cityTribute": {
+    "note": "各城每季上繳（?cityTribute=1 才生效）；每城自己算（城級、首都、特產、地形、被圍、易主、太守）。暫定，待 PM 裁決。沒有人口、民心、太守資料的城一律乘 1。 季別權重（seasonGold／seasonGrain）暫定：春收黃金稅最多、秋收軍糧最多；夏冬只有小額商稅。 治所三城（擴張順序前三座）全額，其餘城金、糧乘 farGoldMul／farGrainMul（每季至少 1）。scaleByTier 是沒有人口民心資料時的顯示用「規模值」。",
+    "defaultPreset": "B",
+    "presets": {
+      "A": {
+        "label": "暫定 A（34 城約 1.5 倍開局三城）",
+        "gold": {
+          "famous": 40,
+          "mid": 24,
+          "pass": 18,
+          "port": 18,
+          "small": 12
+        },
+        "grain": {
+          "famous": 24,
+          "mid": 16,
+          "pass": 12,
+          "port": 12,
+          "small": 9
+        },
+        "soldiers": {
+          "famous": 1200,
+          "mid": 600,
+          "small": 300,
+          "pass": 400,
+          "port": 500
+        },
+        "capitalMul": 1.2,
+        "specialtyGoldMul": 1.1,
+        "farmingGrainMul": 1.2,
+        "smithingSoldierMul": 1.2,
+        "terrainMul": {
+          "river_delta": 1.1,
+          "river_plain": 1.05,
+          "loess_north": 1,
+          "coastal_plain": 1,
+          "southern_hills": 0.95,
+          "basin_green": 1.05,
+          "mountain_valley": 0.9,
+          "tropical_jungle": 0.9,
+          "tropical_coast": 0.95,
+          "frontier_north": 0.85,
+          "steppe_grass": 0.8,
+          "desert_loess": 0.8
+        },
+        "recentCaptureMul": 0.5,
+        "noGovernorMul": 1,
+        "seasonGold": {
+          "spring": 2.0,
+          "summer": 0.5,
+          "autumn": 1.0,
+          "winter": 0.5
+        },
+        "seasonGrain": {
+          "spring": 0.5,
+          "summer": 0.25,
+          "autumn": 2.5,
+          "winter": 0.25
+        },
+        "farGoldMul": 0.052,
+        "farGrainMul": 0
+      },
+      "B": {
+        "label": "暫定 B（34 城約 2 倍開局三城）",
+        "gold": {
+          "famous": 40,
+          "mid": 24,
+          "pass": 18,
+          "port": 18,
+          "small": 12
+        },
+        "grain": {
+          "famous": 24,
+          "mid": 16,
+          "pass": 12,
+          "port": 12,
+          "small": 9
+        },
+        "soldiers": {
+          "famous": 1600,
+          "mid": 900,
+          "small": 450,
+          "pass": 600,
+          "port": 750
+        },
+        "capitalMul": 1.2,
+        "specialtyGoldMul": 1.1,
+        "farmingGrainMul": 1.2,
+        "smithingSoldierMul": 1.2,
+        "terrainMul": {
+          "river_delta": 1.1,
+          "river_plain": 1.05,
+          "loess_north": 1,
+          "coastal_plain": 1,
+          "southern_hills": 0.95,
+          "basin_green": 1.05,
+          "mountain_valley": 0.9,
+          "tropical_jungle": 0.9,
+          "tropical_coast": 0.95,
+          "frontier_north": 0.85,
+          "steppe_grass": 0.8,
+          "desert_loess": 0.8
+        },
+        "recentCaptureMul": 0.5,
+        "noGovernorMul": 1,
+        "seasonGold": {
+          "spring": 2.0,
+          "summer": 0.5,
+          "autumn": 1.0,
+          "winter": 0.5
+        },
+        "seasonGrain": {
+          "spring": 0.5,
+          "summer": 0.25,
+          "autumn": 2.5,
+          "winter": 0.25
+        },
+        "farGoldMul": 0.118,
+        "farGrainMul": 0.083
+      },
+      "C": {
+        "label": "暫定 C（34 城約 2.5 倍開局三城）",
+        "gold": {
+          "famous": 40,
+          "mid": 24,
+          "pass": 18,
+          "port": 18,
+          "small": 12
+        },
+        "grain": {
+          "famous": 24,
+          "mid": 16,
+          "pass": 12,
+          "port": 12,
+          "small": 9
+        },
+        "soldiers": {
+          "famous": 2000,
+          "mid": 1200,
+          "small": 600,
+          "pass": 800,
+          "port": 1000
+        },
+        "capitalMul": 1.2,
+        "specialtyGoldMul": 1.1,
+        "farmingGrainMul": 1.2,
+        "smithingSoldierMul": 1.2,
+        "terrainMul": {
+          "river_delta": 1.1,
+          "river_plain": 1.05,
+          "loess_north": 1,
+          "coastal_plain": 1,
+          "southern_hills": 0.95,
+          "basin_green": 1.05,
+          "mountain_valley": 0.9,
+          "tropical_jungle": 0.9,
+          "tropical_coast": 0.95,
+          "frontier_north": 0.85,
+          "steppe_grass": 0.8,
+          "desert_loess": 0.8
+        },
+        "recentCaptureMul": 0.5,
+        "noGovernorMul": 1,
+        "seasonGold": {
+          "spring": 2.0,
+          "summer": 0.5,
+          "autumn": 1.0,
+          "winter": 0.5
+        },
+        "seasonGrain": {
+          "spring": 0.5,
+          "summer": 0.25,
+          "autumn": 2.5,
+          "winter": 0.25
+        },
+        "farGoldMul": 0.181,
+        "farGrainMul": 0.151
+      },
+      "D": {
+        "label": "暫定 D（34 城約 3.5 倍，小城較有感）",
+        "gold": {
+          "famous": 40,
+          "mid": 24,
+          "pass": 18,
+          "port": 18,
+          "small": 12
+        },
+        "grain": {
+          "famous": 24,
+          "mid": 16,
+          "pass": 12,
+          "port": 12,
+          "small": 9
+        },
+        "soldiers": {
+          "famous": 1600,
+          "mid": 900,
+          "small": 450,
+          "pass": 600,
+          "port": 750
+        },
+        "capitalMul": 1.2,
+        "specialtyGoldMul": 1.1,
+        "farmingGrainMul": 1.2,
+        "smithingSoldierMul": 1.2,
+        "terrainMul": {
+          "river_delta": 1.1,
+          "river_plain": 1.05,
+          "loess_north": 1,
+          "coastal_plain": 1,
+          "southern_hills": 0.95,
+          "basin_green": 1.05,
+          "mountain_valley": 0.9,
+          "tropical_jungle": 0.9,
+          "tropical_coast": 0.95,
+          "frontier_north": 0.85,
+          "steppe_grass": 0.8,
+          "desert_loess": 0.8
+        },
+        "recentCaptureMul": 0.5,
+        "noGovernorMul": 1,
+        "seasonGold": {
+          "spring": 2.0,
+          "summer": 0.5,
+          "autumn": 1.0,
+          "winter": 0.5
+        },
+        "seasonGrain": {
+          "spring": 0.5,
+          "summer": 0.25,
+          "autumn": 2.5,
+          "winter": 0.25
+        },
+        "farGoldMul": 0.296,
+        "farGrainMul": 0.28
+      }
+    },
+    "scaleByTier": {
+      "famous": 100,
+      "mid": 60,
+      "pass": 40,
+      "port": 45,
+      "small": 30
+    }
+  }
 }
