@@ -271,7 +271,9 @@ function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     /** 立繪至少留這麼高 */
     const heroMin = 170;
     const progTotal = v.progress ? PROG_H + GAP : 0;
-    const room = bodyBottom - bodyTop - NAME_H - progTotal - statH - GAP * 3;
+    // 監考一行夾在五維卡與收穫卡之間（有才佔高度）
+    const procH = v.proctor ? 26 : 0;
+    const room = bodyBottom - bodyTop - NAME_H - progTotal - statH - procH - GAP * 3;
     // 收穫卡：放得下就依內容高；太長只佔到「立繪還有 250」為止（至少放得下看全部鈕）
     const want = v.result ? (lines ? 40 + textH : 0) : 172;
     const cap = v.result ? Math.max(TAP + 80, room - 250) : want;
@@ -280,7 +282,8 @@ function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
     const moreMinH = 32 + 24 + GAP + TAP + 8;
     if (v.result && lines && textH > gainsH - 40) gainsH = Math.min(want, Math.max(gainsH, moreMinH));
     const gainsY = bodyBottom - gainsH;
-    const statY = gainsY - (gainsH ? GAP : 0) - statH;
+    const statY = gainsY - (gainsH ? GAP : 0) - procH - statH;
+    const procY = statY + statH;
     const progY = statY - GAP - PROG_H;
     const nameY = (v.progress ? progY : statY) - GAP - NAME_H;
 
@@ -303,6 +306,7 @@ function gradMain(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
 
     if (v.progress) progressCard(out, v.progress, v.grade, rect(left, progY, iw, PROG_H), !!v.result?.rules);
     statCard(out, v.stats, cols, rect(left, statY, iw, statH), hint);
+    if (v.proctor && procH) txt(out, v.proctor, FONT, SKIN.ink,rect(left + 8, procY + 2, iw - 16, procH - 4), { align: 'left' });
     if (!gainsH) return;
 
     card(out, rect(left, gainsY, iw, gainsH), { ...OPAQUE, radius: 36 });

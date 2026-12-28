@@ -37,6 +37,21 @@ import {
     type AcademyGraduationViewDeps,
 } from './AcademyGraduationView';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+import { readTeacherGratitude } from '../../core/systems/nurture/AcademyTeacherGratitude';
+import { academyFestivalNameOf } from '../coreux/AcademyFestivalLayout';
+
+/**
+ * 監考一行的教官名：取結業師恩教官（羈絆最高者；目前沒有「教最多次」的計數）。
+ * 查不到名字或沒有師恩就回空字串，畫面不畫這一行；只是演出，不影響分數。
+ */
+export function academyProctorTextOf(result: Readonly<AcademyGraduationResult>, lookup: (key: string) => string): string {
+    const gratitude = readTeacherGratitude(result.general.academyTeacherGratitude);
+    if (!gratitude) return '';
+    const name = academyFestivalNameOf(gratitude.mentorId, '') || academyFestivalNameOf(gratitude.mentorId.replace(/_/g, '-'), '');
+    if (!name) return '';
+    const template = lookup('academy.grad.proctor');
+    return (template && template !== 'academy.grad.proctor' ? template : '監考：{0}').replace('{0}', name);
+}
 
 /** 結業後買戰法的宿主接口；不注入就不顯示買戰法區 */
 export interface AcademyGraduationShopDeps {
@@ -175,6 +190,8 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         this._texts = {};
         this._actives = {};
         this._setTexts({ ...academyGraduationTexts(result, { ...view, generalName }) });
+        const proctor = academyProctorTextOf(result, view.lookup ?? ((key: string) => key));
+        if (proctor) this._setTexts({ academyGradProctor: proctor });
         this._showCeremony(result, snapshot);
         this._startShop(generalId, result, snapshot);
         this.setOpen(true);

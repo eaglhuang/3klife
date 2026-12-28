@@ -37,6 +37,13 @@
       "note": "結業結算底下的大鈕，與同排其他鈕同大小。去向尚未定案，目前按下不做事。"
     },
     {
+      "key": "academy.grad.proctor",
+      "zhTW": "監考：{0}",
+      "screen": "academy-grad-result",
+      "maxWidth": 22,
+      "note": "結業結算五維卡下方一行，只是演出、不影響分數。{0} 是教最多（目前以師恩教官代）的先生名。"
+    },
+    {
       "key": "academy.grad.rules_title",
       "zhTW": "評級怎麼算",
       "screen": "academy-grad-result",
@@ -59,10 +66,38 @@
     },
     {
       "key": "academy.grad.rules_midterm",
-      "zhTW": "期中未達標扣 {0} 分（不補考）。",
+      "zhTW": "期中未達標：精力 {0}、心情 {1}、評級 -{2}（不補考）。",
       "screen": "academy-grad-result",
       "maxWidth": 40,
-      "note": "評級說明；只有期中未達標時才出現。{0} 是扣分數字。"
+      "note": "評級說明；每次都顯示。{0} 精力扣點、{1} 心情扣點、{2} 評級扣分，皆由規則表讀入。"
+    },
+    {
+      "key": "academy.grad.rules_train_fail",
+      "zhTW": "失敗的訓練仍扣精力。",
+      "screen": "academy-grad-result",
+      "maxWidth": 40,
+      "note": "評級說明；訓練失敗也要扣精力。"
+    },
+    {
+      "key": "academy.grad.rules_pass",
+      "zhTW": "期中達標：五維 +{0}；評級 {1} 以上解鎖 1 個奧義。",
+      "screen": "academy-grad-result",
+      "maxWidth": 40,
+      "note": "評級說明；{0} 是期中達標加點，{1} 是解鎖奧義的最低評級。由規則表讀入。"
+    },
+    {
+      "key": "academy.grad.rules_final",
+      "zhTW": "期末加點：{0} 點換 1 屬性，單項上限 {1}。",
+      "screen": "academy-grad-result",
+      "maxWidth": 40,
+      "note": "評級說明；{0} 是每點換得的屬性數，{1} 是單項加點上限。"
+    },
+    {
+      "key": "academy.grad.rules_c",
+      "zhTW": "評級 C 也能結業。",
+      "screen": "academy-grad-result",
+      "maxWidth": 40,
+      "note": "評級說明；C 級仍可結業。"
     },
     {
       "key": "academy.grad.rules_not_sum",

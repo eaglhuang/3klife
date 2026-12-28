@@ -48,6 +48,8 @@ export interface AcademyGradView {
     practiceHint?: string;
     /** 「回去練習」鈕字；沒給＝不畫這顆鈕 */
     practiceLabel?: string;
+    /** 「監考：〈教最多的先生〉」一行（只是演出，不影響分數）；沒給＝不畫 */
+    proctor?: string;
     stats: AcademyGradStat[];
     /** 戰法：每格一個文字，沒有則填「空位」 */
     tactics: string[];

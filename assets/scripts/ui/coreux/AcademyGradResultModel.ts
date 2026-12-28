@@ -8,10 +8,13 @@
 import { generalStatsOf } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { academyCapLine } from '../../core/systems/StatLayers';
 import {
-    ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore,
+    ACADEMY_GRADE_SCORE_MIN, academyGradeOf, academyRatingScore, midtermMissRatingDeduction,
     type AcademyGrade, type AcademyGraduationResult,
 } from '../../core/systems/nurture/AcademyGraduation';
 import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
+import {
+    FINAL_ALLOC_OUGI_MIN_GRADE, FINAL_ALLOC_PER_STAT_CAP, FINAL_ALLOC_POINT_TO_STAT,
+} from '../../core/systems/nurture/AcademyFinalAllocation';
 import type { AcademyStatKey } from '../../core/systems/nurture/AcademyTypes';
 import type { AcademyGradProgress, AcademyGradStat, AcademyGradView } from './AcademyGradLayout';
 
@@ -60,15 +63,19 @@ function progressOf(score: number, grade: AcademyGrade, t: LookupT): AcademyGrad
     };
 }
 
-/** 「？」評級說明：門檻與計分數字都從規則表讀，不手寫 */
-function rulesOf(deduction: number, t: LookupT): { title: string; lines: string[] } {
+/** 「？」評級說明：門檻、沒達標後果、過了得什麼、期末加點都從規則表讀，不手寫 */
+function rulesOf(t: LookupT): { title: string; lines: string[] } {
     const r = ACADEMY_GROWTH_RULES.rating;
     const lines = [
         fill(t('academy.grad.rules_point', '五維每 {0} 點算 1 分；超過 {1} 的部分每 {2} 點算 1 分。'), r.perStatDivisor, r.softCapStat, r.overSlopeDivisor),
         fill(t('academy.grad.rules_grades', '評級分 S ≥ {0}、A ≥ {1}、B ≥ {2}，其餘為 C。'), ACADEMY_GRADE_SCORE_MIN.S, ACADEMY_GRADE_SCORE_MIN.A, ACADEMY_GRADE_SCORE_MIN.B),
+        fill(t('academy.grad.rules_midterm', '期中未達標：精力 {0}、心情 {1}、評級 -{2}（不補考）。'), ACADEMY_GROWTH_RULES.midtermGoal.missPenalty.energyDelta, ACADEMY_GROWTH_RULES.mood.midtermGoalMissDelta, midtermMissRatingDeduction(true)),
+        t('academy.grad.rules_train_fail', '失敗的訓練仍扣精力。'),
+        fill(t('academy.grad.rules_pass', '期中達標：五維 +{0}；評級 {1} 以上解鎖 1 個奧義。'), ACADEMY_GROWTH_RULES.midtermGoal.metReward.statDelta, FINAL_ALLOC_OUGI_MIN_GRADE),
+        fill(t('academy.grad.rules_final', '期末加點：{0} 點換 1 屬性，單項上限 {1}。'), FINAL_ALLOC_POINT_TO_STAT, FINAL_ALLOC_PER_STAT_CAP),
+        t('academy.grad.rules_c', '評級 C 也能結業。'),
+        t('academy.grad.rules_not_sum', '評級分不是五維原始加總，兩者數字不同。'),
     ];
-    if (deduction > 0) lines.push(fill(t('academy.grad.rules_midterm', '期中未達標扣 {0} 分（不補考）。'), deduction));
-    lines.push(t('academy.grad.rules_not_sum', '評級分不是五維原始加總，兩者數字不同。'));
     return { title: t('academy.grad.rules_title', '評級怎麼算'), lines };
 }
 
@@ -108,6 +115,8 @@ export function buildAcademyGradResultView(
         progress: score === null ? null : progressOf(score, result.grade, t),
         practiceHint: weakestIdx >= 0 ? fill(t('academy.grad.practice_hint', '可以多練{0}'), stats[weakestIdx].label) : undefined,
         practiceLabel: t('academy.grad.practice_btn', '回去練習'),
+        // 監考一行由控制器算好寫進 texts（只是演出，不進評級分）
+        proctor: texts.academyGradProctor || undefined,
         stats,
         tactics: [],
         tacticsLimit: '',
@@ -125,7 +134,7 @@ export function buildAcademyGradResultView(
             shop: texts.academyGradShopBalance
                 ? { label: t('academy.grad.shop_btn', '買戰法'), balance: texts.academyGradShopBalance, rows, empty: texts.academyGradShopRow0 ?? '' }
                 : null,
-            rules: ok && rating ? rulesOf(rating.deduction, t) : null,
+            rules: ok && rating ? rulesOf(t) : null,
         },
     };
 }
