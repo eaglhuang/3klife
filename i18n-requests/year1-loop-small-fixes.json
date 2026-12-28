@@ -1,0 +1,7 @@
+{
+  "task": "year1-loop-small-fixes",
+  "requests": [
+    { "key": "ui.outing.board.none_free_first_year", "zhTW": "少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。", "screen": "lobby", "maxWidth": 400, "note": "第一年新流程、打退黃巾前開出巡的空板說明" },
+    { "key": "ui.nurture.flow_empty_first_year", "zhTW": "這裡培育的是自家生的子嗣，現在沒有可培育的。身邊的少年第 2 年春起到「學府」念書。", "screen": "nurture", "maxWidth": 42, "note": "第一年培育頁空狀態" }
+  ]
+}

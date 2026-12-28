@@ -145,6 +145,10 @@ export class OutingFlow {
     /** 名冊有人但這趟一個都派不出去時，換一句說法 */
     public setHasOwnGenerals(value: boolean): void { this._hasOwnGenerals = value; }
 
+    private _waitingForAdults = false;
+    /** 第一年新流程、名冊只有少年：空板改說何時能出巡 */
+    public setWaitingForAdults(value: boolean): void { this._waitingForAdults = value; }
+
     /** 這趟任務的盲盒本季是否已領（大廳查主存檔的發放紀錄）；沒給就不標示 */
     public setBoxClaimed(check: (seed: string) => boolean): void { this._boxClaimed = check; }
 
@@ -230,9 +234,11 @@ export class OutingFlow {
         this._last = () => this._showBoard();
         this._syncAmbient();
         if (this._roster.length === 0) {
-            this._panel.show(t('ui.outing.title', '出巡'), this._hasOwnGenerals
-                    ? t('ui.outing.board.none_free', '現在沒有能派的武將')
-                    : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+            this._panel.show(t('ui.outing.title', '出巡'), this._waitingForAdults
+                    ? t('ui.outing.board.none_free_first_year', '少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。')
+                    : this._hasOwnGenerals
+                        ? t('ui.outing.board.none_free', '現在沒有能派的武將')
+                        : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }

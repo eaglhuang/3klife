@@ -536,7 +536,7 @@ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
 import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
 import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { AmiLetterDeferred } from '../core/AmiLetterDeferred';
-import { firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
+import { FIRST_YEAR_MOMENT_POPUP_PREFIX, firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
@@ -3086,6 +3086,8 @@ export class LobbyScene extends Component {
             // 進行中快照：每過一段存（強制關遊戲時大廳會自動撤退結算）；結算成功才清（OutingFlow 等 onFinished 回 true 才呼叫 clear）
             { save: (p) => { outingTabGuard.hold(); saveInflight(outingInflightStore(), { season, ...p }); }, clear: () => { clearInflight(outingInflightStore()); outingTabGuard.release(); } });
         this._outingFlow.setHasOwnGenerals(owned.length > 0);
+        this._outingFlow.setWaitingForAdults(session.isCivilianYear() && !session.hasMetAmi()
+            && owned.every((g) => firstYearFlowConfig().youthIds.includes(g.id)));
         this._outingFlow.setBoxClaimed((seed) => services().session.hasOutingBoxGrant(seed));
         this._outingFlow.setBoxStore(outingInflightStore());
         // 總結頁按「看獎勵」才顯示統一領獎畫面（結算若還沒完成，完成時再顯示）
@@ -3730,6 +3732,9 @@ export class LobbyScene extends Component {
         }
         const flow = new NurtureFlowController({
             roster: { getAll: () => services().session.roster },
+            emptyHint: () => (services().session.isCivilianYear()
+                ? services().i18n.tr('ui.nurture.flow_empty_first_year', '這裡培育的是自家生的子嗣，現在沒有可培育的。身邊的少年第 2 年春起到「學府」念書。')
+                : null),
             unveiling: services().unveiling,
             nurture: services().nurture,
             familyStudy: services().nurture,
@@ -7633,6 +7638,8 @@ export class LobbyScene extends Component {
         if (this._seasonWrap.isOpen) ids.push('seasonWrap');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
         if (this._coreUx?.openDailyNode()) ids.push('daily');
+        // 第一年時刻卡（歲末盤點等）開著：日報等自動窗排在它後面，不蓋上去
+        if (this.node.children.some((c) => c.name.startsWith(FIRST_YEAR_MOMENT_POPUP_PREFIX))) ids.push('firstYearMoment');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');
         if (holdsLobbyPopups(this._overlayChildren())) ids.push('subpage');

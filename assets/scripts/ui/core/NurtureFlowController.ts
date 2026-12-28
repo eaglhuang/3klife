@@ -208,6 +208,8 @@ export interface NurtureFlowDeps {
     persist?: () => Promise<unknown>;
     /** 培育回合的壽命消耗（1 月）；正式環境接 GameSession.spendLifespan */
     spendLifespan?: (generalId: string, command: 'nurture') => { events: readonly { type: string }[] } | null;
+    /** 空頁說明的情境版（如第一年）；回 null 用一般那句 */
+    emptyHint?: () => string | null;
     /** 開獎與大器晚成文案（ui.breed.*）；正式環境接 i18n.t，未提供時用 zh-TW 預設文案 */
     text?: BreedTextLookup;
     /** 精力歸 0 時的劇本提示（PROG-2-0732）；正式環境接 SHOW_TOAST，未提供時不顯示 */
@@ -686,7 +688,7 @@ export class NurtureFlowController {
             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
             flowNotice: this._notice,
-            flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
+            flowEmptyHint: this._deps.emptyHint?.() ?? this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
         };
         const actives: Record<string, boolean> = {
             fatePanel: false,

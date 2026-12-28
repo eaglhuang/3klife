@@ -8,6 +8,9 @@ import {
     type FirstYearFacts, type FirstYearMomentId,
 } from '../../core/FirstYearMoments';
 
+/** 時刻卡節點名前綴（UiPopup:＋下面 uiConfirm 的 key） */
+export const FIRST_YEAR_MOMENT_POPUP_PREFIX = 'UiPopup:confirm:firstYearMoment:';
+
 /** 不是改造流程存檔回 null：其他欄位一律不讀 */
 function facts(): FirstYearFacts | null {
     const { session } = services();
