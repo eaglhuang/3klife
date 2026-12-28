@@ -1,0 +1,109 @@
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index 32199e1dae..72e6155250 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -25,7 +25,13 @@
+   "eraShift": {
+     "_comment": "天下大亂門檻（不受 ?rivalGrowth=1 限制）：最強諸侯占城比例 domainRatio 以上、連續 consecutiveSeasons 季，於年度評估時重排。連續季數只記在記憶體，讀檔後重算。",
+     "domainRatio": 0.9,
+-    "consecutiveSeasons": 1
++    "consecutiveSeasons": 1,
++    "chaos": {
++      "_comment": "天下大亂新開關，預設關（關著照上面兩個欄位）。enabled 改 true：某一家諸侯占城比例 domainRatio 以上，且換到一年的第 seasonOfYear 季（4＝年底）時評估到就大亂，不看連續季數。",
++      "enabled": false,
++      "domainRatio": 0.6,
++      "seasonOfYear": 4
++    }
+   },
+   "keepLastCity": true,
+   "keepHomeCity": true
+diff --git a/assets/scripts/core/systems/EraShiftByCities.ts b/assets/scripts/core/systems/EraShiftByCities.ts
+index 7091aaf523..51837ecc00 100644
+--- a/assets/scripts/core/systems/EraShiftByCities.ts
++++ b/assets/scripts/core/systems/EraShiftByCities.ts
+@@ -1,6 +1,7 @@
+ /**
+  * EraShiftByCities — 天下大亂看真正的城數：只有諸侯占到門檻（預設九成、1 季）才重排，玩家占再多都不觸發；
+  * 重排時玩家手上的城原封不動，只有諸侯的城重發。沒有城表（大地圖沒開、舊存檔）照舊規則。
++ * 「天下大亂」開關（資料檔 eraShift.chaos.enabled 或 setEraChaos）預設關；開了改用六成、年底評估。
+  */
+ import { backfillWorldCities } from '../world/WorldLordSeason';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+@@ -16,10 +17,26 @@ export interface EraShiftTuning {
+     readonly domainRatio: number;
+     /** 要連續幾季達標（每季算一次，年度季才重排） */
+     readonly consecutiveSeasons: number;
++    /** 一年的第幾季換季時評估（1~4）；不給＝4（年底） */
++    readonly seasonOfYear?: number;
+ }
+ 
+ export const ERA_SHIFT_TUNING: EraShiftTuning = data.eraShift;
+ 
++let chaosOverride: boolean | null = null;
++
++/** 模擬腳本與測試用：true／false 蓋過資料檔的開關，null 還原 */
++export function setEraChaos(on: boolean | null): void {
++    chaosOverride = on;
++}
++
++/** 目前生效的門檻：開關關著就是原本那組 */
++export function activeEraShiftTuning(chaos: boolean = chaosOverride ?? data.eraShift.chaos.enabled): EraShiftTuning {
++    if (!chaos) return ERA_SHIFT_TUNING;
++    const { domainRatio, seasonOfYear } = data.eraShift.chaos;
++    return { domainRatio, consecutiveSeasons: 1, seasonOfYear };
++}
++
+ export interface EraShiftResult {
+     readonly world: RivalWorld;
+     readonly reshuffled: boolean;
+@@ -61,13 +78,14 @@ function reshuffle(old: Cities, seat: string, world: RivalWorld): Record<string,
+ }
+ 
+ export function applyEraShiftByCities(world: RivalWorld, season: number, playerTerritories: number, cities: Cities | undefined, seat: string,
+-    priorStreak = 0, tuning: EraShiftTuning = ERA_SHIFT_TUNING): EraShiftResult {
++    priorStreak = 0, tuning: EraShiftTuning = activeEraShiftTuning()): EraShiftResult {
+     if (!cities || Object.keys(cities).length === 0) {
+         const next = applyEraShift(world, season, playerTerritories);
+         return { world: next, reshuffled: next !== world, streak: 0 };
+     }
+     const streak = strongestLordCityRatio(cities) >= tuning.domainRatio ? priorStreak + 1 : 0;
+-    if (!shouldEvaluateStanding(season) || streak < Math.max(1, tuning.consecutiveSeasons)) return { world, reshuffled: false, streak };
++    // season 是已過季數：換到一年第 N 季時除以 4 餘 N（第 4 季餘 0）
++    if (!shouldEvaluateStanding(season - (tuning.seasonOfYear ?? 4)) || streak < Math.max(1, tuning.consecutiveSeasons)) return { world, reshuffled: false, streak };
+     const next = createRivalWorld();
+     return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next), streak: 0 };
+ }
+diff --git a/tests/EraShiftByCities.test.ts b/tests/EraShiftByCities.test.ts
+index ea1d6c89ea..bc2fce1f92 100644
+--- a/tests/EraShiftByCities.test.ts
++++ b/tests/EraShiftByCities.test.ts
+@@ -1,5 +1,5 @@
+ import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
+-import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
++import { activeEraShiftTuning, applyEraShiftByCities, setEraChaos, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
+ import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
+@@ -49,6 +49,22 @@ export function createEraShiftByCitiesSuite(): TestSuite {
+         assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, { domainRatio: 0.99, consecutiveSeasons: 1 }).reshuffled);
+     });
+ 
++    suite.test('天下大亂開關：預設關照舊九成；開了六成且只在年底大亂', () => {
++        const total = Object.keys(base()).length;
++        const six = table('wu', Math.ceil(total * 0.6), 'shu');
++        const under = table('wu', Math.ceil(total * 0.6) - 1, 'player');
++        assert.equals(0.9, activeEraShiftTuning().domainRatio);
++        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
++        try {
++            setEraChaos(true);
++            assert.equals(0.6, activeEraShiftTuning().domainRatio);
++            for (let q = 1; q < 4; q++) assert.isTrue(!applyEraShiftByCities(nations({}), SEASON + q, 1, six, 'sili').reshuffled, `第 ${q} 季`);
++            assert.isTrue(applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
++            assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, under, 'sili').reshuffled);
++        } finally { setEraChaos(null); }
++        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, six, 'sili').reshuffled);
++    });
++
+     suite.test('沒有城表：照舊規則', () => {
+         for (const lands of [{}, { wu: 11 }, { wu: 56 }] as Record<string, number>[]) {
+             const world = nations(lands);
