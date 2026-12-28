@@ -1,0 +1,356 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 1c1b8f663..b367eb3cc 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -11,6 +11,7 @@
+  */
+ 
+ import { gearDropOn, openGearDropChoice } from '../../ui/coreux/GearDropChoice';
++import { prisonerGearOn, showPrisonerGearNotices } from '../../ui/coreux/PrisonerGearNotice';
+ import { parseRematchId } from '../../core/systems/StageRematch';
+ import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
+ import { showConfirmModal } from '../../ui/components/ConfirmModal';
+@@ -3035,7 +3036,7 @@ export class BattleUIBridge {
+       : null;
+     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
+     this._victoryRewards = victoryRewards;
+-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}) };
++    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}), ...(prisonerGearOn() ? { prisonerGear: true } : {}) };
+     // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
+     if (relieved) {
+       battleOptions.generalCaptures = this.generalCaptures.filter((c) => c.capturedFaction !== Faction.Player);
+@@ -3078,6 +3079,7 @@ export class BattleUIBridge {
+       this._refreshVictoryView(victoryRewards, settlement);
+       this._gearOffer = settlement.gearOffer ?? null;
+       this._presentGearOffer();
++      this._tellPrisonerGear();
+       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
+       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
+       for (const line of captureLines) this.appendLog(line);
+@@ -3155,12 +3157,13 @@ export class BattleUIBridge {
+         }
+         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+           const config = await loadGeneralConfig(id);
+-          return config ? services().session.capturePrisoner(config) : null;
++          return config ? services().session.capturePrisoner(config, undefined, prisonerGearOn()) : null;
+         });
+       })
+       .then((captured) => captured?.result ?? null)
+       .then((record) => {
+         if (!record) return;
++        this._tellPrisonerGear();
+         // 四選項文字在 View 層依語系組裝（核心 powOptionLabels 只有繁中）
+         const opts = record.options;
+         const labels = [
+@@ -3176,6 +3179,11 @@ export class BattleUIBridge {
+       });
+   }
+ 
++  /** 抓到人繳獲裝備：跳一句提示並寫進戰報（?prisonerGear=1） */
++  private _tellPrisonerGear(): void {
++    for (const line of showPrisonerGearNotices(services().session.consumePrisonerGearNotices())) this.appendLog(line);
++  }
++
+   private _settleBlockedCapture(candidateIds: readonly string[]): void {
+     // 舊地新戰沿用原關重打的獎勵：敵將換人也不另發天生虎符
+     const grantTally = !parseRematchId(this.ctx.encounterId ?? '');
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6772e7976..07777e8e1 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -327,6 +327,7 @@ import { withCareerEp } from '../systems/CareerEp';
+ import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
+ import { battleSeedOf } from '../systems/BattleResume';
+ import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
++import { grantPrisonerGear, type PrisonerGearNotice } from '../systems/PrisonerGear';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+ import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
+@@ -1015,6 +1016,8 @@ export interface RecordBattleOptions {
+     lordWar?: LordWarBattle;
+     /** 勝仗掉裝備（?gearDrop=1，畫面層判斷後帶入）；沒帶就完全不擲 */
+     gearDrop?: boolean;
++    /** 抓到人繳獲裝備（?prisonerGear=1，畫面層判斷後帶入） */
++    prisonerGear?: boolean;
+ }
+ 
+ export interface GeneralRankPromotedPayload {
+@@ -5771,6 +5774,7 @@ export class GameSession implements AcademyRecordPort {
+         this._military = { ...STARTER_MILITARY };
+         this._yearAgingEvents = [];
+         this._prison = createPrisonState<GeneralConfig>();
++        this._prisonerGearNotices = [];
+         this._fame = 0;
+         this._scorePoints = 0;
+         this._autoNurtureTickets = 0;
+@@ -6088,7 +6092,7 @@ export class GameSession implements AcademyRecordPort {
+         return card.unitName;
+     }
+ 
+-    public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
++    public async capturePrisoner(target: GeneralConfig, tallyId?: string, prisonerGear = false): Promise<PowRecord | null> {
+         const taken = new Set([
+             ...this._roster.getAll().map((g) => g.id),
+             ...this._prison.pending.map((p) => p.record.targetUid),
+@@ -6109,6 +6113,7 @@ export class GameSession implements AcademyRecordPort {
+         });
+         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+         this._applyCaptureFriendship(target);
++        if (prisonerGear) this._grantPrisonerGear(target.id);
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+@@ -12051,6 +12056,32 @@ export class GameSession implements AcademyRecordPort {
+         return { candidates: granted.pending.candidates, overflow: granted.pending.overflow };
+     }
+ 
++    /** 抓到人繳獲、畫面還沒講給玩家聽的裝備；不存檔 */
++    private _prisonerGearNotices: PrisonerGearNotice[] = [];
++
++    public consumePrisonerGearNotices(): PrisonerGearNotice[] {
++        return this._prisonerGearNotices.splice(0);
++    }
++
++    /** 只改記憶體；存檔併入呼叫端那一次 */
++    private _grantPrisonerGear(personId: string): void {
++        const granted = grantPrisonerGear(this._inventoryRecords, {
++            personId, saveId: this.clanUuid, expansions: this.warehouseExpansions,
++            season: this._clock.state.totalSeasonsElapsed, releasedIds: this._prison.released.map((p) => p.targetUid),
++        });
++        if (!granted) return;
++        this._inventoryRecords = granted.records;
++        this._prisonerGearNotices.push(granted.notice);
++    }
++
++    /** 勝仗裡生擒的敵將（單挑擒、力竭被擒）。呼叫端要先過「這一場只結算一次」的判斷 */
++    private _grantCapturedEnemyGear(result: BattleResult, options: RecordBattleOptions): void {
++        if (!options.prisonerGear || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
++        for (const c of options.generalCaptures ?? []) {
++            if (c.capturedFaction !== Faction.Player && !c.tutorial) this._grantPrisonerGear(c.capturedTemplateId ?? c.capturedGeneralId);
++        }
++    }
++
+     /** 二選一改拿第二件：只能換一次；第一件已被動過就不換 */
+     public claimBattleGearSecond(): boolean {
+         const pending = this._pendingBattleGear;
+@@ -12299,6 +12330,7 @@ export class GameSession implements AcademyRecordPort {
+             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+             const earlyGearOffer = this._grantBattleGear(result, options);
++            this._grantCapturedEnemyGear(result, options);
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}), ...(earlyGearOffer ? { gearOffer: earlyGearOffer } : {}) };
+@@ -12405,6 +12437,7 @@ export class GameSession implements AcademyRecordPort {
+         await this._archiveBattleDeaths(beforeRoster, roster);
+         const gearOffer = this._grantBattleGear(result, options);
+         if (gearOffer) record.gearOffer = gearOffer;
++        this._grantCapturedEnemyGear(result, options);
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
+         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+diff --git a/assets/scripts/core/systems/PrisonerGear.ts b/assets/scripts/core/systems/PrisonerGear.ts
+new file mode 100644
+index 000000000..c43b1666d
+--- /dev/null
++++ b/assets/scripts/core/systems/PrisonerGear.ts
+@@ -0,0 +1,42 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」（來源③俘虜繳獲）
++/**
++ * PrisonerGear — 抓到人時繳獲裝備（純邏輯，不依賴 cc）。預覽版加 ?prisonerGear=1 才開。
++ *
++ * 同一人只給一次（不加存檔欄位）：
++ * - 倉庫列編號 gear:prisoner:<人的 id>，倉庫裡已有同號就不再給。
++ * - 亂數只看「存檔＋人」，同一個人怎麼重抓結果都一樣：沒中的人永遠沒中。
++ * - 放走名單（prison.released）上的人是以前抓過的，不再擲。
++ * 限制：抽中的裝備分解後，若這人又被抓到且不在放走名單上，會再給一次同一件；
++ * 要擋住得在存檔加「已繳獲名單」（例如 prison.gearClaimedIds: string[]）。
++ * 倉庫滿照樣收（超收）。
++ */
++import { battleSeedOf } from './BattleResume';
++import { GEAR_SOURCE_RULES, rollGearGrant, type GearModes } from './GearAcquisition';
++import type { InventoryRecord } from './InventoryProjection';
++
++const PRISONER_GEAR_MODES: Readonly<GearModes> = { pickOneOfTwo: false, overflowWhenFull: true };
++
++export function prisonerGearEnabled(preview: boolean, search: string | null | undefined): boolean {
++    return preview === true && new URLSearchParams(search ?? '').get('prisonerGear') === '1';
++}
++
++export interface PrisonerGearNotice {
++    gearId: string;
++    /** 倉庫本來就滿了，這件是超收的 */
++    overflow: boolean;
++}
++
++/** 抓到一個人擲一次；沒中、抓過、已發過回 null。 */
++export function grantPrisonerGear(
++    records: readonly InventoryRecord[],
++    capture: { personId: string; saveId: string; expansions: number; season: number; releasedIds: readonly string[] },
++    rules = GEAR_SOURCE_RULES,
++): { records: InventoryRecord[]; notice: PrisonerGearNotice } | null {
++    if (capture.releasedIds.includes(capture.personId)) return null;
++    const granted = rollGearGrant({
++        source: 'prisoner', grantKey: capture.personId, seed: battleSeedOf(0, capture.saveId, capture.personId),
++        records, expansions: capture.expansions, season: capture.season,
++    }, rules, PRISONER_GEAR_MODES);
++    if (!granted.ok) return null;
++    return { records: granted.records, notice: { gearId: granted.record.Gear_ID!, overflow: granted.overflow } };
++}
+diff --git a/assets/scripts/ui/coreux/PrisonerGearNotice.ts b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+new file mode 100644
+index 000000000..a9779d7b5
+--- /dev/null
++++ b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+@@ -0,0 +1,28 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」
++/**
++ * PrisonerGearNotice — 抓到人繳獲裝備的一句話（預覽版加 ?prisonerGear=1 才開）。提示用 ui/kit。
++ */
++import { PREVIEW } from 'cc/env';
++import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
++import { prisonerGearEnabled, type PrisonerGearNotice } from '../../core/systems/PrisonerGear';
++import { showUiToast } from '../kit/UiStatus';
++import { uiString } from '../kit/UiKitNodes';
++
++export function prisonerGearOn(): boolean {
++    return prisonerGearEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++}
++
++export const PRISONER_GEAR_TEXT = Object.freeze({
++    'ui.prisoner_gear.got': '繳獲俘虜的裝備：{0}，已收進倉庫。',
++    'ui.prisoner_gear.full': '繳獲俘虜的裝備：{0}，倉庫滿了照樣收下。',
++} as const);
++
++/** 逐件跳提示，回傳那幾句話給呼叫端寫進戰報 */
++export function showPrisonerGearNotices(notices: readonly PrisonerGearNotice[]): string[] {
++    return notices.map((notice) => {
++        const key = notice.overflow ? 'ui.prisoner_gear.full' : 'ui.prisoner_gear.got';
++        const text = { key, zhTW: PRISONER_GEAR_TEXT[key], args: [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId] };
++        showUiToast({ text, tone: 'success', keepIfCovered: true });
++        return uiString(text);
++    });
++}
+diff --git a/i18n-requests/prisoner-gear-r19.json b/i18n-requests/prisoner-gear-r19.json
+new file mode 100644
+index 000000000..ab21049e5
+--- /dev/null
++++ b/i18n-requests/prisoner-gear-r19.json
+@@ -0,0 +1,19 @@
++{
++  "task": "俘虜繳獲裝備（?prisonerGear=1，預覽版）",
++  "requests": [
++    {
++      "key": "ui.prisoner_gear.got",
++      "zhTW": "繳獲俘虜的裝備：{0}，已收進倉庫。",
++      "screen": "抓到俘虜時的提示",
++      "maxWidth": 24,
++      "note": "{0} 是裝備名稱"
++    },
++    {
++      "key": "ui.prisoner_gear.full",
++      "zhTW": "繳獲俘虜的裝備：{0}，倉庫滿了照樣收下。",
++      "screen": "抓到俘虜時的提示",
++      "maxWidth": 26,
++      "note": "{0} 是裝備名稱；倉庫已滿仍收下"
++    }
++  ]
++}
+diff --git a/tests/PrisonerGear.test.ts b/tests/PrisonerGear.test.ts
+new file mode 100644
+index 000000000..0d497f379
+--- /dev/null
++++ b/tests/PrisonerGear.test.ts
+@@ -0,0 +1,92 @@
++/**
++ * PrisonerGear.test.ts — 抓到人繳獲裝備（?prisonerGear=1）
++ *
++ * 鎖住：開關預設關、關著時抓人與結算不多任何東西、同一人只一次、重複結算不重給、放走過的不再擲、倉庫滿照收。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { grantPrisonerGear, prisonerGearEnabled } from '../assets/scripts/core/systems/PrisonerGear';
++import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { GeneralCaptureRecord } from '../assets/scripts/core/systems/GeneralCaptivity';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++const ALWAYS = { ...GEAR_SOURCE_RULES, prisoner: { ...GEAR_SOURCE_RULES.prisoner, chancePercent: 100 } };
++const CAPTURE = { personId: 'foe', saveId: 'save', expansions: 0, season: 1, releasedIds: [] as string[] };
++
++const person = (id: string): GeneralConfig => ({ id, name: id, cha: 50, luk: 50, int: 50, pol: 50 } as unknown as GeneralConfig);
++const gears = (session: GameSession): InventoryRecord[] =>
++    session.inventoryRecords.filter((r) => r.Inventory_ID.startsWith('gear:prisoner:'));
++const duel = (id: string, capturedFaction = Faction.Enemy): GeneralCaptureRecord => ({
++    capturedFaction, capturedGeneralId: id, capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null,
++    cause: 'duel-slain', tutorial: false, turn: 1,
++});
++
++/** 暫定 5%：找一個這個存檔會中的人 */
++function luckyId(session: GameSession): string {
++    for (let i = 0; i < 2000; i++) {
++        if (grantPrisonerGear([], { ...CAPTURE, personId: `p${i}`, saveId: session.clanUuid })) return `p${i}`;
++    }
++    return '';
++}
++
++export function createPrisonerGearSuite(): TestSuite {
++    const suite = new TestSuite('俘虜繳獲裝備');
++
++    suite.test('開關：只有預覽版加 prisonerGear=1 才開', () => {
++        assert.isTrue(prisonerGearEnabled(true, '?a=1&prisonerGear=1'));
++        for (const [preview, search] of [[false, '?prisonerGear=1'], [true, ''], [true, '?prisonerGear=0'], [true, undefined]] as const) {
++            assert.isFalse(prisonerGearEnabled(preview, search));
++        }
++    });
++
++    suite.test('同一人只一次、放走過的不擲、倉庫滿照收', () => {
++        const first = grantPrisonerGear([], CAPTURE, ALWAYS)!;
++        assert.equals(first.records[0].Inventory_ID, 'gear:prisoner:foe');
++        assert.equals(first.records[0].Quality, 'SR');
++        assert.isTrue(grantPrisonerGear(first.records, CAPTURE, ALWAYS) === null);
++        assert.isTrue(grantPrisonerGear([], { ...CAPTURE, releasedIds: ['foe'] }, ALWAYS) === null);
++        const full = Array.from({ length: 50 }, (_, i) => ({ ...first.records[0], Inventory_ID: `f${i}` }));
++        const over = grantPrisonerGear(full, CAPTURE, ALWAYS)!;
++        assert.isTrue(over.notice.overflow);
++        assert.equals(over.records.length, 51);
++    });
++
++    suite.test('俘虜入帳：開著給一次、重抓不重給；關著不多任何東西', async () => {
++        const off = new GameSession();
++        const id = luckyId(off);
++        assert.isTrue(!!id);
++        assert.isTrue(!!(await off.capturePrisoner(person(id))));
++        assert.equals(gears(off).length, 0);
++        assert.equals(off.consumePrisonerGearNotices().length, 0);
++
++        const on = new GameSession();
++        const lucky = luckyId(on);
++        await on.capturePrisoner(person(lucky), undefined, true);
++        assert.equals(gears(on).length, 1);
++        assert.equals(on.consumePrisonerGearNotices().length, 1);
++        assert.isTrue((await on.capturePrisoner(person(lucky), undefined, true)) === null);
++        await on.recordBattle([], 'player-win', { battleClaimId: 'b1', prisonerGear: true, generalCaptures: [duel(lucky)] });
++        assert.equals(gears(on).length, 1);
++        assert.equals(on.consumePrisonerGearNotices().length, 0);
++    });
++
++    suite.test('單挑擒：勝仗給一次、重複結算不重給；敗仗、我方被擒、沒場次號、關著都不給', async () => {
++        const session = new GameSession();
++        const id = luckyId(session);
++        const captures = { generalCaptures: [duel(id)] };
++        await session.recordBattle([], 'player-win', { battleClaimId: 'off', ...captures });
++        await session.recordBattle([], 'enemy-win', { battleClaimId: 'lose', prisonerGear: true, ...captures });
++        await session.recordBattle([], 'player-win', { prisonerGear: true, ...captures });
++        await session.recordBattle([], 'player-win', { battleClaimId: 'own', prisonerGear: true, generalCaptures: [duel(id, Faction.Player)] });
++        assert.equals(gears(session).length, 0);
++        await session.recordBattle([], 'player-win', { battleClaimId: 'b1', prisonerGear: true, ...captures });
++        await session.recordBattle([], 'player-win', { battleClaimId: 'b1', prisonerGear: true, ...captures });
++        await session.recordBattle([], 'player-win', { battleClaimId: 'b2', prisonerGear: true, ...captures });
++        assert.equals(gears(session).length, 1);
++        assert.equals(session.consumePrisonerGearNotices().length, 1);
++    });
++
++    return suite;
++}
