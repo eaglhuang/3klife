@@ -154,18 +154,27 @@ export class LordInteractionFlow {
         const chosen = this.controller.current;
         const result = this.controller.choose(choiceId);
         if (!result) return false;
-        this.deps.applyPlayerDelta(result.playerDelta);
-        for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
-        if (chosen) this.deps.onChosen?.(chosen.id);
+        // controller 已前進到下一件：以下任一步丟例外只記警告、不重套，流程照走
+        this.guard('套用玩家資源', () => this.deps.applyPlayerDelta(result.playerDelta));
+        for (const e of result.nationDelta) this.guard('寫回諸侯效果', () => this.deps.applyNationDelta(e.factionId, e.stat, e.delta));
+        if (chosen) this.guard('回報已選事件', () => this.deps.onChosen?.(chosen.id));
         this.holding = true;
-        this.deps.view.showReaction(result.reaction);
-        this.deps.view.showFloatLines(result.lines);
         this.deps.schedule(() => {
             this.holding = false;
             if (result.next) this.showCurrent();
             else this.finish();
         }, REACTION_HOLD_SECONDS);
+        this.guard('播放台詞', () => this.deps.view.showReaction(result.reaction));
+        this.guard('播放飄字', () => this.deps.view.showFloatLines(result.lines));
         return true;
+    }
+
+    private guard(step: string, run: () => void): void {
+        try {
+            run();
+        } catch (error) {
+            console.warn(`[LordInteractionFlow] ${step}失敗，流程照走`, error);
+        }
     }
 
     private showCurrent(): void {

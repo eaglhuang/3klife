@@ -67,7 +67,7 @@ const giftEvent = (): WorldStageEvent => ({
     playerChoices: [{ id: 'accept', labelKey: 'worldStage.choice.accept', effects: [] }],
 } as unknown as WorldStageEvent);
 
-function harness() {
+function harness(fail: { effect?: boolean; play?: boolean } = {}) {
     const views: InteractionView[] = [];
     const reactions: (string | null)[] = [];
     const floats: number[] = [];
@@ -79,7 +79,7 @@ function harness() {
     let onChoose: ((id: string) => void) | null = null;
     const port: LordInteractionViewPort = {
         show: (view, handler) => { views.push(view); onChoose = handler; },
-        showReaction: (text) => { reactions.push(text); },
+        showReaction: (text) => { reactions.push(text); if (fail.play) throw new Error('play'); },
         showFloatLines: (lines) => { floats.push(lines.length); },
         hide: () => { hidden++; },
     };
@@ -89,7 +89,7 @@ function harness() {
         profileOf: () => wei,
         t: (key) => key,
         pickLine: (lordId, kind, phase) => `${lordId}:${kind}:${phase}`,
-        applyPlayerDelta: (delta) => { deltas.push(delta); },
+        applyPlayerDelta: (delta) => { deltas.push(delta); if (fail.effect) throw new Error('effect'); },
         applyNationDelta: (factionId, stat, delta) => { nationCalls.push({ factionId, stat, delta }); },
         view: port,
         schedule: (fn) => { scheduled.push(fn); },
@@ -190,6 +190,28 @@ export function createLordInteractionFlowSuite(): TestSuite {
         h.choose('decline');
         assert.equals(2, h.deltas.length);
     });
+
+    for (const [name, fail] of [['效果', { effect: true }], ['播放', { play: true }]] as const) {
+        suite.test(`${name}丟例外：記警告、效果不重套，仍走到下一件`, () => {
+            const h = harness(fail);
+            h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });
+            const warn = console.warn;
+            let warned = 0;
+            console.warn = () => { warned++; };
+            try {
+                h.choose('buy');
+            } finally {
+                console.warn = warn;
+            }
+            h.runScheduled();
+            assert.equals(1, warned);
+            assert.equals(1, h.deltas.length);
+            assert.equals(1, h.nationCalls.length);
+            assert.equals('ws-1-0-trade', h.chosen.join());
+            assert.equals(1, h.floats.length);
+            assert.equals(2, h.views.length);
+        });
+    }
 
     suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
         const h = harness();
