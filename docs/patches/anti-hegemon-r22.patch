@@ -1,0 +1,176 @@
+diff --git a/assets/resources/data/era-rescue.provisional.json b/assets/resources/data/era-rescue.provisional.json
+index e43b88cdc0..09ef421c00 100644
+--- a/assets/resources/data/era-rescue.provisional.json
++++ b/assets/resources/data/era-rescue.provisional.json
+@@ -1,11 +1,11 @@
+ {
+   "schema": "era-rescue.v1",
+   "provisional": true,
+-  "_comment": "天下大亂（解救玩家）與群雄反霸草稿，尚未接線。數值暫定。",
++  "_comment": "天下大亂（解救玩家）與群雄反霸。反霸已接（只在 ?rivalGrowth=1）；洗牌仍是草稿。數值暫定。",
+   "dominanceRatio": 0.9,
+   "collapseSeasons": 4,
+   "hegemonKeepRatio": 0.3,
+-  "antiHegemonRatio": 0.6,
++  "antiHegemonRatio": 0.5,
+   "shuffleTruceSeasons": 4,
+   "reviveTroopsPerCity": 1500,
+   "reviveFood": 10000,
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 10b13187e5..2d5ea670aa 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7065,7 +7065,7 @@ export class GameSession implements AcademyRecordPort {
+     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
+         const warsBefore = this._worldSave.worldWars ?? [];
+         const citiesBefore = this._worldSave.worldCities;
+-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
++        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss(), rivalGrowthFlagged());
+         this._worldSave = out.saved;
+         setSavedWorldCities(out.saved.worldCities ?? null);
+         // 日誌一行：本季新來攻玩家城的諸侯
+@@ -7074,6 +7074,7 @@ export class GameSession implements AcademyRecordPort {
+         this._lordWorldEvents = out.events;
+         if (rivalGrowthFlagged() && citiesBefore) {
+             this._hegemonNews = hegemonNews(citiesBefore, out.saved.worldCities ?? {}, out.events, geo, PLAYER_LORD_ID, RIVAL_GROWTH_TUNING.newsThresholds);
++            if (out.antiHegemonId) this._hegemonNews = { ...this._hegemonNews, alliance: out.antiHegemonId };
+         }
+         // 丟了城：大廳快取的城主表作廢，城旗、城數、收益立刻照新主人算
+         if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID)) publishWorldTable(null);
+diff --git a/assets/scripts/core/systems/EraRescue.ts b/assets/scripts/core/systems/EraRescue.ts
+index 61682219b5..1e11722f99 100644
+--- a/assets/scripts/core/systems/EraRescue.ts
++++ b/assets/scripts/core/systems/EraRescue.ts
+@@ -1,5 +1,5 @@
+ /**
+- * EraRescue — 天下大亂（洗牌救玩家）與群雄反霸（純函式草稿，沒有任何呼叫端）。
++ * EraRescue — 天下大亂（洗牌救玩家，草稿未接）與群雄反霸（WorldLordSeason 呼叫，?rivalGrowth=1）。
+  * 接線只要呼叫 eraRescueStep，再用 reviveNations 把復起的勢力寫回勢力表。
+  * Unity 對照：一個無狀態的規則類。
+  */
+@@ -89,7 +89,7 @@ export interface AntiHegemonPlan {
+     readonly exileOfficerId?: string;
+ }
+ 
+-/** 諸侯占到約六成（未達洗牌線）時的反霸提議；exiles＝呼叫端給的現有滅亡國武將名單（FallenOfficerMarket） */
++/** 諸侯占到門檻（未達洗牌線）時的反霸提議；exiles＝呼叫端給的現有滅亡國武將名單（FallenOfficerMarket） */
+ export function antiHegemonPlan(
+     cities: Cities, lords: readonly RescueLord[], exiles: readonly string[], random: () => number, tuning = ERA_RESCUE_TUNING,
+ ): AntiHegemonPlan | undefined {
+diff --git a/assets/scripts/core/systems/HegemonNews.ts b/assets/scripts/core/systems/HegemonNews.ts
+index 381ea2d8bc..ac4440d8b4 100644
+--- a/assets/scripts/core/systems/HegemonNews.ts
++++ b/assets/scripts/core/systems/HegemonNews.ts
+@@ -20,6 +20,8 @@ export interface HegemonNewsData {
+     /** 本季剛和你接壤的霸主（占比到第一個門檻以上） */
+     readonly border?: string;
+     readonly destroyed: readonly LordDestroyed[];
++    /** 本季群雄結盟要對付的霸主 */
++    readonly alliance?: string;
+ }
+ export const NO_HEGEMON_NEWS: HegemonNewsData = { rises: [], destroyed: [] };
+ 
+@@ -92,6 +94,7 @@ export function hegemonNewsLines(news: HegemonNewsData, playerId: string, tr: Si
+         ...news.rises.map((r) => (r.nearestCityId
+             ? tr('ui.hegemon.rise', '天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}', name(r.lordId), String(r.percent), siegeCityName(r.nearestCityId, tr))
+             : tr('ui.hegemon.rise_far', '天下大事：{0}已占天下 {1}% 的城', name(r.lordId), String(r.percent)))),
++        ...(news.alliance ? [tr('ui.era.anti', '群雄聯手對抗{0}，彼此停戰', name(news.alliance))] : []),
+         ...(news.border ? [tr('ui.hegemon.border', '{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友', name(news.border))] : []),
+         ...news.destroyed.map((d) => tr('ui.hegemon.destroyed', '{0}被{1}所滅', name(d.victimId), name(d.killerId))),
+     ];
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 203866bf54..0bbc559403 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -5,6 +5,7 @@
+  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
+  * Unity 對照：一個無狀態的 SeasonSystem。
+  */
++import { antiHegemonPlan, applyAntiHegemon } from '../systems/EraRescue';
+ import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
+ import rulesJson from '../../../resources/data/lord-brain.v1.json';
+ import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
+@@ -96,6 +97,8 @@ function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat:
+ }
+ 
+ export interface WorldLordSeasonResult {
++    /** 本季新組成反霸聯盟時，被針對的那一家 */
++    readonly antiHegemonId?: string;
+     readonly world: RivalWorld;
+     readonly saved: WorldSaveFields;
+     readonly events: readonly LordWorldEvent[];
+@@ -182,7 +185,9 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+     /** 諸侯坐大（?rivalGrowth=1）；不給＝照舊 */
+     surge?: (state: WorldState) => RivalSurge,
+     /** 放著不應戰會丟城（?rivalGrowth=1）；不給＝滿期收兵 */
+-    playerLoses?: (war: WorldWar, state: WorldState) => boolean): WorldLordSeasonResult {
++    playerLoses?: (war: WorldWar, state: WorldState) => boolean,
++    /** 群雄反霸（?rivalGrowth=1）：一家占城過門檻時，其他諸侯結盟 */
++    antiHegemon = false): WorldLordSeasonResult {
+     const raw = stateOf(world.nations, saved, seat, season);
+     const boost = surge?.(raw);
+     const before = boost?.state ?? raw;
+@@ -197,8 +202,14 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+         holdBack.held.add(id);
+         return { ...sheet, orders };
+     }, MAP, RULES, seed, rulesFor);
+-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
++    const ran = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
++    const { events } = ran;
++    // 流亡武將投靠要走招攬流程，這裡不提人選
++    const plan = antiHegemon ? antiHegemonPlan(ran.state.worldCities, Object.values(ran.state.lords), [], () => 0) : undefined;
++    const joined = plan ? applyAntiHegemon(ran.state, plan) : undefined;
++    const state = joined?.state ?? ran.state;
+     return {
++        ...(plan && joined?.formed ? { antiHegemonId: plan.hegemonId } : {}),
+         world: withLords(world, state),
+         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
+         saved: normalizeWorldSaveFields({
+diff --git a/tests/AntiHegemon.test.ts b/tests/AntiHegemon.test.ts
+new file mode 100644
+index 0000000000..412e9f4484
+--- /dev/null
++++ b/tests/AntiHegemon.test.ts
+@@ -0,0 +1,42 @@
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { hegemonNewsLines, NO_HEGEMON_NEWS } from '../assets/scripts/core/systems/HegemonNews';
++import { ERA_RESCUE_TUNING } from '../assets/scripts/core/systems/EraRescue';
++import { runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { assert, TestSuite } from './TestRunner';
++import geo from '../assets/resources/data/world-geo.v1.json';
++
++/** 魏占 share 成的城，其餘分給吳、蜀 */
++function saved(share: number) {
++    const ids = (geo as unknown as { cities: { id: string }[] }).cities.map((c) => c.id);
++    const n = Math.round(ids.length * share);
++    return { worldCities: Object.fromEntries(ids.map((id, i) => [id, { ownerId: i < n ? 'wei' : i % 2 ? 'wu' : 'shu', garrison: 100 }])) };
++}
++
++export function createAntiHegemonSuite(): TestSuite {
++    const suite = new TestSuite('AntiHegemon');
++    const run = (share: number, on?: boolean) => runWorldLordSeason(createRivalWorld(), saved(share), 'sili', 8, 'k', undefined, undefined, undefined, on);
++
++    suite.test('沒開不結盟；過半成立一次；門檻讀資料檔', () => {
++        setWorldTableOnForTest(true);
++        try {
++            assert.equals(0.5, ERA_RESCUE_TUNING.antiHegemonRatio);
++            assert.isTrue(run(0.6).antiHegemonId === undefined);
++            assert.isTrue(run(0.3, true).antiHegemonId === undefined);
++            const out = run(0.6, true);
++            assert.equals('wei', out.antiHegemonId);
++            const pact = (out.saved.worldPacts ?? []).find((p) => p.a === 'shu' && p.b === 'wu');
++            assert.isTrue((pact?.alliedUntil ?? 0) > 8);
++            const again = runWorldLordSeason(out.world, out.saved, 'sili', 9, 'k', undefined, undefined, undefined, true);
++            assert.isTrue(again.antiHegemonId === undefined);
++        } finally { setWorldTableOnForTest(null); }
++    });
++
++    suite.test('季報寫一行', () => {
++        const lines = hegemonNewsLines({ ...NO_HEGEMON_NEWS, alliance: 'wei' }, 'player', (_k, zh, ...a) => zh.replace('{0}', String(a[0])));
++        assert.equals(1, lines.length);
++        assert.isTrue(lines[0].startsWith('群雄聯手對抗'));
++    });
++
++    return suite;
++}
