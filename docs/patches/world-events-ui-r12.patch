@@ -1,0 +1,210 @@
+diff --git a/assets/scripts/core/systems/DailyWorldNews.ts b/assets/scripts/core/systems/DailyWorldNews.ts
+index d08568e395..6aad6c9556 100644
+--- a/assets/scripts/core/systems/DailyWorldNews.ts
++++ b/assets/scripts/core/systems/DailyWorldNews.ts
+@@ -75,7 +75,7 @@ export function storeSeasonWorldNews(report: SeasonWorldReport): WorldNewsState
+ /**
+  * 標題的四語系版本：查不到譯文、或佔位值缺漏時，退回季報原文（zh-TW）。
+  */
+-function headlineOf(source: WorldNewsSource, locale: string): string {
++export function headlineOf(source: WorldNewsSource, locale: string): string {
+     if (!source.headlineKey) return source.message;
+     const template = worldEventText(source.headlineKey, locale);
+     if (template === source.headlineKey) return source.message;
+diff --git a/assets/scripts/ui/components/WorldDigestEntry.ts b/assets/scripts/ui/components/WorldDigestEntry.ts
+new file mode 100644
+index 0000000000..4b4d88cb49
+--- /dev/null
++++ b/assets/scripts/ui/components/WorldDigestEntry.ts
+@@ -0,0 +1,59 @@
++// 大廳「天下大勢」入口與清單窗（預覽建置限定，網址 ?worldDigest=1，預設關）。
++// 掛在大廳主畫面底下，跟著它一起顯示與收起；按鈕與彈窗都用共用元件。
++import { Label, Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import type { WorldNewsState } from '../../core/systems/DailyWorldNews';
++import { mountUiButton } from '../kit/UiButton';
++import { UI_KIT } from '../kit/UiKitLogic';
++import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { worldDigestOn, worldDigestRows } from '../core/WorldDigestModel';
++
++export interface WorldDigestSession {
++    readonly dailyNews: { readonly worldNews?: WorldNewsState };
++    isAdultHousehold(): boolean;
++}
++
++const BUTTON_CSS = { w: 96, h: 44, edge: 8 };
++
++export function mountWorldDigestEntry(hall: Node, popupParent: Node, session: () => WorldDigestSession): void {
++    if (!worldDigestOn() || hall.getChildByName('WorldDigestEntry')) return;
++    const root = uiNode(hall, 'WorldDigestEntry');
++    const button = mountUiButton(root, { id: 'lobby.worldDigest', role: 'secondary', text: { key: 'ui.world_digest.button', zhTW: '天下大勢' } },
++        (event) => { if (event.type === 'press') openWorldDigest(popupParent, session()); });
++    const draw = (): void => {
++        const size = uiHostSize(hall);
++        if (size.width <= 0) return;
++        const w = uiPx(BUTTON_CSS.w);
++        // 靠左緣、畫面中段偏上，避開頂欄與底欄
++        button.place(-size.width / 2 + uiHostInsets(hall).left + uiPx(BUTTON_CSS.edge) + w / 2, size.height * 0.12, w, uiPx(BUTTON_CSS.h));
++    };
++    uiLifetime(hall, root, draw, () => button.destroy());
++    draw();
++}
++
++function openWorldDigest(parent: Node, session: WorldDigestSession): void {
++    let body: Label | null = null;
++    let popup: UiPopupHandle | null = null;
++    const write = (): void => {
++        if (!popup || !body) return;
++        const { width, height } = popup.contentSize();
++        const rows = worldDigestRows(session.dailyNews.worldNews, services().i18n.currentLocale, session.isAdultHousehold());
++        const lines = rows.map((r) => uiString(r.mine
++            ? { key: 'ui.world_digest.mine', zhTW: '【與你有關】{0}', args: [r.text] }
++            : { key: 'ui.world_digest.row', zhTW: '・{0}', args: [r.text] }));
++        const text = lines.length > 0 ? lines.join('\n') : uiString({ key: 'ui.world_digest.empty', zhTW: '這一季還沒有天下消息' });
++        uiWrite(body, text, { x: 0, y: 0, w: width, h: height }, UI_KIT.bodyFont, true);
++        uiInk(body, uiMaterial(body.node), false);
++    };
++    popup = mountUiPopup(parent, {
++        key: 'world.digest', size: 'full', title: { key: 'ui.world_digest.title', zhTW: '本季天下大勢' }, close: { corner: true, mask: true },
++    }, (event) => {
++        if (event.type === 'close') popup?.destroy();
++        else if (event.type === 'relayout') write();
++    });
++    // 同鍵已開著時拿到原本那個，內容不重掛
++    if (popup.content.getChildByName('Body')) return;
++    body = uiLabel(popup.content, 'Body');
++    write();
++}
+diff --git a/assets/scripts/ui/core/WorldDigestModel.ts b/assets/scripts/ui/core/WorldDigestModel.ts
+new file mode 100644
+index 0000000000..ad054ae678
+--- /dev/null
++++ b/assets/scripts/ui/core/WorldDigestModel.ts
+@@ -0,0 +1,23 @@
++// 本季天下大勢清單（預覽建置限定，網址 ?worldDigest=1，預設關）。純邏輯，不依賴 cc。
++// 只讀日報已經存著的本季事件（DailyNewsState.worldNews），不改數值、不改存檔。
++import { headlineOf, type WorldNewsState } from '../../core/systems/DailyWorldNews';
++import { previewSearch } from '../../core/systems/PreviewUrl';
++
++export function worldDigestOn(search: string = previewSearch()): boolean {
++    return /[?&]worldDigest=1(&|$)/.test(search);
++}
++
++export interface WorldDigestRow {
++    readonly text: string;
++    readonly mine: boolean;
++}
++
++/** 戀愛、結親與選美類：當家未成年時不列 */
++const ADULT_ONLY_HEADLINE = /marriage|beauty/i;
++
++/** 和主公有關的排前面（日報來源原本的順序） */
++export function worldDigestRows(state: WorldNewsState | undefined, locale: string, adultHousehold: boolean): WorldDigestRow[] {
++    return (state?.events ?? [])
++        .filter((e) => adultHousehold || !ADULT_ONLY_HEADLINE.test(e.headlineKey))
++        .map((e) => ({ text: headlineOf(e, locale), mine: e.involvesPlayer }));
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9277a8d1f0..047d8996c4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -129,6 +129,7 @@ import { FriendshipService } from '../../core/services/FriendshipService';
+ import { formatSeasonArrearsNotices, formatSeasonPayrollNotices, mergePayrollIntoSeasonSections, parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
+ import { seasonEndListingLines } from '../../core/economy/GeneralAutoListing';
+ import { summarizeWarSeason } from '../../core/systems/WorldWarSummary';
++import { mountWorldDigestEntry } from '../components/WorldDigestEntry';
+ import type { SeasonWorldReport } from '../../core/systems/WorldStageTypes';
+ import { seasonEndNpcBuyLines } from '../../core/economy/NpcMarketBuyer';
+ import { seasonEndGrainDelistLines } from '../../core/economy/GrainDepletionDelist';
+@@ -7057,6 +7058,7 @@ export class LobbyScene extends Component {
+         setAvatarTalkProvider(this._hallDialogue);
+         const host = await this._mountPreviewScreenHost('LobbyHallHost', 'lobby-hall-screen');
+         this._lobbyHallHost = host;
++        mountWorldDigestEntry(host.node, this.node, () => services().session);
+         // 大廳底欄與城池底欄同一套分類：點了展開城池子選單（轉蛋等入口都在裡面），不再各自直達單一功能
+         const dockCategory: Record<LobbyHallDockId, LobbyCategoryId> = {
+             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
+diff --git a/i18n-requests/world-digest-r12.json b/i18n-requests/world-digest-r12.json
+new file mode 100644
+index 0000000000..ece73568fb
+--- /dev/null
++++ b/i18n-requests/world-digest-r12.json
+@@ -0,0 +1,10 @@
++{
++  "task": "world-digest-r12",
++  "requests": [
++    { "key": "ui.world_digest.button", "zhTW": "天下大勢", "screen": "大廳（預覽）", "maxWidth": 8, "note": "開啟本季天下大勢清單的鈕" },
++    { "key": "ui.world_digest.title", "zhTW": "本季天下大勢", "screen": "天下大勢清單", "maxWidth": 14, "note": "彈窗標題" },
++    { "key": "ui.world_digest.mine", "zhTW": "【與你有關】{0}", "screen": "天下大勢清單", "maxWidth": 40, "note": "{0}＝事件標題句" },
++    { "key": "ui.world_digest.row", "zhTW": "・{0}", "screen": "天下大勢清單", "maxWidth": 40, "note": "{0}＝事件標題句" },
++    { "key": "ui.world_digest.empty", "zhTW": "這一季還沒有天下消息", "screen": "天下大勢清單", "maxWidth": 24, "note": "本季沒有可列的事件" }
++  ]
++}
+diff --git a/i18n-requests/world-digest-r12.translations.json b/i18n-requests/world-digest-r12.translations.json
+new file mode 100644
+index 0000000000..fdb061f5d2
+--- /dev/null
++++ b/i18n-requests/world-digest-r12.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "world-digest-r12",
++  "note": "大廳天下大勢清單（預覽）",
++  "translations": {
++    "zh-CN": { "ui.world_digest.button": "天下大势", "ui.world_digest.title": "本季天下大势", "ui.world_digest.mine": "【与你有关】{0}", "ui.world_digest.row": "・{0}", "ui.world_digest.empty": "这一季还没有天下消息" },
++    "en": { "ui.world_digest.button": "Realm News", "ui.world_digest.title": "This Season in the Realm", "ui.world_digest.mine": "[Involves you] {0}", "ui.world_digest.row": "- {0}", "ui.world_digest.empty": "No news from the realm this season" },
++    "ja": { "ui.world_digest.button": "天下情勢", "ui.world_digest.title": "今季の天下情勢", "ui.world_digest.mine": "【関係あり】{0}", "ui.world_digest.row": "・{0}", "ui.world_digest.empty": "今季はまだ天下の知らせがありません" }
++  }
++}
+diff --git a/tests/WorldDigest.test.ts b/tests/WorldDigest.test.ts
+new file mode 100644
+index 0000000000..1fe2aa0220
+--- /dev/null
++++ b/tests/WorldDigest.test.ts
+@@ -0,0 +1,46 @@
++/**
++ * WorldDigest.test.ts — 大廳天下大勢清單（預覽）的開關與內容：預設關、列出日報存著的本季全部事件、未成年當家不列結親與選美。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { worldDigestOn, worldDigestRows } from '../assets/scripts/ui/core/WorldDigestModel';
++import type { WorldNewsState } from '../assets/scripts/core/systems/DailyWorldNews';
++
++const source = (id: string, headlineKey: string, involvesPlayer = false) => ({ id, group: 'world', headlineKey, message: id, involvesPlayer });
++const STATE: WorldNewsState = {
++    season: 3,
++    cursor: 2,
++    events: [
++        source('a', 'test.world.a', true),
++        source('b', 'test.world.b'),
++        source('c', 'world.event.marriage_player_offer.none', true),
++        source('d', 'lordMarriage.none'),
++        source('e', 'beautycontest.none'),
++    ],
++};
++
++export function createWorldDigestSuite(): TestSuite {
++    const suite = new TestSuite('WorldDigest (本季天下大勢清單)');
++
++    suite.test('預設關；只認 worldDigest=1；測試環境非預覽模式讀不到網址', () => {
++        assert.isFalse(worldDigestOn(), '沒開預覽');
++        assert.isFalse(worldDigestOn(''));
++        assert.isFalse(worldDigestOn('?worldDigest=0'));
++        assert.isTrue(worldDigestOn('?a=1&worldDigest=1'));
++    });
++
++    suite.test('成年當家：全部列出，不受日報每天兩則與游標影響', () => {
++        const rows = worldDigestRows(STATE, 'zh-TW', true);
++        assert.equals('a,b,c,d,e', rows.map((r) => r.text).join(','));
++        assert.equals(2, rows.filter((r) => r.mine).length);
++    });
++
++    suite.test('未成年當家：結親與選美類不列', () => {
++        assert.equals('a,b', worldDigestRows(STATE, 'zh-TW', false).map((r) => r.text).join(','));
++    });
++
++    suite.test('沒有本季資料回空清單', () => {
++        assert.equals(0, worldDigestRows(undefined, 'zh-TW', true).length);
++    });
++
++    return suite;
++}
