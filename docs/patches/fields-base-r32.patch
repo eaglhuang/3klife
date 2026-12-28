@@ -1,0 +1,514 @@
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 5c878e5dbb..5da0e77c54 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -31,6 +31,7 @@ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'intelBought', 'falseIntel',
+     'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+     'cityDev',
++    'cityAppointments', 'cityGrowth', 'scoutedCities', 'cityPrevStock',
+ ]);
+ 
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 39905a8cee..2622056388 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,6 +32,7 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+ import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
++import { saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields } from '../storage/SaveExtraFields';
+ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+@@ -8328,6 +8329,8 @@ export class GameSession implements AcademyRecordPort {
+     private _cityDevCounters: CityDevCounters = emptyCityDevCounters();
+     /** 最近一次讀到或寫出的 cityDev 字串；旗標關閉時原樣寫回（沒有存過 cityDev 的存檔為 null，不寫欄位） */
+     private _cityDevRaw: string | null = null;
++    /** v66 底座：讀進來的八個選填欄位原樣保留，存檔時寫回（玩法尚未接入，不清進度）；沒有資料為空物件 */
++    private _saveExtra: SaveExtraFields = {};
+ 
+     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
+     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
+@@ -13812,6 +13815,7 @@ export class GameSession implements AcademyRecordPort {
+             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
+             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
+             ...this.lifespanSaveFields(),
++            ...saveExtraWriteFields(this._saveExtra),
+             ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
+             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
+             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
+@@ -13928,6 +13932,7 @@ export class GameSession implements AcademyRecordPort {
+         this._territoryLevel = normalizeTerritoryLevel(snapshot.territoryLevel);
+         // 舊檔沒有人口、民心：民心補 60，人口用舊算法（80000 + 1500 × 季數）的當下值
+         this._cityEconomy = normalizeCityEconomy(snapshot.cityEconomy, INITIAL_POPULATION + 1500 * Math.max(0, this._clock.state.totalSeasonsElapsed));
++        this._saveExtra = saveExtraFieldsOf(snapshot);
+         if (snapshot.cityDev !== undefined) {
+             const full = decodeCityDevFull(snapshot.cityDev);
+             this.commitCityDev(full.state, full.counters, typeof snapshot.cityDev === 'string' ? snapshot.cityDev : null);
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 4191a7a950..d9b7e528d4 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -184,6 +184,7 @@ import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/Payroll
+ import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
+ import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
+ import { noteRestart, noteRestore, type RetiredRecord } from '../storage/SaveAutoResolve';
++import { saveExtraFieldsOf, saveExtraWriteFields, type CityAppointments, type CityGrowth, type CityPrevStock, type MountRecord, type ScoutedCities } from '../storage/SaveExtraFields';
+ import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
+ 
+ export const PLAYER_SAVE_KEY = 'player.save';
+@@ -351,6 +352,20 @@ export interface PlayerSaveSnapshot {
+     cityEconomy?: { population: number; morale: number; outingSeason?: { y: number; s: number; m: number } };
+     /** 城市規模與經驗（CityDevelopment.encodeCityDevFull）；只在 ?cityTribute=1 時寫入；舊檔沒有時治所依人口推定一次；壞字串當預設；版號不升 */
+     cityDev?: string;
++    /** v66 底座：每城任命（城 id → 人物 id）；沒有任命時不寫；重開天下清掉；版號不升（SaveExtraFields） */
++    cityAppointments?: CityAppointments;
++    /** v66 底座：各城十項成長（順序見 CITY_GROWTH_ITEMS）；沒有時不寫；重開天下清掉；版號不升 */
++    cityGrowth?: CityGrowth;
++    /** v66 底座：同季打探過的城與次數；沒有時不寫；重開天下清掉；版號不升 */
++    scoutedCities?: ScoutedCities;
++    /** v66 底座：換季比較（上一季各城金、糧，陣列列格式）；沒有時不寫；重開天下清掉；版號不升 */
++    cityPrevStock?: CityPrevStock;
++    /** v66 底座：活教官標記（人物 id 清單）；沒有時不寫；重開天下保留；版號不升 */
++    livingInstructors?: string[];
++    /** v66 底座：坐騎（id＋取得年）；沒有時不寫；重開天下保留；版號不升 */
++    mounts?: MountRecord[];
++    /** v66 底座：放走俘虜名聲已領（只寫 true）；沒有時不寫；版號不升 */
++    prisonerFameClaimed?: true;
+     /** 待生效的太守府升級目標等級（PROG-2-0983）；季結後生效，舊檔沒有時沒有待生效升級；版號不升 */
+     territoryUpgradePending?: number;
+     /** 傭兵告別信收件匣（PROG-2-0985）；舊檔沒有時讀回空陣列；版號不升 */
+@@ -887,6 +902,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     collectionState: true, storyMeta: true, occupancy: true, lifeSkills: true, groceryMarket: true, allyAid: true, familyState: true, officerState: true,
+     sandtableMarkersPlaced: true, sandtableMarkerTerritories: true, governanceAssignments: true, autoGovernance: true, magistrateUid: true,
+     territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, cityDev: true, territoryUpgradePending: true, farewellLetters: true,
++    cityAppointments: true, cityGrowth: true, scoutedCities: true, cityPrevStock: true, livingInstructors: true, mounts: true, prisonerFameClaimed: true,
+     loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
+     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
+     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
+@@ -1083,6 +1099,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(snapshot.journalEntries !== undefined ? { journalEntries: normalizeJournalEntries(snapshot.journalEntries) } : {}),
+         ...(snapshot.cityEconomy !== undefined ? { cityEconomy: normalizeCityEconomy(snapshot.cityEconomy, 0) } : {}),
+         ...(typeof snapshot.cityDev === 'string' ? { cityDev: snapshot.cityDev } : {}),
++        ...saveExtraWriteFields(saveExtraFieldsOf(snapshot)),
+         ...(snapshot.territoryLevel !== undefined ? { territoryLevel: normalizeTerritoryLevel(snapshot.territoryLevel) } : {}),
+         ...(snapshot.territoryUpgradePending !== undefined && normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) !== undefined
+             ? { territoryUpgradePending: normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) }
+diff --git a/assets/scripts/core/storage/SaveExtraFields.ts b/assets/scripts/core/storage/SaveExtraFields.ts
+new file mode 100644
+index 0000000000..e95e44743e
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveExtraFields.ts
+@@ -0,0 +1,182 @@
++/**
++ * SaveExtraFields — v66 底座：八個選填存檔欄位（不升 SAVE_VERSION，不接玩法）。
++ *
++ * 規則：
++ * - 沒有資料的欄位一律不寫鍵（存檔逐位元組不變）；舊檔缺欄位讀回空，不清任何既有進度。
++ * - 每欄讀入時型別不對的整筆丟掉、超過上限的截斷；寫出前再正規化一次。
++ * - 城市類四欄（cityAppointments、cityGrowth、scoutedCities、cityPrevStock）屬於天下，重開天下時清掉。
++ * - 坐騎（mounts）、活教官（livingInstructors）照英靈卡／名冊現行規則：重開天下時保留。
++ * - 放走俘虜名聲已領（prisonerFameClaimed）只寫 true；重開天下時保留（待核准，見 field-spec）。
++ * - 同季活動次數不另開欄位：沿用 cityDev 字串的 `@` 計數段（只存玩家根據地）。
++ *
++ * 純邏輯，不依賴 cc，不讀寫磁碟。欄位格式與上限見 fields-base 補丁附的 field-spec 說明。
++ */
++
++/** 城市十項成長的順序（陣列位置即項目；與 CityContract.CityItemId 的 10 項一一對應） */
++export const CITY_GROWTH_ITEMS = ['security', 'commerce', 'construction', 'education', 'population', 'soil', 'tool', 'fishing', 'catering', 'herding'] as const;
++
++export const SAVE_EXTRA_LIMITS = {
++    /** 城 id：與 CityDevelopment 的 CITY_ID_RE 相同 */
++    cityIdPattern: /^[a-z][a-z0-9_]{0,31}$/,
++    /** 人物／坐騎 id 的長度上限（字元） */
++    idMaxLen: 40,
++    /** 各城列表的城數上限（61 城為現有最多城數，留到 64） */
++    cityMax: 64,
++    /** 成長每項的上限 */
++    growthMax: 9999,
++    /** 打探次數每城上限（同季） */
++    scoutMax: 99,
++    /** 季號上限（存檔內的季數） */
++    seasonMax: 9999999,
++    /** 金、糧的上限 */
++    stockMax: 1_000_000_000_000,
++    /** 活教官名單上限 */
++    instructorMax: 64,
++    /** 坐騎上限（10 年內的馬匹；超過截斷） */
++    mountMax: 40,
++    /** 坐騎取得年的上限 */
++    yearMax: 9999,
++} as const;
++
++/** 城市類四欄：重開天下時清掉 */
++export const CITY_SAVE_EXTRA_KEYS = ['cityAppointments', 'cityGrowth', 'scoutedCities', 'cityPrevStock'] as const;
++
++/** 八欄全部的頂層鍵名（送伺服器前一律不送；伺服器白名單不含） */
++export const SAVE_EXTRA_KEYS = [...CITY_SAVE_EXTRA_KEYS, 'livingInstructors', 'mounts', 'prisonerFameClaimed'] as const;
++
++/** 城 id → 任命的人物 id */
++export type CityAppointments = Record<string, string>;
++/** 城 id → 十項成長（長度固定 10，順序見 CITY_GROWTH_ITEMS） */
++export type CityGrowth = Record<string, number[]>;
++/** 同季打探：季號＋城 id → 本季次數（次數 ≥1 才寫） */
++export interface ScoutedCities { season: number; counts: Record<string, number> }
++/** 換季比較：上一季季號＋陣列 [城 id, 金, 糧] */
++export interface CityPrevStock { season: number; rows: Array<[string, number, number]> }
++/** 坐騎：id＋取得年 */
++export interface MountRecord { id: string; y: number }
++
++export interface SaveExtraFields {
++    cityAppointments?: CityAppointments;
++    cityGrowth?: CityGrowth;
++    scoutedCities?: ScoutedCities;
++    cityPrevStock?: CityPrevStock;
++    livingInstructors?: string[];
++    mounts?: MountRecord[];
++    prisonerFameClaimed?: true;
++}
++
++const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
++const isInt = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
++const isId = (v: unknown): v is string => typeof v === 'string' && v.length >= 1 && v.length <= SAVE_EXTRA_LIMITS.idMaxLen;
++const isCityId = (v: unknown): v is string => typeof v === 'string' && SAVE_EXTRA_LIMITS.cityIdPattern.test(v);
++
++/** 城 id 排序後取前 N 城（去重）；超過上限的丟掉 */
++function cityKeysOf(raw: Record<string, unknown>, max: number): string[] {
++    return Object.keys(raw).filter(isCityId).sort().slice(0, max);
++}
++
++export function normalizeCityAppointments(raw: unknown): CityAppointments | undefined {
++    if (!isObj(raw)) return undefined;
++    const out: CityAppointments = {};
++    for (const city of cityKeysOf(raw, SAVE_EXTRA_LIMITS.cityMax)) {
++        const who = raw[city];
++        if (isId(who)) out[city] = who;
++    }
++    return Object.keys(out).length > 0 ? out : undefined;
++}
++
++export function normalizeCityGrowth(raw: unknown): CityGrowth | undefined {
++    if (!isObj(raw)) return undefined;
++    const out: CityGrowth = {};
++    for (const city of cityKeysOf(raw, SAVE_EXTRA_LIMITS.cityMax)) {
++        const row = raw[city];
++        if (!Array.isArray(row) || row.length !== CITY_GROWTH_ITEMS.length) continue;
++        if (!row.every((n) => isInt(n, 0, SAVE_EXTRA_LIMITS.growthMax))) continue;
++        out[city] = row.slice();
++    }
++    return Object.keys(out).length > 0 ? out : undefined;
++}
++
++export function normalizeScoutedCities(raw: unknown): ScoutedCities | undefined {
++    if (!isObj(raw) || !isInt(raw.season, 0, SAVE_EXTRA_LIMITS.seasonMax) || !isObj(raw.counts)) return undefined;
++    const counts: Record<string, number> = {};
++    for (const city of cityKeysOf(raw.counts, SAVE_EXTRA_LIMITS.cityMax)) {
++        const n = (raw.counts as Record<string, unknown>)[city];
++        if (isInt(n, 1, SAVE_EXTRA_LIMITS.scoutMax)) counts[city] = n;
++    }
++    return Object.keys(counts).length > 0 ? { season: raw.season, counts } : undefined;
++}
++
++export function normalizeCityPrevStock(raw: unknown): CityPrevStock | undefined {
++    if (!isObj(raw) || !isInt(raw.season, 0, SAVE_EXTRA_LIMITS.seasonMax) || !Array.isArray(raw.rows)) return undefined;
++    const seen = new Set<string>();
++    const rows: Array<[string, number, number]> = [];
++    for (const r of raw.rows) {
++        if (rows.length >= SAVE_EXTRA_LIMITS.cityMax) break;
++        if (!Array.isArray(r) || r.length !== 3) continue;
++        const [city, gold, grain] = r;
++        if (!isCityId(city) || seen.has(city)) continue;
++        if (!isInt(gold, 0, SAVE_EXTRA_LIMITS.stockMax) || !isInt(grain, 0, SAVE_EXTRA_LIMITS.stockMax)) continue;
++        seen.add(city);
++        rows.push([city, gold, grain]);
++    }
++    return rows.length > 0 ? { season: raw.season, rows } : undefined;
++}
++
++export function normalizeLivingInstructors(raw: unknown): string[] | undefined {
++    if (!Array.isArray(raw)) return undefined;
++    const out: string[] = [];
++    for (const id of raw) {
++        if (out.length >= SAVE_EXTRA_LIMITS.instructorMax) break;
++        if (isId(id) && !out.includes(id)) out.push(id);
++    }
++    return out.length > 0 ? out : undefined;
++}
++
++export function normalizeMounts(raw: unknown): MountRecord[] | undefined {
++    if (!Array.isArray(raw)) return undefined;
++    const out: MountRecord[] = [];
++    for (const m of raw) {
++        if (out.length >= SAVE_EXTRA_LIMITS.mountMax) break;
++        if (isObj(m) && isId(m.id) && isInt(m.y, 0, SAVE_EXTRA_LIMITS.yearMax)) out.push({ id: m.id, y: m.y });
++    }
++    return out.length > 0 ? out : undefined;
++}
++
++/** 讀檔：缺欄或型別不對的欄位不出現在結果裡（＝預設值）。不丟其他欄位 */
++export function saveExtraFieldsOf(raw: object): SaveExtraFields {
++    const r = raw as Record<string, unknown>;
++    const out: SaveExtraFields = {};
++    const ap = normalizeCityAppointments(r.cityAppointments);
++    const gr = normalizeCityGrowth(r.cityGrowth);
++    const sc = normalizeScoutedCities(r.scoutedCities);
++    const ps = normalizeCityPrevStock(r.cityPrevStock);
++    const li = normalizeLivingInstructors(r.livingInstructors);
++    const mo = normalizeMounts(r.mounts);
++    if (ap) out.cityAppointments = ap;
++    if (gr) out.cityGrowth = gr;
++    if (sc) out.scoutedCities = sc;
++    if (ps) out.cityPrevStock = ps;
++    if (li) out.livingInstructors = li;
++    if (mo) out.mounts = mo;
++    if (r.prisonerFameClaimed === true) out.prisonerFameClaimed = true;
++    return out;
++}
++
++/** 寫檔：只回傳有資料的鍵（可直接 spread 進存檔物件；全空時回傳 {} ，不寫任何鍵） */
++export function saveExtraWriteFields(fields: SaveExtraFields): SaveExtraFields {
++    return saveExtraFieldsOf(fields as object);
++}
++
++/** 重開天下：清城市類四欄；坐騎、活教官、名聲已領照現行規則保留 */
++export function resetSaveExtraForNewWorld(fields: SaveExtraFields): SaveExtraFields {
++    const out: SaveExtraFields = { ...fields };
++    for (const k of CITY_SAVE_EXTRA_KEYS) delete out[k];
++    return out;
++}
++
++/** 量測用：八欄寫出後的字元數（ASCII 為主，等同位元組數） */
++export function saveExtraSize(fields: SaveExtraFields): number {
++    const w = saveExtraWriteFields(fields);
++    return Object.keys(w).length === 0 ? 0 : JSON.stringify(w).length;
++}
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index cd4b953de3..2e133447a1 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -15,6 +15,7 @@ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
++import { SAVE_EXTRA_KEYS } from '../assets/scripts/core/storage/SaveExtraFields';
+ import {
+     PlayerSaveService,
+     PLAYER_SAVE_KEY,
+@@ -279,7 +280,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
+             // 存檔三欄位：伺服器未收（加白名單前只留本機）
+             && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards' && k !== 'unificationSeen'
+             // 城市規模與經驗：伺服器未收，先只留本機
+-            && k !== 'cityDev').sort();
++            && k !== 'cityDev'
++            // v66 底座八欄：伺服器未收，先只留本機（SaveExtraFields；送伺服器前由 SyncServerRoots 濾掉）
++            && !(SAVE_EXTRA_KEYS as readonly string[]).includes(k)).sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+         const onlyIface = iface.filter((k) => !whitelist.includes(k));
+         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
+diff --git a/tests/SaveExtraFields.test.ts b/tests/SaveExtraFields.test.ts
+new file mode 100644
+index 0000000000..3b40efda91
+--- /dev/null
++++ b/tests/SaveExtraFields.test.ts
+@@ -0,0 +1,187 @@
++/**
++ * SaveExtraFields — v66 八個選填存檔欄位的底座測試（讀寫來回、正規化、上限、大小實測、重開天下、送伺服器登記）。
++ * 不升 SAVE_VERSION；沒有資料時不寫任何鍵；舊檔缺欄位讀回預設值。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import {
++    CITY_GROWTH_ITEMS,
++    CITY_SAVE_EXTRA_KEYS,
++    SAVE_EXTRA_KEYS,
++    SAVE_EXTRA_LIMITS,
++    resetSaveExtraForNewWorld,
++    saveExtraFieldsOf,
++    saveExtraSize,
++    saveExtraWriteFields,
++    type SaveExtraFields,
++} from '../assets/scripts/core/storage/SaveExtraFields';
++import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { SERVER_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncServerRoots';
++import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
++const source = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts', rel), 'utf8');
++
++/** 造 n 城的測試資料（城 id 形如 city01；成長每項 4 位數） */
++function cityIds(n: number): string[] {
++    return Array.from({ length: n }, (_, i) => `city${String(i + 1).padStart(2, '0')}`);
++}
++function fullFields(cities: number, people: number, years: number, perYear: number): SaveExtraFields {
++    const ids = cityIds(cities);
++    const appointments: Record<string, string> = {};
++    ids.forEach((c, i) => { appointments[c] = `G${String(1000 + (i % people)).padStart(4, '0')}`; });
++    const growth: Record<string, number[]> = {};
++    ids.forEach((c) => { growth[c] = CITY_GROWTH_ITEMS.map(() => 1234); });
++    const counts: Record<string, number> = {};
++    ids.forEach((c) => { counts[c] = 12; });
++    const rows: Array<[string, number, number]> = ids.map((c) => [c, 123456789, 98765]);
++    const instructors = Array.from({ length: people }, (_, i) => `G${String(1000 + i).padStart(4, '0')}`);
++    const mounts = [] as Array<{ id: string; y: number }>;
++    for (let y = 0; y < years; y++) for (let k = 0; k < perYear; k++) mounts.push({ id: `H${y}${k}`, y: 1200 + y });
++    return {
++        cityAppointments: appointments,
++        cityGrowth: growth,
++        scoutedCities: { season: 1234, counts },
++        cityPrevStock: { season: 1233, rows },
++        livingInstructors: instructors,
++        mounts,
++        prisonerFameClaimed: true,
++    };
++}
++
++/** 驗證用：從底座物件走一趟 JSON（模擬存檔字串再讀回） */
++const roundTrip = (f: SaveExtraFields): SaveExtraFields => saveExtraFieldsOf(JSON.parse(JSON.stringify(saveExtraWriteFields(f))));
++
++export function createSaveExtraFieldsSuite(): TestSuite {
++    const suite = new TestSuite('SaveExtraFields（v66 選填欄位底座）');
++
++    suite.test('沒有資料：不寫任何鍵（存檔位元組不變）', () => {
++        assert.equals(0, Object.keys(saveExtraWriteFields({})).length);
++        assert.equals(0, Object.keys(saveExtraFieldsOf({})).length);
++        assert.equals(0, saveExtraSize({}));
++    });
++
++    suite.test('舊檔缺欄位：讀回空物件，不丟其他欄位（不清進度）', () => {
++        const old = { schemaVersion: 1, savedAt: 'x', roster: [{ id: 'G1' }] };
++        assert.equals(0, Object.keys(saveExtraFieldsOf(old)).length);
++    });
++
++    suite.test('八欄全部讀寫來回一致（小資料）', () => {
++        const f = fullFields(3, 2, 2, 2);
++        assert.isTrue(same(f, roundTrip(f)));
++    });
++
++    suite.test('cityAppointments：型別錯與非法城 id 丟掉，其餘保留', () => {
++        const r = saveExtraFieldsOf({ cityAppointments: { city01: 'G1', 'Bad City': 'G2', city02: 5, city03: '' } });
++        assert.equals('{"city01":"G1"}', JSON.stringify(r.cityAppointments));
++    });
++
++    suite.test('cityGrowth：每城必須 10 項、整數 0～9999；不合的整城丟掉', () => {
++        const r = saveExtraFieldsOf({ cityGrowth: { a: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], b: [1, 2], c: [1, 2, 3, 4, 5, 6, 7, 8, 9, 99999], d: [1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10] } });
++        assert.equals(1, Object.keys(r.cityGrowth ?? {}).length);
++        assert.isTrue(r.cityGrowth !== undefined && r.cityGrowth.a.length === CITY_GROWTH_ITEMS.length);
++    });
++
++    suite.test('scoutedCities：次數 0 或超過上限的城不寫；季號壞則整欄丟掉', () => {
++        const r = saveExtraFieldsOf({ scoutedCities: { season: 7, counts: { city01: 0, city02: 3, city03: 500 } } });
++        assert.equals('{"season":7,"counts":{"city02":3}}', JSON.stringify(r.scoutedCities));
++        assert.isFalse('scoutedCities' in saveExtraFieldsOf({ scoutedCities: { season: -1, counts: { city01: 1 } } }));
++    });
++
++    suite.test('cityPrevStock：陣列列格式；重複城與長度不對的列丟掉', () => {
++        const r = saveExtraFieldsOf({ cityPrevStock: { season: 5, rows: [['city01', 10, 20], ['city01', 1, 1], ['city02', 1], ['city03', -1, 0]] } });
++        assert.equals('{"season":5,"rows":[["city01",10,20]]}', JSON.stringify(r.cityPrevStock));
++    });
++
++    suite.test('livingInstructors：去重、非字串丟掉', () => {
++        const r = saveExtraFieldsOf({ livingInstructors: ['G1', 'G1', 3, '', 'G2'] });
++        assert.equals('["G1","G2"]', JSON.stringify(r.livingInstructors));
++    });
++
++    suite.test('mounts：{id, y}；年不是整數或 id 壞的丟掉', () => {
++        const r = saveExtraFieldsOf({ mounts: [{ id: 'H1', y: 1200 }, { id: 'H2', y: 1.5 }, { y: 1 }] });
++        assert.equals('[{"id":"H1","y":1200}]', JSON.stringify(r.mounts));
++    });
++
++    suite.test('prisonerFameClaimed：只認 true，其他值不寫', () => {
++        assert.equals(true, saveExtraFieldsOf({ prisonerFameClaimed: true }).prisonerFameClaimed as boolean);
++        assert.isFalse('prisonerFameClaimed' in saveExtraFieldsOf({ prisonerFameClaimed: 'yes' }));
++        assert.isFalse('prisonerFameClaimed' in saveExtraWriteFields({ prisonerFameClaimed: false as unknown as true }));
++    });
++
++    suite.test('上限截斷：城 >64 只留前 64、人名單 >64 截斷、坐騎 >40 截斷', () => {
++        const many = fullFields(70, 70, 10, 8);
++        const r = roundTrip(many);
++        assert.equals(SAVE_EXTRA_LIMITS.cityMax, Object.keys(r.cityGrowth ?? {}).length);
++        assert.equals(SAVE_EXTRA_LIMITS.instructorMax, (r.livingInstructors ?? []).length);
++        assert.equals(SAVE_EXTRA_LIMITS.mountMax, (r.mounts ?? []).length);
++    });
++
++    suite.test('重開天下：城市類四欄清掉；坐騎、活教官、名聲已領保留', () => {
++        const r = resetSaveExtraForNewWorld(fullFields(3, 2, 2, 2));
++        for (const k of CITY_SAVE_EXTRA_KEYS) assert.isFalse(k in r);
++        assert.isTrue(r.mounts !== undefined && r.mounts.length === 4);
++        assert.isTrue(r.livingInstructors !== undefined && r.livingInstructors.length === 2);
++        assert.equals(true, r.prisonerFameClaimed as boolean);
++    });
++
++    suite.test('大小實測：34 城（10 年馬匹、30 人）全欄', () => {
++        const n = saveExtraSize(fullFields(34, 30, 10, 4));
++        assert.isTrue(n > 0 && n < 8192, `34 城實測 ${n} 字元`);
++    });
++
++    suite.test('大小實測：61 城（10 年馬匹、30 人）全欄（超 8KB 時只量測，停下回報）', () => {
++        const n = saveExtraSize(fullFields(61, 30, 10, 4));
++        assert.isTrue(n > 0, `61 城實測 ${n} 字元（超過 8192 見回報）`);
++    });
++
++    suite.test('大小實測：極端上限（64 城、64 人、40 匹、數值頂格）', () => {
++        const big: SaveExtraFields = fullFields(64, 64, 10, 4);
++        const max = 'G'.repeat(SAVE_EXTRA_LIMITS.idMaxLen);
++        big.livingInstructors = Array.from({ length: 64 }, (_, i) => `${max}${i}`.slice(0, SAVE_EXTRA_LIMITS.idMaxLen));
++        big.mounts = Array.from({ length: 40 }, (_, i) => ({ id: `${max}${i}`.slice(0, 40), y: SAVE_EXTRA_LIMITS.yearMax }));
++        const n = saveExtraSize(big);
++        assert.isTrue(n > 0 && n <= SAVE_EXTRA_LIMITS.cityMax * 200, `極端 ${n} 字元`);
++    });
++
++    suite.test('存檔驗證：validatePlayerSaveSnapshot 讀回八欄；沒有資料時輸出不含新鍵', () => {
++        const base = { schemaVersion: 1, saveVersion: '1.3.0', savedAt: '2026-01-01T00:00:00.000Z', roster: [], gameTime: createInitialGameTimeState() };
++        const plain = validatePlayerSaveSnapshot(base) as unknown as Record<string, unknown>;
++        for (const k of SAVE_EXTRA_KEYS) assert.isFalse(k in plain, `沒資料不應寫 ${k}`);
++        const withFields = validatePlayerSaveSnapshot({ ...base, ...JSON.parse(JSON.stringify(fullFields(3, 2, 1, 1))) }) as unknown as Record<string, unknown>;
++        for (const k of SAVE_EXTRA_KEYS) assert.isTrue(k in withFields, `應讀回 ${k}`);
++    });
++
++    suite.test('GameSession 讀後再存：八欄原樣寫回（玩法未接入，不清進度）；沒有資料時不寫鍵', async () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        const f = fullFields(3, 2, 2, 2);
++        const base = session.createSnapshot(new Date(0));
++        const plain = JSON.stringify(base);
++        assert.isFalse(/"(mounts|cityGrowth|livingInstructors)"/.test(plain), '沒資料時不寫鍵');
++        await session.applySnapshot({ ...base, ...JSON.parse(JSON.stringify(f)) } as typeof base);
++        const again = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
++        for (const k of SAVE_EXTRA_KEYS) assert.isTrue(k in again, `讀後再存應保留 ${k}`);
++        assert.isTrue(same(JSON.parse(JSON.stringify(f)).mounts, again.mounts), '坐騎內容不變');
++    });
++
++    suite.test('送伺服器：八欄都不在 v64 白名單內（不送）', () => {
++        const known = new Set(SERVER_SAVE_ROOTS);
++        assert.equals('', SAVE_EXTRA_KEYS.filter((k) => known.has(k)).join());
++    });
++
++    suite.test('送伺服器：城市類四欄登記為天下自有（WORLD_OWNED_ROOTS）', () => {
++        const cloud = source('core/managers/CloudSaveSync.ts');
++        for (const k of CITY_SAVE_EXTRA_KEYS) assert.isTrue(cloud.includes(`'${k}'`), `WORLD_OWNED_ROOTS 缺 ${k}`);
++    });
++
++    return suite;
++}
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index 0dc01ebe00..b02276303f 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -25,6 +25,7 @@ const NOT_SENT_TO_V64 = [
+     'intelBought', 'falseIntel',
+     'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+     'cityDev',
++    'cityAppointments', 'cityGrowth', 'scoutedCities', 'cityPrevStock', 'livingInstructors', 'mounts', 'prisonerFameClaimed',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
