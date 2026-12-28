@@ -1,0 +1,566 @@
+diff --git a/assets/resources/data/mounts.v1.json b/assets/resources/data/mounts.v1.json
+new file mode 100644
+index 0000000000..7ed6a26c6e
+--- /dev/null
++++ b/assets/resources/data/mounts.v1.json
+@@ -0,0 +1,43 @@
++{
++  "$note": "坐騎資料（?mount=1）。機率、價格、加成、開局持有人全部是暫定值；lea 目前只記在表上，不進戰鬥與面板。house:<id> 表示在該主君府中、沒人騎。",
++  "provisional": true,
++  "famous": [
++    {"k": "mount_chitu", "nameKey": "HORSE.chitu.name", "name": "赤兔", "lea": 96, "ridingTier": 3, "openingHolder": "lu-bu"},
++    {"k": "mount_dilu", "nameKey": "HORSE.dilu.name", "name": "的盧", "lea": 40, "ridingTier": 3, "openingHolder": "liu-bei"},
++    {"k": "mount_jueying", "nameKey": "HORSE.jueying.name", "name": "絕影", "lea": 40, "ridingTier": 3, "openingHolder": "cao-cao", "artKey": "gear_jueying_black_horse"},
++    {"k": "mount_zhuahuang", "nameKey": "HORSE.zhuahuang.name", "name": "爪黃飛電", "lea": 40, "ridingTier": 3, "openingHolder": "house:cao-cao"},
++    {"k": "mount_zhaoye", "nameKey": "HORSE.zhaoye.name", "name": "照夜玉獅子", "lea": 40, "ridingTier": 3, "openingHolder": "zhao-yun"},
++    {"k": "mount_susuang", "nameKey": "HORSE.susuang.name", "name": "驌驦", "lea": 40, "ridingTier": 3, "openingHolder": "ma-chao"},
++    {"k": "mount_gongsunzan", "nameKey": "HORSE.gongsunzan.name", "name": "公孫瓚白馬", "lea": 40, "ridingTier": 3, "openingHolder": "gongsun-zan"},
++    {"k": "mount_wuzhui", "nameKey": "HORSE.wuzhui.name", "name": "烏騅", "lea": 40, "ridingTier": 3},
++    {"k": "mount_hanxue", "nameKey": "HORSE.hanxue.name", "name": "大宛汗血", "lea": 40, "ridingTier": 3},
++    {"k": "mount_ziyan", "nameKey": "HORSE.ziyan.name", "name": "紫燕", "lea": 40, "ridingTier": 3},
++    {"k": "mount_huangbiao", "nameKey": "HORSE.huangbiao.name", "name": "黃驃馬", "lea": 40, "ridingTier": 3},
++    {"k": "mount_bailong", "nameKey": "HORSE.bailong.name", "name": "白龍駒", "lea": 40, "ridingTier": 3}
++  ],
++  "common": [
++    {"k": "common_1", "nameKey": "MOUNT.common_1.name", "name": "駑馬", "lea": 3, "ridingTier": 1, "caravanPrice": 200, "artKey": "gear_dapple_horse"},
++    {"k": "common_2", "nameKey": "MOUNT.common_2.name", "name": "西涼戰馬", "lea": 12, "ridingTier": 2, "caravanPrice": 500, "artKey": "gear_xiliang_horse"},
++    {"k": "common_3", "nameKey": "MOUNT.common_3.name", "name": "大宛良駒", "lea": 24, "ridingTier": 2, "caravanPrice": 900}
++  ],
++  "acquisition": {
++    "provisional": true,
++    "sources": {
++      "city": { "chance": 0.30, "famousShare": 0.25 },
++      "merit": { "chance": 0.15, "famousShare": 0.10 },
++      "caravan": { "chance": 0.20, "famousShare": 0.15, "famousPrice": 3000 },
++      "encounter": { "chance": 0.06, "famousShare": 0.30 }
++    },
++    "commonWeights": [60, 30, 10],
++    "freeMountsPerSeason": 1,
++    "famousPitySeasons": 12
++  },
++  "gearConversion": {
++    "GEAR_MOUNT_PACK_HORSE": "common_1",
++    "GEAR_MOUNT_XILIANG_WARHORSE": "common_2",
++    "GEAR_MOUNT_SHADOWLESS": "mount_jueying",
++    "GEAR_MOUNT_RED_HARE": "mount_chitu",
++    "duplicateFamous": "common_3",
++    "unknown": "common_1"
++  }
++}
+diff --git a/assets/scripts/battle/views/GeneralMountBadge.ts b/assets/scripts/battle/views/GeneralMountBadge.ts
+new file mode 100644
+index 0000000000..b3fbdf1dcf
+--- /dev/null
++++ b/assets/scripts/battle/views/GeneralMountBadge.ts
+@@ -0,0 +1,68 @@
++/**
++ * GeneralMountBadge — ?mount=1：有馬的武將（敵我同查）名牌右邊掛馬圖與馬名。開關關著時不建任何節點。
++ *
++ * Unity 對照：名牌 Prefab 上動態掛一個 Image 與一個 Text child。
++ */
++import { Color, Label, Node, Sprite, UITransform } from 'cc';
++import { battleTr } from '../../core/managers/BattleTr';
++import { services } from '../../core/managers/ServiceLoader';
++import { mountOn } from '../../core/systems/mount/MountData';
++import { shownMountOf } from '../../core/systems/mount/MountStable';
++
++const ICON_NODE = 'MountBadgeIcon';
++const NAME_NODE = 'MountBadgeName';
++const ICON_SIZE = 44;
++const NAME_WIDTH = 130;
++const wanted = new WeakMap<Node, string>();
++
++function child(host: Node, name: string, width: number, height: number): Node {
++    let node = host.getChildByName(name);
++    if (!node) {
++        node = new Node(name);
++        node.layer = host.layer;
++        host.addChild(node);
++        node.addComponent(UITransform).setContentSize(width, height);
++    }
++    return node;
++}
++
++/** left＝名牌右緣再留一點空（host 本地座標） */
++export function syncGeneralMountBadge(host: Node, general: { id: string; templateId?: string | null } | null | undefined, left: number): void {
++    if (!mountOn()) return;
++    const def = general ? shownMountOf(general) : undefined;
++    const key = def?.k ?? '';
++    if (wanted.get(host) === key) return;
++    wanted.set(host, key);
++    const oldIcon = host.getChildByName(ICON_NODE);
++    if (oldIcon) oldIcon.active = false;
++    const oldName = host.getChildByName(NAME_NODE);
++    if (oldName) oldName.active = false;
++    if (!def) return;
++
++    const nameNode = child(host, NAME_NODE, NAME_WIDTH, 24);
++    const label = nameNode.getComponent(Label) ?? nameNode.addComponent(Label);
++    label.fontSize = 18;
++    label.lineHeight = 22;
++    label.overflow = Label.Overflow.SHRINK;
++    label.horizontalAlign = Label.HorizontalAlign.LEFT;
++    label.color = new Color(255, 232, 170, 255);
++    label.enableOutline = true;
++    label.outlineColor = new Color(0, 0, 0, 220);
++    label.string = battleTr(def.nameKey, def.name);
++    nameNode.setPosition(left + NAME_WIDTH / 2, 0, 0);
++    nameNode.active = true;
++
++    // 沒有圖的馬只顯示名字；載入失敗也一樣
++    if (!def.artKey) return;
++    void services().resource.loadSpriteFrame(`sprites/items/${def.artKey}`, { tags: ['battle'] }).then((frame) => {
++        if (!host.isValid || wanted.get(host) !== key) return;
++        const icon = child(host, ICON_NODE, ICON_SIZE, ICON_SIZE);
++        const sprite = icon.getComponent(Sprite) ?? icon.addComponent(Sprite);
++        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        sprite.spriteFrame = frame;
++        icon.getComponent(UITransform)!.setContentSize(ICON_SIZE, ICON_SIZE);
++        icon.setPosition(left + ICON_SIZE / 2, 0, 0);
++        icon.active = true;
++        nameNode.setPosition(left + ICON_SIZE + 4 + NAME_WIDTH / 2, 0, 0);
++    }).catch(() => { /* 沒圖就只留名字 */ });
++}
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 1b28665d90..170cb42204 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -71,6 +71,8 @@ import { ArrowShotView } from "./ArrowShotView";
+ import { SlashShotView } from "./SlashShotView";
+ import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
+ import { playerShownWeapon, syncGeneralWeaponBadge } from "./GeneralWeaponBadge";
++import { syncGeneralMountBadge } from "./GeneralMountBadge";
++import { shownMountOf } from "../../core/systems/mount/MountStable";
+ import { attackVfxFor } from "../shared/AttackVfxMapping";
+ import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
+ import { planUnitAttack } from "../shared/TroopAttackRuntime";
+@@ -355,6 +357,8 @@ const hitSparkDir = (defenderFaction: Faction): number => (defenderFaction === F
+ const GENERAL_PLATE_WIDTH = 186;
+ /** ?gearLook=1 兵器圖掛在主將名牌左邊 */
+ const GENERAL_WEAPON_BADGE_X = -(GENERAL_PLATE_WIDTH / 2 + 24);
++/** ?mount=1 馬徽掛在主將名牌右邊 */
++const GENERAL_MOUNT_BADGE_LEFT = GENERAL_PLATE_WIDTH / 2 + 6;
+ const GENERAL_PLATE_HEIGHT = 40;
+ 
+ /**
+@@ -2240,6 +2244,7 @@ export class UnitRenderer extends Component {
+     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
+     view.labelOpacity.opacity = 255;
+     if (faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, general.id, GENERAL_WEAPON_BADGE_X);
++    syncGeneralMountBadge(view.labelNode, general, GENERAL_MOUNT_BADGE_LEFT);
+     const label = this.projectClampedGeneralLabel(view);
+ 
+     // Spine 2D 武將站在標籤下方；載入完成後隱藏 3D 模型
+@@ -3065,6 +3070,7 @@ export class UnitRenderer extends Component {
+     view.troopType = unit.type;
+     view.labelOpacity.opacity = 255;
+     if (isGeneral && unit.faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, this.latestState?.getGeneral(unit.faction)?.id, GENERAL_WEAPON_BADGE_X);
++    if (isGeneral) syncGeneralMountBadge(view.labelNode, this.latestState?.getGeneral(unit.faction), GENERAL_MOUNT_BADGE_LEFT);
+     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
+     if (view.hpState) view.hpChip = hpChipOnChange(view.hpChip ?? null, view.hpState.ratio, hpState.ratio);
+     view.hpState = hpState;
+@@ -3693,7 +3699,8 @@ export class UnitRenderer extends Component {
+   private generalSpine(general: { id: string; templateId?: string | null; ridingTier?: number }, _faction: Faction) {
+     this.loadMountedList();
+     this.loadInnateRidingTiers();
+-    const tier = resolveRidingTier(general.id, general.ridingTier ?? 0, this.innateRidingTiers);
++    // ?mount=1：有配馬就照馬型；沒馬（或開關關著）照原本的騎術
++    const tier = shownMountOf(general)?.ridingTier ?? resolveRidingTier(general.id, general.ridingTier ?? 0, this.innateRidingTiers);
+     return generalSpineConfig(general.id, general.templateId, tier, path => this.spineUnits.hasFailed(path));
+   }
+ 
+diff --git a/assets/scripts/core/systems/mount/MountData.ts b/assets/scripts/core/systems/mount/MountData.ts
+new file mode 100644
+index 0000000000..ef244e80db
+--- /dev/null
++++ b/assets/scripts/core/systems/mount/MountData.ts
+@@ -0,0 +1,45 @@
++/**
++ * MountData — ?mount=1 的坐騎資料與開關（純邏輯，不依賴 cc）。數值在 data/mounts.v1.json，全部暫定。
++ *
++ * Unity 對照：一張 ScriptableObject 資料庫加一個預覽版開關。
++ */
++import raw from '../../../../resources/data/mounts.v1.json';
++import { previewSearch } from '../PreviewUrl';
++
++/** 預覽版加 ?mount=1 才開，預設關 */
++export function mountOn(search: string = previewSearch()): boolean {
++    return /[?&]mount=1(&|$)/.test(search);
++}
++
++export interface MountDef {
++    k: string;
++    nameKey: string;
++    name: string;
++    /** 統御加成（暫定；目前不進戰鬥） */
++    lea: number;
++    /** 戰場馬型 1=bay 2=sheet 3=war */
++    ridingTier: number;
++    openingHolder?: string;
++    artKey?: string;
++    caravanPrice?: number;
++}
++
++export type MountSource = 'city' | 'merit' | 'caravan' | 'encounter';
++
++export const FAMOUS_MOUNTS: readonly MountDef[] = raw.famous;
++export const COMMON_MOUNTS: readonly MountDef[] = raw.common;
++export const MOUNT_RULES = raw.acquisition;
++export const GEAR_TO_MOUNT: Readonly<Record<string, string>> = raw.gearConversion;
++
++export function mountDefOf(k: string): MountDef | undefined {
++    return FAMOUS_MOUNTS.find((d) => d.k === k) ?? COMMON_MOUNTS.find((d) => d.k === k);
++}
++
++export function isFamousMount(k: string): boolean {
++    return FAMOUS_MOUNTS.some((d) => d.k === k);
++}
++
++/** 持有人 id 的統一寫法（lu_bu、LU-BU 視為同一人） */
++export function mountPersonId(id: string): string {
++    return id.toLowerCase().replace(/_/g, '-');
++}
+diff --git a/assets/scripts/core/systems/mount/MountStable.ts b/assets/scripts/core/systems/mount/MountStable.ts
+new file mode 100644
+index 0000000000..16fafab483
+--- /dev/null
++++ b/assets/scripts/core/systems/mount/MountStable.ts
+@@ -0,0 +1,199 @@
++/**
++ * MountStable — 坐騎的持有、配／換／卸、取得與舊裝備轉換（全是純函式，不改輸入）。
++ *
++ * 本輪只放記憶體：不寫存檔、不加存檔欄位。存檔欄位接上後，由呼叫端把 MountState 存起來。
++ * 不扣錢、不判斷「城是否第一次打下」，那些由呼叫端負責。
++ *
++ * Unity 對照：一個唯讀狀態 struct 加一組回傳新狀態的 static 方法。
++ */
++import {
++    COMMON_MOUNTS, FAMOUS_MOUNTS, GEAR_TO_MOUNT, MOUNT_RULES, isFamousMount, mountDefOf, mountOn, mountPersonId,
++    type MountDef, type MountSource,
++} from './MountData';
++import type { InventoryRecord } from '../InventoryProjection';
++
++export const STABLE_HOLDER = 'stable';
++
++export interface MountRow {
++    /** 唯一鍵兼來源鍵，例如 h:city:<cityId> */
++    id: string;
++    /** 馬種 */
++    k: string;
++    /** 持有人：武將 id；stable＝馬廄；house:<id>＝在該主君府中沒人騎 */
++    h: string;
++    /** 取得季序（開局為 0） */
++    s: number;
++}
++
++export interface MountState {
++    list: readonly MountRow[];
++}
++
++/** 開局：名馬在歷史主人手上；無主的還沒問世 */
++export function openingMountState(): MountState {
++    return {
++        list: FAMOUS_MOUNTS.filter((d) => d.openingHolder)
++            .map((d) => ({ id: `h:open:${d.k}`, k: d.k, h: d.openingHolder!, s: 0 })),
++    };
++}
++
++/** 這個人現在騎哪匹 */
++export function riddenMountOf(state: MountState, generalId: string): MountDef | undefined {
++    const who = mountPersonId(generalId);
++    const row = state.list.find((r) => mountPersonId(r.h) === who);
++    return row ? mountDefOf(row.k) : undefined;
++}
++
++export type MountAssignResult =
++    | { ok: true; state: MountState }
++    | { ok: false; reason: 'unknown_mount' | 'not_owned' | 'not_in_roster' }
++    /** 這匹正被別人騎著，先問過玩家再帶 confirmed 重呼叫 */
++    | { ok: false; reason: 'needs_confirm'; currentRider: string };
++
++/** 配馬／換馬：舊馬回馬廄。roster 是自家名冊，只能動馬廄或自家人身上的馬。 */
++export function assignMount(state: MountState, rowId: string, generalId: string, roster: readonly string[], confirmed = false): MountAssignResult {
++    const mine = new Set(roster.map(mountPersonId));
++    const who = mountPersonId(generalId);
++    const row = state.list.find((r) => r.id === rowId);
++    if (!row) return { ok: false, reason: 'unknown_mount' };
++    if (!mine.has(who)) return { ok: false, reason: 'not_in_roster' };
++    const holder = mountPersonId(row.h);
++    if (holder !== STABLE_HOLDER && !mine.has(holder)) return { ok: false, reason: 'not_owned' };
++    if (holder !== STABLE_HOLDER && holder !== who && !confirmed) return { ok: false, reason: 'needs_confirm', currentRider: row.h };
++    return {
++        ok: true,
++        state: {
++            list: state.list.map((r) => {
++                if (r.id === rowId) return { ...r, h: generalId };
++                return mountPersonId(r.h) === who ? { ...r, h: STABLE_HOLDER } : r;
++            }),
++        },
++    };
++}
++
++/** 換下：回馬廄；本來就沒馬則原樣回傳 */
++export function unassignMount(state: MountState, generalId: string): MountState {
++    const who = mountPersonId(generalId);
++    return { list: state.list.map((r) => (mountPersonId(r.h) === who ? { ...r, h: STABLE_HOLDER } : r)) };
++}
++
++/** 固定亂數：同樣的存檔種子與來源鍵，結果一樣（讀檔重試不會變） */
++function roll(seed: number, key: string): number {
++    let h = 2166136261 ^ (seed | 0);
++    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
++    h = Math.imul(h ^ (h >>> 16), 2246822507);
++    h = Math.imul(h ^ (h >>> 13), 3266489909);
++    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
++}
++
++export interface MountChance {
++    source: MountSource;
++    /** 這次機會的唯一鍵（城 id、武將加將階、季序…） */
++    key: string;
++    seed: number;
++    season: number;
++}
++
++export interface MountOffer {
++    row: MountRow;
++    /** 只有商隊有：要付的黃金（暫定；扣款由呼叫端處理） */
++    price?: number;
++}
++
++/**
++ * 這次機會有沒有馬。只回「提供哪一匹」，收不收由呼叫端決定（acceptMount）。
++ * 同一鍵收過、或本季免費名額用完回 null；商隊是買的，不占名額。
++ */
++export function rollMountOffer(state: MountState, c: Readonly<MountChance>): MountOffer | null {
++    const rowId = `h:${c.source}:${c.key}`;
++    if (state.list.some((r) => r.id === rowId)) return null;
++    const free = c.source !== 'caravan';
++    if (free) {
++        const got = state.list.filter((r) => r.s === c.season && /^h:(city|merit|encounter):/.test(r.id)).length;
++        if (got >= MOUNT_RULES.freeMountsPerSeason) return null;
++    }
++    const rule = MOUNT_RULES.sources[c.source];
++    const left = FAMOUS_MOUNTS.filter((d) => !state.list.some((r) => r.k === d.k));
++    const lastFamous = state.list.reduce((last, r) => (isFamousMount(r.k) ? Math.max(last, r.s) : last), 0);
++    const pity = c.source === 'city' && MOUNT_RULES.famousPitySeasons > 0 && left.length > 0
++        && c.season - lastFamous >= MOUNT_RULES.famousPitySeasons;
++    if (!pity && roll(c.seed, `${rowId}:chance`) >= rule.chance) return null;
++    const famous = pity || roll(c.seed, `${rowId}:famous`) < rule.famousShare;
++    let def: MountDef;
++    if (famous && left.length > 0) {
++        def = left[Math.floor(roll(c.seed, `${rowId}:pick`) * left.length)];
++    } else if (famous) {
++        def = COMMON_MOUNTS[COMMON_MOUNTS.length - 1];
++    } else {
++        const weights = MOUNT_RULES.commonWeights;
++        let at = roll(c.seed, `${rowId}:pick`) * weights.reduce((a, b) => a + b, 0);
++        const i = weights.findIndex((w) => (at -= w) < 0);
++        def = COMMON_MOUNTS[Math.max(0, i)];
++    }
++    const offer: MountOffer = { row: { id: rowId, k: def.k, h: STABLE_HOLDER, s: c.season } };
++    if (c.source === 'caravan') offer.price = def.caravanPrice ?? MOUNT_RULES.sources.caravan.famousPrice;
++    return offer;
++}
++
++/** 收下：進馬廄。重複的鍵或已問世的名馬原樣回傳 */
++export function acceptMount(state: MountState, offer: Readonly<MountOffer>): MountState {
++    const { row } = offer;
++    if (state.list.some((r) => r.id === row.id || (r.k === row.k && isFamousMount(r.k)))) return state;
++    return { list: [...state.list, { ...row }] };
++}
++
++export interface GearMountConversion {
++    state: MountState;
++    /** 拿掉舊坐騎裝備後的物件庫 */
++    records: InventoryRecord[];
++    /** 轉換不能復原：落地前先把這份原資料存起來 */
++    backup: { records: InventoryRecord[]; mounts: MountRow[] };
++}
++
++/**
++ * 舊 MOUNT 裝備轉成馬。裝在誰身上就歸誰騎（那人已有馬則進馬廄）；名馬已問世的改給三級凡馬。
++ * 本輪沒有呼叫端落地，只供之後存檔欄位接上時使用。
++ */
++export function convertGearMounts(records: readonly InventoryRecord[], state: MountState, season: number): GearMountConversion {
++    const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
++    const isMountGear = (r: InventoryRecord): boolean => !!r.Gear_ID && r.Gear_ID.indexOf('GEAR_MOUNT_') === 0;
++    const old = records.filter(isMountGear);
++    const list = state.list.map((r) => ({ ...r }));
++    for (const rec of old) {
++        const count = Math.max(1, Math.floor(rec.Quantity) || 1);
++        for (let n = 0; n < count; n++) {
++            const id = `h:gear:${rec.Inventory_ID}:${n}`;
++            if (list.some((r) => r.id === id)) continue;
++            let k = GEAR_TO_MOUNT[rec.Gear_ID!] ?? GEAR_TO_MOUNT.unknown;
++            if (isFamousMount(k) && list.some((r) => r.k === k)) k = GEAR_TO_MOUNT.duplicateFamous;
++            const rider = n === 0 ? rec.equippedBy : null;
++            const free = !!rider && !list.some((r) => mountPersonId(r.h) === mountPersonId(rider));
++            list.push({ id, k, h: free ? rider! : STABLE_HOLDER, s: season });
++        }
++    }
++    return {
++        state: { list },
++        records: records.filter((r) => !isMountGear(r)).slice(),
++        backup: { records: copy(old), mounts: copy(state.list.slice()) },
++    };
++}
++
++let memory: MountState | null = null;
++
++/** 本局記憶體裡的馬廄（重開就回開局）；開關關著回 null */
++export function currentMountState(on: boolean = mountOn()): MountState | null {
++    if (!on) return null;
++    return memory ?? (memory = openingMountState());
++}
++
++/** 換掉記憶體裡的馬廄；傳 null 回到開局 */
++export function setMountState(state: MountState | null): void {
++    memory = state;
++}
++
++/** 戰場查詢：這位武將（templateId 優先）騎哪匹；開關關著一律 undefined */
++export function shownMountOf(general: { id: string; templateId?: string | null }, on: boolean = mountOn()): MountDef | undefined {
++    const state = currentMountState(on);
++    if (!state) return undefined;
++    return riddenMountOf(state, general.templateId || general.id);
++}
+diff --git a/i18n-requests/mount-1-2.json b/i18n-requests/mount-1-2.json
+new file mode 100644
+index 0000000000..2415c92022
+--- /dev/null
++++ b/i18n-requests/mount-1-2.json
+@@ -0,0 +1,26 @@
++{
++ "task": "mount-1-2",
++ "requests": [
++  {
++   "key": "MOUNT.common_1.name",
++   "zhTW": "駑馬",
++   "screen": "battle",
++   "maxWidth": 10,
++   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
++  },
++  {
++   "key": "MOUNT.common_2.name",
++   "zhTW": "西涼戰馬",
++   "screen": "battle",
++   "maxWidth": 10,
++   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
++  },
++  {
++   "key": "MOUNT.common_3.name",
++   "zhTW": "大宛良駒",
++   "screen": "battle",
++   "maxWidth": 10,
++   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/tests/Mount.test.ts b/tests/Mount.test.ts
+new file mode 100644
+index 0000000000..e2ddb2f77a
+--- /dev/null
++++ b/tests/Mount.test.ts
+@@ -0,0 +1,100 @@
++/**
++ * Mount.test.ts — ?mount=1：資料、配／換／卸、取得、舊裝備轉換、開關關著時不變。
++ */
++import { existsSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { COMMON_MOUNTS, FAMOUS_MOUNTS, MOUNT_RULES, mountOn } from '../assets/scripts/core/systems/mount/MountData';
++import {
++    acceptMount, assignMount, convertGearMounts, currentMountState, openingMountState, riddenMountOf, rollMountOffer,
++    shownMountOf, unassignMount, STABLE_HOLDER, type MountState,
++} from '../assets/scripts/core/systems/mount/MountStable';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++const gear = (id: string, gearId: string, by: string | null): InventoryRecord => ({
++    Inventory_ID: id, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1,
++    Quality: 'N', Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {},
++    Gear_ID: gearId, equippedBy: by, slotId: by ? 'MOUNT' : null,
++});
++
++export function createMountSuite(): TestSuite {
++    const suite = new TestSuite('坐騎 ?mount=1');
++    const stable = (...ks: string[]): MountState => ({ list: ks.map((k, i) => ({ id: `h:t:${i}`, k, h: STABLE_HOLDER, s: 0 })) });
++
++    suite.test('開關只認 mount=1；關著時查不到任何馬', () => {
++        assert.isTrue(mountOn('?a=1&mount=1'));
++        assert.isFalse(mountOn('?mount=10'));
++        assert.isFalse(mountOn());
++        assert.equals(null, currentMountState());
++        assert.equals(undefined, shownMountOf({ id: 'lu-bu' }));
++    });
++
++    suite.test('名馬不重複；圖鍵指到現有圖；開局持有人一人一匹', () => {
++        assert.equals(12, new Set(FAMOUS_MOUNTS.map((d) => d.k)).size);
++        for (const d of [...FAMOUS_MOUNTS, ...COMMON_MOUNTS]) {
++            if (d.artKey) assert.isTrue(existsSync(join(__dirname, '..', `assets/resources/sprites/items/${d.artKey}.png`)), d.k);
++        }
++        const holders = openingMountState().list.map((r) => r.h);
++        assert.equals(holders.length, new Set(holders).size);
++        assert.equals('mount_chitu', riddenMountOf(openingMountState(), 'lu_bu')!.k);
++    });
++
++    suite.test('名馬名稱鍵都在語系分檔且後備字一致', () => {
++        const zh = JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/i18n/parts/HORSE.zh-TW.json'), 'utf8')) as Record<string, string>;
++        for (const d of FAMOUS_MOUNTS) assert.equals(d.name, zh[d.nameKey]);
++    });
++
++    suite.test('配馬、換馬、換下；搶別人的要確認；敵方的動不了', () => {
++        const roster = ['a', 'b'];
++        const s0 = stable('common_1', 'common_2');
++        const r1 = assignMount(s0, 'h:t:0', 'a', roster);
++        if (!r1.ok) throw new Error(r1.reason);
++        const r2 = assignMount(r1.state, 'h:t:1', 'a', roster);
++        if (!r2.ok) throw new Error(r2.reason);
++        assert.equals(STABLE_HOLDER, r2.state.list[0].h);
++        assert.equals('common_2', riddenMountOf(r2.state, 'a')!.k);
++        const ask = assignMount(r2.state, 'h:t:1', 'b', roster);
++        assert.isTrue(!ask.ok && ask.reason === 'needs_confirm');
++        assert.isTrue(assignMount(r2.state, 'h:t:1', 'b', roster, true).ok);
++        assert.equals(undefined, riddenMountOf(unassignMount(r2.state, 'a'), 'a'));
++        assert.equals(STABLE_HOLDER, s0.list[0].h);
++        const npc = assignMount(openingMountState(), 'h:open:mount_chitu', 'a', roster);
++        assert.isTrue(!npc.ok && npc.reason === 'not_owned');
++    });
++
++    suite.test('取得：固定亂數、同鍵不重給、每季免費一匹、名馬不重複、保底', () => {
++        const base = openingMountState();
++        let s = base;
++        let got = 0;
++        for (let i = 0; i < 400; i++) {
++            const c = { source: 'city' as const, key: `c${i}`, seed: 3, season: i + 1 };
++            const offer = rollMountOffer(s, c);
++            assert.equals(JSON.stringify(offer), JSON.stringify(rollMountOffer(s, c)));
++            if (!offer) continue;
++            s = acceptMount(s, offer);
++            got++;
++            assert.equals(null, rollMountOffer(s, c));
++            assert.equals(null, rollMountOffer(s, { ...c, key: 'other' }));
++        }
++        assert.isTrue(got > 50);
++        const famous = s.list.filter((r) => FAMOUS_MOUNTS.some((d) => d.k === r.k)).map((r) => r.k);
++        assert.equals(famous.length, new Set(famous).size);
++        const pity = rollMountOffer(base, { source: 'city', key: 'p', seed: 1, season: MOUNT_RULES.famousPitySeasons });
++        assert.isTrue(!!pity && FAMOUS_MOUNTS.some((d) => d.k === pity.row.k));
++    });
++
++    suite.test('舊裝備轉馬：回傳原資料備份、重複名馬轉凡馬、不改輸入、重跑不重複', () => {
++        const records = [gear('g1', 'GEAR_MOUNT_RED_HARE', 'a'), gear('g2', 'GEAR_MOUNT_SHADOWLESS', null), gear('g3', 'GEAR_WEAPON_STEEL_SPEAR', 'a')];
++        const before = JSON.stringify(records);
++        const out = convertGearMounts(records, stable(), 5);
++        assert.equals('mount_chitu,mount_jueying', out.state.list.map((r) => r.k).join());
++        assert.equals('a', out.state.list[0].h);
++        assert.equals('g3', out.records.map((r) => r.Inventory_ID).join());
++        assert.equals(JSON.stringify(records.slice(0, 2)), JSON.stringify(out.backup.records));
++        assert.equals(before, JSON.stringify(records));
++        assert.equals('common_3', convertGearMounts(records, openingMountState(), 5).state.list.filter((r) => r.id === 'h:gear:g1:0')[0].k);
++        assert.equals(2, convertGearMounts(records, out.state, 5).state.list.length);
++    });
++
++    return suite;
++}
