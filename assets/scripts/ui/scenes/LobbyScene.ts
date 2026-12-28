@@ -165,6 +165,7 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { academyLobbyTips } from '../core/AcademyLobbyTip';
 import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
 import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
 import type { SeenStorage } from '../../core/world/WarShowSeen';
@@ -2775,16 +2776,26 @@ export class LobbyScene extends Component {
     /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
     private _blockedByAcademy(): boolean {
         if (!services().session.isAcademyActive) return false;
+        const tips = this._academyTipLines();
         showConfirmModal(this.node, {
             key: 'academy.frozen',
             title: this._academyText('ui.academy.frozen_modal.title', '還在學府修業中'),
-            body: this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'),
+            body: [this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'), ...tips].join('\n'),
+            // 多了提醒行就用觸控版面：內文框較高，字不會被擠小
+            touch: tips.length > 0,
             buttons: [
                 { label: this._academyText('ui.academy.frozen_modal.resume', '回學府繼續'), primary: true, onClick: () => { this._openAcademyFlow(); } },
                 { label: this._academyText('ui.academy.opportunity.confirm', '知道了') },
             ],
         });
         return true;
+    }
+
+    /** 進行中修業的提醒行（精力低、學堂可升）；沒狀況回空陣列 */
+    private _academyTipLines(): string[] {
+        const record = services().session.getAcademyRecord();
+        if (!record) return [];
+        return academyLobbyTips(record.committed).map((tip) => services().i18n.tr(tip.key, tip.zhTW, ...tip.args));
     }
 
     /** 借用規則設定檔；讀不到回 null（編組不接，童言不受影響），並記警告 */
@@ -2969,7 +2980,9 @@ export class LobbyScene extends Component {
         // 舊存檔補結業（PROG-2-9211）：紀錄已 graduated 卻沒結算，進大廳自動補
         this._academyFlow.settlePendingGraduation();
         if (session.isAcademyActive) {
-            services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.lobby.resume_toast', '學府修業進行中，請回到學府繼續'), duration: 3 });
+            const tips = this._academyTipLines();
+            const message = [this._academyText('ui.academy.flow.lobby.resume_toast', '學府修業進行中，請回到學府繼續'), ...tips].join('\n');
+            services().event.emit('SHOW_TOAST', { message, duration: tips.length > 0 ? 5 : 3 });
         }
         this._startQaAcademy();
     }
