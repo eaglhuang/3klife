@@ -71,6 +71,8 @@ import { ArrowShotView } from "./ArrowShotView";
 import { SlashShotView } from "./SlashShotView";
 import { AttackVfxPlayer, generalWeaponOf, GeneralVfxInfo } from "./AttackVfxPlayer";
 import { playerShownWeapon, syncGeneralWeaponBadge } from "./GeneralWeaponBadge";
+import { syncGeneralMountBadge } from "./GeneralMountBadge";
+import { shownMountOf } from "../../core/systems/mount/MountStable";
 import { attackVfxFor } from "../shared/AttackVfxMapping";
 import { HEAL_RING_ARROW_UP, HEAL_RING_COLORS, HEAL_RING_TEXTURE_PATH } from "../shared/HealRingStyle";
 import { planUnitAttack } from "../shared/TroopAttackRuntime";
@@ -355,6 +357,8 @@ const hitSparkDir = (defenderFaction: Faction): number => (defenderFaction === F
 const GENERAL_PLATE_WIDTH = 186;
 /** ?gearLook=1 兵器圖掛在主將名牌左邊 */
 const GENERAL_WEAPON_BADGE_X = -(GENERAL_PLATE_WIDTH / 2 + 24);
+/** ?mount=1 馬徽掛在主將名牌右邊 */
+const GENERAL_MOUNT_BADGE_LEFT = GENERAL_PLATE_WIDTH / 2 + 6;
 const GENERAL_PLATE_HEIGHT = 40;
 
 /**
@@ -2240,6 +2244,7 @@ export class UnitRenderer extends Component {
     this.drawVitalityRing(view, vitalityRingView(general.vitality, general.maxVitality));
     view.labelOpacity.opacity = 255;
     if (faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, general.id, GENERAL_WEAPON_BADGE_X);
+    syncGeneralMountBadge(view.labelNode, general, GENERAL_MOUNT_BADGE_LEFT);
     const label = this.projectClampedGeneralLabel(view);
 
     // Spine 2D 武將站在標籤下方；載入完成後隱藏 3D 模型
@@ -3065,6 +3070,7 @@ export class UnitRenderer extends Component {
     view.troopType = unit.type;
     view.labelOpacity.opacity = 255;
     if (isGeneral && unit.faction === Faction.Player) syncGeneralWeaponBadge(view.labelNode, this.latestState?.getGeneral(unit.faction)?.id, GENERAL_WEAPON_BADGE_X);
+    if (isGeneral) syncGeneralMountBadge(view.labelNode, this.latestState?.getGeneral(unit.faction), GENERAL_MOUNT_BADGE_LEFT);
     const hpState = unitHpBarState(shownHp, unit.getEffectiveMaxHp(), unit.faction === Faction.Player);
     if (view.hpState) view.hpChip = hpChipOnChange(view.hpChip ?? null, view.hpState.ratio, hpState.ratio);
     view.hpState = hpState;
@@ -3693,7 +3699,8 @@ export class UnitRenderer extends Component {
   private generalSpine(general: { id: string; templateId?: string | null; ridingTier?: number }, _faction: Faction) {
     this.loadMountedList();
     this.loadInnateRidingTiers();
-    const tier = resolveRidingTier(general.id, general.ridingTier ?? 0, this.innateRidingTiers);
+    // ?mount=1：有配馬就照馬型；沒馬（或開關關著）照原本的騎術
+    const tier = shownMountOf(general)?.ridingTier ?? resolveRidingTier(general.id, general.ridingTier ?? 0, this.innateRidingTiers);
     return generalSpineConfig(general.id, general.templateId, tier, path => this.spineUnits.hasFailed(path));
   }
 

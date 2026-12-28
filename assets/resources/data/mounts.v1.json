@@ -1,0 +1,43 @@
+{
+  "$note": "坐騎資料（?mount=1）。機率、價格、加成、開局持有人全部是暫定值；lea 目前只記在表上，不進戰鬥與面板。house:<id> 表示在該主君府中、沒人騎。",
+  "provisional": true,
+  "famous": [
+    {"k": "mount_chitu", "nameKey": "HORSE.chitu.name", "name": "赤兔", "lea": 96, "ridingTier": 3, "openingHolder": "lu-bu"},
+    {"k": "mount_dilu", "nameKey": "HORSE.dilu.name", "name": "的盧", "lea": 40, "ridingTier": 3, "openingHolder": "liu-bei"},
+    {"k": "mount_jueying", "nameKey": "HORSE.jueying.name", "name": "絕影", "lea": 40, "ridingTier": 3, "openingHolder": "cao-cao", "artKey": "gear_jueying_black_horse"},
+    {"k": "mount_zhuahuang", "nameKey": "HORSE.zhuahuang.name", "name": "爪黃飛電", "lea": 40, "ridingTier": 3, "openingHolder": "house:cao-cao"},
+    {"k": "mount_zhaoye", "nameKey": "HORSE.zhaoye.name", "name": "照夜玉獅子", "lea": 40, "ridingTier": 3, "openingHolder": "zhao-yun"},
+    {"k": "mount_susuang", "nameKey": "HORSE.susuang.name", "name": "驌驦", "lea": 40, "ridingTier": 3, "openingHolder": "ma-chao"},
+    {"k": "mount_gongsunzan", "nameKey": "HORSE.gongsunzan.name", "name": "公孫瓚白馬", "lea": 40, "ridingTier": 3, "openingHolder": "gongsun-zan"},
+    {"k": "mount_wuzhui", "nameKey": "HORSE.wuzhui.name", "name": "烏騅", "lea": 40, "ridingTier": 3},
+    {"k": "mount_hanxue", "nameKey": "HORSE.hanxue.name", "name": "大宛汗血", "lea": 40, "ridingTier": 3},
+    {"k": "mount_ziyan", "nameKey": "HORSE.ziyan.name", "name": "紫燕", "lea": 40, "ridingTier": 3},
+    {"k": "mount_huangbiao", "nameKey": "HORSE.huangbiao.name", "name": "黃驃馬", "lea": 40, "ridingTier": 3},
+    {"k": "mount_bailong", "nameKey": "HORSE.bailong.name", "name": "白龍駒", "lea": 40, "ridingTier": 3}
+  ],
+  "common": [
+    {"k": "common_1", "nameKey": "MOUNT.common_1.name", "name": "駑馬", "lea": 3, "ridingTier": 1, "caravanPrice": 200, "artKey": "gear_dapple_horse"},
+    {"k": "common_2", "nameKey": "MOUNT.common_2.name", "name": "西涼戰馬", "lea": 12, "ridingTier": 2, "caravanPrice": 500, "artKey": "gear_xiliang_horse"},
+    {"k": "common_3", "nameKey": "MOUNT.common_3.name", "name": "大宛良駒", "lea": 24, "ridingTier": 2, "caravanPrice": 900}
+  ],
+  "acquisition": {
+    "provisional": true,
+    "sources": {
+      "city": { "chance": 0.30, "famousShare": 0.25 },
+      "merit": { "chance": 0.15, "famousShare": 0.10 },
+      "caravan": { "chance": 0.20, "famousShare": 0.15, "famousPrice": 3000 },
+      "encounter": { "chance": 0.06, "famousShare": 0.30 }
+    },
+    "commonWeights": [60, 30, 10],
+    "freeMountsPerSeason": 1,
+    "famousPitySeasons": 12
+  },
+  "gearConversion": {
+    "GEAR_MOUNT_PACK_HORSE": "common_1",
+    "GEAR_MOUNT_XILIANG_WARHORSE": "common_2",
+    "GEAR_MOUNT_SHADOWLESS": "mount_jueying",
+    "GEAR_MOUNT_RED_HARE": "mount_chitu",
+    "duplicateFamous": "common_3",
+    "unknown": "common_1"
+  }
+}

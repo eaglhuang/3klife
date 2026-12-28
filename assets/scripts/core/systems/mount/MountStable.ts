@@ -1,0 +1,199 @@
+/**
+ * MountStable — 坐騎的持有、配／換／卸、取得與舊裝備轉換（全是純函式，不改輸入）。
+ *
+ * 本輪只放記憶體：不寫存檔、不加存檔欄位。存檔欄位接上後，由呼叫端把 MountState 存起來。
+ * 不扣錢、不判斷「城是否第一次打下」，那些由呼叫端負責。
+ *
+ * Unity 對照：一個唯讀狀態 struct 加一組回傳新狀態的 static 方法。
+ */
+import {
+    COMMON_MOUNTS, FAMOUS_MOUNTS, GEAR_TO_MOUNT, MOUNT_RULES, isFamousMount, mountDefOf, mountOn, mountPersonId,
+    type MountDef, type MountSource,
+} from './MountData';
+import type { InventoryRecord } from '../InventoryProjection';
+
+export const STABLE_HOLDER = 'stable';
+
+export interface MountRow {
+    /** 唯一鍵兼來源鍵，例如 h:city:<cityId> */
+    id: string;
+    /** 馬種 */
+    k: string;
+    /** 持有人：武將 id；stable＝馬廄；house:<id>＝在該主君府中沒人騎 */
+    h: string;
+    /** 取得季序（開局為 0） */
+    s: number;
+}
+
+export interface MountState {
+    list: readonly MountRow[];
+}
+
+/** 開局：名馬在歷史主人手上；無主的還沒問世 */
+export function openingMountState(): MountState {
+    return {
+        list: FAMOUS_MOUNTS.filter((d) => d.openingHolder)
+            .map((d) => ({ id: `h:open:${d.k}`, k: d.k, h: d.openingHolder!, s: 0 })),
+    };
+}
+
+/** 這個人現在騎哪匹 */
+export function riddenMountOf(state: MountState, generalId: string): MountDef | undefined {
+    const who = mountPersonId(generalId);
+    const row = state.list.find((r) => mountPersonId(r.h) === who);
+    return row ? mountDefOf(row.k) : undefined;
+}
+
+export type MountAssignResult =
+    | { ok: true; state: MountState }
+    | { ok: false; reason: 'unknown_mount' | 'not_owned' | 'not_in_roster' }
+    /** 這匹正被別人騎著，先問過玩家再帶 confirmed 重呼叫 */
+    | { ok: false; reason: 'needs_confirm'; currentRider: string };
+
+/** 配馬／換馬：舊馬回馬廄。roster 是自家名冊，只能動馬廄或自家人身上的馬。 */
+export function assignMount(state: MountState, rowId: string, generalId: string, roster: readonly string[], confirmed = false): MountAssignResult {
+    const mine = new Set(roster.map(mountPersonId));
+    const who = mountPersonId(generalId);
+    const row = state.list.find((r) => r.id === rowId);
+    if (!row) return { ok: false, reason: 'unknown_mount' };
+    if (!mine.has(who)) return { ok: false, reason: 'not_in_roster' };
+    const holder = mountPersonId(row.h);
+    if (holder !== STABLE_HOLDER && !mine.has(holder)) return { ok: false, reason: 'not_owned' };
+    if (holder !== STABLE_HOLDER && holder !== who && !confirmed) return { ok: false, reason: 'needs_confirm', currentRider: row.h };
+    return {
+        ok: true,
+        state: {
+            list: state.list.map((r) => {
+                if (r.id === rowId) return { ...r, h: generalId };
+                return mountPersonId(r.h) === who ? { ...r, h: STABLE_HOLDER } : r;
+            }),
+        },
+    };
+}
+
+/** 換下：回馬廄；本來就沒馬則原樣回傳 */
+export function unassignMount(state: MountState, generalId: string): MountState {
+    const who = mountPersonId(generalId);
+    return { list: state.list.map((r) => (mountPersonId(r.h) === who ? { ...r, h: STABLE_HOLDER } : r)) };
+}
+
+/** 固定亂數：同樣的存檔種子與來源鍵，結果一樣（讀檔重試不會變） */
+function roll(seed: number, key: string): number {
+    let h = 2166136261 ^ (seed | 0);
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+export interface MountChance {
+    source: MountSource;
+    /** 這次機會的唯一鍵（城 id、武將加將階、季序…） */
+    key: string;
+    seed: number;
+    season: number;
+}
+
+export interface MountOffer {
+    row: MountRow;
+    /** 只有商隊有：要付的黃金（暫定；扣款由呼叫端處理） */
+    price?: number;
+}
+
+/**
+ * 這次機會有沒有馬。只回「提供哪一匹」，收不收由呼叫端決定（acceptMount）。
+ * 同一鍵收過、或本季免費名額用完回 null；商隊是買的，不占名額。
+ */
+export function rollMountOffer(state: MountState, c: Readonly<MountChance>): MountOffer | null {
+    const rowId = `h:${c.source}:${c.key}`;
+    if (state.list.some((r) => r.id === rowId)) return null;
+    const free = c.source !== 'caravan';
+    if (free) {
+        const got = state.list.filter((r) => r.s === c.season && /^h:(city|merit|encounter):/.test(r.id)).length;
+        if (got >= MOUNT_RULES.freeMountsPerSeason) return null;
+    }
+    const rule = MOUNT_RULES.sources[c.source];
+    const left = FAMOUS_MOUNTS.filter((d) => !state.list.some((r) => r.k === d.k));
+    const lastFamous = state.list.reduce((last, r) => (isFamousMount(r.k) ? Math.max(last, r.s) : last), 0);
+    const pity = c.source === 'city' && MOUNT_RULES.famousPitySeasons > 0 && left.length > 0
+        && c.season - lastFamous >= MOUNT_RULES.famousPitySeasons;
+    if (!pity && roll(c.seed, `${rowId}:chance`) >= rule.chance) return null;
+    const famous = pity || roll(c.seed, `${rowId}:famous`) < rule.famousShare;
+    let def: MountDef;
+    if (famous && left.length > 0) {
+        def = left[Math.floor(roll(c.seed, `${rowId}:pick`) * left.length)];
+    } else if (famous) {
+        def = COMMON_MOUNTS[COMMON_MOUNTS.length - 1];
+    } else {
+        const weights = MOUNT_RULES.commonWeights;
+        let at = roll(c.seed, `${rowId}:pick`) * weights.reduce((a, b) => a + b, 0);
+        const i = weights.findIndex((w) => (at -= w) < 0);
+        def = COMMON_MOUNTS[Math.max(0, i)];
+    }
+    const offer: MountOffer = { row: { id: rowId, k: def.k, h: STABLE_HOLDER, s: c.season } };
+    if (c.source === 'caravan') offer.price = def.caravanPrice ?? MOUNT_RULES.sources.caravan.famousPrice;
+    return offer;
+}
+
+/** 收下：進馬廄。重複的鍵或已問世的名馬原樣回傳 */
+export function acceptMount(state: MountState, offer: Readonly<MountOffer>): MountState {
+    const { row } = offer;
+    if (state.list.some((r) => r.id === row.id || (r.k === row.k && isFamousMount(r.k)))) return state;
+    return { list: [...state.list, { ...row }] };
+}
+
+export interface GearMountConversion {
+    state: MountState;
+    /** 拿掉舊坐騎裝備後的物件庫 */
+    records: InventoryRecord[];
+    /** 轉換不能復原：落地前先把這份原資料存起來 */
+    backup: { records: InventoryRecord[]; mounts: MountRow[] };
+}
+
+/**
+ * 舊 MOUNT 裝備轉成馬。裝在誰身上就歸誰騎（那人已有馬則進馬廄）；名馬已問世的改給三級凡馬。
+ * 本輪沒有呼叫端落地，只供之後存檔欄位接上時使用。
+ */
+export function convertGearMounts(records: readonly InventoryRecord[], state: MountState, season: number): GearMountConversion {
+    const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+    const isMountGear = (r: InventoryRecord): boolean => !!r.Gear_ID && r.Gear_ID.indexOf('GEAR_MOUNT_') === 0;
+    const old = records.filter(isMountGear);
+    const list = state.list.map((r) => ({ ...r }));
+    for (const rec of old) {
+        const count = Math.max(1, Math.floor(rec.Quantity) || 1);
+        for (let n = 0; n < count; n++) {
+            const id = `h:gear:${rec.Inventory_ID}:${n}`;
+            if (list.some((r) => r.id === id)) continue;
+            let k = GEAR_TO_MOUNT[rec.Gear_ID!] ?? GEAR_TO_MOUNT.unknown;
+            if (isFamousMount(k) && list.some((r) => r.k === k)) k = GEAR_TO_MOUNT.duplicateFamous;
+            const rider = n === 0 ? rec.equippedBy : null;
+            const free = !!rider && !list.some((r) => mountPersonId(r.h) === mountPersonId(rider));
+            list.push({ id, k, h: free ? rider! : STABLE_HOLDER, s: season });
+        }
+    }
+    return {
+        state: { list },
+        records: records.filter((r) => !isMountGear(r)).slice(),
+        backup: { records: copy(old), mounts: copy(state.list.slice()) },
+    };
+}
+
+let memory: MountState | null = null;
+
+/** 本局記憶體裡的馬廄（重開就回開局）；開關關著回 null */
+export function currentMountState(on: boolean = mountOn()): MountState | null {
+    if (!on) return null;
+    return memory ?? (memory = openingMountState());
+}
+
+/** 換掉記憶體裡的馬廄；傳 null 回到開局 */
+export function setMountState(state: MountState | null): void {
+    memory = state;
+}
+
+/** 戰場查詢：這位武將（templateId 優先）騎哪匹；開關關著一律 undefined */
+export function shownMountOf(general: { id: string; templateId?: string | null }, on: boolean = mountOn()): MountDef | undefined {
+    const state = currentMountState(on);
+    if (!state) return undefined;
+    return riddenMountOf(state, general.templateId || general.id);
+}

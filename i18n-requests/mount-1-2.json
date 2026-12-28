@@ -1,0 +1,26 @@
+{
+ "task": "mount-1-2",
+ "requests": [
+  {
+   "key": "MOUNT.common_1.name",
+   "zhTW": "駑馬",
+   "screen": "battle",
+   "maxWidth": 10,
+   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
+  },
+  {
+   "key": "MOUNT.common_2.name",
+   "zhTW": "西涼戰馬",
+   "screen": "battle",
+   "maxWidth": 10,
+   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
+  },
+  {
+   "key": "MOUNT.common_3.name",
+   "zhTW": "大宛良駒",
+   "screen": "battle",
+   "maxWidth": 10,
+   "note": "坐騎凡馬名（?mount=1），戰場名牌旁"
+  }
+ ]
+}
