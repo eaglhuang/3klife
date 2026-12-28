@@ -10,7 +10,10 @@
  *   - 心情：mindMoodOf（EAGER／HIGH→high、LOW→low、NORMAL→normal；不在名冊→null）。
  *   - 年齡：actualAgeOf（人物與當家）。
  *   - 最近互動：日誌 BATTLE_WIN／BATTLE_LOSE 且相關武將含人物 → kind battle。
- *     work／gift／festival 目前沒有可讀的來源，不產生。
+ *     送禮：lordDeeds kind=gift（GameSession.lordBondRecent）→ kind gift（季＝記錄的季）。
+ *     陪練：lordDeeds kind=practice → kind practice（句子只寫「你陪我練」類）。
+ *     聊天：friendshipActionLog 的 life_grab_talk 計數（只存最後一季）→ kind chat（句子只說這一季／上一季）。
+ *     work／festival 目前沒有可讀的來源，不產生；逛街、喝茶、相遇、節日、工作、探望一律不產生。
  *   - 大事：GameSession.redLetterMajorEvents（喪事、成婚、勝敗；窗口與優先序在 majorForLetter）。
  *   - 基礎信任：沒有來源，回 null（用 content 的預設）。
  *   - 時間：currentSeason 1～4 → 春夏秋冬；today＝totalSeasonsElapsed×90。
@@ -31,7 +34,14 @@ import { SEASONS_PER_YEAR } from './GameClock';
 export type RedLetterSessionPort = Pick<
     GameSession,
     'gameTime' | 'leadGeneralId' | 'pairAffinity' | 'actualAgeOf' | 'mindMoodOf' | 'queryJournal' | 'redLetterMajorEvents'
+    | 'lordBondRecent' | 'friendshipActionCounterOf'
 >;
+
+/** 聊天的來源行為代號（玩家↔武將，生活圈抓放：對方開口說話） */
+export const RED_LETTER_CHAT_ACTION_ID = 'life_grab_talk';
+/** 主公帶武將練功的紀錄種類（lordBondRecord kind） */
+const LORD_PRACTICE_KIND = 'practice';
+const LORD_GIFT_KIND = 'gift';
 
 const SEASON_OF: Readonly<Record<number, RedLetterSeason>> = { 1: 'spring', 2: 'summer', 3: 'autumn', 4: 'winter' };
 
@@ -70,6 +80,19 @@ export function redLetterGameSourceOf(session: RedLetterSessionPort): RedLetterG
                 if (season === null) continue;
                 out.push({ personId, kind: 'battle', day: season * ATTITUDE_DAYS_PER_SEASON, id: e.entryId });
             }
+            // 送禮、陪練：主公互動明細（只讀；records 由新到舊，id 取序號，綁定用）
+            const deeds = session.lordBondRecent(personId, 200, (r) => r.kind === LORD_GIFT_KIND || r.kind === LORD_PRACTICE_KIND);
+            deeds.forEach((r, i) => {
+                out.push({
+                    personId,
+                    kind: r.kind === LORD_GIFT_KIND ? 'gift' : 'practice',
+                    day: r.season * ATTITUDE_DAYS_PER_SEASON,
+                    id: `lord.${r.kind}.${r.season}.${r.minute}.${i}`,
+                });
+            });
+            // 聊天：只有最後一季（計數表只存每季次數與最後季）
+            const chat = session.friendshipActionCounterOf(personId, RED_LETTER_CHAT_ACTION_ID);
+            if (chat) out.push({ personId, kind: 'chat', day: chat.last * ATTITUDE_DAYS_PER_SEASON, id: `chat.${personId}.${chat.last}` });
             return out;
         },
         age(personId: string): number | null {

@@ -822,7 +822,13 @@ const RECENT_INTERACTION_LINES: Record<RedLetterInteractionKind, string> = {
     battle: '上回跟你一起出戰，路上的事我還記得。',
     work: '上回那件差事，多虧有你一起。',
     festival: '上回過節有你在，熱鬧多了。',
+    practice: '前些日子你陪我練，我記著呢。',
+    chat: '這一季常跟你聊。',
 };
+/** 聊天只到季：上一季（距今 90 天）的說法；更久不寫（沒有季以外的精準日期） */
+const CHAT_LAST_SEASON_LINE = '上一季常跟你聊。';
+/** 一季的天數（ATTITUDE_DAYS_PER_SEASON 同值；聊天句用它判斷這一季／上一季） */
+const CHAT_SEASON_DAYS = 90;
 /** 最近互動固定句的語氣（標準語氣 warm） */
 const RECENT_LINE_TONE: RedLetterTone = 'warm';
 /** 「前些日子」的界線（天） */
@@ -850,8 +856,15 @@ export function recentInteractionLine(
     const near = last.ago <= RECENT_NEAR_DAYS;
     const base = RECENT_INTERACTION_LINES[last.kind];
     if (!base) return null;
+    let text = near ? base : base.split('前些日子').join('之前');
+    if (last.kind === 'chat') {
+        // 聊天只說「這一季」「上一季」：超過上一季不寫（回 null，不接句）
+        if (last.ago === 0) text = base;
+        else if (last.ago === CHAT_SEASON_DAYS) text = CHAT_LAST_SEASON_LINE;
+        else return null;
+    }
     return {
-        text: near ? base : base.split('前些日子').join('之前'),
+        text,
         near,
         ref: { id: last.id, kind: last.kind, day: last.day },
     };

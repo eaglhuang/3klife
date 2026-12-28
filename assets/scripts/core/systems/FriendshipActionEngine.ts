@@ -132,6 +132,12 @@ export class FriendshipActionEngine {
         return this._emit({ ...base, delta: actual, applied: actual !== 0, newValue: after, ...(actual === 0 ? { reason: 'no-change' as const } : {}) });
     }
 
+    /** 玩家↔武將（無配對對象）某行為的計數（只讀；沒有紀錄回 null）。不改存檔。 */
+    public counterOf(generalId: string, actionId: string): { season: number; count: number; last: number } | null {
+        const c = this._log[`${generalId}#${actionId}`];
+        return c ? { season: c.season, count: c.count, last: c.last } : null;
+    }
+
     public snapshot(): FriendshipActionLog {
         return JSON.parse(JSON.stringify(this._log)) as FriendshipActionLog;
     }

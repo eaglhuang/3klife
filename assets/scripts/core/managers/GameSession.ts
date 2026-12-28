@@ -3114,6 +3114,10 @@ export class GameSession implements AcademyRecordPort {
     public lordBondRecord(generalId: string, input: LordDeedInput): LordDeedRecordResult { return lordBondRecordFn(this._lordDeeds, generalId, input); }
     /** 停留計時（LordDwellTimer）結束時呼叫：只記 visit 與停留秒；內部出錯吞掉。 */
     public lordBondVisit(generalId: string, staySec: number): void { this._noteLordBond(generalId, { kind: 'visit', staySec }); }
+    /** 玩家↔武將某友誼行為的計數（只讀，紅顏來信聊天句用；不寫、不進存檔欄位）。 */
+    public friendshipActionCounterOf(generalId: string, actionId: string): { season: number; count: number; last: number } | null {
+        return this._friendshipActions.counterOf(generalId, actionId);
+    }
     /** 查詢介面：最近幾筆（只供讀取）。 */
     public lordBondRecent(generalId: string, n: number, filter?: string | ((r: LordDeedRecord) => boolean)): LordDeedRecord[] {
         const key = this._lordBondKey(generalId);

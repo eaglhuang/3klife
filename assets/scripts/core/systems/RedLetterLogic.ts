@@ -45,7 +45,8 @@ export const RED_LETTER_MAX_OPTIONS = 3;
 
 // ───────── 型別 ─────────
 
-export type RedLetterInteractionKind = 'work' | 'gift' | 'battle' | 'festival';
+/** 最近互動種類：work／festival 目前無來源；practice（主公陪練）、chat（聊天，只到季）已接 */
+export type RedLetterInteractionKind = 'work' | 'gift' | 'battle' | 'festival' | 'practice' | 'chat';
 
 /** 互動事件（由呼叫端注入；目前來源：一起打工、送禮、戰役、節日） */
 export interface RedLetterInteraction {
