@@ -15,6 +15,12 @@ export interface EraRescueTuning {
     readonly collapseSeasons: number;
     readonly hegemonKeepRatio: number;
     readonly antiHegemonRatio: number;
+    /** 結盟期間成員只挑霸主打 */
+    readonly allianceAttacks?: boolean;
+    /** 打霸主時出兵門檻（守軍倍率）乘上這個數 */
+    readonly allianceTroopRatio?: number;
+    /** 大於 1 才會讓出兵排在守備、募兵前面 */
+    readonly allianceWarsPerSeason?: number;
     readonly shuffleTruceSeasons: number;
     readonly reviveTroopsPerCity: number;
     readonly reviveFood: number;
@@ -165,6 +171,26 @@ export function applyAntiHegemon(state: WorldState, plan: AntiHegemonPlan, tunin
         }
     }
     return { state: { ...state, worldPacts }, formed };
+}
+
+/** 成員對霸主真的翻臉（寫進天下：出兵要師出有名，執行時也會再核一次） */
+export function turnAgainstHegemon(state: WorldState, plan: AntiHegemonPlan): WorldState {
+    let worldPacts: readonly WorldPact[] = state.worldPacts;
+    for (const member of plan.members) worldPacts = withPact(worldPacts, state, member, plan.hegemonId, { truceUntil: 0, alliedUntil: 0, relation: -100 });
+    return { ...state, worldPacts };
+}
+
+/** 只給「這位成員挑戰事」用的天下：和其他諸侯停戰、視同和玩家結盟、和霸主翻臉。不寫回 */
+export function allianceWarView(state: WorldState, plan: AntiHegemonPlan, memberId: string): WorldState {
+    let worldPacts: readonly WorldPact[] = state.worldPacts;
+    for (const other of Object.keys(state.lords)) {
+        if (other === memberId) continue;
+        if (other === plan.hegemonId) continue;
+        const change: Partial<WorldPact> = { truceUntil: state.season + 1 };
+        worldPacts = withPact(worldPacts, state, memberId, other, change);
+    }
+    const member = state.lords[memberId];
+    return { ...state, worldPacts, lords: { ...state.lords, [memberId]: { ...member, playerAllied: true, warAnyway: true } } };
 }
 
 export interface EraRescueStep {

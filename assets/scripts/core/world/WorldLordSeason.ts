@@ -5,7 +5,7 @@
  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
  * Unity 對照：一個無狀態的 SeasonSystem。
  */
-import { antiHegemonPlan, applyAntiHegemon } from '../systems/EraRescue';
+import { allianceWarView, turnAgainstHegemon, antiHegemonPlan, applyAntiHegemon, ERA_RESCUE_TUNING } from '../systems/EraRescue';
 import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
 import rulesJson from '../../../resources/data/lord-brain.v1.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
@@ -212,12 +212,18 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
     antiHegemon = false): WorldLordSeasonResult {
     const raw = stateOf(world.nations, saved, seat, season);
     const boost = surge?.(raw);
-    const before = boost?.state ?? raw;
+    let before = boost?.state ?? raw;
     const seed = worldSeed(saveKey, season);
-    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : RULES);
+    const league = antiHegemon && ERA_RESCUE_TUNING.allianceAttacks
+        ? antiHegemonPlan(before.worldCities, Object.values(before.lords), [], () => 0) : undefined;
+    const members = new Set(league?.members ?? []);
+    if (league) before = turnAgainstHegemon(before, league);
+    const leagueRules: LordRules = { ...RULES, war: { ...RULES.war, minTroopRatio: RULES.war.minTroopRatio * (ERA_RESCUE_TUNING.allianceTroopRatio ?? 1) } };
+    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : members.has(id) ? leagueRules : RULES);
     const sheets = planLordSeason(before, (now, id) => {
         const rules = rulesFor(id);
-        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : 1);
+        const seen = league && members.has(id) ? allianceWarView(now, league, id) : now;
+        const sheet = decideLordOrders(buildLordSituation(seen, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : members.has(id) ? ERA_RESCUE_TUNING.allianceWarsPerSeason ?? 1 : 1);
         if (!holdBack?.lords.has(id)) return sheet;
         const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
         if (orders.length === sheet.orders.length) return sheet;
