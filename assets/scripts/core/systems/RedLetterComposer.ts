@@ -715,8 +715,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     let steps: ComposeStep[];
     if (plan && attLevel === 'cold') {
-        // 冷淡：只講自己的事、不提問、不回法；1～2 段
-        steps = ['open', major ? 'major' : memoryEvent ? 'memory' : 'status'];
+        // 冷淡：只講自己的事、不提問、不回法；至少兩句（一句疏遠的開頭、一句自己有興趣的事）
+        steps = ['open', major ? 'major' : 'status', ...(!major && memoryEvent ? (['memory'] as const) : [])];
     } else if (plan) {
         steps = ['open', ...(major ? (['major'] as const) : []), 'status', ...(habit ? (['habit'] as const) : []),
             'memory', 'reply', 'question', 'close'];

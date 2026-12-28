@@ -404,6 +404,16 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isTrue(withReply > 0, '應有種子產生 reply');
     });
 
+    suite.test('總PM-C3：冷淡的信至少兩句（疏遠的開頭＋自己的事）', () => {
+        const cold = computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null }));
+        for (let seed = 1; seed <= 200; seed++) {
+            for (const ev of [[], ['neglect'], ['quarrel', 'work']] as RedLetterEventKind[][]) {
+                const r = composeWith('sun_shangxiang', 9, ev, { attitude: cold, major: null }, seed);
+                assert.isTrue(r.lines.length >= 2, `seed ${seed} 事件 ${ev.join(',')}: 冷淡信只有 ${r.lines.length} 句`);
+            }
+        }
+    });
+
     suite.test('總PM-5：輸出沒有殘留佔位大括號（表情代號除外）', () => {
         const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
         const prev = [{ seq: 8, choice: 0, mode: 'composed' }] as unknown as RedLetterEntry[];
