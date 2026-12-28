@@ -20,6 +20,8 @@ export interface HegemonNewsData {
     /** 本季剛和你接壤的霸主（占比到第一個門檻以上） */
     readonly border?: string;
     readonly destroyed: readonly LordDestroyed[];
+    /** 本季群雄結盟要對付的霸主 */
+    readonly alliance?: string;
 }
 export const NO_HEGEMON_NEWS: HegemonNewsData = { rises: [], destroyed: [] };
 
@@ -92,6 +94,7 @@ export function hegemonNewsLines(news: HegemonNewsData, playerId: string, tr: Si
         ...news.rises.map((r) => (r.nearestCityId
             ? tr('ui.hegemon.rise', '天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}', name(r.lordId), String(r.percent), siegeCityName(r.nearestCityId, tr))
             : tr('ui.hegemon.rise_far', '天下大事：{0}已占天下 {1}% 的城', name(r.lordId), String(r.percent)))),
+        ...(news.alliance ? [tr('ui.era.anti', '群雄聯手對抗{0}，彼此停戰', name(news.alliance))] : []),
         ...(news.border ? [tr('ui.hegemon.border', '{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友', name(news.border))] : []),
         ...news.destroyed.map((d) => tr('ui.hegemon.destroyed', '{0}被{1}所滅', name(d.victimId), name(d.killerId))),
     ];

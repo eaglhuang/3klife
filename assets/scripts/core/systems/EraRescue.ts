@@ -1,5 +1,5 @@
 /**
- * EraRescue — 天下大亂（洗牌救玩家）與群雄反霸（純函式草稿，沒有任何呼叫端）。
+ * EraRescue — 天下大亂（洗牌救玩家，草稿未接）與群雄反霸（WorldLordSeason 呼叫，?rivalGrowth=1）。
  * 接線只要呼叫 eraRescueStep，再用 reviveNations 把復起的勢力寫回勢力表。
  * Unity 對照：一個無狀態的規則類。
  */
@@ -89,7 +89,7 @@ export interface AntiHegemonPlan {
     readonly exileOfficerId?: string;
 }
 
-/** 諸侯占到約六成（未達洗牌線）時的反霸提議；exiles＝呼叫端給的現有滅亡國武將名單（FallenOfficerMarket） */
+/** 諸侯占到門檻（未達洗牌線）時的反霸提議；exiles＝呼叫端給的現有滅亡國武將名單（FallenOfficerMarket） */
 export function antiHegemonPlan(
     cities: Cities, lords: readonly RescueLord[], exiles: readonly string[], random: () => number, tuning = ERA_RESCUE_TUNING,
 ): AntiHegemonPlan | undefined {

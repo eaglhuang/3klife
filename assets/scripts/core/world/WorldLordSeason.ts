@@ -5,6 +5,7 @@
  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
  * Unity 對照：一個無狀態的 SeasonSystem。
  */
+import { antiHegemonPlan, applyAntiHegemon } from '../systems/EraRescue';
 import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
 import rulesJson from '../../../resources/data/lord-brain.v1.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
@@ -96,6 +97,8 @@ function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: 
 }
 
 export interface WorldLordSeasonResult {
+    /** 本季新組成反霸聯盟時，被針對的那一家 */
+    readonly antiHegemonId?: string;
     readonly world: RivalWorld;
     readonly saved: WorldSaveFields;
     readonly events: readonly LordWorldEvent[];
@@ -204,7 +207,9 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
     /** 諸侯坐大（?rivalGrowth=1）；不給＝照舊 */
     surge?: (state: WorldState) => RivalSurge,
     /** 放著不應戰會丟城（?rivalGrowth=1）；不給＝滿期收兵 */
-    playerLoses?: (war: WorldWar, state: WorldState) => boolean): WorldLordSeasonResult {
+    playerLoses?: (war: WorldWar, state: WorldState) => boolean,
+    /** 群雄反霸（?rivalGrowth=1）：一家占城過門檻時，其他諸侯結盟 */
+    antiHegemon = false): WorldLordSeasonResult {
     const raw = stateOf(world.nations, saved, seat, season);
     const boost = surge?.(raw);
     const before = boost?.state ?? raw;
@@ -219,8 +224,14 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
         holdBack.held.add(id);
         return { ...sheet, orders };
     }, MAP, RULES, seed, rulesFor);
-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
+    const ran = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
+    const { events } = ran;
+    // 流亡武將投靠要走招攬流程，這裡不提人選
+    const plan = antiHegemon ? antiHegemonPlan(ran.state.worldCities, Object.values(ran.state.lords), [], () => 0) : undefined;
+    const joined = plan ? applyAntiHegemon(ran.state, plan) : undefined;
+    const state = joined?.state ?? ran.state;
     return {
+        ...(plan && joined?.formed ? { antiHegemonId: plan.hegemonId } : {}),
         world: withLords(world, state),
         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
         saved: normalizeWorldSaveFields({

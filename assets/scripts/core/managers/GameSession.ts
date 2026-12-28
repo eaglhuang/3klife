@@ -7078,7 +7078,7 @@ export class GameSession implements AcademyRecordPort {
     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
         const warsBefore = this._worldSave.worldWars ?? [];
         const citiesBefore = this._worldSave.worldCities;
-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
+        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss(), rivalGrowthFlagged());
         // 盟友被別國找去助攻玩家的，也撤掉
         this._worldSave = endWarsWithAllies(out.saved, out.world.nations, this._clock.state.totalSeasonsElapsed);
         setSavedWorldCities(out.saved.worldCities ?? null);
@@ -7088,6 +7088,7 @@ export class GameSession implements AcademyRecordPort {
         this._lordWorldEvents = out.events;
         if (rivalGrowthFlagged() && citiesBefore) {
             this._hegemonNews = hegemonNews(citiesBefore, out.saved.worldCities ?? {}, out.events, geo, PLAYER_LORD_ID, RIVAL_GROWTH_TUNING.newsThresholds);
+            if (out.antiHegemonId) this._hegemonNews = { ...this._hegemonNews, alliance: out.antiHegemonId };
         }
         // 丟了城：大廳快取的城主表作廢，城旗、城數、收益立刻照新主人算
         if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID)) publishWorldTable(null);
