@@ -7,9 +7,14 @@
  * - showSaveBackupModal：匯出存檔檔（下載，並盡量複製到剪貼簿）、匯入存檔檔（選檔）。
  *   匯入驗證與寫入都在 PlayerSaveExport，這裡只管畫面與瀏覽器檔案操作；壞檔一律只顯示原因，不動現有存檔。
  * 字串走 i18n（分檔 parts/T10.*.json），分檔尚未合併時用內建繁中備援。
+ *
+ * 備份頁骨架（PROG-2-12787）：BACKUP_RETENTION_ENABLED 關閉時 showSaveBackupModal 畫面與原來完全相同；
+ * 開啟時加上頂部說明、備份列表與「新增手動備份」。暫代清單見 SaveBackupListModel.ts 頂部 TODO：
+ * loadBackupEntries 回傳空、手動備份 API 未接、列表資料來源未定。
  */
 import { BlockInputEvents, Button, Color, Label, Node, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { BACKUP_RETENTION_ENABLED, planNewBackup } from '../../core/storage/BackupRetention';
 import {
     exportSave,
     importSave,
@@ -17,6 +22,12 @@ import {
     type SaveImportFailure,
 } from '../../core/services/PlayerSaveExport';
 import { SolidBackground } from '../components/SolidBackground';
+import {
+    BACKUP_PAGE_NOTE,
+    backupFullChoiceText,
+    buildBackupRows,
+    loadBackupEntries,
+} from './SaveBackupListModel';
 
 function t(key: string, fallback: string): string {
     const text = services().i18n.t(key);
@@ -154,9 +165,29 @@ export async function importSaveFromFile(port: SaveExportPort): Promise<string> 
     return t('save.io.import.ok', '匯入完成，按「開始遊戲」就會從這份存檔繼續。');
 }
 
-/** 存檔備份視窗：匯出與匯入 */
+/** 備份頁開啟時：面板加高，既有元件整體上移，讓出頂部說明與下方列表（開關關閉時不使用） */
+const BACKUP_LIST_PANEL_H = 740;
+const BACKUP_LIST_SHIFT = 122;
+
+/** 備份頁骨架：頂部說明、列表、新增手動備份（僅開關開啟時呼叫） */
+function addBackupListSection(panel: Node, status: Label): void {
+    text(panel, 'BackupNote', 580, 36, BACKUP_PAGE_NOTE, 22).node.setPosition(0, 340, 0);
+    const rows = buildBackupRows(loadBackupEntries());
+    const listValue = rows.length === 0
+        ? t('save.io.list.empty', '目前沒有備份')
+        : rows.map((r) => `${r.label}　${r.kindText}`).join('\n');
+    text(panel, 'BackupList', 580, 110, listValue, 20).node.setPosition(0, -150, 0);
+    button(panel, 'AddManual', -270, t('save.io.manual.add', '新增手動備份'), () => {
+        const plan = planNewBackup(loadBackupEntries(), 'manual', null);
+        // 手動已滿：只提示玩家自己選，不自動刪除
+        if (plan.needsUserChoice) { status.string = backupFullChoiceText(); return; }
+        status.string = t('save.io.manual.unavailable', '手動備份尚未開放，目前無法新增。');
+    });
+}
+
+/** 存檔備份視窗：匯出與匯入（開關開啟時另加備份列表骨架） */
 export function showSaveBackupModal(parent: Node, port: SaveExportPort): Node {
-    const { root, panel } = overlay(parent, 'SaveBackupModal', 440);
+    const { root, panel } = overlay(parent, 'SaveBackupModal', BACKUP_RETENTION_ENABLED ? BACKUP_LIST_PANEL_H : 440);
     text(panel, 'Title', 580, 56, t('save.io.title', '存檔備份'), 32).node.setPosition(0, 160, 0);
     text(panel, 'Hint', 580, 60, t('save.io.hint', '瀏覽器清除資料會讓存檔消失，建議定期匯出一份自己留著。'), 20).node.setPosition(0, 100, 0);
     const status = text(panel, 'Status', 580, 80, '', 22);
@@ -170,5 +201,9 @@ export function showSaveBackupModal(parent: Node, port: SaveExportPort): Node {
     button(panel, 'Export', 40, t('save.io.export', '匯出存檔'), () => run(() => exportSaveToFile(port)));
     button(panel, 'Import', -20, t('save.io.import', '匯入存檔'), () => run(() => importSaveFromFile(port)));
     button(panel, 'Close', -150, t('save.io.close', '關閉'), () => { root.destroy(); });
+    if (BACKUP_RETENTION_ENABLED) {
+        for (const child of panel.children) child.setPosition(child.position.x, child.position.y + BACKUP_LIST_SHIFT, 0);
+        addBackupListSection(panel, status);
+    }
     return root;
 }
