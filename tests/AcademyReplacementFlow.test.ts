@@ -10,6 +10,7 @@ import type { ReplacementCandidateInput } from '../assets/scripts/core/systems/n
 import {
     ACADEMY_DEFERRAL_MAX,
     ACADEMY_DEFER_ROUNDS,
+    ACADEMY_SUBSTITUTED_MARK,
     SUBSTITUTE_HINT_CODE,
     SUBSTITUTE_NAME_FALLBACK,
     SUBSTITUTE_NAME_KEY,
@@ -253,14 +254,15 @@ export function createAcademyReplacementFlowSuite(): TestSuite {
         assert.equals('SUBSTITUTING', s.pending!.status);
     });
 
-    suite.test('d4. 先請代課：改為代課中，帶 SUBSTITUTE_HINT 與代課先生資訊，移出延期', () => {
+    suite.test('d4. 先請代課：改為代課中，帶 SUBSTITUTE_HINT 與代課先生資訊，延期表記「已請代課」', () => {
         const s = applyAcademyReplacementChoice(openWithPeople(), { kind: 'SUBSTITUTE' });
         const p = s.pending!;
         assert.equals('SUBSTITUTING', p.status);
         assert.equals('SUBSTITUTE_HINT', p.hintCode!);
         assert.equals('學府先生', p.substitute!.nameFallback);
         assert.isFalse(p.substitute!.specialtyBonus);
-        assert.lengthEquals(0, depsIds(s));
+        assert.equals(ACADEMY_SUBSTITUTED_MARK, s.deferrals['DEAD-1'], '已請代課記在既有延期表');
+        assert.lengthEquals(1, depsIds(s));
     });
 
     suite.test('d5. 晚點再說：deferrals[位子] = 當前回合 + 4；告示仍 OPEN 但已決定；紅點亮', () => {
@@ -580,6 +582,97 @@ export function createAcademyReplacementFlowSuite(): TestSuite {
         const t = tickState(restored, 14, [DEAD_1]);
         assert.isDefined(t.event);
         assert.equals('REMINDER', t.event!.kind);
+    });
+
+    // ── h. 已請代課持久化（延期小表記 ACADEMY_SUBSTITUTED_MARK） ─────────
+
+    /** 寫入 Store 再讀回，模擬重載 */
+    function reloadAfterWrite(s: AcademyReplacementFlowState, store = createMemoryKeyValueStore()): AcademyReplacementFlowState {
+        assert.isTrue(writeAcademyDeferrals(store, s.deferrals), '寫入應成功');
+        return createAcademyReplacementFlowState(s.round, readAcademyDeferrals(store));
+    }
+
+    suite.test('h1. 選請代課 → 寫入延期表 → Store 讀回後，該位子不再出現在待補、不再跳窗', () => {
+        const store = createMemoryKeyValueStore();
+        const s = applyAcademyReplacementChoice(openWithPeople(1), { kind: 'SUBSTITUTE' });
+        const restored = reloadAfterWrite(s, store);
+        assert.equals(ACADEMY_SUBSTITUTED_MARK, restored.deferrals['DEAD-1'], '讀回仍是已請代課');
+        assert.lengthEquals(0, deriveAcademyReplacementQueue(restored, [DEAD_1]), '待補不含已請代課的位子');
+        assert.isTrue(triggerAcademyDeparture(restored, DEAD_1) === restored, '直接觸發也不再建立告示');
+
+        const t = tickState(restored, 2, [DEAD_1]);
+        assert.equals(null, t.state.pending, '重載後不跳告示');
+        assert.equals(null, t.event, '不提醒');
+        // 同一 session 內也不重跳
+        const inSession = tickState(s, 2, [DEAD_1]);
+        assert.equals(null, inSession.state.pending, '同 session 同位子不重跳');
+        assert.equals(null, inSession.event);
+    });
+
+    suite.test('h2. 已請代課不亮紅點（選請代課後與重載後 pendingBadge 皆 false）', () => {
+        const s = applyAcademyReplacementChoice(openWithPeople(1), { kind: 'SUBSTITUTE' });
+        assert.isFalse(hasAcademyPendingBadge(s), '選請代課不亮紅點');
+        assert.isFalse(hasAcademyPendingBadge(reloadAfterWrite(s)), '重載後仍不亮紅點');
+    });
+
+    suite.test('h3. 真先生上位（位子不再空缺）→ 已請代課記錄清掉；之後再有空位才可再跳', () => {
+        const store = createMemoryKeyValueStore();
+        const sub = applyAcademyReplacementChoice(openWithPeople(1), { kind: 'SUBSTITUTE' });
+        const restored = reloadAfterWrite(sub, store);
+        // 真先生上位：空位清單不再有 DEAD-1
+        const filled = tickState(restored, 2, []);
+        const cleared = reloadAfterWrite(filled.state, store);
+        assert.lengthEquals(0, depsIds(cleared), '已請代課記錄清掉');
+        assert.isFalse(store.data.has(ACADEMY_REPLACEMENT_DEFERRED_KEY), '空表移除 key');
+        assert.isFalse(hasAcademyPendingBadge(cleared), '紅點不亮');
+
+        // 之後若又出現空位（同位子重新空缺，重載後的狀態），可再跳
+        const again = tickState(cleared, 3, [DEAD_1]);
+        assert.isDefined(again.state.pending, '有空位才可再跳');
+        assert.equals('DEAD-1', again.state.pending!.departedTeacherId);
+    });
+
+    suite.test('h4. 已請代課與其他仍待補的位子互不影響（小表多筆）', () => {
+        const store = createMemoryKeyValueStore();
+        const sub = applyAcademyReplacementChoice(openWithPeople(1), { kind: 'SUBSTITUTE' });
+        const vac = [DEAD_1, DEAD_2];
+        const t2 = tickState(sub, 2, vac);
+        assert.equals('DEAD-2', t2.state.pending!.departedTeacherId, '第二位仍會跳');
+        const deferred = applyAcademyReplacementChoice(t2.state, { kind: 'DEFER' });
+        assert.equals(ACADEMY_SUBSTITUTED_MARK, deferred.deferrals['DEAD-1'], '第一位仍是已請代課');
+        assert.equals(2 + ACADEMY_DEFER_ROUNDS, deferred.deferrals['DEAD-2'], '第二位延期');
+        assert.isTrue(hasAcademyPendingBadge(deferred), '第二位延期才亮紅點');
+
+        const restored = reloadAfterWrite(deferred, store);
+        assert.equals('DEAD-2', deriveAcademyReplacementQueue(restored, vac).join(','), '待補只剩延期中的第二位');
+
+        const t6 = tickState(restored, 2 + ACADEMY_DEFER_ROUNDS, vac);
+        assert.equals('REMINDER', t6.event!.kind);
+        assert.equals('DEAD-2', t6.event!.departedTeacherId, '到期提醒的是第二位');
+        assert.equals(ACADEMY_SUBSTITUTED_MARK, t6.state.deferrals['DEAD-1'], '提醒第二位不動第一位記錄');
+        assert.isFalse(t6.state.pending!.departedTeacherId === 'DEAD-1', '已請代課的第一位不跳');
+        const done = applyAcademyReplacementChoice(t6.state, { kind: 'PICK', teacherId: 'G-8' });
+        // 第二位結案後已補上，空位清單只剩第一位（已請代課）
+        const t7 = tickState(done, 2 + ACADEMY_DEFER_ROUNDS + 1, [DEAD_1]);
+        assert.equals(null, t7.state.pending, '第二位結案後無告示');
+        assert.lengthEquals(0, deriveAcademyReplacementQueue(t7.state, [DEAD_1]), '待補不含已請代課位子');
+        assert.isFalse(hasAcademyPendingBadge(t7.state), '只剩已請代課，紅點不亮');
+    });
+
+    suite.test('h5. 壞資料含已請代課值時當作沒有記錄，不丟例外，位子可照常跳', () => {
+        const bad = ['{"DEAD-1":-1.5}', '{"DEAD-1":"-1"}', '{"":-1}', '{"DEAD-1":-1,"X":null}', '{not json'];
+        for (const raw of bad) {
+            const store = createMemoryKeyValueStore();
+            store.set(ACADEMY_REPLACEMENT_DEFERRED_KEY, raw);
+            let r!: AcademyReplacementFlowState;
+            assert.doesNotThrow(() => {
+                r = createAcademyReplacementFlowState(1, readAcademyDeferrals(store));
+            }, `讀 ${raw} 不應丟例外`);
+            assert.lengthEquals(0, depsIds(r), `壞資料 ${raw} 當沒有記錄`);
+            assert.isFalse(hasAcademyPendingBadge(r), `壞資料 ${raw} 不亮紅點`);
+            const t = tickState(r, 2, [DEAD_1]);
+            assert.equals('DEAD-1', t.state.pending!.departedTeacherId, `壞資料 ${raw} 位子照常跳`);
+        }
     });
 
     return suite;

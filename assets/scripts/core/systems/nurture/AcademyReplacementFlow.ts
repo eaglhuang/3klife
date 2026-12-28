@@ -36,6 +36,9 @@ export const ACADEMY_DEFER_ROUNDS = 4;
 /** 延期小表的上限筆數（超過丟最舊一筆） */
 export const ACADEMY_DEFERRAL_MAX = 6;
 
+/** 延期小表中「已請代課」的記錄值（不是合法回合數，沿用同一張小表，不加新欄位）。重載後仍不再跳告示、不亮紅點 */
+export const ACADEMY_SUBSTITUTED_MARK = -1 as const;
+
 /** 代課中的提示文字代碼（文案由畫面層取；內容：可讓武將退役來教，或從轉蛋取得教官卡） */
 export const SUBSTITUTE_HINT_CODE = 'SUBSTITUTE_HINT' as const;
 
@@ -128,6 +131,11 @@ export function capAcademyDeferrals(d: AcademyDeferrals): AcademyDeferrals {
     return out;
 }
 
+/** 此位子是否已記為「已請代課」 */
+function isSubstitutedId(d: AcademyDeferrals, id: string): boolean {
+    return hasOwn(d, id) && d[id] === ACADEMY_SUBSTITUTED_MARK;
+}
+
 function withDeferral(d: AcademyDeferrals, id: string, until: number): AcademyDeferrals {
     const rest: Record<string, number> = {};
     for (const k of Object.keys(d)) {
@@ -192,6 +200,7 @@ export function triggerAcademyDeparture(
 ): AcademyReplacementFlowState {
     if (!isQueueable(input)) return state;
     if (state.triggeredIds.includes(input.departedTeacherId)) return state;
+    if (isSubstitutedId(state.deferrals, input.departedTeacherId)) return state;
     if (state.pending !== null) return state;
 
     return {
@@ -217,6 +226,7 @@ export function deriveAcademyReplacementQueue(
         const id = v.departedTeacherId;
         if (seen.has(id)) continue;
         seen.add(id);
+        if (isSubstitutedId(state.deferrals, id)) continue;
         const waiting =
             hasOwn(state.deferrals, id) ||
             !state.triggeredIds.includes(id) ||
@@ -226,16 +236,16 @@ export function deriveAcademyReplacementQueue(
     return out;
 }
 
-/** 紅點：延期小表非空即亮（有延期或關掉告示沒選人的位子） */
+/** 紅點：延期小表有「延期」紀錄即亮（晚點再說或關掉告示沒選人）；已請代課不亮 */
 export function hasAcademyPendingBadge(state: AcademyReplacementFlowState): boolean {
-    return Object.keys(state.deferrals).length > 0;
+    return Object.values(state.deferrals).some(v => v !== ACADEMY_SUBSTITUTED_MARK);
 }
 
 /**
  * 套用玩家選擇。回傳新狀態（不改傳入物件）。
  * - 無告示、或已 FILLED → 原狀態
  * - PICK：teacherId 不在候選內 → 拒絕，回原狀態；在候選內 → FILLED，移出延期表
- * - SUBSTITUTE：改為代課中（SUBSTITUTING），移出延期表
+ * - SUBSTITUTE：改為代課中（SUBSTITUTING），延期表記 ACADEMY_SUBSTITUTED_MARK（已請代課；不亮紅點、不再跳）
  * - DEFER / DISMISS：記 deferrals[位子] = round + ACADEMY_DEFER_ROUNDS；告示保留為已決定，下一回合 tick 釋出
  * 所有有效選擇都記 decidedRound = 當回合。
  */
@@ -267,7 +277,7 @@ export function applyAcademyReplacementChoice(
                     substitute: SUBSTITUTE_INFO,
                     decidedRound: state.round,
                 },
-                deferrals: withoutDeferral(state.deferrals, id),
+                deferrals: withDeferral(state.deferrals, id, ACADEMY_SUBSTITUTED_MARK),
             };
         }
         case 'DEFER':
@@ -313,8 +323,15 @@ export function tickAcademyReplacementRound(
     let event: AcademyReplacementEvent | null = null;
 
     if (pending === null) {
-        const dueFirst = valid.find(v => hasOwn(deferrals, v.departedTeacherId) && deferrals[v.departedTeacherId] <= round);
-        const fresh = valid.find(v => !triggeredIds.includes(v.departedTeacherId));
+        const dueFirst = valid.find(v =>
+            hasOwn(deferrals, v.departedTeacherId) &&
+            !isSubstitutedId(deferrals, v.departedTeacherId) &&
+            deferrals[v.departedTeacherId] <= round,
+        );
+        const fresh = valid.find(v =>
+            !triggeredIds.includes(v.departedTeacherId) &&
+            !isSubstitutedId(deferrals, v.departedTeacherId),
+        );
         const next = dueFirst ?? fresh;
         if (next !== undefined) {
             const id = next.departedTeacherId;
