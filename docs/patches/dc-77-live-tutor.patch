@@ -1,0 +1,513 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 7367e64917..e77088ba2d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { canBecomeLiveTutor, type LiveTutorSubject } from '../systems/LiveTutor';
+ import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
+ import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+ import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
+@@ -2919,7 +2920,7 @@ export class GameSession implements AcademyRecordPort {
+             adults: () => {
+                 const nurturing = this._nurturingIds();
+                 return this._rosterRead()
+-                    .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
++                    .filter((g) => (g.age ?? minAge) >= minAge && !this.isLivingInstructor(g.id) && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                     .map((g) => {
+                         const raw = percentView(g) as unknown as Record<string, unknown>;
+                         const stats: Record<string, number> = {};
+@@ -4568,6 +4569,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 這場才戰死的人當場進英靈歸檔；歸檔失敗不能卡住戰後結算 */
+     private async _archiveBattleDeaths(before: readonly GeneralConfig[], after: GeneralConfig[]): Promise<void> {
++        this._pruneLivingInstructors();
+         const ids = after.filter((g) => isGeneralDead(g) && !before.some((b) => b.id === g.id && isGeneralDead(b))).map((g) => g.id);
+         if (ids.length === 0 || !this._lifecycle?.archiveFallen) return;
+         const { currentSeason, currentYear } = this._clock.state;
+@@ -8344,6 +8346,64 @@ export class GameSession implements AcademyRecordPort {
+     /** v66 底座：讀進來的選填欄位原樣保留，存檔時寫回（玩法尚未接入，不清進度）；沒有資料為空物件 */
+     private _saveExtra: SaveExtraFields = {};
+ 
++    // ── 活教官（?powFour=1）：名單在 _saveExtra.livingInstructors，人留在名冊 ──
++
++    /** 是否為活教官；開關關閉、名冊沒這人、已陣亡一律否 */
++    public isLivingInstructor(id: string): boolean {
++        return this._livingInstructorIds().includes(id);
++    }
++
++    private _livingInstructorIds(): string[] {
++        const listed = powFourFlagged() ? this._saveExtra.livingInstructors : undefined;
++        if (!listed) return [];
++        const alive = this._roster.getAll();
++        return listed.filter((id) => alive.some((g) => g.id === id && !isGeneralDead(g)));
++    }
++
++    /** 能不能改當教官：開關開、在名冊、成年（年齡不明不行）、活著、不在牢裡、還不是教官、不是帶隊主將 */
++    public canBecomeLivingInstructor(id: string): boolean {
++        const general = this._roster.getAll().find((g) => g.id === id);
++        return powFourFlagged() && !!general && id !== this._leadGeneralId && !this.isLivingInstructor(id)
++            && canBecomeLiveTutor(general as LiveTutorSubject, this.actualAgeOf(id));
++    }
++
++    public async makeLivingInstructor(id: string): Promise<boolean> {
++        if (!this.canBecomeLivingInstructor(id)) return false;
++        this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), id] };
++        if (this._autoSave && this._save) await this.save();
++        return this.isLivingInstructor(id);
++    }
++
++    /** 學府教官來源用：活教官臨時組成教官卡，不寫進教官卡庫 */
++    public livingInstructorCards(): MentorCard[] {
++        const { currentYear, totalSeasonsElapsed } = this._clock.state;
++        return this._livingInstructorIds().map((id) => {
++            const general = this._roster.getAll().find((g) => g.id === id)!;
++            return {
++                uid: `tutor-${id}`,
++                sourceGeneralId: id,
++                name: general.name ?? id,
++                faction: String(general.faction),
++                retiredAge: Math.floor(this.actualAgeOf(id) ?? 0),
++                retiredSeason: totalSeasonsElapsed,
++                retiredYear: currentYear,
++                ep_snapshot: general.ep ?? 0,
++                gene_refs: (general.genes ?? []).map((g) => g.id).filter((x): x is string => !!x),
++                parentUids: [(general as { fatherId?: string }).fatherId ?? '', (general as { motherId?: string }).motherId ?? ''],
++                generalSnapshot: { ...general, isMentorCard: true } as GeneralConfig,
++                source: 'Capture',
++            };
++        });
++    }
++
++    /** 死亡、離隊、名冊已沒有的人移出名單 */
++    private _pruneLivingInstructors(): void {
++        const listed = this._saveExtra.livingInstructors;
++        if (!powFourFlagged() || !listed) return;
++        const kept = this._livingInstructorIds();
++        if (kept.length !== listed.length) this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
++    }
++
+     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
+     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
+         this._cityDev = state;
+@@ -8607,7 +8667,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 已陣亡或退役（導師卡）的武將不可派遣（PROG-2-0686） */
+     private _isDispatchable(general: { id?: string; status?: string }): boolean {
+-        return general.status !== 'dead' && !(general.id && this.hallBusyGeneralIds().includes(general.id)) && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
++        return general.status !== 'dead' && !(general.id && this.isLivingInstructor(general.id)) && !(general.id && this.hallBusyGeneralIds().includes(general.id)) && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
+     }
+ 
+     /** 目前可派遣（不忙碌也不在冷卻）的武將，名冊順序（PROG-2-1186 選將列用） */
+@@ -8632,7 +8692,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+         if (generalId) {
+             const chosen = this._roster.getAll().find((g) => g.id === generalId);
+-            if (!chosen) return { ok: false, reason: 'no-general', jobName: job.name };
++            if (!chosen || this.isLivingInstructor(chosen.id)) return { ok: false, reason: 'no-general', jobName: job.name };
+             if (this.hallBusyGeneralIds().includes(chosen.id)) {
+                 const back = this._missionBackSeason(chosen.id);
+                 return { ok: false, reason: 'on-mission', jobName: job.name, generalName: chosen.name, ...(back !== null ? { backInSeasons: back - this._clock.state.totalSeasonsElapsed } : {}) };
+@@ -9383,6 +9443,7 @@ export class GameSession implements AcademyRecordPort {
+             if (!occupied.allowed) block.push(occupied.blockedBy?.kind === 'nursing' ? 'nursing' : occupied.blockedBy?.kind === 'mentorAssign' ? 'mentor' : 'occupied');
+             if (this._sortieSupport.strategistUid === g.id || this._sortieSupport.deputyUid === g.id) block.push('on-sortie');
+             if (this._travel?.targetId === g.id) block.push('traveling');
++            if (this.isLivingInstructor(g.id) && !block.includes('mentor')) block.push('mentor');
+             // 派遣板打工中的不能再接任務（先接的算）；已同時進行的舊存檔兩邊照常做完
+             const job = this._dispatch.active.find((a) => a.generalId === g.id && a.dueAtMs > Date.now());
+             if (job) block.push('working');
+@@ -12026,6 +12087,7 @@ export class GameSession implements AcademyRecordPort {
+         const departedNames = result.departed.map((id) => nameOf.get(id) ?? id);
+         if (gone.size > 0) {
+             this._roster.replaceAll(roster.filter((g) => !gone.has(g.id)));
++            this._pruneLivingInstructors();
+             for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
+             this._syncInventoryRecords();
+             this._releaseGearOfInactiveGenerals();
+@@ -12632,7 +12694,8 @@ export class GameSession implements AcademyRecordPort {
+     private _deployOptions(): DeployOptions {
+         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
+         const abducted = this.openingAbductedId();
+-        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}) };
++        const instructors = this._livingInstructorIds();
++        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}), ...(instructors.length ? { instructorIds: instructors } : {}) };
+     }
+ 
+     /** 開場故事（?openingStory=1）：還沒救回的那位；只在讀取時判定，名冊資料不動 */
+@@ -14166,6 +14229,7 @@ export class GameSession implements AcademyRecordPort {
+             this._streetEnergyRuntime = {};
+             await this.applySnapshot(snapshot);
+             this._settleStarUpStock();
++            this._pruneLivingInstructors();
+             this._hasDocument = true;
+             this._applying = 1;
+             resumeBackgroundSave();
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index 57b41ec670..4ae0cad499 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -113,7 +113,9 @@ export type DeployBlockReason =
+     /** 被人員占用矩陣擋出征（學府修業、教官指派、哺乳、待產；PROG-2-9482） */
+     | 'occupied'
+     /** 開場故事：被賊寇擄走、還沒救回（?openingStory=1） */
+-    | 'abducted';
++    | 'abducted'
++    /** 活教官（?powFour=1）：只教書，不上陣 */
++    | 'instructor';
+ 
+ export interface DeployCheck {
+     eligible: boolean;
+@@ -135,6 +137,8 @@ export interface DeployOptions {
+     occupiedIds?: readonly string[];
+     /** 開場故事裡被擄走的人；連非上場不可的關也擋 */
+     abductedIds?: readonly string[];
++    /** 活教官；連非上場不可的關也擋 */
++    instructorIds?: readonly string[];
+ }
+ 
+ // ── 資格 ───────────────────────────────────────────────────────────────────
+@@ -194,8 +198,9 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
+     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
+     if (options.occupiedIds?.includes(g.id)) reasons.push('occupied');
+     if (options.abductedIds?.includes(g.id)) reasons.push('abducted');
++    if (options.instructorIds?.includes(g.id)) reasons.push('instructor');
+     if (options.mustFightIds?.includes(general.id)) {
+-        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive' || r === 'abducted');
++        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive' || r === 'abducted' || r === 'instructor');
+         return { eligible: hard.length === 0, reasons: hard };
+     }
+     return { eligible: reasons.length === 0, reasons };
+diff --git a/assets/scripts/core/systems/SortieBestLineup.ts b/assets/scripts/core/systems/SortieBestLineup.ts
+index c5e4b26f32..431bd944f0 100644
+--- a/assets/scripts/core/systems/SortieBestLineup.ts
++++ b/assets/scripts/core/systems/SortieBestLineup.ts
+@@ -35,6 +35,7 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
+     captive: 'sortie.block.captive',
+     'retired-mentor': 'sortie.block.retiredMentor',
+     abducted: 'sortie.block.abducted',
++    instructor: 'sortie.block.instructor',
+     dead: 'sortie.block.dead',
+ };
+ 
+@@ -49,6 +50,7 @@ export const SORTIE_BLOCK_EASE_ORDER: readonly DeployBlockReason[] = [
+     'not-graduated',
+     'captive',
+     'abducted',
++    'instructor',
+     'retired-mentor',
+     'dead',
+ ];
+diff --git a/assets/scripts/ui/core/PrisonCellController.ts b/assets/scripts/ui/core/PrisonCellController.ts
+index 6930ae7927..596413c91e 100644
+--- a/assets/scripts/ui/core/PrisonCellController.ts
++++ b/assets/scripts/ui/core/PrisonCellController.ts
+@@ -68,6 +68,8 @@ export interface PrisonCellDeps {
+     readonly session: PrisonCellSession;
+     /** 贖金入帳（由畫面層接到錢包） */
+     readonly grantGold: (amount: number) => void;
++    /** 勸降成功後問要當武將還是教官 */
++    readonly askInstructor?: (targetUid: string, name: string) => Promise<boolean>;
+     /** 預設看網址 ?powFour=1 */
+     readonly powFour?: () => boolean;
+ }
+@@ -158,7 +160,10 @@ export class PrisonCellController {
+         else if (res.reason === 'NEEDS_VISIT') this._notice = this._text('needVisit');
+         else if (res.reason === 'NO_SNAPSHOT') this._notice = fill(this._text('noSnapshot'), { name });
+         else if (res.reason === 'JOIN_FAILED') this._notice = fill(this._text('joinFailed'), { name });
+-        else this._notice = res.line;
++        else {
++            this._notice = res.line;
++            if (res.ok) await this._deps.askInstructor?.(targetUid, name);
++        }
+         return this._notice;
+     }
+ 
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 252c10b76b..733eb92222 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -51,6 +51,8 @@ export interface PrisonerDisposalView {
+ }
+ 
+ export interface PrisonerDisposalDeps {
++    /** 勸降成功後問要當武將還是教官；回 true＝改當了教官 */
++    askInstructor?(targetUid: string, name: string): Promise<boolean>;
+     session: {
+         readonly prison: PrisonState;
+         readonly military: MilitaryReserve;
+@@ -98,6 +100,9 @@ export class PrisonerDisposalController {
+     private _asking = false;
+     private _epiphany: Promise<void> = Promise.resolve();
+ 
++    /** 剛改當教官的那位（結果頁說明用） */
++    private _tutorUid: string | null = null;
++
+     constructor(private readonly _deps: PrisonerDisposalDeps) {}
+ 
+     /** 放走後的頓悟詢問與扣款完成（沒有提議時立即完成） */
+@@ -204,6 +209,7 @@ export class PrisonerDisposalController {
+             return done;
+         });
+         if (!resolution) return null;
++        this._tutorUid = resolution.joined && await this._deps.askInstructor?.(resolution.record.targetUid, resolution.record.targetName) ? resolution.record.targetUid : null;
+         const line = powResultLine(resolution);
+         if (resolution.ok) {
+             this._phase = 'result';
+@@ -455,6 +461,7 @@ export class PrisonerDisposalController {
+     }
+ 
+     private _resultText(res: PowResolution): string {
++        if (res.joined && this._tutorUid === res.record.targetUid) return this._t('prisonerDisposal.res.tutor_sub', '改當教官，到學府教書，不上陣。');
+         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
+         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
+         if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 6c89642d6a..169485fa7c 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -272,6 +272,8 @@ export class SortieSetupController {
+             'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
+             'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
+             'sortie.block.abducted': ['sortie.block.abducted', '被賊寇擄走'],
++            'sortie.block.instructor': ['sortie.block.instructor', '他只教書，不上陣'],
++            'sortie.block.instructor.fix': ['sortie.block.instructor.fix', '換別人出戰'],
+             'sortie.block.abducted.fix': ['sortie.block.abducted.fix', '打贏黃巾，把人救回來'],
+         };
+         const next = local[key];
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 219955670f..b90b255da8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3487,7 +3487,8 @@ export class LobbyScene extends Component {
+      * 舊存檔的教官卡（退役、舊轉蛋）＋教官池抽到、存在物品庫存的學府支援卡（SUP_*）。庫存是唯一真相，每次重讀重算、不寫回存檔。
+      */
+     private async _loadAllMentorCards(): Promise<MentorCard[]> {
+-        const legacy = attachSupportToCards((await services().legacy?.getMentorCards()) ?? [], await this._loadSupportCatalog());
++        const legacy = attachSupportToCards((await services().legacy?.getMentorCards()) ?? [], await this._loadSupportCatalog())
++            .concat(services().session.livingInstructorCards());
+         try {
+             const res = await services().api.query<ItemListResult>('item.list', {});
+             if (isApiFail(res)) return legacy;
+@@ -9089,6 +9090,23 @@ export class LobbyScene extends Component {
+         return this._prisonMenuView().visible ? undefined : new Set<LobbyActionId>(['prison']);
+     }
+ 
++    /** 勸降成功：當武將或當教官（?powFour=1；不符資格就不問、照舊當武將） */
++    private _askInstructor(uid: string, name: string): Promise<boolean> {
++        const { session, i18n } = services();
++        if (!session.canBecomeLivingInstructor(uid)) return Promise.resolve(false);
++        return new Promise((resolve) => {
++            showConfirmModal(this.node, {
++                key: 'prisoner.instructor',
++                title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
++                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾。選了就不能改。'),
++                buttons: [
++                    { label: i18n.tr('ui.tutor.as_general', '當武將'), primary: true, onClick: () => resolve(false) },
++                    { label: i18n.tr('ui.tutor.as_tutor', '當教官'), onClick: () => { void session.makeLivingInstructor(uid).then(resolve, () => resolve(false)); } },
++                ],
++            });
++        });
++    }
++
+     private _getPrisonCellPanel(): PrisonCellPanel<UIScreenPreviewHost> {
+         if (!this._prisonCell) {
+             this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
+@@ -9104,6 +9122,7 @@ export class LobbyScene extends Component {
+                 decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
+                 bringToFront: (node) => this._bringNodeToFront(node),
+                 confirmDanger: (view) => this._confirmBehead(view),
++                askInstructor: (uid, name) => this._askInstructor(uid, name),
+             });
+         }
+         return this._prisonCell;
+@@ -9167,6 +9186,7 @@ export class LobbyScene extends Component {
+             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
+             // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
+             askEpiphany: (offer) => this._askEpiphanyCard(offer),
++            askInstructor: (uid, name) => this._askInstructor(uid, name),
+         });
+         this._prisoner = prisoner;
+ 
+diff --git a/i18n-requests/PROG-dc-77-live-tutor.json b/i18n-requests/PROG-dc-77-live-tutor.json
+new file mode 100644
+index 0000000000..bbc6fd0b67
+--- /dev/null
++++ b/i18n-requests/PROG-dc-77-live-tutor.json
+@@ -0,0 +1,54 @@
++{
++  "task": "PROG-dc-77-live-tutor",
++  "requests": [
++    {
++      "key": "sortie.block.instructor",
++      "zhTW": "他只教書，不上陣",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "sortie.block.instructor.fix",
++      "zhTW": "換別人出戰",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "prisonerDisposal.res.tutor_sub",
++      "zhTW": "改當教官，到學府教書，不上陣。",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "ui.tutor.ask_title",
++      "zhTW": "{0}願意歸順",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "ui.tutor.ask_body",
++      "zhTW": "當武將能出征；當教官只能教書、任文學掾。選了就不能改。",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "ui.tutor.as_general",
++      "zhTW": "當武將",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    },
++    {
++      "key": "ui.tutor.as_tutor",
++      "zhTW": "當教官",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1 活教官"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-dc-77-live-tutor.translations.json b/i18n-requests/PROG-dc-77-live-tutor.translations.json
+new file mode 100644
+index 0000000000..b4529618c9
+--- /dev/null
++++ b/i18n-requests/PROG-dc-77-live-tutor.translations.json
+@@ -0,0 +1,33 @@
++{
++  "task": "PROG-dc-77-live-tutor",
++  "note": "活教官",
++  "translations": {
++    "zh-CN": {
++      "sortie.block.instructor": "他只教书，不上阵",
++      "sortie.block.instructor.fix": "换别人出战",
++      "prisonerDisposal.res.tutor_sub": "改当教官，到学府教书，不上阵。",
++      "ui.tutor.ask_title": "{0}愿意归顺",
++      "ui.tutor.ask_body": "当武将能出征；当教官只能教书、任文学掾。选了就不能改。",
++      "ui.tutor.as_general": "当武将",
++      "ui.tutor.as_tutor": "当教官"
++    },
++    "en": {
++      "sortie.block.instructor": "Teaches only; does not fight",
++      "sortie.block.instructor.fix": "Send someone else",
++      "prisonerDisposal.res.tutor_sub": "Now an instructor at the academy; does not fight.",
++      "ui.tutor.ask_title": "{0} is willing to join",
++      "ui.tutor.ask_body": "A general can fight. An instructor only teaches or serves as literature officer. This cannot be changed.",
++      "ui.tutor.as_general": "General",
++      "ui.tutor.as_tutor": "Instructor"
++    },
++    "ja": {
++      "sortie.block.instructor": "教えるのみで出陣しません",
++      "sortie.block.instructor.fix": "別の人を出してください",
++      "prisonerDisposal.res.tutor_sub": "教官となり学府で教えます。出陣しません。",
++      "ui.tutor.ask_title": "{0}は帰順を望んでいます",
++      "ui.tutor.ask_body": "武将は出陣できます。教官は教えるか文学掾のみ。後で変更できません。",
++      "ui.tutor.as_general": "武将にする",
++      "ui.tutor.as_tutor": "教官にする"
++    }
++  }
++}
+diff --git a/tests/LiveTutorSession.test.ts b/tests/LiveTutorSession.test.ts
+new file mode 100644
+index 0000000000..d7220a3a87
+--- /dev/null
++++ b/tests/LiveTutorSession.test.ts
+@@ -0,0 +1,76 @@
++// @spec-source → 活教官接線（?powFour=1）：存讀來回、不能出征派遣、學府教官來源、名冊沒有的人清掉、開關關閉不生效
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import generals from '../assets/resources/data/generals.json';
++
++type Host = { location?: { search?: string } };
++async function flagged<T>(search: string, body: () => Promise<T>): Promise<T> {
++    const host = globalThis as Host, old = host.location;
++    host.location = { search };
++    setPreviewUrlSwitches(true);
++    try { return await body(); } finally { setPreviewUrlSwitches(false); host.location = old; }
++}
++
++async function openSession(store: MemoryStorageAdapter, fresh: boolean): Promise<GameSession> {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new PlayerSaveService(store));
++    if (fresh) await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
++    else await session.load();
++    return session;
++}
++
++export function createLiveTutorSessionSuite(): TestSuite {
++    const suite = new TestSuite('LiveTutorSession (活教官接線)');
++
++    suite.test('改當教官→存讀回來；不能出征、不能派遣；出現在教官來源；名冊沒有的 id 清掉；關掉開關不生效', async () => {
++        const store = new MemoryStorageAdapter();
++        let id = '';
++        await flagged('?powFour=1', async () => {
++            const session = await openSession(store, true);
++            const adult = (generals as unknown as GeneralConfig[]).find((g) => (g.age ?? 0) >= 20 && !session.roster.some((r) => r.id === g.id))!;
++            id = adult.id;
++            await session.addGenerals([{ ...adult }, { ...adult, id: 'kid', age: 16 }, { ...adult, id: 'noage', age: undefined }]);
++            assert.isFalse(session.canBecomeLivingInstructor('kid'));
++            assert.isFalse(session.canBecomeLivingInstructor('noage'), '年齡不明不行');
++            assert.isTrue(await session.makeLivingInstructor(id));
++            (session as unknown as { _saveExtra: { livingInstructors: string[] } })._saveExtra.livingInstructors.push('ghost');
++            await session.save();
++
++            const again = await openSession(store, false);
++            assert.isTrue(again.isLivingInstructor(id) && again.roster.some((g) => g.id === id), '人留在名冊');
++            assert.equals(id, ((again as unknown as { _saveExtra: { livingInstructors: string[] } })._saveExtra.livingInstructors).join());
++            assert.isTrue(again.checkDeployable(id).reasons.includes('instructor'));
++            assert.isFalse(again.getDeployableGenerals().some((g) => g.id === id));
++            assert.isFalse(again.dispatchIdleGenerals(0).some((g) => g.id === id));
++            assert.isTrue(again.missionGeneralFacts().some((f) => f.id === id && f.block.includes('mentor')));
++            assert.equals(`tutor-${id}`, (again.livingInstructorCards().map((c) => c.uid)).join());
++        });
++        await flagged('', async () => {
++            const off = await openSession(store, false);
++            assert.isFalse(off.isLivingInstructor(id));
++            assert.equals(0, off.livingInstructorCards().length);
++            assert.isFalse(off.checkDeployable(id).reasons.includes('instructor'));
++            assert.isFalse(await off.makeLivingInstructor(id));
++            await off.save();
++        });
++        await flagged('?powFour=1', async () => {
++            assert.isTrue((await openSession(store, false)).isLivingInstructor(id), '關著存一次，名單原樣保留');
++        });
++    });
++
++    suite.test('沒用過活教官：存檔沒有這個欄位', async () => {
++        const store = new MemoryStorageAdapter();
++        await flagged('', async () => {
++            const session = await openSession(store, true);
++            await session.save();
++            assert.isFalse(JSON.stringify((session as unknown as { _saveExtra: object })._saveExtra).includes('livingInstructors'));
++        });
++    });
++
++    return suite;
++}
