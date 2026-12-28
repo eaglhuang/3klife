@@ -13659,6 +13659,7 @@ export class GameSession implements AcademyRecordPort {
             nations: this._rivals.nations,
             random: this._random,
             encounterEnemyGeneralId: options.encounterEnemyGeneralId,
+            sortieNationId: options.personalSortie?.nationId,
             lordStatsOf: (leaderId) => this._lordStatsOf(leaderId),
             lordNameOf: (leaderId) => this._generalTemplates.find((g) => g.id === leaderId)?.name,
             exemptIds: exempt,

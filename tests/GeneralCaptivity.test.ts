@@ -125,6 +125,26 @@ export function createGeneralCaptivitySuite(): TestSuite {
     });
 
     // ── 存檔 ──
+    suite.test('親自指揮：擒獲方找不到君主時由出征目標國的君主處置；找得到就不改；目標國已滅亡忽略', () => {
+        const base = { roster: [makeGeneral('g-1')], nations: createRivalWorld().nations, random: seq() };
+        const officer = capture({ captorTemplateId: 'some-officer' });
+        assert.equals(0, planGeneralCaptures({ ...base, records: [officer] }).length);
+        assert.equals('lvbu', planGeneralCaptures({ ...base, records: [officer], sortieNationId: 'lvbu' })[0].nationId);
+        const other = base.nations.find((n) => n.id !== 'lvbu')!.id;
+        assert.equals('lvbu', planGeneralCaptures({ ...base, records: [capture()], sortieNationId: other })[0].nationId);
+        const fallen = base.nations.map((n) => ({ ...n, fallen: true }));
+        assert.equals(0, planGeneralCaptures({ ...base, nations: fallen, records: [officer], sortieNationId: 'lvbu' }).length);
+    });
+
+    suite.test('親自指揮結算帶目標國：敵將不是君主也有處置；沒帶出征資訊照舊忽略', async () => {
+        const records = [capture({ captorTemplateId: 'some-officer' })];
+        const plain = await sessionWith([makeGeneral('g-1')]);
+        assert.equals(0, (await plain.recordBattle(['g-1'], 'enemy-win', { stageId: 's1', generalCaptures: records })).captureNotices.length);
+        const sortie = await sessionWith([makeGeneral('g-1')]);
+        const result = await sortie.recordBattle(['g-1'], 'enemy-win', { generalCaptures: records, personalSortie: { nationId: 'lvbu', cityId: 'none', season: 0 } });
+        assert.equals(1, result.captureNotices.length);
+    });
+
     suite.test('舊存檔沒有 captivity 欄位：視為沒人被囚；壞資料被丟掉', () => {
         const roster = [makeGeneral('a'), makeGeneral('b', { captivity: { nationId: 'wei', sinceSeason: 2 } }), makeGeneral('c', { captivity: { nationId: '', sinceSeason: -1 } })] as unknown as Array<{ id: string; captivity?: unknown }>;
         const fixed = normalizeRosterCaptivity(roster);

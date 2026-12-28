@@ -223,6 +223,8 @@ export interface PlanCapturesInput {
     random: RandomSource;
     /** 這場遭遇戰的敵將（君主）id；captorTemplateId 對不到時的備援 */
     encounterEnemyGeneralId?: string | null;
+    /** 親自指揮出征的目標國；上面兩條都對不到君主時，由這一國的君主處置 */
+    sortieNationId?: string | null;
     /** 君主五維（cha、luk）；查不到用 CAPTURE_FALLBACK_LORD_STATS */
     lordStatsOf?: (leaderId: string) => { cha?: number; luk?: number } | null | undefined;
     /** 君主顯示名；查不到用國名 */
@@ -240,7 +242,8 @@ export function planGeneralCaptures(input: PlanCapturesInput): CaptureOutcome[] 
         if (seen.has(record.capturedGeneralId) || input.exemptIds?.has(record.capturedGeneralId)) continue;
         const general = input.roster.find((g) => g.id === record.capturedGeneralId);
         if (!general || (general.status ?? '').toLowerCase() === GENERAL_STATUS_DEAD || isCaptive(general)) continue;
-        const def = resolveCaptorNation(record, input.encounterEnemyGeneralId);
+        const def = resolveCaptorNation(record, input.encounterEnemyGeneralId)
+            ?? NATION_DEFS.find((d) => d.id === input.sortieNationId);
         const nation = def ? input.nations.find((n) => n.id === def.id) : undefined;
         if (!def || !nation || nation.fallen) continue;
         seen.add(record.capturedGeneralId);
