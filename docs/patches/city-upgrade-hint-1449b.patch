@@ -1,0 +1,438 @@
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index d431ec7c8c..9be7b40777 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -12,7 +12,7 @@ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+ import { mountUiButton } from '../kit/UiButton';
+ import type { UiButtonView } from '../kit/UiKitTypes';
+ import type { UiBox } from '../kit/UiKitLogic';
+-import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeHint, cityUpgradePickOf, cityUpgradePress, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
++import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
+ import type { CityExpView, CityLargeType, CityUpgradeResult } from '../../core/systems/CityContract';
+ import { scaleNameOf } from '../../core/systems/CityDevelopment';
+ 
+@@ -80,12 +80,52 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+         const view = viewOf(cityId);
+         return view ? cityUpgradeHint(view, chosenOf(cityId), cityTributeBandWidth(L), L.font.sub, tr) : null;
+     };
+-    /** 升級鈕：壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
++    /** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
++    const askConfirm = (view: CityExpView, largeType?: CityLargeType): Promise<boolean> => new Promise<boolean>((resolve) => {
++        let settled = false;
++        let confirmPopup: UiPopupHandle | null = null;
++        const message = cityUpgradeConfirmText(view, largeType, tr);
++        let textHost: Node | null = null;
++        const drawConfirmText = (cw: number, ch: number): void => {
++            if (!textHost) return;
++            textHost.destroyAllChildren();
++            label(textHost, 'UpgradeConfirmText', message, centered(cw, ch, { left: 0, top: 0, w: cw, h: ch }), cityTributeTableLayout(cw, ch).font.sub, false, true);
++        };
++        const settle = (ok: boolean): void => {
++            if (settled) return;
++            settled = true;
++            resolve(ok);
++            confirmPopup?.destroy();
++        };
++        confirmPopup = mountUiPopup(parent, {
++            key: 'cityTribute.upgradeConfirm', size: 'small', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
++            buttons: [
++                { id: 'city_tribute.upgrade_confirm', role: 'primary', text: { key: 'ui.confirm', zhTW: '確認' } },
++                { id: 'city_tribute.upgrade_cancel', role: 'secondary', text: { key: 'ui.cancel', zhTW: '取消' } },
++            ],
++            close: { corner: false, mask: false }, back: false,
++        }, (event) => {
++            if (event.type === 'press') settle(event.id === 'city_tribute.upgrade_confirm');
++            else if (event.type === 'close') settle(false);
++            else if (event.type === 'relayout') drawConfirmText(event.width, event.height);
++        });
++        textHost = uiNode(confirmPopup.content, 'UpgradeConfirmBody');
++        const size = confirmPopup.contentSize();
++        drawConfirmText(size.width, size.height);
++    });
++    /** 升級鈕：先確認 → 壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
+     const press = (cityId: string, largeType?: CityLargeType): void => {
+         const upgrade = actions?.upgrade;
+         if (!actions || !upgrade) return;
+-        void cityUpgradePress({ hold: () => actions.hold(), apply: (id, t) => upgrade.apply(id, t), save: () => upgrade.save() }, cityId, largeType).then((r) => {
+-            if (!open) return;
++        const view = upgrade.view(cityId);
++        if (!view) return;
++        void cityUpgradeConfirmPress({
++            hold: () => actions.hold(),
++            apply: (id, t) => upgrade.apply(id, t),
++            save: () => upgrade.save(),
++            confirm: () => askConfirm(view, largeType),
++        }, cityId, largeType).then((r) => {
++            if (!open || r === null) return;
+             if (r.ok) {
+                 draw();
+                 actions.toast(tr('ui.city_upgrade.done', '{0}升為{1}', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale)));
+@@ -135,8 +175,12 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+                 tap.place(c.x, c.y, c.w, c.h);
+                 return;
+             }
+-            const btn = mountUiButton(host, { id: 'city_tribute.upgrade', role: 'primary', text: { key: 'ui.governor.ux.yes', zhTW: '升級' } }, (event) => {
+-                if (event.type !== 'press') return;
++            // 沒選定類型時灰掉、寫「先選類型」；按下的確認在 press 裡
++            const upgradeView: UiButtonView = b.enabled
++                ? { id: 'city_tribute.upgrade', role: 'primary', text: { key: 'ui.governor.ux.yes', zhTW: '升級' } }
++                : { id: 'city_tribute.upgrade', role: 'primary', state: { kind: 'disabled' }, text: { literal: b.label } };
++            const btn = mountUiButton(host, upgradeView, (event) => {
++                if (event.type !== 'press' || !b.enabled) return;
+                 press(cityId, pick ?? undefined);
+             });
+             const c = at(bb);
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index 202b5f1dc2..6ddd920c68 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -347,20 +347,25 @@ type LargeTypeOption = CityExpView['largeTypeOptions'][number];
+ export const CITY_UPGRADE_BUTTON_H = UI_KIT.touch;
+ const BLOCK_GAP = 4;
+ 
+-/** 產業差沒有時的字 */
+-export const CITY_UPGRADE_GAP_NONE = '—';
+-
+ /** 這一步要選大城類型（中城升大城）；都城或其餘步驟為 false */
+ export function cityUpgradeNeedsType(view: CityExpView): boolean {
+     return view.nextTier !== null && view.largeTypeOptions.length > 0;
+ }
+ 
+-/** 目前要按的類型：玩家選的若可選就用它，否則第一個可選的；沒有可選的或不是選類型的步驟為 null */
++/** 目前要按的類型：只看玩家自己選的，且要可選；沒選（或選的不可選）為 null，不替玩家預先選 */
+ export function cityUpgradePickOf(view: CityExpView, chosen: CityLargeType | null): CityLargeType | null {
+     if (!cityUpgradeNeedsType(view)) return null;
+     if (chosen !== null && view.largeTypeOptions.some((o) => o.id === chosen && o.selectable)) return chosen;
+-    const first = view.largeTypeOptions.find((o) => o.selectable);
+-    return first ? first.id : null;
++    return null;
++}
++
++/**
++ * 顯示用整數與達標判斷。達標只看原始值；現有取地板、需要取整數、差額是「需要 − 原始現有」的天花板。
++ * 未達標時差額至少 1（不會顯示差 0 卻沒達標）；達標才會是 0。
++ */
++export function cityUpgradeShown(have: number, need: number): { readonly have: number; readonly need: number; readonly gap: number; readonly met: boolean } {
++    const met = have >= need;
++    return { have: Math.floor(have), need: Math.ceil(need), gap: met ? 0 : Math.ceil(need - have), met };
+ }
+ 
+ /** 升級鈕能不能按：選類型的步驟要有選定的可選類型；其餘照 view.canUpgrade（與 applyCityUpgrade 同一套判斷） */
+@@ -372,43 +377,61 @@ export function cityUpgradeReady(view: CityExpView, pick: CityLargeType | null):
+ /** 大城類型的主產業差（conditions 裡非經驗的那一項） */
+ function primaryGapOf(option: LargeTypeOption): number {
+     const c = option.conditions.find((x) => x.item !== 'exp');
+-    return c ? Math.max(0, c.need - c.have) : 0;
++    return c ? cityUpgradeShown(c.have, c.need).gap : 0;
+ }
+ 
+ export interface CityUpgradeGap {
+-    /** 還缺多少城市經驗 */
++    /** 還缺多少城市經驗（顯示用整數） */
+     readonly exp: number;
+-    /** 大城步驟的主產業差：有選類型用那一類，沒選取最接近達標的那一類；其餘步驟 null（顯示「—」） */
++    /** 選類型的步驟（中城升大城）：主產業差，有選就用那一類，沒選取最接近達標的那一類；其餘步驟 null */
+     readonly item: number | null;
++    /** 不選類型的步驟（大城升都城）：每個條件的差（經驗之外的條件，全部列出）；其餘步驟為空 */
++    readonly conditions: readonly { readonly label: string; readonly gap: number }[];
+ }
+ 
+ export function cityUpgradeGapOf(view: CityExpView, pick: CityLargeType | null): CityUpgradeGap {
+-    const exp = Math.max(0, view.exp.need - view.exp.have);
+-    if (!cityUpgradeNeedsType(view)) return { exp, item: null };
++    const exp = cityUpgradeShown(view.exp.have, view.exp.need).gap;
++    if (!cityUpgradeNeedsType(view)) {
++        const conditions = view.items.filter((i) => i.id !== 'exp').map((i) => ({ label: i.label, gap: cityUpgradeShown(i.have, i.need).gap }));
++        return { exp, item: null, conditions };
++    }
+     const chosen = pick === null ? undefined : view.largeTypeOptions.find((o) => o.id === pick);
+-    if (chosen) return { exp, item: primaryGapOf(chosen) };
++    if (chosen) return { exp, item: primaryGapOf(chosen), conditions: [] };
+     const gaps = view.largeTypeOptions.map(primaryGapOf);
+-    return { exp, item: gaps.reduce((m, g) => (g < m ? g : m), gaps[0]) };
++    return { exp, item: gaps.reduce((m, g) => (g < m ? g : m), gaps[0]), conditions: [] };
+ }
+ 
+-/** 差距那一行：「離下一級：經驗差 X、產業差 Y」；都城沒有下一級 */
++/** 差距那一行：選類型的步驟「離下一級：經驗差 X、產業差 Y」；大城升都城「離下一級：城市經驗 差 X、條件 差 Y、條件 差 Z」（每個條件都列）；都城沒有下一級 */
+ export function cityUpgradeGapLine(view: CityExpView, pick: CityLargeType | null, tr: CityTributeTr): string {
+     if (view.nextTier === null) return tr('ui.city_upgrade.gap_max', '已是都城，沒有下一級');
+     const g = cityUpgradeGapOf(view, pick);
+-    return tr('ui.city_upgrade.gap', '離下一級：經驗差 {0}、產業差 {1}', String(g.exp), g.item === null ? CITY_UPGRADE_GAP_NONE : String(g.item));
++    if (cityUpgradeNeedsType(view)) return tr('ui.city_upgrade.gap', '離下一級：經驗差 {0}、產業差 {1}', String(g.exp), String(g.item ?? 0));
++    const parts = [tr('ui.city_upgrade.gap_item', '{0} 差 {1}', '城市經驗', String(g.exp)), ...g.conditions.map((c) => tr('ui.city_upgrade.gap_item', '{0} 差 {1}', c.label, String(c.gap)))];
++    return tr('ui.city_upgrade.gap_steps', '離下一級：{0}', parts.join('、'));
+ }
+ 
+-/** 一個大城類型的各條件：達標寫達標，沒達標寫差多少 */
++/** 一個大城類型的各條件：達標寫達標，沒達標寫差多少（整數，見 cityUpgradeShown） */
+ export function cityUpgradeConditionLines(option: LargeTypeOption, tr: CityTributeTr): string[] {
+-    return option.conditions.map((c) => (c.met
+-        ? tr('ui.city_upgrade.cond_met', '{0}：現有 {1}／需 {2}（達標）', c.label, String(c.have), String(c.need))
+-        : tr('ui.city_upgrade.cond_gap', '{0}：現有 {1}／需 {2}（差 {3}）', c.label, String(c.have), String(c.need), String(Math.max(0, c.need - c.have)))));
++    return option.conditions.map((c) => {
++        const v = cityUpgradeShown(c.have, c.need);
++        return v.met
++            ? tr('ui.city_upgrade.cond_met', '{0}：現有 {1}／需 {2}（達標）', c.label, String(v.have), String(v.need))
++            : tr('ui.city_upgrade.cond_gap', '{0}：現有 {1}／需 {2}（差 {3}）', c.label, String(v.have), String(v.need), String(v.gap));
++    });
++}
++
++/** 按升級鈕之前的確認框文字：選了大城類型的步驟要說類型之後不能再改 */
++export function cityUpgradeConfirmText(view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): string {
++    const next = view.nextTier ? view.nextTier.name : '';
++    const option = largeType === undefined ? undefined : view.largeTypeOptions.find((o) => o.id === largeType);
++    if (cityUpgradeNeedsType(view) && option) return tr('ui.city_upgrade.confirm_type', '升為{0}，類型選「{1}」之後不能再改，確定升級？', next, option.label);
++    return tr('ui.city_upgrade.confirm_plain', '升為{0}，確定升級？', next);
+ }
+ 
+ export type CityUpgradeBlock =
+     | { readonly kind: 'text'; readonly text: string; readonly greyed: boolean; readonly y: number; readonly h: number }
+     | { readonly kind: 'type'; readonly id: CityLargeType; readonly label: string; readonly selectable: boolean; readonly selected: boolean; readonly y: number; readonly h: number }
+-    | { readonly kind: 'upgrade'; readonly y: number; readonly h: number };
++    | { readonly kind: 'upgrade'; readonly enabled: boolean; readonly label: string; readonly y: number; readonly h: number };
+ 
+ export interface CityUpgradeHint {
+     /** 相對提示區頂端的各區塊 */
+@@ -436,8 +459,11 @@ export function cityUpgradeHint(view: CityExpView, chosen: CityLargeType | null,
+             if (!o.selectable) for (const line of cityUpgradeConditionLines(o, tr)) text(line, true);
+         }
+     }
+-    if (cityUpgradeReady(view, pick)) {
+-        blocks.push({ kind: 'upgrade', y, h: CITY_UPGRADE_BUTTON_H });
++    // 選類型的步驟：有可選的類型才給升級鈕，沒選定前灰掉並寫「先選類型」；其餘步驟照 canUpgrade
++    const offered = cityUpgradeNeedsType(view) ? view.largeTypeOptions.some((o) => o.selectable) : view.canUpgrade;
++    if (offered && view.nextTier !== null) {
++        const enabled = cityUpgradeReady(view, pick);
++        blocks.push({ kind: 'upgrade', enabled, label: enabled ? tr('ui.governor.ux.yes', '升級') : tr('ui.city_upgrade.pick_first', '先選類型'), y, h: CITY_UPGRADE_BUTTON_H });
+         y += CITY_UPGRADE_BUTTON_H + BLOCK_GAP;
+     }
+     return { blocks, h: blocks.length > 0 ? y - BLOCK_GAP : 0 };
+@@ -461,3 +487,14 @@ export async function cityUpgradePress(deps: CityUpgradeDeps, cityId: string, la
+         await release();
+     }
+ }
++
++export interface CityUpgradeConfirmDeps extends CityUpgradeDeps {
++    /** 升級前的確認框：只有確認回 true；取消或被關掉都是 false */
++    confirm(): Promise<boolean>;
++}
++
++/** 按下可按的升級鈕：先確認，沒確認就不呼叫 apply、不存檔（回 null）；確認後走 cityUpgradePress */
++export async function cityUpgradeConfirmPress(deps: CityUpgradeConfirmDeps, cityId: string, largeType?: CityLargeType): Promise<CityUpgradeResult | null> {
++    if (!(await deps.confirm())) return null;
++    return cityUpgradePress(deps, cityId, largeType);
++}
+diff --git a/i18n-requests/PROG-1449-upgrade-hint.json b/i18n-requests/PROG-1449-upgrade-hint.json
+index 6511c9ff4d..5c1636733b 100644
+--- a/i18n-requests/PROG-1449-upgrade-hint.json
++++ b/i18n-requests/PROG-1449-upgrade-hint.json
+@@ -6,7 +6,7 @@
+       "zhTW": "離下一級：經驗差 {0}、產業差 {1}",
+       "screen": "city-tribute-table",
+       "maxWidth": 24,
+-      "note": "各城收益總表展開列（?cityTribute=1）：差距一行；{0} 還缺的城市經驗；{1} 大城步驟的主產業差，不是大城步驟為「—」。"
++      "note": "各城收益總表展開列（?cityTribute=1）：選類型的步驟（中城升大城）差距一行；{0} 還缺的城市經驗；{1} 主產業差（取整數）。大城升都城改用 ui.city_upgrade.gap_steps。"
+     },
+     {
+       "key": "ui.city_upgrade.gap_max",
+diff --git a/i18n-requests/PROG-1449b-upgrade-confirm.json b/i18n-requests/PROG-1449b-upgrade-confirm.json
+new file mode 100644
+index 0000000000..a218e65923
+--- /dev/null
++++ b/i18n-requests/PROG-1449b-upgrade-confirm.json
+@@ -0,0 +1,47 @@
++{
++  "task": "PROG-1449b-upgrade-confirm",
++  "requests": [
++    {
++      "key": "ui.city_upgrade.pick_first",
++      "zhTW": "先選類型",
++      "screen": "city-tribute-table",
++      "maxWidth": 8,
++      "note": "展開列：中城升大城還沒選類型時，升級鈕灰掉顯示這個字。"
++    },
++    {
++      "key": "ui.city_upgrade.gap_steps",
++      "zhTW": "離下一級：{0}",
++      "screen": "city-tribute-table",
++      "maxWidth": 40,
++      "note": "展開列：大城升都城的差距一行；{0} 是「城市經驗 差 N、各條件 差 N」用、連接，每個條件都列。"
++    },
++    {
++      "key": "ui.city_upgrade.gap_item",
++      "zhTW": "{0} 差 {1}",
++      "screen": "city-tribute-table",
++      "maxWidth": 12,
++      "note": "差距一行的一項；{0} 項目名（城市經驗或條件名）；{1} 差額整數。"
++    },
++    {
++      "key": "ui.city_upgrade.confirm_title",
++      "zhTW": "確認升級",
++      "screen": "city-tribute-table",
++      "maxWidth": 8,
++      "note": "升級前確認框的標題。"
++    },
++    {
++      "key": "ui.city_upgrade.confirm_type",
++      "zhTW": "升為{0}，類型選「{1}」之後不能再改，確定升級？",
++      "screen": "city-tribute-table",
++      "maxWidth": 30,
++      "note": "升級前確認框（選大城類型的步驟）；{0} 升後規模名；{1} 所選大城類型名。說明之後不能改。"
++    },
++    {
++      "key": "ui.city_upgrade.confirm_plain",
++      "zhTW": "升為{0}，確定升級？",
++      "screen": "city-tribute-table",
++      "maxWidth": 14,
++      "note": "升級前確認框（不選類型的步驟）；{0} 升後規模名。"
++    }
++  ]
++}
+diff --git a/tests/CityUpgradeHint.test.ts b/tests/CityUpgradeHint.test.ts
+index a74f6547ec..5205f78899 100644
+--- a/tests/CityUpgradeHint.test.ts
++++ b/tests/CityUpgradeHint.test.ts
+@@ -2,19 +2,24 @@
+  * CityUpgradeHint — 各城收益總表的升級提示（?cityTribute=1）：只測純函式（不碰 cc 節點）
+  *
+  * 鎖住：差距一行的數字（中城、大城）；中城升大城的類型不可選者灰掉並列各條件的差；
+- * 升級失敗回傳原因且不存檔；成功存且只存一次。
++ * 大城升都城兩個條件都列；顯示整數（現有取地板、差額取天花板、達標只看原始值）；不替玩家預選類型；
++ * 升級要先確認，取消不動作；升級失敗回傳原因且不存檔；成功存且只存一次。
+  */
+ import { buildCityExpView, type CityDevEntry, type CityItemValuesIn } from '../assets/scripts/core/systems/CityDevelopment';
+ import type { CityExpView, CityUpgradeResult } from '../assets/scripts/core/systems/CityContract';
+ import {
+     cityUpgradeConditionLines,
++    cityUpgradeConfirmPress,
++    cityUpgradeConfirmText,
+     cityUpgradeGapLine,
+     cityUpgradeGapOf,
+     cityUpgradeHint,
+     cityUpgradePickOf,
+     cityUpgradePress,
+     cityUpgradeReady,
++    cityUpgradeShown,
+     type CityUpgradeBlock,
++    type CityUpgradeConfirmDeps,
+     type CityUpgradeDeps,
+ } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+ import { assert, TestSuite } from './TestRunner';
+@@ -45,6 +50,12 @@ function fakeDeps(result: CityUpgradeResult): { deps: CityUpgradeDeps; calls: st
+     return { deps, calls };
+ }
+ 
++/** 確認框的假：answer 是玩家的選擇（確認 true、取消或關掉 false） */
++function fakeConfirmDeps(result: CityUpgradeResult, answer: boolean): { deps: CityUpgradeConfirmDeps; calls: string[] } {
++    const { deps, calls } = fakeDeps(result);
++    return { deps: { ...deps, confirm: async () => { calls.push('confirm'); return answer; } }, calls };
++}
++
+ export function createCityUpgradeHintSuite(): TestSuite {
+     const suite = new TestSuite('各城升級提示（?cityTribute=1）');
+ 
+@@ -59,9 +70,41 @@ export function createCityUpgradeHintSuite(): TestSuite {
+         assert.equals('離下一級：經驗差 0、產業差 0', cityUpgradeGapLine(middleReady, null, tr));
+     });
+ 
+-    suite.test('差距行：大城步驟（主產業差不適用）產業差為「—」', () => {
+-        assert.equals('離下一級：經驗差 400、產業差 —', cityUpgradeGapLine(largeCity, null, tr));
+-        assert.equals(null, cityUpgradeGapOf(largeCity, null).item);
++    suite.test('差距行：大城升都城兩個條件都列（主產業差 30、另一項差 50），不再是「—」', () => {
++        assert.equals('離下一級：城市經驗 差 400、商業 差 30、餐飲 差 50', cityUpgradeGapLine(largeCity, null, tr));
++        const g = cityUpgradeGapOf(largeCity, null);
++        assert.equals(null, g.item, '選類型的欄位不適用');
++        assert.equals(2, g.conditions.length, '兩個條件');
++        assert.equals('商業', g.conditions[0].label);
++        assert.equals(30, g.conditions[0].gap);
++        assert.equals('餐飲', g.conditions[1].label);
++        assert.equals(50, g.conditions[1].gap);
++    });
++
++    suite.test('取整數：79.9 對 80 → 現有 79、需要 80、差 1，未達標（差額不為 0）', () => {
++        const v = cityUpgradeShown(79.9, 80);
++        assert.equals(79, v.have);
++        assert.equals(80, v.need);
++        assert.equals(1, v.gap);
++        assert.isFalse(v.met);
++        const near = viewOf({ scale: 'large', exp: 1400, largeType: 'commerce' }, { commerce: 79.9, catering: 60 });
++        assert.isFalse(cityUpgradeReady(near, null), '原始值 79.9 未達 80，升級鈕不可按');
++        const line = cityUpgradeGapLine(near, null, tr);
++        assert.equals('離下一級：城市經驗 差 0、商業 差 1、餐飲 差 0', line);
++        assert.isFalse(line.includes('.'), '顯示文字沒有小數點');
++        const cond = cityUpgradeConditionLines({ ...middleShort.largeTypeOptions[0], conditions: [{ item: 'commerce', label: '商業', have: 79.9, need: 80, met: false }] }, tr);
++        assert.equals('商業：現有 79／需 80（差 1）', cond[0]);
++    });
++
++    suite.test('取整數：80.0 對 80 → 達標、差 0；差 0 只會出現在達標時', () => {
++        const v = cityUpgradeShown(80, 80);
++        assert.isTrue(v.met);
++        assert.equals(0, v.gap);
++        const met = viewOf({ scale: 'large', exp: 1400, largeType: 'commerce' }, { commerce: 80, catering: 60 });
++        assert.isTrue(cityUpgradeReady(met, null));
++        assert.equals('離下一級：城市經驗 差 0、商業 差 0、餐飲 差 0', cityUpgradeGapLine(met, null, tr));
++        // 未達標一定 ≥ 1
++        for (const have of [0, 0.1, 59.9, 79.5, 79.99]) assert.isTrue(cityUpgradeShown(have, 80).gap >= 1, "have " + have + " 差額至少 1");
+     });
+ 
+     suite.test('都城沒有下一級：不出差距，改說明', () => {
+@@ -81,12 +124,32 @@ export function createCityUpgradeHintSuite(): TestSuite {
+         assert.isTrue(lines[1].includes('現有 40／需 60（差 20）'), `主產業條件 ${lines[1]}`);
+     });
+ 
+-    suite.test('類型選擇：可選的類型不列條件差，選定的那個才是要按的', () => {
+-        const pick = cityUpgradePickOf(middleReady, null);
+-        assert.equals('commerce', pick as string, '沒選就取第一個可選的');
+-        assert.equals('commerce', cityUpgradePickOf(middleReady, 'commerce') as string);
+-        assert.equals('commerce', cityUpgradePickOf(middleReady, 'industry') as string, '工業不可選，退回第一個可選的');
++    suite.test('不預選：沒選類型時不替玩家挑第一個可選的，也沒有選定的類型', () => {
++        assert.isTrue(cityUpgradePickOf(middleReady, null) === null, '沒選就是 null');
++        assert.equals('commerce', cityUpgradePickOf(middleReady, 'commerce') as string, '選了可選的就用它');
++        assert.isTrue(cityUpgradePickOf(middleReady, 'industry') === null, '工業不可選，不退回別的類型');
+         const hint = cityUpgradeHint(middleReady, null, 300, 12, tr);
++        assert.isFalse(hint.blocks.some((b) => b.kind === 'type' && b.selected), '沒有任何類型被選中');
++    });
++
++    suite.test('不預選：沒選類型時升級鈕灰掉、寫「先選類型」；選了才可按、寫「升級」', () => {
++        const unpicked = cityUpgradeHint(middleReady, null, 300, 12, tr).blocks.find((b) => b.kind === 'upgrade');
++        assert.isTrue(!!unpicked, '可升的步驟有升級鈕（灰的）');
++        assert.isFalse((unpicked as Extract<CityUpgradeBlock, { kind: 'upgrade' }>).enabled, '沒選不能按');
++        assert.equals('先選類型', (unpicked as Extract<CityUpgradeBlock, { kind: 'upgrade' }>).label);
++        const picked = cityUpgradeHint(middleReady, 'commerce', 300, 12, tr).blocks.find((b) => b.kind === 'upgrade');
++        assert.isTrue((picked as Extract<CityUpgradeBlock, { kind: 'upgrade' }>).enabled);
++        assert.equals('升級', (picked as Extract<CityUpgradeBlock, { kind: 'upgrade' }>).label);
++    });
++
++    suite.test('確認：升級前的確認文字說明選定的類型之後不能再改；不選類型的步驟不說這句', () => {
++        const typed = cityUpgradeConfirmText(middleReady, 'commerce', tr);
++        assert.isTrue(typed.includes('類型選「商業」之後不能再改'), typed);
++        assert.isFalse(cityUpgradeConfirmText(capital, undefined, tr).includes('不能再改'));
++    });
++
++    suite.test('類型選擇：可選的類型不列條件差，選定的那個才是要按的', () => {
++        const hint = cityUpgradeHint(middleReady, 'commerce', 300, 12, tr);
+         const types = hint.blocks.filter((b): b is Extract<CityUpgradeBlock, { kind: 'type' }> => b.kind === 'type');
+         assert.equals(6, types.length, '六類全列');
+         assert.isTrue(types.find((t) => t.id === 'commerce')!.selectable);
+@@ -114,6 +177,20 @@ export function createCityUpgradeHintSuite(): TestSuite {
+         for (const b of hint.blocks) assert.isTrue(b.h > 0, '每塊有高');
+     });
+ 
++    suite.test('確認：沒確認（取消或關掉）不呼叫 apply、不存檔、不壓住存檔', async () => {
++        const { deps, calls } = fakeConfirmDeps({ ok: true, scale: 'large', largeType: 'commerce' }, false);
++        const r = await cityUpgradeConfirmPress(deps, 'c1', 'commerce');
++        assert.isTrue(r === null, '取消回 null');
++        assert.equals('confirm', calls.join(','), '取消只問一次，其餘都不做');
++    });
++
++    suite.test('確認：按確認才 apply 並存一次', async () => {
++        const { deps, calls } = fakeConfirmDeps({ ok: true, scale: 'large', largeType: 'commerce' }, true);
++        const r = await cityUpgradeConfirmPress(deps, 'c1', 'commerce');
++        assert.isTrue(!!r && r.ok);
++        assert.equals('confirm,hold,apply,save,release', calls.join(','));
++    });
++
+     suite.test('失敗路徑：升級回傳原因、不存檔（壓住的存檔照放行，但沒有寫入動作）', async () => {
+         const { deps, calls } = fakeDeps({ ok: false, reason: '城市經驗不足' });
+         const r = await cityUpgradePress(deps, 'c1', undefined);
