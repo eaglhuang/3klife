@@ -128,6 +128,10 @@ export interface InviteInput {
     readonly dismissed: boolean;
     /** 現在開著、且能玩豆腐的場所 id（呼叫端由 life-city-map 篩 status=open 且 skills 含 tofu）。空 = 沒有可去的店 */
     readonly openTofuVenueIds?: readonly string[];
+    /** 玩家跳過邀約（店沒開、小遊戲也載不進）；預設 false */
+    readonly skipped?: boolean;
+    /** 已過城市升級步（呼叫端由 storyMeta.seen 的 openingSeenId('upgrade') 推得）；預設 false */
+    readonly pastCityUpgrade?: boolean;
 }
 
 export interface InviteModel {
@@ -161,17 +165,27 @@ export function inviteVenueOf(openTofuVenueIds: readonly string[]): string | nul
 }
 
 /**
+ * 跳過過的邀約能不能再出現（PROG-2-12792）：還沒過城市升級步才允許再出現；過了就永不再出現。
+ * 只用於 skipped === true 的情況；沒跳過的呼叫端不走這條規則。
+ */
+export function inviteRetryAllowed(input: { readonly skipped: boolean; readonly pastCityUpgrade: boolean }): boolean {
+    return !input.pastCityUpgrade;
+}
+
+/**
  * 邀約小卡的完整狀態。只吃呼叫端已有的輸入，重開與中途回來得到同一結果。
  * 旗標關或還沒到邀約步 → hidden；沒有可去的店 → gone（不擋步驟，也不給前往）；
- * 已完成或已關閉 → gone；其餘 → shown。
+ * 已完成或已關閉 → gone；跳過且不允許再出現 → gone；其餘 → shown。
  */
 export function inviteModelOf(input: InviteInput): InviteModel {
     const heroineId = openingHeroineOf(input.playerId);
     const outcome = input.outcome;
     const venueId = inviteVenueOf(input.openTofuVenueIds ?? []);
+    const retryBlocked = input.skipped === true
+        && !inviteRetryAllowed({ skipped: true, pastCityUpgrade: input.pastCityUpgrade === true });
     const state: InviteCardState = !input.flagOn || outcome === null
         ? 'hidden'
-        : input.completed || input.dismissed || venueId === null ? 'gone' : 'shown';
+        : input.completed || input.dismissed || venueId === null || retryBlocked ? 'gone' : 'shown';
     return {
         heroineId,
         outcome,

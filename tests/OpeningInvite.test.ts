@@ -9,7 +9,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteOutcomeOf, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    inviteModelOf, inviteOutcomeOf, inviteRetryAllowed, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { normalizeStoryMeta } from '../assets/scripts/shared/story/StoryRules';
@@ -217,6 +217,27 @@ export function createOpeningInviteSuite(): TestSuite {
 
     suite.test('邀約完成 (c) 寫入的鍵名為 OPENING_inviteDone', () => {
         assert.equals('OPENING_inviteDone', INVITE_DONE_SEEN_ID, '完成鍵固定為 OPENING_inviteDone');
+    });
+
+    suite.test('跳過後再出現 (i) 跳過且未過城市升級 → 允許再出現（shown）', () => {
+        assert.isTrue(inviteRetryAllowed({ skipped: true, pastCityUpgrade: false }), '未過城市升級可再出現');
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued', skipped: true, pastCityUpgrade: false }));
+        assert.equals('shown', m.state, '跳過後未過城市升級 → 再顯示');
+        assert.isTrue(canGoFromTaskList(m), '再顯示時可前往');
+    });
+
+    suite.test('跳過後再出現 (ii) 跳過且已過城市升級 → 不再出現、不允許重試', () => {
+        assert.isFalse(inviteRetryAllowed({ skipped: true, pastCityUpgrade: true }), '過了城市升級不允許重試');
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued', skipped: true, pastCityUpgrade: true }));
+        assert.equals('gone', m.state, '過了城市升級 → 不顯示');
+        assert.isFalse(invitePopupOpen(m.state, true, true), '不佔大廳視窗格');
+    });
+
+    suite.test('跳過後再出現 (iii) 沒跳過 → 行為不變（過了城市升級仍 shown）', () => {
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued', skipped: false, pastCityUpgrade: true }));
+        assert.equals('shown', m.state, '沒跳過不受城市升級規則影響');
+        const d = inviteModelOf(inviteInput({ outcome: 'rescued' }));
+        assert.equals('shown', d.state, '預設欄位缺省行為不變');
     });
 
     return suite;
