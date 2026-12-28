@@ -1,0 +1,326 @@
+diff --git a/assets/scripts/ui/components/IntelForecastPopup.ts b/assets/scripts/ui/components/IntelForecastPopup.ts
+new file mode 100644
+index 0000000000..627792adb0
+--- /dev/null
++++ b/assets/scripts/ui/components/IntelForecastPopup.ts
+@@ -0,0 +1,228 @@
++// @spec-source → 情報購買（PROG-2-11359）；畫面入口（PROG-2-11396）；彈窗（PROG-2-11415）
++/**
++ * IntelForecastPopup — 打聽消息後的「下季預測」彈窗（View 層）。
++ *
++ * - 全程式建構（不用預製體），紙面底色與墨色沿用 SeasonNewsPopup（同一套小報風格）。
++ * - 內容由呼叫端給：標題一行＋最多 6 件預測，每件一行；底部一顆關閉鈕。
++ * - 版面一律用宿主尺寸的比例定位；宿主尺寸變了（SIZE_CHANGED）自動重排。
++ * - 點任意處或關閉鈕收起；show() 的 Promise 在收起時完成。節點收起後重用，不每次重建。
++ */
++import { Color, Graphics, Label, Node, Tween, tween, UITransform, Vec3, Widget } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { services } from '../../core/managers/ServiceLoader';
++
++/** 小報紙面色票（與 SeasonNewsPopup 同色；底上 SeasonNewsPopup 未匯出色票，故就地定義） */
++const SHADE = new Color(0, 0, 0, 150);
++const PAPER_FILL = new Color(238, 224, 190, 255);
++const PAPER_BORDER = new Color(96, 66, 30, 255);
++const INK = new Color(48, 34, 20, 255);
++const INK_SOFT = new Color(112, 88, 54, 255);
++const ACCENT = new Color(168, 48, 36, 255);
++
++/** 預設關：只在預覽建置且網址帶 ?intelForecast=1 時才允許顯示（照 seasonShowDemoFlagged 的寫法） */
++export function intelForecastFlagged(): boolean {
++    if (!PREVIEW) return false;
++    try {
++        const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
++        return /[?&]intelForecast=1(&|$)/.test(search);
++    } catch {
++        return false;
++    }
++}
++
++/** 紙面佔宿主的比例（橫向） */
++export const INTEL_FORECAST_PAPER_RATIO = { width: 0.56, height: 0.62 } as const;
++/** 紙面佔宿主的比例（直向：寬度較大、高度較矮） */
++export const INTEL_FORECAST_PAPER_RATIO_PORTRAIT = { width: 0.86, height: 0.5 } as const;
++/** 單次最多顯示幾件預測（超過截斷） */
++export const INTEL_FORECAST_MAX_ROWS = 6;
++/** 預測行的中心高度範圍（紙面高度比例，0＝底、1＝頂） */
++const ROW_TOP = 0.7;
++const ROW_BOTTOM = 0.28;
++/** 返回／關閉鈕在紙面比例中的位置與大小（右上角） */
++export const INTEL_FORECAST_CLOSE_RECT = { fx: 0.87, fy: 0.9, fw: 0.22, fh: 0.08 } as const;
++const CLOSE_RECT = INTEL_FORECAST_CLOSE_RECT;
++
++/** 把預測行平均排在 [ROW_BOTTOM, ROW_TOP]；只有一行時放在中間 */
++export function intelForecastRowFy(count: number): number[] {
++    if (count <= 0) return [];
++    if (count === 1) return [(ROW_TOP + ROW_BOTTOM) / 2];
++    const step = (ROW_TOP - ROW_BOTTOM) / (count - 1);
++    return Array.from({ length: count }, (_, i) => ROW_TOP - step * i);
++}
++
++/** 截斷到 1～6 件（空陣列回空陣列） */
++export function clampIntelForecastItems(items: readonly string[]): string[] {
++    return items.slice(0, INTEL_FORECAST_MAX_ROWS);
++}
++
++export interface IntelForecastView {
++    readonly title: string;
++    readonly items: readonly string[];
++}
++
++interface PlacedLabel {
++    readonly node: Node;
++    readonly label: Label;
++    fx: number;
++    fy: number;
++    fw: number;
++    fh: number;
++    size: number;
++}
++
++export class IntelForecastPopup {
++    private _root: Node | null = null;
++    private _host: Node | null = null;
++    private _paper!: Node;
++    private _paperGraphics!: Graphics;
++    private _shade!: Graphics;
++    private _title!: PlacedLabel;
++    private _rows: PlacedLabel[] = [];
++    private _closeBgNode!: Node;
++    private _closeBg!: Graphics;
++    private _closeLabel!: PlacedLabel;
++    private _resolve: (() => void) | null = null;
++
++    get active(): boolean { return !!this._root?.isValid && this._root.active; }
++
++    /** 掛在 host 最上層顯示；同時只會有一張，重複呼叫會先收起前一張 */
++    show(host: Node, view: IntelForecastView): Promise<void> {
++        this.dismiss();
++        const root = this._ensureBuilt(host);
++        const t = (key: string) => services().i18n.t(key);
++        this._title.label.string = view.title;
++        this._closeLabel.label.string = t('ui.close');
++        const items = clampIntelForecastItems(view.items);
++        this._rows.forEach((row, i) => {
++            const text = items[i];
++            row.node.active = text !== undefined;
++            row.label.string = text !== undefined ? `◆ ${text}` : '';
++        });
++        root.active = true;
++        root.setSiblingIndex(host.children.length - 1);
++        this._layout();
++        Tween.stopAllByTarget(this._paper);
++        this._paper.setScale(new Vec3(0.86, 0.86, 1));
++        tween(this._paper).to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
++        return new Promise<void>((resolve) => { this._resolve = resolve; });
++    }
++
++    /** 收起（節點保留，下次重用）並完成 show() 的 Promise */
++    dismiss(): void {
++        if (this._paper?.isValid) Tween.stopAllByTarget(this._paper);
++        if (this._root?.isValid) this._root.active = false;
++        const done = this._resolve;
++        this._resolve = null;
++        done?.();
++    }
++
++    /** 場景離開時真正銷毀 */
++    dispose(): void {
++        this.dismiss();
++        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._layout, this);
++        if (this._root?.isValid) this._root.destroy();
++        this._root = null;
++        this._host = null;
++    }
++
++    private _ensureBuilt(host: Node): Node {
++        if (this._root?.isValid && this._host === host) return this._root;
++        if (this._root) this.dispose();
++        const root = new Node('IntelForecastPopup');
++        root.layer = host.layer;
++        root.addComponent(UITransform);
++        // 吃掉點擊並收起：遮罩與紙面都一樣，避免點穿到大廳
++        root.on(Node.EventType.TOUCH_END, (event?: { propagationStopped: boolean }) => { if (event) event.propagationStopped = true; this.dismiss(); });
++        const widget = root.addComponent(Widget);
++        widget.isAlignLeft = widget.isAlignRight = widget.isAlignTop = widget.isAlignBottom = true;
++        widget.left = widget.right = widget.top = widget.bottom = 0;
++
++        this._shade = this._child(root, 'Shade').addComponent(Graphics);
++        this._paper = this._child(root, 'Paper');
++        this._paperGraphics = this._paper.addComponent(Graphics);
++        this._title = this._placed(this._paper, 'Title', 0.42, 0.88, 0.64, 0.1, 0.06, INK, Label.HorizontalAlign.CENTER);
++        this._rows = intelForecastRowFy(INTEL_FORECAST_MAX_ROWS).map((fy, i) =>
++            this._placed(this._paper, `Row${i + 1}`, 0.5, fy, 0.86, 0.08, 0.04, INK, Label.HorizontalAlign.LEFT));
++        this._closeBgNode = this._child(this._paper, 'CloseBg');
++        this._closeBg = this._closeBgNode.addComponent(Graphics);
++        this._closeLabel = this._placed(this._paper, 'CloseLabel', CLOSE_RECT.fx, CLOSE_RECT.fy, CLOSE_RECT.fw, CLOSE_RECT.fh, 0.04, PAPER_FILL, Label.HorizontalAlign.CENTER);
++
++        host.addChild(root);
++        host.on(Node.EventType.SIZE_CHANGED, this._layout, this);
++        this._root = root;
++        this._host = host;
++        return root;
++    }
++
++    private _child(parent: Node, name: string): Node {
++        const node = new Node(name);
++        node.layer = parent.layer;
++        node.addComponent(UITransform);
++        parent.addChild(node);
++        return node;
++    }
++
++    private _placed(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, size: number, color: Color, align: number): PlacedLabel {
++        const node = this._child(parent, name);
++        const label = node.addComponent(Label);
++        label.color = color;
++        label.overflow = Label.Overflow.SHRINK;
++        label.enableWrapText = true;
++        label.horizontalAlign = align;
++        label.verticalAlign = Label.VerticalAlign.CENTER;
++        const font = services().i18n.getFont('body');
++        if (font) label.font = font;
++        return { node, label, fx, fy, fw, fh, size };
++    }
++
++    /** 依宿主可視尺寸重排：紙面取比例大小，子節點全用紙面尺寸的比例定位 */
++    private _layout(): void {
++        if (!this._root?.isValid || !this._host?.isValid) return;
++        const hostSize = this._host.getComponent(UITransform)?.contentSize;
++        if (!hostSize || hostSize.width <= 0 || hostSize.height <= 0) return;
++        const portrait = hostSize.height > hostSize.width;
++        const ratio = portrait ? INTEL_FORECAST_PAPER_RATIO_PORTRAIT : INTEL_FORECAST_PAPER_RATIO;
++        const w = Math.round(hostSize.width * ratio.width);
++        const h = Math.round(hostSize.height * ratio.height);
++
++        this._root.getComponent(UITransform)!.setContentSize(hostSize.width, hostSize.height);
++        this._shade.clear();
++        this._shade.fillColor = SHADE;
++        this._shade.rect(-hostSize.width / 2, -hostSize.height / 2, hostSize.width, hostSize.height);
++        this._shade.fill();
++
++        this._paper.getComponent(UITransform)!.setContentSize(w, h);
++        this._paperGraphics.clear();
++        this._paperGraphics.fillColor = PAPER_FILL;
++        this._paperGraphics.strokeColor = PAPER_BORDER;
++        this._paperGraphics.lineWidth = Math.max(3, Math.round(h * 0.006));
++        this._paperGraphics.roundRect(-w / 2, -h / 2, w, h, Math.round(h * 0.02));
++        this._paperGraphics.fill();
++        this._paperGraphics.stroke();
++
++        for (const item of [this._title, this._closeLabel, ...this._rows]) {
++            item.node.setPosition((item.fx - 0.5) * w, (item.fy - 0.5) * h, 0);
++            item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h));
++            item.label.fontSize = Math.max(14, Math.round(item.size * h));
++            item.label.lineHeight = Math.round(item.label.fontSize * 1.3);
++        }
++
++        // 關閉鈕底色（圓角）
++        const cw = Math.round(CLOSE_RECT.fw * w);
++        const ch = Math.round(CLOSE_RECT.fh * h);
++        this._closeBgNode.setPosition((CLOSE_RECT.fx - 0.5) * w, (CLOSE_RECT.fy - 0.5) * h, 0);
++        this._closeBg.clear();
++        this._closeBg.fillColor = INK_SOFT;
++        this._closeBg.roundRect(-cw / 2, -ch / 2, cw, ch, Math.round(ch * 0.3));
++        this._closeBg.fill();
++
++        // 標題下的細紅線，沿用小報的強調色
++        this._paperGraphics.strokeColor = ACCENT;
++        this._paperGraphics.lineWidth = Math.max(2, Math.round(h * 0.004));
++        const ruleY = (0.8 - 0.5) * h;
++        this._paperGraphics.moveTo(-w * 0.43, ruleY);
++        this._paperGraphics.lineTo(w * 0.43, ruleY);
++        this._paperGraphics.stroke();
++    }
++}
+diff --git a/tests/IntelForecastPopup.test.ts b/tests/IntelForecastPopup.test.ts
+new file mode 100644
+index 0000000000..eb5a7263cd
+--- /dev/null
++++ b/tests/IntelForecastPopup.test.ts
+@@ -0,0 +1,86 @@
++/**
++ * IntelForecastPopup.test.ts — 情報預測彈窗的純邏輯（PROG-2-11415 候選搬運）
++ *
++ * 鎖住：
++ *   1. 預測行平均分布；0 件回空、1 件置中、6 件等距且由上往下。
++ *   2. 件數截斷到最多 6 件。
++ *   3. 關閉鈕在紙面右上角（fx、fy 都 > 0.5）。
++ *   4. 預設關：非預覽建置（PREVIEW=false）時 intelForecastFlagged() 為 false。
++ *   5. 直向與橫向紙面比例都在 (0, 1] 之間，直向寬度比例較大。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    INTEL_FORECAST_CLOSE_RECT,
++    INTEL_FORECAST_MAX_ROWS,
++    INTEL_FORECAST_PAPER_RATIO,
++    INTEL_FORECAST_PAPER_RATIO_PORTRAIT,
++    clampIntelForecastItems,
++    intelForecastFlagged,
++    intelForecastRowFy,
++} from '../assets/scripts/ui/components/IntelForecastPopup';
++
++export function createIntelForecastPopupSuite(): TestSuite {
++    const suite = new TestSuite('IntelForecastPopup');
++
++    suite.test('預測行 fy：0 件為空、1 件置中', () => {
++        assert.equals(0, intelForecastRowFy(0).length);
++        const one = intelForecastRowFy(1);
++        assert.equals(1, one.length);
++        assert.isTrue(Math.abs(one[0] - 0.49) < 1e-9, '1 件應在紙面中間');
++    });
++
++    suite.test('預測行 fy：6 件等距且由上往下', () => {
++        const ys = intelForecastRowFy(INTEL_FORECAST_MAX_ROWS);
++        assert.equals(INTEL_FORECAST_MAX_ROWS, ys.length);
++        for (let i = 1; i < ys.length; i++) {
++            assert.isTrue(ys[i] < ys[i - 1], '應由上往下遞減');
++            assert.isTrue(Math.abs((ys[i - 1] - ys[i]) - (ys[0] - ys[1])) < 1e-9, '步距應相等');
++        }
++        assert.isTrue(ys[0] <= 1 && ys[ys.length - 1] >= 0, '應落在紙面內');
++    });
++
++    suite.test('件數截斷到最多 6 件', () => {
++        const items = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
++        const out = clampIntelForecastItems(items);
++        assert.equals(6, out.length);
++        assert.equals('f', out[5]);
++        assert.equals(0, clampIntelForecastItems([]).length);
++    });
++
++    suite.test('返回／關閉鈕在右上角', () => {
++        assert.isTrue(INTEL_FORECAST_CLOSE_RECT.fx > 0.5, '應靠右');
++        assert.isTrue(INTEL_FORECAST_CLOSE_RECT.fy > 0.5, '應靠上');
++        assert.isTrue(INTEL_FORECAST_CLOSE_RECT.fx + INTEL_FORECAST_CLOSE_RECT.fw / 2 <= 1, '不超出紙面右緣');
++        assert.isTrue(INTEL_FORECAST_CLOSE_RECT.fy + INTEL_FORECAST_CLOSE_RECT.fh / 2 <= 1, '不超出紙面上緣');
++    });
++
++    suite.test('預設關：非預覽建置時旗標為 false', () => {
++        assert.isFalse(intelForecastFlagged(), 'PREVIEW 為 false 時必須關');
++    });
++
++    suite.test('橫向／直向紙面比例合理，直向較寬較矮', () => {
++        for (const r of [INTEL_FORECAST_PAPER_RATIO, INTEL_FORECAST_PAPER_RATIO_PORTRAIT]) {
++            assert.isTrue(r.width > 0 && r.width <= 1, '寬度比例');
++            assert.isTrue(r.height > 0 && r.height <= 1, '高度比例');
++        }
++        assert.isTrue(INTEL_FORECAST_PAPER_RATIO_PORTRAIT.width > INTEL_FORECAST_PAPER_RATIO.width, '直向較寬');
++        assert.isTrue(INTEL_FORECAST_PAPER_RATIO_PORTRAIT.height < INTEL_FORECAST_PAPER_RATIO.height, '直向較矮');
++    });
++
++    return suite;
++}
++
++if (require.main === module) {
++    createIntelForecastPopupSuite()
++        .run()
++        .then((results) => {
++            let failed = 0;
++            for (const r of results) {
++                const mark = r.passed ? 'PASS' : 'FAIL';
++                console.log(`[${mark}] ${r.caseName}${r.passed ? '' : ' -> ' + r.error}`);
++                if (!r.passed) failed++;
++            }
++            console.log(`\n${results.length - failed}/${results.length} passed`);
++            process.exit(failed === 0 ? 0 : 1);
++        });
++}
