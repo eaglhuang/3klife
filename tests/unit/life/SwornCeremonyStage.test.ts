@@ -1,7 +1,7 @@
 /** 結拜搞笑演出：花版／裙版判斷、武將表情表查詢、時間線步驟 */
 import { assert, TestSuite } from '../../TestRunner';
 import {
-    ceremonyVariantFor, getFaceEntry, SWORN_FACE_DEFAULT, SWORN_FLOWER_BLOW_IDS, SWORN_FUNNY_CEREMONY_ENABLED, timelineAt,
+    ceremonyVariantFor, childUnder18Flag, getFaceEntry, isUnder18, SWORN_FACE_DEFAULT, SWORN_FLOWER_BLOW_IDS, SWORN_FUNNY_CEREMONY_ENABLED, timelineAt,
 } from '../../../assets/scripts/ui/life/SwornCeremonyStage';
 
 export function createSwornCeremonyStageSuite(): TestSuite {
@@ -21,6 +21,26 @@ export function createSwornCeremonyStageSuite(): TestSuite {
 
     suite.test('花版：玩家子嗣未滿 18 歲即使兩人都不在名單也回 flower', () => {
         assert.equals('flower', ceremonyVariantFor(['liu_bei', 'guan_yu'], true));
+    });
+
+    suite.test('未滿 18 判定：undefined、null、NaN 視為未滿；17 未滿、18 與 30 已滿', () => {
+        assert.equals(true, isUnder18(undefined));
+        assert.equals(true, isUnder18(null));
+        assert.equals(true, isUnder18(NaN));
+        assert.equals(true, isUnder18(17));
+        assert.equals(false, isUnder18(18));
+        assert.equals(false, isUnder18(30));
+    });
+
+    suite.test('子女未滿判定：空陣列 → false；一位 17 歲 → true；全部 20 歲 → false；年齡查不到 → true', () => {
+        assert.equals(false, childUnder18Flag([], () => 20));
+        assert.equals(true, childUnder18Flag(['a'], () => 17));
+        assert.equals(false, childUnder18Flag(['a', 'b'], () => 20));
+        assert.equals(true, childUnder18Flag(['a'], () => undefined));
+    });
+
+    suite.test('花版：under18 為 true 時 ceremonyVariantFor 回傳 flower', () => {
+        assert.equals('flower', ceremonyVariantFor(['liu_bei', 'guan_yu'], childUnder18Flag(['kid'], () => 17)));
     });
 
     suite.test('裙版：兩人都不在名單且玩家子嗣已滿 18 歲', () => {

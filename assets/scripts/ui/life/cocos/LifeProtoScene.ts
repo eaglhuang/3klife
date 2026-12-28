@@ -3247,7 +3247,7 @@ export class LifeProtoScene extends Component {
             await new Promise<void>((done) => {
                 const node = newUiNode('SwornFunnyCeremony', this.node);
                 const view = node.addComponent(SwornFunnyCeremonyView);
-                // TODO: playerChildUnder18 尚無來源，暫給 false（花版／裙版判斷待確認）
+                // TODO: 結拜雙方為武將，無子女年齡；子女入場時改用 childUnder18Flag（SwornCeremonyStage）計算 under18。
                 view.play([lead, generalId], false, () => { if (node.isValid) node.destroy(); done(); });
             });
             if (!this.isValid) return;

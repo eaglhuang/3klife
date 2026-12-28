@@ -89,6 +89,17 @@ export function ceremonyVariantFor(pairIds: [string, string], playerChildUnder18
     return hasGirl || playerChildUnder18 ? 'flower' : 'skirt';
 }
 
+/** 未滿 18 歲判定：undefined、null、非有限數字一律視為未滿（查不到年齡當未滿）；< 18 為未滿。 */
+export function isUnder18(age: number | undefined | null): boolean {
+    if (typeof age !== 'number' || !Number.isFinite(age)) return true;
+    return age < 18;
+}
+
+/** 子女名單任一人未滿 18 歲 → true；名單為空 → false。年齡查不到者以未滿計。 */
+export function childUnder18Flag(childIds: string[], ageOf: (id: string) => number | undefined): boolean {
+    return childIds.some(id => isUnder18(ageOf(id)));
+}
+
 export interface SwornTimelineStep {
     readonly t: number;
     readonly id: string;
