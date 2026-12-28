@@ -258,6 +258,10 @@ import { LifePurse } from '../life/work/LifePurse';
 import { greetStoryFlagsOf } from '../life/LifeGreetLine';
 import { whereaboutsOf, NOT_AWAY, type Whereabouts } from '../life/LifeWhereabouts';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
+import { DEFAULT_FOOD_TO_GRAIN_CONFIG } from '../economy/LifeProductStock';
+
+/** 糧倉本季已換糧量在每季次數表裡的保留鍵（不是武將 id） */
+const GRANARY_QUOTA_KEY = 'granaryGrain';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
 import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
@@ -3041,6 +3045,37 @@ export class GameSession implements AcademyRecordPort {
     public commitLifeQuota(quota: PracticeQuotaState): void {
         this._workQuota = quota;
         if (this._autoSave && this._save) this._saveQuietly();
+    }
+
+    /** 糧倉本季還可換得的糧（上限見 food-to-grain.json） */
+    public granaryGrainLeft(): number {
+        return Math.max(0, DEFAULT_FOOD_TO_GRAIN_CONFIG.perSeasonCapGrain - this._granaryGrainUsed());
+    }
+
+    /** 記糧倉本季已換糧量（負數為退回）。不寫檔，由呼叫端存檔 */
+    public addGranaryGrain(delta: number): void {
+        const season = this._practiceSeasonKey();
+        const counts = this._practiceQuota.season === season ? this._practiceQuota.counts : {};
+        this._practiceQuota = { season, counts: { ...counts, [GRANARY_QUOTA_KEY]: Math.max(0, this._granaryGrainUsed() + delta) } };
+    }
+
+    /** 糧倉換糧留痕：本季第一次換糧寫一筆武將日誌（同季重複 id 自動略過）。不寫檔 */
+    public noteGranaryExchange(grain: number): void {
+        const lead = this.leadGeneralId ?? this._roster.getAll()[0]?.id;
+        this.recordJournal({
+            entryId: `GRANARY-${this._clock.state.totalSeasonsElapsed}`,
+            timestamp: seasonJournalTimestamp(this._clock.state),
+            category: 'SYSTEM',
+            relatedGeneralUids: lead ? [lead] : [],
+            priority: 40,
+            summary: `糧倉開張：庫房成品換成府庫糧草 ${grain}。`,
+            summaryKey: 'life.granary.journal',
+            summaryArgs: [String(grain)],
+        });
+    }
+
+    private _granaryGrainUsed(): number {
+        return this._practiceQuota.season === this._practiceSeasonKey() ? this._practiceQuota.counts[GRANARY_QUOTA_KEY] ?? 0 : 0;
     }
 
     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */

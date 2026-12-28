@@ -16,13 +16,6 @@
       "note": "彈窗標題"
     },
     {
-      "key": "life.granary.food",
-      "zhTW": "府庫糧草 {0}／{1}",
-      "screen": "life-granary",
-      "maxWidth": 32,
-      "note": "{0} 現有糧草，{1} 上限"
-    },
-    {
       "key": "life.granary.empty",
       "zhTW": "庫房沒有可換糧草的食物成品。",
       "screen": "life-granary",
@@ -65,11 +58,53 @@
       "note": "{0} 件數，{1} 糧數"
     },
     {
+      "key": "life.granary.foodleft",
+      "zhTW": "府庫糧草 {0}／{1}（空位 {2}），本季還可換 {3} 糧",
+      "screen": "life-granary",
+      "maxWidth": 56,
+      "note": "{0} 現有，{1} 上限，{2} 空位，{3} 本季剩餘額度"
+    },
+    {
+      "key": "life.granary.quota",
+      "zhTW": "本季換糧額度不夠了。",
+      "screen": "life-granary",
+      "maxWidth": 24,
+      "note": "超過每季換糧上限"
+    },
+    {
       "key": "life.granary.failed",
       "zhTW": "兌換沒成功。",
       "screen": "life-granary",
       "maxWidth": 24,
       "note": "失敗提示"
+    },
+    {
+      "key": "life.granary.keep",
+      "zhTW": "留著可上架（有人買才成交）或欠薪時安撫武將；季末仍在庫房的自動換糧。",
+      "screen": "life-granary",
+      "maxWidth": 60,
+      "note": "換或留提示"
+    },
+    {
+      "key": "life.granary.waste",
+      "zhTW": "庫存全換是 {0} 糧，空位只有 {1}；換季時仍放不下的糧會流失。",
+      "screen": "life-granary",
+      "maxWidth": 64,
+      "note": "{0} 庫存可換總糧，{1} 空位"
+    },
+    {
+      "key": "life.granary.listing",
+      "zhTW": "上架看市集：每件 {0} 銀兩",
+      "screen": "life-granary",
+      "maxWidth": 32,
+      "note": "{0} 上架單價"
+    },
+    {
+      "key": "life.granary.journal",
+      "zhTW": "糧倉開張：庫房成品換成府庫糧草 {0}。",
+      "screen": "life-granary",
+      "maxWidth": 48,
+      "note": "武將日誌；{0} 糧數（本季第一筆）"
     }
   ]
 }

@@ -29,6 +29,7 @@ export const SHOP_ROSTER_PAGE_SIZE = 4;
 /** 入口附圖（既有素材）；play 用店的玩法圖示、look 用店景，不在這張表裡 */
 export const SHOP_ENTRY_ICON: Readonly<Record<string, string>> = {
     market_sell: 'life/skill-art/street_stall',
+    granary: 'life/skill-art/farming',
     listing_board: 'life/skill-art/calligraphy',
     consume: 'life/skill-art/noodles',
     cooking: 'life/skill-art/cooking_brew',
