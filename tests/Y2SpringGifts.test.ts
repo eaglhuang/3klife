@@ -8,6 +8,8 @@ import {
     Y2_SPRING_GIFTS, capSpringGiftEffect, resolveSpringGift, springGiftEffectForSettle, type SpringGiftContext,
 } from '../assets/scripts/core/systems/Y2SpringGifts';
 import { applyStreetEventOutcome, type StreetEventApplyDeps } from '../assets/scripts/ui/life/LifeStreetEventApply';
+import { LifeStreetEventModel, normalizeStreetEventState, STREET_EVENT_SCHEMA } from '../assets/scripts/ui/life/LifeStreetEventModel';
+import { springStreetEventPack } from '../assets/scripts/ui/life/LifeSpringStreetEvent';
 
 function ctx(over: Partial<SpringGiftContext> = {}): SpringGiftContext {
     return {
@@ -63,12 +65,88 @@ export function createY2SpringGiftsSuite(): TestSuite {
         assert.equals(5, capped.silver ?? 0);
     });
 
-    suite.test('春季小事不需武將時 generalId 為 null；花燈件只有銀兩', () => {
+    suite.test('沒人在場：花燈件交情改銀兩 20（A 為 -40+20），B 照給 40', () => {
         const offer = resolveSpringGift('Y2-SP-02', ctx());
-        assert.isTrue(offer !== null && offer.generalId === null);
-        assert.equals(-40, offer!.options[0].effect.silver ?? 0);
+        assert.isTrue(offer !== null && offer.generalId === null && offer.targetId === null);
+        assert.equals(-20, offer!.options[0].effect.silver ?? 0);
+        assert.isTrue(offer!.options[0].effect.friendship === undefined);
         assert.equals(40, offer!.options[1].effect.silver ?? 0);
     });
+
+    suite.test('交情對象：在場好感最低者；有人在場時交情照給', () => {
+        const aff: Record<string, number> = { 'liu-bei': 30, 'guan-yu': 10, 'zhang-fei': 50 };
+        const offer = resolveSpringGift('Y2-SP-02', ctx({
+            presentGeneralIds: ['liu-bei', 'guan-yu', 'zhang-fei'],
+            affinityOf: (id) => aff[id] ?? 0,
+        }));
+        assert.equals('guan-yu', offer!.targetId ?? '');
+        assert.equals(5, offer!.options[0].effect.friendship ?? 0);
+        assert.equals(-40, offer!.options[0].effect.silver ?? 0);
+    });
+
+    suite.test('SP-03 無子版：交情給在場對象、體力照扣；沒人在場則體力不扣、交情改銀兩', () => {
+        const aff = () => 0;
+        const with_ = resolveSpringGift('Y2-SP-03', ctx({ presentGeneralIds: ['guan-yu'], affinityOf: aff }));
+        const a = with_!.options.find((o) => o.id === 'A')!.effect;
+        assert.equals(-10, a.stamina ?? 0);
+        assert.equals(4, a.friendship ?? 0);
+        const none = resolveSpringGift('Y2-SP-03', ctx());
+        const na = none!.options.find((o) => o.id === 'A')!.effect;
+        assert.isTrue(na.stamina === undefined);
+        assert.equals(20, na.silver ?? 0);
+    });
+
+    suite.test('每季最多一件：任一件已給過，其餘春季件都不出', () => {
+        const flags = (k: string) => k === 'flag_y2_sp_kite_branch';
+        assert.isTrue(resolveSpringGift('Y2-SP-02', ctx({ flagSet: flags })) === null);
+        assert.isTrue(resolveSpringGift('Y2-SP-01', ctx({ flagSet: flags })) === null);
+    });
+
+    suite.test('SP-01 替補：依傳入順序（武系優先）取第一位在城者', () => {
+        const pick = resolveSpringGift('Y2-SP-01', ctx({
+            generalInCity: (id) => id === 'ma-chao' || id === 'lu-bu',
+            fallbackGeneralIds: ['lu-bu', 'ma-chao'],
+        }));
+        assert.equals('lu-bu', pick!.generalId ?? '');
+        assert.equals('lu-bu', pick!.targetId ?? '');
+    });
+
+    suite.test('做完一件 → 存 → 讀 → 不再出現、數值沒掉、沒重複給', async () => {
+        const c0 = ctx({ presentGeneralIds: ['guan-yu'], affinityOf: () => 0 });
+        const offer = resolveSpringGift('Y2-SP-02', c0)!;
+        const pack = springStreetEventPack(offer, '2027-03-05');
+        const model = new LifeStreetEventModel(pack.data, pack.state);
+        const view = model.drawForDay('2027-03-05');
+        assert.equals('Y2-SP-02', view!.eventId);
+        assert.equals('guan-yu', view!.generalId);
+        const outcome = model.choose('a')!;
+        const flags: Record<string, boolean> = {};
+        const log: string[] = [];
+        const deps: StreetEventApplyDeps = {
+            hasGeneral: () => true,
+            settle: async (a) => { log.push(`settle:${a.silver}:${a.friendship}`); return { ok: true }; },
+            practice: () => undefined,
+            save: async () => { log.push('save'); },
+        };
+        flags[offer.flagKey] = true;
+        const r = await applyStreetEventOutcome(outcome, deps);
+        assert.isTrue(r.applied);
+        assert.equals('settle:-40:5', log[0]);
+        // 存 → 讀
+        const saved = JSON.parse(JSON.stringify(model.serialize()));
+        const loaded = normalizeStreetEventState(saved);
+        const again = new LifeStreetEventModel(pack.data, loaded);
+        assert.isTrue(again.drawForDay('2027-03-05') === null);
+        assert.isTrue(resolveSpringGift('Y2-SP-02', { ...c0, flagSet: (k) => flags[k] === true }) === null);
+        assert.equals(STREET_EVENT_SCHEMA, pack.data.schema);
+    });
+
+    suite.test('沒人在場的空對象狀態讀回不會被當成壞資料', () => {
+        const s = normalizeStreetEventState({ day: '2027-03-05', eventId: 'Y2-SP-03', generalId: '', resolved: false });
+        assert.equals('', s.generalId ?? 'x');
+        assert.isTrue(s.eventId === 'Y2-SP-03');
+    });
+
 
     suite.test('結算只帶有值的欄位', () => {
         const out = springGiftEffectForSettle({ silver: -50, childBond: 3 });

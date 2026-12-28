@@ -237,9 +237,10 @@ export function normalizeStreetEventState(raw: unknown): StreetEventState {
     const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
     const day = str(r.day);
     const eventId = str(r.eventId);
-    const rawGeneralId = str(r.generalId);
-    const generalId = rawGeneralId ? realGeneralKeyOf(rawGeneralId) : null;
-    if (!day || !eventId || !generalId) return emptyStreetEventState();
+    const rawGeneralId = typeof r.generalId === 'string' ? r.generalId : null;
+    // 空字串＝春季小事沒有出場武將（交情對象沒人在場），合法；null＝沒有武將
+    const generalId = rawGeneralId === null ? null : (rawGeneralId ? realGeneralKeyOf(rawGeneralId) : '');
+    if (!day || !eventId || generalId === null) return emptyStreetEventState();
     return { day, eventId, generalId, resolved: r.resolved === true };
 }
 
@@ -249,7 +250,7 @@ export class LifeStreetEventModel {
 
     public constructor(private readonly _data: StreetEventData, state?: StreetEventState) {
         for (const ev of _data.events) this._byId.set(ev.id, ev);
-        this._state = state ? { ...state, generalId: state.generalId ? realGeneralKeyOf(state.generalId) : null } : emptyStreetEventState();
+        this._state = state ? { ...state, generalId: state.generalId === null ? null : (state.generalId ? realGeneralKeyOf(state.generalId) : '') } : emptyStreetEventState();
     }
 
     public get state(): Readonly<StreetEventState> { return this._state; }
@@ -276,7 +277,7 @@ export class LifeStreetEventModel {
     /** 選一個選項：回傳結算用的結果並標記當天已處理；沒有待選事件或選項不存在回 null。 */
     public choose(choiceId: string): StreetEventOutcome | null {
         const { eventId, generalId } = this._state;
-        if (this._state.resolved || !eventId || !generalId) return null;
+        if (this._state.resolved || !eventId || generalId === null) return null;
         const ev = this._byId.get(eventId);
         const choice = ev?.choices.find((c) => c.id === choiceId);
         if (!ev || !choice) return null;
@@ -308,7 +309,7 @@ export class LifeStreetEventModel {
 
     private viewOf(): StreetEventView | null {
         const ev = this._state.eventId ? this._byId.get(this._state.eventId) : undefined;
-        if (!ev || !this._state.generalId) return null;
+        if (!ev || this._state.generalId === null) return null;
         return {
             eventId: ev.id,
             generalId: this._state.generalId,
