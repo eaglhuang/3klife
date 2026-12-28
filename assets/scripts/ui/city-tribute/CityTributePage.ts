@@ -10,8 +10,11 @@ import worldGeo from '../../../resources/data/world-geo.v1.json';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
 import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
 import { mountUiButton } from '../kit/UiButton';
+import type { UiButtonView } from '../kit/UiKitTypes';
 import type { UiBox } from '../kit/UiKitLogic';
-import { cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeHint, cityUpgradePickOf, cityUpgradePress, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
+import type { CityExpView, CityLargeType, CityUpgradeResult } from '../../core/systems/CityContract';
+import { scaleNameOf } from '../../core/systems/CityDevelopment';
 
 const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
 
@@ -39,6 +42,12 @@ export interface CityTributeTableActions {
     hold(): () => Promise<void>;
     autoAppoint(): number;
     toast(message: string): void;
+    /** 升級（?cityTribute=1 才給）：經驗頁只讀、升級走 applyCityUpgrade；save 在壓住期間呼叫，放行時寫一次 */
+    upgrade?: {
+        view(cityId: string): CityExpView | null;
+        apply(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+        save(): Promise<void>;
+    };
 }
 
 const AUTO_APPOINT_W = 132;
@@ -62,6 +71,29 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
     /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
     let expandedId: string | null = null;
     let open = true;
+    /** 大城步驟玩家點的類型（每城一個；沒點就用第一個可選的） */
+    const picks: Record<string, CityLargeType> = {};
+    const chosenOf = (cityId: string): CityLargeType | null => picks[cityId] ?? null;
+    const viewOf = (cityId: string): CityExpView | null => actions?.upgrade?.view(cityId) ?? null;
+    /** 升級提示區（只有自己的城有經驗頁；沒有就沒有提示） */
+    const hintOf = (cityId: string, L: CityTributeTableLayout) => {
+        const view = viewOf(cityId);
+        return view ? cityUpgradeHint(view, chosenOf(cityId), cityTributeBandWidth(L), L.font.sub, tr) : null;
+    };
+    /** 升級鈕：壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
+    const press = (cityId: string, largeType?: CityLargeType): void => {
+        const upgrade = actions?.upgrade;
+        if (!actions || !upgrade) return;
+        void cityUpgradePress({ hold: () => actions.hold(), apply: (id, t) => upgrade.apply(id, t), save: () => upgrade.save() }, cityId, largeType).then((r) => {
+            if (!open) return;
+            if (r.ok) {
+                draw();
+                actions.toast(tr('ui.city_upgrade.done', '{0}升為{1}', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale)));
+            } else if ('reason' in r) {
+                actions.toast(r.reason);
+            }
+        });
+    };
 
     const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
         const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
@@ -75,6 +107,41 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         // 展開：全文接在列的下半（整列寬，換行）；折疊：原因欄，截了就可點開
         if (slot.expanded && slot.band) label(host, 'ReasonFull', cityTributeReasonText(row), at(slot.band), L.font.sub, false, true);
         else if (slot.collapsedText) label(host, 'Reason', slot.collapsedText, at(C.reason), L.font.sub, false, !L.inline);
+    };
+
+    /** 展開列底下的升級區：差距行、類型按鈕（不可選的灰掉＋列條件差）、升級鈕；排版來自 cityUpgradeHint */
+    const drawHint = (host: Node, cityId: string, slot: CityTributeRowSlot, box: CityTributeBox, L: CityTributeTableLayout, rw: number): void => {
+        const view = viewOf(cityId);
+        if (!view) return;
+        const hint = cityUpgradeHint(view, chosenOf(cityId), box.w, L.font.sub, tr);
+        const pick = cityUpgradePickOf(view, chosenOf(cityId));
+        const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
+        hint.blocks.forEach((b: CityUpgradeBlock, i: number) => {
+            const bb: CityTributeBox = { left: box.left, top: box.top + b.y, w: box.w, h: b.h };
+            if (b.kind === 'text') {
+                label(host, `UpgradeText_${i}`, b.text, at(bb), L.font.sub, b.greyed, true);
+                return;
+            }
+            if (b.kind === 'type') {
+                const typeView: UiButtonView = b.selectable
+                    ? { id: 'city_tribute.upgrade_type', role: 'secondary', selected: b.selected, text: { literal: b.label } }
+                    : { id: 'city_tribute.upgrade_type', role: 'secondary', selected: false, state: { kind: 'disabled' }, text: { literal: b.label } };
+                const tap = mountUiButton(host, typeView, (event) => {
+                    if (event.type !== 'press' || !b.selectable) return;
+                    picks[cityId] = b.id;
+                    draw();
+                });
+                const c = at(bb);
+                tap.place(c.x, c.y, c.w, c.h);
+                return;
+            }
+            const btn = mountUiButton(host, { id: 'city_tribute.upgrade', role: 'primary', text: { key: 'ui.governor.ux.yes', zhTW: '升級' } }, (event) => {
+                if (event.type !== 'press') return;
+                press(cityId, pick ?? undefined);
+            });
+            const c = at(bb);
+            btn.place(c.x, c.y, c.w, c.h);
+        });
     };
 
     const draw = (): void => {
@@ -92,7 +159,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
 
         const list = uiScroll(body, 'Rows');
         // 列高可能不同（展開的那列變高）：內容高 = 各列加總，列從內容頂端往下排（內容中心在原點）
-        const { slots, contentH: rowsH } = cityTributeRowSlots(model.rows, L, expandedId);
+        const { slots, contentH: rowsH } = cityTributeRowSlots(model.rows, L, expandedId, (id) => hintOf(id, L)?.h ?? 0);
         const contentH = Math.max(L.list.h, rowsH);
         uiScrollSize(list, centered(w, h, L.list), rowsH);
         if (model.rows.length === 0) label(list.content, 'Empty', words.empty, centered(rw, L.list.h, { left: 0, top: 0, w: rw, h: 24 }), L.font.name, false);
@@ -104,13 +171,14 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
                 // 整列是一顆按鈕（先掛，文字疊在上面）；點一下展開，再點收回
                 const tap = mountUiButton(node, { id: 'city_tribute.row', role: 'tertiary', selected: slot.expanded, text: { literal: '' } }, (event) => {
                     if (event.type !== 'press') return;
-                    expandedId = cityTributeToggleRow(expandedId, row.cityId, model.rows, L);
+                    expandedId = cityTributeToggleRow(expandedId, row.cityId, model.rows, L, viewOf(row.cityId) !== null);
                     draw();
                 });
                 tap.node.name = 'RowTap';
                 tap.place(0, 0, rw, slot.h);
             }
             drawRow(node, row, slot, L, rw);
+            if (slot.hint) drawHint(node, row.cityId, slot, slot.hint, L, rw);
         });
 
         const total = uiNode(body, 'Total');

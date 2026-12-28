@@ -4,7 +4,7 @@
  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
  */
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
-import type { CityScoutResult, CityScreenApi } from '../../core/systems/CityContract';
+import type { CityExpView, CityLargeType, CityScoutResult, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
 import { listIntelTiers } from '../../core/systems/IntelService';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { UI_KIT } from '../kit/UiKitLogic';
@@ -233,17 +233,23 @@ export function cityTributeCollapsedLines(layout: CityTributeTableLayout): numbe
     return layout.inline ? 1 : 2;
 }
 
-/** 這一列的原因在折疊時是否被截掉（截掉才可以點開看全文） */
-export function cityTributeRowExpandable(row: CityTributeTableRow, layout: CityTributeTableLayout): boolean {
+/** 展開區的寬度（全文與升級提示共用）：列寬扣掉左右內縮 */
+export function cityTributeBandWidth(layout: CityTributeTableLayout): number {
+    return Math.max(0, layout.list.w - BAND_INSET * 2);
+}
+
+/** 這一列能不能展開：原因被截掉、或這列有升級提示（自己的城）才可以點開看全文／升級區 */
+export function cityTributeRowExpandable(row: CityTributeTableRow, layout: CityTributeTableLayout, hintable = false): boolean {
+    if (hintable) return true;
     const text = cityTributeReasonText(row);
     if (!text) return false;
     return cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) !== text;
 }
 
 /** 點一列：可展開的列切換展開；同一時間只展開一列（點別列就換成那列） */
-export function cityTributeToggleRow(expandedId: string | null, cityId: string, rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout): string | null {
+export function cityTributeToggleRow(expandedId: string | null, cityId: string, rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, hintable = false): string | null {
     const row = rows.find((r) => r.cityId === cityId);
-    if (!row || !cityTributeRowExpandable(row, layout)) return expandedId;
+    if (!row || !cityTributeRowExpandable(row, layout, hintable)) return expandedId;
     return expandedId === cityId ? null : cityId;
 }
 
@@ -256,8 +262,10 @@ export interface CityTributeRowSlot {
     readonly expandable: boolean;
     /** 折疊時在原因欄顯示的文字（可能已截 …） */
     readonly collapsedText: string;
-    /** 展開時全文的區塊（相對列頂端）；沒展開為 null */
+    /** 展開時全文的區塊（相對列頂端）；沒展開或沒有原因為 null */
     readonly band: CityTributeBox | null;
+    /** 展開時升級提示區（接在全文下面，相對列頂端）；沒有提示為 null */
+    readonly hint: CityTributeBox | null;
 }
 
 /** 點擊區在畫面上的位置（相對列表內容的頂端）：kit 按鈕高度不足 UI_KIT.touch 就撐到 touch，以列中心為準對稱撐開 */
@@ -266,26 +274,30 @@ export function cityTributeTapRect(slot: CityTributeRowSlot): { readonly top: nu
     return { top: slot.top + slot.h / 2 - h / 2, h };
 }
 
-/** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用） */
-export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null): { slots: CityTributeRowSlot[]; contentH: number } {
-    const bandW = Math.max(0, layout.list.w - BAND_INSET * 2);
-    // 展開時，上半（名字、數字、差額）保留原高；全文接在下面
+/** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用）。hintH 給升級提示區的高（0 ＝沒有） */
+export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null, hintH: (cityId: string) => number = () => 0): { slots: CityTributeRowSlot[]; contentH: number } {
+    const bandW = cityTributeBandWidth(layout);
+    // 展開時，上半（名字、數字、差額）保留原高；全文接在下面，升級提示接在全文下面
     const bandTop = layout.portrait ? layout.cells.reason.top : layout.rowHeight;
     let top = 0;
     const slots = rows.map((row): CityTributeRowSlot => {
         const text = cityTributeReasonText(row);
-        const expandable = cityTributeRowExpandable(row, layout);
+        const hint = hintH(row.cityId);
+        const expandable = cityTributeRowExpandable(row, layout, hint > 0);
         const expanded = expandable && expandedId === row.cityId;
         const collapsedText = text && expandable ? cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) : text;
         let h = layout.rowHeight;
         let band: CityTributeBox | null = null;
+        let hintBox: CityTributeBox | null = null;
         if (expanded) {
-            const lines = cityTributeWrapLines(text, bandW, layout.font.sub);
-            const bandH = lines * CITY_TRIBUTE_REASON_LINE;
-            band = { left: BAND_INSET, top: bandTop + EXPAND_PAD, w: bandW, h: bandH };
-            h = bandTop + EXPAND_PAD + bandH + EXPAND_PAD;
+            const bandH = text ? cityTributeWrapLines(text, bandW, layout.font.sub) * CITY_TRIBUTE_REASON_LINE : 0;
+            if (bandH > 0) band = { left: BAND_INSET, top: bandTop + EXPAND_PAD, w: bandW, h: bandH };
+            const hintTop = bandTop + EXPAND_PAD + bandH + EXPAND_PAD;
+            if (hint > 0) hintBox = { left: BAND_INSET, top: hintTop, w: bandW, h: hint };
+            // 沒有提示時高度與舊版相同（全文下留 EXPAND_PAD）
+            h = hint > 0 ? hintTop + hint + EXPAND_PAD : hintTop;
         }
-        const slot: CityTributeRowSlot = { cityId: row.cityId, top, h, expanded, expandable, collapsedText, band };
+        const slot: CityTributeRowSlot = { cityId: row.cityId, top, h, expanded, expandable, collapsedText, band, hint: hintBox };
         top += h;
         return slot;
     });
@@ -348,4 +360,129 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
         rowHeight: rowH,
         visibleRows: Math.floor(listH / rowH),
     };
+}
+
+/* ───────── 升級提示（?cityTribute=1）─────────
+ * 規則全在 CityDevelopment（checkCityUpgrade）；這裡只讀 CityExpView 算差距、排版、組按下的流程。
+ * 展開的列底下：一行「離下一級：經驗差 X、產業差 Y」；中城升大城時列六類型（可選的是按鈕，不可選的灰掉並列各條件的差）；能升才有升級鈕。 */
+
+type LargeTypeOption = CityExpView['largeTypeOptions'][number];
+
+/** 升級鈕與類型鈕的高（kit 最小點擊高）；區塊之間的空隙 */
+export const CITY_UPGRADE_BUTTON_H = UI_KIT.touch;
+const BLOCK_GAP = 4;
+
+/** 產業差沒有時的字 */
+export const CITY_UPGRADE_GAP_NONE = '—';
+
+/** 這一步要選大城類型（中城升大城）；都城或其餘步驟為 false */
+export function cityUpgradeNeedsType(view: CityExpView): boolean {
+    return view.nextTier !== null && view.largeTypeOptions.length > 0;
+}
+
+/** 目前要按的類型：玩家選的若可選就用它，否則第一個可選的；沒有可選的或不是選類型的步驟為 null */
+export function cityUpgradePickOf(view: CityExpView, chosen: CityLargeType | null): CityLargeType | null {
+    if (!cityUpgradeNeedsType(view)) return null;
+    if (chosen !== null && view.largeTypeOptions.some((o) => o.id === chosen && o.selectable)) return chosen;
+    const first = view.largeTypeOptions.find((o) => o.selectable);
+    return first ? first.id : null;
+}
+
+/** 升級鈕能不能按：選類型的步驟要有選定的可選類型；其餘照 view.canUpgrade（與 applyCityUpgrade 同一套判斷） */
+export function cityUpgradeReady(view: CityExpView, pick: CityLargeType | null): boolean {
+    if (view.nextTier === null) return false;
+    return cityUpgradeNeedsType(view) ? pick !== null : view.canUpgrade;
+}
+
+/** 大城類型的主產業差（conditions 裡非經驗的那一項） */
+function primaryGapOf(option: LargeTypeOption): number {
+    const c = option.conditions.find((x) => x.item !== 'exp');
+    return c ? Math.max(0, c.need - c.have) : 0;
+}
+
+export interface CityUpgradeGap {
+    /** 還缺多少城市經驗 */
+    readonly exp: number;
+    /** 大城步驟的主產業差：有選類型用那一類，沒選取最接近達標的那一類；其餘步驟 null（顯示「—」） */
+    readonly item: number | null;
+}
+
+export function cityUpgradeGapOf(view: CityExpView, pick: CityLargeType | null): CityUpgradeGap {
+    const exp = Math.max(0, view.exp.need - view.exp.have);
+    if (!cityUpgradeNeedsType(view)) return { exp, item: null };
+    const chosen = pick === null ? undefined : view.largeTypeOptions.find((o) => o.id === pick);
+    if (chosen) return { exp, item: primaryGapOf(chosen) };
+    const gaps = view.largeTypeOptions.map(primaryGapOf);
+    return { exp, item: gaps.reduce((m, g) => (g < m ? g : m), gaps[0]) };
+}
+
+/** 差距那一行：「離下一級：經驗差 X、產業差 Y」；都城沒有下一級 */
+export function cityUpgradeGapLine(view: CityExpView, pick: CityLargeType | null, tr: CityTributeTr): string {
+    if (view.nextTier === null) return tr('ui.city_upgrade.gap_max', '已是都城，沒有下一級');
+    const g = cityUpgradeGapOf(view, pick);
+    return tr('ui.city_upgrade.gap', '離下一級：經驗差 {0}、產業差 {1}', String(g.exp), g.item === null ? CITY_UPGRADE_GAP_NONE : String(g.item));
+}
+
+/** 一個大城類型的各條件：達標寫達標，沒達標寫差多少 */
+export function cityUpgradeConditionLines(option: LargeTypeOption, tr: CityTributeTr): string[] {
+    return option.conditions.map((c) => (c.met
+        ? tr('ui.city_upgrade.cond_met', '{0}：現有 {1}／需 {2}（達標）', c.label, String(c.have), String(c.need))
+        : tr('ui.city_upgrade.cond_gap', '{0}：現有 {1}／需 {2}（差 {3}）', c.label, String(c.have), String(c.need), String(Math.max(0, c.need - c.have)))));
+}
+
+export type CityUpgradeBlock =
+    | { readonly kind: 'text'; readonly text: string; readonly greyed: boolean; readonly y: number; readonly h: number }
+    | { readonly kind: 'type'; readonly id: CityLargeType; readonly label: string; readonly selectable: boolean; readonly selected: boolean; readonly y: number; readonly h: number }
+    | { readonly kind: 'upgrade'; readonly y: number; readonly h: number };
+
+export interface CityUpgradeHint {
+    /** 相對提示區頂端的各區塊 */
+    readonly blocks: readonly CityUpgradeBlock[];
+    /** 提示區總高（css px）；沒有區塊為 0 */
+    readonly h: number;
+}
+
+/** 升級提示的排版：差距行、（選類型的步驟）類型按鈕與不可選的條件行、升級鈕。文字高度依寬度估行數 */
+export function cityUpgradeHint(view: CityExpView, chosen: CityLargeType | null, width: number, fontCss: number, tr: CityTributeTr): CityUpgradeHint {
+    const pick = cityUpgradePickOf(view, chosen);
+    const blocks: CityUpgradeBlock[] = [];
+    let y = 0;
+    const text = (t: string, greyed: boolean): void => {
+        const h = cityTributeWrapLines(t, width, fontCss) * CITY_TRIBUTE_REASON_LINE;
+        blocks.push({ kind: 'text', text: t, greyed, y, h });
+        y += h + BLOCK_GAP;
+    };
+    text(cityUpgradeGapLine(view, pick, tr), false);
+    if (cityUpgradeNeedsType(view)) {
+        text(tr('ui.city_upgrade.pick_type', '選擇大城類型'), false);
+        for (const o of view.largeTypeOptions) {
+            blocks.push({ kind: 'type', id: o.id, label: o.label, selectable: o.selectable, selected: pick === o.id, y, h: CITY_UPGRADE_BUTTON_H });
+            y += CITY_UPGRADE_BUTTON_H + BLOCK_GAP;
+            if (!o.selectable) for (const line of cityUpgradeConditionLines(o, tr)) text(line, true);
+        }
+    }
+    if (cityUpgradeReady(view, pick)) {
+        blocks.push({ kind: 'upgrade', y, h: CITY_UPGRADE_BUTTON_H });
+        y += CITY_UPGRADE_BUTTON_H + BLOCK_GAP;
+    }
+    return { blocks, h: blocks.length > 0 ? y - BLOCK_GAP : 0 };
+}
+
+/** 升級鈕按下的流程（純函式，只靠注入的 deps）：壓住存檔 → 升級 → 成功才存一次 → 放行存檔（放行時寫一次）。失敗不存。 */
+export interface CityUpgradeDeps {
+    hold(): () => Promise<void>;
+    apply(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+    /** 壓住期間呼叫只會標記要寫，放行時才真的寫一次 */
+    save(): Promise<void>;
+}
+
+export async function cityUpgradePress(deps: CityUpgradeDeps, cityId: string, largeType?: CityLargeType): Promise<CityUpgradeResult> {
+    const release = deps.hold();
+    try {
+        const result = deps.apply(cityId, largeType);
+        if (result.ok) await deps.save();
+        return result;
+    } finally {
+        await release();
+    }
 }

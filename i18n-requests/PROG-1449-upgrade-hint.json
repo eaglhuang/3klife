@@ -1,0 +1,47 @@
+{
+  "task": "PROG-1449-upgrade-hint",
+  "requests": [
+    {
+      "key": "ui.city_upgrade.gap",
+      "zhTW": "離下一級：經驗差 {0}、產業差 {1}",
+      "screen": "city-tribute-table",
+      "maxWidth": 24,
+      "note": "各城收益總表展開列（?cityTribute=1）：差距一行；{0} 還缺的城市經驗；{1} 大城步驟的主產業差，不是大城步驟為「—」。"
+    },
+    {
+      "key": "ui.city_upgrade.gap_max",
+      "zhTW": "已是都城，沒有下一級",
+      "screen": "city-tribute-table",
+      "maxWidth": 12,
+      "note": "展開列：都城沒有下一級時代替差距行。"
+    },
+    {
+      "key": "ui.city_upgrade.pick_type",
+      "zhTW": "選擇大城類型",
+      "screen": "city-tribute-table",
+      "maxWidth": 8,
+      "note": "展開列：中城升大城時類型按鈕上方的標題。"
+    },
+    {
+      "key": "ui.city_upgrade.cond_met",
+      "zhTW": "{0}：現有 {1}／需 {2}（達標）",
+      "screen": "city-tribute-table",
+      "maxWidth": 24,
+      "note": "大城類型的條件列（已達標）。{0} 條件名；{1} 現有；{2} 需要。"
+    },
+    {
+      "key": "ui.city_upgrade.cond_gap",
+      "zhTW": "{0}：現有 {1}／需 {2}（差 {3}）",
+      "screen": "city-tribute-table",
+      "maxWidth": 24,
+      "note": "大城類型的條件列（未達標，灰掉）。{0} 條件名；{1} 現有；{2} 需要；{3} 差額。"
+    },
+    {
+      "key": "ui.city_upgrade.done",
+      "zhTW": "{0}升為{1}",
+      "screen": "city-tribute-table",
+      "maxWidth": 16,
+      "note": "升級成功吐司；{0} 城名；{1} 升後規模名。"
+    }
+  ]
+}

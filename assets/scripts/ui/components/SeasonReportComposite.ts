@@ -11,6 +11,7 @@ import { bindPopupEscape } from '../core/PopupEscape';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { services } from '../../core/managers/ServiceLoader';
 import { cityTributeFlagged } from '../../core/systems/CityTribute';
+import type { CityLargeType } from '../../core/systems/CityContract';
 import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
 import { CITY_TRIBUTE_ACTION, seasonReportReading } from '../reading/SeasonReportReading';
 import { openCityTributeTable } from '../city-tribute/CityTributePage';
@@ -102,6 +103,12 @@ export class SeasonReportComposite extends Component {
             hold: () => session.holdActionSaves(),
             autoAppoint: () => session.autoAppointOfficersRealm(),
             toast: (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 3 }),
+            // 升級：經驗頁只讀、升級走 cityScreen.applyCityUpgrade；存檔同大廳升級的寫法（沒有存檔服務就不存）
+            upgrade: {
+                view: (cityId: string) => session.cityScreen.cityExpView(cityId),
+                apply: (cityId: string, largeType?: CityLargeType) => session.cityScreen.applyCityUpgrade(cityId, largeType),
+                save: async () => { if (session.hasSaveService) await session.save(); },
+            },
         } : undefined;
         openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args), actions);
     }
