@@ -1,40 +1,69 @@
-// 城市成長模擬（純函式，只跑經驗與升級；不含銀兩、糧花費，不含產業成長）。
-// 活動定義（id／actor／exp／cap／repeatMul）直接讀 CITY_ROOT 內的 city-exp.provisional.json（r32 正式表，32 項）。
-// 玩法清單與每季次數仍在 city-growth.activities.json（ACTIVITIES 可覆寫）；其 id 必須存在於 r32 表，否則啟動即報錯。
-// 城碼目錄預設為本檔上層的兄弟 worktree（../../../city），可用 CITY_ROOT 覆寫。
+// 城市成長模擬（r34 版；純函式，不含銀兩與糧花費）。
+// 經驗與升級：走 r34 的 CityDevelopment（recordActivity／applyCityUpgrade／enemyAutoUpgrade）。
+// 產業成長：走 r34 的 CityExtraSave.settleCityGrowth（內部呼叫 CityItemGrowth.cityItemGrowthSeason），
+//           每季結算一次，升級判定讀的就是當季算出的十項產業（不再用佔位值）。
+// 派官：走 r34 的 OfficerPostSuggest.autoAppointOfficers（派官組＝任命 4 名武將；不派官組＝空任命表）。
+// NPC 城：r34 只對玩家城跑 settleCityGrowthSeason，NPC 產業不成長，故 NPC 用玩家城的起始產業值（固定）。
+// npcLocalsScale：r34 無此接線，本腳本未量。
+// 活動定義取自 r34 的 city-exp.provisional.json；玩法清單與每季次數仍在 city-growth.activities.json（暫定）。
 //
-// 執行（r32 已含全部城市功能，不需套補丁；3klife 的 node_modules 內有 ts-node）：
-//   CITY_ROOT=../city32 TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
-//     node -r ts-node/register tools_node/cloud-sim/city-growth.ts
-// 環境變數：SEED（預設 1）、RUNS（每種玩法局數，預設 20）、SEASONS（預設 40）、STRATEGY（strong|mid|weak|all，預設 all）、
-//           ITEMS_LEVEL（若設，十項產業全部設為此值；用於大城→都城閘門的敏感度測試，預設用活動檔 items）
+// 執行：
+//   CITY_ROOT=../city34 TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
+//     node -r ts-node/register tools_node/cloud-sim/city-growth.ts > OUT.txt
+// 環境變數：SEED（1）、RUNS（20）、SEASONS（40）、STRATEGY（strong|mid|weak|all，預設 all）、
+//           PLAYER_CITY（玩家城 id，預設 catalog 第一座小城）、
+//           ML_EXP（中→大 exp 門檻覆寫）、CAP_EXP（大→都 exp 門檻覆寫）；未設＝ r34 現值。
 
 import * as fs from 'fs';
 import * as path from 'path';
 
 const HERE = __dirname;
-const CITY_ROOT = process.env.CITY_ROOT ? path.resolve(process.env.CITY_ROOT) : path.resolve(HERE, '../../../city');
+const CITY_ROOT = process.env.CITY_ROOT ? path.resolve(process.env.CITY_ROOT) : path.resolve(HERE, '../../../city34');
 const ACT_FILE = process.env.ACTIVITIES ? path.resolve(process.env.ACTIVITIES) : path.join(HERE, 'city-growth.activities.json');
 const SEED = Number(process.env.SEED ?? 1);
 const RUNS = Number(process.env.RUNS ?? 20);
 const SEASONS = Number(process.env.SEASONS ?? 40);
 const STRATEGY_SEL = process.env.STRATEGY ?? 'all';
 
-const dev = require(path.join(CITY_ROOT, 'assets/scripts/core/systems/CityDevelopment.ts'));
-const expTable = JSON.parse(fs.readFileSync(path.join(CITY_ROOT, 'assets/resources/data/city-exp.provisional.json'), 'utf8'));
+const SYS = path.join(CITY_ROOT, 'assets/scripts/core/systems');
+const DATA = path.join(CITY_ROOT, 'assets/resources/data');
+const dev = require(path.join(SYS, 'CityDevelopment.ts'));
+const cx = require(path.join(SYS, 'CityExtraSave.ts'));
+const trib = require(path.join(SYS, 'CityTribute.ts'));
+const post = require(path.join(SYS, 'OfficerPostSuggest.ts'));
+const expObj = require(path.join(DATA, 'city-exp.provisional.json'));
+const expTable = JSON.parse(fs.readFileSync(path.join(DATA, 'city-exp.provisional.json'), 'utf8'));
 const plan = JSON.parse(fs.readFileSync(ACT_FILE, 'utf8'));
+
+// 門檻覆寫（改的是 CityDevelopment 實際讀的同一份 JSON 物件）
+const STEP = (from: string, to: string): any => expObj.steps.find((s: any) => s.from === from && s.to === to);
+const OVERRIDES: string[] = [];
+if (process.env.ML_EXP) { STEP('middle', 'large').exp = Number(process.env.ML_EXP); OVERRIDES.push(`middle→large exp=${process.env.ML_EXP}`); }
+if (process.env.CAP_EXP) { STEP('large', 'capital').exp = Number(process.env.CAP_EXP); OVERRIDES.push(`large→capital exp=${process.env.CAP_EXP}`); }
 
 const ACTOR_OF: Record<string, string> = {};
 for (const a of expTable.activities) ACTOR_OF[a.id] = a.actor;
 const SCALES: string[] = ['ruined', 'small', 'middle', 'large', 'capital'];
 const PLAYER = 'P';
 const NPCS = ['N1', 'N2', 'N3'];
-const ITEMS: Record<string, number> = process.env.ITEMS_LEVEL
-    ? Object.fromEntries(Object.keys(plan.items).map((k) => [k, Number(process.env.ITEMS_LEVEL)]))
-    : plan.items;
 const SPY: number = plan.seasonsPerYear;
 const OFFICERS: number = plan.officerCount;
 const UPG: number = plan.upgradesPerSeason;
+const PPP: number = trib.CITY_TRIBUTE_TUNING.peoplePerPoint;
+
+// 玩家城（真實城資料）
+const catalog: Map<string, any> = trib.cityTributeCatalog();
+const PLAYER_CITY_ID: string = process.env.PLAYER_CITY ?? ((Array.from(catalog.values()).find((c: any) => c.tier === 'small' && !c.capital) ?? Array.from(catalog.values()).find((c: any) => !c.capital)) as any).cityId;
+const BASE_CITY = catalog.get(PLAYER_CITY_ID);
+if (!BASE_CITY) throw new Error(`找不到玩家城 ${PLAYER_CITY_ID}`);
+const NPC_ITEMS = dev.cityItemsOf(BASE_CITY, PPP);
+
+// 武將池：generals.json 的 Active 武將（五項能力與 r34 OfficialStat 同名）
+const gensRaw: any[] = JSON.parse(fs.readFileSync(path.join(DATA, 'generals.json'), 'utf8'));
+const POOL: any[] = gensRaw.filter((g) => g.status === 'Active').map((g) => ({
+    id: g.id, name: g.name, status: g.status, unavailable: null,
+    stats: { str: g.str, int: g.int, lea: g.lea, pol: g.pol, cha: g.cha },
+}));
 
 // 檢查清單：每個活動 id 必須存在且 actor 一致（與遊戲表對齊）
 for (const [name, list] of Object.entries<any>(plan.strategies)) {
@@ -54,6 +83,15 @@ function mulberry32(seed: number): () => number {
     };
 }
 
+function shuffled<T>(xs: T[], rng: () => number): T[] {
+    const out = xs.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+}
+
 function expandSeason(strategy: string, rng: () => number): Array<{ activityId: string; actor: string; personId: string }> {
     const out: Array<{ activityId: string; actor: string; personId: string }> = [];
     for (const e of plan.strategies[strategy]) {
@@ -63,25 +101,30 @@ function expandSeason(strategy: string, rng: () => number): Array<{ activityId: 
             out.push({ activityId: e.activityId, actor, personId });
         }
     }
-    // 同季內活動順序打亂（每局種子不同 → 順序不同）
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
+    return shuffled(out, rng);
 }
 
 interface RunResult {
-    playerFirst: Record<string, number | null>;   // 玩家城：各階首次達成季（null=未達）
-    npcFirst: Record<string, number | null>[];    // 其他城：各城各階首次達成季
-    actionsAtFirstStep: number | null;            // 殘破→小城前已做的玩家活動數
-    gainByActor: Record<string, number>;          // 玩家城累計經驗依 actor 分（含 locals／citizen）
+    playerFirst: Record<string, number | null>;
+    npcFirst: Record<string, number | null>[];
+    actionsAtFirstStep: number | null;
+    gainByActor: Record<string, number>;
     gainTotal: number;
+    itemSumStart: number;
+    itemSumEnd: number;
+    appointedCount: number;
 }
 
-function runOne(strategy: string, seed: number): RunResult {
-    const rng = mulberry32(seed);
-    const dominant = dev.dominantLargeType(ITEMS);
+function runOne(strategy: string, seed: number, appoint: boolean): RunResult {
+    const rng = mulberry32(seed);                    // 活動順序：兩組相同種子，配對比較
+    const offRng = mulberry32(seed + 7919);          // 武將抽取：與活動 rng 分開
+    const picked = shuffled(POOL, offRng).slice(0, OFFICERS);
+    const genMap = new Map<string, any>(picked.map((g) => [g.id, g]));
+    const appointed: Record<string, string> = appoint
+        ? ((post.autoAppointOfficers([BASE_CITY], picked).appointments as any)[PLAYER_CITY_ID] ?? {})
+        : {};
+
+    const dominantOf = (items: any) => dev.dominantLargeType(items);
     const fbFirst = { scale: 'ruined', exp: 0, largeType: null };
     let state: any = {};
     let counters: any = dev.emptyCityDevCounters(-1);
@@ -89,12 +132,15 @@ function runOne(strategy: string, seed: number): RunResult {
     const npcFirst: Record<string, number | null>[] = NPCS.map(() => ({ ruined: 0, small: null, middle: null, large: null, capital: null }));
     let actions = 0;
     let actionsAtFirstStep: number | null = null;
-    const npcIdx = NPCS.map((id) => id);
     const gainByActor: Record<string, number> = {};
     let gainTotal = 0;
+    let growth: number[] | undefined = undefined;    // 玩家城產業成長存值（十分之一點）
+    const itemSumStart = Object.values(cx.cityItemTableOf(BASE_CITY, PPP) as Record<string, number>).reduce((s, v) => s + v, 0);
 
     for (let season = 1; season <= SEASONS; season++) {
-        // 玩家活動（byPlayer，全部計入；換季由 recordActivity 自動清計數）
+        const items = dev.cityItemsOf(cx.grownCity(BASE_CITY, growth, PPP), PPP);
+        const dominant = dominantOf(items);
+
         for (const a of expandSeason(strategy, rng)) {
             const r = dev.recordActivity(state, counters, { cityId: PLAYER, actor: a.actor, activityId: a.activityId, personId: a.personId, byPlayer: true, season }, fbFirst);
             state = r.state;
@@ -103,8 +149,7 @@ function runOne(strategy: string, seed: number): RunResult {
             gainByActor[a.actor] = (gainByActor[a.actor] ?? 0) + r.gained;
             gainTotal += r.gained;
         }
-        // 當地累積（玩家城與其他城都跑一次 localsSeasonGrowth）
-        for (const id of [PLAYER, ...npcIdx]) {
+        for (const id of [PLAYER, ...NPCS]) {
             const r = dev.localsSeasonGrowth(state, counters, id, season, fbFirst);
             state = r.state;
             counters = r.counters;
@@ -113,26 +158,27 @@ function runOne(strategy: string, seed: number): RunResult {
                 gainTotal += r.gained;
             }
         }
-        // 玩家城：每季最多 UPG 次，符合條件才升
         for (let u = 0; u < UPG; u++) {
-            const o = dev.applyCityUpgrade(state, PLAYER, fbFirst, ITEMS, dominant);
+            const o = dev.applyCityUpgrade(state, PLAYER, fbFirst, items, dominant);
             if (!o.result.ok) break;
             state = o.state;
             const sc = o.result.scale as string;
             if (playerFirst[sc] == null) playerFirst[sc] = season;
             if (sc === 'small' && actionsAtFirstStep == null) actionsAtFirstStep = actions;
         }
-        // 其他城：敵方自動升（不含玩家活動，只有當地累積）
-        npcIdx.forEach((id, i) => {
-            const o = dev.enemyAutoUpgrade(state, id, fbFirst, ITEMS);
+        NPCS.forEach((id, i) => {
+            const o = dev.enemyAutoUpgrade(state, id, fbFirst, NPC_ITEMS);
             if (o.result.ok) {
                 state = o.state;
                 const sc = o.result.scale as string;
                 if (npcFirst[i][sc] == null) npcFirst[i][sc] = season;
             }
         });
+        // 季結算：玩家城產業成長（r34 settleCityGrowth → cityItemGrowthSeason）
+        growth = cx.settleCityGrowth(BASE_CITY, growth, appointed, genMap, PPP);
     }
-    return { playerFirst, npcFirst, actionsAtFirstStep, gainByActor, gainTotal };
+    const itemSumEnd = Object.values(cx.cityItemTableOf(cx.grownCity(BASE_CITY, growth, PPP), PPP) as Record<string, number>).reduce((s, v) => s + v, 0);
+    return { playerFirst, npcFirst, actionsAtFirstStep, gainByActor, gainTotal, itemSumStart, itemSumEnd, appointedCount: Object.keys(appointed).length };
 }
 
 function quantile(xs: number[], q: number): number | null {
@@ -145,39 +191,57 @@ function yearOf(season: number): number {
     return Math.ceil(season / SPY);
 }
 
+function median(xs: number[]): number | null {
+    return quantile(xs, 0.5);
+}
+
 function summarize(label: string, seasonsList: Array<number | null>): string {
     const got = seasonsList.filter((x): x is number => x != null);
     if (got.length === 0) return `  ${label}: 0/${seasonsList.length} 未達`;
     const yrs = got.map(yearOf);
-    const med = quantile(yrs, 0.5);
-    const p10 = quantile(yrs, 0.1);
-    const p90 = quantile(yrs, 0.9);
-    return `  ${label}: 達成 ${got.length}/${seasonsList.length}  年(p10/中位/p90)=${p10}/${med}/${p90}  季中位=${quantile(got, 0.5)}`;
+    return `  ${label}: 達成 ${got.length}/${seasonsList.length}  年 min/p10/中位/p90/max=${Math.min(...yrs)}/${quantile(yrs, 0.1)}/${median(yrs)}/${quantile(yrs, 0.9)}/${Math.max(...yrs)}`;
 }
 
 function main(): void {
     const strategies = STRATEGY_SEL === 'all' ? Object.keys(plan.strategies) : [STRATEGY_SEL];
-    console.log(`# city-growth  seed=${SEED} runs=${RUNS} seasons=${SEASONS} seasonsPerYear=${SPY} placeholder=${!!plan.placeholder}`);
-    console.log(`# 注意：純函式模型，不含銀兩與糧花費，不含產業成長（items 為佔位）`);
+    console.log(`# city-growth r34  city=${PLAYER_CITY_ID} tier=${BASE_CITY.tier} seed=${SEED} runs=${RUNS} seasons=${SEASONS} seasonsPerYear=${SPY} officers=${OFFICERS} poolSize=${POOL.length}`);
+    console.log(`# 門檻覆寫: ${OVERRIDES.length ? OVERRIDES.join(', ') : '無（r34 現值）'}`);
+    console.log(`# 注意：純函式模型，不含銀兩與糧花費；產業成長走 r34 settleCityGrowth（玩家城），NPC 產業固定；npcLocalsScale 未量`);
     for (const st of strategies) {
-        const results: RunResult[] = [];
-        for (let r = 0; r < RUNS; r++) results.push(runOne(st, SEED * 1000 + r));
+        const byMode: Record<string, RunResult[]> = {};
+        for (const mode of ['appoint', 'none']) {
+            byMode[mode] = [];
+            for (let r = 0; r < RUNS; r++) byMode[mode].push(runOne(st, SEED * 1000 + r, mode === 'appoint'));
+        }
         console.log(`\n## strategy=${st}`);
-        for (const sc of SCALES.slice(1)) {
-            console.log(summarize(`玩家城→${sc}`, results.map((x) => x.playerFirst[sc])));
+        for (const mode of ['appoint', 'none']) {
+            const R = byMode[mode];
+            const label = mode === 'appoint' ? '派官' : '不派官';
+            console.log(`### ${label}`);
+            for (const sc of SCALES.slice(1)) console.log(summarize(`玩家城→${sc}`, R.map((x) => x.playerFirst[sc])));
+            const capN = R.filter((x) => x.playerFirst.capital != null).length;
+            console.log(`  都城達成局數: ${capN}/${RUNS}`);
+            const dl = R.map((x) => x.itemSumEnd - x.itemSumStart); console.log(`  產業加總增量（末−起，以 10 項加總）: 中位=${median(dl)} 平均=${(dl.reduce((s, v) => s + v, 0) / dl.length).toFixed(1)} 有成長局數=${dl.filter((v) => v > 0).length}/${R.length}  平均任命數=${(R.reduce((s, x) => s + x.appointedCount, 0) / R.length).toFixed(1)}`);
+            const firstActs = R.map((x) => x.actionsAtFirstStep).filter((x): x is number => x != null);
+            console.log(`  殘破→小城前玩家活動數 中位=${median(firstActs) ?? 'n/a'}`);
+            for (const sc of SCALES.slice(1)) {
+                const all: Array<number | null> = [];
+                for (const x of R) for (const n of x.npcFirst) all.push(n[sc]);
+                console.log(summarize(`NPC 城（3×${RUNS}局）→${sc}`, all));
+            }
         }
-        const firstActs = results.map((x) => x.actionsAtFirstStep).filter((x): x is number => x != null);
-        console.log(`  殘破→小城前玩家活動數 中位=${quantile(firstActs, 0.5) ?? 'n/a'}  (p10/p90)=${quantile(firstActs, 0.1) ?? 'n/a'}/${quantile(firstActs, 0.9) ?? 'n/a'}`);
-        const shares = results.map((x) => ((x.gainByActor.merchant ?? 0) / Math.max(1, x.gainTotal)) * 100);
-        const merchantTotalShare = results.reduce((s, x) => s + (x.gainByActor.merchant ?? 0), 0) / Math.max(1, results.reduce((s, x) => s + x.gainTotal, 0)) * 100;
-        console.log(`  買賣(merchant: trading+shop_open)占總經驗 中位=${(quantile(shares, 0.5) ?? 0).toFixed(1)}%  合計占比=${merchantTotalShare.toFixed(1)}%  平均總經驗=${(results.reduce((s, x) => s + x.gainTotal, 0) / results.length).toFixed(0)}`);
-        const byActorKeys = [...new Set(results.flatMap((x) => Object.keys(x.gainByActor)))];
-        console.log(`  各 actor 占總經驗(合計): ${byActorKeys.map((k) => `${k}=${((results.reduce((s, x) => s + (x.gainByActor[k] ?? 0), 0) / Math.max(1, results.reduce((s, x) => s + x.gainTotal, 0))) * 100).toFixed(1)}%`).join(' ')}`);
+        // 派官 − 不派官 差（配對：同種子）
+        const A = byMode.appoint, N = byMode.none;
+        console.log(`### 差（派官 − 不派官）`);
         for (const sc of SCALES.slice(1)) {
-            const all: Array<number | null> = [];
-            for (const x of results) for (const n of x.npcFirst) all.push(n[sc]);
-            console.log(summarize(`其他城（3城×${RUNS}局）→${sc}`, all));
+            const a = median(A.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
+            const n = median(N.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
+            const d = a != null && n != null ? a - n : 'n/a';
+            const dc = A.filter((x) => x.playerFirst[sc] != null).length - N.filter((x) => x.playerFirst[sc] != null).length;
+            console.log(`  →${sc}: 中位年差=${d}  達成局數差=${dc >= 0 ? '+' : ''}${dc}`);
         }
+        const dSum = median(A.map((x, i) => x.itemSumEnd - N[i].itemSumEnd));
+        console.log(`  產業加總末值 配對差中位=${dSum}`);
     }
 }
 
