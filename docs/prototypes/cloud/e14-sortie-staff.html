@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>出征編制：點名直選（原型）</title>
+<style>
+:root{--bg:#171310;--card:#2a231c;--line:#7a6440;--gold:#e8c678;--ink:#f3ead8;--sub:#c4b494;--bad:#e59a86;--on:#4a3a22}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;height:60px;flex:none;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+h1,h2{font-size:20px;color:var(--gold);flex:1;min-width:0}
+.back{flex:none;min-width:76px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px 12px}
+.slot{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:104px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lead{border-style:dashed;min-height:76px}
+.role{flex:none;width:68px;color:var(--gold);font-size:17px;line-height:1.35}
+.role small{display:block;font-size:12px;color:var(--sub)}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:22px}
+.who span{display:block;font-size:14px;color:var(--sub);line-height:1.45}
+.go{flex:none;color:var(--gold);font-size:14px}
+.empty b{color:var(--sub)}
+.sum{text-align:center;font-size:15px;color:var(--sub);line-height:1.6}
+#picker{background:var(--bg);z-index:2}
+#picker[hidden]{display:none}
+.hint{flex:none;padding:8px 16px;font-size:14px;color:var(--sub);line-height:1.5;border-bottom:1px solid #3b3227}
+.hint strong{color:var(--ink)}
+.tip{display:block}
+#list{flex:1;min-height:0;overflow:auto;list-style:none;display:grid;grid-template-columns:1fr;grid-auto-rows:max-content;gap:8px;padding:10px 12px;overscroll-behavior:contain}
+.row{display:flex;align-items:center;gap:10px;width:100%;height:100%;min-height:64px;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.row .n{flex:none;width:76px;font-size:20px;font-weight:700}
+.row .m{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--sub)}
+.row .m em{display:block;font-style:normal;font-size:15px;color:var(--ink)}
+.tag{flex:none;font-size:12px;border-radius:6px;padding:3px 7px;border:1px solid var(--line);color:var(--gold)}
+.row.cur{background:var(--on);border:2px solid var(--gold)}
+.row.off{background:#1f1c19;border-color:#453e36;cursor:default}
+.row.off .n,.row.off .m{color:#8d8578}
+.row.off .m em{color:var(--bad)}
+.row.off .tag{color:#a89e8e;border-color:#453e36}
+footer{flex:none;display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+footer button{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:17px}
+footer button:disabled{opacity:.38;cursor:default}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 32px);background:#000e;border:1px solid var(--gold);border-radius:10px;padding:9px 14px;font-size:14px;line-height:1.5;text-align:center;pointer-events:none}
+#toast[hidden]{display:none}
+@media (orientation:landscape){
+  header{height:52px}
+  main{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px;padding:10px 12px}
+  .lead,.sum{grid-column:1/-1}
+  .lead{min-height:68px;padding:8px 14px}
+  #list{grid-template-columns:1fr 1fr;padding:8px 12px}
+  .hint{padding:5px 16px;font-size:13px}
+  .tip{display:inline}
+  footer{padding:6px 12px}
+  footer button{height:44px}
+  #toast{bottom:64px}
+}
+</style>
+</head>
+<body>
+<div class="screen" id="home">
+  <header><h1>出征編制</h1><button class="back" id="backHome">返回</button></header>
+  <main>
+    <div class="slot lead" id="leadCard"></div>
+    <button class="slot" id="slot-strategist"></button>
+    <button class="slot" id="slot-deputy"></button>
+    <p class="sum" id="sum"></p>
+  </main>
+</div>
+<div class="screen" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <header><h2 id="pickTitle"></h2><button class="back" id="backPick">返回</button></header>
+  <p class="hint" id="pickHint"></p>
+  <ul id="list"></ul>
+  <footer><button id="cancel">取消</button><button id="clear">清空</button></footer>
+</div>
+<div id="toast" hidden role="status"></div>
+<script>
+'use strict';
+// ── 佔位資料（數值為示範用） ─────────────────────────────
+const G = (id, name, int, pol, lea, extra) => Object.assign({ id, name: '武將' + name, int, pol, lea, age: 24, vitality: 100, fought: true }, extra);
+const ROSTER = [
+  G('g01','甲',70,62,92,{ bloodline:'B1' }),
+  G('g02','乙',91,80,55,{ bloodline:'B2' }),
+  G('g03','丙',48,66,84),
+  G('g04','丁',86,72,60),
+  G('g05','戊',58,54,78),
+  G('g06','己',77,81,47),
+  G('g07','庚',95,88,70,{ age:13, fought:false }),
+  G('g08','辛',64,70,73,{ age:14, fought:true }),
+  G('g09','壬',82,75,68,{ vitality:20 }),
+  G('g10','癸',60,59,80,{ occupied:true }),
+  G('g11','子',73,66,71,{ onHallMission:true }),
+  G('g12','丑',55,50,62,{ inNurture:true }),
+  G('g13','寅',68,57,66,{ needsAcademy:true, age:16 }),
+  G('g14','卯',79,69,74,{ captive:true }),
+  G('g15','辰',84,90,58,{ retiredMentor:true }),
+  G('g16','巳',88,84,76,{ bloodline:'B1' }),
+  G('g17','午',90,77,79,{ bloodline:'B2' }),
+];
+const FOOD = 1000;
+const state = { commander:'g01', strategist:'g02', deputy:'g03' };
+
+// ── 現有規則（照抄遊戲邏輯，供原型用） ───────────────────
+// 不可出戰原因，順序＝SORTIE_BLOCK_EASE_ORDER（只顯示最容易解決的一項）
+const BLOCKS = [
+  [g => g.age < 15 && !g.fought, '未滿 15 歲', '滿 15 歲才能出戰'],
+  [g => g.vitality < 30, '精力不足', '過一季或做休養就能恢復'],
+  [g => g.occupied, '正在忙別的', '先放下手上的事，或換別人'],
+  [g => g.onHallMission, '出大廳任務中', '任務結算後就能出戰'],
+  [g => g.inNurture, '培育中', '培育結束後可用'],
+  [g => g.needsAcademy, '學府未結業', '滿 15 歲、念完學府後可出戰'],
+  [g => g.captive, '被關押中', '釋放或招降後可用'],
+  [g => g.retiredMentor, '已退役教官', '退役教官不能上陣，請改派別人'],
+];
+const ROLE = { commander:'主將', strategist:'參謀官', deputy:'副官' };
+const other = r => r === 'strategist' ? 'deputy' : 'strategist';
+const byId = id => ROSTER.find(g => g.id === id);
+const roleOf = id => ['commander','strategist','deputy'].find(r => state[r] === id) || null;
+
+// 與 SortiePicker.lineupAfterPick 相同：選到另一格的人就對調
+function lineupAfterPick(role, uid) {
+  if (uid !== null && uid === state.commander) return null;
+  const o = other(role);
+  return Object.assign({}, state, { [role]: uid, [o]: uid !== null && state[o] === uid ? state[role] : state[o] });
+}
+// 回傳 null＝可選；否則 {reason, fix}
+function blockOf(role, g) {
+  if (g.id === state.commander) return { reason:'已是主將', fix:'主將不能兼任參謀官或副官' };
+  const b = BLOCKS.find(x => x[0](g));
+  if (b) return { reason:b[1], fix:b[2] };
+  const next = lineupAfterPick(role, g.id);
+  const lines = [next.commander, next.strategist, next.deputy].filter(Boolean).map(id => byId(id).bloodline).filter(Boolean);
+  if (new Set(lines).size !== lines.length) return { reason:'同名武將不可同場出征', fix:'和隊中另一位是同一人' };
+  return null;
+}
+const strategistBonus = g => g ? Math.min(30, Math.floor((g.int * 0.7 + g.pol * 0.5) / 10)) : 0;
+const deputyBonus = g => g ? Math.floor(FOOD * Math.min(0.18, 0.03 + g.lea * 0.001 + g.pol * 0.0006)) : 0;
+const effectText = (r, g) => r === 'strategist' ? '計謀點上限 +' + strategistBonus(g) : '軍糧 +' + deputyBonus(g);
+const statText = (r, g) => (r === 'strategist' ? '智力 ' + g.int : '統率 ' + g.lea) + ' · 政治 ' + g.pol;
+
+// ── 規則層介面（之後換成正式的 SortieFormationActions） ──
+const SortieFormationActions = {
+  // uid 傳 null＝清空
+  choose(role, uid) {
+    if (role !== 'strategist' && role !== 'deputy') return { ok:false, reason:'沒有這個職位' };
+    if (uid !== null) {
+      const g = byId(uid);
+      if (!g) return { ok:false, reason:'編制中有不在名冊的武將' };
+      const b = blockOf(role, g);
+      if (b) return { ok:false, reason:b.reason };
+    }
+    const next = lineupAfterPick(role, uid);
+    Object.assign(state, next);
+    return { ok:true };
+  },
+};
+
+// ── 畫面 ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+let picking = null, toastTimer = 0;
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200);
+}
+const roleLabel = r => r === 'deputy' ? '副官<small>（後勤官）</small>' : ROLE[r];
+
+function renderHome() {
+  const c = byId(state.commander);
+  $('leadCard').innerHTML = `<span class="role">主將</span><span class="who"><b>${c.name}</b><span>統率 ${c.lea}</span></span>`;
+  for (const r of ['strategist','deputy']) {
+    const g = byId(state[r]), el = $('slot-' + r);
+    el.classList.toggle('empty', !g);
+    el.innerHTML = `<span class="role">${roleLabel(r)}</span><span class="who"><b>${g ? g.name : '未指定'}</b><span>${g ? statText(r, g) + '<br>' + effectText(r, g) : (r === 'strategist' ? '可加計謀' : '可加軍糧')}</span></span><span class="go">${g ? '更換' : '指定'} ›</span>`;
+  }
+  $('sum').textContent = `本場加成：計謀點上限 +${strategistBonus(byId(state.strategist))} · 軍糧 +${deputyBonus(byId(state.deputy))}`;
+}
+
+// 現任第一、可選的依加成高低、不可選的排最後（同 buildSortiePickCells）
+function cells(role) {
+  const score = g => role === 'strategist' ? g.int * 0.7 + g.pol * 0.5 : g.lea + g.pol * 0.6;
+  return ROSTER.map(g => ({ g, block: blockOf(role, g), cur: state[role] === g.id }))
+    .sort((a, b) => b.cur - a.cur || !b.block - !a.block || score(b.g) - score(a.g));
+}
+
+function renderPicker() {
+  const r = picking, cur = byId(state[r]);
+  $('pickTitle').textContent = '指定' + (r === 'deputy' ? '副官（後勤官）' : ROLE[r]);
+  $('pickHint').innerHTML = `目前：<strong>${cur ? cur.name : '未指定'}</strong>　點名字就指定。<span class="tip">${r === 'strategist' ? '智力、政治越高，計謀點越多。' : '統率、政治越高，軍糧越多。'}</span>`;
+  $('list').innerHTML = cells(r).map(({ g, block, cur }) => {
+    const held = roleOf(g.id);
+    let tag = '', line = `<em>${effectText(r, g)}</em>${statText(r, g)}`;
+    if (cur) tag = '目前擔任';
+    else if (held === 'commander') tag = '主將';
+    else if (held === other(r)) {
+      tag = '現任' + ROLE[held];
+      if (!block) line = `<em>${effectText(r, g)}</em>${state[r] ? '點了兩人對調' : '點了改任，' + ROLE[held] + '會空出'}`;
+    }
+    if (block) line = `<em>${block.reason}</em>${block.fix}`;
+    return `<li><button class="row${cur ? ' cur' : ''}${block ? ' off' : ''}" data-uid="${g.id}" aria-disabled="${!!block}"><span class="n">${g.name}</span><span class="m">${line}</span>${tag ? `<span class="tag">${tag}</span>` : ''}</button></li>`;
+  }).join('');
+  $('clear').disabled = !cur;
+}
+
+function openPicker(role) {
+  picking = role; $('toast').hidden = true;
+  renderPicker(); $('picker').hidden = false; $('home').inert = true;
+  $('list').scrollTop = 0; $('backPick').focus({ preventScroll:true });
+}
+function closePicker() {
+  const role = picking; picking = null;
+  $('picker').hidden = true; $('home').inert = false;
+  if (role) $('slot-' + role).focus({ preventScroll:true });
+}
+
+function apply(uid) {
+  const role = picking, o = other(role), before = Object.assign({}, state);
+  const res = SortieFormationActions.choose(role, uid);
+  if (!res.ok) { toast(res.reason); return; }
+  renderHome(); closePicker();
+  if (uid === null) toast(`已清空${ROLE[role]}`);
+  else if (before[o] === uid) toast(state[o] ? `已對調：${byId(uid).name}任${ROLE[role]}，${byId(state[o]).name}任${ROLE[o]}` : `${byId(uid).name}改任${ROLE[role]}，${ROLE[o]}已空出`);
+  else toast(`${ROLE[role]}：${byId(uid).name}`);
+}
+
+$('slot-strategist').onclick = () => openPicker('strategist');
+$('slot-deputy').onclick = () => openPicker('deputy');
+$('backPick').onclick = $('cancel').onclick = closePicker;
+$('clear').onclick = () => apply(null);
+$('backHome').onclick = () => toast('返回上一頁（原型沒有上一頁）');
+$('list').onclick = e => {
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const g = byId(row.dataset.uid);
+  if (row.classList.contains('off')) { toast(`${g.name}：${blockOf(picking, g).reason}`); return; }
+  if (state[picking] === g.id) { closePicker(); return; }
+  apply(g.id);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && picking) closePicker(); });
+renderHome();
+</script>
+</body>
+</html>
