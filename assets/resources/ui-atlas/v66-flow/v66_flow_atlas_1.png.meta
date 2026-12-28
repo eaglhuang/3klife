@@ -1,0 +1,45 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "8110f024-ea34-46a5-b810-c2a98fbf7353",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "8110f": {
+      "importer": "texture",
+      "uuid": "8110f024-ea34-46a5-b810-c2a98fbf7353@8110f",
+      "displayName": "v66_flow_atlas_1",
+      "id": "8110f",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "8110f024-ea34-46a5-b810-c2a98fbf7353",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite",
+    "packable": false,
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "astc6x6-alpha"
+    },
+    "fixAlphaTransparencyArtifacts": true
+  }
+}

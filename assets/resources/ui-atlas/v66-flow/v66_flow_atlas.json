@@ -1,0 +1,315 @@
+{
+  "sheetSize": 1024,
+  "pad": 2,
+  "group": "v66-flow",
+  "scale": 2,
+  "sheets": [
+    {
+      "file": "v66_flow_atlas_1.png",
+      "size": 1024,
+      "images": 29,
+      "usedPct": 75.7
+    }
+  ],
+  "frames": {
+    "popup_card": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 400,
+      "insets": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "incense_table": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 0,
+      "y": 402,
+      "w": 480,
+      "h": 440
+    },
+    "save_card_gold": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 0,
+      "y": 844,
+      "w": 480,
+      "h": 144,
+      "insets": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "card_bg": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 482,
+      "y": 402,
+      "w": 480,
+      "h": 128,
+      "insets": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "input_box": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 562,
+      "y": 0,
+      "w": 440,
+      "h": 80,
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "dash_frame": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 562,
+      "y": 82,
+      "w": 240,
+      "h": 120,
+      "insets": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "reconnect_capsule": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 562,
+      "y": 204,
+      "w": 400,
+      "h": 72,
+      "insets": [
+        36,
+        36,
+        36,
+        36
+      ]
+    },
+    "tab_bg": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 562,
+      "y": 278,
+      "w": 240,
+      "h": 88,
+      "insets": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "grade_frame_b": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 482,
+      "y": 532,
+      "w": 144,
+      "h": 144,
+      "insets": [
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    "value_box": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 804,
+      "y": 82,
+      "w": 160,
+      "h": 80,
+      "insets": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "bar_fill": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 562,
+      "y": 368,
+      "w": 400,
+      "h": 28,
+      "insets": [
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    "bar_track": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 0,
+      "y": 990,
+      "w": 400,
+      "h": 28,
+      "insets": [
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    "info_bar_fill": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 402,
+      "y": 990,
+      "w": 400,
+      "h": 28,
+      "insets": [
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    "info_bar_track": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 482,
+      "y": 678,
+      "w": 400,
+      "h": 28,
+      "insets": [
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    "spec_tag": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 884,
+      "y": 532,
+      "w": 128,
+      "h": 48,
+      "insets": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "new_tag": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 884,
+      "y": 582,
+      "w": 104,
+      "h": 40,
+      "insets": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "lowest_tag": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 628,
+      "y": 624,
+      "w": 96,
+      "h": 40,
+      "insets": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "r_badge": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 966,
+      "y": 82,
+      "w": 56,
+      "h": 56
+    },
+    "cloud": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 726,
+      "y": 624,
+      "w": 64,
+      "h": 40
+    },
+    "bruise": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 792,
+      "y": 624,
+      "w": 48,
+      "h": 48
+    },
+    "count_badge": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 842,
+      "y": 624,
+      "w": 48,
+      "h": 48
+    },
+    "help_icon": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 966,
+      "y": 140,
+      "w": 48,
+      "h": 48
+    },
+    "spin_ring": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 964,
+      "y": 190,
+      "w": 48,
+      "h": 48
+    },
+    "warn_ring": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 964,
+      "y": 240,
+      "w": 48,
+      "h": 48
+    },
+    "check_badge": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 964,
+      "y": 290,
+      "w": 40,
+      "h": 40
+    },
+    "check_mark": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 990,
+      "y": 582,
+      "w": 32,
+      "h": 32
+    },
+    "star": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 990,
+      "y": 616,
+      "w": 32,
+      "h": 32
+    },
+    "dot_red": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 804,
+      "y": 164,
+      "w": 24,
+      "h": 24
+    },
+    "petal": {
+      "sheet": "v66_flow_atlas_1.png",
+      "x": 830,
+      "y": 164,
+      "w": 24,
+      "h": 16
+    }
+  }
+}
