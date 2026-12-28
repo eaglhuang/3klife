@@ -69,6 +69,24 @@ export function createFirstYearSortieEntrySuite(): TestSuite {
         assert.equals('秋天黃巾才會來鬧事，先在城裡安頓下來吧。', toasts[0]);
     }));
 
+    suite.test('第 2 年、無人能出戰：提示不可含「黃巾」（只講真正原因）', () => withGame(true, async (session) => {
+        session.gameTime.currentYear = 2;
+        session.gameTime.currentSeason = 1;
+        assert.isTrue(session.isReworkSave());
+        const { where, toasts } = await pressSortie();
+        assert.equals('', where, '不該進編制也不該開戰');
+        assert.equals(1, toasts.length);
+        assert.isFalse(toasts[0].includes('黃巾'), `提示不該提黃巾：${toasts[0]}`);
+    }));
+
+    suite.test('第一年秋天（季 3）、無人能出戰：提示不可含「黃巾」', () => withGame(true, async (session) => {
+        session.gameTime.currentYear = 1;
+        session.gameTime.currentSeason = 3;
+        const { toasts } = await pressSortie();
+        assert.equals(1, toasts.length);
+        assert.isFalse(toasts[0].includes('黃巾'), `提示不該提黃巾：${toasts[0]}`);
+    }));
+
     suite.test('舊流程存檔按出征照舊進編制、不跳這句話', () => withGame(false, async (session) => {
         assert.isFalse(session.isReworkSave());
         const { where, toasts } = await pressSortie();

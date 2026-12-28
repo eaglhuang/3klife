@@ -13124,6 +13124,9 @@ export class LobbyScene extends Component {
 
     /** 第一年新流程：按出征時帶隊者出不了征（判斷同 _blockReworkSortie）→ 只說一句話、不進編制；未滿歲數照舊說明 */
     private _blockFirstYearSortieEntry(encounter: EncounterConfig | undefined): boolean {
+        // 只有第一年春、夏（尚未開放出征）才說「秋天才來鬧事」；其他時候交給 _blockReworkSortie 講真正原因
+        const { currentYear, currentSeason } = services().session.gameTime;
+        if (currentYear !== 1 || currentSeason >= 3) return this._blockReworkSortie(encounter);
         const leadId = this._reworkBarredLead(encounter);
         if (leadId === null) return false;
         const underage = services().session.checkSortieDeployable(leadId).reasons.includes('underage');
