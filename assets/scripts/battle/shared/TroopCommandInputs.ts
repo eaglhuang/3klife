@@ -94,6 +94,7 @@ export function troopCommandInputOfGeneral(general: TroopCommandGeneralView | nu
         stamina: Number.isFinite(maxVitality) && maxVitality > 0 && Number.isFinite(vitality) ? (100 * vitality) / maxVitality : 0,
         // 大廳端來源：有值才帶入，缺值不設（強度 0）
         ...(lobby.academyGrade !== undefined ? { academyGrade: lobby.academyGrade } : {}),
+        ...(lobby.academyStrength !== undefined ? { academyStrength: lobby.academyStrength } : {}),
         ...(lobby.equipGain !== undefined ? { equipGain: lobby.equipGain } : {}),
         ...(lobby.meritCount !== undefined ? { meritCount: lobby.meritCount } : {}),
     };

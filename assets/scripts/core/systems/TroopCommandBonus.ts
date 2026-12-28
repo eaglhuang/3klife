@@ -73,6 +73,8 @@ export interface TroopCommandConfig {
     /** 虎符星級上限（強度 = star / tallyMaxStar） */
     tallyMaxStar: number;
     sources: Record<TroopCommandSourceId, TroopCommandSourceConfig>;
+    /** 歷史武將（非學府學生）的學府強度；舊底版量測、暫定（1231d） */
+    historical?: { academy?: { defaultStrength?: number; status?: string; source?: string; gradeCounts?: Record<string, number> } };
 }
 
 export type SixStatKey = 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol';
@@ -81,6 +83,8 @@ export type SixStatKey = 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol';
 export interface TroopCommandInput {
     /** 學府評級：S/A/B/C */
     academyGrade?: string | null;
+    /** 學府強度（0～1）：沒有評級時使用，例如歷史武將（1231d）；有評級就以評級為準 */
+    academyStrength?: number | null;
     /** 六圍原始值（預期 0～100） */
     stats?: Partial<Record<SixStatKey, number | null>> | null;
     /** 裝備增量總和：由 equipmentGainOf(applyEquipBonuses 的結果) 算出 */
@@ -180,8 +184,10 @@ export function normalizeSource(
 ): number {
     const norm = config.sources?.[id]?.norm;
     switch (id) {
-        case 'academy':
-            return lookupStrength(config.tables.grade, input.academyGrade);
+        case 'academy': {
+            if (input.academyGrade !== undefined && input.academyGrade !== null) return lookupStrength(config.tables.grade, input.academyGrade);
+            return typeof input.academyStrength === 'number' && Number.isFinite(input.academyStrength) ? clamp01(input.academyStrength) : 0;
+        }
         case 'aptitude':
             return lookupStrength(config.tables.grade, input.aptitude);
         case 'stats': {

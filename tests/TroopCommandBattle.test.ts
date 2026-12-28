@@ -28,6 +28,8 @@ import {
 } from '../assets/scripts/battle/shared/TroopCommandInputs';
 import {
     academyGradeOfHistory,
+    historicalAcademyStrengthOf,
+    withTroopCommandLobby,
     equipGainOfGeneral,
     meritCountOf,
     troopCommandLobbyInputOf,
@@ -308,6 +310,56 @@ export function createTroopCommandBattleSuite(): TestSuite {
             const rebuilt = runBattleWith(seed, true, cfg, { ...extra, troopInput: { ...lobby } });
             assert.equals(first, rebuilt, `seed ${seed} 重建後一致`);
             assert.equals(true, first !== runBattle(seed, false), `seed ${seed} 加成確實生效（與不加成不同）`);
+        }
+    });
+
+    suite.test('歷史武將（非學府學生）學府強度＝預設值，高於畢業生平均（依資料檔的評等分布與強度表算）', () => {
+        const hist = TROOP_COMMAND_CONFIG.historical?.academy;
+        const counts = hist?.gradeCounts ?? {};
+        const total = Object.values(counts).reduce((a, b) => a + b, 0);
+        const weighted = Object.keys(counts).reduce((acc, g) => acc + counts[g] * (TROOP_COMMAND_CONFIG.tables.grade[g] ?? 0), 0);
+        const average = weighted / total;
+        assert.equals(180, total, '樣本 180 局');
+        assert.equals(true, Math.abs(average - 0.3167) < 0.001, `畢業生平均 ${average}`);
+        const strength = historicalAcademyStrengthOf({ id: 'cao-cao', isHistorical: true }) ?? -1;
+        assert.equals(hist?.defaultStrength, strength, '歷史武將取資料檔預設值');
+        assert.equals(true, strength > average && strength <= 1, `歷史 ${strength} > 平均 ${average}`);
+    });
+
+    suite.test('子嗣未入學（非史實、沒有結業紀錄）學府強度為 0；有評級的學生以評級為準', () => {
+        const kid = troopCommandLobbyInputOf({ id: 'kid' }, []);
+        assert.equals(false, 'academyStrength' in kid, '子嗣不帶學府強度');
+        const rec = { cohort: 1, academyId: 'yingchuan', grade: 'C', titleId: null, factors: [], mentorBonds: {} };
+        const graduate = troopCommandLobbyInputOf({ id: 'g', isHistorical: true, academyGraduateHistory: [rec] }, []);
+        assert.equals('C', graduate.academyGrade, '有評級以評級為準');
+        assert.equals(false, 'academyStrength' in graduate, '有評級不再套歷史強度');
+        const view = (troopInput: unknown) => ({ str: 0, int: 0, lea: 0, luk: 0, cha: 0, pol: 0, troopInput }) as Parameters<typeof troopCommandInputOfGeneral>[0];
+        assert.equals(0, normalizeSource('academy', troopCommandInputOfGeneral(view(kid))), '子嗣強度 0');
+        assert.equals(1, calculateTroopCommandMultiplier(troopCommandInputOfGeneral(view(kid)), coefOn(['academy'], 1)).multiplier, '子嗣乘數 1');
+    });
+
+    suite.test('歷史強度生效：係數>0 時，歷史武將出陣的小兵攻擊改變', () => {
+        const base = firstInfantryAttack(false, null, {});
+        const got = firstInfantryAttack(true, coefOn(['academy'], 0.5), { troopInput: { academyStrength: historicalAcademyStrengthOf({ id: 'h', isHistorical: true }) } });
+        assert.equals(true, got !== null && base !== null && got > base, `歷史強度應改變攻擊（基準 ${base}，實際 ${got}）`);
+    });
+
+    suite.test('敵將同規則：敵將沒有名冊結業紀錄，歷史敵將也吃到學府強度，與我方歷史主將乘數相同', () => {
+        setTroopCommandOverride(true);
+        setTroopCommandConfigOverride(coefOn(['academy'], 0.5));
+        try {
+            services().initialize();
+            const ctrl = new BattleController();
+            const hero = withTroopCommandLobby({ id: 'lu-bu', isHistorical: true });
+            const foe = withTroopCommandLobby({ id: 'cao-cao', isHistorical: true });
+            ctrl.initBattle(general('p', Faction.Player, { troopInput: hero.troopInput }), general('e', Faction.Enemy, { troopInput: foe.troopInput }));
+            const mp = ctrl.troopCommandMultiplierOf(Faction.Player);
+            const me = ctrl.troopCommandMultiplierOf(Faction.Enemy);
+            assert.equals(true, me > 1, `敵將有值（乘數 ${me}）`);
+            assert.equals(mp, me, '敵我同規則');
+        } finally {
+            setTroopCommandOverride(null);
+            setTroopCommandConfigOverride(null);
         }
     });
 

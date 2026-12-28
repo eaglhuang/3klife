@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { withTroopCommandLobby } from '../../core/systems/TroopCommandLobbyInput';
 import { buildRematchEncounter, parseRematchId, rematchBaseId, type RematchConfig } from '../../core/systems/StageRematch';
 import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
@@ -480,7 +481,8 @@ async function createGeneralUnit(id: string, faction: Faction, enemyScale?: Enem
       const scaled = faction === Faction.Enemy && enemyScale
         ? scaleAiEnemyConfig(cfg, enemyScale.difficulty, enemyScale.chapter)
         : cfg;
-      return new GeneralUnit({ ...scaled, faction });
+      // 統軍輸入（1231d）：敵將與內建武將不經名冊，同一套大廳輸入（歷史武將有學府強度）
+      return new GeneralUnit(withTroopCommandLobby({ ...scaled, faction }));
     }
   } catch {
     // 靜默失敗，使用預設值
