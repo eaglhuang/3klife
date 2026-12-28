@@ -25,6 +25,7 @@ const NOT_SENT_TO_V64 = [
     'intelBought', 'falseIntel',
     'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
     'cityDev',
+    'cityExtra', 'livingInstructors', 'mounts', 'prisonerFameClaimed',
 ];
 
 export function createSyncServerRootsSuite(): TestSuite {

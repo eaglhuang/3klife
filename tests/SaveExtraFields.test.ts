@@ -1,0 +1,210 @@
+/**
+ * SaveExtraFields v3 — v66 選填存檔欄位底座測試（城記錄合併格式、36 進位成長、壞字串只丟該項、上限、大小、重開天下、送伺服器登記）。
+ * 不升 SAVE_VERSION；沒有資料時不寫任何鍵；舊檔缺欄位讀回預設值。
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from './TestRunner';
+import {
+    CITY_GROWTH_ITEMS,
+    CITY_SAVE_EXTRA_KEYS,
+    OFFICER_POST_ORDER,
+    SAVE_EXTRA_KEYS,
+    SAVE_EXTRA_LIMITS,
+    cityExtraOf,
+    cityExtraWrite,
+    decodeGrowth,
+    encodeGrowth,
+    resetSaveExtraForNewWorld,
+    saveExtraFieldsOf,
+    saveExtraWriteFields,
+    type CityExtra,
+    type SaveExtraFields,
+} from '../assets/scripts/core/storage/SaveExtraFields';
+import { SERVER_SAVE_ROOTS } from '../assets/scripts/core/systems/SyncServerRoots';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+
+const source = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts', rel), 'utf8');
+const json = (v: unknown): string => JSON.stringify(v);
+const bytes = (v: unknown): number => Buffer.byteLength(json(v), 'utf8');
+
+/** 造真實規模的資料：cities 城、people 人（一人一職，依序排進城與官職）、mounts 匹；前 own 城有金糧（玩家自有城）；withAllStock 時全城有金糧 */
+function world(cities: number, people: number, mounts: number, own: number, withAllStock = false): SaveExtraFields {
+    const ids = Array.from({ length: cities }, (_, i) => `town${String(i + 1).padStart(2, '0')}`);
+    const extra: CityExtra = {};
+    ids.forEach((id, i) => {
+        extra[id] = { growth: CITY_GROWTH_ITEMS.map((_, j) => (i * 37 + j * 11) % 301) };
+        if (i < own || withAllStock) extra[id].stock = [900000 + i * 1234, 400000 + i * 777];
+        if (i % 4 === 0) extra[id].scouts = 1 + (i % 9);
+    });
+    for (let k = 0; k < people; k++) {
+        const rec = extra[ids[k % cities]];
+        const post = OFFICER_POST_ORDER[Math.floor(k / cities) % OFFICER_POST_ORDER.length];
+        rec.appointments = { ...(rec.appointments ?? {}), [post]: `gen${String(k).padStart(3, '0')}-ab` };
+    }
+    const mo = Array.from({ length: mounts }, (_, i) => ({ id: `horse${String(i).padStart(2, '0')}x`, y: 180 + (i % 30) }));
+    return { cityExtra: extra, livingInstructors: ['zhuge', 'pangtong'], mounts: mo, prisonerFameClaimed: true };
+}
+
+export function createSaveExtraFieldsSuite(): TestSuite {
+    const suite = new TestSuite('SaveExtraFields');
+
+    suite.test('沒有資料：不寫任何鍵（存檔位元組不變）', () => {
+        assert.equals('{}', json(saveExtraWriteFields({})));
+        assert.equals('{}', json(saveExtraFieldsOf({})));
+    });
+
+    suite.test('舊檔缺欄位：讀回空物件，不丟其他欄位', () => {
+        assert.equals('{}', json(saveExtraFieldsOf({ gold: 5, cityDev: 'x' })));
+    });
+
+    suite.test('城記錄合併：城 id 只寫一次；o 用官職短碼（位置 0 = taishou，15 = weicao 寫 f）；g 為 20 字；p、s 原樣', () => {
+        const out = cityExtraWrite({
+            luoyang: {
+                appointments: { taishou: 'cao-cao', weicao: 'xun-yu' },
+                growth: [1, 0, 0, 0, 0, 0, 0, 0, 0, 10],
+                stock: [1234, 5678],
+                scouts: 3,
+            },
+        });
+        const g = '01' + '00'.repeat(8) + '0a';
+        assert.equals(`{"luoyang":{"o":{"0":"cao-cao","f":"xun-yu"},"g":"${g}","p":[1234,5678],"s":3}}`, json(out));
+        assert.equals(1, json(out).split('"luoyang"').length - 1);
+    });
+
+    suite.test('成長：固定順序、每項兩碼 36 進位；全 0 不寫；十分之一點', () => {
+        assert.equals('0a' + '00'.repeat(9), encodeGrowth([10, 0, 0, 0, 0, 0, 0, 0, 0, 0]) ?? '');
+        assert.isTrue(encodeGrowth([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) === undefined);
+        assert.equals(20, (encodeGrowth([300, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ?? '').length);
+        assert.equals('8c', (encodeGrowth([300]) ?? '').slice(0, 2)); // 300 = 8×36 + 12
+        assert.equals('300,1,2,3,4,5,6,7,8,9', (decodeGrowth(encodeGrowth([300, 1, 2, 3, 4, 5, 6, 7, 8, 9]) ?? '') ?? []).join(','));
+    });
+
+    suite.test('壞成長字串：只丟壞的那一項，其餘保留', () => {
+        // 第 0 項 "0a"=10 好；第 1 項 "??" 壞；第 2 項 "zz"=1295 超過 300 也丟；其餘 "00"
+        assert.equals('10,0,0,0,0,0,0,0,0,0', (decodeGrowth('0a??zz' + '00'.repeat(7)) ?? []).join(','));
+        // 大寫不是合法 36 進位碼：該項丟掉，其餘保留
+        assert.equals('0,1,0,0,0,0,0,0,0,0', (decodeGrowth('0A01' + '00'.repeat(8)) ?? []).join(','));
+        // 字串太短：缺的項為 0
+        assert.equals('10,0,0,0,0,0,0,0,0,0', (decodeGrowth('0a0000') ?? []).join(','));
+        assert.isTrue(decodeGrowth(12345) === undefined);
+        assert.isTrue(decodeGrowth('zz'.repeat(10)) === undefined);
+    });
+
+    suite.test('讀寫來回一致（小資料）', () => {
+        const f = world(3, 4, 2, 2);
+        const disk = JSON.parse(json(saveExtraWriteFields(f)));
+        assert.equals(json(saveExtraWriteFields(f)), json(saveExtraWriteFields(saveExtraFieldsOf(disk))));
+        assert.equals(json(disk), json(saveExtraWriteFields(saveExtraFieldsOf(disk))));
+        assert.equals(json(disk.cityExtra), json(cityExtraWrite(saveExtraFieldsOf(disk).cityExtra ?? {})));
+    });
+
+    suite.test('官職：空缺不存；壞碼、空人名、同一武將第二次出現都丟掉', () => {
+        const got = cityExtraOf({ a: { o: { '0': 'gen-a', '5': '', '9': 'gen-b', z: 'gen-c', '1': 'gen-a' } } });
+        assert.equals('{"taishou":"gen-a","shiyuan":"gen-b"}', json(got?.a.appointments ?? {}));
+    });
+
+    suite.test('官職筆數上限 200：超過截斷（全世界合計）', () => {
+        const w = saveExtraWriteFields(world(61, 300, 0, 0));
+        let n = 0;
+        for (const c of Object.values(w.cityExtra ?? {})) n += Object.keys(c.o ?? {}).length;
+        assert.equals(SAVE_EXTRA_LIMITS.appointmentMax, n);
+    });
+
+    suite.test('城數上限 64 截斷；非法城 id 丟掉', () => {
+        const raw: Record<string, unknown> = { Bad: { s: 3 } };
+        for (let i = 0; i < 70; i++) raw[`c${String(i).padStart(2, '0')}`] = { s: 1 };
+        const got = cityExtraOf(raw) ?? {};
+        assert.equals(SAVE_EXTRA_LIMITS.cityMax, Object.keys(got).length);
+        assert.isTrue(!('Bad' in got));
+    });
+
+    suite.test('壞的 s／p 只丟該項：s=100 丟掉，合法的 p 留下', () => {
+        const got = cityExtraOf({ ok: { s: 100, p: [1, 2] } }) ?? {};
+        assert.isTrue(got.ok.scouts === undefined);
+        assert.equals('1,2', (got.ok.stock ?? []).join(','));
+    });
+
+    suite.test('金糧上限 1e12：超過或負數那一格丟掉，不丟整城', () => {
+        const got = cityExtraOf({ q: { p: [1e12, -1], s: 2 } }) ?? {};
+        assert.isTrue(got.q.stock === undefined);
+        assert.equals(2, got.q.scouts ?? 0);
+        assert.equals(1e12, (cityExtraOf({ q: { p: [1e12, 0] } }) ?? {}).q.stock?.[0] ?? 0);
+    });
+
+    suite.test('坐騎上限 40 筆；年不合的丟掉；活教官去重', () => {
+        const w = saveExtraWriteFields(world(10, 0, 60, 0));
+        assert.equals(SAVE_EXTRA_LIMITS.mountMax, (w.mounts ?? []).length);
+        const bad = saveExtraFieldsOf({ mounts: [{ id: 'a', y: -1 }, { id: 'b', y: 1 }], livingInstructors: ['x', 'x', 'y'] });
+        assert.equals('b', (bad.mounts ?? []).map((m) => m.id).join());
+        assert.equals('x,y', (bad.livingInstructors ?? []).join());
+    });
+
+    suite.test('重開天下：清城記錄；坐騎、活教官保留；名聲歸零才清已領旗標', () => {
+        const f = world(5, 5, 3, 2);
+        const kept = resetSaveExtraForNewWorld(f, 0);
+        assert.isTrue(!('cityExtra' in kept));
+        assert.equals(3, (kept.mounts ?? []).length);
+        assert.equals(2, (kept.livingInstructors ?? []).length);
+        assert.isTrue(!('prisonerFameClaimed' in kept));
+        assert.isTrue(resetSaveExtraForNewWorld(f, 5).prisonerFameClaimed === true);
+    });
+
+    suite.test('大小：61 城 100 人 40 匹（玩家自有 10 城有金糧）≤ 8192 位元組', () => {
+        assert.inRange(bytes(saveExtraWriteFields(world(61, 100, 40, 10))), 1, 8192);
+    });
+
+    suite.test('大小量測：10 城 30 人、34 城 60 人、61 城 100 人；全城金糧的最壞情況', () => {
+        const rows: [string, SaveExtraFields][] = [
+            ['玩家 10 城 30 人 40 匹', world(10, 30, 40, 10)],
+            ['34 城 60 人 40 匹', world(34, 60, 40, 10)],
+            ['61 城 100 人 40 匹（自有 10 城金糧）', world(61, 100, 40, 10)],
+            ['61 城 100 人 40 匹（全城金糧，最壞）', world(61, 100, 40, 61, true)],
+        ];
+        for (const [name, f] of rows) console.log(`SIZE ${name}: ${bytes(saveExtraWriteFields(f))} bytes`);
+        // 最壞 id：武將與坐騎 id 都用 19 字（現有武將 id 最長 19 字）
+        const long = world(61, 100, 40, 10);
+        for (const c of Object.values(long.cityExtra ?? {})) for (const k of Object.keys(c.appointments ?? {})) c.appointments![k] = `${c.appointments![k].slice(0, 6)}${'x'.repeat(12)}`;
+        for (const m of long.mounts ?? []) m.id = `${m.id.slice(0, 7)}${'y'.repeat(12)}`;
+        console.log(`SIZE 61 城 100 人 40 匹（19 字 id，自有 10 城金糧）: ${bytes(saveExtraWriteFields(long))} bytes`);
+        assert.isTrue(rows.length === 4);
+    });
+
+    suite.test('版號不動：SAVE_VERSION_LATEST 仍為 1.3.0', () => {
+        assert.isTrue(source('core/storage/SaveVersion.ts').includes("'1.3.0'"));
+    });
+
+    suite.test('GameSession 讀後再存：欄位原樣寫回；沒有資料時不寫鍵', async () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        session.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
+        session.setAutoSave(false);
+        const base = session.createSnapshot(new Date(0));
+        assert.isFalse(/"(mounts|cityExtra|livingInstructors)"/.test(json(base)));
+        const f = world(3, 4, 2, 2);
+        await session.applySnapshot({ ...base, ...JSON.parse(json(saveExtraWriteFields(f))) } as typeof base);
+        const again = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
+        for (const k of SAVE_EXTRA_KEYS) assert.isTrue(k in again, `讀後再存應保留 ${k}`);
+    });
+
+    suite.test('送伺服器：欄位都不在 v64 白名單內（不送）', () => {
+        const known = new Set<string>(SERVER_SAVE_ROOTS);
+        assert.equals('', SAVE_EXTRA_KEYS.filter((k) => known.has(k)).join());
+    });
+
+    suite.test('送伺服器：城記錄登記為天下自有（WORLD_OWNED_ROOTS）', () => {
+        const cloud = source('core/managers/CloudSaveSync.ts');
+        for (const k of CITY_SAVE_EXTRA_KEYS) assert.isTrue(cloud.includes(`'${k}'`), `WORLD_OWNED_ROOTS 缺 ${k}`);
+    });
+
+    suite.test('官職順序與 city-officials.provisional.json 的 posts 同序（16 個）', () => {
+        const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/city-officials.provisional.json'), 'utf8')) as { posts: { id: string }[] };
+        assert.equals(data.posts.map((p) => p.id).join(), [...OFFICER_POST_ORDER].join());
+    });
+
+    return suite;
+}

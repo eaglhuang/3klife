@@ -32,6 +32,7 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields } from '../storage/SaveExtraFields';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
@@ -5859,6 +5860,7 @@ export class GameSession implements AcademyRecordPort {
         this._prison = createPrisonState<GeneralConfig>();
         this._prisonerGearNotices = [];
         this._fame = 0;
+        this._saveExtra = resetSaveExtraForNewWorld(this._saveExtra, this._fame);
         this._scorePoints = 0;
         this._autoNurtureTickets = 0;
         this._mainlineNurtureClearedOnce = false;
@@ -8339,6 +8341,8 @@ export class GameSession implements AcademyRecordPort {
     private _cityDevCounters: CityDevCounters = emptyCityDevCounters();
     /** 最近一次讀到或寫出的 cityDev 字串；旗標關閉時原樣寫回（沒有存過 cityDev 的存檔為 null，不寫欄位） */
     private _cityDevRaw: string | null = null;
+    /** v66 底座：讀進來的選填欄位原樣保留，存檔時寫回（玩法尚未接入，不清進度）；沒有資料為空物件 */
+    private _saveExtra: SaveExtraFields = {};
 
     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
@@ -13836,6 +13840,7 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
+            ...saveExtraWriteFields(this._saveExtra),
             ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),
@@ -13952,6 +13957,7 @@ export class GameSession implements AcademyRecordPort {
         this._territoryLevel = normalizeTerritoryLevel(snapshot.territoryLevel);
         // 舊檔沒有人口、民心：民心補 60，人口用舊算法（80000 + 1500 × 季數）的當下值
         this._cityEconomy = normalizeCityEconomy(snapshot.cityEconomy, INITIAL_POPULATION + 1500 * Math.max(0, this._clock.state.totalSeasonsElapsed));
+        this._saveExtra = saveExtraFieldsOf(snapshot);
         if (snapshot.cityDev !== undefined) {
             const full = decodeCityDevFull(snapshot.cityDev);
             this.commitCityDev(full.state, full.counters, typeof snapshot.cityDev === 'string' ? snapshot.cityDev : null);

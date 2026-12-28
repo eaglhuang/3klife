@@ -15,6 +15,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { SAVE_VERSION_LATEST } from '../assets/scripts/core/storage/SaveVersion';
+import { SAVE_EXTRA_KEYS } from '../assets/scripts/core/storage/SaveExtraFields';
 import {
     PlayerSaveService,
     PLAYER_SAVE_KEY,
@@ -279,7 +280,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
             // 存檔三欄位：伺服器未收（加白名單前只留本機）
             && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards' && k !== 'unificationSeen'
             // 城市規模與經驗：伺服器未收，先只留本機
-            && k !== 'cityDev').sort();
+            && k !== 'cityDev'
+            // v66 底座八欄：伺服器未收，先只留本機（SaveExtraFields；送伺服器前由 SyncServerRoots 濾掉）
+            && !(SAVE_EXTRA_KEYS as readonly string[]).includes(k)).sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         const onlyIface = iface.filter((k) => !whitelist.includes(k));
         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));

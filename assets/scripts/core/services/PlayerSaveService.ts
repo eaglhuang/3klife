@@ -184,6 +184,7 @@ import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/Payroll
 import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
 import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
 import { noteRestart, noteRestore, type RetiredRecord } from '../storage/SaveAutoResolve';
+import { saveExtraFieldsOf, saveExtraWriteFields, type CityExtraDisk, type MountRecord } from '../storage/SaveExtraFields';
 import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
 
 export const PLAYER_SAVE_KEY = 'player.save';
@@ -351,6 +352,14 @@ export interface PlayerSaveSnapshot {
     cityEconomy?: { population: number; morale: number; outingSeason?: { y: number; s: number; m: number } };
     /** 城市規模與經驗（CityDevelopment.encodeCityDevFull）；只在 ?cityTribute=1 時寫入；舊檔沒有時治所依人口推定一次；壞字串當預設；版號不升 */
     cityDev?: string;
+    /** v66 底座：城記錄合併（{城:{o,g,p,s}}，城 id 只寫一次；只存有資料的城與鍵）；天下類，重開天下清掉；版號不升（SaveExtraFields） */
+    cityExtra?: CityExtraDisk;
+    /** v66 底座：活教官標記（人物 id 清單）；沒有時不寫；重開天下保留；版號不升 */
+    livingInstructors?: string[];
+    /** v66 底座：坐騎（id＋取得年）；沒有時不寫；重開天下保留；版號不升 */
+    mounts?: MountRecord[];
+    /** v66 底座：放走俘虜名聲已領（只寫 true）；沒有時不寫；重開天下名聲歸零才清掉；版號不升 */
+    prisonerFameClaimed?: true;
     /** 待生效的太守府升級目標等級（PROG-2-0983）；季結後生效，舊檔沒有時沒有待生效升級；版號不升 */
     territoryUpgradePending?: number;
     /** 傭兵告別信收件匣（PROG-2-0985）；舊檔沒有時讀回空陣列；版號不升 */
@@ -887,6 +896,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     collectionState: true, storyMeta: true, occupancy: true, lifeSkills: true, groceryMarket: true, allyAid: true, familyState: true, officerState: true,
     sandtableMarkersPlaced: true, sandtableMarkerTerritories: true, governanceAssignments: true, autoGovernance: true, magistrateUid: true,
     territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, cityDev: true, territoryUpgradePending: true, farewellLetters: true,
+    cityExtra: true, livingInstructors: true, mounts: true, prisonerFameClaimed: true,
     loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
@@ -1083,6 +1093,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(snapshot.journalEntries !== undefined ? { journalEntries: normalizeJournalEntries(snapshot.journalEntries) } : {}),
         ...(snapshot.cityEconomy !== undefined ? { cityEconomy: normalizeCityEconomy(snapshot.cityEconomy, 0) } : {}),
         ...(typeof snapshot.cityDev === 'string' ? { cityDev: snapshot.cityDev } : {}),
+        ...saveExtraWriteFields(saveExtraFieldsOf(snapshot)),
         ...(snapshot.territoryLevel !== undefined ? { territoryLevel: normalizeTerritoryLevel(snapshot.territoryLevel) } : {}),
         ...(snapshot.territoryUpgradePending !== undefined && normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) !== undefined
             ? { territoryUpgradePending: normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) }
