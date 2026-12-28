@@ -1,0 +1,299 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 57fd6bc637..4bc1809811 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -40,7 +40,7 @@ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountState
+ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+-import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
++import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { rumorEnemyFactorOf } from '../systems/IntelService';
+@@ -12139,10 +12139,12 @@ export class GameSession implements AcademyRecordPort {
+         };
+     }
+ 
+-    /** 全境自動任命（一人一職） */
++    /** 全部自動任命（?cityTribute=1）：只填空位，手動任命保留；回傳這次新任命的格數（旗標關閉為 0） */
+     public autoAppointOfficersRealm(): number {
++        if (!cityTributeFlagged()) return 0;
+         const before = this.officerAppointments;
+-        this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
++        const r = fillEmptyOfficerPosts(this.officerPostCities(), Array.from(this.officerPostGenerals().values()), before, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id));
++        this._officerAppointments = r.appointments;
+         return appointmentChanges(before, this._officerAppointments);
+     }
+ 
+diff --git a/assets/scripts/core/systems/OfficerAppointModel.ts b/assets/scripts/core/systems/OfficerAppointModel.ts
+index 881a4d1d0b..40201678d0 100644
+--- a/assets/scripts/core/systems/OfficerAppointModel.ts
++++ b/assets/scripts/core/systems/OfficerAppointModel.ts
+@@ -16,6 +16,7 @@ import {
+     officialIncomeMulOf,
+     officialPostsOfCity,
+     officerPostBlockReason,
++    officerPostCityOrder,
+     withOfficialIncomeMul,
+     type OfficerAppointments,
+     type OfficerPostCity,
+@@ -219,6 +220,35 @@ export function autoAppointRealm(cities: readonly OfficerPostCity[], generals: r
+     return suggestion.appointments;
+ }
+ 
++/**
++ * 全部自動任命（只填空位）：現有任命（玩家手動的）原樣保留，只在沒人的開放官職上，從尚未任職、可派的武將挑適合度最高者（同分取 id 較小）。
++ * 活教官（isTeacher）只能任文學掾；沒人可派的格子維持當地官吏。filled 為這次新任命的格數。
++ */
++export function fillEmptyOfficerPosts(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], existing: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false): { appointments: OfficerAppointments; filled: number } {
++    let next: OfficerAppointments = existing;
++    let filled = 0;
++    const pool = generals.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
++    for (const city of officerPostCityOrder(cities, tuning)) {
++        for (const post of officialPostsOfCity(city, tuning)) {
++            if (next[city.cityId]?.[post.id] !== undefined) continue;
++            let best: OfficerPostGeneral | null = null;
++            let bestFit = -1;
++            for (const g of pool) {
++                if (officerPostBlockReason(g) !== null) continue;
++                if (appointmentOfGeneral(next, g.id) !== null) continue;
++                if (isTeacher(g.id) && post.id !== TEACHER_POST_ID) continue;
++                const fit = officialFitOf(post, g.stats);
++                if (fit > bestFit) { best = g; bestFit = fit; }
++            }
++            if (best !== null) {
++                next = appointOfficer(next, city.cityId, post.id, best.id);
++                filled++;
++            }
++        }
++    }
++    return { appointments: next, filled };
++}
++
+ /** 任命表裡的人數（畫面標題用） */
+ export function appointmentCount(appointments: OfficerAppointments): number {
+     let n = 0;
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index e198676d67..c474e8b029 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -31,8 +31,21 @@ function label(host: Node, name: string, value: string, box: UiBox, font: number
+     uiInk(l, uiMaterial(host), bold);
+ }
+ 
++/**
++ * 總表底部的「全部自動任命」（?cityTribute=1 才給）：hold 壓住存檔、autoAppoint 回傳新任命格數、toast 顯示結果。
++ * 按下後：壓住存檔 → 自動任命 → 放行存檔 → 重畫 → 吐司。
++ */
++export interface CityTributeTableActions {
++    hold(): () => Promise<void>;
++    autoAppoint(): number;
++    toast(message: string): void;
++}
++
++const AUTO_APPOINT_W = 132;
++const AUTO_APPOINT_H = 44;
++
+ /** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
+-export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr): UiPopupHandle {
++export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
+     const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
+     const flat = tr('ui.city_tribute_table.flat', '持平');
+     const words = {
+@@ -48,6 +61,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+     let h = 0;
+     /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
+     let expandedId: string | null = null;
++    let open = true;
+ 
+     const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
+         const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
+@@ -110,16 +124,34 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+         label(total, 'TotalGrainDiff', cityTributeDiffText(t.grainArrow, t.grainDiff, flat), inner(L.cols.grain.left, top + 20, L.cols.grain.w, 16), L.font.sub, false);
+ 
+         const footer = uiNode(body, 'Footer');
+-        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: L.footer.w, h: fh });
++        // 有按鈕時，文字欄讓出右邊的按鈕位
++        const textW = actions ? L.footer.w - AUTO_APPOINT_W - 8 : L.footer.w;
++        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: textW, h: fh });
+         label(footer, 'Forecast', model.forecastLine, fb(L.footer.top, 30), L.font.sub, false, true);
+         if (model.lostLine) label(footer, 'Lost', model.lostLine, fb(L.footer.top + 32, 16), L.font.sub, false, true);
++        if (actions) {
++            const bb = centered(w, h, { left: L.margin + L.footer.w - AUTO_APPOINT_W, top: L.footer.top + (L.footer.h - AUTO_APPOINT_H) / 2, w: AUTO_APPOINT_W, h: AUTO_APPOINT_H });
++            const btn = mountUiButton(footer, { id: 'city_tribute.auto_appoint', role: 'secondary', text: { key: 'ui.city_tribute_table.auto_appoint', zhTW: '全部自動任命' } }, (event) => {
++                if (event.type !== 'press') return;
++                const release = actions.hold();
++                const n = actions.autoAppoint();
++                void release().then(() => {
++                    if (!open) return;
++                    draw();
++                    actions.toast(n > 0
++                        ? tr('ui.city_tribute_table.auto_appoint.done', '全部自動任命完成：新任命 {0} 個官職', String(n))
++                        : tr('ui.city_tribute_table.auto_appoint.none', '沒有可以任命的空缺官職'));
++                });
++            });
++            btn.place(bb.x, bb.y, bb.w, bb.h);
++        }
+     };
+ 
+     const popup = mountUiPopup(parent, {
+         key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
+         close: { corner: true, mask: false }, back: false,
+     }, (event) => {
+-        if (event.type === 'close') { popup.destroy(); return; }
++        if (event.type === 'close') { open = false; popup.destroy(); return; }
+         if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
+     });
+     body = uiNode(popup.content, 'CityTributeBody');
+diff --git a/assets/scripts/ui/components/SeasonReportComposite.ts b/assets/scripts/ui/components/SeasonReportComposite.ts
+index 3fa721d772..49d99443bf 100644
+--- a/assets/scripts/ui/components/SeasonReportComposite.ts
++++ b/assets/scripts/ui/components/SeasonReportComposite.ts
+@@ -10,6 +10,7 @@ import { _decorator, Component, UITransform, Widget } from 'cc';
+ import { bindPopupEscape } from '../core/PopupEscape';
+ import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
+ import { services } from '../../core/managers/ServiceLoader';
++import { cityTributeFlagged } from '../../core/systems/CityTribute';
+ import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
+ import { CITY_TRIBUTE_ACTION, seasonReportReading } from '../reading/SeasonReportReading';
+ import { openCityTributeTable } from '../city-tribute/CityTributePage';
+@@ -95,7 +96,14 @@ export class SeasonReportComposite extends Component {
+         const host = this.node.parent;
+         if (!snapshot || !host) return;
+         const i18n = services().i18n;
+-        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args));
++        const session = services().session;
++        // 全部自動任命只在 ?cityTribute=1 出現；存檔走季報同一個壓存檔入口
++        const actions = cityTributeFlagged() ? {
++            hold: () => session.holdActionSaves(),
++            autoAppoint: () => session.autoAppointOfficersRealm(),
++            toast: (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 3 }),
++        } : undefined;
++        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args), actions);
+     }
+ 
+     private _close(): void {
+diff --git a/i18n-requests/PROG-1911-auto-appoint.json b/i18n-requests/PROG-1911-auto-appoint.json
+new file mode 100644
+index 0000000000..857c589187
+--- /dev/null
++++ b/i18n-requests/PROG-1911-auto-appoint.json
+@@ -0,0 +1,26 @@
++{
++  "task": "PROG-1911-auto-appoint",
++  "requests": [
++    {
++      "key": "ui.city_tribute_table.auto_appoint",
++      "zhTW": "全部自動任命",
++      "screen": "city-tribute-table",
++      "maxWidth": 6,
++      "note": "各城收益總表底部按鈕（?cityTribute=1）：只填空缺官職，手動任命保留。"
++    },
++    {
++      "key": "ui.city_tribute_table.auto_appoint.done",
++      "zhTW": "全部自動任命完成：新任命 {0} 個官職",
++      "screen": "city-tribute-table",
++      "maxWidth": 30,
++      "note": "吐司；{0} 為這次新任命的格數。"
++    },
++    {
++      "key": "ui.city_tribute_table.auto_appoint.none",
++      "zhTW": "沒有可以任命的空缺官職",
++      "screen": "city-tribute-table",
++      "maxWidth": 30,
++      "note": "吐司；沒有空缺或沒有可派武將時。"
++    }
++  ]
++}
+diff --git a/tests/OfficerAutoAppoint.test.ts b/tests/OfficerAutoAppoint.test.ts
+new file mode 100644
+index 0000000000..0e7bc5a651
+--- /dev/null
++++ b/tests/OfficerAutoAppoint.test.ts
+@@ -0,0 +1,85 @@
++/**
++ * OfficerAutoAppoint — 全部自動任命（?cityTribute=1）：只填空位的純函式測試
++ *
++ * 鎖住：手動任命保留；只填沒人的開放官職；回傳新任命格數；活教官只能任文學掾；
++ * 不能任職的武將不派；同分取 id 較小者、適合度最高者優先。
++ */
++import { TEACHER_POST_ID, appointOfficer, appointmentCount, appointmentOfGeneral, fillEmptyOfficerPosts } from '../assets/scripts/core/systems/OfficerAppointModel';
++import { officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import { assert, TestSuite } from './TestRunner';
++
++const stats = (v: number) => ({ str: v, int: v, lea: v, pol: v, cha: v });
++const gen = (id: string, v: number, extra: Partial<OfficerPostGeneral> = {}): OfficerPostGeneral => ({ id, name: `武將${id}`, status: 'Active', stats: stats(v), ...extra });
++const city = (id: string): OfficerPostCity => ({
++    cityId: id, tier: 'large', capital: false, specialties: [], terrainSkin: '', population: 4000, commerce: 80, fertility: 80, construction: 80,
++    security: 80, education: 50, tool: 60, fishing: 60, catering: 60, herding: 60, hasGovernor: true,
++} as OfficerPostCity);
++
++function manyGenerals(n: number, v: number): OfficerPostGeneral[] {
++    return Array.from({ length: n }, (_, i) => gen(`g${String(i).padStart(2, '0')}`, v));
++}
++
++export function createOfficerAutoAppointSuite(): TestSuite {
++    const suite = new TestSuite('全部自動任命（只填空位）');
++
++    suite.test('保留手動任命：已派的人不會被換掉，也不會被挪到別的職位', () => {
++        const existing: OfficerAppointments = appointOfficer({}, 'A', TEACHER_POST_ID, 'manual');
++        const next = fillEmptyOfficerPosts([city('A')], [gen('manual', 40), gen('strong', 95)], existing).appointments;
++        assert.equals('manual', next.A[TEACHER_POST_ID], '手動任命保留');
++        assert.equals(TEACHER_POST_ID, appointmentOfGeneral(next, 'manual')?.postId, '手動的人只在原職');
++    });
++
++    suite.test('只填空位：已有人的官職不動，其他開放官職才派人', () => {
++        const c = city('A');
++        const posts = officialPostsOfCity(c);
++        const first = posts[0].id;
++        const existing: OfficerAppointments = appointOfficer({}, 'A', first, 'g-manual');
++        const next = fillEmptyOfficerPosts([c], [gen('g-manual', 30), gen('strong', 95)], existing).appointments;
++        assert.equals('g-manual', next.A[first], '已派的官職不被覆寫');
++        assert.equals(next.A[posts[1].id], 'strong', '空的官職才由武將補上');
++    });
++
++    suite.test('回傳格數：只算這次新任命的官職，與任命表增加的格數一致', () => {
++        const c = city('A');
++        const pool = manyGenerals(30, 70);
++        const existing: OfficerAppointments = appointOfficer({}, 'A', officialPostsOfCity(c)[0].id, 'g00');
++        const r = fillEmptyOfficerPosts([c], pool, existing);
++        const openCount = officialPostsOfCity(c).length;
++        assert.equals(openCount - 1, r.filled, '空缺數＝開放數減已派的一格');
++        assert.equals(appointmentCount(r.appointments) - appointmentCount(existing), r.filled, '格數與表的增量相同');
++        const again = fillEmptyOfficerPosts([c], pool, r.appointments);
++        assert.equals(0, again.filled, '再按一次沒有空位，回傳 0');
++    });
++
++    suite.test('沒有可派武將時不寫入任命（當地官吏代管），回傳 0', () => {
++        const r = fillEmptyOfficerPosts([city('A')], [gen('dead', 99, { unavailable: '死亡' }), gen('away', 99, { status: 'Dead' })], {});
++        assert.equals(0, r.filled, '沒有可派的人');
++        assert.equals(0, appointmentCount(r.appointments), '任命表仍為空');
++    });
++
++    suite.test('不能任職的武將（出征、關押、死亡等）不會被派', () => {
++        const r = fillEmptyOfficerPosts([city('A')], [gen('marching', 99, { unavailable: '出征中' }), gen('ok', 50)], {});
++        assert.isTrue(appointmentOfGeneral(r.appointments, 'marching') === null, '出征中不派');
++        assert.equals('ok', appointmentOfGeneral(r.appointments, 'ok') ? 'ok' : '', '可派的人有任命');
++    });
++
++    suite.test('活教官只能任文學掾：其他官職不派，文學掾（若開放）才可派', () => {
++        const c = city('A');
++        const r = fillEmptyOfficerPosts([c], [gen('teacher', 99), gen('other', 40)], {}, undefined, (id) => id === 'teacher');
++        const held = appointmentOfGeneral(r.appointments, 'teacher');
++        if (held !== null) assert.equals(TEACHER_POST_ID, held.postId, '活教官只會出現在文學掾');
++        const open = officialPostsOfCity(c).some((p) => p.id === TEACHER_POST_ID);
++        if (!open) assert.isTrue(held === null, '文學掾沒開放時活教官不派');
++    });
++
++    suite.test('highest fit：第一個空缺官職派適合度最高的人，同分取 id 較小者', () => {
++        const c = city('A');
++        const firstPost = officialPostsOfCity(c)[0].id;
++        const high = fillEmptyOfficerPosts([c], [gen('lo', 50), gen('hi', 90)], {});
++        assert.equals('hi', high.appointments.A[firstPost], '適合度高者優先');
++        const tie = fillEmptyOfficerPosts([c], [gen('b', 80), gen('a', 80)], {});
++        assert.equals('a', tie.appointments.A[firstPost], '同分取 id 較小者');
++    });
++
++    return suite;
++}
