@@ -59,11 +59,13 @@ import { ACADEMY_CHRONICLE_TAG_MOOD_TURN } from '../../core/systems/nurture/Acad
 import { ACADEMY_MOOD_STAGES, moodTurnEventZhTw } from '../../core/systems/nurture/AcademyMood';
 import { AcademyActionError, createAcademySnapshot, isAcademyMidtermMissed, startAcademySummerCamp, type AcademyAdmission } from '../../core/systems/nurture/AcademyTrainingEngine';
 import {
+    assignSingleMentorSeat,
     assignYingchuanMentors,
     YINGCHUAN_GIMMICK,
     YINGCHUAN_MENTOR_CATALOG,
     yingchuanStateOf,
     type YingchuanMentorDef,
+    type YingchuanSeatHireDeps,
 } from '../../core/systems/nurture/YingchuanAcademy';
 import { applyClanPrestigeToAcademy } from '../../core/systems/MvpLoopController';
 import { computeAncestralStars, type AncestorRecord } from '../../core/systems/nurture/AcademyInheritAndMarks';
@@ -811,9 +813,72 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _pressReplacement(button: NoticeButton): void {
         const dep = this._deps.replacementNotice;
         if (!dep || !this._replacement) return;
+        if (button.action === 'PICK') { void this._pickReplacement(button); return; }
         this._replacement = applyNoticeButton(this._replacement, button);
         commitAcademyReplacementDeferrals(dep.storage, this._replacement);
         dep.hide?.();
+        this._deps.onChanged?.();
+    }
+
+    /**
+     * 「請這位來」：先用 assignSingleMentorSeat 補進真的空位（人選函式內再驗，不回算）。
+     * 失敗＝中性提示、不改任何狀態；成功＝流程記為已補、延期表寫回本機、存檔（save.write）；存檔失敗就還原。
+     */
+    private async _pickReplacement(button: NoticeButton): Promise<void> {
+        const dep = this._deps.replacementNotice;
+        const state = this._replacement;
+        const record = this._store.read();
+        if (!dep || !state || !state.pending || !record || this._busy || this._mode !== 'idle') return;
+        // 流程不接受（已處理、或人選不在告示上）→ 不動
+        const replacement = applyNoticeButton(state, button);
+        if (replacement === state) return;
+
+        const snap = record.committed as AcademyStateSnapshot;
+        const mentors = yingchuanStateOf(snap).mentors ?? [];
+        const departed = state.pending.departedTeacherId;
+        const seat = mentors.findIndex((m) => !!m && m.generalId === departed);
+        const card = this._mentorArchive.find((c) => c.uid === button.teacherId);
+        const fail = (): void => { this._deps.toast(this._t('sess.err.action')); };
+        if (seat < 0 || !card) { fail(); return; }
+
+        const def = this._mentorDef(card, this._mentorArchive.indexOf(card), this._ancestors);
+        const cardId = card.uid.startsWith(SUPPORT_MENTOR_UID_PREFIX) ? card.uid.slice(SUPPORT_MENTOR_UID_PREFIX.length) : null;
+        const candidate = cardId !== null ? { ...def, cardId } : def;
+        // 人選來源的名冊事實：來源武將陣亡、被囚、出征、任務中等一律擋（與人選清單同一規則，從嚴）
+        const facts = dep.candidateGeneralFacts?.() ?? new Map<string, ReplacementGeneralFact>();
+        const sourceFact = facts.get(card.sourceGeneralId);
+        const unavailable = sourceFact !== undefined && (sourceFact.dead || sourceFact.unavailable);
+        const locked = new Set(this._deps.lockedMentorIds(this._currentChild()?.id));
+        const hireDeps: YingchuanSeatHireDeps = {
+            isInRoster: (id) => isGeneralInRosterForVacancy(dep.generalStatusOf(id)),
+            isCaptive: () => unavailable,
+            isOnExpedition: () => unavailable,
+            isBorrowed: (id) => locked.has(id) || locked.has(card.uid),
+            isTeaching: (id) => mentors.some((m) => {
+                if (!m) return false;
+                const uid = (m as { uid?: unknown }).uid;
+                return m.generalId === id || uid === id || uid === SUPPORT_MENTOR_UID_PREFIX + id;
+            }),
+        };
+
+        const res = assignSingleMentorSeat(snap, seat, candidate, hireDeps);
+        if (!res.ok) { fail(); return; }
+
+        this._busy = true;
+        this._store.replace({ ...record, committed: res.state });
+        try {
+            await this._persist();
+        } catch {
+            this._store.replace(record);
+            this._deps.toast(this._t('sess.err.save'));
+            return;
+        } finally {
+            this._busy = false;
+        }
+        this._replacement = replacement;
+        commitAcademyReplacementDeferrals(dep.storage, replacement);
+        dep.hide?.();
+        this._refreshSession();
         this._deps.onChanged?.();
     }
 
