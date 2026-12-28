@@ -1,0 +1,431 @@
+diff --git a/assets/resources/data/life-duel.json b/assets/resources/data/life-duel.json
+index d85a1efc53..5082a3ea69 100644
+--- a/assets/resources/data/life-duel.json
++++ b/assets/resources/data/life-duel.json
+@@ -12,8 +12,8 @@
+   "dodgeCap": 0.15,
+   "dodgeDiffFull": 60,
+   "perGeneralQuarterCap": 3,
+-  "sparFriendlyInjuryChance": 0,
+-  "sparFriendlyInjuryNote": "待裁示：派工稿寫友好輸方 10% 輕傷，但 QLIFE-01 6.4.1／QACT-01 4.2 寫點到為止不受傷。係數預設 0（不傷，照規格）。",
++  "sparFriendlyInjuryChance": 0.1,
++  "sparFriendlyInjuryNote": "總PM 1228-0820 裁定：友好單挑輸方 10% 機率輕傷（休息一季），子女與未成年免。係數可調。",
+   "acceptRateLightInjuredDelta": -0.2,
+   "acceptRateArenaDelta": 0.2,
+   "injury": {
+diff --git a/assets/scripts/core/life/duel/DuelSparFlow.ts b/assets/scripts/core/life/duel/DuelSparFlow.ts
+index cb396ae71e..f97879f378 100644
+--- a/assets/scripts/core/life/duel/DuelSparFlow.ts
++++ b/assets/scripts/core/life/duel/DuelSparFlow.ts
+@@ -109,6 +109,18 @@ export function qDuelEnabled(isPreview: boolean, search: string | null | undefin
+     return isPreview === true && new URLSearchParams(search ?? '').get('qduel') === '1';
+ }
+ 
++/** 寫回決定（純函式）：已結算的一場才寫；輕傷寫進任務服務的受傷期（休養 1 季，重傷 2 季）；主角、未成年、子嗣不寫傷。 */
++export interface SparWriteBack {
++    injure: { generalId: string; seasons: number } | null;
++    friendship: boolean;
++}
++
++export function sparWriteBack(o: SparSettleOutcome | null): SparWriteBack {
++    if (!o || !o.started || !o.result) return { injure: null, friendship: false };
++    if (!o.injury || o.exempted) return { injure: null, friendship: true };
++    return { injure: { generalId: o.injury.targetId, seasons: o.injury.level === 'severe' ? 2 : 1 }, friendship: true };
++}
++
+ export function sparBlockKey(reason: string | undefined): string {
+     return `life.qduel.block.${reason ?? 'capReached'}`;
+ }
+diff --git a/assets/scripts/core/mission/service/IMissionService.ts b/assets/scripts/core/mission/service/IMissionService.ts
+index 725d2a10dd..a2290efc67 100644
+--- a/assets/scripts/core/mission/service/IMissionService.ts
++++ b/assets/scripts/core/mission/service/IMissionService.ts
+@@ -18,7 +18,7 @@ export type MissionErrorCode =
+ 
+ export interface MissionShortage { resource: 'grain' | 'troops' | 'gold' | 'silver' | 'energy'; need: number; have: number }
+ 
+-export type MissionEventKind = 'recon' | 'wait' | 'dispatch' | 'settled' | 'spawned' | 'expired';
++export type MissionEventKind = 'recon' | 'wait' | 'dispatch' | 'settled' | 'spawned' | 'expired' | 'injure';
+ export interface MissionEvent { kind: MissionEventKind; missionId: string; text: string }
+ 
+ export type MissionResult<T> =
+@@ -141,6 +141,8 @@ export interface IMissionService {
+     recon(cmd: ReconCommand): Promise<MissionResult<ReconResult>>;
+     wait(cmd: WaitCommand): Promise<MissionResult<WaitResult>>;
+     dispatch(cmd: DispatchCommand): Promise<MissionResult<DispatchResult>>;
++    /** 切磋輕重傷（QLIFE-01 6.4.1）：寫進既有 generalStates.injuredUntil，沿用受傷不可派遣與到期清除；不新增欄位 */
++    injureGeneral(cmd: { requestId: string; baseRevision?: number; generalId: string; seasons?: number }): Promise<MissionResult<{ injuredUntil: number }>>;
+     advanceSeason(cmd: AdvanceSeasonCommand): Promise<MissionResult<SeasonSettlementView>>;
+ 
+     // 同步
+diff --git a/assets/scripts/core/mission/service/OfflineMissionService.ts b/assets/scripts/core/mission/service/OfflineMissionService.ts
+index 090d16c130..03bfb13ce0 100644
+--- a/assets/scripts/core/mission/service/OfflineMissionService.ts
++++ b/assets/scripts/core/mission/service/OfflineMissionService.ts
+@@ -359,6 +359,20 @@ export class OfflineMissionService implements IMissionService {
+         });
+     }
+ 
++    /** 切磋輕重傷：寫進既有 generalStates.injuredUntil（與 generalState 效果同一欄位），同人取較晚的到期季。 */
++    public injureGeneral(cmd: { requestId: string; baseRevision?: number; generalId: string; seasons?: number }): Promise<MissionResult<{ injuredUntil: number }>> {
++        return this._guard(cmd, () => {
++            if (!cmd.generalId) return fail<{ injuredUntil: number }>('NO_EXECUTOR');
++            const season = this._host.season();
++            const seasons = Math.max(1, Math.floor(cmd.seasons ?? 1));
++            const states = (this._snap.generalStates ??= {});
++            const st = (states[cmd.generalId] ??= {});
++            st.injuredUntil = Math.max(st.injuredUntil ?? 0, season + seasons);
++            this._touch('injure');
++            return this._ok<{ injuredUntil: number }>({ injuredUntil: st.injuredUntil }, [], []);
++        });
++    }
++
+     // ───────────────────────── 換季 ─────────────────────────
+ 
+     /** 換季：到期結算 → 過期 → 延後連鎖 → 補板（呼叫時宿主的季已經是新季） */
+diff --git a/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts b/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
+index e9285edd41..6bdfdcd418 100644
+--- a/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
++++ b/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
+@@ -83,6 +83,8 @@ export interface DuelStageOptions {
+     speed?: number;
+     /** 每側的頭像（有給就用真頭像；沒給用彩色方塊） */
+     avatars?: Partial<Record<DuelSide, SpriteFrame>>;
++    /** 沒有頭像的一側改畫圓形徽章＋這個字（姓氏），不畫方塊 */
++    badges?: Partial<Record<DuelSide, string>>;
+ }
+ 
+ export class DuelStageView {
+@@ -125,9 +127,16 @@ export class DuelStageView {
+             }
+             view.seed = side === 'a' ? 11 : 29;
+             view.focusDistance = 0;
+-            view.setup(color, opts.headH);
+             const avatar = opts.avatars?.[side];
+-            if (avatar) view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
++            const badge = opts.badges?.[side];
++            if (avatar) {
++                view.setup(color, opts.headH);
++                view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
++            } else if (badge) {
++                view.setBadge(color, opts.headH, badge);
++            } else {
++                view.setup(color, opts.headH);
++            }
+             view.root.active = true;
+             view.root.setPosition(-dir * half, 0, 0);
+             addChildInherit(this.root, view.root);
+diff --git a/assets/scripts/ui/life/cocos/DuelSparPanel.ts b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
+index e69588a3bf..fc09355a9b 100644
+--- a/assets/scripts/ui/life/cocos/DuelSparPanel.ts
++++ b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
+@@ -6,7 +6,9 @@
+  * 頭像用本面板自己的池子：播完 stop 時 clearFaceFrames 還回，不留貼圖。
+  * 流程狀態由本實例的 SparFlowRunner 持有；destroy() 會放掉所有待決的彈窗與演出，流程以 null 結束。
+  */
+-import { _decorator, Color, Component, Label, Node, resources, SpriteFrame, UITransform } from 'cc';
++import { _decorator, Color, Component, Label, Node, SpriteFrame, UITransform } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../../core/systems/ResourceScope';
+ import clipsJson from '../../../../resources/data/q-motion-clips.json';
+ import budgetJson from '../../../../resources/data/q-anim-budget.json';
+ import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
+@@ -48,6 +50,8 @@ export class DuelSparPanel {
+     private rows: UiButtonHandle[] = [];
+     private pendingCancel = new Set<() => void>();
+     private playToken = 0;
++    /** 每場演出開一個資源範圍；演完停舞台後 dispose，借來的頭像一次還清 */
++    private res: ResourceScope | null = null;
+     private destroyed = false;
+ 
+     constructor(private readonly parent: Node, private readonly t: (key: string, ...args: string[]) => string) {}
+@@ -177,11 +181,20 @@ export class DuelSparPanel {
+ 
+     /** 讀兩人的 Q 頭圖；沒有的回 null（用彩色方塊，名字照樣寫在上方）。 */
+     private loadFrames(ids: readonly string[]): Promise<(SpriteFrame | null)[]> {
+-        return Promise.all(ids.map((id) => new Promise<SpriteFrame | null>((resolve) => {
++        this.res ??= services().resource.scope('DuelSparPanel');
++        const scope = this.res;
++        return Promise.all(ids.map(async (id) => {
+             const path = qHeadPath(id, null);
+-            if (!path) { resolve(null); return; }
+-            resources.load(path, SpriteFrame, (err, frame) => resolve(err || !frame ? null : frame));
+-        })));
++            if (!path) return null;
++            const lease = await scope.load<SpriteFrame>(path, 'sprite');
++            return lease ? lease.asset : null;
++        }));
++    }
++
++    /** 演完：停舞台後還清這場借的圖。 */
++    private releaseRes(): void {
++        this.res?.dispose();
++        this.res = null;
+     }
+ 
+     private play(o: SparSettleOutcome, pair: SparPair, done: () => void): void {
+@@ -194,6 +207,7 @@ export class DuelSparPanel {
+             this.pendingCancel.delete(cancelPlay);
+             if (this.stage) this.stage.stop();
+             if (this.stageNode) this.stageNode.active = false;
++            this.releaseRes();
+             done();
+         };
+         const cancelPlay = (): void => finish();
+@@ -208,11 +222,15 @@ export class DuelSparPanel {
+             const avatars: Partial<Record<DuelSide, SpriteFrame>> = {};
+             if (fa) avatars.a = fa;
+             if (fb) avatars.b = fb;
++            const badges: Partial<Record<DuelSide, string>> = {};
++            if (!fa) badges.a = pair.ownName.charAt(0);
++            if (!fb) badges.b = pair.oppName.charAt(0);
+             const ok = stage.start(o.result!, {
+                 headH: 80,
+                 colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)],
+                 speed: 1,
+                 avatars,
++                badges,
+             }, finish);
+             if (!ok) finish();
+         });
+@@ -237,6 +255,7 @@ export class DuelSparPanel {
+         this.pendingCancel.clear();
+         this.closePick();
+         this.stage?.stop();
++        this.releaseRes();
+         this.stage = null;
+         this.stageNode?.destroy();
+         this.stageNode = null;
+diff --git a/assets/scripts/ui/life/cocos/DuelSparTextZh.ts b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
+index 4c0a876fa0..729b8eb5ea 100644
+--- a/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
++++ b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
+@@ -3,7 +3,7 @@
+  */
+ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
+     'life.qduel.mode.title': '切磋模式',
+-    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。',
++    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
+     'life.qduel.mode.serious': '認真切磋',
+     'life.qduel.mode.friendly': '點到為止',
+     'life.qduel.pick.title': '派誰上場',
+@@ -14,7 +14,7 @@ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
+     'life.qduel.result.ok': '知道了',
+     'life.qduel.result.win': '{0} 勝出（{1} 回合）。',
+     'life.qduel.result.draw': '平手（{0} 回合）。',
+-    'life.qduel.result.note': '本次只看勝負，傷勢與好感未寫回。',
++    'life.qduel.result.note': '好感已結算；受傷者休養期間不能派出。',
+     'life.qduel.block.declined': '對方婉拒了切磋，本次不扣次數。',
+     'life.qduel.block.modeDisabled': '死鬥尚未開放。',
+     'life.qduel.block.alreadySettled': '這場切磋已經結算過了。',
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index 14a3d5a693..5e44beda6d 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -41,7 +41,7 @@ import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+ import { DuelSparPanel } from './DuelSparPanel';
+ import { PREVIEW } from 'cc/env';
+ import { DUEL_SPAR_ZH } from './DuelSparTextZh';
+-import { qDuelEnabled, runSparFlow, sparCandidateOf, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
++import { qDuelEnabled, runSparFlow, sparCandidateOf, sparWriteBack, type SparCandidate, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
+ import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { MaterialPlate } from '../../components/MaterialPlate';
+@@ -573,10 +573,21 @@ export class LifeCityMapPanel extends Component {
+         const oppReal = layer.realIdOf(lifeId);
+         const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
+         if (!oppSrc) return false;
++        // 受傷中（任務服務 generalStates.injuredUntil）＝輕傷：接受率 −20%
++        const snap = s.missionService?.getSnapshot();
++        const injuredNow = (id: string): boolean => {
++            const until = snap?.generalStates?.[id]?.injuredUntil;
++            return until !== undefined && s.currentSeasonIndex < until;
++        };
++        const mark = (c: SparCandidate): SparCandidate => {
++            if (injuredNow(c.general.id)) c.general.injury = 'light';
++            return c;
++        };
+         const own = s.getDeployableGenerals()
+             .filter((g) => g.id !== oppReal)
+-            .map((g) => sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage));
++            .map((g) => mark(sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage)));
+         if (own.length === 0) return false;
++        const opp = mark(sparCandidateOf(oppSrc, deriveGeneralStage));
+         const t = (key: string, ...args: string[]): string => {
+             const v = services().i18n.t(key, ...args);
+             if (v && v !== key) return v;
+@@ -584,17 +595,27 @@ export class LifeCityMapPanel extends Component {
+         };
+         if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
+         const panel = this.sparPanel;
++        let seed = 0;
+         void runSparFlow({
+             view: panel.view(),
+             runner: panel.runner,
+             own,
+-            opp: sparCandidateOf(oppSrc, deriveGeneralStage),
++            opp,
+             quota: { consume: () => s.consumeDuelInteraction() },
+             quarter: s.currentSeasonIndex,
+             atArena: false,
+             affinityOf: (ownId) => s.pairAffinity(ownId, oppReal),
+-            seedFor: () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0,
++            seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
+             t,
++        }).then(async (o) => {
++            // 寫回：好感走既有 applyFriendshipAction（含每季上限）；輕傷走任務服務的受傷期（同 requestId 冪等）
++            const wb = sparWriteBack(o);
++            if (!wb.friendship && !wb.injure) return;
++            if (wb.friendship) s.applyFriendshipAction('life_auto_greet', oppReal);
++            if (wb.injure) {
++                await s.missionService?.injureGeneral({ requestId: `duel:${seed}:${s.currentSeasonIndex}`, generalId: wb.injure.generalId, seasons: wb.injure.seasons });
++            }
++            if (s.hasSaveService) await s.save();
+         }).catch(() => undefined);
+         return true;
+     }
+diff --git a/i18n-requests/qduel-spar-1231.json b/i18n-requests/qduel-spar-1231.json
+index e04c70e00a..a29ee978b3 100644
+--- a/i18n-requests/qduel-spar-1231.json
++++ b/i18n-requests/qduel-spar-1231.json
+@@ -10,9 +10,9 @@
+     },
+     {
+       "key": "life.qduel.mode.body",
+-      "zhTW": "點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。",
++      "zhTW": "點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。",
+       "screen": "life",
+-      "maxWidth": 46,
++      "maxWidth": 69,
+       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+     },
+     {
+@@ -87,9 +87,9 @@
+     },
+     {
+       "key": "life.qduel.result.note",
+-      "zhTW": "本次只看勝負，傷勢與好感未寫回。",
++      "zhTW": "好感已結算；受傷者休養期間不能派出。",
+       "screen": "life",
+-      "maxWidth": 22,
++      "maxWidth": 24,
+       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+     },
+     {
+diff --git a/tests/mission/MissionProjection.test.ts b/tests/mission/MissionProjection.test.ts
+index e974787b7d..0f33611384 100644
+--- a/tests/mission/MissionProjection.test.ts
++++ b/tests/mission/MissionProjection.test.ts
+@@ -169,7 +169,7 @@ export function createMissionProjectionSuite(): TestSuite {
+         const stub = (): MissionResult<never> => ({ ok: false, code: 'NO_MISSION', text: 'stub' });
+         const svc: IMissionService = {
+             getBoard: stub, getDetail: stub, getCandidates: stub, getHistory: stub, getVolunteers: () => ({}),
+-            recon: async () => stub(), wait: async () => stub(), dispatch: async () => stub(), advanceSeason: async () => stub(),
++            recon: async () => stub(), wait: async () => stub(), dispatch: async () => stub(), injureGeneral: async () => stub(), advanceSeason: async () => stub(),
+             getSnapshot: () => ({ version: 2, revision: 0, rng: { seed: 1, serial: 0 }, season: 1, missions: [], history: [], flags: {} }),
+             loadSnapshot: () => undefined, onChanged: () => () => undefined,
+         };
+diff --git a/tests/mission/SparInjury.test.ts b/tests/mission/SparInjury.test.ts
+new file mode 100644
+index 0000000000..4f58759375
+--- /dev/null
++++ b/tests/mission/SparInjury.test.ts
+@@ -0,0 +1,98 @@
++/**
++ * SparInjury.test.ts — 切磋輕傷寫回（任務服務 injureGeneral＋切磋寫回決定，PROG-2-10231 qduel）
++ */
++import { TestSuite, assert } from '../TestRunner';
++import { OfflineMissionService } from '../../assets/scripts/core/mission/service/OfflineMissionService';
++import { FakeMissionHost, mkGeneral, realBundle } from './missionTestKit';
++import { resetSparSettlements, settleSpar, type SparGeneral, type SparSettleInput } from '../../assets/scripts/core/life/duel/DuelSpar';
++import { sparWriteBack } from '../../assets/scripts/core/life/duel/DuelSparFlow';
++
++const stats = (v: number) => ({ str: v, int: v, lea: v, pol: v, cha: v });
++
++function quotaCounter() {
++    const q = {
++        used: 0,
++        consume(): 'free' {
++            q.used += 1;
++            return 'free';
++        },
++    };
++    return q;
++}
++
++function host(season: number): FakeMissionHost {
++    const h = new FakeMissionHost();
++    h.seasonNow = season;
++    h.roster = [mkGeneral({ id: 'g1', name: '甲', stats: stats(60) })];
++    return h;
++}
++
++function settleInput(over: Partial<SparSettleInput> = {}): SparSettleInput {
++    const strong: SparGeneral = { id: 'mine', force: 97, intellect: 75 };
++    const weak: SparGeneral = { id: 'g1', force: 40, intellect: 40 };
++    return { own: strong, opp: weak, mode: 'serious', seed: 99, quarter: 1, atArena: false, affinity: 100, ...over };
++}
++
++export function createSparInjurySuite(): TestSuite {
++    const suite = new TestSuite('SparInjury 切磋輕傷寫回 (PROG-2-10231)');
++
++    suite.test('寫回→存檔→重載仍受傷；到期後恢復', async () => {
++        const h = host(1);
++        const svc = new OfflineMissionService(realBundle(), h, null, 7);
++        const r = await svc.injureGeneral({ requestId: 'd1', generalId: 'g1', seasons: 1 });
++        assert.isTrue(r.ok, '寫回應成功');
++        const saved = JSON.parse(JSON.stringify(svc.getSnapshot()));
++        const h2 = host(1);
++        const svc2 = new OfflineMissionService(realBundle(), h2, saved, 7);
++        assert.equals(2, svc2.getSnapshot().generalStates?.g1?.injuredUntil ?? -1, '重載後仍受傷（到期季 2）');
++        h2.seasonNow = 2;
++        await svc2.advanceSeason({ requestId: 'adv2' });
++        assert.isTrue(!svc2.getSnapshot().generalStates?.g1, '到期後狀態清除');
++    });
++
++    suite.test('同人多次受傷取較晚的到期季；同 requestId 冪等', async () => {
++        const svc = new OfflineMissionService(realBundle(), host(1), null, 7);
++        await svc.injureGeneral({ requestId: 'a', generalId: 'g1', seasons: 1 });
++        await svc.injureGeneral({ requestId: 'b', generalId: 'g1', seasons: 3 });
++        assert.equals(4, svc.getSnapshot().generalStates?.g1?.injuredUntil ?? -1, '取較晚的到期季');
++        const again = await svc.injureGeneral({ requestId: 'b', generalId: 'g1', seasons: 9 });
++        assert.isTrue(again.ok && again.value.injuredUntil === 4, '同 requestId 回傳第一次的結果');
++        assert.equals(4, svc.getSnapshot().generalStates?.g1?.injuredUntil ?? -1, '重送不改狀態');
++    });
++
++    suite.test('未成年不寫傷（寫回決定為空）', () => {
++        resetSparSettlements();
++        for (let s = 1; s <= 120; s++) {
++            resetSparSettlements();
++            const o = settleSpar(settleInput({ seed: s, opp: { id: 'g1', force: 40, intellect: 40, stage: 'unveiling' } }), quotaCounter());
++            assert.isTrue(sparWriteBack(o).injure === null, `seed ${s} 未成年不寫傷`);
++        }
++    });
++
++    suite.test('成年輸方可寫輕傷（休養 1 季）或重傷（2 季）', () => {
++        let injured = 0;
++        for (let s = 1; s <= 80; s++) {
++            resetSparSettlements();
++            const wb = sparWriteBack(settleSpar(settleInput({ seed: s }), quotaCounter()));
++            if (wb.injure) {
++                injured++;
++                assert.isTrue(wb.injure.seasons === 1 || wb.injure.seasons === 2, '季數只會是 1 或 2');
++                assert.equals('g1', wb.injure.generalId);
++            }
++        }
++        assert.isTrue(injured > 0, '應有寫回的場次');
++    });
++
++    suite.test('同一場不重複寫回：第二次結算被擋，寫回決定為空', () => {
++        resetSparSettlements();
++        const q = quotaCounter();
++        const first = settleSpar(settleInput({ seed: 5 }), q);
++        const second = settleSpar(settleInput({ seed: 5 }), q);
++        assert.equals('alreadySettled', second.reason ?? '');
++        assert.isTrue(sparWriteBack(second).injure === null, '重複不寫');
++        assert.isTrue(sparWriteBack(first).friendship, '第一次才寫好感');
++        assert.isFalse(sparWriteBack(second).friendship, '重複不寫好感');
++    });
++
++    return suite;
++}
