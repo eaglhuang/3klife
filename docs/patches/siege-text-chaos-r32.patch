@@ -113,7 +113,7 @@ index 115610b65a..7091aaf523 100644
 +    return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next), streak: 0 };
  }
 diff --git a/assets/scripts/core/systems/SiegeText.ts b/assets/scripts/core/systems/SiegeText.ts
-index 375207d1ee..1c751a85bf 100644
+index 375207d1ee..0ee458a93e 100644
 --- a/assets/scripts/core/systems/SiegeText.ts
 +++ b/assets/scripts/core/systems/SiegeText.ts
 @@ -28,6 +28,15 @@ export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly Ci
@@ -125,7 +125,7 @@ index 375207d1ee..1c751a85bf 100644
 +    const city = siegeCityName(war.cityId, tr);
 +    const siege = sieges.find((s) => s.cityId === war.cityId && s.nationId === war.nationId);
 +    return siege
-+        ? tr('battle.lordwar.body_siege', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。', city, String(siege.seasonsLeft))
++        ? tr('battle.lordwar.body_siege', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}須在 {1} 季內應戰，到期沒守會丟這座城。', city, String(siege.seasonsLeft))
 +        : tr('battle.lordwar.body_siege_safe', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。', city);
 +}
 +
@@ -163,7 +163,7 @@ index 4b3816dfc1..5e52d6f23f 100644
                  { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped.add(war.warId); if (onLater) onLater(); else this._chooseSortieMode(); } },
 diff --git a/i18n-requests/PROG-siege-text-1228.json b/i18n-requests/PROG-siege-text-1228.json
 new file mode 100644
-index 0000000000..50a8ea6988
+index 0000000000..f5eefae0cd
 --- /dev/null
 +++ b/i18n-requests/PROG-siege-text-1228.json
 @@ -0,0 +1,19 @@
@@ -172,7 +172,7 @@ index 0000000000..50a8ea6988
 +  "requests": [
 +    {
 +      "key": "battle.lordwar.body_siege",
-+      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。",
++      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}須在 {1} 季內應戰，到期沒守會丟這座城。",
 +      "screen": "守城戰詢問窗內文（會丟城）",
 +      "maxWidth": 150,
 +      "note": "只在 ?rivalGrowth=1；{0}＝城名、{1}＝剩餘季數"
@@ -209,10 +209,10 @@ index 0ba8dc65fb..ea1d6c89ea 100644
              const world = nations(lands);
 diff --git a/tests/SiegeDefenseBody.test.ts b/tests/SiegeDefenseBody.test.ts
 new file mode 100644
-index 0000000000..6c3c0940d7
+index 0000000000..6f62a1a93f
 --- /dev/null
 +++ b/tests/SiegeDefenseBody.test.ts
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,16 @@
 +import { siegeDefenseBody, type SiegeTr } from '../assets/scripts/core/systems/SiegeText';
 +import { assert, TestSuite } from './TestRunner';
 +
@@ -224,6 +224,7 @@ index 0000000000..6c3c0940d7
 +        const war = { cityId: 'jiangling', nationId: 'wei' };
 +        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).startsWith('battle.lordwar.body_siege|'));
 +        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).endsWith('|2'));
++        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], (_k, zh) => zh).includes('{0}須在 {1} 季內應戰'));
 +        assert.isTrue(siegeDefenseBody(war, [], tr).startsWith('battle.lordwar.body_siege_safe|'));
 +    });
 +    return suite;
