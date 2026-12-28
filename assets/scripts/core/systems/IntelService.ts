@@ -17,17 +17,17 @@ import zhCN from '../../../resources/i18n/parts/INTEL.zh-CN.json';
 import en from '../../../resources/i18n/parts/INTEL.en.json';
 import ja from '../../../resources/i18n/parts/INTEL.ja.json';
 
-/** presence＝只回答下一季有沒有動靜（候選檔位用） */
-export type IntelDetail = 'presence' | 'direction' | 'kinds' | 'targets';
+/** presence＝只回答下一季有沒有動靜 */
+export type IntelDetail = 'presence' | 'direction' | 'targets';
 export type IntelDirection = 'hostile' | 'friendly' | 'neutral' | 'quiet' | 'moving' | 'unknown';
 
 export interface IntelTier {
     readonly id: string;
     readonly cost: number;
-    /** 0～1；低於 1 的檔位會有固定的「說不準」結果 */
+    /** 0～1：方向說得準的比例 */
     readonly accuracy: number;
-    /** 「有沒有動靜」的可信度；有給的檔位才走分欄判定（accuracy 只管方向） */
-    readonly presenceAccuracy?: number;
+    /** 0～1：「有沒有動靜」說得準的比例；低於 1 會有固定的「說不準」結果 */
+    readonly presenceAccuracy: number;
     readonly detail: IntelDetail;
     readonly nameKey: string;
 }
@@ -69,7 +69,7 @@ export interface IntelReport {
     /** false＝這次探子說不準，細節全部不給 */
     readonly reliable: boolean;
     readonly direction: IntelDirection;
-    /** detail 為 kinds 以上才有：對玩家的行動種類 */
+    /** detail 為 targets 才有：對玩家的行動種類 */
     readonly kinds?: readonly WorldActionKind[];
     /** detail 為 targets 才有：該國下一季全部對外行動（含對象） */
     readonly actions?: readonly IntelAction[];
@@ -110,7 +110,7 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
     if (typeof obj?.currency !== 'string' || !Array.isArray(obj.tiers) || obj.tiers.length === 0) {
         throw new Error('intel-purchase: 缺 currency 或 tiers');
     }
-    const details: readonly string[] = ['presence', 'direction', 'kinds', 'targets'];
+    const details: readonly string[] = ['presence', 'direction', 'targets'];
     const tiers: IntelTier[] = obj.tiers.map((t: Record<string, unknown>) => {
         const tier: IntelTier = {
             id: String(t.id ?? ''),
@@ -118,17 +118,17 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
             accuracy: Number(t.accuracy),
             detail: t.detail as IntelDetail,
             nameKey: String(t.nameKey ?? ''),
-            ...(t.presenceAccuracy !== undefined ? { presenceAccuracy: Number(t.presenceAccuracy) } : {}),
+            presenceAccuracy: Number(t.presenceAccuracy),
         };
         if (!tier.id || !Number.isInteger(tier.cost) || tier.cost <= 0) throw new Error(`intel-purchase: 檔位 ${tier.id} 價格不合法`);
         if (!(tier.accuracy >= 0 && tier.accuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 準確度不合法`);
-        if (tier.presenceAccuracy !== undefined && !(tier.presenceAccuracy >= 0 && tier.presenceAccuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 有無動靜可信度不合法`);
+        if (!(tier.presenceAccuracy >= 0 && tier.presenceAccuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 有無動靜可信度不合法`);
         if (!details.includes(tier.detail)) throw new Error(`intel-purchase: 檔位 ${tier.id} detail 不合法`);
         return tier;
     });
     for (let i = 1; i < tiers.length; i++) {
         if (tiers[i].cost < tiers[i - 1].cost || tiers[i].accuracy < tiers[i - 1].accuracy
-            || (tiers[i].presenceAccuracy ?? 1) < (tiers[i - 1].presenceAccuracy ?? 0)) {
+            || tiers[i].presenceAccuracy < tiers[i - 1].presenceAccuracy) {
             throw new Error('intel-purchase: 檔位需依價格與準確度遞增');
         }
     }
@@ -164,20 +164,14 @@ function fnv1a(text: string): number {
     return h >>> 0;
 }
 
-export function isIntelMisread(season: number, nationId: string, tier: IntelTier): boolean {
-    if (tier.accuracy >= 1) return false;
-    const bucket = fnv1a(`${season}|${nationId}|${tier.id}`) % 10000;
-    return bucket >= Math.round(tier.accuracy * 10000);
-}
-
-/** 分欄檔位共用同一顆骰（不含檔位）：可信度高的檔位一定涵蓋低的，高級不會輸低級 */
+/** 各檔位共用同一顆骰（不含檔位）：可信度高的一定涵蓋低的，高級不會輸低級 */
 function sharedRoll(season: number, nationId: string, field: 'presence' | 'direction', accuracy: number): boolean {
     return fnv1a(`${season}|${nationId}|${field}`) % 10000 < Math.round(accuracy * 10000);
 }
 
 function buildSplitReport(actions: readonly IntelAction[], nationId: string, season: number, tier: IntelTier): IntelReport {
     const base = { nationId, season, tierId: tier.id };
-    if (!sharedRoll(season, nationId, 'presence', tier.presenceAccuracy ?? 1)) return { ...base, reliable: false, direction: 'unknown' };
+    if (!sharedRoll(season, nationId, 'presence', tier.presenceAccuracy)) return { ...base, reliable: false, direction: 'unknown' };
     if (actions.length === 0) return { ...base, reliable: true, direction: 'quiet', ...(tier.detail === 'targets' ? { kinds: [], actions: [] } : {}) };
     if (tier.detail === 'presence' || !sharedRoll(season, nationId, 'direction', tier.accuracy)) return { ...base, reliable: true, direction: 'moving' };
     const direction = directionOf(actions);
@@ -198,15 +192,7 @@ function directionOf(actions: readonly IntelAction[]): IntelDirection {
 export function buildIntelReport(events: readonly WorldEventInput[], nationId: string, season: number, tier: IntelTier): IntelReport {
     const own = events.filter((e) => e.nationId === nationId);
     const actions: IntelAction[] = own.map((e) => ({ kind: e.kind as WorldActionKind, ...(e.targetNationId ? { targetNationId: e.targetNationId } : {}) }));
-    if (tier.presenceAccuracy !== undefined) return buildSplitReport(actions, nationId, season, tier);
-    if (isIntelMisread(season, nationId, tier)) {
-        return { nationId, season, tierId: tier.id, reliable: false, direction: 'unknown' };
-    }
-    const direction = directionOf(actions);
-    if (tier.detail === 'direction') return { nationId, season, tierId: tier.id, reliable: true, direction };
-    const kinds = Array.from(new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind)));
-    if (tier.detail === 'kinds') return { nationId, season, tierId: tier.id, reliable: true, direction, kinds };
-    return { nationId, season, tierId: tier.id, reliable: true, direction, kinds, actions };
+    return buildSplitReport(actions, nationId, season, tier);
 }
 
 /** 購買情報：先扣款（失敗不給情報），再預演下一季並組報告。純函式，除扣款外無副作用 */
@@ -220,16 +206,6 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
     const events = previewNextSeason(input);
     return { ok: true, cost: tier.cost, report: buildIntelReport(events, input.nationId, input.nextSeason, tier) };
 }
-
-/** 候選檔位（暫定、待裁，預設不用）：便宜只答有無動靜、中級給方向、高級給對象與件數 */
-export const INTEL_PURCHASE_CANDIDATE: IntelPurchaseData = {
-    currency: 'silver',
-    tiers: [
-        { id: 'rumor', cost: 25, accuracy: 0, presenceAccuracy: 0.95, detail: 'presence', nameKey: 'intel.tier.rumor' },
-        { id: 'scout', cost: 60, accuracy: 0.9, presenceAccuracy: 0.95, detail: 'direction', nameKey: 'intel.tier.scout' },
-        { id: 'spy', cost: 120, accuracy: 1, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
-    ],
-};
 
 /** 給 UI 用的檔位清單（已依價格排序） */
 export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {

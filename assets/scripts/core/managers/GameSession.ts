@@ -593,7 +593,8 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
 import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
-import { applyFalseIntel, type FalseIntelResult } from '../systems/FalseIntelService';
+import { applyFalseIntel } from '../systems/FalseIntelService';
+import { intelKey, normalizeFalseIntel, normalizeIntelBought, type PlantedIntel } from '../systems/IntelSave';
 import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
 import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
 import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
@@ -6408,11 +6409,11 @@ export class GameSession implements AcademyRecordPort {
     /** 下一季抽天下事件時用的季序號：換季先推進時間才抽，所以是目前 +1 */
     public get nextSeasonIndex(): number { return this._clock.state.totalSeasonsElapsed + 1; }
 
-    /** 本季打聽過的情報（鍵「季|勢力」），不入檔；同季同勢力再看不扣款 */
+    /** 本季打聽過的情報（鍵「季|勢力」），存檔 intelBought；同季同勢力再看不扣款 */
     public readonly intelMemo = new Map<string, IntelMemo>();
 
-    /** 放出去、下一季生效的假消息（鍵勢力 id），不入檔 */
-    public readonly falseIntel = new Map<string, FalseIntelResult>();
+    /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
+    public readonly falseIntel = new Map<string, PlantedIntel>();
 
     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
     public get rivals(): RivalWorld {
@@ -12725,6 +12726,8 @@ export class GameSession implements AcademyRecordPort {
             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
             rivals: this._rivals,
             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
+            ...(this.intelMemo.size > 0 ? { intelBought: Array.from(this.intelMemo.values()) } : {}),
+            ...(this.falseIntel.size > 0 ? { falseIntel: Array.from(this.falseIntel.values()) } : {}),
             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
             ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
@@ -13272,8 +13275,7 @@ export class GameSession implements AcademyRecordPort {
         this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
         this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
-        this.intelMemo.clear();
-        this.falseIntel.clear();
+        this._restoreIntel(snapshot);
         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
         this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
@@ -13359,12 +13361,22 @@ export class GameSession implements AcademyRecordPort {
         return { rivals, ...(player ? { player } : {}) };
     }
 
+    /** 舊檔缺欄位＝空；時鐘要先還原，過季的資料丟掉 */
+    private _restoreIntel(snapshot: Pick<PlayerSaveSnapshot, 'intelBought' | 'falseIntel'>): void {
+        const next = this.nextSeasonIndex;
+        this.intelMemo.clear();
+        this.falseIntel.clear();
+        for (const memo of normalizeIntelBought(snapshot.intelBought, next)) this.intelMemo.set(intelKey(next, memo.report.nationId), memo);
+        for (const planted of normalizeFalseIntel(snapshot.falseIntel, next)) this.falseIntel.set(planted.nationId, planted);
+    }
+
     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
     private _runWorldStage(): void {
         const season = this._clock.state.totalSeasonsElapsed;
         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
         const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce(applyFalseIntel, events) } : {}) });
         this.falseIntel.clear();
+        this.intelMemo.clear();
         // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
         const out = this.isAdultHousehold() ? staged : { ...staged, inputs: staged.inputs.filter((e) => e.kind !== 'marriage') };
         this._rivals = { nations: out.nations };

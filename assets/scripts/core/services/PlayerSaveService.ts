@@ -1,3 +1,5 @@
+import type { IntelMemo } from '../systems/IntelService';
+import type { PlantedIntel } from '../systems/IntelSave';
 import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
 import { isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet, type SeasonFriendshipNet } from '../systems/SeasonFriendshipCap';
 import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
@@ -478,6 +480,10 @@ export interface PlayerSaveSnapshot {
     pendingAcademyYearSeasons?: number;
     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
     worldStage?: WorldStageSave;
+    /** 本季打聽過的情報（選填，只留本機） */
+    intelBought?: IntelMemo[];
+    /** 放出去、下一季生效的假消息（選填，只留本機） */
+    falseIntel?: PlantedIntel[];
     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
     playerOriginId?: string;
     /** 玩家自選的根據地州 id（與出身分開存）；後加的選填欄位，舊檔讀回為未存，根據地改依出身推 */
@@ -845,7 +851,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
+    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, intelBought: true, falseIntel: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
@@ -979,6 +985,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         }),
         ...(typeof snapshot.worldCityOwners === 'string' ? { worldCityOwners: snapshot.worldCityOwners } : {}),
         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
+        ...(Array.isArray(snapshot.intelBought) ? { intelBought: snapshot.intelBought } : {}),
+        ...(Array.isArray(snapshot.falseIntel) ? { falseIntel: snapshot.falseIntel } : {}),
         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
         ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),
         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),

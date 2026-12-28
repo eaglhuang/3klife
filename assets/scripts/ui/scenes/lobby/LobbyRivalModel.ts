@@ -6,9 +6,8 @@
  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
  */
 import { services } from '../../../core/managers/ServiceLoader';
-import { INTEL_PURCHASE_CANDIDATE } from '../../../core/systems/IntelService';
 import { intelEchoes } from '../../../core/systems/IntelEcho';
-import { candidatePriceFlagged, intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
+import { intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
 import { PREVIEW } from 'cc/env';
 import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
 import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
@@ -120,9 +119,9 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
 
 function intelPortOf(s: () => GameSession): IntelShopPort {
     return {
-        ...(candidatePriceFlagged() ? { purchase: INTEL_PURCHASE_CANDIDATE } : {}),
         tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
         bought: s().intelMemo,
+        hold: () => s().holdActionSaves(),
         ...(falseIntelFlagged() ? { falseIntel: { unlocks: () => s().missionService?.getSnapshot().unlocks ?? [], planted: s().falseIntel, random: Math.random } } : {}),
         silver: async () => {
             const r = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
