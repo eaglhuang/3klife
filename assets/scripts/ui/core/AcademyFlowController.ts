@@ -145,6 +145,15 @@ import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/Aca
 import { pickAcademySummerEvent, type AcademySummerEventPick } from '../../core/systems/nurture/AcademySummerEventPicker';
 import { buildAcademySummerEventPopupModel, academySummerEventPopupView, confirmAcademySummerEventPopup } from './AcademySummerEventPopupView';
 import { applyAcademySummerEvent } from './AcademyFlowWiring';
+import type { AcademyReplacementFlowState } from '../../core/systems/nurture/AcademyReplacementFlow';
+import { applyNoticeButton, buildAcademyReplacementNoticeView, isAcademyReplacementNoticeOpen, type NoticeButton } from './AcademyReplacementNoticeModel';
+import {
+    academyReplacementBadgeOf,
+    commitAcademyReplacementDeferrals,
+    isGeneralInRosterForVacancy,
+    runAcademyReplacementRound,
+    type AcademyReplacementNoticeDeps,
+} from './AcademyReplacementRound';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
 import { dispatchKnowledgeShopTap, type KnowledgeShopBuyPayload, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
@@ -406,6 +415,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     kidQuote?: AcademyFlowKidQuoteDeps;
     /** 祈禱演出逾時保底（毫秒）：超過就強制顯示結果面板與確定鈕；缺值＝演出總長加 5 秒（建議值待 PM 校準） */
     prayerFxTimeoutMs?: number;
+    /** 學府先生空位告示（開關預設關，開關與延期表走本機儲存）；沒接＝整條路徑不走、紅點不亮 */
+    replacementNotice?: AcademyReplacementNoticeDeps;
 }
 
 /** 童言觸發所需的收藏資料與出口（宿主接 CollectionCommands 的 collection.unlock） */
@@ -611,6 +622,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _formationBindings: readonly AcademyButtonBinding[] = [];
     /** 換法視窗宿主與目前的選擇控制器；null＝沒開 */
     private _replaceHost: H | null = null;
+    /** 學府先生空位告示的流程狀態（開關開著才有；同一回合只推算一次靠 state.round 判斷） */
+    private _replacement: AcademyReplacementFlowState | null = null;
     private _summerEventHost: H | null = null;
     private _summerEventOpen = false;
     private _replace: AcademyTacticReplaceController | null = null;
@@ -719,12 +732,63 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         // 讀完就收掉「讀取中」，不讓它停在畫面上
         this._deps.hideToast?.();
+        // 先生空位告示：開關關閉時 _refreshReplacement 直接返回，不推算、不跳
+        this._refreshReplacement();
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
+        this._showReplacement();
+    }
+
+    /** 學府先生空位推算（開關開著才走）：同一回合只推算一次；推算後有待補就交給告示流程 */
+    private _refreshReplacement(): void {
+        const dep = this._deps.replacementNotice;
+        const snap = this._snapshot();
+        if (!dep || !snap || snap.graduated) return;
+        const res = runAcademyReplacementRound({
+            storage: dep.storage,
+            turn: snap.currentTurn,
+            mentors: (snap.gimmickStatePayload as { mentors?: unknown }).mentors,
+            isGeneralInRoster: (id) => isGeneralInRosterForVacancy(dep.generalStatusOf(id)),
+            candidates: dep.candidates?.() ?? [],
+            prev: this._replacement,
+        });
+        if (!res.ran) return;
+        this._replacement = res.state;
+        this._deps.onChanged?.();
+    }
+
+    /** 進學府頁時跳告示一張；戰鬥、打斷、劇情中不跳（只在修業閒置時跳） */
+    private _showReplacement(): void {
+        const dep = this._deps.replacementNotice;
+        const state = this._replacement;
+        const snap = this._snapshot();
+        if (!dep?.show || !state || !snap) return;
+        if (this._mode !== 'idle' || snap.pendingInterrupt) return;
+        if (!isAcademyReplacementNoticeOpen(state)) return;
+        const view = buildAcademyReplacementNoticeView(state, '');
+        if (!view) return;
+        dep.show(view, (button) => this._pressReplacement(button));
+    }
+
+    /** 告示按鈕：請人（PICK）／先請代課（SUBSTITUTE）／晚點再說（DEFER）；延期表寫回本機後收起 */
+    private _pressReplacement(button: NoticeButton): void {
+        const dep = this._deps.replacementNotice;
+        if (!dep || !this._replacement) return;
+        this._replacement = applyNoticeButton(this._replacement, button);
+        commitAcademyReplacementDeferrals(dep.storage, this._replacement);
+        dep.hide?.();
+        this._deps.onChanged?.();
+    }
+
+    /** 大廳學府入口紅點：開關關閉恆為 false；開著時只有延期中的空位才亮 */
+    public get replacementBadge(): boolean {
+        const dep = this._deps.replacementNotice;
+        return dep ? academyReplacementBadgeOf(this._replacement, dep.storage) : false;
     }
 
     public closeAll(): void {
         this._sessionOpen = false;
+        this._deps.replacementNotice?.hide?.();
         this._deps.letters?.close();
         this._outingResult = null;
         this._deps.onSessionClosed?.();

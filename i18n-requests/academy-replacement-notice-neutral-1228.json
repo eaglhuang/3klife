@@ -1,0 +1,7 @@
+{
+  "task": "academy-replacement-notice-neutral-1228",
+  "note": "取代 academy-replacement-notice-1230.json 的標題：分不出死或離開，改中性說法，不寫去世、不寫退役、不解釋原因",
+  "requests": [
+    { "key": "ui.academy.replacement_notice.title", "zhTW": "先生的位子空出來了", "screen": "academy-replacement-notice", "maxWidth": 40, "note": "上方一句話；取代舊文案「{name} 已老死…」" }
+  ]
+}

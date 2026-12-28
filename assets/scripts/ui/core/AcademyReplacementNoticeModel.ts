@@ -21,7 +21,7 @@ import {
 
 const K = 'ui.academy.replacement_notice.';
 
-/** 標題：{name} 已老死（唯一觸發原因） */
+/** 標題：中性說法（分不出死或離開，不寫去世、不寫退役、不解釋原因） */
 export const NOTICE_TITLE_KEY = `${K}title` as const;
 /** 轉蛋教官卡小字：容貌如昔 */
 export const NOTICE_CAPTION_STEADY_KEY = `${K}caption.steady_looks` as const;
@@ -42,7 +42,7 @@ export const NOTICE_HINT_SUBSTITUTE_KEY = `${K}hint.substitute` as const;
 
 /** 繁中預設文字（語系檔未收時使用；{0}、{name} 等為參數） */
 export const ACADEMY_REPLACEMENT_NOTICE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
-    [NOTICE_TITLE_KEY]: '{name} 已老死，學府出缺一位教官。',
+    [NOTICE_TITLE_KEY]: '先生的位子空出來了',
     [NOTICE_CAPTION_STEADY_KEY]: '容貌如昔',
     [NOTICE_AGE_UNKNOWN_KEY]: '年歲不詳',
     [NOTICE_AGE_YEARS_KEY]: '{n} 歲',

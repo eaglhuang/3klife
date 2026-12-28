@@ -135,10 +135,10 @@ export function createAcademyReplacementNoticeModelSuite(): TestSuite {
         assertJson(['G-2', 'G-9', 'R-1'], v.cards.map(c => c.teacherId));
     });
 
-    suite.test('標題為老死 key，並代入離任者名字', () => {
+    suite.test('標題為中性 key 與文案：先生的位子空出來了（不寫死因）', () => {
         const v = viewOf(stateWith([gacha('G-1')]));
         assert.equals(NOTICE_TITLE_KEY, v.title.key);
-        assert.equals('張三 已老死，學府出缺一位教官。', v.title.fallback);
+        assert.equals('先生的位子空出來了', v.title.fallback);
     });
 
     suite.test('告示開關：未決定時顯示；請人後關閉；晚點再說後關閉且亮紅點', () => {
@@ -178,7 +178,7 @@ export function createAcademyReplacementNoticeModelSuite(): TestSuite {
         assertJson({ kind: 'DEFER' }, choiceOfNoticeButton(v.bottomButtons[1]));
     });
 
-    suite.test('說明文字不解釋原因：除標題（老死）外，預設文字不含「老」「不會」「會老」', () => {
+    suite.test('說明文字不解釋原因：除標題外，預設文字不含「老」「不會」「會老」', () => {
         const texts: string[] = [];
         const views = [
             viewOf(stateWith([gacha('G-1'), retired('R-OLD', 60)])),
@@ -203,7 +203,8 @@ export function createAcademyReplacementNoticeModelSuite(): TestSuite {
             assert.notContains(t, '不會', `說明文字不應含「不會」：${t}`);
             assert.notContains(t, '會老', `說明文字不應含「會老」：${t}`);
         }
-        assert.contains(viewOf(stateWith([gacha('G-1')])).title.fallback, '老死', '標題應寫老死');
+        const title = viewOf(stateWith([gacha('G-1')])).title.fallback;
+        for (const bad of ['死', '老', '去世', '退役']) assert.notContains(title, bad, `標題不應含「${bad}」：${title}`);
     });
 
     return suite;
