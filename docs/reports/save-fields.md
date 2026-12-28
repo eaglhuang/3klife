@@ -1,3 +1,5 @@
+> 註：save-fields-r18.patch 反證未過（見 save-fields-review.md），請勿併入；修正版待推。
+
 # 存檔三欄位＋手機為主判斷 20261228
 底版 origin/cloud/v66-r18（1330590caa）；fields.patch 11 檔，不依賴 save-guard（該補丁 r16 起 ServiceLoader 套不上，未搬）。未推送、未部署。
 衝突：r13→r16 一處（SyncServerRoots 測試名單，併兩邊）；r16→r18 無。r17 指定的 3754cee809 遠端找不到。
