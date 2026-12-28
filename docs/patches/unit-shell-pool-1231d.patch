@@ -1,0 +1,180 @@
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index aff9ce44ef..b98cdf44b4 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -625,6 +625,7 @@ export class UnitRenderer extends Component {
+     this.stopDeathTweens(unitId);
+     if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+     this.releaseGroundShadow(unitId);
++    this.releaseUnitShell(view);
+     view.worldNode.destroy();
+     view.labelNode.destroy();
+     this.spineUnits.remove(unitId);
+@@ -1039,6 +1040,7 @@ export class UnitRenderer extends Component {
+         if (!view.worldNode.isValid) return;
+         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+         this.releaseGroundShadow(unitId);
++        this.releaseUnitShell(view);
+         view.worldNode.destroy();
+         view.labelNode.destroy();
+         this.unitViews.delete(unitId);
+@@ -2581,7 +2583,7 @@ export class UnitRenderer extends Component {
+     this.spineUnits.abortDuel();
+   }
+ 
+-  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
++  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear(); this.ringShells.clear(); this.raftShells.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+ 
+   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
+   private releaseOwnedMaterials(): void {
+@@ -2877,6 +2879,42 @@ export class UnitRenderer extends Component {
+     this.projectToOverlay(worldPos, labelNode);
+   }
+ 
++  /** 帶模型的兩個外殼節點走共用池；世界節點與 Visual 仍每次新建（特效與延遲回呼握著它們的引用） */
++  private readonly ringShells = new PageNodePool(() => this.newShellNode("FactionRing"), 24);
++  private readonly raftShells = new PageNodePool(() => this.newShellNode("Raft"), 24);
++
++  private newShellNode(name: string): Node {
++    const node = new Node(name);
++    node.layer = Layers.Enum.DEFAULT;
++    node.addComponent(MeshRenderer);
++    return node;
++  }
++
++  private mountUnitShell(worldNode: Node, faction: Faction): { ringNode: Node; raftNode: Node } {
++    // 陣營外發光環 Faction Ring
++    const ringNode = this.ringShells.acquire(worldNode);
++    // 稍微高於陰影避免 z-fighting，並壓扁
++    ringNode.setPosition(0, -(this.unitHeight * 0.5) + 0.02, 0);
++    ringNode.setScale(new Vec3(0.85, 0.2, 0.85)); // 縮小六邊形底盤
++    const ringMr = ringNode.getComponent(MeshRenderer)!;
++    ringMr.mesh = this.ringMesh ?? this.cubeMesh; // 若 mesh 初始化失敗仍有備案
++    ringMr.setSharedMaterial(this.getFactionRingMaterial(faction), 0);
++
++    const raftNode = this.raftShells.acquire(worldNode);
++    raftNode.setPosition(0, 0, 0);
++    const raftMr = raftNode.getComponent(MeshRenderer)!;
++    raftMr.mesh = this.cubeMesh ?? this.discMesh;
++    raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
++    raftNode.active = false;
++    return { ringNode, raftNode };
++  }
++
++  /** 要在 worldNode.destroy() 之前呼叫 */
++  private releaseUnitShell(view: { ringNode?: Node; raftNode?: Node }): void {
++    if (view.ringNode) this.ringShells?.release(view.ringNode);
++    if (view.raftNode) this.raftShells?.release(view.raftNode);
++  }
++
+   private createUnitView(unit: TroopUnit): UnitView {
+     this.heldPushes?.delete(unit.id); // 重開一場時沒播到的逼退不可留給新部隊
+     this.ensureRoots();
+@@ -2898,24 +2936,7 @@ export class UnitRenderer extends Component {
+     // 陰影（blob shadow）：不再建立於整體 WorldNode，改為掛載在每個士兵腳下或將軍腳下，以避免位置偏差
+     // -- 此段移除 --
+ 
+-    // 陣營外發光環 Faction Ring
+-    const ringNode = new Node("FactionRing");
+-    ringNode.layer = Layers.Enum.DEFAULT;
+-    worldNode.addChild(ringNode);
+-    // 稍微高於陰影避免 z-fighting，並壓扁
+-    ringNode.setPosition(0, -(this.unitHeight * 0.5) + 0.02, 0);
+-    ringNode.setScale(new Vec3(0.85, 0.2, 0.85)); // 縮小六邊形底盤
+-    const ringMr = ringNode.addComponent(MeshRenderer);
+-    ringMr.mesh = this.ringMesh ?? this.cubeMesh; // 若 mesh 初始化失敗仍有備案
+-    ringMr.setSharedMaterial(this.getFactionRingMaterial(unit.faction), 0);
+-
+-    const raftNode = new Node("Raft");
+-    raftNode.layer = Layers.Enum.DEFAULT;
+-    worldNode.addChild(raftNode);
+-    const raftMr = raftNode.addComponent(MeshRenderer);
+-    raftMr.mesh = this.cubeMesh ?? this.discMesh;
+-    raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
+-    raftNode.active = false;
++    const { ringNode, raftNode } = this.mountUnitShell(worldNode, unit.faction);
+ 
+     // 合批圖層要排在徽章節點之前建立：武將名牌以「最上層部隊徽章節點」為基準往上排，才會蓋在圖層之上
+     const badgeLayers = this.ensureBadgeLayers();
+diff --git a/tests/UnitShellPool.test.ts b/tests/UnitShellPool.test.ts
+new file mode 100644
+index 0000000000..1a67422647
+--- /dev/null
++++ b/tests/UnitShellPool.test.ts
+@@ -0,0 +1,76 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 小兵外殼（陣營環、木筏）走共用池（假節點；真 Cocos 的模型重用沒在這裡驗） */
++export function createUnitShellPoolSuite(): TestSuite {
++    const suite = new TestSuite('UnitShellPool');
++
++    let made = 0;
++    class FakeNode {
++        isValid = true; active = true; parent: any = null; children: any[] = []; angle = 0;
++        material: unknown = null; scale: unknown = null; position: number[] = [];
++        private readonly mr: any = { mesh: null, setSharedMaterial: (m: unknown) => { this.material = m; } };
++        getComponent() { return this.mr; }
++        addChild(c: FakeNode) { c.removeFromParent(); c.parent = this; this.children.push(c); }
++        removeFromParent() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; }
++        setScale(v: unknown) { this.scale = v; }
++        setPosition(x: number, y: number, z: number) { this.position = [x, y, z]; }
++        destroy() { this.isValid = false; this.removeFromParent(); }
++    }
++
++    function renderer(): any {
++        const { UnitRenderer } = require('../assets/scripts/battle/views/UnitRenderer');
++        const { PageNodePool } = require('../assets/scripts/ui/core/PageNodePool');
++        const self = Object.create(UnitRenderer.prototype);
++        const factory = () => { made += 1; return new FakeNode() as any; };
++        Object.assign(self, {
++            unitHeight: 1, ringMesh: {}, cubeMesh: {}, discMesh: {},
++            getFactionRingMaterial: (f: string) => `ring-${f}`, getFloodRaftMaterial: () => 'raft',
++            ringShells: new PageNodePool(factory, 24), raftShells: new PageNodePool(factory, 24),
++        });
++        return self;
++    }
++
++    suite.test('30 回合增援與陣亡，節點只建同時在場的量；換陣營不殘留', () => {
++        made = 0;
++        const self = renderer();
++        for (let turn = 0; turn < 30; turn++) {
++            const faction = turn % 2 ? 'enemy' : 'player';
++            const live = [0, 1, 2, 3].map(() => { const world = new FakeNode(); return { world, ...self.mountUnitShell(world, faction) }; });
++            for (const v of live) {
++                assert.equals(v.ringNode.material, `ring-${faction}`);
++                assert.equals(v.raftNode.active, false);
++                assert.equals(v.raftNode.position.join(), '0,0,0');
++                assert.equals(v.world.children.length, 2);
++                v.raftNode.active = true;
++                v.raftNode.setPosition(1, 2, 3);
++                self.releaseUnitShell(v);
++                assert.equals(v.world.children.length, 0);
++                v.world.destroy();
++                assert.isTrue(v.ringNode.isValid && v.raftNode.isValid);
++            }
++        }
++        assert.equals(made, 8);
++    });
++
++    suite.test('連打 3 場：每場結束清池，節點不累積', () => {
++        for (let battle = 0; battle < 3; battle++) {
++            made = 0;
++            const self = renderer();
++            const world = new FakeNode();
++            const shell = self.mountUnitShell(world, 'player');
++            self.releaseUnitShell(shell);
++            self.ringShells.clear();
++            self.raftShells.clear();
++            assert.equals(made, 2);
++            assert.isFalse(shell.ringNode.isValid || shell.raftNode.isValid);
++        }
++    });
++
++    suite.test('接線：兩個銷毀點先歸還外殼，離場清池', () => {
++        const source: string = require('fs').readFileSync(require('path').join(__dirname, '../assets/scripts/battle/views/UnitRenderer.ts'), 'utf8').replace(/\r/g, '');
++        assert.equals(source.split(/this\.releaseUnitShell\(view\);\n\s*view\.worldNode\.destroy\(\);/).length - 1, 2);
++        assert.isTrue(source.includes('this.ringShells.clear(); this.raftShells.clear();'));
++    });
++
++    return suite;
++}
