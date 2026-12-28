@@ -1,0 +1,336 @@
+diff --git a/assets/resources/data/morale-unrest-warning.json b/assets/resources/data/morale-unrest-warning.json
+new file mode 100644
+index 000000000..aba02cb30
+--- /dev/null
++++ b/assets/resources/data/morale-unrest-warning.json
+@@ -0,0 +1,7 @@
++{
++  "note": "民心預警（畫面用，暫定值：民變規則送裁中、尚未實裝）。低於 threshold 連續 unrestSeasons 季出事，連續 warnAtSeasons 季跳警告。",
++  "provisional": true,
++  "threshold": 60,
++  "unrestSeasons": 3,
++  "warnAtSeasons": 2
++}
+diff --git a/assets/scripts/core/systems/MoraleUnrestWarning.ts b/assets/scripts/core/systems/MoraleUnrestWarning.ts
+new file mode 100644
+index 000000000..a1a81c3da
+--- /dev/null
++++ b/assets/scripts/core/systems/MoraleUnrestWarning.ts
+@@ -0,0 +1,43 @@
++/**
++ * MoraleUnrestWarning — 民心預警的純邏輯（只給畫面看，不改任何規則、不寫存檔）。
++ * 門檻與季數在 data/morale-unrest-warning.json（暫定，民變規則尚未裁定）。
++ */
++export interface MoraleUnrestRule { threshold: number; unrestSeasons: number; warnAtSeasons: number }
++
++export interface MoraleUnrestView {
++    level: 'low' | 'warn' | 'due';
++    morale: number;
++    /** 連續低於門檻的季數；沒有歷季紀錄就是 null */
++    streak: number | null;
++    /** 再幾季會出事；不知道連續季數就是 null */
++    seasonsLeft: number | null;
++    threshold: number;
++    /** 用假資料試看 */
++    demo: boolean;
++}
++
++/** 由舊到新的歷季末民心，算最後面連續幾季低於門檻；沒有紀錄回 null */
++export function lowMoraleStreakOf(history: readonly number[] | null | undefined, threshold: number): number | null {
++    if (!history || history.length === 0) return null;
++    let n = 0;
++    for (let i = history.length - 1; i >= 0 && history[i] < threshold; i--) n++;
++    return n;
++}
++
++/** 民心沒低於門檻回 null（畫面照舊） */
++export function moraleUnrestViewOf(
++    morale: number | null, history: readonly number[] | null | undefined, rule: MoraleUnrestRule, demo = false,
++): MoraleUnrestView | null {
++    if (morale === null || !(morale < rule.threshold)) return null;
++    const streak = lowMoraleStreakOf(history, rule.threshold);
++    const level = streak === null || streak < rule.warnAtSeasons ? 'low' : streak < rule.unrestSeasons ? 'warn' : 'due';
++    const seasonsLeft = streak === null ? null : Math.max(0, rule.unrestSeasons - streak);
++    return { level, morale, streak, seasonsLeft, threshold: rule.threshold, demo };
++}
++
++/** 只有預覽版：?moraleWarn=1 開；?moraleWarnDemo=1 用假資料看第 2 季警告 */
++export function moraleWarnMode(isPreview: boolean, search: string | null | undefined): 'off' | 'on' | 'demo' {
++    if (isPreview !== true) return 'off';
++    if (/(?:^|[?&])moraleWarnDemo=1(?:&|$)/.test(search ?? '')) return 'demo';
++    return /(?:^|[?&])moraleWarn=1(?:&|$)/.test(search ?? '') ? 'on' : 'off';
++}
+diff --git a/assets/scripts/ui/coreux/GovernorHallLayout.ts b/assets/scripts/ui/coreux/GovernorHallLayout.ts
+index 2472a6a35..5bd68fbb0 100644
+--- a/assets/scripts/ui/coreux/GovernorHallLayout.ts
++++ b/assets/scripts/ui/coreux/GovernorHallLayout.ts
+@@ -11,6 +11,7 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+ import { turnsToFullTroops, type GovernorSnapshot } from '../../core/systems/GovernorHallView';
+ import { maxTaskSlotsForLevel, TERRITORY_MAX_LEVEL, territoryUpgradeCost } from '../../core/systems/TerritoryUpgrade';
+ import type { GovernorHallT } from './GovernorHallText';
++import type { MoraleUnrestView } from '../../core/systems/MoraleUnrestWarning';
+ import { uxConfirm, uxStock, uxStockWidth } from './UxConfirm';
+ import { uxBackdrop, uxFrame, uxHeader, uxLineCount, uxTextWidth, UX_LINE, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+@@ -26,6 +27,8 @@ export interface GovernorHallState {
+     food: number;
+     /** 這一季已經做過的內政；還沒做為 null */
+     seasonTask: string | null;
++    /** 民心預警（預設關，不給就照舊）；line 是民心格下面那一行 */
++    unrest?: { view: MoraleUnrestView; line: string } | null;
+ }
+ 
+ /** 主按鈕：升級、黃金不夠去征伐（打贏一場至少 500，是最快的來源，不限這一季做過內政沒有）、糧草不夠去種田；null＝這一頁沒有別的事要做 */
+@@ -79,7 +82,7 @@ function drawStats(p: boolean, out: UxItem[], r: UxRect, s: GovernorHallState, t
+     const { population, morale } = s.snapshot;
+     const stats = [
+         { label: t('ui.governor.ux.population'), value: population, sub: t('ui.governor.ux.population_max', num(populationCapOf(s.level))) },
+-        { label: t('ui.governor.ux.morale'), value: morale, sub: moraleHint(s, t) },
++        { label: t('ui.governor.ux.morale'), value: morale, sub: s.unrest?.line ?? moraleHint(s, t) },
+     ];
+     stats.forEach((stat, i) => {
+         const x = r.x + i * (w + gap);
+diff --git a/assets/scripts/ui/coreux/GovernorHallPage.ts b/assets/scripts/ui/coreux/GovernorHallPage.ts
+index fab8ae4eb..d892fbdfd 100644
+--- a/assets/scripts/ui/coreux/GovernorHallPage.ts
++++ b/assets/scripts/ui/coreux/GovernorHallPage.ts
+@@ -5,6 +5,7 @@
+  *
+  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
+  */
++import { openMoraleWarning } from './MoraleWarning';
+ import type { Node } from 'cc';
+ import { governorHallAction, governorHallScreen, type GovernorHallState } from './GovernorHallLayout';
+ import { governorHallText, type GovernorHallT } from './GovernorHallText';
+@@ -43,6 +44,8 @@ export class GovernorHallPage {
+         this._page.show();
+         this._host.bringToFront?.(this.node);
+         this._page.render();
++        const unrest = this._host.state().unrest;
++        if (unrest?.view.level === 'warn') openMoraleWarning(this.node, unrest.view, this._host.lookup);
+     }
+ 
+     public close(): void {
+diff --git a/assets/scripts/ui/coreux/MoraleWarning.ts b/assets/scripts/ui/coreux/MoraleWarning.ts
+new file mode 100644
+index 000000000..e60e2f511
+--- /dev/null
++++ b/assets/scripts/ui/coreux/MoraleWarning.ts
+@@ -0,0 +1,51 @@
++/** 民心預警的文字與警告彈窗（ui/kit）。沒有減稅入口、巡察只是隨機任務，所以彈窗只放「知道了」。 */
++import { Node } from 'cc';
++import type { MoraleUnrestView } from '../../core/systems/MoraleUnrestWarning';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiLabel, uiNode, uiWrite } from '../kit/UiKitNodes';
++import { uxText, type UxLookup } from './UxText';
++
++export const MORALE_WARN_ZH = {
++    'ui.morale_warn.low': '低於 {0}，小心民變（暫定）',
++    'ui.morale_warn.left': '偏低，再 {0} 季出事（暫定）',
++    'ui.morale_warn.due': '已達民變條件（暫定）',
++    'ui.morale_warn.title': '民心不穩',
++    'ui.morale_warn.body': '民心 {0}，已經連續 {1} 季低於 {2}。再 {3} 季不回升，就會民變。',
++    'ui.morale_warn.note': '（規則暫定，還沒有實際效果）',
++    'ui.morale_warn.demo': '（試看畫面，數字是假的）',
++    'ui.morale_warn.ok': '知道了',
++} as const;
++
++/** 太守府民心格下面那一行 */
++export function moraleWarnLine(v: MoraleUnrestView, lookup?: UxLookup): string {
++    const t = uxText(MORALE_WARN_ZH, lookup);
++    if (v.level === 'due') return t('ui.morale_warn.due');
++    return v.seasonsLeft === null ? t('ui.morale_warn.low', String(v.threshold)) : t('ui.morale_warn.left', String(v.seasonsLeft));
++}
++
++export function moraleWarnBody(v: MoraleUnrestView, lookup?: UxLookup): string {
++    const t = uxText(MORALE_WARN_ZH, lookup);
++    const body = t('ui.morale_warn.body', String(v.morale), String(v.streak ?? 0), String(v.threshold), String(v.seasonsLeft ?? 0));
++    return `${body}\n${t(v.demo ? 'ui.morale_warn.demo' : 'ui.morale_warn.note')}`;
++}
++
++/** 第 2 季的警告彈窗 */
++export function openMoraleWarning(host: Node, v: MoraleUnrestView, lookup?: UxLookup): void {
++    const t = uxText(MORALE_WARN_ZH, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'morale_warning', size: 'small', title: { literal: t('ui.morale_warn.title') },
++        buttons: [{ id: 'morale_warn.ok', role: 'primary', text: { literal: t('ui.morale_warn.ok') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'morale_warn.ok')) popup.destroy();
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        uiWrite(uiLabel(body, 'Text'), moraleWarnBody(v, lookup), { x: -width / 2, y: -height / 2, w: width, h: height }, 18, true);
++    }
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 6bdc52710..c573d82d0 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -5,6 +5,10 @@
+  * 征伐次數：sortiesLeft 回 campaignSortiesLeft(rivals, 季序)；走到結算才記一次（CampaignModel.sortie 內），
+  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
+  */
++import { PREVIEW } from 'cc/env';
++import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
++import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
++import { moraleWarnLine } from '../../coreux/MoraleWarning';
+ import { worldTableCityCounts } from '../../../core/world/CityStartOwners';
+ import type { Node } from 'cc';
+ import type { GameSession } from '../../../core/managers/GameSession';
+@@ -127,10 +131,16 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
+     };
+ }
+ 
+-export function governorStateOf(session: GameSession, gold: number): GovernorHallState {
++export function governorStateOf(session: GameSession, gold: number, lookup?: UxLookup): GovernorHallState {
+     const log = session.domesticLog;
++    const mode = moraleWarnMode(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++    // 沒有存歷季民心，連續季數推不出來（history 傳 null）；demo 用假資料看第 2 季的樣子
++    const real = session.governorSnapshot();
++    const snapshot = mode === 'demo' ? { ...real, morale: 45 } : real;
++    const view = mode === 'off' ? null : moraleUnrestViewOf(snapshot.morale, mode === 'demo' ? [50, 45] : null, unrestRule, mode === 'demo');
+     return {
+-        snapshot: session.governorSnapshot(),
++        unrest: view ? { view, line: moraleWarnLine(view, lookup) } : null,
++        snapshot,
+         level: session.territoryLevel,
+         pendingLevel: session.pendingTerritoryLevel,
+         gold,
+@@ -141,7 +151,7 @@ export function governorStateOf(session: GameSession, gold: number): GovernorHal
+ 
+ export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void): GovernorHallHost {
+     return {
+-        state: () => governorStateOf(ctx.session(), ctx.gold()),
++        state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
+         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
+         upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
+         openDomestic: () => ctx.openDomestic(),
+diff --git a/i18n-requests/dc-38-morale-warning.json b/i18n-requests/dc-38-morale-warning.json
+new file mode 100644
+index 000000000..f6d6f8e8c
+--- /dev/null
++++ b/i18n-requests/dc-38-morale-warning.json
+@@ -0,0 +1,61 @@
++{
++  "task": "dc-38-morale-warning",
++  "requests": [
++    {
++      "key": "ui.morale_warn.low",
++      "zhTW": "低於 {0}，小心民變（暫定）",
++      "screen": "governor",
++      "maxWidth": 17,
++      "note": "太守府民心格下方；{0}=門檻"
++    },
++    {
++      "key": "ui.morale_warn.left",
++      "zhTW": "偏低，再 {0} 季出事（暫定）",
++      "screen": "governor",
++      "maxWidth": 18,
++      "note": "{0}=剩幾季"
++    },
++    {
++      "key": "ui.morale_warn.due",
++      "zhTW": "已達民變條件（暫定）",
++      "screen": "governor",
++      "maxWidth": 12,
++      "note": "已達條件"
++    },
++    {
++      "key": "ui.morale_warn.title",
++      "zhTW": "民心不穩",
++      "screen": "governor",
++      "maxWidth": 8,
++      "note": "警告彈窗標題"
++    },
++    {
++      "key": "ui.morale_warn.body",
++      "zhTW": "民心 {0}，已經連續 {1} 季低於 {2}。再 {3} 季不回升，就會民變。",
++      "screen": "governor",
++      "maxWidth": 42,
++      "note": "{0}民心 {1}連續季數 {2}門檻 {3}剩幾季"
++    },
++    {
++      "key": "ui.morale_warn.note",
++      "zhTW": "（規則暫定，還沒有實際效果）",
++      "screen": "governor",
++      "maxWidth": 16,
++      "note": "暫定說明"
++    },
++    {
++      "key": "ui.morale_warn.demo",
++      "zhTW": "（試看畫面，數字是假的）",
++      "screen": "governor",
++      "maxWidth": 14,
++      "note": "試看說明"
++    },
++    {
++      "key": "ui.morale_warn.ok",
++      "zhTW": "知道了",
++      "screen": "governor",
++      "maxWidth": 8,
++      "note": "彈窗按鈕"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/MoraleUnrestWarning.test.ts b/tests/MoraleUnrestWarning.test.ts
+new file mode 100644
+index 000000000..d909a060e
+--- /dev/null
++++ b/tests/MoraleUnrestWarning.test.ts
+@@ -0,0 +1,49 @@
++import { TestSuite, assert } from './TestRunner';
++import { lowMoraleStreakOf, moraleUnrestViewOf, moraleWarnMode } from '../assets/scripts/core/systems/MoraleUnrestWarning';
++import { governorHallScreen, type GovernorHallState } from '../assets/scripts/ui/coreux/GovernorHallLayout';
++import { governorHallText } from '../assets/scripts/ui/coreux/GovernorHallText';
++import { moraleWarnBody, moraleWarnLine } from '../assets/scripts/ui/coreux/MoraleWarning';
++import rule from '../assets/resources/data/morale-unrest-warning.json';
++
++export function createMoraleUnrestWarningSuite(): TestSuite {
++    const suite = new TestSuite('MoraleUnrestWarning 民心預警');
++
++    suite.test('連續季數只算最後面低於門檻的；沒紀錄是 null', () => {
++        assert.equals(null, lowMoraleStreakOf(null, 60));
++        assert.equals(2, lowMoraleStreakOf([30, 70, 59, 40], 60));
++        assert.equals(0, lowMoraleStreakOf([40, 60], 60));
++    });
++
++    suite.test('第 2 季警告、第 3 季到條件；不低於門檻不顯示', () => {
++        assert.equals(null, moraleUnrestViewOf(60, [50], rule));
++        assert.equals('low', moraleUnrestViewOf(45, null, rule)!.level);
++        assert.equals('low', moraleUnrestViewOf(45, [45], rule)!.level);
++        const warn = moraleUnrestViewOf(45, [50, 45], rule)!;
++        assert.equals('warn', warn.level);
++        assert.equals(1, warn.seasonsLeft);
++        assert.equals('due', moraleUnrestViewOf(45, [50, 45, 40], rule)!.level);
++        assert.isTrue(moraleWarnLine(warn).indexOf('1 季') >= 0);
++        assert.isTrue(moraleWarnBody(warn).indexOf('連續 2 季') >= 0);
++    });
++
++    suite.test('只有預覽版帶參數才開', () => {
++        assert.equals('off', moraleWarnMode(true, ''));
++        assert.equals('off', moraleWarnMode(false, '?moraleWarn=1'));
++        assert.equals('on', moraleWarnMode(true, '?moraleWarn=1'));
++        assert.equals('demo', moraleWarnMode(true, '?moraleWarnDemo=1'));
++    });
++
++    suite.test('太守府民心格下面那行換成預警；沒給就照舊', () => {
++        const base: GovernorHallState = {
++            snapshot: { population: 100, morale: 45, gold: null, food: { base: 0, populationBonus: 0, policyModifier: 0 }, cityTroops: { current: 0, cap: 0, recruitPerTurn: 0 } },
++            level: 1, pendingLevel: null, gold: 0, food: 0, seasonTask: null,
++        };
++        const view = moraleUnrestViewOf(45, null, rule)!;
++        const has = (s: GovernorHallState): boolean =>
++            governorHallScreen(844, 390, s, false, governorHallText()).items.some((i) => i.k === 'text' && i.text === moraleWarnLine(view));
++        assert.isFalse(has(base));
++        assert.isTrue(has({ ...base, unrest: { view, line: moraleWarnLine(view) } }));
++    });
++
++    return suite;
++}
