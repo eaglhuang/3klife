@@ -351,17 +351,35 @@ function firstSentence(text: string): string {
     return m ? m[0] : text.trim();
 }
 
+/** 題目段編號 main.<pid>.<seq> 解析；格式不符回 null */
+export function parseMainQuestionSegId(id: string): { personId: string; seq: number } | null {
+    const m = /^main\.(.+)\.(\d+)$/.exec(id);
+    if (!m) return null;
+    const seq = Number(m[2]);
+    return Number.isInteger(seq) ? { personId: m[1], seq } : null;
+}
+
 /**
- * 上一封實選的回法原文；沒有則 null（整句不放）。
- * 拼信不退回舊查表（genericChoices／CHOICE_IDS 已移除）：遊戲端無 choiceZh 紀錄時回 null。
- * 網頁示範版若紀錄帶 choiceZh（history.choiceZh）仍以它為準。
+ * 上一封實選的回法原文；查不到則 null（整句不放）。
+ * 只讀取端：不寫入 questionSegId、不改存檔結構。
+ * 1. 網頁示範版若紀錄帶 choiceZh（history.choiceZh）就以它為準。
+ * 2. 紀錄有 questionSegId（main.<pid>.<seq>）才查：題目須為該人、該封（seq＝上一封），
+ *    依「回法 id」對選項（不依選項順序），取該選項的 choiceZh。
+ * 3. 沒有 questionSegId、或查不到：回 null。不退回 genericChoices／CHOICE_IDS 舊表。
  */
-function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
-    void content; void personId;
+export function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
     if (!prev || prev.choice === undefined) return null;
     const savedChoice = (prev as RedLetterEntry & { choiceZh?: string }).choiceZh;
     if (typeof savedChoice === 'string' && savedChoice) return savedChoice;
-    return null;
+    const qid = (prev as RedLetterEntry & { questionSegId?: string }).questionSegId;
+    if (typeof qid !== 'string' || qid === '') return null;
+    const parsed = parseMainQuestionSegId(qid);
+    if (!parsed || parsed.personId !== personId || parsed.seq !== prev.seq) return null;
+    const id = CHOICE_IDS[prev.choice];
+    if (!id) return null;
+    const letter = findCharacter(content, personId)?.letters.find((l) => l.letterNo === parsed.seq);
+    const choice = letter?.choices.find((x) => x.id === id);
+    return choice ? choice.choiceZh : null;
 }
 
 /**
