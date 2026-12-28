@@ -115,10 +115,10 @@ index 000000000..35b6a2e45
 +}
 diff --git a/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts b/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts
 new file mode 100644
-index 000000000..561fd2bd9
+index 000000000..c11a7a841
 --- /dev/null
 +++ b/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,107 @@
 +/**
 + * LifeTeaBrewPanel — 茶館泡茶畫面（直橫向共用一套置中版面）。規則在 TeaBrewSession；這裡只畫和收點擊。
 + * 沒有引擎實跑過；版面以可點原型 docs/prototypes/cloud/e12-tea.html 為準。
@@ -140,7 +140,12 @@ index 000000000..561fd2bd9
 +    port: TeaBrewSessionPort;
 +    grant?: (reward: TeaReward) => void;
 +    onClose?: () => void;
++    /** 測試用 */
++    now?: () => number;
 +}
++
++/** 畫面換步驟後這麼久內不收下一步：三顆鈕同一個位置，連點會直接跳過 */
++const TAP_GUARD_MS = 350;
 +
 +export function openLifeTeaBrewPanel(o: LifeTeaBrewOptions): { readonly node: Node; close(): void } {
 +    const cfg = teaJson as unknown as TeaBrewConfig;
@@ -156,10 +161,14 @@ index 000000000..561fd2bd9
 +    const hint = uiLabel(root, 'Hint');
 +    const value = uiLabel(root, 'Value');
 +    let buttons: UiButtonHandle[] = [];
++    const now = o.now ?? Date.now;
++    let shownAt = now();
 +    let session = new TeaBrewSession(cfg, Math.random, teaBrewIsFirst(o.port, cfg));
 +    const line = (label: typeof title, text: string, y: number, font: number): void => uiWrite(label, text, { x: 0, y, w: width - uiPx(24), h: uiPx(28) }, font, true);
 +    const button = (id: string, text: string, x: number, y: number, w: number, tap: () => void): void => {
-+        const b = mountUiButton(root, { id: `life.tea.${id}`, role: 'secondary', text: { literal: text } }, tap);
++        const b = mountUiButton(root, { id: `life.tea.${id}`, role: 'secondary', text: { literal: text } }, (event) => {
++            if (event.type === 'press' && (id === 'close' || now() - shownAt >= TAP_GUARD_MS)) tap();
++        });
 +        b.place(x, y, w, uiPx(44));
 +        buttons.push(b);
 +    };
@@ -169,25 +178,36 @@ index 000000000..561fd2bd9
 +        root.destroy();
 +        o.onClose?.();
 +    };
++    const range = (): string => {
++        const leaf = cfg.leaves.find((l) => l.id === session.leafId);
++        if (!leaf) return '';
++        if (session.phase === 'water') return tr('ui.tea.ideal_temp', '適溫 {0}～{1}°C', String(leaf.idealTemp[0]), String(leaf.idealTemp[1]));
++        if (session.phase === 'steep') return tr('ui.tea.ideal_time', '最佳 {0}～{1} 秒', (leaf.steep.good[0] / 1000).toFixed(1), (leaf.steep.good[1] / 1000).toFixed(1));
++        return '';
++    };
++    const goal = uiLabel(root, 'Goal');
 +    const live = (): void => {
-+        if (session.phase === 'water') line(value, `${Math.round(session.temperature(Date.now()))}°C`, height / 2 - uiPx(120), 28);
-+        if (session.phase === 'steep') line(value, `${(session.steepElapsed(Date.now()) / 1000).toFixed(1)}s`, height / 2 - uiPx(120), 28);
++        if (session.phase === 'water') line(value, `${Math.round(session.temperature(now()))}°C`, height / 2 - uiPx(120), 28);
++        if (session.phase === 'steep') line(value, `${(session.steepElapsed(now()) / 1000).toFixed(1)}s`, height / 2 - uiPx(120), 28);
 +    };
 +    const draw = (): void => {
 +        for (const b of buttons) b.destroy();
 +        buttons = [];
++        shownAt = now();
 +        const step = session.phase === 'done' ? null : session.phase;
 +        line(title, step ? tr(`TEABREW.step.${step}.title`, { leaf: '選茶葉', water: '調水溫', steep: '掌握浸泡時間' }[step]) : tr('TEABREW.title', '泡茶'), height / 2 - uiPx(32), 20);
 +        line(hint, step ? tr(`TEABREW.step.${step}.hint`, { leaf: '點選一種茶葉', water: '在亮區停下，水溫要對上茶葉', steep: '在時間區間內按下，太短太長都不好喝' }[step]) : '', height / 2 - uiPx(64), 14);
 +        value.string = '';
++        goal.string = '';
++        if (step === 'water' || step === 'steep') line(goal, range(), height / 2 - uiPx(160), 14);
 +        if (step === 'leaf') {
 +            line(value, tr('ui.tea.want', '客人想喝：{0}', tr(`ui.tea.taste.${session.want}`, { light: '清淡', warm: '溫潤', rich: '濃郁' }[session.want] ?? session.want)), height / 2 - uiPx(96), 16);
-+            cfg.leaves.filter(teaLeafUnlocked).forEach((leaf, i) => button(leaf.id, tr(leaf.nameKey, leaf.id), ((i % 2) - 0.5) * (width / 2), height / 2 - uiPx(150) - Math.floor(i / 2) * uiPx(52), width / 2 - uiPx(16), () => { if (session.pickLeaf(leaf.id, Date.now())) draw(); }));
++            cfg.leaves.filter(teaLeafUnlocked).forEach((leaf, i) => button(leaf.id, tr(leaf.nameKey, leaf.id), ((i % 2) - 0.5) * (width / 2), height / 2 - uiPx(150) - Math.floor(i / 2) * uiPx(52), width / 2 - uiPx(16), () => { if (session.pickLeaf(leaf.id, now())) draw(); }));
 +        } else if (step === 'water') {
-+            button('stop', tr('ui.tea.stop', '停在這裡'), 0, -uiPx(40), width / 2, () => { if (session.stopWater(Date.now())) draw(); });
++            button('stop', tr('ui.tea.stop', '停在這裡'), 0, -uiPx(40), width / 2, () => { if (session.stopWater(now())) draw(); });
 +        } else if (step === 'steep') {
 +            button('pour', tr('ui.tea.pour', '出茶'), 0, -uiPx(40), width / 2, () => {
-+                const out = session.pour(Date.now());
++                const out = session.pour(now());
 +                if (!out) return;
 +                recordTeaBrew(o.port, cfg, out.reward, o.grant);
 +                draw();
@@ -208,10 +228,10 @@ index 000000000..561fd2bd9
 +}
 diff --git a/i18n-requests/tea-brewing-ui.json b/i18n-requests/tea-brewing-ui.json
 new file mode 100644
-index 000000000..c5dfe6b8c
+index 000000000..43c86aed3
 --- /dev/null
 +++ b/i18n-requests/tea-brewing-ui.json
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,14 @@
 +{
 +  "task": "tea-brewing-ui",
 +  "requests": [
@@ -219,10 +239,70 @@ index 000000000..c5dfe6b8c
 +    { "key": "ui.tea.taste.light", "zhTW": "清淡", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
 +    { "key": "ui.tea.taste.warm", "zhTW": "溫潤", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
 +    { "key": "ui.tea.taste.rich", "zhTW": "濃郁", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
++    { "key": "ui.tea.ideal_temp", "zhTW": "適溫 {0}～{1}°C", "screen": "tea_brew", "maxWidth": 16, "note": "調水溫時的目標範圍" },
++    { "key": "ui.tea.ideal_time", "zhTW": "最佳 {0}～{1} 秒", "screen": "tea_brew", "maxWidth": 16, "note": "浸泡時的目標範圍" },
 +    { "key": "ui.tea.stop", "zhTW": "停在這裡", "screen": "tea_brew", "maxWidth": 6, "note": "停住水溫" },
 +    { "key": "ui.tea.pour", "zhTW": "出茶", "screen": "tea_brew", "maxWidth": 6, "note": "結束浸泡" },
 +    { "key": "ui.tea.again", "zhTW": "再泡一杯", "screen": "tea_brew", "maxWidth": 6, "note": "再玩一次" }
 +  ]
++}
+diff --git a/tests/LifeTeaBrewPanel.test.ts b/tests/LifeTeaBrewPanel.test.ts
+new file mode 100644
+index 000000000..42cdde425
+--- /dev/null
++++ b/tests/LifeTeaBrewPanel.test.ts
+@@ -0,0 +1,52 @@
++import { Node, UITransform } from 'cc';
++import { openLifeTeaBrewPanel } from '../assets/scripts/ui/life/cocos/LifeTeaBrewPanel';
++import type { TeaBrewSessionPort } from '../assets/scripts/ui/life/TeaBrewWiring';
++import { emptyLifeStreetDay, lifeStreetDayOf, withStreetVisit } from '../assets/scripts/core/life/LifeStreetDay';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++
++export function createLifeTeaBrewPanelSuite(): TestSuite {
++    const suite = new TestSuite('LifeTeaBrewPanel 茶館泡茶面板');
++
++    suite.test('掛得起來、三步走完只記一次；連點不跳步；返回關閉', () => withNodes(() => {
++        // 共用替身的 tween 沒有 union／repeatForever；withNodes 結束會還原
++        const idle = { delay: () => idle, call: () => idle, union: () => idle, repeatForever: () => idle, start: () => idle };
++        (require('cc') as { tween: unknown }).tween = () => idle;
++        let save = emptyLifeStreetDay();
++        const port: TeaBrewSessionPort = {
++            season: () => 0,
++            lifeStreetDay: (at) => lifeStreetDayOf(save, at),
++            recordLifeStreetVisit: (at, id, venue, count) => { save = withStreetVisit(save, at, id, venue, count); },
++        };
++        let clock = 1000;
++        let granted = 0;
++        let closed = 0;
++        const parent = new Node('Host');
++        parent.addComponent(UITransform).setContentSize(1080, 2338);
++        const panel = openLifeTeaBrewPanel({ parent, w: 1080, h: 2338, port, now: () => clock, grant: () => { granted += 1; }, onClose: () => { closed += 1; } });
++        const names = (): string[] => panel.node.children.map((c) => c.name).filter((n) => n.indexOf('UiButton:') === 0).map((n) => n.slice('UiButton:life.tea.'.length));
++        const tap = (id: string): void => {
++            const node = panel.node.children.find((c) => c.name === `UiButton:life.tea.${id}`);
++            if (!node) throw new Error(`沒有 ${id}，現有 ${names().join(',')}（${panel.node.children.map((c) => c.name).join('/')}）`);
++            node.emit(Node.EventType.TOUCH_START);
++            node.emit(Node.EventType.TOUCH_END);
++        };
++        assert.equals('green,oolong,black,jasmine,close', names().join(','));
++        clock += 400; tap('green');
++        tap('stop');
++        assert.equals('stop,close', names().join(','), '剛換步驟的連點不算');
++        clock += 400; tap('stop');
++        tap('pour');
++        assert.equals(0, granted);
++        clock += 2500; tap('pour');
++        assert.equals(1, granted);
++        tap('again');
++        assert.equals('again,close', names().join(','), '結果不會被連點跳過');
++        clock += 400; tap('again');
++        assert.equals(5, names().length);
++        tap('close');
++        assert.equals(1, closed);
++    }));
++
++    return suite;
 +}
 diff --git a/tests/TeaBrewSession.test.ts b/tests/TeaBrewSession.test.ts
 new file mode 100644
