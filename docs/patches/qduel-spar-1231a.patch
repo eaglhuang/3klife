@@ -185,15 +185,16 @@ index 0000000000..70e960dbeb
 +}
 diff --git a/assets/scripts/core/life/duel/DuelSparFlow.ts b/assets/scripts/core/life/duel/DuelSparFlow.ts
 new file mode 100644
-index 0000000000..14be6453ab
+index 0000000000..cb396ae71e
 --- /dev/null
 +++ b/assets/scripts/core/life/duel/DuelSparFlow.ts
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,154 @@
 +/**
 + * DuelSparFlow.ts — 玩家切磋的流程（選模式→選己方→結算→演出→結果），純邏輯，不依賴 cc（PROG-2-10231，?qduel=1）
 + *
 + * 畫面由 SparFlowView 注入：Cocos 端用 ui/kit 彈窗與 DuelStageView，測試用假 view。
-+ * 連按不重複：流程進行中再呼叫會回 null。寫回：目前沒有寫回通道，結果只看勝負。
++ * 進行中狀態放在 SparFlowRunner（由畫面實例持有）；畫面銷毀時 reset()，舊流程的後續步驟全部失效、不再寫入。
++ * 連按不重複：流程進行中再呼叫 run 會回 null。寫回：目前沒有寫回通道，結果只看勝負。
 + */
 +import type { DuelMode } from '../../../shared/presentation/duel/DuelTypes';
 +import type { DuelQuotaPort } from './DuelInvite';
@@ -205,18 +206,55 @@ index 0000000000..14be6453ab
 +    name: string;
 +}
 +
++/** 演出要畫的兩人（武將 id 與顯示名）。 */
++export interface SparPair {
++    ownId: string;
++    oppId: string;
++    ownName: string;
++    oppName: string;
++}
++
 +export interface SparFlowView {
 +    /** null＝玩家取消 */
 +    pickMode(): Promise<DuelMode | null>;
 +    /** 回傳己方武將 id；null＝取消 */
 +    pickOwn(candidates: readonly SparCandidate[]): Promise<string | null>;
-+    /** 播完才呼叫 done（演出結束後釋放） */
-+    playStage(outcome: SparSettleOutcome, done: () => void): void;
++    /** 播完才呼叫 done（演出結束後釋放）；畫面被銷毀時也要呼叫 done */
++    playStage(outcome: SparSettleOutcome, pair: SparPair, done: () => void): void;
 +    showText(text: string): Promise<void>;
++}
++
++/** 流程狀態：一個畫面實例一份。reset() 讓進行中的流程作廢（Promise 會以 null 結束）。 */
++export class SparFlowRunner {
++    private gen = 0;
++    private active = false;
++
++    get running(): boolean { return this.active; }
++
++    /** 開始一輪；已有進行中的回 null（連按）。回傳這一輪的世代號。 */
++    begin(): number | null {
++        if (this.active) return null;
++        this.active = true;
++        return this.gen;
++    }
++
++    /** 這一輪是否仍有效（未被 reset）。 */
++    isCurrent(g: number): boolean { return this.gen === g; }
++
++    end(g: number): void {
++        if (this.gen === g) this.active = false;
++    }
++
++    /** 畫面銷毀或離開時呼叫：作廢進行中的流程。 */
++    reset(): void {
++        this.gen += 1;
++        this.active = false;
++    }
 +}
 +
 +export interface SparFlowDeps {
 +    view: SparFlowView;
++    runner: SparFlowRunner;
 +    own: readonly SparCandidate[];
 +    opp: SparCandidate;
 +    quota: DuelQuotaPort;
@@ -250,11 +288,16 @@ index 0000000000..14be6453ab
 +    };
 +}
 +
-+let running = false;
++/** 選將列表分頁：第 page 頁（從 0 起）的項目範圍與總頁數；page 會被夾回有效範圍。 */
++export function sparPickPage(total: number, page: number, size: number): { from: number; to: number; pages: number; page: number } {
++    const pages = Math.max(1, Math.ceil(total / size));
++    const p = Math.min(pages - 1, Math.max(0, page));
++    return { from: p * size, to: Math.min(total, (p + 1) * size), pages, page: p };
++}
 +
-+/** 測試用：強制清掉進行中旗標。 */
-+export function resetSparFlow(): void {
-+    running = false;
++/** 切磋入口開關：正式環境（PREVIEW）＋網址 ?qduel=1 才開，預設關（與其他預覽開關同寫法）。 */
++export function qDuelEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && new URLSearchParams(search ?? '').get('qduel') === '1';
 +}
 +
 +export function sparBlockKey(reason: string | undefined): string {
@@ -272,15 +315,15 @@ index 0000000000..14be6453ab
 +    return `${head}\n${t('life.qduel.result.note')}`;
 +}
 +
-+/** 切磋全流程。回傳結算結果；取消或進行中回 null。 */
++/** 切磋全流程。回傳結算結果；取消、連按或中途被 reset 回 null。 */
 +export async function runSparFlow(d: SparFlowDeps): Promise<SparSettleOutcome | null> {
-+    if (running) return null;
-+    running = true;
++    const g = d.runner.begin();
++    if (g === null) return null;
 +    try {
 +        const mode = await d.view.pickMode();
-+        if (!mode) return null;
++        if (!d.runner.isCurrent(g) || !mode) return null;
 +        const ownId = await d.view.pickOwn(d.own);
-+        if (!ownId) return null;
++        if (!d.runner.isCurrent(g) || !ownId) return null;
 +        const own = d.own.find((c) => c.general.id === ownId);
 +        if (!own) return null;
 +        const outcome = settleSpar(
@@ -289,13 +332,15 @@ index 0000000000..14be6453ab
 +        );
 +        if (!outcome.started) {
 +            await d.view.showText(d.t(sparBlockKey(outcome.reason)));
-+            return outcome;
++            return d.runner.isCurrent(g) ? outcome : null;
 +        }
-+        await new Promise<void>((resolve) => d.view.playStage(outcome, resolve));
++        const pair: SparPair = { ownId: own.general.id, oppId: d.opp.general.id, ownName: own.name, oppName: d.opp.name };
++        await new Promise<void>((resolve) => d.view.playStage(outcome, pair, resolve));
++        if (!d.runner.isCurrent(g)) return null;
 +        await d.view.showText(sparResultText(outcome, own, d.opp, d.t));
-+        return outcome;
++        return d.runner.isCurrent(g) ? outcome : null;
 +    } finally {
-+        running = false;
++        d.runner.end(g);
 +    }
 +}
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
@@ -317,38 +362,68 @@ index c7ee764aff..969d3463cb 100644
  
      private _idleBusy(personId: string): boolean {
          return !this._occupancy.checkAssign(personId, 'hallMission').allowed
+diff --git a/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts b/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
+index 30b6d72418..e9285edd41 100644
+--- a/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
++++ b/assets/scripts/shared/presentation/duel/cocos/DuelStageView.ts
+@@ -10,7 +10,7 @@
+  * 備註：血條目前用 Graphics 畫（等 q-common 圖集有血條 Sliced 圖再換 Sprite fillRange，規格 4.4）。
+  * Unity 對照：相當於 DuelPlayableBehaviour 的 ProcessFrame 把數值寫回 Transform／UI。
+  */
+-import { Color, Graphics, Label, LabelOutline, Node, UIOpacity, UITransform } from 'cc';
++import { Color, Graphics, Label, LabelOutline, Node, SpriteFrame, UIOpacity, UITransform } from 'cc';
+ import type { DuelConfig, DuelResult, DuelSide } from '../DuelTypes';
+ import type { QAnimManager } from '../../anim/QAnimManager';
+ import { INVALID_HANDLE, type ActorHandle } from '../../anim/types';
+@@ -81,6 +81,8 @@ export interface DuelStageOptions {
+     colors: [Color, Color];
+     /** 切磋速度倍率（1＝規格時間） */
+     speed?: number;
++    /** 每側的頭像（有給就用真頭像；沒給用彩色方塊） */
++    avatars?: Partial<Record<DuelSide, SpriteFrame>>;
+ }
+ 
+ export class DuelStageView {
+@@ -124,6 +126,8 @@ export class DuelStageView {
+             view.seed = side === 'a' ? 11 : 29;
+             view.focusDistance = 0;
+             view.setup(color, opts.headH);
++            const avatar = opts.avatars?.[side];
++            if (avatar) view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
+             view.root.active = true;
+             view.root.setPosition(-dir * half, 0, 0);
+             addChildInherit(this.root, view.root);
 diff --git a/assets/scripts/ui/life/cocos/DuelSparPanel.ts b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
 new file mode 100644
-index 0000000000..a160b6d832
+index 0000000000..e69588a3bf
 --- /dev/null
 +++ b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,247 @@
 +/**
 + * DuelSparPanel.ts — 玩家切磋的 Cocos 端（?qduel=1，PROG-2-10231）
 + *
-+ * 彈窗走 ui/kit（uiConfirm 選模式與結果、mountUiPopup＋mountUiButton 選己方武將）。
-+ * 演出用 DuelStageView；舞台節點與池子只建一次、重複使用，播完只停止並隱藏（釋放）。
-+ * 流程邏輯在 core/life/duel/DuelSparFlow.ts（runSparFlow）。
++ * 彈窗走 ui/kit（uiConfirm 選模式與結果、mountUiPopup＋mountUiButton 選己方武將，超過一頁可翻頁）。
++ * 演出用 DuelStageView 畫真武將頭像（Q 頭圖；沒有的用彩色方塊），並在上方寫出兩人名字。
++ * 頭像用本面板自己的池子：播完 stop 時 clearFaceFrames 還回，不留貼圖。
++ * 流程狀態由本實例的 SparFlowRunner 持有；destroy() 會放掉所有待決的彈窗與演出，流程以 null 結束。
 + */
-+import { _decorator, Color, Component, Node, UITransform } from 'cc';
++import { _decorator, Color, Component, Label, Node, resources, SpriteFrame, UITransform } from 'cc';
 +import clipsJson from '../../../../resources/data/q-motion-clips.json';
 +import budgetJson from '../../../../resources/data/q-anim-budget.json';
 +import { QAnimManager } from '../../../shared/presentation/anim/QAnimManager';
 +import type { QAnimBudget, QClipLibrary } from '../../../shared/presentation/anim/types';
++import { QActorPool } from '../../../shared/presentation/anim/QActorPool';
++import { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
 +import { DuelStageView } from '../../../shared/presentation/duel/cocos/DuelStageView';
 +import { DEFAULT_DUEL_CONFIG } from '../../../core/life/duel/DuelSim';
-+import type { SparFlowView, SparCandidate } from '../../../core/life/duel/DuelSparFlow';
-+import type { DuelMode } from '../../../shared/presentation/duel/DuelTypes';
++import { SparFlowRunner, sparPickPage, type SparFlowView, type SparCandidate, type SparPair } from '../../../core/life/duel/DuelSparFlow';
++import type { DuelMode, DuelSide } from '../../../shared/presentation/duel/DuelTypes';
 +import type { SparSettleOutcome } from '../../../core/life/duel/DuelSpar';
 +import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../../kit/UiPopup';
 +import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
++import { qHeadPath } from './LifeLayerUi';
 +
 +const { ccclass } = _decorator;
-+
-+/** 網址有 ?qduel=1 才開（預設關）。 */
-+export function qDuelOn(search: string): boolean {
-+    return new URLSearchParams(search).get('qduel') === '1';
-+}
 +
 +/** 舞台每幀更新：掛在舞台節點上，宿主先更新動畫管理器再更新舞台（同 DuelStageDemo 的順序）。 */
 +@ccclass('DuelSparStageHost')
@@ -359,15 +434,22 @@ index 0000000000..a160b6d832
 +    }
 +}
 +
-+const PICK_ROWS_MAX = 8;
++const PICK_PAGE = 6;
 +const PICK_ROW_H = 56;
 +
 +export class DuelSparPanel {
++    /** 流程狀態：與本面板同生命週期 */
++    readonly runner = new SparFlowRunner();
 +    private anim: QAnimManager | null = null;
 +    private stage: DuelStageView | null = null;
 +    private stageNode: Node | null = null;
++    private nameLabel: Label | null = null;
++    private headPool: QActorPool<QHeadView> | null = null;
 +    private popup: UiPopupHandle | null = null;
 +    private rows: UiButtonHandle[] = [];
++    private pendingCancel = new Set<() => void>();
++    private playToken = 0;
++    private destroyed = false;
 +
 +    constructor(private readonly parent: Node, private readonly t: (key: string, ...args: string[]) => string) {}
 +
@@ -376,24 +458,34 @@ index 0000000000..a160b6d832
 +        return {
 +            pickMode: () => this.pickMode(),
 +            pickOwn: (c) => this.pickOwn(c),
-+            playStage: (o, done) => this.play(o, done),
++            playStage: (o, pair, done) => this.play(o, pair, done),
 +            showText: (text) => this.showText(text),
 +        };
 +    }
 +
++    /** 包一層：畫面銷毀時待決的 Promise 以 fallback 結束。 */
++    private wait<T>(p: Promise<T>, fallback: T): Promise<T> {
++        return new Promise<T>((resolve) => {
++            const cancel = (): void => { this.pendingCancel.delete(cancel); resolve(fallback); };
++            this.pendingCancel.add(cancel);
++            p.then((v) => { this.pendingCancel.delete(cancel); resolve(v); }, () => { this.pendingCancel.delete(cancel); resolve(fallback); });
++        });
++    }
++
 +    private pickMode(): Promise<DuelMode | null> {
-+        return uiConfirm(this.parent, {
++        return this.wait(uiConfirm(this.parent, {
 +            key: 'lifeQDuelMode',
 +            title: { literal: this.t('life.qduel.mode.title') },
 +            body: { literal: this.t('life.qduel.mode.body') },
 +            confirm: { literal: this.t('life.qduel.mode.serious') },
 +            cancel: { literal: this.t('life.qduel.mode.friendly') },
-+        }).then((r) => (r === 'confirm' ? 'serious' : r === 'cancel' ? 'friendly' : null));
++        }).then((r): DuelMode | null => (r === 'confirm' ? 'serious' : r === 'cancel' ? 'friendly' : null)), null);
 +    }
 +
 +    private pickOwn(candidates: readonly SparCandidate[]): Promise<string | null> {
 +        this.closePick();
-+        return new Promise((resolve) => {
++        let page = 0;
++        return this.wait(new Promise<string | null>((resolve) => {
 +            let done = false;
 +            const finish = (id: string | null): void => {
 +                if (done) return;
@@ -412,19 +504,38 @@ index 0000000000..a160b6d832
 +            });
 +            this.popup = popup;
 +            const size = popup.contentSize();
-+            const list = candidates.slice(0, PICK_ROWS_MAX);
-+            list.forEach((c, i) => {
-+                const row = mountUiButton(popup.content, {
-+                    id: `qduel.pick.${i}`,
-+                    role: 'secondary',
-+                    text: { literal: c.name },
-+                }, (ev) => {
-+                    if (ev.type === 'press') finish(c.general.id);
++            const renderPage = (): void => {
++                for (const r of this.rows) r.destroy();
++                this.rows = [];
++                const pg = sparPickPage(candidates.length, page, PICK_PAGE);
++                page = pg.page;
++                candidates.slice(pg.from, pg.to).forEach((c, i) => {
++                    const row = mountUiButton(popup.content, { id: `qduel.pick.${i}`, role: 'secondary', text: { literal: c.name } }, (ev) => {
++                        if (ev.type === 'press') finish(c.general.id);
++                    });
++                    row.place(0, size.height / 2 - PICK_ROW_H * (i + 1), size.width - 40, PICK_ROW_H);
++                    this.rows.push(row);
 +                });
-+                row.place(0, size.height / 2 - PICK_ROW_H * (i + 1), size.width - 40, PICK_ROW_H);
-+                this.rows.push(row);
-+            });
-+        });
++                if (pg.pages > 1) {
++                    const navY = -size.height / 2 + PICK_ROW_H / 2;
++                    if (page > 0) {
++                        const prev = mountUiButton(popup.content, { id: 'qduel.nav.prev', role: 'tertiary', text: { literal: this.t('life.qduel.pick.prev') } }, (ev) => {
++                            if (ev.type === 'press') { page -= 1; renderPage(); }
++                        });
++                        prev.place(-size.width / 4, navY, size.width / 2 - 24, PICK_ROW_H);
++                        this.rows.push(prev);
++                    }
++                    if (page < pg.pages - 1) {
++                        const next = mountUiButton(popup.content, { id: 'qduel.nav.next', role: 'tertiary', text: { literal: this.t('life.qduel.pick.next') } }, (ev) => {
++                            if (ev.type === 'press') { page += 1; renderPage(); }
++                        });
++                        next.place(size.width / 4, navY, size.width / 2 - 24, PICK_ROW_H);
++                        this.rows.push(next);
++                    }
++                }
++            };
++            renderPage();
++        }), null);
 +    }
 +
 +    private closePick(): void {
@@ -437,6 +548,12 @@ index 0000000000..a160b6d832
 +    private ensureStage(): DuelStageView {
 +        if (this.stage) return this.stage;
 +        this.anim = new QAnimManager(clipsJson as unknown as QClipLibrary, budgetJson as unknown as QAnimBudget, { tier: 'high' });
++        // 頭像池：還回時清掉頭像貼圖，不留引用
++        this.headPool = new QActorPool<QHeadView>(() => new QHeadView(), 4, (v) => {
++            v.clearFaceFrames();
++            v.root.active = false;
++            v.root.removeFromParent();
++        });
 +        const node = new Node('DuelSparStage');
 +        node.layer = this.parent.layer;
 +        node.addComponent(UITransform).setContentSize(900, 400);
@@ -444,59 +561,109 @@ index 0000000000..a160b6d832
 +        const host = node.addComponent(DuelSparStageHost);
 +        const anim = this.anim;
 +        this.stageNode = node;
-+        this.stage = new DuelStageView(node, anim, DEFAULT_DUEL_CONFIG);
++        this.stage = new DuelStageView(node, anim, DEFAULT_DUEL_CONFIG, this.headPool);
 +        const stage = this.stage;
 +        host.onTick = (dt) => { anim.update(dt); stage.update(dt); };
++        const nn = new Node('DuelSparNames');
++        nn.layer = this.parent.layer;
++        nn.addComponent(UITransform).setContentSize(900, 40);
++        this.nameLabel = nn.addComponent(Label);
++        this.nameLabel.fontSize = 24;
++        this.nameLabel.color = new Color(255, 255, 255, 255);
++        nn.setPosition(0, 80 * 2.4, 0);
++        node.addChild(nn);
 +        node.active = false;
 +        return this.stage;
 +    }
 +
-+    private play(o: SparSettleOutcome, done: () => void): void {
++    /** 讀兩人的 Q 頭圖；沒有的回 null（用彩色方塊，名字照樣寫在上方）。 */
++    private loadFrames(ids: readonly string[]): Promise<(SpriteFrame | null)[]> {
++        return Promise.all(ids.map((id) => new Promise<SpriteFrame | null>((resolve) => {
++            const path = qHeadPath(id, null);
++            if (!path) { resolve(null); return; }
++            resources.load(path, SpriteFrame, (err, frame) => resolve(err || !frame ? null : frame));
++        })));
++    }
++
++    private play(o: SparSettleOutcome, pair: SparPair, done: () => void): void {
 +        if (!o.result) { done(); return; }
-+        const stage = this.ensureStage();
-+        if (!this.stageNode) { done(); return; }
-+        this.stageNode.active = true;
-+        const ok = stage.start(o.result, { headH: 80, colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)], speed: 1 }, () => {
-+            stage.stop();
++        const token = ++this.playToken;
++        let finished = false;
++        const finish = (): void => {
++            if (finished) return;
++            finished = true;
++            this.pendingCancel.delete(cancelPlay);
++            if (this.stage) this.stage.stop();
 +            if (this.stageNode) this.stageNode.active = false;
 +            done();
++        };
++        const cancelPlay = (): void => finish();
++        this.pendingCancel.add(cancelPlay);
++        void this.loadFrames([pair.ownId, pair.oppId]).then(([fa, fb]) => {
++            if (finished) return;
++            if (this.destroyed || token !== this.playToken) { finish(); return; }
++            const stage = this.ensureStage();
++            if (!this.stageNode) { finish(); return; }
++            if (this.nameLabel) this.nameLabel.string = this.t('life.qduel.stage.vs', pair.ownName, pair.oppName);
++            this.stageNode.active = true;
++            const avatars: Partial<Record<DuelSide, SpriteFrame>> = {};
++            if (fa) avatars.a = fa;
++            if (fb) avatars.b = fb;
++            const ok = stage.start(o.result!, {
++                headH: 80,
++                colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)],
++                speed: 1,
++                avatars,
++            }, finish);
++            if (!ok) finish();
 +        });
-+        if (!ok) { if (this.stageNode) this.stageNode.active = false; done(); }
 +    }
 +
 +    private showText(text: string): Promise<void> {
-+        return uiConfirm(this.parent, {
++        return this.wait(uiConfirm(this.parent, {
 +            key: 'lifeQDuelResult',
 +            title: { literal: this.t('life.qduel.result.title') },
 +            body: { literal: text },
 +            confirm: { literal: this.t('life.qduel.result.ok') },
-+        }).then(() => undefined);
++        }).then(() => undefined), undefined);
 +    }
 +
++    /** 畫面離開或銷毀時呼叫：放掉待決彈窗與演出、作廢進行中的流程、釋放舞台。 */
 +    destroy(): void {
++        if (this.destroyed) return;
++        this.destroyed = true;
++        this.playToken += 1;
++        this.runner.reset();
++        for (const c of [...this.pendingCancel]) c();
++        this.pendingCancel.clear();
 +        this.closePick();
 +        this.stage?.stop();
 +        this.stage = null;
 +        this.stageNode?.destroy();
 +        this.stageNode = null;
++        this.nameLabel = null;
++        this.headPool = null;
 +        this.anim = null;
 +    }
 +}
 diff --git a/assets/scripts/ui/life/cocos/DuelSparTextZh.ts b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
 new file mode 100644
-index 0000000000..cf7104bf04
+index 0000000000..4c0a876fa0
 --- /dev/null
 +++ b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +/**
 + * DuelSparTextZh — 切磋彈窗的繁中後備字（i18n 缺 key 時使用；正式文字走 i18n-requests/qduel-spar-1231.json）。
 + */
 +export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
 +    'life.qduel.mode.title': '切磋模式',
-+    'life.qduel.mode.body': '點到為止：血量見底前收手，先把對方打到收手線者勝。認真切磋：打到分出勝負。',
++    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。',
 +    'life.qduel.mode.serious': '認真切磋',
 +    'life.qduel.mode.friendly': '點到為止',
 +    'life.qduel.pick.title': '派誰上場',
++    'life.qduel.stage.vs': '{0}　對　{1}',
++    'life.qduel.pick.prev': '上一頁',
++    'life.qduel.pick.next': '下一頁',
 +    'life.qduel.result.title': '切磋結果',
 +    'life.qduel.result.ok': '知道了',
 +    'life.qduel.result.win': '{0} 勝出（{1} 回合）。',
@@ -515,22 +682,23 @@ index 0000000000..cf7104bf04
 +    'life.qduel.block.capReached': '本季互動次數已經用完。',
 +};
 diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
-index 84735460dd..98d309c22f 100644
+index 84735460dd..14a3d5a693 100644
 --- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
 +++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
-@@ -38,6 +38,11 @@ import { qheadCast } from './LifeCityQHeadLayer';
+@@ -38,6 +38,12 @@ import { qheadCast } from './LifeCityQHeadLayer';
  import { showLifeHeadBubble } from './LifeHeadBubble';
  import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
  import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
-+import { DuelSparPanel, qDuelOn } from './DuelSparPanel';
++import { DuelSparPanel } from './DuelSparPanel';
++import { PREVIEW } from 'cc/env';
 +import { DUEL_SPAR_ZH } from './DuelSparTextZh';
-+import { runSparFlow, sparCandidateOf, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
++import { qDuelEnabled, runSparFlow, sparCandidateOf, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
 +import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
 +import { services } from '../../../core/managers/ServiceLoader';
  import { MaterialPlate } from '../../components/MaterialPlate';
  import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
  import { theaterBadge } from './LifeTheaterBadge';
-@@ -135,6 +140,7 @@ export class LifeCityMapPanel extends Component {
+@@ -135,6 +141,7 @@ export class LifeCityMapPanel extends Component {
      private camZone = '';
      private market: LifeMarketMapView | null = null;
      private radial: LifeRadialMenuHost | null = null;
@@ -538,36 +706,54 @@ index 84735460dd..98d309c22f 100644
      private card: Node | null = null;
      private peopleSig = '';
      private peopleClock = 0;
-@@ -550,6 +556,7 @@ export class LifeCityMapPanel extends Component {
+@@ -159,6 +166,7 @@ export class LifeCityMapPanel extends Component {
+     }
+ 
+     protected onDestroy(): void {
++        this.disposeSpar();
+         this.radial?.close();
+         this.releaseArt();
+         this.artRefs.releaseAll();
+@@ -189,6 +197,7 @@ export class LifeCityMapPanel extends Component {
+ 
+     /** 關閉（與右上「關閉」鈕同一段邏輯：拆節點並通知外面） */
+     public close(): void {
++        this.disposeSpar();
+         this.onClose();
+     }
+ 
+@@ -550,6 +559,7 @@ export class LifeCityMapPanel extends Component {
              onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
              onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
              perform: (id) => { this.market?.pokePerson(id); },
-+            onDuelSpar: qDuelOn(typeof location === 'undefined' ? '' : location.search) ? (id) => this.startSpar(layer, id) : undefined,
++            onDuelSpar: qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? (id) => this.startSpar(layer, id) : undefined,
              say: (id, text) => {
                  const head = this.market?.personRoot(id);
                  if (head && !isLineBlockedFor(layer.realIdOf(id), text)) showLifeHeadBubble(head.root, id, text, head.tall + 4);
-@@ -557,6 +564,35 @@ export class LifeCityMapPanel extends Component {
+@@ -557,6 +567,44 @@ export class LifeCityMapPanel extends Component {
          });
      }
  
-+    /** ?qduel=1：圓形選單「切磋」→單挑流程（派己方、選模式、演出、結果）。 */
-+    private startSpar(layer: CityLayerHost, lifeId: string): void {
++    /** ?qduel=1：圓形選單「切磋」→單挑流程。回傳 false＝無法開（對手不在名冊或沒有可派武將），由選單退回原本的切磋。 */
++    private startSpar(layer: CityLayerHost, lifeId: string): boolean {
 +        const s = services().session;
 +        const oppReal = layer.realIdOf(lifeId);
 +        const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
-+        if (!oppSrc) return;
++        if (!oppSrc) return false;
 +        const own = s.getDeployableGenerals()
 +            .filter((g) => g.id !== oppReal)
 +            .map((g) => sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage));
-+        if (own.length === 0) return;
++        if (own.length === 0) return false;
 +        const t = (key: string, ...args: string[]): string => {
 +            const v = services().i18n.t(key, ...args);
 +            if (v && v !== key) return v;
 +            return (DUEL_SPAR_ZH[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
 +        };
 +        if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
++        const panel = this.sparPanel;
 +        void runSparFlow({
-+            view: this.sparPanel.view(),
++            view: panel.view(),
++            runner: panel.runner,
 +            own,
 +            opp: sparCandidateOf(oppSrc, deriveGeneralStage),
 +            quota: { consume: () => s.consumeDuelInteraction() },
@@ -577,21 +763,28 @@ index 84735460dd..98d309c22f 100644
 +            seedFor: () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0,
 +            t,
 +        }).catch(() => undefined);
++        return true;
++    }
++
++    /** 離開大街或銷毀：放掉切磋的彈窗與演出，流程以 null 結束。 */
++    private disposeSpar(): void {
++        this.sparPanel?.destroy();
++        this.sparPanel = null;
 +    }
 +
      /** 浮在畫面上的標籤：左上地名與時辰、右上圓形返回鈕；有錢數就排在第二列 */
      private topBar(barH: number, onBack: () => void, title: string): void {
          const { w, h } = this;
 diff --git a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
-index 8514d197a3..06d46f1075 100644
+index 8514d197a3..ea8cb16daa 100644
 --- a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
 +++ b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
 @@ -37,6 +37,8 @@ export interface LifeRadialMenuDeps {
      onFile?: (lifeId: string) => void;
      /** 一起吃飯／切磋的動作演出 */
      perform: (lifeId: string, act: 'eat' | 'spar') => void;
-+    /** 有給＝切磋改走單挑流程（?qduel=1），不走舊的好感＋動畫 */
-+    onDuelSpar?: (lifeId: string) => void;
++    /** 有給且回 true＝切磋改走單挑流程（?qduel=1）；回 false（無法開）就退回原本的好感＋動畫 */
++    onDuelSpar?: (lifeId: string) => boolean;
      say: (lifeId: string, text: string) => void;
      /** 點到選單以外：自己處理掉回 true（例如直接換人）；沒給或回 false 就只關選單 */
      onOutside?: (e: EventTouch) => boolean;
@@ -599,16 +792,16 @@ index 8514d197a3..06d46f1075 100644
          if (lifeId === null) return;
          if (id === 'gift') { this.openGift(); return; }
          this.close();
-+        if (id === 'spar' && this.o.onDuelSpar) { this.o.onDuelSpar(lifeId); return; }
++        if (id === 'spar' && this.o.onDuelSpar?.(lifeId)) return;
          if (id === 'chat') this.o.onChat(lifeId);
          else if (id === 'file') this.o.onFile?.(lifeId);
          else if (id === 'eat' || id === 'spar') this.doPair(lifeId, id);
 diff --git a/i18n-requests/qduel-spar-1231.json b/i18n-requests/qduel-spar-1231.json
 new file mode 100644
-index 0000000000..894c43d745
+index 0000000000..e04c70e00a
 --- /dev/null
 +++ b/i18n-requests/qduel-spar-1231.json
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,173 @@
 +{
 +  "task": "PROG-2-10231",
 +  "requests": [
@@ -621,9 +814,9 @@ index 0000000000..894c43d745
 +    },
 +    {
 +      "key": "life.qduel.mode.body",
-+      "zhTW": "點到為止：血量見底前收手，先把對方打到收手線者勝。認真切磋：打到分出勝負。",
++      "zhTW": "點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。",
 +      "screen": "life",
-+      "maxWidth": 43,
++      "maxWidth": 46,
 +      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
 +    },
 +    {
@@ -643,6 +836,27 @@ index 0000000000..894c43d745
 +    {
 +      "key": "life.qduel.pick.title",
 +      "zhTW": "派誰上場",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
++    },
++    {
++      "key": "life.qduel.stage.vs",
++      "zhTW": "{0}　對　{1}",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
++    },
++    {
++      "key": "life.qduel.pick.prev",
++      "zhTW": "上一頁",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
++    },
++    {
++      "key": "life.qduel.pick.next",
++      "zhTW": "下一頁",
 +      "screen": "life",
 +      "maxWidth": 12,
 +      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
@@ -902,16 +1116,16 @@ index 0000000000..3c28a0da1d
 +}
 diff --git a/tests/LifeDuelSparFlow.test.ts b/tests/LifeDuelSparFlow.test.ts
 new file mode 100644
-index 0000000000..27907c7b38
+index 0000000000..7388fddaf5
 --- /dev/null
 +++ b/tests/LifeDuelSparFlow.test.ts
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,161 @@
 +/**
 + * LifeDuelSparFlow.test.ts — 玩家切磋流程：選模式→選己方→結算→演出→結果（假 view，PROG-2-10231 qduel）
 + */
 +import { TestSuite, assert } from './TestRunner';
 +import { resetSparSettlements, type SparSettleOutcome } from '../assets/scripts/core/life/duel/DuelSpar';
-+import { resetSparFlow, runSparFlow, sparCandidateOf, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
++import { qDuelEnabled, SparFlowRunner, runSparFlow, sparCandidateOf, sparPickPage, type SparFlowDeps, type SparFlowView, type SparPair } from '../assets/scripts/core/life/duel/DuelSparFlow';
 +import type { DuelMode } from '../assets/scripts/shared/presentation/duel/DuelTypes';
 +
 +function quotaCounter() {
@@ -925,20 +1139,25 @@ index 0000000000..27907c7b38
 +    return q;
 +}
 +
-+interface FakeLog { modes: number; picks: number; plays: number; texts: string[] }
++interface FakeLog { modes: number; picks: number; plays: number; texts: string[]; pairs: SparPair[] }
++
++function newLog(): FakeLog {
++    return { modes: 0, picks: 0, plays: 0, texts: [], pairs: [] };
++}
 +
 +function fakeView(log: FakeLog, mode: DuelMode | null, ownId: string | null): SparFlowView {
 +    return {
 +        pickMode: async () => { log.modes += 1; return mode; },
 +        pickOwn: async () => { log.picks += 1; return ownId; },
-+        playStage: (_o: SparSettleOutcome, done: () => void) => { log.plays += 1; done(); },
++        playStage: (_o: SparSettleOutcome, pair: SparPair, done: () => void) => { log.plays += 1; log.pairs.push(pair); done(); },
 +        showText: async (text: string) => { log.texts.push(text); },
 +    };
 +}
 +
-+function deps(view: SparFlowView, quota = quotaCounter(), affinity = 100): SparFlowDeps {
++function deps(view: SparFlowView, runner: SparFlowRunner, quota = quotaCounter(), affinity = 100): SparFlowDeps {
 +    return {
 +        view,
++        runner,
 +        own: [
 +            { name: '關羽', general: { id: 'guanyu', force: 97, intellect: 75 } },
 +            { name: '張飛', general: { id: 'zhangfei', force: 98, intellect: 30 } },
@@ -956,55 +1175,76 @@ index 0000000000..27907c7b38
 +export function createLifeDuelSparFlowSuite(): TestSuite {
 +    const suite = new TestSuite('LifeDuelSparFlow 玩家切磋流程 (PROG-2-10231)');
 +
-+    suite.test('全流程：選模式→選己方→結算→播一次演出→顯示一次結果', async () => {
-+        resetSparFlow();
++    suite.test('全流程：選模式→選己方→結算→播一次演出（帶雙方 id）→顯示一次結果', async () => {
 +        resetSparSettlements();
-+        const log: FakeLog = { modes: 0, picks: 0, plays: 0, texts: [] };
++        const log = newLog();
 +        const q = quotaCounter();
-+        const out = await runSparFlow(deps(fakeView(log, 'serious', 'guanyu'), q));
++        const out = await runSparFlow(deps(fakeView(log, 'serious', 'guanyu'), new SparFlowRunner(), q));
 +        assert.isTrue(out !== null && out.started, '應開打');
 +        assert.equals(1, log.modes);
 +        assert.equals(1, log.picks);
 +        assert.equals(1, log.plays);
++        assert.equals('guanyu', log.pairs[0].ownId);
++        assert.equals('lvbu', log.pairs[0].oppId);
 +        assert.equals(1, q.used, '只扣一次互動');
 +        assert.equals(1, log.texts.length, '結果只顯示一次');
 +        assert.isTrue(log.texts[0].includes('life.qduel.result'), '應顯示勝負結果');
 +    });
 +
 +    suite.test('連按不重複：流程進行中再呼叫回 null', async () => {
-+        resetSparFlow();
 +        resetSparSettlements();
-+        const log: FakeLog = { modes: 0, picks: 0, plays: 0, texts: [] };
++        const log = newLog();
++        const runner = new SparFlowRunner();
 +        let release: (m: DuelMode | null) => void = () => undefined;
 +        const view: SparFlowView = {
 +            ...fakeView(log, 'serious', 'guanyu'),
 +            pickMode: () => { log.modes += 1; return new Promise((r) => { release = r; }); },
 +        };
-+        const first = runSparFlow(deps(view));
-+        const second = await runSparFlow(deps(view));
++        const first = runSparFlow(deps(view, runner));
++        const second = await runSparFlow(deps(view, runner));
 +        assert.equals(null, second);
 +        release('friendly');
 +        await first;
 +        assert.equals(1, log.modes, '第二次不應再開模式彈窗');
++        assert.isFalse(runner.running, '結束後應可再開');
++    });
++
++    suite.test('畫面離開（reset）時：待決的流程以 null 結束、不扣次數、不演出，之後可重開', async () => {
++        resetSparSettlements();
++        const log = newLog();
++        const runner = new SparFlowRunner();
++        const q = quotaCounter();
++        let release: (m: DuelMode | null) => void = () => undefined;
++        const view: SparFlowView = {
++            ...fakeView(log, 'serious', 'guanyu'),
++            pickMode: () => new Promise((r) => { release = r; }),
++        };
++        const pending = runSparFlow(deps(view, runner, q));
++        runner.reset();
++        release(null); // 畫面銷毀時會放掉待決的彈窗
++        const out = await pending;
++        assert.equals(null, out);
++        assert.equals(0, q.used);
++        assert.equals(0, log.plays);
++        const again = await runSparFlow(deps(fakeView(newLog(), 'serious', 'guanyu'), runner, quotaCounter()));
++        assert.isTrue(again !== null, 'reset 後應可重開');
 +    });
 +
 +    suite.test('取消模式：不扣次數、不演出', async () => {
-+        resetSparFlow();
 +        resetSparSettlements();
-+        const log: FakeLog = { modes: 0, picks: 0, plays: 0, texts: [] };
++        const log = newLog();
 +        const q = quotaCounter();
-+        const out = await runSparFlow(deps(fakeView(log, null, 'guanyu'), q));
++        const out = await runSparFlow(deps(fakeView(log, null, 'guanyu'), new SparFlowRunner(), q));
 +        assert.equals(null, out);
 +        assert.equals(0, q.used);
 +        assert.equals(0, log.plays);
 +    });
 +
 +    suite.test('對方拒絕：顯示拒絕文字、不演出、不扣次數', async () => {
-+        resetSparFlow();
 +        resetSparSettlements();
-+        const log: FakeLog = { modes: 0, picks: 0, plays: 0, texts: [] };
++        const log = newLog();
 +        const q = quotaCounter();
-+        const out = await runSparFlow(deps(fakeView(log, 'serious', 'guanyu'), q, 0));
++        const out = await runSparFlow(deps(fakeView(log, 'serious', 'guanyu'), new SparFlowRunner(), q, 0));
 +        assert.equals('declined', out?.reason ?? '');
 +        assert.equals(0, log.plays);
 +        assert.equals(0, q.used);
@@ -1018,6 +1258,25 @@ index 0000000000..27907c7b38
 +        const d = sparCandidateOf({ id: 'g2', name: '乙' }, () => 'adult');
 +        assert.equals(50, d.general.force);
 +        assert.equals(50, d.general.intellect);
++    });
++
++    suite.test('?qduel=1 要同時是預覽才開；預設關', () => {
++        assert.isFalse(qDuelEnabled(false, '?qduel=1'), '非預覽不開');
++        assert.isFalse(qDuelEnabled(true, ''), '沒有旗標不開');
++        assert.isFalse(qDuelEnabled(true, '?qduel=0'), 'qduel=0 不開');
++        assert.isTrue(qDuelEnabled(true, '?x=1&qduel=1'), '預覽＋旗標才開');
++    });
++
++    suite.test('選將分頁：第 9 位起翻頁選得到；頁數夾在有效範圍', () => {
++        const p0 = sparPickPage(10, 0, 8);
++        assert.equals(2, p0.pages);
++        assert.equals(0, p0.from);
++        assert.equals(8, p0.to);
++        const p1 = sparPickPage(10, 1, 8);
++        assert.equals(8, p1.from);
++        assert.equals(10, p1.to);
++        assert.equals(1, sparPickPage(10, 9, 8).page);
++        assert.equals(1, sparPickPage(0, 0, 8).pages);
 +    });
 +
 +    return suite;
