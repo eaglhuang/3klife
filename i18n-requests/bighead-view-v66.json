@@ -1,0 +1,26 @@
+{
+  "task": "BIGHEAD-VIEW-V66",
+  "requests": [
+    {
+      "key": "battle.bighead.view",
+      "zhTW": "視角 {0}",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "大頭版視角鈕（段①）；{0} 為目前視角名稱（見下兩鍵）。按一下切換正面大頭與斜角。"
+    },
+    {
+      "key": "battle.bighead.mode.front",
+      "zhTW": "正面",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "大頭版視角名稱：正面（上下對打大頭）。"
+    },
+    {
+      "key": "battle.bighead.mode.angled",
+      "zhTW": "斜角",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "大頭版視角名稱：斜角（現行戰場視角）。"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "task": "BIGHEAD-VIEW-V66",
+  "note": "Translator-ready en/zh-CN/ja texts for the requests in bighead-view-v66.json. Keys must match requests; zhTW stays in the request file. {0} is the view name placeholder.",
+  "translations": {
+    "en": {
+      "battle.bighead.view": "View {0}",
+      "battle.bighead.mode.front": "Front",
+      "battle.bighead.mode.angled": "Angled"
+    },
+    "zh-CN": {
+      "battle.bighead.view": "视角 {0}",
+      "battle.bighead.mode.front": "正面",
+      "battle.bighead.mode.angled": "斜角"
+    },
+    "ja": {
+      "battle.bighead.view": "視点 {0}",
+      "battle.bighead.mode.front": "正面",
+      "battle.bighead.mode.angled": "斜め"
+    }
+  }
+}

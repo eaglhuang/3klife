@@ -128,6 +128,12 @@ export class PhonePortraitBoard extends Component {
     this.moveTo(this.geo.home, 1);
   }
 
+  /** 切換視角時縮放重設為 1（NO_ZOOM）；平移不動 */
+  public resetZoom(): void {
+    this.zoom = NO_ZOOM;
+    this.apply();
+  }
+
   /** 兵卡拖曳中的手指位置（螢幕座標）；結束拖曳時給 null */
   public onDragPoint(point: { x: number; y: number } | null): void {
     const camera = this.host?.camera()?.camera;

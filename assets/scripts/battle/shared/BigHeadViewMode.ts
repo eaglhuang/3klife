@@ -1,11 +1,26 @@
 // 直屏大頭版：戰場「視角」（斜角／正面）的純狀態計算。
 // 開關預設關；關閉時永遠是斜角，與現行戰場相同。
 // 只管看的角度，不碰兵數、傷害、結算；戰鬥狀態不經過這裡。
+// 本檔不 import 任何模組（只用 globalThis 取裝置儲存），偏好只存裝置，不進遊戲存檔。
 
 /** 大頭版視角開關（段①「視角鈕」；預設關，驗收前不開） */
 export const BIGHEAD_VIEW_SWITCH = { enabled: false };
 
 export type BattleViewMode = 'angled' | 'front';
+
+/** 視角偏好的裝置儲存鍵（localStorage；不是遊戲存檔欄位） */
+export const BIGHEAD_VIEW_PREF_KEY = '3klife.bigheadViewMode';
+
+/** 視角鈕的位置與尺寸（設計座標）：右邊距、下邊距（皆從可視區邊緣量到按鈕中心）；寬高皆 ≥ 44。 */
+export const BIGHEAD_VIEW_BUTTON = { rightInset: 130, bottomInset: 515, width: 170, height: 56 } as const;
+
+/** 切換視角後的縮放值（PM 裁決 f-3：按視角時縮放重設為 1） */
+export const BIGHEAD_VIEW_SWITCH_ZOOM = 1;
+
+/** 切換視角後的縮放值。 */
+export function zoomAfterViewSwitch(): number {
+  return BIGHEAD_VIEW_SWITCH_ZOOM;
+}
 
 /**
  * 按一下「視角」後的模式。
@@ -19,4 +34,38 @@ export function toggleBattleViewMode(
   if (!enabled) return 'angled';
   if (options.busy) return current;
   return current === 'angled' ? 'front' : 'angled';
+}
+
+/**
+ * 開場視角預設：橫屏一律維持現狀（斜角）；直屏有玩家上次選的就用它，沒有則正面大頭。
+ */
+export function initialBattleViewMode(portrait: boolean, saved: BattleViewMode | null): BattleViewMode {
+  if (!portrait) return 'angled';
+  return saved ?? 'front';
+}
+
+/** 解析偏好字串；不認得的值一律當沒存過（回 null）。 */
+export function parseBattleViewPref(raw: string | null | undefined): BattleViewMode | null {
+  return raw === 'angled' || raw === 'front' ? raw : null;
+}
+
+/** 讀玩家上次選的視角；讀不到（無 localStorage、私密模式）就回 null。 */
+export function loadBigHeadViewPref(): BattleViewMode | null {
+  try {
+    return parseBattleViewPref((globalThis as any)?.localStorage?.getItem(BIGHEAD_VIEW_PREF_KEY) ?? null);
+  } catch {
+    return null;
+  }
+}
+
+/** 記住玩家選的視角；寫不進去回 false（本次執行內仍有效）。 */
+export function saveBigHeadViewPref(mode: BattleViewMode): boolean {
+  try {
+    const ls = (globalThis as any)?.localStorage;
+    if (!ls) return false;
+    ls.setItem(BIGHEAD_VIEW_PREF_KEY, mode);
+    return true;
+  } catch {
+    return false;
+  }
 }
