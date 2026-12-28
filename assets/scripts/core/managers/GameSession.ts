@@ -43,7 +43,7 @@ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTribute
 import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
 import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
-import { rumorEnemyFactorOf } from '../systems/IntelService';
+import { listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
 import {
     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
@@ -8398,33 +8398,36 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 打探不能做的理由（沒有就是 null）：旗標關、不是城、自己的城、本季次數已滿；不看黃金 */
-    private cityScoutRefusal(cityId: string): string | null {
+    private cityScoutRefusal(cityId: string, level: number = 1): string | null {
         if (!cityTributeFlagged()) return 'city.scout.off';
+        if (level !== 1) return 'city.scout.level';
         if (!cityTributeCatalog(this.cityTributeHome()).has(cityId)) return 'city.scout.unknown';
         if (this._playerCityList().includes(cityId)) return 'city.scout.own';
         if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
         return null;
     }
 
-    /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次，同時記住「打探過」 */
-    public recordCityScout(cityId: string): CityScoutResult {
-        const refusal = this.cityScoutRefusal(cityId);
+    /** 打探前的理由（沒有就是 null，不扣錢不記）：UI 先問這個，通過才走錢包扣檔位價，最後才呼叫 scoutCity */
+    public scoutRefusal(cityId: string, level: number = 1): string | null {
+        return this.cityScoutRefusal(cityId, level);
+    }
+
+    /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次與檔位，同時記住「打探過」 */
+    public recordCityScout(cityId: string, level: number = 1): CityScoutResult {
+        const refusal = this.cityScoutRefusal(cityId, level);
         if (refusal) return { ok: false, reasonKey: refusal };
         const r = countScout(this._saveExtra.cityExtra ?? {}, cityId);
         this._saveExtra = { ...this._saveExtra, cityExtra: r.extra };
-        return { ok: true, count: r.count };
+        return { ok: true, count: r.count, level };
     }
 
     /**
-     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：先查理由，再從黃金錢包扣 goldCost（同一個 spend 入口），最後才記次數。
-     * 黃金不足或沒有錢包回 city.scout.gold；扣款失敗不記次數。
+     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：只記次數，不扣錢。
+     * 目前只開放 level 1（25 銀）；level 2、3 的城內容未定義，暫不開放，回 city.scout.level 且不扣不記。
+     * 扣款由 UI port 走 wallet.spend（見 ui/city-tribute 的 purchaseCityScout），先於本方法；扣款失敗就不呼叫這裡。
      */
-    public scoutCity(cityId: string): CityScoutResult {
-        const refusal = this.cityScoutRefusal(cityId);
-        if (refusal) return { ok: false, reasonKey: refusal };
-        const wallet = this._missionWallet;
-        if (!wallet || !wallet.spend(CITY_SCOUT_TUNING.goldCost)) return { ok: false, reasonKey: 'city.scout.gold' };
-        return this.recordCityScout(cityId);
+    public scoutCity(cityId: string, level: number = 1): CityScoutResult {
+        return this.recordCityScout(cityId, level);
     }
 
     /** 本季這座城已打探幾次（換季後為 0） */
@@ -12291,7 +12294,8 @@ export class GameSession implements AcademyRecordPort {
             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
             cityExpView: (cityId) => this.cityExpView(cityId),
             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
-            scoutCity: (cityId) => this.scoutCity(cityId),
+            scoutRefusal: (cityId, level) => this.scoutRefusal(cityId, level),
+            scoutCity: (cityId, level) => this.scoutCity(cityId, level),
         };
     }
 

@@ -22,8 +22,23 @@ import { resetSparSettlements } from '../assets/scripts/core/life/duel/DuelSpar'
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import type { CityActorKind } from '../assets/scripts/core/systems/CityContract';
+import { listIntelTiers } from '../assets/scripts/core/systems/IntelService';
+import { purchaseCityScout, type CityScoutPort } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
 import cityExpData from '../assets/resources/data/city-exp.provisional.json';
+import familyJson from '../assets/resources/data/family-config.json';
 import { assert, TestSuite } from './TestRunner';
+
+/** 模擬 UI port 的扣款：與情報購買同一條 wallet.spend（silver）路，這裡直接扣家族銀兩帳本並記下金額 */
+function scoutPort(s: GameSession, calls: number[]): CityScoutPort {
+    return {
+        screen: s.cityScreen,
+        pay: async (amount: number) => { calls.push(amount); return s.silverLedger.spendSilver(amount); },
+    };
+}
+
+function tierCost(level: number): number {
+    return listIntelTiers()[level - 1].cost;
+}
 
 function withFlagSync(on: boolean, run: () => void): void {
     const g = globalThis as { location?: unknown };
@@ -805,40 +820,99 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
-    suite.test('打探（scoutCity）：不能打探自己的城；他家的城每季 3 次、每次 50 金；金不足不記；換季歸 0 但記得打探過', async () => {
+    suite.test('打探（scoutCity，走 UI port 扣款）：不能打探自己的城；level 1 扣 25 銀（情報檔位表）；銀不足不記；每城每季 3 次；換季歸 0 但記得打探過；旗標關閉拒絕', async () => {
         await withFlag(true, async () => {
             const s = makeSession(new MemoryStorageAdapter());
+            s.configureFamily(familyJson);
             s.startNewGame(5);
-            const api = s.cityScreen;
+            const L = s.silverLedger;
+            const calls: number[] = [];
+            const port = scoutPort(s, calls);
+            const setSilver = (n: number): void => { const cur = L.silverBalance(); if (cur > 0) L.spendSilver(cur); if (n > 0) L.creditSilver(n); };
+            assert.equals(25, listIntelTiers()[0].cost, '檔位 1（rumor）價 25');
             const mine = s.officerPostCities()[0]?.cityId ?? '';
-            assert.equals('city.scout.own', (api.scoutCity(mine) as { reasonKey: string }).reasonKey, '自己的城：拒絕（reason 鍵）');
+            setSilver(300);
+            assert.equals('city.scout.own', (await purchaseCityScout(port, mine) as { reasonKey: string }).reasonKey, '自己的城：拒絕（reason 鍵）');
+            assert.equals(0, calls.length, '自己的城不走扣款');
+            assert.equals(300, L.silverBalance(), '自己的城不扣錢');
             const owned = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
             const other = Array.from(cityTributeCatalog(s.cityTributeHome()).keys()).find((id) => !owned.includes(id)) ?? '';
             assert.isTrue(other !== '', '有別家的城');
-            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '沒打探過：粗略');
-            let gold = 10;
-            const wallet = { gold: () => gold, spend: (n: number) => { if (gold < n) return false; gold -= n; return true; }, grant: (n: number) => { gold += n; } };
-            (s as unknown as { _missionWallet: unknown })._missionWallet = wallet;
-            assert.equals('city.scout.gold', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '黃金不足：拒絕且不記次數');
-            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '拒絕後仍是粗略');
-            gold = 300;
-            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '第一次打探成功');
-            assert.equals(250, gold, '扣 50 金');
-            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '第一次打探後看到詳細');
-            assert.equals(2, (api.scoutCity(other) as { count: number }).count, '第二次');
-            assert.equals(3, (api.scoutCity(other) as { count: number }).count, '第三次');
-            assert.equals('city.scout.limit', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '本季第四次：已達上限');
-            assert.equals(150, gold, '第四次不扣錢（三次共扣 150）');
+            assert.equals('rough', s.cityScreen.cityStatusView(other)?.detail ?? '', '沒打探過：粗略');
+            setSilver(10);
+            const before = L.silverBalance();
+            assert.equals('no_silver', (await purchaseCityScout(port, other) as { reasonKey: string }).reasonKey, '銀不足（1 檔 25）：拒絕，reason 同情報購買');
+            assert.equals(0, s.cityScoutCount(other), '銀不足不記次數');
+            assert.equals(before, L.silverBalance(), '銀不足不扣錢');
+            assert.equals('rough', s.cityScreen.cityStatusView(other)?.detail ?? '', '拒絕後仍是粗略');
+            setSilver(300);
+            const r1 = await purchaseCityScout(port, other) as { ok: boolean; count: number; level: number };
+            assert.isTrue(r1.ok && r1.count === 1 && r1.level === 1, '第一次成功（1 檔）');
+            assert.equals(300 - tierCost(1), L.silverBalance(), '1 檔扣 25 銀');
+            assert.equals('full', s.cityScreen.cityStatusView(other)?.detail ?? '', '打探後看到詳細');
+            const r2 = await purchaseCityScout(port, other) as { ok: boolean; count: number };
+            assert.isTrue(r2.ok && r2.count === 2, '第二次');
+            const r3 = await purchaseCityScout(port, other) as { ok: boolean; count: number };
+            assert.isTrue(r3.ok && r3.count === 3, '第三次');
+            assert.equals(300 - 3 * tierCost(1), L.silverBalance(), '三次共扣 75 銀');
+            const callsBefore = calls.length;
+            assert.equals('city.scout.limit', (await purchaseCityScout(port, other) as { reasonKey: string }).reasonKey, '本季第四次：已達上限');
+            assert.equals(callsBefore, calls.length, '第四次不走扣款');
+            assert.equals(300 - 3 * tierCost(1), L.silverBalance(), '第四次不扣錢');
             const sess = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
             sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
             assert.equals(0, s.cityScoutCount(other), '換季：本季次數歸 0');
-            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '換季後仍記得打探過（詳細）');
-            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '換季後再打探從 1 起算');
+            assert.equals('full', s.cityScreen.cityStatusView(other)?.detail ?? '', '換季後仍記得打探過（詳細）');
+            assert.equals(1, (await purchaseCityScout(port, other) as { count: number }).count, '換季後再打探從 1 起算');
         });
-        await withFlag(false, () => {
+        await withFlag(false, async () => {
             const s = makeSession(new MemoryStorageAdapter());
             s.startNewGame(5);
-            assert.equals('city.scout.off', (s.cityScreen.scoutCity('x') as { reasonKey: string }).reasonKey, '旗標關：拒絕');
+            assert.equals('city.scout.off', (await purchaseCityScout(scoutPort(s, []), 'x') as { reasonKey: string }).reasonKey, '旗標關：拒絕');
+            assert.equals('city.scout.off', (s.cityScreen.scoutCity('x') as { reasonKey: string }).reasonKey, '旗標關：scoutCity 也拒絕');
+        });
+    });
+
+    suite.test('打探只開放 level 1：level 2、3（與 4）回 city.scout.level，不扣不記；level 1 扣 25 後城內容與打探前相同（只有 detail 由粗略變詳細）', async () => {
+        await withFlag(true, async () => {
+            for (const level of [2, 3, 4]) {
+                const s = makeSession(new MemoryStorageAdapter());
+                s.configureFamily(familyJson);
+                s.startNewGame(5);
+                const owned = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
+                const other = Array.from(cityTributeCatalog(s.cityTributeHome()).keys()).find((id) => !owned.includes(id)) ?? '';
+                const L = s.silverLedger;
+                const cur = L.silverBalance();
+                if (cur > 0) L.spendSilver(cur);
+                L.creditSilver(300);
+                const calls: number[] = [];
+                assert.equals('city.scout.level', (await purchaseCityScout(scoutPort(s, calls), other, level) as { reasonKey: string }).reasonKey, `檔位 ${level}：city.scout.level（UI）`);
+                assert.equals('city.scout.level', (s.cityScreen.scoutCity(other, level) as { reasonKey: string }).reasonKey, `檔位 ${level}：city.scout.level（scoutCity）`);
+                assert.equals(0, calls.length, `檔位 ${level}：不走扣款`);
+                assert.equals(300, L.silverBalance(), `檔位 ${level}：不扣錢`);
+                assert.equals(0, s.cityScoutCount(other), `檔位 ${level}：不記次數`);
+            }
+            const s = makeSession(new MemoryStorageAdapter());
+            s.configureFamily(familyJson);
+            s.startNewGame(5);
+            const owned = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
+            const other = Array.from(cityTributeCatalog(s.cityTributeHome()).keys()).find((id) => !owned.includes(id)) ?? '';
+            const L = s.silverLedger;
+            const cur0 = L.silverBalance();
+            if (cur0 > 0) L.spendSilver(cur0);
+            L.creditSilver(300);
+            const calls: number[] = [];
+            const r = await purchaseCityScout(scoutPort(s, calls), other, 1) as { ok: boolean; level: number };
+            assert.isTrue(r.ok && r.level === 1, '檔位 1 成功');
+            assert.equals(tierCost(1), calls[0], '檔位 1 經 UI port 扣 25');
+            assert.equals(300 - tierCost(1), L.silverBalance(), '檔位 1 扣 25 銀');
+            const viaPort = JSON.stringify(s.cityScreen.cityStatusView(other));
+            const plain = makeSession(new MemoryStorageAdapter());
+            plain.configureFamily(familyJson);
+            plain.startNewGame(5);
+            assert.isTrue(plain.recordCityScout(other, 1).ok, '對照組：只記次數（不扣錢）');
+            assert.equals(viaPort, JSON.stringify(plain.cityScreen.cityStatusView(other)), '城內容與只記次數的對照組相同（扣款不改城的內容）');
+            assert.equals('full', s.cityScreen.cityStatusView(other)?.detail ?? '', '打探後 detail 為詳細');
         });
     });
 

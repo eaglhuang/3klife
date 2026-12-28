@@ -110,10 +110,9 @@ export interface NpcLocalsScale {
 
 export const CITY_DEV_TUNING = data as unknown as CityDevFile;
 
-/** 打探（暫定，city-exp.provisional.json 的 scout 區塊）：每城每季次數上限、每次黃金 */
+/** 打探（暫定，city-exp.provisional.json 的 scout 區塊）：每城每季次數上限；每次價格取情報購買檔位（intel-purchase.json） */
 export interface CityScoutTuning {
     readonly perCitySeason: number;
-    readonly goldCost: number;
 }
 export const CITY_SCOUT_TUNING: CityScoutTuning = (data as unknown as { scout: CityScoutTuning }).scout;
 

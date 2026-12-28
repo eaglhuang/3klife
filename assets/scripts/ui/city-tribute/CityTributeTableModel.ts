@@ -4,10 +4,36 @@
  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
  */
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
+import type { CityScoutResult, CityScreenApi } from '../../core/systems/CityContract';
+import { listIntelTiers } from '../../core/systems/IntelService';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { UI_KIT } from '../kit/UiKitLogic';
 
 export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => string;
+
+/** 打探的 UI port：扣款與情報購買同一條路（api.cmd('wallet.spend', { currency: 'silver', amount, reason })，回 false 即不足） */
+export interface CityScoutPort {
+    readonly screen: Pick<CityScreenApi, 'scoutRefusal' | 'scoutCity'>;
+    readonly pay: (amount: number) => Promise<boolean>;
+}
+
+const scoutBusy = new Set<string>();
+
+/** 先問理由（不扣錢）→ 扣檔位價（level 1＝25 銀，取情報檔位表）→ 才記次數；扣款失敗不記；同一城同時只能一筆 */
+export async function purchaseCityScout(port: CityScoutPort, cityId: string, level: number = 1): Promise<CityScoutResult> {
+    const refusal = port.screen.scoutRefusal(cityId, level);
+    if (refusal) return { ok: false, reasonKey: refusal };
+    if (scoutBusy.has(cityId)) return { ok: false, reasonKey: 'city.scout.limit' };
+    const tier = listIntelTiers()[level - 1];
+    if (!tier) return { ok: false, reasonKey: 'city.scout.level' };
+    scoutBusy.add(cityId);
+    try {
+        if (!(await port.pay(tier.cost))) return { ok: false, reasonKey: 'no_silver' };
+        return port.screen.scoutCity(cityId, level);
+    } finally {
+        scoutBusy.delete(cityId);
+    }
+}
 
 export interface CityTributeTableRow {
     readonly cityId: string;

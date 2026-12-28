@@ -1,5 +1,7 @@
 # 城市畫面介面（?cityTribute=1）
 
+> **打探按鈕一定要呼叫 `purchaseCityScout`**（`ui/city-tribute/CityTributeTableModel.ts`），它會先扣 25 銀再記錄。直接呼叫 `scoutCity` 不會扣錢，等於免費打探。
+
 唯一的城市介面文件。型別在 `assets/scripts/core/systems/CityContract.ts`，實作在 `GameSession.cityScreen`（`assets/scripts/core/managers/GameSession.ts`）。旗標關閉時全部回 null／拒絕。
 打探的設計脈絡見 `docs/design/scout-entry-spec-1228.md`（該檔的「沒有 CityScreenApi 方法」等句已過時，以本檔為準）。
 
@@ -14,9 +16,10 @@
 | `autoAppointOfficersRealm()` | `number` | 全境自動任命，回傳換格數 |
 | `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城） |
 | `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升 |
-| `scoutCity(cityId)` | `CityScoutResult` | 打探他家的城（見下） |
+| `scoutRefusal(cityId, level?)` | `string \| null` | 打探前的理由（沒有就是 null）；不扣錢不記，UI 先問這個 |
+| `scoutCity(cityId, level?)` | `CityScoutResult` | 打探他家的城（見下）；只記次數、不扣錢；目前只開放 level 1，預設 1 |
 
-`CityScoutResult` = `{ok:true, count}`（本季第幾次）或 `{ok:false, reasonKey}`。
+`CityScoutResult` = `{ok:true, count, level}`（本季第幾次、檔位）或 `{ok:false, reasonKey}`。
 
 ## 城況：full 與 rough
 
@@ -28,13 +31,16 @@ rough 顯示：規模、大城類型、開放官職數；十項數值取最近�
 
 ## 打探規則（暫定）
 
-數值在 `assets/resources/data/city-exp.provisional.json` 的 `scout` 區塊（暫定）：每城每季 3 次、每次 50 黃金。
+數值在 `assets/resources/data/city-exp.provisional.json` 的 `scout` 區塊（暫定）：每城每季 3 次。每次價格不另設，取情報購買的檔位（`intel-purchase.json` 的 `tiers`，經 `listIntelTiers()` 讀取）：
 
+- 目前只開放 `level` 1（預設）：rumor 25 銀，價格取情報檔位表（`intel-purchase.json` 的 `tiers`，見上）。2、3 級的城市內容未定義，暫不開放；2、3（與不是 1 的其他值）回 `city.scout.level`，不扣錢、不記次數。
+- 三檔看到的城內容相同（城的數值沒有情報那種「下一季動向」的細節，不做準確度差異）。檔位只決定價格；打探過就是 full，與檔位無關。
+- 次數、「打探過」記錄與其他規則不因檔位改變：仍算進每城每季 3 次。
 - 不能打探自己的城：`city.scout.own`。
-- 其他 reasonKey：`city.scout.off`（旗標關）、`city.scout.unknown`（不是城）、`city.scout.limit`（本季已滿）、`city.scout.gold`（黃金不足或沒有錢包）。
-- 順序：先查理由（不扣錢），再從黃金錢包 `spend`（與 `GameSession` 的任務錢包同一入口），最後才記次數；扣款失敗不記次數。
+- 其他 reasonKey：`city.scout.off`（旗標關）、`city.scout.unknown`（不是城）、`city.scout.limit`（本季已滿）、`city.scout.level`（檔位不是 1～3）、`no_silver`（銀兩不足，沿用情報購買的 reasonKey）。
+- 扣款走 UI port（`ui/city-tribute/CityTributeTableModel.ts` 的 `purchaseCityScout`）：先 `scoutRefusal` 查理由（不扣錢），再由 port 的 `pay` 呼叫 `api.cmd('wallet.spend', { currency: 'silver', amount, reason })`（與情報購買 `LobbyRivalModel` 的 pay 同一條命令），最後才 `scoutCity` 記次數；扣款失敗回 `no_silver` 且不記次數。`GameSession.scoutCity` 本身不扣錢。
 - 不加城市經驗、不改金糧。
-- 沒有接入「打聽情報」（IntelService）：那套是買下一季某國的動向預演，以國為單位、用白銀，和本功能（看城的數值、以城為單位、用黃金）不同。
+- 沒有重用 IntelService 的購買函式 `buyIntel`：它以國為單位、回傳國的下一季預演（動向），不能用在城。只共用檔位表（`listIntelTiers`）與銀兩扣款入口。
 
 ## 存檔
 

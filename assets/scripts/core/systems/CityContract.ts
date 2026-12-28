@@ -143,9 +143,11 @@ export interface CityScreenApi {
     cityExpView(cityId: string): CityExpView | null;
     /** 玩家按下才升；不自動、不降級 */
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
-    /** 打探他家的城（不能打探自己的城）；成功回本季第幾次。reasonKey：city.scout.off／unknown／own／limit／gold */
-    scoutCity(cityId: string): CityScoutResult;
+    /** 打探前的理由（沒有就是 null，不扣錢不記）；UI 先問，通過才扣檔位價再呼叫 scoutCity */
+    scoutRefusal(cityId: string, level?: number): string | null;
+    /** 打探他家的城（不能打探自己的城）；只記次數、不扣錢；目前只開放 level 1（其他回 city.scout.level）。成功回本季第幾次與檔位。reasonKey：city.scout.off／unknown／own／limit／level／no_silver */
+    scoutCity(cityId: string, level?: number): CityScoutResult;
 }
 
-/** 打探結果（暫定規則見 city-exp.provisional.json 的 scout） */
-export type CityScoutResult = { readonly ok: true; readonly count: number } | { readonly ok: false; readonly reasonKey: string };
+/** 打探結果（暫定規則見 city-exp.provisional.json 的 scout 與 intel-purchase.json 的檔位） */
+export type CityScoutResult = { readonly ok: true; readonly count: number; readonly level: number } | { readonly ok: false; readonly reasonKey: string };
