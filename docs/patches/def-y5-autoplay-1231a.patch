@@ -1,0 +1,73 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 11177f4b8a..9d506f1c40 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -355,7 +355,7 @@
+         { "type": "engineer", "lane": 0 },
+         { "type": "engineer", "lane": 1 },
+         { "type": "engineer", "lane": 2 },
+-        { "type": "engineer", "lane": 3 },
++        { "type": "archer", "lane": 3 },
+         { "type": "engineer", "lane": 4 }
+       ]
+     },
+diff --git a/tests/DefenseTier3Deployment.test.ts b/tests/DefenseTier3Deployment.test.ts
+new file mode 100644
+index 0000000000..22ecb2d81f
+--- /dev/null
++++ b/tests/DefenseTier3Deployment.test.ts
+@@ -0,0 +1,54 @@
++/**
++ * DefenseTier3Deployment — 第 5 年守城（defense-tier-3）開局敵軍配置（1231a 量測結論）。
++ * 只改這一格的開局敵軍：第 4 路（lane 3）工兵換成弓兵，其餘四路工兵；一檔、二檔配置不動。
++ * 用 encounters.json 真實資料檢查，不開場景。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++type Deploy = { type: string; lane: number };
++
++function loadDeployment(id: string): Deploy[] {
++    const data = JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/encounters.json'), 'utf8')) as {
++        encounters: Array<{ id: string; enemyInitialDeployment?: Deploy[] }>;
++    };
++    const enc = data.encounters.find((e) => e.id === id);
++    assert.isTrue(!!enc, id);
++    return enc!.enemyInitialDeployment ?? [];
++}
++
++const byLane = (rows: Deploy[]): Record<number, string> => {
++    const out: Record<number, string> = {};
++    for (const r of rows) out[r.lane] = r.type;
++    return out;
++};
++
++export function createDefenseTier3DeploymentSuite(): TestSuite {
++    const suite = new TestSuite('DefenseTier3Deployment (第 5 年守城開局敵軍 1231a)');
++
++    suite.test('第 5 年守城每路恰好一隊；第 4 路（lane 3）為弓兵，其餘四路為工兵', () => {
++        const rows = loadDeployment('defense-tier-3');
++        assert.equals(5, rows.length, '隊數');
++        const lanes = byLane(rows);
++        assert.equals(5, Object.keys(lanes).length, '不重複的路數');
++        for (let l = 0; l < 5; l += 1) {
++            assert.equals(l === 3 ? 'archer' : 'engineer', lanes[l], `lane ${l}`);
++        }
++    });
++
++    suite.test('一檔、二檔開局敵軍配置不受影響（仍是原本的工兵與盾兵組合）', () => {
++        assert.equals(
++            JSON.stringify({ 0: 'infantry', 1: 'engineer', 2: 'engineer', 3: 'engineer', 4: 'shield' }),
++            JSON.stringify(byLane(loadDeployment('defense-tier-1'))),
++            'defense-tier-1',
++        );
++        assert.equals(
++            JSON.stringify({ 0: 'engineer', 1: 'engineer', 2: 'shield', 3: 'engineer', 4: 'engineer' }),
++            JSON.stringify(byLane(loadDeployment('defense-tier-2'))),
++            'defense-tier-2',
++        );
++    });
++
++    return suite;
++}
