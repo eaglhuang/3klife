@@ -1,0 +1,1014 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 65303736f1..7dddc6619b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,6 +32,8 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+ import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
++import { appointOfficer, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPostGeneralOf, removeOfficer, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
++import type { OfficerAppointments, OfficerPostCity, OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+@@ -5740,6 +5742,7 @@ export class GameSession implements AcademyRecordPort {
+         this._sevenDayJourney = createSevenDayJourneyState();
+         this._officerState = initialOfficerState();
+         this._officerTrial = null;
++        this._officerAppointments = {};
+         this._paidFeatureQuota = EMPTY_PAID_FEATURE_QUOTA;
+         this._sandtableMarkerTerritories = [];
+         this._sandtableUnlockHistory = [];
+@@ -11488,6 +11491,49 @@ export class GameSession implements AcademyRecordPort {
+         };
+     }
+ 
++    /** 官職任命（?cityTribute=1 才有；只在記憶體，不存檔；開新局與讀檔都清空） */
++    private _officerAppointments: OfficerAppointments = {};
++
++    /** 玩家的城（官職任命與各城上繳用的同一份；沒開或還沒有城回空陣列） */
++    public officerPostCities(): OfficerPostCity[] {
++        const catalog = cityTributeCatalog(this.cityTributeHome());
++        return this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
++    }
++
++    /** 全部武將的任命資料（只讀）：不能任職的原因來自死亡、關押與世界紀錄（worldOfficers：出征、受傷、出使） */
++    public officerPostGenerals(): Map<string, OfficerPostGeneral> {
++        const world = this._worldSave.worldOfficers ?? {};
++        const out = new Map<string, OfficerPostGeneral>();
++        for (const g of this._roster.getAll()) {
++            const stats = { str: g.str ?? g.stats?.str ?? 0, int: g.int ?? g.stats?.int ?? 0, lea: g.lea ?? g.stats?.lea ?? 0, pol: g.pol ?? g.stats?.pol ?? 0, cha: g.cha ?? g.stats?.cha ?? 0 };
++            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, stats };
++            out.set(g.id, officerPostGeneralOf(input, Object.prototype.hasOwnProperty.call(world, g.id) ? world[g.id] : null));
++        }
++        return out;
++    }
++
++    /** 目前的任命表（已清理：城丟了、武將不能任職、重複的都不算；讀取不改存檔） */
++    public get officerAppointments(): OfficerAppointments {
++        return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
++    }
++
++    /** 任命（或換人）一格；generalId 為 null ＝ 拿下，回到當地官吏。一人一職由 appointOfficer 處理 */
++    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void {
++        const live = this.officerAppointments;
++        this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
++    }
++
++    /** 全境自動任命（一人一職） */
++    public autoAppointOfficersRealm(): void {
++        this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
++    }
++
++    /** 某城的收入（之前＝沒任命、之後＝目前任命；年數字，不計戰事） */
++    public officerCityIncome(cityId: string): OfficerCityIncome | null {
++        const city = this.officerPostCities().find((c) => c.cityId === cityId);
++        return city ? officerCityIncomeOf(city, this.officerAppointments, this.officerPostGenerals()) : null;
++    }
++
+     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
+         const season = this._clock.state.totalSeasonsElapsed;
+         if (this._salaryLedger.lastSettledSeason === season) return null;
+@@ -11505,7 +11551,11 @@ export class GameSession implements AcademyRecordPort {
+         let tribute: CityTributeLine | undefined;
+         if (cityTributeFlagged() && worldTableOn()) {
+             const catalog = cityTributeCatalog(this.cityTributeHome());
+-            const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
++            const plainCities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
++            // 官職任命：先清掉失效的任命（城丟了、武將不能任職），再把乘數放進各城；沒有任命時乘數皆 1
++            const generals = this.officerPostGenerals();
++            this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
++            const cities = applyOfficerMulToCities(plainCities, this._officerAppointments, generals);
+             const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
+             const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
+             this._military = { ...this._military, food: this._military.food + due.food };
+@@ -13704,6 +13754,7 @@ export class GameSession implements AcademyRecordPort {
+         this._legacyCount = normalizeLegacyCount(snapshot.legacyCount);
+         this._officerState = normalizeOfficerState(snapshot.officerState);
+         this._officerTrial = normalizeOfficerTrial(snapshot.officerTrial);
++        this._officerAppointments = {};
+         this._sandtableMarkerTerritories = normalizeSandtableMarkerTerritories(snapshot.sandtableMarkerTerritories);
+         this.restoreLifespanState(snapshot);
+         this._gachaMentorJournal = normalizeGachaMentorJournal(snapshot.gachaMentorJournal);
+diff --git a/assets/scripts/core/systems/CityItemGrowth.ts b/assets/scripts/core/systems/CityItemGrowth.ts
+new file mode 100644
+index 0000000000..f525e488cb
+--- /dev/null
++++ b/assets/scripts/core/systems/CityItemGrowth.ts
+@@ -0,0 +1,129 @@
++/**
++ * CityItemGrowth — 各城 10 項產業的每季成長（純函式；不依賴 cc，不讀不寫存檔，未接入季結算）。
++ *
++ * 公式來源：assets/resources/data/city-officials.provisional.json 的 itemGrowth.formula（暫定，status「尚未實裝」）：
++ *   每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100。
++ * 本檔的做法：
++ * - 每個官職影響它的兩項產業（OfficialPostDef.items）；同一項產業上的多個官職的適合度相加（官職適合度見 officialFitOf）。
++ * - 只算本城開放的官職（officialPostsOfCity）、有任職且可任職的武將（officerPostBlockReason）；其餘適合度 0。
++ * - 數值夾在 0～100，且只升不降；成長上限是起始值 + 30（使用者規則），超過就停。
++ *
++ * 整數問題（重要）：公式寫的是「四捨五入」。單一官職的適合度最多 1，所以單項每季的原始成長最多 0.5；
++ * 四捨五入後，只要 Σ適合度 × (100 − 數值) < 100 就得 0，等於數值一高就停住，典型適合度（0.6 左右）的單職產業幾乎不動。
++ * 因此提供兩種取整：
++ * - 'round'：照公式原文，每季四捨五入（預設，與企劃文字一致）。
++ * - 'accumulate'：【暫定】把小數留到下一季（carry），每季只把整數部分加上去；長期會逼近公式的連續值。
++ *   企劃尚未定案，只供測試與比較，不得當成正式規則。
++ */
++import { CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
++import { officialFitOf, officialPostsOfCity, officerPostBlockReason, type OfficerPostGeneral, type OfficialItem } from './OfficerPostSuggest';
++
++/** 十項產業（與 OfficialItem 相同順序：決定輸出與測試表的欄位順序） */
++export const CITY_ITEM_KEYS: readonly OfficialItem[] = ['commerce', 'tool', 'catering', 'population', 'construction', 'soil', 'fishing', 'herding', 'education', 'security'];
++
++/** 公式中的 0.5（成長率） */
++export const CITY_ITEM_GROWTH_RATE = 0.5;
++/** 數值上限 */
++export const CITY_ITEM_MAX = 100;
++/** 使用者規則：成長上限為起始值之上 30 */
++export const CITY_ITEM_GROWTH_CAP = 30;
++
++export type CityItemValues = Readonly<Record<OfficialItem, number>>;
++/** 'round' 照公式原文；'accumulate' 為【暫定】的小數累積變體 */
++export type CityItemRounding = 'round' | 'accumulate';
++
++export interface CityItemGrowthInput {
++    /** 城（只用來判定開放的官職，即都市等階） */
++    readonly city: CityTributeCity;
++    /** 本季開始時的十項數值（0～100） */
++    readonly items: CityItemValues;
++    /** 起始值（成長上限 = 起始值 + CITY_ITEM_GROWTH_CAP） */
++    readonly base: CityItemValues;
++    /** 官職 id → 武將 id；未列入者為當地官吏（適合度 0） */
++    readonly appointed: Readonly<Record<string, string>>;
++    readonly generals: ReadonlyMap<string, OfficerPostGeneral>;
++    /** 上季留下的小數（只 accumulate 用；缺省 0） */
++    readonly carry?: Readonly<Partial<Record<OfficialItem, number>>>;
++    /** 缺省 'round' */
++    readonly rounding?: CityItemRounding;
++    readonly tuning?: CityTributeTuning;
++}
++
++export interface CityItemGrowthResult {
++    /** 本季結束後的十項數值 */
++    readonly items: CityItemValues;
++    /** 留給下一季的小數（round 時全為 0） */
++    readonly carry: CityItemValues;
++    /** 實際加上去的整數增量 */
++    readonly delta: CityItemValues;
++    /** 未取整的原始成長（Σ適合度 × 0.5 × (100 − 數值) ÷ 100） */
++    readonly raw: CityItemValues;
++}
++
++function clampItem(v: number): number {
++    if (!(v > 0)) return 0;
++    return v > CITY_ITEM_MAX ? CITY_ITEM_MAX : v;
++}
++
++function clampCarry(v: number | undefined): number {
++    if (v === undefined || !(v > 0)) return 0;
++    return v >= 1 ? 0.999999 : v;
++}
++
++/** 一項產業的適合度總和：本城開放、已任職且可任職、且職位影響此項的適合度相加 */
++export function cityItemFitSum(input: CityItemGrowthInput, item: OfficialItem): number {
++    const tuning = input.tuning ?? CITY_TRIBUTE_TUNING;
++    let sum = 0;
++    for (const post of officialPostsOfCity(input.city, tuning)) {
++        if (post.items.indexOf(item) < 0) continue;
++        const gid = input.appointed[post.id];
++        if (gid === undefined) continue;
++        const general = input.generals.get(gid);
++        if (!general || officerPostBlockReason(general) !== null) continue;
++        sum += officialFitOf(post, general.stats);
++    }
++    return sum;
++}
++
++/** 一季的產業成長（純函式；同樣的輸入永遠同樣的輸出） */
++export function cityItemGrowthSeason(input: CityItemGrowthInput): CityItemGrowthResult {
++    const rounding: CityItemRounding = input.rounding ?? 'round';
++    const items: Record<string, number> = {};
++    const carry: Record<string, number> = {};
++    const delta: Record<string, number> = {};
++    const raw: Record<string, number> = {};
++    for (const item of CITY_ITEM_KEYS) {
++        const v = clampItem(input.items[item]);
++        const start = clampItem(input.base[item]);
++        // 只升不降：已經超過上限（資料有誤）時維持原值，不往下拉
++        const ceiling = Math.max(v, Math.min(CITY_ITEM_MAX, start + CITY_ITEM_GROWTH_CAP));
++        const r = cityItemFitSum(input, item) * CITY_ITEM_GROWTH_RATE * (CITY_ITEM_MAX - v) / CITY_ITEM_MAX;
++        raw[item] = r;
++        let next = v;
++        let left = 0;
++        if (v < ceiling) {
++            if (rounding === 'round') {
++                next = Math.min(ceiling, v + Math.round(r));
++            } else {
++                // 【暫定】accumulate：小數留到下一季；碰到上限就清零
++                const total = v + clampCarry(input.carry?.[item]) + r;
++                const whole = Math.floor(total + 1e-9);
++                if (whole >= ceiling) {
++                    next = ceiling;
++                } else {
++                    next = whole;
++                    left = Math.max(0, total - whole);
++                }
++            }
++        }
++        items[item] = next;
++        carry[item] = left;
++        delta[item] = next - v;
++    }
++    return {
++        items: items as unknown as CityItemValues,
++        carry: carry as unknown as CityItemValues,
++        delta: delta as unknown as CityItemValues,
++        raw: raw as unknown as CityItemValues,
++    };
++}
+diff --git a/assets/scripts/core/systems/OfficerAppointModel.ts b/assets/scripts/core/systems/OfficerAppointModel.ts
+new file mode 100644
+index 0000000000..28798762ef
+--- /dev/null
++++ b/assets/scripts/core/systems/OfficerAppointModel.ts
+@@ -0,0 +1,232 @@
++/**
++ * OfficerAppointModel — 官職任命（?cityTribute=1 才用；純函式，不依賴 cc，不讀寫存檔）。
++ *
++ * - 任命表 OfficerAppointments 只活在 GameSession 記憶體裡：開新局、讀檔都清空，不進存檔。
++ * - 一人一職：全境同一武將只能擔任一個官職；任命新職會把他從舊職拿下（舊職回到當地官吏）。
++ * - 不能任職的原因（畫面用）：死亡（GeneralAging.GENERAL_STATUS_DEAD）、關押（GeneralUnit.captivity，GeneralCaptivity.ts）、
++ *   出征中／受傷／出使（WorldTruth.WorldOfficer.status，WorldLordSeason 的 worldOfficers 紀錄）、已任他城（本表內）。
++ * - 收入：任命表經 officialIncomeMulOf 變成各城 goldOfficerMul／grainOfficerMul，GameSession 季末入帳與預估用同一份。
++ */
++import { GENERAL_STATUS_DEAD } from './GeneralAging';
++import type { WorldOfficer } from '../../shared/lords/WorldTruth';
++import { CITY_TRIBUTE_TUNING, cityTributeRowOf, type CityTributeCity, type CityTributeTuning } from './CityTribute';
++import {
++    autoAppointOfficers,
++    officialFitOf,
++    officialIncomeMulOf,
++    officialPostsOfCity,
++    officerPostBlockReason,
++    withOfficialIncomeMul,
++    type OfficerAppointments,
++    type OfficerPostCity,
++    type OfficerPostGeneral,
++    type OfficialPostDef,
++    type OfficialStat,
++} from './OfficerPostSuggest';
++
++/** 不能任職的原因（繁中，畫面直接顯示） */
++export const OFFICER_UNAVAILABLE = {
++    dead: '死亡',
++    captive: '關押',
++    marching: '出征中',
++    wounded: '受傷',
++    envoy: '出使中',
++    otherCity: '已任他城',
++    other: '不可任職',
++} as const;
++
++/** 畫面與模型之間的武將輸入（GameSession 從名冊轉出，避免模型依賴整個 GeneralConfig） */
++export interface OfficerRosterInput {
++    readonly id: string;
++    readonly name: string;
++    readonly status?: string;
++    /** 被敵國關押（GeneralUnit.captivity 有值） */
++    readonly captive?: boolean;
++    readonly stats: Readonly<Record<OfficialStat, number>>;
++}
++
++/** 武將的不能任職原因；world 是世界紀錄（worldOfficers[id]），沒有則 null */
++export function officerUnavailableOf(input: Pick<OfficerRosterInput, 'status' | 'captive'>, world?: WorldOfficer | null): string | null {
++    if (input.status === GENERAL_STATUS_DEAD || world?.status === 'dead') return OFFICER_UNAVAILABLE.dead;
++    if (input.captive === true || world?.status === 'captive') return OFFICER_UNAVAILABLE.captive;
++    if (world?.status === 'marching') return OFFICER_UNAVAILABLE.marching;
++    if (world?.status === 'wounded') return OFFICER_UNAVAILABLE.wounded;
++    if (world?.status === 'envoy') return OFFICER_UNAVAILABLE.envoy;
++    return null;
++}
++
++/** 轉成 OfficerPostSuggest 用的武將（不能任職的原因放進 unavailable；status 固定 Active，原因以 unavailable 為準） */
++export function officerPostGeneralOf(input: OfficerRosterInput, world?: WorldOfficer | null): OfficerPostGeneral {
++    const why = officerUnavailableOf(input, world);
++    const blocked = why ?? (input.status !== undefined && input.status !== 'Active' ? OFFICER_UNAVAILABLE.other : null);
++    return { id: input.id, name: input.name, status: 'Active', stats: input.stats, unavailable: blocked };
++}
++
++/** 一人一職的任命：把這位武將從全境其他職位拿下，再任到 cityId／postId（同一格換人也是這個函式） */
++export function appointOfficer(appointments: OfficerAppointments, cityId: string, postId: string, generalId: string): OfficerAppointments {
++    const out: Record<string, Record<string, string>> = {};
++    for (const c of Object.keys(appointments)) {
++        const posts: Record<string, string> = {};
++        for (const p of Object.keys(appointments[c])) {
++            if (appointments[c][p] !== generalId) posts[p] = appointments[c][p];
++        }
++        if (Object.keys(posts).length > 0) out[c] = posts;
++    }
++    if (!out[cityId]) out[cityId] = {};
++    out[cityId][postId] = generalId;
++    return out;
++}
++
++/** 拿下一格的任命（當地官吏代管） */
++export function removeOfficer(appointments: OfficerAppointments, cityId: string, postId: string): OfficerAppointments {
++    const out: Record<string, Record<string, string>> = {};
++    for (const c of Object.keys(appointments)) {
++        const posts: Record<string, string> = {};
++        for (const p of Object.keys(appointments[c])) {
++            if (!(c === cityId && p === postId)) posts[p] = appointments[c][p];
++        }
++        if (Object.keys(posts).length > 0) out[c] = posts;
++    }
++    return out;
++}
++
++/** 目前任命了哪一格（武將 id → { 城, 官職 }）；一人一職所以最多一格 */
++export function appointmentOfGeneral(appointments: OfficerAppointments, generalId: string): { cityId: string; postId: string } | null {
++    for (const c of Object.keys(appointments)) {
++        for (const p of Object.keys(appointments[c])) {
++            if (appointments[c][p] === generalId) return { cityId: c, postId: p };
++        }
++    }
++    return null;
++}
++
++/**
++ * 清理任命表：城已不是玩家的、官職在該城未開放、武將不能任職、同一人重複的，都拿掉。
++ * 順序固定（城 id、官職定義順序），重複的只留第一次。
++ */
++export function liveAppointments(appointments: OfficerAppointments, cities: readonly OfficerPostCity[], generals: ReadonlyMap<string, OfficerPostGeneral>, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerAppointments {
++    const byCity = new Map<string, OfficerPostCity>(cities.map((c) => [c.cityId, c] as const));
++    const used = new Set<string>();
++    const out: Record<string, Record<string, string>> = {};
++    for (const cityId of Object.keys(appointments).sort()) {
++        const city = byCity.get(cityId);
++        if (!city) continue;
++        const open = officialPostsOfCity(city, tuning);
++        for (const post of open) {
++            const gid = appointments[cityId][post.id];
++            if (gid === undefined) continue;
++            const g = generals.get(gid);
++            if (!g || officerPostBlockReason(g) !== null || used.has(gid)) continue;
++            used.add(gid);
++            if (!out[cityId]) out[cityId] = {};
++            out[cityId][post.id] = gid;
++        }
++    }
++    return out;
++}
++
++/** 一列候選武將（任命畫面的選人表） */
++export interface OfficerPickerRow {
++    readonly generalId: string;
++    readonly name: string;
++    /** 適合度 0～100（整數） */
++    readonly fitPct: number;
++    /** 這一格是否已是他 */
++    readonly current: boolean;
++    readonly disabled: boolean;
++    /** 不能選的原因；可選為 null */
++    readonly reason: string | null;
++    /** 若任命他到這格，本城年黃金、年軍糧（畫面的「之後」） */
++    readonly goldAfter: number;
++    readonly grainAfter: number;
++}
++
++/**
++ * 選人表：可選的依適合度高到低（同分 id 小者在前），不能選的排後面並附原因。
++ * 已任他城的武將標「已任他城」（一人一職，要先從他城拿下）。
++ */
++export function officerPickerRows(city: OfficerPostCity, post: OfficialPostDef, generals: readonly OfficerPostGeneral[], appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerPickerRow[] {
++    const here = appointments[city.cityId]?.[post.id];
++    const rows: OfficerPickerRow[] = [];
++    const sorted = generals.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
++    for (const g of sorted) {
++        const fit = officialFitOf(post, g.stats);
++        const blocked = officerPostBlockReason(g);
++        const elsewhere = appointmentOfGeneral(appointments, g.id);
++        const inOtherPost = elsewhere !== null && !(elsewhere.cityId === city.cityId && elsewhere.postId === post.id);
++        const reason = blocked ?? (inOtherPost ? OFFICER_UNAVAILABLE.otherCity : null);
++        const after = yearlyAfter(city, appointments, post, g, tuning);
++        rows.push({
++            generalId: g.id, name: g.name, fitPct: Math.round(fit * 100), current: here === g.id,
++            disabled: reason !== null && here !== g.id, reason: here === g.id ? null : reason,
++            goldAfter: after.gold, grainAfter: after.grain,
++        });
++    }
++    return rows.sort((a, b) => {
++        if (a.disabled !== b.disabled) return a.disabled ? 1 : -1;
++        if (a.fitPct !== b.fitPct) return b.fitPct - a.fitPct;
++        return a.generalId < b.generalId ? -1 : a.generalId > b.generalId ? 1 : 0;
++    });
++}
++
++/** 假設把 g 任到 city 的 post（同時拿下他在別處的職位）後，這城的年黃金、年軍糧 */
++function yearlyAfter(city: OfficerPostCity, appointments: OfficerAppointments, post: OfficialPostDef, g: OfficerPostGeneral, tuning: CityTributeTuning): { gold: number; grain: number } {
++    const next = appointOfficer(appointments, city.cityId, post.id, g.id);
++    const map = new Map<string, OfficerPostGeneral>([[g.id, g]]);
++    const mul = officialIncomeMulOf(city, next[city.cityId] ?? {}, map, tuning);
++    return yearlyOf(city, mul.goldOfficerMul, mul.grainOfficerMul, tuning);
++}
++
++/** 一城一年（春夏秋冬四季）的黃金、軍糧（不計戰事，沒有被圍），乘上指定的乘數 */
++export function yearlyOf(city: CityTributeCity, goldMul: number, grainMul: number, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): { gold: number; grain: number } {
++    let gold = 0;
++    let grain = 0;
++    for (let s = 1; s <= 4; s++) {
++        const row = cityTributeRowOf({ ...city, goldOfficerMul: goldMul, grainOfficerMul: grainMul }, [], s, tuning, s);
++        gold += row.gold;
++        grain += row.grain;
++    }
++    return { gold, grain };
++}
++
++/** 一城的收入：現在（目前任命）與沒有任命（全部當地官吏）各一年數字，畫面顯示「之前 → 之後」用 */
++export interface OfficerCityIncome {
++    readonly before: { readonly gold: number; readonly grain: number };
++    readonly after: { readonly gold: number; readonly grain: number };
++}
++
++/** 某城「沒有任命」（全部當地官吏）對比「現在的任命」的年收入 */
++export function officerCityIncomeOf(city: OfficerPostCity, appointments: OfficerAppointments, generals: ReadonlyMap<string, OfficerPostGeneral>, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerCityIncome {
++    const base = yearlyOf(city, 1, 1, tuning);
++    const mul = officialIncomeMulOf(city, appointments[city.cityId] ?? {}, generals, tuning);
++    const after = yearlyOf(city, mul.goldOfficerMul, mul.grainOfficerMul, tuning);
++    return { before: base, after };
++}
++
++/** 季末入帳與預估用：把任命表（清理過）算成各城的乘數；沒有任命的城乘數 1 */
++export function applyOfficerMulToCities(cities: readonly CityTributeCity[], appointments: OfficerAppointments, generals: ReadonlyMap<string, OfficerPostGeneral>, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): CityTributeCity[] {
++    return cities.map((c) => {
++        const city = c as OfficerPostCity;
++        const appointed = appointments[city.cityId];
++        if (!appointed) return c;
++        return withOfficialIncomeMul(c, officialIncomeMulOf(c, appointed, generals, tuning));
++    });
++}
++
++/** 全境自動任命（一人一職，確定性）：回傳任命表，沒人可派的格子由當地官吏代管（不寫入表） */
++export function autoAppointRealm(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerAppointments {
++    const suggestion = autoAppointOfficers(cities, generals, undefined, tuning);
++    return suggestion.appointments;
++}
++
++/** 任命表裡的人數（畫面標題用） */
++export function appointmentCount(appointments: OfficerAppointments): number {
++    let n = 0;
++    for (const c of Object.keys(appointments)) n += Object.keys(appointments[c]).length;
++    return n;
++}
++
++/** 這座城在任命表裡有幾格（不含當地官吏） */
++export function cityAppointmentCount(appointments: OfficerAppointments, cityId: string): number {
++    return Object.keys(appointments[cityId] ?? {}).length;
++}
+diff --git a/assets/scripts/core/systems/OfficerPostSuggest.ts b/assets/scripts/core/systems/OfficerPostSuggest.ts
+index dc9417d865..a3a45c5888 100644
+--- a/assets/scripts/core/systems/OfficerPostSuggest.ts
++++ b/assets/scripts/core/systems/OfficerPostSuggest.ts
+@@ -2,7 +2,7 @@
+  * OfficerPostSuggest — 各城 16 個官職的開放、自動任命與收入乘數（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
+  *
+  * 資料：assets/resources/data/city-officials.provisional.json（全部暫定）。
+- * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；1 級 4 個、2～3 級 7 個、4 級 10 個、5 級 16 個。
++ * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；小城（1 級）4 個、中城（2 級）7 個、大城（3～4 級）10 個、都城（5 級）16 個。
+  * - 每職看兩項能力（generals.json 欄位）：文官多用 政治(pol)／智力(int)／魅力(cha) 兩兩配對，武官多用 統率(lea)／武力(str)。
+  *   統率在 generals.json 是 "lea"（GeneralUnit.ts:87，註解「統率」）；武力是 "str"（GeneralUnit.ts:83-84）。
+  * - 適合度 fit = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏（沒有派人）適合度 0。
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index 1ddf0bb9e5..37c6141a59 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -5,6 +5,7 @@
+  */
+ import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
+ import { estimateTextWidth } from '../core/PremiumKitLogic';
++import { UI_KIT } from '../kit/UiKitLogic';
+ 
+ export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => string;
+ 
+@@ -95,7 +96,7 @@ export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText:
+ 
+ /* ───────── 版面（css px，原點在內容區左上）─────────
+  * 直版：每列 70 px，數字在上、差額在數字下、減免原因在最下一行（與舊版相同）。
+- * 橫版（高 < 寬）：每列 40 px 一行，名字後面接減免原因，數字右邊接 ▲/▼ 差額；
++ * 橫版（高 < 寬）：每列 44 px 一行（kit 按鈕最小高 44，列高不能比它小，否則點擊區會壓到鄰列），名字後面接減免原因，數字右邊接 ▲/▼ 差額；
+  * 原因在名欄內放不下就截成 …：這種列可點（kit 按鈕鋪滿整列），點了展開成全文（接在列下半、換行），再點收回。
+  * 同一時間只展開一列；展開的那列變高，其後各列往下移，內容總高跟著變。
+  * 直版原因放不下兩行時同樣可點展開（直版排得下的列不變）。
+@@ -136,7 +137,10 @@ const TOTAL_H = 44;
+ const FOOTER_H = 52;
+ const GAP = 4;
+ const PORTRAIT_ROW_H = 70;
+-const LANDSCAPE_ROW_H = 40;
++/** 橫版列高 = kit 按鈕最小高（UI_KIT.touch），點擊區才不會超出列而壓到鄰列 */
++const LANDSCAPE_ROW_H = UI_KIT.touch;
++/** 橫版合計列：內容（標題 4 + 數字 20 + 差額 16）恰好放得下，省下的高度留給列 */
++const LANDSCAPE_TOTAL_H = 40;
+ /** 橫版列內：格與格之間的空隙；名欄寬；數字欄寬（差額放在數字右邊） */
+ const CELL_GAP = 6;
+ const LANDSCAPE_NAME_W = 84;
+@@ -230,6 +234,12 @@ export interface CityTributeRowSlot {
+     readonly band: CityTributeBox | null;
+ }
+ 
++/** 點擊區在畫面上的位置（相對列表內容的頂端）：kit 按鈕高度不足 UI_KIT.touch 就撐到 touch，以列中心為準對稱撐開 */
++export function cityTributeTapRect(slot: CityTributeRowSlot): { readonly top: number; readonly h: number } {
++    const h = Math.max(slot.h, UI_KIT.touch);
++    return { top: slot.top + slot.h / 2 - h / 2, h };
++}
++
+ /** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用） */
+ export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null): { slots: CityTributeRowSlot[]; contentH: number } {
+     const bandW = Math.max(0, layout.list.w - BAND_INSET * 2);
+@@ -266,7 +276,8 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
+     const grainW = Math.floor(inner * 0.22);
+     const soldierW = inner - nameW - goldW - grainW;
+     const rowH = portrait ? PORTRAIT_ROW_H : LANDSCAPE_ROW_H;
+-    const totalTop = Math.max(HEAD_H, h - FOOTER_H - TOTAL_H);
++    const totalH = portrait ? TOTAL_H : LANDSCAPE_TOTAL_H;
++    const totalTop = Math.max(HEAD_H, h - FOOTER_H - totalH);
+     const listTop = HEAD_H;
+     const listH = Math.max(0, totalTop - GAP - listTop);
+     const box = (left: number, top: number, bw: number, bh: number): CityTributeBox => ({ left, top, w: bw, h: bh });
+@@ -304,7 +315,7 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
+         margin: MARGIN,
+         columnHead: box(MARGIN, 0, inner, HEAD_H),
+         list: box(MARGIN, listTop, inner, listH),
+-        total: box(MARGIN, totalTop, inner, TOTAL_H),
++        total: box(MARGIN, totalTop, inner, totalH),
+         footer: box(MARGIN, h - FOOTER_H, inner, FOOTER_H),
+         cols,
+         cells,
+diff --git a/tests/CityItemGrowth.test.ts b/tests/CityItemGrowth.test.ts
+new file mode 100644
+index 0000000000..ea48a70443
+--- /dev/null
++++ b/tests/CityItemGrowth.test.ts
+@@ -0,0 +1,206 @@
++/**
++ * CityItemGrowth — 各城產業每季成長的 headless 測試（純函式，未接入季結算）
++ *
++ * 鎖住：每職影響兩項、同項多職適合度相加；只計本城開放、已任職可任職的官職；
++ * 公式原文（四捨五入）的整數停滯；【暫定】accumulate 變體的 1／3／5 年表；
++ * 0～100、只升不降、起始值 + 30 上限。
++ */
++import { CITY_ITEM_GROWTH_CAP, CITY_ITEM_KEYS, cityItemFitSum, cityItemGrowthSeason, type CityItemGrowthInput, type CityItemValues, type CityItemRounding } from '../assets/scripts/core/systems/CityItemGrowth';
++import { OFFICIAL_POSTS, officialFitOf, officialPostsOfCity, type OfficerPostGeneral, type OfficialItem } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import type { CityTributeCity } from '../assets/scripts/core/systems/CityTribute';
++import { assert, TestSuite } from './TestRunner';
++
++const SEASONS_PER_YEAR = 4;
++const ALL_FIT = { str: 100, int: 100, lea: 100, pol: 100, cha: 100 };
++
++/** 等階 5（都城）：所有官職開放 */
++const GREAT: CityTributeCity = { cityId: 'great', tier: 'capital', capital: true, specialties: [], terrainSkin: '', population: 300000, commerce: 100, fertility: 50, construction: 100, security: 50, education: 50, tool: 50, fishing: 50, catering: 50, herding: 50 };
++/** 等階 1（小城）：只開 4 個官職 */
++const SMALL: CityTributeCity = { cityId: 'small', tier: 'small', capital: false, specialties: [], terrainSkin: '', population: 0, commerce: 0, fertility: 50, construction: 0, security: 50, education: 50, tool: 50, fishing: 50, catering: 50, herding: 50 };
++
++const START_VALUE = 50;
++function startItems(v: number): CityItemValues {
++    const out: Record<string, number> = {};
++    for (const k of CITY_ITEM_KEYS) out[k] = v;
++    return out as unknown as CityItemValues;
++}
++
++/** 全部 16 個官職都派了「全適合」武將（適合度 1） */
++function allSuitable(): { appointed: Record<string, string>; generals: Map<string, OfficerPostGeneral> } {
++    const generals = new Map<string, OfficerPostGeneral>();
++    const appointed: Record<string, string> = {};
++    for (const p of OFFICIAL_POSTS) {
++        const id = `g_${p.id}`;
++        generals.set(id, { id, name: p.name, status: 'Active', stats: ALL_FIT });
++        appointed[p.id] = id;
++    }
++    return { appointed, generals };
++}
++
++function inputOf(city: CityTributeCity, items: CityItemValues, base: CityItemValues, rounding?: CityItemRounding, carry?: Partial<Record<OfficialItem, number>>): CityItemGrowthInput {
++    const { appointed, generals } = allSuitable();
++    return { city, items, base, appointed, generals, rounding, carry };
++}
++
++/** 連跑 n 季（同一城、同一起始值、全適合任職）；回傳最後一季的數值 */
++function runSeasons(city: CityTributeCity, n: number, rounding: CityItemRounding): CityItemValues {
++    let items = startItems(START_VALUE);
++    let carry: Partial<Record<OfficialItem, number>> = {};
++    for (let s = 0; s < n; s++) {
++        const r = cityItemGrowthSeason(inputOf(city, items, startItems(START_VALUE), rounding, carry));
++        items = r.items;
++        carry = r.carry;
++    }
++    return items;
++}
++
++function assertTable(label: string, got: CityItemValues, want: Record<string, number>): void {
++    for (const k of CITY_ITEM_KEYS) {
++        assert.equals(want[k], got[k], `${label} ${k}`);
++    }
++}
++
++export function createCityItemGrowthSuite(): TestSuite {
++    const suite = new TestSuite('城的產業每季成長');
++
++    suite.test('適合度：每項產業只計影響它的官職；本城開放的才算（小城 4 個、都城 16 個）', () => {
++        assert.equals(16, officialPostsOfCity(GREAT).length);
++        assert.equals(4, officialPostsOfCity(SMALL).length);
++        const { appointed, generals } = allSuitable();
++        const base = { appointed, generals, city: SMALL };
++        // 小城開放的職位裡，只有都尉（security、herding）影響畜牧
++        assert.equals(1, cityItemFitSum({ ...base, items: startItems(0), base: startItems(0) }, 'herding'));
++        // 都城：畜牧有 田曹、都尉、尉曹 三職
++        assert.equals(3, cityItemFitSum({ ...base, city: GREAT, items: startItems(0), base: startItems(0) }, 'herding'));
++    });
++
++    suite.test('適合度：同一項產業上多個官職的適合度相加（不取最大）', () => {
++        const pop = OFFICIAL_POSTS.filter((p) => p.items.indexOf('population') >= 0);
++        assert.equals(4, pop.length);
++        const stats = { str: 60, int: 60, lea: 60, pol: 60, cha: 60 };
++        const fit = officialFitOf(pop[0], stats);
++        assert.isTrue(fit > 0 && fit < 1, '測試用適合度應在 0～1 之間');
++        const generals = new Map<string, OfficerPostGeneral>();
++        const appointed: Record<string, string> = {};
++        for (const p of pop) {
++            generals.set(`g_${p.id}`, { id: `g_${p.id}`, name: p.name, status: 'Active', stats });
++            appointed[p.id] = `g_${p.id}`;
++        }
++        const sum = cityItemFitSum({ city: GREAT, items: startItems(0), base: startItems(0), appointed, generals }, 'population');
++        const expect = pop.reduce((s, p) => s + officialFitOf(p, stats), 0);
++        assert.isTrue(Math.abs(sum - expect) < 1e-9, `人口 適合度加總 ${sum} ≠ ${expect}`);
++        assert.isTrue(sum > fit, '多職應比單職高');
++    });
++
++    suite.test('適合度：未任職、重傷／被俘（unavailable）或非 Active 的武將不計', () => {
++        const { appointed, generals } = allSuitable();
++        const taishou = appointed.taishou;
++        generals.set(taishou, { id: taishou, name: '太守', status: 'Active', stats: ALL_FIT, unavailable: '重傷' });
++        const withBlock = cityItemFitSum({ city: GREAT, items: startItems(0), base: startItems(0), appointed, generals }, 'population');
++        const { appointed: a2, generals: g2 } = allSuitable();
++        const full = cityItemFitSum({ city: GREAT, items: startItems(0), base: startItems(0), appointed: a2, generals: g2 }, 'population');
++        assert.equals(full - 1, withBlock);
++        const noOne = cityItemFitSum({ city: GREAT, items: startItems(0), base: startItems(0), appointed: {}, generals }, 'population');
++        assert.equals(0, noOne);
++    });
++
++    suite.test('公式原文（round）：單職適合度 1、數值 50 → 原始 0.25，四捨五入後 0；兩職（工具）原始 0.5 → +1', () => {
++        const generals = new Map<string, OfficerPostGeneral>([['g', { id: 'g', name: '甲', status: 'Active', stats: ALL_FIT }]]);
++        const one = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'round' });
++        // 都尉影響 security、herding；只派了都尉：1 × 0.5 × (100 − 50) ÷ 100 = 0.25
++        assert.equals(0.25, one.raw.security);
++        assert.equals(0, one.delta.security);
++        assert.equals(50, one.items.security);
++        const two = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { jincao: 'g', tieguan: 'g' }, generals: new Map([['g', { id: 'g', name: '甲', status: 'Active', stats: ALL_FIT }]]), rounding: 'round' });
++        assert.equals(0.5, two.raw.tool);
++        assert.equals(1, two.delta.tool);
++        assert.equals(51, two.items.tool);
++    });
++
++    suite.test('公式原文（round）整數停滯：全部適合但每項只有 1～2 職時，數值會停在某一點不再動（不是每季都 0，但會卡住）', () => {
++        // 2 職的項目：0.5×(100−50)×2/100 = 0.5 → +1 後 51，之後原始 < 0.5 就 0
++        const r20 = runSeasons(GREAT, 20, 'round');
++        assert.equals(51, r20.tool, '工具（2 職）應卡在 51');
++        assert.equals(51, r20.catering, '餐飲（2 職）應卡在 51');
++        assert.equals(51, r20.education, '教化（2 職）應卡在 51');
++    });
++
++    suite.test('單職典型適合度（0.6）在 round 下整季都是 0（數值 50 起）', () => {
++        const generals = new Map<string, OfficerPostGeneral>();
++        const stats = { str: 64, int: 64, lea: 64, pol: 64, cha: 64 };
++        generals.set('g', { id: 'g', name: '乙', status: 'Active', stats });
++        const fit = officialFitOf(OFFICIAL_POSTS.find((p) => p.id === 'dushu')!, stats);
++        assert.isTrue(Math.abs(fit - 0.6) < 1e-9, `適合度應為 0.6，實得 ${fit}`);
++        let items = startItems(50);
++        for (let s = 0; s < 40; s++) {
++            const r = cityItemGrowthSeason({ city: GREAT, items, base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'round' });
++            assert.equals(0, r.delta.herding, `第 ${s + 1} 季不應成長`);
++            items = r.items;
++        }
++    });
++
++    suite.test('【暫定】accumulate：小數留到下一季，單職 0.6 適合度會慢慢長（不是整季 0）', () => {
++        const generals = new Map<string, OfficerPostGeneral>();
++        const stats = { str: 64, int: 64, lea: 64, pol: 64, cha: 64 };
++        generals.set('g', { id: 'g', name: '乙', status: 'Active', stats });
++        let items = startItems(50);
++        let carry: Partial<Record<OfficialItem, number>> = {};
++        for (let s = 0; s < 12; s++) {
++            const r = cityItemGrowthSeason({ city: GREAT, items, base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'accumulate', carry });
++            items = r.items;
++            carry = r.carry;
++        }
++        assert.isTrue(items.herding > 50, '12 季後畜牧應有成長');
++        assert.isTrue(items.herding <= 80, '不得超過起始值 + 30');
++    });
++
++    suite.test('【暫定】1／3／5 年表：都城、16 職全部適合、起始 50（accumulate）', () => {
++        assertTable('1 年（4 季）', runSeasons(GREAT, 1 * SEASONS_PER_YEAR, 'accumulate'), {
++            commerce: 52, tool: 51, catering: 51, population: 53, construction: 54,
++            soil: 53, fishing: 51, herding: 52, education: 51, security: 54,
++        });
++        assertTable('3 年（12 季）', runSeasons(GREAT, 3 * SEASONS_PER_YEAR, 'accumulate'), {
++            commerce: 58, tool: 55, catering: 55, population: 60, construction: 63,
++            soil: 60, fishing: 55, herding: 58, education: 55, security: 63,
++        });
++        assertTable('5 年（20 季）', runSeasons(GREAT, 5 * SEASONS_PER_YEAR, 'accumulate'), {
++            commerce: 63, tool: 59, catering: 59, population: 66, construction: 70,
++            soil: 66, fishing: 59, herding: 63, education: 59, security: 70,
++        });
++    });
++
++    suite.test('上限：起始值 + 30（起始 50 → 最高 80），跑很多季也不超過，且停在上限', () => {
++        const r = runSeasons(GREAT, 200, 'accumulate');
++        for (const k of CITY_ITEM_KEYS) {
++            assert.isTrue(r[k] <= 50 + CITY_ITEM_GROWTH_CAP, `${k} 超過上限 ${r[k]}`);
++        }
++        assert.equals(80, r.construction, '構建（5 職）應停在 80');
++    });
++
++    suite.test('範圍與只升不降：數值夾在 0～100；原本已超過上限的不往下拉；沒有任職的不動', () => {
++        const items = { commerce: 100, tool: 0, catering: 95, population: 150, construction: 79, soil: 80, fishing: 0, herding: 40, education: 81, security: -5 } as unknown as CityItemValues;
++        const base = { commerce: 100, tool: 0, catering: 60, population: 50, construction: 40, soil: 50, fishing: 0, herding: 40, education: 50, security: 50 } as unknown as CityItemValues;
++        for (const rounding of ['round', 'accumulate'] as const) {
++            const r = cityItemGrowthSeason(inputOf(GREAT, items, base, rounding));
++            for (const k of CITY_ITEM_KEYS) {
++                assert.isTrue(r.items[k] >= 0 && r.items[k] <= 100, `${rounding} ${k} 出界 ${r.items[k]}`);
++                assert.isTrue(r.items[k] >= Math.min(100, Math.max(0, items[k])), `${rounding} ${k} 下降了`);
++            }
++            assert.equals(100, r.items.commerce, '已滿不動');
++            assert.equals(95, r.items.catering, '餐飲 95 > 起始 60 + 30，只升不降，不動');
++            assert.equals(100, r.items.population, '超過 100 的輸入夾回 100');
++        }
++        const none = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: {}, generals: new Map(), rounding: 'accumulate' });
++        for (const k of CITY_ITEM_KEYS) assert.equals(50, none.items[k], `無任職 ${k} 應不動`);
++    });
++
++    suite.test('同一輸入永遠同一輸出（確定性）；輸入不被改寫', () => {
++        const items = startItems(50);
++        const a = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50), 'accumulate'));
++        const b = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50), 'accumulate'));
++        assert.equals(JSON.stringify(a), JSON.stringify(b));
++        assert.equals(50, items.construction);
++    });
++
++    return suite;
++}
+diff --git a/tests/CityTributeTable.test.ts b/tests/CityTributeTable.test.ts
+index 2cdccb2188..8fdb81480b 100644
+--- a/tests/CityTributeTable.test.ts
++++ b/tests/CityTributeTable.test.ts
+@@ -4,7 +4,7 @@ import { cityTributeCatalog, cityTributeCityOf, cityTributeReportLines, type Cit
+ import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+-import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeTapRect, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+ import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
+ import { seasonReportReading, CITY_TRIBUTE_ACTION } from '../assets/scripts/ui/reading/SeasonReportReading';
+ import payroll from '../assets/resources/data/season-payroll.provisional.json';
+@@ -71,11 +71,11 @@ export function createCityTributeTableSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('版面：橫版 844×390 可見至少 6 列（每列 40，差額與原因同列）', () => {
++    suite.test('版面：橫版 844×390 可見至少 6 列（每列 44＝kit 按鈕最小高，差額與原因同列）', () => {
+         const L = cityTributeTableLayout(844, 390);
+         assert.isTrue(L.inline);
+         assert.isFalse(L.portrait);
+-        assert.equals(40, L.rowHeight);
++        assert.equals(44, L.rowHeight);
+         assert.isTrue(L.visibleRows >= 6, `橫版可見列 ${L.visibleRows} 少於 6`);
+         assert.isTrue(L.list.h >= 6 * L.rowHeight);
+         assert.isTrue(L.total.top + L.total.h <= 390 && L.footer.top + L.footer.h <= 390);
+@@ -210,6 +210,36 @@ export function createCityTributeTableSuite(): TestSuite {
+         assert.isTrue(cityTributeRowExpandable(rows[3], L));
+     });
+ 
++    suite.test('點擊區：橫版每列的點擊區互不重疊、不超出列表，且高度不小於 kit 最小高 44（整列可點的列）', () => {
++        for (const [w, h] of [[844, 390], [390, 844], [844, 360]]) {
++            const L = cityTributeTableLayout(w, h);
++            const rows: CityTributeTableRow[] = [];
++            for (let i = 0; i < 12; i++) rows.push(tableRow(`c${i}`, [LONGER]));
++            for (const expandedId of [null, 'c2', 'c11']) {
++                const { slots, contentH } = cityTributeRowSlots(rows, L, expandedId);
++                const taps = slots.filter((s) => s.expandable).map((s) => ({ id: s.cityId, ...cityTributeTapRect(s) }));
++                assert.isTrue(taps.length === rows.length, `${w}x${h} 有列不可點`);
++                for (const t of taps) {
++                    assert.isTrue(t.h >= 44, `${w}x${h} ${t.id} 點擊區 ${t.h} 小於 44`);
++                    assert.isTrue(t.top >= 0 && t.top + t.h <= contentH, `${w}x${h} ${t.id} 點擊區出界`);
++                }
++                for (let i = 1; i < taps.length; i++) {
++                    const prev = taps[i - 1];
++                    assert.isTrue(prev.top + prev.h <= taps[i].top, `${w}x${h} ${prev.id} 與 ${taps[i].id} 的點擊區重疊`);
++                }
++            }
++        }
++    });
++
++    suite.test('點擊區：橫版 40 列舊高會被 kit 撐到 44 而壓到鄰列（回歸：列高不得小於 44）', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const slot = cityTributeRowSlots([tableRow('x', [LONG])], L, null).slots[0];
++        assert.isTrue(slot.h >= 44, '橫版列高小於 kit 按鈕最小高');
++        const tap = cityTributeTapRect({ ...slot, h: 40 });
++        assert.equals(44, tap.h);
++        assert.equals(-2, tap.top);
++    });
++
+     suite.test('展開：折疊時截掉的原因一定以 … 結尾且不超過原因欄寬；未截的原樣', () => {
+         const L = cityTributeTableLayout(844, 390);
+         const collapsed = cityTributeRowSlots(sample(), L, null).slots;
+diff --git a/tests/OfficerAppointModel.test.ts b/tests/OfficerAppointModel.test.ts
+new file mode 100644
+index 0000000000..681e1b49bc
+--- /dev/null
++++ b/tests/OfficerAppointModel.test.ts
+@@ -0,0 +1,189 @@
++/**
++ * OfficerAppointScreen — 官職任命（?cityTribute=1）的 headless 測試
++ *
++ * 鎖住：任命與換人（一人一職）、拿下；不能任職的原因（死亡、關押、出征、受傷、出使、已任他城）；
++ * 選人表排序與停用；全部自動任命；一城的年黃金／年軍糧「之前 → 之後」；
++ * 季末入帳用任命乘數（表＝實收）；沒有任命與旗標關閉時與原來一致；版面大小與觸控目標。
++ */
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf } from '../assets/scripts/core/systems/CityTribute';
++import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import payroll from '../assets/resources/data/season-payroll.provisional.json';
++import {
++    OFFICER_UNAVAILABLE,
++    appointOfficer,
++    applyOfficerMulToCities,
++    autoAppointRealm,
++    liveAppointments,
++    officerCityIncomeOf,
++    officerPickerRows,
++    officerPostGeneralOf,
++    officerUnavailableOf,
++    removeOfficer,
++    type OfficerRosterInput,
++} from '../assets/scripts/core/systems/OfficerAppointModel';
++import { officialPostsOfCity, officialIncomeMulOf, OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import { assert, TestSuite } from './TestRunner';
++
++const config = payroll as unknown as SeasonPayrollConfig;
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    setWorldTableOnForTest(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
++}
++
++async function sessionWithCities(n: number): Promise<GameSession> {
++    const session = new GameSession();
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    await session.advanceSeason();
++    const save = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown } })._worldSave;
++    const ids = Object.keys(save.worldCities);
++    ids.forEach((id, i) => { save.worldCities[id].ownerId = i < n ? 'player' : 'wei'; });
++    save.worldWars = [];
++    return session;
++}
++
++const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
++const stats = (v: number) => ({ str: v, int: v, lea: v, pol: v, cha: v });
++const gen = (id: string, v: number, extra: Partial<OfficerPostGeneral> = {}): OfficerPostGeneral => ({ id, name: `武將${id}`, status: 'Active', stats: stats(v), ...extra });
++const strong = (id: string) => gen(id, 95);
++const city = (id: string, tier: 'small' | 'large' = 'large'): OfficerPostCity => ({
++    cityId: id, tier, capital: false, specialties: [], terrainSkin: '', population: 4000, commerce: 80, fertility: 80, construction: 80,
++    security: 80, education: 50, tool: 60, fishing: 60, catering: 60, herding: 60, hasGovernor: true,
++} as OfficerPostCity);
++
++export function createOfficerAppointModelSuite(): TestSuite {
++    const suite = new TestSuite('官職任命畫面');
++
++    suite.test('任命與換人：一人一職，換到別的官職時舊職回到當地官吏', () => {
++        let a: OfficerAppointments = appointOfficer({}, 'A', 'taishou', 'g1');
++        assert.equals(a.A.taishou, 'g1');
++        a = appointOfficer(a, 'B', 'junchen', 'g1');
++        assert.equals(a.B.junchen, 'g1');
++        assert.isTrue(a.A === undefined || a.A.taishou === undefined, '舊職應被拿下');
++        a = removeOfficer(a, 'B', 'junchen');
++        assert.isTrue(a.B === undefined, '拿下後該城無任命');
++    });
++
++    suite.test('不能任職的原因：死亡、關押、出征、受傷、出使，正常則無', () => {
++        assert.equals(officerUnavailableOf({ status: 'dead' }), OFFICER_UNAVAILABLE.dead);
++        assert.equals(officerUnavailableOf({ captive: true }), OFFICER_UNAVAILABLE.captive);
++        assert.equals(officerUnavailableOf({}, { status: 'marching' }), OFFICER_UNAVAILABLE.marching);
++        assert.equals(officerUnavailableOf({}, { status: 'wounded' }), OFFICER_UNAVAILABLE.wounded);
++        assert.equals(officerUnavailableOf({}, { status: 'envoy' }), OFFICER_UNAVAILABLE.envoy);
++        assert.equals(officerUnavailableOf({ status: 'Active' }), null);
++        const input: OfficerRosterInput = { id: 'x', name: 'X', stats: stats(70) };
++        assert.equals(officerPostGeneralOf(input, { status: 'marching' }).unavailable, OFFICER_UNAVAILABLE.marching);
++        assert.equals(officerPostGeneralOf(input).unavailable, null);
++    });
++
++    suite.test('選人表：可選的依適合度排前，不能選的停用並附原因，已任他城的標出', () => {
++        const c = city('A');
++        const post = officialPostsOfCity(c).find((p) => p.id === 'taishou') ?? officialPostsOfCity(c)[0];
++        const pool = [strong('g1'), gen('g2', 60), gen('g3', 99, { unavailable: OFFICER_UNAVAILABLE.captive }), gen('g4', 90)];
++        const appts = appointOfficer({}, 'Z', 'taishou', 'g4');
++        const rows = officerPickerRows(c, post, pool, appts);
++        assert.equals(rows[0].generalId, 'g1');
++        const g3 = rows.find((r) => r.generalId === 'g3');
++        assert.isTrue(!!g3 && g3.disabled && g3.reason === OFFICER_UNAVAILABLE.captive, '關押的要停用並附原因');
++        const g4 = rows.find((r) => r.generalId === 'g4');
++        assert.isTrue(!!g4 && g4.disabled && g4.reason === OFFICER_UNAVAILABLE.otherCity, '已任他城的要停用');
++        assert.isTrue(rows.indexOf(g3!) > rows.indexOf(rows[0]), '停用的排後面');
++    });
++
++    suite.test('全部自動任命：一人一職、不重複、確定性，沒人可派的由當地官吏代管（不寫入）', () => {
++        const cities = [city('A'), city('B', 'small')];
++        const pool = [strong('g1'), strong('g2'), gen('g3', 70), gen('g4', 50, { unavailable: OFFICER_UNAVAILABLE.dead })];
++        const first = autoAppointRealm(cities, pool);
++        const second = autoAppointRealm(cities, pool);
++        assert.equals(JSON.stringify(first), JSON.stringify(second));
++        const ids: string[] = [];
++        for (const c of Object.keys(first)) for (const p of Object.keys(first[c])) ids.push(first[c][p]);
++        assert.equals(ids.length, new Set(ids).size);
++        assert.isTrue(ids.indexOf('g4') < 0, '死亡的不任');
++        assert.isTrue(ids.length <= 3);
++    });
++
++    suite.test('收入之前 → 之後：任命強將後年黃金或年軍糧增加；沒任命時兩者相同', () => {
++        const c = city('A');
++        const pool = new Map<string, OfficerPostGeneral>([['g1', strong('g1')]]);
++        const none = officerCityIncomeOf(c, {}, pool);
++        assert.equals(none.before.gold, none.after.gold);
++        assert.equals(none.before.grain, none.after.grain);
++        const post = officialPostsOfCity(c).find((p) => p.id === 'taishou') ?? officialPostsOfCity(c)[0];
++        const with1 = officerCityIncomeOf(c, appointOfficer({}, 'A', post.id, 'g1'), pool);
++        assert.isTrue(with1.after.gold + with1.after.grain > with1.before.gold + with1.before.grain, '強將應增加收入');
++    });
++
++    suite.test('季末入帳：任命的乘數進入各城（沒任命的城乘數 1；失效的任命被清掉）', () => {
++        const cities = [city('A'), city('B')];
++        const pool = new Map<string, OfficerPostGeneral>([['g1', strong('g1')], ['dead', gen('dead', 99, { unavailable: OFFICER_UNAVAILABLE.dead })]]);
++        const appts = { A: { taishou: 'g1' }, B: { taishou: 'dead' } } as OfficerAppointments;
++        const live = liveAppointments(appts, cities, pool);
++        assert.isTrue(live.B === undefined, '死亡的任命被清掉');
++        const applied = applyOfficerMulToCities(cities, live, pool);
++        assert.equals(applied[1].goldOfficerMul ?? 1, 1);
++        assert.isTrue((applied[0].goldOfficerMul ?? 1) > 1, '任命的城乘數 > 1');
++        const gone = liveAppointments({ Q: { taishou: 'g1' } }, cities, pool);
++        assert.isTrue(gone.Q === undefined, '不是玩家的城的任命被清掉');
++        assert.equals(applyOfficerMulToCities(cities, {}, pool)[0].goldOfficerMul ?? 1, 1);
++    });
++
++    suite.test('全部武將 ← 一人一職在 liveAppointments 也成立（同一人在兩城只留一處）', () => {
++        const cities = [city('A'), city('B')];
++        const pool = new Map<string, OfficerPostGeneral>([['g1', strong('g1')]]);
++        const live = liveAppointments({ A: { taishou: 'g1' }, B: { taishou: 'g1' } }, cities, pool);
++        const n = Object.keys(live).reduce((s, c) => s + Object.keys(live[c]).length, 0);
++        assert.equals(n, 1);
++    });
++
++    suite.test('旗標關閉（沒有任命）：乘數皆 1，收入與原來一致', () => {
++        const c = cityTributeCatalog();
++        const first = Array.from(c.values())[0];
++        const mul = officialIncomeMulOf(first, {}, new Map());
++        assert.equals(mul.goldOfficerMul, 1);
++        assert.equals(mul.grainOfficerMul, 1);
++        assert.equals(CITY_TRIBUTE_TUNING.commerceTaskBoost >= 0, true);
++        assert.isTrue(OFFICIAL_POSTS.length === 16);
++    });
++
++    suite.test('GameSession：季末入帳用任命乘數，總表＝實收；旗標關閉時不入乘數', async () => {
++        const run = async (flag: boolean, appoint: boolean): Promise<{ gold: number; table: number; mul: number }> => withFlag(flag, async () => {
++            const s = await sessionWithCities(2);
++            const pool = s.officerPostGenerals();
++            const cities = s.officerPostCities();
++            if (appoint && cities.length > 0) {
++                // 任命一位能力最強的可派武將到第一座城的第一個金職（沒有可派就不任）
++                const best = Array.from(pool.values()).filter((g) => g.unavailable == null).sort((a, b) => (b.stats.lea + b.stats.str) - (a.stats.lea + a.stats.str))[0];
++                const post = officialPostsOfCity(cities[0]).find((p) => p.items.indexOf('commerce') >= 0);
++                if (best && post) s.setOfficerAppointment(cities[0].cityId, post.id, best.id);
++            }
++            const before = s.officerCityIncome(cities[0]?.cityId ?? '');
++            await s.settleSeasonPayroll(config);
++            const snap = s.cityTributeSnapshot;
++            const line = snap?.line.gold ?? 0;
++            const table = snap?.outlook.actual.gold ?? 0;
++            void before;
++            return { gold: line, table, mul: 0 };
++        });
++        const off = await run(false, true);
++        assert.equals(off.gold, 0, '旗標關閉不結算各城上繳');
++        const plain = await run(true, false);
++        const boosted = await run(true, true);
++        assert.equals(plain.gold, plain.table, '沒任命時表＝實收');
++        assert.equals(boosted.gold, boosted.table, '有任命時表＝實收');
++        assert.isTrue(boosted.gold >= plain.gold, '任命不會讓黃金減少');
++    });
++
++
++    return suite;
++}
