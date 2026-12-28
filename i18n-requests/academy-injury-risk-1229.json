@@ -1,0 +1,9 @@
+{
+  "task": "academy-injury-risk-1229",
+  "requests": [
+    { "key": "ui.academy.mobile.injury_risk", "zhTW": "受傷風險", "screen": "academy-session", "maxWidth": 6, "note": "練習鈕旁標籤前綴；受傷依精力開關開啟時才顯示（預設關）" },
+    { "key": "ui.academy.mobile.injury_risk_low", "zhTW": "低", "screen": "academy-session", "maxWidth": 2, "note": "受傷風險低（機率 < 5%）" },
+    { "key": "ui.academy.mobile.injury_risk_mid", "zhTW": "中", "screen": "academy-session", "maxWidth": 2, "note": "受傷風險中（機率 5%～15%）" },
+    { "key": "ui.academy.mobile.injury_risk_high", "zhTW": "高", "screen": "academy-session", "maxWidth": 2, "note": "受傷風險高（機率 > 15%）" }
+  ]
+}

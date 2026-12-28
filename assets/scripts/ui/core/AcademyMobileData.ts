@@ -69,6 +69,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
             failPct: c?.failRatePct ?? 0,
             bonusPct: c?.bonusPct ?? 0,
             burst: !!c?.rainbow,
+            ...(c?.injuryRisk !== undefined ? { injuryRisk: c.injuryRisk } : {}),
             ...(blocked ? { blocked } : {}),
             mentors: (c?.mentors ?? []).map((m) => ({ ...headRef(m.id), name: m.name, bonusPct: m.bonusPct, burst: m.rainbow })),
         };

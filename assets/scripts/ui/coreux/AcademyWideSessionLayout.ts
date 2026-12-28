@@ -20,7 +20,7 @@ import {
     PLACE_NAME, card, goalTwoLines, menuSheet, mentorBadge, rectOf, settleStrip, statIcon, stripUnderlying, studentImage, txt,
     type AcademyMobileOptions, type AcademyMobileScreen, type MobileFxAnchor, type MobileRegion,
 } from './AcademyMobileLayout';
-import { courseRoster } from './AcademyMobileTypes';
+import { courseRoster, injuryRiskLabel } from './AcademyMobileTypes';
 import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
 
 export interface AcademyWideSessionOptions extends AcademyMobileOptions {
@@ -287,7 +287,8 @@ export function academyWideSessionScreen(
         });
         const on = at >= 0 ? circles[at] : undefined;
         if (on && course) {
-            const label = `${T('fail_rate', '失敗率')} ${course.failPct}%`;
+            const risk = injuryRiskLabel(T, course.injuryRisk);
+            const label = `${T('fail_rate', '失敗率')} ${course.failPct}%${risk ? `・${risk}` : ''}`;
             const w = Math.ceil(uxTextWidth(label, SMALL)) + 14;
             const tag = rectOf(Math.min(right - w, on.x + (on.w - w) / 2), on.y - 30, w, 22);
             out.push({ k: 'box', style: 'tag', paint: flat(course.failPct >= 10 ? RISK : '#2f8fc0', 11), ...tag });
