@@ -19,6 +19,12 @@ import {
 } from '../assets/scripts/core/systems/RedLetterComposer';
 import type { RedLetterEntry } from '../assets/scripts/core/systems/RedLetterLogic';
 import { canRomance } from '../assets/scripts/core/systems/RedLetterLogic';
+import { computeAttitude, type RedLetterAttitudeResult } from '../assets/scripts/core/systems/RedLetterAttitude';
+
+/** 遊戲端一律帶態度：依情況算態度（沒有互動紀錄，今天第 100 日） */
+function attOf(sit: RedLetterSituation): RedLetterAttitudeResult {
+    return computeAttitude({ friendship: sit.friendship, trust: sit.trust, mood: sit.mood as 'high' | 'normal' | 'low', lastInteractionDay: null, today: 100 });
+}
 
 const build = require('../tools_node/red-letter-web/build.js') as {
     readContent: () => { sample: unknown; segments: unknown; layout: unknown };
@@ -119,6 +125,7 @@ export function createRedLetterWebParitySuite(): TestSuite {
                 history,
                 recent,
                 rng: makeRedLetterRng(seed),
+                attitude: attOf(situation),
             });
             const webOut = bundle.composer.composeRedLetter({
                 content,
@@ -126,6 +133,7 @@ export function createRedLetterWebParitySuite(): TestSuite {
                 history,
                 recent,
                 rng: bundle.composer.makeRedLetterRng(seed),
+                attitude: attOf(situation),
             });
             assert.equals(digest(coreOut), digest(webOut), `第 ${i} 組 ${personId} #${seq} 應逐字相同`);
             compared++;
@@ -145,9 +153,9 @@ export function createRedLetterWebParitySuite(): TestSuite {
             for (let seq = 1; seq <= 12; seq++) {
                 const sit = { ...situation, seq };
                 const seed = 7 + seq * 101;
-                const oc = safe(() => composeRedLetter({ content, situation: sit, history, recent: recentCore, rng: makeRedLetterRng(seed) }));
+                const oc = safe(() => composeRedLetter({ content, situation: sit, history, recent: recentCore, rng: makeRedLetterRng(seed), attitude: attOf(sit) }));
                 const ow = safe(() => bundle.composer.composeRedLetter({
-                    content, situation: sit, history, recent: recentWeb, rng: bundle.composer.makeRedLetterRng(seed),
+                    content, situation: sit, history, recent: recentWeb, rng: bundle.composer.makeRedLetterRng(seed), attitude: attOf(sit),
                 }));
                 assert.equals(outKey(oc), outKey(ow), `${personId} 第 ${seq} 封應逐字相同`);
                 if (oc.ok) {
@@ -165,7 +173,7 @@ export function createRedLetterWebParitySuite(): TestSuite {
             const personId = PERSONS[i % 2];
             const seq = 1 + Math.floor(r() * 12);
             const sit = randomSituation(r, personId, seq);
-            const res = composeRedLetter({ content, situation: sit, history: randomHistory(r, seq), recent: [], rng: makeRedLetterRng(i + 1) });
+            const res = composeRedLetter({ content, situation: sit, history: randomHistory(r, seq), recent: [], rng: makeRedLetterRng(i + 1), attitude: attOf(sit) });
             for (const used of res.usedEvents) {
                 assert.isTrue(sit.events.indexOf(used) >= 0, `第 ${i} 組用到未勾的往事 ${used}`);
             }
@@ -184,7 +192,7 @@ export function createRedLetterWebParitySuite(): TestSuite {
                     personId, seq, season: 'spring', friendship: 60, trust: 40, mood: 'normal',
                     events: [], playerAge: null, personAge: null,
                 };
-                const res = composeRedLetter({ content, situation: sit, history: [], recent: [], rng: makeRedLetterRng(3) });
+                const res = composeRedLetter({ content, situation: sit, history: [], recent: [], rng: makeRedLetterRng(3), attitude: attOf(sit) });
                 assert.isTrue(res.text.length > 0, `${personId} #${seq} 不應為空`);
                 assert.isFalse(/\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/.test(res.text), `${personId} #${seq} 不應留未替換佔位符`);
                 assert.equals(0, res.usedEvents.length, `${personId} #${seq} 不應提往事`);

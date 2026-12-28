@@ -57,8 +57,8 @@ const PLACEHOLDER = '待 Antigravity 補';
 /** 佔位字樣（玩家可見即失敗）：待補／TODO／待 Antigravity／【待 ／未替換變數（emoji 代號除外） */
 const PH_OUT = /待補|TODO|待 ?Antigravity|【待|\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 const RECENT_N = 8;
-/** 大事：發生後 4 季內算數（總PM 裁定 2）；過期不算 missed */
-const MAJOR_WINDOW_DAYS = 90 * 4;
+/** 大事：本季或上一季內算數（同 RedLetterAttitude.MAJOR_WINDOW_SEASONS）；過期不算 missed */
+const MAJOR_WINDOW_SEASONS = 2;
 /** 熱絡句（同 RedLetterComposer.ts HOT_RE） */
 const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
 /** 黃月英不可用的詞（孫尚香專用） */
@@ -173,7 +173,7 @@ function run(total, seqFor, label, withAtt) {
             });
             habit = att.playerHabit(ints, today);
             const majors = r() < 0.25 ? [{ kind: MAJORS[Math.floor(r() * MAJORS.length)], day: 100 - Math.floor(r() * 200) }] : [];
-            major = att.pendingMajorEvent(majors, today, [], MAJOR_WINDOW_DAYS);
+            major = att.pendingMajorEvent(majors, today, [], MAJOR_WINDOW_SEASONS);
             hasRecent = events.some((e) => INTERACTION_KINDS.indexOf(e) >= 0);
             const negative = events.indexOf('neglect') >= 0 || events.indexOf('quarrel') >= 0;
             const attNeg = att.computeAttitude({
@@ -410,9 +410,8 @@ function run(total, seqFor, label, withAtt) {
 
 function main() {
     const composed = run(500, (r, n) => 7 + n, 'composed', true);
-    const composedLegacy = run(500, (r, n) => 7 + n, 'composed', false);
     const mainLine = run(500, (r) => 1 + Math.floor(r() * 6), 'main', true);
-    const out = { composed500: composed, composedLegacy500: composedLegacy, mainLine500: mainLine };
+    const out = { composed500: composed, mainLine500: mainLine };
     out.shortNoteRatio = { notes: composed.noteLetters, letters: composed.letters, ratio: +(composed.noteLetters / Math.max(1, composed.letters)).toFixed(4), limit: 0.05 };
     const seasonStatic = seasonCheck.checkSeasonWords(build.readContent()).errors.length;
     out.seasonStaticErrors = seasonStatic;
@@ -420,12 +419,12 @@ function main() {
     const hard = ['attMissing', 'personaMismatch', 'mentionMiss', 'majorMissed', 'ghostMajor', 'ghostHabit', 'coldViolation', 'attOpenClose',
         'claimUnbound', 'reactRepeat', 'memoryOver2', 'negDropMiss', 'placeholderShown', 'replyWithoutPrev', 'placeholderOut'];
     const bad = seasonStatic > 0
-        || [composedLegacy, composed, mainLine].some((x) => x.placeholderOut || x.ghostMemory || x.toneConflict || x.duplicateInLetter
+        || [composed, mainLine].some((x) => x.placeholderOut || x.ghostMemory || x.toneConflict || x.duplicateInLetter
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
         || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0))
         || [composed].some((x) => x.noteSentence > 0 || x.noteAtt > 0 || x.noteOrder > 0 || x.noteMajorMissed > 0 || x.noteRepeat > 0)
         || composed.noteLetters / Math.max(1, composed.letters) > 0.05
-        || [composedLegacy, composed, mainLine].some((x) => x.toneTableMiss > 0)
+        || [composed, mainLine].some((x) => x.toneTableMiss > 0)
         || [composed, mainLine].some((x) => ['sameEventRetold', 'sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
     process.exit(bad ? 1 : 0);
 }

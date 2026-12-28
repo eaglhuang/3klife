@@ -87,6 +87,7 @@ function composeAfterChoice(content: RedLetterContent, choice: number, seed: num
         history,
         recent: [],
         rng: makeRedLetterRng(seed),
+        attitude: computeAttitude({ friendship: 100, trust: 50, mood: 'normal', lastInteractionDay: null, today: TODAY }),
     });
 }
 
@@ -172,6 +173,7 @@ export function createRedLetterBindingReverseSuite(): TestSuite {
                     history: hist,
                     recent: [],
                     rng: makeRedLetterRng(seed * 97),
+                    attitude: computeAttitude({ friendship: 100, trust: 50, mood: 'normal', lastInteractionDay: null, today: TODAY }),
                 });
                 assert.isFalse(
                     res.text.indexOf(REPLY_B) >= 0,
