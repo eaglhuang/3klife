@@ -27098,12 +27098,58 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12798",
+      "title": "v66 整合併入 r33",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-29",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "2026-12-29T05:46:53+08:00",
+      "started_by_agent": "claude-code-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "分支 feat/v66-integrate-r33 併入：學府 627f33882a、天下大地圖 feat/v66-city-upgrade-fs、UIUX feat/v66-lord-letters 與 feat/v66-city-entry、戰場 152570e9aa、書信、雲端 r38 以後。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "型別 0；undeclared 0；各組單支測試通過；V66AllFlagsOff 通過；固定種子戰鬥一致；SAVE_VERSION 不變；存檔只有已核可欄位"
+      ],
+      "deliverables": [],
+      "notes": "2026-12-29 | 狀態: in-progress | 驗證: pending | 變更: 開卡，併入 v66 各分支至 feat/v66-integrate-r33 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 426,
     "in_progress": 39,
-    "open": 138,
-    "total": 603
+    "open": 139,
+    "total": 604
   }
 }
