@@ -577,6 +577,7 @@ import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { settleEpiphanyOffer } from '../core/PrisonerEpiphanyAsk';
 import { LordInteractionHost } from '../components/LordInteractionHost';
+import { lordTextFallback } from '../core/LordInteractionController';
 import { lordVisitStoreOf } from '../core/LordVisitStore';
 import { LordLineService } from '../../core/dialogue/LordLineService';
 import { applyPlayerDeltaHeld, applyNationDeltaToWorld, applyNationEffectToWorld } from '../core/LordInteractionResources';
@@ -4682,7 +4683,7 @@ export class LobbyScene extends Component {
             table: { player: { gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food } },
             nameOf: (id) => nationDef(id)?.name ?? id,
             profileOf: (nationId) => lordProfileOf(nationId, nationDef(nationId)?.name ?? nationId),
-            t: (key) => services().i18n.t(key),
+            t: (key) => services().i18n.tr(key, lordTextFallback(key, services().i18n.currentLocale)),
             applyPlayerDelta: (delta) => applyPlayerDeltaHeld(delta, {
                 goldOwned: () => gacha.getCurrencyAmount('gold'),
                 grantGold: (amount) => services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }),

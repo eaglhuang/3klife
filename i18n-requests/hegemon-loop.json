@@ -1,0 +1,7 @@
+{
+  "task": "hegemon-loop",
+  "requests": [
+    { "key": "worldStage.choice.ack", "zhTW": "知道了", "screen": "world_event", "maxWidth": 16, "note": "諸侯來訪沒有選項時的唯一按鈕；先前畫面直接顯示 key" },
+    { "key": "world.beauty_show.annual.headline", "zhTW": "美女大會開場，各國女將比琴棋書畫舞。", "screen": "world_event", "maxWidth": 40, "note": "美女大會來訪內文；四語已在 beauty-show-strings.json，翻譯表尚未收" }
+  ]
+}
