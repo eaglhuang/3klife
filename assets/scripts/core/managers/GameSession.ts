@@ -7157,12 +7157,14 @@ export class GameSession implements AcademyRecordPort {
         return worldTableOn() ? this._lordWorldEvents : [];
     }
 
-    /** 看過結局沒（不存檔：重開遊戲後天下仍歸一就再看得到一次） */
+    /** 看過結局沒（存在 player.save.unificationSeen） */
     private _unificationSeen = false;
 
     /** 天下歸一且這次還沒看過結局時回要列的內容，否則 null */
     public pendingUnification(): UnificationSummary | null {
-        if (!worldTableOn() || !isUnified(this._worldSave.worldCities)) {
+        // 天下表關著時判不出來，不改旗標（不然下次存檔就把「看過」洗掉）
+        if (!worldTableOn()) return null;
+        if (!isUnified(this._worldSave.worldCities)) {
             this._unificationSeen = false;
             return null;
         }
@@ -7173,7 +7175,12 @@ export class GameSession implements AcademyRecordPort {
         });
     }
 
-    public markUnificationSeen(): void { this._unificationSeen = true; }
+    /** 玩家關掉結局頁後呼叫：記下並自動存檔 */
+    public async markUnificationSeen(): Promise<void> {
+        if (this._unificationSeen) return;
+        this._unificationSeen = true;
+        if (this._autoSave && this._save) await this.save();
+    }
 
     /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
     public peekLordWorldWars(): readonly WorldWar[] {
@@ -13486,6 +13493,7 @@ export class GameSession implements AcademyRecordPort {
             year1Goals: copyYear1GoalsState(this._year1Goals),
             todayThree: copyTodayThreeState(this._todayThree),
             openingLetter: { ...this._openingLetter },
+            ...(this._unificationSeen ? { unificationSeen: true } : {}),
             bondPoints: this._bondPoints,
             friendBorrowLedger: { records: [...this._borrowLedger.records] },
             soulFragments: { ...this._soulFragments },
@@ -13935,6 +13943,7 @@ export class GameSession implements AcademyRecordPort {
         this._storyStage = null;
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = normalizeSortiePresets(snapshot.sortiePresets);
+        this._unificationSeen = snapshot.unificationSeen === true;
         this._breedingBirthRecords = normalizeBreedingBirthRecords(snapshot.breedingBirthRecords);
         this._childLedger = normalizeChildLedger(snapshot.bloodlineChildLedger);
         this._findInquiries = { season: snapshot.findInquiries?.season ?? -1, ids: [...(snapshot.findInquiries?.ids ?? [])] };

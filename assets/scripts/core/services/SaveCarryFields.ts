@@ -17,6 +17,8 @@ export interface SaveCarryFields {
     progressSeq?: SaveProgressSeq;
     pristine?: boolean;
     heirCards?: SaveHeirCards;
+    /** 統一結局看過了（只寫 true）；重新開始是新局，沒有此欄 */
+    unificationSeen?: boolean;
 }
 
 const MENTOR_KEY = 'mentor_cards';
@@ -36,10 +38,11 @@ const cardsOf = (value: unknown): Card[] => (Array.isArray(value) ? value.filter
 
 /** 讀檔驗證用：型別對的原樣保留（卡片內容與較新版本加的子欄位都不動） */
 export function readSaveCarryFields(raw: object): SaveCarryFields {
-    const { progressSeq, pristine, heirCards } = raw as Raw;
+    const { progressSeq, pristine, heirCards, unificationSeen } = raw as Raw;
     return {
         ...(isObject(progressSeq) && typeof progressSeq.n === 'number' && typeof progressSeq.at === 'string' ? { progressSeq: progressSeq as unknown as SaveProgressSeq } : {}),
         ...(typeof pristine === 'boolean' ? { pristine } : {}),
+        ...(unificationSeen === true ? { unificationSeen } : {}),
         ...(isObject(heirCards) ? { heirCards: heirCards as unknown as SaveHeirCards } : {}),
     };
 }

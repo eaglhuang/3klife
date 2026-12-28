@@ -4,6 +4,8 @@ import { isUnified, unificationLines, unificationSummary } from '../assets/scrip
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
 import type { WorldCity, WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { assert, TestSuite } from './TestRunner';
 
 const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
@@ -51,6 +53,37 @@ export function createUnificationSuite(): TestSuite {
             session.markUnificationSeen();
             assert.isTrue(session.pendingUnification() === null);
             assert.isTrue(GAME_SESSION_EVENTS.Unified.length > 0);
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('看過結局存進存檔：讀回不再跳；重新開始後可以再跳', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const store = new MemoryStorageAdapter();
+            const open = async (load: boolean) => {
+                const session = new GameSession();
+                session.setSaveService(new PlayerSaveService(store));
+                if (load) assert.isTrue(await session.load());
+                else { session.startNewGame(); await session.setRivals(createRivalWorld()); }
+                return session;
+            };
+            const unify = (session: GameSession) => {
+                const inner = session as unknown as { _worldSave: { worldCities: Record<string, WorldCity> } };
+                const ids = Object.keys(backfillWorldCities('sili', createRivalWorld().nations));
+                inner._worldSave = { ...inner._worldSave, worldCities: Object.fromEntries(ids.map((id) => [id, { ownerId: 'player', garrison: 0 }])) };
+            };
+            const first = await open(false);
+            unify(first);
+            assert.isTrue(first.pendingUnification() !== null);
+            await first.markUnificationSeen();
+            assert.equals(true, (await new PlayerSaveService(store).load())?.unificationSeen);
+            const again = await open(true);
+            assert.isTrue(again.pendingUnification() === null, '讀回不再跳');
+            assert.isTrue((await new PlayerSaveService(store).restartWithBackup()).ok);
+            const fresh = await open(false);
+            unify(fresh);
+            assert.equals(undefined, fresh.createSnapshot().unificationSeen);
+            assert.isTrue(fresh.pendingUnification() !== null, '重開後可再跳');
         } finally { setWorldTableOnForTest(null); }
     });
 

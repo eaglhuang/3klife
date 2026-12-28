@@ -29,7 +29,7 @@ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
 const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
     'intelBought', 'falseIntel',
-    'progressSeq', 'pristine', 'heirCards',
+    'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
 ]);
 
 const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);

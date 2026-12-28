@@ -277,7 +277,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
             // 打聽情報兩欄只留本機（IntelSaveHeldBack），伺服器未收
             && k !== 'intelBought' && k !== 'falseIntel'
             // 存檔三欄位：伺服器未收（加白名單前只留本機）
-            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards').sort();
+            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards' && k !== 'unificationSeen').sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         const onlyIface = iface.filter((k) => !whitelist.includes(k));
         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));

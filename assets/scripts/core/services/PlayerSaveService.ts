@@ -616,6 +616,7 @@ export interface PlayerSaveSnapshot {
     pristine?: boolean;
     /** 教官卡與英靈卡的副本（本機那份仍照舊使用、不刪） */
     heirCards?: SaveHeirCards;
+    unificationSeen?: boolean;
 }
 
 /** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
@@ -899,7 +900,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
-    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true,
+    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true, unificationSeen: true,
     breedingBirthRecords: true, bloodlineChildLedger: true, findInquiries: true, funState: true, swornPacts: true, commandOutbox: true,
     bloodlineGrowthEvents: true, annualRanking: true, honorWall: true, friendships: true, friendshipPairs: true, friendshipActionLog: true,
     payrollGiftLog: true,
