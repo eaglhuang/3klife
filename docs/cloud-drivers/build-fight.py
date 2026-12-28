@@ -5,6 +5,8 @@ src = open('tests/TenYearPlayDriver.ts', encoding='utf-8').read()
 body = src[src.index('    // ── 戰鬥 ──'):src.index('    const waitLaunch = async')]
 body = body.replace('turns < 60', 'turns < Number(process.env.MAXTURN ?? 60)')
 body = body.replace("require('../assets/", "require('../../assets/")
+# 同一局連打多場：認領代號要每場不同，否則第二場起被當成重複結算、不入帳
+body = body.replace("battleClaimId: 'ten-' + seed", "battleClaimId: 'ten-' + seed + '-' + (globalThis.__fightN = (globalThis.__fightN || 0) + 1)")
 head = '''// @ts-nocheck
 import { readFileSync } from 'fs';
 import { services } from '../../assets/scripts/core/managers/ServiceLoader';
