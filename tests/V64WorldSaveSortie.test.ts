@@ -19,6 +19,7 @@ import { confirmSortieSetup, type LobbySortieSetupContext } from '../assets/scri
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { TROOP_COUNTER_MAP } from '../assets/scripts/core/config/Constants';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
+import { buildAiTallyPool } from '../assets/scripts/core/systems/AiTallyPool';
 import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
 import { zhTwLookup } from './SortieZhTwLookup';
 
@@ -145,6 +146,10 @@ export function createV64WorldSaveSortieSuite(): TestSuite {
         suite.test(`[${tag}] (e) 一鍵最佳陣容補上 deck 後出戰能進戰場`, () => withFlag(true, async () => {
             const session = await loadV64(file);
             services().initialize();
+            // 開局補卡：用遊戲自己的虎符目錄產卡（buildAiTallyPool←buildTallyCardCatalog），再走 registerTallyCards 入庫
+            const granted = buildAiTallyPool(buildTallyCardCatalog()).slice(0, 4);
+            assert.equals(4, granted.length, '虎符目錄應至少 4 張');
+            await session.registerTallyCards(granted);
             const ctrl = controllerFor(session);
             const applied = await ctrl.applyBestLineup();
             assert.isTrue(applied, `一鍵最佳陣容失敗：${ctrl.getView().texts.sortieNotice}`);
