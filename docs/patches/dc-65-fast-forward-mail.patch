@@ -1,0 +1,163 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index bbd54e01f7..892689e9e9 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -705,6 +705,10 @@ const FIRST_GUIDE_SEC = 6;
+ /** 大堂打開時整片蓋在這些宿主上面 */
+ const COVERED_BY_HALL_HOSTS = ['CityHubHost', 'LeadSelectHost', 'DeckSelectHost'] as const;
+ 
++/** 快轉時最多留幾季的季報 */
++const FAST_FORWARD_SHEET_SEASONS = 4;
++interface FastForwardSheet { season: number; report: SeasonReportOpenPayload; arrears: string[] }
++
+ @ccclass('LobbyScene')
+ export class LobbyScene extends Component {
+ 
+@@ -9831,6 +9835,7 @@ export class LobbyScene extends Component {
+             const hall = { settled: 0, succeeded: 0, grain: 0, gold: 0, silver: 0, generalExp: 0 };
+             const hallCards: HallMissionReportCard[] = [];
+             const income = { gold: 0, grain: 0, troops: 0 };
++            const skipped: FastForwardSheet[] = [];
+             const result = await fastForwardSeasons(async () => {
+                 const payload = await this._advanceSeasonWithSalaries();
+                 income.gold += payload.seasonIncome?.gold ?? 0;
+@@ -9842,6 +9847,9 @@ export class LobbyScene extends Component {
+                     hallCards.push(...report.cards);
+                     hall.grain += report.gains.grain; hall.gold += report.gains.gold; hall.silver += report.gains.silver; hall.generalExp += report.gains.generalExp;
+                 }
++                // 快轉的每一季也要留季報（上繳、坐大、圍城倒數、欠薪），不然查不回來；沒有小報。停下來才一起寄
++                const season = payload.advance.current.totalSeasonsElapsed;
++                skipped.push({ season, arrears: this._seasonArrears, report: this._seasonReportOf(payload.advance, payload, planSeasonAdvanceFlow(season).bondRowLimit) });
+                 this._collectSeasonWrap(payload, null);
+                 return payload;
+             }, () => {
+@@ -9850,6 +9858,7 @@ export class LobbyScene extends Component {
+                 adults = now;
+                 return grew;
+             }, FAST_FORWARD_MAX_SEASONS, () => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());
++            this._fileFastForwardSheets(skipped);
+             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
+             const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
+             const reason = gate
+@@ -9971,13 +9980,40 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
++    /** 換季結果組成季報版面資料（手動換季與快轉共用） */
++    private _seasonReportOf(
++        advance: { current: Parameters<typeof seasonText>[0] },
++        from: {
++            quarterlyReports?: SeasonReportOpenPayload['reports'];
++            hallMissionReport?: { lines?: SeasonReportOpenPayload['hallMissionLines'] } | null;
++            seasonReportSections?: SeasonReportOpenPayload['sections'];
++        },
++        bondRowLimit: SeasonReportOpenPayload['bondRowLimit'],
++    ): SeasonReportOpenPayload {
++        return {
++            seasonLabel: seasonText(advance.current),
++            reports: from.quarterlyReports ?? [],
++            hallMissionLines: from.hallMissionReport?.lines ?? [],
++            sections: from.seasonReportSections ?? [],
++            // 各城上繳那一行的原文（?cityTribute=1 才有）：季報點它開各城收益總表
++            cityTributeLine: cityTributeReportLines(services().session.cityTributeSnapshot?.line, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))[0],
++            rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
++            bondRowLimit,
++            onRequestClose: () => undefined,
++        };
++    }
++
++    /** 快轉經過的季報寄進信箱：只寄最近一年，信箱紀要有上限，全寄會把其他未讀擠掉 */
++    private _fileFastForwardSheets(sheets: readonly FastForwardSheet[]): void {
++        for (const sheet of sheets.slice(-FAST_FORWARD_SHEET_SEASONS)) this._fileSeasonSheets(sheet.season, sheet.report, null, sheet.arrears);
++    }
++
+     /** 本季戰報與小報寫進信箱（紅點）；本次遊玩期間可從信箱點開完整版面 */
+-    private _fileSeasonSheets(season: number, report: SeasonReportOpenPayload, news: SeasonNewsView | null): void {
++    private _fileSeasonSheets(season: number, report: SeasonReportOpenPayload, news: SeasonNewsView | null, arrears: string[] = this._seasonArrears): void {
+         const session = services().session;
+         this._seasonSheets = { season, report, news };
+         const texts = buildSeasonReportPanelTexts(report.seasonLabel, report.reports, report.hallMissionLines, '', report.sections);
+         // 只存前幾行：欠薪提醒最前、接著人口與民心
+-        const arrears = this._seasonArrears;
+         const body = [texts[SEASON_REPORT_POPULATION_LABEL_PATH], texts[SEASON_REPORT_ACTIONS_LABEL_PATH], texts[SEASON_REPORT_HALL_LABEL_PATH]];
+         this._seasonSheetLines = [texts[SEASON_REPORT_POPULATION_LABEL_PATH]];
+         const notes = [buildSheetDigestNote('report', season, report.seasonLabel, [...arrears, ...body])];
+@@ -10572,24 +10608,15 @@ export class LobbyScene extends Component {
+             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
+             this._refreshLobbyHallTopbar();
+             this._refreshHallBoard();
+-            const hallLines = hallMissionReport?.lines ?? [];
+             // 換季彈窗出場前先收起出征子選單，不然彈窗會蓋在子選單上（新手缺口 2026-12-07）
+             this._collapseCityHubSubMenu();
+             // 首年前 2 季只彈戰報＋決策事件：任務回報與市井奇遇併進信箱，第 3 季起恢復完整流程（PROG-2-10068）
+             const flow = planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed);
+             if (flow.fileDigest) this._fileSeasonDigest(hallMissionReport);
+             // 季度戰報與三國小報不自動跳窗，改進信箱亮紅點；換季自動跳窗只留收入畫面與需要選擇的事件
+-            this._fileSeasonSheets(advance.current.totalSeasonsElapsed, {
+-                seasonLabel: seasonText(advance.current),
+-                reports: quarterlyReports ?? [],
+-                hallMissionLines: hallLines,
+-                sections: seasonReportSections ?? [],
+-                // 各城上繳那一行的原文（?cityTribute=1 才有）：季報點它開各城收益總表
+-                cityTributeLine: cityTributeReportLines(services().session.cityTributeSnapshot?.line, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))[0],
+-                rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
+-                bondRowLimit: flow.bondRowLimit,
+-                onRequestClose: () => undefined,
+-            }, this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
++            this._fileSeasonSheets(advance.current.totalSeasonsElapsed,
++                this._seasonReportOf(advance, { quarterlyReports, hallMissionReport, seasonReportSections }, flow.bondRowLimit),
++                this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
+             this._collectSeasonWrap({ advance, seasonIncome, hallMissionReport, quarterlyReports, yearReport: this._pendingYearReport ?? undefined }, this._seasonNewsView, newsBefore);
+             // 收入畫面（或合一頁）、諸侯來訪、性格事件也算進自動跳窗上限
+             const frontShown = (wrapOn ? Number(this._seasonWrap.hasPage) : incomeNotice || missionNotice ? 1 : 0) + (this._lordInteractionHost?.hasPending() === true ? 1 : 0) + (services().session.pendingSeasonEvent ? 1 : 0);
+diff --git a/tests/FastForwardSeasonMail.test.ts b/tests/FastForwardSeasonMail.test.ts
+new file mode 100644
+index 0000000000..abdf3e0764
+--- /dev/null
++++ b/tests/FastForwardSeasonMail.test.ts
+@@ -0,0 +1,45 @@
++// @spec-source → 快轉跨季的季報也要寄進信箱（上繳、坐大、圍城倒數、欠薪），同一季只寄一次
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { appendSeasonDigest, type SeasonDigestNote } from '../assets/scripts/core/systems/SeasonDigest';
++
++export function createFastForwardSeasonMailSuite(): TestSuite {
++    const suite = new TestSuite('FastForwardSeasonMail (快轉季報歸檔)');
++
++    suite.test('只寄最近一年、欠薪跟著該季、重寄不重複', () => {
++        services().initialize();
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene') as { LobbyScene: { prototype: object } };
++        const session = services().session as unknown as Record<string, unknown>;
++        let box: SeasonDigestNote[] = [];
++        session.fileSeasonDigest = (notes: SeasonDigestNote[]) => {
++            const before = box.length;
++            for (const n of notes) box = appendSeasonDigest(box, n);
++            return box.length - before;
++        };
++        session.save = async () => undefined;
++        try {
++            const scene = Object.assign(Object.create(LobbyScene.prototype), { _seasonArrears: [], _mindPanel: null }) as {
++                _fileFastForwardSheets(sheets: unknown[]): void;
++            };
++            const sheet = (season: number, arrears: string[]) => ({
++                season, arrears,
++                report: { seasonLabel: `第${season}季`, reports: [], hallMissionLines: [], sections: [{ kind: 'actions', title: '本季行動', lines: [`各城上繳 ${season}`] }], onRequestClose: () => undefined },
++            });
++            const sheets = [1, 2, 3, 4, 5, 6].map((n) => sheet(n, n === 5 ? ['欠薪提醒'] : []));
++            scene._fileFastForwardSheets(sheets);
++            const ids = () => box.map((n) => n.id).sort().join(',');
++            assert.equals('arrears-5,report-3,report-4,report-5,report-6', ids());
++            assert.isTrue(box.find((n) => n.id === 'report-6')!.args.join('').includes('各城上繳 6'), '上繳那行沒進信');
++            assert.isTrue(box.find((n) => n.id === 'report-5')!.args.join('').includes('欠薪提醒'));
++            assert.isFalse(box.find((n) => n.id === 'report-6')!.args.join('').includes('欠薪提醒'));
++            scene._fileFastForwardSheets(sheets);
++            assert.equals('arrears-5,report-3,report-4,report-5,report-6', ids(), '重寄變多了');
++        } finally {
++            delete session.fileSeasonDigest;
++            delete session.save;
++        }
++    });
++
++    return suite;
++}
