@@ -3,7 +3,8 @@
 import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreaty';
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef } from '../../core/systems/RivalNations';
-import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceFormed, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceFormed, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
+import type { UiPopupView } from '../kit/UiKitTypes';
 import { drawRivalActions, rivalBoard, rivalScene, rivalStock, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
 import { RIVAL_TEXT, type RivalKey, type RivalT } from './RivalText';
 import type { UxFrame, UxInsets, UxItem } from './UxDraw';
@@ -38,6 +39,23 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
         board.items.push({ k: 'button', name: 'BtnIntel', action: 'intel', style: 'dark', label: s.intel, size: portrait ? 16 : 36, ...box });
     }
     return board;
+}
+
+/** 送禮確認窗：只送禮或附上拜帖錦囊；附不了時那顆鈕寫原因 */
+export function letterPopup(name: string, offer: LetterOffer, t: RivalT): { view: UiPopupView; body: string } {
+    const { block } = offer;
+    const yes = !block ? t('ui.rival.ux.letter_yes')
+        : block.kind === 'gold' ? t('ui.rival.ux.letter_no_gold', num(block.n ?? 0)) : t('ui.rival.ux.letter_used', String(block.n ?? 0));
+    return {
+        view: {
+            key: 'diplomacy.letter', size: 'small', title: { literal: t('ui.rival.ux.gift_main', name) }, close: { corner: true, mask: false },
+            buttons: [
+                { id: 'letter.plain', role: 'secondary', text: { literal: t('ui.rival.ux.letter_plain') } },
+                { id: 'letter.attach', role: 'primary', text: { literal: yes }, ...(block ? { state: { kind: 'disabled', reason: { literal: yes } } } : {}) },
+            ],
+        },
+        body: t('ui.rival.ux.letter_body', num(offer.cost), String(offer.count), String(offer.gain), String(offer.gainWithLetter)),
+    };
 }
 
 /** 結盟時說的話；換過君主就用通用句，免得別人講出原本那位的話 */

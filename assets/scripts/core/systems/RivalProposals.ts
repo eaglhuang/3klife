@@ -10,7 +10,10 @@
  *
  * Unity 對照：像存在世界狀態裡的待處理對話事件，UI 只負責顯示與回傳選擇。
  */
+import tuningJson from '../../../resources/data/world-stage/alliance-treaty-tuning.json';
 import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+import { hashText, mulberry32Next } from '../mission/MissionRng';
+import { previewSearch } from './PreviewUrl';
 import { applyRelationEvent } from './RivalAiDiplomacy';
 import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
 import { RULER_LINES } from './RivalRulerLines';
@@ -32,6 +35,51 @@ export interface ProposalResponse {
     readonly foodSpent: number;
     readonly goldGained: number;
     readonly message: string;
+}
+
+let diploLetterOverride: boolean | null = null;
+
+/** 測試用；null＝照網址參數 */
+export function setDiploLetterOverride(value: boolean | null): void {
+    diploLetterOverride = value;
+}
+
+/** 外交拜帖錦囊來源（年終獎勵、使者來訪）預覽開關：預設關，預覽版網址加 ?diploLetter=1 開 */
+export function diploLetterEnabled(): boolean {
+    return diploLetterOverride ?? new URLSearchParams(previewSearch()).get('diploLetter') === '1';
+}
+
+export const DIPLO_LETTER_TUNING: Readonly<{ envoyChance: number }> = tuningJson.diplomacyLetter;
+/** reward-config.json 的套件（內容 1 份錦囊） */
+export const DIPLO_LETTER_BUNDLE_ID = 'BUNDLE_DIPLO_LETTER';
+
+export function yearEndLetterKey(year: number): string {
+    return `diploLetter:yearEnd:${year}`;
+}
+
+/** 這一年使者帶不帶拜帖：只看本局固定值與年份，讀檔重來結果相同 */
+export function envoyBringsLetter(clanId: string, year: number, chance: number = DIPLO_LETTER_TUNING.envoyChance): boolean {
+    return hashText(`diploLetter|${clanId}|${year}`) % 10000 < chance * 10000;
+}
+
+/**
+ * 這一年使者在哪一季（1～4）送：只看本局固定值與年份，一年只有一季，所以上限不靠發放紀錄。
+ * 那一季沒有使者上門就不送、也不順延：「今年送過沒」只有發放紀錄（僅留 200 筆）知道，順延可能多送。
+ * 第一年開局就在第 1 季、沒有「進到第 1 季」的時點，只在 2～4 季裡挑。
+ */
+export function envoyLetterSeason(clanId: string, year: number): number {
+    const roll = mulberry32Next(hashText(`diploLetterSeason|${clanId}|${year}`)).value;
+    return year <= 1 ? 2 + Math.floor(roll * 3) : 1 + Math.floor(roll * 4);
+}
+
+/** 發放紀錄鍵（存於 rewardMeta.grants）：同一次發放不重領 */
+export function envoyLetterKey(year: number): string {
+    return `diploLetter:envoy:${year}`;
+}
+
+/** 本季有沒有新上門的使者（求盟或商隊；上季沒有提議、這季有了） */
+export function hasNewEnvoy(before: RivalWorld, after: RivalWorld): boolean {
+    return after.nations.some((n) => n.proposal && !before.nations.find((b) => b.id === n.id)?.proposal);
 }
 
 /** 第一個等待回覆的提議（依勢力順序）；外交畫面一次處理一件 */

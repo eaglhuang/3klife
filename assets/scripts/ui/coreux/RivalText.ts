@@ -15,7 +15,17 @@ const RIVAL_PENDING_TEXT = {
     'ui.rival.ux.won_retake': '奪回了{0}',
 };
 
+/** 送禮確認窗（?diploLetter=1）：主檔還沒有，畫面先用這裡的繁中 */
+const LETTER_ZH_FALLBACK = {
+    'ui.rival.ux.letter_body': '送禮花黃金 {0}。拜帖錦囊剩 {1} 份，附上用 1 份。\n只送禮：交情 +{2}。附拜帖：交情 +{3}。',
+    'ui.rival.ux.letter_plain': '只送禮',
+    'ui.rival.ux.letter_yes': '附上拜帖錦囊',
+    'ui.rival.ux.letter_no_gold': '黃金不足，還差 {0}',
+    'ui.rival.ux.letter_used': '本季已附過 {0} 次',
+} as const;
+
 export const RIVAL_TEXT = {
+    ...LETTER_ZH_FALLBACK,
     'life.panel.backToLobby': '回大廳',
     'ui.domestic.res.gold': '黃金',
     'ui.domestic.res.food': '糧草',

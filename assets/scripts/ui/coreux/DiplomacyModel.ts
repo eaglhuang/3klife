@@ -7,7 +7,7 @@
 import { allianceTreatyTuning, checkProposeAlliance, playerAllyCount, proposeAlliance, type TreatyContext } from '../../core/systems/diplomacy/AllianceTreaty';
 import { applyRelationEvent } from '../../core/systems/RivalAiDiplomacy';
 import {
-    fromTreatyWorld, GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef, sendGift, toTreatyWorld, type NationState, type RivalWorld,
+    fromTreatyWorld, GIFT_GOLD_COST, GIFT_LETTER_RELATION_BONUS, GIFT_LETTERS_PER_SEASON, GIFT_RELATION_GAIN, giftLettersUsed, nationDef, sendGift, toTreatyWorld, type NationState, type RivalWorld,
 } from '../../core/systems/RivalNations';
 import { pendingRivalProposal, type PendingProposal } from '../../core/systems/RivalProposals';
 import { formatAllianceFormed } from '../../core/systems/RivalRulerLines';
@@ -28,6 +28,12 @@ export interface DiplomacyDeps {
     recordAlliance?: (nationId: string, message: string) => void;
     /** 回覆他國提議並存檔（GameSession.respondRivalProposal） */
     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
+    /** 拜帖錦囊（?diploLetter=1 才給）；沒給就照舊直接送禮 */
+    letter?: {
+        count: () => number;
+        /** 錦囊、黃金、邦交同一筆存檔；進行中的重複呼叫不算 */
+        send: (nationId: string) => Promise<boolean>;
+    };
 }
 
 export type RivalBlockKind = 'war' | 'fallen' | 'hate' | 'gold' | 'max' | 'allied' | 'refuses' | 'relation' | 'full' | 'wait' | 'squad' | 'limit';
@@ -79,6 +85,39 @@ export function activePick(wanted: DiplomacyPick | null, gift: RivalBlock | null
     if (!alliance) open.push('alliance');
     if (!gift) open.push('gift');
     return wanted && open.includes(wanted) ? wanted : open[0] ?? null;
+}
+
+export interface LetterOffer {
+    count: number;
+    cost: number;
+    /** 只送禮、附拜帖實際會加的交情（到 100 為止） */
+    gain: number;
+    gainWithLetter: number;
+    /** 附不了拜帖的原因 */
+    block: RivalBlock | null;
+}
+
+/** 送禮前要不要問附拜帖：開關沒開、沒有錦囊或本來就不能送禮時回 null */
+export function letterOffer(deps: DiplomacyDeps, id: string): LetterOffer | null {
+    const nation = rivalNation(deps.world(), id);
+    const count = deps.letter?.count() ?? 0;
+    if (!nation || count <= 0) return null;
+    const blocked = giftBlock(nation, deps.gold());
+    if (blocked && blocked.kind !== 'gold') return null;
+    const used = giftLettersUsed(nation, deps.season()) >= GIFT_LETTERS_PER_SEASON;
+    return {
+        count, cost: GIFT_GOLD_COST,
+        gain: relationAfterGift(nation) - nation.relation,
+        gainWithLetter: Math.min(100, nation.relation + GIFT_RELATION_GAIN + GIFT_LETTER_RELATION_BONUS) - nation.relation,
+        block: blocked ?? (used ? { kind: 'limit', n: GIFT_LETTERS_PER_SEASON } : null),
+    };
+}
+
+/** 附拜帖送禮；沒送成回 null，成功回送完的交情 */
+export async function giveGiftWithLetter(deps: DiplomacyDeps, id: string): Promise<number | null> {
+    const offer = letterOffer(deps, id);
+    if (!offer || offer.block || !(await deps.letter!.send(id))) return null;
+    return rivalNation(deps.world(), id)!.relation;
 }
 
 /** 送一次禮；沒送成回 null */

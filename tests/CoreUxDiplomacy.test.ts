@@ -162,7 +162,7 @@ export function createCoreUxDiplomacySuite(): TestSuite {
         // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
         const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
-        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228']) {
+        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui']) {
             const later = (JSON.parse(fs.readFileSync(path.join(root, `i18n-requests/${name}.json`), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
             for (const r of later) want.set(r.key, r.zhTW);
         }

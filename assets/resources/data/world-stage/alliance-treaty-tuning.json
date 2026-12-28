@@ -24,5 +24,6 @@
   "betrayedFriendMult": 1.5,
   "friendlyRelationMin": 40,
   "enemyRelationMax": -40,
-  "enemyWorldDelta": -1
+  "enemyWorldDelta": -1,
+  "diplomacyLetter": { "envoyChance": 0.5 }
 }

@@ -1,0 +1,19 @@
+{
+  "task": "1228-f-diplo-letter",
+  "requests": [
+    {
+      "key": "ui.diplo_letter.year_end",
+      "zhTW": "年終獎勵：外交拜帖錦囊 ×{0}",
+      "screen": "lobby",
+      "maxWidth": 360,
+      "note": "換年提示（?diploLetter=1 才出現）；{0}=份數"
+    },
+    {
+      "key": "ui.diplo_letter.envoy",
+      "zhTW": "使者隨行帶來一份外交拜帖錦囊。",
+      "screen": "lobby",
+      "maxWidth": 360,
+      "note": "使者來訪附贈道具的提示（?diploLetter=1 才出現）"
+    }
+  ]
+}

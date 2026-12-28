@@ -5,16 +5,18 @@
  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
  */
 import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
-import type { Node } from 'cc';
+import type { Label, Node } from 'cc';
 import { nationDef } from '../../core/systems/RivalNations';
 import type { IntelShopPort } from './IntelPurchaseModel';
-import { uiString } from '../kit/UiKitNodes';
+import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
+import { UI_KIT } from '../kit/UiKitLogic';
+import { mountUiPopup } from '../kit/UiPopup';
 import { openIntelShop } from './IntelShopPopups';
 import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreaty';
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
-import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
-import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { alliedScene, diplomacyBoard, envoyScene, letterPopup } from './DiplomacyLayout';
+import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
 import { scrollTo, signed, type RivalLeader } from './RivalBoard';
 import { RivalListDrag } from './RivalListDrag';
 import { rivalText, type RivalT } from './RivalText';
@@ -175,9 +177,35 @@ export class DiplomacyPage {
 
     private async _gift(): Promise<void> {
         const id = this._selected;
-        const relation = await giveGift(this._host, id);
+        const offer = letterOffer(this._host, id);
+        const choice = offer ? await this._askLetter(id, offer) : 'plain';
+        if (!choice) return;
+        const relation = await (choice === 'attach' ? giveGiftWithLetter(this._host, id) : giveGift(this._host, id));
         this._wanted = null;
         this._note = relation === null ? '' : this._t('ui.rival.ux.gift_done', this._host.leader(id).name, signed(relation));
+    }
+
+    /** 關掉回 null（什麼都不做）；第一下就收窗，之後的點擊無效 */
+    private _askLetter(id: string, offer: LetterOffer): Promise<'plain' | 'attach' | null> {
+        const { view, body } = letterPopup(this._host.leader(id).name, offer, this._t);
+        return new Promise((resolve) => {
+            let label: Label | null = null;
+            const write = (width: number, height: number): void => {
+                if (!label) return;
+                uiWrite(label, body, { x: 0, y: 0, w: width, h: height }, UI_KIT.bodyFont, true);
+                uiInk(label, uiMaterial(label.node), false);
+            };
+            const popup = mountUiPopup(this.node, view, (event) => {
+                if (event.type === 'relayout') { write(event.width, event.height); return; }
+                const choice = event.type !== 'press' ? null : event.id === 'letter.attach' ? 'attach' : 'plain';
+                if (event.type !== 'press' && event.type !== 'close') return;
+                if (choice === 'attach' && offer.block) return;
+                popup.destroy();
+                resolve(choice);
+            });
+            label = uiLabel(popup.content, 'Body');
+            write(popup.contentSize().width, popup.contentSize().height);
+        });
     }
 
     private async _alliance(): Promise<void> {

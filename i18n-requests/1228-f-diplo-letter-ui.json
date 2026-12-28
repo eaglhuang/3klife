@@ -1,0 +1,40 @@
+{
+  "task": "1228-f-diplo-letter-ui",
+  "requests": [
+    {
+      "key": "ui.rival.ux.letter_body",
+      "zhTW": "送禮花黃金 {0}。拜帖錦囊剩 {1} 份，附上用 1 份。\n只送禮：交情 +{2}。附拜帖：交情 +{3}。",
+      "screen": "diplomacy",
+      "maxWidth": 360,
+      "note": "送禮確認窗內文；{0}=黃金 {1}=剩幾份 {2}{3}=交情增量（?diploLetter=1）"
+    },
+    {
+      "key": "ui.rival.ux.letter_plain",
+      "zhTW": "只送禮",
+      "screen": "diplomacy",
+      "maxWidth": 120,
+      "note": "送禮確認窗按鈕：不用錦囊（?diploLetter=1）"
+    },
+    {
+      "key": "ui.rival.ux.letter_yes",
+      "zhTW": "附上拜帖錦囊",
+      "screen": "diplomacy",
+      "maxWidth": 160,
+      "note": "送禮確認窗按鈕：用 1 份錦囊（?diploLetter=1）"
+    },
+    {
+      "key": "ui.rival.ux.letter_no_gold",
+      "zhTW": "黃金不足，還差 {0}",
+      "screen": "diplomacy",
+      "maxWidth": 160,
+      "note": "附錦囊鈕不能按的原因（?diploLetter=1）"
+    },
+    {
+      "key": "ui.rival.ux.letter_used",
+      "zhTW": "本季已附過 {0} 次",
+      "screen": "diplomacy",
+      "maxWidth": 160,
+      "note": "附錦囊鈕不能按的原因；{0}=上限次數（?diploLetter=1）"
+    }
+  ]
+}

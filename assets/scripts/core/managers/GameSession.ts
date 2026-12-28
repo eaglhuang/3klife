@@ -75,7 +75,7 @@ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
 import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
-import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
+import { respondToRivalProposal, type ProposalResponse, diploLetterEnabled, DIPLO_LETTER_BUNDLE_ID, envoyBringsLetter, envoyLetterKey, envoyLetterSeason, hasNewEnvoy, yearEndLetterKey } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
 import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
 import { TALLY_RETIRE_RECLAIM_KEY, formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
@@ -951,6 +951,8 @@ export interface SeasonAdvancedPayload {
     quarterlyReports?: QuarterlyBattleReportRow[];
     /** 季報區段：本季行動／人口與民心／武將心聲（PROG-2-9155）；沒內容的區段不在陣列內 */
     seasonReportSections?: SeasonReportSection[];
+    /** 本季得到外交拜帖錦囊的提示（?diploLetter=1） */
+    diploLetterLines?: string[];
     /** 本季他國 AI 來犯、以名冊前 3 強自動迎戰的結算（PROG-2-1088） */
     rivalBattles?: AutoBattleResult[];
     /** 本季（＝傭兵一日，MVP 定案）試用期滿未結義而離隊的傭兵 uid（PROG-2-1154） */
@@ -11448,6 +11450,7 @@ export class GameSession implements AcademyRecordPort {
         this.applyPendingTerritoryUpgrade();
         const quarterlyReports = buildQuarterlyBattleReportRows(this._roster.getAll());
         this.recordSeasonJournal(advance.previous, quarterlyReports);
+        const rivalsBeforeTick = this._rivals;
         const rivalBattles = this._tickRivals();
         // MVP 定案：一季＝傭兵一日（PROG-2-1154，使用者裁定）
         const mercenaryDay = this._tickMercenaryDay();
@@ -11512,12 +11515,15 @@ export class GameSession implements AcademyRecordPort {
             };
         }
         const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic, advisorIntel);
+        // 與換季同一筆存檔：讀檔重來會連同換季一起重做，不會多領也不會漏領
+        const diploLetterLines = diploLetterEnabled() ? await this._grantDiploLetters(advance.yearEnded, advance.current.currentYear, advance.current.currentSeason, rivalsBeforeTick) : [];
         this._seasonActivity = emptySeasonActivity();
         this._seasonEconomyBase = { ...this._cityEconomy };
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
         this._idleProposalHost().ensureSeason();
         this._offerMount('caravan');
         const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(storyEvents.length > 0 ? { storyEvents } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+        if (diploLetterLines.length > 0) payload.diploLetterLines = diploLetterLines;
         this._dropSaveHold();
         this._saveWanted = false;
         if (this._autoSave && this._save) {
@@ -11554,6 +11560,26 @@ export class GameSession implements AcademyRecordPort {
             this._emit(GAME_SESSION_EVENTS.MarriageProposal, this._marriageProposal);
         }
         return payload;
+    }
+
+    /** 外交拜帖錦囊來源（?diploLetter=1）：年終固定送；本年抽中時只在固定種子決定的那一季、且本季有使者新上門才送（不順延）。經 reward.claim 入帳，換季存檔一起寫 */
+    private async _grantDiploLetters(yearEnded: boolean, year: number, season: number, rivalsBeforeTick: RivalWorld): Promise<string[]> {
+        const lines: string[] = [];
+        const claim = async (grantKey: string, line: () => string): Promise<void> => {
+            if (!this._rewardApi) return;
+            try {
+                const res = await this._rewardApi.cmd('reward.claim', { bundleId: DIPLO_LETTER_BUNDLE_ID, grantKey, source: { kind: 'diploLetter', ref: grantKey } });
+                if (isApiFail(res)) console.warn(`[GameSession] 拜帖領取失敗 ${grantKey} ${res.errorCode} ${res.message}`);
+                else if (!res.replayed && !(res.result as { replayed?: boolean }).replayed) lines.push(line());
+            } catch (error) {
+                console.warn('[GameSession] 拜帖領取例外', error);
+            }
+        };
+        if (yearEnded) await claim(yearEndLetterKey(year - 1), () => services().i18n.tr('ui.diplo_letter.year_end', '年終獎勵：外交拜帖錦囊 ×{0}', '1'));
+        if (season === envoyLetterSeason(this.clanUuid, year) && envoyBringsLetter(this.clanUuid, year) && hasNewEnvoy(rivalsBeforeTick, this._rivals)) {
+            await claim(envoyLetterKey(year), () => services().i18n.tr('ui.diplo_letter.envoy', '使者隨行帶來一份外交拜帖錦囊。'));
+        }
+        return lines;
     }
 
     /** 天下征鋒現況：本週免費次數、挑戰令、本週 BOSS 關卡、待領獎勵（PROG-2-2101） */

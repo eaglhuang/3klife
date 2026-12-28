@@ -17,6 +17,8 @@ import type { Node } from 'cc';
 import type { GameSession } from '../../../core/managers/GameSession';
 import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
 import { nationDef } from '../../../core/systems/RivalNations';
+import { diploLetterEnabled } from '../../../core/systems/RivalProposals';
+import { ITEM_DIPLOMACY_LETTER } from '../../../core/systems/ItemDef';
 import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
 import { siegeCityName } from '../../../core/systems/SiegeText';
 import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
@@ -118,8 +120,25 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
         lookup: ctx.lookup,
         bringToFront: (node) => ctx.bringToFront(node),
         onClosed: () => ctx.refresh(),
+        ...(diploLetterEnabled() ? { letter: letterPortOf(ctx) } : {}),
         ...(intelEchoFlagged() ? { echoes: () => intelEchoes(s().intelMemo, s().nextSeasonIndex) } : {}),
         ...(intelForecastFlagged() ? { intel: intelPortOf(s), prepareDefense: () => ctx.openDomestic() } : {}),
+    };
+}
+
+function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter']> {
+    let sending = false;
+    return {
+        count: () => ctx.session().itemCount(ITEM_DIPLOMACY_LETTER),
+        send: async (nationId) => {
+            if (sending) return false;
+            sending = true;
+            try {
+                return (await ctx.session().sendRivalGiftWithLetter(nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } })).ok;
+            } finally {
+                sending = false;
+            }
+        },
     };
 }
 

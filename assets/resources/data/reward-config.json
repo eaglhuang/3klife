@@ -374,6 +374,13 @@
       "presentation": { "type": "instant", "args": {}, "skippable": true }
     },
     {
+      "id": "BUNDLE_DIPLO_LETTER",
+      "kind": "reward",
+      "effects": [{ "kind": "item", "itemId": "ITEM_DIPLOMACY_LETTER", "qty": 1, "itemSource": "EVENT" }],
+      "sources": ["diploLetter"],
+      "presentation": { "type": "instant", "args": {}, "skippable": true }
+    },
+    {
       "id": "BUNDLE_Y1_GOAL_FIRST_BATTLE",
       "kind": "reward",
       "effects": [{ "kind": "currency", "id": "silver", "amount": 150 }, { "kind": "item", "itemId": "item-weather-wind", "qty": 1, "itemSource": "TASK" }],

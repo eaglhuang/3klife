@@ -8569,6 +8569,7 @@ export class LobbyScene extends Component {
                 // 糧草告急（經濟 §G）、囚犯交出傳家寶（道具 §G，PROG-2-1774）
                 if (payload?.foodLowLine) services().event.emit('SHOW_TOAST', { message: payload.foodLowLine, duration: 3 });
                 for (const line of payload?.prisonTreasureLines ?? []) services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+                for (const line of payload?.diploLetterLines ?? []) services().event.emit('SHOW_TOAST', { message: line, duration: 4 });
                 const attackLines = (payload?.rivalBattles ?? []).map((battle) => attackToastText((key, line) => services().i18n.t(key, line), battle.lines[2]));
                 noteSeasonAttacks(services().session.clanUuid, attackLines, this._fastForwarding);
                 this._lobbyHall?.refreshMapAlert();
