@@ -1,0 +1,548 @@
+diff --git a/assets/scripts/core/services/KaimengObserverClock.ts b/assets/scripts/core/services/KaimengObserverClock.ts
+new file mode 100644
+index 000000000..68c768bf0
+--- /dev/null
++++ b/assets/scripts/core/services/KaimengObserverClock.ts
+@@ -0,0 +1,49 @@
++/**
++ * KaimengObserverClock — 開蒙缺人延後的計時（純函式，不寫存檔）。
++ *
++ * 規則（總PM 裁決 12/15）：缺人延後滿一季仍補不到 → 學府先生代為觀禮補位（可開蒙，但該位不給加成）。
++ * 計時欄位 kaimengDeferredSince 可缺省：舊存檔沒有此欄時，從讀檔當下開始計，不回溯立刻觸發；
++ * 提早補到人（不再延後）就清除該孩子的計時。
++ */
++
++import { ACADEMY_GROWTH_RULES } from '../systems/nurture/AcademyGrowthRules';
++
++/** 學府先生補位總開關：改成 false 就回到「缺人一直延後」，不提供補位也不起算計時 */
++export const KAIMENG_OBSERVER_ENABLED: boolean = true;
++
++/** 一季的回合數：讀學府設定 seasonEvent.turnsPerSeason，不寫死。 */
++export function observerWaitRounds(): number {
++    return ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
++}
++
++type DeferredMap = Readonly<Record<string, number>>;
++
++/** 學府先生（觀禮補位）的 id 前綴；id 為前綴加性別，例如 academy-observer-female */
++export const ACADEMY_OBSERVER_ID_PREFIX = 'academy-observer-';
++
++export function isObserverId(id: string): boolean {
++    return id.startsWith(ACADEMY_OBSERVER_ID_PREFIX);
++}
++
++/**
++ * 依目前是否延後，更新計時表；回傳新的表（不改傳入物件）。
++ * - 延後且尚無起點 → 以當前回合為起點（舊存檔也從這裡開始計）
++ * - 延後且已有起點 → 保留原起點
++ * - 不再延後 → 清除該孩子
++ */
++export function syncDeferredClock(map: DeferredMap | undefined, childId: string, deferred: boolean, round: number): Record<string, number> {
++    const next: Record<string, number> = { ...(map ?? {}) };
++    if (!deferred) {
++        delete next[childId];
++        return next;
++    }
++    if (next[childId] === undefined) next[childId] = round;
++    return next;
++}
++
++/** 延後是否已滿一季：沒有起點（尚未開始計）一律不觸發。 */
++export function observerSlotDue(map: DeferredMap | undefined, childId: string, round: number): boolean {
++    const since = map?.[childId];
++    if (since === undefined) return false;
++    return round - since >= observerWaitRounds();
++}
+diff --git a/assets/scripts/core/services/KaimengRiteService.ts b/assets/scripts/core/services/KaimengRiteService.ts
+index 6f3efadee..2e0363a83 100644
+--- a/assets/scripts/core/services/KaimengRiteService.ts
++++ b/assets/scripts/core/services/KaimengRiteService.ts
+@@ -29,6 +29,7 @@ import {
+     type RosterMentorEntry,
+ } from '../systems/RitualCeremonyModel';
+ import { evaluateTeachQuota, resolveTeacherTitle, type TeacherTitleId } from '../systems/LineageTitles';
++import { isObserverId } from './KaimengObserverClock';
+ import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageKaimengRecord, type LineageSaveSlice } from '../shared-base/SharedBaseTypes';
+ import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
+ 
+@@ -75,6 +76,8 @@ export type KaimengPerformInput = KaimengPairInput & {
+     chosenSide: 'A' | 'B';
+     policy: KaimengPolicy;
+     compatSymbol: CompatSymbol;
++    /** 學府先生觀禮補位的那一格（缺人延後滿一季後才有）；該格不給加成、不計次數、不占用 */
++    observerSide?: 'A' | 'B';
+ };
+ 
+ export type KaimengPerformResult =
+@@ -90,7 +93,7 @@ export type KaimengPerformResult =
+     | {
+           ok: false;
+           reason: 'ALREADY_DONE' | 'TOO_YOUNG' | 'SAME_MENTOR' | 'SAME_GENDER_PAIR' | 'ROSTER_GENDER_MISSING'
+-              | 'MENTOR_YEARLY_LIMIT' | KaimengGateReason | 'SAVE_FAILED';
++              | 'MENTOR_YEARLY_LIMIT' | 'OBSERVER_NOT_CHOOSABLE' | 'OBSERVER_NOT_NEEDED' | KaimengGateReason | 'SAVE_FAILED';
+           missingGenders?: ('male' | 'female')[];
+       };
+ 
+@@ -146,7 +149,7 @@ export function previewKaimeng(
+ function feeAndOccupy(input: Readonly<KaimengPairInput>, config: KaimengRitualConfig) {
+     const feeFree = { A: feeFreeOf(input.mentorA), B: feeFreeOf(input.mentorB) };
+     const feeCount = (feeFree.A ? 0 : 1) + (feeFree.B ? 0 : 1);
+-    const mentorsToOccupy = [input.mentorA, input.mentorB].filter((p) => !feeFreeOf(p)).map((p) => p.id);
++    const mentorsToOccupy = [input.mentorA, input.mentorB].filter((p) => !feeFreeOf(p) && !isObserverId(p.id)).map((p) => p.id);
+     return { feeFree, feeSilverDue: feeCount * config.feeSilver, mentorsToOccupy };
+ }
+ 
+@@ -161,18 +164,34 @@ export function performKaimeng(
+         return { ok: false, reason: 'ALREADY_DONE' };
+     }
+     const status = evaluateRosterGenderStatus(input.roster);
+-    if (status.missingGenders.length > 0) {
++    const observerSide = input.observerSide;
++    if (observerSide) {
++        // 學府先生觀禮：只能補缺的那一性別，且不能當「選擇的那位」（不給加成）
++        const obs = observerSide === 'A' ? input.mentorA : input.mentorB;
++        if (!isObserverId(obs.id)) return { ok: false, reason: 'OBSERVER_NOT_NEEDED' };
++        if (!status.missingGenders.includes(obs.gender)) return { ok: false, reason: 'OBSERVER_NOT_NEEDED' };
++        if (input.chosenSide === observerSide) return { ok: false, reason: 'OBSERVER_NOT_CHOOSABLE' };
++        const realMissing = status.missingGenders.filter((g) => g !== obs.gender);
++        if (realMissing.length > 0) {
++            return { ok: false, reason: 'ROSTER_GENDER_MISSING', missingGenders: realMissing };
++        }
++    } else if (status.missingGenders.length > 0) {
+         return { ok: false, reason: 'ROSTER_GENDER_MISSING', missingGenders: status.missingGenders };
+     }
+ 
+-    const quotaA = evaluateTeachQuota({
+-        teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorA.id, input.year)] ?? 0,
+-        isDefaultParentTeacher: isDefaultParentExempt(input.mentorA.exemptKind),
+-    });
+-    const quotaB = evaluateTeachQuota({
+-        teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorB.id, input.year)] ?? 0,
+-        isDefaultParentTeacher: isDefaultParentExempt(input.mentorB.exemptKind),
+-    });
++    // 學府先生不計次數、不進稱號、不占用；其餘照常
++    const quotaA = observerSide === 'A'
++        ? { allowed: true, countsTowardLimit: false }
++        : evaluateTeachQuota({
++            teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorA.id, input.year)] ?? 0,
++            isDefaultParentTeacher: isDefaultParentExempt(input.mentorA.exemptKind),
++        });
++    const quotaB = observerSide === 'B'
++        ? { allowed: true, countsTowardLimit: false }
++        : evaluateTeachQuota({
++            teachesThisYear: slice.teachByYear[mentorYearKey(input.mentorB.id, input.year)] ?? 0,
++            isDefaultParentTeacher: isDefaultParentExempt(input.mentorB.exemptKind),
++        });
+     if (!quotaA.allowed || !quotaB.allowed) {
+         return { ok: false, reason: 'MENTOR_YEARLY_LIMIT' };
+     }
+@@ -237,8 +256,8 @@ export function performKaimeng(
+         const lifetime = next.teachLifetime[p.id] ?? 0;
+         titles[p.id] = { lifetimeTaught: lifetime, title: resolveTeacherTitle(lifetime) };
+     };
+-    bump(input.mentorA, quotaA.countsTowardLimit);
+-    bump(input.mentorB, quotaB.countsTowardLimit);
++    if (observerSide !== 'A') bump(input.mentorA, quotaA.countsTowardLimit);
++    if (observerSide !== 'B') bump(input.mentorB, quotaB.countsTowardLimit);
+ 
+     const written = saveSlice.write(SHARED_BASE_SAVE_KEYS.lineage, next);
+     if (written.code !== 'ok') {
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index eddabbb3a..0822d4e37 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -819,7 +819,8 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
+         && Object.keys(slice.familyArt).length === 0
+         && Object.keys(slice.kaimengByYear).length === 0
+         && Object.keys(slice.teachLifetime).length === 0
+-        && Object.keys(slice.teachByYear).length === 0;
++        && Object.keys(slice.teachByYear).length === 0
++        && Object.keys(slice.kaimengDeferredSince ?? {}).length === 0;
+     return isEmpty ? undefined : slice;
+ }
+ 
+diff --git a/assets/scripts/core/shared-base/SharedBaseTypes.ts b/assets/scripts/core/shared-base/SharedBaseTypes.ts
+index 380134527..f8e11a7a5 100644
+--- a/assets/scripts/core/shared-base/SharedBaseTypes.ts
++++ b/assets/scripts/core/shared-base/SharedBaseTypes.ts
+@@ -272,6 +272,8 @@ export interface LineageSaveSlice {
+     teachLifetime: Record<string, number>;
+     /** `${mentorId}|${year}` → 當年計入上限的傳承次數 */
+     teachByYear: Record<string, number>;
++    /** childId → 開始缺人延後時的回合（可缺省；舊存檔無此鍵，從讀檔當下開始計）。滿一季仍補不到 → 學府先生觀禮補位 */
++    kaimengDeferredSince?: Record<string, number>;
+ }
+ 
+ export const LINEAGE_SAVE_DEFAULT: LineageSaveSlice = Object.freeze({
+@@ -323,6 +325,7 @@ export function normalizeLineageSlice(raw: unknown): LineageSaveSlice {
+         kaimengByYear: numMap(src.kaimengByYear),
+         teachLifetime: numMap(src.teachLifetime),
+         teachByYear: numMap(src.teachByYear),
++        ...(src.kaimengDeferredSince !== undefined ? { kaimengDeferredSince: numMap(src.kaimengDeferredSince) } : {}),
+     };
+ }
+ 
+diff --git a/assets/scripts/ui/core/KaimengFlowController.ts b/assets/scripts/ui/core/KaimengFlowController.ts
+index 16b5c424b..27e9220ac 100644
+--- a/assets/scripts/ui/core/KaimengFlowController.ts
++++ b/assets/scripts/ui/core/KaimengFlowController.ts
+@@ -28,6 +28,14 @@ import {
+     type KaimengPreview,
+ } from '../../core/services/KaimengRiteService';
+ import { performKaimengWithFamilyArt } from '../../core/services/KaimengRiteWithArt';
++import {
++    ACADEMY_OBSERVER_ID_PREFIX,
++    KAIMENG_OBSERVER_ENABLED,
++    isObserverId,
++    observerSlotDue,
++    syncDeferredClock,
++} from '../../core/services/KaimengObserverClock';
++import { normalizeLineageSlice, SHARED_BASE_SAVE_KEYS } from '../../core/shared-base/SharedBaseTypes';
+ import type { ISaveSlicePort } from '../../core/shared-base/SharedBasePorts';
+ import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+ 
+@@ -103,8 +111,22 @@ const REASON_KEY: Readonly<Record<string, string>> = {
+     TOO_YOUNG: 'ui.kaimeng.fail.too_young',
+     MENTOR_YEARLY_LIMIT: 'ui.kaimeng.fail.teach_limit',
+     SAVE_FAILED: 'ui.kaimeng.fail.save_failed',
++    OBSERVER_NOT_CHOOSABLE: 'ui.kaimeng.fail.observer_side',
++    OBSERVER_NOT_NEEDED: 'ui.kaimeng.fail.observer_side',
++};
++
++/** 翻譯表還沒收這幾個新鍵時的繁中後備字（i18n.t 查不到會回傳鍵名） */
++const OBSERVER_TEXT: Readonly<Record<string, string>> = {
++    'ui.kaimeng.observer_name': '學府先生',
++    'ui.kaimeng.observer_note': '學府先生代為觀禮，沒有夥伴加成',
++    'ui.kaimeng.fail.observer_side': '學府先生只能代為觀禮，不能選為拜師的一方',
+ };
+ 
++function observerText(t: (key: string) => string, key: string): string {
++    const text = t(key);
++    return text === key ? OBSERVER_TEXT[key] ?? text : text;
++}
++
+ function fill(template: string, args: readonly (string | number)[]): string {
+     return template.replace(/\{(\d+)\}/g, (match, index: string) => (Number(index) < args.length ? String(args[Number(index)]) : match));
+ }
+@@ -141,9 +163,34 @@ export function nextKaimengMentorId(
+     return ring[(start + delta + ring.length) % ring.length] ?? null;
+ }
+ 
++/**
++ * 學府先生觀禮補位：缺人延後滿一季、且只缺一種性別時，提供一位該性別的學府先生候選。
++ * 他不給加成、不計次數、不占用；友誼以門檻值通過（免友誼門檻）。
++ */
++export function observerCandidateFor(input: Readonly<Pick<KaimengViewInput, 'child' | 'roster' | 'saveSlice' | 't' | 'config'>>): KaimengMentorProfile | null {
++    if (!KAIMENG_OBSERVER_ENABLED) return null;
++    const missing = evaluateRosterGenderStatus(input.roster).missingGenders;
++    if (missing.length !== 1) return null;
++    if (queryKaimengRecord(input.saveSlice, input.child.childId)) return null;
++    const map = normalizeLineageSlice(input.saveSlice.read(SHARED_BASE_SAVE_KEYS.lineage)).kaimengDeferredSince;
++    if (!observerSlotDue(map, input.child.childId, input.child.round)) return null;
++    const config = input.config ?? KAIMENG_RITUAL_CONFIG;
++    const gender = missing[0];
++    return {
++        id: ACADEMY_OBSERVER_ID_PREFIX + gender,
++        name: observerText(input.t, 'ui.kaimeng.observer_name'),
++        shimenId: '',
++        shimenName: '',
++        gender,
++        friendLv: config.minFriendLv,
++    };
++}
++
+ /** 純 view-model：依資料與選擇算出狀態、預覽與版面文字（不寫存檔）。 */
+ export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengViewModel {
+-    const { child, candidates, roster, saveSlice, selection, t } = input;
++    const { child, roster, saveSlice, selection, t } = input;
++    const observer = observerCandidateFor(input);
++    const candidates = observer ? [...input.candidates, observer] : input.candidates;
+     const config = input.config ?? KAIMENG_RITUAL_CONFIG;
+     const pair = resolveKaimengPair(candidates, selection);
+     const missingGenders = evaluateRosterGenderStatus(roster).missingGenders;
+@@ -155,7 +202,7 @@ export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengView
+         state = 'done';
+     } else if (child.round < KAIMENG_ROUND) {
+         state = 'not-eligible';
+-    } else if (missingGenders.length > 0) {
++    } else if (missingGenders.length > 0 && !observer) {
+         state = 'deferred';
+     } else if (pair) {
+         preview = previewKaimeng(
+@@ -197,6 +244,9 @@ export function kaimengViewModel(input: Readonly<KaimengViewInput>): KaimengView
+     const policyLabel = (policy: KaimengPolicy) => mark(selection.policy === policy) + t('ui.kaimeng.policy.' + policy);
+ 
+     const previewLines: string[] = [];
++    if (pair && (isObserverId(pair.mentorA.id) || isObserverId(pair.mentorB.id))) {
++        previewLines.push(observerText(t, 'ui.kaimeng.observer_note'));
++    }
+     if (!pair) {
+         previewLines.push(t('ui.kaimeng.preview_empty'));
+     } else if (preview) {
+@@ -307,6 +357,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+             this._host.node.active = false;
+             return false;
+         }
++        this._syncDeferralClock(this._child);
+         this._refresh();
+         return true;
+     }
+@@ -319,9 +370,9 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+         if (!this._canEdit()) return;
+         const sel = this._selection;
+         if (slot === 'A') {
+-            sel.mentorAId = nextKaimengMentorId(this._deps.candidates(), sel.mentorAId, delta, sel.mentorBId);
++            sel.mentorAId = nextKaimengMentorId(this._candidatesNow(), sel.mentorAId, delta, sel.mentorBId);
+         } else {
+-            sel.mentorBId = nextKaimengMentorId(this._deps.candidates(), sel.mentorBId, delta, sel.mentorAId);
++            sel.mentorBId = nextKaimengMentorId(this._candidatesNow(), sel.mentorBId, delta, sel.mentorAId);
+         }
+         this._refresh();
+     }
+@@ -344,9 +395,15 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+         const vm = this._viewModel();
+         const child = this._child;
+         if (!vm || !child || !vm.canConfirm) return;
+-        const pair = resolveKaimengPair(this._deps.candidates(), this._selection);
++        const pair = resolveKaimengPair(this._candidatesNow(), this._selection);
+         const { chosenSide, policy } = this._selection;
+         if (!pair || !chosenSide || !policy) return;
++        // 學府先生只補位、不能當「選擇的那位」：先擋下，不扣款
++        const observerSide: KaimengSlot | undefined = isObserverId(pair.mentorA.id) ? 'A' : isObserverId(pair.mentorB.id) ? 'B' : undefined;
++        if (observerSide && chosenSide === observerSide) {
++            this._deps.toast(observerText(this._deps.t, 'ui.kaimeng.fail.observer_side'));
++            return;
++        }
+ 
+         const fee = vm.preview?.feeSilverDue ?? 0;
+         if (fee > this._deps.silver()) {
+@@ -369,6 +426,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+                 chosenSide,
+                 policy,
+                 compatSymbol: child.compatSymbol,
++                observerSide,
+             };
+             // 扣款到寫紀錄中間有等待：整段壓住存檔，放行後才照舊確認存檔、報成功
+             const release = this._deps.holdActionSaves?.();
+@@ -385,7 +443,7 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+                     if (fee > 0) await this._deps.refundFee(fee);
+                     const message = result.reason === 'ROSTER_GENDER_MISSING'
+                         ? fill(this._deps.t('ui.kaimeng.state_deferred'), [(result.missingGenders ?? []).map((g) => this._deps.t(g === 'male' ? 'ui.kaimeng.gender_male' : 'ui.kaimeng.gender_female')).join(this._deps.t('ui.kaimeng.gender_sep'))])
+-                        : this._deps.t(REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
++                        : observerText(this._deps.t, REASON_KEY[result.reason] ?? 'ui.kaimeng.fail.save_failed');
+                     this._deps.toast(message);
+                     this._refresh();
+                     return;
+@@ -407,6 +465,34 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+         return !!this._host?.node.active && state !== undefined && state !== 'done' && state !== 'not-eligible';
+     }
+ 
++    /** 目前可選的人：名冊候選，缺人滿一季時加上學府先生 */
++    private _candidatesNow(): readonly KaimengMentorProfile[] {
++        const base = this._deps.candidates();
++        if (!this._child) return base;
++        const observer = observerCandidateFor({
++            child: this._child,
++            roster: this._deps.roster(),
++            saveSlice: this._deps.saveSlice,
++            t: this._deps.t,
++        });
++        return observer ? [...base, observer] : base;
++    }
++
++    /**
++     * 開窗時只同步延後起算時間（不寫開蒙紀錄、不扣款）。
++     * 已有起點不重設；補到人就清除；舊存檔沒有欄位時從當回合開始計。
++     */
++    private _syncDeferralClock(child: KaimengChildInfo): void {
++        if (!KAIMENG_OBSERVER_ENABLED) return;
++        if (queryKaimengRecord(this._deps.saveSlice, child.childId) || child.round < KAIMENG_ROUND) return;
++        const slice = normalizeLineageSlice(this._deps.saveSlice.read(SHARED_BASE_SAVE_KEYS.lineage));
++        const deferred = evaluateRosterGenderStatus(this._deps.roster()).missingGenders.length > 0;
++        const before = slice.kaimengDeferredSince ?? {};
++        const after = syncDeferredClock(before, child.childId, deferred, child.round);
++        if (JSON.stringify(before) === JSON.stringify(after)) return;
++        this._deps.saveSlice.write(SHARED_BASE_SAVE_KEYS.lineage, { ...slice, kaimengDeferredSince: after });
++    }
++
+     private _viewModel(): KaimengViewModel | null {
+         if (!this._child) return null;
+         return kaimengViewModel({
+diff --git a/i18n-requests/kaimeng-observer-1216.json b/i18n-requests/kaimeng-observer-1216.json
+new file mode 100644
+index 000000000..bc7be3ad1
+--- /dev/null
++++ b/i18n-requests/kaimeng-observer-1216.json
+@@ -0,0 +1,26 @@
++{
++  "task": "kaimeng-observer-1216",
++  "requests": [
++    {
++      "key": "ui.kaimeng.observer_name",
++      "zhTW": "學府先生",
++      "screen": "kaimeng",
++      "maxWidth": 8,
++      "note": "Display name of the academy teacher who fills the missing-gender slot as an observer during kaimeng. Not a partner; no bonus."
++    },
++    {
++      "key": "ui.kaimeng.observer_note",
++      "zhTW": "學府先生代為觀禮，沒有夥伴加成",
++      "screen": "kaimeng",
++      "maxWidth": 28,
++      "note": "Shown in the kaimeng preview before the player confirms when the observer fills a slot. States that the observer gives no partner bonus. Keep the plain, polite tone."
++    },
++    {
++      "key": "ui.kaimeng.fail.observer_side",
++      "zhTW": "學府先生只能代為觀禮，不能選為拜師的一方",
++      "screen": "kaimeng",
++      "maxWidth": 24,
++      "note": "Toast when the player picks the observer as the chosen side. Explains the observer cannot be the chosen mentor."
++    }
++  ]
++}
+diff --git a/tests/KaimengFlowController.test.ts b/tests/KaimengFlowController.test.ts
+index 904a0aa72..a368638ec 100644
+--- a/tests/KaimengFlowController.test.ts
++++ b/tests/KaimengFlowController.test.ts
+@@ -321,7 +321,8 @@ export function createKaimengFlowControllerSuite(): TestSuite {
+         assert.equals(0, stats.persisted);
+ 
+         const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
+-        const deferred = buildPopup(memorySlice(), { roster });
++        const deferredSlice = memorySlice();
++        const deferred = buildPopup(deferredSlice, { roster });
+         await deferred.popup.mount();
+         deferred.popup.open();
+         deferred.popup.cycleMentor('A', 1);
+@@ -332,6 +333,67 @@ export function createKaimengFlowControllerSuite(): TestSuite {
+         await deferred.popup.confirm();
+         assert.equals(0, deferred.stats.persisted, '缺人不寫');
+         assert.equals(0, deferred.stats.performed.length);
++        // 缺人延後時開窗只准多寫「起算時間」：不得有開蒙結果、不扣款，其他欄位不變
++        const stored = deferredSlice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice | undefined;
++        assert.equals(12, stored?.kaimengDeferredSince?.kid1, '起算時間寫入');
++        assert.equals(undefined, stored?.kaimeng.kid1, '不寫開蒙結果');
++        assert.equals(0, deferred.stats.spent, '不扣款');
++        assert.equals(undefined, stored?.kaimengByYear['1'], '其他欄位不變');
++    });
++
++    suite.test('缺人延後：重複開窗不重設起算時間', async () => {
++        const slice = memorySlice({ kaimengDeferredSince: { kid1: 5 } } as Partial<LineageSaveSlice>);
++        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
++        const { popup } = buildPopup(slice, { roster, child: child({ round: 13 }) });
++        await popup.mount();
++        popup.open();
++        popup.open();
++        const stored = slice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice;
++        assert.equals(5, stored.kaimengDeferredSince?.kid1, '起算時間保留為 5');
++    });
++
++    suite.test('學府先生觀禮：缺人滿一季才提供；未滿一季仍延後', () => {
++        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
++        const notYet = memorySlice({ kaimengDeferredSince: { kid1: 5 } } as Partial<LineageSaveSlice>);
++        assert.equals('deferred', vm(child(), { ...EMPTY_KAIMENG_SELECTION }, notYet, roster).state, '12-5=7 未滿一季');
++        const due = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
++        const model = vm(child(), picked({ mentorBId: 'academy-observer-female' }), due, roster);
++        assert.equals('ready', model.state, '12-3=9 滿一季，學府先生可選');
++        assert.isTrue(model.view.texts.kaimengPreviewBody.includes(t('ui.kaimeng.observer_note')), '預覽先說明無夥伴加成');
++    });
++
++    suite.test('學府先生觀禮：不能選為拜師的一方，擋下且不扣款', async () => {
++        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
++        const slice = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
++        const { popup, stats } = buildPopup(slice, { roster });
++        await popup.mount();
++        popup.open();
++        popup.cycleMentor('A', 1);
++        for (let i = 0; i < 10 && popup.selection.mentorBId !== 'academy-observer-female'; i++) popup.cycleMentor('B', 1);
++        popup.chooseSide('B');
++        popup.choosePolicy('steady');
++        await popup.confirm();
++        assert.equals(0, stats.spent, '不扣款');
++        assert.equals(0, stats.persisted, '不寫入');
++        assert.isTrue(stats.toasts.includes(t('ui.kaimeng.fail.observer_side')), '提示只能觀禮');
++    });
++
++    suite.test('學府先生觀禮：確認後照常扣束脩、寫紀錄，且不計次數不進稱號', async () => {
++        const roster = FULL_ROSTER.map((e) => (e.gender === 'female' ? { ...e, available: false } : e));
++        const slice = memorySlice({ kaimengDeferredSince: { kid1: 3 } } as Partial<LineageSaveSlice>);
++        const { popup, stats } = buildPopup(slice, { roster });
++        await popup.mount();
++        popup.open();
++        popup.cycleMentor('A', 1);
++        for (let i = 0; i < 10 && popup.selection.mentorBId !== 'academy-observer-female'; i++) popup.cycleMentor('B', 1);
++        popup.chooseSide('A');
++        popup.choosePolicy('steady');
++        await popup.confirm();
++        assert.equals(1, stats.persisted, '寫入一次');
++        assert.isTrue(stats.spent > 0, '照常扣束脩');
++        const stored = slice.data[SHARED_BASE_SAVE_KEYS.lineage] as LineageSaveSlice;
++        assert.equals('academy-observer-female', stored.kaimeng.kid1?.mentorBId, '紀錄含學府先生');
++        assert.equals(undefined, stored.teachLifetime['academy-observer-female'], '學府先生不計次數');
+     });
+ 
+     suite.test('已開蒙不可重複：第二次開窗為 done，確認不寫入', async () => {
+diff --git a/tests/KaimengObserverClock.test.ts b/tests/KaimengObserverClock.test.ts
+new file mode 100644
+index 000000000..4236b8594
+--- /dev/null
++++ b/tests/KaimengObserverClock.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * KaimengObserverClock.test.ts — 開蒙缺人延後計時：舊存檔讀入、滿一季觸發、提早補到人清除、存讀來回。
++ */
++
++import { assert, TestSuite } from './TestRunner';
++import { normalizeLineageSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
++import { observerSlotDue, observerWaitRounds, syncDeferredClock } from '../assets/scripts/core/services/KaimengObserverClock';
++
++export function createKaimengObserverClockSuite(): TestSuite {
++    const suite = new TestSuite('KaimengObserverClock');
++
++    suite.test('舊存檔讀入：無計時欄位時不回溯觸發，從讀檔當回合開始計', () => {
++        const legacy = normalizeLineageSlice({ kaimeng: {}, familyArt: {}, kaimengByYear: {}, teachLifetime: {}, teachByYear: {} });
++        assert.isTrue(legacy.kaimengDeferredSince === undefined, '舊存檔不應憑空多出欄位');
++        const started = syncDeferredClock(legacy.kaimengDeferredSince, 'kid1', true, 20);
++        assert.equals(20, started.kid1, '從讀檔當回合起算');
++        assert.isFalse(observerSlotDue(started, 'kid1', 20), '剛開始計不觸發');
++        assert.isFalse(observerSlotDue(started, 'kid1', 20 + observerWaitRounds() - 1), '未滿一季不觸發');
++    });
++
++    suite.test('滿一季觸發：延後回合數達 turnsPerSeason（讀設定）才觸發', () => {
++        const map = { kid1: 10 };
++        const wait = observerWaitRounds();
++        assert.isTrue(wait > 0, '一季回合數須為正數（讀自 academy-growth-rules.json）');
++        assert.isFalse(observerSlotDue(map, 'kid1', 10 + wait - 1), '差一回合不觸發');
++        assert.isTrue(observerSlotDue(map, 'kid1', 10 + wait), '滿一季觸發');
++        assert.isFalse(observerSlotDue(map, 'kid2', 10 + wait), '其他孩子不受影響');
++    });
++
++    suite.test('提早補到人：不再延後就清除該孩子的計時，且不改傳入物件', () => {
++        const map = { kid1: 10, kid2: 12 };
++        const cleared = syncDeferredClock(map, 'kid1', false, 30);
++        assert.isTrue(cleared.kid1 === undefined, '補到人後清除');
++        assert.equals(12, cleared.kid2, '其他孩子保留');
++        assert.equals(10, map.kid1, '不改傳入的表');
++        const again = syncDeferredClock(cleared, 'kid1', true, 31);
++        assert.equals(31, again.kid1, '再次延後從新回合重算，不沿用舊起點');
++    });
++
++    suite.test('存讀來回：計時表經正規化後保留；未設定時輸出不帶此欄', () => {
++        const saved = normalizeLineageSlice({ kaimengDeferredSince: { kid1: 7 } });
++        const restored = normalizeLineageSlice(JSON.parse(JSON.stringify(saved)));
++        assert.equals(7, restored.kaimengDeferredSince?.kid1, '來回後起點保留');
++        const plain = normalizeLineageSlice({});
++        assert.isFalse('kaimengDeferredSince' in plain, '未設定時不輸出該欄');
++    });
++
++    suite.test('壞值不擋讀檔：非物件、非數字、負值一律丟掉', () => {
++        for (const bad of ['x', 3, null, true]) {
++            const slice = normalizeLineageSlice({ kaimengDeferredSince: bad });
++            assert.equals(0, Object.keys(slice.kaimengDeferredSince ?? {}).length, String(bad));
++        }
++        const mixed = normalizeLineageSlice({ kaimengDeferredSince: { a: 'y', b: -1, c: NaN, d: null, e: 4 } });
++        assert.equals(JSON.stringify({ e: 4 }), JSON.stringify(mixed.kaimengDeferredSince), '只留合法的那筆');
++    });
++
++    return suite;
++}

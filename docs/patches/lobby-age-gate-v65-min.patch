@@ -1,0 +1,139 @@
+diff --git a/assets/scripts/core/dialogue/DialogueSystem.ts b/assets/scripts/core/dialogue/DialogueSystem.ts
+index ebe9c881a..ab46ecce6 100644
+--- a/assets/scripts/core/dialogue/DialogueSystem.ts
++++ b/assets/scripts/core/dialogue/DialogueSystem.ts
+@@ -3,6 +3,7 @@
+  * DialogueSystem — 武將台詞 v2 的組裝點：規則檔、友誼事件記錄、請求器、友誼事件反應。
+  * ServiceLoader 建立一份（services().dialogue）；各觸發點（頭像點擊、大廳點武將、友誼事件）都從這裡取。
+  */
++import { isLineBlockedFor } from '../systems/AdultGate';
+ import { isNpcLineBlocked, teaLineFor } from '../systems/AdultGate';
+ import type { EventSystem } from '../systems/EventSystem';
+ import type { NpcDialogueService } from '../services/NpcDialogueService';
+@@ -98,7 +99,8 @@ export class DialogueSystem {
+     /** 本機快取裡目前情境（心情、好感、天下大勢都吻合）的一句；沒有或參數推不齊回 null。不送請求。 */
+     public cachedLine(generalId: string, contextKey: string, scene?: string): NpcDialogueRecord | null {
+         const text = this._requester?.peek({ generalId, contextKey, ...(scene ? { scene } : {}) });
+-        if (!text) return null;
++        // 年齡閘：伺服器補的句子也要過（未成年不講酒、曖昧、婚嫁）
++        if (!text || isLineBlockedFor(generalId, text)) return null;
+         return { kind: 'DISPOSABLE_CACHE', generalId, text, evidenceRefs: [], fallbackUsed: false, provider: 'dialogue-v2', model: null, cachedAtMs: Date.now() };
+     }
+ 
+@@ -112,13 +114,14 @@ export class DialogueSystem {
+         const input = { generalId, contextKey, scene };
+         try {
+             const cached = requester.peek(input);
+-            if (cached) return cached;
++            if (cached) return isLineBlockedFor(generalId, cached) ? null : cached;
+             let timer: ReturnType<typeof setTimeout> | undefined;
+             const result = await Promise.race([
+                 requester.fetch(input),
+                 new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); }),
+             ]).finally(() => { if (timer) clearTimeout(timer); });
+-            return result && result.kind === 'line' && result.text.trim() ? result.text.trim() : null;
++            const text = result && result.kind === 'line' ? result.text.trim() : '';
++            return text && !isLineBlockedFor(generalId, text) ? text : null;
+         } catch {
+             return null;
+         }
+diff --git a/assets/scripts/core/systems/LobbyDialogueProvider.ts b/assets/scripts/core/systems/LobbyDialogueProvider.ts
+index 415e55e8e..63d92040c 100644
+--- a/assets/scripts/core/systems/LobbyDialogueProvider.ts
++++ b/assets/scripts/core/systems/LobbyDialogueProvider.ts
+@@ -10,6 +10,7 @@
+  *
+  * Unity 對照：一個 ILobbyDialogue 介面，兩個實作（ScriptableObject 本地表／WebRequest 遠端表），遠端失敗就走本地。
+  */
++import { isLineBlockedFor } from './AdultGate';
+ import { ChatBook, ChatLine, HallChatStore } from './HallChatLines';
+ 
+ export type LobbyPeriod = 'morning' | 'day' | 'evening' | 'night';
+@@ -75,9 +76,11 @@ export class LocalLobbyDialogueProvider implements LobbyDialogueProvider {
+ 
+ /** 共用：專屬台詞有可用的就用專屬，否則通用台詞。純函式，供本地與雲端實作共用。 */
+ export function lobbyLinesFromBook(book: Readonly<ChatBook>, generalId: string, context: LobbyDialogueContext): ChatLine[] {
+-    const own = eligibleLines(book.generals[generalId] ?? [], context);
++    // 年齡閘：未滿 18／年齡不明不講酒、曖昧、婚嫁句；專屬句全被擋就退通用句
++    const allowed = (lines: readonly ChatLine[]) => eligibleLines(lines, context).filter((line) => !isLineBlockedFor(generalId, line.text));
++    const own = allowed(book.generals[generalId] ?? []);
+     if (own.length > 0) return own;
+-    return eligibleLines(book.generic, context);
++    return allowed(book.generic);
+ }
+ 
+ export interface CloudDialogueConfig {
+diff --git a/tests/LobbyDialogueAgeGate.test.ts b/tests/LobbyDialogueAgeGate.test.ts
+new file mode 100644
+index 000000000..c0bcdff00
+--- /dev/null
++++ b/tests/LobbyDialogueAgeGate.test.ts
+@@ -0,0 +1,68 @@
++/** 大廳點人台詞要過年齡閘：未滿 18 不講酒、婚嫁句 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { DialogueSystem } from '../assets/scripts/core/dialogue/DialogueSystem';
++import { isMarkedLine, setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++import type { ChatBook } from '../assets/scripts/core/systems/HallChatLines';
++import { lobbyLinesFromBook, type LobbyDialogueContext } from '../assets/scripts/core/systems/LobbyDialogueProvider';
++
++const book = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/hall-map/hall-chat-lines.json'), 'utf8')) as ChatBook;
++const context: LobbyDialogueContext = { friendship: 100, period: 'day', event: 'tap' };
++
++export function createLobbyDialogueAgeGateSuite(): TestSuite {
++    const suite = new TestSuite('大廳台詞年齡閘');
++    suite.test('全部武將：未成年抽不到標記句，成年照常', () => {
++        let marked = 0;
++        try {
++            for (const id of Object.keys(book.generals)) {
++                setActualAgeSource(() => 16);
++                const young = lobbyLinesFromBook(book, id, context);
++                assert.isTrue(young.every((l) => !isMarkedLine(l.text)), id);
++                setActualAgeSource(() => 20);
++                marked += lobbyLinesFromBook(book, id, context).filter((l) => isMarkedLine(l.text)).length;
++            }
++        } finally {
++            setActualAgeSource(null);
++        }
++        assert.isTrue(marked > 0, '底稿裡要有標記句，這個測試才有意義');
++    });
++    suite.test('六位少年 16 歲：點一下、任務自薦都還有話可說', () => {
++        try {
++            setActualAgeSource(() => 16);
++            for (const id of ['zhao-yun', 'huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang']) {
++                for (const event of ['tap', 'volunteer'] as const) {
++                    const lines = lobbyLinesFromBook(book, id, { ...context, event });
++                    assert.isTrue(lines.length > 0 && lines.every((l) => !isMarkedLine(l.text)), `${id}:${event}`);
++                }
++            }
++        } finally {
++            setActualAgeSource(null);
++        }
++    });
++
++    suite.test('伺服器快取句與任務句：未成年不回酒話，成年照回', async () => {
++        const wine = '別急著批公文，先陪我看看這壺新酒，醉了再談天下大事也不遲。';
++        let cached: string | null = wine;
++        const system = Object.create(DialogueSystem.prototype) as DialogueSystem;
++        (system as unknown as { _requester: unknown })._requester = {
++            peek: () => cached,
++            fetch: async () => ({ kind: 'line', text: wine }),
++        };
++        try {
++            setActualAgeSource(() => 16);
++            assert.isTrue(system.cachedLine('guo-jia', 'lobby-idle') === null, 'cachedLine');
++            assert.isTrue((await system.missionLine('guo-jia', 'x', 50)) === null, 'missionLine 快取');
++            cached = null;
++            assert.isTrue((await system.missionLine('guo-jia', 'x', 50)) === null, 'missionLine 中台');
++            setActualAgeSource(() => 20);
++            assert.equals(wine, await system.missionLine('guo-jia', 'x', 50));
++            cached = wine;
++            assert.equals(wine, system.cachedLine('guo-jia', 'lobby-idle')?.text);
++        } finally {
++            setActualAgeSource(null);
++        }
++    });
++
++    return suite;
++}

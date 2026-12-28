@@ -1,0 +1,85 @@
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index 96c341ed5..7d9887174 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -101,6 +101,8 @@ function union(a: unknown[], b: unknown[]): unknown[] {
+     return a.concat(b.filter((v) => !seen.has(JSON.stringify(v))));
+ }
+ 
++const LINEAGE_LIST_KEYS: ReadonlySet<string> = new Set(['mentorIds', 'parentIds', 'motherParentIds']);
++
+ function rewrite(value: unknown, sum: boolean): unknown {
+     if (typeof value === 'string') return renameText(value);
+     if (Array.isArray(value)) {
+@@ -115,7 +117,9 @@ function rewrite(value: unknown, sum: boolean): unknown {
+     const keys = Object.keys(value).sort((a, b) => Number(renameText(a) !== a) - Number(renameText(b) !== b));
+     for (const key of keys) {
+         const next = renameText(key);
+-        const item = rewrite(value[key], sum);
++        const source = value[key];
++        // 父母／師長變成同一人：原資料兩筆都留（只改名），顯示端用集合去重
++        const item = LINEAGE_LIST_KEYS.has(next) && Array.isArray(source) ? source.map((v) => rewrite(v, sum)) : rewrite(source, sum);
+         out[next] = Object.prototype.hasOwnProperty.call(out, next) ? merge(out[next], item, sum) : item;
+     }
+     return out;
+@@ -525,7 +529,10 @@ function releaseDoubles(raw: Obj): Obj {
+     const keepFirst = (rows: Obj[], who: string, since: string): Obj[] => {
+         const start = (id: string): number => Math.min(...rows.filter((r) => r[who] === id).map((r) => Number(r[since]) || 0));
+         if (!rows.some((r) => r[who] === FROM) || !rows.some((r) => r[who] === TO)) return rows;
+-        const drop = start(FROM) < start(TO) ? TO : FROM;
++        // 一位在學府當學生、另一位在當教官：留教官；其餘留先開始的
++        const has = (id: string, kind: string): boolean => rows.some((r) => r[who] === id && r.kind === kind);
++        const teacherWins = (teacher: string, student: string): boolean => has(teacher, 'mentorAssign') && has(student, 'academy');
++        const drop = teacherWins(FROM, TO) ? TO : teacherWins(TO, FROM) ? FROM : start(FROM) < start(TO) ? TO : FROM;
+         return rows.filter((r) => r[who] !== drop);
+     };
+     if (Array.isArray(raw.occupancy)) out.occupancy = keepFirst(list(raw.occupancy), 'personId', 'since');
+diff --git a/assets/scripts/core/systems/ClanTier.ts b/assets/scripts/core/systems/ClanTier.ts
+index bfdf4749e..5c8125d8d 100644
+--- a/assets/scripts/core/systems/ClanTier.ts
++++ b/assets/scripts/core/systems/ClanTier.ts
+@@ -136,7 +136,7 @@ export function clanStatsOf(members: readonly ClanMember[]): ClanStats {
+     const fertileChildren = new Map<string, number>();
+     for (const member of clan) {
+         if (!parentIdsInUse.has(member.id)) continue;
+-        for (const parentId of member.parentIds) fertileChildren.set(parentId, (fertileChildren.get(parentId) ?? 0) + 1);
++        for (const parentId of new Set(member.parentIds)) fertileChildren.set(parentId, (fertileChildren.get(parentId) ?? 0) + 1);
+     }
+     let branches = 0;
+     fertileChildren.forEach((count) => { branches = Math.max(branches, count); });
+diff --git a/tests/FuMergeMigration.test.ts b/tests/FuMergeMigration.test.ts
+index e03fbc138..aa3a4d0d1 100644
+--- a/tests/FuMergeMigration.test.ts
++++ b/tests/FuMergeMigration.test.ts
+@@ -287,6 +287,31 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         assert.equals(1, both2.prison.prisoners.length);
+     }));
+ 
++    suite.test('孩子的父母、師長變成同一人：原資料兩筆都留，重跑不變；其他 id 清單照舊去重', () => on(() => {
++        const save: any = {
++            roster: [gen('guan-yu', { mentorIds: ['fu-shou', 'fu-tong'], parentIds: ['fu-tong', 'fu-shou'] })],
++            generals_active_ids: ['fu-shou', 'fu-tong', 'guan-yu'],
++        };
++        const out = migrateFuMerge(save) as any;
++        assert.equals('fu-tong,fu-tong', out.roster[0].mentorIds.join(','));
++        assert.equals('fu-tong,fu-tong', out.roster[0].parentIds.join(','));
++        assert.equals('fu-tong,guan-yu', out.generals_active_ids.join(','));
++        assert.equals(JSON.stringify(out), JSON.stringify(migrateFuMerge(out)));
++    }));
++
++    suite.test('兩人一個當學生、一個當教官：不論誰先開始都留教官', () => on(() => {
++        for (const [student, teacher] of [['fu-shou', 'fu-tong'], ['fu-tong', 'fu-shou']]) {
++            const out = migrateFuMerge({
++                occupancy: [
++                    { personId: student, kind: 'academy', refId: 'academy:x', since: 1, until: null },
++                    { personId: teacher, kind: 'mentorAssign', refId: 'card', since: 5, until: null },
++                ],
++            }) as any;
++            assert.equals('mentorAssign', out.occupancy.map((r: any) => r.kind).join(','), student);
++            assert.equals('fu-tong', out.occupancy[0].personId);
++        }
++    }));
++
+     suite.test('兩人彼此的成對資料：合併後不可自己配自己，其他人的照留', () => on(() => {
+         const save: any = {
+             roster: [gen('fu-tong', { mentorIds: ['fu-shou', 'guan-yu'] }), gen('fu-shou', { mentorIds: ['fu-tong'], fatherId: 'fu-tong' })],
