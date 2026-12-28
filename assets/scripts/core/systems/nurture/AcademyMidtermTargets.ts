@@ -151,6 +151,7 @@ export function settleMidtermTargets(
         { tag: j.skill.met ? 'skill.met' : 'skill.miss', o: j.skill.met ? cfg.outcomes.skill.met : cfg.outcomes.skill.miss },
     ];
     if (j.allMet) picks.push({ tag: 'all.met', o: cfg.outcomes.allMetBonus });
+    // 未使用：避免與心情獎懲重複計。本函式目前無正式呼叫端（只有測試引用），心情 moodDelta 不會實際套用。
     let moodSum = 0;
     let knowSum = 0;
     const lines: MidtermSettlement['lines'] = [];

@@ -295,7 +295,7 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.enroll.trial_bonus': '因為歷練，{0}起始 +{1}',
     'ui.academy.ledger.source.festival': '風華祭',
     'ui.academy.flow.enroll.err.governor': '正任內政主事，卸下後才能入學',
-    'ui.academy.flow.sess.rest_energy_only': '心情普通時只回體力',
+    'ui.academy.flow.sess.rest_energy_only': '心情普通時，休息只回精力',
     'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
     'ui.academy.flow.enroll.err.duplicate_person': '同一位武將不能重複上陣，請換掉一張',
     'ui.academy.flow.enroll.need_token_next_season': '缺入學令：按下一季就會再得到一張，也可以到商城買',

@@ -137,7 +137,8 @@ import { academyEventPageViewOf } from './AcademyEventPageModel';
 import { studentHeadOf, studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import { academyOutingResultNeedsPopup, academyOutingMoodToastKey, type AcademyOutingResultModel } from '../../core/systems/nurture/AcademyOutingResultModel';
 import { academyOutingResultPopupOf, ACADEMY_POPUP_DEFAULT_FLAGS, academyEventPickOption, academyEventPopupView, academyMidtermPopupView, academyPopupKind, type AcademyPopupKind } from './AcademyPopupWire';
-import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood } from '../../core/systems/nurture/AcademyGrowthRules';
+import { isMoodLowTier } from '../../core/systems/nurture/AcademyMoodNotice';
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
 import type { SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
 import { applyAcademyStep, type AcademyStepOutput } from '../../core/systems/nurture/AcademyStepRule';
@@ -2210,7 +2211,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const snap = this._snapshot();
         if (this._mode !== 'idle' || !snap || snap.graduated) return;
         const tired = snap.energy < (snap.energyMax ?? ACADEMY_ENERGY_MAX) * 0.3;
-        if (moodTierOf(snap.mood).id === 'low') await this._sayLine({ kind: 'mood', state: 'low' });
+        if (isMoodLowTier(snap.mood)) await this._sayLine({ kind: 'mood', state: 'low' });
         else if (tired) await this._sayLine({ kind: 'fatigue', level: 'warn' });
         else await this._sayLine({ kind: 'mood', state: 'excellent' });
     }

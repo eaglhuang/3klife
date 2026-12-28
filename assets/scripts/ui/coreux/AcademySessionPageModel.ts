@@ -239,7 +239,7 @@ export function academySessionPageView(input: AcademySessionInput, lookup: Sessi
         ...(input.dialogueSpeaker ? { dialogueSpeaker: input.dialogueSpeaker } : {}),
         rest: {
             label: t('ui.academy.session.btn_rest', '休息')
-                + (input.restEnergyOnly ? `\n${t('ui.academy.flow.sess.rest_energy_only', '心情普通時只回體力')}` : ''),
+                + (input.restEnergyOnly ? `\n${t('ui.academy.flow.sess.rest_energy_only', '心情普通時，休息只回精力')}` : ''),
             enabled: input.canRest,
         },
         train: { label: t('ui.academy.session.btn_train', '修習'), enabled: input.canTrain },

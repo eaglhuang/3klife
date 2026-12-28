@@ -29,6 +29,15 @@ export interface MoodNotice {
 }
 
 /**
+ * 待機台詞是否取「低落」一句：低落（LOW）與極低（VERY_LOW）都取低落台詞。
+ * 極低沒有專屬台詞，所以範圍與提示條相同（MOOD_NOTICE_TIER_IDS）。
+ * 分段 id 是大寫（academy-growth-rules.json），不可用小寫 'low' 比。
+ */
+export function isMoodLowTier(mood: number | undefined): boolean {
+    return MOOD_NOTICE_TIER_IDS.indexOf(moodTierOf(mood).id) >= 0;
+}
+
+/**
  * 判定心情提示。mood 缺值時依 AcademyGrowthRules 視為初始值；consecutiveTraining 小於 0 視為 0。
  */
 export function moodNotice(mood: number | undefined, consecutiveTraining: number): MoodNotice {
