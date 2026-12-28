@@ -1,0 +1,44 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f0ed32163c..4638800e07 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12413,6 +12413,7 @@ export class GameSession implements AcademyRecordPort {
+             for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
+             this._syncInventoryRecords();
+             this._releaseGearOfInactiveGenerals();
++            this._vacateGonePosts();
+         }
+         // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
+         const work = await this._grantWorkDishes(this._settleAutoWork(payees.filter((g) => !gone.has(g.id))), season);
+diff --git a/tests/OwnershipLeave.test.ts b/tests/OwnershipLeave.test.ts
+index 8864469ad3..5e9460e6ff 100644
+--- a/tests/OwnershipLeave.test.ts
++++ b/tests/OwnershipLeave.test.ts
+@@ -1,5 +1,6 @@
+ // @spec-source → 武將離開（陣亡、離隊、退役、改當教官）後不再佔主事、縣令、出征支援、官職
+ import { TestSuite, assert } from './TestRunner';
++import payrollConfig from '../assets/resources/data/season-payroll.provisional.json';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+@@ -58,5 +59,20 @@ export function createOwnershipLeaveSuite(): TestSuite {
+         assert.equals(null, again.magistrateUid);
+     });
+ 
++    suite.test('欠薪離隊：卸任', async () => {
++        const s = build();
++        s.setAutoSave(false);
++        s._roster.replaceAll(s.roster.map((g: GeneralConfig) => ({ ...g, generalRank: 5 })));
++        // 下野判定依季序固定擲骰：府庫空著逐季發薪，直到 cao 離隊
++        for (let i = 0; i < 40 && s.roster.some((g: GeneralConfig) => g.id === 'cao'); i++) {
++            s._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
++            s._military = { ...s._military, food: 0 };
++            await s.settleSeasonPayroll(payrollConfig as never);
++            s._clock.advanceSeason();
++        }
++        assert.isFalse(s.roster.some((g: GeneralConfig) => g.id === 'cao'), '已離隊');
++        assertVacated(s);
++    });
++
+     return suite;
+ }
