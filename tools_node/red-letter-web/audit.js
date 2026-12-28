@@ -40,6 +40,8 @@ const LEFTOVER = /\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 /** 提到「玩家上封信內容」的句子：只准出現在綁定實際回法的反應句，其餘一律視為捏造 */
 const CLAIM = /上封|上回|上次|上一封|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
 const PLACEHOLDER = '待 Antigravity 補';
+/** 佔位字樣（玩家可見即失敗）：待補／TODO／待 Antigravity／【待 ／未替換變數（emoji 代號除外） */
+const PH_OUT = /待補|TODO|待 ?Antigravity|【待|\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 const RECENT_N = 8;
 /** 熱絡句（同 RedLetterComposer.ts HOT_RE） */
 const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
@@ -74,7 +76,7 @@ function run(total, seqFor, label, withAtt) {
         attMissing: 0, personaMismatch: 0, mentionMiss: 0, majorMissed: 0, ghostMajor: 0, ghostHabit: 0,
         coldViolation: 0, coldLetters: 0, attOpenClose: 0, postponed: 0, majorUsed: 0, habitUsed: 0,
         claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, negDropMiss: 0, placeholderShown: 0, mainAttPending: 0,
-        replyWithoutPrev: 0, toneTableMiss: 0,
+        replyWithoutPrev: 0, toneTableMiss: 0, placeholderOut: 0,
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
     };
     const state = {};
@@ -184,6 +186,9 @@ function run(total, seqFor, label, withAtt) {
             if (res.text.indexOf(segs.events[k].label) >= 0) c.ghostMemory++;
         }
         if (LEFTOVER.test(res.text)) c.leftoverPlaceholder++;
+        // 佔位字樣（玩家可見，含重大事件／習慣段）：待補、TODO、待 Antigravity、【待、未替換 {變數}（emoji 代號除外）、空字串
+        for (const ln of res.lines) { if (PH_OUT.test(ln.text) || ln.text.trim().length === 0) c.placeholderOut++; }
+        for (const ch of res.choices) { if (ch.reactZh !== undefined && ch.reactZh !== null && PH_OUT.test(ch.reactZh)) c.placeholderOut++; }
         // 季節詞與本封季節設定不符就算錯（主線原文也要通過）
         if (seasonCheck.seasonPhrasesIn(res.text).some((f) => f.season !== situation.season)) c.seasonMismatch++;
         c.recentRelaxed += res.recentRelaxed;
@@ -288,9 +293,9 @@ function main() {
     out.seasonStaticErrors = seasonStatic;
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
     const hard = ['attMissing', 'personaMismatch', 'mentionMiss', 'majorMissed', 'ghostMajor', 'ghostHabit', 'coldViolation', 'attOpenClose',
-        'claimUnbound', 'reactRepeat', 'memoryOver2', 'negDropMiss', 'placeholderShown', 'replyWithoutPrev'];
+        'claimUnbound', 'reactRepeat', 'memoryOver2', 'negDropMiss', 'placeholderShown', 'replyWithoutPrev', 'placeholderOut'];
     const bad = seasonStatic > 0
-        || [composedLegacy, composed, mainLine].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
+        || [composedLegacy, composed, mainLine].some((x) => x.placeholderOut || x.ghostMemory || x.toneConflict || x.duplicateInLetter
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
         || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0))
         || [composedLegacy, composed, mainLine].some((x) => x.toneTableMiss > 0)

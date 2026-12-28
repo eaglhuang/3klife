@@ -469,12 +469,14 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     // 重大事件（未提過才有）：主線也要提到，放在開頭之後
     let majorKey: string | null = null;
     if (plan && level !== 'cold' && input.major && extrasPool) {
-        const cands = extrasPool.major.filter((s) => s.major === input.major!.kind);
-        if (cands.length === 0) throw new Error(`red-letter: no major-event line for ${input.major.kind}`);
-        const seg = pick(cands, input.rng);
-        mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
-        segIds.push(seg.id);
-        majorKey = input.major.key;
+        // 佔位句不進信：無可用段就略過本封重大事件（不拋錯、不顯示佔位）
+        const cands = extrasPool.major.filter((s) => s.major === input.major!.kind && isLive(s));
+        if (cands.length > 0) {
+            const seg = pick(cands, input.rng);
+            mainLines.push({ slot: 'major', segId: seg.id, text: seg.text, reason: `重大事件=${input.major.kind}（未提過）` });
+            segIds.push(seg.id);
+            majorKey = input.major.key;
+        }
     }
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
@@ -604,20 +606,22 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     for (const step of steps) {
         if (step === 'major') {
-            const cands = extras.major.filter((s) => s.major === major!.kind);
-            if (cands.length === 0) throw new Error(`red-letter: no major-event line for ${major!.kind}`);
+            // 佔位句不進信；近 RECENT_WINDOW 封內用過的不重挑（無新句就略過，不回頭重複）
+            const cands = extras.major.filter((s) => s.major === major!.kind && isLive(s));
             const fresh = cands.filter((s) => !recentIds.has(s.id));
-            const seg = pick(fresh.length > 0 ? fresh : cands, rng);
-            picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；兩季內優先）` });
-            majorPicked = major;
+            if (fresh.length > 0) {
+                const seg = pick(fresh, rng);
+                picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；兩季內優先）` });
+                majorPicked = major;
+            }
             continue;
         }
         if (step === 'habit') {
             if (rng() >= HABIT_PICK_CHANCE) continue;
-            const cands = extras.habit.filter((s) => s.habit === habit!.kind);
-            if (cands.length > 0) {
-                const fresh = cands.filter((s) => !recentIds.has(s.id));
-                const seg = pick(fresh.length > 0 ? fresh : cands, rng);
+            const cands = extras.habit.filter((s) => s.habit === habit!.kind && isLive(s));
+            const fresh = cands.filter((s) => !recentIds.has(s.id));
+            if (fresh.length > 0) {
+                const seg = pick(fresh, rng);
                 picks.push({ slot: 'habit', seg, reason: `玩家常做的事=${habit!.kind}（近 30 天 ${habit!.count} 次）` });
                 habitPicked = habit;
             }
