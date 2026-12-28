@@ -1,0 +1,76 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 3960915a90..6524ecc9bb 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -1365,7 +1365,7 @@ export class BattleUIBridge {
+   }
+ 
+   /** 虎符劇本句走 i18n（PROG-2-1987） */
+-  private readonly _tallyTranslate: TallyTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args);
++  private readonly _tallyTranslate: TallyTranslate = (key, ...args) => services().i18n.t(key, ...args);
+   /** 結算明細翻譯（PROG-2-10612）：缺鍵或語系未載入時退回繁中模板 */
+   private readonly _lineTranslate: LineTranslate = (key, zhTemplate, ...args) => {
+     const text = services().i18n.t(key, ...args.map(String));
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 34ad357d90..a5aae77216 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5874,6 +5874,12 @@ export class GameSession implements AcademyRecordPort {
+         this._prisonerGearNotices = [];
+         this._fame = 0;
+         this._saveExtra = resetSaveExtraForNewWorld(this._saveExtra, this._fame);
++        // 上一局的坐騎不帶進新局
++        delete this._saveExtra.mounts;
++        setMountState(null);
++        this._mountNotices = [];
++        this._mountOwnRiders = new Set();
++        this._mountUnknown = [];
+         this._scorePoints = 0;
+         this._autoNurtureTickets = 0;
+         this._mainlineNurtureClearedOnce = false;
+diff --git a/tests/MountSave.test.ts b/tests/MountSave.test.ts
+index d0d160513f..64e14f0c42 100644
+--- a/tests/MountSave.test.ts
++++ b/tests/MountSave.test.ts
+@@ -157,5 +157,14 @@ export function createMountSaveSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('同一次開著開新局：上一局的坐騎不帶過去', async () => {
++        await withSearch('?mount=1', async () => {
++            const { s } = await open(memory(), false);
++            assert.isTrue(await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) }));
++            s.startNewGame(7);
++            assert.isFalse(s.mountState!.list.some((r) => r.id === 'h:city:a'));
++        });
++    });
++
+     return suite;
+ }
+diff --git a/tests/PersonalSortieWire.test.ts b/tests/PersonalSortieWire.test.ts
+index 138539437d..5b07a8866f 100644
+--- a/tests/PersonalSortieWire.test.ts
++++ b/tests/PersonalSortieWire.test.ts
+@@ -14,6 +14,7 @@ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
+ import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
+ import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { formatTallyLine } from '../assets/scripts/core/systems/TallyLineSpec';
+ import { campaignSortiesUsed } from '../assets/scripts/core/systems/RivalCampaignQuota';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { SortieLoadoutGate, type EncounterConfig, type IBattleEntryParams } from '../assets/scripts/shared/BattleEntryParams';
+@@ -176,6 +177,14 @@ export function createPersonalSortieWireSuite(): TestSuite {
+         assert.isFalse(session.clearedStageIds.includes(plan.id));
+     }, mapOn));
+ 
++    suite.test('結算明細的劇本句：名字填對位置，沒有參數的句子不丟例外', () => withRig(async () => {
++        const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
++        const tr = new BattleUIBridge(createBattleSceneContext(), {})._tallyTranslate;
++        assert.equals('張飛 單挑落敗被斬，戰歿沙場。', formatTallyLine({ key: 'SCRIPT_DUEL_FALLEN', args: ['張飛'] }, tr));
++        assert.equals('張飛被曹操擒獲，遭關押。', formatTallyLine({ key: 'SCRIPT_CAPTURE_IMPRISONED', args: ['張飛', '曹操'] }, tr));
++        assert.isTrue(typeof formatTallyLine({ key: 'UI_SPIRIT_HERO_FALLEN', args: [] }, tr) === 'string');
++    }));
++
+     suite.test('中斷撿回：暫存帶著整份關卡，重開後找得到、接得上，打完只算一次', () => withRig(async (rig) => {
+         const { session, scene, data } = rig;
+         await rig.command(enemyOf(session));
