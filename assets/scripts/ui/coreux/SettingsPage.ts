@@ -8,6 +8,7 @@ import { VersionTapCounter } from '../../core/dev/DevToolGate';
 import { SAVE_RESTART_FALLBACK } from '../../core/services/SaveRestartText';
 import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
 import { settingsBackupScreen, settingsConfirmScreen, settingsMainScreen, type SettingsScreen, type SettingsToggle, type SettingsToggles } from './SettingsLayout';
+import { SAVE_STATUS_BUTTON_LABEL, SAVE_STATUS_ROW_ENABLED, SAVE_STATUS_ROW_TITLE, getSaveSyncState, saveStatusText } from './SaveStatusModel';
 import { settingsText, type SettingsT } from './SettingsText';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxLookup } from './UxText';
@@ -34,6 +35,8 @@ export interface SettingsHost {
     devTool?: { enabled: () => boolean; open: () => void };
     lookup?: UxLookup;
     onClosed?: () => void;
+    /** 存檔狀態列「立即備份」按鈕。TODO: CloudSaveSync 尚無手動備份入口，宿主未給時按鈕不動作 */
+    onBackupPressed?: () => void;
 }
 
 const NO_INFO: SaveRestartInfoResult = { current: null, backup: null };
@@ -91,6 +94,7 @@ export class SettingsPage {
             this._refresh();
             return;
         }
+        if (action === 'savestatus:backup') { this._pressSaveBackup(); return; }
         if (action.startsWith('lang:')) {
             const code = action.slice(5);
             const language = this._host.language;
@@ -109,6 +113,17 @@ export class SettingsPage {
             case 'import': if (this._host.importSave) void this._runFile(this._host.importSave); break;
             case 'ok': void this._confirm(); break;
         }
+    }
+
+    /** 存檔狀態列按鈕：目前離線（狀態為已排隊）只顯示提示，否則交給宿主的備份回呼 */
+    private _pressSaveBackup(): void {
+        if (!SAVE_STATUS_ROW_ENABLED) return;
+        if (getSaveSyncState().kind === 'offline_queued') {
+            this._hint = saveStatusText({ kind: 'offline_queued' });
+            this._refresh();
+            return;
+        }
+        this._host.onBackupPressed?.();
     }
 
     private _go(step: SettingsStep): void {
@@ -182,7 +197,11 @@ export class SettingsPage {
         const step = this._step;
         if (step === 'main') {
             const version = `${t('dev.tool.settings.version')} ${this._host.version}`;
-            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version, locale: this._host.language?.current() }, t, insets);
+            // 存檔狀態列：開關關閉時不傳，版面與開關前完全相同
+            const saveStatus = SAVE_STATUS_ROW_ENABLED
+                ? { title: SAVE_STATUS_ROW_TITLE, text: saveStatusText(getSaveSyncState()), button: SAVE_STATUS_BUTTON_LABEL }
+                : undefined;
+            return settingsMainScreen(width, height, { back: home, toggles: this._host.toggles(), backup: this._info.backup, version: this._hint ? `${version}　${this._hint}` : version, locale: this._host.language?.current(), saveStatus }, t, insets);
         }
         if (step === 'backup') {
             return settingsBackupScreen(width, height, { back: this._first === 'backup' ? home : t('ui.settings.back'), canImport: !!this._host.importSave, status: this._status }, t, insets);

@@ -10,8 +10,12 @@ import { peekOrientation } from './OrientationManager';
 import { Color, Graphics, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
 import { findUcufNode } from './UcufNodeLookup';
+import { SAVE_STATUS_ROW_ENABLED, getSaveSyncState, saveStatusHasDot } from '../coreux/SaveStatusModel';
 
 const AVATAR_NODE = 'PortraitLeadAvatar';
+const CLOUD_NODE = 'PortraitSaveCloud';
+const CLOUD_DOT = 'SaveDot';
+const CLOUD_SIZE = 56;
 const ICON_COLUMN = 'PortraitHudIcons';
 const BADGE_NODE = 'PortraitDockBadge';
 
@@ -146,7 +150,38 @@ export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDep
     };
     mk(0, '祭', zhOr(deps.t, 'ui.portrait.hud.wish', '許願'), deps.onWish, true);
     mk(1, '圖', zhOr(deps.t, 'ui.portrait.hud.map', '勢力圖'), deps.onMap, false);
+    mountSaveStatusCloud(screenRoot);
     return col;
+}
+
+/**
+ * 頂列右上角小雲朵（存檔狀態）：依 saveStatusHasDot 顯示橘點。開關關閉時不建立。
+ * TODO: 點擊行為（開存檔狀態頁）留待後續，這裡只做節點與顯示切換。
+ */
+function mountSaveStatusCloud(screenRoot: Node): void {
+    if (!SAVE_STATUS_ROW_ENABLED) return;
+    const topbar = findUcufNode(screenRoot, 'lobby-hall-screen.topbar');
+    if (!topbar) return;
+    let cloud = topbar.getChildByName(CLOUD_NODE);
+    if (!cloud) {
+        cloud = newUiNode(CLOUD_NODE, topbar);
+        put(cloud, 0, 0, CLOUD_SIZE, CLOUD_SIZE);
+        const w = cloud.addComponent(Widget);
+        w.isAlignRight = true; w.right = 12;
+        w.isAlignTop = true; w.top = 8;
+        w.alignMode = Widget.AlignMode.ALWAYS;
+        const g = cloud.addComponent(Graphics);
+        g.fillColor = GLAZE;
+        g.circle(-12, -4, 14);
+        g.circle(4, 2, 18);
+        g.circle(20, -6, 12);
+        g.rect(-26, -18, 52, 18);
+        g.fill();
+        const dot = makeBox(cloud, CLOUD_DOT, DOT);
+        put(dot, 22, 20, 16, 16);
+    }
+    const dot = cloud.getChildByName(CLOUD_DOT);
+    if (dot) dot.active = saveStatusHasDot(getSaveSyncState());
 }
 
 /** 「第 N 年 N 季」放進頂列第一列右側空位中央（原本的直排版面會掉到資源列上） */

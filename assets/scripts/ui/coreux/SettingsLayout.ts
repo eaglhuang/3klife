@@ -24,6 +24,8 @@ export interface SettingsMainView {
     version: string;
     /** 目前語言；給了才畫語言切換 */
     locale?: string;
+    /** 存檔狀態列（PROG-2-12787）；不給就不畫此列，預設關閉 */
+    saveStatus?: { title: string; text: string; button: string };
 }
 export interface SettingsBackupView { back: string; canImport: boolean; status: string }
 export interface SettingsConfirmView {
@@ -42,7 +44,8 @@ export interface SettingsConfirmView {
     messageOnly: boolean;
 }
 
-type Row = { action: string; name: string; title: string; sub: string; on?: boolean };
+/** button 有值＝右側畫一顆文字鈕（存檔狀態列用），此列本身不可點 */
+type Row = { action: string; name: string; title: string; sub: string; on?: boolean; button?: string };
 
 const SEASONS: readonly SettingsTextKey[] = ['ui.theme.name.spring', 'ui.theme.name.summer', 'ui.theme.name.autumn', 'ui.theme.name.winter'];
 
@@ -64,16 +67,21 @@ function drawRow(f: UxFrame, out: UxItem[], r: UxRect, row: Row, t: SettingsT): 
     const p = f.portrait;
     const pad = p ? 12 : 20;
     const toggle = row.on !== undefined;
-    out.push({ k: 'button', name: row.name, action: row.action, style: 'row', icon: toggle ? undefined : 'right', ...r });
+    const button = row.button !== undefined;
+    if (button) out.push({ k: 'box', style: 'rowDone', ...r });
+    else out.push({ k: 'button', name: row.name, action: row.action, style: 'row', icon: toggle ? undefined : 'right', ...r });
     const sw = p ? 104 : 160;
     const sh = p ? 34 : 76;
-    const w = r.w - pad * 2 - (toggle ? sw + (p ? 10 : 12) : (p ? 18 : 30));
+    const bw = p ? 104 : 170;
+    const bh = p ? 34 : 64;
+    const w = r.w - pad * 2 - (toggle ? sw + (p ? 10 : 12) : button ? bw + (p ? 10 : 12) : (p ? 18 : 30));
     const titleH = p ? 21 : 46;
     const subH = row.sub ? (p ? 18 : 40) : 0;
     const y = r.y + (r.h - titleH - subH) / 2;
     out.push({ k: 'text', text: row.title, size: p ? 16 : 32, bold: true, color: 'cream', x: r.x + pad, y, w, h: titleH });
     if (row.sub) out.push({ k: 'text', text: row.sub, size: p ? UX_MIN.portrait.font : UX_MIN.landscape.font, color: 'dim', x: r.x + pad, y: y + titleH, w, h: subH });
     if (toggle) drawSwitch(f, out, { x: r.x + r.w - pad - sw + (p ? 4 : 6), y: r.y + (r.h - sh) / 2, w: sw, h: sh }, !!row.on, t);
+    if (button) out.push({ k: 'button', name: 'SaveStatusBackup', action: row.action, style: 'gold', label: row.button, size: p ? UX_MIN.portrait.font : UX_MIN.landscape.font, x: r.x + r.w - pad - bw, y: r.y + (r.h - bh) / 2, w: bw, h: bh });
 }
 
 export function settingsMainScreen(width: number, height: number, v: SettingsMainView, t: SettingsT, insets?: UxInsets): SettingsScreen {
@@ -89,6 +97,7 @@ export function settingsMainScreen(width: number, height: number, v: SettingsMai
         {
             title: t('ui.settings.group.save'),
             rows: [
+                ...(v.saveStatus ? [{ action: 'savestatus:backup', name: 'SaveStatus', title: v.saveStatus.title, sub: v.saveStatus.text, button: v.saveStatus.button }] : []),
                 { action: 'backup', name: 'ExportSave', title: t('save.io.title'), sub: t('ui.settings.backup.sub') },
                 ...(v.backup ? [{ action: 'restore', name: 'RestoreLast', title: t('save.restore.btn'), sub: t('ui.settings.brief', seasonText(v.backup, t), String(v.backup.generals)) }] : []),
                 { action: 'restart', name: 'RestartGame', title: t('save.restart.btn'), sub: t('ui.settings.restart.sub') },
