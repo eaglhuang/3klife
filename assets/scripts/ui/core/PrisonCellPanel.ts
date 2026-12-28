@@ -35,6 +35,8 @@ export interface PrisonCellPanelDeps<H extends PrisonCellHost> extends PrisonCel
     decorate?(binder: UITemplateBinder): void;
     /** 把彈窗移到最上層 */
     bringToFront(node: Node): void;
+    /** ?powFour=1：斬首前的確認窗；沒給就不能斬 */
+    confirmDanger?(view: { title: string; body: string; confirm: string; cancel: string }): Promise<boolean>;
 }
 
 export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
@@ -101,8 +103,17 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
             onRecruit: (i) => { void this._rowAction(i, (uid) => this._controller.recruit(uid)); },
             onRelease: (i) => { void this._rowAction(i, (uid) => this._controller.release(uid)); },
             onRansom: (i) => { void this._rowAction(i, (uid) => this._controller.ransom(uid)); },
+            onBehead: (i) => { void this._behead(i); },
         });
         this._deps.decorate?.(binder);
+    }
+
+    private async _behead(i: number): Promise<void> {
+        const uid = this._controller.pageRows()[i]?.targetUid;
+        if (!uid) return;
+        const view = this._controller.beheadConfirm(uid);
+        if (view && await this._deps.confirmDanger?.(view)) await this._controller.behead(uid);
+        this.refresh();
     }
 
     /** 對目前頁第 i 列的俘虜做一件事，結束後刷新 */

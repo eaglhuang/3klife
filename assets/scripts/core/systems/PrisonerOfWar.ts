@@ -14,7 +14,7 @@
  * Resolve() 只回傳結果結構，由 Presenter 決定怎麼改存檔與播動畫。
  */
 
-export type PowDecision = 'persuade' | 'recruit' | 'imprison' | 'release';
+export type PowDecision = 'persuade' | 'recruit' | 'imprison' | 'release' | 'behead';
 export type PowRarity = 'R' | 'SR' | 'SSR';
 
 /** 產生俘虜需要的最小武將資料 */
@@ -191,7 +191,7 @@ export function createPowRecord(target: PowTarget, persuader: PowPersuader, item
 
 // ── 處置 ───────────────────────────────────────────────────────────────────
 
-export type PowFailReason = 'PERSUADE_FAILED' | 'GOLD_SHORT' | 'CITY_TROOPS_SHORT' | 'PRISON_FULL' | 'ALREADY_DECIDED';
+export type PowFailReason = 'PERSUADE_GRUDGE' | 'BEHEAD_FORBIDDEN' | 'PERSUADE_FAILED' | 'GOLD_SHORT' | 'CITY_TROOPS_SHORT' | 'PRISON_FULL' | 'ALREADY_DECIDED';
 
 export interface PowResolveContext {
     /** 0~1 的亂數（勸降擲骰用；可注入） */
@@ -200,6 +200,10 @@ export interface PowResolveContext {
     cityTroops: number;
     prisonUsed: number;
     prisonSlots?: number;
+    /** ?powFour=1：俘虜和玩家有仇，勸降必失敗 */
+    hostile?: boolean;
+    /** ?powFour=1：不能斬（君主、未成年、年齡不明）；沒給＝不能斬 */
+    canBehead?: boolean;
 }
 
 export interface PowResolution {
@@ -210,6 +214,8 @@ export interface PowResolution {
     joined: boolean;
     imprisoned: boolean;
     released: boolean;
+    /** ?powFour=1：已斬首 */
+    executed?: boolean;
     goldSpent: number;
     cityTroopsSpent: number;
     fameGained: number;
@@ -249,6 +255,7 @@ export function resolvePowDecision(record: PowRecord, decision: PowDecision, ctx
     }
     switch (decision) {
         case 'persuade': {
+            if (ctx.hostile) return resolved(record, decision, { reasons: ['PERSUADE_GRUDGE'], roll: 100 });
             const roll = Math.round(ctx.random() * 1000) / 10;
             const success = roll < record.options.persuadeRate;
             return resolved(record, decision, success ? { joined: true, roll } : { reasons: ['PERSUADE_FAILED'], roll });
@@ -266,6 +273,9 @@ export function resolvePowDecision(record: PowRecord, decision: PowDecision, ctx
             if (ctx.prisonUsed >= slots) return resolved(record, decision, { reasons: ['PRISON_FULL'] });
             return resolved(record, decision, { imprisoned: true });
         }
+        case 'behead':
+            if (ctx.canBehead !== true) return resolved(record, decision, { reasons: ['BEHEAD_FORBIDDEN'] });
+            return resolved(record, decision, { executed: true });
         case 'release':
         default:
             return resolved(record, 'release', { released: true, fameGained: record.options.releaseFame });
@@ -323,6 +333,7 @@ export function powOptionLabels(record: PowRecord): Record<PowDecision, string> 
         recruit: `招募（消耗 ${record.options.recruitCost.gold} 黃金 + ${record.options.recruitCost.troops} 城市兵源）`,
         imprison: '無期徒刑（每季獲得情報）',
         release: `放走（獲得 ${record.options.releaseFame} 名聲）`,
+        behead: '斬首',
     };
 }
 
@@ -332,6 +343,8 @@ export const POW_FAIL_TEXT: Readonly<Record<PowFailReason, string>> = {
     CITY_TROOPS_SHORT: '城市兵源不足',
     PRISON_FULL: '監獄已滿',
     ALREADY_DECIDED: '此俘虜已處置',
+    PERSUADE_GRUDGE: '他恨你入骨，絕不投降。',
+    BEHEAD_FORBIDDEN: '這位不能斬',
 };
 
 export function powResultLine(resolution: PowResolution): string {
@@ -341,6 +354,7 @@ export function powResultLine(resolution: PowResolution): string {
         case 'persuade': return `${name}：主公仁義，${name} 願效死命！`;
         case 'recruit': return `以金帛厚禮招攬 ${name}，${name} 勉強就範。`;
         case 'imprison': return `${name} 被投入大牢，每日審訊取得情報。`;
+        case 'behead': return `${name} 已斬首。`;
         case 'release':
         default: return `主公義釋 ${name}，${name}：此恩必報！`;
     }

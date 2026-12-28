@@ -16,6 +16,7 @@ import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
 import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
 import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { rosterFactionDisplayName } from './FactionDisplay';
+import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
 import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
@@ -32,6 +33,9 @@ import { toPower } from '../../core/systems/StatLayers';
 export type DisposalPhase = 'choose' | 'result';
 
 export const DISPOSAL_OPTIONS: readonly PowDecision[] = ['persuade', 'recruit', 'imprison', 'release'];
+
+/** ?powFour=1：四格依序是勸降、關押、斬首、放走（節點沿用原來四格） */
+const POW_FOUR_OPTIONS: readonly PowDecision[] = ['persuade', 'imprison', 'behead', 'release'];
 
 /** 節點 id 後綴：persuade → Persuade */
 const cap = (d: PowDecision): string => d.charAt(0).toUpperCase() + d.slice(1);
@@ -56,7 +60,12 @@ export interface PrisonerDisposalDeps {
         /** 本季還能加多少好感（每季上限） */
         seasonFriendshipRoom?(targetUid: string): number;
         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
+        /** 以下三支只有 ?powFour=1 會用到 */
+        beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
+        giftCaptive?(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null>;
     };
+    /** 預設看網址 ?powFour=1 */
+    powFour?: () => boolean;
     wallet: {
         gold(): number;
         spendGold(amount: number): boolean;
@@ -128,8 +137,38 @@ export class PrisonerDisposalController {
         this._selected = this._defaultSelection();
     }
 
+    private get _four(): boolean { return (this._deps.powFour ?? powFourFlagged)(); }
+
+    /** 畫面第幾格代表哪個處置；slot 是節點沿用的原名 */
+    private _actionOf(slot: PowDecision): PowDecision {
+        return this._four ? POW_FOUR_OPTIONS[DISPOSAL_OPTIONS.indexOf(slot)] : slot;
+    }
+
+    /** 斬首確認窗的文字；選的不是斬首回 null */
+    beheadConfirm(): { title: string; body: string; confirm: string; cancel: string } | null {
+        const current = this._resolve();
+        if (this._selected !== 'behead' || !current) return null;
+        const info = this._deps.session.beheadPreview?.(current.record.targetUid);
+        if (!info) return null;
+        const lines = [this._t('prisonerDisposal.behead.forever', '{0}會死，不能反悔。', info.name), this._t('prisonerDisposal.behead.fame', '名聲 −{0}', info.fameLoss)];
+        if (info.relationLoss > 0) lines.push(this._t('prisonerDisposal.behead.relation', '和{0}交情 −{1}', info.nationName ?? '', info.relationLoss));
+        if (info.haters.length > 0) {
+            const shown = info.haters.slice(0, POW_FOUR_TUNING.grudgeNamesShown).join('、');
+            lines.push(info.haters.length > POW_FOUR_TUNING.grudgeNamesShown
+                ? this._t('prisonerDisposal.behead.haters_more', '會和你結仇：{0}等 {1} 人', shown, info.haters.length)
+                : this._t('prisonerDisposal.behead.haters', '會和你結仇：{0}', shown));
+        }
+        return {
+            title: this._t('prisonerDisposal.behead.title', '斬了{0}？', info.name),
+            body: lines.join('\n'),
+            confirm: this._t('prisonerDisposal.behead.yes', '斬首'),
+            cancel: this._t('prisonerDisposal.behead.no', '再想想'),
+        };
+    }
+
     /** 點選一個處置；不能選的（錢不夠、監獄滿、勸降已失敗）忽略。只改選擇，不執行。 */
-    select(decision: PowDecision): boolean {
+    select(slot: PowDecision): boolean {
+        const decision = this._actionOf(slot);
         if (this._busy || this._phase !== 'choose') return false;
         const current = this._resolve();
         if (!current || !this._optionState(current, decision).enabled) return false;
@@ -207,6 +246,8 @@ export class PrisonerDisposalController {
     private async _gift(): Promise<PrisonerGiftResult | null> {
         const current = this._resolve();
         if (!current || this._phase !== 'choose') return null;
+        // 女俘虜照舊送禮（好感＋成功率）；其他人是四選一版的勸降禮
+        if (this._four && (current.target as { gender?: string }).gender !== '女') return this._giftCaptive(current);
         const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
         if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
             this._partialAsked = current.record.targetUid;
@@ -226,6 +267,21 @@ export class PrisonerDisposalController {
             this._speech = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
         }
         return result;
+    }
+
+    private async _giftCaptive(current: PendingPrisoner): Promise<null> {
+        const done = await withSavesHeld(this._deps.session, async () => {
+            const res = await this._deps.session.giftCaptive?.(current.record.targetUid, this._deps.wallet.gold());
+            if (res?.ok) this._deps.wallet.spendGold(res.goldSpent);
+            return res ?? null;
+        });
+        if (done) {
+            this._speech = done.ok ? this._t('prisonerDisposal.gift.done', '收下了。勸降成功率 {0}%', done.rate)
+                : done.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足')
+                    : this._t('prisonerDisposal.gift.maxed', '再送也沒有用了');
+        }
+        // 不是送禮給女俘虜，畫面層不必道謝
+        return null;
     }
 
     getView(): PrisonerDisposalView {
@@ -305,25 +361,30 @@ export class PrisonerDisposalController {
             recruit: this._t('prisonerDisposal.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
             imprison: this._t('prisonerDisposal.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
             release: this._t('prisonerDisposal.sub.release', '名聲 +{0}', record.options.releaseFame),
+            behead: this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇'),
         };
         const titles: Record<PowDecision, string> = {
             persuade: this._t('prisonerDisposal.opt.persuade', '勸降'),
             recruit: this._t('prisonerDisposal.opt.recruit', '花錢招募'),
             imprison: this._t('prisonerDisposal.opt.imprison', '關進監獄'),
             release: this._t('prisonerDisposal.opt.release', '放走'),
+            behead: this._t('prisonerDisposal.opt.behead', '斬首'),
         };
         const confirmLabels: Record<PowDecision, string> = {
             persuade: this._t('prisonerDisposal.go.persuade', '就勸降'),
             recruit: this._t('prisonerDisposal.go.recruit', '就花錢招募'),
             imprison: this._t('prisonerDisposal.go.imprison', '就關進監獄'),
             release: this._t('prisonerDisposal.go.release', '就放走'),
+            behead: this._t('prisonerDisposal.go.behead', '就斬首'),
         };
-        for (const d of DISPOSAL_OPTIONS) {
-            const st = this._optionState(current, d);
-            texts[`opt${cap(d)}Title`] = titles[d];
-            texts[`opt${cap(d)}Sub`] = st.blockedKey ? this._blockedText(st.blockedKey) : subs[d];
+        for (const slot of DISPOSAL_OPTIONS) {
+            const action = this._actionOf(slot);
+            const st = this._optionState(current, action);
+            const d = slot;
+            texts[`opt${cap(d)}Title`] = titles[action];
+            texts[`opt${cap(d)}Sub`] = st.blockedKey ? this._blockedText(st.blockedKey) : subs[action];
             enabled[`btnOpt${cap(d)}`] = st.enabled;
-            const on = this._selected === d;
+            const on = this._selected === action;
             actives[`opt${cap(d)}Sel`] = on;
             actives[`opt${cap(d)}Badge`] = on;
         }
@@ -336,6 +397,12 @@ export class PrisonerDisposalController {
         // 只有女俘虜有禮可送；勸降失敗後翻臉，不能再送
         actives.btnDispGift = target.gender === '女';
         enabled.btnDispGift = actives.btnDispGift && record.decision === null && this._deps.wallet.gold() >= PRISONER_GIFT_GOLD;
+        if (this._four && target.gender !== '女') {
+            const price = POW_FOUR_TUNING.giftGold[record.rarity];
+            texts.btnDispGiftLabel = this._t('prisonerDisposal.gift', '送禮（{0} 金）', price);
+            actives.btnDispGift = record.decision === null;
+            enabled.btnDispGift = actives.btnDispGift && this._deps.wallet.gold() >= price && rateAfterCaptiveGift(record.options.persuadeRate) > record.options.persuadeRate;
+        }
         return { targetUid: record.targetUid, phase: 'choose', selected: this._selected, texts, actives, enabled };
     }
 
@@ -353,6 +420,10 @@ export class PrisonerDisposalController {
         const slots = prisonCapacityOf(this._deps.session.territoryLevel ?? 1);
         const persuadeFailed = record.decision === 'persuade';
         const open = record.decision === null || persuadeFailed;
+        if (decision === 'behead') {
+            const block = this._deps.session.beheadPreview?.(record.targetUid)?.block;
+            return block === null && open ? { enabled: true, blockedKey: null } : { enabled: false, blockedKey: block ?? null };
+        }
         if (decision === 'persuade') {
             return persuadeFailed ? { enabled: false, blockedKey: 'persuade' } : { enabled: record.decision === null, blockedKey: null };
         }
@@ -367,6 +438,7 @@ export class PrisonerDisposalController {
 
     private _blockedText(key: string): string {
         switch (key) {
+            case 'ruler': case 'minor': case 'age_unknown': return this._t(`prisonerDisposal.blocked.${key}`, BEHEAD_BLOCK_TEXT[key as BeheadBlock]);
             case 'persuade': return this._t('prisonerDisposal.blocked.persuade', '不肯投降，不能再勸了');
             case 'gold': return this._t('prisonerDisposal.blocked.gold', '黃金不足');
             case 'troops': return this._t('prisonerDisposal.blocked.troops', '城市兵源不足');
@@ -378,12 +450,14 @@ export class PrisonerDisposalController {
         const name = res.record.targetName;
         if (res.joined) return this._t('prisonerDisposal.res.joined', '{0}加入了', name);
         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned', '{0}關進監獄了', name);
+        if (res.executed) return this._t('prisonerDisposal.res.beheaded', '{0}已斬首', name);
         return this._t('prisonerDisposal.res.released', '{0}走了', name);
     }
 
     private _resultText(res: PowResolution): string {
         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
+        if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
     }
 

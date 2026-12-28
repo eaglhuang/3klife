@@ -51,11 +51,11 @@ import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
 import { setFirstYearSaveSource } from '../systems/FirstYearText';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, effectiveStrength, kinKindOf, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
 import type { EncounterRecord } from '../../shared/LifeSchedule';
 import { bioUnlockNeed, type BioSection, type UnlockNeed } from '../../shared/LifeBiographyView';
 import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
-import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
+import { emptyLifeProfile, type LifeCause, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
 import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
@@ -255,7 +255,7 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
 import { isMarriageBlocked } from '../life/LifeMarriage';
 import {
     becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, isLifeMourning, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren, settleLifeBirths, widowLifeBonds,
-    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
+    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild, isKnownKinPair,
 } from '../life/LifeBonds';
 import {
     emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, markLifeLetterReplied, normalizeLifeGossip, normalizeLifeStory,
@@ -479,12 +479,13 @@ import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../out
 import { OUTING_BOX_ALREADY_CLAIMED } from '../outing/OutingBoxGate';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../systems/PowFour';
 import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
@@ -6231,7 +6232,8 @@ export class GameSession implements AcademyRecordPort {
             0,
             visitRateBonusOf(entry.visits),
         );
-        const roll = Math.round(this._random() * 1000) / 10;
+        const hostile = powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid);
+        const roll = hostile ? 100 : Math.round(this._random() * 1000) / 10;
         if (roll < rate) {
             const before = this._prison;
             this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
@@ -6255,7 +6257,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) {
             await this.save();
         }
-        return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: imprisonedPersuadeFailLine(entry.targetName) };
+        return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: hostile ? `${entry.targetName}：${POW_FAIL_TEXT.PERSUADE_GRUDGE}` : imprisonedPersuadeFailLine(entry.targetName) };
     }
 
     /**
@@ -6328,11 +6330,157 @@ export class GameSession implements AcademyRecordPort {
         return imprisonedRansomRefusedLine(entry.targetName, offer.nationName);
     }
 
+    // ── ?powFour=1：送禮、結仇、斬首 ─────────────────────────
+
+    /** 俘虜（待處置或在牢裡）的資料 */
+    private _captiveOf(targetUid: string): { target: GeneralConfig; factionId?: string; rarity: PowRarity; name: string } | null {
+        const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+        if (pending) return { target: pending.target as GeneralConfig, factionId: pending.factionId, rarity: pending.record.rarity, name: pending.record.targetName };
+        const held = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        if (!held) return null;
+        // 舊存檔沒有武將快照：年齡不明，不能斬
+        const target = (held.target ?? { id: targetUid, name: held.targetName }) as GeneralConfig;
+        return { target, factionId: held.factionId, rarity: powRarityOf((target as { rarityTier?: string }).rarityTier), name: held.targetName };
+    }
+
+    private _rulerGeneralIds(): Set<string> {
+        const ids = [
+            ...Object.values(this._worldSave.worldRulers ?? {}).map((r) => r.rulerId),
+            ...Object.values(this._rivalRulerIds),
+            ...this._rivals.nations.map((n) => nationDef(n.id)?.leaderId),
+        ];
+        return new Set(ids.filter((id): id is string => !!id));
+    }
+
+    public beheadBlock(targetUid: string): BeheadBlock | null {
+        const captive = this._captiveOf(targetUid);
+        return captive ? beheadBlockOf({ id: targetUid, age: captive.target.age }, this._rulerGeneralIds()) : 'age_unknown';
+    }
+
+    /** 這個人和玩家（帶隊主將）有沒有仇 */
+    public holdsGrudgeAgainstPlayer(generalId: string): boolean {
+        const player = this._leadGeneralId;
+        if (!player) return false;
+        const season = this._clock.state.totalSeasonsElapsed;
+        return (readLifeProfile(this._lordDeeds, generalId)?.relations ?? [])
+            .some((r) => r.kind === 'grudge' && r.target === player && effectiveStrength(r, season) < 0);
+    }
+
+    /** 斬了他會和玩家結仇的人：親人、結拜、師長、學生、友誼超過門檻者。只讀 */
+    public grudgeHoldersIfSlain(victimId: string): { id: string; name: string; cause: LifeCause }[] {
+        const player = this._leadGeneralId;
+        const roster = this._roster.getAll();
+        const byId = new Map<string, GeneralConfig>();
+        for (const g of [...this._generalTemplates, ...roster]) byId.set(g.id, g);
+        const kin = this._lifeKin(roster.concat(this._generalTemplates.filter((t) => !roster.some((g) => g.id === t.id))));
+        const taughtBy = (studentId: string, mentorId: string): boolean =>
+            (byId.get(studentId)?.academyGraduateHistory ?? []).some((record) => mentorId in record.mentorBonds)
+            || this._lifeSeeds.feelingsOf(studentId).some((r) => r.kind === 'mentor' && r.target === mentorId)
+            || (readLifeProfile(this._lordDeeds, studentId)?.relations ?? []).some((r) => r.kind === 'mentor' && r.target === mentorId);
+        const causeByKin: Record<string, LifeCause> = { parent: 'P', child: 'Q', spouse: 'R', sworn: 'O', sibling: 'B', clan: 'L' };
+        const friendship = FriendshipService.getInstance();
+        const out: { id: string; name: string; cause: LifeCause }[] = [];
+        const ids = Array.from(new Set(Array.from(byId.keys()).concat(this._lifeChildren.map((c) => c.childId))));
+        for (const id of ids) {
+            const general = byId.get(id);
+            if (id === victimId || id === player || (general && isGeneralDead(general))) continue;
+            const kind = kinKindOf(kin, id, victimId) ?? (isKnownKinPair(id, victimId) ? 'sibling' : null);
+            const cause = kind ? causeByKin[kind]
+                : taughtBy(id, victimId) || taughtBy(victimId, id) || friendship.getPair(id, victimId) > POW_FOUR_TUNING.grudgeFriendshipOver ? 'F' : null;
+            if (cause) out.push({ id, name: general?.name ?? id, cause });
+        }
+        return out;
+    }
+
+    /** 斬首確認窗要列的後果 */
+    public beheadPreview(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null {
+        const captive = this._captiveOf(targetUid);
+        if (!captive) return null;
+        const nation = captive.factionId ? this._rivals.nations.find((n) => n.id === captive.factionId) : undefined;
+        return {
+            name: captive.name,
+            block: this.beheadBlock(targetUid),
+            fameLoss: POW_FOUR_TUNING.beheadFameLoss[captive.rarity],
+            relationLoss: nation ? POW_FOUR_TUNING.beheadRelationLoss : 0,
+            nationName: nation ? nationDef(nation.id)?.name : undefined,
+            haters: this.grudgeHoldersIfSlain(targetUid).map((h) => h.name),
+        };
+    }
+
+    /** 送禮提高勸降成功率（原招募黃金）；黃金由呼叫端扣。不保證成功 */
+    public async giftCaptive(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null> {
+        const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+        if (!powFourFlagged() || !pending || pending.record.decision !== null) return null;
+        const before = pending.record.options.persuadeRate;
+        const price = POW_FOUR_TUNING.giftGold[pending.record.rarity];
+        const rate = rateAfterCaptiveGift(before);
+        if (rate <= before) return { ok: false, reason: 'MAXED', goldSpent: 0, rate: before };
+        if (gold < price) return { ok: false, reason: 'GOLD_SHORT', goldSpent: 0, rate: before };
+        const record = { ...pending.record, options: { ...pending.record.options, persuadeRate: rate } };
+        this._prison = { ...this._prison, pending: this._prison.pending.map((p) => (p === pending ? { ...p, record } : p)) };
+        if (this._autoSave && this._save) await this.save();
+        return { ok: true, goldSpent: price, rate };
+    }
+
+    /** 斬首已關押的俘虜；不能斬回 null，不動任何資料 */
+    public async beheadImprisoned(targetUid: string): Promise<{ line: string; gearLines: string[] } | null> {
+        if (!powFourFlagged() || this.beheadBlock(targetUid) !== null) return null;
+        if (!this._prison.prisoners.some((p) => p.targetUid === targetUid) || await this._dropJoinedPrisoner(targetUid)) return null;
+        const captive = this._captiveOf(targetUid)!;
+        const gearLines = await this._executeCaptive(targetUid, captive.target, captive.factionId, captive.rarity);
+        return { line: `${captive.name} 已斬首。`, gearLines };
+    }
+
+    /** 斬首結算：離開俘虜清單、標陣亡入冊走死亡歸檔、名聲與邦交下降、親友結仇。最後存一次檔 */
+    private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
+        const general = target as GeneralConfig;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const haters = this.grudgeHoldersIfSlain(targetUid);
+        this._prison = {
+            ...this._prison,
+            pending: this._prison.pending.filter((p) => p.record.targetUid !== targetUid),
+            prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid),
+        };
+        // 他身上的虎符跟著走（和放走一樣；已在我方武將手上的不動）
+        if (tallyId && this._tallyHoldings.holders[tallyId] == null) {
+            const moved = takeTallyAway(this._tallyHoldings, tallyId);
+            if (moved.ok) {
+                this._tallyHoldings = moved.state;
+                const { [tallyId]: _gone, ...rest } = this._tallyCards;
+                this._tallyCards = rest;
+                this._syncInventoryRecords();
+            }
+        }
+        // F 線裝備掉落（?gearBind=1）；沒有這支就沒有掉落
+        const gear = (this as unknown as { grantSlainGeneralGear?(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' }): string[] })
+            .grantSlainGeneralGear?.({ generalId: targetUid, nationId: factionId ?? '', season, fame: (general as { fame?: number }).fame ?? 0, cause: 'beheaded' }) ?? [];
+        const before = this._roster.getAll().slice();
+        this.enrollGenerals([{ ...general, status: GENERAL_STATUS_DEAD }]);
+        await this._archiveBattleDeaths(before, this._roster.getAll().slice());
+        const nation = factionId ? this._rivals.nations.find((n) => n.id === factionId) : undefined;
+        if (nation) {
+            this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: Math.max(-100, n.relation - POW_FOUR_TUNING.beheadRelationLoss) } : n)) };
+        }
+        this.creditFame(-POW_FOUR_TUNING.beheadFameLoss[rarity]);
+        const player = this._leadGeneralId;
+        if (player) {
+            const top = new Set(topInteractionIds(this._lordDeeds));
+            for (const hater of haters) {
+                updateLifeProfile(this._lordDeeds, hater.id, this._lifeTierOf(hater.id, top), (p) => {
+                    addLifeEvent(p, { type: 'kinDeath', season, target: targetUid });
+                    putRelation(p, { target: player, kind: 'grudge', strength: -100, cause: hater.cause, season });
+                });
+            }
+        }
+        if (this._autoSave && this._save) await this.save();
+        return gear;
+    }
+
     /**
      * options.askEpiphany：放走時不自動頓悟，改回 epiphanyOffer（花多少黃金），由呼叫端問過玩家，按「學」才呼叫 acceptReleaseEpiphany。
      * 沒給時維持原行為（直接頓悟並把花費併入 goldSpent）。
      */
-    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number } }) | null> {
+    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
         const resolution = resolvePowDecision(pending.record, decision, {
@@ -6341,7 +6489,12 @@ export class GameSession implements AcademyRecordPort {
             cityTroops: this._military.cityTroops,
             prisonUsed: this._prison.prisoners.length,
             prisonSlots: prisonCapacityOf(this._territoryLevel),
+            ...(powFourFlagged() ? { hostile: this.holdsGrudgeAgainstPlayer(targetUid), canBehead: this.beheadBlock(targetUid) === null } : {}),
         });
+        if (resolution.executed) {
+            const gearLines = await this._executeCaptive(targetUid, pending.target, pending.factionId, resolution.record.rarity, pending.tallyId);
+            return { ...resolution, gearLines };
+        }
         const others = this._prison.pending.filter((p) => p !== pending);
         const done = resolution.joined || resolution.imprisoned || resolution.released;
         this._prison = {

@@ -1,0 +1,208 @@
+{
+  "task": "dc-67-pow-four",
+  "requests": [
+    {
+      "key": "prison.beheadBtn",
+      "zhTW": "斬首",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadFame",
+      "zhTW": "名聲 −{n}",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadForever",
+      "zhTW": "{name}會死，不能反悔。",
+      "screen": "prison",
+      "maxWidth": 14,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadHaters",
+      "zhTW": "會和你結仇：{names}",
+      "screen": "prison",
+      "maxWidth": 13,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadHatersMore",
+      "zhTW": "會和你結仇：{names}等 {n} 人",
+      "screen": "prison",
+      "maxWidth": 20,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadNo",
+      "zhTW": "再想想",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadRelation",
+      "zhTW": "和{nation}交情 −{n}",
+      "screen": "prison",
+      "maxWidth": 16,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.beheadTitle",
+      "zhTW": "斬了{name}？",
+      "screen": "prison",
+      "maxWidth": 9,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.behead_age_unknown",
+      "zhTW": "年齡不明，不能斬",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.behead_minor",
+      "zhTW": "未滿 18 歲不能斬",
+      "screen": "prison",
+      "maxWidth": 10,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prison.behead_ruler",
+      "zhTW": "一國之君不能斬",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.fame",
+      "zhTW": "名聲 −{0}",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.forever",
+      "zhTW": "{0}會死，不能反悔。",
+      "screen": "prison",
+      "maxWidth": 11,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.haters",
+      "zhTW": "會和你結仇：{0}",
+      "screen": "prison",
+      "maxWidth": 9,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.haters_more",
+      "zhTW": "會和你結仇：{0}等 {1} 人",
+      "screen": "prison",
+      "maxWidth": 16,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.no",
+      "zhTW": "再想想",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.relation",
+      "zhTW": "和{0}交情 −{1}",
+      "screen": "prison",
+      "maxWidth": 11,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.title",
+      "zhTW": "斬了{0}？",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.behead.yes",
+      "zhTW": "斬首",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.blocked.age_unknown",
+      "zhTW": "年齡不明，不能斬",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.blocked.minor",
+      "zhTW": "未滿 18 歲不能斬",
+      "screen": "prison",
+      "maxWidth": 10,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.blocked.ruler",
+      "zhTW": "一國之君不能斬",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.gift.done",
+      "zhTW": "收下了。勸降成功率 {0}%",
+      "screen": "prison",
+      "maxWidth": 14,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.gift.maxed",
+      "zhTW": "再送也沒有用了",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.go.behead",
+      "zhTW": "就斬首",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.opt.behead",
+      "zhTW": "斬首",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.res.beheaded",
+      "zhTW": "{0}已斬首",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.res.beheaded_sub",
+      "zhTW": "他的親友從此恨你。",
+      "screen": "prison",
+      "maxWidth": 9,
+      "note": "?powFour=1 俘虜四選一"
+    },
+    {
+      "key": "prisonerDisposal.sub.behead",
+      "zhTW": "名聲下降、親友結仇",
+      "screen": "prison",
+      "maxWidth": 9,
+      "note": "?powFour=1 俘虜四選一"
+    }
+  ]
+}

@@ -488,6 +488,7 @@ import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/Pla
 import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
 import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
 import { PrisonerDisposalController } from '../core/PrisonerDisposalController';
+import { uiConfirm } from '../kit/UiPopup';
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
@@ -9073,6 +9074,7 @@ export class LobbyScene extends Component {
                 },
                 decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
                 bringToFront: (node) => this._bringNodeToFront(node),
+                confirmDanger: (view) => this._confirmBehead(view),
             });
         }
         return this._prisonCell;
@@ -9117,6 +9119,13 @@ export class LobbyScene extends Component {
         }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
     }
 
+    /** 斬首不能反悔：先問一次，預設鈕是取消 */
+    private async _confirmBehead(view: { title: string; body: string; confirm: string; cancel: string }): Promise<boolean> {
+        const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const text = (literal: string): { literal: string } => ({ literal });
+        return await uiConfirm(root, { key: 'prisoner.behead', tone: 'danger', title: text(view.title), body: text(view.body), confirm: text(view.confirm), cancel: text(view.cancel) }) === 'confirm';
+    }
+
     private async _mountPrisonerPopup(): Promise<void> {
         const gacha = this._localGachaService;
         const prisoner = new PrisonerDisposalController({
@@ -9156,7 +9165,11 @@ export class LobbyScene extends Component {
             act('btnOptRelease', () => { prisoner.select('release'); }),
             act('btnDispGift', () => this._onClickPrisonerGift()),
             act('btnDispPrimary', async () => {
-                if (prisoner.phase === 'choose') { await prisoner.confirm(); return; }
+                if (prisoner.phase === 'choose') {
+                    const danger = prisoner.beheadConfirm();
+                    if (!danger || await this._confirmBehead(danger)) await prisoner.confirm();
+                    return;
+                }
                 if (!prisoner.next()) this._closePrisonerPopup();
             }),
             act('btnDispSecondary', () => {

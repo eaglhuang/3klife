@@ -9,6 +9,7 @@
  */
 import { buildPrisonCellRows, type PrisonCellRow } from '../../core/systems/PrisonCell';
 import type { PrisonEntry, PrisonState } from '../../core/systems/PrisonerOfWar';
+import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, type BeheadBlock } from '../../core/systems/PowFour';
 import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
 
 export const PRISON_PAGE_SIZE = 6;
@@ -23,6 +24,14 @@ export const PRISON_TEXT = {
     recruitBtn: '招降',
     releaseBtn: '釋放',
     ransomBtn: '贖金',
+    beheadBtn: '斬首',
+    beheadTitle: '斬了{name}？',
+    beheadForever: '{name}會死，不能反悔。',
+    beheadFame: '名聲 −{n}',
+    beheadRelation: '和{nation}交情 −{n}',
+    beheadHaters: '會和你結仇：{names}',
+    beheadHatersMore: '會和你結仇：{names}等 {n} 人',
+    beheadNo: '再想想',
     prev: '上一頁',
     next: '下一頁',
     close: '關閉',
@@ -48,6 +57,9 @@ export interface PrisonCellSession {
     releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null>;
     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
+    /** 以下兩支只有 ?powFour=1 會用到 */
+    beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
+    beheadImprisoned?(targetUid: string): Promise<{ line: string; gearLines: string[] } | null>;
 }
 
 export interface PrisonCellDeps {
@@ -56,6 +68,8 @@ export interface PrisonCellDeps {
     readonly session: PrisonCellSession;
     /** 贖金入帳（由畫面層接到錢包） */
     readonly grantGold: (amount: number) => void;
+    /** 預設看網址 ?powFour=1 */
+    readonly powFour?: () => boolean;
 }
 
 export interface PrisonCellView {
@@ -163,6 +177,29 @@ export class PrisonCellController {
         return this._notice;
     }
 
+    private get _four(): boolean { return (this._deps.powFour ?? powFourFlagged)(); }
+
+    /** 斬首確認窗的文字；不能斬回 null（原因寫進畫面通知） */
+    beheadConfirm(targetUid: string): { title: string; body: string; confirm: string; cancel: string } | null {
+        const info = this._four ? this._deps.session.beheadPreview?.(targetUid) : null;
+        if (!info) return null;
+        if (info.block) { this._notice = this._deps.translate?.(`prison.behead_${info.block}`) || BEHEAD_BLOCK_TEXT[info.block]; return null; }
+        const lines = [fill(this._text('beheadForever'), { name: info.name }), fill(this._text('beheadFame'), { n: info.fameLoss })];
+        if (info.relationLoss > 0) lines.push(fill(this._text('beheadRelation'), { nation: info.nationName ?? '', n: info.relationLoss }));
+        if (info.haters.length > 0) {
+            const names = info.haters.slice(0, POW_FOUR_TUNING.grudgeNamesShown).join('、');
+            const more = info.haters.length > POW_FOUR_TUNING.grudgeNamesShown;
+            lines.push(fill(this._text(more ? 'beheadHatersMore' : 'beheadHaters'), { names, n: info.haters.length }));
+        }
+        return { title: fill(this._text('beheadTitle'), { name: info.name }), body: lines.join('\n'), confirm: this._text('beheadBtn'), cancel: this._text('beheadNo') };
+    }
+
+    async behead(targetUid: string): Promise<string> {
+        const res = await this._deps.session.beheadImprisoned?.(targetUid);
+        this._notice = res ? [res.line, ...res.gearLines].join('　') : this._text('notFound');
+        return this._notice;
+    }
+
     private _nameOf(targetUid: string): string {
         return this._entries.find((p) => p.targetUid === targetUid)?.targetName ?? '';
     }
@@ -214,6 +251,11 @@ export class PrisonCellController {
             enabled[`btnPrisonRecruit${i}`] = row !== undefined && this._canRecruit(row.targetUid);
             enabled[`btnPrisonRelease${i}`] = row !== undefined;
             enabled[`btnPrisonRansom${i}`] = row !== undefined && this._canRansom(row.targetUid);
+            if (this._four) {
+                texts[`prisonBeheadLabel${i}`] = this._text('beheadBtn');
+                // 不能斬的也讓他按：按了說原因
+                enabled[`btnPrisonBehead${i}`] = row !== undefined;
+            }
             texts[`prisonRowName${i}`] = row?.targetName ?? '';
             texts[`prisonRowHeld${i}`] = row
                 ? fill(this._text('heldLine'), { v: row.seasonsHeld === null ? unknown : `${row.seasonsHeld} ${this._text('seasonUnit')}` })

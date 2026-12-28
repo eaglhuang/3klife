@@ -1,0 +1,10 @@
+{
+  "$note": "?powFour=1 俘虜四選一（勸降／關押／斬首／放走）的數值，全部暫定。giftGold＝原招募黃金改成送禮價；送禮只加成功率，不保證成功。",
+  "giftGold": { "R": 500, "SR": 2000, "SSR": 8000 },
+  "giftRateBonus": 25,
+  "giftRateMax": 80,
+  "beheadFameLoss": { "R": 100, "SR": 300, "SSR": 500 },
+  "beheadRelationLoss": 30,
+  "grudgeFriendshipOver": 70,
+  "grudgeNamesShown": 4
+}
