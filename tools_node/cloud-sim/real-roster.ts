@@ -22,7 +22,10 @@ import { stageThemeVisionRadius } from '../../assets/scripts/battle/shared/Stage
 import { scenePresetIdOf } from '../../assets/scripts/core/systems/SortieDeploy';
 import { buildTallyCardCatalog, tallyDeployRefOf } from '../../assets/scripts/core/config/TallyCardCatalog';
 import { parsePreBattleWeights, recommendForEncounter } from '../../assets/scripts/core/systems/PreBattleRecommend';
-import { DELEGATE_GENERAL_SORTIE_MIN_HP_RATE } from '../../assets/scripts/core/systems/DelegateTactics';
+import { DELEGATE_GENERAL_SORTIE_MIN_HP_RATE, pickDelegateSkillTarget, shouldDelegateSortieNow } from '../../assets/scripts/core/systems/DelegateTactics';
+import { delegatePickDeploy, delegateQualityOf, sortDelegateCandidates } from '../../assets/scripts/core/systems/DelegateAi';
+import { BASIC_COST } from '../../assets/scripts/core/systems/BasicTroopRules';
+import { DEPLOY_SUGGESTION_CANDIDATES } from '../../assets/scripts/core/systems/SortieDeploy';
 import { rematchIdFor, buildRematchEncounter, type RematchConfig } from '../../assets/scripts/core/systems/StageRematch';
 
 const read = (p: string): any => JSON.parse(readFileSync(`assets/resources/${p}.json`, 'utf8'));
@@ -66,8 +69,48 @@ async function compose(session: any, encounter: any): Promise<void> {
     if (rec.tallyCards.length) await session.setDeck(rec.tallyCards.map((p: any) => p.cardId), cards.map((c: any) => c.cardId));
 }
 
+/** 改良腳本（smart）：選路／兵種／出陣同代打（遊戲正式函式），不開委任開關；虎符照簡單腳本帶法；奧義 SP 滿就放。 */
+function actSmart(ctrl: any, turn: number, st: { generalOut: boolean }, hand: any[], pg: any): void {
+    const units = [...ctrl.state.units.values()].filter((u: any) => !u.isDead()) as any[];
+    const foes = units.filter((u) => u.faction === Faction.Enemy);
+    const quality = delegateQualityOf(Math.floor(pg.int ?? pg.stats?.int ?? 0));
+    const target = pickDelegateSkillTarget(foes.map((u: any) => ({ id: u.id, depth: u.depth, currentHp: u.currentHp })));
+    if (ctrl.state.playerGeneral?.canUseSkill?.()) ctrl.triggerGeneralSkill();
+    if (target) {
+        const primary = ctrl.getPlayerSeedTacticDescriptor();
+        let cast = false;
+        if (primary && ctrl.getPlayerTacticPointState().enabled) cast = ctrl.triggerPlayerSeedTactic({ targetMode: primary.targetMode, targetUnitUid: target });
+        if (!cast) ctrl.tryDelegateFallbackTactic(primary?.tacticId ?? null, target);
+    } else ctrl.triggerPlayerSeedTactic();
+    for (const role of ['staff', 'logistics']) ctrl.activateSupportSkill(role, target);
+    for (let i = 0; i < 8 && !ctrl.getPlayerDeployProgress().reached; i += 1) {
+        ctrl.syncSortieWithField();
+        const pick = delegatePickDeploy(ctrl.sortie, sortDelegateCandidates(ctrl.sortie, DEPLOY_SUGGESTION_CANDIDATES), quality, { bossTargetVisible: false });
+        if (pick.troopType === null) break;
+        const lane = ctrl.pickDelegateLane();
+        if (lane < 0) break;
+        const card = hand.find((c: any) => c.unitType === pick.troopType && c.tacticId);
+        const ref = card ? tallyDeployRefOf(card) : null;
+        let ok = false;
+        if (ref) ok = ctrl.tryDeployTroop(pick.troopType, lane, card.unitName, { tally: ref }).ok;
+        if (!ok) ok = ctrl.tryDeployTroop(pick.troopType, lane).ok;
+        if (!ok) break;
+    }
+    if (!st.generalOut && ctrl.canPlayerGeneralDuel()) {
+        const cfg = ctrl.basicTroopRules.deployCost ? { ...ctrl.delegateSortieConfig, losingShareRate: BASIC_COST.losingShareRate, clashAttritionRate: BASIC_COST.clashAttritionRate } : ctrl.delegateSortieConfig;
+        const go = shouldDelegateSortieNow({ canSortie: true, hp: pg.currentHp, maxHp: pg.maxHp, own: ctrl.sampleTroopHp(Faction.Player), enemy: ctrl.sampleTroopHp(Faction.Enemy) }, cfg);
+        if (go) {
+            const lane = ctrl.pickDelegateLane();
+            if (lane >= 0 && ctrl.startGeneralDuel() === 'ok') {
+                if (ctrl.placeGeneralOnBoard(lane, 0)) st.generalOut = true; else ctrl.cancelGeneralDuelPlacement();
+            }
+        }
+    }
+}
+
 function act(mode: string, ctrl: any, turn: number, st: { generalOut: boolean }, hand: any[], pg: any): void {
     if (mode === 'auto') return;
+    if (mode === 'smart') return actSmart(ctrl, turn, st, hand, pg);
     const units = [...ctrl.state.units.values()].filter((u: any) => !u.isDead()) as any[];
     const playerGeneralUid = ctrl.playerGeneralUnitId;
     const foes = units.filter((u) => u.faction === Faction.Enemy).sort((a, b) => a.depth - b.depth);
@@ -129,7 +172,7 @@ async function battle(encounterId: string, mode: string, seed: number): Promise<
     ctrl.configureStageProtection(session.stageProtectionFor(encounter));
     ctrl.state.visionRadius = stageThemeVisionRadius(encounter.stageThemeId);
     if (scale) ctrl.configureAiDifficulty(scale.difficulty);
-    ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
+    ctrl.applyEnemyInitialDeployment(env.ENEMY_DEPLOY ? JSON.parse(env.ENEMY_DEPLOY) : encounter.enemyInitialDeployment);
     await ctrl.loadTimeUpJudgement();
     const rule = resolveDefenseTurnLimit(encounter, await ctrl.loadDefenseBattleConfig());
     ctrl.configureEncounterTurnLimit(rule.turnLimit, rule.timeUpRule);
@@ -170,9 +213,9 @@ async function main(): Promise<void> {
     const cfg: RematchConfig = read('data/stage-rematch');
     const encs: any[] = read('data/encounters').encounters;
     const unavailable = new Set<string>(SNAP.snapshot.roster.map((g: any) => g.id));
-    const id = rematchIdFor({ config: cfg, year: 10, season: 1, totalSeasons: T, cleared: new Set(BASE_STAGES), unavailable });
+    const id = env.STAGE ? env.STAGE : rematchIdFor({ config: cfg, year: 10, season: 1, totalSeasons: T, cleared: new Set(BASE_STAGES), unavailable });
     if (!id) throw new Error('rematchIdFor returned null for T=' + T);
-    const enc = buildRematchEncounter(id, encs, cfg);
+    const enc: any = env.STAGE ? encs.find((e: any) => e.id === id) : buildRematchEncounter(id, encs, cfg);
     process.stdout.write(`META T=${T} id=${id} enemy=${enc?.enemyGeneralId} weather=${enc?.weather} troops=${(enc?.enemyInitialDeployment ?? []).map((d: any) => d.type).join('/')} roster=${env.ROSTER?.split('/').pop()}\n`);
 
     for (const seed0 of SEEDS) for (const mode of MODES) {
@@ -185,7 +228,7 @@ async function main(): Promise<void> {
             n += 1; turnSum += run.turns; if (run.result === 'player-win') won += 1;
         }
         const pct = n ? (100 * won / n).toFixed(1) : '0';
-        process.stdout.write(`RES T=${T} seed=${seed0} mode=${mode} n=${n} nosort=${nosort} win=${pct}% turns=${n ? (turnSum / n).toFixed(1) : '-'} consoleErr=${CONSOLE_ERR - errs0}\n`);
+        process.stdout.write(`RES T=${T} stage=${id} roster=${env.ROSTER?.split('/').pop()} seed=${seed0} mode=${mode} won=${won} n=${n} nosort=${nosort} win=${pct}% turns=${n ? (turnSum / n).toFixed(1) : '-'} consoleErr=${CONSOLE_ERR - errs0}\n`);
     }
 }
 main().then(() => process.exit(0)).catch((e) => { origErr('FATAL', e); process.exit(1); });
