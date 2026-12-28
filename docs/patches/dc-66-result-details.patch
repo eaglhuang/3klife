@@ -1,0 +1,391 @@
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 920920228d..56a64c02ba 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -651,6 +651,8 @@ export class ResultPopupComposite extends CompositePanel {
+                 victory: this._victoryView,
+                 highlights: this._highlights,
+                 replayAllowed: this._replayAllowed,
++                // 開窗前已經追加的行一起帶上；之後追加的走 _writeDetails 轉給新頁
++                details: [...(details ? details.split('\n') : []), ...this._details.markShown()],
+             });
+             this._newPage ??= new BattleResultPage(this.node, {
+                 onRetry: () => this._onClickReplay(),
+@@ -844,6 +846,7 @@ export class ResultPopupComposite extends CompositePanel {
+ 
+     private _writeDetails(lines: readonly string[]): void {
+         if (lines.length === 0) return;
++        if (this._newPage?.node.active) { this._newPage.appendDetails(lines); return; }
+         this._description = [this._description, ...lines].join('\n');
+         this._renderDetails(this._description.split('\n').slice(1));
+     }
+diff --git a/assets/scripts/ui/coreux/BattleResultLayout.ts b/assets/scripts/ui/coreux/BattleResultLayout.ts
+index c62d80b1d5..35c87db879 100644
+--- a/assets/scripts/ui/coreux/BattleResultLayout.ts
++++ b/assets/scripts/ui/coreux/BattleResultLayout.ts
+@@ -18,7 +18,8 @@ const RESULT_ROW_PAINT = { fill: '#173b7a', edge: '#4d6fae', line: 2, radius: 12
+ const REWARD_COLS = 4;
+ const REWARD_ROWS_MAX = 2;
+ 
+-type Screen = { frame: UxFrame; items: UxItem[] };
++/** list＝明細頁可捲動清單的範圍（邏輯座標），只有明細頁才有 */
++type Screen = { frame: UxFrame; items: UxItem[]; list?: UxRect };
+ 
+ const sizes = (p: boolean) => ({
+     pad: p ? 12 : 28, gap: p ? 8 : 16, btnH: p ? 62 : 126,
+@@ -53,6 +54,7 @@ function buttons(f: UxFrame, out: UxItem[], r: UxRect, view: BattleResultView, t
+     const list: { name: string; action: string; label: string; gold: boolean; disabled?: boolean; weight: number }[] = [
+         { name: 'BtnResultReport', action: 'report', label: t('ui.bresult.btn.report'), gold: false, weight: 0.7 },
+     ];
++    if (view.details.length > 0) list.push({ name: 'BtnResultDetails', action: 'details', label: view.detailsText.button, gold: false, weight: 0.7 });
+     const retry = { name: 'BtnResultRetry', action: 'retry', label: t('ui.bresult.btn.retry'), gold: lose, disabled: !view.replayAllowed, weight: 1 };
+     // 打贏的回大廳寫「繼續」；沒打贏寫「回大廳整備」（大廳可調整編隊，沒有直達編隊的路徑）
+     const lobby = { name: 'BtnResultLobby', action: 'lobby', label: t(lose ? 'ui.bresult.btn.prepare' : 'ui.bresult.btn.continue'), gold: !lose, weight: 1.3 };
+@@ -314,6 +316,17 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
+     }
+ }
+ 
++/** 明細頁：頁首加一整塊面板，清單由頁面放進面板裡捲動 */
++function detailsScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: BattleResultT): UxRect {
++    const z = sizes(f.portrait);
++    const top = uxHeader(f, out, { back: t('ui.bresult.report.back'), backName: 'BtnResultBack', title: view.detailsText.title, sub: '' });
++    const { x, y, w, h } = f.safe;
++    const bottom = y + h - (f.portrait ? 10 : 24);
++    const box = { x: x + z.pad, y: top, w: w - z.pad * 2, h: bottom - top };
++    out.push({ k: 'box', style: 'row', paint: RESULT_PANEL_PAINT, ...box });
++    return { x: box.x + z.pad, y: box.y + z.gap, w: box.w - z.pad * 2, h: box.h - z.gap * 2 };
++}
++
+ function reportScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: BattleResultT): void {
+     const p = f.portrait;
+     const z = sizes(p);
+@@ -381,6 +394,7 @@ export function battleResultScreen(width: number, height: number, view: BattleRe
+     const out: UxItem[] = uxBackdrop(frame, BATTLE_RESULT_BG, view.mode === 'report' ? 0.3 : 0.5);
+     // 排版會依空間減少經驗列，複製一份避免改到呼叫端的 view
+     const v: BattleResultView = { ...view, exp: [...view.exp] };
++    if (view.mode === 'details') return { frame, items: out, list: detailsScreen(frame, out, v, t) };
+     if (view.mode === 'report') reportScreen(frame, out, v, t);
+     else if (frame.portrait) mainPortrait(frame, out, v, t);
+     else mainLandscape(frame, out, v, t);
+diff --git a/assets/scripts/ui/coreux/BattleResultModel.ts b/assets/scripts/ui/coreux/BattleResultModel.ts
+index f4c8910519..e0c07c4056 100644
+--- a/assets/scripts/ui/coreux/BattleResultModel.ts
++++ b/assets/scripts/ui/coreux/BattleResultModel.ts
+@@ -44,9 +44,13 @@ export interface BattleResultInput {
+         why: string;
+     };
+     replayAllowed: boolean;
++    /** 結算算好的明細行（俘虜處置、獎懲、虎符、裝備、繳獲、教官券…）；沒有就不出「明細」鈕 */
++    details?: readonly string[];
++    /** 「明細」鈕與明細頁標題（由 BattleResultWire 翻好） */
++    detailsText?: { button: string; title: string };
+ }
+ 
+-export type ResultMode = 'main' | 'report';
++export type ResultMode = 'main' | 'report' | 'details';
+ 
+ export interface ResultExpView { id: string; name: string; level: string; gain: string; badge: string; bar: number }
+ export interface ResultRewardView { id: string; label: string; value: string; dest: string; destKind: RewardDest }
+@@ -86,6 +90,8 @@ export interface BattleResultView {
+     cardHead: string | null;
+     cardLine: string | null;
+     replayAllowed: boolean;
++    details: string[];
++    detailsText: { button: string; title: string };
+ }
+ 
+ /** 勝敗與這些字詞互相矛盾時，說明不能照用 */
+@@ -163,5 +169,7 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t:
+         whyLabel: t(outcome === 'win' ? 'ui.bresult.report.why.win' : outcome === 'lose' ? 'ui.bresult.report.why.lose' : 'ui.bresult.report.why.draw'),
+         why: safeWhyLine(outcome, input.report.why, t),
+         replayAllowed: input.replayAllowed,
++        details: (input.details ?? []).map((line) => line.trim()).filter((line) => line.length > 0),
++        detailsText: input.detailsText ?? { button: '明細', title: '這場的明細' },
+     };
+ }
+diff --git a/assets/scripts/ui/coreux/BattleResultPage.ts b/assets/scripts/ui/coreux/BattleResultPage.ts
+index 213faa8b22..90d68280db 100644
+--- a/assets/scripts/ui/coreux/BattleResultPage.ts
++++ b/assets/scripts/ui/coreux/BattleResultPage.ts
+@@ -4,9 +4,11 @@
+  * 再打一場與回大廳交給宿主處理（結算與入帳都不在這裡）。
+  * Unity 對照：一個全螢幕 Page，Presenter 是傳進來的 handlers。
+  */
+-import type { Node } from 'cc';
++import { Color, Label, UITransform, type Node } from 'cc';
+ import { battleResultView, type BattleResultInput, type ResultMode } from './BattleResultModel';
+ import { battleResultScreen } from './BattleResultLayout';
++import { UX_LINE, uxLineCount, type UxFrame, type UxRect } from './UxDraw';
++import { uiNode, uiScroll, uiScrollSize, type UiScroll } from '../kit/UiKitNodes';
+ import { wireExp, wireLoot, type WireVictoryView } from './BattleResultWire';
+ import { battleResultText, type BattleResultT } from './BattleResultText';
+ import { UxPage } from './UxPage';
+@@ -22,15 +24,20 @@ export class BattleResultPage {
+     private _input: BattleResultInput | null = null;
+     private _mode: ResultMode = 'main';
+     private _renderSeq = 0;
++    private _listRect: UxRect | null = null;
++    private _list: { host: Node; scroll: UiScroll; rows: Label[] } | null = null;
+ 
+     constructor(parent: Node, private readonly _handlers: BattleResultHandlers, lookup?: UxLookup) {
+         this._t = battleResultText(lookup);
+         this._page = new UxPage(parent, 'BattleResultPage', ({ width, height, insets }) => {
+             const view = battleResultView(this._input!, this._mode, this._t);
+-            return battleResultScreen(width, height, view, this._t, insets);
++            const screen = battleResultScreen(width, height, view, this._t, insets);
++            this._listRect = screen.list ?? null;
++            return screen;
+         }, (action) => this.act(action));
+         this._page.afterRender = (painter, frame, items) => {
+             const seq = ++this._renderSeq;
++            this._drawList(frame);
+             void dressBattleResult(painter, frame, items, () => seq === this._renderSeq)
+                 .catch((error) => { UCUFLogger.warn(LogCategory.UI, '[BattleResultPage] 外觀套用失敗', error); });
+         };
+@@ -53,12 +60,59 @@ export class BattleResultPage {
+         this._page.render();
+     }
+ 
++    /** 戰後非同步結算（裝備、虎符、地窖…）後到的明細行 */
++    public appendDetails(lines: readonly string[]): void {
++        if (!this._input || lines.length === 0) return;
++        this._input = { ...this._input, details: [...(this._input.details ?? []), ...lines] };
++        this._page.render();
++    }
++
++    /** 明細清單：放進明細頁的面板裡上下捲動；其他頁收起來 */
++    private _drawList(frame: UxFrame): void {
++        const rect = this._listRect;
++        if (!rect || !this._input) { if (this._list) this._list.host.active = false; return; }
++        if (!this._list) {
++            const host = uiNode(this._page.node, 'DetailList');
++            this._list = { host, scroll: uiScroll(host, 'DetailScroll'), rows: [] };
++        }
++        const { host, scroll, rows } = this._list;
++        host.active = true;
++        host.setScale(frame.scale, frame.scale, 1);
++        host.setSiblingIndex(this._page.node.children.length - 1);
++        const size = frame.portrait ? 15 : 33;
++        const lines = battleResultView(this._input, 'details', this._t).details;
++        const gap = Math.ceil(size * 0.6);
++        const heights = lines.map((line) => Math.ceil(Math.max(1, uxLineCount(line, size, rect.w)) * size * UX_LINE));
++        const total = heights.reduce((sum, h) => sum + h + gap, 0);
++        uiScrollSize(scroll, { x: rect.x + rect.w / 2 - frame.w / 2, y: frame.h / 2 - rect.y - rect.h / 2, w: rect.w, h: rect.h }, total);
++        let offset = 0;
++        lines.forEach((line, i) => {
++            const label = rows[i] ?? (rows[i] = uiNode(scroll.content, `Row${i}`).addComponent(Label));
++            label.node.active = true;
++            label.fontSize = size;
++            label.lineHeight = Math.ceil(size * UX_LINE);
++            label.enableWrapText = true;
++            label.overflow = Label.Overflow.SHRINK;
++            label.horizontalAlign = Label.HorizontalAlign.LEFT;
++            label.verticalAlign = Label.VerticalAlign.TOP;
++            label.color = new Color(246, 236, 210, 255);
++            label.string = line;
++            const box = label.node.getComponent(UITransform)!;
++            box.setAnchorPoint(0.5, 1);
++            box.setContentSize(rect.w, heights[i]);
++            label.node.setPosition(0, -offset, 0);
++            offset += heights[i] + gap;
++        });
++        rows.slice(lines.length).forEach((label) => { label.node.active = false; });
++    }
++
+     public close(): void { this._page.hide(); }
+ 
+-    /** 按鈕動作：report、back、retry、lobby */
++    /** 按鈕動作：report、details、back、retry、lobby */
+     public act(action: string): void {
+         if (!this._input) return;
+         if (action === 'report') { this._mode = 'report'; this._page.render(); }
++        else if (action === 'details') { this._mode = 'details'; this._page.render(); this._list?.scroll.scroll.scrollToTop?.(0); }
+         else if (action === 'back') { this._mode = 'main'; this._page.render(); }
+         else if (action === 'retry' && this._input.replayAllowed) this._handlers.onRetry();
+         else if (action === 'lobby') this._handlers.onLobby();
+diff --git a/assets/scripts/ui/coreux/BattleResultWire.ts b/assets/scripts/ui/coreux/BattleResultWire.ts
+index 332e2650f5..8447a19bee 100644
+--- a/assets/scripts/ui/coreux/BattleResultWire.ts
++++ b/assets/scripts/ui/coreux/BattleResultWire.ts
+@@ -43,6 +43,7 @@ export interface WireSources {
+     highlights: readonly { key: string; value: string }[] | null;
+     /** setReplayAllowed（年終守城不可重打） */
+     replayAllowed: boolean;
++    details?: readonly string[];
+ }
+ 
+ /** result 字串轉勝負；撤退判戰敗 */
+@@ -97,6 +98,12 @@ export function mainReasonOf(outcome: ResultOutcome, show: WireShowResult, t: Ba
+     return null;
+ }
+ 
++/** 查不到翻譯就用繁中 */
++function tr(lookup: WireSources['lookup'], key: string, fallback: string): string {
++    const found = lookup?.(key);
++    return found && found !== key ? found : fallback;
++}
++
+ export function battleResultInputOf(src: WireSources): BattleResultInput {
+     const outcome = wireOutcome(src.show.result, src.show.retreated === true);
+     const v = outcome === 'win' ? src.victory : null;
+@@ -118,5 +125,10 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
+         keep: [],
+         report: { goals: v?.starGoals ?? [], highlight: null, stats: wireStats(src.highlights), why: line },
+         replayAllowed: src.replayAllowed,
++        details: src.details ?? [],
++        detailsText: {
++            button: tr(src.lookup, 'ui.bresult.btn.details', '明細'),
++            title: tr(src.lookup, 'ui.bresult.details.title', '這場的明細'),
++        },
+     };
+ }
+diff --git a/i18n-requests/dc-66-result-details.json b/i18n-requests/dc-66-result-details.json
+new file mode 100644
+index 0000000000..98b5979976
+--- /dev/null
++++ b/i18n-requests/dc-66-result-details.json
+@@ -0,0 +1,19 @@
++{
++  "task": "dc-66-result-details",
++  "requests": [
++    {
++      "key": "ui.bresult.btn.details",
++      "zhTW": "明細",
++      "screen": "battle_result",
++      "maxWidth": 4,
++      "note": "戰果頁按鈕，點開看結算明細"
++    },
++    {
++      "key": "ui.bresult.details.title",
++      "zhTW": "這場的明細",
++      "screen": "battle_result",
++      "maxWidth": 8,
++      "note": "明細頁標題"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/dc-66-result-details.translations.json b/i18n-requests/dc-66-result-details.translations.json
+new file mode 100644
+index 0000000000..0f6c8fbb23
+--- /dev/null
++++ b/i18n-requests/dc-66-result-details.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "dc-66-result-details",
++  "note": "戰果頁明細",
++  "translations": {
++    "zh-CN": { "ui.bresult.btn.details": "明细", "ui.bresult.details.title": "这场的明细" },
++    "en": { "ui.bresult.btn.details": "Details", "ui.bresult.details.title": "Battle details" },
++    "ja": { "ui.bresult.btn.details": "内訳", "ui.bresult.details.title": "この戦の内訳" }
++  }
++}
+diff --git a/tests/BattleResultDetails.test.ts b/tests/BattleResultDetails.test.ts
+new file mode 100644
+index 0000000000..0dfa058190
+--- /dev/null
++++ b/tests/BattleResultDetails.test.ts
+@@ -0,0 +1,103 @@
++// @spec-source → 直屏戰果頁的明細頁：結算行列得出來、沒有明細就不出按鈕、晚到的行不遺失
++import { Label, Node, UITransform } from 'cc';
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { battleResultView, type BattleResultInput } from '../assets/scripts/ui/coreux/BattleResultModel';
++import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
++import { battleResultText } from '../assets/scripts/ui/coreux/BattleResultText';
++import { battleResultInputOf } from '../assets/scripts/ui/coreux/BattleResultWire';
++import { withNodes } from './UiKit.test';
++import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
++
++const t = battleResultText();
++const input = (details: readonly string[], result = 'player-win'): BattleResultInput => battleResultInputOf({
++    lookup: (key: string) => key, show: { result, generalId: 'liu-bei' }, verdict: '', nextStep: '', victory: null,
++    highlights: null, replayAllowed: true, details,
++});
++const names = (view: ReturnType<typeof battleResultView>): string[] => battleResultScreen(390, 844, view, t).items
++    .flatMap((i) => (i.k === 'button' ? [i.name] : []));
++
++export function createBattleResultDetailsSuite(): TestSuite {
++    const suite = new TestSuite('BattleResultDetails (戰果頁明細)');
++
++    suite.test('有明細才出「明細」鈕；空行不算', () => {
++        assert.isFalse(names(battleResultView(input(['', '  ']), 'main', t)).includes('BtnResultDetails'));
++        for (const result of ['player-win', 'enemy-win']) {
++            const view = battleResultView(input(['俘虜一人', '虎符 +1'], result), 'main', t);
++            assert.isTrue(names(view).includes('BtnResultDetails'), result);
++        }
++    });
++
++    suite.test('明細頁有返回鈕與清單範圍，兩種屏都過版面檢查', () => {
++        const view = battleResultView(input(['教官券 ×10']), 'details', t);
++        assert.equals('教官券 ×10', view.details.join(','));
++        for (const size of UX_TEST_SIZES) {
++            const screen = battleResultScreen(size.w, size.h, view, t, size.insets);
++            assert.isTrue(!!screen.list && screen.list.h > 200, `${size.w}x${size.h} 清單太矮`);
++            assert.equals('', checkUxScreen(size, screen.frame, screen.items).join('；'));
++        }
++    });
++
++    suite.test('翻譯申請檔與文字表同值', () => {
++        const req = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../i18n-requests/dc-66-result-details.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] };
++        const text = input([]).detailsText!;
++        assert.equals(`${text.button},${text.title}`, req.requests.map((r) => r.zhTW).join());
++    });
++    suite.test('直屏開窗帶明細；窗開前追加與開窗後晚到的行都進明細頁', () => withNodes(async () => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const orientation = require('../assets/scripts/ui/core/OrientationManager') as { peekOrientation: () => string };
++        const original = orientation.peekOrientation;
++        // 畫面元件替身少了幾個成員，只在本條補上
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const cc = require('cc') as { Widget: { prototype: { updateAlignment?: () => void } }; Button: { Transition?: unknown; EventType?: unknown } };
++        const oldAlign = cc.Widget.prototype.updateAlignment;
++        const oldTransition = cc.Button.Transition;
++        const oldEvent = cc.Button.EventType;
++        cc.Widget.prototype.updateAlignment = () => undefined;
++        const nodeProto = Node.prototype as unknown as { getSiblingIndex?: () => number };
++        const oldSibling = nodeProto.getSiblingIndex;
++        nodeProto.getSiblingIndex = () => 0;
++        cc.Button.Transition = oldTransition ?? { NONE: 0, COLOR: 1, SPRITE: 2, SCALE: 3 };
++        cc.Button.EventType = oldEvent ?? { CLICK: 'click' };
++        orientation.peekOrientation = () => 'portrait';
++        try {
++            const canvas = new Node('Canvas'); canvas.addComponent(UITransform).setContentSize(720, 1280);
++            // 用 require 載入：頂層 import 會把整串畫面檔拉進型別檢查
++            // eslint-disable-next-line @typescript-eslint/no-require-imports
++            const mod = require('../assets/scripts/ui/components/ResultPopupComposite') as {
++                ResultPopupComposite: new () => { showResult(result: string, details?: string): Promise<void>; hide(): void; appendDetails(lines: string[]): void };
++            };
++            const popup = new mod.ResultPopupComposite();
++            const host = new Node('Popup'); host.parent = canvas; host.active = false;
++            const internals = popup as unknown as Record<string, unknown>;
++            internals['node'] = host;
++            internals['_initialized'] = true;
++            internals['preloadAvatar'] = () => {};
++
++            popup.appendDetails(['開窗前追加']);
++            await popup.showResult('player-win', '俘虜一人');
++            popup.appendDetails(['晚到的裝備']);
++            const page = internals['_newPage'] as { _input: { details: string[] }; act(a: string): void; mode: string };
++            assert.equals('俘虜一人,開窗前追加,晚到的裝備', page._input.details.join(','));
++            page.act('details');
++            assert.equals('details', page.mode);
++            const rows: string[] = [];
++            const walk = (n: Node): void => { const label = n.getComponent(Label); if (n.name.startsWith('Row') && label) rows.push(label.string); n.children.forEach(walk); };
++            walk(host);
++            assert.equals('俘虜一人,開窗前追加,晚到的裝備', rows.join(','));
++            page.act('back');
++            assert.equals('main', page.mode);
++            popup.hide();
++        } finally {
++            orientation.peekOrientation = original;
++            cc.Widget.prototype.updateAlignment = oldAlign;
++            cc.Button.Transition = oldTransition;
++            cc.Button.EventType = oldEvent;
++            nodeProto.getSiblingIndex = oldSibling;
++        }
++    }));
++
++
++    return suite;
++}
