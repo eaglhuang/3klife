@@ -20,11 +20,22 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs';
 import { join, resolve, dirname } from 'path';
 
 const ROOT = resolve(__dirname, '..', '..');
-const ORIGINS = ['gentry', 'merchant', 'soldier', 'monk'];
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const ORIGINS = (process.env.RG_ORIGINS || 'gentry,merchant,soldier,monk').split(',').map((s) => s.trim()).filter(Boolean);
+const SEEDS = (process.env.RG_SEEDS || '1,2,3,4,5,6,7,8,9,10').split(',').map((s) => Number(s.trim())).filter((n) => n > 0);
 const YEARS = 10;
-const CONCURRENCY = 2;
+const CONCURRENCY = Number(process.env.RG_CONCURRENCY || 2);
 const FIXED_CLAN_BASE = 424200;
+
+// 加碼行為（RG_BEHAV，逗號分隔；預設空＝與舊版完全相同的自動玩）：
+//   raid  出征奪城：每季 RAID_P 機率，以遊戲正式出征結算（autoResolveBattle → recordRivalCampaign → setRivals，同 GameSession 的出征路徑）打一座諸侯國。
+//   silver 花銀說親：每季 SILVER_P 機率，呼叫 enrollMatchmakerSpouse（媒人禮金 family-config.matchmakerPrice 實扣銀）。買物未接（見 BEHAV_NOT_WIRED）。
+//   war   天下戰事承接：每季把待守的諸侯來攻（pendingLordDefense）以 recordLordWorldDefense 結算；勝負以 DEF_WIN 擲骰代替實戰（未接真守城戰）。
+// 世界戰事本身由 worldTableOn 開啟（_tickWorldLords 每季自動生成），故 war 行為需 worldTableOn=true（預設即是）。
+const BEHAV = (process.env.RG_BEHAV || '').split(',').map((s) => s.trim()).filter(Boolean);
+const BEHAV_NOT_WIRED = ['買物（buyMarketListing 需 setItemApi 與掛單，未接）'];
+const RAID_P = Number(process.env.RAID_P ?? 0.25);
+const SILVER_P = Number(process.env.SILVER_P ?? 0.5);
+const DEF_WIN = Number(process.env.DEF_WIN ?? 0.5);
 
 // ───────────────────────── 子行程：跑一組 ─────────────────────────
 async function runChild(): Promise<void> {
@@ -61,6 +72,9 @@ async function runChild(): Promise<void> {
     const origSetRandom = sess.setRandomSource.bind(sess);
     sess.setRandomSource = (g: () => number) => origSetRandom(() => (g() + mix()) % 1);
 
+    const extras: { raids: any[]; silverBuys: any[]; lordDefenses: any[]; behavErrors: string[] } = { raids: [], silverBuys: [], lordDefenses: [], behavErrors: [] };
+    if (BEHAV.length) installBehaviors(sess, clanSeed, extras);
+
     let r: any;
     try {
         r = await driver.playTenYears();
@@ -71,8 +85,64 @@ async function runChild(): Promise<void> {
     let cities: number | null = null;
     try { cities = CityStart.playerCityIds(sess.playerHallMapSeat).length; } catch { cities = null; }
     const worldTableOn = CityStart.worldTableOn();
-    write({ origin, seed, clanSeed, forcedWorld: WORLD, worldTableOn, cities, result: r });
+    write({ origin, seed, clanSeed, forcedWorld: WORLD, behav: BEHAV, worldTableOn, cities, extras, result: r });
     process.exit(0);
+}
+
+// 加碼行為掛在 driver 每季必呼叫的 chooseDomesticTask 前面（季初、內政之前），只呼叫遊戲正式方法。
+function installBehaviors(sess: any, clanSeed: number, extras: any): void {
+    const { autoResolveBattle } = require('../../assets/scripts/core/systems/RivalNations');
+    const { campaignSortiesLeft } = require('../../assets/scripts/core/systems/RivalCampaignQuota');
+    const { PLAYER_LORD_ID } = require('../../assets/scripts/shared/lords/WorldState');
+    // 行為用自己的亂數（與 driver 的戰鬥亂數分開），由 clanSeed 決定，兩版逐次抽到的值相同
+    let a = (clanSeed * 7919 + 13) >>> 0;
+    const rng = (): number => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const seasonOf = (): number => sess.gameTime.totalSeasonsElapsed;
+    const guard = (tag: string, fn: () => any) => { try { return fn(); } catch (e: any) { extras.behavErrors.push(`${tag} ${String(e?.message ?? e).slice(0, 120)}`); return undefined; } };
+
+    const raid = async (season: number) => {
+        if (rng() >= RAID_P) return;
+        const world = sess.rivals;
+        if (campaignSortiesLeft(world, season) <= 0) return;
+        const squad = sess.rivalBattleSquad();
+        const targets = world.nations.filter((n: any) => !n.fallen && n.id !== PLAYER_LORD_ID);
+        if (!squad.length || !targets.length) return;
+        const nation = targets[Math.floor(rng() * targets.length)];
+        const battle = autoResolveBattle(world, nation.id, squad, rng);
+        sess.recordRivalCampaign(squad, nation.id, battle);   // 結算先於 setRivals（同 GameSession 註解的順序）
+        await sess.setRivals(battle.world);
+        extras.raids.push({ season, target: nation.id, win: !!battle.win });
+    };
+
+    const silver = (season: number) => {
+        if (rng() >= SILVER_P) return;
+        const offer = sess.matchmakerOffer();
+        if (!offer.open || offer.remaining <= 0 || !offer.candidates.length) return;
+        const pick = Math.floor(rng() * offer.candidates.length);
+        const r = sess.enrollMatchmakerSpouse(pick);
+        if (r.ok) extras.silverBuys.push({ season, kind: 'matchmaker', spent: r.silver?.spent ?? 0 });
+    };
+
+    const war = (season: number) => {
+        for (let i = 0; i < 4; i++) {
+            const p = sess.pendingLordDefense();
+            if (!p) break;
+            const w = sess.peekLordWorldWar(p.warId);
+            const won = rng() < DEF_WIN;
+            const attackerLoss = w ? Math.round((w.attackerTroops ?? 0) * 0.3) : 0;
+            sess.recordLordWorldDefense(p.warId, won, attackerLoss, 0, true);
+            extras.lordDefenses.push({ season, lord: p.nationId, won });
+        }
+    };
+
+    const origChoose = sess.chooseDomesticTask.bind(sess);
+    sess.chooseDomesticTask = async (...args: any[]) => {
+        const season = seasonOf();
+        if (BEHAV.includes('war')) guard('war', () => war(season));
+        if (BEHAV.includes('raid')) { try { await raid(season); } catch (e: any) { extras.behavErrors.push('raid ' + String(e?.message ?? e).slice(0, 120)); } }
+        if (BEHAV.includes('silver')) guard('silver', () => silver(season));
+        return origChoose(...args);
+    };
 }
 
 // ───────────────────────── 主行程：排程 ─────────────────────────
@@ -129,7 +199,7 @@ async function runAll(outPath: string): Promise<void> {
     };
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     parts.sort((a, b) => ORIGINS.indexOf(a.origin) - ORIGINS.indexOf(b.origin) || a.seed - b.seed);
-    writeFileSync(outPath, JSON.stringify({ meta: { origins: ORIGINS, seeds: SEEDS, years: YEARS, root: ROOT }, runs: parts.map(metricsOf), raw: parts }));
+    writeFileSync(outPath, JSON.stringify({ meta: { origins: ORIGINS, seeds: SEEDS, years: YEARS, root: ROOT, behav: BEHAV, raidP: RAID_P, silverP: SILVER_P, defWin: DEF_WIN, notWired: BEHAV_NOT_WIRED }, runs: parts.map(metricsOf), raw: parts }));
     process.stderr.write(`寫入 ${outPath}\n`);
 }
 
@@ -159,16 +229,21 @@ function metricsOf(part: any): any {
         sieges += (s.battles ?? []).filter((b: any) => /defense/.test(b.id)).length;
     }
     const last = seasons[seasons.length - 1];
+    const ex = part.extras ?? { raids: [], silverBuys: [], lordDefenses: [], behavErrors: [] };
     return {
         origin: part.origin, seed: part.seed, worldTableOn: part.worldTableOn, reachedYear: r.reached?.currentYear,
         silverEnd: last?.end?.silver ?? null, silverNet, foodNet,
         troopsEnd: last?.end?.troops ?? null, citiesEnd: part.cities,
         rank: null, sieges, bankrupt, negFood,
+        raids: ex.raids.length, raidWins: ex.raids.filter((x: any) => x.win).length,
+        silverSpent: ex.silverBuys.reduce((t: number, x: any) => t + (x.spent || 0), 0), silverBuys: ex.silverBuys.length,
+        lordDefenses: ex.lordDefenses.length, lordWon: ex.lordDefenses.filter((x: any) => x.won).length,
+        behavErrors: ex.behavErrors.length,
         stuck: r.stuck ? 1 : 0, stuckWhy: r.stuck ?? null, errors: (r.errors ?? []).length,
     };
 }
 
-const AVG_KEYS = ['silverEnd', 'silverNet', 'foodNet', 'troopsEnd', 'citiesEnd', 'sieges', 'bankrupt', 'negFood', 'stuck'];
+const AVG_KEYS = ['silverEnd', 'silverNet', 'foodNet', 'troopsEnd', 'citiesEnd', 'sieges', 'bankrupt', 'negFood', 'raids', 'raidWins', 'silverSpent', 'silverBuys', 'lordDefenses', 'lordWon', 'behavErrors', 'stuck'];
 function avg(xs: number[]): number { const v = xs.filter((x) => typeof x === 'number' && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }
 
 function summarize(runs: any[]): any {
