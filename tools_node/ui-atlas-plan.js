@@ -65,36 +65,36 @@ function jpgSizeFromBuffer(buf) {
 }
 
 /** 以 shelf（貨架）裝箱；sheet 內 first-fit，裝不下就開新 sheet。 */
-function packItems(items) {
+function packItems(items, size = SHEET) {
     const sheets = [];
     const placed = [];
     const failed = [];
     for (const it of items) {
         const w = it.w + PAD;
         const h = it.h + PAD;
-        if (w > SHEET || h > SHEET) { failed.push({ rel: it.rel, w: it.w, h: it.h, why: '超過 2048×2048' }); continue; }
+        if (w > size || h > size) { failed.push({ rel: it.rel, w: it.w, h: it.h, why: '超過 2048×2048' }); continue; }
         let ok = false;
         for (const sh of sheets) {
-            if (placeInSheet(sh, w, h, it, placed)) { ok = true; break; }
+            if (placeInSheet(sh, w, h, it, placed, size)) { ok = true; break; }
         }
         if (!ok) {
             const sh = { id: sheets.length + 1, shelves: [], usedPx: 0, groups: new Set(), images: 0 };
             sheets.push(sh);
-            if (!placeInSheet(sh, w, h, it, placed)) failed.push({ rel: it.rel, w: it.w, h: it.h, why: '無法裝箱' });
+            if (!placeInSheet(sh, w, h, it, placed, size)) failed.push({ rel: it.rel, w: it.w, h: it.h, why: '無法裝箱' });
         }
     }
     return { sheets, placed, failed };
 }
 
-function placeInSheet(sh, w, h, it, placed) {
+function placeInSheet(sh, w, h, it, placed, size) {
     for (const s of sh.shelves) {
-        if (h <= s.h && s.x + w <= SHEET) {
+        if (h <= s.h && s.x + w <= size) {
             return commit(sh, s.x, s.y, w, h, it, placed, () => { s.x += w; });
         }
     }
     const last = sh.shelves[sh.shelves.length - 1];
     const y = last ? last.y + last.h : 0;
-    if (y + h <= SHEET) {
+    if (y + h <= size) {
         const s = { y, h, x: 0 };
         sh.shelves.push(s);
         return commit(sh, 0, y, w, h, it, placed, () => { s.x += w; });

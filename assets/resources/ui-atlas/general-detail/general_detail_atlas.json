@@ -12,8 +12,8 @@
     {
       "file": "general_detail_atlas_2.png",
       "size": 2048,
-      "images": 62,
-      "usedPct": 57.9
+      "images": 55,
+      "usedPct": 48.7
     }
   ],
   "frames": {
@@ -520,55 +520,6 @@
       "y": 1176,
       "w": 128,
       "h": 24
-    },
-    "assets/resources/sprites/ui_families/common/noise/paper_noise_256.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 0,
-      "y": 1234,
-      "w": 256,
-      "h": 256
-    },
-    "assets/resources/sprites/ui_families/common/shadow/shadow_01.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 258,
-      "y": 1234,
-      "w": 256,
-      "h": 256
-    },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_disabled.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 516,
-      "y": 1234,
-      "w": 512,
-      "h": 160
-    },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_normal.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 1030,
-      "y": 1234,
-      "w": 512,
-      "h": 160
-    },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_pressed.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 0,
-      "y": 1492,
-      "w": 512,
-      "h": 160
-    },
-    "assets/resources/sprites/ui_families/common/parchment/frame.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 1544,
-      "y": 1234,
-      "w": 80,
-      "h": 80
-    },
-    "assets/resources/sprites/ui_families/common/parchment/fill.png": {
-      "sheet": "general_detail_atlas_2.png",
-      "x": 1626,
-      "y": 1234,
-      "w": 64,
-      "h": 64
     }
   }
 }

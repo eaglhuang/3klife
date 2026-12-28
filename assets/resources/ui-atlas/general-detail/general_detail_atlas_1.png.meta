@@ -2,17 +2,17 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "13a9e1dd-f066-495c-8c22-cc9b1407c881",
+  "uuid": "0da265db-4109-4448-a7fc-d37094d08d75",
   "files": [
     ".json",
     ".png"
   ],
   "subMetas": {
-    "13a9e": {
+    "0da26": {
       "importer": "texture",
-      "uuid": "13a9e1dd-f066-495c-8c22-cc9b1407c881@13a9e",
+      "uuid": "0da265db-4109-4448-a7fc-d37094d08d75@0da26",
       "displayName": "general_detail_atlas_1",
-      "id": "13a9e",
+      "id": "0da26",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "13a9e1dd-f066-495c-8c22-cc9b1407c881",
+        "imageUuidOrDatabaseUri": "0da265db-4109-4448-a7fc-d37094d08d75",
         "visible": false
       },
       "ver": "1.0.22",

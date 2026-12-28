@@ -37,9 +37,11 @@ export function createLobbyAtlasRouteSuite(): TestSuite {
         assert.equals(r.frame.h, want.h);
     });
 
-    suite.test('路由：與武將詳情共用的卡紙底（parchment/frame）也命中大廳圖集', () => {
+    suite.test('路由：與武將詳情共用的卡紙底（parchment/frame）已移入共用圖集，大廳頁圖集不重複', () => {
         const m = loadManifest();
-        const r = streetAtlasRouteOf(m, 'sprites/ui_families/common/parchment/frame/spriteFrame');
+        assert.equals(streetAtlasRouteOf(m, 'sprites/ui_families/common/parchment/frame/spriteFrame').kind, 'fallback');
+        const shared = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'ui-atlas', 'shared', 'shared_atlas.json'), 'utf8')) as StreetAtlasManifest;
+        const r = streetAtlasRouteOf(shared, 'sprites/ui_families/common/parchment/frame/spriteFrame');
         assert.equals(r.kind, 'atlas');
     });
 

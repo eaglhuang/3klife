@@ -35,7 +35,7 @@ function run(argv) {
     const outDir = path.resolve(ROOT, outRel);
 
     const plan = buildPlan();
-    const all = plan.included.filter((x) => x.pages.includes(PAGE));
+    const all = plan.included.filter((x) => x.pages.includes(PAGE) && x.pages.length === 1);
     const items = all.filter((x) => /\.png$/i.test(x.rel));
     const skipped = all.filter((x) => !/\.png$/i.test(x.rel)).map((x) => x.rel);
     if (skipped.length) console.log('非 PNG 留在散圖：', skipped.join(', '));

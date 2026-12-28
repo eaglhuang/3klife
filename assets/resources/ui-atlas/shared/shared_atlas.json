@@ -1,0 +1,64 @@
+{
+  "sheetSize": 1024,
+  "pad": 2,
+  "group": "shared",
+  "sheets": [
+    {
+      "file": "shared_atlas_1.png",
+      "size": 1024,
+      "images": 7,
+      "usedPct": 36.9
+    }
+  ],
+  "frames": {
+    "assets/resources/sprites/ui_families/common/noise/paper_noise_256.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/ui_families/common/shadow/shadow_01.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 258,
+      "y": 0,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_disabled.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 0,
+      "y": 258,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_normal.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 0,
+      "y": 420,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_pressed.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 0,
+      "y": 582,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/parchment/frame.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 516,
+      "y": 0,
+      "w": 80,
+      "h": 80
+    },
+    "assets/resources/sprites/ui_families/common/parchment/fill.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 598,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

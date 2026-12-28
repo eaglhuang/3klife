@@ -15,6 +15,18 @@ import { _decorator, SpriteFrame, Color, resources } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadLiteArt } from '../../core/systems/GeneralArtPaths';
 import type { UISkinManifest, SkinSlot, SkinLabelSlot, SkinButtonSlot } from './UISpecTypes';
+import { loadSkinFrameViaAtlas, UI_ATLAS_SKIN_RESOLVER_ENABLED } from './SkinAtlasLookup';
+import { lookupUiAtlasSpriteFrame } from '../life/UiAtlasImage';
+
+export { UI_ATLAS_SKIN_RESOLVER_ENABLED };
+
+function loadSkinSpriteFrame(path: string): Promise<SpriteFrame | null> {
+    return loadSkinFrameViaAtlas<SpriteFrame>(
+        path,
+        (p) => services().resource.loadSpriteFrame(p),
+        lookupUiAtlasSpriteFrame,
+    );
+}
 
 const { ccclass } = _decorator;
 
@@ -122,7 +134,7 @@ export class UISkinResolver {
         }
 
         try {
-            const frame = await services().resource.loadSpriteFrame(path);
+            const frame = await loadSkinSpriteFrame(path);
             // 防禦：瀏覽器模式下 SpriteFrame 可能載入成功但內部 texture 為 null，
             // 直接賦給 Sprite 會導致 _applySpriteSize 存取 texture.width 崩潰
             if (!frame || !frame.texture) {
@@ -198,7 +210,7 @@ export class UISkinResolver {
         const loadFrame = async (path: string | undefined): Promise<SpriteFrame | null> => {
             if (!path) return null;
             try {
-                const frame = await services().resource.loadSpriteFrame(path);
+                const frame = await loadSkinSpriteFrame(path);
                 return (frame && frame.texture) ? frame : null;
             } catch {
                 return null;

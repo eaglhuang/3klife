@@ -16,8 +16,12 @@ import {
     STREET_ATLAS_TAG,
     recordStreetFallback,
     streetAtlasRouteOf,
+    type StreetAtlasFrame,
     type StreetAtlasManifest,
 } from './StreetAtlasIndex';
+import { SHARED_ATLAS_DIR, SHARED_ATLAS_TAG } from './SharedAtlasIndex';
+import { findUiAtlasRoute } from './UiAtlasRoute';
+import sharedAtlasJson from '../../../resources/ui-atlas/shared/shared_atlas.json';
 import {
     GENERAL_DETAIL_ATLAS_DIR,
     GENERAL_DETAIL_ATLAS_TAG,
@@ -111,13 +115,32 @@ export function loadUiAtlasSpriteFrame(
     if (!on && !rec) { fallback(resPath, cb); return; }
     const route = streetAtlasRouteOf(cfg.manifest, resPath);
     if (route.kind === 'fallback') {
+        // 頁面圖集沒有：開關開啟時再查共用圖集（同一張圖只在一張圖集）
+        const shared = on ? streetAtlasRouteOf(sharedAtlasJson as unknown as StreetAtlasManifest, resPath) : null;
+        if (shared && shared.kind === 'atlas') {
+            cutFromSheet(SHARED_ATLAS_DIR, SHARED_ATLAS_TAG, shared.sheet, shared.frame, resPath, cb, fallback);
+            return;
+        }
         recordStreetFallback(fallbackNames, resPath, rec);
         fallback(resPath, cb);
         return;
     }
     if (!on) { fallback(resPath, cb); return; }
-    const sheetPath = `${cfg.dir}/${route.sheet.replace(/\.png$/i, '')}`;
-    const { x, y, w, h } = route.frame;
+    cutFromSheet(cfg.dir, cfg.tag, route.sheet, route.frame, resPath, cb, fallback);
+}
+
+/** 從圖集檔切出子矩形（sheetFile 為圖集檔名）；讀不到圖集就退回散圖。 */
+function cutFromSheet(
+    dir: string,
+    tag: string,
+    sheetFile: string,
+    frameRect: StreetAtlasFrame,
+    resPath: string,
+    cb: FrameCb,
+    fallback: FrameFallback,
+): void {
+    const sheetPath = `${dir}/${sheetFile.replace(/\.png$/i, '')}`;
+    const { x, y, w, h } = frameRect;
     const cut = (sheet: SpriteFrame): SpriteFrame => {
         const sf = new SpriteFrame();
         sf.texture = sheet.texture;
@@ -127,7 +150,7 @@ export function loadUiAtlasSpriteFrame(
     };
     const cached = sheetFrames.get(sheetPath);
     if (cached) { cb(null, cut(cached)); return; }
-    services().resource.loadSpriteFrame(sheetPath, { tags: [cfg.tag] }).then(
+    services().resource.loadSpriteFrame(sheetPath, { tags: [tag] }).then(
         (sheet) => {
             sheetFrames.set(sheetPath, sheet);
             cb(null, cut(sheet));
@@ -157,6 +180,18 @@ export function loadGeneralDetailSpriteFrame(resPath: string, opts: { preferText
                 (e: unknown) => done(e, null),
             ),
         );
+    });
+}
+
+/**
+ * 共用＋各頁圖集統一查詢（UISkinResolver 用，依 tag 載入）。
+ * 命中回傳圖集切片；未命中或圖集讀不到回傳 null，呼叫端退回散圖。
+ */
+export function lookupUiAtlasSpriteFrame(resPath: string): Promise<SpriteFrame | null> {
+    const hit = findUiAtlasRoute(resPath);
+    if (!hit) return Promise.resolve(null);
+    return new Promise<SpriteFrame | null>((resolve) => {
+        cutFromSheet(hit.dir, hit.tag, hit.sheet, hit.frame, resPath, (_e, f) => resolve(f), (_p, done) => done(null, null));
     });
 }
 
