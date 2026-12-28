@@ -237,11 +237,19 @@ export type OfficerChangeResult = { readonly ok: true } | { readonly ok: false; 
 /** 此人已任他職（move 為 false）：附他現在的城與官職 */
 export type OfficerBusyResult = { readonly ok: false; readonly reason: 'busy'; readonly city: string; readonly post: string };
 
-/** 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下 */
-export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerChangeResult {
+/** 活教官只能任的官職（文學掾） */
+export const TEACHER_POST_ID = 'wenxueyuan';
+export const TEACHER_POST_REASON = '活教官只能任文學掾';
+
+/**
+ * 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下。
+ * isTeacher：是否為活教官（預設沒有任何人是；目前沒有教官資料）。活教官只能任文學掾。
+ */
+export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false): OfficerChangeResult {
     if (!city) return { ok: false, reason: '這座城不在你手上' };
     const post = officialPostsOfCity(city, tuning).find((p) => p.id === postId);
     if (!post) return { ok: false, reason: '這座城還沒開放這個官職' };
+    if (isTeacher(generalId) && postId !== TEACHER_POST_ID) return { ok: false, reason: TEACHER_POST_REASON };
     const row = officerPickerRows(city, post, Array.from(generals.values()), appointments, tuning).find((r) => r.generalId === generalId);
     if (!row) return { ok: false, reason: '找不到這位武將' };
     return row.disabled ? { ok: false, reason: row.reason ?? OFFICER_UNAVAILABLE.other } : { ok: true };

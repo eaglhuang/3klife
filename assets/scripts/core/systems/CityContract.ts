@@ -114,8 +114,13 @@ export interface CityExpView {
     readonly lastSeason: readonly CityExpSource[];
     readonly items: readonly CityUpgradeItem[];
     readonly gains: readonly CityUpgradeGain[];
-    /** 中城升大城且由玩家選類型時非空；由數值決定時為空 */
-    readonly largeTypeOptions: readonly { readonly id: CityLargeType; readonly label: string; readonly met: boolean }[];
+    /** 中城升大城時列出全部大城類型（由玩家選）；每項 conditions 附現值與目標，全部達標才 selectable；不是大城升級步驟時為空 */
+    readonly largeTypeOptions: readonly {
+        readonly id: CityLargeType;
+        readonly label: string;
+        readonly selectable: boolean;
+        readonly conditions: readonly { readonly item: 'exp' | CityItemId; readonly label: string; readonly have: number; readonly need: number; readonly met: boolean }[];
+    }[];
     readonly canUpgrade: boolean;
 }
 

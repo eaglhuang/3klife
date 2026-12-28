@@ -109,7 +109,7 @@ export function officialPostsOfCity(city: CityTributeCity & { readonly devScale?
 }
 
 /**
- * ?cityTribute=1 的玩家城：開放數依城市規模（CityDevelopment postCountByScale，暫定）。
+ * ?cityTribute=1 的玩家城：開放數依城市規模（CityDevelopment postCountByScale；殘破 1 已定案，其餘暫定）。
  * 取法：依 openAt 由小到大、同級依列表順序取前 N 個；列表順序保留。殘破 1＝太守、小 4、中 7、大 10、都 16。
  */
 export function officialPostsOfScale(scale: CityScale): OfficialPostDef[] {

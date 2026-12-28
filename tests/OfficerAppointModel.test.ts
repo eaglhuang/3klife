@@ -21,6 +21,7 @@ import {
     officerCityIncomeOf,
     officerPickerRows,
     officerPostGeneralOf,
+    officerChangeCheck,
     officerUnavailableOf,
     removeOfficer,
     type OfficerRosterInput,
@@ -184,6 +185,20 @@ export function createOfficerAppointModelSuite(): TestSuite {
         assert.isTrue(boosted.gold >= plain.gold, '任命不會讓黃金減少');
     });
 
+    suite.test('活教官只能任文學掾：注入的教官判定擋下其他官職（附原因）；文學掾可任；預設沒有教官', () => {
+        const c = { ...city('A'), devScale: 'capital' } as OfficerPostCity;
+        const pool = new Map<string, OfficerPostGeneral>([['g1', strong('g1')]]);
+        const teacher = (id: string) => id === 'g1';
+        const other = officerChangeCheck(c, 'taishou', 'g1', pool, {}, CITY_TRIBUTE_TUNING, teacher);
+        assert.equals(false, other.ok);
+        assert.equals('活教官只能任文學掾', (other as { reason: string }).reason);
+        const edu = officerChangeCheck(c, 'wenxueyuan', 'g1', pool, {}, CITY_TRIBUTE_TUNING, teacher);
+        assert.isTrue(edu.ok, '教官任文學掾可以');
+        const notTeacher = officerChangeCheck(c, 'taishou', 'g1', pool, {}, CITY_TRIBUTE_TUNING, () => false);
+        assert.isTrue(notTeacher.ok, '注入的判定不是教官：行為不變');
+        const dflt = officerChangeCheck(c, 'taishou', 'g1', pool, {});
+        assert.isTrue(dflt.ok, '預設沒有教官：行為不變');
+    });
 
     return suite;
 }

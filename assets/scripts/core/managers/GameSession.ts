@@ -11817,7 +11817,8 @@ export class GameSession implements AcademyRecordPort {
                 return { ok: false, reason: 'busy', city: held.cityId, post: heldPost?.id ?? held.postId };
             }
             const city = this.officerPostCities().find((c) => c.cityId === cityId);
-            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live);
+            // 活教官資料尚未存在：預設沒有任何教官（行為不變）
+            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, () => false);
             if (!check.ok) return check;
         }
         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);

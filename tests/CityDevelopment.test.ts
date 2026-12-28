@@ -253,7 +253,9 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals(false, applyCityUpgrade(small, 'c', FALLBACK_RUINED, ITEMS_GOOD).result.ok);
         const mid: CityDevState = { c: { scale: 'middle', exp: 700, largeType: null } };
         assert.equals(CITY_DEV_REASON.largeType, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD).result as { reason: string }).reason);
-        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_WEAK, 'farm').result as { reason: string }).reason);
+        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_WEAK, 'farm').result as { reason: string }).reason, '不可選的類型被拒絕並附原因');
+        const notMet = applyCityUpgrade({ c: { scale: 'middle', exp: 100, largeType: null } }, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'commerce');
+        assert.equals(CITY_DEV_REASON.exp, (notMet.result as { reason: string }).reason, '經驗不足先擋');
         const ok = applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'commerce');
         assert.isTrue(ok.result.ok);
         assert.equals('large', (ok.state.c).scale);
@@ -294,15 +296,24 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
     });
 
-    suite.test('CityExpView：中城列出六類型可選，缺經驗或產業時 canUpgrade 為 false；都城沒有下一階', () => {
+    suite.test('CityExpView：中城列出六類型（由玩家選）；每類附條件現值與目標；未選或條件未達時 canUpgrade 為 false；都城沒有下一階', () => {
         const mid = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, []);
         assert.equals('middle', mid.currentTier.id);
         assert.equals('large', mid.nextTier?.id ?? '');
         assert.equals(6, mid.largeTypeOptions.length);
-        assert.isTrue(mid.canUpgrade);
-        assert.equals(true, mid.largeTypeOptions.every((o) => o.met));
+        assert.equals(false, mid.canUpgrade, '沒選類型不能升');
+        assert.equals(true, mid.largeTypeOptions.every((o) => o.selectable));
+        assert.equals(2, mid.largeTypeOptions[0].conditions.length);
+        assert.equals('exp', mid.largeTypeOptions[0].conditions[0].item);
+        assert.equals(700, mid.largeTypeOptions[0].conditions[0].have);
         const weak = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_WEAK, []);
         assert.equals(false, weak.canUpgrade);
+        assert.equals(true, weak.largeTypeOptions.every((o) => !o.selectable), '產業不足的類型不可選');
+        const farmWeak = weak.largeTypeOptions.find((o) => o.id === 'farm');
+        assert.equals(false, farmWeak?.conditions.find((c) => c.item === 'soil')?.met);
+        assert.equals(true, weak.largeTypeOptions.every((o) => o.conditions.every((c) => typeof c.have === 'number' && typeof c.need === 'number')));
+        const pickedWeak = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_WEAK, [], 'farm');
+        assert.equals(false, pickedWeak.canUpgrade, '選了不可選的類型也不能升');
         const low = buildCityExpView('c', '測試城', { scale: 'small', exp: 10, largeType: null }, ITEMS_GOOD, []);
         assert.equals(false, low.canUpgrade);
         assert.equals(270, low.exp.need);
@@ -310,6 +321,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals(null, capital.nextTier);
         assert.equals(false, capital.canUpgrade);
         const picked = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, [], 'farm');
+        assert.isTrue(picked.canUpgrade);
         assert.isTrue(picked.gains.some((g) => g.id === 'specialty' && g.to.indexOf('時蔬糧包') >= 0));
     });
 

@@ -258,8 +258,10 @@ export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, l
     if (entry.exp < step.exp) return { ok: false, reason: CITY_DEV_REASON.exp };
     if (step.largeType) {
         if (!largeType) return { ok: false, reason: CITY_DEV_REASON.largeType };
+        // 非可選類型（條件未達）一律擋下，附原因
         const def = largeTypeDefOf(largeType);
-        if (!def || itemOf(items, def.primary) < def.middleMin) return { ok: false, reason: CITY_DEV_REASON.item };
+        if (!def) return { ok: false, reason: CITY_DEV_REASON.largeType };
+        if (itemOf(items, def.primary) < def.middleMin) return { ok: false, reason: CITY_DEV_REASON.item };
         return { ok: true, scale: next, largeType, spent: step.exp };
     }
     if (step.primaryMin > 0 || step.secondaryMin > 0) {
@@ -323,7 +325,7 @@ export function scaleNameOf(scale: CityScale): string {
     return CITY_DEV_TUNING.scaleNames[scale];
 }
 
-/** 各規模開放的官職數（暫定）；不改 officialPostsOfCity */
+/** 各規模開放的官職數（殘破小鎮 1＝太守 已定案；其餘規模暫定）；不改 officialPostsOfCity */
 export function postCountOfScale(scale: CityScale): number {
     return CITY_DEV_TUNING.postCountByScale[scale];
 }
@@ -343,7 +345,7 @@ export function buildCityExpView(
     const needExp = step ? step.exp : 0;
     const expItem: CityUpgradeItem = { id: 'exp', label: '城市經驗', need: needExp, have, met: have >= needExp };
     const itemRows: CityUpgradeItem[] = [expItem];
-    const largeOptions: { id: CityLargeType; label: string; met: boolean }[] = [];
+    const largeOptions: { id: CityLargeType; label: string; selectable: boolean; conditions: { item: 'exp' | CityItemId; label: string; have: number; need: number; met: boolean }[] }[] = [];
     const gains: CityUpgradeGain[] = [];
     if (step && next) {
         const from = String(postCountOfScale(entry.scale));
@@ -351,11 +353,16 @@ export function buildCityExpView(
         gains.push({ id: 'officers', label: '官職數', from, to });
     }
     if (step && step.largeType) {
+        // 大城類型由玩家選；列出全部六類，每項條件附現值與目標，達標才可選（selectable）
         for (const id of LARGE_TYPE_ORDER) {
             const def = largeTypeDefOf(id);
             if (!def) continue;
             const v = itemOf(items, def.primary);
-            largeOptions.push({ id, label: def.label, met: v >= def.middleMin });
+            const conditions: { item: 'exp' | CityItemId; label: string; have: number; need: number; met: boolean }[] = [
+                { item: 'exp', label: '城市經驗', have, need: needExp, met: have >= needExp },
+                { item: def.primary, label: ITEM_LABEL[def.primary], have: v, need: def.middleMin, met: v >= def.middleMin },
+            ];
+            largeOptions.push({ id, label: def.label, selectable: conditions.every((c) => c.met), conditions });
         }
         const def = pickedType ? largeTypeDefOf(pickedType) : null;
         if (def) {
@@ -371,7 +378,7 @@ export function buildCityExpView(
             gains.push({ id: 'specialty', label: '特產', from: def.label, to: `${def.label}（更高）` });
         }
     }
-    const check = checkCityUpgrade(entry, items, pickedType ?? (largeOptions.find((o) => o.met)?.id));
+    const check = checkCityUpgrade(entry, items, pickedType);
     return {
         cityId,
         cityName,
