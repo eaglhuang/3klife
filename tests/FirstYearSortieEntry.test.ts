@@ -33,6 +33,12 @@ async function withGame(flag: boolean, run: (session: any) => Promise<void>): Pr
     }
 }
 
+/** gameTime 回傳的是快照，改時間要走 GameClock.restore（同 DefenseBattle.test.ts 的做法） */
+function setGameTime(session: any, year: number, season: number): void {
+    const clock = (session as unknown as { _clock: { restore(state: unknown): void } })._clock;
+    clock.restore({ ...session.gameTime, currentYear: year, currentSeason: season });
+}
+
 /** 大廳按出征：回報走到哪（'loadout'＝開編制、'battle'＝直接開戰）與跳出的提示 */
 async function pressSortie(): Promise<{ where: string; toasts: string[] }> {
     const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
@@ -70,8 +76,7 @@ export function createFirstYearSortieEntrySuite(): TestSuite {
     }));
 
     suite.test('第 2 年、無人能出戰：提示不可含「黃巾」（只講真正原因）', () => withGame(true, async (session) => {
-        session.gameTime.currentYear = 2;
-        session.gameTime.currentSeason = 1;
+        setGameTime(session, 2, 1);
         assert.isTrue(session.isReworkSave());
         const { where, toasts } = await pressSortie();
         assert.equals('', where, '不該進編制也不該開戰');
@@ -80,8 +85,7 @@ export function createFirstYearSortieEntrySuite(): TestSuite {
     }));
 
     suite.test('第一年秋天（季 3）、無人能出戰：提示不可含「黃巾」', () => withGame(true, async (session) => {
-        session.gameTime.currentYear = 1;
-        session.gameTime.currentSeason = 3;
+        setGameTime(session, 1, 3);
         const { toasts } = await pressSortie();
         assert.equals(1, toasts.length);
         assert.isFalse(toasts[0].includes('黃巾'), `提示不該提黃巾：${toasts[0]}`);
