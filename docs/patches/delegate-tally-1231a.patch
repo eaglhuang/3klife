@@ -58,12 +58,89 @@ index 5f41e6fe8d..91b5974f6a 100644
    // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
    /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
    private readonly supportCooldowns = new SupportCooldownTracker();
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index f4654cde53..f61d53aaf2 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -48,7 +48,7 @@ import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitB
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
+ import { peekOrientationManager } from '../../ui/core/OrientationManager';
+-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
++import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
+ import { warmBattleShaders } from './BattleShaderWarmup';
+ import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
+ import { BattleSceneFlow } from './BattleSceneFlow';
+@@ -473,6 +473,8 @@ export class BattleScene extends Component {
+       if (this.ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
+       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
+       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
++      // 委任代打虎符手牌（PROG-2-1982）：只注入資料，開關預設關
++      this.ctrl.delegateTallyHand = delegateTallyHandOf(handLoadout.cards);
+       configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
+       this.battleScenePanel?.setUltimateSkills(buildUltimateSkills(pg));
+       SceneLoadProgress.step();
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index 7960cc3f50..cc6e882611 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -9,7 +9,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
+ import type { BattleController } from '../controllers/BattleController';
+-import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, neighborFoodLine, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
++import { buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, neighborFoodLine, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
+ import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
+ import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
+ import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
+@@ -129,6 +129,8 @@ export class BattleSceneFlow {
+     // 手牌虎符與出戰名單：與首次開戰共用 buildBattleHandLoadout（PROG-2-10490），不再沿用開戰前的狀態
+     const handLoadout = buildBattleHandLoadout(battleParams?.selectedCardIds, pg.id, services().session.tallyCards);
+     ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
++    // 委任代打虎符手牌（PROG-2-1982）：與首次開戰同一規則
++    ctrl.delegateTallyHand = delegateTallyHandOf(handLoadout.cards);
+     configureBondMorale(ctrl, encounter?.battleKind, pg.id);
+     const scenePanel = this.ctx.getBattleScenePanel();
+     if (ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
+diff --git a/assets/scripts/battle/views/BattleSceneLoader.ts b/assets/scripts/battle/views/BattleSceneLoader.ts
+index f320d5d509..5a4cd6e682 100644
+--- a/assets/scripts/battle/views/BattleSceneLoader.ts
++++ b/assets/scripts/battle/views/BattleSceneLoader.ts
+@@ -32,7 +32,8 @@ import type {
+ } from "../../shared/SkillRuntimeContract";
+ import { resolveUltimateChoices } from '../../core/systems/UltimateChoice';
+ import { checkRecommendedLoadout, loadoutTagsOf, type LoadoutCheckResult, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
+-import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
++import { bindHeldTallyInstances, buildTallyCardCatalog, tallyDeployRefOf, type TallyDeployRef } from '../../core/config/TallyCardCatalog';
++import type { TroopType } from '../../core/config/Constants';
+ import { cinematicProfileOf } from '../../core/systems/UltimateCinematic';
+ import { TallyCardData } from '../../shared/TallyCardContract';
+ import { parseAiDifficultyTable, aiDifficultyEntryOf, type AiDifficultyEntry } from '../../core/systems/AiDifficultyTable';
+@@ -574,6 +575,18 @@ export function buildBattleHandLoadout(
+   return { cards, sortieLineupIds };
+ }
+ 
++/**
++ * 委任代打虎符手牌（PROG-2-1982）：手牌中有目錄卡 id 的虎符才進委任手牌（鄉勇與一般兵種不進）。
++ * 只注入資料；BattleController.delegateTallyEnabled 預設關，關時不影響行為。
++ */
++export function delegateTallyHandOf(cards: readonly TallyCardData[]): Array<{ troopType: TroopType; ref: TallyDeployRef; name: string }> {
++  return cards.flatMap((card) => {
++    if (card.militia) return [];
++    const ref = tallyDeployRefOf(card);
++    return ref ? [{ troopType: card.unitType as TroopType, ref, name: card.unitName }] : [];
++  });
++}
++
+ /**
+  * 感情加成（甲案）：注入配對好感查詢，並在開戰前依「主將＋副將＋軍師」名單算一次、整場固定；首戰與再戰共用。
+  * 好感值讀 services().session.pairAffinity（既有 friendshipPairs，不新增存檔欄位）；只有一般單機關卡（正面表列）才開。
 diff --git a/tests/DelegateTallyWiring.test.ts b/tests/DelegateTallyWiring.test.ts
 new file mode 100644
-index 0000000000..3b9f061781
+index 0000000000..955e516e07
 --- /dev/null
 +++ b/tests/DelegateTallyWiring.test.ts
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,121 @@
 +/**
 + * DelegateTallyWiring.test.ts — 委任代打放虎符接線（PROG-2-1982）
 + * 開關關：與原本逐步相同（不放虎符）；開關開：有同兵種虎符且規則說放，就以虎符部隊出陣並從手牌移除。
@@ -73,6 +150,8 @@ index 0000000000..3b9f061781
 +import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 +import { services } from '../assets/scripts/core/managers/ServiceLoader';
 +import { DEPLOY_SUGGESTION_CANDIDATES } from '../assets/scripts/core/systems/SortieDeploy';
++import { buildMilitiaHandCard } from '../assets/scripts/core/config/TallyCardCatalog';
++import { buildTallyCards, delegateTallyHandOf, getTallyCardCatalogIds } from '../assets/scripts/battle/views/BattleSceneLoader';
 +import { TestSuite, assert } from './TestRunner';
 +
 +function general(id: string, faction: Faction, int: number): GeneralUnit {
@@ -157,6 +236,28 @@ index 0000000000..3b9f061781
 +        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
 +        assert.isFalse(!!outcome!.unit!.tallyId, '沒有手牌不應帶虎符');
 +        assert.equals(0, ctrl.deployedTallyIds.length);
++    });
++
++    suite.test('正式場景注入：手牌虎符（有目錄 id）進委任手牌，鄉勇不進，帶來源 ref 與兵種', () => {
++        const cards = buildTallyCards(getTallyCardCatalogIds().slice(0, 2));
++        const hand = delegateTallyHandOf([...cards, buildMilitiaHandCard('鄉勇')]);
++        assert.equals(2, hand.length, '鄉勇不進委任手牌');
++        hand.forEach((entry, i) => {
++            assert.equals(cards[i].unitType, entry.troopType as unknown as string, '兵種對齊');
++            assert.equals(cards[i].tacticId, entry.ref.templateId, '目錄 id 對齊');
++            assert.equals(cards[i].unitName, entry.name, '名稱對齊');
++        });
++    });
++
++    suite.test('正式場景注入後開關仍預設關：不放虎符，手牌保留', () => {
++        const ctrl = battle(90);
++        ctrl.enemyGeneralUnitId = 'foe';
++        ctrl.delegateTallyHand = delegateTallyHandOf(buildTallyCards(getTallyCardCatalogIds().slice(0, 2)));
++        const before = ctrl.delegateTallyHand.length;
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
++        assert.isFalse(!!outcome!.unit!.tallyId, '開關關不帶虎符');
++        assert.equals(before, ctrl.delegateTallyHand.length, '手牌不應被移除');
 +    });
 +
 +    return suite;
