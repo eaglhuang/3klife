@@ -36,6 +36,7 @@ import { PremiumKit, premiumSprite } from './PremiumKit';
 import { battleButtonLook, materialInk, type BattleButtonLook, type BattleButtonMaterial, type MaterialSpec, type MaterialState } from '../core/MaterialPlateLogic';
 import { premiumPlateFit } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
+import { captureNodeOrigin, restoreNodeOrigin, type NodeOriginSnapshot } from './NodeOriginSnapshot';
 
 const { ccclass } = _decorator;
 
@@ -133,6 +134,8 @@ export class BattleButtonStyle extends Component {
     private _titan: Sprite | null = null;
     private _titanSpec: MaterialSpec | null = null;
     private _titanSeq = 0;
+    /** 被搬進 Body 的說明字原位（搬移前記下）；釋放時還原 */
+    private _adopted: { node: Node; origin: NodeOriginSnapshot } | null = null;
 
     /** 在按鈕節點上掛外觀元件（重複呼叫只會更新選項） */
     public static attach(node: Node, opts: BattleButtonOptions): BattleButtonStyle {
@@ -194,6 +197,20 @@ export class BattleButtonStyle extends Component {
     /** 說明字 Label（沒有說明字時為 null） */
     public getLabel(): Label | null { return this._label; }
 
+    /** 把被搬進來的說明字還原到原父節點、原本地座標與縮放，並解除對它的引用（重用前呼叫） */
+    public releaseLabel(): void {
+        if (!this._adopted) return;
+        this._releaseAdopted();
+        this._label = null;
+    }
+
+    private _releaseAdopted(): void {
+        const adopted = this._adopted;
+        if (!adopted) return;
+        this._adopted = null;
+        if (adopted.node.isValid) restoreNodeOrigin(adopted.node, adopted.origin);
+    }
+
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
@@ -246,7 +263,9 @@ export class BattleButtonStyle extends Component {
         // 說明字：沿用版型的 Label，或在有 captionKey 時自建
         const adopt = this._opts.label ?? null;
         if (adopt && adopt !== this._label) {
+            this._releaseAdopted();
             this._label = adopt;
+            this._adopted = { node: adopt.node, origin: captureNodeOrigin(adopt.node) };
             adopt.node.setParent(body);
             const widget = adopt.node.getComponent(Widget);
             if (widget) widget.enabled = false;
