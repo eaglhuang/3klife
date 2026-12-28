@@ -1,0 +1,156 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 10b13187e..e0ed1d094 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6914,11 +6914,12 @@ export class GameSession implements AcademyRecordPort {
+         this.endHomeWar(nationId);
+         this._rumorAftermath.delete(nationId); // 假消息只影響一場
+         const captured = this._captureCity(nationId, done, cityId);
+-        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: 0, territoryGained: done.territoryGained, lines: [] };
++        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: done.goldReward, territoryGained: done.territoryGained, lines: [] };
+         this._pushWorldEvents(battleWorldEvents({ season, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories: nation.territories }));
+         this._rivals = this._applyCityFalls(normalizeRivalWorld(done.world));
+         this._releaseStaleHomeWars();
+-        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}) };
++        // 出征黃金併在這一場的戰後黃金一起發（_applyBattleAftermath），和場次編號同一次落盤
++        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}), ...(done.goldReward > 0 ? { gold: done.goldReward } : {}) };
+     }
+ 
+     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+@@ -12470,7 +12471,7 @@ export class GameSession implements AcademyRecordPort {
+             const early = this._applySortieCost(result, options, freeRetry);
+             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
+-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
++            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
+             const earlyGearOffer = this._grantBattleGear(result, options);
+             this._grantCapturedEnemyGear(result, options);
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+@@ -12494,7 +12495,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+ 
+         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
+-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid) : undefined;
++        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid, personalSortie?.gold ?? 0) : undefined;
+ 
+         const source = battleExpSource(result);
+         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
+@@ -12629,7 +12630,7 @@ export class GameSession implements AcademyRecordPort {
+      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
+      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
+      */
+-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false): BattleAftermathLedger {
++    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false, sortieGold = 0): BattleAftermathLedger {
+         const wallet = this._missionWallet;
+         const ledger = planBattleAftermath(outcome, {
+             food: this._military.food,
+@@ -12641,7 +12642,7 @@ export class GameSession implements AcademyRecordPort {
+             victory: victoryGrant ?? undefined,
+         });
+         // 錢包沒綁好：黃金先記著（不提示），綁上後補發
+-        if (!wallet) { this._unpaidBattleGold += ledger.gold; ledger.gold = 0; ledger.goldTruncated = 0; }
++        if (!wallet) { this._unpaidBattleGold += ledger.gold + sortieGold; ledger.gold = 0; ledger.goldTruncated = 0; }
+         ledger.lostTroops = lostTroops;
+         if (keepMorale && ledger.morale < 0) ledger.morale = 0;
+         if (sortieLoss && sortieLoss.reduced > 0) ledger.noviceProtectionReduced = sortieLoss.reduced;
+@@ -12650,7 +12651,7 @@ export class GameSession implements AcademyRecordPort {
+             ledger.woundedRecoveryPercent = Math.round(troopLossRules().recoveryRatio * 100);
+         }
+         if (ledger.food > 0) this._military = { ...this._military, food: this._military.food + ledger.food };
+-        if (ledger.gold > 0) wallet?.grant(ledger.gold);
++        if (ledger.gold > 0 || (wallet && sortieGold > 0)) wallet?.grant(ledger.gold + sortieGold);
+         // 守城戰（PROG-2-9425）：失敗改走守城戰敗（民心 −3，全滅再扣人口），不疊一般戰敗民心；勝利另加民心
+         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
+         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {
+diff --git a/assets/scripts/core/systems/PersonalSortie.ts b/assets/scripts/core/systems/PersonalSortie.ts
+index f0a005ef1..481afad0e 100644
+--- a/assets/scripts/core/systems/PersonalSortie.ts
++++ b/assets/scripts/core/systems/PersonalSortie.ts
+@@ -90,6 +90,8 @@ export interface PersonalSortieResult {
+     readonly cityId?: string;
+     /** 開戰後那座城已不歸那一家（或那一家沒了）：天下不變、次數不扣 */
+     readonly stale?: true;
++    /** 打贏另給的出征黃金，和自動結算同一筆數字 */
++    readonly gold?: number;
+ }
+ 
+ export function personalSortieOutcomeOf(result: string, withdrawn = false): PersonalSortieOutcome {
+@@ -98,7 +100,7 @@ export function personalSortieOutcomeOf(result: string, withdrawn = false): Pers
+ }
+ 
+ /** 和自動結算共用 applySortieOutcome；次數只記在開戰那一季，換季後不佔新一季的次數 */
+-export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; territoryGained: boolean } {
++export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; goldReward: number; territoryGained: boolean } {
+     const before = world.nations.find((n) => n.id === ref.nationId);
+     const done = applySortieOutcome(world, ref.nationId, outcome === 'win');
+     const kept = outcome !== 'withdraw' ? done.world
+@@ -106,6 +108,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
+     return {
+         world: ref.season === nowSeason ? recordCampaignSortie(kept, ref.nationId, ref.season) : kept,
+         enemyLosses: outcome === 'withdraw' ? 0 : done.enemyLosses,
++        goldReward: done.goldReward,
+         territoryGained: done.territoryGained,
+     };
+ }
+@@ -114,6 +117,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
+ export function personalSortieLines(r: PersonalSortieResult | undefined, t: (key: string, zh: string, ...args: (string | number)[]) => string): string[] {
+     if (!r) return [];
+     if (r.stale) return [t('settle.personal_sortie.stale', '天下已經變了，這一仗不影響城池，也不算出征次數')];
+-    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId)))];
+-    return [t('settle.personal_sortie.failed', '這次沒有攻下城池')];
++    const gold = r.gold ? [t('settle.personal_sortie.gold', '出征黃金 +{0}', r.gold)] : [];
++    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId))), ...gold];
++    return [t('settle.personal_sortie.failed', '這次沒有攻下城池'), ...gold];
+ }
+diff --git a/i18n-requests/pm1050-sortie-gold.json b/i18n-requests/pm1050-sortie-gold.json
+new file mode 100644
+index 000000000..f5e5943d9
+--- /dev/null
++++ b/i18n-requests/pm1050-sortie-gold.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-sortie-gold",
++  "requests": [
++    {
++      "key": "settle.personal_sortie.gold",
++      "zhTW": "出征黃金 +{0}",
++      "screen": "戰鬥結算",
++      "note": "親自指揮打贏另給的黃金",
++      "maxWidth": 14
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/PersonalSortie.test.ts b/tests/PersonalSortie.test.ts
+index c52810ecf..2f399b835 100644
+--- a/tests/PersonalSortie.test.ts
++++ b/tests/PersonalSortie.test.ts
+@@ -259,5 +259,28 @@ export function createPersonalSortieSuite(): TestSuite {
+         assert.equals(1, used(s));
+     });
+ 
++    suite.test('勝：另給自動結算那一筆出征黃金，重複回報與重開都不多給；敗與撤退沒有', async () => bothMaps(async () => {
++        for (const [result, withdrawn] of [['player-win', false], ['enemy-win', false], ['enemy-win', true], ['draw', false]] as const) {
++            const { s, storage } = await newSession();
++            let purse = 0;
++            const wallet = { gold: () => purse, spend: () => true, grant: (n: number) => { purse += n; } };
++            (s as any)._missionWallet = wallet;
++            const want = result === 'player-win' ? autoResolveBattle(s.rivals, 'wei', [{ name: 'x', str: 9999, int: 9999, lea: 9999 }], () => 0.5).goldReward : 0;
++            const r = await fight(s, plan(s), result, 'battle-1', withdrawn);
++            assert.equals(want, r.personalSortie!.gold ?? 0);
++            assert.equals(want + (r.aftermath?.gold ?? 0), purse, result);
++            const after = purse;
++            await fight(s, plan(s) ?? ({ id: 'x', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0 } } as never), result, 'battle-1', withdrawn);
++            assert.equals(after, purse, '同一場重複結算');
++            const back = new GameSession(3);
++            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++            back.setSaveService(new PlayerSaveService(storage));
++            await back.load();
++            (back as any)._missionWallet = wallet;
++            await back.recordBattle(['zhang-fei'], result, { battleClaimId: 'battle-1', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0, withdrawn } });
++            assert.equals(after, purse, '重開後同一場');
++        }
++    }));
++
+     return suite;
+ }

@@ -1,0 +1,43 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e0ed1d094..c5c42c8de 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6912,7 +6912,7 @@ export class GameSession implements AcademyRecordPort {
+         const season = this._clock.state.totalSeasonsElapsed;
+         const done = applyPersonalSortie(world, sortie, outcome, season);
+         this.endHomeWar(nationId);
+-        this._rumorAftermath.delete(nationId); // 假消息只影響一場
++        // 假消息只改自動結算的敵方兵力，親自指揮吃不到：不在這裡用掉，留給本季的自動出征
+         const captured = this._captureCity(nationId, done, cityId);
+         const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: done.goldReward, territoryGained: done.territoryGained, lines: [] };
+         this._pushWorldEvents(battleWorldEvents({ season, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories: nation.territories }));
+diff --git a/tests/PersonalSortie.test.ts b/tests/PersonalSortie.test.ts
+index 2f399b835..731519e3e 100644
+--- a/tests/PersonalSortie.test.ts
++++ b/tests/PersonalSortie.test.ts
+@@ -282,5 +282,25 @@ export function createPersonalSortieSuite(): TestSuite {
+         }
+     }));
+ 
++    suite.test('親自指揮用不到假消息：不消耗，下一次自動出征才用掉', async () => bothMaps(async () => {
++        for (const believed of [true, false]) {
++            const { s, storage } = await newSession();
++            const season = s.gameTime.totalSeasonsElapsed;
++            (s as any)._rumorAftermath.set('wei', { nationId: 'wei', season, believed });
++            const factor = s.rumorEnemyFactor('wei');
++            await fight(s, plan(s), 'enemy-win');
++            assert.equals(believed, s.rumorAftermathOf('wei'));
++            assert.equals(factor, s.rumorEnemyFactor('wei'));
++            const back = new GameSession(3);
++            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++            back.setSaveService(new PlayerSaveService(storage));
++            await back.load();
++            assert.equals(believed, back.rumorAftermathOf('wei'), '重開後還在');
++            const host = campaignHostOf(context(s), () => undefined);
++            await sortie(host, 'wei');
++            assert.equals(undefined, s.rumorAftermathOf('wei'), '自動結算照舊用掉');
++        }
++    }));
++
+     return suite;
+ }

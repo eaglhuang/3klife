@@ -1,0 +1,317 @@
+diff --git a/assets/resources/data/gear-acquisition.json b/assets/resources/data/gear-acquisition.json
+index 4626d6c92..dac1d40b6 100644
+--- a/assets/resources/data/gear-acquisition.json
++++ b/assets/resources/data/gear-acquisition.json
+@@ -1,6 +1,7 @@
+ {
+   "provisional": true,
+   "note": "一般裝備取得規則。打仗掉落已接線（預覽版 ?gearDrop=1，固定二選一＋倉庫滿超收，不看 modes）；其他來源尚未接。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
++  "replayDropsPerSeason": 3,
+   "modes": { "provisional": true, "pickOneOfTwo": false, "overflowWhenFull": false },
+   "sources": {
+     "battle": { "sourceType": "WarConquest", "chancePercent": 25, "rarityWeights": { "N": 80, "R": 20 } },
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c5c42c8de..11e19c230 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -330,7 +330,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
+ import { withCareerEp } from '../systems/CareerEp';
+ import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
+ import { battleSeedOf } from '../systems/BattleResume';
+-import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
++import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear, isSeasonReplayGear } from '../systems/BattleGearDrop';
+ import { grantPrisonerGear, type PrisonerGearNotice } from '../systems/PrisonerGear';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+@@ -4011,7 +4011,8 @@ export class GameSession implements AcademyRecordPort {
+     /** 分解一件未鎖定、未裝備的一般裝備（BAG-07）：移除該列並給 1 件竹簡（取得來源記 DECOMPOSE） */
+     public decomposeGear(inventoryId: string): GearDecomposeResult {
+         const before = this._inventory;
+-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId);
++        const season = this._clock.state.totalSeasonsElapsed;
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season));
+         if (!result.ok) return result;
+         this._inventoryRecords = result.records;
+         this._setInventory(result.inventory);
+@@ -12178,11 +12179,11 @@ export class GameSession implements AcademyRecordPort {
+     /** 最近一場掉的裝備，玩家還可以改拿第二件；不存檔 */
+     private _pendingBattleGear: PendingBattleGear | null = null;
+ 
+-    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions): BattleGearOffer | undefined {
++    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions, replay: boolean): BattleGearOffer | undefined {
+         if (!options.gearDrop || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return undefined;
+         const granted = grantBattleGear(this._inventoryRecords, {
+             claimId: options.battleClaimId, saveId: this.clanUuid,
+-            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed,
++            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed, replay,
+         });
+         if (!granted) return undefined;
+         this._inventoryRecords = granted.records;
+@@ -12392,6 +12393,9 @@ export class GameSession implements AcademyRecordPort {
+             const injured = new Set(spareRaid ? [] : speakers.filter((id) => isSevereWarInjury(options.hpRatioAfterBattle?.[id] ?? 1)));
+             return battleEventCues(result, speakers, injured);
+         });
++        // 重打已過的關（年終守城、天下戰事不算）：裝備掉落每季有上限
++        const stageReplay = !!options.stageId && !options.defense && !options.lordWar
++            && [...this._clearedStageIds, ...this._quickResolve.bossCleared].includes(options.stageId);
+         // 勝利才記通關；同一關重複通關不會重複記入
+         const clearedBefore = this._clearedStageIds.length;
+         const beforeRoster = this._roster.getAll();
+@@ -12472,7 +12476,7 @@ export class GameSession implements AcademyRecordPort {
+             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
+-            const earlyGearOffer = this._grantBattleGear(result, options);
++            const earlyGearOffer = this._grantBattleGear(result, options, stageReplay);
+             this._grantCapturedEnemyGear(result, options);
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+@@ -12579,7 +12583,7 @@ export class GameSession implements AcademyRecordPort {
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+         await this._archiveBattleDeaths(beforeRoster, roster);
+-        const gearOffer = this._grantBattleGear(result, options);
++        const gearOffer = this._grantBattleGear(result, options, stageReplay);
+         if (gearOffer) record.gearOffer = gearOffer;
+         this._grantCapturedEnemyGear(result, options);
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+diff --git a/assets/scripts/core/systems/BattleGearDrop.ts b/assets/scripts/core/systems/BattleGearDrop.ts
+index 119adc0c8..1d133ad29 100644
+--- a/assets/scripts/core/systems/BattleGearDrop.ts
++++ b/assets/scripts/core/systems/BattleGearDrop.ts
+@@ -5,10 +5,13 @@
+  * 二選一的作法：結算入帳時先把第一件收進倉庫（和場次編號同一次存檔），玩家改選第二件才換掉。
+  * 所以沒選就離開、重整、關頁都是「留下第一件」，永遠不會兩件都拿，也不用新的存檔欄位。
+  * 倉庫滿照樣收（超收）。
++ *
++ * 重打舊關每季最多掉 replayDropsPerSeason 件：掉的那一列編號尾巴加 :replay，數本季倉庫裡有幾列。
++ * 這些列在取得的那一季不能分解，否則分解掉就能再掉。
+  */
+ import { battleSeedOf } from './BattleResume';
+ import {
+-    claimGearChoice, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
++    claimGearChoice, GEAR_REPLAY_DROPS_PER_SEASON, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
+ } from './GearAcquisition';
+ import type { InventoryRecord } from './InventoryProjection';
+ 
+@@ -29,12 +32,22 @@ export interface PendingBattleGear extends BattleGearOffer {
+     input: Omit<GearGrantInput, 'records'>;
+ }
+ 
+-/** 一場勝仗擲一次；沒掉、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
++const REPLAY_ID_SUFFIX = ':replay';
++
++/** 這一季重打舊關掉的裝備列 */
++export function isSeasonReplayGear(record: InventoryRecord, season: number): boolean {
++    return record.Inventory_ID.startsWith('gear:battle:') && record.Inventory_ID.endsWith(REPLAY_ID_SUFFIX)
++        && record.Attributes?.Acquired_Season === season;
++}
++
++/** 一場勝仗擲一次；沒掉、本季重打額度用完、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
+ export function grantBattleGear(
+-    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number },
++    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number; replay?: boolean },
+     rules = GEAR_SOURCE_RULES,
+ ): { records: InventoryRecord[]; pending: PendingBattleGear } | null {
++    if (battle.replay && records.filter((r) => isSeasonReplayGear(r, battle.season)).length >= GEAR_REPLAY_DROPS_PER_SEASON) return null;
+     const input = {
++        ...(battle.replay ? { idSuffix: REPLAY_ID_SUFFIX } : {}),
+         source: 'battle' as const, grantKey: battle.claimId, seed: battleSeedOf(0, battle.saveId, battle.claimId),
+         expansions: battle.expansions, season: battle.season,
+     };
+diff --git a/assets/scripts/core/systems/GearAcquisition.ts b/assets/scripts/core/systems/GearAcquisition.ts
+index 166506e9a..339da8e90 100644
+--- a/assets/scripts/core/systems/GearAcquisition.ts
++++ b/assets/scripts/core/systems/GearAcquisition.ts
+@@ -42,6 +42,8 @@ export interface GearGrantInput {
+     expansions: number;
+     /** 取得季（累計季數），供倉庫「取得時間」排序 */
+     season: number;
++    /** 加在編號尾巴的記號（重打舊關用），不影響擲骰結果 */
++    idSuffix?: string;
+ }
+ 
+ export interface GearModes {
+@@ -50,6 +52,7 @@ export interface GearModes {
+ }
+ 
+ export const GEAR_MODES: Readonly<GearModes> = tuningJson.modes;
++export const GEAR_REPLAY_DROPS_PER_SEASON: number = tuningJson.replayDropsPerSeason;
+ 
+ type GearRules = Readonly<Record<GearSource, GearSourceRule>>;
+ type GearRollReason = 'INVALID_KEY' | 'ALREADY_GRANTED' | 'NO_DROP';
+@@ -87,7 +90,7 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
+     { ok: true; rolled: InventoryRecord[] } | { ok: false; reason: GearRollReason } {
+     const { source, grantKey, seed, records, season } = input;
+     if (!grantKey) return { ok: false, reason: 'INVALID_KEY' };
+-    const id = gearInventoryId(source, grantKey);
++    const id = gearInventoryId(source, grantKey) + (input.idSuffix ?? '');
+     if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
+ 
+     const rule = rules[source];
+diff --git a/assets/scripts/core/systems/GearLockDecompose.ts b/assets/scripts/core/systems/GearLockDecompose.ts
+index 289ee72a7..c9fb073f1 100644
+--- a/assets/scripts/core/systems/GearLockDecompose.ts
++++ b/assets/scripts/core/systems/GearLockDecompose.ts
+@@ -15,7 +15,7 @@ import type { InventoryRecord } from './InventoryProjection';
+ export const DECOMPOSE_MATERIAL_ID = ITEM_BAMBOO_SLIP;
+ export const DECOMPOSE_MATERIAL_AMOUNT = 1;
+ 
+-export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED';
++export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED' | 'SEASON_KEEP';
+ 
+ export type GearLockResult =
+     | { ok: true; records: InventoryRecord[] }
+@@ -39,12 +39,15 @@ export function decomposeGearRecord(
+     records: readonly InventoryRecord[],
+     inventory: PlayerInventory,
+     inventoryId: string,
++    /** 這一列暫時要留著（本季重打舊關掉的裝備） */
++    keep?: (record: InventoryRecord) => boolean,
+ ): GearDecomposeResult {
+     const target = records.find((record) => record.Inventory_ID === inventoryId);
+     if (!target) return { ok: false, reason: 'NOT_FOUND' };
+     if (target.Item_Type !== 'OTHER') return { ok: false, reason: 'NOT_GEAR' };
+     if (target.isLocked === true) return { ok: false, reason: 'LOCKED' };
+     if (target.equippedBy) return { ok: false, reason: 'EQUIPPED' };
++    if (keep?.(target)) return { ok: false, reason: 'SEASON_KEEP' };
+     return {
+         ok: true,
+         records: records.filter((record) => record.Inventory_ID !== inventoryId),
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index 66d9da42b..a4e693cd5 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -436,6 +436,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             unequip: (generalUid, slotId) => services().session.unequipGear(generalUid, slotId),
+             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
+             decompose: (gearUid) => services().session.decomposeGear(gearUid),
++            translate: (key, zh) => services().i18n.tr(key, zh),
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index 636d6d12c..f54113b43 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -35,6 +35,8 @@ export interface GearSlotPickDeps {
+     setLocked: (gearUid: string, locked: boolean) => boolean;
+     /** 分解一件一般裝備（BAG-07，GameSession.decomposeGear） */
+     decompose: (gearUid: string) => GearDecomposeResult;
++    /** 查翻譯；沒給就用繁中 */
++    translate?: (key: string, zh: string) => string;
+ }
+ 
+ export interface GearSlotPickFlowView {
+@@ -49,6 +51,7 @@ const DECOMPOSE_REJECT_TEXT: Record<Extract<GearDecomposeResult, { ok: false }>[
+     NOT_GEAR: '這不是一般裝備',
+     LOCKED: '已鎖定，請先解鎖再分解',
+     EQUIPPED: '裝備中，請先卸下再分解',
++    SEASON_KEEP: '重打舊關撿到的裝備，下一季才能分解',
+ };
+ 
+ const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
+@@ -136,7 +139,8 @@ export class GearSlotPickController {
+             this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+             this._refreshRows();
+         } else {
+-            this._message = DECOMPOSE_REJECT_TEXT[result.reason];
++            const zh = DECOMPOSE_REJECT_TEXT[result.reason];
++            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh : zh;
+         }
+         return result;
+     }
+diff --git a/i18n-requests/pm1050-replay-gear.json b/i18n-requests/pm1050-replay-gear.json
+new file mode 100644
+index 000000000..1296481d6
+--- /dev/null
++++ b/i18n-requests/pm1050-replay-gear.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-replay-gear",
++  "requests": [
++    {
++      "key": "ui.gear_pick.season_keep",
++      "zhTW": "重打舊關撿到的裝備，下一季才能分解",
++      "screen": "武將裝備選取窗",
++      "note": "按分解被擋下時的提示",
++      "maxWidth": 20
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleGearDrop.test.ts b/tests/BattleGearDrop.test.ts
+index b89b3257b..c0f0e3beb 100644
+--- a/tests/BattleGearDrop.test.ts
++++ b/tests/BattleGearDrop.test.ts
+@@ -1,3 +1,4 @@
++/* eslint-disable @typescript-eslint/no-explicit-any */
+ /**
+  * BattleGearDrop.test.ts — 打仗掉落裝備的接線（?gearDrop=1）
+  *
+@@ -5,9 +6,11 @@
+  * 二選一只能留一件、第一件被動過就不換、倉庫滿照收。
+  */
+ import { assert, TestSuite } from './TestRunner';
+-import { gearDropEnabled, grantBattleGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
++import { gearDropEnabled, grantBattleGear, isSeasonReplayGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
+ import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
+ 
+ const ALWAYS = { ...GEAR_SOURCE_RULES, battle: { ...GEAR_SOURCE_RULES.battle, chancePercent: 100 } };
+@@ -105,5 +108,52 @@ export function createBattleGearDropSuite(): TestSuite {
+         assert.isTrue(grantBattleGear(swapped, BATTLE, ALWAYS) === null);
+     });
+ 
++    suite.test('重打舊關：每季最多 3 件；首次過關與沒有關卡的出征照掉；換季重算；重開後額度不變', async () => {
++        const storage = new MemoryStorageAdapter();
++        const session = new GameSession();
++        session.setSaveService(new PlayerSaveService(storage));
++        const season = session.gameTime.totalSeasonsElapsed;
++        let n = 0;
++        const win = async (s: GameSession, stageId?: string) => (await s.recordBattle([], 'player-win', { battleClaimId: `battle-${++n}`, gearDrop: true, stageId })).gearOffer;
++        const winTimes = async (s: GameSession, stageId: string | undefined, times: number) => { for (let i = 0; i < times; i++) await win(s, stageId); };
++        // 首次過關：每個新關卡都不受限
++        for (let i = 0; i < 80; i++) await win(session, `stage-${i}`);
++        const firstClears = gears(session).length;
++        assert.isTrue(firstClears > 3, String(firstClears));
++        assert.equals(0, gears(session).filter((r) => isSeasonReplayGear(r, season)).length);
++        await winTimes(session, 'stage-1', 80);
++        const replays = () => gears(session).filter((r) => isSeasonReplayGear(r, season));
++        assert.equals(3, replays().length);
++        // 分解不了，額度不會被洗回來
++        const kept = replays()[0];
++        const refused = session.decomposeGear(kept.Inventory_ID);
++        assert.isTrue(refused.ok === false && refused.reason === 'SEASON_KEEP');
++        assert.isTrue(session.decomposeGear(gears(session).find((r) => !isSeasonReplayGear(r, season))!.Inventory_ID).ok);
++        // 沒有關卡編號（親自指揮）照掉
++        const before = gears(session).length;
++        await winTimes(session, undefined, 40);
++        assert.isTrue(gears(session).length > before);
++        assert.equals(3, replays().length);
++        await session.save();
++        const back = new GameSession();
++        back.setSaveService(new PlayerSaveService(storage));
++        await back.load();
++        const held = gears(back).length;
++        await winTimes(back, 'stage-2', 40);
++        assert.equals(held, gears(back).length);
++        // 下一季：可分解、額度重算
++        (back as any)._clock.advanceSeason();
++        assert.isTrue(back.decomposeGear(kept.Inventory_ID).ok);
++        await winTimes(back, 'stage-2', 80);
++        assert.equals(3, gears(back).filter((r) => isSeasonReplayGear(r, season + 1)).length);
++    });
++
++    suite.test('重打的那一件改選第二件，仍算在本季額度裡', () => {
++        const granted = grantBattleGear([], { ...BATTLE, replay: true }, ALWAYS)!;
++        const swapped = swapBattleGear(granted.records, granted.pending, ALWAYS)!;
++        assert.isTrue(isSeasonReplayGear(swapped[0], BATTLE.season));
++        assert.equals(granted.pending.candidates[0].Gear_ID, grantBattleGear([], BATTLE, ALWAYS)!.pending.candidates[0].Gear_ID, '記號不影響掉什麼');
++    });
++
+     return suite;
+ }

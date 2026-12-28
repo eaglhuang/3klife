@@ -1,0 +1,48 @@
+diff --git a/assets/resources/data/gear-acquisition.json b/assets/resources/data/gear-acquisition.json
+index f911a38c8..7c484ddd8 100644
+--- a/assets/resources/data/gear-acquisition.json
++++ b/assets/resources/data/gear-acquisition.json
+@@ -3,7 +3,7 @@
+   "note": "一般裝備取得規則。打仗掉落已接線（預覽版 ?gearDrop=1，固定二選一＋倉庫滿超收，不看 modes）；其他來源尚未接。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
+   "replayDropsPerSeason": 3,
+   "modes": { "provisional": true, "pickOneOfTwo": false, "overflowWhenFull": false },
+-  "excludedSlots": [],
++  "excludedSlots": ["MOUNT","TOME","TREASURE"],
+   "sources": {
+     "battle": { "sourceType": "WarConquest", "chancePercent": 25, "rarityWeights": { "N": 80, "R": 20 } },
+     "advancedTask": { "sourceType": "TASK", "chancePercent": 100, "rarityWeights": { "SR": 100 } },
+diff --git a/tests/GearAcquisition.test.ts b/tests/GearAcquisition.test.ts
+index 16f81ebc3..a4d8484ad 100644
+--- a/tests/GearAcquisition.test.ts
++++ b/tests/GearAcquisition.test.ts
+@@ -31,16 +31,20 @@ function filler(count: number, equippedBy: string | null = null): InventoryRecor
+ export function createGearAcquisitionSuite(): TestSuite {
+     const suite = new TestSuite('一般裝備取得');
+ 
+-    suite.test('掉落排除格位：排掉進階三類後只出武器、防具、飾品，二選一仍有兩件；預設不排除', () => {
++    suite.test('掉落排除格位：排掉進階三類後只出武器、防具、飾品，二選一仍有兩件；預設就是排掉進階三類', () => {
+         const advanced = ['MOUNT', 'TOME', 'TREASURE'];
+         const seen = new Set<string>();
+         const all = new Set<string>();
++        const preset = new Set<string>();
+         for (let i = 0; i < 200; i++) {
+             for (const source of SOURCES) {
+                 const base = { source, grantKey: `k${i}` };
+                 const rules = { ...GEAR_SOURCE_RULES, [source]: { ...GEAR_SOURCE_RULES[source], chancePercent: 100 } };
+                 const got = rollGearGrant(input({ ...base, excludedSlots: advanced }), rules);
+-                const open = rollGearGrant(input(base), rules);
++                const open = rollGearGrant(input({ ...base, excludedSlots: [] }), rules);
++                const plain = rollGearGrant(input(base), rules);
++                if (!plain.ok) throw new Error('應該掉得到');
++                preset.add(gearDefinitionOf(plain.record.Gear_ID)!.slot);
+                 if (!got.ok || !open.ok) throw new Error('應該掉得到');
+                 seen.add(gearDefinitionOf(got.record.Gear_ID)!.slot);
+                 all.add(gearDefinitionOf(open.record.Gear_ID)!.slot);
+@@ -50,6 +54,7 @@ export function createGearAcquisitionSuite(): TestSuite {
+         }
+         assert.equals([...seen].sort().join(), 'ACCESSORY,ARMOR,WEAPON');
+         assert.equals(all.size, 6);
++        assert.equals([...preset].sort().join(), 'ACCESSORY,ARMOR,WEAPON');
+     });
+ 
+     suite.test('同樣的輸入得到同一件，且不改原陣列', () => {

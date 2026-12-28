@@ -1,0 +1,77 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 11e19c230..6668eafb2 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -611,7 +611,7 @@ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityO
+ import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+-import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
++import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieFlagged, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
+ import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
+ import type { EncounterConfig } from '../../shared/BattleEntryParams';
+ import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+@@ -6130,13 +6130,19 @@ export class GameSession implements AcademyRecordPort {
+             capturedSeason: this._clock.state.totalSeasonsElapsed,
+             factionId: typeof target.faction === 'string' ? target.faction : undefined,
+         });
+-        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
++        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+         this._applyCaptureFriendship(target);
+         if (prisonerGear) this._grantPrisonerGear(target.id);
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+-        return record;
++        return this._releaseFameOnce(record);
++    }
++
++    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單裡已經有他就歸零） */
++    private _releaseFameOnce(record: PowRecord): PowRecord {
++        if (!personalSortieFlagged() || !this._prison.released.some((p) => p.targetUid === record.targetUid)) return record;
++        return { ...record, options: { ...record.options, releaseFame: 0 } };
+     }
+ 
+     /**
+@@ -6325,7 +6331,7 @@ export class GameSession implements AcademyRecordPort {
+     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number } }) | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending) return null;
+-        const resolution = resolvePowDecision(pending.record, decision, {
++        const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
+             random: this._random,
+             gold: options.gold ?? 0,
+             cityTroops: this._military.cityTroops,
+diff --git a/tests/PersonalSortie.test.ts b/tests/PersonalSortie.test.ts
+index 66af18de7..c7c6ab8c0 100644
+--- a/tests/PersonalSortie.test.ts
++++ b/tests/PersonalSortie.test.ts
+@@ -329,5 +329,28 @@ export function createPersonalSortieSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('放走的名聲同一人只給一次（開關關著照舊）；重開後仍記得', async () => {
++        const target = GENERALS.find((g) => g.id === 'cao-ren') ?? GENERALS.find((g) => g.id !== 'zhang-fei')!;
++        for (const on of [true, false]) {
++            const run = async () => {
++                const { s, storage } = await newSession();
++                const first = await s.capturePrisoner(target);
++                const fame = first!.options.releaseFame;
++                assert.isTrue(fame > 0);
++                assert.equals(fame, (await s.resolvePrisoner(target.id, 'release'))!.fameGained);
++                await s.save();
++                const back = new GameSession(3);
++                back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++                back.setSaveService(new PlayerSaveService(storage));
++                await back.load();
++                const again = await back.capturePrisoner(target);
++                assert.equals(on ? 0 : fame, again!.options.releaseFame);
++                assert.equals(on ? 0 : fame, (await back.resolvePrisoner(target.id, 'release'))!.fameGained);
++                assert.equals(on ? fame : fame * 2, back.prison.fame);
++            };
++            if (on) await withFlag('?personalSortie=1', run); else await run();
++        }
++    });
++
+     return suite;
+ }

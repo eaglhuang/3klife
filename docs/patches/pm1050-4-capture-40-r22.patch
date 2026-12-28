@@ -1,0 +1,220 @@
+diff --git a/assets/resources/data/capture-rules.json b/assets/resources/data/capture-rules.json
+index 4df2c1a7d..d73b9d70d 100644
+--- a/assets/resources/data/capture-rules.json
++++ b/assets/resources/data/capture-rules.json
+@@ -1,5 +1,6 @@
+ {
+-  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。",
++  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。captureChancePercent 是親自指揮打贏後抓到敵將的機率（戰場上已經生擒的敵主將照抓，不擲）。",
++  "captureChancePercent": 40,
+   "enemyGeneralCapture": {
+     "field": false,
+     "siege": false,
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 3a5e58b6d..676dfb92e 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -109,7 +109,7 @@ import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
+ import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
+ import type { RelationEventHit } from '../../core/systems/RelationEvents';
+ import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+-import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../../core/systems/EncounterCaptive';
++import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_CHANCE_PERCENT, DEFAULT_CAPTURE_RULES, parseCaptureChance, parseCaptureRules, rollCapture } from '../../core/systems/EncounterCaptive';
+ import { isExtremeStage } from '../../core/systems/ExtremeTaskBoard';
+ import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
+ import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
+@@ -3180,14 +3180,25 @@ export class BattleUIBridge {
+     // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
+     // 哪種戰鬥抓得到敵將由 data/capture-rules 決定；讀不到用同值的預設
+     const rules = services().resource.loadJson<unknown>('data/capture-rules', { tags: ['battle'] })
+-      .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
++      .then((raw) => ({ kinds: parseCaptureRules(raw), chance: parseCaptureChance(raw) }), () => ({ kinds: DEFAULT_CAPTURE_RULES, chance: DEFAULT_CAPTURE_CHANCE_PERCENT }));
++    // 親自指揮：打贏不一定抓得到；戰場上已經生擒的敵主將照抓（畫面講過他被擒了）
++    const claimId = this.ctx.personalSortie ? `battle-${this._battleRewardSeed}` : null;
++    const takenOnField = claimId !== null && this.generalCaptures.some((c) => c.capturedFaction !== Faction.Player && !c.tutorial);
+     void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
+       .then(([encounter, captureRules]) => {
+-        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
++        if (!captureRules.kinds[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
+           // 抓不到的戰鬥：原本會抓到人的話，改給替代獎勵（虎符、回大廳問頓悟）
+           this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));
+           return null;
+         }
++        if (claimId !== null && !takenOnField && !rollCapture(services().session.clanUuid, claimId, captureRules.chance)) {
++          if (captiveCandidateIds(encounter, egId ?? null).length > 0) {
++            const line = hlTranslate('battle.pow.escaped', '敵將脫身走了，這一仗沒抓到人');
++            this.appendLog(line);
++            this.ctx.resultPopup?.appendDetails?.([line]);
++          }
++          return null;
++        }
+         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+           const config = await loadGeneralConfig(id);
+           return config ? services().session.capturePrisoner(config, undefined, prisonerGearOn()) : null;
+diff --git a/assets/scripts/core/systems/EncounterCaptive.ts b/assets/scripts/core/systems/EncounterCaptive.ts
+index 6697f0aac..2d0da8a61 100644
+--- a/assets/scripts/core/systems/EncounterCaptive.ts
++++ b/assets/scripts/core/systems/EncounterCaptive.ts
+@@ -1,4 +1,6 @@
+ // @spec-source → 俘虜處理系統（POW_Record）；PROG-2-12381 虎牢關俘虜改指定名單
++import { battleSeedOf } from './BattleResume';
++import { SeededRandom } from './SeededRandom';
+ /**
+  * EncounterCaptive — 本關俘虜名單（純邏輯，不依賴 cc）
+  *
+@@ -33,6 +35,19 @@ export function parseCaptureRules(raw: unknown): CaptureRules {
+     return out;
+ }
+ 
++/** 親自指揮打贏後抓到人的機率（百分比）；資料讀不到時的值與 data/capture-rules.json 相同 */
++export const DEFAULT_CAPTURE_CHANCE_PERCENT = 40;
++
++export function parseCaptureChance(raw: unknown): number {
++    const value = (raw as { captureChancePercent?: unknown } | null | undefined)?.captureChancePercent;
++    return typeof value === 'number' && value >= 0 && value <= 100 ? value : DEFAULT_CAPTURE_CHANCE_PERCENT;
++}
++
++/** 只看存檔編號和這一場的場次號（開戰準備時就定了）：重開、重結算同一場結果不變，不動主亂數 */
++export function rollCapture(saveId: string, claimId: string, percent: number): boolean {
++    return new SeededRandom(battleSeedOf(0, saveId, `capture|${claimId}`)).next() * 100 < percent;
++}
++
+ /** 現有入口的戰鬥（大地圖戰役還沒有入口，不算）全部抓不到時為 true */
+ export function captureClosed(rules: CaptureRules): boolean {
+     return !(rules.field || rules.siege || rules.defense || rules.extreme);
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 52195cb4b..11651c7aa 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -69,7 +69,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+     const heads = uxConfirm(f, items, {
+         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
+         lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally,
+-            ...(s.command ? [t('ui.rival.ux.sortie_command_win'), t('ui.rival.ux.sortie_command_lose')] : [])],
++            ...(s.command ? [t('ui.rival.ux.sortie_command_win_chance'), t('ui.rival.ux.sortie_command_lose')] : [])],
+         no: t('ui.rival.ux.think'), yes: t(s.command ? 'ui.rival.ux.sortie_delegate' : 'ui.rival.ux.sortie_yes'),
+         ...(s.command ? { alt: t('ui.rival.ux.sortie_command') } : {}),
+     }, f.portrait ? 116 : 200, mainButton);
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 471157932..e63309528 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -9,7 +9,7 @@ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.sortie_enemy_rumor': '敵方有效兵力約 {0}（假消息 ×{1}）',
+     'ui.rival.ux.sortie_delegate': '交給部下',
+     'ui.rival.ux.sortie_command': '親自指揮',
+-    'ui.rival.ux.sortie_command_win': '親自打贏：占城，也抓得到俘虜。',
++    'ui.rival.ux.sortie_command_win_chance': '親自打贏：占城，也有機會抓到敵將。',
+     'ui.rival.ux.sortie_command_lose': '親自打輸：主將可能被擒。撤退也算一次。',
+     'ui.rival.ux.sortie_command_none': '現在不能親自指揮，請交給部下。',
+ };
+diff --git a/i18n-requests/personal-sortie.json b/i18n-requests/personal-sortie.json
+index 6aacb1680..030eb325c 100644
+--- a/i18n-requests/personal-sortie.json
++++ b/i18n-requests/personal-sortie.json
+@@ -16,8 +16,8 @@
+       "maxWidth": 6
+     },
+     {
+-      "key": "ui.rival.ux.sortie_command_win",
+-      "zhTW": "親自打贏：占城，也抓得到俘虜。",
++      "key": "ui.rival.ux.sortie_command_win_chance",
++      "zhTW": "親自打贏：占城，也有機會抓到敵將。",
+       "screen": "征伐出發確認窗",
+       "note": "一行說明",
+       "maxWidth": 22
+diff --git a/i18n-requests/pm1050-capture-chance.json b/i18n-requests/pm1050-capture-chance.json
+new file mode 100644
+index 000000000..3d8345a32
+--- /dev/null
++++ b/i18n-requests/pm1050-capture-chance.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-capture-chance",
++  "requests": [
++    {
++      "key": "battle.pow.escaped",
++      "zhTW": "敵將脫身走了，這一仗沒抓到人",
++      "screen": "戰鬥結算／戰報",
++      "note": "親自指揮打贏但沒抓到敵將",
++      "maxWidth": 20
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/PersonalSortie.test.ts b/tests/PersonalSortie.test.ts
+index 731519e3e..66af18de7 100644
+--- a/tests/PersonalSortie.test.ts
++++ b/tests/PersonalSortie.test.ts
+@@ -8,7 +8,7 @@ import { ServiceLoader, services } from '../assets/scripts/core/managers/Service
+ import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+-import { captiveCandidateIds } from '../assets/scripts/core/systems/EncounterCaptive';
++import { captiveCandidateIds, parseCaptureChance, rollCapture } from '../assets/scripts/core/systems/EncounterCaptive';
+ import { buildPersonalSortieEncounter, personalSortieFlagged } from '../assets/scripts/core/systems/PersonalSortie';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { campaignSortiesUsed, recordCampaignSortie } from '../assets/scripts/core/systems/RivalCampaignQuota';
+@@ -19,6 +19,7 @@ import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
+ import { sortie } from '../assets/scripts/ui/coreux/CampaignModel';
+ import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+ import { campaignHostOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import captureRulesJson from '../assets/resources/data/capture-rules.json';
+ import generalsJson from '../assets/resources/data/generals.json';
+ import rosters from '../assets/resources/data/rival-rosters.json';
+ import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
+@@ -71,7 +72,7 @@ async function withFlag<T>(search: string, run: () => T | Promise<T>): Promise<T
+ }
+ 
+ /** 真的戰場控制器＋真的結算橋接；俘虜走 _captureEnemyGeneral 原流程 */
+-async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false): Promise<void> {
++async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false, chance = 100, fieldCaptured = false): Promise<void> {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+@@ -82,12 +83,13 @@ async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonl
+     const bridge = new BattleUIBridge(ctx, {});
+     bridge.battleRewardSeed = 77;
+     bridge._lastEndedPayload = { result: results[0], retreated };
++    if (fieldCaptured) bridge.generalCaptures.push({ capturedFaction: Faction.Enemy, capturedGeneralId: e.enemyGeneralId, cause: 'duel-slain', tutorial: false, turn: 1 });
+     setRuntimeEncounter(e);
+     const loader = ServiceLoader.getInstance();
+     const original = ServiceLoader.getInstance;
+     const fake = Object.create(loader, {
+         session: { value: s },
+-        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? {} : { encounters: [] }) } },
++        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? { captureChancePercent: chance } : { encounters: [] }) } },
+     });
+     ServiceLoader.getInstance = (() => fake) as never;
+     try {
+@@ -302,5 +304,30 @@ export function createPersonalSortieSuite(): TestSuite {
+         }
+     }));
+ 
++    suite.test('抓人機率 40%：同一份存檔同一場固定，不動主亂數', async () => {
++        assert.equals(40, parseCaptureChance(captureRulesJson));
++        assert.equals(40, parseCaptureChance(null));
++        const rolls = Array.from({ length: 2000 }, (_, i) => rollCapture('save-a', `battle-${i}`, 40));
++        assert.equals(rolls.join(), rolls.map((_, i) => rollCapture('save-a', `battle-${i}`, 40)).join());
++        const rate = rolls.filter(Boolean).length / rolls.length;
++        assert.isTrue(rate > 0.36 && rate < 0.44, String(rate));
++        await withFlag('?personalSortie=1', async () => {
++            const taken: number[] = [];
++            for (let i = 0; i < 2; i++) {
++                const { s } = await newSession();
++                await bridgeSettle(s, plan(s), ['player-win'], false, 40);
++                taken.push(s.prison.pending.length);
++                assert.equals(rollCapture(s.clanUuid, 'battle-77', 40) ? 1 : 0, s.prison.pending.length);
++            }
++            const { s: none } = await newSession();
++            await bridgeSettle(none, plan(none), ['player-win'], false, 0);
++            assert.equals(0, none.prison.pending.length, '沒擲中不抓、也不遞補下一位');
++            const { s: field } = await newSession();
++            const e = plan(field);
++            await bridgeSettle(field, e, ['player-win'], false, 0, true);
++            assert.equals(e.enemyGeneralId, field.prison.pending[0]?.record.targetUid, '戰場上生擒的照抓');
++        });
++    });
++
+     return suite;
+ }
