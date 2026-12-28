@@ -3,7 +3,7 @@
  *
  * 規則：
  *   - 信裡的表情代號（{smile} 等）仍由 A 段邏輯給；這裡只把代號對應到貼圖檔名。
- *   - 愛心眼只給滿 20 歲：由呼叫端傳入 canRomance（core 的 canRomance，30 為不明佔位 → false）。
+ *   - 愛心眼只給滿 20 歲：由呼叫端傳入 canRomance（core 的 canRomance；年齡 null 為不明 → false，30 為正常年齡）。
  *     不給時，愛心眼位置改用「小花」替代。
  *   - 信尾貼圖只在「每 stickerEvery 封」且信裡有表情代號時才附。
  *
@@ -20,7 +20,7 @@
 
     /**
      * 能否使用愛心眼貼圖。canRomance 由呼叫端傳入（core 的 RedLetterLogic.canRomance）。
-     * 不明年齡（null／30 佔位）與未滿 20 皆為 false。
+     * 不明年齡（null）與未滿 20 皆為 false。
      */
     function heartEyesAllowed(personAge, canRomance) {
         return !!canRomance(personAge);

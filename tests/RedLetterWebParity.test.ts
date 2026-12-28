@@ -192,7 +192,7 @@ export function createRedLetterWebParitySuite(): TestSuite {
         }
     });
 
-    suite.test('姑娘貼圖：愛心眼只給滿 20 歲（30 為不明，不給）；不給時用小花替代', () => {
+    suite.test('姑娘貼圖：愛心眼只給滿 20 歲（不明 null 不給；30 為正常年齡可給）；不給時用小花替代', () => {
         const stickers = require('../tools_node/red-letter-web/stickers.js') as {
             heartEyesAllowed: (age: unknown, canRomanceFn: (a: unknown) => boolean) => boolean;
             stickerFor: (code: string, art: unknown, opts: { heartEyesOk: boolean }) => { key: string; file: string } | null;
@@ -200,7 +200,8 @@ export function createRedLetterWebParitySuite(): TestSuite {
         };
         const art = (content as unknown as { layout: { letterArt: unknown } }).layout.letterArt;
         assert.isFalse(stickers.heartEyesAllowed(null, canRomance as (a: unknown) => boolean), '不明年齡不給愛心眼');
-        assert.isFalse(stickers.heartEyesAllowed(30, canRomance as (a: unknown) => boolean), '30 為不明佔位，不給愛心眼');
+        assert.isFalse(stickers.heartEyesAllowed(null, canRomance as (a: unknown) => boolean), 'null 為不明，不給愛心眼');
+        assert.isTrue(stickers.heartEyesAllowed(30, canRomance as (a: unknown) => boolean), '30 為正常年齡（860d91f9 起不再當不明），滿 20 即給');
         assert.isFalse(stickers.heartEyesAllowed(19, canRomance as (a: unknown) => boolean), '未滿 20 不給愛心眼');
         assert.isTrue(stickers.heartEyesAllowed(20, canRomance as (a: unknown) => boolean), '滿 20 才給愛心眼');
         assert.isTrue(stickers.heartEyesAllowed(25, canRomance as (a: unknown) => boolean), '滿 20 才給愛心眼');
@@ -212,8 +213,8 @@ export function createRedLetterWebParitySuite(): TestSuite {
 
         const base = { letterArt: art, personId: 'huang_yueying', seq: 3, text: '信文 {sparkle} 尾', canRomance: canRomance as (a: unknown) => boolean };
         for (const seq of [3, 6, 9]) {
-            const hidden = stickers.stickerForLetter({ ...base, seq, personAge: 30 });
-            assert.isFalse(hidden?.key === '愛心眼', `第 ${seq} 封 30 歲不應出現愛心眼`);
+            const hidden = stickers.stickerForLetter({ ...base, seq, personAge: null });
+            assert.isFalse(hidden?.key === '愛心眼', `第 ${seq} 封年齡不明不應出現愛心眼`);
             const shown = stickers.stickerForLetter({ ...base, seq, personAge: 25 });
             assert.equals('愛心眼', shown?.key, `第 ${seq} 封滿 20 歲應出現愛心眼`);
         }
