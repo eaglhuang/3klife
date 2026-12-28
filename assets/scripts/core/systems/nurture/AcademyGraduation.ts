@@ -96,7 +96,7 @@ function containsAllFactors(
     return true;
 }
 
-/** 學府結業評級門檻（數值在 academy-growth-rules.json 的 rating.thresholds；12/09 調整為 S508／A468／B250，RatingScore 尺度見 academyRatingScore） */
+/** 學府結業評級門檻（現行 S641／A609／B574，出處 academy-growth-rules.json:514 rating.thresholds；RatingScore 尺度見 academyRatingScore） */
 export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
 
 /**
