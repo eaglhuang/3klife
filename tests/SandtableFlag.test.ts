@@ -4,7 +4,7 @@ import * as path from 'path';
 import { Node, UITransform } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { withNodes } from './UiKit.test';
-import { installSandtableEffects, parseSandtableEffects, sandtableBonus, sandtableEffectTable, sandtableYearLocked } from '../assets/scripts/core/systems/SandtableEffects';
+import { installSandtableEffects, parseSandtableEffects, sandtableBonus, sandtableEffectTable, sandtableEntryState, sandtableYearLocked } from '../assets/scripts/core/systems/SandtableEffects';
 import { sandtableTerritories } from '../assets/scripts/core/systems/SandtableTerritories';
 import { openSandtableFlagPage, openSandtableGuide, sandtableEffectText, sandtableV2Enabled } from '../assets/scripts/ui/coreux/SandtableFlagPage';
 
@@ -31,6 +31,13 @@ export function createSandtableFlagSuite(): TestSuite {
         assert.isTrue(sandtableYearLocked(3, table));
         assert.isFalse(sandtableYearLocked(4, table));
         assert.isFalse(sandtableYearLocked(0, null));
+    });
+
+    suite.test('入口狀態：第 1 年鎖著不亮點；開張後有旗才亮', () => {
+        assert.isTrue(sandtableEntryState(0, 3, null) === null);
+        assert.equals('true,false', Object.values(sandtableEntryState(3, 3, table)!).join());
+        assert.equals('false,true', Object.values(sandtableEntryState(4, 1, table)!).join());
+        assert.equals('false,false', Object.values(sandtableEntryState(4, 0, table)!).join());
     });
 
     suite.test('好處相加、套上限、杯賽只在命中時算；沒安裝就沒效果', () => {

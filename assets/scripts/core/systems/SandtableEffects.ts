@@ -63,3 +63,12 @@ export function sandtableBonus(markers: readonly string[], table: SandtableEffec
 export function sandtableYearLocked(totalSeasonsElapsed: number, table: SandtableEffectTable | null = installed): boolean {
     return !!table && Math.floor(totalSeasonsElapsed / 4) + 1 < table.unlockYearIndex;
 }
+
+/** 大廳入口的狀態：第 1 年鎖著；開張後還有旗可插就亮點。沒安裝效果表回 null（照原本顯示） */
+export function sandtableEntryState(
+    totalSeasonsElapsed: number, flagsLeft: number, table: SandtableEffectTable | null = installed,
+): { locked: boolean; dot: boolean } | null {
+    if (!table) return null;
+    const locked = sandtableYearLocked(totalSeasonsElapsed, table);
+    return { locked, dot: !locked && flagsLeft > 0 };
+}

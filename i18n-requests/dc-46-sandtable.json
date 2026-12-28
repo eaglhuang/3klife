@@ -147,6 +147,13 @@
       "screen": "lobby",
       "maxWidth": 22,
       "note": "第一年點天下沙盤的提示"
+    },
+    {
+      "key": "ui.sandflag.entry_locked",
+      "zhTW": "天下沙盤・第二年開張",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "第一年大廳入口狀態字"
     }
   ]
 }

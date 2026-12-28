@@ -398,7 +398,7 @@ import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_T
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
-import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
+import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableEntryState, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
 import { openSandtableFlagPage, openSandtableGuide, sandtableV2Enabled } from '../coreux/SandtableFlagPage';
 import { OFFICER_PROMOTION_FREEZE_TIMING, officerPromotionFreezeTitles, officerPromotionNoticeOf, officerPromotionRewardTotal } from '../../core/systems/HallMissionSettlement';
 import { playTitleFreeze } from '../core/TitleFreezeOverlay';
@@ -3616,6 +3616,10 @@ export class LobbyScene extends Component {
         const prisonView = this._prisonMenuView();
         // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
         const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
+        const sandtable = sandtableEntryState(session.gameTime.totalSeasonsElapsed, session.sandtableRemaining);
+        const sandtableBase = buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced);
+        const sandtableLabel = sandtable?.locked ? services().i18n.tr('ui.sandflag.entry_locked', '天下沙盤・第二年開張')
+            : sandtable?.dot ? `${sandtableBase} ●` : sandtableBase;
         const view = buildLobbyCityHubView({
             ...cityHubCityInput(this._cityHubCityProfiles(), session.playerHallMapSeat, this._cityHubCityId),
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
@@ -3638,14 +3642,14 @@ export class LobbyScene extends Component {
             openCategory: this._cityHubCategory,
             actionLabels: {
                 mercenary: featureIntroLabel('sworn', services().i18n.tr('ui.lobby.action.mercenary', '傭兵結義')),
-                sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+                sandtable: sandtableLabel,
                 prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
             },
             categoryBadges: {
                 ...(session.isAcademyActive ? { nurture: ' ●' } : {}),
-                ...(prisonView.dot ? { domestic: ' ●' } : {}),
+                ...(prisonView.dot || sandtable?.dot ? { domestic: ' ●' } : {}),
                 ...(mentorTenPullReady ? { shop: ' ●' } : {}),
             },
             hiddenActions: prisonView.visible ? undefined : new Set<LobbyActionId>(['prison']),
