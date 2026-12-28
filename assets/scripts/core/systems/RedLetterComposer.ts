@@ -18,6 +18,7 @@ import {
     type RedLetterKind,
 } from './RedLetterLogic';
 import {
+    standardTonesOf,
     topicPlanFor,
     type RedLetterAttitudeLevel,
     type RedLetterAttitudeResult,
@@ -329,8 +330,18 @@ function clamp(n: number, lo: number, hi: number): number {
     return Math.max(lo, Math.min(hi, n));
 }
 
-function toneOk(content: RedLetterContent, a: RedLetterTone, b: RedLetterTone): boolean {
-    return content.segments.toneCompat[a]?.includes(b) === true;
+/** 語氣能否相接：細語氣先換成標準語氣（對照表 FINE_TONE_MAP），任一組合在 toneCompat 內即可 */
+function toneOk(content: RedLetterContent, a: string, b: string): boolean {
+    const as = standardTonesOf(a);
+    const bs = standardTonesOf(b);
+    return as.some((x) => bs.some((y) => content.segments.toneCompat[x]?.includes(y) === true));
+}
+
+/** 段落能否接在 prevTone 之後：有 canFollowTones 時比對（細語氣換標準語氣），否則看 toneCompat */
+function canFollowTone(content: RedLetterContent, prevTone: string, s: { tone: string; canFollowTones?: string[] }): boolean {
+    if (!s.canFollowTones) return toneOk(content, prevTone, s.tone);
+    const ps = standardTonesOf(prevTone);
+    return s.canFollowTones.some((t) => standardTonesOf(t).some((x) => ps.indexOf(x) >= 0));
 }
 
 function findCharacter(content: RedLetterContent, personId: string) {
@@ -689,7 +700,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         const trustOk = (s: RedLetterSegmentEntry): boolean => !s.trustRange || (trust >= s.trustRange[0] && trust <= s.trustRange[1]);
         const toneOkHere = (s: RedLetterSegmentEntry): boolean => {
             if (prevTone === null) return true;
-            return s.canFollowTones ? s.canFollowTones.includes(prevTone) : toneOk(content, prevTone, s.tone);
+            return canFollowTone(content, prevTone, s);
         };
         // 同一人最近 RECENT_WINDOW 封內不重複用同一段（硬規則，不放寬）
         const baseOk = (s: RedLetterSegmentEntry): boolean => {
@@ -711,7 +722,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
-            && (o.canFollowTones ? o.canFollowTones.includes(tone) : toneOk(content, tone, o.tone)));
+            && canFollowTone(content, tone, o));
         let cands = pool.filter(baseOk);
         if (slot === 'reply' && picks.length === 0) cands = cands.filter((s) => openAfter(s.tone));
         if (slot === 'memory' && memoryEvent !== null && cands.length === 0) {

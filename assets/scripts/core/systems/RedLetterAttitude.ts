@@ -243,6 +243,33 @@ export function hasRecentInteraction(
     return interactions.some((it) => it.day <= today && today - it.day <= recentDays);
 }
 
+// ───────── 語氣對照（細語氣 → 標準語氣） ─────────
+
+/** 標準語氣（段落池的語氣鏈只用這 5 個） */
+export const STANDARD_TONES = ['calm', 'warm', 'lively', 'dry', 'tender'] as const;
+export type RedLetterStandardTone = (typeof STANDARD_TONES)[number];
+
+/**
+ * 細語氣 → 標準語氣（單一對照表）。細語氣保留在段落資料裡（那是人物個性），
+ * 只在判斷「前後語氣能否相接」時換成標準語氣。一個細語氣最多對到 2 個標準語氣。
+ */
+export const FINE_TONE_MAP: Readonly<Record<string, readonly RedLetterStandardTone[]>> = {
+    playful: ['lively'],
+    dry_humor: ['dry'],
+    gentle: ['calm', 'tender'],
+};
+
+/** 語氣的標準語氣集合：標準語氣回傳自己；細語氣查對照表；都不是回傳空陣列 */
+export function standardTonesOf(tone: string): readonly RedLetterStandardTone[] {
+    if ((STANDARD_TONES as readonly string[]).indexOf(tone) >= 0) return [tone as RedLetterStandardTone];
+    return Object.prototype.hasOwnProperty.call(FINE_TONE_MAP, tone) ? FINE_TONE_MAP[tone] : [];
+}
+
+/** 資料檢查用：語氣是否為標準 5 個或在對照表內 */
+export function isKnownTone(tone: string): boolean {
+    return standardTonesOf(tone).length > 0;
+}
+
 // ───────── 小工具 ─────────
 
 function clampNum(n: number, lo: number, hi: number): number {

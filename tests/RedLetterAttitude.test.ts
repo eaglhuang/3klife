@@ -7,10 +7,14 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     computeAttitude,
+    FINE_TONE_MAP,
     hasRecentInteraction,
+    isKnownTone,
     majorEventKey,
     pendingMajorEvent,
     playerHabit,
+    standardTonesOf,
+    STANDARD_TONES,
     topicPlanFor,
     type RedLetterAttitudeInput,
 } from '../assets/scripts/core/systems/RedLetterAttitude';
@@ -264,6 +268,62 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                     hasRecentInteraction: true,
                 }, seed);
                 assert.isTrue(r.mentioned, `seed ${seed} ${pid}: 應提到`);
+            }
+        }
+    });
+
+    suite.test('語氣對照：標準語氣回傳自己；細語氣查表；未知為空；每個細語氣對到 1～2 個標準語氣', () => {
+        assert.equals('lively', standardTonesOf('lively')[0], '標準語氣回傳自己');
+        assert.equals('lively', standardTonesOf('playful')[0], 'playful → lively');
+        assert.equals('dry', standardTonesOf('dry_humor')[0], 'dry_humor → dry');
+        assert.isTrue(standardTonesOf('gentle').indexOf('calm') >= 0 && standardTonesOf('gentle').indexOf('tender') >= 0, 'gentle → calm/tender');
+        assert.equals(0, standardTonesOf('no_such_tone').length, '未知語氣為空');
+        for (const fine of Object.keys(FINE_TONE_MAP)) {
+            const n = FINE_TONE_MAP[fine].length;
+            assert.isTrue(n >= 1 && n <= 2, `${fine} 對到 1～2 個`);
+            for (const t of FINE_TONE_MAP[fine]) {
+                assert.isTrue((STANDARD_TONES as readonly string[]).indexOf(t) >= 0, `${fine} 對到的必須是標準語氣`);
+            }
+        }
+        assert.isTrue(isKnownTone('playful') && isKnownTone('calm') && !isKnownTone('mystery'), 'isKnownTone');
+    });
+
+    suite.test('資料檢查：段落語氣都在標準 5 個或對照表內（列出不認得的句號）', () => {
+        const bad: string[] = [];
+        const badFollow: string[] = [];
+        const walk = (node: unknown, path: string): void => {
+            if (Array.isArray(node)) {
+                node.forEach((x, i) => walk(x, `${path}[${i}]`));
+                return;
+            }
+            if (!node || typeof node !== 'object') return;
+            const o = node as Record<string, unknown>;
+            const label = typeof o.id === 'string' ? o.id : path;
+            if (typeof o.tone === 'string' && !isKnownTone(o.tone)) bad.push(`${label}=${o.tone}`);
+            if (Array.isArray(o.canFollowTones)) {
+                for (const t of o.canFollowTones as string[]) {
+                    if (t === 'start') continue; // 句首哨兵，不是段落語氣
+                    if (!isKnownTone(t)) badFollow.push(`${label} canFollow=${t}`);
+                }
+            }
+            for (const k of Object.keys(o)) walk(o[k], `${path}.${k}`);
+        };
+        walk(CONTENT.segments, 'segments');
+        assert.equals(0, bad.length, `未知語氣句號：${bad.slice(0, 20).join(', ')}`);
+        assert.equals(0, badFollow.length, `未知 canFollowTones：${badFollow.slice(0, 20).join(', ')}`);
+    });
+
+    suite.test('互動段必出現：近四季有互動的封，互動段一定在信裡（多種子、六種事件、兩位紅顏）', () => {
+        const kinds: RedLetterEventKind[] = ['work', 'gift', 'battle', 'festival', 'neglect', 'quarrel'];
+        for (let seed = 1; seed <= 30; seed++) {
+            for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+                for (const ev of kinds) {
+                    const r = composeWith(pid, 9, [ev], {
+                        attitude: computeAttitude(attInput({ friendship: 60, trust: 50, lastInteractionDay: 99 })),
+                        hasRecentInteraction: true,
+                    }, seed);
+                    assert.isTrue(r.lines.some((l) => l.slot === 'memory'), `seed ${seed} ${pid} ${ev}: 必須有互動段`);
+                }
             }
         }
     });
