@@ -72,7 +72,7 @@
       "specialty": "涼州：戰馬與皮毛",
       "multipliers": {
         "cavalry": 1.12,
-        "trade": 1.05
+        "gold": 1.05
       }
     },
     "jing": {
@@ -86,7 +86,7 @@
       "specialty": "揚州：船",
       "multipliers": {
         "ships": 1.2,
-        "trade": 1.05
+        "gold": 1.05
       }
     },
     "yi": {
