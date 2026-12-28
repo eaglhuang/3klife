@@ -406,10 +406,36 @@ function fillPrev(text: string, prevLine: string): string {
 
 // ───────── 主線（第 1～6 封） ─────────
 
+/** 冷淡主線順延（總PM 裁定）：不產生信文、序號不推進；呼叫端不寄出本封，等態度回暖再寄 */
+function postponedMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
+    const { situation } = input;
+    return {
+        personId: situation.personId,
+        seq: situation.seq,
+        mode: 'main',
+        lines: [],
+        text: '',
+        usedEvents: [],
+        segIds: [],
+        choices: [],
+        trust: computeRedLetterTrust(situation.trust, input.history, input.content),
+        kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
+        recentRelaxed: 0,
+        toneFallback: 0,
+        attitude: 'cold',
+        attitudeReasons: input.attitude?.reasons ?? [],
+        plan: topicPlanFor('cold'),
+        postponed: true,
+        majorKey: null,
+        habitKind: null,
+        mentioned: false,
+    };
+}
+
 function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     const { content, situation, history } = input;
-    // 冷淡：第 1 封也要看得出來，走冷淡拼法（1～2 段、不提問、不回法），標為主線
-    if (String(input.attitude?.level) === 'cold') return { ...composeSixSegments({ ...input, mode: undefined }), mode: 'main' };
+    // 冷淡主線順延：不寫信文（postponed），序號不推進
+    if (String(input.attitude?.level) === 'cold') return postponedMainLine(input);
     const ch = findCharacter(content, situation.personId);
     const letter = ch?.letters.find((l) => l.letterNo === situation.seq);
     if (!ch || !letter) throw new Error(`red-letter: no main line for ${situation.personId} #${situation.seq}`);

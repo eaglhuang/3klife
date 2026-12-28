@@ -142,7 +142,9 @@ export function createRedLetterLogicSuite(): TestSuite {
         const s = sendMany({}, 'gen-a', 25);
         const box = s['gen-a'];
         assert.equals(RED_LETTER_CAP_PER_PERSON, box.letters.length, '上限 20');
-        assert.equals(6, box.letters[0].seq, '最舊 1～5 被丟');
+        // 規則：首封（seq 1）最後才丟；超過 20 封先丟最舊的未讀小事信（seq 2～6 共 5 封），故 seq 1 保留、7 起保留
+        assert.equals(1, box.letters[0].seq, '首封保留（最後才丟）');
+        assert.equals(7, box.letters[1].seq, '小事信 2～6 被丟，7 起保留');
         assert.equals(25, box.letters[box.letters.length - 1].seq, '最新保留');
         assert.equals(25, box.count, '總寄出數不受上限影響');
     });
@@ -171,8 +173,19 @@ export function createRedLetterLogicSuite(): TestSuite {
         assert.equals(22, resolveAgeForRomance(22) ?? -1, '正常年齡保留');
     });
 
+    suite.test('年齡邊界：17、18、19 不可浪漫，20 才可（ROMANCE_MIN_AGE=20）', () => {
+        assert.equals(20, ROMANCE_MIN_AGE, '門檻 20');
+        for (const age of [17, 18, 19]) assert.isFalse(canRomance(age), `${age} 歲不可浪漫`);
+        assert.isTrue(canRomance(20), '20 歲可浪漫');
+        assert.equals(1, allowedRedLetterKinds(18, 18).length, '雙方 18 只給問候');
+        assert.equals(1, allowedRedLetterKinds(17, 30).length, '玩家 17 只給問候');
+        assert.equals(1, allowedRedLetterKinds(30, 17).length, '對方 17 只給問候');
+        assert.equals(1, allowedRedLetterKinds(20, 19).length, '對方 19 只給問候');
+        assert.equals(4, allowedRedLetterKinds(20, 20).length, '雙方 20 才有 4 種');
+    });
+
     suite.test('年齡：愛慕類需雙方滿 20；18～19 與未成年只給友情；友情不限年齡', () => {
-        assert.equals(3, allowedRedLetterKinds(20, 20).length, '雙方滿 20 歲：愛慕來信、愛慕送禮、提親都可寫');
+        assert.equals(4, allowedRedLetterKinds(20, 20).length, '雙方滿 20 歲：問候＋愛慕來信、愛慕送禮、提親共 4（ROMANCE_MIN_AGE=20 算出）');
         assert.equals(1, allowedRedLetterKinds(19, 25).length, '玩家 19 歲只給友情');
         assert.equals(1, allowedRedLetterKinds(25, 18).length, '對方 18 歲只給友情');
         assert.equals(1, allowedRedLetterKinds(12, 25).length, '未成年只給友情');

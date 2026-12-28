@@ -24,10 +24,22 @@ import {
     type RedLetterSituation,
 } from '../assets/scripts/core/systems/RedLetterComposer';
 import type { RedLetterEntry, RedLetterInteraction } from '../assets/scripts/core/systems/RedLetterLogic';
+import type { RedLetterSegmentEntry } from '../assets/scripts/core/systems/RedLetterComposer';
 
 const build = require('../tools_node/red-letter-web/build.js') as { readContent: () => unknown };
 const CONTENT = build.readContent() as unknown as RedLetterContent;
 const EVENTS: RedLetterEventKind[] = ['work', 'gift', 'battle', 'festival', 'neglect', 'quarrel'];
+
+/** 測試用假內容：把主線態度句與重大事件句換成live文字（不改真實資料檔） */
+function fakeLiveContent(): RedLetterContent {
+    const c = JSON.parse(JSON.stringify(CONTENT)) as RedLetterContent;
+    const ma = c.segments.mainAttitude ?? {};
+    for (const lv of ['normal', 'friendly', 'close'] as const) {
+        ma.sun_shangxiang = { ...(ma.sun_shangxiang ?? {}), [lv]: { open: `測試開頭${lv}`, close: `測試結尾${lv}` } };
+    }
+    c.segments.mainAttitude = ma;
+    return c;
+}
 
 function attInput(over: Partial<RedLetterAttitudeInput>): RedLetterAttitudeInput {
     return { friendship: 0, trust: 0, mood: 'normal', lastInteractionDay: null, today: 100, ...over };
@@ -122,9 +134,9 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.equals('', r.text, '無信文');
     });
 
-    suite.test('主線非冷淡：依態度加開頭與結尾（佔位句）', () => {
+    suite.test('主線非冷淡：依態度加開頭與結尾（假內容注入）', () => {
         const r = composeRedLetter({
-            content: CONTENT,
+            content: fakeLiveContent(),
             situation: situationOf('sun_shangxiang', 1, []),
             history: [],
             recent: [],
@@ -134,6 +146,20 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isFalse(r.postponed, '非冷淡不順延');
         assert.equals('attitude-open', r.lines[0].slot, '有態度開頭');
         assert.equals('attitude-close', r.lines[r.lines.length - 1].slot, '有態度結尾');
+    });
+
+    suite.test('主線非冷淡：真實內容仍是佔位時，態度句整句略過、不出空白段、不外露佔位字', () => {
+        const r = composeRedLetter({
+            content: CONTENT,
+            situation: situationOf('sun_shangxiang', 1, []),
+            history: [],
+            recent: [],
+            rng: makeRedLetterRng(1),
+            attitude: computeAttitude(attInput({ friendship: 90, trust: 50 })),
+        });
+        assert.isFalse(r.lines.some((l) => l.slot === 'attitude-open' || l.slot === 'attitude-close'), '佔位態度句不進信');
+        assert.isTrue(r.lines.every((l) => l.text.trim().length > 0), '無空白段');
+        assert.isTrue(r.text.indexOf('待 Antigravity') < 0, '佔位字樣不外露');
     });
 
     suite.test('重大事件：四季內優先、取最近者、提過就不再重提', () => {
@@ -165,15 +191,39 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         }
     });
 
-    suite.test('重大事件有發生時，信裡提到且記下 key', () => {
+    suite.test('重大事件有發生時，信裡提到且記下 key（注入假重大事件句）', () => {
+        const c = JSON.parse(JSON.stringify(CONTENT)) as RedLetterContent;
+        const fakeSeg = { id: 'seg.hyy.major.test.school-grad', tone: 'warm', text: '測試重大事件句', major: 'school-grad', season: 'any', trustRange: [0, 100], canFollowTones: ['calm', 'warm', 'lively', 'dry', 'tender'] };
+        c.segments.extras!.huang_yueying.major = [fakeSeg as unknown as RedLetterSegmentEntry];
         const pending = pendingMajorEvent([{ kind: 'school-grad', day: 90 }], 100, []);
-        const r = composeWith('huang_yueying', 9, [], {
+        const r = composeRedLetter({
+            content: c,
+            situation: situationOf('huang_yueying', 9, []),
+            history: [],
+            recent: [],
+            rng: makeRedLetterRng(5),
             attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
             major: pending,
-        }, 5);
+        });
         assert.equals(pending!.key, r.majorKey, 'majorKey 回傳');
-        assert.isTrue(r.segIds.some((id) => id.indexOf('att.major.') === 0), '信中有重大事件段');
+        assert.isTrue(r.segIds.indexOf('seg.hyy.major.test.school-grad') >= 0, '信中有重大事件段');
         assert.isTrue(r.mentioned, '算作提到');
+    });
+
+    suite.test('重大事件真實內容仍佔位：不提、不出佔位字、不出空白段', () => {
+        const pending = pendingMajorEvent([{ kind: 'school-grad', day: 90 }], 100, []);
+        const r = composeRedLetter({
+            content: CONTENT,
+            situation: situationOf('huang_yueying', 9, []),
+            history: [],
+            recent: [],
+            rng: makeRedLetterRng(5),
+            attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+            major: pending,
+        });
+        assert.equals(null, r.majorKey, '佔位句不進信，不記 key');
+        assert.isTrue(r.text.indexOf('待 Antigravity') < 0, '佔位字樣不外露');
+        assert.isTrue(r.lines.every((l) => l.text.trim().length > 0), '無空白段');
     });
 
     suite.test('玩家常做的事：近 30 天同種 ≥3 次才算；不足或太舊不算', () => {
