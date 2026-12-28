@@ -59,6 +59,7 @@ import { ackAttackAlert, dismissAttackNotice } from '../../core/systems/LobbyAtt
 import { LobbyAttackNotice } from './LobbyAttackNotice';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
+import { bindV66ResTapReceiver } from './V66ResTapReceiver';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
 import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
@@ -182,6 +183,8 @@ export class LobbyHallScreenBinder {
     private _talkButtons: UiButtonHandle[] = [];
     /** 天下大地圖疊層（左側「圖」鈕打開；PROG-2-12206） */
     private readonly _worldMap = new WorldMapEntry(this._screenRoot);
+    /** v66 頂欄資源點擊事件的取消監聽 */
+    private _v66ResTapOff: Array<() => void> = [];
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
     };
@@ -208,6 +211,8 @@ export class LobbyHallScreenBinder {
         // QA 掛鉤（?qaWorldMap=1，僅預覽模式）：進大廳後自動開天下大地圖
         if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
         this._bindBubbleChoices();
+        // v66 頂欄糧草點擊（只加接收；開關 worldTableOn 關著時收到事件也不動作）
+        this._v66ResTapOff = bindV66ResTapReceiver(services().event, { openGranary: () => this._worldMap.openGranaryFromTopbar() });
         if (_deps.stage) this._createStage(_deps.stage);
         if (_deps.fxConfig) this._fx = this._createFxLayer(_deps.fxConfig);
     }

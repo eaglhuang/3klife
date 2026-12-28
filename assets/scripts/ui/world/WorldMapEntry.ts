@@ -25,7 +25,7 @@ import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { IntelGranaryPanel } from '../components/IntelGranaryPanel';
 import { createIntelGranaryPort, type IntelGranarySession } from '../components/IntelGranaryPort';
-import { worldTableOn } from '../../core/world/CityStartOwners';
+import { playerCityIds, worldTableOn } from '../../core/world/CityStartOwners';
 import { tr } from './anim/WorldMapI18n';
 import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -84,6 +84,13 @@ export class WorldMapEntry {
         if (panel && worldTableOn()) panel.setIntelOpener((kind, cityId) => this._openIntelGranary(panel, kind, cityId));
         if (panel) this._playWar(panel, false);
         return panel;
+    }
+
+    /** v66 頂欄糧草點擊：開大地圖並直接進糧倉畫面。只由大廳接收端在 worldTableOn 開著時呼叫。 */
+    openGranaryFromTopbar(): void {
+        const panel = this.open();
+        if (!panel) return;
+        this._openIntelGranary(panel, 'granary', playerCityIds(this._seat)[0] ?? '');
     }
 
     private _granaryPanel: IntelGranaryPanel | null = null;
