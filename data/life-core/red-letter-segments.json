@@ -1160,7 +1160,7 @@
         {
           "id": "seg.hyy.mem.01",
           "tone": "gentle",
-          "text": "聽說你剛忙完「{lastWork}」，手腳這麼俐落，難怪掌櫃們都愛找你幫忙。",
+          "text": "聽說你剛忙完{lastWork}，手腳這麼俐落，難怪掌櫃們都愛找你幫忙。",
           "season": "any",
           "trustRange": [
             0,
@@ -1177,7 +1177,7 @@
         {
           "id": "seg.hyy.mem.02",
           "tone": "gentle",
-          "text": "你上次送的「{lastGift}」我一直擺在書案左角，每次抬頭都能看到。",
+          "text": "你上次送的{lastGift}我一直擺在書案左角，每次抬頭都能看到。",
           "season": "any",
           "trustRange": [
             10,
@@ -1194,7 +1194,7 @@
         {
           "id": "seg.hyy.mem.03",
           "tone": "warm",
-          "text": "捷報傳回城裡時我正好在磨墨，聽說「{lastBattle}」大勝，真替你高興。",
+          "text": "捷報傳回城裡時我正好在磨墨，聽說{lastBattle}大勝，真替你高興。",
           "season": "any",
           "trustRange": [
             10,
@@ -1213,7 +1213,7 @@
         {
           "id": "seg.hyy.mem.04",
           "tone": "gentle",
-          "text": "聽聞「{lastBattle}」不太順手，勝負本是常事，先把傷與精神養好最要緊。",
+          "text": "聽說{lastBattle}的結果不如意，勝負本是常事，先把傷與精神養好最要緊。",
           "season": "any",
           "trustRange": [
             10,
@@ -1232,7 +1232,7 @@
         {
           "id": "seg.hyy.mem.05",
           "tone": "gentle",
-          "text": "上回「{lastFestival}」街上燈火很亮，我站在廊下看了一會兒，挺難得的。",
+          "text": "上回{lastFestival}街上燈火很亮，我站在廊下看了一會兒，挺難得的。",
           "season": "any",
           "trustRange": [
             10,
@@ -1268,7 +1268,7 @@
         {
           "id": "seg.hyy.mem.08",
           "tone": "calm",
-          "text": "上回「{lastWork}」留下的那點小問題，我順手畫了張簡圖，改天給你參考。",
+          "text": "上回{lastWork}留下的那點小問題，我順手畫了張簡圖，改天給你參考。",
           "season": "any",
           "trustRange": [
             15,
@@ -1359,7 +1359,7 @@
         {
           "id": "seg.hyy.mem.work.03",
           "tone": "warm",
-          "text": "{lastWork}那段日子，我常替你惦記著。",
+          "text": "{lastWork}之後，我常替你惦記著。",
           "needs": "event",
           "event": "work"
         },
@@ -1380,7 +1380,7 @@
         {
           "id": "seg.hyy.mem.gift.03",
           "tone": "warm",
-          "text": "收到{lastGift}那天，我還特意多泡了一壺茶。",
+          "text": "收到{lastGift}，我還特意多泡了一壺茶。",
           "needs": "event",
           "event": "gift"
         },
@@ -1401,7 +1401,7 @@
         {
           "id": "seg.hyy.mem.battle.02",
           "tone": "lively",
-          "text": "{lastBattle}那會兒，我在家裡坐立不安。",
+          "text": "聽到{lastBattle}的消息，我在家裡坐立不安。",
           "needs": "event",
           "event": "battle",
           "canFollowTones": [
@@ -1520,7 +1520,7 @@
         {
           "id": "seg.hyy.mem.work.x02",
           "tone": "warm",
-          "text": "{lastWork}那段路，我後來也走過一回，確實不好走。",
+          "text": "你跑差事的那段路，我後來也走過一回，確實不好走。",
           "needs": "event",
           "event": "work"
         },
@@ -1685,7 +1685,7 @@
         {
           "id": "seg.hyy.mem.c1",
           "tone": "calm",
-          "text": "聽說你忙完了「{lastWork}」，有事忙總是好的。",
+          "text": "聽說你忙完了{lastWork}，有事忙總是好的。",
           "season": "any",
           "trustRange": [
             0,
@@ -1706,7 +1706,7 @@
         {
           "id": "seg.hyy.mem.c2",
           "tone": "calm",
-          "text": "「{lastGift}」我收下了，已放進櫃子裡收好，多謝費心。",
+          "text": "{lastGift}我收下了，已放進櫃子裡收好，多謝費心。",
           "season": "any",
           "trustRange": [
             0,
@@ -1769,7 +1769,7 @@
         {
           "id": "seg.hyy.mem.n1",
           "tone": "calm",
-          "text": "聽說你剛忙完「{lastWork}」，手腳挺俐落，難怪掌櫃愛找你。",
+          "text": "聽說你剛忙完{lastWork}，手腳挺俐落，難怪掌櫃愛找你。",
           "season": "any",
           "trustRange": [
             20,
@@ -1790,7 +1790,7 @@
         {
           "id": "seg.hyy.mem.n2",
           "tone": "tender",
-          "text": "你上次送的「{lastGift}」挺實用的，我擺在書案左角。",
+          "text": "你上次送的{lastGift}挺實用的，我擺在書案左角。",
           "season": "any",
           "trustRange": [
             20,
@@ -1811,7 +1811,7 @@
         {
           "id": "seg.hyy.mem.n3",
           "tone": "tender",
-          "text": "上回「{lastFestival}」街上燈火很亮，我在廊下看了一會兒。",
+          "text": "上回{lastFestival}街上燈火很亮，我在廊下看了一會兒。",
           "season": "any",
           "trustRange": [
             20,
@@ -1832,7 +1832,7 @@
         {
           "id": "seg.hyy.mem.n4",
           "tone": "calm",
-          "text": "「{lastBattle}」的消息傳回城裡了，看來你這陣子沒少費心。",
+          "text": "{lastBattle}的消息傳回城裡了，看來你這陣子沒少費心。",
           "season": "any",
           "trustRange": [
             20,
@@ -1853,7 +1853,7 @@
         {
           "id": "seg.hyy.mem.f1",
           "tone": "warm",
-          "text": "捷報傳回時我正好在磨墨，聽說「{lastBattle}」大勝，真替你高興。",
+          "text": "捷報傳回時我正好在磨墨，聽說{lastBattle}大勝，真替你高興。",
           "season": "any",
           "trustRange": [
             50,
@@ -1874,7 +1874,7 @@
         {
           "id": "seg.hyy.mem.f2",
           "tone": "tender",
-          "text": "聽聞「{lastBattle}」不太順手，勝負本是常事，先把身子養好要緊。",
+          "text": "聽聞{lastBattle}不太順手，勝負本是常事，先把身子養好要緊。",
           "season": "any",
           "trustRange": [
             50,
@@ -1895,7 +1895,7 @@
         {
           "id": "seg.hyy.mem.f3",
           "tone": "calm",
-          "text": "上回「{lastWork}」留下的小難題，我順手畫了張簡圖給你參考。",
+          "text": "上回{lastWork}留下的小難題，我順手畫了張簡圖給你參考。",
           "season": "any",
           "trustRange": [
             50,
@@ -1937,7 +1937,7 @@
         {
           "id": "seg.hyy.mem.cl1",
           "tone": "lively",
-          "text": "你送的「{lastGift}」我天天用得上，你挑東西比我的尺還準。{wink}",
+          "text": "你送的{lastGift}我天天用得上，你挑東西比我的尺還準。{wink}",
           "season": "any",
           "trustRange": [
             80,
@@ -1958,7 +1958,7 @@
         {
           "id": "seg.hyy.mem.cl2",
           "tone": "tender",
-          "text": "「{lastBattle}」打得辛苦吧？等你回城，我備好熱茶聽你慢慢說。{tea}",
+          "text": "{lastBattle}打得辛苦吧？等你回城，我備好熱茶聽你慢慢說。{tea}",
           "season": "any",
           "trustRange": [
             80,
@@ -4497,7 +4497,7 @@
         {
           "id": "seg.ssx.mem.01",
           "tone": "lively",
-          "text": "聽說你剛把「{lastWork}」一口氣做完了？可以啊，動作比我射箭還快！",
+          "text": "聽說你剛把{lastWork}一口氣做完了？可以啊，動作比我射箭還快！",
           "season": "any",
           "trustRange": [
             0,
@@ -4514,7 +4514,7 @@
         {
           "id": "seg.ssx.mem.02",
           "tone": "lively",
-          "text": "你上次送的「{lastGift}」我很喜歡，天天帶在身邊，眼光真不錯！",
+          "text": "你上次送的{lastGift}我很喜歡，天天帶在身邊，眼光真不錯！",
           "season": "any",
           "trustRange": [
             10,
@@ -4532,7 +4532,7 @@
         {
           "id": "seg.ssx.mem.03",
           "tone": "lively",
-          "text": "聽說「{lastBattle}」打得漂亮極了！早知道我也跟著去城樓幫你敲鼓助威！",
+          "text": "聽說{lastBattle}打得漂亮極了！早知道我也跟著去城樓幫你敲鼓助威！",
           "season": "any",
           "trustRange": [
             10,
@@ -4551,7 +4551,7 @@
         {
           "id": "seg.ssx.mem.04",
           "tone": "warm",
-          "text": "聽說「{lastBattle}」吃了點虧，別放在心上！練武打仗哪有不摔跤的，下回贏回來！",
+          "text": "聽說{lastBattle}吃了點虧，別放在心上！練武打仗哪有不摔跤的，下回贏回來！",
           "season": "any",
           "trustRange": [
             10,
@@ -4570,7 +4570,7 @@
         {
           "id": "seg.ssx.mem.05",
           "tone": "playful",
-          "text": "上回「{lastFestival}」街上可真熱鬧，我戴著斗笠混在人群裡看了半天雜耍！",
+          "text": "上回{lastFestival}街上可真熱鬧，我戴著斗笠混在人群裡看了半天雜耍！",
           "season": "any",
           "trustRange": [
             10,
@@ -4621,7 +4621,7 @@
         {
           "id": "seg.ssx.mem.08",
           "tone": "warm",
-          "text": "上次你忙「{lastWork}」時看起來累壞了，這陣子記得多吃兩碗飯補回來！",
+          "text": "上次你忙{lastWork}時看起來累壞了，這陣子記得多吃兩碗飯補回來！",
           "season": "any",
           "trustRange": [
             15,
@@ -4698,7 +4698,7 @@
         {
           "id": "seg.ssx.mem.work.01",
           "tone": "warm",
-          "text": "{lastWork}那事我還惦記著，你跑得可辛苦了！",
+          "text": "{lastWork}我還惦記著，你跑得可辛苦了！",
           "needs": "event",
           "event": "work"
         },
@@ -4712,7 +4712,7 @@
         {
           "id": "seg.ssx.mem.work.03",
           "tone": "warm",
-          "text": "{lastWork}那陣子，我天天都問你累不累！",
+          "text": "你忙{lastWork}，我天天都問你累不累！",
           "needs": "event",
           "event": "work"
         },
@@ -4740,7 +4740,7 @@
         {
           "id": "seg.ssx.mem.battle.01",
           "tone": "lively",
-          "text": "{lastBattle}那天我可威風了，就是事後腿軟！",
+          "text": "{lastBattle}我可威風了，就是事後腿軟！",
           "needs": "event",
           "event": "battle",
           "canFollowTones": [
@@ -4782,7 +4782,7 @@
         {
           "id": "seg.ssx.mem.festival.01",
           "tone": "lively",
-          "text": "{lastFestival}那晚街上可真熱鬧，我戴著斗笠混在人群裡！",
+          "text": "{lastFestival}街上可真熱鬧，我戴著斗笠混在人群裡！",
           "needs": "event",
           "event": "festival",
           "canFollowTones": [
@@ -4873,7 +4873,7 @@
         {
           "id": "seg.ssx.mem.work.x02",
           "tone": "warm",
-          "text": "{lastWork}那段路我也跑過一遍，腿差點斷掉！",
+          "text": "你跑差事那段路我也跑過一遍，腿差點斷掉！",
           "needs": "event",
           "event": "work"
         },
@@ -5038,7 +5038,7 @@
         {
           "id": "seg.ssx.mem.c1",
           "tone": "calm",
-          "text": "聽說你把「{lastWork}」做完了，手腳倒是挺快。",
+          "text": "聽說你把{lastWork}做完了，手腳倒是挺快。",
           "season": "any",
           "trustRange": [
             0,
@@ -5058,7 +5058,7 @@
         {
           "id": "seg.ssx.mem.c2",
           "tone": "calm",
-          "text": "「{lastGift}」收到了，多謝你費心。",
+          "text": "{lastGift}收到了，多謝你費心。",
           "season": "any",
           "trustRange": [
             0,
@@ -5118,7 +5118,7 @@
         {
           "id": "seg.ssx.mem.n1",
           "tone": "lively",
-          "text": "聽說你剛把「{lastWork}」一口氣做完，動作比我射箭還快！",
+          "text": "聽說你剛把{lastWork}一口氣做完，動作比我射箭還快！",
           "season": "any",
           "trustRange": [
             20,
@@ -5138,7 +5138,7 @@
         {
           "id": "seg.ssx.mem.n2",
           "tone": "lively",
-          "text": "上次送的「{lastGift}」挺合我心意，我帶在身邊呢。",
+          "text": "上次送的{lastGift}挺合我心意，我帶在身邊呢。",
           "season": "any",
           "trustRange": [
             20,
@@ -5158,7 +5158,7 @@
         {
           "id": "seg.ssx.mem.n3",
           "tone": "lively",
-          "text": "上回「{lastFestival}」街上真熱鬧，我戴斗笠看了半天雜耍！",
+          "text": "上回{lastFestival}街上真熱鬧，我戴斗笠看了半天雜耍！",
           "season": "any",
           "trustRange": [
             20,
@@ -5178,7 +5178,7 @@
         {
           "id": "seg.ssx.mem.n4",
           "tone": "lively",
-          "text": "聽說「{lastBattle}」打贏了，挺厲害的嘛！",
+          "text": "聽說{lastBattle}打贏了，挺厲害的嘛！",
           "season": "any",
           "trustRange": [
             20,
@@ -5198,7 +5198,7 @@
         {
           "id": "seg.ssx.mem.f1",
           "tone": "lively",
-          "text": "「{lastBattle}」打得漂亮極了！早知道我也去城樓幫你敲鼓助威！",
+          "text": "{lastBattle}打得漂亮極了！早知道我也去城樓幫你敲鼓助威！",
           "season": "any",
           "trustRange": [
             50,
@@ -5218,7 +5218,7 @@
         {
           "id": "seg.ssx.mem.f2",
           "tone": "warm",
-          "text": "聽說「{lastBattle}」吃了點虧，別放這心上，下回咱們贏回來！",
+          "text": "聽說{lastBattle}吃了點虧，別放這心上，下回咱們贏回來！",
           "season": "any",
           "trustRange": [
             50,
@@ -5258,7 +5258,7 @@
         {
           "id": "seg.ssx.mem.f4",
           "tone": "warm",
-          "text": "上次忙「{lastWork}」累壞了吧？這陣子多吃兩碗飯補回來！",
+          "text": "上次忙{lastWork}累壞了吧？這陣子多吃兩碗飯補回來！",
           "season": "any",
           "trustRange": [
             50,
@@ -5278,7 +5278,7 @@
         {
           "id": "seg.ssx.mem.cl1",
           "tone": "lively",
-          "text": "你送的「{lastGift}」我很喜歡，回府就拿去跟侍女炫耀了一圈！{sparkle}",
+          "text": "你送的{lastGift}我很喜歡，回府就拿去跟侍女炫耀了一圈！{sparkle}",
           "season": "any",
           "trustRange": [
             80,
@@ -5298,7 +5298,7 @@
         {
           "id": "seg.ssx.mem.cl2",
           "tone": "warm",
-          "text": "「{lastBattle}」打得辛苦吧？等你回來我請吃熱湯麵補補氣！{smile}",
+          "text": "{lastBattle}打得辛苦吧？等你回來我請吃熱湯麵補補氣！{smile}",
           "season": "any",
           "trustRange": [
             80,
@@ -5338,7 +5338,7 @@
         {
           "id": "seg.ssx.mem.cl4",
           "tone": "lively",
-          "text": "「{lastFestival}」那天太好玩了，下次過節咱們約好一起逛夜市！{wink}",
+          "text": "{lastFestival}太好玩了，下次過節咱們約好一起逛夜市！{wink}",
           "season": "any",
           "trustRange": [
             80,

@@ -67,6 +67,11 @@ function contentWithoutRecentPool(): RedLetterContent {
 }
 
 /** 黃月英喪事的友好句（親近層沒有自己的池與 warm 句時，依取層順序用 friendly） */
+/** 親近（close）自己的大事池也算友好池之外的正確來源（68 句匯入後，親近有自己的喪事句） */
+function hyyFuneralClose(): string[] {
+    return (CONTENT.segments.extras?.huang_yueying?.major ?? [])
+        .filter((x) => x.major === 'funeral' && x.attitude === 'close').map((x) => x.text);
+}
 function hyyFuneralFriendly(): string[] {
     return (CONTENT.segments.extras?.huang_yueying?.major ?? [])
         .filter((x) => x.major === 'funeral' && x.attitude === 'friendly').map((x) => x.text);
@@ -276,7 +281,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
                 major: pending,
             });
-            const want = real ? hyyFuneralFriendly() : [GENERIC_MAJOR_LINES.funeral];
+            const want = real ? [...hyyFuneralFriendly(), ...hyyFuneralClose()] : [GENERIC_MAJOR_LINES.funeral];
             assert.isTrue(want.length > 0 && want.some((t) => r.text.indexOf(t) >= 0), `seed ${seed} 應有過世${real ? '友好' : '通用'}句`);
             assert.isFalse(/\{(smile|wink|sweat|think|sparkle|tea)\}/.test(r.text), `seed ${seed} 過世信不附貼圖代號`);
             assert.isFalse(/邀|來玩|一起|改天|下次/.test(r.text), `seed ${seed} 過世信不邀約`);
@@ -600,7 +605,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
                 major: pendingGen,
             });
-            assert.isTrue(hyyFuneralFriendly().some((t) => rFriendly.text.indexOf(t) >= 0), `seed ${seed}: 親近無自己的句時用 friendly 句`);
+            assert.isTrue([...hyyFuneralFriendly(), ...hyyFuneralClose()].some((t) => rFriendly.text.indexOf(t) >= 0), `seed ${seed}: 親近有自己的句用自己的句，否則用 friendly 句`);
         }
     });
 
