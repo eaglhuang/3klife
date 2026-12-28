@@ -1,0 +1,476 @@
+diff --git a/assets/scripts/core/services/RestartHint.ts b/assets/scripts/core/services/RestartHint.ts
+new file mode 100644
+index 0000000000..9075a02914
+--- /dev/null
++++ b/assets/scripts/core/services/RestartHint.ts
+@@ -0,0 +1,32 @@
++// @spec-source → PROG-2-12361 重新開始確認窗；r35 fx7 任務③「新局暫時不能換手機帶走」
++/**
++ * 重新開始的提示判斷（純邏輯，不依賴 cc，不碰畫面）。
++ *
++ * 只回傳「要不要顯示」與文字鍵；畫面端用 i18n 的同名鍵取字，缺譯時用 RESTART_HINT_FALLBACK 的繁中備援。
++ * 判斷依既有狀態：
++ *   - hasSave：目前有存檔（沒有存檔就不需要重新開始，不顯示）。
++ *   - cloudSyncOn：有設定同步伺服器（SyncManager.isServerConfigured）。單機沒有雲端，「換手機帶走」不適用，不顯示。
++ * 重新開始一定會開出新局（isPristineSave 為真的那種），所以只要有存檔且有雲端，就提醒玩家新局還不能帶走。
++ */
++
++/** 文字鍵（翻譯申請檔 i18n-requests/PROG-2-fx7-restart-clear.json 內） */
++export const RESTART_HINT_KEY = 'save.restart.hint.no_transfer';
++
++/** 內建繁中備援；不改主翻譯表 */
++export const RESTART_HINT_FALLBACK: Readonly<Record<string, string>> = {
++    [RESTART_HINT_KEY]: '新局暫時不能換手機帶走。',
++};
++
++export interface RestartHintState {
++    /** 目前有存檔 */
++    readonly hasSave: boolean;
++    /** 有設定同步伺服器（非單機） */
++    readonly cloudSyncOn: boolean;
++}
++
++/** 回傳要顯示的文字鍵；不顯示回 null */
++export function restartHintKey(state: RestartHintState): string | null {
++    if (!state.hasSave) return null;
++    if (!state.cloudSyncOn) return null;
++    return RESTART_HINT_KEY;
++}
+diff --git a/assets/scripts/core/storage/StorageClearPlanner.ts b/assets/scripts/core/storage/StorageClearPlanner.ts
+new file mode 100644
+index 0000000000..7aea14c26d
+--- /dev/null
++++ b/assets/scripts/core/storage/StorageClearPlanner.ts
+@@ -0,0 +1,180 @@
++// @spec-source → 總PM 1504 裁決（存檔空間不足：先引導匯出，再刪舊備份）；r35 fx7 任務④
++/**
++ * StorageClearPlanner — 清空間的純函式（不接畫面、不碰儲存後端）。
++ *
++ * 硬規定：
++ *   - 絕不刪正在玩的進度（kind 'active'）。
++ *   - 絕不刪唯一的英靈卡來源（某張卡只在這一格有一份，刪了就沒有）。
++ *   - 只刪 kind 為舊備份（restart-backup／pre-restore／swap）的項目；其他設定一律不碰。
++ * 流程：空間不足 → 先引導匯出（clearSpaceStep）→ 列出可刪項目 → 二次確認 → deleteBackupsVerified。
++ * deleteBackupsVerified 不改傳入的 store：先在副本上刪，刪後驗證通過才回新物件；任何一步失敗都回原物件。
++ */
++
++export type StorageEntryKind = 'active' | 'restart-backup' | 'pre-restore' | 'swap' | 'other';
++
++export interface StorageEntry {
++    readonly key: string;
++    readonly kind: StorageEntryKind;
++    /** 顯示名稱（畫面端可再用文字鍵覆蓋） */
++    readonly label: string;
++    readonly value: unknown;
++    /** 這一格裡帶著的英靈卡 id */
++    readonly spiritCardIds: readonly string[];
++}
++
++export type ClearBlockReason = 'ACTIVE_PROGRESS' | 'NOT_BACKUP' | 'ONLY_SPIRIT_CARD_SOURCE';
++
++export interface ClearableRow {
++    readonly key: string;
++    readonly label: string;
++    readonly kind: StorageEntryKind;
++    /** 占用字元數（JSON 長度；無法序列化為 0） */
++    readonly chars: number;
++    readonly deletable: boolean;
++    readonly reason?: ClearBlockReason;
++}
++
++const BACKUP_KINDS: ReadonlySet<StorageEntryKind> = new Set<StorageEntryKind>(['restart-backup', 'pre-restore', 'swap']);
++
++function charsOf(value: unknown): number {
++    try {
++        const s = JSON.stringify(value);
++        return typeof s === 'string' ? s.length : 0;
++    } catch {
++        return 0;
++    }
++}
++
++/** 某張英靈卡在 entries 裡除了 exceptKey 之外還有沒有別處帶著 */
++function cardHeldElsewhere(cardId: string, entries: readonly StorageEntry[], exceptKeys: ReadonlySet<string>): boolean {
++    return entries.some((e) => !exceptKeys.has(e.key) && e.spiritCardIds.includes(cardId));
++}
++
++/** ① 列出清空間列表：名稱、占用字元數、可刪與否與原因 */
++export function listClearable(entries: readonly StorageEntry[]): ClearableRow[] {
++    return entries.map((e): ClearableRow => {
++        const base = { key: e.key, label: e.label, kind: e.kind, chars: charsOf(e.value) };
++        if (e.kind === 'active') return { ...base, deletable: false, reason: 'ACTIVE_PROGRESS' };
++        if (!BACKUP_KINDS.has(e.kind)) return { ...base, deletable: false, reason: 'NOT_BACKUP' };
++        const self = new Set([e.key]);
++        const unique = e.spiritCardIds.some((c) => !cardHeldElsewhere(c, entries, self));
++        if (unique) return { ...base, deletable: false, reason: 'ONLY_SPIRIT_CARD_SOURCE' };
++        return { ...base, deletable: true };
++    });
++}
++
++export type ClearSpaceStep = 'EXPORT_FIRST' | 'OFFER_DELETE';
++
++/** 空間不足時的步驟：還沒匯出過就先引導匯出；匯出過才給刪除舊備份 */
++export function clearSpaceStep(state: { exported: boolean }): ClearSpaceStep {
++    return state.exported ? 'OFFER_DELETE' : 'EXPORT_FIRST';
++}
++
++export type DeleteFailReason =
++    | 'NOT_CONFIRMED'
++    | 'EMPTY_SELECTION'
++    | 'NOT_DELETABLE'
++    | 'DELETE_FAILED'
++    | 'VERIFY_ACTIVE_LOST'
++    | 'VERIFY_SPIRIT_SOURCE_LOST'
++    | 'VERIFY_PROTECTED_REMOVED';
++
++export type ClearStore = Record<string, unknown>;
++
++export type DeleteResult =
++    | { readonly ok: true; readonly store: ClearStore; readonly removed: readonly string[] }
++    | { readonly ok: false; readonly reason: DeleteFailReason; readonly store: ClearStore; readonly key?: string };
++
++export interface DeleteRequest {
++    /** 目前的存檔格（鍵 → 值）；函式不會修改它 */
++    readonly store: ClearStore;
++    readonly entries: readonly StorageEntry[];
++    readonly keys: readonly string[];
++    /** 第二次確認（畫面端按了「確定刪除」）；未確認一律不刪 */
++    readonly secondConfirmed: true;
++    /** 實際刪除一格；預設 delete。可注入以模擬中途失敗 */
++    readonly remove?: (store: ClearStore, key: string) => void;
++}
++
++const sameJson = (a: unknown, b: unknown): boolean => {
++    try { return JSON.stringify(a) === JSON.stringify(b); } catch { return a === b; }
++};
++
++/** ③ 刪後驗證：現行進度仍在且相同、所有英靈卡仍有來源、沒有受保護的項目被刪 */
++function verifyAfter(entries: readonly StorageEntry[], removed: ReadonlySet<string>, before: ClearStore, after: ClearStore): DeleteFailReason | null {
++    for (const e of entries) {
++        if (!removed.has(e.key)) continue;
++        if (e.kind === 'active' || !BACKUP_KINDS.has(e.kind)) return 'VERIFY_PROTECTED_REMOVED';
++    }
++    for (const e of entries) {
++        if (e.kind !== 'active') continue;
++        if (!(e.key in after) || !sameJson(before[e.key], after[e.key])) return 'VERIFY_ACTIVE_LOST';
++    }
++    const remaining = entries.filter((e) => !removed.has(e.key));
++    for (const e of entries) {
++        for (const c of e.spiritCardIds) {
++            if (!remaining.some((r) => r.spiritCardIds.includes(c))) return 'VERIFY_SPIRIT_SOURCE_LOST';
++        }
++    }
++    return null;
++}
++
++/**
++ * ②③ 刪除指定的舊備份，並驗證。
++ * 任何一步不符（未確認、空清單、有不可刪項目、刪除丟錯、刪後驗證不過）都回 ok:false，且回傳的 store 就是傳入的原物件。
++ */
++export function deleteBackupsVerified(req: DeleteRequest): DeleteResult {
++    const fail = (reason: DeleteFailReason, key?: string): DeleteResult => ({ ok: false, reason, store: req.store, ...(key ? { key } : {}) });
++    if (req.secondConfirmed !== true) return fail('NOT_CONFIRMED');
++    if (req.keys.length === 0) return fail('EMPTY_SELECTION');
++
++    const selected = new Set(req.keys);
++    const rows = listClearable(req.entries);
++    for (const key of req.keys) {
++        const row = rows.find((r) => r.key === key);
++        if (!row || !row.deletable) return fail('NOT_DELETABLE', key);
++    }
++    // 整批一起看：同一張卡若兩份都在選中的項目裡，刪了就沒有來源
++    for (const e of req.entries) {
++        if (!selected.has(e.key)) continue;
++        for (const c of e.spiritCardIds) {
++            if (!cardHeldElsewhere(c, req.entries, selected)) return fail('NOT_DELETABLE', e.key);
++        }
++    }
++
++    const work: ClearStore = { ...req.store };
++    const remove = req.remove ?? ((s: ClearStore, key: string) => { delete s[key]; });
++    try {
++        for (const key of req.keys) remove(work, key);
++    } catch {
++        return fail('DELETE_FAILED');
++    }
++    const removedSet = new Set(req.keys);
++    const bad = verifyAfter(req.entries, removedSet, req.store, work);
++    if (bad) return fail(bad);
++    return { ok: true, store: work, removed: [...req.keys] };
++}
++
++/** 畫面文字：內建繁中備援（主翻譯表不改，文字走 PROG 翻譯申請） */
++export const CLEAR_SPACE_FALLBACK: Readonly<Record<string, string>> = {
++    'save.clear.export_first': '存檔空間快滿了。先匯出一份存檔留著，再來清理舊備份。',
++    'save.clear.btn': '刪除舊備份',
++    'save.clear.confirm.title': '要刪除舊備份嗎？',
++    'save.clear.confirm.body': '只會刪除可以刪的舊備份。現在進行中的這局與唯一的英靈卡都會保留。刪除後無法復原。',
++    'save.clear.confirm.ok': '確定刪除',
++    'save.clear.done': '已刪除所選的舊備份。',
++    'save.clear.reason.ACTIVE_PROGRESS': '正在玩的進度，不能刪',
++    'save.clear.reason.NOT_BACKUP': '不是舊備份，不能刪',
++    'save.clear.reason.ONLY_SPIRIT_CARD_SOURCE': '是唯一的英靈卡來源，不能刪',
++    'save.clear.fail.DELETE_FAILED': '刪除沒有完成，存檔沒有任何改動。',
++    'save.clear.fail.VERIFY': '刪除後檢查沒有通過，存檔沒有任何改動。',
++    'save.clear.fail.NOT_DELETABLE': '所選項目裡有不能刪的，沒有刪除任何東西。',
++    'save.clear.empty': '沒有可以清理的舊備份。',
++};
++
++/** 失敗原因對應的文字鍵 */
++export function clearFailKey(reason: DeleteFailReason): string {
++    if (reason === 'DELETE_FAILED') return 'save.clear.fail.DELETE_FAILED';
++    if (reason === 'NOT_DELETABLE') return 'save.clear.fail.NOT_DELETABLE';
++    return 'save.clear.fail.VERIFY';
++}
+diff --git a/i18n-requests/PROG-2-fx7-restart-clear.json b/i18n-requests/PROG-2-fx7-restart-clear.json
+new file mode 100644
+index 0000000000..5a61d5f276
+--- /dev/null
++++ b/i18n-requests/PROG-2-fx7-restart-clear.json
+@@ -0,0 +1,103 @@
++{
++  "task": "PROG-2-fx7",
++  "requests": [
++    {
++      "key": "save.restart.hint.no_transfer",
++      "zhTW": "新局暫時不能換手機帶走。",
++      "screen": "title-settings",
++      "maxWidth": 20,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 重新開始確認窗的提示（有雲端同步且有存檔時顯示）。"
++    },
++    {
++      "key": "save.clear.export_first",
++      "zhTW": "存檔空間快滿了。先匯出一份存檔留著，再來清理舊備份。",
++      "screen": "title-settings",
++      "maxWidth": 60,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 空間不足時先引導匯出。"
++    },
++    {
++      "key": "save.clear.btn",
++      "zhTW": "刪除舊備份",
++      "screen": "title-settings",
++      "maxWidth": 8,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 清空間的按鈕（匯出之後才出現）。"
++    },
++    {
++      "key": "save.clear.confirm.title",
++      "zhTW": "要刪除舊備份嗎？",
++      "screen": "title-settings",
++      "maxWidth": 12,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 二次確認標題。"
++    },
++    {
++      "key": "save.clear.confirm.body",
++      "zhTW": "只會刪除可以刪的舊備份。現在進行中的這局與唯一的英靈卡都會保留。刪除後無法復原。",
++      "screen": "title-settings",
++      "maxWidth": 60,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 二次確認內文。"
++    },
++    {
++      "key": "save.clear.confirm.ok",
++      "zhTW": "確定刪除",
++      "screen": "title-settings",
++      "maxWidth": 8,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 二次確認的確定鈕。"
++    },
++    {
++      "key": "save.clear.done",
++      "zhTW": "已刪除所選的舊備份。",
++      "screen": "title-settings",
++      "maxWidth": 20,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 刪除成功提示。"
++    },
++    {
++      "key": "save.clear.reason.ACTIVE_PROGRESS",
++      "zhTW": "正在玩的進度，不能刪",
++      "screen": "title-settings",
++      "maxWidth": 14,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 列表：不可刪原因。"
++    },
++    {
++      "key": "save.clear.reason.NOT_BACKUP",
++      "zhTW": "不是舊備份，不能刪",
++      "screen": "title-settings",
++      "maxWidth": 14,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 列表：不可刪原因。"
++    },
++    {
++      "key": "save.clear.reason.ONLY_SPIRIT_CARD_SOURCE",
++      "zhTW": "是唯一的英靈卡來源，不能刪",
++      "screen": "title-settings",
++      "maxWidth": 16,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 列表：不可刪原因。"
++    },
++    {
++      "key": "save.clear.fail.DELETE_FAILED",
++      "zhTW": "刪除沒有完成，存檔沒有任何改動。",
++      "screen": "title-settings",
++      "maxWidth": 30,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 刪除中途失敗。"
++    },
++    {
++      "key": "save.clear.fail.VERIFY",
++      "zhTW": "刪除後檢查沒有通過，存檔沒有任何改動。",
++      "screen": "title-settings",
++      "maxWidth": 30,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 刪除後驗證失敗。"
++    },
++    {
++      "key": "save.clear.fail.NOT_DELETABLE",
++      "zhTW": "所選項目裡有不能刪的，沒有刪除任何東西。",
++      "screen": "title-settings",
++      "maxWidth": 30,
++      "note": "r35 fx7：存檔備份與重新開始；白話，不出現「AI」「系統」。{0}{1}…為佔位符，要原樣保留。 所選含不可刪項目。"
++    },
++    {
++      "key": "save.clear.empty",
++      "zhTW": "沒有可以清理的舊備份。",
++      "screen": "title-settings",
++      "maxWidth": 20,
++      "note": "r35 fx7：清空間列表沒有任何可刪項目時的空狀態文字。"
++    }
++  ]
++}
+diff --git a/tests/RestartHintAndClearSpace.test.ts b/tests/RestartHintAndClearSpace.test.ts
+new file mode 100644
+index 0000000000..03a7495253
+--- /dev/null
++++ b/tests/RestartHintAndClearSpace.test.ts
+@@ -0,0 +1,137 @@
++/**
++ * RestartHintAndClearSpace.test.ts — r35 fx7
++ *
++ * ③ 重新開始「新局暫時不能換手機帶走」提示：只回傳文字鍵或 null，不碰畫面。
++ * ④ 清空間純函式：列出可刪的舊備份、刪除指定項目（二次確認）、刪後驗證；畫面不在此檔。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { restartHintKey, RESTART_HINT_FALLBACK, RESTART_HINT_KEY } from '../assets/scripts/core/services/RestartHint';
++import {
++    listClearable,
++    deleteBackupsVerified,
++    clearSpaceStep,
++    CLEAR_SPACE_FALLBACK,
++    type StorageEntry,
++} from '../assets/scripts/core/storage/StorageClearPlanner';
++
++const ACTIVE: StorageEntry = { key: 'save_active', kind: 'active', label: '現行進度', value: { year: 3, gens: ['a', 'b'] }, spiritCardIds: ['spirit_1'] };
++const OLD_BACKUP: StorageEntry = { key: 'save_restart', kind: 'restart-backup', label: '上一局', value: { year: 1, junk: 'x'.repeat(200) }, spiritCardIds: ['spirit_1'] };
++const PRE_RESTORE: StorageEntry = { key: 'save_prerestore', kind: 'pre-restore', label: '還原前備份', value: { year: 2 }, spiritCardIds: [] };
++const SOLE_CARD: StorageEntry = { key: 'save_restart_card', kind: 'restart-backup', label: '上一局(唯一英靈卡)', value: { year: 1 }, spiritCardIds: ['spirit_9'] };
++const OTHER: StorageEntry = { key: 'settings_volume', kind: 'other', label: '音量', value: 0.5, spiritCardIds: [] };
++
++function storeOf(entries: readonly StorageEntry[]): Record<string, unknown> {
++    const out: Record<string, unknown> = {};
++    for (const e of entries) out[e.key] = e.value;
++    return out;
++}
++
++export function createRestartHintAndClearSpaceSuite(): TestSuite {
++    const suite = new TestSuite('重新開始提示與清空間純函式（r35 fx7）');
++
++    suite.test('提示：有雲端同步且有進度才顯示文字鍵；無存檔或無雲端都不顯示', () => {
++        assert.equals(RESTART_HINT_KEY, restartHintKey({ hasSave: true, cloudSyncOn: true }));
++        assert.equals(null, restartHintKey({ hasSave: false, cloudSyncOn: true }));
++        assert.equals(null, restartHintKey({ hasSave: true, cloudSyncOn: false }));
++        assert.equals('新局暫時不能換手機帶走。', RESTART_HINT_FALLBACK[RESTART_HINT_KEY]);
++    });
++
++    suite.test('列出：現行進度與其他設定不可刪，唯一英靈卡來源不可刪，一般舊備份可刪並附占用字元數', () => {
++        const rows = listClearable([ACTIVE, OLD_BACKUP, PRE_RESTORE, SOLE_CARD, OTHER]);
++        const byKey = new Map(rows.map((r) => [r.key, r]));
++        const must = (m: Map<string, { deletable: boolean; reason?: string; chars: number }>, k: string) => { const v = m.get(k); if (!v) throw new Error(k); return v; };
++        assert.equals(false, must(byKey, 'save_active').deletable);
++        assert.equals('ACTIVE_PROGRESS', must(byKey, 'save_active').reason);
++        assert.equals(false, must(byKey, 'settings_volume').deletable);
++        assert.equals('NOT_BACKUP', must(byKey, 'settings_volume').reason);
++        // spirit_1 在現行進度也有一份，所以上一局那份可刪
++        assert.equals(true, must(byKey, 'save_restart').deletable);
++        assert.isTrue(must(byKey, 'save_restart').chars > 200);
++        assert.equals(true, must(byKey, 'save_prerestore').deletable);
++        assert.equals(false, must(byKey, 'save_restart_card').deletable);
++        assert.equals('ONLY_SPIRIT_CARD_SOURCE', must(byKey, 'save_restart_card').reason);
++    });
++
++    suite.test('只刪舊備份：現行進度與其餘資料一個字不動', () => {
++        const entries = [ACTIVE, OLD_BACKUP, PRE_RESTORE, OTHER];
++        const store = storeOf(entries);
++        const res = deleteBackupsVerified({ store, entries, keys: ['save_restart', 'save_prerestore'], secondConfirmed: true });
++        assert.isTrue(res.ok);
++        if (!res.ok) return;
++        assert.equals(undefined, res.store['save_restart']);
++        assert.equals(undefined, res.store['save_prerestore']);
++        assert.equals(JSON.stringify(store['save_active']), JSON.stringify(res.store['save_active']));
++        assert.equals(JSON.stringify(store['settings_volume']), JSON.stringify(res.store['settings_volume']));
++        assert.equals(JSON.stringify(res.removed), JSON.stringify(['save_restart', 'save_prerestore']));
++    });
++
++    suite.test('唯一英靈卡來源保留：選到它會被擋，整批不刪', () => {
++        const entries = [ACTIVE, SOLE_CARD, OTHER];
++        const store = storeOf(entries);
++        const res = deleteBackupsVerified({ store, entries, keys: ['save_restart_card'], secondConfirmed: true });
++        assert.isFalse(res.ok);
++        assert.equals('NOT_DELETABLE', (res as { reason: string }).reason);
++        assert.equals(store, res.store);
++        assert.isTrue(store['save_restart_card'] !== undefined);
++    });
++
++    suite.test('同一卡有兩份備份時，一次刪光兩份會讓它變成唯一來源而被擋', () => {
++        const a: StorageEntry = { ...OLD_BACKUP, key: 'bk_a', spiritCardIds: ['spirit_7'] };
++        const b: StorageEntry = { ...PRE_RESTORE, key: 'bk_b', spiritCardIds: ['spirit_7'] };
++        const entries = [ACTIVE, a, b];
++        const store = storeOf(entries);
++        const res = deleteBackupsVerified({ store, entries, keys: ['bk_a', 'bk_b'], secondConfirmed: true });
++        assert.isFalse(res.ok);
++        assert.equals(store, res.store);
++        const one = deleteBackupsVerified({ store, entries, keys: ['bk_a'], secondConfirmed: true });
++        assert.isTrue(one.ok);
++    });
++
++    suite.test('刪除中途失敗不遺失：第二項刪除丟錯，回失敗且原存檔物件完全未改', () => {
++        const entries = [ACTIVE, OLD_BACKUP, PRE_RESTORE];
++        const store = storeOf(entries);
++        const before = JSON.stringify(store);
++        const res = deleteBackupsVerified({
++            store, entries, keys: ['save_restart', 'save_prerestore'], secondConfirmed: true,
++            remove: (s, key) => { if (key === 'save_prerestore') throw new Error('IO'); delete s[key]; },
++        });
++        assert.isFalse(res.ok);
++        assert.equals('DELETE_FAILED', (res as { reason: string }).reason);
++        assert.equals(before, JSON.stringify(store));
++        assert.equals(store, res.store);
++    });
++
++    suite.test('驗證失敗不刪：刪除後若現行進度會消失（模擬會誤刪現行鍵），回失敗且不改任何東西', () => {
++        const entries = [ACTIVE, OLD_BACKUP];
++        const store = storeOf(entries);
++        const before = JSON.stringify(store);
++        const res = deleteBackupsVerified({
++            store, entries, keys: ['save_restart'], secondConfirmed: true,
++            remove: (s, key) => { delete s[key]; delete s['save_active']; },
++        });
++        assert.isFalse(res.ok);
++        assert.equals('VERIFY_ACTIVE_LOST', (res as { reason: string }).reason);
++        assert.equals(before, JSON.stringify(store));
++    });
++
++    suite.test('未二次確認不刪；空清單不刪', () => {
++        const entries = [ACTIVE, OLD_BACKUP];
++        const store = storeOf(entries);
++        const noConfirm = deleteBackupsVerified({ store, entries, keys: ['save_restart'], secondConfirmed: false as unknown as true });
++        assert.isFalse(noConfirm.ok);
++        assert.equals('NOT_CONFIRMED', (noConfirm as { reason: string }).reason);
++        const empty = deleteBackupsVerified({ store, entries, keys: [], secondConfirmed: true });
++        assert.isFalse(empty.ok);
++        assert.equals('EMPTY_SELECTION', (empty as { reason: string }).reason);
++        assert.equals(storeOf(entries)['save_restart'], store['save_restart']);
++    });
++
++    suite.test('空清單列表：沒有任何項目時回空陣列，步驟與文字鍵可用', () => {
++        assert.equals(0, listClearable([]).length);
++        assert.equals('EXPORT_FIRST', clearSpaceStep({ exported: false }));
++        assert.equals('OFFER_DELETE', clearSpaceStep({ exported: true }));
++        assert.isTrue(CLEAR_SPACE_FALLBACK['save.clear.export_first'].length > 0);
++    });
++
++    return suite;
++}
