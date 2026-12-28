@@ -3,7 +3,7 @@
   "requests": [
     {
       "key": "battle.lordwar.title",
-      "zhTW": "{0}軍圍城",
+      "zhTW": "{0}圍城",
       "screen": "大廳出戰／戰鬥結算",
       "note": "圍城詢問窗標題，{0}＝勢力名",
       "maxWidth": 16
