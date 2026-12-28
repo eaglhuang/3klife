@@ -348,7 +348,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
-import { gateUnfinishedBattle } from '../../battle/views/BattleResumeSession';
+import { gateUnfinishedBattle, type UnfinishedGate } from '../../battle/views/BattleResumeSession';
 import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
@@ -7572,12 +7572,17 @@ export class LobbyScene extends Component {
 
     /** 有沒打完的戰鬥就直接接著打，不跳詢問；true＝本次出戰到此為止（已進戰場或留在大廳） */
     private async _yieldToUnfinishedBattle(): Promise<boolean> {
-        if (!battleResumeEnabled()) return false;
-        return (await gateUnfinishedBattle((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams))) !== 'free';
+        return (await this._unfinishedGate()) !== 'free';
+    }
+
+    private async _unfinishedGate(): Promise<UnfinishedGate> {
+        if (!battleResumeEnabled()) return 'free';
+        return gateUnfinishedBattle((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams));
     }
 
     private async _askBattleResume(): Promise<void> {
-        if (await this._yieldToUnfinishedBattle()) return; // 進戰場中：別的窗不要跳
+        // 只有真的進了戰場才停；留在大廳（接不起來已收掉、戰果還沒存好）要放行，否則領獎與季事件會一直排隊
+        if (await this._unfinishedGate() === 'entered') return;
         if (!this.node?.isValid) return;
         this._battleResumePending = false;
         this._openingPanels?.refreshOpeningLetter();

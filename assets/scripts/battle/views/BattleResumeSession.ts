@@ -219,10 +219,8 @@ export class BattleResumeRecorder {
         if (!this.resuming && !rematch) {
             const state = unfinishedBattle();
             if (state.kind === 'save-first') { this.refuse(SAVE_FIRST_TOAST); return; }
-            if (state.kind === 'resume') {
-                if (!takeAttempt(state.snapshot.battleId)) { this.refuse(GAVE_UP_TOAST); return; }
-                this.resuming = { snapshot: state.snapshot, mode: 'resume' };
-            }
+            // 沒經過大廳的接續（別的分頁剛開打）：這裡掛的是新一場的武將，硬接會對不上而清掉那一場；退回大廳由大廳接
+            if (state.kind === 'resume') { this.refused = true; this.eligible = false; return; }
         }
         writeOwner(this.token);
         this.claimed = true;
