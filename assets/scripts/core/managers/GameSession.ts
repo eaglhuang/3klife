@@ -7041,6 +7041,7 @@ export class GameSession implements AcademyRecordPort {
             generalInCity: (id) => this._roster.getAll().some((g) => g.id === id) && !this._isLeadGone(id),
             children: this._familyChildren().map((g) => ({ id: g.id, age: this.actualAgeOf(g.id) ?? g.age ?? 0 })),
             flagSet: (key) => this._storyMeta.flags[key] === true,
+            ageOf: (id) => this.actualAgeOf(id),
             fallbackGeneralIds,
         };
     }

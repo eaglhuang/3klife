@@ -30,7 +30,10 @@ export function springStreetEventPack(offer: SpringGiftOffer, dayKey: string): S
     const choices: StreetEventChoice[] = offer.options.map((o) => {
         const id = o.id.toLowerCase();
         // 沒有交情對象（沒人在場）時用 reply_none：台詞講清楚改給銀兩 20 的原因
-        const reply = offer.targetId ? 'reply' : 'reply_none';
+        // 1229：SP-03 A 交情對象未成年改走 reply_young（不爬樹）；其餘未成年仍用一般版（未成年硬規則只管喝酒、戀愛）
+        const reply = !offer.targetId ? 'reply_none'
+            : offer.targetMinor && offer.eventId === 'Y2-SP-03' && id === 'a' ? 'reply_young'
+            : 'reply';
         return { id, labelKey: `${base}.${id}.label`, replyKey: `${base}.${id}.${reply}`, effect: o.effect };
     });
     const event: StreetEvent = {

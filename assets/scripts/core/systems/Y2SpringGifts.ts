@@ -12,7 +12,10 @@
  * 旗標用既有 storyMeta.flags，鍵帶年季（flag_y2_sp_*）；旗標已寫入＝這件已給過。
  * 單件交情上限 8、單件親子上限 3（規格共用硬規格）。
  * 不負責：畫面、台詞（只給鍵）、扣款與入帳（呼叫端用 applyStreetEventOutcome）。
+ * 1229 補：交情對象的年齡帶進 offer（targetMinor，未滿 18 或年齡不明＝未成年，走 AdultGate 同一規則）；
+ * 同一武將同一季交情上限 20（SpringFriendshipSeasonLedger）。
  */
+import { isAdultAge } from '../../shared/rules/AgeGate';
 
 export interface SpringGiftEffect {
     /** 銀兩（正＝得到，負＝花費） */
@@ -107,6 +110,8 @@ export interface SpringGiftContext {
     readonly presentGeneralIds?: readonly string[];
     /** 好感（FriendshipService.get）；交情對象取最低者 */
     readonly affinityOf?: (generalId: string) => number;
+    /** 實際年齡（GameSession.actualAgeOf）；交情對象未成年時走 reply_young 台詞；省略＝年齡不明＝未成年 */
+    readonly ageOf?: (generalId: string) => number | undefined;
 }
 
 export interface SpringGiftOffer {
@@ -116,6 +121,8 @@ export interface SpringGiftOffer {
     readonly generalId: string | null;
     /** 交情對象（SP-01 為出場武將；SP-02、SP-03 為在場好感最低者）；沒人在場為 null */
     readonly targetId: string | null;
+    /** 交情對象是否未成年（未滿 18 或年齡不明）；沒有交情對象時為 false */
+    readonly targetMinor: boolean;
     /** 合格孩子；沒有就是 null（無子版） */
     readonly childId: string | null;
     /** 選項效果（已依有無孩子選版、已套上限、已換成交情對象／銀兩 20） */
@@ -198,7 +205,8 @@ export function resolveSpringGift(eventId: string, ctx: SpringGiftContext): Spri
         id: o.id,
         effect: settleTargetEffect(capSpringGiftEffect(child ? o.withChild : o.withoutChild), hasTarget),
     }));
-    return { eventId: def.id, flagKey: def.flagKey, generalId, targetId, childId: child?.id ?? null, options };
+    const targetMinor = targetId !== null && !isAdultAge(ctx.ageOf?.(targetId));
+    return { eventId: def.id, flagKey: def.flagKey, generalId, targetId, targetMinor, childId: child?.id ?? null, options };
 }
 
 /** 把選項效果轉成街頭小事結算用的效果（沒有的欄位不帶） */
