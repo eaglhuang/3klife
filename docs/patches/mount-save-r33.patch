@@ -1,0 +1,349 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 7367e64917..f6e283a183 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -33,5 +33,7 @@ import { isUnified, unificationSummary, type UnificationSummary } from '../syste
+ import type { WorldState } from '../../shared/lords/WorldState';
+ import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+-import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields } from '../storage/SaveExtraFields';
++import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
++import { mountOn, mountPersonId } from '../systems/mount/MountData';
++import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+@@ -6207,7 +6209,11 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+-    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單裡已經有他就歸零） */
++    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單或已領清單裡有他就歸零） */
+     private _releaseFameOnce(record: PowRecord): PowRecord {
+-        if (!personalSortieFlagged() || !this._prison.released.some((p) => p.targetUid === record.targetUid)) return record;
++        if (!personalSortieFlagged()) return record;
++        // 放走名單會在他回來投靠時移除，所以另看已領清單
++        const claimed = this._saveExtra.prisonerFameClaimed?.includes(record.targetUid)
++            || this._prison.released.some((p) => p.targetUid === record.targetUid);
++        if (!claimed) return record;
+         return { ...record, options: { ...record.options, releaseFame: 0 } };
+     }
+@@ -6582,4 +6588,7 @@ export class GameSession implements AcademyRecordPort {
+                 : this._prison.released,
+         };
++        if (resolution.released && personalSortieFlagged() && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
++            this._saveExtra = { ...this._saveExtra, prisonerFameClaimed: [...(this._saveExtra.prisonerFameClaimed ?? []), targetUid] };
++        }
+         if (resolution.cityTroopsSpent > 0) {
+             this._military = { ...this._military, cityTroops: Math.max(0, this._military.cityTroops - resolution.cityTroopsSpent) };
+@@ -8344,4 +8353,90 @@ export class GameSession implements AcademyRecordPort {
+     /** v66 底座：讀進來的選填欄位原樣保留，存檔時寫回（玩法尚未接入，不清進度）；沒有資料為空物件 */
+     private _saveExtra: SaveExtraFields = {};
++    /** ?mount=1：上次看到時是自家（在名冊、活著、沒被俘）的騎乘者 */
++    private _mountOwnRiders = new Set<string>();
++    /** ?mount=1：存檔裡認不得的坐騎紀錄，原樣寫回 */
++    private _mountUnknown: MountRecord[] = [];
++
++    /** 寫存檔前清理用的「已死亡」判斷（名冊裡這個人是戰死／亡故狀態） */
++    public isSaveExtraPersonDead(personId: string): boolean {
++        return this._rosterPersonsOf(mountPersonId(personId)).some(isGeneralDead);
++    }
++
++    private _rosterPersonsOf(who: string): GeneralConfig[] {
++        return this._roster.getAll().filter((g) => mountPersonId(g.id) === who || (!!g.templateId && mountPersonId(g.templateId) === who));
++    }
++
++    /** ?mount=1：自家騎乘者死亡／離隊／被俘，馬回馬廄；結果寫進存檔欄位。開關關著什麼都不動 */
++    private _syncMounts(): void {
++        const state = currentMountState();
++        if (!state) return;
++        const gone = new Set<string>();
++        const own = new Set<string>();
++        for (const row of state.list) {
++            const who = mountPersonId(row.h);
++            if (who === STABLE_HOLDER) continue;
++            const found = this._rosterPersonsOf(who);
++            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g));
++            if (usable) own.add(who);
++            // 斬首的敵將也會以亡故狀態進名冊，所以死亡要看原本是不是自家人
++            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || g.faction === Faction.Player)) gone.add(who);
++        }
++        this._mountOwnRiders = own;
++        const next = stableMountsOf(state, gone);
++        setMountState(next);
++        const records = [...mountRecordsOf(next), ...this._mountUnknown];
++        if (records.length > 0) this._saveExtra = { ...this._saveExtra, mounts: records };
++    }
++
++    /** ?mount=1：讀檔後用存檔的坐騎；沒有這欄就回開局 */
++    private _loadMounts(): void {
++        if (!mountOn()) return;
++        const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
++        this._mountUnknown = loaded?.rest ?? [];
++        this._mountOwnRiders = new Set();
++        setMountState(loaded?.state ?? null);
++        this._syncMounts();
++    }
++
++    /** ?mount=1：目前的馬廄；開關關著回 null */
++    public get mountState(): MountState | null {
++        this._syncMounts();
++        return currentMountState();
++    }
++
++    /** ?mount=1：收下取得的馬（付款由呼叫端處理）；收不了回 false */
++    public async acceptMountOffer(offer: Readonly<MountOffer>): Promise<boolean> {
++        const state = this.mountState;
++        if (!state || state.list.length >= SAVE_EXTRA_LIMITS.mountMax) return false;
++        const next = acceptMount(state, offer);
++        if (next === state) return false;
++        await this._commitMounts(next);
++        return true;
++    }
++
++    /** ?mount=1：配馬／換馬（舊馬回馬廄）；開關關著回 null */
++    public async assignMountTo(rowId: string, generalId: string, confirmed = false): Promise<MountAssignResult | null> {
++        const state = this.mountState;
++        if (!state) return null;
++        const roster = this._roster.getAll()
++            .filter((g) => !isGeneralDead(g) && !isCaptive(g))
++            .flatMap((g) => (g.templateId ? [g.id, g.templateId] : [g.id]));
++        const result = assignMount(state, rowId, generalId, roster, confirmed);
++        if (result.ok) await this._commitMounts(result.state);
++        return result;
++    }
++
++    /** ?mount=1：換下，馬回馬廄；只能換自家人的 */
++    public async unassignMountOf(generalId: string): Promise<void> {
++        const state = this.mountState;
++        if (!state || !this._mountOwnRiders.has(mountPersonId(generalId))) return;
++        await this._commitMounts(unassignMount(state, generalId));
++    }
++
++    private async _commitMounts(state: MountState): Promise<void> {
++        setMountState(state);
++        this._syncMounts();
++        if (this._autoSave && this._save) await this.save();
++    }
+ 
+     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
+@@ -13834,4 +13929,5 @@ export class GameSession implements AcademyRecordPort {
+         const friendshipPairs = friendshipService.exportPairs();
+         const friendshipActionLog = this._friendshipActions.snapshot();
++        this._syncMounts();
+         return {
+             ...withInventory,
+@@ -14388,4 +14484,5 @@ export class GameSession implements AcademyRecordPort {
+         publishWorldTable(null);
+         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
++        this._loadMounts();
+         if (this._postLoadHook) {
+             try {
+diff --git a/assets/scripts/core/systems/mount/MountStable.ts b/assets/scripts/core/systems/mount/MountStable.ts
+index 16fafab483..5df736ab0e 100644
+--- a/assets/scripts/core/systems/mount/MountStable.ts
++++ b/assets/scripts/core/systems/mount/MountStable.ts
+@@ -2,5 +2,5 @@
+  * MountStable — 坐騎的持有、配／換／卸、取得與舊裝備轉換（全是純函式，不改輸入）。
+  *
+- * 本輪只放記憶體：不寫存檔、不加存檔欄位。存檔欄位接上後，由呼叫端把 MountState 存起來。
++ * 存檔用既有的 mounts 欄位（id、y、h），由 GameSession 讀寫；這裡只負責兩種格式互換。
+  * 不扣錢、不判斷「城是否第一次打下」，那些由呼叫端負責。
+  *
+@@ -12,4 +12,5 @@ import {
+ } from './MountData';
+ import type { InventoryRecord } from '../InventoryProjection';
++import { SAVE_EXTRA_LIMITS, type MountRecord } from '../../storage/SaveExtraFields';
+ 
+ export const STABLE_HOLDER = 'stable';
+@@ -30,4 +31,58 @@ export interface MountState {
+ }
+ 
++/* 存檔 id＝「馬種~季內第幾季＋來源鍵（去掉 h:）」；年放在 y，所以取得季序 s＝y×4＋季。 */
++const KEY_MAX = SAVE_EXTRA_LIMITS.idMaxLen - 2
++    - Math.max(...[...FAMOUS_MOUNTS, ...COMMON_MOUNTS].map((d) => d.k.length));
++
++/** 來源鍵在存檔裡的寫法；太長（超過欄位上限）改用固定雜湊，讀回後仍認得出是同一次機會 */
++function saveKeyOf(rowId: string): string {
++    const key = rowId.replace(/^h:/, '');
++    if (key.length <= KEY_MAX) return key;
++    let h = 2166136261;
++    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
++    return `#${(h >>> 0).toString(36)}`;
++}
++
++/** 記憶體 → 存檔：同一匹（名馬同馬種）只寫一筆、同一人只掛一匹（多的回馬廄）；在馬廄的不寫 h */
++export function mountRecordsOf(state: MountState): MountRecord[] {
++    const out: MountRecord[] = [];
++    const seen = new Set<string>();
++    const riders = new Set<string>();
++    for (const row of state.list) {
++        const key = saveKeyOf(row.id);
++        const same = isFamousMount(row.k) ? row.k : key;
++        if (out.length >= SAVE_EXTRA_LIMITS.mountMax || seen.has(same)) continue;
++        seen.add(same);
++        const rec: MountRecord = { id: `${row.k}~${row.s % 4}${key}`, y: Math.floor(row.s / 4) };
++        const who = mountPersonId(row.h);
++        if (who !== STABLE_HOLDER && !riders.has(who)) {
++            rec.h = row.h;
++            riders.add(who);
++        }
++        out.push(rec);
++    }
++    return out;
++}
++
++/** 存檔 → 記憶體。認不得的紀錄（例如之後版本的馬種）原樣放在 rest，存檔時帶回去 */
++export function mountStateOfRecords(records: readonly MountRecord[]): { state: MountState; rest: MountRecord[] } {
++    const list: MountRow[] = [];
++    const rest: MountRecord[] = [];
++    for (const rec of records) {
++        const m = /^([^~]+)~([0-3])(.+)$/.exec(rec.id);
++        if (!m || !mountDefOf(m[1])) rest.push({ ...rec });
++        else if (!(isFamousMount(m[1]) && list.some((r) => r.k === m[1]))) {
++            list.push({ id: `h:${m[3]}`, k: m[1], h: rec.h ?? STABLE_HOLDER, s: rec.y * 4 + Number(m[2]) });
++        }
++    }
++    return { state: { list }, rest };
++}
++
++/** 這些人（mountPersonId 寫法）手上的馬回馬廄 */
++export function stableMountsOf(state: MountState, gone: ReadonlySet<string>): MountState {
++    if (!state.list.some((r) => gone.has(mountPersonId(r.h)))) return state;
++    return { list: state.list.map((r) => (gone.has(mountPersonId(r.h)) ? { ...r, h: STABLE_HOLDER } : r)) };
++}
++
+ /** 開局：名馬在歷史主人手上；無主的還沒問世 */
+ export function openingMountState(): MountState {
+@@ -107,5 +162,6 @@ export interface MountOffer {
+ export function rollMountOffer(state: MountState, c: Readonly<MountChance>): MountOffer | null {
+     const rowId = `h:${c.source}:${c.key}`;
+-    if (state.list.some((r) => r.id === rowId)) return null;
++    const key = saveKeyOf(rowId);
++    if (state.list.some((r) => saveKeyOf(r.id) === key)) return null;
+     const free = c.source !== 'caravan';
+     if (free) {
+diff --git a/tests/MountSave.test.ts b/tests/MountSave.test.ts
+new file mode 100644
+index 0000000000..6ee0095b72
+--- /dev/null
++++ b/tests/MountSave.test.ts
+@@ -0,0 +1,121 @@
++/**
++ * MountSave.test.ts — 坐騎與放走名聲已領的存讀：來回、同馬不重複、一人一匹、回馬廄、開關關著不寫鍵。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { saveExtraWriteFields } from '../assets/scripts/core/storage/SaveExtraFields';
++import {
++    acceptMount, mountRecordsOf, mountStateOfRecords, openingMountState, riddenMountOf, rollMountOffer, setMountState,
++    STABLE_HOLDER, type MountState,
++} from '../assets/scripts/core/systems/mount/MountStable';
++
++export function createMountSaveSuite(): TestSuite {
++    const suite = new TestSuite('坐騎存檔欄位');
++    const row = (id: string, k: string, h: string, s: number) => ({ id, k, h, s });
++
++    suite.test('格式來回；取得季序保留；長鍵不超過欄位上限且不重取', () => {
++        const state: MountState = { list: [...openingMountState().list, row('h:city:luoyang', 'common_1', STABLE_HOLDER, 7)] };
++        const records = mountRecordsOf(state);
++        const written = saveExtraWriteFields({ mounts: records }).mounts!;
++        assert.equals(JSON.stringify(records), JSON.stringify(written));
++        assert.equals(JSON.stringify(state), JSON.stringify(mountStateOfRecords(written).state));
++        const chance = { source: 'caravan' as const, key: 'x'.repeat(32), seed: 1, season: 3 };
++        let offered = null as ReturnType<typeof rollMountOffer>;
++        for (let seed = 0; !offered && seed < 200; seed++) offered = rollMountOffer({ list: [] }, { ...chance, seed });
++        const back = mountStateOfRecords(saveExtraWriteFields({ mounts: mountRecordsOf(acceptMount({ list: [] }, offered!)) }).mounts!).state;
++        assert.equals(1, back.list.length);
++        for (let seed = 0; seed < 200; seed++) assert.equals(null, rollMountOffer(back, { ...chance, seed }));
++    });
++
++    suite.test('同一匹只寫一筆、同一人只掛一匹；認不得的紀錄保留', () => {
++        const records = mountRecordsOf({
++            list: [row('h:a', 'mount_chitu', 'a', 0), row('h:b', 'mount_chitu', 'b', 0), row('h:c', 'common_1', 'A', 0), row('h:c', 'common_2', 'c', 0)],
++        });
++        assert.equals(2, records.length);
++        assert.equals(undefined, records[1].h);
++        assert.equals(1, mountStateOfRecords([{ id: 'future_horse~0x', y: 1 }]).rest.length);
++    });
++
++    const lead = { id: 'zhang-fei', name: 'zhang-fei', faction: 'player', hp: 100, maxHp: 100 } as never;
++    const mate = { id: 'guan-yu', name: 'guan-yu', faction: 'player', hp: 100, maxHp: 100 } as never;
++    const withSearch = async (search: string, run: () => Promise<void>): Promise<void> => {
++        const g = globalThis as unknown as { location?: unknown };
++        const before = g.location;
++        g.location = { search };
++        setPreviewUrlSwitches(true);
++        try { await run(); } finally { setPreviewUrlSwitches(false); g.location = before; setMountState(null); }
++    };
++    const memory = () => new MemoryStorageAdapter();
++    const open = async (storage: MemoryStorageAdapter, load: boolean) => {
++        const s = new GameSession(3);
++        const store = new InMemoryRosterStore([lead, mate]);
++        s.setRosterStore(store);
++        s.setSaveService(new PlayerSaveService(storage));
++        if (load) await s.load();
++        return { s, store };
++    };
++
++    suite.test('取得、配馬、換馬存讀回得來；離隊、死亡、被俘回馬廄', async () => {
++        await withSearch('?mount=1', async () => {
++            for (const how of ['leave', 'dead', 'captive']) {
++                setMountState(null);
++                const storage = memory();
++                const { s } = await open(storage, false);
++                assert.isTrue(await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) }));
++                assert.isTrue(await s.acceptMountOffer({ row: row('h:city:b', 'common_2', STABLE_HOLDER, 6) }));
++                await s.assignMountTo('h:city:a', 'guan-yu');
++                await s.assignMountTo('h:city:b', 'guan-yu');
++                await s.save();
++                setMountState(null);
++                const back = await open(storage, true);
++                const rows = () => back.s.mountState!.list.filter((r) => r.id.startsWith('h:city:'));
++                assert.equals(`${STABLE_HOLDER},guan-yu`, rows().map((r) => r.h).join());
++                const all = back.s.roster.slice();
++                if (how === 'leave') back.store.replaceAll(all.filter((g) => g.id !== 'guan-yu'));
++                else back.store.replaceAll(all.map((g) => (g.id !== 'guan-yu' ? g : how === 'dead' ? { ...g, status: 'dead' } : { ...g, captivity: { byFactionId: 'wei', sinceSeason: 0 } })) as never);
++                assert.equals(`${STABLE_HOLDER},${STABLE_HOLDER}`, rows().map((r) => r.h).join(), how);
++                assert.equals(how === 'dead', back.s.isSaveExtraPersonDead('guan_yu'));
++                assert.equals('mount_chitu', riddenMountOf(back.s.mountState!, 'lu-bu')!.k, '敵將的馬不動');
++            }
++        });
++    });
++
++    suite.test('開關關著：不寫鍵；檔裡原有的欄位原樣帶回', async () => {
++        await withSearch('', async () => {
++            const storage = memory();
++            const { s } = await open(storage, false);
++            const snap = await s.save() as unknown as Record<string, unknown>;
++            assert.isTrue(!('mounts' in snap) && !('prisonerFameClaimed' in snap));
++            assert.equals(null, s.mountState);
++            const kept = [{ id: 'common_1~0city:a', y: 1, h: 'nobody' }];
++            (s as unknown as { _saveExtra: object })._saveExtra = { mounts: kept };
++            await s.save();
++            const back = await open(storage, true);
++            assert.equals(JSON.stringify(kept), JSON.stringify((await back.s.save() as unknown as { mounts: unknown }).mounts));
++        });
++    });
++
++    suite.test('放走名聲已領記進存檔，放走名單清掉後仍不重給；開關關著不寫', async () => {
++        const target = { id: 'cao-ren', name: 'cao-ren', faction: 'enemy', hp: 100, maxHp: 100, rarityTier: 'ssr' } as never;
++        for (const search of ['?personalSortie=1', '']) {
++            await withSearch(search, async () => {
++                const storage = memory();
++                const { s } = await open(storage, false);
++                const fame = (await s.capturePrisoner(target))!.options.releaseFame;
++                assert.isTrue(fame > 0);
++                await s.resolvePrisoner('cao-ren', 'release');
++                (s as unknown as { _prison: { released: unknown[] } })._prison.released = [];
++                const snap = await s.save() as unknown as { prisonerFameClaimed?: string[] };
++                assert.equals(search ? 'cao-ren' : undefined, snap.prisonerFameClaimed?.join());
++                const back = await open(storage, true);
++                assert.equals(search ? 0 : fame, (await back.s.capturePrisoner(target))!.options.releaseFame);
++            });
++        }
++    });
++
++    return suite;
++}
