@@ -198,17 +198,7 @@ export const PLAYER_SAVE_LOADFAIL_BEST_SUFFIX = '.loadfail.best';
 /** 「還原上一局」覆蓋前，現在這份的原樣備份（鍵名 player.save.prerestore）：只留最近一份 */
 export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
-/** 傳承相關儲存（教官卡、英靈卡、歸檔、季結紀錄）；較早的整局備份沒收這幾鍵，缺鍵代表「沒備到」，不是「當時是空的」 */
-const LINEAGE_COMPANION_KEYS: readonly string[] = [
-    'mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
-    'branch_summaries', 'compaction_log', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly',
-];
-export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta', ...LINEAGE_COMPANION_KEYS];
-
-/** 這份整局資料有沒有收這一鍵；只有傳承鍵允許沒收（舊備份） */
-function holdsCompanion(env: { companions: Record<string, unknown> }, key: string): boolean {
-    return key in env.companions || !LINEAGE_COMPANION_KEYS.includes(key);
-}
+export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
 export const PLAYER_SAVE_SCHEMA_VERSION = 1;
 
@@ -1231,7 +1221,7 @@ function comparable(value: unknown): string {
 
 /** 兩份整局資料不同的地方（snapshot／roster／附屬鍵名）；附屬鍵逐一比，漏鍵與內容不同都算 */
 function envelopeDiff(a: RestartEnvelope, b: RestartEnvelope): string[] {
-    const diff = PLAYER_SAVE_COMPANION_KEYS.filter((key) => holdsCompanion(b, key) && comparable(a.companions[key]) !== comparable(b.companions[key]));
+    const diff = PLAYER_SAVE_COMPANION_KEYS.filter((key) => comparable(a.companions[key]) !== comparable(b.companions[key]));
     if (comparable(a.snapshot) !== comparable(b.snapshot)) diff.push('snapshot');
     if (comparable(a.roster) !== comparable(b.roster)) diff.push('roster');
     return diff;
@@ -1739,7 +1729,6 @@ export class PlayerSaveService {
         this._seenRev = seen === rev ? rev + 1 : seen;
         this._readRev = null;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
-            if (!holdsCompanion(env, key)) continue;
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);
             else await this._adapter.set(key, value);
@@ -1815,7 +1804,6 @@ export class PlayerSaveService {
         if (!pair) return false;
         const [own, other] = pair;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
-            if (!holdsCompanion(own, key) || !holdsCompanion(other, key)) continue;
             const live = comparable(await this._adapter.get<unknown>(key));
             if (live !== comparable(own.companions[key]) && live === comparable(other.companions[key])) return true;
         }
