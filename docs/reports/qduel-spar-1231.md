@@ -1,26 +1,27 @@
-# 玩家切磋 ?qduel=1 增量 (qduel-spar-1231b)
+# 玩家切磋 ?qduel=1 增量 (qduel-spar-1231c)
 
 ## 基底
-- 1231b 套在 1231a 上（1231a＝r13＋docs/patches/qduel-spar-1231a.patch）。git apply --check 通過。
+- 1231c 套在 r13＋1231a＋1231b 上（1231b 在 1231a 之上）。在乾淨工作樹依序 git apply 1231a→1231b→1231c 皆通過。
 
-## 本次完成（寫回接線，仍鎖 PREVIEW＋?qduel=1）
-- 輕傷寫回：OfflineMissionService.injureGeneral（新，IMissionService 同步加；MissionEventKind 加 'injure'）。寫進既有 generalStates.injuredUntil（同人取較晚到期季），沿用 :89 受傷不可派遣、advanceSeason 到期清除、MissionSave.ts:95 存檔。
-- 呼叫點：ui/life/cocos/LifeCityMapPanel.ts startSpar 的 then（只在 ?qduel=1 下有入口）。寫回決定為純函式 sparWriteBack（core/life/duel/DuelSparFlow.ts）：未結算、主角／未成年／子嗣免傷不寫。
-- 好感：applyFriendshipAction('life_auto_greet', 對方)，經 GameSession 既有路徑，套 SEASON_FRIENDSHIP_CAP＝20（core/systems/SeasonFriendshipCap.ts，:1544 _allowSeasonFriendship），另有該行為每對每季 2 次。
-- 受傷中的武將：候選標為輕傷，接受率 −20%。
-- 友好輕傷係數：life-duel.json sparFriendlyInjuryChance＝0.1（總PM 1228-0820）。
-- 同一場不重複：DuelSpar 記憶體鍵＋流程 runner；重開後是新的一場（種子隨機）。不新增存檔欄位。
-- 文字（事實）：選模式說明寫 10% 輕傷、休養一季、子女與未成年不受傷；結果寫「好感已結算；受傷者休養期間不能派出」。
+## 本次完成（仍鎖 PREVIEW＋?qduel=1）
+- 子女免傷改用家族登記：shared/family 的 kind 為 biological／adopted／retainerChild 即免傷，不分成年（DuelSpar.ts sparFamilyChild；DuelSparFlow.ts sparCandidateOf 帶 isChild）。配偶與無登記不算。
+- 「10%」不再寫死：選模式說明的 10% 由 life-duel.json sparFriendlyInjuryChance 代入；後備字與 i18n 申請檔改為 {0}。
+- 道場「找人切磋」：ui/components/lineage/LineagePagesView.ts 頁尾按鈕（僅道場頁、橫拿在抽傳承卡左、直拿在頁尾上一列）。流程在 ui/life/cocos/DuelSparLaunch.ts：名單＝在城且 checkDuelInvite 通過者，附願意／看心情／不太想（接受率＝對自家可派武將的平均友誼＋修正，分級 ≥0.6／≥0.3／其餘）。空名單顯示說明文字。沿用同一 DuelSparPanel、atArena＝true、同一寫回（好感 applyFriendshipAction、輕傷 injureGeneral）。
+- 載圖失敗：DuelSparPanel.loadFrames 逐人 try/catch，失敗回 null，改用徽章，不丟例外。
+- DuelStageView、DuelSim、DuelInvite 未改。
 
-## 未完成（停下回報）
-- 道場入口：ui/components/lineage/LineagePagesView.ts 內沒有切磋按鈕（grep 無「切磋」），:565–587 是頁尾按鈕排版，沒有對手名單與面板掛點。未接。
-- 子女免傷：名冊武將沒有 isChild 欄位，只靠 stage（birth／unveiling）免傷。子女判定需總PM指定欄位。
-- 季序假設：任務服務的 season 與 session.currentSeasonIndex（totalSeasonsElapsed）視為相同，未實測。
+## 未完成／需注意
+- 道場按鈕的版面未在遊戲內目視確認（頁尾已三等分，新鈕是加在旁邊或上一列）。
+- 道場釋放呼叫點：ui/components/lineage/LineagePagesView.ts（PageBack 按鈕先 disposeDojoSpar；paintLineagePages 對 root 掛 NODE_DESTROYED 也呼叫）。等待中的選人窗或演出離開時，panel.destroy 會以 null 結束流程；此行為由既有 runner reset 測試覆蓋，NODE_DESTROYED 的實際觸發只做了靜態檢查，未在引擎內實測。
+- dojoSparRowsOf（名單純函式）已有 6 條單元測試（LifeDuelSparDojo）：空名單、單人、重傷排除、三級接受度、輕傷互抵、名字帶出。
+- 季序假設（任務服務 season＝session.currentSeasonIndex）未實測。
+- 接受率為粗估（平均友誼），實際仍以既有 seed 擲骰決定。
 
 ## 驗證
 - tsc -p tsconfig.test.json --noEmit：0 錯。
-- 聚焦：SparInjury 5/5（寫回→存檔→重載仍受傷、到期清除、取較晚季＋冪等、未成年不寫、成年寫、重複不寫）；LifeDuelSpar 10/10；LifeDuelSparFlow 8/8；LifeDuel 16/16；I18nMissingKeys 4/4；UiSelfDrawGuard 4/4。未跑全套；MissionProjection 只改了型別假件，未單獨跑。
-- check-resource-bypass.js exit 0（無新增）；check-api-bypass.js exit 0（減少 1 處，資訊）。
+- 聚焦：SparInjury 5/5；LifeDuelSpar 15/15（新增：家族子女免傷、成年子女免傷、非子女仍可能受傷、接受率與分級、10% 不寫死）；LifeDuelSparDojo 6/6；LifeDuelSparFlow 8/8；LifeDuel 16/16；I18nMissingKeys 4/4；UiSelfDrawGuard 4/4。未跑全套。
+- check-resource-bypass.js exit 0（無新增，減少 19 處）；check-api-bypass.js exit 0（減少 1 處，資訊）。
+- i18n-requests-check：無錯（既有無關警告）；「知道了」與既有 key 同字，為 WARN 非錯誤。
 
 ## 自查
-① 有得選：是　② 有回應：是（拒絕、結果、受傷提示）　③ 接得上：部分（大街寫回已接；道場未接）　④ 可以調：是（life-duel.json 係數）
+① 有得選：是（大街與道場兩個入口）　② 有回應：是（拒絕、名單為空、結果、受傷提示）　③ 接得上：是（寫回兩入口共用）　④ 可以調：是（life-duel.json 係數；接受率修正在 checkDuelInvite 的 cfg）

@@ -1,0 +1,588 @@
+diff --git a/assets/scripts/core/life/duel/DuelSpar.ts b/assets/scripts/core/life/duel/DuelSpar.ts
+index 70e960dbeb..0b3466e46b 100644
+--- a/assets/scripts/core/life/duel/DuelSpar.ts
++++ b/assets/scripts/core/life/duel/DuelSpar.ts
+@@ -110,9 +110,23 @@ export function friendlyWinnerOf(res: DuelResult): DuelSide | null {
+ }
+ 
+ /** 邀戰接受率（0～1）：友誼/100＋checkDuelInvite 的修正，夾在 [0,1]；用 seed 擲骰。 */
++export function sparAcceptRate(affinity: number, acceptDelta: number): number {
++    return Math.min(1, Math.max(0, affinity / 100 + acceptDelta));
++}
++
++/** 接受度的粗分級（給畫面用）：願意／看心情／不太想。 */
++export function sparAcceptLevel(p: number): 'high' | 'mid' | 'low' {
++    return p >= 0.6 ? 'high' : p >= 0.3 ? 'mid' : 'low';
++}
++
+ export function sparAccepts(seed: number, affinity: number, acceptDelta: number): boolean {
+-    const p = Math.min(1, Math.max(0, affinity / 100 + acceptDelta));
+-    return createLifeRng((seed ^ 0x51ed27) >>> 0)() < p;
++    return createLifeRng((seed ^ 0x51ed27) >>> 0)() < sparAcceptRate(affinity, acceptDelta);
++}
++
++/** 家族登記判子嗣：生子、養子女、家臣子嗣，不分成年與否（成年子女也免傷）。 */
++export function sparFamilyChild(get: (id: string) => { kind: string } | undefined, id: string): boolean {
++    const r = get(id);
++    return !!r && (r.kind === 'biological' || r.kind === 'adopted' || r.kind === 'retainerChild');
+ }
+ 
+ /** 切磋結算：資格與接受 → 扣一次互動（經 quota）→ 既有判定 → 套用玩家規則。 */
+diff --git a/assets/scripts/core/life/duel/DuelSparFlow.ts b/assets/scripts/core/life/duel/DuelSparFlow.ts
+index f97879f378..dd9e899038 100644
+--- a/assets/scripts/core/life/duel/DuelSparFlow.ts
++++ b/assets/scripts/core/life/duel/DuelSparFlow.ts
+@@ -82,6 +82,8 @@ export interface SparSourceGeneral {
+     str?: number;
+     int?: number;
+     age?: number;
++    /** 家族登記為子嗣／養子女（呼叫端用 sparFamilyChild 從家族登記判定）；免傷 */
++    isChild?: boolean;
+ }
+ 
+ /** 名冊武將 → 切磋候選：武力＝str、智力＝int（缺值給 50），階段由年齡推。 */
+@@ -93,6 +95,7 @@ export function sparCandidateOf(g: SparSourceGeneral, deriveStage: (age: number)
+             force: g.str ?? 50,
+             intellect: g.int ?? 50,
+             stage: g.age === undefined ? 'adult' : deriveStage(Math.max(0, g.age)),
++            isChild: g.isChild === true,
+         },
+     };
+ }
+diff --git a/assets/scripts/ui/components/lineage/LineagePagesView.ts b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+index b4883e93c7..7e10327eca 100644
+--- a/assets/scripts/ui/components/lineage/LineagePagesView.ts
++++ b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+@@ -31,6 +31,9 @@ import { dojoCandidateLines, dojoCandidateRowsFromSession, paintDojoCandidates }
+ import { LifeFindButton, type LifeFindButtonHandle } from '../../life/cocos/LifeFindButton';
+ import { findButtonSize, unitOf } from '../../life/LifeFindButtonLayout';
+ import { isLineageDojoPageShown } from '../general-detail/DetailFindButtonRule';
++import { PREVIEW } from 'cc/env';
++import { qDuelEnabled } from '../../../core/life/duel/DuelSparFlow';
++import { startDojoSpar, disposeDojoSpar, sparTranslate } from '../../life/cocos/DuelSparLaunch';
+ import {
+     addLineageNode, dressLineageTitan, drawLineageFrame, formatLineageText, LINEAGE_TITAN_TEXT, lineageLabel, paintLineageCard, paintLineageTreePage,
+     type LineageTextTranslator,
+@@ -553,10 +556,17 @@ function render(root: Node): void {
+         current.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
+         render(root);
+     });
+-    const backButton = ensureButton(root, 'PageBack', () => STATES.get(root)?.content.onBack?.());
++    const backButton = ensureButton(root, 'PageBack', () => {
++        disposeDojoSpar(root);
++        STATES.get(root)?.content.onBack?.();
++    });
+     const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.dojoPort && !state.browse;
+     const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
+     const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
++    // 找人切磋：?qduel=1＋PREVIEW 才開（預設關）；只在道場頁顯示
++    const sparNode = ensureButton(root, 'DojoSpar', () => { void startDojoSpar(root); });
++    const sparShown = qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) && isLineageDojoPageShown(state.tab, !!state.browse);
++    sparNode.active = sparShown;
+     browseButton.active = showBrowse;
+     drawNode.active = drawEntry.visible;
+     backButton.active = !!state.content.onBack;
+@@ -575,6 +585,12 @@ function render(root: Node): void {
+     if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
+     // 抽傳承卡在「看其他道場」左邊，避免重疊
+     if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
++    // 找人切磋：橫拿放在抽傳承卡左邊，直拿放在頁尾上一列（三顆已佔滿頁尾）
++    if (sparShown) {
++        const sparLabel = sparTranslate('life.qduel.dojo.button');
++        if (portrait) paintButton(sparNode, sparLabel, 0, footerY + metrics.footerButtonH + 12, buttonW, metrics.footerButtonH, false);
++        else paintButton(sparNode, sparLabel, drawX - buttonW - 16, footerY, buttonW, metrics.footerButtonH, false);
++    }
+ 
+     // 門第文字：直拿讓出找人鈕、同一列靠左；橫拿放在返回和抽傳承卡之間
+     let clanX = 0;
+@@ -613,6 +629,8 @@ function paintFindButton(root: Node, state: PagesState, shown: boolean, width: n
+     handle.toFront();
+ }
+ 
++const SPAR_HOOKED = new WeakSet<Node>();
++
+ /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
+ export function paintLineagePages(host: Node, content: LineagePagesContent): Node {
+     const hostTransform = host.getComponent(UITransform);
+@@ -627,6 +645,11 @@ export function paintLineagePages(host: Node, content: LineagePagesContent): Nod
+         childPage: samePerson ? prev.childPage : 0,
+         browse: samePerson ? prev?.browse ?? null : null,
+     });
++    if (!SPAR_HOOKED.has(root)) {
++        // 頁面銷毀時放掉道場切磋的面板（等待中的選將流程以 null 結束）
++        SPAR_HOOKED.add(root);
++        root.once(Node.EventType.NODE_DESTROYED, () => disposeDojoSpar(root));
++    }
+     if (isNew) {
+         host.on(Node.EventType.SIZE_CHANGED, () => {
+             const size = host.getComponent(UITransform);
+diff --git a/assets/scripts/ui/life/cocos/DuelSparLaunch.ts b/assets/scripts/ui/life/cocos/DuelSparLaunch.ts
+new file mode 100644
+index 0000000000..ab270f4d96
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/DuelSparLaunch.ts
+@@ -0,0 +1,138 @@
++/**
++ * DuelSparLaunch — 道場「找人切磋」的入口（與大街圓形選單共用同一個 DuelSparPanel 與同一條流程）。
++ * 只負責：名單（可應戰＋接受度文字）、選完對手後跑 runSparFlow、寫回（好感／輕傷）。
++ * 預覽開關（PREVIEW＋?qduel=1）由呼叫端用 qDuelEnabled 判斷；這裡不重複判斷。
++ */
++import type { Node } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
++import { checkDuelInvite } from '../../../core/life/duel/DuelInvite';
++import { sparAcceptLevel, sparAcceptRate, sparFamilyChild } from '../../../core/life/duel/DuelSpar';
++import { runSparFlow, sparCandidateOf, sparWriteBack, type SparCandidate, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
++import { DUEL_SPAR_ZH } from './DuelSparTextZh';
++import { DuelSparPanel } from './DuelSparPanel';
++
++export type SparTranslate = (key: string, ...args: string[]) => string;
++
++/** i18n 缺 key 時退回繁中後備字（與大街入口同一套）。 */
++export function sparTranslate(key: string, ...args: string[]): string {
++    const v = services().i18n.t(key, ...args);
++    if (v && v !== key) return v;
++    return (DUEL_SPAR_ZH[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
++}
++
++export interface DojoSparRow {
++    id: string;
++    name: string;
++    label: string;
++}
++
++/** 受傷中（任務服務 generalStates.injuredUntil）＝輕傷。 */
++function markInjured(c: SparCandidate): SparCandidate {
++    const s = services().session;
++    const until = s.missionService?.getSnapshot()?.generalStates?.[c.general.id]?.injuredUntil;
++    if (until !== undefined && s.currentSeasonIndex < until) c.general.injury = 'light';
++    return c;
++}
++
++/** 家族登記判定（子嗣／養子女免傷）。沒有家族服務時當作非子嗣。 */
++function isFamilyChild(id: string): boolean {
++    const svc = services().session.familyHost?.service;
++    return svc ? sparFamilyChild((x) => svc.get(x), id) : false;
++}
++
++/** 候選：在城（可派）的武將，每位附上 isChild 與傷況。 */
++function deployableCandidates(): SparCandidate[] {
++    return services().session.getDeployableGenerals().map((g) => {
++        const src = g as SparSourceGeneral;
++        return markInjured(sparCandidateOf({ ...src, isChild: isFamilyChild(src.id) }, deriveGeneralStage));
++    });
++}
++
++/**
++ * 找人切磋名單的純函式：own＝在城可派武將（已標傷況、isChild）；affinityOf(a,b)＝兩人友誼。
++ * 只列 checkDuelInvite 通過者；接受度＝對其他可派武將的平均（友誼/100＋修正），再分三級。
++ */
++export function dojoSparRowsOf(
++    own: readonly SparCandidate[],
++    affinityOf: (ownId: string, oppId: string) => number,
++    t: SparTranslate,
++): DojoSparRow[] {
++    const rows: DojoSparRow[] = [];
++    for (const target of own) {
++        const check = checkDuelInvite(target.general, 'friendly', true);
++        if (!check.ok) continue;
++        const others = own.filter((c) => c.general.id !== target.general.id);
++        if (others.length === 0) continue;
++        const rates = others.map((c) => sparAcceptRate(affinityOf(c.general.id, target.general.id), check.acceptDelta));
++        const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
++        rows.push({ id: target.general.id, name: target.name, label: t(`life.qduel.dojo.accept.${sparAcceptLevel(avg)}`) });
++    }
++    return rows;
++}
++
++/** 名單（session 版）：在城武將經 dojoSparRowsOf。 */
++export function dojoSparRows(t: SparTranslate): DojoSparRow[] {
++    const s = services().session;
++    return dojoSparRowsOf(deployableCandidates(), (a, b) => s.pairAffinity(a, b), t);
++}
++
++const PANELS = new WeakMap<Node, DuelSparPanel>();
++
++/** 取得與道場頁同生命週期的切磋面板（頁面銷毀時由 disposeDojoSpar 放掉）。 */
++function panelFor(parent: Node): DuelSparPanel {
++    let p = PANELS.get(parent);
++    if (!p) {
++        p = new DuelSparPanel(parent, sparTranslate);
++        PANELS.set(parent, p);
++    }
++    return p;
++}
++
++export function disposeDojoSpar(parent: Node): void {
++    PANELS.get(parent)?.destroy();
++    PANELS.delete(parent);
++}
++
++/**
++ * 道場「找人切磋」：先列名單選對手，再走同一條單挑流程（atArena＝true）。
++ * 任何載圖或流程例外都吞掉並回 null，不讓演出卡住。
++ */
++export function startDojoSpar(parent: Node): Promise<void> {
++    const t = sparTranslate;
++    const s = services().session;
++    return Promise.resolve()
++        .then(async () => {
++            const panel = panelFor(parent);
++            const rows = dojoSparRows(t);
++            const oppId = await panel.pickOpponent(rows);
++            if (!oppId) return;
++            const all = deployableCandidates();
++            const opp = all.find((c) => c.general.id === oppId);
++            if (!opp) return;
++            const own = all.filter((c) => c.general.id !== oppId);
++            if (own.length === 0) return;
++            let seed = 0;
++            const o = await runSparFlow({
++                view: panel.view(),
++                runner: panel.runner,
++                own,
++                opp,
++                quota: { consume: () => s.consumeDuelInteraction() },
++                quarter: s.currentSeasonIndex,
++                atArena: true,
++                affinityOf: (ownId) => s.pairAffinity(ownId, oppId),
++                seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
++                t,
++            });
++            // 寫回與大街入口相同：好感走 applyFriendshipAction（每季上限），輕傷走任務服務（同 requestId 冪等）
++            const wb = sparWriteBack(o);
++            if (!wb.friendship && !wb.injure) return;
++            if (wb.friendship) s.applyFriendshipAction('life_auto_greet', oppId);
++            if (wb.injure) {
++                await s.missionService?.injureGeneral({ requestId: `duel:${seed}:${s.currentSeasonIndex}`, generalId: wb.injure.generalId, seasons: wb.injure.seasons });
++            }
++            if (s.hasSaveService) await s.save();
++        })
++        .catch(() => undefined);
++}
+diff --git a/assets/scripts/ui/life/cocos/DuelSparPanel.ts b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
+index fc09355a9b..63408c005b 100644
+--- a/assets/scripts/ui/life/cocos/DuelSparPanel.ts
++++ b/assets/scripts/ui/life/cocos/DuelSparPanel.ts
+@@ -18,6 +18,7 @@ import { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosVie
+ import { DuelStageView } from '../../../shared/presentation/duel/cocos/DuelStageView';
+ import { DEFAULT_DUEL_CONFIG } from '../../../core/life/duel/DuelSim';
+ import { SparFlowRunner, sparPickPage, type SparFlowView, type SparCandidate, type SparPair } from '../../../core/life/duel/DuelSparFlow';
++import { SPAR_FRIENDLY_INJURY_CHANCE } from '../../../core/life/duel/DuelSpar';
+ import type { DuelMode, DuelSide } from '../../../shared/presentation/duel/DuelTypes';
+ import type { SparSettleOutcome } from '../../../core/life/duel/DuelSpar';
+ import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../../kit/UiPopup';
+@@ -79,13 +80,32 @@ export class DuelSparPanel {
+         return this.wait(uiConfirm(this.parent, {
+             key: 'lifeQDuelMode',
+             title: { literal: this.t('life.qduel.mode.title') },
+-            body: { literal: this.t('life.qduel.mode.body') },
++            body: { literal: this.t('life.qduel.mode.body', String(Math.round(SPAR_FRIENDLY_INJURY_CHANCE * 100)) + '%') },
+             confirm: { literal: this.t('life.qduel.mode.serious') },
+             cancel: { literal: this.t('life.qduel.mode.friendly') },
+         }).then((r): DuelMode | null => (r === 'confirm' ? 'serious' : r === 'cancel' ? 'friendly' : null)), null);
+     }
+ 
+     private pickOwn(candidates: readonly SparCandidate[]): Promise<string | null> {
++        return this.pickFromList(this.t('life.qduel.pick.title'), candidates.map((c) => ({ id: c.general.id, name: c.name })));
++    }
++
++    /** 找人切磋（道場）：列出可應戰的對手，附接受度文字。 */
++    pickOpponent(items: readonly { id: string; name: string; label: string }[]): Promise<string | null> {
++        if (items.length === 0) {
++            // 名單為空：說明文字，按確定關閉（回 null）
++            return this.wait(uiConfirm(this.parent, {
++                key: 'lifeQDuelEmpty',
++                title: { literal: this.t('life.qduel.dojo.pickOpp.title') },
++                body: { literal: this.t('life.qduel.dojo.pickOpp.empty') },
++                confirm: { literal: this.t('life.qduel.dojo.pickOpp.ok') },
++            }).then(() => null), null);
++        }
++        return this.pickFromList(this.t('life.qduel.dojo.pickOpp.title'), items.map((i) => ({ id: i.id, name: `${i.name}（${i.label}）` })));
++    }
++
++    /** 分頁名單：每頁 PICK_PAGE 人，超過一頁有上一頁／下一頁。 */
++    private pickFromList(title: string, items: readonly { id: string; name: string }[]): Promise<string | null> {
+         this.closePick();
+         let page = 0;
+         return this.wait(new Promise<string | null>((resolve) => {
+@@ -99,7 +119,7 @@ export class DuelSparPanel {
+             const popup = mountUiPopup(this.parent, {
+                 key: 'lifeQDuelPick',
+                 size: 'medium',
+-                title: { literal: this.t('life.qduel.pick.title') },
++                title: { literal: title },
+                 close: { corner: true, mask: true },
+                 back: false,
+             }, (ev) => {
+@@ -110,11 +130,11 @@ export class DuelSparPanel {
+             const renderPage = (): void => {
+                 for (const r of this.rows) r.destroy();
+                 this.rows = [];
+-                const pg = sparPickPage(candidates.length, page, PICK_PAGE);
++                const pg = sparPickPage(items.length, page, PICK_PAGE);
+                 page = pg.page;
+-                candidates.slice(pg.from, pg.to).forEach((c, i) => {
++                items.slice(pg.from, pg.to).forEach((c, i) => {
+                     const row = mountUiButton(popup.content, { id: `qduel.pick.${i}`, role: 'secondary', text: { literal: c.name } }, (ev) => {
+-                        if (ev.type === 'press') finish(c.general.id);
++                        if (ev.type === 'press') finish(c.id);
+                     });
+                     row.place(0, size.height / 2 - PICK_ROW_H * (i + 1), size.width - 40, PICK_ROW_H);
+                     this.rows.push(row);
+@@ -184,10 +204,15 @@ export class DuelSparPanel {
+         this.res ??= services().resource.scope('DuelSparPanel');
+         const scope = this.res;
+         return Promise.all(ids.map(async (id) => {
+-            const path = qHeadPath(id, null);
+-            if (!path) return null;
+-            const lease = await scope.load<SpriteFrame>(path, 'sprite');
+-            return lease ? lease.asset : null;
++            try {
++                const path = qHeadPath(id, null);
++                if (!path) return null;
++                const lease = await scope.load<SpriteFrame>(path, 'sprite');
++                return lease ? lease.asset : null;
++            } catch {
++                // 載圖失敗＝沒有頭像，改用徽章；不能丟例外讓演出卡住
++                return null;
++            }
+         }));
+     }
+ 
+diff --git a/assets/scripts/ui/life/cocos/DuelSparTextZh.ts b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
+index 729b8eb5ea..f45e56aad7 100644
+--- a/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
++++ b/assets/scripts/ui/life/cocos/DuelSparTextZh.ts
+@@ -3,7 +3,7 @@
+  */
+ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
+     'life.qduel.mode.title': '切磋模式',
+-    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
++    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 {0} 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
+     'life.qduel.mode.serious': '認真切磋',
+     'life.qduel.mode.friendly': '點到為止',
+     'life.qduel.pick.title': '派誰上場',
+@@ -26,4 +26,11 @@ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
+     'life.qduel.block.quarterCap': '這季已切磋過太多次。',
+     'life.qduel.block.needPurchase': '本季互動次數用完，需花銀兩追加。',
+     'life.qduel.block.capReached': '本季互動次數已經用完。',
++    'life.qduel.dojo.button': '找人切磋',
++    'life.qduel.dojo.pickOpp.title': '找誰切磋',
++    'life.qduel.dojo.pickOpp.empty': '城裡現在沒有能應戰的武將。',
++    'life.qduel.dojo.pickOpp.ok': '知道了',
++    'life.qduel.dojo.accept.high': '願意',
++    'life.qduel.dojo.accept.mid': '看心情',
++    'life.qduel.dojo.accept.low': '不太想',
+ };
+diff --git a/i18n-requests/qduel-spar-1231.json b/i18n-requests/qduel-spar-1231.json
+index a29ee978b3..64d2bc8ed3 100644
+--- a/i18n-requests/qduel-spar-1231.json
++++ b/i18n-requests/qduel-spar-1231.json
+@@ -10,7 +10,7 @@
+     },
+     {
+       "key": "life.qduel.mode.body",
+-      "zhTW": "點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。",
++      "zhTW": "點到為止：先把對方打到收手線者勝，輸方有 {0} 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。",
+       "screen": "life",
+       "maxWidth": 69,
+       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+@@ -168,6 +168,55 @@
+       "screen": "life",
+       "maxWidth": 17,
+       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
++    },
++    {
++      "key": "life.qduel.dojo.button",
++      "zhTW": "找人切磋",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "道場頁底部按鈕"
++    },
++    {
++      "key": "life.qduel.dojo.pickOpp.title",
++      "zhTW": "找誰切磋",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "找人切磋名單標題"
++    },
++    {
++      "key": "life.qduel.dojo.pickOpp.empty",
++      "zhTW": "城裡現在沒有能應戰的武將。",
++      "screen": "life",
++      "maxWidth": 40,
++      "note": "找人切磋名單為空"
++    },
++    {
++      "key": "life.qduel.dojo.accept.high",
++      "zhTW": "願意",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "接受度：高"
++    },
++    {
++      "key": "life.qduel.dojo.accept.mid",
++      "zhTW": "看心情",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "接受度：中"
++    },
++    {
++      "key": "life.qduel.dojo.accept.low",
++      "zhTW": "不太想",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "接受度：低"
++    },
++    {
++      "key": "life.qduel.dojo.pickOpp.ok",
++      "zhTW": "知道了",
++      "screen": "life",
++      "maxWidth": 12,
++      "note": "找人切磋名單為空：確定鈕"
+     }
+   ]
+-}
++}
+\ No newline at end of file
+diff --git a/tests/LifeDuelSpar.test.ts b/tests/LifeDuelSpar.test.ts
+index 3c28a0da1d..1c928fb119 100644
+--- a/tests/LifeDuelSpar.test.ts
++++ b/tests/LifeDuelSpar.test.ts
+@@ -2,7 +2,13 @@
+  * LifeDuelSpar.test.ts — 玩家切磋結算（DuelSpar，PROG-2-10231 qduel 預覽）
+  */
+ import { TestSuite, assert } from './TestRunner';
+-import { resetSparSettlements, settleSpar, type SparGeneral, type SparSettleInput } from '../assets/scripts/core/life/duel/DuelSpar';
++import {
++    resetSparSettlements, settleSpar, sparAcceptLevel, sparAcceptRate, sparFamilyChild,
++    type SparGeneral, type SparSettleInput,
++} from '../assets/scripts/core/life/duel/DuelSpar';
++import { sparCandidateOf } from '../assets/scripts/core/life/duel/DuelSparFlow';
++import { DUEL_SPAR_ZH } from '../assets/scripts/ui/life/cocos/DuelSparTextZh';
++import { deriveGeneralStage } from '../assets/scripts/core/systems/GeneralStage';
+ import type { DuelQuotaPort } from '../assets/scripts/core/life/duel/DuelInvite';
+ 
+ const strong: SparGeneral = { id: 'guanyu', force: 97, intellect: 75 };
+@@ -129,5 +135,56 @@ export function createLifeDuelSparSuite(): TestSuite {
+         assert.equals(1, q.used);
+     });
+ 
++    suite.test('家族登記：子嗣／養子女／家臣子嗣免傷，成年也算；配偶與無登記不算', () => {
++        const reg: Record<string, { kind: string }> = {
++            bio: { kind: 'biological' }, ado: { kind: 'adopted' }, ret: { kind: 'retainerChild' }, spo: { kind: 'spouse' },
++        };
++        const get = (id: string): { kind: string } | undefined => reg[id];
++        assert.isTrue(sparFamilyChild(get, 'bio'));
++        assert.isTrue(sparFamilyChild(get, 'ado'));
++        assert.isTrue(sparFamilyChild(get, 'ret'));
++        assert.isFalse(sparFamilyChild(get, 'spo'));
++        assert.isFalse(sparFamilyChild(get, 'nobody'));
++    });
++
++    suite.test('成年子女輸了不受傷（認真與友好皆然）；非子女成年輸方仍可能受傷', () => {
++        const adultChild: SparGeneral = { ...weak, stage: 'adult', isChild: true };
++        for (const mode of ['serious', 'friendly'] as const) {
++            for (let s = 1; s <= 120; s++) {
++                resetSparSettlements();
++                const r = settleSpar(input({ mode, seed: s, opp: adultChild }), quotaCounter());
++                assert.isTrue(r.injury === null, `${mode} seed ${s} 成年子女不應受傷`);
++            }
++        }
++        let hurt = 0;
++        for (let s = 1; s <= 200; s++) {
++            resetSparSettlements();
++            const r = settleSpar(input({ mode: 'serious', seed: s, opp: { ...weak, stage: 'adult' } }), quotaCounter());
++            if (r.injury) hurt += 1;
++        }
++        assert.isTrue(hurt > 0, '非子女的成年輸方應該有機會受傷，否則免傷測試失去意義');
++    });
++
++    suite.test('名冊子嗣標記會帶進切磋候選（isChild）', () => {
++        const c = sparCandidateOf({ id: 'kid', name: '小子', str: 30, int: 30, age: 30, isChild: true }, deriveGeneralStage);
++        assert.isTrue(c.general.isChild === true);
++        const plain = sparCandidateOf({ id: 'old', name: '老將', str: 60, int: 60, age: 30 }, deriveGeneralStage);
++        assert.isFalse(plain.general.isChild === true);
++    });
++
++    suite.test('接受率夾在 0～1；三級分界正確', () => {
++        assert.equals(1, sparAcceptRate(90, 0.5));
++        assert.equals(0, sparAcceptRate(0, -0.2));
++        assert.equals('high', sparAcceptLevel(0.6));
++        assert.equals('mid', sparAcceptLevel(0.3));
++        assert.equals('low', sparAcceptLevel(0.29));
++    });
++
++    suite.test('輕傷機率文字不硬寫 10%：後備字帶 {0}，由係數代入', () => {
++        const body = DUEL_SPAR_ZH['life.qduel.mode.body'];
++        assert.isTrue(body.indexOf('{0}') >= 0);
++        assert.isTrue(body.indexOf('10%') < 0);
++    });
++
+     return suite;
+ }
+diff --git a/tests/LifeDuelSparDojo.test.ts b/tests/LifeDuelSparDojo.test.ts
+new file mode 100644
+index 0000000000..7b6c7bffda
+--- /dev/null
++++ b/tests/LifeDuelSparDojo.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * LifeDuelSparDojo.test.ts — 道場「找人切磋」名單（dojoSparRowsOf，PROG-2-10231 qduel 預覽）
++ */
++import { TestSuite, assert } from './TestRunner';
++import { dojoSparRowsOf } from '../assets/scripts/ui/life/cocos/DuelSparLaunch';
++import type { SparCandidate } from '../assets/scripts/core/life/duel/DuelSparFlow';
++
++function cand(id: string, extra: Partial<SparCandidate['general']> = {}): SparCandidate {
++    return { name: `武將${id}`, general: { id, force: 60, intellect: 60, stage: 'adult', ...extra } };
++}
++
++const key = (k: string): string => k;
++
++export function createLifeDuelSparDojoSuite(): TestSuite {
++    const suite = new TestSuite('LifeDuelSparDojo 道場找人切磋名單 (PROG-2-10231)');
++
++    suite.test('空名單：沒有在城武將時回傳空陣列', () => {
++        assert.equals(0, dojoSparRowsOf([], () => 100, key).length);
++    });
++
++    suite.test('只有一位在城武將時沒有對手，名單為空', () => {
++        assert.equals(0, dojoSparRowsOf([cand('a')], () => 100, key).length);
++    });
++
++    suite.test('重傷的武將不進名單（checkDuelInvite 擋下）', () => {
++        const own = [cand('a'), cand('b'), cand('sev', { injury: 'severe' })];
++        const rows = dojoSparRowsOf(own, () => 100, key);
++        const ids = rows.map((r) => r.id).sort();
++        assert.equals('a,b', ids.join(','));
++    });
++
++    suite.test('接受度分級：高友誼＝願意；零友誼＝不太想', () => {
++        const own = [cand('a'), cand('b')];
++        const high = dojoSparRowsOf(own, () => 100, key);
++        assert.equals('life.qduel.dojo.accept.high', high[0].label);
++        // 零友誼；演武場 +20%，所以接受率 0.2，仍是不太想
++        const low = dojoSparRowsOf(own, () => 0, key);
++        assert.equals('life.qduel.dojo.accept.low', low[0].label);
++    });
++
++    suite.test('輕傷者：演武場 +20% 與輕傷 −20% 互抵，友誼 50 時為看心情', () => {
++        const own = [cand('a'), cand('hurt', { injury: 'light' })];
++        const rows = dojoSparRowsOf(own, () => 50, key);
++        assert.equals(2, rows.length);
++        const hurt = rows.find((r) => r.id === 'hurt');
++        assert.isTrue(!!hurt);
++        assert.equals('life.qduel.dojo.accept.mid', hurt!.label);
++    });
++
++    suite.test('名字與 id 原樣帶出', () => {
++        const rows = dojoSparRowsOf([cand('a'), cand('b')], () => 100, key);
++        const b = rows.find((r) => r.id === 'b');
++        assert.isTrue(!!b);
++        assert.equals('武將b', b!.name);
++    });
++
++    return suite;
++}
