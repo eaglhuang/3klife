@@ -1,0 +1,41 @@
+{
+  "$note": "v66 十三州收入輸入（1228 試算）。戶口取自 v66-13州史實表-1228.md 解析加總（益、涼用加總值）。土地/商業級為推估，漢末係數取自草稿。不改遊戲程式、不寫 assets。RaidNeighborSim 目前不讀此檔，需另改才會吃。",
+  "source_sha": "df38b22be8（只讀引用，該 commit 不是目前 HEAD e64c97aacc 的祖先）",
+  "formula": {
+    "pop_decl": "人口 × 漢末係數",
+    "money": "pop_decl^0.35 × 商業影響（1+0.3×(商業級-3)/2）× gold特產乘數",
+    "grain": "pop_decl^0.35 × 土地影響（1+0.3×(土地級-3)/2）× food特產乘數",
+    "recruit": "pop_decl^0.5 × troops特產乘數 × cavalry特產乘數"
+  },
+  "states": [
+    {"id":"yi","name":"益","pop_wan_parsed":652.4,"decline":0.85,"land":5,"commerce":4,"gold_mul":1.05,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"天府之國，都江堰灌溉，土地推估5級","commerce_reason":"蜀錦外銷，商業推估4級"},
+    {"id":"ji","name":"冀","pop_wan_parsed":593.2,"decline":0.90,"land":5,"commerce":4,"gold_mul":1.0,"food_mul":1.05,"troops_mul":1.0,"cavalry_mul":1.15,"land_reason":"河北平原沃野，推估5級","commerce_reason":"鄴城為北方大市，推估4級"},
+    {"id":"jing","name":"荊","pop_wan_parsed":626.6,"decline":0.85,"land":4,"commerce":4,"gold_mul":1.0,"food_mul":1.10,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"江漢平原稻作，推估4級","commerce_reason":"襄陽水路大市，推估4級"},
+    {"id":"yu","name":"豫","pop_wan_parsed":617.9,"decline":0.60,"land":5,"commerce":3,"gold_mul":1.0,"food_mul":1.08,"troops_mul":1.05,"cavalry_mul":1.0,"land_reason":"中原平原，推估5級","commerce_reason":"通衢但戰亂折損，推估3級"},
+    {"id":"yan","name":"兗","pop_wan_parsed":405.2,"decline":0.60,"land":5,"commerce":3,"gold_mul":1.0,"food_mul":1.12,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"濟水平原糧產，推估5級","commerce_reason":"平原為主、商路中等，推估3級"},
+    {"id":"xu","name":"徐","pop_wan_parsed":279.2,"decline":0.90,"land":4,"commerce":3,"gold_mul":1.05,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"黃淮平原水田，推估4級","commerce_reason":"鹽產支撐市易，推估3級"},
+    {"id":"you","name":"幽","pop_wan_parsed":204.5,"decline":0.80,"land":2,"commerce":2,"gold_mul":1.0,"food_mul":1.0,"troops_mul":1.05,"cavalry_mul":1.12,"land_reason":"北邊苦寒旱地，依指定2級","commerce_reason":"邊市有限，推估2級"},
+    {"id":"jiao","name":"交","pop_wan_parsed":111.4,"decline":0.90,"land":2,"commerce":4,"gold_mul":1.05,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"嶺南山地耕地少，推估2級","commerce_reason":"香料珠寶與海舶，trade特產1.15，推估4級"},
+    {"id":"bing","name":"并","pop_wan_parsed":69.7,"decline":0.90,"land":2,"commerce":2,"gold_mul":1.0,"food_mul":1.0,"troops_mul":1.08,"cavalry_mul":1.10,"land_reason":"太行與黃土高原旱瘠，依指定2級","commerce_reason":"邊地市易少，推估2級"},
+    {"id":"liang","name":"涼","pop_wan_parsed":39.8,"decline":0.90,"land":2,"commerce":4,"gold_mul":1.0,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.12,"land_reason":"河西乾旱，多牧地，依指定2級","commerce_reason":"西域商路，但人口少所以總額仍低，推估4級"},
+    {"id":"yang","name":"揚","pop_wan_parsed":433.9,"decline":0.90,"land":3,"commerce":4,"gold_mul":1.0,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"江南丘陵水田，平原有限，推估3級","commerce_reason":"船運江海通商，ships/trade特產，推估4級"},
+    {"id":"qing","name":"青","pop_wan_parsed":371.0,"decline":0.90,"land":4,"commerce":3,"gold_mul":1.0,"food_mul":1.05,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"濟北沃土，推估4級","commerce_reason":"鹽與漁獲，推估3級"},
+    {"id":"sili","name":"司隸","pop_wan_parsed":310.6,"decline":0.55,"land":4,"commerce":5,"gold_mul":1.1,"food_mul":1.0,"troops_mul":1.0,"cavalry_mul":1.0,"land_reason":"關中沃野但京畿多戰火，推估4級","commerce_reason":"洛陽京城，官市與人口集中，推估5級"}
+  ],
+  "calibration": {
+    "money_max_min": 3.04,
+    "grain_max_min": 4.13,
+    "recruit_max_min": 3.97,
+    "grain_note": "未達約3倍。土地±30%與冀豫兗益5級、涼幽并2級的給定組合下約4.1。土地影響改±20%可到約3.6，仍未到3。需總PM決定。"
+  },
+  "cloud_command": {
+    "script": "tests/RaidNeighborSim.ts（只讀，位於 df38b22be8，工作樹無此檔）",
+    "runs": [
+      "mode=base rule=legacy seeds=40 seat=bing",
+      "mode=v66 rule=legacy seeds=40 seat=bing",
+      "mode=v66 rule=neighbor seeds=40 seat=bing",
+      "同上，seat=you、seat=liang 各一組"
+    ],
+    "input_file": "本檔（現行腳本不讀，需另加讀取）"
+  }
+}
