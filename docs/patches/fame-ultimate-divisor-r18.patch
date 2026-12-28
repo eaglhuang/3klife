@@ -1,0 +1,76 @@
+diff --git a/assets/resources/data/ultimate-fame.json b/assets/resources/data/ultimate-fame.json
+new file mode 100644
+index 000000000..2b535994b
+--- /dev/null
++++ b/assets/resources/data/ultimate-fame.json
+@@ -0,0 +1,5 @@
++{
++  "provisional": true,
++  "note": "?fameUltimate=1 時，武將名聲先除以這個數再和勝場取高者；1＝不打折。數字愈大，高階奧義愈慢開。",
++  "generalFameDivisor": 1
++}
+diff --git a/assets/scripts/core/systems/UltimateProgress.ts b/assets/scripts/core/systems/UltimateProgress.ts
+index 3341bbf99..0614c7184 100644
+--- a/assets/scripts/core/systems/UltimateProgress.ts
++++ b/assets/scripts/core/systems/UltimateProgress.ts
+@@ -6,8 +6,9 @@
+  *   - 名聲與事蹟的正式來源尚未定案，這版讀武將上的同名可選欄位；缺欄位或不合法時一律當 0。
+  *   - 讀取只做防呆，不累計計數；計數由呼叫端寫入。
+  *   - PROG-2-0741：名聲與事蹟改由名冊戰績推算（ultimateProgressFromBattleRecord），對應同樣暫定。
+- *   - ?fameUltimate=1（預設關）：名聲取「勝場」與武將名聲 generalFame 較高者；事蹟算法不變。
++ *   - ?fameUltimate=1（預設關）：名聲取「勝場」與「generalFame ÷ ultimate-fame.json 的除數」較高者；事蹟算法不變。
+  */
++import tuning from '../../../resources/data/ultimate-fame.json';
+ import type { UltimateProgressInput } from './BloodlineTransmissionUltimate';
+ import type { BattleRecordLike } from './BattleRecordStats';
+ import { fameUltimateFlagged } from './FameUltimateFlag';
+@@ -51,14 +52,20 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
+     };
+ }
+ 
++/** 武將名聲換成奧義名聲：除以資料檔的除數（不合法或小於等於 0 一律當 1） */
++export function ultimateFameFromGeneralFame(generalFame: number | undefined, divisor: number = tuning.generalFameDivisor): number {
++    const safe = Number.isFinite(divisor) && divisor > 0 ? divisor : 1;
++    return Math.floor(nonNegativeCount(generalFame) / safe);
++}
++
+ /**
+  * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
+  * 沒有戰績（或戰績不是物件）時全部為 0。
+- * useGeneralFame 打開時名聲取勝場與 generalFame 較高者，原本點得亮的階不會變成點不亮。
++ * useGeneralFame 打開時名聲取勝場與「generalFame ÷ 除數」較高者，原本點得亮的階不會變成點不亮。
+  */
+ export function ultimateProgressOfGeneral(general: object | null | undefined, useGeneralFame: boolean = fameUltimateFlagged()): UltimateProgressInput {
+     const source = general as { battleRecord?: unknown; generalFame?: number } | null | undefined;
+     const raw = source?.battleRecord;
+     const progress = ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
+-    return useGeneralFame ? { ...progress, fame: Math.max(progress.fame, nonNegativeCount(source?.generalFame)) } : progress;
++    return useGeneralFame ? { ...progress, fame: Math.max(progress.fame, ultimateFameFromGeneralFame(source?.generalFame)) } : progress;
+ }
+diff --git a/tests/FameUltimate.test.ts b/tests/FameUltimate.test.ts
+index baba8cab0..3c53f4295 100644
+--- a/tests/FameUltimate.test.ts
++++ b/tests/FameUltimate.test.ts
+@@ -3,7 +3,7 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { fameUltimateFlagged } from '../assets/scripts/core/systems/FameUltimateFlag';
+-import { ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
++import { ultimateFameFromGeneralFame, ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
+ import { checkNextStage, ULTIMATE_STAGE_RULES } from '../assets/scripts/core/systems/BloodlineTransmissionUltimate';
+ 
+ export function createFameUltimateSuite(): TestSuite {
+@@ -37,6 +37,13 @@ export function createFameUltimateSuite(): TestSuite {
+         assert.equals(JSON.stringify(before), JSON.stringify(after));
+     });
+ 
++    suite.test('除數：預設 1，可調大，不合法當 1', () => {
++        assert.equals(900, ultimateFameFromGeneralFame(900));
++        assert.equals(300, ultimateFameFromGeneralFame(900, 3));
++        assert.equals(900, ultimateFameFromGeneralFame(900, 0));
++        assert.equals(900, ultimateFameFromGeneralFame(900, Number.NaN));
++    });
++
+     suite.test('門檻數字沒動', () => {
+         assert.equals('0,100,300,700,1500', ULTIMATE_STAGE_RULES.map((r) => r.fame).join());
+     });
