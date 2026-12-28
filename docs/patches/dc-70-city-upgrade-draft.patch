@@ -1,0 +1,271 @@
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index fecb1dd577..d06dbd48eb 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -7,9 +7,11 @@ import { Node } from 'cc';
+ import type { CityTributeSnapshot } from '../../core/systems/CityTribute';
+ import { cityZhFallback } from '../../core/world/CityZhNames';
+ import worldGeo from '../../../resources/data/world-geo.v1.json';
+-import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPress, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
+ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+ import type { UiBox } from '../kit/UiKitLogic';
++import { cityUpgradeSource } from './CityUpgradeData';
++import { openCityUpgradePanel } from './CityUpgradePanel';
+ import { cityTributeDiffText, cityTributeFitText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+ 
+ const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
+@@ -49,7 +51,8 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+     const drawRow = (host: Node, row: CityTributeTableRow, L: CityTributeTableLayout, rw: number, rh: number): void => {
+         const at = (b: CityTributeBox): UiBox => centered(rw, rh, b);
+         const C = L.cells;
+-        label(host, 'Name', row.name, at(C.name), L.font.name, true);
++        // ● = 條件全達成，可以升級
++        label(host, 'Name', cityUpgradeSource.view(row.cityId).canUpgrade ? `● ${row.name}` : row.name, at(C.name), L.font.name, true);
+         label(host, 'Gold', String(row.gold), at(C.gold.number), L.font.num, true);
+         label(host, 'Grain', String(row.grain), at(C.grain.number), L.font.num, true);
+         label(host, 'Soldiers', String(row.soldiers), at(C.soldiers), L.font.num, false);
+@@ -84,6 +87,10 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+             const node = uiNode(list.content, `Row_${row.cityId}`);
+             uiPlace(node, { x: 0, y: contentH / 2 - i * L.rowHeight - L.rowHeight / 2, w: rw, h: L.rowHeight });
+             drawRow(node, row, L, rw, L.rowHeight);
++            uiPress(node, {
++                tap: () => { openCityUpgradePanel(parent, row.cityId, row.name, tr, draw); },
++                wantsLongPress: () => false, longPress: () => undefined,
++            });
+         });
+ 
+         const total = uiNode(body, 'Total');
+diff --git a/assets/scripts/ui/city-tribute/CityUpgradeData.ts b/assets/scripts/ui/city-tribute/CityUpgradeData.ts
+new file mode 100644
+index 0000000000..d84d1e4623
+--- /dev/null
++++ b/assets/scripts/ui/city-tribute/CityUpgradeData.ts
+@@ -0,0 +1,60 @@
++/**
++ * CityUpgradeData — 城市規模升級的資料形狀與假資料（?cityTribute=1）。
++ * 正式規則與數字由 C 線的純函式提供；接上時只換 cityUpgradeSource，畫面不用改。
++ * 假資料只記在記憶體：不扣真的黃金、不寫存檔，重開就沒了。
++ */
++export type CityUpgradeItemId = 'population' | 'build' | 'order' | 'cost';
++export interface CityUpgradeItem { readonly id: CityUpgradeItemId; readonly need: number; readonly have: number; readonly met: boolean }
++export interface CityUpgradeGain { readonly id: 'gold' | 'grain' | 'soldiers' | 'posts'; readonly from: string; readonly to: string }
++export interface CityUpgradeView {
++    readonly cityId: string;
++    readonly currentTier: { readonly id: string; readonly name: string };
++    /** null＝已是最高一級 */
++    readonly nextTier: { readonly id: string; readonly name: string } | null;
++    /** 最多 4 項 */
++    readonly items: readonly CityUpgradeItem[];
++    readonly gains: readonly CityUpgradeGain[];
++    readonly canUpgrade: boolean;
++}
++export interface CityUpgradeSource {
++    view(cityId: string): CityUpgradeView;
++    apply(cityId: string): { ok: boolean };
++}
++
++const TIERS = [{ id: 'town', name: '小城' }, { id: 'county', name: '郡城' }, { id: 'capital', name: '大城' }] as const;
++
++/** 假資料：城 id 決定是否已達成，好讓兩種狀態都看得到 */
++export function createFakeCityUpgradeSource(): CityUpgradeSource {
++    const level = new Map<string, number>();
++    const view = (cityId: string): CityUpgradeView => {
++        const at = level.get(cityId) ?? 0;
++        const seed = Array.from(cityId).reduce((sum, c) => sum + c.charCodeAt(0), 0);
++        const ready = seed % 2 === 0 && at === 0;
++        const item = (id: CityUpgradeItemId, need: number, have: number): CityUpgradeItem => ({ id, need, have, met: have >= need });
++        const items = [
++            item('population', 8000 + at * 8000, ready ? 9200 : 5600),
++            item('build', 3 + at, ready ? 3 : 2),
++            item('order', 60 + at * 10, ready ? 72 : 61),
++            item('cost', 2000 + at * 2000, ready ? 2600 : 1500),
++        ];
++        const next = TIERS[at + 1] ?? null;
++        return {
++            cityId,
++            currentTier: TIERS[at],
++            nextTier: next,
++            items: next ? items : [],
++            gains: next ? [{ id: 'gold', from: String(100 + at * 60), to: String(160 + at * 60) }, { id: 'posts', from: String(4 + at * 4), to: String(8 + at * 4) }] : [],
++            canUpgrade: !!next && items.every((i) => i.met),
++        };
++    };
++    return {
++        view,
++        apply(cityId) {
++            if (!view(cityId).canUpgrade) return { ok: false };
++            level.set(cityId, (level.get(cityId) ?? 0) + 1);
++            return { ok: true };
++        },
++    };
++}
++
++export const cityUpgradeSource: CityUpgradeSource = createFakeCityUpgradeSource();
+diff --git a/assets/scripts/ui/city-tribute/CityUpgradeModel.ts b/assets/scripts/ui/city-tribute/CityUpgradeModel.ts
+new file mode 100644
+index 0000000000..2388d189f4
+--- /dev/null
++++ b/assets/scripts/ui/city-tribute/CityUpgradeModel.ts
+@@ -0,0 +1,64 @@
++/** CityUpgradeModel — 升級面板要顯示的字（純 TS，不依賴 cc） */
++import type { CityUpgradeItem, CityUpgradeView } from './CityUpgradeData';
++import type { CityTributeTr } from './CityTributeTableModel';
++
++export interface CityUpgradeRowText { readonly id: string; readonly met: boolean; readonly title: string; readonly hint: string; readonly ratio: number }
++export interface CityUpgradeModel {
++    readonly head: string;
++    readonly rows: readonly CityUpgradeRowText[];
++    readonly gains: string;
++    readonly note: string;
++    readonly button: string;
++    readonly canUpgrade: boolean;
++    /** 不能升時按鈕下的原因；能升是空字串 */
++    readonly blocked: string;
++    readonly confirm: { readonly title: string; readonly body: string; readonly yes: string; readonly no: string } | null;
++}
++
++export function cityUpgradeModel(view: CityUpgradeView, cityName: string, tr: CityTributeTr): CityUpgradeModel {
++    const names = {
++        population: tr('ui.city_upgrade.item.population', '人口'),
++        build: tr('ui.city_upgrade.item.build', '建設'),
++        order: tr('ui.city_upgrade.item.order', '治安'),
++        cost: tr('ui.city_upgrade.item.cost', '花費（黃金）'),
++    };
++    const where = {
++        population: tr('ui.city_upgrade.where.population', '到太守府照顧民心，人口慢慢長'),
++        build: tr('ui.city_upgrade.where.build', '到太守府升級建設'),
++        order: tr('ui.city_upgrade.where.order', '任命太守與官員提高治安'),
++        cost: tr('ui.city_upgrade.where.cost', '做任務或等季末各城上繳'),
++    };
++    const gainNames = {
++        gold: tr('ui.city_upgrade.gain.gold', '每季黃金'),
++        grain: tr('ui.city_upgrade.gain.grain', '每季軍糧'),
++        soldiers: tr('ui.city_upgrade.gain.soldiers', '可招兵'),
++        posts: tr('ui.city_upgrade.gain.posts', '官職'),
++    };
++    const row = (item: CityUpgradeItem): CityUpgradeRowText => ({
++        id: item.id,
++        met: item.met,
++        title: `${item.met ? '✓' : '✗'} ${names[item.id]}　${item.have}／${item.need}`,
++        hint: item.met ? tr('ui.city_upgrade.met', '已達成') : tr('ui.city_upgrade.short', '還差 {0}。{1}', String(item.need - item.have), where[item.id]),
++        ratio: item.need > 0 ? Math.max(0, Math.min(1, item.have / item.need)) : 1,
++    });
++    const next = view.nextTier;
++    const cost = view.items.find((i) => i.id === 'cost')?.need ?? 0;
++    const missing = view.items.filter((i) => !i.met).length;
++    return {
++        head: next
++            ? tr('ui.city_upgrade.head', '{0}：{1} → {2}', cityName, view.currentTier.name, next.name)
++            : tr('ui.city_upgrade.head_top', '{0}：{1}（已是最大規模）', cityName, view.currentTier.name),
++        rows: view.items.map(row),
++        gains: view.gains.length ? tr('ui.city_upgrade.gains', '升級後：{0}', view.gains.map((g) => `${gainNames[g.id]} ${g.from}→${g.to}`).join('、')) : '',
++        note: tr('ui.city_upgrade.volatile', '試做版：重開後不保留，也不扣黃金'),
++        button: tr('ui.city_upgrade.button', '升級'),
++        canUpgrade: view.canUpgrade,
++        blocked: !next || view.canUpgrade ? '' : tr('ui.city_upgrade.blocked', '還有 {0} 項未達成', String(missing)),
++        confirm: next && view.canUpgrade ? {
++            title: tr('ui.city_upgrade.confirm.title', '{0}升為{1}？', cityName, next.name),
++            body: tr('ui.city_upgrade.confirm.body', '花費黃金 {0}。', String(cost)),
++            yes: tr('ui.city_upgrade.button', '升級'),
++            no: tr('ui.city_upgrade.confirm.no', '再想想'),
++        } : null,
++    };
++}
+diff --git a/assets/scripts/ui/city-tribute/CityUpgradePanel.ts b/assets/scripts/ui/city-tribute/CityUpgradePanel.ts
+new file mode 100644
+index 0000000000..55ba50333d
+--- /dev/null
++++ b/assets/scripts/ui/city-tribute/CityUpgradePanel.ts
+@@ -0,0 +1,91 @@
++/**
++ * CityUpgradePanel — 城市規模升級面板（?cityTribute=1）：各城總表點一座城打開。
++ * 外框、按鈕、確認窗、捲動用 kit；升級演出沿用勝利結算的彩帶節點池，不新增圖。
++ */
++import { Node, UITransform } from 'cc';
++import { planVictoryConfetti, type VictoryConfettiConfig } from '../../core/systems/VictoryCelebrationPlan';
++import effects from '../../../resources/data/victory-effects.json';
++import { VictoryConfettiPool } from '../components/VictoryConfettiPool';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
++import type { UiPopupView } from '../kit/UiKitTypes';
++import { cityUpgradeSource, type CityUpgradeSource } from './CityUpgradeData';
++import { cityUpgradeModel, type CityUpgradeModel } from './CityUpgradeModel';
++import type { CityTributeTr } from './CityTributeTableModel';
++
++const ROW_H = 56;
++const LINE_H = 40;
++
++export function openCityUpgradePanel(parent: Node, cityId: string, cityName: string, tr: CityTributeTr, onChanged: () => void, source: CityUpgradeSource = cityUpgradeSource): UiPopupHandle {
++    const confetti = new VictoryConfettiPool();
++    let model: CityUpgradeModel = cityUpgradeModel(source.view(cityId), cityName, tr);
++    let body: Node | null = null;
++    let w = 0;
++    let h = 0;
++    let done = '';
++    let busy = false;
++
++    const view = (): UiPopupView => ({
++        key: 'cityUpgrade', size: 'full', title: { key: 'ui.city_upgrade.title', zhTW: '城市升級' },
++        close: { corner: true, mask: false }, back: false,
++        buttons: model.rows.length ? [{ id: 'cityUpgrade.go', role: 'primary', text: { literal: model.button }, state: model.canUpgrade ? 'normal' : 'disabled' }] : [],
++    });
++
++    const draw = (): void => {
++        if (!body || w <= 0) return;
++        body.destroyAllChildren();
++        const list = uiScroll(body, 'Lines');
++        const texts: Array<{ name: string; text: string; height: number; bold: boolean }> = [
++            { name: 'Head', text: done || model.head, height: LINE_H, bold: true },
++            ...model.rows.map((r) => ({ name: `Item_${r.id}`, text: `${r.title}\n${r.hint}`, height: ROW_H, bold: false })),
++            { name: 'Gains', text: model.gains, height: LINE_H, bold: true },
++            { name: 'Blocked', text: model.blocked, height: model.blocked ? LINE_H : 0, bold: false },
++            { name: 'Note', text: model.note, height: LINE_H, bold: false },
++        ];
++        const total = texts.reduce((sum, t) => sum + t.height, 0);
++        uiScrollSize(list, { x: 0, y: 0, w, h }, total);
++        const contentH = Math.max(h, total);
++        let top = 0;
++        for (const t of texts) {
++            if (!t.text) continue;
++            const l = uiLabel(list.content, t.name);
++            uiWrite(l, t.text, { x: 0, y: contentH / 2 - top - t.height / 2, w, h: t.height }, t.bold ? 15 : 13, true);
++            uiInk(l, uiMaterial(list.content), t.bold);
++            top += t.height;
++        }
++    };
++
++    const celebrate = (): void => {
++        const layer = popup.node.getChildByName('Confetti') ?? uiNode(popup.node, 'Confetti');
++        uiPlace(layer, { x: 0, y: 0, w: popup.node.getComponent(UITransform)?.width ?? w, h: popup.node.getComponent(UITransform)?.height ?? h });
++        const specs = planVictoryConfetti((effects as { confetti?: unknown }).confetti as VictoryConfettiConfig ?? (effects as unknown as VictoryConfettiConfig), false, false);
++        confetti.play(layer, specs, specs.length);
++    };
++
++    const upgrade = async (): Promise<void> => {
++        const ask = model.confirm;
++        if (!ask || busy) return;
++        busy = true;
++        const text = (literal: string): { literal: string } => ({ literal });
++        const answer = await uiConfirm(parent, { key: 'cityUpgrade', title: text(ask.title), body: text(ask.body), confirm: text(ask.yes), cancel: text(ask.no) });
++        busy = false;
++        if (answer !== 'confirm' || !popup.node.isValid || !source.apply(cityId).ok) return;
++        const next = source.view(cityId);
++        done = tr('ui.city_upgrade.done', '{0}升級完成：{1}', cityName, next.currentTier.name);
++        model = cityUpgradeModel(next, cityName, tr);
++        popup.update(view());
++        draw();
++        celebrate();
++        onChanged();
++    };
++
++    const popup = mountUiPopup(parent, view(), (event) => {
++        if (event.type === 'close') { confetti.recycleAll(); popup.destroy(); return; }
++        if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
++        if (event.type === 'press' && event.id === 'cityUpgrade.go') void upgrade();
++    });
++    body = uiNode(popup.content, 'CityUpgradeBody');
++    ({ width: w, height: h } = popup.contentSize());
++    draw();
++    return popup;
++}
