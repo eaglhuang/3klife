@@ -87,5 +87,26 @@ export function createFirstYearSaveFlagSuite(): TestSuite {
         assert.equals(undefined, (await merged('npc-b')).firstYearRework);
     });
 
+    suite.test('雲端衝突：坐騎、活教官、當季紀錄只補回同一局，不會帶進別局', async () => {
+        const local: Record<string, unknown> = {
+            cityExtra: { luoyang: { s: 1 } }, livingInstructors: ['cao-cao'], mounts: [{ id: 'red-hare', y: 190 }], prisonerFameClaimed: ['cao-cao'],
+            lastBattleClaimId: 'claim-1', lifeStreetDay: { season: 3 }, friendshipSeason: { season: 3 },
+        };
+        const merged = async (serverGame: string): Promise<Record<string, unknown>> => {
+            let applied: any;
+            const sync = { setHeldBackRoots: () => undefined, syncDelta: async () => ({ status: 'skipped' }), syncFull: async () => ({ status: 'skipped' }) };
+            const cloud = new CloudSaveSync(sync as never, { applySnapshot: async (s: any) => { applied = s; } } as never, () => undefined);
+            (cloud as any).lastLocal = { npcPlayerId: 'npc-a', ...local };
+            await cloud.onConflictResolved({ status: 'server-wins', snapshot: { npcPlayerId: serverGame } } as never);
+            return applied;
+        };
+        const same = await merged('npc-a');
+        const other = await merged('npc-b');
+        for (const key of Object.keys(local)) {
+            assert.equals(JSON.stringify(local[key]), JSON.stringify(same[key]), `同一局補回 ${key}`);
+            assert.equals(undefined, other[key], `別局不補 ${key}`);
+        }
+    });
+
     return suite;
 }
