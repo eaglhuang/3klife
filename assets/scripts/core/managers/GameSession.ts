@@ -106,7 +106,7 @@ import type { LifecycleSettlement, SeasonLifecycle } from '../services/LegacySer
 import type { SpiritCard } from '../models/SpiritCard';
 import type { MentorCard } from '../models/MentorCard';
 import { FriendshipService } from '../services/FriendshipService';
-import { DEFAULT_IDLE_PROPOSALS, normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
+import { normalizeIdleProposalSave, type IdleProposalSave, type IdleSettleResult } from '../life/IdleProposals';
 import { InteractionQuota } from '../life/InteractionQuota';
 import { IdleProposalHost, type IdleAnswerResult, type IdleProposalView } from '../life/IdleProposalHost';
 import { LifeEncounterModel, type EncounterOutcome } from '../../shared/life/LifeEncounterModel';
@@ -2836,13 +2836,12 @@ export class GameSession implements AcademyRecordPort {
 
     private _idleProposalHost(): IdleProposalHost {
         if (this._idleHost) return this._idleHost;
-        const minAge = DEFAULT_IDLE_PROPOSALS.minAge;
         this._idleHost = new IdleProposalHost({
             season: () => this._clock.state.totalSeasonsElapsed,
             adults: () => {
                 const nurturing = this._nurturingIds();
                 return this._rosterRead()
-                    .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                    .filter((g) => isAdultAge(g.age) && checkDeployable(g, { nurturingIds: nurturing }).eligible)
                     .map((g) => {
                         const raw = percentView(g) as unknown as Record<string, unknown>;
                         const stats: Record<string, number> = {};

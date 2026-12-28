@@ -16,11 +16,11 @@ import {
 } from './FunCommon';
 import { voiceGenderOf } from '../mind/SpeakerVoice';
 import { popupTypeOfId } from '../systems/PopupSpeakerLine';
-import { ADULT_ONLY_AGE, isLineBlockedFor } from '../systems/AdultGate';
+import { ADULT_ONLY_AGE, isAdultAge, isLineBlockedFor } from '../systems/AdultGate';
 
 export const FUN_STAGE_LINES_JSON = 'data/fun-stage-lines';
-/** 成年門檻：未滿此歲數的不當賓客、不搭話、不自我介紹 */
-export const FUN_ADULT_AGE = 16;
+/** 成年門檻：未滿此歲數（或年齡不明）的不當賓客、不搭話、不自我介紹；引用 ADULT_ONLY_AGE */
+export const FUN_ADULT_AGE = ADULT_ONLY_AGE;
 
 // ── 資料表 ──────────────────────────────────────────────────────────────
 
@@ -213,7 +213,7 @@ function firstSpeakable<T>(sets: readonly T[], render: (set: T) => string | null
 
 /** 這位武將可說話：成年、有 id */
 export function canStageSpeak(g: StageGeneral): boolean {
-    return g.id !== '' && (g.age === undefined || g.age >= FUN_ADULT_AGE);
+    return g.id !== '' && isAdultAge(g.age);
 }
 
 // ── FUN-04 首次招募自我介紹 ──────────────────────────────────────────────
