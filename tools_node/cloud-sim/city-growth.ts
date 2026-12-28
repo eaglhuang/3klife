@@ -11,6 +11,7 @@
 //   CITY_ROOT=../city34 TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
 //     node -r ts-node/register tools_node/cloud-sim/city-growth.ts > OUT.txt
 // 環境變數：SEED（1）、RUNS（20）、SEASONS（40）、STRATEGY（strong|mid|weak|all，預設 all）、
+//           GROWTH_RATE（產業成長係數覆寫，改 city-officials.provisional.json 的 itemGrowth.rate；未設＝現值）、
 //           PLAYER_CITY（玩家城 id，預設 catalog 第一座小城）、
 //           ML_EXP（中→大 exp 門檻覆寫）、CAP_EXP（大→都 exp 門檻覆寫）；未設＝ r34 現值。
 
@@ -31,6 +32,10 @@ const dev = require(path.join(SYS, 'CityDevelopment.ts'));
 const cx = require(path.join(SYS, 'CityExtraSave.ts'));
 const trib = require(path.join(SYS, 'CityTribute.ts'));
 const post = require(path.join(SYS, 'OfficerPostSuggest.ts'));
+// 成長係數覆寫（只改記憶體中的資料物件；CityItemGrowth 每次計算時讀 itemGrowth.rate）
+const offObj = require(path.join(DATA, 'city-officials.provisional.json'));
+const RATE_OVERRIDE = process.env.GROWTH_RATE !== undefined ? Number(process.env.GROWTH_RATE) : undefined;
+if (RATE_OVERRIDE !== undefined) offObj.itemGrowth.rate = RATE_OVERRIDE;
 const expObj = require(path.join(DATA, 'city-exp.provisional.json'));
 const expTable = JSON.parse(fs.readFileSync(path.join(DATA, 'city-exp.provisional.json'), 'utf8'));
 const plan = JSON.parse(fs.readFileSync(ACT_FILE, 'utf8'));
@@ -40,6 +45,7 @@ const STEP = (from: string, to: string): any => expObj.steps.find((s: any) => s.
 const OVERRIDES: string[] = [];
 if (process.env.ML_EXP) { STEP('middle', 'large').exp = Number(process.env.ML_EXP); OVERRIDES.push(`middle→large exp=${process.env.ML_EXP}`); }
 if (process.env.CAP_EXP) { STEP('large', 'capital').exp = Number(process.env.CAP_EXP); OVERRIDES.push(`large→capital exp=${process.env.CAP_EXP}`); }
+if (RATE_OVERRIDE !== undefined) OVERRIDES.push(`itemGrowth.rate=${RATE_OVERRIDE}`);
 
 const ACTOR_OF: Record<string, string> = {};
 for (const a of expTable.activities) ACTOR_OF[a.id] = a.actor;
@@ -115,14 +121,25 @@ interface RunResult {
     appointedCount: number;
 }
 
-function runOne(strategy: string, seed: number, appoint: boolean): RunResult {
+type AppointMode = 'best' | 'random' | 'none';
+
+/** 隨機派官：抽來的武將隨機配到本城隨機的官職（不看適合度） */
+function randomAppoint(picked: any[], rng: () => number): Record<string, string> {
+    const posts = shuffled((post.officialPostsOfCity(BASE_CITY) as any[]).map((p: any) => p.id), rng);
+    const gens = shuffled(picked.map((g) => g.id), rng);
+    const out: Record<string, string> = {};
+    for (let i = 0; i < Math.min(posts.length, gens.length); i++) out[posts[i]] = gens[i];
+    return out;
+}
+
+function runOne(strategy: string, seed: number, mode: AppointMode): RunResult {
     const rng = mulberry32(seed);                    // 活動順序：兩組相同種子，配對比較
     const offRng = mulberry32(seed + 7919);          // 武將抽取：與活動 rng 分開
     const picked = shuffled(POOL, offRng).slice(0, OFFICERS);
     const genMap = new Map<string, any>(picked.map((g) => [g.id, g]));
-    const appointed: Record<string, string> = appoint
+    const appointed: Record<string, string> = mode === 'best'
         ? ((post.autoAppointOfficers([BASE_CITY], picked).appointments as any)[PLAYER_CITY_ID] ?? {})
-        : {};
+        : mode === 'random' ? randomAppoint(picked, mulberry32(seed + 15733)) : {};
 
     const dominantOf = (items: any) => dev.dominantLargeType(items);
     const fbFirst = { scale: 'ruined', exp: 0, largeType: null };
@@ -202,6 +219,9 @@ function summarize(label: string, seasonsList: Array<number | null>): string {
     return `  ${label}: 達成 ${got.length}/${seasonsList.length}  年 min/p10/中位/p90/max=${Math.min(...yrs)}/${quantile(yrs, 0.1)}/${median(yrs)}/${quantile(yrs, 0.9)}/${Math.max(...yrs)}`;
 }
 
+const MODES: AppointMode[] = ['best', 'random', 'none'];
+const LABEL: Record<AppointMode, string> = { best: '派官（適合度最高）', random: '派官（隨機人選）', none: '不派官' };
+
 function main(): void {
     const strategies = STRATEGY_SEL === 'all' ? Object.keys(plan.strategies) : [STRATEGY_SEL];
     console.log(`# city-growth r34  city=${PLAYER_CITY_ID} tier=${BASE_CITY.tier} seed=${SEED} runs=${RUNS} seasons=${SEASONS} seasonsPerYear=${SPY} officers=${OFFICERS} poolSize=${POOL.length}`);
@@ -209,14 +229,14 @@ function main(): void {
     console.log(`# 注意：純函式模型，不含銀兩與糧花費；產業成長走 r34 settleCityGrowth（玩家城），NPC 產業固定；npcLocalsScale 未量`);
     for (const st of strategies) {
         const byMode: Record<string, RunResult[]> = {};
-        for (const mode of ['appoint', 'none']) {
+        for (const mode of MODES) {
             byMode[mode] = [];
-            for (let r = 0; r < RUNS; r++) byMode[mode].push(runOne(st, SEED * 1000 + r, mode === 'appoint'));
+            for (let r = 0; r < RUNS; r++) byMode[mode].push(runOne(st, SEED * 1000 + r, mode));
         }
         console.log(`\n## strategy=${st}`);
-        for (const mode of ['appoint', 'none']) {
+        for (const mode of MODES) {
             const R = byMode[mode];
-            const label = mode === 'appoint' ? '派官' : '不派官';
+            const label = LABEL[mode];
             console.log(`### ${label}`);
             for (const sc of SCALES.slice(1)) console.log(summarize(`玩家城→${sc}`, R.map((x) => x.playerFirst[sc])));
             const capN = R.filter((x) => x.playerFirst.capital != null).length;
@@ -231,17 +251,20 @@ function main(): void {
             }
         }
         // 派官 − 不派官 差（配對：同種子）
-        const A = byMode.appoint, N = byMode.none;
-        console.log(`### 差（派官 − 不派官）`);
-        for (const sc of SCALES.slice(1)) {
-            const a = median(A.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
-            const n = median(N.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
-            const d = a != null && n != null ? a - n : 'n/a';
-            const dc = A.filter((x) => x.playerFirst[sc] != null).length - N.filter((x) => x.playerFirst[sc] != null).length;
-            console.log(`  →${sc}: 中位年差=${d}  達成局數差=${dc >= 0 ? '+' : ''}${dc}`);
+        const N = byMode.none;
+        for (const am of ['best', 'random'] as AppointMode[]) {
+            const A = byMode[am];
+            console.log(`### 差（${LABEL[am]} − 不派官）`);
+            for (const sc of SCALES.slice(1)) {
+                const a = median(A.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
+                const n = median(N.map((x) => (x.playerFirst[sc] == null ? NaN : yearOf(x.playerFirst[sc] as number))).filter((v) => !Number.isNaN(v)));
+                const d = a != null && n != null ? a - n : 'n/a';
+                const dc = A.filter((x) => x.playerFirst[sc] != null).length - N.filter((x) => x.playerFirst[sc] != null).length;
+                console.log(`  →${sc}: 中位年差=${d}  達成局數差=${dc >= 0 ? '+' : ''}${dc}`);
+            }
+            const dSum = median(A.map((x, i) => x.itemSumEnd - N[i].itemSumEnd));
+            console.log(`  產業加總末值 配對差中位=${dSum}`);
         }
-        const dSum = median(A.map((x, i) => x.itemSumEnd - N[i].itemSumEnd));
-        console.log(`  產業加總末值 配對差中位=${dSum}`);
     }
 }
 
