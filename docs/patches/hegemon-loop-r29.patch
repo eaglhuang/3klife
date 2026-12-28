@@ -1,0 +1,88 @@
+diff --git a/assets/scripts/ui/core/LordInteractionController.ts b/assets/scripts/ui/core/LordInteractionController.ts
+index 963eb223ae..83f41e8c40 100644
+--- a/assets/scripts/ui/core/LordInteractionController.ts
++++ b/assets/scripts/ui/core/LordInteractionController.ts
+@@ -3,6 +3,8 @@
+ // 事件型別先照 world-stage 共用合約（WorldStageTypes）的欄位抄一份；A 的型別合併後可改為 import。
+ 
+ import { lordEffectLines, planLordEffects, type LordFixMode, type LordTr } from './LordFixRules';
++import { beautyShowText } from '../../core/systems/BeautyShowContest';
++import { worldEventText } from '../../core/systems/WorldStageDirector';
+ 
+ /** 季度事件種類（共用合約） */
+ export type LordInteractionKind = 'trade' | 'gift' | 'diplomacy' | 'summit' | 'war' | 'scheme' | 'intel' | 'assassination' | 'marriage' | 'beauty_show' | 'disaster' | 'unrest' | 'barbarian' | 'domestic';
+@@ -138,6 +140,16 @@ export function choiceTone(choice: Pick<InteractionChoice, 'effects'>): 'accept'
+ 
+ export const WORLD_STAGE_TITLE_KEY_PREFIX = 'worldStage.interaction.title.';
+ 
++/**
++ * 面板文字的繁中後備：天下事件、美女大會的字在各自的字串檔，不一定收進翻譯表；「知道了」是缺選項時補的那顆。
++ * 查不到回 key 本身。
++ */
++export function lordTextFallback(key: string, locale: string = 'zh-TW'): string {
++    if (key === 'worldStage.choice.ack') return '知道了';
++    const event = worldEventText(key, locale);
++    return event !== key ? event : beautyShowText(key, locale);
++}
++
+ /** 選項至少 2、至多 3 個；缺選項時只給一個「知道了」（不改變任何數值）。 */
+ export function normalizeChoices(event: Pick<LordInteractionEvent, 'playerChoices'>): InteractionChoice[] {
+     const given = event.playerChoices ?? [];
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b6a18c60f0..df023f567e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -575,6 +575,7 @@ import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
+ import { LobbyScreenRetention } from './LobbyScreenRetention';
+ import { settleEpiphanyOffer } from '../core/PrisonerEpiphanyAsk';
+ import { LordInteractionHost } from '../components/LordInteractionHost';
++import { lordTextFallback } from '../core/LordInteractionController';
+ import { lordVisitStoreOf } from '../core/LordVisitStore';
+ import { LordLineService } from '../../core/dialogue/LordLineService';
+ import { applyPlayerDeltaHeld, applyNationDeltaToWorld, applyNationEffectToWorld } from '../core/LordInteractionResources';
+@@ -4673,7 +4674,7 @@ export class LobbyScene extends Component {
+             table: { player: { gold: gacha.getCurrencyAmount('gold'), food: services().session.military.food } },
+             nameOf: (id) => nationDef(id)?.name ?? id,
+             profileOf: (nationId) => lordProfileOf(nationId, nationDef(nationId)?.name ?? nationId),
+-            t: (key) => services().i18n.t(key),
++            t: (key) => services().i18n.tr(key, lordTextFallback(key, services().i18n.currentLocale)),
+             applyPlayerDelta: (delta) => applyPlayerDeltaHeld(delta, {
+                 goldOwned: () => gacha.getCurrencyAmount('gold'),
+                 grantGold: (amount) => services().api.cmd('wallet.earn', { currency: 'gold', amount, reason: 'WORLD_LORD_INTERACTION' }),
+diff --git a/i18n-requests/hegemon-loop.json b/i18n-requests/hegemon-loop.json
+new file mode 100644
+index 0000000000..24beb070ef
+--- /dev/null
++++ b/i18n-requests/hegemon-loop.json
+@@ -0,0 +1,7 @@
++{
++  "task": "hegemon-loop",
++  "requests": [
++    { "key": "worldStage.choice.ack", "zhTW": "知道了", "screen": "world_event", "maxWidth": 16, "note": "諸侯來訪沒有選項時的唯一按鈕；先前畫面直接顯示 key" },
++    { "key": "world.beauty_show.annual.headline", "zhTW": "美女大會開場，各國女將比琴棋書畫舞。", "screen": "world_event", "maxWidth": 40, "note": "美女大會來訪內文；四語已在 beauty-show-strings.json，翻譯表尚未收" }
++  ]
++}
+diff --git a/tests/LordVisitTextFallback.test.ts b/tests/LordVisitTextFallback.test.ts
+new file mode 100644
+index 0000000000..c7dddd0547
+--- /dev/null
++++ b/tests/LordVisitTextFallback.test.ts
+@@ -0,0 +1,18 @@
++import { assert, TestSuite } from './TestRunner';
++import { lordTextFallback, normalizeChoices } from '../assets/scripts/ui/core/LordInteractionController';
++import { loadBeautyShowData } from '../assets/scripts/core/systems/BeautyShowContest';
++import lateCatalog from '../assets/resources/data/world-stage/late-world-event-catalog.json';
++
++export function createLordVisitTextFallbackSuite(): TestSuite {
++    const suite = new TestSuite('LordVisitTextFallback (諸侯來訪不顯示原始 key)');
++
++    suite.test('美女大會內文、缺選項時的按鈕、後期天下事件：翻譯表沒收也有中文', () => {
++        const keys = [loadBeautyShowData().headlineKey, normalizeChoices({})[0].labelKey];
++        for (const e of (lateCatalog as { events: { headlineKey: string; playerChoices?: { labelKey: string }[] }[] }).events) {
++            keys.push(e.headlineKey, ...(e.playerChoices ?? []).map((c) => c.labelKey));
++        }
++        for (const key of keys) assert.isTrue(lordTextFallback(key) !== key, key);
++    });
++
++    return suite;
++}
