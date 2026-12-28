@@ -8,5 +8,15 @@
     "growthStat": "str",
     "growthMulPct": 80
   },
-  "restClearsInjury": true
+  "restClearsInjury": true,
+  "energyTiers": {
+    "_note": "受傷依練習前精力分級（總PM 12/29 裁定；開關 ?academyInjuryEnergy=1 開啟時才生效，關閉沿用 sprain.triggerPct）。minEnergy 由小到大，取精力 ≥ 該值的最後一檔；triggerPct 為基礎受傷機率（百分比），心情倍率仍在其後乘上。",
+    "minEnergy": [0, 20, 40, 60],
+    "triggerPct": [25, 12, 4, 1]
+  },
+  "riskLevel": {
+    "_note": "練習鈕旁受傷風險標籤門檻（可調，總PM 12/29 建議值）：機率 < midFromPct 為低；midFromPct～highFromPct（含）為中；> highFromPct 為高。機率為練習當下實算值（含心情倍率）。",
+    "midFromPct": 5,
+    "highFromPct": 15
+  }
 }

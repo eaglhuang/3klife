@@ -12,6 +12,7 @@
  */
 import injuryJson from '../../../../resources/data/academy-injury.json';
 import { ACADEMY_STAT_KEYS, type AcademyInjuryState, type AcademyStatKey } from './AcademyTypes';
+import { ACADEMY_MOOD_STAGES, moodInjuryChanceMul } from './AcademyMood';
 
 export interface AcademyInjuryRules {
     schemaVersion: number;
@@ -23,10 +24,43 @@ export interface AcademyInjuryRules {
         growthMulPct: number;
     };
     restClearsInjury: boolean;
+    /** 依練習前精力分級的基礎受傷機率（開關開啟時才用） */
+    energyTiers: { minEnergy: number[]; triggerPct: number[] };
+    /** 受傷風險標籤門檻（百分比） */
+    riskLevel: { midFromPct: number; highFromPct: number };
 }
 
 /** 受傷數值，來自 academy-injury.json。 */
 export const ACADEMY_INJURY_RULES: AcademyInjuryRules = injuryJson as unknown as AcademyInjuryRules;
+
+/** 網址參數開關名：?academyInjuryEnergy=1 才開（預設關；其餘值、缺值一律關） */
+export const ACADEMY_INJURY_ENERGY_URL_PARAM = 'academyInjuryEnergy' as const;
+
+export function isAcademyInjuryEnergyUrlOn(search: string | null | undefined): boolean {
+    if (typeof search !== 'string' || search === '') return false;
+    try {
+        return new URLSearchParams(search).get(ACADEMY_INJURY_ENERGY_URL_PARAM) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function readInjuryEnergyUrl(): boolean {
+    try {
+        return typeof location !== 'undefined' && isAcademyInjuryEnergyUrlOn(location.search);
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * 受傷依練習前精力開關（總PM 12/29 裁定）：預設關。關閉時受傷機率完全沿用 sprain.triggerPct（8%）；
+ * 開啟時以練習前精力查 energyTiers 取基礎機率，心情倍率照舊再乘。
+ */
+export const ACADEMY_INJURY_ENERGY: { enabled: boolean } = { enabled: readInjuryEnergyUrl() };
+
+/** 受傷風險標籤等級（練習鈕旁顯示用） */
+export type AcademyInjuryRiskLevel = 'low' | 'mid' | 'high';
 
 export type { AcademyInjuryState } from './AcademyTypes';
 
@@ -75,14 +109,46 @@ export function isInjured(state: AcademyInjuryState): boolean {
  * 操練擲骰：roll 為呼叫端給的 0～1 亂數（不是 0～100）。已受傷時不重複扭傷。
  * roll < triggerPct/100 即扭傷。roll 非有限數或超出 0～1 時丟錯，避免靜默判錯。
  */
-export function rollSprain(state: AcademyInjuryState, roll: number): InjuryRollResult {
+export function rollSprain(state: AcademyInjuryState, roll: number, triggerPct: number = ACADEMY_INJURY_RULES.sprain.triggerPct): InjuryRollResult {
     if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
         throw new RangeError(`受傷擲骰必須在 [0, 1) 之間，收到 ${roll}`);
     }
     if (isInjured(state)) return { state, injuredNow: false };
-    const hit = roll < ACADEMY_INJURY_RULES.sprain.triggerPct / 100;
+    const hit = roll < triggerPct / 100;
     if (!hit) return { state, injuredNow: false };
     return { state: { kind: 'sprain', turnsLeft: ACADEMY_INJURY_RULES.sprain.durationTurns }, injuredNow: true };
+}
+
+/**
+ * 練習前精力對應的基礎受傷機率（百分比）。開關關閉時一律回 sprain.triggerPct（8）。
+ * 精力非有限數時視為 0（最低檔，機率最高）。
+ */
+export function injuryBaseTriggerPctOf(energy: number): number {
+    if (!ACADEMY_INJURY_ENERGY.enabled) return ACADEMY_INJURY_RULES.sprain.triggerPct;
+    const { minEnergy, triggerPct } = ACADEMY_INJURY_RULES.energyTiers;
+    const e = Number.isFinite(energy) ? energy : 0;
+    let idx = 0;
+    for (let i = 0; i < minEnergy.length; i++) {
+        if (e >= minEnergy[i]) idx = i;
+    }
+    return triggerPct[idx];
+}
+
+/**
+ * 練習當下的受傷機率（百分比，含心情倍率，上限 100）。引擎擲骰與練習鈕標籤共用此函式。
+ * 心情倍率只在五段心情開啟時套用（與引擎一致）。
+ */
+export function injuryTriggerChancePct(energy: number, mood: number | undefined): number {
+    const mul = ACADEMY_MOOD_STAGES.enabled ? moodInjuryChanceMul(mood) : 1;
+    return Math.min(100, injuryBaseTriggerPctOf(energy) * mul);
+}
+
+/** 受傷風險等級：< midFromPct 低；midFromPct～highFromPct（含）中；> highFromPct 高 */
+export function injuryRiskLevelOf(chancePct: number): AcademyInjuryRiskLevel {
+    const r = ACADEMY_INJURY_RULES.riskLevel;
+    if (chancePct < r.midFromPct) return 'low';
+    if (chancePct <= r.highFromPct) return 'mid';
+    return 'high';
 }
 
 /** 受傷造成的訓練失敗率加成（百分點）；無傷為 0。 */

@@ -11,7 +11,7 @@
 import { uxFitText, uxFrame, uxTextWidth, type UxButton, type UxFrame, type UxHead, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView, type SessionCourseInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { entrySub, fitOneLineSize, sessionClip } from './AcademySessionLayout';
-import { courseRoster, mentorRingLit } from './AcademyMobileTypes';
+import { courseRoster, injuryRiskLabel, mentorRingLit } from './AcademyMobileTypes';
 import type { AcademyMobileData, AcademyStatKey, MobileCourse, MobileMentor } from './AcademyMobileTypes';
 
 /** 圖路徑來源（正式用 AcademyMobileArt；測試可塞假的） */
@@ -377,7 +377,8 @@ export function academyMobileScreen(
         const on = at >= 0 ? circles[at] : undefined;
         if (on && selCourse) {
             const keep = (w: number): number => Math.max(sx + 4, Math.min(sx + sw - 4 - w, on.x + (on.w - w) / 2));
-            const label = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%`;
+            const risk = injuryRiskLabel(T, selCourse.injuryRisk);
+            const label = `${T('fail_rate', '失敗率')} ${selCourse.failPct}%${risk ? `・${risk}` : ''}`;
             const w = Math.ceil(uxTextWidth(label, 14)) + 14;
             const tag = rectOf(keep(w), on.y - 22, w, 22);
             out.push({ k: 'box', style: 'tag', paint: flat(selCourse.failPct >= 10 ? RISK : '#2f8fc0', 11), ...tag });

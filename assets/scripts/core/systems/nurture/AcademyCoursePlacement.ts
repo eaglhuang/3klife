@@ -7,6 +7,7 @@
  */
 import { stationAcademyCourses } from './AcademyCourseStation';
 import { previewAcademyTrain } from './AcademyTrainingEngine';
+import { ACADEMY_INJURY_ENERGY, injuryRiskLevelOf, injuryTriggerChancePct, type AcademyInjuryRiskLevel } from './AcademyInjury';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyStat = AcademyStatKey;
@@ -45,6 +46,8 @@ export interface IAcademyCourseCard {
     rainbowCount: number;
     /** 同格協同加成（百分點，已含在 bonusPct） */
     synergyPct: number;
+    /** 練習當下受傷風險等級；受傷依精力開關關閉時不帶此欄 */
+    injuryRisk?: AcademyInjuryRiskLevel;
 }
 
 export interface IAcademyTrainBondChange {
@@ -78,6 +81,8 @@ export interface IAcademyTrainFx {
 /** 本回合五個屬性課程卡（順序同 ACADEMY_STAT_KEYS）；同一快照永遠得到同一結果 */
 export function getAcademyCourseCards(state: Readonly<AcademyStateSnapshot>): IAcademyCourseCard[] {
     const stations = stationAcademyCourses(state);
+    // 受傷風險：與引擎擲骰同一個函式（練習前精力＝目前精力）；開關關閉時不帶欄位
+    const injuryRisk = ACADEMY_INJURY_ENERGY.enabled ? injuryRiskLevelOf(injuryTriggerChancePct(state.energy, state.mood)) : undefined;
     return ACADEMY_STAT_KEYS.map((stat) => {
         const station = stations[stat];
         const preview = previewAcademyTrain(state, stat, station.bonusPct);
@@ -90,6 +95,7 @@ export function getAcademyCourseCards(state: Readonly<AcademyStateSnapshot>): IA
             rainbow: station.rainbowCount > 0,
             rainbowCount: station.rainbowCount,
             synergyPct: station.synergyPct,
+            ...(injuryRisk !== undefined ? { injuryRisk } : {}),
         };
     });
 }

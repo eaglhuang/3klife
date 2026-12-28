@@ -17,7 +17,7 @@ export function createAcademyRestEnergyOnlySuite(): TestSuite {
     suite.test('直屏修業頁的休息鈕帶第二行', () => {
         const base = { seasonNo: 1, currentWeek: 1, mentorName: null, lineText: '', canTrain: true, canRest: true };
         const label = (r: object) => academySessionPageView(academySessionInputOf({ ...base, ...r }), () => undefined).rest.label;
-        assert.equals('休息\n心情普通時只回體力', label({ restEnergyOnly: true }));
+        assert.equals('休息\n心情普通時，休息只回精力', label({ restEnergyOnly: true }));
         assert.equals('休息', label({}));
     });
     return suite;

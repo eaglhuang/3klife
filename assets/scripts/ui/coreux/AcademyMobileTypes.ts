@@ -95,6 +95,8 @@ export interface MobileCourse {
     bonusPct: number;
     /** 本課有蓄勢爆發 */
     burst: boolean;
+    /** 練習當下受傷風險（受傷依精力開關開著才有） */
+    injuryRisk?: 'low' | 'mid' | 'high';
     mentors: MobileCourseMentor[];
     /** 引擎現在實際擋住訓練的原因（清談／事件未完成、已結業）；沒擋住不給 */
     blocked?: 'DEBATE' | 'EVENT' | 'GRADUATED';
@@ -144,6 +146,13 @@ export function mentorRingLit(m: { readonly burst: boolean }): boolean {
 }
 
 /** 選中那堂課本回合參與的教官（與圓鈕小頭同一份課程資料、同一排序）；沒選課或沒人＝空 */
+/** 練習鈕旁受傷風險文字（例：受傷風險 低）；沒有等級回空字串。T 為已查語系的譯文函式 */
+export function injuryRiskLabel(T: (key: string, fallback: string) => string, risk: MobileCourse['injuryRisk']): string {
+    if (!risk) return '';
+    const FALLBACK = { low: '低', mid: '中', high: '高' } as const;
+    return `${T('injury_risk', '受傷風險')} ${T(`injury_risk_${risk}`, FALLBACK[risk])}`;
+}
+
 export function courseRoster(mobile: AcademyMobileData, stat: AcademyStatKey | null | undefined): MobileMentor[] {
     const course = mobile.courses.find((c) => c.stat === stat);
     if (!course) return [];
