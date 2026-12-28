@@ -1,0 +1,978 @@
+diff --git a/assets/resources/data/gear-bind.json b/assets/resources/data/gear-bind.json
+new file mode 100644
+index 000000000..7d294cffb
+--- /dev/null
++++ b/assets/resources/data/gear-bind.json
+@@ -0,0 +1,10 @@
++{
++  "provisional": true,
++  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解划算；material 是竹簡件數，silver 是家族銀兩。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
++  "refund": {
++    "N": { "material": 0, "silver": 0 },
++    "R": { "material": 2, "silver": 0 },
++    "SR": { "material": 4, "silver": 50 },
++    "SSR": { "material": 8, "silver": 100 }
++  }
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 0a9915375..43ac7fde7 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -419,8 +419,10 @@ import { planBloodlineMergeForGenerals, type BloodlineMergeRejectReason } from '
+ import { addItem, consumeItem, grantSeasonalOracleTokens, ITEM_BAMBOO_SLIP, ITEM_FERTILITY_ARMED, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_TRIAL_TICKET, ITEM_TREASURE, ITEM_WISH_SPEED_CARD, itemCount, normalizeInventory, PlayerInventory, STARTER_INVENTORY } from '../systems/PlayerInventory';
+ import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFlow';
+ import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
+-import { decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
++import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
++import { DECOMPOSE_MATERIAL_AMOUNT, decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+ import { gearDefinitionOf } from '../systems/GearDefinitions';
++import { hasEquippedInSlot } from '../systems/GearPickerView';
+ import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
+ import { isSageAvailable } from '../systems/SageFavor';
+ import type { EquipSlot } from '../systems/GeneralBackpack';
+@@ -3980,11 +3982,16 @@ export class GameSession implements AcademyRecordPort {
+     /** 穿戴一般裝備（PROG-2-1040）：可否放入由一般裝備定義表的槽位判斷；成功才寫回物件庫列 */
+     public equipGear(gearUid: string, generalUid: string, slotId: EquipSlot): GearEquipResult {
+         const gearDefId = this._inventoryRecords.find((r) => r.Inventory_ID === gearUid)?.Gear_ID ?? '';
++        const old = gearBindOn() ? boundGearReplacedBy(this._inventoryRecords, generalUid, slotId, gearUid) : undefined;
++        const occupied = gearBindOn() && hasEquippedInSlot(this._inventoryRecords, generalUid, slotId);
+         const result = equipGearFlow(this._inventoryRecords, gearUid, generalUid, slotId, (record, slot) => gearDefinitionOf(record.Gear_ID)?.slot === slot);
+         if (result.ok) {
++            if (old?.isLocked === true) return { ok: false, reason: 'OLD_LOCKED' };
+             this._inventoryRecords = result.records;
+-            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
+-            this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
++            // 舊的已被換下（倉庫裡、未鎖定），當場分解
++            if (old) this._decomposeReplaced(old.Inventory_ID);
++            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）。裝備卸不下來時，只有空格第一次穿上算賞賜，換裝不重領
++            if (!occupied) this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+             noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
+             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
+             this._saveGearChange();
+@@ -3994,6 +4001,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 卸下武將指定格的一般裝備（PROG-2-1040）；裝備回到倉庫 */
+     public unequipGear(generalUid: string, slotId: EquipSlot): GearEquipResult {
++        if (gearBindOn()) return { ok: false, reason: 'BOUND' };
+         const result = unequipGearFlow(this._inventoryRecords, generalUid, slotId);
+         if (result.ok) {
+             this._inventoryRecords = result.records;
+@@ -4004,6 +4012,25 @@ export class GameSession implements AcademyRecordPort {
+         return result;
+     }
+ 
++    /** 分解這件會退什麼（?gearBind=1）。這裡只扣料發竹簡，銀兩由畫面層走 wallet.earn */
++    public gearRefundOf(inventoryId: string): GearBindRefund {
++        const refund = gearBindRefundOf(this._inventoryRecords.find((r) => r.Inventory_ID === inventoryId)?.Quality);
++        // 家族設定沒載入時沒有銀兩帳本，確認窗也不寫銀兩
++        return this._familyConfig ? refund : { ...refund, silver: 0 };
++    }
++
++    /** 換裝時分解換下來的舊裝備；存檔併在換裝那一次 */
++    private _decomposeReplaced(inventoryId: string): void {
++        const before = this._inventory;
++        const refund = this.gearRefundOf(inventoryId);
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, undefined, refund.material);
++        if (!result.ok) return;
++        this._inventoryRecords = result.records;
++        this._setInventory(result.inventory);
++        this._recordGain(before, 'DECOMPOSE');
++        this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
++    }
++
+     /** 鎖定或解鎖一件物件庫列（BAG-07）；鎖定列不可分解，不影響穿戴 */
+     public setInventoryLocked(inventoryId: string, locked: boolean): boolean {
+         const result = setRecordLocked(this._inventoryRecords, inventoryId, locked);
+@@ -4018,7 +4045,10 @@ export class GameSession implements AcademyRecordPort {
+     public decomposeGear(inventoryId: string): GearDecomposeResult {
+         const before = this._inventory;
+         const season = this._clock.state.totalSeasonsElapsed;
+-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season));
++        // 裝備卸不下來時，倉庫手動分解和換裝分解同一張表；普通品照舊給 1 件
++        const refund = gearBindOn() ? this.gearRefundOf(inventoryId) : null;
++        const amount = refund && refund.material > 0 ? refund.material : DECOMPOSE_MATERIAL_AMOUNT;
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season), amount);
+         if (!result.ok) return result;
+         this._inventoryRecords = result.records;
+         this._setInventory(result.inventory);
+@@ -6144,7 +6174,8 @@ export class GameSession implements AcademyRecordPort {
+         });
+         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+         this._applyCaptureFriendship(target);
+-        if (prisonerGear) this._grantPrisonerGear(target.id);
++        // 裝備卸不下來（?gearBind=1）：只抓到不給，要斬首或戰場擊殺
++        if (prisonerGear && !gearBindOn()) this._grantPrisonerGear(target.id);
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+@@ -12392,11 +12423,41 @@ export class GameSession implements AcademyRecordPort {
+         this._prisonerGearNotices.push(granted.notice);
+     }
+ 
++    /**
++     * 斬首或戰場擊殺敵將掉裝備（?gearBind=1，關著回空）。回傳要顯示的字串，沒掉就空陣列；不存檔，呼叫方帶走。
++     * 同一人只掉一次：倉庫（含穿在身上）已有 gear:prisoner:<id> 就不給；那件分解掉之後認不得。
++     * nationId、fame、cause 目前不影響掉落，留給呼叫端的接口。
++     */
++    public grantSlainGeneralGear(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' | 'battle' }): string[] {
++        const notice = this._rollSlainGear(r.generalId, r.season);
++        if (!notice) return [];
++        const key = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
++        return [services().i18n.tr(key, GEAR_BIND_TEXT[key], gearDefinitionOf(notice.gearId)?.name ?? notice.gearId)];
++    }
++
++    private _rollSlainGear(personId: string, season: number): PrisonerGearNotice | null {
++        if (!gearBindOn()) return null;
++        // 放走過不算掉過：以前只是抓到，沒拿過東西
++        const granted = grantPrisonerGear(this._inventoryRecords, {
++            personId, saveId: this.clanUuid, expansions: this.warehouseExpansions, season, releasedIds: [],
++        });
++        if (!granted) return null;
++        this._inventoryRecords = granted.records;
++        return { ...granted.notice, slain: true };
++    }
++
+     /** 勝仗裡生擒的敵將（單挑擒、力竭被擒）。呼叫端要先過「這一場只結算一次」的判斷 */
+     private _grantCapturedEnemyGear(result: BattleResult, options: RecordBattleOptions): void {
+-        if (!options.prisonerGear || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
++        const bound = gearBindOn();
++        if ((!bound && !options.prisonerGear) || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
+         for (const c of options.generalCaptures ?? []) {
+-            if (c.capturedFaction !== Faction.Player && !c.tutorial) this._grantPrisonerGear(c.capturedTemplateId ?? c.capturedGeneralId);
++            if (c.capturedFaction === Faction.Player || c.tutorial) continue;
++            const personId = c.capturedTemplateId ?? c.capturedGeneralId;
++            if (!bound) { this._grantPrisonerGear(personId); continue; }
++            // 裝備卸不下來：只有單挑斬殺算戰場擊殺；力竭、敗逃被擒不給
++            if (c.cause !== 'duel-slain') continue;
++            const notice = this._rollSlainGear(personId, this._clock.state.totalSeasonsElapsed);
++            if (notice) this._prisonerGearNotices.push(notice);
+         }
+     }
+ 
+@@ -12765,6 +12826,8 @@ export class GameSession implements AcademyRecordPort {
+         this._clearLeadIfGone();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
++        // 裝備卸不下來：戰場上死掉的人，裝備當場回倉庫（關著時照舊等換季才回）
++        if (gearBindOn()) this._releaseGearOfInactiveGenerals();
+         await this._archiveBattleDeaths(beforeRoster, roster);
+         const gearOffer = this._grantBattleGear(result, options, stageReplay);
+         if (gearOffer) record.gearOffer = gearOffer;
+diff --git a/assets/scripts/core/systems/GearBind.ts b/assets/scripts/core/systems/GearBind.ts
+new file mode 100644
+index 000000000..289884a3c
+--- /dev/null
++++ b/assets/scripts/core/systems/GearBind.ts
+@@ -0,0 +1,63 @@
++// @spec-source → 使用者裝備規則（只能穿不能脫、換裝分解舊的、死後可脫落）
++/**
++ * GearBind — 裝備穿上就卸不下來的規則（純邏輯，不依賴 cc）。預覽版加 ?gearBind=1 才開，預設關。
++ */
++import tuningJson from '../../../resources/data/gear-bind.json';
++import type { EquipSlot } from './GeneralBackpack';
++import type { InventoryRecord } from './InventoryProjection';
++import { previewSearch } from './PreviewUrl';
++
++export function gearBindOn(search: string = previewSearch()): boolean {
++    return /[?&]gearBind=1(&|$)/.test(search);
++}
++
++export const GEAR_BIND_TEXT = Object.freeze({
++    'ui.gear_bind.no_unequip': '裝備穿上就卸不下來，只能換更好的。',
++    'ui.gear_bind.owned_elsewhere': '這件裝備穿在別的武將身上，拿不下來。',
++    'ui.gear_bind.equipped_no_decompose': '穿在身上的裝備不能直接分解，換上別件時才會分解。',
++    'ui.gear_bind.no_gear': '倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。',
++    'ui.gear_bind.old_locked': '身上這件已鎖定，換掉會分解它。要換請先在管理裡解鎖。',
++    'ui.gear_bind.confirm_title': '換掉舊裝備？',
++    'ui.gear_bind.confirm_body': '換上「{0}」後，「{1}」會當場分解，拿不回來。\n退回：{2}',
++    'ui.gear_bind.confirm_yes': '換上並分解',
++    'ui.gear_bind.confirm_no': '不換',
++    'ui.gear_bind.refund_none': '什麼都不退',
++    'ui.gear_bind.refund_material': '竹簡 {0}',
++    'ui.gear_bind.refund_both': '竹簡 {0}、銀兩 {1}',
++    'ui.gear_bind.slain_got': '取得敗亡敵將的裝備：{0}，已收進倉庫。',
++    'ui.gear_bind.slain_full': '取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。',
++    'ui.gear_bind.swapped': '舊的「{0}」已分解，退回：{1}',
++} as const);
++
++export type GearBindTextKey = keyof typeof GEAR_BIND_TEXT;
++
++/** 換裝會當場分解掉的那一件：這位武將這一格現在穿的（不含要換上的那件） */
++export function boundGearReplacedBy(
++    records: readonly InventoryRecord[], generalUid: string, slotId: EquipSlot, newGearUid: string,
++): InventoryRecord | undefined {
++    return records.find((r) => r.Item_Type === 'OTHER' && r.equippedBy === generalUid && r.slotId === slotId && r.Inventory_ID !== newGearUid);
++}
++
++export interface GearBindRefund {
++    /** 竹簡件數（現有材料） */
++    material: number;
++    /** 銀兩（現有家族銀兩） */
++    silver: number;
++}
++
++/** 依稀有度查退還；占位或不認得的品質什麼都不退 */
++export function gearBindRefundOf(quality: unknown): GearBindRefund {
++    const table: Readonly<Record<string, GearBindRefund>> = tuningJson.refund;
++    const key = typeof quality === 'string' ? quality : '';
++    return Object.prototype.hasOwnProperty.call(table, key) ? { ...table[key] } : { material: 0, silver: 0 };
++}
++
++export type TextArgs = (key: GearBindTextKey, ...args: string[]) => string;
++
++export const gearBindPlainText: TextArgs = (key, ...args) =>
++    GEAR_BIND_TEXT[key].replace(/\{(\d+)\}/g, (all, i) => args[Number(i)] ?? all);
++
++export function gearRefundText(refund: GearBindRefund, text: TextArgs = gearBindPlainText): string {
++    if (refund.silver > 0) return text('ui.gear_bind.refund_both', String(refund.material), String(refund.silver));
++    return refund.material > 0 ? text('ui.gear_bind.refund_material', String(refund.material)) : text('ui.gear_bind.refund_none');
++}
+diff --git a/assets/scripts/core/systems/GearEquipFlow.ts b/assets/scripts/core/systems/GearEquipFlow.ts
+index cbf2c7395..d478bc857 100644
+--- a/assets/scripts/core/systems/GearEquipFlow.ts
++++ b/assets/scripts/core/systems/GearEquipFlow.ts
+@@ -25,7 +25,11 @@ export type GearEquipRejectReason =
+     /** 呼叫端判定此裝備不能放進該格 */
+     | 'NOT_EQUIPABLE'
+     /** 目標格尚未解鎖（進階欄目前只有有裝備時才算解鎖） */
+-    | 'SLOT_LOCKED';
++    | 'SLOT_LOCKED'
++    /** 裝備穿上就卸不下來（?gearBind=1） */
++    | 'BOUND'
++    /** 身上那件鎖定中，換裝會分解它，所以不換（?gearBind=1） */
++    | 'OLD_LOCKED';
+ 
+ export type GearEquipResult =
+     | { ok: true; records: InventoryRecord[] }
+diff --git a/assets/scripts/core/systems/GearLockDecompose.ts b/assets/scripts/core/systems/GearLockDecompose.ts
+index c9fb073f1..a026a9966 100644
+--- a/assets/scripts/core/systems/GearLockDecompose.ts
++++ b/assets/scripts/core/systems/GearLockDecompose.ts
+@@ -41,6 +41,8 @@ export function decomposeGearRecord(
+     inventoryId: string,
+     /** 這一列暫時要留著（本季重打舊關掉的裝備） */
+     keep?: (record: InventoryRecord) => boolean,
++    /** 竹簡件數；?gearBind=1 依稀有度給，0＝只移除 */
++    amount: number = DECOMPOSE_MATERIAL_AMOUNT,
+ ): GearDecomposeResult {
+     const target = records.find((record) => record.Inventory_ID === inventoryId);
+     if (!target) return { ok: false, reason: 'NOT_FOUND' };
+@@ -51,7 +53,7 @@ export function decomposeGearRecord(
+     return {
+         ok: true,
+         records: records.filter((record) => record.Inventory_ID !== inventoryId),
+-        inventory: addItem(inventory, DECOMPOSE_MATERIAL_ID, DECOMPOSE_MATERIAL_AMOUNT),
+-        material: { itemId: DECOMPOSE_MATERIAL_ID, amount: DECOMPOSE_MATERIAL_AMOUNT },
++        inventory: amount > 0 ? addItem(inventory, DECOMPOSE_MATERIAL_ID, amount) : inventory,
++        material: { itemId: DECOMPOSE_MATERIAL_ID, amount },
+     };
+ }
+diff --git a/assets/scripts/core/systems/PrisonerGear.ts b/assets/scripts/core/systems/PrisonerGear.ts
+index c43b1666d..c528e8443 100644
+--- a/assets/scripts/core/systems/PrisonerGear.ts
++++ b/assets/scripts/core/systems/PrisonerGear.ts
+@@ -24,6 +24,8 @@ export interface PrisonerGearNotice {
+     gearId: string;
+     /** 倉庫本來就滿了，這件是超收的 */
+     overflow: boolean;
++    /** 斬首或戰場擊殺掉的（?gearBind=1），提示換一句 */
++    slain?: boolean;
+ }
+ 
+ /** 抓到一個人擲一次；沒中、抓過、已發過回 null。 */
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index a4e693cd5..3cee4fec8 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -13,6 +13,8 @@ import {
+ import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
+ import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
+ import { dropGearPageSkin, syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
++import { uiString } from '../kit/UiKitNodes';
++import { gearBindOn } from '../../core/systems/GearBind';
+ import { GearSlotPickController } from '../core/GearSlotPickController';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
+@@ -437,6 +439,10 @@ export class GeneralDetailComposite extends CompositePanel {
+             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
+             decompose: (gearUid) => services().session.decomposeGear(gearUid),
+             translate: (key, zh) => services().i18n.tr(key, zh),
++            bound: () => gearBindOn(),
++            text: (key, zhTW, ...args) => uiString({ key, zhTW, args }),
++            refundOf: (gearUid) => services().session.gearRefundOf(gearUid),
++            paySilver: (amount) => { void services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }); },
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index 2feb85b39..d8edf6b02 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -10,6 +10,7 @@ import { Button, Node, UITransform } from 'cc';
+ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+ import { services } from '../../../core/managers/ServiceLoader';
++import { uiString } from '../../kit/UiKitNodes';
+ import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
+ import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
+ import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
+@@ -17,9 +18,11 @@ import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/He
+ import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
+ import { SKIN } from '../../general-detail/GeneralDetailSkin';
+ import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+-import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
++import { GearSlotPickController, type GearSlotPickFlowView, type GearSwapPlan } from '../../core/GearSlotPickController';
+ import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
+-import { GEAR_SCREEN_TEXT, GearPickPopupView } from './GearPickPopupView';
++import { uiConfirm } from '../../kit/UiPopup';
++import { GEAR_SCREEN_TEXT, GearPickPopupView, screenRootOf } from './GearPickPopupView';
++import { GEAR_BIND_TEXT, gearBindOn, gearRefundText, type GearBindTextKey } from '../../../core/systems/GearBind';
+ import { gearDropOn } from '../../coreux/GearDropChoice';
+ 
+ 
+@@ -80,7 +83,10 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+             this._toast('ui.lobby.mount.notOpen', '此功能尚未開放');
+             return;
+         }
+-        this._gearPick.open(slot, open ? services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']) : '');
++        const noGear = gearBindOn()
++            ? services().i18n.tr('ui.gear_bind.no_gear', GEAR_BIND_TEXT['ui.gear_bind.no_gear'])
++            : services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']);
++        this._gearPick.open(slot, open ? noGear : '');
+         this._renderGearPick();
+     }
+ 
+@@ -92,6 +98,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+         const controller = this._gearPick;
+         if (!controller) return;
+         let changed = false;
++        const plan = kind === 'pick' ? controller.swapPlan(index) : null;
++        if (plan) { void this._confirmSwap(controller, index, plan); return; }
+         if (kind === 'pick') changed = controller.choose(index)?.ok === true;
+         else if (kind === 'unequip') changed = controller.unequip()?.ok === true;
+         else if (kind === 'manage') controller.toggleManage();
+@@ -102,6 +110,23 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+         if (changed) this._gearPickChanged?.();
+     }
+ 
++    /** 換裝會分解舊的：先問（?gearBind=1） */
++    private async _confirmSwap(controller: GearSlotPickController, index: number, plan: GearSwapPlan): Promise<void> {
++        const text = (key: GearBindTextKey, ...args: string[]) => ({ key, zhTW: GEAR_BIND_TEXT[key], args });
++        const refund = gearRefundText(plan.refund, (key, ...args) => uiString(text(key, ...args)));
++        const answer = await uiConfirm(screenRootOf(this.hostNode), {
++            key: 'general.gearSwap', tone: 'danger', title: text('ui.gear_bind.confirm_title'),
++            body: text('ui.gear_bind.confirm_body', plan.newName, plan.oldName, refund),
++            confirm: text('ui.gear_bind.confirm_yes'), cancel: text('ui.gear_bind.confirm_no'),
++        });
++        if (answer !== 'confirm' || controller !== this._gearPick) return;
++        const changed = controller.choose(index, plan)?.ok === true;
++        this._renderGearPick();
++        if (!changed) return;
++        services().event.emit('SHOW_TOAST', { message: controller.swappedText(plan), duration: 2 });
++        this._gearPickChanged?.();
++    }
++
+     private _renderGearPick(): void {
+         if (!this._gearPick) return;
+         // 換武將後內容節點重建，舊面板跟著被拆掉：掛不在原處就重做
+diff --git a/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts b/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts
+index 88ed4ed04..49184d9f9 100644
+--- a/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts
++++ b/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts
+@@ -34,7 +34,7 @@ export function gearScreenText(key: keyof typeof GEAR_SCREEN_TEXT, ...args: stri
+ }
+ 
+ /** 往上找到畫布（父節點沒有 UITransform 就是場景根了） */
+-function screenRootOf(node: Node): Node {
++export function screenRootOf(node: Node): Node {
+     let root = node;
+     while (root.parent?.getComponent(UITransform)) root = root.parent;
+     return root;
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index c8a83df3e..174ff50cf 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -17,7 +17,9 @@ import { buildGearPickerRows, GearPickerRow, hasEquippedInSlot } from '../../cor
+ import type { GearEquipRejectReason, GearEquipResult } from '../../core/systems/GearEquipFlow';
+ import type { InventoryRecord } from '../../core/systems/InventoryProjection';
+ import { GEAR_SLOT_NAMES } from '../../core/systems/GearPageSlots';
++import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindPlainText, gearRefundText, type GearBindRefund, type GearBindTextKey, type TextArgs } from '../../core/systems/GearBind';
+ import type { GearDecomposeResult } from '../../core/systems/GearLockDecompose';
++import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
+ import { gearIconPath } from './ItemIconArt';
+ import { equipHorseLine } from '../../core/systems/BackpackScripts';
+ 
+@@ -37,6 +39,23 @@ export interface GearSlotPickDeps {
+     decompose: (gearUid: string) => GearDecomposeResult;
+     /** 查翻譯；沒給就用繁中 */
+     translate?: (key: string, zh: string) => string;
++    /** 裝備卸不下來（?gearBind=1）；沒給＝關 */
++    bound?: () => boolean;
++    /** 翻譯；沒給用繁中後備 */
++    text?: (key: string, zhTW: string, ...args: string[]) => string;
++    /** 分解一件會退什麼（GameSession.gearRefundOf） */
++    refundOf?: (gearUid: string) => GearBindRefund;
++    /** 退還的銀兩入帳（wallet.earn） */
++    paySilver?: (amount: number) => void;
++}
++
++/** 換裝前要玩家確認的事；choose 帶著它回來才會真的換 */
++export interface GearSwapPlan {
++    gearUid: string;
++    oldUid: string;
++    newName: string;
++    oldName: string;
++    refund: GearBindRefund;
+ }
+ 
+ export interface GearSlotPickFlowView {
+@@ -60,6 +79,8 @@ const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
+     OWNED_ELSEWHERE: '這件裝備已在其他武將身上，請先卸下',
+     NOT_EQUIPABLE: '這件裝備不能放進這一格',
+     SLOT_LOCKED: '這一格尚未解鎖',
++    OLD_LOCKED: GEAR_BIND_TEXT['ui.gear_bind.old_locked'],
++    BOUND: GEAR_BIND_TEXT['ui.gear_bind.no_unequip'],
+ };
+ 
+ export class GearSlotPickController {
+@@ -134,14 +155,19 @@ export class GearSlotPickController {
+             this._message = '請先選擇裝備';
+             return null;
+         }
++        const refund = this._bound() ? this._deps.refundOf?.(row.gearUid) : undefined;
+         const result = this._deps.decompose(row.gearUid);
+         if (result.ok === true) {
++            if (refund && refund.silver > 0) this._deps.paySilver?.(refund.silver);
+             this._selectedGearUid = null;
+-            this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
++            this._message = refund && refund.silver > 0
++                ? this._textArgs('ui.gear_bind.swapped', row.name, gearRefundText(refund, this._textArgs))
++                : `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+             this._refreshRows();
+         } else {
+             const zh = DECOMPOSE_REJECT_TEXT[result.reason];
+-            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh : zh;
++            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh
++                : result.reason === 'EQUIPPED' && this._bound() ? this._text('ui.gear_bind.equipped_no_decompose') : zh;
+         }
+         return result;
+     }
+@@ -151,8 +177,29 @@ export class GearSlotPickController {
+         return this._rows.slice(0, GEAR_PICK_ROW_SLOTS);
+     }
+ 
+-    /** 選第 index 件裝備並穿上；成功後關閉面板，失敗則留在面板上顯示原因。 */
+-    public choose(index: number): GearEquipResult | null {
++    /** 選第 index 件會分解掉身上那件時，回傳要確認的內容；不用確認（或舊的鎖定、換不了）回 null */
++    public swapPlan(index: number): GearSwapPlan | null {
++        const row = this.rows()[index];
++        if (this._slot === null || this._manage || !row || !this._bound()) return null;
++        const old = boundGearReplacedBy(this._deps.records(), this._deps.generalUid(), this._slot, row.gearUid);
++        if (!old || old.isLocked === true) return null;
++        return {
++            gearUid: row.gearUid, oldUid: old.Inventory_ID, newName: row.name,
++            oldName: gearDefinitionOf(old.Gear_ID)?.name ?? old.Inventory_ID,
++            refund: this._deps.refundOf?.(old.Inventory_ID) ?? { material: 0, silver: 0 },
++        };
++    }
++
++    /** 換完跳給玩家看的一句 */
++    public swappedText(plan: GearSwapPlan): string {
++        return this._textArgs('ui.gear_bind.swapped', plan.oldName, gearRefundText(plan.refund, this._textArgs));
++    }
++
++    /**
++     * 選第 index 件裝備並穿上；成功後關閉面板，失敗則留在面板上顯示原因。
++     * 裝備卸不下來時，會分解舊裝備的那一次要帶玩家確認過的 confirmed，對不上就什麼都不做。
++     */
++    public choose(index: number, confirmed?: GearSwapPlan): GearEquipResult | null {
+         if (this._slot === null) return null;
+         const row = this.rows()[index];
+         if (!row) return null;
+@@ -167,7 +214,10 @@ export class GearSlotPickController {
+             this.close();
+             return null;
+         }
++        const plan = this.swapPlan(index);
++        if (plan && (confirmed?.gearUid !== plan.gearUid || confirmed.oldUid !== plan.oldUid)) return null;
+         const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);
++        if (plan && result.ok === true && plan.refund.silver > 0) this._deps.paySilver?.(plan.refund.silver);
+         const generalName = this._deps.generalName?.();
+         this._finish(result, this._slot === 'MOUNT' && generalName ? equipHorseLine(row.name, generalName) : `已穿上 ${row.name}`);
+         return result;
+@@ -196,7 +246,7 @@ export class GearSlotPickController {
+             icons[`btnGearPick${i}`] = gearIconPath(rows[i]?.gearId);
+         }
+         const equipped = this._slot !== null && hasEquippedInSlot(this._deps.records(), this._deps.generalUid(), this._slot);
+-        actives.btnGearUnequip = equipped;
++        actives.btnGearUnequip = equipped && !this._bound();
+         actives.gearPickPanel = this._slot !== null;
+         const selected = this.selectedRow();
+         texts.gearManageLabel = this._manage ? '管理：開' : '管理：關';
+@@ -216,10 +266,28 @@ export class GearSlotPickController {
+             this._message = okText;
+             return;
+         }
+-        this._message = REJECT_TEXT[result.reason];
++        this._message = this._rejectText(result.reason);
+         this._refreshRows();
+     }
+ 
++    private _rejectText(reason: GearEquipRejectReason): string {
++        if (reason === 'BOUND') return this._text('ui.gear_bind.no_unequip');
++        if (reason === 'OWNED_ELSEWHERE' && this._bound()) return this._text('ui.gear_bind.owned_elsewhere');
++        if (reason === 'OLD_LOCKED') return this._text('ui.gear_bind.old_locked');
++        return REJECT_TEXT[reason];
++    }
++
++    private _bound(): boolean {
++        return this._deps.bound?.() === true;
++    }
++
++    private _text(key: GearBindTextKey): string {
++        return this._textArgs(key);
++    }
++
++    private readonly _textArgs: TextArgs = (key, ...args) =>
++        this._deps.text?.(key, GEAR_BIND_TEXT[key], ...args) ?? gearBindPlainText(key, ...args);
++
+     private _isLocked(gearUid: string): boolean {
+         return this._deps.records().find((record) => record.Inventory_ID === gearUid)?.isLocked === true;
+     }
+diff --git a/assets/scripts/ui/coreux/PrisonerGearNotice.ts b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+index a9779d7b5..70892f745 100644
+--- a/assets/scripts/ui/coreux/PrisonerGearNotice.ts
++++ b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+@@ -4,6 +4,7 @@
+  */
+ import { PREVIEW } from 'cc/env';
+ import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
++import { GEAR_BIND_TEXT } from '../../core/systems/GearBind';
+ import { prisonerGearEnabled, type PrisonerGearNotice } from '../../core/systems/PrisonerGear';
+ import { showUiToast } from '../kit/UiStatus';
+ import { uiString } from '../kit/UiKitNodes';
+@@ -21,7 +22,9 @@ export const PRISONER_GEAR_TEXT = Object.freeze({
+ export function showPrisonerGearNotices(notices: readonly PrisonerGearNotice[]): string[] {
+     return notices.map((notice) => {
+         const key = notice.overflow ? 'ui.prisoner_gear.full' : 'ui.prisoner_gear.got';
+-        const text = { key, zhTW: PRISONER_GEAR_TEXT[key], args: [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId] };
++        const slainKey = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
++        const args = [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId];
++        const text = notice.slain ? { key: slainKey, zhTW: GEAR_BIND_TEXT[slainKey], args } : { key, zhTW: PRISONER_GEAR_TEXT[key], args };
+         showUiToast({ text, tone: 'success', keepIfCovered: true });
+         return uiString(text);
+     });
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+new file mode 100644
+index 000000000..f0cd190be
+--- /dev/null
++++ b/i18n-requests/1228-gear-bind.json
+@@ -0,0 +1,110 @@
++{
++  "task": "裝備穿上就卸不下來（?gearBind=1 預覽開關）",
++  "requests": [
++    {
++      "key": "ui.gear_bind.no_unequip",
++      "zhTW": "裝備穿上就卸不下來，只能換更好的。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.owned_elsewhere",
++      "zhTW": "這件裝備穿在別的武將身上，拿不下來。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.equipped_no_decompose",
++      "zhTW": "穿在身上的裝備不能直接分解，換上別件時才會分解。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.no_gear",
++      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.old_locked",
++      "zhTW": "身上這件已鎖定，換掉會分解它。要換請先在管理裡解鎖。",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.confirm_title",
++      "zhTW": "換掉舊裝備？",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.confirm_body",
++      "zhTW": "換上「{0}」後，「{1}」會當場分解，拿不回來。\n退回：{2}",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.confirm_yes",
++      "zhTW": "換上並分解",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.confirm_no",
++      "zhTW": "不換",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.refund_none",
++      "zhTW": "什麼都不退",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.refund_material",
++      "zhTW": "竹簡 {0}",
++      "screen": "換裝確認窗",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.swapped",
++      "zhTW": "舊的「{0}」已分解，退回：{1}",
++      "screen": "換裝或分解後的提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.refund_both",
++      "zhTW": "竹簡 {0}、銀兩 {1}",
++      "screen": "換裝確認窗",
++      "maxWidth": 20,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.slain_got",
++      "zhTW": "取得敗亡敵將的裝備：{0}，已收進倉庫。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.slain_full",
++      "zhTW": "取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+new file mode 100644
+index 000000000..8d9171b3d
+--- /dev/null
++++ b/tests/GearBind.test.ts
+@@ -0,0 +1,291 @@
++/** 裝備穿上就卸不下來（?gearBind=1）：開關預設關、關著照舊 */
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf } from '../assets/scripts/core/systems/GearBind';
++import { grantPrisonerGear } from '../assets/scripts/core/systems/PrisonerGear';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++export const weaponOf = (rarity: string): string => GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON' && d.rarity === rarity)!.id;
++
++export function gear(id: string, rarity = 'N', over: Record<string, unknown> = {}): InventoryRecord {
++    return {
++        Inventory_ID: id, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1, Quality: rarity,
++        Source_Type: 'TEST', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, Gear_ID: weaponOf(rarity),
++        equippedBy: null, slotId: null, ...over,
++    } as InventoryRecord;
++}
++
++export const general = (id: string, over: Record<string, unknown> = {}): GeneralConfig =>
++    ({ id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, maxLifespan: 120, ...over } as unknown as GeneralConfig);
++
++export function sessionWith(records: InventoryRecord[], roster: GeneralConfig[] = [general('g1'), general('g2')]): GameSession {
++    const session = new GameSession(4);
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    (session as unknown as { _inventoryRecords: InventoryRecord[] })._inventoryRecords = records;
++    return session;
++}
++
++/** 開 ?gearBind=1 跑一段，跑完還原 */
++/** 暫定 5%：找一個這個存檔會中的人 */
++function luckyId(session: GameSession): string {
++    for (let i = 0; i < 2000; i++) {
++        const personId = `p${i}`;
++        if (grantPrisonerGear([], { personId, saveId: session.clanUuid, expansions: 0, season: 1, releasedIds: [] })) return personId;
++    }
++    return '';
++}
++
++export async function withBind(run: () => unknown, search = '?gearBind=1'): Promise<void> {
++    const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
++    Object.defineProperty(globalThis, 'location', { value: { search }, configurable: true, writable: true });
++    setPreviewUrlSwitches(true);
++    try { await run(); } finally {
++        setPreviewUrlSwitches(false);
++        if (before) Object.defineProperty(globalThis, 'location', before);
++        else delete (globalThis as { location?: unknown }).location;
++    }
++}
++
++export function createGearBindSuite(): TestSuite {
++    const suite = new TestSuite('裝備穿上不能脫');
++
++    suite.test('開關：預設關，只認 gearBind=1', async () => {
++        assert.isFalse(gearBindOn());
++        assert.isTrue(gearBindOn('?a=1&gearBind=1'));
++        assert.isFalse(gearBindOn('?gearBind=0'));
++    });
++
++    suite.test('開著拒絕卸下、物件庫不變；關著照舊可卸', async () => {
++        const session = sessionWith([gear('a', 'N', { equippedBy: 'g1', slotId: 'WEAPON' })]);
++        await withBind(() => {
++            const result = session.unequipGear('g1', 'WEAPON');
++            assert.equals('BOUND', result.ok ? 'OK' : result.reason);
++            assert.equals('g1', session.inventoryRecords[0].equippedBy);
++        });
++        assert.isTrue(session.unequipGear('g1', 'WEAPON').ok);
++    });
++
++    suite.test('面板：開著沒有卸下鈕、原因講白話；別人身上的不能拿', () => {
++        const records = [gear('a', 'N', { equippedBy: 'g1', slotId: 'WEAPON' })];
++        for (const bound of [true, false]) {
++            const pick = new GearSlotPickController({
++                records: () => records, generalUid: () => 'g1', bound: () => bound,
++                unequip: () => ({ ok: false, reason: 'BOUND' }),
++            } as never);
++            pick.open('WEAPON');
++            assert.equals(!bound, pick.getFlowView().actives.btnGearUnequip);
++            pick.unequip();
++            assert.equals(GEAR_BIND_TEXT['ui.gear_bind.no_unequip'], pick.getFlowView().texts.gearPickMessage);
++        }
++        const other = sessionWith([gear('a', 'N', { equippedBy: 'g2', slotId: 'WEAPON' })]);
++        const taken = other.equipGear('a', 'g1', 'WEAPON');
++        assert.equals('OWNED_ELSEWHERE', taken.ok ? 'OK' : taken.reason);
++    });
++
++    const bamboo = (s: GameSession): number => (s as unknown as { _inventory: Record<string, number> })._inventory.ITEM_BAMBOO_SLIP ?? 0;
++    const pair = (over: Record<string, unknown> = {}) => [gear('old', 'N', { equippedBy: 'g1', slotId: 'WEAPON', ...over }), gear('new', 'R')];
++
++    suite.test('換裝：舊的當場分解；關著照舊回倉庫', async () => {
++        const on = sessionWith(pair());
++        await withBind(() => assert.isTrue(on.equipGear('new', 'g1', 'WEAPON').ok));
++        assert.equals('new', on.inventoryRecords.map((r) => r.Inventory_ID).join());
++        const off = sessionWith(pair());
++        const before = bamboo(off);
++        assert.isTrue(off.equipGear('new', 'g1', 'WEAPON').ok);
++        assert.equals(2, off.inventoryRecords.length);
++        assert.equals(before, bamboo(off));
++    });
++
++    suite.test('退還依稀有度：N 不退、R 退材料、SR/SSR 材料加銀兩；手動分解同表', async () => {
++        assert.equals(0, gearBindRefundOf('N').material + gearBindRefundOf('N').silver + gearBindRefundOf('UNSET').material);
++        assert.isTrue(gearBindRefundOf('R').material > 0 && gearBindRefundOf('R').silver === 0);
++        for (const q of ['SR', 'SSR']) assert.isTrue(gearBindRefundOf(q).material > 0 && gearBindRefundOf(q).silver > 0);
++        for (const rarity of ['N', 'R', 'SR']) {
++            const session = sessionWith([gear('old', rarity, { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R'), gear('spare', rarity)]);
++            await withBind(() => {
++                const want = gearBindRefundOf(rarity);
++                const m0 = bamboo(session);
++                assert.isTrue(session.equipGear('new', 'g1', 'WEAPON').ok);
++                assert.equals(m0 + want.material, bamboo(session));
++                assert.isTrue(session.decomposeGear('spare').ok);
++                assert.equals(m0 + want.material + (want.material || 1), bamboo(session));
++            });
++        }
++    });
++
++    suite.test('銀兩：換裝與手動分解成功才付一次', () => {
++        const paid: number[] = [];
++        const records = [gear('old', 'SR', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R')];
++        const pick = new GearSlotPickController({
++            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => gearBindRefundOf('SR'),
++            paySilver: (n: number) => paid.push(n), equip: () => ({ ok: true, records: [] }),
++            decompose: () => ({ ok: true, material: { itemId: 'x', amount: 4 } }),
++        } as never);
++        pick.open('WEAPON');
++        const index = pick.rows().findIndex((r) => r.gearUid === 'new');
++        pick.choose(index);
++        assert.equals(0, paid.length);
++        pick.choose(index, pick.swapPlan(index)!);
++        pick.open('WEAPON');
++        pick.toggleManage();
++        pick.choose(0);
++        pick.decomposeSelected();
++        assert.equals(`${gearBindRefundOf('SR').silver},${gearBindRefundOf('SR').silver}`, paid.join());
++    });
++
++    suite.test('舊的鎖定：不換、不分解、講原因', async () => {
++        const session = sessionWith(pair({ isLocked: true }));
++        await withBind(() => {
++            const result = session.equipGear('new', 'g1', 'WEAPON');
++            assert.equals('OLD_LOCKED', result.ok ? 'OK' : result.reason);
++        });
++        assert.equals(2, session.inventoryRecords.length);
++        assert.equals('g1', session.inventoryRecords[0].equippedBy);
++    });
++
++    suite.test('面板：沒帶確認不換；帶確認才換；確認內容對不上也不換', () => {
++        let calls = 0;
++        const records = pair();
++        const pick = new GearSlotPickController({
++            records: () => records, generalUid: () => 'g1', bound: () => true,
++            equip: () => { calls++; return { ok: true, records: [] }; },
++            refundOf: () => ({ material: 1, silver: 0 }),
++        } as never);
++        pick.open('WEAPON');
++        const index = pick.rows().findIndex((r) => r.gearUid === 'new');
++        const plan = pick.swapPlan(index)!;
++        assert.equals('old', plan.oldUid);
++        assert.isTrue(pick.choose(index) === null);
++        assert.isTrue(pick.choose(index, { ...plan, oldUid: 'x' }) === null);
++        assert.equals(0, calls);
++        assert.isTrue(pick.swappedText(plan).includes('竹簡 1'));
++        assert.isTrue(pick.choose(index, plan)!.ok);
++        assert.equals(1, calls);
++    });
++
++    suite.test('死後裝備回倉庫：戰場斬首當場回；活著的人不動', async () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('b', 'R', { equippedBy: 'g2', slotId: 'WEAPON' })]);
++        const killed = { winner: Faction.Enemy, loser: Faction.Player, winnerGeneralId: 'foe', loserGeneralId: 'g1', killed: true, fled: false, tutorial: false };
++        await withBind(() => session.recordBattle(['g1'], 'enemy-win', { duelOutcomes: [killed] }));
++        const by = (id: string) => session.inventoryRecords.find((r) => r.Inventory_ID === id)!;
++        assert.isTrue(by('a').equippedBy === null);
++        assert.equals('g2', by('b').equippedBy);
++    });
++
++    suite.test('名冊上已死或不在的人：回收裝備（換季用的同一支）', () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'dead', slotId: 'WEAPON' }), gear('b', 'R', { equippedBy: 'gone', slotId: 'WEAPON' }),
++            gear('c', 'R', { equippedBy: 'g1', slotId: 'WEAPON' })], [general('g1'), general('dead', { status: 'dead' })]);
++        (session as unknown as { _releaseGearOfInactiveGenerals(): void })._releaseGearOfInactiveGenerals();
++        assert.equals(',,g1', session.inventoryRecords.map((r) => r.equippedBy ?? '').join());
++    });
++
++    suite.test('敵將裝備：只抓到、力竭被擒不給；單挑斬殺給；關著照舊', async () => {
++        const capture = (id: string, cause: 'duel-slain' | 'troop') => ({
++            capturedFaction: Faction.Enemy, capturedGeneralId: id, capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause, tutorial: false, turn: 1,
++        });
++        const drops = (s: GameSession) => s.inventoryRecords.filter((r) => r.Inventory_ID.startsWith('gear:prisoner:')).length;
++        const session = sessionWith([]);
++        const id = luckyId(session);
++        await withBind(async () => {
++            await session.capturePrisoner(general(id, { cha: 50, luk: 50, int: 50, pol: 50 }), undefined, true);
++            await session.recordBattle([], 'player-win', { battleClaimId: 't', prisonerGear: true, generalCaptures: [capture(id, 'troop')] });
++            assert.equals(0, drops(session));
++            await session.recordBattle([], 'player-win', { battleClaimId: 'k', generalCaptures: [capture(id, 'duel-slain')] });
++            await session.recordBattle([], 'player-win', { battleClaimId: 'k2', generalCaptures: [capture(id, 'duel-slain')] });
++            assert.equals(1, drops(session));
++            assert.equals(1, session.consumePrisonerGearNotices().filter((n) => n.slain).length);
++        });
++        const off = sessionWith([]);
++        await off.recordBattle([], 'player-win', { battleClaimId: 'o', prisonerGear: true, generalCaptures: [capture(luckyId(off), 'troop')] });
++        assert.equals(1, drops(off));
++    });
++
++    suite.test('斬首接口：關著回空；開著給一次回一句、不重給', async () => {
++        const session = sessionWith([]);
++        const args = { generalId: luckyId(session), nationId: 'n', season: 1, fame: 0, cause: 'beheaded' as const };
++        assert.equals(0, session.grantSlainGeneralGear(args).length);
++        assert.equals(0, session.inventoryRecords.length);
++        await withBind(() => {
++            const lines = session.grantSlainGeneralGear(args);
++            assert.equals(1, lines.length);
++            assert.isTrue(lines[0].startsWith('取得敗亡敵將的裝備'));
++            assert.equals(0, session.grantSlainGeneralGear(args).length);
++            assert.equals(1, session.inventoryRecords.length);
++        });
++    });
++
++    suite.test('賞賜好感：卸不下所以刷不了；空格穿上給，換裝不重領', async () => {
++        const rewards = (s: GameSession) => {
++            const seen: string[] = [];
++            const real = s.applyFriendshipAction.bind(s);
++            s.applyFriendshipAction = (actionId: string, id: string) => { seen.push(actionId); return real(actionId, id); };
++            return seen;
++        };
++        const on = sessionWith([gear('a', 'N'), gear('b', 'R'), gear('c', 'SR')]);
++        const seen = rewards(on);
++        await withBind(() => {
++            on.equipGear('a', 'g1', 'WEAPON');
++            on.unequipGear('g1', 'WEAPON');
++            on.equipGear('a', 'g1', 'WEAPON');
++            on.equipGear('b', 'g1', 'WEAPON');
++            on.equipGear('c', 'g1', 'WEAPON');
++        });
++        assert.equals('reward_grant_equipment', seen.join());
++        const off = sessionWith([gear('a', 'N'), gear('b', 'R')]);
++        const offSeen = rewards(off);
++        off.equipGear('a', 'g1', 'WEAPON');
++        off.equipGear('b', 'g1', 'WEAPON');
++        assert.equals(2, offSeen.length);
++    });
++
++    suite.test('斬首接裝備：倉庫多一件、同一人不再給；gearBind 關著不給', async () => {
++        const run = async (search: string, after: (session: GameSession, foeId: string) => Promise<void>): Promise<void> => {
++            await withBind(async () => {
++                const session = new GameSession();
++                session.setRosterStore(new InMemoryRosterStore([]));
++                session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++                session.setRandomSource(() => 0.0);
++                session.startNewGame(20261105);
++                // 掉落按「存檔＋人」固定，找一個擲得中的人
++                const foeId = Array.from({ length: 500 }, (_, i) => `foe${i}`).find((id) => grantPrisonerGear([], {
++                    personId: id, saveId: session.clanUuid, expansions: 0, season: 0, releasedIds: [],
++                }))!;
++                assert.isTrue(!!foeId);
++                const foe = { id: foeId, name: foeId, faction: 'enemy', age: 30, hp: 100, str: 60, int: 50, lea: 50, rarity: 'SR' } as never;
++                session.setGeneralTemplates([foe]);
++                await session.capturePrisoner(foe, undefined);
++                try { await after(session, foeId); } finally { FriendshipService.getInstance().loadPairs({}); }
++            }, search);
++        };
++        await run('?powFour=1&gearBind=1', async (session, foeId) => {
++            const before = session.inventoryRecords.length;
++            assert.isTrue((await session.resolvePrisoner(foeId, 'behead'))!.executed === true);
++            assert.equals(before + 1, session.inventoryRecords.length);
++            assert.equals(0, session.grantSlainGeneralGear({ generalId: foeId, nationId: '', season: 0, fame: 0, cause: 'beheaded' }).length);
++            assert.equals(before + 1, session.inventoryRecords.length);
++        });
++        await run('?powFour=1', async (session, foeId) => {
++            const before = session.inventoryRecords.length;
++            assert.isTrue((await session.resolvePrisoner(foeId, 'behead'))!.executed === true);
++            assert.equals(before, session.inventoryRecords.length);
++        });
++    });
++
++    suite.test('翻譯申請檔和繁中後備一致', () => {
++        const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
++        const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
++        for (const [key, zh] of Object.entries(GEAR_BIND_TEXT)) assert.equals(zh, asked.get(key));
++    });
++
++    return suite;
++}

@@ -1,0 +1,758 @@
+diff --git a/assets/resources/data/capture-rules.json b/assets/resources/data/capture-rules.json
+index 4df2c1a7d..d73b9d70d 100644
+--- a/assets/resources/data/capture-rules.json
++++ b/assets/resources/data/capture-rules.json
+@@ -1,5 +1,6 @@
+ {
+-  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。",
++  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。captureChancePercent 是親自指揮打贏後抓到敵將的機率（戰場上已經生擒的敵主將照抓，不擲）。",
++  "captureChancePercent": 40,
+   "enemyGeneralCapture": {
+     "field": false,
+     "siege": false,
+diff --git a/assets/resources/data/gear-acquisition.json b/assets/resources/data/gear-acquisition.json
+index ea29ba09a..f911a38c8 100644
+--- a/assets/resources/data/gear-acquisition.json
++++ b/assets/resources/data/gear-acquisition.json
+@@ -1,6 +1,7 @@
+ {
+   "provisional": true,
+   "note": "一般裝備取得規則。打仗掉落已接線（預覽版 ?gearDrop=1，固定二選一＋倉庫滿超收，不看 modes）；其他來源尚未接。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
++  "replayDropsPerSeason": 3,
+   "modes": { "provisional": true, "pickOneOfTwo": false, "overflowWhenFull": false },
+   "excludedSlots": [],
+   "sources": {
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 3a5e58b6d..676dfb92e 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -109,7 +109,7 @@ import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
+ import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
+ import type { RelationEventHit } from '../../core/systems/RelationEvents';
+ import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+-import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../../core/systems/EncounterCaptive';
++import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_CHANCE_PERCENT, DEFAULT_CAPTURE_RULES, parseCaptureChance, parseCaptureRules, rollCapture } from '../../core/systems/EncounterCaptive';
+ import { isExtremeStage } from '../../core/systems/ExtremeTaskBoard';
+ import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
+ import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
+@@ -3180,14 +3180,25 @@ export class BattleUIBridge {
+     // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
+     // 哪種戰鬥抓得到敵將由 data/capture-rules 決定；讀不到用同值的預設
+     const rules = services().resource.loadJson<unknown>('data/capture-rules', { tags: ['battle'] })
+-      .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
++      .then((raw) => ({ kinds: parseCaptureRules(raw), chance: parseCaptureChance(raw) }), () => ({ kinds: DEFAULT_CAPTURE_RULES, chance: DEFAULT_CAPTURE_CHANCE_PERCENT }));
++    // 親自指揮：打贏不一定抓得到；戰場上已經生擒的敵主將照抓（畫面講過他被擒了）
++    const claimId = this.ctx.personalSortie ? `battle-${this._battleRewardSeed}` : null;
++    const takenOnField = claimId !== null && this.generalCaptures.some((c) => c.capturedFaction !== Faction.Player && !c.tutorial);
+     void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
+       .then(([encounter, captureRules]) => {
+-        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
++        if (!captureRules.kinds[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
+           // 抓不到的戰鬥：原本會抓到人的話，改給替代獎勵（虎符、回大廳問頓悟）
+           this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));
+           return null;
+         }
++        if (claimId !== null && !takenOnField && !rollCapture(services().session.clanUuid, claimId, captureRules.chance)) {
++          if (captiveCandidateIds(encounter, egId ?? null).length > 0) {
++            const line = hlTranslate('battle.pow.escaped', '敵將脫身走了，這一仗沒抓到人');
++            this.appendLog(line);
++            this.ctx.resultPopup?.appendDetails?.([line]);
++          }
++          return null;
++        }
+         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+           const config = await loadGeneralConfig(id);
+           return config ? services().session.capturePrisoner(config, undefined, prisonerGearOn()) : null;
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 18fb1a6aa..0a9915375 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -330,7 +330,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
+ import { withCareerEp } from '../systems/CareerEp';
+ import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
+ import { battleSeedOf } from '../systems/BattleResume';
+-import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
++import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear, isSeasonReplayGear } from '../systems/BattleGearDrop';
+ import { grantPrisonerGear, type PrisonerGearNotice } from '../systems/PrisonerGear';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+@@ -612,7 +612,7 @@ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityO
+ import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+-import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
++import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieFlagged, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
+ import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
+ import type { EncounterConfig } from '../../shared/BattleEntryParams';
+ import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+@@ -4017,7 +4017,8 @@ export class GameSession implements AcademyRecordPort {
+     /** 分解一件未鎖定、未裝備的一般裝備（BAG-07）：移除該列並給 1 件竹簡（取得來源記 DECOMPOSE） */
+     public decomposeGear(inventoryId: string): GearDecomposeResult {
+         const before = this._inventory;
+-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId);
++        const season = this._clock.state.totalSeasonsElapsed;
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season));
+         if (!result.ok) return result;
+         this._inventoryRecords = result.records;
+         this._setInventory(result.inventory);
+@@ -6141,13 +6142,19 @@ export class GameSession implements AcademyRecordPort {
+             capturedSeason: this._clock.state.totalSeasonsElapsed,
+             factionId: typeof target.faction === 'string' ? target.faction : undefined,
+         });
+-        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
++        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+         this._applyCaptureFriendship(target);
+         if (prisonerGear) this._grantPrisonerGear(target.id);
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+-        return record;
++        return this._releaseFameOnce(record);
++    }
++
++    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單裡已經有他就歸零） */
++    private _releaseFameOnce(record: PowRecord): PowRecord {
++        if (!personalSortieFlagged() || !this._prison.released.some((p) => p.targetUid === record.targetUid)) return record;
++        return { ...record, options: { ...record.options, releaseFame: 0 } };
+     }
+ 
+     /**
+@@ -6483,7 +6490,7 @@ export class GameSession implements AcademyRecordPort {
+     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending) return null;
+-        const resolution = resolvePowDecision(pending.record, decision, {
++        const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
+             random: this._random,
+             gold: options.gold ?? 0,
+             cityTroops: this._military.cityTroops,
+@@ -7078,13 +7085,14 @@ export class GameSession implements AcademyRecordPort {
+         const season = this._clock.state.totalSeasonsElapsed;
+         const done = applyPersonalSortie(world, sortie, outcome, season);
+         this.endHomeWar(nationId);
+-        this._rumorAftermath.delete(nationId); // 假消息只影響一場
++        // 假消息只改自動結算的敵方兵力，親自指揮吃不到：不在這裡用掉，留給本季的自動出征
+         const captured = this._captureCity(nationId, done, cityId);
+-        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: 0, territoryGained: done.territoryGained, lines: [] };
++        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: done.goldReward, territoryGained: done.territoryGained, lines: [] };
+         this._pushWorldEvents(battleWorldEvents({ season, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories: nation.territories }));
+         this._rivals = this._applyCityFalls(normalizeRivalWorld(done.world));
+         this._releaseStaleHomeWars();
+-        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}) };
++        // 出征黃金併在這一場的戰後黃金一起發（_applyBattleAftermath），和場次編號同一次落盤
++        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}), ...(done.goldReward > 0 ? { gold: done.goldReward } : {}) };
+     }
+ 
+     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+@@ -12354,11 +12362,11 @@ export class GameSession implements AcademyRecordPort {
+     /** 最近一場掉的裝備，玩家還可以改拿第二件；不存檔 */
+     private _pendingBattleGear: PendingBattleGear | null = null;
+ 
+-    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions): BattleGearOffer | undefined {
++    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions, replay: boolean): BattleGearOffer | undefined {
+         if (!options.gearDrop || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return undefined;
+         const granted = grantBattleGear(this._inventoryRecords, {
+             claimId: options.battleClaimId, saveId: this.clanUuid,
+-            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed,
++            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed, replay,
+         });
+         if (!granted) return undefined;
+         this._inventoryRecords = granted.records;
+@@ -12568,6 +12576,9 @@ export class GameSession implements AcademyRecordPort {
+             const injured = new Set(spareRaid ? [] : speakers.filter((id) => isSevereWarInjury(options.hpRatioAfterBattle?.[id] ?? 1)));
+             return battleEventCues(result, speakers, injured);
+         });
++        // 重打已過的關（年終守城、天下戰事不算）：裝備掉落每季有上限
++        const stageReplay = !!options.stageId && !options.defense && !options.lordWar
++            && [...this._clearedStageIds, ...this._quickResolve.bossCleared].includes(options.stageId);
+         // 勝利才記通關；同一關重複通關不會重複記入
+         const clearedBefore = this._clearedStageIds.length;
+         const beforeRoster = this._roster.getAll();
+@@ -12647,8 +12658,8 @@ export class GameSession implements AcademyRecordPort {
+             const early = this._applySortieCost(result, options, freeRetry);
+             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
+-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+-            const earlyGearOffer = this._grantBattleGear(result, options);
++            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
++            const earlyGearOffer = this._grantBattleGear(result, options, stageReplay);
+             this._grantCapturedEnemyGear(result, options);
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+@@ -12671,7 +12682,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+ 
+         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
+-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid) : undefined;
++        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid, personalSortie?.gold ?? 0) : undefined;
+ 
+         const source = battleExpSource(result);
+         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
+@@ -12755,7 +12766,7 @@ export class GameSession implements AcademyRecordPort {
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+         await this._archiveBattleDeaths(beforeRoster, roster);
+-        const gearOffer = this._grantBattleGear(result, options);
++        const gearOffer = this._grantBattleGear(result, options, stageReplay);
+         if (gearOffer) record.gearOffer = gearOffer;
+         this._grantCapturedEnemyGear(result, options);
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+@@ -12806,7 +12817,7 @@ export class GameSession implements AcademyRecordPort {
+      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
+      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
+      */
+-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false): BattleAftermathLedger {
++    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false, sortieGold = 0): BattleAftermathLedger {
+         const wallet = this._missionWallet;
+         const ledger = planBattleAftermath(outcome, {
+             food: this._military.food,
+@@ -12818,7 +12829,7 @@ export class GameSession implements AcademyRecordPort {
+             victory: victoryGrant ?? undefined,
+         });
+         // 錢包沒綁好：黃金先記著（不提示），綁上後補發
+-        if (!wallet) { this._unpaidBattleGold += ledger.gold; ledger.gold = 0; ledger.goldTruncated = 0; }
++        if (!wallet) { this._unpaidBattleGold += ledger.gold + sortieGold; ledger.gold = 0; ledger.goldTruncated = 0; }
+         ledger.lostTroops = lostTroops;
+         if (keepMorale && ledger.morale < 0) ledger.morale = 0;
+         if (sortieLoss && sortieLoss.reduced > 0) ledger.noviceProtectionReduced = sortieLoss.reduced;
+@@ -12827,7 +12838,7 @@ export class GameSession implements AcademyRecordPort {
+             ledger.woundedRecoveryPercent = Math.round(troopLossRules().recoveryRatio * 100);
+         }
+         if (ledger.food > 0) this._military = { ...this._military, food: this._military.food + ledger.food };
+-        if (ledger.gold > 0) wallet?.grant(ledger.gold);
++        if (ledger.gold > 0 || (wallet && sortieGold > 0)) wallet?.grant(ledger.gold + sortieGold);
+         // 守城戰（PROG-2-9425）：失敗改走守城戰敗（民心 −3，全滅再扣人口），不疊一般戰敗民心；勝利另加民心
+         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
+         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {
+diff --git a/assets/scripts/core/systems/BattleGearDrop.ts b/assets/scripts/core/systems/BattleGearDrop.ts
+index 119adc0c8..1d133ad29 100644
+--- a/assets/scripts/core/systems/BattleGearDrop.ts
++++ b/assets/scripts/core/systems/BattleGearDrop.ts
+@@ -5,10 +5,13 @@
+  * 二選一的作法：結算入帳時先把第一件收進倉庫（和場次編號同一次存檔），玩家改選第二件才換掉。
+  * 所以沒選就離開、重整、關頁都是「留下第一件」，永遠不會兩件都拿，也不用新的存檔欄位。
+  * 倉庫滿照樣收（超收）。
++ *
++ * 重打舊關每季最多掉 replayDropsPerSeason 件：掉的那一列編號尾巴加 :replay，數本季倉庫裡有幾列。
++ * 這些列在取得的那一季不能分解，否則分解掉就能再掉。
+  */
+ import { battleSeedOf } from './BattleResume';
+ import {
+-    claimGearChoice, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
++    claimGearChoice, GEAR_REPLAY_DROPS_PER_SEASON, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
+ } from './GearAcquisition';
+ import type { InventoryRecord } from './InventoryProjection';
+ 
+@@ -29,12 +32,22 @@ export interface PendingBattleGear extends BattleGearOffer {
+     input: Omit<GearGrantInput, 'records'>;
+ }
+ 
+-/** 一場勝仗擲一次；沒掉、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
++const REPLAY_ID_SUFFIX = ':replay';
++
++/** 這一季重打舊關掉的裝備列 */
++export function isSeasonReplayGear(record: InventoryRecord, season: number): boolean {
++    return record.Inventory_ID.startsWith('gear:battle:') && record.Inventory_ID.endsWith(REPLAY_ID_SUFFIX)
++        && record.Attributes?.Acquired_Season === season;
++}
++
++/** 一場勝仗擲一次；沒掉、本季重打額度用完、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
+ export function grantBattleGear(
+-    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number },
++    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number; replay?: boolean },
+     rules = GEAR_SOURCE_RULES,
+ ): { records: InventoryRecord[]; pending: PendingBattleGear } | null {
++    if (battle.replay && records.filter((r) => isSeasonReplayGear(r, battle.season)).length >= GEAR_REPLAY_DROPS_PER_SEASON) return null;
+     const input = {
++        ...(battle.replay ? { idSuffix: REPLAY_ID_SUFFIX } : {}),
+         source: 'battle' as const, grantKey: battle.claimId, seed: battleSeedOf(0, battle.saveId, battle.claimId),
+         expansions: battle.expansions, season: battle.season,
+     };
+diff --git a/assets/scripts/core/systems/EncounterCaptive.ts b/assets/scripts/core/systems/EncounterCaptive.ts
+index 6697f0aac..2d0da8a61 100644
+--- a/assets/scripts/core/systems/EncounterCaptive.ts
++++ b/assets/scripts/core/systems/EncounterCaptive.ts
+@@ -1,4 +1,6 @@
+ // @spec-source → 俘虜處理系統（POW_Record）；PROG-2-12381 虎牢關俘虜改指定名單
++import { battleSeedOf } from './BattleResume';
++import { SeededRandom } from './SeededRandom';
+ /**
+  * EncounterCaptive — 本關俘虜名單（純邏輯，不依賴 cc）
+  *
+@@ -33,6 +35,19 @@ export function parseCaptureRules(raw: unknown): CaptureRules {
+     return out;
+ }
+ 
++/** 親自指揮打贏後抓到人的機率（百分比）；資料讀不到時的值與 data/capture-rules.json 相同 */
++export const DEFAULT_CAPTURE_CHANCE_PERCENT = 40;
++
++export function parseCaptureChance(raw: unknown): number {
++    const value = (raw as { captureChancePercent?: unknown } | null | undefined)?.captureChancePercent;
++    return typeof value === 'number' && value >= 0 && value <= 100 ? value : DEFAULT_CAPTURE_CHANCE_PERCENT;
++}
++
++/** 只看存檔編號和這一場的場次號（開戰準備時就定了）：重開、重結算同一場結果不變，不動主亂數 */
++export function rollCapture(saveId: string, claimId: string, percent: number): boolean {
++    return new SeededRandom(battleSeedOf(0, saveId, `capture|${claimId}`)).next() * 100 < percent;
++}
++
+ /** 現有入口的戰鬥（大地圖戰役還沒有入口，不算）全部抓不到時為 true */
+ export function captureClosed(rules: CaptureRules): boolean {
+     return !(rules.field || rules.siege || rules.defense || rules.extreme);
+diff --git a/assets/scripts/core/systems/GearAcquisition.ts b/assets/scripts/core/systems/GearAcquisition.ts
+index 32dc46d47..be5fc730e 100644
+--- a/assets/scripts/core/systems/GearAcquisition.ts
++++ b/assets/scripts/core/systems/GearAcquisition.ts
+@@ -44,6 +44,8 @@ export interface GearGrantInput {
+     expansions: number;
+     /** 取得季（累計季數），供倉庫「取得時間」排序 */
+     season: number;
++    /** 加在編號尾巴的記號（重打舊關用），不影響擲骰結果 */
++    idSuffix?: string;
+ }
+ 
+ export interface GearModes {
+@@ -52,6 +54,7 @@ export interface GearModes {
+ }
+ 
+ export const GEAR_MODES: Readonly<GearModes> = tuningJson.modes;
++export const GEAR_REPLAY_DROPS_PER_SEASON: number = tuningJson.replayDropsPerSeason;
+ 
+ type GearRules = Readonly<Record<GearSource, GearSourceRule>>;
+ type GearRollReason = 'INVALID_KEY' | 'ALREADY_GRANTED' | 'NO_DROP';
+@@ -89,7 +92,7 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
+     { ok: true; rolled: InventoryRecord[] } | { ok: false; reason: GearRollReason } {
+     const { source, grantKey, seed, records, season } = input;
+     if (!grantKey) return { ok: false, reason: 'INVALID_KEY' };
+-    const id = gearInventoryId(source, grantKey);
++    const id = gearInventoryId(source, grantKey) + (input.idSuffix ?? '');
+     if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
+ 
+     const rule = rules[source];
+diff --git a/assets/scripts/core/systems/GearLockDecompose.ts b/assets/scripts/core/systems/GearLockDecompose.ts
+index 289ee72a7..c9fb073f1 100644
+--- a/assets/scripts/core/systems/GearLockDecompose.ts
++++ b/assets/scripts/core/systems/GearLockDecompose.ts
+@@ -15,7 +15,7 @@ import type { InventoryRecord } from './InventoryProjection';
+ export const DECOMPOSE_MATERIAL_ID = ITEM_BAMBOO_SLIP;
+ export const DECOMPOSE_MATERIAL_AMOUNT = 1;
+ 
+-export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED';
++export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED' | 'SEASON_KEEP';
+ 
+ export type GearLockResult =
+     | { ok: true; records: InventoryRecord[] }
+@@ -39,12 +39,15 @@ export function decomposeGearRecord(
+     records: readonly InventoryRecord[],
+     inventory: PlayerInventory,
+     inventoryId: string,
++    /** 這一列暫時要留著（本季重打舊關掉的裝備） */
++    keep?: (record: InventoryRecord) => boolean,
+ ): GearDecomposeResult {
+     const target = records.find((record) => record.Inventory_ID === inventoryId);
+     if (!target) return { ok: false, reason: 'NOT_FOUND' };
+     if (target.Item_Type !== 'OTHER') return { ok: false, reason: 'NOT_GEAR' };
+     if (target.isLocked === true) return { ok: false, reason: 'LOCKED' };
+     if (target.equippedBy) return { ok: false, reason: 'EQUIPPED' };
++    if (keep?.(target)) return { ok: false, reason: 'SEASON_KEEP' };
+     return {
+         ok: true,
+         records: records.filter((record) => record.Inventory_ID !== inventoryId),
+diff --git a/assets/scripts/core/systems/PersonalSortie.ts b/assets/scripts/core/systems/PersonalSortie.ts
+index f0a005ef1..481afad0e 100644
+--- a/assets/scripts/core/systems/PersonalSortie.ts
++++ b/assets/scripts/core/systems/PersonalSortie.ts
+@@ -90,6 +90,8 @@ export interface PersonalSortieResult {
+     readonly cityId?: string;
+     /** 開戰後那座城已不歸那一家（或那一家沒了）：天下不變、次數不扣 */
+     readonly stale?: true;
++    /** 打贏另給的出征黃金，和自動結算同一筆數字 */
++    readonly gold?: number;
+ }
+ 
+ export function personalSortieOutcomeOf(result: string, withdrawn = false): PersonalSortieOutcome {
+@@ -98,7 +100,7 @@ export function personalSortieOutcomeOf(result: string, withdrawn = false): Pers
+ }
+ 
+ /** 和自動結算共用 applySortieOutcome；次數只記在開戰那一季，換季後不佔新一季的次數 */
+-export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; territoryGained: boolean } {
++export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; goldReward: number; territoryGained: boolean } {
+     const before = world.nations.find((n) => n.id === ref.nationId);
+     const done = applySortieOutcome(world, ref.nationId, outcome === 'win');
+     const kept = outcome !== 'withdraw' ? done.world
+@@ -106,6 +108,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
+     return {
+         world: ref.season === nowSeason ? recordCampaignSortie(kept, ref.nationId, ref.season) : kept,
+         enemyLosses: outcome === 'withdraw' ? 0 : done.enemyLosses,
++        goldReward: done.goldReward,
+         territoryGained: done.territoryGained,
+     };
+ }
+@@ -114,6 +117,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
+ export function personalSortieLines(r: PersonalSortieResult | undefined, t: (key: string, zh: string, ...args: (string | number)[]) => string): string[] {
+     if (!r) return [];
+     if (r.stale) return [t('settle.personal_sortie.stale', '天下已經變了，這一仗不影響城池，也不算出征次數')];
+-    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId)))];
+-    return [t('settle.personal_sortie.failed', '這次沒有攻下城池')];
++    const gold = r.gold ? [t('settle.personal_sortie.gold', '出征黃金 +{0}', r.gold)] : [];
++    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId))), ...gold];
++    return [t('settle.personal_sortie.failed', '這次沒有攻下城池'), ...gold];
+ }
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index 66d9da42b..a4e693cd5 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -436,6 +436,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             unequip: (generalUid, slotId) => services().session.unequipGear(generalUid, slotId),
+             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
+             decompose: (gearUid) => services().session.decomposeGear(gearUid),
++            translate: (key, zh) => services().i18n.tr(key, zh),
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index 417f8c3f4..c8a83df3e 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -35,6 +35,8 @@ export interface GearSlotPickDeps {
+     setLocked: (gearUid: string, locked: boolean) => boolean;
+     /** 分解一件一般裝備（BAG-07，GameSession.decomposeGear） */
+     decompose: (gearUid: string) => GearDecomposeResult;
++    /** 查翻譯；沒給就用繁中 */
++    translate?: (key: string, zh: string) => string;
+ }
+ 
+ export interface GearSlotPickFlowView {
+@@ -49,6 +51,7 @@ const DECOMPOSE_REJECT_TEXT: Record<Extract<GearDecomposeResult, { ok: false }>[
+     NOT_GEAR: '這不是一般裝備',
+     LOCKED: '已鎖定，請先解鎖再分解',
+     EQUIPPED: '裝備中，請先卸下再分解',
++    SEASON_KEEP: '重打舊關撿到的裝備，下一季才能分解',
+ };
+ 
+ const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
+@@ -137,7 +140,8 @@ export class GearSlotPickController {
+             this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+             this._refreshRows();
+         } else {
+-            this._message = DECOMPOSE_REJECT_TEXT[result.reason];
++            const zh = DECOMPOSE_REJECT_TEXT[result.reason];
++            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh : zh;
+         }
+         return result;
+     }
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 52195cb4b..11651c7aa 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -69,7 +69,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+     const heads = uxConfirm(f, items, {
+         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
+         lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally,
+-            ...(s.command ? [t('ui.rival.ux.sortie_command_win'), t('ui.rival.ux.sortie_command_lose')] : [])],
++            ...(s.command ? [t('ui.rival.ux.sortie_command_win_chance'), t('ui.rival.ux.sortie_command_lose')] : [])],
+         no: t('ui.rival.ux.think'), yes: t(s.command ? 'ui.rival.ux.sortie_delegate' : 'ui.rival.ux.sortie_yes'),
+         ...(s.command ? { alt: t('ui.rival.ux.sortie_command') } : {}),
+     }, f.portrait ? 116 : 200, mainButton);
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 471157932..e63309528 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -9,7 +9,7 @@ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.sortie_enemy_rumor': '敵方有效兵力約 {0}（假消息 ×{1}）',
+     'ui.rival.ux.sortie_delegate': '交給部下',
+     'ui.rival.ux.sortie_command': '親自指揮',
+-    'ui.rival.ux.sortie_command_win': '親自打贏：占城，也抓得到俘虜。',
++    'ui.rival.ux.sortie_command_win_chance': '親自打贏：占城，也有機會抓到敵將。',
+     'ui.rival.ux.sortie_command_lose': '親自打輸：主將可能被擒。撤退也算一次。',
+     'ui.rival.ux.sortie_command_none': '現在不能親自指揮，請交給部下。',
+ };
+diff --git a/i18n-requests/personal-sortie.json b/i18n-requests/personal-sortie.json
+index 6aacb1680..030eb325c 100644
+--- a/i18n-requests/personal-sortie.json
++++ b/i18n-requests/personal-sortie.json
+@@ -16,8 +16,8 @@
+       "maxWidth": 6
+     },
+     {
+-      "key": "ui.rival.ux.sortie_command_win",
+-      "zhTW": "親自打贏：占城，也抓得到俘虜。",
++      "key": "ui.rival.ux.sortie_command_win_chance",
++      "zhTW": "親自打贏：占城，也有機會抓到敵將。",
+       "screen": "征伐出發確認窗",
+       "note": "一行說明",
+       "maxWidth": 22
+diff --git a/i18n-requests/pm1050-capture-chance.json b/i18n-requests/pm1050-capture-chance.json
+new file mode 100644
+index 000000000..3d8345a32
+--- /dev/null
++++ b/i18n-requests/pm1050-capture-chance.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-capture-chance",
++  "requests": [
++    {
++      "key": "battle.pow.escaped",
++      "zhTW": "敵將脫身走了，這一仗沒抓到人",
++      "screen": "戰鬥結算／戰報",
++      "note": "親自指揮打贏但沒抓到敵將",
++      "maxWidth": 20
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/pm1050-replay-gear.json b/i18n-requests/pm1050-replay-gear.json
+new file mode 100644
+index 000000000..1296481d6
+--- /dev/null
++++ b/i18n-requests/pm1050-replay-gear.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-replay-gear",
++  "requests": [
++    {
++      "key": "ui.gear_pick.season_keep",
++      "zhTW": "重打舊關撿到的裝備，下一季才能分解",
++      "screen": "武將裝備選取窗",
++      "note": "按分解被擋下時的提示",
++      "maxWidth": 20
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/pm1050-sortie-gold.json b/i18n-requests/pm1050-sortie-gold.json
+new file mode 100644
+index 000000000..f5e5943d9
+--- /dev/null
++++ b/i18n-requests/pm1050-sortie-gold.json
+@@ -0,0 +1,12 @@
++{
++  "task": "pm1050-sortie-gold",
++  "requests": [
++    {
++      "key": "settle.personal_sortie.gold",
++      "zhTW": "出征黃金 +{0}",
++      "screen": "戰鬥結算",
++      "note": "親自指揮打贏另給的黃金",
++      "maxWidth": 14
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleGearDrop.test.ts b/tests/BattleGearDrop.test.ts
+index b89b3257b..c0f0e3beb 100644
+--- a/tests/BattleGearDrop.test.ts
++++ b/tests/BattleGearDrop.test.ts
+@@ -1,3 +1,4 @@
++/* eslint-disable @typescript-eslint/no-explicit-any */
+ /**
+  * BattleGearDrop.test.ts — 打仗掉落裝備的接線（?gearDrop=1）
+  *
+@@ -5,9 +6,11 @@
+  * 二選一只能留一件、第一件被動過就不換、倉庫滿照收。
+  */
+ import { assert, TestSuite } from './TestRunner';
+-import { gearDropEnabled, grantBattleGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
++import { gearDropEnabled, grantBattleGear, isSeasonReplayGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
+ import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
+ 
+ const ALWAYS = { ...GEAR_SOURCE_RULES, battle: { ...GEAR_SOURCE_RULES.battle, chancePercent: 100 } };
+@@ -105,5 +108,52 @@ export function createBattleGearDropSuite(): TestSuite {
+         assert.isTrue(grantBattleGear(swapped, BATTLE, ALWAYS) === null);
+     });
+ 
++    suite.test('重打舊關：每季最多 3 件；首次過關與沒有關卡的出征照掉；換季重算；重開後額度不變', async () => {
++        const storage = new MemoryStorageAdapter();
++        const session = new GameSession();
++        session.setSaveService(new PlayerSaveService(storage));
++        const season = session.gameTime.totalSeasonsElapsed;
++        let n = 0;
++        const win = async (s: GameSession, stageId?: string) => (await s.recordBattle([], 'player-win', { battleClaimId: `battle-${++n}`, gearDrop: true, stageId })).gearOffer;
++        const winTimes = async (s: GameSession, stageId: string | undefined, times: number) => { for (let i = 0; i < times; i++) await win(s, stageId); };
++        // 首次過關：每個新關卡都不受限
++        for (let i = 0; i < 80; i++) await win(session, `stage-${i}`);
++        const firstClears = gears(session).length;
++        assert.isTrue(firstClears > 3, String(firstClears));
++        assert.equals(0, gears(session).filter((r) => isSeasonReplayGear(r, season)).length);
++        await winTimes(session, 'stage-1', 80);
++        const replays = () => gears(session).filter((r) => isSeasonReplayGear(r, season));
++        assert.equals(3, replays().length);
++        // 分解不了，額度不會被洗回來
++        const kept = replays()[0];
++        const refused = session.decomposeGear(kept.Inventory_ID);
++        assert.isTrue(refused.ok === false && refused.reason === 'SEASON_KEEP');
++        assert.isTrue(session.decomposeGear(gears(session).find((r) => !isSeasonReplayGear(r, season))!.Inventory_ID).ok);
++        // 沒有關卡編號（親自指揮）照掉
++        const before = gears(session).length;
++        await winTimes(session, undefined, 40);
++        assert.isTrue(gears(session).length > before);
++        assert.equals(3, replays().length);
++        await session.save();
++        const back = new GameSession();
++        back.setSaveService(new PlayerSaveService(storage));
++        await back.load();
++        const held = gears(back).length;
++        await winTimes(back, 'stage-2', 40);
++        assert.equals(held, gears(back).length);
++        // 下一季：可分解、額度重算
++        (back as any)._clock.advanceSeason();
++        assert.isTrue(back.decomposeGear(kept.Inventory_ID).ok);
++        await winTimes(back, 'stage-2', 80);
++        assert.equals(3, gears(back).filter((r) => isSeasonReplayGear(r, season + 1)).length);
++    });
++
++    suite.test('重打的那一件改選第二件，仍算在本季額度裡', () => {
++        const granted = grantBattleGear([], { ...BATTLE, replay: true }, ALWAYS)!;
++        const swapped = swapBattleGear(granted.records, granted.pending, ALWAYS)!;
++        assert.isTrue(isSeasonReplayGear(swapped[0], BATTLE.season));
++        assert.equals(granted.pending.candidates[0].Gear_ID, grantBattleGear([], BATTLE, ALWAYS)!.pending.candidates[0].Gear_ID, '記號不影響掉什麼');
++    });
++
+     return suite;
+ }
+diff --git a/tests/PersonalSortie.test.ts b/tests/PersonalSortie.test.ts
+index c52810ecf..c7c6ab8c0 100644
+--- a/tests/PersonalSortie.test.ts
++++ b/tests/PersonalSortie.test.ts
+@@ -8,7 +8,7 @@ import { ServiceLoader, services } from '../assets/scripts/core/managers/Service
+ import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+-import { captiveCandidateIds } from '../assets/scripts/core/systems/EncounterCaptive';
++import { captiveCandidateIds, parseCaptureChance, rollCapture } from '../assets/scripts/core/systems/EncounterCaptive';
+ import { buildPersonalSortieEncounter, personalSortieFlagged } from '../assets/scripts/core/systems/PersonalSortie';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { campaignSortiesUsed, recordCampaignSortie } from '../assets/scripts/core/systems/RivalCampaignQuota';
+@@ -19,6 +19,7 @@ import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
+ import { sortie } from '../assets/scripts/ui/coreux/CampaignModel';
+ import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+ import { campaignHostOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import captureRulesJson from '../assets/resources/data/capture-rules.json';
+ import generalsJson from '../assets/resources/data/generals.json';
+ import rosters from '../assets/resources/data/rival-rosters.json';
+ import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
+@@ -71,7 +72,7 @@ async function withFlag<T>(search: string, run: () => T | Promise<T>): Promise<T
+ }
+ 
+ /** 真的戰場控制器＋真的結算橋接；俘虜走 _captureEnemyGeneral 原流程 */
+-async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false): Promise<void> {
++async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false, chance = 100, fieldCaptured = false): Promise<void> {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+@@ -82,12 +83,13 @@ async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonl
+     const bridge = new BattleUIBridge(ctx, {});
+     bridge.battleRewardSeed = 77;
+     bridge._lastEndedPayload = { result: results[0], retreated };
++    if (fieldCaptured) bridge.generalCaptures.push({ capturedFaction: Faction.Enemy, capturedGeneralId: e.enemyGeneralId, cause: 'duel-slain', tutorial: false, turn: 1 });
+     setRuntimeEncounter(e);
+     const loader = ServiceLoader.getInstance();
+     const original = ServiceLoader.getInstance;
+     const fake = Object.create(loader, {
+         session: { value: s },
+-        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? {} : { encounters: [] }) } },
++        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? { captureChancePercent: chance } : { encounters: [] }) } },
+     });
+     ServiceLoader.getInstance = (() => fake) as never;
+     try {
+@@ -259,5 +261,96 @@ export function createPersonalSortieSuite(): TestSuite {
+         assert.equals(1, used(s));
+     });
+ 
++    suite.test('勝：另給自動結算那一筆出征黃金，重複回報與重開都不多給；敗與撤退沒有', async () => bothMaps(async () => {
++        for (const [result, withdrawn] of [['player-win', false], ['enemy-win', false], ['enemy-win', true], ['draw', false]] as const) {
++            const { s, storage } = await newSession();
++            let purse = 0;
++            const wallet = { gold: () => purse, spend: () => true, grant: (n: number) => { purse += n; } };
++            (s as any)._missionWallet = wallet;
++            const want = result === 'player-win' ? autoResolveBattle(s.rivals, 'wei', [{ name: 'x', str: 9999, int: 9999, lea: 9999 }], () => 0.5).goldReward : 0;
++            const r = await fight(s, plan(s), result, 'battle-1', withdrawn);
++            assert.equals(want, r.personalSortie!.gold ?? 0);
++            assert.equals(want + (r.aftermath?.gold ?? 0), purse, result);
++            const after = purse;
++            await fight(s, plan(s) ?? ({ id: 'x', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0 } } as never), result, 'battle-1', withdrawn);
++            assert.equals(after, purse, '同一場重複結算');
++            const back = new GameSession(3);
++            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++            back.setSaveService(new PlayerSaveService(storage));
++            await back.load();
++            (back as any)._missionWallet = wallet;
++            await back.recordBattle(['zhang-fei'], result, { battleClaimId: 'battle-1', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0, withdrawn } });
++            assert.equals(after, purse, '重開後同一場');
++        }
++    }));
++
++    suite.test('親自指揮用不到假消息：不消耗，下一次自動出征才用掉', async () => bothMaps(async () => {
++        for (const believed of [true, false]) {
++            const { s, storage } = await newSession();
++            const season = s.gameTime.totalSeasonsElapsed;
++            (s as any)._rumorAftermath.set('wei', { nationId: 'wei', season, believed });
++            const factor = s.rumorEnemyFactor('wei');
++            await fight(s, plan(s), 'enemy-win');
++            assert.equals(believed, s.rumorAftermathOf('wei'));
++            assert.equals(factor, s.rumorEnemyFactor('wei'));
++            const back = new GameSession(3);
++            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++            back.setSaveService(new PlayerSaveService(storage));
++            await back.load();
++            assert.equals(believed, back.rumorAftermathOf('wei'), '重開後還在');
++            const host = campaignHostOf(context(s), () => undefined);
++            await sortie(host, 'wei');
++            assert.equals(undefined, s.rumorAftermathOf('wei'), '自動結算照舊用掉');
++        }
++    }));
++
++    suite.test('抓人機率 40%：同一份存檔同一場固定，不動主亂數', async () => {
++        assert.equals(40, parseCaptureChance(captureRulesJson));
++        assert.equals(40, parseCaptureChance(null));
++        const rolls = Array.from({ length: 2000 }, (_, i) => rollCapture('save-a', `battle-${i}`, 40));
++        assert.equals(rolls.join(), rolls.map((_, i) => rollCapture('save-a', `battle-${i}`, 40)).join());
++        const rate = rolls.filter(Boolean).length / rolls.length;
++        assert.isTrue(rate > 0.36 && rate < 0.44, String(rate));
++        await withFlag('?personalSortie=1', async () => {
++            const taken: number[] = [];
++            for (let i = 0; i < 2; i++) {
++                const { s } = await newSession();
++                await bridgeSettle(s, plan(s), ['player-win'], false, 40);
++                taken.push(s.prison.pending.length);
++                assert.equals(rollCapture(s.clanUuid, 'battle-77', 40) ? 1 : 0, s.prison.pending.length);
++            }
++            const { s: none } = await newSession();
++            await bridgeSettle(none, plan(none), ['player-win'], false, 0);
++            assert.equals(0, none.prison.pending.length, '沒擲中不抓、也不遞補下一位');
++            const { s: field } = await newSession();
++            const e = plan(field);
++            await bridgeSettle(field, e, ['player-win'], false, 0, true);
++            assert.equals(e.enemyGeneralId, field.prison.pending[0]?.record.targetUid, '戰場上生擒的照抓');
++        });
++    });
++
++    suite.test('放走的名聲同一人只給一次（開關關著照舊）；重開後仍記得', async () => {
++        const target = GENERALS.find((g) => g.id === 'cao-ren') ?? GENERALS.find((g) => g.id !== 'zhang-fei')!;
++        for (const on of [true, false]) {
++            const run = async () => {
++                const { s, storage } = await newSession();
++                const first = await s.capturePrisoner(target);
++                const fame = first!.options.releaseFame;
++                assert.isTrue(fame > 0);
++                assert.equals(fame, (await s.resolvePrisoner(target.id, 'release'))!.fameGained);
++                await s.save();
++                const back = new GameSession(3);
++                back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
++                back.setSaveService(new PlayerSaveService(storage));
++                await back.load();
++                const again = await back.capturePrisoner(target);
++                assert.equals(on ? 0 : fame, again!.options.releaseFame);
++                assert.equals(on ? 0 : fame, (await back.resolvePrisoner(target.id, 'release'))!.fameGained);
++                assert.equals(on ? fame : fame * 2, back.prison.fame);
++            };
++            if (on) await withFlag('?personalSortie=1', run); else await run();
++        }
++    });
++
+     return suite;
+ }
