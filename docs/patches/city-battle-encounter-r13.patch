@@ -1,0 +1,135 @@
+diff --git a/assets/scripts/core/systems/CityBattleEncounter.ts b/assets/scripts/core/systems/CityBattleEncounter.ts
+new file mode 100644
+index 0000000000..aad1d260b5
+--- /dev/null
++++ b/assets/scripts/core/systems/CityBattleEncounter.ts
+@@ -0,0 +1,77 @@
++/**
++ * CityBattleEncounter — 由「敵國名冊＋要打的城」產生一場親自指揮的城戰敵方設定（純函式，固定種子）。
++ * 目前沒有任何地方呼叫（等方案審過再接線）。數值全是暫定，之後移到資料檔。
++ * Unity 對照：一個不存資產的 ScriptableObject 產生器。
++ */
++import type { EncounterConfig } from '../../shared/BattleEntryParams';
++import { TroopType } from '../../shared/CommonEnums';
++import { lordHash } from '../../shared/lords/LordStamp';
++import { cityZhFallback } from '../world/CityZhNames';
++
++export type CityRoadKind = 'road' | 'pass' | 'ferry' | 'plank' | 'sea';
++export type CityBattleEncounter = EncounterConfig & { readonly worldCampaign: true };
++
++export interface CityBattleInput {
++    readonly cityId: string;
++    readonly nationId: string;
++    /** 名冊武將 id，第一位是君主（rival-rosters.json） */
++    readonly officerIds: readonly string[];
++    /** 不能出陣的人（天下資料裡戰死、出征中） */
++    readonly unavailable?: ReadonlySet<string>;
++    /** 這座城是該國主城：君主親自坐鎮 */
++    readonly capital: boolean;
++    /** 城的級別（world-geo 的 tier）；famous＝大城 */
++    readonly tier?: string;
++    readonly road: CityRoadKind;
++    readonly season: number;
++    /** 存檔種子（家族代號） */
++    readonly seed: string;
++    readonly playerGeneralId: string;
++}
++
++/** 暫定 */
++export const CITY_BATTLE_TUNING = {
++    squads: { famous: 5, other: 3 },
++    troops: [TroopType.Infantry, TroopType.Shield, TroopType.Archer, TroopType.Cavalry, TroopType.Pikeman],
++    difficulty: { capital: 'hard', other: 'normal' },
++};
++
++const ROWS = 5;
++const COLS = 8;
++const LANES = [2, 1, 3, 0, 4];
++
++/** 路的種類決定地形：中段放阻礙，兩端（雙方出兵列）保持平地 */
++function terrainOf(road: CityRoadKind): string[][] {
++    const grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => 'plain'));
++    const paint = (kind: string, cells: readonly (readonly [number, number])[]): void => { for (const [r, c] of cells) grid[r][c] = kind; };
++    if (road === 'pass' || road === 'plank') paint('mountain', [[0, 2], [0, 3], [0, 4], [0, 5], [4, 2], [4, 3], [4, 4], [4, 5]]);
++    if (road === 'plank') paint('mountain', [[1, 3], [3, 4]]);
++    if (road === 'ferry' || road === 'sea') paint('river', [[0, 3], [0, 4], [1, 3], [1, 4], [3, 3], [3, 4], [4, 3], [4, 4]]);
++    return grid;
++}
++
++/** 沒有人能守（名冊空了）回 null，由呼叫端退回自動結算 */
++export function buildCityBattleEncounter(input: CityBattleInput): CityBattleEncounter | null {
++    const able = input.officerIds.filter((id) => !input.unavailable?.has(id));
++    if (able.length === 0) return null;
++    const hash = lordHash(`${input.seed}|${input.season}|${input.cityId}`);
++    const ruler = input.officerIds[0];
++    const others = able.filter((id) => id !== ruler);
++    const commander = (input.capital && able.includes(ruler)) || others.length === 0 ? able[0] : others[hash % others.length];
++    const count = input.tier === 'famous' ? CITY_BATTLE_TUNING.squads.famous : CITY_BATTLE_TUNING.squads.other;
++    const troops = CITY_BATTLE_TUNING.troops;
++    return {
++        id: `citywar-${input.season}-${input.cityId}`,
++        name: `${cityZhFallback(input.cityId)}之戰`,
++        playerGeneralId: input.playerGeneralId,
++        enemyGeneralId: commander,
++        // 君主不列入可抓名單（注意：名單空時現行規則會改抓敵方主將，見方案的待裁項）
++        captiveGeneralIds: [commander, ...others.filter((id) => id !== commander)].filter((id) => id !== ruler),
++        battleKind: 'field',
++        allowQuickResolve: 'never',
++        difficulty: input.capital ? CITY_BATTLE_TUNING.difficulty.capital : CITY_BATTLE_TUNING.difficulty.other,
++        terrain: terrainOf(input.road) as EncounterConfig['terrain'],
++        enemyInitialDeployment: LANES.slice(0, count).map((lane, i) => ({ type: troops[(hash + i) % troops.length], lane })) as EncounterConfig['enemyInitialDeployment'],
++        worldCampaign: true,
++    } as CityBattleEncounter;
++}
+diff --git a/tests/CityBattleEncounter.test.ts b/tests/CityBattleEncounter.test.ts
+new file mode 100644
+index 0000000000..ea778741ec
+--- /dev/null
++++ b/tests/CityBattleEncounter.test.ts
+@@ -0,0 +1,46 @@
++import { buildCityBattleEncounter, type CityBattleInput } from '../assets/scripts/core/systems/CityBattleEncounter';
++import rosters from '../assets/resources/data/rival-rosters.json';
++import geo from '../assets/resources/data/world-geo.v1.json';
++import { assert, TestSuite } from './TestRunner';
++
++export function createCityBattleEncounterSuite(): TestSuite {
++    const suite = new TestSuite('CityBattleEncounter');
++    const wei = rosters.nations.wei.generals;
++    const input: CityBattleInput = { cityId: 'xuchang', nationId: 'wei', officerIds: wei, capital: false, tier: 'famous', road: 'road', season: 8, seed: 'npc-a', playerGeneralId: 'zhao-yun' };
++
++    suite.test('同樣輸入同樣結果；換季或換城會變', () => {
++        assert.equals(JSON.stringify(buildCityBattleEncounter(input)), JSON.stringify(buildCityBattleEncounter(input)));
++        const commanders = new Set(Array.from({ length: 30 }, (_v, season) => buildCityBattleEncounter({ ...input, season })!.enemyGeneralId));
++        assert.isTrue(commanders.size > 1, '守將會輪換');
++    });
++
++    suite.test('主城君主坐鎮且不在可抓名單；別的城由部下守', () => {
++        const home = buildCityBattleEncounter({ ...input, capital: true })!;
++        assert.equals(wei[0], home.enemyGeneralId);
++        assert.isFalse(home.captiveGeneralIds!.includes(wei[0]));
++        for (let season = 0; season < 20; season++) assert.isTrue(buildCityBattleEncounter({ ...input, season })!.enemyGeneralId !== wei[0]);
++    });
++
++    suite.test('不能出陣的人不上場；全部不能上回 null', () => {
++        const out = buildCityBattleEncounter({ ...input, capital: true, unavailable: new Set([wei[0]]) })!;
++        assert.isTrue(out.enemyGeneralId !== wei[0]);
++        assert.equals(null, buildCityBattleEncounter({ ...input, unavailable: new Set(wei) }));
++    });
++
++    suite.test('各國、各種路、61 城都產得出合法盤面', () => {
++        for (const [nationId, entry] of Object.entries(rosters.nations)) {
++            for (const city of geo.cities) {
++                for (const road of ['road', 'pass', 'ferry', 'plank', 'sea'] as const) {
++                    const e = buildCityBattleEncounter({ ...input, nationId, officerIds: (entry as { generals: string[] }).generals, cityId: city.id, tier: city.tier, road })!;
++                    const lanes = e.enemyInitialDeployment!.map((d) => d.lane);
++                    assert.equals(lanes.length, new Set(lanes).size);
++                    assert.isTrue(lanes.length >= 3 && lanes.every((l) => l >= 0 && l <= 4));
++                    const terrain = e.terrain as unknown as string[][];
++                    assert.isTrue(terrain.length === 5 && terrain.every((r) => r.length === 8 && r[0] === 'plain' && r[7] === 'plain'), '兩端出兵列是平地');
++                }
++            }
++        }
++    });
++
++    return suite;
++}
