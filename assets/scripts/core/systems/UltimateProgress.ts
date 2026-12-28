@@ -48,3 +48,12 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
         epicIncidents: milestones.filter((id) => EPIC_MILESTONE_IDS.includes(id)).length,
     };
 }
+
+/**
+ * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
+ * 沒有戰績（或戰績不是物件）時全部為 0。
+ */
+export function ultimateProgressOfGeneral(general: object | null | undefined): UltimateProgressInput {
+    const raw = (general as { battleRecord?: unknown } | null | undefined)?.battleRecord;
+    return ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
+}
