@@ -29,6 +29,8 @@
     const { MemoryStorageAdapter } = require('../../assets/scripts/core/storage/MemoryStorageAdapter');
     const { SceneName } = require('../../assets/scripts/shared/CommonEnums');
     const db = new MemoryStorageAdapter();
+    // 戰鬥中途暫存寫在 localStorage，node 沒有：給一個記憶體版
+    { const m = new Map<string, string>(); (globalThis as any).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, String(v)); }, removeItem: (k: string) => { m.delete(k); }, clear: () => m.clear(), key: (i: number) => [...m.keys()][i] ?? null, get length() { return m.size; } }; }
     const attach = (s: any) => { const service = new PlayerSaveService(db); s.setSaveService(new ApiSaveGateway(createLocalApi(service).api, service)); };
     const session: any = services().session;
     attach(session);
@@ -39,13 +41,17 @@
     await session.startNewGameWithStarters(101, Array.isArray(gs) ? gs : gs.generals ?? Object.values(gs));
 
     // ── 大廳 ──
-    const [lobbyScene, lobbyNode] = newScene('LobbyScene'); current = lobbyScene;
+    let lobbyScene: any; let L: any;
+    const openLobby = async () => {
+    const [sc, lobbyNode] = newScene('LobbyScene'); lobbyScene = sc; current = sc;
     const C = require('../../assets/scripts/ui/scenes/LobbyScene').LobbyScene;
-    const L: any = lobbyNode.addComponent(C);
+    L = lobbyNode.addComponent(C);
     for (const child of new Set([...require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8').matchAll(/this\.node\.getChildByName\('(\w+)'\)/g)].map((m: any) => m[1]))) { const n = new cc.Node(child); n.parent = lobbyNode; n.addComponent(cc.UITransform); }
     autoBind(L, 'ui/scenes/LobbyScene', lobbyNode);
     for (const m of ['onLoad', 'onEnable', 'start']) if (L[m]) await Promise.race([L[m](), sleep(8000)]);
     await sleep(2500);
+    };
+    await openLobby();
     const switched: any[] = [];
     services().scene.switchScene = (name: string, data?: any) => { switched.push([name, data]); };
     out('flow isReworkSave=' + session.isReworkSave(), 'mode=' + (session.isCivilianYear?.() ? 'civilian' : 'lord'));
@@ -66,40 +72,35 @@
         else if (KIND === 'yearend') { clear(['encounter-001']); setTime(2, 4); await L._startYearEndDefense(); out('SUB 編制頁確認代按'); params = await viaLobby(() => L._launchYearEndDefense(L._yearEndPrep)); }
         else if (KIND === 'lordwar') {
             clear(['encounter-001']); setTime(3, 2);
-            const { worldTableOn } = require('../../assets/scripts/core/systems/world/WorldTableSwitch');
+            const { worldTableOn } = require('../../assets/scripts/core/world/CityStartOwners');
             require('../../assets/resources/data/world-city-start-owner.v1.json').worldTableOn = true;
-            (globalThis as any).location = { search: '?worldTableOn=1&qaLordWar=1', hostname: 'localhost', href: 'http://localhost/?worldTableOn=1&qaLordWar=1' };
+            const { withQaLordWar } = require('../../assets/scripts/core/systems/LordWarDefense');
+            const { homeCityId } = require('../../assets/scripts/core/world/CityStartOwners');
+            session._worldSave = withQaLordWar(session._worldSave, session._worldSave.worldCities ?? {}, homeCityId(session.playerHallMapSeat), session.gameTime.totalSeasonsElapsed);
             const war = session.pendingLordDefense(new Set());
-            out('SUB 大地圖開關打開並用 qaLordWar 塞一場戰事', 'worldTableOn=' + worldTableOn?.(), war);
+            out('SUB 大地圖開關打開並用 withQaLordWar 塞一場魏軍圍城', 'worldTableOn=' + worldTableOn(), war);
             if (!war) throw new Error('沒有戰事可守');
             await L._startLordDefense(war); out('SUB 編制頁確認代按');
+            out('戰事', JSON.stringify(session.pendingLordDefense(new Set())));
             params = await viaLobby(() => L._launchYearEndDefense(L._yearEndPrep));
         }
         else if (KIND === 'rematch') { const all = JSON.parse(require('fs').readFileSync('assets/resources/data/encounters.json', 'utf8')).encounters.filter((e: any) => !e.id.startsWith('extreme') && !e.id.startsWith('defense') && !e.firstYearStory).map((e: any) => e.id); clear(all); setTime(4, 4); params = build(); }
-        else if (KIND === 'ally') { clear(['encounter-001']); setTime(2, 1); let r: any; for (let i = 0; i < 40; i++) { r = session.inviteAllyAid(); if (r.status === 'accepted') break; session._clock.restore({ ...session._clock.state, totalSeasonsElapsed: session._clock.state.totalSeasonsElapsed + 1 }); } out('SUB 重擲邀請直到答應', r); params = build(); }
+        else if (KIND === 'ally') { clear(['encounter-001']); setTime(2, 1); for (const n of session._rivals.nations) { n.allied = true; n.relation = 100; } out('SUB 列國直接設為同盟、交情 100'); let r: any; for (let i = 0; i < 40; i++) { r = session.inviteAllyAid(); if (r.status === 'accepted') break; session._clock.restore({ ...session._clock.state, totalSeasonsElapsed: session._clock.state.totalSeasonsElapsed + 1 }); } out('SUB 重擲邀請直到答應', r); params = build(); }
         else if (KIND === 'quick') { clear(['encounter-001', 'encounter-002', 'theme-canyon-wakou', 'theme-flood-fancheng', 'theme-night-ruxu', 'theme-ambush-bowang']); setTime(2, 1); params = build(); }
         else throw new Error('unknown KIND');
     } catch (e: any) { out('STUCK 進場', e.message, where(e)); process.exit(0); }
     out('PARAMS', { encounterId: params.encounterId, player: params.playerGeneralId, enemy: params.enemyGeneralId, tutorial: params.tutorial, lordWarId: params.lordWarId, ally: params.allyAid?.generalName });
+    if (KIND === 'ally' && !params.allyAid) { out('STUCK 進場', '沒有帶到盟軍'); process.exit(0); }
     await sleep(1500);
 
     const lead = params.playerGeneralId;
     const snapshot = (s: any) => {
         const g: any = s.roster.find((x: any) => x.id === lead) ?? {};
-        return { fame: g.generalFame, rank: g.generalRank, vitality: g.vitality, merit: g.merit, stats: g.battleStats ?? g.battleRecord ?? g.combatRecord, milestones: g.milestones ?? g.battleMilestones, ep: g.careerEp ?? g.ep, hp: g.hp, injury: g.warInjury, cleared: s.clearedStageIds.join(','), troops: s.military.cityTroops, food: s.military.food, morale: s.cityMorale, lordFame: s.fame, yearEndYear: s.yearEndDefenseYear, roster: s.roster.length };
+        return { fame: g.generalFame, rank: g.generalRank, vitality: g.vitality, merit: g.merit, stats: g.battleStats ?? g.battleRecord ?? g.combatRecord, milestones: g.milestones ?? g.battleMilestones, ep: g.careerEp ?? g.ep, hp: g.hp, injury: g.warInjury, cleared: s.clearedStageIds.join(','), troops: s.military.cityTroops, wounded: s.military.woundedCamp ?? 0, food: s.military.food, morale: s.cityMorale, lordFame: s.fame, yearEndYear: s.yearEndDefenseYear, roster: s.roster.length };
     };
     const keysDiff = (a: any, b: any) => Object.fromEntries(Object.keys({ ...a, ...b }).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => [k, [a[k], b[k]]]));
     if (process.env.DUMPLEAD) out('LEAD', session.roster.find((x: any) => x.id === lead));
 
-    if (KIND === 'quick') {
-        // 極速決戰不進戰場：直接走大廳的 _runQuickSortie（自己寫快照＋recordBattle）
-        const b4 = snapshot(session); const enc = L._currentEncounter();
-        let r: any = null; try { r = await L._runQuickSortie(enc); } catch (e: any) { out('STUCK 極速決戰', e.message, where(e)); }
-        out('結果', r?.resolution?.result ?? 'null（大廳判定不可用）', (r?.details ?? []).join('／').slice(0, 300));
-        const a4 = snapshot(session); out('變化', keysDiff(b4, a4)); await session.save();
-        const re0 = new GameSession(5); attach(re0); re0.setAutoSave(false); await re0.load(); out('重開後差異(應為空)', keysDiff(a4, snapshot(re0)));
-        out('DONE', KIND, OUTCOME); process.exit(0);
-    }
     // ── 戰場 ──
     const B = require('../../assets/scripts/battle/views/BattleScene').BattleScene;
     const openBattle = async (p: any) => {
@@ -113,6 +114,22 @@
         await sleep(1500);
         return { bs, scene, canvas };
     };
+    if (KIND === 'quick') {
+        // 極速決戰不進戰場：直接走大廳的 _runQuickSortie（自己寫快照＋recordBattle）
+        const b4 = snapshot(session); const enc = L._currentEncounter();
+        const rnd = Math.random; if (OUTCOME === 'lose') { Math.random = () => 0.999999; out('SUB 亂數固定在最不利值'); }
+        let r: any = null; try { r = await L._runQuickSortie(enc); } catch (e: any) { out('STUCK 極速決戰', e.message, where(e)); }
+        Math.random = rnd; out('結果', r?.resolution?.result ?? 'null（大廳判定不可用）', (r?.details ?? []).join('／').slice(0, 300));
+        const a4 = snapshot(session); out('變化', keysDiff(b4, a4)); await session.save();
+        const re0 = new GameSession(5); attach(re0); re0.setAutoSave(false); await re0.load(); out('重開後差異(應為空)', keysDiff(a4, snapshot(re0)));
+        try {
+            const { gateUnfinishedBattle } = require('../../assets/scripts/battle/views/BattleResumeSession');
+            const gate = await gateUnfinishedBattle(() => undefined);
+            const next = L._buildBattleEntryParams(undefined); const two = await openBattle(next);
+            out('下一仗', two.bs.ctrl && !two.bs.ctrl.flowStateMachine.isFinished() ? '進得去' : 'STUCK 進不去', { gate, encounter: next.encounterId, lead: next.playerGeneralId });
+        } catch (e: any) { out('下一仗', 'STUCK', e.message, where(e)); }
+        out('DONE', KIND, OUTCOME); process.exit(0);
+    }
     const before = snapshot(session);
     let B1 = await openBattle(params);
     let bs: any = B1.bs;
@@ -129,7 +146,7 @@
     const auto = () => services().event.emit(EVENT_NAMES.AutoBattleToggled, true);
     if (OUTCOME === 'resume') {
         // 打一回合就離開（不結算），回大廳走撿回閘門，再開戰場
-        auto(); for (let i = 0; i < 600 && state().turn < 2 && !ended; i++) await sleep(100);
+        auto(); for (let i = 0; i < 600 && state().turn < Number(process.env.RESUMETURN ?? 4) && !ended; i++) await sleep(100);
         services().event.emit(EVENT_NAMES.AutoBattleToggled, false); await sleep(2000);
         out('離場前', state());
         bs.battleUIBridge.unsubscribeEvents(); bs.onDestroy?.(); current = lobbyScene; await sleep(500);
@@ -141,13 +158,30 @@
         services().event.on(EVENT_NAMES.BattleEnded, (d: any) => { ended = d; });
         out('接回後', state());
     }
-    if (OUTCOME === 'win' || OUTCOME === 'resume') { bs.ctrl.state.enemyGeneral.currentHp = 0; out('SUB 敵主將生命設 0，再開自動代打'); auto(); }
+    const COMBAT = Number(process.env.COMBAT ?? 6);
+    const combat = async () => {
+        if (COMBAT <= 1) return;
+        auto(); for (let i = 0; i < 1800 && state().turn < COMBAT && !ended; i++) await sleep(100);
+        if (!ended) { auto(); for (let i = 0; i < 100 && bs.sceneContext.isAdvancingTurn; i++) await sleep(100); await sleep(800); }
+        const so = bs.ctrl.getSortieState?.();
+        out('交戰後', state(), '出征池', so ? { max: so.poolMax, now: so.poolCurrent } : null);
+    };
+    if (!['resume', 'natural', 'duel'].includes(OUTCOME)) await combat();
+    if (ended) out('交戰中就分出勝負（照實際結果記）', ended.result);
+    else if (OUTCOME === 'win' || OUTCOME === 'resume') { bs.ctrl.state.enemyGeneral.currentHp = 0; out('SUB 敵主將生命設 0，再開自動代打'); auto(); }
     else if (OUTCOME === 'lose') { bs.ctrl.state.playerGeneral.currentHp = 0; out('SUB 我方主將生命設 0，再開自動代打'); auto(); }
     else if (OUTCOME === 'retreat') { bs.battleUIBridge.retreatNow(); }
     else if (OUTCOME === 'timeout') { battle().turn = battle().getTurnLimit(); out('SUB 回合數直接設到上限 ' + battle().getTurnLimit() + '，再開自動代打'); auto(); }
     else if (OUTCOME === 'duel') {
         out('單挑可否出陣', bs.ctrl.generalDuelBlockReason(), bs.ctrl.startGeneralDuel());
-        const unit = bs.ctrl.placeGeneralOnBoard(2, 0); out('主將出陣', !!unit); auto();
+        const unit = bs.ctrl.placeGeneralOnBoard(2, 0); out('主將出陣', !!unit);
+        if (process.env.DUELWIN === '1') { const e: any = bs.ctrl.state.enemyGeneral; for (const k of ['str', 'int', 'lea']) { try { e[k] = 1; } catch { /* 唯讀就算了 */ } } e.currentHp = Math.min(e.currentHp, 200); out('SUB 敵主將能力壓到最低、生命 200，讓單挑打得贏'); }
+        if (process.env.DUELWIN === '1') { bs.ctrl.duelFlow.context.isEnemyForcedToAcceptDuel = () => true; out('SUB 敵將改為必定應戰'); }
+        bs.ctrl.duelFlow.isGeneralFacingEnemyGeneral = () => true;
+        const offer = bs.ctrl.offerDuelChoice.bind(bs.ctrl); bs.ctrl.offerDuelChoice = () => { const q = offer(); if (q) { q.autoReply = 'duel'; out('單挑邀請', q.initiator, q.winPercent, 'turn=' + state().turn); } return q; };
+        const take = bs.ctrl.takeDuelChoice.bind(bs.ctrl); bs.ctrl.takeDuelChoice = (i: any, r: any) => { const x = take(i, r); out('單挑回覆', r, JSON.stringify(x), 'turn=' + state().turn); return x; };
+        out('SUB 視為兵臨敵陣、代打一律應戰'); services().event.on(EVENT_NAMES.DuelOutcomeApplied, (d: any) => out('單挑結果', d.winner, 'killed=' + d.killed, 'fled=' + d.fled));
+        auto();
     }
     else { auto(); }
     const popupNode = () => bs.resultPopup?.node;
@@ -196,6 +230,33 @@
     await session.save();
     const re = new GameSession(5); attach(re); re.setAutoSave(false); await re.load();
     out('重開後差異(應為空)', keysDiff(after, snapshot(re)));
+    // ④ 回大廳後開下一仗：重建大廳 → 撿回閘門要放行 → 大廳組參數 → 戰場要開得起來
+    if (switched.length && process.env.NEXT !== '0') {
+        try {
+            const year0 = session.gameTime.currentYear;
+            bs.battleUIBridge.unsubscribeEvents(); bs.onDestroy?.();
+            const sw = services().scene.switchScene; await openLobby(); services().scene.switchScene = sw;
+            await sleep(3000);
+            const { gateUnfinishedBattle } = require('../../assets/scripts/battle/views/BattleResumeSession');
+            const gate = await gateUnfinishedBattle(() => undefined);
+            L._yearEndPrep = null;
+            const next = L._buildBattleEntryParams(undefined);
+            const two = await openBattle(next);
+            const ok = !!two.bs.ctrl && !!two.bs.battleUIBridge && !two.bs.ctrl.flowStateMachine.isFinished();
+            out('下一仗', ok ? '進得去' : 'STUCK 進不去', { gate, encounter: next.encounterId, lead: next.playerGeneralId, turn: ok ? battle().getSnapshot().turn : null, year: [year0, session.gameTime.currentYear], settling: session.battleSettling });
+        } catch (e: any) { out('下一仗', 'STUCK', e.message, where(e)); }
+    }
+    if (KIND === 'ally') { out('盟軍戰後', JSON.stringify({ cooldowns: session.allyAid?.generalCooldowns, last: session.allyAid?.history?.slice(-2) }).slice(0, 300)); const re3 = new GameSession(5); attach(re3); re3.setAutoSave(false); await re3.load(); out('盟軍重開一致', JSON.stringify(re3.allyAid) === JSON.stringify(session.allyAid)); }
+    if (KIND === 'lordwar') { const w = (session._worldSave.worldWars ?? []).find((x: any) => x.defenderId === 'player' || /qa/i.test(x.warId)); out('戰事戰後', JSON.stringify({ pending: session.pendingLordDefense(new Set()), war: w ? { rounds: w.rounds?.length, attackerTroops: w.attackerTroops } : null })); }
+    // ③ 養傷回營：推進一季，傷兵營要有人回到兵源
+    if ((session.military.woundedCamp ?? 0) > 0) {
+        try {
+            const m0 = { troops: session.military.cityTroops, wounded: session.military.woundedCamp };
+            await session.advanceSeason(); await session.save();
+            const re2 = new GameSession(5); attach(re2); re2.setAutoSave(false); await re2.load();
+            out('養傷', JSON.stringify({ before: m0, after: { troops: session.military.cityTroops, wounded: session.military.woundedCamp }, reload: { troops: re2.military.cityTroops, wounded: re2.military.woundedCamp } }));
+        } catch (e: any) { out('養傷', 'STUCK', e.message, where(e)); }
+    }
     for (const e of excs.slice(0, 6)) out('UNCAUGHT', e);
     for (const e of errs.filter((x) => /Error|失敗|❌/.test(x) && !/indexedDB|I18n|load asset failed|loadDir|Main Camera|持久化|AudioSystem/.test(x)).slice(0, 8)) out('LOG', e.slice(0, 240));
     out('DONE', KIND, OUTCOME);

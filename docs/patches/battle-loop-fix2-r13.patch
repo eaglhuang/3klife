@@ -1,0 +1,40 @@
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index 794d78a75..edeca6f4a 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -411,7 +411,8 @@ export function settleBattle(roster: readonly GeneralConfig[], request: SettleBa
+         const g = general as BattleRosterGeneral;
+         const before = request.vitalityAfterBattle?.[g.id] ?? vitalityOf(g);
+         const after = Math.max(0, before - BATTLE_VITALITY_COST);
+-        const previous = g.battleRecord ?? { wins: 0, losses: 0, draws: 0, merit: 0 };
++        // 單挑數／委任差事可能先建了一筆沒有 draws、merit 的戰績，缺的欄位要補 0，否則功勳算成 NaN
++        const previous: BattleRecord = { wins: 0, losses: 0, draws: 0, merit: 0, ...g.battleRecord };
+         const merit = BATTLE_MERIT[outcome];
+         const performance = request.performance?.[g.id];
+         const record: BattleRecord = {
+diff --git a/tests/FirstDefeatReliefCapture.test.ts b/tests/FirstDefeatReliefCapture.test.ts
+index 81bb37aee..1a034df56 100644
+--- a/tests/FirstDefeatReliefCapture.test.ts
++++ b/tests/FirstDefeatReliefCapture.test.ts
+@@ -4,6 +4,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { settleBattle } from '../assets/scripts/core/systems/BattleRoster';
+ const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
+ 
+ function settle(relieved: boolean): any {
+@@ -42,5 +43,13 @@ export function createFirstDefeatReliefCaptureSuite(): TestSuite {
+         assert.equals(true, options.duelOutcomes[0].killed);
+     });
+ 
++    suite.test('戰績只有單挑數時，結算後功勳與和局仍是數字', () => {
++        const roster: any = [{ id: 'p', name: 'p', battleRecord: { wins: 0, losses: 0, duelsWon: 1 } }];
++        const record = settleBattle(roster, { deployedIds: ['p'], result: 'player-win' } as any).entries[0].record;
++        assert.equals(true, Number.isFinite(record.merit) && record.merit > 0);
++        assert.equals(0, record.draws);
++        assert.equals(1, (record as any).duelsWon);
++    });
++
+     return suite;
+ }
