@@ -475,6 +475,8 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+import { INVITE_VENUE_ID, inviteModelOfHeroine, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
+import { isOpeningInviteSettled, openOpeningInviteCard, relayoutOpeningInviteCard } from '../life/cocos/OpeningInviteCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
 import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
@@ -7771,6 +7773,24 @@ export class LobbyScene extends Component {
 
     private _unificationOpen = false;
 
+    /** 開場邀約小卡（PROG-2-12792）：旗標開、進到「邀約」那一步、還沒關過才掛；掛上後只重排，不重建 */
+    private _syncOpeningInvite(): void {
+        if (!openingStoryFlagged()) return;
+        if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
+        if (isOpeningInviteSettled()) return;
+        const s = services().session;
+        const ev = s.nextOpeningStoryEvent();
+        if (ev?.step !== 'invite') return;
+        if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        if (!canvas?.isValid) return;
+        const outcome = s.clearedStageIds.includes(OPENING_STORY_STAGE_ID) ? 'rescued' : 'escaped';
+        this._inviteNode = openOpeningInviteCard(canvas, inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID), () => { this._inviteNode = null; });
+    }
+
+    /** 開場邀約小卡的根節點；關閉或完成時由卡片清回 null */
+    private _inviteNode: Node | null = null;
+
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];
         const hosts: ReadonlyArray<readonly [string, { node: Node } | null | undefined]> = [
@@ -7788,6 +7808,7 @@ export class LobbyScene extends Component {
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
         if (this._seasonWrap.isOpen) ids.push('seasonWrap');
+        if (invitePopupOpen('shown', this._inviteNode?.isValid === true, this._inviteNode?.activeInHierarchy === true)) ids.push('opening_invite');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         // 第一年時刻卡（歲末盤點等）開著：日報等自動窗排在它後面，不蓋上去
@@ -8171,6 +8192,7 @@ export class LobbyScene extends Component {
         this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         this._offerIdleHint();
+        this._syncOpeningInvite();
         const children = this._overlayChildren();
         this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);

@@ -182,6 +182,12 @@ export function inviteModelOf(input: InviteInput): InviteModel {
     };
 }
 
+/** 大廳用：呼叫端已知女主角 id（來自 nextOpeningStoryEvent）時直接組模型；台詞一律中性版，不經存檔 id 雜湊 */
+export function inviteModelOfHeroine(heroineId: string, outcome: InviteOutcome, venueId: string | null): InviteModel {
+    const state: InviteCardState = venueId === null ? 'gone' : 'shown';
+    return { heroineId, outcome, lineKeys: inviteLineKeys(heroineId, outcome), avatarMode: 'name', venueId, state, completed: false };
+}
+
 /** 正事清單的「前往」：邀約已出現（非 hidden）、還沒完成、且有場所就能按；關掉卡片不影響 */
 export function canGoFromTaskList(model: Pick<InviteModel, 'state' | 'completed' | 'venueId'>): boolean {
     return model.state !== 'hidden' && !model.completed && model.venueId !== null;

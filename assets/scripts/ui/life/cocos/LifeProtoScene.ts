@@ -1302,6 +1302,11 @@ export class LifeProtoScene extends Component {
         page.render();
     }
 
+    /** 邀約小卡「前往」用：直接開某家店的進入頁（只轉呼叫 openShopEntry） */
+    public openVenueForOpening(venueId: string): void {
+        this.openShopEntry(venueId);
+    }
+
     /** 店舖進入頁的按鈕：離開就關頁；其他行動玩法還沒做，給一句提示 */
     private onShopEntryAction(action: string, page: Pick<UxPage, 'hide' | 'node'>): void {
         if (action === 'leave') {

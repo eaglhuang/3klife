@@ -10,6 +10,7 @@ import { getYear1GoalTable } from './Year1Goals';
 
 export const LOBBY_AUTO_POPUP_MAX = 2;
 
+// lobbyPopupBudget 上限是「這條自動彈窗鏈內最多跳幾個」，用掉就算，不歸還；邀約卡不退名額。
 export class LobbyAutoPopupBudget {
     private readonly _taken = new Set<string>();
     private _gate: () => boolean = () => false;
