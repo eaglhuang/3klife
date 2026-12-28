@@ -82,6 +82,21 @@ function digest(res: RedLetterComposeResult): string {
     });
 }
 
+type Outcome = { ok: true; value: RedLetterComposeResult } | { ok: false; error: string };
+
+/** 拼不出（必有段池子不夠）也要兩邊一致：比較結果或錯誤訊息 */
+function safe(fn: () => RedLetterComposeResult): Outcome {
+    try {
+        return { ok: true, value: fn() };
+    } catch (e) {
+        return { ok: false, error: String(e) };
+    }
+}
+
+function outKey(o: Outcome): string {
+    return o.ok ? digest(o.value) : 'THROW ' + o.error;
+}
+
 export function createRedLetterWebParitySuite(): TestSuite {
     const suite = new TestSuite('RedLetterWebParity');
     const content = build.readContent() as unknown as RedLetterContent;
@@ -130,14 +145,16 @@ export function createRedLetterWebParitySuite(): TestSuite {
             for (let seq = 1; seq <= 12; seq++) {
                 const sit = { ...situation, seq };
                 const seed = 7 + seq * 101;
-                const c = composeRedLetter({ content, situation: sit, history, recent: recentCore, rng: makeRedLetterRng(seed) });
-                const w = bundle.composer.composeRedLetter({
+                const oc = safe(() => composeRedLetter({ content, situation: sit, history, recent: recentCore, rng: makeRedLetterRng(seed) }));
+                const ow = safe(() => bundle.composer.composeRedLetter({
                     content, situation: sit, history, recent: recentWeb, rng: bundle.composer.makeRedLetterRng(seed),
-                });
-                assert.equals(digest(c), digest(w), `${personId} 第 ${seq} 封應逐字相同`);
-                recentCore.push(c.segIds);
-                recentWeb.push(w.segIds);
-                history.push({ seq, choice: seq % 3 });
+                }));
+                assert.equals(outKey(oc), outKey(ow), `${personId} 第 ${seq} 封應逐字相同`);
+                if (oc.ok) {
+                    recentCore.push(oc.value.segIds);
+                    history.push({ seq, choice: seq % 3 });
+                }
+                if (ow.ok) recentWeb.push(ow.value.segIds);
             }
         }
     });

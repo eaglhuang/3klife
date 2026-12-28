@@ -132,7 +132,9 @@ export interface RedLetterComposeResult {
 // ───────── 常數 ─────────
 
 export const RED_LETTER_COMPOSE_MAIN_LINE_MAX = 6;
-const RECENT_WINDOW = 2;
+const RECENT_WINDOW = 4;
+/** 日常信可省略的段（開頭、近況、結尾必有） */
+const OPTIONAL_SLOTS: readonly RedLetterSlot[] = ['memory', 'reply', 'question'];
 const EVENT_PICK_CHANCE = 0.6;
 const CHOICE_IDS: readonly RedLetterChoiceId[] = ['a', 'b', 'c'];
 const SLOT_ORDER: readonly RedLetterSlot[] = ['open', 'status', 'memory', 'reply', 'question', 'close'];
@@ -279,6 +281,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
 // ───────── 六段拼信（第 7 封起） ─────────
 
 interface Pick {
+    slot: RedLetterSlot;
     seg: RedLetterSegmentEntry;
     reason: string;
 }
@@ -305,17 +308,19 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     const picks: Pick[] = [];
     let memoryDropped = false;
-    let recentRelaxed = 0;
     let toneFallback = 0;
     let prevTone: RedLetterTone | null = null;
 
     for (const slot of SLOT_ORDER) {
         const pool = people[slot] ?? [];
+        const optional = OPTIONAL_SLOTS.indexOf(slot) >= 0;
+        // 整封 3～5 段：前四段已有（開頭、近況、往事、回應）時，提問段省略，相鄰語氣仍逐段檢查
+        if (slot === 'question' && picks.length >= 4) continue;
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
             if (slot === 'memory') {
                 return memoryEvent ? s.needs === 'event' && (!s.event || s.event === memoryEvent) : s.needs === 'none';
             }
-            if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : s.needs !== 'prev';
+            if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : false;
             return true;
         };
         // 季節與信任區間（網頁日常段落才有；舊資料沒有這兩欄就不限）
@@ -325,65 +330,53 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (prevTone === null) return true;
             return s.canFollowTones ? s.canFollowTones.includes(prevTone) : toneOk(content, prevTone, s.tone);
         };
-        const baseOk = (s: RedLetterSegmentEntry, useRecent: boolean): boolean => {
+        // 同一人最近 RECENT_WINDOW 封內不重複用同一段（硬規則，不放寬）
+        const baseOk = (s: RedLetterSegmentEntry): boolean => {
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
+            if (recentIds.has(s.id)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;
-            if (useRecent && recentIds.has(s.id)) return false;
             if (slot === 'memory' && memoryEvent && !s.canFollowTones && !toneOk(content, s.tone, eventTone(memoryEvent))) return false;
             if (!toneOkHere(s)) return false;
             return true;
         };
 
-        let cands = pool.filter((s) => baseOk(s, true));
+        let cands = pool.filter(baseOk);
         if (slot === 'memory' && memoryEvent !== null && cands.length === 0) {
-            // 往事段在近期不重複與語氣下已無可用段：本封改不提往事，不重複用段
+            // 這段已無可用段：本封改不提往事
             memoryDropped = true;
             memoryEvent = null;
-            cands = pool.filter((s) => baseOk(s, true));
+            cands = pool.filter(baseOk);
         }
         if (cands.length === 0) {
-            recentRelaxed++;
-            cands = pool.filter((s) => baseOk(s, false));
+            if (optional) continue; // 條件不成立或池子不夠：這段省略，不留空段
+            // 必有段（開頭、近況、結尾）池子不夠：不硬拼
+            throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
         }
-        if (cands.length === 0) {
-            // tone 無解時放寬 tone（計數，理應為 0；發生即要審）；季節與信任仍守住
-            toneFallback++;
-            cands = pool.filter((s) => needsOk(s) && seasonOk(s) && trustOk(s) && (s.tone !== 'tender' || trust >= tenderMin));
-        }
-        let seg: RedLetterSegmentEntry | null = null;
-        if (cands.length > 0) seg = pick(cands, rng);
-        else if (slot === 'memory') {
-            // 這封沒有可用的往事段：整段留空（不硬塞往事），信文略過空段
-            seg = { id: `nomemory.${situation.personId}`, tone: prevTone ?? 'calm', text: '', needs: 'none' };
-        } else if (slot === 'reply') {
-            // 上一封沒回、池裡又沒有「不提回法」的接法：用沒回的口氣當這一段
-            seg = { id: `noprev.${situation.personId}`, tone: prevTone ?? 'calm', text: '{prevReplyLine}', needs: 'none' };
-        }
-        if (seg === null) throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
 
+        const seg = pick(cands, rng);
         let reason: string;
         if (slot === 'memory') {
-            reason = memoryEvent
-                ? `往事=${memoryEvent}（已勾；語氣 ${seg.tone} 與往事語氣相合）`
-                : memoryDropped
-                    ? '往事段近期已用且語氣不合，本封改不提往事'
-                    : '沒提往事（未勾或沒擲中）';
+            reason = memoryEvent ? `往事=${memoryEvent}（已勾；語氣 ${seg.tone} 與往事語氣相合）` : '沒提往事（未勾或沒擲中）';
         } else if (slot === 'reply') {
-            reason = prevLine !== null ? '接上一封的回法' : '上一封沒回，用不提回法的接法';
+            reason = '接上一封的回法';
         } else {
             reason = `語氣 ${seg.tone}${prevTone ? `，與前段 ${prevTone} 相合` : ''}`;
         }
-        picks.push({ seg, reason });
+        if (memoryDropped && slot === 'memory') reason = '往事段已用完或語氣不合，本封改不提往事';
+        picks.push({ slot, seg, reason });
         prevTone = seg.tone;
     }
 
     // 問題段若自帶回法（網頁日常段落），回法以它為準；否則用人物的通用回法
-    const questionPick = picks[SLOT_ORDER.indexOf('question')];
-    const choices = questionPick?.seg.choices ?? content.segments.genericChoices[situation.personId] ?? [];
+    const questionPick = picks.find((p) => p.slot === 'question');
+    const choices = questionPick?.seg.choices
+        ?? content.segments.genericChoices[situation.personId]
+        ?? people.question.find((s) => s.choices)?.choices
+        ?? [];
 
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
-    const lines: RedLetterComposedLine[] = picks.map((p, i) => {
+    const lines: RedLetterComposedLine[] = picks.map((p) => {
         let text = p.seg.text;
         if (text.includes('{seasonWord}')) text = text.split('{seasonWord}').join(content.segments.seasonWords[situation.season]);
         if (memoryEvent) {
@@ -392,26 +385,25 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (text.includes('{memoryLabel}')) text = text.split('{memoryLabel}').join(content.segments.events[memoryEvent].label);
         }
         // 上一封的反應：有佔位就填；沒有佔位（網頁日常段落）就接在本段最前面，只出現這一次
-        if (SLOT_ORDER[i] === 'reply' && prevLine !== null && !p.seg.text.includes('{prevReplyLine}')) {
+        if (p.slot === 'reply' && prevLine !== null && !p.seg.text.includes('{prevReplyLine}')) {
             text = `${prevLine} ${text}`;
         }
         text = fillPrev(text, prevLine ?? noPrev);
-        return { slot: SLOT_ORDER[i], segId: p.seg.id, text, reason: p.reason };
+        return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
     });
-    const bodyLines = lines.filter((l) => l.text.length > 0);
 
     return {
         personId: situation.personId,
         seq: situation.seq,
         mode: 'composed',
         lines,
-        text: bodyLines.map((l) => l.text).join('\n'),
+        text: lines.map((l) => l.text).join('\n'),
         usedEvents,
         segIds: picks.map((p) => p.seg.id),
         choices,
         trust,
         kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
-        recentRelaxed,
+        recentRelaxed: 0,
         toneFallback,
     };
 }

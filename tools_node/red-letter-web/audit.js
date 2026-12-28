@@ -47,7 +47,7 @@ function run(total, seqFor, label) {
     const c = {
         letters: 0, ghostMemory: 0, toneConflict: 0, duplicateInLetter: 0, repeatWithinWindow: 0,
         emptySegment: 0, leftoverPlaceholder: 0, recentRelaxed: 0, toneFallback: 0, seasonMismatch: 0,
-        mainLineLetters: 0, altOpeningUsed: 0, memoryUsed: 0, memoryNone: 0,
+        mainLineLetters: 0, altOpeningUsed: 0, memoryUsed: 0, memoryNone: 0, skipped: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -69,9 +69,10 @@ function run(total, seqFor, label) {
             personAge: r() < 0.5 ? null : 25,
         };
         const history = st.history.filter((h) => h.seq < seq);
-        const res = core.composeRedLetter({
+        let res;
+        try { res = core.composeRedLetter({
             content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17),
-        });
+        }); } catch (e) { c.skipped++; continue; }
         c.letters++;
 
         for (const used of res.usedEvents) {
@@ -92,14 +93,16 @@ function run(total, seqFor, label) {
             if (res.lines[0].reason.indexOf('替代開頭') >= 0) c.altOpeningUsed++;
             if (res.text.trim().length === 0) c.emptySegment++;
         } else {
-            if (res.lines.length !== 6) c.emptySegment++;
+            // 日常信：開頭、近況、結尾必有；整封 3～5 段；沒有空段
+            const slotsHave = (k) => res.lines.some((l) => l.slot === k);
+            if (res.lines.length < 3 || res.lines.length > 5 || !slotsHave('open') || !slotsHave('status') || !slotsHave('close')) c.emptySegment++;
             let prevTone = null;
             const seen = new Set();
             for (const line of res.lines) {
                 if (line.text.trim().length === 0) c.emptySegment++;
                 if (seen.has(line.segId)) c.duplicateInLetter++;
                 seen.add(line.segId);
-                for (const prevSeg of st.recent.slice(-2)) {
+                for (const prevSeg of st.recent.slice(-4)) {
                     if (prevSeg.indexOf(line.segId) >= 0) { c.repeatWithinWindow++; if (process.env.AUDIT_DEBUG) process.stderr.write(`repeat ${line.segId} ${pid} seq=${seq} prev=${JSON.stringify(st.recent.slice(-2))} sit=${JSON.stringify(events)}\n`); }
                 }
                 const segX = toneOf[line.segId];

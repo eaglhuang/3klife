@@ -142,6 +142,17 @@
     return res;
   }
 
+  // 池子不夠時不硬拼：這封不來，記入試玩紀錄（主線或下一季再來）
+  function tryArrive(pid, seq) {
+    try {
+      arriveLetter(pid, seq);
+      return true;
+    } catch (e) {
+      S.log.push(personOf(pid).name + ' 第 ' + seq + ' 封這季不來信（池子不夠，不硬拼）');
+      return false;
+    }
+  }
+
   function nextSeqOf(pid) {
     return S.boxes[pid].count + 1;
   }
@@ -158,7 +169,7 @@
     var pid = S.ui.person;
     var seq = Math.max(1, S.settings[pid].seq || nextSeqOf(pid));
     if (find(pid, seq)) seq = nextSeqOf(pid);
-    arriveLetter(pid, seq);
+    if (!tryArrive(pid, seq)) { render(); return; }
     S.ui.openSeq = seq;
     S.ui.scrollTo = letterId(pid, seq);
     S.preview = null;
@@ -213,7 +224,7 @@
           var g = LOGIC.applyRedLetterGain(port, pid, 3);
           S.notes.push({ pid: pid, afterSeq: l.seq, kind: 'reply', days: decision.replyDays });
           S.log.push(p.name + ' 回信（' + decision.replyDays + ' 天後寄到；交情 +' + g.applied + '）');
-          arriveLetter(pid, nextSeqOf(pid));
+          tryArrive(pid, nextSeqOf(pid));
         } else {
           S.stats.silent += 1;
           S.notes.push({ pid: pid, afterSeq: l.seq, kind: 'silent', hint: decision.hint });
