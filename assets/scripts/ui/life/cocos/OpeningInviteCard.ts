@@ -9,7 +9,7 @@
  */
 import { Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import { canEnterShopForInvite, dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
@@ -23,6 +23,8 @@ import { LifeSkillPlayView } from './LifeSkillPlayView';
 import { LifeProtoScene } from './LifeProtoScene';
 import { LAYER_NODE, openStreetEntry } from './LifeStreetEntry';
 import { hexToColor, makeBox, makeButtonLabel, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
+import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 
 const CARD_W = 640;
 const CARD_H = 420;
@@ -64,6 +66,11 @@ function tofuLoadable(): boolean {
     } catch {
         return false;
     }
+}
+
+/** 進店資料（life-shop-entry.json）查得到該店 id */
+function shopEntryExists(venueId: string): boolean {
+    return shopEntryOf(shopEntryJson as ShopEntryFile, venueId) !== null;
 }
 
 /** 按「前往」當下的路線（店開與否只看 openSlots，不看存檔） */
@@ -122,6 +129,12 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     if (venueId === null) return;
     const entry = planNow();
     if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
+    // 進店資料查不到（或店沒開）：不收卡、不記完成，給一句提示
+    if (entry.kind === 'shop' && !canEnterShopForInvite({ shopOpen: true, entryExists: shopEntryExists(entry.venueId) })) {
+        const s = services();
+        s.event.emit('SHOW_TOAST', { message: s.i18n.t('life.street_shop.closed'), duration: 2 });
+        return;
+    }
     // 進得去才記完成（進不去卡留著，不寫存檔）。第一封信旗標開：進店與街道豆腐都改到豆腐玩完才記（GameSession 掛鉤寫入；中途離開→邀約還在）
     const flagOn = openingLetterFlagged();
     const deferDone = flagOn && (entry.kind === 'shop' || entry.kind === 'street_tofu');

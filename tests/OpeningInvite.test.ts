@@ -9,7 +9,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite,
     dismissInvite, freshInviteVisit, shouldClearInviteVisitAfterAdvance,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
@@ -322,6 +322,21 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isTrue(shouldClearInviteVisitAfterAdvance({ ok: true }) === fastForwardOk, '與正常換季同一判斷');
     });
 
+
+    // 修正 1：店開著但進店資料查不到 → 不進、不收卡
+    suite.test('修正1 (a) 店開、進店資料不存在 → 不進（卡留著）', () => {
+        assert.isFalse(canEnterShopForInvite({ shopOpen: true, entryExists: false }), '資料缺 → 不進');
+    });
+
+    // 修正 1：店沒開 → 不進
+    suite.test('修正1 (b) 店沒開、資料存在 → 不進', () => {
+        assert.isFalse(canEnterShopForInvite({ shopOpen: false, entryExists: true }), '店沒開 → 不進');
+    });
+
+    // 修正 1：店開且資料存在 → 進
+    suite.test('修正1 (c) 店開且資料存在 → 進', () => {
+        assert.isTrue(canEnterShopForInvite({ shopOpen: true, entryExists: true }), '都成立 → 進');
+    });
 
     return suite;
 }

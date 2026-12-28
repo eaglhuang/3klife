@@ -286,6 +286,11 @@ export function planInviteEntry(input: InviteEntryInput): InviteEntry {
     return { kind: 'skip' };
 }
 
+/** 進店前把關（修正 1）：店要開著、且進店資料查得到才進；任一不成立 → 不進、不收卡 */
+export function canEnterShopForInvite(input: { readonly shopOpen: boolean; readonly entryExists: boolean }): boolean {
+    return input.shopOpen && input.entryExists;
+}
+
 const INVITE_PATHS: readonly string[] = ['shop', 'street_tofu', 'skip'];
 
 /**
