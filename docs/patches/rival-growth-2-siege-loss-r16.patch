@@ -1,0 +1,328 @@
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index 3580239374..227c8d3186 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -9,5 +9,7 @@
+   "maxTroops": 200000,
+   "warsPerSeason": 2,
+   "maxWars": 8,
+-  "capRatio": 0.65
++  "capRatio": 0.65,
++  "keepLastCity": true,
++  "keepHomeCity": true
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6796184471..e9d1998d9c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { lostCitiesTo, siegeLossRule } from '../systems/PlayerSiegeLoss';
+ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import type { WorldState } from '../../shared/lords/WorldState';
+@@ -6464,7 +6465,7 @@ export class GameSession implements AcademyRecordPort {
+         // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
+         const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
+         const preempted = cityTributeFlagged() ? preemptedLords(this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed) : [];
+-        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid, preempted.length > 0 ? { lords: new Set(preempted), held: new Set() } : undefined, this._rivalSurge());
++        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid, preempted.length > 0 ? { lords: new Set(preempted), held: new Set() } : undefined, this._rivalSurge(), this._siegeLoss());
+         return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
+     }
+ 
+@@ -6776,7 +6777,8 @@ export class GameSession implements AcademyRecordPort {
+             this._cityOwnerCode = owned.owners;
+             return owned.cityId;
+         }
+-        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId);
++        const lost = rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
++        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
+         this._worldSave = out.saved;
+         setSavedWorldCities(out.saved.worldCities ?? null);
+         return out.cityId;
+@@ -6864,15 +6866,22 @@ export class GameSession implements AcademyRecordPort {
+         return rivalGrowthFlagged() ? (state) => applyRivalSurge(state, this.clanUuid) : undefined;
+     }
+ 
++    /** 放著不應戰會丟城；沒開就不給 */
++    private _siegeLoss(): ((war: WorldWar, state: WorldState) => boolean) | undefined {
++        return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
++    }
++
+     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
+         const warsBefore = this._worldSave.worldWars ?? [];
+-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge());
++        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
+         this._worldSave = out.saved;
+         setSavedWorldCities(out.saved.worldCities ?? null);
+         // 日誌一行：本季新來攻玩家城的諸侯
+         this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
+         this._announceLordFalls(world, out.world);
+         this._lordWorldEvents = out.events;
++        // 丟了城：大廳快取的城主表作廢，城旗、城數、收益立刻照新主人算
++        if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID)) publishWorldTable(null);
+         // 母國牽掛（Q-SP2）：諸侯向玩家宣戰當下處置配偶；戰事結束由 _releaseStaleHomeWars 解除
+         for (const e of out.events) if (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID) this.beginHomeWar(e.lordId);
+         return out.world;
+diff --git a/assets/scripts/core/systems/CoalitionSiegeLoss.ts b/assets/scripts/core/systems/CoalitionSiegeLoss.ts
+deleted file mode 100644
+index 5940e8acea..0000000000
+--- a/assets/scripts/core/systems/CoalitionSiegeLoss.ts
++++ /dev/null
+@@ -1,30 +0,0 @@
+-/**
+- * CoalitionSiegeLoss — 打玩家的圍城到期時怎麼收（純函式草稿，沒有任何呼叫端）。
+- * 現行：滿期一律收兵。開關開著：聯盟成員的圍城，玩家從沒親自守過 → 丟城。
+- * 親自守過（有回合紀錄）→ 照舊保城，輸贏都一樣。
+- */
+-import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+-import type { WorldWar } from '../../shared/lords/WorldTruth';
+-
+-export type SiegeVerdict = 'ongoing' | 'withdraw' | 'lose';
+-
+-export interface SiegeInput {
+-    readonly war: WorldWar;
+-    readonly season: number;
+-    /** lord-brain.v1.json 的 maxWarSeasons */
+-    readonly maxWarSeasons: number;
+-    /** 到期當下的反制聯盟成員（戰事紀錄沒記宣戰時是不是聯盟，不加存檔欄位） */
+-    readonly coalition: ReadonlySet<string>;
+-    /** 那座城現在還是不是玩家的 */
+-    readonly cityStillPlayers: boolean;
+-    readonly flagged: boolean;
+-}
+-
+-/** 只管打玩家且還沒結束的仗；其他回 undefined */
+-export function playerSiegeVerdict(input: SiegeInput): SiegeVerdict | undefined {
+-    const { war } = input;
+-    if (war.defenderId !== PLAYER_LORD_ID || war.outcome !== undefined) return undefined;
+-    if (input.season - war.startSeason < input.maxWarSeasons) return 'ongoing';
+-    const neverDefended = war.rounds.length === 0;
+-    return input.flagged && input.cityStillPlayers && neverDefended && input.coalition.has(war.attackerId) ? 'lose' : 'withdraw';
+-}
+diff --git a/assets/scripts/core/systems/PlayerSiegeLoss.ts b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+new file mode 100644
+index 0000000000..5d0a7dfdca
+--- /dev/null
++++ b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+@@ -0,0 +1,39 @@
++/**
++ * PlayerSiegeLoss — 打玩家的圍城到期時怎麼收。
++ * 現行：滿期一律收兵。?rivalGrowth=1：玩家從沒親自守過 → 丟城；親自守過（有回合紀錄）照舊保城，輸贏都一樣。
++ * 最後一座城與主城預設不丟（rival-growth.provisional.json）。
++ */
++import data from '../../../resources/data/rival-growth.provisional.json';
++import { PLAYER_LORD_ID, type WorldState } from '../../shared/lords/WorldState';
++import type { WorldWar } from '../../shared/lords/WorldTruth';
++
++export interface SiegeLossTuning {
++    readonly keepLastCity: boolean;
++    readonly keepHomeCity: boolean;
++}
++
++export const SIEGE_LOSS_TUNING: SiegeLossTuning = data;
++
++/** 這座城會不會因為沒人去守而丟（不看還剩幾季） */
++export function cityCanFall(war: WorldWar, cities: Readonly<Record<string, { readonly ownerId: string }>>, homeCity: string, tuning = SIEGE_LOSS_TUNING): boolean {
++    if (war.defenderId !== PLAYER_LORD_ID || war.outcome !== undefined || war.rounds.length > 0) return false;
++    if (cities[war.cityId]?.ownerId !== PLAYER_LORD_ID) return false;
++    if (tuning.keepHomeCity && war.cityId === homeCity) return false;
++    return !(tuning.keepLastCity && Object.values(cities).filter((c) => c.ownerId === PLAYER_LORD_ID).length <= 1);
++}
++
++/** 換幾次季還不去守就丟；1＝下一次換季 */
++export function seasonsUntilFall(war: WorldWar, elapsed: number, maxWarSeasons: number): number {
++    return Math.max(1, war.startSeason + maxWarSeasons - elapsed);
++}
++
++/** 給諸侯季結算的判定：滿期那一筆要不要丟城 */
++export function siegeLossRule(homeCity: string, tuning = SIEGE_LOSS_TUNING): (war: WorldWar, state: WorldState) => boolean {
++    return (war, state) => cityCanFall(war, state.worldCities, homeCity, tuning);
++}
++
++/** 被這一家拿走、現在還在他手上的城（出征奪回時優先打） */
++export function lostCitiesTo(wars: readonly WorldWar[], cities: Readonly<Record<string, { readonly ownerId: string }>>, lordId: string): string[] {
++    const lost = wars.filter((w) => w.attackerId === lordId && w.defenderId === PLAYER_LORD_ID && w.outcome === 'captured' && cities[w.cityId]?.ownerId === lordId);
++    return lost.sort((a, b) => (b.endSeason ?? 0) - (a.endSeason ?? 0)).map((w) => w.cityId);
++}
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 3f50964ebb..325a3ed8b8 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -102,18 +102,22 @@ export interface WorldLordSeasonResult {
+ }
+ 
+ /** 玩家打下一塊領地時改哪一座城：和玩家的城相鄰者優先，其次照城 id；那家沒有城回 undefined */
+-export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string): string | undefined {
++export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string, prefer: readonly string[] = []): string | undefined {
+     const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
+     const theirs = Object.keys(cities).filter((id) => cities[id].ownerId === nationId).sort();
++    const wanted = prefer.find((id) => cities[id]?.ownerId === nationId);
++    if (wanted !== undefined) return wanted;
+     return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
+ }
+ 
+ /** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */
+ export function captureForPlayer(
+     world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, nationId: string, officerIds: readonly string[] = [],
++    /** 先打這些城（被拿走的城要奪回） */
++    prefer: readonly string[] = [],
+ ): { saved: WorldSaveFields; cityId?: string } {
+     const before = stateOf(world.nations, saved, seat, season);
+-    const cityId = captureTargetCity(before.worldCities, nationId);
++    const cityId = captureTargetCity(before.worldCities, nationId, prefer);
+     if (cityId === undefined) return { saved };
+     const { state } = resolvePlayerAttack(before, cityId, true, 0, RULES);
+     const war: WorldWar = {
+@@ -168,7 +172,9 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+     /** 這一季不會向玩家宣戰的諸侯（上了假消息當）；真的壓下一道宣戰才記進 held */
+     holdBack?: { lords: ReadonlySet<string>; held: Set<string> },
+     /** 諸侯坐大（?rivalGrowth=1）；不給＝照舊 */
+-    surge?: (state: WorldState) => RivalSurge): WorldLordSeasonResult {
++    surge?: (state: WorldState) => RivalSurge,
++    /** 放著不應戰會丟城（?rivalGrowth=1）；不給＝滿期收兵 */
++    playerLoses?: (war: WorldWar, state: WorldState) => boolean): WorldLordSeasonResult {
+     const raw = stateOf(world.nations, saved, seat, season);
+     const boost = surge?.(raw);
+     const before = boost?.state ?? raw;
+@@ -183,7 +189,7 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+         holdBack.held.add(id);
+         return { ...sheet, orders };
+     }, MAP, RULES, seed, rulesFor);
+-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor);
++    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
+     return {
+         world: withLords(world, state),
+         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index e64342965d..5dcfabf4f5 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -352,7 +352,9 @@ function check(order: LordOrder, option: LordOption | undefined, used: Set<strin
+ 
+ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet[], map: WorldMapDef, rules: LordRules, seed: number,
+     /** 個別諸侯用不同規則驗令（坐大中的霸主）；不給＝全員同一套 */
+-    rulesFor?: (lordId: string) => LordRules): LordSeasonResult {
++    rulesFor?: (lordId: string) => LordRules,
++    /** 打玩家的圍城滿期時要不要丟城；不給＝一律收兵 */
++    playerLoses?: (war: WorldWar, state: WorldState) => boolean): LordSeasonResult {
+     const random = seasonRandom(seed, input.season);
+     const d = draftOf(input);
+     const state = d as WorldState;
+@@ -379,7 +381,11 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
+ 
+     for (const w of d.worldWars) {
+         if (!isActiveWar(w)) continue;
+-        if (d.season - w.startSeason >= rules.exec.maxWarSeasons) { endWar(d, w, 'withdrawn', events, rules); continue; }
++        if (d.season - w.startSeason >= rules.exec.maxWarSeasons) {
++            if (w.defenderId === PLAYER_LORD_ID && playerLoses?.(w, state)) capture(d, w, events, rules);
++            else endWar(d, w, 'withdrawn', events, rules);
++            continue;
++        }
+         if (w.defenderId === PLAYER_LORD_ID) continue;
+         // 城中途換了主人（別的仗或玩家打下）就收兵
+         if (d.worldCities[w.cityId]?.ownerId !== w.defenderId) { endWar(d, w, 'withdrawn', events, rules); continue; }
+diff --git a/tests/EraAndSiegeDraft.test.ts b/tests/EraAndSiegeDraft.test.ts
+index a6e90bc9e7..f8c18d12d1 100644
+--- a/tests/EraAndSiegeDraft.test.ts
++++ b/tests/EraAndSiegeDraft.test.ts
+@@ -1,7 +1,5 @@
+ import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
+-import { playerSiegeVerdict, type SiegeInput } from '../assets/scripts/core/systems/CoalitionSiegeLoss';
+-import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ const cities = (owners: Record<string, number>): Record<string, { ownerId: string }> => {
+@@ -46,21 +44,5 @@ export function createEraAndSiegeDraftSuite(): TestSuite {
+         }
+     });
+ 
+-    const war = (over: Partial<WorldWar> = {}): WorldWar => ({ warId: 'w', attackerId: 'wei', defenderId: 'player', cityId: 'henei', startSeason: 10, attackerTroops: 100, officerIds: [], allies: [], rounds: [], ...over });
+-    const input = (over: Partial<SiegeInput> = {}): SiegeInput => ({ war: war(), season: 16, maxWarSeasons: 6, coalition: new Set(['wei']), cityStillPlayers: true, flagged: true, ...over });
+-
+-    suite.test('聯盟圍城放著不管到期才丟城', () => {
+-        assert.equals('ongoing', playerSiegeVerdict(input({ season: 15 })));
+-        assert.equals('lose', playerSiegeVerdict(input()));
+-    });
+-
+-    suite.test('親自守過、不是聯盟、城已易手、開關關著：一律照舊收兵', () => {
+-        assert.equals('withdraw', playerSiegeVerdict(input({ war: war({ rounds: [{ season: 11, attackerLoss: 1, defenderLoss: 9 }] }) })));
+-        assert.equals('withdraw', playerSiegeVerdict(input({ coalition: new Set() })));
+-        assert.equals('withdraw', playerSiegeVerdict(input({ cityStillPlayers: false })));
+-        assert.equals('withdraw', playerSiegeVerdict(input({ flagged: false })));
+-        assert.isTrue(playerSiegeVerdict(input({ war: war({ defenderId: 'wu' }) })) === undefined);
+-    });
+-
+     return suite;
+ }
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index a84e4e31f4..2b06b9df15 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -4,6 +4,9 @@ import { applyRivalSurge, hegemonCandidate, rivalGrowthFlagged, RIVAL_GROWTH_TUN
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { ERA_SHIFT_DOMAIN_RATIO } from '../assets/scripts/core/systems/RivalRiseFall';
++import { cityCanFall, lostCitiesTo, seasonsUntilFall } from '../assets/scripts/core/systems/PlayerSiegeLoss';
++import { cityTributeOf } from '../assets/scripts/core/systems/CityTribute';
++import { homeCityId, playerCityIds } from '../assets/scripts/core/world/CityStartOwners';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ async function withSearch<T>(search: string, run: () => Promise<T>): Promise<T> {
+@@ -66,5 +69,53 @@ export function createRivalGrowthSuite(): TestSuite {
+         assert.isTrue(hegemonCandidate(state(20, 2, [id0]), 'key') !== id0);
+     });
+ 
++    const war = (cityId: string, over = {}) => ({ warId: `w-${cityId}`, attackerId: 'wei', defenderId: 'player', cityId, startSeason: 10, attackerTroops: 500, officerIds: [], allies: [], rounds: [] as never[], ...over });
++    const table = { home: { ownerId: 'player' }, a: { ownerId: 'player' }, b: { ownerId: 'wei' } };
++
++    suite.test('丟城判定：沒親守才丟；主城、最後一城預設不丟', () => {
++        assert.isTrue(cityCanFall(war('a'), table, 'home'));
++        assert.isFalse(cityCanFall(war('a', { rounds: [{ season: 11, attackerLoss: 1, defenderLoss: 1 }] }), table, 'home'));
++        assert.isFalse(cityCanFall(war('home'), table, 'home'));
++        assert.isFalse(cityCanFall(war('a'), { a: { ownerId: 'player' } }, 'home'));
++        assert.isTrue(cityCanFall(war('a'), { a: { ownerId: 'player' } }, 'home', { keepLastCity: false, keepHomeCity: false }));
++        assert.equals('6,1,1', [10, 15, 30].map((s) => seasonsUntilFall(war('a'), s, 6)).join());
++    });
++
++    for (const [label, search, defended, falls] of [
++        ['開著、放著不守：期滿丟城，收益、城數跟著走，奪回打的是那一座', '?rivalGrowth=1', false, true],
++        ['開著、親自守輸：照舊保城', '?rivalGrowth=1', true, false],
++        ['關著、放著不守：照舊收兵不丟城', '', false, false],
++    ] as const) {
++        suite.test(label, () => withSearch(search, async () => {
++            const session = new GameSession();
++            session.setAutoSave(false);
++            await session.setRivals(createRivalWorld());
++            session.setRandomSource(() => 0.5);
++            await session.advanceSeason();
++            type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown[] };
++            const inner = session as unknown as { _worldSave: Save; _siegeLoss(): unknown; _playerCityList(): string[] };
++            const home = homeCityId(session.playerHallMapSeat);
++            const target = inner._playerCityList().find((id) => id !== home)!;
++            const elapsed = session.gameTime.totalSeasonsElapsed;
++            inner._worldSave = { ...inner._worldSave, worldWars: [war(target, { startSeason: elapsed, attackerTroops: 3000 })] };
++            if (defended) session.recordLordWorldDefense(`w-${target}`, false, 0, 0, true);
++            const before = inner._playerCityList().length;
++            for (let q = 0; q < 6; q++) await session.advanceSeason();
++            const owner = inner._worldSave.worldCities[target].ownerId;
++            assert.equals(falls ? 'wei' : 'player', owner);
++            assert.isTrue(!session.peekLordWorldWars().some((w) => w.warId === `w-${target}` && w.outcome === undefined), '戰事收掉');
++            if (!falls) return;
++            assert.isTrue(!inner._playerCityList().includes(target), '城單不含它');
++            assert.equals(before - 1, inner._playerCityList().length);
++            assert.isTrue(!playerCityIds(session.playerHallMapSeat).includes(target), '大廳城主表');
++            assert.isTrue(!cityTributeOf(inner._playerCityList(), []).cities.toString().includes('NaN'));
++            assert.equals(target, lostCitiesTo(session.peekLordWorldWars(), inner._worldSave.worldCities, 'wei')[0]);
++            assert.isTrue(session.pendingLordDefense()?.cityId !== target);
++            session.recordRivalCampaign([], 'wei', { win: true, world: session.rivals, playerStrength: 1, enemyStrength: 0, enemyLosses: 0, goldReward: 0, territoryGained: true, lines: [] });
++            assert.equals('player', inner._worldSave.worldCities[target].ownerId, '奪回同一座');
++            await session.advanceSeason();
++        }));
++    }
++
+     return suite;
+ }

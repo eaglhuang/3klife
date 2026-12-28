@@ -1,0 +1,417 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e9d1998d9c..6fdf81a95f 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,7 +22,9 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
+-import { lostCitiesTo, siegeLossRule } from '../systems/PlayerSiegeLoss';
++import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
++import type { CityLost, PlayerSiege } from '../systems/SiegeText';
++import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
+ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import type { WorldState } from '../../shared/lords/WorldState';
+@@ -1206,6 +1208,8 @@ export interface DuplicateReservation {
+     revert(): void;
+ }
+ 
++const MAX_WAR_SEASONS = lordBrainRules.exec.maxWarSeasons;
++
+ /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
+ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
+ 
+@@ -6871,6 +6875,24 @@ export class GameSession implements AcademyRecordPort {
+         return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
+     }
+ 
++    /** 正在圍玩家城、沒人守就會丟的仗（?rivalGrowth=1；只讀） */
++    public peekPlayerSieges(): PlayerSiege[] {
++        if (!rivalGrowthFlagged() || !worldTableOn()) return [];
++        const cities = this._worldSave.worldCities ?? {};
++        const home = homeCityId(this.playerHallMapSeat);
++        const elapsed = this._clock.state.totalSeasonsElapsed;
++        return (this._worldSave.worldWars ?? []).filter((w) => cityCanFall(w, cities, home))
++            .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, seasonsLeft: seasonsUntilFall(w, elapsed, MAX_WAR_SEASONS) }));
++    }
++
++    /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */
++    public peekCitiesLost(): CityLost[] {
++        if (!rivalGrowthFlagged()) return [];
++        return this.peekLordWorldEvents()
++            .filter((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID && !!e.cityId && this._worldSave.worldCities?.[e.cityId!]?.ownerId === e.lordId)
++            .map((e) => ({ cityId: e.cityId!, nationId: e.lordId }));
++    }
++
+     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
+         const warsBefore = this._worldSave.worldWars ?? [];
+         const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
+diff --git a/assets/scripts/core/systems/SiegeText.ts b/assets/scripts/core/systems/SiegeText.ts
+new file mode 100644
+index 0000000000..dc3f2efc4a
+--- /dev/null
++++ b/assets/scripts/core/systems/SiegeText.ts
+@@ -0,0 +1,36 @@
++/**
++ * SiegeText — 圍城倒數與丟城的畫面文字（城卡、季報、大地圖、失守彈窗共用；?rivalGrowth=1）。
++ */
++import { nationDef } from './RivalNations';
++import { cityZhFallback } from '../world/CityZhNames';
++
++export interface PlayerSiege { readonly cityId: string; readonly nationId: string; readonly seasonsLeft: number }
++export interface CityLost { readonly cityId: string; readonly nationId: string }
++
++export type SiegeTr = (key: string, zhTW: string, ...args: string[]) => string;
++
++export const siegeCityName = (cityId: string, tr: SiegeTr): string => tr(`world.city.${cityId}`, cityZhFallback(cityId));
++export const siegeLordName = (nationId: string): string => nationDef(nationId)?.name ?? nationId;
++
++export function siegeReportLines(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): string[] {
++    return [
++        ...lost.map((c) => tr('ui.siege.lost_report', '{0}被{1}拿下；可到征伐奪回', siegeCityName(c.cityId, tr), siegeLordName(c.nationId))),
++        ...sieges.map((s) => tr('ui.siege.report', '{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城', siegeCityName(s.cityId, tr), siegeLordName(s.nationId), String(s.seasonsLeft))),
++    ];
++}
++
++/** 城 id → 城卡要加的行 */
++export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): Record<string, string[]> {
++    const out: Record<string, string[]> = {};
++    const add = (id: string, line: string): void => { (out[id] ??= []).push(line); };
++    for (const c of lost) add(c.cityId, tr('ui.siege.lost_card', '本季被{0}拿下；可到征伐奪回', siegeLordName(c.nationId)));
++    for (const s of sieges) add(s.cityId, tr('ui.siege.card', '圍城中（{0}）：還剩 {1} 季，不應戰會丟城', siegeLordName(s.nationId), String(s.seasonsLeft)));
++    return out;
++}
++
++/** 大地圖標題；沒有圍城回空字串 */
++export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): string {
++    if (sieges.length === 0) return '';
++    const cities = new Set(sieges.map((s) => s.cityId)).size;
++    return tr('ui.siege.map_title', '{0}城被圍・剩{1}季', String(cities), String(Math.min(...sieges.map((s) => s.seasonsLeft))));
++}
+diff --git a/assets/scripts/ui/coreux/SiegeLostPopup.ts b/assets/scripts/ui/coreux/SiegeLostPopup.ts
+new file mode 100644
+index 0000000000..b1dc547756
+--- /dev/null
++++ b/assets/scripts/ui/coreux/SiegeLostPopup.ts
+@@ -0,0 +1,31 @@
++/** 城池失守彈窗（ui/kit）：寫明丟了哪幾座，能直接去征伐奪回。 */
++import { Node } from 'cc';
++import { siegeReportLines, type CityLost, type SiegeTr } from '../../core/systems/SiegeText';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiLabel, uiNode, uiWrite } from '../kit/UiKitNodes';
++
++/** retake 不給＝征伐還沒開放，只有「知道了」 */
++export function openSiegeLost(host: Node, lost: readonly CityLost[], tr: SiegeTr, retake?: (nationId: string) => void): void {
++    if (lost.length === 0) return;
++    let body: Node | null = null;
++    const text = siegeReportLines([], lost, tr).join('\n');
++    const popup = mountUiPopup(host, {
++        key: 'siege_lost', size: 'medium', title: { literal: tr('ui.siege.lost_title', '城池失守') },
++        buttons: [
++            ...(retake ? [{ id: 'siege_lost.retake' as const, role: 'primary' as const, text: { literal: tr('ui.siege.retake', '去奪回') } }] : []),
++            { id: 'siege_lost.ok' as const, role: retake ? 'secondary' as const : 'primary' as const, text: { literal: tr('ui.siege.ok', '知道了') } },
++        ],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close') popup.destroy();
++        else if (event.type === 'press') { popup.destroy(); if (event.id === 'siege_lost.retake') retake?.(lost[0].nationId); }
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        uiWrite(uiLabel(body, 'Text'), text, { x: 0, y: 0, w: width, h: height }, 17, true);
++    }
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 13754ca18b..eb2c0fc93a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,3 +1,5 @@
++import { siegeReportLines } from '../../core/systems/SiegeText';
++import { openSiegeLost } from '../coreux/SiegeLostPopup';
+ import { cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+ import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+@@ -9967,7 +9969,13 @@ export class LobbyScene extends Component {
+             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
+             : []);
+         this._seasonArrears = this._seasonArrearsAgain();
+-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
++        // 丟了城：彈一次，能直接去征伐奪回（征伐沒開放就只告知）
++        const lost = session.peekCitiesLost();
++        if (lost.length > 0) {
++            this.scheduleOnce(() => openSiegeLost(this.node, lost, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
++                lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
++        }
++        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...siegeReportLines(session.peekPlayerSieges(), session.peekCitiesLost(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+     }
+ 
+     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
+diff --git a/assets/scripts/ui/world/WorldMapEntry.ts b/assets/scripts/ui/world/WorldMapEntry.ts
+index d40d36cb73..640172fd74 100644
+--- a/assets/scripts/ui/world/WorldMapEntry.ts
++++ b/assets/scripts/ui/world/WorldMapEntry.ts
+@@ -5,6 +5,7 @@
+  * - setMarks()：大廳勢力圖的州色標記（HallMapOwnerMark）同步給大地圖：州色疊層與城旗色。
+  * - 開發旗標：網址參數 worldMapDemo=1 → 自動開啟並同時試播 army、duel、flag 各一組。
+  */
++import { siegeCardLines, siegeMapTitle } from '../../core/systems/SiegeText';
+ import { PREVIEW } from 'cc/env';
+ import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { JsonAsset, Node, find, resources } from 'cc';
+@@ -145,6 +146,7 @@ export class WorldMapEntry {
+         this._applyMarks();
+         this._pushFreshCaptures();
+         this._pushRecentEvents();
++        this._pushSiege();
+         return panel;
+     }
+ 
+@@ -212,6 +214,20 @@ export class WorldMapEntry {
+         this._applyMarks();
+     }
+ 
++    /** 圍城倒數與失守（?rivalGrowth=1；沒開就是空的） */
++    private _pushSiege(): void {
++        try {
++            const session = services().session;
++            const say = (key: string, zhTW: string, ...args: string[]): string => services().i18n.tr(key, zhTW, ...args);
++            const sieges = session.peekPlayerSieges?.() ?? [];
++            const lost = session.peekCitiesLost?.() ?? [];
++            if (sieges.length + lost.length > 0) this._panel?.setSiege(siegeCardLines(sieges, lost, say), siegeMapTitle(sieges, say));
++            else this._panel?.setSiege({}, '');
++        } catch {
++            this._panel?.setSiege({}, '');
++        }
++    }
++
+     /** 本季剛換手的城（金邊）：依真實戰事紀錄與本季事件，不另存檔。 */
+     private _pushFreshCaptures(): void {
+         try {
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index d9c979f931..f95d3a2a64 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -200,6 +200,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+     private _recentEv = new Map<string, readonly string[]>();
+     private _exiled: readonly ExiledLord[] = [];
+     private _title: Label | null = null;
++    private _siege = new Map<string, readonly string[]>();
++    private _siegeTitle = '';
+     private _closeBtn: Node | null = null;
+     private _showBtn: Node | null = null;
+     private _autoBtn: Node | null = null;
+@@ -1414,7 +1416,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+                 hasOwner: !!owner,
+                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
+-                lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
++                lines: [...(this._siege.get(city.id) ?? []), ...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
+                 stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定'), tr) },
+             },
+             labels: this._cardLabels(),
+@@ -1444,7 +1446,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         const noteLines = this._isExileOrigin(city.id) ? [tr('world.map.exile.origin', '原城：{0}').replace('{0}', cityName(city))] : [];
+         // 城主轉移：開關開且該城有紀錄、名字都查得到時才顯示「舊主 → 新主」
+         const transferLines = transferCardLine(WORLD_REPORT_ENABLED, this._reportView, city.id, tr('world.report.transfer.line', '{0} → {1}'));
+-        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
++        const lines = [...(this._siege.get(city.id) ?? []), ...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
+         if (this._cardHist) this._cardHist.string = lines.join('\n');
+         this._layoutCard(lines.length);
+         this._card.active = true;
+@@ -1464,7 +1466,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+ 
+     /** 語系切換：標題、按鈕、州名、城名、卡片重畫（不重建節點）。 */
+     private _onLocaleChanged(): void {
+-        if (this._title) this._title.string = tr('world.map.title', '天下大地圖');
++        this._writeTitle();
+         if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+         if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
+         this._refreshAutoText?.();
+@@ -1571,6 +1573,18 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         if (this._selected && this._card?.active) this._showCard(this._selected);
+     }
+ 
++    /** 圍城倒數與失守：城卡加行、標題改寫；都空就照舊 */
++    public setSiege(lines: Readonly<Record<string, readonly string[]>>, title: string): void {
++        this._siege = new Map(Object.entries(lines));
++        this._siegeTitle = title;
++        this._writeTitle();
++        if (this._selected && this._card?.active) this._showCard(this._selected);
++    }
++
++    private _writeTitle(): void {
++        if (this._title) this._title.string = this._siegeTitle || tr('world.map.title', '天下大地圖');
++    }
++
+     /** 資訊卡的近三季大事（城 id → 文字行）；沒給或空陣列的城不顯示該段。卡片正開著時立即更新。 */
+     public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
+         this._recentEv = new Map(Object.entries(lines));
+diff --git a/i18n-requests/rival-growth-r16.json b/i18n-requests/rival-growth-r16.json
+new file mode 100644
+index 0000000000..5e58db5381
+--- /dev/null
++++ b/i18n-requests/rival-growth-r16.json
+@@ -0,0 +1,62 @@
++{
++  "task": "rival-growth-r16",
++  "note": "圍城倒數與失守（預設關）",
++  "requests": [
++    {
++      "key": "ui.siege.report",
++      "zhTW": "{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城",
++      "screen": "lobby",
++      "maxWidth": 52,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.card",
++      "zhTW": "圍城中（{0}）：還剩 {1} 季，不應戰會丟城",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.lost_report",
++      "zhTW": "{0}被{1}拿下；可到征伐奪回",
++      "screen": "lobby",
++      "maxWidth": 36,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.lost_card",
++      "zhTW": "本季被{0}拿下；可到征伐奪回",
++      "screen": "lobby",
++      "maxWidth": 30,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.map_title",
++      "zhTW": "{0}城被圍・剩{1}季",
++      "screen": "lobby",
++      "maxWidth": 20,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.lost_title",
++      "zhTW": "城池失守",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.retake",
++      "zhTW": "去奪回",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    },
++    {
++      "key": "ui.siege.ok",
++      "zhTW": "知道了",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "季報、城卡、大地圖、失守彈窗"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/rival-growth-r16.translations.json b/i18n-requests/rival-growth-r16.translations.json
+new file mode 100644
+index 0000000000..eaebbdcef3
+--- /dev/null
++++ b/i18n-requests/rival-growth-r16.translations.json
+@@ -0,0 +1,36 @@
++{
++  "task": "rival-growth-r16",
++  "note": "translations",
++  "translations": {
++    "zh-CN": {
++      "ui.siege.report": "{0}被{1}围攻：还剩 {2} 季，不应战会丢城",
++      "ui.siege.card": "围城中（{0}）：还剩 {1} 季，不应战会丢城",
++      "ui.siege.lost_report": "{0}被{1}拿下；可到征伐夺回",
++      "ui.siege.lost_card": "本季被{0}拿下；可到征伐夺回",
++      "ui.siege.map_title": "{0}城被围・剩{1}季",
++      "ui.siege.lost_title": "城池失守",
++      "ui.siege.retake": "去夺回",
++      "ui.siege.ok": "知道了"
++    },
++    "en": {
++      "ui.siege.report": "{1} besieges {0}: {2} seasons left; ignore it and the city falls",
++      "ui.siege.card": "Under siege ({0}): {1} seasons left before it falls",
++      "ui.siege.lost_report": "{1} took {0}; retake it from Campaign",
++      "ui.siege.lost_card": "Taken by {0} this season; retake via Campaign",
++      "ui.siege.map_title": "{0} besieged · {1} left",
++      "ui.siege.lost_title": "City lost",
++      "ui.siege.retake": "Retake",
++      "ui.siege.ok": "OK"
++    },
++    "ja": {
++      "ui.siege.report": "{0}が{1}に包囲中：残り{2}季、応戦しないと失います",
++      "ui.siege.card": "包囲中（{0}）：残り{1}季で陥落",
++      "ui.siege.lost_report": "{0}は{1}に奪われました。征伐で奪還できます",
++      "ui.siege.lost_card": "今季{0}に奪われました。征伐で奪還できます",
++      "ui.siege.map_title": "包囲{0}城・残{1}季",
++      "ui.siege.lost_title": "城の陥落",
++      "ui.siege.retake": "奪還へ",
++      "ui.siege.ok": "了解"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index 2b06b9df15..1349843f64 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -7,6 +7,7 @@ import { ERA_SHIFT_DOMAIN_RATIO } from '../assets/scripts/core/systems/RivalRise
+ import { cityCanFall, lostCitiesTo, seasonsUntilFall } from '../assets/scripts/core/systems/PlayerSiegeLoss';
+ import { cityTributeOf } from '../assets/scripts/core/systems/CityTribute';
+ import { homeCityId, playerCityIds } from '../assets/scripts/core/world/CityStartOwners';
++import { siegeCardLines, siegeMapTitle, siegeReportLines } from '../assets/scripts/core/systems/SiegeText';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ async function withSearch<T>(search: string, run: () => Promise<T>): Promise<T> {
+@@ -117,5 +118,39 @@ export function createRivalGrowthSuite(): TestSuite {
+         }));
+     }
+ 
++    suite.test('看得到：倒數逐季減、丟城後列出並可奪回；關著什麼都沒有', async () => {
++        for (const search of ['?rivalGrowth=1', '']) {
++            await withSearch(search, async () => {
++                const session = new GameSession();
++                session.setAutoSave(false);
++                await session.setRivals(createRivalWorld());
++                session.setRandomSource(() => 0.5);
++                await session.advanceSeason();
++                type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown[] };
++                const inner = session as unknown as { _worldSave: Save; _playerCityList(): string[] };
++                const target = inner._playerCityList().find((id) => id !== homeCityId(session.playerHallMapSeat))!;
++                inner._worldSave = { ...inner._worldSave, worldWars: [war(target, { startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000 })] };
++                const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
++                if (!search) {
++                    assert.equals(0, session.peekPlayerSieges().length + session.peekCitiesLost().length);
++                    assert.equals('', siegeMapTitle(session.peekPlayerSieges(), tr));
++                    return;
++                }
++                const left: number[] = [];
++                for (let q = 0; q < 6; q++) {
++                    left.push(session.peekPlayerSieges().find((s) => s.cityId === target)!.seasonsLeft);
++                    assert.isTrue(siegeCardLines(session.peekPlayerSieges(), [], tr)[target][0].includes('不應戰會丟城'));
++                    assert.isTrue(siegeReportLines(session.peekPlayerSieges(), [], tr).some((l) => l.includes(`還剩 ${left[q]} 季`)));
++                    await session.advanceSeason();
++                }
++                assert.equals('6,5,4,3,2,1', left.join());
++                const lost = session.peekCitiesLost();
++                assert.equals(target, lost[0]?.cityId);
++                assert.isTrue(siegeReportLines([], lost, tr)[0].includes('可到征伐奪回'));
++                assert.isTrue(!session.peekPlayerSieges().some((s) => s.cityId === target));
++            });
++        }
++    });
++
+     return suite;
+ }
