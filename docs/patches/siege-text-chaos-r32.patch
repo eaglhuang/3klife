@@ -1,0 +1,230 @@
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index ef6997a553..32199e1dae 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -22,6 +22,11 @@
+     "strong": { "troopsPerCity": 1200, "troopsFlat": 8000, "warsPerSeason": 3, "maxWars": 12, "capRatio": 0.75 }
+   },
+   "newsThresholds": [0.25, 0.4, 0.5, 0.6],
++  "eraShift": {
++    "_comment": "天下大亂門檻（不受 ?rivalGrowth=1 限制）：最強諸侯占城比例 domainRatio 以上、連續 consecutiveSeasons 季，於年度評估時重排。連續季數只記在記憶體，讀檔後重算。",
++    "domainRatio": 0.9,
++    "consecutiveSeasons": 1
++  },
+   "keepLastCity": true,
+   "keepHomeCity": true
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 39905a8cee..d4701d4f6d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5674,6 +5674,7 @@ export class GameSession implements AcademyRecordPort {
+         this._preLifespanRoster = null;
+         this._unknownSaveFields = {};
+         this._worldSave = {};
++        this._eraStreak = 0;
+         this._cityOwnerCode = null;
+         this._lordWorldEvents = [];
+         setSavedWorldCities(null);
+@@ -7025,7 +7026,8 @@ export class GameSession implements AcademyRecordPort {
+         }
+         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
+         const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
+-            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
++            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat, this._eraStreak);
++        this._eraStreak = shift.streak;
+         this._rivals = shift.world;
+         if (shift.reshuffled) {
+             this._applyEraReshuffle(shift.cities);
+@@ -7155,6 +7157,9 @@ export class GameSession implements AcademyRecordPort {
+         this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
+     }
+ 
++    /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
++    private _eraStreak = 0;
++
+     private _resetWorldTruth(): void {
+         this._worldSave = clearedWorldSave(this._worldSave);
+         this._cityOwnerCode = null;
+@@ -14343,6 +14348,7 @@ export class GameSession implements AcademyRecordPort {
+         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
+         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
+         this._worldSave = normalizeWorldSaveFields(snapshot);
++        this._eraStreak = 0;
+         this._lordWorldEvents = [];
+         // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
+         this._worldEvents = createWorldEventQueue();
+diff --git a/assets/scripts/core/systems/EraShiftByCities.ts b/assets/scripts/core/systems/EraShiftByCities.ts
+index 115610b65a..7091aaf523 100644
+--- a/assets/scripts/core/systems/EraShiftByCities.ts
++++ b/assets/scripts/core/systems/EraShiftByCities.ts
+@@ -1,20 +1,32 @@
+ /**
+- * EraShiftByCities — 天下大亂看真正的城數：只有諸侯占九成才重排，玩家占再多都不觸發；
++ * EraShiftByCities — 天下大亂看真正的城數：只有諸侯占到門檻（預設九成、1 季）才重排，玩家占再多都不觸發；
+  * 重排時玩家手上的城原封不動，只有諸侯的城重發。沒有城表（大地圖沒開、舊存檔）照舊規則。
+  */
+ import { backfillWorldCities } from '../world/WorldLordSeason';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import type { WorldCity } from '../../shared/lords/WorldTruth';
+ import { applyEraShift, createRivalWorld, type RivalWorld } from './RivalNations';
+-import { ERA_SHIFT_DOMAIN_RATIO, shouldEvaluateStanding } from './RivalRiseFall';
++import { shouldEvaluateStanding } from './RivalRiseFall';
++import data from '../../../resources/data/rival-growth.provisional.json';
+ 
+ type Cities = Readonly<Record<string, WorldCity>>;
+ 
++export interface EraShiftTuning {
++    /** 最強諸侯占城比例門檻 */
++    readonly domainRatio: number;
++    /** 要連續幾季達標（每季算一次，年度季才重排） */
++    readonly consecutiveSeasons: number;
++}
++
++export const ERA_SHIFT_TUNING: EraShiftTuning = data.eraShift;
++
+ export interface EraShiftResult {
+     readonly world: RivalWorld;
+     readonly reshuffled: boolean;
+     /** 重排後的城表；照舊規則時沒有 */
+     readonly cities?: Record<string, WorldCity>;
++    /** 到這一季為止連續達標幾季（重排後歸零）；呼叫端只放記憶體 */
++    readonly streak: number;
+ }
+ 
+ /** 占城最多的諸侯占「所有有主城」的比例；沒有有主城回 0 */
+@@ -48,12 +60,14 @@ function reshuffle(old: Cities, seat: string, world: RivalWorld): Record<string,
+     return out;
+ }
+ 
+-export function applyEraShiftByCities(world: RivalWorld, season: number, playerTerritories: number, cities: Cities | undefined, seat: string): EraShiftResult {
++export function applyEraShiftByCities(world: RivalWorld, season: number, playerTerritories: number, cities: Cities | undefined, seat: string,
++    priorStreak = 0, tuning: EraShiftTuning = ERA_SHIFT_TUNING): EraShiftResult {
+     if (!cities || Object.keys(cities).length === 0) {
+         const next = applyEraShift(world, season, playerTerritories);
+-        return { world: next, reshuffled: next !== world };
++        return { world: next, reshuffled: next !== world, streak: 0 };
+     }
+-    if (!shouldEvaluateStanding(season) || strongestLordCityRatio(cities) < ERA_SHIFT_DOMAIN_RATIO) return { world, reshuffled: false };
++    const streak = strongestLordCityRatio(cities) >= tuning.domainRatio ? priorStreak + 1 : 0;
++    if (!shouldEvaluateStanding(season) || streak < Math.max(1, tuning.consecutiveSeasons)) return { world, reshuffled: false, streak };
+     const next = createRivalWorld();
+-    return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next) };
++    return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next), streak: 0 };
+ }
+diff --git a/assets/scripts/core/systems/SiegeText.ts b/assets/scripts/core/systems/SiegeText.ts
+index 375207d1ee..1c751a85bf 100644
+--- a/assets/scripts/core/systems/SiegeText.ts
++++ b/assets/scripts/core/systems/SiegeText.ts
+@@ -28,6 +28,15 @@ export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly Ci
+     return out;
+ }
+ 
++/** 守城窗內文（?rivalGrowth=1）：這筆仗到期會丟城才寫期限；主城與最後一城不在 sieges 裡，照實寫不會丟 */
++export function siegeDefenseBody(war: { readonly cityId: string; readonly nationId: string }, sieges: readonly PlayerSiege[], tr: SiegeTr): string {
++    const city = siegeCityName(war.cityId, tr);
++    const siege = sieges.find((s) => s.cityId === war.cityId && s.nationId === war.nationId);
++    return siege
++        ? tr('battle.lordwar.body_siege', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。', city, String(siege.seasonsLeft))
++        : tr('battle.lordwar.body_siege_safe', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。', city);
++}
++
+ /** 大地圖標題；沒有圍城回空字串 */
+ export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): string {
+     if (sieges.length === 0) return '';
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4b3816dfc1..5e52d6f23f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2,7 +2,8 @@ import { hegemonNewsLines } from '../../core/systems/HegemonNews';
+ import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import { openUnification } from '../coreux/UnificationPage';
+-import { siegeReportLines } from '../../core/systems/SiegeText';
++import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
++import { rivalGrowthFlagged } from '../../core/systems/RivalGrowth';
+ import { openSiegeLost } from '../coreux/SiegeLostPopup';
+ import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+@@ -10282,10 +10283,13 @@ export class LobbyScene extends Component {
+         const war = services().session.pendingLordDefense(this._lordWarSkipped);
+         if (!war || this._defenseEncounters.length === 0) return false;
+         const i18n = services().i18n;
++        const tr = (key: string, zhTW: string, ...args: string[]): string => i18n.tr(key, zhTW, ...args);
+         this._lordDefenseModal = showConfirmModal(this.node, {
+             key: 'lordwar.defense',
+             title: i18n.tr('battle.lordwar.title', '{0}圍城', war.nationName),
+-            body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
++            body: rivalGrowthFlagged()
++                ? siegeDefenseBody(war, services().session.peekPlayerSieges(), tr)
++                : i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
+             buttons: [
+                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
+                 { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped.add(war.warId); if (onLater) onLater(); else this._chooseSortieMode(); } },
+diff --git a/i18n-requests/PROG-siege-text-1228.json b/i18n-requests/PROG-siege-text-1228.json
+new file mode 100644
+index 0000000000..50a8ea6988
+--- /dev/null
++++ b/i18n-requests/PROG-siege-text-1228.json
+@@ -0,0 +1,19 @@
++{
++  "task": "PROG-siege-text-1228",
++  "requests": [
++    {
++      "key": "battle.lordwar.body_siege",
++      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。",
++      "screen": "守城戰詢問窗內文（會丟城）",
++      "maxWidth": 150,
++      "note": "只在 ?rivalGrowth=1；{0}＝城名、{1}＝剩餘季數"
++    },
++    {
++      "key": "battle.lordwar.body_siege_safe",
++      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。",
++      "screen": "守城戰詢問窗內文（主城／最後一城）",
++      "maxWidth": 150,
++      "note": "只在 ?rivalGrowth=1；{0}＝城名"
++    }
++  ]
++}
+diff --git a/tests/EraShiftByCities.test.ts b/tests/EraShiftByCities.test.ts
+index 0ba8dc65fb..ea1d6c89ea 100644
+--- a/tests/EraShiftByCities.test.ts
++++ b/tests/EraShiftByCities.test.ts
+@@ -39,6 +39,16 @@ export function createEraShiftByCitiesSuite(): TestSuite {
+         assert.isTrue(strongestLordCityRatio(out.cities!) < 0.9);
+     });
+ 
++    suite.test('門檻參數：占比與連續季數', () => {
++        const cities = table('player', 4, 'wu');
++        const two = { domainRatio: 0.9, consecutiveSeasons: 2 };
++        const first = applyEraShiftByCities(nations({}), SEASON - 1, 1, cities, 'sili', 0, two);
++        assert.isTrue(!first.reshuffled && first.streak === 1);
++        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, two).reshuffled);
++        assert.isTrue(applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', first.streak, two).reshuffled);
++        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, { domainRatio: 0.99, consecutiveSeasons: 1 }).reshuffled);
++    });
++
+     suite.test('沒有城表：照舊規則', () => {
+         for (const lands of [{}, { wu: 11 }, { wu: 56 }] as Record<string, number>[]) {
+             const world = nations(lands);
+diff --git a/tests/SiegeDefenseBody.test.ts b/tests/SiegeDefenseBody.test.ts
+new file mode 100644
+index 0000000000..6c3c0940d7
+--- /dev/null
++++ b/tests/SiegeDefenseBody.test.ts
+@@ -0,0 +1,15 @@
++import { siegeDefenseBody, type SiegeTr } from '../assets/scripts/core/systems/SiegeText';
++import { assert, TestSuite } from './TestRunner';
++
++const tr: SiegeTr = (key, _zh, ...args) => [key, ...args].join('|');
++
++export function createSiegeDefenseBodySuite(): TestSuite {
++    const suite = new TestSuite('SiegeDefenseBody');
++    suite.test('會丟城寫剩餘季數；主城／最後一城寫不會丟', () => {
++        const war = { cityId: 'jiangling', nationId: 'wei' };
++        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).startsWith('battle.lordwar.body_siege|'));
++        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).endsWith('|2'));
++        assert.isTrue(siegeDefenseBody(war, [], tr).startsWith('battle.lordwar.body_siege_safe|'));
++    });
++    return suite;
++}
