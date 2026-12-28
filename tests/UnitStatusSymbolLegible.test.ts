@@ -12,9 +12,16 @@ import {
   emptyStatusContext,
   isNearStatusRow,
   statusCompensation,
+  STATUS_ICON_GAP,
+  statusBadgeLocalRect,
+  statusDiscLayers,
   statusDiscScreenPx,
   statusGlyphFontSize,
+  statusGlyphLocalRect,
+  statusRectsOverlap,
+  statusSlotCenterX,
   type StatusIconEntry,
+  type StatusLocalRect,
 } from '../assets/scripts/battle/shared/UnitStatusIcons';
 import { StatusEffect } from '../assets/scripts/shared/CommonEnums';
 import { TestSuite, assert } from './TestRunner';
@@ -76,6 +83,40 @@ export function createUnitStatusSymbolLegibleSuite(): TestSuite {
     assert.equals(list.icons.length, 3);
     assert.equals(list.icons.map((i) => i.kind).join(','), 'stun,rooted,slow');
     assert.equals(list.overflowText, '+1');
+  });
+
+  /** 把圖示中心相對座標的矩形平移到第 index 格（名牌座標，startX=0） */
+  const onSlot = (r: StatusLocalRect, index: number): StatusLocalRect => ({ ...r, x: r.x + statusSlotCenterX(index) });
+
+  suite.test('相鄰字外框不重疊，且間距 ≥18（字不黏成一串）', () => {
+    assert.isTrue(STATUS_ICON_GAP >= 18, `gap=${STATUS_ICON_GAP}`);
+    for (let i = 0; i < 2; i++) {
+      const a = onSlot(statusGlyphLocalRect(), i);
+      const b = onSlot(statusGlyphLocalRect(), i + 1);
+      assert.isTrue(!statusRectsOverlap(a, b), `slot ${i} / ${i + 1} overlap`);
+      assert.isTrue(b.x - (a.x + a.w) >= 18 - 1e-9, `slot ${i} gap=${b.x - (a.x + a.w)}`);
+    }
+  });
+
+  suite.test('回合數與層數的框不與任何字的框重疊（含相鄰格）', () => {
+    for (const which of ['turns', 'stack'] as const) {
+      const badge = statusBadgeLocalRect(which);
+      for (let i = 0; i < 3; i++) {
+        const own = onSlot(badge, i);
+        for (let j = 0; j < 3; j++) {
+          assert.isTrue(!statusRectsOverlap(own, onSlot(statusGlyphLocalRect(), j)), `${which} on ${i} overlaps glyph ${j}`);
+        }
+      }
+    }
+  });
+
+  suite.test('缺圖集 disc 時有 Graphics 底盤；載到後只留圖集那層（恰好一層）', () => {
+    const missing = statusDiscLayers(false);
+    assert.isTrue(missing.fallback, 'fallback should show when atlas disc missing');
+    assert.isTrue(!missing.atlas);
+    const ready = statusDiscLayers(true);
+    assert.isTrue(ready.atlas, 'atlas should show when loaded');
+    assert.isTrue(!ready.fallback, 'no double layer once atlas loaded');
   });
 
   return suite;

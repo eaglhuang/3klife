@@ -17,9 +17,13 @@ import {
   STATUS_ICON_DEFS,
   STATUS_ICON_MAX_VISIBLE,
   isNearStatusRow,
+  STATUS_ICON_GAP,
+  statusBadgeLocalRect,
   statusCompensation,
+  statusDiscLayers,
   statusGlyphFontSize,
   type StatusIconEntry,
+  type StatusLocalRect,
   type StatusIconKind,
   type UnitStatusIconList,
 } from '../shared/UnitStatusIcons';
@@ -34,7 +38,8 @@ import { battleTr } from '../../core/managers/BattleTr';
  */
 export const STATUS_ICON_SIZE = 48;
 const ICON_SIZE = STATUS_ICON_SIZE;
-const ICON_GAP = 3;
+/** 相鄰圖示間距（PROG-2-12792：由 3 拉到 20，字不再黏成一串；定義在 shared/UnitStatusIcons.ts） */
+const ICON_GAP = STATUS_ICON_GAP;
 /** 「+N」溢位字的估計寬度（名牌座標），只用於部隊框避讓（PROG-2-9701） */
 const OVERFLOW_TEXT_EST_WIDTH = 40;
 const GLYPH_OUTLINE = new Color(20, 10, 20, 255);
@@ -187,6 +192,8 @@ interface IconSlot {
   textNode: Node;
   /** 合批：圓底用徽章圖集的圓章精靈；沒合批用 Graphics 畫 */
   disc: Sprite | null;
+  /** 合批：圖集 disc 還沒載到時的 Graphics 退路（PROG-2-12792）；載到後隱藏 */
+  fallback: Graphics | null;
   graphics: Graphics | null;
   label: Label;
   /** 不寫字、改畫圖形的狀態（準星）；第一次用到才建立 */
@@ -347,9 +354,16 @@ export class UnitStatusIconBar {
     node.setPosition(slotPos);
     let graphics: Graphics | null = null;
     let disc: Sprite | null = null;
+    let fallback: Graphics | null = null;
     let textHolder = node;
     if (this.layers && this.textRoot) {
       // 合批：圓底用圖集圓章（2 倍解析度、節點縮 0.5 還原）；字放在 text 圖層下同位置的另一個節點
+      // 圖集還沒載到時用 fallback 的 Graphics 畫底盤（PROG-2-12792），載到後隱藏
+      const fallbackNode = new Node('DiscFallback');
+      fallbackNode.layer = this.parent.layer;
+      node.addChild(fallbackNode);
+      fallbackNode.addComponent(UITransform).setContentSize(ICON_SIZE, ICON_SIZE);
+      fallback = fallbackNode.addComponent(Graphics);
       const discNode = new Node('Disc');
       discNode.layer = this.parent.layer;
       node.addChild(discNode);
@@ -359,7 +373,12 @@ export class UnitStatusIconBar {
       disc = sprite;
       sprite.type = Sprite.Type.SIMPLE;
       sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-      void loadBadgeAtlasFrames().then((frames) => { if (frames && isValid(discNode)) sprite.spriteFrame = frames.disc; });
+      void loadBadgeAtlasFrames().then((frames) => {
+        if (!frames || !isValid(discNode)) return;
+        sprite.spriteFrame = frames.disc;
+        discNode.active = true;
+        if (isValid(fallbackNode)) fallbackNode.active = false;
+      });
       textHolder = new Node(`StatusIconText_${index}`);
       textHolder.layer = this.parent.layer;
       this.textRoot.addChild(textHolder);
@@ -386,23 +405,23 @@ export class UnitStatusIconBar {
     label.overflow = Label.Overflow.NONE;
 
     if (this.layers) setCacheModeDeferred(label, Label.CacheMode.BITMAP);
-    const turnsLabel = this.makeBadgeLabel(textHolder, 'Turns', Label.HorizontalAlign.RIGHT, 4, -ICON_SIZE * 0.3);
-    const stackLabel = this.makeBadgeLabel(textHolder, 'Stacks', Label.HorizontalAlign.RIGHT, 4, ICON_SIZE * 0.34);
-    const slot: IconSlot = { node, textNode: textHolder, disc, graphics, label, symbol: null, turnsLabel, stackLabel, drawnKey: '' };
+    const turnsLabel = this.makeBadgeLabel(textHolder, 'Turns', Label.HorizontalAlign.RIGHT, statusBadgeLocalRect('turns'));
+    const stackLabel = this.makeBadgeLabel(textHolder, 'Stacks', Label.HorizontalAlign.RIGHT, statusBadgeLocalRect('stack'));
+    const slot: IconSlot = { node, textNode: textHolder, disc, fallback, graphics, label, symbol: null, turnsLabel, stackLabel, drawnKey: '' };
     this.slots[index] = slot;
     return slot;
   }
 
-  /** 圖示角落的小字（回合數或層數）：寬 40 右對齊，貼在圖示右緣；沒有內容時節點關掉 */
-  private makeBadgeLabel(parent: Node, name: string, align: number, x: number, y: number): Label {
+  /** 圖示外側角落的小字（回合數在盤下緣、層數在盤上緣，右對齊）：框在盤外、不與字重疊；沒有內容時節點關掉 */
+  private makeBadgeLabel(parent: Node, name: string, align: number, rect: StatusLocalRect): Label {
     const node = new Node(name);
     node.layer = this.parent.layer;
     parent.addChild(node);
-    node.addComponent(UITransform).setContentSize(40, 26);
-    node.setPosition(x, y, 0);
+    node.addComponent(UITransform).setContentSize(rect.w, rect.h);
+    node.setPosition(rect.x + rect.w / 2, rect.y + rect.h / 2, 0);
     const label = node.addComponent(Label);
     label.string = ''; // Label 預設字串是 "label"，點陣快取先畫出來會漏字（PROG-2-10289）
-    label.lineHeight = 26;
+    label.lineHeight = rect.h;
     label.isBold = true;
     label.enableOutline = true;
     label.horizontalAlign = align;
@@ -470,6 +489,16 @@ export class UnitStatusIconBar {
       }
     }
     if (slot.disc) slot.disc.color = tint ?? (entry.isDebuff ? DEBUFF_DISC_TINT : Color.WHITE);
+    if (slot.disc && slot.fallback) {
+      // 圖集 disc 沒載到就畫 Graphics 底盤；載到後只留圖集那層（不留雙層）
+      const shown = statusDiscLayers(!!slot.disc.spriteFrame);
+      slot.disc.node.active = shown.atlas;
+      slot.fallback.node.active = shown.fallback;
+      if (shown.fallback) {
+        slot.fallback.clear();
+        drawStatusIconDisc(slot.fallback, ICON_SIZE / 2, entry.isDebuff, tint);
+      }
+    }
     slot.label.string = battleGlyphLabel(entry.glyph, battleTr);
     slot.label.color = statusIconTextColor(entry.isDebuff);
     const symbol = STATUS_ICON_DEFS[entry.kind].symbol;
