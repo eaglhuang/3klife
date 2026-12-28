@@ -386,8 +386,8 @@ export interface PlayerSaveSnapshot {
     friendshipSeason?: SeasonFriendshipNet;
     /** 打聽消息的本季記憶（鍵「季|勢力」）；選填，舊檔缺值＝空，版號不升（PROG-2-11359／v66） */
     intelMemo?: Array<[string, import('../systems/IntelService').IntelMemo]>;
-    /** 糧倉本季兌換用量（金⇄糧合計）；選填，舊檔缺值＝0，版號不升（v66） */
-    granaryQuota?: { season: number; used: number };
+    /** 糧倉本季兌換用量：買糧、賣糧各自以糧的數量計；選填，舊檔缺值＝本季未買賣，版號不升（v66） */
+    granaryQuota?: { season: number; bought: number; sold: number };
     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
     shrineOfferingDay?: string;
     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */

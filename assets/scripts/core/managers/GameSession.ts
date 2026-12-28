@@ -485,7 +485,7 @@ import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } f
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
-import { planBankExchange, granaryQuotaLeft, addGranaryQuota, normalizeGranaryQuota, type BankExchangeDirection, type BankExchangeResult, type GranaryQuota } from '../economy/BankExchangeModel';
+import { planBankExchange, granaryQuotaLeft, addGranaryQuota, normalizeGranaryQuota, type BankExchangeDirection, type BankExchangeResult, type GranaryQuota, type GranaryQuotaKind } from '../economy/BankExchangeModel';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
@@ -7176,12 +7176,12 @@ export class GameSession implements AcademyRecordPort {
         return armed;
     }
 
-    /** 糧倉本季兌換用量（金⇄糧合計，存檔欄位 granaryQuota）；換季自動重置 */
+    /** 糧倉本季兌換用量（買糧、賣糧各自以糧的數量計，存檔欄位 granaryQuota）；換季自動重置 */
     private _granaryQuota: GranaryQuota = normalizeGranaryQuota(undefined);
 
-    /** 糧倉本季還能付出的額度（金或糧的數量，上限 120） */
-    public granaryQuotaLeft(): number {
-        return granaryQuotaLeft(this._granaryQuota, this._clock.state.totalSeasonsElapsed);
+    /** 糧倉本季還能買進（kind 'bought'）或賣出（kind 'sold'）的糧數，上限各 120 */
+    public granaryQuotaLeft(kind: GranaryQuotaKind): number {
+        return granaryQuotaLeft(this._granaryQuota, this._clock.state.totalSeasonsElapsed, kind);
     }
 
     public get military(): MilitaryReserve {
@@ -7193,15 +7193,17 @@ export class GameSession implements AcademyRecordPort {
         const economy = this._economy;
         if (!economy) return { ok: false, reason: 'no-treasury' };
         const season = this._clock.state.totalSeasonsElapsed;
-        const left = granaryQuotaLeft(this._granaryQuota, season);
-        if (Math.trunc(amount) > left) return { ok: false, reason: 'quota-full' };
         const plan = planBankExchange({
             direction, amount, gold: economy.treasury.gold, food: this._military.food, foodCap: this._military.foodCap, grainPerGold,
         });
         if (!plan.ok) return plan;
+        // 額度以糧的數量計：買糧看實際進糧（foodDelta > 0），賣糧看實際出糧（-foodDelta）
+        const kind: GranaryQuotaKind = direction === 'goldToFood' ? 'bought' : 'sold';
+        const grainQty = Math.abs(plan.foodDelta);
+        if (grainQty > granaryQuotaLeft(this._granaryQuota, season, kind)) return { ok: false, reason: 'quota-full' };
         this._economy = { ...economy, treasury: { ...economy.treasury, gold: plan.gold } };
         this._military = { ...this._military, food: plan.food };
-        this._granaryQuota = addGranaryQuota(this._granaryQuota, season, Math.trunc(amount));
+        this._granaryQuota = addGranaryQuota(this._granaryQuota, season, kind, grainQty);
         return plan;
     }
 
@@ -12838,7 +12840,7 @@ export class GameSession implements AcademyRecordPort {
         if (!isEmptyLifeStreetDay(this._lifeStreetDay)) fields.lifeStreetDay = this._lifeStreetDay;
         if (!isEmptySeasonFriendshipNet(this._friendshipSeason)) fields.friendshipSeason = this._friendshipSeason;
         if (this.intelMemo.size > 0) fields.intelMemo = [...this.intelMemo.entries()];
-        if (this._granaryQuota.used > 0) fields.granaryQuota = { ...this._granaryQuota };
+        if (this._granaryQuota.bought > 0 || this._granaryQuota.sold > 0) fields.granaryQuota = { ...this._granaryQuota };
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
         const idleSave = this._idleProposalSave();
