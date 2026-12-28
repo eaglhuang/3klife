@@ -112,6 +112,8 @@ function takeAttempt(battleId: string): boolean {
 /** 本機有沒有一場還沒打完、可以接的暫存：大廳與戰場只用這一個判斷 */
 export function unfinishedBattle(now: number = Date.now()): UnfinishedBattle {
     if (!battleResumeEnabled()) return { kind: 'none' };
+    // 存不進去（沒有存檔服務或寫檔失敗）：不顯示接續
+    if (!services().session.battleResumeSaveable) return { kind: 'none' };
     if (heldUnsaved()) return { kind: 'save-first' };
     const storage = firstSightStorage();
     const read = readBattleResume(storage, now, RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
@@ -155,6 +157,7 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
         const storage = firstSightStorage();
         // 落後的分頁不可動暫存：那是另一個分頁的
         if (!battleResumeEnabled() || services().saveStaleTab || heldUnsaved()) return null;
+        if (!services().session.battleResumeSaveable) return null;
         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;
@@ -220,7 +223,8 @@ export class BattleResumeRecorder {
     constructor(private readonly entry: { entrySource?: string; tutorial?: boolean }, capture: boolean, private readonly rematch = false) {
         this.resuming = rematch ? null : pending;
         if (!rematch) pending = null;
-        this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
+        // 存不進去就不存接續檔：本場照一般流程結算
+        this.eligible = battleResumeEnabled() && services().session.battleResumeSaveable && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
         // 另一個分頁已有較新進度：不接手、不清暫存，回大廳看提示
         if (services().saveStaleTab) {
