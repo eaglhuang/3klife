@@ -1,0 +1,123 @@
+From 87d98928b9057379415557fec004f21c03999474 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:53:33 +0000
+Subject: [PATCH] =?UTF-8?q?feat:=20=E4=BA=94=E9=9A=8E=E5=A5=A7=E7=BE=A9?=
+ =?UTF-8?q?=E5=90=8D=E8=81=B2=E5=8F=AF=E6=94=B9=E8=AE=80=E6=AD=A6=E5=B0=87?=
+ =?UTF-8?q?=E5=90=8D=E8=81=B2=EF=BC=88=3FfameUltimate=3D1=EF=BC=8C?=
+ =?UTF-8?q?=E9=A0=90=E8=A8=AD=E9=97=9C=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ .../scripts/core/systems/FameUltimateFlag.ts  | 11 +++++
+ .../scripts/core/systems/UltimateProgress.ts  | 11 +++--
+ tests/FameUltimate.test.ts                    | 45 +++++++++++++++++++
+ 3 files changed, 64 insertions(+), 3 deletions(-)
+ create mode 100644 assets/scripts/core/systems/FameUltimateFlag.ts
+ create mode 100644 tests/FameUltimate.test.ts
+
+diff --git a/assets/scripts/core/systems/FameUltimateFlag.ts b/assets/scripts/core/systems/FameUltimateFlag.ts
+new file mode 100644
+index 000000000..2254ec61f
+--- /dev/null
++++ b/assets/scripts/core/systems/FameUltimateFlag.ts
+@@ -0,0 +1,11 @@
++/**
++ * FameUltimateFlag — 五階奧義的名聲改讀武將本人名聲（generalFame）的開關，預設關。
++ * 只有預覽建置且網址帶 ?fameUltimate=1 才打開（同 LateWorldEvents 的寫法）。
++ */
++import { PREVIEW } from 'cc/env';
++
++export function fameUltimateFlagged(preview: boolean = PREVIEW, search?: string): boolean {
++    if (!preview) return false;
++    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    return /[?&]fameUltimate=1(&|$)/.test(query);
++}
+diff --git a/assets/scripts/core/systems/UltimateProgress.ts b/assets/scripts/core/systems/UltimateProgress.ts
+index 8ff73720b..3341bbf99 100644
+--- a/assets/scripts/core/systems/UltimateProgress.ts
++++ b/assets/scripts/core/systems/UltimateProgress.ts
+@@ -6,9 +6,11 @@
+  *   - 名聲與事蹟的正式來源尚未定案，這版讀武將上的同名可選欄位；缺欄位或不合法時一律當 0。
+  *   - 讀取只做防呆，不累計計數；計數由呼叫端寫入。
+  *   - PROG-2-0741：名聲與事蹟改由名冊戰績推算（ultimateProgressFromBattleRecord），對應同樣暫定。
++ *   - ?fameUltimate=1（預設關）：名聲取「勝場」與武將名聲 generalFame 較高者；事蹟算法不變。
+  */
+ import type { UltimateProgressInput } from './BloodlineTransmissionUltimate';
+ import type { BattleRecordLike } from './BattleRecordStats';
++import { fameUltimateFlagged } from './FameUltimateFlag';
+ 
+ /** 可讀取進度的來源欄位（都是可選） */
+ export interface UltimateProgressSource {
+@@ -52,8 +54,11 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
+ /**
+  * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
+  * 沒有戰績（或戰績不是物件）時全部為 0。
++ * useGeneralFame 打開時名聲取勝場與 generalFame 較高者，原本點得亮的階不會變成點不亮。
+  */
+-export function ultimateProgressOfGeneral(general: object | null | undefined): UltimateProgressInput {
+-    const raw = (general as { battleRecord?: unknown } | null | undefined)?.battleRecord;
+-    return ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
++export function ultimateProgressOfGeneral(general: object | null | undefined, useGeneralFame: boolean = fameUltimateFlagged()): UltimateProgressInput {
++    const source = general as { battleRecord?: unknown; generalFame?: number } | null | undefined;
++    const raw = source?.battleRecord;
++    const progress = ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
++    return useGeneralFame ? { ...progress, fame: Math.max(progress.fame, nonNegativeCount(source?.generalFame)) } : progress;
+ }
+diff --git a/tests/FameUltimate.test.ts b/tests/FameUltimate.test.ts
+new file mode 100644
+index 000000000..baba8cab0
+--- /dev/null
++++ b/tests/FameUltimate.test.ts
+@@ -0,0 +1,45 @@
++/**
++ * FameUltimate.test.ts — ?fameUltimate=1：五階奧義名聲改讀 generalFame，預設關。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { fameUltimateFlagged } from '../assets/scripts/core/systems/FameUltimateFlag';
++import { ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
++import { checkNextStage, ULTIMATE_STAGE_RULES } from '../assets/scripts/core/systems/BloodlineTransmissionUltimate';
++
++export function createFameUltimateSuite(): TestSuite {
++    const suite = new TestSuite('FameUltimate (五階奧義讀武將名聲，開關預設關)');
++    const general = (wins: number, generalFame?: number) => ({ generalFame, battleRecord: { wins, losses: 0, milestones: ['KILL_100'] } });
++
++    suite.test('開關只認預覽建置的 ?fameUltimate=1', () => {
++        assert.isTrue(fameUltimateFlagged(true, '?a=1&fameUltimate=1'));
++        assert.isFalse(fameUltimateFlagged(true, '?fameUltimate=0'));
++        assert.isFalse(fameUltimateFlagged(true, ''));
++        assert.isFalse(fameUltimateFlagged(false, '?fameUltimate=1'));
++    });
++
++    suite.test('關閉時照舊只看勝場', () => {
++        assert.equals(4, ultimateProgressOfGeneral(general(4, 900), false).fame);
++        assert.equals(4, ultimateProgressOfGeneral(general(4, 900)).fame);
++    });
++
++    suite.test('打開後讀名聲，事蹟不變', () => {
++        const progress = ultimateProgressOfGeneral(general(4, 900), true);
++        assert.equals(900, progress.fame);
++        assert.equals(1, progress.incidents);
++        assert.equals(0, progress.epicIncidents);
++    });
++
++    suite.test('不倒退：勝場較高或沒有名聲時取勝場', () => {
++        assert.equals(120, ultimateProgressOfGeneral(general(120, 30), true).fame);
++        assert.equals(120, ultimateProgressOfGeneral(general(120), true).fame);
++        const before = checkNextStage({ stageCap: 5, stageCurrent: 1 }, ultimateProgressOfGeneral(general(120, 30), false));
++        const after = checkNextStage({ stageCap: 5, stageCurrent: 1 }, ultimateProgressOfGeneral(general(120, 30), true));
++        assert.equals(JSON.stringify(before), JSON.stringify(after));
++    });
++
++    suite.test('門檻數字沒動', () => {
++        assert.equals('0,100,300,700,1500', ULTIMATE_STAGE_RULES.map((r) => r.fame).join());
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+

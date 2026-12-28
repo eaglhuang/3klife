@@ -1,0 +1,295 @@
+From 761e4c19dda7901325ddfc91fbd9e11cb0002df0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:53:34 +0000
+Subject: [PATCH] =?UTF-8?q?feat:=20=E6=AD=A6=E5=B0=87=E5=90=8D=E5=AD=97?=
+ =?UTF-8?q?=E6=97=81=E6=88=B0=E5=8A=9F=E5=B0=8F=E7=89=8C=E8=88=87=E5=B8=B6?=
+ =?UTF-8?q?=E5=85=B5=E5=8A=A0=E6=88=90=E7=B4=94=E5=87=BD=E5=BC=8F=EF=BC=88?=
+ =?UTF-8?q?=3FmeritBadge=3D1=EF=BC=8C=E9=A0=90=E8=A8=AD=E9=97=9C=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/resources/data/merit-badge.json        | 13 +++++
+ assets/scripts/core/systems/MeritBadge.ts     | 53 +++++++++++++++++++
+ .../ui/general-detail/GeneralDetailScreen.ts  | 20 +++++++
+ .../ui/general-detail/MeritBadgeTag.ts        | 53 +++++++++++++++++++
+ i18n-requests/merit-badge-r16.json            | 19 +++++++
+ tests/MeritBadge.test.ts                      | 52 ++++++++++++++++++
+ 6 files changed, 210 insertions(+)
+ create mode 100644 assets/resources/data/merit-badge.json
+ create mode 100644 assets/scripts/core/systems/MeritBadge.ts
+ create mode 100644 assets/scripts/ui/general-detail/MeritBadgeTag.ts
+ create mode 100644 i18n-requests/merit-badge-r16.json
+ create mode 100644 tests/MeritBadge.test.ts
+
+diff --git a/assets/resources/data/merit-badge.json b/assets/resources/data/merit-badge.json
+new file mode 100644
+index 000000000..53af554e3
+--- /dev/null
++++ b/assets/resources/data/merit-badge.json
+@@ -0,0 +1,13 @@
++{
++  "doc": "戰功稱號加成（開關 ?meritBadge=1）：每個里程碑加的帶兵上限百分比與總上限。數值暫定。",
++  "provisional": true,
++  "maxCommandCapacityPct": 8,
++  "commandCapacityPct": {
++    "KILL_100": 1,
++    "KILL_1000": 2,
++    "KILL_10000": 3,
++    "UNDEFEATED_50": 2,
++    "GUARDIAN_WALL": 2,
++    "ASURA": 2
++  }
++}
+diff --git a/assets/scripts/core/systems/MeritBadge.ts b/assets/scripts/core/systems/MeritBadge.ts
+new file mode 100644
+index 000000000..85ac06c38
+--- /dev/null
++++ b/assets/scripts/core/systems/MeritBadge.ts
+@@ -0,0 +1,53 @@
++/**
++ * MeritBadge — 戰功里程碑的小牌與帶兵加成（純函式）。開關 ?meritBadge=1，預設關。
++ * 只算數字，不接戰場；出征編制（?troopCommand=1）要用時呼叫 meritCommandBonus。
++ * 數值在 data/merit-badge.json（暫定）。
++ */
++import { PREVIEW } from 'cc/env';
++import { isAdultAge } from '../../shared/rules/AgeGate';
++import config from '../../../resources/data/merit-badge.json';
++import { BATTLE_MILESTONES } from './BattleRecordStats';
++
++const PCT = config.commandCapacityPct as Readonly<Record<string, number>>;
++export const MERIT_BONUS_CAP_PCT: number = config.maxCommandCapacityPct;
++/** 未滿 18（或年齡不明）不顯示這類稱號 */
++const ADULT_ONLY_TITLE = /斬|修羅/;
++
++/** 只有預覽建置且網址帶 ?meritBadge=1 才打開 */
++export function meritBadgeFlagged(preview: boolean = PREVIEW, search?: string): boolean {
++    if (!preview) return false;
++    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    return /[?&]meritBadge=1(&|$)/.test(query);
++}
++
++export interface MeritGeneral {
++    age?: number;
++    battleRecord?: { milestones?: readonly string[] };
++}
++
++/** 已達成且認得的里程碑（照里程碑表順序、不重複） */
++function earned(general: object | null | undefined): typeof BATTLE_MILESTONES[number][] {
++    const ids = (general as MeritGeneral | null | undefined)?.battleRecord?.milestones ?? [];
++    return BATTLE_MILESTONES.filter((m) => ids.indexOf(m.id) >= 0);
++}
++
++export interface MeritCommandBonus {
++    /** 帶兵上限加成百分比（已套總上限）；開關關閉為 0 */
++    commandCapacityPct: number;
++}
++
++/** 武將的帶兵加成；戰功是本人掙的，未成年也照算，只是部分稱號不顯示 */
++export function meritCommandBonus(general: object | null | undefined, enabled: boolean = meritBadgeFlagged()): MeritCommandBonus {
++    const sum = enabled ? earned(general).reduce((total, m) => total + (PCT[m.id] ?? 0), 0) : 0;
++    return { commandCapacityPct: Math.min(MERIT_BONUS_CAP_PCT, sum) };
++}
++
++/** 名字旁要掛的稱號 id，加成高的排前面；開關關閉為空 */
++export function meritBadgeIds(general: object | null | undefined, enabled: boolean = meritBadgeFlagged()): string[] {
++    if (!enabled) return [];
++    const adult = isAdultAge((general as MeritGeneral | null | undefined)?.age);
++    return earned(general)
++        .filter((m) => adult || !ADULT_ONLY_TITLE.test(m.displayName))
++        .sort((a, b) => (PCT[b.id] ?? 0) - (PCT[a.id] ?? 0))
++        .map((m) => m.id);
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index fbba17eef..e493290e4 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -39,6 +39,7 @@ import { SKIN, type SkinImage } from './GeneralDetailSkin';
+ import { DetailSkinArt, type DetailSkinImage } from './DetailSkinArt';
+ import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
+ import { TallySlotPanel } from './TallySlotPanel';
++import { meritBadgeTexts, MeritBadgeTag } from './MeritBadgeTag';
+ import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
+ import { uiPx } from '../kit/UiKitNodes';
+ import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
+@@ -211,6 +212,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+     /** 英靈卡選卡面板（插入或替換）；開著時血統頁改畫選卡 */
+     private _spiritPick: { generalId: string; mode: 'insert' | 'replace'; rows: SpiritPickerRow[]; page: number; selected: string | null } | null = null;
+     private _popup: Popup | null = null;
++    private readonly _meritBadge = new MeritBadgeTag();
+     /** 各清單看到第幾頁 */
+     private readonly _pages = { tactics: 0, ultimates: 0, life: 0, bonds: 0 };
+     private _busy = false;
+@@ -510,6 +512,24 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         }
+         this._renderPopup(L, ctx, t);
+         if (!this._popup && tall) this._renderBubble(L, ctx, t);
++        this._renderMeritBadge(L, ctx, hero, tall, inner);
++    }
++
++    /** 名字旁的戰功小牌（?meritBadge=1）；升星、星階頁和開小視窗時不放 */
++    private _renderMeritBadge(L: GeneralDetailLayout, ctx: GeneralDetailContext, hero: boolean, tall: boolean, inner: boolean): void {
++        const texts = inner || this._popup ? null : meritBadgeTexts(ctx.general, (key) => ctx.lookup?.(key) ?? key);
++        if (!texts) { this._meritBadge.hide(); return; }
++        let r: PickerRect;
++        if (hero) {
++            const u = HERO_UNIT;
++            r = { x: (L.w - 780) / 2 + 120 * u, y: 470 * u + L.h - 892 * u, w: 150 * u, h: 44 * u };
++        } else if (tall) {
++            const banner = tallRects(L).banner;
++            r = { x: banner.x + banner.w + 8, y: banner.y + 156, w: 210, h: 80 };
++        } else {
++            r = { x: L.title.x + 220, y: L.title.y, w: 300, h: 80 };
++        }
++        this._meritBadge.show(this._root, texts, { x: r.x + r.w / 2 - L.w / 2, y: L.h / 2 - r.y - r.h / 2, w: r.w, h: r.h });
+     }
+ 
+     /** 直屏技能、生活技能、關係：立繪占滿，東西貼左右兩邊和下方 */
+diff --git a/assets/scripts/ui/general-detail/MeritBadgeTag.ts b/assets/scripts/ui/general-detail/MeritBadgeTag.ts
+new file mode 100644
+index 000000000..9ffe41cf2
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/MeritBadgeTag.ts
+@@ -0,0 +1,53 @@
++/**
++ * MeritBadgeTag — 武將名字旁的戰功小牌：顯示加成最高的稱號，點一下看全部稱號與帶兵加成。
++ */
++import type { Node } from 'cc';
++import { localizedMilestoneName } from '../../core/systems/BattleRecordStats';
++import { meritBadgeIds, meritCommandBonus } from '../../core/systems/MeritBadge';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { showUiToast } from '../kit/UiStatus';
++import type { UiButtonView, UiToastView } from '../kit/UiKitTypes';
++
++export interface MeritBadgeTexts { view: UiButtonView; toast: UiToastView }
++
++/** 沒有可掛的稱號（或開關關閉）回 null */
++export function meritBadgeTexts(general: object, lookup: (key: string) => string, enabled?: boolean): MeritBadgeTexts | null {
++    const names = meritBadgeIds(general, enabled).map((id) => localizedMilestoneName(id, lookup));
++    if (names.length === 0) return null;
++    const pct = String(meritCommandBonus(general, enabled).commandCapacityPct);
++    return {
++        view: {
++            id: 'general.meritBadge',
++            role: 'tertiary',
++            text: names.length > 1
++                ? { key: 'ui.merit_badge.more', zhTW: '{0} 等{1}項', args: [names[0], String(names.length)] }
++                : { literal: names[0] },
++        },
++        toast: {
++            key: 'general.meritBadge',
++            text: { key: 'ui.merit_badge.detail', zhTW: '{0}｜戰功帶兵加成 +{1}%', args: [names.join('、'), pct] },
++            keepIfCovered: true,
++        },
++    };
++}
++
++/** 一顆可重複使用的小牌；show 給 null 就藏起來 */
++export class MeritBadgeTag {
++    private _button: UiButtonHandle | null = null;
++    private _toast: UiToastView | null = null;
++
++    /** rect 以父節點中心為原點 */
++    show(parent: Node, texts: MeritBadgeTexts | null, rect: { x: number; y: number; w: number; h: number }): void {
++        if (!texts) { this.hide(); return; }
++        this._toast = texts.toast;
++        this._button ??= mountUiButton(parent, texts.view, () => { if (this._toast) showUiToast(this._toast); });
++        this._button.node.active = true;
++        this._button.node.setSiblingIndex(parent.children.length - 1);
++        this._button.update(texts.view);
++        this._button.place(rect.x, rect.y, rect.w, rect.h);
++    }
++
++    hide(): void {
++        if (this._button) this._button.node.active = false;
++    }
++}
+diff --git a/i18n-requests/merit-badge-r16.json b/i18n-requests/merit-badge-r16.json
+new file mode 100644
+index 000000000..ed60946d2
+--- /dev/null
++++ b/i18n-requests/merit-badge-r16.json
+@@ -0,0 +1,19 @@
++{
++  "task": "merit-badge-r16",
++  "requests": [
++    {
++      "key": "ui.merit_badge.more",
++      "zhTW": "{0} 等{1}項",
++      "screen": "general_detail",
++      "maxWidth": 10,
++      "note": "名字旁戰功小牌：{0} 稱號名、{1} 稱號數"
++    },
++    {
++      "key": "ui.merit_badge.detail",
++      "zhTW": "{0}｜戰功帶兵加成 +{1}%",
++      "screen": "general_detail",
++      "maxWidth": 30,
++      "note": "點戰功小牌的提示：{0} 稱號清單、{1} 百分比"
++    }
++  ]
++}
+diff --git a/tests/MeritBadge.test.ts b/tests/MeritBadge.test.ts
+new file mode 100644
+index 000000000..d5dab6eee
+--- /dev/null
++++ b/tests/MeritBadge.test.ts
+@@ -0,0 +1,52 @@
++/**
++ * MeritBadge.test.ts — 戰功小牌與帶兵加成（?meritBadge=1，預設關）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { BATTLE_MILESTONES } from '../assets/scripts/core/systems/BattleRecordStats';
++import { MERIT_BONUS_CAP_PCT, meritBadgeFlagged, meritBadgeIds, meritCommandBonus } from '../assets/scripts/core/systems/MeritBadge';
++import { meritBadgeTexts } from '../assets/scripts/ui/general-detail/MeritBadgeTag';
++import config from '../assets/resources/data/merit-badge.json';
++
++export function createMeritBadgeSuite(): TestSuite {
++    const suite = new TestSuite('MeritBadge (戰功小牌與帶兵加成，開關預設關)');
++    const all = BATTLE_MILESTONES.map((m) => m.id);
++    const general = (age: number | undefined, milestones: string[] = all) => ({ age, battleRecord: { wins: 0, losses: 0, milestones } });
++
++    suite.test('開關只認預覽建置的 ?meritBadge=1', () => {
++        assert.isTrue(meritBadgeFlagged(true, '?meritBadge=1'));
++        assert.isFalse(meritBadgeFlagged(true, ''));
++        assert.isFalse(meritBadgeFlagged(false, '?meritBadge=1'));
++    });
++
++    suite.test('關閉時沒有加成也沒有小牌', () => {
++        assert.equals(0, meritCommandBonus(general(30)).commandCapacityPct);
++        assert.equals(0, meritBadgeIds(general(30)).length);
++        assert.isTrue(meritBadgeTexts(general(30), (k) => k) === null);
++    });
++
++    suite.test('六個里程碑都有數值，資料標暫定', () => {
++        assert.equals(6, all.length);
++        assert.isTrue(all.every((id) => (config.commandCapacityPct as Record<string, number>)[id] > 0));
++        assert.isTrue(config.provisional);
++    });
++
++    suite.test('加成累加、不超過總上限，重複與未知 id 不算', () => {
++        assert.equals(1, meritCommandBonus(general(30, ['KILL_100', 'KILL_100', 'NOPE']), true).commandCapacityPct);
++        assert.equals(3, meritCommandBonus(general(30, ['KILL_100', 'ASURA']), true).commandCapacityPct);
++        assert.equals(MERIT_BONUS_CAP_PCT, meritCommandBonus(general(30), true).commandCapacityPct);
++        assert.equals(0, meritCommandBonus(null, true).commandCapacityPct);
++        assert.equals(0, meritCommandBonus({}, true).commandCapacityPct);
++    });
++
++    suite.test('未滿 18 或年齡不明不出現含斬、修羅的稱號', () => {
++        for (const age of [17, undefined]) {
++            assert.equals('UNDEFEATED_50,GUARDIAN_WALL', meritBadgeIds(general(age), true).join());
++            assert.isTrue(meritBadgeTexts(general(age, ['KILL_100', 'ASURA']), (k) => k, true) === null);
++            const shown = JSON.stringify(meritBadgeTexts(general(age), (k) => k, true));
++            assert.isFalse(/斬|修羅/.test(shown), shown);
++        }
++        assert.equals(6, meritBadgeIds(general(18), true).length);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
