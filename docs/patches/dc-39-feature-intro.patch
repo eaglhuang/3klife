@@ -1,0 +1,241 @@
+diff --git a/assets/scripts/core/systems/FeatureIntro.ts b/assets/scripts/core/systems/FeatureIntro.ts
+new file mode 100644
+index 000000000..21596543d
+--- /dev/null
++++ b/assets/scripts/core/systems/FeatureIntro.ts
+@@ -0,0 +1,34 @@
++/**
++ * FeatureIntro — 功能開放引導（純邏輯）：第一次遇到的入口掛「・新」，第一次打開時說一句，之後不再出現。
++ * 預覽版 ?featureIntro=1 才開。「看過」只記在記憶體（重新整理就重來）；要長期記住需要存檔欄位（建議 seenFeatureIntros: string[]，未加）。
++ */
++export const FEATURE_INTRO_ZH: Readonly<Record<string, string>> = {
++    'ui.feature_intro.mark': '{0}・新',
++    'ui.feature_intro.granary': '糧倉：把庫房的食物成品換成府庫糧草。',
++    'ui.feature_intro.sworn': '傭兵結義：和傭兵培養交情，夠深了可以結義。',
++    'ui.feature_intro.intel': '打聽消息：花銀兩探一探諸侯下一季的動向。',
++    'ui.feature_intro.figure_story': '劇情畫面：邊看店景邊和人說話，下面可以做事或離開。',
++};
++
++export type FeatureIntroId = 'granary' | 'sworn' | 'intel' | 'figure_story';
++
++const seen = new Set<FeatureIntroId>();
++
++export function featureIntroEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && /(?:^|[?&])featureIntro=1(?:&|$)/.test(search ?? '');
++}
++
++export function featureIntroPending(on: boolean, id: FeatureIntroId): boolean {
++    return on && !seen.has(id);
++}
++
++/** 打開功能時呼叫：第一次回 true（要說那一句），同時記成看過 */
++export function takeFeatureIntro(on: boolean, id: FeatureIntroId): boolean {
++    if (!featureIntroPending(on, id)) return false;
++    seen.add(id);
++    return true;
++}
++
++export function resetFeatureIntroSeen(): void {
++    seen.clear();
++}
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 0861569a5..c31951cc8 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -4,6 +4,7 @@
+  *
+  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
+  */
++import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
+ import type { Node } from 'cc';
+ import { nationDef } from '../../core/systems/RivalNations';
+ import type { IntelShopPort } from './IntelPurchaseModel';
+@@ -90,7 +91,7 @@ export class DiplomacyPage {
+         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
+         const board = diplomacyBoard(width, height, {
+             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
+-            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, intel: host.intel ? uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' }) : undefined,
++            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
+         }, t, insets);
+         this._drag.setArea(board.list, board.frame.scale);
+         return board;
+@@ -126,6 +127,7 @@ export class DiplomacyPage {
+                 this._note = '';
+                 break;
+             case 'intel':
++                featureIntroOpened('intel');
+                 void this._run(() => this._askAround());
+                 return;
+             case 'main':
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1977b5405..d53fadebe 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -11,6 +11,7 @@
+  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+  */
++import { featureIntroLabel, featureIntroOpened } from '../../shared/FeatureIntroUi';
+ import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { isRingBlocked } from '../LifeRingGate';
+ import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+@@ -5183,6 +5184,7 @@ export class LifeProtoScene extends Component {
+         const plan = figureStoryPlan(canDo, spot ? this.t(spot.labelKey) : null, this.tr('life.figure.do', '做事'), this.tr('life.figure.talk', '搭話'));
+         if (figureStoryPageEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search)) {
+             this.openFigureStoryPage(a, venueId, line, plan, spot);
++            featureIntroOpened('figure_story');
+             return;
+         }
+         const actions = plan.labels;
+@@ -5631,7 +5633,7 @@ export class LifeProtoScene extends Component {
+         if (f.game) buttons.push({ id: 'play', kind: 'play', label: this.tOrZh(playButtonKey(venueId), '免費練習'), onTap: () => this.openShopGame(venueId) });
+         // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
+         if (f.sellHere) buttons.push({ id: 'market_sell', kind: 'extra', label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
+-        if (f.sellHere && LIFE_GRANARY_ENABLED) buttons.push({ id: 'granary', kind: 'extra', label: this.tOrZh('life.granary.entry', '糧倉'), onTap: () => openLifeGranary(this.node) });
++        if (f.sellHere && LIFE_GRANARY_ENABLED) buttons.push({ id: 'granary', kind: 'extra', label: featureIntroLabel('granary', this.tOrZh('life.granary.entry', '糧倉')), onTap: () => { featureIntroOpened('granary'); openLifeGranary(this.node); } });
+         // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
+         if (f.sellHere) buttons.push({ id: 'listing_board', kind: 'extra', label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
+         // 店內選單（與拖武將進店的小選單同一組按鈕）
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9277a8d1f..7286bb86c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,5 @@
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
++import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
+ import { mentorReactionEnabled } from '../core/AcademyMentorReaction';
+ import type { DuplicateReservation } from '../../core/managers/GameSession';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+@@ -3526,7 +3527,7 @@ export class LobbyScene extends Component {
+             floodBattle: () => this.onClickFloodBattle(),
+             outing: () => this._openOuting(),
+             generalList: () => this.onClickGeneralList(),
+-            mercenary: () => this.openMercenaryPanel(),
++            mercenary: () => { featureIntroOpened('sworn'); this.openMercenaryPanel(); },
+             bonding: () => { void this._openBondingSetup(); },
+             jobChange: () => this._openJobChange(),
+             spiritCodex: () => { void this._openSpiritCodex(); },
+@@ -3604,6 +3605,7 @@ export class LobbyScene extends Component {
+             translate: (key, fallback) => this._academyText(key, fallback),
+             openCategory: this._cityHubCategory,
+             actionLabels: {
++                mercenary: featureIntroLabel('sworn', services().i18n.tr('ui.lobby.action.mercenary', '傭兵結義')),
+                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
+                 prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
+                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
+diff --git a/assets/scripts/ui/shared/FeatureIntroUi.ts b/assets/scripts/ui/shared/FeatureIntroUi.ts
+new file mode 100644
+index 000000000..8f1d500f5
+--- /dev/null
++++ b/assets/scripts/ui/shared/FeatureIntroUi.ts
+@@ -0,0 +1,20 @@
++/** 功能開放引導的畫面端：入口名稱加標記、第一次打開時跳一句（走既有的 SHOW_TOAST） */
++import { PREVIEW } from 'cc/env';
++import { FEATURE_INTRO_ZH, featureIntroEnabled, featureIntroPending, takeFeatureIntro, type FeatureIntroId } from '../../core/systems/FeatureIntro';
++import { services } from '../../core/managers/ServiceLoader';
++
++const on = (): boolean => featureIntroEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++
++function text(key: string, ...args: string[]): string {
++    const found = services().i18n.t(key, ...args);
++    if (found && found !== key) return found;
++    return FEATURE_INTRO_ZH[key].replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
++}
++
++export function featureIntroLabel(id: FeatureIntroId, label: string): string {
++    return featureIntroPending(on(), id) ? text('ui.feature_intro.mark', label) : label;
++}
++
++export function featureIntroOpened(id: FeatureIntroId): void {
++    if (takeFeatureIntro(on(), id)) services().event.emit('SHOW_TOAST', { message: text(`ui.feature_intro.${id}`), duration: 4 });
++}
+diff --git a/i18n-requests/dc-39-feature-intro.json b/i18n-requests/dc-39-feature-intro.json
+new file mode 100644
+index 000000000..d909cfd0e
+--- /dev/null
++++ b/i18n-requests/dc-39-feature-intro.json
+@@ -0,0 +1,40 @@
++{
++  "task": "dc-39-feature-intro",
++  "requests": [
++    {
++      "key": "ui.feature_intro.mark",
++      "zhTW": "{0}・新",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "功能開放引導；{0}=入口名稱"
++    },
++    {
++      "key": "ui.feature_intro.granary",
++      "zhTW": "糧倉：把庫房的食物成品換成府庫糧草。",
++      "screen": "lobby",
++      "maxWidth": 20,
++      "note": "功能開放引導的一句說明"
++    },
++    {
++      "key": "ui.feature_intro.sworn",
++      "zhTW": "傭兵結義：和傭兵培養交情，夠深了可以結義。",
++      "screen": "lobby",
++      "maxWidth": 23,
++      "note": "功能開放引導的一句說明"
++    },
++    {
++      "key": "ui.feature_intro.intel",
++      "zhTW": "打聽消息：花銀兩探一探諸侯下一季的動向。",
++      "screen": "lobby",
++      "maxWidth": 22,
++      "note": "功能開放引導的一句說明"
++    },
++    {
++      "key": "ui.feature_intro.figure_story",
++      "zhTW": "劇情畫面：邊看店景邊和人說話，下面可以做事或離開。",
++      "screen": "lobby",
++      "maxWidth": 27,
++      "note": "功能開放引導的一句說明"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/FeatureIntro.test.ts b/tests/FeatureIntro.test.ts
+new file mode 100644
+index 000000000..12f9bb0de
+--- /dev/null
++++ b/tests/FeatureIntro.test.ts
+@@ -0,0 +1,37 @@
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { featureIntroEnabled, featureIntroPending, resetFeatureIntroSeen, takeFeatureIntro } from '../assets/scripts/core/systems/FeatureIntro';
++
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', p), 'utf8');
++
++export function createFeatureIntroSuite(): TestSuite {
++    const suite = new TestSuite('FeatureIntro 功能開放引導');
++
++    suite.test('只有預覽版帶 ?featureIntro=1 才開', () => {
++        assert.equals(false, featureIntroEnabled(true, ''));
++        assert.equals(false, featureIntroEnabled(false, '?featureIntro=1'));
++        assert.equals(true, featureIntroEnabled(true, '?featureIntro=1'));
++    });
++
++    suite.test('第一次打開說一次，之後不再出現；關著時什麼都不記', () => {
++        resetFeatureIntroSeen();
++        assert.equals(false, takeFeatureIntro(false, 'granary'));
++        assert.equals(true, featureIntroPending(true, 'granary'));
++        assert.equals(true, takeFeatureIntro(true, 'granary'));
++        assert.equals(false, takeFeatureIntro(true, 'granary'));
++        assert.equals(false, featureIntroPending(true, 'granary'));
++        assert.equals(true, featureIntroPending(true, 'intel'));
++        resetFeatureIntroSeen();
++    });
++
++    suite.test('四個入口都有接上', () => {
++        const scene = read('life/cocos/LifeProtoScene.ts');
++        assert.isTrue(/featureIntroOpened\('granary'\)/.test(scene));
++        assert.isTrue(/featureIntroOpened\('figure_story'\)/.test(scene));
++        assert.isTrue(/featureIntroOpened\('intel'\)/.test(read('coreux/DiplomacyPage.ts')));
++        assert.isTrue(/featureIntroOpened\('sworn'\)/.test(read('scenes/LobbyScene.ts')));
++    });
++
++    return suite;
++}
