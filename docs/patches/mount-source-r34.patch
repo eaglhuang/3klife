@@ -1,0 +1,615 @@
+diff --git a/assets/resources/data/mounts.v1.json b/assets/resources/data/mounts.v1.json
+index 7ed6a26c6e..eabe125863 100644
+--- a/assets/resources/data/mounts.v1.json
++++ b/assets/resources/data/mounts.v1.json
+@@ -22,11 +22,12 @@
+   ],
+   "acquisition": {
+     "provisional": true,
++    "$note": "取得機率、商隊價格、餵養軍糧、保底季數皆暫定；沒有道具圖（artKey）的馬不進任何取得池。",
+     "sources": {
+       "city": { "chance": 0.30, "famousShare": 0.25 },
+       "merit": { "chance": 0.15, "famousShare": 0.10 },
+       "caravan": { "chance": 0.20, "famousShare": 0.15, "famousPrice": 3000 },
+-      "encounter": { "chance": 0.06, "famousShare": 0.30 }
++      "encounter": { "chance": 0.06, "famousShare": 0.30, "feedFood": 100 }
+     },
+     "commonWeights": [60, 30, 10],
+     "freeMountsPerSeason": 1,
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index f7f7614ac8..ee82efe4f5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -35,8 +35,8 @@ import type { WorldState } from '../../shared/lords/WorldState';
+ import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+-import { mountDefOf, mountOn, mountPersonId } from '../systems/mount/MountData';
+-import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
++import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
++import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+@@ -706,6 +706,8 @@ export const GAME_SESSION_EVENTS = {
+     OfficerStateChanged: 'game-session-officer-state-changed',
+     /** payload: GeneralRankPromotedPayload（武將名聲達門檻升將階，PROG-2-1898） */
+     GeneralRankPromoted: 'game-session-general-rank-promoted',
++    /** 無 payload（?mount=1：有得馬卡或買／收的選擇在等；畫面用 peekMountNotice 取） */
++    MountNotice: 'game-session-mount-notice',
+     /** payload: YearReport（第 4 季結束時發出；養成線 FEM-06 等年度掛點接在這裡） */
+     YearEnded: 'game-session-year-ended',
+     /** payload: DaughterAwaitingRoute[]（年末剛滿 14 歲、還活著的女兒，PROG-2-1787） */
+@@ -893,6 +895,11 @@ export interface MatchmakerOfferNotice {
+     candidates: MatchmakerCandidate[];
+ }
+ 
++/** ?mount=1：一張得馬卡，或一個買／收的選擇 */
++export type MountNotice =
++    | { kind: 'got'; source: 'city' | 'merit'; k: string }
++    | { kind: 'offer'; source: 'caravan' | 'encounter'; k: string; offer: MountOffer; food?: number };
++
+ export interface SeasonAdvancedPayload {
+     /** 上一季已准的閒置提案結算回報（QLIFE-04）；沒有時省略 */
+     idleProposalLines?: string[];
+@@ -7097,12 +7104,14 @@ export class GameSession implements AcademyRecordPort {
+             // 開關關著：只記城主（字串），不啟動其他天下功能
+             const owned = captureOwnerOnly(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat), nationId, aimed);
+             this._cityOwnerCode = owned.owners;
++            if (owned.cityId) this._grantMount('city', owned.cityId);
+             return owned.cityId;
+         }
+         const lost = aimed !== undefined ? [aimed] : this.citiesToRetake(nationId);
+         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
+         this._worldSave = out.saved;
+         setSavedWorldCities(out.saved.worldCities ?? null);
++        if (out.cityId) this._grantMount('city', out.cityId);
+         return out.cityId;
+     }
+ 
+@@ -8485,6 +8494,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** ?mount=1：讀檔後用存檔的坐騎；沒有這欄就回開局 */
+     private _loadMounts(): void {
++        this._mountNotices = [];
+         if (!mountOn()) return;
+         const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
+         this._mountUnknown = loaded?.rest ?? [];
+@@ -8515,6 +8525,75 @@ export class GameSession implements AcademyRecordPort {
+         return currentMountState();
+     }
+ 
++    /** ?mount=1：等畫面顯示的得馬卡與選擇；只放記憶體，重開後同一機會的結果不變 */
++    private _mountNotices: MountNotice[] = [];
++
++    /** 這次機會的結果只由存檔擁有者 id 與來源鍵決定；沒得給回 null */
++    private _rollMount(source: MountSource, key: string): MountOffer | null {
++        const state = this.mountState;
++        if (!state || state.list.length >= SAVE_EXTRA_LIMITS.mountMax) return null;
++        let seed = 2166136261;
++        for (const ch of this.clanUuid) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
++        return rollMountOffer(state, { source, key, seed, season: this._clock.state.totalSeasonsElapsed });
++    }
++
++    /** 打城、戰功：直接進馬廄。不在這裡存檔，跟著呼叫端的存檔一起寫 */
++    private _grantMount(source: 'city' | 'merit', key: string): void {
++        if (!mountOn()) return;
++        const offer = this._rollMount(source, key);
++        const state = offer ? this.mountState : null;
++        if (!offer || !state) return;
++        setMountState(acceptMount(state, offer));
++        this._syncMounts();
++        this._pushMountNotice({ kind: 'got', source, k: offer.row.k });
++    }
++
++    /** 戰功：自家武將每升一階一次機會 */
++    private _grantMeritMount(generalId: string, rank: number): void {
++        if (!mountOn()) return;
++        const general = this._roster.getAll().find((g) => g.id === generalId);
++        if (!general || general.faction === Faction.Enemy || isCaptive(general) || isGeneralDead(general)) return;
++        this._grantMount('merit', `${mountPersonId(generalId)}:${rank}`);
++    }
++
++    /** 商隊、偶遇：每季一次機會，先問玩家 */
++    private _offerMount(source: 'caravan' | 'encounter'): void {
++        if (!mountOn()) return;
++        const season = this._clock.state.totalSeasonsElapsed;
++        const offer = this._rollMount(source, String(season));
++        if (!offer || this._mountNotices.some((n) => n.kind === 'offer' && n.offer.row.id === offer.row.id)) return;
++        this._pushMountNotice({ kind: 'offer', source, k: offer.row.k, offer, ...(source === 'encounter' ? { food: MOUNT_RULES.sources.encounter.feedFood } : {}) });
++    }
++
++    private _pushMountNotice(notice: MountNotice): void {
++        this._mountNotices.push(notice);
++        this._emit(GAME_SESSION_EVENTS.MountNotice, undefined);
++    }
++
++    /** ?mount=1：下一張要顯示的卡；沒有錢包的畫面不接商隊。過季或已失效的選擇順手丟掉 */
++    public peekMountNotice(canPay: boolean): MountNotice | undefined {
++        if (!mountOn()) return undefined;
++        this._mountNotices = this._mountNotices.filter((n) => n.kind === 'got' || n.offer.row.s === this._clock.state.totalSeasonsElapsed);
++        return this._mountNotices.find((n) => canPay || n.source !== 'caravan');
++    }
++
++    public dropMountNotice(notice: MountNotice): void {
++        this._mountNotices = this._mountNotices.filter((n) => n !== notice);
++    }
++
++    /** ?mount=1：玩家答應買下／餵養收下。偶遇扣軍糧在這裡；商隊黃金由呼叫端扣 */
++    public async takeMountOffer(notice: MountNotice): Promise<'ok' | 'food_low' | 'gone'> {
++        if (notice.kind !== 'offer') return 'gone';
++        const now = this._rollMount(notice.source, String(notice.offer.row.s));
++        if (!now || now.row.k !== notice.k || notice.offer.row.s !== this._clock.state.totalSeasonsElapsed) return 'gone';
++        const food = notice.food ?? 0;
++        if (this._military.food < food) return 'food_low';
++        this._military = { ...this._military, food: this._military.food - food };
++        if (await this.acceptMountOffer(now)) return 'ok';
++        this._military = { ...this._military, food: this._military.food + food };
++        return 'gone';
++    }
++
+     /** ?mount=1：收下取得的馬（付款由呼叫端處理）；收不了回 false */
+     public async acceptMountOffer(offer: Readonly<MountOffer>): Promise<boolean> {
+         const state = this.mountState;
+@@ -11021,6 +11100,7 @@ export class GameSession implements AcademyRecordPort {
+             ...silver,
+         });
+         if (result.ok && result.friendship !== 0 && this._autoSave && this._save) this._saveQuietly();
++        if (result.ok) this._offerMount('encounter');
+         return result;
+     }
+ 
+@@ -11251,6 +11331,7 @@ export class GameSession implements AcademyRecordPort {
+         this._seasonEconomyBase = { ...this._cityEconomy };
+         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+         this._idleProposalHost().ensureSeason();
++        this._offerMount('caravan');
+         const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(storyEvents.length > 0 ? { storyEvents } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+         this._dropSaveHold();
+         this._saveWanted = false;
+@@ -13400,6 +13481,7 @@ export class GameSession implements AcademyRecordPort {
+         const gearOffer = this._grantBattleGear(result, options, stageReplay);
+         if (gearOffer) record.gearOffer = gearOffer;
+         this._grantCapturedEnemyGear(result, options);
++        for (const { generalId, rank } of rankPromotions) this._grantMeritMount(generalId, rank);
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
+         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+@@ -13615,6 +13697,7 @@ export class GameSession implements AcademyRecordPort {
+         const gained = gainGeneralFame(general, gain);
+         this._roster.replaceAll(all.map((g) => (g.id === generalId ? gained.general : g)));
+         for (const rank of gained.promotedRanks) {
++            this._grantMeritMount(generalId, rank);
+             this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, { generalId, rank });
+         }
+         return (gained.general.generalFame ?? 0) - Math.max(0, Math.floor(general.generalFame ?? 0));
+diff --git a/assets/scripts/core/systems/mount/MountStable.ts b/assets/scripts/core/systems/mount/MountStable.ts
+index 5df736ab0e..12adb3401c 100644
+--- a/assets/scripts/core/systems/mount/MountStable.ts
++++ b/assets/scripts/core/systems/mount/MountStable.ts
+@@ -40,7 +40,9 @@ function saveKeyOf(rowId: string): string {
+     if (key.length <= KEY_MAX) return key;
+     let h = 2166136261;
+     for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+-    return `#${(h >>> 0).toString(36)}`;
++    // 保留來源字首，「本季免費名額」才數得到
++    const source = /^(city|merit|caravan|encounter):/.exec(key)?.[0] ?? '';
++    return `${source}#${(h >>> 0).toString(36)}`;
+ }
+ 
+ /** 記憶體 → 存檔：同一匹（名馬同馬種）只寫一筆、同一人只掛一匹（多的回馬廄）；在馬廄的不寫 h */
+@@ -147,6 +149,8 @@ export interface MountChance {
+     key: string;
+     seed: number;
+     season: number;
++    /** 哪些馬進池；預設只收有道具圖的 */
++    eligible?: (def: MountDef) => boolean;
+ }
+ 
+ export interface MountOffer {
+@@ -169,7 +173,9 @@ export function rollMountOffer(state: MountState, c: Readonly<MountChance>): Mou
+         if (got >= MOUNT_RULES.freeMountsPerSeason) return null;
+     }
+     const rule = MOUNT_RULES.sources[c.source];
+-    const left = FAMOUS_MOUNTS.filter((d) => !state.list.some((r) => r.k === d.k));
++    const eligible = c.eligible ?? ((d: MountDef): boolean => !!d.artKey);
++    const commons = COMMON_MOUNTS.map((def, i) => ({ def, weight: MOUNT_RULES.commonWeights[i] ?? 0 })).filter((x) => eligible(x.def));
++    const left = FAMOUS_MOUNTS.filter((d) => eligible(d) && !state.list.some((r) => r.k === d.k));
+     const lastFamous = state.list.reduce((last, r) => (isFamousMount(r.k) ? Math.max(last, r.s) : last), 0);
+     const pity = c.source === 'city' && MOUNT_RULES.famousPitySeasons > 0 && left.length > 0
+         && c.season - lastFamous >= MOUNT_RULES.famousPitySeasons;
+@@ -178,13 +184,15 @@ export function rollMountOffer(state: MountState, c: Readonly<MountChance>): Mou
+     let def: MountDef;
+     if (famous && left.length > 0) {
+         def = left[Math.floor(roll(c.seed, `${rowId}:pick`) * left.length)];
+-    } else if (famous) {
+-        def = COMMON_MOUNTS[COMMON_MOUNTS.length - 1];
+     } else {
+-        const weights = MOUNT_RULES.commonWeights;
+-        let at = roll(c.seed, `${rowId}:pick`) * weights.reduce((a, b) => a + b, 0);
+-        const i = weights.findIndex((w) => (at -= w) < 0);
+-        def = COMMON_MOUNTS[Math.max(0, i)];
++        if (commons.length === 0) return null;
++        if (famous) {
++            // 名馬抽完（或都沒圖）：給池裡最高級的凡馬
++            def = commons[commons.length - 1].def;
++        } else {
++            let at = roll(c.seed, `${rowId}:pick`) * commons.reduce((sum, x) => sum + x.weight, 0);
++            def = (commons.find((x) => (at -= x.weight) < 0) ?? commons[0]).def;
++        }
+     }
+     const offer: MountOffer = { row: { id: rowId, k: def.k, h: STABLE_HOLDER, s: c.season } };
+     if (c.source === 'caravan') offer.price = def.caravanPrice ?? MOUNT_RULES.sources.caravan.famousPrice;
+diff --git a/assets/scripts/ui/general-detail/MountCards.ts b/assets/scripts/ui/general-detail/MountCards.ts
+new file mode 100644
+index 0000000000..224818669f
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/MountCards.ts
+@@ -0,0 +1,91 @@
++// @spec-source → docs/cloud-drivers/mount-design.md 第 3 節
++/** MountCards — 得馬卡、商隊買馬、偶遇收馬的彈窗（?mount=1）。內容由 GameSession 排隊，這裡只顯示。 */
++import type { Node } from 'cc';
++import { isApiFail } from '../../shared/api/ApiProtocol';
++import { GAME_SESSION_EVENTS, type MountNotice } from '../../core/managers/GameSession';
++import { services } from '../../core/managers/ServiceLoader';
++import { mountDefOf, mountOn } from '../../core/systems/mount/MountData';
++import { uiString } from '../kit/UiKitNodes';
++import type { UiConfirmView, UiText } from '../kit/UiKitTypes';
++import { uiConfirm } from '../kit/UiPopup';
++
++export const MOUNT_CARD_UI = {
++    gotTitle: { key: 'ui.mount.got_title', zhTW: '得到坐騎' },
++    city: (name: string): UiText => ({ key: 'ui.mount.got_city', zhTW: '攻下城池，得到{0}。已牽入馬廄，可到武將詳情配馬。', args: [name] }),
++    merit: (name: string): UiText => ({ key: 'ui.mount.got_merit', zhTW: '武將立功升階，獲賜{0}。已牽入馬廄，可到武將詳情配馬。', args: [name] }),
++    ok: { key: 'ui.mount.got_ok', zhTW: '知道了' },
++    caravanTitle: { key: 'ui.mount.caravan_title', zhTW: '西域商隊' },
++    caravanBody: (name: string, price: number): UiText => ({ key: 'ui.mount.caravan_body', zhTW: '商隊牽來{0}，開價黃金 {1}。要買嗎？', args: [name, String(price)] }),
++    buy: { key: 'ui.mount.caravan_buy', zhTW: '買下' },
++    encounterTitle: { key: 'ui.mount.encounter_title', zhTW: '路遇良馬' },
++    encounterBody: (name: string, food: number): UiText => ({ key: 'ui.mount.encounter_body', zhTW: '路邊有一匹無主的{0}。花軍糧 {1} 餵養，便能收下。', args: [name, String(food)] }),
++    feed: { key: 'ui.mount.encounter_feed', zhTW: '餵養收下' },
++    pass: { key: 'ui.mount.pass', zhTW: '不理' },
++    goldLow: { key: 'ui.mount.gold_low', zhTW: '黃金不足，商隊牽著馬走了。' },
++    foodLow: { key: 'ui.mount.food_low', zhTW: '軍糧不足，沒能收下這匹馬。' },
++} as const;
++
++function viewOf(notice: MountNotice): UiConfirmView {
++    const def = mountDefOf(notice.k);
++    const name = def ? uiString({ key: def.nameKey, zhTW: def.name }) : notice.k;
++    const key = 'mount.card';
++    if (notice.kind === 'got') return { key, title: MOUNT_CARD_UI.gotTitle, body: MOUNT_CARD_UI[notice.source](name), confirm: MOUNT_CARD_UI.ok };
++    if (notice.source === 'caravan') {
++        return { key, title: MOUNT_CARD_UI.caravanTitle, body: MOUNT_CARD_UI.caravanBody(name, notice.offer.price ?? 0), confirm: MOUNT_CARD_UI.buy, cancel: MOUNT_CARD_UI.pass };
++    }
++    return { key, title: MOUNT_CARD_UI.encounterTitle, body: MOUNT_CARD_UI.encounterBody(name, notice.food ?? 0), confirm: MOUNT_CARD_UI.feed, cancel: MOUNT_CARD_UI.pass };
++}
++
++function toast(text: UiText): void {
++    services().event.emit('SHOW_TOAST', { message: uiString(text), duration: 3 });
++}
++
++async function accept(notice: MountNotice, onPaid?: () => void): Promise<void> {
++    if (notice.kind !== 'offer') return;
++    const price = notice.offer.price ?? 0;
++    const api = services().api;
++    if (price > 0 && isApiFail(await api.cmd('wallet.spend', { currency: 'gold', amount: price, reason: 'mount-caravan' }))) {
++        toast(MOUNT_CARD_UI.goldLow);
++        return;
++    }
++    const result = await services().session.takeMountOffer(notice);
++    if (result !== 'ok' && price > 0) await api.cmd('wallet.earn', { currency: 'gold', amount: price, reason: 'mount-caravan-refund' });
++    if (result === 'food_low') toast(MOUNT_CARD_UI.foodLow);
++    if (price > 0) onPaid?.();
++}
++
++/** 目前掛著的場景；只讓最後掛上的那個跳卡，避免彈到被蓋住的大廳 */
++const hosts: Node[] = [];
++
++/** 掛在場景上：有卡就一張張跳。只有給 onPaid（付完黃金刷新頂欄）的場景接商隊。回傳解除訂閱 */
++export function attachMountCards(host: Node, onPaid?: () => void): () => void {
++    if (!mountOn()) return () => {};
++    hosts.push(host);
++    let busy = false;
++    const drain = async (): Promise<void> => {
++        if (busy) return;
++        busy = true;
++        try {
++            while (host.isValid && host.activeInHierarchy && hosts[hosts.length - 1] === host) {
++                const notice = services().session.peekMountNotice(!!onPaid);
++                if (!notice) break;
++                const answer = await uiConfirm(host, viewOf(notice));
++                // 畫面被關掉、沒有選：留著下次再問
++                if (answer === 'dismissed') break;
++                services().session.dropMountNotice(notice);
++                if (answer === 'confirm') await accept(notice, onPaid);
++            }
++        } finally {
++            busy = false;
++        }
++    };
++    // 等呼叫端這一輪做完（存檔、換場景）再跳
++    const later = (): void => { setTimeout(() => void drain(), 0); };
++    later();
++    const off = services().event.on(GAME_SESSION_EVENTS.MountNotice, later);
++    return () => {
++        off();
++        const at = hosts.lastIndexOf(host);
++        if (at >= 0) hosts.splice(at, 1);
++    };
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 481372a1a8..1ec5ee93d4 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -11,6 +11,7 @@
+  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+  */
++import { attachMountCards } from '../../general-detail/MountCards';
+ import { featureIntroLabel, featureIntroOpened } from '../../shared/FeatureIntroUi';
+ import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { isRingBlocked } from '../LifeRingGate';
+@@ -1000,7 +1001,12 @@ export class LifeProtoScene extends Component {
+ 
+     // ───────────────────────────── 建構 ─────────────────────────────
+ 
++    private offMountCards: (() => void) | null = null;
++
+     private buildAll(): void {
++        // ?mount=1：偶遇收馬的卡要蓋在生活圈上（商隊留給大廳）
++        this.offMountCards?.();
++        this.offMountCards = attachMountCards(this.node);
+         const cfg = this.cfg;
+         const root = this.node;
+         // The street re-lays itself out from the new size (update tick -> relayout), so the lobby may apply a rotation while it is open
+@@ -7869,6 +7875,7 @@ export class LifeProtoScene extends Component {
+         const step = (name: string, fn: () => void): void => {
+             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
+         };
++        step('mountCards.off', () => { this.offMountCards?.(); this.offMountCards = null; });
+         step('streetBleed', () => this.releaseStreetBleed());
+         step('bubbleView.clear', () => setBubbleView(null));
+         step('gesture.clear', () => this.clearGestures());
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b90b255da8..c0b95fc73e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,5 @@
+ import { hegemonNewsLines } from '../../core/systems/HegemonNews';
++import { attachMountCards } from '../general-detail/MountCards';
+ import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory';
+ import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+@@ -2227,6 +2228,7 @@ export class LobbyScene extends Component {
+         await this._officerPanels.mount();
+         rebuildOnRotate(this._officerPanels.pageHost, () => { this._officerPanels?.refresh(); });
+         const refresh = (): void => { this._refreshOfficerHud(); };
++        this._sessionEventUnsubscribers.push(attachMountCards(this.node, () => this._refreshLobbyHallTopbar()));
+         this._sessionEventUnsubscribers.push(
+             services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
+             services().event.on(GAME_SESSION_EVENTS.OfficerPromoted, (payload: { tiers: number[] }) => {
+diff --git a/i18n-requests/mount-source.json b/i18n-requests/mount-source.json
+new file mode 100644
+index 0000000000..bad52db34d
+--- /dev/null
++++ b/i18n-requests/mount-source.json
+@@ -0,0 +1,96 @@
++{
++ "task": "mount-source",
++ "requests": [
++  {
++   "key": "ui.mount.got_title",
++   "zhTW": "得到坐騎",
++   "screen": "lobby",
++   "maxWidth": 8,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.got_city",
++   "zhTW": "攻下城池，得到{0}。已牽入馬廄，可到武將詳情配馬。",
++   "screen": "lobby",
++   "maxWidth": 52,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.got_merit",
++   "zhTW": "武將立功升階，獲賜{0}。已牽入馬廄，可到武將詳情配馬。",
++   "screen": "lobby",
++   "maxWidth": 56,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.got_ok",
++   "zhTW": "知道了",
++   "screen": "lobby",
++   "maxWidth": 6,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.caravan_title",
++   "zhTW": "西域商隊",
++   "screen": "lobby",
++   "maxWidth": 8,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.caravan_body",
++   "zhTW": "商隊牽來{0}，開價黃金 {1}。要買嗎？",
++   "screen": "lobby",
++   "maxWidth": 42,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.caravan_buy",
++   "zhTW": "買下",
++   "screen": "lobby",
++   "maxWidth": 4,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.encounter_title",
++   "zhTW": "路遇良馬",
++   "screen": "lobby",
++   "maxWidth": 8,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.encounter_body",
++   "zhTW": "路邊有一匹無主的{0}。花軍糧 {1} 餵養，便能收下。",
++   "screen": "lobby",
++   "maxWidth": 56,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.encounter_feed",
++   "zhTW": "餵養收下",
++   "screen": "lobby",
++   "maxWidth": 8,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.pass",
++   "zhTW": "不理",
++   "screen": "lobby",
++   "maxWidth": 4,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.gold_low",
++   "zhTW": "黃金不足，商隊牽著馬走了。",
++   "screen": "lobby",
++   "maxWidth": 26,
++   "note": "坐騎取得卡（?mount=1）"
++  },
++  {
++   "key": "ui.mount.food_low",
++   "zhTW": "軍糧不足，沒能收下這匹馬。",
++   "screen": "lobby",
++   "maxWidth": 26,
++   "note": "坐騎取得卡（?mount=1）"
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/tests/Mount.test.ts b/tests/Mount.test.ts
+index e2ddb2f77a..8a54d9514b 100644
+--- a/tests/Mount.test.ts
++++ b/tests/Mount.test.ts
+@@ -67,7 +67,7 @@ export function createMountSuite(): TestSuite {
+         let s = base;
+         let got = 0;
+         for (let i = 0; i < 400; i++) {
+-            const c = { source: 'city' as const, key: `c${i}`, seed: 3, season: i + 1 };
++            const c = { source: 'city' as const, key: `c${i}`, seed: 3, season: i + 1, eligible: () => true };
+             const offer = rollMountOffer(s, c);
+             assert.equals(JSON.stringify(offer), JSON.stringify(rollMountOffer(s, c)));
+             if (!offer) continue;
+@@ -79,7 +79,7 @@ export function createMountSuite(): TestSuite {
+         assert.isTrue(got > 50);
+         const famous = s.list.filter((r) => FAMOUS_MOUNTS.some((d) => d.k === r.k)).map((r) => r.k);
+         assert.equals(famous.length, new Set(famous).size);
+-        const pity = rollMountOffer(base, { source: 'city', key: 'p', seed: 1, season: MOUNT_RULES.famousPitySeasons });
++        const pity = rollMountOffer(base, { source: 'city', key: 'p', seed: 1, season: MOUNT_RULES.famousPitySeasons, eligible: () => true });
+         assert.isTrue(!!pity && FAMOUS_MOUNTS.some((d) => d.k === pity.row.k));
+     });
+ 
+diff --git a/tests/MountSource.test.ts b/tests/MountSource.test.ts
+new file mode 100644
+index 0000000000..b1f6009317
+--- /dev/null
++++ b/tests/MountSource.test.ts
+@@ -0,0 +1,94 @@
++/**
++ * MountSource.test.ts — ?mount=1 取得來源：沒圖的馬不進池、讀檔不重領、GameSession 排卡與扣軍糧、開關關著不給。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { COMMON_MOUNTS, FAMOUS_MOUNTS, MOUNT_RULES } from '../assets/scripts/core/systems/mount/MountData';
++import {
++    acceptMount, mountRecordsOf, mountStateOfRecords, openingMountState, rollMountOffer, setMountState, type MountState,
++} from '../assets/scripts/core/systems/mount/MountStable';
++
++export function createMountSourceSuite(): TestSuite {
++    const suite = new TestSuite('坐騎取得來源');
++    const roll = (state: MountState, key: string, source: 'city' | 'merit' = 'city', season = 40) =>
++        rollMountOffer(state, { source, key, seed: 7, season });
++
++    suite.test('沒圖的馬不進池', () => {
++        const arted = [...FAMOUS_MOUNTS, ...COMMON_MOUNTS].filter((d) => d.artKey).map((d) => d.k);
++        let got = 0;
++        for (let i = 0; i < 400; i++) {
++            const offer = roll(openingMountState(), `c${i}`);
++            if (!offer) continue;
++            got++;
++            assert.isTrue(arted.indexOf(offer.row.k) >= 0);
++        }
++        assert.isTrue(got > 0);
++    });
++
++    suite.test('讀檔後同一事件不重領（含長鍵），本季免費名額仍算得到', () => {
++        for (const source of ['city', 'merit'] as const) {
++            let found = false;
++            for (let i = 0; i < 200 && !found; i++) {
++                const key = `a-very-long-general-or-city-identifier-${i}:3`;
++                const offer = roll(openingMountState(), key, source);
++                if (!offer) continue;
++                found = true;
++                const loaded = mountStateOfRecords(mountRecordsOf(acceptMount(openingMountState(), offer))).state;
++                assert.equals(null, roll(loaded, key, source, 41));
++                for (let n = 0; n < 50; n++) assert.equals(null, roll(loaded, `other${n}`, source, 40));
++            }
++            assert.isTrue(found);
++        }
++    });
++
++    suite.test('GameSession：打城給馬一次、偶遇先問再扣軍糧；開關關著不給', async () => {
++        const session = new GameSession(3);
++        const inner = session as unknown as {
++            _grantMount(source: 'city', key: string): void;
++            _offerMount(source: 'encounter'): void;
++            _clock: { advanceSeason(): unknown };
++            _military: { food: number };
++        };
++        const g = globalThis as { location?: unknown };
++        const before = g.location;
++        const at = (search: string): void => { g.location = { search }; };
++        setPreviewUrlSwitches(true);
++        try {
++            at('');
++            for (let i = 0; i < 40; i++) inner._grantMount('city', `c${i}`);
++            assert.equals(undefined, session.peekMountNotice(true));
++
++            at('?mount=1');
++            setMountState(null);
++            const count = (): number => session.mountState!.list.length;
++            const start = count();
++            for (let i = 0; i < 40 && count() === start; i++) inner._grantMount('city', `c${i}`);
++            assert.equals(start + 1, count());
++            const card = session.peekMountNotice(false)!;
++            assert.equals('got', card.kind);
++            session.dropMountNotice(card);
++
++            // 換到之後的季，直到路上真的遇到馬
++            for (let season = 1; season < 400 && !session.peekMountNotice(false); season++) {
++                inner._clock.advanceSeason();
++                inner._offerMount('encounter');
++            }
++            const offer = session.peekMountNotice(false)!;
++            assert.equals('offer', offer.kind);
++            inner._military.food = 0;
++            assert.equals('food_low', await session.takeMountOffer(offer));
++            inner._military.food = MOUNT_RULES.sources.encounter.feedFood;
++            assert.equals('ok', await session.takeMountOffer(offer));
++            assert.equals(0, inner._military.food);
++            assert.equals(start + 2, count());
++            assert.equals('gone', await session.takeMountOffer(offer));
++        } finally {
++            setPreviewUrlSwitches(false);
++            g.location = before;
++            setMountState(null);
++        }
++    });
++
++    return suite;
++}
