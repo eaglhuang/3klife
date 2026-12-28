@@ -1,0 +1,26 @@
+{
+  "task": "red-letters-v66-A",
+  "requests": [
+    {
+      "key": "ui.red_letter.hint.wait_busy",
+      "zhTW": "她最近忙，過幾天再寫信給她看看。（待 PM 審，未定稿）",
+      "screen": "mailbox",
+      "maxWidth": 24,
+      "note": "對應 hint.wait-busy：不回信時的下次提示，角色口吻，待 PM 審，未定稿"
+    },
+    {
+      "key": "ui.red_letter.hint.meet_first",
+      "zhTW": "還不夠熟，先一起做點事再說吧。（待 PM 審，未定稿）",
+      "screen": "mailbox",
+      "maxWidth": 24,
+      "note": "對應 hint.meet-first：交情不夠不回信時的下次提示，待 PM 審，未定稿"
+    },
+    {
+      "key": "ui.red_letter.hint.gap_gift",
+      "zhTW": "剛收過你的心意，過幾天再送也不遲。（待 PM 審，未定稿）",
+      "screen": "mailbox",
+      "maxWidth": 24,
+      "note": "對應 hint.gap-gift：剛收過禮不回信時的下次提示，待 PM 審，未定稿"
+    }
+  ]
+}
