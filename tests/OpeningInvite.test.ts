@@ -9,7 +9,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteModelOf, inviteOutcomeOf,
-    invitePopupOpen, openingHeroineOf, openingLineZh, type InviteInput, type OpeningFacts,
+    invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, planInviteEntry, type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
 
 const DT = 0.02;
@@ -169,6 +169,29 @@ export function createOpeningInviteSuite(): TestSuite {
         const m = inviteModelOf(inviteInput({ flagOn: false, outcome: 'rescued' }));
         assert.equals('hidden', m.state, '旗標關無邀約');
         assert.isFalse(canGoFromTaskList(m), '旗標關不能前往');
+    });
+
+    suite.test('開場流程 (a) 前往成功：店開 → shop，場所為單一來源，之後 city_upgrade', () => {
+        const e = planInviteEntry({ shopOpen: true, tofuLoadable: true });
+        assert.equals('shop', e.kind, '店開 → 進店');
+        assert.equals<string | null>(INVITE_VENUE_ID, e.kind === 'shop' ? e.venueId : null, '進店場所等於 INVITE_VENUE_ID');
+        assert.equals('city_upgrade', nextInviteEvent('shop'), '進店後接城市升級');
+    });
+
+    suite.test('開場流程 (b) 店沒開：開大街直接叫小遊戲 street_tofu，之後 city_upgrade', () => {
+        const e = planInviteEntry({ shopOpen: false, tofuLoadable: true });
+        assert.equals('street_tofu', e.kind, '店沒開 → 大街叫小遊戲');
+        assert.equals('city_upgrade', nextInviteEvent('street_tofu'), '小遊戲後接城市升級');
+    });
+
+    suite.test('開場流程 (c) 載入失敗：店沒開且小遊戲載不進 → skip，之後 city_upgrade', () => {
+        const e = planInviteEntry({ shopOpen: false, tofuLoadable: false });
+        assert.equals('skip', e.kind, '都不行 → 跳過');
+        assert.equals('city_upgrade', nextInviteEvent('skip'), '跳過後接城市升級');
+    });
+
+    suite.test('開場流程 (d) 未知路徑回 invalid', () => {
+        assert.equals('invalid', nextInviteEvent('bogus'), '未知路徑為 invalid');
     });
 
     return suite;

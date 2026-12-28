@@ -200,3 +200,34 @@ export function goInvite(model: InviteModel): { readonly model: InviteModel; rea
 export function invitePopupOpen(state: InviteCardState, nodeValid: boolean, activeInHierarchy: boolean): boolean {
     return state === 'shown' && nodeValid && activeInHierarchy;
 }
+
+// ── 開場流程（PROG-2-12792）：進店／開大街叫小遊戲／跳過；純邏輯，旗標由呼叫端把關 ──
+
+export type InviteEntry =
+    | { readonly kind: 'shop'; readonly venueId: string }
+    | { readonly kind: 'street_tofu' }
+    | { readonly kind: 'skip' };
+
+export interface InviteEntryInput {
+    /** 呼叫端傳 isShopOpenAt 的結果（時段開著才算；preparing 不是開） */
+    readonly shopOpen: boolean;
+    /** 豆腐小遊戲載得進來 */
+    readonly tofuLoadable: boolean;
+}
+
+/** 按「前往」之後走哪條路：店開 → 進店；店沒開且小遊戲能載 → 開大街直接叫小遊戲；都不行 → 跳過 */
+export function planInviteEntry(input: InviteEntryInput): InviteEntry {
+    if (input.shopOpen) return { kind: 'shop', venueId: INVITE_VENUE_ID };
+    if (input.tofuLoadable) return { kind: 'street_tofu' };
+    return { kind: 'skip' };
+}
+
+const INVITE_PATHS: readonly string[] = ['shop', 'street_tofu', 'skip'];
+
+/**
+ * 邀約之後的下一步。命名為 nextInviteEvent 是因為 nextOpeningEvent 已被既有流程占用。
+ * 三條路徑都接城市升級；未知路徑回 'invalid'。
+ */
+export function nextInviteEvent(path: string): 'city_upgrade' | 'invalid' {
+    return INVITE_PATHS.includes(path) ? 'city_upgrade' : 'invalid';
+}
