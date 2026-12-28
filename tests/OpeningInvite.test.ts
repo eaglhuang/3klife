@@ -364,5 +364,13 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isTrue(n >= 2, `兩處暗幕都掛 BlockInputEvents（實得 ${n}）`);
     });
 
+    // 修正 4：豆腐層有離開鈕（cc 元件無法純測，檢查原始碼：建 LeaveButton、用既有鍵、點了拆層）
+    suite.test('修正4 結構：豆腐層有離開鈕（既有 i18n 鍵，點了拆層）', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/life/cocos/OpeningInviteCard.ts'), 'utf8');
+        assert.isTrue(src.includes("makeBox(overlay, 'LeaveButton'"), '豆腐層建離開鈕');
+        assert.isTrue(src.includes("s.i18n.t('life.shop_roster.leave')"), '沿用既有「離開」鍵');
+        assert.isTrue(/onTapButton\(leaveBtn, \(\) => stop\(\)\)/.test(src), '點離開 → 拆層（不呼叫 onFinish）');
+    });
+
     return suite;
 }

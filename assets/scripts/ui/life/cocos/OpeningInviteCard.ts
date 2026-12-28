@@ -112,10 +112,13 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
     placeBox(scrim, 0, 0, cui.width, cui.height);
     const s = services();
     const t = withPlayFallback((k, ...a) => s.i18n.t(k, ...a));
-    const finish = (): void => {
+    const stop = (): void => {
         director.getScheduler().unschedule(tick, overlay);
         if (overlay.isValid) overlay.destroy();
-        // 開場信件旗標開時：豆腐玩完才記邀約完成（onFinish 只在旗標開時傳入）
+    };
+    const finish = (): void => {
+        stop();
+        // 豆腐玩完才記邀約完成（修正 2：onFinish 一律傳入，由 inviteDoneAfterTofu 把關）
         onFinish?.();
     };
     const view = new LifeSkillPlayView(overlay, TOFU_RECT, TOFU_OPENING_ENTRY, t, Math.random, finish);
@@ -124,6 +127,11 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
         view.tick(dt);
     };
     director.getScheduler().schedule(tick, overlay, 0);
+    // 修正 4：豆腐層右上角「離開」：拆層、不記完成（中途離開沿用跳過規則）
+    const leaveBtn = makeBox(overlay, 'LeaveButton', CLOSE_FILL);
+    placeBox(leaveBtn, cui.width - 20 - BTN_W, cui.height - 20 - BTN_H, BTN_W, BTN_H);
+    makeButtonLabel(leaveBtn, INK, s.i18n.t('life.shop_roster.leave'), BTN_W, BTN_H, 32);
+    onTapButton(leaveBtn, () => stop());
 }
 
 /** 按「前往」：路線由 planInviteEntry 決定；走到跳過就收卡（跳過、本次不再掛）；進得去才收卡（完成） */
