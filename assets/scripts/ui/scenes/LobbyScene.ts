@@ -61,7 +61,7 @@ import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgres
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
-import { firstYearOpeningLetterBody } from '../../core/systems/OpeningLetter';
+import { firstYearOpeningLetterBody, LETTER_REPLY_OPTIONS, letterReplyResponseOf } from '../../core/systems/OpeningLetter';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
 import { dressOnboardingCard, moveOnboardingCardClear } from '../core/OnboardingCardSkin';
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
@@ -201,6 +201,7 @@ import { YearReportController } from '../core/YearReportController';
 import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
 import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
 import { mountOpeningLetterPage } from '../components/OpeningLetterPage';
+import type { OpeningLetterPageHandle } from '../components/OpeningLetterPage';
 import { seasonWrapOf } from '../../core/systems/SeasonWrapFill';
 import { LobbySeasonWrap, seasonWrapSettleOf, type SeasonWrapAdvanceResult } from './lobby/LobbySeasonWrap';
 import { mountSeasonWrapPage } from '../season-wrap/SeasonWrapPage';
@@ -475,8 +476,10 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
+import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
+import { letterHintVisible, letterLineFor, nextAfterInviteClosed, openingLetterFlagged } from '../../core/systems/OpeningStory';
 import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
+import { openOpeningLetterHintCard, relayoutOpeningLetterHintCard } from '../life/cocos/OpeningLetterHintCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
 import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
@@ -1389,6 +1392,8 @@ export class LobbyScene extends Component {
         if (!this._fromRotate) clearHeldOpeningNotices();
         // 邀約本次記憶（跳過、已收過）：每次進大廳（戰後、季推進、重開）清回空白；轉向重載不清
         if (!this._fromRotate) resetOpeningInviteVisit();
+        // 有你的信小卡：本次大廳收掉（稍後）就不再掛；每次進大廳清回未收（不存檔）
+        if (!this._fromRotate) this._letterHintDismissed = false;
         const mounts: Array<() => Promise<void>> = [
             () => this._mountCityLayer(),
             () => this._mountLobbyBackdrop(),
@@ -7792,12 +7797,72 @@ export class LobbyScene extends Component {
         this._inviteNode = openOpeningInviteCard(
             canvas,
             inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID),
-            () => { this._inviteNode = null; },
+            () => { this._inviteNode = null; this._afterInviteClosed(); },
         );
     }
 
     /** 開場邀約小卡的根節點；跳過、關閉或完成時由卡片清回 null（卡已 destroy，_openWindowIds 就不再佔格） */
     private _inviteNode: Node | null = null;
+
+    /** 邀約收掉（完成或跳過）之後：旗標開才跑。占位城市升級：只寫 OPENING_upgrade，真的城市升級全屏之後由天下大地圖接 */
+    private _afterInviteClosed(): void {
+        if (!openingLetterFlagged()) return;
+        const s = services().session;
+        // 占位：只寫 seen 鍵，沒有升級全屏；之後換成天下大地圖的城市升級
+        if (nextAfterInviteClosed(s.openingSeenDict(), true, openingInviteVisit().skipped) === 'placeholder_upgrade') {
+            void s.markOpeningStorySeen(openingSeenId('upgrade'));
+        }
+    }
+
+    /** 有你的信小卡（PROG-2-12794）：非模態，只在 letterHintVisible 為真時掛；不進 hold 佇列，也不擋推進一季與前往 */
+    private _syncOpeningLetterHint(): void {
+        if (!openingLetterFlagged()) return;
+        // 自己的 id 不算擋住自己（blocked 已排除）；讀信頁開著也不掛
+        const pageOpen = this._letterPageHandle !== null;
+        const otherOpen = this._windows.blocked('opening_letter_hint') || pageOpen;
+        const canOperate = this.node?.isValid === true && this.node.active;
+        const visible = !this._letterHintDismissed && letterHintVisible(services().session.openingSeenDict(), true, otherOpen, canOperate);
+        const shown = this._letterHintNode?.isValid === true;
+        if (!visible) {
+            if (shown) this._letterHintNode!.destroy();
+            this._letterHintNode = null;
+            return;
+        }
+        if (shown) { relayoutOpeningLetterHintCard(this._letterHintNode!); return; }
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        if (!canvas?.isValid) return;
+        this._letterHintNode = openOpeningLetterHintCard(canvas, {
+            onOpen: () => this._openOpeningLetter(),
+            onClose: () => { this._letterHintDismissed = true; },
+        });
+    }
+
+    /** 有你的信小卡的根節點（卡自己收掉時 isValid 為 false）；只在可見時佔 _openWindowIds 的 opening_letter_hint */
+    private _letterHintNode: Node | null = null;
+    /** 本次大廳已按「稍後」收掉（不存檔；每次進大廳清回 false） */
+    private _letterHintDismissed = false;
+    /** 讀信頁（占位信文＋回一句選項）開著時的句柄；關閉時記 OPENING_letterRead */
+    private _letterPageHandle: OpeningLetterPageHandle | null = null;
+
+    /** 點「有你的信」：開讀信頁。信文與選項都是占位；關閉（不論有沒有選回一句）記 OPENING_letterRead */
+    private _openOpeningLetter(): void {
+        if (this._letterPageHandle !== null || !this.node?.isValid) return;
+        const s = services().session;
+        const heroineId = openingHeroineOf(s.clanUuid);
+        const name = this._roster.getAll().find((g) => g.id === heroineId)?.name ?? '';
+        this._letterPageHandle = mountOpeningLetterPage(this.node, {
+            title: name ? `${name}的來信` : '來信',
+            body: letterLineFor(heroineId),
+            button: services().i18n.tr('ui.opening.letter.close', '收下'),
+            reply: { options: LETTER_REPLY_OPTIONS, responseOf: letterReplyResponseOf },
+            // 占位信箋樣式（貼圖之後才套用）
+            paper: 'plum_petal_b',
+        }, () => {
+            this._letterPageHandle?.destroy();
+            this._letterPageHandle = null;
+            void s.markOpeningLetterRead();
+        });
+    }
 
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];
@@ -7817,6 +7882,8 @@ export class LobbyScene extends Component {
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
         if (this._seasonWrap.isOpen) ids.push('seasonWrap');
         if (invitePopupOpen('shown', this._inviteNode?.isValid === true, this._inviteNode?.activeInHierarchy === true)) ids.push('opening_invite');
+        // 有你的信小卡：只在可見時佔位（非模態；收掉即釋放）
+        if (this._letterHintNode?.isValid === true && this._letterHintNode.activeInHierarchy) ids.push('opening_letter_hint');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         // 第一年時刻卡（歲末盤點等）開著：日報等自動窗排在它後面，不蓋上去
@@ -8201,6 +8268,7 @@ export class LobbyScene extends Component {
         this._retryLordVisit();
         this._offerIdleHint();
         this._syncOpeningInvite();
+        this._syncOpeningLetterHint();
         const children = this._overlayChildren();
         this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);

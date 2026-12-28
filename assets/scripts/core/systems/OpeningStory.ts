@@ -295,3 +295,48 @@ const INVITE_PATHS: readonly string[] = ['shop', 'street_tofu', 'skip'];
 export function nextInviteEvent(path: string): 'city_upgrade' | 'invalid' {
     return INVITE_PATHS.includes(path) ? 'city_upgrade' : 'invalid';
 }
+
+// ── 第一封信（PROG-2-12794）：旗標 openingLetter 關時整段不走；只用 storyMeta.seen，不加存檔欄位 ──
+
+/** 第一封信旗標（?openingLetter=1，預設關）；關的時候行為與舊版位元組相同 */
+export function openingLetterFlagged(search: string = previewSearch()): boolean {
+    return /[?&]openingLetter=1(&|$)/.test(search);
+}
+
+/** 讀完「有你的信」的 seen 鍵：有這把鍵就不再出現小卡 */
+export const letterReadSeenId = 'OPENING_letterRead';
+
+/**
+ * 邀約收掉之後要不要跑「占位城市升級」（寫 OPENING_upgrade）。
+ * 占位：真正的城市升級全屏之後由天下大地圖接；這裡只給 seen 鍵。
+ * 條件：旗標開、還沒升級過、邀約已完成（seen 有 inviteDone）或已跳過（skipped，只在記憶裡）。
+ */
+export function nextAfterInviteClosed(seen: Record<string, unknown> | undefined, flagOn: boolean, skipped: boolean = false): 'placeholder_upgrade' | 'none' {
+    if (!flagOn) return 'none';
+    if (seen?.[openingSeenId('upgrade')] !== undefined) return 'none';
+    return inviteDoneFromSeen(seen) || skipped ? 'placeholder_upgrade' : 'none';
+}
+
+/**
+ * 「有你的信」小卡要不要掛：旗標開、已過升級（OPENING_upgrade 有）、還沒讀過（無 OPENING_letterRead），
+ * 且沒有其他大廳視窗擋著、玩家能操作。非模態，只決定顯示與否，不擋推進一季與前往。
+ */
+export function letterHintVisible(seen: Record<string, unknown> | undefined, flagOn: boolean, otherWindowsOpen: boolean, canOperate: boolean): boolean {
+    return flagOn
+        && seen?.[openingSeenId('upgrade')] !== undefined
+        && seen?.[letterReadSeenId] === undefined
+        && !otherWindowsOpen
+        && canOperate;
+}
+
+/** 占位信文（每位女主角一封，只放文字；定稿由模擬市民給）。未列出的 id 用通用占位。 */
+const LETTER_PLACEHOLDER: Readonly<Record<string, string>> = Object.freeze({
+    'huang-yue-ying': '占位：黃月英的第一封信正文。',
+    'cai-yan': '占位：蔡琰的第一封信正文。',
+    'sun-shang-xiang': '占位：孫尚香的第一封信正文。',
+});
+
+/** 信文（占位）：依女主角 id 取一封；只給文字，不給立繪（女主角未成年） */
+export function letterLineFor(heroineId: string): string {
+    return LETTER_PLACEHOLDER[heroineId] ?? '占位：來信正文。';
+}
