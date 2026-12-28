@@ -151,7 +151,7 @@
       content: { sample: D.sample, segments: D.segments },
       situation: situationFor(pid, seq),
       history: historyOf(pid),
-      recent: box.letters.map(function (l) { return l.result.segIds; }).slice(-8),
+      recent: box.letters.map(function (l) { return l.result.segIds; }).slice(-12),
       rng: rng,
       mode: modeOf(seq),
       attitude: attitudeOf(pid),
@@ -653,7 +653,12 @@
   function noteCard(n) {
     var name = personOf(n.pid).name;
     if (n.kind === 'reply') {
-      return h('div', { cls: 'note-card' }, [name + ' 回信了（' + n.days + ' 天後寄到）']);
+      // 第六輪：「看回信」直接跳到她回信後寄來的那封（下一封信開頭就有她的回應）
+      var next = find(n.pid, n.afterSeq + 1);
+      var kids = [name + ' 回信了（' + n.days + ' 天後寄到）'];
+      if (next) kids.push(h('button', { cls: 'btn', on: { click: function () { actionOpen(n.pid, next.seq); } } }, ['看回信']));
+      else kids.push(h('p', { cls: 'muted' }, ['回信還在路上，寄到後會出現在信箱。']));
+      return h('div', { cls: 'note-card' }, kids);
     }
     var talk = HINT_TALK[n.pid][n.hint];
     return h('div', { cls: 'note-card' }, [

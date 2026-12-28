@@ -1246,22 +1246,6 @@
           "event": "neglect"
         },
         {
-          "id": "seg.hyy.mem.07",
-          "tone": "gentle",
-          "text": "前幾日咱們拌了兩句嘴，回頭想想其實是我太較真，這碗茶算我賠禮。",
-          "season": "any",
-          "trustRange": [
-            20,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "gentle"
-          ],
-          "needs": "event",
-          "event": "quarrel"
-        },
-        {
           "id": "seg.hyy.mem.08",
           "tone": "calm",
           "text": "上回「{lastWork}」留下的那點小問題，我順手畫了張簡圖，改天給你參考。",
@@ -1992,27 +1976,6 @@
           "attitude": "close",
           "event": "quarrel",
           "needs": "event"
-        },
-        {
-          "id": "seg.hyy.mem.cl4",
-          "tone": "warm",
-          "text": "「{lastFestival}」那天街上真熱鬧，下回咱們早點約好一起逛逛。{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "event": "festival",
-          "needs": "event"
         }
       ],
       "reply": [
@@ -2060,22 +2023,6 @@
           "canFollowTones": [
             "gentle",
             "calm"
-          ],
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.04",
-          "tone": "warm",
-          "text": "咱們想事情的路子還真有點像，這點我挺高興。",
-          "season": "any",
-          "trustRange": [
-            25,
-            100
-          ],
-          "canFollowTones": [
-            "gentle",
-            "warm",
-            "playful"
           ],
           "needs": "prev"
         },
@@ -2151,26 +2098,6 @@
           "id": "seg.hyy.add.rep.02",
           "tone": "warm",
           "text": "回得實在，我照著想了一遍，心裡舒坦。",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.f2",
-          "tone": "warm",
-          "text": "沒想到你也跟我想的一樣，看來咱們看事情的脾氣挺合拍。",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "friendly",
           "needs": "prev"
         },
         {
@@ -2378,33 +2305,6 @@
               "id": "b",
               "choiceZh": "壞了就修，修不好才換",
               "reactZh": "這話聽著真舒服，改天有壞掉的東西拿來我幫你修。"
-            }
-          ]
-        },
-        {
-          "id": "seg.hyy.q.08",
-          "tone": "playful",
-          "text": "如果下回咱們一起去茶館坐半個時辰，你想聽我聊機關還是聊街坊趣聞？{smile}",
-          "season": "any",
-          "trustRange": [
-            40,
-            100
-          ],
-          "canFollowTones": [
-            "playful",
-            "gentle",
-            "warm"
-          ],
-          "choices": [
-            {
-              "id": "a",
-              "choiceZh": "聊機關，聽妳講很有趣",
-              "reactZh": "那我先把圖紙收齊，保證這次講慢一點。{wink}"
-            },
-            {
-              "id": "b",
-              "choiceZh": "聊街坊趣聞，輕鬆點",
-              "reactZh": "好，我這幾天留心多聽兩段茶館八卦存著。{smile}"
             }
           ]
         },
@@ -2769,36 +2669,6 @@
           ]
         },
         {
-          "id": "seg.hyy.q.cl1",
-          "tone": "calm",
-          "text": "下回咱們去茶館坐半個時辰，你想聽我聊機關還是聊街坊趣聞？{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "choices": [
-            {
-              "id": "a",
-              "choiceZh": "聊機關，聽妳講很有趣",
-              "reactZh": "那我先把圖紙收齊，保證講慢點。{wink}"
-            },
-            {
-              "id": "b",
-              "choiceZh": "聊街坊趣聞，輕鬆點",
-              "reactZh": "好，我這幾天多聽兩段茶館趣聞存著。{smile}"
-            }
-          ]
-        },
-        {
           "id": "seg.hyy.q.cl2",
           "tone": "calm",
           "text": "我想替你做件順手的小木器，你最近最缺書架、茶盤還是鎮紙？{think}",
@@ -2855,36 +2725,6 @@
               "id": "b",
               "choiceZh": "有點怪，但我就喜歡這點",
               "reactZh": "哈哈，這算誇獎吧，我照單全收了。{wink}"
-            }
-          ]
-        },
-        {
-          "id": "seg.hyy.q.cl4",
-          "tone": "calm",
-          "text": "如果哪天咱們都忙完手頭大事，你最想先去哪裡喘口氣？{tea}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "choices": [
-            {
-              "id": "a",
-              "choiceZh": "找處安靜山坡吹風喝茶",
-              "reactZh": "那我帶上自己改的擋風茶爐一起去。{smile}"
-            },
-            {
-              "id": "b",
-              "choiceZh": "逛完大街每一家老店",
-              "reactZh": ""
             }
           ]
         }
@@ -3289,25 +3129,6 @@
           "id": "seg.hyy.cls.cl3",
           "tone": "tender",
           "text": "外頭風大，回府記得先喝口熱湯，有空來院裡坐坐。{tea}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close"
-        },
-        {
-          "id": "seg.hyy.cls.cl4",
-          "tone": "warm",
-          "text": "好啦，不耽誤你正事，等你忙完咱們茶館見！{smile}",
           "season": "any",
           "trustRange": [
             80,
@@ -4347,7 +4168,8 @@
             "warm"
           ],
           "needs": "event",
-          "event": "gift"
+          "event": "gift",
+          "attitude": "friendly"
         },
         {
           "id": "seg.ssx.mem.03",
@@ -5191,7 +5013,8 @@
             "playful",
             "warm"
           ],
-          "needs": "prev"
+          "needs": "prev",
+          "attitude": "friendly"
         },
         {
           "id": "seg.ssx.rep.02",
@@ -5206,7 +5029,8 @@
             "playful",
             "lively"
           ],
-          "needs": "prev"
+          "needs": "prev",
+          "attitude": "friendly"
         },
         {
           "id": "seg.ssx.rep.03",
@@ -5252,7 +5076,8 @@
             "lively",
             "playful"
           ],
-          "needs": "prev"
+          "needs": "prev",
+          "attitude": "friendly"
         },
         {
           "id": "seg.ssx.rep.06",

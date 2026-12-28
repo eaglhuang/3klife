@@ -215,6 +215,73 @@ const SEASON_PHRASE_TABLE: Record<RedLetterSeason, readonly string[]> = {
 };
 const SEASON_KEYS: readonly RedLetterSeason[] = ['spring', 'summer', 'autumn', 'winter'];
 
+/** 第六輪：同一件事（事件代號／器物話題）在這封數內不重講；開場、近況、往事共用 */
+const TOPIC_WINDOW = 12;
+const TOPIC_RULES: ReadonlyArray<{ id: string; re: RegExp }> = [
+    { id: 'wood-dust', re: /木屑|掃乾淨/ },
+    { id: 'horse', re: /小紅馬|刷毛|馬廄|刷馬/ },
+    { id: 'gift', re: /那份小禮|小禮/ },
+    { id: 'chestnut', re: /栗子/ },
+    { id: 'bow', re: /射箭|射靶|箭數|三十箭|射完|拉弓/ },
+    { id: 'waterwheel', re: /水車/ },
+    { id: 'lamp', re: /竹骨|提燈/ },
+    { id: 'job', re: /城西的差事|差事/ },
+    { id: 'kite', re: /風箏/ },
+    { id: 'sketch', re: /草圖|曲尺|木料/ },
+];
+/** 熱絡句：只給「友好」「親近」；普通與冷淡不用 */
+const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
+export function isHotText(text: string): boolean {
+    return HOT_RE.test(text);
+}
+export function topicsOfText(text: string): string[] {
+    return TOPIC_RULES.filter((r) => r.re.test(text)).map((r) => r.id);
+}
+const segTextCache = new WeakMap<object, Map<string, string>>();
+/** 段落 id → 原文（含主線原文），供話題比對 */
+function segTextIndex(content: RedLetterContent): Map<string, string> {
+    const cached = segTextCache.get(content.segments);
+    if (cached) return cached;
+    const m = new Map<string, string>();
+    for (const pid of Object.keys(content.segments.people)) {
+        const pool = content.segments.people[pid];
+        for (const slot of Object.keys(pool) as RedLetterSlot[]) for (const s of pool[slot] ?? []) m.set(s.id, s.text);
+    }
+    for (const pid of Object.keys(content.segments.extras ?? {})) {
+        const ex = content.segments.extras![pid];
+        for (const s of [...ex.major, ...ex.habit]) m.set(s.id, s.text);
+    }
+    for (const c of content.sample.characters) for (const l of c.letters) m.set(`main.${c.characterId}.${l.letterNo}`, l.bodyZh);
+    segTextCache.set(content.segments, m);
+    return m;
+}
+/** 往事封的話題集合：事件代號（ev:…）＋該事件的填詞所含話題 */
+function topicsOfEvent(content: RedLetterContent, k: RedLetterEventKind): string[] {
+    return [`ev:${k}`, ...topicsOfText(content.segments.events[k].fill)];
+}
+/** 近 TOPIC_WINDOW 封已用過的話題（依 recent 的段落 id 與 history 的往事） */
+function forbiddenTopics(input: RedLetterComposeInput): Set<string> {
+    const f = new Set<string>();
+    const idx = segTextIndex(input.content);
+    for (const group of input.recent.slice(-TOPIC_WINDOW)) {
+        for (const id of group) {
+            const t = idx.get(id);
+            if (t) for (const x of topicsOfText(t)) f.add(x);
+        }
+    }
+    for (const e of input.history) {
+        if (e.seq >= input.situation.seq - TOPIC_WINDOW && e.seq < input.situation.seq) {
+            const used = (e as RedLetterEntry & { usedEvents?: RedLetterEventKind[] }).usedEvents ?? [];
+            for (const k of used) for (const x of topicsOfEvent(input.content, k)) f.add(x);
+        }
+    }
+    return f;
+}
+/** 句子後多餘空格清掉（「。 」→「。」） */
+function tidy(text: string): string {
+    return text.replace(/([。！？])[ \t\u3000]+/g, '$1');
+}
+
 /** 文字（代入本季季節詞後）含有其他季的季節詞即為 true */
 function hasWrongSeasonWord(text: string, season: RedLetterSeason, seasonWords: Record<RedLetterSeason, string>): boolean {
     const rendered = text.split('{seasonWord}').join(seasonWords[season] ?? '');
@@ -349,14 +416,16 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
 
     const prev = previousAnswer(history, situation.seq);
     const noPrev = content.segments.noPrevLine[situation.personId] ?? '';
-    const prevLine = reactLineFor(content, situation.personId, prev) || noPrev;
+    const rawReact = reactLineFor(content, situation.personId, prev);
+    const prevLine = rawReact || noPrev;
+    const forbidMain = forbiddenTopics(input);
 
     const usedEvents: RedLetterEventKind[] = [];
     let body = letter.bodyZh;
     let reason = '主線原文';
     // 往事最多提 MEMORY_MAX_LETTERS 封：提滿的事件視同未勾，句子整句刪掉
     const evOk = (k: RedLetterEventKind): boolean =>
-        situation.events.includes(k) && memoryCountOf(history, k) < MEMORY_MAX_LETTERS;
+        situation.events.includes(k) && memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbidMain.has(`ev:${k}`);
     if (letter.alternateOpening) {
         const need = letter.alternateOpening.altWhen === 'no-work' ? 'work' : 'gift';
         if (!evOk(need)) {
@@ -380,6 +449,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
             body = dropSentencesWith(body, '{lastGift}');
         }
     }
+    const hadPrevPh = body.includes("{prevReplyLine}");
     body = fillPrev(body, prevLine);
 
     const trust = computeRedLetterTrust(situation.trust, history, content);
@@ -409,7 +479,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
     // 近兩季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
-    const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS
+    const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbidMain.has(`ev:${k}`)
         && people?.memory.some((s) => s.needs === 'event' && s.event === k && isLive(s)));
     if (plan && level !== 'cold' && supEvents.length > 0 && usedEvents.length === 0 && people) {
         const ev = pick(supEvents, input.rng);
@@ -432,7 +502,11 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
         mainLines.push({ slot: 'attitude-close', segId: `att.main.${situation.personId}.${level}.close`, text: attLines.close, reason: `態度 ${level} 的主線結尾` });
         segIds.push(`att.main.${situation.personId}.${level}.close`);
     }
-    const cappedMain = capEmojiLines(mainLines, situation.seq);
+    // 第六輪：接上一封的回法一定放在信首（主線原文沒有回應位時補一行）
+    const headLine: RedLetterComposedLine[] = rawReact && !hadPrevPh
+        ? [{ slot: "reply", segId: `reply.main.${situation.personId}.${situation.seq}`, text: rawReact, reason: "接上一封的回法（主線原文沒有回應位）" }]
+        : [];
+    const cappedMain = capEmojiLines([...headLine, ...mainLines].map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
     const text = cappedMain.map((l) => l.text).join('\n');
     return {
         personId: situation.personId,
@@ -486,13 +560,17 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     for (const group of recent.slice(-RECENT_WINDOW)) for (const id of group) recentIds.add(id);
     const eventTone = (k: RedLetterEventKind): RedLetterTone => content.segments.events[k].tone;
     const tenderMin = content.segments.trust.tenderMin;
+    const forbid = forbiddenTopics(input);
+    const topicBlocked = (text: string): boolean => topicsOfText(text).some((t) => forbid.has(t));
+    const mustReply = !!prevLine && attLevel !== 'cold';
 
     // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近兩季有互動要提到）
     // 往事：同一件最多提 MEMORY_MAX_LETTERS 封；冷淡只挑有冷淡往事段的
     const coldMemoryOk = (k: RedLetterEventKind): boolean =>
         people.memory.some((s) => s.attitude === 'cold' && s.event === k && isLive(s));
     const memEvents = situation.events.filter((k) =>
-        memoryCountOf(history, k) < MEMORY_MAX_LETTERS && (!(plan && attLevel === 'cold') || coldMemoryOk(k)));
+        memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbid.has(`ev:${k}`) && !topicsOfEvent(content, k).some((t) => forbid.has(t))
+        && (!(plan && attLevel === 'cold') || coldMemoryOk(k)));
     let memoryEvent: RedLetterEventKind | null = null;
     if (memEvents.length > 0) {
         const roll = plan ? true : rng() < EVENT_PICK_CHANCE;
@@ -551,7 +629,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         if (!plan && slot === 'question' && picks.length >= 4) continue;
         // 態度第二版：提問依態度機率；段數上限（保留一格給結尾）
         if (plan && slot === 'question' && (!plan.allowQuestion || rng() >= plan.questionChance)) continue;
-        if (plan && optional && picks.length >= cap - (hasClose ? 1 : 0)) continue;
+        if (plan && optional && !(slot === 'reply' && mustReply) && picks.length >= cap - (hasClose ? 1 : 0)) continue;
 
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
             if (slot === 'memory') {
@@ -564,7 +642,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         const attOk = (s: RedLetterSegmentEntry): boolean => {
             if (!plan) return !s.attitude;
             if (attLevel === 'cold') return s.attitude === 'cold';
-            return !s.attitude || s.attitude === attLevel || s.attitude === 'any';
+            // 熱絡句只給友好與親近；普通不用
+            if (isHotText(s.text) && attLevel !== 'friendly' && attLevel !== 'close') return false;
+            return !s.attitude || s.attitude === attLevel || s.attitude === 'any' || (s.attitude === 'friendly' && attLevel === 'close');
         };
         // 季節與信任區間（網頁日常段落才有；舊資料沒有這兩欄就不限）
         const seasonOk = (s: RedLetterSegmentEntry): boolean => !s.season || s.season === 'any' || s.season === situation.season;
@@ -578,6 +658,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (!attOk(s)) return false;
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
             if (recentIds.has(s.id)) return false;
+            if (topicBlocked(s.text)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
             if (hasWrongSeasonWord(s.text, situation.season, content.segments.seasonWords)) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;
@@ -605,7 +686,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             cands = pool.filter(baseOk);
         }
         if (cands.length === 0) {
-            if (optional) continue; // 條件不成立或池子不夠：這段省略，不留空段
+            if (optional && !(slot === 'reply' && mustReply)) continue; // 條件不成立或池子不夠：這段省略，不留空段
             // 必有段（開頭、近況、結尾）池子不夠：不硬拼
             throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
         }
@@ -637,6 +718,12 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             ?? []
         : statusChoices.length > 0 ? statusChoices : (content.segments.genericChoices[situation.personId] ?? []);
 
+    // 接上一封的回法：一定放在信首；池子用完就只放回法句本身
+    if (mustReply && !picks.some((p) => p.slot === 'reply')) {
+        picks.unshift({ slot: 'reply', seg: { id: `reply.bare.${situation.personId}.${situation.seq}`, tone: 'calm', text: '{prevReplyLine}' }, reason: '接上一封的回法（回應句池用完，只放回法）' });
+    }
+    const replyAt = picks.findIndex((p) => p.slot === 'reply');
+    if (mustReply && replyAt > 0) picks.unshift(...picks.splice(replyAt, 1));
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
     const lines: RedLetterComposedLine[] = picks.map((p) => {
         let text = p.seg.text;
@@ -655,7 +742,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
     });
 
-    const cappedLines = capEmojiLines(lines.filter((l) => l.text.trim() !== ''), situation.seq);
+    const cappedLines = capEmojiLines(lines.filter((l) => l.text.trim() !== '').map((l) => ({ ...l, text: tidy(l.text) })), situation.seq);
     return {
         personId: situation.personId,
         seq: situation.seq,

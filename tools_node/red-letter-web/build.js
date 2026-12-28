@@ -75,6 +75,8 @@ function assertSelfContained(html) {
 }
 
 /** 匯入檢查（建置與 audit 共用）：不綁定實際事件卻提到「玩家上封信」的句子不收（同 audit claimUnbound 規則） */
+/** 各人禁用詞（第六輪）：哈哈、咱們只給孫尚香；黃月英不用（匯入不合格不收） */
+const PERSON_BANNED = { huang_yueying: ['哈哈', '咱們'], sun_shangxiang: [] };
 const CLAIM_RE = /上封|上回|上次|上一封|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
 const EVENT_PH = ['{lastWork}', '{lastGift}', '{lastBattle}', '{lastFestival}', '{memoryLabel}'];
 const SENT_RE = /[^。！？\n]*[。！？]+(?:\{\w+\})*|[^。！？\n]+/g;
@@ -82,6 +84,9 @@ function assertImportable(segments) {
     const bad = [];
     for (const pid of Object.keys(segments.people)) {
         for (const slot of Object.keys(segments.people[pid])) {
+            for (const s of segments.people[pid][slot]) {
+                for (const w of PERSON_BANNED[pid] || []) if (s.text.includes(w)) bad.push(`${s.id} 禁用詞「${w}」: ${s.text}`);
+            }
             if (slot === 'memory') continue;
             for (const s of segments.people[pid][slot]) {
                 if (EVENT_PH.some((p) => s.text.includes(p))) continue;
