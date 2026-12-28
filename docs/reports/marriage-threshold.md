@@ -3,7 +3,7 @@
 路徑相對 `assets/`；簡稱 GS=`scripts/core/managers/GameSession.ts`、Life=`scripts/ui/life/cocos/LifeProtoScene.ts`、Lobby=`scripts/ui/scenes/LobbyScene.ts`、BSS=`scripts/core/systems/BondingSuccessService.ts`。
 
 **建議：甲（維持 70）。丙按現有設定在新開局觸發不到，建議刪除或另案重設計。**
-前提：「每季每人淨增上限 20」目前**查無實作**（`GS:3526-3535`、`GS:3553-3575`），下表是假設它上線後的推算。
+前提：下表以「每季每人淨增上限 20」上線為準。`fe7aeec738` 本身沒有這個上限；實作在補丁 `dc-26`。dc-26 **沒有**攔學府外出相遇（`GS:7411` 直接呼叫 `giftToFemale`）與傭兵試用好感，有用到這兩條時可能更快。
 
 ## 三案比較
 開局為第 1 年春＝第 1 季（`scripts/core/systems/GameClock.ts:64-66`）；第 1 年秋＝第 3 季；第 2 年春＝第 5 季。
