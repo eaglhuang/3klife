@@ -6,6 +6,7 @@ import { LegacyService } from '../assets/scripts/core/services/LegacyService';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import { setMountState } from '../assets/scripts/core/systems/mount/MountStable';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
@@ -125,6 +126,25 @@ export function createOwnershipLeaveSuite(): TestSuite {
             assert.isTrue(await s.makeLivingInstructor('cao'));
             await s.recordBattle(['zhao'], 'enemy-win', { battleClaimId: 'b2', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'zhao', winnerGeneralId: 'x', killed: true }] });
             assert.equals(null, s.leadGeneralId);
+        } finally { setPreviewUrlSwitches(false); host.location = old; }
+    });
+
+    suite.test('退役：坐騎回馬廄，不能再配給他', async () => {
+        const host = globalThis as { location?: { search?: string } };
+        const old = host.location;
+        host.location = { search: '?mount=1' };
+        setPreviewUrlSwitches(true);
+        try {
+            const s = build(66);
+            s.setAutoSave(false);
+            const horse = s.mountState.list[0];
+            setMountState({ list: [{ ...horse, h: 'cao' }] });
+            assert.equals('cao', s.mountState.list[0].h, '先配給 cao');
+            await s.retireGeneral('cao');
+            const after = s.mountState.list.find((r: { id: string }) => r.id === horse.id);
+            assert.isFalse(after.h === 'cao', '馬回馬廄');
+            const again = await s.assignMountTo(horse.id, 'cao', true);
+            assert.isFalse(!!again && again.ok);
         } finally { setPreviewUrlSwitches(false); host.location = old; }
     });
 

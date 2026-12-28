@@ -8552,10 +8552,10 @@ export class GameSession implements AcademyRecordPort {
             const who = mountPersonId(row.h);
             if (who === STABLE_HOLDER) continue;
             const found = this._rosterPersonsOf(who);
-            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g));
+            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard);
             if (usable) own.add(who);
             // 斬首的敵將也會以亡故狀態進名冊，所以死亡要看原本是不是自家人
-            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || g.faction === Faction.Player)) gone.add(who);
+            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || (g as { isMentorCard?: boolean }).isMentorCard || g.faction === Faction.Player)) gone.add(who);
         }
         this._mountOwnRiders = own;
         const next = stableMountsOf(state, gone);
@@ -8586,7 +8586,7 @@ export class GameSession implements AcademyRecordPort {
             const who = mountPersonId(row.h);
             const opening = mountDefOf(row.k)?.openingHolder;
             if (who === STABLE_HOLDER || (opening && mountPersonId(opening) === who)) continue;
-            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g))) gone.add(who);
+            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)) gone.add(who);
         }
         return stableMountsOf(state, gone);
     }
@@ -8702,7 +8702,7 @@ export class GameSession implements AcademyRecordPort {
         const state = this.mountState;
         if (!state) return null;
         const roster = this._roster.getAll()
-            .filter((g) => !isGeneralDead(g) && !isCaptive(g))
+            .filter((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
             .flatMap((g) => (g.templateId ? [g.id, g.templateId] : [g.id]));
         const result = assignMount(state, rowId, generalId, roster, confirmed);
         if (result.ok) await this._commitMounts(result.state);
