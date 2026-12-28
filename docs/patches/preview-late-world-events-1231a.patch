@@ -1,0 +1,2399 @@
+diff --git a/assets/resources/data/world-stage/late-world-event-catalog.json b/assets/resources/data/world-stage/late-world-event-catalog.json
+new file mode 100644
+index 0000000000..b4a27bf0eb
+--- /dev/null
++++ b/assets/resources/data/world-stage/late-world-event-catalog.json
+@@ -0,0 +1,1611 @@
++{
++  "_comment": "預覽版（?lateWorldEvents=1 才併入）：第 7～10 年才出現的天下大勢事件，共 18 件（12 件基本事件＋4 件後續，後續依關係區間觸發；第 8 年起另加 2 件，季 28、32 起）；數值與權重皆為暫定，待數值企劃定案。季序號 0＝第一年春，故第 7 年春＝24、第 10 年冬＝39。minSeason／maxSeason 只由 LateWorldEvents.ts 讀取；其餘欄位與 world-event-catalog.json 同格式。效果只用既有 role／stat，數值落在主目錄既有範圍內。文字 key 的繁中後備字見 WorldEventPendingText.ts 與 i18n-requests/late-world-events-1231.json（暫定）。",
++  "schemaVersion": 1,
++  "previewOnly": true,
++  "events": [
++    {
++      "id": "late_canal_cost_share",
++      "kind": "domestic",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "autumn"
++        ],
++        "strength": "any",
++        "relation": [
++          -30,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 10,
++      "personalityCoef": {
++        "ambition": 0.5,
++        "caution": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_canal_cost_share.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "share_cost",
++          "labelKey": "world.event.late_canal_cost_share.choice.share_cost",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -150
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 10
++            }
++          ]
++        },
++        {
++          "id": "send_workers",
++          "labelKey": "world.event.late_canal_cost_share.choice.send_workers",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -100
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            }
++          ]
++        },
++        {
++          "id": "decline",
++          "labelKey": "world.event.late_canal_cost_share.choice.decline",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -6
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 40
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_scholar_exchange",
++      "kind": "summit",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "autumn"
++        ],
++        "strength": "any",
++        "relation": [
++          -20,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 9,
++      "personalityCoef": {
++        "honor": 0.6,
++        "charm": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_scholar_exchange.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "send_scholars",
++          "labelKey": "world.event.late_scholar_exchange.choice.send_scholars",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -60
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "exchange_books",
++          "labelKey": "world.event.late_scholar_exchange.choice.exchange_books",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -20
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 3
++            }
++          ]
++        },
++        {
++          "id": "decline",
++          "labelKey": "world.event.late_scholar_exchange.choice.decline",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -4
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": -1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_grain_for_silver",
++      "kind": "trade",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -10,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 12,
++      "personalityCoef": {
++        "greed": 0.6,
++        "cunning": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_grain_for_silver.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "buy_grain",
++          "labelKey": "world.event.late_grain_for_silver.choice.buy_grain",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -120
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 150
++            }
++          ]
++        },
++        {
++          "id": "sell_grain",
++          "labelKey": "world.event.late_grain_for_silver.choice.sell_grain",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -120
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 200
++            }
++          ]
++        },
++        {
++          "id": "ignore",
++          "labelKey": "world.event.late_grain_for_silver.choice.ignore",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_plague_medicine",
++      "kind": "disaster",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "summer"
++        ],
++        "strength": "any",
++        "relation": [
++          -100,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 10,
++      "personalityCoef": {
++        "caution": 0.5,
++        "honor": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_plague_medicine.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "send_medicine",
++          "labelKey": "world.event.late_plague_medicine.choice.send_medicine",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -80
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 10
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "send_silver",
++          "labelKey": "world.event.late_plague_medicine.choice.send_silver",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -150
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            }
++          ]
++        },
++        {
++          "id": "keep_stock",
++          "labelKey": "world.event.late_plague_medicine.choice.keep_stock",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -5
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_bandit_intel_swap",
++      "kind": "intel",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer",
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -10,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 9,
++      "personalityCoef": {
++        "cunning": 0.7,
++        "caution": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_bandit_intel_swap.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "trade_map",
++          "labelKey": "world.event.late_bandit_intel_swap.choice.trade_map",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -30
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "sell_info",
++          "labelKey": "world.event.late_bandit_intel_swap.choice.sell_info",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 100
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -6
++            }
++          ]
++        },
++        {
++          "id": "ignore",
++          "labelKey": "world.event.late_bandit_intel_swap.choice.ignore",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -1
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_border_market",
++      "kind": "trade",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer"
++        ],
++        "strength": "any",
++        "relation": [
++          -20,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 10,
++      "personalityCoef": {
++        "greed": 0.8,
++        "honor": -0.2
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_border_market.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "join_market",
++          "labelKey": "world.event.late_border_market.choice.join_market",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 150
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -100
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 5
++            }
++          ]
++        },
++        {
++          "id": "levy_tax",
++          "labelKey": "world.event.late_border_market.choice.levy_tax",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 250
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -6
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            }
++          ]
++        },
++        {
++          "id": "close_market",
++          "labelKey": "world.event.late_border_market.choice.close_market",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 60
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 2
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_copied_scrolls",
++      "kind": "gift",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer",
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -10,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 9,
++      "personalityCoef": {
++        "honor": 0.5,
++        "charm": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_copied_scrolls.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "return_copy",
++          "labelKey": "world.event.late_copied_scrolls.choice.return_copy",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -60
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 8
++            }
++          ]
++        },
++        {
++          "id": "accept_gift",
++          "labelKey": "world.event.late_copied_scrolls.choice.accept_gift",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -20
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 3
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "refuse_gift",
++          "labelKey": "world.event.late_copied_scrolls.choice.refuse_gift",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -4
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": -1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_granary_audit",
++      "kind": "domestic",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -40,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 8,
++      "personalityCoef": {
++        "cunning": 0.5,
++        "caution": 0.5
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_granary_audit.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "open_ledger",
++          "labelKey": "world.event.late_granary_audit.choice.open_ledger",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -40
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 4
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -1
++            }
++          ]
++        },
++        {
++          "id": "show_part",
++          "labelKey": "world.event.late_granary_audit.choice.show_part",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 20
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -1
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "refuse_audit",
++          "labelKey": "world.event.late_granary_audit.choice.refuse_audit",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -8
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_refugee_crossing",
++      "kind": "unrest",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -30,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 10,
++      "personalityCoef": {
++        "honor": 0.5,
++        "greed": -0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_refugee_crossing.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "settle",
++          "labelKey": "world.event.late_refugee_crossing.choice.settle",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -200
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 3
++            }
++          ]
++        },
++        {
++          "id": "return_home",
++          "labelKey": "world.event.late_refugee_crossing.choice.return_home",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -60
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -3
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 50
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_flood_labor_offer",
++      "kind": "disaster",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "summer",
++          "autumn"
++        ],
++        "strength": "any",
++        "relation": [
++          -100,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 10,
++      "personalityCoef": {
++        "honor": 0.4,
++        "caution": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_flood_labor_offer.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "accept_help",
++          "labelKey": "world.event.late_flood_labor_offer.choice.accept_help",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -120
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "pay_wages",
++          "labelKey": "world.event.late_flood_labor_offer.choice.pay_wages",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -120
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 1
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "decline_help",
++          "labelKey": "world.event.late_flood_labor_offer.choice.decline_help",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -4
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 60
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_rumor_spread",
++      "kind": "scheme",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer",
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -20,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 8,
++      "personalityCoef": {
++        "cunning": 0.8,
++        "aggression": 0.3,
++        "honor": -0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_rumor_spread.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "expose",
++          "labelKey": "world.event.late_rumor_spread.choice.expose",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -6
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 20
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "quiet_fix",
++          "labelKey": "world.event.late_rumor_spread.choice.quiet_fix",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -80
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 2
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "ignore",
++          "labelKey": "world.event.late_rumor_spread.choice.ignore",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 40
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_envoy_peace_terms",
++      "kind": "diplomacy",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -40,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 9,
++      "personalityCoef": {
++        "honor": 0.6,
++        "aggression": -0.3,
++        "ambition": -0.2
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_envoy_peace_terms.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "sign_peace",
++          "labelKey": "world.event.late_envoy_peace_terms.choice.sign_peace",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 8
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -60
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "demand_tribute",
++          "labelKey": "world.event.late_envoy_peace_terms.choice.demand_tribute",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 150
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -8
++            }
++          ]
++        },
++        {
++          "id": "refuse_talks",
++          "labelKey": "world.event.late_envoy_peace_terms.choice.refuse_talks",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -10
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_followup_grateful_gift",
++      "kind": "gift",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer",
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          25,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 12,
++      "personalityCoef": {
++        "honor": 0.5,
++        "charm": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_followup_grateful_gift.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "return_gift",
++          "labelKey": "world.event.late_followup_grateful_gift.choice.return_gift",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -40
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 5
++            }
++          ]
++        },
++        {
++          "id": "keep_gift",
++          "labelKey": "world.event.late_followup_grateful_gift.choice.keep_gift",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": 30
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "decline_gift",
++          "labelKey": "world.event.late_followup_grateful_gift.choice.decline_gift",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 30
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -3
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_followup_grudge_petition",
++      "kind": "unrest",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer",
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          -100,
++          -25
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 12,
++      "personalityCoef": {
++        "honor": 0.5,
++        "greed": -0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_followup_grudge_petition.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "compensate",
++          "labelKey": "world.event.late_followup_grudge_petition.choice.compensate",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -120
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 8
++            }
++          ]
++        },
++        {
++          "id": "punish_officials",
++          "labelKey": "world.event.late_followup_grudge_petition.choice.punish_officials",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 3
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -40
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 2
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": -1
++            }
++          ]
++        },
++        {
++          "id": "ignore_petition",
++          "labelKey": "world.event.late_followup_grudge_petition.choice.ignore_petition",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -5
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 40
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_followup_renew_alliance",
++      "kind": "diplomacy",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "autumn",
++          "winter"
++        ],
++        "strength": "any",
++        "relation": [
++          20,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 12,
++      "personalityCoef": {
++        "honor": 0.6,
++        "ambition": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_followup_renew_alliance.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "renew",
++          "labelKey": "world.event.late_followup_renew_alliance.choice.renew",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -80
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "delay_reply",
++          "labelKey": "world.event.late_followup_renew_alliance.choice.delay_reply",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -2
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 20
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        },
++        {
++          "id": "refuse_renew",
++          "labelKey": "world.event.late_followup_renew_alliance.choice.refuse_renew",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -8
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 50
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_followup_cold_shoulder",
++      "kind": "summit",
++      "minSeason": 24,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer"
++        ],
++        "strength": "any",
++        "relation": [
++          -60,
++          -10
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 12,
++      "personalityCoef": {
++        "honor": 0.4,
++        "caution": 0.4
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_followup_cold_shoulder.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "visit_envoy",
++          "labelKey": "world.event.late_followup_cold_shoulder.choice.visit_envoy",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -60
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            }
++          ]
++        },
++        {
++          "id": "write_back",
++          "labelKey": "world.event.late_followup_cold_shoulder.choice.write_back",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 1
++            },
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -30
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": -1
++            }
++          ]
++        },
++        {
++          "id": "ignore_envoy",
++          "labelKey": "world.event.late_followup_cold_shoulder.choice.ignore_envoy",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -3
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 20
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": -2
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_grand_survey_request",
++      "kind": "domestic",
++      "minSeason": 28,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "autumn"
++        ],
++        "strength": "any",
++        "relation": [
++          -20,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 8,
++      "personalityCoef": {
++        "ambition": 0.4,
++        "caution": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_grand_survey_request.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "send_surveyors",
++          "labelKey": "world.event.late_grand_survey_request.choice.send_surveyors",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": -100
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 8
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "refuse_survey",
++          "labelKey": "world.event.late_grand_survey_request.choice.refuse_survey",
++          "effects": [
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -6
++            },
++            {
++              "role": "player",
++              "stat": "money",
++              "delta": 40
++            }
++          ]
++        },
++        {
++          "id": "share_maps",
++          "labelKey": "world.event.late_grand_survey_request.choice.share_maps",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -60
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 4
++            },
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 1
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "id": "late_last_contest_levy",
++      "kind": "domestic",
++      "minSeason": 32,
++      "maxSeason": 39,
++      "trigger": {
++        "seasons": [
++          "spring",
++          "summer"
++        ],
++        "strength": "any",
++        "relation": [
++          -40,
++          100
++        ],
++        "needsTarget": false
++      },
++      "baseWeight": 7,
++      "personalityCoef": {
++        "ambition": 0.4,
++        "caution": 0.3
++      },
++      "effects": [],
++      "headlineKey": "world.event.late_last_contest_levy.headline",
++      "involvesPlayer": true,
++      "declaration": false,
++      "harassment": false,
++      "playerChoices": [
++        {
++          "id": "send_troops",
++          "labelKey": "world.event.late_last_contest_levy.choice.send_troops",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "troops",
++              "delta": -50
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 10
++            },
++            {
++              "role": "player",
++              "stat": "prestige",
++              "delta": 2
++            }
++          ]
++        },
++        {
++          "id": "hold_border",
++          "labelKey": "world.event.late_last_contest_levy.choice.hold_border",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "morale",
++              "delta": 2
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": -4
++            }
++          ]
++        },
++        {
++          "id": "send_grain",
++          "labelKey": "world.event.late_last_contest_levy.choice.send_grain",
++          "effects": [
++            {
++              "role": "player",
++              "stat": "grain",
++              "delta": -150
++            },
++            {
++              "role": "actor",
++              "stat": "relation",
++              "delta": 6
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+diff --git a/assets/scripts/core/systems/LateWorldEvents.ts b/assets/scripts/core/systems/LateWorldEvents.ts
+new file mode 100644
+index 0000000000..8243081eb5
+--- /dev/null
++++ b/assets/scripts/core/systems/LateWorldEvents.ts
+@@ -0,0 +1,25 @@
++// @spec-source → 天下大勢事件（第 7～10 年新事件，預覽版）
++/**
++ * LateWorldEvents — 第 7～10 年才出現的天下大勢事件（預覽版，預設關）。
++ *
++ * 只做兩件事：旗標判斷，以及依季序號取出本季可用的條目（季序號 0＝第一年春，第 7 年春＝24，第 10 年冬＝39）。
++ * 條目原文在 late-world-event-catalog.json；併入目錄由 WorldStageDirector.runWorldStageSeason 負責，發生器核心不動。
++ */
++import { PREVIEW } from 'cc/env';
++import lateCatalogJson from '../../../resources/data/world-stage/late-world-event-catalog.json';
++
++/** 只有預覽建置且網址帶 ?lateWorldEvents=1 才併入（同 IntelPurchaseModel 的寫法） */
++export function lateWorldEventsFlagged(preview: boolean = PREVIEW, search?: string): boolean {
++    if (!preview) return false;
++    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    return /[?&]lateWorldEvents=1(&|$)/.test(query);
++}
++
++interface LateCatalogRaw {
++    readonly events: readonly ({ readonly minSeason: number; readonly maxSeason: number } & Record<string, unknown>)[];
++}
++
++/** 本季（季序號）落在年份窗內的新事件原始條目；交給 normalizeCatalog 轉成目錄條目 */
++export function lateWorldEntriesFor(season: number, raw: LateCatalogRaw = lateCatalogJson as unknown as LateCatalogRaw): Record<string, unknown>[] {
++    return raw.events.filter((e) => season >= e.minSeason && season <= e.maxSeason);
++}
+diff --git a/assets/scripts/core/systems/WorldEventPendingText.ts b/assets/scripts/core/systems/WorldEventPendingText.ts
+index efac7aa3f6..a55a71b848 100644
+--- a/assets/scripts/core/systems/WorldEventPendingText.ts
++++ b/assets/scripts/core/systems/WorldEventPendingText.ts
+@@ -15,4 +15,76 @@ export const WORLD_EVENT_PENDING_ZH: Readonly<Record<string, string>> = {
+     'world.event.barbarian_nanman_seven_captures.choice.release': '請他吃頓飯，再放他回去',
+     'world.event.barbarian_nanman_seven_captures.choice.hold': '先關起來，等他想通',
+     'world.event.barbarian_nanman_seven_captures.choice.ignore': '不理他，讓部下處理',
++    // 第 7～10 年新事件（預覽版，?lateWorldEvents=1 才出現；暫定，對應 i18n-requests/late-world-events-1231.json）
++    'world.event.late_canal_cost_share.headline': '鄰州要修一段水渠，來信請主公出錢出力，說成了大家都有田種。',
++    'world.event.late_canal_cost_share.choice.share_cost': '出資分攤修渠的銀兩',
++    'world.event.late_canal_cost_share.choice.send_workers': '派出民夫，自備口糧',
++    'world.event.late_canal_cost_share.choice.decline': '婉拒，說自家田也缺水',
++    'world.event.late_scholar_exchange.headline': '鄰國來信，問能否互派學者，各自講學、交換抄本。',
++    'world.event.late_scholar_exchange.choice.send_scholars': '派學者前往講學',
++    'world.event.late_scholar_exchange.choice.exchange_books': '只交換抄本，不派人',
++    'world.event.late_scholar_exchange.choice.decline': '推說學府人手不足',
++    'world.event.late_grain_for_silver.headline': '鄰國缺糧，使者說願以銀換糧，價錢比市集便宜一成。',
++    'world.event.late_grain_for_silver.choice.buy_grain': '用銀子換一批糧',
++    'world.event.late_grain_for_silver.choice.sell_grain': '把餘糧賣給對方',
++    'world.event.late_grain_for_silver.choice.ignore': '不理會這樁買賣',
++    'world.event.late_plague_medicine.headline': '疫病順著商路北上，鄰州的藥鋪先告急，大夫說要盡快備藥。',
++    'world.event.late_plague_medicine.choice.send_medicine': '送出藥材，救急為先',
++    'world.event.late_plague_medicine.choice.send_silver': '出銀請大夫過去看診',
++    'world.event.late_plague_medicine.choice.keep_stock': '藥材留著自家用',
++    'world.event.late_bandit_intel_swap.headline': '鄰國探子捎來口信，願拿山匪去向換主公手上一份糧道圖。',
++    'world.event.late_bandit_intel_swap.choice.trade_map': '交換情報，互通有無',
++    'world.event.late_bandit_intel_swap.choice.sell_info': '把情報賣個好價錢',
++    'world.event.late_bandit_intel_swap.choice.ignore': '不予理會，由他去',
++    'world.event.late_border_market.headline': '邊境要開一場互市，兩邊商賈都想來擺攤，請主公定章程。',
++    'world.event.late_border_market.choice.join_market': '派官吏同開，拿存糧做本',
++    'world.event.late_border_market.choice.levy_tax': '只管收稅，不多過問',
++    'world.event.late_border_market.choice.close_market': '封市，不許私下交易',
++    'world.event.late_copied_scrolls.headline': '鄰國送來一套手抄兵書殘卷，附信說願互換抄寫。',
++    'world.event.late_copied_scrolls.choice.return_copy': '回贈一套抄本',
++    'world.event.late_copied_scrolls.choice.accept_gift': '收下，回信致謝',
++    'world.event.late_copied_scrolls.choice.refuse_gift': '原物退回，婉言推辭',
++    'world.event.late_granary_audit.headline': '鄰國來使說要到糧倉看一看，順便查查帳目，語氣很客氣。',
++    'world.event.late_granary_audit.choice.open_ledger': '開帳冊，請他過目',
++    'world.event.late_granary_audit.choice.show_part': '只讓他看一半帳',
++    'world.event.late_granary_audit.choice.refuse_audit': '謝絕入內，說糧倉重地',
++    'world.event.late_refugee_crossing.headline': '鄰境流民越過界河，衣衫破舊，請求在此暫住。',
++    'world.event.late_refugee_crossing.choice.settle': '安置屯田，供給口糧',
++    'world.event.late_refugee_crossing.choice.return_home': '給些路費，遣回原地',
++    'world.event.late_flood_labor_offer.headline': '大水漫過河堤，鄰國願派工匠來幫忙築堤，只求糧食稍作回報。',
++    'world.event.late_flood_labor_offer.choice.accept_help': '收下援手，出糧謝之',
++    'world.event.late_flood_labor_offer.choice.pay_wages': '出銀子雇工修堤',
++    'world.event.late_flood_labor_offer.choice.decline_help': '婉謝，自家修築',
++    'world.event.late_rumor_spread.headline': '市井傳言某處鬧饑荒，源頭似乎指向鄰國的商隊。',
++    'world.event.late_rumor_spread.choice.expose': '查明來源，當眾澄清',
++    'world.event.late_rumor_spread.choice.quiet_fix': '暗中派人收拾殘局',
++    'world.event.late_rumor_spread.choice.ignore': '不理會，任其自己散去',
++    'world.event.late_envoy_peace_terms.headline': '鄰國遣使求和，願止息邊境摩擦，但要主公認下彼此界線。',
++    'world.event.late_envoy_peace_terms.choice.sign_peace': '簽下和約，贈糧為禮',
++    'world.event.late_envoy_peace_terms.choice.demand_tribute': '要對方納貢，才肯議和',
++    'world.event.late_envoy_peace_terms.choice.refuse_talks': '拒絕議和，繼續對峙',
++    'world.event.late_followup_grateful_gift.headline': '鄰國送來一對玉璧，附信說感念舊日的情分，請主公笑納。',
++    'world.event.late_followup_grateful_gift.choice.return_gift': '回贈一份厚禮',
++    'world.event.late_followup_grateful_gift.choice.keep_gift': '只收下，不回禮',
++    'world.event.late_followup_grateful_gift.choice.decline_gift': '婉拒，原物退回',
++    'world.event.late_followup_grudge_petition.headline': '鄰境百姓因舊事心懷怨氣，遞來訴狀，要主公給個說法。',
++    'world.event.late_followup_grudge_petition.choice.compensate': '賠償受害人家的損失',
++    'world.event.late_followup_grudge_petition.choice.punish_officials': '查辦相關官吏，以正視聽',
++    'world.event.late_followup_grudge_petition.choice.ignore_petition': '不予理會，打發回去',
++    'world.event.late_followup_renew_alliance.headline': '鄰國說舊情猶在，願再續前盟，但要主公先表個態。',
++    'world.event.late_followup_renew_alliance.choice.renew': '重新結盟，贈糧為誠',
++    'world.event.late_followup_renew_alliance.choice.delay_reply': '暫不回覆，再觀望',
++    'world.event.late_followup_renew_alliance.choice.refuse_renew': '婉言謝絕，不再結盟',
++    'world.event.late_followup_cold_shoulder.headline': '鄰國使者站在台階下，不肯上前，只留下一封冷淡的回函。',
++    'world.event.late_followup_cold_shoulder.choice.visit_envoy': '親自登門，備禮致歉',
++    'world.event.late_followup_cold_shoulder.choice.write_back': '回一封客氣的信',
++    'world.event.late_followup_cold_shoulder.choice.ignore_envoy': '不理會，任其離去',
++    'world.event.late_grand_survey_request.headline': '天下將定，各國都想要一本新的地志，來信請主公派人同修。',
++    'world.event.late_grand_survey_request.choice.send_surveyors': '派人同修地志，出錢出力',
++    'world.event.late_grand_survey_request.choice.refuse_survey': '婉拒，不插手地志',
++    'world.event.late_grand_survey_request.choice.share_maps': '借出舊圖，附上一批糧秣',
++    'world.event.late_last_contest_levy.headline': '諸侯都在最後一場爭衡，請主公撥兵助陣，或先守住自家邊界。',
++    'world.event.late_last_contest_levy.choice.send_troops': '撥出一支兵馬助陣',
++    'world.event.late_last_contest_levy.choice.hold_border': '按兵不動，固守邊界',
++    'world.event.late_last_contest_levy.choice.send_grain': '不出兵，改運糧草過去',
+ };
+diff --git a/assets/scripts/core/systems/WorldStageDirector.ts b/assets/scripts/core/systems/WorldStageDirector.ts
+index 1a42c827d8..6aa7730b24 100644
+--- a/assets/scripts/core/systems/WorldStageDirector.ts
++++ b/assets/scripts/core/systems/WorldStageDirector.ts
+@@ -32,6 +32,7 @@ import catalogJson from '../../../resources/data/world-stage/world-event-catalog
+ import stringsJson from '../../../resources/data/world-stage/world-event-strings.json';
+ import generalsJson from '../../../resources/data/world-stage/nation-generals.json';
+ import { WORLD_EVENT_PENDING_ZH } from './WorldEventPendingText';
++import { lateWorldEntriesFor, lateWorldEventsFlagged } from './LateWorldEvents';
+ 
+ /** 刺殺致死的文字 key（內文含 {name}） */
+ /** 陣亡的白話句（輕鬆寫法，不血腥）：告老還鄉／下落不明二選一 */
+@@ -524,7 +525,10 @@ export interface WorldStageSeasonOutput {
+ export function runWorldStageSeason(input: WorldStageSeasonInput): WorldStageSeasonOutput {
+     const regionByNation = new Map<string, string>();
+     for (const [provinceId, ownerId] of Object.entries(input.mapOwners)) if (!regionByNation.has(ownerId)) regionByNation.set(ownerId, provinceId);
+-    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save, ...(input.beauty ? { beauty: input.beauty } : {}) });
++    /** 預覽版：?lateWorldEvents=1 才併入第 7～10 年的新事件；沒開或本季不在年份窗內，走原路徑 */
++    const late = lateWorldEventsFlagged() ? lateWorldEntriesFor(input.season) : [];
++    const lateData = late.length > 0 ? { ...loadWorldStageData(), catalog: [...loadWorldStageData().catalog, ...normalizeCatalog({ events: late })] } : undefined;
++    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save, ...(input.beauty ? { beauty: input.beauty } : {}), ...(lateData ? { data: lateData } : {}) });
+     const marriages = rollSeasonLordMarriages(input.season, input.nations, loadWorldStageData());
+     const drawn = [...directed.events, ...marriages];
+     const inputs = input.revise ? [...input.revise(drawn)] : drawn;
+diff --git a/i18n-requests/late-world-events-1231.json b/i18n-requests/late-world-events-1231.json
+new file mode 100644
+index 0000000000..ad32d297e9
+--- /dev/null
++++ b/i18n-requests/late-world-events-1231.json
+@@ -0,0 +1,502 @@
++{
++  "task": "preview-lateWorldEvents-1231",
++  "requests": [
++    {
++      "key": "world.event.late_canal_cost_share.headline",
++      "zhTW": "鄰州要修一段水渠，來信請主公出錢出力，說成了大家都有田種。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_canal_cost_share.choice.share_cost",
++      "zhTW": "出資分攤修渠的銀兩",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_canal_cost_share.choice.send_workers",
++      "zhTW": "派出民夫，自備口糧",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_canal_cost_share.choice.decline",
++      "zhTW": "婉拒，說自家田也缺水",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_scholar_exchange.headline",
++      "zhTW": "鄰國來信，問能否互派學者，各自講學、交換抄本。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_scholar_exchange.choice.send_scholars",
++      "zhTW": "派學者前往講學",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_scholar_exchange.choice.exchange_books",
++      "zhTW": "只交換抄本，不派人",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_scholar_exchange.choice.decline",
++      "zhTW": "推說學府人手不足",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grain_for_silver.headline",
++      "zhTW": "鄰國缺糧，使者說願以銀換糧，價錢比市集便宜一成。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_grain_for_silver.choice.buy_grain",
++      "zhTW": "用銀子換一批糧",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grain_for_silver.choice.sell_grain",
++      "zhTW": "把餘糧賣給對方",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grain_for_silver.choice.ignore",
++      "zhTW": "不理會這樁買賣",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_plague_medicine.headline",
++      "zhTW": "疫病順著商路北上，鄰州的藥鋪先告急，大夫說要盡快備藥。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_plague_medicine.choice.send_medicine",
++      "zhTW": "送出藥材，救急為先",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_plague_medicine.choice.send_silver",
++      "zhTW": "出銀請大夫過去看診",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_plague_medicine.choice.keep_stock",
++      "zhTW": "藥材留著自家用",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_bandit_intel_swap.headline",
++      "zhTW": "鄰國探子捎來口信，願拿山匪去向換主公手上一份糧道圖。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_bandit_intel_swap.choice.trade_map",
++      "zhTW": "交換情報，互通有無",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_bandit_intel_swap.choice.sell_info",
++      "zhTW": "把情報賣個好價錢",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_bandit_intel_swap.choice.ignore",
++      "zhTW": "不予理會，由他去",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_border_market.headline",
++      "zhTW": "邊境要開一場互市，兩邊商賈都想來擺攤，請主公定章程。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_border_market.choice.join_market",
++      "zhTW": "派官吏同開，拿存糧做本",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_border_market.choice.levy_tax",
++      "zhTW": "只管收稅，不多過問",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_border_market.choice.close_market",
++      "zhTW": "封市，不許私下交易",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_copied_scrolls.headline",
++      "zhTW": "鄰國送來一套手抄兵書殘卷，附信說願互換抄寫。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_copied_scrolls.choice.return_copy",
++      "zhTW": "回贈一套抄本",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_copied_scrolls.choice.accept_gift",
++      "zhTW": "收下，回信致謝",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_copied_scrolls.choice.refuse_gift",
++      "zhTW": "原物退回，婉言推辭",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_granary_audit.headline",
++      "zhTW": "鄰國來使說要到糧倉看一看，順便查查帳目，語氣很客氣。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_granary_audit.choice.open_ledger",
++      "zhTW": "開帳冊，請他過目",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_granary_audit.choice.show_part",
++      "zhTW": "只讓他看一半帳",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_granary_audit.choice.refuse_audit",
++      "zhTW": "謝絕入內，說糧倉重地",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_refugee_crossing.headline",
++      "zhTW": "鄰境流民越過界河，衣衫破舊，請求在此暫住。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_refugee_crossing.choice.settle",
++      "zhTW": "安置屯田，供給口糧",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_refugee_crossing.choice.return_home",
++      "zhTW": "給些路費，遣回原地",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_flood_labor_offer.headline",
++      "zhTW": "大水漫過河堤，鄰國願派工匠來幫忙築堤，只求糧食稍作回報。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_flood_labor_offer.choice.accept_help",
++      "zhTW": "收下援手，出糧謝之",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_flood_labor_offer.choice.pay_wages",
++      "zhTW": "出銀子雇工修堤",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_flood_labor_offer.choice.decline_help",
++      "zhTW": "婉謝，自家修築",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_rumor_spread.headline",
++      "zhTW": "市井傳言某處鬧饑荒，源頭似乎指向鄰國的商隊。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_rumor_spread.choice.expose",
++      "zhTW": "查明來源，當眾澄清",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_rumor_spread.choice.quiet_fix",
++      "zhTW": "暗中派人收拾殘局",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_rumor_spread.choice.ignore",
++      "zhTW": "不理會，任其自己散去",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_envoy_peace_terms.headline",
++      "zhTW": "鄰國遣使求和，願止息邊境摩擦，但要主公認下彼此界線。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_envoy_peace_terms.choice.sign_peace",
++      "zhTW": "簽下和約，贈糧為禮",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_envoy_peace_terms.choice.demand_tribute",
++      "zhTW": "要對方納貢，才肯議和",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_envoy_peace_terms.choice.refuse_talks",
++      "zhTW": "拒絕議和，繼續對峙",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grateful_gift.headline",
++      "zhTW": "鄰國送來一對玉璧，附信說感念舊日的情分，請主公笑納。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_followup_grateful_gift.choice.return_gift",
++      "zhTW": "回贈一份厚禮",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grateful_gift.choice.keep_gift",
++      "zhTW": "只收下，不回禮",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grateful_gift.choice.decline_gift",
++      "zhTW": "婉拒，原物退回",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grudge_petition.headline",
++      "zhTW": "鄰境百姓因舊事心懷怨氣，遞來訴狀，要主公給個說法。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_followup_grudge_petition.choice.compensate",
++      "zhTW": "賠償受害人家的損失",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grudge_petition.choice.punish_officials",
++      "zhTW": "查辦相關官吏，以正視聽",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_grudge_petition.choice.ignore_petition",
++      "zhTW": "不予理會，打發回去",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_renew_alliance.headline",
++      "zhTW": "鄰國說舊情猶在，願再續前盟，但要主公先表個態。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_followup_renew_alliance.choice.renew",
++      "zhTW": "重新結盟，贈糧為誠",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_renew_alliance.choice.delay_reply",
++      "zhTW": "暫不回覆，再觀望",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_renew_alliance.choice.refuse_renew",
++      "zhTW": "婉言謝絕，不再結盟",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_cold_shoulder.headline",
++      "zhTW": "鄰國使者站在台階下，不肯上前，只留下一封冷淡的回函。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 7～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_followup_cold_shoulder.choice.visit_envoy",
++      "zhTW": "親自登門，備禮致歉",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_cold_shoulder.choice.write_back",
++      "zhTW": "回一封客氣的信",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_followup_cold_shoulder.choice.ignore_envoy",
++      "zhTW": "不理會，任其離去",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 7～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grand_survey_request.headline",
++      "zhTW": "天下將定，各國都想要一本新的地志，來信請主公派人同修。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 8～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_grand_survey_request.choice.send_surveyors",
++      "zhTW": "派人同修地志，出錢出力",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grand_survey_request.choice.refuse_survey",
++      "zhTW": "婉拒，不插手地志",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_grand_survey_request.choice.share_maps",
++      "zhTW": "借出舊圖，附上一批糧秣",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_last_contest_levy.headline",
++      "zhTW": "諸侯都在最後一場爭衡，請主公撥兵助陣，或先守住自家邊界。",
++      "screen": "world_event",
++      "maxWidth": 40,
++      "note": "天下邸報一行；暫定，第 8～10 年新事件。白話敘述，不寫死傷、不寫武將台詞。"
++    },
++    {
++      "key": "world.event.late_last_contest_levy.choice.send_troops",
++      "zhTW": "撥出一支兵馬助陣",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_last_contest_levy.choice.hold_border",
++      "zhTW": "按兵不動，固守邊界",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    },
++    {
++      "key": "world.event.late_last_contest_levy.choice.send_grain",
++      "zhTW": "不出兵，改運糧草過去",
++      "screen": "world_event",
++      "maxWidth": 16,
++      "note": "玩家選項按鈕；暫定，第 8～10 年新事件。動詞開頭，說明做什麼。"
++    }
++  ]
++}
+diff --git a/tests/LateWorldEvents.test.ts b/tests/LateWorldEvents.test.ts
+new file mode 100644
+index 0000000000..e774693d36
+--- /dev/null
++++ b/tests/LateWorldEvents.test.ts
+@@ -0,0 +1,132 @@
++/**
++ * LateWorldEvents.test.ts — 第 7～10 年新事件（預覽版，?lateWorldEvents=1 才併入）
++ *
++ * 鎖住：旗標預設關、年份窗為季序號 24～39、條目 schema 與主目錄同格式、
++ * 效果的 role／stat 合法且數值落在主目錄同 role|stat 的既有範圍內、每個選項有得有失、
++ * 文字都有繁中後備字、不出現「AI」「系統」，天災不寫死傷。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { lateWorldEntriesFor, lateWorldEventsFlagged } from '../assets/scripts/core/systems/LateWorldEvents';
++import { WORLD_EVENT_PENDING_ZH } from '../assets/scripts/core/systems/WorldEventPendingText';
++import { directWorldStage, loadWorldStageData, normalizeCatalog } from '../assets/scripts/core/systems/WorldStageDirector';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++
++const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'world-stage');
++const KINDS = [
++    'trade', 'gift', 'diplomacy', 'summit', 'war', 'scheme', 'intel', 'assassination',
++    'marriage', 'beauty_show', 'disaster', 'unrest', 'barbarian', 'domestic',
++];
++const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
++const ROLES = ['actor', 'target', 'player'];
++const STATS = ['money', 'grain', 'troops', 'morale', 'prestige', 'relation'];
++
++type Effect = { role: string; stat: string; delta: number };
++type Late = {
++    id: string; kind: string; minSeason: number; maxSeason: number;
++    trigger: { seasons: string[]; strength: string; relation: [number, number]; needsTarget: boolean };
++    baseWeight: number; personalityCoef: Record<string, number>; effects: Effect[];
++    headlineKey: string; involvesPlayer: boolean; declaration: boolean; harassment: boolean;
++    playerChoices?: { id: string; labelKey: string; effects: Effect[] }[];
++};
++
++function loadJson<T>(name: string): T {
++    return JSON.parse(fs.readFileSync(path.join(DATA_DIR, name), 'utf8')) as T;
++}
++
++export function createLateWorldEventsSuite(): TestSuite {
++    const suite = new TestSuite('LateWorldEvents (第 7～10 年天下大勢新事件，預覽版)');
++    const late = loadJson<{ events: Late[] }>('late-world-event-catalog.json').events;
++    const main = loadJson<{ events: { effects: Effect[]; playerChoices?: { effects: Effect[] }[] }[] }>('world-event-catalog.json').events;
++
++    /** 主目錄每個 role|stat 的既有數值範圍（效果與選項效果合併） */
++    const range = new Map<string, [number, number]>();
++    for (const ev of main) {
++        for (const e of [...ev.effects, ...(ev.playerChoices ?? []).flatMap((c) => c.effects)]) {
++            const k = `${e.role}|${e.stat}`;
++            const cur = range.get(k);
++            range.set(k, cur ? [Math.min(cur[0], e.delta), Math.max(cur[1], e.delta)] : [e.delta, e.delta]);
++        }
++    }
++
++    suite.test('旗標預設關：沒有預覽建置或網址沒帶 ?lateWorldEvents=1 都不併入', () => {
++        assert.isFalse(lateWorldEventsFlagged(false, '?lateWorldEvents=1'));
++        assert.isFalse(lateWorldEventsFlagged(true, ''));
++        assert.isFalse(lateWorldEventsFlagged(true, '?lateWorldEvents=10'));
++        assert.isFalse(lateWorldEventsFlagged(true, '?intelForecast=1'));
++        assert.isTrue(lateWorldEventsFlagged(true, '?x=1&lateWorldEvents=1'));
++    });
++
++    suite.test('年份窗：季序號 24（第 7 年春）到 39（第 10 年冬）；窗外一件都不給', () => {
++        assert.equals(0, lateWorldEntriesFor(23).length);
++        assert.equals(16, lateWorldEntriesFor(24).length);
++        assert.equals(18, lateWorldEntriesFor(39).length);
++        assert.equals(0, lateWorldEntriesFor(40).length);
++        assert.equals(18, late.length);
++    });
++
++    suite.test('每件都是涉及主公的事件、2～3 個選項、kind 合法、季節合法', () => {
++        const ids = new Set<string>();
++        for (const e of late) {
++            assert.isTrue(!ids.has(e.id));
++            ids.add(e.id);
++            assert.isTrue(!main.some((m) => (m as unknown as { id: string }).id === e.id));
++            assert.isTrue(KINDS.includes(e.kind));
++            assert.isTrue(e.trigger.seasons.length > 0 && e.trigger.seasons.every((s) => SEASONS.includes(s)));
++            assert.isTrue(e.involvesPlayer === true && e.declaration === false && e.harassment === false);
++            assert.isTrue(e.baseWeight > 0);
++            const n = e.playerChoices?.length ?? 0;
++            assert.isTrue(n >= 2 && n <= 3);
++            assert.equals(n, new Set((e.playerChoices ?? []).map((c) => c.id)).size);
++        }
++    });
++
++    suite.test('效果的 role、stat 合法，數值落在主目錄同 role|stat 的既有範圍內', () => {
++        for (const e of late) {
++            const effects = [...e.effects, ...(e.playerChoices ?? []).flatMap((c) => c.effects)];
++            for (const x of effects) {
++                assert.isTrue(ROLES.includes(x.role) && STATS.includes(x.stat) && Number.isInteger(x.delta));
++                const r = range.get(`${x.role}|${x.stat}`);
++                assert.isTrue(r !== undefined, `${e.id} ${x.role}|${x.stat} 主目錄沒有`);
++                assert.isTrue(x.delta >= r![0] && x.delta <= r![1], `${e.id} ${x.role}|${x.stat}=${x.delta} 超出 ${r}`);
++            }
++        }
++    });
++
++    suite.test('每個選項有得有失（至少一項正、一項負）', () => {
++        for (const e of late) {
++            for (const c of e.playerChoices ?? []) {
++                const d = c.effects.map((x) => x.delta);
++                assert.isTrue(d.some((x) => x > 0) && d.some((x) => x < 0), `${e.id}/${c.id}`);
++            }
++        }
++    });
++
++    suite.test('標題與選項都有繁中後備字；不出現「AI」「系統」；天災不寫死傷', () => {
++        for (const e of late) {
++            const texts = [e.headlineKey, ...(e.playerChoices ?? []).map((c) => c.labelKey)];
++            for (const key of texts) assert.isTrue(typeof WORLD_EVENT_PENDING_ZH[key] === 'string', key);
++            for (const key of texts) {
++                const text = WORLD_EVENT_PENDING_ZH[key];
++                assert.isTrue(!/AI/.test(text) && !text.includes('系統'), key);
++                if (e.kind === 'disaster') assert.isTrue(!/死|傷|亡|血/.test(text), key);
++            }
++        }
++    });
++
++    suite.test('併入後：第 7 年可抽到新事件，第 6 年以前不會出現', () => {
++        const nations = createRivalWorld().nations;
++        const base = loadWorldStageData();
++        const withLate = (season: number) => ({ ...base, catalog: [...base.catalog, ...normalizeCatalog({ events: lateWorldEntriesFor(season) })] });
++        const lateIds = new Set(late.map((e) => e.id));
++        let hitAt24 = 0;
++        for (let seed = 0; seed < 20; seed++) {
++            hitAt24 += directWorldStage({ season: 24, nations, seed, data: withLate(24) }).events.filter((e) => lateIds.has(String(e.entryId))).length;
++        }
++        assert.isTrue(hitAt24 > 0, '第 7 年春應該抽得到新事件');
++        assert.equals(0, lateWorldEntriesFor(23).length);
++    });
++
++    return suite;
++}
