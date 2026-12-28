@@ -1,0 +1,380 @@
+diff --git a/assets/resources/data/opening-story.json b/assets/resources/data/opening-story.json
+new file mode 100644
+index 0000000000..deaa2354f4
+--- /dev/null
++++ b/assets/resources/data/opening-story.json
+@@ -0,0 +1,9 @@
++{
++  "_note": "開場故事（?openingStory=1，預設關）。六人約 15 歲：只有友情。台詞由總PM 安排，程式只放鍵。",
++  "heroines": [
++    { "id": "huang-yue-ying", "activities": ["smithing"] },
++    { "id": "cai-yan", "activities": ["calligraphy", "music_tea"] },
++    { "id": "sun-shang-xiang", "activities": ["hunting", "street_stall"] }
++  ],
++  "companions": ["zhao-yun", "guo-jia", "lu-su"]
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 65303736f1..74011d4a92 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -60,6 +60,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
+ import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
++import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingHeroineOf, openingSeenId, openingStoryFlagged, type OpeningEvent } from '../systems/OpeningStory';
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+@@ -12180,7 +12181,38 @@ export class GameSession implements AcademyRecordPort {
+     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
+     private _deployOptions(): DeployOptions {
+         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
+-        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds };
++        const abducted = this.openingAbductedId();
++        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}) };
++    }
++
++    /** 開場故事（?openingStory=1）：還沒救回的那位；只在讀取時判定，名冊資料不動 */
++    public openingAbductedId(): string | null {
++        if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return null;
++        if (this._clearedStageIds.includes(OPENING_STORY_STAGE_ID) || this._storyMeta.seen[openingSeenId('rescue')]) return null;
++        const id = openingHeroineOf(this._npcPlayerId);
++        return this._roster.getAll().some((g) => g.id === id) ? id : null;
++    }
++
++    /** 開場故事現在該演的一步；活動與城市升級還沒接上，由呼叫端告知 */
++    public nextOpeningStoryEvent(progress: { activityDone: boolean; townUpgraded: boolean; nextActionDayReached: boolean }): OpeningEvent | null {
++        if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return null;
++        const now = seasonJournalTimestamp(this._clock.state);
++        return nextOpeningEvent(this._npcPlayerId, {
++            ...progress,
++            clearedStageIds: this._clearedStageIds,
++            // 劇情關沒打贏過不了季：本季的敗場就是這一關
++            lostOpeningBattle: !this._clearedStageIds.includes(OPENING_STORY_STAGE_ID)
++                && this.seasonGateStageId() === OPENING_STORY_STAGE_ID
++                && this._journal.entries.some((e) => e.entryId.startsWith('BATTLE_LOSE-') && e.timestamp === now),
++            seen: (id) => !!this._storyMeta.seen[id],
++            presentIds: this._roster.getAll().filter((g) => g.status !== 'dead').map((g) => g.id),
++        });
++    }
++
++    public async markOpeningStorySeen(seenId: string): Promise<void> {
++        if (this._storyMeta.seen[seenId]) return;
++        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice: null } } };
++        if (this._autoSave && this._save) await this.save();
+     }
+ 
+     /** 試用傭兵出戰：deployedIds 內的試用傭兵寫入場數與勝場；結義或到期的傭兵不動，ongoing 不計。 */
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index edeca6f4ad..57b41ec670 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -111,7 +111,9 @@ export type DeployBlockReason =
+     /** 被敵國關押（PROG-2-9140）：關押期間不能出戰、不能派任務 */
+     | 'captive'
+     /** 被人員占用矩陣擋出征（學府修業、教官指派、哺乳、待產；PROG-2-9482） */
+-    | 'occupied';
++    | 'occupied'
++    /** 開場故事：被賊寇擄走、還沒救回（?openingStory=1） */
++    | 'abducted';
+ 
+ export interface DeployCheck {
+     eligible: boolean;
+@@ -131,6 +133,8 @@ export interface DeployOptions {
+     busyIds?: readonly string[];
+     /** 依占用矩陣不可出征（sortie）的武將 id；由宿主用 checkAssign 算好傳入 */
+     occupiedIds?: readonly string[];
++    /** 開場故事裡被擄走的人；連非上場不可的關也擋 */
++    abductedIds?: readonly string[];
+ }
+ 
+ // ── 資格 ───────────────────────────────────────────────────────────────────
+@@ -189,8 +193,9 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
+     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
+     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
+     if (options.occupiedIds?.includes(g.id)) reasons.push('occupied');
++    if (options.abductedIds?.includes(g.id)) reasons.push('abducted');
+     if (options.mustFightIds?.includes(general.id)) {
+-        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive');
++        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive' || r === 'abducted');
+         return { eligible: hard.length === 0, reasons: hard };
+     }
+     return { eligible: reasons.length === 0, reasons };
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+new file mode 100644
+index 0000000000..0d7c3c225d
+--- /dev/null
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -0,0 +1,85 @@
++/**
++ * OpeningStory — 開場故事（?openingStory=1，預設關；純邏輯）。
++ * 不加存檔欄位：女主角由存檔已有的 npcPlayerId 推算，進度看通關紀錄與 storyMeta.seen。
++ * 這裡只決定「現在該演哪一步」與要用哪些翻譯鍵；台詞不寫在程式裡。六人約 15 歲，只有友情。
++ */
++import data from '../../../resources/data/opening-story.json';
++import { previewSearch } from './PreviewUrl';
++
++export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
++
++export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'upgrade' | 'letter';
++
++export interface OpeningFacts {
++    readonly clearedStageIds: readonly string[];
++    /** 本季在黃巾關打輸過 */
++    readonly lostOpeningBattle: boolean;
++    /** 看過的步驟（storyMeta.seen） */
++    seen(id: string): boolean;
++    /** 女主角的邀約活動做完了 */
++    readonly activityDone: boolean;
++    /** 小鎮已升小城（C 線接上前由呼叫端給假資料） */
++    readonly townUpgraded: boolean;
++    /** 升級那天之後已經過了至少一個行動日 */
++    readonly nextActionDayReached: boolean;
++    /** 在名冊且在世的 id */
++    readonly presentIds: readonly string[];
++}
++
++export interface OpeningEvent {
++    readonly step: OpeningStep;
++    /** storyMeta.seen 用的鍵 */
++    readonly seenId: string;
++    readonly heroineId: string;
++    /** 這一步要播的翻譯鍵，依序 */
++    readonly lineKeys: readonly string[];
++    /** 在場的隊友 */
++    readonly companionIds: readonly string[];
++}
++
++export function openingStoryFlagged(search: string = previewSearch()): boolean {
++    return /[?&]openingStory=1(&|$)/.test(search);
++}
++
++/** 同一份存檔永遠是同一位 */
++export function openingHeroineOf(playerId: string): string {
++    let h = 2166136261;
++    for (const c of Array.from(playerId)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
++    return data.heroines[h % data.heroines.length].id;
++}
++
++export function openingActivitiesOf(heroineId: string): readonly string[] {
++    return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
++}
++
++export const openingSeenId = (step: OpeningStep | 'rescue'): string => `OPENING_${step}`;
++
++const keys = (heroineId: string, part: string, count: number): string[] =>
++    Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);
++
++/** 現在該演的一步；沒有就回 null。只回一步，演完由呼叫端記 seenId */
++export function nextOpeningEvent(playerId: string, facts: OpeningFacts): OpeningEvent | null {
++    const heroineId = openingHeroineOf(playerId);
++    const companionIds = data.companions.filter((id) => facts.presentIds.includes(id));
++    const event = (step: OpeningStep, seenId: string, lineKeys: string[]): OpeningEvent => ({ step, seenId, heroineId, lineKeys, companionIds });
++    const won = facts.clearedStageIds.includes(OPENING_STORY_STAGE_ID);
++    // 獲救與自己脫身共用一個 seen 鍵：只會發生其中一個
++    if (!facts.seen(openingSeenId('rescue'))) {
++        if (won) return event('rescued', openingSeenId('rescue'), keys(heroineId, 'rescued', 3));
++        if (facts.lostOpeningBattle) return event('escaped', openingSeenId('rescue'), keys(heroineId, 'escaped', 3));
++        return null;
++    }
++    if (!facts.seen(openingSeenId('invite'))) return event('invite', openingSeenId('invite'), keys(heroineId, 'invite', 2));
++    if (!facts.activityDone || !facts.townUpgraded) return null;
++    if (!facts.seen(openingSeenId('upgrade'))) {
++        return event('upgrade', openingSeenId('upgrade'), companionIds.map((id) => `story.opening.upgrade.${id}`));
++    }
++    if (!facts.nextActionDayReached || facts.seen(openingSeenId('letter'))) return null;
++    // 信只提真的發生過的事：打贏或脫身擇一，再加做過的活動與升城
++    return event('letter', openingSeenId('letter'), [
++        `story.opening.${heroineId}.letter.hello`,
++        `story.opening.${heroineId}.letter.${won ? 'rescued' : 'escaped'}`,
++        `story.opening.${heroineId}.letter.activity`,
++        `story.opening.${heroineId}.letter.town`,
++    ]);
++}
+diff --git a/assets/scripts/core/systems/SortieBestLineup.ts b/assets/scripts/core/systems/SortieBestLineup.ts
+index 96f2d1e0c7..c5e4b26f32 100644
+--- a/assets/scripts/core/systems/SortieBestLineup.ts
++++ b/assets/scripts/core/systems/SortieBestLineup.ts
+@@ -34,6 +34,7 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
+     'not-graduated': 'sortie.block.notGraduated',
+     captive: 'sortie.block.captive',
+     'retired-mentor': 'sortie.block.retiredMentor',
++    abducted: 'sortie.block.abducted',
+     dead: 'sortie.block.dead',
+ };
+ 
+@@ -47,6 +48,7 @@ export const SORTIE_BLOCK_EASE_ORDER: readonly DeployBlockReason[] = [
+     'in-nurture',
+     'not-graduated',
+     'captive',
++    'abducted',
+     'retired-mentor',
+     'dead',
+ ];
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 9a25b3f1a2..6c89642d6a 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -271,6 +271,8 @@ export class SortieSetupController {
+             'sortie.block.underage.fix': ['sortie.block.underage.fix', '滿 {0} 歲才能出戰'],
+             'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
+             'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
++            'sortie.block.abducted': ['sortie.block.abducted', '被賊寇擄走'],
++            'sortie.block.abducted.fix': ['sortie.block.abducted.fix', '打贏黃巾，把人救回來'],
+         };
+         const next = local[key];
+         if (!next) return this._t(key);
+diff --git a/i18n-requests/dc-71-opening-story.json b/i18n-requests/dc-71-opening-story.json
+new file mode 100644
+index 0000000000..ef92e48050
+--- /dev/null
++++ b/i18n-requests/dc-71-opening-story.json
+@@ -0,0 +1,19 @@
++{
++  "task": "dc-71-opening-story",
++  "requests": [
++    {
++      "key": "sortie.block.abducted",
++      "zhTW": "被賊寇擄走",
++      "screen": "sortie",
++      "maxWidth": 8,
++      "note": "?openingStory=1：第一戰前還沒救回的那位"
++    },
++    {
++      "key": "sortie.block.abducted.fix",
++      "zhTW": "打贏黃巾，把人救回來",
++      "screen": "sortie",
++      "maxWidth": 20,
++      "note": "?openingStory=1"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/dc-71-opening-story.translations.json b/i18n-requests/dc-71-opening-story.translations.json
+new file mode 100644
+index 0000000000..3e5f3df51f
+--- /dev/null
++++ b/i18n-requests/dc-71-opening-story.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "dc-71-opening-story",
++  "note": "?openingStory=1",
++  "translations": {
++    "zh-CN": {
++      "sortie.block.abducted": "被贼寇掳走",
++      "sortie.block.abducted.fix": "打赢黄巾，把人救回来"
++    },
++    "en": {
++      "sortie.block.abducted": "Taken by bandits",
++      "sortie.block.abducted.fix": "Beat the Yellow Turbans to bring them back"
++    },
++    "ja": {
++      "sortie.block.abducted": "賊にさらわれた",
++      "sortie.block.abducted.fix": "黄巾に勝って助け出そう"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+new file mode 100644
+index 0000000000..d98a1370b9
+--- /dev/null
++++ b/tests/OpeningStory.test.ts
+@@ -0,0 +1,97 @@
++// @spec-source → 開場故事：女主角固定、打贏打輸都接得下去、信只寫發生過的事、預設關
++import { TestSuite, assert } from './TestRunner';
++import { nextOpeningEvent, openingHeroineOf, openingStoryFlagged, openingActivitiesOf, type OpeningFacts } from '../assets/scripts/core/systems/OpeningStory';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
++import generals from '../assets/resources/data/generals.json';
++import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
++
++async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>): Promise<void> {
++    const host = globalThis as { location?: { search?: string } };
++    const old = host.location;
++    host.location = { search: on ? '?openingStory=1&firstYear=1' : '' };
++    setPreviewUrlSwitches(true);
++    setFirstYearPreview(true);
++    try {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
++        await body(session);
++    } finally {
++        setPreviewUrlSwitches(false);
++        setFirstYearPreview(false);
++        host.location = old;
++    }
++}
++
++function walk(won: boolean): { steps: string[]; letter: readonly string[] } {
++    const seen = new Set<string>();
++    const facts: OpeningFacts = {
++        clearedStageIds: won ? ['yellow-turban-outskirts'] : [], lostOpeningBattle: !won, seen: (id) => seen.has(id),
++        activityDone: true, townUpgraded: true, nextActionDayReached: true, presentIds: ['zhao-yun', 'lu-su'],
++    };
++    const steps: string[] = [];
++    let letter: readonly string[] = [];
++    for (let e = nextOpeningEvent('p1', facts); e && steps.length < 9; e = nextOpeningEvent('p1', facts)) {
++        steps.push(e.step);
++        if (e.step === 'letter') letter = e.lineKeys;
++        seen.add(e.seenId);
++    }
++    return { steps, letter };
++}
++
++export function createOpeningStorySuite(): TestSuite {
++    const suite = new TestSuite('OpeningStory (開場故事)');
++
++    suite.test('預設關，只認 openingStory=1', () => {
++        assert.isFalse(openingStoryFlagged(''));
++        assert.isFalse(openingStoryFlagged('?openingStory=10'));
++        assert.isTrue(openingStoryFlagged('?openingStory=1'));
++    });
++
++    suite.test('同一存檔同一位；三位都抽得到；活動是現有的生活技能', () => {
++        const picked = new Set(Array.from({ length: 60 }, (_, i) => openingHeroineOf(`player-${i}`)));
++        assert.equals(3, picked.size);
++        assert.equals(openingHeroineOf('p1'), openingHeroineOf('p1'));
++        for (const id of Array.from(picked)) {
++            for (const skill of openingActivitiesOf(id)) assert.isTrue(!!findLifeSkillDef(DEFAULT_LIFE_SKILLS, skill), skill);
++        }
++    });
++
++    suite.test('打贏是獲救、打輸是脫身，之後都走完；信跟著寫；隊友只列在場的', () => {
++        const win = walk(true);
++        const lose = walk(false);
++        assert.equals('rescued,invite,upgrade,letter', win.steps.join());
++        assert.equals('escaped,invite,upgrade,letter', lose.steps.join());
++        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.rescued')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
++        assert.isTrue(lose.letter.some((k) => k.endsWith('.letter.escaped')));
++    });
++
++    suite.test('沒打過仗不觸發；活動沒做完停在邀約後', () => {
++        const base: OpeningFacts = { clearedStageIds: [], lostOpeningBattle: false, seen: () => false, activityDone: false, townUpgraded: false, nextActionDayReached: false, presentIds: [] };
++        assert.equals(null, nextOpeningEvent('p1', base));
++        assert.equals(null, nextOpeningEvent('p1', { ...base, seen: (id) => id !== 'OPENING_upgrade' }));
++    });
++
++    suite.test('被擄走的那位在名冊裡、不能出戰；看過獲救後可用；關著照舊', async () => {
++        await withFlag(true, async (session) => {
++            const id = session.openingAbductedId()!;
++            assert.isTrue(['huang-yue-ying', 'cai-yan', 'sun-shang-xiang'].includes(id));
++            assert.isTrue(session.roster.some((g) => g.id === id));
++            assert.isTrue(session.checkSortieDeployable(id).reasons.includes('abducted'));
++            assert.equals(null, session.nextOpeningStoryEvent({ activityDone: false, townUpgraded: false, nextActionDayReached: false }));
++            await session.markOpeningStorySeen('OPENING_rescue');
++            assert.equals(null, session.openingAbductedId());
++            assert.isFalse(session.checkSortieDeployable(id).reasons.includes('abducted'));
++            assert.equals('invite', session.nextOpeningStoryEvent({ activityDone: false, townUpgraded: false, nextActionDayReached: false })!.step);
++        });
++        await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
++    });
++
++    return suite;
++}
