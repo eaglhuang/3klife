@@ -160,8 +160,8 @@ export class GiftReactionService {
         const slot = this._tags.get(tag);
         if (!slot) return null;
         const want: GiftLevel = level ?? this.levelOf(generalId, tag) ?? 'neutral';
-        // 未成年收到酒：只講婉拒、怕誤事那組（disliked），不講開喝、邀酒的句子
-        const bucket: GiftLevel = tag === 'tag_wine' && !isAdultId(generalId) ? 'disliked' : want;
+        // 未成年（或年齡不明）收到酒或賭具：只講婉拒、怕誤事那組（disliked），不講開喝、邀賭的句子
+        const bucket: GiftLevel = (tag === 'tag_wine' || tag === 'tag_gambling') && !isAdultId(generalId) ? 'disliked' : want;
         const translated = slot.data[generalId]?.lines[bucket] ?? [];
         const extra = (this._own?.id === generalId ? this._own.data?.[tag]?.[bucket] : null) ?? [];
         const own = slot.path === giftTagPath('zh-TW', tag) || translated.length === 0 ? [...translated, ...extra] : translated;
