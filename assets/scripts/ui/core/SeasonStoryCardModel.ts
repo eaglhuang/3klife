@@ -20,7 +20,12 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
         const name = tr(card.titleKey, card.standInName);
         const said = (card.lineKeys ?? []).map((key, i) => tr(key, card.lineZh?.[i] ?? ''));
         // 先聽他開口、旁白收尾：旁白說他走了，之後不能再接台詞
-        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].filter((text) => text !== '').join('\n');
+        const fill = (text: string, i: number): string => {
+            if (text === '') return '';
+            const done = Object.keys(card.vars ?? {}).reduce((out, key) => out.split(`{${key}}`).join(card.vars![key]), text);
+            return card.speakers?.[i] ? `${card.speakers[i]}：${done}` : done;
+        };
+        const line = [...said, tr(card.bodyKey, card.bodyZh ?? '')].map(fill).filter((text) => text !== '').join('\n');
         if (!name || !line) return null;
         return {
             generalId: '',

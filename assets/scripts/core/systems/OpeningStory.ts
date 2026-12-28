@@ -4,11 +4,12 @@
  * 這裡只決定「現在該演哪一步」與要用哪些翻譯鍵；台詞不寫在程式裡。六人約 15 歲，只有友情。
  */
 import data from '../../../resources/data/opening-story.json';
+import script from '../../../resources/data/opening-story-lines.json';
 import { previewSearch } from './PreviewUrl';
 
 export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
 
-export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'upgrade' | 'letter';
+export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'upgrade' | 'letter';
 
 export interface OpeningFacts {
     readonly clearedStageIds: readonly string[];
@@ -24,6 +25,8 @@ export interface OpeningFacts {
     readonly nextActionDayReached: boolean;
     /** 在名冊且在世的 id */
     readonly presentIds: readonly string[];
+    /** 主角（帶隊者）是女性：邀約、一起做事、來信用姊妹淘版 */
+    readonly female?: boolean;
 }
 
 export interface OpeningEvent {
@@ -48,6 +51,22 @@ export function openingHeroineOf(playerId: string): string {
     return data.heroines[h % data.heroines.length].id;
 }
 
+const LINES = script.lines as Readonly<Record<string, string>>;
+
+/** 台詞原文；還沒給的顯示佔位字 */
+export const openingLineZh = (key: string): string => LINES[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
+
+/** 台詞裡的變數；稱呼還沒有來源，先用「主公」 */
+export function openingLineVars(activitySkillId: string): Record<string, string> {
+    const activity = `story.opening.lifeActivity.${activitySkillId}`;
+    return {
+        主角稱呼: '主公',
+        rescueAction: openingLineZh('story.opening.rescueAction'),
+        lifeActivity: openingLineZh(activity),
+        cityUpgradeLook: openingLineZh('story.opening.cityUpgradeLook'),
+    };
+}
+
 export function openingActivitiesOf(heroineId: string): readonly string[] {
     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
 }
@@ -63,23 +82,27 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
     const companionIds = data.companions.filter((id) => facts.presentIds.includes(id));
     const event = (step: OpeningStep, seenId: string, lineKeys: string[]): OpeningEvent => ({ step, seenId, heroineId, lineKeys, companionIds });
     const won = facts.clearedStageIds.includes(OPENING_STORY_STAGE_ID);
+    const p = `story.opening.${heroineId}`;
+    const g = facts.female ? 'f' : 'm';
     // 獲救與自己脫身共用一個 seen 鍵：只會發生其中一個
     if (!facts.seen(openingSeenId('rescue'))) {
-        if (won) return event('rescued', openingSeenId('rescue'), keys(heroineId, 'rescued', 3));
-        if (facts.lostOpeningBattle) return event('escaped', openingSeenId('rescue'), keys(heroineId, 'escaped', 3));
+        if (won) return event('rescued', openingSeenId('rescue'), keys(heroineId, 'rescued', 2));
+        // 脫身版文案還沒給：先一句佔位
+        if (facts.lostOpeningBattle) return event('escaped', openingSeenId('rescue'), keys(heroineId, 'escaped', 1));
         return null;
     }
-    if (!facts.seen(openingSeenId('invite'))) return event('invite', openingSeenId('invite'), keys(heroineId, 'invite', 2));
-    if (!facts.activityDone || !facts.townUpgraded) return null;
+    if (!facts.seen(openingSeenId('invite'))) return event('invite', openingSeenId('invite'), [`${p}.invite.1`, `${p}.invite.2.${g}`]);
+    if (!facts.activityDone) return null;
+    if (!facts.seen(openingSeenId('together'))) {
+        return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
+    }
+    if (!facts.townUpgraded) return null;
     if (!facts.seen(openingSeenId('upgrade'))) {
-        return event('upgrade', openingSeenId('upgrade'), companionIds.map((id) => `story.opening.upgrade.${id}`));
+        const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
+        const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);
+        return event('upgrade', openingSeenId('upgrade'), [`${p}.upgrade.1`, ...cheers, ...teases]);
     }
     if (!facts.nextActionDayReached || facts.seen(openingSeenId('letter'))) return null;
-    // 信只提真的發生過的事：打贏或脫身擇一，再加做過的活動與升城
-    return event('letter', openingSeenId('letter'), [
-        `story.opening.${heroineId}.letter.hello`,
-        `story.opening.${heroineId}.letter.${won ? 'rescued' : 'escaped'}`,
-        `story.opening.${heroineId}.letter.activity`,
-        `story.opening.${heroineId}.letter.town`,
-    ]);
+    // 原文寫的是「你在村口解圍」，打輸脫身不能用：另一封還沒給，先佔位
+    return event('letter', openingSeenId('letter'), [won ? `${p}.letter.body.${g}` : `${p}.letter.escaped`]);
 }

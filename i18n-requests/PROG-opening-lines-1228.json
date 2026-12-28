@@ -1,0 +1,327 @@
+{
+  "task": "dc-72-opening-lines",
+  "requests": [
+    {
+      "key": "story.opening.huang-yue-ying.rescued.1",
+      "zhTW": "{主角稱呼}，你早來三息，我這組機關絆馬索就能省下兩根麻繩了——不過，算你救場及時。",
+      "screen": "story_card",
+      "maxWidth": 42,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.rescued.2",
+      "zhTW": "那幾個賊兵剛才被我絆得人仰馬翻，帳我都記著呢，今天這份人情算我欠你的。",
+      "screen": "story_card",
+      "maxWidth": 35,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.invite.1",
+      "zhTW": "城裡打鐵鋪借了我半張工作台，我正打算做個省力的小機關，好幫街坊省點搬運工夫。",
+      "screen": "story_card",
+      "maxWidth": 38,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.invite.2.m",
+      "zhTW": "{主角稱呼}，我看你手腳比帳房先生俐落多了，陪我去生活圈打鐵鋪搭把手吧？",
+      "screen": "story_card",
+      "maxWidth": 36,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.invite.2.f",
+      "zhTW": "{主角稱呼}，陪我去打鐵鋪敲敲打打嘛！反正你也不愛待在屋裡發呆，我順便教你怎麼算鐵料才不會被坑。",
+      "screen": "story_card",
+      "maxWidth": 48,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.together.1",
+      "zhTW": "這枚鐵齒得對準卡槽再敲，差一分就會卡死——嗯，你這一下居然比我算的還準。",
+      "screen": "story_card",
+      "maxWidth": 36,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.together.2",
+      "zhTW": "按這個成本算，做十組小機關省下的人力，夠整條街多開三家鋪子了，划算得很。",
+      "screen": "story_card",
+      "maxWidth": 36,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.together.3.m",
+      "zhTW": "別一直盯著火星看，幫我按住這根木軸，最後一道栓子鎖上就完工了。",
+      "screen": "story_card",
+      "maxWidth": 31,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.together.3.f",
+      "zhTW": "喂，你袖口沾到一點炭灰啦！沒事，我臉上大概也有，待會兒我們一起去井邊洗掉，誰也別笑誰。",
+      "screen": "story_card",
+      "maxWidth": 43,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.upgrade.1",
+      "zhTW": "你看，我就說把基礎工具和帳目理順，這座城很快就會大變樣，現在信了吧？",
+      "screen": "story_card",
+      "maxWidth": 34,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.letter.body.m",
+      "zhTW": "{主角稱呼}，先說清楚，這封信不是客套，是記帳。今日你在村口{rescueAction}，省了我拆絆馬索的力氣；後來陪我在打鐵鋪{lifeActivity}，手藝居然沒拖後腿。方才看見{cityUpgradeLook}，我算了算，這座城有你這個同伴真是賺到了。下回新機關畫好圖，第一個叫你來看。",
+      "screen": "story_card",
+      "maxWidth": 147,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.huang-yue-ying.letter.body.f",
+      "zhTW": "{主角稱呼}，我剛合上帳本就忍不住寫信給你！今日你在村口{rescueAction}，帥得我差點忘了拉機關；後來陪我{lifeActivity}，還一起吐槽鐵料太貴，太懂我了！看見{cityUpgradeLook}我真開心，有你這個好姊妹互相撐腰，什麼都不怕，改天再一起做新玩意！",
+      "screen": "story_card",
+      "maxWidth": 140,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.rescued.1",
+      "zhTW": "我方才先領著村裡的孩童躲進後院地窖，再抱琴坐在巷口把賊兵引開，幸好{主角稱呼}及時趕到。",
+      "screen": "story_card",
+      "maxWidth": 44,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.rescued.2",
+      "zhTW": "孩子們都平平安安的，琴也沒磕著，這份解圍之恩，文姬一直記在心裡。",
+      "screen": "story_card",
+      "maxWidth": 32,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.invite.1",
+      "zhTW": "剛才急著引開賊兵，琴弦略微走音了，城裡學堂旁的茶樓很安靜，正好能調音歇息。",
+      "screen": "story_card",
+      "maxWidth": 37,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.invite.2.m",
+      "zhTW": "{主角稱呼}，若你此刻不忙，可願陪我去生活圈坐一會兒，聽我彈一曲定定神？",
+      "screen": "story_card",
+      "maxWidth": 36,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.invite.2.f",
+      "zhTW": "{主角稱呼}，剛才嚇得我手心都涼了，你陪我去茶樓坐一下好不好？我彈新曲給你聽，順便說悄悄話。",
+      "screen": "story_card",
+      "maxWidth": 46,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.together.1",
+      "zhTW": "這根弦擰緊半圈音色就清亮了，你聽，是不是比方才柔和許多？",
+      "screen": "story_card",
+      "maxWidth": 28,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.together.2",
+      "zhTW": "茶樓外頭的街坊聽見琴聲都慢下腳步笑了，大家總算不再提心吊膽。",
+      "screen": "story_card",
+      "maxWidth": 30,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.together.3.m",
+      "zhTW": "謝謝你願意安靜聽我彈完這一段，有你在旁，連曲子都覺得特別穩妥。",
+      "screen": "story_card",
+      "maxWidth": 31,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.together.3.f",
+      "zhTW": "剛才明明心跳得好快，還得裝作鎮定彈琴呢……還好有你聽我說這些，你可不許笑我膽小喔。",
+      "screen": "story_card",
+      "maxWidth": 41,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.upgrade.1",
+      "zhTW": "你看長街燈火一盞盞亮起來，連風裡的聲音都變得安穩又熱鬧了。",
+      "screen": "story_card",
+      "maxWidth": 29,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.letter.body.m",
+      "zhTW": "{主角稱呼}，今日多虧你在村口{rescueAction}，孩子們和我都平安回到城裡。後來在生活圈陪我{lifeActivity}，整個人安靜下來，心裡格外踏實。方才在窗邊看見{cityUpgradeLook}，高興得忍不住提筆寫信給你。能有你這樣可靠的朋友並肩，真好，下回再為你彈新曲。",
+      "screen": "story_card",
+      "maxWidth": 144,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cai-yan.letter.body.f",
+      "zhTW": "{主角稱呼}，我把琴收進匣子就立刻寫信給你啦！今日虧你在村口{rescueAction}，替我撐住了場面；後來又乖乖陪我{lifeActivity}，聽我小聲抱怨剛才有多緊張。方才望見{cityUpgradeLook}，心裡暖呼呼的。有你這個貼心姊妹在身邊真好，下次我們再一起去茶樓吃點心聽琴吧！",
+      "screen": "story_card",
+      "maxWidth": 148,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.rescued.1",
+      "zhTW": "哈哈，{主角稱呼}你來得太巧了！我箭壺早就射空了，正打算拿弓背跟這幫黃巾硬拚，護著身後鄉親呢！",
+      "screen": "story_card",
+      "maxWidth": 47,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.rescued.2",
+      "zhTW": "有你一衝進來把場面穩住，這群賊寇連咱們衣角都摸不到，夠痛快！",
+      "screen": "story_card",
+      "maxWidth": 30,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.invite.1",
+      "zhTW": "剛才拉弓拉得肚子咕嚕叫，聽說城裡市集新開了糖炒栗子和蜜餞攤，旁邊還有片能練箭的小空地！",
+      "screen": "story_card",
+      "maxWidth": 43,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.invite.2.m",
+      "zhTW": "{主角稱呼}，走啦走啦，跟我去生活圈買零嘴順便比比箭法，你可不准推辭！",
+      "screen": "story_card",
+      "maxWidth": 35,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.invite.2.f",
+      "zhTW": "{主角稱呼}，快跟我去市集掃貨買零嘴！剛才累死啦，咱們姊妹倆今天非把整條街的好吃的都試一遍不可！",
+      "screen": "story_card",
+      "maxWidth": 48,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.together.1",
+      "zhTW": "這包桂花糖酥脆得掉渣！給，分你一半，吃飽了拉弓才更有勁！",
+      "screen": "story_card",
+      "maxWidth": 28,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.together.2",
+      "zhTW": "看我這箭——正中草靶紅心！旁邊圍觀的小孩都在拍手呢！",
+      "screen": "story_card",
+      "maxWidth": 26,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.together.3.m",
+      "zhTW": "哈哈，你這一下射得不錯嘛！再練兩回，說不定真能追上我喔！",
+      "screen": "story_card",
+      "maxWidth": 28,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.together.3.f",
+      "zhTW": "哈哈，剛才那幾個賊兵要是看到咱們一邊啃糖餅一邊練箭，肯定氣得跳腳！還是跟你一起逛街最痛快！",
+      "screen": "story_card",
+      "maxWidth": 45,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.upgrade.1",
+      "zhTW": "哇！你快看這城一下子氣派這麼多，咱們今天又打賊又逛街，太值了！",
+      "screen": "story_card",
+      "maxWidth": 31,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.letter.body.m",
+      "zhTW": "哈哈，{主角稱呼}，我邊啃蜜餞邊寫信給你！今日你在村口{rescueAction}，打得實在太過癮了！後來在生活圈跟我一起{lifeActivity}，你居然一點也沒輸我，真夠意思！親眼看著{cityUpgradeLook}，我差點高興得跳起來。你這朋友我交定了，明天咱們再去校場練箭！",
+      "screen": "story_card",
+      "maxWidth": 143,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.sun-shang-xiang.letter.body.f",
+      "zhTW": "哈哈，{主角稱呼}，我剛把市集買的糖餅收好就寫信給你啦！今日你在村口{rescueAction}，咱們配合得天衣無縫！後來陪我{lifeActivity}，還一起搶最後一包蜜餞，笑得我肚子都痛了！看著{cityUpgradeLook}，真覺得咱們姊妹倆太厲害啦，明天繼續一起逛市集撐場子！",
+      "screen": "story_card",
+      "maxWidth": 144,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.zhao-yun.cheer",
+      "zhTW": "城牆修固、燈火重明，這座城總算真正站穩腳跟了！",
+      "screen": "story_card",
+      "maxWidth": 23,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.zhao-yun.tease",
+      "zhTW": "{主角稱呼}，才半天工夫就把城裡帶得這麼熱鬧，看來以後我得多練槍才跟得上你啊。",
+      "screen": "story_card",
+      "maxWidth": 39,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.guo-jia.cheer",
+      "zhTW": "喔！這城變得比我算的還要快、還要亮堂，真有意思！",
+      "screen": "story_card",
+      "maxWidth": 24,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.guo-jia.tease",
+      "zhTW": "{主角稱呼}，打完仗立刻就有人約你逛生活圈，這份好人緣可比兵法難學多了喔！",
+      "screen": "story_card",
+      "maxWidth": 37,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.lu-su.cheer",
+      "zhTW": "太好了！看大夥兒安居樂業、市集重開，比什麼都讓人高興！",
+      "screen": "story_card",
+      "maxWidth": 27,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.upgrade.lu-su.tease",
+      "zhTW": "{主角稱呼}真是能幹，才來第一天就讓全城上下服氣，我這份茶水錢請得太值了！",
+      "screen": "story_card",
+      "maxWidth": 37,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.rescueAction",
+      "zhTW": "衝散黃巾前鋒",
+      "screen": "story_card",
+      "maxWidth": 6,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.lifeActivity.smithing",
+      "zhTW": "在打鐵鋪把小機關裝好",
+      "screen": "story_card",
+      "maxWidth": 10,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.lifeActivity.music_tea",
+      "zhTW": "在茶樓把斷弦修好聽了一曲",
+      "screen": "story_card",
+      "maxWidth": 12,
+      "note": "開場故事台詞原文，一字不改"
+    },
+    {
+      "key": "story.opening.cityUpgradeLook",
+      "zhTW": "街口掛起新燈籠、市集一下子熱鬧起來",
+      "screen": "story_card",
+      "maxWidth": 17,
+      "note": "開場故事台詞原文，一字不改"
+    }
+  ]
+}

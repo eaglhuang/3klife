@@ -8,6 +8,7 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
 import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
+import script from '../assets/resources/data/opening-story-lines.json';
 import generals from '../assets/resources/data/generals.json';
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
 
@@ -67,9 +68,9 @@ export function createOpeningStorySuite(): TestSuite {
     suite.test('打贏是獲救、打輸是脫身，之後都走完；信跟著寫；隊友只列在場的', () => {
         const win = walk(true);
         const lose = walk(false);
-        assert.equals('rescued,invite,upgrade,letter', win.steps.join());
-        assert.equals('escaped,invite,upgrade,letter', lose.steps.join());
-        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.rescued')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
+        assert.equals('rescued,invite,together,upgrade,letter', win.steps.join());
+        assert.equals('escaped,invite,together,upgrade,letter', lose.steps.join());
+        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.body.m')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
         assert.isTrue(lose.letter.some((k) => k.endsWith('.letter.escaped')));
     });
 
@@ -97,15 +98,28 @@ export function createOpeningStorySuite(): TestSuite {
             const skill = openingActivitiesOf(id)[0];
             const practice = { game: 'timing', outcome: 'success', bonusRatio: 0, exp: 10 };
             assert.isTrue(session.applyLifeSkillPractice('zhao-yun', skill, practice as never).ok);
+            const together = session.pendingSeasonStories()[0];
+            assert.equals('OPENING_together', together.id);
+            await session.markOpeningStorySeen(together.id);
             const upgrade = session.nextOpeningStoryEvent()!;
             assert.equals('upgrade', upgrade.step);
             assert.equals(3, upgrade.companionIds.length);
+            const said = seasonStoryCardModel(session.pendingSeasonStories()[0], (_k, zh) => zh)!.line;
+            assert.isTrue(said.includes('趙雲：') && said.includes('城牆修固') && !said.includes('{'), said);
             await session.markOpeningStorySeen(upgrade.seenId);
             assert.equals(null, session.nextOpeningStoryEvent());
             assert.isTrue(session.applyLifeSkillPractice('lu-su', 'farming', practice as never).ok);
-            assert.equals('letter', session.nextOpeningStoryEvent()!.step);
+            (session as unknown as { _clearedStageIds: string[] })._clearedStageIds.push('yellow-turban-outskirts');
+            const letter = seasonStoryCardModel(session.pendingSeasonStories()[0], (_k, zh) => zh)!.line;
+            assert.isTrue(!letter.includes('{') && letter.includes('主公'), letter);
         });
         await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
+    });
+
+    suite.test('台詞表：六人都有、不含酒字', () => {
+        const lines = Object.entries(script.lines as Record<string, string>);
+        for (const id of ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang', 'zhao-yun', 'guo-jia', 'lu-su']) assert.isTrue(lines.some(([k]) => k.includes(id)), id);
+        assert.equals('', lines.filter(([, v]) => v.includes('酒')).map(([k]) => k).join());
     });
 
     return suite;

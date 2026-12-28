@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, type OpeningEvent } from '../systems/OpeningStory';
+import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -12615,6 +12615,7 @@ export class GameSession implements AcademyRecordPort {
         const seen = (id: string): boolean => !!this._storyMeta.seen[id];
         return nextOpeningEvent(this._npcPlayerId, {
             seen,
+            female: this._roster.getAll().find((g) => g.id === this._leadGeneralId)?.gender === '女',
             activityDone: seen(openingSeenId('activity')),
             townUpgraded: seen(openingSeenId('activity')),
             nextActionDayReached: seen(openingSeenId('nextday')),
@@ -12633,28 +12634,34 @@ export class GameSession implements AcademyRecordPort {
         const seen = (id: string): boolean => !!this._storyMeta.seen[id];
         if (seen(openingSeenId('upgrade'))) this._setStorySeen(openingSeenId('nextday'));
         else if (skillId && seen(openingSeenId('invite')) && openingActivitiesOf(openingHeroineOf(this._npcPlayerId)).includes(skillId)) {
-            this._setStorySeen(openingSeenId('activity'));
+            this._setStorySeen(openingSeenId('activity'), skillId);
         }
     }
 
-    private _setStorySeen(seenId: string): boolean {
+    private _setStorySeen(seenId: string, choice: string | null = null): boolean {
         if (this._storyMeta.seen[seenId]) return false;
-        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice: null } } };
+        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice } } };
         return true;
     }
 
-    /** 開場故事的事件做成季事件小卡（沿用現有彈窗）；台詞還沒安排，後備字是佔位 */
+    /** 開場故事的事件做成季事件小卡（沿用現有彈窗）；沒給原文的句子顯示佔位字 */
     private _openingStoryCards(year: number, season: number): SeasonStoryCard[] {
         const event = this.nextOpeningStoryEvent();
         if (!event) return [];
-        const name = this._roster.getAll().find((g) => g.id === event.heroineId)?.name ?? '';
-        const holder = (key: string): string => `【待台詞 ${key.replace('story.opening.', '')}】`;
-        const keys = event.lineKeys.length > 0 ? event.lineKeys : [`story.opening.${event.heroineId}.upgrade`];
-        const last = keys[keys.length - 1];
+        const nameOf = (id: string): string => this._roster.getAll().find((g) => g.id === id)?.name ?? '';
+        const keys = event.lineKeys;
+        const zh = keys.map(openingLineZh);
+        // 多人說話的步驟才標名字；信不標
+        const speakers = event.step === 'upgrade'
+            ? keys.map((key) => nameOf(event.companionIds.find((id) => key.startsWith(`story.opening.upgrade.${id}.`)) ?? event.heroineId))
+            : [];
+        const activity = this._storyMeta.seen[openingSeenId('activity')]?.choice ?? '';
+        const last = keys.length - 1;
         return [{
             id: event.seenId, clueId: '', year, season, generalIds: [], generalId: '',
-            standInName: name, titleKey: `story.opening.${event.heroineId}.title`,
-            bodyKey: last, bodyZh: holder(last), lineKeys: keys.slice(0, -1), lineZh: keys.slice(0, -1).map(holder),
+            standInName: nameOf(event.heroineId), titleKey: `story.opening.${event.heroineId}.title`,
+            bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
+            vars: openingLineVars(activity),
         }];
     }
 
