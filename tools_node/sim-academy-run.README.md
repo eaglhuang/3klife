@@ -25,7 +25,7 @@ npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/regi
 
 `expert`（高手）規則：精力低於 `--rest-energy` 才休息；最近 6 次訓練失敗率 ≥ 50%（至少 3 筆）才休息，心情低本身不休息；心情低於 `--rest-mood` 且本季未外出時先外出（一季最多一次）；期中前且五項總和未達門檻時練「彩圈數×1000＋加成％」最高的屬性，其餘練最低屬性。
 
-`player`（合理玩家）規則：精力低於 40 才休息（不看心情）；心情段為「低落」（`academy-mood.json` 的 stageLabels[1]）且本季未外出才外出（一季最多一次）；其餘練五項中數值最低的一項。
+`player`（合理玩家）規則（只用畫面看得到的資訊）：依序為 精力低於 40 → 休息；受傷中 → 保健室（休息）；心情標籤為「低落」且本季未外出 → 外出（一季一次）；其餘練習列中「預計成長」（畫面 +N）最高的一項，風險標示「高」的不選（全部高則在全部裡選）。預計成長與風險用 `getAcademyCourseCards`（與練習卡同源）。另輸出 `paceBehind`：各期中回合（1～18）五項總和低於進度線（起點＋（門檻－起點）×回合÷18）的局比例。
 
 `--injury-energy on\|off`（預設 off）：只在 sim 記憶體內開啟「受傷依練習前精力」（`ACADEMY_INJURY_ENERGY`），不改 json。
 | `--student` | random | `random`（generals.json 雙親平均 × EP 抽子嗣）、武將 id（用他現在的五維當開局），或 `str,lea,int,pol,cha` |

@@ -17,12 +17,12 @@ import { buildAcademyLineageBurst, attachAcademyLineageBurst } from '../assets/s
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { AcademyActionError, createAcademySnapshot, startAcademySummerCamp } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
 import { applyAcademyStep } from '../assets/scripts/core/systems/nurture/AcademyStepRule';
-import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
+import { getAcademyCourseCards } from '../assets/scripts/core/systems/nurture/AcademyCoursePlacement';
 import { academyMentorRarityOf, stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { applyOriginTalent } from '../assets/scripts/core/systems/nurture/AcademyOriginTalent';
 import { ACADEMY_MOOD_POINTS } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { ACADEMY_INJURY_ENERGY, isInjured, readAcademyInjury } from '../assets/scripts/core/systems/nurture/AcademyInjury';
-import { moodStageOf } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { ACADEMY_SUMMER_CAMP_POLICIES, summerCampStartTurn, type AcademySummerCampPolicy } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { pickAcademySummerEvent } from '../assets/scripts/core/systems/nurture/AcademySummerEventPicker';
 import { applyAcademySummerEvent } from '../assets/scripts/ui/core/AcademyFlowWiring';
@@ -47,8 +47,8 @@ import {
 export const POLICIES = ['random', 'greedy', 'mood', 'rainbow', 'expert', 'player'] as const;
 /** player（合理玩家）：精力低於此值才休息（不看心情） */
 const PLAYER_REST_ENERGY = 40;
-/** player：心情段為「低落」（academy-mood.json stageLabels[1]）才外出 */
-const PLAYER_LOW_STAGE = 1;
+/** player：心情畫面標籤為「低落」（moodTierOf 的 LOW，與 AcademyFlowView 的 sess.mood 同源）才外出 */
+const PLAYER_LOW_TIER = 'LOW';
 export type Policy = typeof POLICIES[number];
 const ENABLE_NAMES = ['aptitude', 'hidden', 'secret', 'summer-grad', 'support-bond'] as const;
 type Stats = Record<AcademyStatKey, number>;
@@ -205,19 +205,36 @@ function expertTarget(s: AcademyStateSnapshot): AcademyStatKey {
 }
 
 /**
- * player（合理玩家）決策規則（只用 REST／TRAIN／OUTING）：
- * 1. 精力低於 PLAYER_REST_ENERGY（40）才休息；不因心情門檻強制休息。
- * 2. 外出在 runOne：心情段為「低落」（PLAYER_LOW_STAGE）且本季未外出才外出（一季最多一次）。
- * 3. 其餘：練五項中數值最低的一項（lowestStat；五項總和期中差距最大的那項）。
+ * player（合理玩家）：只用玩家畫面看得到的資訊（不用 Coalition 評分、彩圈評分、內部總和）。
+ * 決策順序：
+ * a. 精力低於 PLAYER_REST_ENERGY（40）→ 休息。
+ * b. 受傷中 → 去保健室（REST，痊癒；同引擎 restClearsInjury）。
+ * c. 心情畫面標籤為「低落」且本季未外出 → 外出（一季最多一次）。
+ * d. 其餘：練習列中「預計成長」（畫面上的 +N，即 card.gainPreview）最高的一項；
+ *    風險標示「高」的不選；若全部是高，就在全部裡選預計成長最高的。
+ * 來源（只讀，不改遊戲程式）：
+ * - 預計成長與風險標示：AcademyCoursePlacement.getAcademyCourseCards（畫面練習卡 gainPreview／injuryRisk，
+ *   UI 來源 AcademyStageView.courseOf 與 AcademyMobileData.academyMobileDataOf）。
+ * - 受傷風險：AcademyInjury.injuryRiskLevelOf(injuryTriggerChancePct)（練習鈕旁「受傷風險」同一函式）。
+ * - 心情標籤：AcademyGrowthRules.moodTierOf（AcademyFlowView 的 sess.mood 同源）。
  */
-function playerTarget(s: AcademyStateSnapshot): AcademyActionPayload {
+function playerPickStat(s: AcademyStateSnapshot): AcademyStatKey {
+    const cards = getAcademyCourseCards(s);
+    const open = cards.filter((c) => c.injuryRisk !== 'high');
+    const pool = open.length > 0 ? open : cards;
+    return pool.reduce((a, c) => (c.gainPreview > a.gainPreview ? c : a), pool[0]).stat;
+}
+
+function playerChoice(s: AcademyStateSnapshot, outingOpen: boolean): AcademyActionPayload {
     if (s.energy < PLAYER_REST_ENERGY) return { actionType: 'REST' };
-    return { actionType: 'TRAIN', targetStat: lowestStat(s.stats) };
+    if (isInjured(readAcademyInjury(s.injury))) return { actionType: 'REST' };
+    if (outingOpen && moodTierOf(clampMood(s.mood)).id === PLAYER_LOW_TIER) return { actionType: 'OUTING' };
+    return { actionType: 'TRAIN', targetStat: playerPickStat(s) };
 }
 
 function chooseAction(s: AcademyStateSnapshot, policy: Policy, opt: SimOptions, rand: () => number, recent: readonly boolean[]): AcademyActionPayload {
     const rest: AcademyActionPayload = { actionType: 'REST' };
-    if (policy === 'player') return playerTarget(s);
+    if (policy === 'player') return playerChoice(s, false);
     if (s.energy < opt.restEnergy) return rest;
     if (policy === 'expert') {
         const fails = recent.filter((f) => f).length;
@@ -252,7 +269,10 @@ function allocate(state: AcademyFinalAllocState, stats: Readonly<Stats>, mode: S
     return cur;
 }
 
-export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
+/** 只給統計用：每個決策點回報（回合, 五項總和）；不影響結果 */
+export type PaceTrace = (turn: number, total: number) => void;
+
+export function runOne(opt: SimOptions, index: number, policy: Policy, trace?: PaceTrace): SimRow {
     const seed = `${opt.seed}-${index}`;
     const rand = rngFor(`${seed}|${policy}|action`);
     const eventRand = rngFor(`${seed}|${policy}|event`);
@@ -346,9 +366,9 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         }
         const turn = s.currentTurn;
         const season = Math.floor((turn - 1) / perSeason);
-        // player：心情段為低落才外出；expert：心情低於 restMood 才外出（皆一季最多一次）；其他策略沿用季初外出
-        const wantOuting = opt.outing === 'season' && (policy === 'player' ? moodStageOf(clampMood(s.mood)) === PLAYER_LOW_STAGE
-            : policy === 'expert' ? clampMood(s.mood) < opt.restMood : true);
+        trace?.(turn, sumStats(s.stats));
+        // expert：心情低於 restMood 才外出（一季最多一次）；其他非 player 策略沿用季初外出；player 外出在下方 playerChoice
+        const wantOuting = opt.outing === 'season' && policy !== 'player' && (policy === 'expert' ? clampMood(s.mood) < opt.restMood : true);
         if (wantOuting && !outedSeasons.has(season)) {
             outedSeasons.add(season);
             try { step({ actionType: 'OUTING' }); n.outings++; continue; }
@@ -359,7 +379,14 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
             try { step({ actionType: 'RECUPERATE' }); n.recuperates++; if (hurtRecup) n.injuredRests++; continue; }
             catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
         }
-        const action = chooseAction(s, policy, opt, rand, recent);
+        let action = policy === 'player'
+            ? playerChoice(s, opt.outing === 'season' && !outedSeasons.has(season))
+            : chooseAction(s, policy, opt, rand, recent);
+        if (action.actionType === 'OUTING') {
+            outedSeasons.add(season);
+            try { step(action); n.outings++; continue; }
+            catch (e) { if (!(e instanceof AcademyActionError)) throw e; action = { actionType: 'TRAIN', targetStat: playerPickStat(s) }; }
+        }
         const hurtBefore = isInjured(readAcademyInjury(s.injury));
         step(action);
         if (action.actionType === 'REST') { n.rests++; recent.length = 0; if (hurtBefore) n.injuredRests++; }
@@ -416,7 +443,7 @@ export function summarize(rows: readonly SimRow[]): Record<string, unknown> {
         for (const r of rs) grades[r.grade]++;
         const metrics: Record<string, unknown> = {};
         for (const k of ACADEMY_STAT_KEYS) metrics[k] = distribution(rs.map((r) => r.final[k]));
-        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'trains', 'rainbows', 'allocPoints', 'rests', 'moodJumps', 'injuries', 'injuredRests'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
+        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'trains', 'rainbows', 'allocPoints', 'rests', 'moodJumps', 'injuries', 'injuredRests', 'outings'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
         const trainSum = rs.reduce((a, r) => a + r.trains, 0);
         const failSum = rs.reduce((a, r) => a + r.failures, 0);
         const gradeScore: Record<string, number> = { S: 4, A: 3, B: 2, C: 1 };
@@ -507,9 +534,29 @@ function main(): void {
     console.error(`期中門檻（五項總和）：${ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast}`);
     const t0 = Date.now();
     const rows: SimRow[] = [];
-    for (const policy of opt.policies) for (let i = 0; i < opt.runs; i++) rows.push(runOne(opt, i, policy));
+    // 各期中回合（1～期中回合）落後比例：五項總和 < 進度線；進度線＝起點總和＋（門檻－起點）×回合÷期中回合（線性）。
+    // 起點＝每局第一次決策回報的五項總和（第 1 回合，訓練前）；每局每回合只計第一次。
+    const midTurn = ACADEMY_GROWTH_RULES.midtermGoal.turn;
+    const goalTotal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+    const pace: Record<string, { turn: number; below: number; n: number; belowRate: number }[]> = {};
+    for (const policy of opt.policies) {
+        const acc = Array.from({ length: midTurn }, (_, i) => ({ turn: i + 1, below: 0, n: 0, belowRate: 0 }));
+        for (let i = 0; i < opt.runs; i++) {
+            const seen = new Set<number>();
+            let startTotal = NaN;
+            rows.push(runOne(opt, i, policy, (turn, total) => {
+                if (Number.isNaN(startTotal)) startTotal = total;
+                if (turn < 1 || turn > midTurn || seen.has(turn)) return;
+                seen.add(turn);
+                acc[turn - 1].n++;
+                if (total < startTotal + (goalTotal - startTotal) * turn / midTurn) acc[turn - 1].below++;
+            }));
+        }
+        pace[policy] = acc.map((a) => ({ ...a, belowRate: a.n ? Math.round((a.below / a.n) * 1000) / 1000 : 0 }));
+    }
     const seconds = (Date.now() - t0) / 1000;
     const summary = summarize(rows);
+    for (const policy of opt.policies) (summary[policy] as Record<string, unknown>).paceBehind = pace[policy];
     if (out) {
         fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
         if (/\.csv$/i.test(out)) {
