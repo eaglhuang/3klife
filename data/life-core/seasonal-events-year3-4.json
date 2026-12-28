@@ -1,0 +1,896 @@
+{
+  "schema": "life-seasonal-events.v1",
+  "alignedWith": "life-street-events.v1",
+  "limits": {
+    "maxYearlyNetSilver": 300,
+    "maxFriendshipPerEvent": 8,
+    "maxParentChildPerEvent": 3
+  },
+  "yearlyMaxSilverCheck": {
+    "3": 0,
+    "4": 0
+  },
+  "count": 24,
+  "events": [
+    {
+      "id": "Y3-SP-01",
+      "year": 3,
+      "season": "spring",
+      "size": "major",
+      "category": "general_visit",
+      "titleZh": "茶館木紋棋盤對弈",
+      "lineKey": "life.seasonal.y3-sp-01.line",
+      "triggerNote": "第 3 年春，進入大街（茶館區域）時觸發 1 次。",
+      "generalCondition": "周瑜已認識且在城內；否則換城內已認識文／智系武將；全無則不觸發。",
+      "childCondition": "選項 B 有孩子（`age >= 6`）時為帶孩子觀棋；無孩子改為自己品茶觀戰。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-sp-01.a.label",
+          "replyKey": "life.seasonal.y3-sp-01.a.reply",
+          "summaryZh": "親自對弈三局",
+          "effect": {},
+          "rawEffectNote": "精力 `-12` → 交情 `+8`、心情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-sp-01.b.label",
+          "replyKey": "life.seasonal.y3-sp-01.b.reply",
+          "summaryZh": "帶孩子觀棋點好茶",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-50` → 親子 `+3`（無子改精力 `+8`）、交情 `+6`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y3-sp-01.c.label",
+          "replyKey": "life.seasonal.y3-sp-01.c.reply",
+          "summaryZh": "以軍糧換手抄筆記",
+          "effect": {},
+          "rawEffectNote": "軍糧 `-60` → 銀兩 `+60`、交情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y3_sp_chess_board",
+      "memoryNote": "茶館掌櫃把殘局記在牆邊木板上，夏天逛茶館時觸發一句回訪提示。",
+      "existingArt": "現有大街／茶館底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "棋局特寫圖（第一版不畫，用現有事件框替代）。"
+    },
+    {
+      "id": "Y3-SP-02",
+      "year": 3,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "木匠鋪新楠木估價",
+      "lineKey": "life.seasonal.y3-sp-02.line",
+      "triggerNote": "第 3 年春，進入大街（木匠鋪區域）時觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-sp-02.a.label",
+          "replyKey": "life.seasonal.y3-sp-02.a.reply",
+          "summaryZh": "看料介紹買家抽佣",
+          "effect": {},
+          "rawEffectNote": "精力 `-8` → 銀兩 `+50`、心情 `+4`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-sp-02.b.label",
+          "replyKey": "life.seasonal.y3-sp-02.b.reply",
+          "summaryZh": "低價買邊角料做木劍",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-30` → 親子 `+2`（無子改心情 `+6`）、心情 `+4`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "若選 B，`Y3-SP-03` 旁白會直接點出「正是剛做的那把楠木劍」。",
+      "existingArt": "現有大街春季底圖、現有事件框、工匠頭像。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-SP-03",
+      "year": 3,
+      "season": "spring",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "木劍碰裂花盆",
+      "lineKey": "life.seasonal.y3-sp-03.line",
+      "triggerNote": "第 3 年春，於府邸／庭院觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 6` 走孩子拿木劍比劃碰裂花盆；無孩子或 `age < 6` 改走「院裡野貓跳牆碰裂花盆」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-sp-03.a.label",
+          "replyKey": "life.seasonal.y3-sp-03.a.reply",
+          "summaryZh": "一起和泥修補花盆",
+          "effect": {},
+          "rawEffectNote": "體力 `-8` → 親子 `+3`（無子改心情 `+6`）、心情 `+5`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-sp-03.b.label",
+          "replyKey": "life.seasonal.y3-sp-03.b.reply",
+          "summaryZh": "買新花盆趁機教收劍",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-30` → 親子 `+2`（無子改心情 `+5`）、心情 `+6`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "**跨季回訪**——夏初街坊串門時若 `flag_y3_sp_pot_mended = true`，會指著補好的花盆誇手巧。",
+      "existingArt": "現有庭院春季底圖、現有事件框、孩子／街坊頭像。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-SU-01",
+      "year": 3,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "titleZh": "端午河岸龍舟贊助",
+      "lineKey": "life.seasonal.y3-su-01.line",
+      "triggerNote": "第 3 年夏，**接在既有端午龍舟季節台詞上**（進入大街端午節點後順勢彈出 1 次）。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-su-01.a.label",
+          "replyKey": "life.seasonal.y3-su-01.a.reply",
+          "summaryZh": "贊助鼓手船槳助威",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-100`、體力 `-10` → 交情(街坊) `+8`、心情 `+10`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-su-01.b.label",
+          "replyKey": "life.seasonal.y3-su-01.b.reply",
+          "summaryZh": "帶孩子看奪標買粽子",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-45` → 親子 `+3`（無子改心情 `+10`）、體力 `+6`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y3-su-01.c.label",
+          "replyKey": "life.seasonal.y3-su-01.c.reply",
+          "summaryZh": "趁人潮賣多餘存糧",
+          "effect": {},
+          "rawEffectNote": "軍糧 `-90` → 銀兩 `+70`、精力 `-8`"
+        }
+      ],
+      "memoryFlag": "flag_y3_su_dragonboat_flag",
+      "memoryNote": "賽後巷口掛起一面本坊小彩旗，整個夏天大街閒聊皆可能提及。",
+      "existingArt": "現有大街夏季底圖、現有事件框、既有街坊頭像。",
+      "missingArtFirstVersion": "龍舟賽插圖（第一版不畫，用現有事件框替代）。"
+    },
+    {
+      "id": "Y3-SU-02",
+      "year": 3,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "titleZh": "市集挑錦帆布料（甘寧）",
+      "lineKey": "life.seasonal.y3-su-02.line",
+      "triggerNote": "第 3 年夏，進入大街時觸發 1 次。",
+      "generalCondition": "甘寧已認識且在城內；否則換城內已認識豪爽型武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-su-02.a.label",
+          "replyKey": "life.seasonal.y3-su-02.a.reply",
+          "summaryZh": "推薦老染坊幫打折",
+          "effect": {},
+          "rawEffectNote": "精力 `-5` → 交情 `+6`、銀兩 `+25`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-su-02.b.label",
+          "replyKey": "life.seasonal.y3-su-02.b.reply",
+          "summaryZh": "送一捆鮮紅絲繩",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-40` → 交情 `+8`、心情 `+5`"
+        }
+      ],
+      "memoryFlag": "flag_y3_su_red_cloth",
+      "memoryNote": "染坊老闆秋天會回送一小塊試染紅布當桌巾。",
+      "existingArt": "現有大街夏季底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-SU-03",
+      "year": 3,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "茶館外聽說書人講紅頭巾",
+      "lineKey": "life.seasonal.y3-su-03.line",
+      "triggerNote": "第 3 年夏，於府邸或大街觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 7` 走孩子聽說書人講紅頭巾舊事回來追問；無孩子或 `age < 7` 改走「你路過茶館外聽說書人講起紅頭巾舊事」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-su-03.a.label",
+          "replyKey": "life.seasonal.y3-su-03.a.reply",
+          "summaryZh": "去茶館點瓜子聽完整段",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-35` → 親子 `+2`（無子改心情 `+8`）、心情 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-su-03.b.label",
+          "replyKey": "life.seasonal.y3-su-03.b.reply",
+          "summaryZh": "回家泡涼茶自己講給他聽",
+          "effect": {},
+          "rawEffectNote": "精力 `-6` → 親子 `+3`（無子改精力 `+6`）、體力 `+5`"
+        }
+      ],
+      "memoryFlag": "flag_y3_su_storyteller",
+      "memoryNote": "說書人記住你們，秋天開新書時會先主動打招呼。",
+      "existingArt": "現有府邸／茶館底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-AU-01",
+      "year": 3,
+      "season": "autumn",
+      "size": "major",
+      "category": "general_visit",
+      "titleZh": "書鋪整理農書與水利圖（諸葛亮）",
+      "lineKey": "life.seasonal.y3-au-01.line",
+      "triggerNote": "第 3 年秋，進入大街（書鋪區域）時觸發 1 次。",
+      "generalCondition": "諸葛亮已認識且在城內；否則換城內已認識智／內政系武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-au-01.a.label",
+          "replyKey": "life.seasonal.y3-au-01.a.reply",
+          "summaryZh": "協助抄錄請教儲糧法",
+          "effect": {},
+          "rawEffectNote": "精力 `-15` → 軍糧 `+130`、交情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-au-01.b.label",
+          "replyKey": "life.seasonal.y3-au-01.b.reply",
+          "summaryZh": "買全套農書捐給鄉塾",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-110` → 交情 `+8`、心情 `+10`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y3-au-01.c.label",
+          "replyKey": "life.seasonal.y3-au-01.c.reply",
+          "summaryZh": "備清茶請他挑啟蒙書",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-50` → 親子 `+3`（無子改精力 `+8`）、交情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y3_au_farm_books",
+      "memoryNote": "若選 B，冬天路過大街時鄉塾學童會整齊向你行禮。",
+      "existingArt": "現有大街／書鋪底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-AU-02",
+      "year": 3,
+      "season": "autumn",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "中秋月餅鋪缺人手",
+      "lineKey": "life.seasonal.y3-au-02.line",
+      "triggerNote": "第 3 年秋，進入大街時觸發 1 次（**開工前先查既有事件表確認無重複中秋事件**）。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-au-02.a.label",
+          "replyKey": "life.seasonal.y3-au-02.a.reply",
+          "summaryZh": "抽空幫忙半天賺工錢",
+          "effect": {},
+          "rawEffectNote": "體力 `-12` → 銀兩 `+40`、心情 `+5`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-au-02.b.label",
+          "replyKey": "life.seasonal.y3-au-02.b.reply",
+          "summaryZh": "買兩盒分送鄰居",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-45` → 心情 `+8`、交情(街坊) `+6`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "餅鋪老闆臨走多塞兩個烤焦卻最香的邊角餅給你。",
+      "existingArt": "現有大街秋季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-AU-03",
+      "year": 3,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "受傷的小麻雀",
+      "lineKey": "life.seasonal.y3-au-03.line",
+      "triggerNote": "第 3 年秋，於府邸／庭院觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 6` 走孩子撿到受傷小麻雀捧回院子；無孩子或 `age < 6` 改走「你自己撿到受傷小麻雀」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-au-03.a.label",
+          "replyKey": "life.seasonal.y3-au-03.a.reply",
+          "summaryZh": "去藥鋪買藥粉包紮",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-30` → 親子 `+3`（無子改心情 `+8`）、心情 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-au-03.b.label",
+          "replyKey": "life.seasonal.y3-au-03.b.reply",
+          "summaryZh": "陪在廊下做小木屋養傷",
+          "effect": {},
+          "rawEffectNote": "體力 `-8` → 親子 `+3`（無子改精力 `+6`）、精力 `+4`"
+        }
+      ],
+      "memoryFlag": "flag_y3_au_sparrow",
+      "memoryNote": "隔年開春那隻麻雀常飛回院裡啄米粒（第 4 年春閒聊回訪）。",
+      "existingArt": "現有庭院秋季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-WI-01",
+      "year": 3,
+      "season": "winter",
+      "size": "major",
+      "category": "child_daily",
+      "titleZh": "臘月學控炭顧家",
+      "lineKey": "life.seasonal.y3-wi-01.line",
+      "triggerNote": "第 3 年冬，於府邸觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 8` 走孩子主動提出學控炭、幫忙顧家；無孩子或 `age < 8` 改走「臘月大寒自己整理府倉與炭爐」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-wi-01.a.label",
+          "replyKey": "life.seasonal.y3-wi-01.a.reply",
+          "summaryZh": "手把手教生火控炭",
+          "effect": {},
+          "rawEffectNote": "體力 `-10` → 親子 `+3`（無子改體力 `+8`）、心情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-wi-01.b.label",
+          "replyKey": "life.seasonal.y3-wi-01.b.reply",
+          "summaryZh": "清點糧袋與日常帳",
+          "effect": {},
+          "rawEffectNote": "精力 `-8` → 銀兩 `+45`、軍糧 `+40`、親子 `+2`（無子改心情 `+5`）"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y3-wi-01.c.label",
+          "replyKey": "life.seasonal.y3-wi-01.c.reply",
+          "summaryZh": "誇獎後去客棧吃羊肉湯",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-65` → 體力 `+15`、親子 `+3`（無子改心情 `+10`）、心情 `+8`"
+        }
+      ],
+      "memoryFlag": "flag_y3_wi_small_tongs",
+      "memoryNote": "炭盆邊從此多放了一把小火鉗，冬天每天都用得到。",
+      "existingArt": "現有府邸冬季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-WI-02",
+      "year": 3,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "titleZh": "雪天城門乾糧與路況（張遼）",
+      "lineKey": "life.seasonal.y3-wi-02.line",
+      "triggerNote": "第 3 年冬，進入大街／城門區域時觸發 1 次。",
+      "generalCondition": "張遼已認識且在城內；否則換城內已認識騎／武系武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-wi-02.a.label",
+          "replyKey": "life.seasonal.y3-wi-02.a.reply",
+          "summaryZh": "贈兩袋炒麵與熱茶",
+          "effect": {},
+          "rawEffectNote": "軍糧 `-30`、銀兩 `-25` → 交情 `+8`、心情 `+5`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-wi-02.b.label",
+          "replyKey": "life.seasonal.y3-wi-02.b.reply",
+          "summaryZh": "畫一張避雪近路草圖",
+          "effect": {},
+          "rawEffectNote": "精力 `-8` → 交情 `+7`、心情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y3_wi_zhangliao_road",
+      "memoryNote": "隔季他託商隊捎回一小包北方乾果道謝。",
+      "existingArt": "現有大街冬季底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y3-WI-03",
+      "year": 3,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "鐵匠鋪年末清倉",
+      "lineKey": "life.seasonal.y3-wi-03.line",
+      "triggerNote": "第 3 年冬，進入大街（鐵匠鋪區域）時觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y3-wi-03.a.label",
+          "replyKey": "life.seasonal.y3-wi-03.a.reply",
+          "summaryZh": "買農具借佃農換收成",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-75` → 軍糧 `+100`、心情 `+5`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y3-wi-03.b.label",
+          "replyKey": "life.seasonal.y3-wi-03.b.reply",
+          "summaryZh": "挑鈍口練習刀備用",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-60` → 體力 `+8`、心情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y3_wi_farm_tools",
+      "memoryNote": "選 A 者來年開春，佃農會把第一擔新菜先送到你家廚房。",
+      "existingArt": "現有大街／鐵匠鋪底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-SP-01",
+      "year": 4,
+      "season": "spring",
+      "size": "major",
+      "category": "child_daily",
+      "titleZh": "滿 10 歲走完整條大街",
+      "lineKey": "life.seasonal.y4-sp-01.line",
+      "triggerNote": "改為「**孩子滿 10 歲那一年春季**」進入大街時觸發 1 次（**不綁第 4 年**）；若玩家無孩子，則於第 4 年春改觸發替代事件「**大街老掌櫃邀你巡店查帳**」。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-sp-01.a.label",
+          "replyKey": "life.seasonal.y4-sp-01.a.reply",
+          "summaryZh": "向三家店問價採買",
+          "effect": {},
+          "rawEffectNote": "精力 `-10` → 銀兩 `+40`、親子 `+3`（無子改交情(街坊) `+6`）、心情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-sp-01.b.label",
+          "replyKey": "life.seasonal.y4-sp-01.b.reply",
+          "summaryZh": "去鐵匠鋪與書鋪挑 10 歲禮",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-95` → 親子 `+3`（無子改心情 `+10`）、心情 `+10`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y4-sp-01.c.label",
+          "replyKey": "life.seasonal.y4-sp-01.c.reply",
+          "summaryZh": "扛小袋米送城西練腳力",
+          "effect": {},
+          "rawEffectNote": "體力 `-12` → 軍糧 `+60`、親子 `+3`（無子改體力 `+8`）、心情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y4_sp_little_boss",
+      "memoryNote": "三家掌櫃往後在大街閒聊見到孩子都會喊一聲「小東家」。",
+      "existingArt": "現有大街春季底圖、現有事件框、孩子／掌櫃頭像。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-SP-02",
+      "year": 4,
+      "season": "spring",
+      "size": "minor",
+      "category": "general_visit",
+      "titleZh": "布莊挑絲絹與茶館歇腳（二喬）",
+      "lineKey": "life.seasonal.y4-sp-02.line",
+      "triggerNote": "第 4 年春，進入大街（布莊／茶館區域）時觸發 1 次。",
+      "generalCondition": "大喬或小喬已認識且在城內；否則換城內已認識女性友人／街坊；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-sp-02.a.label",
+          "replyKey": "life.seasonal.y4-sp-02.a.reply",
+          "summaryZh": "請品嚐新炒明前茶",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-40` → 交情 `+8`、心情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-sp-02.b.label",
+          "replyKey": "life.seasonal.y4-sp-02.b.reply",
+          "summaryZh": "介紹手藝最好的繡娘",
+          "effect": {},
+          "rawEffectNote": "精力 `-5` → 交情 `+6`、銀兩 `+30`"
+        }
+      ],
+      "memoryFlag": "flag_y4_sp_tailor_favor",
+      "memoryNote": "若選 B，之後府邸閒聊會提起繡娘替家裡免費補過舊簾子。",
+      "existingArt": "現有大街春季底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-SP-03",
+      "year": 4,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "春耕徵人修水渠",
+      "lineKey": "life.seasonal.y4-sp-03.line",
+      "triggerNote": "第 4 年春，進入大街時觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-sp-03.a.label",
+          "replyKey": "life.seasonal.y4-sp-03.a.reply",
+          "summaryZh": "親自下場幫忙修渠半日",
+          "effect": {},
+          "rawEffectNote": "體力 `-18` → 銀兩 `+50`、軍糧 `+50`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-sp-03.b.label",
+          "replyKey": "life.seasonal.y4-sp-03.b.reply",
+          "summaryZh": "出銀代僱壯丁去幫忙",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-55` → 軍糧 `+100`、心情 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y4_sp_canal_repaired",
+      "memoryNote": "夏天漲水時大街旁白會提起這段新渠穩穩保住了城外稻田。",
+      "existingArt": "現有大街春季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-SU-01",
+      "year": 4,
+      "season": "summer",
+      "size": "major",
+      "category": "general_visit",
+      "titleZh": "城外校場比試騎射（太史慈／孫尚香）",
+      "lineKey": "life.seasonal.y4-su-01.line",
+      "triggerNote": "第 4 年夏，進入大街或校場區域時觸發 1 次。",
+      "generalCondition": "太史慈或孫尚香已認識且在城內；否則換城內已認識武系武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-su-01.a.label",
+          "replyKey": "life.seasonal.y4-su-01.a.reply",
+          "summaryZh": "帶孩子觀摩請教發力",
+          "effect": {},
+          "rawEffectNote": "精力 `-8` → 親子 `+3`（無子改心情 `+8`）、交情 `+6`、心情 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-su-01.b.label",
+          "replyKey": "life.seasonal.y4-su-01.b.reply",
+          "summaryZh": "贊助箭靶與解暑綠豆湯",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-80` → 交情 `+8`、心情 `+6`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y4-su-01.c.label",
+          "replyKey": "life.seasonal.y4-su-01.c.reply",
+          "summaryZh": "上場切磋三回合長兵器",
+          "effect": {},
+          "rawEffectNote": "體力 `-16` → 交情 `+8`、心情 `+10`"
+        }
+      ],
+      "memoryFlag": "flag_y4_su_arrow_post",
+      "memoryNote": "校場木樁留著一記深箭孔，秋天路過還能看見。",
+      "existingArt": "現有校場／軍營底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "騎射比試插圖（第一版不畫，用現有事件框替代）。"
+    },
+    {
+      "id": "Y4-SU-02",
+      "year": 4,
+      "season": "summer",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "雷陣雨搶收乾貨",
+      "lineKey": "life.seasonal.y4-su-02.line",
+      "triggerNote": "第 4 年夏，進入大街時觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-su-02.a.label",
+          "replyKey": "life.seasonal.y4-su-02.a.reply",
+          "summaryZh": "衝去幫忙搶收乾貨",
+          "effect": {},
+          "rawEffectNote": "體力 `-10` → 銀兩 `+35`、心情 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-su-02.b.label",
+          "replyKey": "life.seasonal.y4-su-02.b.reply",
+          "summaryZh": "借出自家厚麻布遮雨",
+          "effect": {},
+          "rawEffectNote": "精力 `-5` → 軍糧 `+45`、交情(街坊) `+6`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "攤主雨停後送你兩根曬得最香的乾筍。",
+      "existingArt": "現有大街夏季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-SU-03",
+      "year": 4,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "夏夜廊下數星星",
+      "lineKey": "life.seasonal.y4-su-03.line",
+      "triggerNote": "第 4 年夏，夜晚返回府邸時觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 7` 走孩子在廊下數星星說想變強保護家裡；無孩子或 `age < 7` 改走「你夏夜在廊下乘涼看星」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-su-03.a.label",
+          "replyKey": "life.seasonal.y4-su-03.a.reply",
+          "summaryZh": "陪坐看星約定明年歷練",
+          "effect": {},
+          "rawEffectNote": "精力 `-6` → 親子 `+3`（無子改心情 `+8`）、心情 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-su-03.b.label",
+          "replyKey": "life.seasonal.y4-su-03.b.reply",
+          "summaryZh": "煮蓮子甜湯幫安神早睡",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-25` → 體力 `+10`、精力 `+8`、親子 `+2`（無子改心情 `+6`）"
+        }
+      ],
+      "memoryFlag": "flag_y4_su_bamboo_chair",
+      "memoryNote": "屋簷下從此多放了一把小竹椅，往後夏天常一起坐。",
+      "existingArt": "現有府邸底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-AU-01",
+      "year": 4,
+      "season": "autumn",
+      "size": "major",
+      "category": "street_event",
+      "titleZh": "南北物產交流市",
+      "lineKey": "life.seasonal.y4-au-01.line",
+      "triggerNote": "第 4 年秋，進入大街時觸發 1 次（**開工前先查既有事件表確認無重複市集事件**）。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-au-01.a.label",
+          "replyKey": "life.seasonal.y4-au-01.a.reply",
+          "summaryZh": "低價掃進北方耐放軍糧",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-110` → 軍糧 `+170`、心情 `+5`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-au-01.b.label",
+          "replyKey": "life.seasonal.y4-au-01.b.reply",
+          "summaryZh": "與老掌櫃合夥短線跑貨",
+          "effect": {},
+          "rawEffectNote": "精力 `-12` → 銀兩 `+55`（淨賺）、心情 `+6`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y4-au-01.c.label",
+          "replyKey": "life.seasonal.y4-au-01.c.reply",
+          "summaryZh": "帶孩子品嚐異鄉點心",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-60` → 親子 `+3`（無子改心情 `+10`）、心情 `+10`、精力 `+6`"
+        }
+      ],
+      "memoryFlag": "flag_y4_au_price_book",
+      "memoryNote": "老掌櫃留下一本各地物價小冊子給你當參考。",
+      "existingArt": "現有大街秋季底圖、現有事件框。",
+      "missingArtFirstVersion": "交流市特寫圖（第一版不畫，用現有事件框替代）。"
+    },
+    {
+      "id": "Y4-AU-02",
+      "year": 4,
+      "season": "autumn",
+      "size": "minor",
+      "category": "general_visit",
+      "titleZh": "糧行囤糧避險心得（魯肅）",
+      "lineKey": "life.seasonal.y4-au-02.line",
+      "triggerNote": "第 4 年秋，進入大街（糧行區域）時觸發 1 次。",
+      "generalCondition": "魯肅已認識且在城內；否則換城內已認識內政／文系武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-au-02.a.label",
+          "replyKey": "life.seasonal.y4-au-02.a.reply",
+          "summaryZh": "請吃熱湯麵虛心記下",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-30`、精力 `-5` → 交情 `+8`、銀兩 `+40`（淨 `+10`）"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-au-02.b.label",
+          "replyKey": "life.seasonal.y4-au-02.b.reply",
+          "summaryZh": "與他交換一批新舊糧",
+          "effect": {},
+          "rawEffectNote": "軍糧 `-40` → 銀兩 `+50`、交情 `+6`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "糧行掌櫃見你照這套方法算帳，之後進糧行會誇你內行。",
+      "existingArt": "現有大街秋季底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-AU-03",
+      "year": 4,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "書鋪練字手酸仍堅持",
+      "lineKey": "life.seasonal.y4-au-03.line",
+      "triggerNote": "第 4 年秋，於府邸或書鋪區域觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 7` 走孩子抄寫字帖手酸仍堅持寫完；無孩子或 `age < 7` 改走「你自己在書鋪練字手酸」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-au-03.a.label",
+          "replyKey": "life.seasonal.y4-au-03.a.reply",
+          "summaryZh": "揉手腕並換輕巧毛筆",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-30` → 親子 `+3`（無子改精力 `+8`）、精力 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-au-03.b.label",
+          "replyKey": "life.seasonal.y4-au-03.b.reply",
+          "summaryZh": "誇獎毅力答應吃酥酪",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-25` → 親子 `+3`（無子改心情 `+8`）、心情 `+8`"
+        }
+      ],
+      "memoryFlag": "flag_y4_au_calligraphy_door",
+      "memoryNote": "那張工整字帖被貼在書房門後，冬天還能看到。",
+      "existingArt": "現有書鋪／府邸底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-WI-01",
+      "year": 4,
+      "season": "winter",
+      "size": "major",
+      "category": "general_visit",
+      "titleZh": "客棧雪後圍爐熱茶鍋（張飛）",
+      "lineKey": "life.seasonal.y4-wi-01.line",
+      "triggerNote": "第 4 年冬，進入大街（客棧區域）時觸發 1 次。",
+      "generalCondition": "張飛已認識且在城內；否則換城內已認識豪爽型武將；全無則不觸發。",
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-wi-01.a.label",
+          "replyKey": "life.seasonal.y4-wi-01.a.reply",
+          "summaryZh": "帶孩子蹭鍋聽趣聞",
+          "effect": {},
+          "rawEffectNote": "體力 `+12` → 親子 `+3`（無子改心情 `+10`）、交情 `+6`、心情 `+10`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-wi-01.b.label",
+          "replyKey": "life.seasonal.y4-wi-01.b.reply",
+          "summaryZh": "自掏腰包加兩盤羊肉",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-85` → 交情 `+8`、心情 `+10`"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y4-wi-01.c.label",
+          "replyKey": "life.seasonal.y4-wi-01.c.reply",
+          "summaryZh": "請張飛指點扎馬步步法",
+          "effect": {},
+          "rawEffectNote": "體力 `-12` → 親子 `+3`（無子改體力 `+8`）、交情 `+7`、心情 `+6`"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "客棧老闆記住那桌熱茶配羊肉，隔年冬天還當招牌賣。",
+      "existingArt": "現有大街／客棧底圖、現有事件框、武將立繪。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-WI-02",
+      "year": 4,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "titleZh": "書鋪老秀才寫春聯",
+      "lineKey": "life.seasonal.y4-wi-02.line",
+      "triggerNote": "第 4 年冬，**接在既有春聯季節台詞上**（進入大街歲末春聯節點後順勢彈出 1 次）。",
+      "generalCondition": null,
+      "childCondition": null,
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-wi-02.a.label",
+          "replyKey": "life.seasonal.y4-wi-02.a.reply",
+          "summaryZh": "幫忙磨墨遞紙換紅包",
+          "effect": {},
+          "rawEffectNote": "精力 `-10` → 銀兩 `+30`、心情 `+6`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-wi-02.b.label",
+          "replyKey": "life.seasonal.y4-wi-02.b.reply",
+          "summaryZh": "花小錢買現成春聯回家",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-25` → 心情 `+6`、親子 `+2`（無子改心情 `+4`）"
+        }
+      ],
+      "memoryFlag": null,
+      "memoryNote": "老秀才多寫一張小「福」字塞給你貼在米缸上。",
+      "existingArt": "現有大街冬季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    },
+    {
+      "id": "Y4-WI-03",
+      "year": 4,
+      "season": "winter",
+      "size": "minor",
+      "category": "child_daily",
+      "titleZh": "除夕暖手布套",
+      "lineKey": "life.seasonal.y4-wi-03.line",
+      "triggerNote": "第 4 年冬，除夕於府邸觸發 1 次。",
+      "generalCondition": null,
+      "childCondition": "`age >= 7` 走孩子用存了一年的零用錢買暖手布套送你；無孩子或 `age < 7` 改走「街坊大娘送來一雙自縫暖手布套」。",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y4-wi-03.a.label",
+          "replyKey": "life.seasonal.y4-wi-03.a.reply",
+          "summaryZh": "當場戴上緊緊抱住道謝",
+          "effect": {},
+          "rawEffectNote": "親子 `+3`（無子改交情(街坊) `+6`）、心情 `+12`、精力 `+8`"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y4-wi-03.b.label",
+          "replyKey": "life.seasonal.y4-wi-03.b.reply",
+          "summaryZh": "回贈新紅包教他存起來",
+          "effect": {},
+          "rawEffectNote": "銀兩 `-40` → 親子 `+3`（無子改心情 `+8`）、心情 `+10`"
+        }
+      ],
+      "memoryFlag": "flag_y4_wi_hand_warmer",
+      "memoryNote": "來年早春出門時，事件旁白偶爾會提起這雙暖手套。",
+      "existingArt": "現有府邸冬季底圖、現有事件框。",
+      "missingArtFirstVersion": "無。"
+    }
+  ]
+}
