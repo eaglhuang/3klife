@@ -84,5 +84,11 @@
   "year1.first.season_done": "Tasks done. Work, train, or advance the season.",
   "year1.first.season_done_title": "Season’s tasks: done",
   "year1.first.year_end.advance": "Advance",
-  "ui.bag.where.admission_next_year": "For next spring."
+  "ui.bag.where.admission_next_year": "For next spring.",
+  "ui.battle_resume.save_first": "The last battle result is not saved yet. Please try again shortly.",
+  "ui.battle_resume.gave_up": "The last battle could not be reopened, so it was closed.",
+  "ui.battle_resume.replay_failed": "The last battle could not be replayed, so it was closed.",
+  "ui.battle_resume.discarded": "The unfinished last battle was closed.",
+  "sortie.firstYear.notYet": "Yellow Turban rebels only stir up trouble in autumn. For now, settle in at the city.",
+  "sortie.noTally": "No tally yet. Train a few at the Nurture Hall first."
 }

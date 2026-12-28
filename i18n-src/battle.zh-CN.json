@@ -266,5 +266,6 @@
   "ui.battle_resume.reject_mismatch": "重播的战况和中断时不同，无法接续。",
   "ui.battle_resume.no_charge": "出征的兵与粮没有扣，不必退还。",
   "ui.battle_resume.siege_lifespan": "若是攻城战，主将出征时扣的寿命不会退回。",
-  "ui.battle_resume.taken_over": "这一场已由另一个分页接手，本页不结算。"
+  "ui.battle_resume.taken_over": "这一场已由另一个分页接手，本页不结算。",
+  "ui.battle_resume.continued": "接着打上一场"
 }

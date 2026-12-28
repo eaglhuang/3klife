@@ -266,5 +266,6 @@
   "ui.battle_resume.reject_mismatch": "Replay differs; can’t resume.",
   "ui.battle_resume.no_charge": "No troops or grain taken; no refund needed.",
   "ui.battle_resume.siege_lifespan": "Siege: the leader’s sortie lifespan cost stays.",
-  "ui.battle_resume.taken_over": "Another tab took over this battle. No results here."
+  "ui.battle_resume.taken_over": "Another tab took over this battle. No results here.",
+  "ui.battle_resume.continued": "Continuing the last battle"
 }

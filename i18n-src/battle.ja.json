@@ -266,5 +266,6 @@
   "ui.battle_resume.reject_mismatch": "再現した戦況が中断時と違い、続けられません。",
   "ui.battle_resume.no_charge": "兵と兵糧は未消費のため、返還はありません。",
   "ui.battle_resume.siege_lifespan": "攻城戦で出征時に消費した主将の寿命は戻りません。",
-  "ui.battle_resume.taken_over": "別のタブが引き継ぎました。ここでは精算しません。"
+  "ui.battle_resume.taken_over": "別のタブが引き継ぎました。ここでは精算しません。",
+  "ui.battle_resume.continued": "前回の戦いを続けます"
 }

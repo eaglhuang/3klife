@@ -84,5 +84,11 @@
   "year1.first.season_done": "这一季的正事做完了。还可以打工、练手艺，或推进季节",
   "year1.first.season_done_title": "这一季的正事　已完成",
   "year1.first.year_end.advance": "推进季节",
-  "ui.bag.where.admission_next_year": "明年春天入学用。"
+  "ui.bag.where.admission_next_year": "明年春天入学用。",
+  "ui.battle_resume.save_first": "上一场战果还没写进存档，请稍后再试",
+  "ui.battle_resume.gave_up": "上一场战斗连续打不开，已收掉",
+  "ui.battle_resume.replay_failed": "上一场战斗重播对不上，已收掉",
+  "ui.battle_resume.discarded": "上一场未完成的战斗已收掉",
+  "sortie.firstYear.notYet": "秋天黄巾才会来闹事，先在城里安顿下来吧。",
+  "sortie.noTally": "还没有虎符，先去培育院抽几张吧。"
 }
