@@ -1,0 +1,182 @@
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
+index bafe1d26fc..49d8af6db9 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild.ts
+@@ -211,6 +211,10 @@ export class GeneralDetailBloodlineChild extends ChildPanelBase {
+         });
+         this._bindSpiritSlotClick('SlotInsertButton', generalId, () => this._openSpiritPicker(generalId, 'insert'));
+         this._bindSpiritSlotClick('SlotReplaceButton', generalId, () => this._openSpiritPicker(generalId, 'replace'));
++        // 英靈卡詳情頁還沒做：按了要說一聲
++        this._bindSpiritSlotClick('SlotDetailButton', generalId, () => services().event.emit('SHOW_TOAST', {
++            message: services().i18n.tr('ui.hub.nurture.coming', '敬請期待'), duration: 2,
++        }));
+     }
+ 
+     /** 綁定命槽按鈕點擊；動作成功與否都重畫命槽狀態（PROG-2-1284）。 */
+diff --git a/assets/scripts/ui/components/lineage/LineagePagesView.ts b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+index 7e10327eca..e8ddb9808b 100644
+--- a/assets/scripts/ui/components/lineage/LineagePagesView.ts
++++ b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+@@ -463,6 +463,10 @@ function drawLifeBack(body: Node, cx: number, areaW: number, bodyH: number): voi
+     g.fill();
+ }
+ 
++function visitFailedText(): string {
++    return services().i18n.tr('lineage.dojo.visit.failed', '這次沒拜訪成，再試一次');
++}
++
+ /** 拜訪目前詳情頁的道場；成功後更新次數，失敗（次數用完、找不到）則重新讀摘要 */
+ function visitCurrentDojo(root: Node): void {
+     const current = STATES.get(root);
+@@ -482,13 +486,13 @@ function visitCurrentDojo(root: Node): void {
+             requested.visitNotice = formatLineageText({ key: 'lineage.dojo.visit.done', params: { left: String(left) } }, translate);
+         } else {
+             requested.summary = null;
+-            requested.visitNotice = null;
++            requested.visitNotice = visitFailedText();
+         }
+         render(root);
+     }).catch(() => {
+         if (STATES.get(root)?.browse !== requested) return;
+         requested.summary = null;
+-        requested.visitNotice = null;
++        requested.visitNotice = visitFailedText();
+         render(root);
+     });
+ }
+@@ -629,6 +633,17 @@ function paintFindButton(root: Node, state: PagesState, shown: boolean, width: n
+     handle.toFront();
+ }
+ 
++/** 宿主上已畫好的分頁直接切到「看其他道場」（大廳道場總覽用）；還沒畫過回 false */
++export function openLineageDojoBrowse(host: Node): boolean {
++    const root = host.getChildByName(LINEAGE_PAGES_NODE_NAME);
++    const state = root ? STATES.get(root) : undefined;
++    if (!root || !state || !DOJO_BROWSE_ENABLED || !state.content.dojoPort) return false;
++    state.tab = 'house';
++    state.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
++    render(root);
++    return true;
++}
++
+ const SPAR_HOOKED = new WeakSet<Node>();
+ 
+ /** 在宿主下建立（或更新）傳承／道場兩分頁；選過的分頁會保留，換人時換批頁碼歸零。 */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f7303a000e..9f860f85f1 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -615,7 +615,7 @@ import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek
+ import { characterJournalPeekText } from '../core/CharacterJournalPeek';
+ import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
+ import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
+-import { lineageTreeViewModelFor } from '../components/lineage/LineagePagesView';
++import { lineageTreeViewModelFor, openLineageDojoBrowse } from '../components/lineage/LineagePagesView';
+ import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
+ import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
+ import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
+@@ -13326,18 +13326,25 @@ export class LobbyScene extends Component {
+         page.open();
+     }
+ 
+-    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */
++    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時只說一聲。 */
+     private _onClickDojoBrowse(): void {
+         const leadId = services().session.leadGeneralId;
+         const config = this._generals.find((g) => g.id === leadId) ?? this._generals[0];
+-        if (!config) return;
++        if (!config) { this._showToast(services().i18n.t('mission.detail.no_candidate')); return; }
+         this._lobbyHall?.hideBubble();
+         this.scheduleOnce(() => {
+             void this._openCharacterFormalPanel(config)
+-                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
++                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')))
++                .then(() => this._showDojoBrowsePage());
+         }, 0);
+     }
+ 
++    /** 命頁左區畫好後切到「看其他道場」；分頁預設停在傳承，不切就去錯地方 */
++    private _showDojoBrowsePage(): void {
++        const tree = this._characterDs3Surface()?.node.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
++        if (tree) openLineageDojoBrowse(tree);
++    }
++
+     public onClickSpiritFamilyOverview() {
+         this._lobbyHall?.hideBubble();
+         this.scheduleOnce(() => {
+diff --git a/i18n-requests/dc-59-dojo-buttons.json b/i18n-requests/dc-59-dojo-buttons.json
+new file mode 100644
+index 0000000000..7c5dda40b8
+--- /dev/null
++++ b/i18n-requests/dc-59-dojo-buttons.json
+@@ -0,0 +1,6 @@
++{
++  "task": "dc-59-dojo-buttons",
++  "requests": [
++    { "key": "lineage.dojo.visit.failed", "zhTW": "這次沒拜訪成，再試一次", "screen": "lineage_dojo", "maxWidth": 14, "note": "拜訪道場沒成功" }
++  ]
++}
+diff --git a/tests/DojoDeadButtons.test.ts b/tests/DojoDeadButtons.test.ts
+new file mode 100644
+index 0000000000..b74e324b8f
+--- /dev/null
++++ b/tests/DojoDeadButtons.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * DojoDeadButtons.test.ts — 道場「按了沒反應／去錯地方」清查（dc-59）
++ * 道場總覽要落在「看其他道場」名單；拜訪沒成要說原因；命槽「查看詳情」要有回應。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
++
++export function createDojoDeadButtonsSuite(): TestSuite {
++    const suite = new TestSuite('DojoDeadButtons 道場按鈕都有回應');
++
++    suite.test('道場總覽：切到命頁後要打開「看其他道場」名單', () => {
++        const src = read('assets/scripts/ui/scenes/LobbyScene.ts');
++        const start = src.indexOf('private _onClickDojoBrowse(): void');
++        const body = src.slice(start, src.indexOf('public onClickSpiritFamilyOverview', start));
++        const tab = body.indexOf("showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline'))");
++        assert.isTrue(tab >= 0 && body.indexOf('this._showDojoBrowsePage()') > tab);
++        assert.isTrue(body.indexOf('openLineageDojoBrowse(tree)') > 0);
++        assert.isTrue(body.indexOf("if (!config) { this._showToast(") > 0, '名冊沒人也要說一聲');
++    });
++
++    suite.test('還沒畫過分頁的宿主：打開名單回 false、不丟錯', () => {
++        const { openLineageDojoBrowse } = require('../assets/scripts/ui/components/lineage/LineagePagesView');
++        assert.isFalse(openLineageDojoBrowse({ getChildByName: () => null }));
++    });
++
++    suite.test('拜訪沒成功或出錯：摘要卡帶一句原因', () => {
++        const src = read('assets/scripts/ui/components/lineage/LineagePagesView.ts');
++        const start = src.indexOf('function visitCurrentDojo(');
++        const body = src.slice(start, src.indexOf('function render(', start));
++        assert.equals(2, body.split('requested.visitNotice = visitFailedText();').length - 1);
++    });
++
++    suite.test('命槽「查看詳情」有接點擊，按了有提示', () => {
++        const { GeneralDetailBloodlineChild } = require('../assets/scripts/ui/components/general-detail/GeneralDetailBloodlineChild');
++        const acts = new Map<string, () => unknown>();
++        const fake = Object.assign(Object.create(GeneralDetailBloodlineChild.prototype), {
++            hostNode: { getChildByPath: () => null },
++            _set: () => undefined,
++            _bindSpiritSlotClick: (name: string, _id: string, act: () => unknown) => { acts.set(name, act); },
++        });
++        fake._applySpiritSlot('zhang-fei');
++        assert.isTrue(acts.has('SlotDetailButton'));
++        const event = services().event as any;
++        const own = Object.prototype.hasOwnProperty.call(event, 'emit');
++        const orig = event.emit;
++        const toasts: string[] = [];
++        event.emit = (name: string, p: { message: string }) => { if (name === 'SHOW_TOAST') toasts.push(p.message); };
++        try { acts.get('SlotDetailButton')!(); } finally { if (own) event.emit = orig; else delete event.emit; }
++        assert.equals(1, toasts.length);
++    });
++
++    return suite;
++}
