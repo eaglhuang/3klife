@@ -12302,7 +12302,7 @@ export class GameSession implements AcademyRecordPort {
         const conditions = cityUpgradeConditionsOf(entry, items, largeType);
         if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions };
         const check = checkCityUpgrade(entry, items, largeType);
-        const code: CityUpgradeCheckCode = check.ok ? 'ok' : cityUpgradeCodeOf(check.reason);
+        const code: CityUpgradeCheckCode = 'reason' in check ? cityUpgradeCodeOf(check.reason) : 'ok';
         return { ok: check.ok, code, currentTier, nextTier, conditions };
     }
 
@@ -12317,7 +12317,7 @@ export class GameSession implements AcademyRecordPort {
         const before = this.cityUpgradeSnapshotOf(cityId, entryBefore.scale);
         const gains = buildCityExpView(cityId, cityZhFallback(cityId), entryBefore, items, [], largeType).gains;
         const out = applyCityDevUpgrade(this._cityDev, cityId, fallback, items, largeType);
-        if (!out.result.ok) return { ok: false, success: false, code: cityUpgradeCodeOf(out.result.reason), reason: out.result.reason };
+        if ('reason' in out.result) return { ok: false, success: false, code: cityUpgradeCodeOf(out.result.reason), reason: out.result.reason };
         this.commitCityDev(out.state, this._cityDevCounters, undefined);
         const after = this.cityUpgradeSnapshotOf(cityId, out.result.scale);
         const added: CityUpgradeAdded[] = gains.map((g) => ({ code: g.id, before: g.from, after: g.to }));
